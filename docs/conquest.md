@@ -51,7 +51,7 @@ The player has the gifts of all his regions. An enemy has those of the region he
 - Only aircraft were measured on the last code, the others on earlier builds.
 - The unions differ: the first aircraft won 16 of 36 for NATO and 16 of 21 for the Soviet Union.
 - Only Medium, one against one, was measured. The other levels were checked for building on as usual.
-- A match without gifts has the same fingerprint as before (nine matches).
+- A match without gifts is the same as before to the last bit: 84 matches (60 Medium with both unions, 24 Medium against Hard) have the same fingerprint with and without this code.
 - A tick with eight computers: 0.56 ms without gifts, 1.11 ms with three of each for all (489 instead of 321 units and buildings).
 
 **Computers with gifts** hold their attacks back for five minutes if they got tanks, aircraft or ships. A person can still come early.
