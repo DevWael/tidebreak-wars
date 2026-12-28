@@ -379,7 +379,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Whether the army is large enough for what it has to guard.</summary>
-    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor) * GuardsNow / 100);
+    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
 
     private void OrderUnits()
     {
@@ -438,7 +438,6 @@ public sealed partial class Builder
             seen += worth;
         }
         foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
-        ExpectHabits();
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
@@ -964,7 +963,7 @@ public sealed partial class Builder
         // Those who are out there already count too: whoever comes after them does not come alone. And against an enemy
         // who is known to be weak fewer will do, so whoever is ahead does not let him recover.
         // A very large army goes in any case.
-        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100) * ArmyNow / 100;
+        int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Min(_army, Math.Max(Least, Feared() * 13 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100);
         if (Spreads && !sea) needed = Math.Max(needed, Fist);
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);

@@ -3,8 +3,8 @@ usa,100,100,100,100,Storm Coast,HighWater,Sometimes,Day,
 france,100,100,100,100,Storm Coast,Slow,Sometimes,Dusk,
 germany,100,100,100,100,Salt Coast,LowWater,Sometimes,Day,
 pakistan,100,100,100,100,Great Delta,VerySlow,Sometimes,Day,
-ukraine,100,100,100,100,Salt Coast,Slow,Often,Day,
-russia,100,100,100,100,Northern Fjords,Slow,Often,Day,
+ukraine,80,80,80,80,Salt Coast,Slow,Often,Day,
+russia,60,60,60,60,Northern Fjords,Slow,Often,Day,
 china,100,100,100,100,Amber Estuary,Slow,Sometimes,Day,Money
 egypt,100,100,100,100,Great Delta,Normal,Sometimes,Day,
 north-korea,100,100,100,100,Coral Isles,Slow,Sometimes,Day,Harbour
