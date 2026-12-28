@@ -4321,6 +4321,8 @@
   "Draw": "描く",
   "Your own coasts": "あなたの海岸",
   "Delete {0}?": "{0}を削除しますか？",
-  "Keep": "残す"
+  "Keep": "残す",
+  "Move this start": "この開始地点を動かす",
+  "Draw this another way": "ここを描き直す"
  }
 }

@@ -4407,6 +4407,8 @@
   "Draw": "بکشید",
   "Your own coasts": "ساحل‌های شما",
   "Delete {0}?": "{0} پاک شود؟",
-  "Keep": "بماند"
+  "Keep": "بماند",
+  "Move this start": "این شروع را جابه‌جا کنید",
+  "Draw this another way": "این را جور دیگری بکشید"
  }
 }

@@ -4407,6 +4407,8 @@
   "Draw": "Dibujar",
   "Your own coasts": "Tus costas",
   "Delete {0}?": "¿Borrar {0}?",
-  "Keep": "Conservar"
+  "Keep": "Conservar",
+  "Move this start": "Mueve este inicio",
+  "Draw this another way": "Dibuja esto de otra forma"
  }
 }
