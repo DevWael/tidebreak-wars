@@ -13,8 +13,8 @@ import model_parts as parts
 import soviet as so
 from kit import Forge
 from make_models import UP, noise, smooth, unit
-from soviet_units import TURN, body, exhaust, rivets, star
-from soviet_vehicles import ball, cast, chassis, gear, torus
+from soviet_units import TURN, bed_edge, body, boiler_fittings, cab_fittings, exhaust, rivets, star
+from soviet_vehicles import ball, cast, chassis, gear, nose, torus
 from tanks import running_gear
 from trucks import drum, prism
 
@@ -91,12 +91,16 @@ def furnace():
     m = Forge(1024, 301)
     m.lighter = True
     chassis(m, 1.42, 0.74, [2.42, 1.42, 0.42, -0.58, -1.58, -2.58], 0.42, (3.18, 0.80), (-3.48, 0.78), 0.40, 1.30, 1.52, -4.12, 3.92)
+    nose(m, 1.42, 0.74, 1.30, 1.52, 3.92, 3.18, across=2, up=2, board=False, z0=-4.12)
     m.box([0, 1.62, -3.22], [2.10, 0.26, 1.30], "iron", bevel=0.05)
     d.louvres(m, [[-0.62, 1.755, -2.80], [0.62, 1.755, -2.80], [0.62, 1.755, -3.66], [-0.62, 1.755, -3.66]], count=5, deep=0.06, frame=0.06, material="lowsteel")
     for _ in m.both("rear"):
         exhaust(m, 1.30, 1.38, 2.62, -3.42, 0.27)
         with m.same("drum"):
             m.tube([0.10, 1.06, -3.90], [1.40, 1.06, -3.90], 0.30, "lowsteel", 12, bevel=0.04)
+        with m.baked():
+            for x in (0.40, 1.10):
+                m.tube([x - 0.045, 1.06, -3.90], [x + 0.045, 1.06, -3.90], 0.322, "iron", 28)
     for x in (-0.55, 0.55):
         d.hatch(m, x, 1.55, 1.30, 0.27, scopes=3, material="forged")
     m.part = 1
@@ -106,6 +110,10 @@ def furnace():
         prism_side = [(c + 0.75, 1.70), (c - 0.95, 1.70), (c - 0.45, 3.10), (c + 0.15, 3.10)]
         a, b = [[1.70, y, z] for z, y in prism_side], [[1.53, y, z] for z, y in prism_side]
         m.solid([a, b[::-1]] + [[a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]] for k in range(4)], "forged", 0.03)
+        rivets(m, a, [1, 0, 0], 0.22, 0.032, 0.12, "forged")
+        m.gap([[1.703, 2.10, c + 0.60], [1.703, 2.10, c - 0.83]], [1, 0, 0], 0.034)
+        with m.baked():
+            m.tube([1.75, 2.92, c - 0.12], [1.785, 2.92, c - 0.12], 0.13, "iron", 6)
         with m.only(0, 2):
             m.tube([1.60, 2.92, c - 0.12], [1.76, 2.92, c - 0.12], 0.26, "gilt", 12)
             m.tube([0.85, 1.76, c + 1.0], [0.85, 2.75, c + 1.25], 0.13, "iron", 8)
@@ -123,11 +131,42 @@ def furnace():
         for y in (-0.38, 0.36):
             with m.same("tube"):
                 with m.only(0, 2):
-                    drum(m, x, y, [(1.55, 0.34), (1.82, 0.34), (1.84, 0.29), (1.80, 0.25)], ["gilt", "gilt", "gilt"], 12)
-                    drum(m, x, y, [(1.80, 0.26), (1.62, 0.02)], "ember", 12)
+                    drum(m, x, y, [(1.55, 0.34), (1.82, 0.34), (1.84, 0.29), (1.80, 0.25)], ["gilt", "gilt", "lantern"], 12)    # hot at the lip: between brass and embers the picture would turn red, and red takes the colour of the side
+                    drum(m, x, y, [(1.795, 0.249), (1.62, 0.02)], "ember", 12)    # a little smaller than the brass, or their pictures mix
                 with m.only(3):
                     drum(m, x, y, [(1.55, 0.34), (1.82, 0.34)], "gilt", 6)
                     m.disc([x, y, 1.80], [0, 0, 1], 0.27, "ember", 8)
+    # Plates of the vault with grips and hinges, slits in its walls through which the fire shows, and bolts around the tubes.
+    roof = [[-0.74, 0.96, 1.10], [0.74, 0.96, 1.10], [0.74, 0.96, -1.18], [-0.74, 0.96, -1.18]]
+    for b in ((0.045, 0.40), (0.53, 0.96)):
+        for a in ((0.03, 0.485), (0.515, 0.97)):
+            with m.only(0, 1):
+                d.plate(m, roof, a, b, 0.055, "team", 0, slope=0.03)
+            with m.baked(), m.thin():
+                p = d.on(roof, (a[0] + a[1]) / 2, (b[0] + b[1]) / 2, 0.06)
+                m.box(p, [0.24, 0.05, 0.05], "iron")
+                for e in (-0.2, 0.2):
+                    m.box(p + [e, 0, (b[1] - b[0]) * 1.06], [0.12, 0.05, 0.10], "iron")
+    for _ in m.both("vault"):
+        slant = [[1.28, 0.74, 1.10], [1.28, 0.74, -1.18], [0.74, 0.96, -1.18], [0.74, 0.96, 1.10]]
+        for b in (0.24, 0.72):
+            m.gap([d.on(slant, b, 0.03, 0.003), d.on(slant, b, 0.97, 0.003)], [0.4, 0.9, 0], 0.030)
+        wall = [[1.50, -0.80, 1.10], [1.50, -0.80, -1.18], [1.50, 0.36, -1.18], [1.50, 0.36, 1.10]]
+        for b in ((0.06, 0.38), (0.60, 0.94)):
+            quad = [d.on(wall, p, r) for p, r in ((b[0], 0.30), (b[1], 0.30), (b[1], 0.84), (b[0], 0.84))]
+            with m.only(0, 1):
+                d.plate(m, quad, thick=0.045, material="lowsteel", bevel=0, slope=0.03)
+            m.outline([d.on(quad, p, r, 0.047) for p, r in ((0, 0), (1, 0), (1, 1), (0, 1))], 0.075, 0.2, 0.026, 0.024)
+            with m.baked(), m.thin():
+                for r in (0.34, 0.50, 0.66):
+                    m.solid([[d.on(quad, p, r + e, 0.052) for p, e in ((0.19, -0.055), (0.81, -0.055), (0.81, 0.055), (0.19, 0.055))]], "lantern")    # a hot rim, as on the tubes
+                    m.solid([[d.on(quad, p, r + e, 0.058) for p, e in ((0.22, -0.035), (0.78, -0.035), (0.78, 0.035), (0.22, 0.035))]], "ember")
+        m.row([1.503, -0.70, 1.02], [1.503, -0.70, -1.10], [1, 0, 0], 0.22, 0.028, "forged")
+    front = 1.592
+    with m.baked():
+        for x in (-1.04, -0.35, 0.35, 1.04):
+            for y in (-0.38, 0.36):
+                m.bolts([[x + 0.385 * np.cos(q), y + 0.385 * np.sin(q), front] for q in np.arange(8) * TURN / 8 + TURN / 16], [0, 0, 1], 0.026, "steel")
     # The door of the oven, behind.
     with m.only(0, 2):
         for x in (-0.62, 0.62):
