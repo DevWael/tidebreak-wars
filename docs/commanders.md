@@ -1,6 +1,6 @@
 # The commanders of the enemy
 
-Each country has an invented commander who speaks to the player at the start of a match and at its end. They are strong, polite and a little hammy; [Respect](countries.md#respect) holds for every word. They only speak: how the computer plays does not depend on them.
+Each country has an invented commander who speaks to the player at the start of a match and at its end. They are strong, polite and a little hammy; [Respect](countries.md#respect) holds for every word. How each of them fights is another matter: see [characters.md](characters.md).
 
 ## Where things are
 
@@ -51,4 +51,3 @@ Gameplay, "Enemy commanders": voice and text, text only, or off. Off also takes 
 ## What is open
 
 - The voice of Egypt has its greeting, defeat and victory; its other lines are only written.
-- How the computer plays does not follow the temper of its commander yet.
