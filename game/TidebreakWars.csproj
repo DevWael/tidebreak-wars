@@ -9,8 +9,8 @@
     <RootNamespace>TidebreakWars.Game</RootNamespace>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../src/Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../src/Record/TidebreakWars.Record.csproj" /><ProjectReference Include="../src/Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../src/Film/TidebreakWars.Film.csproj" /><ProjectReference Include="../src/Conquest/TidebreakWars.Conquest.csproj" /><ProjectReference Include="../src/Commanders/TidebreakWars.Commanders.csproj" /></ItemGroup>
-  <!-- What goes into a call of the engine is held until the call has ended: src/Holder and docs/hunt.md. -->
-  <ItemGroup><ProjectReference Include="../src/Holder/TidebreakWars.Holder.csproj" ReferenceOutputAssembly="false" OutputItemType="Holder" SetTargetFramework="TargetFramework=net10.0" SkipGetTargetFrameworkProperties="true" /></ItemGroup>
+  <!-- What goes into a call of the engine is held until the call has ended: src/Holder and docs/hunt.md. It runs where the game is built, so an export for a Mac must not make it for a Mac. -->
+  <ItemGroup><ProjectReference Include="../src/Holder/TidebreakWars.Holder.csproj" ReferenceOutputAssembly="false" OutputItemType="Holder" SetTargetFramework="TargetFramework=net10.0" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" /></ItemGroup>
   <Target Name="HoldForTheEngine" AfterTargets="CoreCompile">
     <WriteLinesToFile File="$(IntermediateOutputPath)references.txt" Lines="@(ReferencePathWithRefAssemblies)" Overwrite="true" />
     <Exec Command="dotnet &quot;@(Holder)&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(IntermediateOutputPath)references.txt&quot;" />
