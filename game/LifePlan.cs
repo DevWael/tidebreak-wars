@@ -73,6 +73,7 @@ public sealed partial class LifePlan
         lock (_door)
         {
             if (_last is { } last && last.Title == map.Title) return last.Plan;
+            _last = null; // it holds the whole land of its map
             var plan = new LifePlan(map, land);
             _last = (map.Title, plan);
             return plan;
