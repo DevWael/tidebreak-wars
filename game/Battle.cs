@@ -30,7 +30,7 @@ public partial class Battle : Node3D
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
     /// <summary>The last words of a mission are heard at the normal speed.</summary>
-    public double Speed => Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
+    public double Speed => Filmed ? Replay!.Pace : Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;
@@ -154,6 +154,7 @@ public partial class Battle : Node3D
         SetUpBoons();
         ReadFirst();
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
+        if (Filmed) DressForFilm();
         _focus = StartView;
         _phase = Tides.Phase(Now.Tick);
         if (_memory != null) Recall(_memory);
