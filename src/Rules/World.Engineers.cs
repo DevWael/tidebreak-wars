@@ -23,10 +23,15 @@ public sealed partial class World
 
     private bool IsAtWork(int i, int target) => FarFrom(target, X[i], Y[i], 8000) < 7000;
 
-    /// <summary>The work of a crew: what it was ordered to do, or what needs it near by.</summary>
-    /// <summary>Whether a crew has its hands on something now: it repairs, or takes an enemy building over. Only for the eye.</summary>
-    public bool HasHandsOn(int i) => TypeOf(i).Repairs && _work[i] > 0 && !IsMoving(i);
+    /// <summary>What a crew has its hands on now: it repairs it, or takes it over. -1: nothing. Only for the eye.</summary>
+    public int HandsOn(int i)
+    {
+        if (!TypeOf(i).Repairs || IsMoving(i)) return -1;
+        int target = Order[i] == OrderKind.Attack ? _target[i] : Order[i] == OrderKind.None && Stances[i] is not (Stance.HoldFire or Stance.HoldGround) ? _work[i] - 1 : -1;
+        return target >= 0 && target < Count && HasWorkAt(i, target) && IsAtWork(i, target) && (Team[target] == Team[i] || CanBeCaptured(target)) ? target : -1;
+    }
 
+    /// <summary>The work of a crew: what it was ordered to do, or what needs it near by.</summary>
     private void Serve(int i)
     {
         if (Order[i] == OrderKind.None && HasMore(i)) NextWaypoint(i);

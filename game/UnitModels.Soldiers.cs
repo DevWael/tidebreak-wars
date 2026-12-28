@@ -165,7 +165,7 @@ public partial class UnitModels
         else if (man.Does is "look" or "fiddle" or "idle") wants = man.Does;
         else wants = "idle";
 
-        if (wants != man.Does || once && fired < _delta * 0.5)
+        if (wants != man.Does || once && fired < _delta * 1.5)
         {
             if (man.Does != null && !(wants.StartsWith("fire", StringComparison.Ordinal) && man.Does!.StartsWith("fire", StringComparison.Ordinal))) (man.Before, man.Changed) = (RowOf(man, all), 0);
             // Two who walk do not walk in step, and from walking to running a foot stays where it is.
@@ -242,9 +242,11 @@ public partial class UnitModels
         for (int n = 1; n < count; n++) if (_men[unit * MostFigures + n].Fired < _men[unit * MostFigures + who].Fired) who = n;
         ref Man man = ref _men[unit * MostFigures + who];
         man.Fired = _clock;
-        Vector3 at = man.There ? man.At : Post(unit, who, type.Figures, model.Apart, place, heading);
+        // Who was not drawn for a while, as in a house, is where his squad is now.
+        Vector3 post = Post(unit, who, type.Figures, model.Apart, place, heading), at = man.There && new Vector2(man.At.X - post.X, man.At.Z - post.Z).Length() < 5 ? man.At : post;
+        if (Math.Abs(at.Y - place.Y) > 2) at.Y = place.Y;
         (Deed deed, float rise, _) = _deeds[unit];
-        string does = man.Does is "press" ? "press" : deed == Deed.LiesLow && all.Knows("lie") ? "lie" : man.Does is "kneel" or "fire_kneel" ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
+        string does = man.There && man.Does is "press" && all.Knows("press") ? "press" : deed == Deed.LiesLow && all.Knows("lie") ? "lie" : man.There && man.Does is "kneel" or "fire_kneel" && all.Knows("kneel") ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
         Transform3D weapon = all.Bone(all.MuzzleOn, all[does].At(0));
         return at + new Basis(Vector3.Up, way) * (weapon * all.Muzzle) * model.Scale;
     }
