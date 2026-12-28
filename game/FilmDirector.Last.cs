@@ -40,16 +40,9 @@ public sealed partial class FilmDirector
             float round = (all[n].Round.Item1 + all[n].Round.Item2) / 2;
             var away = new Vector2(-Mathf.Sin(round), -Mathf.Cos(round));
             int behind = crowd.Count(c => new Vector2(c.X - foot.X, c.Z - foot.Z) is var way && way.Length() is > 12 and < 220 && way.Normalized().Dot(away) > 0.82f);
-            all[n] = all[n] with { Wish = (1 + 0.4f * Math.Min(1, behind / 10f)) / (1 + 0.9f * Before(round, all[n].Far.Item1)) };
+            all[n] = all[n] with { Wish = (1 + 0.4f * Math.Min(1, behind / 10f)) / (1 + 0.9f * Before(foot, round, all[n].Far.Item1, rubble)) };
         }
-        return Take(all, seconds) ?? Rises(foot, tall, seconds);
-
-        // How many heaps lie between the camera and the flag, or under the camera.
-        int Before(float round, float far)
-        {
-            Vector2 way = new Vector2(Mathf.Sin(round), Mathf.Cos(round)) * (far + 2);
-            return rubble.Count(r => new Vector2(r.Place.X - foot.X, r.Place.Z - foot.Z) is var at && (way * Math.Clamp(at.Dot(way) / way.LengthSquared(), 0.12f, 1)).DistanceTo(at) < r.Half + 4);
-        }
+        return Take(all, seconds) ?? Rises(foot, tall, seconds, rubble);
     }
 
     /// <summary>Low over the water, inside the ring that ships sail around a flag: it stands large in front, and they pass behind it.</summary>
@@ -70,10 +63,19 @@ public sealed partial class FilmDirector
     }
 
     /// <summary>A flag goes up: from low, and up with it.</summary>
-    public FilmShot? Rises(Vector3 foot, float tall, double seconds)
+    public FilmShot? Rises(Vector3 foot, float tall, double seconds, (Vector3 Place, float Half)[] rubble)
     {
         Vector3 look = foot + Vector3.Up * tall * 0.52f;
-        return Take([.. Around(ShotKind.Crane, look, 11, [3, 6, 10], [44, 54, 66], 1, 1.06f, (44, 42), 24, 1)], seconds);
+        Try[] all = [.. Around(ShotKind.Crane, look, 11, [3, 6, 10], [44, 54, 66], 1, 1.06f, (44, 42), 24, 1)];
+        for (int n = 0; n < all.Length; n++) all[n] = all[n] with { Wish = 1 / (1 + 0.6f * Before(foot, (all[n].Round.Item1 + all[n].Round.Item2) / 2, all[n].Far.Item1, rubble)) };
+        return Take(all, seconds);
+    }
+
+    /// <summary>How many heaps lie between the camera and the flag, or under the camera.</summary>
+    private static int Before(Vector3 foot, float round, float far, (Vector3 Place, float Half)[] rubble)
+    {
+        Vector2 way = new Vector2(Mathf.Sin(round), Mathf.Cos(round)) * (far + 2);
+        return rubble.Count(r => new Vector2(r.Place.X - foot.X, r.Place.Z - foot.Z) is var at && (way * Math.Clamp(at.Dot(way) / way.LengthSquared(), 0.12f, 1)).DistanceTo(at) < r.Half + 4);
     }
 
     private FilmShot? Take(Try[] tries, double seconds)
