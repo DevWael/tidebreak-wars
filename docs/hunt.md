@@ -89,14 +89,28 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 
 **Lists that are left out.** When a call can take a list and gets none, the library of the engine makes an empty one inside the call and does not hold it. The step puts in an empty list that is held, at all such places (14 when this was written). `ResourceLoader.LoadThreadedGetStatus` was one: the armoury asks it many times in each picture, and version 0.18 can die there. `cleanup` asks it again and again: before, 3 of 3 runs died within seconds, with it 0 of 3 after at least 125,000 questions each. The library was searched for everything else that it makes inside a call and hands to the engine: nothing more that the game uses. `--sweep` lets the clean-up run without a pause in the part `armoury`.
 
-**The library of the engine is shipped with a repair.** GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. With another version of the engine the build stops when the methods are not as they were: then look whether the fault is still there.
+**The library of the engine is shipped with a repair.** GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
+
+The five methods are `Dispose` of `godot_array`, `godot_dictionary`, `godot_node_path`, `godot_string_name` and `godot_variant` in `Godot.NativeInterop`. For a list, and in the same way for the others:
+
+| Before | After |
+| --- | --- |
+| `if (_p != null) { godotsharp_array_destroy(ref this); _p = null; }` | `if (_p != null) { var still = this; godotsharp_array_destroy(ref still); _p = null; }` |
+
+It works for one library only, 4.8.0+6b1d9928. With any other the publish stops with `error HOLD1`. After an update of Godot: look at these methods, try `--lists` with the new engine as it comes, and then change the version in `Library.cs`, or take the target `RepairTheLibrary` out when the fault is gone.
 
 | Lists, tables and names made and dropped for 50 s under a clean-up without a pause | Died |
 | --- | --- |
 | Library as it comes | 4 of 6 |
 | With the repair, and two to three times as many of them | 0 of 9 |
 
-**The engine on the disk of a developer does not have it,** so a part of a test can still die of it now and then. To try it: copy the folder of the engine, run `dotnet TidebreakWars.Holder.dll --library FROM TO` for `GodotSharp/Api/Debug/GodotSharp.dll` and the one in `Release`, set `GODOT` to the copy, and start `-- --selftest --only=cleanup --seconds=50 --lists`. No exported game was started.
+**A game that is started from the checkout does not have it.** Godot takes its own library then, from the folder where it is installed, and not the one of the game. The same is true of all tests. So the game can still die there now and then. A copy of Godot helps, the installed one is not touched:
+
+    tools/repaired_engine.sh FOLDER_OF_GODOT COPY          # on a Mac: tools/repaired_engine.sh ~/Godot48/Godot_mono.app ~/Godot48/Godot_repaired.app
+    GODOT=COPY/Godot_v4.8-stable_mono_linux.x86_64 tools/test_all.sh FOLDER
+    $GODOT --headless --path game -- --selftest --only=cleanup --seconds=50 --lists    # dies soon without the repair
+
+On a Mac this was not tried. No exported game was started.
 
 **"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.
 
