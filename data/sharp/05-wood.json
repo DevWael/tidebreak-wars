@@ -1,0 +1,35 @@
+{
+  "id": "wood", "campaign": "sharp", "number": 5,
+  "title": "The Quiet Wood",
+  "map": "Strait of Malacca",
+  "minutes": 3, "sea": "Slow", "seed": 105,
+  "briefing": [{"who": "ukraine", "text": "Six trucks come through this wood. You are trees. Very patient trees.", "mood": "whispers, enjoys it"}],
+  "aim": {"sign": "truck", "text": "Stop the trucks", "number": 3},
+  "stars": [
+    {"sign": "shield", "text": "Lose 1 at most", "count": "Lost", "most": 1},
+    {"sign": "tree", "text": "Stop all six", "count": "Fell", "of": "trucks", "least": 6}
+  ],
+  "players": [{"side": 0, "country": "ukraine", "colour": 0}, {"side": 1, "country": "china", "colour": 1}],
+  "places": {"trees-1": [500, 150, 12], "trees-2": [535, 148, 12], "in": [612, 118, 14], "wood": [520, 116, 45], "out": [410, 116, 16]},
+  "units": [
+    {"type": "chameleon", "player": 0, "count": 3, "at": "trees-1", "calm": true},
+    {"type": "chameleon", "player": 0, "count": 2, "at": "trees-2", "calm": true}
+  ],
+  "goals": [{"id": "stop", "text": "Stop the trucks", "at": "wood", "fell": "trucks", "need": 3}],
+  "events": [
+    {"id": "start", "do": [{"goal": "stop"}, {"weather": "Fog", "lasts": 400}]},
+    {"id": "scouts", "wait": 25, "do": [{"send": {"type": "bulwark", "player": 1, "count": 2, "at": "in", "tag": "scouts", "health": 70, "order": "Move", "to": "out"}}]},
+    {"id": "past", "when": [{"near": "out", "who": "scouts", "least": 1}], "every": 1, "times": 400, "do": [{"gone": "scouts", "at": "out"}]},
+    {"id": "first", "when": [{"after": "scouts", "seconds": 88}], "do": [{"send": {"type": "bulwark", "player": 1, "count": 2, "at": "in", "tag": "guards", "health": 70, "order": "Move", "to": "out"}}]},
+    {"id": "trucks", "when": [{"after": "first", "seconds": 16}], "do": [{"send": {"type": "gold-crawler", "player": 1, "count": 6, "at": "in", "tag": "trucks", "name": "Supply Truck", "health": 50, "order": "Move", "to": "out"}}]},
+    {"id": "tail", "when": [{"after": "trucks", "seconds": 16}], "do": [{"send": {"type": "bulwark", "player": 1, "count": 1, "at": "in", "tag": "guards", "health": 70, "order": "Move", "to": "out"}}]},
+    {"id": "noise", "when": [{"counts": "Shots", "least": 1}, {"not": "trucks"}], "do": [{"order": "scouts", "task": "Hunt"}]},
+    {"id": "alarm", "when": [{"after": "trucks"}, {"counts": "Shots", "least": 1}, {"near": "wood", "who": "trucks", "most": 1}], "wait": 2, "do": [{"order": "guards", "task": "Hunt"}]},
+    {"id": "fight", "when": [{"after": "trucks"}, {"counts": "Shots", "least": 1}], "wait": 10, "do": [{"order": "guards", "task": "Hunt"}]},
+    {"id": "through", "when": [{"near": "out", "who": "trucks", "least": 1}], "every": 1, "times": 400, "do": [{"gone": "trucks", "at": "out"}]},
+    {"id": "stopped", "when": [{"after": "trucks", "seconds": 3}, {"alive": "trucks", "most": 0}, {"counts": "Fell", "of": "trucks", "least": 3}], "wait": 2, "do": [{"done": "stop"}, {"end": "won"}]},
+    {"id": "away", "when": [{"after": "trucks", "seconds": 3}, {"alive": "trucks", "most": 0}, {"counts": "Fell", "of": "trucks", "most": 2}], "wait": 2, "do": [{"end": "lost", "text": "The trucks got away."}]},
+    {"id": "late", "when": [{"after": "trucks", "seconds": 150}], "do": [{"order": "trucks", "task": "Move", "to": "out"}]},
+    {"id": "none", "when": [{"alive": "own", "most": 0}], "wait": 2, "do": [{"end": "lost", "text": "All your tanks are lost."}]}
+  ]
+}
