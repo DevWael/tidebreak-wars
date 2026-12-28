@@ -191,6 +191,7 @@ internal static class Hunt
                     }
                     if (_match.World.Tick % Look == 0) Rules();
                     if (Trace is { } eye && _match.World.Tick >= eye.From && _match.World.Tick < eye.From + eye.For && _match.World.Tick % eye.Every == 0 && _match.World.Alive[eye.Slot]) Console.WriteLine($"  {_match.World.Tick} {_match.World.TypeOf(eye.Slot).Id} {_match.World.MindOf(eye.Slot)}");
+                    if (Trace is { } who && _match.World.Tick >= who.From && _match.World.Tick < who.From + who.For && _match.World.Tick % who.Every == 0 && _match.World.BoardsOf(who.Slot) is >= 0 and var ferry) Console.WriteLine($"      called by {_match.World.TypeOf(ferry).Id} {_match.World.MindOf(ferry)}, {_match.World.SeatsTaken(ferry)} of {_match.World.TypeOf(ferry).Seats} seats, {_match.World.SeatsTaken(ferry, coming: true)} with those who come");
                     if (ShowGround && Trace is { } spot && _match.World.Tick == spot.From) DrawGround(_match, spot.Slot);
                     if (story && _match.World.Tick % (2 * Minute) == 0) Tell();
                 }
@@ -352,7 +353,8 @@ internal static class Hunt
             World world = _match.World;
             int id = world.IdOf(i), goal = world.GoalOf(i);
             OrderKind order = world.Order[i];
-            bool wants = order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Harvest or OrderKind.Enter or OrderKind.Unfold && !world.WaitsForTide(i);
+            bool wants = order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Harvest or OrderKind.Unfold && !world.WaitsForTide(i)
+                || order == OrderKind.Enter && !(world.BoardsOf(i) is >= 0 and var ferry && world.Destination(ferry) >= 0); // his ship may have a long way
             long dx = 0, dy = 0;
             if (_still.TryGetValue(id, out var was)) (dx, dy) = (world.X[i] - was.X, world.Y[i] - was.Y);
             if (!wants || world.Aim[i] >= 0 || world.HasToWait(i) || was.Since == 0 || was.Order != order || was.Goal != goal || dx * dx + dy * dy > 4000L * 4000) { _still[id] = (world.X[i], world.Y[i], tick, order, goal); return; }
