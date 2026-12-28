@@ -132,9 +132,10 @@ public partial class Battle
     }
 
     /// <summary>A box takes units. Buildings only come along when there is nothing else in it.</summary>
-    private void SelectBox(Rect2 box, bool add)
+    private void SelectBox(Rect2 box, bool add) => SelectWithin(i => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i))), add);
+
+    private void SelectWithin(Func<int, bool> Inside, bool add)
     {
-        bool Inside(int i) => !Camera.IsPositionBehind(PlaceOf(i)) && box.HasPoint(Camera.UnprojectPosition(PlaceOf(i)));
         bool units = Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsSnare(i) && Inside(i));
         // Trucks go on with their work when soldiers are in the box too.
         bool fighters = units && Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] != Mover.Fixed && !IsTruck(i) && !IsSnare(i) && Inside(i));
