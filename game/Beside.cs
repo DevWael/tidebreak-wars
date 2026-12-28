@@ -54,11 +54,32 @@ public static class Beside
         Timeline.StopAll();
         NewCoast.Coast.StopAll();
         tree.Paused = true; // no new tick of a match
-        ulong last = Time.GetTicksMsec() + (ulong)(LongestWait * 1000);
-        do await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); while (Busy > 0 && Time.GetTicksMsec() < last);
+        ulong began = Time.GetTicksMsec();
+        bool gone = SelfTest.Started;
+        do
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            if (gone || Time.GetTicksMsec() - began < 300) continue;
+            gone = true;
+            Vanish(tree);
+        }
+        while (Busy > 0 && Time.GetTicksMsec() - began < LongestWait * 1000);
+        GD.Print($"closed after {Time.GetTicksMsec() - began} ms"); // no text
         if (Busy > 0) GD.PushWarning($"{Busy} pieces of work still went on at the end: {Names}");
         TidyUp();
         tree.Quit(code);
+    }
+
+    /// <summary>Who has pressed Quit sees and hears nothing more of the game, however long the rest takes: no sound, a black picture, and the window goes down. The main window cannot be hidden.</summary>
+    private static void Vanish(SceneTree tree)
+    {
+        AudioServer.SetBusMute(0, true);
+        var above = new CanvasLayer { Layer = 128, ProcessMode = Node.ProcessModeEnum.Always };
+        var black = new ColorRect { Color = Colors.Black };
+        black.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        above.AddChild(black);
+        tree.Root.AddChild(above);
+        if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetMode(DisplayServer.WindowMode.Minimized); // no text
     }
 
     /// <summary>
