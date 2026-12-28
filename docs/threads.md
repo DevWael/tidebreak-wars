@@ -65,7 +65,7 @@ Threads that change the same files do not run at the same time.
 **13. Things to capture.** Engineers and soldiers take neutral places: oil rig (income), lighthouse (sight), old fort (guns and shelter), field hospital (heals soldiers), radio mast (shows a part of the map for a moment), and the fortresses of point 26. Different places in every match, fair for all. The computer fights over them.
   - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
 
-**27. Models made with Blender.** All buildings of both unions, then the largest ships, in groups of six to eight: [models.md](models.md). Done: the trial, the buildings of both unions and all 35 vehicles. Next: the ships, the aircraft, and the soldiers last.
+**27. Models made with Blender.** All buildings of both unions, then the largest ships, in groups of six to eight: [models.md](models.md). Done: the trial, the buildings of both unions, all 35 vehicles, the 26 weapons and defences, and the five places on the maps. The ships, the aircraft and the soldiers are points 39 and 40.
 
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
   - State: done. How it works: "Weather" in [rules.md](rules.md#weather). The sounds that are missing are in [sound.md](sound.md#weather).

@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // The parts of a giant. Each is a model of its own that hangs at a joint, so nothing turns here. INSTANCE_CUSTOM: how bright its lights
@@ -17,7 +18,10 @@ varying flat vec4 state;
 varying float paint;
 varying vec3 at;
 
+varying flat float under_cloud;
+
 void vertex() {
+	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	paint = UV2.y;
 	team = COLOR.rgb;
 	enemy = enemy_of(COLOR.a);
@@ -43,7 +47,7 @@ void fragment() {
 	painted = mix(painted, vec3(0.020, 0.017, 0.015) + 0.16 * colour.rgb, state.a);
 	if (house == 0) painted *= 1.0 - 0.5 * night.x; // at night its own light is the star, not its white coat
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.42 * (1.0 - state.a));
-	ALBEDO = remembered(painted, max(sight, 0.25));
+	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25));
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.9, state.a) * (1.0 - 0.6 * clamp(wet, 0.0, 1.0)) * (1.0 - 0.45 * weather.x);
 	METALLIC = detail.a * 0.75 * (1.0 - 0.6 * state.a);

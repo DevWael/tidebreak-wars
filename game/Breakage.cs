@@ -111,8 +111,8 @@ public sealed partial class Breakage : Node3D
         		float code = floor(COLOR.a / 32.0 + 0.001);
         		broken_burnt = fract(code / 32.0);
         		broken_was = vec4(INSTANCE_CUSTOM.xy, broken_was.z, broken_burnt);
-        		if (broken_was.y > 15.0) broken_was += vec4(0.0, -20.0, 0.0, 2.0);
-        		if (broken_was.y > 5.0) broken_was += vec4(0.0, -10.0, 0.0, 1.0);
+        		float broken_state = floor(broken_was.y / 10.0 + 0.5); // asleep, dark, or how a great weapon glows
+        		broken_was += vec4(0.0, -10.0 * broken_state, 0.0, broken_state);
         	}
         	broken_body = VERTEX;
 

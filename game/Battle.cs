@@ -94,6 +94,8 @@ public partial class Battle : Node3D
         _units = LoadClock.Of("models of units", () => new UnitModels(land: land, post: Look.Post));
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land: land));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land), new MissileModels(land), new Pontoons(land)));
+        _effects.Felt = _units.Feel;
+        _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }
@@ -126,6 +128,7 @@ public partial class Battle : Node3D
         AddChild(_missiles);
         AddChild(_domes);
         AddChild(_sailing);
+        AddChild(_seaLife = new SeaLife(_terrain));
         AddChild(_vehicles);
         AddChild(_upgrades);
         AddChild(_flags);

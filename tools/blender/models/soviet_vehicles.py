@@ -119,7 +119,7 @@ def chassis(m, x, wide, wheels, radius, front, back, ends, guard, deck, z0, z1, 
     """A hull on tracks like that of the Bulwark: broad guards bent down in front, skirts with rivets, a deck and a nose like a plough in the colour of the side."""
     inner, outer = x - wide / 2, x + wide / 2
     for _ in m.both("chassis"):
-        running_gear(m, x, wheels, radius, wide, front, back, ends, dark=True)
+        running_gear(m, x, wheels, radius, wide, front, back, ends)
         end = front[0] - 0.75
         m.box([x + 0.02, guard, (end + z0 + 0.25) / 2], [wide + 0.12, 0.15, end - z0 - 0.25], "forged", bottom=True, bevel=0.03)
         bend = [(end, guard + 0.076), (end + 0.42, guard + 0.02), (end + 0.80, guard - 0.13), (end + 1.02, guard - 0.34)]
@@ -156,7 +156,7 @@ def gold_crawler():
     m = Forge(1024, 154)
     m.lighter = True
     for _ in m.both("side"):
-        running_gear(m, 1.50, [1.55, 0.35, -0.90, -2.15, -3.40], 0.43, 0.80, (2.14, 0.86), (-4.12, 0.84), 0.40, dark=True)
+        running_gear(m, 1.50, [1.55, 0.35, -0.90, -2.15, -3.40], 0.43, 0.80, (2.14, 0.86), (-4.12, 0.84), 0.40)
         m.box([1.52, 1.42, -1.05], [0.96, 0.15, 6.90], "forged", bottom=True, bevel=0.03)
         m.row([1.90, 1.497, 2.3], [1.90, 1.497, -4.4], UP, 0.27, 0.030, "forged")
         for n, z in enumerate((1.45, -0.15, -1.75, -3.35)):
@@ -485,7 +485,7 @@ def colossus():
     for _ in m.both("tracks"):
         for z in (5.0, -5.0):
             m.place(0, 0, z)
-            running_gear(m, 3.36, [3.0, 1.5, 0, -1.5, -3.0], 0.62, 1.50, (4.0, 1.25), (-4.0, 1.20), 0.62, dark=True)
+            running_gear(m, 3.36, [3.0, 1.5, 0, -1.5, -3.0], 0.62, 1.50, (4.0, 1.25), (-4.0, 1.20), 0.62)
             housing(m, 2.45, 4.26, 4.30, 1.62, 2.72)
             for q in (-2.0, 0, 2.0):
                 m.gap([[4.268, 1.66, q], [4.268, 2.66, q]], [1, 0, 0], 0.05)
@@ -574,7 +574,7 @@ def crawling_bastion():
     for _ in m.both("tracks"):
         for z in (4.75, -4.75):
             m.place(0, 0, z)
-            running_gear(m, 2.72, [1.30, 0.0, -1.30], 0.50, 1.46, (2.02, 1.12), (-2.02, 1.12), 0.46, dark=True)
+            running_gear(m, 2.72, [1.30, 0.0, -1.30], 0.50, 1.46, (2.02, 1.12), (-2.02, 1.12), 0.46)
             housing(m, 1.95, 3.60, 2.56, 1.50, 2.86)
             m.gap([[2.0, 2.862, 0], [3.55, 2.862, 0]], UP, 0.05)
             m.place()

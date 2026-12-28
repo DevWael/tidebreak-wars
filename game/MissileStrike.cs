@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Missiles that climb out of sight and fall on their targets: the nuclear missile out of its silo, with its fallout, and
-/// the three of the Force de Frappe out of the sea beside the submarine.
+/// the three of the Force de Frappe out of the back of the submarine.
 /// </summary>
 public sealed partial class MissileStrike(Terrain terrain, Effects effects) : BlastLook(terrain, effects)
 {
@@ -48,8 +48,8 @@ public sealed partial class MissileStrike(Terrain terrain, Effects effects) : Bl
         float size = sea ? 0.72f : 1, own = age - n * Between, delta = moment.Delta;
         if (own < 9 && strike.Source is { } home)
         {
-            // Out of the sea they come up one beside the other, in front of the pen.
-            if (sea) home = home with { Y = moment.Level } + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Turned)) * new Vector3((n - 1) * 8, 0, 17);
+            // They come out of the three tubes of the submarine: TUBES in tools/blender/models/nato_weapons.py.
+            if (sea) home = home with { Y = moment.Level } + new Basis(Vector3.Up, BuildingModels.HeadingOf(strike.Turned)) * new Vector3(0, 2, 2.55f - 3.2f * n);
             float up = Math.Max(0, own - Ignites), rise = up * up * 4.5f * (1 + up * 0.35f), speed = up * 9 * (1 + up * 0.5f);
             if (own > Ignites - 0.6f && rise < 60)
             {

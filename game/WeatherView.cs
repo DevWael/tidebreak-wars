@@ -94,7 +94,7 @@ public sealed partial class WeatherView : Node3D
     }
 
     /// <summary>The side of the map with the most sea: fog and rain come from there. Always more from the left or the right than from above: rain and sand that fly towards the player look as if they only fell.</summary>
-    private static Vector2 FromTheSea(Landscape land)
+    internal static Vector2 FromTheSea(Landscape land)
     {
         Vector2 best = Vector2.Right;
         int most = -1;
