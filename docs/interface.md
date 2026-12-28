@@ -39,7 +39,7 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 ## One hand
 
-- **Back** is always at the lower left, 170 x 56, and Esc does the same. The main key is golden and always at the lower right of what it belongs to.
+- **Back** is always at the lower left, 170 x 56, and Esc does the same. The war for the coast has it there too now. The main key is golden and always at the lower right of what it belongs to.
 - **The pages of a screen** stand in the head at the right: `Menu.Head(body)`. So do the kinds of match.
 - **Large pictures** have a thin steel edge and brass corners; under the mouse the edge gets golden and the picture comes a little closer (0.2 s).
 - A new page takes `Menu.Screen`, `Menu.Head`, `Menu.Panel` and `Menu.Key`, and needs no sizes of its own.
@@ -53,3 +53,6 @@ Only things were taken away:
 - The card of an ability has its name, whether it is ready, and the switch. What it does is in the card under the mouse.
 - "Nothing in production" is an empty place.
 - The strip "Left-click: build here" goes with the hints of the first match, when somebody switches them off. What a strike would hit, and sea legs, stay.
+- The keys for orders and stances have a larger sign and the key, and no name. The name is in the card under the mouse.
+- Advice at the pointer is red only when something would be lost. Ships that would wait for deep water, and vehicles that would wait for dry ground, are amber.
+- Prices that are too high are grey. Red is for danger.
