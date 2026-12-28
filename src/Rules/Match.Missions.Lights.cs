@@ -10,7 +10,7 @@ public sealed partial class Match
     public static bool IsAsleep(Giant giant) => giant.WakesAt == GiantSleeps;
 
     /// <summary>How many of those whom a goal counts are there.</summary>
-    public int CountOfGoal(MissionGoal goal) => goal.Who == null ? 0 : Count(goal.Who, goal.At, null);
+    public int CountOfGoal(MissionGoal goal) => goal.Fell != null ? FellOf(goal.Fell) : goal.Who == null ? 0 : Count(goal.Who, goal.At, null);
 
     /// <summary>Whether a lamp burns, and for whom: 0 it is dark, 1 for the player and his friends, 2 for the others.</summary>
     public int LampOf(int thing) => !IsOpened(thing) ? 0 : IsWrong(MissionPlan!.Things![thing]) && Count("theirs", MissionPlan.Things[thing].At, null) > 0 && Count("own", MissionPlan.Things[thing].At, null) == 0 ? 2 : 1;
@@ -73,6 +73,7 @@ public sealed partial class Match
     private void Settle(MissionGroup group, int i, bool quietly)
     {
         if (group.Calm) SetStance(i, Stance.HoldFire);
+        else if (group.Bold) SetStance(i, Stance.HoldGround);
         if (World.TypeOf(i).IsGiant && (group.Asleep || quietly)) World.GiantOf(i).WakesAt = group.Asleep ? GiantSleeps : 0;
     }
 

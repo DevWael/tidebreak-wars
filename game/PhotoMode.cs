@@ -386,7 +386,7 @@ public sealed partial class PhotoMode : Control
             _small = Handed.Texture(small);
             (_file, Taken) = (null, Taken + 1);
             (string folder, string map) = (PhotoFilm.Folder, Shown(Battle.Match.Setup.Map));
-            string? file = await Task.Run(() => PhotoFilm.Write(image, folder, map, DateTime.Now));
+            string? file = await Beside.Run(() => PhotoFilm.Write(image, folder, map, DateTime.Now));
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
             (_file, LastFile, _failed) = (file, file, file == null);
         }
