@@ -31,8 +31,9 @@ internal static class SharpStars
         on.DrawRect(box.Grow(-1), won && !old && come >= 1 ? Menu.Gold : new Color("3c5563"), false, 2); // no text
         Look.Turn(on);
         float middle = box.Size.Y / 2;
-        float size = large ? 92 : 36, far = size / 36;
-        Vector2 place = large ? new Vector2(box.Size.X / 2, 66) : new Vector2(31, middle);
+        bool small = Menu.Tight && !large; // with the largest letters
+        float size = large ? 92 : small ? 32 : 36, far = size / 36;
+        Vector2 place = large ? new Vector2(box.Size.X / 2, 66) : small ? new Vector2(26, 25) : new Vector2(31, middle);
         if (come < 1) Star(on, place, size, false);
         if (isNew && come > 0)
             for (int n = 0; n < 12; n++)
@@ -41,6 +42,15 @@ internal static class SharpStars
                 on.DrawLine(place + ray * 22 * far, place + ray * (n % 2 == 0 ? 30 : 26) * far * come, new Color(Menu.Gold, 0.75f), 2.5f, true);
             }
         if (come > 0) Star(on, place, size + 60 * far * (1 - come), won, come, old);
+        if (small)
+        {
+            // The words have the whole second line.
+            Look.Icon(on, sign, new Vector2(62, 25), 32, Menu.Ink);
+            if (number != "") Look.Plain(on, new Vector2(86, 37), number, 34, Menu.Gold, font: Look.Title);
+            Look.Plain(on, new Vector2(12, box.Size.Y - 14), text, Menu.Letters(text, 23, RoomOf(on, number), Look.Strong), Menu.Ink, font: Look.Strong);
+            Look.Straight(on);
+            return;
+        }
         if (large)
         {
             // The sign, the number and the words stand in one line below it, in the middle.
@@ -58,9 +68,12 @@ internal static class SharpStars
             Look.Plain(on, new Vector2(x, middle + 14), number, 40, Menu.Gold, font: Look.Title);
             x += Look.Wide(number, 40, Look.Title) + 12;
         }
-        Look.Plain(on, new Vector2(x, middle + 8), text, Menu.Letters(text, 23, box.Size.X - x - 10, Look.Strong), Menu.Ink, font: Look.Strong);
+        Look.Plain(on, new Vector2(x, middle + 8), text, Menu.Letters(text, 23, RoomOf(on, number), Look.Strong), Menu.Ink, font: Look.Strong);
         Look.Straight(on);
     }
+
+    /// <summary>How wide the words on a plate of the page may be.</summary>
+    public static float RoomOf(Control on, string number) => Menu.Tight ? on.Size.X - 24 : on.Size.X - 118 - (number == "" ? 0 : Look.Wide(number, 40, Look.Title) + 12);
 }
 
 // In the battle the stars stand below the goal, with what they count now.
