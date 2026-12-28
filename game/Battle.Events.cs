@@ -85,14 +85,15 @@ public partial class Battle
 
     /// <summary>What is seen and heard when a volley leaves.</summary>
     /// <param name="heat">What a beam that gets hotter has gained, in percent.</param>
-    private void Launch(Weapon gun, Vector3 from, Vector3 to, int team, int heat = 0)
+    /// <param name="target">The unit it is aimed at, or -1 for a place.</param>
+    private void Launch(Weapon gun, int unit, int target, Vector3 from, Vector3 to, int team, int heat = 0)
     {
         // Sunlight is gold for both sides, and it stays until the next shot.
         if (gun.Heats > 0) _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.8f + heat / 120f, 0.62f);
         else if (LaunchOfGiants(gun, from, to, team == Side)) { }
         else if (LaunchOfVehicles(gun, from, to, team == Side)) { }
         else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
-        else _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
+        else ShowVolley(gun, unit, target, from, to);
         string sound = _sounds.ShotOf(gun);
         _sounds.PlayAt(sound, from);
         // The rest of the volley follows one by one, as each of them is heard where it lands.
@@ -163,7 +164,7 @@ public partial class Battle
                 if (gun == null) break;
                 Vector3 to = (Now.Alive[other] || !_before.Alive[other] ? Now : _before).Place[other] + Vector3.Up * 1.8f; // it may have fallen to this shot
                 Vector3 from = FireOf(happened.Unit, to);
-                Launch(gun, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
+                Launch(gun, happened.Unit, other, from, to, Now.Team[happened.Unit], Now.Heat[happened.Unit]);
                 TingeShot(happened.Unit, gun, from, to);
                 if ((from - _focus).Length() < 170) _sounds.Excite(0.02f);
                 break;
@@ -188,7 +189,7 @@ public partial class Battle
                 float bed = Snapshot.GroundAt(Match.World.Map, happened.X, happened.Y);
                 bool wet = bed < WaterLevel - 0.3f, struck = happened.Other >= 0, onWall = !struck && (_before.WallAt(CellAt(place)) ?? Now.WallAt(CellAt(place))) != null;
                 Vector3 spot2 = place + Vector3.Up * (Math.Max(bed, WaterLevel) + (struck ? 1.8f : onWall ? WallModels.Middle : 0.3f));
-                _effects.Impact(landed, spot2, struck || onWall, wet && !onWall);
+                ShowHit(landed, happened.Other, spot2, wet && !onWall, onWall);
                 if (onWall && landed.Flight != Flight.Instant) _effects.Chip(spot2);
                 if (!onWall) MarkImpact(landed, spot2, wet, struck);
                 if (landed.ComesBack) SendHome(landed, spot2);
@@ -223,7 +224,7 @@ public partial class Battle
                 if (happened.Other < 0) break;
                 Weapon first = Match.World.Types.Weapons[happened.Other];
                 Vector3 ground = place + Vector3.Up * Math.Max(WaterLevel, bottom + (Now.WallAt(CellAt(place)) != null ? WallModels.Middle : 0)), muzzle = FireOf(happened.Unit, ground);
-                Launch(first, muzzle, ground, Now.Team[happened.Unit]);
+                Launch(first, happened.Unit, -1, muzzle, ground, Now.Team[happened.Unit]);
                 TingeShot(happened.Unit, first, muzzle, ground);
                 break;
             case EventKind.Destroyed when _before.Giants.Any(g => g.Slot == happened.Unit && g.FellAt > 0): break; // it has fallen before the eyes of all
@@ -240,7 +241,7 @@ public partial class Battle
                 }
                 bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
                 bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
-                if (flew) _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false);
+                if (flew) _effects.Downed(spot);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
                 else if (!broke || Now.Kind[happened.Unit] is Mover.Tank or Mover.Hover) _effects.Explode(spot, Now.Kind[happened.Unit] switch { Mover.Tank => 1, Mover.Hover => 0.8f, _ => 1.7f });
                 if (Now.Kind[happened.Unit] == Mover.Fixed && !broke)
