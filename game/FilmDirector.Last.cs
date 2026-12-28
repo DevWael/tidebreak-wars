@@ -20,6 +20,21 @@ public sealed partial class FilmDirector
         return Take(all, seconds);
     }
 
+    /// <summary>Those who raise it stand large in front, at the height of their eyes, and behind the flag is as much of the army as there is.</summary>
+    /// <param name="crowd">Where the army is.</param>
+    public FilmShot? Among(Vector3 foot, float tall, double seconds, Vector3[] crowd)
+    {
+        Try[] all = [.. Around(ShotKind.Orbit, foot + Vector3.Up * tall * 0.43f, 9, [-4.5f, -2, 1, 4], [23, 27, 32], 1, 0.95f, (46, 44), 16, 1)];
+        for (int n = 0; n < all.Length; n++)
+        {
+            float round = (all[n].Round.Item1 + all[n].Round.Item2) / 2;
+            var away = new Vector2(-Mathf.Sin(round), -Mathf.Cos(round));
+            int behind = crowd.Count(c => new Vector2(c.X - foot.X, c.Z - foot.Z) is var way && way.Length() is > 12 and < 220 && way.Normalized().Dot(away) > 0.82f);
+            all[n] = all[n] with { Wish = 1 + 0.4f * Math.Min(1, behind / 10f) };
+        }
+        return Take(all, seconds) ?? Rises(foot, tall, seconds);
+    }
+
     /// <summary>A flag goes up: from low, and up with it.</summary>
     public FilmShot? Rises(Vector3 foot, float tall, double seconds)
     {

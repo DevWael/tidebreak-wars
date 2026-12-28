@@ -2,12 +2,12 @@
 
 How a match begins and how it ends. Both are for the eye only: rules, fingerprints, saves and replays are the same with and without them. One switch turns both off: Settings, Gameplay, **Start and end scenes**. Any key, a click or a button of the controller ends them at once.
 
-## The start, 12 seconds
+## The start, under 10 seconds
 
 1. **In over the sea.** Low, past what this coast is known for (a fort, a lighthouse, a village), in the light and the weather of this match. So one has seen where the sea is before the first order.
-2. **The face of each enemy**, once, with his name in his colour. No card and no word.
+2. **The face of each enemy** comes in from the side, once, with his flag and his name in his colour. No card and no word.
 3. **The landing.** The command vehicle comes with its first vehicles, unfolds, the flag goes up. Ten soldiers jump off, stand in line, salute and go inside.
-4. **The camera stops exactly in the usual view.** The panels come, and the match has its first tick.
+4. **The camera is low and near while the base unfolds,** and then goes in one movement to exactly the usual view. The panels come, and the match has its first tick.
 
 - **Nobody loses a second:** the match waits at tick 0. The computers wait too.
 - **The second match on the same coast on the same day is shorter** (5 seconds), and so is every mission, which has its own beginning.
@@ -19,7 +19,7 @@ How a match begins and how it ends. Both are for the eye only: rules, fingerprin
 
 1. **The last blow, 5 seconds.** The last building falls while the time nearly stands still. The camera stands where a film would put it (`FilmDirector.Falls`), and those who did it are in the picture.
 2. **The flag, 7 seconds.**
-   - *Won:* the own flag goes up over the place, on dry ground beside the ruin. Soldiers raise it and cheer, guns fire three volleys, ships sound their horns, birds go up, and the light goes over to that of the evening.
+   - *Won:* the own flag goes up over the place, on dry ground beside the ruin. The camera stands among the soldiers who raise it: they salute, turn round and raise their arms, with the army behind them. Meanwhile guns fire three volleys, ships sound their horns, birds go up, and the light goes over to that of the evening.
    - *Lost:* quiet. The flag of the winner, rain or snow, smoke, and the tide takes the flats. No shouting.
 3. **The table** comes over the same field, which stays behind it with its real wrecks and burnt woods and turns slowly.
 
@@ -52,10 +52,11 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 
 ## Decisions
 
+- **Haze and what shines on the water.** Godot mixes its haze into a drawing with `blend_premul_alpha` even where that is clear, so foam on the water had a pale square around it, here and in the film. Such a shader needs `fog_disabled`. Without haze, as in the usual view, nothing was seen of it.
 - **Slow motion is no rule.** After the last tick nothing is reckoned any more: vehicles roll out, jets fly a circle, and the pieces fall on the clock of the pictures.
 - **A key in the first second of the end does nothing.** It was meant for the battle.
 - **A flag comes down whole, and before its building falls:** when a quarter of its health is left. A building that goes at a single blow has no flag any more. When a nuclear weapon has decided the match nobody cheers and no gun fires. Both are the rules of docs/countries.md, Respect.
 - **In Arabic and Persian the line runs from right to left,** as that of a replay.
 - **The word stands in the scene where it stands over the table,** so nothing jumps.
 - **After a film or a moment the field is a still picture.** Its battle is gone by then.
-- **Matches together over the network** cannot wait for a start. There the match has to run under it, or the start be left out. Not decided yet.
+- **Matches together over the network** cannot wait for a start. There it plays while the others still load, and is cut when all are there (`Battle.EndOverture`). That is the plan; it is not built, because this branch has no matches over the network.
