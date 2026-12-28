@@ -144,6 +144,12 @@ internal sealed class Plan
     {
         P[] middles = Open is { Band: true } open ? [.. open.Greats.Select(g => Laid(new P(g.At.X, 0)))] : [.. Greats.Select(g => g.At)];
         float Most(Func<int, float> way) { var all = Enumerable.Range(0, Places).Select(way).ToArray(); return all.Max() / all.Min(); }
+        // The two ways slantwise across a cell of four must be alike too: whoever sits at the blunt corners is near to everybody and is attacked by all of them.
+        float slant = 1;
+        void Across(int one, int two, int three, int four) { float way = Base(one).To(Base(three)), other = Base(two).To(Base(four)); slant = Math.Max(slant, 1 + 2.2f * (Math.Max(way, other) / Math.Min(way, other) - 1)); }
+        if (Places == 4) Across(0, 1, 2, 3);
+        else if (Open != null) { Across(0, 1, 6, 7); Across(2, 3, 4, 5); }
+        if (slant > 1.13f) return slant;
         return Math.Max(Most(s => middles.Min(g => Base(s).To(g))), Math.Max(Most(s => Enumerable.Range(0, Places).Where(o => o != s).Min(o => Base(s).To(Base(o)))), Most(s => Base(s).To(Fort(s % 2 == 0 ? s : (s + Places - 1) % Places)))));
     }
 
