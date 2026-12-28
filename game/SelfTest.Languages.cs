@@ -61,6 +61,7 @@ public partial class SelfTest
             await CheckLanguageOfCommanders(tongue);
             await CheckLanguageOfCoast(tongue);
             await CheckLanguageOfTogether(tongue);
+            await CheckLanguageOfSharp(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -621,6 +622,46 @@ public partial class SelfTest
         MatchChoice.SetCountry(country);
         string[] all = [.. wrong.Distinct()];
         Check($"{tongue.English}: every text of matches together fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+    }
+
+    /// <summary>The page of the sharp battles, each of the twelve: its name in the list, what is said, and what the stars are for.</summary>
+    private async Task CheckLanguageOfSharp(Language.Tongue tongue)
+    {
+        const int readable = 16;
+        var wrong = new List<string>();
+        void Small(string text, int size, float room, Font font, string where)
+        {
+            int letters = Menu.Letters(text, size, room, font);
+            if (letters < readable) wrong.Add($"{where}: '{text}' has letters of {letters}");
+        }
+        float beside = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14; // as for the goals of the missions
+        foreach (int size in (int[])[2, 4])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            string large = size == 4 ? "-large" : "";
+            foreach (MissionPlan battle in MissionPlan.Sharp)
+            {
+                main.ShowMissions(battle.Id);
+                await Frames(5);
+                Look.Written.Clear();
+                await Frames(1);
+                string where = battle.Id + large;
+                wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
+                if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
+                MissionScreen.StarPlate[] plates = [.. Find<MissionScreen.StarPlate>(main).Where(p => p.IsVisibleInTree())];
+                string number = battle.Aim!.Time ? Look.Minutes(battle.Aim.Number * Tide.TicksPerSecond) : battle.Aim.Number > 0 ? $"{battle.Aim.Number}" : "";
+                Small(T(battle.Aim.Text), 23, plates[0].Size.X - 118 - (number == "" ? 0 : Look.Wide(number, 40, Look.Title) + 12), Look.Strong, where);
+                for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, plates[n].Size.X - 118, Look.Strong, where);
+                foreach (MissionScreen.Tile tile in Find<MissionScreen.Tile>(main).Where(t => t.IsVisibleInTree() && t.Battle == battle)) Small($"{battle.Number}   {T(battle.Title)}", 21, tile.Size.X - 20, Look.Strong, where);
+                foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
+                if (battle.Number is 1 or 3 or 6 or 9) Shoot($"{tongue.Id}-sharp-{battle.Id}{large}");
+            }
+        }
+        Video.Set(Setting.InterfaceSize, 2);
+        string[] all = [.. wrong.Distinct()];
+        Check($"{tongue.English}: every text of the sharp battles fits", all.Length == 0, "\n     " + string.Join("\n     ", all.Take(60)));
+        main.ShowHome();
+        await Frames(2);
     }
 
     /// <summary>The words of a film in its own wide letters, without a film: measured, and all of them on one picture.</summary>
