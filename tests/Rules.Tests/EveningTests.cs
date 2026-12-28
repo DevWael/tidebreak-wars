@@ -162,6 +162,82 @@ public class EveningTests
     }
 
     [Fact]
+    public void Who_comes_late_watches_and_sits_down_afterwards()
+    {
+        using var room = new Room(2, open: 2, computers: 1);
+        room.Ready();
+        Assert.True(room.Host.Start(5));
+        room.Wait(1500);
+        Session late = room.Come(2);
+        room.Wait(2000);
+        Assert.True(late.Watches);
+        Assert.Equal(-1, late.Player);
+        Assert.Equal([2], late.FreeArmies);
+        Assert.Null(room.Host.PersonOf(2));
+        // One of two says yes, and nothing happens. Then the other one does.
+        late.Ask(2);
+        room.Wait(500);
+        Assert.Equal((2, "P2"), (room.Host.Asking!.Player, room.Host.Asking.Name));
+        room.Host.Answer(true);
+        room.Wait(1000);
+        Assert.True(late.Watches);
+        Assert.Equal([0], room.All[1].Asking!.Yes);
+        room.All[1].Answer(true);
+        room.Wait(1000);
+        Assert.False(late.Watches);
+        Assert.Equal((2, 2), (late.Player, late.TakeArmy()));
+        Assert.All(room.All, s => Assert.Null(s.Asking));
+        Assert.All(room.All, s => Assert.Equal("P2", s.PersonOf(2)!.Name));
+        foreach (Session one in room.All) one.IsOver();
+        late.Again();
+        room.Wait(1500);
+        // He has the chair of the computer now.
+        Assert.All(room.All, s => Assert.Equal(Stage.Table, s.Stage));
+        Assert.Equal(["P0", "P1", "P2"], room.Host.Table!.Chairs.Where(c => c.Kind != ChairKind.Closed).Select(c => c.Name));
+    }
+
+    [Fact]
+    public void One_no_is_enough_and_nobody_is_asked_twice_in_a_minute()
+    {
+        using var room = new Room(2, open: 2, computers: 1);
+        room.Ready();
+        room.Host.Start(5);
+        room.Wait(1500);
+        Session late = room.Come(2);
+        room.Wait(2000);
+        late.Ask(0); // the army of a person is not free
+        room.Wait(500);
+        Assert.Null(room.Host.Asking);
+        late.Ask(2);
+        room.Wait(500);
+        room.All[1].Answer(false);
+        room.Wait(500);
+        Assert.Null(room.Host.Asking);
+        late.Ask(2);
+        room.Wait(500);
+        Assert.Null(room.Host.Asking);
+        // He goes on watching with another host.
+        room.Go(room.Host);
+        room.Wait(6000);
+        Assert.Equal((Stage.Playing, true, 1), (late.Stage, late.Watches, late.HostNumber));
+        foreach (Session one in room.All) one.IsOver();
+        late.Again();
+        room.Wait(1500);
+        Assert.Equal(["P1", "P2"], room.Host.Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name).Order());
+    }
+
+    // A whole match by the rules: all agree, also those who came late, took an army over or watched to the end.
+    [Theory]
+    [InlineData("300:watch=5;900:ask=5;1000:watch=6")]
+    [InlineData("300:watch=5;900:ask=5;1100:leave=0;1300:watch=6")]
+    [InlineData("300:watch=5;900:ask=5;1100:leave=5;1150:watch=6;1700:ask=6")]
+    public void All_agree_with_somebody_who_came_late(string story)
+    {
+        string told = Villages.Play(2, 2, 2200, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
+        Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
     public void Wild_bytes_are_no_evening()
     {
         using var room = new Room(2);

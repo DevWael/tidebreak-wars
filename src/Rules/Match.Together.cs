@@ -14,7 +14,7 @@ public sealed partial class Match
     /// <summary>A computer leads the army of a person from now on. It gets nothing for its level: the army stays the one of the person.</summary>
     public void StandIn(byte player, BotLevel level)
     {
-        if (player >= Players.Length || Setup.Players[player].Computer != null || IsLed(player) || Players[player].Out || Winner >= 0) return;
+        if (player >= Players.Length || IsNobodys(player) || IsLed(player) || Players[player].Out || Winner >= 0) return;
         ulong seed = Setup.Seed + (ulong)World.Tick;
         if (Mission != null)
         {
@@ -34,10 +34,13 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>The person is back and leads his army himself.</summary>
+    // The waves, and whoever a mission plays: no person can ever have them.
+    private bool IsNobodys(int player) => Setup.Players[player].Computer != null && (Mission != null || IsRaider((byte)player));
+
+    /// <summary>The person is back and leads his army himself. Or somebody who has only watched takes the army of a computer over: docs/evening.md.</summary>
     public void StandAside(byte player)
     {
-        if (player >= Players.Length || Setup.Players[player].Computer != null) return;
+        if (player >= Players.Length || IsNobodys(player)) return;
         _builders.RemoveAll(b => b.Who == player);
         _minds.RemoveAll(m => m.Who == player);
         _boonMinds.RemoveAll(m => m.Who == player);

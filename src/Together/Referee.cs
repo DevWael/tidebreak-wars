@@ -87,7 +87,7 @@ internal sealed partial class Referee
     }
 
     /// <summary>Whether somebody is still at the other end of this pipe.</summary>
-    public bool Uses(Pipe pipe) => _members.Any(m => m.Pipe == pipe) || _strangers.Any(s => s.Pipe == pipe);
+    public bool Uses(Pipe pipe) => Everybody.Any(m => m.Pipe == pipe) || _strangers.Any(s => s.Pipe == pipe);
 
     // --- What the host may do at the table ---
 
@@ -208,8 +208,10 @@ internal sealed partial class Referee
     {
         if (Setup != null || Table.Missing != null) return false;
         Setup = Seated(Table.Deal(seed, out int[] players));
+        SeatWatchers(players);
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);
+        foreach (Member member in _watchers) BeginWatching(member, -1);
         (_began, _last) = (now, now);
         return true;
     }
@@ -218,7 +220,7 @@ internal sealed partial class Referee
     {
         Draw(member, Setup!.Map);
         TellWar(member);
-        member.Pipe?.Send(new Parcel(Word.Begin).Yes(state).Num(member.Player).Put(Setup!).Put(Persons()).Num(_percent).Num(_paused));
+        member.Pipe?.Send(new Parcel(Word.Begin).Yes(state).Num(member.Player).Put(Setup!).Put(Persons()).Num(_percent).Num(_paused).Num(HostPlayer));
         _peersChanged = _folkChanged = true;
     }
 
@@ -244,6 +246,7 @@ internal sealed partial class Referee
                 try { Hear(member, message, now); }
                 catch (BadParcelException problem) { _note($"{member.Name}: {problem.Message}"); Lose(member, now); break; }
         }
+        LookAtWatchers(now);
         TellMarks(now);
         if (Setup == null) { foreach (Member member in _members.Where(m => m.Pipe!.Silence(now) > _settings.Gone).ToArray()) Stand(member); TellTrips(now); TellPeersAtTable(); }
         else if (!Playing) WaitForLoading(now);
@@ -269,7 +272,7 @@ internal sealed partial class Referee
         if (Setup != null)
         {
             // Only who was in the match from the start comes back into it.
-            if (known == null) { Refuse(Refusal.Running); return; }
+            if (known == null) { LetWatch(pipe, name, country, print, has, now); return; }
             ComeBack(known, pipe, has, builds, now);
             return;
         }
@@ -344,12 +347,13 @@ internal sealed partial class Referee
                 int first = from.Num(0);
                 for (int count = from.Num(0, Post.MostTurns), n = 0; n < count; n++) { Turn turn = Post.ReadTurn(ref from); if (first + n == _next) Issue(turn with { Keep = false }); }
                 break;
+            case Word.Answer when Playing: HearAnswer(member, from.Yes()); break;
             case Word.Again when Playing || Setup is { War: not 0 }: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
             case Word.Bye:
                 if (Setup == null) Stand(member);
                 else { member.Left = true; Lose(member, now); }
                 return;
-            case Word.Me or Word.Wish or Word.Land or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again or Word.Mark or Word.War: return; // a little too late
+            case Word.Me or Word.Wish or Word.Land or Word.Loaded or Word.Order or Word.Did or Word.Print or Word.SetPace or Word.Turns or Word.Again or Word.Mark or Word.War or Word.Answer or Word.Ask: return; // a little too late
             default: throw new BadParcelException("That is for the referee to say");
         }
         from.End();
@@ -523,11 +527,12 @@ internal sealed partial class Referee
         _issuedAt.RemoveRange(0, 500);
         _firstTurn += 500;
         foreach (Member member in _members) if (member.Sent < _firstTurn && !member.NeedsState) member.Pipe = null;
+        foreach (Member member in _watchers) if (member.Sent < _firstTurn && !member.NeedsState) member.Pipe = null;
     }
 
     private void Deliver()
     {
-        foreach (Member member in _members)
+        foreach (Member member in Everybody)
             while (member is { Pipe: not null, NeedsState: false } && member.Sent < _next)
             {
                 int count = Math.Min(_next - member.Sent, 200);
@@ -553,12 +558,12 @@ internal sealed partial class Referee
         {
             // It took so long that the turns behind it are gone. Another one is made.
             _note("a state was too old");
-            (_packing, _keptAt, _keep) = (null, -1, _members.Any(m => m.NeedsState));
+            (_packing, _keptAt, _keep) = (null, -1, Everybody.Any(m => m.NeedsState));
         }
         else if (_packing is { IsCompleted: true })
         {
             byte[] state = _packing.Result;
-            foreach (Member member in _members)
+            foreach (Member member in Everybody)
                 if (member.NeedsState && member.Pipe != null)
                 {
                     member.Pipe.Send(state);
@@ -567,7 +572,7 @@ internal sealed partial class Referee
             _note($"a state of {state.Length / 1024} KB is on its way");
             (_packing, _keptAt) = (null, -1);
         }
-        if (_members.Find(m => m.Pipe is not (null or Link)) is not { } host) return;
+        if (Everybody.FirstOrDefault(m => m.Pipe is not (null or Link)) is not { } host) return;
         foreach (Member member in _members)
         {
             if (member == host || member.Differs || member.Presence is Presence.Away or Presence.Loading || member.Prints.Count == 0) continue;
@@ -623,12 +628,13 @@ internal sealed partial class Referee
         ToAll(parcel);
     }
 
-    private void ToAll(Parcel parcel) { foreach (Member member in _members) member.Pipe?.Send(parcel); }
+    private void ToAll(Parcel parcel) { foreach (Member member in Everybody) member.Pipe?.Send(parcel); }
 
     /// <summary>One more match: everybody who is still there sits at the table again, with what he had chosen.</summary>
     private void Again()
     {
         if (Setup == null) return;
+        StandUp();
         Member[] here = [.. _members.Where(m => m.Pipe != null && !m.Left).OrderBy(m => m.Pipe is not Link ? 0 : 1).ThenBy(m => m.Player)];
         if (Setup.War != 0 && WarNow != null) { SitDownAtWar(here); return; }
         Chair[] chairs = Table.Chairs;
@@ -656,6 +662,7 @@ internal sealed partial class Referee
         WaveSide? waves = !Setup.Survival ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
         Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves, story);
         ForgetMatch(here);
+        SeatThoseWhoWatched();
         Rest();
         TellTable();
     }

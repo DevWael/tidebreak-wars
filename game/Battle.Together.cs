@@ -114,7 +114,7 @@ public partial class Battle
     /// <summary>A saved match together is played on alone: computers take the armies of the others.</summary>
     internal static void LeaveToComputers(Match match, int player)
     {
-        for (int p = 0; p < match.Players.Length; p++) if (p != player && match.Setup.Players[p].Computer == null) match.StandIn((byte)p, BotLevel.Hard);
+        for (int p = 0; p < match.Players.Length; p++) if (p != player) match.StandIn((byte)p, BotLevel.Hard);
         match.StandAside((byte)player); // he may have left while a computer played for him
     }
 }
