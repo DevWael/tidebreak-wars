@@ -47,7 +47,7 @@ Before and after look the same: the empty base from the normal height differs by
 
 ## The work of the program
 
-Measured once more with the new trees, on a quiet machine of the cloud and without a renderer: the empty base of Storm Coast takes 2.6 ms for a picture (6.1 before), the battle of 300 5.3 ms (9.0 before). A battle asks for 684 KB with each picture now, more than the 440 KB of the table; what came in between was not looked for. Godot rests 6.9 ms after each picture without a screen, but not with `--fixed-fps 60`, and all times here were taken with it.
+Measured once more with the new trees, on a quiet machine of the cloud and without a renderer: the empty base of Storm Coast takes 2.6 ms for a picture (6.1 before), the battle of 300 5.3 ms (9.0 before). A battle asked for 694 KB with each picture then, more than the 440 KB of the table: a third of it was one question, whether a bar over a unit lies under a panel, asked with a small function made anew for each unit and each of the 36 panels. The small map and the search for giants did the same. Now it is 224 KB, and the collector comes 13 times in 20 seconds and not 50 times. Godot rests 6.9 ms after each picture without a screen, but not with `--fixed-fps 60`, and all times here were taken with it.
 
 What was done:
 
@@ -75,7 +75,7 @@ What was done:
 - **No ReadyToRun.** The game could be translated when it is built. The first picture came no sooner, and a tick of the rules took two to three times as long, because the finished code is made for every processor and is replaced late.
 - **The sounds stay as they are.** Packed they would take 12 MB and not 58, but the game reads them to know how long each is heard.
 - **The pictures of the ground stay as fine as they are.** Half as fine would save 40 MB of memory and could be seen.
-- The rules (`src/Rules`) were not touched. The match of the speed test ends with the same fingerprint with and without this work.
+- The rules (`src/Rules`) were not touched by this. What was done there later is in [speed.md](speed.md#the-rules-december-28-2026). The match of the speed test ends with the same fingerprint with and without this work.
 - **When a computer is still too slow**, what one misses least goes first, early and a little at a time: [the order](speed.md#what-a-slow-computer-loses).
 
 ## Bugs that were found

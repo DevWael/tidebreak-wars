@@ -44,6 +44,14 @@ Without a graphics card a picture of a battle takes the processor longer than ev
 - draws one picture in a hundred, and every one that it photographs. `--every-picture` draws them all;
 - writes its photographs with little packing (`game/QuickPng.cs`).
 
+**The rules tests** (`tools/rules_test.sh`) are the longest part. A class of tests runs on one thread and the classes side by side, so:
+
+- The longest classes begin first (`tests/Rules.Tests/Order.cs`). By chance the longest had been the last and ran alone for ten minutes. Whole missions are a class for each campaign (`MissionPlayTests.cs`).
+- A match that several tests need is played once: see `Medium` there.
+- A test that asks for "at least" stops when it has that, and one that adds up stops when nothing can change the answer any more.
+- A fingerprint costs more than a tick. Not one for every tick.
+- `<TieredCompilation>false</TieredCompilation>` in the project: whole missions take a third less, because each piece of the program is translated well at once.
+
 **Write a test that does not depend on the clock:**
 
 - Wait for what should happen, with `Until(() => ..., pictures)` or `Done(() => ...)`. `Until` also waits as long as so many pictures take on a screen, because a picture that is not drawn is over at once, and loading beside it is not.
