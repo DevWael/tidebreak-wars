@@ -303,6 +303,9 @@ public partial class UnitModels : Node3D
         _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
         _delta = delta;
         _clock += delta;
+        (_rode, _riding, _picture) = (_riding, 0, _picture + 1);
+        float dt = Math.Min(_rode > Many ? delta * 2 : delta, 0.1f);
+        (_soon, _slowly, _steers) = (1 - Mathf.Exp(-dt / 0.07f), 1 - Mathf.Exp(-dt / 0.42f), 1 - Mathf.Exp(-9 * dt));
     }
 
     /// <param name="player">Whose paint it wears.</param>
