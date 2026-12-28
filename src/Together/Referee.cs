@@ -170,6 +170,7 @@ internal sealed partial class Referee
     private void TellTable()
     {
         CompareLand();
+        FollowCourse();
         foreach (Member member in _members) ShowTable(member);
     }
 
@@ -206,8 +207,8 @@ internal sealed partial class Referee
     /// <summary>Everybody gets the set-up and builds the world of the match.</summary>
     public bool Start(ulong seed, long now)
     {
-        if (Setup != null || Table.Missing != null) return false;
-        Setup = Seated(Table.Deal(seed, out int[] players));
+        if (Setup != null || Table.Missing != null || !HasBoth) return false;
+        Setup = Seated(Deal(seed, out int[] players));
         SeatWatchers(players);
         foreach (Member member in _members) (member.Player, member.Presence, member.AwaySince) = (players[member.Chair], Presence.Loading, now);
         foreach (Member member in _members) Begin(member, false);

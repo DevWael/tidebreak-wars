@@ -58,6 +58,12 @@ public sealed partial class Session
         {
             if (Evening == null || _counted || Setup == null || match.Setup.Seed != Setup.Seed || Evening.Of(match, Persons) is not { } played) return false;
             _counted = true;
+            if (Table?.Course is { Champion: < 0 } course)
+            {
+                // The matches of a tournament give no cups of their own.
+                if (FinishDuel(course, match) is not { } whole) return true;
+                played = whole;
+            }
             Evening = Evening.With(played.Game, played.There, now);
             Last = (match.Setup, [.. Enumerable.Range(0, match.Players.Length).Select(match.World.StartOf)], [.. Persons]);
             _referee?.SetEvening(Evening);
@@ -93,7 +99,7 @@ public sealed partial class Session
     public bool MovesTable => _tableHeir >= 0;
 
     // Before the first match nobody loses anything when the table closes.
-    private bool KeepsTable => Stage == Stage.Table && Setup == null && Evening is { IsEmpty: false } && Table is { War: null } && Chair > 0;
+    private bool KeepsTable => Stage == Stage.Table && Setup == null && Table is { War: null } table && (Evening is { IsEmpty: false } || Evening != null && table.Course != null) && Chair > 0;
 
     private bool LeavesTable(long now)
     {
@@ -115,7 +121,9 @@ public sealed partial class Session
         if (next != Chair) { _tableHeir = next; return; }
         Note("the table goes on here");
         _tableHeir = -1;
+        Course? course = Table!.Course;
         _referee = Referee.AtTable(Table!, Evening!, [.. Persons], Chair, _goneFromTable, _settings, Note);
+        _referee.SetCourse(course);
         _hostAt = null;
         SitInside(-1);
     }

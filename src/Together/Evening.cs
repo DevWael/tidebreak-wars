@@ -5,7 +5,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>What was played in a match of an evening.</summary>
-public enum Game : byte { Versus, Computers, Survival, Mission, Harbour, Vents, Tournament, Sharp }
+public enum Way : byte { Versus, Computers, Survival, Mission, Harbour, Vents, Tournament, Sharp }
 
 /// <summary>A person of an evening.</summary>
 /// <param name="Key">Not the key itself, but what follows from it: see <see cref="Passport.Print"/>.</param>
@@ -18,7 +18,7 @@ public sealed record Peak(int Tick, int Kind, int X, int Y, long Worth, ulong By
 /// <summary>One match of an evening. It gives a cup to each person who won it.</summary>
 /// <param name="Map">Its title, or its short one when somebody has drawn it himself.</param>
 /// <param name="There">Who was there at its end.</param>
-public sealed record Played(Game Game, string Map, ulong Seed, int Seconds, ulong[] There, ulong[] Won, Peak? Peak = null);
+public sealed record Played(Way Way, string Map, ulong Seed, int Seconds, ulong[] There, ulong[] Won, Peak? Peak = null);
 
 /// <summary>
 /// What friends have played tonight, and who won it. Every computer has the whole of it and counts each match by itself; what
@@ -55,7 +55,7 @@ public sealed record Evening(ulong Id, long Last, Companion[] Friends, Played[] 
     /// <param name="there">Everybody who was there at its end, as he was in it.</param>
     public Evening With(Played game, IEnumerable<Companion> there, long now)
     {
-        if (Games.Length >= MostGames || Games.Any(g => g.Seed == game.Seed && g.Game == game.Game)) return this;
+        if (Games.Length >= MostGames || Games.Any(g => g.Seed == game.Seed && g.Way == game.Way)) return this;
         List<Companion> friends = [.. Friends];
         foreach (Companion one in there)
             if (friends.FindIndex(f => f.Key == one.Key) is >= 0 and var at) friends[at] = one;
@@ -78,9 +78,9 @@ public sealed record Evening(ulong Id, long Last, Companion[] Friends, Played[] 
         Person[] here = [.. persons.Where(p => p.Presence != Presence.Led && p.Player < setup.Players.Length)];
         if (here.Length == 0) return null;
         bool Won(Person p) => match.Survival is { } waves ? waves.Won : setup.Players[p.Player].Side == match.Winner;
-        Game game = setup.Mission != null ? Game.Mission : setup.Survival ? Game.Survival : setup.Harbour ? Game.Harbour : setup.Mode == MatchMode.Vents ? Game.Vents
-            : here.Select(p => setup.Players[p.Player].Side).Distinct().Count() > 1 ? Game.Versus : Game.Computers;
-        return (new Played(game, NewCoast.OwnCoast.Card(setup.Map), setup.Seed, match.World.Tick / Tide.TicksPerSecond, [.. here.Select(p => p.Key)], [.. here.Where(Won).Select(p => p.Key)]),
+        Way way = setup.Mission != null ? Way.Mission : setup.Survival ? Way.Survival : setup.Harbour ? Way.Harbour : setup.Mode == MatchMode.Vents ? Way.Vents
+            : here.Select(p => setup.Players[p.Player].Side).Distinct().Count() > 1 ? Way.Versus : Way.Computers;
+        return (new Played(way, NewCoast.OwnCoast.Card(setup.Map), setup.Seed, match.World.Tick / Tide.TicksPerSecond, [.. here.Select(p => p.Key)], [.. here.Where(Won).Select(p => p.Key)]),
             [.. here.Select(p => new Companion(p.Key, p.Name, setup.Players[p.Player].Country ?? Table.Any, setup.Players[p.Player].Colour ?? -1))]);
     }
 
@@ -95,7 +95,7 @@ public sealed record Evening(ulong Id, long Last, Companion[] Friends, Played[] 
         try
         {
             return JsonSerializer.Deserialize<Evening>(text, Form) is { Friends: { Length: <= MostFriends } friends, Games: { Length: <= MostGames } games } evening && friends.All(f => f is { Name: not null, Country: not null })
-                && games.All(g => g is { Map: not null, There: not null, Won: not null } && Enum.IsDefined(g.Game)) ? evening : null;
+                && games.All(g => g is { Map: not null, There: not null, Won: not null } && Enum.IsDefined(g.Way)) ? evening : null;
         }
         catch (JsonException) { return null; }
     }
@@ -110,7 +110,7 @@ public static partial class Post
         to.Num(evening.Games.Length);
         foreach (Played game in evening.Games)
         {
-            to.Byte((byte)game.Game).Text(game.Map).Long(game.Seed).Num(game.Seconds).Num(game.There.Length);
+            to.Byte((byte)game.Way).Text(game.Map).Long(game.Seed).Num(game.Seconds).Num(game.There.Length);
             foreach (ulong key in game.There) to.Long(key).Yes(game.Won.Contains(key));
             to.Yes(game.Peak != null);
             if (game.Peak is { } peak) to.Num(peak.Tick).Num(peak.Kind).Num(peak.X).Num(peak.Y).Long((ulong)peak.Worth).Long(peak.By);
@@ -126,7 +126,7 @@ public static partial class Post
         var games = new Played[from.Num(0, Evening.MostGames)];
         for (int n = 0; n < games.Length; n++)
         {
-            Game kind = from.One<Game>();
+            Way kind = from.One<Way>();
             string map = from.Text(60);
             ulong seed = from.Long();
             int seconds = from.Num(0);
