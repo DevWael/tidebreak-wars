@@ -24,22 +24,33 @@ internal static class SharpStars
 
     /// <summary>What a star is for: the star, the sign, a number and a few words.</summary>
     /// <param name="come">0 to 1: how far a new star has come. It starts large.</param>
-    public static void Plate(Control on, string sign, string number, string text, bool won, bool aim, float come = 1, bool isNew = false)
+    public static void Plate(Control on, string sign, string number, string text, bool won, bool aim, float come = 1, bool isNew = false, bool large = false)
     {
         var box = new Rect2(Vector2.Zero, on.Size);
         on.DrawRect(box, new Color(0.03f, 0.09f, 0.125f, 0.9f));
         on.DrawRect(box.Grow(-1), won && come >= 1 ? Menu.Gold : new Color("3c5563"), false, 2); // no text
         Look.Turn(on);
         float middle = box.Size.Y / 2;
-        var place = new Vector2(31, middle);
-        if (come < 1) Star(on, place, 36, false);
+        float size = large ? 92 : 36, far = size / 36;
+        Vector2 place = large ? new Vector2(box.Size.X / 2, 66) : new Vector2(31, middle);
+        if (come < 1) Star(on, place, size, false);
         if (isNew && come > 0)
             for (int n = 0; n < 12; n++)
             {
                 Vector2 ray = Vector2.FromAngle(n * Mathf.Tau / 12);
-                on.DrawLine(place + ray * 22, place + ray * (n % 2 == 0 ? 34 : 29) * come, new Color(Menu.Gold, 0.75f), 2.5f, true);
+                on.DrawLine(place + ray * 22 * far, place + ray * (n % 2 == 0 ? 30 : 26) * far * come, new Color(Menu.Gold, 0.75f), 2.5f, true);
             }
-        if (come > 0) Star(on, place, 36 + 60 * (1 - come), won, come);
+        if (come > 0) Star(on, place, size + 60 * far * (1 - come), won, come);
+        if (large)
+        {
+            // The sign, the number and the words stand in one line below it, in the middle.
+            float words = Look.Wide(text, 23, Look.Strong), sum = number == "" ? 0 : Look.Wide(number, 34, Look.Title) + 10, left = Math.Max(8, (box.Size.X - 44 - sum - words) / 2);
+            Look.Icon(on, sign, new Vector2(left + 16, 147), 32, Menu.Ink);
+            if (number != "") Look.Plain(on, new Vector2(left + 42, 159), number, 34, Menu.Gold, font: Look.Title);
+            Look.Plain(on, new Vector2(left + 44 + sum, 155), text, Menu.Letters(text, 23, box.Size.X - left - 52 - sum, Look.Strong), Menu.Ink, font: Look.Strong);
+            Look.Straight(on);
+            return;
+        }
         Look.Icon(on, sign, new Vector2(78, middle), aim ? 42 : 36, Menu.Ink);
         float x = 108;
         if (number != "")

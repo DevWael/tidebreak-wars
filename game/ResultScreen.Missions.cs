@@ -11,7 +11,7 @@ public sealed partial class ResultScreen
     private void BuildMission(MissionPlan mission, bool won, VBoxContainer into, bool tight)
     {
         const int wide = 1440;
-        string about = won ? Menu.Facts(T(mission.Title), MatchChoice.NameOf(battle.Match.MissionLevel), Look.Minutes(battle.Now.Tick)) : battle.WhyLost;
+        string about = won ? Menu.Facts(T(mission.Title), mission.IsSharp ? "" : MatchChoice.NameOf(battle.Match.MissionLevel), Look.Minutes(battle.Now.Tick)) : battle.WhyLost;
         into.AddChild(new Banner(won, battle.Nation, won ? battle.Nation : Sides.NationsOf(1).FirstOrDefault(), about) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
         into.AddChild(new Control { CustomMinimumSize = new Vector2(0, 30) });
         if (mission.IsSharp) AddStars(mission, into, wide);
@@ -37,9 +37,9 @@ public sealed partial class ResultScreen
         for (int n = 0, late = 0; n < 3; n++)
         {
             bool isNew = (news >> n & 1) != 0;
-            row.AddChild(new MissionScreen.StarPlate(mission, n, (had >> n & 1) != 0, isNew ? late++ : -1) { SizeFlagsHorizontal = SizeFlags.ExpandFill, Name = $"Star{n}" }); // no text
+            row.AddChild(new MissionScreen.StarPlate(mission, n, (had >> n & 1) != 0, isNew ? late++ : -1, true) { SizeFlagsHorizontal = SizeFlags.ExpandFill, Name = $"Star{n}" }); // no text
         }
-        into.AddChild(new Control { CustomMinimumSize = new Vector2(0, 26) });
+        into.AddChild(new Control { CustomMinimumSize = new Vector2(0, 22) });
     }
 
     /// <summary>The key that begins a sharp battle anew works here too.</summary>
