@@ -48,6 +48,7 @@ public class MissionTwoTests
         Assert.All(plan.Goals, g => Assert.InRange(g.Text.Split(' ').Length, 1, 6));
         Assert.All(plan.Lines, l => Assert.InRange(l.Line.Text.Split(' ').Length, 1, 15));
         Assert.All(plan.Lines, l => Assert.NotEqual("", l.Line.Mood));
+        Assert.NotNull(plan.Lasts);
         Assert.All(plan.Parts!, p => Assert.InRange(p.Split(' ').Length, 1, 7));
         Assert.Equal(plan.Lines.Count(), plan.Lines.Select(l => l.Name).Distinct().Count());
     }

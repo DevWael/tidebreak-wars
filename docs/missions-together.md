@@ -68,8 +68,8 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 
 | | Easy | Medium | Hard | Admiral | 70 % and 70 % | A friend who does nothing |
 | --- | --- | --- | --- | --- | --- | --- |
-| Nine 1, The Mount | 14:49, 9/62 | 14:51, 18/94 | 15:15, 95/103 | 20:25, 172/127 | won up to Medium | lost from Medium on; Easy can be won |
-| Nine 3, Cold Post | 12:46, 17/42 | 13:43, 36/66 | 16:11, 97/85 | 16:24, 169/102 | won up to Hard | always lost |
+| Nine 1, The Mount | 14:49, 9/62 | 14:51, 18/94 | 15:07, 93/105 | 16:50, 144/121 | won up to Medium | lost from Medium on; Easy can be won |
+| Nine 3, Cold Post | 12:46, 17/42 | 13:43, 36/66 | 16:05, 95/85 | 16:24, 169/102 | won up to Hard | always lost |
 | Nine 4, Nine Arms | 14:10 | 14:27 | 22:54, 186/137 | 34:19, 478/164 | won on Medium and Hard | lost (Medium and Hard) |
 | Nine 5, Relieved | 15:19, 34/45 | 18:09, 75/103 | 19:24, 87/149 | 27:15, 141/289 | won up to Hard | always lost |
 
