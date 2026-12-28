@@ -43,6 +43,8 @@ using TidebreakWars.Rules;
 //                       each match twice with the sides changed. With both everybody helps, with nobody nobody does: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- boons 1v1 [pairs] [level] [minutes=40] [from=1] [threads=3] [only=Smoke,Hold] [both|nobody|off] [story] map="Storm Coast"     computers with powers against computers without them,
 //                       each match twice with the sides changed: who wins, what they earn, and how often each power is used. off: a match without powers, both and nobody: to compare the time of a tick
+//   dotnet run -c Release --project src/SpeedTest -- aids [matches] [level] [from=1] [only=Ship,All] [times=1] [set=Ship,Money] [against=Walls] [threads=3] [countries] [why] [story] [where]     the aids of the conquest: equal neighbours on the big maps, one side with an aid.
+//                       from: another part of the same row of matches. times: so many of one kind. set: these together, against others or nothing. countries: both have the same one, each in turn. why: how both grow. where: only shows what stands where with three of each
 //   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
@@ -94,6 +96,7 @@ if (mode == "mines")
     string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
     return MineCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), int.Parse(Word("minutes", "45")), Word("who", "half"), ulong.Parse(Word("from", "1")), int.Parse(Word("threads", "3")), sea, args.Contains("story"));
 }
+if (mode == "aids") return AidCheck.Show(named, sea, args);
 if (mode == "boons") return BoonCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1", Number(2, 6), Level(3), sea, args);
 if (mode == "upgrades")
 {
