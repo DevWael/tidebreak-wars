@@ -313,9 +313,9 @@ public partial class Battle
             {
                 turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out float down);
                 (place.Y, _up[i]) = (place.Y + down, Vector3.Up);
-                _units.Rests(i, Now.Sits[i] >= 0.97f);
             }
             else turn = Stand(i, place, heading, level, delta);
+            _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }

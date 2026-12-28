@@ -4,20 +4,22 @@ Vehicles, ships, aircraft and buildings move as if they were heavy. All of it is
 
 ![One tank before and after](../design/shots/weight-tank.jpg)
 
+![A light truck, the magnet crane and a helicopter](../design/shots/weight-others.jpg)
+
 ## What looked stiff
 
 Seen in strips of single moments, from near and from the usual height, most often seen first:
 
 | What | Who | Now |
 | --- | --- | --- |
-| It starts and stops like a stone that is pushed | All 37 vehicles | The body sits on springs: the nose comes up at the start and dips at the end, and it leans out of a curve |
-| Its own shot and a hit do nothing to it | Vehicles, turrets, aircraft | It is thrown back or aside and rocks until it is still. A blast near by does the same to everybody around |
+| It starts and stops like a stone that is pushed | All 35 vehicles | The body sits on springs: the nose comes up at the start and dips at the end, and it leans out of a curve |
+| Its own shot and a hit do nothing to it | Vehicles, turrets, ships | It is thrown back or aside and rocks until it is still. A hit throws aircraft aside too, and a blast near by all vehicles around |
 | Wheels and tracks stand still while it drives | 31 vehicles | They turn as fast as the ground goes by, each side for itself. Front wheels steer |
 | Turrets turn like the hand of a clock | All with a turret, buildings too | They begin slowly and brake in time. A barrel goes back at once and forward slowly |
 | Aircraft hang level, or tilted by the same angle all the time | All aircraft | Nose down to go faster, up to stop; wings lie far into a curve; airships hardly lean at all |
 | Ships of all sizes lean by the same little | All ships | A small boat lifts its bow and lies down into a curve. A large ship leans out of it, slowly. One that lies dry lies on its side |
 | Dust only from near and only behind tanks | All that drives | A cloud in the colour of the ground, most when it starts, brakes or turns. Clods out of mud, spray in shallow water |
-| Dishes and cranes of buildings jump when the power goes or the work ends | Buildings | They run down and start up. Lights flicker before they go out. A gate stays open for what comes out |
+| Dishes and cranes of buildings jump when the power goes or the work ends | Buildings | They run down and start up. Lights flicker when they go out and when they come back. A gate stays open for what comes out |
 
 ## How it works
 
@@ -34,9 +36,13 @@ Seen in strips of single moments, from near and from the usual height, most ofte
 
 **The body leans, the wheels do not.** The whole model is drawn leaning, so smoke, barrels and upgrades lean with it by themselves. The shader puts back what runs on the ground.
 
-**No new numbers for the graphics card.** Each unit has eight numbers for its colour and its moving parts. A whole number lies twice over five of them, and 32 times over the one that says whose paint it is: how far each side has rolled, how the body leans, how an aerial bends, how the wheels steer. The older renderer (`gl_compatibility`) keeps too few digits for that; there the wheels lean with the body and do not turn.
+**No new numbers for the graphics card.** Each unit has eight numbers for its colour and its moving parts. One or two whole numbers lie, twice, over five of them, and 32 times over the one that says whose paint it is: how far each side has rolled, how the body leans, how an aerial bends, how the ground bends under it, how the wheels steer. The older renderer (`gl_compatibility`) keeps too few digits for that; there the wheels lean with the body and do not turn.
 
 **No model was made again.** `rolls.py` looks at the finished shape: what is round and stands on the ground is a wheel, what goes around several wheels is a belt, what is thin and high is an aerial. It writes that into the second UV of the file. After a vehicle is made anew, run `python3 tools/blender/rolls.py NAME` and import the project.
+
+**The row of wheels follows the ground:** over a crest the first and the last one hang down. In a hollow they come up only 9 cm, because of the mudguards over them. A ditch narrower than the tank is bridged.
+
+**At a high speed of the game** a picture is up to a quarter of a second long. Speeds are measured over all of it, and springs and turrets go through it in short steps.
 
 **From the usual height everything leans up to twice as far,** or nobody would see it. Farther than 420 m from the eye it fades out.
 

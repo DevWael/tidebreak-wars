@@ -10,6 +10,7 @@ public partial class BuildingModels
     {
         public float TurretPace, Turns, Pace, Swing;    // the turret, the dish or fan, and the crane
         public Vector2 Tilt, TiltPace;                  // around x and z, in radians
+        public double Seen;
         public double Went;                             // when its power went
         public double Worked;                           // when it made something last
         public bool Asleep;
@@ -23,6 +24,9 @@ public partial class BuildingModels
     private Basis? Heave(int slot, Model model, float wanted, bool aims, bool asleep, bool works, out float spins)
     {
         ref Bulk it = ref _bulk[slot];
+        bool isNew = it.Seen == 0 || _clock - it.Seen > Math.Max(0.5, _delta * 2.5);
+        if (isNew) it = new Bulk { Asleep = asleep, Went = -9 };
+        it.Seen = _clock + 1e-6;
         if (model.Moves is 0 or 4 && !asleep) UnitModels.Swing(ref _turret[slot], ref it.TurretPace, wanted, aims ? 3 : 0.6f, aims ? 9 : 1.5f, _delta);
         if (it.Asleep != asleep) (it.Asleep, it.Went) = (asleep, _clock);
         if (works) it.Worked = _clock;
@@ -30,7 +34,7 @@ public partial class BuildingModels
         {
             // The crane goes to its work and back, and never jumps.
             float to = works ? 0.45f * Mathf.Sin((float)_clock * 0.35f + slot) : Mathf.Pi;
-            if (_clock < 1) it.Swing = to;
+            if (isNew) it.Swing = to;
             UnitModels.Swing(ref it.Swing, ref it.Pace, to, 0.5f, 0.35f, _delta);
             spins = it.Swing + Mathf.Tau;
         }

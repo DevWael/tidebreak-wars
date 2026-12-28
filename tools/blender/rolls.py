@@ -124,7 +124,7 @@ def find(name):
                     break
             else:
                 aside = np.abs(at[:, 0])
-                if any(aside.min() > a[0] - 0.03 and aside.max() < b[0] + 0.03 and (low[1:] > a[1:] - 0.03).all() and (high[1:] < b[1:] + 0.03).all() for a, b in belts):
+                if any(aside.min() > a[0] - 0.06 and aside.max() < b[0] + 0.06 and (low[1:] > a[1:] - 0.06).all() and (high[1:] < b[1:] + 0.06).all() for a, b in belts):
                     extra[p, 0] = 50
                     count[1] += 1
     return blob, wheels, belts, count

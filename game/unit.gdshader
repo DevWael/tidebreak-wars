@@ -27,6 +27,7 @@ uniform float pivot; // the height of the line around which the body leans, in m
 uniform vec4 wheels[24]; // where each one is, and how often it turns in one round of the way
 uniform float steers[24];
 uniform float round_way = 32.0; // m
+uniform float half_way = 1.0; // how far the last wheel is from the middle
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 
 varying flat vec3 team;
@@ -124,6 +125,7 @@ void vertex() {
 		vec2 bends = vec2(minus(mod(over.z, 64.0), 64.0) * 0.0156, minus(floor(over.z / 64.0), 128.0) * 0.0078);
 		VERTEX.xz += bends * (belongs >= 99.5 ? high * 0.45 : high * high * 0.32);
 	} else if (belongs > 19.5) {
+		float at_z = belongs < 49.5 ? wheels[int(belongs - 19.5)].z : VERTEX.z;
 		ran = (VERTEX.x > 0.0 ? over.x : over.y) * round_way / 4096.0;
 		if (belongs < 49.5) {
 			int n = int(belongs - 19.5);
@@ -136,11 +138,14 @@ void vertex() {
 			VERTEX += middle;
 		} else belt = over.x + over.y > 0.0 ? 1.0 : 0.0;
 		// The whole unit leans with its body. What runs on the ground is put back.
-		vec2 lean = vec2(minus(leans, 1024.0), minus(rolls, 1024.0)) * 0.0004;
+		vec2 lean = vec2(minus(mod(leans, 1024.0), 1024.0), minus(rolls, 1024.0)) * 0.0004;
 		VERTEX.y -= (pivot + minus(mod(more, 256.0), 256.0) * 0.001) / size;
 		VERTEX.yz = turned(VERTEX.yz, lean.x); NORMAL.yz = turned(NORMAL.yz, lean.x);
 		VERTEX.xy = turned(VERTEX.xy, lean.y); NORMAL.xy = turned(NORMAL.xy, lean.y);
 		VERTEX.y += pivot / size;
+		// The row of wheels follows the ground between front and back.
+		float out_there = clamp(at_z / half_way, -1.15, 1.15);
+		VERTEX.y += minus(floor(leans / 1024.0), 32.0) * 0.03 * out_there * out_there / size;
 	}
 }
 

@@ -58,6 +58,9 @@ public partial class SelfTest
         float at = 0, pace = 0, most = 0;
         for (int n = 0; n < 200; n++) { UnitModels.Swing(ref at, ref pace, 2.5f, 3.5f, 11, dt); most = Math.Max(most, at); }
         Check("a turret stops where it should, without going past", Math.Abs(at - 2.5f) < 0.001f && most < 2.53f && pace == 0, $"{at:F3}, at most {most:F3}");
+        (at, pace) = (0, 0);
+        for (int n = 0; n < 30; n++) UnitModels.Swing(ref at, ref pace, 2.5f, 3.5f, 11, 0.267f);
+        Check("it stops there at 16 times the speed too", Math.Abs(at - 2.5f) < 0.001f && pace == 0, $"{at:F3}");
         // A break falls on the pieces of the model: a wheel belongs to the hull and an aerial to what it stands on.
         Check("whoever breaks a tank knows its wheels, belts and aerials", UnitModels.PartOf(2) == 2 && UnitModels.PartOf(27) == 0 && UnitModels.PartOf(50) == 0 && UnitModels.PartOf(65.3f) == 0 && UnitModels.PartOf(81.2f) == 1 && UnitModels.PartOf(102) == 1);
 
