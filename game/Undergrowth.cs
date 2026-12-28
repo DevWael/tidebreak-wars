@@ -87,7 +87,7 @@ public partial class Undergrowth : Node3D
     }
 
     public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
-    private static readonly (int Across, int Along, float Loose)[] Sizes = [(88, 88, 1), (60, 60, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f)];
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(76, 76, 1), (52, 52, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>

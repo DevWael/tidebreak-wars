@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Scenery
 {
     private const int Levels = PlantShapes.Levels;
-    private const float FirstTurn = 115; // m from the camera: from there on the second level is drawn, and from Planting.LastTurn on the third
+    private const float FirstTurn = 98; // m from the camera: from there on the second level is drawn, and from Planting.LastTurn on the third
     private const float Turning = 0.72f; // of these distances: from there on a level turns into the next one bit by bit
     private static readonly ShaderMaterial?[] _leafPaint = new ShaderMaterial?[Levels];
 

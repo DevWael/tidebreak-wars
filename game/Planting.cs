@@ -10,7 +10,7 @@ public sealed class Planting
 {
     public const int Piece = 96; // m; plants of one piece of the world are drawn together
     private const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
-    private const int Few = 8;
+    private const int Few = 12;
     private const int Numbers = 16; // of one plant in the list: its place, and its tone
     private const int Crowded = 700; // trees in three by three pieces: from there on the coarsest shape comes sooner
 
