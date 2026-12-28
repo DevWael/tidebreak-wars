@@ -4,6 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- What has loops is translated well at once, which Rehearsal.cs does beside the menu. Otherwise it is done again in the middle of the battle, in the way of a picture. -->
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
     <RootNamespace>TidebreakWars.Game</RootNamespace>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../src/Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../src/Record/TidebreakWars.Record.csproj" /><ProjectReference Include="../src/Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../src/Film/TidebreakWars.Film.csproj" /><ProjectReference Include="../src/Conquest/TidebreakWars.Conquest.csproj" /><ProjectReference Include="../src/Commanders/TidebreakWars.Commanders.csproj" /></ItemGroup>

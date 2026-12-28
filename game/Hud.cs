@@ -60,6 +60,9 @@ public sealed partial class Hud : Control
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
     }
 
+    /// <summary>Where places of the world are on the screen in this picture.</summary>
+    public Sight Sight { get; } = new();
+
     /// <summary>The player has just pressed something, or the panels appear: all of them are painted again.</summary>
     public bool Stirs => _stirred > 0;
     /// <summary>The mouse was somewhere else in the last picture.</summary>
@@ -120,6 +123,7 @@ public abstract partial class HudPart(Hud hud) : Control
         if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
         _areas.Clear();
         _buttons.Clear();
+        hud.Sight.Refresh(Battle.Camera);
         if (!Battle.HudHidden) Paint(Battle.Now);
         Look.Straight(this);
     }

@@ -1,0 +1,104 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The computer translates each piece of the program when it is needed for the first time. In a battle that is a stutter: the first shot, the first
+/// wreck, the first alarm. So all of it is translated once beside the menu, on a processor that has nothing else to do. Nothing is run, and nothing needs it:
+/// what is not ready when the match begins is translated when it comes, as before.
+/// </summary>
+public static class Rehearsal
+{
+    private static bool _begun;
+    // Not for players, or only for menus that have time.
+    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest"]; // no text
+
+    /// <summary>How many pieces were translated and how long that took, in s. For the speed test and --times.</summary>
+    public static (int Methods, double Seconds) Done { get; private set; }
+
+    public static void Begin()
+    {
+        if (_begun || OS.GetCmdlineUserArgs().Contains("--unrehearsed")) return;
+        _begun = true;
+        new Thread(Work) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "rehearsal" }.Start(); // no text
+    }
+
+    private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly];
+    private static readonly HashSet<(nint Method, Type? Of)> _seen = [];
+    private static readonly Stack<MethodBase> _next = [];
+
+    private static void Work()
+    {
+        long began = Stopwatch.GetTimestamp();
+        int count = 0;
+        const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        foreach (Assembly part in Ours)
+            foreach (Type type in part.GetTypes())
+            {
+                if (type.ContainsGenericParameters || type.IsInterface || Leaves.Any(l => (type.FullName ?? "").Contains("." + l))) continue;
+                foreach (MethodBase method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all))) Note(method);
+                while (_next.TryPop(out MethodBase? method))
+                    try
+                    {
+                        Translate(method);
+                        count++;
+                        foreach (MethodBase called in CallsOf(method)) if (NotReady(called)) Note(called);
+                    }
+                    catch (Exception) { } // some cannot be: then it comes when it is needed
+            }
+        _seen.Clear();
+        _seen.TrimExcess();
+        Done = (count, Stopwatch.GetElapsedTime(began).TotalSeconds);
+        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"rehearsal: {count} methods in {Done.Seconds:F1} s");
+    }
+
+    private static void Note(MethodBase method)
+    {
+        if (!method.IsAbstract && !method.ContainsGenericParameters && method.DeclaringType?.ContainsGenericParameters != true && _seen.Add((method.MethodHandle.Value, method.DeclaringType))) _next.Push(method);
+    }
+
+    private static void Translate(MethodBase method)
+    {
+        RuntimeTypeHandle[] with = [.. (method.DeclaringType is { IsGenericType: true } of ? of.GetGenericArguments() : []).Concat(method.IsGenericMethod ? method.GetGenericArguments() : []).Select(t => t.TypeHandle)];
+        if (with.Length > 0) RuntimeHelpers.PrepareMethod(method.MethodHandle, with); else RuntimeHelpers.PrepareMethod(method.MethodHandle);
+    }
+
+    // The library of .NET is translated already, except its lists and queries for numbers and for types of ours that are no objects. The one of Godot is not.
+    private static bool NotReady(MethodBase method) => method.DeclaringType is { } type && !Ours.Contains(type.Assembly) && (type.Assembly == typeof(Node).Assembly || Holds(type) || method.IsGenericMethod && method.GetGenericArguments().Any(t => t.IsValueType || Holds(t)));
+    private static bool Holds(Type type) => type.IsGenericType && type.GetGenericArguments().Any(t => t.IsValueType || Holds(t));
+
+    /// <summary>What a method calls, read from its own code.</summary>
+    private static IEnumerable<MethodBase> CallsOf(MethodBase method)
+    {
+        if (method.GetMethodBody()?.GetILAsByteArray() is not { } code) yield break;
+        Type[]? ofType = method.DeclaringType is { IsGenericType: true } type ? type.GetGenericArguments() : null, ofMethod = method.IsGenericMethod ? method.GetGenericArguments() : null;
+        for (int at = 0; at < code.Length;)
+        {
+            OpCode step = code[at] == 0xFE ? Two[code[at + 1]] : One[code[at]];
+            at += step.Size;
+            if (step.OperandType == OperandType.InlineMethod)
+            {
+                MethodBase? called = null;
+                try { called = method.Module.ResolveMethod(BitConverter.ToInt32(code, at), ofType, ofMethod); } catch (Exception) { }
+                if (called != null) yield return called;
+            }
+            at += step.OperandType switch
+            {
+                OperandType.InlineNone => 0, OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1, OperandType.InlineVar => 2,
+                OperandType.InlineI8 or OperandType.InlineR => 8, OperandType.InlineSwitch => 4 + 4 * BitConverter.ToInt32(code, at), _ => 4,
+            };
+        }
+    }
+
+    private static readonly OpCode[] One = new OpCode[256], Two = new OpCode[256];
+
+    static Rehearsal()
+    {
+        foreach (FieldInfo field in typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static))
+            if (field.GetValue(null) is OpCode step) (step.Size == 1 ? One : Two)[step.Value & 255] = step;
+    }
+}
