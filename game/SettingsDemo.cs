@@ -94,11 +94,6 @@ public sealed partial class Demo : Control
         else if (_what == "GameSpeed") at.X += 210 * Mathf.PosMod((float)_clock * 0.16f * Mathf.Sqrt((float)Settings.GameSpeed), 1);
         else if (_what == "Zoom") at = new Vector3(1090, 600, Settings.Zoom * 2.95f); // no text
         else if (_what == "Record") (file, at) = ("victory", new Vector3(960, 540, 1080)); // no text
-        else if (Is(Habit.CameraShake) && Settings.Has(Habit.CameraShake))
-        {
-            float t = Mathf.PosMod((float)_clock, 2.5f), strength = 16 * Mathf.Exp(-t / 0.2f);
-            at += new Vector3(Mathf.Sin(t * 47), Mathf.Sin(t * 53 + 1), 0) * strength;
-        }
         else if (Is(Habit.LowView) && !Settings.Has(Habit.LowView)) (file, at) = ("above", new Vector3(480, 270, 540));
         string path = $"res://assets/menu/{file}.webp";
         if (_picture.Texture?.ResourcePath != path) _picture.Texture = GD.Load<Texture2D>(ResourceLoader.Exists(path) ? path : "res://assets/menu/home.webp");
