@@ -67,7 +67,7 @@ public sealed partial class SetupScreen
         _list = new Control { MouseFilter = MouseFilterEnum.Stop };
         _list.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _list.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) Callable.From(CloseList).CallDeferred(); };
-        _window!.AddChild(_list);
+        (_window ?? this).AddChild(_list);
         // The frame lets a little through, and below it are other fields.
         var panel = new PanelContainer();
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Menu.Dark });
@@ -111,8 +111,7 @@ public sealed partial class SetupScreen
         _list.QueueFree();
         (_list, Control? under) = (null, _under);
         _under = null;
-        if (_window == null) return;
-        Reach(_window);
+        Reach(_window ?? this);
         if (_byKeys && IsInstanceValid(under)) under?.GrabFocus();
     }
 
@@ -166,11 +165,11 @@ public sealed partial class SetupScreen
         if (input is InputEventMouseButton { Pressed: true }) _byKeys = false;
         if (input is not InputEventKey { Pressed: true } pressed) return;
         _byKeys = true;
-        if (pressed.PhysicalKeycode == Key.Escape && _window != null)
+        if (pressed.PhysicalKeycode == Key.Escape && _list != null) { GetViewport().SetInputAsHandled(); CloseList(); }
+        else if (pressed.PhysicalKeycode == Key.Escape && _window != null)
         {
             GetViewport().SetInputAsHandled();
-            if (_list != null) CloseList();
-            else if (_leave is { } leave) { _window.QueueFree(); leave(); }
+            if (_leave is { } leave) { _window.QueueFree(); leave(); }
             else Close();
         }
         else if (pressed.PhysicalKeycode is Key.Up or Key.Down or Key.Left or Key.Right or Key.Tab && GetViewport().GuiGetFocusOwner() is null)
