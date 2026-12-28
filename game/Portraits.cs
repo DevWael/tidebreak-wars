@@ -77,8 +77,11 @@ public partial class Portraits(string folder) : Node3D
         ["clay-guard"] = (17.5f, 2.6f, 0.45f), ["workshop-walker"] = (18.5f, 3.9f, 0.62f), ["magnet-crane"] = (20.5f, 3.4f, 0.62f), ["strider"] = (19, 3.5f, 0.62f), ["longshot"] = (9.2f, 1.75f, 0.95f), ["exo-ranger"] = (13.6f, 2.1f, 0.62f), ["shield-bearer"] = (11.4f, 1.5f, 0.85f), ["mole"] = (10.6f, 1.45f, 0.62f), ["thunder-drummer"] = (15.5f, 2.7f, 0.4f), ["sand-conjurer"] = (15, 2.7f, 0.4f),
         ["blade-dancer"] = (11, 1.85f, 0.75f), ["falconer"] = (11.6f, 1.95f, 0.3f), ["illusionist"] = (13, 2.3f, 0.5f), ["mesmer"] = (11.6f, 2.1f, 0.5f), ["volt-trooper"] = (12, 2.1f, 0.62f), ["stoker"] = (11.4f, 1.55f, 0.62f), ["frost-walker"] = (10.8f, 1.8f, 0.7f) };
 
+    // Broad ones, which would not fit into the picture: how much farther away the camera stands.
+    private static readonly Dictionary<string, float> Beamy = new() { ["splinter"] = 1.16f, ["oxcart"] = 1.16f, ["snare"] = 1.32f, ["dragon-kite"] = 1.7f, ["sky-carrier"] = 1.14f, ["ghost"] = 1.12f, ["hammerhead"] = 1.1f, ["boar"] = 1.06f, ["blizzard"] = 1.08f };
+
     // High ones need more room above. In m.
-    private static readonly Dictionary<string, float> Towers = new() { ["lens-tower"] = 14, ["shield-dome"] = 9, ["harpoon-pier"] = 8, ["pulse-array"] = 8, ["vanishing-gun"] = 7, ["iron-watch"] = 8, ["crystal-spire"] = 9, ["windmill-coil"] = 17, ["storm-coil"] = 13, ["siege-mortar"] = 10, ["fire-gate"] = 6, ["winter-tower"] = 13, ["firework-battery"] = 7, ["pharos"] = 22, ["tunnel-gun"] = 11, ["falcon-loft"] = 14, ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ash-mast"] = 22, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 14, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19, ["oil-rig"] = 26, ["lighthouse"] = 28, ["field-hospital"] = 8, ["radio-mast"] = 25, ["fort-gun"] = 5, ["concord-goldworks"] = 17, ["ironward-goldworks"] = 19, ["concord-oilworks"] = 15, ["ironward-oilworks"] = 15 };
+    private static readonly Dictionary<string, float> Towers = new() { ["deep-cradle"] = 23, ["casting-pit"] = 21, ["lens-tower"] = 14, ["shield-dome"] = 9, ["harpoon-pier"] = 8, ["pulse-array"] = 8, ["vanishing-gun"] = 7, ["iron-watch"] = 8, ["crystal-spire"] = 9, ["windmill-coil"] = 17, ["storm-coil"] = 13, ["siege-mortar"] = 10, ["fire-gate"] = 6, ["winter-tower"] = 13, ["firework-battery"] = 7, ["pharos"] = 22, ["tunnel-gun"] = 11, ["falcon-loft"] = 14, ["concord-extractor"] = 15, ["concord-radar"] = 19, ["concord-navalyard"] = 17, ["concord-sentinel"] = 8, ["concord-power"] = 12, ["concord-skyguard"] = 9, ["high-dam"] = 26, ["orbital-uplink"] = 16, ["thunder-gun"] = 13, ["bomber-base"] = 14, ["submarine-pen"] = 22, ["concord-halo"] = 28, ["monsoon-tower"] = 27, ["dragon-battery"] = 15, ["ash-mast"] = 22, ["drone-hive"] = 19, ["ironward-bastion"] = 29, ["ironward-furnace"] = 21, ["ironward-extractor"] = 14, ["ironward-foundry"] = 20, ["ironward-hall"] = 13, ["ironward-techworks"] = 18, ["ironward-mast"] = 38, ["ironward-flak"] = 17, ["ironward-drydock"] = 19, ["oil-rig"] = 26, ["lighthouse"] = 28, ["field-hospital"] = 8, ["radio-mast"] = 25, ["fort-gun"] = 5, ["concord-goldworks"] = 17, ["ironward-goldworks"] = 19, ["concord-oilworks"] = 15, ["ironward-oilworks"] = 15 };
 
     // --models=NAME,NAME takes only these. "parade" is the picture of all units.
     private static readonly string[]? Wanted = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--models="))?[9..].Split(',');
@@ -128,6 +131,7 @@ public partial class Portraits(string folder) : Node3D
         {
             float size = UnitModels.LengthOf(type), high = UnitModels.HeightOf(type);
             (float far, float up, float turn) = Poses.GetValueOrDefault(type.Model, (Math.Max(size * 1.72f, high * 2.6f), high * 0.38f, 0.62f));
+            far *= Beamy.GetValueOrDefault(type.Model, 1);
             camera.Position = new Vector3(0, far * (type.Mover == Mover.Air ? 0.44f : 0.25f), far);
             camera.LookAtFromPosition(camera.Position, new Vector3(0, up, 0));
             Clear(far, type.Mover, type.Model == "sea-tigers");
@@ -148,6 +152,25 @@ public partial class Portraits(string folder) : Node3D
             picture.GetTexture().GetImage().SavePng($"{folder}/wide-{type.Model}.png");
             picture.Size = Size;
         }
+        var giants = new GiantModels();
+        picture.AddChild(giants);
+        foreach (UnitType type in Catalogue.Standard.All.Where(t => t.IsGiant && Wants(t.Model)))
+        {
+            // From low down, so that one feels how high it is.
+            float high = GiantModels.HeightOf(type.Model), far = high * 2.35f;
+            camera.LookAtFromPosition(new Vector3(0, high * 0.16f, far), new Vector3(0, high * 0.47f, 0));
+            Clear(far, type.Mover);
+            Paint.Wear(type.Army == "nato" ? "usa" : type.Army);
+            for (int n = 0; n < 4; n++)
+            {
+                giants.Begin(camera, 0.05f);
+                giants.DrawStanding(type, 0.62f);
+                giants.End();
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            picture.GetTexture().GetImage().SavePng($"{folder}/{type.Model}.png");
+        }
+        giants.Visible = false;
         await Upgrades(picture, camera, units, Clear);
         units.Visible = false;
         var buildings = new BuildingModels(4);

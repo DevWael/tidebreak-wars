@@ -2,6 +2,8 @@
 
 Point 27: buildings, and later ships, whose light and wear are baked into their pictures. Each shape is made three times: a dense one with bolts, seams and round edges that never reaches the game, a near one and a far one. Blender measures the dense one and writes its shade, edges and dirt into the pictures of the light ones. So a building looks rich from the normal height and costs no more than before.
 
+Ships and aircraft have a page of their own: [fleet.md](fleet.md).
+
 ## What makes a model better
 
 It is judged from 205 m, the normal height, and there roofs are what one sees.

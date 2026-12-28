@@ -38,7 +38,7 @@ public sealed partial class Snapshot
     public readonly List<(Vector3 Place, float Left)> Roads = [];
 
     /// <summary>So far a machine sinks into the water when it swims, in m, and so deep it can stand on long legs.</summary>
-    private const float SwimsIn = 1.2f, LegsReach = 3.4f;
+    internal const float SwimsIn = 1.2f, LegsReach = 3.4f;
 
     /// <summary>The height of something that goes over land and sea.</summary>
     private float OnHover(World world, int i, float ground, float water)
