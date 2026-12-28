@@ -18,10 +18,16 @@ vec2 pushed(vec2 at) { return pushed_by(shock_one, shock_one_sea.w, at) + pushed
 vec3 ridge_of(vec2 from, vec4 sea, vec2 at) {
 	if (sea.z <= 0.0) return vec3(0.0);
 	vec2 way = at - from;
-	float far = length(way), off = (far - sea.x) / sea.y; // before the crest it is above 0
+	float far = length(way);
+	if (far - sea.x > 4.0 * sea.y) return vec3(0.0);
+	// It is no circle from a pair of compasses: here it is ahead, there behind, and a small one has gaps in its foam.
+	vec2 out_ = way / max(far, 0.5);
+	float small = smoothstep(11.0, 6.5, sea.y), uneven = sin(out_.x * 5.0 + from.x) * 0.5 + sin(out_.y * 7.0 - out_.x * 3.0 + from.y) * 0.4 + 0.5 * sin(at.x * 0.31 + at.y * 0.17) * sin(at.y * 0.27 - at.x * 0.11);
+	float off = (far - sea.x) / sea.y + uneven * mix(0.18, 0.75, small); // before the crest it is above 0
 	if (off > 3.0 || off < -9.0) return vec3(0.0);
 	// One steep ridge, and smaller ones that follow it.
 	float lean = off * exp(-off * off * 1.6) * 2.4 + 0.35 * sin(off * 2.4) * smoothstep(-8.5, -1.5, off) * smoothstep(0.0, -1.5, off);
 	float foam = exp(-(off + 0.25) * (off + 0.25) * 3.0) * 1.15 + 0.50 * smoothstep(-6.0, -0.5, off) * smoothstep(0.1, -0.5, off);
-	return vec3(way / max(far, 0.5) * lean, foam) * sea.z;
+	float gaps = 0.5 + 0.5 * sin(out_.x * 3.0 - out_.y * 4.0 + from.x * 1.7) + 0.35 * sin(at.x * 0.9 + 2.0 * sin(at.y * 0.55)) * sin(at.y * 0.8);
+	return vec3(out_ * lean, foam * mix(1.0, 0.30 + 0.62 * smoothstep(0.25, 0.95, gaps), small)) * sea.z;
 }

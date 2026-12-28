@@ -8,12 +8,12 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 | --- | --- |
 | A building that is hit | Below 75% health it gets cracks and soot, below 46% pieces of the roof and the walls fall off and it burns, below 24% more of them, and chimneys and masts lean. A repaired one is whole again |
 | A building that is lost | Walls tip outwards and the roof sinks in, from the side of the last blow to the other. High ones topple. Domes burst. Chimneys fall together with the roof and break where they hit. The crane of a dock falls into the harbour. A power plant ends in arcs of light, everything with fuel in balls of fire. Dust rolls away over land and sea, and for half a minute it burns in the rubble |
-| Ships | They list, break in two, and one half stands on end before it goes down. Some roll over, keel up. In shallow water the wreck lies on the bottom and looks out, and the ebb shows more of it. Foam, rings, and burning oil that drifts and lights the waves at night |
+| Ships | Of three ships one lists and breaks in two, one rolls over, keel up, and one fills at one end and stands upright for a moment before it slides down. In shallow water the wreck lies on the bottom and looks out, and the ebb shows more of it. Foam, rings, and burning oil that drifts and lights the waves at night |
 | Vehicles | A part of them loses the turret at once, others burn first until the ammunition goes, the rest only burns. Hatches and wheels fly and are soon gone, so that nobody has to look for his units between them |
 | Aircraft | A wing or the rotor comes off, the rest goes down in a spiral and ploughs into the ground or the sea |
 | Houses, bridges, trees | Houses fall to pieces like buildings. The spans of a bridge sag, break and drop one after another. Trees bend in a shock wave, fall away from a blast, and some burn as they stand |
 | The ground | Craters that fill with the sea and stay as puddles, burnt earth that glows for some seconds, melted snow |
-| The great weapons | Each has a light, a shape and a trace of its own. The nuclear blast throws hard shadows, bends every tree, pushes the sea and opens a ring in the clouds |
+| The great weapons | Each has a light, a shape and a trace of its own. The nuclear blast throws hard shadows, bends every tree, pushes the sea, opens a ring in the clouds and leaves a mushroom that spreads for half a minute |
 
 **Camera shake** can be switched off in the settings, beside "Bright flashes". Then nothing shakes, the great weapons neither.
 
@@ -29,9 +29,9 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 
 ![Tanks, trucks and two aircraft](../design/shots/destruction-vehicles.jpg)
 
-**Four ships:**
+**Five ships:**
 
-![Four ships](../design/shots/destruction-ships.jpg)
+![Five ships](../design/shots/destruction-ships.jpg)
 
 **Houses of a village:**
 

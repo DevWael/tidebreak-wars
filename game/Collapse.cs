@@ -30,7 +30,8 @@ public sealed class Collapse
     /// <param name="Hit">Where the last blow came from, on the ground.</param>
     /// <param name="Speed">Of an aircraft, in m for each second.</param>
     /// <param name="Harm">Of a wound: 1 or 2.</param>
-    public sealed record Scene(Ruin How, Transform3D Stands, Color Pose, Func<int, Vector3, Vector3> Turned, Func<float, float, float> Ground, float Level, Vector3 Hit, int Seed, Vector3 Speed = default, int Harm = 0, bool Slow = false, bool Quiet = false);
+    /// <param name="End">Of a ship in deep water: 0 it breaks in two, 1 it rolls over, 2 it stands on end as a whole.</param>
+    public sealed record Scene(Ruin How, Transform3D Stands, Color Pose, Func<int, Vector3, Vector3> Turned, Func<float, float, float> Ground, float Level, Vector3 Hit, int Seed, Vector3 Speed = default, int Harm = 0, bool Slow = false, bool Quiet = false, int End = 0);
 
     /// <summary>Something hits the ground or the water: for dust, spray and rings.</summary>
     public readonly record struct Landing(float When, Vector3 Place, float Size, float Speed, bool Wet);
@@ -315,12 +316,12 @@ public sealed class Collapse
 
     private float Ship()
     {
-        float length = _size.Z, k = Math.Clamp(length / 30, 0.55f, 1.25f), side = _dice.NextSingle() < 0.5f ? -1 : 1;
+        float length = _size.Z, k = Math.Clamp(length / 24, 0.85f, 1.3f), side = _dice.NextSingle() < 0.5f ? -1 : 1;
         Basis frame = _scene.Stands.Basis.Orthonormalized();
         Vector3 ahead = Flat(frame.Z), beam = Vector3.Up.Cross(ahead);
         // How deep it is under both ends: the wreck lies on the shallower one.
         float bed = Math.Max(_scene.Ground(_root.X + ahead.X * length * 0.35f, _root.Z + ahead.Z * length * 0.35f), _scene.Ground(_root.X - ahead.X * length * 0.35f, _root.Z - ahead.Z * length * 0.35f)), deep = _scene.Level - bed;
-        bool shallow = deep < 4.2f, over = !shallow && _dice.NextSingle() < 0.28f; // it rolls over, keel up, instead of breaking
+        bool shallow = deep < 4.2f, over = !shallow && _scene.End == 1, whole = !shallow && _scene.End == 2;
         Lies = shallow;
         int[] hull = [.. Enumerable.Range(0, _bodies.Length).Where(n => _model.Pieces[n].Kind == Piece.Hull).OrderBy(n => _model.Pieces[n].Middle.Z)];
         int parts = hull.Length, last = parts - 1;
@@ -355,6 +356,14 @@ public sealed class Collapse
                 float down_ = 0.05f * t * t + 1.1f * Math.Max(0, t - 6) * Math.Max(0, t - 6);
                 Basis both = stern * rock;
                 return new Transform3D(both, _root - both * _root + lift + Vector3.Down * down_);
+            }
+            if (whole)
+            {
+                // One end fills, the other rises until the ship stands upright; there it waits a moment, and then it slides down.
+                Vector3 high = bowUp ? ahead : -ahead;
+                Basis stand = new Basis(high.Cross(Vector3.Up), 1.38f * Mathf.SmoothStep(0.9f, 6.4f, t)) * rock;
+                Vector3 about = _root - high * length * 0.10f;
+                return new Transform3D(stand, about - stand * about + lift + Vector3.Down * (0.10f * length * Mathf.SmoothStep(1, 6, t) + 1.5f * Mathf.Pow(Math.Max(0, t - 7.2f), 2)));
             }
             bool up = (part == 1) == bowUp; // the half that stands on end
             Vector3 outward = part == 1 ? ahead : -ahead;

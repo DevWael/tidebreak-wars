@@ -33,7 +33,7 @@ public static class Shock
 
     private static float Left(Wave wave) => wave.On ? wave.Size * Mathf.Clamp(1 - wave.Age / Lasts(wave.Size), 0, 1) : 0;
     private static float Lasts(float size) => Math.Max(Reach(size) / Speed(size) + Swings, SeaLasts(size));
-    private static float SeaLasts(float size) => 2.2f + 6.5f * Mathf.Sqrt(size);
+    private static float SeaLasts(float size) => 1.4f + 7.3f * Mathf.Sqrt(size);
 
     /// <summary>Call it for every picture.</summary>
     /// <param name="delta">Seconds of the match since the last one.</param>
@@ -65,7 +65,7 @@ public static class Shock
     {
         // The wave in the sea is slower than the one in the air, and slows down more.
         float part = wave.On ? wave.Age / SeaLasts(wave.Size) : 1, ring = Reach(wave.Size) * 0.85f * (1 - (1 - part) * (1 - part)), wide = 3 + 9 * Mathf.Sqrt(wave.Size);
-        float high = wave.On && part < 1 ? Mathf.Min(1, 0.30f + 0.8f * Mathf.Sqrt(wave.Size)) * (1 - part) * Mathf.SmoothStep(0, 0.06f, part) : 0;
+        float high = wave.On && part < 1 ? Mathf.Min(1, 0.30f + 0.8f * Mathf.Sqrt(wave.Size)) * Mathf.Pow(1 - part, wave.Size > 0.5f ? 1 : 1.7f) * Mathf.SmoothStep(0, 0.06f, part) : 0;
         // In the shader: place x and z, how far the front has run, how strong it is where it begins; the same for the sea, with how wide the ridge is, and the speed in the air.
         RenderingServer.GlobalShaderParameterSet(_air[n], new Vector4(wave.Place.X, wave.Place.Z, wave.On ? Run(wave.Size, wave.Age) : 0, wave.On ? Mathf.Min(1, 0.25f + 0.85f * Mathf.Sqrt(wave.Size)) : 0));
         RenderingServer.GlobalShaderParameterSet(_sea[n], new Vector4(ring, wide, high, Speed(wave.Size)));
