@@ -40,8 +40,8 @@ public sealed class Timeline : IDisposable
     public Timeline(Tape tape, long room = 200L << 20, Action<Match>? watch = null, byte[]? from = null)
     {
         (_tape, _room, End, _watch, _from) = (tape, room, tape.Ticks, watch, from);
-        Interlocked.Increment(ref _under);
         if (from != null) _every = 10 * Tide.TicksPerSecond;
+        Interlocked.Increment(ref _under);
         new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Replay" }.Start();
     }
 
@@ -86,17 +86,24 @@ public sealed class Timeline : IDisposable
 
     private (MatchState, Projector) Begin()
     {
-        if (_from == null) return Projector.Begin(_tape);
+        if (_from == null || Loaded(_tape, _from) is not { } state) return Projector.Begin(_tape);
+        _ownKind = true;
+        return (state, new Projector(_tape, state.OrdersBefore));
+    }
+
+    /// <summary>Whether a saved state lies on the way of this match. Whoever went back to an older save has another match since then.</summary>
+    public static bool Fits(Tape tape, byte[] saved) => Loaded(tape, saved) != null;
+
+    private static MatchState? Loaded(Tape tape, byte[] saved)
+    {
         try
         {
-            MatchState state = MatchState.Load(_from, watch: true);
+            MatchState state = MatchState.Load(saved, watch: true);
             int orders = state.OrdersBefore;
-            // Whoever went back to an older save has another match since then, and its newest save can be one of the way that he left.
-            if (state.Match.World.Tick <= _tape.Ticks && orders <= _tape.Orders.Length && Things.Difference(state.Match.Setup, _tape.Setup) == null
-                && Things.Difference([.. state.Match.Log], _tape.Orders[..orders]) == null) { _ownKind = true; return (state, new Projector(_tape, orders)); }
+            return state.Match.World.Tick <= tape.Ticks && orders <= tape.Orders.Length && Things.Difference(state.Match.Setup, tape.Setup) == null
+                && Things.Difference([.. state.Match.Log], tape.Orders[..orders]) == null ? state : null;
         }
-        catch (BrokenSaveException) { }
-        return Projector.Begin(_tape);
+        catch (BrokenSaveException) { return null; }
     }
 
     private volatile bool _ownKind; // the states come from a match that had computers, and only such a one can take them
