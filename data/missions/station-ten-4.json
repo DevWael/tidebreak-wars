@@ -19,7 +19,7 @@
     "one": [226, 424, 18], "one-warm": [226, 424, 85],
     "two": [342, 64, 20], "two-warm": [342, 64, 110],
     "three": [590, 372, 22], "three-warm": [590, 372, 120], "bed": [604, 384, 5],
-    "post-one": [262, 440, 18], "post-two": [330, 110, 22], "post-three": [545, 300, 22],
+    "post-one": [262, 440, 18], "post-two": [330, 110, 22], "post-three": [545, 284, 22],
     "south": [262, 540, 22], "north": [395, 40, 16], "east": [600, 200, 25], "strait": [320, 250, 22], "south-east": [560, 520, 22],
     "water-one": [300, 430, 14], "water-two": [290, 70, 14]
   },
@@ -35,10 +35,10 @@
     {"type": "sappers", "player": 0, "count": 1, "at": "camp"},
     {"type": "riflemen", "player": 3, "count": [1, 2, 2, 2], "at": "post-one", "tag": "guard"},
     {"type": "strider", "player": 3, "count": 1, "at": "post-one", "tag": "guard"},
-    {"type": "riflemen", "player": 3, "count": [2, 3, 3, 4], "at": "post-two", "tag": "guard"},
+    {"type": "riflemen", "player": 3, "count": [2, 3, 3, 3], "at": "post-two", "tag": "guard"},
     {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "post-two", "tag": "guard"},
     {"type": "riflemen", "player": 3, "count": [2, 3, 4, 5], "at": "post-three", "tag": "guard"},
-    {"type": "halberd", "player": 3, "count": [1, 2, 2, 3], "at": "post-three", "tag": "guard"}
+    {"type": "halberd", "player": 3, "count": [1, 2, 2, 2], "at": "post-three", "tag": "guard"}
   ],
   "goals": [
     {"id": "find-one", "text": "Find Station Ten", "at": "one", "hidden": [150, 165, 180, 180]},
@@ -80,18 +80,18 @@
     {"id": "snores", "when": [{"after": "found3", "seconds": 7}], "do": [{"say": "nine", "text": "Zzz. Exact change, please.", "mood": "deep asleep, polite even there"}]},
     {"id": "now", "when": [{"after": "found3", "seconds": 13}], "do": [{"goal": "time"}, {"say": "germany", "text": "Now, Gleb. Say it. We keep the guards away.", "mood": "a hand on his shoulder"}]},
 
-    {"id": "hunters", "when": [{"after": "start", "seconds": [110, 95, 95, 95]}], "every": [95, 88, 82, 82], "times": 60, "until": "now", "do": [
+    {"id": "hunters", "when": [{"after": "start", "seconds": [110, 95, 95, 95]}], "every": [95, 88, 82, 86], "times": 60, "until": "now", "do": [
       {"send": {"type": "riflemen", "player": 3, "count": 1, "at": "south", "order": "Hunt"}},
       {"send": {"type": "strider", "player": 3, "count": [0, 1, 1, 1], "at": "east", "order": "Hunt"}}]},
     {"id": "come", "when": [{"after": "now", "seconds": 8}], "every": [42, 38, 34, 32], "times": 4, "until": "sorry", "do": [
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "post-three", "order": "Attack", "to": "three"}},
       {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "south-east", "order": "Attack", "to": "three"}}]},
     {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 10}], "every": [30, 35, 35, 28], "times": 40, "until": "off1", "do": [
-      {"send": {"type": "grenadiers", "player": 0, "count": 2, "at": "camp"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "camp"}}]},
+      {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "camp"}}]},
     {"id": "help2", "when": [{"after": "off1"}, {"alive": "own", "most": 11}], "every": [30, 35, 35, 28], "times": 40, "until": "off2", "do": [
-      {"send": {"type": "grenadiers", "player": 0, "count": 2, "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
+      {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
     {"id": "help3", "when": [{"after": "off2"}, {"alive": "own", "most": 11}], "every": [30, 35, 35, 28], "times": 40, "until": "found3", "do": [
-      {"send": {"type": "grenadiers", "player": 0, "count": 2, "at": "strait"}}, {"send": {"type": "volt-trooper", "player": 0, "count": 1, "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
+      {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "strait"}}, {"send": {"type": "volt-trooper", "player": 0, "count": 1, "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
     {"id": "help4", "when": [{"after": "found3"}, {"near": "three-warm", "who": "own", "most": 9}], "every": [28, 30, 30, 28], "times": 40, "until": "sorry", "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "three"}}, {"send": {"type": "volt-trooper", "player": 0, "count": [1, 1, 1, 2], "at": "three"}}]},
     {"id": "dark", "when": [{"after": "start", "seconds": [2400, 2100, 1800, 1680]}, {"not": "found3"}], "do": [{"end": "lost", "text": "It is dark, and nobody has found Station Ten."}]},
