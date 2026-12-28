@@ -156,6 +156,12 @@ public sealed partial class ArmouryView
 
     public void GoTo(ArmouryKind kind)
     {
+        if (kind == ArmouryKind.Giants)
+        {
+            // Both of them, from the water, with everybody small at their feet.
+            (WantedAt, WantedYaw, WantedPitch, WantedFar) = (new Vector3(ArmouryPlan.Middle, 31, 160), WantedAt.X < ArmouryPlan.Middle ? 0.34f : -0.34f, 0.05f, 128);
+            return;
+        }
         if (Plan.Pieces.Where(p => p.Kind == kind).MinBy(p => Math.Abs(p.Home.X - WantedAt.X)) is not { } near) return;
         ArmouryPiece[] row = [.. Plan.Pieces.Where(p => p.Kind == kind && p.Bay == near.Bay)];
         Vector3 middle = row.Aggregate(Vector3.Zero, (sum, p) => sum + p.Middle) / row.Length;

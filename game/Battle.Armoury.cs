@@ -49,7 +49,7 @@ public partial class Battle
         Basis stands;
         if (type.Mover == Mover.Ship)
         {
-            place.Y = level + 0.16f * Mathf.Sin((float)_clock * 1.6f + i) - (type.Foils ? 0 : 0);
+            place.Y = level - 1.2f + 0.16f * Mathf.Sin((float)_clock * 1.6f + i); // as deep as in every match: see Snapshot
             stands = new Basis(Vector3.Up, piece.Heading) * Basis.FromEuler(new Vector3(0.012f * Mathf.Sin((float)_clock * 1.1f + i), 0, 0.02f * Mathf.Sin((float)_clock * 0.8f + i * 1.7f)));
         }
         else if (type.Mover == Mover.Air)

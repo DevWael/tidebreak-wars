@@ -58,7 +58,7 @@ public sealed partial class ArmouryView
         ("missile soldiers", "missile soldiers"), ("anti-air", "anti-air"), ("against aircraft", "anti-air"), ("flak", "anti-air"), ("snipers", "snipers"), ("soldiers", "soldiers"), ("engineers", "engineers"), ("submarines", "submarines"), ("small boats", "boats"), // no text
         ("hovercraft", "vehicles"), ("guns of ships", "ships"), ("warships", "ships"), ("ships", "ships"), ("tanks", "tanks"), ("slow units", "tanks"), ("artillery", "artillery"), ("long guns", "artillery"), ("vehicles", "vehicles"), ("fighters", "fighters"), // no text
         ("bombers", "bombers"), ("scout", "scouts"), ("drones", "drones"), ("aircraft", "aircraft"), ("jammers", "jammers"), ("turrets", "turrets"), ("power plants", "power plants"), ("extractors", "extractors"), ("bases", "buildings"), ("buildings", "buildings"), // no text
-        ("lasers", "lasers"), ("lightning", "lightning"), ("fire", "fire"), ("missiles", "missiles"), ("rockets", "missiles"), ("radar", "radar"), ("groups", "soldiers"), ("many", "soldiers"), ("everybody", "tanks"), ("all enemies", "tanks"), ("units", "vehicles"), ("enemies", "vehicles"), // no text
+        ("lasers", "lasers"), ("lightning", "lightning"), ("fire", "fire"), ("missiles", "missiles"), ("rockets", "missiles"), ("radar", "radar"), ("groups", "soldiers"), ("many", "soldiers"), ("everybody", "tanks"), ("everything", "tanks"), ("all enemies", "tanks"), ("units", "vehicles"), ("enemies", "vehicles"), // no text
     ];
 
     /// <summary>The words of a card as pictures: each of another kind, and no more than fit.</summary>
@@ -102,6 +102,9 @@ public sealed partial class ArmouryView
         Need(type);
         string other = type.Army == "soviet" || Country.Find(type.Army)?.Union == Union.Soviet ? "usa" : "russia";
         Paint.Wear(coat, foe is { } named && Country.Find(named.Type.Army) is { } own ? own.Id : other);
+        // The Soviet Union stays red also when it is ours.
+        PlayerSetup[] both = Battle.Match.Setup.Players;
+        Sides.Choose(Battle.Match.Setup with { Players = [both[0] with { Colour = other == "usa" ? 1 : 0 }, both[1] with { Colour = other == "usa" ? 0 : 1 }] });
         for (int n = 0; n < count; n++) _tried.Add(new Tried(type, 0, Beside(n, count, type), true));
         if (foe != null)
         {
@@ -120,6 +123,7 @@ public sealed partial class ArmouryView
         Battle.ShowRings(true);
         ShowWays();
         LookAtRange();
+        _middle = null;
 
         static Vector2 Beside(int n, int of, UnitType type) => new(0, (n - (of - 1) / 2f) * (type.IsBuilding ? type.Deep * 2 + 6 : 7 + UnitModels.LengthOf(type) * 0.75f));
     }
@@ -159,6 +163,8 @@ public sealed partial class ArmouryView
         UnitType type = one.Type;
         bool own = one.Player == 0;
         float far = Math.Clamp(ReachOf(_type!) * 0.78f, _type!.Mover == Mover.Foot ? 12 : 20, 170);
+        // Who shoots further than it sees has nobody here who looks for it.
+        if (_type.Damage > 0) far = Math.Max(Math.Min(far, _type.Sight / 1000f * 0.88f), _type.Guns[0].Least / 1000f + 6);
         if (_foe != null) far = Math.Clamp(Math.Max(ReachOf(_type), ReachOf(_foe.Type)) * 1.06f, 26, 190);
         float shore = LaneOf(_type), z = type.Mover == Mover.Ship || type.OnWater ? Math.Max(296, shore) : type.Mover == Mover.Air ? shore : type.IsBuilding ? 160 : Math.Min(shore, 246);
         if (type.Mover is Mover.Land or Mover.Foot or Mover.Hover && !own && type.IsBuilding == false) z = Math.Min(z, 240);
@@ -225,7 +231,15 @@ public sealed partial class ArmouryView
                 }
         }
         DrawRing();
+        // The view goes along with them, and whoever moves it himself keeps what he has.
+        int[] all = [.. Everybody];
+        if (all.Length == 0) { _middle = null; return; }
+        Vector3 now = all.Aggregate(Vector3.Zero, (sum, u) => sum + Battle.PlaceOf(u)) / all.Length;
+        if (_middle is { } was && all.Length == _many) WantedAt += new Vector3(now.X - was.X, 0, now.Z - was.Z) * 0.8f;
+        (_middle, _many) = (now, all.Length);
     }
+    private Vector3? _middle;                               // of all who are there, and how many they are
+    private int _many;
 
     /// <summary>A click on the range: whoever is there is attacked, and else it goes there.</summary>
     public void Order(Vector2 screen)
@@ -255,7 +269,7 @@ public sealed partial class ArmouryView
         Vector3 me = Mean(own), them = Mean(other);
         float apart = me.DistanceTo(them), size = _type!.IsGiant ? 60 : SizeOf(_type);
         WantedAt = me.Lerp(them, 0.42f) with { Y = 4 + (_type.Mover == Mover.Air ? 7 : 0) + (_type.IsGiant ? 14 : 0) };
-        (WantedYaw, WantedPitch, WantedFar) = (-2.12f, -0.26f, Math.Clamp(apart * 0.92f + 14 + size * 0.8f, 34, 200));
+        (WantedYaw, WantedPitch, WantedFar) = (High ? -1.72f : -1.95f, -0.26f, Math.Clamp(apart * 0.92f + 14 + size * 0.8f, 34, 200));
         static float SizeOf(UnitType type) => type.IsBuilding ? type.Wide * 2 : UnitModels.LengthOf(type);
     }
 

@@ -426,7 +426,7 @@ public partial class Main : Node
         home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
         home.Calendar += () => ShowDays(Daily.Today);
-        home.Armoury += () => ShowArmoury();
+        home.Armoury += EnterArmoury;
         Show(home);
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
