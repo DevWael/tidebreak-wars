@@ -28,6 +28,9 @@ public partial class SelfTest
         Daily one = Daily.Of(new DateOnly(2027, 1, 1));
         string[] told = [.. Enumerable.Range(0, KnownDays.Length).Select(n => Daily.Of(one.Date.AddDays(n))).Select(d => $"{d.Setup.Seed} {d.Setup.Map} {string.Join(",", d.Setup.Players.Select(p => $"{p.Country}/{p.Computer}/{p.Start}"))} {string.Join(",", d.Twists)}")];
         Check("the first days of 2027 are what they always were, some on each map", told.SequenceEqual(KnownDays), "\n     " + string.Join("\n     ", told));
+        // From February 1, 2027 on a day takes its start places from the lists of today. Before that from MatchChoice.OldStarts.cs.
+        Daily[] later = [.. Enumerable.Range(0, 60).Select(n => Daily.Of(new DateOnly(2027, 2, 1).AddDays(n))).Where(d => d.Setup.Players.Length == 2)];
+        Check("from February 2027 on the challenge has the new start places", later.Length > 20 && later.All(d => MatchChoice.PairsOf(d.Setup.Map, d.Setup.Mode == MatchMode.Bases).Any(p => d.Setup.Players.Select(s => s.Start ?? -1).Order().SequenceEqual(new[] { p.One - 1, p.Other - 1 }.Order()))));
         MatchChoice.SetMap("Great Delta");
         MatchChoice.SetSurvival(true);
         Check("what the player has chosen changes nothing", Daily.Of(one.Date).Setup is var again && again.Seed == one.Setup.Seed && again.Players.SequenceEqual(one.Setup.Players) && again.Map == one.Setup.Map);
