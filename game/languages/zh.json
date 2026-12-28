@@ -3934,5 +3934,27 @@
   "Pearl Isles": "珍珠群岛",
   "Clove Island": "丁香岛",
   "Lantern Island": "灯笼岛"
+ },
+ "the speed test": {
+  "The number of things in the picture": "画面中物体的数量",
+  "Unit models": "单位模型",
+  "Panels": "面板",
+  "Look of the ground": "地面外观",
+  "Loading the battle ...": "正在加载战斗 ...",
+  "Stop and go back": "停止并返回",
+  "The test stopped: {0}": "测试中断：{0}",
+  "{0} s left": "还剩 {0} 秒",
+  "A battle with 300 units ...": "300 个单位的战斗 ...",
+  "Looking for the best picture ...": "正在寻找最佳画面 ...",
+  "Measuring what costs most ...": "正在测量什么最耗性能 ...",
+  "The game now uses {0} with {1}p on this computer.": "游戏现在在这台电脑上使用{0}，{1}p。",
+  "The game runs smoothly on this computer.": "游戏在这台电脑上运行流畅。",
+  "The game is nearly smooth on this computer.": "游戏在这台电脑上基本流畅。",
+  "The game stutters on this computer.": "游戏在这台电脑上不流畅。",
+  "Frames a second: {0}. In the slowest moments: {1}.": "每秒帧数：{0}。最慢时：{1}。",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "这台电脑的最佳画面：{0}，{1}p。现在是{2}，{3}p。",
+  "What costs most here: {0}": "这里最耗性能的是：{0}",
+  "The whole report is copied. Paste it into a message.": "完整报告已复制。请粘贴到消息中。",
+  "Back to the menu": "返回菜单"
  }
 }
