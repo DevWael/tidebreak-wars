@@ -23,6 +23,7 @@ internal sealed class Referee
         public int Chair = -1, Player = -1;
         public Pipe? Pipe;
         public Presence Presence = Presence.Here;
+        public int StuckAt;                                 // the tick he had played then
         public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
         public int Did, Sent;                               // the last tick he has played, and the first turn that he has not got
         public bool CatchesUp;                              // he plays the turns that he has missed
@@ -392,8 +393,14 @@ internal sealed class Referee
                     bool slow = member.Pace < (member.Presence == Presence.Slow ? 0.95 : 0.8);
                     if (slow != (member.Presence == Presence.Slow)) (member.Presence, _folkChanged) = (slow ? Presence.Slow : Presence.Here, true);
                     if (behind < 2800) member.StuckSince = -1;
-                    else if (member.StuckSince < 0) member.StuckSince = now;
-                    else if (now - member.StuckSince > _settings.Patience) { member.StuckSince = -1; CallComputer(member); break; }
+                    else if (member.StuckSince < 0) (member.StuckSince, member.StuckAt) = (now, member.Did);
+                    else if (now - member.StuckSince > 2 * _settings.Patience) // twice, for he answers: perhaps he only draws his first picture
+                    {
+                        // Slow is not gone: whoever does a fifth of the normal speed keeps his army, and the others go with him.
+                        bool stands = (member.Did - member.StuckAt) * 5L * TickLength < now - member.StuckSince;
+                        member.StuckSince = -1;
+                        if (stands) { CallComputer(member); break; }
+                    }
                     pace = Math.Min(pace, _percent / 100.0 * member.Pace * Math.Clamp(1 - behind / 3000, 0, 1));
                     break;
                 case Presence.Away:
