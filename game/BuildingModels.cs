@@ -38,8 +38,8 @@ public partial class BuildingModels : Node3D
         new("pulse-array", 11, 0, new(0, 2.5f, 0), default, new(0, 3.1f, 2.3f)), new("vanishing-gun", 11, 4, new(0, 1.6f, 0), default, new(0, 1.4f, 6.2f), 0.6f), new("iron-watch", 11, 0, new(0, 2.6f, 0), default, new(2.6f, 1.1f, 5.6f), 0.4f),
         new("crystal-spire", 11), new("windmill-coil", 15, 0, new(0, 8.6f, 0), new(0, 6.75f, 2.15f), new(0, 4.5f, 0)) { Mill = true },
         new("storm-coil", 13, 0, default, default, new(0, 11.7f, 0)) { Light = true }, new("siege-mortar", 12, 0, new(0, 0.7f, 0), default, new(0, 5.6f, 1.8f), 0.45f) { Light = true }, new("fire-gate", 9, 0, new(0, 3.5f, -0.1f), default, new(0, 0.74f, 2.6f)) { Light = true },
-        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.75f), default, new(0.5f, 2.2f, 0.9f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 14.6f, 0), default, new(0, 1.45f, 1.0f)) { Light = true },
-        new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 11, 0)) { Light = true },
+        new("winter-tower", 12, 0, new(0, 6.86f, 0), default, new(0, 2.5f, 2.65f)) { Light = true }, new("firework-battery", 10, 0, new(0, 0.85f, 0.45f), default, new(0.5f, 2.2f, 0.9f), 0.2f) { Light = true }, new("pharos", 19, 0, new(0, 13.5f, 0), default, new(0, 3.5f, 1.1f)) { Light = true },
+        new("tunnel-gun", 14, 0, new(0, 4.9f, 1.55f), default, new(0, 0.82f, 6.2f), 0.6f) { Light = true }, new("falcon-loft", 13, 0, default, default, new(0, 12.2f, 0)) { Light = true },
         new("field-turret", 5, 0, default, default, new(0, 1.68f, 2.8f), 0.3f), // what a Workshop Walker puts up
         new("oil-rig", 18) { Light = true }, new("lighthouse", 18, 0, default, new(-0.95f, 0, -0.95f)) { Light = true }, new("field-hospital", 18) { Light = true },
         new("radio-mast", 18, 0, default, new(-1.35f, 0, -1.35f)) { Light = true },
