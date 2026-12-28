@@ -35,6 +35,7 @@ public partial class Stage(Main main, string folder) : Node
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
         battle.SkipTo(start);
+        if (Option("strip", "") is { Length: > 0 } strip) { await Strip(battle, strip); return; } // see Stage.Strips.cs
         var units = new List<int>();
         foreach (string[] wanted in Option("units", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
             for (int n = 0, count = wanted.Length > 4 ? wanted[4].ToInt() : 1; n < count; n++)
@@ -172,6 +173,7 @@ public partial class Stage(Main main, string folder) : Node
     public override void _Process(double delta)
     {
         ProcessPriority = 100;
+        Follow();
         if (_eye is not { } eye) return;
         Vector3 at = eye.At with { Y = Option("aim", $"{3 + Option("level", "0").ToFloat()}").ToFloat() };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players

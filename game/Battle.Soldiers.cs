@@ -9,6 +9,7 @@ public partial class Battle
     /// <summary>Tells the drawing what a squad does now. Before it is drawn.</summary>
     private void SayDeed(int i, UnitType type, Vector3 place, int target)
     {
+        if (_cameFrom[i] is >= 0 and var ferry && Now.Alive[ferry]) _units.Hang(i, PlaceOf(ferry) + Vector3.Up * 0.4f);
         bool still = !Now.Moving[i];
         int work = still && type.Repairs ? Match.World.HandsOn(i) : -1;
         Deed deed = Now.Crosses[i] == Crossing.Leap ? Deed.Flies
@@ -25,5 +26,21 @@ public partial class Battle
             rise = Mathf.Atan2(to.Y - place.Y, Math.Max(1, new Vector2(to.X - place.X, to.Z - place.Z).Length()));
         }
         _units.Say(i, deed, rise, deed == Deed.Works && work >= 0 ? Now.Place[work] : null);
+    }
+
+    private readonly int[] _cameFrom = new int[Snapshot.Capacity]; // the transport that a squad got out of
+
+    /// <summary>Somebody gets out: from a ship he jumps, from a helicopter he slides down a rope.</summary>
+    private void GetOut(Event happened)
+    {
+        _cameFrom[happened.Unit] = happened.Other;
+        _units.GetOut(happened.Unit, onRopes: happened.Other >= 0 && Now.Alive[happened.Other] && Now.Kind[happened.Other] == Mover.Air && Match.World.Types[Now.Type[happened.Unit]].Crosses != Crossing.Leap);
+    }
+
+    /// <summary>The ropes of those who come down, and the sparks of those who work.</summary>
+    private void DrawWork(int i, UnitType type, float delta)
+    {
+        foreach ((Vector3 top, Vector3 end) in _units.RopesOf(i, type)) _domes.Cable(top, end, 0.05f);
+        if (type.Repairs && _zoom < 160 && _units.ToolOf(i, type) is { } tool) _effects.Spark(tool, delta);
     }
 }

@@ -92,14 +92,14 @@ public partial class DomeModels : Node3D
     }
 
     /// <summary>A tight steel rope.</summary>
-    public void Cable(Vector3 from, Vector3 to)
+    public void Cable(Vector3 from, Vector3 to, float wide = 0.11f)
     {
         Vector3 way = to - from;
         float length = way.Length();
         if (length < 0.5f) return;
         Vector3 up = way / length, side = up.Cross(Math.Abs(up.Y) > 0.9f ? Vector3.Right : Vector3.Up).Normalized();
         Crowds.MakeRoom(_cables, _nextCable);
-        _cables.SetInstanceTransform(_nextCable, new Transform3D(new Basis(side * 0.11f, way, side.Cross(up) * 0.11f), (from + to) / 2));
+        _cables.SetInstanceTransform(_nextCable, new Transform3D(new Basis(side * wide, way, side.Cross(up) * wide), (from + to) / 2));
         _cables.SetInstanceColor(_nextCable++, Colors.White);
     }
 

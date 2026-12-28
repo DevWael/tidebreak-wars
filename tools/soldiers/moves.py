@@ -292,7 +292,8 @@ def works(s, u, t):
     """On one knee, both hands on what he repairs."""
     p = Pose(s.bones)
     look = key(u, (0, 0), (0.62, 0), (0.70, 1), (0.90, 1), (1, 0))    # now and then he looks up at his work
-    p.body([0.0, -0.45, 0.02], yaw(-0.10) @ pitch(0.14), yaw(-0.08) @ pitch(0.44 - 0.20 * look), pitch(0.42 - 0.45 * look) @ yaw(0.10 * wave(u, 2)), (0.01, 0.02))
+    reach = s.reach(u) * (1 - look)
+    p.body([0.0, -0.45, 0.02 + 0.03 * wave(u, 2)], yaw(-0.10) @ pitch(0.14), yaw(-0.08 + 0.22 * reach) @ pitch(0.44 - 0.24 * look + 0.07 * wave(u, 2)), pitch(0.42 - 0.50 * look) @ yaw(0.16 * reach), (0.01, 0.02))
     p.leg(1, [0.155 + s.wide, 0, 0.33], out=0.16, pole=[0.25, 0.4, 1])
     p.leg(-1, None, 1.15, out=0.25, ankle=[-0.16, 0.125, -0.42], pole=[-0.25, -0.8, 1.0])
     s.work(p, u)
@@ -346,6 +347,21 @@ def flies(s, u, t):
         p.leg(side, None, 1.0, out=0.10, ankle=hip + [side * (0.03 + 0.02 * wave(u)), -0.68 + 0.05 * side, -0.34 - 0.10 * side + 0.03 * wave(u, 1, 0.25 * side)])
     s.port(p, 0.3 * wave(u), 0)
     tails(p, 0.65 + 0.08 * wave(u, 2))
+    s.extra(p, u, t)
+    return p
+
+
+def ropes(s, u, t):
+    """Down a rope from a helicopter: it runs through both hands and between his boots."""
+    p = Pose(s.bones)
+    sway = wave(u)
+    p.body([0, 0.10, -0.12], roll(0.05 * sway) @ pitch(-0.06), roll(-0.04 * sway) @ pitch(0.10), pitch(0.30), (0.05, 0.05))
+    for side in (1, -1):
+        p.leg(side, None, 0.75, out=0.05, ankle=[side * 0.065, 0.40 + 0.06 * side + 0.02 * sway, 0.10], pole=[0.45 * side, 0.2, 1])
+    s.slung(p)
+    p.arm(1, [0.0, 1.88 + 0.02 * sway, 0.27], [-0.75, 0.25, 0.45], [0, 1, 0], [1, -0.55, 0.2])
+    p.arm(-1, [0.0, 1.62 - 0.02 * sway, 0.27], [0.75, 0.25, 0.45], [0, 1, 0], [-1, -0.65, 0.2])
+    tails(p, 0.25 + 0.10 * wave(u, 2))
     s.extra(p, u, t)
     return p
 
@@ -575,14 +591,18 @@ class Tool(Style):
     def aim_body(self, p):
         return dict(chest=yaw(-0.05), head=np.eye(3))
 
+    def reach(self, u):
+        """How far to one side he works now."""
+        return wave(u, 1)
+
     def work(self, p, u):
         # The flame goes along a seam; twice he moves the piece with the other hand.
-        x, z = 0.07 * wave(u, 1), 0.035 * wave(u, 2, 0.2)
-        spot = np.array([-0.05 + x, 0.34 + 0.012 * wave(u, 7), 0.50 + z])
+        x, z = 0.17 * self.reach(u), 0.05 * wave(u, 2, 0.2)
+        spot = np.array([-0.05 + x, 0.36 + 0.05 * wave(u, 4), 0.50 + z])
         r = facing([0.18, -0.62, 0.75])
         p.hold(WEAPON, spot, r)
         self.right(p, (-0.85, -0.2, -0.2))
-        p.arm(1, [0.16 - 0.05 * wave(u, 1, 0.1), 0.30, 0.52], [-0.2, -0.75, 0.6], [-1, 0.1, 0.2], (0.9, -0.1, -0.1))
+        p.arm(1, [0.20 + 0.10 * wave(u, 1, 0.1), 0.30 + 0.05 * max(0, wave(u, 2)), 0.52 + 0.05 * wave(u, 2, 0.3)], [-0.2, -0.75, 0.6], [-1, 0.1, 0.2], (0.9, -0.1, -0.1))
         p.hold(ITEM, [0.42, 0.335, 0.10], yaw(0.5))
 
     def cheer(self, p, hop):
@@ -1208,6 +1228,7 @@ def moves_of(s):
         swim=(1.5, 16, True, lambda u, t: swims(s, u, t)),
         fly=(1.0, 8, True, lambda u, t: flies(s, u, t)),
         drop=(1.1, 18, False, lambda u, t: drops(s, u, t)),
+        rope=(0.8, 10, True, lambda u, t: ropes(s, u, t)),
         cheer=(0.9, 14, True, lambda u, t: cheers(s, u, t)),
         back=(1.25, 18, False, lambda u, t: falls(s, u, t, "back")),
         front=(1.45, 16, False, lambda u, t: falls(s, u, t, "front")),
@@ -1218,7 +1239,7 @@ def moves_of(s):
     if s.kneels and not isinstance(s, Pad):
         out |= dict(kneel=(3.0, 5, True, lambda u, t: shoots(s, u, t, "kneel", False)), fire_kneel=(0.55, 24, False, lambda u, t: shoots(s, u, t, "kneel", True)))
     if isinstance(s, Tool):
-        out |= dict(work=(3.0, 14, True, lambda u, t: works(s, u, t)))
+        out |= dict(work=(3.0, 20, True, lambda u, t: works(s, u, t)))
     if s.crawls:
         out |= dict(lie=(3.0, 5, True, lambda u, t: shoots(s, u, t, "lie", False)), fire_lie=(0.55, 24, False, lambda u, t: shoots(s, u, t, "lie", True)))
     out |= s.more()
