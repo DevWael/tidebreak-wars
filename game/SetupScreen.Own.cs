@@ -29,7 +29,7 @@ public sealed partial class SetupScreen
         _map.AddChild(row);
         _ownKeys = row;
         Menu.Key(row, T("All", "coasts"), OpenOwn, 0, 44, size: 19, icon: "folder").Name = "OwnAll"; // no text
-        Menu.Key(row, T("Draw"), () => Draw_?.Invoke(MatchChoice.Map), 0, 44, size: 19, icon: "gear").Name = "OwnDraw"; // no text
+        Menu.Key(row, T("Draw"), () => Draw_?.Invoke(MatchChoice.Map), 0, 44, size: 19, icon: "pen").Name = "OwnDraw"; // no text
         row.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 8);
         row.GrowHorizontal = GrowDirection.Begin;
     }
@@ -65,7 +65,7 @@ public sealed partial class SetupScreen
     {
         NoteOpener();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Own coast"), _tight ? 1180 : 1280, () => Close());
+        (_window, VBoxContainer body) = Menu.Window(this, T("Your own coasts"), _tight ? 1180 : 1280, () => Close());
         (ScrollContainer scroll, VBoxContainer list) = RecordScreen.Scroll(body, 8);
         scroll.CustomMinimumSize = new Vector2(0, _tight ? 520 : 620);
         var grid = new GridContainer { Columns = 5, SizeFlagsHorizontal = SizeFlags.ExpandFill };

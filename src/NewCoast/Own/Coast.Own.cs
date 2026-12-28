@@ -21,6 +21,13 @@ public sealed partial class Coast
         var layout = new Layout(drawing);
         var land = new Raise(new Plan(layout, pause));
         var judge = new Judge(land);
+        // Behind hills all around nobody ever meets anybody, not even with hovercraft, and the match would never end. That is the one thing the game does not leave as it was drawn: it opens a pass.
+        for (int go = 0; go < 3 && judge.Shut; go++)
+        {
+            layout = new Layout(judge.Repaired(0));
+            land = new Raise(new Plan(layout, pause));
+            judge = new Judge(land);
+        }
         Measure m = judge.M;
         (Drawing, Places, Story, Climate, Wrong, Tries, Marks) = (drawing, layout.Bases.Length, Story.Drawn, land.Climate.Name, [], 1, judge.Marks);
         (Wide, High, Ground, Kind) = (m.Wide, m.High_, [.. m.Ground.Select(g => (short)g)], [.. m.Kind.Select(k => (byte)k)]);

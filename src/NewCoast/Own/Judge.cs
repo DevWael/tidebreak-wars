@@ -35,6 +35,8 @@ internal sealed class Judge
     /// <summary>Kind and cells: one for each start, or one alone.</summary>
     public readonly List<(int Kind, int[] Cells)> Groups = [];
     public readonly List<Mark> Marks = [];
+    /// <summary>Somebody is shut in for good: nothing that drives gets to him, not even over water.</summary>
+    public bool Shut => Enumerable.Range(1, _count - 1).Any(s => float.IsInfinity(_hover[0][Homes[s]]) && float.IsInfinity(_tank[0][Homes[s]]));
     /// <summary>How uneven it is, all together, for whoever compares two drawings.</summary>
     public float Miss { get; private set; }
 

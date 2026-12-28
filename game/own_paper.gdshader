@@ -59,11 +59,13 @@ vec3 sea(vec3 ground, float h, vec2 m, float ice) {
 	float wet = smoothstep(0.55, 0.0, -depth);
 	ground *= 1.0 - 0.28 * wet;
 	if (depth <= 0.0) return ground;
-	float swell = noise(m + vec2(TIME * 5.0, TIME * 3.0), 150.0) + 0.6 * noise(m - vec2(TIME * 4.0, -TIME * 2.0), 61.0);
+	// Turned against each other, and of sizes that do not fit into each other, so that no pattern comes back.
+	vec2 a = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * m, b = mat2(vec2(0.28, -0.96), vec2(0.96, 0.28)) * m;
+	float swell = 0.8 * noise(a + vec2(TIME * 6.0, TIME * 3.0), 487.0) + 0.7 * noise(b - vec2(TIME * 5.0, 0.0), 311.0) + 0.45 * noise(a - vec2(0.0, TIME * 4.0), 173.0);
 	vec3 shallow = mix(ground, vec3(0.36, 0.67, 0.66), clamp(0.28 + depth * 0.32, 0.0, 0.72)), deep = mix(vec3(0.10, 0.40, 0.52), vec3(0.035, 0.155, 0.255), smoothstep(1.5, 6.5, depth));
 	vec3 c = mix(shallow, deep, smoothstep(0.7, 2.4, depth));
 	c *= 1.0 + 0.16 * swell;
-	c += vec3(0.05, 0.07, 0.07) * smoothstep(0.34, 0.5, swell);
+	c += vec3(0.035, 0.055, 0.06) * smoothstep(0.25, 0.75, swell);
 	// The line of foam at the shore breathes.
 	float reach = 0.24 + 0.14 * sin(TIME * 1.3 + 9.0 * noise(m, 240.0));
 	c = mix(c, vec3(0.90, 0.95, 0.93), 0.75 * smoothstep(reach, 0.03, depth) * smoothstep(-0.25, 0.12, noise(m + vec2(TIME * 2.0, 0.0), 27.0) + 0.12));
