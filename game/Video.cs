@@ -27,7 +27,7 @@ public static class Video
     /// <summary>How many lines the 3D picture has, if the screen is 16 wide and 9 high. Other screens get as many points in another shape.</summary>
     public static readonly int[] Lines = [540, 720, 900, 1080, 1260, 1440, 1800, 2160];
     public const int FewestLines = 540;
-    private const int FileVersion = 3; // 1 kept the resolution as a part of the window; before 3 High had contact shading
+    private const int FileVersion = 4; // 1 kept the resolution as a part of the window; before 3 High had contact shading; before 4 a battle took much longer to draw
 
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
@@ -91,7 +91,7 @@ public static class Video
     /// <summary>The most lines that make sense in the window. Graphics keeps it up to date.</summary>
     public static float Room { get; set; } = Lines[^1];
     /// <summary>How many lines the 3D picture would have without the game lowering it.</summary>
-    private static float Wanted => Math.Min(Lines[Get(Setting.Resolution)], Room);
+    public static float Wanted => Math.Min(Lines[Get(Setting.Resolution)], Room);
     /// <summary>How many lines the 3D picture has now.</summary>
     public static float DrawnLines => Math.Min(Wanted, _most);
     /// <summary>The same for a preset as it comes.</summary>
@@ -142,6 +142,7 @@ public static class Video
 
     private static void KeepLowered()
     {
+        Easing.Settle();
         if (_lowered != null) _lowered.CopyTo(Chosen, 0);
         _lowered = null;
         _most = NoLimit;
@@ -167,14 +168,30 @@ public static class Video
     /// <returns>What is lower now.</returns>
     public static Lowering LowerTo(int level, float lines)
     {
-        var done = Lowering.Nothing;
-        if (lines < DrawnLines - 1) (_most, done) = (lines, Lowering.Lines);
-        else _most = DrawnLines; // a lower preset must not bring more lines than now
+        int[] values = Values;
         if (level < Nearest)
+            foreach ((Setting setting, SettingInfo info) in Infos) if (info.Levels != null && setting != Setting.Resolution) values[(int)setting] = Math.Min(values[(int)setting], info.Levels[level]);
+        return LowerTo(new Easing.Look(values, lines));
+    }
+
+    /// <summary>The same for a preset, with the rest as it is.</summary>
+    public static int[] ValuesOf(int level) => [.. Enum.GetValues<Setting>().Select(s => Infos[s].Levels?[level] ?? Get(s))];
+
+    /// <summary>All values in use now, by the number of the setting.</summary>
+    public static int[] Values => [.. _lowered ?? Chosen];
+
+    /// <summary>The same with single settings.</summary>
+    public static Lowering LowerTo(Easing.Look look)
+    {
+        var done = Lowering.Nothing;
+        if (look.Lines < DrawnLines - 1) (_most, done) = (look.Lines, Lowering.Lines);
+        else _most = DrawnLines; // a lower preset must not bring more lines than now
+        int[] now = Values, next = [.. now.Zip(look.Values, Math.Min)];
+        next[(int)Setting.Resolution] = now[(int)Setting.Resolution]; // the lines are kept apart
+        if (!next.SequenceEqual(now))
         {
-            _lowered = [.. _lowered ?? Chosen];
-            foreach ((Setting setting, SettingInfo info) in Infos) if (info.Levels != null && setting != Setting.Resolution) _lowered[(int)setting] = Math.Min(_lowered[(int)setting], info.Levels[level]);
-            done = Lowering.Settings;
+            Easing.Thin(now[(int)Setting.Scenery] - next[(int)Setting.Scenery]);
+            (_lowered, done) = (next, Lowering.Settings);
         }
         if (done == Lowering.Nothing) return done;
         Save();
@@ -191,6 +208,7 @@ public static class Video
         Read(saved, found, "video", Chosen);
         _lowered = null;
         _most = NoLimit;
+        Easing.Settle();
         int version = saved.GetValue("video", "Version", found ? 1 : FileVersion).AsInt32();
         if (version < 3 && Chosen[(int)Setting.Shade] == 1)
         {
