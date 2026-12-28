@@ -32,7 +32,10 @@ public sealed partial class Match
     }
 
     /// <summary>The nearest place outside of a red area to which a unit can go in a straight line, or -1.</summary>
-    internal int WayOut(int unit, Strike strike, int margin)
+    internal int WayOut(int unit, Strike strike, int margin) => WayOut(unit, (x, y) => FromDanger(strike, x, y), margin);
+
+    /// <param name="danger">How far a place is from what is dangerous, in mm.</param>
+    internal int WayOut(int unit, Func<int, int, int> danger, int margin)
     {
         Mover mover = World.Kind[unit];
         int here = World.CellOf(unit);
@@ -45,7 +48,7 @@ public sealed partial class Match
                 long x = Map.CentreX(here) + (long)World.WayX[way] * far / 1000, y = Map.CentreY(here) + (long)World.WayY[way] * far / 1000;
                 if (x < 0 || y < 0 || x >= Map.Width * Map.CellSize || y >= Map.Height * Map.CellSize) continue;
                 int cell = Map.CellAt((int)x, (int)y);
-                if (FromDanger(strike, Map.CentreX(cell), Map.CentreY(cell)) is var safe && safe <= most) continue;
+                if (danger(Map.CentreX(cell), Map.CentreY(cell)) is var safe && safe <= most) continue;
                 if (Map.IsClosed(mover, cell, World.Tick) || Map.Region(mover, cell) != Map.Region(mover, here) || !Map.CanPark(mover, cell)) continue;
                 (most, best) = (safe, cell);
             }

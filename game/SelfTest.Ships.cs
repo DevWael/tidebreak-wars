@@ -24,6 +24,7 @@ public partial class SelfTest
         {
             battle.Paused = true;
             await Frames(3);
+            battle.Rest().Wait(); // the last tick may still be on its way
             int unit = world.Add(world.Types.Find(id), (byte)player, cell);
             world.Stances[unit] = stance;
             battle.Paused = false;
@@ -36,7 +37,7 @@ public partial class SelfTest
             return done();
         }
         void Look(int cell, float zoom) => battle.LookFrom(new Vector2(map.CentreX(cell) / 1000f, map.CentreY(cell) / 1000f), zoom, 0);
-        void Go(int unit, OrderKind kind, int cell = -1, int target = -1) => battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)]));
+        void Go(int unit, OrderKind kind, int cell = -1, int target = -1) { battle.Rest().Wait(); battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)])); } // never while the rules work
 
         // The widest open water near the harbour, out of the way of what lies there.
         int harbour = map.Harbour(0);

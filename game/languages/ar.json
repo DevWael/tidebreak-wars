@@ -4552,7 +4552,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "أفضل صورة لهذا الكمبيوتر: {0} بدقة {1}p. الآن: {2} بدقة {3}p.",
   "What costs most here: {0}": "أكثر ما يكلّف هنا: {0}",
   "The whole report is copied. Paste it into a message.": "نُسخ التقرير كله. الصقه في رسالة.",
-  "Back to the menu": "العودة إلى القائمة"
+  "Back to the menu": "العودة إلى القائمة",
+  "Volcano": "بركان",
+  "Rockfall": "انهيار صخري",
+  "Whirlwind": "إعصار",
+  "Wild land": "الأرض الهائجة",
+  "Not on this map": "ليس على هذه الخريطة"
  },
  "photo mode": {
   "Photo mode": "وضع التصوير",
