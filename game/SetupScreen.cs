@@ -581,7 +581,9 @@ public sealed partial class SetupScreen : Control
             // How many teams there are changes from coast to coast.
             if (plan == null || plan.Starts.Length == 2) return;
             // The others are for more than two teams.
-            (string teams, int high) = Look.Fit(room.Size.X - 8, 16, P(plan.Starts.Length, $"{plan.Starts.Length} teams", $"{plan.Starts.Length} teams"));
+            string teams = P(plan.Starts.Length, $"{plan.Starts.Length} teams", $"{plan.Starts.Length} teams");
+            int high = 16;
+            while (high > Smallest && Look.Wide(teams, high, Look.Strong) > room.Size.X - 8) high--;
             DrawRect(new Rect2(room.Position, new Vector2(Look.Wide(teams, high, Look.Strong) + 8, 22)), new Color(Menu.Dark, 0.82f));
             Look.Plain(this, room.Position + new Vector2(4, 17), teams, high, Menu.Gold, font: Look.Strong);
         }
