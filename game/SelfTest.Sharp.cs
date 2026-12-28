@@ -80,6 +80,23 @@ public partial class SelfTest
         await Until(() => Now() is { } next && next != again && !next.Paused, 600);
         Check("the same key works there", Now() is { Now.Tick: < 12 } && !main.HasScreen);
 
+        // The photo mode in the middle of a battle has the keys for itself, and after it everything is as before.
+        again = Now()!;
+        HideWorld(again);
+        if (again.Frozen) again.Freeze();
+        again.SkipTo(20 * Tide.TicksPerSecond);
+        await Tap(Key.P, ctrl: true);
+        await Until(() => main.Photo != null, 200);
+        bool photo = main.Photo != null;
+        await Tap(Key.R);
+        await Frames(20);
+        Check("in the photo mode the key does nothing", photo && main.Photo != null && Now() == again);
+        await Tap(Key.Escape);
+        await Until(() => main.Photo == null && !again.Paused, 200);
+        await Tap(Key.R);
+        await Until(() => Now() is { } next && next != again && !next.Paused, 600);
+        Check("after the photo mode it begins anew", main.Photo == null && Now() is { Now.Tick: < 12 } && Now() != again && !main.HasScreen);
+
         // Also while the end is still played.
         again = Now()!;
         HideWorld(again);

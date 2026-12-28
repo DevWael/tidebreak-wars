@@ -34,6 +34,9 @@ public sealed partial class Builder
         return [.. _gaps.Select(g => (g.From, g.To, Wall.Between(Map.Width, g.From, g.To).Count, g.Score))];
     }
 
+    /// <summary>For tests: whether a line is one that stands before a gun, and not one that closes a narrow place.</summary>
+    internal bool IsShield(int from, int to) => _gaps.Any(g => g.Score == 0 && g.From == from && g.To == to);
+
     private void BuildWalls()
     {
         int home = Base;
@@ -60,6 +63,8 @@ public sealed partial class Builder
             int first = -1;
             foreach (int cell in Wall.Between(Map.Width, gap.From, gap.To))
                 if (_world.Map.WallAt(cell) is >= 0 and var number && _world.Walls[number] is var wall && wall.Player == _player) { gate |= wall.Gate; hurt |= wall.Rises == 0 && wall.Health < Wall.Full * 70; first = cell; }
+            // The gun behind it fell, or the base has moved: alone it guards nothing, and is neither built nor repaired.
+            if (gap.Score == 0 && !_buildings.Any(i => IsDefence(i) && _world.TypeOf(i).Damage > 0 && Guards(Midway(gap.From, gap.To), i, home))) { _gaps.RemoveAt(n); return; }
             WallPlan plan = _match.PlanWall(_player, gap.From, gap.To, gate: !gate, Me.Money - spare);
             if (plan.Problem == Site.Fine && plan.Pieces.All(p => p.Site == Site.Fine))
             {
@@ -177,11 +182,15 @@ public sealed partial class Builder
         foreach (int i in _buildings)
         {
             if (!IsDefence(i) || _world.TypeOf(i).Damage == 0 || _world.TypeOf(i).OnWater || _world.TypeOf(i).Range >= LongShot || _gaps.Any(g => Far(g.From, _world.CellOf(i)) < 45_000L * 45_000 || Far(g.To, _world.CellOf(i)) < 45_000L * 45_000)) continue;
-            if (gun < 0 || Far(_world.CellOf(i), home) > Far(_world.CellOf(gun), home)) gun = i;
+            if (gun >= 0 && Far(_world.CellOf(i), home) <= Far(_world.CellOf(gun), home)) continue;
+            // They come from the other side of the base: the line would stand between this gun and the base, in the way of its own army and of no enemy.
+            (bool wide, int right, int down) = Facing(_world.CellOf(i), home);
+            int ahead = _world.TypeOf(i).Wide / 2 + 9, before = _world.CellOf(i) + (wide ? Math.Sign(down) * ahead * width : Math.Sign(right) * ahead);
+            if (Guards(before, i, home)) gun = i;
         }
         if (gun < 0) return;
-        int at = _world.CellOf(gun), dx = _visitors >= 0 ? _visitors % width - at % width : at % width - home % width, dy = _visitors >= 0 ? _visitors / width - at / width : at / width - home / width;
-        bool across = Math.Abs(dy) >= Math.Abs(dx);     // the enemy comes from the north or the south, so the line goes from west to east
+        int at = _world.CellOf(gun);
+        (bool across, int dx, int dy) = Facing(at, home);
         // A few places further out and to both sides, until one is free.
         foreach (int further in (ReadOnlySpan<int>)[9, 12, 7, 15])
             foreach (int aside in (ReadOnlySpan<int>)[0, 4, -4, 8, -8])
@@ -190,11 +199,25 @@ public sealed partial class Builder
                 (int fx, int fy, int tx, int ty) = across ? (x - ShieldHalf, y, x + ShieldHalf, y) : (x, y - ShieldHalf, x, y + ShieldHalf);
                 if (!OnMap(fx, fy) || !OnMap(tx, ty)) continue;
                 (int from, int to) = (Wall.Corner(width, fy * width + fx), Wall.Corner(width, ty * width + tx));
+                if (!Guards(Midway(from, to), gun, home)) continue;
                 if (_match.PlanWall(_player, from, to, gate: true, int.MaxValue / 2) is not { Problem: Site.Fine } plan || plan.Pieces.Any(p => p.Site != Site.Fine)) continue;
                 _gaps.Add(new Gap(from, to, 0));
                 return;
             }
         _wallRest = _world.Tick + Minute;
     }
+
+    /// <summary>Where a gun expects enemies: from where they came last, or else away from the base. Across: from the north or the south, so a line goes from west to east.</summary>
+    private (bool Across, int X, int Y) Facing(int gun, int home)
+    {
+        int width = Map.Width, from = _visitors >= 0 ? gun : home, to = _visitors >= 0 ? _visitors : gun;
+        (int x, int y) = (to % width - from % width, to / width - from / width);
+        return (Math.Abs(y) >= Math.Abs(x), x, y);
+    }
+
+    /// <summary>Whether a line stands before a gun: near it, and not between it and the base.</summary>
+    private bool Guards(int line, int gun, int home) => Far(line, _world.CellOf(gun)) < 50_000L * 50_000 && Far(line, home) >= Far(_world.CellOf(gun), home);
+    private int Midway(int from, int to) => (from / Map.Width + to / Map.Width) / 2 * Map.Width + (from % Map.Width + to % Map.Width) / 2;
+
     private const int ShieldHalf = 8;               // cells to each side of the middle of such a line
 }
