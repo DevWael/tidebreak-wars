@@ -259,7 +259,7 @@ public sealed partial class LifePlan
             for (int m = 0; m < markets; m++)
             {
                 Vector3 near = m == 0 ? v.Middle : Homes[One(v.Homes)].Door;
-                if (FreeSpot(new Vector2(near.X, near.Z), 0, 16, 2, tries: 40) is not { } square) continue;
+                if ((FreeSpot(new Vector2(near.X, near.Z), 0, 14, 2, tries: 60) ?? FreeSpot(new Vector2(near.X, near.Z), 0, 26, 1, tries: 60)) is not { } square) continue;
                 float turn = Any(0, Mathf.Tau);
                 Put(LifeKind.Well, 0, 1);
                 for (int n = 0; n < Math.Min(5, 1 + v.Homes.Length / 4); n++) Put(LifeKind.Stall, 4, 10);

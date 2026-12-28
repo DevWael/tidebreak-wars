@@ -187,9 +187,16 @@ public static partial class LifeModels
         foreach ((float x, float z, float k) in s.Fine ? (ReadOnlySpan<(float, float, float)>)[(-0.75f, 0.1f, 1), (0.7f, 0.35f, 0.92f), (0.25f, -0.8f, 0.86f)] : [(-0.75f, 0.1f, 1), (0.7f, 0.35f, 0.92f)])
         {
             s.Paint("cfae68", 1).Up(x, z, [(0, 0.58f * k, 0.58f * k), (0.62f * k, 0.42f * k, 0.42f * k), (1.02f * k, 0.25f * k, 0.25f * k)], 0, s.Fine ? 9 : 5);
-            s.Paint("dfc484", 1).Up(x, z, [(1.0f * k, 0.25f * k, 0.25f * k), (1.26f * k, 0.34f * k, 0.34f * k)], 0, s.Fine ? 9 : 5).Paint("c8a55c", 1).Up(x, z, [(1.26f * k, 0.34f * k, 0.34f * k), (1.42f * k, 0.03f, 0.03f)], 0, s.Fine ? 9 : 5);
+            s.Paint("dfc484", 1).Up(x, z, [(1.0f * k, 0.25f * k, 0.25f * k), (1.24f * k, 0.31f * k, 0.31f * k)], 0, s.Fine ? 9 : 5).Paint("c8a55c", 1).Up(x, z, [(1.24f * k, 0.31f * k, 0.31f * k), (1.30f * k, 0.03f, 0.03f)], 0, s.Fine ? 9 : 5);
             if (!s.Fine) continue;
             s.Paint("8f7242").Up(x, z, [(0.97f * k, 0.268f * k, 0.268f * k), (1.05f * k, 0.268f * k, 0.268f * k)]);
+            // The ears stand out above.
+            for (int n = 0; n < 11; n++)
+            {
+                (float sa, float ca) = MathF.SinCos(n * Mathf.Tau / 11 + z);
+                float r = n % 2 == 0 ? 0.26f : 0.14f, tip = r + 0.16f;
+                s.Paint(n % 3 == 0 ? "e8d096" : "d6b970", 1).Triangle(new(x + (ca * r - sa * 0.08f) * k, 1.18f * k, z + (sa * r + ca * 0.08f) * k), new(x + ca * tip * k, (1.46f + n % 3 * 0.05f) * k, z + sa * tip * k), new(x + (ca * r + sa * 0.08f) * k, 1.18f * k, z + (sa * r - ca * 0.08f) * k));
+            }
             for (int n = 0; n < 5; n++) { (float sa, float ca) = MathF.SinCos(n * Mathf.Tau / 5 + x); s.Paint("b99852", 1).Triangle(new(x + ca * 0.27f * k, 1.0f * k, z + sa * 0.27f * k), new(x + ca * 0.62f * k - sa * 0.07f, 0, z + sa * 0.62f * k + ca * 0.07f), new(x + ca * 0.62f * k + sa * 0.07f, 0, z + sa * 0.62f * k - ca * 0.07f)); }
         }
     }

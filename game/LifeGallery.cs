@@ -12,7 +12,7 @@ public partial class LifeGallery(string folder) : Node3D
     private readonly record struct Pose(LifeKind Kind, float Phase = 0, float Stride = 0, float Lift = 0, float Work = 0, float Bend = 0, float Turn = 0.62f);
 
     // Calm colours, as they are worn.
-    private static readonly Color[] Dyes = [new("a9825c"), new("8a9273"), new("c2a878"), new("9a7f8a"), new("b8785c"), new("7f8d8c"), new("d2c19c"), new("6f7a5c")];
+    private static readonly Color[] Dyes = [new("a9825c"), new("8a9273"), new("c2a878"), new("8d8577"), new("a8765e"), new("7f8d8c"), new("d2c19c"), new("6f7a5c")];
 
     private readonly List<Node3D> _shown = [];
     private Camera3D _camera = null!;
@@ -98,7 +98,7 @@ public partial class LifeGallery(string folder) : Node3D
             float up = pose.Kind switch { LifeKind.Gull or LifeKind.HeronFlying or LifeKind.WaderFlying => 0.8f, LifeKind.Kite => 2.2f, LifeKind.CableCar => 4.2f, _ => LifeModels.KeelOf(pose.Kind) };
             crowd.SetInstanceTransform(0, new Transform3D(new Basis(Vector3.Up, pose.Turn), places[n] - middle + Vector3.Up * up));
             bool plain = pose.Kind is >= LifeKind.Sheep and <= LifeKind.WaderFlying or LifeKind.Hay;
-            Color dye = plain ? Colors.White : pose.Kind is LifeKind.Trailer or LifeKind.Cart ? new Color("d0b06c") : pose.Kind == LifeKind.Sailboat ? new Color("a5633f") : Dyes[n % Dyes.Length];
+            Color dye = plain ? Colors.White : pose.Kind is LifeKind.Trailer or LifeKind.Cart ? new Color("d0b06c") : pose.Kind == LifeKind.Sailboat ? new Color("a5633f") : pose.Kind == LifeKind.Fisher ? new Color("c9ac5a") : Dyes[n % Dyes.Length];
             crowd.SetInstanceColor(0, dye with { A = pose.Bend });
             crowd.SetInstanceCustomData(0, new Color(pose.Phase, pose.Stride, pose.Lift, pose.Work));
             var shown = new MultiMeshInstance3D { Multimesh = crowd, MaterialOverride = material };

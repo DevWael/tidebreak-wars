@@ -80,7 +80,7 @@ public sealed class LifeShape(int round = 8)
         _points.Add(_frame * at);
         _leans.Add(lean);
         // What looks down is darker, what looks up a little lighter: so a model of a few plain colours still has shape in flat light.
-        float light = _part == LifePart.Wheel || _glow is > 0 and < 3 ? 1 : lean.Y < 0 ? 1 + 0.34f * lean.Y : 1 + 0.07f * lean.Y;
+        float light = _part is LifePart.Wheel or LifePart.Cloth or LifePart.LeftWing or LifePart.RightWing || _glow is > 0 and < 3 ? 1 : lean.Y < 0 ? 1 + 0.34f * lean.Y : 1 + 0.07f * lean.Y;
         _paints.Add(new Color(Math.Min(1, _paint.R * light), Math.Min(1, _paint.G * light), Math.Min(1, _paint.B * light), _paint.A));
         _parts.Add(new Vector2((float)_part, _glow));
         _pivots.Add(_pivot);
@@ -282,12 +282,12 @@ public sealed class LifeShape(int round = 8)
         return data;
     }
 
-    /// <summary>The box around everything, as it stands still.</summary>
+    /// <summary>The box around everything, as it stands still. Tools and loads do not count: they are not always there.</summary>
     public Aabb Room()
     {
         if (_points.Count == 0) return default;
         var room = new Aabb(_points[0], Vector3.Zero);
-        foreach (Vector3 point in _points) room = room.Expand(point);
+        for (int n = 0; n < _points.Count; n++) if ((LifePart)_parts[n].X is not (LifePart.Tool or LifePart.Load)) room = room.Expand(_points[n]);
         return room;
     }
 
