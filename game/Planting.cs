@@ -44,11 +44,13 @@ public sealed class Planting
     }
 
     private readonly Landscape _land;
-    private readonly Dictionary<(string Kind, int Shape, bool Small, int X, int Z), List<Plant>> _found = [];
+    private readonly Dictionary<(string Kind, int Shape, bool Small, int X, int Z), List<int>> _found = []; // numbers in _all
+    private readonly List<Plant> _all;
 
     private Planting(Landscape land)
     {
         _land = land;
+        _all = new(land.Things.Length + 2000);
         Undergrowth.MakeReady();
         // Reading the files takes longest, so several are read at a time.
         Parallel.ForEach([.. Flora.KindsOf(land), .. Undergrowth.Kinds], kind => PlantShapes.Of(kind));
@@ -63,6 +65,7 @@ public sealed class Planting
         var dice = new Random(1961);
         Groups = [.. _found.OrderBy(g => g.Key).Select(g => Gather(g.Key.Kind, g.Key.Shape, g.Key.Small, g.Value, dice))];
         _found.Clear();
+        _all = null!;
         if (OS.GetCmdlineUserArgs().Contains("--times")) foreach (var kind in Groups.GroupBy(g => (g.Kind, g.Small))) GD.Print($"{kind.Key.Kind}{(kind.Key.Small ? ", small" : "")}: {kind.Sum(g => g.Plants.Length)} in {kind.Count()} drawings");
     }
 
@@ -70,8 +73,9 @@ public sealed class Planting
     {
         int piece = small ? SmallPiece : Piece;
         var key = (kind, shape, small, Mathf.FloorToInt(where.Origin.X / piece), Mathf.FloorToInt(where.Origin.Z / piece));
-        if (!_found.TryGetValue(key, out var list)) _found[key] = list = [];
-        list.Add(new Plant(where, shade, warm));
+        if (!_found.TryGetValue(key, out var list)) _found[key] = list = new(32);
+        list.Add(_all.Count);
+        _all.Add(new Plant(where, shade, warm));
     }
 
     private void Grow(in Landscape.Thing thing)
@@ -139,10 +143,11 @@ public sealed class Planting
         return all.Count == 0 ? 0 : all.Keys.Max(k => Enumerable.Range(0, 9).Sum(n => all.GetValueOrDefault((k.X + n % 3 - 1, k.Z + n / 3 - 1))));
     }
 
-    private static Group Gather(string kind, int shape, bool small, List<Plant> plants, Random dice)
+    private Group Gather(string kind, int shape, bool small, List<int> plants, Random dice)
     {
         // In any order, so that leaving out the last ones thins the whole piece evenly.
-        Plant[] all = [.. plants];
+        var all = new Plant[plants.Count];
+        for (int n = 0; n < all.Length; n++) all[n] = _all[plants[n]];
         dice.Shuffle(all);
         Vector3 middle = all.Aggregate(Vector3.Zero, (sum, p) => sum + p.Where.Origin) / all.Length, reach = Vector3.Zero;
         float high = PlantShapes.Of(kind).High;

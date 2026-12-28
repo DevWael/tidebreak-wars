@@ -241,7 +241,13 @@ public sealed class Landscape
     private static byte[] Unpack(byte[] packed, int length = 0)
     {
         using var stream = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
-        using var all = new MemoryStream(length);
+        if (length > 0)
+        {
+            var known = GC.AllocateUninitializedArray<byte>(length); // nothing is copied a second time
+            stream.ReadExactly(known);
+            return known;
+        }
+        using var all = new MemoryStream();
         stream.CopyTo(all);
         return all.ToArray();
     }
