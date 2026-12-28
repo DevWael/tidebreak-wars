@@ -75,11 +75,21 @@ public class PressTests
     }
 
     [Fact]
-    public void To_finish_the_last_enemy_it_comes_with_twice_his_strength()
+    public void To_finish_the_last_enemy_it_comes_with_more_than_he_has_and_does_not_wait_for_ever()
     {
-        Assert.Equal(80, Builder.ToFinish(feared: 40, own: 200));
-        Assert.True(Builder.ToFinish(feared: 100, own: 200) < 200); // else it would wait for ever
+        Assert.Equal(48, Builder.ToFinish(feared: 40, own: 200));
+        Assert.Equal(60, Builder.ToFinish(feared: 100, own: 100)); // more than that never comes together
         Assert.Equal(Builder.ToFinish(feared: 0, own: 0), Builder.ToFinish(feared: 10, own: 60)); // and never with a handful
+    }
+
+    /// <summary>A place 75 m from the enemy's command post was right for a vent behind it. For twenty minutes everybody went there one by one and fell.</summary>
+    [Fact]
+    public void An_army_gathers_outside_the_base_of_its_enemy()
+    {
+        Assert.True(Builder.Suits(toTarget: 280, toHome: 320, chosen: false));
+        Assert.False(Builder.Suits(toTarget: 280, toHome: 75, chosen: false));
+        Assert.False(Builder.Suits(toTarget: 280, toHome: 75, chosen: true));
+        Assert.True(Builder.Suits(toTarget: 400, toHome: 320, chosen: true)); // it does not move for a target that is a little further away
     }
 
     [Fact]
