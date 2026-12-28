@@ -105,6 +105,13 @@ public sealed class Band(int first)
 
     /// <summary>Where the drums have to be now: they stand on the bars of the piece.</summary>
     public double DrumsAt => Piece == null ? 0 : ((Piece.BarAt(Main.At) - _drummed) % Drummed + Drummed) % Drummed * Piece.Bar;
+    /// <summary>How far they are from there, in seconds. After a jump in the piece it can be whole bars.</summary>
+    public double DrumsOff(double at)
+    {
+        double all = Drummed * (Piece?.Bar ?? 1), off = at - DrumsAt;
+        return off - Math.Round(off / all) * all;
+    }
+    private double _ran;  // seconds since they began
     private int _drummed; // the bar of the piece on which they began
 
     /// <summary>What the conductor wants from now on. Call it once a second.</summary>
@@ -315,14 +322,16 @@ public sealed class Band(int first)
         // The drums belong to one piece and stand on its bars.
         string? file = Piece is { } p && p.File.StartsWith("music_fight") ? p.File.Replace("fight", "drums") : null;
         double loud = file == null ? 0 : Math.Max(_style.Drums, _drums ? 1 : 0);
-        if (loud > 0 && drums.File != file && drums.Gain <= 0.01) { _drummed = _passage.From; drums.Begin(file!, DrumsAt); }
+        // They run silently from the beginning of the piece on, so that they fit exactly when they are wanted, and they come with a bar line.
+        if (file != null && drums.Gain <= 0.01 && (drums.File != file || Math.Abs(DrumsOff(drums.At)) > Piece!.Bar / 2)) { (_ran, _drummed) = (0, _passage.From); drums.Begin(file!, DrumsAt); }
         if (drums.File != null)
         {
-            if (drums.File != file) loud = 0;
+            _ran += seconds;
+            if (drums.File != file || drums.Gain <= 0 && (_ran < 0.4 || Piece!.BarAt(Main.At) % 1 > 0.08)) loud = 0;
             drums.Level = -7;
             drums.Gain = Near(drums.Gain, loud, seconds / (loud > drums.Gain ? 0.06 : 0.5));
             if (drums.File == file && drums.At >= Drummed * Piece!.Bar) drums.At -= Drummed * Piece.Bar;
-            if (drums.Gain <= 0 && loud == 0) drums.Stop();
+            if (drums.Gain <= 0 && file == null) drums.Stop();
         }
         double pitch = Piece == null ? low.File == null ? 1 : low.Pitch : Math.Pow(2, Piece.FromD / 12.0), tone = _doom ? 1 : Piece == null ? 0 : _style.Low;
         if (low.File == null && tone > 0) { low.Begin("music_low", 0); low.Pitch = pitch; }
