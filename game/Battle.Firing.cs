@@ -62,10 +62,16 @@ public partial class Battle
         Vector3 end = shot.To;
         if (flying.Target >= 0 && Now.Alive[flying.Target] && Now.Kind[flying.Target] == Mover.Air) end.Y = PlaceOf(flying.Target).Y;
         Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed), way = (next - here).Normalized();
-        _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
-        flying.Last = _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta);
+        // It runs under the surface. From above that would hide it, so there it only goes down when a camera is in the water too.
+        bool dives = gun.Flight == Flight.Torpedo && _dive is { Near: true };
+        if (dives) { here.Y -= 1.3f * Math.Min(1, part * 7); _dive!.Machines.Run(here, way, (float)(_terrain.Flow * 21 % Math.Tau), shot.Team == Sides.Own); }
+        else _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
+        Vector3 before = flying.Last;
+        flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta);
         flying.Gone = flying.Muzzle.DistanceTo(here);
-        if (gun.Flight == Flight.Torpedo) _terrain.Trails.Track(here);
+        if (gun.Flight != Flight.Torpedo) return;
+        _terrain.Trails.Track(here);
+        if (delta > 0 && here.Y < WaterLevel && flying.Last != before) Stir(here - way * 2.8f, (before - way * 2.8f) with { Y = here.Y }, 0);
     }
 
     /// <summary>What was hit at a place, and how high.</summary>
@@ -111,6 +117,7 @@ public partial class Battle
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
         Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun));
         _effects.Land(gun, dress, on, spot, way);
+        if (wet) GoesOff(gun, slot, spot);
         Shakes(gun, slot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
     }

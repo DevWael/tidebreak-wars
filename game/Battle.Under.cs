@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -14,6 +15,8 @@ public partial class Battle
     /// <summary>For tests and measurements.</summary>
     internal SeaFloorView? SeaFloor => _seaFloor;
     internal DiveView? Diving => _dive;
+    internal SeaFloor? FloorOfSea => _terrain.Land.Floor.Value?.Result;
+    internal Vector3 SunWay => _terrain.LightOfDive().Way;
 
     private void SetUpUnder()
     {
@@ -26,7 +29,12 @@ public partial class Battle
     {
         bool allowed = Photo != null || Filmed || InScene;
         if (allowed && _dive == null && Camera.GlobalPosition.Y < level + 0.9f) AddChild(_dive = new DiveView(_terrain, Camera.Far));
+        bool was = _dive is { Near: true };
         _dive?.Show(Camera, level, allowed);
+        // Spray, smoke and bow waves lie on the other side of the surface. They are drawn a little towards the eye, so they would hang under it.
+        bool deep = _dive is { Near: true } && Camera.GlobalPosition.Y < level - 0.7f;
+        if (_effects.Visible == deep) (_effects.Visible, _sailing.Visible) = (!deep, !deep);
+        if (_dive is { Near: true } dive) { Foam(dive, level, delta, fresh: !was); dive.Machines.End(); }
         if (_seaFloor == null) return;
         KeepFree();
         bool dives = _dive is { Near: true };
@@ -51,5 +59,81 @@ public partial class Battle
         for (int i = 0; i < Now.Count; i++) if (Now.Kind[i] == Mover.Fixed && (Now.Alive[i] || Now.Remembered[i])) Add(Now.Place[i], Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep) * 1.3f + 1);
         _seaFloor.Freed();
         void Add(Vector3 at, float wide) => free.Add(new Vector3(at.X, at.Z, wide));
+    }
+
+    // ---- Foam and air ----
+
+    /// <summary>What went off under water, or ran through it, in the last seconds: the camera may go down after it has happened.</summary>
+    private readonly record struct Stirred(double Born, Vector3 From, Vector3 To, float Might);
+    private readonly Queue<Stirred> _foaming = [];
+    private const double Remembers = 9; // s
+
+    private void Stir(Vector3 from, Vector3 to, float might)
+    {
+        var now = new Stirred(_terrain.Flow, from, to, might);
+        while (_foaming.Count > 0 && (_foaming.Peek().Born < now.Born - Remembers || _foaming.Peek().Born > now.Born)) _foaming.Dequeue();
+        _foaming.Enqueue(now);
+        if (_dive is { Near: true } dive) Pour(dive.Bubbles, now);
+    }
+
+    private static void Pour(Bubbles bubbles, Stirred one)
+    {
+        if (one.Might > 0) bubbles.Burst(one.Born, one.To, one.Might);
+        else bubbles.Wake(one.Born, one.From, one.To, (one.From - one.To).Normalized() * 0.8f, 0.42f);
+    }
+
+    /// <summary>Something goes off in the water, some metres under the surface, but over the ground.</summary>
+    private void GoesOff(Weapon gun, int slot, Vector3 spot)
+    {
+        bool deep = gun.Flight == Flight.Torpedo || gun.Id == "depth-charges" || slot >= 0 && Now.Depths[slot] == Depth.Under;
+        if (_terrain.Land.HeightAt(spot.X, spot.Z) > WaterLevel - 1.2f || !deep && gun.Blast < 2000) return;
+        float lies = slot >= 0 && Now.Depths[slot] == Depth.Under ? _sunk[slot] : deep ? 1.6f : 0.8f;
+        Stir(spot, spot with { Y = Math.Max(_terrain.Land.HeightAt(spot.X, spot.Z) + 0.6f, WaterLevel - lies) }, Math.Clamp(Effects.Might(gun) * (deep ? 0.9f : 0.55f), 0.4f, 1.6f));
+    }
+
+    /// <summary>The wakes of the screws, and what the water still holds when the camera comes down.</summary>
+    private void Foam(DiveView dive, float level, float delta, bool fresh)
+    {
+        double now = _terrain.Flow;
+        Bubbles bubbles = dive.Bubbles;
+        if (fresh) foreach (Stirred one in _foaming) if (one.Born <= now && one.Born > now - Remembers) Pour(bubbles, one);
+        // Ships that go down breathe out all the way to the ground, and for a while there.
+        if (delta > 0)
+            foreach (Sunk one in _sunken)
+            {
+                float age = (Now.Tick - one.Tick) / (float)Tide.TicksPerSecond, x = one.X / 1000f, z = one.Y / 1000f;
+                if (age is < 0 or > 26 || new Vector2(x - Camera.GlobalPosition.X, z - Camera.GlobalPosition.Z).LengthSquared() > 90 * 90) continue;
+                float half = Match.World.Types[one.Type].Reach / 1000f * 0.6f, ground = _terrain.Land.HeightAt(x, z), at = Math.Max(ground + 0.7f, level - 1 - age * 0.8f);
+                for (float left = delta * (age < 12 ? 70 : 70 * (26 - age) / 14); left > 0 && (left >= 1 || Random.Shared.NextSingle() < left); left--)
+                    bubbles.Breath(now, new Vector3(x, at, z) + new Vector3(one.FaceX, 0, one.FaceY) / 1000f * half * (Random.Shared.NextSingle() * 2 - 1), 1.1f, 0.11f);
+            }
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (!Now.Alive[i] || Now.Kind[i] != Mover.Ship || Now.Place[i].DistanceSquaredTo(Camera.GlobalPosition) > 120 * 120) continue;
+            UnitType type = Match.World.Types[Now.Type[i]];
+            float pace = _sailing.PaceOf(i);
+            if (type.IsSnare) continue;
+            (Vector3 screw, Vector3 ahead, float wide) = ScrewOf(i, type, level);
+            if (Now.Place[i].Y > level - 0.8f) continue; // it lies on the ground
+            dive.Machines.Turn(screw, ahead, wide, (float)(now * (1.5 + 9 * pace) % Math.Tau), true);
+            if (delta <= 0 && !fresh || pace < 0.15f) continue;
+            float speed = type.Speed / 1000f * Tide.TicksPerSecond * pace;
+            // Five seconds of its way when the camera has just come down, else what this picture adds.
+            for (float back = fresh ? 5 : 0; back >= 0; back -= 0.2f)
+            {
+                if (!fresh && _random01() > delta * 16 * pace) break;
+                Vector3 at = screw - ahead * back * speed;
+                bubbles.Wake(now - back, at, at - ahead * 0.5f, -ahead * (1.5f + 2.5f * pace), wide);
+            }
+        }
+        static float _random01() => Random.Shared.NextSingle();
+    }
+
+    /// <summary>Where the screw of a ship turns, and which way it looks.</summary>
+    private (Vector3 Place, Vector3 Ahead, float Wide) ScrewOf(int i, UnitType type, float level)
+    {
+        Vector3 place = PlaceOf(i), ahead = new(Mathf.Sin(Now.Heading[i]), 0, Mathf.Cos(Now.Heading[i]));
+        Sailing.Hull hull = _sailing.HullOf(type);
+        return (new Vector3(place.X, level - (Now.Depths[i] == Depth.None ? 0 : _sunk[i]) - 0.75f, place.Z) - ahead * Math.Abs(hull.Stern), ahead, Math.Clamp(hull.Wide * 0.22f, 0.35f, 1.1f));
     }
 }

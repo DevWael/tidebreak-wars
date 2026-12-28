@@ -446,6 +446,7 @@ public partial class Battle
     private void DrawShots(float tick, float delta)
     {
         _missiles.Begin();
+        _dive?.Machines.Begin();
         foreach (ShotView shot in Now.Shots)
         {
             Weapon gun = Match.World.Types.Weapons[shot.Gun];

@@ -22,10 +22,12 @@ void fragment() {
 	float far = min(distance(there, eye), 400.0), deep = lens_deep(eye, way, ahead, flow);
 	if (deep < -0.012) discard;
 	float below = lens_level - there.y;
-	vec3 left = exp(-takes * (far + max(below, 0.0) * 0.8));
+	vec3 left = exp(-takes * (far + max(below, 0.0) * 0.4));
+	left *= smoothstep(160.0, 80.0, far);
 	if (below > 0.0 && far < 90.0 && sun_light.g > 0.01) {
 		vec3 lean = normalize(cross(dFdx(there), dFdy(there)));
 		lean *= sign(dot(lean, eye - there));
+		left *= 1.0 + 1.3 * smoothstep(0.15, -0.8, lean.y); // the bright sand below lights what hangs over it
 		vec2 at = there.xz + sun_way.xz / max(sun_way.y, 0.3) * below;
 		float dance = caustic(at, flow * 0.55 + 20.0), up = smoothstep(-0.05, 0.75, dot(lean, sun_way));
 		left *= 1.0 + (2.3 * dance - 0.20) * up * min(1.0, sun_light.g) * exp(-0.09 * below) * smoothstep(0.0, 0.5, below) * smoothstep(90.0, 20.0, far);

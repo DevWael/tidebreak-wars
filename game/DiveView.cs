@@ -9,7 +9,9 @@ namespace TidebreakWars.Game;
 public sealed partial class DiveView : Node3D
 {
     private readonly Terrain _terrain;
-    private readonly ShaderMaterial _below = Made("under_sea", 0), _dim = Made("dive_dim", 100), _light = Made("dive_light", 101), _flakes = Made("drift", 102);
+    private readonly ShaderMaterial _below = Made("under_sea", 0), _dim = Made("dive_dim", 100), _light = Made("dive_light", 101), _flakes = Made("drift", 102), _foam = Made("bubbles", 103);
+    public Bubbles Bubbles { get; }
+    public SeaMachines Machines { get; } = new();
     private readonly MeshInstance3D _sheet;
     /// <summary>How the water of a map looks: what a metre of it takes of the light, what it shines below and above, and how soon it hides things.</summary>
     private readonly record struct Water(Vector3 Takes, Color Deep, Color High, float Thick);
@@ -44,6 +46,10 @@ public sealed partial class DiveView : Node3D
             AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(2, 2) }, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 16384, SortingOffset = -10000 });
         }
         _light.Tell("thick", _water.Thick);
+        _foam.Tell("thick", _water.Thick);
+        _foam.Tell("takes", _water.Takes);
+        AddChild(Bubbles = new Bubbles(_foam));
+        AddChild(Machines);
         const int many = 1400;
         var dice = new Random(5);
         var flakes = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2) }, InstanceCount = many };
@@ -88,7 +94,7 @@ public sealed partial class DiveView : Node3D
         Vector3 wet = (flat + Vector3.Up * Mathf.Sqrt(Math.Max(0.1f, 1 - flat.LengthSquared()))).Normalized();
         float day = Mathf.Clamp((top.G + far.G) * 1.15f, 0.03f, 1.1f);
         Color deep = _water.Deep.SrgbToLinear() * day, high = _water.High.SrgbToLinear() * day;
-        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_below, _dim, _light, _flakes]) paint.Tell("flow", _terrain.Flow);
+        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_below, _dim, _light, _flakes, _foam]) paint.Tell("flow", _terrain.Flow);
         foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_dim, _light]) { paint.Tell("sun_way", wet); paint.Tell("sun_light", Three(sun)); }
         _below.Tell("sun_way", way);
         _below.Tell("sun_light", Three(sun));
@@ -97,6 +103,10 @@ public sealed partial class DiveView : Node3D
         _below.Tell("deep_light", Three(deep.Lerp(high, 0.18f)));
         _light.Tell("deep_light", Three(deep));
         _light.Tell("high_light", Three(high));
+        Bubbles.Shine(_terrain.Flow);
+        _foam.Tell("level", level);
+        _foam.Tell("light", Three(high.Lerp(far, 0.35f)));
+        _foam.Tell("sun_light", Three(sun));
         _flakes.Tell("level", level);
         _flakes.Tell("light", Three(high * 1.5f + sun * 0.10f));
         static Vector3 Three(Color c) => new(c.R, c.G, c.B);

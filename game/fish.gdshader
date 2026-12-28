@@ -30,6 +30,10 @@ void fragment() {
 	vec3 skin = mix(side, back, smoothstep(0.05, 0.7, up));
 	skin = mix(skin, stripe, smoothstep(0.030, 0.012, abs(on.x - 0.045)) + smoothstep(-0.135, -0.16, on.x));
 	skin = mix(skin, side * 1.15, smoothstep(-0.2, -0.8, up));
+	skin *= 0.90 + 0.18 * sin(on.x * 420.0) * sin(up * 26.0); // scales
+	float eye = length(vec2(on.x - 0.148, (up - 0.22) * 0.040));
+	skin = mix(skin, vec3(0.75, 0.70, 0.45), smoothstep(0.0125, 0.0105, eye));
+	skin = mix(skin, vec3(0.004), smoothstep(0.0085, 0.0065, eye));
 	ALBEDO = skin * (0.75 + 0.5 * luck);
 	ROUGHNESS = 0.28;
 	SPECULAR = 0.7;
