@@ -52,9 +52,9 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(box.End.X - 18, bar.End.Y + 3), sum, 19, Gold, HorizontalAlignment.Right, Strong);
             Said += $" {sum}";
         }
+        Straight(this);
         PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
         if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
-        Straight(this);
     }
 
     // A ring on the ground and an arrow that comes down on its middle. Beyond the edge of the picture the arrow stands at the edge and points there.

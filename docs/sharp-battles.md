@@ -29,6 +29,8 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 - **One key begins it anew:** `R`, in the battle and on the result. It is the key of the defences, which these battles do not have; whoever gave that another key uses that one.
 - **No level, no cards, no vents.** The same battle for everybody, with the same chance every time.
 
+![At the beginning](../design/shots/sharp-battle.jpg)
+
 ![The end](../design/shots/sharp-won.jpg)
 
 ## What was decided, and why
@@ -38,7 +40,8 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 | Why does the time wait for the first order? | The pilot of the tests won everything when it began in the first second, and lost its trucks when it began two seconds late | Nobody may lose because he looks |
 | And who is slow after that? | Every trick has to win three stars, and the obvious way has to win one, also when it begins 5 and 8 seconds late | A trick that needs luck is no trick |
 | Why no loading screen on `R`? | The ground, the models and the sounds are still there. Only the match and its world are made again, and what the last try left is thrown away | A second is short enough to try something silly |
-| Why is nothing saved on `R`? | Who presses it wants to be rid of it | A save would cost more than the new beginning |
+| Why is nothing saved on `R`, and no replay kept? | Who presses it wants to be rid of it | Twenty tries would push out every replay of a real match |
+| Which stars does the end show? | Those of this try in gold, and only the edge of one from before | Else a lost battle would show three gold stars |
 | Are the stars kept one by one? | Yes, each stays once it is won | A careful try and a clever try are both worth something |
 | Does the sea have another speed here? | No, each file says its own | The trick is often the hour of the sea |
 | Why did number 3 change? | It was "lure them over the reef". Computers never go over ground that will soon be dry, so the ships would not come | Now your own ships use the reef |
@@ -51,21 +54,21 @@ Medium for everybody, there is no other. Time until the end, with the pilot of t
 | Battle | With the trick: three stars | The obvious way: one star | Nothing: lost |
 | --- | --- | --- | --- |
 | 1 Six Trucks | 3:34 | 3:53 | 1:01 |
-| 2 Give and Take | 4:00 | 4:00 | MORTARS-N |
+| 2 Give and Take | 4:00 | 4:00 | 1:55 |
 | 3 Low Water | 3:01 | 1:10 | 5:40 |
 | 4 The Last Bridge | 3:20 | 3:20 | 1:43 |
 | 5 The Quiet Wood | 2:59 | 3:01 | 3:02 |
-| 6 Heavy Luggage | 2:59 | 3:01 | 1:55 |
+| 6 Heavy Luggage | 2:59 | 3:01 | 3:21 |
 | 7 Slow Airships | 3:15 | 2:18 | 5:20 |
 | 8 A Road of Ice | 2:52 | 5:24 | 6:35 |
 | 9 Twelve Soldiers | 2:53 | 3:35 | 3:01 |
 | 10 No Noise | 2:55 | 4:06 | 6:00 |
-| 11 Under the Wall | 2:45 | 3:21 | 5:30 |
+| 11 Under the Wall | 3:35 | 4:29 | 5:30 |
 | 12 Twenty to One | 3:57 | 3:55 | 3:59 |
 
 A person needs some minutes more, because he tries things. Those with a sea of the normal speed (1, 3, 4, 7 to 11) end in the same way at the other two speeds, only later: up to 17:40.
 
-**Beginning anew** takes RETRY without a graphics card, and the memory stays the same after six tries.
+**Beginning anew** takes 0.4 to 0.6 s on the Bay of the Mount and 1.0 to 1.2 s on the Coral Isles, one of the largest maps, until the first picture. That was measured without a window on a computer with four processors; the graphics card is not in it. The memory stays the same after the second try.
 
 ## The code
 

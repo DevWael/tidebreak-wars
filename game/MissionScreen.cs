@@ -189,6 +189,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         public bool Heard { get; set { field = value; if (value) (Before ?? this)._now = line; QueueRedraw(); } }
         /// <summary>Whose face speaks these words: the first sentence of the same person, or null when it is this one.</summary>
         public Speaks? Before { get; set; }
+        /// <summary>The name stands above the words, and these have the whole width.</summary>
+        public bool Above { get; init; }
         private MissionLine _now = line;    // what the face says now or has said last
         private FaceMood _mood = FaceArt.MoodOf(line.Mood);
         private float _much = 1;
@@ -210,13 +212,19 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
         private bool Speaking => Heard || GetParent().GetChildren().OfType<Speaks>().Any(s => s.Before == this && s.Heard);
 
-        public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(0, High));
+        public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(0, Above ? 62 : High));
 
         public override void _Draw()
         {
             Look.Turn(this);
-            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
+            if (Above)
+            {
+                Look.Plain(this, new Vector2(Indent, 19), name, 19, Menu.Gold, font: Look.Strong);
+                Look.Plain(this, new Vector2(Indent, 51), text, Menu.Letters(text, 26, Size.X - Indent, Look.Strong), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
+                return;
+            }
             float right = name == "" ? 0 : Look.Wide(name, 21, Look.Strong) + 20; // the name follows the first sentence, near the face
             int letters = Menu.Letters(text, 26, Size.X - Indent - right, Look.Strong);
             Look.Plain(this, new Vector2(Indent, 31), text, letters, Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
