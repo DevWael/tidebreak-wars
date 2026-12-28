@@ -62,6 +62,13 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         Button key = Menu.Key(into, $"{mission.Number}   {T(mission.Title)}", () => Show(mission), 0, Menu.Tight ? 50 : 58, size: 24, option: true);
         (key.Name, key.Alignment, key.ButtonGroup, key.Disabled) = (mission.Campaign == MissionPlan.All[0].Campaign ? $"Mission{mission.Number}" : mission.Id, HorizontalAlignment.Left, group, !open); // no text
         key.SetPressedNoSignal(mission == Chosen);
+        if (!open)
+        {
+            key.AddThemeColorOverride("font_disabled_color", new Color(Menu.Quiet, 0.8f));
+            TextureRect sign = Menu.Sign(key, "lock", 22, new Color(Menu.Quiet, 0.8f)); // no text
+            sign.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterRight, LayoutPresetMode.KeepSize);
+            (sign.OffsetLeft, sign.OffsetRight) = (-38, -16);
+        }
         string about = Campaign.Won(mission) is { } won ? Menu.Facts(MatchChoice.NameOf(won.Level), Records.Time(won.Seconds)) : "";
         if (about == "") return;
         Label words = Menu.Words(key, about, 17, Menu.Gold, Look.Strong);
