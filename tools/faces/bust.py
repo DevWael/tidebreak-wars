@@ -199,7 +199,7 @@ class Bust:
                 d = body(np.stack([np.full(400, x), np.full(400, middle), zz], -1).astype(np.float32)) - over - 0.36
                 z = zz[np.argmax(d > 0)] if (d > 0).any() else -20
                 g = slope(body, np.array([[x, middle, z]], np.float32))[0]
-                self.star((x, middle, z), 1.0, g, brass)
+                self.star((x, middle, z), 1.2, g, brass)
 
     def star(self, at, size, way, mat=None, moves=False, thick=0.32):
         """A star of brass on a surface that looks along way."""
