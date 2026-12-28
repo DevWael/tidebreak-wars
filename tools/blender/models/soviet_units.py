@@ -418,6 +418,17 @@ def mule():
     return m
 
 
+def rubber(m, quad, wide=0.05, material="gun"):
+    """The seal around a pane of glass."""
+    q = np.asarray(quad, float)
+    normal = unit(np.cross(q[1] - q[0], q[3] - q[0]))
+    with m.baked():
+        for a, b in zip(q, np.roll(q, -1, 0)):
+            along = unit(b - a)
+            side = np.cross(normal, along) * wide
+            m.solid([[p + normal * h for p, h in zip((a - along * wide - side, b + along * wide - side, b, a), (0.0, 0.0, 0.026, 0.026))], [p + normal * h for p, h in zip((a, b, b - along * wide * 0.3 + side * 0.3, a + along * wide * 0.3 + side * 0.3), (0.026, 0.026, 0.0, 0.0))]], material)
+
+
 def thunderhead():
     """The rocket truck: six pipes as thick as barrels on its back, held by a saddle in the colour of the side, and a truck with a long bonnet."""
     m = Forge(1024, 53)
@@ -434,13 +445,31 @@ def thunderhead():
         m.box([1.36, 0.86, 0.95], [0.62, 0.10, 1.90], "iron", bottom=True, bevel=0.02)
         with m.only(0, 2), m.same("tank"):
             m.tube([1.30, 1.14, 0.28], [1.30, 1.14, 1.12], 0.29, "lowsteel", 12, bevel=0.03)
-        exhaust(m, 0.98, 1.20, 3.36, 1.10, 0.165, 12)
+        with m.baked():
+            for z in (0.46, 0.94):
+                m.tube([1.30, 1.14, z - 0.03], [1.30, 1.14, z + 0.03], 0.312, "iron", 32)
+            m.box([1.36, 0.915, 0.95], [0.50, 0.012, 1.80], "gun")
+            for z in np.arange(0.12, 1.85, 0.12):
+                m.box([1.36, 0.925, z], [0.48, 0.02, 0.03], "lowsteel")
+        # Two steps up to the door.
+        with m.only(0), m.same("step"):
+            m.box([1.46, 0.50, 1.62], [0.34, 0.06, 0.46], "iron", bottom=True)
+            for z in (1.41, 1.83):
+                m.box([1.60, 0.68, z], [0.05, 0.32, 0.05], "iron")
+        exhaust(m, 0.98, 1.20, 3.36, 1.10, 0.165, 10)
         d.lamp(m, 1.02, 1.36, 4.26, 0.26, 0.26)
         parts.lamp(m, 1.10, 1.20, -4.02, 0.08, "tail", -1, "red")
         # Feet that hold the truck while it fires.
         with m.only(0, 2):
             m.tube([1.40, 0.30, -3.72], [1.40, 1.30, -3.72], 0.11, "gun", 8)
             m.lathe([1.40, 0.16, -3.72], [(0.30, 0), (0.26, 0.10), (0.10, 0.16)], "gun", 10)
+        with m.only(0):
+            m.hose([[1.25, 0.94, 4.42], [1.25, 0.94, 4.62], [1.02, 0.94, 4.62], [1.02, 0.94, 4.42]][::-1], 0.045, "gilt", 6)
+        # The edge of the deck: hooks for ropes, and a stripe that warns behind.
+        with m.baked():
+            for z in np.arange(-3.6, 0.7, 0.62):
+                m.box([1.655, 1.39, z], [0.04, 0.07, 0.20], "iron")
+            m.box([0.86, 1.40, -3.975], [1.45, 0.11, 0.03], "caution")
     # The frame and the deck behind.
     m.box([0, 0.92, 0.1], [0.96, 0.40, 8.0], "dark", bottom=True)
     m.box([0, 1.40, -1.62], [3.30, 0.16, 4.70], "lowsteel", bottom=True, bevel=0.03)
@@ -455,26 +484,82 @@ def thunderhead():
     m.face([[-1.02, 2.02, 2.795], [1.02, 2.02, 2.795], [0.94, 2.68, 2.525], [-0.94, 2.68, 2.525]], "glass")
     with m.only(0, 2):
         m.box([0, 2.34, 2.67], [0.09, 0.72, 0.10], "team", bottom=True)
+    pane = [[-1.02, 2.02, 2.797], [1.02, 2.02, 2.797], [0.94, 2.68, 2.527], [-0.94, 2.68, 2.527]]
+    rubber(m, pane, 0.05)
+    with m.baked():    # the wipers
+        for a in (0.10, 0.60):
+            m.tube(d.on(pane, a, 0.03, 0.022), d.on(pane, a + 0.24, 0.62, 0.022), 0.016, "steel", 6)
+            m.lathe(d.on(pane, a, 0.03, -0.01), [(0.045, 0), (0.04, 0.05)], "gun", 10, cap="gun")
+    # A visor over it, and a bar with four lamps on the roof.
+    with m.only(0, 1):
+        m.solid([[[-1.06, 2.72, 2.52], [1.06, 2.72, 2.52], [1.03, 2.60, 2.80], [-1.03, 2.60, 2.80]][::-1], [[-1.06, 2.755, 2.52], [1.06, 2.755, 2.52], [1.03, 2.635, 2.80], [-1.03, 2.635, 2.80]],
+                 [[-1.03, 2.60, 2.80], [1.03, 2.60, 2.80], [1.03, 2.635, 2.80], [-1.03, 2.635, 2.80]]][1:], "iron")
+        m.solid([[[-1.03, 2.60, 2.80], [1.03, 2.60, 2.80], [1.06, 2.72, 2.52], [-1.06, 2.72, 2.52]][::-1]], "iron")
+    with m.only(0, 1), m.thin():
+        m.tube([-0.92, 2.96, 2.34], [0.92, 2.96, 2.34], 0.028, "gun", 5)
+        for x in (-0.72, -0.24, 0.24, 0.72):
+            with m.same("lamp of the roof"):
+                m.tube([x, 3.05, 2.25], [x, 3.05, 2.42], 0.125, "gun", 8)
+                m.disc([x, 3.05, 2.424], [0, 0, 1], 0.10, "lantern", 8)
     for _ in m.both("cab"):
         m.face([[1.205, 1.98, 2.66], [1.205, 1.98, 1.72], [1.075, 2.66, 1.76], [1.075, 2.66, 2.40]], "glass")
-        m.gap([[1.235, 1.20, 1.66], [1.235, 1.90, 1.66]], [1, 0, 0], 0.03)
+        rubber(m, [[1.205, 1.98, 2.66], [1.205, 1.98, 1.72], [1.075, 2.66, 1.76], [1.075, 2.66, 2.40]], 0.045)
+        # The door: its joint all around, a pressed field below the window, hinges, a handle, and a rail to climb in.
+        low, high = [[1.143, 1.16, 2.74], [1.143, 1.16, 1.60], [1.222, 1.70, 1.60], [1.222, 1.70, 2.76]], [[1.222, 1.70, 1.60], [1.202, 1.95, 1.60], [1.065, 2.70, 1.64]]
+        m.gap(high[::-1] + low[1::-1] + [low[3], [1.202, 1.95, 2.72], [1.055, 2.70, 2.44], high[2]], [1, 0, 0.0], 0.032)
+        with m.baked():
+            d.plate(m, low, (0.12, 0.88), (0.12, 0.86), 0.022, "team", slope=0.03)
+            for y, x in ((1.30, 1.166), (1.62, 1.212)):
+                m.box([x, y, 2.76], [0.05, 0.11, 0.13], "iron")
+            m.box([1.206, 1.88, 1.74], [0.05, 0.09, 0.24], "iron")
+        with m.only(0, 1):
+            m.box([1.245, 1.885, 1.75], [0.05, 0.05, 0.20], "gun", bottom=True)
+            m.hose([[1.20, 1.60, 1.46], [1.31, 1.66, 1.46], [1.22, 2.42, 1.46], [1.10, 2.46, 1.46]], 0.024, "gun", 4)
+            # A mirror on two arms.
+            m.hose([[1.13, 2.52, 2.52], [1.52, 2.62, 2.78], [1.52, 2.02, 2.80], [1.20, 1.92, 2.78]], 0.020, "gun", 4)
+            m.box([1.56, 2.32, 2.80], [0.27, 0.50, 0.08], "iron", bottom=True)
+            m.face([[1.665, 2.11, 2.757], [1.455, 2.11, 2.757], [1.455, 2.53, 2.757], [1.665, 2.53, 2.757]], "lens")
     # The bonnet: long, with a round back and louvres, and a grille with thick bars.
     bow = [(0.98, 1.12), (0.98, 1.62), (0.84, 1.90), (0.44, 2.04), (-0.44, 2.04), (-0.84, 1.90), (-0.98, 1.62), (-0.98, 1.12)]
     m.loft([[(x * s, 1.12 + (y - 1.12) * h, z) for x, y in bow] for z, s, h in ((2.70, 1.0, 1.0), (4.05, 0.90, 0.90), (4.24, 0.84, 0.82))], "team", ends="iron", crease=28, coarse=(range(3), range(8)))
     d.louvres(m, [[-0.70, 1.18, 4.25], [0.70, 1.18, 4.25], [0.70, 1.74, 4.25], [-0.70, 1.74, 4.25]], count=5, deep=0.06, frame=0.07, material="lowsteel")
     for _ in m.both("bonnet"):
         with m.only(0, 2):
-            m.box([0.42, 2.00, 3.38], [0.40, 0.08, 0.80], "iron", bevel=0.02)
+            m.box([0.42, 2.02, 3.38], [0.40, 0.14, 0.80], "iron", bevel=0.02)    # clear of the bonnet, or the baking finds that behind it
+        with m.baked():
+            for z in np.arange(3.08, 3.72, 0.10):
+                m.box([0.42, 2.10, z], [0.32, 0.03, 0.045], "lowsteel")
+        # Slits in its side, the joint where it opens, and a clamp.
+        side = [[0.972, 1.18, 2.90], [0.972, 1.60, 2.90], [0.895, 1.55, 3.98], [0.895, 1.18, 3.98]]
+        with m.baked():
+            for q in np.linspace(0.30, 0.78, 7):
+                m.solid([[d.on(side, r, q + w, h) for r, w, h in ((0.22, 0, -0.004), (0.22, 0.05, 0.018), (0.88, 0.05, 0.018), (0.88, 0, -0.004))][::-1]], "team")
+                m.solid([[d.on(side, r, q + w, h) for r, w, h in ((0.22, 0.05, 0.019), (0.22, 0.066, -0.004), (0.88, 0.066, -0.004), (0.88, 0.05, 0.019))][::-1]], "black")
+            m.box([0.955, 1.60, 3.10], [0.05, 0.16, 0.07], "iron")
+        m.gap([[0.978, 1.62, 2.74], [0.882, 1.572, 4.03]], [1, 0.2, 0], 0.03)
+    m.gap([[0, 2.045, 2.74], [0, 1.952, 4.04]], UP, 0.03)
     m.box([0, 0.98, 4.38], [2.60, 0.34, 0.26], "caution", bottom=True, bevel=0.04)
+    m.bolts([[x, y, 4.512] for x in (-0.86, -0.62, 0.62, 0.86) for y in (0.90, 1.06)], [0, 0, 1], 0.035, "forged")
 
     m.part = 1
-    # The turning ring and two cheeks that carry the pipes.
+    # The turning ring, a plate on it, and two cheeks outside of the box that carry it on pins. Inside of the box they would leave a stain on its paint.
     c = -1.40
     m.lathe([0, 1.47, c], [(1.12, 0), (1.12, 0.12), (0.92, 0.18)], "iron", 18, cap="iron")
+    with m.only(0, 1):
+        m.box([0, 1.575, c - 0.05], [2.98, 0.07, 1.50], "lowsteel", bottom=True)
     for _ in m.both("cheek"):
-        m.solid([[[1.32, 1.62, c + 0.75], [1.32, 1.62, c - 0.75], [1.32, 2.52, c - 0.42], [1.32, 2.52, c + 0.42]],
-                 [[1.16, 1.62, c + 0.75], [1.32, 1.62, c + 0.75], [1.32, 2.52, c + 0.42], [1.16, 2.52, c + 0.42]],
-                 [[1.32, 1.62, c - 0.75], [1.16, 1.62, c - 0.75], [1.16, 2.52, c - 0.42], [1.32, 2.52, c - 0.42]]], "lowsteel", 0.03)
+        m.solid([[[1.50, 1.56, c + 0.66], [1.50, 1.56, c - 0.72], [1.50, 2.26, c - 0.24], [1.50, 2.26, c + 0.20]],
+                 [[1.375, 1.56, c + 0.66], [1.50, 1.56, c + 0.66], [1.50, 2.26, c + 0.20], [1.375, 2.26, c + 0.20]],
+                 [[1.50, 1.56, c - 0.72], [1.375, 1.56, c - 0.72], [1.375, 2.26, c - 0.24], [1.50, 2.26, c - 0.24]]], "lowsteel", 0.03)
+        with m.only(0, 1):
+            m.solid([[[1.375, 2.26, c + 0.20], [1.50, 2.26, c + 0.20], [1.50, 2.26, c - 0.24], [1.375, 2.26, c - 0.24]]], "lowsteel")
+            m.tube([1.44, 2.06, c - 0.02], [1.56, 2.06, c - 0.02], 0.15, "gilt", 10)
+            # The piston that lifts it.
+            m.tube([1.52, 1.64, c - 0.98], [1.47, 1.96, c + 0.36], 0.080, "iron", 8)
+            m.tube([1.47, 1.96, c + 0.36], [1.44, 2.13, c + 1.08], 0.045, "steel", 6)
+            m.box([1.41, 2.15, c + 1.12], [0.16, 0.20, 0.20], "iron", bottom=True)
+            m.box([1.50, 1.60, c - 1.00], [0.20, 0.20, 0.20], "iron", bottom=True)
+        rivets(m, [[1.50, 1.56, c + 0.66], [1.50, 1.56, c - 0.72], [1.50, 2.26, c - 0.24], [1.50, 2.26, c + 0.20]], [1, 0, 0], 0.22, 0.03, 0.12, "forged")
     # The pipes look up a little. Their mouths are wide and dark, with the head of a rocket deep inside.
     for y in (-0.42, 0.42):
         for x in (-0.84, 0.0, 0.84):
@@ -485,7 +570,7 @@ def thunderhead():
                     drum(m, x, y, [(1.62, 0.41), (2.02, 0.41), (2.02, 0.33)], "iron", 14)
                     drum(m, x, y, [(2.02, 0.33), (1.40, 0.31), (1.40, 0.02)], "sootblack", 14)
                     drum(m, x, y, [(-2.02, 0.28), (-1.98, 0.40), (-1.70, 0.40)], "iron", 14, back="sootblack")
-                    drum(m, x, y, [(1.40, 0.22), (1.84, 0.02)], "team", 10)
+                    drum(m, x, y, [(1.40, 0.22), (1.84, 0.02)], "team", 8)
                 with m.only(3):
                     drum(m, x, y, [(-1.98, 0.38), (1.62, 0.38)], "bone", 6, back="sootblack")
                     drum(m, x, y, [(1.62, 0.41), (2.02, 0.41)], "iron", 6, front="sootblack")
@@ -493,9 +578,54 @@ def thunderhead():
     m.box([0, 0, -0.05], [2.68, 1.76, 2.10], "team", bottom=True, bevel=0.08)
     rivets(m, [[-1.25, 0.88, 0.95], [1.25, 0.88, 0.95], [1.25, 0.88, -1.05], [-1.25, 0.88, -1.05]], UP, 0.28, 0.034)
     m.gap([[-1.26, 0.882, 0], [1.26, 0.882, 0]], UP, 0.04)
+    # Ribs around the box, two lids on its back and two on each side, with hinges and clamps.
+    lid = lambda quad, a, b: (d.plate(m, quad, a, b, 0.045, "team", 0, slope=0.02), m.outline([d.on(quad, x, y, 0.0) for x, y in ((a[0], b[0]), (a[1], b[0]), (a[1], b[1]), (a[0], b[1]))], -0.03, 0, 0.035))
+    roof = [[-1.26, 0.88, 0.94], [1.26, 0.88, 0.94], [1.26, 0.88, -1.04], [-1.26, 0.88, -1.04]]
+    with m.only(0, 1):
+        for a in ((0.07, 0.47), (0.53, 0.93)):
+            lid(roof, a, (0.57, 0.88))
+        for x in (-1.13, 1.13):
+            for z in (0.72, -0.84):
+                with m.only(0), m.same("eye"):
+                    m.hose([[x - 0.09, 0.86, z], [x - 0.07, 1.00, z], [x + 0.07, 1.00, z], [x + 0.09, 0.86, z]], 0.028, "gun", 3)
+    with m.baked():
+        for x in (-0.95, -0.40, 0.40, 0.95):
+            m.box([x, 0.90, -0.17], [0.10, 0.035, 0.12], "iron")
+            m.box([x, 0.90, -0.83], [0.07, 0.035, 0.14], "gun")
+    for _ in m.both("box"):
+        wall = [[1.34, -0.80, 0.92], [1.34, -0.80, -1.02], [1.34, 0.80, -1.02], [1.34, 0.80, 0.92]]
+        with m.only(0, 1):
+            for z in (0.84, -0.05, -0.94):
+                m.solid([[[1.40, y0, z + e] for y0, e in ((-0.76, 0.05), (-0.76, -0.05), (0.80, -0.05), (0.80, 0.05))]] + [[[x0, y, z + e] for x0, y in ((1.335, -0.78), (1.40, -0.76), (1.40, 0.80), (1.335, 0.84))][::w] for e, w in ((0.05, 1), (-0.05, -1))] + [[[1.335, 0.84, z + 0.05], [1.40, 0.80, z + 0.05], [1.40, 0.80, z - 0.05], [1.335, 0.84, z - 0.05]]], "team")
+            for a in ((0.09, 0.42), (0.58, 0.91)):
+                lid(wall, a, (0.50, 0.90))
+        with m.baked():
+            for a in (0.16, 0.35, 0.65, 0.84):
+                m.box(d.on(wall, a, 0.905, 0.02), [0.05, 0.10, 0.12], "iron")
+                m.box(d.on(wall, a, 0.505, 0.02), [0.05, 0.12, 0.07], "gun")
+        for a in (0.06, 0.94):
+            m.row(d.on(wall, a, 0.03), d.on(wall, a, 0.46), [1, 0, 0], 0.2, 0.03)
+    # The ends of the pipes: a lid with a grip, and the wire that lights the rocket.
+    for y in (-0.42, 0.42):
+        for x in (-0.84, 0.0, 0.84):
+            with m.same("fuse"):
+                m.place(0, 2.52, c + 0.45, 0, -0.12)
+                with m.only(0, 0 if y > 0 else -1):
+                    m.hose([[x, y, -2.01], [x + 0.05, y + 0.06, -2.14], [x + 0.15, y + 0.30, -2.10], [x + 0.17, y + 0.37, -1.86], [x + 0.17, y + 0.39, -1.05]], 0.030, "gun", 4)
+                with m.baked():
+                    drum(m, x, y, [(-2.022, 0.265), (-2.045, 0.255), (-2.045, 0.215), (-2.022, 0.205)][::-1], "lowsteel", 28)
+                    drum(m, x, y, [(-2.022, 0.10), (-2.05, 0.09)][::-1], "iron", 16, back="iron")
+    with m.baked():
+        for y in (-0.42, 0.42):
+            for x in (-0.84, 0.0, 0.84):
+                m.place(0, 2.52, c + 0.45, 0, -0.12)
+                for z in (-1.45, 1.38):
+                    drum(m, x, y, [(z - 0.05, 0.37), (z - 0.045, 0.395), (z + 0.045, 0.395), (z + 0.05, 0.37)], "iron", 28)
     m.place()
     m.part = 0
     parts.aerial(m, -0.90, 2.88, 1.52, 1.75, (-0.05, -0.12))
+    for side in (-1, 1):
+        so.number(m, "24", [side * 1.19, 1.47, 2.18], [side, -0.1, 0], [0, 1, 0], 0.34)
     return m
 
 
