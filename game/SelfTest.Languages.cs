@@ -655,6 +655,7 @@ public partial class SelfTest
                 for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, SharpStars.RoomOf(plates[n], ""), Look.Strong, where);
                 foreach (MissionScreen.Tile tile in Find<MissionScreen.Tile>(main).Where(t => t.IsVisibleInTree() && t.Battle == battle)) Small($"{battle.Number}   {T(battle.Title)}", 21, tile.Size.X - 20, Look.Strong, where);
                 foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
+                foreach (MissionScreen.Speaks line in Find<MissionScreen.Speaks>(main).Where(l => l.IsVisibleInTree() && l.Above)) Small(T(battle.Briefing[0].Text), 26, line.Size.X - 77, Look.Strong, where);
                 if (battle.Number is 1 or 3 or 6 or 9) Shoot($"{tongue.Id}-sharp-{battle.Id}{large}");
             }
         }
