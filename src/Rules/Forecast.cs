@@ -96,8 +96,10 @@ public sealed class Roads
                 if (length[cell] != now) continue; // a shorter way was found
                 for (int ways = steps.From[cell]; ways != 0; ways &= ways - 1)
                 {
-                    int way = BitOperations.TrailingZeroCount(ways), next = cell + around[way], far = now + (way < 4 ? steps.Straight : steps.Slant)[next];
-                    if (far >= length[next]) continue;
+                    int way = BitOperations.TrailingZeroCount(ways), next = cell + around[way], known = length[next];
+                    if (known <= now + Shortest) continue; // half of all neighbours are nearer to the goal already
+                    int far = now + (way < 4 ? steps.Straight : steps.Slant)[next];
+                    if (far >= known) continue;
                     length[next] = far;
                     lists[far / Shortest % lists.Length].Add((next, far));
                 }
