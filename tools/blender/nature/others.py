@@ -182,3 +182,35 @@ def drift(seed, level, bark, long_, thick):
         p = path[len(t) // 2]
         plant.tube([p, p + np.array([.3, .8, .5]) * long_ * .16], [thick * .35, thick * .12], 4, bark, sky=.9)
     return plant
+
+
+def flowers(seed, level, green, petals, colour, count=5, high=0.50, spread=0.42):
+    """Stalks with a head of petals. colour: which of the four in the tile."""
+    plant = Plant(seed)
+    dice = np.random.default_rng(seed)
+    for n in range(count if level < 2 else 2):
+        a, r = n * 2.4, spread * np.sqrt((n + .5) / count)
+        foot, lean = np.array([np.cos(a) * r, 0, np.sin(a) * r]), dice.normal(0, .12, 2)
+        top = foot + [lean[0], high * dice.uniform(.7, 1.1), lean[1]]
+        plant.add([foot - [.03, 0, 0], foot + [.03, 0, 0], top], [UP] * 3, [(green + .4, .9), (green + .6, .9), (green + .5, .1)], [(.5, .5, 0, 1), (.5, .5, 0, 1), (1, .5, 1, 1)], [*foot, 1], [(0, 1, 2)])
+        s = .13 * dice.uniform(.8, 1.2)
+        turn = dice.uniform(0, 6)
+        ring = [top + s * np.array([np.cos(turn + k * 1.5708), .15, np.sin(turn + k * 1.5708)]) for k in range(4)]
+        plant.add(ring, [UP] * 4, [(petals + (colour + .5) / 4 + .04 * (k % 2), .2 + .3 * (k > 1)) for k in range(4)], [(1, dice.random(), 1, 1)] * 4, [*foot, 1], [(0, 1, 2), (0, 2, 3)])
+    return plant
+
+
+def weed(seed, level, tile, count, long_):
+    """Seaweed as the sea leaves it: flat ribbons in a heap."""
+    plant = Plant(seed)
+    dice = np.random.default_rng(seed)
+    for n in range((count, count // 2, max(3, count // 4))[level]):
+        a, b, r = dice.uniform(0, 6.28), dice.uniform(-.6, .6), dice.uniform(0, long_ * .35)
+        foot = np.array([np.cos(n * 2.4) * r * 1.6, .05 + .02 * (n % 4), np.sin(n * 2.4) * r])
+        way = np.array([np.cos(a), 0, np.sin(a)])
+        turn = np.array([np.cos(a + b), 0, np.sin(a + b)])
+        l, w = long_ * dice.uniform(.6, 1.1), .10 * (1, 1.5, 2.4)[level] * dice.uniform(.8, 1.4)
+        side = np.array([-way[2], 0, way[0]]) * w
+        mid, end = foot + way * l * .5 + UP * .07, foot + way * l * .5 + turn * l * .5 - UP * .03
+        plant.add([foot - side, foot + side, mid - side, mid + side, end], [UP] * 5, [(tile + .3, .9), (tile + .7, .9), (tile + .3, .5), (tile + .7, .5), (tile + .5, .1)], [(.8 + .2 * dice.random(), .5, 0, 0)] * 5, [0, 0, 0, 1], [(0, 1, 3), (0, 3, 2), (2, 3, 4)])
+    return plant

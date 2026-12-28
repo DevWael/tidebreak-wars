@@ -13,6 +13,8 @@ public partial class Terrain : Node3D
     private readonly MeshInstance3D _surface;
     /// <summary>Trees, rocks and houses, or null in a bare picture.</summary>
     public Scenery? Scenery { get; private set; }
+    /// <summary>Grass and flowers around the place that the player looks at.</summary>
+    public Undergrowth? Undergrowth { get; private set; }
     public Landscape Land { get; }
     public Trails Trails { get; }
     /// <summary>For the speed test: what draws the ground and the sea.</summary>
@@ -68,6 +70,7 @@ public partial class Terrain : Node3D
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land)));
+        if (Scenery != null) AddChild(Undergrowth = new Undergrowth(this));
     }
 
     public override void _EnterTree()
@@ -107,6 +110,7 @@ public partial class Terrain : Node3D
         _water.SetShaderParameter("flow", _flow);
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         _ground.SetShaderParameter("warning", warning);
+        RenderingServer.GlobalShaderParameterSet("sea_line", new Vector2(level, level + 0.12f + damp));
         if (Land.Ice != null) _water.SetShaderParameter("loose", Loose(cycle));
         _sun.DirectionalShadowMaxDistance = zoom * 2.3f;
         _sun.DirectionalShadowSplit1 = 0.55f;
@@ -156,6 +160,17 @@ public partial class Terrain : Node3D
     {
         paint.SetShaderParameter("shape_map", _shapes!);
         paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Land.Wide, Land.High));
+    }
+
+    /// <summary>What <see cref="Undergrowth"/> must know of the ground to grow on it.</summary>
+    public void TeachGround(ShaderMaterial paint)
+    {
+        Teach(paint);
+        paint.SetShaderParameter("land_colour", Land.ColourPicture());
+        for (int n = 0; n < 2; n++) paint.SetShaderParameter($"share_{n}", Land.SharePictures()[n]);
+        paint.SetShaderParameter("trails", Trails.Texture);
+        paint.SetShaderParameter("trails_across", Trails.Across);
+        paint.SetShaderParameter("map_size", new Vector2(Land.MapWide, Land.MapHigh));
     }
 
     private void SetTextures()

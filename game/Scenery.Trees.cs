@@ -22,11 +22,15 @@ public partial class Scenery
         public Vector3 Way;
         public float Wait, Fell, Takes, Angle, Turned, Burns, Burnt, Char;
         public bool Landed;
+        public float Bare;               // how many of its leaves a blast has torn off, 0 to 1
+        public bool Stays;               // it burns out as it stands, and stays there black
     }
 
     private readonly Dictionary<(int, int), List<Tree>> _trees = [];
     private readonly List<Tree> _moving = [], _waiting = [], _torches = [];
     private readonly Random _luck = new(77);
+    private const float Torn = 1.45f; // so many times as far as trees fall, a blast takes leaves
+    private readonly List<(Vector3 Place, float Size, Vector3 Way)> _leaves = [];
     private string? _planting;
     private object? _row;
     private readonly List<Tree> _planted = [];
@@ -59,7 +63,21 @@ public partial class Scenery
     private static void Tone(Tree tree, MultiMesh group, int n, float shade, float burnt)
     {
         if (tree.Warm < 0) group.SetInstanceColor(n, new Color(shade, burnt, 0));
-        else group.SetInstanceCustomData(n, new Color(shade, burnt, tree.Warm));
+        else group.SetInstanceCustomData(n, new Color(shade, burnt, tree.Warm, tree.Bare));
+    }
+
+    /// <summary>A vehicle rolls over the bushes in its way.</summary>
+    public void DriveOver(Vector3 place, float reach)
+    {
+        if (!_trees.TryGetValue((Mathf.FloorToInt(place.X / Grove), Mathf.FloorToInt(place.Z / Grove)), out var list)) return;
+        foreach (Tree tree in list)
+        {
+            if (tree.High > 0 || tree.Down) continue;
+            Vector3 off = tree.Where.Origin - place;
+            if (off.X * off.X + off.Z * off.Z > reach * reach) continue;
+            tree.Down = true;
+            Flatten(tree);
+        }
     }
 
     /// <summary>
@@ -69,8 +87,10 @@ public partial class Scenery
     /// <param name="slow">Seconds until those at the edge are reached.</param>
     public void Fell(Vector3 place, float radius, bool burn, float slow = 0.8f)
     {
-        for (int z = Mathf.FloorToInt((place.Z - radius) / Grove); z <= Mathf.FloorToInt((place.Z + radius) / Grove); z++)
-            for (int x = Mathf.FloorToInt((place.X - radius) / Grove); x <= Mathf.FloorToInt((place.X + radius) / Grove); x++)
+        float wide = radius * Torn;
+        int bursts = 0;
+        for (int z = Mathf.FloorToInt((place.Z - wide) / Grove); z <= Mathf.FloorToInt((place.Z + wide) / Grove); z++)
+            for (int x = Mathf.FloorToInt((place.X - wide) / Grove); x <= Mathf.FloorToInt((place.X + wide) / Grove); x++)
             {
                 if (!_trees.TryGetValue((x, z), out var list)) continue;
                 foreach (Tree tree in list)
@@ -78,7 +98,18 @@ public partial class Scenery
                     if (tree.Down) continue;
                     Vector3 way = (tree.Where.Origin - place) with { Y = 0 };
                     float far = way.Length(), part = far / radius;
-                    if (part > 0.88f + 0.12f * _luck.NextSingle()) continue; // the edge of the hole is not round
+                    if (part > 0.88f + 0.12f * _luck.NextSingle()) // the edge of the hole is not round
+                    {
+                        // Beyond it they stand, but the blast tears leaves off, and fire scorches them.
+                        if (part > Torn || tree.Warm < 0 || tree.High <= 1.6f) continue;
+                        float torn = Mathf.Clamp((Torn - part) / (Torn - 0.9f), 0, 1) * (0.55f + 0.45f * _luck.NextSingle());
+                        if (torn <= tree.Bare) continue;
+                        tree.Bare = torn;
+                        if (burn) tree.Char = Math.Max(tree.Char, 0.45f * torn);
+                        if (bursts++ < 10) _leaves.Add((tree.Where.Origin + Vector3.Up * tree.High * 0.75f, tree.High * 0.3f, way / Math.Max(far, 0.3f)));
+                        Put(tree, tree.Char);
+                        continue;
+                    }
                     tree.Down = true;
                     way = far > 0.3f ? way / far : Vector3.Right;
                     tree.Way = way.Rotated(Vector3.Up, 0.5f * (_luck.NextSingle() - 0.5f));
@@ -86,7 +117,7 @@ public partial class Scenery
                     tree.Char = burn ? Mathf.Clamp(1.35f - 0.75f * part, 0, 1) : 0;
                     if (tree.High <= 1.6f) { _waiting.Add(tree); continue; }
                     tree.Takes = (0.55f + 0.075f * tree.High) * (0.85f + 0.3f * _luck.NextSingle());
-                    if (burn && part > 0.3f && _torches.Count < MostTorches && _luck.NextSingle() < 0.34f && Seen(tree)) { tree.Burns = 5 + 9 * _luck.NextSingle(); _torches.Add(tree); }
+                    if (burn && part > 0.3f && _torches.Count < MostTorches && _luck.NextSingle() < 0.34f && Seen(tree)) { tree.Burns = 5 + 9 * _luck.NextSingle(); tree.Stays = part > 0.45f && tree.Warm >= 0 && _luck.NextSingle() < 0.6f; _torches.Add(tree); }
                     _waiting.Add(tree);
                 }
             }
@@ -123,9 +154,9 @@ public partial class Scenery
         _waiting.Clear();
         _moving.Clear();
         _torches.Clear();
-        foreach (Tree tree in _trees.Values.SelectMany(t => t).Where(t => t.Down))
+        foreach (Tree tree in _trees.Values.SelectMany(t => t).Where(t => t.Down || t.Bare > 0))
         {
-            (tree.Down, tree.Landed, tree.Way) = (false, false, Vector3.Zero);
+            (tree.Down, tree.Landed, tree.Way, tree.Stays, tree.Bare) = (false, false, Vector3.Zero, false, 0);
             tree.Wait = tree.Fell = tree.Takes = tree.Angle = tree.Turned = tree.Burns = tree.Burnt = tree.Char = 0;
             foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
             {
@@ -141,6 +172,8 @@ public partial class Scenery
     /// <summary>Call it for every picture.</summary>
     public void Show(float delta, Vector3 eye, Effects effects)
     {
+        foreach ((Vector3 place, float size, Vector3 way) in _leaves) effects.Leaves(place, size, way);
+        _leaves.Clear();
         if (delta <= 0 || _waiting.Count + _moving.Count + _torches.Count == 0) return;
         int most = MostMoving[Video.Get(Setting.Effects)];
         for (int n = _torches.Count - 1; n >= 0; n--)
@@ -167,6 +200,7 @@ public partial class Scenery
             _waiting[n] = _waiting[^1];
             _waiting.RemoveAt(_waiting.Count - 1);
             if (tree.High <= 1.6f) { Flatten(tree); continue; }
+            if (tree.Stays) { Put(tree, 1); continue; }
             // It comes to rest on the slope behind it.
             Vector3 root = tree.Where.Origin, tip = root + tree.Way * tree.High * 0.85f;
             tree.Angle = Mathf.Clamp(Mathf.Pi / 2 - 0.07f - Mathf.Atan2(_land.HeightAt(tip.X, tip.Z) - root.Y, tree.High * 0.85f), 0.7f, 2.0f);

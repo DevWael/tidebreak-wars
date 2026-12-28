@@ -182,7 +182,7 @@ def marram(n):
 
 def grass(n):
     """Tufts that come with the camera: see game/Undergrowth.cs."""
-    return [blades(205, n, T("grass"), 11, 0.55, 0.22, 0.075, lean=0.5, steps=(2, 1, 1), sky=(0.55, 1.0)), blades(206, n, T("grass"), 9, 0.80, 0.20, 0.07, lean=0.45, steps=(2, 1, 1), sky=(0.55, 1.0), plume=T("plume"), plumes=2)]
+    return [blades(205, n, T("grass"), 13, 0.80, 0.42, 0.13, lean=0.6, steps=(2, 1, 1), sky=(0.55, 1.0)), blades(206, n, T("grass"), 9, 1.10, 0.32, 0.11, lean=0.5, steps=(2, 1, 1), sky=(0.55, 1.0), plume=T("plume"), plumes=2)]
 
 
 def fern(n):
@@ -193,7 +193,20 @@ def drift(n):
     return [others.drift(221, n, T("bark-grey"), 5.0, 0.26), others.drift(224, n, T("bark-grey"), 3.4, 0.20)]
 
 
+def flowers(n):
+    return [others.flowers(231 + c, n, T("grass"), T("petals"), c) for c in range(4)]
+
+
+def crop(n):
+    return [tuft(241, n, T("crop"), 6, 0.62, 0.34, rise=(1.25, 0.7), droop=(1.2, 1.6), sky=(1, .8), spread=.05), blades(243, n, T("grass"), 9, 0.75, 0.16, 0.07, lean=0.25, steps=(2, 1, 1), sky=(0.6, 1))]
+
+
+def kelp(n):
+    return [others.weed(251, n, T("kelp"), 16, 1.5), others.weed(252, n, T("kelp"), 12, 1.2)]
+
+
 KINDS = {
+    "flowers": flowers, "crop": crop, "kelp": kelp,
     "jungle": jungle, "oak": oak, "plane": plane, "poplar": poplar, "birch": birch, "birch-gold": lambda n: birch(n, "birch-gold"), "pine": pine, "spruce": spruce, "larch": larch,
     "coconut": coconut, "date": date, "oil-palm": oil_palm, "banana": banana, "bamboo": bamboo, "acacia": acacia, "olive": olive, "fruit": fruit, "mangrove": mangrove,
     "shrub": shrub, "bloom": lambda n: shrub(n, ("bloom", "jungle")), "heath": lambda n: shrub(n, ("heath", "pine"), seed=163), "gorse": lambda n: shrub(n, ("gorse", "bush"), seed=165),
