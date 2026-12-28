@@ -2,20 +2,34 @@ using Godot;
 
 namespace TidebreakWars.Game;
 
-// The fields of the rows of players, the list that opens below a field, and the way through all of it with the keys.
-public sealed partial class SetupScreen
+/// <summary>What the set-up and the table of a match together share: the fields of the rows of players, the list that opens below a field, the window of the countries, and the way through all of it with the keys.</summary>
+public abstract partial class ChoiceScreen : Control
 {
-    private Control? _list;
-    private Control? _under; // the field whose list is open
-    private bool _byKeys;    // the last press was a key: then it shows which button has the focus
+    // Everything must fit when text and panels are at their largest: 1600 x 900 of these units.
+    private protected bool _tight;
+    private protected Control? _window;
+    private protected Action? _leave; // what Esc does in the window, when it is not just to close it
+    private protected readonly Dictionary<string, SetupScreen.FlagKey> _other = [];
+    /// <summary>The colour of what is left to chance.</summary>
+    private protected static readonly Color Open = new("dfe9ef");
+
+    /// <summary>Closes the window and shows what was chosen in it.</summary>
+    private protected abstract void Close();
+    /// <summary>A list was closed, with or without a choice.</summary>
+    private protected virtual void ListClosed() { }
+
+    private protected Control? _list;
+    private protected Control? _under; // the field whose list is open
+    private protected bool _byKeys;    // the last press was a key: then it shows which button has the focus
 
     /// <summary>A small field with what is chosen. A press opens the list.</summary>
-    private sealed partial class FieldKey(Action<CanvasItem, Rect2> paint) : Tile
+    private protected sealed partial class FieldKey(Action<CanvasItem, Rect2> paint) : SetupScreen.Tile
     {
         protected override void Paint()
         {
-            Color ink = Disabled ? new Color(Menu.Quiet, 0.35f) : IsHovered() ? Colors.White : Menu.Sea;
-            if (!Disabled) paint(this, new Rect2(4, 4, Size.X - 28, Size.Y - 8));
+            Color ink = IsHovered() ? Colors.White : Menu.Sea;
+            paint(this, new Rect2(4, 4, Size.X - (Disabled ? 8 : 28), Size.Y - 8));
+            if (Disabled) return; // it only shows what somebody else has chosen
             Vector2 at = new(Size.X - 15, Size.Y / 2 + 1);
             DrawPolyline([at + new Vector2(-5, -3), at + new Vector2(0, 3), at + new Vector2(5, -3)], ink, 2.2f, true);
         }
@@ -23,7 +37,7 @@ public sealed partial class SetupScreen
 
     /// <summary>One line of a list.</summary>
     /// <param name="who">Who has it already, or nothing.</param>
-    private sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2> paint, bool chosen) : Tile
+    private protected sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2> paint, bool chosen) : SetupScreen.Tile
     {
         public override void _Ready() { base._Ready(); Chosen = chosen; }
 
@@ -36,7 +50,7 @@ public sealed partial class SetupScreen
         }
     }
 
-    private static void PaintColour(CanvasItem on, Rect2 room, int? colour)
+    private protected static void PaintColour(CanvasItem on, Rect2 room, int? colour)
     {
         if (colour is not { } n) { Look.Icon(on, "chance", room.GetCenter(), 24, Open); return; }
         var plate = new Rect2(room.GetCenter() - new Vector2(15, 11), new Vector2(30, 22));
@@ -45,13 +59,13 @@ public sealed partial class SetupScreen
         on.DrawRect(plate, new Color(1, 1, 1, 0.55f), false, 1.2f);
     }
 
-    private static void PaintNumber(CanvasItem on, Rect2 room, int? number, Color? ink = null)
+    private protected static void PaintNumber(CanvasItem on, Rect2 room, int? number, Color? ink = null)
     {
         if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", 22, ink ?? Menu.Ink, HorizontalAlignment.Center, Look.Strong);
         else Look.Icon(on, "chance", room.GetCenter(), 24, Open);
     }
 
-    private Button Field(HBoxContainer row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open)
+    private protected Button Field(HBoxContainer row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open)
     {
         var key = new FieldKey(paint) { Name = name, CustomMinimumSize = new Vector2(wide, 42), Disabled = !on };
         key.Pressed += () => { Main.Click(); open(key); };
@@ -60,7 +74,7 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>Opens a list below a field. A click beside it and Esc close it.</summary>
-    private void OpenList(Control under, string title, int across, params ReadOnlySpan<(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2> Paint, Action Choose)> options)
+    private protected void OpenList(Control under, string title, int across, params ReadOnlySpan<(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2> Paint, Action Choose)> options)
     {
         CloseList();
         _under = under;
@@ -106,7 +120,7 @@ public sealed partial class SetupScreen
         FindChildren(name, "Button", true, false).OfType<Button>().Last().EmitSignal(BaseButton.SignalName.Pressed); // no text
     }
 
-    private void CloseList()
+    private protected void CloseList()
     {
         if (_list == null) return;
         _list.QueueFree();
@@ -114,14 +128,15 @@ public sealed partial class SetupScreen
         _under = null;
         Reach(_window ?? this);
         if (_byKeys && IsInstanceValid(under)) under?.GrabFocus();
+        ListClosed();
     }
 
     // ---- With the keys ----
 
-    private static StyleBox? _ring;
+    private protected static StyleBox? _ring;
 
     /// <summary>The arrows and Enter reach the buttons of this part and no others: what lies behind a window has to wait.</summary>
-    private void Reach(Control part)
+    private protected void Reach(Control part)
     {
         if (_ring == null)
         {
@@ -150,16 +165,19 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>Gives the focus back to the button of this name, after everything was built anew.</summary>
-    private void FocusOn(string name)
+    private protected void FocusOn(string name)
     {
         // The old window may still be there, but nothing in it can have the focus.
         if (_byKeys && name != "") FindChildren(name, "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.GrabFocus(); // no text
     }
 
-    private string _opener = "", _row = ""; // the button that opened the window, and the field that opened the countries out of it
-    private void NoteOpener() { if (_window == null) _opener = Focused; }
+    private protected string _opener = "", _row = ""; // the button that opened the window, and the field that opened the countries out of it
+    private protected void NoteOpener() { if (_window == null) _opener = Focused; }
 
-    private string Focused => _byKeys && GetViewport().GuiGetFocusOwner() is { } has && IsAncestorOf(has) ? has.Name : "";
+    private protected string Focused => _byKeys && GetViewport().GuiGetFocusOwner() is { } has && IsAncestorOf(has) ? has.Name : "";
+
+    /// <summary>Esc while something is typed: whether there was a field to leave.</summary>
+    private protected virtual bool LeaveField() => false;
 
     // Esc closes the list first, then the window, then the screen. The first arrow finds a button to begin with.
     public override void _Input(InputEvent input)
@@ -168,13 +186,7 @@ public sealed partial class SetupScreen
         if (input is not InputEventKey { Pressed: true } pressed) return;
         _byKeys = true;
         if (pressed.PhysicalKeycode == Key.Escape && _list != null) { GetViewport().SetInputAsHandled(); CloseList(); }
-        else if (pressed.PhysicalKeycode == Key.Escape && _number.HasFocus())
-        {
-            // The number that was there comes back.
-            GetViewport().SetInputAsHandled();
-            WriteNumber();
-            _number.ReleaseFocus();
-        }
+        else if (pressed.PhysicalKeycode == Key.Escape && LeaveField()) GetViewport().SetInputAsHandled();
         else if (pressed.PhysicalKeycode == Key.Escape && _window != null)
         {
             GetViewport().SetInputAsHandled();
@@ -187,5 +199,28 @@ public sealed partial class SetupScreen
             Control part = _list ?? _window ?? this;
             (part.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All && !b.Disabled && b.IsVisibleInTree()))?.GrabFocus(); // no text
         }
+    }
+
+    // ---- The countries ----
+
+    /// <summary>The window with all ten countries.</summary>
+    /// <param name="chance">Whether chance may pick it.</param>
+    private protected void PickCountry(string title, bool chance, string now, Action<string> choose)
+    {
+        NoteOpener();
+        _other.Clear();
+        (_window, VBoxContainer body) = Menu.Window(this, title, _tight ? 1120 : 1240, _leave = () => { _window?.QueueFree(); choose(now); });
+        SetupScreen.AddFlags(body, _other, Take, 104, 8);
+        if (chance)
+        {
+            var any = _other[MatchChoice.Any] = new SetupScreen.FlagKey(null) { CustomMinimumSize = new Vector2(0, 76) };
+            any.Pressed += () => { Main.Click(); Take(MatchChoice.Any); };
+            body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+            body.AddChild(any);
+        }
+        foreach ((string id, SetupScreen.FlagKey key) in _other) key.Mark(id == now);
+        Reach(_window);
+
+        void Take(string id) { _window?.QueueFree(); choose(id); }
     }
 }

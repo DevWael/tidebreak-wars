@@ -60,6 +60,15 @@ public sealed partial class SetupScreen
         _mapName.AddThemeFontSizeOverride("font_size", size); // no text
     }
 
+    // The number that was there comes back.
+    private protected override bool LeaveField()
+    {
+        if (!_number.HasFocus()) return false;
+        WriteNumber();
+        _number.ReleaseFocus();
+        return true;
+    }
+
     private void WriteNumber() => _number.Text = MatchChoice.CoastNumber.ToString(CultureInfo.InvariantCulture);
 
     // Whoever types is not done after the first digit: the coast changes a moment after the last one.

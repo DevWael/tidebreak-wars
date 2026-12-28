@@ -94,6 +94,15 @@ public partial class SelfTest
         Check("the arrows go from the maps to the number and to the button, and Enter draws another one", way.Contains("CoastNumber") && Focus() == "AnotherCoast" && MatchChoice.CoastNumber != 24, $"{string.Join(", ", way)}, {Focus()}, {MatchChoice.CoastNumber}");
         MatchChoice.SetCoast(24);
 
+        // ---- At a table with friends ----
+
+        main.ShowTogether();
+        await Frames(3);
+        string table = MatchChoice.Map;
+        main.ShowHome();
+        await Frames(3);
+        Check("a match together takes a map made by hand, and the coast comes back when he leaves", table == MatchChoice.FirstMap && MatchChoice.Map == "New Coast 1.24", $"{table}, {MatchChoice.Map}");
+
         // ---- Room for everybody ----
 
         MatchChoice.SetMap("Storm Coast");

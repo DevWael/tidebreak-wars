@@ -1,0 +1,62 @@
+# The first and the last minute
+
+How a match begins and how it ends. Both are for the eye only: rules, fingerprints, saves and replays are the same with and without them. One switch turns both off: Settings, Gameplay, **Start and end scenes**. Any key, a click or a button of the controller ends them at once.
+
+## The start, under 10 seconds
+
+1. **In over the sea.** Low, past what this coast is known for (a fort, a lighthouse, a village), in the light and the weather of this match. So one has seen where the sea is before the first order.
+2. **The face of each enemy** comes in from the side, once, with his flag and his name in his colour. No card and no word.
+3. **The landing.** The command vehicle comes with its first vehicles, unfolds, the flag goes up. Ten soldiers jump off, stand in line, salute and go inside.
+4. **The camera is low and near while the base unfolds,** and then goes in one movement to exactly the usual view. The panels come, and the match has its first tick.
+
+- **Nobody loses a second:** the match waits at tick 0. The computers wait too.
+- **The second match on the same coast on the same day is shorter** (5 seconds), and so is every mission, which has its own beginning.
+- **A match that is loaded has no start.**
+- **The soldiers and the vehicle of the start are no units.** Nobody can choose or lose them. The first vehicles are the real ones, drawn on their way to where they stand.
+- **The fog of war is lifted for the flight,** or the sea would be grey. Vents, places and enemies are still shown only as far as the player knows them.
+
+## The end
+
+1. **The last blow, 5 seconds.** The last building falls while the time nearly stands still. The camera stands where a film would put it (`FilmDirector.Falls`), and those who did it are in the picture.
+2. **The flag, 7 seconds.**
+   - *Won:* the own flag goes up over the place, on dry ground beside the ruin. The camera stands among the soldiers who raise it: they salute, turn round and raise their arms, with the army behind them. Meanwhile guns fire three volleys, ships sound their horns, birds go up, and the light goes over to that of the evening.
+   - *Lost:* quiet. The flag of the winner, rain or snow, smoke, and the tide takes the flats. No shouting.
+3. **The table** comes over the same field, which stays behind it with its real wrecks and burnt woods and turns slowly.
+
+Where no building falls (vents, the harbour, a mission) the first part is left out. The flag goes up where most of the winner's army is. The king of the harbour has it on the quay, and whoever held out against all waves beside his own base. Missions and the war for the coast have the same end as other matches, with their own word below and their own way on. A picture of its own for each of them is not made.
+
+When one of several teams is out, its last building falls in its own way and its flag comes down with it. Only who looks there sees it. All others have the message as before.
+
+## The table
+
+- **One line** over the whole match: how much of all strength was whose. Own colour below, enemy above. With many teams they stand on each other.
+- **Up to five signs** where it turned, and the end. A click shows that moment again, five seconds before it, as a replay. Back from there is the table.
+- **The unit of the match:** picture, name, stars and how many it destroyed. Of the own side when there is one.
+- **One number for each side:** what it lost, its points, its time in the harbour or its waves. More than two teams have their list.
+
+What turned a match (`src/Film/Story.cs`): the first shots, the largest battles, a big weapon, a giant that falls, a command post that is lost, a team that is out. A battle counts by what one side lost more than the other. Whole numbers and no chance: the same match always has the same story.
+
+## Who does what
+
+| File | What it does |
+| --- | --- |
+| `game/Overture.cs`, `Skyline.cs` | Plans the way in: tries some hundred ways and takes the best. Knows how high everything is |
+| `game/Battle.Overture.cs`, `OverturePage.cs` | Flies it, and what lies over it |
+| `game/Battle.Finale.cs`, `FinalePage.cs`, `FilmDirector.Last.cs` | The last minute, the word over it, and its places for the camera |
+| `game/Terrain.Curtain.cs` | The light of both |
+| `game/Main.Curtain.cs` | When they are shown, and the ways to a moment and back |
+| `game/ResultScreen.Story.cs`, `src/Film/Story.cs` | The table and what it tells |
+| `game/Curtain.cs`, `tools/curtain.sh` | Pictures for builders |
+
+Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
+
+## Decisions
+
+- **Haze and what shines on the water.** Godot mixes its haze into a drawing with `blend_premul_alpha` even where that is clear, so foam on the water had a pale square around it, here and in the film. Such a shader needs `fog_disabled`. Without haze, as in the usual view, nothing was seen of it.
+- **Slow motion is no rule.** After the last tick nothing is reckoned any more: vehicles roll out, jets fly a circle, and the pieces fall on the clock of the pictures.
+- **A key in the first second of the end does nothing.** It was meant for the battle.
+- **A flag comes down whole, and before its building falls:** when a quarter of its health is left. A building that goes at a single blow has no flag any more. When a nuclear weapon has decided the match nobody cheers and no gun fires. Both are the rules of docs/countries.md, Respect.
+- **In Arabic and Persian the line runs from right to left,** as that of a replay.
+- **The word stands in the scene where it stands over the table,** so nothing jumps.
+- **After a film or a moment the field is a still picture.** Its battle is gone by then.
+- **Matches together over the network** do not wait for a start. The short one is flown while others still load, and is cut in the moment in which all are there. When they are there within half a second, there is none. Under the face of a friend stands his own name. The end is seen by everybody, each with his own flag; when somebody wants one more match meanwhile, the table comes after the scene.

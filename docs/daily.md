@@ -52,6 +52,8 @@ All of them are made of what every match can have.
 
 **Whoever changes how a day is made changes days that people have played.** So does a change of the start places of a map or of the tables in `MatchChoice.Starts.cs`. The part `daily` of the self-test knows the first eight days of 2027 by heart, some on each map, and fails then: write the new ones there, and run the year again. A new map or a new special rule therefore begins at a date of its own.
 
+**The start places change on February 1, 2027.** The four big maps were made fairer on December 28, 2026, and small matches got new lists of start places. Days before February 1 keep the old lists, which stand in `game/MatchChoice.OldStarts.cs`. When nobody plays those days any more, the file can go.
+
 The day stands in `MatchSetup.Day` (20261227), so a save, a replay and a new start have it. The record keeps it as `PlayedMatch.Day`, and `src/Record/Days.cs` counts the days and the row.
 
 ## That every day can be won

@@ -86,11 +86,12 @@ public sealed class FilmWork : IDisposable
 
     /// <summary>Only for the main thread. The land of the map must be there already, and the colours of the match chosen: see Main.Film.cs.</summary>
     /// <param name="onlyOwn">See <see cref="Showing.OnlyOwn"/>.</param>
-    public FilmWork(ReplayHead head, Tape tape, bool onlyOwn = false)
+    /// <param name="also">Who else wants to see the whole match go by, on the same thread.</param>
+    public FilmWork(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? also = null)
     {
         FilmSet.Measure(Landscape.Of(tape.Setup.Map));
-        Scout = new Scout(onlyOwn ? tape.Setup.Players[Battle.Player].Side : -1);
-        Show = new Showing(head, tape, onlyOwn, Scout.Note) { Filmed = true };
+        Scout = new Scout(onlyOwn ? tape.Setup.Players[head.Me].Side : -1);
+        Show = new Showing(head, tape, onlyOwn, also == null ? Scout.Note : match => { Scout.Note(match); also(match); }) { Filmed = true };
         _sting = head.Result == ReplayResult.Left ? 3.4 : Rings + Sounds.Load(head.Result == ReplayResult.Won ? "music_win" : "music_loss").GetLength();
         Task.Run(Prepare);
     }
@@ -161,10 +162,10 @@ public sealed class FilmWork : IDisposable
         stage.Next = state.OrdersBefore + match.Log.Count;
         stage.Keep(state.Save(orders: false));
         Map map = match.World.Map;
-        int home = map.Home(match.World.StartOf(Battle.Player), Mover.Land);
+        int home = map.Home(match.World.StartOf(Show.Head.Me), Mover.Land);
         (int x, int y) = leaves ? (scene.From.X, scene.From.Y) : scene.X >= 0 ? (scene.X, scene.Y) : (map.CentreX(home), map.CentreY(home));
         // A match that nobody won ends where most of the own army is.
-        if (scene.X < 0 && scene.Kind == SceneKind.End) (x, y) = Crowd(match, scene.Side >= 0 ? scene.Side : match.World.SideOf(Battle.Player)) ?? (x, y);
+        if (scene.X < 0 && scene.Kind == SceneKind.End) (x, y) = Crowd(match, scene.Side >= 0 ? scene.Side : match.World.SideOf(Show.Head.Me)) ?? (x, y);
         Scene placed = scene with { X = x, Y = y };
         var middle = new Vector3(x / 1000f, 0, y / 1000f);
         int until = (int)(begins + stage.Lasts * 20 * (scene.Kind is SceneKind.Opening or SceneKind.End ? 1.6 : 2.6)) + 40;
@@ -175,7 +176,7 @@ public sealed class FilmWork : IDisposable
         bool dark = setup.Hour == DayChoice.Night || setup.Hour == DayChoice.Changing && NightView.DarkAt(match.World.Day, from) > 0.7f;
         Vector3? sun = dark ? null : Basis.FromEuler(new Vector3(Mathf.DegToRad(-20), Mathf.DegToRad(land.Air.Sun?[1] ?? -92), 0)).Z;
         var director = new FilmDirector(take, set, sun, new Vector2(land.MapWide, land.MapHigh));
-        if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Battle.Player));
+        if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Show.Head.Me));
         else if (leaves) director.Launch(new Vector3(x / 1000f, Snapshot.GroundAt(map, x, y), y / 1000f), scene.From.Tick, stage.Lasts, Power.Of(match.World.Types[scene.Weapon])!);
         else if (strike) director.Blast(placed, begins, stage.Lasts, unit, slow, Power.Of(match.World.Types[scene.Weapon])!);
         else director.Play(placed, units, unit, slow, scene.Kind == SceneKind.End ? _sting : 0, above: scene == Above);

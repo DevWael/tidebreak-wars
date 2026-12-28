@@ -372,7 +372,7 @@ internal sealed class Find
         if (Vents.Count > 0 && Vents[^1].Names[0] == "Home Vent 1") { Vents.Insert(0, Vents[^1]); Vents.RemoveAt(Vents.Count - 1); }
 
         // Those that belong to nobody: between each two neighbours, and in the forts.
-        string[] names = ["Valley Vent", "Headland Vent", "Quarry Vent", "Marsh Vent", "Old Shore Vent", "Fell Vent", "Farm Vent", "Narrow Sound Vent"];
+        string[] names = ["Valley Vent", "Headland Vent", "Quarry Vent", "Sedge Vent", "Old Shore Vent", "Fell Vent", "Farm Vent", "Narrow Sound Vent"];
         // Who is asked first gets the best ground, so it is somebody else on each coast.
         int turn = Land.Plan.Number % _count;
         for (int go = 0; go < _count; go++)

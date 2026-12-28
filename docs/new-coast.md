@@ -37,6 +37,8 @@ The table tells of coasts for four. For eight the volcano and the lagoon are the
 
 For everything else a coast is a map like the others: `MapFile.Coast.cs` gives the rules its plan and its ground, `Landscape` gives the game its picture.
 
+**Matches together** (docs/together.md) are played on the maps made by hand. Whoever opens a table with a coast chosen gets Storm Coast there, and his coast again when he leaves. For coasts at a table every computer would have to draw the land before START, and the messages would have to know their titles.
+
 ## One number, one land, for ever
 
 - The title is `New Coast VERSION.NUMBER`. Saves, replays and films keep only the title.

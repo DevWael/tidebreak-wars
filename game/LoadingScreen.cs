@@ -51,7 +51,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
 
         if (mission != null) Sides.Choose(setup);
         else if (setup.Players.Length > 2) AddTeams(all);
-        else if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && Nation.Find(setup.Players[1].Country) is { } enemy)
+        else if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && setup.Players[1 - Battle.Player] is var other && Nation.Find(other.Country) is { } enemy)
         {
             HBoxContainer row = Menu.Row(all, 26);
             Sides.Choose(setup);
@@ -59,8 +59,8 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             Label versus = Menu.Heading(row, T("vs"), 60, Menu.Gold);
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
-            string level = setup.Players[1].Computer is { } plays ? MatchChoice.NameOf(plays) : "";
-            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
+            string level = other.Computer is { } plays ? MatchChoice.NameOf(plays) : "";
+            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         HBoxContainer tip = Menu.Row(low, 14);
@@ -104,7 +104,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), 21, Menu.Ink, Look.Strong);
                 // Every enemy has his commander.
                 Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
-                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : T("You"), 17, new Color("c3d5de"));
+                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : p == Battle.Player ? T("You") : Sides.PersonOf(p) ?? "", 17, new Color("c3d5de"));
             }
         }
     }
