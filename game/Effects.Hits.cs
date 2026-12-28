@@ -154,7 +154,7 @@ public partial class Effects
         Glares(burns ? Glare.Petals : Glare.Ball, place + Vector3.Up * size, 4.2f * size, WhiteHot, life: 0.08f);
         Add(Kind.Light, place + Vector3.Up * 1.5f, Vector3.Zero, 10 * size, 0, 0.2f, Warm * 0.6f);
         // The front of the pressure: thin, bright and gone at once. Then the dust that it drags along.
-        Add(Kind.Ring, place + Vector3.Up * 0.4f, Vector3.Zero, 1.2f * size, 34 * size, 0.22f, new Color(0.9f, 0.6f, 0.34f, 0.12f), more: 0.6f, brake: 2);
+        Add(Kind.Ring, place + Vector3.Up * 0.4f, Vector3.Zero, 1.2f * size, 34 * size, 0.22f, new Color(0.6f, 0.36f, 0.18f, 0.08f), more: 0.7f, brake: 2);
         if (on != Struck.Air)
         {
             Add(Kind.Ring, place + Vector3.Up * 0.35f, Vector3.Zero, 1.2f * size, 15 * size, 0.8f, dust with { A = 0.62f }, more: 0.55f, brake: 3);
