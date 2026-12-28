@@ -15,10 +15,11 @@ public sealed class Sight
     private Vector2 _size;
 
     /// <summary>Call it before a panel is painted: all of them come after the camera has moved.</summary>
-    public void Refresh(Camera3D camera)
+    /// <param name="again">The camera may have moved since.</param>
+    public void Refresh(Camera3D camera, bool again = false)
     {
         ulong now = Engine.GetProcessFrames();
-        if (now == _picture || !camera.IsInsideTree()) return;
+        if (now == _picture && !again || !camera.IsInsideTree()) return;
         _picture = now;
         Transform3D stands = camera.GetCameraTransform();
         (_eye, _back, _near, _size) = (stands.Origin, stands.Basis.Z.Normalized(), camera.Near, camera.GetViewport().GetVisibleRect().Size);

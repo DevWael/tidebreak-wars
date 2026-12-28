@@ -79,7 +79,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 
 | What | Result |
 | --- | --- |
-| Whole matches that agree to the end | a row of 50 is running with this code; 33 of 33 with the code before the last repairs |
+| Whole matches that agree to the end | 50 of 50, 2 to 5 players on four maps, 1.45 million ticks, all on a bad network and at 8 times the speed. 45 had a winner, 5 were stopped after 45 minutes of the match and agreed until then |
 | Letters at normal speed, 3 people | guest 0.7 to 0.8 KB a second, host 1.4 KB in a house, 2.5 KB on a bad network |
 | From an order to its deed, normal speed | 100 ms in a house; about 240 ms for everybody at 30 to 55 ms one way; 300 to 420 ms at 80 to 140 ms with 5 % lost |
 | Standing still for want of turns, 6 minutes | 0.01 s in a house, 0.1 s at 30 to 55 ms, 0.25 s at 80 to 140 ms |
