@@ -202,6 +202,8 @@ public partial class SpeedTest : Node3D
     // More tanks and soldiers than ships, all in view, around the vent in the middle of the map.
     private static readonly string[] Kinds = ["halberd", "riflemen", "skiff-lancer", "halberd", "lamplighter", "panther", "missile-team", "skiff-lancer", "steppe-raider", "riflemen"];
 
+    private readonly int[] _giants = [-1, -1];
+
     private async Task Load(string map)
     {
         Tell($"loading {map}");
@@ -235,6 +237,9 @@ public partial class SpeedTest : Node3D
             }
             world.Add(type, player, cell, quietly: true);
         }
+        // --giants, with --heavy: one for each side. The second is nearly dead after 12 seconds, so that its fall is measured too.
+        if (OS.GetCmdlineUserArgs().Contains("--giants"))
+            for (byte player = 0; player < 2; player++) _giants[player] = world.Add(world.Types.Find(player == 0 ? "longlight" : "domna"), player, world.Map.CellAt((int)((vent.X + (player == 0 ? -34 : 34)) * 1000), (int)((vent.Y + (player == 0 ? -14 : 14)) * 1000)));
         int there = world.Map.CellAt((int)(vent.X * 1000), (int)(vent.Y * 1000));
         for (byte player = 0; player < 2; player++)
             battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == player).Select(world.IdOf)]));
@@ -518,7 +523,7 @@ public partial class SpeedTest : Node3D
         return new Reading(average, slow, Middle(_card), Middle(_processor), parts, triangles / count, calls / count);
     }
 
-    /// <summary>Development only, --heavy: the battle goes on for 24 seconds of the game, two by two. Use it with --fixed-fps 30.</summary>
+    /// <summary>Development only, --heavy: the battle goes on for 24 seconds of the game, two by two, with --giants with two of them. Use it with --fixed-fps 30.</summary>
     private async Task Heavy()
     {
         Video.SetPreset(Mild, save: false);
@@ -527,6 +532,7 @@ public partial class SpeedTest : Node3D
         _battle!.Paused = false;
         for (int part = 0; part < 12; part++)
         {
+            if (part == 6 && _giants[1] is >= 0 and var fallen && _battle.Match.World.Alive[fallen]) _battle.Match.World.Health[fallen] = 1;
             List<double> scripts = [], drawing = [], calls = [], triangles = [];
             for (int n = 0; n < 60; n++)
             {
@@ -536,7 +542,7 @@ public partial class SpeedTest : Node3D
                 calls.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame));
                 triangles.Add(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame));
             }
-            GD.Print($"HEAVY {part * 2,2} s: {_battle.Match.World.Alive.Count(a => a)} units, scripts {Middle(scripts):F2} ms (most {scripts.Max():F1}), drawing {Middle(drawing):F2} ms, {calls.Average():F0} calls (most {calls.Max():F0}), {triangles.Average() / 1e6:F2} million triangles (most {triangles.Max() / 1e6:F2})");
+            GD.Print($"HEAVY {part * 2,2} s: {_battle.Match.World.Alive.Count(a => a)} units, {_battle.Now.Giants.Count} giants, scripts {Middle(scripts):F2} ms (most {scripts.Max():F1}), drawing {Middle(drawing):F2} ms, {calls.Average():F0} calls (most {calls.Max():F0}), {triangles.Average() / 1e6:F2} million triangles (most {triangles.Max() / 1e6:F2})");
         }
     }
 
