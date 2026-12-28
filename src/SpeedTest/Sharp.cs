@@ -1,6 +1,6 @@
 using TidebreakWars.Rules;
 
-/// <summary>Plays the sharp battles with the pilots of the tests: sharp [id...] [Trick|Plain|Nothing] [sea=Slow] [story] [trace=5] [file=PLAN.json]. trace: where everybody is, every so many seconds.</summary>
+/// <summary>Plays the sharp battles with the pilots of the tests: sharp [id...] [Trick|Plain|Nothing] [sea=Slow] [story] [trace=5] [late=8] [file=PLAN.json]. trace: where everybody is, every so many seconds.</summary>
 internal static class Sharp
 {
     public static void Run(string[] words)
@@ -9,18 +9,19 @@ internal static class Sharp
         if (ways.Length == 0) ways = Enum.GetValues<SharpWay>();
         SeaSpeed? sea = Environment.GetCommandLineArgs().FirstOrDefault(w => w.StartsWith("sea=")) is { } said ? Enum.Parse<SeaSpeed>(said[4..], true) : null;
         int trace = words.FirstOrDefault(w => w.StartsWith("trace=")) is { } each ? int.Parse(each[6..]) : 0;
+        int late = words.FirstOrDefault(w => w.StartsWith("late=")) is { } wait ? int.Parse(wait[5..]) : 0;
         MissionPlan[] plans = [.. MissionPlan.Sharp.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))];
         string[] told = new string[plans.Length * ways.Length];
         // Side by side when nobody wants to read a story.
-        Parallel.For(0, told.Length, new ParallelOptions { MaxDegreeOfParallelism = words.Contains("story") || trace > 0 ? 1 : 3 }, n => told[n] = Play(plans[n / ways.Length], ways[n % ways.Length], sea, words.Contains("story"), trace));
+        Parallel.For(0, told.Length, new ParallelOptions { MaxDegreeOfParallelism = words.Contains("story") || trace > 0 ? 1 : 3 }, n => told[n] = Play(plans[n / ways.Length], ways[n % ways.Length], sea, words.Contains("story"), trace, late));
         foreach (string line in told) Console.WriteLine(line);
     }
 
-    private static string Play(MissionPlan plan, SharpWay way, SeaSpeed? sea, bool story, int trace)
+    private static string Play(MissionPlan plan, SharpWay way, SeaSpeed? sea, bool story, int trace, int late)
     {
         MatchSetup setup = plan.Setup(BotLevel.Medium);
         var match = new Match(sea is { } speed ? setup with { Sea = speed } : setup);
-        var pilot = new SharpPilot(match, way);
+        var pilot = new SharpPilot(match, way, late);
         World world = match.World;
         world.KeepEvents = true;
         string Now() => $"{world.Tick / 1200}:{world.Tick / 20 % 60:00} {world.Map.Clock.Phase(world.Tick)}";
