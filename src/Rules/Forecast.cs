@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.Intrinsics;
 
 namespace TidebreakWars.Rules;
 
@@ -172,7 +173,7 @@ public sealed class Forecast(Match match, Roads roads)
     private const int Beat = 60;                // ticks for each step
     private readonly Map _map = match.World.Map;
     private readonly Group[] _now = new Group[Most * 2];
-    private readonly int[] _x = new int[Most * 2], _y = new int[Most * 2], _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
+    private readonly int[] _x = new int[Most * 2 + 8], _y = new int[Most * 2 + 8], _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
     private readonly bool[] _busy = new bool[Most * 2]; // has an enemy in range
 
     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
@@ -274,10 +275,16 @@ public sealed class Forecast(Match match, Roads roads)
             UnitType type = me.Type;
             int target = -1, best = 0, others = g < split ? split : 0;
             long range = type.Range + 6000, x = me.X, y = me.Y;
-            ReadOnlySpan<int> theirX = _x.AsSpan(others, g < split ? count - split : split), theirY = _y.AsSpan(others, theirX.Length);
-            for (int n = 0; n < theirX.Length; n++)
+            int theirs = g < split ? count - split : split; // never more than Most
+            // Eight at a time: who is in the square around it. Only those are asked for the circle.
+            uint near = 0;
+            Vector256<int> myX = Vector256.Create(me.X), myY = Vector256.Create(me.Y), wide = Vector256.Create((int)range);
+            for (int n = 0; n < theirs; n += 8)
+                near |= Vector256.LessThan(Vector256.Max(Vector256.Abs(myX - Vector256.Create<int>(_x.AsSpan(others + n, 8))), Vector256.Abs(myY - Vector256.Create<int>(_y.AsSpan(others + n, 8)))), wide).ExtractMostSignificantBits() << n;
+            for (near &= (1u << theirs) - 1; near != 0; near &= near - 1)
             {
-                long dx = x - theirX[n], dy = y - theirY[n];
+                int n = BitOperations.TrailingZeroCount(near);
+                long dx = x - _x[others + n], dy = y - _y[others + n];
                 if (dx * dx + dy * dy >= range * range) continue;
                 ref Group you = ref _now[others + n];
                 if (you.Health - _loss[others + n] <= 0) continue;
