@@ -142,8 +142,8 @@ def petals(colours):
 
 PAINT = {
     # Broad leaves
-    "jungle": lambda: leaves(3, "3a5a20", "93b04c", 44, (270, 350), 0.25, odd="b0a94e", share=0.10),
-    "jungle-dark": lambda: leaves(4, "2f5226", "6f9a46", 40, (300, 400), 0.30, odd="8aa654", share=0.08),
+    "jungle": lambda: leaves(3, "34511e", "7d9843", 44, (270, 350), 0.25, odd="b0a94e", share=0.10),
+    "jungle-dark": lambda: leaves(4, "2a4a23", "5f863e", 40, (300, 400), 0.30, odd="8aa654", share=0.08),
     "mangrove": lambda: leaves(5, "41562a", "8f9f52", 60, (200, 270), 0.32, odd="b3a550", share=0.10),
     "oak": lambda: leaves(6, "384f22", "7c9444", 62, (190, 260), 0.36, odd="9c8f44", share=0.08),
     "poplar": lambda: leaves(7, "4c6630", "a3b566", 66, (170, 230), 0.42, odd="c7c884", share=0.10),
@@ -155,7 +155,7 @@ PAINT = {
     "pine": lambda: needles(12, "2c4526", "62823f", brown="7a6636"),
     "larch": lambda: needles(13, "7c4a18", "b97a2b", brown="a04f1e"),
     # Long leaves
-    "coconut": lambda: frond(14, "3f5e24", "9ab452"),
+    "coconut": lambda: frond(14, "3a5722", "88a049"),
     "date": lambda: frond(15, "4c603a", "98a878", 24, .8, rib="a9a27a", tilt=.80),
     "frond-dry": lambda: frond(16, "6b5230", "a98d5a", 15),
     "banana": lambda: frond(17, "4c7228", "a4c456", 26, 1.9, rib="dfe3a0", tilt=.22),
