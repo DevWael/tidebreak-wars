@@ -103,7 +103,9 @@ December 28, 2026: the battle of the speed test, 300 units on Wadden Sea at High
 | Work of the game in a picture | 14.2 to 16.2 ms | 12.5 to 16.7 ms: no difference that can be told from chance |
 | Preparing the drawing | 1.8 to 2.1 ms | 1.8 to 2.1 ms |
 
-240 tanks lost in one moment cost at most 3 to 5 ms of one picture. **Not measured:** the time of a real graphics card, above all for thick smoke that fills the screen and for the shadows of the nuclear light. `--speedtest --heavy` with `--fixed-fps 30` measures the battle again.
+The same battle with two giants, one of which falls: 2,165 to 2,235 drawings instead of 2,016 to 2,145, 2.09 to 2.24 million triangles instead of 1.80 to 2.09, and 14.1 to 16.3 ms of work instead of 12.7 to 15.9.
+
+240 tanks lost in one moment cost at most 3 to 5 ms of one picture. **Not measured:** the time of a real graphics card, above all for thick smoke that fills the screen and for the shadows of the nuclear light. `--speedtest --heavy` with `--fixed-fps 30` measures the battle again, with `--giants` the one with giants.
 
 `PARTS=breaking tools/selftest.sh` breaks all models in all ways and loses 240 tanks in one moment.
 
