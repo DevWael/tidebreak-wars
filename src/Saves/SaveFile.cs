@@ -158,7 +158,7 @@ public static class SaveFile
         if (file.Length < 2 * Sum + 12 || !SHA256.HashData(file.AsSpan(0, file.Length - Sum)).AsSpan().SequenceEqual(file.AsSpan(file.Length - Sum))) return Not(SaveTrouble.Damaged);
         (SaveTrouble trouble, SaveHead? head, byte[] picture) = Front(new MemoryStream(file, false));
         if (trouble != SaveTrouble.None) return Not(trouble);
-        if (head!.Build != build) return Not(SaveTrouble.OtherVersion);
+        if (head!.Build != build || MapFile.IsGone(head.Map)) return Not(SaveTrouble.OtherVersion);
         ReadOnlySpan<byte> sealed_ = file.AsSpan(0, file.Length - 2 * Sum);
         if (!CryptographicOperations.FixedTimeEquals(HMACSHA256.HashData(key, sealed_), file.AsSpan(file.Length - 2 * Sum, Sum))) return Not(SaveTrouble.Foreign);
         try

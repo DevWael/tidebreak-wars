@@ -111,7 +111,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             SavesScreen.Flag(row, SavesScreen.Enemy(facts)?.Country, flag);
             words = Words();
             RecordScreen.Cut(Menu.Words(words, SavesScreen.Sides(facts), 21, Menu.Ink, Look.Strong));
-            RecordScreen.Cut(Menu.Words(words, Shown(head.Map), 18, Soft));
+            RecordScreen.Cut(Menu.Words(words, MapName.Full(head.Map), 18, Soft));
         }
         else
         {
@@ -167,7 +167,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             RecordScreen.Cut(Menu.Heading(into, SavesScreen.Sides(facts), 30)).Name = "Title"; // no text
             if (wrong != "") Wrong();
             Menu.Line(into);
-            Fact("flag", T("Map"), Shown(head.Map));
+            Fact("flag", T("Map"), MapName.Full(head.Map));
             Fact("base", T("Match"), RecordScreen.NameOf(3, head.Mode));
             Fact("person", SavesScreen.Enemies(facts).Length > 1 ? T("Enemies") : T("Enemy"), SavesScreen.Levels(facts));
             Fact("best", T("Result"), Replays.ResultOf(head.Result), Replays.ColourOf(head.Result));

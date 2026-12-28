@@ -149,6 +149,7 @@ public sealed partial class SetupScreen
             Menu.Words(head, _placing == 0 ? T("You") : MatchChoice.NameOf(_placing), 20, Sides.Ink(ShadeOf(_placing)), Look.Strong);
             var map = new TextureRect { Texture = _mapPicture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = new Vector2(300, 300), SizeFlagsVertical = SizeFlags.ExpandFill };
             column.AddChild(map);
+            map.AddChild(_seatsDrawing = new CoastSign { Visible = !CoastWork.IsReady(MatchChoice.Map) });
             map.AddChild(_seats = new MapMarks(_mapPicture, true, start => Change(() => MatchChoice.SetStart(_placing, MatchChoice.StartOf(_placing) == start ? null : start))));
         }
 

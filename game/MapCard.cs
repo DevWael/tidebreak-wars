@@ -30,11 +30,37 @@ public static class MapCard
         return (Of(colour), Of(height), Of(ice));
     }
 
+    // The last three, like the coasts themselves. The menu asks for one from the drawing, and CoastWork makes them beside it.
+    private static readonly System.Threading.Lock _door = new();
+    private static readonly List<(string Id, (Image Colour, Image Height, Image Ice) Card)> _coasts = [];
+
+    public static bool HasCoast(string id) { lock (_door) return _coasts.Any(c => c.Id == id); }
+
+    /// <summary>Makes the pictures of a coast ready to be painted. It takes some seconds the first time, so call it beside the drawing.</summary>
+    public static (Image Colour, Image Height, Image Ice) PrepareCoast(string id)
+    {
+        lock (_door)
+            if (_coasts.FindIndex(c => c.Id == id) is >= 0 and var at)
+            {
+                var known = _coasts[at];
+                _coasts.RemoveAt(at);
+                _coasts.Add(known);
+                return known.Card;
+            }
+        var card = OfCoast(NewCoast.Coast.Of(NewCoast.Coast.NumberOf(id)!.Value));
+        lock (_door)
+        {
+            _coasts.Add((id, card));
+            if (_coasts.Count > 3) _coasts.RemoveAt(0);
+        }
+        return card;
+    }
+
     /// <param name="id">Of the map: see MapFile.All.</param>
     /// <param name="level">Height of the sea in m: 0 at Ebb, 3 at Flood.</param>
     public static Image Paint(string id, float level)
     {
-        if (!_loaded.TryGetValue(id, out var card) && NewCoast.Coast.NumberOf(id) is { } number) card = OfCoast(NewCoast.Coast.Of(number)); // kept there, not here
+        if (!_loaded.TryGetValue(id, out var card) && NewCoast.Coast.NumberOf(id) != null) card = PrepareCoast(id);
         else if (card.Colour == null && !Godot.FileAccess.FileExists($"res://maps/{id}.card")) card = _loaded[id] = PlainLand.Card(id);
         if (card.Colour == null)
         {

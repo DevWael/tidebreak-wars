@@ -173,7 +173,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
         if (plan.Players[0].Side != 0 || plan.Players.Any(p => p.Side > 1) || plan.Players.All(p => p.Side == 0)) return "the player is on side 0, and there is a side 1";
         if (plan.Briefing.Length != 3) return "a briefing has three sentences";
         if (plan.Players.Where((p, n) => n > 0 && !p.Base && p.Country == null && p.Army == null).Any()) return "who has no country needs an army";
-        if (MapFile.All.All(m => m.Title != plan.Map)) return $"there is no map '{plan.Map}'";
+        if (!MapFile.Knows(plan.Map)) return $"there is no map '{plan.Map}'";
         foreach ((string name, int[] at) in plan.Places) if (at.Length != 3) return $"the place '{name}' needs x, y and how far it goes, in m";
         if (plan.Events.Select(e => e.Id).Concat(plan.Goals.Select(g => g.Id)).GroupBy(id => id).FirstOrDefault(g => g.Count() > 1) is { } twice) return $"two events or goals are called '{twice.Key}'";
         MissionGroup[] groups = [.. plan.Groups];

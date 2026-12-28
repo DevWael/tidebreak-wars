@@ -42,8 +42,8 @@ public sealed class WeatherClock
     public readonly int Share;
     private readonly int _first, _every;
 
-    /// <summary>What can come over a map: no snow in the delta, no sand in the fjords. A map that is not named here has fog and rain.</summary>
-    public static WeatherKind[] ClimateOf(string map) => map switch
+    /// <summary>What can come over a map: no snow in the delta, no sand in the fjords. A map that is not named here has fog and rain, and a coast that the game has drawn has that of the map that is like it.</summary>
+    public static WeatherKind[] ClimateOf(string map) => MapFile.Alike(map) switch
     {
         "ember" => [WeatherKind.Rain, WeatherKind.Fog],
         "fjords" or "white-sea" or "estuary" => [WeatherKind.Snow, WeatherKind.Fog, WeatherKind.Rain],

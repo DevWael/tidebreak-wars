@@ -138,6 +138,7 @@ public sealed partial class SetupScreen
             foreach (Node child in node.GetChildren())
             {
                 bool now = inside && !child.IsQueuedForDeletion() || child == part;
+                if (child is LineEdit field) field.FocusMode = now ? FocusModeEnum.All : FocusModeEnum.None;
                 if (child is Button key)
                 {
                     key.FocusMode = now && !key.Disabled ? FocusModeEnum.All : FocusModeEnum.None;
@@ -166,7 +167,14 @@ public sealed partial class SetupScreen
         if (input is InputEventMouseButton { Pressed: true }) _byKeys = false;
         if (input is not InputEventKey { Pressed: true } pressed) return;
         _byKeys = true;
-        if (pressed.PhysicalKeycode == Key.Escape && _window != null)
+        if (pressed.PhysicalKeycode == Key.Escape && _number.HasFocus())
+        {
+            // The number that was there comes back.
+            GetViewport().SetInputAsHandled();
+            WriteNumber();
+            _number.ReleaseFocus();
+        }
+        else if (pressed.PhysicalKeycode == Key.Escape && _window != null)
         {
             GetViewport().SetInputAsHandled();
             if (_list != null) CloseList();

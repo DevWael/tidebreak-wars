@@ -24,7 +24,7 @@ PERSIAN = [0x067E, 0x0686, 0x0698, 0x06A9, 0x06AF, 0x06CC, 0x06C0]
 def used(language):
     """Every letter in the texts and voices of a language, for writings with thousands of them. Run it again when texts change."""
     folder = GAME.parent / "languages"
-    return sorted({ord(c) for f in (folder / f"{language}.json", folder / "voices" / f"{language}.json") if f.exists() for c in f.read_text(encoding="utf8")} | {ord(c) for c in "简体中文，。！？：；、（）《》“”"})
+    return sorted({ord(c) for f in (folder / f"{language}.json", folder / "voices" / f"{language}.json", GAME.parent / "CoastName.cs") if f.exists() for c in f.read_text(encoding="utf8")} | {ord(c) for c in "简体中文，。！？：；、（）《》“”"})
 
 
 FONTS = {

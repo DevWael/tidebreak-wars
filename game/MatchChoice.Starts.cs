@@ -23,7 +23,7 @@ public static partial class MatchChoice
 
     /// <summary>The pairs that one against one can get now.</summary>
     public static (int One, int Other)[] PairsOf(string map, bool bases, bool places) =>
-        !(bases ? Neighbours : Races).TryGetValue(map, out (int One, int Other)[]? pairs) ? [] : bases && places && UnevenWithPlaces.TryGetValue(map, out (int One, int Other)[]? uneven) ? [.. pairs.Except(uneven)] : pairs;
+        NewCoast.Coast.NumberOf(map) != null ? CoastStarts.Pairs(MapFile.PlacesOf(map)) : !(bases ? Neighbours : Races).TryGetValue(map, out (int One, int Other)[]? pairs) ? [] : bases && places && UnevenWithPlaces.TryGetValue(map, out (int One, int Other)[]? uneven) ? [.. pairs.Except(uneven)] : pairs;
 
     /// <summary>The same for a race for vents. Other land decides there: the low vents in the sea, and not the bases.</summary>
     public static readonly Dictionary<string, (int One, int Other)[]> Races = new()
@@ -49,10 +49,12 @@ public static partial class MatchChoice
         ["Ember Island"] = [1, 2, 4, 6, 7, 8], // no text
     };
 
+    private static int[] RowsOf(string map) => NewCoast.Coast.NumberOf(map) != null ? CoastStarts.Rows(MapFile.PlacesOf(map)) : Rows.GetValueOrDefault(map) ?? [];
+
     /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>
     internal static MatchSetup Near(MatchSetup match)
     {
-        int count = match.Players.Length, places = MapFile.Plan(match.Map).Starts.Length;
+        int count = match.Players.Length, places = MapFile.PlacesOf(match.Map);
         if (places == 2 || count is not (2 or 4) || match.Players.Count(p => p.Side == 0) != count / 2 || match.Players.Any(p => p.Side > 1)) return match;
         // Not the dice of the rules: they have their own.
         ulong dice = (match.Seed * 0x9E3779B97F4A7C15UL + 2612) * 0xD6E8FEB86659FD93UL;
@@ -61,7 +63,7 @@ public static partial class MatchChoice
         (int One, int Other)[] pairs = PairsOf(match.Map, match.Mode == MatchMode.Bases, match.Landmarks);
         int[] Four(int first) => [.. Enumerable.Range(0, 4).Select(n => (first - 1 + n) % places + 1)];
         if (match.Players.Any(p => p.Start != null))
-            return Around(match, count == 2 ? [.. pairs.Select(p => new[] { p.One - 1, p.Other - 1 })] : [.. (Rows.GetValueOrDefault(match.Map) ?? []).Select(first => Four(first).Select(n => n - 1).ToArray())]);
+            return Around(match, count == 2 ? [.. pairs.Select(p => new[] { p.One - 1, p.Other - 1 })] : [.. RowsOf(match.Map).Select(first => Four(first).Select(n => n - 1).ToArray())]);
         if (count == 2)
         {
             if (pairs.Length == 0) return match;
@@ -70,7 +72,8 @@ public static partial class MatchChoice
         }
         else
         {
-            if (!Rows.TryGetValue(match.Map, out int[]? firsts) || firsts.Length == 0) return match;
+            int[] firsts = RowsOf(match.Map);
+            if (firsts.Length == 0) return match;
             row = Four(firsts[Throw(firsts.Length)]);
         }
         int half = count / 2;

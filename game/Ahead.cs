@@ -36,6 +36,7 @@ public static class Ahead
     public static void Finish(string map, SeaSpeed sea)
     {
         lock (_door) if (_wanted is not { } one || (one.Map, one.Sea) != (map, sea)) _wanted = null;
+        CoastWork.Stop(); // a coast that is under way is that of the match: it waits for it, and does not draw it twice
         lock (_work) { }
         lock (_door) _wanted = null;
     }
@@ -48,6 +49,9 @@ public static class Ahead
         while (true)
         {
             await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
+            string? first;
+            lock (_door) first = _wanted?.Map;
+            if (first != null && !CoastWork.Want(first, CoastWork.Page.Match)) continue; // while the player presses on, only the last one is drawn
             lock (_work)
             {
                 (string map, SeaSpeed sea, bool race) next;
