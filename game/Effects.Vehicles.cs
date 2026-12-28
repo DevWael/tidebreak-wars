@@ -33,10 +33,10 @@ public partial class Effects
     {
         const float life = 0.62f;
         float speed = reach * 1.6f / (1 - Mathf.Exp(-1.6f * life)), turn = Any(0, 1);
-        for (int n = 0; n < 22; n++)
+        for (int n = 0; n < 30; n++)
         {
-            Vector3 way = new(Mathf.Sin((n + turn) * Mathf.Tau / 22), Any(0, 0.05f), Mathf.Cos((n + turn) * Mathf.Tau / 22));
-            Add(Kind.Fire, place + way * 3, way * speed * (n % 2 == 0 ? Any(0.72f, 0.88f) : Any(0.4f, 0.6f)), 1.5f, 6.4f, life * Any(0.8f, 1.15f), Colors.White, Any(0, 0.12f));
+            Vector3 way = new(Mathf.Sin((n + turn) * Mathf.Tau / 30), Any(0, 0.05f), Mathf.Cos((n + turn) * Mathf.Tau / 30));
+            Add(Kind.Fire, place + way * 3, way * speed * (n % 2 == 0 ? Any(0.72f, 0.88f) : Any(0.4f, 0.6f)), 1.5f, 8.2f, life * Any(0.8f, 1.15f), Colors.White, Any(0, 0.12f));
         }
         Add(Kind.Ring, place, Vector3.Zero, 2, reach * 2.2f, 0.5f, new Color(1.9f, 0.62f, 0.12f, 0.2f), more: 0.35f, brake: 1.8f);
         for (int n = 0; n < 6; n++) Add(Kind.Smoke, place + new Vector3(Mathf.Sin(n * 1.05f), 0.2f, Mathf.Cos(n * 1.05f)) * reach * 0.6f, Vector3.Up * 3 + Around(1), 1.4f, 2, Any(0.8f, 1.4f), Haze with { A = 0.35f }, 0.25f);

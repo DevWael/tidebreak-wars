@@ -71,7 +71,7 @@ public partial class Effects
         for (int n = 0; n < 2; n++)
         {
             Vector3 at = place + (n == 0 ? Vector3.Zero : Around(0.9f));
-            Add(Kind.Star, at, Vector3.Zero, (hard ? 1.7f : 1.1f) * (0.5f + might), 0, 0.08f, Warm * 1.3f, n * 0.07f, more: Any(0, 1.5f));
+            Add(Kind.Star, at, Vector3.Zero, (hard ? 2.2f : 1.6f) * (0.5f + might), 0, 0.08f, Warm * 1.3f, n * 0.07f, more: Any(0, 1.5f));
             Add(Kind.Smoke, at, -way * 2 + Vector3.Up * (hard ? 1 : 3), 0.35f, 1.3f, Any(0.4f, 0.8f), hard ? Soot with { A = 0.5f } : on == Struck.Stone ? Plaster with { A = 0.6f } : DustOf(at), n * 0.07f, brake: 2.6f);
         }
         if (hard) for (int n = 0; n < Some(4); n++) Add(Kind.Spark, place, -way * Any(2, 7) + Around(5) + Vector3.Up * 3, 0.07f, 0, Any(0.2f, 0.4f), Ember);
@@ -228,8 +228,8 @@ public partial class Effects
             Vector3 to = Around(1).Normalized() * Any(1.6f, 3) * might;
             Add(Kind.Bolt, place, to, 0.5f * might, 0, 0.13f, dress.Shot * 0.7f, n * 0.05f);
         }
-        Add(Kind.Light, place, Vector3.Zero, 1.6f * might, 0, 0.9f, on is Struck.Steel or Struck.Air ? new Color(1.6f, 0.6f, 0.15f) : dress.Shot * 0.6f, 0.12f);
-        if (on is Struck.Steel or Struck.Air) Add(Kind.Smoke, place, Vector3.Up * 2, 0.5f, 1.2f, 0.9f, Haze with { A = 0.35f }, 0.15f);
+        Add(Kind.Light, place, Vector3.Zero, 2.5f * might, 0, 1.1f, on is Struck.Steel or Struck.Air ? new Color(1.6f, 0.6f, 0.15f) : dress.Shot * 0.6f, 0.12f);
+        if (on is Struck.Steel or Struck.Air) Add(Kind.Smoke, place, Vector3.Up * 2.4f, 0.7f * might, 1.7f * might, 1.4f, Haze with { A = 0.5f }, 0.12f);
         else for (int n = 0; n < Some(3); n++) Add(Kind.Smoke, place, Vector3.Up * Any(3, 7) + Around(1.6f), 0.5f * might, 1.5f * might, Any(0.6f, 1.1f), on == Struck.Stone ? Plaster with { A = 0.5f } : DustOf(place) with { A = 0.5f }, brake: 3);
     }
 }
