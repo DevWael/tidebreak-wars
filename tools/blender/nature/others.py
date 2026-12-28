@@ -50,13 +50,9 @@ def conifer(seed, level, tile, bark, high, wide, tiers, boughs, size, start=0.12
             mine = long_ * (1 + dice.uniform(-ragged, ragged) * 1.6)
             slope = -hang * (1.15 - 0.9 * t) + dice.uniform(-.12, .12) + (0.9 if n == count - 1 else 0)
             sky, luck = 0.62 + 0.36 * t + 0.04 * dice.random(), dice.random()
-            if level == 0:
-                # A bough is a comb of twigs that hangs over at its tip.
-                frond(plant, 0, axis(t) + out * mine * 0.06, turn, slope + 0.30, mine, max(mine * 0.62, size * 0.55), 0.55, tile, sky, luck, 1.0, teeth, lift=0.30, sway=0.45, tip=0.0, belly=0.36, light=0.45)
-            else:
-                way = unit(out + UP * slope)
-                foot = axis(t) + out * mine * 0.10
-                plant.spray(foot, foot + way * mine, unit(UP - way * (way @ UP)), max(mine * 0.72, size * 0.5), tile, unit(0.62 * out + 0.72 * UP), sky, 1, luck, 1.0, outline, bend=0.18, sway=0.45)
+            # A bough is a comb of twigs that hangs over at its tip. Farther away it has fewer and broader twigs.
+            broad = 1 if level == 0 else 1.12
+            frond(plant, 0, axis(t) + out * mine * 0.06, turn, slope + 0.30, mine, broad * max(mine * 0.62, size * 0.55), 0.55, tile, sky, luck, 1.0, teeth if level == 0 else 5, lift=0.30, sway=0.45, tip=0.0, belly=0.36, light=0.45)
     return plant
 
 
