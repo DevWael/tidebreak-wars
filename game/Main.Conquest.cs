@@ -1,0 +1,48 @@
+using TidebreakWars.Conquest;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// The war for the coast: from the first screen to the map, into a match, and back.
+public partial class Main
+{
+    /// <summary>The map. Without a war one begins there.</summary>
+    internal CoastScreen ShowCoast()
+    {
+        EndBattle();
+        MatchChoice.Load();
+        _music.Set(Music.Mood.Menu);
+        var screen = new CoastScreen(Conquests.Current);
+        screen.Closed += ShowHome;
+        screen.Changed += () => ShowCoast();
+        screen.Fight += Fight;
+        screen.Triumph += () => _music.Set(Music.Mood.Won);
+        Show(screen); // Esc closes a panel of the map first: it listens itself
+        if (Conquests.Current is { Over: false } war && war.Powers.Length > 1) Task.Run(() => Landscape.Of(war.Fight is { } fight ? Coast.Regions[fight.Region].Map : MatchChoice.FirstMap));
+        return screen;
+    }
+
+    /// <summary>Goes on with the match of this round, or begins it.</summary>
+    private void Fight(War war)
+    {
+        if (Conquests.SaveOf(war) is { } file) LoadSaved(file, _ => LoadMatch(SetupOf(war)));
+        else LoadMatch(SetupOf(war));
+    }
+
+    /// <summary>For development pictures: a war of some rounds, always the same one.</summary>
+    private void PreviewCoast(string name)
+    {
+        if (name == "coast-new") { Conquests.Set(null); ShowCoast(); return; }
+        War war = CoastSample.After(name == "coast-end" ? 60 : 5, name is "coast-defend");
+        if (name != "coast-news") war.News.Clear();
+        if (name == "coast-continue") war.Choose(CoastSample.Best(war));
+        Conquests.Set(war);
+        CoastScreen screen = ShowCoast();
+        if (name == "coast-attack") screen.Choose(CoastSample.Best(war));
+        if (name == "coast-defend") screen.Choose(war.Threat!.To);
+        if (name == "coast-end") screen.Hurry();
+    }
+
+    /// <summary>The bases stand near each other, as in every match of two.</summary>
+    internal static MatchSetup SetupOf(War war) => MatchChoice.Near(war.Setup());
+}

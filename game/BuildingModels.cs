@@ -73,13 +73,15 @@ public partial class BuildingModels : Node3D
     private double _clock;
 
     private readonly Landscape? _land;
+    private readonly bool _wide; // on the coast of the conquest, which is larger than the usual field
 
-    public BuildingModels(int capacity = 200, Landscape? land = null)
+    public BuildingModels(int capacity = 200, Landscape? land = null, string[]? only = null)
     {
-        _land = land;
+        (_land, _wide) = (land, only != null);
         for (int m = 0; m < Models.Length; m++)
         {
             Model model = Models[m];
+            if (only?.Contains(model.File) == false) continue;
             _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
             paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
@@ -105,7 +107,7 @@ public partial class BuildingModels : Node3D
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
     {
         var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)) });
         return group;
     }
 
@@ -199,8 +201,8 @@ public partial class BuildingModels : Node3D
 
     public void End()
     {
-        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
-        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
+        for (int n = 0; n < _groups.Length; n++) if (_groups[n] is { } group) group.VisibleInstanceCount = _next[n]; // some may be left out: see the constructor
+        for (int n = 0; n < _shadows.Length; n++) if (_shadows[n] is { } shadow) shadow.VisibleInstanceCount = _nextShadow[n];
         (_legs.VisibleInstanceCount, _decks.VisibleInstanceCount, _floats.VisibleInstanceCount) = (_nextLeg, _nextDeck, _nextFloat);
     }
 

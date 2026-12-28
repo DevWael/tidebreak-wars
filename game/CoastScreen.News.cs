@@ -1,0 +1,195 @@
+using Godot;
+using TidebreakWars.Commanders;
+using TidebreakWars.Conquest;
+
+namespace TidebreakWars.Game;
+
+// What has happened, played on the map: first what the player has done, then the others. And the end of a war: the whole story
+// once more in a few seconds.
+public sealed partial class CoastScreen
+{
+    /// <summary>A step of the play: what it does when it begins, and how long it takes.</summary>
+    private readonly record struct Beat(double Long, Action Do);
+
+    private Queue<Beat>? _news;
+    private double _wait;
+    private readonly List<(CoastView.Arrow Arrow, double Born, double Dies)> _arrows = [];
+    private double _time;
+
+    private void Add(double takes, Action what) => _news!.Enqueue(new Beat(takes, what));
+
+    private void PlayNews()
+    {
+        _news = new Queue<Beat>();
+        // The map as it was before: the last changes are taken back.
+        int[] before = [.. _war.Posts.Select(p => p.Owner)];
+        foreach (Change change in Enumerable.Reverse(_war.Story).TakeWhile(c => c.Round == _war.Round - 1)) before[change.Region] = change.From;
+        for (int n = 0; n < before.Length; n++) if (before[n] != _view.OwnerOf(n)) _view.Flip(n, before[n], 1, false);
+        _view.Dark = CoastView.DarkOf(War.HourOf(_war.Round - 1));
+        _view.Look(null, 0, true);
+        Add(0.7, () => { });
+        bool grew = false;
+        foreach (Move move in _war.News)
+        {
+            int region = move.Region, power = move.Power;
+            switch (move.Kind)
+            {
+                case MoveKind.Took:
+                    bool own = power == War.Player || move.Other == War.Player;
+                    Add(own ? 0.75 : 0.55, () => { _view.Look(region, 0, near: own ? 0.72f : 0.86f); Shoot(move.From, region, power, own ? 2.2 : 1.6); });
+                    Add(own ? 0.55 : 0.4, () => Hit(region, own ? 9 : 5));
+                    Add(own ? 1.7 : 0.95, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound(power == War.Player ? "taken" : own ? "alert" : "capture0", power == War.Player ? 0 : -5); if (power == War.Player) _view.Celebrate(region, Sides.Colour(power), 5); }); // no text
+                    break;
+                case MoveKind.Follows:
+                    Add(0.65, () => { _view.Flip(region, power, _war.Posts[region].Army); Sound("capture0", -2, 1.12f); if (power == War.Player) _view.Celebrate(region, Sides.Colour(power), 2); }); // no text
+                    break;
+                case MoveKind.Held:
+                    Add(0.6, () => { _view.Look(region, 0, near: 0.86f); Shoot(move.From, region, move.Other, 1.3); });
+                    Add(0.8, () => { Hit(region, 4); Sound("hit1", -4); }); // no text
+                    break;
+                case MoveKind.Grew when !grew:
+                    grew = true;
+                    Add(0.45, () => { _view.Look(null, 0); foreach (Region r in Coast.Regions) if (_view.OwnerOf(r.Number) == _war.Posts[r.Number].Owner) _view.SetArmy(r.Number, Math.Max(_view.ArmyOf(r.Number), _war.Posts[r.Number].Army)); });
+                    break;
+                case MoveKind.Fell:
+                    Add(2.6, () => { _view.Look(region, 0, near: 0.8f); Herald(move.Other); });
+                    break;
+                case MoveKind.Threat:
+                    Add(1.0, () => { _view.Look(region, 0, near: 0.86f); _threat = _view.Point(move.From, region, Sides.Colour(power)); _arrows.Add((_threat, _time, double.MaxValue)); Sound("alarm", -9); }); // no text
+                    break;
+            }
+        }
+        Add(0.9, () => { _view.Look(null, 0); _view.Dark = CoastView.DarkOf(_war.Hour); _view.FollowStorms(); ShowRound(_war.Over ? _war.Round - 1 : _war.Round); });
+        LightUp();
+    }
+
+    private void Shoot(int from, int to, int power, double stays) { if (from >= 0) _arrows.Add((_view.Point(from, to, Sides.Colour(power)), _time, _time + stays)); Sound("move", -6); } // no text
+
+    private void Hit(int region, int hard)
+    {
+        _view.Strike(region, hard);
+        _view.Shake(0.035f * hard);
+        Sound($"explode{region % 5}", hard > 6 ? 1 : -5); // no text
+        if (hard > 6) Sound($"blast{region % 4}", -2); // no text
+    }
+
+    /// <summary>Everything that is left happens at once.</summary>
+    internal void Hurry()
+    {
+        if (_news == null) return;
+        _herald?.QueueFree();
+        _herald = null;
+        if (_ending) { while (_news.TryDequeue(out Beat beat)) beat.Do(); EndNews(); return; }
+        _news.Clear();
+        foreach (Region region in Coast.Regions) if (_view.OwnerOf(region.Number) != _war.Posts[region.Number].Owner) _view.Flip(region.Number, _war.Posts[region.Number].Owner, _war.Posts[region.Number].Army, false);
+        _view.Dark = CoastView.DarkOf(_war.Hour);
+        _view.FollowStorms();
+        ShowRound(_war.Over ? _war.Round - 1 : _war.Round);
+        EndNews();
+    }
+
+    private void EndNews()
+    {
+        _news = null;
+        foreach ((CoastView.Arrow arrow, _, _) in _arrows) if (arrow != _threat) arrow.QueueFree();
+        _arrows.Clear();
+        if (_ending) { ShowStory(); return; }
+        _war.News.Clear();
+        Conquests.Keep();
+        Rest();
+    }
+
+    public override void _Process(double delta)
+    {
+        _time += delta;
+        for (int n = _arrows.Count - 1; n >= 0; n--)
+        {
+            (CoastView.Arrow arrow, double born, double dies) = _arrows[n];
+            arrow.Grown = (float)Math.Min(1.01, (_time - born) / 0.45);
+            arrow.Strength = (float)Math.Clamp((dies - _time) / 0.4, 0, 1);
+            if (_time < dies) continue;
+            arrow.QueueFree();
+            _arrows.RemoveAt(n);
+        }
+        if (_news == null || (_wait -= delta) > 0) return;
+        if (!_news.TryDequeue(out Beat next)) { EndNews(); return; }
+        next.Do();
+        _wait = next.Long;
+    }
+
+    // ---- Somebody has fallen ----
+
+    private Control? _herald;
+
+    private void Herald(int power)
+    {
+        _herald?.QueueFree();
+        Nation nation = Nation.Find(_war.Powers[power].Country)!;
+        var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
+        centre.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        centre.OffsetTop = 112;
+        _panels.AddChild(_herald = centre);
+        HBoxContainer row = Menu.Row(Menu.Panel(centre, sides: 30, above: 16), 20);
+        row.AddChild(new CommanderFace(nation) { CustomMinimumSize = new Vector2(92, 104) });
+        VBoxContainer words = Menu.Column(row, 0);
+        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Heading(words, T(Commander.Of(nation.Id)!.Name), 40, Sides.Ink(Sides.Colour(power)));
+        Menu.Heading(words, T("Out of the war"), 26, Menu.Gold);
+        Sound("drums0", -3); // no text
+        Control shown = centre;
+        shown.Modulate = Colors.Transparent;
+        Tween tween = shown.CreateTween();
+        tween.TweenProperty(shown, "modulate", Colors.White, 0.25); // no text
+        tween.TweenInterval(2.0);
+        tween.TweenProperty(shown, "modulate", Colors.Transparent, 0.3); // no text
+        tween.TweenCallback(Callable.From(() => { if (_herald == shown) _herald = null; shown.QueueFree(); }));
+    }
+
+    // ---- The end ----
+
+    private bool _ending;
+
+    /// <summary>The whole war once more: from the first day to the last, a region at a time.</summary>
+    private void ShowEnd()
+    {
+        _ending = true;
+        Clear();
+        _threat?.QueueFree();
+        _threat = null;
+        int[] first = [.. _war.Posts.Select(p => p.Owner)];
+        foreach (Change change in Enumerable.Reverse(_war.Story)) first[change.Region] = change.From;
+        _news = new Queue<Beat>();
+        _view.Look(null, 0);
+        Add(0.9, () => { for (int n = 0; n < first.Length; n++) { _view.Flip(n, first[n], 0, false); } ShowRound(1); _view.Dark = 0; });
+        double each = Math.Clamp(9.0 / Math.Max(1, _war.Story.Count), 0.16, 0.5);
+        foreach (Change change in _war.Story)
+            Add(each, () => { ShowRound(change.Round); _view.Dark = CoastView.DarkOf(War.HourOf(change.Round)) * 0.6f; _view.Flip(change.Region, change.To, 0); Sound("capture0", -8, 0.9f + 0.03f * change.Round); }); // no text
+        Add(0.8, () => { _view.Dark = 1; });
+        Add(0.6, () => { Triumph?.Invoke(); foreach (Region region in Coast.Regions) _view.Celebrate(region.Number, Sides.Colour(War.Player), 7); });
+        LightUp();
+    }
+
+    private void ShowStory()
+    {
+        VBoxContainer body = Side(520);
+        Menu.Heading(body, T("The coast is yours"), 44, Menu.Gold);
+        Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
+        Menu.Line(body);
+        foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell))
+        {
+            Force force = _war.Powers[power];
+            Nation nation = Nation.Find(force.Country)!;
+            HBoxContainer line = Menu.Row(body, 14);
+            line.AddChild(new CommanderFace(nation) { CustomMinimumSize = new Vector2(62, 70) });
+            VBoxContainer words = Menu.Column(line, 0, true);
+            words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            Menu.Words(words, T(Commander.Of(nation.Id)!.Name), 23, Sides.Ink(Sides.Colour(power)), Look.Strong);
+            Menu.Words(words, Menu.Facts(T($"Round {force.Fell}"), force.FellTo == War.Player ? T("Beaten by you") : T($"Beaten by {Commander.Of(_war.Powers[force.FellTo].Country)!.Name}")), 19, Menu.Quiet);
+        }
+        HBoxContainer foot = Menu.Row(body, 12);
+        foot.CustomMinimumSize = new Vector2(0, 76);
+        Button go = Menu.Key(foot, T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }, 0, 70, Menu.Kind.Main, 32, "again");
+        (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill);
+        _view.Look(null, Language.Rtl ? -0.2f : 0.2f);
+    }
+}

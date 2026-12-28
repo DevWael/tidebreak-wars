@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Conquest;
 
 /// <summary>One of those who fight for the coast. The first is the player.</summary>
-public sealed class Power
+public sealed class Force
 {
     public string Country { get; set; } = "";
     public int Colour { get; set; }
@@ -69,7 +69,7 @@ public sealed partial class War
     public int FirstSkill { get; set; }
     public int Wins { get; set; }
     public int Losses { get; set; }
-    public Power[] Powers { get; set; } = [];
+    public Force[] Powers { get; set; } = [];
     public Post[] Posts { get; set; } = [];
     /// <summary>Regions with bad weather.</summary>
     public int[] Storms { get; set; } = [];
@@ -157,7 +157,7 @@ public sealed partial class War
     {
         Fight fight = Fight ?? throw new InvalidOperationException("nobody has chosen a fight");
         Region region = Regions[fight.Region];
-        Power own = Powers[Player], enemy = Powers[fight.Enemy];
+        Force own = Powers[Player], enemy = Powers[fight.Enemy];
         ulong dice = Seed * 0x9E3779B97F4A7C15UL + (ulong)Round;
         return new MatchSetup(Mix(ref dice) >> 1,
             [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight))],
@@ -181,7 +181,7 @@ public sealed partial class War
         if (Fight is not { } fight) return [];
         var moves = new List<Move>();
         int[] along = won ? FallAlong(fight.Region) : [];
-        Power enemy = Powers[fight.Enemy];
+        Force enemy = Powers[fight.Enemy];
         if (won) Wins++; else Losses++;
         // Up a little after a win, down more after a loss: whoever is in trouble soon has it easier.
         Skill = Math.Clamp(Skill + (won ? 16 : -45), Math.Max(LeastSkill, FirstSkill - 150), Math.Min(300, FirstSkill + 130));
@@ -305,7 +305,7 @@ public sealed partial class War
         List<Country> others = [.. Country.All.Where(c => c.Union != own.Union)], friends = [.. Country.All.Where(c => c.Union == own.Union && c.Id != own.Id)];
         var free = new Queue<int>(Enumerable.Range(0, World.MostPlayers).Where(c => c != colour));
         Country Draw(List<Country> from) { Country drawn = from[war.Throw(from.Count)]; from.Remove(drawn); return drawn; }
-        war.Powers = [new Power { Country = own.Id, Colour = colour }, .. Enumerable.Range(0, enemies).Select(n => new Power { Country = Draw(n is 1 or 3 ? friends : others).Id, Colour = free.Dequeue() })];
+        war.Powers = [new Force { Country = own.Id, Colour = colour }, .. Enumerable.Range(0, enemies).Select(n => new Force { Country = Draw(n is 1 or 3 ? friends : others).Id, Colour = free.Dequeue() })];
 
         // Everybody begins somewhere far from the others, and they take turns until the coast is dealt out. The player has two regions.
         int[] owner = [.. Regions.Select(_ => -1)], far = [.. Regions.Select(_ => 99)];

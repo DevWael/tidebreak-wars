@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Conquest;
 using TidebreakWars.Record;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
@@ -8,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: play, or play the same match as last time, and what else there is.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Changed, Saves, Replays, Missions, Play, Again, Help, Record, Options, Credits, Quit, Calendar;
+    public event Action? Changed, Saves, Replays, Missions, Conquest, Play, Again, Help, Record, Options, Credits, Quit, Calendar;
     /// <summary>The day that the card shows, also when it is past midnight by now.</summary>
     public event Action<Daily>? Today;
     /// <summary>The file of the newest save.</summary>
@@ -50,6 +51,7 @@ public sealed partial class HomeScreen : Control
         }
         Entry(left, T("PLAY"), "", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 34 : 25, newest == null ? 82 : 62);
         Entry(left, T("MISSIONS"), Campaign.Next is var mission && Campaign.Won(mission) == null ? Menu.Facts(Campaign.NameOf(mission.Campaign), T(mission.Title)) : "", () => Missions?.Invoke(), Menu.Kind.Plain, 25, 62);
+        Entry(left, T("CONQUEST"), Conquests.Current is { Over: false } war ? Menu.Facts(T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : "", () => Conquest?.Invoke(), Menu.Kind.Plain, 25, 62);
         Nation own = Nation.Find(MatchChoice.Country)!;
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 25, 62);
