@@ -1,4 +1,5 @@
 using TidebreakWars.NewCoast;
+using TidebreakWars.Together;
 using Xunit;
 
 namespace TidebreakWars.Rules.Tests;
@@ -6,7 +7,7 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>A coast that a player has drawn: its word carries all of it, the same drawing gives the same land for ever, and whatever is drawn can be played.</summary>
 public class OwnCoastTests
 {
-    private static Drawing Sample(string name) => OwnSamples.All.First(d => d.Name == name);
+    internal static Drawing Sample(string name) => OwnSamples.All.First(d => d.Name == name);
 
     // If this fails, a drawing that somebody has saved or sent to a friend gives another land. Then OwnCoast.Version has to go up by one, and only then these change.
     [Theory]
@@ -158,6 +159,21 @@ public class OwnCoastTests
         Assert.Equal((torn.Wide, torn.Climate, torn.Luck, torn.Name, torn.Count), (better.Wide, better.Climate, better.Luck, better.Name, better.Count));
     }
 
+    // Little land around a start: it is moved, and when that does not help it gets land. Places that somebody has chosen where nobody can play go, and the game looks for others.
+    [Theory]
+    [InlineData("Fjords", false)]
+    [InlineData("Scribble", false)]
+    [InlineData("Ten strokes", true)]
+    public void Repair_does_not_give_up_early(string name, bool close)
+    {
+        Drawing d = Sample(name);
+        if (close) d = d with { Starts = [new(100, 100), new(122, 100), new(100, 122), new(122, 122)] };
+        Assert.NotEmpty(new Coast(d).Marks);
+        Drawing better = Coast.RepairAll(d);
+        Assert.Empty(new Coast(better).Marks);
+        Assert.True(d.Count == better.Count && d.Strokes.Zip(better.Strokes).All(s => s.First.Same(s.Second)));
+    }
+
     [Fact]
     public void Strokes_that_nobody_sees_go_and_the_picture_stays()
     {
@@ -193,14 +209,14 @@ public class OwnCoastTests
         Assert.Equal(3, steps);
     }
 
-    // A drawing with two hundred strokes has about 2000 letters: longer than anything else that a table says.
+    // A drawing with two hundred strokes has about 2000 letters: more than one letter of the network carries.
     [Fact]
     public void A_long_drawing_comes_to_the_friends_at_a_table()
     {
         var dice = new Random(3);
         var long_ = new Drawing { Name = "Ærø", Strokes = [.. Enumerable.Range(0, 200).Select(_ => new Stroke((Brush)dice.Next(5), dice.Next(6), Fair.None, [.. Enumerable.Range(0, 5).Select(_ => new Peg(dice.Next(200), dice.Next(200)))]))] };
         string title = OwnCoast.TitleOf(long_);
-        Assert.InRange(title.Length, 1500, OwnCoast.LongestTitle);
+        Assert.InRange(title.Length, 1500, Code.Longest);
         long now = 0;
         var village = new TidebreakWars.Together.Village();
         TidebreakWars.Together.ICarrier house = village.House();
@@ -216,6 +232,97 @@ public class OwnCoastTests
         Wait(500);
         Assert.Equal("land", host.Table.Missing); // the two have made different land of it
         Assert.Equal(("Ærø", "Own Coast", "Storm Coast"), (OwnCoast.Short(title), OwnCoast.Short(OwnCoast.TitleOf(new Drawing())), OwnCoast.Short("Storm Coast")));
+    }
+
+    [Fact]
+    public void A_table_only_names_the_drawing_and_whoever_has_another_one_refuses()
+    {
+        string title = OwnCoast.TitleOf(Sample("Ten strokes")), other = OwnCoast.TitleOf(Sample("River")), card = OwnCoast.Card(title);
+        Assert.True(card.Length < 30 && OwnCoast.Of(card) == null && !MapFile.Knows(card) && OwnCoast.Card(card) == card, card);
+        Assert.Equal("Storm Coast", OwnCoast.Card("Storm Coast"));
+        byte[] table = new Together.Parcel().Put(TogetherTest.Villages.Table(2, 0, title)).Written.ToArray();
+        Assert.True(table.Length < 200, $"{table.Length} bytes");
+        string? Read(string? has) { try { var from = new Together.Unpacking(table); return Post.ReadTable(ref from, has).Frame.Map; } catch (BadParcelException) { return null; } }
+        Assert.Equal((title, null, null), (Read(title), Read(other), Read(null)));
+    }
+
+    [Fact]
+    public void A_drawing_that_is_too_long_or_broken_is_refused()
+    {
+        string word = OwnCoast.CodeOf(OwnCoast.TitleOf(Sample("Ten strokes")));
+        string? Read(string sent)
+        {
+            var from = new Together.Unpacking(new Together.Parcel().Text(sent).Written);
+            try { string title = Post.ReadDrawing(ref from); from.End(); return title; } catch (BadParcelException) { return null; }
+        }
+        Assert.Equal(OwnCoast.TitleOf(word), Read(word));
+        foreach (string bad in (string[])["", " ", word[..^1], word + "0", word + "\n", "é" + word[1..], new string('A', Code.Longest), new string('A', Code.Longest + 1), word + new string('0', 60_000)]) Assert.Null(Read(bad));
+        var dice = new Random(5);
+        int kept = 0;
+        for (int n = 0; n < 2000; n++)
+        {
+            char[] letters = word.ToCharArray();
+            letters[dice.Next(letters.Length)] = (char)dice.Next(33, 127);
+            if (Read(new string(letters)) is { } title && title != OwnCoast.TitleOf(word)) kept++;
+        }
+        Assert.InRange(kept, 0, 40); // a check sum of the word finds nearly all
+    }
+
+    // The drawing goes once to everybody, also to one who comes to the table later, although the host changes the table again and again.
+    [Fact]
+    public void A_drawing_goes_once_on_every_way()
+    {
+        var dice = new Random(3);
+        string title = OwnCoast.TitleOf(new Drawing { Name = "سمرة", Strokes = [.. Enumerable.Range(0, 200).Select(_ => new Stroke((Brush)dice.Next(5), dice.Next(6), Fair.None, [.. Enumerable.Range(0, 5).Select(_ => new Peg(dice.Next(200), dice.Next(200)))]))] });
+        long now = 0;
+        var village = new Together.Village();
+        var house = new Counting(village.House());
+        using var host = Together.Session.Host(house, Together.Passport.New("Host"), TogetherTest.Villages.Table(3, 0, "Storm Coast"), clock: () => now, rules: 1);
+        Together.Session Guest(string name) => Together.Session.Join(village.House(), new(System.Net.IPAddress.Loopback, house.Port), Together.Passport.New(name), clock: () => now, rules: 1);
+        using var first = Guest("First");
+        List<Together.Session> all = [host, first];
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; foreach (var one in all) one.Look(); } }
+        Wait(1000);
+        long before = house.Bytes;
+        host.SetFrame(host.Table!.Frame with { Map = title });
+        Wait(500);
+        Assert.Equal((title, title), (host.Table.Frame.Map, first.Table!.Frame.Map));
+        Assert.InRange(house.Bytes - before, title.Length, title.Length + 1500);
+        before = house.Bytes;
+        for (int n = 0; n < 20; n++) { host.SetFrame(host.Table.Frame with { StartMoney = 1000 + n }); Wait(200); }
+        Assert.InRange(house.Bytes - before, 20 * 100, 20 * 400);
+        using var late = Guest("Late");
+        all.Add(late);
+        Wait(1000);
+        Assert.Equal((title, 1019), (late.Table!.Frame.Map, late.Table.Frame.StartMoney));
+        host.SetFrame(host.Table.Frame with { Map = "Storm Coast" });
+        Wait(300);
+        host.SetFrame(host.Table.Frame with { Map = OwnCoast.TitleOf(Sample("River")) });
+        Wait(500);
+        foreach (var one in all) Assert.Equal(OwnCoast.TitleOf(Sample("River")), one.Table!.Frame.Map);
+    }
+
+    private sealed class Counting(Together.ICarrier inner) : Together.ICarrier
+    {
+        public long Bytes;
+        public int Port => inner.Port;
+        public void Send(System.Net.IPEndPoint to, ReadOnlySpan<byte> letter) { Bytes += letter.Length; inner.Send(to, letter); }
+        public int Receive(Span<byte> letter, out System.Net.IPEndPoint from) => inner.Receive(letter, out from);
+        public void Dispose() => inner.Dispose();
+    }
+
+    // Letters are lost, late and come twice; somebody comes back in a new program, which knows nothing of the drawing; and the host leaves, so another one has to have it.
+    [Theory]
+    [InlineData("")]
+    [InlineData("-1:loads=2;-2:leave=2;200:back=2")]
+    [InlineData("300:crash=1;700:back=1;1100:leave=0")]
+    [InlineData("-1:loads=1;-2:leave=0")]
+    [InlineData("300:leave=0;700:leave=2;900:back=2")]
+    [InlineData("300:cheat=1;900:cut=2;910:mend=2")]
+    public void Three_persons_on_a_drawn_coast_agree_to_the_end(string story)
+    {
+        string told = TogetherTest.Villages.Play(3, 0, 1400, 21, OwnCoast.TitleOf(Sample("Ten strokes")), new Weather(40, 30, 80, 30), 4, story);
+        Assert.StartsWith("ok", told);
     }
 
     [Fact]

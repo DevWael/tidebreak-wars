@@ -14,10 +14,18 @@ public static class OwnCoast
     public static string TitleOf(string code) => Name + code;
     /// <summary>What <see cref="Short"/> says of a drawing without a name.</summary>
     public const string Nameless = "Own Coast"; // no text
-    /// <summary>The longest title, in letters: what a match together has to be able to send.</summary>
-    public const int LongestTitle = Code.Longest + 10;
     /// <summary>For where there is no room for a drawing: its name, or "Own Coast". Other titles stay.</summary>
     public static string Short(string title) => !IsTitle(title) ? title : Of(title) is { Name.Length: > 0 } drawing ? drawing.Name : Nameless;
+
+    private const string Marked = Name + "#";
+    /// <summary>
+    /// What stands for the title at the table of a match together: a print of the drawing. The drawing itself comes once, before it, and brings the name. A card
+    /// cannot be read as a drawing. Other titles stay.
+    /// </summary>
+    public static string Card(string title) => !IsTitle(title) || title.StartsWith(Marked, StringComparison.Ordinal) ? title
+        : $"{Marked}{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(CodeOf(title))), 0, 8)}";
+    /// <summary>The title that a card stands for, when it is the one of this drawing, or null.</summary>
+    public static string? Behind(string card, string? title) => title != null && card.StartsWith(Marked, StringComparison.Ordinal) && Card(title) == card ? title : null;
     public static bool IsTitle(string? title) => title?.StartsWith(Name, StringComparison.Ordinal) == true;
     /// <summary>The word in a title.</summary>
     public static string CodeOf(string title) => title[Name.Length..];

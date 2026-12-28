@@ -88,16 +88,19 @@ A computer stood in for the player (December 26, 2026, slow sea, places to captu
 
 ### With several people
 
-Computers stood in for the persons, all of the level of the waves (December 28, 2026, Storm Coast, slow sea, places on). One number is one match, so a wave or two more or less mean nothing. Easy with three and four was only played with larger waves than now, where they held 24 and 23.
+Computers stood in for the persons, all of the level of the waves (December 28, 2026, Storm Coast, slow sea, places on). One number is one match, so a wave or two more or less mean nothing.
 
 | Waves survived | Two | Three | Four |
 | --- | --- | --- | --- |
-| Easy | 29, 26 | over 24 | over 23 |
+| Easy | 29, 26 | 24 | 26 |
 | Medium | 27, 27, 25 | 24 | 21, 22 |
 | Hard | 21, 21, 19 | 17, 19 | 18, 18 |
 | Admiral | 11, 12, 14 | 12 | 9 |
+| Medium, Great Delta | 24 | – | 26 |
+| Hard, Great Delta | 17 | – | 18 |
 
 - **So four are not easier than two,** and on Admiral harder. Persons who share the sides should do better than computers, who hardly help each other.
+- **Great Delta is like Storm Coast:** every number there is at most four waves away from those of the same level.
 - **Larger waves for three and four** (26/8 and 35/8 instead of 23/8 and 29/8) were too much: four computers held 14 on Hard.
 - **Friends fall and come back** from about wave 12 on, on Admiral from wave 5. In most matches at least one was saved with a base vehicle.
 - **To plan a wave and to start it is long work** (0.2 to 1 s in one tick with three and four). Each part of the wave has a tick of its own for it now, so it starts up to a third of a second later, and nobody sees a stop.
