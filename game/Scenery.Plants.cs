@@ -13,6 +13,7 @@ public partial class Scenery
     private const int Levels = 3;
     /// <summary>Where the levels of detail of plants change, in m from the camera. Before that a level turns into the next one bit by bit.</summary>
     private static readonly float[] Turns = [115, 300];
+    private const int Crowded = 700; // trees in three by three pieces: from there on the coarsest shape comes sooner
     private const float Turning = 0.72f; // of that distance: where it begins
 
     /// <summary>A kind of plant: how high it is at size 1 in m, and in how many shapes it comes.</summary>
@@ -41,6 +42,8 @@ public partial class Scenery
     private void BuildPlants()
     {
         if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
+        else WashAshore();
+        Turns[1] = Fullness(_grown.Where(g => !Flora.IsLow(g.Key.Kind)).Select(g => (g.Key.X, g.Key.Z, g.Value.Count))) > Crowded ? 212 : 300;
         foreach (var ((name, shape, small, _, _), list) in _grown.OrderBy(g => g.Key))
         {
             Kind kind = Of(name);
@@ -57,7 +60,7 @@ public partial class Scenery
                 trees[n] = new Tree { Where = where, Shade = shade, Warm = warm, High = Flora.IsLow(name) ? 0 : kind.High * where.Basis.Y.Length() };
                 Root(trees[n]);
             }
-            for (int level = small ? Levels - 1 : 0; level < Levels; level++)
+            for (int level = small ? name is "drift" or "kelp" ? 1 : Levels - 1 : 0; level < Levels; level++)
             {
                 var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = levels[level], InstanceCount = trees.Length };
                 _thin.Add(group);
@@ -65,10 +68,10 @@ public partial class Scenery
                 {
                     trees[n].Drawn.Add((group, n, middle));
                     group.SetInstanceTransform(n, trees[n].Where with { Origin = trees[n].Where.Origin - middle });
-                    group.SetInstanceCustomData(n, new Color(trees[n].Shade, 0, trees[n].Warm));
+                    group.SetInstanceCustomData(n, new Color(trees[n].Shade, 0, trees[n].Warm, 0));
                 }
                 var box = new Aabb(-reach, reach * 2);
-                float from = small || level == 0 ? 0 : Turns[level - 1], to = level == Levels - 1 ? 0 : Turns[level];
+                float from = level == 0 || small && level == (name is "drift" or "kelp" ? 1 : Levels - 1) ? 0 : Turns[level - 1], to = level == Levels - 1 ? 0 : Turns[level];
                 bool shadow = level > 0 && !small;
                 AddChild(new MultiMeshInstance3D
                 {
@@ -96,14 +99,50 @@ public partial class Scenery
         GD.Print(string.Join(' ', kinds));
     }
 
+    /// <summary>The most plants in three by three pieces of the map.</summary>
+    private static int Fullness(IEnumerable<(int X, int Z, int Count)> pieces)
+    {
+        var all = pieces.GroupBy(p => (p.X, p.Z)).ToDictionary(g => g.Key, g => g.Sum(p => p.Count));
+        return all.Count == 0 ? 0 : all.Keys.Max(k => Enumerable.Range(0, 9).Sum(n => all.GetValueOrDefault((k.X + n % 3 - 1, k.Z + n / 3 - 1))));
+    }
+
+    /// <summary>Driftwood and seaweed along the line that the highest water reaches.</summary>
+    private void WashAshore()
+    {
+        const int step = 9;
+        for (int row = -4; row < _land.MapHigh / step + 4; row++)
+            for (int column = -4; column < _land.MapWide / step + 4; column++)
+            {
+                float x = (column + Flora.Luck(column, row, 21)) * step, z = (row + Flora.Luck(column, row, 22)) * step, high = _land.HeightAt(x, z) - Landscape.FloodLine;
+                if (high is < -0.55f or > 0.25f || _land.NormalAt(x, z, 3).Y < 0.965f) continue;
+                float luck = Flora.Luck(x, z, 23), size = 0.7f + 0.6f * Flora.Luck(x, z, 24);
+                string? kind = luck < 0.055f && high > -0.25f ? "drift" : luck < 0.42f ? "kelp" : null;
+                // The sea leaves things in heaps: here much, there nothing.
+                if (kind == null || Landscape.Noise(x, z, 70, 31) < -0.05f) continue;
+                // They lie along the shore.
+                Vector3 lean = _land.NormalAt(x, z, 3);
+                float turn = Mathf.Atan2(lean.X, lean.Z) + 0.9f * (Flora.Luck(x, z, 25) - 0.5f);
+                Basis basis = new Basis(new Quaternion(Vector3.Up, lean)) * new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * size);
+                var key = (kind, (int)(Flora.Luck(x, z, 26) * 1.999f), true, Mathf.FloorToInt(x / Piece), Mathf.FloorToInt(z / Piece));
+                if (!_grown.TryGetValue(key, out var list)) _grown[key] = list = [];
+                list.Add((new Transform3D(basis, new Vector3(x, high + Landscape.FloodLine, z)), 0.85f + 0.3f * luck, 0.5f));
+            }
+    }
+
+    public static TextureLayered LeafPictures => Ahead.Load<TextureLayered>("res://assets/nature/leaves.webp");
+    /// <summary>One shape of a kind for who draws it by himself.</summary>
+    public static Mesh PlantMesh(string kind, int shape, int level) => Of(kind).Shapes[shape][level];
+
     private static ShaderMaterial LeafPaint(int level)
     {
-        if (_leafPaint[level] is { } known) return known;
-        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://plant.gdshader") };
-        paint.SetShaderParameter("leaves", Ahead.Load<TextureLayered>("res://assets/nature/leaves.webp"));
-        paint.SetShaderParameter("calm", 0.9f * level);
+        if (_leafPaint[level] is not { } paint)
+        {
+            _leafPaint[level] = paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://plant.gdshader") };
+            paint.SetShaderParameter("leaves", LeafPictures);
+            paint.SetShaderParameter("calm", 0.9f * level);
+        }
         if (level < Levels - 1) paint.SetShaderParameter("turns", new Vector2(Turns[level] * Turning, Turns[level]));
-        return _leafPaint[level] = paint;
+        return paint;
     }
 
     /// <summary>Reads a kind of plant: its shapes, each with its levels of detail.</summary>

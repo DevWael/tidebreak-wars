@@ -10,8 +10,10 @@ render_mode cull_disabled, specular_schlick_ggx;
 uniform sampler2DArray leaves : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 turns = vec2(1e6, 1e6); // from which distance on this level turns into the next one, and where that is done, in m
 uniform float calm;        // how much softer the picture of the leaves is than it could be: from far away they are no noise
+global uniform vec2 sea_line; // the height of the sea, and up to where things are still wet from it
 global uniform float snow_cover;
 global uniform mat4 treads; // the last four steps of a giant: x, z, how strong, how wide
+varying float wet;         // from the sea
 varying vec3 tone;         // what the leaf is multiplied with
 varying flat vec2 state;   // in sight, burnt
 varying vec4 thing;         // 1 leaf 0 wood, mist, how much light comes through, how much snow it holds
@@ -23,6 +25,7 @@ void vertex() {
 	float away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, NODE_POSITION_WORLD);
 	float size = mix(1.0, CUSTOM0.w, smoothstep(turns.x, turns.y, away));
 	if (burnt > 0.0) size *= leaf > 0.5 ? smoothstep(0.0, 0.25, luck * 0.75 + 0.36 - burnt) : 1.0;
+	if (INSTANCE_CUSTOM.w > 0.0 && leaf > 0.5) size *= smoothstep(0.0, 0.2, luck + 0.15 - INSTANCE_CUSTOM.w); // a blast has torn leaves off
 	if (size != 1.0) VERTEX = mix(CUSTOM0.xyz, VERTEX, size);
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(root);
@@ -41,6 +44,8 @@ void vertex() {
 		vec2 lean = way * bent * 0.030 * force * (0.8 + 0.45 * swing) + vec2(-way.y, way.x) * bent * 0.010 * force * sin(TIME * 0.9 + phase * 1.3);
 		vec3 shiver = vec3(sin(TIME * 3.1 + luck * 40.0 + phase), sin(TIME * 4.3 + luck * 71.0), cos(TIME * 3.7 + luck * 55.0 + phase)) * COLOR.b * 0.055 * force * big;
 		vec3 push = vec3(lean.x, -0.35 * length(lean), lean.y) + shiver;
+		vec3 wash = rotor_wash(root.xz);
+		if (wash.z > 0.0) push += vec3(wash.x, -0.45 * length(wash.xy), wash.y) * up * up / (up + 3.0) * 0.55 + shiver * wash.z * 3.0;
 		if (shock_one.w + shock_two.w > 0.0) {
 			vec2 blast = pushed(root.xz);
 			float far = min(1.0, length(blast)) * up * up / (up + 2.5);
@@ -54,12 +59,14 @@ void vertex() {
 		}
 		VERTEX += transpose(mat3(MODEL_MATRIX)) * push * stands / (big * big);
 	}
+	wet = smoothstep(sea_line.y + 0.25, sea_line.y - 0.25, (MODEL_MATRIX * vec4(VERTEX, 1.0)).y);
 	// Each tree has a tone of its own, and each spray too. In a gust leaves show their pale side.
 	float warm = INSTANCE_CUSTOM.z - 0.5, sky = COLOR.r;
 	tone = vec3(1.0 + 0.34 * warm, 1.0 + 0.06 * warm, 1.0 - 0.30 * warm) * INSTANCE_CUSTOM.x;
 	tone *= mix(1.0, 0.86 + 0.28 * luck, leaf);
 	tone *= mix(vec3(0.26, 0.33, 0.38), vec3(1.0), sky); // the shade between the leaves is cool
 	tone *= 1.0 + leaf * sky * (0.24 * gust - 0.08) * stands;
+	tone *= mix(1.0, 0.52, wet);
 	thing.z = leaf * sky * (1.0 - burnt);
 	thing.w = smoothstep(0.25, 0.95, sky) * mix(0.25, 1.0, smoothstep(0.35, 0.75, luck)) * (1.0 - 0.6 * burnt); // in cushions, on what the sky sees
 }
@@ -76,7 +83,7 @@ void fragment() {
 	if (weather.x + weather.z > 0.0) colour = mix(colour * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, up));
 	ALBEDO = remembered(colour, state.x) * (1.0 - thing.y);
 	BACKLIGHT = colour * vec3(1.05, 1.0, 0.35) * thing.z * 0.9 * (1.0 - snow) * mix(0.3, 1.0, state.x);
-	ROUGHNESS = mix(0.92, mix(0.68, 0.34, weather.x), leaf);
+	ROUGHNESS = mix(mix(0.92, mix(0.68, 0.34, weather.x), leaf), 0.38, wet);
 	SPECULAR = 0.35;
 	METALLIC = 0.0;
 	EMISSION = mist_colour.rgb * thing.y * mix(0.62, 1.0, state.x);

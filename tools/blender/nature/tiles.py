@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parents[3] / "game/assets/nature"
-SIDE, BIG, ACROSS, DOWN = 256, 1024, 8, 4
+SIDE, BIG, ACROSS, DOWN = 256, 1024, 8, 5
 
 
 def rgb(code):
@@ -134,6 +134,12 @@ def needles(seed, dark, light, twigs=15, brown=None):
     return picture
 
 
+def petals(colours):
+    """Four colours of flowers side by side."""
+    t = np.linspace(1.05, .8, SIDE)[:, None, None]
+    return Image.fromarray(np.clip(np.repeat(np.array([rgb(c) for c in colours])[None], SIDE // 4, 1) * t, 0, 255).astype("u1"))
+
+
 PAINT = {
     # Broad leaves
     "jungle": lambda: leaves(3, "3a5a20", "93b04c", 44, (270, 350), 0.25, odd="b0a94e", share=0.10),
@@ -172,6 +178,8 @@ PAINT = {
     "bark-white": lambda: bark(32, "b9b5a8", "e8e5da", 8, 8, spots="35302b"),
     "bark-ring": lambda: bark(33, "5b5040", "a59579", 6, 10, rings=.62),
     "bark-grey": lambda: bark(34, "6f6a60", "c2bbab", 30, 3),
+    "petals": lambda: petals(["f2efe2", "f0c63a", "b06fc0", "e4574a"]),
+    "crop": lambda: leaves(36, "4a6a28", "a2c050", 50, (220, 300), 0.26),
     "cane": lambda: bark(35, "6f7a35", "b2b05c", 40, 3, rings=.25),
 }
 

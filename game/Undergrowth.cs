@@ -1,0 +1,110 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Grass, flowers, ferns and crops from near. From the usual height a blade is smaller than a point of the screen, so there is
+/// nothing of it then and it costs nothing. Nothing is worked out for a map: undergrowth.gdshader looks at the ground itself.
+/// </summary>
+public partial class Undergrowth : Node3D
+{
+    private const float Square = 124; // m
+    private const float Near = 95, Gone = 150; // zoom: all of it, and nothing any more
+    private const int Most = 24;
+    // How thick each of the sixteen materials of the ground carries it: sand, grass, rock, wet sand, mud, ripples, soil, meadow, snow, ice, forest, paving, desert, gravel, salt, jungle.
+    private static readonly float[] Grass = [0.05f, 0.95f, 0.04f, 0, 0, 0, 0.12f, 1.0f, 0, 0, 0.50f, 0, 0.03f, 0.05f, 0, 0.75f];
+    private static readonly float[] Fern = [0, 0.05f, 0, 0, 0, 0, 0, 0.04f, 0, 0, 0.60f, 0, 0, 0, 0, 0.60f];
+    private static readonly float[] Flower = [0, 0.75f, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0.1f, 0, 0, 0, 0, 0.2f];
+    private static readonly float[] Crop = [0, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+    private readonly List<(MultiMesh Group, ShaderMaterial Paint)> _layers = [];
+    private readonly Vector4[] _things = new Vector4[Most];
+    private readonly List<(float Far, Vector4 Thing)> _found = [];
+
+    /// <summary>Whether anything of it can be seen now.</summary>
+    public bool Shows => Visible;
+
+    public Undergrowth(Terrain terrain)
+    {
+        Visible = false;
+        var dice = new Random(5);
+        // A quiet map has flowers of two colours, and not of all.
+        int hue = terrain.Land.Id.Sum(c => c) % 3;
+        Layer("grass", 0, 88, 88, Grass, 0, 0.75f, 1);
+        Layer("grass", 1, 60, 60, Grass, 0, 0.70f, 1);
+        Layer("fern", 0, 24, 24, Fern, 0, 0.35f, 1);
+        Layer("flowers", hue, 40, 40, Flower, 1, 0, 1);
+        Layer("flowers", hue + 1, 30, 30, Flower, 1, 0, 1);
+        Layer("crop", 0, 56, 100, Crop, 0, 0.25f, 0.12f);
+
+        void Layer(string kind, int shape, int across, int along, float[] likes, float patches, float blend, float loose)
+        {
+            float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : likes[p])];
+            if (here.Max() < 0.02f) return; // nothing on this map carries it
+            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
+            terrain.TeachGround(paint);
+            paint.SetShaderParameter("leaves", Scenery.LeafPictures);
+            paint.SetShaderParameter("likes_0", new Vector4(here[0], here[1], here[2], here[3]));
+            paint.SetShaderParameter("likes_1", new Vector4(here[4], here[5], here[6], here[7]));
+            paint.SetShaderParameter("side", Square);
+            paint.SetShaderParameter("patches", patches);
+            paint.SetShaderParameter("blend", blend);
+            float wide = Square / across, deep = Square / along;
+            var data = new float[across * along * 16];
+            for (int n = 0; n < across * along; n++)
+            {
+                float turn = dice.NextSingle() * Mathf.Tau, size = 0.75f + 0.6f * dice.NextSingle();
+                float x = (n % across + 0.5f + loose * (dice.NextSingle() - 0.5f)) * wide, z = (n / across + 0.5f + Math.Max(loose, 0.4f) * (dice.NextSingle() - 0.5f)) * deep;
+                (float sin, float cos) = (Mathf.Sin(turn) * size, Mathf.Cos(turn) * size);
+                ReadOnlySpan<float> row = [cos, 0, sin, x, 0, size, 0, 0, -sin, 0, cos, z, dice.NextSingle() * 0.82f, 0, 0, 0];
+                row.CopyTo(data.AsSpan(n * 16));
+            }
+            for (int n = across * along - 1; n > 0; n--) // in any order, so that leaving out the last ones thins it evenly
+            {
+                int other = dice.Next(n + 1);
+                for (int k = 0; k < 16; k++) (data[n * 16 + k], data[other * 16 + k]) = (data[other * 16 + k], data[n * 16 + k]);
+            }
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = Scenery.PlantMesh(kind, shape, 1), InstanceCount = across * along };
+            group.Buffer = data;
+            _layers.Add((group, paint));
+            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
+        }
+    }
+
+    /// <summary>Before the things of a picture are named.</summary>
+    /// <param name="focus">Where the player looks.</param>
+    public void Begin(Vector3 focus, float zoom)
+    {
+        int setting = Video.Get(Setting.Scenery);
+        float amount = setting == 0 ? 0 : Mathf.SmoothStep(Gone, Near, zoom);
+        Visible = amount > 0.02f;
+        _found.Clear();
+        if (!Visible) return;
+        foreach ((MultiMesh group, ShaderMaterial paint) in _layers)
+        {
+            group.VisibleInstanceCount = setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
+            paint.SetShaderParameter("centre", new Vector2(focus.X, focus.Z));
+            paint.SetShaderParameter("amount", amount);
+        }
+        (_focus, _reach) = (focus, Square * 0.6f);
+    }
+
+    private Vector3 _focus;
+    private float _reach;
+
+    /// <summary>Something stands or drives here.</summary>
+    public void Press(Vector3 place, float wide, bool building)
+    {
+        float far = new Vector2(place.X - _focus.X, place.Z - _focus.Z).Length() - wide;
+        if (far < _reach) _found.Add((far, new Vector4(place.X, place.Z, wide, building ? 1 : 0.5f)));
+    }
+
+    public void End()
+    {
+        if (!Visible) return;
+        Array.Clear(_things);
+        if (_found.Count > Most) _found.Sort((a, b) => a.Far.CompareTo(b.Far));
+        for (int n = 0; n < Math.Min(Most, _found.Count); n++) _things[n] = _found[n].Thing;
+        foreach ((_, ShaderMaterial paint) in _layers) paint.SetShaderParameter("things", _things);
+    }
+}

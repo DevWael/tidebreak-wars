@@ -9,3 +9,18 @@ float gust_at(vec2 at, vec2 way, float storm) {
 }
 
 vec2 wind_way() { return weather.w > 0.0 ? normalize(mix(WIND, mist_front.xy, min(1.0, weather.w * 3.0)) + 0.0001) : WIND; }
+
+global uniform mat4 rotors; // the four helicopters that matter most: x, z, how strong, how far. See Battle.Nature.cs
+
+// The wind under helicopters: which way it pushes and how hard, and in z how much it shakes.
+vec3 rotor_wash(vec2 at) {
+	vec3 wash = vec3(0.0);
+	for (int n = 0; n < 4; n++) {
+		vec4 rotor = rotors[n];
+		if (rotor.z <= 0.0) continue;
+		vec2 off = at - rotor.xy;
+		float far = length(off), near = rotor.z * smoothstep(rotor.w, rotor.w * 0.25, far);
+		wash += vec3(off / max(far, 1.5) * near * (0.8 + 0.3 * sin(TIME * 9.0 - far * 0.9)), near);
+	}
+	return wash;
+}
