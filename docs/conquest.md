@@ -24,7 +24,16 @@ Everything comes from one seed. The same seed and the same results give the same
 
 ## What a region gives
 
-GIFTS
+| | First region | Second | Third |
+|---|---|---|---|
+| **Money** | 2,000 | 1,500 more | 1,000 more |
+| **Tanks** | 2 | 1 more | 1 more |
+| **Aircraft** | An airfield with a fighter. Soviet Union: a drone | A bomber. Soviet Union: a fighter | Two drones. Soviet Union: a bomber |
+| **Warship** | A warship | Another vessel | A warship |
+| **Walls and turrets** | Two turrets and a wall with a gate | An anti-air turret | One more turret and wall |
+| **Map open** | The map is known, a radar, and the middle is always in sight | The front of the enemy too | His base too |
+
+From the fourth of a kind on each gives 500 money. Buildings from a region need no power at the start.
 
 The player has the gifts of all his regions. An enemy has those of the region he fights from and of its neighbours that are his. A sign on the map and in the panel shows each one, and there are three regions of each kind.
 

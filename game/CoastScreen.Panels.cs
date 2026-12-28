@@ -133,8 +133,8 @@ public sealed partial class CoastScreen
         // What is won.
         int[] along = _war.FallAlong(region);
         Menu.Tag(body, T("If you win"), Menu.Gold, 20);
-        if (fight.Attack) Prize(body, region);
-        foreach (int other in along) Prize(body, other);
+        List<Aid> have = [.. Coast.Regions.Where(r => _war.Posts[r.Number].Owner == War.Player).Select(r => r.Aid)];
+        foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
 
         HBoxContainer foot = Menu.Row(body, 12);
         foot.CustomMinimumSize = new Vector2(0, 72);
@@ -168,12 +168,23 @@ public sealed partial class CoastScreen
         Menu.Words(line, NameOf(aid), 22, Menu.Gold, Look.Strong);
     }
 
-    private static void Prize(Container into, int region)
+    /// <summary>What one more region of a kind adds: the second one gives less than the first. Match.Aids.cs has the amounts.</summary>
+    private string MoreOf(Aid aid, List<Aid> have)
+    {
+        int before = have.Count(a => a == aid);
+        have.Add(aid);
+        if (before >= Match.MostAids) return $"{T("Money")} +{Match.AidLeft:N0}"; // no text
+        Union union = Country.Find(_war.Powers[War.Player].Country)!.Union;
+        int more = aid switch { Aid.Money => Match.AidMoney(before + 1) - Match.AidMoney(before), Aid.Tanks => Match.AidTanks(before + 1) - Match.AidTanks(before), Aid.Aircraft => Match.AidAircraft(before + 1, union) - Match.AidAircraft(before, union), _ => 0 };
+        return more == 0 ? NameOf(aid) : $"{NameOf(aid)} +{more:N0}"; // no text
+    }
+
+    private void Prize(Container into, int region, List<Aid> have)
     {
         HBoxContainer line = Menu.Row(into, 10);
         Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, Menu.Gold);
         Menu.Words(line, Coast.Regions[region].Name, 22, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(line, NameOf(Coast.Regions[region].Aid), 19, Menu.Gold);
+        Menu.Words(line, MoreOf(Coast.Regions[region].Aid, have), 19, Menu.Gold);
     }
 
     /// <summary>One sign for each kind, and how many of it.</summary>
