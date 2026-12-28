@@ -14,7 +14,7 @@
     {"side": 1, "country": "north-korea", "colour": 7}
   ],
   "places": {
-    "fleet": [1080, 1650, 40], "first": [1110, 1290, 30], "second": [1080, 1060, 30],
+    "fleet": [1080, 1650, 40], "first": [1026, 1286, 28], "second": [1080, 1060, 30],
     "light": [1040, 760, 75], "lamp": [1040, 760, 10], "yard": [1120, 800, 30],
     "north-west": [850, 620, 28], "north-east": [1150, 660, 28], "east": [1400, 1040, 30], "west": [560, 1080, 30], "south-west": [830, 1270, 30],
     "half": [600, 815, 40], "open": [110, 870, 50], "north-pool": [690, 840, 20], "gate": [330, 900, 30], "sea-west": [60, 700, 30], "sea-south": [90, 1010, 25]
@@ -74,7 +74,7 @@
     {"id": "goes-on", "when": [{"after": "stops", "seconds": [50, 50, 50, 50]}], "do": [{"order": "eleven", "task": "Move", "to": "open"}]},
 
     {"id": "gone", "when": [{"near": "open", "who": "eleven", "least": 1}], "do": [{"done": "follow"}, {"peace": true}, {"say": "egypt", "text": "And where does it want to go?", "mood": "waves after it"}]},
-    {"id": "empty", "when": [{"after": "gone", "seconds": 7}], "do": [{"say": "ten", "text": "Nobody knows! The line for its address is empty. So it looks for it.", "mood": "reads it from a card, and grows quieter"}]},
+    {"id": "empty", "when": [{"after": "gone", "seconds": 7}], "do": [{"say": "ten", "text": "Nobody knows! Its address line is empty since 1962. So it looks for it.", "mood": "reads it from a card, and grows quieter"}]},
     {"id": "alone", "when": [{"after": "gone", "seconds": 15}], "do": [{"say": "north-korea", "text": "Since 1962. That is a long walk.", "mood": "looks after it longer than she wanted to"}]},
     {"id": "room", "when": [{"after": "gone", "seconds": 22}], "do": [{"say": "egypt", "text": "Commander. I know a harbour with room for a lighthouse.", "mood": "an idea, and it is a big one"}]},
     {"id": "won", "when": [{"after": "gone", "seconds": 30}], "do": [{"end": "won"}]},

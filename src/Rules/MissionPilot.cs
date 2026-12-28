@@ -27,8 +27,8 @@ public sealed class MissionPilot(Match match, int skill = 100)
         if (cell < 0) return;
         int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && !World.IsHelpless(i) && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
         int[] army = [.. all.Take(Math.Max(1, all.Length * Skill / 100))];
-        // A base first gets an army together, except when the sea does not wait for it. After that all who are far from the mark and have nothing to do go there.
-        if (plan.Players[0].Base && _goal != mission.Goal && goal.Until == null && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
+        // A base first gets an army together, except when the sea does not wait for it, or a giant is to go. After that all who are far from the mark and have nothing to do go there.
+        if (plan.Players[0].Base && _goal != mission.Goal && goal.Until == null && !(goal.Carry is { } giant && match.UnitsOf(giant).Any(i => World.TypeOf(i).IsGiant)) && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
         if (goal.Stay is { } post)
         {
             // Those nearest to it stay there.
@@ -62,7 +62,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. cargo.Where(i => World.Map.Between(World.CellOf(i), cell) > 8_000L * 8_000).Select(World.IdOf)]));
             army = [.. army.Except(Sweep(army, cell))];
         }
-        bool fresh = _goal != mission.Goal || World.Tick - _sent > 45 * Tide.TicksPerSecond;
+        bool fresh = _goal != mission.Goal || World.Tick - _sent > (goal.Until != null && plan.Players[0].Base ? 12 : 45) * Tide.TicksPerSecond; // the computer that builds calls them home again
         if (fresh) (_goal, _sent) = (mission.Goal, World.Tick);
         int[] go = [.. army.Where(i => World.Map.Between(World.CellOf(i), cell) > 12_000L * 12_000 && (fresh || World.Order[i] == OrderKind.None && World.Aim[i] < 0)).Select(World.IdOf)];
         if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, cell, -1, go));

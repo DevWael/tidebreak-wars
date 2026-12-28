@@ -12,8 +12,6 @@ public partial class LampModel : Node3D
     /// <summary>How bright it is now, from 0 to 1, and in which colour, for the light on the ground at night.</summary>
     public float Bright { get; private set; }
     public Color Colour { get; private set; } = Gold;
-    /// <summary>Where the light is.</summary>
-    public Vector3 Heart => _head.GlobalPosition;
     private static readonly Color Gold = new(1f, 0.68f, 0.28f), Cold = new(0.45f, 0.80f, 1f);
 
     public LampModel()

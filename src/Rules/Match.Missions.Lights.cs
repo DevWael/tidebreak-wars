@@ -29,12 +29,13 @@ public sealed partial class Match
         }
     }
 
-    /// <summary>A giant goes to the last lamp of the file that burns, and stands when all are dark. So somebody who still stands at an old lamp never calls it back.</summary>
+    /// <summary>A giant goes to the last lamp of the file that burns, and stands when all are dark. An old lamp never calls it back: it keeps the number of the furthest one.</summary>
     private void FollowLamps(MissionUnit unit, int i)
     {
         MissionThing[] things = MissionPlan!.Things ?? [];
         int best = -1;
         for (int n = 0; n < things.Length; n++) if (things[n].Type == MissionThing.Lamp && IsOpened(n)) best = n;
+        if (best < unit.Target) best = -1; else unit.Target = best;
         int cell = best < 0 ? -1 : PlaceOf(things[best].At!);
         if (cell == unit.Cell && (cell < 0 || World.Order[i] != OrderKind.None || Map.Between(World.CellOf(i), cell) < MissionThere)) return;
         unit.Cell = cell;

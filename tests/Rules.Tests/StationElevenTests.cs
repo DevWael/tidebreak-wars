@@ -42,7 +42,7 @@ public class StationElevenTests
     {
         Match match = Begin("xi2");
         World world = match.World;
-        int eleven = Slot(match, "eleven"), least = world.TypeOf(eleven).Health * 50;
+        int eleven = Slot(match, "eleven"), least = world.TypeOf(eleven).Health * match.MissionPlan!.Units!.First(u => u.Tag == "eleven").Least;
         world.Health[eleven] = 1;
         Steps(match, 1);
         Assert.InRange(world.Health[eleven], least, least + world.TypeOf(eleven).Health);
