@@ -28,7 +28,9 @@ At night most people sleep, lamps are lit, and who is out carries a light. In ra
 - **Own soldiers are friends.** People step aside for tanks and some wave.
 - **It is quiet for 110 seconds** before the first ones look out of the door, one after the other.
 - **A bell, once and softly**, and only for who looks at the village (`tools/sounds/life.py`). It is no message.
-- **Calm colours.** No strong blue and red, no weapons, no signs of a side. People are 1.3 times as large as life, as the soldiers are, or nobody would find them.
+- **Calm colours.** No strong blue and red, no weapons, no signs of a side. People are 1.3 times as large as life, as the soldiers are, or nobody would find them. From the normal height of a match people, animals and cars grow by up to 40 percent more, so that one still notices that something moves. Boats and things keep their size.
+- **Coasts without houses are not empty.** On Strait of Malacca, Wadden Sea and White Sea fishermen come from far away: two or three boats lie together on the sands and leave with the Flood.
+- **Boats make room for ships,** and a large one that lies high on the sand goes with the top of the Flood.
 - **Things stand in nobody's way.** What drives over a stall or builds there flattens it.
 - **The setting Scenery** thins people and animals too. There is no setting of its own.
 - **In a base** they fear the enemies of that base and not their own army, whoever looks at it.
@@ -47,6 +49,6 @@ At night most people sleep, lamps are lit, and who is out carries a light. In ra
 - `LifeModels*.cs` makes the models in code out of `LifeShape.cs`, without pictures. `life.gdshader` moves arms, legs, wings, wheels and cloth by four numbers for each.
 - `Battle.Life.cs` ties it to the battle.
 
-**A new map** gets its life by itself when it has houses of the kinds in `LifePlan.IsHome`. Give it a line in `LifeStyle.Of` if it is no temperate coast.
+**A new map** gets its life by itself when it has houses of the kinds in `LifePlan.IsHome`. Without houses it still gets boats and birds. Give it a line in `LifeStyle.Of` if it is no temperate coast.
 
 Look at it: `godot --headless --path game -- --lifemap=FOLDER [--map=NAME]` draws a plan of each map with all ways and counts, `--lifegallery=FOLDER` all models, `--no-life` leaves everything out to compare. The self-test is the part `life`.
