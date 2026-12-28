@@ -1,0 +1,263 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>What a squad does besides walking and shooting. The battle says it before it draws the squad.</summary>
+public enum Deed : byte { None, Works, Swims, Flies, LiesLow, Cheers, Special }
+
+/// <summary>
+/// The soldiers. In the rules a squad is one unit; here each man of it walks by himself: he follows his place in the squad at his own
+/// pace, turns to where he goes, looks around when nothing happens, kneels or stands to shoot, and falls in his own way. All this is
+/// only a number of a row in a picture for each man (SoldierMoves), so a man costs the graphics card one shape and the processor nothing
+/// for his bones. None of it can change a match.
+/// </summary>
+public partial class UnitModels
+{
+    /// <summary>One man. Rows are those of SoldierMoves.</summary>
+    private struct Man
+    {
+        public Vector3 At;
+        public float Faces, Part, Before, Changed, Speed, Turning; // Part: how far he is in his movement; Before: the row he comes from
+        public string? Does;
+        public double Fired, Since;                                 // Since: when he began to aim, or to do nothing
+        public bool There;
+    }
+
+    private readonly Man[] _men = new Man[Snapshot.Capacity * MostFigures];
+    private readonly (Deed Deed, float Rise)[] _deeds = new (Deed, float)[Snapshot.Capacity];
+    private readonly List<(Vector3 Place, float Size, double When)> _blasts = [];
+    private readonly List<Dead> _dead = [];
+    private const int MostDead = 220;
+    private const float Lies = 11, Mixes = 0.17f; // how long he lies there, and how long he needs from one movement to the next, in s
+
+    private readonly record struct Dead(int Model, Color Colour, Transform3D Place, string How, double Born, int Man, int Who, bool Burnt, bool Water);
+
+    /// <summary>What a squad does now, and how steeply it aims. It holds until it is said again.</summary>
+    public void Say(int unit, Deed deed, float rise = 0) => _deeds[unit] = (deed, rise);
+
+    /// <summary>Something went up here: whoever falls beside it in the same moment is thrown away from it.</summary>
+    public void Feel(Vector3 place, float size)
+    {
+        if (_blasts.Count > 60) _blasts.RemoveAt(0);
+        _blasts.Add((place, size, _clock));
+    }
+
+    /// <summary>A squad comes out of a vehicle in this moment: they jump down.</summary>
+    public void GetOut(int unit)
+    {
+        for (int n = 0; n < MostFigures; n++) _men[unit * MostFigures + n].There = false;
+        _comesOut[unit] = _clock;
+    }
+
+    private readonly double[] _comesOut = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
+
+    /// <summary>A number of his own from 0 to 1, the same all the time.</summary>
+    private static float Own(int unit, int man, int which)
+    {
+        uint mix = (uint)(unit * 73856093 ^ man * 19349663 ^ which * 83492791);
+        mix = (mix ^ mix >> 13) * 1274126177;
+        return ((mix ^ mix >> 16) & 0xffff) / 65535f;
+    }
+
+    /// <summary>Where a man of a squad belongs: a loose group that keeps its shape while the squad turns, so nobody runs around his friends.</summary>
+    private static Vector3 Post(int unit, int n, int of, float apart, Vector3 place, float heading)
+    {
+        if (of < 2) return place;
+        float angle = (Alone(unit) ? heading : unit * 2.4f) + n * Mathf.Tau / of + 0.5f * Mathf.Sin(unit * 1.3f + n * 2.9f), far = (1.35f + 0.3f * Mathf.Sin(unit * 3.1f + n * 1.7f) + (of > 4 ? 0.5f : 0)) * apart;
+        return new Vector3(place.X + Mathf.Sin(angle) * far, place.Y, place.Z + Mathf.Cos(angle) * far);
+    }
+
+    // The first slots are those of portraits and of a stage: there a squad stands as it is turned.
+    private static bool Alone(int unit) => unit == 0;
+
+    private void DrawSquad(int unit, int m, UnitType type, Vector3 place, float heading, float? aim, bool moves, float burnt, int figures, Color colour, Func<float, float, float>? ground)
+    {
+        Model model = Models[m];
+        SoldierMoves all = SoldierMoves.Of(model.Style);
+        (Deed deed, float rise) = _deeds[unit];
+        bool other = _squad[unit] != type.Index || _pose[unit].Origin.DistanceTo(place) > 25; // somebody else has this slot now
+        if (other) (_squad[unit], _figures[unit]) = (type.Index, figures);
+        if (_figures[unit] < figures) { for (int n = _figures[unit]; n < figures; n++) _men[unit * MostFigures + n].There = false; _figures[unit] = figures; }
+        for (; _figures[unit] > figures; _figures[unit]--) Die(unit, _figures[unit] - 1, m, type, place, heading, colour, ground, deed);
+        _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place);
+        bool seen = true;
+        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) seen = false;
+        for (int n = 0; n < Math.Min(figures, MostFigures); n++)
+        {
+            ref Man man = ref _men[unit * MostFigures + n];
+            Vector3 post = Post(unit, n, type.Figures, model.Apart, place, heading);
+            if (other || !man.There || man.At.DistanceTo(post) > 9)
+            {
+                bool first = other || !man.There;
+                man = new Man { At = post, Faces = heading + (type.Figures > 1 ? 0.5f * (Own(unit, n, 1) - 0.5f) : 0), Does = first && _clock - _comesOut[unit] < 0.4 ? all.Has("drop") : null, Part = 0, Changed = 1, Fired = -10, Since = _clock, There = true };
+            }
+            Step(ref man, unit, n, model, all, type, post, heading, aim, moves, deed, rise);
+            if (!seen) continue;
+            Vector3 at = man.At;
+            at.Y = ground != null ? ground(at.X, at.Z) : place.Y;
+            man.At.Y = at.Y;
+            float twist = TwistOf(man, unit, aim, moves);
+            var body = new Basis(Vector3.Up, man.Faces);
+            if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
+            float size = model.Scale * (0.965f + 0.07f * Own(unit, n, 2));
+            var custom = new Color(twist + 4 * (int)(Own(unit, n, 3) * 15.9f), RowOf(man, all), man.Before, 4 * (n % 3 + 1) + (burnt > 0.5f ? 2 : 0) + Math.Min(man.Changed, 0.995f));
+            Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * size), at), colour, custom);
+        }
+    }
+
+    private static float RowOf(in Man man, SoldierMoves all) => all[man.Does ?? "idle"].At(man.Part);
+
+    /// <summary>How far he turns his body from his legs to what he shoots at.</summary>
+    private float TwistOf(in Man man, int unit, float? aim, bool moves) =>
+        moves && aim is { } target && man.Does == "press" ? Mathf.Clamp(Mathf.AngleDifference(man.Faces, target), -1.25f, 1.25f) : 0;
+
+    /// <summary>One man lives on for a moment: where he goes, where he looks, and what he does.</summary>
+    private void Step(ref Man man, int unit, int n, Model model, SoldierMoves all, UnitType type, Vector3 post, float heading, float? aim, bool moves, Deed deed, float rise)
+    {
+        if (_delta <= 0 && man.Does != null) return;
+        float own = Own(unit, n, 4), scale = model.Scale;
+        // He follows his place in the squad, some closer and some farther behind, and does not make tiny steps.
+        var way = new Vector2(post.X - man.At.X, post.Z - man.At.Z);
+        float far = way.Length(), step = 0;
+        if (type.Figures < 2) step = far;
+        else if (moves || far > 0.45f || man.Speed > 0.3f && far > 0.08f) step = Math.Min(far, Math.Max(far * (1 - Mathf.Exp(-(2.6f + 1.8f * own) * _delta)), Math.Min(far, 0.9f * scale * _delta)));
+        if (far > 1e-4f) (man.At.X, man.At.Z) = (man.At.X + way.X / far * step, man.At.Z + way.Y / far * step);
+        float speed = _delta > 0 ? step / _delta / scale : 0; // in m of his own size
+        man.Speed = Mathf.Lerp(man.Speed, speed, 1 - Mathf.Exp(-12 * _delta));
+        bool goes = man.Speed > 0.35f && deed is not Deed.Flies;
+
+        // Where he turns: to his way, to his target, or a little aside to keep watch.
+        float ahead = goes && far > 1e-3f && step > 1e-4f && type.Figures > 1 ? Mathf.LerpAngle(heading, Mathf.Atan2(way.X, way.Y), moves ? 0.45f : 1) : heading;
+        bool backwards = false;
+        if (aim is { } target && !model.Rides)
+        {
+            float off = Mathf.AngleDifference(ahead, target);
+            backwards = goes && Math.Abs(off) > 1.9f;
+            ahead = goes ? backwards ? ahead + Mathf.Pi : ahead + Math.Sign(off) * Math.Max(0, Math.Abs(off) - 0.9f) : target;
+        }
+        else if (!goes && deed == Deed.None && type.Figures > 1 && _clock - man.Since > 1 + 2 * own) ahead = heading + (Own(unit, n, 5) - 0.5f) * 2.3f;
+        float turn = Mathf.AngleDifference(man.Faces, ahead), can = (goes ? 9 : aim != null ? 7 : 2.6f) * _delta;
+        man.Faces = Mathf.Wrap(man.Faces + Mathf.Clamp(turn, -can, can), -Mathf.Pi, Mathf.Pi);
+        man.Turning = Math.Abs(turn) > 0.22f ? 1 : Mathf.MoveToward(man.Turning, 0, _delta * 5);
+
+        double fired = _clock - man.Fired;
+        if (aim == null && fired > 0.7 || goes) man.Since = Math.Max(man.Since, goes ? _clock : man.Since);
+        string wants;
+        bool once = false;
+        if (man.Does == "drop" && man.Part < 1) (wants, once) = ("drop", true);
+        else if (deed == Deed.Swims) wants = "swim";
+        else if (deed == Deed.Flies) wants = all.Has("fly", "run");
+        else if (deed == Deed.Cheers) wants = "cheer";
+        else if (goes) wants = aim != null && !model.Rides && all.Knows("press") ? "press" : man.Speed > (man.Does == "run" ? 1.75f : 2.05f) && all.Knows("run") ? "run" : "walk";
+        else if (deed == Deed.Works && all.Knows("work")) wants = "work";
+        else if (deed == Deed.Special && all.Knows("special")) wants = "special";
+        else if (aim != null || fired < 0.7)
+        {
+            bool high = rise > 0.35f, low = deed == Deed.LiesLow && all.Knows("lie") && !high, kneels = !high && !low && all.Knows("kneel") && (deed == Deed.LiesLow || own < 0.5f) && _clock - man.Since > 0.5 + own;
+            string aims = low ? "lie" : kneels ? "kneel" : high ? all.Has("aim_up", "aim") : "aim";
+            once = fired < all["fire"].Seconds;
+            wants = once ? low ? "fire_lie" : kneels ? "fire_kneel" : high ? all.Has("fire_up", "fire") : "fire" : aims;
+        }
+        else if (deed == Deed.LiesLow && all.Knows("lie")) wants = "lie";
+        else if (man.Turning > 0.5f) wants = "walk";
+        else if (man.Does is "look" or "fiddle" or "idle") wants = man.Does;
+        else wants = "idle";
+
+        if (wants != man.Does || once && fired < _delta * 0.5)
+        {
+            if (man.Does != null && !(wants.StartsWith("fire", StringComparison.Ordinal) && man.Does!.StartsWith("fire", StringComparison.Ordinal))) (man.Before, man.Changed) = (RowOf(man, all), 0);
+            // Two who walk do not walk in step, and from walking to running a foot stays where it is.
+            bool gait = wants is "walk" or "run" or "press";
+            man.Part = gait && man.Does is "walk" or "run" or "press" ? man.Part : once ? (float)Math.Clamp(fired / all[wants].Seconds, 0, 1) : own * 7 % 1;
+            if (wants == "drop") man.Part = 0;
+            man.Does = wants;
+        }
+        man.Changed = Math.Min(1, man.Changed + _delta / (once ? 0.07f : Mixes));
+        SoldierMoves.Move move = all[man.Does];
+        if (move.Stride > 0) man.Part += goes ? step / scale / move.Stride * (backwards ? -1 : 1) : _delta * 0.85f; // his feet hold the ground
+        else man.Part += _delta / move.Seconds * (once ? 1 : 0.88f + 0.24f * own);
+        if (move.Loops && man.Part is >= 1 or < 0)
+        {
+            man.Part = Mathf.PosMod(man.Part, 1);
+            // Now and then he looks around, or puts his helmet right.
+            if (man.Does is "idle" or "look" or "fiddle")
+            {
+                float chance = GD.Randf();
+                string next = chance < 0.30f ? all.Has("look") : chance < 0.45f ? all.Has("fiddle") : "idle";
+                if (next != man.Does) (man.Before, man.Changed, man.Does) = (all[man.Does].At(0.999f), 0, next);
+            }
+        }
+    }
+
+    private void Die(int unit, int n, int m, UnitType type, Vector3 place, float heading, Color colour, Func<float, float, float>? ground, Deed deed)
+    {
+        if (n < 0 || n >= MostFigures) return;
+        ref Man man = ref _men[unit * MostFigures + n];
+        Vector3 at = man.There ? man.At : Post(unit, n, type.Figures, Models[m].Apart, place, heading);
+        float faces = man.There ? man.Faces : heading;
+        man.There = false;
+        if (_dead.Count >= MostDead) _dead.RemoveAt(0);
+        bool water = deed == Deed.Swims;
+        at.Y = water ? place.Y : ground?.Invoke(at.X, at.Z) ?? place.Y;
+        // What went up beside him in this moment?
+        _blasts.RemoveAll(b => _clock - b.When > 0.35);
+        string how = "";
+        bool burnt = false;
+        float nearest = float.MaxValue;
+        foreach ((Vector3 from, float size, double _) in _blasts)
+        {
+            float far = new Vector2(at.X - from.X, at.Z - from.Z).Length();
+            if (far > 4 + 5 * size || far > nearest) continue;
+            nearest = far;
+            how = "blast";
+            burnt = size > 0.9f && Own(unit, n, 8) < 0.5f;
+            faces = far < 0.3f ? GD.Randf() * Mathf.Tau : Mathf.Atan2(from.X - at.X, from.Z - at.Z) + (GD.Randf() - 0.5f) * 0.9f; // he looks at it, and flies back
+        }
+        if (water) how = "drown";
+        else if (how == "") how = GD.Randf() switch { < 0.40f => "back", < 0.72f => "front", _ => "side" };
+        var body = new Basis(Vector3.Up, faces) * Basis.FromScale(Vector3.One * Models[m].Scale);
+        _dead.Add(new Dead(m, colour, new Transform3D(body, at), how, _clock, n % 3 + 1, (int)(Own(unit, n, 3) * 15.9f), burnt, water));
+    }
+
+    /// <summary>The fallen lie there for a while and then sink into the sand.</summary>
+    private void DrawDead()
+    {
+        _dead.RemoveAll(d => _clock - d.Born > (d.Water ? 2.6 : Lies));
+        foreach (Dead dead in _dead)
+        {
+            SoldierMoves all = SoldierMoves.Of(Models[dead.Model].Style);
+            SoldierMoves.Move move = all[all.Has(dead.How, "back")];
+            float age = (float)(_clock - dead.Born), gone = dead.Water ? age * 1.1f : 0.75f * Mathf.SmoothStep(Lies - 2.5f, Lies, age);
+            Put(dead.Model, dead.Place with { Origin = dead.Place.Origin + Vector3.Down * gone }, dead.Colour, new Color(4 * dead.Who, move.At(age / move.Seconds), 0, 4 * dead.Man + (dead.Burnt ? 2 : 0) + 0.995f));
+        }
+    }
+
+    /// <summary>One of the squad fires, another one than the last time. Returns the end of his barrel.</summary>
+    private Vector3 FireOfSquad(int unit, Model model, UnitType type, Vector3 place, float heading, float way)
+    {
+        SoldierMoves all = SoldierMoves.Of(model.Style);
+        int count = Math.Clamp(Math.Min(_figures[unit], type.Figures), 1, MostFigures), who = 0;
+        for (int n = 1; n < count; n++) if (_men[unit * MostFigures + n].Fired < _men[unit * MostFigures + who].Fired) who = n;
+        ref Man man = ref _men[unit * MostFigures + who];
+        man.Fired = _clock;
+        Vector3 at = man.There ? man.At : Post(unit, who, type.Figures, model.Apart, place, heading);
+        (Deed deed, float rise) = _deeds[unit];
+        string does = man.Does is "press" ? "press" : deed == Deed.LiesLow && all.Knows("lie") ? "lie" : man.Does is "kneel" or "fire_kneel" ? "kneel" : rise > 0.35f ? all.Has("aim_up", "aim") : all.Has("aim");
+        Transform3D weapon = all.Bone(all.MuzzleOn, all[does].At(0));
+        return at + new Basis(Vector3.Up, way) * (weapon * all.Muzzle) * model.Scale;
+    }
+
+    /// <summary>Where the chest of each man is: what he wears over it is put there. In m as it is drawn, from a man who stands straight.</summary>
+    private IEnumerable<Transform3D> ChestsOf(int unit, UnitType type, int m, int figures)
+    {
+        SoldierMoves all = SoldierMoves.Of(Models[m].Style);
+        for (int n = 0; n < Math.Min(figures, MostFigures); n++)
+        {
+            Man man = _men[unit * MostFigures + n];
+            if (!man.There) continue;
+            Transform3D chest = all.Bone(SoldierMoves.Chest, RowOf(man, all));
+            yield return new Transform3D(new Basis(Vector3.Up, man.Faces), man.At) * chest with { Origin = chest.Origin * Models[m].Scale };
+        }
+    }
+}

@@ -90,6 +90,7 @@ public partial class Battle : Node3D
         Landscape land = Landscape.Of(Map);
         Look.Post = Match.MissionPlan?.HasPost == true;
         (_upgrades, _domes, _vehicles, _units, _buildings, _effects, _missiles, _pontoons) = (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land), new UnitModels(land: land, post: Look.Post), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
+        _effects.Felt = _units.Feel;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }

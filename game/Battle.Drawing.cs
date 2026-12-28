@@ -308,6 +308,7 @@ public partial class Battle
                 if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
                 continue;
             }
+            if (kind == Mover.Foot) SayDeed(i, type, place, target);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) DrawWarrior(i, type, place, heading, level, delta);
             if (kind == Mover.Ship) DrawVessel(i, type, place, heading, level, delta);
