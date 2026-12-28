@@ -71,7 +71,7 @@ public static class Ahead
                     Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
                     if (Counts()) Saves.WarmUp();
                 }
-                catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
+                catch (Exception problem) { if (!Beside.Ends) GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
                 lock (_door) if (_wanted == next) _wanted = null;
 
                 bool Counts() { lock (_door) return _wanted == next; }
