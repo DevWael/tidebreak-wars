@@ -34,6 +34,7 @@ public partial class Screens
         _battle.LookFrom(new Vector2(match.World.Map.CentreX(first.From), match.World.Map.CentreY(first.From)) / 1000, 190, 0);
         await Save("shared-ground");
         match.Give(new Command(1, OrderKind.Sell, -1, -1, [.. Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == 1 && match.World.TypeOf(i).KeepsAlive).Select(match.World.IdOf)]));
+        _battle.SkipTo(match.World.Tick + 5 * Tide.TicksPerSecond);
         await Shown();
         await Save("shared-down");
 

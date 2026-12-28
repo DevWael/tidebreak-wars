@@ -40,8 +40,9 @@ public sealed partial class Minimap
             int[] taken = Battle.TakenBy(g);
             bool hot = Hud.Mouse.DistanceTo(from + way * 4) < 15;
             DrawPolyline([.. arrow, arrow[0]], new Color(0, 0, 0, 0.85f), hot ? 8 : 6, true);
-            if (taken.Length > 0 || hot) DrawPolyline([.. arrow, arrow[0]], Ink, hot ? 5 : 3.4f, true);
-            DrawColoredPolygon(arrow, taken.Length > 0 ? Sides.ColourOf(taken[0]) : new Color(WaveView.ColourOf(group.Kind), beat));
+            // A free one is hollow, with an edge as its key in the panel: a colour inside is always a person.
+            DrawPolyline([.. arrow, arrow[0]], taken.Length > 0 || hot ? Ink : new Color(Gold, beat), hot ? 5 : 3.4f, true);
+            DrawColoredPolygon(arrow, taken.Length > 0 ? Sides.ColourOf(taken[0]) : Dark);
             for (int n = 1; n < taken.Length; n++)
             {
                 Vector2 dot = from - way * (5 + 9 * n);
