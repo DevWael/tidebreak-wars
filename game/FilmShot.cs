@@ -79,7 +79,7 @@ public sealed class FilmShot
 
     public Eye At(double seconds)
     {
-        float part = (float)Math.Clamp(seconds / Seconds, 0, 1.6), eased = Kind is ShotKind.Crane or ShotKind.Away ? Mathf.SmoothStep(0, 1, part) : part;
+        float part = (float)Math.Clamp(seconds / Seconds, 0, 1.6), eased = Kind switch { ShotKind.Crane => Mathf.SmoothStep(0, 1, part), ShotKind.Away => Mathf.Lerp(part, Mathf.SmoothStep(0, 1, part), 0.5f), _ => part }; // the last picture never stands still
         double tick = TickAt(seconds);
         Vector3 target = Target(tick), place;
         float fov = Mathf.Lerp(Fov.From, Fov.To, eased);

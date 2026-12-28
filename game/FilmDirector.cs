@@ -45,8 +45,9 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     /// <summary>Any scene that has a moment to which everything leads.</summary>
     /// <param name="units">The shots, each in units of the music.</param>
     /// <param name="slow">The great moment of the film: the time nearly stands still at its height.</param>
+    /// <param name="above">It begins high over the battle, so that one understands who is where. Once in a film.</param>
     /// <param name="after">Seconds that the last shot goes on after its end.</param>
-    public void Play(Scene scene, int[] units, double unit, bool slow, double after = 0)
+    public void Play(Scene scene, int[] units, double unit, bool slow, double after = 0, bool above = false)
     {
         bool last = scene.Kind == SceneKind.End;
         double[] lengths = [.. units.Select(u => u * unit)];
@@ -68,7 +69,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         {
             bool final = n == lengths.Length - 1;
             double until = starts[n] + lengths[n] * 20 * (final ? 1 : speeds[n]);
-            List<Try> tries = final ? Blow(scene, starts[n], until, last) : n == 0 && lengths.Length > 1 ? Gather(scene, starts[n], until) : Fight(scene, starts[n], until);
+            List<Try> tries = above && !final && n == lengths.Length - 2 ? [.. Around(ShotKind.Fly, Ground(scene) + Vector3.Up * 4, 60, [24, 32, 40], [140, 175, 210], 1, 0.92f, (44, 41), 18, 1)] : final ? Blow(scene, starts[n], until, last) : n == 0 && lengths.Length > 1 ? Gather(scene, starts[n], until) : Fight(scene, starts[n], until);
             Add(tries, starts[n], final ? lengths[n] + after : lengths[n], final ? [.. pace] : [(lengths[n], speeds[n])]);
         }
     }
@@ -90,7 +91,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         bool climbs = power.Works == Works.Hits && power.Aim != Rules.Aim.Line && power.Spread == 0 && power.Health == 0;
         // The missile of MissileStrike: it waits 1.3 s, and then it climbs faster and faster.
         Vector3 Look(double now) { float up = (float)Math.Max(0, (now - tick) / 20 - 1.3), rise = climbs ? up * up * 4.5f * (1 + up * 0.35f) : 0; return foot + Vector3.Up * (high * 0.45f + Math.Min(rise, 150) * 0.8f); }
-        Add(Around(ShotKind.Rise, Look, _ => foot, reach, _ => (foot + Vector3.Up * high * 0.5f, reach), [3, 6, 9], [reach * 2.6f + 12, reach * 3.4f + 20], 1, 0.94f, climbs ? (52, 58) : (44, 40), 8, 1), tick - 8, seconds, [(seconds, 1)]);
+        Add(Around(ShotKind.Rise, Look, _ => foot, reach, _ => (foot + Vector3.Up * high * 0.5f, reach), [3, 6, 9], climbs ? [reach * 3 + 40, reach * 4 + 60] : [reach * 2.6f + 12, reach * 3.4f + 20], 1, 0.94f, climbs ? (46, 54) : (44, 40), 8, 1), climbs ? tick + 14 : tick - 8, seconds, [(seconds, 1)]);
     }
 
     /// <summary>It hits.</summary>
@@ -125,21 +126,24 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         return take.Actors.Where(a => !a.IsBuilding && Lives(a, from, until) && a.At(take.StepOf((from + until) / 2)).DistanceTo(middle) < within);
     }
 
+    /// <summary>How much room somebody needs in a picture. Soldiers are made to be seen as a group: from near their faces are crude.</summary>
+    private static float Size(Actor one) => one.Type.Mover == Mover.Foot ? 9.5f : one.Reach;
+
     // ---- What each part of a scene is made of ----
 
     /// <summary>They come: a group from far, somebody who drives, the shore they go past.</summary>
     private List<Try> Gather(Scene scene, double from, double until)
     {
         var tries = new List<Try>();
-        foreach (Actor one in Best(Near(scene, from, until, 190).Where(a => Moves(a, from, until) > 12), 5, a => Math.Min(70, Moves(a, from, until)) * (scene.Side < 0 || a.Team == scene.Side ? 1.4 : 1) + Math.Min(a.Type.Cost, 2500) / 60.0 + (a.Id == scene.Unit ? 60 : 0)))
+        foreach (Actor one in Best(Near(scene, from, until, 190).Where(a => Moves(a, from, until) > 12), 5, a => Math.Min(70, Moves(a, from, until)) * (scene.Side < 0 || a.Team == scene.Side ? scene.Kind == SceneKind.End ? 3 : 1.4 : 1) + Math.Min(a.Type.Cost, 2500) / 60.0 + (a.Id == scene.Unit ? 60 : 0)))
         {
             tries.AddRange(Behind(one, from, Ground(scene), 1));
             tries.AddRange(Alongside(one, from, 0.95f));
             tries.AddRange(Before(one, from, 0.95f));
             Vector3 passes = one.At(take.StepOf((from + until) / 2)) + Vector3.Up;
             Func<double, Vector3> follow = t => one.At(take.StepOf(t)) + Vector3.Up * 1.2f;
-            tries.AddRange(Around(ShotKind.Still, follow, _ => passes, one.Reach, t => (follow(t), one.Reach), [3, 6], [one.Reach * 2 + 12, one.Reach * 2 + 20], 1, 1, (38, 34), 0, 1.05f, one));
-            tries.AddRange(Around(ShotKind.Long, follow, follow, one.Reach * 2.2f, t => (follow(t), one.Reach * 2.2f), [4, 7], [130, 180], 1, 0.96f, (13, 12), 4, 1.05f, one));
+            tries.AddRange(Around(ShotKind.Still, follow, _ => passes, Size(one), t => (follow(t), Size(one)), [3, 6], [Size(one) * 2 + 12, Size(one) * 2 + 20], 1, 1, (38, 34), 0, 1.05f, one));
+            tries.AddRange(Around(ShotKind.Long, follow, follow, Size(one) * 2.2f, t => (follow(t), Size(one) * 2.2f), [4, 7], [130, 180], 1, 0.96f, (13, 12), 4, 1.05f, one));
         }
         Vector3 middle = Ground(scene) + Vector3.Up * 3;
         tries.AddRange(Around(ShotKind.Crane, middle, 20, [7, 14], [55, 80], 1, 0.9f, (42, 40), 16, 0.7f));
@@ -148,7 +152,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         foreach (Actor one in Best(take.Actors.Where(a => Lives(a, from, until) && a.At(take.StepOf(from)).DistanceTo(middle) < 170), 5, a => a.Type.Cost - a.At(take.StepOf(from)).DistanceTo(middle) * 8))
         {
             Vector3 look = one.At(take.StepOf(from)) + Vector3.Up * (one.IsBuilding ? FilmSet.HeightOf(one.Type) * 0.45f : 1.6f);
-            tries.AddRange(Around(ShotKind.Orbit, look, one.Reach, [5, 10], [one.Reach * 2.3f + 9, one.Reach * 3 + 16], 1, 0.9f, (40, 37), 20, 0.75f, one));
+            tries.AddRange(Around(ShotKind.Orbit, look, Size(one), [5, 10], [Size(one) * 2.3f + 9, Size(one) * 3 + 16], 1, 0.9f, (40, 37), 20, 0.75f, one));
         }
         return tries;
     }
@@ -178,7 +182,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         if (scene.Kind == SceneKind.Hero && take.Actors.Find(a => a.Id == scene.Unit) is { } hero && Lives(hero, from, until))
         {
             Func<double, Vector3> look = t => hero.At(take.StepOf(t)) + Vector3.Up * 1.6f;
-            tries.AddRange(Around(ShotKind.Orbit, look, look, hero.Reach, t => (look(t), hero.Reach), [7, 13], [hero.Reach * 2 + 9, hero.Reach * 2.6f + 14], 1, 0.9f, (40, 37), 26, 1.2f, hero));
+            tries.AddRange(Around(ShotKind.Orbit, look, look, Size(hero), t => (look(t), Size(hero)), [7, 13], [Size(hero) * 2 + 9, Size(hero) * 2.6f + 14], 1, 0.9f, (40, 37), 26, 1.2f, hero));
             if (Aim(hero, from, until) is { } goal && goal.DistanceTo(look(from)) > 8) tries.AddRange(Over(hero, goal, 1.25f));
         }
         if (falls != null)
@@ -241,7 +245,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
                     foreach (float away in far)
                     {
                         float begin = heading + Mathf.DegToRad(angle) * side, high0 = Mathf.DegToRad(high);
-                        yield return new Try(kind, anchor, look, t => (anchor(t), one.Reach), (begin, begin + Mathf.DegToRad(drift) * side), (high0, high0), (away, away * 0.92f), fov, 0.12f, one, wish);
+                        yield return new Try(kind, anchor, look, t => (anchor(t), Size(one)), (begin, begin + Mathf.DegToRad(drift) * side), (high0, high0), (away, away * 0.92f), fov, 0.12f, one, wish);
                     }
     }
 
@@ -254,15 +258,15 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
 
     private IEnumerable<Try> Alongside(Actor one, double from, float wish)
     {
-        float heading = Course(one, from), ahead = one.Reach * 0.9f;
-        return Moving(ShotKind.Beside, one, from, [58, 82, 112], [5, 9], [one.Reach * 2 + 6, one.Reach * 2.5f + 10], (38, 36), 12, t => one.At(take.StepOf(t)) + new Vector3(Mathf.Sin(heading) * ahead, 1.7f, Mathf.Cos(heading) * ahead), wish);
+        float heading = Course(one, from), ahead = Size(one) * 0.9f;
+        return Moving(ShotKind.Beside, one, from, [58, 82, 112], [5, 9], [Size(one) * 2 + 6, Size(one) * 2.5f + 10], (38, 36), 12, t => one.At(take.StepOf(t)) + new Vector3(Mathf.Sin(heading) * ahead, 1.7f, Mathf.Cos(heading) * ahead), wish);
     }
 
     private IEnumerable<Try> Before(Actor one, double from, float wish) =>
-        Moving(ShotKind.Front, one, from, [14, 28, 42], [4, 8], [one.Reach * 2 + 9, one.Reach * 2.6f + 15], (32, 30), 8, t => one.At(take.StepOf(t)) + Vector3.Up * 1.8f, wish);
+        Moving(ShotKind.Front, one, from, [14, 28, 42], [4, 8], [Size(one) * 2 + 9, Size(one) * 2.6f + 15], (32, 30), 8, t => one.At(take.StepOf(t)) + Vector3.Up * 1.8f, wish);
 
     private IEnumerable<Try> Behind(Actor one, double from, Vector3 goal, float wish) =>
-        Moving(ShotKind.Chase, one, from, [158, 170], [9, 14], [one.Reach * 2.2f + 8, one.Reach * 2.8f + 14], (44, 42), 7, t => one.At(take.StepOf(t)) is var at ? at + (goal - at).Normalized() * Math.Min(16, at.DistanceTo(goal)) * 0.8f + Vector3.Up * 1.5f : default, wish);
+        Moving(ShotKind.Chase, one, from, [158, 170], [9, 14], [Size(one) * 2.2f + 8, Size(one) * 2.8f + 14], (44, 42), 7, t => one.At(take.StepOf(t)) is var at ? at + (goal - at).Normalized() * Math.Min(16, at.DistanceTo(goal)) * 0.8f + Vector3.Up * 1.5f : default, wish);
 
     /// <summary>Past his shoulder to what he shoots at.</summary>
     private IEnumerable<Try> Over(Actor one, Vector3 goal, float wish)
@@ -272,11 +276,11 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         foreach (float angle in (float[])[11, 19, 30])
             foreach (int side in (int[])[-1, 1])
                 foreach (float high in (float[])[6, 11, 17])
-                    foreach (float away in (float[])[one.Reach * 2 + 7, one.Reach * 2.7f + 12])
+                    foreach (float away in (float[])[Size(one) * 2 + 7, Size(one) * 2.7f + 12])
                     {
                         Vector3 way = anchor(0) - goal;
                         float begin = Mathf.Atan2(way.X, way.Z) + Mathf.DegToRad(angle) * side, high0 = Mathf.DegToRad(high);
-                        yield return new Try(ShotKind.Shoulder, anchor, t => anchor(t).Lerp(goal + Vector3.Up * 1.5f, 0.45f), t => (anchor(t), one.Reach), (begin, begin + Mathf.DegToRad(5) * side), (high0, high0), (away, away * 0.93f), (38, 35), 0.14f, one, wish);
+                        yield return new Try(ShotKind.Shoulder, anchor, t => anchor(t).Lerp(goal + Vector3.Up * 1.5f, 0.45f), t => (anchor(t), Size(one)), (begin, begin + Mathf.DegToRad(5) * side), (high0, high0), (away, away * 0.93f), (38, 35), 0.14f, one, wish);
                     }
     }
 
@@ -365,6 +369,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
                 float away = there.DistanceTo(eye.Place);
                 if (away > 150) continue;
                 if (away < other.Reach + 1.6f && from.Rides == null) return -90; // it would drive through us
+                if (away < 22 && other.Type.Mover == Mover.Foot && eye.Shows(there)) worth -= 5;
                 if (other != from.Who && eye.Shows(there)) worth += 1.6 / (1 + away / 40);
             }
         }

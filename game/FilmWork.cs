@@ -143,6 +143,9 @@ public sealed class FilmWork : IDisposable
         }
     }
 
+    /// <summary>The largest fight that is not the great moment itself.</summary>
+    private Scene? Above => Script!.Scenes.Where((s, n) => n != Script.Climax && s.Kind is SceneKind.Clash or SceneKind.BaseFalls or SceneKind.Landing or SceneKind.Hero).MaxBy(s => (s.Worth, -s.Tick));
+
     private void Rehearse(FilmStage stage)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -175,7 +178,7 @@ public sealed class FilmWork : IDisposable
         if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Battle.Player));
         else if (leaves) director.Launch(new Vector3(x / 1000f, Snapshot.GroundAt(map, x, y), y / 1000f), scene.From.Tick, stage.Lasts, Power.Of(match.World.Types[scene.Weapon])!);
         else if (strike) director.Blast(placed, begins, stage.Lasts, unit, slow, Power.Of(match.World.Types[scene.Weapon])!);
-        else director.Play(placed, units, unit, slow, scene.Kind == SceneKind.End ? _sting : 0);
+        else director.Play(placed, units, unit, slow, scene.Kind == SceneKind.End ? _sting : 0, above: scene == Above);
         stage.Shots = [.. director.Shots];
     }
 
