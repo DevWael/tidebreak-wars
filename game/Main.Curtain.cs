@@ -14,14 +14,16 @@ public partial class Main
     private static bool HasCurtains => Curtains ?? (Settings.Has(Habit.Scenes) && OS.GetCmdlineUserArgs().Length == 0);
 
     /// <summary>A match from the menu is loaded: the way over its coast is worked out, still behind the loading screen.</summary>
-    private static async Task<bool> PrepareStart(Battle battle)
+    /// <param name="fills">It only fills the time while others still load: always the short one, and the coast does not count as seen.</param>
+    private static async Task<bool> PrepareStart(Battle battle, bool fills = false)
     {
         if (!HasCurtains) return false;
         string map = battle.Match.Setup.Map, today = Time.GetDateStringFromSystem();
         var seen = new ConfigFile();
         seen.Load(SeenFile);
-        bool brief = battle.Mission != null || seen.GetValue("seen", map.Replace(' ', '-'), "").AsString() == today;
+        bool brief = fills || battle.Mission != null || seen.GetValue("seen", map.Replace(' ', '-'), "").AsString() == today;
         if (!await battle.PlanOverture(brief)) return false;
+        if (fills) return true;
         seen.SetValue("seen", map.Replace(' ', '-'), today);
         seen.Save(SeenFile);
         return true;

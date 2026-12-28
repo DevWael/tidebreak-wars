@@ -2,6 +2,32 @@
 
 Two to eight people, each on his own computer, against each other or side by side against computers. No account and no server of ours.
 
+## Play with a friend
+
+**In the same house**
+
+1. Both have the same version of the game and are in the same network.
+2. You: **PLAY TOGETHER**, then **OPEN A MATCH**. Choose the coast.
+3. Your friend: **PLAY TOGETHER**. Your match stands in the list. **JOIN**, choose a country, **READY**.
+4. You: **START**.
+
+Is the list empty? Your friend types the address that stands at the top of your table. Some guest networks do not let computers talk to each other; then use the normal one.
+
+**What the Mac asks**
+
+- *Find devices on your local network?* **Allow**, on both computers. Refused by mistake: System Settings, Privacy & Security, Local Network, switch Tidebreak Wars on, start the game again.
+- *Accept incoming network connections?* Only when the firewall of the Mac is on. **Allow**.
+
+**A friend elsewhere**
+
+1. On the page of your router, pass on **UDP port 47816** to your computer (often called port forwarding). When the address at your table ends with another number, such as `:47817`, take that one.
+2. Find your public address: the router shows it, or a page that tells your IP address.
+3. Your friend types that address and presses **JOIN**.
+
+Some providers share one public address among many customers. Then this does not work, and a private network between the two of you (a VPN) helps: your friend types your address in it. When you leave in the middle, a friend elsewhere usually plays on alone, because the routers of the others are closed.
+
+None of this has been tried on real computers yet: the words of the Mac are from its usual questions.
+
 ## How it works
 
 - **Every computer plays the whole match.** Only orders travel. The rules use whole numbers only, so the same orders bring the same match on every machine.
@@ -30,7 +56,7 @@ Two to eight people, each on his own computer, against each other or side by sid
 - **PLAY TOGETHER** on the first screen shows the matches in the house, a field for the own name and one for an address.
 - Who looks for a match calls once a second over UDP 47815: to the whole network, to each network card and to this computer. Only a program with an open or running match listens. It answers only addresses of the house, at most 40 times a second.
 - The answer holds the host's name, the map, the places, the rules number and whether the match runs. A match that is silent for 3.5 s leaves the list.
-- The match itself uses UDP 47816, or one of the next seven when that is taken. For friends outside the house the router has to pass that port on, and they type the address that stands at the table.
+- The match itself uses UDP 47816, or one of the next seven when that is taken. The address at the table is the one inside the house. A friend elsewhere needs the one of the router: see below.
 - Name and key are in `user://together.cfg`. The key is never shown. It is how a person gets his own army back.
 - The host chooses the map, the rules, the places and the computers. A guest chooses his country, colour, team and start place, and presses READY. A change of the map or the rules takes READY back. Beside START stands what is still missing.
 
@@ -47,6 +73,8 @@ Two to eight people, each on his own computer, against each other or side by sid
 | The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
 | Nobody else can be found | He plays on alone, with computers in place of the others |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
+
+While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
 
 After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
 

@@ -52,7 +52,7 @@ public sealed partial class OverturePage(Battle battle) : Control
             DrawRect(box.Grow(4), new Color(0, 0, 0, 0.5f * strength));
             CommanderFace.Draw(this, nation, box, strength, look: new(FaceMood.Calm, Mathf.SmoothStep(0.3f, 1, age), false));
             DrawRect(box.Grow(2), new Color(colour, strength), false, 4);
-            string name = T(commander.Name);
+            string name = Sides.PersonOf(player) ?? T(commander.Name); // a friend has his own name
             // One stands alone with his flag and his name beside him, several have them below.
             float tall = count == 1 ? 46 : 22, flag = tall * nation.Flag.GetWidth() / nation.Flag.GetHeight();
             int letters = count == 1 ? Menu.Letters(name, 46, Size.X * 0.4f, Title) : Menu.Letters(name, 24, wide - flag - 6, Title);

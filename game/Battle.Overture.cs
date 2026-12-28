@@ -58,10 +58,16 @@ public partial class Battle
         {
             var way = new Overture(new Skyline(land, level, buildings), new Vector2(land.MapWide, land.MapHigh), home, view, far, down, turn, sights, rivals, brief);
             if (settles && _mainAt >= 0) SendConvoy(home, way.From);
-            _overture = way;
+            lock (_startDoor) { if (_tooLate) return false; _overture = way; }
             return true;
         });
     }
+
+    private readonly Lock _startDoor = new();
+    private bool _tooLate;
+
+    /// <summary>In a match together the others are ready before the way is found. Then there is no flight, and the search may end when it likes.</summary>
+    internal void DropOverture() { lock (_startDoor) (_tooLate, _overture) = (true, null); }
 
     /// <summary>What is worth flying past: forts and villages.</summary>
     private IEnumerable<Overture.Sight> SightsNear(Vector3 home)
@@ -212,6 +218,7 @@ public partial class Battle
     private bool Perform(double delta)
     {
         if (_overture == null) return false;
+        if (Together is { Waiting: > 0 }) { EndOverture(); return false; } // all are there: nobody waits for a scene
         if (Paused) { SaveStandingStill(); return true; } // whoever saves from the menu does not wait for ever
         _opened += delta;
         _time += delta;
