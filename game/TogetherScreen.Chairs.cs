@@ -26,7 +26,7 @@ public sealed partial class TogetherScreen
         if (IsHost && _shown.Waves is { } waves) AddWaves(waves);
         if (IsHost && _shown.Story is { } story) AddTale(story);
         VBoxContainer list = Menu.Column(_rows, _tight ? 5 : 7);
-        for (int n = 0; n < chairs.Length; n++) if (chairs[n].Kind != ChairKind.Closed) AddChair(list, n, chairs[n]);
+        foreach (int n in ChairsShown(chairs)) AddChair(list, n, chairs[n]);
         if (IsHost && Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is >= 0 and var free)
         {
             HBoxContainer more = Menu.Row(list, 8);
@@ -35,7 +35,7 @@ public sealed partial class TogetherScreen
             void More(string id, string name, Chair chair) => Menu.Key(more, name, () => _session!.SetChair(free, chair), 0, _tight ? 40 : 44, size: 19, icon: "plus").Name = id;
         }
         if (_shown.Story is { } tale) AddBriefing(tale);
-        _rows.AddChild(new Faces([.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Kind != ChairKind.Closed).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _rows.AddChild(new Faces([.. ChairsShown(chairs).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
         Reach(this);
         FocusOn(focused);
     }
@@ -144,7 +144,7 @@ public sealed partial class TogetherScreen
         if (person) row.AddChild(new ReadyMark(chair.Ready, at == 0) { CustomMinimumSize = new Vector2(wide, high) });
         else
         {
-            Button who = Field(row, $"Who{at}", wide, IsHost && !story, (on, room) => { string word = open ? T("Person") : T(MatchChoice.NameOf(chair.Level)); Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), word, Menu.Letters(word, 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong); }, // no text
+            Button who = Field(row, $"Who{at}", wide, IsHost && !story && _shown.Race == null, (on, room) => { string word = open ? T("Person") : T(MatchChoice.NameOf(chair.Level)); Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), word, Menu.Letters(word, 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong); }, // no text
                 under => OpenList(under, T("Who plays"), 1,
                 [
                     ("PickPerson", T("Person"), "", true, open, (on, room) => Look.Icon(on, "person", room.GetCenter(), 24, Open), () => { CloseList(); Put(at, new Chair(ChairKind.Open, Now(at).Team)); }), // no text
@@ -154,6 +154,7 @@ public sealed partial class TogetherScreen
         }
 
         if (story) { AddPart(row, at, high); return; }
+        if (_shown.Race != null) { AddRacer(row, at, chair, high); return; }
 
         int places = MapFile.PlacesOf(_shown!.Frame.Map);
         string whose = open ? T("Person") : NameOf(_shown.Chairs, at);

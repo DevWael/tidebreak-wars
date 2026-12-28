@@ -121,6 +121,7 @@ public partial class Main : Node
     {
         Graphics.Lowered -= Tell;
         LeaveTogether();
+        LeaveRace();
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 
@@ -161,6 +162,7 @@ public partial class Main : Node
         TellOfFiles();
         CountToSave(delta);
         LookTogether();
+        LookRace();
         if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
@@ -258,6 +260,7 @@ public partial class Main : Node
         _matches++;
         (_played, _drawn, _sinceSave) = (0, 0, 0);
         _battle = battle;
+        battle.Race = Racing;
     }
 
     private void Enter()
@@ -420,6 +423,7 @@ public partial class Main : Node
     /// <summary>The first screen.</summary>
     public void ShowHome()
     {
+        if (BackFromRace()) return; // from a sharp battle for all he goes back to the table
         EndBattle();
         _music.Set(Music.Mood.Menu);
         var home = new HomeScreen();
@@ -642,6 +646,7 @@ public partial class Main : Node
         Replays.Keep(battle);
         if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Conquests.Finish(battle);
+        if (ShowRaceResult(battle)) return;
         if (battle.Together != null) { SharedBest.Keep(battle.Match); BeginFilm(battle); ShowResultTogether(battle, facts); return; }
         BeginFilm(battle);
         if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }

@@ -343,6 +343,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
                     Begins?.Invoke(session);
                     return;
                 case Phase.Table:
+                    if (FollowRace(session)) return;
                     if (session.IsHost) (_door ??= new HouseDoor(session)).Look();
                     if (!ReferenceEquals(session.Table, _shown)) TableChanged();
                     _sat = true;

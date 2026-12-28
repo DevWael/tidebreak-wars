@@ -33,8 +33,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
         }
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry(T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "play");
-        Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
-        if (battle.Together == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
+        if (battle.Race == null) Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
+        if (battle.Together == null && battle.Race == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry(T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry(T("All keys"), "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
@@ -42,7 +42,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
         if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
-        Entry(T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Entry(battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
         VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
