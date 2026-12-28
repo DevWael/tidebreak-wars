@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Saves;
+using TidebreakWars.Together;
 
 namespace TidebreakWars.Game;
 
@@ -23,7 +24,7 @@ public partial class Main
     /// <summary>For development pictures.</summary>
     internal void WatchForPictures(string file) => WatchReplay(ShowReplays(file), file);
 
-    private async void WatchReplay(ReplaysScreen page, string file, bool film = false)
+    private async void WatchReplay(ReplaysScreen page, string file, bool film = false, Peak? from = null)
     {
         if (_loading) return;
         _loading = true;
@@ -44,6 +45,7 @@ public partial class Main
         try
         {
             await Build(tape.Setup, () => show.Timeline.Reach(0).GetAwaiter().GetResult().State, replay: show);
+            if (from != null && _battle?.Replay == show) { _battle.LookAt(new Vector2(from.X, from.Y) / 1000); JumpTo(show, Math.Max(0, from.Tick - 6 * Rules.Tide.TicksPerSecond)); }
         }
         catch (Exception problem)
         {
@@ -87,6 +89,7 @@ public partial class Main
     {
         _jump?.Cancel();
         if (_afterMoment is { } table) { LeaveMoment(table); return; }
+        if (Interlocked.Exchange(ref _afterWatch, null) is { } back) { back(); return; }
         ShowHome();
         ShowReplays(_watched);
     }

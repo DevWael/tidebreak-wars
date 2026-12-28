@@ -194,12 +194,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Snapshot now = battle.Now;
-        bool won = now.Winner == Sides.Own, tight = Menu.Tight;
+        bool won = battle.Won, tight = Menu.Tight;
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
         if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6));
-        all.AddChild(new Headline(won, Reason(battle)) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
+        all.AddChild(new Headline(won, Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
         if (medals.Length > 0) AddMedals(all, WideTable, tight);
@@ -222,7 +222,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
         else if (battle.Together == null) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
-        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
+        Next(battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), 310, battle.Together != null ? "person" : "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         if (Film != null) Next(T("Film"), () => Film(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");

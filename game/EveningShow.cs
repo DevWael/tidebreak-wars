@@ -14,7 +14,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class EveningShow(Main main, string how) : Node
 {
-    private TogetherScreen? Page => main.FindChildren("*", "", true, false).OfType<TogetherScreen>().LastOrDefault(p => !p.IsQueuedForDeletion()); // no text
+    private TogetherScreen? Page => main.ScreenNow as TogetherScreen;
     private static string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
     private static int Number(string name, int usual) => int.Parse(Option(name) ?? $"{usual}"); // no text
     private bool IsHost => how.StartsWith("host");
@@ -63,10 +63,10 @@ public sealed partial class EveningShow(Main main, string how) : Node
             Battle battle = main.BattleTogether!;
             if (IsHost) session.SetPace(1600, false);
             await Until(() => battle.Now.Winner >= 0, "the match ends"); // no text
-            await Until(() => main.FindChildren("*", "", true, false).OfType<ResultScreen>().Any(), "the result is there"); // no text
+            await Until(() => main.ScreenNow is ResultScreen, "the result is there"); // no text
             await Wait(3);
             await Shoot($"result{round}"); // no text
-            if (!IsHost) { await Until(() => session.Evening?.Games.LastOrDefault()?.Peak != null || !main.HasScreen, "the moment is known"); Again(); } // no text
+            if (!IsHost) { await Wait(4); Again(); } // no text
             await Until(() => Page != null && session.Stage == Now.Table, "all are at the table again"); // no text
             await Wait(2.5);
         }
@@ -75,7 +75,7 @@ public sealed partial class EveningShow(Main main, string how) : Node
         await Wait(3);
     }
 
-    private void Again() => main.FindChildren("*", "", true, false).OfType<ResultScreen>().LastOrDefault()?.PressAgain(); // no text
+    private void Again() => (main.ScreenNow as ResultScreen)?.PressAgain();
     private void Press(string name) => main.FindChildren(name, "", true, false).OfType<Button>().Last(b => b.IsVisibleInTree() && !b.IsQueuedForDeletion()).EmitSignal(BaseButton.SignalName.Pressed); // no text
     private async Task Next() { OS.DelayMsec(4); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private async Task Wait(double seconds) { for (ulong until = Time.GetTicksMsec() + (ulong)(seconds * 1000); Time.GetTicksMsec() < until;) await Next(); }

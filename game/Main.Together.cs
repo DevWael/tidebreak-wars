@@ -44,6 +44,7 @@ public partial class Main
         if (_loading) return;
         if (session.TakeArrival() is { } arrival) { BuildTogether(session, arrival); return; }
         if (session.Stage == Now.Table) { SitDownAgain(session); return; }
+        FollowWatching(session);
         while (session.NextNews() is { } news) if (_battle != null && Hud != null) Hud.Part<FriendsPanel>().Add(news);
     }
 
@@ -56,7 +57,7 @@ public partial class Main
             if (arrival.Repairs && before != null) WriteReport(session, arrival, before.Kept);
             Sides.Persons = session.Persons.ToDictionary(p => p.Player, p => p.Name);
             var names = Sides.Persons;
-            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
+            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player < 0 ? FirstEyes(session) : arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
             if (!IsInstanceValid(this) || !IsInsideTree() || Friends != session) return;
             if (before != null && arrival.Repairs && _battle != null) _battle.LookAs(before);
             session.Loaded();
@@ -111,7 +112,7 @@ public partial class Main
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
             result.Again += () => Friends?.Again();
             result.Onward += () => Friends?.Again(); // back to the map of the war
-            result.Home += ShowHome;
+            result.Home += () => { Evening? evening = Friends?.Evening; if (evening is { IsEmpty: false }) ShowGoodbye(evening); else ShowHome(); };
             result.Notes += () =>
             {
                 var notes = new NotesScreen(facts, _matches);

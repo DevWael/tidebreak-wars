@@ -31,7 +31,7 @@ public partial class Battle
         if (Together == null) return;
         // A tick is told as soon as it is over. It must not wait for the turn behind it, for the referee may wait for this word.
         if (_turn != null && _step.IsCompleted) { CheckStep(); EndTurn(); }
-        _led = Together.PersonOf(Player)?.Presence == Presence.Led;
+        _led = Watching || Together.Watches || Together.PersonOf(Player)?.Presence == Presence.Led;
         if (_led)
         {
             foreach (Command order in _orders) if (_notes.Remove(order, out Step? line)) Book.Drop(line);
@@ -101,6 +101,11 @@ public partial class Battle
         Together.Offer(kept.Tick, kept.State, kept.Chronicle);
         (Kept, _keptNow) = ((kept.Tick, kept.State), null);
     }
+
+    /// <summary>The view of the battle before, which showed the same match through other eyes.</summary>
+    internal void LookFromWhere(Battle old) => (_focus, _zoom, _wantedZoom, _yaw, _greeted, _started) = (old._focus, old._zoom, old._wantedZoom, old._yaw, true, true);
+    /// <summary>Between two ticks, and nothing of the match is on its way.</summary>
+    internal bool CanHandOn => _step.IsCompleted && _turn == null && Match.Winner < 0;
 
     /// <summary>The state of this battle is the right one, and the old one was not: the view and the groups stay.</summary>
     internal void LookAs(Battle old)

@@ -47,8 +47,11 @@ public sealed partial class TogetherScreen
         {
             if (_strip == null) { Callable.From(Build).CallDeferred(); return; } // it is another table now
             _strip.Show(evening);
+            Evenings.Keep(evening); // what the host has counted is what counts
         }
         if (_next.Count == 0) return;
+        if (_shown!.Tourney != null) { foreach (Button key in _next) key.Visible = false; return; }
+        foreach (Button key in _next) key.Visible = true;
         Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
         bool against = _shown.Waves == null && _shown.Story == null && all.Select(c => c.Team).Distinct().Count() > 1;
         _next[0].Visible = against && MapFile.PlacesOf(_shown.Frame.Map) > 2 && _session!.IsRevenge;
@@ -73,6 +76,7 @@ public sealed partial class TogetherScreen
         HBoxContainer row = Menu.Row(_rows!, 8);
         Kind("KindHarbour", T("King of the harbour"), "anchor", harbour, MatchChoice.SetHarbour); // no text
         Kind("KindVents", T("Vents only"), "vent", vents, () => MatchChoice.SetBases(false)); // no text
+        AddTourney(row);
 
         void Kind(string id, string name, string icon, bool on, Action choose)
         {
@@ -80,6 +84,38 @@ public sealed partial class TogetherScreen
             (key.Name, key.SizeFlagsHorizontal) = (id, SizeFlags.ExpandFill);
             key.SetPressedNoSignal(on);
         }
+    }
+
+    // ---- A tournament ----
+
+    private void AddTourney(HBoxContainer row)
+    {
+        int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
+        bool on = _shown.Tourney is { Champion: < 0 };
+        if (people < Tourney.Least && !on) return;
+        Button key = Menu.Key(row, T("Tournament"), () =>
+        {
+            // Short matches: who waits has to wait for them.
+            if (!on && _session!.Table!.Frame is { Mode: MatchMode.Bases, Harbour: false }) TakeMap(() => MatchChoice.SetBases(false));
+            _session!.SetTourney(!on);
+        }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: "best", option: true);
+        (key.Name, key.SizeFlagsHorizontal) = ("KindTourney", SizeFlags.ExpandFill); // no text
+        key.SetPressedNoSignal(on);
+    }
+
+    /// <summary>The plan of the tournament in the place of the faces.</summary>
+    private bool AddPlan()
+    {
+        if (_shown!.Tourney is not { } tourney) return false;
+        _rows!.AddChild(new TourneyPlan(tourney, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 150) }); // no text
+        return true;
+    }
+
+    private (string Name, string Country, int Colour) Who(ulong key)
+    {
+        string name = _session!.NameOf(key) ?? "?";
+        if (_session.Table!.Chairs.FirstOrDefault(c => c.Kind == ChairKind.Person && c.Name == name) is { } chair) return (name, chair.Country, chair.Colour);
+        return _session.Evening?.Find(key) is { } friend ? (friend.Name, friend.Country, friend.Colour) : (name, Table.Any, -1);
     }
 
     // ---- One press ----

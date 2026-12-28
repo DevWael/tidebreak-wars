@@ -170,7 +170,7 @@ internal sealed partial class Referee
     private void TellTable()
     {
         CompareLand();
-        FollowCourse();
+        FollowTourney();
         foreach (Member member in _members) ShowTable(member);
     }
 

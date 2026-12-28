@@ -42,9 +42,11 @@ public sealed partial class EveningStrip : Control
     private readonly ulong _me;
     private readonly double _since = Time.GetTicksMsec() / 1000.0;
     private readonly int _new;
+    private readonly bool _people;
 
     /// <param name="fresh">So many of the last matches come in while one looks.</param>
-    public EveningStrip(Evening evening, ulong me, int fresh = 0) => (_evening, _me, _new) = (evening, me, fresh);
+    /// <param name="people">Whether everybody stands on it with his cups, or only the matches.</param>
+    public EveningStrip(Evening evening, ulong me, int fresh = 0, bool people = true) => (_evening, _me, _new, _people) = (evening, me, fresh, people);
 
     internal void Show(Evening evening) { _evening = evening; QueueRedraw(); }
     /// <summary>For the self-test: what stands on it.</summary>
@@ -62,15 +64,16 @@ public sealed partial class EveningStrip : Control
         float comes = _new > 0 ? Mathf.Clamp((float)(Time.GetTicksMsec() / 1000.0 - _since - 0.35) / 0.6f, 0, 1) : 1;
 
         // Everybody has a plate. From five people on they stand in two rows.
-        Companion[] all = [.. Ranked];
+        Companion[] all = _people ? [.. Ranked] : [];
         int rows = all.Length > 4 ? 2 : 1, columns = (all.Length + rows - 1) / rows, most = all.Select(f => _evening.CupsOf(f.Key)).DefaultIfEmpty().Max();
         float gap = 10, high = (Size.Y - 14 - gap * (rows - 1)) / rows, wide = Math.Clamp((Size.X * 0.62f) / Math.Max(1, columns) - gap, 120, 250), x = 10;
         for (int n = 0; n < all.Length; n++) Plate(all[n], new Rect2(x + n % columns * (wide + gap), 6 + n / columns * (high + gap), wide, high), most);
-        x += columns * (wide + gap) + 8;
+        x += columns * (wide + gap) + (_people ? 8 : 0);
 
         // The matches: as many as fit, the last one at the end.
         float side = Size.Y - 14, tile = side * 1.5f;
         int room = Math.Max(1, (int)((Size.X - x - 6 + 8) / (tile + 8)));
+        if (!_people) x = (Size.X - Math.Min(room, _evening.Games.Length) * (tile + 8) + 8) / 2;
         foreach ((Played game, int at) in _evening.Games.TakeLast(room).Select((g, n) => (g, n)))
         {
             bool last = _new > 0 && at == Math.Min(room, _evening.Games.Length) - 1;
