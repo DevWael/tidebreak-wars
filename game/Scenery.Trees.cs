@@ -104,6 +104,21 @@ public partial class Scenery
             }
     }
 
+    /// <summary>These trees burnt down long ago: they lie there, black, and nothing moves.</summary>
+    public void Lay(Vector3 place, float radius)
+    {
+        for (int z = Mathf.FloorToInt((place.Z - radius) / Grove); z <= Mathf.FloorToInt((place.Z + radius) / Grove); z++)
+            for (int x = Mathf.FloorToInt((place.X - radius) / Grove); x <= Mathf.FloorToInt((place.X + radius) / Grove); x++)
+                foreach (Tree tree in _trees.GetValueOrDefault((x, z)) ?? [])
+                {
+                    if (tree.Down || new Vector2(tree.Where.Origin.X - place.X, tree.Where.Origin.Z - place.Z).Length() > radius) continue;
+                    (tree.Down, tree.Landed, tree.Char, tree.Way) = (true, true, 0.6f + 0.4f * _luck.NextSingle(), Vector3.Right.Rotated(Vector3.Up, Mathf.Tau * _luck.NextSingle()));
+                    if (tree.High <= 1.6f) { Flatten(tree); continue; }
+                    tree.Turned = tree.Angle = Mathf.Pi / 2 - 0.07f;
+                    Put(tree, tree.Char);
+                }
+    }
+
     /// <summary>Something presses down all trees in a strip across its way, below a height.</summary>
     /// <param name="half">Of the strip across the way, and how deep it is along it, in m.</param>
     public void Sweep(Vector3 middle, Vector3 way, float half, float deep, float top)

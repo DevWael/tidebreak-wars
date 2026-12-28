@@ -25,6 +25,7 @@ Three numbers that were the same for a long time and are not any more:
 - Whatever has an order (first the nearest place, then from one corner on) begins at the other end for a player whose base looks north: `world.IsTurned(i)`, `Map.IsTurned(start)`. That took the place of `Team == 1`.
 - `Match.Taker[v]` is the side that has brought a vent as far as `Match.Capture[v]` says (0 to `CaptureTime`). Another side has to undo that first. Several sides at a vent: `Contested`.
 - **Who is out:** a player when he has nothing left that makes buildings or units. An ally takes over what he had, and `EventKind.PlayerOut` tells everybody. When a whole side is out and more than one is left, everything it still has goes with it, its vents are free, and `EventKind.SideOut` tells everybody. `match.IsOut(side)`. The last side wins.
+- **Last buildings:** a side that has had nothing that makes units for two minutes, and had something before, shows its buildings to its enemies until it makes units again. `Match.LastStand.cs`; `EventKind.LastShown` marks each once on the small map.
 - `MatchSetup.Teams(seed, map, "2v2v2")` makes a match for tests; `teams 1v1v1v1 story` of the match tool plays it. `PlayerSetup.Side` can be any mix, and `PlayerSetup.Start` chooses a start place. Without it `Seating.Deal` lets the seed decide, with allies beside each other. On a map with two start places there are exactly two sides, and allies share a place. How the screen tells the teams apart: [teams.md](teams.md).
 
 ### Add a unit
@@ -622,7 +623,7 @@ The same with 40 matches on each of the other maps, first side : second side:
 
 ## The wild land
 
-`MatchSetup.Wild`: once or twice in a match on Ember Island, Northern Fjords, Coral Isles and Salt Coast the land does something great, the same for everybody and told 75 seconds before. All about it: [wild.md](wild.md).
+`MatchSetup.Wild`: once or twice in a match on every large map and every new coast the land does something great, the same for everybody and told 75 seconds before. All about it: [wild.md](wild.md).
 
 ## Weather
 
