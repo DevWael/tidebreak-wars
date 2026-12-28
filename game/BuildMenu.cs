@@ -136,12 +136,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         JobView job = jobs.FirstOrDefault(j => j.State != JobState.Ready, new JobView(-1, -1, default, 0, 0));
         if (job.Type >= 0 && ready == 0)
         {
-            Sweep(picture, job.Share);
+            Bar(this, new Rect2(picture.Position.X + 3, picture.End.Y - 9, picture.Size.X - 6, 6), job.Share, IsTime(job) ? Sea : Gold);
             string text = StateOf(job);
             Color colour = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad ? Gold : Ink;
             int size = Shrunk(text, box.Size.X < 90 ? 15 : 18, picture.Size.X - 12, Title);
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
-            // While all goes well the light that uncovers the picture is enough. The time stands in the list above.
+            // While all goes well the bar is enough. The time stands in the list above.
             if (!IsTime(job))
             {
                 Part(this, plate, new Color(Dark, 0.80f));
@@ -169,7 +169,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
                 Photo(this, Battle.Match.World.Types[wanted], missing, Colors.White);
                 DrawRect(missing.Grow(0.5f), new Color(Line, 0.8f), false, 1);
             }
-            Icon(this, "lock", new Vector2(box.End.X - 15, box.Position.Y + 15), 22, Ink);
+            // The lock says "build something first". What one has already, and can have only once, has a tick.
+            Icon(this, own.Lack[index] == Lack.OnlyOne ? "check" : "lock", new Vector2(box.End.X - 15, box.Position.Y + 15), 22, own.Lack[index] == Lack.OnlyOne ? Good : Ink);
         }
         if (has) PaintTick(picture);
         else if (type.Upgrade != null && can && count == 0)
@@ -180,7 +181,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Icon(this, "rise", corner, 17, Good);
         }
         // Name and price.
-        int letters = called.Length > 1 ? 15 : 16;
+        int letters = called.Length > 1 ? 15 : 17;
         while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && called.Any(l => Wide(l, letters, Title) > box.Size.X - 6)) letters--;
         for (int n = 0; n < called.Length; n++) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6 - (called.Length - 1 - n) * 13), Fit(called[n], letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
         if (!has)
@@ -206,13 +207,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             var badge = new Rect2(box.End.X - 27, box.Position.Y + 3, 24, 21);
             Part(this, badge, new Color("4fb4f0"));
             Plain(this, new Vector2(badge.GetCenter().X, badge.Position.Y + 17), $"{count}", 17, Dark, HorizontalAlignment.Center, Strong);
-        }
-        if (type.Mover != Mover.Fixed && type.Upgrade == null && can && ready == 0 && Late(type, now.Tick + own.Ticks[index]) is { } sea)
-        {
-            // It would be ready at the wrong time of the tide: a sign, and the name of the page says what it means.
-            var corner = new Vector2(picture.End.X - 14, picture.End.Y - 14);
-            DrawCircle(corner, 11, new Color("0e3a52"), true, -1, true);
-            Icon(this, sea, corner, 15, Sea);
         }
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && index == own.Command && count == 0)
@@ -306,27 +300,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     }, new Tip(type.Name, ready ? T("Ready. Click to place it.") : (stuck ? WhyStuck(job.State) + " " : "") + Pad.OrCancel(T("Right-click: cancel."))));
 
     private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };
-
-    /// <summary>The part of the picture that is not made yet stays dark. The border turns like the hand of a clock.</summary>
-    private void Sweep(Rect2 box, float share)
-    {
-        if (share >= 1) return;
-        Vector2 middle = box.GetCenter();
-        var shape = new List<Vector2> { middle };
-        const int steps = 48;
-        for (int n = Mathf.FloorToInt(share * steps); n <= steps; n++)
-        {
-            float turn = Mathf.Tau * Math.Max(share, n / (float)steps);
-            Vector2 way = new(Mathf.Sin(turn), -Mathf.Cos(turn));
-            float reach = Math.Min(box.Size.X / 2 / Math.Max(0.001f, Math.Abs(way.X)), box.Size.Y / 2 / Math.Max(0.001f, Math.Abs(way.Y)));
-            Vector2 at = middle + way * reach;
-            if (shape[^1].DistanceSquaredTo(at) > 0.5f) shape.Add(at);
-        }
-        if (shape.Count > 2) DrawColoredPolygon([.. shape], new Color(0.01f, 0.04f, 0.06f, 0.72f));
-        var hand = new Vector2(Mathf.Sin(Mathf.Tau * share), -Mathf.Cos(Mathf.Tau * share));
-        float length = Math.Min(box.Size.X / 2 / Math.Max(0.001f, Math.Abs(hand.X)), box.Size.Y / 2 / Math.Max(0.001f, Math.Abs(hand.Y)));
-        DrawLine(middle, middle + hand * length, new Color(Sea, 0.8f), 1.5f, true);
-    }
 
     private void PaintTool(Rect2 box, Tool tool, string icon, Act act)
     {

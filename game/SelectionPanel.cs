@@ -75,11 +75,10 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? 13 : 10, (int)(20 * left / wide)) : 20, Ink, font: Title);
             if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", 20, Gold, HorizontalAlignment.Right, Title);
         }
-        PaintUpgrades(frame, type);
         DrawRect(frame, new Color(Line, Hovers(frame) ? 0.9f : 0.5f), false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
         Button(frame, _ => Battle.Do(more ? Act.NextType : Act.SameType), more ? new Tip($"{type.Name}", T("Click: next type."), Act.NextType, Profile(type)) : new Tip(type.IsBuilding ? Keys.Of(Act.SameType).Name : $"{type.Name}", type.IsBuilding ? "" : T("Click: all of this type."), Act.SameType, type.IsBuilding ? null : Profile(type)));
-        NameUpgrades(more ? Act.NextType : Act.SameType);
+        PictureBox = frame;
     }
 
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
@@ -195,14 +194,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 float mean = units.Average(u => now.Health[u]);
                 var whole = new Rect2(tile.Position.X + 3, tile.End.Y - foot, wide - 6, 15);
                 DrawRect(whole, new Color(1, 1, 1, 0.12f));
-                DrawRect(whole with { Size = new Vector2(whole.Size.X * mean, 15) }, units.Any(u => now.Caught[u]) && Clock % 0.8 < 0.5 ? Danger : OfHealth(mean));
+                DrawRect(whole with { Size = new Vector2(Math.Max(5, whole.Size.X * mean), 15) }, units.Any(u => now.Caught[u]) && Clock % 0.8 < 0.5 ? Danger : OfHealth(mean));
             }
             else for (int u = 0; u < units.Length; u++)
             {
                 float health = now.Health[units[u]];
                 var pip = new Rect2(tile.Position.X + 3 + u * each, tile.End.Y - foot, Math.Max(1, each - 2), 15);
                 DrawRect(pip, new Color(1, 1, 1, 0.12f));
-                DrawRect(pip with { Size = new Vector2(pip.Size.X * health, pip.Size.Y) }, now.Caught[units[u]] && Clock % 0.8 < 0.5 ? Danger : OfHealth(health));
+                DrawRect(pip with { Size = new Vector2(Math.Max(4, pip.Size.X * health), pip.Size.Y) }, now.Caught[units[u]] && Clock % 0.8 < 0.5 ? Danger : OfHealth(health));
                 pips.Add((pip.GrowIndividual(1, 4, 1, 4), units[u]));
             }
             Button(tile, press =>
@@ -298,6 +297,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private string Big(UnitType type, int unit) => T(Battle.Now.Called.GetValueOrDefault(unit, type.Name)).Caps();
 
     /// <summary>What a type is good for, for the tooltip of its picture.</summary>
+    /// <summary>The picture of what is selected, for the self-test.</summary>
+    public Rect2 PictureBox { get; private set; }
+
     private TipCard Profile(UnitType type)
     {
         var lines = new List<(string, string, Color)>();
@@ -310,6 +312,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (type.Dives > 0) lines.Add((T("Under water"), T($"found within {Battle.Match.World.FoundNow(type.Dives) / 1000} m"), Good));
         if (type.Loud < 100) lines.Add((T("Quiet"), T($"sonar hears it from {100 - type.Loud}% less far"), Good));
         if (type.Sonar > 0) lines.Add((T("Hears submarines"), T($"within {type.Sonar / 1000} m"), Quiet));
+        // What it has been given. On the picture itself these would be crumbs.
+        int unit = Battle.Selected.FirstOrDefault(i => Battle.Now.Type[i] == type.Index && Battle.Now.Upgrades[i] != 0, -1);
+        if (unit >= 0) lines.AddRange(Battle.Match.World.Types.Upgrades.Where(u => (Battle.Now.Upgrades[unit] >> u.Number & 1) != 0).Select(u => (T(u.Name), T(u.Text), Gold)));
         return new TipCard([], [.. lines], "", Quiet, "");
     }
 
