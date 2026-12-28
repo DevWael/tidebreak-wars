@@ -1,0 +1,390 @@
+"""The places that everybody can take: they belong to the coast and to nobody. Each is one thing from a harbour, very large: a barrel of
+oil on legs, a lighthouse with a turning stripe, a heart, the sign of the radio, a cannon from the days of sails. Rust, lime and old
+stone. The colour of the holder lies in large fields on them; without a holder these are pale."""
+import numpy as np
+
+import paints
+from kit import Forge
+from make_models import lattice, lines, noise, smooth
+from nato import big, cut
+from nato_defences import around, at, ball, bar
+from parts import ring
+
+PI = np.pi
+
+
+# ---- Paints of their own ----
+
+def lime(s):
+    """White lime on old walls: rain has run down over it, and the stone looks through."""
+    wall = 1 - np.abs(s.N[1])
+    run = smooth(0.50, 0.78, noise(s.P * [1, 0.07, 1], 0.45, 301)) * wall * 0.26
+    bare = (smooth(0.62, 0.70, noise(s.P, 0.9, 302, 4)) * 0.5)[..., None]
+    colour = np.array([0.90, 0.88, 0.81]) * (0.92 + 0.14 * noise(s.P, 0.9, 303))[..., None] * (1 - run)[..., None]
+    return colour * (1 - bare) + np.array([0.58, 0.52, 0.42]) * bare, 0.93, 0.0, 0, -0.012 * bare[..., 0]
+
+
+def rusty(s):
+    """The orange of buoys on old steel, with rust where the paint has gone."""
+    n = smooth(0.52, 0.64, noise(s.P, 0.7, 304, 4))[..., None]
+    return np.array([0.88, 0.40, 0.075]) * (0.86 + 0.24 * noise(s.P, 0.4, 305))[..., None] * (1 - n) + np.array([0.42, 0.17, 0.05]) * n, 0.85, 0.05, 0.03 * (1 - n[..., 0]), 0
+
+
+def pile(s):
+    """A leg in the sea: orange above, rust, then weed and shells where the water stands."""
+    colour, rough, metal, glow, _ = rusty(s)
+    high = s.P[..., 1] + (noise(s.P, 0.5, 306) - 0.5) * 1.2
+    weed, spots = smooth(2.7, 1.9, high)[..., None], noise(s.P, 0.18, 307)[..., None]
+    colour = colour * (1 - weed) + np.array([0.12, 0.17, 0.045]) * (0.5 + 1.1 * spots) * weed
+    shell = (smooth(0.66, 0.74, spots[..., 0]) * weed[..., 0])[..., None]
+    return colour * (1 - shell) + 0.45 * shell, 0.9, 0.05, glow * (1 - weed[..., 0]), 0
+
+
+def fortstone(s):
+    """Blocks of an old fort, grey and brown, so that they stand well beside every kind of wall."""
+    row = np.floor(s.b / 0.50)
+    a = s.a + (row % 2) * 0.55
+    joint = np.maximum(lines(a, 1.10, 0.06), lines(s.b, 0.50, 0.06)) * (s.high > 0.35)
+    block = lattice(np.stack([np.floor(a / 1.10 + 0.5), row, row * 0 + 8], -1), 308)
+    moss = smooth(0.58, 0.80, noise(s.P, 0.9, 309))[..., None] * 0.4
+    colour = np.array([0.60, 0.565, 0.49]) * (0.80 + 0.30 * block)[..., None] * (0.86 + 0.26 * noise(s.P, 0.35, 310))[..., None]
+    colour = colour * (1 - moss) + np.array([0.32, 0.36, 0.20]) * moss
+    return colour * (1 - 0.45 * joint)[..., None], 0.95, 0.0, 0, -0.03 * joint
+
+
+def searock(s):
+    """Wet rock, dark at the foot and dry above."""
+    dry = smooth(0.1, 1.1, s.P[..., 1])[..., None]
+    n = noise(s.P, 0.6, 311, 4)[..., None]
+    return (np.array([0.20, 0.21, 0.20]) * (1 - dry) + np.array([0.52, 0.49, 0.43]) * dry) * (0.66 + 0.60 * n), 0.9, 0.0, 0, 0.05 * n[..., 0]
+
+
+def verdigris(s):
+    """Bronze that has stood in the wind of the sea: green, with bare metal where hands and rain have rubbed it."""
+    n = smooth(0.26, 0.50, noise(s.P, 0.55, 312, 4))[..., None]
+    return np.array([0.10, 0.50, 0.38]) * (0.85 + 0.35 * noise(s.P, 0.3, 313))[..., None] * n + np.array([0.60, 0.35, 0.09]) * (1 - n), 0.55, 0.30, 0.02, 0
+
+
+def canvas_team(s):
+    """Thick cloth in the colour of the side, with seams and soft folds."""
+    seam = lines(s.a, 1.6, 0.06)
+    return np.array([0.86, 0.86, 0.86]) * (0.86 + 0.20 * noise(s.P, 0.9, 314))[..., None] * (1 - 0.22 * seam)[..., None], 0.95, 0.0, 0, 0.01 * noise(s.P, 0.4, 315)
+
+
+def fresnel(s):
+    """The lens of a lighthouse: rings of glass around a warm light."""
+    ring_ = 0.5 + 0.5 * np.cos(s.b / 0.36 * 2 * PI)
+    return np.array([1.0, 0.66, 0.22]) * (0.62 + 0.38 * ring_)[..., None] + np.array([0.0, 0.16, 0.22]) * ring_[..., None], 0.15, 0.1, 0.55 + 0.15 * ring_, 0
+
+
+def bull(s):
+    """The middle of the lens, through which the beam goes."""
+    return np.broadcast_to(np.array([1.0, 0.95, 0.76]), s.P.shape), 0.1, 0.0, 0.95, 0
+
+
+def fire(s):
+    up = (s.b / np.maximum(s.high, 0.01))[..., None]
+    n = noise(s.P * [1, 0.5, 1], 0.5, 316)[..., None]
+    return np.array([1.0, 0.62, 0.10]) * (1 - up) + np.array([1.0, 0.26, 0.02]) * up * (0.8 + 0.4 * n), 0.9, 0.0, 0.85, 0
+
+
+def lit_heart(s):
+    """The line of lamps around the heart."""
+    lamp = smooth(0.30, 0.16, np.abs((s.a / 0.62) % 1 - 0.5))
+    return np.array([1.0, 0.86, 0.66]) * (0.70 + 0.30 * lamp)[..., None], 0.4, 0.0, 0.20 + 0.45 * lamp, 0
+
+
+def meadow(s):
+    """The green of the sign of the hospital, as a painted ground."""
+    return np.array([0.035, 0.36, 0.16]) * (0.84 + 0.30 * noise(s.P, 0.9, 317))[..., None], 0.95, 0.0, 0.04, 0
+
+
+def tar(s):
+    return np.array([0.045, 0.042, 0.040]) * (0.8 + 0.5 * noise(s.P, 0.5, 318))[..., None], 0.35, 0.1, 0, 0
+
+
+for _paint in (lime, rusty, pile, fortstone, searock, verdigris, canvas_team, fresnel, bull, fire, lit_heart, meadow, tar):
+    setattr(paints.Paint, _paint.__name__, staticmethod(_paint))
+paints.PAINTED |= {"lime", "fortstone", "canvas_team"}
+paints.SOFT |= {"fresnel", "bull", "fire", "lit_heart", "meadow", "tar"}
+
+
+# ---- Shapes that come again ----
+
+def tower(m, y0, y1, half0, half1, bays, material, thick, name, second=None):
+    """Four legs that lean inwards, and crossed braces. From far it has fewer and thicker ones. second: every other bay has this paint."""
+    at_ = lambda y: half0 + (half1 - half0) * (y - y0) / (y1 - y0)
+    for first, last, count, grow in ((0, 1, bays, 1.0), (2, 2, bays, 1.25), (3, 3, max(2, bays // 2), 1.5)):
+        steps = np.linspace(y0, y1, count + 1)
+        with m.only(first, last):
+            for k, (a, b) in enumerate(zip(steps, steps[1:])):
+                paint = second if second and k * bays // count % 2 else material
+                for n in around(m, 4):
+                    with m.same(f"{name} {first} {k}"):
+                        m.tube([at_(a), a, at_(a)], [at_(b), b, at_(b)], thick * grow, paint, 4, False, ends=False)
+                        m.tube([-at_(a), a, at_(a)], [at_(b), b, at_(b)], thick * 0.55 * grow, paint, 4, False, ends=False)
+                        if first < 3:
+                            m.tube([at_(a), a, at_(a)], [-at_(b), b, at_(b)], thick * 0.55 * grow, paint, 4, False, ends=False)
+                            m.tube([-at_(b), b, at_(b)], [at_(b), b, at_(b)], thick * 0.55 * grow, paint, 4, False, ends=False)
+
+
+def cottage(m, wide, deep, eave, ridge, wall, roof, name):
+    """A small house with its ridge along x. It stands on y = 0."""
+    w, d = wide / 2, deep / 2
+    m.box([0, eave / 2, 0], [wide, eave, deep], wall)
+    for s in (-1, 1):
+        with m.same(f"{name} gable {s}"):
+            m.face([[s * w, eave, s * d], [s * w, eave, -s * d], [s * w, ridge, 0]], wall)
+        o, y = 0.28, eave - 0.28 * (ridge - eave) / d
+        with m.same(f"{name} roof"):
+            m.solid([[[-s * (w + o), y + h, s * (d + o)], [s * (w + o), y + h, s * (d + o)], [s * (w + o), ridge + h, 0], [-s * (w + o), ridge + h, 0]][::1 if h else -1] for h in (0.14, 0)], roof)
+            m.face([[-s * (w + o), y, s * (d + o)], [s * (w + o), y, s * (d + o)], [s * (w + o), y + 0.14, s * (d + o)], [-s * (w + o), y + 0.14, s * (d + o)]], roof)
+
+
+# ---- Oil Rig ----
+
+def drop():
+    """The picture of a drop of oil."""
+    y, x = np.mgrid[1:-1:128j, -1:1:128j]
+    round_ = np.hypot(x, y + 0.35) < 0.60
+    return (round_ | ((y > -0.05) & (np.abs(x) < 0.56 * (0.95 - y).clip(0) ** 1.25))).astype(float)[::-1]
+
+
+def oil_rig():
+    """A barrel of oil as large as a house, on four legs in the sea. A derrick grows out of its lid, and beside it burns the gas."""
+    m = Forge(1024, 301)
+    for n in around(m, 4):
+        with m.same("leg"):
+            m.tube([3.72, 0, 3.72], [3.05, 4.5, 3.05], 0.62, "pile", 10, ends=False)
+            m.lathe([3.72, 0, 3.72], [(1.05, 0), (0.95, 0.45), (0.62, 0.60)], "pile", 10)
+        with m.only(0, 2), m.same("brace"):
+            m.tube([-3.6, 0.9, 3.6], [3.15, 3.9, 3.15], 0.16, "pile", 5, ends=False)
+            m.tube([3.6, 0.9, 3.6], [-3.15, 3.9, 3.15], 0.16, "pile", 5, ends=False)
+    big(m, [0, 4.20, 0], [(3.9, 0), (4.72, 0.18), (4.72, 0.55), (4.30, 0.55)], ["tar", "rusty", "rusty"], 28, None, (0, 1, 2, 3), (1, 2, 3))
+    # The barrel, with its two rolled rings and the lid inside a rim.
+    big(m, [0, 4.72, 0], [(4.20, 0), (4.20, 1.30), (4.46, 1.45), (4.46, 1.75), (4.20, 1.90), (4.20, 3.20), (4.46, 3.35), (4.46, 3.65), (4.20, 3.80), (4.20, 5.00)],
+        ["team", "team", "team", "team", "lime", "team", "team", "team", "team"], 32, None, (0, 1, 2, 3, 4, 5, 6, 7, 8, 9), (0, 4, 5, 9))
+    big(m, [0, 9.60, 0], [(4.20, 0), (4.52, 0.10), (4.52, 0.48), (4.10, 0.54), (4.00, 0.18), (0.0, 0.18)], ["rusty", "rusty", "rusty", "shadow", "team"], 32, None, (0, 1, 2, 3, 4, 5), (1, 2, 4, 5))
+    for t in (0.35, 0.35 + PI / 2, 0.35 + PI, 0.35 + 1.5 * PI):
+        m.write(drop(), [4.22 * np.sin(t), 7.27, 4.22 * np.cos(t)], [np.sin(t), 0, np.cos(t)], [0, 1, 0], 1.25, (0.04, 0.038, 0.036), 1.0, 0.4)
+    # The two caps in the lid, as on every barrel.
+    m.lathe([-2.75, 9.76, 1.55], [(0.72, 0), (0.72, 0.30), (0.50, 0.38)], "rusty", 12, cap="tar")
+    m.lathe([2.95, 9.76, 1.00], [(0.46, 0), (0.46, 0.30), (0.30, 0.38)], "lime", 10, cap="lime")
+    # The derrick.
+    tower(m, 9.70, 18.6, 2.05, 0.62, 4, "rusty", 0.24, "derrick")
+    m.box([0, 18.75, 0], [1.75, 0.42, 1.75], "lime", bottom=True, bevel=0.05)
+    m.box([0, 19.40, 0], [1.05, 0.95, 1.05], "rusty", bottom=True, taper=(0.7, 0.7), bevel=0.05)
+    with m.only(0, 2):
+        m.tube([0, 10.0, 0], [0, 18.4, 0], 0.13, "tar", 5, ends=False)
+    # The flame stands on an arm at the back.
+    m.tube([2.9, 9.7, -2.9], [3.75, 13.4, -3.75], 0.24, "tar", 7, ends=False)
+    m.lathe([3.75, 13.3, -3.75], [(0.28, 0), (0.52, 0.30), (0.52, 0.60)], "rusty", 9, cap="fire")
+    m.lathe([3.75, 13.8, -3.75], [(0.42, 0), (0.78, 0.62), (0.62, 1.35), (0.28, 2.15), (0.0, 2.95)], "fire", 9)
+    # What turns: the table of the drill.
+    m.part = 3
+    m.lathe([0, 10.05, 0], [(1.25, 0), (1.35, 0.12), (1.35, 0.40), (0.5, 0.46)], ["tar", "lime", "lime"], 12, cap="tar")
+    with m.only(0, 2):
+        for n in around(m, 3):
+            m.box([0, 10.52, 0.85], [0.42, 0.22, 0.95], "rusty")
+    m.part = 0
+    return m
+
+
+# ---- Lighthouse ----
+
+def lighthouse():
+    """A stout white tower with a stripe that winds around it, and at its top a lamp as large as a room, whose lens turns."""
+    m = Forge(1024, 302)
+    r = np.random.default_rng(4)
+    rows = []
+    for far, y in ((3.90, 0), (3.72, 0.55), (3.15, 1.05), (2.4, 1.30)):
+        rows.append([[np.sin(t) * far * k, y * (0.75 + 0.5 * h), np.cos(t) * far * k] for t, k, h in zip(np.linspace(0, 2 * PI, 14, endpoint=False), r.uniform(0.88, 1.0, 14), r.uniform(0, 1, 14))])
+    m.sheet(rows, "searock", True, 20)
+    big(m, [0, 1.0, 0], [(3.02, 0), (2.90, 0.95), (2.50, 1.05)], "fortstone", 24, None, (0, 1, 2), (0, 1, 2))
+    # The tower: three stripes and three white ones, all wound around it.
+    foot, neck = 2.0, 14.9
+    wide = lambda y: 2.42 - 0.86 * ((y - foot) / (neck - foot)) ** 0.75
+    for one, last, steps in ((0, 1, 12), (2, 2, 8), (3, 3, 6)):
+        with m.only(one, last), m.whole():
+            for n in around(m, 6):
+                name = "team" if n % 2 else "lime"
+                grid = [[[wide(y) * np.sin(t), y, wide(y) * np.cos(t)] for t in np.linspace(0, PI / 3, 4 if one == 0 else 3) + (y - foot) / (neck - foot) * 1.35 * PI] for y in np.linspace(foot, neck, steps + 1)]
+                with m.same(f"stripe {name} {one}"):
+                    m.sheet(grid, name, False, 60, coarse=(range(steps + 1), range(3)))
+    with m.only(0, 2):
+        for t, y in ((0.5, 4.6), (2.6, 7.6), (0.1, 10.6), (3.9, 5.6)):
+            with at(m, np.sin(t) * wide(y), y, np.cos(t) * wide(y), t), m.same("window of the tower"):
+                m.box([0, 0, 0.02], [0.72, 1.15, 0.28], "tar", bottom=True, bevel=0.03)
+                m.face([[-0.24, -0.45, 0.17], [0.24, -0.45, 0.17], [0.24, 0.45, 0.17], [-0.24, 0.45, 0.17]], "fresnel")
+    # The gallery and the room of the lamp.
+    big(m, [0, neck - 0.05, 0], [(1.60, 0), (1.90, 0.55), (2.62, 1.05), (2.62, 1.40), (1.75, 1.42)], ["lime", "lime", "rusty", "shadow"], 24, None, (0, 1, 2, 3, 4), (0, 2, 3, 4))
+    with m.only(0, 2):
+        big(m, [0, neck + 2.05, 0], [(2.54, 0), (2.62, 0.08), (2.54, 0.16), (2.46, 0.08), (2.54, 0)], "rusty", 20, None, (0, 1, 2, 3, 4))
+        for n in around(m, 8):
+            with m.same("post of the rail"):
+                m.tube([0, neck + 1.3, 2.54], [0, neck + 2.1, 2.54], 0.06, "rusty", 4, ends=False)
+    big(m, [0, neck + 1.35, 0], [(1.72, 0), (1.72, 0.75), (1.45, 0.80)], "lime", 18, "tar", (0, 1, 2), (0, 1))
+    top = 20.75
+    for n in around(m, 8, PI / 8):
+        with m.only(0, 2), m.same("post of the lamp"):
+            m.tube([0, neck + 2.1, 1.66], [0, top, 1.66], 0.10, "tar", 4, False, ends=False)
+    big(m, [0, top - 0.05, 0], [(1.60, 0), (2.28, 0.05), (2.28, 0.32), (1.75, 0.95), (0.95, 1.55), (0.32, 1.80)], ["tar", "rusty", "team", "team", "team"], 24, None, (0, 1, 2, 3, 4, 5), (1, 2, 3, 5))
+    ball(m, 0, top + 2.0, 0, 0.36, "rusty")
+    # The house of the keeper leans on it.
+    with at(m, 2.10, 1.05, 2.05, PI / 4 - 0.1):
+        cottage(m, 2.15, 2.5, 1.75, 2.95, "lime", "team", "house")
+        with m.only(0, 2):
+            for x in (-0.55, 0.55):
+                with m.same("window of the house"):
+                    m.face([[x - 0.30, 0.65, 1.27], [x + 0.30, 0.65, 1.27], [x + 0.30, 1.35, 1.27], [x - 0.30, 1.35, 1.27]], "fresnel")
+    # The lens: it turns, and its two eyes throw the beam.
+    m.part = 3
+    for one, last, sides in ((0, 1, 16), (2, 3, 10)):
+        with m.only(one, last), m.whole():
+            m.lathe([0, 17.05, 0], [(0.95, 0), (1.32, 0.65), (1.36, 1.80), (1.32, 2.95), (0.95, 3.65)], "fresnel", sides, cap="tar")
+    for n in around(m, 2):
+        with m.same("eye of the lamp"):
+            m.tube([0, 18.9, 1.0], [0, 18.9, 1.52], 0.82, "bull", 14)
+    m.part = 0
+    return m
+
+
+# ---- Field Hospital ----
+
+def heart_of(wide, count=30):
+    """The outline of a heart whose point looks to +z, wound like a circle from +z over +x. Its middle is at 0. wide: from side to side."""
+    t = np.linspace(0, 2 * PI, 721)[:-1]
+    x, y = 16 * np.sin(t) ** 3, 13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
+    line = np.stack([x, -y], 1)[::-1]    # the point is at t = pi
+    line = np.roll(line, 361, axis=0)
+    if line[30, 0] < 0:
+        line = np.concatenate([line[:1], line[:0:-1]])
+    line = np.concatenate([line, line[:1]])
+    long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+    spots = np.linspace(0, long[-1], count + 1)[:-1]
+    out = np.stack([np.interp(spots, long, line[:, k]) for k in (0, 1)], 1) * wide / 32
+    return out + np.array([0, -0.6 * wide / 32])
+
+
+def field_hospital():
+    """A tent in the shape of a heart, as large as its ground. One sees from far away that somebody helps here."""
+    m = Forge(1024, 303)
+    m.slab(cut(-7.8, 7.8, -5.85, 5.85, 1.5), 0, 0.30, "fortstone", "meadow", bevel=0.05)
+    with m.only(0, 2):    # a light path leads to the door
+        m.box([0, 0.31, 5.2], [2.5, 0.06, 1.25], "lime")
+    shape = heart_of(12.9)
+    z0 = -0.05
+    row = lambda k, y: [[x * k, y, z * k + z0] for x, z in shape]
+    m.sheet([row(0.93, 0.28), row(0.93, 2.35)], "lime", True, 40)
+    m.sheet([row(0.92, 2.30), row(1.0, 2.25), row(1.0, 2.75)], "lime", True, 30)
+    # The roof swells like a cushion. A line of lamps runs around it.
+    m.sheet([row(1.0, 2.75), row(0.955, 3.45), row(0.87, 4.15)], "canvas_team", True, 60)
+    m.sheet([row(0.87, 4.15), row(0.865, 4.30), row(0.79, 4.62), row(0.78, 4.50)], "lit_heart", True, 60)
+    m.sheet([row(0.78, 4.50), row(0.62, 5.20), row(0.40, 5.72), row(0.18, 5.98), row(0.001, 6.05)], "canvas_team", True, 60)
+    # Doors and windows with warm light.
+    with m.only(0, 2):
+        for k in (4, 8, 12, 18, 22, 26):
+            a, b = np.array(shape[k]) * 0.935, np.array(shape[(k + 1) % 30]) * 0.935
+            with m.same("window of the tent"):
+                p, q = a * 0.82 + b * 0.18, a * 0.18 + b * 0.82
+                m.face([[p[0], 1.0, p[1] + z0], [q[0], 1.0, q[1] + z0], [q[0], 1.85, q[1] + z0], [p[0], 1.85, p[1] + z0]], "fresnel")
+    m.box([0, 1.25, 4.75], [2.3, 2.0, 1.5], "lime", bevel=0.05)
+    m.face([[-0.75, 0.32, 5.51], [0.75, 0.32, 5.51], [0.75, 1.95, 5.51], [-0.75, 1.95, 5.51]], "fresnel")
+    m.box([0, 2.35, 5.0], [2.8, 0.22, 1.7], "canvas_team", bottom=True, bevel=0.04)
+    # A drum for water and a box with stores in the corners, and two lamps at the path.
+    m.lathe([6.55, 0.28, -4.65], [(0.85, 0), (0.85, 1.7), (0.5, 2.0)], "rusty", 12, cap="lime")
+    m.box([-6.35, 0.95, -4.75], [1.9, 1.35, 1.5], "rusty", "lime", bevel=0.05)
+    with m.only(0, 2):
+        for x in (-6.6, 6.6):
+            with m.same("lamp"):
+                m.tube([x, 0.28, 4.5], [x, 3.3, 4.5], 0.10, "tar", 5, ends=False)
+                m.lathe([x, 3.2, 4.5], [(0.20, 0), (0.42, 0.18), (0.30, 0.55)], "bull", 8, cap="tar")
+    return m
+
+
+# ---- Radio Mast ----
+
+MIDST = 16.2
+
+
+def radio_mast():
+    """The sign of the radio, as large as a house, on a mast: waves that go out from a shining ball to both sides. It turns slowly."""
+    m = Forge(1024, 304)
+    m.slab(ring(8, 4.12, PI / 8), 0, 0.42, "fortstone", "fortstone", inset=0.02, bevel=0.05)
+    for n in around(m, 4):
+        with m.same("block under the mast"):
+            m.box([1.95, 0.75, 1.95], [1.05, 0.75, 1.05], "lime", taper=(0.8, 0.8), bevel=0.04)
+    tower(m, 0.9, 13.6, 1.90, 0.55, 4, "rusty", 0.27, "mast", "lime")
+    m.lathe([0, 13.5, 0], [(0.80, 0), (1.10, 0.25), (1.10, 0.60), (0.40, 0.75)], "rusty", 12, cap="tar")
+    # The hut with its green eye. Steps of cable lead into it.
+    with at(m, 2.20, 0.40, 2.05, PI / 4):
+        cottage(m, 2.3, 2.1, 1.75, 2.75, "lime", "team", "hut")
+        with m.only(0, 2):
+            m.face([[-0.75, 0.70, 1.06], [0.75, 0.70, 1.06], [0.75, 1.40, 1.06], [-0.75, 1.40, 1.06]], "fresnel")
+    m.lathe([-2.55, 0.40, -2.2], [(0.72, 0), (0.72, 1.25), (0.45, 1.5)], "rusty", 10, cap="lime")
+    m.part = 3
+    m.lathe([0, 14.2, 0], [(0.42, 0), (0.34, 1.6)], "tar", 8)
+    with at(m, 0, MIDST, 0, PI / 2, -0.30):
+        ball(m, 0, 0, 0, 0.88, "bull")
+        for far, reach, thick in ((1.72, 0.84, 0.40), (2.78, 0.88, 0.46), (3.84, 0.90, 0.54)):
+            for s in (-1, 1):
+                angles = np.linspace(-reach, reach, 9) * s
+                with m.same(f"wave {far}"):
+                    bar(m, [[s * far * np.cos(t), far * np.sin(t), 0] for t in angles], [0, 0, 1], 0.95, thick, "team", 40, coarse=(0, 2, 4, 6, 8))
+        # One beam carries them.
+        m.box([0, 0, 0], [7.5, 0.26, 0.42], "lime", bottom=True)
+    m.part = 0
+    return m
+
+
+# ---- Fort Gun ----
+
+def fort_gun():
+    """A cannon from the days of sails, as fat as a barrel, of bronze that has turned green. It turns on a round floor behind a wall of old stone."""
+    m = Forge(1024, 305)
+    m.small = True
+    big(m, [0, 0, 0], [(2.98, 0), (2.86, 0.92)], "fortstone", 24, None, (0, 1), (0, 1))
+    big(m, [0, 0.90, 0], [(2.86, 0), (3.00, 0.06), (3.00, 0.30), (2.90, 0.36), (2.52, 0.36), (2.48, 0.08)], "fortstone", 24, "tar", (0, 1, 3, 4, 5), (1, 3, 4, 5))
+    m.part = 1
+    big(m, [0, 1.00, 0], [(2.40, 0), (2.40, 0.22), (2.22, 0.30)], ["team", "team"], 24, "team", (0, 1, 2), (0, 2))
+    # The carriage: two thick cheeks in steps on four small wheels.
+    side = [(-2.05, 1.62), (1.45, 1.62), (1.45, 2.40), (0.55, 2.75), (-0.35, 2.75), (-0.35, 2.42), (-1.15, 2.42), (-1.15, 2.05), (-2.05, 2.05)]
+    for s in (-1, 1):
+        a, b = sorted((s * 0.72, s * 1.14))
+        left, right = [[a, y, z] for z, y in side], [[b, y, z] for z, y in side]
+        count = len(side)
+        # Each cheek in three blocks, because a face must have no dent.
+        with m.same(f"cheek {s}"):
+            for z0, z1, y1 in ((-2.05, -1.10, 2.08), (-1.15, -0.30, 2.46), (-0.35, 1.45, 2.84)):
+                m.box([(a + b) / 2, (1.55 + y1) / 2, (z0 + z1) / 2], [b - a, y1 - 1.55, z1 - z0], "team", bottom=True, bevel=0.05)
+        for z in (-1.45, 0.95):
+            with m.same("wheel of the cannon"):
+                m.tube([s * 1.12, 1.66, z], [s * 1.52, 1.66, z], 0.40, "rusty", 10)
+    with m.only(0, 2):
+        m.box([0, 1.85, 1.05], [1.5, 0.45, 0.45], "rusty", bottom=True)
+        m.box([0, 1.95, -0.9], [1.5, 0.45, 0.9], "lime", bottom=True, bevel=0.04)
+        # Balls lie ready in a heap.
+        for x, y, z in ((-1.75, 1.52, -0.55), (-1.75, 1.52, -1.02), (-1.72, 1.90, -0.78), (1.75, 1.52, -0.55), (1.75, 1.52, -1.02), (1.72, 1.90, -0.78)):
+            with m.same("ball of iron"):
+                m.lathe([x, y, z], [(0.001, -0.24), (0.21, -0.12), (0.24, 0.0), (0.17, 0.17), (0.001, 0.24)], "tar", 8)
+    m.part = 2
+    lean = np.arctan2(0.33, 4.75)
+    with at(m, 0, 2.62, 0.02, 0, PI / 2 - lean):
+        body = [(0.001, -2.15), (0.24, -2.05), (0.24, -1.82), (0.80, -1.62), (0.88, -1.40), (0.88, -1.12), (0.76, -1.06), (0.72, 0.35), (0.80, 0.42), (0.80, 0.72), (0.66, 0.80), (0.56, 2.55), (0.64, 2.62), (0.64, 2.84), (0.53, 2.92), (0.50, 3.95), (0.72, 4.45), (0.74, 4.68), (0.62, 4.76), (0.42, 4.76), (0.40, 4.30)]
+        named = ["verdigris"] * 20
+        for k in (4, 8, 9, 12, 13, 16, 17):
+            named[k] = "team" if k in (9, 13) else "brassy"
+        big(m, [0, 0, 0], body, named, 18, "tar", (0, 2, 3, 5, 6, 7, 9, 10, 11, 13, 15, 17, 18, 19, 20), (1, 4, 6, 7, 9, 11, 15, 17, 19))
+        for s in (-1, 1):
+            m.tube([s * 0.60, 0, 0], [s * 1.22, 0, 0], 0.27, "brassy", 9)
+    m.part = 0
+    return m
+
+
+def brassy(s):
+    return np.array([0.90, 0.60, 0.13]) * (0.80 + 0.32 * noise(s.P, 0.4, 319))[..., None], 0.4, 0.35, 0.03, 0
+
+
+paints.Paint.brassy = staticmethod(brassy)
+
+MODELS = {"oil-rig": (oil_rig, "buildings"), "lighthouse": (lighthouse, "buildings"), "field-hospital": (field_hospital, "buildings"), "radio-mast": (radio_mast, "buildings"), "fort-gun": (fort_gun, "buildings")}
