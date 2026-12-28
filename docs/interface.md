@@ -50,7 +50,7 @@ How the menus and the battle screen hang together, what was decided for it, and 
 Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades and a giant, by day and at night (`PARTS="late-base,late-army,late-giant" tools/screens.sh FOLDER 1728x1117`, and the same names with `-night`). Fewer and larger things:
 
 - **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
-- **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
+- **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
 - **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea.
 - **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The enemies lie on top and are larger.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
