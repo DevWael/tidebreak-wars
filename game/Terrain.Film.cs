@@ -29,6 +29,7 @@ public partial class Terrain
             Darken(0, Colors.White, 1, 0);
         }
         sky.SkyCurve = 0.055f;
+        sky.GroundBottomColor = sky.GroundHorizonColor; // beyond the edge of the world there is haze and nothing green
         _clouds ??= GD.Load<Texture2D>("res://assets/film/clouds.webp");
         (sky.SkyCover, sky.SkyCoverModulate) = (_clouds, new Color(1, 1, 1, day ? 0.62f : 0.30f));
         (_air.FogEnabled, _air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (true, far, 0.0012f, 0, day ? 0.12f : 0, 0.65f);
