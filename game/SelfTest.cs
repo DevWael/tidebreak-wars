@@ -159,7 +159,7 @@ public partial class SelfTest(Main main) : Node
     private async Task RunPart()
     {
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
