@@ -137,12 +137,12 @@ public partial class UnitModels : Node3D
         new("coxswain", 3, 14.4f, 6.4f) { Ring = new(0, 0, 3.7f), Muzzle = new(0, 3.4f, 2.6f), Recoil = 0.25f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4, -2), Circle = 8.4f },
         new("dovecote", 3, 26.4f, 9) { Axle = new(0, 8, 5.35f), Spin = 1.1f, Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
         // The ships of the countries, from tools/models/ships_countries.py.
-        new("beeline", 3, 29.2f, 8) { Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
+        new("beeline", 3, 29.2f, 8) { Axle = new(0, 3, 1), Spin = 0.5f, Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
         new("ricochet", 3, 18, 6) { Ring = new(0, 0, 4.3f), Muzzle = new(0, 3.3f, 2.8f), Recoil = 0.12f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4.6f, -7), Circle = 10 },
         new("seawall", 3, 27.6f, 9.4f) { Ring = new(0, 0, 7.6f), Muzzle = new(0, 4, 4.4f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5.5f, -9), Circle = 15 },
         new("saltkeep", 3, 23.2f, 9.4f) { Ring = new(0, 0, 0.2f), Muzzle = new(0, 8.2f, 7.5f), Recoil = 0.7f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -5), Circle = 13.4f },
         new("hearthlight", 3, 24.8f, 9) { Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(1.7f, 8.6f, -7.6f), Circle = 13.6f },
-        new("black-ice", 3, 27.6f, 9) { House = 1, Ring = new(0, 0, 6.2f), Muzzle = new(0, 4.9f, 5.2f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 8.8f, -10.2f), Circle = 15 },
+        new("black-ice", 3, 27.6f, 9) { Axle = new(0, 7.5f, -0.6f), Spin = 0.4f, House = 1, Ring = new(0, 0, 6.2f), Muzzle = new(0, 4.9f, 5.2f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 8.8f, -10.2f), Circle = 15 },
         new("ninelink", 3, 26.2f, 6) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 4, -8), Circle = 14.6f },
         new("ninelink-part", 3, 8.2f, 5) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = new(0, 3.4f, -2), Circle = 5.4f },
         new("noonday", 3, 25.6f, 11) { Ring = new(0, 0, -1.4f), Muzzle = new(0, 8.4f, 3.1f), FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5, -8), Circle = 14 },
@@ -179,7 +179,7 @@ public partial class UnitModels : Node3D
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
     private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit"];
     /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
-    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter"];
+    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "beeline", "black-ice"];
     public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
