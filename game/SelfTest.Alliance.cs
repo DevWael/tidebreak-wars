@@ -70,7 +70,7 @@ public partial class SelfTest
         await Hit("Pick7");
         Check("my colour can be changed on my plate", await Soon(() => friend.Session.Table!.Chairs[0].Colour == 7) && Seen("Pick7") == null, $"{friend.Session.Table!.Chairs[0].Colour}");
         await Hit("MyCountry");
-        await Hit("Country-germany");
+        await Hit("Flag-germany");
         Check("and my country", await Soon(() => friend.Session.Table!.Chairs[0].Country == "germany") && Coastal().Chosen == goal, friend.Session.Table!.Chairs[0].Country);
         foreach (int size in (int[])[4, 2])
         {
