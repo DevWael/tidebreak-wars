@@ -71,6 +71,8 @@ public static class Sides
     public static Color ColourOf(int player) => Flat[Look(player)];
     public static Color LightOf(int player) => Lights[Look(player)];
     public static Color CoatOf(int side, int player) => Coats[player < _setup.Players.Length && SideOf(player) == side ? Look(player) : LookOf(side)];
+    /// <summary>The paint of a colour, whoever plays with it.</summary>
+    public static Color CoatOf(int colour) => Coats[colour];
     /// <summary>One of the colours that can be chosen, or the green of <see cref="Colours"/>, for menus. Whatever comes out of a file is no fault.</summary>
     public static Color Shade(int colour) => Flat[Math.Clamp(colour, 0, Friend)];
     /// <summary>The same colour for letters on a dark ground: as light as it has to be.</summary>

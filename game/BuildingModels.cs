@@ -102,10 +102,10 @@ public partial class BuildingModels : Node3D
     {
         if (_paints[m] != null) return;
         Model model = Models[m];
-        _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
+        _meshes[m] = Standins.Levels($"res://assets/buildings/{model.File}.glb");
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
-        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
-        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/buildings/{model.File}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/buildings/{model.File}_detail.webp"));
         paint.SetShaderParameter("moves", model.Moves);
         paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
         paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
