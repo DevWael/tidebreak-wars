@@ -29,7 +29,7 @@ public partial class Main
         _loading = true;
         ReplayShelf shelf = Replays.Shelf;
         SaveShelf saves = Saves.Shelf;
-        (SaveTrouble trouble, ReplayHead? head, Tape? tape, bool goesOn) = await Task.Run(() =>
+        (SaveTrouble trouble, ReplayHead? head, Tape? tape, bool goesOn) = await Beside.Run(() =>
         {
             (SaveTrouble wrong, ReplayHead? found, Tape? whole) = shelf.Open(file);
             return (wrong, found, whole, whole != null && found!.Result == ReplayResult.Left && saves.List().Any(s => s is { Trouble: SaveTrouble.None, Ended: false } && s.Head!.Match == found.Match));

@@ -14,7 +14,7 @@ public partial class Scenery
     /// <summary>Everything that the first house to fall needs is made while the match loads.</summary>
     private void PrepareToFall()
     {
-        _at = Task.Run(() => _solid.ToLookup(o => new Vector2I((int)o.Where.Origin.X, (int)o.Where.Origin.Z)));
+        _at = Beside.Run(() => _solid.ToLookup(o => new Vector2I((int)o.Where.Origin.X, (int)o.Where.Origin.Z)));
         _rubble = Stone();
         _dust = Paint("boulder");
         _dust.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 116, 100, 0])));

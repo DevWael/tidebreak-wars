@@ -54,7 +54,7 @@ public partial class Battle
         (Landscape land, float level, float turn) = (_terrain.Land, WaterLevel, ChosenTurn);
         Vector3 view = StartView;
         Overture.Sight[] sights = [.. SightsNear(home)];
-        return Task.Run(() =>
+        return Beside.Run(() =>
         {
             var way = new Overture(new Skyline(land, level, buildings), new Vector2(land.MapWide, land.MapHigh), home, view, far, down, turn, sights, rivals, brief);
             if (settles && _mainAt >= 0) SendConvoy(home, way.From);

@@ -127,7 +127,7 @@ public partial class Portraits(string folder) : Node3D
         if (OS.GetCmdlineUserArgs().Contains("--views"))
         {
             await Views(picture, camera, units, ground, floor);
-            GetTree().Quit();
+            Beside.Quit(GetTree());
             return;
         }
         foreach (UnitType type in Catalogue.Standard.All.Where(t => !t.IsBuilding && UnitModels.Has(t.Model) && Wants(t.Model)).DistinctBy(t => t.Model))
@@ -200,7 +200,7 @@ public partial class Portraits(string folder) : Node3D
             picture.Size = Size;
         }
         if (Wants("parade")) await Parade(picture, camera, air, units, buildings);
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     /// <summary>

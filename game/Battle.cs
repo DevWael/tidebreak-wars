@@ -100,6 +100,7 @@ public partial class Battle : Node3D
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land, cast));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land) { Ground = Map }, new MissileModels(land), new Pontoons(land)));
         _effects.Felt = _units.Feel;
+        _units.Ground = HeightAt;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
