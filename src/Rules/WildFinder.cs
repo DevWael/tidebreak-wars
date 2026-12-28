@@ -305,9 +305,9 @@ internal sealed class WildFinder
                 }
                 // Better on ground that the Flood spares, near the water, after a long way.
                 long bad = (uneven - 100) * 10 + (_dry[Cell(x, z)] && At(x, z) >= Wet + 300 ? 0 : 70) + Numbers.Sqrt(least) + ((ship ? 720 : 460) - Math.Min(ship ? 720 : 460, long_)) / 2;
-                found.Add((bad, pair, new WildPlace([way[0].X, way[0].Z], ship ? 48 : 46, [bends], bends.Length - 1, [x, z], [1, 0])));
+                found.Add((bad, pair, new WildPlace([way[0].X, way[0].Z], ship ? 51 : 46, [bends], bends.Length - 1, [x, z], [1, 0])));
             }
-        return Choose(found, 10, 140, place => !ship || Swims(place) && Drives(place));
+        return Choose(found, 10, 140, place => !ship || Follows(place) && Swims(place) && Drives(place));
 
         // Over water from the gold to the most roomy place that is far enough, then the other way round.
         List<(int X, int Z)>? Way((int X, int Z) gift, int from)
@@ -385,7 +385,7 @@ internal sealed class WildFinder
             for (int part = 0; part < 8; part++)
             {
                 (int X, int Z) at = (way[n].X + (way[n + 1].X - way[n].X) * part / 8, way[n].Z + (way[n + 1].Z - way[n].Z) * part / 8);
-                if (_plan.Starts.Any(s => Far((s.Harbour[0] / 1000, s.Harbour[1] / 1000), at) < 85) || !IsClear(at, 48) || n + 2 < way.Count && Has(at.X, at.Z) && At(at.X, at.Z) > -900) return false;
+                if (_plan.Starts.Any(s => Far((s.Harbour[0] / 1000, s.Harbour[1] / 1000), at) < 85) || !IsClear(at, 51) || n + 2 < way.Count && Has(at.X, at.Z) && At(at.X, at.Z) > -900) return false;
             }
         return true;
     }
@@ -399,6 +399,29 @@ internal sealed class WildFinder
     }
 
     private bool IsOutside(int block) => block % (_wide * 2 / Block) is var x && block / (_wide * 2 / Block) is var z && (x < 5 || z < 5 || x >= _wide * 2 / Block - 5 || z >= _high * 2 / Block - 5);
+
+    /// <summary>Whether her stiff hull and its wave stay inside of what the small map shows, also where the way turns.</summary>
+    private static bool Follows(WildPlace place)
+    {
+        Bend[] way = place.Streams[0];
+        int beside = new WildPlan(WildKind.Ship, []).Beside * 1000;
+        const int second = Tide.TicksPerSecond;
+        // Behind the first bend she lies straight, so the line begins as far back.
+        (long dx, long dz) = (way[0].X - way[1].X, way[0].Z - way[1].Z);
+        long far = Math.Max(1, Numbers.Sqrt(dx * dx + dz * dz));
+        int[] line = [(int)(way[0].X * 1000 + dx * 1000 * WildPlan.HullLong / far), (int)(way[0].Z * 1000 + dz * 1000 * WildPlan.HullLong / far), .. way.SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
+        var she = new Upheaval
+        {
+            Kind = WildKind.Ship, Place = 0, Told = 0, From = 0, Until = WildPlan.HullSails * second, DangerUntil = WildPlan.HullSails * second, X = way[0].X * 1000, Y = way[0].Z * 1000, Reach = 0, Beside = beside,
+            Way = [.. way.Select(b => (b.X * 1000, b.Z * 1000, b.Second * second))], Line = line, Cells = [], When = [], Tops = [], Rocks = [],
+        };
+        for (int tick = 0; tick <= WildPlan.HullSails * second; tick += second / 2)
+        {
+            (int bx, int by, int sx, int sy) = she.Hull(tick);
+            for (int part = 0; part <= 16; part++) if (she.FromDanger(bx + (sx - bx) / 16 * part, by + (sy - by) / 16 * part) > -27_000) return false;
+        }
+        return true;
+    }
 
     /// <summary>Whether tanks still get from everywhere to everywhere at the Ebb when the hull lies there.</summary>
     private bool Drives(WildPlace place)

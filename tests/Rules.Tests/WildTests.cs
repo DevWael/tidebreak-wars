@@ -387,6 +387,9 @@ public class WildTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData("Storm Coast")]
     [InlineData("New Coast 1.58")]
     [InlineData("New Coast 1.59")]
+    [InlineData("New Coast 1.55")]
+    [InlineData("New Coast 1.27")]
+    [InlineData("New Coast 1.11")]
     public void A_ship_harms_nobody_outside_of_what_the_small_map_shows(string map)
     {
         WildPlan plan = WildPlan.Of(MapFile.Plan(map).Id)!;
