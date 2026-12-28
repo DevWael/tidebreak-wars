@@ -138,12 +138,14 @@ public sealed partial class ArmouryView
 
     public string BayNow => Plan.Reach.MinBy(r => WantedAt.X < r.Value.From ? r.Value.From - WantedAt.X : WantedAt.X > r.Value.To ? WantedAt.X - r.Value.To : 0).Key;
 
-    public static readonly (Vector3 At, float Yaw, float Pitch, float Far) Entry = (new(344, 14, 205), -1.13f, -0.10f, 62);
+    public static readonly (Vector3 At, float Yaw, float Pitch, float Far) Entry = (new(ArmouryPlan.Middle, 24, 170), 0.30f, 0.10f, 96);
 
     public void LookAtHall()
     {
-        (WantedAt, WantedYaw, WantedPitch, WantedFar) = (Entry.At with { X = Chosen?.Home.X ?? Entry.At.X }, Entry.Yaw, Entry.Pitch, Entry.Far);
-        if (Chosen is { IsNato: false }) WantedYaw = -Entry.Yaw;
+        (WantedAt, WantedYaw, WantedPitch, WantedFar) = Entry;
+        if (Chosen is not { } old) return;
+        // One steps back from what one has seen, along the hall.
+        (WantedAt, WantedYaw, WantedPitch, WantedFar) = (new Vector3(old.Home.X, 14, 200), old.IsNato ? -1.0f : 1.0f, -0.10f, 56);
     }
 
     public void GoTo(string bay)

@@ -14,7 +14,9 @@ public sealed partial class ArmouryView : Node3D
     // Where the camera looks, from where, and where it wants to be.
     public Vector3 At = new(377, 16, 214), WantedAt = new(377, 16, 214);
     public float Yaw, WantedYaw, Pitch = -0.12f, WantedPitch = -0.12f, Far = 110, WantedFar = 110;
-    public float Hour { get; private set; } = 19.0f;
+    public float Hour { get; private set; } = Day;
+    /// <summary>Day is the first light: the colours of the countries are true then, and the sun is low enough for shadows with a shape.</summary>
+    public const float Day = 14.5f, Dusk = 18.8f, Night = 23;
 
     public ArmouryView(Battle battle)
     {
@@ -60,7 +62,7 @@ public sealed partial class ArmouryView : Node3D
         RunRange();
         DrawWays();
         Lamp();
-        Refine();
+        if (!OnRange) Refine(); // there nobody of the hall is seen, and who is tried must keep his shapes
     }
 
     public void Jump() => Place(1);
@@ -86,6 +88,7 @@ public sealed partial class ArmouryView : Node3D
         foreach ((string bay, (float from, float to)) in Plan.Reach)
             if (Nation.Find(bay) != null) Battle.FlyFlag(bay, new Vector3((from + to) / 2 - 4, ArmouryPlan.Deck, 119), 1.9f);
         _set.Shine(Battle.Night);
+        _set.Ground(Plan);
         _set.StepAside(Eye.Place, Eye.Ahead);
     }
 
@@ -146,7 +149,11 @@ public sealed partial class ArmouryView : Node3D
             Standins.Set(model, own);
             Battle.RenewPiece(type, model);
         }
-        if (!own) Ahead.Drop(FilesOf(type).Where(f => !Plan.Pieces.Any(p => _own.Contains(p.Type.Id) && FilesOf(p.Type).Contains(f))));
+        if (own) return;
+        // A few files belong to two of them.
+        string[] free = [.. FilesOf(type).Where(f => !Plan.Pieces.Any(p => (_own.Contains(p.Type.Id) || _coming.Contains(p.Type.Id)) && FilesOf(p.Type).Contains(f)))];
+        foreach (string file in free.Where(f => f.EndsWith(".glb"))) UnitModels.Forget(file); // no text
+        Ahead.Drop(free);
     }
 
     public bool IsReady => _coming.Count == 0;

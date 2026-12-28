@@ -109,6 +109,26 @@ public sealed partial class ArmourySet : Node3D
         }
     }
 
+    private readonly MultiMesh _shade = new() { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new PlaneMesh { Size = Vector2.One } };
+
+    /// <summary>The dark under a hull and under feet, where no light comes. Without it they seem to float.</summary>
+    public void Ground(ArmouryPlan plan)
+    {
+        ArmouryPiece[] those = [.. plan.Pieces.Where(p => p.Kind is ArmouryKind.Vehicles or ArmouryKind.Soldiers)];
+        if (_shade.InstanceCount == 0)
+        {
+            _shade.InstanceCount = those.Length;
+            AddChild(new MultiMeshInstance3D { Multimesh = _shade, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(_from - 20, 0, 40), new Vector3(_to - _from + 40, 20, 220)), MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://armoury_shade.gdshader") } });
+        }
+        for (int n = 0; n < those.Length; n++)
+        {
+            ArmouryPiece one = those[n];
+            bool feet = one.Kind == ArmouryKind.Soldiers;
+            Vector2 wide = feet ? new Vector2(5.2f, 4.4f) : new Vector2(one.Size * 0.56f + 2.6f, one.Size + 2.8f);
+            _shade.SetInstanceTransform(n, new Transform3D(new Basis(Vector3.Up, one.Heading) * Basis.FromScale(new Vector3(wide.X, 1, wide.Y)), one.Place + Vector3.Up * 0.05f));
+        }
+    }
+
     private readonly MeshInstance3D _front;
     private readonly StandardMaterial3D _frontPaint;
 
