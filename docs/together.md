@@ -94,7 +94,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 - **UDP and not TCP.** A lost letter must not hold up the ones behind it, and the next one brings its orders again anyway.
 - **The computer that stands in plays Hard**, but its army keeps the values of a person.
 - **Survival** is one of the usual matches above the list. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
-- **Without bases** (a race for vents), missions and the conquest are not played together in the first version.
+- **Without bases** (a race for vents) and missions are not played together in the first version. The war for the coast is: [war-together.md](war-together.md).
 - **No chat**, only the marks for allies.
 
 ## To try it

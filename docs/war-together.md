@@ -29,3 +29,24 @@ Two to four friends win the 18 regions of the coast together, over several eveni
 
 - No computers beside the friends: alone it is a war for one, with the same file.
 - Whoever comes in the middle of a round waits until it is over.
+
+## How it works
+
+- `Alliance` holds the `War` as it always was, the friends, and every round that was played. The power 0 of the war is all friends together, so nothing in the rules of the war had to change.
+- **Every computer has the whole war.** It goes over the network once before the first table or match that needs it, as a message of its own; the table only says that there is one. After a match each computer counts the round by itself with the same result, and the host sends his. The two prints are compared, and that of the host counts. `Session.WarsApart` counts the differences; none was ever seen that a test did not make on purpose.
+- **The match of a round** comes out of the war on the computer of the host. Its set-up travels with the gifts of every player and the mark of the round, as every match does.
+- **Pointers and flags** go to the referee at most twenty times a second, and from him to all. A pointer is a place of the coast and not of the screen, so it is on the same town for everybody.
+- **When the host goes in a match** the next host has the war already and lays the table after it. When he goes at the map the others are at the door, and any of them can open the war again.
+- **The file** is `wars/NUMBER.json` in the user data folder, one for each war, twelve at most. An earlier round is never written over a later one. A file that cannot be read stays as `.old`.
+
+| Where | |
+| --- | --- |
+| `src/Conquest/Alliance.cs`, `Alliance.Seats.cs` | The friends, the deal of the gifts, the match, the file. Start places for three and four |
+| `src/Together/Table.War.cs`, `Referee.War.cs`, `Session.War.cs` | The table, the word of the host, pointers and flags, the round after the match |
+| `game/CoastScreen.Friends.cs`, `CoastFriends.cs` | What the map shows of the friends, how a war begins and ends |
+| `game/TogetherScreen.War.cs`, `Wars.cs`, `Main.War.cs`, `ResultScreen.War.cs` | The door, the files, giving up, the result |
+| `src/TogetherTest/WarVillages.cs`, `tools/wars.sh` | Wars without a window, with all that can go wrong |
+| `src/SpeedTest/WarTogether.cs` | How strong the enemy is |
+| `game/WarShow.cs`, `tools/war-together.sh` | Two to four windows play rounds and take pictures |
+| `tests/Rules.Tests/WarTogetherTests.cs`; self-test part `alliance` | The tests |
+
