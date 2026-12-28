@@ -35,6 +35,7 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="MapKnown">The ground shows from the start, instead of only what units have seen.</param>
 /// <param name="Landmarks">Neutral places to capture, in a match with bases on a map with more than two start places. Off, a match is exactly what it was before there were any.</param>
 /// <param name="Survival">With bases: the last player has no base but sends waves, and everybody else is on one side against him. See Match.Survival.cs.</param>
+/// <param name="Shared">Survival of several persons: who loses his base plays on, and some waves are a trial for all. See Match.Survival.Shared.cs.</param>
 /// <param name="Weather">How often fog, rain, snow or sand come over the map, for everybody. See WeatherClock.</param>
 /// <param name="Hour">By day, at dusk, at night, or with the time going on. See DayClock.</param>
 /// <param name="Boons">With bases: everybody earns points in battle and chooses powers for them. See Match.Boons.cs. Off, a match is exactly what it was before there were any.</param>
@@ -45,7 +46,7 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="War">The fight of the conquest that this match decides, as War.Mark gives it, or 0 for every other match. The rules never ask for it: it is here for the same reason as Day.</param>
 /// <param name="Wild">With bases: the land of a large map does something great once or twice. See Match.Wild.cs. Off, a match is exactly what it was before it could.</param>
 /// <param name="SeaFrom">The second of the normal tide at which it begins, as in a mission: 0 low water, 150 the sea comes, 240 high water, 390 it leaves.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None, bool Boons = false, bool Harbour = false, int Day = 0, DayChoice Hour = DayChoice.Day, string? Mission = null, bool Giants = false, int War = 0, bool Wild = false, int SeaFrom = 0)
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None, bool Boons = false, bool Harbour = false, int Day = 0, DayChoice Hour = DayChoice.Day, string? Mission = null, bool Giants = false, int War = 0, bool Wild = false, bool Shared = false, int SeaFrom = 0)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);
@@ -77,6 +78,11 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
         PlayerSetup own = new(0, player, Start: start), all = new(1, waves);
         return new(seed, friend is { } ally ? [own, new(0, ally), all] : [own, all], Map: map, Mode: MatchMode.Bases, Survival: true);
     }
+
+    /// <summary>Survival of several persons.</summary>
+    /// <param name="players">The levels of the computers in their places, or null for each person.</param>
+    public static MatchSetup SurviveTogether(ulong seed, string map, BotLevel waves, params BotLevel?[] players) =>
+        new(seed, [.. players.Select(p => new PlayerSetup(0, p)), new(1, waves)], Map: map, Mode: MatchMode.Bases, Survival: true, Shared: true);
 
     /// <summary>One against one, each with a base.</summary>
     public static MatchSetup Bases(ulong seed, BotLevel? blue = null, BotLevel? red = null) => Duel(seed, blue, red) with { Mode = MatchMode.Bases };
