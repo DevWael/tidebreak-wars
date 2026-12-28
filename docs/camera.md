@@ -58,3 +58,15 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 - **Trees are in the way only with their trunks,** or nobody could fly through a wood.
 - **Bars are in the picture** and do not cut it, so every photo of a screen has the same size.
 - **The effects and voices are silent,** wind and sea stay. The shutter is the only sound.
+- **Close, everything is as fine as it can be,** with its own shadow, whatever the settings say, and there is a little more light from the sky in the shadows by day.
+
+## Pictures
+
+All taken with the mode itself out of replays: [the giant at sunset](../design/shots/camera-giant.jpg), [an attack from the air](../design/shots/camera-airship.jpg), [snow](../design/shots/camera-snow.jpg), [an army on its way](../design/shots/camera-army.jpg), [a giant in the rain](../design/shots/camera-rain.jpg), [a base at night](../design/shots/camera-night.jpg), and [the row of signs](../design/shots/camera-row.jpg).
+
+## What still looks plain from near
+
+- The spruces are smooth cones, one on the other.
+- Vehicles on a steep slope can have wheels in the air.
+- Dishes and domes of some vehicles have corners.
+- The first step back in time makes the ground anew, so the picture stands still for a moment.
