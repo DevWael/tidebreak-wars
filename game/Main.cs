@@ -70,6 +70,8 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--lifegallery=")) is { } gallery) AddChild(new LifeGallery(gallery[14..]));
+        else if (arguments.Contains("--armoury-pack")) { Standins.Make(); Beside.Quit(GetTree()); }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--armoury=")) is { } armoury) AddChild(new ArmouryLook(this, armoury[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--coast=")) is { } coast) AddChild(new CoastLook(this, coast[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--screens=")) is { } screens) AddChild(new Screens(this, screens[10..]));
@@ -430,6 +432,7 @@ public partial class Main : Node
         home.Replays += () => ShowReplays();
         home.Quit += CloseGame;
         home.Calendar += () => ShowDays(Daily.Today);
+        home.Armoury += EnterArmoury;
         Show(home);
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
@@ -497,6 +500,7 @@ public partial class Main : Node
                 many.Show(T("Loading"), 0.62f);
                 break;
             case "pause": ShowPause(); break;
+            case "armoury": ShowArmoury(); break;
             case "graphics" or "video" or "sound" or "gameplay" or "controls" or "language": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
             default: ShowHome(); break;
         }
@@ -580,7 +584,7 @@ public partial class Main : Node
     {
         if (what == NotificationWMCloseRequest) CloseGame();
         if (what is (int)NotificationApplicationFocusOut or (int)NotificationApplicationFocusIn) _away = what == NotificationApplicationFocusOut;
-        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _battle is { Paused: false, Replay: null, Together: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
+        if (what == NotificationApplicationFocusOut && Settings.Has(Habit.PauseAway) && _armoury == null && _battle is { Paused: false, Replay: null, Together: null } && _battle.Now.Winner < 0 && !_loading) ShowPause();
         if (what == NotificationApplicationFocusOut && Settings.SilentInBackground) AudioServer.SetBusMute(0, true);
         else if (what == NotificationApplicationFocusIn) AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
     }

@@ -4068,7 +4068,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "このコンピューターに最適な画質: {0}、{1}p。現在は {2}、{3}p。",
   "What costs most here: {0}": "ここで一番重いもの: {0}",
   "The whole report is copied. Paste it into a message.": "レポート全体をコピーしました。メッセージに貼り付けてください。",
-  "Back to the menu": "メニューに戻る"
+  "Back to the menu": "メニューに戻る",
+  "Rockfall": "山崩れ",
+  "Volcano": "火山",
+  "Whirlwind": "竜巻",
+  "Wild land": "荒ぶる大地",
+  "Not on this map": "このマップにはなし"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "CPUが代わりにプレイ中",
@@ -4239,13 +4244,20 @@
   "9 gone in a minute": "1分間で9両撃破",
   "Radar gone by 2:00": "2:00までにレーダー爆破",
   "None past the tanks": "戦車の先へ通さない",
-  "As good as new": "新品同様"
- },
- "wild land": {
-  "Volcano": "火山",
-  "Rockfall": "山崩れ",
-  "Whirlwind": "竜巻",
-  "Wild land": "荒ぶる大地",
-  "Not on this map": "このマップにはなし"
+  "As good as new": "新品同様",
+  "Armoury": "兵器庫",
+  "ARMOURY": "兵器庫",
+  "TRY IT": "試す",
+  "NATO": "NATO",
+  "Soviet Union": "ソ連",
+  "Numbers": "性能",
+  "Health": "体力",
+  "Fly": "飛ばす",
+  "Drive": "動かす",
+  "Open": "開く",
+  "Shoot": "撃つ",
+  "Stars": "星",
+  "Next": "次へ",
+  "Targets": "標的"
  }
 }
