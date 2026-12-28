@@ -57,7 +57,7 @@ public static class Layout
     {
         var all = new Dictionary<string, ulong>();
         foreach (Type type in typeof(Match).Assembly.GetTypes().Where(t => !t.Name.StartsWith('<') && !t.ContainsGenericParameters))
-            foreach (FieldInfo field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(f => f.IsInitOnly && !Fields.IsPlain(f.FieldType) && f.FieldType != typeof(string)))
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(f => f.IsInitOnly && !Fields.IsPlain(f.FieldType) && f.FieldType != typeof(string) && !LeftOut.Statics.ContainsKey($"{type.Name}.{Fields.NameOf(f)}")))
                 all[$"{type.Name}.{Fields.NameOf(field)}"] = (ulong)typeof(Layout).GetMethod(nameof(PrintOf), BindingFlags.Static | BindingFlags.NonPublic)!.MakeGenericMethod(field.FieldType).Invoke(null, [field.GetValue(null)])!;
         return all;
     }

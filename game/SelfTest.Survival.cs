@@ -82,7 +82,7 @@ public partial class SelfTest
         await Press("START");
         await Frames(2);
         Shoot("survival-loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = Running()!;
         HideWorld(battle);
         await Until(() => battle.Now.Wave is { Groups.Length: > 0 }, 120);
@@ -129,7 +129,7 @@ public partial class SelfTest
         await Until(() => Saves.Shelf.QuickSave() != null, 600);
         SaveCheckOf(battle);
         await Tap(Key.O, ctrl: true);
-        await Until(() => Running() is { } b && b != battle && !main.HasScreen, 1200);
+        await Done(() => Running() is { } b && b != battle && !main.HasScreen);
         battle = Running()!;
         HideWorld(battle);
         await Frames(4);

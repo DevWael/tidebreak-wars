@@ -80,6 +80,7 @@ internal sealed class ClassBody<T> : Body where T : class
 /// <summary>A list of plain numbers. A large one that is there from the start is only saved where it has changed since, and another large one only where it is not zero.</summary>
 internal sealed class NumbersBody<T> : Body
 {
+    private static readonly bool _hasHoles = Plain.HasHoles(typeof(T));
     private static Span<byte> BytesOf(object thing) => Plain.Bytes(((T[])thing).AsSpan());
 
     public override void WriteSize(Pen pen, object thing) => pen.Int(((T[])thing).Length);
@@ -162,7 +163,8 @@ internal sealed class NumbersBody<T> : Body
         return null;
     }
 
-    public override void Visit(Origin origin, object thing) => origin.Note(thing, BytesOf(thing));
+    // Two new matches could get different prints of a list with holes, and then the one would refuse the save of the other.
+    public override void Visit(Origin origin, object thing) { if (!_hasHoles) origin.Note(thing, BytesOf(thing)); }
 }
 
 /// <summary>A table of numbers with rows and columns.</summary>

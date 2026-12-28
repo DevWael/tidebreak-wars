@@ -9,7 +9,7 @@ public partial class SelfTest
     private async Task CheckGold()
     {
         Battle battle = main.StartMatch(MatchSetup.Teams(4, "Storm Coast", "1v1v1", BotLevel.Easy, person: true).With("france", "china", "russia"));
-        await Until(() => !battle.Paused, 900);
+        await Done(() => !battle.Paused);
         if (!OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots"))) HideWorld(battle);
         await Frames(4);
         Match match = battle.Match;
