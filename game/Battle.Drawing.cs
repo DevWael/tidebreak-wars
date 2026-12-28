@@ -314,7 +314,7 @@ public partial class Battle
             if (DrawPose(i, type, place, heading))
             {
                 DrawVehicle(i, type, place, level, delta);
-                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.42f, new Color(0.55f, 1f, 0.45f, 1f));
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);

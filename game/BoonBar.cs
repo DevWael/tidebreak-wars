@@ -68,20 +68,25 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
     {
         Boon boon = Boon.Of(kind);
         bool can = lack == BoonLack.None, aims = Battle.BoonAim == kind, hot = Hovers(box);
-        PaintPicture(kind, box, can ? 1 : 0.45f);
-        string price = $"{boon.Price}";
-        var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 25, 22);
-        Part(this, tag, new Color(Dark, 0.85f));
-        Icon(this, "best", tag.Position + new Vector2(11, 11), 14, own.Points >= boon.Price ? Gold : Bad);
-        Plain(this, tag.Position + new Vector2(20, 17), price, 17, own.Points >= boon.Price ? Gold : Bad, font: Strong);
+        PaintPicture(kind, box, can ? 1 : 0.35f);
+        if (rest <= 0) PaintPrice();
         if (rest > 0)
         {
-            string time = $"{(rest + Tide.TicksPerSecond - 1) / Tide.TicksPerSecond}";
-            Text(this, box.GetCenter() + new Vector2(0, 8), time, 30, Ink, HorizontalAlignment.Center, Title);
+            // As a time, so that nobody takes it for a stock. The price does not matter until then.
+            Text(this, box.GetCenter() + new Vector2(0, 3), Minutes(rest + Tide.TicksPerSecond - 1), 27, Ink, HorizontalAlignment.Center, Title);
         }
         else if (!can) Bar(this, new Rect2(box.Position.X + 4, box.End.Y - 26, box.Size.X - 8, 4), Math.Clamp(own.Points / (float)boon.Price, 0, 1), Gold);
-        DrawRect(box, aims ? Gold : can ? hot ? Colors.White : BoonArt.ColourOf(kind) : new Color(Line, 0.4f), false, aims ? 3 : hot && can ? 2.5f : 1.6f);
+        DrawRect(box, aims ? Gold : can ? hot ? Colors.White : Sea : new Color(Line, 0.25f), false, aims ? 3 : hot && can ? 2.5f : 1.6f);
         Button(box, press => { if (press.ButtonIndex == MouseButton.Left) Battle.TakeBoon(kind); else Battle.DropBoon(); }, new Tip(BoonArt.NameOf(kind), BoonArt.AboutOf(kind), null, CardOf(kind, lack)));
+
+        void PaintPrice()
+        {
+            string price = $"{boon.Price}";
+            var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 25, 22);
+            Part(this, tag, new Color(Dark, 0.85f));
+            Icon(this, "best", tag.Position + new Vector2(11, 11), 14, own.Points >= boon.Price ? Gold : Bad);
+            Plain(this, tag.Position + new Vector2(20, 17), price, 17, own.Points >= boon.Price ? Gold : Bad, font: Strong);
+        }
     }
 
     private void PaintPicture(BoonKind kind, Rect2 box, float light)

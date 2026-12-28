@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// --only=upgrades: an upgrade is bought with one click like a unit, only once, shows a tick, and stands as a small sign on the card of the units that have it.
+// --only=upgrades: an upgrade is bought with one click like a unit, only once, leaves the page with the last of them, and stands in the card under the mouse of the units that have it.
 public partial class SelfTest
 {
     private async Task CheckUpgrades()
@@ -67,15 +67,16 @@ public partial class SelfTest
         await Click(at, MouseButton.Right);
         await Goes(() => Jobs(arc) == 0, 2);
         Check("a right-click takes it back", Jobs(arc) == 0 && !own.Has(arc.Type.Index));
+        Dictionary<int, Rect2> stood = new(menu.Pictures);
         await Click(at, MouseButton.Left);
         await Goes(() => own.Has(arc.Type.Index), 60);
         Check("then it is there", own.Has(arc.Type.Index) && world.HasUpgrade(0, arc) && Jobs(arc) == 0);
         await Frames(3);
-        Check("it stays in its place, and nothing else has moved", own.Offers(Tab.Vehicles).SequenceEqual(offers) && menu.Pictures[arc.Type.Index].HasPoint(at));
+        Check("the last upgrade of a page leaves it, and nothing else has moved", own.Offers(Tab.Vehicles).SequenceEqual(offers[..^1]) && menu.Pictures.Count == offers.Length - 1 && menu.Pictures.All(p => p.Value.IsEqualApprox(stood[p.Key])));
         int given = battle.OrdersGiven;
         await Click(at, MouseButton.Left);
         await Click(at, MouseButton.Right);
-        Check("a click on one with a tick does nothing", battle.OrdersGiven == given && Jobs(arc) == 0);
+        Check("a click where it stood orders nothing", battle.OrdersGiven == given && Jobs(arc) == 0);
         Shoot("upgrade-bought");
 
         // The same with keys.
@@ -96,12 +97,12 @@ public partial class SelfTest
         int front = world.Map.Front(0), tank = await Put("halberd", 0, front), squad = await Put("riflemen", 0, front + 8), enemy = await Put("bulwark", 1, front + 24 * Map.Width);
         battle.SelectOnly(tank);
         await Frames(4);
-        Check("the card of a tank has a small sign for what it has", panel.Signs.Keys.SequenceEqual([arc.Number]), string.Join(' ', panel.Signs.Keys));
-        Check("the mouse on the sign says what it is", panel.Signs.Count == 1 && panel.TipAt(panel.Signs[arc.Number].GetCenter())?.Tip.Title == arc.Name);
+        string[] Has() => [.. (panel.TipAt(panel.PictureBox.GetCenter())?.Tip.Card?.Lines ?? []).Select(l => l.Name).Where(n => world.Types.Upgrades.Any(u => u.Name == n))];
+        Check("the card of a tank says under the mouse what it has been given", Has().SequenceEqual([arc.Name]), string.Join(' ', Has()));
         Shoot("upgrade-card");
         battle.SelectOnly(squad);
         await Frames(4);
-        Check("soldiers have another one", panel.Signs.Keys.SequenceEqual([pack.Number]), string.Join(' ', panel.Signs.Keys));
+        Check("soldiers have another one", Has().SequenceEqual([pack.Name]), string.Join(' ', Has()));
         Check("the shield is full", battle.Now.Guard[squad] > 0.99f && battle.Now.Guard[tank] < 0);
         Check("an enemy without upgrades shows none", battle.Now.Upgrades[enemy] == 0);
 
