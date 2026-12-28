@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 // What the result of a match of survival says: how many waves, and the best so far.
 public sealed partial class ResultScreen
 {
-    private void AddWaves(VBoxContainer into, WaveView wave)
+    private void AddWaves(BoxContainer into, WaveView wave)
     {
         HBoxContainer row = Menu.Row(into, 14);
         row.Name = "Waves";
