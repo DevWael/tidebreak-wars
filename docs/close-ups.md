@@ -36,3 +36,54 @@ Judged beside the best of the game itself: Halberd, Kestrel, Lamplighter, Lenj, 
 | 15 | `arrow`, `ghost`, `night-owl` | Nearly black from below |
 
 Soldiers, ships, buildings of both unions and giants are good enough: nothing of them is on the list.
+
+## What was made better
+
+**Parts of upgrades** (`tools/blender/models/upgrade_parts.py`, `game/UpgradeModels.cs`, `game/parts.gdshader`). 22 parts for 16 upgrades, all in one model with one picture of 1536 points, 2 MB together. The game cuts them apart and puts them on the units as before, so nobody has to change a vehicle for them. Each has a shape for near and one for far; the far one is drawn from 62 m on (40 to 50 m for what is small). Triangles on one vehicle or man:
+
+| Upgrade | Before | From near | From far |
+| --- | --- | --- | --- |
+| Sun Dishes | 270 | 2417 | 327 |
+| Arc Rounds | 1120 | 2452 | 812 |
+| Fire Shells | 880 | 2966 | 748 |
+| Shock Shells | 500 | 1344 | 254 |
+| Marker Shells, Salt Shells | 1688 | 3496 | 532 |
+| Sky Flares | 928 | 1512 | 416 |
+| Blast Plates | 352 | 3110 | 800 |
+| Spare Parts | 264 | 2064 | 342 |
+| Water Jets | 360 | 2016 | 134 |
+| Repair Arms | 332 | 1083 | 431 |
+| Dust Wheels | 384 | 1392 | 324 |
+| Leaf Nets | 396 | 1936 | 440 |
+| Wing Drones | 936 | 1715 | 532 |
+| Swim Vests, each man | 564 | 590 | 108 |
+| Shield Packs, each man | 464 | 712 | 82 |
+
+From far ten of them have fewer triangles than before. Blast Plates have more than twice as many, because they are bricks now, and Sun Dishes, Spare Parts, Repair Arms and Leaf Nets a little more.
+
+**Models.** Triangles of the four levels and KB of the files; levels 2 and 3 are what one sees from the normal height.
+
+| Model | Before | Now |
+| --- | --- | --- |
+| `bulwark` | 6989, 5424, 2173, 746; 1240 KB | 7092, 5507, 2080, 749; 1295 KB |
+| `thunderhead` | 5445, 4191, 1541, 721; 1009 KB | 6250, 4807, 1503, 723; 1195 KB |
+| `splinter` | 2425, 2299, 1107, 548; 680 KB | 3045, 2385, 1081, 548; 775 KB |
+| `storm-glider` | 5155, 4679, 2181, 635; 776 KB | 6085, 5090, 2181, 635; 888 KB |
+| `zeppelin` | 5867, 4618, 1857, 833; 993 KB | 6935, 5434, 1857, 833; 1168 KB |
+| `colossus` | 9386, 7338, 2896, 1140; 1575 KB | 10802, 8470, 2916, 1158; 1865 KB |
+| `gull` | 2076, 1676, 1166, 659; 537 KB | 2916, 2273, 1166, 659; 732 KB |
+| `carrier-hunter` | 7562, 5905, 1974, 1284; 1287 KB | 8426, 6593, 2030, 1340; 1434 KB |
+| `lenj-boat` | 274, 264, 140, 60; 102 KB | 988, 764, 140, 60; 216 KB |
+
+**All paint at once.** `unit.gdshader` and `building.gdshader` cut off everything brighter than three quarters, so the wear, seams and dust that Blender had measured were lost in the fields of the side's colour and on white coats. Now they reach up to full brightness. The colour as a whole is the same: pictures of four models differ by less than 1% on average.
+
+**Spruces and larches.** The dark cone inside was nearly as wide as the boughs, with needles so small that they shimmered: from near a lampshade. From near it is slim, dark and torn now, and the boughs are broader. As many triangles as before, and nothing changed from 98 m on.
+
+## Decided
+
+- **Wheels in the air stay.** A steeper tilt was tried on paper at 160,000 places of four maps: slopes that are steep and free to drive on are less than 0.3% of them, and there the gap stays the same. It comes from vehicles that reach over the edge of a cliff. Only the rules could keep them away from it.
+- **Upgrades throw shadows in the photo mode only.** In a battle nobody would see them.
+- **The parts are no units.** They have two levels and are read on their own, because `UnitModels.LoadLevels` wants a last level. The first try went through it, and every match stopped at the start.
+- **Many small shapes in one model** crashed Blender while it laid out the picture. From 300 shapes on `kit.py` puts them in a block and not in a row.
+- **Colossus and Zeppelin are 18% larger as files** and not 15%. They are few, and the large even fields needed real edges.
+
