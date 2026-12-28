@@ -4068,5 +4068,27 @@
   "Pearl Isles": "جزایر مروارید",
   "Clove Island": "جزیره‌ی میخک",
   "Lantern Island": "جزیره‌ی چراغ"
+ },
+ "the speed test": {
+  "The number of things in the picture": "تعداد چیزهای داخل تصویر",
+  "Unit models": "مدل یگان‌ها",
+  "Panels": "پنل‌ها",
+  "Look of the ground": "ظاهر زمین",
+  "Loading the battle ...": "در حال بارگذاری نبرد ...",
+  "Stop and go back": "توقف و بازگشت",
+  "The test stopped: {0}": "آزمون متوقف شد: {0}",
+  "{0} s left": "{0} ثانیه مانده",
+  "A battle with 300 units ...": "نبردی با 300 یگان ...",
+  "Looking for the best picture ...": "در جستجوی بهترین تصویر ...",
+  "Measuring what costs most ...": "اندازه‌گیری پرهزینه‌ترین بخش ...",
+  "The game now uses {0} with {1}p on this computer.": "بازی اکنون روی این رایانه از {0} با {1}p استفاده می‌کند.",
+  "The game runs smoothly on this computer.": "بازی روی این رایانه روان است.",
+  "The game is nearly smooth on this computer.": "بازی روی این رایانه تقریباً روان است.",
+  "The game stutters on this computer.": "بازی روی این رایانه گیر می‌کند.",
+  "Frames a second: {0}. In the slowest moments: {1}.": "فریم در ثانیه: {0}. در کندترین لحظه‌ها: {1}.",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "بهترین تصویر برای این رایانه: {0} با {1}p. اکنون: {2} با {3}p.",
+  "What costs most here: {0}": "پرهزینه‌ترین چیز در اینجا: {0}",
+  "The whole report is copied. Paste it into a message.": "کل گزارش کپی شد. آن را در یک پیام بچسبان.",
+  "Back to the menu": "بازگشت به منو"
  }
 }

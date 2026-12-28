@@ -4244,5 +4244,27 @@
   "Pearl Isles": "Перлинні острови",
   "Clove Island": "Острів Гвоздики",
   "Lantern Island": "Острів Світоча"
+ },
+ "the speed test": {
+  "The number of things in the picture": "Кількість об'єктів у кадрі",
+  "Unit models": "Моделі юнітів",
+  "Panels": "Панелі",
+  "Look of the ground": "Вигляд землі",
+  "Loading the battle ...": "Завантаження битви ...",
+  "Stop and go back": "Зупинити й повернутися",
+  "The test stopped: {0}": "Тест перервано: {0}",
+  "{0} s left": "залишилося {0} с",
+  "A battle with 300 units ...": "Битва з 300 юнітами ...",
+  "Looking for the best picture ...": "Шукаємо найкращу картинку ...",
+  "Measuring what costs most ...": "Вимірюємо, що навантажує найбільше ...",
+  "The game now uses {0} with {1}p on this computer.": "Тепер на цьому комп'ютері гра використовує {0}, {1}p.",
+  "The game runs smoothly on this computer.": "На цьому комп'ютері гра йде плавно.",
+  "The game is nearly smooth on this computer.": "На цьому комп'ютері гра йде майже плавно.",
+  "The game stutters on this computer.": "На цьому комп'ютері гра гальмує.",
+  "Frames a second: {0}. In the slowest moments: {1}.": "Кадрів за секунду: {0}. У найповільніші моменти: {1}.",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Найкраща картинка для цього комп'ютера: {0}, {1}p. Зараз: {2}, {3}p.",
+  "What costs most here: {0}": "Найбільше тут навантажує: {0}",
+  "The whole report is copied. Paste it into a message.": "Увесь звіт скопійовано. Встав його в повідомлення.",
+  "Back to the menu": "Назад до меню"
  }
 }
