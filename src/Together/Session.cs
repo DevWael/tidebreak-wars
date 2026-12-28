@@ -108,7 +108,7 @@ public sealed class Session : IDisposable
         SayWho(has);
     }
 
-    private void SayWho(int has) => _up!.Send(new Parcel(Word.Me).Text(_me.Name).Text(_me.Country).Long(_me.Key).Num(has));
+    private void SayWho(int has) => _up!.Send(new Parcel(Word.Me).Text(_me.Name).Text(_me.Country).Long(_me.Key).Num(has).Yes(Stage == Stage.Loading));
 
     // --- What the person does ---
 
@@ -127,7 +127,7 @@ public sealed class Session : IDisposable
         {
             _mine.Enqueue(order);
             _asked.Enqueue((order, _clock()));
-            _up?.Send(new Parcel(Word.Order).Put(order));
+            if (!_holds) _up?.Send(new Parcel(Word.Order).Put(order));
         }
     }
 
@@ -139,7 +139,7 @@ public sealed class Session : IDisposable
     public Arrival? TakeArrival() => Interlocked.Exchange(ref _arrival, null);
 
     /// <summary>The world of the match stands.</summary>
-    public void Loaded() { lock (_door) { Stage = Stage.Playing; _up?.Send(new Parcel(Word.Loaded)); } }
+    public void Loaded() { lock (_door) if (Stage == Stage.Loading) { Stage = Stage.Playing; _up?.Send(new Parcel(Word.Loaded)); } }
 
     public bool Has(int tick) => tick < _first + _turns.Count;
     /// <summary>How many turns wait to be played.</summary>
@@ -157,6 +157,10 @@ public sealed class Session : IDisposable
         if (_done - _first > Remembers + 500) { _turns.RemoveRange(0, 500); _first += 500; }
     }
 
+    /// <summary>Orders of my own that have not come back in a turn yet.</summary>
+    internal int Links => _links.Count;
+    internal int Unheard => _mine.Count;
+
     /// <summary>Milliseconds from an order to the tick in which it is done, on average.</summary>
     public double Delay { get; private set; }
 
@@ -171,7 +175,7 @@ public sealed class Session : IDisposable
     /// <summary>The state before a turn that says Keep. Only the one of the host is sent around.</summary>
     public void Offer(int tick, byte[] state, Chronicle chronicle) { lock (_door) _referee?.Offer(tick, state, chronicle); }
 
-    public News? NextNews() => _news.TryDequeue(out News next) ? next : null;
+    public News? NextNews() { lock (_door) return _news.TryDequeue(out News next) ? next : null; }
 
     // --- How quickly the turns are played ---
 
@@ -221,6 +225,7 @@ public sealed class Session : IDisposable
     {
         if (!_door.TryEnter()) return; // the game is at it itself
         try { if (Stage != Stage.Ended) { long now = _clock(); Carry(now); Flush(now); } }
+        catch (Exception problem) { Note($"beside the drawing: {problem}"); } // else it would take the whole game with it
         finally { _door.Exit(); }
     }, null, 10, 10);
 
@@ -248,10 +253,23 @@ public sealed class Session : IDisposable
             try { Hear(message, now); }
             catch (BadParcelException problem) { Note($"the host says something wrong: {problem.Message}"); }
         if (Stage == Stage.Playing && _done != _didTold && now - _toldDid >= 100) { (_toldDid, _didTold) = (now, _done); _up?.Send(new Parcel(Word.Did).Num(_done)); }
+        // What he had said before gets a moment more to arrive.
+        if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
         Flush(now);
-        if (_links.Count > 0 && _referee != null) foreach (ulong old in _links.Where(l => l.Value.Silence(now) > 600_000).Select(l => l.Key).ToArray()) _links.Remove(old);
+        if (_referee != null) Tidy(now);
+    }
+
+    // Links that nobody reads any more go, but only when a last word on them has had the time to arrive.
+    private void Tidy(long now)
+    {
+        List<Link>? old = null;
+        foreach (Link link in _links.Values)
+            if (_referee!.Uses(link)) link.IdleSince = -1;
+            else if (link.IdleSince < 0) link.IdleSince = now;
+            else if (now - link.IdleSince > 6000) (old ??= []).Add(link);
+        foreach (Link link in old ?? []) _links.Remove(link.Mine);
     }
 
     private static ulong Draw() => BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(8));
@@ -265,13 +283,23 @@ public sealed class Session : IDisposable
             case Letter.Data:
                 if (_links.TryGetValue(letter.Long(), out Link? link)) link.Hear(letter, bytes.Length, from, now);
                 break;
+            case Letter.Farewell:
+                if (_up is Link host && letter.Long() == host.Mine && _farewell < 0) _farewell = now;
+                break;
             case Letter.Hello:
                 ulong theirs = letter.Long(), rules = letter.Long();
                 // The same question twice gets the same answer.
                 Link? known = _links.Values.FirstOrDefault(l => l.Theirs == theirs);
-                Refusal no = _referee == null ? Refusal.NotTheHost : rules != Rules ? Refusal.OtherVersion : known == null && _links.Count >= 64 ? Refusal.Full : Refusal.None;
+                Refusal no = _referee == null ? Refusal.NotTheHost : rules != Rules ? Refusal.OtherVersion : Refusal.None;
                 if (no != Refusal.None) { _carrier.Send(from, new Parcel().Raw(Link.Mark).Byte((byte)Letter.No).Long(theirs).Byte((byte)no).Text(Version).Written); break; }
-                if (known == null) { known = new Link(_carrier, from, Draw(), theirs); _links.Add(known.Mine, known); _referee!.Knock(known, now); }
+                if (known == null)
+                {
+                    if (_links.Count >= 64) { Tidy(now); if (_links.Values.Where(l => l.IdleSince >= 0).MinBy(l => l.IdleSince) is { } idle) _links.Remove(idle.Mine); }
+                    known = new Link(_carrier, from, Draw(), theirs) { MostMessage = 4096, MostUnread = 64 };
+                    known.Met(now);
+                    _links.Add(known.Mine, known);
+                    _referee!.Knock(known, now);
+                }
                 _carrier.Send(from, new Parcel().Raw(Link.Mark).Byte((byte)Letter.Welcome).Long(theirs).Long(known.Mine).Written);
                 break;
             case Letter.Welcome when _up == null && _knock != 0 && letter.Long() == _knock:
@@ -279,8 +307,8 @@ public sealed class Session : IDisposable
                 _links.Clear();
                 _links.Add(up.Mine, up);
                 (_up, _knock) = (up, 0);
-                up.Hear(new Unpacking(new Parcel().Num(0).Num(-1).Num(0).Num(0).Num(0).Written), 0, from, now); // he was heard just now
-                SayWho(Setup != null && _turns.Count > 0 && Stage == Stage.Playing ? _first + _turns.Count - 1 : -1);
+                up.Met(now);
+                SayWho(Setup != null && CanGoOn ? _first + _turns.Count - 1 : -1);
                 _heirSince = _heirSince >= 0 ? now : -1;
                 break;
             case Letter.No when _up == null && _knock != 0 && letter.Long() == _knock:
@@ -337,12 +365,14 @@ public sealed class Session : IDisposable
                     if (!_wantsState && first + n == _first + _turns.Count) _turns.Add(turn);
                 }
                 if (!_wantsState && Stage == Stage.Playing) NoteArrival(first + count - 1, now);
+                SayAgain();
                 break;
             case Word.Differs when Setup != null:
                 // The turns that came before this word are still played, up to the one where both keep their state.
                 Note($"this computer did not agree at tick {from.Num(0)}");
                 (_wantsState, _repairs) = (true, true);
                 break;
+            case Word.Resume: _resume = from.Num(0); SayAgain(); break;
             case Word.Pace: (Percent, PausedBy) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1)); _windowSince = -1; break;
             case Word.Folk: Meet(Post.ReadPersons(ref from)); break;
             case Word.Peers:
@@ -366,8 +396,7 @@ public sealed class Session : IDisposable
                 _up!.Send(parcel);
                 break;
             case Word.Bye:
-                if (Stage is Stage.Playing or Stage.Loading) { Note("the host has left"); _news.Enqueue(new News(NewsKind.HostLeft, HostNumber)); _gone.Add(HostNumber); LoseHost(now); }
-                else (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer);
+                HostLeaves(now);
                 return;
             case Word.State: return; // a little too late
             default: throw new BadParcelException("That is not for the host to say");
@@ -378,6 +407,22 @@ public sealed class Session : IDisposable
     }
 
     private bool _repairs;
+    private bool _holds;                                            // the host is gone: my orders wait until the new one has all turns of the old one
+    private int _resume = -1;                                       // from this turn on the new one gives them out
+
+    /// <summary>This computer has the match, or builds it, and misses only turns.</summary>
+    private bool CanGoOn => Stage is Stage.Playing or Stage.Loading && (!_wantsState || _repairs);
+
+    // What I had ordered and nobody has heard is said again. The first of them may be in turns that I have not played yet.
+    private void SayAgain()
+    {
+        if (_resume < 0 || !Has(_resume - 1)) return;
+        int heard = 0;
+        for (int tick = Math.Max(_done, _first); tick < _resume; tick++) heard += _turns[tick - _first].Orders.Count(o => o.Player == Player);
+        foreach (Command order in _mine.Skip(heard)) _up?.Send(new Parcel(Word.Order).Put(order));
+        (_holds, _resume) = (false, -1);
+    }
+
     private readonly HashSet<int> _gone = [];
 
     private void Begin(ref Unpacking from, long now)
@@ -388,25 +433,28 @@ public sealed class Session : IDisposable
         Person[] persons = Post.ReadPersons(ref from);
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
         if (player >= setup.Players.Length || persons.All(p => p.Player != player) || persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("My number is missing");
-        bool goesOn = Setup != null && Stage == Stage.Playing && !state;
+        bool goesOn = Setup != null && CanGoOn && _lost >= 0 && !state;
         (Setup, Player, Percent, PausedBy, _windowSince) = (setup, player, percent, paused, -1);
         Persons = persons;
         int host = _referee != null ? player : _heir >= 0 ? _heir : HostNumber;
         HostNumber = host;
         if (goesOn)
         {
-            // I am with the new host and have all that was. What I had ordered and nobody has heard is said again.
-            foreach (Command order in _mine) _up!.Send(new Parcel(Word.Order).Put(order));
-            _up!.Send(new Parcel(Word.Did).Num(_done));
-            _up.Send(new Parcel(Word.Loaded));
-            if (_lost >= 0) _news.Enqueue(new News(NewsKind.NewHost, host));
+            // I am with the new host and have all that was, or still build the world.
+            _wantsState = _repairs = false;
+            if (Stage == Stage.Playing)
+            {
+                _up!.Send(new Parcel(Word.Did).Num(_done));
+                _up.Send(new Parcel(Word.Loaded));
+            }
+            _news.Enqueue(new News(NewsKind.NewHost, host));
         }
         else
         {
             _turns.Clear();
             _mine.Clear();
             _asked.Clear();
-            (_first, _done, _wantsState, Stage) = (0, 0, state, Stage.Loading);
+            (_first, _done, _wantsState, _repairs, _holds, _resume, Stage) = (0, 0, state, false, false, -1, Stage.Loading);
             if (!state) _arrival = new Arrival(setup, player, null, 0, new Chronicle(), false);
         }
         (_lost, _heirSince, _heir) = (-1, -1, -1);
@@ -431,11 +479,22 @@ public sealed class Session : IDisposable
     // --- When the host is gone ---
 
     private int _heir = -1;
+    private long _farewell = -1;                                    // when the host has said that he goes
+
+    private void HostLeaves(long now)
+    {
+        _farewell = -1;
+        if (Stage is not (Stage.Playing or Stage.Loading)) { if (Stage != Stage.Ended) (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; }
+        Note("the host has left");
+        _news.Enqueue(new News(NewsKind.HostLeft, HostNumber));
+        _gone.Add(HostNumber);
+        LoseHost(now);
+    }
 
     private void LoseHost(long now)
     {
         if (_lost >= 0) return;
-        (_lost, _up, _knock) = (now, null, 0);
+        (_lost, _up, _knock, _holds, _resume) = (now, null, 0, true, -1);
         _links.Clear();
         _tried.Clear();
         _tried.Add(HostNumber);
@@ -446,11 +505,11 @@ public sealed class Session : IDisposable
     private void NextHeir(long now)
     {
         if (_heir >= 0) _tried.Add(_heir);
-        (_up, _knock, _heirSince) = (null, 0, now);
+        (_up, _knock, _heirSince, _farewell) = (null, 0, now, -1);
         _links.Clear();
-        // Who is just coming back has no match to go on with, and all others know that too.
-        Person? next = Persons.OrderBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && p.Presence != Presence.Led && (p.Player == Player || _peers.ContainsKey(p.Player)));
-        if (next == null && Stage == Stage.Loading && _turns.Count == 0) { (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; } // nothing is there to go on with
+        // Who is just coming back has no match to go on with, and all others know that too. Who builds his world is the last choice.
+        Person? next = Persons.OrderBy(p => p.Presence == Presence.Loading).ThenBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && p.Presence != Presence.Led && (p.Player == Player || _peers.ContainsKey(p.Player)));
+        if ((next == null || next.Player == Player) && !CanGoOn) { (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; } // nothing is there to go on with
         if (next == null || next.Player == Player) { BecomeHost(now, next == null || Persons.All(p => p.Player == Player || _tried.Contains(p.Player) || !_peers.ContainsKey(p.Player))); return; }
         _heir = next.Player;
         Note($"looks for {next.Name} as the new host");
@@ -464,7 +523,7 @@ public sealed class Session : IDisposable
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;
-        _wantsState = false;
+        _wantsState = _repairs = false;
         SitInside(_first + _turns.Count - 1);
     }
 
@@ -482,7 +541,7 @@ public sealed class Session : IDisposable
             return;
         }
         // While the world is built the rules hold up everything here too, so the host is given more time.
-        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 3 : 1) * _settings.HostGone) { if (Stage == Stage.Playing) { Note("the host is silent"); LoseHost(now); } else if (_up == null || _up.Silence(now) > 6 * _settings.HostGone) (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); } return; }
+        if (_lost < 0) { if (_up == null || _up.Silence(now) > (Stage == Stage.Loading ? 3 : 1) * _settings.HostGone) { Note("the host is silent"); LoseHost(now); } return; }
         if (_heir < 0) return;
         if (_up == null) Knock(_peers[_heir], now);
         if (now - _heirSince > _settings.Gather || now - _lost > _settings.Alone) NextHeir(now);
@@ -494,7 +553,7 @@ public sealed class Session : IDisposable
         _mine.Clear();
         _asked.Clear();
         _news.Clear();
-        (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false);
+        (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over, _holds, _resume) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false, false, -1);
         _gone.Clear();
     }
 
@@ -518,6 +577,7 @@ public sealed class Session : IDisposable
         if (_referee != null) _referee.SayBye(); else _up?.Send(new Parcel(Word.Bye));
         // Said three times, for nobody stays to hear whether it has come.
         foreach (Link link in _links.Values) for (int n = 0; n < 3; n++) link.Flush(now + n * 3000);
+        foreach (Link link in _links.Values) link.Farewell();
         Stage = Stage.Ended;
         _carrier.Dispose();
     }

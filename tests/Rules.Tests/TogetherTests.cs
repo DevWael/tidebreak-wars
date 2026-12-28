@@ -93,7 +93,7 @@ public class TogetherTests
             if (n % 100 == 0) { now += 5; host.Look(); }
         }
         // The same bytes as messages of somebody who is let in.
-        Parcel[] honest = [new Parcel(Word.Order).Put(new Command(0, OrderKind.Move, 5, -1, [1, 2, 3])), new Parcel(Word.Wish).Put(host.Table!.Chairs[1]), new Parcel(Word.Me).Text("x").Text("any").Long(4).Num(-1)];
+        Parcel[] honest = [new Parcel(Word.Order).Put(new Command(0, OrderKind.Move, 5, -1, [1, 2, 3])), new Parcel(Word.Wish).Put(host.Table!.Chairs[1]), new Parcel(Word.Me).Text("x").Text("any").Long(4).Num(-1).Yes(false)];
         for (int n = 0; n < 20_000; n++)
         {
             byte[] message = honest[n % honest.Length].ToArray();
@@ -102,6 +102,41 @@ public class TogetherTests
                 try { read(); } catch (BadParcelException) { }
         }
         Assert.Equal(Stage.Table, host.Stage);
+    }
+
+    [Fact]
+    public void Whoever_only_knocks_or_floods_does_not_close_the_door()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House(), stranger = village.House();
+        using Session host = Session.Host(house, Passport.New("Host"), Villages.Table(2, 1, "Storm Coast"), clock: () => now, rules: 1);
+        var at = new IPEndPoint(IPAddress.Loopback, house.Port);
+        var letter = new byte[2048];
+        var greedy = new List<Link>();
+        for (int n = 0; n < 4000; n++)
+        {
+            stranger.Send(at, new Parcel().Raw(Link.Mark).Byte((byte)Letter.Hello).Long((ulong)n + 1).Long(1).Written);
+            now += 5;
+            host.Look();
+            while (stranger.Receive(letter, out IPEndPoint from) is >= 0 and var length)
+            {
+                var all = new Unpacking(letter.AsSpan(0, length));
+                all.Raw(4);
+                if (all.One<Letter>() != Letter.Welcome || greedy.Count >= 5) continue;
+                ulong mine = all.Long();
+                greedy.Add(new Link(stranger, from, mine, all.Long()));
+                greedy[^1].Send(new byte[60_000]); // much more than anybody has to say at the door
+            }
+            foreach (Link link in greedy) link.Flush(now);
+        }
+        Assert.Equal(5, greedy.Count);
+        now += 7000;
+        for (int n = 0; n < 1400; n++) { now += 5; host.Look(); }
+        using Session guest = Session.Join(village.House(), at, Passport.New("Guest"), clock: () => now, rules: 1);
+        for (int n = 0; n < 400; n++) { now += 5; host.Look(); guest.Look(); }
+        Assert.Equal(Stage.Table, guest.Stage);
+        Assert.Equal(1, host.Links);
     }
 
     [Fact]
@@ -130,6 +165,9 @@ public class TogetherTests
     [InlineData("")]
     [InlineData("300:cheat=1;900:leave=2;1300:back=2")]
     [InlineData("300:crash=1;700:back=1;1100:leave=0")]
+    [InlineData("-1:loads=1;-2:leave=0")]
+    [InlineData("300:crash=1;700:back=1;800:leave=0")]
+    [InlineData("300:cheat=2;405:leave=0")]
     [InlineData("300:freeze=2;700:thaw=2;1100:cut=1;1110:mend=1")]
     public void Three_persons_agree_to_the_end(string story)
     {

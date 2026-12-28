@@ -49,6 +49,12 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
     public ulong Theirs => theirs;
     /// <summary>The longest message that is accepted. It grows only when a large one is awaited.</summary>
     public int MostMessage { get; set; } = 1 << 16;
+    /// <summary>So many messages may wait to be read.</summary>
+    public int MostUnread { get; set; } = int.MaxValue;
+    /// <summary>The other end has sent more than it may. Nothing is heard of it any more.</summary>
+    public bool Broken { get; private set; }
+    /// <summary>Since when nobody reads it, or -1.</summary>
+    internal long IdleSince { get; set; } = -1;
 
     private readonly List<Piece> _out = [];             // from _confirmed on
     private int _confirmed, _wanted;                    // the first piece that they have not confirmed, and the first that I miss
@@ -68,6 +74,8 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
     public long BytesSent { get; private set; }
     public long BytesHeard { get; private set; }
     public int Waiting => _out.Count;
+    /// <summary>Somebody was there just now.</summary>
+    public void Met(long now) => _heard = now;
     public override long Silence(long now) => _heard == long.MinValue ? 0 : now - _heard;
     private double Late => Math.Clamp(_trip + 4 * _wobble + 20, 60, 2000);
 
@@ -86,6 +94,7 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
     /// <summary>A letter for this link. Its mark, kind and number were looked at already.</summary>
     public void Hear(Unpacking letter, int length, IPEndPoint from, long now)
     {
+        if (Broken) return;
         int number = letter.Num(0), last = letter.Num(-1), held = letter.Num(0), confirmed = letter.Num(0, _confirmed + _out.Count);
         (_heard, BytesHeard) = (now, BytesHeard + length);
         if (number > _heardLetter) (_heardLetter, _heardLetterAt, There) = (number, now, from);
@@ -123,7 +132,7 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
         {
             _wanted++;
             _half.Add(next.Bytes);
-            if ((_halfLength += next.Bytes.Length) > MostMessage) throw new BadParcelException("A message is too long");
+            if ((_halfLength += next.Bytes.Length) > MostMessage || _whole.Count >= MostUnread) { Break(); throw new BadParcelException("More than anybody may send"); }
             if (!next.Last) continue;
             _whole.Enqueue(_half.Count == 1 ? _half[0] : [.. _half.SelectMany(b => b)]);
             _half.Clear();
@@ -131,9 +140,19 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
         }
     }
 
+    private void Break()
+    {
+        Broken = true;
+        _early.Clear();
+        _whole.Clear();
+        _half.Clear();
+        _out.Clear();
+    }
+
     /// <summary>Sends what has to leave now. To be called often.</summary>
     public void Flush(long now)
     {
+        if (Broken) return;
         // Pieces that nobody has sent yet, and those that are late.
         int most = Math.Min(_out.Count, _pace), at = 0;
         bool late = false;
@@ -161,6 +180,9 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
         }
     }
 
+    /// <summary>The last word, outside of the row: a large thing may still be on its way, and the word behind it would never arrive.</summary>
+    public void Farewell() { for (int n = 0; n < 3; n++) carrier.Send(There, new Parcel().Raw(Mark).Byte((byte)Letter.Farewell).Long(theirs).Written); }
+
     private void Begin(long now)
     {
         _parcel.Clear();
@@ -184,4 +206,4 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
 }
 
 /// <summary>The kinds of letters.</summary>
-public enum Letter : byte { Hello, Welcome, No, Data }
+public enum Letter : byte { Hello, Welcome, No, Data, Farewell }

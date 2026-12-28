@@ -70,7 +70,14 @@ internal sealed class Referee
     }
 
     /// <summary>Somebody knocks. Who he is he says himself.</summary>
-    public void Knock(Pipe pipe, long now) { if (_strangers.Count < 32) _strangers.Add((pipe, now)); }
+    public void Knock(Pipe pipe, long now)
+    {
+        if (_strangers.Count >= 32) _strangers.RemoveAt(0); // whoever knocks and says nothing does not close the door for the others
+        _strangers.Add((pipe, now));
+    }
+
+    /// <summary>Whether somebody is still at the other end of this pipe.</summary>
+    public bool Uses(Pipe pipe) => _members.Any(m => m.Pipe == pipe) || _strangers.Any(s => s.Pipe == pipe);
 
     // --- What the host may do at the table ---
 
@@ -170,10 +177,11 @@ internal sealed class Referee
         {
             (Pipe pipe, long since) = _strangers[n];
             try { if (pipe.Read() is { } first) { _strangers.RemoveAt(n); Meet(pipe, first, now); } else if (now - since > 5000) _strangers.RemoveAt(n); }
-            catch (BadParcelException) { _strangers.RemoveAt(n); }
+            catch (BadParcelException problem) { _note($"a stranger: {problem.Message}"); _strangers.Remove((pipe, since)); }
         }
         foreach (Member member in _members.ToArray())
         {
+            if (member.Pipe is Link { Broken: true }) { _note($"{member.Name} sends too much"); Lose(member, now); continue; }
             // No more than so many messages in one look: whoever floods us waits.
             for (int n = 0; n < 400 && member.Pipe?.Read() is { } message; n++)
                 try { Hear(member, message, now); }
@@ -194,7 +202,9 @@ internal sealed class Referee
         string name = from.Text(Post.MostName), country = from.Text(20);
         ulong print = Passport.PrintOf(from.Long());
         int has = from.Num(-1);
+        bool builds = from.Yes();
         from.End();
+        if (pipe is Link link) (link.MostMessage, link.MostUnread) = (1 << 16, 4000);
         if (name.Length == 0) name = "?";
         if (_sentAway.Contains(print)) { Refuse(Refusal.SentAway); return; }
         Member? known = _members.Find(m => m.Print == print);
@@ -202,7 +212,7 @@ internal sealed class Referee
         {
             // Only who was in the match from the start comes back into it.
             if (known == null) { Refuse(Refusal.Running); return; }
-            ComeBack(known, pipe, has, now);
+            ComeBack(known, pipe, has, builds, now);
             return;
         }
         if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; pipe.Send(new Parcel(Word.Table).Num(known.Chair).Put(Table)); return; }
@@ -273,7 +283,9 @@ internal sealed class Referee
         // A slow computer may take its time, but somebody who is not heard any more does not hold up the others.
         foreach (Member member in _members) if (!member.Loaded && (member.Pipe == null || member.Pipe.Silence(now) > _settings.Loading / 3 || now - _began > _settings.Loading)) { if (member.Presence != Presence.Led) CallComputer(member); }
         if (_members.Any(m => !m.Loaded && m.Presence != Presence.Led)) return;
-        foreach (Member member in _members) if (member.Loaded) member.Presence = Presence.Here; else member.NeedsState = false;
+        foreach (Member member in _members)
+            if (!member.Loaded) member.NeedsState = false;
+            else { member.Presence = Presence.Here; _changes.RemoveAll(c => c.Player == member.Player); } // it was close, but he is there
         (Playing, _folkChanged, _due) = (true, true, 0);
     }
 
@@ -286,8 +298,10 @@ internal sealed class Referee
         if (_paused == member.Player) (_paused, _paceChanged) = (-1, true);
     }
 
-    private void ComeBack(Member member, Pipe pipe, int has, long now)
+    private void ComeBack(Member member, Pipe pipe, int has, bool builds, long now)
     {
+        bool goesOn = has >= _firstTurn - 1 && (has >= 0 || _next < 10 * Tide.TicksPerSecond) && (has < _next || _gathers >= 0);
+        if (Playing && !goesOn && Over) { pipe.Send(new Parcel(Word.No).Byte((byte)Refusal.Running)); return; } // nobody plays any more
         _note($"{member.Name} knocks and has {has} of {_next}");
         bool led = member.Presence == Presence.Led;
         member.Pipe = pipe;
@@ -300,14 +314,15 @@ internal sealed class Referee
             if (member.Presence != Presence.Led) member.Presence = Presence.Loading;
             Begin(member, false);
         }
-        else if (has >= _firstTurn - 1 && (has >= 0 || _next < 10 * Tide.TicksPerSecond) && (has < _next || _gathers >= 0))
+        else if (goesOn)
         {
             // He has the match and only misses some turns. After the host was lost he may even have more than I.
             Begin(member, false);
-            (member.Sent, member.Did, member.NeedsState, member.Loaded) = (Math.Min(has + 1, _next), Math.Min(has + 1, _next), false, true);
-            if (!led) (member.Presence, _folkChanged) = (Presence.Here, true);
+            (member.Sent, member.Did, member.NeedsState, member.Loaded) = (Math.Min(has + 1, _next), Math.Min(has + 1, _next), false, !builds);
+            if (!led) (member.Presence, member.AwaySince, _folkChanged) = (builds ? Presence.Loading : Presence.Here, now, true);
             // Nothing may be given out before I have what he has: else one tick would have two turns.
             if (has >= _next) { _owed = Math.Max(_owed, has + 1); pipe.Send(new Parcel(Word.Give).Num(_next)); }
+            if (_gathers < 0) pipe.Send(new Parcel(Word.Resume).Num(_next));
         }
         else
         {
@@ -315,7 +330,7 @@ internal sealed class Referee
             if (!led) CallComputer(member); // building the world takes him a while, and nobody waits for it
             Begin(member, true);
         }
-        if (pipe is Link link) link.MostMessage = 1 << 20;
+        if (pipe is Link link) link.MostMessage = 1 << 20; // the turns that the old host gave out
     }
 
     private void Play(long now)
@@ -323,10 +338,16 @@ internal sealed class Referee
         if (_gathers >= 0)
         {
             // Everybody who was there finds the new host, or his time is up.
-            bool all = _members.All(m => m.Left || m.Presence is Presence.Led or Presence.Here);
+            bool all = _members.All(m => m.Left || m.Presence is Presence.Led or Presence.Here or Presence.Loading);
             if (now - _gathers < 700 || (!all || _next < _owed) && now - _gathers < _settings.Gather) return;
             (_gathers, _owed) = (-1, 0);
-            foreach (Member member in _members) if (member.Left || member.Presence == Presence.Away) if (member.Presence != Presence.Led) CallComputer(member);
+            // What the old host had said last of a computer that takes over or leaves has perhaps reached nobody. So it is said again for all.
+            foreach (Member member in _members)
+            {
+                if (member.Presence != Presence.Led && (member.Left || member.Presence == Presence.Away)) CallComputer(member);
+                else _changes.Add(member.Presence == Presence.Led ? new Change(ChangeKind.ComputerTakes, (byte)member.Player, _settings.StandIn) : new Change(ChangeKind.PersonIsBack, (byte)member.Player));
+                if (!member.NeedsState) member.Pipe?.Send(new Parcel(Word.Resume).Num(_next));
+            }
             _note("the match goes on with a new host");
             _last = now;
         }
@@ -356,8 +377,9 @@ internal sealed class Referee
                 case Presence.Loading:
                     // His world is built anew because it did not agree. The others wait, for it is no fault of his.
                     if (member.Pipe == null || silent > _settings.Loading / 3 || now - member.AwaySince > _settings.Loading) { CallComputer(member); break; }
-                    if (member.Loaded && member.Did >= _next - 10) (member.Presence, _folkChanged) = (Presence.Here, true);
-                    else waits = true;
+                    if (!member.Loaded || member.Did < _next - 10) { waits = true; break; }
+                    _changes.Add(new Change(ChangeKind.PersonIsBack, (byte)member.Player)); // perhaps a computer had taken over just before
+                    (member.Presence, _folkChanged) = (Presence.Here, true);
                     break;
                 case Presence.Led:
                     if (member.Pipe is Link { Waiting: > 20_000 }) member.Pipe = null; // he does not listen any more, and nothing is kept for him

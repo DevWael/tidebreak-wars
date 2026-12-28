@@ -5,7 +5,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
-public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again }
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume }
 
 /// <summary>Why somebody is not let in.</summary>
 public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }

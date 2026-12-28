@@ -101,5 +101,6 @@ public partial class Battle
     internal static void LeaveToComputers(Match match, int player)
     {
         for (int p = 0; p < match.Players.Length; p++) if (p != player && match.Setup.Players[p].Computer == null) match.StandIn((byte)p, BotLevel.Hard);
+        match.StandAside((byte)player); // he may have left while a computer played for him
     }
 }
