@@ -301,6 +301,7 @@ public sealed partial class Snapshot
             // Everybody hears who took a vent. How a fight for it goes, only those who see it know.
             bool watched = all || view.Sees(world.Map.Vents[v].Cell);
             Found[v] = match.MissionPlan?.IsSharp != true && (all || view.Knows(world.Map.Vents[v].Cell)); // in a sharp battle nobody needs one
+            if (Owner[v] >= 0 && match.Extractors[v] is >= 0 and var pump && world.Alive[pump]) watched = false; // nobody can take it while an extractor stands there, so a count from before says nothing
             Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : 1;
             Taker[v] = watched ? match.Taker[v] : Owner[v];
             Contested[v] = watched && match.Contested[v];
