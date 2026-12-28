@@ -76,7 +76,7 @@ public static partial class LifeModels
         Vector3[] Bow(float z) => s.Fine ? [new(0, 2.25f, z), new(0.45f, 2.14f, z), new(0.90f, 1.84f, z)] : [new(0, 2.25f, z), new(0.90f, 1.84f, z)];
         s.Paint("f6efe0").Skin([Bow(-1.75f), Bow(1.55f)]);
         string[] blossoms = ["f0a040", "f7f2e6", "e58aa8", "f4c95a"];
-        int many = s.Fine ? 7 : 2;
+        int many = s.Fine ? 6 : 2;
         for (int side = -1; side <= 1; side += 2)
             for (int n = 0; n < many; n++)
             {
@@ -84,11 +84,11 @@ public static partial class LifeModels
                 s.Paint(blossoms[n % 4]).Ball(new(side * 0.93f, 1.80f - 0.16f * Mathf.Abs(Mathf.Sin(u * Mathf.Pi * 3)), Mathf.Lerp(-1.75f, 1.55f, u)), Vector3.One * (s.Fine ? 0.12f : 0.20f), 3, s.Fine ? 4 : 3);
             }
         // Flowers around the bow, and a white ribbon that flies from it.
-        for (int n = 0; n < (s.Fine ? 5 : 1); n++) s.Paint(blossoms[(n + 1) % 4]).Ball(new(0.24f * Mathf.Sin(n * 1.05f), 1.30f + 0.20f * Mathf.Cos(n * 1.05f), 4.42f), Vector3.One * 0.13f, 3, 4);
+        for (int n = 0; n < (s.Fine ? 4 : 1); n++) s.Paint(blossoms[(n + 1) % 4]).Ball(new(0.24f * Mathf.Sin(n * 1.05f), 1.30f + 0.20f * Mathf.Cos(n * 1.05f), 4.42f), Vector3.One * 0.13f, 3, 4);
         s.Part(LifePart.Cloth, new(0, 1.95f, 0)).Paint("fbf7ee").Quad(new(-0.02f, 1.95f, 4.95f), new(0.02f, 1.95f, 4.95f), new(0.10f, 1.05f, 4.80f), new(-0.10f, 1.05f, 4.80f)).Part(LifePart.Still);
         // The two of them under the roof, and their guests.
-        Sitting(s, new(0.24f, 0.42f, 0.35f), 0, "fbf8f0", 0, 4, 0.25f, 0.25f, true, "f4efe4");
-        Sitting(s, new(-0.24f, 0.42f, 0.35f), 0, "e9d8b0", 0, 2, 0.25f, 0.25f, true, "cdb98e");
+        Sitting(s, new(0.24f, 0.42f, 0.35f), 0, "fbf8f0", 0, 4, 0.25f, 0.25f, false);
+        Sitting(s, new(-0.24f, 0.42f, 0.35f), 0, "e9d8b0", 0, 2, 0.25f, 0.25f, false);
         if (s.Fine) s.Paint("f7f2e6").Ball(new(0.24f, 1.24f, 0.30f), new(0.15f, 0.10f, 0.15f), 3, 6);
         Sitting(s, new(0.30f, 0.38f, -2.3f), -0.35f, "8f9b57", 0, 1, 0.38f, 0.62f, false);
         if (!s.Fine) return;
@@ -96,7 +96,7 @@ public static partial class LifeModels
         Sitting(s, new(0, 0.62f, -3.55f), 0, "b8a184", 0, 1, 0.3f, 0.2f, false);
         // Lanterns under the roof.
         s.Paint("f3c878", 0, 1.4f);
-        foreach (float z in (ReadOnlySpan<float>)[-1.7f, 1.5f]) s.Ball(new(0, 2.02f, z), new(0.10f, 0.13f, 0.10f), 4, 6);
+        foreach (float z in (ReadOnlySpan<float>)[-1.7f, 1.5f]) s.Ball(new(0, 2.02f, z), new(0.11f, 0.14f, 0.11f), 3, 4);
     }
 
     private static void Easel(LifeShape s)
