@@ -7,7 +7,7 @@
   "aim": {"sign": "attack", "text": "Blow up the radar", "number": 1},
   "stars": [
     {"sign": "shield", "text": "Lose 1 at most", "count": "Lost", "most": 1},
-    {"sign": "fortress", "text": "All four guns stand", "count": "Left", "of": "guns", "least": 4}
+    {"sign": "clock", "text": "Radar gone by 2:00", "count": "Happened", "of": "quick", "least": 1}
   ],
   "players": [{"side": 0, "country": "north-korea", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
   "places": {"home": [450, 1600, 24], "radar": [402, 1186, 14], "yard": [396, 1192, 45], "west": [366, 1190, 4], "east": [424, 1184, 4], "south": [410, 1214, 4], "north": [390, 1168, 4], "guard": [452, 1190, 6], "guard-2": [426, 1246, 6]},
@@ -23,6 +23,8 @@
   "goals": [{"id": "blow", "text": "Blow up the radar", "at": "radar"}, {"id": "back", "text": "Bring two teams home", "at": "home", "who": "moles", "need": 2}],
   "events": [
     {"id": "start", "do": [{"goal": "blow"}, {"weather": "Sand", "lasts": 300}, {"look": "yard", "seconds": 900}]},
+    {"id": "quick", "when": [{"alive": "radar", "most": 0}, {"not": "two"}], "do": []},
+    {"id": "two", "when": [{"after": "start", "seconds": 120}], "do": []},
     {"id": "blown", "when": [{"alive": "radar", "most": 0}], "do": [{"done": "blow"}, {"goal": "back"}]},
     {"id": "in", "when": [{"after": "blown"}, {"near": "home", "who": "moles", "least": 2}], "wait": 2, "do": [{"done": "back"}, {"end": "won"}]},
     {"id": "few", "when": [{"alive": "moles", "most": 1}], "do": [{"end": "lost", "text": "Too few are left."}]},

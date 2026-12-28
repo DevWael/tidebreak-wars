@@ -7,10 +7,10 @@
   "aim": {"sign": "truck", "text": "Stop them", "number": 16},
   "stars": [
     {"sign": "tank", "text": "Keep all four tanks", "count": "Left", "of": "tanks", "least": 4},
-    {"sign": "mine", "text": "12 on mines", "count": "Mined", "least": 12}
+    {"sign": "flag", "text": "None past the tanks", "count": "Happened", "of": "past", "most": 0}
   ],
   "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "ukraine", "colour": 1}],
-  "places": {"tanks": [1692, 278, 8], "crew": [1716, 304, 6], "gate": [1740, 324, 14], "home": [1676, 256, 24], "sand": [1850, 500, 18], "barn": [1634, 236, 14]},
+  "places": {"behind": [1655, 255, 25], "tanks": [1692, 278, 8], "crew": [1716, 304, 6], "gate": [1740, 324, 14], "home": [1676, 256, 24], "sand": [1850, 500, 18], "barn": [1634, 236, 14]},
   "units": [
     {"type": "halberd", "player": 0, "count": 4, "at": "tanks", "tag": "tanks"},
     {"type": "engineers", "player": 0, "count": 2, "at": "crew", "tag": "crew"}
@@ -19,6 +19,7 @@
   "goals": [{"id": "stop", "text": "Let no more than four through", "at": "gate"}],
   "events": [
     {"id": "start", "do": [{"goal": "stop"}]},
+    {"id": "past", "when": [{"near": "behind", "who": "raiders", "least": 1}], "do": []},
     {"id": "w1", "wait": 50, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 4, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
     {"id": "w2", "wait": 105, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},
     {"id": "w3", "wait": 160, "do": [{"send": {"type": "steppe-raider", "player": 1, "count": 5, "at": "sand", "tag": "raiders", "order": "Move", "to": "home"}}]},

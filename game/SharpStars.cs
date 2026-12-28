@@ -88,7 +88,7 @@ public sealed partial class GoalPanel
             float middle = box.GetCenter().Y;
             SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met, gone ? 0.45f : 1);
             Icon(this, star.Sign, new Vector2(box.Position.X + 54, middle), 24, gone ? Bad : Ink);
-            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : $"{count} / {star.Wants}"; // no text
+            string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : $"{count} / {star.Wants}"; // no text
             if (star.Count == MissionCount.Wounds) said = $"{count}% / {star.Wants}%"; // no text
             StarsSaid[n] = said;
             if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + 9), said, 24, gone ? Bad : met ? Gold : Ink, HorizontalAlignment.Right, Title);

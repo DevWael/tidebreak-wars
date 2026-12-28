@@ -25,7 +25,7 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 
 - **Before:** a picture, the place on a small map, one line of a commander, the aim as a sign with a number, and what the other two stars are for. Nothing else.
 - **It stands still until your first order.** The goal and the stars are there after two ticks. So there is time to look, and none is lost.
-- **Three stars:** done; done with little loss; and one that needs the trick. During the battle they stand below the goal with what they count now. A star that is won stays, also when the next ones come in another try.
+- **Three stars:** done; done with little loss; and one that is only reached with a trick: the one of the table, or a better one. It says what was reached and never how, so nothing on the screen gives the trick away. During the battle they stand below the goal with what they count now. A star that is won stays, also when the next ones come in another try.
 - **One key begins it anew:** `R`, in the battle and on the result. It is the key of the defences, which these battles do not have; whoever gave that another key uses that one.
 - **No level, no cards, no vents.** The same battle for everybody, with the same chance every time.
 
@@ -39,6 +39,7 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 | --- | --- | --- |
 | Why does the time wait for the first order? | The pilot of the tests won everything when it began in the first second, and lost its trucks when it began two seconds late | Nobody may lose because he looks |
 | And who is slow after that? | Every trick has to win three stars, and the obvious way has to win one, also when it begins 5 and 8 seconds late | A trick that needs luck is no trick |
+| What is the third star for? | What was reached: no raider is left, nobody in the fort, 9 gone in a minute | At first it was "the sea takes 4" or "12 on mines". That told the trick, and a better one would not have counted |
 | Why no loading screen on `R`? | The ground, the models and the sounds are still there. Only the match and its world are made again, and what the last try left is thrown away | A second is short enough to try something silly |
 | Why is nothing saved on `R`, and no replay kept? | Who presses it wants to be rid of it | Twenty tries would push out every replay of a real match |
 | Which stars does the end show? | Those of this try in gold, and only the edge of one from before | Else a lost battle would show three gold stars |

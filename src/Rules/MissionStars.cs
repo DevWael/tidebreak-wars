@@ -1,9 +1,9 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What a mission can count, for its stars and its events.</summary>
-/// <remarks>Lost: units of the player and his friends. Drowned: enemies that the sea took, also with a bridge. Mined: enemies on mines. Shots: volleys of the player. Seconds: of the match.
+/// <remarks>Lost: units of the player and his friends. Drowned: enemies that the sea took, also with a bridge. Shots: volleys of the player. Seconds: of the match.
 /// Left: how many of a tag are there. Fell: how many of a tag are gone. Happened: 1 when an event has happened. Wounds: how much health those of a tag have lost, in percent of all.</remarks>
-public enum MissionCount : byte { Lost, Drowned, Mined, Shots, Seconds, Left, Fell, Happened, Wounds }
+public enum MissionCount : byte { Lost, Drowned, Shots, Seconds, Left, Fell, Happened, Wounds }
 
 /// <summary>What has to be done, at a glance.</summary>
 /// <param name="Sign">The name of a sign: game/Icons.cs.</param>
@@ -29,7 +29,6 @@ public sealed partial class Match
     {
         MissionCount.Lost => World.LostInBattle[0] + World.LostToWater[0],
         MissionCount.Drowned => World.LostToWater[1],
-        MissionCount.Mined => World.LostToMines[1],
         MissionCount.Shots => World.Fired[0],
         MissionCount.Seconds => World.Tick / Tide.TicksPerSecond,
         MissionCount.Left => Those(of!).Count(),
