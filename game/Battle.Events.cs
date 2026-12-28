@@ -257,7 +257,6 @@ public partial class Battle
                 else if (water || spot.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(spot, Now.Kind[happened.Unit] == Mover.Ship ? 13 : 7, true, 255);
                 else _terrain.Trails.Stain(spot, 5.5f, false, 255);
                 if (Now.Kind[happened.Unit] != Mover.Fixed && !broke) _wrecks.Add((happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], _clock, water));
-                if (Now.Kind[happened.Unit] == Mover.Fixed) LowerFlag(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot);
                 if (Now.Kind[happened.Unit] == Mover.Fixed) _sounds.PlayAt("explode", spot); // units go without a sound of their own: they are too many, and the narrator tells of them
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back

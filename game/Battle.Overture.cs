@@ -36,7 +36,7 @@ public partial class Battle
     /// <param name="brief">The player has seen this coast today.</param>
     internal Task<bool> PlanOverture(bool brief)
     {
-        if (Replay != null || _memory != null || Now.Tick > 0 || _started) return Task.FromResult(false);
+        if (Replay != null || _memory != null || Now.Tick > 0) return Task.FromResult(false);
         Vector3 home = StartView;
         bool settles = Match.HasBases && !Baseless && Mission == null;
         for (int i = 0; i < Now.Count; i++)
@@ -212,7 +212,7 @@ public partial class Battle
     private bool Perform(double delta)
     {
         if (_overture == null) return false;
-        if (Paused) return true;
+        if (Paused) { SaveStandingStill(); return true; } // whoever saves from the menu does not wait for ever
         _opened += delta;
         _time += delta;
         _clock += delta;

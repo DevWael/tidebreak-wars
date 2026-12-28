@@ -158,7 +158,11 @@ public partial class Battle
         }
         Wound(i, type);
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: Now.Powers.Exists(p => p.Player == Now.Player[i] && p.Left == 0 && !p.Held && p.Types.Contains(Now.Type[i])));
-        if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i));
+        if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
+        {
+            if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
+            else if (_flagged.Remove(i)) LowerFlag(i, type, place);
+        }
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
         if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
             foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);

@@ -261,7 +261,9 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
 
     public override void _Draw()
     {
+        Turn? hot = replay == null ? null : Under(GetLocalMousePosition());
         _signs.Clear();
+        Look.Turn(this); // from right to left the match begins at the right, as in a replay
         var box = new Rect2(0, 6, Size.X, Size.Y - Foot - 6);
         DrawRect(box, new Color(0.02f, 0.05f, 0.075f, 0.8f));
         int count = _strength.Length;
@@ -300,14 +302,13 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         }
         DrawRect(new Rect2(box.Position.X, box.GetCenter().Y - 0.5f, box.Size.X, 1), new Color(1, 1, 1, 0.16f));
         DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
-        Turn? hot = replay == null ? null : Under(GetLocalMousePosition());
         foreach (Turn turn in _turns)
         {
             float part = Math.Min(1, turn.Tick / (float)ends), x = Math.Clamp(X(part), Sign + 4, Size.X - Sign - 4), y = Math.Clamp(box.End.Y - box.Size.Y * edges[1][(int)Math.Round(part * points)], box.Position.Y + Sign + 3, box.End.Y - Sign - 3);
             float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.25f - 1.6f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * grows;
             if (grows <= 0) continue;
             var place = new Vector2(x, y);
-            _signs.Add((place, turn));
+            _signs.Add((Language.Rtl ? new Vector2(Size.X - x, y) : place, turn));
             Color colour = turn.Kind == TurnKind.End ? Menu.Gold : turn.Side >= 0 ? Sides.Colour(turn.Side) : Menu.Ink;
             DrawCircle(place, size + 3, new Color(0, 0, 0, 0.55f), true, -1, true);
             DrawCircle(place, size, Menu.Dark, true, -1, true);

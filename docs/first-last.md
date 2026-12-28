@@ -19,11 +19,11 @@ How a match begins and how it ends. Both are for the eye only: rules, fingerprin
 
 1. **The last blow, 5 seconds.** The last building falls while the time nearly stands still. The camera stands where a film would put it (`FilmDirector.Falls`), and those who did it are in the picture.
 2. **The flag, 7 seconds.**
-   - *Won:* the own flag goes up over the place, on dry ground beside the ruin. Soldiers raise it and cheer, guns fire three volleys, ships sound their horns, birds go up, and the light is that of the evening.
+   - *Won:* the own flag goes up over the place, on dry ground beside the ruin. Soldiers raise it and cheer, guns fire three volleys, ships sound their horns, birds go up, and the light goes over to that of the evening.
    - *Lost:* quiet. The flag of the winner, rain or snow, smoke, and the tide takes the flats. No shouting.
 3. **The table** comes over the same field, which stays behind it with its real wrecks and burnt woods and turns slowly.
 
-Where no building falls (vents, the harbour, a mission) the first part is left out. The flag goes up where most of the winner's army is, or over the harbour.
+Where no building falls (vents, the harbour, a mission) the first part is left out. The flag goes up where most of the winner's army is. The king of the harbour has it on the quay, and whoever held out against all waves beside his own base. Missions and the war for the coast have the same end as other matches, with their own word below and their own way on. A picture of its own for each of them is not made.
 
 When one of several teams is out, its last building falls in its own way and its flag comes down with it. Only who looks there sees it. All others have the message as before.
 
@@ -54,7 +54,8 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 
 - **Slow motion is no rule.** After the last tick nothing is reckoned any more: vehicles roll out, jets fly a circle, and the pieces fall on the clock of the pictures.
 - **A key in the first second of the end does nothing.** It was meant for the battle.
-- **A flag comes down whole, and before its building falls.** When a nuclear weapon has decided the match nobody cheers and no gun fires. Both are the rules of docs/countries.md, Respect.
+- **A flag comes down whole, and before its building falls:** when a quarter of its health is left. A building that goes at a single blow has no flag any more. When a nuclear weapon has decided the match nobody cheers and no gun fires. Both are the rules of docs/countries.md, Respect.
+- **In Arabic and Persian the line runs from right to left,** as that of a replay.
 - **The word stands in the scene where it stands over the table,** so nothing jumps.
 - **After a film or a moment the field is a still picture.** Its battle is gone by then.
 - **Matches together over the network** cannot wait for a start. There the match has to run under it, or the start be left out. Not decided yet.

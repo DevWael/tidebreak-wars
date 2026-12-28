@@ -46,6 +46,16 @@ public partial class SelfTest
             await Frames(12);
             Check("the panels are back", HudSeen());
 
+            // As a player does it: the button of the menu, and the loading screen.
+            main.ShowHome();
+            await Frames(3);
+            _ = main.TimeLoading("Storm Coast");
+            await Done(() => Running() is { Opening: true } || Running() is { Paused: false, Now.Tick: > 0 });
+            Check("a match from the menu begins with it too", Running() is { Opening: true, Match.World.Tick: 0 } && !main.HasScreen);
+            await Tap(Key.Space);
+            battle = main.StartMatch(setup);
+            HideWorld(battle);
+
             // ---- The end ----
 
             await Until(() => battle.Now.Tick > 60, 200);

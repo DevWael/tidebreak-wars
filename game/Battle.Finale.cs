@@ -63,7 +63,9 @@ public partial class Battle
         Vector3 fell = last >= 0 ? _before.Place[last] : default;
         int[] near = last >= 0 ? NearOf(winner, fell, 150) : [];
         // The flag goes up where it was decided, when somebody of the winner is there. Otherwise where most of his army is, or his base.
-        Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal ? GroundOf(harbour.Cell) : CrowdOf(winner, by: last >= 0 ? fell : null) ?? (last >= 0 ? fell : StartView);
+        Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal && Array.IndexOf(Match.Harbour.Places, harbour.Cell) is >= 0 and var quay ? _harbours[quay].FlagPole
+            : Now.Wave != null && winner == Side && Base != null && BaseOf(winner) is { } held ? held // it is the base that was held
+            : CrowdOf(winner, by: last >= 0 ? fell : null) ?? (last >= 0 ? fell : BesideRuin(GroundOf(Map.Home(Match.World.StartOf(Array.FindIndex(Match.Setup.Players, p => p.Side == winner)), Mover.Land)), 10, null));
         if (winner != Side && last >= 0) place = fell; // who has lost sees his own coast
         UnitType? building = last >= 0 ? Match.World.Types[Now.Type[last]] : null;
         float reach = building != null ? Math.Max(building.Wide, building.Deep) : 14;
@@ -83,6 +85,14 @@ public partial class Battle
 
     /// <summary>The slots of a side around a place, without its buildings.</summary>
     private int[] NearOf(int side, Vector3 place, float within) => [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0 && Now.Place[i].DistanceTo(place) < within)];
+
+    /// <summary>Beside the main building of a side.</summary>
+    private Vector3? BaseOf(int side)
+    {
+        int main;
+        for (main = 0; main < Now.Count && !(Now.Alive[main] && Now.Team[main] == side && Now.Kind[main] == Mover.Fixed && Match.World.Types[Now.Type[main]].Role == Role.Command); main++) { }
+        return main == Now.Count ? null : BesideRuin(Now.Place[main], Math.Max(Match.World.Types[Now.Type[main]].Wide, Match.World.Types[Now.Type[main]].Deep), null);
+    }
 
     /// <summary>Where a side has most of its army on the ground, or else beside its main building.</summary>
     private Vector3? CrowdOf(int side, Vector3? by)
@@ -137,6 +147,16 @@ public partial class Battle
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
         });
+    }
+
+    /// <summary>A scene has the screen, at the start or at the end.</summary>
+    internal bool InScene => Opening || Ending is LastPart.Blow or LastPart.Glory;
+
+    /// <summary>Any key, click or button: the scene is over. In the first second of the end that was still meant for the battle.</summary>
+    internal void HurryScene()
+    {
+        if (Paused) return;
+        if (Opening) EndOverture(); else if (EndedFor > 1.2) HurryFinale();
     }
 
     /// <summary>Somebody has seen enough of the scene: the table comes now.</summary>
@@ -333,11 +353,9 @@ public partial class Battle
 
     private readonly List<(Nation? Nation, Vector3 Place, double Born)> _lowered = [];
 
-    /// <summary>A main building is lost: its flag comes down before it falls.</summary>
-    private void LowerFlag(int slot, UnitType type, Vector3 spot)
-    {
-        if (Flags.FliesOn(type) && _before.Unfolded[slot] >= 1) _lowered.Add((Nation.Find(Match.Setup.Players[Now.Player[slot]].Country), spot + new Basis(Vector3.Up, _before.Heading[slot]) * Flags.PlaceOn(type), _clock));
-    }
+    /// <summary>A building is as good as lost: its flag comes down before it falls. One that goes at a single blow has none any more.</summary>
+    private void LowerFlag(int slot, UnitType type, Vector3 spot) => _lowered.Add((Nation.Find(Match.Setup.Players[Now.Player[slot]].Country), spot + new Basis(Vector3.Up, Now.Heading[slot]) * Flags.PlaceOn(type), _clock));
+    private readonly HashSet<int> _flagged = []; // slots of the buildings with a flag
 
     private const double Lowers = 1.1;
 

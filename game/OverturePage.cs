@@ -31,7 +31,7 @@ public sealed partial class OverturePage(Battle battle) : Control
     {
         if (battle.Paused || !battle.Opening || input is not (InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true } or InputEventJoypadButton { Pressed: true } or InputEventScreenTouch { Pressed: true })) return;
         GetViewport().SetInputAsHandled();
-        battle.EndOverture();
+        battle.HurryScene();
     }
 
     public override void _Draw()

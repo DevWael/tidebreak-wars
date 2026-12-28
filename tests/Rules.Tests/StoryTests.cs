@@ -57,4 +57,25 @@ public sealed class StoryTests
         Hero all = story.Best(-1)!.Value;
         Assert.True(all.Worth >= Math.Max(story.Best(0)?.Worth ?? 0, story.Best(1)?.Worth ?? 0));
     }
+
+    [Fact]
+    public void A_main_building_that_is_lost_is_a_moment_at_its_place()
+    {
+        var match = new Match(MatchSetup.Teams(4, "Storm Coast", "1v1", BotLevel.Medium));
+        World world = match.World;
+        world.KeepEvents = true;
+        var story = new Story();
+        System.Reflection.MethodInfo remove = typeof(World).GetMethod("Remove", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        while (Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Team[i] == 1 && world.TypeOf(i).IsCore) < 3 && world.Tick < 900 * Second) { world.Events.Clear(); match.Step(); story.Note(match); } // until there is more than one building
+        int main = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Team[i] == 1 && world.TypeOf(i).Role == Role.Command), x = world.X[main], y = world.Y[main];
+        for (int n = 0; n < 100; n++)
+        {
+            world.Events.Clear();
+            match.Step();
+            if (n == 40) remove.Invoke(world, [main, EventKind.Destroyed, -1]);
+            story.Note(match);
+        }
+        Turn turn = Assert.Single(story.Turns(), t => t.Kind == TurnKind.MainLost);
+        Assert.Equal((0, x, y), (turn.Side, turn.X, turn.Y));
+    }
 }
