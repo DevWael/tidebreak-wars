@@ -235,15 +235,19 @@ public sealed class SaveShelf(string folder, string game, string build)
     /// The state of a match in its newest save that is not later than a tick, or null. Only to look at: nobody goes back to it, so it counts for nothing.
     /// It takes a moment, so call it beside the drawing.
     /// </summary>
-    public byte[]? Before(string match, int tick)
+    /// <param name="fits">Whoever went back to an older save has others that belong to the way he left: they are passed over.</param>
+    public byte[]? Before(string match, int tick, Func<byte[], bool>? fits = null)
     {
         lock (_lock)
         {
             try
             {
-                if (List().Where(e => e.Trouble == SaveTrouble.None && e.Head!.Match == match && e.Head.Tick <= tick).MaxBy(e => e.Head!.Tick) is not { } entry) return null;
-                (SaveTrouble trouble, _, byte[] state, _) = SaveFile.Open(File.ReadAllBytes(Path.Combine(folder, entry.File)), Key(), build);
-                return trouble == SaveTrouble.None ? state : null;
+                foreach (SaveEntry entry in List().Where(e => e.Trouble == SaveTrouble.None && e.Head!.Match == match && e.Head.Tick <= tick).OrderByDescending(e => e.Head!.Tick))
+                {
+                    (SaveTrouble trouble, _, byte[] state, _) = SaveFile.Open(File.ReadAllBytes(Path.Combine(folder, entry.File)), Key(), build);
+                    if (trouble == SaveTrouble.None && fits?.Invoke(state) != false) return state;
+                }
+                return null;
             }
             catch (Exception problem) when (Expected(problem)) { return null; }
         }

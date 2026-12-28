@@ -13,6 +13,12 @@ internal sealed partial class PhotoFilm : SubViewport
     private readonly Camera3D _camera = new();
     private readonly ColorRect _frame = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private bool _busy;
+    private static Task _kept = Task.CompletedTask;
+
+    /// <summary>A picture is being drawn.</summary>
+    public bool Busy => _busy;
+    /// <summary>All photos are on the disk. The game waits for it before it closes.</summary>
+    public static Task Kept => _kept;
 
     /// <summary>For tests and pictures: a folder instead of that of the system.</summary>
     internal static string? Elsewhere { get; set; }
@@ -28,7 +34,8 @@ internal sealed partial class PhotoFilm : SubViewport
 
     /// <summary>The picture as this camera sees it, or null.</summary>
     /// <param name="paint">Edges and bars.</param>
-    public async Task<Image?> Take(Camera3D from, ShaderMaterial paint, Vector2I size)
+    /// <param name="plain">Without the look that is chosen.</param>
+    public async Task<Image?> Take(Camera3D from, ShaderMaterial paint, Vector2I size, bool plain = false)
     {
         if (_busy || DisplayServer.GetName() == "headless") return null;
         (_busy, AtWork) = (true, true);
@@ -40,11 +47,14 @@ internal sealed partial class PhotoFilm : SubViewport
             // Twice as many points smooth the edges by themselves.
             (Msaa3D, ScreenSpaceAA, AnisotropicFilteringLevel, Scaling3DScale) = (screen.Msaa3D, screen.ScreenSpaceAA, screen.AnisotropicFilteringLevel, 1);
             (_camera.GlobalTransform, _camera.Fov, _camera.Near, _camera.Far, _camera.Attributes, _camera.Current) = (from.GlobalTransform, from.Fov, from.Near, from.Far, from.Attributes, true);
+            _camera.Environment = null;
+            if (plain && from.GetWorld3D().Environment is { AdjustmentColorCorrection: not null } air) (_camera.Environment = (Godot.Environment)air.Duplicate()).AdjustmentColorCorrection = null;
             _frame.Size = Size;
             _frame.Material = paint;
             RenderTargetUpdateMode = UpdateMode.Always;
             for (int n = 0; n < 3; n++) if (!await Frame()) return null;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (!IsInstanceValid(this) || !IsInsideTree()) return null;
             Image image = GetTexture().GetImage();
             return image.IsEmpty() ? null : image;
         }
@@ -70,6 +80,16 @@ internal sealed partial class PhotoFilm : SubViewport
             string pictures = OS.GetSystemDir(OS.SystemDir.Pictures);
             return Path.Combine(pictures == "" ? ProjectSettings.GlobalizePath("user://") : pictures, "Tidebreak Wars"); // no text
         }
+    }
+
+    /// <summary>Writes a picture beside the drawing, one after the other, and gives its memory back.</summary>
+    public static Task<string?> Keep(Image image, string folder, string map)
+    {
+        DateTime now = DateTime.Now;
+        Task before = _kept;
+        Task<string?> mine = Task.Run(async () => { await before; try { return Write(image, folder, map, now); } finally { image.Dispose(); } });
+        _kept = mine.ContinueWith(_ => { }, TaskScheduler.Default);
+        return mine;
     }
 
     /// <summary>Writes a picture as PNG. Never over another one.</summary>
