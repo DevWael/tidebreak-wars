@@ -54,7 +54,7 @@ def main():
     size, turn, steep, level = int(option("size", "360")), np.radians(float(option("turn", "35"))), np.radians(float(option("steep", "12"))), int(option("level", "0"))
     colour = lambda text: np.array([(int(text[k:k + 2], 16) / 255) ** 2.2 for k in (0, 2, 4)])
     side, coat, one = colour(option("side", "2f6fe0")), colour(option("coat", "8b98a8")), int(option("one", "1"))
-    pictures = []
+    pictures, shot = [], out + ".part.png"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine, scene.cycles.device, scene.cycles.samples, scene.cycles.use_denoising = "CYCLES", "CPU", int(option("rays", "12")), False
@@ -132,9 +132,9 @@ def main():
         up = Vector((0, 1, 0)) if steep < 1.5 else Vector((0, 0, -1))
         right = up.cross(way).normalized()
         camera.matrix_world = Matrix.Translation(middle + way * 8) @ Matrix((right, way.cross(right), way)).transposed().to_4x4()
-        scene.render.filepath = "/tmp/look.png"
+        scene.render.filepath = shot
         bpy.ops.render.render(write_still=True)
-        pictures.append(Image.open("/tmp/look.png").convert("RGB"))
+        pictures.append(Image.open(shot).convert("RGB"))
         bpy.data.objects.remove(thing)
     columns = min(int(option("columns", "6")), len(pictures))
     sheet = Image.new("RGB", (columns * size, -(-len(pictures) // columns) * size))
