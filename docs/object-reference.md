@@ -570,7 +570,7 @@ With earned money, Easy keeps at most 16 supply and sends 8 at once (more on the
 - It attacks together: with at least 60% of its own land army and more than it fears to meet, but it never waits for more than 30 (a tank is about 2). For each tide in which it did not dare it asks for a quarter less. New units follow in groups of at least 6, not one by one.
 - It goes by dry roads at any tide when the map has them, and leaves units at home that are too slow for the way.
 - Whoever is nearly beaten attracts it most. With a clear lead it shoots at the buildings that make something, because a player is out when he has none left, and its damaged tanks stay.
-- With four players or fewer left, the army gathers 200 to 350 m before its target first, and what is left of a beaten army goes back there.
+- With four players or fewer left, the army gathers 200 to 350 m before its target first, never nearer than 200 m to the home of its enemy, and in the same place as long as a group stands there, and what is left of a beaten army goes back there.
 - When the loser has built again somewhere else it sends more scouts, and hovercraft take a yard in the water.
 - It wants two more extractors for each player who is out. Raids are up to six units.
 - A yard that finds no place at the water is given up, and the money comes back.

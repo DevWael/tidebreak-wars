@@ -24,8 +24,11 @@ public sealed partial class Builder
     /// <summary>Whether only one enemy is left, late in a match on a large map, and it is clearly stronger. Then it goes for what keeps him alive, whatever stands around that.</summary>
     private bool Finishes => _presses && _world.Tick > Late && _rival >= 0 && _match.Players.Where((p, n) => !p.Out && IsEnemy(n)).Count() == 1 && Strength(_mine) * 2 >= _power[_rival] * 3;
 
-    /// <summary>With what strength it goes to finish the last enemy: twice his, but never more than it can bring together of its own.</summary>
-    internal static int ToFinish(int feared, int own) => Math.Clamp(feared * 2, Enough, Math.Max(Enough, own * 6 / 10));
+    /// <summary>
+    /// With what strength it goes to finish the last enemy: a fifth more than it fears there, but never more than it can bring together of its own.
+    /// It waited for twice as much once, and stood in front of him until he had a new army.
+    /// </summary>
+    internal static int ToFinish(int feared, int own) => Math.Min(Math.Max(Enough, own * 6 / 10), Math.Max(Enough / 2, feared * 12 / 10));
 
     private int _waited;                            // tides in which it did not dare to attack
 
@@ -143,23 +146,44 @@ public sealed partial class Builder
     /// <summary>
     /// Dry ground at some distance from the place to attack, on the side from which the army comes. Whoever arrives alone
     /// falls alone, so all go there first, in groups as they are ready, and attack together. It stays the same as long as
-    /// the rival does and nobody drives them away.
+    /// the rival does and nobody drives them away, and always while a group stands there: if it moved, all would begin to gather again.
     /// </summary>
     private int Assembly(int target, int[] units)
     {
-        if (_assemblyOf == _rival && _assembly >= 0 && !Guarded(_assembly) && Metres(_assembly, target) is > 150 and < 450) return CanCross(Base, _assembly, units) ? _assembly : -1;
+        int home = HomeOf(_rival);
+        if (_assemblyOf == _rival && _assembly >= 0)
+        {
+            bool can = CanCross(Base, _assembly, units);
+            if (can && Strength(AtAssembly()) >= Few || !Guarded(_assembly) && Suits(Metres(_assembly, target), Metres(_assembly, home), chosen: true)) return can ? _assembly : -1;
+        }
         int best = -1, least = int.MaxValue, region = Map.Region(Mover.Land, Base), whole = Metres(Base, target);
         if (whole >= 400)
             foreach (int cell in _match.Camps)
             {
                 int left = Metres(cell, target);
-                if (left is < 200 or > 350 || Metres(Base, cell) is var way && (way + left * 2 >= least || way + left > whole * 3 / 2)) continue;
+                if (!Suits(left, Metres(cell, home), chosen: false) || Metres(Base, cell) is var way && (way + left * 2 >= least || way + left > whole * 3 / 2)) continue;
                 if (Map.Region(Mover.Land, cell) != region || Guarded(cell) || !CanCross(Base, cell, units)) continue;
                 (least, best) = (way + left * 2, cell);
             }
         if (best != _assembly) _gatheredSince = -1;
         (_assembly, _assemblyOf) = (best, _rival);
         return best;
+    }
+
+    private const int Few = 10;                     // strength of a group for which the assembly stays where it is
+
+    /// <summary>
+    /// Whether a place is good to gather at: near enough to the target, and outside the base. The target can be a vent far from
+    /// it, and then a place that is right for the vent may lie in the middle of his houses, where everybody falls one by one.
+    /// </summary>
+    /// <param name="chosen">They gather there already. Then it may be a little nearer or further than a new one.</param>
+    internal static bool Suits(int toTarget, int toHome, bool chosen) => toHome >= 200 && (chosen ? toTarget is > 150 and < 450 : toTarget is >= 200 and <= 350);
+
+    /// <summary>Those who have arrived where the army gathers.</summary>
+    private int[] AtAssembly()
+    {
+        const long near = 80_000L * 80_000;
+        return [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
     }
 
     private int KnownCores(int player) => Enemies().Count(e => _world.Player[e.Unit] == player && _world.TypeOf(e.Unit).IsCore);
@@ -173,14 +197,13 @@ public sealed partial class Builder
             foreach (int i in part) _gathers[i] = false;
             return part;
         }
-        const long near = 80_000L * 80_000;
-        int[] there = [.. _mine.Where(i => _role[i] == Post.Attacker && _gathers[i] && _world.Kind[i] != Mover.Ship && Far(_world.CellOf(i), _assembly) < near)];
+        int[] there = AtAssembly();
         if (there.Length == 0) _gatheredSince = -1; else if (_gatheredSince < 0) _gatheredSince = _world.Tick;
         int strength = Strength(there);
         int enough = Math.Clamp(InCover(FearedThere(), HomeOf(_rival), there), 15, Spreads ? Math.Max(Enough, _crowded ? Fist / 2 : Fist) : Enough);
-        // To finish somebody it comes with twice what waits there, and all at once: whoever comes with as many as the other has only feeds him.
+        // To finish somebody all come at once: whoever comes with as many as the other has only feeds him.
         if (Finishes && !Spreads) enough = ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)));
-        if (strength >= enough || strength >= 10 && _world.Tick - _gatheredSince > (Finishes ? 3 * Patience : Patience))
+        if (strength >= enough || strength >= Few && _world.Tick - _gatheredSince > Patience)
         {
             foreach (int i in there) _gathers[i] = false;
             _gatheredSince = -1;
