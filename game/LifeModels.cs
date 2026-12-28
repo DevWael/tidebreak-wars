@@ -93,7 +93,7 @@ public static partial class LifeModels
     };
 
     /// <summary>How far ahead of the origin of a cart the middle of the animal stands that pulls it, in m, or 0.</summary>
-    public static float PullOf(LifeKind kind) => kind == LifeKind.Cart ? 1.75f : 0;
+    public static float PullOf(LifeKind kind) => kind == LifeKind.Cart ? 2.0f : 0;
 
     private static void Build(LifeShape s, LifeKind kind)
     {

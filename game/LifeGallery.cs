@@ -68,7 +68,7 @@ public partial class LifeGallery(string folder) : Node3D
         await Sheet(name + "-game", poses, true, far);
     }
 
-    private static float RoomOf(Pose pose) => LifeModels.SizeOf(pose.Kind) * (pose.Kind <= LifeKind.WaderFlying ? pose.Kind <= LifeKind.Pilot ? 0.75f : 1.15f : pose.Kind is LifeKind.Pylon ? 0.45f : 0.95f) + 0.35f;
+    private static float RoomOf(Pose pose) => LifeModels.SizeOf(pose.Kind) * (pose.Kind <= LifeKind.WaderFlying ? pose.Kind <= LifeKind.Pilot ? 0.75f : 1.15f : pose.Kind is LifeKind.Pylon ? 0.45f : 0.95f) + (pose.Kind == LifeKind.Cart ? 1.6f : 0.35f);
 
     /// <summary>Stands them in rows and takes the picture.</summary>
     /// <param name="game">As from the game's camera at its nearest: 70 m away and 54 degrees down, a part of a picture of 1080 lines, three times larger.</param>
@@ -104,6 +104,14 @@ public partial class LifeGallery(string folder) : Node3D
             var shown = new MultiMeshInstance3D { Multimesh = crowd, MaterialOverride = material };
             AddChild(shown);
             _shown.Add(shown);
+            if (pose.Kind != LifeKind.Cart) continue;
+            // The donkey between its shafts.
+            var puller = new MultiMeshInstance3D { Multimesh = (MultiMesh)crowd.Duplicate(), MaterialOverride = material };
+            puller.Multimesh.Mesh = far ? LifeModels.Far(LifeKind.Donkey) : LifeModels.Near(LifeKind.Donkey);
+            puller.Multimesh.SetInstanceTransform(0, crowd.GetInstanceTransform(0).TranslatedLocal(Vector3.Back * LifeModels.PullOf(LifeKind.Cart)));
+            puller.Multimesh.SetInstanceColor(0, new Color(1, 1, 1, 0));
+            AddChild(puller);
+            _shown.Add(puller);
         }
         Vector2 window = GetViewport().GetVisibleRect().Size;
         float steep = Mathf.DegToRad(game ? 54 : 30), tall = game ? 0 : poses.Max(p => p.Kind == LifeKind.Pylon ? 6 : p.Kind is LifeKind.Sailboat or LifeKind.Smack ? 2.6f : 0.7f);
