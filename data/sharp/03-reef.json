@@ -2,18 +2,18 @@
   "id": "reef", "campaign": "sharp", "number": 3,
   "title": "Low Water",
   "map": "Coral Isles",
-  "minutes": 4, "sea": "Normal", "seaFrom": 392, "seed": 103,
+  "minutes": 4, "sea": "Normal", "seaFrom": 380, "seed": 103, "look": [985, 1205, 210],
   "briefing": [{"who": "pakistan", "text": "Five frigates, and we have two old ships with flat bottoms. Look at the sea.", "mood": "calm, one eyebrow up"}],
   "aim": {"sign": "ship", "text": "Sink the frigates", "number": 5},
   "stars": [
-    {"sign": "shield", "text": "Lose no ship", "count": "Lost", "most": 0},
+    {"sign": "shield", "text": "Only scratches", "count": "Wounds", "of": "keeps", "most": 20},
     {"sign": "aground", "text": "Fight from the sand", "count": "Happened", "of": "sand", "least": 1}
   ],
   "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
   "places": {"start": [955, 1215, 22], "fleet": [800, 1310, 34], "reef": [1035, 1190, 34]},
   "units": [
     {"type": "saltkeep", "player": 0, "count": 2, "at": "start", "tag": "keeps"},
-    {"type": "lamplighter", "player": 1, "count": 5, "at": "fleet", "tag": "fleet", "calm": true, "health": 60}
+    {"type": "lamplighter", "player": 1, "count": 5, "at": "fleet", "tag": "fleet", "calm": true, "health": 48}
   ],
   "goals": [{"id": "sink", "text": "Sink the frigates", "at": "fleet", "fell": "fleet", "need": 5}],
   "events": [

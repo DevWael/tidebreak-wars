@@ -14,7 +14,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
     private const float Top = 12, WideBox = 430, Plain_ = 58, Longer = 84;
 
     /// <summary>Where it ends, or 0 without a goal.</summary>
-    public float Bottom => Battle.Now.Duty is { } goal ? Top + (goal.Money > 0 ? Longer : Plain_) : 0;
+    public float Bottom => Battle.Now.Duty is { } goal ? Top + (goal.Money > 0 ? Longer : Plain_) + (Battle.Mission?.IsSharp == true ? StarsHigh + 6 : 0) : 0;
     /// <summary>The panel as it is drawn now, and what it says, for the self-test.</summary>
     public Rect2? Panel { get; private set; }
     public string Said { get; private set; } = "";
@@ -28,14 +28,14 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         if (now.Sight is { } sight) PaintMark(sight, 18);
         if (now.Duty is not { } goal) return;
         if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
-        var box = new Rect2(16, Top, WideBox, Bottom - Top);
+        var box = new Rect2(16, Top, WideBox, goal.Money > 0 ? Longer : Plain_);
         Panel = box;
         // A new goal shines for a moment: nobody has to look for it.
         float fresh = Mathf.Clamp(1 - (now.Tick - goal.Since) / (4f * Tide.TicksPerSecond), 0, 1);
         Box(this, box);
         if (fresh > 0) DrawRect(box.Grow(3), new Color(Gold, fresh * (0.6f + 0.4f * Mathf.Sin((float)Clock * 9))), false, 3);
         Turn(this, box);
-        Icon(this, "attack", box.Position + new Vector2(30, 29), 30, Gold);
+        Icon(this, Battle.Mission?.Aim?.Sign ?? "attack", box.Position + new Vector2(30, 29), 30, Gold);
         string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
         if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
         float room = WideBox - 74 - (left == "" ? 0 : Wide(left, 26, Title) + 14);
@@ -52,6 +52,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(box.End.X - 18, bar.End.Y + 3), sum, 19, Gold, HorizontalAlignment.Right, Strong);
             Said += $" {sum}";
         }
+        PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
         if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
         Straight(this);
     }

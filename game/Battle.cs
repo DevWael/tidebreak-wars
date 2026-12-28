@@ -161,6 +161,7 @@ public partial class Battle : Node3D
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
         if (Filmed) DressForFilm();
         _focus = StartView;
+        if (Mission?.IsSharp == true && Mission.Look is { } first) (_focus, _zoom, _wantedZoom) = (new Vector3(first[0], 0, first[1]), first[2], first[2]);
         _phase = Tides.Phase(Now.Tick);
         if (_memory != null) Recall(_memory);
     }
@@ -187,6 +188,7 @@ public partial class Battle : Node3D
         bool settles = !Paused && Frozen && _settles > 0;
         double played = settles ? delta : Paused || Frozen ? 0 : delta * Speed;
         if (settles) _settles -= delta;
+        if (_waits && OrdersGiven > 0) (Frozen, _waits) = (false, false);
         _clock += played;
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
         if (settles) { } else if (played > 0) AdvanceMatch(played); else SaveStandingStill();
@@ -218,7 +220,7 @@ public partial class Battle : Node3D
     {
         _step.Wait();
         Witness.Note(Match);
-        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Pilot?.Think(); Play(); RememberWords(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
+        while (Match.World.Tick < tick && Match.Winner < 0) { Match.World.Events.Clear(); Pilot?.Invoke(); Play(); RememberWords(); Witness.Note(Match); Chronicle.Note(Match); Course.Note(Match); }
         if (Fog == null) return;
         Now.Read(Match);
         Fog.Read(Now);
@@ -384,6 +386,16 @@ public partial class Battle : Node3D
         if (_done) return;
         if (AtEnd) { Replay!.JumpTo(0); return; } // play it again
         Frozen = !Frozen;
+        _waits = false;
+    }
+
+    private bool _waits;
+    /// <summary>A sharp battle stands still until the first order: there is time to look, and none is lost.</summary>
+    /// <param name="again">It was begun anew, so nobody has to be welcomed.</param>
+    public void AwaitFirstOrder(bool again)
+    {
+        if (Mission?.IsSharp != true || Replay != null) return;
+        (Frozen, _waits, _started) = (true, true, _started || again);
     }
 
     public void ChangeSpeed(int step)

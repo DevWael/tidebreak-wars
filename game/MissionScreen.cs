@@ -33,6 +33,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
         _list = Menu.Panel(both, 10, 400, sides: 18, above: 18);
         List();
+        both.GetChild<Control>(0).Visible = !Chosen.IsSharp;
+        _tiles = SharpList(both);
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
         Menu.Key(Menu.Row(body, 14), T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").Name = "Back"; // no text
@@ -43,6 +45,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     private void List()
     {
         foreach (Node old in _list.GetChildren()) { _list.RemoveChild(old); old.QueueFree(); }
+        if (Chosen.IsSharp) return;
         var group = new ButtonGroup();
         foreach (MissionPlan mission in MissionPlan.All.Where(m => m.Campaign == Chosen.Campaign)) Entry(_list, mission, group);
     }
@@ -52,10 +55,11 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         var group = new ButtonGroup();
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
-            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 220, 56, size: 24, option: true);
+            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 208, 56, size: 23, option: true);
             (key.Name, key.ButtonGroup) = ($"Campaign {campaign.Key}", group); // no text
             key.SetPressedNoSignal(campaign.Key == Chosen.Campaign);
         }
+        SharpKey(head, group);
     }
 
     private void Entry(VBoxContainer into, MissionPlan mission, ButtonGroup group)
@@ -115,6 +119,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         _lines.Clear();
         _voice.Stop();
         (_line, _rest) = (-1, 0.6);
+        Turn(mission.IsSharp);
+        if (mission.IsSharp) { ShowSharp(mission); return; }
         bool tight = Menu.Tight;
 
         HBoxContainer head = Menu.Row(_briefing, 16);
@@ -177,7 +183,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     }
 
     /// <summary>One sentence of the briefing, with the face of who says it.</summary>
-    private sealed partial class Speaks(MissionLine line, string voice, int run, int between, float face) : Control
+    internal sealed partial class Speaks(MissionLine line, string voice, int run, int between, float face) : Control
     {
         public string Voice => voice;
         public bool Heard { get; set { field = value; if (value) (Before ?? this)._now = line; QueueRedraw(); } }

@@ -2,7 +2,7 @@
   "id": "lift", "campaign": "sharp", "number": 6,
   "title": "Heavy Luggage",
   "map": "Amber Estuary",
-  "minutes": 4, "sea": "Slow", "seed": 106,
+  "minutes": 4, "sea": "Slow", "seed": 106, "look": [1275, 1190, 200],
   "briefing": [{"who": "pakistan", "text": "Ten guns, and my vultures have no bombs. But they can carry.", "mood": "a small smile at the last word"}],
   "aim": {"sign": "gun", "text": "Silence the guns", "number": 10},
   "stars": [
@@ -17,14 +17,14 @@
     {"type": "barracks", "player": 0, "at": "house-2", "tag": "camp"},
     {"type": "barracks", "player": 0, "at": "house-3", "tag": "camp"},
     {"type": "lammergeier", "player": 0, "count": 2, "at": "nest", "tag": "birds"},
-    {"type": "halberd", "player": 0, "count": 8, "at": "tanks"},
+    {"type": "halberd", "player": 0, "count": 12, "at": "tanks"},
     {"type": "thunderhead", "player": 1, "count": 3, "at": "guns-1", "tag": "guns", "order": "Attack", "to": "camp"},
-    {"type": "bulwark", "player": 1, "count": 2, "at": "wall", "tag": "wall", "health": 70}
+    {"type": "bulwark", "player": 1, "count": 2, "at": "wall", "tag": "wall", "health": 45}
   ],
   "goals": [{"id": "guns", "text": "Silence the guns", "at": "guns", "fell": "guns", "need": 10}],
   "events": [
     {"id": "start", "do": [{"goal": "guns"}, {"look": "guns-1", "seconds": 400}]},
-    {"id": "more", "when": [{"after": "start", "seconds": 60}], "do": [{"send": {"type": "thunderhead", "player": 1, "count": 3, "at": "guns-2", "tag": "guns", "order": "Attack", "to": "camp"}}, {"send": {"type": "bulwark", "player": 1, "count": 1, "at": "wall", "order": "Hold", "to": "wall"}}]},
+    {"id": "more", "when": [{"after": "start", "seconds": 60}], "do": [{"send": {"type": "thunderhead", "player": 1, "count": 3, "at": "guns-2", "tag": "guns", "order": "Attack", "to": "camp"}}]},
     {"id": "last", "when": [{"after": "start", "seconds": 145}], "do": [{"send": {"type": "thunderhead", "player": 1, "count": 4, "at": "guns-1", "tag": "guns", "order": "Attack", "to": "camp"}}]},
     {"id": "quiet", "when": [{"after": "last", "seconds": 2}, {"alive": "guns", "most": 0}], "wait": 2, "do": [{"done": "guns"}, {"end": "won"}]},
     {"id": "gone", "when": [{"alive": "camp", "most": 0}], "wait": 2, "do": [{"end": "lost", "text": "The camp is lost."}]}
