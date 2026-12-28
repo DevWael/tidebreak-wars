@@ -20,7 +20,7 @@ public sealed partial class LifePlan
     {
         if (Style.Wagons is not { } wagons) return;
         // Flat, dry, away from the bases and not through a village.
-        var price = new float[_map.Cells];
+        var price = new byte[_map.Cells];
         var trees = new HashSet<int>(_land.Things.Where(t => t.Size > 0.45f && t.Name is not "stone").SelectMany(t => { int c = CellAt(t.X, t.Z); return (int[])[c, c - 1, c + 1, c - _map.Width, c + _map.Width]; })); // no text
         var bushes = new HashSet<int>(_land.Things.Select(t => CellAt(t.X, t.Z)));
         for (int c = 0; c < _map.Cells; c++)
@@ -33,7 +33,7 @@ public sealed partial class LifePlan
             for (int d = 1; d <= 5 && free && x > 7 && y > 7; d++) foreach (int n in (ReadOnlySpan<int>)[c - d, c + d, c - d * _map.Width, c + d * _map.Width, c + d * (_map.Width + 1), c - d * (_map.Width + 1), c + d * (_map.Width - 1), c - d * (_map.Width - 1)]) if (_map.IsBlocked(n) || _map.HouseAt(n) >= 0) free = false;
             if (!free) continue;
             float slope = Math.Max(Math.Abs(_map.Ground[c + 1] - _map.Ground[c - 1]), Math.Abs(_map.Ground[c + _map.Width] - _map.Ground[c - _map.Width])) / 4000f;
-            price[c] = 1 + 22 * slope + (IsRoad(c) ? 2.5f : 0) + (bushes.Contains(c) ? 8 : bushes.Contains(c - 1) || bushes.Contains(c + 1) || bushes.Contains(c - _map.Width) || bushes.Contains(c + _map.Width) ? 3 : 0);
+            price[c] = LifeSearch.Price(1 + 22 * slope + (IsRoad(c) ? 2.5f : 0) + (bushes.Contains(c) ? 8 : bushes.Contains(c - 1) || bushes.Contains(c + 1) || bushes.Contains(c - _map.Width) || bushes.Contains(c + _map.Width) ? 3 : 0));
         }
         List<int>? best = null;
         float most = 0;

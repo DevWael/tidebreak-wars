@@ -87,6 +87,14 @@ public sealed partial class LifePlan
         return best;
     }
 
+    /// <summary>Of all cells that the last search reached those that are like this. The same list each time.</summary>
+    private List<int> Find(Func<int, bool> like)
+    {
+        _found.Clear();
+        foreach (int cell in _search.Reached) if (like(cell)) _found.Add(cell);
+        return _found;
+    }
+
     /// <summary>The way from a mooring to a place where fish are.</summary>
     private LifeWay? ToSea(int cell, Vector2 from)
     {
@@ -100,19 +108,19 @@ public sealed partial class LifePlan
         for (int far = 330; far <= 1000; far *= 3)
         {
             _search.Spread(cell, _onSea, int.MaxValue, far);
-            int[] deep = [.. _search.Reached.Where(c => _map.Ground[c] < -1200 && _sea[c] > 5 && _search.CostOf(c) > 90 && (_map.Ground[c] < -2500 || _search.CostOf(c) > 300) && _map.BridgeAt(c) < 0)];
-            for (int n = 0; n < 12 && deep.Length > 0; n++)
+            List<int> deep = Find(c => _map.Ground[c] < -1200 && _sea[c] > 5 && _search.CostOf(c) > 90 && (_map.Ground[c] < -2500 || _search.CostOf(c) > 300) && _map.BridgeAt(c) < 0);
+            for (int n = 0; n < 12 && deep.Count > 0; n++)
             {
-                int goal = deep[(int)(deep.Length * (0.3f + 0.69f * _dice.NextSingle()))];
+                int goal = deep[(int)(deep.Count * (0.3f + 0.69f * _dice.NextSingle()))];
                 if (Boats.Any(b => new Vector2(b.Way.End.X, b.Way.End.Z).DistanceTo(Flat(goal)) < 26)) continue;
                 return WayOf(_search.WayTo(goal), first: from, sea: true);
             }
         }
         // A bay that falls dry has no deep water, but at Flood one can fish over its sands.
-        int[] wide = [.. _search.Reached.Where(c => _map.Ground[c] < 900 && _sea[c] > 4 && _search.CostOf(c) > 60 && _map.BridgeAt(c) < 0)];
-        for (int n = 0; n < 20 && wide.Length > 0; n++)
+        List<int> wide = Find(c => _map.Ground[c] < 900 && _sea[c] > 4 && _search.CostOf(c) > 60 && _map.BridgeAt(c) < 0);
+        for (int n = 0; n < 20 && wide.Count > 0; n++)
         {
-            int goal = wide[(int)(wide.Length * _dice.NextSingle())];
+            int goal = wide[(int)(wide.Count * _dice.NextSingle())];
             if (Boats.Any(b => new Vector2(b.Way.End.X, b.Way.End.Z).DistanceTo(Flat(goal)) < 20)) continue;
             return WayOf(_search.WayTo(goal), first: from, sea: true);
         }
@@ -142,9 +150,9 @@ public sealed partial class LifePlan
             if (to < 0)
             {
                 // No other village: to the far end of the road.
-                int[] ends = [.. _search.Reached.Where(c => _search.CostOf(c) > 110 && _map.Ground[c] > Dry * 1000 + 500 && !IsForWar(Flat(c)))];
-                if (ends.Length == 0) continue;
-                to = ends[^(1 + _dice.Next(1 + ends.Length / 5))];
+                List<int> ends = Find(c => _search.CostOf(c) > 110 && _map.Ground[c] > Dry * 1000 + 500 && !IsForWar(Flat(c)));
+                if (ends.Count == 0) continue;
+                to = ends[^(1 + _dice.Next(1 + ends.Count / 5))];
             }
             LifeWay way = WayOf(_search.WayTo(to));
             if (way.Length < 60) continue;
