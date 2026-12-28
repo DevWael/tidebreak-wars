@@ -69,6 +69,25 @@ internal static class SampleRecord
         return [.. matches];
     }
 
+    /// <summary>A player who comes through the air: eight rivals have met him, two have not. Won and lost in the order in which it was played.</summary>
+    public static PlayedMatch[] SomeRivals()
+    {
+        DateTime day = new(2026, 12, 2, 19, 0, 0, DateTimeKind.Utc);
+        var matches = new List<PlayedMatch>();
+        ulong seed = 5000;
+        foreach ((string rival, string level, bool won) in (ReadOnlySpan<(string, string, bool)>)[
+            ("usa", "Easy", true), ("germany", "Easy", true), ("france", "Medium", false), ("germany", "Medium", true), ("egypt", "Easy", false), ("china", "Medium", true), ("usa", "Medium", true), ("russia", "Medium", false),
+            ("north-korea", "Medium", true), ("germany", "Hard", true), ("france", "Medium", true), ("iran", "Hard", false), ("russia", "Medium", false), ("usa", "Hard", false), ("france", "Medium", false), ("egypt", "Medium", true), ("china", "Hard", false),
+            ("russia", "Easy", true), ("germany", "Admiral", false), ("usa", "Hard", true), ("iran", "Medium", false), ("north-korea", "Hard", false), ("russia", "Medium", false), ("egypt", "Hard", true)]) // no text
+        {
+            RivalMatch match = RivalMatch.Of(rival)!;
+            var seen = new Meeting(First: 420, By: Way.Air, Land: 1500, Air: 9000, Met: 16000, Flew: 9500, Last: Way.Air, Length: 1500);
+            matches.Add(Match(day, seed++, "usa", rival, match.Map, level, PlayedMatch.KindOf(match.Setup(1, "usa", BotLevel.Easy)), won, 1500) with { Rivals = [new RivalNote(1, seen)] }); // no text
+            day = day.AddHours(23.5);
+        }
+        return [.. matches];
+    }
+
     /// <summary>What a witness could have seen in such a match. A generator of its own, so that the matches stay the same.</summary>
     private static PlayedDeeds Deeds(Random chance, bool bases, bool won) => new()
     {

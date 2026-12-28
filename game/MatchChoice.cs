@@ -152,6 +152,7 @@ public static partial class MatchChoice
         if (file.GetValue("match", "coast", 0).AsInt32() is > 0 and <= NewCoast.Coast.MostNumber and var number) (CoastNumber, _typedCoast) = (number, file.GetValue("match", "coast_typed", false).AsBool());
         Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
         _level = Read("level", _level);
+        _rivalLevel = Enum.TryParse(file.GetValue("match", "rival_level", "").AsString(), out BotLevel rival) && Enum.IsDefined(rival) ? rival : null;
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
         Weather = Read("weather", Weather);
@@ -170,7 +171,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("rival_level", _rivalLevel?.ToString() ?? ""), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (file.Save(Path) != Error.Ok) GD.PushWarning("The choice of match could not be saved.");
     }
