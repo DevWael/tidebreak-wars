@@ -32,6 +32,7 @@ public sealed partial class ArmouryView : Node3D
         AddChild(_key);
         Place(1);
         Battle.BeginPhoto(Eye);
+        Battle.MarkGround();
         Battle.PhotoHour(Hour);
     }
 
@@ -66,7 +67,9 @@ public sealed partial class ArmouryView : Node3D
 
     private void Place(float part)
     {
-        At = At.Lerp(WantedAt, part);
+        // Whoever drives or flies away is followed.
+        Vector3 to = Chosen is { } one && !OnRange ? WantedAt + (one.Place - one.Home) * (one.Kind == ArmouryKind.Aircraft ? 0.9f : 0.75f) : WantedAt;
+        At = At.Lerp(to, part);
         Yaw = Mathf.LerpAngle(Yaw, WantedYaw, part);
         Pitch = Mathf.Lerp(Pitch, WantedPitch, part);
         Far = Mathf.Lerp(Far, WantedFar, part);

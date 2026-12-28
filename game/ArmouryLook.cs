@@ -40,6 +40,21 @@ public partial class ArmouryLook(Main main, string folder) : Node
                 case "count": view.SetCount(one[0].ToInt()); break;
                 case "sea": view.SetSea(one[0] == "high"); break;
                 case "back": screen.Back(); break;
+                case "again": // closed, and opened once more: how long it takes, and what is given back
+                    for (int n = 0; n < N(0); n++)
+                    {
+                        while (main.Armoury is { } open) { open.Back(); await Frames(3); }
+                        await Frames(40);
+                        string closed = Memory();
+                        ulong from = Time.GetTicksMsec();
+                        LoadClock.Start();
+                        screen = main.ShowArmoury();
+                        view = screen.View;
+                        ulong stood = Time.GetTicksMsec() - from;
+                        await Frames(2);
+                        GD.Print($"closed {closed}; open {stood} ms, first picture {Time.GetTicksMsec() - from} ms, {Memory()}: {string.Join(", ", LoadClock.Parts.Where(p => p.Took >= 15).Select(p => $"{p.Name} {p.Took:F0}"))}");
+                    }
+                    break;
                 case "wait": await Wait(N(0)); break;
                 case "shot":
                     view.Jump();
@@ -57,11 +72,17 @@ public partial class ArmouryLook(Main main, string folder) : Node
         }
     }
 
+    private async Task Frames(int count) { for (int n = 0; n < count; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private static string Memory() => $"{System.Environment.WorkingSet / 1_000_000} MB, engine {OS.GetStaticMemoryUsage() / 1_000_000}, C# {GC.GetTotalMemory(false) / 1_000_000}, objects {Performance.GetMonitor(Performance.Monitor.ObjectCount)}, nodes {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)}, card {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1e6:F0} MB";
+
     /// <summary>So many seconds of the armoury go by without a picture. It needs --fixed-fps.</summary>
     private async Task Wait(float seconds)
     {
+        ulong from = Time.GetTicksMsec();
+        ulong frames = Engine.GetProcessFrames();
         RenderingServer.RenderLoopEnabled = false;
         for (double at = 0; at < seconds; at += GetProcessDeltaTime()) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         RenderingServer.RenderLoopEnabled = true;
+        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{seconds} s: {Engine.GetProcessFrames() - frames} pictures in {Time.GetTicksMsec() - from} ms, of it the game {Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000:F1} ms a picture; {OS.GetStaticMemoryUsage() / 1_000_000} MB, card {Performance.GetMonitor(Performance.Monitor.RenderTextureMemUsed) / 1e6:F0} MB");
     }
 }
