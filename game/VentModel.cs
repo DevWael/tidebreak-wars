@@ -11,7 +11,7 @@ public partial class VentModel : Node3D
     private readonly ShaderMaterial _ring = new() { Shader = GD.Load<Shader>("res://vent_ring.gdshader"), RenderPriority = 1 };
     private readonly ShaderMaterial _beam = new() { Shader = GD.Load<Shader>("res://beam.gdshader"), RenderPriority = 2 };
     private readonly OmniLight3D _light;
-    private (int, int, float, bool, float) _told = (-9, 0, 0, false, 0);
+    private (int, Color, Color, float, bool, float) _told = (-9, default, default, 0, false, 0);
 
     public VentModel(Vector3 place, Landscape land)
     {
@@ -52,15 +52,15 @@ public partial class VentModel : Node3D
     /// <param name="taker">The side that has taken as much of it as capture says, from 0 to 1.</param>
     public void Show(int owner, int taker, float capture, bool contested, float level, double clock)
     {
-        // There are up to 33 of them, and most stay as they are for minutes.
-        var now = (owner, taker, capture, contested, Mathf.Round(level * 100));
+        Color light = owner < 0 ? Unowned : Sides.Light(owner), ring = taker >= 0 && capture > 0 ? Sides.Light(taker) : Unowned;
+        // There are up to 33 of them, and most stay as they are for minutes. The colours can change in the settings.
+        var now = (owner, light, ring, capture, contested, Mathf.Round(level * 100));
         if (!contested && now == _told) return;
         _told = now;
-        _ring.Tell("colour", taker >= 0 && capture > 0 ? Sides.Light(taker) : Unowned);
+        _ring.Tell("colour", ring);
         _ring.Tell("taken", capture);
         _ring.Tell("level", level - Position.Y);
         _ring.Tell("pulse", contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
-        Color light = owner < 0 ? Unowned : Sides.Light(owner);
         _beam.Tell("colour", light);
         _beam.Tell("strength", owner < 0 ? 0.3f : contested || capture < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
         _light.LightColor = light;

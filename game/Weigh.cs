@@ -25,6 +25,8 @@ public partial class Weigh(Main main, string parts) : Node
     {
         RenderingServer.FramePreDraw += () => _scripts = (Time.GetTicksUsec() - _began) / 1000;
         AudioServer.SetBusMute(0, true);
+        // Without a screen the engine rests 6.9 ms after each picture, and that would be all that one measures. Give --fixed-fps 60 too, so that each picture has the same work.
+        if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
         // As for somebody who has been in the menu for some seconds.
         if (!OS.GetCmdlineUserArgs().Contains("--unrehearsed")) { Rehearsal.Begin(); while (Rehearsal.Done.Methods == 0) await Frames(1); GD.Print($"loops at once: {AppContext.TryGetSwitch("System.Runtime.TieredCompilation.QuickJitForLoops", out bool quick) && !quick}, rehearsal: {Rehearsal.Done.Methods} methods in {Rehearsal.Done.Seconds:F1} s"); }
         try { foreach (string part in parts.Split(',')) await Scene(part); }
