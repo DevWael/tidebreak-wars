@@ -300,7 +300,7 @@ internal sealed partial class OwnScreen : Control
         _stuck.Visible = _paper.IsStuck;
         if (!_paper.IsStuck) return;
         bool moves = _paper.Made!.Coast.Marks.All(m => m.Fault is Fault.Close or Fault.Poor);
-        _stuck.Text = moves ? T("Repair can do no more. Move the start that blinks, or draw more land there.") : T("Repair can do no more. Draw it another way where it blinks.");
+        _stuck.Text = moves ? T("Move this start") : T("Draw this another way");
     }
 
     private Label? _said;
