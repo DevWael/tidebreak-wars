@@ -5,7 +5,6 @@ namespace TidebreakWars.Game;
 /// <summary>The word over the last scene, where it stands over the table afterwards. Any key, click or button of the controller brings the table at once.</summary>
 public sealed partial class FinalePage(Battle battle) : Control
 {
-    private const double Deaf = 1.2; // seconds: whoever was still giving orders does not want to miss it
     private readonly string _reason = ResultScreen.Reason(battle);
 
     public override void _Ready()
@@ -20,7 +19,7 @@ public sealed partial class FinalePage(Battle battle) : Control
     {
         if (input is not (InputEventKey { Pressed: true, Echo: false } or InputEventMouseButton { Pressed: true } or InputEventJoypadButton { Pressed: true } or InputEventScreenTouch { Pressed: true })) return;
         GetViewport().SetInputAsHandled();
-        if (battle.EndedFor > Deaf) battle.HurryFinale();
+        battle.HurryScene();
     }
 
     public override void _Draw()

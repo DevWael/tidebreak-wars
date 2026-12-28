@@ -35,6 +35,8 @@ public sealed class Story
     private readonly List<Turn> _found = [];
     private readonly Dictionary<int, (int Killer, int Tick)> _hit = [];
     private readonly Dictionary<int, Hero> _heroes = [];
+    private readonly Dictionary<int, Loss> _mains = [];                  // the last main building that a player lost
+    private readonly List<(int Player, int Weapon, Turn Turn)> _strikes = [];
     private int _sides, _ticks;
     private bool _fought;
     private readonly Lock _lock = new();
@@ -74,19 +76,26 @@ public sealed class Story
                 UnitType type = world.TypeOf(unit);
                 if (type.IsSnare || world.IsCopy(unit) || type.IsOfPlace) break;
                 long value = Math.Max(100, type.Cost);
-                lock (_lock) _losses.Add(new Loss(world.Tick, world.X[unit], world.Y[unit], value, world.Team[unit]));
+                var lost = new Loss(world.Tick, world.X[unit], world.Y[unit], value, world.Team[unit]);
+                lock (_lock) _losses.Add(lost);
+                if (type.Role == Role.Command) _mains[world.Player[unit]] = lost;
                 if (_heroes.TryGetValue(world.IdOf(unit), out Hero gone)) _heroes[gone.Id] = gone with { FellAt = world.Tick };
                 if (!_hit.Remove(unit, out var hit) || world.Tick - hit.Tick > 6 * Second || happened.Kind == EventKind.Drowned || world.SlotOf(hit.Killer) is not (>= 0 and var by) || world.TypeOf(by).IsBuilding || world.Team[by] == world.Team[unit]) break;
                 Hero so = _heroes.GetValueOrDefault(hit.Killer, new Hero(hit.Killer, world.Type[by], world.Player[by], world.Team[by], 0, 0, -1, 0));
                 _heroes[hit.Killer] = so with { Beaten = so.Beaten + 1, Worth = so.Worth + value, Rank = world.Rank[by] };
                 break;
             case EventKind.CommandLost:
-                Loss? main = null;
-                foreach (Loss loss in _losses) if (loss.Tick == world.Tick && loss.Side == world.SideOf(unit)) main = loss;
-                if (main is { } at) Find(new Turn(world.Tick, TurnKind.MainLost, Other(match, at.Side), at.X, at.Y, 9000));
+                // The rules tell it at the beginning of the tick after the blow.
+                if (_mains.Remove(unit, out Loss at) && world.Tick - at.Tick < Second) Find(new Turn(world.Tick, TurnKind.MainLost, Other(match, at.Side), at.X, at.Y, 9000));
                 break;
             case EventKind.Launched when match.Strikes.LastOrDefault(s => s.Player == unit && s.Start >= world.Tick - 1) is { } strike:
-                Find(new Turn(strike.Hits, TurnKind.Strike, world.SideOf(unit), happened.X, happened.Y, 8000));
+                var blow = new Turn(strike.Hits, TurnKind.Strike, world.SideOf(unit), happened.X, happened.Y, 8000);
+                _strikes.Add((unit, happened.Other, blow));
+                Find(blow);
+                break;
+            case EventKind.CalledOff:
+                // Shot down, or its silo is gone: it turned nothing.
+                foreach ((int player, int weapon, Turn none) in _strikes) if (player == unit && weapon == happened.Other && none.Tick > world.Tick) lock (_lock) _found.Remove(none);
                 break;
             case EventKind.GiantDown: Find(new Turn(world.Tick, TurnKind.GiantFalls, Other(match, world.Team[unit]), happened.X, happened.Y, 12_000)); break;
             case EventKind.SideOut when match.Winner < 0:

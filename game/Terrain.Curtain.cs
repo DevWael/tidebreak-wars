@@ -8,6 +8,7 @@ public partial class Terrain
 {
     private sealed record Sheer(Color Top, Color Far, Color Ground, Color Foot, float Curve, Texture2D? Cover, bool Fog, float Glow, float Bloom, float Contrast);
     private Sheer? _sheer;
+    private (Vector3 Turn, HourLight Light)? _dusk; // where the evening began
 
     /// <param name="part">0: as always. 1: as in a film.</param>
     /// <param name="evening">How far the sun has gone down, from 0 to 1. Only by day: dusk and night have a light of their own.</param>
@@ -26,9 +27,18 @@ public partial class Terrain
         if (part > 0 && !_sheer.Fog) (_air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (far, 0.0012f * part, 0, day ? 0.12f : 0, 0.65f);
         (_air.GlowIntensity, _air.GlowBloom, _air.AdjustmentContrast) = (Mathf.Lerp(_sheer.Glow, 0.62f, part), Mathf.Lerp(_sheer.Bloom, 0.035f, part), Mathf.Lerp(_sheer.Contrast, 1.09f, part));
         if (!day) return;
+        if (gold <= 0)
+        {
+            // The hour of the match again, as ShowSea has it.
+            if (_dusk != null) (_dusk, _hour, OwnLight) = (null, null, false);
+            return;
+        }
+        // From the light that is there, be it morning or noon, to that of the evening.
+        (Vector3 turn, HourLight light) = _dusk ??= (_sun.RotationDegrees, Hour);
+        OwnLight = true;
         Air look = Land.Air;
-        float pitch = look.Sun?[0] ?? -44;
-        _sun.RotationDegrees = new Vector3(Mathf.Lerp(pitch, Math.Max(pitch, -17), gold), look.Sun?[1] ?? -92, 0);
-        _hour = gold <= 0 ? null : new HourLight(look.SunEnergy * (1 + 0.05f * gold), new Color(look.SunColour).Lerp(Evening, 0.7f * gold), Mathf.Lerp(1, 0.78f, gold), 1 + 0.04f * gold, true);
+        _sun.RotationDegrees = turn.Lerp(new Vector3(Math.Max(look.Sun?[0] ?? -44, -17), look.Sun?[1] ?? -92, 0), gold);
+        _hour = new HourLight(Mathf.Lerp(light.Sun, look.SunEnergy * 1.05f, gold), light.Colour.Lerp(new Color(look.SunColour).Lerp(Evening, 0.7f), gold), Mathf.Lerp(light.Sky, 0.78f, gold), Mathf.Lerp(light.Saturation, 1.04f, gold), true);
+        Darken(_overcast, Colors.White, 1, _flash);
     }
 }
