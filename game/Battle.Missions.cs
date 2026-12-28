@@ -117,7 +117,7 @@ public partial class Battle
     internal static int SpeakerOf(MatchSetup setup, string who) => Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (Commander.Of(who) == null ? null : who)));
 
     /// <summary>Development only: plays a mission in the place of the player while <see cref="SkipTo"/> runs.</summary>
-    internal MissionPilot? Pilot { get; set; }
+    internal Action? Pilot { get; set; }
     private int _saidAt;
 
     // Of all that was said meanwhile only what is still fresh is shown.
