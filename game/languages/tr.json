@@ -4326,5 +4326,12 @@
   "Radar gone by 2:00": "2:00'den önce radarsız",
   "None past the tanks": "Tankları geçen olmasın",
   "As good as new": "Yeni gibi"
+ },
+ "wild land": {
+  "Volcano": "Yanardağ",
+  "Rockfall": "Kaya düşmesi",
+  "Whirlwind": "Hortum",
+  "Wild land": "Doğanın öfkesi",
+  "Not on this map": "Bu haritada yok"
  }
 }

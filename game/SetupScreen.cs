@@ -205,6 +205,9 @@ public sealed partial class SetupScreen : ChoiceScreen
              (T("Off", "places"), "", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
         Rule(Half(sky), T("Weather"), "",
             [.. Enum.GetValues<WeatherChoice>().Select(w => (WordOf(w), "", w == MatchChoice.Weather, (Action)(() => MatchChoice.SetWeather(w))))]);
+        Rule(Half(sky), T("Wild land"), MatchChoice.HasWild ? "" : bases ? T("Not on this map") : T("Only with bases"),
+            [(T("On", "powers"), "", MatchChoice.Wild, () => MatchChoice.SetWild(true)),
+             (T("Off", "powers"), "", !MatchChoice.Wild, () => MatchChoice.SetWild(false))], MatchChoice.HasWild);
         Rule(Half(sky), T("Time of day"), "",
             [.. Enum.GetValues<DayChoice>().Select(d => (DaySign.NameOf(d), "", d == MatchChoice.Day, (Action)(() => MatchChoice.SetDay(d))))]);
 
@@ -341,6 +344,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         if (!MatchChoice.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
         if (!MatchChoice.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
         if (!MatchChoice.Places && MatchChoice.HasPlaces) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
+        if (!MatchChoice.Wild && MatchChoice.HasWild) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
         ShortenChanged();
 
         void Say(string icon, string words)

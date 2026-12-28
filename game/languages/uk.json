@@ -4498,5 +4498,12 @@
   "Radar gone by 2:00": "Радар підірвано до 2:00",
   "None past the tanks": "Ніхто не минув танків",
   "As good as new": "Як новенькі"
+ },
+ "wild land": {
+  "Volcano": "Вулкан",
+  "Rockfall": "Обвал",
+  "Whirlwind": "Смерч",
+  "Wild land": "Буйство природи",
+  "Not on this map": "На цій карті немає"
  }
 }
