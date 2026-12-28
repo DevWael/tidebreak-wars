@@ -25,8 +25,10 @@ internal sealed class Referee
         public Presence Presence = Presence.Here;
         public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
         public int Did, Sent;                               // the last tick he has played, and the first turn that he has not got
+        public bool CatchesUp;                              // he plays the turns that he has missed
         public bool Loaded, NeedsState, Differs, Left;      // NeedsState: he waits for a state and gets no turns meanwhile
         public readonly Queue<(Command Order, int From)> Orders = new();   // From: not before this tick
+        public double Pace = 1;                             // the part of the chosen speed that his computer can keep up with
         public double Lag;                                  // ticks from what he sees when he gives an order to the tick in which it would be done
         public readonly Dictionary<int, ulong> Prints = [];
     }
@@ -37,6 +39,9 @@ internal sealed class Referee
     private readonly Action<string> _note;
     private readonly Random _dice = new();
     private readonly List<Turn> _turns = [];                // from _firstTurn on
+    private readonly List<long> _issuedAt = [];             // when each of them was given out
+    private long _now, _realAt;
+    private int _realTold = 100;                            // the speed that the slowest computer allows, in percent: so the clocks of all run evenly
     private int _firstTurn, _next, _owed;                   // _owed: so many turns somebody has whom the old host had told more than me
     private readonly List<Change> _changes = [];
     private bool _keep;
@@ -62,8 +67,9 @@ internal sealed class Referee
     /// <summary>The host is gone, and this computer goes on in his place.</summary>
     public static Referee Heir(MatchSetup setup, Person[] persons, IReadOnlyList<Turn> turns, int first, int percent, int paused, IEnumerable<int> gone, Settings settings, Action<string> note, long now)
     {
-        var referee = new Referee(new Table(setup with { Players = [] }, []), settings, note) { Setup = setup, _firstTurn = first, _next = first + turns.Count, _percent = percent, _gathers = now, _began = now, Playing = true };
+        var referee = new Referee(new Table(setup with { Players = [] }, []), settings, note) { Setup = setup, _firstTurn = first, _next = first + turns.Count, _percent = percent, _realTold = percent, _gathers = now, _began = now, Playing = true };
         referee._turns.AddRange(turns);
+        referee._issuedAt.AddRange(Enumerable.Repeat(now, turns.Count));
         foreach (Person p in persons) referee._members.Add(new Member { Name = p.Name, Print = p.Key, Player = p.Player, Loaded = true, Presence = p.Presence == Presence.Led ? Presence.Led : Presence.Away, AwaySince = now, Did = referee._next, Sent = referee._next });
         foreach (Member member in referee._members.Where(m => gone.Contains(m.Player))) member.Left = true;
         referee._paused = referee._members.Any(m => m.Player == paused && !m.Left) ? paused : -1;
@@ -174,6 +180,7 @@ internal sealed class Referee
     public void Look(long now)
     {
         if (_last < 0) _last = now;
+        _now = now;
         for (int n = _strangers.Count - 1; n >= 0; n--)
         {
             (Pipe pipe, long since) = _strangers[n];
@@ -220,11 +227,20 @@ internal sealed class Referee
         int chair = Array.FindIndex(Table.Chairs, c => c.Kind == ChairKind.Open);
         if (_members.Count > 0 && chair < 0 || Closed) { Refuse(Refusal.Full); return; }
         if (_members.Count == 0) chair = 0;
+        name = Apart(name);
         _members.Add(new Member { Name = name, Print = print, Pipe = pipe, Chair = chair });
         Table.Chairs[chair] = new Chair(ChairKind.Person, Table.Chairs[chair].Team, chair == 0 ? Table.Chairs[0].Country : Country.Find(country)?.Id ?? Together.Table.Any, chair == 0 ? Table.Chairs[0].Colour : -1, chair == 0 ? Table.Chairs[0].Start : -1, Name: name, Ready: chair == 0);
         TellTable();
 
         void Refuse(Refusal why) => pipe.Send(new Parcel(Word.No).Byte((byte)why));
+    }
+
+    // Two of the same name could not be told apart, and nobody who has not chosen one yet has another. The second gets a number.
+    private string Apart(string name)
+    {
+        string own = name;
+        for (int n = 2; _members.Any(m => string.Equals(m.Name, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
+        return own;
     }
 
     private void Stand(Member member)
@@ -258,6 +274,7 @@ internal sealed class Referee
             case Word.SetPace when Setup != null:
                 int percent = from.Num(50, 1600);
                 bool pause = from.Yes();
+                if (percent != _percent) _realTold = percent;
                 (_percent, _paused, _paceChanged) = (percent, pause ? _paused >= 0 ? _paused : member.Player : -1, true);
                 break;
             case Word.Turns when _gathers >= 0:
@@ -309,7 +326,7 @@ internal sealed class Referee
         if (Playing && !goesOn && Over) { pipe.Send(new Parcel(Word.No).Byte((byte)Refusal.Running)); return; } // nobody plays any more
         _note($"{member.Name} knocks and has {has} of {_next}");
         bool led = member.Presence == Presence.Led;
-        member.Pipe = pipe;
+        (member.Pipe, member.CatchesUp) = (pipe, true);
         (member.Left, member.Differs) = (false, false);
         member.Prints.Clear();
         member.Orders.Clear();
@@ -365,17 +382,22 @@ internal sealed class Referee
             {
                 case Presence.Here or Presence.Slow:
                     if (silent > _settings.Hiccup) { (member.Presence, member.AwaySince, _folkChanged) = (Presence.Away, now, true); goto case Presence.Away; }
-                    // How far he is behind, in milliseconds on the clock of the wall. A little of it is only the way.
-                    double behind = (_next - member.Did) * TickLength / pace - member.Pipe!.Trip - 700;
-                    bool slow = behind > (member.Presence == Presence.Slow ? 600 : 1800);
+                    // How long ago the turn was given out that he plays now, in milliseconds. A little of it is only the way.
+                    double behind = member.Did >= _next ? 0 : now - _issuedAt[Math.Max(0, member.Did - _firstTurn)] - member.Pipe!.Trip - 500;
+                    // So the speed is found that his computer can do, and he sees the match as it is and not as it was long ago.
+                    double passed = Math.Min(now - _last, 500) / 1000.0;
+                    // Who was away, or stands still, is not slow.
+                    if (behind <= 0) (member.CatchesUp, member.Pace) = (false, Math.Min(1, member.Pace + 0.05 * passed));
+                    else if (behind < 3000 && !member.CatchesUp) member.Pace = Math.Max(0.1, member.Pace * (1 - 0.5 * passed * Math.Min(1, behind / 500)));
+                    bool slow = member.Pace < (member.Presence == Presence.Slow ? 0.95 : 0.8);
                     if (slow != (member.Presence == Presence.Slow)) (member.Presence, _folkChanged) = (slow ? Presence.Slow : Presence.Here, true);
                     if (behind < 2800) member.StuckSince = -1;
                     else if (member.StuckSince < 0) member.StuckSince = now;
                     else if (now - member.StuckSince > _settings.Patience) { member.StuckSince = -1; CallComputer(member); break; }
-                    if (behind > 0) pace = Math.Min(pace, _percent / 100.0 * Math.Clamp(1 - behind / 3000, 0, 1));
+                    pace = Math.Min(pace, _percent / 100.0 * member.Pace * Math.Clamp(1 - behind / 3000, 0, 1));
                     break;
                 case Presence.Away:
-                    if (silent < _settings.Hiccup && !member.NeedsState) { (member.Presence, _folkChanged) = (Presence.Here, true); break; }
+                    if (silent < _settings.Hiccup && !member.NeedsState) { (member.Presence, member.CatchesUp, _folkChanged) = (Presence.Here, true, true); break; }
                     if (member.Left || now - member.AwaySince > _settings.Patience) { CallComputer(member); break; }
                     waits = true;
                     break;
@@ -399,6 +421,8 @@ internal sealed class Referee
         // A state is made between two turns. Without a new one it would never come.
         if (_keep && _keptAt < 0 && _packing == null) { _keptAt = _next; _keep = false; Issue(Gather() with { Keep = true }); }
         Compare(now);
+        int real = (int)Math.Round(_percent * (_members.Where(m => m.Presence is Presence.Here or Presence.Slow).Select(m => m.Pace).DefaultIfEmpty(1).Min()));
+        if (!waits && _paused < 0 && (Math.Abs(real - _realTold) * 100 > 4 * _realTold || real == _percent && _realTold != real) && now - _realAt > 300) (_realTold, _realAt, _paceChanged) = (real, now, true);
         if (waits || _paused >= 0) _due = 0;
         else _due = Math.Min(_due + (now - _last) * pace, MostAtOnce * TickLength);
         while (_due >= TickLength) { _due -= TickLength; Issue(Gather()); }
@@ -421,10 +445,12 @@ internal sealed class Referee
     private void Issue(Turn turn)
     {
         _turns.Add(turn);
+        _issuedAt.Add(_now);
         _next++;
         if (_turns.Count <= Remembers + 500) return;
         // Somebody who still needs an old one is given up: he gets a state when he comes back.
         _turns.RemoveRange(0, 500);
+        _issuedAt.RemoveRange(0, 500);
         _firstTurn += 500;
         foreach (Member member in _members) if (member.Sent < _firstTurn && !member.NeedsState) member.Pipe = null;
     }
@@ -512,7 +538,7 @@ internal sealed class Referee
     {
         if (Setup == null || _members.Count == 0) return;
         if (_folkChanged || now - _told > 1000) { ToAll(new Parcel(Word.Folk).Put(Persons())); (_told, _folkChanged) = (now, false); }
-        if (_paceChanged) { ToAll(new Parcel(Word.Pace).Num(_percent).Num(_paused)); _paceChanged = false; }
+        if (_paceChanged) { ToAll(new Parcel(Word.Pace).Num(_percent).Num(_paused).Num(Math.Clamp(_realTold, 1, _percent))); _paceChanged = false; }
         if (!_peersChanged) return;
         // Where the others are, for the day when the host is gone.
         _peersChanged = false;
@@ -549,9 +575,12 @@ internal sealed class Referee
             (member.Player, member.Did, member.Sent, member.Loaded, member.NeedsState, member.Differs, member.Presence) = (-1, 0, 0, false, false, false, Presence.Here);
             member.Orders.Clear();
             member.Prints.Clear();
+            (member.Pace, member.Lag) = (1, 0);
         }
         _turns.Clear();
+        _issuedAt.Clear();
         _changes.Clear();
+        _realTold = 100;
         (Over, Setup, Playing, _firstTurn, _next, _keep, _keptAt, _packing, _percent, _paused, _gathers, _due) = (false, null, false, 0, 0, false, -1, null, 100, -1, -1, 0);
         TellTable();
     }

@@ -64,6 +64,7 @@ public sealed class Session : IDisposable
     public Person? PersonOf(int player) => Persons.FirstOrDefault(p => p.Player == player);
     /// <summary>In percent of the usual speed.</summary>
     public int Percent { get; private set; } = 100;
+    private int _real = 100;                                        // what the slowest computer allows of it
     /// <summary>Who has stopped the match, or -1.</summary>
     public int PausedBy { get; private set; } = -1;
     /// <summary>For whom everybody waits, or an empty list.</summary>
@@ -153,9 +154,13 @@ public sealed class Session : IDisposable
     {
         _done = tick + 1;
         foreach (Command order in _turns[tick - _first].Orders)
-            if (order.Player == Player && _mine.TryDequeue(out _) && _asked.TryDequeue(out var asked)) Delay = Delay == 0 ? _clock() - asked.Item2 : Delay * 0.9 + (_clock() - asked.Item2) * 0.1;
+            if (IsMine(order, tick) && _mine.TryDequeue(out _) && _asked.TryDequeue(out var asked)) Delay = Delay == 0 ? _clock() - asked.Item2 : Delay * 0.9 + (_clock() - asked.Item2) * 0.1;
         if (_done - _first > Remembers + 500) { _turns.RemoveRange(0, 500); _first += 500; }
     }
+
+    /// <summary>Whether this order in a turn is one that I have given here. In the turns from before I came back are those of my last program.</summary>
+    public bool IsMine(Command order, int tick) => order.Player == Player && tick >= _ownFrom;
+    private int _ownFrom;
 
     /// <summary>Orders of my own that have not come back in a turn yet.</summary>
     internal int Links => _links.Count;
@@ -187,7 +192,7 @@ public sealed class Session : IDisposable
     private void NoteArrival(int newest, long now)
     {
         // How late the turn is, compared with the one that was the quickest of the last seconds.
-        double length = Referee.TickLength * 100.0 / Percent, late = now - newest * length;
+        double length = Referee.TickLength * 100.0 / _real, late = now - newest * length;
         if (_windowSince < 0 || now - _windowSince > 4000 || late < _least - 2000 || late > _least + 4000)
         {
             if (_windowSince >= 0 && now - _windowSince is > 1500 and < 8000) { double wish = Math.Clamp(1.2 + _worst / length, 1.5, 12); _target += Math.Clamp(wish - _target, -1, 4); }
@@ -204,7 +209,7 @@ public sealed class Session : IDisposable
         {
             double more = Waiting - _target;
             double correction = more > 40 ? 8 : more > 12 ? 2 + (more - 12) / 5 : more > 1 ? 1 + Math.Min(0.6, (more - 1) * 0.07) : more < -1 ? 0.93 : 1;
-            return Percent / 100.0 * correction;
+            return _real / 100.0 * correction;
         }
     }
 
@@ -370,8 +375,8 @@ public sealed class Session : IDisposable
                 Note($"this computer did not agree at tick {from.Num(0)}");
                 (_wantsState, _repairs) = (true, true);
                 break;
-            case Word.Resume: _resume = from.Num(0); SayAgain(); break;
-            case Word.Pace: (Percent, PausedBy) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1)); _windowSince = -1; break;
+            case Word.Resume: _resume = from.Num(0); if (!_holds) _ownFrom = _resume; SayAgain(); break;
+            case Word.Pace: (Percent, PausedBy, int before, _real) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1), _real, from.Num(1, 1600)); if (before != _real) _windowSince = -1; break;
             case Word.Folk: Meet(Post.ReadPersons(ref from)); break;
             case Word.Peers:
                 Dictionary<int, IPEndPoint> peers = [];
@@ -416,7 +421,7 @@ public sealed class Session : IDisposable
     {
         if (_resume < 0 || !Has(_resume - 1)) return;
         int heard = 0;
-        for (int tick = Math.Max(_done, _first); tick < _resume; tick++) heard += _turns[tick - _first].Orders.Count(o => o.Player == Player);
+        for (int tick = Math.Max(_done, _first); tick < _resume; tick++) heard += _turns[tick - _first].Orders.Count(o => IsMine(o, tick));
         foreach (Command order in _mine.Skip(heard)) _up?.Send(new Parcel(Word.Order).Put(order).Num(_done));
         (_holds, _resume) = (false, -1);
     }
@@ -432,7 +437,7 @@ public sealed class Session : IDisposable
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
         if (player >= setup.Players.Length || persons.All(p => p.Player != player) || persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("My number is missing");
         bool goesOn = Setup != null && CanGoOn && _lost >= 0 && !state;
-        (Setup, Player, Percent, PausedBy, _windowSince) = (setup, player, percent, paused, -1);
+        (Setup, Player, Percent, _real, PausedBy, _windowSince) = (setup, player, percent, percent, paused, -1);
         Persons = persons;
         int host = _referee != null ? player : _heir >= 0 ? _heir : HostNumber;
         HostNumber = host;
@@ -452,6 +457,7 @@ public sealed class Session : IDisposable
             _turns.Clear();
             _mine.Clear();
             _asked.Clear();
+            _ownFrom = 0;
             (_first, _done, _wantsState, _repairs, _holds, _resume, Stage) = (0, 0, state, false, false, -1, Stage.Loading);
             if (!state) _arrival = new Arrival(setup, player, null, 0, new Chronicle(), false);
         }

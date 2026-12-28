@@ -61,7 +61,7 @@ public partial class Battle
     {
         if (Together == null) return;
         _turn = Together.TurnFor(Match.World.Tick)!;
-        foreach (Command order in _turn.Orders) if (order.Player == Player && _sent.TryDequeue(out var mine)) mine.Step?.SentAt = Now.Tick;
+        foreach (Command order in _turn.Orders) if (Together.IsMine(order, Match.World.Tick) && _sent.TryDequeue(out var mine)) mine.Step?.SentAt = Now.Tick;
         if (_turn.Keep) _keptNow = (Match.World.Tick, [], new Chronicle { Prints = [.. Chronicle.Prints], Highlights = [.. Chronicle.Highlights] });
     }
 
