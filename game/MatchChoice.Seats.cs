@@ -128,6 +128,7 @@ public static partial class MatchChoice
         }
         _several = seats[0] is not { Level: not null, Team: not 0 } || seats.Count(s => s.Level != null) > 1;
         if (!_several) (_level, _enemy) = (seats[0].Level!.Value, seats[0].Country);
+        SuitCoast();
         Save();
     }
 
