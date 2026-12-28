@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Six styles, and none is a copy of a real place:
+Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Seven styles, and none is a copy of a real place:
 
     north-      a cold coast: low sloped walls of grey stone with turf on top, angular bastions, a white round citadel with a copper roof
     delta-      the walled city of a great river: brick on a stone foot, towers with tiled roofs in tiers, a citadel with a flag tower
     desert-     mud brick: walls and round towers that taper, a big gate, a keep with a courtyard and wind towers
     storm-      a granite coast: a sea battery with arched casemates, and what the old pieces of the Mount do not have
     coral-      a warm sea: the bastions of the north in white lime over coral stone, with green turf and tiled roofs
+    ash-        a volcano: the same bastions in black lava with moss and roofs of rusty iron
     yard-       an old shipyard: the same bastions in brick with dry grass and slate, and a crane, a hull on its slipway and a boat shed
 
     forts.py                                    all models
@@ -1874,11 +1875,13 @@ def yard_shed():
 LIME = dict(wall=(0.93, 0.89, 0.79), low=0.30, bare=(0.60, 0.50, 0.37), much=0.45, grass=(0.44, 0.53, 0.26), tile=(0.70, 0.38, 0.25))
 BRICKS = dict(wall=(0.50, 0.29, 0.215), low=0.20, bare=(0.36, 0.24, 0.20), much=0.60, grass=(0.54, 0.43, 0.24), tile=(0.30, 0.33, 0.36), wood=(0.33, 0.26, 0.22))
 
+ASH = dict(wall=(0.36, 0.33, 0.30), low=0.16, bare=(0.24, 0.21, 0.19), much=0.60, grass=(0.45, 0.53, 0.18), tile=(0.50, 0.21, 0.13), wood=(0.52, 0.42, 0.30))
+
 
 def dyed(name, old, look=LIME):
     """
     The same piece of the north elsewhere. Only the painting changes. LIME, for a warm sea: grey stone becomes lime wash that peels off coral
-    stone, the turf is green, and copper and red wood become fired tiles. BRICKS, for the old shipyard: brick, dry grass and slate.
+    stone, the turf is green, and copper and red wood become fired tiles. BRICKS, for the old shipyard: brick, dry grass and slate. ASH, for a volcano: black lava stone, bright moss and rusty iron roofs.
     """
     def make():
         m = (old() if callable(old) else old)
@@ -1925,7 +1928,7 @@ def painted(style, look):
     return out | {f"{style}-{f.__name__}": dyed(f"{style}-{f.__name__}", lambda f=f: f("north"), look) for f in (post, drum, bank, ruin, fall)}
 
 
-MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | painted("coral", LIME) | painted("yard", BRICKS) | {"yard-crane": yard_crane, "yard-hull": yard_hull, "yard-shed": yard_shed}
+MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | painted("coral", LIME) | painted("yard", BRICKS) | painted("ash", ASH) | {"yard-crane": yard_crane, "yard-hull": yard_hull, "yard-shed": yard_shed}
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -1,0 +1,10 @@
+[remap]
+
+importer="scene"
+
+[params]
+
+meshes/generate_lods=false
+meshes/create_shadow_meshes=false
+meshes/light_baking=0
+animation/import=false
