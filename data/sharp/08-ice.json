@@ -1,0 +1,30 @@
+{
+  "id": "ice", "campaign": "sharp", "number": 8,
+  "title": "A Road of Ice",
+  "map": "White Sea",
+  "minutes": 4, "sea": "Normal", "seaFrom": 235, "seed": 108, "look": [430, 96, 190],
+  "briefing": [{"who": "russia", "text": "My tanks are on a rock. Ships are coming. At least it is snowing.", "mood": "warm"}],
+  "aim": {"sign": "tank", "text": "Tanks home", "number": 2},
+  "stars": [
+    {"sign": "shield", "text": "Bring all four", "count": "Happened", "of": "all", "least": 1},
+    {"sign": "clock", "text": "Before low water", "count": "Happened", "of": "early", "least": 1}
+  ],
+  "players": [{"side": 0, "country": "russia", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
+  "places": {"rock": [440, 88, 10], "home": [160, 225, 30], "base": [22, 170, 6], "sea": [560, 90, 24]},
+  "units": [
+    {"type": "bulwark", "player": 0, "count": 4, "at": "rock", "tag": "tanks"},
+    {"type": "icebreaker", "player": 0, "at": "base", "tag": "ice"}
+  ],
+  "goals": [{"id": "go", "text": "Bring the tanks home", "at": "home", "who": "tanks", "need": 2}],
+  "events": [
+    {"id": "start", "do": [{"goal": "go"}, {"weather": "Snow", "lasts": 1500}]},
+    {"id": "ships", "wait": 100, "do": [{"send": {"type": "coxswain", "player": 1, "count": 3, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}, {"send": {"type": "lamplighter", "player": 1, "count": 1, "at": "sea", "tag": "ships", "order": "Attack", "to": "rock"}}]},
+    {"id": "leave", "when": [{"after": "ships", "seconds": 80}], "do": [{"order": "ships", "task": "Move", "to": "sea"}]},
+    {"id": "early", "when": [{"near": "home", "who": "tanks", "least": 2}, {"not": "ebb"}], "do": []},
+    {"id": "all", "when": [{"near": "home", "who": "tanks", "least": 4}], "do": []},
+    {"id": "in", "when": [{"near": "home", "who": "tanks", "least": 2}], "wait": 12, "do": [{"done": "go"}, {"end": "won"}]},
+    {"id": "few", "when": [{"alive": "tanks", "most": 1}], "do": [{"end": "lost", "text": "Too few tanks are left."}]},
+    {"id": "ebb", "when": [{"tide": "Ebb"}], "do": []},
+    {"id": "late", "when": [{"after": "ebb"}, {"not": "in"}, {"tide": "Rising"}], "do": [{"end": "lost", "text": "The sea is back. The tanks are not home."}]}
+  ]
+}

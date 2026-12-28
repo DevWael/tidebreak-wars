@@ -130,7 +130,7 @@ public partial class Main
         (ReplayHead head, Tape tape) = battle.PhotoTape();
         SaveShelf shelf = Saves.Shelf;
         string match = battle.Id;
-        byte[]? from = await Task.Run(() => shelf.Before(match, (int)first - Lead));
+        byte[]? from = await Beside.Run(() => shelf.Before(match, (int)first - Lead));
         if (_photo != photo || _battle != battle) return;
         (_moments, _ownMoments) = (new Showing(head, tape, true, from: from), true);
     }

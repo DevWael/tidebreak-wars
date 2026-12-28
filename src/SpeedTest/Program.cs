@@ -130,6 +130,7 @@ if (mode == "fleets")
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "missions") { Missions.Run(args[1..]); return 0; }
+if (mode == "sharp") { Sharp.Run(args[1..]); return 0; }
 if (mode == "waves")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];

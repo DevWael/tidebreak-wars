@@ -265,6 +265,7 @@ public partial class Main : Node
         _battle.SaveWanted += SaveOrLoadQuickly;
         _battle.PhotoWanted += () => BeginPhoto();
         _battle.FellOut += ShowOut;
+        _battle.RetryWanted += Retry;
         Battle battle = _battle;
         battle.SideFell += () => { if (battle.Together == null) battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };
@@ -320,10 +321,11 @@ public partial class Main : Node
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
+        if (saved == null) battle.AwaitFirstOrder(false);
         battle.Paused = true;
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        Task<bool> start = saved == null && replay == null && together == null ? PrepareStart(battle) : Task.FromResult(false);
+        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         while (!start.IsCompleted) if (!await Frame()) return;
         if (together != null && chronicle == null && HasCurtains)
         {
@@ -386,11 +388,12 @@ public partial class Main : Node
         return (LoadClock.Now, longest);
     }
 
-    private void EndBattle()
+    /// <param name="keeps">Its replay is written down.</param>
+    private void EndBattle(bool keeps = true)
     {
         EndPhoto(false);
         if (!Filming && !_jumping) DropFilm();
-        Replays.Keep(_battle);
+        if (keeps) Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
@@ -438,7 +441,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "start-drawing", "start-coast"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -463,6 +466,7 @@ public partial class Main : Node
             case "missions": Campaign.Pretend(); ShowMissions(); break;
             case "missions-xi": Campaign.Pretend(); ShowMissions("xi1"); break;
             case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text
+            case "sharp" or "sharp-new" or "sharp-old": Campaign.PretendStars(name == "sharp-new" ? [] : [("bait", 7, 222), ("mortars", 3, 240), ("reef", 7, 177), ("bridge", 1, 204), ("wood", 5, 179)]); ShowMissions(name == "sharp-old" ? "reef" : TidebreakWars.Rules.MissionPlan.Sharp[name == "sharp" ? 5 : 0].Id); break; // no text
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
             case "home-daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowHome(); break;
@@ -532,7 +536,7 @@ public partial class Main : Node
         pause.Resume += Resume;
         pause.Options += () => ShowSettings(ShowPause);
         pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
-        pause.Restart += () => LoadMatch(_battle.Match.Setup);
+        pause.Restart += () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); };
         pause.Help += () => ShowHelp(false, ShowPause);
         pause.Keys += () => ShowHelp(true, ShowPause);
         pause.Save += () => ShowSaves(true);
