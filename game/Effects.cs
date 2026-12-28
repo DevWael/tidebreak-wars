@@ -94,6 +94,14 @@ public partial class Effects : Node3D
         Sparks(at, 5, 5, new Color(0.7f, 0.85f, 1.3f));
     }
 
+    /// <summary>What flies off a tool that works on steel.</summary>
+    public void Spark(Vector3 at, float delta)
+    {
+        if (_random.NextSingle() > delta * 7) return;
+        Add(Kind.Light, at, Vector3.Zero, 0.9f, 0, 0.10f, new Color(0.45f, 0.75f, 1.4f));
+        Sparks(at, 3, 2.5f, new Color(1.2f, 0.9f, 0.5f));
+    }
+
     public void Splash(Vector3 place, float size)
     {
         // A column of water in the middle, drops around it.
