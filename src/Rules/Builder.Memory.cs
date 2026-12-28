@@ -116,7 +116,7 @@ public sealed partial class Builder
     }
 
     /// <summary>What it knows of aircraft for its guns: somebody who always comes by air needs none to be believed.</summary>
-    private int Foreseen(int flyers) => !Counts(Habit.Air) || T("flak", 1) == 0 || _world.Tick < T("flakat", 120) * Second ? flyers : Math.Max(flyers, Counts(Habit.Air, 75) && _world.Tick > T("flak2", 300) * Second ? 2500 : 1);
+    private int Foreseen(int flyers) => !Counts(Habit.Air) || T("flak", 1) == 0 || _world.Tick < T("flakat", 120) * Second ? flyers : Math.Max(flyers, Counts(Habit.Air, 75) && _world.Tick > T("flak3", 9999) * Second ? 5000 : Counts(Habit.Air, 75) && _world.Tick > T("flak2", 300) * Second ? 2500 : 1);
 
     /// <summary>Guns that it wants at the door before a rush.</summary>
     private int GunsAhead => T("swap", 0) > 0 && _firstBy != Way.Land && (Counts(Habit.Air) || Counts(Habit.Sea) || Counts(Habit.Walls)) ? -T("swap", 0) :  Counts(Habit.Rush) && _world.Tick < 9 * Minute ? Counts(Habit.Rush, 75) ? T("guns", 2) : 1 : 0;
