@@ -13,12 +13,11 @@ public sealed class LongestFirst : ITestCollectionOrderer
 {
     private static readonly string[] _long = [.. new[]
     {
-        typeof(StationNineMissionTests), typeof(WeatherMindTests), typeof(WatchTests), typeof(AidTests), typeof(StationElevenMissionTests), typeof(HarbourTests), typeof(StationTenMissionTests),
-        typeof(StateForVentsOnLargeMapsTests), typeof(BotTests), typeof(SurvivalTests), typeof(StateForVentsTests), typeof(WitnessTests), typeof(TogetherTests), typeof(CommanderTests),
-        typeof(CoastLandTests), typeof(RivalTests), typeof(BuilderWallTests), typeof(GrowthTests), typeof(HiddenTests), typeof(StateWithBasesTests), typeof(MapRaceTests), typeof(LandmarkTests),
-        typeof(SeaSpeedTests), typeof(MapTests), typeof(NightTests), typeof(StandingOrderChaosTests), typeof(StateTests), typeof(RebuildTests), typeof(GoldTests), typeof(SeaSpeedRaceTests),
-        typeof(FairTests), typeof(CrowdTests), typeof(PressTests), typeof(PatrolTests), typeof(WallTests), typeof(LandingTests), typeof(BoonTests), typeof(MissionTests), typeof(FilmTests),
-        typeof(SharpSeaTests),
+        typeof(StationNineMissionTests), typeof(WeatherMindTests), typeof(WatchTests), typeof(TogetherTests), typeof(CoastLandTests), typeof(StationTenMissionTests),
+        typeof(StateForVentsOnLargeMapsTests), typeof(StationElevenMissionTests), typeof(BuilderWallTests), typeof(HarbourTests), typeof(AidTests), typeof(RivalTests), typeof(OwnCoastTests),
+        typeof(CommanderTests), typeof(StateForVentsTests), typeof(BotTests), typeof(SurvivalTests), typeof(StateWithBasesTests), typeof(WitnessTests), typeof(GrowthTests), typeof(SeaSpeedTests),
+        typeof(MapRaceTests), typeof(LandmarkTests), typeof(HiddenTests), typeof(SharedSurvivalTests), typeof(MapTests), typeof(WildTests), typeof(NightTests), typeof(StandingOrderChaosTests),
+        typeof(SeaSpeedRaceTests), typeof(StateTests), typeof(FairTests), typeof(RebuildTests), typeof(PressTests), typeof(SharedTrialTests), typeof(PatrolTests),
     }.Select(t => t.FullName!)];
 
     public IEnumerable<ITestCollection> OrderTestCollections(IEnumerable<ITestCollection> collections) => collections.OrderBy(Place).ThenBy(c => c.DisplayName, StringComparer.Ordinal);
