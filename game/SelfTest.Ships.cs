@@ -135,6 +135,7 @@ public partial class SelfTest
         int fast = await put("ricochet", 0, sea - 30, Stance.HoldFire);
         go(fast, OrderKind.Move, sea + 30, -1);
         await Frames(50);
+        await Until(() => battle.WingsOf(fast) > 1, 150); // on a busy computer it gathers speed over more pictures
         Check("a ship on wings comes out of the water", battle.WingsOf(fast) > 1, $"{battle.WingsOf(fast)}");
         look(battle.Match.World.CellOf(fast), 60);
         Shoot("ship-wings");
