@@ -11,14 +11,16 @@ public sealed partial class TogetherScreen
 
     private void AddOwn(Container shores)
     {
-        _own = new OwnTile(SetupScreen.PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill, Visible = MatchChoice.OwnMap != null }; // no text
+        _own = new OwnTile(SetupScreen.PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
         _own.Pressed += () => { Main.Click(); TakeMap(() => MatchChoice.SetMap(MatchChoice.OwnMap!)); };
         shores.AddChild(_own);
     }
 
     private void MarkOwn()
     {
-        if (_own == null || MatchChoice.OwnMap is not { } title) return;
+        if (_own == null) return;
+        _own.Visible = MatchChoice.OwnMap != null;
+        if (MatchChoice.OwnMap is not { } title) return;
         _own.Mark(MatchChoice.OnOwn);
         // Nobody is sent away because the host has drawn a small one.
         int places = Coast.PlacesOf(title), persons = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);

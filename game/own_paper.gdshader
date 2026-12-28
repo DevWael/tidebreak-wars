@@ -27,28 +27,24 @@ float wild(vec2 m, float wide) {
 	return 0.72 * (noise(mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * m, wide * 3.1) + noise(mat2(vec2(0.28, -0.96), vec2(0.96, 0.28)) * m, wide * 1.9));
 }
 
-vec4 kind_at(vec2 m) {
-	// The rough edge of the brush gets bays, as the maker of the land gives them.
-	vec2 bend = vec2(noise(m, 620.0), noise(m + vec2(311.0, 97.0), 620.0)) * 58.0 + vec2(noise(m, 210.0), noise(m + vec2(71.0, 143.0), 210.0)) * 26.0;
-	return texture(now_kind, (m + bend) / size);
-}
-
-// Height and colour of the strokes. The slope of a shore comes from asking a little beside it too.
+// What is painted here. The rough edge of the brush gets bays, as the maker of the land gives them, and a slope from asking a little beside it too.
 vec4 rough_at(vec2 m) {
-	vec4 k = kind_at(m) * 2.0;
-	k += kind_at(m + vec2(9.0, 0.0)) + kind_at(m - vec2(9.0, 0.0)) + kind_at(m + vec2(0.0, 9.0)) + kind_at(m - vec2(0.0, 9.0));
+	vec2 at = m + vec2(noise(m, 620.0), noise(m + vec2(311.0, 97.0), 620.0)) * 58.0 + vec2(noise(m, 210.0), noise(m + vec2(71.0, 143.0), 210.0)) * 26.0;
+	vec4 k = texture(now_kind, at / size) * 2.0;
+	k += texture(now_kind, (at + vec2(9.0, 0.0)) / size) + texture(now_kind, (at - vec2(9.0, 0.0)) / size) + texture(now_kind, (at + vec2(0.0, 9.0)) / size) + texture(now_kind, (at - vec2(0.0, 9.0)) / size);
 	return k / 6.0;
 }
 
-float rough_height(vec2 m, vec4 k) {
+// The land of the strokes. Rough: noise of three sizes, the largest first.
+float rough_height(vec4 k, vec3 rough) {
 	float hill = smoothstep(0.35, 1.0, k.b);
-	return mix(-7.0, 1.05, smoothstep(0.1, 0.9, k.g)) + 3.0 * smoothstep(0.35, 0.8, k.r) + hill * (14.0 + 16.0 * abs(wild(m, 130.0)) + 9.0 * wild(m, 47.0)) + 0.5 * wild(m, 90.0) + smoothstep(0.4, 0.8, k.a) * (3.0 + 7.0 * wild(m, 23.0));
+	return mix(-7.0, 1.05, smoothstep(0.1, 0.9, k.g)) + 3.0 * smoothstep(0.35, 0.8, k.r) + hill * (14.0 + 16.0 * abs(rough.x) + 9.0 * rough.y) + 0.5 * rough.x + smoothstep(0.4, 0.8, k.a) * (3.0 + 7.0 * rough.z);
 }
 
-vec3 rough_colour(vec2 m, vec4 k) {
-	vec3 c = mix(sand, grass * (1.0 + 0.7 * wild(m, 170.0) + 0.4 * wild(m, 40.0)), smoothstep(0.5, 0.75, k.r));
-	c = mix(c, wood * (1.0 + 1.1 * wild(m, 19.0)), smoothstep(0.4, 0.65, k.a));
-	return mix(c, stone * (1.0 + 0.9 * wild(m, 60.0)), smoothstep(0.35, 0.65, k.b));
+vec3 rough_colour(vec4 k, vec3 rough) {
+	vec3 c = mix(sand, grass * (1.0 + 0.7 * rough.x + 0.4 * rough.y), smoothstep(0.5, 0.75, k.r));
+	c = mix(c, wood * (1.0 + 1.1 * rough.z), smoothstep(0.4, 0.65, k.a));
+	return mix(c, stone * (1.0 + 0.9 * rough.y), smoothstep(0.35, 0.65, k.b));
 }
 
 vec3 lit(vec3 c, vec2 lean) {
@@ -80,44 +76,44 @@ vec3 sea(vec3 ground, float h, vec2 m, float ice) {
 float shade(sampler2D heights, vec2 m, float h) {
 	// Hills, trees and walls throw shadows.
 	float dark = 0.0;
-	for (int n = 1; n <= 9; n++) {
-		float far = float(n) * 2.6;
+	for (int n = 0; n < 6; n++) {
+		float far = float(n + 1) * 3.4;
 		dark = max(dark, smoothstep(0.0, 1.6, texture(heights, (m - vec2(0.7071) * far) / size).r - h - far * 0.62));
 	}
 	return 1.0 - 0.46 * dark;
 }
 
-vec3 real(sampler2D colours, sampler2D heights, vec2 m) {
-	vec2 at = m / size, e = vec2(1.4) / size;
-	float h = texture(heights, at).r;
-	vec4 c = texture(colours, at);
+// Land from above without its sea, and its height.
+vec4 real(sampler2D colours, sampler2D heights, vec2 at) {
+	vec2 e = vec2(1.4) / size;
 	vec2 lean = vec2(texture(heights, at + vec2(e.x, 0.0)).r - texture(heights, at - vec2(e.x, 0.0)).r, texture(heights, at + vec2(0.0, e.y)).r - texture(heights, at - vec2(0.0, e.y)).r) / 2.8;
-	vec3 land = lit(c.rgb, lean * 0.75);
-	if (h > level) land *= shade(heights, m, h);
-	return sea(land * 1.12, h, m, c.a);
+	return vec4(lit(texture(colours, at).rgb, lean * 0.75) * 1.12, texture(heights, at).r);
 }
 
 void fragment() {
 	vec2 m = UV * size;
-	vec4 k = rough_at(m);
-	float h = rough_height(m, k), mine = 1.0;
+	float mine = 1.0;
 	if (has > 0.5) {
 		// Only where something is new since the picture was begun.
 		vec4 off = abs(texture(now_kind, UV) - texture(made_kind, UV));
-		for (int n = 0; n < 6; n++) { vec2 by = vec2(cos(float(n) * 1.0472), sin(float(n) * 1.0472)) * 13.0 / size; off = max(off, abs(texture(now_kind, UV + by) - texture(made_kind, UV + by))); }
+		for (int n = 0; n < 4; n++) { vec2 by = vec2(n == 0 ? 13.0 : n == 1 ? -13.0 : 0.0, n == 2 ? 13.0 : n == 3 ? -13.0 : 0.0) / size; off = max(off, abs(texture(now_kind, UV + by) - texture(made_kind, UV + by))); }
 		mine = smoothstep(0.12, 0.5, max(max(off.r, off.g), max(off.b, off.a)));
 	}
-	vec3 rough = vec3(0.0);
-	if (mine > 0.0 || fresh < 1.0) {
-		vec2 lean = vec2(rough_height(m + vec2(6.0, 0.0), rough_at(m + vec2(6.0, 0.0))) - h, rough_height(m + vec2(0.0, 6.0), rough_at(m + vec2(0.0, 6.0))) - h) / 6.0;
-		rough = sea(lit(rough_colour(m, k), lean) * 1.08, h, m, 0.0);
+	// The slope of the strokes comes from the points beside this one on the screen, so it is worked out for all of them.
+	vec4 k = rough_at(m);
+	vec3 rough = vec3(wild(m, 150.0), wild(m, 44.0), wild(m, 21.0));
+	float h = rough_height(k, rough);
+	vec2 lean = vec2(dFdx(h), dFdy(h)) / max(vec2(dFdx(m.x), abs(dFdy(m.y))), vec2(0.01)) * vec2(1.0, sign(dFdy(m.y)));
+	vec4 land = vec4(lit(rough_colour(k, rough), clamp(lean, vec2(-1.4), vec2(1.4))) * 1.08, h);
+	float ice = 0.0;
+	if (has > 0.5) {
+		vec4 made = real(colour_map, height_map, UV);
+		if (made.a > level) made.rgb *= shade(height_map, m, made.a);
+		if (fresh < 1.0) made = mix(had > 0.5 ? real(old_colour, old_height, UV) : land, made, fresh);
+		land = mix(made, land, mine);
+		ice = texture(colour_map, UV).a * (1.0 - mine);
 	}
-	vec3 c = rough;
-	if (has > 0.5 && mine < 1.0) {
-		vec3 made = real(colour_map, height_map, m);
-		if (fresh < 1.0) made = mix(had > 0.5 ? real(old_colour, old_height, m) : rough, made, fresh);
-		c = mix(made, rough, mine);
-	}
+	vec3 c = sea(land.rgb, land.a, m, ice);
 	// The edge of the paper gets a little darker, like a chart.
 	vec2 rim = min(m, size - m);
 	c *= 0.80 + 0.20 * smoothstep(0.0, 34.0, min(rim.x, rim.y));

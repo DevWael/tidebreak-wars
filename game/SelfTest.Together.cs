@@ -148,7 +148,7 @@ public partial class SelfTest
         string own = NewCoast.OwnCoast.TitleOf(OwnSample.Ten);
         friend.Lands = CoastWork.PrintOf;
         await Hit("OwnCoast");
-        Check("a coast that the host has drawn comes to everybody", await Soon(() => friend.Table!.Frame.Map == own && host.Table!.Chairs.Length == 4) && Says("Hook Island"), friend.Table!.Frame.Map);
+        Check("a coast that the host has drawn comes to everybody", await Soon(() => friend.Table!.Frame.Map == own && host.Table!.Chairs.Length == 4) && Says("HOOK ISLAND"), friend.Table!.Frame.Map);
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
         Check("and when all have made it of the strokes START can be pressed", await Later(() => host.Table!.Chairs[1] is { Ready: true, Land: LandState.Same } && !Seen("Go")!.Disabled && Seen("Start4") != null) && CoastWork.PrintOf(own) == new NewCoast.Coast(OwnSample.Ten).Print());
         Shoot("together-own");
