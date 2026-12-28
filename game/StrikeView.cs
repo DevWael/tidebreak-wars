@@ -81,7 +81,8 @@ public sealed partial class StrikeView(Terrain terrain, Effects effects) : Node3
 
     private StrikeLook Marked(StrikeLook look)
     {
-        if (_marks == null) AddChild(_marks = new StrikeMarks(terrain));
+        // Beside this node, not in it: what the strikes leave on the ground outlasts them.
+        if (_marks == null) AddSibling(_marks = new StrikeMarks(terrain));
         look.Marks = _marks;
         return look;
     }
