@@ -71,7 +71,7 @@ public static class CoastWork
             }
             catch (Exception problem)
             {
-                GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
+                if (!Beside.Ends) GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
                 lock (_door) _failed.Add(number);
             }
             lock (_door)
