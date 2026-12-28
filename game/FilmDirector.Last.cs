@@ -7,7 +7,8 @@ public sealed partial class FilmDirector
 {
     /// <summary>What has just fallen, from the side and not far away: it goes down while the time nearly stands still.</summary>
     /// <param name="by">Where those stand who brought it down: past them is best.</param>
-    public FilmShot? Falls(Vector3 foot, float reach, float high, double seconds, Vector3? by)
+    /// <param name="air">Where aircraft are.</param>
+    public FilmShot? Falls(Vector3 foot, float reach, float high, double seconds, Vector3? by, Vector3[] air)
     {
         Vector3 look = foot + Vector3.Up * high * 0.45f;
         Try[] all = [.. Around(ShotKind.Orbit, look, reach, [5, 10, 17], [reach * 2.3f + 15, reach * 3 + 24], 1, 0.90f, (43, 39), 26, 1)];
@@ -16,6 +17,14 @@ public sealed partial class FilmDirector
         {
             Vector3 way = ((victor - foot) with { Y = 0 }).Normalized();
             for (int n = 0; n < all.Length; n++) { float round = (all[n].Round.Item1 + all[n].Round.Item2) / 2; all[n] = all[n] with { Wish = 1 + 0.22f * (Mathf.Sin(round) * way.X + Mathf.Cos(round) * way.Z) }; }
+        }
+        // The time nearly stands still, so whoever flies through the picture would hang in front of it.
+        for (int n = 0; n < all.Length; n++)
+        {
+            float round = (all[n].Round.Item1 + all[n].Round.Item2) / 2, up = all[n].Up.Item1;
+            Vector3 eye = look + new Vector3(Mathf.Sin(round) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Cos(round) * Mathf.Cos(up)) * all[n].Far.Item1, way = look - eye;
+            int hides = air.Count(a => (a - eye).Dot(way) / way.LengthSquared() is > -0.1f and < 0.85f and var part && (eye + way * part).DistanceTo(a) < 4 + 9 * part);
+            all[n] = all[n] with { Wish = all[n].Wish / (1 + 0.5f * hides) };
         }
         return Take(all, seconds);
     }

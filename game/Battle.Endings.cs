@@ -87,6 +87,33 @@ public partial class Battle
 
     // ---- Survival ----
 
+    /// <summary>In a base there is hardly room for a flag. This is the nearest place at its edge from which one sees the base, and where the camera has room on the other side.</summary>
+    private Vector3? SquareOf(int side)
+    {
+        int main = Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Team[i] == side && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]].Role == Role.Command, -1);
+        if (main < 0) return null;
+        Vector3 home = Now.Place[main];
+        (Vector3 Place, float Reach)[] stands = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Air && Now.Within[i] < 0 && Now.Place[i].DistanceTo(home) < 260).Select(i => (Now.Place[i], Now.Kind[i] == Mover.Fixed ? Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep) * 1.1f : Match.World.Types[Now.Type[i]].Reach / 1000f))];
+        (float best, Vector3? found) = (float.MinValue, null);
+        for (float far = 24; far <= 170; far += 6)
+            for (int n = 0; n < 32; n++)
+            {
+                float angle = n * Mathf.Tau / 32;
+                Vector3 out_ = new(Mathf.Sin(angle), 0, Mathf.Cos(angle)), at = home + out_ * far;
+                at.Y = HeightAt(at.X, at.Z);
+                if (at.Y < WaterLevel + 0.4f || Math.Abs(HeightAt(at.X + 4, at.Z) - HeightAt(at.X - 4, at.Z)) > 1.4f || Math.Abs(HeightAt(at.X, at.Z + 4) - HeightAt(at.X, at.Z - 4)) > 1.4f) continue;
+                if (!Free(at, 10)) continue;
+                // The camera stands further out and looks past the flag to the base.
+                bool room = true;
+                for (int k = 1; k <= 4 && room; k++) { Vector3 eye = at + out_ * (6 + 6.5f * k); room = Free(eye, 3) && HeightAt(eye.X, eye.Z) < at.Y + 2.5f && !Map.IsBlocked(CellOf(eye)); }
+                float worth = (room ? 60 : 0) - far * 0.45f;
+                if (worth > best) (best, found) = (worth, at);
+            }
+        return found;
+
+        bool Free(Vector3 at, float within) { foreach ((Vector3 place, float reach) in stands) if (new Vector2(place.X - at.X, place.Z - at.Z).Length() < reach + within) return false; return true; }
+    }
+
     /// <summary>What is left of the last wave: which slots, and the way each goes.</summary>
     private (int Slot, Vector3 Way)[] LeaversFrom(Vector3 home) => [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] != Side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0 && !Match.World.Types[Now.Type[i]].IsOfPlace).Select(i => (i, ((Now.Place[i] - home) with { Y = 0 }).Normalized()))];
 
