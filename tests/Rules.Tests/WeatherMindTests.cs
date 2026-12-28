@@ -215,7 +215,8 @@ public class WeatherMindTests
     public static TheoryData<string, string, SeaSpeed, MatchMode, BotLevel> Wars()
     {
         var all = new TheoryData<string, string, SeaSpeed, MatchMode, BotLevel>();
-        MapPlan[] maps = [.. MapFile.All.Where(m => !m.Practice)];
+        // The newest map comes last, so that every other keeps its sea and its level.
+        MapPlan[] maps = [.. MapFile.All.Where(m => !m.Practice).OrderBy(m => m.Id == "ember")];
         for (int n = 0; n < maps.Length; n++)
         {
             int starts = maps[n].Starts.Length;

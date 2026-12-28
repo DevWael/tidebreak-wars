@@ -57,3 +57,4 @@ flyers 20 1883 1.0
 allies 19 2660 1.0
 budget 9 2405 1.6
 sea 60 3600 1.4
+conquest 60 3000 1.3
