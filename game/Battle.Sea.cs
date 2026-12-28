@@ -8,6 +8,8 @@ public partial class Battle
 {
     private SeaLife _seaLife = null!;
     internal SeaLife SeaLife => _seaLife;
+    /// <summary>For the self-test: how much mist of the morning lies on the water.</summary>
+    internal float Dawn => _terrain.Dawn;
 
     /// <summary>Rings and small waves around soldiers, tanks and walkers in shallow water, and splashes when they are seen from near.</summary>
     private void DrawWading(int i, UnitType type, Vector3 place, float heading, float level, float delta)
