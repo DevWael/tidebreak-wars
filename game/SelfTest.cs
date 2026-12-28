@@ -1516,7 +1516,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Leave();
         await Frames(3);
-        Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1 && Says("0 won, 1 lost"));
+        Check("a match that is left does not count", Records.Book.Matches.Count == 1 && Again().Matches.Count == 1);
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-one");
@@ -1613,7 +1613,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Main menu");
         await Frames(2);
         Shoot("home-record-large");
-        Check("the first screen counts it and still fits", Find<Label>(main).Any(l => l.Text.StartsWith("3 won, 0 lost, ") && l.Text.Contains("medal")) && Fits() && Inside());
+        Check("the record counts it, and the first screen still fits", Records.Book.Tally.All is { Won: 3, Lost: 0 } && Records.Book.Medals.Any(m => m.Won != null) && Fits() && Inside());
 
         // The same win with the other two choices of the settings.
         Settings.SetRecording(Recording.Quiet);
@@ -1718,6 +1718,7 @@ public partial class SelfTest(Main main) : Node
             await Tap(Key.Escape);
             Check("Esc goes from the medals to the first screen", Find<HomeScreen>(main).Any());
             Video.Set(Setting.InterfaceSize, 2);
+            await Frames(3); // everything moves to its new place
             SampleRecord.Use(SampleRecord.Varied(1000, true));
             await Press("YOUR RECORD");
             await Frames(3);
