@@ -150,6 +150,7 @@ On December 28, 2026 the start places of the four big maps were made fairer. No 
 - Every map has the 48 vents that a map can have, so vents were moved and none were added. Those that moved lay far from everybody or in the middle. The Village Vent of Salt Coast was moved 15 m more after the first 60 matches of each start, away from a house.
 - "Contested vents" of `check_big.py` is over its limit on all four maps now (before only on Northern Fjords, and less), on purpose: the weak starts have vents of nobody close by. Everything else that it finds was there before.
 - A vent near a base takes building ground: up to 8 points of the room for factories (Northern Fjords 2 from 62% to 54%), and at least 30 factories still fit everywhere.
+- **The Toll**, the mission on Storm Coast, has another seed (20, not 11). With seed 11 the pilot of the tests had no money for ten minutes on Easy and needed 39 minutes on the new map, where 32 are allowed. With twelve seeds it won every time, eight times within 20 minutes.
 - Vents whose names did not fit their new places got names that other maps already had in all languages.
 
 ![Northern Fjords start 2, at low and at high water](../design/shots/fair-starts-fjords.jpg)
