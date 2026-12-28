@@ -10,6 +10,7 @@ uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               /
 uniform float sway;        // how far a tree top moves in the wind, in m
 uniform vec3 tint = vec3(1.0);
 global uniform float snow_cover;
+global uniform mat4 treads; // the last four steps of a giant: x, z, how strong, how wide
 uniform float glow = 2.2;
 uniform float windows;     // 1: people live here, and at night there is light behind the glass
 varying float shade;
@@ -47,6 +48,12 @@ void vertex() {
 		float bend = sway * stands * smoothstep(0.5, 7.0, VERTEX.y);
 		VERTEX.x += bend * (sin(TIME * 1.3 + root.x * 0.13 + root.z * 0.07) + 0.4 * sin(TIME * 3.1 + root.z * 0.5 + VERTEX.y));
 		VERTEX.z += bend * 0.6 * cos(TIME * 1.1 + root.z * 0.11);
+		for (int n = 0; n < 4; n++) {
+			// The ground jumps where a giant sets down its foot: trees lean away and swing back.
+			vec2 away = root.xz - treads[n].xy;
+			float near = treads[n].z * smoothstep(treads[n].w, 3.0, length(away));
+			if (near > 0.001) VERTEX += transpose(mat3(MODEL_MATRIX)) * vec3(normalize(away + 0.01), 0.0).xzy / length(MODEL_MATRIX[1].xyz) * near * smoothstep(0.3, 7.0, VERTEX.y) * 3.0 * cos((1.0 - treads[n].z) * 13.0);
+		}
 		if (weather.w > 0.0) {
 			// The wind presses the tree over, and gusts run through the wood.
 			float gust = 0.6 + 0.4 * sin(TIME * 2.3 - dot(root.xz, mist_front.xy) * 0.09), shiver = sin(TIME * 11.0 + root.x + VERTEX.y * 2.0);

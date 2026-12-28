@@ -78,6 +78,7 @@ public partial class Battle
     private Vector3 FireOf(int unit, Vector3 to)
     {
         UnitType type = Match.World.Types[Now.Type[unit]];
+        if (IsGiant(type)) return Giants.Fire(unit, to);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
@@ -87,6 +88,7 @@ public partial class Battle
     {
         // Sunlight is gold for both sides, and it stays until the next shot.
         if (gun.Heats > 0) _effects.Beam(from, to, new Color(1.3f, 0.85f, 0.18f), 0.8f + heat / 120f, 0.62f);
+        else if (LaunchOfGiants(gun, from, to, team == Side)) { }
         else if (LaunchOfVehicles(gun, from, to, team == Side)) { }
         else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
         else _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
@@ -223,6 +225,7 @@ public partial class Battle
                 Launch(first, muzzle, ground, Now.Team[happened.Unit]);
                 TingeShot(happened.Unit, first, muzzle, ground);
                 break;
+            case EventKind.Destroyed when _before.Giants.Any(g => g.Slot == happened.Unit && g.FellAt > 0): break; // it has fallen before the eyes of all
             case EventKind.Destroyed or EventKind.Drowned:
                 Vector3 spot = _before.Place[happened.Unit];
                 bool water = happened.Kind == EventKind.Drowned;
@@ -325,6 +328,8 @@ public partial class Battle
                 if (down) { _sounds.PlayAt("explode", place); _sounds.PlayAt("sink", place); _sounds.Excite(0.3f); } else _sounds.Play("taken");
                 if (down) _sounds.Voices.Announce("bridge_down");
                 break;
+            case EventKind.Used when ShowMight(happened.Unit): break;
+            case EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantStep or EventKind.GiantStrikes or EventKind.GiantPart or EventKind.GiantFalls or EventKind.GiantDown: ReactToGiant(happened, place); break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
             case EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone: ReactToMission(happened); break;
             case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;

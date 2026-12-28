@@ -47,6 +47,13 @@ public partial class Stage(Main main, string folder) : Node
                 world.Charge(unit);
                 units.Add(unit);
             }
+        // --grown=PERCENT: how far the giants in the docks are.
+        foreach (int dock in units.Where(i => world.TypeOf(i).Role == Role.GiantDock))
+        {
+            UnitType giant = world.Types.All.First(t => t.IsGiant && t.MadeBy.Contains(world.Type[dock]));
+            (battle.Match.Players[world.Player[dock]].Money, long work) = (90_000, giant.BuildTicks * (long)Option("grown", "50").ToInt());
+            battle.Match.Players[world.Player[dock]].Queue.Insert(0, new Job(giant.Index, world.IdOf(dock)) { Work = (int)work, Paid = giant.Cost });
+        }
         // --upgrades="PLAYER,ID,ID;..." gives a player these upgrades.
         foreach (string[] has in Option("upgrades", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
             foreach (Upgrade upgrade in world.Types.Upgrades.Where(u => has.Skip(1).Contains(u.Id))) world.Grant(has[0].ToInt(), upgrade);

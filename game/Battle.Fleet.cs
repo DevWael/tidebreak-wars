@@ -21,6 +21,7 @@ public partial class Battle
         }
         if (happened.Kind == EventKind.Hatched)
         {
+            if (IsGiant(Match.World.Types[Now.Type[happened.Unit]])) { _sounds.PlayAt("missile", Now.Place[happened.Unit]); return; }
             _effects.Splash(new Vector3(happened.X / 1000f, WaterLevel, happened.Y / 1000f), 1.4f);
             _sounds.PlayAt("boat_down", Now.Place[happened.Unit]);
             return;
