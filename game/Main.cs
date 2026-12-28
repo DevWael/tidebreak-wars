@@ -644,6 +644,7 @@ public partial class Main : Node
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
+            result.Elsewhere += () => { MatchChoice.DrawCoast(); LoadMatch(); };
             result.Harder += () =>
             {
                 if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }

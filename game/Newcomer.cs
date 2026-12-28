@@ -30,7 +30,7 @@ public static class Newcomer
     internal static MatchSetup Ease(MatchSetup match)
     {
         if (!(Pretends ?? HasNoSkirmish) || match.Mode != MatchMode.Bases || match.Players.Length != 2 || match.Map != MatchChoice.FirstMap || match.Players[1].Computer != BotLevel.Easy) return match;
-        return match with { MapKnown = true, Weapons = MassWeapons.None, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Bonus = Weakened(match.Players[1].Country) }] };
+        return match with { MapKnown = true, Weapons = MassWeapons.None, SeaFrom = SeaLeaves, Players = [match.Players[0] with { Start = 3, Aids = [Aid.Tanks, Aid.Tanks] }, match.Players[1] with { Start = 4, Bonus = Weakened(match.Players[1].Country) }] };
     }
 
     /// <summary>
@@ -42,6 +42,9 @@ public static class Newcomer
         Bonus own = Country.Find(country)?.Bonus ?? Bonus.None;
         return own with { Income = own.Income / 2, Speed = own.Speed * 60 / 100, Damage = own.Damage * 80 / 100 };
     }
+
+    // The sea goes at once, which is the first thing that he sees, and the way to the enemy falls dry as the first tank is ready. It is dry for five minutes then.
+    private const int SeaLeaves = 392;
 
     private const int Leaves = 5 * Tide.TicksPerSecond, Again = 10 * Tide.TicksPerSecond, Arrived = 130 * Tide.TicksPerSecond;
     private const long Near = 35_000L * 35_000;

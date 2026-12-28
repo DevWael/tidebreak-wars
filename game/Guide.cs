@@ -40,7 +40,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         (Bottom, Rebuild, Sign) = (0, null, null);
         if (Battle.Base is { LacksCommand: true } lost && now.Winner < 0) { _hint = null; PaintRebuild(lost); return; }
         if (Battle.Mission != null || Battle.Base is not { } own || !Settings.Has(Habit.Hints) && Clock > _byeUntil) { _hint = null; return; }
-        if (Clock - _asked > 0.25) { _asked = Clock; LookOut(now); _hint = Think(now, own); }
+        if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         float high = Tall(hint.Text, WideCard - 44, 18) + 54;
         var box = new Rect2(16, Above, WideCard, high);
@@ -54,7 +54,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, 18, Ink);
         Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
-        Button(end, _ => Settings.Set(Habit.Hints, false), new Tip(T("No more hints"), T("Turn on again in Settings.")));
+        Button(end, _ => { Settings.Set(Habit.Hints, false); _byeUntil = -1; }, new Tip(T("No more hints"), T("Turn on again in Settings.")));
         if (Clock < _byeUntil && hint.Place == null || Clock < _tideUntil) return;
         if (hint.Picture >= 0) Light(hint.Picture);
         if (hint.Place is { } place) Light(place);
@@ -109,7 +109,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
 
     private Hint? Think(Snapshot now, BaseView own)
     {
-        if (Clock < _byeUntil) { if (_hint?.Place != null && _met) _byeUntil = Clock; else return _hint; }
+        if (Clock < _byeUntil) return _hint;
         Catalogue types = Battle.Match.World.Types;
         // The first water is worth more than the next building.
         if (!Battle.TideSaid && Battle.Tides.Phase(now.Tick) == TidePhase.Rising && Hud.Part<TideClock>().Endangered > 0) { Battle.TideSaid = true; _tideUntil = Clock + TideStays; }
@@ -122,8 +122,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && now.Type[i] == tank && !Battle.FirstUnits.Contains(now.Id[i])))
         {
             Settings.Set(Habit.Hints, false);
-            _byeUntil = Clock + (Newcomer.IsEased(Battle.Match.Setup) && !_met ? LongBye : ByeStays);
-            return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."), Place: Newcomer.IsEased(Battle.Match.Setup) && !_met ? EnemyBase : null);
+            _byeUntil = Clock + (Newcomer.IsEased(Battle.Match.Setup) ? double.PositiveInfinity : ByeStays);
+            return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."), Place: Newcomer.IsEased(Battle.Match.Setup) ? EnemyBase : null);
         }
         int refinery = Battle.Match.HasGold ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
@@ -140,13 +140,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         return Get(own, types, next, power ? T("You need power.") : next == tank ? T($"Press {Keys.Name(Act.Vehicles)}.") : types[next].Makes.Any(t => !types[t].IsBuilding) ? T("It makes your units.") : T("You need it for tanks."));
     }
 
-    private const double LongBye = 90;
-    private bool _met;
-
     private Vector3 EnemyBase => Battle.GroundOf(Battle.EnemyHome);
 
-    /// <summary>Whether a building of the enemy was ever seen.</summary>
-    private void LookOut(Snapshot now) => _met = _met || Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Team[i] != Sides.Own && now.Kind[i] == Mover.Fixed && now.Place[i].DistanceTo(EnemyBase) < 90);
 
     private static bool Has(Snapshot now, Func<int, bool> wanted) => Enumerable.Range(0, now.Count).Any(i => now.Alive[i] && now.Player[i] == Battle.Player && wanted(now.Type[i]));
 

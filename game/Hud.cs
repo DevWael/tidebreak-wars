@@ -59,6 +59,7 @@ public sealed partial class Hud : Control
         _rested ??= mouse;
         if (mouse != _rested) _touched = true;
         (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden || !_touched ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        if (tip?.Box != _clicked) _clicked = null; else if (_clicked != null) tip = null;
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
@@ -73,6 +74,7 @@ public sealed partial class Hud : Control
     public bool MouseMoves { get; private set; }
     private Vector2? _rested;
     private bool _touched;
+    private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere
     private int _stirred = 3;
     private bool _wasHidden;
 
@@ -84,6 +86,7 @@ public sealed partial class Hud : Control
         for (int n = _parts.Count - 1; n >= 0; n--)
         {
             if (!_parts[n].Covers(press.Position)) continue;
+            if (Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
             _parts[n].Press(press);
             GetViewport().SetInputAsHandled();
             return;

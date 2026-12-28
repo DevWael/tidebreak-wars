@@ -40,9 +40,14 @@ public partial class SelfTest
             main.ShowHome();
             await Frames(5);
             Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && !Find<DayCard>(main).Any() && Fits() && Inside());
-            Check($"nothing is locked or gone, size {size}", new[] { "MATCH SET-UP", "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()));
             Shoot($"first-hour-home-{size}");
         }
+        await Press("MORE");
+        await Frames(4);
+        Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && Find<DayCard>(main).Any());
+        HomeScreen.Forget();
+        main.ShowHome();
+        await Frames(4);
         await Press("PLAY");
         Battle mount = await Begun();
         Check("one click, and the first mission runs on Easy", mount.Match.Setup.Mission == Newcomer.First && mount.Match.Setup.Players[1].Computer == BotLevel.Easy, $"{mount.Match.Setup.Mission}");
@@ -68,11 +73,19 @@ public partial class SelfTest
         int hidden = offers.Count(t => battle.Base.Lack[t] == Lack.NeedsBuilding);
         await Frames(3);
         Check("what cannot be built yet is not in the menu", hidden > 0 && Newcomer.IsEased(battle.Match.Setup), $"{hidden}");
+        Vector2 plant = main.Hud.Part<BuildMenu>().Pictures[battle.Match.Own(Battle.Player, Role.Power)].GetCenter();
+        Input.WarpMouse(Window(plant));
+        await Until(() => main.Hud.TipShown != null, 60);
+        bool card = main.Hud.TipShown != null;
+        await Click(plant, MouseButton.Left);
+        await Frames(2);
+        Check("the card of a picture goes when it is clicked", card && main.Hud.TipShown == null && battle.Base.Jobs.Any(), $"{card} {main.Hud.TipShown != null}");
         battle.SkipTo(2 * 60 * Tide.TicksPerSecond);
         World world = battle.Match.World;
         Check("one light vehicle of the enemy has come to him", battle.Match.Log.Count(l => l.Tick is < 2600 && l.Tick % 200 is >= 100 and < 104 && l.Command is { Kind: OrderKind.Move, Player: 1, Units.Length: 1 }) >= 3, $"{battle.Match.Log.Count}");
         Vector3 enemy = battle.GroundOf(battle.EnemyHome);
         Check("the enemy base is no secret of the map", battle.Match.Setup.MapKnown && enemy.IsFinite() && world.Count > 0);
+        Check("the sea leaves as it begins", battle.Match.Setup.SeaFrom > 0 && new Match(eased).World.Map.Clock.From > 0);
         Newcomer.Pretends = null;
         main.ShowHome();
         await Frames(4);

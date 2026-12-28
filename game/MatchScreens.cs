@@ -184,7 +184,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Calendar, Notes, Film;
+    public event Action? Elsewhere, Again, Harder, Home, Change, Calendar, Notes, Film;
 
     public override void _Ready()
     {
@@ -206,10 +206,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
 
-        // After a win the next level is the better match, after a defeat the same one again. After the first match of a beginner too: again it is a whole one.
+        // After a win the next level is the better match, after a defeat the same one again. After the first one of a beginner it is a new coast on the same level.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, harder = won && battle.CanBeHarder && !Newcomer.IsEased(battle.Match.Setup) && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, first = Newcomer.IsEased(battle.Match.Setup), harder = won && battle.CanBeHarder && !first && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
@@ -217,8 +217,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
-        else if (battle.Together == null) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
-        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
+        else if (battle.Together == null && !first) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder && !(first && won));
+        if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         if (Film != null) Next(T("Film"), () => Film(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
