@@ -123,6 +123,8 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
                 case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
                 case "pause": one.Session.SetPace(one.Session.Percent, true); break;
                 case "loads": one.BuildsFor = 4000; break;
+                case "late": one.TellsLate = true; break;
+                case "jam": one.Jam(6000); break;
                 case "crawl": one.TickTakes = 70; break; // more than a tick lasts at normal speed
                 case "slow": one.MostTicks = 1; break;
                 case "freeze": one.MostTicks = 0; break;

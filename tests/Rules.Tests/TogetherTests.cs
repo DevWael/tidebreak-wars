@@ -200,6 +200,17 @@ public class TogetherTests
         Assert.InRange(lasts, 110, 150); // 90 at normal speed, and 124 is all that he can do
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Nobody_waits_for_a_word_that_waits_for_him(int who)
+    {
+        // He stands still for a moment and is far behind. When he has played all he got, the match has to go on, also when he tells it late.
+        string told = Villages.Play(2, 0, 1000, 9, Map.PracticeEight, new Weather(25, 20, 20, 0), 1, $"100:late={who};200:jam={who}");
+        Assert.StartsWith("ok", told);
+        Assert.InRange(int.Parse(System.Text.RegularExpressions.Regex.Match(told, @", (\d+) s, bytes").Groups[1].Value), 50, 70);
+    }
+
     [Fact]
     public void The_host_has_no_quicker_hands_than_the_others()
     {
