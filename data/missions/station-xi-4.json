@@ -1,0 +1,101 @@
+{
+  "id": "xi4", "campaign": "xi", "number": 4,
+  "title": "Return to Sender",
+  "map": "Salt Coast",
+  "minutes": 15, "sea": "Slow", "seed": 64,
+  "briefing": [
+    {"who": "ten", "text": "Eleven came in a box! On the box stands what it is for!", "mood": "has read something, and is not lying this time"},
+    {"who": "north-korea", "text": "The box is at the Returns Office. The guns there see everything.", "mood": "professional respect"},
+    {"who": "egypt", "text": "In a sandstorm nobody sees anything. Me neither. We go!", "mood": "ties a scarf round his head, delighted"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3},
+    {"side": 0, "country": "north-korea", "colour": 7},
+    {"side": 1, "army": "Nato", "colour": 1},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "home": [1240, 610, 36], "stop-1": [1235, 860, 24], "stop-2": [1155, 1060, 24], "stop-3": [1165, 1260, 24], "stop-4": [1200, 1420, 26],
+    "guns-1": [1262, 745, 22], "guns-2": [1165, 955, 22], "guns-3": [1165, 1160, 22], "guns-4": [1205, 1340, 20], "gate": [1285, 1530, 14], "yard": [1235, 1530, 30],
+    "box-a": [1225, 1500, 9], "box-b": [1240, 1545, 9], "box-c": [1222, 1530, 9],
+    "south": [1330, 1700, 30], "south-west": [1060, 1640, 30], "east": [1400, 1500, 30], "north-east": [1390, 1100, 30], "west": [1000, 1330, 25]
+  },
+  "things": [
+    {"type": "parcel", "at": "box-a"}, {"type": "parcel", "at": "box-b"}, {"type": "parcel", "at": "box-c"}, {"type": "parcel", "on": "box"}
+  ],
+  "units": [
+    {"type": "sun-chariot", "player": 0, "count": [6, 5, 5, 5], "at": "home"},
+    {"type": "mule", "player": 0, "count": [7, 6, 6, 6], "at": "home"},
+    {"type": "lens-tower", "player": 2, "count": [1, 1, 2, 2], "at": "guns-1", "tag": "guns", "blind": true},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 2, 2, 3], "at": "guns-1", "tag": "guns", "blind": true},
+    {"type": "lens-tower", "player": 2, "count": [1, 2, 2, 2], "at": "guns-2", "tag": "guns", "blind": true},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 1, 2, 3], "at": "guns-2", "tag": "guns", "blind": true},
+    {"type": "lens-tower", "player": 2, "count": [1, 2, 2, 2], "at": "guns-3", "tag": "guns", "blind": true},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 1, 2, 3], "at": "guns-3", "tag": "guns", "blind": true},
+    {"type": "lens-tower", "player": 2, "count": [1, 1, 2, 2], "at": "guns-4", "tag": "guns", "blind": true},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 1, 1, 2], "at": "guns-4", "tag": "guns", "blind": true},
+    {"type": "riflemen", "player": 2, "count": [2, 3, 4, 5], "at": "yard"},
+    {"type": "halberd", "player": 2, "count": [0, 1, 2, 2], "at": "yard"}
+  ],
+  "goals": [
+    {"id": "one", "text": "Go when the storm comes", "at": "stop-1", "storm": true},
+    {"id": "two", "text": "Go on in the storm", "at": "stop-2", "storm": true},
+    {"id": "three", "text": "Go on in the storm", "at": "stop-3", "storm": true},
+    {"id": "four", "text": "Go on in the storm", "at": "stop-4", "storm": true},
+    {"id": "in", "text": "Take the yard", "at": "yard"},
+    {"id": "find", "text": "Find the box of Eleven", "at": "parcels"},
+    {"id": "load", "text": "Hold the yard", "at": "yard", "seconds": [290, 260, 220, 180]},
+    {"id": "back", "text": "Bring the box home", "at": "home", "carry": "box", "escort": "box"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "one"}, {"look": "guns-1", "seconds": 12}]},
+    {"id": "wait", "wait": 5, "do": [{"say": "north-korea", "text": "The guns are blind in the storm. When it is over, be behind them.", "mood": "a short lesson, for experts"}]},
+    {"id": "storm", "every": [100, 98, 95, 92], "times": 40, "until": "opened", "do": [{"weather": "Sand", "lasts": [44, 38, 34, 30]}]},
+    {"id": "sing", "when": [{"after": "start", "seconds": 40}], "do": [{"say": "egypt", "text": "Now! I see nothing at all! Wonderful!", "mood": "shouts against the wind"}]},
+    {"id": "at-1", "when": [{"near": "stop-1", "who": "own", "least": 3}], "wait": 2, "do": [{"done": "one"}, {"goal": "two"}]},
+    {"id": "stop", "when": [{"after": "at-1", "seconds": 3}], "do": [{"say": "north-korea", "text": "Good. Now be a stone.", "mood": "this is the highest praise she has"}]},
+    {"id": "at-2", "when": [{"after": "at-1"}, {"near": "stop-2", "who": "own", "least": 3}], "wait": 2, "do": [{"done": "two"}, {"goal": "three"}]},
+    {"id": "stone", "when": [{"after": "at-2", "seconds": 4}], "do": [{"say": "egypt", "text": "I am a stone. I am a stone. Commander, I have sand in my tea.", "mood": "tries very hard to be quiet"}]},
+    {"id": "at-3", "when": [{"after": "at-2"}, {"near": "stop-3", "who": "own", "least": 3}], "wait": 2, "do": [{"done": "three"}, {"goal": "four"}]},
+    {"id": "at-4", "when": [{"after": "at-3"}, {"near": "stop-4", "who": "own", "least": 3}], "wait": 2, "do": [{"done": "four"}, {"goal": "in"}]},
+    {"id": "patrol", "when": [{"after": "at-1", "seconds": 10}], "every": [80, 70, 60, 52], "times": 12, "until": "at-4", "do": [
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "north-east", "order": "Hunt"}}]},
+
+    {"id": "taken", "when": [{"near": "yard", "who": "own", "least": 2}, {"near": "yard", "who": "theirs", "most": 0}], "wait": 2, "do": [
+      {"done": "one"}, {"done": "two"}, {"done": "three"}, {"done": "four"}, {"done": "in"}, {"goal": "find"}, {"say": "ten", "text": "So many boxes! Look for one that is too big!", "mood": "wants to open all of them"}]},
+    {"id": "box-one", "when": [{"after": "taken"}, {"opened": 1}], "do": [{"say": "egypt", "text": "Four hundred left shoes. Somebody is very sad.", "mood": "holds one up"}]},
+    {"id": "box-two", "when": [{"after": "taken"}, {"opened": 2}], "do": [{"say": "north-korea", "text": "Umbrellas. In a desert. Returned.", "mood": "understands the customer"}]},
+    {"id": "opened", "when": [{"after": "taken"}, {"opened": 3}], "do": [{"done": "find"}, {"say": "ten", "text": "Here! Station Eleven. Address: empty. And below, very small: for whoever comes home last.", "mood": "reads slowly, then stops"}]},
+    {"id": "silence", "when": [{"after": "opened", "seconds": 11}], "do": [{"say": "north-korea", "text": "At four in the morning. That is always us.", "mood": "a long pause before it, and quite another voice"}]},
+    {"id": "hers", "when": [{"after": "opened", "seconds": 18}], "do": [
+      {"goal": "load"}, {"join": "guns"}, {"send": {"type": "mole", "player": 0, "count": [5, 4, 4, 4], "at": "yard"}}, {"send": {"type": "turtle", "player": 0, "count": [3, 3, 3, 3], "at": "yard"}}, {"send": {"type": "mule", "player": 0, "count": 3, "at": "yard"}},
+      {"say": "north-korea", "text": "Load the box. My people have the guns. They were under them all day.", "mood": "brisk, to hide something"}]},
+    {"id": "no-storm", "when": [{"after": "hers", "seconds": 9}], "do": [{"say": "egypt", "text": "Under them? All day? Ryu, you could have said!", "mood": "laughs until he coughs sand"}]},
+    {"id": "asked", "when": [{"after": "hers", "seconds": 16}], "do": [{"say": "north-korea", "text": "You looked so happy.", "mood": "deadpan, and it is true"}]},
+    {"id": "chase", "when": [{"after": "hers", "seconds": 5}, {"alive": "theirs", "most": 10}], "every": [56, 50, 50, 48], "times": 20, "until": "home-again", "do": [
+      {"send": {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "south", "order": "Hunt"}},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "east", "order": "Hunt"}},
+      {"send": {"type": "mule", "player": 3, "count": [0, 1, 1, 1], "at": "west", "order": "Hunt"}}]},
+    {"id": "front", "when": [{"after": "loaded", "seconds": 5}], "every": [62, 54, 50, 50], "times": 8, "until": "home-again", "do": [
+      {"send": {"type": "bulwark", "player": 3, "count": [1, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "stop-1"}}]},
+    {"id": "loaded", "when": [{"after": "hers", "seconds": [290, 260, 220, 180]}], "do": [{"done": "load"}, {"goal": "back"}, {"send": {"type": "gold-crawler", "player": 0, "at": "gate", "tag": "box", "name": "The Box"}},
+      {"weather": "Sand", "lasts": 45}]},
+    {"id": "ours-too", "when": [{"after": "loaded", "seconds": 28}], "do": [{"say": "north-korea", "text": "A storm. Now our guns are blind too. That is only fair.", "mood": "appreciates the symmetry"}]},
+    {"id": "copy", "when": [{"after": "loaded", "seconds": 5}, {"alive": "box", "most": 0}], "wait": 6, "every": 25, "times": 6, "until": "home-again", "do": [
+      {"send": {"type": "gold-crawler", "player": 0, "at": "stop-4", "tag": "box", "name": "The Box"}}, {"say": "ten", "text": "The box fell off! Only a corner is bent!", "mood": "blows on it"}]},
+
+    {"id": "home-again", "when": [{"near": "home", "who": "box", "least": 1}], "do": [{"done": "back"}, {"peace": true}, {"say": "egypt", "text": "So it was meant for you. The whole time.", "mood": "quietly, he can do that too"}]},
+    {"id": "out-tonight", "when": [{"after": "home-again", "seconds": 7}], "do": [{"say": "north-korea", "text": "My boats are out tonight. As always.", "mood": "looks at the clock, then at the sea"}]},
+    {"id": "then", "when": [{"after": "home-again", "seconds": 14}], "do": [{"say": "egypt", "text": "Then tonight somebody leaves a light on.", "mood": "is already running"}]},
+    {"id": "won", "when": [{"after": "home-again", "seconds": 21}], "do": [{"end": "won"}]},
+
+    {"id": "help", "when": [{"after": "start", "seconds": 50}, {"alive": "own", "most": 7}, {"not": "at-2"}], "every": 30, "times": 40, "do": [
+      {"send": {"type": "mule", "player": 0, "count": 2, "at": "home"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "home"}}]},
+    {"id": "help-2", "when": [{"after": "at-2"}, {"alive": "own", "most": 8}, {"not": "hers"}], "every": 28, "times": 40, "do": [
+      {"send": {"type": "mule", "player": 0, "count": 2, "at": "stop-2"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "stop-2"}}]},
+    {"id": "help-3", "when": [{"after": "hers"}, {"alive": "own", "most": 14}], "every": [18, 16, 13, 9], "times": 40, "until": "home-again", "do": [
+      {"send": {"type": "mule", "player": 0, "count": 2, "at": "stop-4"}}, {"send": {"type": "turtle", "player": 0, "count": 1, "at": "stop-4"}}]},
+    {"id": "torn", "when": [{"after": "copy", "seconds": 8}, {"alive": "box", "most": 0}], "wait": 40, "until": "home-again", "do": [{"end": "lost", "text": "The box is lost, and nobody can read the label."}]},
+    {"id": "late", "when": [{"after": "start", "seconds": [1800, 1560, 1440, 1320]}], "until": "home-again", "do": [{"end": "lost", "text": "The Returns Office has closed for today."}]}
+  ]
+}

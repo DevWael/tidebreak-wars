@@ -70,7 +70,7 @@ public sealed partial class Match
     /// <summary>The player leads it from now on, and it fights for him.</summary>
     private void Release(MissionUnit unit, int i)
     {
-        (unit.Task, unit.Blind) = (MissionTask.Guard, false);
+        unit.Task = MissionTask.Guard;
         SetStance(i, Stance.Guard);
     }
 
@@ -79,6 +79,10 @@ public sealed partial class Match
         if (deed.Weather is { } kind) World.Sky.Call(kind, World.Tick + MissionDeed.WeatherComes * Tide.TicksPerSecond, deed.Lasts!.Value.At(MissionLevel) * Tide.TicksPerSecond);
         if (deed.Morning) World.Day.Dawn(World.Tick);
         if (deed.Frail != null) foreach (int i in Those(deed.Frail)) mission.Units.Find(u => u.Id == World.IdOf(i))!.Least = 0;
+        if (deed.Safe != null)
+            foreach (int i in Those(deed.Safe).ToArray())
+                if (Map.Between(World.CellOf(i), PlaceOf(deed.At!)) is var far && far <= MissionPlan!.Places[deed.At!][2] * 1000L * (MissionPlan.Places[deed.At!][2] * 1000L)) mission.Units.Find(u => u.Id == World.IdOf(i))!.Least = 100;
+        if (deed.Fights != null) foreach (int i in Those(deed.Fights).ToArray()) SetStance(i, Stance.Guard);
         if (deed.Dark is { } dark) mission.Dark = dark;
         if (deed.Wake != null) foreach (int i in Those(deed.Wake)) if (World.TypeOf(i).IsGiant && IsAsleep(World.GiantOf(i))) World.Rouse(i);
         if (deed.Sleep != null)

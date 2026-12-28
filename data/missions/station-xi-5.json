@@ -1,0 +1,89 @@
+{
+  "id": "xi5", "campaign": "xi", "number": 5,
+  "title": "The Last One Home",
+  "map": "Nile Delta",
+  "minutes": 20, "sea": "Normal", "hour": "Night", "seed": 65, "money": [16000, 13000, 12000, 12000], 
+  "briefing": [
+    {"who": "egypt", "text": "Eleven stands in my harbour. Three hours, and it has not walked away!", "mood": "whispers, so as not to frighten it"},
+    {"who": "north-korea", "text": "Nine of my boats are at sea. It is dark. I do not worry.", "mood": "worries"},
+    {"who": "ten", "text": "The Returns Office has written again! In capital letters!", "mood": "holds the letter far away from itself"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0},
+    {"side": 0, "army": "Nato", "colour": 6},
+    {"side": 0, "country": "north-korea", "colour": 7},
+    {"side": 1, "army": "Nato", "colour": 1},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "lamp": [135, 262, 10], "light": [135, 262, 45], "home": [130, 330, 40], "quay": [203, 195, 34],
+    "sea": [215, 20, 22], "sea-west": [60, 40, 25], "sea-east": [430, 40, 25], "mouth": [200, 110, 20], "beside": [172, 282, 10], "deep": [60, 90, 20],
+    "town": [320, 330, 30], "bridge": [300, 520, 25], "east": [500, 330, 30], "north-east": [400, 170, 25], "south": [130, 520, 25]
+  },
+  "units": [
+    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "least": 50}
+  ],
+  "goals": [
+    {"id": "army", "text": "Build an army", "seconds": 330},
+    {"id": "boats", "text": "Bring the boats home", "at": "quay", "who": "boat", "need": 8},
+    {"id": "fire", "text": "Bring the stove to the light", "at": "lamp", "carry": "stove"},
+    {"id": "office", "text": "Stop the Head Office", "at": "office"},
+    {"id": "wait", "text": "Keep the light on", "at": "light", "seconds": 85}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "army"}]},
+    {"id": "paint", "wait": 6, "do": [{"say": "egypt", "text": "The greatest lighthouse in the world stood here once. Now build, Commander!", "mood": "proud, and in a hurry"}]},
+    {"id": "raid", "when": [{"after": "start", "seconds": [190, 170, 160, 150]}], "every": [80, 68, 58, 50], "times": 60, "until": "office-comes", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "south", "order": "Attack", "to": "home"}},
+      {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "light"}}]},
+
+    {"id": "first", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "boats"}, {"look": "mouth", "seconds": 12}, {"say": "north-korea", "text": "There they are. They see the light. They have never seen one before.", "mood": "proud of them, and hides it badly"}]},
+    {"id": "sail", "when": [{"after": "first", "seconds": 2}], "every": [52, 50, 48, 46], "times": 12, "until": "out-goes", "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "quay"}}]},
+    {"id": "moored", "when": [{"after": "sail"}, {"near": "quay", "who": "boat", "least": 1}], "every": 1, "times": 2000, "until": "out-goes", "do": [{"safe": "boat", "at": "quay"}]},
+    {"id": "wolves", "when": [{"after": "first", "seconds": 15}], "every": [60, 50, 42, 36], "times": 40, "until": "out-goes", "do": [
+      {"send": {"type": "coxswain", "player": 3, "count": [1, 1, 2, 2], "at": "sea-west", "order": "Attack", "to": "mouth"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "quay"}}]},
+
+    {"id": "out-goes", "when": [{"after": "first", "seconds": 30}, {"near": "quay", "who": "boat", "least": 8}], "do": [{"done": "boats"}, {"dark": true}, {"sleep": "eleven"}, {"say": "ten", "text": "Eight! Eight are home! And... oh.", "mood": "in the middle of the cheering it goes dark"}]},
+    {"id": "bulb", "when": [{"after": "out-goes", "seconds": 7}], "do": [{"say": "egypt", "text": "The fire in its lamp is out! It is from 1962!", "mood": "desperate, pats all his pockets for matches"}]},
+    {"id": "one", "when": [{"after": "out-goes", "seconds": 13}], "do": [{"say": "north-korea", "text": "One boat is still outside. I have fire, Commander. I have a stove.", "mood": "calm, because there is no time to be anything else"}]},
+    {"id": "stove", "when": [{"after": "out-goes", "seconds": 16}], "do": [
+      {"send": {"type": "domna", "player": 2, "at": "deep", "tag": "stove", "name": "The Stove", "least": 40}}, {"look": "deep", "seconds": 12}]},
+    {"id": "drive", "when": [{"after": "stove", "seconds": 9}], "do": [{"join": "stove"}, {"goal": "fire"}]},
+    {"id": "greedy", "when": [{"after": "out-goes", "seconds": 20}], "every": [40, 34, 30, 26], "times": 20, "until": "lit", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 2, 2, 3], "at": "south", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mule", "player": 4, "count": [1, 1, 2, 3], "at": "north-east", "order": "Attack", "to": "light"}}]},
+
+    {"id": "lit", "when": [{"after": "drive"}, {"near": "light", "who": "stove", "least": 1}], "wait": 3, "do": [{"done": "fire"}, {"dark": false}, {"wake": "eleven"}, {"join": "eleven"}, {"say": "ten", "text": "It burns! The stove has lit the lamp! They are holding hands!", "mood": "they have no hands, it does not care"}]},
+    {"id": "office-comes", "when": [{"after": "lit", "seconds": 10}], "do": [
+      {"send": {"type": "domna", "player": 4, "at": "east", "tag": "office", "name": "Head Office", "health": [35, 55, 75, 90], "order": "Attack", "to": "light"}},
+      {"send": {"type": "bulwark", "player": 4, "count": [1, 2, 3, 4], "at": "east", "order": "Attack", "to": "light"}},
+      {"look": "east", "seconds": 12}, {"say": "ten", "text": "The Head Office is coming! In person!", "mood": "reads the last line of the letter, and looks up"}]},
+    {"id": "yours", "when": [{"after": "office-comes", "seconds": 7}], "do": [{"goal": "office"}, {"say": "egypt", "text": "You have two giants, Commander. I say no more.", "mood": "says no more, it is very hard"}]},
+
+    {"id": "falls", "when": [{"after": "office-comes", "seconds": 2}, {"alive": "office", "most": 0}], "do": [{"done": "office"}, {"goal": "wait"}, {"order": "eleven", "task": "Move", "to": "lamp"}, {"order": "stove", "task": "Move", "to": "beside"}, {"say": "egypt", "text": "Where is the last boat?", "mood": "suddenly very quiet"}]},
+    {"id": "hers", "when": [{"after": "falls", "seconds": 7}], "do": [{"say": "ten", "text": "It is hers. She always sails last.", "mood": "has only now understood it"}]},
+    {"id": "nobody", "when": [{"after": "falls", "seconds": 14}], "do": [{"say": "egypt", "text": "Nobody touches the switch. Nobody!", "mood": "stands in front of it himself"}]},
+    {"id": "her-boat", "when": [{"after": "falls", "seconds": 50}], "do": [{"send": {"type": "pike", "player": 2, "at": "sea", "tag": "ryu", "name": "The Last Boat", "calm": true, "least": 60, "order": "Move", "to": "quay"}}]},
+    {"id": "last-try", "when": [{"after": "falls", "seconds": 10}], "every": 25, "times": 3, "until": "home-now", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 3], "at": "south", "order": "Attack", "to": "light"}}, {"send": {"type": "mule", "player": 4, "count": [1, 1, 2, 2], "at": "north-east", "order": "Attack", "to": "light"}}]},
+    {"id": "see", "when": [{"after": "her-boat", "seconds": 9}], "do": [{"look": "mouth", "seconds": 14}, {"say": "ten", "text": "There! There! There!", "mood": "forgets all other words"}]},
+
+    {"id": "home-now", "when": [{"after": "see", "seconds": 5}, {"near": "quay", "who": "ryu", "least": 1}], "do": [{"done": "wait"}, {"peace": true}, {"morning": true}, {"say": "north-korea", "text": "We are late. The light was still on.", "mood": "steps ashore, takes off her cap"}]},
+    {"id": "always", "when": [{"after": "home-now", "seconds": 8}], "do": [{"say": "egypt", "text": "It stays on. For whoever comes home last.", "mood": "simple, and he means every word"}]},
+    {"id": "blinks", "when": [{"after": "home-now", "seconds": 16}], "do": [{"say": "eleven", "text": "•••• ––– –– •", "mood": "the same blinking as on the first night"}]},
+    {"id": "book", "when": [{"after": "home-now", "seconds": 22}], "do": [{"say": "ten", "text": "Wait. I looked it up. It never said fire. It is always the same word.", "mood": "small voice, holds a very old book"}]},
+    {"id": "which", "when": [{"after": "home-now", "seconds": 31}], "do": [{"say": "north-korea", "text": "Which word?", "mood": "asks it softly, she knows"}]},
+    {"id": "sits", "when": [{"after": "home-now", "seconds": 35}], "do": [{"dark": false}, {"sleep": "eleven"}]},
+    {"id": "word", "when": [{"after": "home-now", "seconds": 39}], "do": [{"say": "eleven", "text": "Home.", "mood": "a very deep, very soft voice that has never been used. The only word it ever says"}]},
+    {"id": "address", "when": [{"after": "home-now", "seconds": 46}], "do": [{"say": "ten", "text": "Address: Egypt, the harbour. I have filled in the line!", "mood": "writes it down, and one hears the pencil"}]},
+    {"id": "joke", "when": [{"after": "home-now", "seconds": 54}], "do": [{"say": "egypt", "text": "Ryu. Are you crying?", "mood": "is crying himself, as always"}]},
+    {"id": "approved", "when": [{"after": "home-now", "seconds": 60}], "do": [{"say": "north-korea", "text": "Yes. It was approved.", "mood": "perfectly dry, apart from her face"}]},
+    {"id": "won", "when": [{"after": "home-now", "seconds": 68}], "do": [{"end": "won"}]},
+
+    {"id": "dark-now", "when": [{"after": "start", "seconds": 3}, {"alive": "eleven", "most": 0}], "do": [{"end": "lost", "text": "The light is out."}]},
+    {"id": "late", "when": [{"after": "first", "seconds": [960, 840, 780, 720]}, {"not": "out-goes"}], "do": [{"end": "lost", "text": "The boats did not find the harbour."}]},
+    {"id": "too-dark", "when": [{"after": "drive", "seconds": [420, 330, 300, 270]}, {"not": "lit"}], "do": [{"end": "lost", "text": "It stayed dark, and one boat is still outside."}]},
+    {"id": "tired", "when": [{"after": "office-comes", "seconds": [720, 600, 540, 480]}, {"not": "falls"}], "do": [{"end": "lost", "text": "The Head Office has switched off the light."}]}
+  ]
+}
