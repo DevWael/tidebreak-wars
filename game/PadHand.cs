@@ -38,6 +38,7 @@ public sealed partial class PadHand : Node
     public PadWheel? Wheel { get; private set; }
     public Rect2? Ring { get; private set; }
     public (Vector2 Middle, float Radius)? Circle { get; private set; }
+    public bool Rests => Lead?.Film != null; // nothing of it is in a film
     public bool ShowsPointer => InBattle || !_byCross;
 
     private PadHand() { (Name, ProcessMode, ProcessPriority) = ("Controller", ProcessModeEnum.Always, -100); _view = new PadView(this); } // no text. Before the battle, which reads the pointer
@@ -77,6 +78,7 @@ public sealed partial class PadHand : Node
         {
             case InputEventJoypadButton button:
                 GetViewport().SetInputAsHandled(); // Godot would move a focus of its own with it
+                if (Lead?.Film is { } film) { if (button.Pressed && !_away) film.Leave(); break; } // as every key does
                 if ((int)button.ButtonIndex is var index && index is >= 0 and < Pad.LeftTrigger && !_away) Note(index, button.Pressed, button.Device);
                 break;
             case InputEventJoypadMotion motion:

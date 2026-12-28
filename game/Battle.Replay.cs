@@ -39,7 +39,7 @@ public partial class Battle
     private void KeepToTheReplay()
     {
         Now.Events.RemoveAll(e => IsPrivate(e.Kind));
-        if (AtEnd && !Frozen) (Frozen, _settles) = (true, 8);
+        if (AtEnd && !Filmed && !Frozen) (Frozen, _settles) = (true, 8);
     }
 
     /// <summary>The mouse only moves the view.</summary>
@@ -66,6 +66,11 @@ public partial class Battle
         catch (AggregateException) { return null; }
         if (_replayTaken == Match.World.Tick) return null;
         _replayTaken = Match.World.Tick;
+        return Taped();
+    }
+
+    private (ReplayHead Head, Tape Tape) Taped()
+    {
         ReplayResult result = Match.Winner >= 0 ? Match.Winner == Side ? ReplayResult.Won : ReplayResult.Lost
             : Match.IsOut(Side) ? ReplayResult.Lost : Match.Survival is { Won: true } ? ReplayResult.Won : ReplayResult.Left;
         return (ReplayHead.Of(Match, Player, result) with { Match = Id }, Tape.Of(Match, Chronicle));
@@ -98,13 +103,13 @@ public partial class Battle
     }
 
     /// <summary>Hands the ground on to the battle that comes after a jump, without tracks. Not when a house has fallen: it may stand there again.</summary>
-    internal void LeaveGround()
+    internal void LeaveGround(Showing? to = null)
     {
         if (_houseFell.Contains(true)) return;
         RemoveChild(_terrain);
         _terrain.Trails.Clear();
         _terrain.Scenery?.StandUp();
-        Replay!.KeepGround(_terrain);
+        (to ?? Replay!).KeepGround(_terrain);
     }
 
     /// <summary>After a jump: the view, the speed and the rest are as they were.</summary>
