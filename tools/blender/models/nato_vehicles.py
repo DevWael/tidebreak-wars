@@ -196,7 +196,7 @@ def chameleon():
     m = Forge(1024, 101)
     m.lighter = True
     for _ in m.both("side"):
-        running_gear(m, 1.72, [2.62, 1.57, 0.52, -0.52, -1.57, -2.62], 0.38, 0.80, (3.60, 0.76), (-3.52, 0.74), 0.38, dark=True)
+        running_gear(m, 1.72, [2.62, 1.57, 0.52, -0.52, -1.57, -2.62], 0.38, 0.80, (3.60, 0.76), (-3.52, 0.74), 0.38)
         # Four scales lie over each track, each one on the one behind it. Each ends in a point.
         for n, (z, paint) in enumerate(((2.35, "enamel"), (0.80, "team"), (-0.75, "team"), (-2.30, "enamel"))):
             slope = lambda x, y_: 1.60 - 0.36 * (x - 1.2) + 0.10 * (y_ - z)
@@ -411,7 +411,7 @@ def base_carrier():
     m = Forge(1536, 151)
     m.lighter = True
     for _ in m.both("side"):
-        running_gear(m, 2.55, [4.65, 3.10, 1.55, 0.0, -1.55, -3.10, -4.65], 0.56, 1.36, (5.85, 1.06), (-5.85, 1.02), 0.52, dark=True)
+        running_gear(m, 2.55, [4.65, 3.10, 1.55, 0.0, -1.55, -3.10, -4.65], 0.56, 1.36, (5.85, 1.06), (-5.85, 1.02), 0.52)
         # Skirts: five heavy plates, two of them in the colour of the side.
         for n, (z, long) in enumerate(((5.05, 2.2), (2.72, 2.3), (0.36, 2.3), (-2.0, 2.3), (-4.45, 2.4))):
             a, b, y = z + long / 2, z - long / 2, 1.02 if n % 2 else 0.90
