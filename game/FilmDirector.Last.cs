@@ -52,19 +52,19 @@ public sealed partial class FilmDirector
         }
     }
 
-    /// <summary>Low over the water, outside of the ring that ships sail around a flag: they pass before it.</summary>
+    /// <summary>Low over the water, inside the ring that ships sail around a flag: it stands large in front, and they pass behind it.</summary>
     /// <param name="ring">How far they are from it, in m.</param>
     /// <param name="side">Where they are, when it is not a whole ring.</param>
     public FilmShot? Ring(Vector3 foot, float tall, double seconds, float ring, Vector3? side)
     {
         Vector3 look = foot + Vector3.Up * tall * 0.36f;
-        Try[] all = [.. Around(ShotKind.Orbit, look, 13, [-2.6f, -1.2f, 0.5f, 3], [ring + 19, ring + 25, ring + 33], 1, 0.97f, (43, 41), 12, 1)];
+        Try[] all = [.. Around(ShotKind.Orbit, look, 13, [-8, -5, -2, 2], [Math.Min(27, ring - 14), Math.Min(32, ring - 11)], 1, 0.96f, (48, 46), 12, 1)];
         for (int n = 0; n < all.Length; n++)
         {
             float round = (all[n].Round.Item1 + all[n].Round.Item2) / 2;
             var from = new Vector3(Mathf.Sin(round), 0, Mathf.Cos(round));
             Vector3 eye = look + from * all[n].Far.Item1;
-            all[n] = all[n] with { Wish = (set.TopAt(eye.X, eye.Z) <= set.Level + 0.05f ? 1.25f : 0.8f) * (side is { } way ? 1 + 0.6f * from.Dot(way) : 1) };
+            all[n] = all[n] with { Wish = (set.TopAt(eye.X, eye.Z) <= set.Level + 0.05f ? 1.25f : 0.8f) * (side is { } way ? 1 - 0.6f * from.Dot(way) : 1) };
         }
         return Take(all, seconds);
     }

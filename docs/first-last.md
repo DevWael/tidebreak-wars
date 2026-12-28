@@ -27,7 +27,7 @@ Where no building falls (vents, the harbour, a mission) the first part is left o
 
 Two kinds of match have an end of their own when they are won (`game/Battle.Endings.cs`), and so does a region of the coast:
 
-- **King of the harbour.** The flag is on the quay. Up to eight ships sail slowly in a ring around it and sound their horns one after the other, and the camera lies low over the water outside of the ring. Only ships that float at that moment: one that lies on the flats stays there. Where the water is no whole ring they sail in line along as much of it as there is. When no ship floats, the vehicles near the quay sound their own horns.
+- **King of the harbour.** The flag is on the quay. Up to eight ships sail slowly in a ring around it and sound their horns one after the other, and the camera lies low over the water inside the ring, so they pass behind the flag and never before it. Only ships that float at that moment: one that lies on the flats stays there. Where the water is no whole ring they sail in line along as much of it as there is. When no ship floats, the vehicles near the quay sound their own horns.
 - **Survival.** The flag is beside the own base, with the soldiers. It was a long night, whatever the hour of the match was, and now it gets light. What is left of the last wave turns round and leaves.
 - **The war for the coast.** When the player takes a region his flag goes up on the map, and a ship before that coast greets it with one horn.
 

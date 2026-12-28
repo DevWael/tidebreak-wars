@@ -20,7 +20,7 @@ public partial class Battle
     }
 
     private const int MostInRing = 8, Around = 96;   // ships, and the places of a ring that are looked at
-    private const float Apart = 25, Cruises = 4.6f, Keel = 1.5f; // m between two, m a second, and m of water under a ship
+    private const float Cruises = 4.6f, Keel = 1.5f; // m a second, and m of water under a ship
 
     /// <summary>Whether a ship has water under it now, and does not lie on the flats.</summary>
     private bool HasWater(int slot) => Now.Kind[slot] == Mover.Ship && WaterLevel - HeightAt(Now.Place[slot].X, Now.Place[slot].Z) > 0.8f;
@@ -30,6 +30,8 @@ public partial class Battle
     {
         int[] ships = [.. NearOf(side, middle, 330).Where(i => HasWater(i) && Match.World.Types[Now.Type[i]] is { IsGiant: false, Role: not Role.Submarine }).OrderBy(i => Now.Place[i].DistanceTo(middle)).Take(MostInRing)];
         if (ships.Length == 0) return null;
+        // From the middle of one to that of the next: the longest of them and some water.
+        float apart = ships.Max(i => UnitModels.LengthOf(Match.World.Types[Now.Type[i]])) + 14;
         // Everything else that stands or floats near there stays where it is.
         (Vector3 Place, float Reach)[] others = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] != Mover.Air && Now.Within[i] < 0 && !ships.Contains(i) && Now.Place[i].DistanceTo(middle) < 120).Select(i => (Now.Place[i], Match.World.Types[Now.Type[i]].Reach / 1000f + 5))];
         Parading? best = null;
@@ -46,10 +48,10 @@ public partial class Battle
                 if (length > most) (first, most) = (n, length);
             }
             float turn = most * Mathf.Tau / Around, long_ = turn * reach;
-            int count = Math.Min(ships.Length, most == Around ? (int)(long_ / Apart) : (int)((long_ - 30) / Apart) + 1);
+            int count = Math.Min(ships.Length, most == Around ? (int)(long_ / apart) : (int)((long_ - 30) / apart) + 1);
             if (long_ < 75 || count < 1) continue;
-            float between = most == Around ? long_ / count : Apart;
-            if (best == null || most == Around && !best.Whole || !best.Whole && turn > best.Turn + 0.3f) best = new Parading(middle, reach, first * Mathf.Tau / Around, turn, most == Around && between > 44 ? 44 : between, long_ - between * (count - 1), ships[..count]);
+            float between = most == Around ? long_ / count : apart;
+            if (best == null || most == Around && !best.Whole || !best.Whole && turn > best.Turn + 0.3f) best = new Parading(middle, reach, first * Mathf.Tau / Around, turn, Math.Min(between, apart + 12), long_ - between * (count - 1), ships[..count]);
             if (best.Whole) break;
         }
         return best;
