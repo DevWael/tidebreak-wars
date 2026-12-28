@@ -114,7 +114,7 @@ public partial class Effects
         bool covers = kind is Kind.Smoke or Kind.Spray or Kind.Ribbon or Kind.Chip;
         // The Effects setting leaves out smoke, spray and sparks, but never the flashes and tracers that tell who shoots.
         if ((covers || kind == Kind.Spark) && _random.NextSingle() > Share[Video.Get(Setting.Effects)]) return;
-        if (kind == Kind.Tracer && grow < 0) kind = Kind.Beam;
+        if (kind == Kind.Tracer && grow < 0) (kind, grow) = (Kind.Beam, 0); // a line that is there at once
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
         if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
