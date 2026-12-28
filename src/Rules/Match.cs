@@ -73,6 +73,7 @@ public sealed partial class Match
         LayLandmarks();
         LayGold();
         LayHarbour();
+        WakeLand();
         int drawn = World.Random(setup.Players.Length);
         _first = setup.First ?? drawn;
         if (setup.Survival) StartSurvival();
@@ -117,6 +118,7 @@ public sealed partial class Match
         RunSurvival();
         RunMission();
         RunPowers();
+        RunWild();
         World.Step();
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
@@ -173,6 +175,7 @@ public sealed partial class Match
         AddBoons(ref hash);
         AddHarbour(ref hash);
         AddGiants(ref hash);
+        AddWild(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);
