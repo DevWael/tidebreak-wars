@@ -32,7 +32,7 @@ public sealed partial class Builder
     {
         MatchSetup setup = _match.Setup;
         if (Studies != null) _about = Studies(_match, _player);
-        else if (Memory.IsFor(setup) && Array.FindIndex(setup.Players, p => p.Computer == null) is var person && setup.Players[person].Side != _side) _about = person;
+        else if (Recall.IsFor(setup) && Array.FindIndex(setup.Players, p => p.Computer == null) is var person && setup.Players[person].Side != _side) _about = person;
         if (_about >= 0) (_notedDoor, _notedMet, _notedOut) = (new int[_world.X.Length], new int[_world.X.Length], new int[_world.X.Length]);
         if (setup.Players[_player].Memory is not { } memory) return;
         Preparation ways = Preparation.Of(setup.Players[_player].Country);
@@ -100,12 +100,13 @@ public sealed partial class Builder
         if (_lean.Length == 0) return;
         Expect(Habit.Air, t => t.Mover == Mover.Air);
         Expect(Habit.Sea, t => t.Mover == Mover.Ship);
+        Expect(Habit.Walls, t => IsDefence(t) && t.Damage > 0);
 
         void Expect(Habit habit, Func<UnitType, bool> kind)
         {
             int worth = Expected * Lean(habit) / 100;
             if (worth < 100) return;
-            UnitType[] types = [.. _world.Types.All.Where(t => t.Tab != Tab.None && !t.IsBuilding && t.Damage > 0 && !t.IsGiant && kind(t) && CouldMeet(t))];
+            UnitType[] types = [.. _world.Types.All.Where(t => t.Tab != Tab.None && t.Damage > 0 && !t.IsGiant && kind(t) && CouldMeet(t))];
             foreach (UnitType type in types) _expects[type.Index] += worth / types.Length;
             if (habit == Habit.Air) _aloft += worth;
         }
@@ -116,4 +117,17 @@ public sealed partial class Builder
 
     /// <summary>Guns that it wants at the door before a rush.</summary>
     private int GunsAhead => Counts(Habit.Rush) && _world.Tick < 9 * Minute ? Counts(Habit.Rush, 75) ? 2 : 1 : 0;
+
+    /// <summary>What it plans before the match begins: a yard early against a fleet.</summary>
+    private void PlanAhead()
+    {
+        if (!Counts(Habit.Sea) || _level == BotLevel.Easy || Sea == SeaWorth.None) return;
+        int yard = Array.IndexOf(_plan, _yard), to = Array.IndexOf(_plan, _hangar) + 2;
+        if (yard <= to) return;
+        for (int n = yard; n > to; n--) _plan[n] = _plan[n - 1];
+        _plan[to] = _yard;
+    }
+
+    /// <summary>What it likes more than usual now, in percent: long guns against somebody who sits behind walls.</summary>
+    private int LikesNow(UnitType type) => type.Range >= 74_000 && type.Mover != Mover.Air && !type.IsBuilding ? 100 + Lean(Habit.Walls) / 2 : 100;
 }

@@ -105,8 +105,9 @@ public sealed partial class Builder
         (_gathers, _wing) = (new bool[slots], new int[slots]);
         _arsenal = [.. match.Offers(player, _command).Where(t => IsDefence(types[t]))];
         _ = (match.BasePlaces, match.DryGround);
-        PlanYard();
         Remember();
+        PlanYard();
+        PlanAhead();
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
         _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
@@ -372,7 +373,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Whether the army is large enough for what it has to guard.</summary>
-    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor));
+    private bool Guarding => Strength(_mine) >= Math.Min(30, 1 + _habits.Guards * Count(_extractor) * (100 - Lean(Habit.Walls) / 3) / 100);
 
     private void OrderUnits()
     {
@@ -497,7 +498,7 @@ public sealed partial class Builder
     }
 
     /// <summary>How much this commander likes a type, in percent, for the whole match: of several that are about equally good each commander has his own, so all of them are met.</summary>
-    private int Liking(int type) => (88 + Whim(type + 10_000) / 5) * _character.Likes(_world.Types[type]) / 100;
+    private int Liking(int type) => (88 + Whim(type + 10_000) / 5) * _character.Likes(_world.Types[type]) / 100 * LikesNow(_world.Types[type]) / 100;
 
     /// <summary>
     /// How well a type does for its money against what is expected, from 0 to 1000: for each enemy type the share of the
