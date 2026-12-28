@@ -48,6 +48,7 @@ public partial class Screens(Main main, string folder) : Node
         {
             if (!Wants(name)) continue;
             main.Preview(name);
+            for (int n = 0; n < 3000 && name.EndsWith("-coast") && !CoastWork.IsReady(MatchChoice.Map); n++) { await Frames(1); await Task.Delay(10); } // no text
             await Mouse(1900, 1060);
             await Save(name, 6);
         }
