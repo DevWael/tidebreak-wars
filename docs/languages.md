@@ -142,6 +142,11 @@ They are a story, so they are written anew in each language and not translated. 
 - **"Go away"** (Trial Day) is said again in Hide and Seek, word for word. **"It begins with an S"** names the first letter of the word for "sorry" of that language, which Gleb says right after it: change both together.
 - **"Exact change, please"** is what the old machine says in The Toll, and once more in its sleep.
 
+- **Station Eleven** has one word, "Home", and Ten takes it for "good evening" or "fire". In Japanese the word is おかえり, what one says to somebody who comes home, because 家 would only be a building. In short it is "Eleven": la Once, On Bir, 十一号, 第十一, 11호.
+- **Ryu** says little and keeps her distance: usted, vous, вы, です, 합니다. Hatem and Ten say "tú", "du", "tu", "ты" to her. **"It was approved"** is her old joke from `data/commanders/lines.csv`. She says it twice in Station Eleven, and the words must stay the same.
+- **The label** on the box, "for whoever comes home last", comes back at the end of the last mission and in its title. It must not tell that it is a woman.
+- **The stove** is one that heats a room, not one for cooking: Ofen, poêle, печка, 난로. Only Portuguese says fogão, because estufa is a greenhouse there.
+
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
 
 ## The controller
