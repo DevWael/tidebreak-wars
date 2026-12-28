@@ -309,7 +309,7 @@ public class BoonTests
     [InlineData(BotLevel.Admiral)]
     public void Computers_choose_and_use_them_and_the_match_can_be_played_again_and_saved(BotLevel level)
     {
-        Match match = new(Today.Bases(7, level, level) with { Boons = true });
+        Match match = new(Today.Bases(9, level, level) with { Boons = true });
         MatchState state = MatchState.Begin(match);
         int uses = 0;
         match.World.KeepEvents = true;
