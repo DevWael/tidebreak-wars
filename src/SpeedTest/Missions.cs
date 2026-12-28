@@ -30,6 +30,7 @@ internal static class Missions
         world.KeepEvents = true;
         string Now() => $"{world.Tick / 1200}:{world.Tick / 20 % 60:00} {world.Map.Clock.Phase(world.Tick)}";
         string Armies() => string.Join("  ", Enumerable.Range(0, match.Players.Length).Select(p => $"{p}: {match.ArmySize(p)}"));
+        string Giants() => string.Concat(world.Giants.Select(g => world.SlotOf(g.Unit)).Where(i => i >= 0).Select(i => $"  {world.TypeOf(i).Id} of {world.Player[i]} at {world.X[i] / 1000},{world.Y[i] / 1000} {world.Health[i] / world.TypeOf(i).Health}%"));
         long worst = 0, all = 0;
         while (match.Winner < 0 && world.Tick < 60 * 1200)
         {
@@ -46,7 +47,7 @@ internal static class Missions
             if (trace && world.Tick % 200 == 0)
                 Console.WriteLine($"    {Now()} mines {world.Mines.Count(m => m.IsKnownTo(0))}/{world.Mines.Count}  " + string.Join("  ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && !world.IsAboard(i) && world.Kind[i] != Mover.Fixed)
                     .GroupBy(i => (Player: world.Player[i], world.TypeOf(i).Id)).Select(g => $"{g.Key.Player} {g.Key.Id} " + string.Join(" ", g.Select(i => $"{world.X[i] / 1000},{world.Y[i] / 1000}" + (world.TypeOf(i).Seats > 0 ? $"({world.PassengersOf(i).Count})" : ""))))));
-            if (story && world.Tick % 1200 == 0) Console.WriteLine($"  {Now()}  [{Armies()}] money {match.Players[0].Money}");
+            if (story && world.Tick % 600 == 0) Console.WriteLine($"  {Now()}  [{Armies()}] money {match.Players[0].Money}{Giants()}");
         }
         double ms = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         Console.WriteLine($"{plan.Title}, {level}, skill {skill}: {(match.Winner == 0 ? "won" : match.Winner < 0 ? "NOT OVER" : $"lost: {(match.Mission!.LostBy >= 0 ? plan.Events[match.Mission.LostBy].Id : "nobody left")}")} after {Now()}  lost {world.LostInBattle[0]} and {world.LostInBattle[1]}, sea {world.LostToWater[0]} and {world.LostToWater[1]}, tick {all * ms / Math.Max(1, world.Tick):F2} ms, worst {worst * ms:F0}");

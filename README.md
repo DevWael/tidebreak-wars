@@ -43,9 +43,11 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Trees, bushes and grass](docs/nature.md) | What grows on which map, how it is drawn, and how to add a plant |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
+| [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
+| [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
@@ -212,7 +214,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 
 `tools/sounds/install.sh` gives all finished sounds the same loudness and copies them into the game. How loud each one plays is set in one table, `game/SoundTable.cs`, with what gives way when too much happens at once. New files are found by their names: see [docs/sound.md](docs/sound.md). To measure the whole mix, record a match with `godot --path game --fixed-fps 10 --write-movie match.avi -- --reel=120` and run `tools/sounds/mix.py` on its sound.
 
-`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules, run `crowd 300 8 1` and copy the new fingerprint into `Expected` in `game/SpeedTest.cs`.
+`bots` also prints one fingerprint for all its matches: it stays the same as long as a change alters nothing in the game. If you change the rules on purpose, a rules test (`tools/rules_test.sh Crowd`) tells the new number for `Crowd.Expected`, with which the speed test of the game compares.
 
 ### Graphics and speed
 
@@ -227,9 +229,9 @@ The 3D picture has a fixed number of points, whatever the screen has, and is enl
 
 Each part can also be set on its own in Settings. `game/Video.cs` lists all settings, their texts and presets.
 
-The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. If the frame rate stays under 58 (or under 87% of a slower screen), the game works out what the computer can draw in time, goes there and says so when it reaches a lower preset. When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. When the graphics card or the processor is nearly too slow, the game takes away a little of what nobody misses, and only what helps the slow one. If the frame rate still stays under 58 (or under 87% of a slower screen), more goes, and the game says so when one can see it: [the order](docs/speed.md#what-a-slow-computer-loses). When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
 
-"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, plays a battle on every map, and measures what each part of the picture costs. It takes about three minutes, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
+"Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, looks at every picture of a battle, and measures what each part of the picture costs. It takes one minute, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
 
 On a Mac with a Retina screen Godot counts real pixels, so a full-screen window on a 16-inch MacBook Pro is about 3456 x 2160.
 

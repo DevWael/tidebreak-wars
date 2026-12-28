@@ -20,8 +20,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     /// <summary>A plate over a place: a sign, a few words, and a bar that says how far something has come.</summary>
     private void Banner(Vector3 place, string icon, string text, Color colour, bool steady, float part)
     {
-        if (Battle.Camera.IsPositionBehind(place)) return;
-        Vector2 at = Battle.Camera.UnprojectPosition(place);
+        if (!Hud.Sight.See(place, out Vector2 at)) return;
         if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
         float wide = Wide(text, 16, Strong) + 34;
         var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
@@ -67,12 +66,12 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     {
         if (Battle.Base == null) return;
         float edge = Hud.MapFrame.Position.X;
+        Vector2 all = Size;
         var rows = new List<(float Y, int Type, float Health, int Count)>();
         foreach (int i in Battle.Selected)
         {
-            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || Battle.Camera.IsPositionBehind(Battle.PlaceOf(i))) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(Battle.PlaceOf(i));
-            if (at.X < edge - 16 || at.X > Size.X || at.Y < 0 || at.Y > Size.Y || !Hud.IsUnderPanel(new Rect2(at - Vector2.One * 6, Vector2.One * 12))) continue;
+            if (!now.Alive[i] || now.Kind[i] == Mover.Fixed || !Hud.Sight.See(Battle.PlaceOf(i), out Vector2 at)) continue;
+            if (at.X < edge - 16 || at.X > all.X || at.Y < 0 || at.Y > all.Y || !Hud.IsUnderPanel(new Rect2(at - Vector2.One * 6, Vector2.One * 12))) continue;
             int near = rows.FindIndex(r => r.Type == now.Type[i] && Math.Abs(r.Y - at.Y) < 80);
             if (near < 0) { rows.Add((at.Y, now.Type[i], now.Health[i], 1)); continue; }
             rows[near] = ((rows[near].Y * rows[near].Count + at.Y) / (rows[near].Count + 1), rows[near].Type, rows[near].Health + now.Health[i], rows[near].Count + 1);
@@ -92,6 +91,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
+        Vector2 all = Size;
         _boxes.Clear();
         _taken.Clear();
         _squads.Clear();
@@ -114,9 +114,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
-            if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place);
-            if (at.X < -60 || at.Y < -20 || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
+            if (!Hud.Sight.See(place, out Vector2 at)) continue;
+            if (at.X < -60 || at.Y < -20 || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
@@ -169,9 +168,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         void NoteSquad(int i, int player)
         {
             Vector3 over = Battle.PlaceOf(i) + Vector3.Up * 5.5f;
-            if (Battle.Camera.IsPositionBehind(over)) return;
-            Vector2 at = Battle.Camera.UnprojectPosition(over);
-            if (!new Rect2(Vector2.Zero, Size).HasPoint(at)) return;
+            if (!Hud.Sight.See(over, out Vector2 at)) return;
+            if (!new Rect2(Vector2.Zero, all).HasPoint(at)) return;
             string sign = SignOf(Battle.Match.World.Types[now.Type[i]]);
             int near = _squads.FindIndex(s => s.Player == player && s.Sign == sign && s.At.DistanceTo(at) < 52);
             if (near < 0) { _squads.Add((at, player, sign, now.Health[i], 1)); return; }

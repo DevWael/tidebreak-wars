@@ -7,9 +7,30 @@ namespace TidebreakWars.Game;
 /// <summary>The machines of the missions: they speak like commanders and have no country.</summary>
 public static class Machines
 {
-    private static readonly Commander Nine = new("nine", N("Station Nine"), false, ""), Ten = new("ten", N("Station Ten"), false, ""); // no text
-    public static Commander Of(string who) => who == Ten.Country ? Ten : Nine;
+    private static readonly Commander Nine = new("nine", N("Station Nine"), false, ""), Ten = new("ten", N("Station Ten"), false, ""), Eleven = new("eleven", N("Station Eleven"), false, ""); // no text
+    /// <summary>The word that Station Eleven blinks, in the signs of the ships: short is 1, long is 3.</summary>
+    private static readonly int[][] Letters = [[1, 1, 1, 1], [3, 3, 3], [3, 3], [1]];
+    private const float Beat = 0.17f;
+    public static Commander Of(string who) => who == Ten.Country ? Ten : who == Eleven.Country ? Eleven : Nine;
     public static bool IsYoung(Commander who) => who.Country == Ten.Country;
+    public static bool IsLight(Commander who) => who.Country == Eleven.Country;
+
+    /// <summary>Whether its light is on, so many seconds after it began to blink.</summary>
+    public static bool Blinks(double since)
+    {
+        double at = since / Beat - 2;
+        foreach (int[] letter in Letters)
+        {
+            foreach (int sign in letter)
+            {
+                if (at < 0) return false;
+                if (at < sign) return true;
+                at -= sign + 1;
+            }
+            at -= 2;
+        }
+        return at >= 2;
+    }
 }
 
 /// <summary>A wooden crate from 1962 with two steel straps. It lies on the ground or on a truck, and when it is opened its lid leans against it.</summary>

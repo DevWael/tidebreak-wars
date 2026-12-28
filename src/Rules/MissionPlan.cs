@@ -38,10 +38,15 @@ public sealed record MissionLine(string Who, string Text, string Mood = "");
 /// <param name="Legs">A building that stands in the sea.</param>
 /// <param name="Health">In percent.</param>
 /// <param name="Name">What they are called in this mission, when that is not the name of their type. It counts for all with the same tag.</param>
-public sealed record MissionGroup(string Type, int Player, string At, ByLevel? Count = null, string Tag = "", MissionTask Order = MissionTask.Guard, string? To = null, bool Legs = false, ByLevel? Health = null, string? Name = null);
+/// <param name="Asleep">A giant that sits there until somebody wakes it.</param>
+/// <param name="Calm">They shoot at nobody.</param>
+/// <param name="Least">They never have less than so many percent of their health: the story still needs them.</param>
+/// <param name="Blind">They do not shoot while the weather is bad.</param>
+public sealed record MissionGroup(string Type, int Player, string At, ByLevel? Count = null, string Tag = "", MissionTask Order = MissionTask.Guard, string? To = null, bool Legs = false, ByLevel? Health = null, string? Name = null,
+    bool Asleep = false, bool Calm = false, int Least = 0, bool Blind = false);
 
-/// <summary>Guard: stay. Move: go there and fight only on the way when shot at. Attack: go there, fight all on the way, and then hunt. Hold: the same, but stay there. Hunt: go for the nearest enemy, again and again. Inside: soldiers go into the house or wall nearest to To.</summary>
-public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside }
+/// <summary>Guard: stay. Move: go there and fight only on the way when shot at. Attack: go there, fight all on the way, and then hunt. Hold: the same, but stay there. Hunt: go for the nearest enemy, again and again. Inside: soldiers go into the house or wall nearest to To. Stand: stop where they are. Lamps: go to the last lamp in the list of things that burns.</summary>
+public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside, Stand, Lamps }
 
 /// <summary>What the player has to do now. There is one on the screen at a time.</summary>
 /// <param name="Text">A few words.</param>
@@ -53,10 +58,14 @@ public enum MissionTask : byte { Guard, Move, Attack, Hold, Hunt, Inside }
 /// <param name="By">The tag of the transports that bring the army there, also only for the pilot. They go to Dock.</param>
 /// <param name="Stay">A place that the pilot does not leave: a third of the army stays there.</param>
 /// <param name="Hidden">The mark is only shown after so many seconds: the player has to look for the place.</param>
-public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null, string? By = null, string? Dock = null, string? Stay = null, ByLevel? Hidden = null);
+/// <param name="Who">The goal shows how many with this tag are at At, and Need how many it wants there.</param>
+/// <param name="Storm">Only for the pilot: it goes on only while the weather is bad.</param>
+/// <param name="Escort">Only for the pilot: most of the army stays with whoever has this tag, and only a few go to the mark.</param>
+public sealed record MissionGoal(string Id, string Text, string? At = null, ByLevel? Money = null, TidePhase? Until = null, ByLevel? Seconds = null, string? Carry = null, string? By = null, string? Dock = null, string? Stay = null, ByLevel? Hidden = null,
+    string? Who = null, ByLevel? Need = null, bool Storm = false, string? Escort = null);
 
 /// <summary>Something that has to be so. One question for each entry: the first of Near, Alive, Vent, Place, Tide, Money, After, Not that is there says which.</summary>
-/// <param name="Near">So many of Who are within a place.</param>
+/// <param name="Near">So many of Who are within a place, or within Reach m of the first one who has this tag.</param>
 /// <param name="Alive">So many of these are there: a tag, or as Who.</param>
 /// <param name="Who">"own", "ours" (with allies), "theirs", or a tag.</param>
 /// <param name="Type">Only units or buildings of this type.</param>
@@ -67,7 +76,7 @@ public sealed record MissionGoal(string Id, string Text, string? At = null, ByLe
 /// <param name="Not">An event has not happened.</param>
 /// <param name="Opened">So many parcels are open.</param>
 public sealed record MissionQuestion(string? Near = null, string? Alive = null, string Who = "own", string? Type = null, int? Least = null, int? Most = null, string? Vent = null, string? Place = null, int Side = 0,
-    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null);
+    TidePhase? Tide = null, ByLevel? Money = null, string? After = null, string? Not = null, ByLevel? Seconds = null, int? Opened = null, int Reach = 0);
 
 /// <summary>Something that happens. One thing for each entry.</summary>
 /// <param name="Say">Who speaks: Text are his words, Mood how he says them.</param>
@@ -86,9 +95,22 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Take">The place to capture nearest to a place belongs to Player.</param>
 /// <param name="Peace">The enemies of the mission stop, and nobody can lose any more: before the last words.</param>
 /// <param name="Gone">Whoever has this tag is not there any more.</param>
+/// <param name="Weather">It comes in WeatherComes seconds and lasts for Lasts.</param>
+/// <param name="Wake">A giant that sleeps stands up.</param>
+/// <param name="Sleep">A giant sits down and does nothing any more.</param>
+/// <param name="Dark">The light of the giants that sleep is out, or it shines again.</param>
+/// <param name="Morning">The night ends.</param>
+/// <param name="Frail">Whoever had a Least can be lost from now on.</param>
+/// <param name="Safe">Nobody can harm those of this tag any more who are at At.</param>
+/// <param name="Fights">Whoever was Calm shoots from now on.</param>
 /// <param name="End">"won", or "lost" with Text for why.</param>
 public sealed record MissionDeed(string? Say = null, string? Text = null, string Mood = "", string? Goal = null, string? Done = null, MissionGroup? Send = null, string? Order = null, MissionTask Task = MissionTask.Attack, string? To = null,
-    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, string? Gone = null);
+    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, string? Gone = null,
+    WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null)
+{
+    /// <summary>Seconds from the order to the first gust: so long the sign beside the clock says it.</summary>
+    public const int WeatherComes = 30;
+}
 
 /// <summary>Something that happens once all of When is so, and Wait seconds later.</summary>
 /// <param name="Every">It happens again after so many seconds, as often as When is so.</param>
@@ -97,16 +119,16 @@ public sealed record MissionDeed(string? Say = null, string? Text = null, string
 public sealed record MissionEvent(string Id, MissionDeed[] Do, MissionQuestion[]? When = null, ByLevel? Wait = null, ByLevel? Every = null, int Times = 1, string? Until = null);
 
 /// <summary>A building of the story that only stands there: nobody shoots at it, and nobody drives through it.</summary>
-/// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried, or "lever": while one of the player's stands beside it the sea moves, and otherwise it stands still.</param>
+/// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried, or "lever": while one of the player's stands beside it the sea moves, and otherwise it stands still, or "lamp": it burns while somebody stands beside it.</param>
 /// <param name="Then">After this event it wears the colour of the player. A lever moves the sea by itself from then on.</param>
 /// <param name="On">The tag of who carries the parcel.</param>
 public sealed record MissionThing(string Type, string? At = null, int Player = 0, string? Then = null, string? On = null)
 {
     /// <summary>A crate on the ground, which can be opened.</summary>
     public bool Opens => Type == Parcel && On == null;
-    public const string Parcel = "parcel", Lever = "lever";
+    public const string Parcel = "parcel", Lever = "lever", Lamp = "lamp";
     /// <summary>It has no walls, and no type in the tables.</summary>
-    public bool IsSmall => Type is Parcel or Lever;
+    public bool IsSmall => Type is Parcel or Lever or Lamp;
 }
 
 /// <summary>The place to capture nearest to a place cannot be taken before an event has happened.</summary>
@@ -189,9 +211,12 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
             if (g.Order is MissionTask.Move or MissionTask.Attack or MissionTask.Hold or MissionTask.Inside && g.To == null) return $"a group of {g.Type} has to go somewhere: To is missing";
             if ((uint)g.Player >= plan.Players.Length) return $"a group of {g.Type} belongs to nobody";
         }
+        if (groups.Any(g => g.Asleep && !Catalogue.Standard[Catalogue.Standard.Find(g.Type)].IsGiant)) return "only a giant can be asleep";
         if (groups.Any(g => g.Name != null && g.Tag == "")) return "who has a name of his own needs a tag";
         foreach (MissionGoal goal in plan.Goals) if ((goal.Carry ?? goal.By) != null && !tags.Contains((goal.Carry ?? goal.By)!)) return $"the goal {goal.Id} carries '{goal.Carry ?? goal.By}', and nobody has that name";
+        foreach (MissionGoal goal in plan.Goals) if (goal.Escort != null && !tags.Contains(goal.Escort)) return $"the goal {goal.Id} looks after '{goal.Escort}', and nobody has that name";
         foreach (MissionGoal goal in plan.Goals) if (goal.By != null && !Place(goal.Dock) || goal.Stay != null && !Place(goal.Stay)) return $"the goal {goal.Id} has no place for its transports, or for who stays";
+        foreach (MissionGoal goal in plan.Goals) if (goal.Who != null && (!Who(goal.Who) || !Place(goal.At) || goal.Need == null)) return $"the goal {goal.Id} counts '{goal.Who}', and does not say where or how many";
         foreach (MissionGoal goal in plan.Goals) if (goal.At != null && !Place(goal.At) && !(goal.At == "parcels" && parcels) && !tags.Contains(goal.At)) return $"the goal {goal.Id} is at '{goal.At}', and that is nowhere";
         foreach (MissionEvent e in plan.Events)
         {
@@ -200,7 +225,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
             {
                 bool one = q.Near != null || q.Alive != null || q.Vent != null || q.Place != null || q.Tide != null || q.Money != null || q.After != null || q.Not != null || q.Opened != null && parcels;
                 if (!one) return $"{e.Id} asks for nothing";
-                if (q.Near != null && !Place(q.Near) || q.Vent != null && !Place(q.Vent) || q.Place != null && !Place(q.Place)) return $"{e.Id} asks about a place that is not there";
+                if (q.Near != null && !Place(q.Near) && !(tags.Contains(q.Near) && q.Reach > 0) || q.Vent != null && !Place(q.Vent) || q.Place != null && !Place(q.Place)) return $"{e.Id} asks about a place that is not there";
                 if (!Who(q.Who) || q.Alive != null && !Who(q.Alive)) return $"{e.Id} asks about '{q.Alive ?? q.Who}', and nobody has that name";
                 if (!Happens(q.After) || !Happens(q.Not)) return $"{e.Id} waits for '{q.After ?? q.Not}', which never happens";
                 if (q.Type != null && Catalogue.Standard.Find(q.Type) < 0) return $"there is no unit '{q.Type}'";
@@ -212,9 +237,10 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
                 if (d.Say != null && d.Text == null || d.End == "lost" && d.Text == null) return $"{e.Id} has no words";
                 if (d.End is not (null or "won" or "lost")) return $"{e.Id} ends with '{d.End}': won or lost";
                 if (d.Mines != null && (!Place(d.Mines) || d.To == null)) return $"{e.Id} lays mines from '{d.Mines}' to '{d.To}', and that is no line";
-                if ((d.Look ?? d.Take ?? d.To) is { } place && !Place(place) || d.Ask && !Place(d.At)) return $"{e.Id} has a place that is not there";
-                if ((d.Order ?? d.Join ?? d.Gone) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
+                if ((d.Look ?? d.Take ?? d.To) is { } place && !Place(place) || (d.Ask || d.Safe != null) && !Place(d.At)) return $"{e.Id} has a place that is not there";
+                if ((d.Order ?? d.Join ?? d.Gone ?? d.Wake ?? d.Sleep ?? d.Frail ?? d.Fights ?? d.Safe) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
                 if (d.Order != null && d.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold && d.Order != null && d.To == null) return $"{e.Id} sends '{d.Order}' nowhere";
+                if (d.Weather != null && d.Lasts == null) return $"{e.Id} does not say how long the weather lasts";
                 if ((uint)d.Player >= plan.Players.Length) return $"{e.Id} speaks of a player who is not there";
             }
         }
