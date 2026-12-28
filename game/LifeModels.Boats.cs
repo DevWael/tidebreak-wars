@@ -11,6 +11,12 @@ public static partial class LifeModels
         LifeKind.Dinghy or LifeKind.DinghyEmpty or LifeKind.Skiff => 0.16f, LifeKind.Sailboat or LifeKind.SailboatEmpty => 0.42f, LifeKind.Longboat or LifeKind.LongboatEmpty => 0.26f, LifeKind.Smack or LifeKind.SmackEmpty => 0.95f, _ => 0,
     };
 
+    /// <summary>How much higher than its waterline a boat is drawn, in m: the sea has waves and no hole for a boat, so it would show through the floor.</summary>
+    public static float RideOf(LifeKind kind) => kind switch
+    {
+        LifeKind.Dinghy or LifeKind.DinghyEmpty or LifeKind.Skiff => 0.10f, LifeKind.Sailboat or LifeKind.SailboatEmpty => 0.26f, LifeKind.Longboat or LifeKind.LongboatEmpty => 0.18f, _ => 0,
+    };
+
     private static void Boat(LifeShape s, LifeKind kind)
     {
         switch (kind)

@@ -20,7 +20,7 @@ public sealed partial class LifePlan
     {
         if (Style.Wagons is not { } wagons) return;
         // Flat, dry, away from the bases and not through a village.
-        var price = new float[_map.Cells];
+        var price = new byte[_map.Cells];
         var trees = new HashSet<int>(_land.Things.Where(t => t.Size > 0.45f && t.Name is not "stone").SelectMany(t => { int c = CellAt(t.X, t.Z); return (int[])[c, c - 1, c + 1, c - _map.Width, c + _map.Width]; })); // no text
         var bushes = new HashSet<int>(_land.Things.Select(t => CellAt(t.X, t.Z)));
         for (int c = 0; c < _map.Cells; c++)
@@ -33,7 +33,7 @@ public sealed partial class LifePlan
             for (int d = 1; d <= 5 && free && x > 7 && y > 7; d++) foreach (int n in (ReadOnlySpan<int>)[c - d, c + d, c - d * _map.Width, c + d * _map.Width, c + d * (_map.Width + 1), c - d * (_map.Width + 1), c + d * (_map.Width - 1), c - d * (_map.Width - 1)]) if (_map.IsBlocked(n) || _map.HouseAt(n) >= 0) free = false;
             if (!free) continue;
             float slope = Math.Max(Math.Abs(_map.Ground[c + 1] - _map.Ground[c - 1]), Math.Abs(_map.Ground[c + _map.Width] - _map.Ground[c - _map.Width])) / 4000f;
-            price[c] = 1 + 22 * slope + (IsRoad(c) ? 2.5f : 0) + (bushes.Contains(c) ? 8 : bushes.Contains(c - 1) || bushes.Contains(c + 1) || bushes.Contains(c - _map.Width) || bushes.Contains(c + _map.Width) ? 3 : 0);
+            price[c] = LifeSearch.Price(1 + 22 * slope + (IsRoad(c) ? 2.5f : 0) + (bushes.Contains(c) ? 8 : bushes.Contains(c - 1) || bushes.Contains(c + 1) || bushes.Contains(c - _map.Width) || bushes.Contains(c + _map.Width) ? 3 : 0));
         }
         List<int>? best = null;
         float most = 0;
@@ -72,6 +72,20 @@ public sealed partial class LifePlan
         line = LifeWay.Soft(line, 3);
         var heights = line.Select(p => _land.HeightAt(p.X, p.Y)).ToArray();
         for (int round = 0; round < 6; round++) for (int n = 1; n < heights.Length - 1; n++) heights[n] = Math.Max((heights[n - 1] + 2 * heights[n] + heights[n + 1]) / 4, _land.HeightAt(line[n].X, line[n].Y));
+        // No bump of the ground comes through between two points or under one of the rails.
+        for (int n = 0; n < heights.Length - 1; n++)
+        {
+            Vector2 along = (line[n + 1] - line[n]).Normalized(), side = new Vector2(along.Y, -along.X) * 1.1f;
+            float missing = 0;
+            for (float s = 0; s <= 1; s += 0.125f)
+                for (int across = -1; across <= 1; across++)
+                {
+                    Vector2 at = line[n].Lerp(line[n + 1], s) + side * across;
+                    missing = Math.Max(missing, _land.HeightAt(at.X, at.Y) - Mathf.Lerp(heights[n], heights[n + 1], s));
+                }
+            heights[n] += missing;
+            heights[n + 1] += missing;
+        }
         var way = new LifeWay([.. line.Select((p, n) => new Vector3(p.X, heights[n], p.Y))], 5, 5);
         foreach (Vector2 p in line) Take(p, 1);
         Rails = new Railway(way, wagons, One(Style.Cloth));

@@ -115,7 +115,7 @@ public sealed partial class LifeView
             float bed = away ? _land.HeightAt(place.X, place.Z) : boat.Bed, level = _moment.Level;
             float draft = own ? boat.Draft : 0, lies = own ? boat.Draft > 0 ? -0.1f : 0.4f : LifeModels.KeelOf(boat.Empty);
             bool floats = level - draft > bed + (own ? 0 : 0.35f * boat.Draft + 0.1f);
-            float y = Math.Max(level - draft + 0.05f * Mathf.Sin(clock * 0.9f), bed + lies);
+            float y = Math.Max(level - draft + (own ? 0.1f : LifeModels.RideOf(boat.Kind)) + 0.05f * Mathf.Sin(clock * 0.9f), bed + lies);
             Basis turn = new(Vector3.Up, heading);
             if (floats) turn *= Basis.FromEuler(new Vector3(0.02f * Mathf.Sin(clock * 0.72f) - 0.012f * Math.Abs(it.Pace), 0, 0.05f * Mathf.Sin(clock * 0.9f)));
             else if (!own)
