@@ -32,8 +32,8 @@ void vertex() {
 vec4 blocks(vec2 at) {
 	vec2 cell = floor(at), part = fract(at), found = vec2(0.0);
 	float least = 8.0, second = 8.0;
-	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-		vec2 g = vec2(float(x), float(y)), o = g + 0.1 + 0.8 * luck2(cell + g) - part;
+	for (int n = 0; n < 9; n++) {
+		vec2 g = vec2(float(n % 3 - 1), float(n / 3 - 1)), o = g + 0.1 + 0.8 * luck2(cell + g) - part;
 		float far = max(abs(o.x * 0.9 + o.y * 0.35), abs(o.y * 0.95 - o.x * 0.3)) + 0.25 * length(o);
 		if (far < least) { second = least; least = far; found = cell + g; } else if (far < second) second = far;
 	}

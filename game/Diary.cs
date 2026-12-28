@@ -29,7 +29,7 @@ public partial class Diary(Main main, string folder) : Node
             GetViewport().GetTexture().GetImage().SaveJpg($"{folder}/{second / 60:00}-{second % 60:00}{(_battle.Match.Winner >= 0 ? "-end" : "")}.jpg", 0.85f);
             _looks = false;
             _shown++;
-            if (_battle.Match.Winner >= 0 || second >= _most) { GetTree().Quit(); return; }
+            if (_battle.Match.Winner >= 0 || second >= _most) { Beside.Quit(GetTree()); return; }
         }
         _battle.SkipTo((second / _every + 1) * _every * Tide.TicksPerSecond);
         // In turn: the last alert, the own fighters, and home.

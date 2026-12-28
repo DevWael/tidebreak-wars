@@ -77,7 +77,7 @@ public sealed class WildClock
 
     public readonly Upheaval[] All;
     /// <summary>A match in which the land lies still.</summary>
-    public static readonly WildClock None = new();
+    public static WildClock None => new();
     private WildClock() => All = [];
 
     internal WildClock(Map map, ulong seed, byte[] sides, int[] starts)

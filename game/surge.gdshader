@@ -6,6 +6,7 @@ render_mode world_vertex_coords, blend_mix, depth_draw_never, cull_disabled;
 // the crest, z where on the circle, from 0 to 1. It stands on the sea and breaks at the shore by itself.
 uniform sampler2D shape_map : filter_linear, repeat_disable;
 uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D stops : filter_nearest, repeat_enable;      // for each way around the circle: how far high ground lets it run, in m
 uniform vec4 world;
 uniform vec3 middle;
 uniform float run;
@@ -37,7 +38,7 @@ void fragment() {
 	vec2 fog = fog_at(place.xz);
 	if (deep < 0.05 || fog.x < 0.02 || height < 0.05) discard;
 	// Behind higher ground there is none of it, as in the rules.
-	for (int n = 1; n < 12; n++) if (ground_at(mix(middle.xz, place.xz, float(n) / 12.0)) > level + max(height * 0.7, 1.0) + 0.6 && distance(mix(middle.xz, place.xz, float(n) / 12.0), middle.xz) > 34.0) discard;
+	if (distance(place.xz, middle.xz) > textureLod(stops, vec2(round_, 0.5), 0.0).r) discard;
 	float high = clamp((place.y - level) / max(height, 0.4), 0.0, 1.0), lace = texture(foam_map, place.xz / 15.0).r, fine = texture(foam_map, place.zx / 5.3 + TIME * 0.03).r;
 	float foam = smoothstep(0.62, 0.95, high + 0.35 * (lace - 0.5)) + smoothstep(1.6, 0.2, deep) * 0.8 + smoothstep(0.42, 0.9, 0.6 * lace + 0.5 * fine) * smoothstep(3.0, -3.0, before) * smoothstep(-65.0, -8.0, before);
 	foam = clamp(foam, 0.0, 1.0);

@@ -215,6 +215,7 @@ public sealed partial class TogetherScreen
         if (!frame.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
         if (!frame.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
         if (!frame.Landmarks && MapFile.Plan(frame.Map).Starts.Length > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
+        if (!frame.Wild && frame.Mode == MatchMode.Bases && WildPlan.Of(MapFile.Plan(frame.Map).Id) != null) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
         if (all.GetChildCount() > 0) _tableFacts.AddChild(all); else all.Free();
 
         void Say(string icon, string words)
