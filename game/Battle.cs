@@ -268,7 +268,7 @@ public partial class Battle : Node3D
             if (!_step.IsCompleted)
             {
                 TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
-                if (delta < TickLength || rest <= TimeSpan.Zero || !_step.Wait(rest)) break;
+                if (delta < TickLength || rest <= TimeSpan.Zero || !Strain.Wait(_step, rest)) break;
             }
             NextTick();
             if (Stopwatch.GetElapsedTime(start) > MostWork) break;

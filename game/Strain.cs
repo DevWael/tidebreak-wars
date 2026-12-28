@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Godot;
 
 namespace TidebreakWars.Game;
@@ -18,7 +19,19 @@ public sealed class Strain
     /// <summary>ms of the engine for the drawing, and of the graphics card. They are those of some pictures ago.</summary>
     public double Drawing => RenderingServer.ViewportGetMeasuredRenderTimeCpu(_view);
     public double Card => RenderingServer.ViewportGetMeasuredRenderTimeGpu(_view);
-    public double Processor => Scripts + Setup + Drawing;
+    public double Processor => Math.Max(0, Scripts - Waited) + Setup + Drawing;
+    /// <summary>ms that the last picture waited for the rules, at a high speed of the game. No setting of the picture helps there.</summary>
+    public double Waited { get; private set; }
+
+    private static long _waits; // ticks of the clock
+    /// <summary>Waits for a tick of the rules, and notes for how long.</summary>
+    public static bool Wait(Task step, TimeSpan most)
+    {
+        long from = Stopwatch.GetTimestamp();
+        bool done = step.Wait(most);
+        _waits += Stopwatch.GetTimestamp() - from;
+        return done;
+    }
 
     public Strain(SceneTree tree, Viewport view)
     {
@@ -35,6 +48,6 @@ public sealed class Strain
         RenderingServer.ViewportSetMeasureRenderTime(_view, false);
     }
 
-    private void Begin() => _began = Time.GetTicksUsec();
-    private void End() => Scripts = (Time.GetTicksUsec() - _began) / 1000.0;
+    private void Begin() => (_began, _waits) = (Time.GetTicksUsec(), 0);
+    private void End() => (Scripts, Waited) = ((Time.GetTicksUsec() - _began) / 1000.0, _waits * 1000.0 / Stopwatch.Frequency);
 }
