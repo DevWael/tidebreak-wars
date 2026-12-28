@@ -371,7 +371,7 @@ public sealed partial class Session : IDisposable
                 int chair = from.Num(0, World.MostPlayers - 1);
                 Table table = Post.ReadTable(ref from, _drawing, War);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
-                _tableHeir = -1;
+                (_tableHeir, _course) = (-1, null);
                 break;
             case Word.No:
                 Refusal why = from.One<Refusal>();
@@ -500,6 +500,7 @@ public sealed partial class Session : IDisposable
 
     private void Meet(Person[] persons)
     {
+        foreach (Person person in persons) if (_names.Count < 200) _names[person.Key] = person.Name;
         if (Setup == null) { Persons = persons; return; }
         foreach (Person person in persons)
         {
@@ -559,6 +560,7 @@ public sealed partial class Session : IDisposable
         _referee.Over = _over;
         _referee.WarNow = War;
         if (Evening != null) _referee.Count(Evening, null);
+        _referee.SetCourse(_course ?? Table?.Course);
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;

@@ -20,9 +20,9 @@ internal static class Cups
         on.DrawLine(At(-6.4f, -9.5f), At(6.4f, -9.5f), light, 1.3f * u, true);
     }
 
-    public static string SignOf(Together.Game game) => game switch
+    public static string SignOf(Way way) => way switch
     {
-        Together.Game.Survival => "wave", Together.Game.Harbour => "anchor", Together.Game.Vents => "vent", Together.Game.Mission => "folder", Together.Game.Computers => "gear", Together.Game.Tournament => "best", Together.Game.Sharp => "clock", _ => "attack", // no text
+        Way.Survival => "wave", Way.Harbour => "anchor", Way.Vents => "vent", Way.Mission => "folder", Way.Computers => "gear", Way.Tournament => "best", Way.Sharp => "clock", _ => "attack", // no text
     };
 
     private static readonly Dictionary<string, Texture2D?> _coasts = [];
@@ -135,7 +135,7 @@ public sealed partial class EveningStrip : Control
         }
         var sign = box.Position + new Vector2(17, 16);
         DrawCircle(sign, 13, new Color(Menu.Dark, 0.8f * strength), true, -1, true);
-        Look.Icon(this, Cups.SignOf(game.Game), sign, 17, new Color(Menu.Ink, strength));
+        Look.Icon(this, Cups.SignOf(game.Way), sign, 17, new Color(Menu.Ink, strength));
         DrawRect(box.Grow(-0.75f), new Color(Look.Brass, 0.7f * strength), false, 1.5f);
     }
 }

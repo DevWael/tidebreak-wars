@@ -17,6 +17,7 @@ internal sealed partial class Referee
     public Evening? Evening { get; private set; }
     private Evening? _lastEvening;                              // the last evening of the host, when it is not long ago
     private Dictionary<ulong, Chair> _places = [];          // who sat where when the old host went
+    private long _placesSince = -1;
 
     /// <param name="last">An evening of the host that may go on when one of its friends sits down.</param>
     public void Count(Evening now, Evening? last) => (Evening, _lastEvening) = (now, last);
@@ -24,7 +25,7 @@ internal sealed partial class Referee
     /// <summary>The host has counted a match, or knows more about one.</summary>
     public void SetEvening(Evening evening) { Evening = evening; if (Setup == null) TellTable(); }
 
-    private bool PlaysOn => Evening is { IsEmpty: false };
+    private bool PlaysOn => Evening is { IsEmpty: false } || Course != null;
 
     private void TellEvening(Member member)
     {
@@ -96,6 +97,8 @@ internal sealed partial class Referee
     // At the table of an evening everybody knows where the others are, as in a match.
     private void TellPeersAtTable()
     {
+        // Whoever has not come to the new host by now has gone too.
+        if (_places.Count == 0) _placesSince = -1; else if (_placesSince < 0) _placesSince = _now; else if (_now - _placesSince > 2 * _settings.Gather) { _places.Clear(); TellTable(); }
         if (!_peersChanged || !PlaysOn) return;
         TellPeers(m => m.Chair);
         ToAll(new Parcel(Word.Folk).Put(PersonsAtTable()));
