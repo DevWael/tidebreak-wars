@@ -127,6 +127,7 @@ public sealed partial class ArmouryView
         Battle.ShowRings(true);
         ShowWays();
         LookAtRange();
+        BeginBelow();
         _middle = null;
 
         static Vector2 Beside(int n, int of, UnitType type) => new(0, (n - (of - 1) / 2f) * (type.IsBuilding ? type.Deep * 2 + 6 : 7 + UnitModels.LengthOf(type) * 0.75f));
@@ -165,7 +166,7 @@ public sealed partial class ArmouryView
     {
         Battle.SkipTo(World.Tick);
         Clear();
-        (_type, _foe) = (null, null);
+        (_type, _foe, _part, Eye.Pace) = (null, null, Part.None, 1);
         Battle.ReadForShow();
         Battle.ShowRings(false);
         if (_ways != null) _ways.Visible = false;
@@ -203,7 +204,7 @@ public sealed partial class ArmouryView
         float down = own ? 0 : z - shore, along = own ? 0 : Math.Max(8, MathF.Sqrt(Math.Max(64, far * far - down * down)));
         return new Vector2(PostX + along, z) + one.Off * (type.Mover == Mover.Ship ? 1 : 1);
 
-        float LaneOf(UnitType who) => who.Mover == Mover.Ship || who.OnWater ? 308 : who.IsBuilding ? 190 : who.IsGiant ? 236 : who.Mover == Mover.Air ? 236 : IsWet(who) ? 158 : 250;
+        float LaneOf(UnitType who) => who.Dives > 0 ? 350 : who.Mover == Mover.Ship || who.OnWater ? 308 : who.IsBuilding ? 190 : who.IsGiant ? 236 : who.Mover == Mover.Air ? 236 : IsWet(who) ? 158 : 250;
         bool IsWet(UnitType who) => World.Map.IsClosed(who.Mover, World.Map.CellAt((int)(PostX * 1000), 250_000), World.Tick) || World.Map.IsClosed(who.Mover, World.Map.CellAt((int)(PostX * 1000) + 40_000, 240_000), World.Tick);
     }
 
@@ -243,7 +244,7 @@ public sealed partial class ArmouryView
             foreach (Tried one in _tried.Where(t => t.Player == 0 && Stands(t)))
             {
                 if (one.Type.Ammo > 0 && World.Ammo[one.Unit] == 0) World.Ammo[one.Unit] = one.Type.Ammo; // no airfield is needed here
-                if (!_led && since > 0.8 && World.Aim[one.Unit] < 0 && World.Tick % 20 == 0 && _tried.FirstOrDefault(t => t.Player == 1 && Stands(t)) is { } prey) Give(0, OrderKind.Attack, -1, prey.Unit, one.Unit);
+                if (!_led && since > 0.8 && !HoldsFire && World.Aim[one.Unit] < 0 && World.Tick % 20 == 0 && _tried.FirstOrDefault(t => t.Player == 1 && Stands(t)) is { } prey) Give(0, OrderKind.Attack, -1, prey.Unit, one.Unit);
             }
         }
         else
@@ -267,7 +268,7 @@ public sealed partial class ArmouryView
         int[] all = [.. Everybody];
         if (all.Length == 0) { _middle = null; return; }
         Vector3 now = all.Aggregate(Vector3.Zero, (sum, u) => sum + Battle.PlaceOf(u)) / all.Length;
-        if (_middle is { } was && all.Length == _many) WantedAt += new Vector3(now.X - was.X, 0, now.Z - was.Z) * 0.8f;
+        if (_middle is { } was && all.Length == _many && !Directed) WantedAt += new Vector3(now.X - was.X, 0, now.Z - was.Z) * 0.8f;
         (_middle, _many) = (now, all.Length);
     }
     private Vector3? _middle;                               // of all who are there, and how many they are
@@ -353,7 +354,7 @@ public sealed partial class ArmouryView
         if (_ring == null) AddChild(_ring = new MeshInstance3D { Mesh = _line = new ImmediateMesh(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorUseAsAlbedo = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled } });
         float far = ReachOf(_type!);
         int unit = Own.FirstOrDefault(-1);
-        _ring.Visible = far > 0 && unit >= 0;
+        _ring.Visible = far > 0 && unit >= 0 && !Below;
         if (!_ring.Visible) return;
         Vector3 middle = Battle.PlaceOf(unit);
         _line!.ClearSurfaces();

@@ -189,6 +189,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         for (int n = 1; n <= 3; n++) { int count = n; Button key = Menu.Key(foot, $"{n}", () => { view.SetCount(count); Build(); }, 52, 56, size: 24, option: true); (key.ToggleMode, key.ButtonPressed) = (view.Count == n, view.Count == n); }
         foot.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
         Sign(foot, "fall", T("Low water"), () => { view.SetSea(false); Build(); }, !view.High, Menu.Sea);
+        if (view.CanGoBelow) Sign(foot, "dive", T("Under water"), () => { view.SetBelow(!view.Below); Build(); }, view.Below, Menu.Sea);
         Sign(foot, "rise", T("High water"), () => { view.SetSea(true); Build(); }, view.High, Menu.Sea);
         foot.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
         if (view.HasAbility) Sign(foot, "ability", T(view.TriedType!.Ability.Name), view.UseAbility, tint: Menu.Gold);
@@ -212,6 +213,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
                 if (!_pulls && motion.Position.DistanceTo(from) < 6) break;
                 _pulls = true;
                 if (_with == MouseButton.Right && view.Chosen == null) { Walk(new Vector2(-motion.Relative.X, -motion.Relative.Y) * view.Far * 0.0013f); break; }
+                view.TakeOver();
                 view.WantedYaw -= motion.Relative.X * 0.0052f;
                 view.WantedPitch = Mathf.Clamp(view.WantedPitch - motion.Relative.Y * 0.0042f, -1.35f, 0.42f);
                 break;
@@ -230,6 +232,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         _aims = aims;
         bool near = view.Chosen != null && !view.OnRange;
         if (near) turn += walk; else if (walk != Vector2.Zero) Walk(walk * (12 + view.Far * 0.6f) * delta);
+        if (turn != Vector2.Zero) view.TakeOver();
         view.WantedYaw -= turn.X * 1.9f * delta;
         view.WantedPitch = Mathf.Clamp(view.WantedPitch - turn.Y * 1.1f * delta, -1.35f, 0.42f);
         if (nearer != 0) Zoom(Mathf.Exp(-nearer * 1.3f * delta));
@@ -283,6 +286,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
 
     private void Press(Vector2 at)
     {
+        if (view.Directed) { view.TakeOver(); return; }
         if (view.OnRange) { view.Order(at); return; }
         if (view.PieceAt(at) is { } piece && piece != view.Chosen) Choose(piece);
     }
@@ -301,6 +305,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     public override void _Process(double delta)
     {
         float step = (float)Math.Min(delta, 0.1);
+        if (_panels.Visible == view.Directed) { _panels.Visible = !view.Directed; if (_panels.Visible) Build(); } // nothing is written over the scene
         Vector2 way = Vector2.Zero;
         bool near = view.Chosen != null && !view.OnRange; // there the arrows go to the next one
         bool Down(Key key, Act act) => Input.IsPhysicalKeyPressed(key) || !near && Keys.Holds(act);

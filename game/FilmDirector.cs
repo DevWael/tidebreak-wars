@@ -256,6 +256,7 @@ public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, V
             tries.AddRange(last ? Around(kind, middle, crowd?.Reach ?? 14, [8, 14], [44, 60], 1, 2.0f, (40, 42), 22, 1, rises: 14) : Around(kind, middle, 18, [9, 16, 26], [48, 66], 1, 0.9f, (42, 40), 26, 1));
             if (crowd != null && !last) tries.AddRange([.. Before(crowd, from, 1.1f), .. Alongside(crowd, from, 1)]);
         }
+        if (!last && falls != null) tries.AddRange(FromBelow(falls));
         if (!last) tries.AddRange(Around(ShotKind.Down, Ground(scene) + Vector3.Up * 2, 24, [58, 66], [85, 110], 1, 0.9f, (40, 40), 14, 0.55f));
         return tries;
     }
@@ -409,13 +410,15 @@ public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, V
         {
             double at = Math.Min(shot.Seconds, 14) * n / (Looks - 1), tick = shot.TickAt(at);
             Eye eye = shot.At(at);
-            float top = set.TopAt(eye.Place.X, eye.Place.Z);
+            bool under = from.Kind == ShotKind.Below;
+            float top = set.TopAt(eye.Place.X, eye.Place.Z, under);
+            if (under && eye.Place.Y > set.Level - 1.1f) return -100 - blocked;
             if (eye.Place.Y < top + 0.9f) return -100 - blocked; // in the ground, a tree, a building or the sea
             (Vector3 place, float reach) = shot.About(tick);
-            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && (wide || !take.IsVeiled(eye.Place, place, tick));
+            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f, under) && (wide || under || !take.IsVeiled(eye.Place, place, tick));
             if (!clear) blocked++;
             // Not for a base from above: there the ground itself is near. And not for one who stands before us himself.
-            if (from.Rides == null && eye.Place.DistanceTo(place) > reach + 20)
+            if (from.Rides == null && !under && eye.Place.DistanceTo(place) > reach + 20)
             {
                 if (set.IsClose(eye.Place, eye.Target, 0)) return -80 - blocked;
                 if (set.IsClose(eye.Place, eye.Target, 0.28f) || set.IsClose(eye.Place, eye.Target, -0.28f)) worth -= 4;

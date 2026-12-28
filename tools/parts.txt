@@ -62,6 +62,7 @@ flyers 20 1883 1.0
 allies 19 2660 1.0
 budget 9 2405 1.6
 sea 60 3600 1.4
+under 60 3600 1.4
 conquest 81 3739 1.1
 life 48 1849 0.8
 hands 64 3200 1.1

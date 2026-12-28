@@ -256,10 +256,11 @@ public sealed class FilmSet
     }
 
     /// <summary>The top of what stands or lies at a place, or of the sea.</summary>
-    public float TopAt(float x, float z)
+    /// <param name="under">For a camera in the water: the sea does not count.</param>
+    public float TopAt(float x, float z, bool under = false)
     {
         int column = (int)((x - _corner.X) / Cell), row = (int)((z - _corner.Y) / Cell);
-        return Math.Max(Level, column < 0 || row < 0 || column >= _side || row >= _side ? _land.HeightAt(x, z) : Math.Max(_top[row * _side + column], _land.HeightAt(x, z)));
+        return Math.Max(under ? -99 : Level, column < 0 || row < 0 || column >= _side || row >= _side ? _land.HeightAt(x, z) : Math.Max(_top[row * _side + column], _land.HeightAt(x, z)));
     }
 
     /// <summary>Whether something stands close before the lens: a trunk there fills the picture, even when one can see past it a moment later.</summary>
@@ -273,14 +274,14 @@ public sealed class FilmSet
 
     /// <summary>Whether nothing stands in front of a place.</summary>
     /// <param name="spare">How near to the place it no longer matters, in m: the thing itself stands there.</param>
-    public bool Sees(Vector3 eye, Vector3 place, float spare)
+    public bool Sees(Vector3 eye, Vector3 place, float spare, bool under = false)
     {
         Vector3 way = place - eye;
         float far = way.Length(), end = far - spare;
         for (float at = 2.5f; at < end; at += 1.6f)
         {
             Vector3 here = eye + way * (at / far);
-            if (here.Y < TopAt(here.X, here.Z)) return false;
+            if (here.Y < TopAt(here.X, here.Z, under)) return false;
         }
         return true;
     }
