@@ -63,9 +63,9 @@ Nobody has seen these coasts before, so the rules look for a place themselves. T
 5. **A rockfall**, the same with a mountain that is not so high.
 6. **A whirlwind.** There is wide water on every coast, so there is always something.
 
-Fair means: for every two neighbours there is a place at most 30% further for one than for the other, or two places that make up for each other to within 30%. No danger comes nearer than 100 m to a start place, and what burns or turns begins outside of the forts. After a volcano, a rockfall and a ghost ship every harbour still reaches every sea that it reached before, and a ghost ship never cuts a base off by land.
+Fair means: for every two neighbours there is a place at most 30% further for one than for the other, or two places that make up for each other to within 30%. No danger comes nearer than 100 m to a start place, and what burns or turns begins outside of the forts. After a volcano, a rockfall and a ghost ship every harbour still reaches every sea that it reached before, and a ghost ship never cuts a base or a corner of the shore off by land. Nobody lives where a stream comes.
 
-Of 80 coasts (numbers 2 to 81) every one found something: 42 a whirlwind, 16 sand, 10 a ghost ship, 6 a volcano, 5 a rockfall, 1 a fire. The search takes up to a second, once for each coast. Later the volcano got a little more freedom, so a few more coasts have one now.
+Of 80 coasts (numbers 2 to 81) every one found something: 45 a whirlwind, 16 sand, 9 a ghost ship, 6 a volcano, 3 a rockfall, 1 a fire. The search takes up to a second, once for each coast.
 
 ## Decided
 
@@ -105,7 +105,7 @@ Matches of Medium computers, the same seeds with the switch on and off. "Longer"
 - **Sides** win about as often as without: 17 to 24 against 16 to 23 on Ember Island. For the eight start places there are far too few matches to say anything.
 - **Coral Isles:** the gold lies on the reef, where only low water lets trucks go. In 4 of 14 matches nobody took any.
 - **Time.** One tick takes up to 0.22 s, once in each event, when the ground hardens and all ways are made anew.
-- **The six last rows** are few matches: they would show a large effect, not one of two or three minutes. In seven or eight of 14 matches nobody took the new gold, except on new coast 42, where it was two. Both sides know of it, but it often lies far from two computers that do not press.
+- **The six last rows** were played before the last repairs: the places of the ghost ship and the rockfall have moved a little since, and coast 42 has a whirlwind now. They are few matches: they would show a large effect, not one of two or three minutes. In seven or eight of 14 matches nobody took the new gold, except on new coast 42, where it was two. Both sides know of it, but it often lies far from two computers that do not press.
 - **Not measured:** other levels than Medium, 2v2 and larger on any map but Salt Coast with the rules of now, all other new coasts, other speeds of the sea, and people.
 
 In `wild`, take no more than about 20 matches at once: the tool keeps all of them in memory.

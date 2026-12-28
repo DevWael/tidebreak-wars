@@ -81,6 +81,12 @@ public sealed partial class WildView
             }
             if (burning > 0 && now - look.Cracked is > 2.3f or < -1) { look.Cracked = now; Heard?.Invoke("flame", seen.Heart); }
         }
+        // Somebody loads a match in which it is long over: the wood lies there already.
+        if (since > WildPlan.FireRuns + 12 && look.Burnt < 0)
+        {
+            foreach ((Vector3 place, float _) in look.Trees) if (Chance((int)(place.X * 31 + place.Z), 5) < 0.35f) _terrain.Scenery?.Lay(place, 5.5f);
+            look.Burnt = since;
+        }
         // The trees fall one after the other, a little after the flames have got to them.
         if (since < 0 || look.Burnt > WildPlan.FireRuns + 6) return;
         foreach ((Vector3 place, float when) in look.Trees)
