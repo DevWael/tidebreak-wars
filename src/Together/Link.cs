@@ -37,7 +37,7 @@ public abstract class Pipe
 public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong theirs) : Pipe
 {
     public const int MostLetter = 1200, MostPiece = 1024, Window = 512;
-    private const int MostTogether = 300, Keep = 250; // bytes of old pieces in a new letter; milliseconds between two signs of life
+    private const int MostTogether = 500, Keep = 250; // bytes of old pieces in a new letter; milliseconds between two signs of life
     internal static ReadOnlySpan<byte> Mark => "TBW1"u8;
 
     private sealed class Piece { public byte[] Bytes = null!; public bool Last; public long SentAt = -1; public bool Got; }
@@ -107,6 +107,10 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
             ulong got = letter.Long();
             for (int bit = 0; bit < 64; bit++) if ((got >> bit & 1) != 0 && confirmed + 1 + w * 64 + bit - _confirmed is >= 0 and var n && n < _out.Count) _out[n].Got = true;
         }
+        // Pieces behind it have arrived and this one has not: it is lost, and nobody waits any longer for its confirmation.
+        int seen = _out.Count - 1;
+        while (seen >= 0 && !_out[seen].Got) seen--;
+        for (int n = 0; n < seen; n++) if (!_out[n].Got && _out[n].SentAt >= 0 && now - _out[n].SentAt > _trip) _out[n].SentAt = -1;
         while (letter.Left > 0)
         {
             int piece = letter.Num(0);

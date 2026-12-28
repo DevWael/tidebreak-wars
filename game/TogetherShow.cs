@@ -45,6 +45,22 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         SetProcess(true);
     }
 
+    /// <summary>The place where most units of the first two persons stand near each other, or nothing when fewer than so many of each do.</summary>
+    private static Vector2? Fight(Battle battle, int most)
+    {
+        World world = battle.Match.World;
+        Snapshot now = battle.Now;
+        Vector2? best = null;
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Player[i] != 0) continue;
+            var sums = new int[2];
+            for (int n = 0; n < now.Count; n++) if (now.Alive[n] && now.Player[n] < 2 && now.Kind[n] != Mover.Fixed && now.Place[n].DistanceTo(now.Place[i]) < 55) sums[now.Player[n]]++;
+            if (sums.Min() > most) (most, best) = (sums.Min(), new Vector2(now.Place[i].X, now.Place[i].Z));
+        }
+        return best;
+    }
+
     public override async void _Process(double delta)
     {
         if (_session.Stage == Now.Refused) { GD.Print($"TOGETHER FAIL {_session.Refusal}"); GetTree().Quit(1); return; }
@@ -62,6 +78,13 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (RenderingServer.RenderLoopEnabled == false) OS.DelayMsec(8);
         if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(int.Parse(Option("pace") ?? "100"), false); }
         if (_done >= _ticks.Length || battle.Now.Tick < _ticks[_done]) return;
+        if (Option("fight") is { } most)
+        {
+            // Both see the same fight between the two of them, each from his own side.
+            if (Fight(battle, int.Parse(most)) is not { } place) return;
+            if (_session.IsHost) _session.SetPace(100, false);
+            battle.LookFrom(place, Option("zoom")?.ToFloat() ?? 90, 0);
+        }
         int at = _ticks[_done++];
         if (Option("shots") is { } folder)
         {
