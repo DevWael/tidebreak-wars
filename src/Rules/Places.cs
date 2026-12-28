@@ -36,7 +36,7 @@ public sealed class Places(Map map, ulong seed)
     /// <summary>What a side needs to get to a place: a tank at Ebb, or a ship at Flood.</summary>
     public int TimeTo(int side, bool ship, int cell) => TimeTo(side, ship ? Way.ShipAtFlood : Way.TankAtEbb, cell);
 
-    internal int TimeTo(int side, Way way, int cell) => (_time[side, (int)way] ??= Measure(side, way))[cell];
+    internal int TimeTo(int side, Way way, int cell) => (_time[side, (int)way] ??= map.Once(("the ways to a vent", side, way), () => Measure(side, way)))[cell];
 
     private const int Tank = 325, Boat = 400; // mm per tick, today's Halberd and Lamplighter
 

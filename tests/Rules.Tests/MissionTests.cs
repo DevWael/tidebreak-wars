@@ -21,6 +21,22 @@ public class MissionTests
         while (match.Winner < 0 && match.World.Tick < until) { pilot.Think(); match.Step(); each?.Invoke(match); match.World.Events.Clear(); }
     }
 
+    /// <summary>What is left of a mission that was played to its end, and of its first ten minutes.</summary>
+    private sealed record Played(MatchSetup Setup, int Winner, int Tick, bool[] Done, (int Tick, Command Command)[] Orders, int Until, ulong Print);
+
+    // The one on Medium is played once, for two tests.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Played>> _medium = [];
+    private static Played Medium(MissionPlan plan) => _medium.GetOrAdd(plan.Id, _ => new(() =>
+    {
+        const int begin = 10 * 60 * Tide.TicksPerSecond;
+        var match = new Match(plan.Setup(BotLevel.Medium, plan.Players[0].Base ? BotLevel.Medium : null));
+        var pilot = new MissionPilot(match, 100);
+        Go(match, pilot, begin);
+        ((int, Command)[] orders, int until, ulong print) = ([.. match.Log], match.World.Tick, match.Fingerprint());
+        Go(match, pilot, 60 * 60 * Tide.TicksPerSecond);
+        return new Played(match.Setup, match.Winner, match.World.Tick, [.. match.Mission!.Done], orders, until, print);
+    })).Value;
+
     [Fact]
     public void Every_campaign_is_counted_from_one_without_a_gap()
     {
@@ -76,7 +92,8 @@ public class MissionTests
     public void It_can_be_won(string id)
     {
         MissionPlan plan = MissionPlan.Find(id)!;
-        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Medium, BotLevel.Hard]) Wins(level, Play(plan, level, 100));
+        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Hard]) Check(level, Play(plan, level, 100));
+        Wins(BotLevel.Medium, Medium(plan).Winner, Medium(plan).Tick, Medium(plan).Done);
         // In Cold Post on Admiral one lost truck decides, so one pilot says little: of three, two have to win.
         int needed = id == "nine3" ? 2 : 1;
         int won = 0;
@@ -88,15 +105,16 @@ public class MissionTests
             all.Add($"skill {skill}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
             if (match.Winner != 0) continue;
             won++;
-            Wins(BotLevel.Admiral, match);
+            Check(BotLevel.Admiral, match);
         }
         Assert.True(won == needed, $"{plan.Title} on Admiral: {string.Join(", ", all)}");
 
-        void Wins(BotLevel level, Match match)
+        void Check(BotLevel level, Match match) => Wins(level, match.Winner, match.World.Tick, match.Mission!.Done);
+        void Wins(BotLevel level, int winner, int tick, IReadOnlyList<bool> done)
         {
-            int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
-            Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
-            Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(match.Mission!.Done[g.n], g.g.Text));
+            int minutes = tick / (60 * Tide.TicksPerSecond);
+            Assert.True(winner == 0, $"{plan.Title} on {level}: {winner} after {minutes} minutes");
+            Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(done[g.n], g.g.Text));
             Assert.InRange(minutes, 12, 32);
         }
     }
@@ -129,15 +147,15 @@ public class MissionTests
     [Theory, MemberData(nameof(All))]
     public void A_replay_shows_the_same(string id)
     {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        Match match = Play(plan, BotLevel.Medium, 100, 10), replay = new(match.Setup, replay: true);
+        Played played = Medium(MissionPlan.Find(id)!);
+        var replay = new Match(played.Setup, replay: true);
         int next = 0;
-        while (replay.World.Tick < match.World.Tick)
+        while (replay.World.Tick < played.Until)
         {
-            for (; next < match.Log.Count && match.Log[next].Tick == replay.World.Tick; next++) replay.Give(match.Log[next].Command);
+            for (; next < played.Orders.Length && played.Orders[next].Tick == replay.World.Tick; next++) replay.Give(played.Orders[next].Command);
             replay.Step();
         }
-        Assert.Equal(match.Fingerprint(), replay.Fingerprint());
+        Assert.Equal(played.Print, replay.Fingerprint());
     }
 
     /// <summary>What missions need must not touch any other match: who stands there in the first tick.</summary>

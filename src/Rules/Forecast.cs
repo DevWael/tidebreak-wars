@@ -18,9 +18,9 @@ public sealed class Roads
         // A vent between four cells has one for each side, and it is as far for the one as for the other.
         int[][] For(Mover kind)
         {
-            Steps steps = StepsOf(map, kind);
+            var steps = new Lazy<Steps>(() => StepsOf(map, kind));
             var all = new int[map.Vents.Length][];
-            Parallel.For(0, all.Length, v => all[v] = Measure(map, steps, map.VentCell(0, v), map.VentCell(1, v)));
+            Parallel.For(0, all.Length, v => all[v] = map.Once(("the roads to a vent", kind, map.VentCell(0, v), map.VentCell(1, v)), () => Measure(map, steps.Value, map.VentCell(0, v), map.VentCell(1, v))));
             return all;
         }
         // Hovercraft cross a river, and tanks go round by the ford or the bridge.
@@ -297,21 +297,28 @@ public sealed class Forecast(Match match, Roads roads)
         return harm;
     }
 
+    private readonly int[] _stands = new int[match.Owner.Length]; // for each vent: which side stands there, -1 for nobody and -2 for more than one
     private void Hold(int count)
     {
-        for (int v = 0; v < _owner.Length; v++)
+        Vent[] vents = _map.Vents;
+        Span<int> stands = _stands;
+        stands.Fill(-1);
+        for (int g = 0; g < count; g++)
         {
-            int side = -1;
-            bool several = false;
-            int x = _map.Vents[v].X, y = _map.Vents[v].Y;
-            for (int g = 0; g < count; g++)
+            ref readonly Group group = ref _now[g];
+            if (group.Health <= 0 || group.Kind == Mover.Fixed) continue;
+            (int x, int y, int team) = (group.X, group.Y, group.Team);
+            for (int v = 0; v < stands.Length; v++)
             {
-                if (_now[g].Health <= 0 || _now[g].Kind == Mover.Fixed) continue;
-                long dx = _now[g].X - x, dy = _now[g].Y - y;
-                if (dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
-                several |= side >= 0 && side != _now[g].Team;
-                side = _now[g].Team;
+                long dx = x - vents[v].X, dy = y - vents[v].Y;
+                if (dx is > Match.VentRadius or < -Match.VentRadius || dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
+                stands[v] = stands[v] == -1 || stands[v] == team ? team : -2;
             }
+        }
+        for (int v = 0; v < stands.Length; v++)
+        {
+            int side = stands[v];
+            bool several = side == -2;
             if (side >= 0 && !several)
             {
                 _capture[v] += _taker[v] == side ? Beat : -Beat;

@@ -5,6 +5,37 @@ namespace TidebreakWars.Rules;
 // gets a copy of its own. The menu lets it be made while the player still chooses: see GetReady.
 public sealed partial class Map
 {
+    /// <summary>
+    /// What was worked out on a land before anybody built there: how far it is from a start place to every cell, and the like. All matches on the
+    /// land use the same lists, so nobody may write into one. It goes when no match needs it any more.
+    /// </summary>
+    private sealed class Known
+    {
+        private sealed class Entry { public readonly WeakReference<object> Value = new(null!); }
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<object, Entry> _all = [];
+        private static readonly Queue<object> _last = [];
+
+        public T Of<T>(object what, Func<T> work) where T : class
+        {
+            Entry entry = _all.GetOrAdd(what, _ => new Entry());
+            lock (entry)
+            {
+                if (entry.Value.TryGetTarget(out object? known)) return (T)known;
+                T made = work();
+                entry.Value.SetTarget(made);
+                if (Keep > 1) lock (_last) { _last.Enqueue(made); while (_last.Count > 16 * Keep) _last.Dequeue(); }
+                return made;
+            }
+        }
+    }
+
+    private readonly Known _known;
+    private bool _changed; // something was built, or a bridge fell
+
+    /// <summary>Something that follows from the untouched land alone: from the last match that asked for it, or worked out now.</summary>
+    /// <param name="what">What it is, with all that it depends on besides the land and the speed of its sea.</param>
+    internal T Once<T>(object what, Func<T> work) where T : class => _changed ? work() : _known.Of(what, work);
+
     private static readonly Lock _door = new();
     private static readonly Dictionary<(string Name, SeaSpeed Sea), WeakReference<Lazy<Map>>> _lands = [];
     private static readonly List<(string Name, List<Lazy<Map>> Lands)> _kept = []; // the last maps stay in memory for certain
@@ -50,6 +81,7 @@ public sealed partial class Map
     private Map(Map land)
     {
         Clock = new SeaClock(land.Clock.Speed); // of its own: somebody can hold the sea of one match
+        _known = land._known;
         (Plan, Wide, High, Width, Height, Cells) = (land.Plan, land.Wide, land.High, land.Width, land.Height, land.Cells);
         (Ground, Floor, Kind) = (Copy(land.Ground), Copy(land.Floor), Copy(land.Kind));
         (_closedFrom, _closedTo) = (CopyAll(land._closedFrom), CopyAll(land._closedTo));
