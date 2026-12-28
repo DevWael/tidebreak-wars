@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 /// the same take gives the same shots.
 /// </summary>
 /// <param name="sun">The way to the sun, or null when there is none.</param>
-public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 size)
+public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 size)
 {
     private const int Looks = 9; // moments of a shot that are looked at
     private ShotKind? _last;
@@ -19,6 +19,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     private Actor? _lastActor;
     private readonly HashSet<Actor> _seen = []; // who had a shot of his own in this scene
     public readonly List<FilmShot> Shots = [];
+    private bool _calm; // a shot for the first screen: the view is turned aside for the menu, so both sides of it have to be free
 
     private readonly record struct Try(ShotKind Kind, Func<double, Vector3> Anchor, Func<double, Vector3> Target, Func<double, (Vector3, float)> About, (float, float) Round, (float, float) Up, (float, float) Far, (float, float) Fov, float Hand, Actor? Who, float Wish, Func<double, Vector3>? Rides = null, Flying? Flight = null);
 
@@ -41,6 +42,20 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         if (home != null) close.AddRange(Around(ShotKind.Crane, home.Places[0] + Vector3.Up * FilmSet.HeightOf(home.Type) * 0.4f, home.Reach, [4, 8], [home.Reach * 2.4f + 10, home.Reach * 3.2f + 14], 1, 1, (44, 40), 14, 0.55f));
         if (close.Count > 0) Add(close, next, rest, [(rest, 1)]);
         else Add(Around(ShotKind.Crane, middle, 14, [5, 9], [40, 60], 1, 1, (42, 38), 18, 1), next, rest, [(rest, 1)]);
+    }
+
+    /// <summary>One calm shot of a place, for the film behind the first screen.</summary>
+    /// <param name="units">It is about whoever is there and moves or shoots, and not about the place.</param>
+    public void LookAt(Vector3 place, double tick, double seconds, bool units)
+    {
+        _calm = true;
+        var tries = new List<Try>();
+        double until = tick + seconds * 20;
+        if (units)
+            foreach (Actor one in Best(take.Actors.Where(a => !a.IsBuilding && Lives(a, tick, until) && a.At(take.StepOf((tick + until) / 2)).DistanceTo(place) < 70), 6, a => a.Type.Cost + 60 * a.Shots((int)tick, (int)until) - 10 * a.At(take.StepOf((tick + until) / 2)).DistanceTo(place)))
+                tries.AddRange(one.Type.IsGiant ? Tower(ShotKind.Rise, one, take, 1.3f) : [.. Alongside(one, tick, 1), .. Before(one, tick, 1)]);
+        if (tries.Count == 0) tries.AddRange([.. Around(ShotKind.Fly, place + Vector3.Up * 4, 17, [5, 9, 14], [38, 52, 68], 1, 0.88f, (42, 40), 14, 1)]);
+        Add(tries, tick, seconds, [(seconds, 1)]);
     }
 
     /// <summary>Any scene that has a moment to which everything leads.</summary>
@@ -399,6 +414,18 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             (Vector3 place, float reach) = shot.About(tick);
             bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && (wide || !take.IsVeiled(eye.Place, place, tick));
             if (!clear) blocked++;
+            // Not for a base from above: there the ground itself is near. And not for one who stands before us himself.
+            if (from.Rides == null && eye.Place.DistanceTo(place) > reach + 20)
+            {
+                if (set.IsClose(eye.Place, eye.Target, 0)) return -80 - blocked;
+                if (set.IsClose(eye.Place, eye.Target, 0.28f) || set.IsClose(eye.Place, eye.Target, -0.28f)) worth -= 4;
+            }
+            if (_calm)
+            {
+                if (set.IsClose(eye.Place, eye.Target, 0.15f) || set.IsClose(eye.Place, eye.Target, 0.30f) || set.IsClose(eye.Place, eye.Target, 0.45f) || set.IsClose(eye.Place, eye.Target, -0.2f)) return -70;
+                foreach (Actor house in take.Actors)
+                    if (house.IsBuilding && house != from.Who && take.StepOf(tick) >= house.Since && tick < house.Falls && house.Places[0].DistanceTo(eye.Place) is var near && near < house.Reach + 38 && eye.Shows(house.Places[0].Lerp(eye.Target, 0.2f))) worth -= 9;
+            }
             float far = eye.Place.DistanceTo(place), tall = reach / (far * Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)));
             // It should fill from a sixth to a half of the height.
             worth += clear ? 12 * Math.Clamp(1.2 - Math.Abs(Math.Log2(Math.Max(0.01, tall) / 0.38)) * 0.55, 0, 1) : 0;

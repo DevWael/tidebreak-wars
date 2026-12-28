@@ -87,21 +87,26 @@ Land for eight start places, no two alike and none of them a mirror. Each has on
 
 The rules put players as far apart as the map allows. On a map for eight that is about four minutes for a tank, and one against one took 35 to 37 minutes. So the set-up gives the two sides start places near each other, and the seed chooses which and who gets which. The lists are in `game/MatchChoice.Starts.cs`. The rules did not change, and a saved match keeps its places. Whoever chooses a place gets it, and the others still start near: [teams.md](teams.md#your-place-and-your-colour). Three teams or more and uneven teams are still spread out by the rules.
 
-Only neighbours are one to two minutes apart. Most of them are not equal: of 30 pairs, 11 ended about 13 to 3 or worse in 16 duels. These are the even ones (December 26, 2026, Medium, first side to second side; the length is on the slow sea, which is what a new player has):
+Only neighbours are one to two minutes apart. Most of them are not equal: many pairs end 36 to 12 or worse. These are the even ones (Medium, slow sea, which is what a new player has; first side to second side). The lists of the first four maps are from December 28, 2026, after [their start places were made fairer](#fair-starts-in-matches-of-four):
 
-| Map | One against one with bases (48 duels each) | Length | Race for vents (24 each) | Length | Two against two, four places in a row (24 or 32 each) | Length |
+| Map | One against one with bases (96 duels each) | Length | Race for vents (96 each) | Length | Two against two, four places in a row (24 each) | Length |
 | --- | --- | --- | --- | --- | --- | --- |
-| Storm Coast (December 27, 2026) | 1-8 43:45, 5-6 46:42 (88 each) | 22, 20 min | 5-6 21:27 (48) | 6 min | 2,3 against 4,5 29:23; 4,5 against 6,7 31:19 (52 and 51) | 31, 28 min |
-| Salt Coast | 3-4 24:23, 6-7 18:30, 7-8 19:29 | 22 to 24 min | 1-2 13:11, 4-5 12:12 | 6 min | 7,8 against 1,2 12:18; 8,1 against 2,3 19:13 | 38, 32 min |
-| Great Delta | 1-2 28:20, 4-5 27:20, 5-6 28:19, 6-7 27:19 | 20 to 25 min | 2-3 13:11, 4-5 10:14 | 8 min | 5,6 against 7,8 13:13, 6 open | 37 min |
-| Northern Fjords | 6-7 28:20, 1-8 30:18 | 20, 21 min | 1-2 11:13, 5-6 10:14 | 5 to 6 min | 2,3 against 4,5 13:17; 7,8 against 1,2 12:20 | 33, 31 min |
+| Storm Coast | 2-3 47:46, 3-4 46:47, 4-5 49:46, 5-6 43:52 | 21 to 25 min | 4-5 39:57 | 8 min | 2,3 against 4,5 9:15; 4,5 against 6,7 13:8, 3 open | 33, 34 min |
+| Salt Coast | 4-5 55:41, 6-7 47:48 | 20 to 23 min | 2-4 25:23, 2-8 20:28, 5-7 28:20 (48 each) | 6 to 7 min | 3,4 against 5,6 13:10; 6,7 against 8,1 11:13; 8,1 against 2,3 13:11 | 25 to 33 min |
+| Great Delta | 3-4 52:44, 5-6 51:43, 7-8 53:42 | 18 to 26 min | 2-3 55:41, 3-4 38:58 | 8 to 9 min | 2,3 against 4,5 12:12; 8,1 against 2,3 14:10 | 30, 27 min |
+| Northern Fjords | 3-4 45:51, 6-7 49:47 | 18 to 21 min | 1-2 49:47, 5-6 43:53 | 5 to 6 min | 4,5 against 6,7 13:11 | 29 min |
 | Coral Isles (24 duels each, December 27) | 1-2 14:10, 2-3 10:14, 3-4 13:11, 1-8 9:14 | 18 to 21 min | 4-5 13:11, no other pair is even | 5 min | 1,2 against 3,4 6:6; 2,3 against 4,5 6:6; 7,8 against 1,2 5:6 (12 each, normal sea) | 26 to 31 min |
 | Amber Estuary (December 27; 48 duels each) | 1-2 26:22, 2-3 20:28, 4-5 20:28, 5-6 22:26, 6-7 21:27, 1-8 23:25 | 16 to 19 min | 3-4 11:13 | 6 min | 1,2 against 3,4 7:5; 7,8 against 1,2 5:7 (12 each, normal sea) | 22 to 27 min |
 | Ember Island (December 28; 48 duels each) | 2-3 27:21, 3-4 23:25, 4-5 20:28, 5-6 27:21, 7-8 22:26, 1-8 26:22 | 17 to 19 min | 1-2 29:19, 6-7 24:24, 7-8 23:25 (48 each) | 5 to 6 min | 1,2 against 3,4 14:10; 2,3 against 4,5 13:10; 4,5 against 6,7 12:12; 6,7 against 8,1 11:13; 7,8 against 1,2 11:12; 8,1 against 2,3 10:14 (24 each, normal sea; in the race and here half of them before the last small change of the ramps) | 22 to 31 min |
 
-**With places to capture** (Medium, normal sea, December 26, 2026) most of these pairs stay near even: Storm Coast 5-6 36:44 (December 27, 2026); Salt Coast 3-4 4:7, 6-7 14:10, 7-8 6:6; Great Delta 4-5 6:6, 5-6 6:4, 6-7 3:9; Northern Fjords 6-7 14:10, 1-8 5:7. Two do not: Storm Coast 1-8 ended 26:54, and Great Delta 1-2 ended 18:6. So one against one with places does not get these two (`MatchChoice.UnevenWithPlaces`).
+Half of the 96 matches were played before the giants and the new prices of the units came, and half after, with other seeds.
 
-They were chosen from the same matches, so a new count can be a little less even. A tank needs 76 to 136 s from one to the other. **A new map needs its lists**, and the self-test says so. `pairs 32 Medium only=1-2,2-3 sea=Slow map="NAME"` measures one against one and its length, with `vents` the race, and `rows 12 Medium map="NAME"` two against two on every four places in a row.
+- **No start place next to another is even in the race on Salt Coast** (the best were 2-3 with 67:29 and 3-4 with 26:70). So there is one start place between the two. The way is longer, but the race is not.
+- **Storm Coast has no row that is clearly even** for two against two. The two in the list are the nearest, and they were 29:23 and 31:19 in an older count.
+- **With places to capture** all these pairs stay near even (Medium, slow sea, 48 each): Storm Coast 2-3 21:24, 3-4 28:19, 4-5 18:28, 5-6 26:22; Salt Coast 4-5 24:23, 6-7 23:24; Great Delta 3-4 26:22, 5-6 28:18, 7-8 23:23; Northern Fjords 3-4 19:27, 6-7 28:20.
+- **The daily challenge** keeps the old lists until the end of January 2027: [daily.md](daily.md#how-a-day-is-made).
+
+They were chosen from the same matches, so a new count can be a little less even. A tank needs 76 to 136 s from one neighbour to the other. **A new map needs its lists**, and the self-test says so. `pairs 32 Medium only=1-2,2-3 sea=Slow map="NAME"` measures one against one and its length, with `vents` the race, and `rows 12 Medium map="NAME"` two against two on every four places in a row.
 
 On Wadden Sea the two sides are the same land turned half around with every shore drawn anew; 400 matches between equal computers ended 195 to 203 (December 24, 2026).
 
@@ -112,6 +117,63 @@ On Wadden Sea the two sides are the same land turned half around with every shor
 - **Bay of the Mount: the Soviet Union wins 59%** (474 of 800, Medium and Hard). It is not the quicksand, not the walled town and not the vent in the middle: without each of them it wins 224, 252 and 218 of the same 400 matches on Medium, with all of them 233. As on Wadden Sea, NATO loses the fights between minutes 8 and 14, and the Soviet side has more hovercraft by then. The prices stay as they are, because the other maps are close to even.
 
 **Order:** Wadden Sea first (it is nearest to today's game and proves the natural look), then White Sea and Strait of Malacca (they prove snow, ice and jungle), then Nile Delta. The rest follow.
+
+### Fair starts in matches of four
+
+On December 28, 2026 the start places of the four big maps were made fairer. No start place moved, and the land is the same. Only vents that hardly anybody used went to other places, and there are more fields of salvage. The changes stand in `FAIRER` in each map module, so the generators still make the same maps.
+
+**How it was measured:** `dotnet run -c Release --project src/SpeedTest -- starts 4 60 places map="Salt Coast"`: four teams, computers on Hard, slow sea, places to capture, 60 minutes at most, and the countries take turns on all starts. A match of four uses starts 1, 3, 5, 7 or 2, 4, 6, 8. A start is good enough when it wins between half and double its fair share: 12.5% to 50%. Wins count of all matches a start was in, also of those that nobody won (7 to 15 of 100).
+
+| Wins in % | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Salt Coast before (20 matches for each start) | 5 | 5 | 30 | 30 | 35 | 25 | 30 | 30 |
+| Salt Coast now (90 for each) | 29 | 17 | 26 | 18 | 18 | 27 | 20 | 32 |
+| Great Delta before | 50 | 15 | 30 | 30 | 10 | 20 | 10 | 20 |
+| Great Delta now | 36 | 28 | 19 | 28 | 19 | 20 | 18 | 18 |
+| Northern Fjords before | 20 | 10 | 10 | 45 | 35 | 10 | 20 | 30 |
+| Northern Fjords now | 37 | 38 | 16 | 19 | 14 | 23 | 19 | 17 |
+| Storm Coast before | 10 | 25 | 25 | 35 | 25 | 15 | 20 | 15 |
+| Storm Coast now | 27 | 17 | 20 | 32 | **12** | 17 | 24 | 21 |
+
+30 of the 90 matches of each start have seeds (2001 to 2060) that nobody had tuned with. In those alone Storm Coast 5 and 6 won 2 of 30 and Northern Fjords 5 won 3, all others 4 to 13. **Storm Coast start 5 is at the edge**, 11 wins of 90, where 12 would be enough. In 30 matches a start can be 8% off by chance.
+
+**Why they were unfair:**
+
+- **Salt Coast 2 and Northern Fjords 2 lie between two rivals.** In duels they were nearly even with start 4 (11 to 13, and 6 to 10), but with four players both neighbours pressed them and they had the smaller army by minute 10. Salt Coast 2 also had the least salvage. They need more than the others, and no ruler of `check_big.py` shows that.
+- **Storm Coast 3 had two fields of salvage of nobody beside its base** and won 6 of 8 matches in an older count: 19,000 from salvage by minute 10, where the others had 7,000 to 12,000. Those fields lie near other starts now.
+- **Great Delta 1 earned a fifth more than the others by minute 10**, and starts 5, 7 and 8 the least.
+- **It was not** the ships (the same without yards), not the choice of rivals by distance (the same when the computers did not look at it), and not the room to build.
+- **A start that gets stronger presses its neighbour.** On Storm Coast help for start 8 cost start 6 its wins, and it needed a vent too. So measure all eight again after each change.
+
+**Decisions:**
+
+- Every map has the 48 vents that a map can have, so vents were moved and none were added. Those that moved lay far from everybody or in the middle. The Village Vent of Salt Coast was moved 15 m more after the first 60 matches of each start, away from a house.
+- "Contested vents" of `check_big.py` is over its limit on all four maps now (before only on Northern Fjords, and less), on purpose: the weak starts have vents of nobody close by. Everything else that it finds was there before.
+- A vent near a base takes building ground: up to 8 points of the room for factories (Northern Fjords 2 from 62% to 54%), and at least 30 factories still fit everywhere.
+- **The Toll**, the mission on Storm Coast, has another seed (20, not 11). With seed 11 the pilot of the tests had no money for ten minutes on Easy and needed 39 minutes on the new map, where 32 are allowed. With twelve seeds it won every time, seven times within 20 minutes.
+- Vents whose names did not fit their new places got names that other maps already had in all languages.
+
+![Northern Fjords start 2, at low and at high water](../design/shots/fair-starts-fjords.jpg)
+
+**All these numbers are from before the giants, the new prices of the units and the repair of matches that did not end.** With them (the rules of commit b0f8a7f3) 80 matches a map were played again on December 28, 2026, seeds 3001 to 3080, 40 for each start:
+
+| Wins of 40 | Start 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Salt Coast (69 of 80 ended) | 12 | 10 | 8 | **4** | 9 | 8 | 5 | 13 |
+| Great Delta (64) | 18 | 11 | **3** | 8 | 5 | 9 | 5 | 5 |
+| Northern Fjords (59) | 10 | 15 | 8 | **4** | 7 | 10 | **4** | **1** |
+| Storm Coast (49) | 8 | 7 | **4** | 10 | **2** | **4** | 9 | 5 |
+
+5 to 20 wins of 40 are good enough. **Eight starts are below that, none is above.** 40 matches are fewer than the 60 that are wanted, and a match that nobody won counts against all four, so read them with care:
+
+- **Northern Fjords 8 is too weak with the new rules.** It won 1 of 40, and 30 of these matches ended. That is not chance. Before the giants it won 17%. The reason was not looked for yet.
+- **Storm Coast 5 is weak in both counts,** 2 of 40 here and 11 of 90 before.
+- The other six (3 or 4 wins) can be chance: each won 17% or more in the 90 matches before.
+- **Great Delta 1 is the strongest:** 18 of the 31 matches that ended.
+
+**Many matches still do not end within 60 minutes:** 31 of 80 on Storm Coast, 21 on Northern Fjords, 16 on Great Delta and 11 on Salt Coast. Before the giants it was 7 to 15 of 100.
+
+**Not measured yet:** eight teams and matches of four without places on the changed maps, and king of the harbour.
 
 ## Ways to play
 
@@ -136,7 +198,7 @@ On Wadden Sea the two sides are the same land turned half around with every shor
   - **Vents that belong to nobody were not shared out.** One start had almost none within reach and came in at place 6.8 of 8 on average, while its neighbours had two to four. `check_big.py` tells now what each start can hope for.
   - **A low vent that nobody can use in a race.** A race for vents takes all that lie low. Some lay in fields that no ship reaches, one on a bank that no tank reaches. A vent that belongs to nobody lies clearly dry now, or both get there.
   - **A yard that nobody could build.** Two harbours lay 92 m from the command, measured slantwise as the rules do, and 90 m are allowed. One of the two never got a fleet. Both checkers measured only along the axes; now they count the places where the yard can stand.
-- **A fault that stays** is written down here with its reason. **Storm Coast** (December 27, 2026, Medium) has six lines of `check_big.py` over the limit. Ships need 71 s to the second nearest harbour from the best start and 134 s from the worst, because the open sea lies in the west and the ria is a dead end. Tanks need 114 to 149 s to Tempest Fort, 31% apart where 25% is wanted, and hovercraft and soldiers are as uneven: the bases lie on a ring around it, but the ways do not. Start 6, the island of the lighthouse, is the first on only 8% of the dry land for hovercraft at Flood. Without places to capture the matches do not show it (below). **With them start 3 is too strong:** in 40 matches of eight, 24 of them before the last small changes, the place at the end was 5.1, 5.8, 2.8, 5.5, 3.7, 5.0, 5.0 and 3.0, where Great Delta had 3.4 to 5.8 in 16. With four players it won 6 of its 8 matches, also without places. The reason is not known yet; it has the most land around it. In a race for vents with eight the places at the end were 2.4 to 6.2 in 8 matches.
+- **A fault that stays** is written down here with its reason. **Storm Coast** (December 27, 2026, Medium) has six lines of `check_big.py` over the limit, and one more since December 28, for contested vents (see "Fair starts in matches of four"). Ships need 71 s to the second nearest harbour from the best start and 134 s from the worst, because the open sea lies in the west and the ria is a dead end. Tanks need 114 to 149 s to Tempest Fort, 31% apart where 25% is wanted, and hovercraft and soldiers are as uneven: the bases lie on a ring around it, but the ways do not. Start 6, the island of the lighthouse, is the first on only 8% of the dry land for hovercraft at Flood. Without places to capture the matches do not show it (below). **With them start 3 is too strong:** in 40 matches of eight, 24 of them before the last small changes, the place at the end was 5.1, 5.8, 2.8, 5.5, 3.7, 5.0, 5.0 and 3.0, where Great Delta had 3.4 to 5.8 in 16. With four players it won 6 of its 8 matches, also without places. The reason is not known yet; it has the most land around it. In a race for vents with eight the places at the end were 2.4 to 6.2 in 8 matches.
 - **Salt Coast** (December 26, 2026, Medium): eight computers seldom finish within 50 minutes (5 of 48 matches), so wins say little there, and `teams` also tells the place at the end from each start, on average: 3.9, 5.3, 3.6, 5.4, 3.8, 4.9, 4.7 and 4.6 in those 48, where 4.5 is even. Start 5 has the most land that nobody disputes, 22% of the dry land at Flood where 12% is the mean. The first turret of start 4 misses one way of tanks by 2 m. Ships need half as long again from the slowest start to the second nearest enemy as from the fastest. In the race for vents the tanks are even at Ebb and while the sea rises, but after the Flood the last are back 20 s after the first, and the slowest ships need four times as long as the fastest, because some harbours lie at the lake and some outside.
 - **Fewer players on Salt Coast** (Medium, 50 minutes at most): one against one ended 17 to 12, after 37 minutes on average, 11 of 40 were open. Two against two ended 6 to 12, after 36 minutes, 2 of 20 open. With three players 18 of 24 matches were finished, after 38 minutes, and with four players 14 of 24, after 44 minutes.
 - **Matches of eight are long on Medium** because those computers seldom finish each other: each started 39 to 57 attacks in 50 minutes, and hardly anybody was out. On the same map 10 of 12 matches of eight on Admiral were finished, after 43 minutes on average. So it is not the land.

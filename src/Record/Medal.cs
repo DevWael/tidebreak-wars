@@ -105,7 +105,7 @@ public sealed class Medal
         Most("sand-and-sea", "Sand and Sea", MedalRank.Silver, "Destroy 15 units in low water and 15 in high water. Win on Medium or better.", 30, "units", m => Beat(m, BotLevel.Medium) && Moves(m), m => Math.Min(15, m.Deeds?.EbbKills ?? 0) + Math.Min(15, m.Deeds?.FloodKills ?? 0), tide: true),
         Most("above-the-waves", "Above the Waves", MedalRank.Silver, "Win with 5 buildings working in high water. Medium or better.", 5, "buildings", m => Beat(m, BotLevel.Medium) && Moves(m) && Bases(m), m => m.Deeds?.AtSea ?? 0, tide: true),
         Most("old-hands", "Old Hands", MedalRank.Silver, "Bring one unit to the highest rank on Medium or better, won or lost.", World.Ranks, "ranks", m => Against(m, BotLevel.Medium), m => m.Deeds?.TopRank ?? 0),
-        Each("five-shores", "Five Shores", MedalRank.Silver, "Win on five different maps, on Medium or better.", 5, "maps", m => Beat(m, BotLevel.Medium) ? m.Map : null),
+        Each("five-shores", "Five Shores", MedalRank.Silver, "Win on five different maps, on Medium or better.", 5, "maps", m => Beat(m, BotLevel.Medium) ? m.CountedMap : null),
 
         // Gold: against Hard or better, apart from the one for ten countries.
         Once("hard-water", "Hard Water", MedalRank.Gold, "Win a match with bases against Hard or better.", m => Beat(m, BotLevel.Hard) && Bases(m)),

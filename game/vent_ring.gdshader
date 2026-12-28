@@ -9,7 +9,7 @@ uniform float taken; // 0 to 1
 uniform float level; // height of the water above the vent, in m
 uniform float pulse; // 0 to 1, while both sides fight for it
 
-void vertex() { VERTEX.y = max(VERTEX.y, level) + 0.35; }
+void vertex() { VERTEX.y = max(VERTEX.y, level) + 0.16; }
 
 void fragment() {
 	// UV.x runs around, from 0 to 1. UV.y runs from the inside to the outside, over 5 m.

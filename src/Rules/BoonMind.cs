@@ -32,6 +32,7 @@ public sealed class BoonMind
     private readonly List<(int Building, int Until)> _tried = []; // where soldiers have jumped: not again so soon
     private readonly List<int> _own = [], _fighters = [], _enemies = [], _guns = [];    // slots: what it owns or sees, and who of them can shoot
 
+    internal byte Who => _player;
     public BoonMind(Match match, byte player, BotLevel level, ulong seed)
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
