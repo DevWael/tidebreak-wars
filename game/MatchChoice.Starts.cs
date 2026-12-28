@@ -14,6 +14,7 @@ public static partial class MatchChoice
         ["Great Delta"] = [(1, 2), (4, 5), (5, 6), (6, 7)], // no text
         ["Northern Fjords"] = [(6, 7), (1, 8)], // no text
         ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (1, 8)], // no text
+        ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (5, 6), (6, 7), (1, 8)], // no text
     };
 
     /// <summary>Neighbours that are even without places to capture and not with them: what lies near them is worth more to one of the two.</summary>
@@ -31,6 +32,7 @@ public static partial class MatchChoice
         ["Great Delta"] = [(2, 3), (4, 5)], // no text
         ["Northern Fjords"] = [(1, 2), (5, 6)], // no text
         ["Coral Isles"] = [(4, 5)], // no text
+        ["Amber Estuary"] = [(3, 4)], // no text
     };
 
     /// <summary>For two against two: the first of four places in a row. The first two are allies, and so are the last two.</summary>
@@ -41,6 +43,7 @@ public static partial class MatchChoice
         ["Great Delta"] = [5], // no text
         ["Northern Fjords"] = [2, 7], // no text
         ["Coral Isles"] = [1, 2, 7], // no text
+        ["Amber Estuary"] = [1, 7], // no text
     };
 
     /// <summary>Gives a small match on a large map start places near each other, chosen by the seed. Places that somebody chose stay his. Every other match stays as it is.</summary>

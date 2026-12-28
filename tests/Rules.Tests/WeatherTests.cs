@@ -55,7 +55,7 @@ public class WeatherTests
     public void No_snow_in_the_delta_and_no_sand_in_the_fjords()
     {
         foreach (string warm in new[] { "great-delta", "nile-delta", "salt-coast", "coral" }) Assert.DoesNotContain(WeatherKind.Snow, WeatherClock.ClimateOf(warm));
-        foreach (string north in new[] { "fjords", "white-sea", "wadden-sea", "storm-coast", "coral" }) Assert.DoesNotContain(WeatherKind.Sand, WeatherClock.ClimateOf(north));
+        foreach (string north in new[] { "fjords", "white-sea", "wadden-sea", "storm-coast", "coral", "estuary" }) Assert.DoesNotContain(WeatherKind.Sand, WeatherClock.ClimateOf(north));
         Assert.All(MapFile.All, m => Assert.True(WeatherClock.ClimateOf(m.Id).Length > 1));
     }
 
