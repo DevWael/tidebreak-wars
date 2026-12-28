@@ -380,6 +380,7 @@ public partial class Main : Node
         Replays.Keep(_battle);
         if (!_jumping) _battle?.Replay?.Dispose();
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
+        _battle?.GiveBackLand();
         _battle?.QueueFree();
         _battle = null;
         if (!_jumping) (Battle.Player, Sides.Persons) = (0, new Dictionary<int, string>());

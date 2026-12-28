@@ -25,9 +25,11 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     /// <summary>How long everybody knows it before it begins, in seconds.</summary>
     public const int Told = 75;
     /// <summary>How long it is dangerous after it has begun, and when all is over, in seconds.</summary>
-    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (130, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), _ => (0, 118) };
+    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (212, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), _ => (0, 118) };
+    /// <summary>How long a volcano throws rocks, in seconds.</summary>
+    public const int Rocks = 130;
     /// <summary>How far beside a stream or a way it is dangerous, in m.</summary>
-    public int Beside => Kind == WildKind.Whirl ? 46 : 58;
+    public int Beside => Kind == WildKind.Whirl ? 50 : 58;
 
     public static WildPlan? Of(string map) => map switch { "ember" => _ember, "fjords" => _fjords, "coral" => _coral, "salt-coast" => _salt, _ => null };
 
@@ -35,16 +37,16 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     // and it stays dry when the sea rises and the ice is gone.
     private static readonly WildPlan _fjords = new(WildKind.Slide,
     [
-        new WildPlace([620, 484], 160,
+        new WildPlace([620, 516], 160,
         [
-            [new(680, 497, 10, 1350, 0), new(664, 490, 17, 900, 2), new(640, 484, 21, 620, 4), new(600, 480, 21, 540, 7), new(560, 478, 18, 530, 9), new(538, 480, 13, 480, 11)],
-            [new(606, 484, 18, 560, 6), new(604, 522, 15, 500, 10)],
-        ], 2, [604, 518], [1, 0]),
-        new WildPlace([420, 690], 160,
+            [new(680, 499, 10, 1450, 0), new(664, 506, 16, 900, 2), new(640, 514, 18, 640, 4), new(600, 518, 20, 560, 7), new(578, 518, 15, 530, 9), new(562, 520, 8, 500, 11)],
+            [new(608, 520, 18, 570, 6), new(606, 552, 16, 520, 10)],
+        ], 2, [606, 548], [1, 0]),
+        new WildPlace([448, 690], 160,
         [
-            [new(436, 776, 11, 2050, 0), new(430, 748, 17, 1150, 2), new(424, 710, 22, 660, 4), new(415, 660, 23, 560, 7), new(408, 615, 21, 530, 9), new(401, 578, 14, 490, 11)],
-            [new(416, 670, 20, 570, 7), new(458, 662, 16, 500, 11)],
-        ], 2, [455, 662], [1, 0]),
+            [new(436, 776, 11, 2100, 0), new(441, 748, 17, 1150, 2), new(448, 708, 20, 660, 4), new(455, 660, 22, 560, 7), new(463, 612, 20, 530, 9), new(470, 568, 13, 500, 11)],
+            [new(454, 670, 20, 570, 7), new(418, 662, 16, 520, 11)],
+        ], 2, [420, 662], [1, 0]),
         new WildPlace([1511, 950], 160,
         [
             [new(1500, 834, 14, 2150, 0), new(1503, 862, 18, 1450, 1), new(1506, 896, 22, 880, 3), new(1511, 940, 26, 660, 5), new(1514, 980, 24, 590, 7), new(1518, 1012, 15, 600, 9)],
@@ -56,10 +58,10 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     // reef between them, and what it has torn out of the bottom lies there.
     private static readonly WildPlan _coral = new(WildKind.Whirl,
     [
-        new WildPlace([820, 640], 46, [[new(820, 640, 12, 0, 0), new(800, 740, 12, 0, 18), new(700, 810, 12, 0, 40), new(620, 880, 12, 0, 59), new(540, 945, 12, 0, 78), new(500, 930, 12, 0, 92)]], 5, [500, 930], [1, 0]),
-        new WildPlace([1120, 660], 46, [[new(1120, 660, 12, 0, 0), new(1040, 725, 12, 0, 19), new(900, 700, 12, 0, 45), new(850, 610, 12, 0, 64), new(890, 510, 12, 0, 80), new(950, 450, 12, 0, 92)]], 5, [950, 450], [1, 0]),
-        new WildPlace([1390, 1080], 46, [[new(1390, 1080, 12, 0, 0), new(1340, 990, 12, 0, 19), new(1390, 890, 12, 0, 42), new(1460, 905, 12, 0, 60), new(1530, 830, 12, 0, 88)]], 4, [1530, 830], [1, 0]),
-        new WildPlace([880, 1260], 46, [[new(880, 1260, 12, 0, 0), new(960, 1310, 12, 0, 18), new(1030, 1290, 12, 0, 34), new(1050, 1390, 12, 0, 56), new(1090, 1500, 12, 0, 86)]], 4, [1090, 1500], [1, 0]),
+        new WildPlace([820, 640], 46, [[new(820, 640, 12, 0, 0), new(800, 740, 12, 0, 18), new(700, 810, 12, 0, 40), new(620, 880, 12, 0, 59), new(534, 952, 12, 0, 84)]], 4, [534, 952], [1, 0]),
+        new WildPlace([1120, 660], 46, [[new(1120, 660, 12, 0, 0), new(1040, 725, 12, 0, 19), new(900, 700, 12, 0, 45), new(850, 610, 12, 0, 64), new(890, 520, 12, 0, 78), new(972, 484, 12, 0, 92)]], 5, [972, 484], [1, 0]),
+        new WildPlace([1390, 1080], 46, [[new(1390, 1080, 12, 0, 0), new(1340, 990, 12, 0, 19), new(1390, 890, 12, 0, 42), new(1460, 905, 12, 0, 60), new(1564, 834, 12, 0, 88)]], 4, [1564, 834], [1, 0]),
+        new WildPlace([880, 1260], 46, [[new(880, 1260, 12, 0, 0), new(960, 1310, 12, 0, 18), new(1030, 1290, 12, 0, 34), new(1050, 1390, 12, 0, 56), new(1082, 1492, 12, 0, 86)]], 4, [1082, 1492], [1, 0]),
     ]);
 
     // A wall of sand goes over the whole land. The two bends say from where to where its front goes. It harms nobody, and where
@@ -67,8 +69,8 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
     private static readonly WildPlan _salt = new(WildKind.Sand,
     [
         new WildPlace([620, 1180], 0, [[new(-60, 960, 0, 0, 0), new(1980, 960, 0, 0, 80)]], 0, [620, 1180], [1, 0]),
-        new WildPlace([1230, 480], 0, [[new(960, 1980, 0, 0, 0), new(960, -60, 0, 0, 80)]], 0, [1230, 480], [0, -1]),
-        new WildPlace([1651, 1152], 0, [[new(960, 1980, 0, 0, 0), new(960, -60, 0, 0, 80)]], 0, [1651, 1152], [0, -1]),
+        new WildPlace([1224, 510], 0, [[new(960, 1980, 0, 0, 0), new(960, -60, 0, 0, 80)]], 0, [1224, 510], [0, -1]),
+        new WildPlace([1658, 1188], 0, [[new(960, 1980, 0, 0, 0), new(960, -60, 0, 0, 80)]], 0, [1658, 1188], [0, -1]),
         new WildPlace([717, 1434], 0, [[new(-60, 960, 0, 0, 0), new(1980, 960, 0, 0, 80)]], 0, [717, 1434], [1, 0]),
     ]);
 
@@ -90,7 +92,7 @@ public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
         ], 6, [1706, 1042], [-10, -2]),
         new WildPlace([914, 1486], 92,
         [
-            [new(914, 1486, 8, 3000, 0), new(938, 1522, 8, 2700, 11), new(960, 1562, 8, 2450, 22), new(984, 1600, 8, 2200, 33), new(1018, 1622, 8, 1950, 42), new(1046, 1634, 8, 1500, 49), new(1056, 1656, 18, 800, 56), new(1052, 1680, 24, 560, 66), new(1050, 1724, 25, 520, 88), new(1030, 1770, 24, 480, 114), new(985, 1800, 26, 440, 140), new(944, 1824, 30, 400, 162), new(916, 1840, 22, 330, 176)],
+            [new(914, 1486, 8, 3000, 0), new(938, 1522, 8, 2700, 11), new(960, 1562, 8, 2450, 22), new(984, 1600, 8, 2200, 33), new(1018, 1622, 8, 1950, 42), new(1046, 1634, 8, 1500, 49), new(1056, 1656, 18, 800, 56), new(1052, 1680, 24, 560, 66), new(1054, 1724, 25, 520, 88), new(1062, 1770, 22, 480, 114), new(1046, 1816, 25, 440, 140), new(1012, 1846, 29, 400, 162), new(986, 1860, 20, 330, 176)],
             [new(1050, 1676, 22, 560, 66), new(1014, 1660, 20, 540, 84), new(982, 1634, 18, 530, 102), new(966, 1606, 15, 520, 116)],
             [new(1054, 1676, 22, 560, 66), new(1084, 1664, 20, 540, 82), new(1104, 1642, 15, 520, 98)],
         ], 7, [1050, 1722], [5, -9]),

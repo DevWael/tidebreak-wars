@@ -12,6 +12,8 @@ public sealed class Upheaval
     public required int Until { get; init; }
     /// <summary>Until when it is dangerous there.</summary>
     public required int DangerUntil { get; init; }
+    /// <summary>Until when the worst of it lasts: until a volcano throws no more rocks.</summary>
+    public int WorstUntil => Kind == WildKind.Volcano ? From + WildPlan.Rocks * Tide.TicksPerSecond : DangerUntil;
     /// <summary>The middle of it, in mm.</summary>
     public required int X { get; init; }
     public required int Y { get; init; }
@@ -83,8 +85,8 @@ public sealed class WildClock
         if (WildPlan.Of(map.Plan.Id) is not { } plan) { All = []; return; }
         var dice = new Random64(seed * 0x9E3779B97F4A7C15UL + 4711); // its own, so that nothing else of the match changes
         for (int n = 0; n < 8; n++) dice.Next(2);
-        List<int> places = EvenPlaces(map, plan, sides, starts);
-        int count = Math.Min(1 + dice.Next(2), places.Count), from = First + dice.Next(FirstRoom + 1);
+        (List<int> places, bool pair) = EvenPlaces(map, plan, sides, starts);
+        int more = dice.Next(2), count = pair ? 2 : Math.Min(1 + more, places.Count), from = First + dice.Next(FirstRoom + 1);
         All = new Upheaval[count];
         for (int n = 0; n < count; n++)
         {
@@ -109,30 +111,51 @@ public sealed class WildClock
         return null;
     }
 
-    /// <summary>The places that are about as far from the two sides nearest to them. When there is none, the one that comes nearest to it.</summary>
-    private static List<int> EvenPlaces(Map map, WildPlan plan, byte[] sides, int[] starts)
+    /// <summary>
+    /// The places that are about as far from the two sides nearest to them. Two sides that sit far from each other may have none:
+    /// then two places that make up for each other, one nearer to each side, and both happen.
+    /// </summary>
+    internal static (List<int> Places, bool Pair) EvenPlaces(Map map, WildPlan plan, byte[] sides, int[] starts)
     {
-        var even = new List<int>();
-        (int best, long least) = (0, long.MaxValue);
-        for (int n = 0; n < plan.Places.Length; n++)
+        byte[] all = [.. sides.Distinct().Order()];
+        var far = new long[plan.Places.Length][];
+        for (int n = 0; n < far.Length; n++)
         {
-            (int X, int Z) foot = plan.Kind is WildKind.Volcano or WildKind.Slide ? (plan.Places[n].Streams[0][plan.Places[n].Shore].X, plan.Places[n].Streams[0][plan.Places[n].Shore].Z) : (plan.Places[n].Gift[0], plan.Places[n].Gift[1]);
-            var far = new Dictionary<byte, int>();
-            for (int p = 0; p < sides.Length; p++)
+            (int x, int z) = FootOf(plan, plan.Places[n]);
+            far[n] = [.. all.Select(side => Enumerable.Range(0, sides.Length).Where(p => sides[p] == side).Min(p =>
             {
                 int[] home = map.Plan.Starts[starts[p]].Land;
-                long dx = home[0] - foot.X * 1000, dy = home[1] - foot.Z * 1000;
-                int away = Numbers.Sqrt(dx * dx + dy * dy);
-                far[sides[p]] = far.TryGetValue(sides[p], out int known) ? Math.Min(known, away) : away;
-            }
-            int[] near = [.. far.Values.Order()];
-            long uneven = near.Length < 2 ? 100 : near[1] * 100L / Math.Max(1, near[0]);
+                long dx = home[0] - x * 1000, dy = home[1] - z * 1000;
+                return (long)Math.Max(1, Numbers.Sqrt(dx * dx + dy * dy)) / 100;
+            }))];
+        }
+        var even = new List<int>();
+        (int best, long least) = (0, long.MaxValue);
+        for (int n = 0; n < far.Length; n++)
+        {
+            long[] near = [.. far[n].Order()];
+            long uneven = near.Length < 2 ? 100 : near[1] * 100 / near[0];
             if (uneven <= Uneven) even.Add(n);
             if (uneven < least) (least, best) = (uneven, n);
         }
-        if (even.Count == 0) even.Add(best);
-        return even;
+        if (even.Count > 0) return (even, false);
+        if (all.Length != 2) return ([best], false);
+        (int one, int two, long cost) = (best, -1, long.MaxValue);
+        for (int p = 0; p < far.Length; p++)
+            for (int q = p + 1; q < far.Length; q++)
+            {
+                // What both together leave uneven counts most, and how far each of them leans a little.
+                long left = Ratio(far[p][0] * far[q][0], far[p][1] * far[q][1]), leans = Math.Max(Ratio(far[p][0], far[p][1]), Ratio(far[q][0], far[q][1]));
+                if (left * 4 + leans < cost) (one, two, cost) = (p, q, left * 4 + leans);
+            }
+        return two < 0 ? ([one], false) : ([one, two], true);
+
+        static long Ratio(long a, long b) => Math.Max(a, b) * 1000 / Math.Min(a, b);
     }
+
+    /// <summary>Where one would go for it, in m: its first ground on the shore, or its gold.</summary>
+    internal static (int X, int Z) FootOf(WildPlan plan, WildPlace place) =>
+        plan.Kind is WildKind.Volcano or WildKind.Slide ? (place.Streams[0][place.Shore].X, place.Streams[0][place.Shore].Z) : (place.Gift[0], place.Gift[1]);
 
     /// <summary>The distance of a place from a piece of a line, in mm, and how far along it the nearest point lies, from 0 to 1000.</summary>
     internal static (int Far, int Along) FromLine(int x, int y, int ax, int ay, int bx, int by)
@@ -148,7 +171,7 @@ public sealed class WildClock
         const int second = Tide.TicksPerSecond;
         KeyValuePair<int, (int When, int Top)>[] order = plan.Kind is WildKind.Volcano or WildKind.Slide ? Ground(map, plan, place, ref dice) : [];
         // Beside a stream it is dangerous from its shore on, beside the way of a whirlwind everywhere.
-        int[] line = plan.Kind == WildKind.Sand ? [] : [.. place.Streams[0].Skip(Math.Max(0, plan.Kind == WildKind.Whirl ? 0 : place.Shore - 1)).SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
+        int[] line = LineOf(plan, place);
         return new Upheaval
         {
             Kind = plan.Kind, Place = number, Told = from - WildPlan.Told * second, From = from, DangerUntil = from + plan.Pace.Danger * second, Until = from + plan.Pace.Lasts * second,
@@ -159,10 +182,15 @@ public sealed class WildClock
         };
     }
 
+    /// <summary>Beside this line it is dangerous: beside every stream from the shore on, one after the other, and beside the whole way of a whirlwind.</summary>
+    private static int[] LineOf(WildPlan plan, WildPlace place) => plan.Kind == WildKind.Sand ? [] :
+        [.. place.Streams.SelectMany((stream, n) => stream.Skip(n == 0 && plan.Kind != WildKind.Whirl ? Math.Max(0, place.Shore - 1) : 0)).SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
+
     /// <summary>The ground that a stream of lava or of rock leaves: when it comes to each cell, and how high it is then.</summary>
     private static KeyValuePair<int, (int When, int Top)>[] Ground(Map map, WildPlan plan, WildPlace place, ref Random64 dice)
     {
         bool slide = plan.Kind == WildKind.Slide;
+        int[] line = LineOf(plan, place);
         const int second = Tide.TicksPerSecond;
         var found = new Dictionary<int, (int When, int Top)>();
         uint grain = (uint)dice.Next(int.MaxValue);
@@ -182,11 +210,18 @@ public sealed class WildClock
                         (int far, int along) = FromLine(mx, my, a.X * 1000, a.Z * 1000, b.X * 1000, b.Z * 1000);
                         // Its edge goes in and out as the ground and the crust let it, and its back is uneven.
                         int rough = Noise(grain, mx, my, 17_000) + Noise(grain + 9, mx, my, 7000) / 2, half = (a.Half * (1000 - along) + b.Half * along) + rough * 5;
+                        // Over the sea its outline has bays and points, and single rocks stand before it.
+                        if (!ridge) half += Noise(grain + 3, mx, my, 38_000) * (slide ? 5 : 11);
+                        bool rock = !ridge && far > half + 5000 && Noise(grain + 13, mx, my, 9000) > 520;
                         int top = (a.Top * (1000 - along) + b.Top * along) / 100 + Noise(grain + 5, mx, my, 9000) * 28 / 100 - Math.Max(0, far - half) * slope / 1000;
+                        if (rock) top = map.Ground[cell] < 3000 ? 2600 + Noise(grain + 5, mx, my, 5000) * 2 : 0;
+                        if (ridge) top = Math.Min(top, map.Ground[cell] + 2400); // a tongue on the rock, no wall
+                        if (!ridge && Upheaval.FromDanger(mx, my, place.Peak[0] * 1000, place.Peak[1] * 1000, 0, line, plan.Beside * 1000) >= -1000) continue;
+                        if (map.Vents.Any(v => Math.Abs(map.CentreX(v.Cell) - mx) < 16_000 && Math.Abs(map.CentreY(v.Cell) - my) < 16_000)) continue;
                         if (far > half + (ridge ? 7000 : 24_000) || top < map.Ground[cell] + 120) continue;
                         // The front is a tongue: at its side the lava comes later.
-                        int when = (a.Second * (1000 - along) + b.Second * along) * second / 1000 + (int)((long)far * far / 1_000_000 * second / (slide ? 600 : ridge ? 90 : 55)) + rough * second / (slide ? 1500 : 400);
-                        when = Math.Max(0, when);
+                        int when = (a.Second * (1000 - along) + b.Second * along) * second / 1000 + (int)((long)far * far / 1_000_000 * second / (slide ? 600 : ridge ? 90 : 55)) + rough * second / (slide ? 1500 : ridge ? 220 : 400);
+                        when = Math.Clamp(when, 0, (slide ? 20 : 205) * second);
                         found[cell] = found.TryGetValue(cell, out var old) ? (Math.Min(old.When, when), Math.Max(old.Top, top)) : (when, top);
                     }
             }
@@ -207,7 +242,7 @@ public sealed class WildClock
     {
         const int second = Tide.TicksPerSecond;
         var rocks = new List<Hit>();
-        for (int tick = from + 2 * second; tick < from + plan.Pace.Danger * second; tick += 5 + dice.Next(9))
+        for (int tick = from + 2 * second; tick < from + WildPlan.Rocks * second; tick += 5 + dice.Next(9))
         {
             int x, y;
             if (dice.Next(100) < 55)
@@ -223,7 +258,7 @@ public sealed class WildClock
             int cell = map.CellAt(x, y);
             bool home = false;
             for (int start = 0; start < map.Plan.Starts.Length; start++) home |= map.IsAtStart(start, cell, 4);
-            if (!home && Upheaval.FromDanger(x, y, place.Peak[0] * 1000, place.Peak[1] * 1000, place.Reach * 1000, line, plan.Beside * 1000) < 0) rocks.Add(new Hit(tick, x, y));
+            if (!home && Upheaval.FromDanger(x, y, place.Peak[0] * 1000, place.Peak[1] * 1000, place.Reach * 1000, line, plan.Beside * 1000) < -9000) rocks.Add(new Hit(tick, x, y));
         }
         return [.. rocks];
     }

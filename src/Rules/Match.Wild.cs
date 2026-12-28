@@ -163,10 +163,10 @@ public sealed partial class Match
     {
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsAboard(i) || one.FromDanger(World.X[i], World.Y[i]) >= 0) continue;
+            if (!World.Alive[i] || World.Kind[i] == Mover.Fixed || World.Kind[i] == Mover.Air && (one.Kind != WildKind.Whirl || World.TypeOf(i).Jet) || IsHauling(i) || World.IsAboard(i) || one.FromDanger(World.X[i], World.Y[i]) >= 0) continue;
             if (Setup.Players[World.Player[i]].Computer == null)
             {
-                if (World.MayStepOut(i) && !IsHauling(i) && WayOutOf(i, one, WildMargin) is >= 0 and var out1) World.StepOut(i, out1, one.DangerUntil + CareEvery);
+                if (World.MayStepOut(i) && WayOutOf(i, one, WildMargin) is >= 0 and var out1) World.StepOut(i, out1, one.DangerUntil + CareEvery);
                 continue;
             }
             if (World.GoalOf(i) is >= 0 and var goal && World.IsMoving(i) && one.FromDanger(Map.CentreX(goal), Map.CentreY(goal)) >= 0) continue; // it is on its way through

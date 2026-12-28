@@ -22,11 +22,31 @@ public sealed partial class WildView : Node3D
         public WhirlLook? Whirl;
         public Vector3 Peak, Wind, Heart;            // Heart: where it is worst now
         public int Felled;
-        public float Told = one.Told / (float)Tide.TicksPerSecond, From = one.From / (float)Tide.TicksPerSecond, Rocks = one.DangerUntil / (float)Tide.TicksPerSecond, Until = one.Until / (float)Tide.TicksPerSecond;
+        public float Burnt;
+        public readonly Dictionary<int, int> Buried = Enumerable.Range(0, one.Cells.Length).ToDictionary(n => one.Cells[n], n => one.When[n]);
+        public float Told = one.Told / (float)Tide.TicksPerSecond, From = one.From / (float)Tide.TicksPerSecond, Rocks = one.WorstUntil / (float)Tide.TicksPerSecond, Until = one.Until / (float)Tide.TicksPerSecond;
     }
 
     /// <summary>Whether lava flows over a place now.</summary>
-    public bool Buries(Vector3 place) => _all.Any(s => _last > s.From && _last < s.Until && s.Lava != null && _map.IsLava(_map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000))));
+    public bool Buries(Vector3 place)
+    {
+        foreach (Seen seen in _all)
+            if (_last > seen.From && _last < seen.Until && seen.Buried.TryGetValue(_map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), out int when) && _last - seen.From > when / (float)Tide.TicksPerSecond) return true;
+        return false;
+    }
+
+    /// <summary>The ground has got its last height.</summary>
+    public event Action? Grounded;
+
+    private bool _gone;
+    /// <summary>The match ends: the next one gets the land as the map file has it, and this one changes it no more.</summary>
+    public void GiveBack()
+    {
+        if (_gone) return;
+        _gone = true;
+        _terrain.Land.Restore();
+        RenderingServer.GlobalShaderParameterSet("ash_fall", new Vector4());
+    }
 
     private readonly Terrain _terrain;
     private readonly Effects _effects;
@@ -60,15 +80,15 @@ public sealed partial class WildView : Node3D
 
     public override void _ExitTree()
     {
-        _terrain.Land.Restore();
-        RenderingServer.GlobalShaderParameterSet("ash_fall", new Vector4());
+        GiveBack();
     }
 
     /// <param name="tick">The tick of the picture, with its part.</param>
     public void Draw(float tick, float level, Camera3D camera, Vector3 focus, float delta)
     {
+        if (_gone) return;
         float now = tick / Tide.TicksPerSecond;
-        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled) = (null, 0); if (seen.Slide is { } slide) slide.Fell = false; } } // a replay went back
+        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled, seen.Burnt) = (null, 0, 0); if (seen.Slide is { } slide) slide.Fell = false; } } // a replay went back
         _last = now;
         (Shake, Loud, Gloom, Howl) = (0, 0, 0, 0);
         _puffs.Begin(camera.GlobalPosition);
@@ -79,14 +99,14 @@ public sealed partial class WildView : Node3D
             if (now < seen.Told) continue;
             if (seen.One.Kind != WildKind.Volcano)
             {
-                if (seen.One.Kind == WildKind.Slide) { if (seen.Lava == null) AddChild(seen.Lava = new LavaModel(seen.One, seen.Plan, _map, _terrain.Land, "slide", 1.4f)); seen.Lava.Show(now, level); DrawSlide(seen, now, level); }
+                if (seen.One.Kind == WildKind.Slide) { if (seen.Lava == null) AddChild(seen.Lava = new LavaModel(seen.One, seen.Plan, _map, _terrain.Land, "slide", 1.4f)); if (seen.Lava.Show(now, level)) Grounded?.Invoke(); DrawSlide(seen, now, level); }
                 else if (seen.One.Kind == WildKind.Whirl) DrawWhirl(seen, now, level);
                 else DrawSand(seen, now, focus);
                 Feel(seen, now, focus);
                 continue;
             }
             if (seen.Lava == null) Prepare(seen);
-            seen.Lava!.Show(now, level);
+            if (seen.Lava!.Show(now, level)) Grounded?.Invoke();
             Smoke(seen, now);
             Fountain(seen, now);
             Rocks(seen, now, level);
@@ -165,15 +185,16 @@ public sealed partial class WildView : Node3D
             float a = Luck(n, 0.13f), b = Luck(n * 3 + 1, 0.57f), c = Luck(n * 7 + 2, 0.31f), age = (now / life + a) % 1, born = now - age * life, up = 1 - Mathf.Pow(1 - age, 1.8f);
             if (born < seen.Told) continue;
             bool great = born >= begun && born < seen.Until - 20;
-            if (!great && n % (born < seen.From ? 3 : 9) != 0) continue;                    // a thread before and after
+            if (!great && n % (born < seen.From ? 2 : 9) != 0) continue;                    // a thread before and after
             float strong = great ? Mathf.SmoothStep(seen.Until - 10, seen.Rocks - 25, born) * 0.45f + 0.55f : 0, turn = b * Mathf.Tau + age * 1.6f;
-            float high = great ? 88 * strong : 40, wide = great ? 5 + 33 * Mathf.Pow(age, 0.9f) * strong : 2 + 7 * age;
+            float grows = born < seen.From ? 0.7f + 1.5f * Mathf.SmoothStep(seen.Told + 5, seen.From - 8, born) : 0.7f; // the thread becomes a column
+            float high = great ? 88 * strong : 34 + 14 * grows, wide = great ? 5 + 33 * Mathf.Pow(age, 0.9f) * strong : (2 + 7 * age) * grows;
             Vector3 at = seen.Peak + new Vector3(Mathf.Cos(turn) * wide * Mathf.Sqrt(c), 1 + high * up, Mathf.Sin(turn) * wide * Mathf.Sqrt(c)) + seen.Wind * ((great ? 175 : 70) * age * age + 14 * age);
-            float size = great ? 5.5f + 14.5f * Mathf.Sqrt(age) * (0.55f + 0.9f * b) : 2.2f + 6.5f * age;
-            Color ash = great ? new Color(0.050f, 0.043f, 0.042f).Lerp(new Color(0.215f, 0.195f, 0.185f), Mathf.Clamp(0.05f + 0.85f * age + 0.5f * (c - 0.5f), 0, 1)) : new Color(0.46f, 0.455f, 0.46f);
-            float fire = great ? Power(seen, now) * Mathf.Exp(-(at.Y - seen.Peak.Y) / 20) : 0.30f * Mathf.SmoothStep(seen.From - 25, seen.From, now) * Mathf.Exp(-age * 9);
+            float size = great ? 5.5f + 14.5f * Mathf.Sqrt(age) * (0.55f + 0.9f * b) : (2.4f + 7.5f * age) * grows;
+            Color ash = great ? new Color(0.050f, 0.043f, 0.042f).Lerp(new Color(0.215f, 0.195f, 0.185f), Mathf.Clamp(0.05f + 0.85f * age + 0.5f * (c - 0.5f), 0, 1)) : new Color(0.50f, 0.495f, 0.50f).Lerp(new Color(0.13f, 0.115f, 0.11f), Mathf.SmoothStep(0.9f, 2.1f, grows));
+            float fire = great ? Power(seen, now) * Mathf.Exp(-(at.Y - seen.Peak.Y) / 20) : 0.55f * Mathf.SmoothStep(seen.Told + 15, seen.From, now) * Mathf.Exp(-age * 9);
             ash += new Color(0.42f, 0.44f, 0.60f) * Bolt(seen, now, at) * (great ? 1 : 0);
-            _ash.Cloud(at, size, ash with { A = (great ? 0.96f : 0.50f) * Mathf.SmoothStep(0, 0.05f, age) * Mathf.SmoothStep(1, great ? 0.30f : 0.2f, age) }, b, c * 6.28f + now * 0.12f * (b - 0.5f), fire, great ? 1 - 0.45f * age : 0.25f);
+            _ash.Cloud(at, size, ash with { A = (great ? 0.96f : 0.42f + 0.22f * grows) * Mathf.SmoothStep(0, 0.05f, age) * Mathf.SmoothStep(1, great ? 0.30f : 0.2f, age) }, b, c * 6.28f + now * 0.12f * (b - 0.5f), fire, great ? 1 - 0.45f * age : 0.25f);
         }
     }
 
@@ -195,6 +216,7 @@ public sealed partial class WildView : Node3D
     private void Fountain(Seen seen, float now)
     {
         float power = Power(seen, now), first = Mathf.Exp(-Math.Max(0, now - seen.From) / 5);
+        if (now < seen.From) Glow(seen, now);
         if (power < 0.02f) return;
         for (int n = 0, all = Some(190); n < all; n++)
         {
@@ -211,6 +233,23 @@ public sealed partial class WildView : Node3D
         }
         _puffs.Put(WildPuffs.Kind.Light, seen.Peak + Vector3.Up * 9, 46 * (0.8f + 0.5f * first), new Color(0.50f, 0.13f, 0.02f) * power, 0, 0);
         if (first > 0.05f) _puffs.Put(WildPuffs.Kind.Light, seen.Peak + Vector3.Up * 12, 130 * first, new Color(1.8f, 0.75f, 0.22f) * first, 0, 0);
+    }
+
+    /// <summary>Before it wakes, fire shows through cracks along the ridge where the lava will run, first at the peak and then further down, and it beats like a heart.</summary>
+    private void Glow(Seen seen, float now)
+    {
+        float near = Mathf.SmoothStep(seen.Told + 3, seen.From, now), beat = 0.62f + 0.38f * Mathf.Sin(now * (1.6f + 2.2f * near));
+        Bend[] way = seen.Plan.Streams[0];
+        for (int n = 0; n < 34; n++)
+        {
+            float along = n / 34f * (seen.Plan.Shore - 1), shown = Mathf.SmoothStep(along / seen.Plan.Shore * 0.75f, along / seen.Plan.Shore * 0.75f + 0.2f, near) * (n == 0 ? 1 : 0.75f);
+            if (shown < 0.02f) continue;
+            Bend a = way[(int)along], b = way[(int)along + 1];
+            float part = along - (int)along, x = Mathf.Lerp(a.X, b.X, part) + 7 * (Luck(n, 0.3f) - 0.5f), z = Mathf.Lerp(a.Z, b.Z, part) + 7 * (Luck(n, 0.8f) - 0.5f);
+            Vector3 at = new(x, _terrain.Land.HeightAt(x, z) + 0.8f, z);
+            _puffs.Put(WildPuffs.Kind.Light, at, (n == 0 ? 30 : 9) * (0.8f + 0.4f * Luck(n, 0.5f)), new Color(1.5f, 0.30f, 0.04f) * shown * beat * (n == 0 ? 0.9f : 0.7f), 0, 0);
+            _puffs.Put(WildPuffs.Kind.Fire, at, 0.9f + 1.1f * Luck(n, 0.6f), new Color(0.9f, 0.45f, 0.25f, shown), 0.35f, Luck(n, 0.2f), n);
+        }
     }
 
     /// <summary>Glowing rocks fly in a high bow to where the rules let them fall. Whoever looks sees them for more than three seconds.</summary>
@@ -264,24 +303,21 @@ public sealed partial class WildView : Node3D
     /// <summary>What grows in the way burns before the lava is there.</summary>
     private void Burn(Seen seen, float now, float delta)
     {
-        if (now < seen.From || delta <= 0 && seen.Felled > 0) return;
+        if (now < seen.From || now > seen.Until || delta <= 0 && seen.Felled > 0) return;
         (Vector3 Place, float When)[] field = seen.Lava!.Field;
         float since = now - seen.From;
         // The field is in a loose order, so a part of it speaks for all of it. Each place counts once.
         for (int n = 0; n < field.Length; n += 9)
         {
-            if (field[n].When > since + 1.5f || field[n].When < _burnt) continue;
+            if (field[n].When > since + 1.5f || field[n].When < seen.Burnt) continue;
             _terrain.Scenery?.Fell(field[n].Place, 7, true, 0.4f);
         }
-        _burnt = since + 1.5f;
+        seen.Burnt = since + 1.5f;
         seen.Felled = 1;
-        if (since > seen.Until - seen.From) { _burnt = 0; return; }
         // Small flames along the front.
         for (int n = (int)(now * 60) % 7; n < field.Length; n += 7)
             if (since - field[n].When is > 0 and < 4 && GD.Randf() < delta * 1.6f) _effects.Burn(field[n].Place with { Y = _terrain.Land.HeightAt(field[n].Place.X, field[n].Place.Z) + 1 }, 0.7f, 0.12f);
     }
-
-    private float _burnt;
 
     private void Shine(Seen seen, float now)
     {

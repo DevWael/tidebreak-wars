@@ -110,12 +110,13 @@ public sealed partial class LavaModel : Node3D
     private float _raisedAt = float.NegativeInfinity, _shownAt = float.NegativeInfinity;
 
     /// <param name="now">Seconds of the match.</param>
-    public void Show(float now, float level)
+    /// <returns>Whether the ground has got its last height just now.</returns>
+    public bool Show(float now, float level)
     {
         Visible = now > _from - 0.1f;
         _paint.SetShaderParameter("now", now);
         _paint.SetShaderParameter("level", level);
-        if (!Visible) return;
+        if (!Visible) return false;
         // What stands on the ground asks once a second is enough; the shore of the sea follows more slowly.
         bool last = now >= _until + 1 && _raisedAt < _until + 1;
         if (last || now < _until && now - _raisedAt >= 1)
@@ -123,6 +124,7 @@ public sealed partial class LavaModel : Node3D
             foreach ((int point, float old, float top, float when) in _points) if (now - _from > when) _land.Raise(point, Mathf.Lerp(old, top, Risen(now - _from - when)));
             _raisedAt = now;
         }
-        if (last || now - _shownAt >= 9 && now < _until) { _land.ShowRaised(); _shownAt = now; }
+        if (last || now - _shownAt >= 30 && now < _until) { _land.ShowRaised(); _shownAt = now; } // each time is a large picture for the graphics card
+        return last;
     }
 }
