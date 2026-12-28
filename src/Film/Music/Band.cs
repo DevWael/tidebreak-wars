@@ -33,7 +33,7 @@ public readonly record struct Bar(double Time, Cue Cue, string What, string Piec
 /// <param name="first">Which pair of pieces is the first.</param>
 public sealed class Band(int first)
 {
-    public const double Open = 20_000, Ahead = 0.3; // Hz, and seconds that a voice starts before it is heard
+    public const double Open = 20_000, Ahead = 0.6; // Hz, and seconds that a voice starts before it is heard
     private const double Under = 0.12, Over = 0.01; // seconds: one bar takes over from another within this, before and after the line
     /// <summary>The blow falls so many seconds after the beginning of its file. Before it the air is drawn in.</summary>
     public const double BlowAt = 1.2;
