@@ -2143,7 +2143,6 @@
   "{0} to {1} of {2}": "{0} bis {1} von {2}",
   "More": "Mehr",
   "The rest of this page": "Der Rest dieser Seite",
-  "No crossing": "Kein Übergang",
   "A building is ready. Press again to place it.": "Ein Gebäude ist fertig. Zum Platzieren noch einmal drücken.",
   "Not in this match.": "Nicht in dieser Partie.",
   "ORDERED": "BESTELLT",
@@ -2479,13 +2478,10 @@
    "one": "{0} Fahrzeug in Gefahr",
    "other": "{0} Fahrzeuge in Gefahr"
   },
-  "Sea in": "Meer in",
   "Sea returns in": "Meer kommt in",
   "High water in": "Flut in",
-  "Leaves in": "Geht in",
   "Sea leaves in": "Meer geht in",
   "Low water in": "Ebbe in",
-  "to safety": "in Sicherheit",
   "GREAT WAVE {0} OF {1}": "GROSSE WELLE {0} VON {1}",
   "WAVE {0} OF {1}": "WELLE {0} VON {1}",
   "GREAT WAVE {0}": "GROSSE WELLE {0}",
@@ -4052,8 +4048,7 @@
   "Start": "Start",
   "Defend": "Verteidigen",
   "This battle counts as lost": "Diese Schlacht gilt als verloren",
-  "This war ends": "Dieser Krieg endet",
-  "War for the coast": "Krieg um die Küste"
+  "This war ends": "Dieser Krieg endet"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "EROBERUNG",

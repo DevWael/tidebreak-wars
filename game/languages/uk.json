@@ -2191,7 +2191,6 @@
   "{0} to {1} of {2}": "{0}–{1} з {2}",
   "More": "Ще",
   "The rest of this page": "Решта цієї сторінки",
-  "No crossing": "Броду нема",
   "A building is ready. Press again to place it.": "Будівля готова. Натисніть ще раз, щоб поставити.",
   "Not in this match.": "Не в цьому матчі.",
   "ORDERED": "ЗАМОВЛЕНО",
@@ -2571,13 +2570,10 @@
    "many": "{0} машин у небезпеці",
    "other": "{0} машини в небезпеці"
   },
-  "Sea in": "Море за",
   "Sea returns in": "Море вернеться за",
   "High water in": "Висока вода за",
-  "Leaves in": "Відійде за",
   "Sea leaves in": "Море відійде за",
   "Low water in": "Низька вода за",
-  "to safety": "у безпеку",
   "GREAT WAVE {0} OF {1}": "ВЕЛИКА ХВИЛЯ {0} З {1}",
   "WAVE {0} OF {1}": "ХВИЛЯ {0} З {1}",
   "GREAT WAVE {0}": "ВЕЛИКА ХВИЛЯ {0}",
@@ -4220,8 +4216,7 @@
   "Start": "Почати",
   "Defend": "Захист",
   "This battle counts as lost": "Цю битву буде зараховано як поразку",
-  "This war ends": "Ця війна закінчиться",
-  "War for the coast": "Війна за берег"
+  "This war ends": "Ця війна закінчиться"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",

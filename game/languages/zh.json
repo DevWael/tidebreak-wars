@@ -2119,7 +2119,6 @@
   "{0} to {1} of {2}": "{0}–{1}，共{2}",
   "More": "更多",
   "The rest of this page": "本页其余内容",
-  "No crossing": "无法通过",
   "A building is ready. Press again to place it.": "有建筑就绪。再按一次即可放置。",
   "Not in this match.": "本场不可用。",
   "ORDERED": "排队中",
@@ -2433,13 +2432,10 @@
   "{0} vehicles in danger": {
    "other": "{0}辆车有危险"
   },
-  "Sea in": "距涨潮",
   "Sea returns in": "距再次涨潮",
   "High water in": "距高水位",
-  "Leaves in": "距退潮",
   "Sea leaves in": "距再次退潮",
   "Low water in": "距低水位",
-  "to safety": "撤到安全处",
   "GREAT WAVE {0} OF {1}": "第{0}/{1}波大军",
   "WAVE {0} OF {1}": "第{0}/{1}波",
   "GREAT WAVE {0}": "第{0}波大军",
@@ -3968,8 +3964,7 @@
   "Start": "开始",
   "Defend": "防守",
   "This battle counts as lost": "这场战斗将算作失败",
-  "This war ends": "当前战争将结束",
-  "War for the coast": "海岸争夺战"
+  "This war ends": "当前战争将结束"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",

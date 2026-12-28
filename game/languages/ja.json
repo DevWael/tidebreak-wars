@@ -2119,7 +2119,6 @@
   "{0} to {1} of {2}": "{0}～{1}/{2}",
   "More": "続き",
   "The rest of this page": "このページの続き",
-  "No crossing": "渡れない",
   "A building is ready. Press again to place it.": "建物が完成しました。もう一度押すと配置します。",
   "Not in this match.": "この対戦では不可。",
   "ORDERED": "予約済み",
@@ -2433,13 +2432,10 @@
   "{0} vehicles in danger": {
    "other": "車両{0}両が危険"
   },
-  "Sea in": "水が来るまで",
   "Sea returns in": "潮が戻るまで",
   "High water in": "満潮まで",
-  "Leaves in": "水が引くまで",
   "Sea leaves in": "潮が引くまで",
   "Low water in": "干潮まで",
-  "to safety": "退避",
   "GREAT WAVE {0} OF {1}": "大攻勢・第{0}/{1}波",
   "WAVE {0} OF {1}": "第{0}/{1}波",
   "GREAT WAVE {0}": "大攻勢・第{0}波",
@@ -3968,8 +3964,7 @@
   "Start": "開始",
   "Defend": "防衛",
   "This battle counts as lost": "この戦闘は敗北になります",
-  "This war ends": "今の戦争は終わります",
-  "War for the coast": "海岸をめぐる戦争"
+  "This war ends": "今の戦争は終わります"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",
