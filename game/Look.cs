@@ -184,6 +184,10 @@ public static class Look
     /// <summary>Where a box is seen that is drawn now.</summary>
     public static Rect2 Seen(Rect2 box) => _turned is { } turned ? box with { Position = new Vector2(turned.Axis - box.End.X, box.Position.Y) } : box;
 
+    /// <summary>For whoever draws something in parts that is never mirrored: whether a box is turned now, and how it goes on afterwards.</summary>
+    public static bool Turned(CanvasItem on) => IsTurned(on);
+    public static void Again(CanvasItem on) => TurnedAgain(on);
+
     private static void TurnedAgain(CanvasItem on) { if (IsTurned(on)) on.DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, _turned!.Value.Axis, 0)); }
 
     private static Vector2 Upright(CanvasItem on, Vector2 place, string text, int size, Font font)
