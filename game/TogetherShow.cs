@@ -11,6 +11,7 @@ namespace TidebreakWars.Game;
 ///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
 ///   --waves=Medium instead of --teams: survival together. --plan: everybody takes the sides that come for him, and the guest is ready
 ///   --mission=nine4two --level=Hard instead of --teams: a mission for two
+///   --follow: each picture shows the goal of this person, and at the end come the last words and the result
 ///   --looks=990/820/110,...: where each picture is taken, x and y in m, and how far it sees
 ///   --together=join:127.0.0.1:PORT [...]
 /// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
@@ -78,6 +79,23 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         return best;
     }
 
+    private bool _ends;
+    // The last words and the page of the result.
+    private async Task ShowEnd()
+    {
+        if (_ends) return;
+        _ends = true;
+        RenderingServer.RenderLoopEnabled = true;
+        foreach ((string name, float wait) in ((string, float)[])[("end", 0.2f), ("result", 14)]) // no text
+        {
+            await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
+            for (int n = 0; n < 5; n++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (Option("shots") is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder}/{how.Split(':')[0]}-{name}.png"); // no text
+        }
+        GD.Print($"TOGETHER END {how.Split(':')[0]} won by {main.BattleTogether?.Match.Winner}"); // no text
+        Beside.Quit(GetTree());
+    }
+
     private int _planned;
     private void Plan(Battle battle)
     {
@@ -104,7 +122,15 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (RenderingServer.RenderLoopEnabled == false) OS.DelayMsec(8);
         if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(int.Parse(Option("pace") ?? "100"), false); }
         if (OS.GetCmdlineUserArgs().Contains("--plan")) Plan(battle);
+        bool follows = OS.GetCmdlineUserArgs().Contains("--follow");
+        if (follows && battle.Match.Winner >= 0) { await ShowEnd(); return; }
         if (_done >= _ticks.Length || battle.Now.Tick < _ticks[_done]) return;
+        // A mission: where the goal of this person is, or else where most of his units are.
+        if (follows)
+        {
+            Vector3 place = GoalView.Of(battle.Match, Battle.Player)?.Place ?? battle.StartView;
+            battle.LookFrom(new Vector2(place.X, place.Z), 125, 0);
+        }
         if (Option("fight") is { } most)
         {
             // Both see the same fight between the two of them, each from his own side.
