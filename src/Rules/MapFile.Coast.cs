@@ -37,6 +37,9 @@ public static partial class MapFile
         lock (_door) return _climates[id];
     }
 
+    /// <summary>The plan of a map by its id.</summary>
+    internal static MapPlan OfId(string id) => All.FirstOrDefault(m => m.Id == id) ?? Plan(id);
+
     /// <summary>The number of start places, without drawing a coast for it.</summary>
     public static int PlacesOf(string title) => Coast.NumberOf(title) is { } number ? Coast.PlacesOf(number) : Plan(title).Starts.Length;
 
