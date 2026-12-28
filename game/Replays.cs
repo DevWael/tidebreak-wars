@@ -25,7 +25,7 @@ public static class Replays
         if (battle?.TakeReplay() is not { } taken) return;
         ReplayShelf shelf = Shelf;
         lock (_door)
-            _last = _last.ContinueWith(_ => { if (shelf.Keep(taken.Head, taken.Tape) is { } wrong) GD.PushWarning(wrong); }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            _last = Beside.Knows(_last.ContinueWith(_ => { if (shelf.Keep(taken.Head, taken.Tape) is { } wrong) GD.PushWarning(wrong); }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default));
     }
 
     /// <summary>When everything that was asked for so far is written.</summary>

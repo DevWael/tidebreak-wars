@@ -30,6 +30,9 @@ public static class Beside
     public static Task<T> Run<T>(Func<T> work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => Known(Task.Run(work), file, member);
     public static Task<T> Run<T>(Func<Task<T>> work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => Known(Task.Run(work), file, member);
 
+    /// <summary>For work that somebody else has begun, such as a queue of files to write.</summary>
+    public static T Knows<T>(T work, [CallerFilePath] string file = "", [CallerMemberName] string member = "") where T : Task => Known(work, file, member);
+
     /// <summary>For work that goes on for a long time: a thread of its own, behind everything else.</summary>
     public static void Slowly(string name, Action work)
     {
