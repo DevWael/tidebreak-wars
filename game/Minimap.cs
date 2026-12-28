@@ -189,15 +189,17 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     /// <summary>Every unit has a mark of its own. So an army shows how many it has, what they are and where they go.</summary>
     private void PaintUnits(Snapshot now, Vector2 corner, Vector2 scale)
     {
+        // The enemies lie on top: they are what one looks for.
+        foreach (bool ours in (ReadOnlySpan<bool>)[true, false])
         foreach (Mover layer in Layers)
             for (int i = 0; i < now.Count; i++)
             {
-                if (now.Kind[i] != layer || !now.Alive[i]) continue;
+                if (now.Kind[i] != layer || !now.Alive[i] || now.Team[i] == Sides.Own != ours) continue;
                 bool own = now.Team[i] == Sides.Own, mine = now.Player[i] == Battle.Player;
                 Vector2 at = corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale;
                 // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
-                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * 1.2f;
+                float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.2f : 1.45f);
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
                 _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
@@ -236,7 +238,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             {
                 Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
                 DrawCircle(spot, grain + 1.1f, new Color(Edge, 0.75f), true, -1, true);
-                DrawCircle(spot, grain, n < grains ? new Color("ffc93c") : new Color("6e5a2c"), true, -1, true);
+                DrawCircle(spot, grain, n < grains ? new Color("b8954a") : new Color("5a4c2c"), true, -1, true);
             }
         }
         for (int v = 0; v < now.Owner.Length; v++)
@@ -249,8 +251,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (now.Owner[v] >= 0)
             {
                 // Who holds it hardly ever changes: a small disc, so that the armies are seen. Only a free one is large.
-                DrawCircle(at, 5.6f, new Color("0a141b"), true, -1, true);
-                if (Sides.Many) Sides.Draw(this, at, 4.4f, Sides.SignOf(now.Owner[v]), side, new Color("0a141b")); else DrawCircle(at, 3.8f, side, true, -1, true);
+                DrawCircle(at, 4.8f, new Color("0a141b"), true, -1, true);
+                if (Sides.Many) Sides.Draw(this, at, 4.4f, Sides.SignOf(now.Owner[v]), side, new Color("0a141b")); else DrawCircle(at, 3.2f, side, true, -1, true);
                 continue;
             }
             Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 9)];

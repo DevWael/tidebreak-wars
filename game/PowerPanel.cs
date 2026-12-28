@@ -74,8 +74,9 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
         if (Sides.Many) Sides.Draw(this, box.Position + new Vector2(48, 33), 6, power.Team);
         if (!shortened) Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, own ? Ink : side.Lightened(0.3f), font: Strong);
-        string time = ready ? T("READY") : power.Held ? T("HELD", "countdown") : Minutes(power.Left + Tide.TicksPerSecond - 1);
-        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, Shrunk(time, 25, 66, Title), light, HorizontalAlignment.Right, Title);
+        string time = ready ? T("READY") : power.Held ? "" : Minutes(power.Left + Tide.TicksPerSecond - 1);
+        if (time == "") Icon(this, "pause", new Vector2(box.End.X - 26, box.Position.Y + 21), 24, light);
+        else Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, Shrunk(time, 25, 66, Title), light, HorizontalAlignment.Right, Title);
         string who = Sides.Enemy(power.Team), whose = Sides.Whose(power.Team);
         string about = own
             ? ready ? T("Click, then choose a target.") : power.Hacked ? T("Hacked. Shoot the hacker.") : power.Held ? T("Stopped. It needs power and dry ground.") : T("The enemy sees this too. Protect it.")

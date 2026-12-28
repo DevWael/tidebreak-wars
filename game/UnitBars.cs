@@ -115,18 +115,25 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (Battle.Camera.IsPositionBehind(place)) continue;
-            Vector2 at = Battle.Camera.UnprojectPosition(place);
-            if (at.X < -60 || at.Y < -20 || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
+            Vector2 at = Battle.Camera.UnprojectPosition(place);
+            if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > Size.X + 60 || at.Y > Size.Y + 20) continue;
+            bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
+            // Who stands under a giant has no bar over its body, or nobody would know whose it is.
+            if (!giant && !pointed && Under(i)) continue;
             if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
+            float wide = Math.Clamp(24 + type.Health / 60f, 30, 90) * (giant ? 1.8f : 1), high = chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
             Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health);
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
             for (int step = 0; step < 6 && _taken.Count < 250 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
+            // The bar of a giant stays in sight below the panels at the top. Of the others none looks out from behind a panel.
+            if (giant) bar.Position = new Vector2(bar.Position.X, Math.Max(12, bar.Position.Y));
+            if (giant) for (int step = 0; step < 20 && bar.Position.Y < Size.Y / 3 && Hud.IsUnderPanel(bar.Grow(6)); step++) bar.Position += new Vector2(0, 10);
+            else if (!pointed && Hud.IsUnderPanel(bar.Grow(3))) continue;
             at.Y = bar.Position.Y;
             _taken.Add(bar);
             if (now.Kind[i] is Mover.Land or Mover.Ship && Hud.Part<TideClock>().Warns(now, i))
@@ -155,7 +162,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
             }
-            if (now.Rank[i] > 0) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], 1.2f);
+            if (now.Rank[i] > 0 && ranked) Chevrons(this, new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], 1.2f);
             if (pointed) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
@@ -165,6 +172,13 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
         foreach ((Vector2 at, int player, string sign, float health, int count) in _squads) MarkSquad(at, player, sign, health / count, count);
         PointUnder(now);
+
+        bool Under(int i)
+        {
+            for (int g = 0; g < now.Count; g++)
+                if (now.Alive[g] && g != i && Battle.Match.World.Types[now.Type[g]].IsGiant && now.Kind[i] is not (Mover.Air or Mover.Fixed) && new Vector2(now.Place[g].X - now.Place[i].X, now.Place[g].Z - now.Place[i].Z).Length() < 20) return true;
+            return false;
+        }
 
         // Squads of one kind that stand close together share a badge.
         void NoteSquad(int i, int player)
