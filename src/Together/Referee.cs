@@ -556,7 +556,8 @@ internal sealed class Referee
         if (chairs.Length == 0)
         {
             // I became the host in the middle of the match and have never seen the table.
-            chairs = [.. Setup.Players.Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
+            // The waves of survival are the last player and have no chair.
+            chairs = [.. (Setup.Survival ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
             foreach (Member member in _members) member.Chair = member.Player;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, RoomOf(Setup) - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
         }
@@ -565,7 +566,8 @@ internal sealed class Referee
         for (int n = 0; n < chairs.Length; n++)
             if (here.FirstOrDefault(m => m.Chair == n) is { } member) chairs[n] = chairs[n] with { Kind = ChairKind.Person, Name = member.Name, Ready = n == 0 };
             else if (chairs[n].Kind == ChairKind.Person) chairs[n] = new Chair(ChairKind.Open, chairs[n].Team);
-        Table = new Table(Setup with { Players = [] }, chairs);
+        WaveSide? waves = !Setup.Survival ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
+        Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves);
         _members.RemoveAll(m => !here.Contains(m));
         foreach (Member member in _members)
         {

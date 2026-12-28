@@ -96,9 +96,10 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         KeyBox(this, key, Hovers(key), ready);
         string cap = Keys.Short(Act.NextWave), reward = Battle.Match.UnlimitedMoney ? T($"repairs {wave.Reward}%") : T($"+{wave.Reward:N0} money");
         float after = Cap(this, key.Position + new Vector2(10, 6), cap, most: 90);
+        string start = wave.Shared is { Waits: true } ? T("AT HIGH WATER") : T("START NOW");
         int[] persons = wave.Shared == null ? [] : SharedView.PlayersOf(wave.Shared.Persons);
         float dots = persons.Length > 1 ? persons.Length * 20 + 6 : 0;
-        Plain(this, key.Position + new Vector2(20 + after, 25), T("START NOW"), Shrunk(T("START NOW"), 19, right - key.Position.X - after - 34 - dots - Wide(reward, 17, Strong), Title), ready ? Dark : Ink, font: Title);
+        Plain(this, key.Position + new Vector2(20 + after, 25), start, Shrunk(start, 19, right - key.Position.X - after - 34 - dots - Wide(reward, 17, Strong), Title), ready ? Dark : Ink, font: Title);
         // Who wants it too: full when he does.
         for (int n = 0; dots > 0 && n < persons.Length; n++)
         {

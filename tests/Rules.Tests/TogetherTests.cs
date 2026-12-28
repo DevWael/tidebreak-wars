@@ -105,6 +105,36 @@ public class TogetherTests
         Assert.Equal((Stage.Loading, "New Coast 1.39"), (guest.Stage, guest.Setup!.Map));
     }
 
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void After_survival_all_sit_at_the_table_again(bool hostLeaves)
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        Table table = Villages.Table(3, 1, "Storm Coast");
+        table = new Table(table.Frame with { Survival = true }, [.. table.Chairs.Take(4).Select(c => c with { Team = 0 })], new WaveSide(BotLevel.Hard, "russia"));
+        Session host = Session.Host(house, Passport.New("P0"), table, clock: () => now, rules: 1);
+        Session[] guests = [.. Enumerable.Range(1, 2).Select(n => Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New($"P{n}"), clock: () => now, rules: 1))];
+        List<Session> all = [host, .. guests];
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; foreach (Session one in all) { one.Look(); if (one.TakeArrival() != null) one.Loaded(); } } }
+        Wait(1000);
+        foreach (Session guest in guests) guest.Wish(guest.Table!.Chairs[guest.Chair] with { Ready = true });
+        Wait(500);
+        Assert.True(host.Start(1));
+        Wait(1500);
+        Assert.True(guests[0].Setup is { Survival: true, Shared: true, Players.Length: 5 });
+        Assert.All(all, s => Assert.Equal(Stage.Playing, s.Stage));
+        if (hostLeaves) { host.Dispose(); all.Remove(host); Wait(6000); }
+        foreach (Session one in all) one.IsOver();
+        all[0].Again();
+        Wait(1500);
+        Assert.All(all, s => Assert.Equal(Stage.Table, s.Stage));
+        Assert.All(all, s => Assert.True(s.Table is { Waves: { Level: BotLevel.Hard, Country: "russia" }, Frame: { Survival: true, Shared: false }, Chairs.Length: 4 }));
+        Assert.Equal(all.Count, all[0].Table!.Chairs.Count(c => c.Kind == ChairKind.Person));
+        foreach (Session one in all) one.Dispose();
+    }
+
     [Fact]
     public void A_coast_of_another_version_does_not_travel()
     {
