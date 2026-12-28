@@ -194,6 +194,7 @@ public partial class Battle : Node3D
         double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed;
         if (settles) _settles -= delta;
         if (_waits && OrdersGiven > 0) (Frozen, _waits) = (false, false);
+        else if (_waits && Now.Tick >= ToldBy) Frozen = true;
         _clock += played;
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
         if (settles) { } else if (played > 0) AdvanceMatch(played); else SaveStandingStill();
@@ -400,12 +401,14 @@ public partial class Battle : Node3D
     }
 
     private bool _waits;
+    /// <summary>So many ticks go by first: then the goal and the stars are on the screen.</summary>
+    private const int ToldBy = 2;
     /// <summary>A sharp battle stands still until the first order: there is time to look, and none is lost.</summary>
     /// <param name="again">It was begun anew, so nobody has to be welcomed.</param>
     public void AwaitFirstOrder(bool again)
     {
         if (Mission?.IsSharp != true || Replay != null) return;
-        (Frozen, _waits, _started) = (true, true, _started || again);
+        (_waits, _started) = (true, _started || again);
     }
 
     public void ChangeSpeed(int step)

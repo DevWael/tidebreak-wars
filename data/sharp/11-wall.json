@@ -2,7 +2,7 @@
   "id": "wall", "campaign": "sharp", "number": 11,
   "title": "Under the Wall",
   "map": "Salt Coast",
-  "minutes": 4, "sea": "Normal", "seed": 111, "look": [436, 1480, 190],
+  "minutes": 5, "sea": "Normal", "seed": 111, "look": [445, 1572, 190],
   "briefing": [{"who": "north-korea", "text": "Four guns look over the wall. Nobody there ever looks down.", "mood": "very soft"}],
   "aim": {"sign": "attack", "text": "Blow up the radar", "number": 1},
   "stars": [
@@ -10,7 +10,7 @@
     {"sign": "fortress", "text": "All four guns stand", "count": "Left", "of": "guns", "least": 4}
   ],
   "players": [{"side": 0, "country": "north-korea", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
-  "places": {"home": [442, 1512, 24], "radar": [402, 1186, 14], "yard": [396, 1192, 45], "west": [366, 1190, 4], "east": [424, 1184, 4], "south": [410, 1214, 4], "north": [390, 1168, 4], "guard": [452, 1190, 6], "guard-2": [426, 1246, 6]},
+  "places": {"home": [450, 1600, 24], "radar": [402, 1186, 14], "yard": [396, 1192, 45], "west": [366, 1190, 4], "east": [424, 1184, 4], "south": [410, 1214, 4], "north": [390, 1168, 4], "guard": [452, 1190, 6], "guard-2": [426, 1246, 6]},
   "units": [
     {"type": "mole", "player": 0, "count": 6, "at": "home", "tag": "moles"},
     {"type": "fort-gun", "player": 1, "at": "west", "tag": "guns", "health": 45},
@@ -24,8 +24,9 @@
   "events": [
     {"id": "start", "do": [{"goal": "blow"}, {"weather": "Sand", "lasts": 300}, {"look": "yard", "seconds": 900}]},
     {"id": "blown", "when": [{"alive": "radar", "most": 0}], "do": [{"done": "blow"}, {"goal": "back"}]},
-    {"id": "in", "when": [{"after": "blown", "seconds": 80}, {"near": "home", "who": "moles", "least": 2}], "wait": 2, "do": [{"done": "back"}, {"end": "won"}]},
+    {"id": "in", "when": [{"after": "blown"}, {"near": "home", "who": "moles", "least": 2}], "wait": 2, "do": [{"done": "back"}, {"end": "won"}]},
     {"id": "few", "when": [{"alive": "moles", "most": 1}], "do": [{"end": "lost", "text": "Too few are left."}]},
-    {"id": "late", "wait": 330, "do": [{"end": "lost", "text": "The storm is over. Now they see everything."}]}
+    {"id": "slow", "when": [{"after": "blown", "seconds": 200}], "do": [{"end": "lost", "text": "The storm is over. Now they see everything."}]},
+    {"id": "late", "when": [{"after": "start", "seconds": 330}, {"not": "blown"}], "do": [{"end": "lost", "text": "The storm is over. Now they see everything."}]}
   ]
 }

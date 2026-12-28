@@ -23,7 +23,7 @@
     {"type": "skyguard", "player": 1, "at": "c4", "tag": "flak"},
     {"type": "skyguard", "player": 1, "at": "c5", "tag": "flak"},
     {"type": "harbour-command", "player": 1, "at": "main", "tag": "main"},
-    {"type": "fusion-plant", "player": 1, "count": 2, "at": "plants"}
+    {"type": "fusion-plant", "player": 1, "count": 3, "at": "plants"}
   ],
   "goals": [{"id": "bomb", "text": "Bomb the main building", "at": "main"}],
   "events": [

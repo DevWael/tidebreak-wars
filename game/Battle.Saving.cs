@@ -163,6 +163,7 @@ public partial class Battle
         (_firstTick, _firstOrders) = (Now.Tick, OrdersGiven);
         _started = true; // no welcome a second time
         Frozen = StillForTests && Match.Winner < 0;
+        if (Now.Tick < 12 && OrdersGiven == 0) AwaitFirstOrder(true);
         _sinceTick = TickLength; // the first tick comes at once when it goes on
         Fog?.ShowNow(Now);
         _memory = null;

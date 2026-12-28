@@ -35,7 +35,7 @@ public static class Campaign
         foreach ((string battle, int stars, int seconds) in won) { Kept.SetValue(battle, "stars", stars); Note(battle, BotLevel.Medium, seconds); }
     }
 
-    /// <summary>The first battle without three stars, or the first of all.</summary>
+    /// <summary>The first battle that was never won, then the first without all three stars, then the first of all.</summary>
     public static MissionPlan NextSharp => MissionPlan.Sharp.FirstOrDefault(b => StarsOf(b) == 0) ?? MissionPlan.Sharp.FirstOrDefault(b => StarsOf(b) != 7) ?? MissionPlan.Sharp[0];
 
     public static BotLevel Level

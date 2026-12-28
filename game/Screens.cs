@@ -378,9 +378,10 @@ public partial class Screens(Main main, string folder) : Node
             if (name == "sharp-battle")
             {
                 _battle.AwaitFirstOrder(true);
+                await Pass(1);
                 await Mouse(1900, 1060);
                 await Save("sharp-begin");
-                _battle.Freeze();
+                if (_battle.Frozen) _battle.Freeze();
                 _battle.SkipTo(plan.Minutes * Tide.TicksPerSecond * 25);
                 await Pass(1);
                 await Save(name);

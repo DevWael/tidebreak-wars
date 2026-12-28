@@ -116,8 +116,8 @@ airships|188|412,216,88,mission-airships,2.2,9,50|24|
 ice|112|350,103,42,mission-ice,-1.9,12,48|3|
 soldiers|105|518,466,108,mission-soldiers,1.9,8,54|26|
 quiet|148|408,738,58,mission-quiet,0.5,22,48|3|
-wall|80|402,1192,32,mission-wall,1.3,18,50|5|
-twenty|121|1744,331,38,mission-twenty,0.9,12,48|3|
+wall|102|402,1192,32,mission-wall,1.3,18,50|5|
+twenty|122|1744,331,38,mission-twenty,0.9,12,48|3|
 X
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"

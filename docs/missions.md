@@ -82,7 +82,7 @@ The [sharp battles](sharp-battles.md) have four parts more, and any mission can 
 | `seaFrom` | The second of the normal tide at which it begins: 0 low water, 150 the sea comes, 240 high water, 390 it leaves |
 | `look` | Where the camera begins: x, y and how far away |
 | `aim` | `sign`, `number`, `text`: what the first star is for. `"time": true` when the number is seconds |
-| `stars` | Two more: `sign`, `text`, what `count`s (`Lost`, `Drowned`, `Mined`, `Shots`, `Seconds`, `Left`, `Fell`, `Happened`, `Wounds`, `Aground`), `of` which tag or event, and `least` or `most` |
+| `stars` | Two more: `sign`, `text`, what `count`s (`Lost`, `Drowned`, `Mined`, `Shots`, `Seconds`, `Left`, `Fell`, `Happened`, `Wounds`), `of` which tag or event, and `least` or `most` |
 
 A group with `"bold": true` follows its enemy also over ground that the sea will take. In `when`, `{"counts": "Shots", "least": 1}` asks for what the stars count. A goal with `"fell": "guns", "need": 8` shows how many of a tag are gone.
 

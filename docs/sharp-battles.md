@@ -24,7 +24,7 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 ## How they work
 
 - **Before:** a picture, the place on a small map, one line of a commander, the aim as a sign with a number, and what the other two stars are for. Nothing else.
-- **It stands still until your first order.** So there is time to look, and none is lost.
+- **It stands still until your first order.** The goal and the stars are there after two ticks. So there is time to look, and none is lost.
 - **Three stars:** done; done with little loss; and one that needs the trick. During the battle they stand below the goal with what they count now. A star that is won stays, also when the next ones come in another try.
 - **One key begins it anew:** `R`, in the battle and on the result. It is the key of the defences, which these battles do not have; whoever gave that another key uses that one.
 - **No level, no cards, no vents.** The same battle for everybody, with the same chance every time.

@@ -48,7 +48,8 @@ public partial class Main
             MatchState state = await Task.Run(() => LoadClock.Of("the match", () => MatchState.Begin(new Match(setup)))); // no text
             if (!IsInstanceValid(this) || !IsInsideTree() || _battle != old) return;
             StopTelling();
-            EndBattle();
+            Saves.End(old.Id); // a try that was thrown away is nothing to go on with
+            EndBattle(keeps: old.Now.Winner >= 0);
             LoadClock.Of("the battle", () => Begin(new Battle(state))); // no text
             LoadClock.Of("the world of the battle", Enter); // no text
             Battle battle = _battle!;
@@ -75,7 +76,7 @@ public partial class Main
     {
         var result = new ResultScreen(battle, [], []) { Still = _still };
         if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
-        result.Again += Retry;
+        result.Again += () => { if (_battle == battle) Retry(); else LoadMatch(battle.Match.Setup); }; // after the film the battle is gone
         result.Home += ShowHome;
         result.Missions += () => ShowMissions(battle.Mission!.Id);
         result.Onward += () => { if (battle.Mission!.IsSharp) LoadMatch(battle.Mission.Next!.Setup(BotLevel.Medium)); else ShowMissions(battle.Mission.Next!.Id); };
