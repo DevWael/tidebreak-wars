@@ -38,7 +38,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int[] offers = Stuffed ?? own.Offers(Battle.OpenTab);
         // Up to nine pictures stand in three columns. More of them get four, and more than twelve are a little lower, so that
         // the page never grows, unless the screen has room for it. Only as high as it needs. What every page has stands above the pictures, so that no button ever moves.
-        (int columns, float high, bool leafs) = LayOut(offers.Length, Size.Y - above.End.Y - 6 - Head - 8 - 12);
+        (int columns, float high, bool many) = LayOut(Stuffed?.Length ?? own.Breadth(Battle.OpenTab), Size.Y - above.End.Y - 6 - Head - 8 - 12);
+        bool leafs = many && offers.Length > Most;
         int room = leafs ? Most - 1 : Most;
         if (_leaf * room >= offers.Length || !leafs) _leaf = 0;
         int first = _leaf * room, shown = Math.Min(offers.Length - first, room);
