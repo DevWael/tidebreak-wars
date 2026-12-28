@@ -13,6 +13,8 @@ namespace TidebreakWars.Rules;
 /// <param name="Rule">What it does, in the words that the player reads. Empty when it does nothing special.</param>
 public sealed record GroundKind(string Id, string Name, int[] Speed, int Tall, int Cover, int Wet, int Dries, string Rule)
 {
+    /// <summary>Trees that catch fire.</summary>
+    public bool Burns => Id is "forest" or "jungle";
     /// <summary>A flat roof or the walk on a wall: only soldiers get up, and they stand on top of it.</summary>
     public bool IsRoof => Cover > 0 && Speed[(int)Tread.Tracks] == 0;
     public static readonly GroundKind[] All = [.. Row.Read(Catalogue.BuiltIn("ground.csv")).Select(r => new GroundKind(r.Text("id"), r.Text("name"), [r.Number("foot"), r.Number("wheels"), r.Number("tracks"), r.Number("hover"), r.Number("keel")], r.Number("tall_m") * 1000, r.Number("cover"), r.Number("wet"), r.Number("dries_s") * Tide.TicksPerSecond, r.Text("rule")))];

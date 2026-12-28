@@ -31,6 +31,10 @@ public sealed class Upheaval
     /// <summary>Where rocks come down and when, in the order of the ticks.</summary>
     public required Hit[] Rocks { get; init; }
 
+    /// <summary>When a cell is reached, in ticks after From.</summary>
+    public IReadOnlyDictionary<int, int> Reached => _reached ??= Enumerable.Range(0, Cells.Length).ToDictionary(n => Cells[n], n => When[n]);
+    private Dictionary<int, int>? _reached;
+
     /// <summary>How far a place is from the danger, in mm. 0 or less: in it.</summary>
     public int FromDanger(int x, int y) => FromDanger(x, y, X, Y, Reach, Line, Beside);
 
@@ -208,7 +212,7 @@ public sealed class WildClock
     {
         WildPlace place = plan.Places[number];
         const int second = Tide.TicksPerSecond;
-        KeyValuePair<int, (int When, int Top)>[] order = plan.Kind is WildKind.Volcano or WildKind.Slide ? Ground(map, plan, place, ref dice) : plan.Kind == WildKind.Ship ? Berth(map, place) : [];
+        KeyValuePair<int, (int When, int Top)>[] order = plan.Kind is WildKind.Volcano or WildKind.Slide ? Ground(map, plan, place, ref dice) : plan.Kind == WildKind.Ship ? Berth(map, place) : plan.Kind == WildKind.Fire ? Wood(map, plan, place, ref dice) : [];
         // Beside a stream it is dangerous from its shore on, beside the way of a whirlwind everywhere.
         int[] line = LineOf(plan, place);
         return new Upheaval
@@ -223,7 +227,26 @@ public sealed class WildClock
 
     /// <summary>Beside this line it is dangerous: beside every stream from the shore on, one after the other, and beside the whole way of a whirlwind.</summary>
     private static int[] LineOf(WildPlan plan, WildPlace place) => plan.Kind == WildKind.Sand ? [] :
-        [.. place.Streams.SelectMany((stream, n) => stream.Skip(n == 0 && plan.Kind is not (WildKind.Whirl or WildKind.Ship) ? Math.Max(0, place.Shore - 1) : 0)).SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
+        [.. place.Streams.SelectMany((stream, n) => stream.Skip(n == 0 && plan.Kind is not (WildKind.Whirl or WildKind.Ship or WildKind.Fire) ? Math.Max(0, place.Shore - 1) : 0)).SelectMany(b => (int[])[b.X * 1000, b.Z * 1000])];
+
+    /// <summary>The trees that burn, and when the fire gets to each. It runs on from where it begins, and here and there a spark flies ahead.</summary>
+    private static KeyValuePair<int, (int When, int Top)>[] Wood(Map map, WildPlan plan, WildPlace place, ref Random64 dice)
+    {
+        const int second = Tide.TicksPerSecond;
+        uint grain = (uint)dice.Next(int.MaxValue);
+        int[] line = LineOf(plan, place);
+        var found = new List<(int Cell, int Far)>();
+        for (int cell = 0; cell < map.Cells; cell++)
+        {
+            if (!map.Has(cell) || !GroundKind.All[map.Kind[cell]].Burns) continue;
+            (int x, int y) = (map.CentreX(cell), map.CentreY(cell));
+            if (Upheaval.FromDanger(x, y, place.Peak[0] * 1000, place.Peak[1] * 1000, place.Reach * 1000, line, plan.Beside * 1000) > -4000) continue;
+            (int dx, int dy) = (x - place.Peak[0] * 1000, y - place.Peak[1] * 1000);
+            found.Add((cell, Math.Max(0, Numbers.Sqrt((long)dx * dx + (long)dy * dy) + Noise(grain, x, y, 21_000) * 13 + Noise(grain + 5, x, y, 6000) * 5)));
+        }
+        int most = Math.Max(1, found.Count == 0 ? 1 : found.Max(f => f.Far));
+        return [.. found.Select(f => new KeyValuePair<int, (int When, int Top)>(f.Cell, ((int)((long)f.Far * WildPlan.FireRuns * second / most), map.Ground[f.Cell]))).OrderBy(f => f.Value.When).ThenBy(f => f.Key)];
+    }
 
     /// <summary>The cells on which the ship lies in the end. Its ground stays as it is, but nobody gets through.</summary>
     private static KeyValuePair<int, (int When, int Top)>[] Berth(Map map, WildPlace place)

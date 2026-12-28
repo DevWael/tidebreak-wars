@@ -43,6 +43,7 @@ internal sealed class WildFinder
     {
         var land = new WildFinder(plan);
         string climate = MapFile.Alike(plan.Id);
+        if (climate is "estuary" && land.Woods() is var trees && land.IsFair(WildKind.Fire, trees)) return new WildPlan(WildKind.Fire, trees);
         if (climate is "storm-coast" or "estuary" or "great-delta" && land.Shores(true) is var hull && land.IsFair(WildKind.Ship, hull)) return new WildPlan(WildKind.Ship, hull);
         if (climate == "salt-coast" && land.Sand() is { Length: > 0 } sand) return new WildPlan(WildKind.Sand, sand);
         if (climate is "ember" or "coral" && land.Noses(true) is var fire && land.IsFair(WildKind.Volcano, fire)) return new WildPlan(WildKind.Volcano, fire);
@@ -382,6 +383,39 @@ internal sealed class WildFinder
         (int X, int Z) stern = (b.X + (a.X - b.X) * WildPlan.HullLong / far, b.Z + (a.Z - b.Z) * WildPlan.HullLong / far);
         bool[] now = Reached(_kind, _bars, int.MinValue, (b.X, b.Z), stern);
         return _homes.All(h => now[Cell(h.X, h.Z)] == _open[Cell(h.X, h.Z)]) && now[Cell(place.Gift[0], place.Gift[1])];
+    }
+
+    // ---- A fire: through a wood between two neighbours ----
+
+    private WildPlace[] Woods()
+    {
+        int w = _wide * 2 / Block, h = _high * 2 / Block;
+        var trees = new bool[w * h];
+        for (int n = 0; n < trees.Length; n++) trees[n] = GroundKind.All[_kind[Cell(n % w * Block + 4, n / w * Block + 4)]].Burns;
+        int Trees((int X, int Z) at, int far)
+        {
+            int count = 0;
+            for (int bz = Math.Max(0, (at.Z - far) / Block); bz <= Math.Min(h - 1, (at.Z + far) / Block); bz++)
+                for (int bx = Math.Max(0, (at.X - far) / Block); bx <= Math.Min(w - 1, (at.X + far) / Block); bx++)
+                    if (trees[bz * w + bx] && Square((bx * Block + 4, bz * Block + 4), at) <= (long)far * far) count++;
+            return count;
+        }
+        var found = new List<(long, (int, int), WildPlace)>();
+        for (int z = 48; z < _high * 2 - 48; z += 16)
+            for (int x = 48; x < _wide * 2 - 48; x += 16)
+            {
+                if (!trees[z / Block * w + x / Block] || !_open[Cell(x, z)] || Uneven((x, z), out var pair) is var uneven && uneven > Even + 8 || IsVentNear((x, z), 20) || !IsClear((x, z), 60)) continue;
+                for (int way = 0; way < _ways.Length; way += 2)
+                {
+                    (int X, int Z)[] line = [Along((x, z), _ways[way], -56), (x, z), Along((x, z), _ways[way], 56)];
+                    if (line.Any(p => !Has(p.X, p.Z) || !IsClear(p, 52))) continue;
+                    int[] many = [.. line.Select(p => Trees(p, 44))];
+                    int all = many.Sum();
+                    if (all < 85 || many[0] < 12) continue;     // of about 280: a wood, and it begins between trees
+                    found.Add(((uneven - 100) * 10 + (280 - all) * 2, pair, new WildPlace([line[0].X, line[0].Z], 48, [[.. line.Select((p, n) => new Bend(p.X, p.Z, 40, 0, n * WildPlan.FireRuns / 2))]], 0, [x, z], [_ways[way].X / 100, _ways[way].Z / 100])));
+                }
+            }
+        return Choose(found, 8, 130, _ => true);
     }
 
     // ---- A wall of sand: over the whole land, and it reaches both neighbours at the same time ----
