@@ -118,9 +118,9 @@ public sealed partial class NuclearBlast : Node3D
             float inside = Mathf.Clamp(0.5f - 0.5f * Mathf.Sin(roll) + 0.35f * (1 - p.Far), 0, 1), hot = Mathf.Clamp(heat * (0.35f + 1.1f * inside), 0, 1);
             if (age < 7 && p.Seed < 1.15f * heat - 0.16f) { Put(1, at, size * 1.05f, Colors.White, Mathf.Clamp(age / 10, 0.02f, 0.9f), p, age * 0.3f); continue; }
             // Long after that some hollows still shine from inside, dark red.
-            float hollow = glows * Mathf.SmoothStep(0.45f, 0.95f, inside) * Mathf.SmoothStep(0.35f, 0.85f, p.Seed) * (0.8f + 0.2f * Mathf.Sin(age * 0.8f + p.Seed * 30));
+            float hollow = glows * Mathf.SmoothStep(0.22f, 0.85f, inside) * Mathf.SmoothStep(0.45f, 0.80f, p.Seed) * (0.8f + 0.2f * Mathf.Sin(age * 0.8f + p.Seed * 30));
             float top = Mathf.SmoothStep(-0.5f, 0.95f, Mathf.Sin(roll)) * (0.75f + 0.5f * p.Seed); // the light of the sky lies on its top
-            Color smoke = new Color(0.075f, 0.058f, 0.050f).Lerp(new Color(0.300f, 0.255f, 0.225f), top).Lerp(new Color(2.3f, 0.70f, 0.13f), Math.Max(hot * hot * (0.6f + 0.4f * hot), 0.75f * hollow));
+            Color smoke = new Color(0.075f, 0.058f, 0.050f).Lerp(new Color(0.300f, 0.255f, 0.225f), top).Lerp(new Color(2.3f, 0.70f, 0.13f), Math.Max(hot * hot * (0.6f + 0.4f * hot), 1.0f * hollow));
             Put(2, at, size, smoke with { A = 0.96f * (1 - gone) }, 0.14f + 0.72f * gone, p, age * 0.2f);
         }
         _drawn.Sort((a, b) => b.Far.CompareTo(a.Far));
