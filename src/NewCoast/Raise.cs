@@ -366,7 +366,7 @@ internal sealed partial class Raise
             for (int n = 0; n < count * 3; n++)
             {
                 float a = Plan.Start[n / 3] + (n % 3) * Turn / count / 3 + d.Between(-0.06f, 0.06f), r = R + d.Between(226, 300);
-                AddHill(Line(14, (r, a), (r + d.Between(60, 90), a + d.Between(-60, 60) / r), (r + d.Between(130, 210), a + d.Between(-110, 110) / r), (r + 330, a + d.Between(-150, 150) / r)), d.Between(9, 15), d.Between(20, 27), 34, 74);
+                AddHill(Line(14, (r, a), (r + d.Between(50, 90), a + d.Between(-90, 90) / r), (r + d.Between(110, 210), a + d.Between(-190, 190) / r), (r + d.Between(200, 330), a + d.Between(-280, 280) / r)), d.Between(9, 15), d.Between(20, 27), 34, 74);
             }
         }
         foreach (float way in _shoreWays)

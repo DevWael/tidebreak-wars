@@ -17,8 +17,14 @@ internal sealed partial class Raise
             look *= 1 / look.Long;
             float high = (Plan.Story is Story.Peninsula ? 8.6f : 7.0f) + d.Between(-0.3f, 0.3f), room = d.Between(104, 110), edge = d.Between(1.6f, 2.8f), lean = d.Between(0.90f, 0.97f);
             P[] water = [.. Grid.Curve([harbour, .. _channels[s].Skip(1)], 8)];
-            G.Along(water, 60, (n, far, _, _) => Basin[n] = Math.Max(Basin[n], Step(35, 24, far + 9 * wave[n] + 3 * ragged[n])));
-            G.Around(harbour, 60, (n, far) => Basin[n] = Math.Max(Basin[n], Step(37, 27, far + 8 * wave[n] + 3 * ragged[n])));
+            // A cove: a round pool for the yard, a narrow neck, and a mouth that opens like a funnel.
+            float neck = d.Between(0.38f, 0.55f), open = d.Between(36, 42);
+            G.Along(water, 90, (n, far, t, _) =>
+            {
+                float half = Table([0, neck, 0.8f, 1], [28, 21, 30, open], t);
+                Basin[n] = Math.Max(Basin[n], Step(half + 8, half - 3, far + 8 * wave[n] + 3 * ragged[n]));
+            });
+            G.Around(harbour, 60, (n, far) => Basin[n] = Math.Max(Basin[n], Step(39, 28, far + 7 * wave[n] + 3 * ragged[n])));
             G.Around(home, 190, (n, _) =>
             {
                 float x = _bx[n] - home.X, z = _bz[n] - home.Z, u = x * look.X + z * look.Z, v = z * look.X - x * look.Z;
@@ -34,7 +40,7 @@ internal sealed partial class Raise
             for (int k = 0; k < 2; k++)
                 G.Along(_ramps[2 * s + k], 44, (n, far, t, _) =>
                 {
-                    float r = Step(37, 20, far + 4 * wave[n]) * Step(1, 0.88f, t) * (1 - Basin[n]);
+                    float tip = Plan.Story == Story.Chain ? 24 * Step(0.62f, 1, t) : 0, r = Step(37, 20, far + tip + (4 + 0.3f * tip) * wave[n]) * Step(1, 0.88f, t) * (1 - Basin[n]);
                     if (r <= Ramp[n]) return;
                     Ramp[n] = r;
                     float fall = Clamp((t - 0.06f) / 0.86f, 0, 1);
