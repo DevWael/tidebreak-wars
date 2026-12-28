@@ -253,6 +253,8 @@ public class NationalWeaponTests
         for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Grid.Width);
         world.Views[0].Light(-1, Grid.CentreX(Theirs), Grid.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);
         world.Views[0].Light(-1, Grid.CentreX(shore), Grid.CentreY(shore), TeamView.FromAbove, 20_000, int.MaxValue);
+        // PowerTests shows that it takes five minutes to load. Here four of them are over, or ten matches would do nothing else.
+        match.Players[0].Charge = Power.FirstCharge - 60 * Tide.TicksPerSecond;
         Strike? strike = null;
         for (int t = 0; t < Power.FirstCharge + 2 * Tide.Cycle && strike == null; t++)
         {
