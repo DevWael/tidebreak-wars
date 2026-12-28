@@ -2,7 +2,7 @@
 import numpy as np
 
 import details as d
-import parts
+import model_parts as parts
 from kit import Forge
 from wheels import window
 

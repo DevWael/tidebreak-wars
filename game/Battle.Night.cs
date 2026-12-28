@@ -82,7 +82,7 @@ public partial class Battle
     {
         if (Now.Unfolded[i] < 1 || Now.Asleep[i]) return;
         float reach = type.Reach / 1000f;
-        if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 20, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
+        if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 17, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
         night.Glow(place, reach * 1.5f + 8, Warm * 0.46f);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
         // Its searchlight follows what it aims at, and looks around when there is nothing.

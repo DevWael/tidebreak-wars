@@ -85,7 +85,7 @@ class Fine(Model):
         if self._stamp and not self._stamp[1]:
             made, _, next_one = self._stamp
             next_one[0] += 1
-            assert next_one[0] <= len(made), "with m.same(...): these shapes are not the same as the first ones of this name (tools/parts.py uses names too)"
+            assert next_one[0] <= len(made), "with m.same(...): these shapes are not the same as the first ones of this name (tools/model_parts.py uses names too)"
             return made[next_one[0] - 1]
         if self._flip:
             here, at = at, lambda a, b: [v * [-1, 1, 1] for v in here(a, b)]

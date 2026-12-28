@@ -94,6 +94,7 @@ public partial class Battle : Node3D
         _units = LoadClock.Of("models of units", () => new UnitModels(land: land, post: Look.Post));
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land: land));
         (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land), new MissileModels(land), new Pontoons(land)));
+        _effects.Felt = _units.Feel;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }
