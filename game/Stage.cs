@@ -24,7 +24,7 @@ public partial class Stage(Main main, string folder) : Node
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); }
         if (_eye != null) System.Environment.Exit(0); // it only takes a picture, so nothing has to be put away
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private async Task Run()

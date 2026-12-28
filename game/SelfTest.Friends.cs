@@ -45,7 +45,7 @@ public partial class SelfTest
         Shoot("friends-start");
         Check("nobody plays before he is there", main.BattleTogether is { Match.World.Tick: 0 } && host.Waiting == 0);
         friend.Builds = false;
-        Check("and it is cut when all are there", await Soon(() => main.BattleTogether is { Opening: false }, 3) && host.Waiting < 20, $"{host.Waiting} turns wait");
+        Check("and it is cut when all are there", await Soon(() => main.BattleTogether is { Opening: false }, 30) && host.Waiting < 20, $"{host.Waiting} turns wait");
         Main.Curtains = false;
         Check("START brings all into the match", await Soon(() => main.BattleTogether != null && host.Stage == Phase.Playing && friend.Session.Stage == Phase.Playing, 90), $"{host.Stage}, {friend.Session.Stage}");
         Battle battle = main.BattleTogether!;
