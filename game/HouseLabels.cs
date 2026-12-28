@@ -28,8 +28,7 @@ public sealed partial class HouseLabels(Hud hud) : HudPart(hud)
     private void Sign(Snapshot now, int n, HouseView house, bool pointed)
     {
         Vector3 roof = Battle.RoofOf(n) + Vector3.Up * 3;
-        if (Battle.Camera.IsPositionBehind(roof)) return;
-        Vector2 at = Battle.Camera.UnprojectPosition(roof);
+        if (!Hud.Sight.See(roof, out Vector2 at)) return;
         int count = house.Ours + house.Foes, all = Battle.Match.World.Map.Houses[n].Room;
         if (at.X < -40 || at.Y < 0 || at.X > Size.X + 40 || at.Y > Size.Y + 40) return;
         // It jumps a little when somebody goes in or it is hit.

@@ -44,8 +44,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         bool changes = place.Taker >= 0 || place.Contested;
         float high = mark.Kind switch { LandmarkKind.Lighthouse or LandmarkKind.RadioMast => 24, LandmarkKind.OilRig => 27, _ => 12 };
         Vector3 foot = Battle.SpotOf(n), top = foot + Vector3.Up * (high + (changes ? 8 : 0));
-        if (Battle.Camera.IsPositionBehind(top)) return;
-        Vector2 at = Battle.Camera.UnprojectPosition(top), ground = Battle.Camera.UnprojectPosition(foot + Vector3.Up * 3);
+        if (!Hud.Sight.See(top, out Vector2 at) || !Hud.Sight.See(foot + Vector3.Up * 3, out Vector2 ground)) return;
         if (!new Rect2(Vector2.Zero, Size).HasPoint(ground)) return;
         Color colour = place.Holder < 0 ? Ink : Sides.ColourOf(place.Owner);
         int shown = Sides.Many ? place.Taker >= 0 ? place.Taker : place.Holder : -1;
