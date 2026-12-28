@@ -515,8 +515,10 @@ public partial class SelfTest
     {
         var wrong = new List<string>();
         Vector2 screen = GetViewport().GetVisibleRect().Size;
-        var sheet = new ColorRect { Color = Colors.Black, Size = screen, ZIndex = 100 };
-        main.AddChild(sheet);
+        var over = new CanvasLayer { Layer = 100 }; // over the first screen
+        var sheet = new ColorRect { Color = Colors.Black, Size = screen };
+        over.AddChild(sheet);
+        main.AddChild(over);
         void Line(string text, int size, Vector2 at, float room, int least)
         {
             size = Menu.Letters(text, size, room, FilmPage.Wide);
@@ -532,7 +534,7 @@ public partial class SelfTest
         foreach (string word in (string[])[T("Victory"), T("Defeat")]) if (Look.Wide(word.Caps(), 148, FilmPage.Wide) > screen.X * 0.96f) wrong.Add($"'{word}' is wider than the screen");
         await Frames(3);
         Shoot($"{tongue.Id}-film");
-        sheet.QueueFree();
+        over.QueueFree();
         Check($"{tongue.English}: the words of a film fit", wrong.Count == 0, "\n     " + string.Join("\n     ", wrong));
         await Frames(2);
     }
