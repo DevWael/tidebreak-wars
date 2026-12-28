@@ -36,7 +36,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         {
             if (Option("mission") is { } mission)
             {
-                _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new StorySide(mission, Enum.Parse<BotLevel>(Option("level") ?? "Medium", true)).Table(), version: Main.Version);
+                _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new StorySide(mission, Enum.Parse<BotLevel>(Option("level") ?? "Medium", true)).Table(), version: Main.Version); // no text
                 Watch();
                 return;
             }
