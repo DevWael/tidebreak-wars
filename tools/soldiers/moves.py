@@ -1041,7 +1041,7 @@ class Rider(Style):
         return dict(idle=(5.0, 7, True, lambda u, t: waits(u, t, 0)), look=(5.0, 8, True, lambda u, t: waits(u, t, 1)), fiddle=(4.0, 8, True, lambda u, t: waits(u, t, 2)),
                     walk=(1.0, 16, True, lambda u, t: rides(u, t, False)), run=(0.6, 16, True, lambda u, t: rides(u, t, True)), press=(1.0, 16, True, lambda u, t: aims(u, t, False, True)),
                     aim=(3.0, 5, True, lambda u, t: aims(u, t, False)), fire=(0.7, 24, False, lambda u, t: aims(u, t, True)), swim=(1.5, 10, True, drowns), drown=(1.6, 10, True, drowns), cheer=(1.0, 8, True, cheers_),
-                    drop=(1.0, 8, True, lambda u, t: waits(u, t, 0)), **{how: (1.3, 18, False, lambda u, t, how=how: topples(u, t, how)) for how in ("back", "front", "side", "blast")})
+                    drop=(0.6, 8, False, lambda u, t: waits(u, t, 0)), **{how: (1.3, 18, False, lambda u, t, how=how: topples(u, t, how)) for how in ("back", "front", "side", "blast")})
 
 
 class Drums(Style):

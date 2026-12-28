@@ -4,7 +4,7 @@ import numpy as np
 import shapes
 from make_models import noise
 from shapes import Finish, Fine
-from vehicles import ball, barrel, leg
+from vehicles import barrel
 
 
 def gold(s):

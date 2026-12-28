@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the soldiers with Blender. Only for those who change one: the finished files are in game/assets/units. See docs/soldiers.md.
 
-    /opt/blender/bin/python tools/soldiers/recruit.py [--quick] [--out=FOLDER] [NAME ...]     all or some, two minutes each
+    /opt/blender/bin/python tools/soldiers/recruit.py [--quick] [--out=FOLDER] [NAME ...]     all or some, one to three minutes each
     ... --paint NAME ...                                                                    only new paint, on what was baked the last time
 """
 import sys

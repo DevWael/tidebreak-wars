@@ -195,12 +195,17 @@ class Pose:
         long, short = np.linalg.norm(b.elbow - b.arm), np.linalg.norm(b.wrist - b.elbow)
         elbow, wrist = reach(start, wrist, long, short, pole)
         still = frame(b.down * flip, [0, 0, -1.0])
-        self.r[upper] = frame(elbow - start, pole) @ still.T
+        # The side to which the elbow is bent. The pole itself will not do: when the arm points along it, the sleeve would jump around.
+        line = unit(wrist - start)
+        bend = elbow - start - line * (line @ (elbow - start))
+        self.r[upper] = frame(elbow - start, bend) @ still.T
         # The forearm turns half as far as the hand, or the sleeve would be wrung out.
-        plain = frame(wrist - elbow, pole) @ still.T
-        ends = turned @ (b.down * flip)
-        wrung = frame(wrist - elbow, turned @ [0, 0, 1.0]) @ frame(b.down * flip, [0, 0, 1.0]).T if abs(unit(wrist - elbow) @ (turned @ [0, 0, 1.0])) < 0.95 else plain
-        self.r[fore] = between(plain, wrung, 0.5)
+        plain = frame(wrist - elbow, bend) @ still.T
+        wrung = frame(wrist - elbow, turned @ [0, 0, 1.0]) @ frame(b.down * flip, [0, 0, 1.0]).T
+        # Near half a turn it could go either way round, and where the hand lies along the arm it is not known: there it stays as it is.
+        turn = np.degrees(np.arccos(np.clip((np.trace(plain.T @ wrung) - 1) / 2, -1, 1)))
+        along = abs(unit(wrist - elbow) @ (turned @ [0, 0, 1.0]))
+        self.r[fore] = between(plain, wrung, 0.5 * np.clip((170 - turn) / 70, 0, 1) * np.clip((0.95 - along) / 0.15, 0, 1))
         self.r[bone] = turned
         self.p[fore], self.p[bone] = elbow, wrist
         return self

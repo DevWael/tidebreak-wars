@@ -7,7 +7,7 @@ Everybody who walks: 25 kinds, from the riflemen to the guards of clay. They are
 1. **What he does, at once.** A fat white tube is a missile, a red pointed rocket is a rocket, a case and a bright vest is an engineer, a dish or a loop of brass is somebody who listens, a tall shield is a wall that walks.
 2. **Which union.** NATO: white plates, dark glass, blue light, short smooth weapons. Soviet Union: long coats, leather, brass, wood and warm steel, round helmets. The four kinds that all Soviet countries share keep half of their khaki under the coat of the country, or a Russian in snow colours would look like NATO.
 3. **Whose he is.** The colour of the side lies on the helmet, the shoulders and the back: that is what one sees from 205 m.
-4. **Heads, hands and weapons are a little too large,** and all soldiers are drawn 1.65 to 2.3 times larger than life, as before.
+4. **Heads, hands and weapons are a little too large,** and all soldiers are drawn 1.65 to 2.6 times larger than life, much as before.
 
 ## Files
 
@@ -28,11 +28,20 @@ Everybody who walks: 25 kinds, from the riflemen to the guards of clay. They are
 python3 tools/soldiers/moves.py [STYLE ...]                                        # a second for each style
 /opt/blender/bin/python tools/soldiers/recruit.py --quick --out=/tmp/q riflemen    # a rough one, 40 seconds
 /opt/blender/bin/python tools/soldiers/look.py /tmp/q out.png riflemen:rifle/run/0.3 riflemen:rifle/kneel/0
-/opt/blender/bin/python tools/soldiers/recruit.py riflemen                         # the finished one, 70 seconds
+/opt/blender/bin/python tools/soldiers/recruit.py riflemen                         # the finished one, one to three minutes
 MODELS=riflemen tools/portraits.sh                                                 # its picture
 ```
 
-A new soldier needs a function in one of the three lists, a line in `UnitModels.Models` with its style, and a portrait. A new way to hold something needs a class in `moves.py`.
+A new soldier needs:
+
+1. A function in `nato.py`, `soviet.py` or `countries.py`, and its name in the list `MEN` at the end of that file.
+2. A line in `Models` of `game/UnitModels.cs`: `Soldier(...)` or `Warrior(...)` with its style.
+3. That name as `model` in its row of `data/game/units.csv`.
+4. A portrait.
+
+A new way to hold something needs a class in `moves.py` and its name in `STYLES` there. Afterwards run `$GODOT --headless --path game --import` once.
+
+**From the normal height** the shader makes a man a little stouter (up to 4.5 cm on each side of the model) and his colours stronger. Without this the new, slimmer bodies were harder to see than the old blocks.
 
 ## How they move
 
@@ -47,9 +56,10 @@ A new soldier needs a function in one of the three lists, a line in `UnitModels.
 ## What it costs
 
 - **The processor** moves no bones. For each man in sight it works out one place and four numbers.
-- **The graphics card** draws all men of one kind and one level of detail in one call, as before. The movements of a style are one picture of 64 x 500 points; each corner of a body reads it 4 to 8 times.
+- **The graphics card** draws all men of one kind and one level of detail in one call, as before. The movements of a style are one picture of 64 x 500 points; each corner of a body reads it 2 to 8 times.
 - **Triangles** are fewer than before: from the normal height a man has about 1200, before 1500 to 1800; from near 3000 to 5400, before 4400 to 5700.
-- **No bone is on the disk twice:** all of `moves` is 5 MB, less when packed.
+- **The download** gets about 34 MB smaller: the finished files of all soldiers were 150 MB and are 116 MB. All of `moves` is 5 MB, and 2 MB when packed.
+- **Measured** with 890 men in sight, without waiting for the graphics card: 0.55 ms for each picture, before 0.70 ms.
 
 ## The file of a style
 
