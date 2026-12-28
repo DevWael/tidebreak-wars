@@ -37,12 +37,24 @@ In the parcel is Station Ten, the new machine that should have taken over from S
 | 4 | Hide and Seek | Strait of Malacca | No mark on the map: Station Ten calls "Cold!" and "Warmer!" itself, because it cannot resist. The sea has stopped. No base | It sits with the old machine and tells it about its day. And you hold a fight so that a man has time to say sorry |
 | 5 | First Shift | Bay of the Mount | The lever as a weapon: you let the sea in while they cross the sand. All five commanders are on one side. No base | It wants no lever any more, and does not ask whether it did well. So somebody says it |
 
+## Station Eleven: the third campaign
+
+You lead Egypt. Hatem Elgisrawy is your partner, and Ryu Hae-sol from North Korea is the rival: exact, dry, and at sea every morning at four, when nobody is. She has a walking stove. He has a lighthouse that nobody has ordered. The whole of it, with its decisions and numbers: [station-eleven.md](station-eleven.md).
+
+| | Mission | Map | What is new in it | The surprise |
+| --- | --- | --- | --- | --- |
+| 1 | The Wrong Light | Coral Isles | Ships at night, and a light as the only mark. No base | The lighthouse stands up and walks away |
+| 2 | The Stove | Ember Island | You cannot win, you can only stand in the way of a giant until the sea comes. With a base | The stove goes out in the water, and from then on it is yours |
+| 3 | This Way, Please | Amber Estuary | You lead a giant without an order: it goes where a lamp burns. Night and snow. No base | The wrong lamp was the right one |
+| 4 | Return to Sender | Salt Coast | The storm is your cover: guns that see everything see nothing in it. No base | The label says for whom Eleven was made, and the guns are yours |
+| 5 | The Last One Home | Nile Delta | Eight boats to bring home, and two giants in your hands. With a base | The light goes out while the last boat is still outside, and only the stove can light it |
+
 ## How to write one
 
 1. Copy `data/missions/station-nine-1.json`. Every `.json` in the folder is in the game after the next build. A name that is not there, a place that is missing or a word that is misspelt is an error with a sentence when the file is read.
 2. `dotnet run -c Release --project src/SpeedTest -- missions nine1 Hard story` plays it in a few seconds and prints what happens. Without a level it plays all four. `skill=60` leaves 40% of the army at home, `skill=0` does nothing. `trace` says every ten seconds where everybody is.
 3. `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME;..." 1600x900 --mission=nine1 --hud --fog` takes pictures of it, with a pilot in the place of the player. `--mission=nine1 --level=Hard --skirmish` starts it at once.
-4. Its picture is `game/assets/menu/mission-ID.webp`: `tools/menu_art.sh FOLDER missions`.
+4. Its picture is `game/assets/menu/mission-ID.webp`: `tools/menu_art.sh FOLDER missions eleven`.
 5. `tools/rules_test.sh MissionTests` plays it on every level, wins it, loses it, saves it in the middle and watches its replay.
 6. Its texts go into the tables of the languages (`tools/languages.py missing ar`), its lines into the list for the voices: `python3 tools/sounds/voices/missions.py`.
 
@@ -58,12 +70,12 @@ Places are in metres from the upper left corner of the map: x, y and how far the
 | `players` | The first is the player. `side` 0 or 1, `country` or `army`, `colour`. With `"base": true` he builds, and `start` is his place on the map. `level` is that of a partner, `most` how many units his army may have |
 | `lock` | A fort that nobody can take before an event has happened. Its plate says "Closed" |
 | `places` | Names for places |
-| `things` | What only stands there for the story: `type` of a building, `at`, `player`. Nobody can shoot at it. After the event `then` it wears your colour and its lights go out. `"type": "parcel"` is a crate that opens when one of yours comes near, or with `on` one that somebody with this tag carries. `"type": "lever"` moves the sea while one of yours stands at it, and by itself after `then` |
-| `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order` |
-| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave. With `hidden` the mark comes only after so many seconds. `"at": "parcels"` is the next one that is closed |
+| `things` | What only stands there for the story: `type` of a building, `at`, `player`. Nobody can shoot at it. After the event `then` it wears your colour and its lights go out. `"type": "parcel"` is a crate that opens when one of yours comes near, or with `on` one that somebody with this tag carries. `"type": "lever"` moves the sea while one of yours stands at it, and by itself after `then`. `"type": "lamp"` burns while one of yours stands at it; if its `player` is one of the others, they can light it too |
+| `units` | Who stands there at the start: `type`, `player`, `count`, `at`, a `tag` to ask for them later, and an `order`. `asleep`: a giant that sits there until it is woken. `calm`: it does not shoot. `least`: so many percent of its health stay, whatever happens. `blind`: guns that see nothing in any weather |
+| `goals` | `text`, where the mark stands (`at`: a place or a tag), `money` with a bar, `until` a phase of the sea or `seconds` with a clock. For the pilot of the tests: `carry` is the tag of what has to get there, `by` that of the transports, `dock` where they let everybody out, and `stay` a place that he does not leave. With `hidden` the mark comes only after so many seconds. `"at": "parcels"` is the next one that is closed. `who` and `need` count "3 / 8" of them at the place. For the pilot too: `storm` goes only while the weather hides it, `escort` is a tag that it stays with |
 | `events` | What happens: see below |
 
-Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target.
+Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target. For giants there are two more: `Stand` goes on, but stands while two of yours are within 95 m, and `Lamps` goes to the last lamp of the file that burns.
 
 **An event** happens once when everything in `when` is so for `wait` seconds. With `every` and `times` it comes again, `until` another event has happened.
 
@@ -77,7 +89,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 
 | `do` | |
 | --- | --- |
-| `{"say": "usa", "text": "...", "mood": "..."}` | Somebody speaks: a country with a commander, or `nine` |
+| `{"say": "usa", "text": "...", "mood": "..."}` | Somebody speaks: a country with a commander, or `nine`, `ten`, `eleven` |
 | `{"goal": "hold"}`, `{"done": "take"}` | Gives a goal, or crosses it off |
 | `{"send": {...}}` | A group arrives. `{"order": "counter", "to": "square"}` gives one another task |
 | `{"join": "player:2"}` | They belong to the player from now on |
@@ -85,6 +97,11 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"gone": "ten"}` | They are not there any more |
 | `{"look": "mast", "seconds": 30}` | The clouds open over a place, and an arrow and a ring show it |
 | `{"mines": "ice-north", "to": "ice-south", "player": 3}` | Mines on a line, with `"sea": true` for ships. Nobody saw who laid them |
+| `{"weather": "Sand", "lasts": 40}` | Weather comes in 30 seconds, and everybody is told |
+| `{"wake": "eleven"}`, `{"sleep": "eleven"}` | A giant stands up or sits down |
+| `{"dark": true}`, `{"morning": true}` | The lamp of the lighthouses is out. The sun comes up in 40 seconds, and it stays day |
+| `{"frail": "eleven"}`, `{"safe": "boat", "at": "quay"}` | From now on they can be destroyed. Who is there cannot any more |
+| `{"fights": "eleven"}` | It shoots again after `calm` |
 | `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
 | `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
 | `{"take": "fort", "player": 3}` | Gives somebody a fort |
@@ -115,7 +132,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | What if the crates are opened in another order? | It does not matter. The machine always sits in the last one | Nobody may do it wrong |
 | Why does nothing count down at a lever? | The sea stands still until somebody comes, and the clock says only that | It is the only thing in the game that waits for you |
 | How long does the courier wait for his ferry? | 10 minutes on Easy, then 6, 5 and 4:20. Some mules stand ready at home when he leaves | Your army may be anywhere on the map at that moment |
-| Two campaigns on one page? | Yes. With the largest text only one is open, and the other is a button | Ten missions do not fit there |
+| Three campaigns on one page? | One is open, and each other one is a button with its picture | Fifteen missions do not fit there, and a picture is found faster than a name |
 | Why China? | The same as with France | You have no face and no name there either |
 | Why France? | A NATO country without a commander who has to be you | You have no face and no name. Everybody says "Commander" |
 | Does the enemy cheat? | What a mission sends, it simply sends. Each level has its own numbers in the file | It is a story, and everybody sees where they come from |
@@ -126,11 +143,13 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | --- | --- |
 | `src/Rules/MissionPlan.cs` | Reads a file and says what is wrong in it |
 | `src/Rules/Match.Missions.cs` | Goals, events, and how the groups are led. `Match.Mission` is null in every other match, and then nothing else changes: 24 matches of all kinds had the same fingerprint as before |
+| `src/Rules/Match.Missions.Lights.cs` | What the third campaign brought: giants that sleep, lamps, blind guns |
 | `src/Rules/MissionPilot.cs` | Plays a mission in the way that is meant, for tests |
 | `game/MissionScreen.cs`, `Campaign.cs` | The page, and what is won: `user://missions.cfg` |
 | `game/GoalPanel.cs`, `Battle.Missions.cs`, `ResultScreen.Missions.cs` | The goal, the words, the end |
 | `game/StoryThings.cs` | The crates, the lever and the two machines |
-| `game/SelfTest.Missions.cs` | `PARTS=missions tools/selftest.sh`: the page, a mission with a save in the middle, won and lost |
+| `game/LampModel.cs`, `LightFace.cs`, `GunEdges.cs` | The lamps, the face of Station Eleven, the red edge of guns that a storm blinds |
+| `game/SelfTest.Missions.cs`, `SelfTest.Eleven.cs` | `PARTS="missions eleven" tools/selftest.sh`: the page, a mission with a save in the middle, won and lost, and what only the third campaign shows |
 
 ## What was measured
 
@@ -164,4 +183,4 @@ A tick takes 0.2 ms on the Mount and 0.7 ms on the coast. On the isles it is 0.6
 
 ## Voices
 
-Two machines need voices of their own: the old one and the young one. Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.
+Three machines need voices of their own: the old one, the young one, and the light, which has only a horn. Nobody has spoken the lines yet, so they are shown as text. `tools/sounds/voices/later/missions.md` has every line with who says it and how. Files with these names in `game/sounds/` are heard at once, also in the briefing.

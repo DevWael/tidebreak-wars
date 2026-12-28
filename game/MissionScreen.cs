@@ -61,7 +61,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     // The picture of a campaign lies over its button, with its name on it.
     private static void Cover(Button key, string campaign)
     {
-        var picture = new TextureRect { Texture = GD.Load<Texture2D>($"res://assets/menu/campaign-{campaign}.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+        var picture = new TextureRect { Texture = GD.Load<Texture2D>($"res://assets/menu/{(campaign == "xi" ? "campaign-xi" : $"mission-{campaign}1")}.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 3);
         key.AddChild(picture);
         void Shade() => picture.Modulate = key.IsHovered() || key.HasFocus() ? Colors.White : new Color(0.72f, 0.74f, 0.78f);

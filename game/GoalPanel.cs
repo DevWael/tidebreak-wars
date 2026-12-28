@@ -25,7 +25,6 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         (Panel, Said, Marked) = (null, "", false);
         if (now.Winner >= 0) return;
         if (now.Sight is { } sight) PaintMark(sight, 18);
-        PaintWatchers(now);
         if (now.Duty is not { } goal) return;
         if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
         var box = new Rect2(16, Top, WideBox, Bottom - Top);

@@ -3,17 +3,17 @@ using static TidebreakWars.Game.Look;
 
 namespace TidebreakWars.Game;
 
-// Guns that go by the weather: the ground that they can hit has a red edge. In a storm the edge is faint, because they see nothing.
-public sealed partial class GoalPanel
+/// <summary>Guns that go by the weather: the ground that they can hit has a red edge. In a storm the edge is faint, because they see nothing.</summary>
+public sealed partial class GunEdges(Hud hud) : HudPart(hud)
 {
     private const int Around = 72;
 
     /// <summary>How many guns are drawn, and how many of them see, for the self-test.</summary>
     public (int All, int See) Guns { get; private set; }
 
-    private void PaintWatchers(Snapshot now)
+    protected override void Paint(Snapshot now)
     {
-        Watcher[] all = now.Watchers;
+        Watcher[] all = now.Winner >= 0 ? [] : now.Watchers;
         Guns = (all.Length, all.Count(w => !w.Blind));
         foreach (Watcher gun in all)
         {
