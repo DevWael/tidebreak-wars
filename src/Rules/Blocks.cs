@@ -77,6 +77,25 @@ internal sealed class Blocks
     public int BlockAt(int x, int y) => (y >> Shift) * Wide + (x >> Shift);
     public static int Inside(int x, int y) => (y & Size - 1) << Shift | x & Size - 1;
 
+    /// <summary>How far each part is from a goal, as PathFinder.Measure has found it: its number and the row of the table.</summary>
+    public sealed record Distances(int Version, (int Part, int Left, int Last, int Slow)[] Rows);
+    // For ships, which are as quick at every tide: by the goal and the speed.
+    private readonly Dictionary<(int Goal, int Speed), Distances> _measured = [];
+
+    public Distances? Known(int goal, int speed)
+    {
+        lock (_measured) return _measured.TryGetValue((goal, speed), out Distances? known) && known.Version == Version ? known : null;
+    }
+
+    public void Keep(int goal, int speed, (int, int, int, int)[] rows)
+    {
+        lock (_measured)
+        {
+            if (_measured.Count >= 64) _measured.Clear();
+            _measured[(goal, speed)] = new Distances(Version, rows);
+        }
+    }
+
     /// <summary>Which parts of a lane hang together.</summary>
     /// <param name="Version">Of the blocks for which it is true.</param>
     /// <param name="Of">For each part the number of those that it belongs to.</param>

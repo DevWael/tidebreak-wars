@@ -257,6 +257,14 @@ public sealed partial class PathFinder
         if (_measured == null) { Array.Fill(_field, (int.MaxValue, 0, 0)); _measured = []; }
         foreach (int part in _measured) _field[part] = (int.MaxValue, 0, 0);
         _measured.Clear();
+        // A ship is as quick at every tide, so for the same goal nothing changes until somebody builds.
+        bool same = _task.Tread == Tread.Keel;
+        if (same && map.Blocks!.Known(goal, speed) is { } known)
+        {
+            foreach ((int part, int left, int last, int slow) in known.Rows) { _field[part] = (left, last, slow); _measured.Add(part); }
+            Opened += known.Rows.Length * Rough;
+            return;
+        }
         var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
         ReadOnlySpan<int> levels = [map.Clock.Level(tick), map.Clock.Level(tick + span), map.Clock.Level(tick + 2 * span), map.Clock.Level(tick + 3 * span)];
         ref var field = ref MemoryMarshal.GetArrayDataReference(_field);
@@ -285,6 +293,7 @@ public sealed partial class PathFinder
             }
         }
         Opened += looked * Rough;
+        if (same) map.Blocks!.Keep(goal, speed, [.. _measured.Select(part => (part, _field[part].Left, _field[part].Last, _field[part].Slow))]);
 
         // The best pace while it is on its way, or in the whole tide.
         int Slow(Blocks.Part of, in Map.Paces paces, ReadOnlySpan<int> levels)

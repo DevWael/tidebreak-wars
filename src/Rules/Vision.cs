@@ -161,12 +161,19 @@ public sealed class Vision(Sightlines land)
     /// <summary>How often an eye had to look again. For measuring.</summary>
     public long Looks { get; private set; }
 
-    public bool Sees(int x, int y) => Has(_seen, land.CellAt(x, y));
-    public bool Knows(int x, int y) => Has(_found, land.CellAt(x, y));
+    public bool Sees(int x, int y) => Has(_seen, x, y);
+    public bool Knows(int x, int y) => Has(_found, x, y);
     public bool SeesCell(int cell) => Has(_seen, cell);
     public bool KnowsCell(int cell) => Has(_found, cell);
     /// <summary>The tick at which this side last lost sight of a cell. Only useful for a cell it knows and does not see.</summary>
     public int LostSightAt(int cell) => _left[cell];
+
+    // The same as with Sightlines.CellAt, without going over the number of the cell.
+    private bool Has(ulong[] bits, int x, int y)
+    {
+        int cx = Math.Clamp(x / Sightlines.CellSize, 0, Wide - 1), cy = Math.Clamp(y / Sightlines.CellSize, 0, High - 1);
+        return (bits[cy * Words + (cx >> 6)] >> cx & 1) != 0;
+    }
 
     private bool Has(ulong[] bits, int cell) => (bits[cell / Wide * Words + cell % Wide / 64] >> cell % Wide % 64 & 1) != 0;
 
