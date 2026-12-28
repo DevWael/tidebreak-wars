@@ -93,6 +93,7 @@ public partial class Battle
         else if (LaunchOfVehicles(gun, from, to, team == Side)) { }
         else if (gun.Flight == Flight.Beam && gun.Arcs > 0) _effects.Beam(from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"), 2, SplitBeamLasts); // it stays a moment, so that one sees where it goes on
         else _effects.Shot(gun, from, to, team == Side ? new Color("8fd8ff") : new Color("ffb27a"));
+        _seaLife.Scare(from);
         string sound = _sounds.ShotOf(gun);
         _sounds.PlayAt(sound, from);
         // The rest of the volley follows one by one, as each of them is heard where it lands.
