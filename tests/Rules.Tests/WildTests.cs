@@ -37,7 +37,7 @@ public class WildTests
             {
                 Assert.InRange(one.From, 8 * 60 * Second, 20 * 60 * Second);
                 Assert.Equal(one.From - WildPlan.Told * Second, one.Told);
-                Assert.True(one.RocksUntil < one.Until);
+                Assert.True(one.DangerUntil < one.Until);
             }
             if (all.Length < 2) continue;
             Assert.True(all[0].Until < all[1].Told);

@@ -78,7 +78,12 @@ internal static class WildCheck
         }
         // From the arms at both sides: whether somebody gets across while the sea is high, and how far that is.
         WildPlace plan = WildPlan.Of(id)!.Places[place];
-        int[] ends = [.. plan.Streams.Skip(1).Select(s => land.CellAt(s[^1].X * 1000, s[^1].Z * 1000))];
+        long From(int[] p) => (long)(p[0] / 1000 - plan.Gift[0]) * (p[0] / 1000 - plan.Gift[0]) + (long)(p[1] / 1000 - plan.Gift[1]) * (p[1] / 1000 - plan.Gift[1]);
+        int[][] near = [.. land.Plan.Starts.Select(s => s.Land).OrderBy(From).Take(2)];
+        int high = land.Ground[land.CellAt(plan.Gift[0] * 1000, plan.Gift[1] * 1000)];
+        Console.WriteLine($"place {place + 1}: {one.Kind}, gold on {high / 1000.0:F1} m, {Math.Sqrt(From(near[0])):F0} and {Math.Sqrt(From(near[1])):F0} m from the two next start places; steps at most {worst:F0} ms, the last one {last:F0} ms");
+        if (one.Cells.Length == 0) return 0;
+        int[] ends = one.Kind == WildKind.Volcano ? [.. plan.Streams.Skip(1).Select(s => land.CellAt(s[^1].X * 1000, s[^1].Z * 1000))] : [.. near.Select(n => land.CellAt(n[0], n[1]))];
         (int was, int now) = (Dry(land, before, ends[0], ends[1]), Dry(land, land.Ground, ends[0], ends[1]));
         int low = one.Tops.Count(t => t + Map.WadeDepth <= Tide.FloodLevel);
         Console.WriteLine($"place {place + 1}: {one.Cells.Length} cells, the last after {one.When[^1] / 20} s; {one.Rocks.Length} rocks; steps of the lava at most {worst:F0} ms, the last one {last:F0} ms; from side to side on dry ground: before {was} m, after {now} m; cells that still drown: {low}; gold on {(land.NeverCloses(Mover.Land, match.Gold[^1].Cell) ? "dry" : "WET")} ground");

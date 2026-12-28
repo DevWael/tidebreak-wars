@@ -6,6 +6,9 @@ public sealed partial class Match
     private const int LavaEvery = 5;                // ticks between two steps of the lava
     private const int LavaAhead = 6 * Tide.TicksPerSecond; // so long before it arrives everybody who stands there with nothing to do steps aside
     private const int LavaBurns = 12;               // percent of the whole health in a second
+    private const int SlideHarms = 70;              // the same for a mountain that comes down
+    private const int WaveAfter = 4 * Tide.TicksPerSecond, WaveSpeed = 1100; // mm a tick
+    private const int WhirlEvery = 4, WhirlReach = 32_000, WhirlCore = 12_000, WhirlHarm = 30; // ticks, mm, and percent of the whole health in a second
     private const int LeavesBefore = 40 * Tide.TicksPerSecond; // units go out of the danger so long before it begins
     private const int RockReach = 9000, RockCore = 3500, RockHarm = 260; // mm and hit points
     private const int WildMargin = 9000;            // mm between the danger and where they go
@@ -23,7 +26,7 @@ public sealed partial class Match
 
     private void SetWild(WildClock wild)
     {
-        (Wild, _poured, _rocks, _gifts) = (wild, new int[wild.All.Length], new int[wild.All.Length], [.. wild.All.Select(_ => -1)]);
+        (Wild, World.Wild, _poured, _rocks, _gifts) = (wild, wild, new int[wild.All.Length], new int[wild.All.Length], [.. wild.All.Select(_ => -1)]);
         if (Gold.Length == 0) return;
         // The gold of the new ground is there from the start, asleep: nobody sees it, wants it or counts on it.
         int before = Gold.Length;
@@ -50,12 +53,18 @@ public sealed partial class Match
             if (tick < one.Told || tick > one.Until) continue;
             if (tick == one.Told) Tell(EventKind.LandStirs, n, one.Place, one.X, one.Y);
             if (tick % Tide.TicksPerSecond == 0 && tick >= one.From - LeavesBefore) Reveal(n, one);
-            if (tick % CareEvery == 0 && tick >= one.From - LeavesBefore && tick < one.RocksUntil) LeaveDanger(one);
+            if (tick % CareEvery == 0 && tick >= one.From - LeavesBefore && tick < one.DangerUntil) LeaveDanger(one);
             if (tick == one.Until) { Settle(n); continue; }
             if (tick < one.From) continue;
             if (tick == one.From) Tell(EventKind.LandWakes, n, one.Place, one.X, one.Y);
             for (; _rocks[n] < one.Rocks.Length && one.Rocks[_rocks[n]].Tick <= tick; _rocks[n]++) FallRock(n, one.Rocks[_rocks[n]]);
-            if (tick % LavaEvery == 0) Flow(n);
+            switch (one.Kind)
+            {
+                case WildKind.Volcano: if (tick % LavaEvery == 0) Flow(n, LavaBurns); break;
+                case WildKind.Slide: Flow(n, SlideHarms); Surge(one); break;
+                case WildKind.Whirl: if (tick % WhirlEvery == 0 && tick < one.DangerUntil) Whirl(one); break;
+                case WildKind.Sand: break; // World.Sky.cs
+            }
         }
     }
 
@@ -65,11 +74,11 @@ public sealed partial class Match
         foreach (TeamView view in World.Views)
         {
             view.Light(World.X.Length + 9000 + number * 20, one.X, one.Y, TeamView.FromAbove, one.Reach, World.Tick + Tide.TicksPerSecond + 1);
-            for (int n = 0; n < one.Line.Length; n += 4) view.Light(World.X.Length + 9001 + number * 20 + n / 4, one.Line[n], one.Line[n + 1], TeamView.FromAbove, WildPlan.Beside * 1000, World.Tick + Tide.TicksPerSecond + 1);
+            for (int n = 0; n < one.Line.Length; n += 4) view.Light(World.X.Length + 9001 + number * 20 + n / 4, one.Line[n], one.Line[n + 1], TeamView.FromAbove, one.Beside, World.Tick + Tide.TicksPerSecond + 1);
         }
     }
 
-    private void Flow(int number)
+    private void Flow(int number, int harm)
     {
         Upheaval one = Wild.All[number];
         int since = World.Tick - one.From, from = _poured[number], to = from;
@@ -87,12 +96,53 @@ public sealed partial class Match
             if (!World.Alive[i] || World.Kind[i] == Mover.Air || World.IsAboard(i) || World.IsLifted(i)) continue;
             int cell = World.CellOf(i);
             bool stands = World.Kind[i] == Mover.Fixed ? Map.Under(World.TypeOf(i), cell).Any(hot.Contains) : hot.Contains(cell);
-            if (stands) World.Harm(i, World.TypeOf(i).Health * (long)LavaBurns);
+            if (stands) World.Harm(i, World.TypeOf(i).Health * (long)harm);
             // Nobody stands and waits for it, whoever leads him.
             if (World.Alive[i] && World.Kind[i] != Mover.Fixed && (stands || soon.Contains(cell)) && World.Order[i] == OrderKind.None && !World.IsMoving(i) && WayOutOf(i, one, 2000) is >= 0 and var way)
                 World.Give(new Command(World.Player[i], OrderKind.Move, way, -1, [World.IdOf(i)]));
         }
         World.HurtWallsOn(hot);
+    }
+
+    /// <summary>How far the wave of a slide has run, in mm: it begins when the first rock is in the water.</summary>
+    public static int WaveRun(Upheaval one, int tick) => (tick - one.From - WaveAfter) * WaveSpeed;
+    /// <summary>How high it stands above the sea when it has run so far.</summary>
+    public static int WaveHigh(Upheaval one, int run) => run >= one.Reach ? 0 : 1200 + 3200 * (one.Reach - run) / one.Reach;
+
+    /// <summary>A round wave runs away from where the mountain fell in. It meets everybody once who stands lower than its top, unless higher ground is between.</summary>
+    private void Surge(Upheaval one)
+    {
+        int run = WaveRun(one, World.Tick), top = World.Map.Clock.Level(World.Tick) + WaveHigh(one, run);
+        if (run <= 0 || run > one.Reach) return;
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] == Mover.Air || World.IsAboard(i) || World.IsLifted(i)) continue;
+            int far = World.DistanceTo(i, one.X, one.Y);
+            if (far > run || far <= run - WaveSpeed || Map.Floor[World.CellOf(i)] > top || Shielded(World.X[i], World.Y[i], far)) continue;
+            int percent = World.Kind[i] switch { Mover.Ship => 30, Mover.Hover => 40, Mover.Fixed => 15, _ => 60 };
+            World.Harm(i, World.TypeOf(i).Health * (long)percent * WaveHigh(one, run) / WaveHigh(one, 0));
+        }
+
+        bool Shielded(int x, int y, int far)
+        {
+            for (int at = 8000; at < far - 4000; at += 8000)
+                if (Map.Ground[Map.CellAt(one.X + (int)((long)(x - one.X) * at / far), one.Y + (int)((long)(y - one.Y) * at / far))] > top + 400) return true;
+            return false;
+        }
+    }
+
+    /// <summary>A few times in a second it tears at everything near its foot, and at aircraft further away.</summary>
+    private void Whirl(Upheaval one)
+    {
+        (int x, int y) = one.At(World.Tick);
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.IsAboard(i)) continue;
+            int far = World.DistanceTo(i, x, y), reach = World.Kind[i] == Mover.Air ? WhirlReach * 3 / 2 : WhirlReach;
+            if (far >= reach) continue;
+            int percent = (far < WhirlCore ? WhirlHarm : WhirlHarm * (reach - far) / (reach - WhirlCore)) / (World.Kind[i] == Mover.Fixed ? 4 : 1);
+            World.Harm(i, World.TypeOf(i).Health * (long)percent * WhirlEvery / Tide.TicksPerSecond);
+        }
     }
 
     /// <summary>One rock hits the ground.</summary>
@@ -116,7 +166,7 @@ public sealed partial class Match
             if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsAboard(i) || one.FromDanger(World.X[i], World.Y[i]) >= 0) continue;
             if (Setup.Players[World.Player[i]].Computer == null)
             {
-                if (World.MayStepOut(i) && !IsHauling(i) && WayOutOf(i, one, WildMargin) is >= 0 and var out1) World.StepOut(i, out1, one.RocksUntil + CareEvery);
+                if (World.MayStepOut(i) && !IsHauling(i) && WayOutOf(i, one, WildMargin) is >= 0 and var out1) World.StepOut(i, out1, one.DangerUntil + CareEvery);
                 continue;
             }
             if (World.GoalOf(i) is >= 0 and var goal && World.IsMoving(i) && one.FromDanger(Map.CentreX(goal), Map.CentreY(goal)) >= 0) continue; // it is on its way through
@@ -133,7 +183,7 @@ public sealed partial class Match
     private void Settle(int number)
     {
         Upheaval one = Wild.All[number];
-        Map.Harden(one.Cells, one.Tops);
+        if (one.Cells.Length > 0) Map.Harden(one.Cells, one.Tops);
         if (_gifts[number] is >= 0 and var gift)
         {
             GoldField field = Gold[gift];

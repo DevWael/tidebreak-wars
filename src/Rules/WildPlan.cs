@@ -1,9 +1,9 @@
 namespace TidebreakWars.Rules;
 
 /// <summary>What the land of a map does once or twice in a match.</summary>
-public enum WildKind : byte { Volcano }
+public enum WildKind : byte { Volcano, Slide, Whirl, Sand }
 
-/// <summary>A point of a stream of lava.</summary>
+/// <summary>A point of a stream of lava or of falling rock, or of the way of a whirlwind.</summary>
 /// <param name="X">In m, like all numbers here but Second.</param>
 /// <param name="Half">Half of its width, without the slope at its side.</param>
 /// <param name="Top">How high the lava stands above low water, in cm. Below the ground there is none.</param>
@@ -22,12 +22,55 @@ public sealed record WildPlace(int[] Peak, int Reach, Bend[][] Streams, int Shor
 /// <summary>What each map can do, and where. docs/wild.md says why there.</summary>
 public sealed record WildPlan(WildKind Kind, WildPlace[] Places)
 {
-    /// <summary>How long everybody knows it before it begins, how long rocks fall, and when all is over, in seconds.</summary>
-    public const int Told = 75, Rocks = 130, Lasts = 230;
-    /// <summary>How far beside a stream it is dangerous, in m.</summary>
-    public const int Beside = 58;
+    /// <summary>How long everybody knows it before it begins, in seconds.</summary>
+    public const int Told = 75;
+    /// <summary>How long it is dangerous after it has begun, and when all is over, in seconds.</summary>
+    public (int Danger, int Lasts) Pace => Kind switch { WildKind.Volcano => (130, 230), WildKind.Slide => (22, 45), WildKind.Whirl => (96, 100), _ => (0, 145) };
+    /// <summary>How far beside a stream or a way it is dangerous, in m.</summary>
+    public int Beside => Kind == WildKind.Whirl ? 46 : 58;
 
-    public static WildPlan? Of(string map) => map switch { "ember" => _ember, _ => null };
+    public static WildPlan? Of(string map) => map switch { "ember" => _ember, "fjords" => _fjords, "coral" => _coral, "salt-coast" => _salt, _ => null };
+
+    // The side of a mountain breaks off and fills a sound between two neighbours. What was a way for ships is one for tanks then,
+    // and it stays dry when the sea rises and the ice is gone.
+    private static readonly WildPlan _fjords = new(WildKind.Slide,
+    [
+        new WildPlace([620, 484], 160,
+        [
+            [new(680, 497, 10, 1350, 0), new(664, 490, 17, 900, 2), new(640, 484, 21, 620, 4), new(600, 480, 21, 540, 7), new(560, 478, 18, 530, 9), new(538, 480, 13, 480, 11)],
+            [new(606, 484, 18, 560, 6), new(604, 522, 15, 500, 10)],
+        ], 2, [604, 518], [1, 0]),
+        new WildPlace([420, 690], 160,
+        [
+            [new(436, 776, 11, 2050, 0), new(430, 748, 17, 1150, 2), new(424, 710, 22, 660, 4), new(415, 660, 23, 560, 7), new(408, 615, 21, 530, 9), new(401, 578, 14, 490, 11)],
+            [new(416, 670, 20, 570, 7), new(458, 662, 16, 500, 11)],
+        ], 2, [455, 662], [1, 0]),
+        new WildPlace([1511, 950], 160,
+        [
+            [new(1500, 834, 14, 2150, 0), new(1503, 862, 18, 1450, 1), new(1506, 896, 22, 880, 3), new(1511, 940, 26, 660, 5), new(1514, 980, 24, 590, 7), new(1518, 1012, 15, 600, 9)],
+            [new(1512, 952, 20, 620, 6), new(1556, 950, 17, 520, 10)],
+        ], 2, [1552, 951], [1, 0]),
+    ]);
+
+    // Each whirlwind is born over deep water inside the ring of islands and goes out between two neighbours. It dies on the
+    // reef between them, and what it has torn out of the bottom lies there.
+    private static readonly WildPlan _coral = new(WildKind.Whirl,
+    [
+        new WildPlace([820, 640], 46, [[new(820, 640, 12, 0, 0), new(800, 740, 12, 0, 18), new(700, 810, 12, 0, 40), new(620, 880, 12, 0, 59), new(540, 945, 12, 0, 78), new(500, 930, 12, 0, 92)]], 5, [500, 930], [1, 0]),
+        new WildPlace([1120, 660], 46, [[new(1120, 660, 12, 0, 0), new(1040, 725, 12, 0, 19), new(900, 700, 12, 0, 45), new(850, 610, 12, 0, 64), new(890, 510, 12, 0, 80), new(950, 450, 12, 0, 92)]], 5, [950, 450], [1, 0]),
+        new WildPlace([1390, 1080], 46, [[new(1390, 1080, 12, 0, 0), new(1340, 990, 12, 0, 19), new(1390, 890, 12, 0, 42), new(1460, 905, 12, 0, 60), new(1530, 830, 12, 0, 88)]], 4, [1530, 830], [1, 0]),
+        new WildPlace([880, 1260], 46, [[new(880, 1260, 12, 0, 0), new(960, 1310, 12, 0, 18), new(1030, 1290, 12, 0, 34), new(1050, 1390, 12, 0, 56), new(1090, 1500, 12, 0, 86)]], 4, [1090, 1500], [1, 0]),
+    ]);
+
+    // A wall of sand goes over the whole land. The two bends say from where to where its front goes. It harms nobody, and where
+    // it goes away the wind has dug out old gold between two neighbours.
+    private static readonly WildPlan _salt = new(WildKind.Sand,
+    [
+        new WildPlace([620, 1180], 0, [[new(-60, 960, 0, 0, 0), new(1980, 960, 0, 0, 80)]], 0, [620, 1180], [1, 0]),
+        new WildPlace([1230, 480], 0, [[new(960, 1980, 0, 0, 0), new(960, -60, 0, 0, 80)]], 0, [1230, 480], [0, -1]),
+        new WildPlace([1651, 1152], 0, [[new(960, 1980, 0, 0, 0), new(960, -60, 0, 0, 80)]], 0, [1651, 1152], [0, -1]),
+        new WildPlace([717, 1434], 0, [[new(-60, 960, 0, 0, 0), new(1980, 960, 0, 0, 80)]], 0, [717, 1434], [1, 0]),
+    ]);
 
     // Each stream runs down the back of a ridge that nobody can climb, over the beach and into the sea. At the foot two arms
     // reach the high ground of both neighbours. So the ridge that parted them has a way around it that no tide closes.

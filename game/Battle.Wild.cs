@@ -29,11 +29,11 @@ public partial class Battle
         _sounds.Mountain(_wild.Loud);
         // Birds fly up and people run home, first near the mountain and then further away.
         float now = tick / Tide.TicksPerSecond;
-        if (Upheaval is not { } one || now - _stirred < 4 || tick < one.Told + 6 * Tide.TicksPerSecond || tick > one.RocksUntil) return;
+        if (Upheaval is not { } one || now - _stirred < 4 || tick < one.Told + 6 * Tide.TicksPerSecond || tick > one.DangerUntil) return;
         _stirred = now;
         float part = Mathf.Clamp((tick - one.Told) / (one.From - one.Told), 0, 1);
         _life?.Frighten(new Vector3(one.X / 1000f, 0, one.Y / 1000f), one.Reach / 1000f * (0.7f + 1.9f * part), now);
-        if (tick > one.From) for (int n = 0; n < one.Line.Length; n += 2) _life?.Frighten(new Vector3(one.Line[n] / 1000f, 0, one.Line[n + 1] / 1000f), WildPlan.Beside * 1.6f, now);
+        if (tick > one.From) for (int n = 0; n < one.Line.Length; n += 2) _life?.Frighten(new Vector3(one.Line[n] / 1000f, 0, one.Line[n + 1] / 1000f), one.Beside * 0.0016f, now);
     }
 
     private void ReactToWild(Event happened, Vector3 place)
