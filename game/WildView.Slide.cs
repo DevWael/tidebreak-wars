@@ -98,6 +98,7 @@ public sealed partial class WildView
     /// <summary>Each stone rolls and jumps down to where it will lie.</summary>
     private static void Roll(Seen seen, SlideLook look, float since)
     {
+        float lasts = seen.Until - seen.From;
         look.Stones.VisibleInstanceCount = since > 0 ? look.Rests.Length : 0;
         if (since <= 0) return;
         for (int n = 0; n < look.Rests.Length; n++)
@@ -107,6 +108,8 @@ public sealed partial class WildView
             Vector3 front = AlongSlide(seen, part * when), at = front.Lerp(to, Mathf.SmoothStep(0.35f, 1, part));
             float hop = Math.Abs(Mathf.Sin(part * (5 + 7 * seed) * Mathf.Pi)) * (3.5f + 5 * seed) * (1 - part);
             at.Y += hop + size * 0.25f;
+            // Where tanks will drive the large ones sink in when the ground settles: nobody drives through a rock.
+            if (to.Y < 9.5f) at.Y -= Mathf.SmoothStep(lasts - 12, lasts, since) * size * 4.5f;
             float turn = part * (14 + 20 * seed) + seed * 9;
             var basis = new Basis(new Vector3(Mathf.Sin(seed * 40), 0.3f, Mathf.Cos(seed * 40)).Normalized(), turn).Scaled(Vector3.One * size * (since <= 0 ? 0 : 1));
             look.Stones.SetInstanceTransform(n, new Transform3D(basis, at));

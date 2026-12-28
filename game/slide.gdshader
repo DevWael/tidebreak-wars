@@ -43,12 +43,12 @@ vec4 blocks(vec2 at) {
 void fragment() {
 	vec2 fog = fog_at(place.xz);
 	if (since < 0.0 || fog.x < 0.5) discard;
-	vec2 at = place.xz - UV * 30.0 * (1.0 - exp(-since / 1.3)); // it comes in and stops
+	vec2 at = place.xz - UV * 7.0 * (1.0 - exp(-since / 1.3)); // it comes in and stops
 	float lump = texture(paper_map, at / 19.0).r, broad = texture(paper_map, at / 53.0).r, grain = texture(paper_map, at / 2.3).r;
 	vec4 large = blocks(at / 5.2 + lump), middle = blocks(at / 2.3 + 7.0), small = blocks(at / 1.05 + 19.0);
 	float has_large = step(0.62, large.w), has_middle = step(0.40, middle.w);
 	vec4 one = mix(mix(small, middle, has_middle), large, has_large);
-	float gap = smoothstep(0.02, 0.22, one.x), tone = luck(vec2(one.w, 2.3));
+	float gap = smoothstep(-0.02, 0.13, one.x), tone = luck(vec2(one.w, 2.3));
 	vec3 stone = mix(vec3(0.085, 0.078, 0.074), vec3(0.235, 0.218, 0.205), tone);
 	stone = mix(stone, vec3(0.20, 0.135, 0.095), 0.55 * smoothstep(0.62, 0.86, luck(vec2(one.w, 5.1))));       // rust on some
 	stone *= 0.72 + 0.56 * grain;

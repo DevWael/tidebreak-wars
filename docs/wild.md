@@ -9,7 +9,7 @@ Once or twice in a match the land itself does something great. Everybody is told
 | **Coral Isles** | **A whirlwind.** The sea begins to turn. Then it stands there, 90 m high, and goes its way between the islands for a minute and a half | Gold from the bottom, on the reef between two neighbours |
 | **Salt Coast** | **A wall of sand** goes over the whole land. It harms nobody. For half a minute who is in it sees 45% as far, and aircraft do 35% of their damage | Old gold that the wind has dug out between two neighbours |
 
-![The volcano wakes](../design/shots/wild-volcano-2-wakes.jpg) ![Lava runs into the sea](../design/shots/wild-volcano-3-sea.jpg) ![The new ground](../design/shots/wild-volcano-4-new-ground.jpg) ![A mountain falls](../design/shots/wild-rockfall.jpg) ![The new way](../design/shots/wild-rockfall-after.jpg) ![A whirlwind](../design/shots/wild-whirlwind.jpg) ![A wall of sand](../design/shots/wild-sand.jpg)
+![First signs](../design/shots/wild-volcano-1-smoke.jpg) ![The volcano wakes](../design/shots/wild-volcano-2-wakes.jpg) ![Lava runs into the sea](../design/shots/wild-volcano-3-sea.jpg) ![The new ground](../design/shots/wild-volcano-4-new-ground.jpg) ![A mountain falls](../design/shots/wild-rockfall.jpg) ![The new way](../design/shots/wild-rockfall-after.jpg) ![A whirlwind](../design/shots/wild-whirlwind.jpg) ![A wall of sand](../design/shots/wild-sand.jpg)
 
 Amber Estuary, Great Delta and Storm Coast have none yet: four great ones are better than seven small ones.
 
