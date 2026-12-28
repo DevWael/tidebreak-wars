@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // Buildings. UV2.x: 0 what stands still, 1 the turret, door or gantry, 2 the barrel, 3 the dish. UV2.y: 1 on team paint.
@@ -23,6 +24,7 @@ varying flat float burnt;
 varying flat float hurt; // how much of its health is gone, above a quarter
 varying flat float asleep; // the sea or a lack of power has stopped it
 varying flat float unlit; // no light in its windows at night
+varying flat float power; // how strong its own light is: a great weapon charges, is ready, or strikes
 varying flat float sight;
 varying flat float mist;
 varying float paint;
@@ -32,7 +34,10 @@ vec2 turned(vec2 v, float angle) {
 	return vec2(c * v.x + s * v.y, c * v.y - s * v.x);
 }
 
+varying flat float under_cloud;
+
 void vertex() {
+	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
 	team = COLOR.rgb;
@@ -40,9 +45,10 @@ void vertex() {
 	country = country_of(COLOR.a);
 	body = VERTEX;
 	facing = NORMAL;
-	asleep = floor(INSTANCE_CUSTOM.a);
-	unlit = min(asleep, 1.0);
-	if (asleep > 1.5) asleep = 0.0; // 2: it works, but its lamps are out
+	float state = floor(INSTANCE_CUSTOM.a); // 1 asleep, 2 it works, but its lamps are out, 3 a great weapon that charges, 4 ready, 5 at work
+	asleep = state == 1.0 ? 1.0 : 0.0;
+	unlit = state == 1.0 || state == 2.0 ? 1.0 : 0.0;
+	power = state < 2.5 ? 1.0 : state < 3.5 ? 0.50 : state < 4.5 ? 1.15 : 1.75 + 0.55 * sin(TIME * 11.0);
 	hurt = fract(INSTANCE_CUSTOM.a);
 	burnt = max(0.0, hurt - 0.3) / 0.7; // before it burns it cracks
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
@@ -76,6 +82,7 @@ void vertex() {
 
 void fragment() {
 	vec4 colour = texture(colour_map, UV);
+	float glow = colour.a * power;
 	vec4 detail = texture(detail_map, UV);
 	float bright = dot(colour.rgb, vec3(0.3, 0.6, 0.1));
 	float pale = smoothstep(mix(0.16, 0.045, fine), mix(0.34, 0.075, fine), min(min(colour.r, colour.g), colour.b)); // paint and concrete, not rubber, glass or steel
@@ -111,14 +118,14 @@ void fragment() {
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.7 * trim) * (1.0 - burnt) * 0.72);
-	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
+	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
-	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * colour.a * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * glow * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	EMISSION += vec3(0.9, 0.17, 0.015) * glows * sight;
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 	if (night.x > 0.0) {
@@ -127,7 +134,7 @@ void fragment() {
 		// The light of the sky on the walls goes with the day, and lamps take its place.
 		EMISSION -= remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) * 0.62 * night.x;
 		EMISSION += painted * (lamps(at.xz) * 0.42 + night.x * mix(vec3(0.05, 0.06, 0.08), vec3(0.30), trim)) * mix(0.15, 1.0, sight);
-		EMISSION += colour.rgb * colour.a * 2.6 * night.x * works;
+		EMISSION += colour.rgb * glow * 2.6 * night.x * works;
 		// Warm windows in rows, some of them dark. Fine models have windows of their own, which glow.
 		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
 		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim) * (1.0 - fine);

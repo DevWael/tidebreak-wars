@@ -92,7 +92,7 @@ public sealed partial class World
     /// <summary>Somebody builds where a unit stands: it steps out, whatever it was told to do here. An order to go somewhere it keeps.</summary>
     private void MakeRoom(int i)
     {
-        if (IsMoving(i) || _queued[i] || IsGiant(i)) return; // a giant stands above it
+        if (IsMoving(i) || _queued[i] || IsGiant(i) || _searching[Team[i]].Unit == IdOf(i)) return; // also while its way is just being looked for
         Unlock(i);
         if (Order[i] is OrderKind.ForceFire or OrderKind.Attack) Halt(i);
         _guard[i] = -1;

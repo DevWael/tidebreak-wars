@@ -83,7 +83,42 @@ Coral Isles loads like the others. On December 27, 2026, on another cloud machin
 
 **What a day of new things cost** (December 27, 2026, without a picture, both versions on one machine, in turns, three times each): Salt Coast took 5.9 s with the version of December 26 and 7.3 s with that of the evening after, Great Delta 7.0 to 7.6 s and 8.6 to 8.9 s. The rest of the difference to the table is the machine. The 1.4 s are spread over the rules, the battle and what is drawn; no single part stands out.
 
-The computers of a race measure the way from everywhere to every vent (`Roads`), some 90 times on a map for eight. A list for each distance does that many times faster than a sorted queue, with the same result. The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
+### From START to the first picture
+
+December 28, 2026, in the cloud: four processors, no graphics card, an optimised build, both versions in turn on the same machine. "World" is from START to the moment when the world of the match stands, before the first picture. How it works and how to measure it: [quick.md](quick.md).
+
+| What | World, before | Now | Memory of the program, most, before | Now |
+| --- | --- | --- | --- | --- |
+| The first match of the program, Salt Coast, chosen 7 s before START | 7.7 s | 3.4 s | 3.5 GB | 3.1 GB |
+| After it another map, Great Delta, chosen 7 s before | 5.3 s | 1.8 s | 4.1 GB | 3.7 GB |
+| The same, chosen at the moment of START | 5.3 s | 3.1 s | | |
+| The same map again | 4.2 s | 1.2 s | | |
+
+With the giants, the destruction and all new models that came in after it, measured once more: Salt Coast 3.4 s, Great Delta 1.7 s, the same again 1.2 s, and Amber Estuary, the newest map for eight, 1.5 s.
+
+Before, nothing of the rules was prepared in the menu, so there it made no difference when the map was chosen. The memory is that of the programs with all their matches in the row, software graphics included. Each number is from one run.
+
+Where the time was, and what became of it:
+
+| Step | Before | Now |
+| --- | --- | --- |
+| Working out the land of Great Delta for the rules, alone | 2.1 s for every match | 0.5 s once, in the menu, and 0.05 s for a copy. 1.2 s of it were the bridges: each asked every cell of the map whether it lies under it |
+| The same for Salt Coast | 1.6 s | 1.0 to 1.2 s once, and 0.05 s for a copy |
+| Models of units and buildings, the first time | 1.0 s | 0.15 s, and the rest while the menu is open |
+| Triangles and pictures of the ground | 0.5 to 0.8 s | 0.25 s, the same map again 0.02 s |
+| The rest of the world: minimap, fog, panels | 1.1 s | 0.2 s for another map, 0.8 s in the first match |
+
+All maps, both kinds of match and three speeds of the sea, 78 in all, have the same land in every field as before, and those that were played (52) the same fingerprint after 300 ticks.
+
+The computers of a race measure the way from everywhere to every vent (`Roads`), some 60 times on a map for eight. They put the cells into lists by distance, which is many times faster than a sorted queue, with the same result. A list now holds all distances of one shortest step (2 m) and not of one millimetre, what a step costs and where it is allowed is worked out once for all vents, and the vents are measured side by side. The distances are the same on all maps that were compared (10 maps, two speeds of the sea):
+
+| Ways to all vents, alone, best of three | Before | Now |
+| --- | --- | --- |
+| Salt Coast | 2.5 s | 0.4 to 0.7 s |
+| Great Delta | 2.5 s | 0.6 to 0.7 s |
+| Practice for eight | 4.4 s | 0.8 s |
+
+The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
 
 The rules on this map (December 25, 2026, one processor):
 
@@ -98,14 +133,41 @@ The rules on this map (December 25, 2026, one processor):
 
 **The computers** note once for each round of thinking which enemies they know (`Builder.LookAround`), and on a map for many they do not all think in the same tick. Eight of them on Medium, 20 minutes with bases: 0.7 ms a tick on average, 99% below 2.9 ms, the worst 59 ms (before: 1.2, 17.6 and 154 ms). Since computers finish what they begin, on Salt Coast, both measured on one slower machine: 0.53 ms on average (before 0.72), 99% below 2.0 ms (before 2.3), and the worst as before, 88 to 95 ms.
 
+## The full test
+
+`tools/test_all.sh`, December 28, 2026, in the cloud, four processors, 16 GB of which one group of programs may take 14. How it works now: [quick.md](quick.md#the-full-test).
+
+| What | Before | Now |
+| --- | --- | --- |
+| All of it | 67 minutes | 25.5 minutes |
+| The rules | 14.5 minutes, alone on the machine | 14 minutes beside other parts, 10.5 alone |
+| The three language parts | 26 minutes, two at a time | 5.5 to 7.5 minutes each, beside the rules |
+
+The time before is the sum of two runs on the same machine: the first ended after 6 of 13 groups, and the second did the others.
+
+| Step | Measured | Before | Now |
+| --- | --- | --- | --- |
+| Draw one picture in a hundred, and one tick of the rules for each | Part `orders`, and the longest of the others, `saves`, each beside three or four more | 71 s and 254 s | 19 s and 94 s |
+| Names of the keys asked once for a language, and not for every text | The end of each language | 37 s | 0.4 s |
+| Photographs packed quickly | Each | 0.3 s | 0.06 s |
+| Lands of the maps kept for the tests of the rules, the ways to the vents, a smaller nursery for the collector | 114 tests of the rules on large maps | 3 min 23 s | 2 min 35 s |
+| The game built with optimisation, as players get it (not yet in the 25.5 minutes above) | Work of six parts of the self-test | 361 s | 274 s |
+| A queue instead of groups | Nobody waits for the slowest of a group any more | | |
+
+**Why a language part took 5.4 GB.** Nothing leaks: after each language it comes back to the same. It plays on four maps in turn and opens 82 pages. At its most there were 1.5 GB of the C# program, two thirds of that already free but not given back, 1.1 GB of textures, which lie in the memory of the program only because there is no graphics card, 0.6 GB of the engine and 0.2 GB of triangles. Parts of the test now make the collector give memory back sooner (`DOTNET_GCConserveMemory`): 3.6 to 3.8 GB.
+
+**What did not help:** a hard limit of 3 GB for the rules, with which nine tests had no memory left.
+
+**What is left** is work: about 39 minutes of one processor for the rules, 20 for the languages, 32 for all other parts. The processors are busy nearly all the time, so another arrangement would gain little. In the rules it is real matches, spread over many tests; the search for ways is the largest single piece, about a sixth.
+
 ## The budget
 
 `godot --headless --path game -- --budget` counts what the graphics card is asked for and fails when it is too much. It takes 20 seconds, needs no graphics card, and is part of `tools/selftest.sh`. The limits are in `game/Budget.cs`.
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 41 | Put two pictures into the channels of one, or look only where it can be seen |
-| The same for the sea | 32 | 24 | |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 44 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 30 | |
 | Units and buildings | 9 | 5 | |
 | Any other shader | 12 | | |
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
@@ -119,7 +181,52 @@ The rules on this map (December 25, 2026, one processor):
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 
+**Life in the world** (December 28, 2026, [life.md](life.md)), Storm Coast with bases after 4.5 minutes from the normal height, over two villages: 2,013,530 triangles in 2,026 calls with it and 1,985,618 in 1,954 without it, shadows included. That is 1.4% and 3.7% more. The rules pay nothing. Where nobody is in view it takes 0.13 to 0.22 ms for a picture (Amber Estuary and Great Delta, no graphics card, two at once). The plan of a map takes 1.0 to 2.2 s once, beside the loading (four at once). A model of a living thing may have 1,800 triangles from near and 420 from far; the budget counts them. Not measured on a real graphics card yet. A later look at the same map after 4.2 minutes, without bases, with boats leaving at Flood and a village that hides: 409,977 triangles in 1,892 calls with it and 399,415 in 1,859 without it. In a match with bases of about seven minutes, with nobody in view, it took 0.1 to 0.5 ms. The first picture of a match costs some tens of ms once, for models and places. Not measured on a real graphics card.
+
 Smoke of chimneys only comes while fewer than a third of the 1,400 puffs are in use, so it takes nothing away from a battle.
+
+## The sea and the sky
+
+Counted and measured on December 28, 2026, before and after the work of [sea-sky.md](sea-sky.md). There was no graphics card: the times are those of a software renderer (four processors, 960 x 540, Wadden Sea with bases). They only say how the two versions relate, and nobody has measured this on a Mac yet.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Looks for a point of the ground, every branch taken | 41 | 44 |
+| Looks for a point of the sea, every branch taken | 24 | 30 |
+| A picture at high water, 205 m, much sea | 2.56 s | 2.59 s (+1%) |
+| A picture at high water, 150 m, nearly only sea | 1.87 s | 1.85 s (-1%) |
+| A picture at low water, 205 m, much wet ground | 2.00 s | 2.01 s (0%) |
+| Storm Coast in calm weather, 180 m, half sea | 2.20 s | 2.20 s (0%) |
+| The same in a storm | 2.31 s | 2.34 and 2.44 s (+2% and +6%) |
+| Triangles in those three pictures | 756,000, 445,000, 846,000 | 788,000, 480,000, 829,000 |
+| Drawings in them | 1,599, 1,510, 1,611 | 1,618, 1,525, 1,620 |
+| Working out the swell of a map, beside the loading | | about 0.8 s on Coral Isles and Great Delta, in a Debug build |
+
+"Before" is the version from which this work began, "now" also has what other work brought in on the same day. Each number is the middle of 8 pictures, so 1% more or less says nothing; those of the storm are the middle of 20 and still differ by 4% from run to run. A storm costs 7 to 11% more than calm weather, before it was 5%: the sea looks once more, for the shreds of foam.
+
+- **Saved for it:** the ground under more than 3.3 m of water is not worked out any more. One look finds that out instead of up to 44. The sea is opaque there.
+- **Cheap at a distance:** the small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, torn foam only in a storm. Gulls are only moved near the view.
+- **Layers over each other:** the spray and the rings of those who wade are small pieces, each group one drawing (the spray one for each 256 m). Pieces of spray whose crest is not there have no size.
+- **The setting Water on Simple** leaves out the rills, the lace, the clouds in the water and all their shadows. The setting Effects thins out the spray.
+- The rules did not change, so the time of a tick is the same.
+
+## Shots and hits
+
+December 28, 2026: the battle of the speed test, 300 units on Wadden Sea, 24 seconds long, without a picture (`--headless`), both versions in turns, two times each, with the final look. "Layers" is how often all that is transparent would cover the whole picture if it were all in view.
+
+| | Before | After |
+| --- | --- | --- |
+| Lists for the graphics card | 1 | 2, one drawing each |
+| Puffs, streaks and rings alive | 602 to 883 | 597 to 1,052 |
+| Most of them | 1,400; what came later was left out | 4,800; the oldest makes place |
+| Layers over the picture | 0.10 to 0.15, 0.12 to 0.13 on average | 0.11 to 0.20, 0.14 to 0.15 on average |
+| A whole picture of the game, without the graphics card | 3.9 to 4.1 ms on average | 3.7 ms on average |
+| Who moves them | the game, each one in each picture | the graphics card. The game writes each one once |
+| Looks of the shader into pictures | 2 for one point | 1 for one point in each way through it; the budget counts 5 of 12 with all ways |
+
+400 hits of heavy rockets in one moment cost 6 to 8 ms, once. What nobody sees is not drawn, so battles elsewhere cost nothing here. **Not measured:** the time of a real graphics card.
+
+`--speedtest --heavy --headless` with `--fixed-fps 30` measures it again in 15 seconds.
 
 ## Large armies
 

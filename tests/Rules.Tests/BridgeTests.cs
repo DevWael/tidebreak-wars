@@ -151,4 +151,26 @@ public class BridgeTests
         _world.HurtBridge(1, 100); // nothing is left to break
         Assert.Equal(0, _world.Bridges[1]);
     }
+
+    /// <summary>
+    /// Found by the hunt: match 454 of kind=giants. When a bridge fell, the map was measured with the buildings on it. The inside of each factory was a piece of ground
+    /// of its own from then on, so every new unit stayed inside and followed no order.
+    /// </summary>
+    [Fact]
+    public void New_units_come_out_of_the_factory_after_a_bridge_has_fallen()
+    {
+        var world = new World(1, 20, WorldSettings.WithBases, map: new Map("Nile Delta"));
+        Map map = world.Map;
+        int hangar = world.Types.Find("war-hangar"), home = map.Home(0, Mover.Land);
+        int factory = world.Add(hangar, 0, Enumerable.Range(0, map.Cells).Where(c => world.CanPlace(hangar, c)).MinBy(c => map.Between(c, home)));
+        int bridge = Middle(map.Bridges[0]);
+        world.HurtBridges(Grid.CentreX(bridge), Grid.CentreY(bridge), 1, World.BridgeHealth * 100);
+        Assert.False(map.Bridges[0].Stands);
+        int tank = world.AddInside(world.Types.Find("halberd"), factory);
+        for (int t = 0; t < 15 * Tide.TicksPerSecond; t++) world.Step();
+        Assert.False(map.IsBlocked(world.CellOf(tank)));
+        world.Give(new Command(0, OrderKind.Move, map.Home(1, Mover.Land), -1, [world.IdOf(tank)]));
+        world.Step();
+        Assert.Equal(OrderKind.Move, world.Order[tank]);
+    }
 }

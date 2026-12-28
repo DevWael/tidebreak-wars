@@ -16,7 +16,7 @@ public partial class SelfTest
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
         async Task<Battle> Begun(Battle? before = null)
         {
-            await Until(() => Running() is { } b && b != before && !main.HasScreen, 900);
+            await Done(() => Running() is { } b && b != before && !main.HasScreen);
             Battle battle = Running()!;
             HideWorld(battle);
             return battle;
