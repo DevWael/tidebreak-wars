@@ -5,7 +5,7 @@ Whatever ends makes room for the next one at once, so nobody waits for the slowe
 FOLDER gets a report for each part, its pictures in shots-PART, and times.txt. The last line is ALL PASS or NOT READY.
 AT_ONCE=3 runs no more than three. The times and the memory in tools/parts.txt only decide who begins: a part that is not there is
 taken for a middling one. Copy the numbers of times.txt into it now and then."""
-import os, re, subprocess, sys, time
+import os, re, signal, subprocess, sys, time
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.abspath(sys.argv[1])
@@ -32,14 +32,24 @@ wanted = sys.argv[2:] or list(others) + listed + os.environ.get('MORE', '').spli
 
 
 def memory_free():
+    """In MB: what the machine has left, or what the group of processes that this one belongs to may still take, if that is less."""
     for line in open('/proc/meminfo'):
         if line.startswith('MemAvailable'):
-            return int(line.split()[1]) // 1024
-    return 0
+            free = int(line.split()[1]) // 1024
+    group = next((line.strip().split(':')[2] for line in open('/proc/self/cgroup') if ':memory:' in line), None)
+    if group:
+        try:
+            folder = f'/sys/fs/cgroup/memory{group}'
+            limit, taken = (int(open(f'{folder}/memory.{name}_in_bytes').read()) for name in ('limit', 'usage'))
+            files = next(int(line.split()[1]) for line in open(f'{folder}/memory.stat') if line.startswith('total_inactive_file'))
+            free = min(free, (limit - taken + files) // 1024 // 1024)
+        except OSError:
+            pass
+    return free
 
 
 def family(root):
-    """All processes that a part has started, with the memory that each has for itself, in MB."""
+    """All processes that a part has started, and the memory that they have for themselves, in MB."""
     parents, sizes = {}, {}
     for pid in filter(str.isdigit, os.listdir('/proc')):
         try:
@@ -49,19 +59,17 @@ def family(root):
             sizes[int(pid)] = (int(resident) - int(shared)) * 4 // 1024
         except (OSError, IndexError):
             pass
-    total, todo = 0, [root]
-    while todo:
-        one = todo.pop()
-        total += sizes.get(one, 0)
-        todo += parents.get(one, [])
-    return total
+    members = [root]
+    for one in members:
+        members += parents.get(one, [])
+    return members, sum(sizes.get(one, 0) for one in members)
 
 
 class Part:
     def __init__(self, name):
         self.name = name
-        self.seconds, self.memory, self.load = known.get(name, (90, 3500, 1.5))
-        self.most = 0
+        self.seconds, self.memory, self.load = known.get(name, (60, 3200, 1.2))
+        self.most, self.members = 0, []
 
     def start(self):
         env = dict(os.environ)
@@ -71,6 +79,8 @@ class Part:
         else:
             shots = f'{out}/shots-{self.name}'
             os.makedirs(shots, exist_ok=True)
+            # The collector of C# gives memory back sooner than in a game: 0.6 GB less for a language part.
+            env.update(DOTNET_GCgen0size='0x6000000', DOTNET_GCConserveMemory='7')
             env.update(PARTS=self.name, LIMIT=env.get('LIMIT', '900'))
             command, self.well = ['tools/selftest.sh', '1600x900', f'--shots={shots}'], r'^SELFTEST PASS'
         self.report = f'{out}/{self.name}.txt'
@@ -78,11 +88,24 @@ class Part:
         self.used = os.times()
         self.process = subprocess.Popen(command, cwd=here, env=env, stdout=open(self.report, 'w'), stderr=subprocess.STDOUT)
 
+    def stop(self):
+        """The whole family: `timeout` gives the game a group of its own, and the game does not listen to a polite request."""
+        # Who was there a moment ago too: when the shell between has ended first, nothing leads to the game any more.
+        members = {*self.members, *family(self.process.pid)[0]}
+        for how in signal.SIGTERM, signal.SIGKILL:
+            for one in members:
+                try:
+                    os.kill(one, how)
+                except ProcessLookupError:
+                    pass
+            time.sleep(0.5)
+
     def look(self):
         """Whether it is over."""
-        self.most = max(self.most, family(self.process.pid))
+        self.members, memory = family(self.process.pid)
+        self.most = max(self.most, memory)
         if self.name in others and time.time() - self.began > 1800:
-            self.process.kill()
+            self.stop()
         return self.process.poll() is not None
 
     def tell(self):
@@ -99,6 +122,17 @@ class Part:
 
 waiting = sorted((Part(name) for name in wanted), key=lambda p: -p.seconds)
 running, done, start = [], [], time.time()
+
+
+def give_up(*_):
+    """Whoever stops the test stops its parts too, or they would go on by themselves."""
+    for part in running:
+        part.stop()
+    sys.exit('stopped')
+
+
+signal.signal(signal.SIGTERM, give_up)
+signal.signal(signal.SIGINT, give_up)
 while waiting or running:
     for part in [p for p in running if p.look()]:
         running.remove(part)

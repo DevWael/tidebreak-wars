@@ -11,7 +11,7 @@ trap 'rm -rf "$work"' EXIT
 for part in ${PARTS:-orders news menus,settings bases rebuild fast gameplay record saves loading replays size forts places houses transports teams allies players wishes survival missions harbour daily units arsenal upgrades warriors ships vehicle gold boons mines vehicles flyers guide languages languages2 languages3 commanders narrator powers patrol walls weather night weapons-nato weapons-soviet}; do
     mkdir -p "$work/$part"
     XDG_DATA_HOME="$work/$part" xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-240}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" \
-        --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1 &
+        --fixed-fps 20 --audio-driver Dummy --rendering-method gl_compatibility --windowed --resolution "$size" -- --selftest "--only=$part" "$@" > "$work/$part.txt" 2>&1 &
 done
 [ -n "$PARTS" ] || timeout -k 5 "${LIMIT:-240}" "$GODOT" --headless --path "$(dirname "$0")/../game" -- --budget > "$work/budget.txt" 2>&1 & # what the graphics card may be asked for: docs/speed.md
 wait

@@ -39,6 +39,9 @@ public static class Ahead
         lock (_door) _wanted = null;
     }
 
+    /// <summary>Whether nothing is being prepared, for the watch over the time of loading.</summary>
+    public static bool IsIdle { get { lock (_door) return !_works; } }
+
     private static async Task Work()
     {
         while (true)

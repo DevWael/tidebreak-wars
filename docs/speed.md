@@ -81,6 +81,31 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 
 Coral Isles loads like the others. On December 27, 2026, on another cloud machine and with everything that came in since, four of the maps were measured with bases, each in a new program: Coral Isles 6.1 to 6.4 s (4 times), Salt Coast 6.1 to 6.2 s (3 times, and 6.9 s in the very first program of the row), Northern Fjords 6.1 s and Great Delta 7.3 s (once each). Of that the rules take 2.0 to 2.1 s, on Great Delta 3.2 s. All are slower than in the table; whether that is the machine or the game was not looked at. With the first pictures it is 19 to 20 s for each, because there is no graphics card.
 
+### From START to the first picture
+
+December 28, 2026, in the cloud: four processors, no graphics card, an optimised build, both versions in turn on the same machine. "World" is from START to the moment when the world of the match stands, before the first picture. How it works and how to measure it: [quick.md](quick.md).
+
+| What | World, before | Now | Memory of the program, most, before | Now |
+| --- | --- | --- | --- | --- |
+| The first match of the program, Salt Coast, chosen 7 s before START | 7.7 s | 3.4 s | 3.5 GB | 3.1 GB |
+| After it another map, Great Delta, chosen 7 s before | 5.3 s | 1.8 s | 4.1 GB | 3.7 GB |
+| The same, chosen at the moment of START | 5.3 s | 3.1 s | | |
+| The same map again | 4.2 s | 1.2 s | | |
+
+Before, nothing of the rules was prepared in the menu, so there it made no difference when the map was chosen. The memory is that of the programs with all their matches in the row, software graphics included. Each number is from one run.
+
+Where the time was, and what became of it:
+
+| Step | Before | Now |
+| --- | --- | --- |
+| Working out the land of Great Delta for the rules, alone | 2.1 s for every match | 0.5 s once, in the menu, and 0.05 s for a copy. 1.2 s of it were the bridges: each asked every cell of the map whether it lies under it |
+| The same for Salt Coast | 1.6 s | 1.0 to 1.2 s once, and 0.05 s for a copy |
+| Models of units and buildings, the first time | 1.0 s | 0.15 s, and the rest while the menu is open |
+| Triangles and pictures of the ground | 0.5 to 0.8 s | 0.25 s, the same map again 0.02 s |
+| The rest of the world: minimap, fog, panels | 1.1 s | 0.2 s for another map, 0.8 s in the first match |
+
+All maps, both kinds of match and three speeds of the sea, 78 in all, have the same land in every field as before, and those that were played (52) the same fingerprint after 300 ticks.
+
 The computers of a race measure the way from everywhere to every vent (`Roads`), some 90 times on a map for eight. A list for each distance does that many times faster than a sorted queue, with the same result. The rules of a race on such a map take 220 to 240 MB, those of a match with bases 110 to 120 MB, before and now.
 
 The rules on this map (December 25, 2026, one processor):

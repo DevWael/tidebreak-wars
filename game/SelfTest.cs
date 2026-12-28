@@ -13,6 +13,18 @@ public partial class SelfTest(Main main) : Node
     /// <summary>A match with the vents in the north, the middle and the south.</summary>
     public const ulong Seed = 2;
 
+    // Without a graphics card nearly all of the time would go into pictures that nobody looks at. So only every 30th is drawn, which
+    // is enough to find a broken shader, and each one that is kept. tools/selftest.sh gives every picture
+    // 1/20 s, drawn or not: one tick, about as long as such a computer needs to draw one.
+    // Nothing else is different: the game does the same in a picture that is not drawn. --every-picture draws all of them.
+    private const int Drawn = 30;
+    private bool _rests;
+
+    public override void _Process(double delta)
+    {
+        if (_rests) RenderingServer.RenderLoopEnabled = SavePicture.AtWork || Engine.GetProcessFrames() % Drawn == 0;
+    }
+
     private int _failed;
     private readonly Errors _errors = new();
 
@@ -23,6 +35,7 @@ public partial class SelfTest(Main main) : Node
         // Most computers that run this have no graphics card. A tiny 3D picture is enough to check the game.
         Graphics.Smooth = false;
         Graphics.Set(Quality.Low, OS.GetCmdlineUserArgs().Contains("--world") ? 1 : 0.1f);
+        _rests = !OS.GetCmdlineUserArgs().Contains("--every-picture");
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
@@ -343,6 +356,8 @@ public partial class SelfTest(Main main) : Node
         bool planning = battle.Planning;
         await Tap(Key.Z, ctrl: true);
         Check("Ctrl-Z plans and starts orders", planning && !battle.Planning && battle.OrdersGiven == given + 1);
+        // They keep silent for ten seconds, and while somebody else speaks. A voice takes its time however quick the pictures are.
+        for (int n = 0; n < 30 && battle.Sounds.Voices.CrewLines < 2; n++) { await Click(At(vent), MouseButton.Right); await Until(() => battle.Sounds.Voices.CrewLines >= 2, 60); }
         Check("the crews answered, once in ten seconds at most", battle.Sounds.Voices.CrewLines is >= 2 and var answers && answers <= battle.Seconds / Voices.BetweenCrews + 1, $"{battle.Sounds.Voices.CrewLines} in {battle.Seconds:F0} s");
 
 
@@ -1745,7 +1760,10 @@ public partial class SelfTest(Main main) : Node
     /// <summary>With --shots=FOLDER the test saves pictures of the screens it sees.</summary>
     private void Shoot(string name)
     {
-        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder[8..]}/{name}.png");
+        if (_rests) RenderingServer.ForceDraw();
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--shots=")) is not { } folder) return;
+        using Image picture = GetViewport().GetTexture().GetImage(); // 6 MB that the collector of C# knows nothing of
+        QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 
     /// <summary>Changes a rule of the match in the window behind "Change rules".</summary>
@@ -2025,7 +2043,12 @@ public partial class SelfTest(Main main) : Node
         ulong last = Time.GetTicksMsec() + 90_000;
         while (!ready() && Time.GetTicksMsec() < last) await Frames(1);
     }
-    private async Task Until(Func<bool> ready, int frames) { for (int i = 0; i < frames && !ready(); i++) await Frames(1); }
+    /// <summary>Waits for so many pictures at most, and for no less than the time that they take on a screen: much goes on beside the drawing, and a picture that is not drawn is over at once.</summary>
+    private async Task Until(Func<bool> ready, int frames)
+    {
+        ulong last = Time.GetTicksMsec() + (ulong)frames * 1000 / 60;
+        for (int i = 0; (i < frames || Time.GetTicksMsec() < last) && !ready(); i++) await Frames(1);
+    }
 
     private static void Hold(Key key, bool down, bool ctrl = false, bool alt = false, bool shift = false) =>
         Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down, CtrlPressed = ctrl, AltPressed = alt, ShiftPressed = shift });

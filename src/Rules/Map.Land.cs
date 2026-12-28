@@ -26,7 +26,7 @@ public sealed partial class Map
         {
             if (!_lands.TryGetValue((name, sea), out var known) || !known.TryGetTarget(out land))
                 _lands[(name, sea)] = new(land = new Lazy<Map>(() => { Interlocked.Increment(ref _made); return new Map(name, sea); }));
-            _kept = land;
+            if (!MapFile.Plan(name).Practice || _kept == null) _kept = land; // the match for the first save plays on a practice map, and must not push out the one that is ready
         }
         return land.Value;
     }

@@ -37,7 +37,7 @@ public partial class SelfTest
         async Task<Loaded> Load(string map)
         {
             main.ShowHome();
-            await Frames(3);
+            await Done(() => Ahead.IsIdle); // what the menu makes ready, and the first save, which has a small land of its own
             GC.Collect();
             (int lands, int grounds, int files, long asked, double objects) = (Map.LandsMade, Landscape.Made, Ahead.FromDisk, GC.GetTotalAllocatedBytes(true), Performance.GetMonitor(Performance.Monitor.ObjectCount));
             await main.TimeLoading(map);
