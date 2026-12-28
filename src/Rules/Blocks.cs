@@ -48,12 +48,22 @@ internal sealed class Blocks
             Best[tread] = tread is (int)Tread.Keel or (int)Tread.Hover || map.Bridges.Length > 0 ? 100 : 0;
             foreach (byte kind in map.Kind.Distinct()) Best[tread] = Math.Max(Best[tread], Math.Min(100, GroundKind.All[kind].Speed[tread]));
         }
-        for (int lane = 0; lane < 4; lane++)
+        // Each lane has lists for working of its own, so it does not matter which one is done first.
+        Parallel.For(0, 4, lane =>
         {
-            _blocks[lane] = new Block[Count];
-            for (int block = 0; block < Count; block++) FindParts(lane, block);
-            for (int block = 0; block < Count; block++) FindLinks(lane, block);
-        }
+            var worker = new Blocks(map, Wide, High, Count) { _blocks = { [lane] = _blocks[lane] = new Block[Count] } };
+            for (int block = 0; block < Count; block++) worker.FindParts(lane, block);
+            for (int block = 0; block < Count; block++) worker.FindLinks(lane, block);
+        });
+    }
+
+    private Blocks(Map map, int wide, int high, int count) => (_map, Wide, High, Count) = (map, wide, high, count);
+
+    /// <summary>The same for another match on the same land. A block is only replaced and never changed, so both can use it.</summary>
+    public Blocks(Map map, Blocks like)
+    {
+        (_map, Wide, High, Count, Best) = (map, like.Wide, like.High, like.Count, [.. like.Best]);
+        for (int lane = 0; lane < 4; lane++) _blocks[lane] = [.. like._blocks[lane]];
     }
 
     public static int Lane(Mover mover) => mover switch { Mover.Land => 0, Mover.Hover => 1, Mover.Ship => 2, _ => 3 };
