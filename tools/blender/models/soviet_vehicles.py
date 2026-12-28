@@ -532,6 +532,7 @@ def magnet_crane():
     m = Forge(1024, 106)
     m.lighter = True
     chassis(m, 1.66, 0.84, [2.85, 1.72, 0.58, -0.58, -1.72, -2.85], 0.44, (3.80, 0.84), (-3.98, 0.80), 0.42, 1.36, 1.58, -4.46, 4.55)
+    nose(m, 1.66, 0.84, 1.36, 1.58, 4.55, 3.80, across=2, up=2, board=False, z0=-4.46)
     m.part = 1
     c = -1.0
     m.lathe([0, 1.62, c], [(1.62, 0), (1.62, 0.20)], "iron", 20, cap="iron")
@@ -542,6 +543,23 @@ def magnet_crane():
     rivets(m, roof[-1], UP, 0.30, 0.034, 0.10)
     d.louvres(m, [[-0.30, 2.955, -2.55], [1.00, 2.955, -2.55], [1.00, 2.955, -3.35], [-0.30, 2.955, -3.35]], count=5, deep=0.06, frame=0.06, material="lowsteel")
     m.box([0, 2.30, -4.18], [2.90, 0.96, 0.60], "caution", bottom=True, bevel=0.10)
+    m.bolts([[p, y, -4.482] for p in (-1.25, -0.42, 0.42, 1.25) for y in (1.98, 2.62)], [0, 0, -1], 0.055, "forged")
+    # The house: joints and lids on its roof, eyes to lift it, doors with slits in its walls.
+    for z in (-1.35, -2.35, -3.52):
+        m.gap([[-1.34, 2.944, z], [1.34, 2.944, z]], UP, 0.034)
+    m.outline([[-1.18, 2.943, -2.50], [-0.52, 2.943, -2.50], [-0.52, 2.943, -3.36], [-1.18, 2.943, -3.36]], 0.04, 0.2, 0.034, 0.026)
+    with m.baked():
+        m.box([-0.85, 2.955, -3.22], [0.24, 0.05, 0.06], "iron")
+    for _ in m.both("house"):
+        wall = lambda z, h: [1.62 + (h - 1.86) * 0.053 - 0.074 * abs(z - hz), h, z]
+        for za, zb in ((hz + 1.02, hz + 0.08), (hz - 0.08, hz - 1.02)):
+            quad = [wall(za, 1.95), wall(zb, 1.95), wall(zb, 2.55), wall(za, 2.55)]
+            with m.only(0, 1):
+                d.plate(m, quad, thick=0.055, material="lowsteel", bevel=0, slope=0.03)
+            m.outline([d.on(quad, p, r, 0.057) for p, r in ((0, 0), (1, 0), (1, 1), (0, 1))], 0.08, 0.2, 0.026, 0.024)
+            with m.baked():
+                for r in np.linspace(0.30, 0.78, 6):
+                    m.solid([[d.on(quad, p, r + e, 0.062) for p, e in ((0.18, -0.025), (0.82, -0.025), (0.82, 0.025), (0.18, 0.025))]], "black")
     for side in (-1, 1):
         exhaust(m, side * 1.18, 2.80, 3.86, -3.55, 0.22, 12)
     # The cab on the left.
@@ -554,6 +572,40 @@ def magnet_crane():
     m.box([x, 3.56, 0.08], [1.22, 0.12, 1.62], "team", bottom=True, bevel=0.03)
     m.face([[x - 0.50, 2.72, 1.095], [x + 0.50, 2.72, 1.095], [x + 0.45, 3.42, 0.775], [x - 0.45, 3.42, 0.775]], "glass")
     m.face([[x - 0.61, 2.62, 0.90], [x - 0.545, 3.36, 0.62], [x - 0.545, 3.36, -0.40], [x - 0.61, 2.62, -0.40]], "glass")
+    # What the driver touches: a door with a handle and hinges, seals around the glass, a wiper, a rail, steps, two lamps, and lids in front.
+    left = [[x - 0.60, 1.86, -0.70], [x - 0.60, 1.86, 1.02], [x - 0.60, 2.66, 1.10], [x - 0.565, 2.66, -0.66]]
+    ahead = [[x - 0.60, 1.86, 1.02], [x + 0.60, 1.86, 1.02], [x + 0.60, 2.66, 1.10], [x - 0.60, 2.66, 1.10]]
+    pane = [[x - 0.50, 2.72, 1.097], [x + 0.50, 2.72, 1.097], [x + 0.45, 3.42, 0.777], [x - 0.45, 3.42, 0.777]]
+    rubber(m, pane, 0.045)
+    rubber(m, [[x - 0.61, 2.62, -0.40], [x - 0.61, 2.62, 0.90], [x - 0.545, 3.36, 0.62], [x - 0.545, 3.36, -0.40]], 0.045)
+    m.gap([[x - 0.603, 1.94, 0.93], [x - 0.603, 1.94, -0.52], [x - 0.603, 2.52, -0.52]], [-1, 0, 0], 0.032)
+    m.gap([[x - 0.603, 1.94, 0.93], [x - 0.603, 2.54, 0.98]], [-1, 0, 0], 0.032)
+    with m.baked():
+        m.tube(d.on(pane, 0.5, 0.02, 0.022), d.on(pane, 0.74, 0.66, 0.022), 0.0175, "steel", 6)
+        d.plate(m, [[x - 0.60, 2.02, -0.40], [x - 0.60, 2.02, 0.80], [x - 0.60, 2.44, 0.84], [x - 0.60, 2.44, -0.40]], thick=0.022, material="team", slope=0.03)
+        for y in (2.08, 2.40):
+            m.box([x - 0.60, y, 0.94], [0.05, 0.10, 0.12], "iron")
+    for p in (0.08, 0.92):
+        m.row(d.on(ahead, p, 0.10), d.on(ahead, p, 0.92), [0, 0, 1], 0.16, 0.022)
+    for y in (2.00, 2.75):
+        m.gap([[x + 0.57, y, -0.70 + (y - 1.86) * 0.05], [x - 0.57, y, -0.70 + (y - 1.86) * 0.05]], [0, 0, -1], 0.03)
+    m.row([x - 0.52, 3.62, 0.80], [x - 0.52, 3.62, -0.64], UP, 0.18, 0.024)
+    m.row([x + 0.52, 3.62, 0.80], [x + 0.52, 3.62, -0.64], UP, 0.18, 0.024)
+    m.outline([[x - 0.32, 3.622, 0.36], [x + 0.32, 3.622, 0.36], [x + 0.32, 3.622, -0.28], [x - 0.32, 3.622, -0.28]], 0.0, 0.2, 0.034, 0.024)
+    with m.only(0, 1):
+        d.plate(m, ahead, (0.16, 0.84), (0.14, 0.80), 0.05, "team", 0, slope=0.03)
+        m.box([x - 0.63, 2.50, -0.36], [0.05, 0.05, 0.20], "gun", bottom=True)
+        m.hose([[x - 0.60, 2.10, -0.62], [x - 0.72, 2.14, -0.62], [x - 0.68, 3.10, -0.60], [x - 0.55, 3.14, -0.60]], 0.024, "gun", 4)
+        for z in (-0.02, 0.42):
+            m.box([x - 0.70, 1.80, z], [0.22, 0.05, 0.36], "iron", bottom=True)
+    with m.baked():
+        for r in np.linspace(0.30, 0.64, 5):
+            m.solid([[d.on(ahead, p, r + e, 0.056) for p, e in ((0.28, -0.022), (0.72, -0.022), (0.72, 0.022), (0.28, 0.022))]], "black")
+    with m.only(0, 1), m.thin():
+        for e in (-0.34, 0.34):
+            with m.same("lamp of the cab"):
+                m.tube([x + e, 3.72, 0.66], [x + e, 3.72, 0.84], 0.115, "gun", 8)
+                m.disc([x + e, 3.72, 0.844], [0, 0, 1], 0.09, "lantern", 8)
     # The boom.
     foot, head = np.array([0.55, 2.35, -0.55]), np.array([0.55, 6.30, 4.90])
     along = unit(head - foot)
@@ -599,6 +651,11 @@ def magnet_crane():
     with m.baked():
         for t in np.arange(16) * TURN / 16:
             m.bolts([[x + 1.20 * np.sin(t), y + 0.745, z + 1.20 * np.cos(t)]], UP, 0.05)
+            if int(round(t / TURN * 16)) % 2:
+                q = t + TURN / 32
+                m.gap([[x + r * np.sin(q), y + h + 0.004, z + r * np.cos(q)] for r, h in ((1.31, 0.647), (1.10, 0.80), (0.62, 0.92))], UP + np.array([np.sin(q), 0, np.cos(q)]) * 0.5, 0.036)
+    for t in np.arange(24) * TURN / 24:
+        m.bolts([[x + 1.59 * np.sin(t), y + 0.49, z + 1.59 * np.cos(t)]], [np.sin(t), 0, np.cos(t)], 0.035, "forged")
     for t in np.arange(3) * TURN / 3 + np.pi / 3:
         with m.only(0, 2):
             m.tube(head + [0.12 * np.sin(t), -0.40, 0.12 * np.cos(t) + 0.12], [x + 1.02 * np.sin(t), y + 0.78, z + 1.02 * np.cos(t)], 0.075, "iron", 6, ends=False)
