@@ -632,7 +632,7 @@ public partial class SelfTest
         void Small(string text, int size, float room, Font font, string where)
         {
             int letters = Menu.Letters(text, size, room, font);
-            if (letters < readable) wrong.Add($"{where}: '{text}' has letters of {letters}");
+            if (letters < readable) wrong.Add($"{where}: '{text}' has letters of {letters}: needs {Look.Wide(text, readable, font):F0} and has {room:F0}");
         }
         float beside = 430 - 74 - Look.Wide("10:00", 26, Look.Title) - 14; // as for the goals of the missions
         foreach (int size in (int[])[2, 4])
@@ -650,8 +650,8 @@ public partial class SelfTest
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
                 MissionScreen.StarPlate[] plates = [.. Find<MissionScreen.StarPlate>(main).Where(p => p.IsVisibleInTree())];
                 string number = battle.Aim!.Time ? Look.Minutes(battle.Aim.Number * Tide.TicksPerSecond) : battle.Aim.Number > 0 ? $"{battle.Aim.Number}" : "";
-                Small(T(battle.Aim.Text), 23, plates[0].Size.X - 118 - (number == "" ? 0 : Look.Wide(number, 40, Look.Title) + 12), Look.Strong, where);
-                for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, plates[n].Size.X - 118, Look.Strong, where);
+                Small(T(battle.Aim.Text), 23, SharpStars.RoomOf(plates[0], number), Look.Strong, where);
+                for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, SharpStars.RoomOf(plates[n], ""), Look.Strong, where);
                 foreach (MissionScreen.Tile tile in Find<MissionScreen.Tile>(main).Where(t => t.IsVisibleInTree() && t.Battle == battle)) Small($"{battle.Number}   {T(battle.Title)}", 21, tile.Size.X - 20, Look.Strong, where);
                 foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
                 if (battle.Number is 1 or 3 or 6 or 9) Shoot($"{tongue.Id}-sharp-{battle.Id}{large}");

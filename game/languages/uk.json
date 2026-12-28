@@ -4463,7 +4463,7 @@
   "Twelve Soldiers": "Дванадцять солдатів",
   "It is as tall as the lighthouse, and it burns. We are twelve.": "Він заввишки з маяк, і він горить. А нас дванадцятеро.",
   "Save the town": "Врятувати місто",
-  "Lose 2 teams at most": "Втратити не більше 2 загонів",
+  "Lose 2 teams at most": "Не більше 2 загонів",
   "The giant falls": "Велетень падає",
   "Keep the giant out": "Не пустіть велетня в місто",
   "The giant is in the town.": "Велетень у місті.",
@@ -4485,7 +4485,7 @@
   "Twenty to One": "Двадцять до одного",
   "Twenty of them, one road. Count again, please. Still one road.": "Їх двадцять, дорога одна. Перелічіть, будь ласка. Дорога досі одна.",
   "Stop them": "Зупинити їх",
-  "Keep all four tanks": "Зберегти всі чотири танки",
+  "Keep all four tanks": "Зберегти всі 4 танки",
   "Let no more than four through": "Пропустіть не більше чотирьох",
   "Too many are through.": "Пройшло забагато.",
   "No raider is left": "Не лишилося нападників",
@@ -4493,7 +4493,7 @@
   "Little damage": "Мало пошкоджень",
   "9 gone in a minute": "Мінус 9 за хвилину",
   "Radar gone by 2:00": "Радар підірвано до 2:00",
-  "None past the tanks": "Повз танки ніхто не пройшов",
+  "None past the tanks": "Ніхто не минув танків",
   "As good as new": "Як новенькі"
  }
 }
