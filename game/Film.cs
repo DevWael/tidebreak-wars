@@ -64,7 +64,7 @@ public partial class Film(Main main, string folder) : Node
             while (world.Tick < until && battle.Match.Winner < 0)
             {
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                if (power?.Aim == Aim.Steered && world.Tick % 20 == 0 && Option("lead")?.Split(',') is { Length: 2 } lead) battle.Match.Give(new Command(0, OrderKind.Steer, map.CellAt((int)(lead[0].ToFloat() * 1000), (int)(lead[1].ToFloat() * 1000)), -1, []));
+                if (power?.Aim == Aim.Steered && world.Tick > start + (warning + 1) * Tide.TicksPerSecond && Option("lead")?.Split(',') is { Length: 2 } lead) battle.Match.Give(new Command(0, OrderKind.Steer, map.CellAt((int)(lead[0].ToFloat() * 1000), (int)(lead[1].ToFloat() * 1000)), -1, []));
                 if (done || world.Tick < start + warning * Tide.TicksPerSecond) continue;
                 done = true;
                 if (bridge >= 0) world.HurtBridge(bridge, long.MaxValue / 4);

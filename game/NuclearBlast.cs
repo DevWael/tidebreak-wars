@@ -94,7 +94,7 @@ public sealed partial class NuclearBlast : Node3D
             float reach = Mathf.Lerp(Grow(6, 62, age, 1.5f) * (0.55f + 0.45f * p.Far), 7 + 13 * p.Far, pulled) * s, size = Grow(3, 11, age, 2.2f) * s * p.Size * (1 - 0.35f * pulled), thin = Mathf.SmoothStep(8, 19, age + 4 * p.Seed);
             if (thin >= 1) break;
             float round = p.Angle + 0.5f * pulled;
-            Vector3 at = root + new Vector3(Mathf.Cos(round) * reach, size * 0.25f + 9 * s * pulled * pulled * (1 - p.Far), Mathf.Sin(round) * reach);
+            Vector3 at = root + new Vector3(Mathf.Cos(round) * reach, size * 0.5f + 9 * s * pulled * pulled * (1 - p.Far), Mathf.Sin(round) * reach);
             Color dust = (_wet ? new Color(0.62f, 0.66f, 0.68f) : new Color(0.21f, 0.155f, 0.10f)).Lerp(new Color(1.3f, 0.48f, 0.13f), heat * heat * (1 - p.Far * 0.8f));
             Put(2, at + wind * 0.3f * (1 - pulled), size, dust with { A = 0.72f * (1 - thin) }, 0.18f + 0.6f * thin, p, age * 0.25f);
         }
