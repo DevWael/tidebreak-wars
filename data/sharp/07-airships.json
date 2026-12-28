@@ -1,0 +1,35 @@
+{
+  "id": "airships", "campaign": "sharp", "number": 7,
+  "title": "Slow Airships",
+  "map": "Great Delta",
+  "minutes": 4, "sea": "Normal", "seaFrom": 85, "seed": 107,
+  "briefing": [{"who": "russia", "text": "Three airships, nine flak guns. My airships are never in a hurry.", "mood": "proud"}],
+  "aim": {"sign": "bomb", "text": "Bomb the main building", "number": 1},
+  "stars": [
+    {"sign": "shield", "text": "Lose no airship", "count": "Lost", "most": 0},
+    {"sign": "airship", "text": "Hardly a scratch", "count": "Wounds", "of": "airships", "most": 10}
+  ],
+  "players": [{"side": 0, "country": "russia", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
+  "places": {"start": [775, 1150, 20], "a1": [896, 1118, 4], "a2": [896, 1172, 4], "b1": [956, 1112, 4], "b2": [950, 1168, 4], "c1": [1010, 1124, 4], "c2": [990, 1150, 4], "c3": [1034, 1156, 4], "c4": [1040, 1180, 4], "c5": [1024, 1192, 4], "main": [1078, 1146, 18], "plants": [1132, 1176, 16], "field": [955, 1145, 85]},
+  "units": [
+    {"type": "zeppelin", "player": 0, "count": 3, "at": "start", "tag": "airships"},
+    {"type": "skyguard", "player": 1, "at": "a1", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "a2", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "b1", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "b2", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "c1", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "c2", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "c3", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "c4", "tag": "flak"},
+    {"type": "skyguard", "player": 1, "at": "c5", "tag": "flak"},
+    {"type": "harbour-command", "player": 1, "at": "main", "tag": "main"},
+    {"type": "fusion-plant", "player": 1, "count": 2, "at": "plants"}
+  ],
+  "goals": [{"id": "bomb", "text": "Bomb the main building", "at": "main"}],
+  "events": [
+    {"id": "start", "do": [{"goal": "bomb"}, {"look": "main", "seconds": 900}, {"look": "field", "seconds": 900}]},
+    {"id": "hit", "when": [{"alive": "main", "most": 0}], "wait": 2, "do": [{"done": "bomb"}, {"end": "won"}]},
+    {"id": "none", "when": [{"not": "hit"}, {"alive": "airships", "most": 0}], "wait": 3, "do": [{"end": "lost", "text": "All airships are lost."}]},
+    {"id": "late", "when": [{"alive": "main", "least": 1}, {"tide": "Falling"}], "do": [{"end": "lost", "text": "The sea leaves. The main building still stands."}]}
+  ]
+}

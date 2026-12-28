@@ -7,6 +7,7 @@ public sealed partial class SharpPilot
         switch (id)
         {
             case "bait": Bait(); break;
+            case "airships": Airships(); break;
         }
     }
 

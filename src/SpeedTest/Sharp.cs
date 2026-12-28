@@ -7,7 +7,7 @@ internal static class Sharp
     {
         SharpWay[] ways = [.. words.Where(w => Enum.TryParse(w, true, out SharpWay _)).Select(w => Enum.Parse<SharpWay>(w, true))];
         if (ways.Length == 0) ways = Enum.GetValues<SharpWay>();
-        SeaSpeed? sea = words.FirstOrDefault(w => w.StartsWith("sea=")) is { } said ? Enum.Parse<SeaSpeed>(said[4..], true) : null;
+        SeaSpeed? sea = Environment.GetCommandLineArgs().FirstOrDefault(w => w.StartsWith("sea=")) is { } said ? Enum.Parse<SeaSpeed>(said[4..], true) : null;
         int trace = words.FirstOrDefault(w => w.StartsWith("trace=")) is { } each ? int.Parse(each[6..]) : 0;
         MissionPlan[] plans = [.. MissionPlan.Sharp.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))];
         string[] told = new string[plans.Length * ways.Length];
