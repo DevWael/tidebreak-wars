@@ -46,6 +46,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
+//   dotnet run -c Release --project src/SpeedTest -- giants [matches] [level] [teams=1v1] [from=1] [threads=3] [off] [story] [full]     when giants come, what becomes of them, and whether their owners win. off: the same matches without them. full: everybody has one after three minutes, and the time of a tick is measured
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
 //   dotnet run -c Release --project src/SpeedTest -- hunt [matches=20] [minutes=60] [from=0] [threads=3] [seconds=600] [only=17] [once] [story] [kind=bases|survival|mission|vents|harbour|wild] [less=Stuck]   looks for faults: matches with everything
@@ -136,6 +137,7 @@ if (mode == "powers") return Powers(Number(1, 12));
 if (mode == "countries") return Countries(Number(1, 40), Level(2));
 if (mode == "defences") return Defences(Number(1, 10));
 if (mode == "medals") return MedalCheck.All(Number(1, 10), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), map, sea, args.FirstOrDefault(a => a.StartsWith("kind="))?[5..] ?? "", args.Length > 2 && Enum.TryParse(args[2], true, out BotLevel player) ? player : BotLevel.Admiral, parallel);
+if (mode == "giants") return GiantCheck.Show(map, Number(1, 6), Level(2), args.FirstOrDefault(a => a.StartsWith("teams="))?[6..] ?? "1v1", sea, ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("off"), args.Contains("story"), args.Contains("full"), parallel);
 if (mode == "bases") return Bases(Number(1, 12), Level(2), Level(3), args.Contains("story"));
 return mode == "bots" ? Bots(Number(1, 20), Level(2), Level(3)) : Crowds(Number(1, 300), Number(2, 20), Number(3, 10), Number(4, 0));
 

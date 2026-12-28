@@ -68,7 +68,7 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved or EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown => true,
         EventKind.PlaceShows => happened.Other == Team,
         EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone => Team == 0, // Unit is a number in the plan of the mission
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
@@ -128,7 +128,7 @@ public sealed class TeamView
     /// <summary>Height of a unit's eyes in mm. Ships and hovercraft rise with the sea; a tank stands on the ground.</summary>
     public static int EyeOf(World world, int unit)
     {
-        if (world.Kind[unit] == Mover.Air) return FromAbove;
+        if (world.Kind[unit] == Mover.Air || world.TypeOf(unit).IsGiant) return FromAbove;
         int cell = world.CellUnder(unit), ground = world.Map.Floor[cell];
         if (world.Kind[unit] == Mover.Foot && world.Map.KindAt(cell) is { IsRoof: true } roof && !(world.Map.HouseAt(cell) is >= 0 and var house && world.IsRuin(house))) return ground + roof.Tall + EyeHeight; // on the roof
         if (world.Kind[unit] == Mover.Fixed) return Math.Max(ground, world.Legs[unit] ? Tide.FloodLevel : world.TypeOf(unit).OnWater ? 0 : ground) + RoofHeight;
@@ -168,7 +168,7 @@ public sealed class TeamView
             Add((uint)_lastX[i]); Add((uint)_lastY[i]); Add((uint)_lastHealth[i]); Add((ulong)_seenAt[i]);
         }
         for (int n = 0; n < _ruins.Length; n++) if (_ruins[n]) Add((ulong)n);
-        for (int type = 0; type < Fallen.Length; type++) if (Fallen[type] != 0 || !_world.Types[type].IsOfPlace) Add((ulong)Fallen[type]); // only where there are places, so that other matches keep their number
+        for (int type = 0; type < Fallen.Length; type++) if (Fallen[type] != 0 || !_world.Types[type].IsOfPlace && !_world.Types[type].OfGiants) Add((ulong)Fallen[type]); // only where there are places or giants, so that other matches keep their number
         return hash;
     }
 
@@ -177,7 +177,7 @@ public sealed class TeamView
     {
         int x = _world.X[unit], y = _world.Y[unit];
         if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
-        if (_world.Kind[unit] == Mover.Air && !_world.HugsGround(unit)) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
+        if (_world.Kind[unit] == Mover.Air && !_world.HugsGround(unit) || _world.TypeOf(unit).IsGiant) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
