@@ -25,6 +25,7 @@ public partial class SelfTest
         {
             battle.Paused = true;
             await Frames(3);
+            battle.Rest().Wait(); // the last tick may still be on its way
             int unit = world.Add(Type(id), (byte)player, cell);
             world.Charge(unit);
             for (int i = 0; i < world.Count; i++) world.Stances[i] = Stance.HoldFire;
