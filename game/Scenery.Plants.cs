@@ -20,22 +20,27 @@ public partial class Scenery
         {
             PlantShapes kind = PlantShapes.Of(piece.Kind);
             bool low = Flora.IsLow(piece.Kind);
-            Tree[] trees = Array.ConvertAll(piece.Plants, p => new Tree { Where = p.Where, Shade = p.Shade, Warm = p.Warm, High = low ? 0 : kind.High * p.Where.Basis.Y.Length() });
-            foreach (Tree tree in trees) Root(tree);
-            int first = !piece.Small ? 0 : piece.Kind is "drift" or "kelp" ? 1 : Levels - 1;
+            // Small ones have one level, and what lies on the shore is so simple that it can be the middle one.
+            int first = !piece.Small ? 0 : piece.Kind is "drift" or "kelp" ? 1 : Levels - 1, last = piece.Small ? first : Levels - 1;
+            var drawn = new MultiMesh[last - first + 1];
             // The engine measures the distance to the middle of the box, and the shader to the node: they are the same place.
             var box = new Aabb(-piece.Reach, piece.Reach * 2);
-            for (int level = first; level < Levels; level++)
+            for (int level = first; level <= last; level++)
             {
-                var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = kind.Mesh(piece.Shape, level), InstanceCount = trees.Length, Buffer = piece.List };
+                var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = kind.Mesh(piece.Shape, level), InstanceCount = piece.Plants.Length, Buffer = piece.List };
                 _thin.Add(group);
-                for (int n = 0; n < trees.Length; n++) trees[n].Drawn.Add((group, n, piece.Middle));
-                Draw(level > 0 && !piece.Small ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, level == first ? 0 : turns[level], turns[level + 1]);
+                drawn[level - first] = group;
+                Draw(level > 0 && !piece.Small ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, level == first ? 0 : turns[level], piece.Small ? 0 : turns[level + 1]);
                 // For the shadow of the finest shape the next one is enough.
                 if (level == 1 && !piece.Small) Draw(GeometryInstance3D.ShadowCastingSetting.ShadowsOnly, 0, turns[level]);
 
                 void Draw(GeometryInstance3D.ShadowCastingSetting shadow, float from, float to) =>
                     AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = LeafPaint(level), Position = piece.Middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = shadow });
+            }
+            for (int n = 0; n < piece.Plants.Length; n++)
+            {
+                (Transform3D where, float shade, float warm) = piece.Plants[n];
+                Root(new Tree { Where = where, Shade = shade, Warm = warm, High = low ? 0 : kind.High * where.Basis.Y.Length(), Drawn = drawn, Number = n, Middle = piece.Middle });
             }
         }
     }

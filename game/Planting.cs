@@ -9,6 +9,8 @@ namespace TidebreakWars.Game;
 public sealed class Planting
 {
     public const int Piece = 96; // m; plants of one piece of the world are drawn together
+    private const int SmallPiece = 240; // the same for small ones, which are far apart and have few triangles
+    private const int Few = 8;
     private const int Numbers = 16; // of one plant in the list: its place, and its tone
     private const int Crowded = 700; // trees in three by three pieces: from there on the coarsest shape comes sooner
 
@@ -47,23 +49,27 @@ public sealed class Planting
     private Planting(Landscape land)
     {
         _land = land;
+        Undergrowth.MakeReady();
         // Reading the files takes longest, so several are read at a time.
-        Parallel.ForEach(Flora.KindsOf(land), kind => PlantShapes.Of(kind));
+        Parallel.ForEach([.. Flora.KindsOf(land), .. Undergrowth.Kinds], kind => PlantShapes.Of(kind));
         if (OS.GetCmdlineUserArgs().Contains("--nursery")) PlantNursery();
         else
         {
             foreach (Landscape.Thing thing in land.Things) Grow(thing);
             WashAshore();
         }
+        Join();
         LastTurn = Fullest() > Crowded ? 212 : 300;
         var dice = new Random(1961);
         Groups = [.. _found.OrderBy(g => g.Key).Select(g => Gather(g.Key.Kind, g.Key.Shape, g.Key.Small, g.Value, dice))];
         _found.Clear();
+        if (OS.GetCmdlineUserArgs().Contains("--times")) foreach (var kind in Groups.GroupBy(g => (g.Kind, g.Small))) GD.Print($"{kind.Key.Kind}{(kind.Key.Small ? ", small" : "")}: {kind.Sum(g => g.Plants.Length)} in {kind.Count()} drawings");
     }
 
     private void Add(string kind, int shape, bool small, Transform3D where, float shade, float warm)
     {
-        var key = (kind, shape, small, Mathf.FloorToInt(where.Origin.X / Piece), Mathf.FloorToInt(where.Origin.Z / Piece));
+        int piece = small ? SmallPiece : Piece;
+        var key = (kind, shape, small, Mathf.FloorToInt(where.Origin.X / piece), Mathf.FloorToInt(where.Origin.Z / piece));
         if (!_found.TryGetValue(key, out var list)) _found[key] = list = [];
         list.Add(new Plant(where, shade, warm));
     }
@@ -114,6 +120,16 @@ public sealed class Planting
                 Add(kinds[n], shape, false, new Transform3D(Basis.Identity, new Vector3(x, _land.HeightAt(x, z), z)), 1, 0.5f);
             }
         GD.Print(string.Join(' ', kinds));
+    }
+
+    /// <summary>A drawing for two or three plants is not worth it: where few of a shape stand, they take the shape that most of their kind have there.</summary>
+    private void Join()
+    {
+        foreach (var kind in _found.GroupBy(g => (g.Key.Kind, g.Key.Small, g.Key.X, g.Key.Z)).Where(g => g.Count() > 1).ToArray())
+        {
+            var shapes = kind.OrderByDescending(g => g.Value.Count).ThenBy(g => g.Key.Shape).ToArray();
+            foreach (var few in shapes[1..].Where(g => g.Value.Count < Few)) { shapes[0].Value.AddRange(few.Value); _found.Remove(few.Key); }
+        }
     }
 
     /// <summary>The most trees in three by three pieces of the map.</summary>
