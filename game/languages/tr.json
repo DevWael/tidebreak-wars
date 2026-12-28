@@ -2123,7 +2123,6 @@
   "Press {0}, then {1} on the glowing vent.": "{0} tuşuna, sonra parlayan kaynakta {1} tuşuna basın."
  },
  "battle: building and money": {
-  "{0} first": "Önce: {0}",
   "Needs {0}": "Gerekli: {0}",
   "Not in this match": "Bu maçta yok",
   "The queue is full": "Sıra dolu",
@@ -2163,7 +2162,6 @@
   "WAITS FOR SEA": "DENİZİ BEKLER",
   "STOPPED": "DURDU",
   "WAITS": "BEKLER",
-  "STUCK": "TAKILDI",
   "NEXT": "SIRADAKİ",
   "Ready. Click to place it.": "Hazır. Koymak için tıklayın.",
   "Right-click: cancel.": "Sağ tık: iptal.",

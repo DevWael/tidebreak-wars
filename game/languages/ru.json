@@ -2171,7 +2171,6 @@
   "Press {0}, then {1} on the glowing vent.": "Нажмите {0}, потом {1} на светящемся гейзере."
  },
  "battle: building and money": {
-  "{0} first": "Сначала {0}",
   "Needs {0}": "Нужно: {0}",
   "Not in this match": "Не в этом матче",
   "The queue is full": "Очередь полна",
@@ -2211,7 +2210,6 @@
   "WAITS FOR SEA": "ЖДЁТ ВОДУ",
   "STOPPED": "СТОП",
   "WAITS": "ЖДЁТ",
-  "STUCK": "ЗАСТРЯЛО",
   "NEXT": "ДАЛЕЕ",
   "Ready. Click to place it.": "Готово. Кликните, чтобы поставить.",
   "Right-click: cancel.": "Правый клик: отмена.",

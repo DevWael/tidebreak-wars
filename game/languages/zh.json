@@ -2099,7 +2099,6 @@
   "Press {0}, then {1} on the glowing vent.": "按{0}，再对准发光的热泉按{1}。"
  },
  "battle: building and money": {
-  "{0} first": "先建{0}",
   "Needs {0}": "需要{0}",
   "Not in this match": "本场不可用",
   "The queue is full": "队列已满",
@@ -2139,7 +2138,6 @@
   "WAITS FOR SEA": "等待潮水",
   "STOPPED": "已停止",
   "WAITS": "等待中",
-  "STUCK": "卡住",
   "NEXT": "下一个",
   "Ready. Click to place it.": "就绪。点击放置。",
   "Right-click: cancel.": "右键：取消。",

@@ -2099,7 +2099,6 @@
   "Press {0}, then {1} on the glowing vent.": "{0} 버튼을 누른 다음 빛나는 분출구에서 {1} 버튼을 누르십시오."
  },
  "battle: building and money": {
-  "{0} first": "먼저 필요: {0}",
   "Needs {0}": "필요: {0}",
   "Not in this match": "이 게임에는 없음",
   "The queue is full": "대기열이 가득 찼습니다",
@@ -2139,7 +2138,6 @@
   "WAITS FOR SEA": "물때 대기",
   "STOPPED": "멈춤",
   "WAITS": "대기",
-  "STUCK": "막힘",
   "NEXT": "다음",
   "Ready. Click to place it.": "준비 완료. 클릭해서 배치하십시오.",
   "Right-click: cancel.": "오른쪽 클릭: 취소.",

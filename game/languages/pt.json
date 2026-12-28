@@ -2123,7 +2123,6 @@
   "Press {0}, then {1} on the glowing vent.": "Aperte {0} e depois {1} no gêiser brilhando."
  },
  "battle: building and money": {
-  "{0} first": "Antes: {0}",
   "Needs {0}": "Precisa de: {0}",
   "Not in this match": "Não nesta partida",
   "The queue is full": "A fila está cheia",
@@ -2163,7 +2162,6 @@
   "WAITS FOR SEA": "ESPERA MARÉ",
   "STOPPED": "PARADO",
   "WAITS": "ESPERA",
-  "STUCK": "PRESO",
   "NEXT": "DEPOIS",
   "Ready. Click to place it.": "Pronto. Clique para posicionar.",
   "Right-click: cancel.": "Botão direito: cancelar.",
