@@ -477,21 +477,21 @@ public partial class SelfTest
     /// <summary>The set-up of a match with each map: its name and what it says about itself.</summary>
     private async Task CheckLanguageOfMaps(Language.Tongue tongue)
     {
-        string before = MatchChoice.Plan.Name;
+        string before = MatchChoice.Plan.Title;
         var wrong = new List<string>();
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
             foreach (MapPlan map in MatchChoice.Maps)
             {
-                MatchChoice.SetMap(map.Name);
+                MatchChoice.SetMap(map.Title);
                 main.Preview("start");
                 await Frames(4);
-                string where = $"{map.Name}, size {size}";
+                string where = $"{map.Title}, size {size}";
                 if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == T(map.About))) wrong.Add($"does not say what it is: {where}");
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
-                if (map.Name == MatchChoice.Maps[^1].Name || map.Name == "Amber Estuary") Shoot($"{tongue.Id}-map-{map.Name.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
+                if (map.Title == MatchChoice.Maps[^1].Title || map.Title == "Amber Estuary") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
             }
         }
         Video.Set(Setting.InterfaceSize, 2);
