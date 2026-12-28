@@ -30,6 +30,7 @@ public partial class Main
     {
         if (Friends is not { } session) return;
         session.Look();
+        if (Filming) return; // what has happened meanwhile he sees after his film
         if (session.Stage == Now.Refused)
         {
             Refusal why = session.Refusal;

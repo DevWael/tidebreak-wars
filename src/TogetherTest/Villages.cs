@@ -73,9 +73,11 @@ internal static class Villages
         {
             foreach ((int tick, ulong print) in other.Prints) if (end[0].Prints.TryGetValue(tick, out ulong own) && own != print && !(other.Repairs > 0 || end[0].Repairs > 0)) { bad.Add($"{other.Name} at {tick}"); break; }
             // Who came in with a state has made his robots anew, and they leave notes in the map that count for nothing.
-            if (end[0].Loads > 1 || other.Loads > 1) { if (end[0].Match!.Fingerprint() != other.Match!.Fingerprint()) bad.Add($"{other.Name} at the end"); }
+            if (end[0].FromState || other.FromState) { if (end[0].Match!.Fingerprint() != other.Match!.Fingerprint()) bad.Add($"{other.Name} at the end"); }
             else if (MatchState.Difference(end[0].Match!, other.Match!) is { } way) bad.Add($"{other.Name} at the end: {way}");
         }
+        // No order is lost and none is done twice, whoever is the host.
+        foreach (Participant one in end) if (!one.WasLed && one.Loads == 1 && one.Given != one.Heard + one.Session.Unheard) bad.Add($"{one.Name} gave {one.Given} orders, {one.Heard} came back and {one.Session.Unheard} are on their way");
         string? wrong = plan.Wrong();
         if (wrong != null) bad.Add(wrong);
         Match match = end[0].Match!;
@@ -91,7 +93,7 @@ internal static class Villages
     }
 }
 
-/// <summary>What goes wrong in a match, written like "3000:cut=1;4000:mend=1;5000:leave=0;6000:back=0;7000:cheat=1". The number before it is the tick, the one behind it the person.</summary>
+/// <summary>What goes wrong in a match, written like "3000:cut=1;4000:mend=1;5000:leave=0;6000:back=0;7000:cheat=1". The number before it is the tick, or -2 for the moment when all build the world; the one behind it is the person.</summary>
 internal sealed class Story(string text, List<Participant> all, List<BadCarrier> carriers, HashSet<Participant> gone, List<string> events, Func<int, Session> join)
 {
     private readonly List<(int Tick, string What, int Who)> _steps = [.. text.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':', '=')).Select(p => (int.Parse(p[0]), p[1], int.Parse(p[2])))];
@@ -100,7 +102,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
     public void Look(long now)
     {
         int tick = all.Where(p => !gone.Contains(p)).Max(p => p.Match?.World.Tick ?? 0);
-        while (_steps.Count > 0 && (tick >= _steps[0].Tick || _steps[0].Tick < 0))
+        while (_steps.Count > 0 && (_steps[0].Tick == -2 ? all.Any(p => p.Session.Stage == Stage.Loading) : tick >= _steps[0].Tick))
         {
             (_, string what, int who) = _steps[0];
             _steps.RemoveAt(0);
@@ -115,6 +117,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
                 case "back": all.Add(new Participant(one.Name, join(who), BotLevel.Hard) { BuildsFor = 4000 }); break;
                 case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
                 case "pause": one.Session.SetPace(one.Session.Percent, true); break;
+                case "loads": one.BuildsFor = 4000; break;
                 case "slow": one.MostTicks = 1; break;
                 case "freeze": one.MostTicks = 0; break;
                 case "thaw": one.MostTicks = 400; break;

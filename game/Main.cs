@@ -370,7 +370,7 @@ public partial class Main : Node
         _battle?.QueueFree();
         _battle = null;
         if (!_jumping) (Battle.Player, Sides.Persons) = (0, new Dictionary<int, string>());
-        if (!_staysTogether) LeaveTogether();
+        if (!_staysTogether && !_jumping) LeaveTogether();
         Hud = null; // it would hold the whole match in the memory until the next one stands
     }
 

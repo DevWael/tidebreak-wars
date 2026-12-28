@@ -301,7 +301,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         _session?.Dispose();
         _door?.Dispose();
-        (_session, _door, _said, _shown) = (null, null, said, null);
+        (_session, _door, _said, _shown, _handed) = (null, null, said, null, false);
         Callable.From(Build).CallDeferred();
     }
 

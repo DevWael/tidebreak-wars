@@ -11,7 +11,7 @@ internal sealed class Participant : IDisposable
     static Participant() => Match.Diverted = (match, order) =>
     {
         if (_thinks is not { } one || match != one.Match) return false;
-        if (order.Player == one.Session.Player && one.Session.PersonOf(order.Player)?.Presence != Presence.Led) one.Session.Give(order);
+        if (order.Player == one.Session.Player && one.Session.PersonOf(order.Player)?.Presence != Presence.Led) { one.Session.Give(order); one.Given++; }
         return true;
     };
 
@@ -28,6 +28,8 @@ internal sealed class Participant : IDisposable
     private byte[]? _kept;
     private int _keptAt;
     public int Loads, Repairs;
+    public int Given, Heard;    // his orders, and those of them that came back in a turn
+    public bool WasLed, FromState;
     public string? Differed;
     public long Stood;          // ms in which it wanted to go on and could not
     /// <summary>Does something wrong on purpose at this tick.</summary>
@@ -75,6 +77,7 @@ internal sealed class Participant : IDisposable
         else
         {
             _state = MatchState.Load(arrival.State);
+            FromState = true;
             if (arrival.Repairs && _kept != null && _keptAt == arrival.Tick) { Repairs++; Differed = MatchState.Difference(MatchState.Load(_kept).Match, _state.Match); }
         }
         (Match, _since, Chronicle) = (_state.Match, 0, arrival.Chronicle);
@@ -90,6 +93,8 @@ internal sealed class Participant : IDisposable
         int tick = match.World.Tick;
         if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle); }
         turn.Into(match);
+        Heard += turn.Orders.Count(o => o.Player == Session.Player);
+        WasLed |= Session.PersonOf(Session.Player)?.Presence == Presence.Led;
         _thinks = this;
         foreach (Robot robot in _robots.Values) robot.Think();
         _thinks = null;
