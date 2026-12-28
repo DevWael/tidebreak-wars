@@ -17,7 +17,7 @@ public partial class SelfTest(Main main) : Node
     // is enough to find a broken shader, and each one that is kept. tools/selftest.sh gives every picture
     // 1/20 s, drawn or not: one tick, about as long as such a computer needs to draw one.
     // Nothing else is different: the game does the same in a picture that is not drawn. --every-picture draws all of them.
-    private const int Drawn = 30;
+    private const int Drawn = 100;
     private bool _rests;
 
     public override void _Process(double delta)

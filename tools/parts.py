@@ -85,7 +85,6 @@ class Part:
             command, self.well = ['tools/selftest.sh', '1600x900', f'--shots={shots}'], r'^SELFTEST PASS'
         self.report = f'{out}/{self.name}.txt'
         self.began = time.time()
-        self.used = os.times()
         self.process = subprocess.Popen(command, cwd=here, env=env, stdout=open(self.report, 'w'), stderr=subprocess.STDOUT)
 
     def stop(self):
@@ -106,7 +105,11 @@ class Part:
         self.most = max(self.most, memory)
         if self.name in others and time.time() - self.began > 1800:
             self.stop()
-        return self.process.poll() is not None
+        pid, _, used = os.wait4(self.process.pid, os.WNOHANG)
+        if pid:
+            self.worked = used.ru_utime + used.ru_stime  # of all its processes together
+            self.process.returncode = 0  # nobody may wait for it again
+        return pid != 0
 
     def tell(self):
         text = open(self.report, errors='replace').read()
@@ -151,7 +154,7 @@ while waiting or running:
     time.sleep(0.5)
 with open(f'{out}/times.txt', 'w') as file:
     for part in sorted(done, key=lambda p: -p.took):
-        print(f'{part.name} {part.took:.0f} {part.most} {part.load:g}', file=file)
+        print(f'{part.name} {part.took:.0f} {part.most} {part.worked / part.took if part.worked > part.took / 2 else part.load:.1f}', file=file)
 bad = [p.name for p in done if not p.good]
 print(f'{len(done)} parts in {(time.time() - start) / 60:.1f} minutes', f"NOT READY: {' '.join(bad)}, reports in {out}" if bad else 'ALL PASS', sep='\n')
 sys.exit(len(bad) > 0)
