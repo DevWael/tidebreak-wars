@@ -17,7 +17,7 @@ done
 wait
 failed=0
 for part in ${PARTS:-orders pad padmenus news menus,settings bases rebuild fast gameplay record saves loading replays film size forts places houses transports teams allies players wishes survival missions harbour daily breaking units arsenal upgrades warriors ships vehicle gold boons giants mines vehicles flyers guide languages languages2 languages3 commanders narrator powers patrol walls weather night weapons-nato weapons-soviet}; do
-    grep -E "^(ok|FAIL|     )" "$work/$part.txt"
+    grep -E "^(ok|FAIL|ERROR|     |   at )" "$work/$part.txt"
     grep -q "^SELFTEST PASS" "$work/$part.txt" || { failed=1; echo "FAIL part $part"; grep -q "^SELFTEST" "$work/$part.txt" || tail -15 "$work/$part.txt"; }
 done
 if [ -z "$PARTS" ]; then grep -E "^(FAIL|BUDGET)" "$work/budget.txt"; grep -q "^BUDGET PASS" "$work/budget.txt" || { failed=1; tail -15 "$work/budget.txt"; }; fi
