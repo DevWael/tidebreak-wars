@@ -43,6 +43,7 @@ public sealed partial class Hud : Control
         }
         battle.Announced += (text, colour) => messages.Add(text, colour);
         battle.Defeated += messages.Add;
+        battle.Received += Part<FriendsPanel>().Receive;
     }
 
     public override void _Ready() => SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

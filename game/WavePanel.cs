@@ -15,13 +15,13 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
     private int MostRows => Battle.Now.Wave?.Shared != null ? 6 : 5;
 
     /// <summary>Where it ends, or 0 when there are no waves.</summary>
-    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * Row + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Shared == null ? 0 : AheadRow) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
+    public float Bottom => Battle.Now.Wave is not { } wave ? 0 : Top + Head + Math.Min(MostRows, wave.Groups.Length) * RowHigh + (wave.Groups.Length > MostRows ? 20 : 0) + (wave.Shared == null ? 0 : AheadRow) + (wave.Fights || Battle.Replay != null ? 8 : Button_);
     /// <summary>The button that calls the next wave, for the self-test. Null while one is there.</summary>
     public Rect2? CallKey { get; private set; }
     /// <summary>The flags with which a part of the wave is taken, for the self-test.</summary>
     public IReadOnlyDictionary<int, Rect2> SideKeys => _sides;
     private readonly Dictionary<int, Rect2> _sides = [];
-    private const float AheadRow = 36;
+    private const float AheadRow = 58;
     /// <summary>What it says, for the self-test.</summary>
     public IReadOnlyList<string> Said => _said;
     private readonly List<string> _said = [];
@@ -58,38 +58,25 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         WaveGroup[] shown = [.. wave.Groups.OrderByDescending(g => g.Count).Take(MostRows).OrderBy(g => Array.IndexOf(wave.Groups, g))];
         foreach (WaveGroup group in shown)
         {
+            if (wave.Shared != null) { PaintPart(wave, group, new Rect2(box.Position.X + 8, y, box.Size.X - 16, RowHigh - 4)); y += RowHigh; continue; }
             var row = new Rect2(box.Position.X + 8, y, box.Size.X - 16, Row - 3);
             Color colour = WaveView.ColourOf(group.Kind);
             Part(this, row, new Color(colour, Hovers(row) ? 0.20f : 0.08f));
             Icon(this, WaveView.IconOf(group.Kind), row.Position + new Vector2(19, row.Size.Y / 2), 24, colour);
-            // With friends the row has a flag at its end: one click, and the side is mine.
-            int part = Array.IndexOf(wave.Groups, group);
-            float end = right;
-            if (wave.Shared != null) { end -= 44; DrawRect(new Rect2(row.Position, new Vector2(4, row.Size.Y)), Sides.ColourOf(group.Against)); }
-            string title = wave.Shared != null && group.Against != Battle.Player ? T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}, against {Sides.PlayerName(group.Against)}") : group.Against == Battle.Player ? T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}") : T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}, against your ally");
+            string title = group.Against == Battle.Player ? T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}") : T($"{WaveView.WordOf(group.Kind)} from the {WaveView.SideOf(group)}, against your ally");
             string[] parts = [.. group.Units.Append(group.Squads).OfType<WavePart>().Select(u => T(Battle.Match.World.Types[u.Type].Name) is var name && Language.IsEnglish ? $"{u.Count} {name}" : $"{name} ×{u.Count}")];
             string units = string.Join(T(", ", "list"), parts);
             if (group.Squads != null) units = T($"{units} on board");
-            float room = end - row.Position.X - 42;
+            float room = right - row.Position.X - 42;
             int size = 18, small = 15;
             while (size > Least && Wide(title, size, Strong) > room - 30) size--;
             while (small > Least && Wide(units, small) > room) small--;
             Plain(this, new Vector2(row.Position.X + 40, y + 17), title, size, Ink, font: Strong);
-            Plain(this, new Vector2(end, y + 17), $"{group.Count}", 18, colour, HorizontalAlignment.Right, Title);
+            Plain(this, new Vector2(right, y + 17), $"{group.Count}", 18, colour, HorizontalAlignment.Right, Title);
             Plain(this, new Vector2(row.Position.X + 40, y + 34), Shortened(units, parts, small, room), small, new Color("c9dae2"));
             _said.Add($"{title}: {units}");
             Vector2 place = new Vector2(Map.CentreX(group.From), Map.CentreY(group.From)) / 1000;
             Button(row, _ => Battle.LookAt(place), new Tip(title, $"{units}. {T("Click to see where.")}"));
-            if (wave.Shared != null)
-            {
-                var side = new Rect2(row.End.X - 40, row.Position.Y + 2, 38, row.Size.Y - 4);
-                int[] taken = Battle.TakenBy(part);
-                KeyBox(this, side, Hovers(side), taken.Contains(Battle.Player));
-                if (taken.Length == 0) Icon(this, "flag", side.GetCenter(), 20, Quiet);
-                for (int n = 0; n < taken.Length; n++) AllyMarks.Flag(this, new Vector2(side.GetCenter().X - 4 + (n - (taken.Length - 1) / 2f) * 9, side.End.Y - 6), 23, Sides.ColourOf(taken[n]));
-                _sides[part] = side;
-                Button(side, _ => Battle.TakeSide(part), new Tip(taken.Length == 0 ? T("Take this side") : string.Join(T(", ", "list"), taken.Select(Sides.PlayerName)), ""));
-            }
             y += Row;
         }
         if (wave.Groups.Length > MostRows)
@@ -99,21 +86,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         }
         if (wave.Shared is { } plan)
         {
-            // What comes after this one, so that everybody can prepare for it.
-            float half = (box.Size.X - 16 - 6) / 2;
-            for (int n = 1; n < plan.Ahead.Length && n <= 2; n++)
-            {
-                (int next, WaveTrial kind, int focus) = plan.Ahead[n];
-                bool great = Match.IsGreat(next);
-                var cell = new Rect2(box.Position.X + 8 + (n - 1) * (half + 6), y + 1, half, AheadRow - 6);
-                Color shade = kind != WaveTrial.None || great ? new Color("ff9a86") : Quiet;
-                Part(this, cell, new Color(shade, kind != WaveTrial.None ? 0.16f : 0.06f));
-                Plain(this, new Vector2(cell.Position.X + 10, cell.Position.Y + 21), $"{next}", 18, shade, font: Title);
-                string told = kind != WaveTrial.None ? SharedView.NameOf(kind, focus) : great ? T("Great wave") : "";
-                if (told != "") Icon(this, SharedView.IconOf(kind), new Vector2(cell.Position.X + 46, cell.GetCenter().Y), 20, shade);
-                Plain(this, new Vector2(cell.Position.X + 62, cell.Position.Y + 20), told, Shrunk(told, 16, cell.Size.X - 68, Strong), Ink, font: Strong);
-                _said.Add($"{next}: {told}");
-            }
+            PaintAhead(plan, new Rect2(box.Position.X + 8, y + 2, box.Size.X - 16, AheadRow - 6));
             y += AheadRow;
         }
         if (wave.Fights || Battle.Replay != null) return;

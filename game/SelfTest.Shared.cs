@@ -62,6 +62,10 @@ public partial class SelfTest
         int his = match.Players[1].Money;
         await Click(friends.Gives[(1, "money")].GetCenter(), MouseButton.Left);
         Check("one click gives money", await Turned(() => waves.Gave[0] == 500) && match.Players[1].Money >= his + 500);
+        await Quietly(() => match.Give(new Command(2, OrderKind.GiveMoney, 500, -1, [], Type: 0)));
+        await Frames(6);
+        Check("what a friend gives me flies to my money", friends.Flying.Contains("+500"));
+        Shoot("shared-gift");
         int tank = Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.Player[i] == 0 && match.CanBeGiven(i));
         battle.Selected.Clear();
         battle.Selected.Add(tank);

@@ -32,6 +32,8 @@ public sealed record SharedView(int[] Taken, int Persons, int Ready, int Stops, 
 public partial class Battle
 {
     private const int GiftOf = 500;
+    /// <summary>A friend has given me something: from whom, what the screen writes, and whether it is money.</summary>
+    public event Action<int, string, bool>? Received;
 
     private bool Commands => !Watching && !_demo && Replay == null && Now.Winner < 0;
     public bool CanTakeSides => Commands && Now.Wave?.Shared != null;
@@ -98,8 +100,8 @@ public partial class Battle
         switch (happened.Kind)
         {
             case EventKind.Gift when happened.Other == Player:
-                Announce(happened.X > 0 ? T($"{Sides.PlayerName(who)}: +{happened.X:N0} money") : P(happened.Y, $"{Sides.PlayerName(who)}: +{happened.Y} unit", $"{Sides.PlayerName(who)}: +{happened.Y} units"), Sides.Ink(Sides.ColourOf(who)));
-                _sounds.Play("taken");
+                Received?.Invoke(who, $"+{(happened.X > 0 ? happened.X : happened.Y):N0}", happened.X > 0); // it flies: no text beside it
+                _sounds.Play("promote");
                 break;
             case EventKind.PlayerDown:
                 Vector3 place = GroundOf(Map.Home(Match.World.StartOf(who), Mover.Land));
