@@ -11,7 +11,7 @@ internal sealed record Group(string[] Names, int[][] Places);
 /// </summary>
 internal sealed class Find
 {
-    private const float Neighbours = 0.25f, Sailing = 0.35f, Fortress = 0.25f, SmallFort = 0.35f, Contested = 0.30f, OwnSlack = 2.5f, LongSailing = 0.95f /* as on Storm Coast, which is a long coast too */, InRows = 0.42f /* who lives at the end of a long coast is far from most others, and has fewer neighbours */, Guard = 70;
+    private const float Neighbours = 0.25f, Sailing = 0.35f, Fortress = 0.25f, SmallFort = 0.35f, Contested = 0.30f, OwnSlack = 2.5f, LongSailing = 0.95f /* as on Storm Coast, which is a long coast too */, LongNear = 0.40f, InRows = 0.42f /* who lives at the end of a long coast is far from most others, and has fewer neighbours */, Guard = 70;
     private static readonly (float Least, float Most) Territory = (0.65f, 1.45f);
 
     public readonly Raise Land;
@@ -199,7 +199,7 @@ internal sealed class Find
         float ship(int s, int o) => _ship[s][Seas[o]];
         bool long_ = Land.Plan.Open != null && _count == 8;
         Spread("tanks to the nearest start", Nth(tank, 0), Neighbours);
-        Spread("tanks to the second nearest", Nth(tank, 1), long_ ? SmallFort : Neighbours);
+        Spread("tanks to the second nearest", Nth(tank, 1), long_ ? LongNear : Neighbours);
         Spread("tanks to all others", [.. Enumerable.Range(0, _count).Select(s => Enumerable.Range(0, _count).Where(o => o != s).Average(o => tank(s, o)))], long_ ? InRows : Neighbours);
         Spread("ships to the nearest start", Nth(ship, 0), Sailing, 6);
         Spread("ships to the second nearest", Nth(ship, 1), long_ ? LongSailing : Sailing, 6);
@@ -207,8 +207,8 @@ internal sealed class Find
         if (near is < 55 or > 135) Bad($"the nearest neighbour is {near:F0} s away", 3);
         // Forts: the way into the court.
         float[] Court(Func<Fortress, bool> which, float[][] time) => [.. Enumerable.Range(0, _count).Select(s => Land.Forts.Where(which).Min(f => Inside(f, time[s])))];
-        Spread("tanks to the great fortress", Court(f => f.Great, _tank), long_ ? Contested : Fortress);
-        Spread("hovercraft to the great fortress", Court(f => f.Great, _hover), Fortress + 0.05f);
+        Spread("tanks to the great fortress", Court(f => f.Great, _tank), long_ ? SmallFort : Fortress);
+        Spread("hovercraft to the great fortress", Court(f => f.Great, _hover), Fortress + (long_ ? 0.12f : 0.05f));
         Spread("tanks to the nearest small fort", Court(f => !f.Great, _tank), SmallFort);
         foreach (Fortress fort in Land.Forts)
             foreach (var (gap, at, way) in fort.Holes)

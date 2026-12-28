@@ -8,7 +8,7 @@ internal sealed partial class Raise
     /// <summary>Deep water in the flats and in the sea: its line, half its width, its bed.</summary>
     private readonly List<(P[] Line, float Half, float Bed)> _deep = [];
     /// <summary>Where tanks wade through it at Ebb, and how wide.</summary>
-    private readonly List<(P At, float Wide)> _fords = [];
+    private readonly List<(P From, P To, float Wide)> _fords = [];
     /// <summary>Hills from end to end, drawn flat.</summary>
     private Sketch Open => Plan.Open!;
     private P Laid(P flat) => Plan.Middle + Open.Bend(flat);
@@ -65,15 +65,15 @@ internal sealed partial class Raise
                     _deep.Add(([.. Enumerable.Range(0, count + 1).Select(n => from + (to - from) * n / count).Select(u => Laid(new P(u, Lane(u))))], o.Story == Story.River ? 39 : 37, -4.2f));
                 }
                 // Over the bars, and to the islands.
-                if (o.Around(last + 128) == 0) _fords.Add((Laid(new P(last + 128, Lane(last + 128))), 52));
-                if (o.West == Sketch.End.Sea) _fords.Add((Laid(new P(-last - 128, Lane(-last - 128))), 52));
-                if (o.InRow) _fords.Add((Laid(new P(0, Lane(0))), 52));
+                if (o.Around(last + 128) == 0) Ford(last + 128, Lane(last + 128), 44);
+                if (o.West == Sketch.End.Sea) Ford(-last - 128, Lane(-last - 128), 44);
+                if (o.InRow) Ford(0, Lane(0), 44);
                 foreach (var (at, _) in o.Greats.Where(g => o.Around(g.At.X) > 0))
                 {
-                    _fords.Add((Laid(new P(at.X, Lane(at.X))), 60));
+                    Ford(at.X, Lane(at.X), 52);
                     _down.Add(Laid(8, at - new P(0, o.Shore(at.X) + 40), at + new P(0, o.Shore(at.X) + 40)));
                 }
-                if (o.Story == Story.River && !o.InRow) { _fords.Add((Laid(new P(0, Lane(0))), 58)); _down.Add(Laid(8, new P(0, axis - o.Half - 40), new P(0, axis + o.Half + 40))); }
+                if (o.Story == Story.River && !o.InRow) { Ford(0, Lane(0), 50); _down.Add(Laid(8, new P(0, axis - o.Half - 40), new P(0, axis + o.Half + 40))); }
                 if (o.West == Sketch.End.River && o.Around(-last - 190) == 0)
                 {
                     _rivers.Add((Laid(6, new P(-last - 760, axis - 40), new P(-last - 600, axis + 46), new P(-last - 470, axis - 40), new P(-last - 340, axis + 26), new P(-last - 206, axis), new P(-last - 110, axis - 8), new P(-last - 10, axis)), 13, 34, -0.5f, -1.0f));
@@ -92,7 +92,7 @@ internal sealed partial class Raise
                 {
                     Roads.Add(Laid(8, new P(-last - 420, 0), new P(-last - 560, Sway(60))));
                     _down.Add(Laid(8, new P(-last - 200, 0), new P(-last - 430, 0)));
-                    _fords.Add((Laid(new P(-last - 352, 0)), 64));
+                    Ford(-last - 352, 0, 56);
                 }
             }
             else foreach (P c in o.Cells) for (int k = -1; k <= 1; k++) _down.Add(Laid(8, new P(c.X + k * o.A, 60 - o.B), new P(c.X + k * o.A, o.B - 60)));
@@ -110,6 +110,9 @@ internal sealed partial class Raise
 
     private readonly List<(P At, P Way, float Reach)> _crossings = [];
 
+    /// <summary>A bar from bank to bank, straight across the way of the ships.</summary>
+    private void Ford(float u, float v, float wide) => _fords.Add(Open.Band ? (Laid(new P(u, v - 128)), Laid(new P(u, v + 128)), wide) : (Laid(new P(u - 84, v)), Laid(new P(u + 84, v)), wide));
+
     private void OpenLand()
     {
         FindMild();
@@ -121,7 +124,7 @@ internal sealed partial class Raise
         Array.Fill(lane, -99);
         foreach (var (line, half, deep) in _deep)
             G.Along(line, half + 70, (n, far, _, _) => { float inside = Math.Max(half, half + 6 + 26 * Large[n] + 7 * Middle[n]) - far; if (inside > lane[n]) (lane[n], bed[n]) = (inside, deep); });
-        foreach (var (at, wide) in _fords) G.Around(at, wide + 50, (n, far) => ford[n] = Math.Max(ford[n], Step(wide + 14, wide - 4, far + 20 * Middle[n] + 7 * Small[n])));
+        foreach (var (from, to, wide) in _fords) G.Along([from, to], wide + 50, (n, far, _, _) => ford[n] = Math.Max(ford[n], Step(wide + 14, wide - 4, far + 20 * Middle[n] + 7 * Small[n])));
         var isles = new List<(P At, float Reach)>();
         void Isle(float u, float v, float reach) => isles.Add((Laid(new P(u, v)), reach));
         foreach (var (at, _) in o.Greats) if (o.Story != Story.Peninsula) Isle(at.X, at.Z, o.Isle);
@@ -214,7 +217,9 @@ internal sealed partial class Raise
                 if (isle > dry) (dry, cliff, lift) = (isle, isle > -20 && o.Greats.Any(g => flat.To(g.At) < o.Isle + 30) ? 0 : 0.7f * cliff + 0.3f, 0);
                 Dry[n] = dry;
                 Height[n] = Form(n, dry, tidal, cliff, lift, floor);
-                if (lane[n] > -10 && dry < 4)
+                // At a ford the bank is a beach that tanks get up.
+                if (ford[n] > 0 && lane[n] is < 0 and > -60) Height[n] = Mix(Height[n], Math.Min(Height[n], Table([0, 14, 46], [0.2f, 1.2f, 5.4f], -lane[n])), ford[n]);
+                if (lane[n] > -10 && (dry < 4 || ford[n] > 0.5f && lane[n] > 0))
                 {
                     float deep = Table([-10, 0, 8, 20], [1.0f, 0.2f, -1.8f, bed[n]], lane[n]);
                     if (Height[n] > -6) { float to = Mix(deep, Math.Max(deep, FordBed), ford[n]); if (to < Height[n]) Height[n] = to; else if (ford[n] > 0.5f && Height[n] < FordBed) Height[n] = FordBed; }

@@ -45,7 +45,7 @@ internal sealed class Sketch
         InRow = eight;
         (A, B, Half) = story switch
         {
-            Story.Strait => (284f, 272f, 152f), Story.River => (276, 256, 112), Story.Bay => (284, 268, 150), Story.Fjord => (276, 258, 138), Story.Peninsula => (278, 196, 0), _ => (272, 226, 0),
+            Story.Strait => (284f, 272f, 152f), Story.River => (276, 262, 124), Story.Bay => (284, 268, 150), Story.Fjord => (276, 258, 138), Story.Peninsula => (278, 196, 0), _ => (272, 226, 0),
         };
         if (InRow) A = 226;
         if (eight && story == Story.Chain) B = 212;
