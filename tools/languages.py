@@ -169,7 +169,7 @@ def data_texts():
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
     yield from coast_texts()
-    for file in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
+    for file in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/missions/together").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/{file.parent.name}/{file.name}")
     for file in (ROOT / "src/Record/Medal.cs", ROOT / "src/Record/RecordBook.cs", ROOT / "src/Saves/SaveShelf.cs"):  # what the libraries say to the player
         for l in literals(file.read_text(encoding="utf8")):
@@ -195,7 +195,7 @@ def map_texts(plan, where):
         for key, value in plan.items():
             if key in ("name", "title", "about", "text", "line") and isinstance(value, str):
                 yield where, value
-            elif key == "names":
+            elif key in ("names", "parts"):
                 yield from ((where, name) for name in value)
             else:
                 yield from map_texts(value, where)

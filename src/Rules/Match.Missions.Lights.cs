@@ -92,6 +92,7 @@ public sealed partial class Match
         if (deed.Safe != null)
             foreach (int i in Those(deed.Safe).ToArray())
                 if (Map.Between(World.CellOf(i), PlaceOf(deed.At!)) is var far && far <= MissionPlan!.Places[deed.At!][2] * 1000L * (MissionPlan.Places[deed.At!][2] * 1000L)) mission.Units.Find(u => u.Id == World.IdOf(i))!.Least = 100;
+        if (deed.Holds != null) foreach (int i in Those(deed.Holds).ToArray()) SetStance(i, Stance.HoldFire);
         if (deed.Fights != null) foreach (int i in Those(deed.Fights).ToArray()) SetStance(i, Stance.Guard);
         if (deed.Dark is { } dark) mission.Dark = dark;
         if (deed.Wake != null) foreach (int i in Those(deed.Wake)) if (World.TypeOf(i).IsGiant && IsAsleep(World.GiantOf(i))) World.Rouse(i);

@@ -1,0 +1,106 @@
+{
+  "of": "xi5", "id": "xi5two", "friend": 2,
+  "lasts": [14, 14, 16, 17],
+  "parts": ["Builds and keeps the light", "Brings the boats home"],
+  "briefing": [
+    {"who": "egypt", "text": "Eleven stands in my harbour. Three hours, and it has not walked away!", "mood": "whispers, so as not to frighten it"},
+    {"who": "north-korea", "text": "Nine of my boats are at sea. It is dark. I go and get them.", "mood": "has her cap on already"},
+    {"who": "ten", "text": "The Returns Office has written again! In capital letters!", "mood": "holds the letter far away from itself"}
+  ],
+  "places": {
+    "berth": [197, 130, 24], "strait": [330, 40, 20], "nest-1": [450, 145, 34], "nest-2": [410, 300, 34], "nest-3": [560, 185, 34], "nest-4": [48, 62, 34],
+    "far-sea": [630, 30, 20], "river": [452, 90, 16], "office-sea": [420, 35, 22]
+  },
+  "units": [
+    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "least": 50},
+    {"type": "riflemen", "player": 0, "count": [2, 2, 3, 3], "at": "light"},
+    {"type": "splinter", "player": 2, "count": [4, 3, 3, 3], "at": "berth"},
+    {"type": "pike", "player": 2, "count": [3, 3, 3, 3], "at": "berth"},
+    {"type": "coxswain", "player": 3, "count": [1, 1, 2, 2], "at": "strait"},
+    {"type": "coxswain", "player": 3, "count": [1, 2, 2, 3], "at": "nest-1", "tag": "pack-1"},
+    {"type": "lamplighter", "player": 3, "count": [0, 1, 1, 1], "at": "nest-2", "tag": "pack-2"},
+    {"type": "coxswain", "player": 3, "count": [2, 1, 2, 3], "at": "nest-2", "tag": "pack-2"}
+  ],
+  "goals": [
+    {"id": "wait", "text": "Keep the light on", "at": "light"},
+    {"id": "army", "text": "Build an army", "seconds": 150},
+    {"id": "keep-on", "text": "Keep the light on", "at": "light"},
+    {"id": "find-1", "text": "Find two boats", "at": "nest-1"},
+    {"id": "find-2", "text": "Find two more", "at": "nest-2"},
+    {"id": "home-1", "text": "Bring four boats home", "at": "quay", "who": "boat", "need": 4, "carry": "boat"},
+    {"id": "find-3", "text": "Find two boats", "at": "nest-3"},
+    {"id": "find-4", "text": "Find the last two", "at": "nest-4"},
+    {"id": "home-2", "text": "Bring four more home", "at": "quay", "who": "late-boat", "need": 4, "carry": "late-boat"},
+    {"id": "dark-goal", "text": "Hold the dark light", "at": "light"},
+    {"id": "fleet-goal", "text": "Sink the ships of the office", "at": "fleet"},
+    {"id": "come-home", "text": "Come home", "at": "quay", "carry": "ryu"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "army", "for": 0}, {"goal": "find-1", "for": 1}]},
+    {"id": "go-and-get", "wait": 16, "do": [{"say": "egypt", "for": 1, "text": "Bring them all, Ryu! I make so much light, they can read by it!", "mood": "waves with a lamp in each hand"}]},
+    {"id": "keeper", "when": [{"after": "start", "seconds": 150}], "do": [{"done": "army"}, {"goal": "keep-on", "for": 0}, {"say": "north-korea", "for": 0, "text": "They only trust a light with somebody beside it. Please stand there.", "mood": "it is the first time that she asks for something"}]},
+    {"id": "raid", "when": [{"after": "start", "seconds": [150, 130, 120, 110]}], "every": [54, 56, 52, 46], "times": 60, "until": "office-comes", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 2, 2, 2], "at": "south", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mule", "player": 4, "count": [1, 1, 2, 3], "at": "north-east", "order": "Attack", "to": "light"}}]},
+
+    {"id": "first", "when": [{"near": "nest-1", "who": "second", "least": 1}, {"near": "nest-1", "who": "theirs", "most": 0}, {"near": "light", "who": "first", "least": 1}], "wait": 2, "do": [
+      {"done": "find-1"}, {"goal": "find-2", "for": 1}, {"send": {"type": "splinter", "player": 2, "count": 2, "at": "nest-1", "tag": "boat", "name": "Night Boat"}}, {"say": "north-korea", "text": "There they are. Nobody has ever left a light on for them.", "mood": "over the radio, very quietly"}]},
+    {"id": "sail", "when": [{"after": "first"}, {"near": "nest-2", "who": "second", "least": 1}, {"near": "nest-2", "who": "theirs", "most": 0}, {"near": "light", "who": "first", "least": 1}], "wait": 2, "do": [
+      {"done": "find-2"}, {"goal": "home-1", "for": 1}, {"send": {"type": "splinter", "player": 2, "count": 2, "at": "nest-2", "tag": "boat", "name": "Night Boat"}}]},
+    {"id": "sail-on", "when": [{"after": "sail", "seconds": 5}, {"alive": "boat", "most": 3}], "every": [26, 25, 24, 23], "times": 60, "until": "half", "do": [{"send": {"type": "splinter", "player": 2, "count": 1, "at": "office-sea", "tag": "boat"}}]},
+    {"id": "half", "when": [{"after": "sail"}, {"near": "quay", "who": "boat", "least": 4}], "do": [
+      {"done": "home-1"}, {"safe": "boat", "at": "quay"}, {"join": "boat", "player": 1}, {"goal": "find-3", "for": 1}, {"say": "ten", "text": "Four! I have counted them with my feet!", "mood": "it has no feet, and is very proud"},
+      {"send": {"type": "pike", "player": 2, "count": [2, 1, 2, 2], "at": "berth"}},
+      {"send": {"type": "coxswain", "player": 3, "count": [2, 2, 3, 3], "at": "nest-3"}}, {"send": {"type": "lamplighter", "player": 3, "count": [0, 1, 1, 2], "at": "nest-3"}},
+      {"send": {"type": "coxswain", "player": 3, "count": [1, 2, 3, 3], "at": "nest-4"}}, {"send": {"type": "groundswell", "player": 4, "count": [0, 0, 1, 1], "at": "nest-4"}}]},
+    {"id": "third", "when": [{"after": "half"}, {"near": "nest-3", "who": "second", "least": 1}, {"near": "nest-3", "who": "theirs", "most": 0}, {"near": "light", "who": "first", "least": 1}], "wait": 2, "do": [
+      {"done": "find-3"}, {"goal": "find-4", "for": 1}, {"send": {"type": "splinter", "player": 2, "count": 2, "at": "nest-3", "tag": "late-boat", "name": "Night Boat"}}]},
+    {"id": "fourth", "when": [{"after": "third"}, {"near": "nest-4", "who": "second", "least": 1}, {"near": "nest-4", "who": "theirs", "most": 0}, {"near": "light", "who": "first", "least": 1}], "wait": 2, "do": [
+      {"done": "find-4"}, {"goal": "home-2", "for": 1}, {"send": {"type": "splinter", "player": 2, "count": 2, "at": "nest-4", "tag": "late-boat", "name": "Night Boat"}}]},
+    {"id": "late-on", "when": [{"after": "fourth", "seconds": 5}, {"alive": "late-boat", "most": 3}], "every": [26, 25, 24, 23], "times": 60, "until": "out-goes", "do": [{"send": {"type": "splinter", "player": 2, "count": 1, "at": "nest-4", "tag": "late-boat"}}]},
+    {"id": "wolves", "when": [{"after": "start", "seconds": 60}, {"alive": "wolf", "most": 3}], "every": [56, 48, 42, 36], "times": 40, "until": "out-goes", "do": [
+      {"send": {"type": "coxswain", "player": 3, "count": [1, 1, 2, 2], "at": "office-sea", "tag": "wolf", "order": "Hunt"}}]},
+
+    {"id": "out-goes", "when": [{"after": "fourth"}, {"near": "quay", "who": "late-boat", "least": 4}], "do": [{"done": "home-2"}, {"done": "keep-on"}, {"safe": "late-boat", "at": "quay"}, {"join": "late-boat", "player": 1}, {"dark": true}, {"sleep": "eleven"}, {"say": "ten", "text": "Eight! Eight are home! And... oh.", "mood": "in the middle of the cheering it goes dark"}]},
+    {"id": "in-the-dark", "when": [{"after": "out-goes", "seconds": 4}], "do": [{"goal": "dark-goal", "for": 0}]},
+    {"id": "drive", "when": [{"after": "stove", "seconds": 1}], "do": [{"goal": "fire", "for": 1}]},
+    {"id": "greedy", "when": [{"after": "out-goes", "seconds": 8}], "every": [36, 31, 28, 24], "times": 20, "until": "lit", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 2, 3, 4], "at": "south", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mule", "player": 4, "count": [1, 2, 3, 4], "at": "north-east", "order": "Attack", "to": "light"}}]},
+    {"id": "on-the-way", "when": [{"after": "stove", "seconds": 6}], "every": 30, "times": 4, "until": "lit", "do": [
+      {"send": {"type": "coxswain", "player": 3, "count": [1, 2, 2, 3], "at": "sea-west", "order": "Hunt"}}]},
+    {"id": "lamp-lost", "when": [{"after": "out-goes", "seconds": 20}, {"near": "light", "who": "theirs", "least": 1}, {"near": "light", "who": "own", "most": 0}], "wait": 15, "until": "lit", "do": [{"end": "lost", "text": "It stayed dark, and one boat is still outside."}]},
+
+    {"id": "lit", "when": [{"after": "drive"}, {"near": "light", "who": "stove", "least": 1}, {"near": "light", "who": "first", "least": 1}], "wait": 3, "do": [{"done": "fire"}, {"done": "dark-goal"}, {"dark": false}, {"wake": "eleven"}, {"join": "eleven", "player": 0}, {"say": "ten", "text": "It burns! The stove has lit the lamp! They are holding hands!", "mood": "they have no hands, it does not care"}]},
+    {"id": "office-comes", "when": [{"after": "lit", "seconds": 10}], "do": [
+      {"send": {"type": "domna", "player": 4, "at": "east", "tag": "office", "name": "Head Office", "health": [40, 65, 85, 100], "order": "Attack", "to": "light"}},
+      {"send": {"type": "bulwark", "player": 4, "count": [1, 2, 3, 4], "at": "east", "order": "Attack", "to": "light"}},
+      {"send": {"type": "groundswell", "player": 3, "count": [1, 1, 2, 2], "at": "office-sea", "tag": "fleet", "name": "Post Ship", "order": "Hold", "to": "mouth"}},
+      {"send": {"type": "lamplighter", "player": 3, "count": [1, 2, 2, 3], "at": "office-sea", "tag": "fleet", "name": "Post Ship", "order": "Hold", "to": "mouth"}},
+      {"send": {"type": "splinter", "player": 2, "count": [3, 2, 3, 4], "at": "quay"}},
+      {"look": "east", "seconds": 12}, {"say": "ten", "text": "The Head Office is coming! In person!", "mood": "reads the last line of the letter, and looks up"}]},
+    {"id": "yours", "when": [{"after": "office-comes", "seconds": 7}], "do": [{"goal": "office", "for": 0}, {"goal": "fleet-goal", "for": 1}, {"say": "north-korea", "text": "By land and by sea. You take the land. The sea is mine.", "mood": "it always was"}]},
+    {"id": "land-free", "when": [{"after": "office-comes", "seconds": 2}, {"alive": "office", "most": 0}], "do": [{"done": "office"}]},
+    {"id": "sea-free", "when": [{"after": "office-comes", "seconds": 2}, {"alive": "fleet", "most": 0}], "do": [{"done": "fleet-goal"}]},
+    {"id": "then-light", "when": [{"after": "land-free", "seconds": 1}, {"not": "sea-free"}], "do": [{"goal": "keep-on", "for": 0}]},
+    {"id": "then-office", "when": [{"after": "sea-free", "seconds": 1}, {"not": "land-free"}], "do": [{"goal": "office", "for": 1}]},
+
+    {"id": "falls", "when": [{"after": "land-free"}, {"after": "sea-free"}], "do": [{"done": "office"}, {"done": "fleet-goal"}, {"done": "keep-on"}, {"frail": "eleven"}, {"goal": "wait", "for": 0}, {"say": "egypt", "text": "Where is the last boat?", "mood": "suddenly very quiet"}]},
+    {"id": "her-boat", "when": [{"after": "falls", "seconds": 20}], "do": [{"send": {"type": "pike", "player": 2, "at": "far-sea", "tag": "ryu", "name": "The Last Boat", "calm": true, "least": 60}}, {"goal": "come-home", "for": 1}, {"look": "far-sea", "seconds": 10}, {"say": "north-korea", "text": "I am the last boat. I always am. I see a light.", "mood": "alone on the water, and for once it does not sound like it"}]},
+    {"id": "last-try", "when": [{"after": "falls", "seconds": 10}], "every": 25, "times": 4, "until": "home-now", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 2, 3, 4], "at": "south", "order": "Attack", "to": "light"}}, {"send": {"type": "mule", "player": 4, "count": [1, 1, 3, 4], "at": "north-east", "order": "Attack", "to": "light"}}]},
+    {"id": "last-wolves", "when": [{"after": "her-boat", "seconds": 4}], "every": 25, "times": 3, "until": "home-now", "do": [
+      {"send": {"type": "coxswain", "player": 3, "count": [1, 1, 2, 2], "at": "office-sea", "order": "Hunt"}}]},
+    {"id": "see", "when": [{"after": "her-boat", "seconds": 24}], "do": [{"say": "ten", "text": "There! There! There!", "mood": "forgets all other words"}]},
+    {"id": "home-now", "when": [{"after": "see", "seconds": 5}, {"near": "quay", "who": "ryu", "least": 1}, {"near": "light", "who": "first", "least": 1}], "do": [{"done": "wait"}, {"done": "come-home"}, {"peace": true}, {"morning": true}, {"say": "north-korea", "text": "We are late. The light was still on.", "mood": "steps ashore, takes off her cap"}]},
+
+    {"id": "fleet-help", "when": [{"after": "start", "seconds": 40}, {"alive": "second", "most": 4}, {"not": "falls"}], "every": [30, 30, 28, 24], "times": 60, "do": [
+      {"send": {"type": "pike", "player": 2, "count": [1, 1, 1, 2], "at": "berth"}}, {"send": {"type": "splinter", "player": 2, "count": 2, "at": "berth"}}]},
+
+    {"id": "land-help", "when": [{"after": "out-goes", "seconds": 10}, {"alive": "first", "most": 12}], "every": 24, "times": 16, "until": "home-now", "do": [
+      {"send": {"type": "sun-chariot", "player": 0, "count": [1, 1, 2, 2], "at": "home"}}, {"send": {"type": "halberd", "player": 0, "count": 1, "at": "home"}}]},
+
+    {"id": "late", "when": [{"after": "start", "seconds": [1200, 1020, 960, 900]}, {"not": "out-goes"}], "do": [{"end": "lost", "text": "The boats did not find the harbour."}]}
+  ],
+  "without": ["boats", "sail-b", "sail-c", "sail-d", "moored"]
+}
