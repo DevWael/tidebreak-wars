@@ -30,7 +30,7 @@ public sealed class Overture
     private float _up, _far;
     /// <summary>From which side the camera sees the base when it is unfolded.</summary>
     public float Rests => _round.To;
-    private const float Step = 2, Usual = 40, Wide = 54; // m, and the angle of the lens at the end and low over the ground, in degrees
+    private const float Step = 2, Usual = 40, Wide = 54, Near = 33; // m, and the angle of the lens at the end, low over the ground and before the base, in degrees
 
     /// <summary>What can be flown past.</summary>
     public readonly record struct Sight(string Name, Vector3 Place, float Reach, float Worth);
@@ -90,11 +90,11 @@ public sealed class Overture
                         if (pass.DistanceTo(end) is < 50 or > 300) continue;
                     }
                     for (int n = 0; n < 24; n++)
-                        foreach (float away in (float[])[110, 160, 220, 290])
+                        foreach (float away in (float[])[70, 110, 160, 220])
                         {
                             Vector2 first = pass + Vector2.FromAngle(n * Mathf.Tau / 24) * away;
                             float length = away + pass.DistanceTo(end);
-                            if (first.X < -120 || first.Y < -120 || first.X > size.X + 120 || first.Y > size.Y + 120 || length is < 190 or > 380) continue;
+                            if (first.X < -120 || first.Y < -120 || first.X > size.X + 120 || first.Y > size.Y + 120 || length < 150 || length > (sight == null ? 320 : 380)) continue;
                             Vector2 comes = (pass - first).Normalized(), goes = sight == null ? comes : (end - pass).Normalized(), inwards = (home - end).Normalized();
                             float bend = Math.Abs(comes.AngleTo(goes)), last = Math.Abs(goes.AngleTo(inwards));
                             if (bend > 1.15f || last > 1.5f) continue;
@@ -109,7 +109,7 @@ public sealed class Overture
                             }
                             bool starts = _sky.TopAt(first.X, first.Y) <= _sky.Level + 0.05f;
                             float sea = wet / (float)Math.Max(1, of), rival = rivals.Count == 0 ? 999 : rivals.Min(r => new Vector2(r.X, r.Z).DistanceTo(first)), own = home.DistanceTo(first);
-                            float worth = turn.Worth + (sight?.Worth ?? 0) + (starts ? 30 : 0) + 34 * Math.Min(sea, 0.6f) - bend * 13 - last * 7 - climb * 0.16f - Math.Abs(length - 290) * 0.06f - (rival < own ? 40 + (own - rival) * 0.3f : 0);
+                            float worth = turn.Worth + (sight?.Worth + 14 ?? 0) + (starts ? 30 : 0) + 34 * Math.Min(sea, 0.6f) - bend * 13 - last * 7 - climb * 0.16f - Math.Abs(length - 230) * 0.06f - (rival < own ? 40 + (own - rival) * 0.3f : 0);
                             if (worth <= best) continue;
                             (best, OverSea, Passes, _sight, _sightReach) = (worth, sea, sight?.Name ?? "", sight?.Place, sight?.Reach ?? 0);
                             (_round, _up, _far) = ((turn.Round, turn.To), turn.Up, turn.Far);
@@ -160,7 +160,7 @@ public sealed class Overture
             float top = _sky.Level;
             foreach (Vector2 aside in (Vector2[])[default, new(4, 0), new(-4, 0), new(0, 4), new(0, -4)]) top = Math.Max(top, _sky.TopAt(_way[n].X + aside.X, _way[n].Y + aside.Y));
             // Over land high enough that single plants are no picture, and down again where the base comes into sight.
-            needs[n] = top + (top <= _sky.Level + 0.05f ? 7.5f : Mathf.Lerp(7, 16, Mathf.SmoothStep(16, 80, (count - 1 - n) * Step)));
+            needs[n] = top <= _sky.Level + 0.05f ? top + 7.5f : Math.Max(top + 7, Math.Min(top, _sky.Level + 9) + 16 * Mathf.SmoothStep(16, 80, (count - 1 - n) * Step)); // walls and trees are passed as near as before
         }
         needs[^1] = end;
         // As high as it must be with a slope that is no more than so steep, seen from both sides.
@@ -212,7 +212,7 @@ public sealed class Overture
         float meets = Mathf.SmoothStep(0, 1, (float)Math.Clamp((now - Arrives + 0.9) / 1.4, 0, 1));
         (Vector3 place, Vector3 ahead) = OnWay(Eased((float)Math.Clamp(now / Arrives, 0, 1)));
         if (meets > 0) place = place.Lerp(Turning(now), meets);
-        Vector3 look = ahead with { Y = Mathf.Lerp(ahead.Y, Math.Max(_sky.Level, _sky.TopAt(ahead.X, ahead.Z)), 0.5f) - 5 }, heart = _base + Vector3.Up * 5;
+        Vector3 look = ahead with { Y = Mathf.Lerp(ahead.Y, Math.Max(_sky.Level, _sky.TopAt(ahead.X, ahead.Z)), 0.5f) - 5 }, heart = _base + Vector3.Up * 7.5f;
         // It looks at what it passes, for as long as that lies ahead and near.
         if (_sight is { } sight)
         {
@@ -223,14 +223,14 @@ public sealed class Overture
         float home = Mathf.SmoothStep(0, 1, (float)Math.Clamp((now - Arrives * 0.56) / (Arrives * 0.44 + 0.3), 0, 1));
         look = Towards(place, look, heart, home);
         double leaves = Turned - 0.8;
-        float fov = Mathf.Lerp(Wide, 46, home), rise = (float)Math.Clamp((now - leaves) / (Lasts - leaves), 0, 1);
+        float fov = Mathf.Lerp(Wide, Near, home), rise = (float)Math.Clamp((now - leaves) / (Lasts - leaves), 0, 1);
         if (rise > 0)
         {
             // Up to the usual view: around the base, not straight through what stands there, and out of the turn without a stop.
             float part = rise * rise * (3 - 2 * rise), round = Mathf.LerpAngle(RoundAt(now), _lastYaw, part), up = Mathf.Lerp(_up, _lastUp, part), far = Mathf.Lerp(FarAt(now), _lastFar, part);
             place = (_base + Vector3.Up * 4).Lerp(_last, part) + Polar(round, up, far);
             look = heart.Lerp(_last, part);
-            fov = Mathf.Lerp(46, Usual, part);
+            fov = Mathf.Lerp(Near, Usual, part);
         }
         // A pilot, not a rail.
         float sways = (float)(1 - Math.Clamp((now - Arrives) / 1.5, 0, 1)) * 0.5f, t = (float)now;

@@ -196,7 +196,7 @@ public partial class Battle
             (_before.Place[one.Slot], _before.Heading[one.Slot]) = (place, heading);
         }
         if (_carrier == null) return;
-        float unfolds = Mathf.Clamp((float)(now - Beat(0.1)) / (Beat(2.3) - Beat(0.1)), 0, 1);
+        float unfolds = Mathf.Clamp((float)(now - Beat(0.6)) / (Beat(2.4) - Beat(0.6)), 0, 1);
         (Now.Alive[_mainAt], Now.Unfolded[_mainAt]) = (unfolds > 0, unfolds);
         if (_towerAt >= 0) Now.Alive[_towerAt] = now > Beat(1.6);
     }
@@ -279,7 +279,7 @@ public partial class Battle
     private void DrawHonour(float delta)
     {
         bool opens = _overture != null && _carrier != null;
-        if (!opens && (_crewLeaves < 0 || _honour == null || _clock > _crewLeaves + 5) || _mainAt < 0 || opens && _opened < Beat(0.05) || Match.Own(Player, Role.Rifles) is not (>= 0 and var rifles)) return;
+        if (!opens && (_crewLeaves < 0 || _honour == null || _clock > _crewLeaves + 5) || _mainAt < 0 || opens && _opened < Beat(-0.15) || Match.Own(Player, Role.Rifles) is not (>= 0 and var rifles)) return;
         UnitType type = Match.World.Types[rifles], main = Match.World.Types[Now.Type[_mainAt]];
         Vector3 home = Now.Place[_mainAt];
         // On the side from which the camera sees them salute.
@@ -288,7 +288,7 @@ public partial class Battle
         for (int n = 0; n < Honour; n++)
         {
             Vector3 post = home + out_ * (half + 5.5f + 2.3f * (n % 2)) + along * ((n / 2 - (Honour / 2 - 1) / 2f) * 3.0f), door = home + out_ * (half * 0.45f) + along * (n - Honour / 2f) * 0.5f, off = home + out_ * 4.2f + along * ((n % 5 - 2) * 1.5f);
-            float since = opens ? (float)(_opened - Beat(0.05) - 0.07 * n) : 99, runs = off.DistanceTo(post) / 5.2f;
+            float since = opens ? (float)(_opened - Beat(-0.15) - 0.05 * n) : 99, runs = off.DistanceTo(post) / 8.5f; // away before it unfolds under them
             if (since < 0) continue;
             Vector3 place;
             Deed deed = Deed.None;
@@ -301,8 +301,8 @@ public partial class Battle
                 (place, goes) = part <= 0 ? (post, false) : (post.Lerp(door, part), true);
                 if (goes) heading = side + Mathf.Pi;
             }
-            else if (since < 0.45f) place = off;
-            else if (since - 0.45f < runs) (place, goes) = (off.Lerp(post, (since - 0.45f) / runs), true);
+            else if (since < 0.3f) place = off;
+            else if (since - 0.3f < runs) (place, goes) = (off.Lerp(post, (since - 0.3f) / runs), true);
             else
             {
                 (place, heading) = (post, side + Mathf.Pi); // they look at the flag
