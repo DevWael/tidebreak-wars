@@ -7,46 +7,30 @@ namespace TidebreakWars.Game;
 // how far the player got here, and in place of more players he can have one friend.
 public sealed partial class SetupScreen
 {
-    private Button _survival = null!;
-
     private static string WavesAt(BotLevel level)
     {
         int best = MatchChoice.BestWave(level), first = SurvivalLevel.Of(level).First;
         return best > 0 ? T($"First wave after {Records.Time(first)}. Best: {best}") : T($"First wave after {Records.Time(first)}");
     }
 
-    /// <summary>The best wave of each level is that of the chosen map.</summary>
-    private void MarkBestWaves()
+    private void FillWaves()
     {
-        foreach (BotLevel level in Enum.GetValues<BotLevel>()) _levels[(int)level].GetChildren().OfType<Label>().First().Text = WavesAt(level);
-    }
-
-    private void RefreshSurvival()
-    {
-        Nation? enemy = Nation.Find(MatchChoice.Enemy);
-        _computers.Text = T("THE WAVES");
-        _more.Text = MatchChoice.Friend is { } friend ? T($"Ally: {MatchChoice.NameOf(friend)}").Caps() : T("ALONE");
-        _opponent.Show(enemy?.Name ?? T("Surprise"), enemy?.Specialty ?? "", [enemy]);
-    }
-
-    /// <summary>The window in which the player takes a friend, or none.</summary>
-    public void OpenFriend()
-    {
-        NoteOpener();
-        _window?.QueueFree();
-        _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Alone, or with an ally?"), _tight ? 1100 : 1180, Close);
-        HBoxContainer row = Menu.Row(body, 10);
+        Menu.Heading(_players, T("THE WAVES"), 28);
+        var levels = new GridContainer { Columns = 2 };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) levels.AddThemeConstantOverride(gap, 8);
+        _players.AddChild(levels);
         var group = new ButtonGroup();
-        Pick(T("Alone"), null);
-        foreach (BotLevel level in Enum.GetValues<BotLevel>()) Pick(MatchChoice.NameOf(level), level);
-        Reach(_window);
+        foreach (BotLevel level in Enum.GetValues<BotLevel>()) Menu.Option(levels, MatchChoice.NameOf(level), WavesAt(level), MatchChoice.Level == level, group, () => Change(() => { MatchChoice.SetLevel(level); return ""; }), 66).Name = $"Waves{level}"; // no text
 
-        void Pick(string name, BotLevel? level)
-        {
-            Button key = Menu.Option(row, name, "", MatchChoice.Friend == level, group, () => { MatchChoice.SetFriend(level); Refresh(); }, 60);
-            key.Name = $"Friend{level?.ToString() ?? "Alone"}"; // no text
-            key.CustomMinimumSize = new Vector2(190, 60);
-        }
+        var enemy = new CountryKey(Nation.Find(MatchChoice.Enemy), null) { Name = "Country1", CustomMinimumSize = new Vector2(0, 46) };
+        enemy.Pressed += () => { Main.Click(); _row = "Country1"; PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); }); };
+        _players.AddChild(enemy);
+
+        // Alone, or with a friend.
+        Menu.Heading(_players, T("Ally"), 24);
+        BotLevel[] all = Enum.GetValues<BotLevel>();
+        Button[] friends = Menu.Choice(_players, [T("Alone"), .. all.Select(MatchChoice.NameOf)], MatchChoice.Friend is { } friend ? (int)friend + 1 : 0, n => Change(() => { MatchChoice.SetFriend(n == 0 ? null : all[n - 1]); return ""; }), high: 46);
+        for (int n = 0; n < friends.Length; n++) friends[n].Name = $"Friend{(n == 0 ? "Alone" : all[n - 1])}"; // no text
+        _players.AddChild(new Rivals([(Nation.Find(MatchChoice.Enemy), Look.TeamColour[1])]) { SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 }
