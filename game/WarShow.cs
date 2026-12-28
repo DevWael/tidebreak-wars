@@ -102,7 +102,7 @@ public sealed partial class WarShow(Main main, string how) : Node
 
     private async Task Until(Func<bool> done, string what)
     {
-        for (ulong last = Time.GetTicksMsec() + 240_000; !done(); await Next())
+        for (ulong last = Time.GetTicksMsec() + 1_200_000; !done(); await Next())
         {
             if (Time.GetTicksMsec() > last) throw new TimeoutException(what);
             if (Time.GetTicksMsec() - _told > 8000) { _told = Time.GetTicksMsec(); GD.Print($"WAR SHOW {Who} waits until {what}, {_told / 1000} s, {Engine.GetProcessFrames()} frames, page {Page?.GetInstanceId()} coast {Page?.OnCoast?.GetInstanceId()}"); }

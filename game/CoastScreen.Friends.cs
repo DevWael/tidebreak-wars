@@ -90,6 +90,9 @@ public sealed partial class CoastScreen
         return at.X >= 0 && at.Z >= 0 && at.X <= Coast.Wide && at.Z <= Coast.High ? new Vector2(at.X, at.Z) : null;
     }
 
+    /// <summary>How far to the right of a town its name reaches: flags stand behind it.</summary>
+    internal float Behind(int region, Vector2 foot, float least) => Math.Max(least, _signs.Names[region].End.X - foot.X + 4);
+
     internal bool CoversName(Rect2 what) => _signs.Names.Any(n => n.Intersects(what));
 
     /// <summary>In every picture, from the page around the map.</summary>
@@ -319,8 +322,8 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         foreach ((int region, Friend[] who, double since) in _recalls)
             if (On(screen.View.PlaceOf(region)) is { } foot)
                 for (int n = 0; n < who.Length; n++)
-                    if (_stays) Flag(foot + new Vector2(30 + n * 33, 4), Sides.Shade(who[n].Colour), who[n].Country, n, 1, 1, 0.58f);
-                    else Flag(foot + new Vector2(56 + n * 56, 6), Sides.Shade(who[n].Colour), who[n].Country, n, (float)Math.Min(1, (_clock - since) / 0.2), (float)Math.Clamp((since + RecallLasts - _clock) / 0.5, 0, 1));
+                    if (_stays) Flag(foot + new Vector2(screen.Behind(region, foot, 30) + n * 33, 4), Sides.Shade(who[n].Colour), who[n].Country, n, 1, 1, 0.58f);
+                    else Flag(foot + new Vector2(screen.Behind(region, foot, 56) + n * 56, 6), Sides.Shade(who[n].Colour), who[n].Country, n, (float)Math.Min(1, (_clock - since) / 0.2), (float)Math.Clamp((since + RecallLasts - _clock) / 0.5, 0, 1));
         if (screen.Plays) return;
         CoastView view = screen.View;
         // Our regions wear the colour of the friend who gets their gift.
@@ -334,7 +337,7 @@ internal sealed partial class FriendMarks(CoastScreen screen, CoastFriends frien
         {
             if (On(view.PlaceOf(group.Key)) is not { } foot || screen.Covers(new Rect2(foot - new Vector2(40, 90), 80, 90))) continue;
             int[] who = [.. group.Select(f => f.Key).Order()];
-            for (int n = 0; n < who.Length; n++) Flag(foot + new Vector2(56 + n * 56, 6), friends.ColourOf(who[n]), friends.ChairOf(who[n]).Country, who[n], (float)Math.Min(1, (_clock - _flags[who[n]].Since) / 0.28));
+            for (int n = 0; n < who.Length; n++) Flag(foot + new Vector2(screen.Behind(group.Key, foot, 56) + n * 56, 6), friends.ColourOf(who[n]), friends.ChairOf(who[n]).Country, who[n], (float)Math.Min(1, (_clock - _flags[who[n]].Since) / 0.28));
         }
         foreach ((int chair, Vector2 place) in _pointers)
             if (here.Contains(chair) && On(new Vector3(place.X, 0, place.Y)) is { } point && !screen.Covers(new Rect2(point, new Vector2(30, 30)))) Pointer(point, chair);
