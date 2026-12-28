@@ -50,6 +50,18 @@ public partial class Battle
         return _breakage.Prepare(type.Model, () => type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type), manner, triangles);
     }
 
+    /// <summary>For tests: the model of a type and how it is cut, or nothing when it does not break.</summary>
+    internal (Mesh[] Levels, CutModel.Manner Manner, int Triangles)? SkinToBreak(UnitType type)
+    {
+        if (type.Mover == Mover.Foot || type.Chain || (type.IsBuilding ? !_buildings.Has(type) : !UnitModels.Has(type.Model) || type.Figures > 1)) return null;
+        (CutModel.Manner manner, int triangles) = MannerOf(type);
+        return ((type.IsBuilding ? _buildings.SkinOf(type) : _units.SkinOf(type)).Levels, manner, triangles);
+    }
+    internal bool ReadyToBreak(UnitType type) => LookOf(type) is { Cut: not null };
+    /// <summary>For tests: how long the last picture took for everything here, in ms.</summary>
+    internal double BreakingCost { get; private set; }
+    private double _costs; // of the events since the last picture
+
     /// <summary>Each model is cut when the first of its type is seen, one in each picture, long before one breaks.</summary>
     private void PrepareToBreak()
     {
@@ -59,6 +71,14 @@ public partial class Battle
 
     /// <summary>A building, vehicle, ship or aircraft is lost and breaks. False when nobody could break it: then it burns as a whole.</summary>
     private bool BreakApart(int unit, UnitType type, Vector3 spot, bool drowned, bool flew)
+    {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        bool broke = TryToBreak(unit, type, spot, drowned, flew);
+        _costs += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        return broke;
+    }
+
+    private bool TryToBreak(int unit, UnitType type, Vector3 spot, bool drowned, bool flew)
     {
         if (_sounds.Voices.Rehearses || drowned && type.Mover != Mover.Ship || LookOf(type) is not { } look) return false;
         (Transform3D where, Color moves) = type.IsBuilding ? _buildings.LastOf(unit) : _units.LastOf(unit, type);
@@ -177,7 +197,9 @@ public partial class Battle
     /// <summary>Smoke, foam, sparks and light of what lies in pieces.</summary>
     private void DrawBreaking(float level, float delta)
     {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
         PrepareToBreak();
+        ClearSites();
         foreach (Breakage.Broken broken in _breakage.All)
         {
             if (broken.Lives || broken.Way is not { } way || broken.Tag is not Remains it) continue;
@@ -203,6 +225,23 @@ public partial class Battle
         }
         _plumes.Draw(_clock, level);
         _breakage.Draw(_clock, Camera, delta);
+        (BreakingCost, _costs) = (_costs + System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds, 0);
+    }
+
+    private int _cleared; // the tick in which somebody last looked for ruins under new buildings
+
+    /// <summary>Where somebody builds again the rubble goes into the ground.</summary>
+    private void ClearSites()
+    {
+        if (Now.Tick < _cleared + 10 && Now.Tick >= _cleared) return;
+        _cleared = Now.Tick;
+        foreach (Breakage.Broken ruin in _breakage.All)
+        {
+            if (ruin.Lives || ruin.Tag is not Remains { Type.IsBuilding: true } it || it == _ofHouses || _clock - ruin.Born is not (> 1 and var age) || age > ruin.Stays) continue;
+            for (int i = 0; i < Now.Count; i++)
+                if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && (Now.Place[i] - ruin.Where.Origin) is var way && Math.Max(Math.Abs(way.X), Math.Abs(way.Z)) < Match.World.Types[Now.Type[i]].Wide + it.Type.Wide)
+                { (ruin.Stays, ruin.Sinks) = ((float)age, 1.4f); break; }
+        }
     }
 
     private void SmokeOf(Breakage.Broken broken, Remains it, Collapse way, Vector3 heart, float age, float level, float delta)

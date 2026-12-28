@@ -288,7 +288,7 @@ public sealed class CutModel
             Vector3 face = (points[c] - points[a]).Cross(points[b] - points[a]).Normalized();
             foreach ((int from, int to) in (ReadOnlySpan<(int, int)>)[(a, b), (b, c), (c, a)])
             {
-                if (!sides[(Math.Min(spot[from], spot[to]), Math.Max(spot[from], spot[to]))].Torn || corners.Count > 45_000) continue;
+                if (!sides[(Math.Min(spot[from], spot[to]), Math.Max(spot[from], spot[to]))].Torn || corners.Count > 39_000) continue;
                 Vector3 inward = -face * thick * (0.7f + 0.6f * Luck(points[from])), way = (points[to] - points[from]).Cross(face).Normalized();
                 int one = Put(points[from], way, from, p, 1), two = Put(points[to], way, to, p, 1), three = Put(points[to] + inward, way, to, p, 1), four = Put(points[from] + inward, way, from, p, 1);
                 corners.AddRange([one, two, three, one, three, four]);
