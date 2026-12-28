@@ -14,24 +14,26 @@ def conifer(seed, level, tile, bark, high, wide, tiers, boughs, size, start=0.12
     reach = lambda t: wide * np.clip((1 - (t - start) / (1.02 - start)), 0, 1) ** point
     plant.tube([axis(0) - [0, .5, 0], axis(start + .1), axis(1.0)] if level < 2 else [axis(0) - [0, .5, 0], axis(start + .15)], np.array([stem * 1.3, stem, .03] if level < 2 else [stem * 1.2, stem]), (7, 4, 3)[level], bark, sky=[.6, .4, .6] if level < 2 else [.6, .4], repeat=.4)
     # The dark inside: some stars above each other.
-    rings, sides = (6, 8) if level == 0 else (5, 7) if level == 1 else (7, 10)
-    fat = core if level < 2 else 1.02
+    rings, sides = (6, 7) if level == 0 else (5, 7) if level == 1 else (7, 10)
+    # From near one stands before the boughs, and a broad inside is a lampshade: there it is slim, dark and torn, and the boughs are broader.
+    near = level == 0
+    fat = core * 0.60 if near else core if level < 2 else 1.02
     place, normal, uv, colour, faces = [], [], [], [], []
     for n in range(rings):
         t0 = start + (0.97 - start) * n / rings
         t1 = min(1.0, t0 + (1.0 - start) / rings * (1.75 if n < rings - 1 else 1.3))
-        r = reach(t0) * fat * (1 + dice.uniform(-.07, .07))
+        r = reach(t0) * fat * (1 + dice.uniform(-.07, .07)) * (1.05 - 0.55 * t0 if near else 1)
         a = np.arange(sides) / sides * 2 * np.pi + n * 0.7
-        jag = r * (1 + (0.24 if level == 2 else 0.08) * np.where(np.arange(sides) % 2, 1, -1) + dice.uniform(-.06, .06, sides))
+        jag = r * (1 + (0.24 if level == 2 else 0.30 if near else 0.08) * np.where(np.arange(sides) % 2, 1, -1) + dice.uniform(-.06, .06, sides))
         k = len(place)
         top = axis(t1)
-        place.append(top); normal.append(UP); uv.append((tile + .5, .94)); colour.append(((0.30 if level < 2 else 0.42) + 0.40 * t1, .5, .35 * t1, 1))
+        place.append(top); normal.append(UP); uv.append((tile + .5, .5 if near else .94)); colour.append(((0.12 if near else 0.30 if level < 2 else 0.42) + 0.40 * t1, .5, .35 * t1, 1))
         for i in range(sides):
             out = np.array([np.cos(a[i]), 0, np.sin(a[i])])
             place.append(axis(t0) + out * jag[i] - UP * hang * r * 0.35)
             normal.append(unit(out + 0.55 * UP))
-            uv.append((tile + .5 + .46 * np.cos(i * 1.3), .06))
-            colour.append(((0.34 if level < 2 else 0.92) * (0.62 + 0.38 * t0), .5, .4, 1))
+            uv.append((tile + .5, .42) if near else (tile + .5 + .46 * np.cos(i * 1.3), .06)) # one dark tone: needles as small as there would shimmer
+            colour.append(((0.22 if near else 0.34 if level < 2 else 0.92) * (0.62 + 0.38 * t0), .5, .4, 1))
             faces.append((k, k + 1 + (i + 1) % sides, k + 1 + i))
     plant.add(np.array(place), np.array(normal), np.array(uv), np.array(colour), [0, 0, 0, 1], faces)
     if level == 2:
@@ -40,7 +42,7 @@ def conifer(seed, level, tile, bark, high, wide, tiers, boughs, size, start=0.12
     count = tiers if level == 0 else max(6, int(tiers * 0.75))
     for n in range(count):
         t = start + (0.985 - start) * (n / count) ** 0.92
-        around = max(3, int(round(boughs * (0.35 + 0.65 * (1 - n / count)) * (1 if level == 0 else 0.85))))
+        around = max(5 if near and n < count - 1 else 3, int(round(boughs * (0.35 + 0.65 * (1 - n / count)) * (1 if level == 0 else 0.85))))
         long_ = reach(t) * 1.05 + 0.10 * size
         for i in range(around):
             if gaps and dice.random() < gaps:
@@ -51,7 +53,7 @@ def conifer(seed, level, tile, bark, high, wide, tiers, boughs, size, start=0.12
             slope = -hang * (1.15 - 0.9 * t) + dice.uniform(-.12, .12) + (0.9 if n == count - 1 else 0)
             sky, luck = 0.48 + 0.34 * t + 0.10 * dice.random(), dice.random()
             # A bough is a comb of twigs that hangs over at its tip. Farther away it has fewer and broader twigs.
-            broad = 1 if level == 0 else 1.12
+            broad = 1.30 if near else 1.12
             frond(plant, 0, axis(t) + out * mine * 0.06, turn, slope + 0.26, mine, broad * max(mine * 0.52, size * 0.5), 0.80, tile, sky, luck, 1.0, teeth if level == 0 else 5, lift=0.30, sway=0.45, tip=0.0, belly=0.36, light=0.45)
     return plant
 

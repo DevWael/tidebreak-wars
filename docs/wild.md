@@ -67,6 +67,8 @@ Fair means: for every two neighbours there is a place at most 30% further for on
 
 Of 80 coasts (numbers 2 to 81) every one found something: 45 a whirlwind, 16 sand, 9 a ghost ship, 6 a volcano, 3 a rockfall, 1 a fire. The search takes up to a second, once for each coast.
 
+**A coast that a player has drawn** ([own-coast.md](own-coast.md)) is searched in the same way. Where nothing is fair the land lies still: of six drawings of the tests four have a whirlwind and two have nothing. The menu does not search, so it offers the switch there too.
+
 ## Decided
 
 - **A ship and not another storm for Storm Coast.** Weather is there already. A wreck changes the shore for the rest of the match, and everybody has a story about it afterwards.
