@@ -13,7 +13,7 @@ public sealed partial class Map
     {
         private sealed class Entry { public readonly WeakReference<object> Value = new(null!); }
         private readonly System.Collections.Concurrent.ConcurrentDictionary<object, Entry> _all = [];
-        private static readonly Queue<object> _last = [];
+        private static readonly Queue<object> _last = [], _small = []; // for tests: a list for each cell of a large map takes 4 MB, others hardly anything
 
         public T Of<T>(object what, Func<T> work) where T : class
         {
@@ -23,7 +23,12 @@ public sealed partial class Map
                 if (entry.Value.TryGetTarget(out object? known)) return (T)known;
                 T made = work();
                 entry.Value.SetTarget(made);
-                if (Keep > 1) lock (_last) { _last.Enqueue(made); while (_last.Count > 160) _last.Dequeue(); }
+                if (Keep > 1) lock (_last)
+                    {
+                        (Queue<object> row, int most) = made is Array { Length: < 400_000 } ? (_small, 2000) : (_last, 160);
+                        row.Enqueue(made);
+                        while (row.Count > most) row.Dequeue();
+                    }
                 return made;
             }
         }
