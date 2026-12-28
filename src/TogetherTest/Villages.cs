@@ -16,9 +16,12 @@ internal static class Villages
     public static BotLevel? Waves { get; set; }
     /// <summary>The persons do not wait for the next wave when this is on.</summary>
     public static bool Hurry { get; set; }
+    /// <summary>The mission that two play, or null: --mission=nine4two --level=Hard [--turned].</summary>
+    public static StorySide? Story { get; set; }
 
     public static Table Table(int people, int computers, string map)
     {
+        if (Story != null) return Story.Table();
         var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, Waves != null ? 0 : n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);

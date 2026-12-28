@@ -48,10 +48,33 @@ public sealed record Chair(ChairKind Kind, int Team, string Country = Table.Any,
 /// <param name="Country">Its id, or <see cref="Table.Any"/>.</param>
 public sealed record WaveSide(BotLevel Level = BotLevel.Medium, string Country = Table.Any);
 
+/// <summary>The mission that two persons at the table play: docs/missions-together.md. The rest of the set-up follows from it.</summary>
+/// <param name="Mission">The id of a mission for two.</param>
+/// <param name="Turned">The host leads the friend of the story, and his friend the first player.</param>
+public sealed record StorySide(string Mission, BotLevel Level = BotLevel.Medium, bool Turned = false)
+{
+    public MissionPlan Plan => MissionPlan.Find(Mission)!;
+    /// <summary>The number in the match of who sits on a chair.</summary>
+    public int PlayerOf(int chair) => chair == 0 == Turned ? Plan.Friend : 0;
+    /// <summary>The set-up as everybody at the table sees it, without the players.</summary>
+    public MatchSetup Frame => Plan.Setup(Level) with { Players = [] };
+    /// <summary>A table on which it is played, with nobody at it yet.</summary>
+    public Table Table() => new(Frame, [Dress(0, new Chair(ChairKind.Open, 0)), Dress(1, new Chair(ChairKind.Open, 0))], null, this);
+
+    /// <summary>In a mission everybody is somebody of the story, and has its country and colour.</summary>
+    public Chair Dress(int n, Chair chair)
+    {
+        MissionPlayer role = Plan.Players[PlayerOf(n)];
+        if (chair.Kind != ChairKind.Person) chair = new Chair(ChairKind.Open, 0);
+        return chair with { Team = 0, Country = role.Country ?? Together.Table.Any, Colour = role.Colour ?? -1, Start = -1 };
+    }
+}
+
 /// <summary>The set-up that everybody at the table sees.</summary>
 /// <param name="Frame">Everything but the players.</param>
 /// <param name="Waves">In survival: what comes. Null in every other match.</param>
-public sealed record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = null)
+/// <param name="Story">The mission. Null in every other match.</param>
+public sealed record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = null, StorySide? Story = null)
 {
     /// <summary>So many hold a shore together at most: see docs/survival.md.</summary>
     public const int MostDefenders = 4;
@@ -59,12 +82,17 @@ public sealed record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? Waves = n
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => (Waves != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
     public MatchSetup Deal(ulong seed, out int[] players)
     {
+        if (Story is { } story)
+        {
+            players = [.. Enumerable.Range(0, Chairs.Length).Select(n => Chairs[n].Plays ? story.PlayerOf(n) : -1)];
+            return story.Plan.Setup(story.Level);
+        }
         int[] at = [.. Enumerable.Range(0, Chairs.Length).Where(n => Chairs[n].Plays)];
         players = [.. Enumerable.Range(0, Chairs.Length).Select(n => Array.IndexOf(at, n))];
         int[] teams = [.. at.Select(n => Chairs[n].Team).Distinct()];
@@ -172,6 +200,9 @@ public static class Post
     // What of a set-up can be chosen for a match together. A field that is missing here cannot be used there.
     public static Parcel Put(this Parcel to, MatchSetup setup)
     {
+        // A mission is the same on every computer: its name is enough.
+        to.Text(setup.Mission ?? "");
+        if (setup.Mission != null) return to.Byte((byte)(setup.Players.FirstOrDefault(p => p.Side != 0)?.Computer ?? BotLevel.Medium));
         to.Long(setup.Seed).Text(setup.Map).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
             .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Shared).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
@@ -180,6 +211,11 @@ public static class Post
 
     public static MatchSetup Setup(ref Unpacking from, bool players)
     {
+        if (from.Text(20) is { Length: > 0 } mission)
+        {
+            MatchSetup story = StoryOf(mission).Setup(from.One<BotLevel>());
+            return players ? story : story with { Players = [] };
+        }
         ulong seed = from.Long();
         string title = from.Text(60);
         int starts = MapFile.Knows(title) ? MapFile.PlacesOf(title) : throw new BadParcelException("There is no such map"); // nothing is drawn here
@@ -212,6 +248,8 @@ public static class Post
         return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Survival: survival, Shared: shared);
     }
 
+    private static MissionPlan StoryOf(string id) => MissionPlan.Two.FirstOrDefault(m => m.Id == id) ?? throw new BadParcelException("There is no such mission for two");
+
     private static string CountryOf(string id) => id == Table.Any || Country.Find(id) != null ? id : throw new BadParcelException("There is no such country");
 
     public static Parcel Put(this Parcel to, Chair chair) =>
@@ -226,6 +264,7 @@ public static class Post
         foreach (Chair chair in table.Chairs) to.Put(chair);
         to.Yes(table.Waves != null);
         if (table.Waves is { } waves) to.Byte((byte)waves.Level).Text(waves.Country);
+        if (table.Story is { } story) to.Byte((byte)story.Level).Yes(story.Turned); // which one the frame says
         return to;
     }
 
@@ -234,6 +273,12 @@ public static class Post
         MatchSetup frame = Setup(ref from, false);
         var chairs = new Chair[from.Num(2, World.MostPlayers)];
         for (int n = 0; n < chairs.Length; n++) chairs[n] = ReadChair(ref from);
+        if (frame.Mission is { } mission)
+        {
+            if (from.Yes() || chairs.Length != 2) throw new BadParcelException("Such a table does not exist");
+            var story = new StorySide(mission, from.One<BotLevel>(), from.Yes());
+            return new Table(story.Frame, chairs, null, story);
+        }
         return from.Yes() == frame.Survival ? new Table(frame, chairs, frame.Survival ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
     }
 
