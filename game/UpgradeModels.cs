@@ -41,7 +41,10 @@ public partial class UpgradeModels : Node3D
     /// <summary>The parts one by one, each moved back to where it hangs or stands.</summary>
     private static Mesh[] Cut()
     {
-        Mesh[] levels = UnitModels.LoadLevels(File + ".glb");
+        // Not by UnitModels.LoadLevels: this file has two levels only, and nobody needs it again.
+        Node scene = Ahead.Load<PackedScene>(File + ".glb").Instantiate();
+        Dictionary<int, Mesh> levels = scene.GetChildren().OfType<MeshInstance3D>().ToDictionary(shape => shape.Name.ToString()[^1] - '0', shape => shape.Mesh);
+        scene.Free();
         var cut = new Mesh[Parts * 2];
         for (int far = 0; far < 2; far++)
         {
