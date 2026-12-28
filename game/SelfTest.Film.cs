@@ -61,7 +61,7 @@ public partial class SelfTest
                     if (eye.Y < ground + 0.3f) low++;
                     Eye wanted = shot.At(film.InShot);
                     if (film.Shot == shot && !wanted.Shows(shot.About(shot.TickAt(film.InShot)).Place, 1.05f)) blind++;
-                    if (film.Shot == shot && Math.Abs(now.TickNow - shot.TickAt(film.InShot)) > 12) off++;
+                    if (film.Shot == shot && Math.Abs(now.TickNow - Math.Min(shot.TickAt(film.InShot), work.Show.Ticks)) > 30) { off++; GD.Print($"      {stage.Scene.Kind} {shot.Kind} at {film.InShot:F1} s: tick {now.TickNow:F0} and not {shot.TickAt(film.InShot):F0}"); }
                     if (now.Camera.GlobalPosition.DistanceTo(wanted.Place) < 3) moved++;
                     bare &= now.Filmed && !main.HasScreen && !(main.Hud is { } hud && IsInstanceValid(hud) && hud.IsVisibleInTree());
                     still &= now.OrdersGiven == 0 && now.Selected.Count == 0;

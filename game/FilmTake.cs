@@ -127,6 +127,8 @@ public sealed class Take
                 actor.Places.Add(now.Place[i]);
                 actor.Headings.Add(now.Heading[i]);
             }
+            foreach (UsedBoonView used in now.UsedBoons)
+                if (used.Kind == BoonKind.Smoke) _smoke[used.Number] = (used.Place, used.Radius * 0.9f, _smoke.TryGetValue(used.Number, out var before) ? before.From : world.Tick - Math.Max(0, used.Works), world.Tick + 100);
             foreach (Shot shot in world.Shots)
             {
                 Weapon gun = world.Types.Weapons[shot.Gun];
@@ -153,6 +155,21 @@ public sealed class Take
                     break;
             }
         }
+    }
+
+    private readonly Dictionary<int, (Vector3 Place, float Reach, int From, int Until)> _smoke = [];
+
+    /// <summary>Whether a wall of smoke lies between two places at a tick.</summary>
+    public bool IsVeiled(Vector3 eye, Vector3 place, double tick)
+    {
+        foreach ((Vector3 middle, float reach, int from, int until) in _smoke.Values)
+        {
+            if (tick < from || tick > until) continue;
+            Vector2 a = new(eye.X - middle.X, eye.Z - middle.Z), way = new(place.X - eye.X, place.Z - eye.Z);
+            float at = Math.Clamp(-a.Dot(way) / Math.Max(0.01f, way.LengthSquared()), 0, 1);
+            if ((a + way * at).Length() < reach && Mathf.Lerp(eye.Y, place.Y, at) < middle.Y + 20) return true;
+        }
+        return false;
     }
 
     public double StepOf(double tick) => (tick - From) / Step;

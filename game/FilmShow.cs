@@ -151,7 +151,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
         work.Show.Eye = Shot.At(InShot);
         double behind = (Shot.TickAt(InShot) - _battle.TickNow) / 20, pace = Shot.PaceAt(InShot);
         // Another shot begins a little later in the match, or the computer has stopped for a moment.
-        if (behind > (cut != _cut ? 0.4 : 1.5)) _battle.RunIn(8, Math.Min(behind, 6) / 8);
+        if (behind > (cut != _cut ? 0.4 : 1.5)) { work.Show.Pace = 1; _battle.RunIn(8, Math.Min(behind, 8) / 8); }
         _cut = cut;
         behind = (Shot.TickAt(InShot) - _battle.TickNow) / 20;
         work.Show.Pace = Math.Clamp(pace + (delta > 0 ? behind / Math.Max(0.25, delta * 3) : 0), 0, pace * 2 + 1);

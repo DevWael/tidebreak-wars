@@ -33,7 +33,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         // Where most of what is built stands, or it would fly over empty sand.
         Actor[] near = [.. own.Where(a => a.IsBuilding && a.Places[0].DistanceTo(middle) < 120)];
         if (near.Length > 1) middle = near.Aggregate(Vector3.Zero, (sum, a) => sum + a.Places[0]) / near.Length;
-        Add(Around(ShotKind.Fly, middle + Vector3.Up * 4, 26, [16, 24], [105, 140], 0.52f, 0.72f, (40, 38), 24, 1), tick, first, [(first, 1.5)]);
+        Add(Around(ShotKind.Fly, middle + Vector3.Up * 4, 26, [8, 13, 20], [105, 140], 0.52f, 0.72f, (40, 38), 24, 1), tick, first, [(first, 1.5)]);
         double next = Shots[^1].TickAt(first);
         List<Try> close = [];
         foreach (Actor one in Best(own.Where(a => !a.IsBuilding && Moves(a, next, next + rest * 20) > 5), 5, a => a.Type.Cost)) close.AddRange([.. Alongside(one, next, 1), .. Before(one, next, 0.9f)]);
@@ -94,14 +94,21 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     }
 
     /// <summary>It hits.</summary>
-    public void Blast(Scene scene, double tick, double seconds, double lead, bool slow, Power power)
+    public void Blast(Scene scene, double tick, double seconds, double unit, bool slow, Power power)
     {
         Vector3 foot = Ground(scene);
         float reach = Math.Clamp(power.Reach / 1000f, 25, 90);
         Vector3 look = foot + Vector3.Up * reach * 0.35f;
-        (double, double)[] pace = slow ? [(lead - 0.2, 1), (1.8, 0.35), (seconds, 1)] : [(seconds, 1)];
+        (double, double)[] pace = slow ? [(unit - 0.2, 1), (1.8, 0.35), (seconds, 1)] : [(seconds, 1)];
         List<Try> tries = [.. Around(ShotKind.Blast, look, reach * 0.8f, [5, 9, 14], [reach * 2.6f + 70, reach * 3.4f + 90], 1, 1.12f, (34, 38), 10, 1), .. Around(ShotKind.Long, look, reach * 0.8f, [4, 7], [230, 290], 1, 1, (20, 22), 5, 0.9f)];
-        Add(tries, tick, seconds, pace);
+        // The blow and its cloud, and then what is left.
+        double first = seconds > 7.5 ? Math.Round(seconds * 0.55 / unit) * unit : seconds;
+        Add(tries, tick, first, pace);
+        if (first >= seconds) return;
+        double rest = seconds - first, next = Shots[^1].TickAt(first);
+        List<Try> after = [.. Around(ShotKind.Crane, foot + Vector3.Up * 4, reach * 0.45f, [6, 11], [reach * 1.5f + 20, reach * 2 + 30], 1, 1.1f, (42, 40), 20, 1)];
+        foreach (Actor one in Best(Near(scene, next, next + rest * 20, reach + 60), 4, a => a.Type.Cost)) after.AddRange([.. Alongside(one, next, 0.9f), .. Before(one, next, 0.9f)]);
+        Add(after, next, rest, [(rest, 1)]);
     }
 
     private Vector3 Ground(Scene scene) => new(scene.X / 1000f, set.TopAt(scene.X / 1000f, scene.Y / 1000f) is var top && take.Actors.Any(a => a.IsBuilding && a.Id == scene.Unit) ? take.Actors.First(a => a.Id == scene.Unit).Places[0].Y : Math.Min(top, set.Level + 14), scene.Y / 1000f);
@@ -253,6 +260,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
     /// <summary>Past his shoulder to what he shoots at.</summary>
     private IEnumerable<Try> Over(Actor one, Vector3 goal, float wish)
     {
+        if (one.Type.Mover == Mover.Foot) wish *= 0.85f; // soldiers in the front fall, and then one looks at them
         Func<double, Vector3> anchor = t => one.At(take.StepOf(t)) + Vector3.Up * 1.4f;
         foreach (float angle in (float[])[11, 19, 30])
             foreach (int side in (int[])[-1, 1])
@@ -329,7 +337,7 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
             float top = set.TopAt(eye.Place.X, eye.Place.Z);
             if (eye.Place.Y < top + 0.9f) return -100 - blocked; // in the ground, a tree, a building or the sea
             (Vector3 place, float reach) = shot.About(tick);
-            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f);
+            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && !take.IsVeiled(eye.Place, place, tick);
             if (!clear) blocked++;
             float far = eye.Place.DistanceTo(place), tall = reach / (far * Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)));
             // It should fill from a sixth to a half of the height.
@@ -360,6 +368,8 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         // Light from the side or a little from behind the subject gives it a shape. Straight from behind us it is flat.
         Vector3 look = ((middle.Target - middle.Place) with { Y = 0 }).Normalized();
         if (sun is { } light) worth += 14 * (0.5 - 0.5 * look.Dot((light with { Y = 0 }).Normalized()) is var flat && flat < 0.35 ? 0.75 : 1.15 - flat);
+        // A wide picture without a horizon is a map.
+        if (from.Kind is ShotKind.Fly or ShotKind.Crane && middle.On(middle.Place + look * 5000).Y is > 0.25f and < 0.9f) worth += 16;
         // Not out over the edge of the world, and rather over water than over bare ground when it is far away.
         Vector3 horizon = middle.Place + look * 420;
         if (horizon.X < -120 || horizon.Z < -120 || horizon.X > size.X + 120 || horizon.Z > size.Y + 120) worth -= 14;

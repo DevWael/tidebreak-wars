@@ -137,9 +137,9 @@ public sealed partial class FilmPage(FilmWork work) : Control
         Put(new Vector2(middle, at + 26), word, 148, new Color(won ? Menu.Gold : new Color("ff8a75"), strength), Wide, true);
         // Who won, with his flag, and how long it took.
         int side = work.Script!.Winner >= 0 ? work.Script.Winner : won ? Sides.Own : Enumerable.Range(0, Sides.Count).First(s => s != Sides.Own);
-        string who = Shown(Menu.Facts(T($"{Sides.FullName(side)} won"), Look.Minutes(_show.Tape.Ticks)));
+        string who = Shown(Menu.Facts(T($"Victory for {Sides.FullName(side)}"), Look.Minutes(_show.Tape.Ticks)));
         Nation? nation = Sides.NationsOf(side).FirstOrDefault();
-        float wide = Look.Wide(who, 32, Look.Strong), left = middle - (wide + (nation == null ? 0 : 72)) / 2, low = at + 92;
+        float wide = Look.Wide(who, 32, Look.Strong), left = middle - (wide + (nation == null ? 0 : 72)) / 2, low = at + (Language.Rtl ? 118 : 92);
         if (nation != null) Flag(nation, new Rect2(Language.Rtl ? left + wide + 18 : left, low - 27, 54, 35), strength);
         Put(new Vector2(left + (nation == null || Language.Rtl ? 0 : 72) + wide / 2, low), who, 32, new Color(Menu.Ink, strength), Look.Strong, true);
     }
