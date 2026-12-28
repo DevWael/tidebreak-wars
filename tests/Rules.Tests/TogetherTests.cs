@@ -130,6 +130,7 @@ public class TogetherTests
     [InlineData("")]
     [InlineData("300:cheat=1;900:leave=2;1300:back=2")]
     [InlineData("300:crash=1;700:back=1;1100:leave=0")]
+    [InlineData("300:freeze=2;700:thaw=2;1100:cut=1;1110:mend=1")]
     public void Three_persons_agree_to_the_end(string story)
     {
         string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);

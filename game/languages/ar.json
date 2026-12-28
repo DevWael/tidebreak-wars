@@ -4412,6 +4412,12 @@
   "The match has begun without you": "بدأت المباراة من دونك",
   "The host has sent you away": "أخرجك المضيف",
   "No answer": "لا رد",
-  "The host has left": "غادر المضيف"
+  "The host has left": "غادر المضيف",
+  "A COMPUTER PLAYS FOR": "الكمبيوتر يلعب بدلاً من",
+  "IS BACK": "عاد",
+  "NEW HOST": "المضيف الجديد",
+  "HAS LEFT": "غادر",
+  "YOU PLAY ON ALONE": "تكمل اللعب وحدك",
+  "Not in a match together": "ليس في مباراة مشتركة"
  }
 }

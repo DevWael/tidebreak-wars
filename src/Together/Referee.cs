@@ -23,7 +23,7 @@ internal sealed class Referee
         public int Chair = -1, Player = -1;
         public Pipe? Pipe;
         public Presence Presence = Presence.Here;
-        public long AwaySince;
+        public long AwaySince, StuckSince = -1;            // StuckSince: his program answers, but his match does not go on
         public int Did, Sent;                               // the last tick he has played, and the first turn that he has not got
         public bool Loaded, NeedsState, Differs, Left;      // NeedsState: he waits for a state and gets no turns meanwhile
         public readonly Queue<Command> Orders = new();
@@ -343,6 +343,9 @@ internal sealed class Referee
                     double behind = (_next - member.Did) * TickLength / pace - member.Pipe!.Trip - 700;
                     bool slow = behind > (member.Presence == Presence.Slow ? 600 : 1800);
                     if (slow != (member.Presence == Presence.Slow)) (member.Presence, _folkChanged) = (slow ? Presence.Slow : Presence.Here, true);
+                    if (behind < 2800) member.StuckSince = -1;
+                    else if (member.StuckSince < 0) member.StuckSince = now;
+                    else if (now - member.StuckSince > _settings.Patience) { member.StuckSince = -1; CallComputer(member); break; }
                     if (behind > 0) pace = Math.Min(pace, _percent / 100.0 * Math.Clamp(1 - behind / 3000, 0, 1));
                     break;
                 case Presence.Away:

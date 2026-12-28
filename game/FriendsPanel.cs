@@ -27,7 +27,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         if (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1)) List(session);
         Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
         if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
-        if (awaited != null && (Clock - _waitsSince > 0.4 || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
+        if (awaited != null && (Clock - _waitsSince > (awaited.Presence == Presence.Slow ? 1.5 : 0.4) || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
         else if (session.PausedBy >= 0) Card(session.PausedBy, "pause", Gold, T("PAUSED"), 1, false, Keys.Name(Act.Freeze));
         else if (_news.Count > 0)
         {
@@ -36,7 +36,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             switch (news.Kind)
             {
                 case NewsKind.ComputerPlays: Card(news.Player, "gear", new Color("ffb26b"), T("A COMPUTER PLAYS FOR"), strength, false); break;
-                case NewsKind.Back: Card(news.Player, "check", Good, T("BACK"), strength, false); break;
+                case NewsKind.Back: Card(news.Player, "check", Good, T("IS BACK"), strength, false); break;
                 case NewsKind.NewHost: Card(news.Player, "home", Quiet, T("NEW HOST"), strength, false); break;
                 case NewsKind.HostLeft: Card(news.Player, "door", Quiet, T("HAS LEFT"), strength, false); break;
                 case NewsKind.Alone: Card(news.Player, "person", Quiet, T("YOU PLAY ON ALONE"), strength, false); break;
