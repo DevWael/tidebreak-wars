@@ -62,7 +62,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. cargo.Where(i => World.Map.Between(World.CellOf(i), cell) > 8_000L * 8_000).Select(World.IdOf)]));
             army = [.. army.Except(Sweep(army, cell))];
         }
-        bool fresh = _goal != mission.Goal || World.Tick - _sent > (goal.Until != null && plan.Players[0].Base ? 12 : 45) * Tide.TicksPerSecond; // the computer that builds calls them home again
+        bool fresh = _goal != mission.Goal || goal.Until != null && plan.Players[0].Base || World.Tick - _sent > 45 * Tide.TicksPerSecond; // the computer that builds calls them home at once
         if (fresh) (_goal, _sent) = (mission.Goal, World.Tick);
         int[] go = [.. army.Where(i => World.Map.Between(World.CellOf(i), cell) > 12_000L * 12_000 && (fresh || World.Order[i] == OrderKind.None && World.Aim[i] < 0)).Select(World.IdOf)];
         if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, cell, -1, go));
