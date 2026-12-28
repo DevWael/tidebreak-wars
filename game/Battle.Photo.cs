@@ -44,6 +44,7 @@ public partial class Battle
         _cameraBefore = Camera.GlobalTransform;
         Photo = eye;
         Undress(true);
+        UnitModels.Close = true;
         Camera.Attributes = new CameraAttributesPractical();
         Camera.Near = 0.12f;
         _terrain.BeginPhoto();
@@ -58,6 +59,7 @@ public partial class Battle
         (_focus, _zoom, _wantedZoom, _yaw, _zoomTo, HudHidden, Strikes.Plain, _vehicles.Fine, Camera.Attributes) = old;
         (Camera.Fov, Camera.Near) = (PhotoEye.Normal, 0.05f);
         Undress(false);
+        UnitModels.Close = false;
         _units.Poses.Clear();
         PhotoHour(null);
         PhotoWeather(null);
@@ -196,6 +198,25 @@ public partial class Battle
                         top = Math.Max(top, _terrain.Land.HeightAt(thing.X, thing.Z) - thing.Sink + size.Y);
                     }
         return top;
+    }
+
+    /// <summary>How high a flight from one place to another has to go over the straight line, as a part of its length, to touch nothing.</summary>
+    internal float PhotoHump(Vector3 from, Vector3 to)
+    {
+        float far = from.DistanceTo(to);
+        int steps = Math.Clamp((int)(far / 2), 8, 80);
+        foreach (float hump in (ReadOnlySpan<float>)[0.10f, 0.03f, 0.25f, 0.45f, 0.8f])
+        {
+            bool free = true;
+            for (int n = 1; n < steps && free; n++)
+            {
+                float part = (float)n / steps;
+                Vector3 at = from.Lerp(to, part) + Vector3.Up * Mathf.Sin(part * Mathf.Pi) * far * hump;
+                free = at.Y > GroundBelow(at) + 1 && !IsFilled(at);
+            }
+            if (free) return hump;
+        }
+        return 1.2f; // over everything
     }
 
     /// <summary>Whether the camera would be inside of something: a house, a rock, a trunk, a building, a unit, a wall.</summary>

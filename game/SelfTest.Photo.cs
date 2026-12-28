@@ -165,10 +165,18 @@ public partial class SelfTest
         await Tap(Key.Comma);
         await Done(() => !photo.Busy);
 
+        await Tap(Key.Comma);
+        await Done(() => !photo.Busy);
+        Check("another step takes the ground of the one before", photo.Battle != past && photo.Battle.GetChildren().OfType<Terrain>().Count() == 1);
+        photo.Eye.Lens = 14;
+        await Frames(2);
+        Check("a long lens has fine trees and fine units", Scenery.Told > 2 && UnitModels.Close);
+
         // ---- Out ----
 
         await Tap(Key.Escape);
         await Frames(1);
+        Check("trees and units are as in the match again, though the lens was turned in an earlier moment", Scenery.Told == 1 && !UnitModels.Close);
         Check("Esc leads back", main.Photo == null && main.GetChildren().OfType<Battle>().Count(b => !b.IsQueuedForDeletion()) == 1 && battle.IsInsideTree());
         HideWorld(battle);
         var after = Look();
@@ -250,6 +258,20 @@ public partial class SelfTest
         if (photo == null) return;
         double moment = battle.TickNow;
         await Done(() => photo.Moments.Reached > moment);
+        await Tap(Key.P);
+        await Done(() => !photo.Busy && photo.Battle != battle);
+        await Frames(20);
+        Check("slow motion runs at once in a replay", photo.Eye.Pace > 0 && photo.Battle.TickNow > moment + 1 && battle.TickNow == moment, $"{photo.Battle.TickNow} {moment}");
+        // The last photo is not lost when he leaves at once.
+        int files = Directory.GetFiles(folder, "*.png").Length;
+        await Tap(Key.Space);
+        await Tap(Key.Escape);
+        await Done(() => main.Photo == null && PhotoFilm.Kept.IsCompleted);
+        Check("a photo is kept when one leaves right after it", Directory.GetFiles(folder, "*.png").Length == files + 1 && Directory.GetFiles(folder, "*.part").Length == 0, $"{files}");
+        await Frames(2);
+        await Click(main.Hud!.Part<ReplayBar>().PhotoBox.GetCenter(), MouseButton.Left);
+        photo = main.Photo!;
+        moment = battle.TickNow;
         await Tap(Key.Comma);
         await Done(() => !photo.Busy && photo.Battle != battle);
         Check("back in a replay", photo.Battle != battle && photo.Battle.TickNow < moment - 15);
