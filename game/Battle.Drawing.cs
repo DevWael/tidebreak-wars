@@ -35,7 +35,6 @@ public partial class Battle
     /// <summary>How a unit stands: tanks and hovercraft follow the ground, ships and floating hovercraft rock on the waves.</summary>
     private Basis Stand(int i, Vector3 place, float heading, float level, float delta)
     {
-        if (Now.Kind[i] == Mover.Air) return Lean(i, heading, delta);
         if (Now.Kind[i] == Mover.Foot) { _up[i] = Vector3.Up; return new Basis(Vector3.Up, heading); }
         bool ship = Now.Kind[i] == Mover.Ship, floats = ship ? place.Y - (Match.World.Types[Now.Type[i]].Foils ? _wings[i] : 0) < level - 0.8f : Now.Kind[i] == Mover.Hover && place.Y < level + 0.4f || Now.Carried[i] && _terrain.Land.HeightAt(place.X, place.Z) < level - 0.2f; // a stranded ship lies still, one that rose on its wings does not
         Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading)), side = new(ahead.Z, 0, -ahead.X), up = Vector3.Up;
@@ -49,24 +48,10 @@ public partial class Battle
         up = _up[i] == Vector3.Zero ? up : _up[i].Lerp(up, 1 - Mathf.Exp(-4 * delta)).Normalized();
         _up[i] = up;
         Basis turn = Upright(up, heading);
-        if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
         bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];
+        if (ship) turn *= _soaring.Lists(i, Match.World.Types[Now.Type[i]], !floats && UnitModels.Weighs, !same, delta);
+        if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
         return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same);
-    }
-
-    private readonly float[] _roll = new float[Snapshot.Capacity];
-
-    /// <summary>Aircraft lean into their turns. Drones tip forward when they hurry and sway a little when they wait.</summary>
-    private Basis Lean(int i, float heading, float delta)
-    {
-        bool jet = Match.World.Types[Now.Type[i]].Jet;
-        float turned = i < _before.Count && _before.Alive[i] ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0;
-        bool rests = Now.Landed[i] || Now.Sits[i] > 0.6f;
-        float wanted = rests ? 0 : jet ? Mathf.Clamp(turned * 9, -0.95f, 0.95f) : Mathf.Clamp(turned * 2, -0.3f, 0.3f);
-        _roll[i] = Mathf.Lerp(_roll[i], wanted, 1 - Mathf.Exp(-5 * delta));
-        _up[i] = Vector3.Up;
-        float sway = rests ? 0 : Now.Jammed[i] ? 0.35f * Mathf.Sin((float)_clock * 9 + i) : 0.03f * Mathf.Sin((float)_clock * 1.3f + i * 2.1f);
-        return new Basis(Vector3.Up, heading) * new Basis(Vector3.Right, jet ? sway * 0.5f : Now.Moving[i] ? 0.22f + sway : sway) * new Basis(Vector3.Back, -_roll[i] + sway);
     }
 
     private static Basis Upright(Vector3 up, float heading)
@@ -318,7 +303,15 @@ public partial class Battle
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);
-            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, Stand(i, place, heading, level, delta), heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
+            Basis turn;
+            if (kind == Mover.Air)
+            {
+                turn = _soaring.Lean(i, type, place, heading, Now.Landed[i] ? 1 : Now.Sits[i], Now.Jammed[i], _clock, delta, out float down);
+                (place.Y, _up[i]) = (place.Y + down, Vector3.Up);
+                _units.Rests(i, Now.Sits[i] >= 0.97f);
+            }
+            else turn = Stand(i, place, heading, level, delta);
+            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
@@ -334,7 +327,7 @@ public partial class Battle
             if (kind == Mover.Air) DrawFlyer(i, type, place, heading, level, delta);
             DrawAilments(i, type, place, heading, delta);
             if (Now.Jammed[i]) { _effects.Jammed(place, delta); _sounds.PlayAt("zap", place, again: true); }
-            if (kind == Mover.Tank && Now.Moving[i] && place.Y > level && _zoom < 160 && Random.Shared.NextSingle() < delta * 3) _effects.Whirl(_units.PlaceOn(i, new Vector3(Random.Shared.NextSingle() < 0.5f ? 2 : -2, 0.4f, -4)));
+            if (kind is Mover.Tank or Mover.Hover) DrawWheelDust(i, type, place, level, delta);
             if (Now.Active[i] && type.Ability.Effect == Effect.Sweep) Sweep(i, place, level, type.Ability.Radius / 1000f);
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
             // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.

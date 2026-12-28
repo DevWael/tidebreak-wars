@@ -24,6 +24,9 @@ public partial class UnitModels
         public float Pitch, PitchPace, Roll, RollPace, Heave, HeavePace;
         public Vector2 Whip, WhipPace, Shove, ShovePace;
         public float Left, Right, Steer;    // how far each side has rolled, in m, and how the front wheels stand
+        public float Asleep;                // of what has rotors: 1 when they stand still
+        public bool Rests;
+        public int Model;
         public double Seen;
     }
 
@@ -88,7 +91,12 @@ public partial class UnitModels
     /// <param name="strong">How far it leans, in radians.</param>
     public void Push(int unit, UnitType type, Vector3 way, float strong)
     {
-        if (!Weighs || strong <= 0 || !_models.TryGetValue(type.Model, out int m) || Models[m].Style != "") return;
+        if (strong > 0 && _models.TryGetValue(type.Model, out int m)) Push(unit, m, way, strong);
+    }
+
+    private void Push(int unit, int m, Vector3 way, float strong)
+    {
+        if (!Weighs || Models[m].Style != "") return;
         ref Heft it = ref _heft[unit];
         if (_clock - it.Seen > 0.3) return;
         float to = Mathf.Atan2(way.X, way.Z) - it.Heading, beat = Beat(Models[m]);
@@ -115,6 +123,37 @@ public partial class UnitModels
         if (strong > 0.008f && way != Vector3.Zero) Push(unit, type, way, Math.Min(strong, 0.10f));
     }
 
+    /// <summary>Something went up near by: everybody around it is pushed away.</summary>
+    private void Shake(Vector3 place, float size)
+    {
+        float far = 7 + 9 * size;
+        for (int unit = 0; unit < _heft.Length; unit++)
+        {
+            if (_clock - _heft[unit].Seen > 0.1 || _heft[unit].Model < 0) continue;
+            Vector3 way = (_heft[unit].Place - place) with { Y = 0 };
+            float off = way.Length();
+            if (off > 0.5f && off < far) Push(unit, _heft[unit].Model, way, Math.Min(0.075f, 0.07f * size) * (1 - off / far) * Math.Clamp(9 / Models[_heft[unit].Model].Long, 0.4f, 1.3f));
+        }
+    }
+
+    /// <summary>How fast a unit drives, in m/s, and how hard it starts, brakes or turns, from 0 to 1.</summary>
+    public (float Speed, float Jerks) DrivesHow(int unit)
+    {
+        Heft it = _heft[unit];
+        return (Math.Abs(it.Speed), Math.Clamp(Math.Abs(it.Speed - it.Slow) / 7 + Math.Abs(it.Turn) * 0.28f, 0, 1));
+    }
+
+    /// <summary>It stands on its legs with its engine off: the rotors run down, and up again before it leaves.</summary>
+    public void Rests(int unit, bool rests) => _heft[unit].Rests = rests;
+
+    private float Awake(int unit)
+    {
+        ref Heft it = ref _heft[unit];
+        if (!Weighs || !it.Rests && it.Asleep <= 0) return 1;
+        it.Asleep = Mathf.MoveToward(it.Asleep, it.Rests ? 1 : 0, _delta / (it.Rests ? 3.2f : 1.1f));
+        return (1 - it.Asleep) * (1 - it.Asleep);
+    }
+
     /// <summary>How fast it rocks: a small one quickly, a land battleship slowly. In radians in a second.</summary>
     private static float Beat(Model model) => Mathf.Tau * Math.Clamp(1.35f * Mathf.Sqrt(8.5f / model.Long), 0.75f, 1.7f);
 
@@ -127,7 +166,7 @@ public partial class UnitModels
         Vector3 went = place - it.Place;
         float away = place.DistanceTo(_eye), dt = Math.Min(_delta, 0.1f);
         Vector3 up = turn.Y;
-        if (_clock - it.Seen > 0.3 || went.LengthSquared() > 64) it = new Heft { Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
+        if (_clock - it.Seen > 0.3 || went.LengthSquared() > 64) it = new Heft { Model = _models[type.Model], Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
         else if (dt > 0)
         {
             Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
@@ -149,7 +188,7 @@ public partial class UnitModels
             // Whoever is high and short is soft, a flat tank is stiff.
             float soft = Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), beat = Beat(model) * (glides ? 0.7f : 1), damp = 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f);
             float pushed = (it.Speed - it.Slow) / Math.Max(4, type.Speed / 1000f), leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
-            float pitch = -(glides ? 0.19f : 0.15f) * soft * pushed - (glides ? 0.035f * Math.Clamp(it.Speed * 1000 / type.Speed, 0, 1) : 0), roll = (glides ? -0.17f : 0.075f * soft) * leans;
+            float pitch = -(glides ? 0.19f : rolls is { Belts: true } ? 0.15f : 0.12f) * soft * pushed - (glides ? 0.035f * Math.Clamp(it.Speed * 1000 / type.Speed, 0, 1) : 0), roll = (glides ? -0.17f : 0.075f * soft) * leans;
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
             if (!glides)
