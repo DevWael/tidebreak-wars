@@ -7,7 +7,8 @@ out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 failed=0
 say() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; failed=1; fi; }
-dotnet build "$here/game/TidebreakWars.csproj" > "$out/build.txt" 2>&1; say $? build
+# As players get it: a quarter less work for the self-test. Without --no-incremental the option changes nothing that is built already.
+dotnet build "$here/game/TidebreakWars.csproj" --no-incremental -p:Optimize=true > "$out/build.txt" 2>&1; say $? build
 [ $failed = 0 ] || { grep " error " "$out/build.txt" | sort -u | head; exit 1; }
 timeout 900 "${GODOT:?set GODOT to the path of the Godot program}" --headless --path "$here/game" --import > "$out/import.txt" 2>&1; say $? import
 python3 "$here/tools/check.py" > "$out/check.txt" 2>&1; say $? documents

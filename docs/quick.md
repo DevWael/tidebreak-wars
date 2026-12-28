@@ -24,7 +24,7 @@ A new field in `Map` needs a place in `Map(Map land)`. The test names it when it
 
 ## Measure it
 
-`godot --path game -- --loads="Salt Coast;Great Delta;Great Delta"` starts one match after the other from the first screen, goes back after each, and prints how long each part took, whether it went on beside the drawing, and the memory. Without `--wait` the map is chosen at the moment of START, which is the worst case; with `--wait=7` it was chosen 7 s before. Build with `-p:Optimize=true`, as players get it.
+`godot --path game -- --loads="Salt Coast;Great Delta;Great Delta"` starts one match after the other from the first screen, goes back after each, and prints how long each part took, whether it went on beside the drawing, and the memory. Without `--wait` the map is chosen at the moment of START, which is the worst case; with `--wait=7` it was chosen 7 s before. Build with `--no-incremental -p:Optimize=true`, as players get it; without the first option nothing changes that is built already.
 
 Without a graphics card the first pictures take many seconds, because the processor makes the shaders and draws. That part says nothing about a real computer, so compare the line "the world of the battle".
 

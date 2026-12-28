@@ -94,6 +94,8 @@ December 28, 2026, in the cloud: four processors, no graphics card, an optimised
 | The same, chosen at the moment of START | 5.3 s | 3.1 s | | |
 | The same map again | 4.2 s | 1.2 s | | |
 
+With the giants, the destruction and all new models that came in after it, measured once more: Salt Coast 3.4 s, Great Delta 1.7 s, the same again 1.2 s, and Amber Estuary, the newest map for eight, 1.5 s.
+
 Before, nothing of the rules was prepared in the menu, so there it made no difference when the map was chosen. The memory is that of the programs with all their matches in the row, software graphics included. Each number is from one run.
 
 Where the time was, and what became of it:
@@ -149,11 +151,12 @@ The time before is the sum of two runs on the same machine: the first ended afte
 | Names of the keys asked once for a language, and not for every text | The end of each language | 37 s | 0.4 s |
 | Photographs packed quickly | Each | 0.3 s | 0.06 s |
 | Lands of the maps kept for the tests of the rules, the ways to the vents, a smaller nursery for the collector | 114 tests of the rules on large maps | 3 min 23 s | 2 min 35 s |
+| The game built with optimisation, as players get it (not yet in the 25.5 minutes above) | Work of six parts of the self-test | 361 s | 274 s |
 | A queue instead of groups | Nobody waits for the slowest of a group any more | | |
 
 **Why a language part took 5.4 GB.** Nothing leaks: after each language it comes back to the same. It plays on four maps in turn and opens 82 pages. At its most there were 1.5 GB of the C# program, two thirds of that already free but not given back, 1.1 GB of textures, which lie in the memory of the program only because there is no graphics card, 0.6 GB of the engine and 0.2 GB of triangles. Parts of the test now make the collector give memory back sooner (`DOTNET_GCConserveMemory`): 3.6 to 3.8 GB.
 
-**What did not help:** an optimised build of the game for the self-test (370 instead of 375 s of work for six parts), and a hard limit of 3 GB for the rules, with which nine tests had no memory left.
+**What did not help:** a hard limit of 3 GB for the rules, with which nine tests had no memory left.
 
 **What is left** is work: about 39 minutes of one processor for the rules, 20 for the languages, 32 for all other parts. The processors are busy nearly all the time, so another arrangement would gain little. In the rules it is real matches, spread over many tests; the search for ways is the largest single piece, about a sixth.
 
