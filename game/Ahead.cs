@@ -101,13 +101,13 @@ public static class Ahead
         if (_next == null)
         {
             HashSet<string> expected = Cast.Expected(Catalogue.Standard);
-            _next = new Queue<string>(UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct().Where(f => expected.Contains(Cast.ModelIn(f)!)));
+            _next = new Queue<string>(UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct().Where(f => expected.Contains(Cast.ModelIn(f)!)).Concat(Sounds.ShortOnes));
         }
         while (count > 0 && _next.TryDequeue(out string? file))
         {
             if (_kept.ContainsKey(file) || !_asked.Add(file)) continue;
             if (ResourceLoader.LoadThreadedRequest(file) != Error.Ok) _asked.Remove(file);
-            count--;
+            if (!file.EndsWith(".wav")) count--; // a sound is small // no text
         }
         return _next.Count > 0;
     }

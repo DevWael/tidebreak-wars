@@ -27,6 +27,7 @@ public partial class Scenery : Node3D
         _land = land;
         foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !(lives && thing.Name == "sheep")) Put(thing); // boats float: see BridgeView
         Build();
+        PrepareToFall();
     }
 
     public override void _EnterTree()

@@ -56,6 +56,7 @@ public sealed partial class Breakage : Node3D
     // Kept from match to match, because a jump in a replay makes everything new.
     private static readonly Dictionary<string, Task<CutModel>> Cuts = [];
     private static readonly Dictionary<Shader, Shader> Torn = [];
+    private static readonly Dictionary<Shader, StringName[]> Knobs = []; // what can be set in the paint of the whole model
     // Two at a time, so that hundreds of losses at once do not stand before the next step of the rules.
     private static readonly TaskFactory Workers = new(new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler);
     private readonly List<Broken> _all = [];
@@ -171,8 +172,9 @@ public sealed partial class Breakage : Node3D
             Torn[whole.Shader] = torn = new Shader { Code = code };
         }
         var paint = new ShaderMaterial { Shader = torn };
-        foreach (Godot.Collections.Dictionary one in whole.Shader.GetShaderUniformList())
-            if (one["name"].AsStringName() is var name && whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
+        if (!Knobs.TryGetValue(whole.Shader, out StringName[]? knobs)) Knobs[whole.Shader] = knobs = [.. whole.Shader.GetShaderUniformList().Select(one => one.AsGodotDictionary()["name"].AsStringName())];
+        foreach (StringName name in knobs)
+            if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
         paint.SetShaderParameter("broken_poses", _poses);
         if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
         return paint;
@@ -217,6 +219,14 @@ public sealed partial class Breakage : Node3D
         broken.Gone = true;
         _taken[broken.Slot] = false;
         _all.Remove(broken);
+    }
+
+    /// <summary>Its pieces go to the graphics card as soon as they are cut, for a model that somebody has seen. Tells whether there was work for this picture.</summary>
+    public bool MakeReady(Look look, out bool done)
+    {
+        bool had = look.Cut != null;
+        done = Ready(look) != null || look.Cutting == null;
+        return done && !had;
     }
 
     /// <summary>Whether a model is cut. The first time it also makes the list that draws it.</summary>
