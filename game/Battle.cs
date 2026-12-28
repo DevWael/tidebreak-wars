@@ -157,6 +157,7 @@ public partial class Battle : Node3D
         SetUpStrikes();
         SetUpGround();
         SetUpBoons();
+        SetUpWild();
         ReadFirst();
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
         if (Filmed) DressForFilm();

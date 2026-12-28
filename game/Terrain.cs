@@ -126,6 +126,8 @@ public partial class Terrain : Node3D
     /// <param name="flash">Lightning, 0 to 1.</param>
     public void Darken(float share, Color sun, float colour, float flash)
     {
+        _asked = (share, sun, colour, flash);
+        if (_gloom > 0) (share, sun) = (1 - (1 - share) * (1 - 0.42f * _gloom), sun.Lerp(new Color("ff9a5c"), 0.75f * _gloom));
         (_overcast, _flash) = (share, flash);
         bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
         if (!Hour.IsDay) share *= 0.6f; // it is dark enough
@@ -135,6 +137,18 @@ public partial class Terrain : Node3D
         _sun.ShadowOpacity = 1 - 0.75f * share;
         _air.AmbientLightEnergy = (simple ? 1.5f : 1) * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
+    }
+
+    private (float Share, Color Sun, float Colour, float Flash) _asked = (0, Colors.White, 1, 0);
+    private float _gloom;
+
+    /// <summary>The ash of a volcano hangs in the sky: the sun is a red disc.</summary>
+    /// <param name="gloom">0 to 1.</param>
+    public void Overcast(float gloom)
+    {
+        if (Math.Abs(gloom - _gloom) < 0.002f && (gloom > 0) == (_gloom > 0)) return;
+        _gloom = gloom;
+        Darken(_asked.Share, _asked.Sun, _asked.Colour, _asked.Flash);
     }
 
     private double _flow;

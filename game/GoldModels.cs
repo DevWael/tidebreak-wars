@@ -58,6 +58,12 @@ public partial class GoldModels : Node3D
     /// <summary>Whether anything of a field is drawn.</summary>
     public bool IsDrawn(int field) => _hidden[field] < _fields[field].Lumps;
 
+    /// <summary>The land has changed: the lumps lie on the new ground.</summary>
+    public void Reground()
+    {
+        for (int f = 0; f < _fields.Length; f++) if (_land.HeightAt(_fields[f].Place.X, _fields[f].Place.Z) is var high && Math.Abs(high - _fields[f].Place.Y) > 0.01f) (_fields[f].Place.Y, _shown[f]) = (high, -1);
+    }
+
     /// <summary>Somebody else looks now, who may not have seen everything: see Battle.SeeAs.</summary>
     public void LookAgain() => Array.Fill(_shown, -1);
 

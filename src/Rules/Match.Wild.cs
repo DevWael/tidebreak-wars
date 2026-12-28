@@ -39,7 +39,7 @@ public sealed partial class Match
     }
 
     /// <summary>For tests and pictures, before the first tick: the land wakes at one place at one moment.</summary>
-    internal void WakeAt(int place, int from) => SetWild(new WildClock(Map, place, from));
+    public void WakeAt(int place, int from) => SetWild(new WildClock(Map, place, from));
 
     private void RunWild()
     {
@@ -49,12 +49,23 @@ public sealed partial class Match
             int tick = World.Tick;
             if (tick < one.Told || tick > one.Until) continue;
             if (tick == one.Told) Tell(EventKind.LandStirs, n, one.Place, one.X, one.Y);
+            if (tick % Tide.TicksPerSecond == 0 && tick >= one.From - LeavesBefore) Reveal(n, one);
             if (tick % CareEvery == 0 && tick >= one.From - LeavesBefore && tick < one.RocksUntil) LeaveDanger(one);
             if (tick == one.Until) { Settle(n); continue; }
             if (tick < one.From) continue;
             if (tick == one.From) Tell(EventKind.LandWakes, n, one.Place, one.X, one.Y);
             for (; _rocks[n] < one.Rocks.Length && one.Rocks[_rocks[n]].Tick <= tick; _rocks[n]++) FallRock(n, one.Rocks[_rocks[n]]);
             if (tick % LavaEvery == 0) Flow(n);
+        }
+    }
+
+    /// <summary>It is no secret: smoke and fire are seen from everywhere, so everybody sees the place and the whole stream.</summary>
+    private void Reveal(int number, Upheaval one)
+    {
+        foreach (TeamView view in World.Views)
+        {
+            view.Light(World.X.Length + 9000 + number * 20, one.X, one.Y, TeamView.FromAbove, one.Reach, World.Tick + Tide.TicksPerSecond + 1);
+            for (int n = 0; n < one.Line.Length; n += 4) view.Light(World.X.Length + 9001 + number * 20 + n / 4, one.Line[n], one.Line[n + 1], TeamView.FromAbove, WildPlan.Beside * 1000, World.Tick + Tide.TicksPerSecond + 1);
         }
     }
 

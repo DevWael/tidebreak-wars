@@ -406,6 +406,7 @@ public partial class Battle
         _effects.Level = WaterLevel;
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
+        DrawWild(tick, level, delta);
         DrawGround(level, delta);
         Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
