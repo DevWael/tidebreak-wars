@@ -11,6 +11,13 @@ public sealed partial class World
         int cell = CellOf(i);
         Mover kind = Kind[i];
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
+        // A building came down on it, and a friend beside it pushes back with the same force: then it slips past, as on any other way.
+        if (_step[i] >= 0 && fighting && Map.IsBlocked(cell) && Has(i, Wit.Slips))
+        {
+            bool stands = Square(X[i] - _checkX[i]) + Square(Y[i] - _checkY[i]) < 1000L * 1000;
+            (_checkX[i], _checkY[i]) = (X[i], Y[i]);
+            if (stands && ++_idle[i] >= 2) _slip[i] = Tick + SlipsFor;
+        }
         if (!IsMoving(i) || fighting)
         {
             if (!fighting) Reserve(i, cell, 60);
