@@ -180,7 +180,7 @@ public sealed class FilmWork : IDisposable
         bool dark = setup.Hour == DayChoice.Night || setup.Hour == DayChoice.Changing && NightView.DarkAt(match.World.Day, from) > 0.7f;
         Vector3? sun = dark ? null : Basis.FromEuler(new Vector3(Mathf.DegToRad(-20), Mathf.DegToRad(land.Air.Sun?[1] ?? -92), 0)).Z;
         var director = new FilmDirector(take, set, sun, new Vector2(land.MapWide, land.MapHigh));
-        if (wanted) director.LookAt(new Vector3(x / 1000f, Math.Max(Snapshot.GroundAt(map, x, y), take.Level), y / 1000f), begins, stage.Lasts, scene.Kind != SceneKind.Opening);
+        if (wanted) director.LookAt(new Vector3(x / 1000f, Math.Max(Snapshot.GroundAt(map, x, y), take.Level), y / 1000f), begins, 8, scene.Kind != SceneKind.Opening);
         else if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Battle.Player));
         else if (leaves) director.Launch(new Vector3(x / 1000f, Snapshot.GroundAt(map, x, y), y / 1000f), scene.From.Tick, stage.Lasts, Power.Of(match.World.Types[scene.Weapon])!);
         else if (strike) director.Blast(placed, begins, stage.Lasts, unit, slow, Power.Of(match.World.Types[scene.Weapon])!);
