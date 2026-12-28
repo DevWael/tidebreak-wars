@@ -65,9 +65,11 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         if (!open)
         {
             key.AddThemeColorOverride("font_disabled_color", new Color(Menu.Quiet, 0.8f));
-            TextureRect sign = Menu.Sign(key, "lock", 22, new Color(Menu.Quiet, 0.8f)); // no text
-            sign.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterRight, LayoutPresetMode.KeepSize);
-            (sign.OffsetLeft, sign.OffsetRight) = (-38, -16);
+            var room = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+            key.AddChild(room);
+            room.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            room.AddThemeConstantOverride("margin_right", 16); // no text
+            Menu.Sign(room, "lock", 22, new Color(Menu.Quiet, 0.8f)).SizeFlagsHorizontal = SizeFlags.ShrinkEnd; // no text
         }
         string about = Campaign.Won(mission) is { } won ? Menu.Facts(MatchChoice.NameOf(won.Level), Records.Time(won.Seconds)) : "";
         if (about == "") return;
