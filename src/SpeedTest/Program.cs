@@ -72,6 +72,7 @@ var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.Fir
 if (mode == "ways") return Ways.Show(map, Number(1, 40), args.Length > 2 && int.TryParse(args[2], out int metres) ? metres : 600, args.Contains("story"), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "0"), sea);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
 if (mode == "replays") return ReplayCheck.Run(args.Length > 1 ? args[1] : "1v1", map, int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "30"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"));
+if (mode == "film") return FilmCheck.Run(args.Length > 1 ? args[1] : "1v1", named ?? "Storm Coast", int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "45"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), sea, args);
 if (mode == "harbours") return HarbourCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : null);
 if (mode == "seas") return SeaCheck.All(named);
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);

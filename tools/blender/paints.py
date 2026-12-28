@@ -7,7 +7,7 @@ from make_models import Spot, lines, noise, smooth
 
 BARE = dict(gun=0.5, bolt=0.6, steel=0.5, dark=0.4, brass=0.4, blade=0.2)    # how much brighter an edge gets
 GROUND = [True]    # stands on the ground
-PAINTED = {"armour", "enamel", "plain", "team", "pale", "shadow", "bolt", "weld", "seam", "concrete", "roofing", "deck"}
+PAINTED = {"armour", "enamel", "plain", "team", "pale", "shadow", "bolt", "weld", "seam", "concrete", "roofing", "deck", "signplate", "signteam"}
 SOFT = {"uniform", "strap", "boots", "lip", "visor", "sack", "pane", "lantern", "rubber", "tread", "track", "canvas", "rope", "glass", "lens", "blue_glow", "white_lamp", "skin", "wood", "black", "gap"}
 
 
@@ -152,6 +152,8 @@ def cover(model, data, far, larger, density):
         rough, metal = (np.array(np.broadcast_to(np.asarray(v, float), len(mine))) for v in (rough, metal))
         glow = np.broadcast_to(np.asarray(glow, float), len(mine))
         for mark in model.marks:
+            if mark.get("on", "") not in name:    # letters for a plate, not for what lies under it
+                continue
             to = s.P / larger - mark["at"]
             across, up, thick = to @ mark["right"], to @ mark["up"], to @ mark["n"]
             inside = (np.abs(across) < mark["wide"] / 2) & (np.abs(up) < mark["height"] / 2) & (np.abs(thick) < mark["depth"]) & (normals[mine] @ mark["n"] > 0.55)

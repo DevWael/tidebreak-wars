@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
 
 // A column of light over a vent. It covers a little of what is behind it, because light alone cannot be seen
 // over pale sand. It fades towards its edges and its top, and rings of light climb up in it.

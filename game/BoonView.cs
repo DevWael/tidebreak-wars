@@ -53,11 +53,14 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
         }
     }
 
+    /// <summary>Nothing lies on the ground that only tells a player where it works.</summary>
+    public bool Plain { get; set; }
+
     private Scene Begin(UsedBoonView used)
     {
         var scene = new Scene { Last = used };
         if (used.Kind == BoonKind.Smoke) AddChild(scene.Cloud = new PuffCloud(150, used.Number + 5, terrain.Land));
-        else if (used.Radius > 0) AddChild(scene.Field = new Spot(terrain, Spot.Kind.Field, !used.Ours && used.Kind == BoonKind.Drop ? Look.Danger : BoonArt.ColourOf(used.Kind)));
+        else if (used.Radius > 0 && !Plain) AddChild(scene.Field = new Spot(terrain, Spot.Kind.Field, !used.Ours && used.Kind == BoonKind.Drop ? Look.Danger : BoonArt.ColourOf(used.Kind)));
         if (used.Kind is BoonKind.Repair or BoonKind.Drop or BoonKind.Photo)
         {
             AddChild(scene.Plane = BlastLook.Model("bomber"));
