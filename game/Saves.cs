@@ -92,6 +92,7 @@ public static class Saves
     {
         if (Interlocked.Exchange(ref _warm, 1) == 1) return;
         MatchState state = MatchState.Begin(new Match(MatchSetup.Bases(1, BotLevel.Medium, BotLevel.Medium) with { Map = Map.PracticeBases }));
+        if (Beside.Ends) return;
         state.Save();
         Things.Read<BattleMemory>(Things.Write(new BattleMemory()));
     }
