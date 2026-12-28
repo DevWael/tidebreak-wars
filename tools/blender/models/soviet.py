@@ -640,7 +640,7 @@ def flak():
         side_ = [(-1.55, 7.95), (1.45, 7.95), (1.6, 9.0), (0.7, 10.0), (-1.3, 10.0)]
         a, b = [[x0 + (y - 7.95) * s * 0.06, y, z] for z, y in side_], [[x1 - (y - 7.95) * s * 0.16, y, z] for z, y in side_]
         n = 5
-        faces = [b if s < 0 else b[::-1], a[::-1] if s < 0 else a] + [[a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]] if s > 0 else [b[k], b[(k + 1) % n], a[(k + 1) % n], a[k]] for k in range(n)]
+        faces = [b if s < 0 else b[::-1], a[::-1] if s < 0 else a] + [[a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]] if s < 0 else [b[k], b[(k + 1) % n], a[(k + 1) % n], a[k]] for k in range(n)]
         m.solid(faces, ["team"] * 7, 0.06)
         with m.only(0, 2), m.same("drum"):
             m.tube([s * 0.18, 9.35, 0.05], [s * 0.88, 9.35, 0.05], 0.62, "gilt", 12, bevel=0.04)

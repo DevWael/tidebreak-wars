@@ -12,9 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "models")
 from trucks import drum, prism  # noqa: E402
 
 
-def running_gear(m, x, wheels, radius, wide, front, back, ends, name="track", returns=0, top=1.02, dark=False):
-    """Tracks with links that are really there, and wheels with bolts. For the side with x > 0, inside of m.both().
-    dark: from far away the whole side is one dark wall, so that no ground shows between belt and skirt."""
+def running_gear(m, x, wheels, radius, wide, front, back, ends, name="track", returns=0, top=1.02):
+    """Tracks with links that are really there, and wheels with bolts. For the side with x > 0, inside of m.both()."""
     parts.tracks(m, x, wheels, radius, wide, front=front, back=back, ends=ends, returns=returns, top=top, name=name)
     thick, points = 0.055, []
     f, b = np.array(front), np.array(back)
@@ -24,9 +23,6 @@ def running_gear(m, x, wheels, radius, wide, front, back, ends, name="track", re
         points.append((b[0] + (ends + thick) * np.cos(t), b[1] + (ends + thick) * np.sin(t)))
     points += [(min(wheels) - radius * 0.35, 0.02), (min(wheels), 0.0), (max(wheels), 0.0), (max(wheels) + radius * 0.35, 0.02)]
     d.links(m, x, wide, points)
-    if dark:
-        with m.only(2, 3):
-            m.face([[x + wide / 2 + 0.006, p[1], p[0]] for p in points[::2]], "rubber")
     out = x + wide * 0.43
     with m.baked():
         for z in wheels:
@@ -40,7 +36,7 @@ def panther():
     m = Forge(1024, 21)
     m.lighter = True
     for _ in m.both("side"):
-        running_gear(m, 1.50, [2.55, 1.70, 0.85, 0.0, -0.85, -1.70, -2.55], 0.36, 0.58, (3.36, 0.70), (-3.42, 0.66), 0.33, dark=True)
+        running_gear(m, 1.50, [2.55, 1.70, 0.85, 0.0, -0.85, -1.70, -2.55], 0.36, 0.58, (3.36, 0.70), (-3.42, 0.66), 0.33)
         # Heavy blocks in front, plates behind them, rubber below.
         for z, long, high, thick in ((2.64, 0.76, 0.74, 0.17), (1.66, 1.12, 0.74, 0.17), (0.48, 1.08, 0.66, 0.07), (-0.68, 1.08, 0.60, 0.07), (-1.82, 1.04, 0.60, 0.07), (-2.78, 0.76, 0.60, 0.07)):
             m.box([1.80 + thick / 2, 1.38 - high / 2, z], [thick, high, long], "enamel", bevel=0.028 if thick > 0.1 else 0.018)
@@ -206,7 +202,7 @@ def halberd():
     m = Forge(1024, 41)
     m.lighter = True
     for _ in m.both("side"):
-        running_gear(m, 2.10, [2.60, 1.56, 0.52, -0.52, -1.56, -2.60], 0.40, 0.92, (3.62, 0.80), (-3.74, 0.78), 0.41, dark=True)
+        running_gear(m, 2.10, [2.60, 1.56, 0.52, -0.52, -1.56, -2.60], 0.40, 0.92, (3.62, 0.80), (-3.74, 0.78), 0.41)
         # The guard over the track: a white corner in front, one long field in team colour, and a locker behind. The track shows at both ends.
         m.slab([(1.72, 3.10), (2.36, 3.10), (2.68, 2.72), (2.68, 1.52), (1.72, 1.52)], 1.30, 1.52, "enamel", bevel=0.035, bottom=True)
         m.slab([(1.72, 1.44), (2.68, 1.44), (2.68, -1.98), (1.72, -1.98)], 1.30, 1.55, "team", bevel=0.035, bottom=True)
