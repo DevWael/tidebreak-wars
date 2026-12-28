@@ -127,7 +127,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
         bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
-        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - 23);
+        string[] called = InLines(T(type.Name), box.Size.X - 6);
+        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - (called.Length > 1 ? 33 : 23));
         DrawRect(box, new Color("0b1b25"));
         Photo(this, type, picture, can ? dear ? new Color(0.86f, 0.86f, 0.88f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.25f : 0 : 0.85f);
 
@@ -183,9 +184,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Icon(this, "rise", corner, 17, Good);
         }
         // Name and price.
-        int letters = 16;
-        while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
-        Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), Fit(type.Name, letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
+        int letters = called.Length > 1 ? 15 : 16;
+        while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && called.Any(l => Wide(l, letters, Title) > box.Size.X - 6)) letters--;
+        for (int n = 0; n < called.Length; n++) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6 - (called.Length - 1 - n) * 13), Fit(called[n], letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
         if (!has)
         {
             string price = $"{own.Price[index]:N0}";
@@ -243,6 +244,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     /// <summary>The same in one word, for a small picture in the list.</summary>
     private static string ShortState(JobView job, bool stuck) => job.State == JobState.Ready ? T("READY") : stuck ? T("STUCK") : IsTime(job) ? StateOf(job) : T("NEXT");
+
+    /// <summary>A long name of several words stands in two lines, so that its letters stay as large as those of its neighbours.</summary>
+    private static string[] InLines(string name, float room)
+    {
+        if (Wide(name, 15, Title) <= room) return [name];
+        int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
+        return gaps.Length == 0 ? [name] : gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(part => Wide(part, 15, Title)))!;
+    }
 
     private static string Fit(string text, int size, float room)
     {
