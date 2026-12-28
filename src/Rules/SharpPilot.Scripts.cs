@@ -62,6 +62,8 @@ public sealed partial class SharpPilot
         int on = All("tanks").Count(i => Map.BridgeAt(World.CellOf(i)) >= 0);
         if (on >= 1 && Once("fire")) Give(OrderKind.ForceFire, Cell(401, 343), guns);
         if (!Map.Bridges[1].Stands && Once("free")) { Give(OrderKind.None, -1, guns); Hold(Stance.Guard, guns); }
+        // Whoever is over the river already is met in front of the houses.
+        if (_once.ContainsKey("free") && All("tanks").Where(i => World.X[i] > 440_000).Cast<int?>().FirstOrDefault() is { } over) Go(OrderKind.AttackMove, World.CellOf(over), 20, Own());
     }
 
     private void Wood()

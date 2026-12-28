@@ -176,7 +176,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
     public static MissionPlan? Find(string? id) => id == null ? null : All.FirstOrDefault(m => m.Id == id) ?? Sharp.FirstOrDefault(m => m.Id == id) ?? Extra.Find(m => m.Id == id);
 
     /// <summary>The next one of the campaign, or null after the last.</summary>
-    public MissionPlan? Next => All.FirstOrDefault(m => m.Campaign == Campaign && m.Number == Number + 1);
+    public MissionPlan? Next => (IsSharp ? Sharp : All).FirstOrDefault(m => m.Campaign == Campaign && m.Number == Number + 1);
 
     /// <summary>The match in which it is played.</summary>
     /// <param name="player">A computer in the place of the player, for tests.</param>
