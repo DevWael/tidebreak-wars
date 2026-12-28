@@ -24,7 +24,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- check ["Wadden Sea"] [matches=40]     the rules for every map, see docs/maps.md
 //   dotnet run -c Release --project src/SpeedTest -- room ["Salt Coast"]     how much room each start place has to build on, and where second bases fit
 //   dotnet run -c Release --project src/SpeedTest -- economy 1v1 [matches] [level] [minutes=30] [from=1] [threads=3] [without=TYPE,TYPE] [only=vents] [rich] [story]     what each player earns and from where, and what becomes of second bases
-//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [table=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
+//   dotnet run -c Release --project src/SpeedTest -- armies 2v2 [matches] [level] [minutes=60] [from=1] [threads=4] [places] [rich] [powers] [trace] [table=FILE] [half=mines|walls|houses] [units=FILE] [guns=FILE] [bonuses=FILE] map="Storm Coast"     countries against each other,
 //                       union against union: who wins, and of each type how often it is built and what it destroys for what is lost of it. table= writes a row for each player and type
 //   dotnet run -c Release --project src/SpeedTest -- gold [seeds=6] [story] [map="Salt Coast"]     where the gold lies, and whether it is fair
 //   dotnet run -c Release --project src/SpeedTest -- houses [matches] [level] [from=1] [teams=1v1] [minutes=40] [threads=3] [map="Great Delta"]     half of the computers use houses and the others do not: who wins, and what happens in the houses

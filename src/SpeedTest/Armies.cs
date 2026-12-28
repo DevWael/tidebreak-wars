@@ -48,6 +48,7 @@ internal static class Armies
         var tallies = new System.Runtime.CompilerServices.ConditionalWeakTable<World, Tally[,]>();
         // half=mines, walls or houses: one side of each match uses them and the other does not, by turns, whatever its union is.
         string? half = Said("half");
+        List<(int Minute, string Country, int Vents, long Army, long Homes, long Money)>? trace = args.Contains("trace") ? [] : null;
         bool Without(Match match, byte player) => match.Setup.Players[player].Side % 2 == (int)(match.Setup.Seed / 2 % 2);
         if (half == "mines") Builder.WithoutMines = Without; else if (half == "walls") Builder.WithoutWalls = Without; else if (half == "houses") Builder.Homeless = Without;
         else if (half != null) throw new ArgumentException($"half={half} is none of mines, walls, houses");
@@ -66,6 +67,9 @@ internal static class Armies
             int with = ended.Count(r => SideOf(r.Player, sizes) % 2 != (int)(r.Seed / 2 % 2));
             Console.WriteLine($"those with {half} won {with} of {ended.Length}");
         }
+        if (trace != null)
+            foreach (var at in trace.GroupBy(t => (t.Minute, Country.All.First(c => c.Id == t.Country).Union)).OrderBy(g => g.Key.Minute).ThenBy(g => g.Key.Union))
+                Console.WriteLine($"  {at.Key.Minute,3} min {at.Key.Union,-6} players {at.Count(),4}  extractors {at.Average(t => t.Vents),5:F1}  army {at.Average(t => t.Army),7:F0}  buildings {at.Average(t => t.Homes),7:F0}  money {at.Average(t => t.Money),6:F0}");
         Console.WriteLine($"{matches} matches {teams} on {map}, {level}, sea {sea}; not finished {rows.Count(r => r[0].Open)}");
         foreach (Union union in new[] { Union.Nato, Union.Soviet })
             foreach (var country in every.Where(r => all.First(c => c.Id == r.Country).Union == union).GroupBy(r => r.Country).OrderBy(g => g.Key))
@@ -112,12 +116,25 @@ internal static class Armies
                 if (world.Tick % 10 == 0)
                     for (int i = 0; i < world.Count; i++)
                         if (world.Alive[i] && world.Born[i] > 0 && world.Born[i] >= world.Tick - 10 && world.Born[i] < world.Tick && !world.IsCopy(i)) tally[world.Player[i], world.Type[i]].Built++;
+                if (trace != null && world.Tick % (2 * 60 * Tide.TicksPerSecond) == 0) Look();
                 if (world.Tick % 200 != 0) continue;
                 for (int i = 0; i < world.Count; i++)
                 {
                     if (!world.Alive[i] || !world.TypeOf(i).IsBuilding || world.TypeOf(i).Makes.Length == 0) continue;
                     int p = world.Player[i];
                     foreach (int type in match.Offers(p, world.Type[i])) if (!could[p, type]) could[p, type] = match.Missing(p, type) < 0;
+                }
+            }
+            void Look()
+            {
+                for (int p = 0; p < players; p++)
+                {
+                    int vents = 0; long army = 0, homes = 0;
+                    for (int i = 0; i < world.Count; i++)
+                        if (world.Alive[i] && world.Player[i] == p)
+                            if (world.TypeOf(i) is { IsBuilding: true } house) (vents, homes) = (vents + (house.Role == Role.Extractor ? 1 : 0), homes + house.Cost);
+                            else army += world.TypeOf(i).Cost;
+                    lock (trace!) trace.Add((world.Tick / (60 * Tide.TicksPerSecond), names[p], vents, army, homes, match.Players[p].Money));
                 }
             }
             var list = new List<Row>();
