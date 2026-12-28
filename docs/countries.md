@@ -213,7 +213,7 @@ There are two kinds:
 
 **How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
 
-**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py` and `tools/models/hideouts.py`, except the Sunflower Array, which is in the asset pack.
+**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py` and `tools/models/hideouts.py`, except the Sunflower Array, which is in `tools/blender/models/nato.py`.
 
 | Look | Weapon | What you see |
 | --- | --- | --- |

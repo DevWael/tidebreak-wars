@@ -41,6 +41,7 @@ public partial class Main : Node
         AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 }); // no text
         AddChild(_sample);
         AddChild(_layer = new CanvasLayer { Layer = 2 });
+        PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
@@ -146,6 +147,8 @@ public partial class Main : Node
 
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
+    /// <summary>Which screen it is, for the controller, which comes back to where it was.</summary>
+    public string ScreenName => _screen?.GetType().Name ?? "";
 
     /// <summary>For development pictures and tests: a match with a level and nothing else chosen.</summary>
     public Battle StartMatch(BotLevel level, bool demo = false, bool open = false, bool bases = false)
@@ -357,6 +360,7 @@ public partial class Main : Node
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
+            case "pad" or "pad-buttons": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenPad(name == "pad-buttons"); break;
             case "credits": ShowCredits(); break;
             case "missions": Campaign.Pretend(); ShowMissions(); break;
             case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text

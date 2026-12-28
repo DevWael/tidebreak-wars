@@ -745,56 +745,6 @@ def apron_top(s):
     return look
 
 
-def drum(m, x, z, material, y, fine):
-    m.lathe([x, y, z], [(0.33, 0), (0.33, 0.30), (0.355, 0.32), (0.33, 0.34), (0.33, 0.62), (0.355, 0.64), (0.33, 0.66), (0.33, 0.96)] if fine else [(0.34, 0), (0.34, 0.96)], material, 12 if fine else 7, cap="steel")
-
-
-def mast_apron():
-    """A place for a jet on each side of the mast: concrete, lamps, a wall against the blast, and a pump that feeds it."""
-    m = Model(1024, 33)
-    high = 0.15
-    for side in (-1, 1):
-        x = 13 * side
-        m.box([x, (high - 0.35) / 2, 0], [8.0, high + 0.35, 18.0], "concrete", apron_top)
-        # The wall behind the jet leans back and throws the blast upwards.
-        m.face([[x - 3.3, high, -7.75], [x + 3.3, high, -7.75], [x + 3.3, 1.55, -8.45], [x - 3.3, 1.55, -8.45]], blast_paint)
-        m.face([[x + 3.3, high, -8.75], [x - 3.3, high, -8.75], [x - 3.3, 1.55, -8.45], [x + 3.3, 1.55, -8.45]], "steel")
-        for end in (-1, 1):
-            q = [[x + end * 3.3, high, -7.75], [x + end * 3.3, high, -8.75], [x + end * 3.3, 1.55, -8.45]]
-            m.face(q if end > 0 else q[::-1], "hazard")
-        # The pump beside the nose. Its hose lies on the ground, and a cable runs to the mast.
-        px, pz = side * 10.0, 7.0
-        m.box([px, high + 0.52, pz], [1.0, 1.04, 1.5], pump_paint, "team", taper=(0.92, 0.94))
-        for levels, fine in (((0, 1), True), ((2,), False)):
-            m.levels, m.finer = levels, 1.0 if fine else 0.6
-            # The cradle that a landed jet rests in, between its missiles.
-            for z in (2.2, -2.1):
-                m.box([x, high + 0.03, z], [1.8, 0.06, 0.62], "steel")
-                for dx in (-0.68, 0.68):
-                    m.box([x + dx, high + 0.15, z], [0.30, 0.20, 0.56], "yellow", "rubber", taper=(0.6, 0.9))
-            m.tube([px + side * 0.45, high + 0.52, pz - 0.36], [px + side * 0.72, high + 0.52, pz - 0.36], 0.36, "yellow", 12 if fine else 7)
-            hose = [[px + side * 0.62, high + 0.20, pz - 0.55], [px + side * 0.95, high + 0.05, pz - 1.1], [px + side * 1.5, high + 0.05, pz - 1.5], [px + side * 1.75, high + 0.05, pz - 2.3], [px + side * 1.45, high + 0.05, pz - 3.0], [px + side * 1.8, high + 0.05, pz - 3.7]]
-            m.pipe(hose if fine else hose[::2], 0.065, "dark", 6 if fine else 3)
-            m.pipe([[px - side * 0.45, high + 0.16, pz], [side * 9.1, high + 0.16, pz - 0.2], [side * 8.3, 0.70, pz - 1.8], [side * 6.2, 0.75, pz - 2.6]], 0.085, "dark", 6 if fine else 3)
-            # Drums in the outer corner behind the wing.
-            for dx, dz, paint in ((15.9, -6.5, "team"), (16.5, -7.05, "copper"), (15.75, -7.3, "copper"), (16.55, -6.25, "team")):
-                drum(m, side * dx, dz, paint, high, fine)
-            # Lamps along the edges.
-            for lx in (9.35, 16.65):
-                for lz in (8.65, 3.6, -4.4) if lx > 10 else (8.65, 3.6):
-                    if fine:
-                        m.box([side * lx, high + 0.08, lz], [0.26, 0.16, 0.26], "steel", taper=(0.8, 0.8))
-                    m.box([side * lx, high + (0.21 if fine else 0.13), lz], [0.17, 0.10 if fine else 0.26, 0.17], amber)
-            for lx in (-2.9, 2.9):
-                m.box([x + lx, 1.62, -8.45], [0.18, 0.14, 0.18], "light")
-        m.levels, m.finer = None, 1.0
-        m.fine = 2
-        for lx in np.linspace(-2.7, 2.7, 5):
-            m.beam([x + lx, high, -8.95], [x + lx, 1.2, -8.55], 0.10, "steel")
-        m.fine = 0
-    return m
-
-
 def pump_paint(s):
     return Paint.enamel(s, (0.74, 0.70, 0.60))
 
@@ -815,4 +765,4 @@ def blast_paint(s):
     return look
 
 
-MODELS = {"comet": (comet, "units"), "moray": (moray, "units"), "mast-apron": (mast_apron, "buildings")}
+MODELS = {"comet": (comet, "units"), "moray": (moray, "units")}
