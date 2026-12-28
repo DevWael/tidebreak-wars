@@ -70,7 +70,7 @@ What the present computer (`Builder.cs`) cannot do, measured on December 24, 202
 | Battle screen and build menu | `Battle*.cs`, `Hud.cs`, the panels, `SelfTest.cs` |
 | Bases | `Match.Bases.cs`, new files for economy, production and placement, blocked ground, `data/game/`, building models |
 | Countries | `Country.cs`, `countries.csv`, `Nations.cs`, `MatchChoice.cs`, `SetupScreen.cs`, new files for paint, flags, powers and weapons of mass destruction |
-| Natural maps | `Map.cs`, `MapFile.cs`, `Places.cs`, `data/maps/`, `data/game/ground.csv`, `tools/maps/`, `game/maps/`, `Landscape.cs`, `Terrain.cs`, `Scenery.cs`, `VentModel.cs`, the ground and water shaders |
+| Natural maps | `Map.cs`, `MapFile.cs`, `Places.cs`, `data/maps/`, `data/game/ground.csv`, `tools/maps/`, `game/maps/`, `Landscape.cs`, `Terrain.cs`, `Scenery.cs`, `Flora.cs`, `Planting.cs`, `VentModel.cs`, the ground and water shaders |
 
 **Rules for all branches**
 

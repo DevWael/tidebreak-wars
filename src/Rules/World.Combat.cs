@@ -181,6 +181,9 @@ public sealed partial class World
         _hits.Clear();
     }
 
+    /// <summary>For the match tool: told of each hit on an enemy, with who shot, who was hit and what it took, in 1/100 hit points.</summary>
+    internal static Action<World, int, int, int>? Harmed;
+
     private void Hit(int from, int victim, int harm)
     {
         if (!Alive[victim]) return;
@@ -188,6 +191,7 @@ public sealed partial class World
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (IsGiant(victim) && (harm = Batter(victim, i, Math.Max(100, harm))) <= 0) { if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i; return; }
         if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
+        if (Harmed != null && i >= 0 && Team[i] != Team[victim]) Harmed(this, i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         Health[victim] -= Math.Max(100, harm);
         if (_gifted) Wear(victim, harm);
         _lastHit[victim] = Tick;

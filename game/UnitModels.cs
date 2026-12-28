@@ -51,7 +51,7 @@ public partial class UnitModels : Node3D
 
     /// <param name="style">How he holds what he has: see tools/soldiers/moves.py, which also knows where his shots leave.</param>
     private static Model Soldier(string file, string style, int house = 0) =>
-        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 66], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
 
     /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
@@ -198,8 +198,7 @@ public partial class UnitModels : Node3D
     private static readonly float[] Detail = [0.45f, 0.7f, 1, 1.7f]; // the Unit detail setting: pretend a unit is smaller or larger
     private const int Levels = 4, MostFigures = 8;
 
-    private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length * 2];
-    private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length * 2];
+    private readonly Throng?[] _groups = new Throng?[Models.Length * Levels], _shadows = new Throng?[Models.Length * 2];
     private readonly float[] _turret = new float[Snapshot.Capacity], _spin = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly float[] _opened = new float[Snapshot.Capacity]; // how far a shell is open, or how fast legs step, from 0 to 1
     private readonly float[] _way = new float[Snapshot.Capacity], _lean = new float[Snapshot.Capacity]; // of those who ride: where they went before, and how far they lean
@@ -208,51 +207,58 @@ public partial class UnitModels : Node3D
     private readonly ShaderMaterial[] _paints = new ShaderMaterial[Models.Length];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private readonly int[] _figures = new int[Snapshot.Capacity], _squad = [.. Enumerable.Repeat(-1, Snapshot.Capacity)];
-    private readonly Godot.Collections.Array<Plane> _noPlanes = [];
-    private Godot.Collections.Array<Plane> _edges = [];
+    private readonly Edges _edges = new();
     private Vector3 _eye;
     private float _points, _delta;
     private double _clock;
 
     private readonly Landscape? _land;
+    private readonly bool _wide;
 
-    /// <param name="capacity">How many of each there is room for at first. It grows: see Crowds.</param>
+    /// <param name="only">The files of the models that are needed at once, see Cast. Every other one is loaded when it is drawn for the first time.</param>
     /// <param name="post">The gold trucks of NATO carry letters: it is the same truck in another paint.</param>
-    public UnitModels(int capacity = 500, Landscape? land = null, bool post = false)
+    /// <param name="wide">On the coast of the conquest, which is larger than the usual field.</param>
+    public UnitModels(Landscape? land = null, bool post = false, ICollection<string>? only = null, bool wide = false)
     {
-        _land = land;
-        for (int m = 0; m < Models.Length; m++)
-        {
-            Model model = Models[m];
-            Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
-            var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
-            string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
-            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
-            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
-            if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
-            if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
-            if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
-            paint.SetShaderParameter("kind", model.Paint);
-            paint.SetShaderParameter("house", model.House);
-            paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
-            paint.SetShaderParameter("ring", model.Ring);
-            paint.SetShaderParameter("axle", model.Axle);
-            paint.SetShaderParameter("recoil", model.Recoil);
-            paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
-            paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
-            paint.SetShaderParameter("lifts", model.Lifts);
-            paint.SetShaderParameter("flaps", model.Flaps);
-            paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
-            (_skins[m], _paints[m]) = (meshes, paint);
-            int most = model.Walks ? capacity * 3 : capacity;
-            for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, most, GeometryInstance3D.ShadowCastingSetting.Off);
-            for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, most, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-        }
+        (_land, _wide, _post) = (land, wide, post);
+        if (only != null) for (int m = 0; m < Models.Length; m++) if (only.Contains(Models[m].File)) Load(m);
+    }
+
+    private readonly bool _post;
+
+    /// <summary>The shapes and the paint of a model, and its place in the drawing.</summary>
+    private void Load(int m)
+    {
+        if (_paints[m] != null) return;
+        Model model = Models[m];
+        Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
+        var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
+        string skin = _post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
+        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+        if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
+        if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
+        if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
+        paint.SetShaderParameter("kind", model.Paint);
+        paint.SetShaderParameter("house", model.House);
+        paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
+        paint.SetShaderParameter("ring", model.Ring);
+        paint.SetShaderParameter("axle", model.Axle);
+        paint.SetShaderParameter("recoil", model.Recoil);
+        paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
+        paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
+        paint.SetShaderParameter("lifts", model.Lifts);
+        paint.SetShaderParameter("flaps", model.Flaps);
+        paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
+        (_skins[m], _paints[m]) = (meshes, paint);
+        for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
+        for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
     }
 
     /// <summary>All files that <see cref="UnitModels"/> needs.</summary>
     public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/units/{m.File}.glb", $"res://assets/units/{m.File}_colour.webp", $"res://assets/units/{m.File}_detail.webp"]);
 
+    private static readonly HashSet<string> _soldiers = [.. Models.Where(m => m.Style != "").Select(m => $"res://assets/units/{m.File}.glb")];
     private static readonly Dictionary<string, Mesh[]> _levels = [];
 
     /// <summary>The levels of detail in a model file, finest first. A missing fine level is filled with the next one. Everybody gets the same meshes, so nobody may change them.</summary>
@@ -264,27 +270,36 @@ public partial class UnitModels : Node3D
         foreach (Node part in scene.GetChildren())
             if (part is MeshInstance3D shape) levels[part.Name.ToString()[^1] - '0'] = shape.Mesh;
         scene.Free();
-        levels[4] ??= levels[3]; // only plants have a fifth level
+        levels[4] ??= levels[3];
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
+        // A man is 20 points high from the usual height, and there are hundreds of them.
+        if (_soldiers.Contains(file)) levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
         return _levels[file] = levels!;
     }
 
-    private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
+    /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
+    public static void KeepOnly(HashSet<string> models)
     {
-        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
-        return group;
+        foreach (string file in _levels.Keys.Where(f => Cast.ModelIn(f) is { } model && !models.Contains(model)).ToArray())
+        {
+            // At once, and not when the collector finds them: the engine stumbles when the same file comes back in that moment.
+            _levels.Remove(file, out Mesh[]? old);
+            foreach (Mesh mesh in old!.Distinct()) mesh.Dispose();
+        }
     }
+
+    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
+        Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow);
 
     /// <summary>Starts a new picture.</summary>
     /// <param name="seen">Below 1 the models are as coarse as if they were so much smaller on the screen.</param>
     public void Begin(Camera3D camera, float delta, float seen = 1)
     {
-        Array.Clear(_next);
-        Array.Clear(_nextShadow);
-        _edges = camera.IsInsideTree() ? camera.GetFrustum() : _noPlanes;
+        foreach (Throng? group in _groups) group?.Begin();
+        foreach (Throng? shadow in _shadows) shadow?.Begin();
+        _edges.Look(camera);
         _eye = camera.GlobalPosition;
-        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
+        _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
         _delta = delta;
         _clock += delta;
     }
@@ -320,7 +335,7 @@ public partial class UnitModels : Node3D
         if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
         if (model.Strides) (_spin[unit], _opened[unit]) = ((_spin[unit] + _delta * 5.2f * speed) % Mathf.Tau, Mathf.MoveToward(_opened[unit], speed, _delta * 2.5f));
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
-        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
+        if (!_edges.See(place, model.Long + 6)) return;
 
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
         if (type.Figures == 1) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt)); return; }
@@ -345,22 +360,23 @@ public partial class UnitModels : Node3D
 
     private void Put(int m, Transform3D where, Color colour, Color pose)
     {
+        Load(m);
         Model model = Models[m];
         float size = model.Long * _points / (where.Origin - _eye).Length() * Detail[Video.Get(Setting.UnitDetail)];
         int level = 0;
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
         if (level == 0 && Video.Get(Setting.UnitDetail) < 2) level = 1;
-        Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
+        _groups[m * Levels + level]!.Put(where, colour, pose);
         // A coarse shape is enough for a shadow, except that the coarsest ship has no mast and no turret.
         int shade = m * 2 + (size < model.CoarseShadow ? 1 : 0);
-        Crowds.Put(_shadows[shade], _nextShadow[shade]++, where, colour, pose);
+        _shadows[shade]!.Put(where, colour, pose);
     }
 
     public void End()
     {
         DrawDead();
-        for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
-        for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
+        foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
+        foreach (Throng? shadow in _shadows) shadow?.End();
     }
 
     /// <summary>A squad is gone at once: under a tank, or by a large blast.</summary>
@@ -392,7 +408,12 @@ public partial class UnitModels : Node3D
     // ---- For Breakage ----
 
     /// <summary>The model of a type, for whoever cuts it into pieces.</summary>
-    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type) => (_skins[_models[type.Model]], _paints[_models[type.Model]]);
+    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type)
+    {
+        int m = _models[type.Model];
+        Load(m);
+        return (_skins[m], _paints[m]);
+    }
 
     /// <summary>Where a unit was when it was drawn last, with its size, and what its moving parts did.</summary>
     public (Transform3D Where, Color Moves) LastOf(int unit, UnitType type) =>

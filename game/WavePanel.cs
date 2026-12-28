@@ -10,6 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class WavePanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const float Top = 12, WideBox = 430, Row = 42, Head = 62, Button_ = 46;
     private const int MostRows = 5;
 

@@ -89,7 +89,7 @@
     {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 10}], "every": [30, 35, 35, 28], "times": 40, "until": "off1", "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "camp"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "camp"}}]},
     {"id": "help2", "when": [{"after": "off1"}, {"alive": "own", "most": 11}], "every": [30, 35, 35, 28], "times": 40, "until": "off2", "do": [
-      {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
+      {"send": {"type": "grenadiers", "player": 0, "count": [2, 3, 3, 3], "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
     {"id": "help3", "when": [{"after": "off2"}, {"alive": "own", "most": 11}], "every": [30, 35, 35, 28], "times": 40, "until": "found3", "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 2, 3], "at": "strait"}}, {"send": {"type": "volt-trooper", "player": 0, "count": 1, "at": "strait"}}, {"send": {"type": "mule", "player": 0, "count": 1, "at": "strait"}}]},
     {"id": "help4", "when": [{"after": "found3"}, {"near": "three-warm", "who": "own", "most": 9}], "every": [28, 30, 30, 28], "times": 40, "until": "sorry", "do": [

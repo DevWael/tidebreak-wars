@@ -18,7 +18,7 @@ public sealed partial class Builder
     /// <remarks>Strength is counted in units of 550 brine-fire: a Halberd is 2, three squads of riflemen are 1.</remarks>
     /// <param name="Idle">Ticks a factory stands still after each unit.</param>
     /// <param name="Thrifty">Whether it collects salvage, repairs its buildings and builds a fleet.</param>
-    /// <param name="Quick">How much it cares for the speed of units, in percent. Good players know that whoever is quick is where he is needed, and that hovercraft and drones fight at every tide.</param>
+    /// <param name="Quick">How much it cares for the speed of units, in percent. A little on the higher levels: it only decides between units that are about equally good.</param>
     private sealed record Habits(int Reaction, int Rest, int Extractors, int Guards, int Attack, int Largest, int Most, int Idle, bool Thrifty, int Quick);
 
     private const int Second = Tide.TicksPerSecond, Runners = 2;
@@ -27,8 +27,8 @@ public sealed partial class Builder
     {
         BotLevel.Easy => new(6 * Second, 25 * Second, 3, 2, 5, 8, 16, 18 * Second, false, 0),
         BotLevel.Medium => new(4 * Second, 15 * Second, 4, 3, 12, 40, 120, 0, true, 0),
-        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 35),
-        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 70), // with 130 only NATO had what it liked: the Soviet Union won 4 of 60
+        BotLevel.Hard => new(2 * Second, 8 * Second, 6, 4, 9, 70, 120, 0, true, 4),
+        _ => new(2 * Second, 1 * Second, 6, 12, 9, 90, 120, 0, true, 8), // with 130 the Soviet Union won 4 of 60, with 30 it won 11 of 55: only NATO has quick units that are also good
     };
 
     // The whole plan. What is missing first in this list is built next, so a lost building is replaced by itself.
@@ -161,7 +161,7 @@ public sealed partial class Builder
         HuntSubmarines();
         SendHackers();
         Mend();
-        if (Plainly?.Invoke(_match, _player) != true) BuildWalls();
+        if (Plainly?.Invoke(_match, _player) != true && WithoutWalls?.Invoke(_match, _player) != true) BuildWalls();
         SendRunners();
         SeekPlaces();
         UseHouses();
@@ -301,11 +301,12 @@ public sealed partial class Builder
         bool busy = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures), guarding = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Defences);
         // Something against aircraft as soon as it has seen some that bite.
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air } and ({ Damage: > 0 } or { Seats: > 0 })).Sum(i => _world.TypeOf(i).Cost);
+        if (TheirAids(Aid.Aircraft) > 0) flyers = Math.Max(flyers, 1); // one battery: more of them only make the match longer
         int hangars = Count(_hangar);
         if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
-        if (_many && !busy && Count(_plant) > 0 && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
+        if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
         if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit) { Order(outfit); return; }
         if (!busy && NextEarner() is >= 0 and var earner) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[earner].Power < 0 ? _plant : earner); return; }
@@ -454,7 +455,7 @@ public sealed partial class Builder
             int score = Worth(unit) * AtSea(unit) / 100;
             // Bombers that dare not fly are lost money, so with every battery it knows of they are worth less.
             if (Strikes(unit) || Rounds(unit)) score = score * 1000 / (1000 + flak * Daring(unit) / 100);
-            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * (Spreads ? Math.Min(35, _habits.Quick) : _habits.Quick) / 100) / 100;
+            if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
             if (Spreads) score = score * Dear(unit) / 100;
             if (_presses && unit.Mover != Mover.Ship) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
@@ -472,12 +473,15 @@ public sealed partial class Builder
             // Somebody has to hear the submarines that it knows of.
             if (hunts && !hears && unit.Sonar > 0) score = score * 2;
             // A little taste of its own, that only changes when it has made one more: a quick thinker must not change its mind more often.
-            best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100);
+            best = Better(best, type, score * (92 + (type * 7919 + count * 104_729 + _taste) % 17) / 100 * Liking(type) / 100);
         }
         return best;
 
         static (int, int) Better((int Type, int Score) old, int type, int score) => score > old.Score ? (type, score) : old;
     }
+
+    /// <summary>How much this commander likes a type, in percent, for the whole match: of several that are about equally good each commander has his own, so all of them are met.</summary>
+    private int Liking(int type) => 88 + Whim(type + 10_000) / 5;
 
     /// <summary>
     /// How well a type does for its money against what is expected, from 0 to 1000: for each enemy type the share of the
@@ -522,7 +526,7 @@ public sealed partial class Builder
         if (from.Crushes && to.Mover == Mover.Foot) harm *= 2;
         if (Watches) harm = harm * LeftOverAll(from, gun) / 100;
         if (MindsNight) harm = harm * LeftOverNights(from) / 100;
-        return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 60, 180) / 100;
+        return harm * to.Cost / to.Health * 10 / from.Cost * Math.Clamp(gun.Range * 100L / far, 40, 180) / 100;
     }
 
     /// <summary>Easy forgets about abilities, Medium leaves them to the crews, and better players let units hold their ground too.</summary>
@@ -615,7 +619,7 @@ public sealed partial class Builder
     private void SendBombers()
     {
         CallBack();
-        if (BombsForAlly) return;
+        if (BombsForAlly || GuardsWithGifts) return;
         foreach (IGrouping<int, int> wing in _mine.Where(i => Strikes(_world.TypeOf(i))).GroupBy(i => _world.Type[i]).ToArray()) SendWing([.. wing]);
     }
 
@@ -741,7 +745,7 @@ public sealed partial class Builder
             if (_many && (IsForAlly(cell, _world.Map.Vents[v].Start) || _world.Type[runner] != _skiff && _world.Map.Region(_world.Kind[runner], cell) != _world.Map.Region(_world.Kind[runner], here))) continue;
             Consider(cell, Far(Base, cell) / 2);
         }
-        if (best >= 0) return best;
+        if (best >= 0 && !TakesTheNearest) return best;
         for (int f = 0; f < (_habits.Thrifty ? _match.Fields.Length : 0); f++)
         {
             int cell = _world.Map.Salvage[f];
@@ -879,6 +883,7 @@ public sealed partial class Builder
 
     private void Attack()
     {
+        if (GuardsWithGifts) return;
         int tick = _world.Tick;
         // Those that are on their way go from one building to the next. Whoever is badly hurt goes home.
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];

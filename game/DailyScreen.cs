@@ -27,12 +27,19 @@ internal static class DailyFace
 
     private static readonly Dictionary<string, Texture2D> _maps = [];
 
+    /// <summary>The map of a day from above, at half tide.</summary>
+    public static Texture2D MapOf(Daily day)
+    {
+        MapPlan plan = MapFile.Plan(day.Setup.Map);
+        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.5f));
+        return picture;
+    }
+
     /// <param name="wide">Of the picture of the map.</param>
     /// <param name="large">The picture stands above the words, not beside them.</param>
     public static void Add(VBoxContainer into, Daily day, float wide, bool large = false)
     {
-        MapPlan plan = MapFile.Plan(day.Setup.Map);
-        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.5f));
+        Texture2D picture = MapOf(day);
         Container both = large ? into : Menu.Row(into, 20);
         TextureRect map = Menu.Picture(both, picture, wide, large ? 200 : wide * 0.72f, true);
         map.SizeFlagsVertical = large ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin;
@@ -69,27 +76,6 @@ internal static class DailyFace
     public static void AddRow(Container into, int row)
     {
         if (row > 0) Menu.Words(into, P(row, $"{row} day in a row", $"{row} days in a row"), 20, Menu.Gold, Look.Strong);
-    }
-}
-
-/// <summary>Today's challenge on the first screen: one click plays it.</summary>
-public sealed partial class DailyCard(Action<Daily> play, Action calendar) : PanelContainer
-{
-    public override void _Ready()
-    {
-        AddThemeStyleboxOverride("panel", Menu.Frame(24, Menu.Tight ? 14 : 18));
-        VBoxContainer all = Menu.Column(this, Menu.Tight ? 8 : 12);
-        Dictionary<int, DayResult> days = Days.Of(Records.Book.Matches);
-        Daily today = Daily.Of(Daily.Today);
-        HBoxContainer head = Menu.Row(all, 14);
-        Menu.Heading(head, T("Daily challenge"), 28, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        DailyFace.AddResult(head, days.GetValueOrDefault(Daily.NumberOf(today.Date)), 22);
-        DailyFace.Add(all, today, 220);
-        HBoxContainer foot = Menu.Row(all, 14);
-        Menu.Key(foot, T("Calendar"), calendar, 180, 56, size: 22);
-        DailyFace.AddRow(foot, Days.Row(days, today.Date));
-        Menu.Gap(foot);
-        Menu.Key(foot, T("Play today"), () => play(today), 230, 56, size: 25, icon: "play");
     }
 }
 
