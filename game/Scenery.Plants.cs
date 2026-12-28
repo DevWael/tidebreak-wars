@@ -1,0 +1,151 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using Godot;
+
+namespace TidebreakWars.Game;
+
+// The plants of tools/blender/nature. The map file says "palm" or "jungle" and where; which kind really grows there, and which of its
+// shapes stands at a place, is decided here, always in the same way. All of them share one shader and one stack of pictures.
+// See docs/nature.md.
+public partial class Scenery
+{
+    private const int Levels = 3;
+    /// <summary>Where the levels of detail of plants change, in m from the camera. Before that a level turns into the next one bit by bit.</summary>
+    private static readonly float[] Turns = [115, 300];
+    private const float Turning = 0.72f; // of that distance: where it begins
+
+    /// <summary>A kind of plant: how high it is at size 1 in m, and in how many shapes it comes.</summary>
+    private sealed record Kind(Mesh[][] Shapes, float High);
+    private static readonly Dictionary<string, Kind> _kinds = [];
+    private static readonly ShaderMaterial?[] _leafPaint = new ShaderMaterial?[Levels];
+
+    private readonly Dictionary<(string Kind, int Shape, bool Small, int X, int Z), List<(Transform3D Where, float Shade, float Warm)>> _grown = [];
+
+    /// <summary>What a name of the map file is called here, or nothing for what is no plant.</summary>
+    private static string? KindOf(Landscape.Thing thing) => thing.Name switch
+    {
+        "jungle" => "jungle",
+        _ => null,
+    };
+
+    /// <summary>Luck that belongs to a place, 0 to 1: the same in every match and on every computer.</summary>
+    private static float LuckOf(float x, float z, int salt)
+    {
+        uint hash = (uint)(Mathf.FloorToInt(x * 8) * 374761393 + Mathf.FloorToInt(z * 8) * 668265263 + salt * 1274126177);
+        hash = (hash ^ hash >> 13) * 1274126177;
+        return (hash ^ hash >> 16) % 10007 / 10007f;
+    }
+
+    /// <returns>Whether it is a plant and will be drawn by <see cref="BuildPlants"/>.</returns>
+    private bool Grow(Landscape.Thing thing)
+    {
+        if (KindOf(thing) is not { } name) return false;
+        Kind kind = Of(name);
+        float x = thing.X, z = thing.Z;
+        // Neighbours are often of one shape, so that a wood has quarters and a piece of it few drawings.
+        float patch = 0.5f + 0.5f * Landscape.Noise(x, z, 34, 5) + 0.45f * (LuckOf(x, z, 1) - 0.5f);
+        int shape = Math.Clamp((int)(patch * kind.Shapes.Length), 0, kind.Shapes.Length - 1);
+        float wide = 0.90f + 0.20f * LuckOf(x, z, 2), high = 0.88f + 0.26f * LuckOf(x, z, 3), lean = 0.07f * LuckOf(x, z, 4), side = Mathf.Tau * LuckOf(x, z, 5);
+        Basis basis = new Basis(new Vector3(Mathf.Cos(side), 0, Mathf.Sin(side)), lean) * new Basis(Vector3.Up, thing.Turn) * Basis.FromScale(new Vector3(wide, high, wide) * thing.Size);
+        var key = (name, shape, thing.Size < 0.45f, Mathf.FloorToInt(x / Piece), Mathf.FloorToInt(z / Piece));
+        if (!_grown.TryGetValue(key, out var list)) _grown[key] = list = [];
+        float warm = Mathf.Clamp(0.5f + 0.42f * Landscape.Noise(x, z, 57, 9) + 0.5f * (LuckOf(x, z, 6) - 0.5f), 0, 1);
+        list.Add((new Transform3D(basis, new Vector3(x, _land.HeightAt(x, z) - thing.Sink, z)), 0.84f + 0.30f * LuckOf(x, z, 7), warm));
+        return true;
+    }
+
+    private void BuildPlants()
+    {
+        foreach (var ((name, shape, small, _, _), list) in _grown.OrderBy(g => g.Key))
+        {
+            Kind kind = Of(name);
+            Mesh[] levels = kind.Shapes[shape];
+            Shuffled(list);
+            Vector3 middle = list.Aggregate(Vector3.Zero, (sum, o) => sum + o.Where.Origin) / list.Count;
+            // The engine measures the distance to the middle of the box, and the shader to the node: they are the same place.
+            var reach = Vector3.Zero;
+            foreach (var (where, _, _) in list) reach = reach.Max((where.Origin - middle).Abs() + Vector3.One * kind.High * where.Basis.Y.Length() * 1.6f);
+            var trees = new Tree[list.Count];
+            for (int n = 0; n < trees.Length; n++)
+            {
+                (Transform3D where, float shade, float warm) = list[n];
+                trees[n] = new Tree { Where = where, Shade = shade, Warm = warm, High = kind.High * where.Basis.Y.Length() };
+                Root(trees[n]);
+            }
+            for (int level = small ? Levels - 1 : 0; level < Levels; level++)
+            {
+                var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = levels[level], InstanceCount = trees.Length };
+                _thin.Add(group);
+                for (int n = 0; n < trees.Length; n++)
+                {
+                    trees[n].Drawn.Add((group, n, middle));
+                    group.SetInstanceTransform(n, trees[n].Where with { Origin = trees[n].Where.Origin - middle });
+                    group.SetInstanceCustomData(n, new Color(trees[n].Shade, 0, trees[n].Warm));
+                }
+                var box = new Aabb(-reach, reach * 2);
+                float from = small || level == 0 ? 0 : Turns[level - 1], to = level == Levels - 1 ? 0 : Turns[level];
+                bool shadow = level > 0 && !small;
+                AddChild(new MultiMeshInstance3D
+                {
+                    Multimesh = group, MaterialOverride = LeafPaint(level), Position = middle, CustomAabb = box, VisibilityRangeBegin = from, VisibilityRangeEnd = to,
+                    CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+                });
+                // For the shadow of the finest shape the next one is enough.
+                if (level == 1 && !small) AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = LeafPaint(level), Position = middle, CustomAabb = box, VisibilityRangeEnd = from, CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly });
+            }
+        }
+        _grown.Clear();
+    }
+
+    private static ShaderMaterial LeafPaint(int level)
+    {
+        if (_leafPaint[level] is { } known) return known;
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://plant.gdshader") };
+        paint.SetShaderParameter("leaves", Ahead.Load<TextureLayered>("res://assets/nature/leaves.webp"));
+        paint.SetShaderParameter("calm", 0.9f * level);
+        if (level < Levels - 1) paint.SetShaderParameter("turns", new Vector2(Turns[level] * Turning, Turns[level]));
+        return _leafPaint[level] = paint;
+    }
+
+    /// <summary>Reads a kind of plant: its shapes, each with its levels of detail.</summary>
+    private static Kind Of(string name)
+    {
+        if (_kinds.TryGetValue(name, out Kind? known)) return known;
+        byte[] data;
+        using (var packed = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes($"res://assets/nature/{name}.plant")), CompressionMode.Decompress))
+        using (var all = new MemoryStream()) { packed.CopyTo(all); data = all.ToArray(); }
+        int at = 6;
+        T[] Next<T>(int count) where T : unmanaged
+        {
+            T[] part = MemoryMarshal.Cast<byte, T>(data.AsSpan(at, count * Marshal.SizeOf<T>())).ToArray();
+            at += count * Marshal.SizeOf<T>();
+            return part;
+        }
+        var shapes = new Mesh[data[4]][];
+        float high = 0;
+        for (int n = 0; n < shapes.Length; n++)
+        {
+            shapes[n] = new Mesh[data[5]];
+            for (int level = 0; level < data[5]; level++)
+            {
+                int points = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(at)), corners = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(at + 4));
+                at += 8;
+                var arrays = new Godot.Collections.Array();
+                arrays.Resize((int)Mesh.ArrayType.Max);
+                Vector3[] places = Next<Vector3>(points);
+                arrays[(int)Mesh.ArrayType.Vertex] = places;
+                arrays[(int)Mesh.ArrayType.Normal] = Next<Vector3>(points);
+                arrays[(int)Mesh.ArrayType.TexUV] = Next<Vector2>(points);
+                arrays[(int)Mesh.ArrayType.Color] = Array.ConvertAll(Next<uint>(points), c => new Color((c & 255) / 255f, (c >> 8 & 255) / 255f, (c >> 16 & 255) / 255f, (c >> 24) / 255f));
+                arrays[(int)Mesh.ArrayType.Custom0] = Next<byte>(points * 8);
+                arrays[(int)Mesh.ArrayType.Index] = Array.ConvertAll(Next<ushort>(corners), c => (int)c);
+                var mesh = new ArrayMesh();
+                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, null, null, (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaHalf << (int)Mesh.ArrayFormat.FormatCustom0Shift) | Mesh.ArrayFormat.FlagCompressAttributes);
+                shapes[n][level] = mesh;
+                if (level == 0) high += places.Max(p => p.Y) / shapes.Length;
+            }
+        }
+        return _kinds[name] = new Kind(shapes, high);
+    }
+}

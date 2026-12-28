@@ -24,7 +24,7 @@ public partial class Scenery : Node3D
     public Scenery(Landscape land)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing)) Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Grow(thing)) Put(thing); // boats float: see BridgeView
         Build();
     }
 
@@ -67,6 +67,7 @@ public partial class Scenery : Node3D
 
     private void Build()
     {
+        BuildPlants();
         foreach (string name in _placed.Keys.Select(k => k.Name).Distinct().Order())
         {
             _planting = null;
