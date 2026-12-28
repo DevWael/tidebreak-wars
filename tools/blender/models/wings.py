@@ -288,6 +288,35 @@ def gull():
     with m.only(3):
         drum(m, 0, 0.02, [(0.74, 0.15), (1.0, 0.16), (1.04, 0.001)], "gun", 10)
     m.lathe([0, -0.10, 0.42], [(0.10, 0), (0.13, -0.05), (0.13, -0.11), (0.06, -0.16), (0.001, -0.16)][::-1], ["lens", "gun", "gun", "enamel"], 12)
+    # What one sees from near: joints between the shells, air for the motors, a line of light along the edge, straps over the battery.
+    skin = lambda x, z, k: [x * k, 0.03 + (0.09 - 0.03) * (1 - k) / 0.02 if k > 0.98 else np.interp(k, (0.50, 0.74, 0.98), (0.27, 0.22, 0.09)), z * (k * 0.35 + 0.65) - 0.03 * (1 - k)]
+    around = lambda k, n: [skin(*p, k) for p in outline[n:] + outline[:n]]
+    m.gap(around(0.90, 0), [0, 1, 0], 0.013, closed=True)
+    m.gap(around(0.62, 0), [0, 1, 0], 0.011, closed=True)
+    for n in (1, 3, 6, 8):
+        m.gap([skin(*outline[n], 0.96), skin(*outline[n], 0.76), skin(*outline[n], 0.62)], [0, 1, 0], 0.011)
+    for n in range(10):
+        p, q = np.array(skin(*outline[n], 0.82)), np.array(skin(*outline[(n + 1) % 10], 0.82))
+        m.bolts([p + (q - p) * t for t in (0.15, 0.5, 0.85)], [0, 1, 0], 0.011)
+    with m.only(0, 1):
+        m.sheet([[[x * 1.004, h, z * 1.002] for x, _, z in ring(1.0, 0)] for h in (0.034, 0.058)], "blue_glow", closed=True, crease=20)
+        for side in (-1, 1):
+            # An intake on each shoulder: a scoop with a dark mouth.
+            m.box([side * 0.262, 0.215, 0.10], [0.13, 0.085, 0.30], "enamel", bevel=0.016, taper=(0.72, 0.72), shift=(-side * 0.012, -0.03))
+            m.face([[side * 0.262 - 0.052, 0.187, 0.2535], [side * 0.262 + 0.052, 0.187, 0.2535], [side * 0.262 + 0.040, 0.244, 0.226], [side * 0.262 - 0.040, 0.244, 0.226]], "dark")
+            # Two small eyes beside the great one, and a strap over the lid.
+            drum(m, side * 0.235, 0.075, [(0.70, 0.050), (0.82, 0.050), (0.835, 0.040)], "gun", 9, front="lens")
+        for z in (-0.12, 0.24):
+            m.box([0, 0.3125, z], [0.355, 0.016, 0.034], "gun", bevel=0.004)
+            m.box([0.10, 0.324, z], [0.05, 0.018, 0.050], "steel", bevel=0.005)
+        # Below: a lid with fasteners, a flat aerial, and glass that looks down.
+        m.box([0, -0.128, -0.16], [0.26, 0.030, 0.40], "pale", bottom=True, bevel=0.010)
+        m.box([0, -0.150, -0.34], [0.09, 0.05, 0.05], "gun", bottom=True, bevel=0.008)
+        m.box([0.0, -0.17, -0.60], [0.02, 0.11, 0.12], "enamel", bottom=True, taper=(1, 1.6))
+        m.tube([0, 0.44, -0.79], [0, 0.66, -0.86], 0.007, "gun", 4)
+        m.lathe([0.0, 0.27, -0.16 + 0.60], [(0.045, 0), (0.045, 0.025), (0.030, 0.045), (0.001, 0.05)], "gun", 10)
+    m.bolts([[x, -0.144, z] for x in (-0.11, 0.11) for z in (-0.32, -0.16, 0.0)], [0, -1, 0], 0.012)
+    m.write("G7", [0, 0.30, -0.05], [0, 1, 0], [0, 0, 1], 0.13)
     # The aerial and the skids.
     m.box([0, 0.36, -0.72], [0.035, 0.22, 0.20], "gun", taper=(1, 0.6), shift=(0, -0.05))
     for _ in m.both("side"):
@@ -306,6 +335,20 @@ def gull():
                 with m.only(level), m.same(f"ring {level}"):
                     m.lathe([x, 0, z], [(0.33, -0.035), (0.348, 0.03), (0.348, 0.13), (0.325, 0.165), (0.285, 0.165)] if level < 3 else [(0.34, -0.03), (0.348, 0.14), (0.285, 0.165)], "team", sides)
                     m.lathe([x, 0, z], [(0.285, 0.165), (0.275, 0.12), (0.285, -0.035)] if level < 3 else [(0.285, 0.165), (0.285, -0.03)], "gun", sides)
+            # Around each ring: a joint, bolts, slots for the air and a lip in white.
+            circle = lambda r, y, n: [[x + r * np.sin(t), y, z + r * np.cos(t)] for t in np.linspace(0, 2 * np.pi, n)]
+            with m.same("trim"):
+                with m.baked():
+                    m.hose(circle(0.349, 0.048, 33), 0.006, "gap", 5)
+                    for t in np.linspace(0, 2 * np.pi, 13)[:-1]:
+                        c, k = np.sin(t), np.cos(t)
+                        m.bolts([[x + 0.349 * c, 0.018, z + 0.349 * k], [x + 0.349 * c, 0.112, z + 0.349 * k]], [c, 0, k], 0.011)
+                        c, k = np.sin(t + 0.26), np.cos(t + 0.26)
+                        m.tube([x + 0.335 * c, 0.082, z + 0.335 * k], [x + 0.352 * c, 0.082, z + 0.352 * k], 0.017, "black", 10)
+            with m.only(0, 1), m.same("lip"):
+                m.lathe([x, 0, z], [(0.327, 0.163), (0.318, 0.180), (0.292, 0.180), (0.284, 0.163)], "enamel", 22)
+            with m.only(0, 1):
+                m.hose([a + [0, 0.045, 0], (a + b) / 2 + [0, 0.062, 0], b + [0, 0.045, 0]], 0.012, "gun", 5)
             with m.only(0, 2), m.same("spider"):
                 for t in (0.5, 2.6, 4.7):
                     m.tube([x, 0.035, z], [x + 0.29 * np.cos(t), 0.035, z + 0.29 * np.sin(t)], 0.013, "gun", 5, ends=False)

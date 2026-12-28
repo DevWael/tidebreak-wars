@@ -17,6 +17,7 @@ public partial class Battle
     /// <summary>The own state of the moment in which somebody did not agree, for the report.</summary>
     internal (int Tick, byte[] State)? Kept { get; private set; }
     private bool _led;
+    private int _forgot;
 
     /// <summary>What the player has ordered and the match has not got yet. The screen shows it as if it were done, so that nobody waits for the network.</summary>
     private IEnumerable<Command> Unheard => _sent.Count == 0 ? _orders : _sent.Select(s => s.Order).Concat(_orders);
@@ -28,8 +29,21 @@ public partial class Battle
     private void FollowTogether()
     {
         if (Together == null) return;
+        // A tick is told as soon as it is over. It must not wait for the turn behind it, for the referee may wait for this word.
+        if (_turn != null && _step.IsCompleted) { CheckStep(); EndTurn(); }
         _led = Together.PersonOf(Player)?.Presence == Presence.Led;
-        if (_led) { _sent.Clear(); _orders.Clear(); }
+        if (_led)
+        {
+            foreach (Command order in _orders) if (_notes.Remove(order, out Step? line)) Book.Drop(line);
+            _orders.Clear();
+        }
+        if (_led || _forgot != Together.Forgot)
+        {
+            // What was on its way counts no more, and the lines on the ground go too.
+            foreach ((_, Step? line) in _sent) if (line != null) Book.Drop(line);
+            _sent.Clear();
+            _forgot = Together.Forgot;
+        }
         if (_orders.Count > 0 && _step.IsCompleted && !_done) GiveOrders();
         Frozen = Together.PausedBy >= 0 && !_done;
         int step = Array.FindIndex(Speeds, s => (int)(s * 100) == Together.Percent);
@@ -61,7 +75,7 @@ public partial class Battle
     {
         if (Together == null) return;
         _turn = Together.TurnFor(Match.World.Tick)!;
-        foreach (Command order in _turn.Orders) if (order.Player == Player && _sent.TryDequeue(out var mine)) mine.Step?.SentAt = Now.Tick;
+        foreach (Command order in _turn.Orders) if (Together.IsMine(order, Match.World.Tick) && _sent.TryDequeue(out var mine)) mine.Step?.SentAt = Now.Tick;
         if (_turn.Keep) _keptNow = (Match.World.Tick, [], new Chronicle { Prints = [.. Chronicle.Prints], Highlights = [.. Chronicle.Highlights] });
     }
 
