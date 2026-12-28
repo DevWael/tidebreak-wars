@@ -45,7 +45,7 @@ public sealed partial class LifeView : Node3D
     internal float Shown => _time;
     internal double Cost { get; private set; }
     /// <summary>For --times: where the train is, and which villages hide.</summary>
-    internal string Told => _plan == null ? "" : (_plan.Rails is { } rails ? $", train at {rails.Way.At(_train, out _).X:F0}, {rails.Way.At(_train, out _).Z:F0}" : "") + string.Concat(_plan.Villages.Where(v => IsDark(v.Number) && v.Homes.Length > 3).Take(6).Select(v => $", fear at {v.Middle.X:F0}, {v.Middle.Z:F0}")); // no text
+    internal string Told => _plan == null ? "" : $", tick {_tick}" + (_plan.Rails is { } rails ? $", train at {rails.Way.At(_train, out _).X:F0}, {rails.Way.At(_train, out _).Z:F0}" : "") + string.Concat(_plan.Villages.Where(v => IsDark(v.Number) && v.Homes.Length > 3).Take(6).Select(v => $", fear at {v.Middle.X:F0}, {v.Middle.Z:F0}")) + Scenes; // no text
     /// <summary>Somewhere people run now: the place of a village whose bell rings.</summary>
     public event Action<Vector3>? Alarmed;
     /// <summary>For the light: the village at a place went dark or lit its lamps again.</summary>
@@ -66,11 +66,13 @@ public sealed partial class LifeView : Node3D
     public static bool Lives(Map map) => !map.Plan.Practice && !OS.GetCmdlineUserArgs().Contains("--bare") && !OS.GetCmdlineUserArgs().Contains("--no-life");
 
     /// <summary>For tests and pictures: waits until everybody is there.</summary>
-    public void Settle() { _planning.Wait(); Wake(); }
+    public void Settle() { _planning.Wait(); while (!_failed && !Wake()) { } }
+
+    private int _woken; // how much of the land is awake: one part with each picture, because all together would hold one up
 
     private bool Wake()
     {
-        if (_plan != null) return true;
+        if (_woken > 7) return true;
         if (_failed || !_planning.IsCompleted) return false;
         if (_planning.IsFaulted)
         {
@@ -79,16 +81,23 @@ public sealed partial class LifeView : Node3D
             GD.PushError(_planning.Exception);
             return false;
         }
-        _plan = _planning.Result;
-        _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
-        BeginPeople();
-        BeginBoats();
-        BeginTrips();
-        BeginHerds();
-        BeginBirds();
-        BeginThings();
-        BeginRails();
-        return true;
+        if (_plan == null)
+        {
+            _plan = _planning.Result;
+            _villages = [.. _plan.Villages.Select(_ => new VillageState(false, 1, false))];
+        }
+        switch (_woken++)
+        {
+            case 0: BeginPeople(); break;
+            case 1: BeginBoats(); break;
+            case 2: BeginTrips(); break;
+            case 3: BeginHerds(); break;
+            case 4: BeginBirds(); break;
+            case 5: BeginThings(); break;
+            case 6: BeginRails(); break;
+            default: BeginScenes(); break;
+        }
+        return false;
     }
 
     private float Any(float from, float to) => from + (to - from) * _dice.NextSingle();
@@ -115,6 +124,7 @@ public sealed partial class LifeView : Node3D
         _smoking = delta;
         ShowThings(share);
         ShowRails(delta);
+        ShowScenes(delta);
         ShowBases(delta);
         _crowd.End();
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;

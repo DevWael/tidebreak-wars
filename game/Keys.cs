@@ -27,16 +27,30 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     public static Combo Of(InputEventKey key) => new(key.PhysicalKeycode, key.CtrlPressed || key.MetaPressed, key.AltPressed, key.ShiftPressed);
 
     /// <summary>As it is written on the keyboard of the player.</summary>
-    public override string ToString() => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName + " + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code));
+    public override string ToString() => Known(this, false, static combo => combo.InFull);
+    private string InFull => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName + " + " : "") + (Alt ? Keys.AltName + " + " : "") + (Shift ? "Shift + " : "") + Name(Code));
 
     /// <summary>The same in few letters, for a button or a strip with little room.</summary>
-    public string Short => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName[..2] + "+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
+    public string Short => Known(this, true, static combo => combo.Shortened);
+
+    // The panels ask for some forty keys in every picture, and the system needs a while for each. The keyboard changes rarely: two seconds later everything shows it.
+    private static readonly Dictionary<(Combo, bool), string> _known = [];
+    private static ulong _until;
+    private static object? _language;
+
+    private static string Known(Combo combo, bool isShort, Func<Combo, string> work)
+    {
+        if (Time.GetTicksMsec() > _until || !ReferenceEquals(_language, Language.Now)) { _known.Clear(); (_until, _language) = (Time.GetTicksMsec() + 2000, Language.Now); }
+        return _known.TryGetValue((combo, isShort), out string? name) ? name : _known[(combo, isShort)] = work(combo);
+    }
+
+    private string Shortened => Code == Key.None ? T("none") : AsIs((Ctrl ? Keys.CtrlName[..2] + "+" : "") + (Alt ? Keys.IsMac ? "Opt+" : "Alt+" : "") + (Shift ? "Sh+" : "") + Code switch
     {
         Key.Pageup => "PgUp", Key.Pagedown => "PgDn", Key.Backspace => "Back", Key.Insert => "Ins", Key.Delete => Language.Rtl ? "Del" : T("Del"), _ => Name(Code).Replace("Keypad ", "Pad "), // no text
     });
 
     /// <summary>Whether the layout that the computer has now writes Latin letters. With an Arabic one a few keys write signs that stand elsewhere on the keys themselves.</summary>
-    private static bool IsLatin => DisplayServer.KeyboardGetKeycodeFromPhysical(Key.F) is >= Key.A and <= Key.Z && DisplayServer.KeyboardGetKeycodeFromPhysical(Key.H) is >= Key.A and <= Key.Z;
+    private static bool IsLatin => DisplayServer.GetName() != "headless" && DisplayServer.KeyboardGetKeycodeFromPhysical(Key.F) is >= Key.A and <= Key.Z && DisplayServer.KeyboardGetKeycodeFromPhysical(Key.H) is >= Key.A and <= Key.Z;
 
     private static string Name(Key code)
     {

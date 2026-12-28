@@ -11,6 +11,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class Guide(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.1;
     private const int WideCard = 430;
     private const double TideStays = 14, ByeStays = 7;
 

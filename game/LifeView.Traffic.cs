@@ -41,7 +41,7 @@ public sealed partial class LifeView
         }
     }
 
-    private static float Cruise(in LifePlan.Boat boat) => boat.Kind == LifeKind.Longboat ? 5 : boat.Kind is LifeKind.Sailboat ? 3.6f : 4.2f;
+    private static float Cruise(in LifePlan.Boat boat) => boat.Kind == LifeKind.Longboat ? 5 : boat.Kind == LifeKind.WeddingBoat ? 2.3f : boat.Kind is LifeKind.Sailboat ? 3.6f : 4.2f;
 
     /// <summary>The water that it needs on its way, in m.</summary>
     private static float Needs(in LifePlan.Boat boat)
@@ -62,9 +62,10 @@ public sealed partial class LifeView
     {
         if (boat.Way.Length < 5 || _moment.Wet) return false;
         float needs = Needs(boat);
+        if (boat.Kind == LifeKind.WeddingBoat && !IsTime(boat.Luck, 700, 0.45f)) return false; // not every day
         if (_moment.Level < needs) return false;
         if (_battle.Tides.Still) return (_time / 150 + boat.Luck) % 1 > 0.4f;
-        if (needs < 0.1f) return (_time / 210 + boat.Luck) % 1 > 0.35f; // from deep water one can always go
+        if (needs < 0.1f) return boat.Kind == LifeKind.WeddingBoat || (_time / 210 + boat.Luck) % 1 > 0.35f; // from deep water one can always go
         int later = (int)((boat.Way.Length / Cruise(boat) * 1.15f + 12) * Tide.TicksPerSecond);
         return _battle.Tides.Level(_tick + later) / 1000f > needs && SinceAfloat(boat) > 0;
     }
@@ -115,7 +116,7 @@ public sealed partial class LifeView
             float bed = away ? _land.HeightAt(place.X, place.Z) : boat.Bed, level = _moment.Level;
             float draft = own ? boat.Draft : 0, lies = own ? boat.Draft > 0 ? -0.1f : 0.4f : LifeModels.KeelOf(boat.Empty);
             bool floats = level - draft > bed + (own ? 0 : 0.35f * boat.Draft + 0.1f);
-            float y = Math.Max(level - draft + 0.05f * Mathf.Sin(clock * 0.9f), bed + lies);
+            float y = Math.Max(level - draft + (own ? 0.1f : LifeModels.RideOf(boat.Kind)) + 0.05f * Mathf.Sin(clock * 0.9f), bed + lies);
             Basis turn = new(Vector3.Up, heading);
             if (floats) turn *= Basis.FromEuler(new Vector3(0.02f * Mathf.Sin(clock * 0.72f) - 0.012f * Math.Abs(it.Pace), 0, 0.05f * Mathf.Sin(clock * 0.9f)));
             else if (!own)
@@ -251,7 +252,7 @@ public sealed partial class LifeView
                 _crowd.Put(puller, new Transform3D(turn.Scaled(Vector3.One * 1.15f), before), Colors.White, 0, it.Roll * 1.4f, stride, 0.05f, 0.04f);
             }
             if (lamp > 0 && !parked && trip.Kind is not (LifeKind.Cart or LifeKind.Bicycle)) Cone(place + turn.Z * 1.5f, heading, 22, 9, new Color(1f, 0.88f, 0.66f) * 0.75f);
-            if (it.Pace > 3 && !_moment.Wet && _moment.Zoom < 150 && _land.Air.Snow <= 0 && GD.Randf() < delta * 2.2f && IsSeen(place)) _effects.Whirl(place - turn.Z * 2 + Vector3.Up * 0.2f);
+            if (it.Pace > 3 && !_moment.Wet && _moment.Zoom < 150 && _land.Air.Snow <= 0 && Random.Shared.NextSingle() < delta * 2.2f && IsSeen(place)) _effects.Whirl(place - turn.Z * 2 + Vector3.Up * 0.2f);
         }
     }
 

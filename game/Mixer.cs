@@ -79,7 +79,7 @@ public partial class Mixer(Node3D ear) : Node3D
     private float Near(Vector3 place) => 12 + 0.12f * (place - ear.Position).Length();
     private static bool Within(Vector3 a, Vector3 b, float reach) => a.DistanceSquaredTo(b) < reach * reach;
 
-    private static readonly Dictionary<AudioStream, double> _over = [];
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<AudioStream, double> _over = [];
 
     /// <summary>Seconds until the rest of a sound is 20 dB quieter than its loudest moment. About half of most files is such an end.</summary>
     public static double HeardFor(AudioStream clip)

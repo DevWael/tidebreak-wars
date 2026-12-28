@@ -10,8 +10,8 @@ public sealed partial class Match
     /// <summary>Brine-fire for a region of which he has enough already.</summary>
     public const int AidLeft = 500;
     private static readonly int[] _aidMoney = [2000, 1500, 1000]; // for the first, the second and the third region that gives money
-    // One more tank than this at first, instead of the light one, and three quarters of all matches were won by it.
-    private static readonly Role[][] _aidTanks = [[Role.Tank, Role.Raider], [Role.Tank], [Role.Tank]];
+    // With a light vehicle beside the first tank, or with that one alone, seven of ten matches were won by it: docs/conquest.md.
+    private static readonly Role[][] _aidTanks = [[Role.Tank], [Role.Tank], [Role.Tank]];
     // What may bomb a base that has just begun comes late: an airship alone would end the match.
     private static readonly Role[][] _aidAircraft = [[Role.Fighter], [Role.Bomber], [Role.Drone, Role.Drone]], _aidAirships = [[Role.Drone], [Role.Fighter], [Role.Bomber]];
     private const int AidRings = 22, AidStep = 2;   // how far around a place it looks for ground, and cells from one try to the next
@@ -74,8 +74,7 @@ public sealed partial class Match
     // ---- What so many regions of one kind give together, for whoever shows it. More than MostAids: see AidLeft ----
 
     public static int AidMoney(int regions) => _aidMoney.Take(regions).Sum();
-    /// <summary>The tanks alone. The first region also gives a light vehicle of his union or country, the kind of which every base has two.</summary>
-    public static int AidTanks(int regions) => _aidTanks.Take(regions).Sum(more => more.Count(r => r == Role.Tank));
+    public static int AidTanks(int regions) => _aidTanks.Take(regions).Sum(more => more.Length);
     public static int AidShips(int regions) => Math.Min(MostAids, regions);
     public static int AidAircraft(int regions, Union union) => AircraftFor(union).Take(regions).Sum(more => more.Length);
     private static Role[][] AircraftFor(Union union) => union == Union.Nato ? _aidAircraft : _aidAirships;

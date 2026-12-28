@@ -19,6 +19,21 @@ public partial class Battle
         get { if (_giants == null) AddChild(_giants = new GiantModels(_terrain.Land)); return _giants; }
     }
 
+    private bool _asksForGiants;
+
+    /// <summary>Their models are 50 MB, and most matches never see one. They come from the disk beside the drawing as soon as a dock for one stands, which is long before it grows.</summary>
+    private bool NeedsGiants()
+    {
+        if (Now.Giants.Count > 0 || Now.Lying.Count > 0) return true;
+        for (int i = 0; i < Now.Count; i++)
+        {
+            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Match.World.Types[Now.Type[i]].Role != Role.GiantDock) continue;
+            if (Now.Grows[i] > 0) return true;
+            if (!_asksForGiants) { _asksForGiants = true; Ahead.Ask(GiantModels.Needs); }
+        }
+        return false;
+    }
+
     private GiantView? GiantOf(int slot) => Now.Giants.Find(g => g.Slot == slot);
 
     private void DrawGiants(float tick, float level, float delta)
@@ -26,6 +41,7 @@ public partial class Battle
         _shock = Mathf.MoveToward(_shock * Mathf.Exp(-3.2f * delta), 0, 0.02f * delta);
         ShakeTrees(delta);
         if (!Match.HasGiants && Now.Giants.Count == 0 && Now.Lying.Count == 0) return;
+        if (_giants == null && !NeedsGiants()) return;
         Giants.Begin(Camera, delta);
         foreach (GiantView giant in Now.Giants)
         {
@@ -137,7 +153,7 @@ public partial class Battle
         if (since < 8 && _boomed.Add(giant.Id * 64 + burst))
         {
             Vector3 at = Giants.PlaceOn(giant.Slot, new Vector3(6 * Mathf.Sin(burst * 2.4f), (slender ? 32 : 22) * (0.1f + 0.9f * (burst * 0.37f % 1)), 6 * Mathf.Cos(burst * 2.4f)));
-            _effects.Explode(at, 0.9f + 0.6f * GD.Randf());
+            _effects.Explode(at, 0.9f + 0.6f * Random.Shared.NextSingle());
             _sounds.PlayAt("explode", at);
         }
         for (int n = 0; n < 4; n++) _effects.Burn(Giants.PlaceOn(giant.Slot, new Vector3(4 * Mathf.Sin(n * 1.9f), 4 + 7 * n, 4 * Mathf.Cos(n * 1.9f))), 0.95f, delta);

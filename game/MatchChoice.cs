@@ -72,6 +72,7 @@ public static partial class MatchChoice
     {
         // The one that is left can stand in any row. It takes its place and its colour along to the first.
         if (Lone != null && Array.FindIndex(Seats, s => s.Level != null) is > 0 and var n && !Survival) (_seats[0], _seats[n]) = (_seats[n], _seats[0] with { Level = null, Start = null, Colour = null });
+        else if (Lone != null && Survival) { int one = Array.FindIndex(Seats, s => s.Level != null); _seats[one] = _seats[one] with { Country = id }; }
         (_level, _enemy, _several) = (Level, id, _several && Survival);
         Save();
     }

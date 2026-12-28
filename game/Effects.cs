@@ -142,6 +142,20 @@ public partial class Effects : Node3D
         Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.2f, 1.9f) * size, 0.55f * size, 1.05f * size, Any(3.6f, 5.2f), Steam with { A = 0.55f });
     }
 
+    /// <summary>The breath of a whale: a high plume that the wind takes. Call it every frame while it blows.</summary>
+    public void Spout(Vector3 place, float delta)
+    {
+        for (float left = delta * 34; left > 0; left--) if (_random.NextSingle() < left) Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(3.5f, 6.5f) + Around(0.5f) + Wind * 0.5f, 0.45f, 1.7f, Any(1.1f, 2.0f), new Color(0.93f, 0.96f, 0.97f, 0.5f));
+    }
+
+    /// <summary>A small fire where people sit, with few sparks.</summary>
+    public void Campfire(Vector3 place, float amount, float delta)
+    {
+        if (_random.NextSingle() < delta * 9 * amount) Add(Kind.Fire, place + Around(0.18f), Vector3.Up * Any(0.8f, 1.5f), Any(0.32f, 0.5f), 0.2f, Any(0.35f, 0.6f), Colors.White);
+        if (_random.NextSingle() < delta * 1.2f * amount) Add(Kind.Smoke, place + Vector3.Up * 0.9f, Vector3.Up * Any(1.2f, 1.8f) + Wind * 0.2f, 0.35f, 0.9f, Any(2, 3.2f), Steam with { A = 0.22f });
+        if (_random.NextSingle() < delta * 2 * amount) Add(Kind.Spark, place + Vector3.Up * 0.4f, Around(0.5f) + Vector3.Up * 2.6f, 0.035f, 0, Any(0.6f, 1.1f), Ember);
+    }
+
     /// <summary>White steam out of a pipe near the ground.</summary>
     public void Vapour(Vector3 place, float delta, float amount)
     {

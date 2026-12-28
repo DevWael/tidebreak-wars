@@ -27,8 +27,8 @@ public partial class Battle
             if (_lastPlate[i].DistanceTo(place) > 2.1f && _plates.Count < 600)
             {
                 _lastPlate[i] = place;
-                _plates.Add((place, 1.5f + 0.5f * GD.Randf(), _clock));
-                if (GD.Randf() < 0.3f) _sounds.PlayAt("ice_step", place);
+                _plates.Add((place, 1.5f + 0.5f * Random.Shared.NextSingle(), _clock));
+                if (Random.Shared.NextSingle() < 0.3f) _sounds.PlayAt("ice_step", place);
             }
             _effects.IceStep(place, delta);
         }

@@ -10,6 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.05;
     private const int High = 46, Gap = 8, Short = 164;
 
     /// <summary>Where its last line ends on the screen. The messages go below it.</summary>
