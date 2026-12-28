@@ -131,11 +131,11 @@ internal sealed class WildFinder
             int g = At(x, z);
             if (g > top + 1500 || !Has(x, z)) return null;
             if (g < Wet) foot = far;
-            else if (_open[Cell(x, z)] && (trodden += 4) > 36) return null; // it runs down where nobody drives, and is told on the last piece
+            else if (_open[Cell(x, z)] && (trodden += 4) > (fire ? 48 : 36)) return null; // it runs down where nobody drives, and is told on the last piece
         }
         if (foot < (fire ? 60 : 40)) return null;
         (int X, int Z) front = Along(peak, d, foot + 20);
-        if (Uneven(front, out var pair) is var uneven && uneven > Even || !Has(front.X, front.Z) || !_open[Cell(front.X, front.Z)] || IsVentNear(front, 30)) return null;
+        if (Uneven(front, out var pair) is var uneven && uneven > Even || !Has(front.X, front.Z) || !_open[Cell(front.X, front.Z)] || IsVentNear(front, 21)) return null;
         int run = 0;
         for (int far = foot + 4; far <= foot + (fire ? 160 : 56); far += 4)
         {
