@@ -249,4 +249,26 @@ public class BigMapTests(ITestOutputHelper output)
         // Water that never leaves, 40 m away from there.
         int Water(int from) => new[] { from + 20, from - 20, from + 20 * map.Width, from - 20 * map.Width }.Where(c => map.InGrid(c) && map.Has(c) && !map.EverOpen(Mover.Land, c) && map.CanPark(Mover.Foot, c) && map.Region(Mover.Foot, c) == map.Region(Mover.Foot, from)).FirstOrDefault(-1);
     }
+
+    /// <summary>Found by the hunt: match 1000. The wings of a mother reach over the edge of the map, and her small jets stood out there, where the rules keep no lists.</summary>
+    [Fact]
+    public void Small_jets_on_their_mother_stay_on_the_map()
+    {
+        foreach (string title in MapFile.All.Where(m => !m.Practice && m.Starts.Length > 2).Select(m => m.Title).Append(Map.PracticeEight))
+        {
+            var map = new Map(title);
+            var world = new World(3, 60, WorldSettings.WithBases, map: map);
+            int right = map.Wide * Map.CellSize - 1, bottom = map.High * Map.CellSize - 1;
+            foreach ((int x, int y, int faceX, int faceY) in new[] { (right, bottom, 1000, 0), (right, bottom, 0, 1000), (0, 0, 1000, 0), (0, 0, 0, 1000), (right, bottom, -707, 707) })
+            {
+                int mother = world.Add(world.Types.Find("simurgh"), 0, map.CellAt(x, y));
+                (world.X[mother], world.Y[mother], world.FaceX[mother], world.FaceY[mother]) = (x, y, faceX, faceY);
+            }
+            for (int t = 0; t < 40; t++)
+            {
+                world.Step();
+                for (int i = 0; i < world.Count; i++) Assert.True(world.X[i] >= 0 && world.Y[i] >= 0 && world.X[i] <= right && world.Y[i] <= bottom, $"{title}: {world.TypeOf(i).Id} at {world.X[i]}, {world.Y[i]} of {right}, {bottom}");
+            }
+        }
+    }
 }
