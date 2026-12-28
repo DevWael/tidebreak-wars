@@ -55,6 +55,7 @@ public sealed partial class Match
         for (int p = 0; p < Players.Length; p++)
         {
             PlayerState player = Players[p];
+            if (Trial) player.PowerMade += player.PowerUsed;
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
