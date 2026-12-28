@@ -138,7 +138,7 @@ def hearth(s):
     far = np.hypot(s.a, s.b - s.high / 2) / max(0.05, min(s.wide, s.high) / 2)
     crack = smooth(0.10, 0.0, np.abs(noise(s.P, 0.55, 416) - 0.5))
     hot = np.clip(1.25 - far + 0.4 * crack, 0, 1)[..., None]
-    return V(0.95, 0.30, 0.04) * (1 - hot) + V(1.0, 0.88, 0.45) * hot, 0.9, 0.0, 0.32 + 0.12 * hot[..., 0], 0
+    return V(0.84, 0.13, 0.01) * (1 - hot) + V(1.0, 0.58, 0.10) * hot, 0.9, 0.0, 0.32 + 0.12 * hot[..., 0], 0
 
 
 def dragonscale(s):
@@ -152,7 +152,7 @@ def dragonscale(s):
 
 
 _new = dict(ice=ice, coldpit=coldpit, rime=rime, blackhull=blackhull, night=night, netting=netting, salt=salt, saltcap=saltcap, gold=gold, sunglass=sunglass, reed=reed, oldwood=oldwood, turquoise=turquoise,
-            firebrick=firebrick, hearthglow=hearth, scaleteam=dragonscale, amberlamp=n.lit((1.0, 0.44, 0.04), 0.42), netlamp=n.lit((0.08, 0.92, 0.26), 0.40), whitelamp=n.lit((0.70, 0.96, 1.0), 0.40), coldlight=n.lit((0.07, 0.72, 0.78), 0.40),
+            firebrick=firebrick, hearthglow=hearth, scaleteam=dragonscale, amberlamp=n.lit((1.0, 0.44, 0.04), 0.42), netlamp=n.lit((0.02, 0.84, 0.20), 0.40), whitelamp=n.lit((0.70, 0.96, 1.0), 0.40), coldlight=n.lit((0.07, 0.72, 0.78), 0.40),
             jetglow=n.lit((0.14, 0.80, 0.86), 0.42))
 for _name, _paint in _new.items():
     setattr(paints.Paint, _name, staticmethod(_paint))
