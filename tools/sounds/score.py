@@ -24,7 +24,7 @@ PIECES = {
     'music_calm2': (113.0, 0.0, 'Dm', [(0, 8, 'lead'), (8, 16, 'calm'), (16, 28, 'low'), (28, 44, 'lead'), (44, 52, 'low'), (52, 60, 'calm'), (60, 85, 'lead'), (85, 92, 'calm')]),
     'music_fight0': (128.0, 0.0, 'Em', [(0, 4, 'open'), (4, 12, 'fight'), (12, 20, 'fight'), (20, 28, 'great'), (28, 36, 'fight'), (36, 44, 'fight'), (44, 52, 'fight'), (52, 68, 'great'), (68, 76, 'ahead'), (76, 84, 'ahead'), (84, 88, 'break'), (88, 107, 'ahead')]),
     'music_fight1': (172.0, 0.02, 'Am', [(1, 17, 'fight'), (17, 33, 'fight'), (33, 41, 'great'), (41, 49, 'break'), (49, 65, 'fight'), (65, 81, 'great'), (81, 97, 'great'), (97, 113, 'fight'), (113, 129, 'great'), (129, 137, 'great'), (137, 145, 'break')]),
-    'music_fight2': (240 / 2.7098, 0.0, 'F', [(0, 10, 'great'), (10, 18, 'drums'), (18, 28, 'great'), (28, 36, 'drums'), (36, 46, 'great')]),
+    'music_fight2': (240 / 2.7098, 0.0, 'Bm', [(0, 10, 'great'), (10, 18, 'drums'), (18, 28, 'great'), (28, 36, 'drums'), (36, 46, 'great')]),
 }
 
 

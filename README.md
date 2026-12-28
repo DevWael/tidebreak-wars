@@ -37,6 +37,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
 | [Soldiers](docs/soldiers.md) | How everybody who walks is made and moves, what it costs, and how to make a new one |
+| [The music of the battle](docs/battle-music.md) | What the music tells of a match, how bars are joined, and the pieces in numbers |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Shots and hits](docs/firepower.md) | What every weapon looks like from the barrel to where it lands, with marks, limits and the shooting range |
 | [Things break](docs/destruction.md) | How buildings, ships, vehicles, trees and the ground break and burn, what it costs, and how to take pictures of it |
@@ -209,6 +210,7 @@ The ten flags in `game/assets/flags` are drawings in the public domain, from [co
 | Effects, engines, sea, buttons | 169 files made with OpenAI sound generation, own synthesis and processing, for this game | Under the terms of OpenAI for the account that made them |
 | Gulls, the launch of seven great weapons (`starts.py`) | Recordings in the Sonniss GDC Game Audio Bundles, layered and mixed by `tools/sounds/recipes` | Free in finished games, no credit needed, not for AI training |
 | Music | Nine tracks by Kevin MacLeod, levelled and trimmed | CC BY 4.0: the credit in `game/sounds/credits.txt` must stay in the game |
+| Drums, low tone and blow under the music of the battle | `tools/sounds/score.py`, made out of nothing | Our own |
 | All voices in English, Arabic, Spanish, Portuguese and Turkish | Computer voices, OpenAI sound generation, from the words in `game/languages/voices` | Under the terms of OpenAI for the account that made them. Tell players that the voices are computer-made |
 | All voices in Chinese | Computer voices, Kokoro-82M-v1.1-zh | Apache 2.0 |
 
