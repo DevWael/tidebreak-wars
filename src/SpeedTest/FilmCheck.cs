@@ -42,14 +42,37 @@ internal static class FilmCheck
         start = Stopwatch.GetTimestamp();
         var scout = new Scout();
         double watched = 0;
-        using var timeline = new Timeline(tape, watch: m => { long now = Stopwatch.GetTimestamp(); scout.Note(m); watched += Stopwatch.GetElapsedTime(now).TotalSeconds; });
+        using var timeline = new Timeline(tape, watch: m => { long now = Stopwatch.GetTimestamp(); scout.Note(m); if (args.Contains("sights")) Look(m); watched += Stopwatch.GetElapsedTime(now).TotalSeconds; });
         while (!timeline.Done) Thread.Sleep(5);
         double again = Stopwatch.GetElapsedTime(start).TotalSeconds;
         start = Stopwatch.GetTimestamp();
         Script script = Editor.Cut(scout);
         Console.WriteLine($"  Watched again in {again:F1} s, of which the scout took {watched:F2} s. The plan took {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms. {scout.Losses.Count} losses, {timeline.Wrong}");
         Print(script, match.World.Types);
+        PrintSights();
         return timeline.Wrong == null ? 0 : 1;
+    }
+
+    private static readonly Dictionary<(string What, int Time, int X, int Y), int> _sights = [];
+
+    /// <summary>What is worth a calm look: soldiers on ropes, ships that fire together, giants that walk. For tools/home_film.sh.</summary>
+    private static void Look(Match match)
+    {
+        World world = match.World;
+        void Count(string what, int unit, int size) { var key = (what, world.Tick / 100, world.X[unit] / 1000 / size, world.Y[unit] / 1000 / size); _sights[key] = _sights.GetValueOrDefault(key) + 1; }
+        foreach (Event one in world.Events)
+        {
+            if (one.Kind == EventKind.WentOut && one.Other >= 0 && world.Kind[one.Other] == Mover.Air && world.TypeOf(one.Unit).Mover == Mover.Foot) Count("ropes", one.Unit, 40);
+            if (one.Kind == EventKind.Shot && world.Kind[one.Unit] == Mover.Ship) Count("fleet", one.Unit, 100);
+        }
+        if (world.Tick % 100 == 0) foreach (Giant giant in world.Giants) if (!giant.Falls && world.SlotOf(giant.Unit) is >= 0 and var slot && world.IsMoving(slot)) Count("giant", slot, 40);
+    }
+
+    private static void PrintSights()
+    {
+        foreach (var group in _sights.GroupBy(s => s.Key.What))
+            foreach (((string what, int time, int x, int y), int count) in group.OrderByDescending(s => s.Value).Take(12))
+            { int size = what == "fleet" ? 100 : 40; Console.WriteLine($"    {what} {count} at tick {time * 100} ({time / 12}:{time * 5 % 60:D2}), {x * size + size / 2},{y * size + size / 2}"); }
     }
 
     private static void Print(Script script, Catalogue types)

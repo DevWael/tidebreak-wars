@@ -27,6 +27,8 @@ public sealed partial class FilmStrip(Main main) : Node
     {
         (ReplayHead head, Tape tape) = Read(Option("match-film")!);
         var clock = System.Diagnostics.Stopwatch.StartNew();
+        // --scenes=KIND,TICK,X,Z;... in m, in the order of the match: Opening for a place, Hero for who is there.
+        FilmWork.Wanted = Option("scenes")?.Split(';').Select(o => o.Split(',')).Select(o => new TidebreakWars.Film.Scene(Enum.Parse<TidebreakWars.Film.SceneKind>(o[0]), o[1].ToInt(), o[2].ToInt() * 1000, o[3].ToInt() * 1000, 5000)).ToArray();
         // Nothing of the way there is worth a drawing.
         if (Option("strip") != null) RenderingServer.RenderLoopEnabled = false;
         main.FilmForPictures(head, tape, () => _over = true);
