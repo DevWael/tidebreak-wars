@@ -11,8 +11,8 @@ public sealed partial class Match
     public const int AidLeft = 500;
     private static readonly int[] _aidMoney = [2000, 1500, 1000]; // for the first, the second and the third region that gives money
     private static readonly int[] _aidTanks = [2, 1, 1];
-    // The bomber of the Soviet Union is an airship: alone against a base that has just begun it would end the match, so it comes last.
-    private static readonly Role[][] _aidAircraft = [[Role.Bomber], [Role.Fighter], [Role.Drone, Role.Drone]], _aidAirships = [[Role.Fighter], [Role.Drone, Role.Drone], [Role.Bomber]];
+    // What may bomb a base that has just begun comes late: an airship alone would end the match.
+    private static readonly Role[][] _aidAircraft = [[Role.Fighter], [Role.Bomber], [Role.Drone, Role.Drone]], _aidAirships = [[Role.Drone], [Role.Fighter], [Role.Bomber]];
     private const int AidRings = 22, AidStep = 2;   // how far around a place it looks for ground, and cells from one try to the next
     private const int AidHalfWall = 8;              // cells to each side of the middle of a wall
     private const int AidLight = 130_000;           // mm around the middle of the match that he always sees

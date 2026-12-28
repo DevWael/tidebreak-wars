@@ -138,9 +138,15 @@ public class AidTests
         Match with = new(Neighbours("Storm Coast", 5, 6, _full, null, null, union));
         Run(with, 40);
         Assert.Equal((with.Players[1].PowerMade, with.Players[1].PowerUsed), (with.Players[0].PowerMade, with.Players[0].PowerUsed));
+        // Only the airfield counts as usual as soon as there is a plant.
+        with.World.Add(with.Own(0, Role.Power), 0, with.World.Map.Home(4, Mover.Land) + 40 * with.World.Map.Width);
+        Run(with, 2);
+        Assert.Equal(with.Players[1].PowerUsed + 20, with.Players[0].PowerUsed);
+        Assert.False(with.Players[0].LowPower);
         // Even when the base has none: the turrets of the region go on, the first one of the base does not.
         int more = with.World.Add(with.Own(0, Role.Factory), 0, with.World.Map.Home(4, Mover.Land) + 40);
         with.World.Add(with.Own(0, Role.Yard), 0, with.World.Map.Harbour(4));
+        with.World.Add(with.Own(0, Role.Factory), 0, with.World.Map.Home(4, Mover.Land) - 40);
         Run(with, 2);
         Assert.True(more >= 0 && with.Players[0].LowPower);
         int[] guns = Of(with, 0, t => t.IsBuilding && t.Damage > 0);

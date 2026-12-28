@@ -24,6 +24,10 @@ internal static class AidCheck
         // Each line of the table: a name, and what one side starts with.
         (string Name, Aid[] Aids)[] kinds = [.. Enum.GetValues<Aid>().Select(a => ($"{a}", Enumerable.Repeat(a, times).ToArray())), ("All", [.. Enum.GetValues<Aid>().SelectMany(a => Enumerable.Repeat(a, Match.MostAids))])];
         if (Word("only", "") is { Length: > 0 } only) kinds = [.. kinds.Where(k => only.Split(',').Contains(k.Name, StringComparer.OrdinalIgnoreCase))];
+        // A set of several against another one, or against nothing.
+        Aid[] Set(string name) => [.. Word(name, "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(a => Enum.Parse<Aid>(a, true))];
+        if (Set("set") is { Length: > 0 } set) kinds = [("Set", set)];
+        Aid[] against = Set("against");
         var places = _neighbours.Where(n => map == null || n.Map == map).ToArray();
         // How the two grow, to find out what an aid is good for.
         bool why = args.Contains("why");
@@ -39,7 +43,7 @@ internal static class AidCheck
             (int one, int other) = pairs[pair / places.Length % pairs.Length];
             Union union = pair / places.Length % 2 == pair % 2 ? Union.Nato : Union.Soviet; // both have the same one
             string? country = args.Contains("countries") ? Country.All.Where(c => c.Union == union).ElementAt(pair / places.Length / 2 % 5).Id : null;
-            var match = new Match(new MatchSetup(from + (ulong)(n / 2), [.. new[] { one, other }.Select((start, p) => new PlayerSetup((byte)p, level, Country: country, Army: union, Start: start - 1, Aids: p == side ? kinds[kind].Aids : null))], Map: name, Mode: MatchMode.Bases, Sea: sea));
+            var match = new Match(new MatchSetup(from + (ulong)(n / 2), [.. new[] { one, other }.Select((start, p) => new PlayerSetup((byte)p, level, Country: country, Army: union, Start: start - 1, Aids: p == side ? kinds[kind].Aids : against.Length > 0 ? against : null))], Map: name, Mode: MatchMode.Bases, Sea: sea));
             while (match.Winner < 0 && match.World.Tick < minutes * 1200)
             {
                 match.Step();
