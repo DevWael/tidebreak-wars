@@ -27,8 +27,8 @@ public sealed class MissionPilot(Match match, int skill = 100)
         if (cell < 0) return;
         int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && !World.IsHelpless(i) && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
         int[] army = [.. all.Take(Math.Max(1, all.Length * Skill / 100))];
-        // A base first gets an army together. After that all who are far from the mark and have nothing to do go there.
-        if (plan.Players[0].Base && _goal != mission.Goal && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
+        // A base first gets an army together, except when the sea does not wait for it. After that all who are far from the mark and have nothing to do go there.
+        if (plan.Players[0].Base && _goal != mission.Goal && goal.Until == null && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
         if (goal.Stay is { } post)
         {
             // Those nearest to it stay there.
