@@ -15,8 +15,7 @@ internal static class Rivals
     {
         "air" => new("", Heavy: 60, Light: 60, Foot: 60, Ships: 30, Float: 60, Air: 400, First: [(Role.Airfield, 4), (Role.Airfield, 7), (Role.Airfield, 10)]),
         "sea" => new("", Heavy: 60, Light: 60, Foot: 60, Ships: 260, Air: 50, Float: 160, First: [(Role.Yard, 5), (Role.Yard, 9)], Moment: Moment.High, Landings: 60),
-        "rush" => new("", Foot: 120, Light: 115, Army: 40, Guards: 300, Grows: 130, First: [(Role.Barracks, 1), (Role.Factory, 2)]), // all its money goes into the first units
-        "tame" => new("", Foot: 130, Light: 115, Army: 45, Guards: 50, Grows: 130, First: [(Role.Barracks, 1), (Role.Factory, 2)]),
+        "rush" => new("", Foot: 130, Light: 115, Army: 45, Guards: 50, Grows: 130, First: [(Role.Barracks, 1), (Role.Factory, 2)]),
         "walls" => new("", Heavy: 110, Far: 130, Army: 330, Guards: 100, Guns: 9, Vents: 1, Raid: 0, Late: 2),
         "none" => new(""),
         _ => throw new ArgumentException($"habit={name}?"),
