@@ -31,6 +31,7 @@ public partial class Effects
     /// <param name="way">Where it came from: the way it flew.</param>
     public void Land(Weapon gun, in Dress dress, Struck on, Vector3 place, Vector3 way)
     {
+        if (gun.Blast >= 1500) Felt?.Invoke(place, gun.Blast / 5000f); // also out of view: who falls there may lie in view later
         if (gun.Flight is Flight.Beam or Flight.Lightning or Flight.Flame) return; // it has shown already where it burns
         if (!InView(place) || LandOfItsOwn(gun, dress, on, place, way)) return;
         float might = Might(gun), blast = gun.Blast / 1000f;

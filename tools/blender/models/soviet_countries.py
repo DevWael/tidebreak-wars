@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import details as d  # noqa: E402
 import paints
-import parts
+import model_parts as parts
 import soviet as so
 from kit import Forge
 from make_models import UP, noise, smooth, unit
@@ -151,7 +151,7 @@ def icebreaker():
                      (4.7, 1.36, 2.34, 0.92, 1.50, 0.80, 3.10), (5.7, 0.70, 2.50, 0.40, 1.60, 0.95, 3.36), (6.32, 0.14, 2.62, 0.10, 1.90, 1.45, 3.54)])
     keep = (0, 2, 3, 4, 5, 6)
     for _ in m.both("side"):
-        running_gear(m, 1.80, [3.05, 1.72, 0.39, -0.94, -2.27, -3.60], 0.50, 0.92, (3.82, 0.92), (-4.36, 0.88), 0.46, dark=True)
+        running_gear(m, 1.80, [3.05, 1.72, 0.39, -0.94, -2.27, -3.60], 0.50, 0.92, (3.82, 0.92), (-4.36, 0.88), 0.46)
         skin = lambda pick, material, crease=25: m.sheet([pick(*row) for row in rows], material, False, crease, coarse=(keep, range(len(pick(*rows[0])))))
         skin(lambda z, w, h, c, e, k, t: [(0, k, z), (c, e, z)], "dark")
         skin(lambda z, w, h, c, e, k, t: [(c, e, z), (w, h, z)], "lowsteel")
@@ -557,7 +557,7 @@ def turtle():
     e = lambda t, k, y: np.array([wide * k * np.sin(t), y, long * k * np.cos(t)])
     ring = lambda k, y, n: [e(t, k, y) for t in np.arange(n) * TURN / n]
     for _ in m.both("side"):
-        running_gear(m, 1.72, [2.3, 1.15, 0.0, -1.15, -2.3], 0.44, 0.84, (2.95, 0.80), (-2.95, 0.80), 0.42, dark=True)
+        running_gear(m, 1.72, [2.3, 1.15, 0.0, -1.15, -2.3], 0.44, 0.84, (2.95, 0.80), (-2.95, 0.80), 0.42)
         # The flippers: broad paddles of armour that reach out over the ground.
         for way, tip in ((1, 3.98), (-1, 3.66)):
             line = [(1.20, 1.9 * way), (2.55, 1.35 * way), (3.10, 2.15 * way), (3.06, 3.00 * way), (2.42, tip * way), (1.62, 3.72 * way), (1.20, 3.0 * way)]

@@ -74,6 +74,9 @@ public partial class Effects : Node3D
         Sparks(place, 3, 4, new Color(0.7f, 0.9f, 1.5f));
     }
 
+    /// <summary>Hears of everything that goes up: where, and how large it is. Soldiers beside it are thrown away.</summary>
+    public Action<Vector3, float>? Felt;
+
     /// <summary>The engine of a jet: a short flame, and a thin trail when it is seen from far away. Call it every frame.</summary>
     public void Jet(Vector3 place, Vector3 way, bool burns, float zoom, float delta)
     {
@@ -101,6 +104,7 @@ public partial class Effects : Node3D
     /// <summary>A unit blows up.</summary>
     public void Explode(Vector3 place, float size)
     {
+        Felt?.Invoke(place, size);
         Add(Kind.Light, place + Vector3.Up * 2, Vector3.Zero, 11 * size, 0, 0.45f, Warm);
         Add(Kind.Light, place + Vector3.Up * 2, Vector3.Zero, 6 * size, 0, 0.15f, new Color(1.6f, 1.1f, 0.6f));
         for (int n = 0; n < 11; n++) Add(Kind.Fire, place + Around(1.3f * size) + Vector3.Up, Around(4.5f * size) + Vector3.Up * 4, Any(1.1f, 2.1f) * size, 2.4f * size, Any(0.5f, 1.1f), Colors.White, Any(0, 0.16f));
