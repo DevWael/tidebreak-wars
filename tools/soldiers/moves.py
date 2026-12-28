@@ -905,7 +905,7 @@ class Sword(Style):
             p.arm(1, p.p[ARM_L] + yaw(sweep * 0.5) @ [0.12, 0.25, -0.32], [-0.1, 0.8, 0.5], [0.6, 0, 0.6], (0.4, 0.2, -1))
             tails(p, 0.35, 0.3 * wave(u))
             return p
-        return dict(special=(1.0, 24, True, cut))
+        return dict(special=(1.0, 24, True, cut), fire=(0.8, 24, False, cut))
 
     def aim_feet(self):
         return True
