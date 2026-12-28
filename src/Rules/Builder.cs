@@ -106,6 +106,7 @@ public sealed partial class Builder
         _arsenal = [.. match.Offers(player, _command).Where(t => IsDefence(types[t]))];
         _ = (match.BasePlaces, match.DryGround);
         PlanYard();
+        Remember();
         if (!_many) return;
         for (int p = 0; p < match.Players.Length; p++) _fancy[p] = _dice.Next(200);
         _ = (match.Camps, match.Basins, _presses ? match.Road(0, 0) : 0); // measured before the match begins
@@ -149,6 +150,7 @@ public sealed partial class Builder
         }
         if (_buildings.Count == 0) { BeginAgain(); return; }
         LookAround();
+        TakeNotes();
         Survey();
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
         if (_many) { FindSeats(); PickRival(); Recover(); }
@@ -314,6 +316,7 @@ public sealed partial class Builder
         // Something against aircraft as soon as it has seen some that bite.
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air } and ({ Damage: > 0 } or { Seats: > 0 })).Sum(i => _world.TypeOf(i).Cost);
         if (TheirAids(Aid.Aircraft) > 0) flyers = Math.Max(flyers, 1); // one battery: more of them only make the match longer
+        flyers = Foreseen(flyers);
         int hangars = Count(_hangar);
         if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
@@ -428,6 +431,7 @@ public sealed partial class Builder
             seen += worth;
         }
         foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
+        ExpectHabits();
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }

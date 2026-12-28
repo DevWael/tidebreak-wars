@@ -76,6 +76,9 @@ public sealed record PlayedMatch
     /// <summary>What a <see cref="Witness"/> saw. Null when none was there: then nobody knows.</summary>
     public PlayedDeeds? Deeds { get; init; }
 
+    /// <summary>What the computers on the other side take home about the player, for the next match: see <see cref="Rivalry"/>. Null in older matches and in those without a memory.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RivalNote[]? Rivals { get; init; }
+
     [JsonIgnore] public bool Won => Result == Win;
     [JsonIgnore] public bool Lost => Result == Loss;
     [JsonIgnore] public PlayedPlace Own => Players[Me];
@@ -123,7 +126,15 @@ public sealed record PlayedMatch
             Weapons = setup.Weapons.ToString(), UnlimitedMoney = match.UnlimitedMoney, MapKnown = setup.MapKnown, Sea = setup.Sea.ToString(), SeaHeld = match.World.Map.Clock.HeldUntil(match.World.Tick), PointsToWin = match.HasBases ? 0 : setup.PointsToWin,
             LeadChanges = match.LeadChanges, Orders = orders, Deeds = deeds, Id = id, WentBack = wentBack,
             Day = setup.Day == 0 ? null : setup.Day, War = setup.War != 0, Waves = match.Survival?.Survived, GoesOn = match.Survival != null && match.Winner < 0,
+            Rivals = RivalsOf(match, me),
         };
+    }
+
+    private static RivalNote[]? RivalsOf(Match match, int me)
+    {
+        PlayerSetup[] players = match.Setup.Players;
+        RivalNote[] notes = Memory.IsFor(match.Setup) ? [.. Enumerable.Range(0, players.Length).Where(n => players[n].Side != players[me].Side && match.NotesOf(n) != null).Select(n => new RivalNote(n, match.NotesOf(n)!, players[n].Memory))] : [];
+        return notes.Length == 0 ? null : notes;
     }
 
     // ---- As a line of the file ----
@@ -144,6 +155,6 @@ public sealed record PlayedMatch
     internal bool MakesSense =>
         // Null can stand in a file even where the type does not allow it.
         (object?)Players is not null && (object?)Teams is not null && (object?)Kind is not null && (object?)Map is not null && (object?)Result is not null && (object?)Game is not null && (object?)Weapons is not null && (object?)Sea is not null && Id is null or { Length: <= 64 } && WentBack >= 0 && Waves is null or >= 0
-        && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && SeaHeld >= 0 && Orders >= 0 && Deeds?.MakesSense != false
+        && Kind != "" && Ended.Year is > 1900 and < 9999 && Seconds is >= 0 and < 10_000_000 && Players.Length is > 0 and <= 64 && Teams.Length is > 0 and <= 64 && Me >= 0 && Me < Players.Length && PointsToWin >= 0 && LeadChanges >= 0 && SeaHeld >= 0 && Orders >= 0 && Deeds?.MakesSense != false && Rivals?.All(r => (object?)r is not null && r.MakesSense(this)) != false
         && Players.All(p => (object?)p is not null && p.Team >= 0 && p.Team < Teams.Length && p.Earned >= 0) && Teams.All(t => (object?)t is { } && t.LostInBattle >= 0 && t.LostToSea >= 0 && t.VentsTaken >= 0 && t.MostVents is null or >= 0 && t.Points >= 0);
 }
