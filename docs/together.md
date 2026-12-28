@@ -1,6 +1,6 @@
 # Matches together
 
-Two to eight people, each on his own computer, against each other or side by side against computers. No account and no server of ours.
+Two to eight people, each on his own computer, against each other, side by side against computers, or up to four together against the waves of [survival](survival.md#with-friends). No account and no server of ours.
 
 ## Play with a friend
 
@@ -76,7 +76,7 @@ None of this has been tried on real computers yet: the words of the Mac are from
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
 
-After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
+After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
 
 ## Safe
 
@@ -92,7 +92,8 @@ After the match "Again" brings all who are still there back to the table. The ma
 
 - **UDP and not TCP.** A lost letter must not hold up the ones behind it, and the next one brings its orders again anyway.
 - **The computer that stands in plays Hard**, but its army keeps the values of a person.
-- **Without bases** (a race for vents), survival, missions and the conquest are not played together in the first version.
+- **Survival** is one of the usual matches above the list. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
+- **Without bases** (a race for vents), missions and the conquest are not played together in the first version.
 - **No chat**, only the marks for allies.
 
 ## To try it

@@ -18,7 +18,7 @@ public class SharedSurvivalTests
     internal static IEnumerable<int> Of(Match match, int player) => Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Player[i] == player);
     internal static void Raze(Match match, int player) { foreach (int i in Of(match, player).Where(i => match.World.TypeOf(i).KeepsAlive).ToArray()) match.World.Remove(i, EventKind.Destroyed); }
     internal static void Prop(Match match) { for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Kind[i] == Mover.Fixed) match.World.Health[i] = match.World.TypeOf(i).Health * 100; }
-    private static void To(Match match, int wave) { Survival w = match.Survival!; w.Groups.Clear(); w.Wave = wave; match.Step(); }
+    private static void To(Match match, int wave) { Survival w = match.Survival!; w.Groups.Clear(); w.Wave = wave; do match.Step(); while (w.Plans.Count > 0); }
     internal static int Price(Match match, WaveGroup group) => group.Units.Sum(u => match.World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? match.World.Types[squads.Type].Cost * squads.Count : 0);
 
     [Theory]
@@ -240,7 +240,7 @@ public class SharedSurvivalTests
     public void After_the_goal_it_ends_when_all_persons_want_that()
     {
         Match match = Start();
-        Wait(match, 5);
+        Wait(match, 20);
         match.Survival!.Survived = Survival.Goal;
         Give(match, 0, OrderKind.EndSurvival);
         match.Step();

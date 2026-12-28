@@ -112,6 +112,18 @@ public partial class SelfTest
         Shoot("together-table");
         await Hit("UsualApart");
         Check("and against each other with another one", await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer)));
+        await Hit("UsualSurvival");
+        Check("survival with one press: all on one side, and room for four", await Soon(() => friend.Table! is { Waves: not null, Frame.Survival: true, Chairs.Length: 4 } t && t.Chairs.All(c => c.Team == 0)) && Seen("TeamOf0") == null && Fits() && Inside());
+        await Hit("WavesHard");
+        Check("the level of the waves comes to everybody", await Soon(() => friend.Table!.Waves!.Level == BotLevel.Hard) && Seen("WavesHard")!.ButtonPressed);
+        friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
+        Check("two against the waves can start", await Soon(() => !Seen("Go")!.Disabled));
+        MatchSetup dealt = host.Table!.Deal(5, out int[] numbers);
+        Check("the waves are the last player and have a colour of their own", dealt is { Survival: true, Shared: true, Players.Length: 3 } && dealt.Players[2] is { Side: 1, Computer: BotLevel.Hard } && dealt.Players.Select(p => p.Colour).Distinct().Count() == 3 && numbers[0] == 0);
+        while (host.Table!.Chairs.Any(c => c.Kind == ChairKind.Closed)) { await Hit("AddComputer"); await Soon(() => friend.Table!.Chairs.SequenceEqual(host.Table!.Chairs)); }
+        Shoot("together-survival");
+        await Hit("UsualApart");
+        Check("and back to a match against each other", await Soon(() => friend.Table!.Waves == null && !friend.Table.Frame.Survival && friend.Table.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer) && c.Length == 8) && !MatchChoice.Survival && Seen("TeamOf0") != null, $"{friend.Table!.Chairs.Length}");
         await Hit("Mapsalt-coast");
         Check("another map comes to everybody, and nobody is ready any more", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && !friend.Table.Chairs[1].Ready && Seen("Go")!.Disabled), host.Table!.Frame.Map);
         await Hit("Rules");

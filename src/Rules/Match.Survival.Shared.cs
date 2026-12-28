@@ -19,6 +19,8 @@ public sealed partial class Survival
     public readonly bool[] Down = new bool[World.MostPlayers];
     /// <summary>For each player: the parts of beaten waves that were his, and what he has given to friends, in brine-fire.</summary>
     public readonly int[] Held = new int[World.MostPlayers], Gave = new int[World.MostPlayers];
+    /// <summary>Parts of the next wave that still have to find their way in: one in each tick, because that is long work and all computers do it.</summary>
+    internal readonly List<(int Kind, int Money, int Against)> Plans = [];
     internal int LandsAt;                           // the wave of the next landing, or of the last one
 }
 
@@ -105,6 +107,7 @@ public sealed partial class Match
     private void PlanShared(Survival waves)
     {
         Array.Clear(waves.Taken);
+        waves.Plans.Clear();
         waves.Ready = 0;
         waves.Focus = -1;
         ForeseeLanding(waves);
@@ -116,9 +119,9 @@ public sealed partial class Match
         int sea = trial == WaveTrial.Landing ? 100 : SeaPart(waves, wave), air = trial switch { WaveTrial.Raid => 60, WaveTrial.Landing or WaveTrial.Fist => 0, _ => AirPart(wave) };
         int bombs = (int)((long)worth * air / 100), rest = worth - bombs;
         // One raid for all, in turn: a part of it for everybody would be a nuisance and no danger.
-        if (bombs > 0 && !AddGroup(waves, WaveKind.Air, bombs, waves.Focus >= 0 ? waves.Focus : targets[^1])) rest = worth;
+        if (bombs > 0) Plan(WaveKind.Air, bombs, waves.Focus >= 0 ? waves.Focus : targets[^1]);
         bool two = IsGreat(wave) || trial == WaveTrial.Landing || wave > 10;
-        int spare = MostParts - waves.Groups.Count - targets.Length; // parts beyond the one that everybody has
+        int spare = MostParts - waves.Plans.Count - targets.Length; // parts beyond the one that everybody has
         for (int n = 0; n < targets.Length; n++)
         {
             int target = targets[n], share = rest / targets.Length, parts = 1;
@@ -128,11 +131,25 @@ public sealed partial class Match
             int boats = parts == 1 ? waves.Dice.Next(100) < sea ? 1 : 0 : sea >= 85 ? 2 : sea <= 15 ? 0 : 1;
             for (int part = 0; part < parts; part++)
             {
-                WaveKind kind = part < boats ? WaveKind.Sea : WaveKind.Land;
-                if (!AddGroup(waves, kind, share / parts, target)) AddGroup(waves, kind == WaveKind.Sea ? WaveKind.Land : WaveKind.Sea, share / parts, target);
+                Plan(part < boats ? WaveKind.Sea : WaveKind.Land, share / parts, target);
             }
         }
+
+        void Plan(WaveKind kind, int money, int target) => waves.Plans.Add(((int)kind, money, target));
     }
+
+    /// <summary>The next part finds its way in. Who finds none on his side comes on the other, and aircraft that may not come drive.</summary>
+    private void PlanPart(Survival waves)
+    {
+        (int kind, int money, int target) = waves.Plans[0];
+        waves.Plans.RemoveAt(0);
+        if (Stands(target) && !AddGroup(waves, (WaveKind)kind, money, target)) AddGroup(waves, (WaveKind)kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land, money, target);
+        if (waves.Plans.Count == 0) ComeInSight(waves);
+        _measuredWays.Clear();
+    }
+
+    /// <summary>The plan of a wave is not finished yet.</summary>
+    private bool IsPlanning(Survival waves) => waves.Plans.Count > 0;
 
     /// <summary>The giant of a wave goes with the largest part that comes over land.</summary>
     private (int From, int Against) GiantGoesWith(Survival waves)
@@ -155,7 +172,7 @@ public sealed partial class Match
     /// <summary>The wave comes at once when all persons want that. Each may change his mind.</summary>
     private void CallShared(Command order)
     {
-        if (Survival is not { Fights: false } waves || !IsPerson(order.Player) || waves.Until <= World.Tick || waves.Groups.Count == 0) return;
+        if (Survival is not { Fights: false } waves || !IsPerson(order.Player) || waves.Until <= World.Tick || waves.Groups.Count == 0 || IsPlanning(waves)) return;
         int me = 1 << order.Player;
         waves.Ready = order.Cell == 0 ? waves.Ready & ~me : waves.Ready | me;
         if ((waves.Ready & Persons) == Persons) PayAndCall(waves);
@@ -259,7 +276,7 @@ public sealed partial class Match
             waves.Groups.RemoveAt(g);
             for (int n = g; n < waves.Taken.Length; n++) waves.Taken[n] = n + 1 < waves.Taken.Length ? waves.Taken[n + 1] : 0;
         }
-        if (waves.Groups.Count == 0) PlanWave(waves);
+        if (waves.Groups.Count == 0 && !IsPlanning(waves)) PlanWave(waves);
     }
 
     private void AddShared(ref Hash hash)
@@ -268,6 +285,7 @@ public sealed partial class Match
         hash.Add((long)waves.Ready << 32 | (uint)waves.Stops);
         hash.Add((long)waves.Focus << 32 | (uint)waves.LandsAt);
         foreach (int taken in waves.Taken) hash.Add(taken);
+        hash.Add(waves.Plans.Count);
         for (int p = 0; p < Raider; p++) { hash.Add(waves.Down[p] ? 1 : 0); hash.Add(waves.Held[p]); hash.Add(waves.Gave[p]); }
     }
 }
