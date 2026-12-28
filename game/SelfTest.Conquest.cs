@@ -75,6 +75,7 @@ public partial class SelfTest
         int goal = CoastSample.Best(war), own = Array.FindIndex(war.Posts, p => p.Owner == 0);
         async Task Point(int region) { await Click(Coastal().View.Camera.UnprojectPosition(Coastal().View.PlaceOf(region)), MouseButton.Left); await Frames(40); }
         await Point(own);
+        await Click(new Vector2(960, 300), MouseButton.WheelDown);
         Check("a click on a region of his own shows what it gives, and no match", Coastal().Chosen == own && !Has("Fight") && Fits() && Inside());
         await Tap(Key.Escape);
         Check("Escape closes that first", Coastal().Chosen == null);
@@ -144,6 +145,8 @@ public partial class SelfTest
         Check("a key goes to its end", !Coastal().Plays && war.News.Count == 0 && Coast.Regions.All(r => Coastal().View.OwnerOf(r.Number) == war.Posts[r.Number].Owner));
 
         war.Choose(CoastSample.Best(war));
+        Saves.Shelf.Save(new TidebreakWars.Saves.SaveHead { Kind = TidebreakWars.Saves.SaveKind.Auto, Match = "left", War = war.Mark, Map = "Storm Coast", Mode = "Bases", Tick = 9000, Players = [new(0, "germany"), new(1, "russia", "Easy")] }, [], [1, 2, 3], [1]);
+        bool waits = Conquests.SaveOf(war) != null;
         main.ShowCoast();
         await Frames(5);
         await Hit("GiveUp");
@@ -153,6 +156,8 @@ public partial class SelfTest
         Check("and can be taken back", war.Fight != null && !Has("Yes"));
         await Hit("GiveUp");
         await Hit("Yes");
+        await Saves.Written;
+        Check("no save leads back into it", waits && Saves.Shelf.List().All(s => s.Ended || s.Head?.War == 0));
         Check("a battle that is given up is lost", war is { Round: 3, Losses: 2, Fight: null });
         await PadTap(JoyButton.DpadDown, 10);
         await PadToButton(b => b.Name == "Skip");

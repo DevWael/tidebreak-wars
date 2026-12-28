@@ -111,7 +111,7 @@ public sealed partial class CoastScreen(War? war) : Control
     public override void _GuiInput(InputEvent input)
     {
         if (IsNew) return;
-        if (input is InputEventMouseButton { Pressed: true } button)
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } button)
         {
             if (_news != null) { Hurry(); AcceptEvent(); return; }
             if (_war.Over || _war.Fight != null) return;
@@ -135,14 +135,14 @@ public sealed partial class CoastScreen(War? war) : Control
         if (input is not InputEventKey { Pressed: true, Echo: false } key) return;
         if (key.PhysicalKeycode == Key.Escape)
         {
-            if (_news != null) Hurry();
-            else if (_question != null) CloseQuestion();
+            if (_question != null) CloseQuestion();
+            else if (_news != null) Hurry();
             else if (_chosen != null && _war.Fight == null) Choose(null);
             else Closed?.Invoke();
         }
         else if (key.PhysicalKeycode is Key.Enter or Key.KpEnter or Key.Space)
         {
-            if (_news != null) Hurry(); else return;
+            if (_news != null && _question == null) Hurry(); else return;
         }
         else return;
         GetViewport().SetInputAsHandled();

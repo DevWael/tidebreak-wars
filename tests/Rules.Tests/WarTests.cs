@@ -166,6 +166,9 @@ public sealed class WarTests
         int[] along = war.FallAlong(target);
         Assert.Equal(Math.Min(CoastWar.MostAlong, Regions[target].Beside.Count(b => b != 0)), along.Length);
         Assert.All(along, b => Assert.Contains(b, Regions[target].Beside));
+        war.Choose(target);
+        war.Finish(true);
+        Assert.Equal((1, Memory.Lost), (war.Powers[1].Lost, war.MemoryOf(1))); // one fight, however much fell with it
         // He has two left: only the one that is fought for falls.
         int other = Regions[target].Beside.First(b => b != 0);
         war = Made([.. Regions.Where(r => r.Number > 0).Select(r => (r.Number, r.Number == target || r.Number == other ? 2 : 1, 0))]);

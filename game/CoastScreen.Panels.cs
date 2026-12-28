@@ -121,7 +121,7 @@ public sealed partial class CoastScreen
         facts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Words(facts, T(place.Map), 22, font: Look.Strong);
         Fact(War.HourOf(_war.Round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, War.HourOf(_war.Round) switch { DayChoice.Dusk => T("Dusk"), DayChoice.Night => T("Night"), _ => T("Day") });
-        Fact("wave", place.Sea == SeaSpeed.Normal ? T("Fast sea") : T("Slow sea"));
+        Fact("wave", place.Sea == SeaSpeed.Normal ? T("Normal sea") : T("Slow sea"));
         if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
         Menu.Line(body);
 
@@ -222,8 +222,7 @@ public sealed partial class CoastScreen
 
     private void AskToGiveUp() => Ask(T("This battle counts as lost"), T("Give up"), () =>
     {
-        _war.Finish(false);
-        Conquests.Keep();
+        Conquests.End(_war, false);
         Changed?.Invoke();
     });
 

@@ -44,6 +44,7 @@ public sealed partial class CoastView : Node3D
     public CoastView(War war)
     {
         _war = war;
+        Paint.Calm = true; // before the first colour is asked for
         (_owner, _army) = ([.. war.Posts.Select(p => p.Owner)], [.. war.Posts.Select(p => p.Army)]);
         Paint.Choose(new MatchSetup(1, [.. war.Powers.Select((p, n) => new PlayerSetup((byte)n, n == 0 ? null : BotLevel.Easy, Country: p.Country, Colour: p.Colour))], Mode: MatchMode.Bases));
         foreach (Region region in Regions) { _before[region.Number] = _now[region.Number] = Sides.Colour(_owner[region.Number]); _front[region.Number] = 0; }
@@ -95,17 +96,18 @@ public sealed partial class CoastView : Node3D
     public override void _EnterTree()
     {
         Video.Changed += SetQuality;
-        Paint.Calm = true;
+        _shown = this;
         SetQuality();
-        RenderingServer.GlobalShaderParameterSet("night_map", _land.Lamps);
-        RenderingServer.GlobalShaderParameterSet("night_area", new Vector4(0, 0, 1f / Coast.Wide, 0));
         SetLight();
     }
 
     public override void _ExitTree()
     {
         Video.Changed -= SetQuality;
+        if (_shown != this) return; // a new map comes before the old one goes
+        _shown = null;
         Paint.Calm = false;
+        if (NightView.Any) return;
         foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
         RenderingServer.GlobalShaderParameterSet("night_map", default);
     }
@@ -443,8 +445,15 @@ public sealed partial class CoastView : Node3D
 
     // ---- Every picture ----
 
+    private static CoastView? _shown;
+
     private void SetLight()
     {
+        // In every picture: a match or another map that leaves now takes its lamps and its paint with it.
+        if (_shown != this) return;
+        Paint.Calm = true;
+        RenderingServer.GlobalShaderParameterSet("night_map", _land.Lamps);
+        RenderingServer.GlobalShaderParameterSet("night_area", new Vector4(0, 0, 1f / Coast.Wide, 0));
         float evening = Mathf.SmoothStep(0.05f, 0.45f, _dark) * Mathf.SmoothStep(0.80f, 0.55f, _dark), night = Mathf.SmoothStep(0.35f, 0.95f, _dark), lamps = Mathf.SmoothStep(0.15f, 0.60f, _dark);
         bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
         // The sun goes down in the west, behind the snow. At night the moon stands high in the north-east.

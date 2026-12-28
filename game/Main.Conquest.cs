@@ -25,7 +25,7 @@ public partial class Main
     /// <summary>Goes on with the match of this round, or begins it.</summary>
     private void Fight(War war)
     {
-        if (Conquests.SaveOf(war) is { } file) LoadSaved(file, _ => LoadMatch(SetupOf(war)));
+        if (Conquests.SaveOf(war) is { } file) Continue(file);
         else LoadMatch(SetupOf(war));
     }
 

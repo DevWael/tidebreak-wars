@@ -8,7 +8,7 @@ public sealed class Force
 {
     public string Country { get; set; } = "";
     public int Colour { get; set; }
-    /// <summary>Regions that the player took from him, and that he took from the player. He remembers both: see Memory.</summary>
+    /// <summary>Fights in which the player took something from him, and in which he took a region from the player. He remembers both: see Memory.</summary>
     public int Lost { get; set; }
     public int Won { get; set; }
     /// <summary>The round in which his last region fell, or 0, and to whom.</summary>
@@ -196,7 +196,7 @@ public sealed partial class War
         {
             enemy.Lost++;
             Take(fight.Region, Player, 2, fight.From, moves);
-            foreach (int empty in along) { enemy.Lost++; Take(empty, Player, 1, fight.Region, moves, MoveKind.Follows); }
+            foreach (int empty in along) Take(empty, Player, 1, fight.Region, moves, MoveKind.Follows);
         }
         else if (fight.Attack)
         {
@@ -208,7 +208,7 @@ public sealed partial class War
             // His army is beaten, and what it came from lies open.
             moves.Add(new Move(MoveKind.Held, Player, fight.Region, fight.From, fight.Enemy));
             Posts[fight.Region].Army = Math.Min(MostArmies, Posts[fight.Region].Army + 1);
-            enemy.Lost += along.Length;
+            enemy.Lost++;
             foreach (int open in along) Take(open, Player, 1, open == fight.From ? fight.Region : fight.From, moves, open == fight.From ? MoveKind.Took : MoveKind.Follows);
         }
         else if (Holds(Player) > 1) { enemy.Won++; Take(fight.Region, fight.Enemy, Math.Max(1, Posts[fight.From].Army - 1), fight.From, moves); Posts[fight.From].Army = 1; }

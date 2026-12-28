@@ -33,6 +33,7 @@ public static class Conquests
 
     public static void Set(War? war)
     {
+        if (Current is { Fight: not null } old && old != war) Drop(old.Mark);
         (_war, _read) = (war, Path);
         Keep();
     }
@@ -57,10 +58,21 @@ public static class Conquests
     public static bool Finish(Battle battle)
     {
         if (Current is not { Fight: not null } war || battle.Replay != null || battle.Match.Setup.War != war.Mark || battle.Now.Winner < 0) return false;
-        war.Finish(battle.Now.Winner == battle.Side);
-        Keep();
+        End(war, battle.Now.Winner == battle.Side);
         return true;
     }
+
+    /// <summary>The fight of this round is decided, in a match or because the player gives it up.</summary>
+    public static void End(War war, bool won)
+    {
+        int mark = war.Mark;
+        war.Finish(won);
+        Keep();
+        Drop(mark);
+    }
+
+    // The first screen would offer to go on with a match that changes nothing any more.
+    private static void Drop(int mark) { foreach (string match in Saves.Shelf.List().Where(s => s is { Trouble: SaveTrouble.None, Ended: false } && s.Head!.War == mark).Select(s => s.Head!.Match).Distinct()) Saves.End(match); }
 
     /// <summary>The newest save of the fight that is going on, or null: then it begins from the start.</summary>
     public static string? SaveOf(War war) => war.Fight == null ? null : Saves.Shelf.List().FirstOrDefault(s => s is { Trouble: SaveTrouble.None, Ended: false } && s.Head!.War == war.Mark)?.File;
