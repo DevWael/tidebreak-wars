@@ -4,6 +4,7 @@ Three tones are enough from the height of play: dark steel ("forged", and "lowst
 paints it white; the colour of the side in large whole fields, a third of what is seen from above; and one or two plates ("bone") that wear the coat of
 the country, never more than a fifth."""
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -429,6 +430,110 @@ def rubber(m, quad, wide=0.05, material="gun"):
             m.solid([[p + normal * h for p, h in zip((a - along * wide - side, b + along * wide - side, b, a), (0.0, 0.0, 0.026, 0.026))], [p + normal * h for p, h in zip((a, b, b - along * wide * 0.3 + side * 0.3, a + along * wide * 0.3 + side * 0.3), (0.026, 0.026, 0.0, 0.0))]], material)
 
 
+THUNDER = ([(1.12, 1.10, 1.36), (1.22, 1.70, 1.34), (1.20, 1.95, 1.34), (1.04, 2.78, 1.42)], [(1.12, 1.10, 2.86), (1.22, 1.70, 2.86), (1.20, 1.95, 2.80), (1.04, 2.78, 2.46)], 1.98, 2.66, 2.90)
+
+
+@contextmanager
+def fitted(m, cab):
+    """What is made inside is written for the cab of the Thunderhead and lands on another one. cab: its back and its front as for body(), where its
+    windows begin and end, and the height of its roof."""
+    def rows(back, front, low, high, top):
+        back, front = np.array(back), np.array(front)
+        at = [back[0, 1] - 1, back[0, 1], back[1, 1], low, high, top, top + 1]
+        return np.array([[y, np.interp(y, back[:, 1], back[:, 0]), np.interp(y, back[:, 1], back[:, 2]), np.interp(y, front[:, 1], front[:, 2])] for y in at])
+    old, new, start = rows(*THUNDER), rows(*cab), len(m.shapes)
+    yield m
+
+    def moved(points):
+        p = np.asarray(points, float)
+        y = np.interp(p[:, 1], old[:, 0], new[:, 0])
+        (x0, a0, b0), (x1, a1, b1) = ([np.interp(h, t[:, 0], t[:, k]) for k in (1, 2, 3)] for h, t in ((p[:, 1], old), (y, new)))
+        return np.stack([p[:, 0] * x1 / x0, y, a1 + (p[:, 2] - a0) / (b0 - a0) * (b1 - a1)], 1)
+    if cab != THUNDER:
+        for shape in m.shapes[start:]:
+            if shape.mirror is None:
+                shape.make = lambda q, make=shape.make: [(moved(points), *more) for points, *more in make(q)]
+
+
+def cab_fittings(m, back, front, low, high, top, screens, window, paint="team", lamps=(-0.72, -0.24, 0.24, 0.72), light="lantern", step=False):
+    """All that a cab has to touch: seals around the glass, wipers, a visor, lamps on the roof, doors with hinges and handles, rails and mirrors.
+    back to top: see fitted(). screens: the panes in front. window: the one in the door at the side with x > 0."""
+    for pane in screens:
+        rubber(m, pane, 0.05)
+    screen = [[-1.02, 2.02, 2.797], [1.02, 2.02, 2.797], [0.94, 2.68, 2.527], [-0.94, 2.68, 2.527]]
+    with fitted(m, (back, front, low, high, top)):
+        with m.baked():    # the wipers
+            for a in (0.10, 0.60):
+                m.tube(d.on(screen, a, 0.03, 0.022), d.on(screen, a + 0.24, 0.62, 0.022), 0.016, "steel", 6)
+                m.lathe(d.on(screen, a, 0.03, -0.01), [(0.045, 0), (0.04, 0.05)], "gun", 10, cap="gun")
+        # A visor over it, and a bar with four lamps on the roof.
+        with m.only(0, 1):
+            m.solid([[[-1.06, 2.72, 2.52], [1.06, 2.72, 2.52], [1.03, 2.60, 2.80], [-1.03, 2.60, 2.80]][::-1], [[-1.06, 2.755, 2.52], [1.06, 2.755, 2.52], [1.03, 2.635, 2.80], [-1.03, 2.635, 2.80]],
+                     [[-1.03, 2.60, 2.80], [1.03, 2.60, 2.80], [1.03, 2.635, 2.80], [-1.03, 2.635, 2.80]]][1:], "iron")
+            m.solid([[[-1.03, 2.60, 2.80], [1.03, 2.60, 2.80], [1.06, 2.72, 2.52], [-1.06, 2.72, 2.52]][::-1]], "iron")
+        with m.only(0, 1), m.thin():
+            if lamps:
+                m.tube([min(lamps) - 0.20, 2.96, 2.34], [max(lamps) + 0.20, 2.96, 2.34], 0.028, "gun", 5)
+            for x in lamps:
+                with m.same("lamp of the roof"):
+                    m.tube([x, 3.05, 2.25], [x, 3.05, 2.42], 0.125, "gun", 8)
+                    m.disc([x, 3.05, 2.424], [0, 0, 1], 0.10, light, 8)
+    for _ in m.both("cab"):
+        rubber(m, window, 0.045)
+        with fitted(m, (back, front, low, high, top)):
+            # The door: its joint all around, a pressed field below the window, hinges, a handle, and a rail to climb in.
+            panel, side = [[1.143, 1.16, 2.74], [1.143, 1.16, 1.60], [1.222, 1.70, 1.60], [1.222, 1.70, 2.76]], [[1.222, 1.70, 1.60], [1.202, 1.95, 1.60], [1.065, 2.70, 1.64]]
+            m.gap(side[::-1] + panel[1::-1] + [panel[3], [1.202, 1.95, 2.72], [1.055, 2.70, 2.44], side[2]], [1, 0, 0.0], 0.032)
+            with m.baked():
+                d.plate(m, panel, (0.12, 0.88), (0.12, 0.86), 0.022, paint, slope=0.03)
+                for y, x in ((1.30, 1.166), (1.62, 1.212)):
+                    m.box([x, y, 2.76], [0.05, 0.11, 0.13], "iron")
+                m.box([1.206, 1.88, 1.74], [0.05, 0.09, 0.24], "iron")
+            with m.only(0, 1):
+                m.box([1.245, 1.885, 1.75], [0.05, 0.05, 0.20], "gun", bottom=True)
+                m.hose([[1.20, 1.60, 1.46], [1.31, 1.66, 1.46], [1.22, 2.42, 1.46], [1.10, 2.46, 1.46]], 0.024, "gun", 4)
+                # A mirror on two arms.
+                m.hose([[1.13, 2.52, 2.52], [1.52, 2.62, 2.78], [1.52, 2.02, 2.80], [1.20, 1.92, 2.78]], 0.020, "gun", 4)
+                m.box([1.56, 2.32, 2.80], [0.27, 0.50, 0.08], "iron", bottom=True)
+                m.face([[1.665, 2.11, 2.757], [1.455, 2.11, 2.757], [1.455, 2.53, 2.757], [1.665, 2.53, 2.757]], "lens")
+            if step:
+                with m.only(0):
+                    m.box([1.46, 0.50, 1.62], [0.34, 0.06, 0.46], "iron", bottom=True)
+                    for z in (1.41, 1.83):
+                        m.box([1.60, 0.68, z], [0.05, 0.32, 0.05], "iron")
+
+
+def boiler_fittings(m, y, r, z0, z1, slits=6):
+    """A round bonnet from near: plates with joints and rivets, slits for air on both sides, clamps, and a brass cap to fill it. y: its middle, r: its radius."""
+    at = lambda t, z, o=0.0: np.array([(r + o) * np.sin(t), y + (r + o) * np.cos(t), z])
+    way = lambda t: np.array([np.sin(t), np.cos(t), 0])
+    middle = (z0 + z1) / 2
+    for z in (z0 + 0.14, middle, z1 - 0.12):
+        for a, b in zip(np.linspace(-1.9, 1.9, 13)[:-1], np.linspace(-1.9, 1.9, 13)[1:]):
+            m.gap([at(a, z, 0.003), at(b, z, 0.003)], way((a + b) / 2), 0.030)
+        for t in np.linspace(-1.8, 1.8, 15):
+            m.bolts([at(t, z + 0.065)], way(t), 0.024)
+    m.gap([at(0, z0, 0.003), at(0, z1, 0.003)], UP, 0.034)
+    for _ in m.both("boiler"):
+        m.gap([at(1.12, z0, 0.003), at(1.12, z1, 0.003)], way(1.12), 0.034)
+        with m.baked():
+            for z in np.linspace(middle + 0.10, z1 - 0.24, slits):
+                m.hose([at(t, z, 0.004) for t in np.linspace(1.24, 1.66, 5)], 0.026, "black", 6)
+            for z in (z0 + 0.32, z1 - 0.30):
+                m.box(at(1.12, z, 0.004), [0.10, 0.07, 0.09], "iron", bottom=True)
+    with m.only(0, 1), m.thin():
+        m.lathe([0, y + r - 0.02, z1 - 0.26], [(0.105, 0), (0.105, 0.07), (0.075, 0.12)], "gilt", 8, cap="gilt")
+
+
+def bed_edge(m, x, y, z0, z1, high=0.16, wide=1.0):
+    """The edge of a flat bed on both sides: hooks for ropes, and behind a stripe that warns. x: half its width, y: the middle of its edge, z0: its end."""
+    for _ in m.both("bed"):
+        with m.baked():
+            for z in np.arange(z0 + 0.35, z1 - 0.1, 0.58):
+                m.box([x + 0.005, y, z], [0.04, high * 0.45, 0.18], "iron")
+            m.box([x * 0.52, y, z0 - 0.005], [x * 0.88 * wide, high * 0.7, 0.03], "caution")
+
+
 def thunderhead():
     """The rocket truck: six pipes as thick as barrels on its back, held by a saddle in the colour of the side, and a truck with a long bonnet."""
     m = Forge(1024, 53)
@@ -478,47 +583,16 @@ def thunderhead():
     for z in (-2.95, -3.40):
         m.gap([[-1.60, 1.482, z], [1.60, 1.482, z]], UP, 0.035)
     # The cab, high and square with round edges, its roof in the colour of the side.
-    body(m, [[(1.12, 1.10, 1.36), (1.22, 1.70, 1.34), (1.20, 1.95, 1.34), (1.04, 2.78, 1.42)], [(1.12, 1.10, 2.86), (1.22, 1.70, 2.86), (1.20, 1.95, 2.80), (1.04, 2.78, 2.46)]], "team", bevel=0.07)
+    body(m, THUNDER[:2], "team", bevel=0.07)
     m.slab([(1.10, 2.62), (1.10, 1.36), (-1.10, 1.36), (-1.10, 2.62)], 2.74, 2.90, "team", inset=0.02, bevel=0.05, bottom=True)
     rivets(m, [[-1.08, 2.90, 2.55], [1.08, 2.90, 2.55], [1.08, 2.90, 1.38], [-1.08, 2.90, 1.38]], UP, 0.27, 0.03)
     m.face([[-1.02, 2.02, 2.795], [1.02, 2.02, 2.795], [0.94, 2.68, 2.525], [-0.94, 2.68, 2.525]], "glass")
     with m.only(0, 2):
         m.box([0, 2.34, 2.67], [0.09, 0.72, 0.10], "team", bottom=True)
     pane = [[-1.02, 2.02, 2.797], [1.02, 2.02, 2.797], [0.94, 2.68, 2.527], [-0.94, 2.68, 2.527]]
-    rubber(m, pane, 0.05)
-    with m.baked():    # the wipers
-        for a in (0.10, 0.60):
-            m.tube(d.on(pane, a, 0.03, 0.022), d.on(pane, a + 0.24, 0.62, 0.022), 0.016, "steel", 6)
-            m.lathe(d.on(pane, a, 0.03, -0.01), [(0.045, 0), (0.04, 0.05)], "gun", 10, cap="gun")
-    # A visor over it, and a bar with four lamps on the roof.
-    with m.only(0, 1):
-        m.solid([[[-1.06, 2.72, 2.52], [1.06, 2.72, 2.52], [1.03, 2.60, 2.80], [-1.03, 2.60, 2.80]][::-1], [[-1.06, 2.755, 2.52], [1.06, 2.755, 2.52], [1.03, 2.635, 2.80], [-1.03, 2.635, 2.80]],
-                 [[-1.03, 2.60, 2.80], [1.03, 2.60, 2.80], [1.03, 2.635, 2.80], [-1.03, 2.635, 2.80]]][1:], "iron")
-        m.solid([[[-1.03, 2.60, 2.80], [1.03, 2.60, 2.80], [1.06, 2.72, 2.52], [-1.06, 2.72, 2.52]][::-1]], "iron")
-    with m.only(0, 1), m.thin():
-        m.tube([-0.92, 2.96, 2.34], [0.92, 2.96, 2.34], 0.028, "gun", 5)
-        for x in (-0.72, -0.24, 0.24, 0.72):
-            with m.same("lamp of the roof"):
-                m.tube([x, 3.05, 2.25], [x, 3.05, 2.42], 0.125, "gun", 8)
-                m.disc([x, 3.05, 2.424], [0, 0, 1], 0.10, "lantern", 8)
     for _ in m.both("cab"):
         m.face([[1.205, 1.98, 2.66], [1.205, 1.98, 1.72], [1.075, 2.66, 1.76], [1.075, 2.66, 2.40]], "glass")
-        rubber(m, [[1.205, 1.98, 2.66], [1.205, 1.98, 1.72], [1.075, 2.66, 1.76], [1.075, 2.66, 2.40]], 0.045)
-        # The door: its joint all around, a pressed field below the window, hinges, a handle, and a rail to climb in.
-        low, high = [[1.143, 1.16, 2.74], [1.143, 1.16, 1.60], [1.222, 1.70, 1.60], [1.222, 1.70, 2.76]], [[1.222, 1.70, 1.60], [1.202, 1.95, 1.60], [1.065, 2.70, 1.64]]
-        m.gap(high[::-1] + low[1::-1] + [low[3], [1.202, 1.95, 2.72], [1.055, 2.70, 2.44], high[2]], [1, 0, 0.0], 0.032)
-        with m.baked():
-            d.plate(m, low, (0.12, 0.88), (0.12, 0.86), 0.022, "team", slope=0.03)
-            for y, x in ((1.30, 1.166), (1.62, 1.212)):
-                m.box([x, y, 2.76], [0.05, 0.11, 0.13], "iron")
-            m.box([1.206, 1.88, 1.74], [0.05, 0.09, 0.24], "iron")
-        with m.only(0, 1):
-            m.box([1.245, 1.885, 1.75], [0.05, 0.05, 0.20], "gun", bottom=True)
-            m.hose([[1.20, 1.60, 1.46], [1.31, 1.66, 1.46], [1.22, 2.42, 1.46], [1.10, 2.46, 1.46]], 0.024, "gun", 4)
-            # A mirror on two arms.
-            m.hose([[1.13, 2.52, 2.52], [1.52, 2.62, 2.78], [1.52, 2.02, 2.80], [1.20, 1.92, 2.78]], 0.020, "gun", 4)
-            m.box([1.56, 2.32, 2.80], [0.27, 0.50, 0.08], "iron", bottom=True)
-            m.face([[1.665, 2.11, 2.757], [1.455, 2.11, 2.757], [1.455, 2.53, 2.757], [1.665, 2.53, 2.757]], "lens")
+    cab_fittings(m, *THUNDER, [pane], [[1.205, 1.98, 2.66], [1.205, 1.98, 1.72], [1.075, 2.66, 1.76], [1.075, 2.66, 2.40]])
     # The bonnet: long, with a round back and louvres, and a grille with thick bars.
     bow = [(0.98, 1.12), (0.98, 1.62), (0.84, 1.90), (0.44, 2.04), (-0.44, 2.04), (-0.84, 1.90), (-0.98, 1.62), (-0.98, 1.12)]
     m.loft([[(x * s, 1.12 + (y - 1.12) * h, z) for x, y in bow] for z, s, h in ((2.70, 1.0, 1.0), (4.05, 0.90, 0.90), (4.24, 0.84, 0.82))], "team", ends="iron", crease=28, coarse=(range(3), range(8)))
