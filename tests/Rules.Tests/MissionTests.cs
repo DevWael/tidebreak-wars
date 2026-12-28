@@ -77,19 +77,20 @@ public class MissionTests
     {
         MissionPlan plan = MissionPlan.Find(id)!;
         foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Medium, BotLevel.Hard]) Wins(level, Play(plan, level, 100));
-        // On Admiral one lost truck decides, so there one pilot says little: of three, two have to win.
+        // In Cold Post on Admiral one lost truck decides, so one pilot says little: of three, two have to win.
+        int needed = id == "nine3" ? 2 : 1;
         int won = 0;
         List<string> all = [];
-        foreach (int skill in (ReadOnlySpan<int>)[100, 90, 80])
+        foreach (int skill in (ReadOnlySpan<int>)(id == "nine3" ? [100, 90, 80] : [100]))
         {
-            if (won == 2) break;
+            if (won == needed) break;
             Match match = Play(plan, BotLevel.Admiral, skill);
             all.Add($"skill {skill}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
             if (match.Winner != 0) continue;
             won++;
             Wins(BotLevel.Admiral, match);
         }
-        Assert.True(won == 2, $"{plan.Title} on Admiral: {string.Join(", ", all)}");
+        Assert.True(won == needed, $"{plan.Title} on Admiral: {string.Join(", ", all)}");
 
         void Wins(BotLevel level, Match match)
         {

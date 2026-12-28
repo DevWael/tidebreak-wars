@@ -305,4 +305,32 @@ public class BigMapTests(ITestOutputHelper output)
             foreach ((int unit, int from) in all) Assert.False(map.LeadsNowhere(Mover.Land, from, map.CellAt(world.X[unit], world.Y[unit])), $"{from}"); // off a ledge he may go
         }
     }
+
+    /// <summary>
+    /// Found by the hunt: match 105 of kind=giants. A new unit stood in its factory and looked for the way to the place it was sent to. On a large map
+    /// that takes some ticks. When somebody finished any building meanwhile, it stepped out of the factory and had forgotten where to go.
+    /// </summary>
+    [Fact]
+    public void A_new_unit_keeps_its_order_when_something_is_built_while_it_looks_for_its_way()
+    {
+        var map = new Map("Great Delta");
+        int stood = 0, lost = 0;
+        for (int wait = 1; wait <= 6; wait++)
+        {
+            var world = new World(3, 60, WorldSettings.WithBases, map: map);
+            int hangar = world.Types.Find("war-hangar"), plant = world.Types.Find("fusion-plant"), home = map.Home(0, Mover.Land);
+            int[] free = [.. Enumerable.Range(0, map.Cells).Where(c => c % 3 == 0 && map.Between(c, home) < 150_000L * 150_000 && world.CanPlace(hangar, c)).OrderBy(c => map.Between(c, home))];
+            int factory = world.Add(hangar, 0, free[0]), unit = world.AddInside(world.Types.Find("longhorn"), factory);
+            int goal = Enumerable.Range(0, map.Cells).Where(c => c % 11 == 0 && map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, free[0])).MaxBy(c => map.Between(c, home));
+            world.Give(new Command(0, OrderKind.Move, goal, -1, [world.IdOf(unit)]));
+            for (int t = 0; t < wait; t++) world.Step();
+            if (!world.IsMoving(unit)) stood++; // it still looks
+            world.Add(plant, 0, free.First(c => map.Between(c, free[0]) > 60_000L * 60_000 && world.CanPlace(plant, c)));
+            for (int t = 0; t < 15 * Tide.TicksPerSecond; t++) world.Step();
+            if (world.Order[unit] != OrderKind.Move || world.GoalOf(unit) < 0) lost++;
+            foreach (int i in Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.TypeOf(i).IsBuilding)) world.Remove(i); // the next one has the same map
+        }
+        Assert.True(stood > 0, "it found its way at once, so this tests nothing");
+        Assert.Equal(0, lost);
+    }
 }
