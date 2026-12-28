@@ -470,8 +470,12 @@ internal sealed class Layout
             for (int round = 0; round < 5; round++) { P[] was = [.. soft]; for (int k = 1; k < soft.Length - 1; k++) soft[k] = (was[k - 1] + was[k] * 2 + was[k + 1]) * 0.25f; }
             for (int k = 2; k < way.Count - 2; k += 3) line.Add(soft[k] + new P(Noise.At(soft[k].X, soft[k].Z, 90, 41 + Drawing.Luck), Noise.At(soft[k].X, soft[k].Z, 90, 42 + Drawing.Luck)) * 14);
             line.Add(last.Length > 0 ? last[Array.IndexOf(to, end) is >= 0 and var l && l < last.Length ? l : 0] : Place(end));
+            // It goes on up the ramps, into the yards.
+            if (first.Length > 0) line.InsertRange(0, Up(line[0]).Reverse());
+            if (last.Length > 0) line.AddRange(Up(line[^1]));
             Roads.Add([.. line]);
         }
+        P[] Up(P tip) { int at = Array.FindIndex(Ramps, r => r[^1] == tip); if (at < 0) return []; P home = Bases[at / 2], edge = Ramps[at][1]; return [Ramps[at][2], edge, home + (edge - home) * 0.8f]; }
         int[] Ends(int s) => [At(Ramps[2 * s][^1]), At(Ramps[2 * s + 1][^1])];
         P[] Tips(int s) => [Ramps[2 * s][^1], Ramps[2 * s + 1][^1]];
         for (int s = 0; s < Bases.Length && (Bases.Length > 2 || s == 0); s++) Lay(Ends(s), Ends((s + 1) % Bases.Length), Tips(s), Tips((s + 1) % Bases.Length));

@@ -25,6 +25,7 @@ internal sealed partial class Raise
                 Basin[n] = Math.Max(Basin[n], Step(half + 8, half - 3, far + 8 * wave[n] + 3 * ragged[n]));
             });
             G.Around(harbour, 60, (n, far) => Basin[n] = Math.Max(Basin[n], Step(39, 28, far + 7 * wave[n] + 3 * ragged[n])));
+            if (Plan.Drawn != null) DrawnCove(s, harbour, look, wave, ragged);
             G.Around(home, 190, (n, _) =>
             {
                 float x = _bx[n] - home.X, z = _bz[n] - home.Z, u = x * look.X + z * look.Z, v = z * look.X - x * look.Z;
