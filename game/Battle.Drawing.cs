@@ -396,6 +396,7 @@ public partial class Battle
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         DrawGround(level, delta);
+        DrawLife(tick, level);
         _effects.Draw(delta);
         DrawNight(level);
 

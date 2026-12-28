@@ -54,7 +54,7 @@ public partial class Battle
             }
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
-                if (house >= 0 && house < _houseFell.Length && _houseFell[house]) continue;
+                if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && _life?.IsDarkAt(place) == true) continue;
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
             }

@@ -260,6 +260,28 @@ public partial class Effects : Node3D
             Add(Kind.Smoke, place + Around(0.2f), Vector3.Up * Any(1.6f, 2.6f), busy ? 1.0f : 0.8f, busy ? 1.3f : 1.0f, Any(2.6f, 3.8f), Haze with { A = busy ? 0.55f : 0.38f });
     }
 
+    /// <summary>The thin smoke of a stove where people live. It gives way to everything else.</summary>
+    public void Hearth(Vector3 place, float delta)
+    {
+        if (_puffs.Count > Capacity / 5 || _random.NextSingle() > delta * 0.9f) return;
+        Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.0f, 1.6f), 0.32f, 0.75f, Any(3.4f, 5.0f), Haze with { A = 0.34f });
+    }
+
+    /// <summary>White steam out of a pipe near the ground.</summary>
+    public void Vapour(Vector3 place, float delta, float amount)
+    {
+        if (_puffs.Count > Capacity / 4 || _random.NextSingle() > delta * 5 * amount) return;
+        Add(Kind.Smoke, place + Around(0.15f), Vector3.Up * Any(1.4f, 2.4f) + Around(0.3f), 0.35f, 1.1f, Any(1.0f, 1.8f), new Color(0.86f, 0.89f, 0.90f, 0.42f));
+    }
+
+    /// <summary>The small sparks of somebody who welds.</summary>
+    public void Seam(Vector3 place, float delta)
+    {
+        if (_puffs.Count > Capacity / 3) return;
+        if (_random.NextSingle() < delta * 14) Add(Kind.Spark, place, Around(1.6f) + Vector3.Up * Any(0.5f, 2.2f), 0.10f, 0, Any(0.25f, 0.5f), Warm);
+        if (_random.NextSingle() < delta * 9) Add(Kind.Light, place, Vector3.Zero, Any(0.7f, 1.3f), 0, 0.09f, new Color(0.75f, 0.85f, 1f));
+    }
+
     /// <summary>Smoke from a damaged unit: the worse it is, the darker. A wreck (1) also burns. Call it every frame.</summary>
     public void Burn(Vector3 place, float amount, float delta)
     {

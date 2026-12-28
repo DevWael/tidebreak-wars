@@ -10,6 +10,13 @@ public partial class Scenery
     private Mesh? _rubble;
     private ShaderMaterial? _dust;
 
+    /// <summary>Puts out the lamps behind the windows of the house at a place, or lights them again.</summary>
+    public void Dim(Vector3 place, bool dark)
+    {
+        foreach ((MultiMesh group, int n, Transform3D where, _) in _solid)
+            if (Math.Abs(where.Origin.X - place.X) < 0.1f && Math.Abs(where.Origin.Z - place.Z) < 0.1f) group.SetInstanceColor(n, group.GetInstanceColor(n) with { A = dark ? 0 : 1 });
+    }
+
     /// <summary>Everything that stands on the ground of a house falls together.</summary>
     public void Fall(Map map, int number)
     {

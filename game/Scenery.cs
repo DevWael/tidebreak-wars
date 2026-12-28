@@ -24,7 +24,7 @@ public partial class Scenery : Node3D
     public Scenery(Landscape land)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing)) Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && thing.Name != "sheep") Put(thing); // boats float and sheep walk: see BridgeView and LifeView
         Build();
     }
 
