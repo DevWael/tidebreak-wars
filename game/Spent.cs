@@ -1,0 +1,78 @@
+using System.Diagnostics;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Where the time of the processor goes while a picture is made. Only the speed test switches it on; else each mark is one look at
+/// a switch. A part ends where the next one begins, so nothing is counted twice, and what is inside another part is taken out of it.
+/// </summary>
+public static class Spent
+{
+    public enum Part { World, Land, Units, Buildings, Effects, Life, Panels, Rest }
+    public static readonly string[] Names = ["reading the world", "land, sea and weather", "units", "buildings", "effects and marks", "life", "panels", "orders and sounds"]; // no text
+
+    public static bool On { get; private set; }
+    private static readonly double[] _spent = new double[Names.Length];
+    private static int _now = -1;
+    private static long _since, _ticking, _ticks, _longest;
+
+    public static void Switch(bool on)
+    {
+        (On, _now) = (on, -1);
+        Array.Clear(_spent);
+        TakeRules();
+    }
+
+    /// <summary>What comes now belongs to this part.</summary>
+    public static void To(Part part) { if (On) Go((int)part); }
+
+    /// <summary>The same until the end of the block. Then the part around it goes on.</summary>
+    public static Block Of(Part part)
+    {
+        var block = new Block(On ? _now : null);
+        To(part);
+        return block;
+    }
+
+    /// <summary>One tick of the rules, which runs beside the drawing.</summary>
+    public static Tick OfRules() => new(On ? Stopwatch.GetTimestamp() : 0);
+
+    private static void Go(int part)
+    {
+        long now = Stopwatch.GetTimestamp();
+        if (_now >= 0) _spent[_now] += Stopwatch.GetElapsedTime(_since, now).TotalMilliseconds;
+        (_now, _since) = (part, now);
+    }
+
+    /// <summary>The ms of each part since the last time.</summary>
+    public static void Take(double[] into)
+    {
+        _spent.CopyTo(into, 0);
+        Array.Clear(_spent);
+    }
+
+    /// <summary>The ticks of the rules since the last time: how many, ms on average, and the longest.</summary>
+    public static (long Count, double Average, double Longest) TakeRules()
+    {
+        (long all, long count, long longest) = (Interlocked.Exchange(ref _ticking, 0), Interlocked.Exchange(ref _ticks, 0), Interlocked.Exchange(ref _longest, 0));
+        double ms = 1000.0 / Stopwatch.Frequency;
+        return (count, count == 0 ? 0 : all * ms / count, longest * ms);
+    }
+
+    public readonly ref struct Block(int? before)
+    {
+        public void Dispose() { if (before is { } part && On) Go(part); }
+    }
+
+    public readonly ref struct Tick(long from)
+    {
+        public void Dispose()
+        {
+            if (from == 0) return;
+            long took = Stopwatch.GetTimestamp() - from;
+            Interlocked.Add(ref _ticking, took);
+            Interlocked.Increment(ref _ticks);
+            if (took > Interlocked.Read(ref _longest)) Interlocked.Exchange(ref _longest, took); // only one tick runs at a time
+        }
+    }
+}

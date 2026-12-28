@@ -142,6 +142,7 @@ public partial class Battle
 
     private void DrawBuilding(int i, Vector3 place, float level, float delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Buildings);
         UnitType type = Match.World.Types[Now.Type[i]];
         if (!_buildings.Has(type)) return;
         float ground = Snapshot.GroundAt(Match.World.Map, (int)(place.X * 1000), (int)(place.Z * 1000)), age = Now.Born[i] == 0 || Now.Unfolded[i] < 1 ? 100 : (Now.Tick - Now.Born[i]) / (float)Tide.TicksPerSecond;
@@ -272,6 +273,7 @@ public partial class Battle
 
     private void Draw(float delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Land);
         float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend + (float)_after;
         float level = Mathf.Lerp(Tides.Level(Math.Max(0, Now.Tick - 1)), Tides.Level(Now.Tick), blend) / 1000f + _lift;
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
@@ -281,6 +283,7 @@ public partial class Battle
         _weather.Show(tick, _focus, _zoom, level, delta);
         _terrain.Trails.Send(_focus, _zoom * 2.5f + 60);
         Fog?.Fade(delta);
+        Spent.To(Spent.Part.Units);
         _units.Begin(Camera, delta);
         _buildings.Begin(Camera, delta);
         _flags.Begin(Camera, delta);
@@ -316,7 +319,7 @@ public partial class Battle
             if (DrawPose(i, type, place, heading))
             {
                 DrawVehicle(i, type, place, level, delta);
-                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f));
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.42f, new Color(0.55f, 1f, 0.45f, 1f));
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);
@@ -349,12 +352,14 @@ public partial class Battle
         DrawHonour(delta);
         DrawFinale(delta);
         DrawGiants(tick, level, delta);
+        Spent.To(Spent.Part.Effects);
         DrawPlaces(level, delta);
         DrawThings(delta);
         DrawHarbour(level);
         DrawHouses(delta);
         DrawWrecks(level, delta);
         DrawBreaking(level, delta);
+        Spent.To(Spent.Part.Units);
         _domes.End();
         _sailing.End();
         EndSea(level);
@@ -371,6 +376,7 @@ public partial class Battle
         _pontoons.End();
         _flags.End();
 
+        Spent.To(Spent.Part.Effects);
         double age = _time - _markTime;
         if (age < 0.7) Mark(_mark, (float)(6 - age * 7), new Color(_markColour, (float)(1 - age / 0.7)));
         if (_formation is { } lineStart && _formationEnd is { } lineEnd)
@@ -401,13 +407,17 @@ public partial class Battle
             _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock);
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
+        Spent.To(Spent.Part.Buildings);
         _bridges?.Show(Now, level, _clock, delta, _effects);
         _walls.Show(Now, level, delta, _effects, _sounds);
+        Spent.To(Spent.Part.Effects);
         _effects.Level = WaterLevel;
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         DrawGround(level, delta);
+        Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
+        Spent.To(Spent.Part.Effects);
         _effects.Draw(delta);
         DrawNight(level);
 

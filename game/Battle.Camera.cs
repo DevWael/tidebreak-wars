@@ -42,6 +42,7 @@ public partial class Battle
     public void LookFrom(Vector2 place, float zoom, float yaw) { LookAt(place); _zoom = _wantedZoom = zoom; _yaw = yaw; }
     /// <summary>Development only.</summary>
     public void HideHud() => HudHidden = true;
+    public void HideRings() => _ringDraw.Visible = false;
 
     public void LookAt(Vector2 place) { _focus = new Vector3(place.X, 0, place.Y); _zoomTo = null; }
 

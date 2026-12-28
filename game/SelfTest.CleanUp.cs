@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 // --only=cleanup: the clean-up of C# runs all the time while pages and matches come and go. What the game hands to the engine and does not hold is
-// lost in the middle of a call then, and the program ends or prints "Handle is not initialized". Without this it happens once in many hours. See Handed.cs.
+// lost in the middle of a call then, and the program ends or prints "Handle is not initialized". src/Holder keeps it from happening: see docs/hunt.md.
 public partial class SelfTest
 {
     private async Task CheckCleanUp()

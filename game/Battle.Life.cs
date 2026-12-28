@@ -11,6 +11,8 @@ public partial class Battle
     public LifeView? Life => _life;
     /// <summary>The marks on sand and sea, for the wakes of the boats.</summary>
     internal Trails Trails => _terrain.Trails;
+    /// <summary>Where the lighthouses of this match stand.</summary>
+    internal IEnumerable<Vector3> Lighthouses => Places.Where(p => p.Kind == TidebreakWars.Rules.LandmarkKind.Lighthouse).Select(p => GroundOf(p.Cell));
 
     private void SetUpLife()
     {

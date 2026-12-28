@@ -181,6 +181,7 @@ public partial class Battle : Node3D
 
     public override void _Process(double delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Rest);
         if (Perform(delta) || Conclude(delta)) return;
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
@@ -268,7 +269,7 @@ public partial class Battle : Node3D
             if (!_step.IsCompleted)
             {
                 TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
-                if (delta < TickLength || rest <= TimeSpan.Zero || !_step.Wait(rest)) break;
+                if (delta < TickLength || rest <= TimeSpan.Zero || !Strain.Wait(_step, rest)) break;
             }
             NextTick();
             if (Stopwatch.GetElapsedTime(start) > MostWork) break;
@@ -287,6 +288,7 @@ public partial class Battle : Node3D
     /// <summary>Shows what the last tick has brought. The same one again does no harm. Tells whether the match goes on.</summary>
     private bool ShowTick()
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.World);
         CheckStep();
         (_before, Now, _spare) = (Now, _spare, _before);
         Now.Events.Clear();

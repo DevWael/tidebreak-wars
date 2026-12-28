@@ -149,7 +149,7 @@ public partial class Main : Node
     {
         ShowRate(delta);
         CountToSave(delta);
-        if (_battle == null && !_loading) Ahead.LoadMore(2);
+        if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
@@ -259,7 +259,6 @@ public partial class Main : Node
         Battle battle = _battle;
         battle.SideFell += () => { battle.Saved = Records.Save(battle); Saves.End(battle.Id); }; // for him it is decided, whether he watches or leaves
         battle.GoalReached += () => { KeepRecord(battle); ShowGoal(); };
-        if (_battle.Map.Cells > 500_000) GC.Collect(); // the ground of a map of 2 km leaves some hundred MB behind while it is made
     }
 
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
@@ -282,6 +281,8 @@ public partial class Main : Node
         Show(screen);
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         if (!await Step(T("Loading"), 0.35f)) return;
+        // The last battle is gone now, but its pictures and lists lie in the memory until somebody tidies up: on another map that was one GB more.
+        if (_matches > 0) LoadClock.Of("what the last match left", TidyUp);
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task<MatchState> land = Task.Run(() =>
         {
@@ -304,6 +305,7 @@ public partial class Main : Node
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
         Task<bool> start = saved == null && replay == null ? PrepareStart(battle) : Task.FromResult(false);
         while (!start.IsCompleted) if (!await Frame()) return;
+        LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
@@ -324,6 +326,13 @@ public partial class Main : Node
             screen.Show(text, share);
             return await Frame() && await Frame();
         }
+    }
+
+    private static void TidyUp()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers(); // these give back what the engine still held for them
+        GC.Collect(2, GCCollectionMode.Aggressive, true, true);
     }
 
     /// <summary>For --loads: a click on a map in the menu.</summary>
@@ -356,6 +365,7 @@ public partial class Main : Node
         if (_battle != null) _battle.ProcessMode = ProcessModeEnum.Disabled; // it goes at the end of the frame, and until then the next match may have other teams
         _battle?.QueueFree();
         _battle = null;
+        Hud = null; // it would hold the whole match in the memory until the next one stands
     }
 
     /// <summary>The first screen.</summary>
@@ -395,7 +405,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "home-daily", "daily", "start", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards"];
 
     internal void Preview(string name)
     {
@@ -416,6 +426,7 @@ public partial class Main : Node
             case "pad" or "pad-buttons": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenPad(name == "pad-buttons"); break;
             case "credits": ShowCredits(); break;
             case "missions": Campaign.Pretend(); ShowMissions(); break;
+            case "missions-xi": Campaign.Pretend(); ShowMissions("xi1"); break;
             case "missions-won": Campaign.Pretend([.. TidebreakWars.Rules.MissionPlan.All.Where(m => m.Campaign == "nine").Select(m => (m.Id, BotLevel.Hard, 900 + 37 * m.Number))]); ShowMissions(); break; // no text
             case "record": SampleRecord.Use(SampleRecord.Varied(37)); ShowRecord(); break;
             case "daily": SampleRecord.Use(SampleRecord.SomeDays()); ShowDays(Daily.Today); break;
