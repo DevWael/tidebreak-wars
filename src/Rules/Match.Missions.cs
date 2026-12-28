@@ -44,7 +44,7 @@ internal sealed class MissionUnit(int id, int tag)
     public int Cell = -1, X, Y, Since, Target = -1;
     /// <summary>See <see cref="MissionGroup"/>.</summary>
     public int Least;
-    public bool Blind;
+    public bool Blind, Bold;
 }
 
 // Missions: a match with a story. The file of the mission says what stands where, what has to be so, and what happens then.
@@ -338,7 +338,7 @@ public sealed partial class Match
             if (group.Health is { } health) World.Health[i] = World.Health[i] / 100 * health.At(MissionLevel);
             if (group.Player != 0) World.Auto[i] = true;
             var unit = new MissionUnit(World.IdOf(i), tag) { Task = group.Order, Cell = group.To == null ? -1 : PlaceOf(group.To), X = World.X[i], Y = World.Y[i], Since = World.Tick };
-            (unit.Least, unit.Blind) = (group.Least, group.Blind);
+            (unit.Least, unit.Blind, unit.Bold) = (group.Least, group.Blind, group.Bold);
             Mission mission = Mission!;
             mission.Units.Add(unit);
             if (group.Tag != "") mission.Came[tag]++;
@@ -365,6 +365,12 @@ public sealed partial class Match
     {
         int i = World.SlotOf(unit.Id);
         if (i < 0 || !World.Alive[i] || World.Kind[i] == Mover.Fixed || unit.Task is MissionTask.Guard or MissionTask.Inside or MissionTask.Stand || World.Player[i] == 0 || World.IsAboard(i)) return;
+        // Who never looks at the sea stands where he is when it comes. An order would send him to dry ground first.
+        if (unit.Bold && Map.Clock.Phase(World.Tick) == TidePhase.Rising && !Map.NeverCloses(World.Kind[i], World.CellOf(i)))
+        {
+            if (World.Order[i] != OrderKind.None) World.Give(new Command(World.Player[i], OrderKind.None, -1, -1, [unit.Id]));
+            return;
+        }
         if (unit.Task == MissionTask.Lamps) { FollowLamps(unit, i); return; }
         long dx = World.X[i] - unit.X, dy = World.Y[i] - unit.Y;
         if (World.IsFighting(i) || dx * dx + dy * dy > 10_000L * 10_000) (unit.X, unit.Y, unit.Since) = (World.X[i], World.Y[i], World.Tick);
