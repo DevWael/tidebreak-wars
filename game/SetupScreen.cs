@@ -264,10 +264,14 @@ public sealed partial class SetupScreen : Control
         _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
         panel.AddChild(_map);
         _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
-        HBoxContainer shores = Menu.Row(panel, 6);
+        // Large letters, or more than seven maps, need two rows, or the names would not fit below their pictures.
+        bool twice = _tight || MatchChoice.Open.Length > 7;
+        var shores = new GridContainer { Columns = twice ? (MatchChoice.Open.Length + 1) / 2 : MatchChoice.Open.Length };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
+        panel.AddChild(shores);
         foreach (MapPlan plan in MatchChoice.Open)
         {
-            var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, _tight ? 86 : 100), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, twice ? 78 : 100), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             key.Pressed += () => { Main.Click(); MatchChoice.SetMap(plan.Title); (_sea, _note) = (-1, ""); Refresh(); Callable.From(FillPlayers).CallDeferred(); };
             shores.AddChild(key);
             _shores.Add(key);
@@ -388,6 +392,17 @@ public sealed partial class SetupScreen : Control
 
         protected abstract void Paint();
 
+        /// <summary>Two lines as equally long as the words allow. Japanese and Chinese have no spaces: there the line ends after "of", or in the middle.</summary>
+        protected static string[] InTwo(string name, float room)
+        {
+            float Wide(string line) => Look.Wide(line, Look.Least, Look.Strong);
+            int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
+            if (gaps.Length > 0) return gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(Wide))!;
+            if (name.Length < 4 || name[0] < 0x2E80 || Wide(name) <= room) return [name];
+            int cut = name.IndexOf('の') is > 0 and var of && of < name.Length - 1 ? of + 1 : name.Length / 2; // no text
+            return [name[..cut], name[cut..]];
+        }
+
         protected void Title(string name)
         {
             bool narrow = Size.X < 110; // there all have the same small letters, and not only the long names
@@ -406,9 +421,12 @@ public sealed partial class SetupScreen : Control
         {
             if (nation != null)
             {
-                float high = Size.Y - 38;
-                DrawFlag(this, nation.Flag, new Rect2(Size.X / 2 - high * 0.8f, 8, high * 1.6f, high));
-                Title(nation.Name);
+                string name = Shown(nation.Name);
+                string[] lines = Look.Wide(name, 12, Look.Strong) > Size.X - 5 ? InTwo(name, Size.X - 5) : [name];
+                float high = Size.Y - (lines.Length > 1 ? 44 : 38);
+                DrawFlag(this, nation.Flag, new Rect2(Size.X / 2 - high * 0.8f, lines.Length > 1 ? 5 : 8, high * 1.6f, high));
+                if (lines.Length == 1) Title(nation.Name);
+                else for (int n = 0; n < 2; n++) Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 20 + n * 14), lines[n], 13, Chosen ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
                 return;
             }
             Look.Icon(this, "chance", new Vector2(48, Size.Y / 2), 52, Chosen ? Colors.White : new Color("c3d5de"));
@@ -426,17 +444,7 @@ public sealed partial class SetupScreen : Control
         private string Called => plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
         private bool Narrow => Size.X < 100 || Look.Wide(Called, Look.Least, Look.Strong) > Size.X - 6;
-        private string[] Lines => Narrow ? InTwo(Called) : [Called];
-        /// <summary>Two lines as equally long as the words allow. Japanese and Chinese have no spaces: there the line ends after "of", or in the middle.</summary>
-        private string[] InTwo(string name)
-        {
-            float Wide(string line) => Look.Wide(line, Look.Least, Look.Strong);
-            int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
-            if (gaps.Length > 0) return gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(Wide))!;
-            if (name.Length < 4 || name[0] < 0x2E80 || Wide(name) <= Size.X - 6) return [name];
-            int cut = name.IndexOf('の') is > 0 and var of && of < name.Length - 1 ? of + 1 : name.Length / 2; // no text
-            return [name[..cut], name[cut..]];
-        }
+        private string[] Lines => Narrow ? InTwo(Called, Size.X - 6) : [Called];
         /// <summary>For the self-test: the name stays inside the key.</summary>
         public bool Fits => Lines.All(l => Look.Wide(l, Look.Least, Look.Strong) <= Size.X - 4);
 
@@ -501,7 +509,7 @@ public sealed partial class SetupScreen : Control
             CommanderFace.Draw(this, nation, new Rect2(Size.X - wide - 10, Size.Y - high - 10, wide, high));
             float room = Size.X - wide - 34;
             DrawFlag(this, nation.Flag, new Rect2(14, Size.Y - 58, 70, 44));
-            Look.Plain(this, new Vector2(96, Size.Y - 34), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), 34, room - 86, Look.Title), Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(96, Size.Y - 39), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), 34, room - 86, Look.Title), Menu.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(96, Size.Y - 13), nation.Specialty, Menu.Letters(nation.Specialty, 19, room - 86, Look.Strong), Menu.Gold, font: Look.Strong);
             if (_name != "") Look.Text(this, new Vector2(14, 30), _name, 19, Menu.Ink, font: Look.Strong);
             DrawRect(box, new Color(Look.Brass, 0.8f), false, 2);
