@@ -88,6 +88,18 @@ internal static class SampleRecord
         return [.. matches];
     }
 
+    /// <summary>As if this computer had seen a whole match in which nearly everything came through the air, or on the ground.</summary>
+    public static void Remember(Match match, int player, bool won)
+    {
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        object builder = typeof(Match).GetMethod("BuilderOf", hidden | System.Reflection.BindingFlags.Public)!.Invoke(match, [player])!;
+        void Set(string field, object value) => builder.GetType().GetField(field, hidden)!.SetValue(builder, value);
+        Set("_about", 1 - player);
+        Set("_met", 16000);
+        Set("_flew", won ? 9500 : 0);
+        Set("_atDoor", won ? new[] { 0, 1500, 0, 9000 } : [0, 9000, 0, 0]);
+    }
+
     /// <summary>What a witness could have seen in such a match. A generator of its own, so that the matches stay the same.</summary>
     private static PlayedDeeds Deeds(Random chance, bool bases, bool won) => new()
     {

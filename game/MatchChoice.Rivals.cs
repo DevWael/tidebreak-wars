@@ -10,9 +10,10 @@ public static partial class MatchChoice
     public static BotLevel RivalLevel => _rivalLevel ?? Level;
     public static void SetRivalLevel(BotLevel level) { _rivalLevel = level; Save(); }
 
-    public static MatchSetup Rival(RivalMatch match, ulong seed)
+    /// <param name="own">Another country and level than those that are chosen: for a match that is played again.</param>
+    public static MatchSetup Rival(RivalMatch match, ulong seed, string? own = null, BotLevel? level = null)
     {
-        MatchSetup setup = match.Setup(seed, Country, RivalLevel);
+        MatchSetup setup = match.Setup(seed, own ?? Country, level ?? RivalLevel);
         setup.Players[0] = setup.Players[0] with { Colour = Colour };
         setup.Players[1] = setup.Players[1] with { Colour = Colour == 1 ? 0 : 1 };
         return Near(setup);
