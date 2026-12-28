@@ -14,8 +14,8 @@ one() {
 }
 port=${PORT:-47931}
 one Nour "host:$port" egypt "$@" &
-one Sami "join:127.0.0.1:$port" france "$@" &
-[ "${PEOPLE:-2}" -gt 2 ] && one Lena "join:127.0.0.1:$port" germany "$@" &
-[ "${PEOPLE:-2}" -gt 3 ] && one Mei "join:127.0.0.1:$port" china "$@" &
+one Sami "join:127.0.0.1:$port" germany "$@" &
+[ "${PEOPLE:-2}" -gt 2 ] && one Lena "join:127.0.0.1:$port" iran "$@" &
+[ "${PEOPLE:-2}" -gt 3 ] && one Mei "join:127.0.0.1:$port" russia "$@" &
 wait
 grep -hE "WAR SHOW|ERROR|WARN|Exception|   at " "$folder"/log-*.txt | sort | uniq -c | head -60
