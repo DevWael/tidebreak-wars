@@ -198,6 +198,18 @@ public sealed class WarTests
     }
 
     [Fact]
+    public void An_enemy_brings_at_least_half_of_what_the_player_does()
+    {
+        for (ulong seed = 0; seed < 40; seed++)
+            Play(seed, _ => true, look: war =>
+            {
+                Aid[] own = war.AidsOf(0, war.Fight!.Region), enemy = war.EnemyAids(war.Fight);
+                Assert.True(enemy.Length >= own.Length / 2, $"{own.Length} against {enemy.Length}");
+                Assert.All(enemy.GroupBy(a => a), kind => Assert.InRange(kind.Count(), 1, Match.MostAids));
+            });
+    }
+
+    [Fact]
     public void A_lost_attack_costs_nothing_and_a_won_defence_takes_the_region_it_came_from()
     {
         int target = Regions[0].Beside[0];

@@ -175,7 +175,8 @@ public sealed partial class CoastScreen
         have.Add(aid);
         if (before >= Match.MostAids) return $"{T("Money")} +{Match.AidLeft:N0}"; // no text
         Union union = Country.Find(_war.Powers[War.Player].Country)!.Union;
-        int more = aid switch { Aid.Money => Match.AidMoney(before + 1) - Match.AidMoney(before), Aid.Tanks => Match.AidTanks(before + 1) - Match.AidTanks(before), Aid.Aircraft => Match.AidAircraft(before + 1, union) - Match.AidAircraft(before, union), _ => 0 };
+        int more = aid switch { Aid.Money => Match.AidMoney(before + 1) - Match.AidMoney(before), Aid.Tanks => Match.AidTanks(before + 1) - Match.AidTanks(before) + (before == 0 ? 1 : 0), // the first one comes with a light vehicle
+            Aid.Aircraft => Match.AidAircraft(before + 1, union) - Match.AidAircraft(before, union), _ => 0 };
         return more == 0 ? NameOf(aid) : $"{NameOf(aid)} +{more:N0}"; // no text
     }
 

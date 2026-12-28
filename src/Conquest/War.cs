@@ -118,7 +118,7 @@ public sealed partial class War
         return [.. falls];
     }
 
-    /// <summary>What a side brings into a fight. The player has all that his regions give; an enemy only what is near, and more in his capital.</summary>
+    /// <summary>What a side brings into a fight. The player has all that his regions give; an enemy what is near, more in his capital, and at least half as much as the player.</summary>
     public Aid[] AidsOf(int power, int region)
     {
         IEnumerable<Aid> all = power == Player ? Regions.Where(r => Posts[r.Number].Owner == Player).Select(r => r.Aid)
@@ -126,7 +126,14 @@ public sealed partial class War
         if (power != Player && Holds(power) == 1) all = all.Concat(Powers.Count(p => p.Fell > 0) switch { 0 => Guard[..2], 1 => Guard[..4], _ => Guard });
         // Nobody plays worse than Easy. Who loses there too gets help, and his enemy comes with less.
         if (Skill < 0) all = power == Player ? all.Concat([Aid.Tanks, Aid.Money, Aid.Walls]) : all.Take(1);
-        return [.. all.Order()];
+        List<Aid> brings = [.. all];
+        // The larger the player is, the more the others gather against him: at least half of what he brings. Otherwise the last matches would be won before they begin.
+        if (power != Player && Skill >= 0)
+        {
+            int half = Enum.GetValues<Aid>().Sum(aid => Math.Min(Match.MostAids, Regions.Count(r => Posts[r.Number].Owner == Player && r.Aid == aid))) / 2;
+            for (int n = 0; brings.Count < half && n < 3 * Guard.Length; n++) if (brings.Count(a => a == Guard[n % Guard.Length]) < Match.MostAids) brings.Add(Guard[n % Guard.Length]);
+        }
+        return [.. brings.Order()];
     }
 
     // What a capital has besides: the later one comes to it, the more.

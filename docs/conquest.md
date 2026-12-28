@@ -27,7 +27,7 @@ Everything comes from one seed. The same seed and the same results give the same
 | | First region | Second | Third |
 |---|---|---|---|
 | **Money** | 2,000 | 1,500 more | 1,000 more |
-| **Tanks** | 2 | 1 more | 1 more |
+| **Tanks** | A tank and a light vehicle | 1 tank more | 1 tank more |
 | **Aircraft** | An airfield with a fighter. Soviet Union: a drone | A bomber. Soviet Union: a fighter | Two drones. Soviet Union: a bomber |
 | **Warship** | A warship | Another vessel | A warship |
 | **Walls and turrets** | Two turrets and a wall with a gate | An anti-air turret | One more turret and wall |
@@ -35,7 +35,26 @@ Everything comes from one seed. The same seed and the same results give the same
 
 From the fourth of a kind on each gives 500 money. Buildings from a region need no power at the start.
 
-The player has the gifts of all his regions. An enemy has those of the region he fights from and of its neighbours that are his. A sign on the map and in the panel shows each one, and there are three regions of each kind.
+The player has the gifts of all his regions. An enemy has those of the region he fights from and of its neighbours that are his, and never less than half as many as the player: with three of each against nothing a match is won before it begins (100% of 20). A sign on the map and in the panel shows each one, and there are three regions of each kind.
+
+## Measured
+
+**Length of a war** (`wars 60`, no matches, chance of winning from level and gifts): an even player needs 12 to 14 matches in the middle, a stronger one 10 to 11, a weaker one 15 to 16, and 23 when he began on Easy. There 2 of 60 were not over after 60 rounds. All others came to an end.
+
+**One gift against none** (`aids`, Medium against Medium, neighbours, sides swapped):
+
+| Ship | Money | Walls | Sight | Aircraft | Tanks | One of each | Three of each |
+|---|---|---|---|---|---|---|---|
+| 62% of 140 | 66% of 74 | 54% of 73 | 57% of 100 | 56% of 60 | 71% of 40 | 95% of 20 | 100% of 20 |
+
+- Tanks are above the 55 to 65% that were wanted. With two full tanks it was 79%.
+- Only aircraft were measured on the last code, the others on earlier builds.
+- The unions differ: the first aircraft won 16 of 36 for NATO and 16 of 21 for the Soviet Union.
+- Only Medium, one against one, was measured. The other levels were checked for building on as usual.
+- A match without gifts has the same fingerprint as before (nine matches).
+- A tick with eight computers: 0.56 ms without gifts, 1.11 ms with three of each for all (489 instead of 321 units and buildings).
+
+**Computers with gifts** hold their attacks back for five minutes if they got tanks, aircraft or ships. A person can still come early.
 
 ## Decisions
 
