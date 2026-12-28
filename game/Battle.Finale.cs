@@ -127,17 +127,22 @@ public partial class Battle
     private Vector3 BesideRuin(Vector3 fell, float reach, Vector3? by)
     {
         float round = by is { } victor && victor.DistanceTo(fell) > 3 ? Mathf.Atan2(victor.X - fell.X, victor.Z - fell.Z) : 0;
+        (Vector3 Place, float Half)[] rubble = Rubble(null, 0);
         foreach (float far in (float[])[reach + 6, reach + 10, reach + 15, reach + 24, reach + 36, reach + 50, reach + 66])
             foreach (float turn in (float[])[0.5f, -0.5f, 1, -1, 1.6f, -1.6f, 2.4f, -2.4f, 3.1f])
             {
                 Vector3 at = fell + new Vector3(Mathf.Sin(round + turn), 0, Mathf.Cos(round + turn)) * far;
                 at.Y = HeightAt(at.X, at.Z);
                 if (at.Y < WaterLevel + 0.3f || Math.Abs(HeightAt(at.X + 3, at.Z) - HeightAt(at.X - 3, at.Z)) > 1.6f || Math.Abs(HeightAt(at.X, at.Z + 3) - HeightAt(at.X, at.Z - 3)) > 1.6f) continue;
+                if (rubble.Any(r => r.Place != fell && new Vector2(r.Place.X - at.X, r.Place.Z - at.Z).Length() < r.Half + 4)) continue; // a flag never stands on what burns
                 if (Enumerable.Range(0, Now.Count).Any(i => Now.Alive[i] && Now.Kind[i] != Mover.Air && Now.Place[i].DistanceTo(at) < 4 + Match.World.Types[Now.Type[i]].Reach / 1000f)) continue;
                 return at;
             }
         return fell;
     }
+
+    /// <summary>What lies around of buildings that fell not long ago.</summary>
+    private (Vector3 Place, float Half)[] Rubble(Vector3? last, float reach) => [.. _ruins.Select(r => (r.Item2, (float)Math.Max(r.Item1.Wide, r.Item1.Deep))), .. last is { } place ? ((Vector3, float)[])[(place, reach)] : []];
 
     /// <summary>Looks for the places of the camera, beside the drawing. Until it has them the time slows down where the player looks.</summary>
     private void Prepare(Finale end)
@@ -151,6 +156,7 @@ public partial class Battle
         var buildings = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed).Select(i => (Now.Place[i], (float)Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep), Now.Place[i].Y + FilmSet.HeightOf(Match.World.Types[Now.Type[i]]))).ToArray();
         float level = WaterLevel;
         Parading? ring = end.Ring;
+        (Vector3, float)[] rubble = Rubble(end.Falls ? end.Fell : null, end.Reach);
         Vector3[] air = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Air && !Now.Landed[i]).Select(i => Now.Place[i] + end.Drift[i] * 0.7f)];
         // Behind the flag is the army, or the base that was held.
         Vector3[] crowd = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] == Mover.Fixed == end.Dawns && Now.Within[i] < 0).Select(i => Now.Place[i])];
@@ -159,7 +165,7 @@ public partial class Battle
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }
             FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By, air) : null;
-            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
+            FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd, rubble) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
         });
