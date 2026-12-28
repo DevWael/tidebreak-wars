@@ -71,6 +71,7 @@ public partial class Main
     {
         _music.Set(Music.Mood.Silent);
         _film = new FilmShow(work) { Steps = FilmSteps };
+        var (player, persons) = (Battle.Player, Sides.Persons);
         _film.Staged += (state, projector) =>
         {
             _jumping = true; // the film stays when its battle goes
@@ -78,6 +79,7 @@ public partial class Main
             {
                 if (_battle?.Replay is null || _battle.Replay == work.Show) _battle?.LeaveGround(work.Show); // also that of the match that is just over
                 EndBattle();
+                Battle.Player = (byte)work.Show.Head.Me;
                 Begin(new Battle(state, replay: work.Show, projector: projector));
                 AddChild(_battle);
             }
@@ -88,7 +90,10 @@ public partial class Main
         _film.Over += () =>
         {
             AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex("Effects"), Mathf.LinearToDb(Math.Max(0.001f, Settings.Volume(2)))); // no text
+            _staysTogether = Friends != null; // the others may still want one more match with him
             EndBattle();
+            _staysTogether = false;
+            (Battle.Player, Sides.Persons) = (player, persons); // the result is shown again
             _film?.QueueFree();
             _film = null; // after the battle, so that the film can be seen once more without work
             _music.Set(Music.Mood.Menu);

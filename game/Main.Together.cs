@@ -1,0 +1,130 @@
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using TidebreakWars.Together;
+using Now = TidebreakWars.Together.Stage;
+
+namespace TidebreakWars.Game;
+
+// A match together, from the moment when the host presses START until everybody sits at the table again. docs/together.md
+public partial class Main
+{
+    /// <summary>The match together that runs, or null.</summary>
+    internal Session? Friends { get; private set; }
+    private bool _staysTogether;    // the battle goes, but the others are still there
+
+    /// <summary>The table is ready and everybody builds the world of the match.</summary>
+    private void RunTogether(Session session) { Friends = session; session.Breathe(); }
+
+    /// <summary>For pictures and tests: the way that START goes, without the table.</summary>
+    internal void RunForPictures(Session session) => RunTogether(session);
+    internal Battle? BattleTogether => _loading ? null : _battle;
+
+    private void LeaveTogether()
+    {
+        Friends?.Dispose();
+        Friends = null;
+    }
+
+    private void LookTogether()
+    {
+        if (Friends is not { } session) return;
+        session.Look();
+        if (Filming) return; // what has happened meanwhile he sees after his film
+        if (session.Stage == Now.Refused)
+        {
+            Refusal why = session.Refusal;
+            if (_loading) return; // when the world stands
+            ShowHome();
+            ShowTogether(why);
+            return;
+        }
+        if (_loading) return;
+        if (session.TakeArrival() is { } arrival) { BuildTogether(session, arrival); return; }
+        if (session.Stage == Now.Table) { SitDownAgain(session); return; }
+        while (session.NextNews() is { } news) if (_battle != null && Hud != null) Hud.Part<FriendsPanel>().Add(news);
+    }
+
+    private async void BuildTogether(Session session, Arrival arrival)
+    {
+        _loading = _staysTogether = true;
+        Battle? before = _battle;
+        try
+        {
+            if (arrival.Repairs && before != null) WriteReport(session, arrival, before.Kept);
+            Sides.Persons = session.Persons.ToDictionary(p => p.Player, p => p.Name);
+            var names = Sides.Persons;
+            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
+            if (!IsInstanceValid(this) || !IsInsideTree() || Friends != session) return;
+            if (before != null && arrival.Repairs && _battle != null) _battle.LookAs(before);
+            session.Loaded();
+        }
+        catch (Exception problem)
+        {
+            GD.PushError($"The match together cannot be shown: {problem}");
+            _loading = false;
+            if (IsInstanceValid(this) && IsInsideTree()) { _staysTogether = false; ShowHome(); ShowTogether(Refusal.NoAnswer); }
+        }
+        finally { _staysTogether = false; }
+    }
+
+    /// <summary>For pictures and tests: computers lead the armies of the persons, on every machine alike.</summary>
+    internal static bool Robots { get; set; }
+
+    private static MatchState Fresh(MatchSetup setup)
+    {
+        MatchState state = MatchState.Begin(new Match(setup));
+        for (int p = 0; Robots && p < setup.Players.Length; p++) state.Match.StandIn((byte)p, BotLevel.Hard);
+        return state;
+    }
+
+    private void SitDownAgain(Session session)
+    {
+        Replays.Keep(_battle);
+        _staysTogether = true;
+        EndBattle();
+        _staysTogether = false;
+        Friends = null; // it belongs to the table again
+        ShowTable(session);
+    }
+
+    // It counts in no record and wins no medal: only the replay and the film stay.
+    private void ShowResultTogether(Battle battle, string facts)
+    {
+        battle.Together!.IsOver();
+        ShowIt();
+
+        void ShowIt()
+        {
+            var result = new ResultScreen(battle, [], []);
+            if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
+            result.Again += () => Friends?.Again();
+            result.Home += ShowHome;
+            result.Notes += () =>
+            {
+                var notes = new NotesScreen(facts, _matches);
+                notes.Closed += ShowIt;
+                Show(notes, ShowIt);
+            };
+            Show(result);
+        }
+    }
+
+    /// <summary>For us: what was not the same on two computers. No names and no addresses.</summary>
+    private static void WriteReport(Session session, Arrival arrival, (int Tick, byte[] State)? own)
+    {
+        string way = "unknown"; // no text
+        try
+        {
+            if (own is { } mine && mine.Tick == arrival.Tick) way = MatchState.Difference(MatchState.Load(mine.State).Match, MatchState.Load(arrival.State!).Match) ?? "nothing";
+        }
+        catch (BrokenSaveException problem) { way = problem.Message; }
+        using var file = Godot.FileAccess.Open("user://together-report.txt", Godot.FileAccess.ModeFlags.Write);
+        if (file == null) return;
+        MatchSetup setup = arrival.Setup;
+        file.StoreLine($"version {Version}, rules {Pack.Rules:x16}, {OS.GetName()} {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}"); // no text
+        file.StoreLine($"map {setup.Map}, seed {setup.Seed}, players {string.Join(" ", setup.Players.Select(p => $"{p.Side}:{p.Country}:{p.Computer?.ToString() ?? "person"}"))}"); // no text
+        file.StoreLine($"tick {arrival.Tick}, player {arrival.Player}, not the same (mine and that of the host): {way}"); // no text
+        GD.PushWarning($"Two computers did not agree at tick {arrival.Tick}: {way}");
+    }
+}
