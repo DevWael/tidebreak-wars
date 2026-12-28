@@ -10,6 +10,7 @@ using TidebreakWars.TogetherTest;
 //   join --at=127.0.0.1:47816 [...]
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
+//   ... --mission=nine4two --level=Hard [--turned]     a mission for two
 string Text(string name, string usual) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
 int Number(string name, int usual) => int.Parse(Text(name, $"{usual}"));
 int people = Number("people", 2), computers = Number("computers", 2), minutes = Number("minutes", 30), speed = Number("speed", 16);
@@ -17,6 +18,7 @@ int[] sky = [.. Text("weather", "0,0,0,0").Split(',').Select(int.Parse)];
 Villages.Hour = Enum.Parse<DayChoice>(Text("hour", "Day"), true);
 Villages.Sky = Enum.Parse<WeatherChoice>(Text("sky", "Sometimes"), true); // the weather of the match, not of the network
 Villages.Waves = Text("waves", "") is { Length: > 0 } level ? Enum.Parse<BotLevel>(level, true) : null;
+Villages.Story = Text("mission", "") is { Length: > 0 } mission ? new StorySide(mission, Enum.Parse<BotLevel>(Text("level", "Medium"), true), args.Contains("--turned")) : null;
 Villages.Hurry = args.Contains("--hurry");
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);
 int until = minutes * 60 * Tide.TicksPerSecond;

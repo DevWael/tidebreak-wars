@@ -91,8 +91,11 @@ internal sealed class Referee
 
     // --- What the host may do at the table ---
 
-    public void SetFrame(MatchSetup frame, WaveSide? waves = null)
+    private Chair[]? _before; // what everybody had chosen before the mission: there each has the country of the story
+
+    public void SetFrame(MatchSetup frame, WaveSide? waves = null, StorySide? story = null)
     {
+        if (story != null && _members.Count > 2) return; // nobody is sent away by it
         if (frame.Survival) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
@@ -105,20 +108,26 @@ internal sealed class Referee
             foreach (Member member in _members.Where(m => m.Chair >= room).ToArray()) SendAway(member, Refusal.Full);
         }
         else if (chairs.Length < room) chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
-        bool other = Table.Frame.Map != frame.Map;
+        bool other = Table.Frame.Map != frame.Map, ends = Table.Story != null && story == null;
+        if (story != null) _before ??= [.. chairs];
+        for (int n = 0; n < chairs.Length; n++)
+            if (story != null) chairs[n] = story.Dress(n, chairs[n]);
+            else if (ends && n < 2) chairs[n] = chairs[n] with { Country = _before?[n].Country ?? Together.Table.Any, Colour = _before?[n].Colour ?? -1 };
+        if (story == null) _before = null;
         // The host is always ready: else he could not start any more after a change.
         for (int n = 0; n < chairs.Length; n++)
-            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = waves != null ? 0 : Table.Waves != null ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
-        Table = new Table(frame with { Players = [], Shared = false }, chairs, waves);
+            chairs[n] = chairs[n] with { Ready = n == 0 && chairs[n].Kind == ChairKind.Person, Team = waves != null || story != null ? 0 : Table.Waves != null || ends ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
+        Table = new Table(frame with { Players = [], Shared = false }, chairs, waves, story);
         TellTable();
     }
 
-    internal static int RoomOf(MatchSetup frame) => MapFile.PlacesOf(frame.Map) is var starts && frame.Survival ? Math.Min(Together.Table.MostDefenders, Math.Max(2, starts - 1)) : starts == 2 ? 4 : starts;
+    internal static int RoomOf(MatchSetup frame) => frame.Mission != null ? 2 : MapFile.PlacesOf(frame.Map) is var starts && frame.Survival ? Math.Min(Together.Table.MostDefenders, Math.Max(2, starts - 1)) : starts == 2 ? 4 : starts;
 
     /// <summary>The host changes a place: his own, that of a computer, or an open one. A place with a person he can only close, and then the person has to go; he can also put him into a team.</summary>
     public void SetChair(int n, Chair chair)
     {
         if ((uint)n >= (uint)Table.Chairs.Length) return;
+        if (Table.Story is { } story) { if (Table.Chairs[n].Kind != ChairKind.Person || chair.Kind == ChairKind.Person) return; chair = story.Dress(n, new Chair(ChairKind.Open, 0)); }
         Chair old = Table.Chairs[n];
         if (old.Kind == ChairKind.Person)
         {
@@ -266,6 +275,8 @@ internal sealed class Referee
         name = Apart(name);
         _members.Add(new Member { Name = name, Print = print, Pipe = pipe, Chair = chair });
         Table.Chairs[chair] = new Chair(ChairKind.Person, Table.Chairs[chair].Team, chair == 0 ? Table.Chairs[0].Country : Country.Find(country)?.Id ?? Together.Table.Any, chair == 0 ? Table.Chairs[0].Colour : -1, chair == 0 ? Table.Chairs[0].Start : -1, Name: name, Ready: chair == 0);
+        if (_before != null && chair < _before.Length) _before[chair] = Table.Chairs[chair]; // his own country comes back when the host leaves the mission
+        if (Table.Story is { } story) Table.Chairs[chair] = story.Dress(chair, Table.Chairs[chair]);
         TellTable();
 
         void Refuse(Refusal why) => pipe.Send(new Parcel(Word.No).Byte((byte)why));
@@ -282,7 +293,7 @@ internal sealed class Referee
     private void Stand(Member member)
     {
         _members.Remove(member);
-        Table.Chairs[member.Chair] = new Chair(ChairKind.Open, Table.Chairs[member.Chair].Team);
+        Table.Chairs[member.Chair] = Table.Story is { } story ? story.Dress(member.Chair, new Chair(ChairKind.Open, 0)) : new Chair(ChairKind.Open, Table.Chairs[member.Chair].Team);
         TellTable();
     }
 
@@ -293,6 +304,7 @@ internal sealed class Referee
         {
             case Word.Wish when Setup == null:
                 Chair wish = Post.ReadChair(ref from), own = Table.Chairs[member.Chair];
+                if (Table.Story != null) { Take(member.Chair, own with { Ready = member.Chair == 0 || wish.Ready }); break; }
                 Take(member.Chair, own with { Country = wish.Country, Colour = wish.Colour, Start = wish.Start, Team = wish.Team, Ready = member.Chair == 0 || wish.Ready });
                 break;
             case Word.Land when Setup == null:
@@ -610,6 +622,12 @@ internal sealed class Referee
             // The waves of survival are the last player and have no chair.
             chairs = [.. (Setup.Survival ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
             foreach (Member member in _members) member.Chair = member.Player;
+            if (Setup.Mission is { } played) // only the two persons have a chair
+            {
+                int friend = MissionPlan.Find(played)!.Friend;
+                chairs = [chairs[0], chairs[friend]];
+                foreach (Member member in _members) member.Chair = member.Player == 0 ? 0 : 1;
+            }
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, RoomOf(Setup) - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
         }
         // The first chair is that of the host.
@@ -617,8 +635,10 @@ internal sealed class Referee
         for (int n = 0; n < chairs.Length; n++)
             if (here.FirstOrDefault(m => m.Chair == n) is { } member) chairs[n] = chairs[n] with { Kind = ChairKind.Person, Name = member.Name, Ready = n == 0 };
             else if (chairs[n].Kind == ChairKind.Person) chairs[n] = new Chair(ChairKind.Open, chairs[n].Team);
+        StorySide? story = Setup.Mission is not { } mission ? null : new StorySide(mission, Setup.Players.First(p => p.Side != 0).Computer ?? BotLevel.Medium, here[0].Player != 0);
+        if (story != null) for (int n = 0; n < chairs.Length; n++) chairs[n] = story.Dress(n, chairs[n]);
         WaveSide? waves = !Setup.Survival ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
-        Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves);
+        Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves, story);
         _members.RemoveAll(m => !here.Contains(m));
         foreach (Member member in _members)
         {
