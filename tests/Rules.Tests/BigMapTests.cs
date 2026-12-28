@@ -271,4 +271,38 @@ public class BigMapTests(ITestOutputHelper output)
             }
         }
     }
+
+    /// <summary>Found by the hunt: match 1000. A tank in a jam was pushed over a corner between two cliffs, onto a ledge without a way, and stood there for good.</summary>
+    [Fact]
+    public void Nobody_is_pushed_to_where_no_way_leads()
+    {
+        var map = new Map("Salt Coast");
+        var world = new World(3, 200, WorldSettings.WithBases, map: map);
+        int tank = world.Types.Find("halberd"), tried = 0;
+        List<(int Unit, int Ground)> all = [];
+        for (int cell = 0; cell < map.Cells && tried < 60; cell++)
+        {
+            int x = cell % map.Width, ground = map.Region(Mover.Land, cell);
+            if (x < 20 || x > map.Wide - 20 || cell < 20 * map.Width || cell >= map.Cells - 20 * map.Width || ground == 0 || !map.NeverCloses(Mover.Land, cell) || map.StepsFrom(Mover.Land, cell) == 0) continue;
+            foreach ((int dx, int dy) in new[] { (1, 1), (-1, 1), (1, -1), (-1, -1) })
+            {
+                int ledge = cell + dy * map.Width + dx;
+                if (map.Region(Mover.Land, ledge) == ground || !map.EverOpen(Mover.Land, ledge) || !map.CanStep(Mover.Land, cell, ledge)) continue;
+                // One stands right at the corner, and the other one pushes.
+                int one = world.Add(tank, 0, cell), other = world.Add(tank, 0, cell);
+                (world.X[one], world.Y[one]) = (map.CentreX(cell) + dx * 950, map.CentreY(cell) + dy * 950);
+                (world.X[other], world.Y[other]) = (map.CentreX(cell) - dx * 900, map.CentreY(cell) - dy * 900);
+                all.Add((one, ground));
+                tried++;
+                cell += 40;
+                break;
+            }
+        }
+        Assert.True(tried > 20, $"only {tried} such corners");
+        for (int t = 0; t < 40; t++)
+        {
+            world.Step();
+            foreach ((int unit, int ground) in all) Assert.Equal(ground, map.Region(Mover.Land, map.CellAt(world.X[unit], world.Y[unit])));
+        }
+    }
 }
