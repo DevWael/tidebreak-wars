@@ -64,7 +64,6 @@ foreach (MethodDefinition method in module.GetTypes().SelectMany(t => t.Methods)
         foreach (Instruction line in lines.Skip(1)) { il.InsertAfter(at, line); at = line; }
         calls++;
     }
-    body.InitLocals = true;
     body.OptimizeMacros();
 }
 var written = new MemoryStream();
@@ -91,7 +90,9 @@ static bool IsObject(TypeReference type)
 {
     if (type is ArrayType { ElementType: var part }) return part.FullName is "Godot.Variant" or "Godot.Callable" || IsObject(part);
     if (type.IsByReference || type.IsPointer || type.IsValueType || type.IsGenericParameter || type.IsFunctionPointer || type.MetadataType == MetadataType.String) return false;
-    return type.Resolve() is { IsValueType: false };
+    // A node lives until somebody frees it, whoever forgets it in C#: its wrapper is held by the library of the engine for so long. Most calls are of nodes.
+    for (TypeDefinition? one = type.Resolve(); one != null; one = one.BaseType?.Resolve()) if (one.IsValueType || one.FullName == "Godot.Node") return false;
+    return type.Resolve() != null;
 }
 
 // T of a generic call, as it is here.
