@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Six styles, and none is a copy of a real place:
+Builds the pieces of the fortresses on the big maps, into game/assets/scenery. Seven styles, and none is a copy of a real place:
 
     north-      a cold coast: low sloped walls of grey stone with turf on top, angular bastions, a white round citadel with a copper roof
     delta-      the walled city of a great river: brick on a stone foot, towers with tiled roofs in tiers, a citadel with a flag tower
     desert-     mud brick: walls and round towers that taper, a big gate, a keep with a courtyard and wind towers
     storm-      a granite coast: a sea battery with arched casemates, and what the old pieces of the Mount do not have
     coral-      a warm sea: the bastions of the north in white lime over coral stone, with green turf and tiled roofs
+    ash-        a volcano: the same bastions in black lava with moss and roofs of rusty iron
     yard-       an old shipyard: the same bastions in brick with dry grass and slate, and a crane, a hull on its slipway and a boat shed
 
     forts.py                                    all models
@@ -1867,18 +1868,53 @@ def yard_shed():
     return m
 
 
+def ash_columns():
+    """Lava that cooled into six-sided columns: a group of them, highest at the back, broken off like steps towards the front."""
+    m, dice = Model("ash-columns", 256, 71), np.random.default_rng(71)
+    def side(s):
+        s.put(s.area(-1, -1, 99, 99), (70, 66, 64), 1.0)
+        for x in np.arange(0.0, s.w, 0.92):                             # one column after the other, with cracks across
+            s.put(s.area(x, -1, x + 0.10, 99), (30, 28, 28), 0.9), s.put(s.area(x + 0.12, -1, x + 0.36, 99), (104, 98, 92), 0.55)
+            for y in np.arange(dice.uniform(0.3, 1.2), s.h, 1.7):
+                s.put(s.area(x, y, x + 0.92, y + 0.07), (38, 36, 35), 0.8)
+        s.put(s.area(-1, -1, 99, 0.35), (112, 116, 58), 0.55)
+    def top(s):
+        s.put(s.area(-1, -1, 99, 99), (84, 79, 75), 1.0), s.put(s.area(-1, 0.9, 99, 99), (100, 96, 72), 0.4)
+    m.skin("side", 5.6, 12.0, side, 0.9), m.skin("top", 2.0, 2.0, top, 0.9)
+    size = 0.96
+    for row in range(-3, 4):
+        for n in range(-5, 6):
+            x, z = (n + 0.5 * (row % 2)) * size * np.sqrt(3), row * size * 1.5
+            if (x / 8.2) ** 2 + (z / 4.6) ** 2 > dice.uniform(0.75, 1.1):
+                continue
+            high = max(0.4, 8.6 - 1.25 * (row + 3) - 0.075 * (x - 1.5) ** 2 + dice.uniform(-1.3, 1.3))
+            for l, sides in (("01", 6), ("2", 4)):
+                if l == "2" and (n + row) % 2:
+                    continue
+                line = ngon(sides, size * (1.0 if sides == 6 else 1.35)) + (x, z)
+                walls(m, line, line, DEEP, high, "side", l)
+                level(m, line, high, "top", l)
+    for x0, x1, high in ((-6.5, -2.2, 4.2), (-2.2, 3.4, 7.0), (3.4, 7.0, 4.4)):
+        line = [(x0, 2.6), (x1, 2.6), (x1, -4.2), (x0, -4.2)]
+        walls(m, line, line, DEEP, high, "side", "3"), level(m, line, high, "top", "3")
+    return m
+
+
 # ---------------------------------------------------------------- the pieces of the north in other paint
 
 # wood: what was red wood, when it is not a roof; then glass stays glass, because the game lights at night what is dark and bluish on a wall.
+# glass: the pieces with windows, where "wood" is not given.
 # wall: the light parts of stone. bare: its dark parts, and how much. grass: the turf. tile: roofs of copper and red wood.
-LIME = dict(wall=(0.93, 0.89, 0.79), low=0.30, bare=(0.60, 0.50, 0.37), much=0.45, grass=(0.44, 0.53, 0.26), tile=(0.70, 0.38, 0.25))
+LIME = dict(glass=("barracks", "citadel", "gate"), wall=(0.93, 0.89, 0.79), low=0.30, bare=(0.60, 0.50, 0.37), much=0.45, grass=(0.44, 0.53, 0.26), tile=(0.70, 0.38, 0.25))
 BRICKS = dict(wall=(0.50, 0.29, 0.215), low=0.20, bare=(0.36, 0.24, 0.20), much=0.60, grass=(0.54, 0.43, 0.24), tile=(0.30, 0.33, 0.36), wood=(0.33, 0.26, 0.22))
+
+ASH = dict(wall=(0.36, 0.33, 0.30), low=0.16, bare=(0.24, 0.21, 0.19), much=0.60, grass=(0.45, 0.53, 0.18), tile=(0.50, 0.21, 0.13), wood=(0.52, 0.42, 0.30))
 
 
 def dyed(name, old, look=LIME):
     """
     The same piece of the north elsewhere. Only the painting changes. LIME, for a warm sea: grey stone becomes lime wash that peels off coral
-    stone, the turf is green, and copper and red wood become fired tiles. BRICKS, for the old shipyard: brick, dry grass and slate.
+    stone, the turf is green, and copper and red wood become fired tiles. BRICKS, for the old shipyard: brick, dry grass and slate. ASH, for a volcano: black lava stone, bright moss and rusty iron roofs.
     """
     def make():
         m = (old() if callable(old) else old)
@@ -1905,7 +1941,7 @@ def dyed(name, old, look=LIME):
                 fired = np.maximum(copper, fired * (fired > 0.99))
                 out = out * (1 - timber) + np.array(look["wood"]) * (0.45 + 1.05 * light)[..., None] * timber
             out = out * (1 - fired) + tile * fired
-            if "wood" in look:                                              # the same test as in scenery.gdshader
+            if "wood" in look or name.endswith(look.get("glass", ("-",))):  # the same test as in scenery.gdshader
                 q = c ** 2.2
                 pane = ((q[..., 2] / np.maximum(q[..., 0], 0.004) > 0.84) & (q @ [0.3, 0.6, 0.1] < 0.20) & (q @ [0.3, 0.6, 0.1] > 0.016) & (strong < 0.4))[..., None] & (fired < 0.5)
                 there = np.zeros(pane.shape, bool)
@@ -1925,7 +1961,7 @@ def painted(style, look):
     return out | {f"{style}-{f.__name__}": dyed(f"{style}-{f.__name__}", lambda f=f: f("north"), look) for f in (post, drum, bank, ruin, fall)}
 
 
-MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | painted("coral", LIME) | painted("yard", BRICKS) | {"yard-crane": yard_crane, "yard-hull": yard_hull, "yard-shed": yard_shed}
+MODELS |= {f"{style}-{f.__name__}": (lambda f=f, style=style: f(style)) for style in ("north", "delta", "desert", "storm") for f in (post, drum, bank, ruin, fall)} | painted("coral", LIME) | painted("yard", BRICKS) | painted("ash", ASH) | {"ash-columns": ash_columns, "yard-crane": yard_crane, "yard-hull": yard_hull, "yard-shed": yard_shed}
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

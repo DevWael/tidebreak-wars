@@ -45,6 +45,7 @@ public sealed partial class NightView : Node3D
     public NightView(Terrain terrain, DayClock clock)
     {
         (_terrain, _clock) = (terrain, clock);
+        terrain.OwnLight = true;
         _lamps = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform2D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2) }, InstanceCount = MostLamps, VisibleInstanceCount = 0 };
         AddChild(_picture = new SubViewport { Size = new Vector2I(16, 16), Disable3D = true, UseHdr2D = true, TransparentBg = false, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, RenderTargetClearMode = SubViewport.ClearMode.Always, GuiDisableInput = true });
         _picture.AddChild(new ColorRect { Color = Colors.Black, Position = new Vector2(-20000, -20000), Size = new Vector2(60000, 60000) });
@@ -57,6 +58,8 @@ public sealed partial class NightView : Node3D
 
     // After a jump in a replay the new battle comes before the old one goes.
     private static NightView? _shown;
+    /// <summary>A match has the lamps now: whoever else had them leaves them alone.</summary>
+    public static bool Any => _shown != null;
 
     public override void _EnterTree()
     {

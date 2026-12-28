@@ -2,7 +2,7 @@
 """Finds faces that are the wrong way round: the game does not draw them, so there is a hole. It looks at the finished models from
 seven sides, on the levels 0 and 2, and prints for how many of a hundred looks the first thing that is met turns its back.
 
-    /opt/blender/bin/python tools/blender/inside_out.py [NAME ...]      without names: all of UnitModels._fleet
+    /opt/blender/bin/python tools/blender/inside_out.py [NAME ...]      units or buildings; without names: all of UnitModels._fleet
 
 Up to 4 or so is normal: one looks under a wing or through a net."""
 import json
@@ -64,4 +64,4 @@ def turned(faces, way, steps=56):
 
 names = sys.argv[1:] or re.findall(r'"([a-z-]+)"', re.search(r"_fleet = (\[.*\])", (GAME / "UnitModels.cs").read_text())[1])
 for name in names:
-    print(f"{name:16}", "  |".join("".join(f"{turned(faces, way):4.0f}" for way in LOOKS) for level, faces in levels(GAME / f"assets/units/{name}.glb") if level in ("level0", "level2")), flush=True)
+    print(f"{name:16}", "  |".join("".join(f"{turned(faces, way):4.0f}" for way in LOOKS) for level, faces in levels(next(GAME.glob(f"assets/*s/{name}.glb"))) if level in ("level0", "level2")), flush=True)

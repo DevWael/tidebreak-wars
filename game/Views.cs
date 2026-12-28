@@ -30,7 +30,7 @@ public partial class Views(Main main, string folder, string wanted) : Node
 
     public override void _Process(double delta)
     {
-        if (_showTimes) GD.Print($"{Time.GetTicksMsec()} ms, frame {Engine.GetProcessFrames()}, triangles {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}, calls {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}");
+        if (_showTimes) GD.Print($"{Time.GetTicksMsec()} ms, frame {Engine.GetProcessFrames()}, triangles {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)}, calls {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}{(_battle?.Life is { } life ? $", life: {life.Crowd.Drawn} in {life.Crowd.Calls} calls with {life.Crowd.Triangles} triangles, {life.Cost:F2} ms{life.Told}" : "")}");
         if (_warm > 0 && --_warm == 0) GetViewport().Disable3D = false;
         if (_wait-- > 0) return;
         if (_next < 0)

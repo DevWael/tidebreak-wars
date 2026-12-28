@@ -40,7 +40,7 @@ public partial class SelfTest
         bool off = battle.Tool == Tool.None;
         await Tap(Key.W, alt: true);
         await Point(At(a));
-        await Until(() => battle.WallLine != null, 60);
+        await Until(() => battle.WallLine is { Pieces: [var only] } && only.Cell == a, 60); // on a busy computer the line of an earlier place of the mouse stays a moment longer
         await Frames(2);
         Check("the button and the key take the tool for walls, and the pointer shows it", byButton && off && battle.Tool == Tool.Wall && Cursors.Now == Cursors.Shape.Wall, $"{byButton} {off} {battle.Tool} {Cursors.Now}");
         Check("one piece lies under the mouse before the button is pressed", battle.WallLine?.Pieces.Length == 1 && battle.Walls.GhostsShown.Arms == 2 && view.Said.Contains("25 · 4 m"), $"{battle.WallLine?.Pieces.Length} {battle.Walls.GhostsShown} {view.Said}");
@@ -62,7 +62,7 @@ public partial class SelfTest
         // ---- The ring is closed, and has a gate ----
 
         await Pull(c, a, release: false);
-        await Until(() => battle.WallLine?.Pieces.Any(p => p.Gate) == true, 60);
+        await Until(() => battle.WallLine is { } ring && ring.Pieces.Length == pieces && ring.Pieces.Any(p => p.Gate), 60);
         await Frames(2);
         int left = pieces - 2;
         Check("the line that closes the ring shows its gate before it is built", battle.WallLine!.Pieces.Count(p => p.Gate) == Wall.GateWide && battle.Walls.GhostsShown.Leaves == Wall.GateWide && view.Said.Contains($"{left * Wall.Price + Wall.GatePrice} · "), $"{battle.WallLine.Pieces.Count(p => p.Gate)} {battle.Walls.GhostsShown} {view.Said}");
@@ -101,7 +101,7 @@ public partial class SelfTest
         battle.Selected.Clear();
         await Tap(Key.W, alt: true);
         await Point(OnWall(plain));
-        await Until(() => battle.GateHere != null, 60);
+        await Until(() => battle.GateHere is { Length: > 0 }, 60);
         await Frames(2);
         Check("over a wall the tool says what a gate costs", battle.GateHere?.Length == Wall.GateWide && view.Said.Contains($"Gate: {Wall.GatePrice}") && battle.HoverWall == plain, $"{battle.GateHere?.Length} {view.Said} {battle.HoverWall} {plain}");
         await Click(OnWall(plain), MouseButton.Left);

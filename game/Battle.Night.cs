@@ -24,6 +24,7 @@ public partial class Battle
         _night?.Free();
         _night = null;
         _terrain.SetHour(0);
+        _terrain.OwnLight = false;
         _weather.Night = Colors.White;
     }
 
@@ -54,7 +55,7 @@ public partial class Battle
             }
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
-                if (house >= 0 && house < _houseFell.Length && _houseFell[house]) continue;
+                if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && _life?.IsDarkAt(place) == true) continue;
                 if (!night.Shows(place, beacon ? 130 : reach) || Fog != null && Fog.FoundAt(place) < 0.6f) continue;
                 if (beacon) Turn(night, place + Vector3.Up * 19, now * 0.55f + place.X, 120, level); else night.Glow(place, reach, Warm * 0.40f);
             }
@@ -82,7 +83,7 @@ public partial class Battle
     {
         if (Now.Unfolded[i] < 1 || Now.Asleep[i]) return;
         float reach = type.Reach / 1000f;
-        if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 20, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
+        if (type.Id == "pharos") { Turn(night, place + Vector3.Up * 17, now * 0.55f, World.TowerReach / 1000f, level); night.Glow(place, 24, Warm * 0.5f); return; }
         night.Glow(place, reach * 1.5f + 8, Warm * 0.46f);
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
         // Its searchlight follows what it aims at, and looks around when there is nothing.

@@ -81,6 +81,8 @@ The fog and the tracks only work on what changes now. That helps small maps too:
 
 Coral Isles loads like the others. On December 27, 2026, on another cloud machine and with everything that came in since, four of the maps were measured with bases, each in a new program: Coral Isles 6.1 to 6.4 s (4 times), Salt Coast 6.1 to 6.2 s (3 times, and 6.9 s in the very first program of the row), Northern Fjords 6.1 s and Great Delta 7.3 s (once each). Of that the rules take 2.0 to 2.1 s, on Great Delta 3.2 s. All are slower than in the table; whether that is the machine or the game was not looked at. With the first pictures it is 19 to 20 s for each, because there is no graphics card.
 
+Ember Island took 5.7 to 6.1 s on December 28, 2026 (3 times), beside Coral Isles 6.2 s and Amber Estuary 6.3 s on the same machine. With eight computers a tick takes 0.81 ms on average, 4.5 ms at 99%, 118 ms at worst.
+
 **What a day of new things cost** (December 27, 2026, without a picture, both versions on one machine, in turns, three times each): Salt Coast took 5.9 s with the version of December 26 and 7.3 s with that of the evening after, Great Delta 7.0 to 7.6 s and 8.6 to 8.9 s. The rest of the difference to the table is the machine. The 1.4 s are spread over the rules, the battle and what is drawn; no single part stands out.
 
 ### From START to the first picture
@@ -166,8 +168,8 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 41 | Put two pictures into the channels of one, or look only where it can be seen |
-| The same for the sea | 32 | 24 | |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 44 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 30 | |
 | Units and buildings | 9 | 5 | |
 | Any other shader | 12 | | |
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
@@ -181,7 +183,52 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 These limits keep things from getting worse. They do not say how many ms something takes; only the speed test on a real computer does. The table with the ms for each part follows from the first report.
 
+**Life in the world** (December 28, 2026, [life.md](life.md)), Storm Coast with bases after 4.5 minutes from the normal height, over two villages: 2,013,530 triangles in 2,026 calls with it and 1,985,618 in 1,954 without it, shadows included. That is 1.4% and 3.7% more. The rules pay nothing. Where nobody is in view it takes 0.13 to 0.22 ms for a picture (Amber Estuary and Great Delta, no graphics card, two at once). The plan of a map takes 1.0 to 2.2 s once, beside the loading (four at once). A model of a living thing may have 1,800 triangles from near and 420 from far; the budget counts them. Not measured on a real graphics card yet. A later look at the same map after 4.2 minutes, without bases, with boats leaving at Flood and a village that hides: 409,977 triangles in 1,892 calls with it and 399,415 in 1,859 without it. In a match with bases of about seven minutes, with nobody in view, it took 0.1 to 0.5 ms. The first picture of a match costs some tens of ms once, for models and places. Not measured on a real graphics card.
+
 Smoke of chimneys only comes while fewer than a third of the 1,400 puffs are in use, so it takes nothing away from a battle.
+
+## The sea and the sky
+
+Counted and measured on December 28, 2026, before and after the work of [sea-sky.md](sea-sky.md). There was no graphics card: the times are those of a software renderer (four processors, 960 x 540, Wadden Sea with bases). They only say how the two versions relate, and nobody has measured this on a Mac yet.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Looks for a point of the ground, every branch taken | 41 | 44 |
+| Looks for a point of the sea, every branch taken | 24 | 30 |
+| A picture at high water, 205 m, much sea | 2.56 s | 2.59 s (+1%) |
+| A picture at high water, 150 m, nearly only sea | 1.87 s | 1.85 s (-1%) |
+| A picture at low water, 205 m, much wet ground | 2.00 s | 2.01 s (0%) |
+| Storm Coast in calm weather, 180 m, half sea | 2.20 s | 2.20 s (0%) |
+| The same in a storm | 2.31 s | 2.34 and 2.44 s (+2% and +6%) |
+| Triangles in those three pictures | 756,000, 445,000, 846,000 | 788,000, 480,000, 829,000 |
+| Drawings in them | 1,599, 1,510, 1,611 | 1,618, 1,525, 1,620 |
+| Working out the swell of a map, beside the loading | | about 0.8 s on Coral Isles and Great Delta, in a Debug build |
+
+"Before" is the version from which this work began, "now" also has what other work brought in on the same day. Each number is the middle of 8 pictures, so 1% more or less says nothing; those of the storm are the middle of 20 and still differ by 4% from run to run. A storm costs 7 to 11% more than calm weather, before it was 5%: the sea looks once more, for the shreds of foam.
+
+- **Saved for it:** the ground under more than 3.3 m of water is not worked out any more. One look finds that out instead of up to 44. The sea is opaque there.
+- **Cheap at a distance:** the small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, torn foam only in a storm. Gulls are only moved near the view.
+- **Layers over each other:** the spray and the rings of those who wade are small pieces, each group one drawing (the spray one for each 256 m). Pieces of spray whose crest is not there have no size.
+- **The setting Water on Simple** leaves out the rills, the lace, the clouds in the water and all their shadows. The setting Effects thins out the spray.
+- The rules did not change, so the time of a tick is the same.
+
+## Shots and hits
+
+December 28, 2026: the battle of the speed test, 300 units on Wadden Sea, 24 seconds long, without a picture (`--headless`), both versions in turns, two times each, with the final look. "Layers" is how often all that is transparent would cover the whole picture if it were all in view.
+
+| | Before | After |
+| --- | --- | --- |
+| Lists for the graphics card | 1 | 2, one drawing each |
+| Puffs, streaks and rings alive | 602 to 883 | 597 to 1,052 |
+| Most of them | 1,400; what came later was left out | 4,800; the oldest makes place |
+| Layers over the picture | 0.10 to 0.15, 0.12 to 0.13 on average | 0.11 to 0.20, 0.14 to 0.15 on average |
+| A whole picture of the game, without the graphics card | 3.9 to 4.1 ms on average | 3.7 ms on average |
+| Who moves them | the game, each one in each picture | the graphics card. The game writes each one once |
+| Looks of the shader into pictures | 2 for one point | 1 for one point in each way through it; the budget counts 5 of 12 with all ways |
+
+400 hits of heavy rockets in one moment cost 6 to 8 ms, once. What nobody sees is not drawn, so battles elsewhere cost nothing here. **Not measured:** the time of a real graphics card.
+
+`--speedtest --heavy --headless` with `--fixed-fps 30` measures it again in 15 seconds.
 
 ## Large armies
 

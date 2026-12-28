@@ -65,7 +65,7 @@ Threads that change the same files do not run at the same time.
 **13. Things to capture.** Engineers and soldiers take neutral places: oil rig (income), lighthouse (sight), old fort (guns and shelter), field hospital (heals soldiers), radio mast (shows a part of the map for a moment), and the fortresses of point 26. Different places in every match, fair for all. The computer fights over them.
   - State: done on the four big maps, with a choice in the set-up. How it works: "Places to capture" in [rules.md](rules.md).
 
-**27. Models made with Blender.** All buildings of both unions, then the largest ships, in groups of six to eight: [models.md](models.md). Done: the trial, the buildings of both unions and all 35 vehicles. Next: the ships, the aircraft, and the soldiers last.
+**27. Models made with Blender.** All buildings of both unions, then the largest ships, in groups of six to eight: [models.md](models.md). Done: the trial, the buildings of both unions, all 35 vehicles, the 26 weapons and defences, and the five places on the maps. The ships, the aircraft and the soldiers are points 39 and 40.
 
 **22. Weather.** Fog, rain, snowstorm and sandstorm, announced a minute before like the tide, for everybody alike. They change sight, aircraft, lasers and speed a little, with clear rules in the tooltip. Choice in the set-up: none, sometimes, often. It looks and sounds like weather.
   - State: done. How it works: "Weather" in [rules.md](rules.md#weather). The sounds that are missing are in [sound.md](sound.md#weather).
@@ -105,7 +105,7 @@ Threads that change the same files do not run at the same time.
   - State: done. How it works: "Transports" in [rules.md](rules.md). Not done: the ramps and doors of the models do not move, and nobody shoots from inside.
 
 **21. Five more maps.** Gulf Coast, The Narrows, Gulf of Sidra, Pearl Estuary and Bayou from [maps.md](maps.md), each at a size of its own for 2 to 8 players, with everything that is in the game by then.
-  - State: the owner wants big maps, so three maps for eight take their place. Coral Isles and Amber Estuary are done, see "Big maps with fortresses" in [maps.md](maps.md).
+  - State: the owner wants big maps, so three maps for eight take their place. All three are done: Coral Isles, Amber Estuary and Ember Island, see "Big maps with fortresses" in [maps.md](maps.md).
 
 **11. Daily challenge.** Every day one match for everybody: country, map, enemy and one or two special rules, worked out from the date without a network. Your best result for each day, a calendar, and a row of days.
   - State: done. How it works: [daily.md](daily.md).
@@ -141,7 +141,7 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 Measured with teams of computers: 2 against 2 and 4 against 4, with and without it. It must win more and not cost time.
   - State: done. How it works: [rules.md](rules.md#allies-who-help-each-other), the marks: [teams.md](teams.md#marks-of-allies). Teams on Hard with help won 38 and lost 30 of 76 matches (29 to 26 in 2 against 2, 9 to 4 in 4 against 4): not less, and not proven to be more. Help for a base went 140 times and came in time 83 times. A person who asked got help in most cases. Tried and taken out again, because teams with it won 95 and lost 117: allies who gather at one place for every attack, and a strike at the base of whoever attacks an ally.
 
-**34 to 46. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
+**34 to 51. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
 - **34. [Destruction](next/destruction.md).** Buildings, ships, vehicles and the ground break and burn by their kind. For the eye only.
 - **35. [Film of the battle](next/film.md).** A short film of the match just played, made by the game itself from its replay.
 - **36. [Giants](next/giants.md).** One walking fortress for each union, built in the open and shot apart piece by piece, with a switch in the set-up.
@@ -153,3 +153,8 @@ Measured with teams of computers: 2 against 2 and 4 against 4, with and without 
 - **43. [Sea and sky](next/sea-sky.md)** and **44. [shots and hits](next/firepower.md).** For the eye only.
 - **45. [Life in the world](next/living-world.md).** Villages, boats and bases that live, for the eye only.
 - **46. [Characters](next/characters.md).** Each commander fights in a way of their own.
+- **47. [Nature](next/nature.md).** Trees, bushes, plants and rocks made new, for the eye only.
+- **48. [Smooth](next/smooth.md).** The sum of everything new, measured and made lighter.
+- **49. [A new coast for every match](next/new-coast.md).** Land that the game draws by a number, as fair as the maps made by hand.
+- **50. [Station Eleven](next/station-eleven.md).** The third campaign: Egypt, giants and the new maps.
+- **51. [The screens as one piece](next/interface.md).** All pages looked at together, with judges.

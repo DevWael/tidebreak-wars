@@ -241,7 +241,8 @@ public sealed partial class World
     private bool NoCliff(int i, int goal)
     {
         bool sails = Kind[i] == Mover.Ship;
-        if (sails && Map.IsClosed(Mover.Ship, CellOf(i), Tick)) return true;
+        // Only a ship that gets nowhere looks for it: on a coast a short cut nearly always goes well, and the last metres to somebody on the shore lead over such ground.
+        if (sails && (_idle[i] < 2 || Map.IsClosed(Mover.Ship, CellOf(i), Tick))) return true;
         long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i];
         int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dy)) / 250) + 1, last = CellOf(i);
         for (int n = 1; n <= steps; n++)

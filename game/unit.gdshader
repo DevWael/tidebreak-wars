@@ -1,25 +1,24 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
-// One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a soldier (left
-// thigh and shin, right thigh and shin), 8 and more rotors that turn around their own mast. With a soldier 8 and 10 are
-// wheels that roll, and 9 and 11 are discs that turn all the time. UV2.y: 1 on team paint.
+// One material for each model. UV2.x: 0 hull, 1 turret, 2 barrel, 3 fan or radar, 4 to 7 the legs of a machine or the
+// wings of a bird, 8 and more rotors that turn around their own mast. UV2.y: 1 on team paint. Soldiers have soldier.gdshader.
 uniform sampler2D colour_map : source_color, filter_linear_mipmap_anisotropic; // A: glow
 uniform sampler2D detail_map : filter_linear_mipmap_anisotropic;               // normal, normal, roughness, metal
 uniform int kind; // 0 tank, 1 hovercraft, 2 ship: these wear painted stripes. 3 anything else: only its own paint is team colour
 uniform int house; // the paint that the model comes with and that becomes the team colour: 0 blue, 1 red, 2 teal
-uniform vec3 joints[8]; // the hip and knee of each leg and the middles of wheels and discs, or the masts of the rotors
+uniform vec3 joints[8]; // the hips of a machine on legs, the hinges of wings, or the masts of the rotors
 uniform float fine; // 1: a model of tools/blender. Its shade is baked in, so paint may be darker than on the others and is still paint
 uniform vec3 ring;
-uniform vec3 axle; // with a soldier: the direction around which his discs turn
+uniform vec3 axle;
 uniform float recoil;
 uniform float spin_forward; // 1: spins around the length of the unit, 0: around the mast
 uniform float strides; // 1: a machine on four legs, parts 4 to 7, each with a hip in joints. INSTANCE_CUSTOM.z is where it is in its stride, plus 10 for each eighth of its speed
 uniform float lifts; // how far the second part rises when it opens, in m: INSTANCE_CUSTOM.y says how far it has
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
-uniform float walks; // 1: soldiers. INSTANCE_CUSTOM.z is where they are in their stride, below 0 they stand, or their wheels have turned so far below -1
 
 varying flat vec3 team;
 varying flat float enemy;
@@ -43,11 +42,10 @@ vec3 bent(vec3 v, vec3 joint, float angle) {
 	return v + joint;
 }
 
-vec3 around(vec3 v, vec3 axis, float angle) {
-	return mix(axis * dot(axis, v), v, cos(angle)) + cross(axis, v) * sin(angle);
-}
+varying flat float under_cloud;
 
 void vertex() {
+	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	float part = floor(UV2.x + 0.5);
 	paint = UV2.y;
 	body = VERTEX;
@@ -59,32 +57,7 @@ void vertex() {
 	sight = fog_of(MODEL_MATRIX[3].xyz).y;
 	mist = mist_worn(MODEL_MATRIX[3].xyz);
 	far = smoothstep(110.0, 330.0, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
-	if (walks > 0.5) {
-		// The legs swing against each other, the knee bends while its leg comes forward, and the body turns to the target.
-		float stride = INSTANCE_CUSTOM.z, go = step(0.0, stride);
-		if (part >= 4.0 && part < 8.0) {
-			float leg = part < 6.0 ? 0.0 : PI;
-			vec3 hip = part < 6.0 ? joints[0] : joints[2], knee = part < 6.0 ? joints[1] : joints[3];
-			float swing = go * 0.62 * sin(stride + leg), bend = go * 0.85 * max(0.0, cos(stride + leg));
-			if (part == 5.0 || part == 7.0) { VERTEX = bent(VERTEX, knee, bend); NORMAL.yz = turned(NORMAL.yz, bend); }
-			VERTEX = bent(VERTEX, hip, -swing);
-			NORMAL.yz = turned(NORMAL.yz, -swing);
-		} else if (part == 8.0 || part == 10.0) {
-			VERTEX = bent(VERTEX, joints[int(part) - 4], stride + 1.0);
-			NORMAL.yz = turned(NORMAL.yz, stride + 1.0);
-		} else {
-			if (part > 8.0) {
-				vec3 middle = joints[int(part) - 4], axis = normalize(axle);
-				VERTEX = around(VERTEX - middle, axis, 1.7 * TIME) + middle;
-				NORMAL = around(NORMAL, axis, 1.7 * TIME);
-			}
-			float aim = clamp(INSTANCE_CUSTOM.x, -1.2, 1.2);
-			VERTEX.xz = turned(VERTEX.xz, aim);
-			NORMAL.xz = turned(NORMAL.xz, aim);
-			VERTEX.z -= recoil * INSTANCE_CUSTOM.y * smoothstep(0.9, 1.5, VERTEX.y);
-		}
-		VERTEX.y += go * 0.045 * abs(sin(stride));
-	} else if (strides > 0.5 && part >= 4.0 && part < 8.0) {
+	if (strides > 0.5 && part >= 4.0 && part < 8.0) {
 		// Two legs across from each other swing forward while the other two carry.
 		float going = floor(INSTANCE_CUSTOM.z / 10.0) / 8.0, step_at = mod(INSTANCE_CUSTOM.z, 10.0) + (part == 4.0 || part == 7.0 ? 0.0 : PI);
 		float swing = going * 0.30 * sin(step_at);
@@ -160,7 +133,6 @@ void fragment() {
 	pale *= 1.0 - fine * smoothstep(0.45, 0.66, (colour.r - colour.b) / max(colour.r, 0.01)); // skin, wood and dust are no paint
 	// Paint in the colour of the army that the model was made for.
 	float own = house == 0 ? colour.b - 1.35 * max(colour.r, colour.g * 0.8) : house == 1 ? colour.r - 1.7 * max(colour.g, colour.b) : (colour.g - 1.25 * colour.r) * 2.0;
-	if (walks > 0.5 && house == 1) own *= step(1.71, body.y); // the helmet, not the face
 	if (house == 1) own -= fine * step(0.1, colour.a); // embers and lamps are no paint
 	float trim = max(max(step(0.5, paint), pale * stripes(body, facing)), kind == 3 ? smoothstep(0.015, 0.06, own) : 0.0);
 	// Both sides use the same models. Blue keeps a white hull; red paints the whole hull, so nobody mixes them up.
@@ -183,20 +155,19 @@ void fragment() {
 			dark = mix(colour.rgb, team * (0.30 + 1.9 * min(bright, 0.5)), trim);
 		}
 	}
-	if (walks > 0.5) { white *= 1.8; blue = mix(blue, team, 0.45) * 2.0; dark *= 1.7; } // small figures need stronger colours
 	vec3 painted = mix(mix(white, blue, trim), dark, enemy);
 	if (country < 9.5) {
 		// The hull wears the coat of its country, both sides alike. The marks say whose side it is on.
 		float coarse = kind == 2 ? 2.6 : 1.0;
 		vec3 coat = coat_of(country, body, facing, coarse, far) * mix(0.30 + 1.25 * min(bright, 0.75), 0.06 + 1.38 * min(bright, 0.85), fine);
-		coat = mix(colour.rgb * (walks > 0.5 ? vec3(1.25) : vec3(0.62, 0.62, 0.60)), coat, pale);
+		coat = mix(colour.rgb * vec3(0.62, 0.62, 0.60), coat, pale);
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
 		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.13 + 1.18 * min(bright, 0.75), fine) + 0.02;
-		painted = mix(coat, mark, trim) * (walks > 0.5 ? 2.3 : 1.15);
+		painted = mix(coat, mark, trim) * 1.15;
 	}
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
-	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * (walks > 0.5 ? 0.15 : 0.42));
-	ALBEDO = remembered(painted, max(sight, 0.25)) * (1.0 - mist);
+	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
+	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);
 	NORMAL_MAP = vec3(detail.rg, 1.0);
 	ROUGHNESS = mix(clamp(detail.b, 0.25, 1.0), 0.95, burnt);
 	SPECULAR = 0.5 - 0.4 * burnt;
