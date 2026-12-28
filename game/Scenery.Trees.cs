@@ -15,7 +15,7 @@ public partial class Scenery
         public required Transform3D Where;
         public required float Shade;
         public required float High;       // m, 0 for a bush
-        public float Warm = -1;           // the tone of a plant of Scenery.Plants.cs; below 0 for the others
+        public required float Warm;       // its tone: 0 cool, 1 warm
         public readonly List<(MultiMesh Group, int Number, Vector3 Middle)> Drawn = new(3);
         public bool Down;
         // From here on only while it falls.
@@ -31,27 +31,6 @@ public partial class Scenery
     private readonly Random _luck = new(77);
     private const float Torn = 1.45f; // so many times as far as trees fall, a blast takes leaves
     private readonly List<(Vector3 Place, float Size, Vector3 Way)> _leaves = [];
-    private string? _planting;
-    private object? _row;
-    private readonly List<Tree> _planted = [];
-
-    /// <summary>Notes the trees of one drawing. The levels of detail of a group come one after the other, with the same list.</summary>
-    private void Plant(List<(Transform3D Where, float Shade)> objects, MultiMesh group, Vector3 middle)
-    {
-        if (_planting is not { } name) return;
-        if (!ReferenceEquals(_row, objects))
-        {
-            _row = objects;
-            _planted.Clear();
-            foreach ((Transform3D where, float shade) in objects)
-            {
-                var tree = new Tree { Where = where, Shade = shade, High = name == "shrub" ? 0 : 6.6f * where.Basis.Y.Length() };
-                _planted.Add(tree);
-                Root(tree);
-            }
-        }
-        for (int n = 0; n < objects.Count; n++) _planted[n].Drawn.Add((group, n, middle));
-    }
 
     private void Root(Tree tree)
     {
@@ -62,8 +41,7 @@ public partial class Scenery
 
     private static void Tone(Tree tree, MultiMesh group, int n, float shade, float burnt)
     {
-        if (tree.Warm < 0) group.SetInstanceColor(n, new Color(shade, burnt, 0));
-        else group.SetInstanceCustomData(n, new Color(shade, burnt, tree.Warm, tree.Bare));
+        group.SetInstanceCustomData(n, new Color(shade, burnt, tree.Warm, tree.Bare));
     }
 
     /// <summary>A vehicle rolls over the bushes in its way.</summary>
@@ -101,7 +79,7 @@ public partial class Scenery
                     if (part > 0.88f + 0.12f * _luck.NextSingle()) // the edge of the hole is not round
                     {
                         // Beyond it they stand, but the blast tears leaves off, and fire scorches them.
-                        if (part > Torn || tree.Warm < 0 || tree.High <= 1.6f) continue;
+                        if (part > Torn || tree.High <= 1.6f) continue;
                         float torn = Mathf.Clamp((Torn - part) / (Torn - 0.9f), 0, 1) * (0.55f + 0.45f * _luck.NextSingle());
                         if (torn <= tree.Bare) continue;
                         tree.Bare = torn;
@@ -117,7 +95,7 @@ public partial class Scenery
                     tree.Char = burn ? Mathf.Clamp(1.35f - 0.75f * part, 0, 1) : 0;
                     if (tree.High <= 1.6f) { _waiting.Add(tree); continue; }
                     tree.Takes = (0.55f + 0.075f * tree.High) * (0.85f + 0.3f * _luck.NextSingle());
-                    if (burn && part > 0.3f && _torches.Count < MostTorches && _luck.NextSingle() < 0.34f && Seen(tree)) { tree.Burns = 5 + 9 * _luck.NextSingle(); tree.Stays = part > 0.45f && tree.Warm >= 0 && _luck.NextSingle() < 0.6f; _torches.Add(tree); }
+                    if (burn && part > 0.3f && _torches.Count < MostTorches && _luck.NextSingle() < 0.34f && Seen(tree)) { tree.Burns = 5 + 9 * _luck.NextSingle(); tree.Stays = part > 0.45f && _luck.NextSingle() < 0.6f; _torches.Add(tree); }
                     _waiting.Add(tree);
                 }
             }
