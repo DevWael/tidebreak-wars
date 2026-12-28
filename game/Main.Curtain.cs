@@ -20,12 +20,12 @@ public partial class Main
         if (!HasCurtains) return false;
         string map = battle.Match.Setup.Map, today = Time.GetDateStringFromSystem();
         var seen = new ConfigFile();
-        seen.Load(SeenFile);
+        seen.LoadWhole(SeenFile);
         bool brief = fills || battle.Mission != null || seen.GetValue("seen", map.Replace(' ', '-'), "").AsString() == today;
         if (!await battle.PlanOverture(brief)) return false;
         if (fills) return true;
         seen.SetValue("seen", map.Replace(' ', '-'), today);
-        seen.Save(SeenFile);
+        seen.SaveWhole(SeenFile);
         return true;
     }
 

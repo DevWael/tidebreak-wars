@@ -8,7 +8,7 @@ public static class Campaign
 {
     private const string File = "user://missions.cfg", Main = "main"; // no text
     private static ConfigFile? _file;
-    private static ConfigFile Kept { get { if (_file == null) { _file = new ConfigFile(); _file.Load(File); } return _file; } }
+    private static ConfigFile Kept { get { if (_file == null) { _file = new ConfigFile(); _file.LoadWhole(File); } return _file; } }
 
     /// <summary>For tests and pictures: other numbers, which are not written down.</summary>
     internal static void Pretend(params (string Mission, BotLevel Level, int Seconds)[] won)
@@ -41,7 +41,7 @@ public static class Campaign
     public static BotLevel Level
     {
         get => (BotLevel)Math.Clamp(Kept.GetValue(Main, "level", (int)BotLevel.Medium).AsInt32(), 0, 3);
-        set { Kept.SetValue(Main, "level", (int)value); Kept.Save(File); }
+        set { Kept.SetValue(Main, "level", (int)value); Kept.SaveWhole(File, true); }
     }
 
     /// <summary>The highest level at which a mission was won and the best time there, or null.</summary>
@@ -80,7 +80,7 @@ public static class Campaign
             Kept.SetValue(mission.Id, "stars", before | stars); // no text
         }
         Note(mission.Id, battle.Match.MissionLevel, battle.Now.Tick / Tide.TicksPerSecond);
-        if (Kept.Save(File) != Error.Ok) GD.PushWarning("The missions could not be written down");
+        if (!Kept.SaveWhole(File, true)) GD.PushWarning("The missions could not be written down");
     }
 
     private static void Note(string mission, BotLevel level, int seconds)
