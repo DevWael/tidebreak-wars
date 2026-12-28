@@ -25,6 +25,9 @@ internal sealed partial class OwnPaper : Control
     public bool IsReal => Made?.Drawing == Drawing && !_painting;
     public bool Busy => _maker.Busy || _wait > 0;
     public bool Repairs { get; private set; }
+    /// <summary>What is wrong can be put right: the game has not tried it on this drawing yet.</summary>
+    public bool CanRepair => IsReal && Made!.Coast.Marks.Count > 0 && Drawing.Strokes != _asGoodAsItGets;
+    private IReadOnlyList<Stroke>? _asGoodAsItGets;
     /// <summary>Nothing is on the paper.</summary>
     public bool IsEmpty => Drawing is { Strokes.Count: 0, Under: 0, Starts: null, Forts: null, Villages: null };
     /// <summary>The sea on this paper: it is low, or high.</summary>
@@ -138,6 +141,7 @@ internal sealed partial class OwnPaper : Control
         if (_maker.TakeRepaired() is { } better)
         {
             Repairs = false;
+            _asGoodAsItGets = Code.Write(better) != Code.Write(Drawing) ? better.Strokes : Drawing.Strokes;
             // It is a step of its own only when something could be done.
             if (Code.Write(better) != Code.Write(Drawing)) Do(better); else { Ask(0.01); Changed?.Invoke(); }
         }
@@ -150,8 +154,7 @@ internal sealed partial class OwnPaper : Control
     private void Show(OwnMade made)
     {
         // The renderer gets both pictures at once; they are ready to be copied.
-        var colour = Handed.Texture(Image.CreateFromData(made.Wide, made.High, false, Image.Format.Rgba8, made.Colour));
-        var height = Handed.Texture(Image.CreateFromData(made.Wide, made.High, false, Image.Format.Rh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(made.Height.AsSpan())));
+        ImageTexture colour = Handed.Texture(made.Colour!), height = Handed.Texture(made.Height!);
         bool had = _colour != null;
         if (had) { _ink.SetShaderParameter("old_colour", _colour!); _ink.SetShaderParameter("old_height", _height!); }
         _ink.SetShaderParameter("colour_map", colour);
@@ -163,7 +166,7 @@ internal sealed partial class OwnPaper : Control
         // What was painted since is still a stroke: nothing now.
         _then = Handed.Texture(Kinds());
         _ink.SetShaderParameter("made_kind", _then);
-        Made = made with { Drawing = Drawing, Colour = [], Height = [] };
+        Made = made with { Drawing = Drawing, Colour = null, Height = null };
         Changed?.Invoke();
     }
 
@@ -196,16 +199,8 @@ internal sealed partial class OwnPaper : Control
         _marks.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
-    /// <summary>The picture for the set-up, as it stands here now, without marks.</summary>
-    public Image? Photo()
-    {
-        if (Made == null || _colour == null) return null;
-        // From the same card as every other map, so that they look alike.
-        Image card = MapCard.Paint(MapCard.OfCoast(Made.Coast), 1.2f);
-        float scale = 320f / Math.Max(card.GetWidth(), card.GetHeight());
-        card.Resize((int)(card.GetWidth() * scale), (int)(card.GetHeight() * scale), Image.Interpolation.Lanczos);
-        return card;
-    }
+    /// <summary>The small picture for the set-up.</summary>
+    public Image? Photo => Made?.Photo;
 
     // ---- Places ----
 

@@ -232,7 +232,7 @@ internal sealed partial class OwnScreen : Control
         for (int n = 0; n < _places.Count; n++) _places[n].Mark(n + 2 == d.Count);
         _sea.Mark(false);
         (_undo.Disabled, _redo.Disabled) = (!_paper.CanUndo, !_paper.CanRedo);
-        _repair.Visible = _paper.Repairs || _paper.IsReal && _paper.Made!.Coast.Marks.Count > 0;
+        _repair.Visible = _paper.Repairs || _paper.CanRepair;
         _repair.Disabled = _paper.Repairs;
         (_play.Disabled, _copy.Disabled) = (_paper.IsEmpty, _paper.IsEmpty);
         _save = 0.5;
@@ -252,7 +252,7 @@ internal sealed partial class OwnScreen : Control
         if (_paper.IsEmpty) return;
         string code = Code.Write(d);
         if (code == _kept) return;
-        if (OwnShelf.Save(_id, d, _paper.Photo())) _kept = code;
+        if (OwnShelf.Save(_id, d, _paper.Photo)) _kept = code;
     }
 
     private void Copy()

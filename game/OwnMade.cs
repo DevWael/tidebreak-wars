@@ -1,3 +1,4 @@
+using Godot;
 using TidebreakWars.NewCoast;
 
 namespace TidebreakWars.Game;
@@ -5,7 +6,8 @@ namespace TidebreakWars.Game;
 /// <summary>A drawn coast that is ready: the land, and its picture from above with a point for each metre. Everything in here is made beside the drawing thread.</summary>
 /// <param name="Colour">Red, green, blue, and where it freezes.</param>
 /// <param name="Height">In m, with trees, walls and houses on it, so that they throw shadows.</param>
-internal sealed record OwnMade(Drawing Drawing, Coast Coast, int Wide, int High, byte[] Colour, Half[] Height)
+/// <param name="Photo">The small picture for the set-up, from the same card as every other map, so that they look alike.</param>
+internal sealed record OwnMade(Drawing Drawing, Coast Coast, Image? Colour, Image? Height, Image Photo)
 {
     public static OwnMade Of(Drawing drawing, Action pause)
     {
@@ -30,7 +32,12 @@ internal sealed record OwnMade(Drawing Drawing, Coast Coast, int Wide, int High,
         });
         foreach (NewCoast.Piece piece in view.Pieces) Stand(piece);
         pause();
-        return new OwnMade(drawing, coast, wide, high, colour, [.. height.Select(h => (Half)h)]);
+        Image card = MapCard.Paint(MapCard.OfCoast(coast), 1.2f);
+        float scale = 320f / Math.Max(card.GetWidth(), card.GetHeight());
+        card.Resize((int)(card.GetWidth() * scale), (int)(card.GetHeight() * scale), Image.Interpolation.Lanczos);
+        var half = new Half[height.Length];
+        for (int n = 0; n < half.Length; n++) half[n] = (Half)height[n];
+        return new OwnMade(drawing, coast, Image.CreateFromData(wide, high, false, Image.Format.Rgba8, colour), Image.CreateFromData(wide, high, false, Image.Format.Rh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(half.AsSpan())), card);
 
         void Stand(NewCoast.Piece p)
         {
