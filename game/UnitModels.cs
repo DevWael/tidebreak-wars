@@ -407,6 +407,10 @@ public partial class UnitModels : Node3D
     /// <summary>A place on a unit as it was last drawn.</summary>
     public Vector3 PlaceOn(int unit, Vector3 spot) => _pose[unit] * spot;
 
+    /// <summary>The middle of the tip of its gun or arm, wherever the turret looks now.</summary>
+    public Vector3 TipOf(int unit, UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is var model
+        ? _pose[unit] * (model.Ring * model.Scale + new Basis(Vector3.Up, _turret[unit]) * (model.Muzzle with { X = 0 })) : _pose[unit].Origin + Vector3.Up * 2;
+
     /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
     public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)
     {
