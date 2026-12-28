@@ -468,7 +468,7 @@ def plan(w, r, h, kind):
     find.vents("flats", "Beach", 43, 42)
     find.between(BETWEEN)
     find.near(MIDDLE)
-    find.salvage((40, 46, 52), [at(r_, a, crater=True) for r_, a in ((190, 300), (190, 30), (190, 120), (190, 215))], beside=find.even_flats(wish={0: (275, 815)}))
+    find.salvage((40, 46, 52), [at(r_, a, crater=True) for r_, a in ((190, 300), (190, 30), (190, 120), (190, 215))], beside=find.even_flats(wish={0: (275, 815), 1: (785, 245)}))
     return find.finish(flats=False)
 
 

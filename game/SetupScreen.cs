@@ -514,8 +514,18 @@ public sealed partial class SetupScreen : Control
 
         private string Called => plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
-        private bool Narrow => Size.X < 100;
-        private string[] Lines => Narrow ? Called.Split(' ', 2) : [Called];
+        private bool Narrow => Size.X < 100 || Look.Wide(Called, Look.Least, Look.Strong) > Size.X - 6;
+        private string[] Lines => Narrow ? InTwo(Called) : [Called];
+        /// <summary>Two lines as equally long as the words allow. Japanese and Chinese have no spaces: there the line ends after "of", or in the middle.</summary>
+        private string[] InTwo(string name)
+        {
+            float Wide(string line) => Look.Wide(line, Look.Least, Look.Strong);
+            int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
+            if (gaps.Length > 0) return gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(Wide))!;
+            if (name.Length < 4 || name[0] < 0x2E80 || Wide(name) <= Size.X - 6) return [name];
+            int cut = name.IndexOf('の') is > 0 and var of && of < name.Length - 1 ? of + 1 : name.Length / 2; // no text
+            return [name[..cut], name[cut..]];
+        }
         /// <summary>For the self-test: the name stays inside the key.</summary>
         public bool Fits => Lines.All(l => Look.Wide(l, Look.Least, Look.Strong) <= Size.X - 4);
 
