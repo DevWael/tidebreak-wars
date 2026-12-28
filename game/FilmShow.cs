@@ -53,7 +53,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
 
     public override void _ExitTree()
     {
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        Input.MouseMode = Pad.InUse ? Input.MouseModeEnum.Hidden : Input.MouseModeEnum.Visible;
         work.Show.Eye = null;
         Graphics.Holds = false;
     }

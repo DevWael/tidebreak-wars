@@ -98,6 +98,20 @@ public partial class SelfTest
             await Frames(3);
             Check($"{key} ends it", main.HasScreen && Keys().SequenceEqual(keys) && Input.MouseMode == Input.MouseModeEnum.Visible);
         }
+        // A controller sees every press before the film does.
+        PadButton(JoyButton.DpadDown, true);
+        PadButton(JoyButton.DpadDown, false);
+        await Frames(4);
+        await Press("Film");
+        film = await Runs();
+        film.SkipTo(work.Stages[1].Begins + 1);
+        await Frames(6);
+        bool runs = main.Film != null;
+        PadButton(JoyButton.B, true);
+        PadButton(JoyButton.B, false);
+        await Until(() => main.Film == null, 300);
+        await Frames(4);
+        Check("a button of the controller ends it, and only it", runs && main.HasScreen && Keys().SequenceEqual(keys), $"{runs}, {string.Join(", ", Keys())}");
         Check("the sounds are as loud as before", Math.Abs(Mathf.DbToLinear(AudioServer.GetBusVolumeDb(AudioServer.GetBusIndex("Effects"))) - Settings.Volume(2)) < 0.01f);
 
         // ---- From the page, in Arabic, and away with a click ----
