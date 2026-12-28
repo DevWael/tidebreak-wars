@@ -3,14 +3,14 @@ using static TidebreakWars.NewCoast.Exact;
 namespace TidebreakWars.NewCoast;
 
 /// <summary>What happened to a coast before anybody came. docs/new-coast.md tells each of them.</summary>
-public enum Story { Volcano, Strait, Bay, Chain, River, Peninsula, Fjord, Lagoon }
+public enum Story { Volcano, Strait, Bay, Chain, River, Peninsula, Fjord, Lagoon, /* No story: a player has drawn it. */ Drawn }
 
 /// <summary>
 /// The plan of a coast, before there is any land: where the bases lie on their ring, where the fortresses and roads go. It is drawn around a middle, in metres from it
 /// and in angles, and then the whole drawing is leaned and bent, so that no two halves look alike. Two shapes: the harbours look out to a sea around the ring, or in to
 /// a bay in its middle. Between two bases there is by turns a dry neck of land with a small fort, and something that only the tide opens or a bridge crosses.
 /// </summary>
-internal sealed class Plan
+internal sealed partial class Plan
 {
     public readonly int Number, Places;
     public readonly Dice Dice;
@@ -208,8 +208,8 @@ internal sealed class Plan
     private P Laid(P flat) => Middle + Open!.Bend(flat);
     /// <summary>Straight back from a small fort to the road, and straight on to the water.</summary>
     public P FromFort(int gap, float back) => Open != null ? Laid(Open.Fort(gap) + new P(0, -Open.Face[gap] * back)) : At(R + Land * (34 + back), Gap[gap]);
-    public P Base(int start) => Open != null ? Laid(Open.Bases[start]) : At(StartR[start], Start[start]);
-    public P Harbour(int start) => Open != null ? Laid(Open.Harbour(start)) : At(StartR[start] - Land * 101, Start[start]);
+    public P Base(int start) => Drawn != null ? Drawn.Bases[start] : Open != null ? Laid(Open.Bases[start]) : At(StartR[start], Start[start]);
+    public P Harbour(int start) => Drawn != null ? Drawn.Harbour(start) : Open != null ? Laid(Open.Harbour(start)) : At(StartR[start] - Land * 101, Start[start]);
     public P Sea(int start) => Open != null ? Laid(Open.Sea(start)) : Inward ? At(Inner + Arms[Start[start]], Start[start]) : At(StartR[start] + 236, Start[start]);
     public P Fort(int gap) => Open != null ? Laid(Open.Fort(gap)) : At(R + Land * 34, Gap[gap]);
 }
