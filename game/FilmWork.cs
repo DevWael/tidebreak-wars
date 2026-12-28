@@ -95,6 +95,9 @@ public sealed class FilmWork : IDisposable
         Task.Run(Prepare);
     }
 
+    /// <summary>For the film behind the first screen: only these places and times, in the order of the match, and not what the editor chooses. See FilmStrip.</summary>
+    internal static Scene[]? Wanted { get; set; }
+
     private void Prepare()
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -104,6 +107,7 @@ public sealed class FilmWork : IDisposable
             if (Show.Timeline.Wrong is { } wrong) throw new BrokenSaveException(wrong);
             Times.Add(clock.Elapsed.TotalSeconds);
             Script = Editor.Cut(Scout);
+            if (Wanted is { } wanted) Script = Script with { Scenes = [Script.Scenes[0], .. wanted, Script.Scenes[^1]], Climax = wanted.Length + 1 };
             Score = Score.For(Script);
             Over = LastBlow + _sting;
             FilmStage[] stages = [.. Divide()];
@@ -154,7 +158,8 @@ public sealed class FilmWork : IDisposable
         double unit = Score!.Piece.Unit;
         bool slow = Script!.Scenes[Script.Climax] == scene, strike = scene.Kind == SceneKind.Strike, leaves = stage.Leaves;
         int[] units = Score.Shots((int)Math.Round((stage.Lasts - (scene.Kind == SceneKind.End ? _sting : 0)) / unit));
-        double begins = scene.Kind == SceneKind.Opening ? scene.Tick : leaves ? scene.From.Tick - 8 : strike ? scene.Tick - unit * 20 : scene.Tick - FilmDirector.Before(scene.Kind, units, unit, slow);
+        bool wanted = Wanted?.Contains(scene) == true;
+        double begins = wanted || scene.Kind == SceneKind.Opening ? scene.Tick : leaves ? scene.From.Tick - 8 : strike ? scene.Tick - unit * 20 : scene.Tick - FilmDirector.Before(scene.Kind, units, unit, slow);
         int from = Math.Clamp((int)begins - RunIn, 0, Math.Max(0, Show.Ticks - 1));
         (MatchState state, Projector projector) = Show.Timeline.Reach(from, _end.Token).GetAwaiter().GetResult();
         Match match = state.Match;
@@ -175,7 +180,8 @@ public sealed class FilmWork : IDisposable
         bool dark = setup.Hour == DayChoice.Night || setup.Hour == DayChoice.Changing && NightView.DarkAt(match.World.Day, from) > 0.7f;
         Vector3? sun = dark ? null : Basis.FromEuler(new Vector3(Mathf.DegToRad(-20), Mathf.DegToRad(land.Air.Sun?[1] ?? -92), 0)).Z;
         var director = new FilmDirector(take, set, sun, new Vector2(land.MapWide, land.MapHigh));
-        if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Battle.Player));
+        if (wanted) director.LookAt(new Vector3(x / 1000f, Math.Max(Snapshot.GroundAt(map, x, y), take.Level), y / 1000f), begins, stage.Lasts, scene.Kind != SceneKind.Opening);
+        else if (scene.Kind == SceneKind.Opening) director.Open(begins, stage.Lasts, match.World.SideOf(Battle.Player));
         else if (leaves) director.Launch(new Vector3(x / 1000f, Snapshot.GroundAt(map, x, y), y / 1000f), scene.From.Tick, stage.Lasts, Power.Of(match.World.Types[scene.Weapon])!);
         else if (strike) director.Blast(placed, begins, stage.Lasts, unit, slow, Power.Of(match.World.Types[scene.Weapon])!);
         else director.Play(placed, units, unit, slow, scene.Kind == SceneKind.End ? _sting : 0, above: scene == Above);

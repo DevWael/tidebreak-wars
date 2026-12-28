@@ -43,6 +43,19 @@ public sealed class FilmDirector(Take take, FilmSet set, Vector3? sun, Vector2 s
         else Add(Around(ShotKind.Crane, middle, 14, [5, 9], [40, 60], 1, 1, (42, 38), 18, 1), next, rest, [(rest, 1)]);
     }
 
+    /// <summary>One calm shot of a place, for the film behind the first screen.</summary>
+    /// <param name="units">It is about whoever is there and moves or shoots, and not about the place.</param>
+    public void LookAt(Vector3 place, double tick, double seconds, bool units)
+    {
+        var tries = new List<Try>();
+        double until = tick + seconds * 20;
+        if (units)
+            foreach (Actor one in Best(take.Actors.Where(a => !a.IsBuilding && Lives(a, tick, until) && a.At(take.StepOf((tick + until) / 2)).DistanceTo(place) < 70), 6, a => a.Type.Cost + 60 * a.Shots((int)tick, (int)until) - 10 * a.At(take.StepOf((tick + until) / 2)).DistanceTo(place)))
+                tries.AddRange(one.Type.IsGiant ? Tower(ShotKind.Rise, one, take, 1.3f) : [.. Alongside(one, tick, 1), .. Before(one, tick, 1)]);
+        if (tries.Count == 0) tries.AddRange([.. Around(ShotKind.Fly, place + Vector3.Up * 4, 17, [5, 9, 14], [38, 52, 68], 1, 0.88f, (42, 40), 14, 1)]);
+        Add(tries, tick, seconds, [(seconds, 1)]);
+    }
+
     /// <summary>Any scene that has a moment to which everything leads.</summary>
     /// <param name="units">The shots, each in units of the music.</param>
     /// <param name="slow">The great moment of the film: the time nearly stands still at its height.</param>
