@@ -115,8 +115,11 @@ public sealed partial class Match
         // Money without end is worth more than one factory can spend, so the waves are clearly larger, and on
         // the higher levels they grow away from him: at wave 20 it is 2.3 times on Medium, 3.0 on Hard and 3.7 on Admiral.
         if (Setup.UnlimitedMoney) worth = worth * (51 + wave * (int)(Setup.Players[Raider].Computer ?? BotLevel.Medium)) / 30;
-        return (int)Math.Min(worth * (9 * Math.Max(1, Defenders) - 1) / 8, 3_000_000);
+        return (int)Math.Min(worth * ForSoMany(Math.Max(1, Defenders)) / 8, 3_000_000);
     }
+
+    /// <summary>How large a wave is for so many defenders, in eighths of that for one. Two help each other, but with three and four the ways between them get long. Measured: docs/survival.md.</summary>
+    private int ForSoMany(int defenders) => IsShared && defenders > 2 ? 6 * defenders + 5 : 9 * defenders - 1;
 
     public static bool IsGreat(int wave) => wave % 5 == 0;
 

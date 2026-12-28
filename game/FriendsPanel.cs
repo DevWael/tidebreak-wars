@@ -109,12 +109,36 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     public IReadOnlyDictionary<(int Player, string What), Rect2> Gives => _gives;
     private readonly Dictionary<(int Player, string What), Rect2> _gives = [];
 
+    // What a friend gives flies from his row to the own money, or for units to the count of the own army.
+    private const double FlyStays = 1.6;
+    private readonly List<(int From, string Text, bool Money, double Since)> _flying = [];
+    private readonly Vector2[] _rows = new Vector2[World.MostPlayers];
+    /// <summary>What flies now, for the self-test.</summary>
+    public IEnumerable<string> Flying => _flying.Select(f => f.Text);
+    public void Receive(int from, string text, bool money) => _flying.Add((from, text, money, Clock));
+
+    private void Fly()
+    {
+        _flying.RemoveAll(f => Clock - f.Since > FlyStays);
+        Rect2 own = Hud.Part<ResourcePanel>().Frame;
+        foreach ((int from, string text, bool money, double since) in _flying)
+        {
+            float part = (float)((Clock - since) / FlyStays), way = Mathf.SmoothStep(0, 1, Mathf.Clamp((part - 0.2f) / 0.8f, 0, 1));
+            Vector2 start = _rows[from] == Vector2.Zero ? new Vector2(260, 320) : _rows[from], goal = new(money ? own.Position.X + 60 : own.End.X - 40, own.GetCenter().Y);
+            Vector2 at = start.Lerp(goal, way) + Vector2.Up * 90 * Mathf.Sin(way * Mathf.Pi);
+            float strength = Mathf.Min(1, (1 - part) * 6), wide = Wide(text, 30, Title) + 52;
+            Part(this, new Rect2(at - new Vector2(wide / 2, 22), new Vector2(wide, 44)), new Color(Dark, 0.85f * strength), new Color(Sides.ColourOf(from), strength), 2);
+            Icon(this, money ? "vent" : "person", at + new Vector2(18 - wide / 2, 0), 26, new Color(Gold, strength));
+            Plain(this, at + new Vector2(36 - wide / 2, 11), text, 30, new Color(Gold, strength), font: Title);
+        }
+    }
+
     /// <summary>Survival of several persons: all who hold the shore. In the row of a friend are two keys: one gives him money, one the chosen units. Who has no base has a red sign.</summary>
     private void Friends(SharedView shared)
     {
         _gives.Clear();
         int[] all = [.. Enumerable.Range(0, Battle.Match.Players.Length - 1)];
-        const float row = 36, keyWide = 34;
+        const float row = 46, keyWide = 48;
         bool gives = all.Any(p => Battle.CanGiveTo(p));
         float names = all.Max(p => Wide(Sides.PlayerName(p), 18, Strong)), keys = gives ? 2 * (keyWide + 4) + 6 : 0;
         var box = new Rect2(16, Hud.LeftBottom + 12, Math.Clamp(names, 60, 200) + 88 + keys, all.Length * row + 10);
@@ -139,19 +163,21 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             if (down) DrawLine(at + new Vector2(-9, 9), at + new Vector2(9, -9), Danger, 2.4f, true);
             if (Battle.CanGiveTo(p))
             {
-                Give(p, "money", "vent", new Rect2(box.End.X - keys, y - 15, keyWide, 30), Battle.Base is { Unlimited: false, Money: > 0 }, () => Battle.GiveMoney(p), T("Give 500 money"));
-                Give(p, "units", "person", new Rect2(box.End.X - keys + keyWide + 4, y - 15, keyWide, 30), chosen.Length > 0, () => Battle.GiveUnits(p), T("Give the chosen units"));
+                Give(p, "money", "vent", new Rect2(box.End.X - keys, y - 19, keyWide, 38), Battle.Base is { Unlimited: false, Money: > 0 }, () => Battle.GiveMoney(p), T("Give 500 money"));
+                Give(p, "units", "person", new Rect2(box.End.X - keys + keyWide + 4, y - 19, keyWide, 38), chosen.Length > 0, () => Battle.GiveUnits(p), T("Give the chosen units"));
             }
             y += row;
         }
         Straight(this);
+        Fly();
 
         void Give(int friend, string what, string icon, Rect2 key, bool works, Action give, string says)
         {
             KeyBox(this, key, works && Hovers(key), works: works);
-            Icon(this, icon, key.GetCenter() - new Vector2(4, 0), 18, works ? Ink : Quiet);
-            Icon(this, "right", key.End - new Vector2(8, 9), 11, works ? Gold : Quiet);
+            Icon(this, icon, key.GetCenter() - new Vector2(6, 0), 25, works ? Ink : Quiet);
+            Icon(this, "right", key.End - new Vector2(9, 11), 15, works ? Gold : Quiet);
             _gives[(friend, what)] = key;
+            if (friend < _rows.Length) _rows[friend] = key.GetCenter();
             Button(key, _ => give(), new Tip(says, ""));
         }
     }
