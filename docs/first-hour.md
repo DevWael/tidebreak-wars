@@ -80,6 +80,7 @@ Two things are for everybody. **No card stands over the match before the mouse i
 
 - The help is in the match itself (`MatchSetup.SeaFrom`, `Aids`, `Bonus`), so a save and a replay have it too. The visit is an order in the log like every other one.
 - A win in the easier match counts in the record. It is a match on Easy, and to say anything else would be one more text.
+- A table of PLAY TOGETHER never gets any of this. The start of the sea does not travel to other computers, so it must not.
 - "Never played" means: no match that is over, saved or to be seen again, no mission, no war, and no choice in the set-up. The easier match goes on after a loss, and ends with a win or with the first change in the set-up.
 - Tried and taken out: to send the first army to the enemy base by a hint (the match was over after three minutes), or to a vent in the middle (a fight in 4 of 6). A match that begins at low water: the first army met the rising sea on its way.
 

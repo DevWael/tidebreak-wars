@@ -32,7 +32,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest")); // no text
         if (parts[0] == "host")
         {
-            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7);
+            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7, together: true);
             int people = int.Parse(Option("people") ?? "2");
             // The persons sit on different sides as long as there are any.
             int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
