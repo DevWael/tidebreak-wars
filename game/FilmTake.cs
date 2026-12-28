@@ -204,11 +204,25 @@ public sealed class FilmSet
     /// <summary>The sizes of the models, which only the main thread may look up. Call it before the first set is built.</summary>
     public static void Measure(Landscape land)
     {
+        MeasureLand(land);
+        foreach (string file in BuildingModels.Files) Measure(file);
+    }
+
+    private static void Measure(string file) { if (!_sizes.ContainsKey(file)) _sizes[file] = UnitModels.LoadLevels(file)[3].GetAabb().Size; }
+
+    /// <summary>Only what stands on this land. Its models are loaded already when a match shows it.</summary>
+    public static void MeasureLand(Landscape land)
+    {
         foreach (string name in land.Things.Select(t => t.Name).Where(n => !Flora.IsPlant(n)).Distinct())
             if (!_sizes.ContainsKey(name)) _sizes[name] = name == "stone" ? Vector3.One : UnitModels.LoadLevels($"res://assets/scenery/{name}.glb")[3].GetAabb().Size;
-        foreach (string file in BuildingModels.Files)
-            if (!_sizes.ContainsKey(file)) _sizes[file] = UnitModels.LoadLevels(file)[3].GetAabb().Size;
     }
+
+    /// <summary>How wide, high and deep something of the land is, in m. Of a tree only its trunk is in the way.</summary>
+    public static Vector3 SizeOf(Landscape land, Landscape.Thing thing) =>
+        Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(1.2f, PlantShapes.Of(kind).High * large, 1.2f) : _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
+
+    /// <summary>The same for a building that is in the match now.</summary>
+    public static float Measured(UnitType type) { if (ResourceLoader.Exists($"res://assets/buildings/{type.Model}.glb")) Measure($"res://assets/buildings/{type.Model}.glb"); return HeightOf(type); }
 
     /// <summary>How high a building is, in m.</summary>
     public static float HeightOf(UnitType type) => _sizes.GetValueOrDefault($"res://assets/buildings/{type.Model}.glb", Vector3.One * 9).Y;
@@ -222,7 +236,8 @@ public sealed class FilmSet
             for (int column = 0; column < _side; column++) _top[row * _side + column] = land.HeightAt(_corner.X + (column + 0.5f) * Cell, _corner.Y + (row + 0.5f) * Cell);
         foreach (Landscape.Thing thing in land.Things)
         {
-            Vector3 size = Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(PlantShapes.Of(kind).Wide, PlantShapes.Of(kind).High, 0) * large : _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
+            Vector3 size = Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(PlantShapes.Of(kind).Wide, PlantShapes.Of(kind).High, 0) * large * 1.16f : // the largest of its kind, and not the usual one
+                _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
             if (size.Y > 1.2f) Stand(thing.X, thing.Z, Math.Max(size.X, size.Z) / 2, land.HeightAt(thing.X, thing.Z) - thing.Sink + size.Y);
         }
         foreach (Actor building in take.Actors.Where(a => a.IsBuilding))
@@ -245,6 +260,15 @@ public sealed class FilmSet
     {
         int column = (int)((x - _corner.X) / Cell), row = (int)((z - _corner.Y) / Cell);
         return Math.Max(Level, column < 0 || row < 0 || column >= _side || row >= _side ? _land.HeightAt(x, z) : Math.Max(_top[row * _side + column], _land.HeightAt(x, z)));
+    }
+
+    /// <summary>Whether something stands close before the lens: a trunk there fills the picture, even when one can see past it a moment later.</summary>
+    /// <param name="aside">How far to the side of the view, in radians.</param>
+    public bool IsClose(Vector3 eye, Vector3 target, float aside)
+    {
+        Vector3 way = (target - eye).Rotated(Vector3.Up, aside).Normalized();
+        for (float at = 1.5f; at < 16; at += 1.4f) if (eye + way * at is var here && here.Y < TopAt(here.X, here.Z)) return true;
+        return false;
     }
 
     /// <summary>Whether nothing stands in front of a place.</summary>

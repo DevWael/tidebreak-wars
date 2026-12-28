@@ -83,7 +83,7 @@ public sealed partial class Builder
         bool old = Plainly?.Invoke(match, player) == true;
         _shelters = !old && Homeless?.Invoke(match, player) != true;
         // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money every level spends, each as well as it can.
-        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many && level >= BotLevel.Medium);
+        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many);
         _settles = !match.UnlimitedMoney ? 150 * Second : Mind.Settles;
         if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
         _plan = Prefer([.. _order.Select(role => match.Own(player, role))], (_character.First ?? []).Select(f => (match.Own(player, f.Role), f.Place)));
@@ -243,7 +243,14 @@ public sealed partial class Builder
                 return;
             }
             if (GivesUpDock(job) || GivesUp(job)) return;
-            if (job.Type != _yard || _match.Players.Length <= 2) return;
+            if (job.Type == _command) return;
+            if (job.Type != _yard)
+            {
+                // It takes the money back. What has no place would keep everything behind it waiting for ever.
+                _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
+                return;
+            }
+            if (_match.Players.Length <= 2) return;
             // The harbour is too far from the base. It takes the money back and does without ships.
             _landlocked = true;
             _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));

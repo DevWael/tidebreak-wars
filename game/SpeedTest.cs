@@ -74,7 +74,7 @@ public partial class SpeedTest : Node3D
         if (input is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape }) return;
         GetViewport().SetInputAsHandled();
         // Back to the menu, unless the program was started only for this test.
-        if (OS.GetCmdlineUserArgs().Contains("--speedtest")) GetTree().Quit(); else GetTree().ChangeSceneToFile("res://Main.tscn");
+        if (OS.GetCmdlineUserArgs().Contains("--speedtest")) Beside.Quit(GetTree()); else GetTree().ChangeSceneToFile("res://Main.tscn");
     }
 
     public override void _ExitTree()
@@ -113,10 +113,10 @@ public partial class SpeedTest : Node3D
         Video.Set(Setting.VSync, 0, save: false);
         Video.Set(Setting.FrameLimit, 0, save: false);
         Heading(own, details);
-        _proof = Task.Run(Prove);
+        _proof = Beside.Run(Prove);
 
         await Load(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] ?? Heavy);
-        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await HeavyBattle(); GetTree().Quit(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--heavy")) { await HeavyBattle(); Beside.Quit(GetTree()); return; }
         int choice = await Choose();
         Say(T("A battle with 300 units ..."));
         Battle first = _battle!;
@@ -197,7 +197,7 @@ public partial class SpeedTest : Node3D
     private async void Leave()
     {
         await Shoot("end");
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     /// <summary>Development only: --shot=FOLDER keeps a picture of the battle and one of the end.</summary>

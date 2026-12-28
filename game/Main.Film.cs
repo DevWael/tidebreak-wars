@@ -40,7 +40,15 @@ public partial class Main
         if (work?.Show.Tape != tape)
         {
             DropFilm();
-            await Task.Run(() => Landscape.Of(tape.Setup.Map));
+            try { await Beside.Run(() => Landscape.Of(tape.Setup.Map)); }
+            catch (Exception problem)
+            {
+                if (Beside.Ends) return;
+                GD.PushWarning($"There is no film: {problem.Message}");
+                _loading = false;
+                back();
+                return;
+            }
             if (!await Goes()) return;
             Paint.Choose(tape.Setup);
             work = _filmWork = new FilmWork(head, tape, onlyOwn);

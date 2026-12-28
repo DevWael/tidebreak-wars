@@ -175,6 +175,8 @@ public sealed partial class Snapshot
     public WaveView? Wave { get; private set; }
     /// <summary>What the player has to do now in a mission, or null.</summary>
     public GoalView? Duty { get; private set; }
+    /// <summary>In a sharp battle: what the second and the third star count, now.</summary>
+    public int[] Counts { get; private set; } = [];
     /// <summary>For each thing of the mission whose colour it wears, or of a parcel whether it is open and of a lever whether somebody pulls it, and the slot of who carries it.</summary>
     public (int Owner, int Carrier)[] Things { get; private set; } = [];
     /// <summary>Whom a mission calls something else than his type.</summary>
@@ -298,7 +300,7 @@ public sealed partial class Snapshot
             Owner[v] = match.Owner[v];
             // Everybody hears who took a vent. How a fight for it goes, only those who see it know.
             bool watched = all || view.Sees(world.Map.Vents[v].Cell);
-            Found[v] = all || view.Knows(world.Map.Vents[v].Cell);
+            Found[v] = match.MissionPlan?.IsSharp != true && (all || view.Knows(world.Map.Vents[v].Cell)); // in a sharp battle nobody needs one
             Capture[v] = watched ? match.Capture[v] / (float)Match.CaptureTime : Owner[v] < 0 ? 0 : 1;
             Taker[v] = watched ? match.Taker[v] : Owner[v];
             Contested[v] = watched && match.Contested[v];
@@ -328,6 +330,7 @@ public sealed partial class Snapshot
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
         Duty = GoalView.Of(match);
+        Counts = match.MissionPlan?.Stars is { } stars ? [.. stars.Select(s => match.CountOf(s.Count, s.Of))] : [];
         Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : match.OwnerOf(t), match.CarrierOf(t)))] : [];
         ReadStory(match);
         Called.Clear();
