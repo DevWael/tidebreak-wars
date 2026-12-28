@@ -620,6 +620,10 @@ The same with 40 matches on each of the other maps, first side : second side:
 - Bay of the Mount and Malacca lean to the first side. Each result alone is within chance, all of them together are not quite.
 - **Races for vents** (`bots 40 Hard Hard`) are uneven on some maps. The first side wins 95% on the Nile Delta and 72% on Malacca at high water, and 82% on Bay of the Mount at low water. The ways are equally long and both sides start equally far away. But one side slowly wins the fights there, for a reason in the land that nobody has found yet, and no tide takes the vent in the middle away from it again. With the slow sea the first side wins 61 of 100 on Malacca and 33 of 100 on the White Sea.
 
+## The wild land
+
+`MatchSetup.Wild`: once or twice in a match on Ember Island, Northern Fjords, Coral Isles and Salt Coast the land does something great, the same for everybody and told 75 seconds before. All about it: [wild.md](wild.md).
+
 ## Weather
 
 `MatchSetup.Weather` is `None`, `Sometimes` or `Often`. The same weather comes over the whole map for everybody, and everybody is told a minute before.

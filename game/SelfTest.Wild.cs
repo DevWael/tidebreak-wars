@@ -74,5 +74,27 @@ public partial class SelfTest
         Battle next = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Ember Island" });
         await Frames(4);
         Check("the next match has the old land again", Landscape.Of(next.Match.World.Map).HeightAt(gift.X / 1000f, gift.Y / 1000f) < 3 && main.Hud!.Part<WildSign>().Shown == null);
+
+        // The other lands: each has a sign and a name of its own, it is there and it goes, and gold is left.
+        foreach ((string map, WildKind kind, int middle) in new[] { ("Northern Fjords", WildKind.Slide, 8), ("Coral Isles", WildKind.Whirl, 40), ("Salt Coast", WildKind.Sand, 42) })
+        {
+            Battle other = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = map, MapKnown = true });
+            await Frames(2);
+            other.WakeLand(0, 100 * second);
+            Upheaval event_ = other.Match.Wild.All[0];
+            other.SkipTo(event_.Told + 2 * second);
+            await Until(() => main.Hud!.Part<WildSign>().Shown != null, 30);
+            bool told = main.Hud!.Part<WildSign>().Shown is { Lasts: false } shown && shown.Kind == kind;
+            other.LookAt(new Vector2(event_.X, event_.Y) / 1000);
+            other.SkipTo(event_.From + middle * second);
+            await Until(() => main.Hud!.Part<WildSign>().Shown is { Lasts: true }, 60);
+            await Frames(3);
+            Shoot($"wild-{kind}");
+            bool lasts = main.Hud!.Part<WildSign>().Shown is { Lasts: true };
+            other.SkipTo(event_.Until + second);
+            await Until(() => main.Hud!.Part<WildSign>().Shown == null, 60);
+            Check($"{kind}: told, there and over, and gold is left", told && lasts && main.Hud!.Part<WildSign>().Shown == null && other.Match.Gold[^1].Left > 0, $"{told} {lasts} {main.Hud!.Part<WildSign>().Shown} {other.Match.Gold[^1].Left}");
+            Check($"{kind}: it has a name", WildSign.NameOf(kind).Length > 3 && WildSign.NameOf(kind) != WildSign.NameOf(WildKind.Volcano));
+        }
     }
 }
