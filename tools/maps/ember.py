@@ -460,13 +460,15 @@ def plan(w, r, h, kind):
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"], "weak": {"place": f["breaches"][0], "opens": "Ebb", "how": how}} for f, how in zip(r["forts"], WEAK)],
            "lands": [["Black beach", "A road around the island in low water. The sea covers it in high water."], ["Crater floor", "Tanks cross it in low water. Ships come through the gorge in high water."], ["Crater ledge", "Dry at every tide. It joins the four passes."], ["Lava ridges", "Nobody gets up there."], ["Woods", "They hide units. Slow, and no hovercraft."], ["Fortresses", "Each has a gap in its wall that opens in low water."]]}
     find = Finder(w, r, h, kind, out, STARTS, soft=("forest",))
-    find.vents("home", "Home", 9, 36)
+    # The first hovercraft goes on from the home vent to what it sees there. So that lies on the side of the own beach on every start, else some find their salvage two minutes late.
+    beach = [(275, 815), (759, 253), (1069, 347), (1657, 903), (1707, 1209), (1177, 1711), (867, 1647), (303, 1143)]
+    find.vents("home", "Home", 9, 36, by=(beach, 0, 107))
     find.vents("sea", "Sea", 16, 50, choices=2, lead=0.70)
     find.vents("field", "Moss", 27, 40, choices=2, within=0.05)
     find.vents("flats", "Beach", 43, 42)
     find.between(BETWEEN)
     find.near(MIDDLE)
-    find.salvage((40, 46, 52), [at(r_, a, crater=True) for r_, a in ((190, 300), (190, 30), (190, 120), (190, 215))], beside=find.even_flats())
+    find.salvage((40, 46, 52), [at(r_, a, crater=True) for r_, a in ((190, 300), (190, 30), (190, 120), (190, 215))], beside=find.even_flats(wish={0: (275, 815)}))
     return find.finish(flats=False)
 
 
