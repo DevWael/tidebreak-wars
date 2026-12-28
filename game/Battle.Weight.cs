@@ -30,12 +30,12 @@ public partial class Battle
         if (_zoom > 290 || !UnitModels.Weighs || type.Stilts || type.Paves) return;
         (float speed, float jerks) = _units.DrivesHow(i);
         if (speed < 0.8f && jerks < 0.15f) return;
-        float ground = HeightAt(place.X, place.Z), size = Math.Clamp(type.Reach / 4200f, 0.75f, 2.2f), quick = Math.Clamp(speed / 9, 0, 1.4f);
+        // From high above there are fewer and larger clouds.
+        float quick = Math.Clamp(speed / 9, 0, 1.4f), high = Mathf.SmoothStep(60, 200, _zoom), many = (1.2f + 4.2f * quick + 13 * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
+        if (Random.Shared.NextSingle() >= delta * many) return;
+        float ground = HeightAt(place.X, place.Z), size = Math.Clamp(type.Reach / 4200f, 0.75f, 2.2f);
         bool glides = Now.Kind[i] == Mover.Hover, wet = ground < level - 0.12f;
         if (wet && (Now.Afloat[i] || ground < level - 1.4f) && !glides) return;
-        // From high above there are fewer and larger clouds.
-        float high = Mathf.SmoothStep(60, 200, _zoom), many = (1.2f + 4.2f * quick + 13 * jerks) * Mathf.Lerp(1.5f, 0.55f, high);
-        if (Random.Shared.NextSingle() >= delta * many) return;
         Mount mount = UnitModels.MountOf(type);
         float side = (Random.Shared.NextSingle() < 0.5f ? 1 : -1) * mount.Half * 0.78f;
         Vector3 foot = _units.PlaceOn(i, new Vector3(side, 0, mount.Rear * 0.9f));

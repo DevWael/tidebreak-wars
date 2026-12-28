@@ -25,9 +25,29 @@ public partial class UnitModels
         public Vector2 Whip, WhipPace, Shove, ShovePace;
         public float Left, Right, Steer;    // how far each side has rolled, in m, and how the front wheels stand
         public float Asleep;                // of what has rotors: 1 when they stand still
-        public bool Rests;
+        public bool Rests, Calm;
+        public (float Pitch, float Roll, float Heave, float Side, float Ahead) Drawn;
         public int Model;
         public double Seen;
+    }
+
+    /// <summary>What does not change of a model: how fast it rocks, how soft it is, how much of that dies away, and what it rolls on.</summary>
+    private sealed record Springs(float Beat, float Soft, float Damp, bool Glides, bool Hangs, Rolls? Rolls);
+
+    private readonly Springs?[] _springs = new Springs?[Models.Length];
+    private const int Many = 260;           // vehicles: with more of them each is worked out in every second picture, except from near
+    private int _riding, _rode, _picture;
+    private float _soon, _slowly, _steers; // how far something follows in this picture: they are the same for all
+
+    private Springs SpringsOf(UnitType type, Model model)
+    {
+        int m = _models[type.Model];
+        if (_springs[m] is { } known) return known;
+        Rolls? rolls = _rolls.GetValueOrDefault(type.Model);
+        bool glides = type.Mover == Mover.Hover && rolls is not { Wheels.Length: > 0 } && !model.Strides;
+        // Whoever is high and short is soft, a flat tank is stiff.
+        float beat = Beat(model) * (glides ? 0.7f : 1);
+        return _springs[m] = new Springs(beat, Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f), glides, model.File == "magnet-crane", rolls); // no text
     }
 
     private const float Round = 32;         // m: after this way every wheel stands as at the beginning, so that a few numbers are enough to tell it
@@ -107,6 +127,7 @@ public partial class UnitModels
         ref Heft it = ref _heft[unit];
         if (_clock - it.Seen > 0.3) return;
         float to = Mathf.Atan2(way.X, way.Z) - it.Heading, beat = Beat(Models[m]);
+        it.Calm = false;
         it.PitchPace += Mathf.Cos(to) * strong * beat * 1.35f;
         it.RollPace -= Mathf.Sin(to) * strong * beat * 1.2f;
         it.HeavePace -= strong * 2.2f;
@@ -146,7 +167,7 @@ public partial class UnitModels
     /// <summary>How fast a unit drives, in m/s, and how hard it starts, brakes or turns, from 0 to 1.</summary>
     public (float Speed, float Jerks) DrivesHow(int unit)
     {
-        Heft it = _heft[unit];
+        ref Heft it = ref _heft[unit];
         return (Math.Abs(it.Speed), Math.Clamp(Math.Abs(it.Speed - it.Slow) / 7 + Math.Abs(it.Turn) * 0.28f, 0, 1));
     }
 
@@ -170,35 +191,54 @@ public partial class UnitModels
     private Transform3D Ride(int unit, UnitType type, Model model, Vector3 place, Basis turn, float heading, float burnt)
     {
         ref Heft it = ref _heft[unit];
+        _riding++;
         Vector3 went = place - it.Place;
         float away = place.DistanceTo(_eye), dt = Math.Min(_delta, 0.1f);
+        if (_rode > Many && away > 120)
+        {
+            if ((unit + _picture) % 2 == 0 && _clock - it.Seen < 0.2 && went.LengthSquared() < 64) { _drawn = (it.Drawn.Pitch, it.Drawn.Roll, it.Drawn.Heave); return Leaning(turn, place, it.Drawn.Side, it.Drawn.Ahead); }
+            dt = Math.Min(_delta * 2, 0.1f);
+        }
         Vector3 up = turn.Y;
         if (_clock - it.Seen > 0.3 || went.LengthSquared() > 64) it = new Heft { Model = _models[type.Model], Up = up, Heading = heading, Left = unit * 7 % Round, Right = unit * 7 % Round };
+        else if (!_edges.See(place, model.Long + 6))
+        {
+            // Nobody looks: it only remembers how fast it is, so that it comes into view as it should be.
+            float pace = dt > 0 ? new Vector2(went.X, went.Z).Length() / dt : it.Speed;
+            it = new Heft { Model = it.Model, Up = up, Heading = heading, Speed = pace, Slow = pace, Left = it.Left, Right = it.Right };
+        }
+        else if (went == Vector3.Zero && it.Calm && heading == it.Heading && up == it.Up)
+        {
+            // It stands, and nothing moves on it any more: most of an army does.
+            it.Seen = _clock;
+            _drawn = default;
+            it.Drawn = default;
+            return new Transform3D(turn, place);
+        }
         else if (dt > 0)
         {
+            Springs own = SpringsOf(type, model);
+            Rolls? rolls = own.Rolls;
+            (bool glides, float soft, float beat, float damp) = (own.Glides, own.Soft, own.Beat, own.Damp);
             Vector3 ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
-            float quick = 1 - Mathf.Exp(-dt / 0.07f);
+            float quick = _soon;
             float before = it.Speed, drives = went.X * ahead.X + went.Z * ahead.Z;
             it.Speed = Mathf.Lerp(it.Speed, drives / dt, quick);
-            it.Slow = Mathf.Lerp(it.Slow, it.Speed, 1 - Mathf.Exp(-dt / 0.42f));
+            it.Slow = Mathf.Lerp(it.Slow, it.Speed, _slowly);
             it.Turn = Mathf.Lerp(it.Turn, Mathf.AngleDifference(it.Heading, heading) / dt, quick);
-            Rolls? rolls = _rolls.GetValueOrDefault(type.Model);
             float inner = Mathf.AngleDifference(it.Heading, heading) * (rolls?.Wide ?? 0) * model.Scale;
             it.Left = Mathf.PosMod(it.Left + drives - inner, Round);    // the side with x above 0
             it.Right = Mathf.PosMod(it.Right + drives + inner, Round);
             if (rolls is { Belts: false })
             {
                 float curve = Math.Abs(it.Speed) < 0.4f ? Math.Clamp(it.Turn, -0.5f, 0.5f) : Mathf.Atan(it.Turn * model.Long * 0.45f / Math.Max(1.5f, Math.Abs(it.Speed)));
-                it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), 1 - Mathf.Exp(-9 * dt));
+                it.Steer = Mathf.Lerp(it.Steer, Math.Clamp(curve, -0.6f, 0.6f), _steers);
             }
-            bool glides = type.Mover == Mover.Hover && rolls is not { Wheels.Length: > 0 } && !model.Strides;
-            // Whoever is high and short is soft, a flat tank is stiff.
-            float soft = Math.Clamp(2.2f * model.High / model.Long, 0.75f, 1.5f), beat = Beat(model) * (glides ? 0.7f : 1), damp = 2 * beat * (glides ? 0.45f : rolls is { Belts: true } ? 0.30f : 0.24f);
             float pushed = (it.Speed - it.Slow) / Math.Max(4, type.Speed / 1000f), leans = Math.Clamp(it.Turn * it.Speed / 7, -1.3f, 1.3f);
             float pitch = -(glides ? 0.19f : rolls is { Belts: true } ? 0.15f : 0.12f) * soft * pushed - (glides ? 0.035f * Math.Clamp(it.Speed * 1000 / type.Speed, 0, 1) : 0), roll = (glides ? -0.17f : 0.075f * soft) * leans;
             // On rough ground it is never quite still while it drives.
             float runs = Math.Clamp(Math.Abs(it.Speed) / 6, 0, 1), way = it.Left * Mathf.Tau * 4 / Round;
-            if (!glides)
+            if (!glides && runs > 0.02f && away < 140)
             {
                 pitch += runs * 0.006f * (Mathf.Sin(way * 1.0f + unit) + 0.7f * Mathf.Sin(way * 1.75f + unit * 2.3f));
                 roll += runs * 0.007f * (Mathf.Sin(way * 1.25f + unit * 1.7f) + 0.6f * Mathf.Sin(way * 2 + unit));
@@ -212,7 +252,7 @@ public partial class UnitModels
             it.Climbs = climbs;
             var pull = new Vector2(it.Turn * it.Speed * dt * 0.5f, it.Speed - before);
             it.WhipPace -= pull * 0.9f + new Vector2(it.RollPace, -it.PitchPace) * -1.2f * dt * beat;
-            bool hangs = model.File == "magnet-crane"; // no text
+            bool hangs = own.Hangs;
             float sways = hangs ? 2.6f : 12, dies = hangs ? 0.7f : 2.6f;
             Vector2 rests = hangs ? Vector2.Zero : new Vector2(0.03f * Mathf.Sin((float)_clock * 1.9f + unit), -0.022f * it.Speed);
             for (float left = dt; left > 1e-5f; left -= 0.017f)
@@ -230,16 +270,25 @@ public partial class UnitModels
                 it.Whip += it.WhipPace * step;
             }
             it.Whip = it.Whip.LimitLength(0.48f);
+            // An aerial sways a little for ever, but that is only seen from near.
+            it.Calm = away > 45 && Math.Abs(it.Speed) + Math.Abs(it.Turn) + Math.Abs(it.Pitch) + Math.Abs(it.Roll) + Math.Abs(it.Heave) + Math.Abs(it.PitchPace) + Math.Abs(it.RollPace) + Math.Abs(it.HeavePace) + it.Shove.LengthSquared() < 0.003f && Math.Abs(it.Steer) < 0.6f;
         }
         (it.Place, it.Up, it.Heading, it.Seen) = (place, up, heading, _clock);
         // From the usual height it is drawn stronger, or nobody would see it, and at the end it fades out.
         float seen = Mathf.SmoothStep(WeightEnds, WeightEnds * 0.75f, away) * (1 + 0.9f * Mathf.SmoothStep(40, 190, away));
-        if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; return new Transform3D(turn, place); }
+        if (seen <= 0) { it.Pitch = it.Roll = it.Heave = 0; _drawn = default; it.Drawn = default; return new Transform3D(turn, place); }
         (_drawn.Pitch, _drawn.Roll, _drawn.Heave) = (Math.Clamp(it.Pitch * seen, -0.2f, 0.2f), Math.Clamp(it.Roll * seen, -0.2f, 0.2f), Math.Clamp(it.Heave * seen, -0.10f, 0.12f));
-        Basis lean = new Basis(Vector3.Right, _drawn.Pitch) * new Basis(Vector3.Back, _drawn.Roll);
-        var pivot = new Vector3(0, Pivot, 0);
-        Vector3 shove = new Vector3(it.Shove.X, 0, it.Shove.Y) * Math.Min(seen, 1.5f);
-        return new Transform3D(turn * lean, place + turn * (pivot - lean * pivot + new Vector3(0, _drawn.Heave, 0) + shove));
+        float push = Math.Min(seen, 1.5f);
+        it.Drawn = (_drawn.Pitch, _drawn.Roll, _drawn.Heave, it.Shove.X * push, it.Shove.Y * push);
+        return Leaning(turn, place, it.Drawn.Side, it.Drawn.Ahead);
+    }
+
+    private Transform3D Leaning(Basis turn, Vector3 place, float aside, float ahead)
+    {
+        // First to the side, then ahead. The angles are small, so the first two terms are exact enough.
+        float sp = _drawn.Pitch * (1 - _drawn.Pitch * _drawn.Pitch / 6), cp = 1 - _drawn.Pitch * _drawn.Pitch / 2, sr = _drawn.Roll * (1 - _drawn.Roll * _drawn.Roll / 6), cr = 1 - _drawn.Roll * _drawn.Roll / 2;
+        var lean = new Basis(new Vector3(cr, cp * sr, sp * sr), new Vector3(-sr, cp * cr, sp * cr), new Vector3(0, -sp, cp));
+        return new Transform3D(turn * lean, place + turn * (new Vector3(aside, Pivot + _drawn.Heave, ahead) - lean.Y * Pivot));
     }
 
     private (float Pitch, float Roll, float Heave) _drawn; // of the unit that is drawn now
