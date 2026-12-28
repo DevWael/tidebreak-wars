@@ -29,7 +29,7 @@ public sealed partial class Snapshot
     private const float LowOver = 3.8f, Feet = 1.7f, FallsBy = 1.1f, ClimbsBy = 0.75f; // m, and m in a tick
 
     /// <summary>The height of an aircraft: that of its kind, close over the ground, on the ground, or on the back of its mother.</summary>
-    private float HeightInAir(World world, int i, float water)
+    private float HeightInAir(World world, int i, float water, Snapshot? before = null)
     {
         UnitType type = world.TypeOf(i);
         int mother = world.MotherOf(i);
@@ -43,6 +43,7 @@ public sealed partial class Snapshot
             if (type.Low && !world.IsRisen(i)) high = under + LowOver;
             else high = Math.Max(high, under + 9);
             if (type.Seats > 0 && (world.LetsOut(i) || world.IsLoading(i))) high = under + LoadsAt;
+            if (type.Seats > 0 && IsOnRopes(world, i, before)) high = under + RopesAt;
             if (Sits[i] > 0) high = Mathf.Lerp(high, Math.Max(GroundAt(_map, world.X[i], world.Y[i]), water) + Feet, Mathf.SmoothStep(0, 1, Sits[i]));
         }
         return high;
@@ -60,7 +61,7 @@ public sealed partial class Snapshot
         Slung[i] = type.Lifts > 0 && world.LoadOf(i) is >= 0 and var load && Alive[load] | world.Team[load] != _own ? world.LoadOf(i) : -1;
         Hook[i] = Slung[i] < 0 ? 0 : world.HookedOf(i) / 1000f;
         CarriedBy[i] = by >= 0 ? by : mother >= 0 && world.Air[i] == AirState.Landed ? mother : -1;
-        if (Kind[i] == Mover.Air) Place[i].Y = HeightInAir(world, i, water);
+        if (Kind[i] == Mover.Air) Place[i].Y = HeightInAir(world, i, water, before);
         if (by >= 0) Place[i].Y = HeightInAir(world, by, water) - Hangs(type);
         // Somebody on a hook goes up and comes down again, a low one climbs over an edge: nothing of that happens in one tick.
         bool known = before != null && i < before.Count && before.Alive[i] && before.Id[i] == Id[i];
