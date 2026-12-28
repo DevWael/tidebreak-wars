@@ -198,19 +198,19 @@ public sealed class Landscape
     {
         if (_colourPicture != null) return _colourPicture;
         Prepare();
-        _colourPicture = ImageTexture.CreateFromImage(_picture!);
+        _colourPicture = Handed.Texture(_picture!);
         _picture!.Dispose();
         _picture = null;
         return _colourPicture;
     }
 
     /// <summary>The heights and slopes for the shader.</summary>
-    public Texture2D ShapePicture() => _shapePicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
+    public Texture2D ShapePicture() => _shapePicture ??= Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
 
     /// <summary>The form of the ground for the shader. Made once: after that only the graphics card has it, because a map of 2 km has 58 MB of it.</summary>
     public Texture2D FormPicture()
     {
-        _formPicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
+        _formPicture ??= Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
         _form = null;
         return _formPicture;
     }
@@ -218,7 +218,7 @@ public sealed class Landscape
     /// <summary>The materials for the shader, four in each of the two pictures. Made once, like the form.</summary>
     public Texture2D[] SharePictures()
     {
-        _sharePictures ??= [.. _share!.Select(s => ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
+        _sharePictures ??= [.. _share!.Select(s => Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
         _share = null;
         return _sharePictures;
     }

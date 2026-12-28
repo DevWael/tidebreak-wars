@@ -328,7 +328,8 @@ public sealed partial class Snapshot
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
         Duty = GoalView.Of(match);
-        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : match.OwnerOf(t), match.CarrierOf(t)))] : [];
+        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : match.OwnerOf(t), match.CarrierOf(t)))] : [];
+        ReadStory(match);
         Called.Clear();
         foreach ((int slot, string name) in match.NamedUnits()) Called[slot] = name;
         Sight = match.LookOfMission() is >= 0 and var sight ? OnGround(match.World.Map, sight) : null;

@@ -163,7 +163,7 @@ public sealed class GroundShape
         data[(int)Godot.Mesh.ArrayType.Normal] = part.Normals;
         data[(int)Godot.Mesh.ArrayType.Index] = part.Corners;
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, data);
+        Handed.Surface(mesh, data);
         return mesh;
     }
 

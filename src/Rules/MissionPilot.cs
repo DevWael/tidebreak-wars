@@ -22,12 +22,13 @@ public sealed class MissionPilot(Match match, int skill = 100)
         if (match.BuilderOf(0) is { } builder) builder.Saves = mission.Goal >= 0 && plan.Goals[mission.Goal].Money != null && (World.Tick > 7 * 60 * Tide.TicksPerSecond && match.ArmySize(0) >= 14 || match.ArmySize(0) >= 30);
         if (mission.Goal < 0 || plan.Goals[mission.Goal] is not { At: { } at, Money: null } goal) return;
         if (match.IsHidden(goal)) return; // it finds nothing by itself and waits for the mark
+        if (goal.Storm && (World.Sky.At(World.Tick) is not { Kind: not WeatherKind.Clear } storm || storm.Until - World.Tick < 12 * Tide.TicksPerSecond)) return; // it waits for the next one
         int cell = match.SpotOfGoal(at);
         if (cell < 0) return;
-        int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
+        int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && !World.IsHelpless(i) && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
         int[] army = [.. all.Take(Math.Max(1, all.Length * Skill / 100))];
-        // A base first gets an army together. After that all who are far from the mark and have nothing to do go there.
-        if (plan.Players[0].Base && _goal != mission.Goal && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
+        // A base first gets an army together, except when the sea does not wait for it, or a giant is to go. After that all who are far from the mark and have nothing to do go there.
+        if (plan.Players[0].Base && _goal != mission.Goal && goal.Until == null && !(goal.Carry is { } giant && match.UnitsOf(giant).Any(i => World.TypeOf(i).IsGiant)) && army.Length < 14 && World.Tick - mission.GoalSince < 5 * 60 * Tide.TicksPerSecond) return;
         if (goal.Stay is { } post)
         {
             // Those nearest to it stay there.
@@ -36,6 +37,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
             army = [.. army.Except(stays)];
             if (stays.Length < 3) cell = there; // first somebody has to be there again
         }
+        if (goal.Escort is { } friend && match.UnitsOf(friend) is [var ward, ..]) army = Guard(army, ward, cell, goal);
         if (goal.By is { } ferries) army = [.. army.Except(Ferry(match.UnitsOf(ferries), army, cell, goal.Stay != null && cell == match.PlaceOf(goal.Stay) ? cell : match.PlaceOf(goal.Dock!)))];
         // Until the sea comes the soldiers hold the walls.
         if (goal.Until != null && goal.Carry == null)
@@ -46,7 +48,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
                     match.Give(new Command(0, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
         }
-        // What has to get there comes behind the army, when enough of it is there or the time is running out.
+        // What has to get there comes behind the army, when enough of it is there or the time is running out. A giant waits for nobody.
         if (goal.Carry is { } carry && match.UnitsOf(carry) is { Length: > 0 } cargo)
         {
             army = [.. army.Except(cargo)];
@@ -56,14 +58,30 @@ public sealed class MissionPilot(Match match, int skill = 100)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.CanClear(i) && World.Kind[i] == Mover.Air && World.Order[i] == OrderKind.None).Select(World.IdOf)]));
             }
             int[] first = [.. army.Where(i => World.Kind[i] == Mover.Ship == (World.Kind[cargo[0]] == Mover.Ship))];
-            if (first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) >= Math.Min((first.Length + 1) / 2, Escort) || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
+            if (World.TypeOf(cargo[0]).IsGiant || first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) >= Math.Min((first.Length + 1) / 2, Escort) || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. cargo.Where(i => World.Map.Between(World.CellOf(i), cell) > 8_000L * 8_000).Select(World.IdOf)]));
             army = [.. army.Except(Sweep(army, cell))];
         }
-        bool fresh = _goal != mission.Goal || World.Tick - _sent > 45 * Tide.TicksPerSecond;
+        bool fresh = _goal != mission.Goal || goal.Until != null && plan.Players[0].Base || World.Tick - _sent > 45 * Tide.TicksPerSecond; // the computer that builds calls them home at once
         if (fresh) (_goal, _sent) = (mission.Goal, World.Tick);
         int[] go = [.. army.Where(i => World.Map.Between(World.CellOf(i), cell) > 12_000L * 12_000 && (fresh || World.Order[i] == OrderKind.None && World.Aim[i] < 0)).Select(World.IdOf)];
         if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, cell, -1, go));
+    }
+
+    /// <summary>Most of the army stays with somebody and goes for whoever comes near him. Returns those who go on to the mark.</summary>
+    private int[] Guard(int[] army, int ward, int cell, MissionGoal goal)
+    {
+        // What is carried drives by itself, but not away from its guards.
+        army = [.. army.Where(i => i != ward)];
+        int at = World.CellOf(ward), near = army.Count(i => World.Map.Between(World.CellOf(i), at) < 45_000L * 45_000);
+        int[] first = goal.Carry != null ? [] : [.. army.OrderByDescending(i => World.TypeOf(i).Speed).Take(Math.Max(3, army.Length / 4))], guards = [.. army.Except(first)];
+        int enemy = Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Team[i] == 1 && World.Kind[i] is not (Mover.Air or Mover.Fixed) && World.Views[0].CanSee(i) && World.DistanceBetween(ward, i) < 110_000L * 110_000).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : World.DistanceBetween(ward, i));
+        bool goes = near >= Math.Min(4, army.Length) && (enemy < 0 || World.DistanceBetween(ward, enemy) > 75_000L * 75_000 || match.World.Tick - match.Mission!.GoalSince > 6 * 60 * Tide.TicksPerSecond);
+        if (goal.Carry != null) match.Give(new Command(0, goes ? OrderKind.Move : OrderKind.None, goes ? cell : -1, -1, [World.IdOf(ward)]));
+        int to = enemy >= 0 ? World.CellOf(enemy) : at;
+        int[] go = [.. guards.Where(i => World.Aim[i] < 0 && World.Map.Between(World.CellOf(i), to) > 22_000L * 22_000).Select(World.IdOf)];
+        if (go.Length > 0) match.Give(new Command(0, OrderKind.AttackMove, to, -1, go));
+        return first;
     }
 
     /// <summary>Transports fill, sail to the dock and let everybody out, again and again. Returns all who are not across yet.</summary>

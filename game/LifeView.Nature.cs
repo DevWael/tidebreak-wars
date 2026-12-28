@@ -57,7 +57,7 @@ public sealed partial class LifeView
                 bool grazes = it.Pace < 0.2f && !afraid && Mathf.Sin(_time * 0.17f + n * 1.9f) > -0.55f;
                 it.Lift = Mathf.MoveToward(it.Lift, grazes ? LifeModels.GrazeOf(herd.Kind) : 0, delta * 1.4f);
                 it.Place = it.Place with { Y = _land.HeightAt(it.Place.X, it.Place.Z) };
-                _crowd.Put(herd.Kind, new Transform3D(small ? Turned(it.Heading, 1.35f) : OnSlope(it.Place, it.Heading, 0.6f).Scaled(Vector3.One * (1.12f + 0.06f * (n % 4))), it.Place), Fleece(herd.Kind, n), 0, grazes ? _time * 5 + n : it.Step, Mathf.Clamp(it.Pace * 0.5f, 0, 0.75f), it.Lift, grazes ? 0.05f : 0.03f);
+                _crowd.Put(herd.Kind, new Transform3D(small ? Turned(it.Heading, herd.Kind == LifeKind.Goose ? 1.1f : 1.35f) : OnSlope(it.Place, it.Heading, 0.6f).Scaled(Vector3.One * (1.12f + 0.06f * (n % 4))), it.Place), Fleece(herd.Kind, n), 0, grazes ? _time * 5 + n : it.Step, Mathf.Clamp(it.Pace * 0.5f, 0, 0.75f), it.Lift, grazes ? 0.05f : 0.03f);
             }
             if (!herd.Dog || afraid) continue;
             // The dog goes around his herd, and lies down in between.
@@ -85,6 +85,7 @@ public sealed partial class LifeView
         {
             LifePlan.Shorebirds flock = _plan!.Birds[f];
             ref FlockState it = ref _flocks[f];
+            if (flock.Kind == LifeKind.Seal) { ShowSeals(flock, f, delta, share); continue; }
             bool heron = flock.Kind == LifeKind.Heron;
             // Where the sea ends now. The way goes down all the time.
             float wanted = _moment.Level - (heron ? 0.22f : 0.02f), low = 0, high = flock.Way.Length;

@@ -35,7 +35,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new GoalPanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -49,6 +49,7 @@ public sealed partial class Hud : Control
 
     public override void _Process(double delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Panels);
         Clock += delta;
         Vector2 mouse = GetViewport().GetMousePosition();
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
@@ -59,6 +60,9 @@ public sealed partial class Hud : Control
         TipShown = tip;
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
     }
+
+    /// <summary>Where places of the world are on the screen in this picture.</summary>
+    public Sight Sight { get; } = new();
 
     /// <summary>The player has just pressed something, or the panels appear: all of them are painted again.</summary>
     public bool Stirs => _stirred > 0;
@@ -107,6 +111,7 @@ public abstract partial class HudPart(Hud hud) : Control
 
     public override void _Process(double delta)
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Panels);
         bool points = Rests > 0 && Covers(hud.Mouse), moves = (points || _pointed) && (hud.MouseMoves || points != _pointed);
         if (Rests > 0 && Clock < _next && !hud.Stirs && !moves && !Language.Watches) return; // the test of the languages reads what is painted
         _pointed = points;
@@ -117,9 +122,11 @@ public abstract partial class HudPart(Hud hud) : Control
 
     public override void _Draw()
     {
+        using Spent.Block _ = Spent.Of(Spent.Part.Panels);
         if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
         _areas.Clear();
         _buttons.Clear();
+        hud.Sight.Refresh(Battle.Camera);
         if (!Battle.HudHidden) Paint(Battle.Now);
         Look.Straight(this);
     }
