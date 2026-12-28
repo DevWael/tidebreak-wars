@@ -150,8 +150,9 @@ public enum AbilityUse : byte { None, Hold, Burst, Place }
 /// Magazine: a full magazine more, so the next shot comes at once. Raise: puts up the building that the unit raises.
 /// Flare: a light over the building it was sent to, or over the nearest enemy one within reach of its gun.
 /// SetDown: an aircraft lands and repairs itself. Crate: a box of ammunition for everybody near. LetGo: what it carries falls.
+/// GreatLight: nobody near it can aim. Eruption: burning rocks fall where most enemies stand. See World.Giants.cs.
 /// </remarks>
-public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise, Flare, SetDown, Crate, LetGo }
+public enum Effect : byte { None, Smoke, Blind, Mend, Sweep, Barrage, Pulse, Hide, Ram, Decoys, Dive, Hack, Storm, Magazine, Raise, Flare, SetDown, Crate, LetGo, GreatLight, Eruption }
 
 /// <summary>The one special thing a unit can do (F): one row of data/game/abilities.csv.</summary>
 public sealed class Ability

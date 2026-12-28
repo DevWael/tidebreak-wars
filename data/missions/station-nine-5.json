@@ -1,0 +1,113 @@
+{
+  "id": "nine5", "campaign": "nine", "number": 5,
+  "title": "Relieved",
+  "map": "Coral Isles",
+  "minutes": 25, "sea": "Slow", "hour": "Dusk", "seed": 5, "money": [14000, 9000, 7000, 7000],
+  "briefing": [
+    {"who": "nine", "text": "I want to rest. My four arms do not. They only believe commanders.", "mood": "tired, honest"},
+    {"who": "usa", "text": "So we go to each arm, and we say it aloud. Both of us.", "mood": "calm, she has decided"},
+    {"who": "egypt", "text": "You drive, Commander. I bring sandwiches.", "mood": "as if it were a trip to the beach"}
+  ],
+  "players": [
+    {"side": 0, "country": "france", "colour": 0, "base": true, "start": 7},
+    {"side": 0, "country": "usa", "colour": 4, "base": true, "start": 6, "level": [1, 1, 2, 2], "most": [20, 16, 14, 12]},
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0, "level": [1, 1, 2, 2], "most": [20, 16, 14, 12]},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "home": [430, 1180, 24],
+    "mast1": [812, 1148, 5], "mast2": [783, 848, 5], "mast3": [1270, 1112, 5], "mast4": [1275, 812, 5],
+    "arm1": [800, 1156, 24], "arm2": [775, 856, 24], "arm3": [1262, 1122, 24], "arm4": [1265, 825, 24],
+    "post1": [830, 1130, 20], "post2": [790, 835, 18], "post3": [1240, 1150, 20], "post4": [1240, 840, 18],
+    "heart": [1015, 930, 24], "court": [985, 900, 20], "gate": [1060, 925, 16],
+    "sea-east": [1420, 900, 25], "sea-north": [1010, 480, 25], "sea-south": [1000, 1300, 25]
+  },
+  "things": [
+    {"type": "radio-mast", "at": "mast1", "player": 3, "then": "one"},
+    {"type": "radio-mast", "at": "mast2", "player": 3, "then": "two"},
+    {"type": "radio-mast", "at": "mast3", "player": 3, "then": "three"},
+    {"type": "radio-mast", "at": "mast4", "player": 3, "then": "four"}
+  ],
+  "units": [
+    {"type": "halberd", "player": 0, "count": [8, 5, 4, 4], "at": "home"},
+    {"type": "missile-team", "player": 0, "count": [5, 3, 2, 2], "at": "home"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "post1", "tag": "guard1"},
+    {"type": "strider", "player": 3, "count": [1, 2, 3, 3], "at": "post1", "tag": "guard1"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 4, 5], "at": "post2", "tag": "guard2"},
+    {"type": "strider", "player": 3, "count": [1, 2, 3, 4], "at": "post2", "tag": "guard2"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 4, 5], "at": "post3", "tag": "guard3"},
+    {"type": "strider", "player": 3, "count": [1, 3, 4, 5], "at": "post3", "tag": "guard3"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 4, 5], "at": "post4", "tag": "guard4"},
+    {"type": "strider", "player": 3, "count": [1, 3, 4, 5], "at": "post4", "tag": "guard4"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 4, 5], "at": "court", "tag": "guard5"},
+    {"type": "strider", "player": 3, "count": [1, 2, 3, 4], "at": "gate", "tag": "guard5"}
+  ],
+  "goals": [
+    {"id": "first", "text": "Bring the commanders to the arm", "at": "arm1", "carry": "car"},
+    {"id": "second", "text": "Bring the commanders to the arm", "at": "arm2", "carry": "car"},
+    {"id": "third", "text": "Bring the commanders to the arm", "at": "arm3", "carry": "car"},
+    {"id": "fourth", "text": "Bring the commanders to the arm", "at": "arm4", "carry": "car"},
+    {"id": "heart", "text": "Bring the commanders to Pearl Fortress", "at": "heart", "carry": "car"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "first"}, {"send": {"type": "crossing-rig", "player": 0, "at": "home", "tag": "car", "name": "Both Commanders"}}]},
+    {"id": "hands", "wait": 6, "do": [{"say": "nine", "text": "My arms are good workers. They are very bad listeners.", "mood": "like a parent"}]},
+    {"id": "army", "when": [{"after": "hands", "seconds": 9}], "do": [{"say": "usa", "text": "Build an army first, Commander. Today we are only passengers.", "mood": "relaxed, and that is new"}]},
+    {"id": "summer", "when": [{"after": "start", "seconds": 90}], "do": [{"say": "egypt", "text": "Nice islands. Who builds a machine in such a place?", "mood": "curious, mouth full"}]},
+    {"id": "you", "when": [{"after": "summer", "seconds": 8}], "do": [{"say": "nine", "text": "You did. Both unions, in one summer. There was music.", "mood": "remembers it gladly"}]},
+    {"id": "together", "when": [{"after": "you", "seconds": 8}], "do": [{"say": "usa", "text": "Together? Nobody ever told us that.", "mood": "quiet, touched"}]},
+
+    {"id": "raid", "when": [{"after": "start", "seconds": [270, 240, 220, 200]}], "every": [120, 90, 75, 68], "times": 60, "until": "signed", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "sea-south", "order": "Hunt"}},
+      {"send": {"type": "hornets", "player": 3, "count": [1, 2, 3, 3], "at": "sea-south", "order": "Hunt"}}]},
+    {"id": "raid-north", "when": [{"after": "start", "seconds": 330}], "every": 140, "times": 60, "until": "signed", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "sea-north", "order": "Hunt"}}]},
+    {"id": "patience", "when": [{"after": "start", "seconds": [2700, 2520, 2340, 2160]}], "every": 80, "times": 200, "until": "signed", "do": [
+      {"send": {"type": "coil-crawler", "player": 3, "count": [4, 5, 6, 7], "at": "arm1", "order": "Hunt"}},
+      {"send": {"type": "strider", "player": 3, "count": [5, 6, 7, 8], "at": "sea-south", "order": "Hunt"}}]},
+    {"id": "closing", "when": [{"after": "patience"}], "do": [{"say": "nine", "text": "I am so tired that I close the sea again. I am sorry.", "mood": "very tired, truly sorry"}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 240}, {"alive": "own", "most": 22}], "every": [50, 70, 90, 120], "times": 60, "until": "witness", "do": [
+      {"send": {"type": "halberd", "player": 0, "count": [3, 1, 0, 0], "at": "home"}}, {"send": {"type": "missile-team", "player": 0, "count": [2, 1, 1, 1], "at": "home"}}]},
+    {"id": "asleep", "when": [{"after": "start", "seconds": [3300, 3000, 2820, 2640]}, {"not": "witness"}], "do": [{"end": "lost", "text": "The machine fell asleep, and the sea is closed."}]},
+    {"id": "car", "when": [{"after": "start", "seconds": 5}, {"alive": "car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "signed", "do": [
+      {"send": {"type": "crossing-rig", "player": 0, "at": "home", "tag": "car", "name": "Both Commanders"}},
+      {"say": "egypt", "text": "We are fine! The sandwiches are not. Another car, please.", "mood": "wet, cheerful, a little sad about lunch"}]},
+
+    {"id": "one", "when": [{"near": "arm1", "who": "car", "least": 1}], "wait": 3, "do": [
+      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard1"}, {"done": "first"}, {"say": "usa", "text": "Arm one, your work is done. You may rest.", "mood": "formal and kind"}]},
+    {"id": "one-says", "when": [{"after": "one", "seconds": 6}], "do": [{"goal": "second"}, {"say": "nine", "text": "Arm one says: finally.", "mood": "passes it on, exactly"}]},
+    {"id": "ask2", "when": [{"after": "one", "seconds": 15}], "do": [{"ask": true, "player": 2, "at": "post2"}, {"ask": true, "player": 1, "at": "post2"}]},
+
+    {"id": "two", "when": [{"after": "one"}, {"near": "arm2", "who": "car", "least": 1}], "wait": 3, "do": [
+      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard2"}, {"done": "second"}, {"say": "egypt", "text": "Arm two, you may rest. Also: what a view.", "mood": "formal for four words"}]},
+    {"id": "two-says", "when": [{"after": "two", "seconds": 6}], "do": [{"goal": "third"}, {"say": "nine", "text": "Arm two is crying. It is only oil.", "mood": "a little ashamed of the arm"}]},
+    {"id": "ask3", "when": [{"after": "two", "seconds": 15}], "do": [{"ask": true, "player": 1, "at": "post3"}, {"ask": true, "player": 2, "at": "post3"}]},
+    {"id": "cake", "when": [{"after": "two", "seconds": 40}], "do": [{"say": "nine", "text": "On the last day there was a cake. Both flags were on it.", "mood": "the best memory it has"}]},
+    {"id": "ate", "when": [{"after": "cake", "seconds": 8}], "do": [{"say": "egypt", "text": "And who ate our flag?", "mood": "suspects somebody"}]},
+    {"id": "ate2", "when": [{"after": "ate", "seconds": 5}], "do": [{"say": "nine", "text": "The others. You ate theirs.", "mood": "just the facts"}]},
+
+    {"id": "three", "when": [{"after": "two"}, {"near": "arm3", "who": "car", "least": 1}], "wait": 3, "do": [
+      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard3"}, {"done": "third"}, {"say": "usa", "text": "Arm three, thank you for everything. Good night.", "mood": "she means it"}]},
+    {"id": "three-says", "when": [{"after": "three", "seconds": 6}], "do": [{"goal": "fourth"}, {"say": "nine", "text": "Arm three sends a postcard. It has learnt that from you.", "mood": "proud"}]},
+    {"id": "ask4", "when": [{"after": "three", "seconds": 15}], "do": [{"ask": true, "player": 1, "at": "post4"}, {"ask": true, "player": 2, "at": "post4"}]},
+
+    {"id": "four", "when": [{"after": "three"}, {"near": "arm4", "who": "car", "least": 1}], "wait": 3, "do": [
+      {"join": "guard4"}, {"done": "fourth"}, {"say": "egypt", "text": "Arm four, my friend. Sit down. It is enough.", "mood": "warm, no joke this time"}]},
+    {"id": "four-says", "when": [{"after": "four", "seconds": 6}], "do": [{"goal": "heart"}, {"say": "nine", "text": "All arms sleep. Now there is only me. I am in the fortress.", "mood": "a little afraid"}]},
+    {"id": "sorry", "when": [{"after": "four", "seconds": 16}], "do": [
+      {"ask": true, "player": 1, "at": "gate"}, {"ask": true, "player": 2, "at": "gate"},
+      {"say": "nine", "text": "My last guards do not know it yet. I am sorry for that.", "mood": "embarrassed"}]},
+    {"id": "again", "when": [{"after": "one", "seconds": 150}], "every": 200, "times": 40, "until": "signed", "do": [{"ask": true, "player": 1, "at": "gate"}, {"ask": true, "player": 2, "at": "gate"}]},
+
+    {"id": "witness", "when": [{"after": "four"}, {"near": "heart", "who": "car", "least": 1}], "wait": 3, "do": [
+      {"done": "heart"}, {"peace": true}, {"join": "guard5"}, {"say": "nine", "text": "Two commanders. The form also needs a witness.", "mood": "reads the last page"}]},
+    {"id": "signed", "when": [{"after": "witness", "seconds": 7}], "do": [{"say": "nine", "text": "Commander, you were there the whole time. Please sign here.", "mood": "it has noticed him long ago"}]},
+    {"id": "relieve", "when": [{"after": "witness", "seconds": 15}], "do": [{"say": "usa", "text": "Station Nine, we relieve you.", "mood": "formal, her voice shakes a little"}]},
+    {"id": "watch", "when": [{"after": "witness", "seconds": 20}], "do": [{"say": "egypt", "text": "We have the sea now. All of us.", "mood": "formal, for the first time without a joke"}]},
+    {"id": "stand", "when": [{"after": "witness", "seconds": 26}], "do": [{"say": "nine", "text": "I am relieved.", "mood": "slowly, like a breath"}]},
+    {"id": "thanks", "when": [{"after": "witness", "seconds": 32}], "do": [{"say": "nine", "text": "Thank you. It was a long shift.", "mood": "very soft, the voice fades"}]},
+    {"id": "spring", "when": [{"after": "witness", "seconds": 42}], "do": [{"say": "egypt", "text": "So. The Mount, next spring?", "mood": "clears his throat"}]},
+    {"id": "card", "when": [{"after": "witness", "seconds": 48}], "do": [{"say": "usa", "text": "Bring the postcard yourself this time.", "mood": "smiles, one can hear it"}]},
+    {"id": "won", "when": [{"after": "witness", "seconds": 56}], "do": [{"end": "won"}]}
+  ]
+}

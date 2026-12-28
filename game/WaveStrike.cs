@@ -7,13 +7,14 @@ namespace TidebreakWars.Game;
 public sealed partial class WaveStrike(Terrain terrain, Effects effects) : StrikeLook(terrain, effects)
 {
     private const int Columns = 56;
-    private const float Swells = 4.5f, Drains = 3.5f;  // seconds before the first hit and after the last
+    private const float Swells = 4.5f, Drains = 3.5f, Lies = 14;  // seconds before the first hit and after the last
 
     private static readonly ArrayMesh _sheet = MakeSheet();
     private readonly float[] _stops = new float[Columns];
     private readonly bool[] _broken = new bool[Columns];
     private ShaderMaterial? _water;
     private MeshInstance3D? _wave;
+    private WaveDrift? _drift;
     private float _spray;
 
     /// <summary>Fine at the front and coarse behind it. x is along the way, z from -1 to 1 across.</summary>
@@ -64,7 +65,10 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         Vector3 off = at.Focus - front;
         float near = Math.Max(0, 1 - new Vector2(Math.Max(0, Math.Abs(off.Dot(side)) - power.Outer / 1000f), off.Dot(way)).Length() / 130);
         if (since > 0 && since < lasts) Shake = 0.55f * near;
-        return since < lasts + Drains;
+        _drift!.Show(from, way, side, power.Outer / 1000f, run, since > lasts ? 0 : high, at.Level, at.Now, Mathf.SmoothStep(lasts + Lies, lasts + Lies - 2.5f, since) * Mathf.SmoothStep(-1.5f, 0, since), at.World,
+            across => _stops[Math.Clamp((int)((across * 1000 / power.Outer + 1) / 2 * Columns), 0, Columns - 1)]);
+        _wave!.Visible = since < lasts + Drains;
+        return since < lasts + Lies;
     }
 
     /// <summary>High ground stops it. That is worked out once for each strip of the wave, in the same way as the rules do it.</summary>
@@ -94,6 +98,7 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         _water.SetShaderParameter("start", from);
         _water.SetShaderParameter("ahead", new Vector2(way.X, way.Z));
         _water.SetShaderParameter("half_wide", power.Outer / 1000f);
+        AddChild(_drift = new WaveDrift(Terrain, strike.Start, length, power.Outer / 1000f));
         AddChild(_wave = new MeshInstance3D { Mesh = _sheet, MaterialOverride = _water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-100, -20, -100), new Vector3(Terrain.Land.MapWide + 200, 60, Terrain.Land.MapHigh + 200)) });
     }
 
