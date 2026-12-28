@@ -38,7 +38,7 @@ public sealed record Drawing
     public static readonly int[] Sizes = [16, 28, 46, 74, 116, 180];
     /// <summary>The sides of the papers that one can begin with, in m.</summary>
     public static readonly int[] Papers = [1200, 1600, 2000];
-    public const int LeastSide = 100, MostSide = 250, MostStrokes = 400, MostPoints = 250, MostName = 24, MostKeeps = 8, MostVillages = 12;
+    public const int LeastSide = 100, MostSide = 250, MostStrokes = 400, MostPoints = 250, MostInAll = 4000 /* points of all strokes together */, MostName = 24, MostKeeps = 8, MostVillages = 12;
 
     /// <summary>The size of the map, in steps of 8 m.</summary>
     public int Wide { get; init; } = 200;
@@ -85,6 +85,16 @@ public sealed record Drawing
         }
     }
     public static int Parts(Fair fair) => fair switch { Fair.None => 1, Fair.Quarters => 4, _ => 2 };
+
+    /// <summary>With the starts in the order of the match.</summary>
+    public Drawing Round() => Layout.Round(this);
+    /// <summary>The same without what nobody sees, when the land stays the same: what is fair about the strokes decides where the game looks for starts.</summary>
+    public Drawing Short()
+    {
+        Drawing less = Tidy();
+        static Fair? Way(Drawing d) => d.Under == 0 && d.Strokes.Count > 0 && d.Strokes.All(s => s.Fair == d.Strokes[0].Fair) ? d.Strokes[0].Fair : null;
+        return Starts != null || Way(this) == Way(less) ? less : this;
+    }
 
     /// <summary>With a stroke more.</summary>
     public Drawing With(Stroke stroke) => this with { Strokes = [.. Strokes, stroke] };

@@ -40,7 +40,7 @@ public sealed partial class SetupScreen
         _ownKeys.Visible = MatchChoice.OnOwn;
     }
 
-    private static void PaintOwn(CanvasItem on, Rect2 box, bool lit)
+    internal static void PaintOwn(CanvasItem on, Rect2 box, bool lit)
     {
         var room = new Rect2(6, 6, box.Size.X - 12, box.Size.Y - 37);
         if (MatchChoice.OwnMap is { } title && OwnShelf.WithTitle(title) is { } entry && OwnShelf.Picture(entry.Id) is { } picture) Cover(on, picture, room);

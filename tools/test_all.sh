@@ -7,6 +7,9 @@ out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 failed=0
 say() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; failed=1; fi; }
+# What goes into the export for each computer. Before the build: both use the same folders for what lies between.
+"$here/tools/publish_check.sh" > "$out/publish.txt" 2>&1; say $? publish
+[ $failed = 0 ] || { grep FAIL -A5 "$out/publish.txt"; exit 1; }
 # As players get it: a quarter less work for the self-test. Without --no-incremental the option changes nothing that is built already.
 dotnet build "$here/game/TidebreakWars.csproj" --no-incremental -p:Optimize=true > "$out/build.txt" 2>&1; say $? build
 [ $failed = 0 ] || { grep " error " "$out/build.txt" | sort -u | head; exit 1; }

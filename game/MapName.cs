@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public static class MapName
 {
     /// <summary>The name of a coast in the letters of the player, or null when this is not the title of a coast.</summary>
-    internal static string? OfCoast(string title) => OwnCoast.IsTitle(title) ? OwnCoast.Of(title) is { } drawn ? OfDrawing(drawn) : T("Own coast") : !Coast.IsTitle(title) ? null : NumberIn(title) is { } number ? CoastName.Of(number, Language.Now.Id) : null;
+    internal static string? OfCoast(string title) => title == OwnCoast.Short("Own Coast ") || OwnCoast.IsTitle(title) ? OwnCoast.Of(title) is { } drawn ? OfDrawing(drawn) : T("Own coast") : !Coast.IsTitle(title) ? null : NumberIn(title) is { } number ? CoastName.Of(number, Language.Now.Id) : null;
 
     /// <summary>What the player calls it. Without a name it is simply his.</summary>
     internal static string OfDrawing(Drawing drawing) => drawing.Name != "" ? drawing.Name : T("Own coast");

@@ -29,6 +29,7 @@ internal sealed partial class OwnScreen : Control
     {
         (_id, _begin) = entry != null ? (entry.Id, entry.Drawing) : (OwnShelf.NewId(), new Drawing());
         if (entry != null) _kept = entry.Code;
+        _first = _id;
     }
 
     public override void _Ready()
@@ -36,11 +37,18 @@ internal sealed partial class OwnScreen : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _paper = new OwnPaper(_begin) { Name = "Paper", SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill }; // no text
         _paper.Changed += Refresh;
+        _paper.Full += () => Say(T("The paper is full"));
         Build();
         Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };
     }
 
     public OwnPaper Paper => _paper;
+
+    public override void _ExitTree() => _paper.Close();
+
+    /// <summary>The title of the coast with which the page was opened, as it is now.</summary>
+    public string? First => OwnShelf.All.FirstOrDefault(e => e.Id == _first)?.Title;
+    private readonly string _first;
 
     private void Build()
     {
@@ -234,7 +242,7 @@ internal sealed partial class OwnScreen : Control
         (_undo.Disabled, _redo.Disabled) = (!_paper.CanUndo, !_paper.CanRedo);
         _repair.Visible = _paper.Repairs || _paper.CanRepair;
         _repair.Disabled = _paper.Repairs;
-        (_play.Disabled, _copy.Disabled) = (_paper.IsEmpty, _paper.IsEmpty);
+        (_play.Disabled, _copy.Disabled) = (_paper.IsEmpty || _paper.Waits, _paper.IsEmpty || _paper.Waits);
         _save = 0.5;
     }
 
@@ -251,13 +259,15 @@ internal sealed partial class OwnScreen : Control
         Drawing d = _paper.Drawing;
         if (_paper.IsEmpty) return;
         string code = Code.Write(d);
-        if (code == _kept) return;
-        if (OwnShelf.Save(_id, d, _paper.Photo)) _kept = code;
+        // The picture belongs to this drawing or is not there. It comes when the land is ready, also when the page is opened again.
+        Image? photo = _paper.IsReal ? _paper.Photo : null;
+        if (code == _kept && (photo == null || OwnShelf.Picture(_id) != null)) return;
+        if (OwnShelf.Save(_id, d, photo)) _kept = code;
     }
 
     private void Copy()
     {
-        string code = Code.Write(_paper.Drawing.Tidy());
+        string code = Code.Write(_paper.Drawing.Short());
         DisplayServer.ClipboardSet(code);
         // How long it is, because some messages take no more than 2000 letters.
         _copy.Text = T($"Copied: {code.Length:N0} letters").Caps();
@@ -311,12 +321,15 @@ internal sealed partial class OwnScreen : Control
         Done?.Invoke(null);
     }
 
+    // By the letter on the key, because Z and Y change places on a German keyboard. In a language without them by the place.
+    private static Key Letter(InputEventKey key) => key.Keycode is >= Godot.Key.A and <= Godot.Key.Z ? key.Keycode : key.PhysicalKeycode;
+
     public override void _UnhandledKeyInput(InputEvent input)
     {
         if (input is not InputEventKey { Pressed: true } key || _window != null || _name.HasFocus()) return;
-        if (key.IsCommandOrControlPressed() && key.PhysicalKeycode is Godot.Key.Z or Godot.Key.Y)
+        if (key.IsCommandOrControlPressed() && Letter(key) is Godot.Key.Z or Godot.Key.Y)
         {
-            if (key.PhysicalKeycode == Godot.Key.Y || key.ShiftPressed) _paper.Redo(); else _paper.Undo();
+            if (Letter(key) == Godot.Key.Y || key.ShiftPressed) _paper.Redo(); else _paper.Undo();
             GetViewport().SetInputAsHandled();
         }
         else if (!key.Echo && key.PhysicalKeycode == Godot.Key.Space) { _paper.Flooded = !_paper.Flooded; Refresh(); GetViewport().SetInputAsHandled(); }

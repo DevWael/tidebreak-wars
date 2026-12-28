@@ -16,7 +16,8 @@ public static class CoastWork
     private const int AtOnce = 2;
     private static readonly System.Threading.Lock _door = new();
     private static readonly Dictionary<Page, int> _wanted = [];
-    private static readonly HashSet<int> _drawn = [], _failed = [];
+    private static readonly HashSet<int> _drawn = [], _failed = [], _measured = [];
+    private static readonly Dictionary<int, ulong> _prints = [];
     private static int _workers;
 
     /// <summary>Whether everything that the menu shows of this map is there. Only a coast has to be drawn first.</summary>
@@ -43,6 +44,31 @@ public static class CoastWork
     /// <summary>A page closes: nobody waits for its coast any more.</summary>
     public static void Leave(string title, Page page) { lock (_door) if (_wanted.TryGetValue(page, out int number) && number == CoastKey.Of(title)) _wanted.Remove(page); }
 
+    /// <summary>What tells the land of this coast from any other land, for a match together: see <see cref="Coast.Print"/>. Nothing while it is not drawn yet.</summary>
+    public static ulong? PrintOf(string title)
+    {
+        if (CoastKey.Of(title) is not { } number) return null;
+        lock (_door)
+        {
+            if (_prints.TryGetValue(number, out ulong print)) return print;
+            if (MapFile.PlanIfReady(title) == null || !_measured.Add(number)) return null;
+        }
+        // It was drawn for another page, or for a match.
+        Beside.Run(() =>
+        {
+            try { KeepPrint(number); }
+            catch (Exception problem) { if (!Beside.Ends) GD.PushWarning($"{title} could not be measured: {problem.Message}"); }
+            finally { lock (_door) _measured.Remove(number); }
+        });
+        return null;
+    }
+
+    private static void KeepPrint(int number)
+    {
+        ulong print = NewCoast.Coast.Of(CoastKey.TitleOf(number)).Print();
+        lock (_door) _prints[number] = print;
+    }
+
     private static async Task Work()
     {
         bool drew = false;
@@ -56,7 +82,7 @@ public static class CoastWork
                 if (number == 0)
                 {
                     // Drawing leaves some hundred MB behind that nobody needs any more.
-                    if (--_workers == 0 && drew) GC.Collect(2, GCCollectionMode.Forced, blocking: false);
+                    if (--_workers == 0 && drew && !Beside.Ends) GC.Collect(2, GCCollectionMode.Forced, blocking: false);
                     return;
                 }
                 _drawn.Add(number);
@@ -66,11 +92,12 @@ public static class CoastWork
             try
             {
                 MapFile.Plan(title);
+                KeepPrint(number);
                 if (IsWanted()) MapCard.PrepareCoast(title);
             }
             catch (Exception problem)
             {
-                GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
+                if (!Beside.Ends) GD.PushWarning($"{title} could not be drawn: {problem.Message}"); // the match itself will say what is wrong
                 lock (_door) _failed.Add(number);
             }
             lock (_door)

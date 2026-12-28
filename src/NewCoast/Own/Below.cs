@@ -23,6 +23,9 @@ public static class Below
         return new Drawing { Wide = s.Wide, High = s.High, Climate = Array.IndexOf(Drawing.Climates, s.Climate), Places = s.Starts.Length, Under = under, Starts = s.Starts, Forts = s.Forts };
     }
 
+    /// <summary>Whether <see cref="Begin"/> is there at once, and does not draw a coast first.</summary>
+    public static bool IsReady(int under) { if (under <= 0) return true; lock (_door) return _coasts.Any(c => c.Number == under); }
+
     internal static void Lay(int under, Paper paper)
     {
         Sheet s = Of(under);

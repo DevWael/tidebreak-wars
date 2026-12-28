@@ -51,8 +51,13 @@ public static class Ahead
         while (true)
         {
             await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
+            (Map Map, Landscape Land)? done = null; // the things themselves: to ask for them again later could push out those of a match that has begun
             string? first;
-            lock (_door) first = _wanted?.Map;
+            lock (_door)
+            {
+                if (Beside.Ends) { _works = false; return; }
+                first = _wanted?.Map;
+            }
             if (first != null && !CoastWork.Want(first, CoastWork.Page.Match)) continue; // while the player presses on, only the last one is drawn
             lock (_work)
             {
@@ -66,12 +71,17 @@ public static class Ahead
                 {
                     Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
                     if (Counts()) Saves.WarmUp();
+                    if (Counts()) done = (Map.GetReady(next.map, next.sea), Landscape.Of(next.map));
                 }
                 catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
                 lock (_door) if (_wanted == next) _wanted = null;
 
                 bool Counts() { lock (_door) return _wanted == next; }
             }
+            // The villages last, and a match does not wait for them: the way in passes them only when they are known (Battle.Overture.cs).
+            if (done is not { } ready) continue;
+            try { LifeView.WorkOut(ready.Map, ready.Land); }
+            catch (Exception problem) { GD.PushWarning($"{ready.Map.Title} has no life yet: {problem.Message}"); } // no text
         }
     }
 

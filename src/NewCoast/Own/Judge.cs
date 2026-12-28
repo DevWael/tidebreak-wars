@@ -26,6 +26,7 @@ internal sealed class Judge
 {
     /// <summary>What a group of vents is called. The names are those of the other maps, so there are words for them in every language. The last one is salvage.</summary>
     public static readonly string[] Names = ["Home", "Field", "Mud", "Sea", "Valley", "Headland", "Quarry", "Sedge", "Old Shore", "Fell", "Farm", "Narrow Sound", "Citadel", "Fortress", "Fort", "Salvage"];
+    private const int MostVents = 48; // as the rules have it: MapFile.MostVents
     public const int Home = 0, Field = 1, Mud = 2, SeaVent = 3, Between = 4, Citadel = 12, OtherGreat = 13, SmallFort = 14, Salvage = 15;
 
     public readonly Raise Land;
@@ -297,8 +298,10 @@ internal sealed class Judge
                 cells.Add(cell);
                 Take([cell]);
             }
-            if (cells.Count == group.At.Length) Groups.Add((group.Kind, [.. cells]));
+            if (cells.Count == group.At.Length && (group.Kind == Salvage || Groups.Where(g => g.Kind != Salvage).Sum(g => g.Cells.Length) + cells.Count <= MostVents)) Groups.Add((group.Kind, [.. cells]));
         }
+        // They were laid for other starts: then the game lays them anew.
+        if (Groups.All(g => g.Kind == Salvage)) { Groups.Clear(); LayAll(); }
         bool[] Clear(bool[] fits, float gap) { var clear = new bool[fits.Length]; for (int n = 0; n < clear.Length; n++) clear[n] = fits[n] && _far[n] > gap; return clear; }
     }
 

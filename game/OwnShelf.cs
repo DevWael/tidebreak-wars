@@ -10,7 +10,7 @@ internal static class OwnShelf
     public sealed record Entry(string Id, string Code, Drawing Drawing) { public string Title => OwnCoast.TitleOf(Code); }
 
     /// <summary>More are not kept in view. Old ones stay on the disk.</summary>
-    public const int Most = 60;
+    public const int Most = 400;
     private static string Folder => SelfTest.Started || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--screens")) ? "user://own-test" : "user://own"; // no text
     private static List<Entry>? _all;
     private static readonly Dictionary<string, Texture2D> _pictures = [];
@@ -57,6 +57,7 @@ internal static class OwnShelf
             picture.SaveWebp($"{Folder}/{id}.webp", true, 0.86f);
             _pictures[id] = Handed.Texture(picture);
         }
+        else { _pictures.Remove(id); if (Godot.FileAccess.FileExists($"{Folder}/{id}.webp")) DirAccess.RemoveAbsolute($"{Folder}/{id}.webp"); }
         return true;
     }
 

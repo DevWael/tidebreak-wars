@@ -14,6 +14,8 @@ internal sealed partial class OwnPaper : Control
 {
     /// <summary>Something is new: the drawing, the land, a mark. The page looks at everything again.</summary>
     public event Action? Changed;
+    /// <summary>There is no room for one more.</summary>
+    public event Action? Full;
 
     public OwnTool Tool { get; set; } = OwnTool.Land;
     public int BrushSize { get; set; } = 4;
@@ -22,12 +24,14 @@ internal sealed partial class OwnPaper : Control
     /// <summary>The newest coast that is ready, of this drawing or of one before it.</summary>
     public OwnMade? Made { get; private set; }
     /// <summary>What is on the screen is the real land of this drawing.</summary>
-    public bool IsReal => Made?.Drawing == Drawing && !_painting;
-    public bool Busy => _maker.Busy || _wait > 0;
+    public bool IsReal => Made?.Drawing == Drawing && !_painting && !Waits;
+    /// <summary>The coast that lies under the drawing is still being made. Until then the paper is empty and nobody draws.</summary>
+    public bool Waits { get; private set; }
+    public bool Busy => _maker.Busy || _wait > 0 || Waits;
     public bool Repairs { get; private set; }
     /// <summary>What is wrong can be put right: the game has not tried it on this drawing yet.</summary>
-    public bool CanRepair => IsReal && Made!.Coast.Marks.Count > 0 && Drawing.Strokes != _asGoodAsItGets;
-    private IReadOnlyList<Stroke>? _asGoodAsItGets;
+    public bool CanRepair => IsReal && Made!.Coast.Marks.Count > 0 && Code.Write(Drawing with { Name = "" }) != _asGoodAsItGets;
+    private string _asGoodAsItGets = "";
     /// <summary>Nothing is on the paper.</summary>
     public bool IsEmpty => Drawing is { Strokes.Count: 0, Under: 0, Starts: null, Forts: null, Villages: null };
     /// <summary>The sea on this paper: it is low, or high.</summary>
@@ -49,7 +53,7 @@ internal sealed partial class OwnPaper : Control
     private double _clock;
     private const int MostSteps = 300, PapersKept = 24;
 
-    public OwnPaper(Drawing drawing) { _steps.Add(new(drawing, null)); MouseFilter = MouseFilterEnum.Stop; ClipContents = true; FocusMode = FocusModeEnum.None; }
+    public OwnPaper(Drawing drawing) { _steps.Add(new(new Drawing { Wide = drawing.Wide, High = drawing.High, Climate = drawing.Climate, Places = drawing.Count, Name = drawing.Name }, null)); _begin = drawing; MouseFilter = MouseFilterEnum.Stop; ClipContents = true; FocusMode = FocusModeEnum.None; }
 
     public override void _Ready()
     {
@@ -59,11 +63,12 @@ internal sealed partial class OwnPaper : Control
         LayoutDirection = LayoutDirectionEnum.Ltr; // a map is the same in every language
         Resized += Fit;
         MouseExited += () => { _marks.Mouse = null; };
-        Unfold(true);
-        Fit();
+        Open(_begin);
     }
+    private readonly Drawing _begin;
 
-    public override void _ExitTree()
+    /// <summary>The page closes. Not when the paper only moves to another place in it.</summary>
+    public void Close()
     {
         _maker.Close();
         Made = null;
@@ -71,30 +76,68 @@ internal sealed partial class OwnPaper : Control
 
     // ---- The steps ----
 
-    public bool CanUndo => _at > 0 && !_painting && !Repairs;
-    public bool CanRedo => _at < _steps.Count - 1 && !_painting && !Repairs;
+    public bool CanUndo => _at > 0 && !_painting && !Repairs && !Waits;
+    public bool CanRedo => _at < _steps.Count - 1 && !_painting && !Repairs && !Waits;
     public void Undo() { if (CanUndo) { _at--; Unfold(false); } }
     public void Redo() { if (CanRedo) { _at++; Unfold(false); } }
 
     /// <summary>One step more. What was taken back before it is gone.</summary>
-    public void Do(Drawing drawing, Paper? paper = null)
+    /// <returns>Whether there was room for it: what cannot be written cannot be played on or kept.</returns>
+    public bool Do(Drawing drawing, Paper? paper = null)
     {
+        if (Waits) return false;
+        if (!Code.Fits(drawing)) { Unfold(false); Full?.Invoke(); return false; }
         _steps.RemoveRange(_at + 1, _steps.Count - _at - 1);
         _steps.Add(new(drawing, paper));
         if (_steps.Count > MostSteps) _steps.RemoveAt(0);
         _at = _steps.Count - 1;
         if (_at >= PapersKept) _steps[_at - PapersKept] = _steps[_at - PapersKept] with { Paper = null };
         Unfold(false);
+        return true;
     }
 
-    /// <summary>The name is no step: nobody wants to take back its letters.</summary>
-    public void Rename(string name) => _steps[_at] = _steps[_at] with { Drawing = Drawing with { Name = name } };
+    /// <summary>The name is no step: nobody wants to take back its letters. The land has nothing to do with it.</summary>
+    public void Rename(string name)
+    {
+        // What looks like one letter can count as two and more.
+        while (name.Length > Drawing.MostName) name = name[..^(char.IsLowSurrogate(name[^1]) ? 2 : 1)];
+        bool real = IsReal;
+        for (int n = 0; n < _steps.Count; n++) _steps[n] = _steps[n] with { Drawing = _steps[n].Drawing with { Name = name } };
+        if (real) Made = Made! with { Drawing = Drawing };
+    }
 
-    /// <summary>Something else begins: another paper, or a coast of a friend. It can be taken back too.</summary>
-    public void Open(Drawing drawing) { Do(drawing); Fit(); }
+    /// <summary>Something else begins: another paper, or a coast of a friend. It has steps of its own, or going back would write one coast over the other.</summary>
+    public async void Open(Drawing drawing)
+    {
+        int turn = ++_opens;
+        _asGoodAsItGets = "";
+        (_held, _painting, Repairs) = (null, false, false);
+        if (!Below.IsReady(drawing.Under))
+        {
+            // The coast under it takes seconds.
+            Waits = true;
+            Begin(new Drawing { Wide = drawing.Wide, High = drawing.High, Climate = drawing.Climate, Places = drawing.Count, Name = drawing.Name });
+            Task work = Beside.Run(() => { try { Below.Begin(drawing.Under); } catch (Exception problem) { if (!Beside.Ends) GD.PushWarning($"Coast {drawing.Under}: {problem.Message}"); } });
+            while (!work.IsCompleted) { await Task.Delay(30); if (!IsInstanceValid(this) || turn != _opens) return; }
+            drawing = drawing with { Name = Drawing.Name };
+        }
+        Waits = false;
+        Begin(drawing);
+    }
+    private int _opens; // goes up with every paper: what an older one waited for does not count any more
+
+    private void Begin(Drawing drawing)
+    {
+        _steps.Clear();
+        _steps.Add(new(drawing, null));
+        _at = 0;
+        Unfold(true);
+        Fit();
+    }
 
     private void Unfold(bool first)
     {
+        _few = null;
         Step step = _steps[_at];
         if (step.Paper == null) _steps[_at] = step = step with { Paper = new Paper(step.Drawing) };
         bool other = first || _paper.Wide != step.Paper!.Wide || _paper.High != step.Paper.High || !SameLook(step.Drawing);
@@ -123,7 +166,7 @@ internal sealed partial class OwnPaper : Control
     /// <summary>The game puts right what is wrong. It is one step, so it can be taken back.</summary>
     public void Repair()
     {
-        if (Repairs || Made is not { Coast.Marks.Count: > 0 }) return;
+        if (Repairs || Waits || Made is not { Coast.Marks.Count: > 0 }) return;
         (Repairs, _wait) = (true, 0);
         _maker.Want(Drawing, repair: true);
         Changed?.Invoke();
@@ -141,12 +184,13 @@ internal sealed partial class OwnPaper : Control
         if (_maker.TakeRepaired() is { } better)
         {
             Repairs = false;
-            _asGoodAsItGets = Code.Write(better) != Code.Write(Drawing) ? better.Strokes : Drawing.Strokes;
+            better = better with { Name = Drawing.Name }; // he may have written it meanwhile
+            _asGoodAsItGets = Code.Write(better with { Name = "" });
             // It is a step of its own only when something could be done.
             if (Code.Write(better) != Code.Write(Drawing)) Do(better); else { Ask(0.01); Changed?.Invoke(); }
         }
         else if (Repairs && !_maker.Busy) { Repairs = false; Changed?.Invoke(); }
-        if (_maker.Take() is { } made && made.Drawing with { Name = "" } == Drawing with { Name = "" } && !_painting) Show(made);
+        if (_held == null && _maker.Take() is { } made && made.Drawing with { Name = "" } == Drawing with { Name = "" } && !_painting) Show(made);
         if (_dirty) Ink();
         _marks.QueueRedraw();
     }
@@ -217,7 +261,7 @@ internal sealed partial class OwnPaper : Control
     public IReadOnlyList<Keep> Forts => Drawing.Forts ?? Laid?.Coast.LaidForts ?? [];
     public IReadOnlyList<Peg> Villages => Drawing.Villages ?? Laid?.Coast.LaidVillages ?? [];
     public IReadOnlyList<Veins> Vents => Drawing.Vents ?? Laid?.Coast.LaidVents ?? [];
-    private OwnMade? Laid => Made;
+    private OwnMade? Laid => Made?.Coast.Places == Drawing.Count ? Made : null; // of a drawing for other players nothing can be taken over
 
     // ---- The hand ----
 
@@ -236,7 +280,7 @@ internal sealed partial class OwnPaper : Control
 
     public override void _GuiInput(InputEvent input)
     {
-        if (Repairs) return;
+        if (Repairs || Waits) return;
         switch (input)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown, Pressed: true } wheel:
@@ -307,8 +351,7 @@ internal sealed partial class OwnPaper : Control
         var stroke = new Stroke(_brush, BrushSize, Fair, Drawing.Thin(_hand, Math.Max(6, size / 7f)));
         Drawing next = Drawing.With(stroke);
         // Full: what is covered goes first.
-        if (next.Strokes.Count > Drawing.MostStrokes) next = next.Tidy();
-        if (next.Strokes.Count > Drawing.MostStrokes) { Unfold(false); return; }
+        if (!Code.Fits(next)) next = next.Tidy();
         Paper paper = _steps[_at].Paper!.Copy();
         paper.Lay(stroke);
         Main.Click();
@@ -338,7 +381,8 @@ internal sealed partial class OwnPaper : Control
         return best;
     }
 
-    private static IEnumerable<Peg> Copies(Peg at, Fair fair, Drawing d) => Drawing.Copies(at, fair, d.Wide, d.High);
+    // On paper that is no square a quarter can turn a place out of it: such a copy is left out, or stays at the edge when it is moved.
+    private static IEnumerable<Peg> Copies(Peg at, Fair fair, Drawing d, bool all = false) => Drawing.Copies(at, fair, d.Wide, d.High).Where(p => all || p.X >= 0 && p.Y >= 0 && p.X <= d.Wide && p.Y <= d.High).Select(p => new Peg(Math.Clamp(p.X, 0, d.Wide), Math.Clamp(p.Y, 0, d.High)));
 
     /// <summary>Puts down what the hand holds, and its copies when everybody gets the same.</summary>
     private void Put(Vector2 at)
@@ -349,11 +393,11 @@ internal sealed partial class OwnPaper : Control
             case OwnTool.Start:
             {
                 // The first one that is put down begins anew: the places of the game go.
-                var starts = Drawing.Starts?.ToList() ?? [];
+                var starts = Drawing.Starts?.ToList() ?? (_few is { } lone ? [lone] : []);
                 foreach (Peg p in places) { if (starts.Any(s => Far(s, p) < 34)) continue; if (starts.Count == 8) starts.RemoveAt(0); starts.Add(p); }
                 _few = starts.Count < 2 ? starts[0] : null;
                 if (_few != null) { Main.Click(); Changed?.Invoke(); return; } // one alone is no match yet
-                Give(Drawing with { Starts = starts, Places = starts.Count, Vents = null });
+                Give((Drawing with { Starts = starts, Places = starts.Count, Vents = null }).Round());
                 break;
             }
             case OwnTool.Fortress or OwnTool.Fort:
@@ -384,15 +428,15 @@ internal sealed partial class OwnPaper : Control
         Main.Click();
         // Where everybody gets the same, what stands at the place of its copies goes along.
         Peg from = held.What switch { What.Start => Starts[held.Number], What.Fort => Forts[held.Number].At, What.Village => Villages[held.Number], _ => Vents[held.Number].At[held.Part] };
-        (Peg From, Peg To)[] moves = [.. Copies(from, Fair, Drawing).Zip(Copies(to, Fair, Drawing))];
+        (Peg From, Peg To)[] moves = [.. Copies(from, Fair, Drawing, all: true).Zip(Copies(to, Fair, Drawing, all: true))];
         Peg Moved(Peg at, bool own) => own ? to : moves.Skip(1).Where(m => Math.Abs(m.From.X - at.X) + Math.Abs(m.From.Y - at.Y) < 10).Select(m => (Peg?)m.To).FirstOrDefault() ?? at;
-        Give(held.What switch
+        Give((held.What switch
         {
             What.Start => Drawing with { Starts = [.. Starts.Select((s, n) => Moved(s, n == held.Number))], Places = Starts.Count },
             What.Fort => Drawing with { Forts = [.. Forts.Select((f, n) => f with { At = Moved(f.At, n == held.Number) })] },
             What.Village => Drawing with { Villages = [.. Villages.Select((v, n) => Moved(v, n == held.Number))] },
             _ => Drawing with { Vents = [.. Vents.Select((v, n) => new Veins(v.Kind, [.. v.At.Select((p, k) => Moved(p, n == held.Number && k == held.Part))]))] },
-        });
+        }).Round());
     }
 
     private void Remove(Held held)

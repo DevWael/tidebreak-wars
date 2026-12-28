@@ -11,7 +11,9 @@ public partial class Main
         // One that is only known from its title, because its file is gone, becomes one of his again.
         OwnShelf.Entry? entry = title == null ? null : OwnShelf.WithTitle(title) ?? (OwnCoast.Of(title) is { } drawing ? new OwnShelf.Entry(OwnShelf.NewId(), "", drawing) : null);
         var page = new OwnScreen(entry);
-        page.Done += done => { if (done != null) MatchChoice.SetMap(done); ShowStart(); };
+        // The coast that is chosen stays chosen when he has drawn on it, also when he only goes back.
+        bool chosen = title != null && title == MatchChoice.Map;
+        page.Done += done => { if ((done ?? (chosen ? page.First : null)) is { } map) MatchChoice.SetMap(map); ShowStart(); };
         Show(page, page.Leave);
     }
 

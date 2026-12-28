@@ -118,7 +118,7 @@ internal sealed class OwnMaker
     }
 
     /// <summary>The hand is on the paper: nothing is made until it wants something again.</summary>
-    public void Rest() { lock (_door) { _wanted = null; _turn++; } }
+    public void Rest() { lock (_door) { (_wanted, _made, _repaired) = (null, null, null); _turn++; } }
 
     /// <summary>The page closes.</summary>
     public void Close() { lock (_door) { (_closed, _wanted, _made, _repaired) = (true, null, null, null); _turn++; } }
