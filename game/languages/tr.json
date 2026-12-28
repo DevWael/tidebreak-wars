@@ -4068,5 +4068,27 @@
   "Pearl Isles": "İnci Adaları",
   "Clove Island": "Karanfil Adası",
   "Lantern Island": "Fener Adası"
+ },
+ "the speed test": {
+  "The number of things in the picture": "Görüntüdeki nesne sayısı",
+  "Unit models": "Birim modelleri",
+  "Panels": "Paneller",
+  "Look of the ground": "Zeminin görünümü",
+  "Loading the battle ...": "Savaş yükleniyor ...",
+  "Stop and go back": "Durdur ve geri dön",
+  "The test stopped: {0}": "Test durdu: {0}",
+  "{0} s left": "{0} sn kaldı",
+  "A battle with 300 units ...": "300 birimli bir savaş ...",
+  "Looking for the best picture ...": "En iyi görüntü aranıyor ...",
+  "Measuring what costs most ...": "En çok neyin yük olduğu ölçülüyor ...",
+  "The game now uses {0} with {1}p on this computer.": "Oyun bu bilgisayarda artık {0}, {1}p kullanıyor.",
+  "The game runs smoothly on this computer.": "Oyun bu bilgisayarda akıcı çalışıyor.",
+  "The game is nearly smooth on this computer.": "Oyun bu bilgisayarda neredeyse akıcı.",
+  "The game stutters on this computer.": "Oyun bu bilgisayarda takılıyor.",
+  "Frames a second: {0}. In the slowest moments: {1}.": "Saniyedeki kare: {0}. En yavaş anlarda: {1}.",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Bu bilgisayar için en iyi görüntü: {0}, {1}p. Şu an: {2}, {3}p.",
+  "What costs most here: {0}": "Burada en çok yük olan: {0}",
+  "The whole report is copied. Paste it into a message.": "Raporun tamamı kopyalandı. Bir mesaja yapıştır.",
+  "Back to the menu": "Menüye dön"
  }
 }

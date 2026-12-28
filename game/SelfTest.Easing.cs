@@ -46,6 +46,12 @@ public partial class SelfTest
             bool ended = work ? at.Lines == 2160 && at.Values[(int)Setting.Smoothing] == 4 && at.Values[(int)Setting.Effects] == 0 : at.Lines == Video.FewestLines && at.Values[(int)Setting.Smoothing] == 1;
             Check(work ? "a slow processor keeps all its points, and loses effects, life and shadows" : "a slow graphics card goes down in small steps to a plain picture", falls && order && ended && steps is > 2 and < 60 && most < 0.17f && at.Values[(int)Setting.Shadows] == 0, $"{steps} steps, the largest {100 * most:F0}% of the lines, {at.Lines} lines");
         }
+        // The speed test goes at once to a picture that should be fast enough, and with a slow processor to a plainer one with as many points.
+        float room = Video.Room;
+        Video.Room = Video.Lines[^1];
+        int far = SpeedTest.Lower(2, 28, 6, 14), near = SpeedTest.Lower(2, 15, 6, 14), plain = SpeedTest.Lower(2, 8, 20, 14), end = SpeedTest.Lower(9, 40, 6, 14);
+        Video.Room = room;
+        Check("the speed test finds a fast enough picture in one step", far == 6 && near == 3 && plain == 4 && end == 9, $"{far} {near} {plain} {end}");
         // What was lowered is used and remembered like a preset, and the plants go one by one.
         Video.SetPreset((int)Quality.High);
         float[] shares = [0.3f, 0.65f, 1];

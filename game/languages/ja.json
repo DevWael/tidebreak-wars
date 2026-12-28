@@ -3980,5 +3980,27 @@
   "Pearl Isles": "真珠諸島",
   "Clove Island": "丁子島",
   "Lantern Island": "灯籠島"
+ },
+ "the speed test": {
+  "The number of things in the picture": "画面内の物の数",
+  "Unit models": "ユニットのモデル",
+  "Panels": "パネル",
+  "Look of the ground": "地面の見た目",
+  "Loading the battle ...": "戦闘を読み込み中 ...",
+  "Stop and go back": "中止して戻る",
+  "The test stopped: {0}": "テストが中断しました: {0}",
+  "{0} s left": "残り {0} 秒",
+  "A battle with 300 units ...": "ユニット300体の戦闘 ...",
+  "Looking for the best picture ...": "最適な画質を探しています ...",
+  "Measuring what costs most ...": "何が一番重いか測定中 ...",
+  "The game now uses {0} with {1}p on this computer.": "このコンピューターでは今後 {0}、{1}p を使います。",
+  "The game runs smoothly on this computer.": "このコンピューターでゲームは滑らかに動きます。",
+  "The game is nearly smooth on this computer.": "このコンピューターでゲームはほぼ滑らかに動きます。",
+  "The game stutters on this computer.": "このコンピューターではゲームがカクつきます。",
+  "Frames a second: {0}. In the slowest moments: {1}.": "1秒あたりのフレーム数: {0}。最も遅い瞬間: {1}。",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "このコンピューターに最適な画質: {0}、{1}p。現在は {2}、{3}p。",
+  "What costs most here: {0}": "ここで一番重いもの: {0}",
+  "The whole report is copied. Paste it into a message.": "レポート全体をコピーしました。メッセージに貼り付けてください。",
+  "Back to the menu": "メニューに戻る"
  }
 }

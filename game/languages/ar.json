@@ -4420,5 +4420,27 @@
   "Pearl Isles": "جزر اللؤلؤ",
   "Clove Island": "جزيرة القرنفل",
   "Lantern Island": "جزيرة الفانوس"
+ },
+ "the speed test": {
+  "The number of things in the picture": "عدد الأشياء في الصورة",
+  "Unit models": "نماذج الوحدات",
+  "Panels": "اللوحات",
+  "Look of the ground": "شكل الأرض",
+  "Loading the battle ...": "جارٍ تحميل المعركة ...",
+  "Stop and go back": "توقف وارجع",
+  "The test stopped: {0}": "توقف الاختبار: {0}",
+  "{0} s left": "بقيت {0} ث",
+  "A battle with 300 units ...": "معركة فيها 300 وحدة ...",
+  "Looking for the best picture ...": "نبحث عن أفضل صورة ...",
+  "Measuring what costs most ...": "نقيس ما يكلّف أكثر ...",
+  "The game now uses {0} with {1}p on this computer.": "تستخدم اللعبة الآن {0} بدقة {1}p على هذا الكمبيوتر.",
+  "The game runs smoothly on this computer.": "اللعبة سلسة على هذا الكمبيوتر.",
+  "The game is nearly smooth on this computer.": "اللعبة شبه سلسة على هذا الكمبيوتر.",
+  "The game stutters on this computer.": "اللعبة تتقطع على هذا الكمبيوتر.",
+  "Frames a second: {0}. In the slowest moments: {1}.": "الإطارات في الثانية: {0}. في أبطأ اللحظات: {1}.",
+  "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "أفضل صورة لهذا الكمبيوتر: {0} بدقة {1}p. الآن: {2} بدقة {3}p.",
+  "What costs most here: {0}": "أكثر ما يكلّف هنا: {0}",
+  "The whole report is copied. Paste it into a message.": "نُسخ التقرير كله. الصقه في رسالة.",
+  "Back to the menu": "العودة إلى القائمة"
  }
 }
