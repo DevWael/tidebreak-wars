@@ -35,9 +35,9 @@ public static class QuickPng
         BinaryPrimitives.WriteInt32BigEndian(head, wide);
         BinaryPrimitives.WriteInt32BigEndian(head.AsSpan(4), high);
         (head[8], head[9]) = (8, 2); // eight bits, three colours
-        Piece("IHDR", head);
-        Piece("IDAT", packed.GetBuffer().AsSpan(0, (int)packed.Length));
-        Piece("IEND", []);
+        Piece("IHDR", head); // no text
+        Piece("IDAT", packed.GetBuffer().AsSpan(0, (int)packed.Length)); // no text
+        Piece("IEND", []); // no text
 
         void Piece(string name, ReadOnlySpan<byte> content)
         {
