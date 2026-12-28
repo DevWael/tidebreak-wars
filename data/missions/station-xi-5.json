@@ -10,7 +10,7 @@
   ],
   "players": [
     {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0},
-    {"side": 0, "army": "Nato", "colour": 6},
+    {"side": 0, "army": "Nato", "colour": 4},
     {"side": 0, "country": "north-korea", "colour": 7},
     {"side": 1, "army": "Nato", "colour": 1},
     {"side": 1, "army": "Soviet", "colour": 2}
@@ -37,7 +37,7 @@
       {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "south", "order": "Attack", "to": "home"}},
       {"send": {"type": "mule", "player": 4, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "light"}}]},
 
-    {"id": "first", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "boats"}, {"look": "mouth", "seconds": 12}, {"say": "north-korea", "text": "There they are. They see the light. They have never seen one before.", "mood": "proud of them, and hides it badly"}]},
+    {"id": "first", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "boats"}, {"look": "mouth", "seconds": 12}, {"say": "north-korea", "text": "There they are. Nobody has ever left a light on for them.", "mood": "looks at her boats, not at him"}]},
     {"id": "sail", "when": [{"after": "first", "seconds": 2}], "every": [52, 50, 48, 46], "times": 12, "until": "out-goes", "do": [{"send": {"type": "splinter", "player": 2, "count": 2, "at": "sea", "tag": "boat", "order": "Move", "to": "quay"}}]},
     {"id": "moored", "when": [{"after": "sail"}, {"near": "quay", "who": "boat", "least": 1}], "every": 1, "times": 2000, "until": "out-goes", "do": [{"safe": "boat", "at": "quay"}]},
     {"id": "wolves", "when": [{"after": "first", "seconds": 15}], "every": [60, 50, 42, 36], "times": 40, "until": "out-goes", "do": [

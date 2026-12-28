@@ -10,7 +10,7 @@
   ],
   "players": [
     {"side": 0, "country": "egypt", "colour": 3},
-    {"side": 0, "army": "Nato", "colour": 6},
+    {"side": 0, "army": "Nato", "colour": 4},
     {"side": 1, "country": "north-korea", "colour": 7},
     {"side": 1, "army": "Nato", "colour": 1},
     {"side": 1, "army": "Soviet", "colour": 2}
@@ -74,10 +74,10 @@
       {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "south-east", "order": "Hunt"}}]},
     {"id": "at-y", "when": [{"after": "south"}, {"near": "near-y", "who": "eleven", "least": 1}], "do": [{"done": "third"}, {"goal": "last"},
       {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "lamp-z"}}]},
-    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"calm": 0}, {"calm": [70, 60, 50, 30]}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
+    {"id": "at-z", "when": [{"after": "at-y"}, {"near": "near-z", "who": "eleven", "least": 1}], "do": [{"done": "last"}, {"calm": 0}, {"calm": [70, 60, 50, 1]}, {"goal": "sea"}, {"say": "north-korea", "text": "Hold here. The sea comes, and then nobody walks behind you.", "mood": "knows the minute"}]},
     {"id": "rush", "when": [{"after": "at-z", "seconds": 15}], "every": [50, 44, 40, 38], "times": 8, "until": "safe", "do": [
-      {"send": {"type": "coil-crawler", "player": 4, "count": [0, 1, 1, 2], "at": "south", "order": "Attack", "to": "near-z"}},
-      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 2], "at": "south", "order": "Attack", "to": "near-z"}}]},
+      {"send": {"type": "coil-crawler", "player": 4, "count": [0, 1, 1, 1], "at": "south", "order": "Attack", "to": "near-z"}},
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 2, 1], "at": "south", "order": "Attack", "to": "near-z"}}]},
 
     {"id": "safe", "when": [{"after": "at-z", "seconds": 5}, {"tide": "Rising"}], "do": [{"done": "sea"}, {"peace": true}, {"say": "egypt", "text": "The sea. Just in time. You wanted it out, and now you light it lamps?", "mood": "soft, he does not tease this time"}]},
     {"id": "dark", "when": [{"after": "safe", "seconds": 9}], "do": [{"say": "north-korea", "text": "I like the dark. It does not have to be so large.", "mood": "looks up at the light, and does not look away"}]},

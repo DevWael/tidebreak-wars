@@ -53,6 +53,12 @@ public sealed partial class Match
     /// <summary>Whether a gun sees nothing in this weather, for the screen.</summary>
     public bool IsBlinded(int slot) => Mission is { } mission && World.Sky.At(World.Tick).Kind != WeatherKind.Clear && mission.Units.Exists(u => u.Blind && u.Id == World.IdOf(slot));
 
+    /// <summary>The slots of all guns that go by the weather.</summary>
+    public IEnumerable<int> BlindGuns()
+    {
+        foreach (MissionUnit unit in Mission!.Units) if (unit.Blind && World.SlotOf(unit.Id) is >= 0 and var i && World.Alive[i]) yield return i;
+    }
+
     // Once in every tick, or many shots at once would be too much.
     private void KeepAlive(Mission mission)
     {

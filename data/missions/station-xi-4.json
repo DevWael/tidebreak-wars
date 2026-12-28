@@ -72,6 +72,8 @@
       {"say": "north-korea", "text": "Load the box. My people have the guns. They were under them all day.", "mood": "brisk, to hide something"}]},
     {"id": "no-storm", "when": [{"after": "hers", "seconds": 9}], "do": [{"say": "egypt", "text": "Under them? All day? Ryu, you could have said!", "mood": "laughs until he coughs sand"}]},
     {"id": "asked", "when": [{"after": "hers", "seconds": 16}], "do": [{"say": "north-korea", "text": "You looked so happy.", "mood": "deadpan, and it is true"}]},
+    {"id": "joke", "when": [{"after": "hers", "seconds": 23}], "do": [{"say": "egypt", "text": "That was a joke! Ryu made a joke!", "mood": "wants everybody to know"}]},
+    {"id": "approved", "when": [{"after": "hers", "seconds": 29}], "do": [{"say": "north-korea", "text": "It was approved.", "mood": "not a muscle moves"}]},
     {"id": "chase", "when": [{"after": "hers", "seconds": 5}, {"alive": "theirs", "most": 10}], "every": [56, 50, 50, 48], "times": 20, "until": "home-again", "do": [
       {"send": {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "south", "order": "Hunt"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "east", "order": "Hunt"}},

@@ -112,7 +112,7 @@ public partial class GiantModels : Node3D
     /// <param name="tick">The time of the match, with the part of the tick that has passed.</param>
     /// <param name="aim">Direction in which it shoots, in the world. Without one its lantern looks around.</param>
     /// <param name="ground">The height of the ground at a place.</param>
-    public void Draw(GiantView giant, UnitType type, int team, int player, Vector3 place, float heading, float level, float tick, float? aim, Func<float, float, float> ground)
+    public void Draw(GiantView giant, UnitType type, int team, int player, Vector3 place, float heading, float level, float tick, float? aim, Func<float, float, float> ground, bool sleeps = false, float shines = 1, Color? coat = null)
     {
         if (Find(type.Model) is not { } kit) return;
         Pose pose = _poses[giant.Slot];
@@ -122,7 +122,7 @@ public partial class GiantModels : Node3D
         pose.Frame = _frame;
         if (!known) for (int n = 0; n < 4; n++) pose.Had[n] = giant.Parts[n] > 0;
         GiantPlan plan = GiantPlan.Of(type);
-        Color colour = Paint.Of(team, player);
+        Color colour = coat ?? Paint.Of(team, player);
 
         // The feet, and the ground that carries it.
         int feet = kit.Hips.Length, stand = 0;
@@ -151,7 +151,8 @@ public partial class GiantModels : Node3D
 
         // Its lights come on one after the other, and the sea puts out the fire.
         float glow = wakes < 1 ? Mathf.SmoothStep(0.15f, 0.9f, wakes) * (wakes < 0.75f && Mathf.Sin((float)_clock * 23) + Mathf.Sin((float)_clock * 37) > 1.1f ? 0.25f : 1) : giant.Cold ? 0.12f : 1;
-        pose.Wet = wakes < 1 ? 1 : Mathf.MoveToward(pose.Wet, 0, _delta / 18);
+        glow = sleeps ? shines : glow * shines;
+        pose.Wet = wakes < 1 && !sleeps ? 1 : Mathf.MoveToward(pose.Wet, 0, _delta / 18);
         if (giant.FellAt > 0)
         {
             float since = (tick - giant.FellAt) / Tide.TicksPerSecond;

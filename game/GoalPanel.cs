@@ -25,6 +25,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         (Panel, Said, Marked) = (null, "", false);
         if (now.Winner >= 0) return;
         if (now.Sight is { } sight) PaintMark(sight, 18);
+        PaintWatchers(now);
         if (now.Duty is not { } goal) return;
         if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
         var box = new Rect2(16, Top, WideBox, Bottom - Top);
@@ -36,11 +37,12 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         Turn(this, box);
         Icon(this, "attack", box.Position + new Vector2(30, 29), 30, Gold);
         string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
+        if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
         float room = WideBox - 74 - (left == "" ? 0 : Wide(left, 26, Title) + 14);
         int size = 24;
         while (size > Least && Wide(text, size, Title) > room) size--;
         Plain(this, box.Position + new Vector2(54, 38), text, size, Ink, font: Title);
-        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 39), left, 26, goal.Ticks < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5 ? Danger : Gold, HorizontalAlignment.Right, Title);
+        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 39), left, 26, goal.Need == 0 && goal.Ticks < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5 ? Danger : Gold, HorizontalAlignment.Right, Title);
         Said = left == "" ? text : $"{text}: {left}";
         if (goal.Money > 0)
         {
