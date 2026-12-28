@@ -4321,6 +4321,8 @@
   "Draw": "绘制",
   "Your own coasts": "你的海岸",
   "Delete {0}?": "删除{0}？",
-  "Keep": "保留"
+  "Keep": "保留",
+  "Move this start": "请移动这个起始位置",
+  "Draw this another way": "这里换个画法"
  }
 }

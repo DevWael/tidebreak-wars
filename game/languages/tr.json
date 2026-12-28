@@ -4407,6 +4407,8 @@
   "Draw": "Çiz",
   "Your own coasts": "Kendi kıyılarınız",
   "Delete {0}?": "Silinsin mi: {0}?",
-  "Keep": "Kalsın"
+  "Keep": "Kalsın",
+  "Move this start": "Bu başlangıcı taşıyın",
+  "Draw this another way": "Burayı başka türlü çizin"
  }
 }
