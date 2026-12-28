@@ -45,7 +45,7 @@ public partial class Main
         old.Paused = true;
         try
         {
-            MatchState state = await Task.Run(() => LoadClock.Of("the match", () => MatchState.Begin(new Match(setup)))); // no text
+            MatchState state = await Beside.Run(() => LoadClock.Of("the match", () => MatchState.Begin(new Match(setup)))); // no text
             if (!IsInstanceValid(this) || !IsInsideTree() || _battle != old) return;
             StopTelling();
             Saves.End(old.Id); // a try that was thrown away is nothing to go on with
