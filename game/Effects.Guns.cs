@@ -42,11 +42,15 @@ public partial class Effects
 
     private static Color Pale(Color colour, float part) => colour.Lerp(new Color(2.2f, 2.2f, 2.2f), part);
 
+    /// <summary>For the self-test: how long the last shot was given to its target, in s.</summary>
+    internal float LastFlight { get; private set; }
+
     /// <summary>A volley leaves the barrel. What is slow flies by itself: see MissileModels and Fly.</summary>
     public void Shot(Weapon gun, in Dress dress, Vector3 from, Vector3 to, ReadOnlySpan<Round> rounds)
     {
         Vector3 way = to - from;
         float length = way.Length(), might = Might(gun);
+        if (rounds.Length > 0) LastFlight = rounds[0].Flies;
         if (length < 0.1f || !InView(from) && !InView(to)) return;
         way /= length;
         if (ShotOfItsOwn(gun, dress, from, way, length, rounds)) return;

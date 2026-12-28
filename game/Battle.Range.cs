@@ -27,4 +27,13 @@ public partial class Battle
 
     /// <summary>What there is to draw in this moment, for measurements.</summary>
     internal string WorkOfShots => _effects.Count;
+    /// <summary>The picture knows whom somebody has just put there.</summary>
+    internal void ReadForShow() { SkipTo(Match.World.Tick + 1); Now.Read(Match); }
+    internal int BornOfShots => _effects.Born;
+    internal (int Haze, int Glow) LoadOfShots => _effects.Load;
+
+    internal void HitForShow(Weapon gun, int target) => ShowHit(gun, target, Now.Place[target] + Vector3.Up * 1.8f, false, false);
+
+    /// <summary>How long the last shot that was drawn takes to its target, in ticks.</summary>
+    internal float LastFlight => _effects.LastFlight / (float)TickLength;
 }
