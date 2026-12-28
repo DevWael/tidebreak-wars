@@ -80,7 +80,7 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 | The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
 | Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
 
-The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step, but no exported game was tried.
+The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
 **The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work goes through `game/Beside.cs` now, and so does the end: `Beside.Quit` stops the match and waits up to four seconds until nothing is under way. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
 
