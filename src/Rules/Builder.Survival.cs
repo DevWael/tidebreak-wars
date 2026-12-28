@@ -30,7 +30,10 @@ public sealed partial class Builder
         for (int p = 0; p < _match.Players.Length && fallen < 0; p++) if (_match.IsDown(p) && p != _player) fallen = p;
         if (fallen != _fallen) (_fallen, _fellAt) = (fallen, _world.Tick);
         if (fallen < 0 || _world.Tick < _fellAt + WaitsToSave) return false;
-        for (int p = 0; p < _player; p++) if (_match.BuilderOf(p) is { } other && other._buildings.Any(i => _world.Type[i] == other._hangar)) return false; // somebody before me does it
+        if (Count(_hangar) == 0) return false;
+        // Somebody before me does it, or has not begun after a while because he is poor.
+        bool late = _world.Tick > _fellAt + 3 * WaitsToSave;
+        for (int p = 0; p < _player; p++) if (_match.BuilderOf(p) is { } other && (!late && other.Count(other._hangar) > 0 || other.Me.Queue.Any(j => _world.Types[j.Type].Role == Role.BaseVehicle && j.Paid > 0))) return false;
         if (_mine.FirstOrDefault(i => _world.TypeOf(i).Role == Role.BaseVehicle && _match.CanBeGiven(i), -1) is >= 0 and var vehicle)
         {
             _match.Give(new Command(_player, OrderKind.GiveUnits, -1, -1, [_world.IdOf(vehicle)], Type: fallen));

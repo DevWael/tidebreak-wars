@@ -7,12 +7,13 @@ namespace TidebreakWars.Game;
 /// <param name="Taken">For each part of the wave who has taken it, one bit for each player.</param>
 /// <param name="Persons">All persons who play, one bit for each. Ready and Stops: who wants the next wave now, and who wants to stop after the victory.</param>
 /// <param name="Down">For each player whether he has no base any more.</param>
+/// <param name="Waits">The landing cannot begin before the water is high.</param>
 /// <param name="Ahead">What is special about this wave and the next ones, and whom each is meant for, or -1.</param>
-public sealed record SharedView(int[] Taken, int Persons, int Ready, int Stops, bool[] Down, int[] Held, int[] Gave, (int Wave, WaveTrial Trial, int Focus)[] Ahead)
+public sealed record SharedView(int[] Taken, int Persons, int Ready, int Stops, bool[] Down, int[] Held, int[] Gave, (int Wave, WaveTrial Trial, int Focus)[] Ahead, bool Waits)
 {
     public static SharedView? Of(Match match) => !match.IsShared || match.Survival is not { } waves ? null
         : new([.. waves.Taken], match.Persons, waves.Ready, waves.Stops, [.. waves.Down], [.. waves.Held], [.. waves.Gave],
-            [.. Enumerable.Range(waves.Wave, Survival.Ahead + 1).Select(w => (w, match.TrialOf(w), match.FocusOf(w)))]);
+            [.. Enumerable.Range(waves.Wave, Survival.Ahead + 1).Select(w => (w, match.TrialOf(w), match.FocusOf(w)))], match.WaitsForWater);
 
     public static int[] PlayersOf(int bits) => [.. Enumerable.Range(0, World.MostPlayers).Where(p => (bits >> p & 1) != 0)];
 
@@ -36,7 +37,7 @@ public partial class Battle
     public event Action<int, string, bool>? Received;
 
     private bool Commands => !Watching && !_demo && Replay == null && Now.Winner < 0;
-    public bool CanTakeSides => Commands && Now.Wave?.Shared != null;
+    public bool CanTakeSides => Commands && Now.Wave is { Shared: not null, Fights: false };
 
     /// <summary>Who has taken a part of the wave. An own click counts at once, before the others know of it.</summary>
     public int[] TakenBy(int group)

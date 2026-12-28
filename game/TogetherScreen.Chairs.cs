@@ -59,24 +59,42 @@ public sealed partial class TogetherScreen
         bool survival = _shown!.Waves != null;
         Key("UsualApart", T("Against each other"), !survival && people.Length > 1 && apart && !computers, () => Arrange(n => n, 0));
         Key("UsualSide", T("Together against computers"), !survival && one && computers && chairs.Where(c => c.Kind == ChairKind.Computer).All(c => c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
-        Key("UsualSurvival", T("Survival"), survival, () => { if (!survival) TakeMap(() => MatchChoice.SetSurvival(true)); });
+        Key("UsualSurvival", T("Survival"), survival, () => { if (!survival) TakeSurvival(people.Length); }, chairs.Count(c => c.Kind == ChairKind.Person) <= Table.MostDefenders); // nobody is sent away by it
         if (people.Length > 3) Key("UsualHalves", T("Two teams"), !survival && !computers && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
 
-        void Key(string id, string name, bool pressed, Action press)
+        void Key(string id, string name, bool pressed, Action press, bool works = true)
         {
             Button key = Menu.Key(row, name, press, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, option: true);
             (key.Name, key.SizeFlagsHorizontal) = (id, SizeFlags.ExpandFill);
             key.SetPressedNoSignal(pressed);
+            key.Disabled = !works;
         }
 
         void Arrange(Func<int, int> team, int against)
         {
             BotLevel level = LevelNow(chairs);
-            if (_shown.Waves != null) { TakeMap(() => MatchChoice.SetBases(true)); chairs = _session!.Table!.Chairs; people = [.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Kind is ChairKind.Person or ChairKind.Open)]; against = Math.Min(against == 0 ? 0 : people.Length, chairs.Length - people.Length); }
+            if (_shown.Waves != null) { 
+                // There are more places again. The new table comes only with the next letter, so they are counted here.
+                TakeMap(() => MatchChoice.SetBases(true));
+                int room = MapFile.PlacesOf(_shown.Frame.Map) is var starts && starts == 2 ? 4 : starts;
+                if (against > 0 || computers) against = team(1) == 0 ? Math.Min(people.Length, room - people.Length) : 0;
+                chairs = [.. chairs, .. Enumerable.Range(chairs.Length, Math.Max(0, room - chairs.Length)).Select(n => new Chair(ChairKind.Closed, n))];
+            }
             for (int n = 0, person = 0; n < chairs.Length; n++)
-                if (people.Contains(n)) _session!.SetChair(n, _session.Table!.Chairs[n] with { Team = team(person++) });
+                if (people.Contains(n)) _session!.SetChair(n, chairs[n] with { Team = team(person++) });
                 else _session!.SetChair(n, against-- > 0 ? new Chair(ChairKind.Computer, 1, chairs[n].Kind == ChairKind.Computer ? chairs[n].Country : Table.Any, Level: level) : new Chair(ChairKind.Closed, n));
         }
+    }
+
+    /// <summary>The waves need a start place too: a coast with too few gives way to the one beside it, or somebody would lose his chair.</summary>
+    private void TakeSurvival(int seats)
+    {
+        int wanted = Math.Min(seats, Table.MostDefenders) + 1;
+        TakeMap(() =>
+        {
+            MatchChoice.SetSurvival(true);
+            if (NewCoast.Coast.NumberOf(MatchChoice.Map) is { } number && MapFile.PlacesOf(MatchChoice.Map) < wanted) MatchChoice.SetCoast(NewCoast.Coast.Suited(number, wanted, alone: false));
+        });
     }
 
     /// <summary>How strong the waves are, and whose colours they have.</summary>

@@ -16,8 +16,8 @@ public sealed partial class Minimap
 
     private void PaintWave(Snapshot now, WaveView wave, Vector2 corner, Vector2 scale)
     {
-        if (now.Winner >= 0 || wave.Fights && Survival.Longest - wave.Ticks > ArrowsStay) return;
         _arrows.Clear();
+        if (now.Winner >= 0 || wave.Fights && Survival.Longest - wave.Ticks > ArrowsStay) return;
         float beat = 0.75f + 0.25f * Mathf.Sin((float)Clock * (wave.Ticks < 15 * Tide.TicksPerSecond || wave.Fights ? 8 : 3));
         for (int g = 0; g < wave.Groups.Length; g++)
         {

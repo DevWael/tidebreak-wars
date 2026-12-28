@@ -134,6 +134,8 @@ public class SharedSurvivalTests
         Give(match, 1, OrderKind.GiveUnits, type: 0, units: world.IdOf(vehicle));
         Wait(match, 2);
         Assert.False(match.IsDown(0));
+        Give(match, 0, OrderKind.GiveUnits, type: 1, units: world.IdOf(vehicle)); // nobody gives away his last
+        Wait(match, 2);
         Assert.Equal(0, world.Player[vehicle]);
         Assert.True(match.Survival.Gave[1] > 0);
         Assert.Contains(world.Events, e => e is { Kind: EventKind.PlayerUp, Unit: 0 });
@@ -220,6 +222,32 @@ public class SharedSurvivalTests
         Give(match, 1, OrderKind.Move, world.Map.Front(world.StartOf(0)), units: [.. go.Select(world.IdOf)]);
         Wait(match, 40);
         Assert.Contains(go, i => world.IsMoving(i));
+    }
+
+    [Fact]
+    public void A_landing_cannot_be_called_to_dry_ground_and_its_long_break_is_not_paid_for()
+    {
+        Match match = Start(2);
+        Survival waves = match.Survival!;
+        waves.LandsAt = 7;
+        To(match, 7);
+        waves.Until = match.World.Tick + 260 * Second;
+        match.Step();
+        Assert.True(match.WaitsForWater); // a match begins at low water
+        Assert.Equal(70 * 13, match.RewardForCalling);
+        Give(match, 0, OrderKind.CallWave);
+        Give(match, 1, OrderKind.CallWave);
+        Wait(match, 40);
+        Assert.False(waves.Fights);
+        Assert.Equal(3, waves.Ready);
+        Give(match, 0, OrderKind.TakeSide, 0, type: 7);
+        match.Step();
+        waves.Until = match.World.Tick + 1;
+        Wait(match, 3);
+        Assert.True(waves.Fights);
+        Give(match, 1, OrderKind.TakeSide, 0, type: 7); // too late
+        match.Step();
+        Assert.Equal(1, waves.Taken[0]);
     }
 
     [Fact]
@@ -325,7 +353,7 @@ public class SharedTrialTests
             if (match.World.Tick % 200 == 0) { foreach (int i in Of(match, 2).ToArray()) match.World.Remove(i, EventKind.Destroyed); if (match.World.Tick % 1200 == 0) waves.Coming.Clear(); }
         }
         Assert.All(told.Where(t => came.ContainsKey(t.Key)), t => Assert.Equal(t.Value, came[t.Key]));
-        Assert.Equal(2, came.Count(c => c.Value == WaveTrial.Landing));
+        Assert.InRange(came.Count(c => c.Value == WaveTrial.Landing), 1, 2);
         Assert.Equal(2, came.Count(c => c.Value == WaveTrial.Fist));
         Assert.Equal((WaveTrial.Raid, WaveTrial.Giant, WaveTrial.Giant), (came[12], came[15], came[20]));
     }

@@ -21,7 +21,7 @@ public sealed partial class Survival
     public readonly int[] Held = new int[World.MostPlayers], Gave = new int[World.MostPlayers];
     /// <summary>Parts of the next wave that still have to find their way in: one in each tick, because that is long work and all computers do it.</summary>
     internal readonly List<(int Kind, int Money, int Against)> Plans = [];
-    internal int LandsAt;                           // the wave of the next landing, or of the last one
+    internal int LandsAt;                           // the wave of the next landing, or of the last one; below 0 when there was no water for it
 }
 
 // Survival of several persons (docs/survival.md): everybody has a part of the wave of his own, some waves are a trial that one has
@@ -89,9 +89,9 @@ public sealed partial class Match
     private void ForeseeLanding(Survival waves)
     {
         int wave = waves.Wave + Survival.Ahead, ten = wave / 10;
-        if (wave % 10 is < 6 or > 9 || waves.LandsAt > 0 && waves.LandsAt / 10 == ten || Map.Clock.Speed == SeaSpeed.LowWater) return;
+        if (wave % 10 is < 6 or > 9 || waves.LandsAt != 0 && Math.Abs(waves.LandsAt) / 10 == ten || Map.Clock.Speed == SeaSpeed.LowWater) return;
         int guess = waves.Until + Survival.Ahead * (LevelOfWaves.Break * Tide.TicksPerSecond + UsualWave);
-        if (wave % 10 == 9 || HighWater(guess) >= 0) waves.LandsAt = wave;
+        if (HighWater(guess) >= 0) waves.LandsAt = wave;
     }
 
     /// <summary>The first moment from a tick on at which a landing finds high water and has it for a while, or -1 when that is too far away.</summary>
@@ -164,7 +164,7 @@ public sealed partial class Match
     /// <summary>Somebody says that a part of the wave is his, or that it is not any more.</summary>
     private void TakeSide(Command order)
     {
-        if (!IsShared || Survival is not { } waves || order.Player >= Raider || order.Type != waves.Wave || (uint)order.Cell >= (uint)waves.Groups.Count || order.Cell >= waves.Taken.Length) return;
+        if (!IsShared || Survival is not { } waves || waves.Fights || order.Player >= Raider || order.Type != waves.Wave || (uint)order.Cell >= (uint)waves.Groups.Count || order.Cell >= waves.Taken.Length) return;
         int me = 1 << order.Player;
         waves.Taken[order.Cell] = order.CellEnd == 0 ? waves.Taken[order.Cell] & ~me : waves.Taken[order.Cell] | me;
     }
@@ -175,7 +175,16 @@ public sealed partial class Match
         if (Survival is not { Fights: false } waves || !IsPerson(order.Player) || waves.Until <= World.Tick || waves.Groups.Count == 0 || IsPlanning(waves)) return;
         int me = 1 << order.Player;
         waves.Ready = order.Cell == 0 ? waves.Ready & ~me : waves.Ready | me;
-        if ((waves.Ready & Persons) == Persons) PayAndCall(waves);
+        StartWhenAllWant(waves);
+    }
+
+    /// <summary>The next wave is a landing, and the water is not high yet: it cannot be called to dry ground.</summary>
+    public bool WaitsForWater => IsShared && Survival is { Fights: false } waves && TrialOf(waves.Wave) == WaveTrial.Landing && HighWater(World.Tick) != World.Tick;
+
+    private void StartWhenAllWant(Survival waves)
+    {
+        if (waves.Ready == 0 || waves.Until <= World.Tick || (waves.Ready & Persons) != Persons || waves.Groups.Count == 0 || IsPlanning(waves) || WaitsForWater) return;
+        PayAndCall(waves);
     }
 
     /// <summary>After the goal it ends when all persons want that.</summary>
@@ -222,7 +231,7 @@ public sealed partial class Match
         int count = 0, worth = 0;
         foreach (int id in order.Units)
         {
-            if (World.SlotOf(id) is not (>= 0 and var i) || World.Player[i] != order.Player || !CanBeGiven(i) || World.IsAboard(i)) continue;
+            if (World.SlotOf(id) is not (>= 0 and var i) || World.Player[i] != order.Player || !CanBeGiven(i) || World.IsAboard(i) || TypeAt(i).KeepsAlive && !HasMore(order.Player, i)) continue;
             // Who sits in it goes along.
             for (int guest = 0; guest < World.Count; guest++) if (World.Alive[guest] && World.IsAboard(guest) && World.LifterOf(guest) == i && World.Player[guest] == order.Player) { worth += TypeAt(guest).Cost; World.Hand(guest, (byte)order.Type); }
             worth += TypeAt(i).Cost;
@@ -240,6 +249,13 @@ public sealed partial class Match
         if (count == 0) return;
         Survival!.Gave[order.Player] += worth;
         Tell(EventKind.Gift, order.Player, order.Type, 0, count);
+    }
+
+    /// <summary>Whether somebody still has a base or a base vehicle without this one: nobody gives away his last.</summary>
+    private bool HasMore(int player, int but)
+    {
+        for (int i = 0; i < World.Count; i++) if (i != but && Owns(player, i) && TypeAt(i).KeepsAlive) return true;
+        return false;
     }
 
     // ---- Who falls, and the end ----
@@ -273,6 +289,7 @@ public sealed partial class Match
         for (int g = waves.Groups.Count - 1; g >= 0; g--)
         {
             if (Stands(waves.Groups[g].Against)) continue;
+            if (waves.Focus == waves.Groups[g].Against) waves.Focus = -1;
             waves.Groups.RemoveAt(g);
             for (int n = g; n < waves.Taken.Length; n++) waves.Taken[n] = n + 1 < waves.Taken.Length ? waves.Taken[n + 1] : 0;
         }

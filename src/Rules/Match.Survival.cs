@@ -132,6 +132,7 @@ public sealed partial class Match
         {
             if (Survival is not { Fights: false } waves) return 0;
             int seconds = Math.Max(0, waves.Until - World.Tick) / Tide.TicksPerSecond;
+            if (IsShared && waves.Wave > 1) seconds = Math.Min(seconds, LevelOfWaves.Break); // a break that waits for the water is not paid for
             return Setup.UnlimitedMoney ? Math.Min(50, seconds) : seconds * (6 + Math.Min(waves.Wave, 30));
         }
     }
@@ -176,6 +177,7 @@ public sealed partial class Match
             else if (waves.Groups.Count == 0) PlanWave(waves);
             // He sees early when a part has to come from elsewhere, because he has built or looks there now.
             else if (tick % (IsShared ? LookEvery : LookAgain) == 0 && waves.Until - tick > 25 * Tide.TicksPerSecond) Refit(waves);
+            if (IsShared) StartWhenAllWant(waves);
             if (tick >= waves.Until) { while (IsPlanning(waves)) PlanPart(waves); Launch(waves); }
         }
         if (waves.Fights && tick % 10 == 0) Release(waves);
@@ -194,7 +196,7 @@ public sealed partial class Match
         waves.Waiting = 0;
         waves.Groups.Clear();
         waves.Until = tick + LevelOfWaves.Break * Tide.TicksPerSecond;
-        if (TrialOf(waves.Wave) == WaveTrial.Landing && HighWater(waves.Until) is >= 0 and var high) waves.Until = high;
+        if (TrialOf(waves.Wave) == WaveTrial.Landing) { if (HighWater(waves.Until) is >= 0 and var high) waves.Until = high; else waves.LandsAt = -waves.Wave; } // without water it is a wave like others
         PlanWave(waves);
     }
 

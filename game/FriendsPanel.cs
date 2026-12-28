@@ -109,6 +109,16 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     public IReadOnlyDictionary<(int Player, string What), Rect2> Gives => _gives;
     private readonly Dictionary<(int Player, string What), Rect2> _gives = [];
 
+    // A few units go at once. For a whole army the key asks, and a second click gives it.
+    private const int MostAtOnce = 5;
+    private int _asked = -1;
+    private double _askedUntil;
+    private void GiveChosen(int friend, int count)
+    {
+        if (count <= MostAtOnce || _asked == friend && Clock < _askedUntil) { _asked = -1; Battle.GiveUnits(friend); return; }
+        (_asked, _askedUntil) = (friend, Clock + 3);
+    }
+
     // What a friend gives flies from his row to the own money, or for units to the count of the own army.
     private const double FlyStays = 1.6;
     private readonly List<(int From, string Text, bool Money, double Since)> _flying = [];
@@ -164,16 +174,17 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             if (Battle.CanGiveTo(p))
             {
                 Give(p, "money", "vent", new Rect2(box.End.X - keys, y - 19, keyWide, 38), Battle.Base is { Unlimited: false, Money: > 0 }, () => Battle.GiveMoney(p), T("Give 500 money"));
-                Give(p, "units", "person", new Rect2(box.End.X - keys + keyWide + 4, y - 19, keyWide, 38), chosen.Length > 0, () => Battle.GiveUnits(p), T("Give the chosen units"));
+                Give(p, "units", "person", new Rect2(box.End.X - keys + keyWide + 4, y - 19, keyWide, 38), chosen.Length > 0, () => GiveChosen(p, chosen.Length), T("Give the chosen units"), chosen.Length > 0 ? $"{chosen.Length}" : "", _asked == p && Clock < _askedUntil);
             }
             y += row;
         }
         Straight(this);
         Fly();
 
-        void Give(int friend, string what, string icon, Rect2 key, bool works, Action give, string says)
+        void Give(int friend, string what, string icon, Rect2 key, bool works, Action give, string says, string count = "", bool asks = false)
         {
-            KeyBox(this, key, works && Hovers(key), works: works);
+            KeyBox(this, key, works && Hovers(key), asks, works);
+            if (count != "") Plain(this, new Vector2(key.End.X - 4, key.Position.Y + 15), asks ? count + "?" : count, 15, asks ? Dark : Gold, HorizontalAlignment.Right, Title);
             Icon(this, icon, key.GetCenter() - new Vector2(6, 0), 25, works ? Ink : Quiet);
             Icon(this, "right", key.End - new Vector2(9, 11), 15, works ? Gold : Quiet);
             _gives[(friend, what)] = key;

@@ -60,7 +60,7 @@ public sealed partial class WavePanel
 
         // Whose.
         var key = new Rect2(row.End.X - 48, row.Position.Y + 3, 45, row.Size.Y - 6);
-        KeyBox(this, key, Hovers(key), taken.Contains(Battle.Player));
+        KeyBox(this, key, Hovers(key) && !wave.Fights, taken.Contains(Battle.Player), !wave.Fights);
         if (open) Icon(this, "flag", key.GetCenter(), 25 + 3 * beat, new Color(Gold, 0.55f + 0.45f * beat));
         for (int n = 0; n < taken.Length; n++) AllyMarks.Flag(this, new Vector2(key.GetCenter().X - 6 + (n - (taken.Length - 1) / 2f) * 10, key.End.Y - 8), 30, Sides.ColourOf(taken[n]));
         _sides[part] = key;
