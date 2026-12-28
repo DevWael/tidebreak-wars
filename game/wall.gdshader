@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://fog.gdshaderinc"
 #include "res://weather.gdshaderinc"
+#include "res://cloud_shade.gdshaderinc"
 #include "res://paint.gdshaderinc"
 
 // Walls, gates and what is left of them. There are no pictures: UV2.x says what a face is made of, and the rest is drawn here.
@@ -23,7 +24,10 @@ varying vec3 at;
 
 float luck(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
 
+varying flat float under_cloud;
+
 void vertex() {
+	under_cloud = mix(1.0, cloud_shadow(MODEL_MATRIX[3].xz), 0.6);
 	team = COLOR.rgb;
 	enemy = enemy_of(COLOR.a);
 	hurt = INSTANCE_CUSTOM.x;
@@ -90,7 +94,7 @@ void fragment() {
 	skin = mix(skin, vec3(0.022, 0.019, 0.017), max(burnt * 0.88, crack * 0.8));
 	skin *= 1.0 - 0.35 * hurt;
 	if (weather.y + weather.z > 0.0) skin = powdered(skin, facing.y, sort > 1.5 && sort < 2.5 ? 0.2 : 0.8);
-	ALBEDO = remembered(skin, max(sight, 0.25)) * (1.0 - mist);
+	ALBEDO = under_cloud * remembered(skin, max(sight, 0.25)) * (1.0 - mist);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	SPECULAR = 0.35;

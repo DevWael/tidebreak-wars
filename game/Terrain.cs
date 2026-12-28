@@ -13,6 +13,8 @@ public partial class Terrain : Node3D
     private readonly MeshInstance3D _surface;
     /// <summary>Trees, rocks and houses, or null in a bare picture.</summary>
     public Scenery? Scenery { get; private set; }
+    /// <summary>Grass and flowers around the place that the player looks at.</summary>
+    public Undergrowth? Undergrowth { get; private set; }
     public Landscape Land { get; }
     public Trails Trails { get; }
     /// <summary>For the speed test: what draws the ground and the sea.</summary>
@@ -32,6 +34,8 @@ public partial class Terrain : Node3D
         Land = Landscape.Of(map);
         if ((Land.MapWide, Land.MapHigh) != (map.Wide * 2, map.High * 2)) throw new FormatException($"maps/{map.Plan.Id}.view and the map of the rules have different sizes");
         Trails = new Trails(Land);
+        _field = SeaField.Of(Land);
+        RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
         Air look = Land.Air;
         // The sun is a point: with LightAngularDistance, Godot looks 24 to 48 times into the shadows for every point of the ground,
         // and again for the water over it, for a soft edge of a few centimetres.
@@ -67,7 +71,8 @@ public partial class Terrain : Node3D
         LoadClock.Of("ground: pictures", SetTextures);
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land)));
+        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
+        if (Scenery != null) AddChild(Undergrowth = new Undergrowth(this));
     }
 
     public override void _EnterTree()
@@ -92,7 +97,7 @@ public partial class Terrain : Node3D
     public void Show(float level, float tick, float preview, float warning, float zoom)
     {
         level = HeldLevel ?? level;
-        _surface.Position = new Vector3(Land.MapWide / 2f, level, Land.MapHigh / 2f);
+        _surface.Position = new Vector3(Land.MapWide / 2f, level + 0.27f, Land.MapHigh / 2f);
         float cycle = Tides.Still ? Tides.At(0) : (tick - Tides.HeldUntil((int)tick)) / Tides.Slower % Tide.Cycle, falling = Tide.Cycle - Tide.FallingAt;
         float damp = Tides.Still ? 0 : cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
@@ -101,12 +106,17 @@ public partial class Terrain : Node3D
             part.SetShaderParameter("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
         }
         // The waves have a time of their own. It is the usual one, only that it can stand still.
-        double now = Time.GetTicksUsec() / 1e6;
-        _flow = (_flow + (now - _flowed) * (1 - _held)) % 3600;
-        _flowed = now;
-        _water.SetShaderParameter("flow", _flow);
+        double passed = GetProcessDeltaTime(); // not the clock of the computer: a film that is written picture by picture needs longer than it lasts
+        _flow = (_flow + passed * (1 - _held)) % 3600;
+        ShowSea(level, tick, Math.Min(passed, 1));
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
+        // Colour and pools last longer than the wet of the rules, for the eye.
+        const float most = 2.65f, rest = 0.55f; // nothing is left when the sea turns, so nothing jumps
+        float slowly = Tides.Still ? 0.25f : cycle < Tide.RisingAt ? Math.Max(0, (most + rest) * Mathf.Exp(-cycle / (85f * Tide.TicksPerSecond)) - rest) : cycle > Tide.FallingAt ? most * (cycle - Tide.FallingAt) / falling : 0;
+        _ground.SetShaderParameter("damp_line", level + 0.12f + slowly);
+        _ground.SetShaderParameter("high_water", Tides.Still ? level + 0.1f : Tide.FloodLevel / 1000f);
         _ground.SetShaderParameter("warning", warning);
+        RenderingServer.GlobalShaderParameterSet("sea_line", new Vector2(level, level + 0.12f + damp));
         if (Land.Ice != null) _water.SetShaderParameter("loose", Loose(cycle));
         _sun.DirectionalShadowMaxDistance = zoom * 2.3f;
         _sun.DirectionalShadowSplit1 = 0.55f;
@@ -117,16 +127,18 @@ public partial class Terrain : Node3D
     /// <param name="flash">Lightning, 0 to 1.</param>
     public void Darken(float share, Color sun, float colour, float flash)
     {
+        (_overcast, _flash) = (share, flash);
         bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
         if (!Hour.IsDay) share *= 0.6f; // it is dark enough
         _sun.LightEnergy = (simple ? 1.6f / Land.Air.SunEnergy : 1) * Hour.Sun * (1 - share) + (simple ? 1.6f : Land.Air.SunEnergy) * 1.3f * flash;
         _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
+        _sunNow = _sun.LightColor;
         _sun.ShadowOpacity = 1 - 0.75f * share;
         _air.AmbientLightEnergy = (simple ? 1.5f : 1) * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
     }
 
-    private double _flow, _flowed;
+    private double _flow;
     private float _held;
 
     /// <summary>Somebody holds the sea: its waves stop, and a light runs over it from a place outwards.</summary>
@@ -158,6 +170,17 @@ public partial class Terrain : Node3D
         paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Land.Wide, Land.High));
     }
 
+    /// <summary>What <see cref="Undergrowth"/> must know of the ground to grow on it.</summary>
+    public void TeachGround(ShaderMaterial paint)
+    {
+        Teach(paint);
+        paint.SetShaderParameter("land_colour", Land.ColourPicture());
+        for (int n = 0; n < 2; n++) paint.SetShaderParameter($"share_{n}", Land.SharePictures()[n]);
+        paint.SetShaderParameter("trails", Trails.Texture);
+        paint.SetShaderParameter("trails_across", Trails.Across);
+        paint.SetShaderParameter("map_size", new Vector2(Land.MapWide, Land.MapHigh));
+    }
+
     private void SetTextures()
     {
         int wide = Land.Wide, high = Land.High;
@@ -187,7 +210,6 @@ public partial class Terrain : Node3D
             _water.SetShaderParameter("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
             _water.SetShaderParameter("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
-        _water.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
         _water.SetShaderParameter("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     }
 

@@ -57,6 +57,13 @@ public sealed partial class World
         return false;
     }
 
+    /// <summary>All walls that still grow are whole now: those with which a match starts.</summary>
+    internal void FinishWalls()
+    {
+        foreach (Wall wall in Walls) if (wall.Rises > 0) (wall.Health, wall.Due, wall.Rises) = (wall.Health + wall.Due, 0, 0);
+        _wallsGrow = 0;
+    }
+
     /// <summary>A wall becomes a gate, or a gate a wall.</summary>
     internal void SetGate(int number, bool gate)
     {

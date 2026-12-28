@@ -39,14 +39,17 @@ public partial class BridgeView : Node3D
             _bridges.Add((whole, fall));
         }
         _stood = [.. _bridges.Select(_ => true)];
-        foreach (Landscape.Thing thing in land.Things.Where(Floats))
+        foreach (Landscape.Thing thing in land.Things.Where(t => Floats(t) && !LifeView.Lives(battle.Map))) // where people live, they sail them: see LifeView.Traffic.cs
         {
             MeshInstance3D boat = Piece(thing.Name);
             boat.Transform = new Transform3D(new Basis(Vector3.Up, thing.Turn).Scaled(Vector3.One * thing.Size), new Vector3(thing.X, 0, thing.Z));
             AddChild(boat);
-            _boats.Add((boat, land.HeightAt(thing.X, thing.Z), thing.Name == "trawler" ? 1.4f : 0, thing.X * 0.37f));
+            _boats.Add((boat, land.HeightAt(thing.X, thing.Z), thing.Name == "trawler" ? TrawlerDraft : 0, thing.X * 0.37f));
         }
     }
+
+    /// <summary>How deep a trawler goes, in m. Its deck is 1.2 m above its keel: deeper, and the sea would show through it.</summary>
+    public const float TrawlerDraft = 0.75f;
 
     /// <summary>Boats: they lie on the sand at Ebb and float at Flood.</summary>
     public static bool Floats(Landscape.Thing thing) => thing.Name is "felucca" or "trawler";

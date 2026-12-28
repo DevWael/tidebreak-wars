@@ -32,7 +32,7 @@ public sealed class Landscape
     public const float FloodLine = Tide.FloodLevel / 1000f;
 
     /// <summary>Something that stands on the ground.</summary>
-    /// <param name="Name">A model of assets/scenery, or "stone".</param>
+    /// <param name="Name">A model of assets/scenery, "stone", or a plant that Flora knows.</param>
     /// <param name="Sink">How deep it stands in the ground, in m.</param>
     public readonly record struct Thing(string Name, float X, float Z, float Size, float Turn, float Sink);
 
@@ -74,9 +74,16 @@ public sealed class Landscape
     /// <summary>How much of the sea freezes at each point, or null on a map without ice.</summary>
     public readonly byte[]? Ice;
     public readonly Air Air;
+    /// <summary>The swell over this ground. The work begins when somebody asks for the first time.</summary>
+    public readonly Lazy<Task<SeaField>> Swell;
+
+    /// <summary>The name of its files.</summary>
+    public readonly string Id;
 
     private Landscape(string id)
     {
+        Id = id;
+        Swell = new(() => Task.Run(() => new SeaField(this)));
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
         {
@@ -149,6 +156,8 @@ public sealed class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
+        Planting.Of(this);
+        _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         lock (_work)
         {
             if (_meshes == null && _parts == null)
@@ -233,7 +242,13 @@ public sealed class Landscape
     private static byte[] Unpack(byte[] packed, int length = 0)
     {
         using var stream = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
-        using var all = new MemoryStream(length);
+        if (length > 0)
+        {
+            var known = GC.AllocateUninitializedArray<byte>(length); // nothing is copied a second time
+            stream.ReadExactly(known);
+            return known;
+        }
+        using var all = new MemoryStream();
         stream.CopyTo(all);
         return all.ToArray();
     }

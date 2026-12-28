@@ -4,7 +4,7 @@ A match with bases about one place: the first team that has held the harbour for
 
 ## For players
 
-- **To play it:** PLAY, Change rules, King of the harbour.
+- **To play it:** PLAY, King of the harbour.
 - **The harbour** is a pier with a lamp in a ring of buoys. You see it from the start, also under the clouds. On the small map it is the round plate with the anchor.
 - **To take it,** have somebody with a weapon in the ring for 6 seconds, and no enemy. It stays yours when you leave.
 - **Your clock runs** as long as it is yours and no enemy stands in the ring. The strip at the top has the clock of each team. The one that runs is lit. A click on it shows the harbour.

@@ -52,8 +52,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         Plain(this, box.Position + new Vector2(14, 188), Pad.InUse ? $"{Pad.Sign(PadKey.Build)} {T(Titles[open])}" : Titles[open], 19, Ink, font: Title);
-        // While the sea moves the clock and each picture say when the way is open. When it stands still it can be closed for the whole match.
-        if (Battle.Tides.Still && (Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood))
+        // Once for the whole page: what is ordered now would find the sea against it.
+        if (Battle.Tides.Still ? Battle.OpenTab == Tab.Vehicles && Battle.Tides.Phase(now.Tick) != TidePhase.Ebb || Battle.OpenTab == Tab.Ships && Battle.Tides.Phase(now.Tick) != TidePhase.Flood
+            : offers.Any(o => Battle.Match.World.Types[o] is { Upgrade: null } type && type.Mover != Mover.Fixed && own.Lack[o] == Lack.None && Late(type, now.Tick + own.Ticks[o]) != null))
             Plain(this, new Vector2(box.End.X - 14, box.Position.Y + 187), T("No crossing"), Shrunk(T("No crossing"), 17, box.Size.X - 40 - Wide(Titles[open], 19, Title), Strong), Sea, HorizontalAlignment.Right, Strong);
         Straight(this); // the pictures stand in the same order in every language
         float wide = (box.Size.X - 24 - (columns - 1) * Gap) / columns, x = box.Position.X + 12, y = box.Position.Y + Head;
@@ -126,7 +127,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
         bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
-        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - 23);
+        string[] called = InLines(T(type.Name), box.Size.X - 6);
+        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - (called.Length > 1 ? 33 : 23));
         DrawRect(box, new Color("0b1b25"));
         Photo(this, type, picture, can ? dear ? new Color(0.86f, 0.86f, 0.88f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.25f : 0 : 0.85f);
 
@@ -182,15 +184,15 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Icon(this, "rise", corner, 17, Good);
         }
         // Name and price.
-        int letters = 16;
-        while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && Wide(type.Name, letters, Title) > box.Size.X - 6) letters--;
-        Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), Fit(type.Name, letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
+        int letters = called.Length > 1 ? 15 : 16;
+        while (letters > (Language.IsEnglish ? 12 : Language.Rtl ? 10 : 11) && called.Any(l => Wide(l, letters, Title) > box.Size.X - 6)) letters--;
+        for (int n = 0; n < called.Length; n++) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6 - (called.Length - 1 - n) * 13), Fit(called[n], letters, box.Size.X - 4), letters, Ink, HorizontalAlignment.Center, Title);
         if (!has)
         {
             string price = $"{own.Price[index]:N0}";
             var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, 17, Strong) + 10, 22);
             Part(this, tag, new Color(Dark, 0.85f));
-            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can ? new Color("d6e4ea") : own.Money < own.Price[index] ? Bad : Gold, font: Strong);
+            Plain(this, tag.Position + new Vector2(5, 17), price, 17, !can || own.Money < own.Price[index] ? new Color("b4c6d0") : Gold, font: Strong);
             // When the money for it will be there.
             if (dear && ready == 0 && own.Income > 0 && box.Size.X >= 90 && (own.Price[index] - own.Money) * 60L / own.Income is < 600 and var wait)
             {
@@ -211,14 +213,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         if (type.Mover != Mover.Fixed && type.Upgrade == null && can && job.Type < 0 && Late(type, now.Tick + own.Ticks[index]) is { } sea)
         {
-            // It would be ready at the wrong time of the tide.
-            var wet = new Rect2(picture.Position.X, picture.End.Y - 20, picture.Size.X, 20);
-            DrawRect(wet, new Color("0e3a52"));
-            string says = T("No crossing"); // it can be ordered, and it is safe at home
-            int small = Shrunk(says, 15, wet.Size.X - 24, Title);
-            float left = wet.GetCenter().X - (Wide(says, small, Title) + 18) / 2;
-            Icon(this, sea, new Vector2(left + 7, wet.GetCenter().Y), 15, Sea);
-            Plain(this, new Vector2(left + 18, wet.End.Y - 5), says, small, new Color("cdefff"), font: Title);
+            // It would be ready at the wrong time of the tide: a sign, and the name of the page says what it means.
+            var corner = new Vector2(picture.End.X - 14, picture.End.Y - 14);
+            DrawCircle(corner, 11, new Color("0e3a52"), true, -1, true);
+            Icon(this, sea, corner, 15, Sea);
         }
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && index == own.Command && count == 0)
@@ -247,6 +245,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>The same in one word, for a small picture in the list.</summary>
     private static string ShortState(JobView job, bool stuck) => job.State == JobState.Ready ? T("READY") : stuck ? T("STUCK") : IsTime(job) ? StateOf(job) : T("NEXT");
 
+    /// <summary>A long name of several words stands in two lines, so that its letters stay as large as those of its neighbours.</summary>
+    private static string[] InLines(string name, float room)
+    {
+        if (Wide(name, 15, Title) <= room) return [name];
+        int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
+        return gaps.Length == 0 ? [name] : gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(part => Wide(part, 15, Title)))!;
+    }
+
     private static string Fit(string text, int size, float room)
     {
         text = Shown(text);
@@ -262,7 +268,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         DrawRect(box, new Color(Line, 0.35f), false, 1);
         const int most = 6;
         var lines = own.Jobs.GroupBy(j => j.Type).Select(g => (Job: g.OrderByDescending(j => j.State == JobState.Ready).ThenByDescending(j => j.Share).First(), Count: g.Count())).OrderByDescending(l => l.Job.State == JobState.Ready).ThenByDescending(l => l.Job.Share).ToArray();
-        if (lines.Length == 0) { Plain(this, box.GetCenter() + new Vector2(0, 5), T("Nothing in production"), 16, new Color(Quiet, 0.8f), HorizontalAlignment.Center); return; }
+        if (lines.Length == 0) return;
         if (lines.Length <= 3)
         {
             float room = (box.Size.X - 6 - 4 * (Math.Max(2, lines.Length) - 1)) / Math.Max(2, lines.Length);
