@@ -80,7 +80,7 @@ void fragment() {
 	colour = mix(colour * (1.0 - 0.30 * strong), colour * 1.35 + vec3(0.004, 0.030, 0.030) * tint, crest * crest * strong * smoothstep(0.3, 1.2, depth));
 	colour *= max(0.35, 1.0 + 0.3 * uneven * smoothstep(1.0, 3.0, depth) + 1.2 * (lean.x + lean.y) * calm);
 	float cover = mix(0.10, 0.62, smoothstep(0.0, 0.9, depth));
-	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 4.0, depth);
+	cover = mix(cover, 0.96, smoothstep(0.9, 1.7, depth)) + 0.04 * smoothstep(1.7, 3.1, depth) /* deeper than 3.3 m the ground is not worked out: see ground.gdshader */;
 
 	// Foam: lace along the shore that comes and goes, waves rolling in, whitecaps far out, and what ships leave behind.
 	float bubbles = texture(foam_map, uv / 9.5 + 0.02 * vec2(sin(flow * 0.5), cos(flow * 0.4)), SHARP).r;
