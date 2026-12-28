@@ -78,7 +78,7 @@ public sealed class CutModel
         // Which triangles hang together: those that share a place and belong to the same moving part.
         var places = new Dictionary<Vector4I, int>();
         int Weld(int n) { var at = new Vector4I(Mathf.RoundToInt(points[n].X * 500), Mathf.RoundToInt(points[n].Y * 500), Mathf.RoundToInt(points[n].Z * 500), PartOf(n)); return places.TryGetValue(at, out int known) ? known : places[at] = places.Count; }
-        int PartOf(int n) => Mathf.FloorToInt(uv2[n].X + 0.5f);
+        int PartOf(int n) => UnitModels.PartOf(uv2[n].X);
         int[] place = [.. Enumerable.Range(0, points.Count).Select(Weld)];
         int[] root = [.. Enumerable.Range(0, places.Count)];
         int Root(int n) { while (root[n] != n) n = root[n] = root[root[n]]; return n; }
