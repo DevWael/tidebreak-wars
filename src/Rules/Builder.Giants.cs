@@ -13,12 +13,12 @@ public sealed partial class Builder
     private GiantHabits OnGiants => _level switch
     {
         BotLevel.Easy => new(18 * Minute, 1500, 0, 0),
-        BotLevel.Medium => new(10 * Minute, 2000, 25, 70),
-        BotLevel.Hard => new(9 * Minute, 2000, 35, 75),
-        _ => new(8 * Minute, 2000, 35, 80),
+        BotLevel.Medium => new(10 * Minute, 1000, 25, 70),
+        BotLevel.Hard => new(9 * Minute, 1200, 35, 75),
+        _ => new(8 * Minute, 1300, 35, 80),
     };
 
-    private const int LeastArmy = 10;               // strength that guards the base while it saves
+    private const int LeastArmy = 6;               // strength that guards the base while it saves
     private const int NearHome = 230_000;           // mm: a giant this near to the base is everybody's business
     private int _giant = -1, _giantGoal = -1;       // the slot of its own, and where it was sent
     private bool _giantRests;                       // it is at home to be repaired
@@ -45,7 +45,9 @@ public sealed partial class Builder
         }
         if (_match.WhyNot(_player, dock) != Lack.None || Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures && !j.Ready)) return;
         int army = Strength(_mine), feared = Feared();
-        if (Me.Income < OnGiants.Income && Me.Money < 8000 || army < LeastArmy || army * 10 < feared * 8 || _threat > 3) return;
+        if (Me.Income < OnGiants.Income && Me.Money < 8000 || army < LeastArmy || army * 10 < feared * 3 || _threat > 6) return;
+        // Who is far ahead ends the match with what he has. A giant is for those who need one.
+        if (army * 10 > feared * 14) return;
         Consider();
         UnitType giant = _world.Types[type];
         int best = 0;

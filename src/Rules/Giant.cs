@@ -16,7 +16,7 @@ public sealed record GiantPlan(string Id, (int Side, int Ahead)[] Feet, int[][] 
     public static readonly GiantPlan[] All =
     [
         // Calm: one leg after the other, across.
-        new("longlight", [(15_000, 15_000), (-15_000, 15_000), (15_000, -15_000), (-15_000, -15_000)], [[0], [3], [1], [2]], 22, 27, [24, 20, 16, 26], 4500, 130, "", "keep-drones", 70_000, 58_000),
+        new("longlight", [(15_000, 15_000), (-15_000, 15_000), (15_000, -15_000), (-15_000, -15_000)], [[0], [3], [1], [2]], 22, 27, [24, 20, 16, 26], 3200, 80, "", "keep-drones", 70_000, 58_000),
         // Heavy: three legs at once, and the ground shakes.
         new("domna", [(17_000, 14_000), (-17_000, 14_000), (17_500, 0), (-17_500, 0), (17_000, -14_000), (-17_000, -14_000)], [[0, 3, 4], [1, 2, 5]], 16, 30, [22, 24, 16, 26], 0, 0, "furnace-hammer", "", 15_000, 44_000),
     ];

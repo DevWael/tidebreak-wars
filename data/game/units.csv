@@ -170,7 +170,7 @@ drawbridge,Drawbridge,nato,transport,ship,hull,,drawbridge,,,seats=8 settles=100
 oxcart,Oxcart,soviet,transport,ship,hull,,oxcart,,,seats=10 settles=100 loyal,1000,2700,12500,42,85,4400,-7200 0 7200,11600,0,0,0,ships,16000,2,dry-dock,,0,0,none
 haversack,Haversack,nato,transport,air,air,,haversack,,,flies=13 seats=4 loyal,800,520,20000,95,90,3800,-3000 3000,7000,0,0,0,aircraft,14000,2,airfield,,0,0,none
 humpback,Humpback,soviet,transport,air,air,,humpback,,,flies=13 seats=6 loyal,1000,820,15000,70,90,4600,-3600 3600,8600,0,0,0,aircraft,16000,2,mast,,0,0,none
-deep-cradle,Deep Cradle,nato,giant-dock,fixed,heavy,,deep-cradle,,,single,1500,4200,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,harbour-command,radar-uplink,0,0,ground
-casting-pit,Casting Pit,soviet,giant-dock,fixed,heavy,,casting-pit,,,single,1500,4800,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,bastion,tech-works,0,0,ground
-longlight,Longlight,nato,giant,hover,heavy,great-light,longlight,lantern-ray,,single loyal stilts guards=24 shield_ms=700,7000,20000,3400,12,140,8000,0,16000,0,0,0,vehicles,180000,12,deep-cradle,,0,0,none
-domna,Domna,soviet,giant,hover,heavy,eruption,domna,ladle-slag,,single loyal stilts,7000,28000,3000,10,120,8500,0,17000,0,0,0,vehicles,180000,12,casting-pit,,0,0,none
+deep-cradle,Deep Cradle,nato,giant-dock,fixed,heavy,,deep-cradle,,,single,2000,3600,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,harbour-command,radar-uplink,0,0,ground
+casting-pit,Casting Pit,soviet,giant-dock,fixed,heavy,,casting-pit,,,single,2000,4000,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,bastion,tech-works,0,0,ground
+longlight,Longlight,nato,giant,hover,heavy,great-light,longlight,lantern-ray,,single loyal stilts guards=24 shield_ms=700,7000,9500,3400,12,140,8000,0,16000,0,0,0,vehicles,220000,12,deep-cradle,,0,0,none
+domna,Domna,soviet,giant,hover,heavy,eruption,domna,ladle-slag,,single loyal stilts,7000,17000,3000,10,120,8500,0,17000,0,0,0,vehicles,220000,12,casting-pit,,0,0,none

@@ -26,6 +26,16 @@ internal static class GiantCheck
         }
         var first = played.Where(p => p.Lives.Count > 0 && p.Match.Winner >= 0).Select(p => (p, l: p.Lives.MinBy(l => l.Done)!)).ToArray();
         if (first.Length > 0) Console.WriteLine($"  who has the first or only one wins {first.Count(f => Won(f.p, f.l))} of {first.Length} ({100 * first.Count(f => Won(f.p, f.l)) / first.Length}%)");
+        if (first.Length > 0 && !off)
+        {
+            // Who builds one is often ahead already. So the same matches again without giants: how often do the same players win those?
+            var again = new int[first.Length];
+            bool with = off;
+            off = true;
+            Parallel.For(0, first.Length, parallel, n => again[n] = Play(first[n].p.Match.Setup.Seed).Match is var m && m.Winner == m.Setup.Players[first[n].l.Player].Side ? 1 : 0);
+            off = with;
+            Console.WriteLine($"  the same players win the same matches without giants: {again.Sum()} of {first.Length} ({100 * again.Sum() / first.Length}%)");
+        }
         if (story) foreach (Played p in played) Console.WriteLine($"  seed {p.Match.Setup.Seed}: {p.Match.World.Tick / 1200.0:F0} min, side {p.Match.Winner} wins; {string.Join("; ", p.Lives.Select(l => $"{(l.Soviet ? "Domna" : "Longlight")} of {l.Player} {l.Done / 1200.0:F0}-{(l.Fell > 0 ? $"{l.Fell / 1200.0:F0}" : $"end {l.Left}%")} parts lost {l.Parts} did {l.Deeds}"))}");
         return 0;
 
