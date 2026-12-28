@@ -175,7 +175,15 @@ void fragment() {
 		// The highest place that the sea reached: weed, wood and shells, in a line that breaks off and begins again.
 		float off = (height - high_water - 0.07) / max(0.03, sqrt(1.0 - up.y * up.y)) + 2.4 * uneven + 1.6 * specks;
 		float weed = smoothstep(0.75, 0.15, abs(off)) * smoothstep(-0.16, 0.10, specks + 0.5 * uneven) * even * (kinds.x == 11 ? 0.0 : 1.0);
-		colour = mix(colour, mix(vec3(0.045, 0.036, 0.018), vec3(0.55, 0.50, 0.43), step(0.80, night_luck(floor(place.xz * 3.5))) * 0.7), weed * 0.72);
+		if (weed > 0.0) {
+			// Shells and splinters: at most one in each field of 25 cm, longer than wide, turned and moved by chance. From far away they melt together.
+			vec2 many = place.xz * 4.0, field = floor(many);
+			float luck = night_luck(field), turn = 6.2832 * night_luck(field + 17.0), blur = 4.0 * exp2(lod) / LAYER_SIZE;
+			vec2 from = many - field - 0.5 - 0.40 * (vec2(night_luck(field + 41.0), night_luck(field + 73.0)) - 0.5);
+			from = vec2(dot(from, vec2(cos(turn), sin(turn))), dot(from, vec2(-sin(turn), cos(turn))) * 2.2);
+			float shell = step(0.45, luck) * smoothstep(0.05 + 0.5 * blur, -0.03 - 0.5 * blur, length(from) - 0.12 - 0.22 * fract(luck * 37.0));
+			colour = mix(colour, mix(vec3(0.045, 0.036, 0.018), vec3(0.55, 0.50, 0.43), shell * 0.7), weed * 0.72);
+		}
 	}
 	colour *= mix(1.0, 0.60, damp) * mix(1.0, 0.76, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
 	float rough = mix(detail.b, 0.40, damp);
