@@ -35,7 +35,7 @@ public sealed partial class Plumes : Node3D
         int from = code.IndexOf("void vertex()", StringComparison.Ordinal), to = code.IndexOf("void fragment()", StringComparison.Ordinal); // no text
         code = (code[..from] + own + "\n" + code[to..]).Replace("#include \"res://night.gdshaderinc\"", "#include \"res://night.gdshaderinc\"\nglobal uniform sampler2D fog_map : filter_linear, repeat_disable;\nglobal uniform float fog_on;\nglobal uniform vec2 fog_size;");
         _paint.Shader = new Shader { Code = code };
-        _paint.SetShaderParameter("plume_wind", new Vector3(1.9f, 0, 0.7f));
+        _paint.Tell("plume_wind", new Vector3(1.9f, 0, 0.7f));
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
         _puffs = Fill(new QuadMesh { Size = new Vector2(2, 2), Material = _paint }, MostPuffs);
         AddChild(new MultiMeshInstance3D { Multimesh = _puffs, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = field });
@@ -211,8 +211,8 @@ public sealed partial class Plumes : Node3D
     public void Draw(double clock, float level)
     {
         (_clock, _level) = (clock, level);
-        _paint.SetShaderParameter("plume_clock", (float)clock);
-        _stuff.SetShaderParameter("chip_clock", (float)clock);
+        _paint.Tell("plume_clock", (float)clock);
+        _stuff.Tell("chip_clock", (float)clock);
         _fires.RemoveAll(f => clock - f.Born > f.Lasts);
     }
 

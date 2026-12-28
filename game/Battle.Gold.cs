@@ -53,7 +53,7 @@ public partial class Battle
         foreach ((Vector3 place, float reach, double until) in _oilFires)
             for (int n = 0; n < 5; n++)
             {
-                float angle = GD.Randf() * Mathf.Tau, far = reach * Mathf.Sqrt(GD.Randf()) * 0.85f, x = place.X + far * Mathf.Sin(angle), z = place.Z + far * Mathf.Cos(angle);
+                float angle = Random.Shared.NextSingle() * Mathf.Tau, far = reach * Mathf.Sqrt(Random.Shared.NextSingle()) * 0.85f, x = place.X + far * Mathf.Sin(angle), z = place.Z + far * Mathf.Cos(angle);
                 _effects.Burn(new Vector3(x, Math.Max(level, HeightAt(x, z)) + 0.4f, z), Mathf.Clamp((float)(until - _clock) / 3, 0.25f, 1), delta);
             }
     }
@@ -69,7 +69,7 @@ public partial class Battle
                 break;
             case EventKind.OilBurst:
                 UnitType fallen = Match.World.Types[happened.Unit];
-                for (int n = 0; n < 7; n++) _effects.Explode(place + new Vector3((GD.Randf() - 0.5f) * fallen.Wide * 2.6f, 1 + 5 * GD.Randf(), (GD.Randf() - 0.5f) * fallen.Deep * 2.6f), 2.2f);
+                for (int n = 0; n < 7; n++) _effects.Explode(place + new Vector3((Random.Shared.NextSingle() - 0.5f) * fallen.Wide * 2.6f, 1 + 5 * Random.Shared.NextSingle(), (Random.Shared.NextSingle() - 0.5f) * fallen.Deep * 2.6f), 2.2f);
                 _oilFires.Add((place, Match.BlazeReachOf(fallen) / 1000f, _clock + Match.BlazeTicks / (double)Tide.TicksPerSecond));
                 _terrain.Trails.Stain(place, Match.BlazeReachOf(fallen) / 1000f, false, 255);
                 _sounds.PlayAt("explode", place);

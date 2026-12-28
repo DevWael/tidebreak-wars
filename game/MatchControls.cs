@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>Time of the match, standing still, slower and faster.</summary>
 public sealed partial class MatchControls(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.1;
     private const int Side = 34;
     public const int High = Side + 10;
 

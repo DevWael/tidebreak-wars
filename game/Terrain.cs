@@ -35,7 +35,7 @@ public partial class Terrain : Node3D
         if ((Land.MapWide, Land.MapHigh) != (map.Wide * 2, map.High * 2)) throw new FormatException($"maps/{map.Plan.Id}.view and the map of the rules have different sizes");
         Trails = new Trails(Land);
         _field = SeaField.Of(Land);
-        RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
         Air look = Land.Air;
         // The sun is a point: with LightAngularDistance, Godot looks 24 to 48 times into the shadows for every point of the ground,
         // and again for the water over it, for a soft edge of a few centimetres.
@@ -89,7 +89,7 @@ public partial class Terrain : Node3D
         _air.SsaoEnabled = Video.Has(Setting.Shade);
         _air.AdjustmentBrightness = Video.BrightnessScale;
         _sun.ShadowEnabled = Video.Has(Setting.Shadows);
-        foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water]) part.SetShaderParameter("full", Video.Has(Setting.Water));
+        foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water]) part.Tell("full", Video.Has(Setting.Water));
     }
 
     /// <param name="tick">Decides how far the sand has dried.</param>
@@ -102,24 +102,23 @@ public partial class Terrain : Node3D
         float damp = Tides.Still ? 0 : cycle < Tide.RisingAt ? 1.9f * Mathf.Exp(-cycle / (22f * Tide.TicksPerSecond)) : cycle > Tide.FallingAt ? 1.9f * (cycle - Tide.FallingAt) / falling : 0;
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
-            part.SetShaderParameter("level", level);
-            part.SetShaderParameter("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
+            part.Tell("level", level);
+            part.Tell("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
         }
         // The waves have a time of their own. It is the usual one, only that it can stand still.
         double passed = GetProcessDeltaTime(); // not the clock of the computer: a film that is written picture by picture needs longer than it lasts
         _flow = (_flow + passed * (1 - _held)) % 3600;
         ShowSea(level, tick, Math.Min(passed, 1));
-        _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
+        _ground.Tell("wet_line", level + 0.12f + damp);
         // Colour and pools last longer than the wet of the rules, for the eye.
         const float most = 2.65f, rest = 0.55f; // nothing is left when the sea turns, so nothing jumps
         float slowly = Tides.Still ? 0.25f : cycle < Tide.RisingAt ? Math.Max(0, (most + rest) * Mathf.Exp(-cycle / (85f * Tide.TicksPerSecond)) - rest) : cycle > Tide.FallingAt ? most * (cycle - Tide.FallingAt) / falling : 0;
-        _ground.SetShaderParameter("damp_line", level + 0.12f + slowly);
-        _ground.SetShaderParameter("high_water", Tides.Still ? level + 0.1f : Tide.FloodLevel / 1000f);
-        _ground.SetShaderParameter("warning", warning);
+        _ground.Tell("damp_line", level + 0.12f + slowly);
+        _ground.Tell("high_water", Tides.Still ? level + 0.1f : Tide.FloodLevel / 1000f);
+        _ground.Tell("warning", warning);
         RenderingServer.GlobalShaderParameterSet("sea_line", new Vector2(level, level + 0.12f + damp));
-        if (Land.Ice != null) _water.SetShaderParameter("loose", Loose(cycle));
-        _sun.DirectionalShadowMaxDistance = zoom * 2.3f;
-        _sun.DirectionalShadowSplit1 = 0.55f;
+        if (Land.Ice != null) _water.Tell("loose", Loose(cycle));
+        ReachOfShadows(zoom);
     }
 
     /// <summary>The light in bad weather: less sun and softer shadows, and more of the sky.</summary>
@@ -147,8 +146,8 @@ public partial class Terrain : Node3D
     public void Hold(float amount, Vector3 from, float reach)
     {
         _held = amount;
-        _water.SetShaderParameter("held", amount);
-        _water.SetShaderParameter("held_from", new Vector3(from.X, from.Z, reach));
+        _water.Tell("held", amount);
+        _water.Tell("held_from", new Vector3(from.X, from.Z, reach));
     }
 
     /// <summary>How far the ice has come apart: 0 while it carries tanks, 1 when only drifting floes are left.</summary>
@@ -166,19 +165,19 @@ public partial class Terrain : Node3D
     /// <summary>Gives another shader the height of the ground, so that something can lie on it.</summary>
     public void Teach(ShaderMaterial paint)
     {
-        paint.SetShaderParameter("shape_map", _shapes!);
-        paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Land.Wide, Land.High));
+        paint.Tell("shape_map", _shapes!);
+        paint.Tell("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Land.Wide, Land.High));
     }
 
     /// <summary>What <see cref="Undergrowth"/> must know of the ground to grow on it.</summary>
     public void TeachGround(ShaderMaterial paint)
     {
         Teach(paint);
-        paint.SetShaderParameter("land_colour", Land.ColourPicture());
-        for (int n = 0; n < 2; n++) paint.SetShaderParameter($"share_{n}", Land.SharePictures()[n]);
-        paint.SetShaderParameter("trails", Trails.Texture);
-        paint.SetShaderParameter("trails_across", Trails.Across);
-        paint.SetShaderParameter("map_size", new Vector2(Land.MapWide, Land.MapHigh));
+        paint.Tell("land_colour", Land.ColourPicture());
+        for (int n = 0; n < 2; n++) paint.Tell($"share_{n}", Land.SharePictures()[n]);
+        paint.Tell("trails", Trails.Texture);
+        paint.Tell("trails_across", Trails.Across);
+        paint.Tell("map_size", new Vector2(Land.MapWide, Land.MapHigh));
     }
 
     private void SetTextures()
@@ -188,29 +187,29 @@ public partial class Terrain : Node3D
         var foam = Ahead.Load<Texture2D>("res://assets/terrain/foam.webp");
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
-            part.SetShaderParameter("shape_map", shapes);
-            part.SetShaderParameter("trails", Trails.Texture);
-            part.SetShaderParameter("trails_across", Trails.Across);
-            part.SetShaderParameter("foam_map", foam);
-            part.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
-            part.SetShaderParameter("map_size", new Vector2(Land.MapWide, Land.MapHigh));
+            part.Tell("shape_map", shapes);
+            part.Tell("trails", Trails.Texture);
+            part.Tell("trails_across", Trails.Across);
+            part.Tell("foam_map", foam);
+            part.Tell("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, wide, high));
+            part.Tell("map_size", new Vector2(Land.MapWide, Land.MapHigh));
         }
-        _ground.SetShaderParameter("land_colour", Land.ColourPicture());
-        _ground.SetShaderParameter("form_map", Land.FormPicture());
-        for (int n = 0; n < 2; n++) _ground.SetShaderParameter($"share_{n}", Land.SharePictures()[n]);
-        _ground.SetShaderParameter("palette", Land.Palette.Select(p => p == 255 ? -1 : p).ToArray());
-        _ground.SetShaderParameter("colour_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
-        _ground.SetShaderParameter("detail_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
+        _ground.Tell("land_colour", Land.ColourPicture());
+        _ground.Tell("form_map", Land.FormPicture());
+        for (int n = 0; n < 2; n++) _ground.Tell($"share_{n}", Land.SharePictures()[n]);
+        _ground.Tell("palette", Land.Palette.Select(p => p == 255 ? -1 : p).ToArray());
+        _ground.Tell("colour_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
+        _ground.Tell("detail_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
         float[] tint = Land.Air.Water ?? [1, 1, 1];
-        _water.SetShaderParameter("tint", new Vector3(tint[0], tint[1], tint[2]));
-        RenderingServer.GlobalShaderParameterSet("snow_cover", Land.Air.Snow);
+        _water.Tell("tint", new Vector3(tint[0], tint[1], tint[2]));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("snow_cover"), Land.Air.Snow);
         if (Land.Ice != null)
         {
-            _water.SetShaderParameter("freezes", true);
-            _water.SetShaderParameter("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
-            _water.SetShaderParameter("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
+            _water.Tell("freezes", true);
+            _water.Tell("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
+            _water.Tell("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
-        _water.SetShaderParameter("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        _water.Tell("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
     }
 
     private void AddGround()
