@@ -59,6 +59,7 @@ public sealed partial class LifeView : Node3D
         Map map = battle.Map;
         _planning = Task.Run(() => { foreach (LifeKind kind in Enum.GetValues<LifeKind>()) LifeModels.Prepare(kind); return LifePlan.Of(map, land); });
         _crowd.Dress(LifeStyle.Of(map.Plan.Id).Skins);
+        foreach (string boat in land.Things.Where(BridgeView.Floats).Select(t => t.Name).Distinct()) Hull(boat); // from the disk now, not in the middle of the match
     }
 
     /// <summary>Whether anybody lives on a map: not on those for practice.</summary>
