@@ -37,8 +37,8 @@ public partial class ArmouryLook(Main main, string folder) : Node
                 case "shoot": view.Shoot(); break;
                 case "hurt": view.Hurt(); break;
                 case "try": screen.Try(one.Length == 0 ? null : view.FoesOf(view.Chosen!.Type, one[0] == "strong")[one.Length > 1 ? one[1].ToInt() : 0]); break;
-                case "count": view.SetCount(one[0].ToInt()); break;
-                case "sea": view.SetSea(one[0] == "high"); break;
+                case "count": view.SetCount(one[0].ToInt()); screen.Build(); break;
+                case "sea": view.SetSea(one[0] == "high"); screen.Build(); break;
                 case "back": screen.Back(); break;
                 case "again": // closed, and opened once more: how long it takes, and what is given back
                     for (int n = 0; n < N(0); n++)
