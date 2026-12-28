@@ -75,7 +75,7 @@ public partial class Effects
             if (Rattles(gun))
             {
                 // Three small rounds; the first of them is the one that counts.
-                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.24f + 0.08f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.065f, fly: flies, more: 9);
+                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.24f + 0.08f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.045f, fly: flies, more: 6);
                 Rattle(dress, barrel, way, side, might, wait, low);
             }
             else if (gun.DamageType == DamageType.Energy) Lance(dress, barrel, there, way, might, wait, flies);
@@ -148,11 +148,12 @@ public partial class Effects
         }
         bool marks = gun.Puts?.Look == ConditionLook.Mark;
         if (marks) Add(Kind.Beam, from, way * length, 0.05f, 0, 0.22f, dress.Shot * 0.8f); // a thin line of light tells what is marked
-        int rounds = gun.Damage < 20 ? 3 : 2;
+        const int rounds = 3;
         for (int n = 0; n < rounds; n++)
         {
-            Add(Kind.Tracer, from + (n == 0 ? Vector3.Zero : Around(0.5f) with { Y = 0 }), way * length + (n == 0 ? Vector3.Zero : Around(1.1f)), 0.17f, 0, 0.14f, dress.Shot, n * 0.09f, fly: n == 0 ? 0.05f : 0.11f, more: 12);
-            Add(Kind.Flash, from, way * Any(2.2f, 3), 0.46f, 0, 0.06f, dress.Hot, n * 0.09f);
+            Vector3 man = n == 0 ? Vector3.Zero : new Vector3(way.Z, 0, -way.X) * (n % 2 == 0 ? 1.7f : -1.7f) + way * Any(-1, 0.6f); // another man of the squad
+            Add(Kind.Tracer, from + man, way * length - man + (n == 0 ? Vector3.Zero : Around(1.4f)), 0.17f, 0, 0.14f, dress.Shot, n * 0.09f, fly: n == 0 ? 0.05f : 0.11f, more: 12);
+            Add(Kind.Flash, from + man, way * Any(2.4f, 3.4f), 0.55f, 0, 0.07f, dress.Hot, n * 0.09f);
         }
         Glares(Glare.Petals, from + way * 0.2f, 1.5f, dress.Hot, life: 0.07f);
         Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 2.6f, 0, 0.2f, dress.Hot * 0.28f);
@@ -163,7 +164,7 @@ public partial class Effects
     {
         Add(Kind.Tracer, barrel, there, 0.62f * might, 0, flies + 0.05f, dress.Shot * 0.7f, wait, fly: flies, more: 8);
         Add(Kind.Tracer, barrel, there, 0.18f * might, 0, flies + 0.05f, new Color(1.7f, 1.8f, 2), wait, fly: flies, more: 6);
-        Add(Kind.Beam, barrel, there, 0.13f * might, 0, 0.32f, dress.Shot * 0.45f, wait + flies * 0.5f); // the air glows after it
+        Add(Kind.Beam, barrel, there, 0.17f * might, 0, 0.6f, dress.Shot * 0.55f, wait + flies * 0.5f); // the air glows after it
         Glares(Glare.Cross, barrel + way * 0.5f, 3.2f * might, dress.Hot, wait);
         Add(Kind.Flash, barrel, way * 3.6f * might, 1.0f * might, 0, 0.12f, dress.Shot, wait);
         Add(Kind.Light, barrel + way, Vector3.Zero, 6 * might, 0, 0.22f, dress.Shot * 0.4f, wait);
@@ -251,7 +252,7 @@ public partial class Effects
         // The bands of a great salvo are thinner and clearer, or nobody would see who stands below.
         float salvo = gun.Volley > 5 ? 0.72f : 1;
         smoke.A *= salvo * salvo * (0.55f + 0.45f * Calm);
-        Add(Kind.Ribbon, last, here - last, (rocket ? 0.32f : 0.24f) * might * salvo, (rocket ? 0.85f : 0.62f) * might * dress.Heavy * salvo, (rocket ? 1.7f : lob ? 1.1f : 1.4f) * (0.5f + 0.5f * Calm), smoke, brake: seed, more: gone);
+        Add(Kind.Ribbon, last, here - last, (rocket ? 0.32f : 0.24f) * might * salvo, (rocket ? 0.85f : 0.62f) * might * dress.Heavy * salvo, (rocket ? 1.45f : lob ? 1.1f : 1.25f) * (0.5f + 0.5f * Calm), smoke, brake: seed, more: gone);
         return here;
     }
 }
