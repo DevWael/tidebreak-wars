@@ -126,6 +126,24 @@ public class MissionTwoTests
         Assert.Equal(match.Fingerprint(), replay.Fingerprint());
     }
 
+    /// <summary>Trial Day: whoever holds the lever too long is told to hold it once more, or the ship would lie dry for ever.</summary>
+    [Fact]
+    public void A_wrong_tide_can_be_made_good()
+    {
+        MissionPlan plan = MissionPlan.Find("ten3two")!;
+        var match = new Match(plan.Setup(BotLevel.Easy));
+        int sail = Array.FindIndex(plan.Events, e => e.Id == "sail");
+        MissionPilot[] pilots = [new(match), new(match, 100, 1)];
+        while (match.Mission!.Happened[sail] < 0) { foreach (MissionPilot pilot in pilots) pilot.Think(); match.Step(); }
+        int Until(string goal) { while (match.Winner < 0 && plan.Goals[match.GoalOf(0)].Id != goal) match.Step(); return match.Winner; }
+        // From here on nobody gives an order: whoever stands at the lever stays there.
+        Assert.Equal("off", plan.Goals[match.GoalOf(0)].Id);
+        Assert.Equal(-1, Until("hold-come"));
+        Assert.Contains(match.World.Map.Clock.Phase(match.World.Tick), (TidePhase[])[TidePhase.Falling, TidePhase.Ebb]);
+        Assert.Equal(-1, Until("off"));
+        Assert.Equal(TidePhase.Flood, match.World.Map.Clock.Phase(match.World.Tick));
+    }
+
     /// <summary>The host takes the other part, and the two agree to the end: with cuts, with one who leaves and comes back, and with a new host.</summary>
     [Theory]
     [InlineData("", false)]
@@ -133,6 +151,29 @@ public class MissionTwoTests
     [InlineData("400:leave=0", false)]
     public void Two_agree_over_a_bad_network(string story, bool turned) =>
         Assert.StartsWith("ok", Villages.Play(2, 0, 1800, 21, "", new Weather(25, 20, 30, 20), 4, story, mission: new StorySide("nine4two", BotLevel.Medium, turned)));
+
+    /// <summary>Whoever sits down while a mission lies on the table has his own country again when the host chooses another match.</summary>
+    [Fact]
+    public void A_guest_gets_his_country_back()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        MatchSetup frame = Villages.Table(2, 0, "Storm Coast").Frame;
+        Session host = Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, "Storm Coast"), clock: () => now, rules: 1);
+        List<Session> all = [host];
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; foreach (Session one in all) one.Look(); } }
+        Wait(200);
+        host.SetStory(new StorySide("nine4two"));
+        Wait(200);
+        all.Add(Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1", "germany"), clock: () => now, rules: 1));
+        Wait(1000);
+        Assert.Equal("usa", all[1].Table!.Chairs[1].Country);
+        host.SetFrame(frame);
+        Wait(500);
+        Assert.Equal("germany", all[1].Table!.Chairs[1].Country);
+        foreach (Session one in all) one.Dispose();
+    }
 
     [Theory]
     [InlineData(false), InlineData(true)]

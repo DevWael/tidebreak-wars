@@ -110,7 +110,7 @@
     {"id": "fleet-four", "when": [{"after": "deaf", "seconds": 20}], "every": [64, 56, 50, 46], "times": 40, "until": "four", "do": [
       {"send": {"type": "mule", "player": 3, "count": [1, 2, 2, 3], "at": "ships-east", "order": "Attack", "to": "arm4"}},
       {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "ships-east", "order": "Attack", "to": "east-pool"}}]},
-    {"id": "talks", "when": [{"after": "deaf"}, {"near": "arm4", "who": "car", "least": 1}], "wait": 4, "do": [{"say": "egypt", "text": "You may rest. YOU MAY REST. This takes a while. Keep them away!", "mood": "speaks louder and louder"}]},
+    {"id": "talks", "when": [{"after": "deaf"}, {"near": "arm4", "who": "car", "least": 1}], "wait": 4, "do": [{"say": "egypt", "text": "You may rest. YOU MAY REST. Leave the car here! Keep them away!", "mood": "speaks louder and louder"}]},
     {"id": "four", "when": [{"after": "deaf"}, {"near": "arm4", "who": "car", "least": 1}], "wait": [40, 50, 55, 60], "do": [
       {"join": "guard4", "player": 0}, {"done": "fourth"}, {"done": "boats"}, {"say": "egypt", "text": "Arm four, my friend. Sit down. It is enough.", "mood": "warm, no joke this time"}]},
     {"id": "four-says", "when": [{"after": "four", "seconds": 6}], "do": [{"goal": "heart", "for": 0}, {"goal": "heart-sea", "for": 1}, {"say": "nine", "text": "All arms sleep. Now there is only me. I am in the fortress.", "mood": "a little afraid"}]},

@@ -259,6 +259,7 @@ internal sealed class Referee
         name = Apart(name);
         _members.Add(new Member { Name = name, Print = print, Pipe = pipe, Chair = chair });
         Table.Chairs[chair] = new Chair(ChairKind.Person, Table.Chairs[chair].Team, chair == 0 ? Table.Chairs[0].Country : Country.Find(country)?.Id ?? Together.Table.Any, chair == 0 ? Table.Chairs[0].Colour : -1, chair == 0 ? Table.Chairs[0].Start : -1, Name: name, Ready: chair == 0);
+        if (_before != null && chair < _before.Length) _before[chair] = Table.Chairs[chair]; // his own country comes back when the host leaves the mission
         if (Table.Story is { } story) Table.Chairs[chair] = story.Dress(chair, Table.Chairs[chair]);
         TellTable();
 

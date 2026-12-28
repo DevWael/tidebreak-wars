@@ -29,7 +29,7 @@
   "events": [
     {"id": "start", "do": [{"goal": "places", "for": 0}, {"goal": "guns-goal", "for": 1}, {"look": "guns", "seconds": 14}]},
     {"id": "there", "when": [{"after": "start", "seconds": 15}, {"near": "lever", "who": "own", "least": 1}], "do": [
-      {"done": "places"}, {"send": {"type": "bulwark", "player": 1, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
+      {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
     {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "come", "for": 0}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}]},
     {"id": "waits", "when": [{"after": "there", "seconds": 26}], "do": [{"say": "russia", "text": "If I am late, let go of the lever. Then the sea waits for me.", "mood": "as if he spoke about a bus"}]},
     {"id": "guns-down", "when": [{"near": "guns", "who": "second", "least": 2}, {"near": "guns", "who": "theirs", "most": 0}], "wait": 1, "do": [{"done": "guns-goal"}, {"join": "guns", "player": 1}]},
@@ -60,7 +60,7 @@
       {"send": {"type": "colossus", "player": 5, "at": "office", "tag": "inspector", "name": "The Inspector", "order": "Move", "to": "lever", "least": 20, "bold": true}},
       {"goal": "again", "for": 0}, {"goal": "guest", "for": 1},
       {"send": {"type": "panther", "player": 1, "count": [2, 2, 2, 3], "at": "yard-south"}}, {"look": "office", "seconds": 14}]},
-    {"id": "slowly", "when": [{"after": "inspector", "seconds": 18}], "do": [{"say": "russia", "text": "I show him the sand. Slowly. You bring the water.", "mood": "this is his idea of a welcome"}]},
+    {"id": "slowly", "when": [{"after": "inspector", "seconds": 18}], "do": [{"say": "russia", "text": "He stops when I stand in his way. He is polite. You bring the water.", "mood": "this is his idea of a welcome"}]},
     {"id": "held", "when": [{"after": "inspector", "seconds": 5}, {"near": "inspector", "who": "second", "reach": 70, "least": 2}, {"near": "wide", "who": "inspector", "least": 1}], "every": 2, "times": 900, "until": "alone", "do": [{"order": "inspector", "task": "Stand"}]},
     {"id": "free", "when": [{"after": "held"}, {"near": "inspector", "who": "second", "reach": 70, "most": 1}], "every": 5, "times": 900, "until": "alone", "do": [{"order": "inspector", "task": "Move", "to": "lever"}]},
     {"id": "sits", "when": [{"after": "inspector", "seconds": 5}, {"near": "chair", "who": "inspector", "least": 1}], "until": "alone", "do": [{"end": "lost", "text": "The Inspector has sat down on the lever."}]},
