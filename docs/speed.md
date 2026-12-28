@@ -317,6 +317,6 @@ A tick has 50 ms, and the pictures need some of them. The heaviest match we know
 - **Sight.** A view goes out from the eye branch by branch. Where one is closed all behind it is left out at once (`Sightlines.Tree`).
 - **The commander** plays no plan twice while he thinks, asks eight groups at once who is near, and does not ask for the sea where it never comes (`Forecast`, `Bot.Foresee`).
 - **Roots** need two divisions and not up to 31 steps (`Numbers.Sqrt`).
-- **What follows from the land alone** is worked out once for all matches on it (`Map.Once`): the ways to the vents, of trucks, to harbours and places.
+- **What follows from the land alone** is worked out once for all matches on it (`Map.Once`): the ways to the vents, of trucks, to harbours and places. A slow and a very slow sea have the same land as the normal one.
 
 **How to change something here:** `prints` before and after, and compare the lists. `ticks` alone on the machine, because the times of a cloud machine differ by half from one minute to the next.
