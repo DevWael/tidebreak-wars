@@ -473,12 +473,13 @@ def base_carrier():
         m.box([-1.35, 5.64, 4.33], [1.7, 0.30, 0.06], "gun", bottom=True)
     m.part = 0
 
-    # Folded walls: on each side three thick leaves, lower towards the outside. The outer one shows its windows, which are lit.
+    # Folded walls: on each side three leaves, the middle one thick, lower towards the outside. The outer one shows its windows, which are lit.
     for _ in m.both("walls"):
-        for x, top, back, front_, paint in ((1.86, 4.54, -3.10, 2.20, "enamel"), (2.34, 4.24, -2.85, 2.05, "team"), (2.82, 3.90, -2.60, 1.90, "enamel")):
-            standing(m, x - 0.18, x + 0.18, [(front_, 2.40), (back, 2.40), (back, top - 0.80), (back + 0.70, top), (front_ - 0.70, top), (front_, top - 0.80)], paint, 0.05)
+        for x0, x1, top, back, front_, paint in ((1.70, 2.02, 4.56, -3.10, 2.20, "enamel"), (2.10, 2.74, 4.20, -2.90, 2.08, "team"), (2.82, 3.00, 3.84, -2.60, 1.90, "enamel")):
+            x = (x0 + x1) / 2
+            standing(m, x0, x1, [(front_, 2.40), (back, 2.40), (back, top - 0.80), (back + 0.70, top), (front_ - 0.70, top), (front_, top - 0.80)], paint, 0.05)
             m.gap([[x, top + 0.003, back + 0.8], [x, top + 0.003, front_ - 0.8]], [0, 1, 0], 0.05)
-        out = [[3.0, 2.44, 1.88], [3.0, 2.44, -2.58], [3.0, 3.90, -2.58], [3.0, 3.90, 1.88]]
+        out = [[3.0, 2.44, 1.88], [3.0, 2.44, -2.58], [3.0, 3.84, -2.58], [3.0, 3.84, 1.88]]
         with m.only(0, 2):
             for a in ((0.17, 0.35), (0.41, 0.59), (0.65, 0.83)):
                 m.face([d.on(out, u, v, 0.02) for u, v in ((a[0], 0.22), (a[1], 0.22), (a[1], 0.56), (a[0], 0.56))], "pane")
@@ -499,7 +500,7 @@ def base_carrier():
     m.lathe([0, 2.40, middle], [(1.56, 0), (1.56, 0.34), (1.40, 0.42)], ["enamel", "enamel"], 20, cap="gun")
     rows = ((1.34, 2.78), (1.56, 3.40), (1.54, 4.15), (1.28, 4.90), (0.80, 5.50), (0.20, 5.80))
     fold = lambda r, y, deep: [[np.sin(t) * r * k, y, middle + np.cos(t) * r * k] for n in range(count) for t, k in ((n * 2 * np.pi / count, 1), ((n + 0.5) * 2 * np.pi / count, deep))]
-    m.sheet([fold(r, y, 0.80) for r, y in rows], "team", True, 20, coarse=((0, 2, 3, 4, 5), range(count * 2 + 1)))
+    m.sheet([fold(r, y, 0.88) for r, y in rows], "team", True, 20, coarse=((0, 2, 3, 4, 5), range(count * 2 + 1)))
     with m.only(0, 2):
         for n in range(count):
             t = n * 2 * np.pi / count
