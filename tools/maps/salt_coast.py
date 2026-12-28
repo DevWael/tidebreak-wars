@@ -27,6 +27,16 @@ SEED = 907
 WIND = (math.sqrt(0.5), math.sqrt(0.5))         # the way it blows: to the south-east
 SILL, STRAND = -1.15, 1.85
 LOOK = {"sun": [-46, -38], "sun_colour": "ffe4ba", "sun_energy": 2.25, "sky_top": "4f86b4", "sky_horizon": "ecdcbe", "exposure": 0.90, "saturation": 1.03, "water": [1.55, 1.10, 0.74]}
+# Start 2 lies between two rivals in a match of four and had the least salvage: it won 1 of 20 such matches, and 6 of 30 with other seeds.
+# Three vents that hardly anybody used went to starts 1 and 2, and the starts with little salvage got some. docs/maps.md, "Fair starts in matches of four".
+FAIRER = {
+    "vents": {
+        "South Vent": ("North Vent", (1079, 329)),
+        "Island Vent": ("Village Vent", (827, 221)),
+        "East Canyon Vent": ("Beach Vent", (551, 421)),
+    },
+    "salvage": [(827, 173), (1127, 207), (953, 139), (1055, 577), (813, 519), (333, 249), (555, 573), (609, 277), (211, 455)],
+}
 
 # ---- The plan, drawn by hand. x goes east, z goes south ----
 SHORE = [(-900, 2700), (-900, 1780), (-240, 1742), (-60, 1690), (50, 1662), (130, 1632), (196, 1640), (184, 1560), (164, 1508), (206, 1450), (270, 1410), (322, 1346), (306, 1268), (334, 1200), (310, 1136), (246, 1096), (190, 1062), (158, 1016), (190, 972), (236, 940), (226, 872),

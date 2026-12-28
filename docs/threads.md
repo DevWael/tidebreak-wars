@@ -141,7 +141,7 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 Measured with teams of computers: 2 against 2 and 4 against 4, with and without it. It must win more and not cost time.
   - State: done. How it works: [rules.md](rules.md#allies-who-help-each-other), the marks: [teams.md](teams.md#marks-of-allies). Teams on Hard with help won 38 and lost 30 of 76 matches (29 to 26 in 2 against 2, 9 to 4 in 4 against 4): not less, and not proven to be more. Help for a base went 140 times and came in time 83 times. A person who asked got help in most cases. Tried and taken out again, because teams with it won 95 and lost 117: allies who gather at one place for every attack, and a strike at the base of whoever attacks an ally.
 
-**34 to 53. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
+**34 to 57. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
 - **34. [Destruction](next/destruction.md).** Buildings, ships, vehicles and the ground break and burn by their kind. For the eye only.
 - **35. [Film of the battle](next/film.md).** A short film of the match just played, made by the game itself from its replay.
 - **36. [Giants](next/giants.md).** One walking fortress for each union, built in the open and shot apart piece by piece, with a switch in the set-up.
@@ -160,3 +160,7 @@ Measured with teams of computers: 2 against 2 and 4 against 4, with and without 
 - **51. [The screens as one piece](next/interface.md).** All pages looked at together, with judges.
 - **52. [Together](next/together.md).** Matches with other people over a network, each computer with the whole match.
 - **53. [The first and the last minute](next/first-last.md).** How a match begins and how it ends.
+- **54. [Weight](next/weight.md).** Vehicles, ships, aircraft and buildings move as if they were heavy, for the eye only.
+- **55. [The camera](next/camera.md).** A photo mode.
+- **56. [Sharp battles](next/sharp-battles.md).** Twelve small battles of three to eight minutes with stars.
+- **57. [Wild land](next/wild-land.md).** Once or twice in a match the land itself does something great.
