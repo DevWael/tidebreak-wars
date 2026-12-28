@@ -175,6 +175,8 @@ public sealed partial class Snapshot
     public WaveView? Wave { get; private set; }
     /// <summary>What the player has to do now in a mission, or null.</summary>
     public GoalView? Duty { get; private set; }
+    /// <summary>In a mission for two: the goal of the friend.</summary>
+    public GoalView? FriendDuty { get; private set; }
     /// <summary>In a sharp battle: what the second and the third star count, now.</summary>
     public int[] Counts { get; private set; } = [];
     /// <summary>For each thing of the mission whose colour it wears, or of a parcel whether it is open and of a lever whether somebody pulls it, and the slot of who carries it.</summary>
@@ -329,7 +331,8 @@ public sealed partial class Snapshot
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
         Wave = WaveView.Of(match);
-        Duty = GoalView.Of(match);
+        Duty = GoalView.Of(match, Battle.Player);
+        FriendDuty = match.FriendOf(Battle.Player) is >= 0 and var friend ? GoalView.Of(match, friend) : null;
         Counts = match.MissionPlan?.Stars is { } stars ? [.. stars.Select(s => match.CountOf(s.Count, s.Of))] : [];
         Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : match.OwnerOf(t), match.CarrierOf(t)))] : [];
         ReadStory(match);

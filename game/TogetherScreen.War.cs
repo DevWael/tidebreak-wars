@@ -9,12 +9,12 @@ namespace TidebreakWars.Game;
 // The war for the coast at the table: instead of the chairs everybody sees the map. CoastScreen.Friends.cs, docs/war-together.md
 public sealed partial class TogetherScreen
 {
-    private CoastScreen? _coast;
+    private CoastScreen? _warMap;
     private Alliance? _onMap, _written;
 
     /// <summary>The coast is won: time for other music.</summary>
     public event Action? Triumph;
-    internal CoastScreen? OnCoast => _coast;
+    internal CoastScreen? OnCoast => _warMap;
 
     private bool AtWar => AtTable && _session!.Table!.War != null && _session.War != null;
 
@@ -47,16 +47,16 @@ public sealed partial class TogetherScreen
     {
         _shown = _session!.Table;
         _onMap = _session.War;
-        AddChild(_coast = CoastScreen.Of(_session, OwnAddress()));
-        _coast.Closed += Leave;
-        _coast.Triumph += () => Triumph?.Invoke();
-        _coast.CountryWanted += _ => PickCountry(T("Your country"), false, Mine.Country, id => { Wish(Mine with { Country = id }); MatchChoice.SetCountry(id); Close(); });
-        _coast.ColourWanted += under => OpenList(under, T("Your colour"), 3,
+        AddChild(_warMap = CoastScreen.Of(_session, OwnAddress()));
+        _warMap.Closed += Leave;
+        _warMap.Triumph += () => Triumph?.Invoke();
+        _warMap.CountryWanted += _ => PickCountry(T("Your country"), false, Mine.Country, id => { Wish(Mine with { Country = id }); MatchChoice.SetCountry(id); Close(); });
+        _warMap.ColourWanted += under => OpenList(under, T("Your colour"), 3,
         [
             .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Holder: Array.Find(_shown!.Chairs, o => o.Plays && o.Colour == c), Power: _onMap!.IsTaken(c))).Select(o => ($"Pick{o.c}", Sides.ColourNames[o.c], o.Holder != null && o.Holder != Mine ? o.Holder.Name : o.Power ? T("Enemy") : "", !o.Power && (o.Holder == null || o.Holder == Mine), Mine.Colour == o.c, // no text
                 (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => { CloseList(); Wish(Mine with { Colour = o.c }); }))),
         ]);
-        _coast.WarWanted += (id, level) =>
+        _warMap.WarWanted += (id, level) =>
         {
             if (id == 0 && _onMap != null) Wars.Drop(_onMap.Id); // it is won, and its story was seen
             _session.SetWar(NewWar(level, id));
@@ -66,13 +66,13 @@ public sealed partial class TogetherScreen
     /// <summary>The table is that of a war. The map is built anew only for another war or another round.</summary>
     private bool FollowWar()
     {
-        if (!AtWar) { _coast = null; return false; }
+        if (!AtWar) { _warMap = null; return false; }
         Alliance war = _session!.War!;
         if (!ReferenceEquals(war, _written)) Wars.Keep(_written = war);
         _shown = _session.Table;
-        if (_coast == null) { Callable.From(Build).CallDeferred(); _onMap = war; return true; }
-        if (!ReferenceEquals(war, _onMap)) { _onMap = war; if (!_coast.TakesLevel(war)) { Callable.From(Build).CallDeferred(); return true; } }
-        _coast.FriendsChanged();
+        if (_warMap == null) { Callable.From(Build).CallDeferred(); _onMap = war; return true; }
+        if (!ReferenceEquals(war, _onMap)) { _onMap = war; if (!_warMap.TakesLevel(war)) { Callable.From(Build).CallDeferred(); return true; } }
+        _warMap.FriendsChanged();
         return true;
     }
 }

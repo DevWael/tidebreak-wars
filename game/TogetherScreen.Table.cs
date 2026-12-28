@@ -95,6 +95,8 @@ public sealed partial class TogetherScreen
                 _shores.Add(key);
             }
         }
+        BuildStory(right);
+        ReturnToStory();
 
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), Leave, 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -175,7 +177,7 @@ public sealed partial class TogetherScreen
         SetupScreen.FillRules(body);
         Reach(_window);
 
-        void Done() { _session?.SetFrame(FrameNow(), WavesNow()); Close(); }
+        void Done() { if (_session?.Table?.Story == null) _session?.SetFrame(FrameNow(), WavesNow()); Close(); }
     }
 
     private void Go()
@@ -207,7 +209,7 @@ public sealed partial class TogetherScreen
         }
         if (_shown.Chairs.Count(c => c.Kind == ChairKind.Person) > before!.Chairs.Count(c => c.Kind == ChairKind.Person)) Main.Click(); // somebody has come
         // More players, or other teams: a coast that chance has drawn and that does not suit them gives way to another one.
-        if (IsHost && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
+        if (IsHost && _shown.Story == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
         // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
         if (_window != null || _list != null) { _late = true; return; }
         Callable.From(ShowTable).CallDeferred();
@@ -221,6 +223,7 @@ public sealed partial class TogetherScreen
         _late = false;
         _shown = _session!.Table!;
         FillChairs();
+        ShowStory();
         string map = _shown.Frame.Map;
         int? coast = NewCoast.Coast.NumberOf(map);
         _head!.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast);
@@ -234,7 +237,7 @@ public sealed partial class TogetherScreen
         _marks!.Show(_shown, _session.Chair);
         ShowTableFacts();
         ShowGo();
-        Ahead.Want(map, _shown.Frame.Sea, race: false);
+        if (_shown.Story != null) Ahead.Want(map, _shown.Frame.Sea); else Ahead.Want(map, _shown.Frame.Sea, race: false);
         Reach(this);
     }
 
@@ -283,7 +286,7 @@ public sealed partial class TogetherScreen
 
     private void MoveSea(double delta)
     {
-        if (_marks == null || _shown == null || _rows == null) return;
+        if (_marks == null || _shown == null || _rows == null || _shown.Story != null) return;
         MatchSetup frame = _shown.Frame;
         // A coast that is not drawn yet: its sign moves until the picture is there.
         bool ready = CoastWork.Want(frame.Map, CoastWork.Page.Match);

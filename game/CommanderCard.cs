@@ -88,6 +88,13 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
             float loud = 5 + 13 * Mathf.Abs(Mathf.Sin(voice.Value * (5 + n * 0.9f) + n * 1.7f));
             on.DrawRect(new Rect2(end - 32 + n * 7, y - 7 - loud / 2, 4, loud), new Color(Sea, strength));
         }
+        if (speech.To != "")
+        {
+            // Words for one of two persons: his name follows an arrow, behind that of the speaker.
+            float after = x + (side >= 0 ? 24 : 0) + Wide(T(speech.Commander.Name), 22, Title) + 8, room = end - 40 - after - 20;
+            Icon(on, "right", new Vector2(after + 8, y - 8), 17, new Color(Gold, strength)); // no text
+            if (room > 30) Plain(on, new Vector2(after + 20, y), speech.To, Menu.Letters(speech.To, 20, room, Title), new Color(Gold, strength), font: Title);
+        }
         foreach (string line in lines) Plain(on, new Vector2(x, y += step), line, (int)size, new Color(Ink, strength), font: Strong);
         Straight(on);
     }

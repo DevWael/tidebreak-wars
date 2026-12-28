@@ -119,6 +119,8 @@ public sealed partial class Session : IDisposable
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
     public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
     public void SetFrame(MatchSetup frame, WaveSide? waves = null) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame, waves); }
+    /// <summary>The host chooses a mission. Any frame ends it.</summary>
+    public void SetStory(StorySide story) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(story.Frame, null, story); }
     public void SetChair(int n, Chair chair) { lock (_door) if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
     public bool Start(ulong seed) { lock (_door) return Stage == Stage.Table && _referee?.Start(seed, _clock()) == true; }
 

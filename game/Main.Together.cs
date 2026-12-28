@@ -96,6 +96,11 @@ public partial class Main
         // Everybody counts the round for himself, before the host can go on.
         if (battle.Together!.FinishRound(battle.Match, battle.Now.Winner == battle.Side)) Wars.Keep(battle.Together.War!);
         battle.Together.IsOver();
+        if (battle.Mission is { } mission)
+        {
+            Campaign.Keep(battle);
+            TogetherScreen.GoOn(battle.Now.Winner == battle.Side ? mission.Next ?? mission : mission, battle.Match.MissionLevel, Battle.Player != 0);
+        }
         PlayEnd(battle, ShowIt);
 
         void ShowIt()

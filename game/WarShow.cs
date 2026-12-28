@@ -40,20 +40,31 @@ public sealed partial class WarShow(Main main, string how) : Node
         if (IsHost)
         {
             var war = Alliance.Begin(7, MatchChoice.Country, BotLevel.Medium);
-            for (int n = 0; n < Number("after", 0) && !war.War.Over; n++) CoastSample.Round(war, n);
-            session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, TogetherScreen.WarTable(war), new Together.Settings(Gone: 600_000), version: Main.Version);
+            for (int n = 0; n < Number("after", 0) && !war.War.Over; n++) CoastSample.Round(war, n, Number("people", 2));
+            session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, TogetherScreen.WarTable(war), new Together.Settings(Hiccup: 60_000, Patience: 600_000, Gone: 600_000), version: Main.Version);
         }
         else session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, new Together.Settings(HostGone: 600_000), version: Main.Version);
         TogetherScreen.Ready(session);
         main.ShowForPictures(session);
         await Until(() => session.Stage == Now.Table && session.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == Number("people", 2) && Page?.OnCoast != null, "all are at the table"); // no text
+        if (session.War!.War.Over)
+        {
+            CoastScreen end = Page!.OnCoast!;
+            end.Hurry();                                        // the news of the last round
+            await Until(() => end.Recalls > 3, "the war is played once more"); // no text
+            await Shoot("replay"); // no text
+            await Until(() => !end.Plays, "the end"); // no text
+            await Wait(1);
+            await Shoot("end"); // no text
+            await Wait(3);
+            return;
+        }
         if (IsHost && Number("after", 0) == 0) { await Wait(1.5); await Shoot("start"); Press("Begin"); } // no text
         for (int round = 1; round <= Number("rounds", 1); round++)
         {
             await Until(() => Page?.OnCoast is { Plays: false }, "the news are over"); // no text
             CoastScreen coast = Page!.OnCoast!;
             War war = session.War!.War;
-            if (war.Over) { await Wait(1); await Shoot("end"); return; } // no text
             int[] open = [.. Coast.Regions.Select(r => r.Number).Where(r => war.FightFor(r) != null)];
             await Wait(1.6);
             await Shoot($"map{round}"); // no text

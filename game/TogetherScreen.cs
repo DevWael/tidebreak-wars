@@ -105,7 +105,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         (_window, _leave, _list, _address, _houses, _foot, _rows, _late) = (null, null, null, null, null, null, null, false);
         _ways.Clear();
         _tight = Menu.Tight;
-        _coast = null;
+        _warMap = null;
         if (AtWar) { BuildCoast(); return; }
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Play together"), dark: 0.52f);
         AddChild(root);
@@ -355,7 +355,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             // Not under a finger: a new list between down and up would swallow the click.
             if (_changed && !Input.IsMouseButtonPressed(MouseButton.Left)) { _changed = false; ShowHouses(_search.Found); }
         }
-        _coast?.FollowFriends(delta);
+        _warMap?.FollowFriends(delta);
         MoveSea(delta);
     }
 }

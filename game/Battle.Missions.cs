@@ -11,14 +11,15 @@ namespace TidebreakWars.Game;
 /// <param name="Ticks">Until the sea is as the goal wants it, or 0.</param>
 public sealed record GoalView(int Number, string Text, Vector3? Place, float Reach, int Money, int Have, int Ticks, int Since, int Need = 0, int There = 0)
 {
-    public static GoalView? Of(Match match)
+    /// <param name="player">Whose goal: in a mission for two each has his own.</param>
+    public static GoalView? Of(Match match, int player)
     {
-        if (match.Mission is not { Goal: >= 0 } mission || match.MissionPlan is not { } plan) return null;
-        MissionGoal goal = plan.Goals[mission.Goal];
+        if (match.Mission is not { } mission || match.GoalOf(player) is not (>= 0 and var number) || match.MissionPlan is not { } plan) return null;
+        MissionGoal goal = plan.Goals[number];
         (Vector3? place, float reach) = (null, 0);
         if (goal.At is { } at && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
-        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal));
+        return new(number, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), player == plan.Friend && plan.IsTwo ? mission.SecondSince : mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal));
     }
 
     // The sea stands still until somebody moves it: then no number says anything.
@@ -83,10 +84,13 @@ public partial class Battle
         switch (happened.Kind)
         {
             case EventKind.MissionSaid: _words.Add(happened.Unit * 1000 + happened.Other); break;
-            case EventKind.GoalGiven: _sounds.Play("ready"); break;
-            case EventKind.GoalDone: _sounds.Play("taken"); break;
+            case EventKind.GoalGiven when IsForMe(happened.Other): _sounds.Play("ready"); break;
+            case EventKind.GoalDone when IsForMe(happened.Other): _sounds.Play("taken"); break;
         }
     }
+
+    // Of a mission for two: 1 is the first person, 2 the second, and 0 both.
+    private bool IsForMe(int whom) => whom == 0 || Mission is not { IsTwo: true } plan || (whom == 1) == (Player != plan.Friend);
 
     /// <summary>Every frame: the next one speaks when the last one is done.</summary>
     private void FollowWords()
@@ -101,13 +105,21 @@ public partial class Battle
     private Speech SpeechOf(int word, int waiting)
     {
         MissionDeed deed = Mission!.Events[word / 1000].Do[word % 1000];
-        var line = new Line(deed.Say!, Occasion.Free, 0, [], deed.Text!, $"m_{Mission.Id}_{Mission.Events[word / 1000].Id}{word % 1000}");
+        var line = new Line(deed.Say!, Occasion.Free, 0, [], deed.Text!, VoiceOf(Mission, word));
         double voice = Settings.CommanderTalk == CommanderTalk.Voice ? Commanders.Say(line.File) : 0, reading = Math.Max(3, 2.4 + Letters(line) * 0.055);
         // Whose men have joined somebody speaks in the colour of his new friends.
         int speaker = SpeakerOf(Match.Setup, deed.Say!);
         for (int n = 0; n < Mission.Events.Length; n++)
             if (Match.Mission!.Happened[n] >= 0 && Mission.Events[n].Do.FirstOrDefault(d => d.Join == $"player:{speaker}") is { } joined) speaker = joined.Player; // no text
-        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say!) ?? Machines.Of(deed.Say!), line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading), FaceArt.MoodOf(deed.Mood));
+        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say!) ?? Machines.Of(deed.Say!), line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading), FaceArt.MoodOf(deed.Mood)) { To = deed.For is { } one && Together != null ? Sides.PersonOf(one == 0 ? 0 : Mission.Friend) ?? "" : "" };
+    }
+
+    /// <summary>The file with the voice. What a mission for two has from the one for one is spoken by the same voice.</summary>
+    private static string VoiceOf(MissionPlan plan, int word)
+    {
+        MissionDeed deed = plan.Events[word / 1000].Do[word % 1000];
+        string? old = MissionPlan.Find(plan.Of)?.Lines.Where(l => l.Line.Text == deed.Text && l.Line.Who == deed.Say).Select(l => l.Name).FirstOrDefault();
+        return old ?? $"m_{plan.Id}_{plan.Events[word / 1000].Id}{word % 1000}";
     }
 
     /// <summary>How much there is to read. Many languages need more letters than English, and those that need fewer are not read faster.</summary>
