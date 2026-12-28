@@ -202,7 +202,8 @@ public sealed partial class TogetherScreen : ChoiceScreen
     /// <summary>A match that somebody in the house has opened: its map, who opened it, and how many places are taken.</summary>
     private sealed partial class HouseKey(Invitation match) : SetupScreen.Tile
     {
-        private readonly Texture2D? _picture = Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        private readonly int _round = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
+        private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? GD.Load<Texture2D>("res://assets/menu/coast.webp") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
 
         protected override void Paint()
         {
@@ -218,7 +219,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             const float side = 210;
             float x = photo.End.X + 22, room = Size.X - x - side - 20;
             Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, 32, room, Look.Title), new Color(Menu.Ink, dim), font: Look.Title);
-            string about = Menu.Facts(MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
+            string about = Menu.Facts(_round > 0 ? Menu.Facts(T("Conquest"), T($"Round {_round}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
             Look.Plain(this, new Vector2(x, Size.Y / 2 + 28), about, Menu.Letters(about, 21, room, Look.Letters), new Color(Menu.Quiet, dim));
             var door = new Rect2(Size.X - side - 14, Size.Y / 2 - 27, side, 54);
             if (!Disabled) Look.Part(this, door, IsHovered() ? new Color("ffc861") : Menu.Gold, Menu.Dark, 2);

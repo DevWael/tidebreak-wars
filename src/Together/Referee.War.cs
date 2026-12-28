@@ -54,10 +54,13 @@ internal sealed partial class Referee
         if (chair.Kind != ChairKind.Person) return new Chair(ChairKind.Open, 0);
         if (key != 0 && war.Known(key) is { } friend) chair = chair with { Country = friend.Country, Colour = friend.Colour };
         bool Free(int colour) => colour >= 0 && !war.IsTaken(colour) && _members.All(m => Table.Chairs[m.Chair] is var other && (ReferenceEquals(other, old) || other.Kind != ChairKind.Person || other.Name == chair.Name || other.Colour != colour));
-        if (!Free(chair.Colour)) chair = chair with { Colour = old != null && Free(old.Colour) ? old.Colour : Enumerable.Range(0, Together.Table.Colours).First(Free) };
+        if (!Free(chair.Colour)) chair = chair with { Colour = old != null && Free(old.Colour) ? old.Colour : _bright.First(Free) };
         if (chair.Country == Together.Table.Any) chair = chair with { Country = war.War.Powers[War.Player].Country };
         return chair with { Team = 0, Start = -1, Ready = true };
     }
+
+    // The light ones first: rings and names in them are seen best on the land and on dark ground.
+    private static readonly int[] _bright = [0, 6, 4, 2, 7, 1, 3, 5];
 
     private void TellWar(Member member)
     {

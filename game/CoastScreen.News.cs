@@ -165,7 +165,7 @@ public sealed partial class CoastScreen
         Add(0.9, () => { for (int n = 0; n < first.Length; n++) { _view.Flip(n, first[n], 0, false); } ShowRound(1); _view.Dark = 0; });
         double each = Math.Clamp(9.0 / Math.Max(1, _war.Story.Count), 0.16, 0.5);
         foreach (Change change in _war.Story)
-            Add(each, () => { ShowRound(change.Round); _view.Dark = CoastView.DarkOf(War.HourOf(change.Round)) * 0.6f; _view.Flip(change.Region, change.To, 0); Sound("capture0", -8, 0.9f + 0.03f * change.Round); }); // no text
+            Add(each, () => { ShowRound(change.Round); _view.Dark = CoastView.DarkOf(War.HourOf(change.Round)) * 0.6f; _view.Flip(change.Region, change.To, 0); Recall(change.Round); Sound("capture0", -8, 0.9f + 0.03f * change.Round); }); // no text
         Add(0.8, () => { _view.Dark = 1; });
         Add(0.6, () => { Triumph?.Invoke(); foreach (Region region in Coast.Regions) _view.Celebrate(region.Number, Sides.Colour(War.Player), 7); for (int n = 0; n < 4; n++) Sound($"impact_firework-rockets{n}", -5); }); // no text
         LightUp();
