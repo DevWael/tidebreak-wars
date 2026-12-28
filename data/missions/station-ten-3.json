@@ -1,0 +1,105 @@
+{
+  "id": "ten3", "campaign": "ten", "number": 3,
+  "title": "Trial Day",
+  "map": "Wadden Sea",
+  "minutes": 15, "sea": "Normal", "seed": 52,
+  "briefing": [
+    {"who": "germany", "text": "Welcome to my coast. Please wipe your tracks.", "mood": "a host who has just cleaned"},
+    {"who": "russia", "text": "We read the other half together. He reads. I listen.", "mood": "as if he spoke of the dentist"},
+    {"who": "ten", "text": "Trial day! Today I do exactly what you say!", "mood": "has put on a clean cover for it"}
+  ],
+  "players": [
+    {"side": 0, "country": "china", "colour": 1},
+    {"side": 0, "country": "russia", "colour": 5},
+    {"side": 0, "country": "germany", "colour": 0},
+    {"side": 1, "army": "Nato", "colour": 4}
+  ],
+  "places": {
+    "home": [232, 372, 24], "garage": [214, 384, 14],
+    "lever": [432, 222, 17], "square": [440, 212, 30], "gate": [408, 250, 16],
+    "light": [297, 231, 5], "islet": [297, 231, 27], "dock": [336, 236, 22],
+    "fields": [440, 60, 20], "east": [570, 200, 22], "far-east": [610, 330, 18],
+    "sea-west": [70, 230, 22], "flats": [320, 300, 20]
+  },
+  "things": [
+    {"type": "lever", "at": "lever"},
+    {"type": "lighthouse", "at": "light", "player": 3, "then": "both"}
+  ],
+  "units": [
+    {"type": "bulwark", "player": 0, "count": [5, 4, 5, 6], "at": "home"},
+    {"type": "conscripts", "player": 0, "count": 4, "at": "home"},
+    {"type": "grenadiers", "player": 0, "count": 3, "at": "home"},
+    {"type": "sappers", "player": 0, "count": 2, "at": "home"},
+    {"type": "strider", "player": 3, "count": [1, 1, 1, 2], "at": "gate", "tag": "watch"},
+    {"type": "halberd", "player": 3, "count": [1, 2, 2, 2], "at": "square", "tag": "watch"},
+    {"type": "riflemen", "player": 3, "count": [2, 2, 3, 4], "at": "square", "tag": "watch"},
+    {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "islet", "tag": "watch"}
+  ],
+  "goals": [
+    {"id": "find", "text": "Send somebody to the lever", "at": "lever"},
+    {"id": "hold-come", "text": "Hold the lever until high water", "at": "lever", "until": "Flood"},
+    {"id": "ship", "text": "Bring Henning's ship to the lighthouse", "at": "dock", "carry": "reader-two", "stay": "lever"},
+    {"id": "hold-go", "text": "Hold the lever until low water", "at": "lever", "until": "Ebb"},
+    {"id": "tank", "text": "Bring Gleb's tank to the lighthouse", "at": "islet", "carry": "reader-one"},
+    {"id": "read", "text": "Hold the lighthouse while they read", "at": "islet", "seconds": [120, 130, 140, 150]}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "find"}]},
+    {"id": "page", "wait": 6, "do": [{"say": "germany", "text": "Page fifty-one: the sea obeys the lever. Stand beside it, and it moves.", "mood": "reads aloud, with pleasure"}]},
+    {"id": "stops", "when": [{"after": "page", "seconds": 9}], "do": [{"say": "germany", "text": "Go away from it, and the sea stops.", "mood": "lifts one finger"}]},
+    {"id": "strangers", "when": [{"after": "page", "seconds": 18}], "do": [{"say": "ten", "text": "Page three: no strangers at the lever! You are strangers. Sorry!", "mood": "a little ashamed, but it stands there"}]},
+
+    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 9}], "every": [30, 35, 35, 30], "times": 20, "until": "moves", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "home"}}, {"send": {"type": "grenadiers", "player": 0, "count": 2, "at": "home"}}]},
+    {"id": "help-lever", "when": [{"after": "moves", "seconds": 20}, {"near": "square", "who": "own", "most": 9}, {"not": "both"}], "every": [35, 40, 35, 32], "times": 40, "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 1, 2], "at": "lever"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "lever"}}, {"send": {"type": "conscripts", "player": 0, "count": [2, 1, 1, 1], "at": "lever"}}]},
+    {"id": "help-light", "when": [{"after": "glad", "seconds": 5}, {"near": "islet", "who": "own", "most": 8}], "every": [30, 32, 32, 30], "times": 20, "until": "end-of-page", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 2, 2], "at": "islet"}}, {"send": {"type": "grenadiers", "player": 0, "count": [2, 2, 1, 1], "at": "islet"}}]},
+    {"id": "wave", "when": [{"after": "start", "seconds": [150, 130, 120, 110]}], "every": [85, 75, 72, 70], "times": 60, "until": "both", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 1, 1, 1], "at": "fields", "order": "Attack", "to": "square"}},
+      {"send": {"type": "riflemen", "player": 3, "count": 1, "at": "east", "order": "Attack", "to": "square"}}]},
+    {"id": "wave-sea", "when": [{"after": "start", "seconds": 240}], "every": [120, 105, 95, 90], "times": 60, "until": "both", "do": [
+      {"send": {"type": "strider", "player": 3, "count": 1, "at": "sea-west", "order": "Attack", "to": "islet"}},
+      {"send": {"type": "skiff-lancer", "player": 3, "count": [0, 1, 1, 1], "at": "sea-west", "order": "Hunt"}}]},
+
+    {"id": "moves", "when": [{"near": "lever", "who": "own", "least": 1}], "do": [{"done": "find"}, {"say": "germany", "text": "It moves! Exactly as described!", "mood": "his finest hour"}]},
+    {"id": "come", "when": [{"after": "moves", "seconds": 5}], "do": [{"goal": "hold-come"}, {"say": "russia", "text": "Stay there, Commander. He needs water. He comes by ship.", "mood": "makes no comment on it, one hears that"}]},
+    {"id": "rest", "when": [{"after": "come", "seconds": 40}], "do": [{"say": "ten", "text": "I do exactly what you say! Is that not nice?", "mood": "sings it nearly"}]},
+
+    {"id": "high", "when": [{"after": "come"}, {"tide": "Flood"}], "do": [
+      {"done": "hold-come"}, {"send": {"type": "seawall", "player": 0, "at": "far-east", "tag": "reader-two", "name": "Henning's Ship"}}, {"send": {"type": "splinter", "player": 0, "count": [3, 2, 2, 2], "at": "far-east"}},
+      {"say": "germany", "text": "One does not come to a reading on foot. Escort, please!", "mood": "in uniform, with the book under his arm"}]},
+    {"id": "sail", "when": [{"after": "high", "seconds": 4}], "do": [{"goal": "ship"}]},
+    {"id": "leave", "when": [{"after": "sail", "seconds": 6}, {"near": "lever", "who": "own", "least": 1}, {"not": "moored"}], "do": [{"say": "germany", "text": "Leave the lever now, please! Or my ship lies dry.", "mood": "counts the centimetres under his keel"}]},
+    {"id": "second", "when": [{"after": "sail"}, {"alive": "reader-two", "most": 0}, {"not": "moored"}], "wait": 8, "every": 25, "times": 40, "do": [
+      {"send": {"type": "seawall", "player": 0, "at": "far-east", "tag": "reader-two", "name": "Henning's Ship"}},
+      {"say": "germany", "text": "I have a second ship. One always has a second ship.", "mood": "dripping, with dignity"}]},
+    {"id": "moored", "when": [{"after": "sail"}, {"near": "dock", "who": "reader-two", "least": 1}], "wait": 2, "do": [{"done": "ship"}, {"say": "ten", "text": "Reader two is here! Now reader one!", "mood": "ticks something off"}]},
+    {"id": "ground", "when": [{"after": "moored", "seconds": 7}], "do": [{"goal": "hold-go"}, {"say": "russia", "text": "I come by tank. A tank needs ground, Commander.", "mood": "as if everybody knew that"}]},
+    {"id": "low", "when": [{"after": "ground"}, {"tide": "Ebb"}], "do": [
+      {"done": "hold-go"}, {"send": {"type": "bulwark", "player": 0, "at": "garage", "tag": "reader-one", "name": "Gleb's Tank"}}, {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 3, 3], "at": "home"}}, {"say": "germany", "text": "Excuse me. My ship lies on its side.", "mood": "from a very sloping bridge"}]},
+    {"id": "yes", "when": [{"after": "low", "seconds": 5}], "do": [{"goal": "tank"}, {"say": "russia", "text": "Yes.", "mood": "the happiest word he has ever said"}]},
+    {"id": "older", "when": [{"after": "yes"}, {"alive": "reader-one", "most": 0}, {"not": "both"}], "wait": 8, "every": 25, "times": 40, "do": [
+      {"send": {"type": "bulwark", "player": 0, "at": "garage", "tag": "reader-one", "name": "Gleb's Tank"}},
+      {"say": "russia", "text": "That was an old tank. I have older ones.", "mood": "climbs into the next one"}]},
+    {"id": "taken", "when": [{"after": "glad", "seconds": 10}, {"near": "islet", "who": "own", "most": 0}, {"near": "islet", "who": "theirs", "least": 1}, {"not": "end-of-page"}], "wait": 25, "do": [{"end": "lost", "text": "The guards have taken the lighthouse, and the book."}]},
+    {"id": "late", "when": [{"after": "start", "seconds": [2400, 2100, 1800, 1680]}, {"not": "both"}], "do": [{"end": "lost", "text": "It is evening. The trial day is over."}]},
+
+    {"id": "both", "when": [{"after": "yes"}, {"near": "islet", "who": "reader-one", "least": 1}], "wait": 2, "do": [
+      {"done": "tank"}, {"say": "germany", "text": "Page fifty-two. Dear colleague, welcome. Now you.", "mood": "reads, and moves aside"}]},
+    {"id": "glad", "when": [{"after": "both", "seconds": 7}], "do": [{"goal": "read"}, {"say": "russia", "text": "We are glad that you are here. Who writes such things?", "mood": "reads it like a bill"}]},
+    {"id": "angry", "when": [{"after": "glad", "seconds": 12}], "every": [50, 45, 42, 40], "times": 4, "until": "end-of-page", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "sea-west", "order": "Attack", "to": "islet"}},
+      {"send": {"type": "halberd", "player": 3, "count": 1, "at": "gate", "order": "Attack", "to": "islet"}}]},
+    {"id": "page-three", "when": [{"after": "glad", "seconds": 20}], "do": [{"say": "ten", "text": "My guards! They are still on page three! They read slowly!", "mood": "apologises for its relatives"}]},
+    {"id": "louder", "when": [{"after": "glad", "seconds": 48}], "do": [{"say": "germany", "text": "Page fifty-three. The guards may go home. Louder, Gleb!", "mood": "shouts over the guns, still reading"}]},
+    {"id": "shout", "when": [{"after": "glad", "seconds": 56}], "do": [{"say": "russia", "text": "THE GUARDS MAY GO HOME.", "mood": "so loud that the card trembles"}]},
+    {"id": "nine-now", "when": [{"after": "glad", "seconds": 85}], "do": [{"say": "ten", "text": "They are on page nine now! They like the pictures!", "mood": "reports every step with joy"}]},
+    {"id": "end-of-page", "when": [{"after": "glad", "seconds": [120, 130, 140, 150]}], "do": [{"done": "read"}, {"order": "player:3", "task": "Move", "to": "fields"}, {"peace": true}, {"say": "ten", "text": "They go home! Did I do well? Did I? Did I?", "mood": "cannot stand still for joy"}]},
+    {"id": "away", "when": [{"after": "end-of-page", "seconds": 7}], "do": [{"say": "russia", "text": "Quiet. Go away. I am reading.", "mood": "annoyed, without looking up"}]},
+    {"id": "exactly", "when": [{"after": "end-of-page", "seconds": 13}], "do": [{"say": "ten", "text": "Yes. I do exactly what you say.", "mood": "very quiet, for the first time"}]},
+    {"id": "gone", "when": [{"after": "end-of-page", "seconds": 23}], "do": [{"say": "germany", "text": "Gleb. It is gone. What did you say to it?", "mood": "looks at an empty place"}]},
+    {"id": "told", "when": [{"after": "end-of-page", "seconds": 31}], "do": [{"say": "russia", "text": "I told it to go. It listens very well.", "mood": "slowly understands what he has done"}]},
+    {"id": "won", "when": [{"after": "end-of-page", "seconds": 40}], "do": [{"end": "won"}]}
+  ]
+}

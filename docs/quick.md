@@ -16,7 +16,7 @@ Nothing of what the menu does is needed. Who presses START at once waits for the
 
 ## What stays, and what goes
 
-- **The land** (`src/Rules/Map.Land.cs`) depends on the map and the speed of the sea alone. It is worked out once, and every match gets a copy in which it may change everything. The last land stays in memory. `LandTests` compares the copy with the original, field by field, and looks whether two matches share anything that can change.
+- **The land** (`src/Rules/Map.Land.cs`) depends on the map and the speed of the sea alone. It is worked out once, and every match gets a copy in which it may change everything. The last land stays in memory. A race for vents at another speed than the normal one also needs the land of the normal tide, for its vents, so two of the same map stay (90 MB each on a large map). `LandTests` compares the copy with the original, field by field, and looks whether two matches share anything that can change.
 - **The ground** (`Landscape`) of the last map stays, now with its triangles and pictures.
 - **Models and pictures** of units, buildings and scenery stay once they were loaded.
 
@@ -36,9 +36,9 @@ The part `loading` of the self-test counts work and not time: how often a land a
 
 `tools/test_all.sh` builds, checks the documents and gives everything else to `tools/parts.py`: the rules, the sound, the graphics budget and all parts that `tools/selftest.sh` names. It keeps a queue and not groups. Whatever ends makes room for the next one at once, the longest begin first, and a part only begins when the memory has room for it. `tools/parts.txt` says what each part takes; copy `times.txt` of a run into it when much has changed. A new part needs an entry in `tools/selftest.sh` only. `AT_ONCE=3 tools/test_all.sh` runs no more than three side by side.
 
-Without a graphics card a picture of a battle takes the processor longer than everything else. So the self-test, when it runs from the script:
+Without a graphics card a picture of a battle takes the processor longer than everything else. So the self-test:
 
-- goes on by a fixed 1/20 s for each picture, which is one tick of the rules (`--fixed-fps 20`);
+- goes on by a fixed 1/20 s for each picture, which is one tick of the rules (`--fixed-fps 20`, from the script);
 - draws one picture in a hundred, and every one that it photographs. `--every-picture` draws them all;
 - writes its photographs with little packing (`game/QuickPng.cs`).
 

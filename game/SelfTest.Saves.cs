@@ -311,10 +311,12 @@ public partial class SelfTest
         bool closed = false;
         Main.InsteadOfQuit = () => closed = true;
         var watch = Stopwatch.StartNew();
+        TimeSpan busy = System.Environment.CpuUsage.TotalTime;
         main.Notification((int)NotificationWMCloseRequest);
         await Done(() => closed);
+        double worked = (System.Environment.CpuUsage.TotalTime - busy).TotalSeconds; // of all threads. By the clock a busy computer would fail
         Main.InsteadOfQuit = null;
-        Check("closing the window saves the match first, once", closed && Autos()[0].Head!.Saved is var saved && saved > newest && Saves.Shelf.List().Length <= files + 1, $"{watch.Elapsed.TotalSeconds:F1} s");
+        Check("closing the window saves the match first, once, and is less than 5 s of work", closed && worked < 5 && Autos()[0].Head!.Saved is var saved && saved > newest && Saves.Shelf.List().Length <= files + 1, $"{worked:F1} s of work, {watch.Elapsed.TotalSeconds:F1} s by the clock");
         foreach (WaitScreen wait in Find<WaitScreen>(main)) wait.QueueFree();
         battle.Paused = false;
 
@@ -392,10 +394,13 @@ public partial class SelfTest
         await CheckCost("on the largest map too it holds up the main thread for less than 50 ms", battle);
         old = battle;
         watch.Restart();
+        busy = System.Environment.CpuUsage.TotalTime;
+        (int lands, int grounds) = (Map.LandsMade, Landscape.Made);
         await Tap(Key.F9);
         await Done(() => Running() is { } b && b != old && !main.HasScreen);
-        GD.Print($"      loading it takes {watch.Elapsed.TotalSeconds:F1} s, the world included");
-        Check("and it can be loaded", Running() is { } large && large != old && large.Match.Setup.Map == Map.PracticeEight, $"{watch.Elapsed.TotalSeconds:F1} s");
+        worked = (System.Environment.CpuUsage.TotalTime - busy).TotalSeconds;
+        GD.Print($"      loading it takes {watch.Elapsed.TotalSeconds:F1} s, the world included, and {worked:F1} s of work");
+        Check("and it can be loaded with less than 8 s of work, and no land is worked out again", worked < 8 && Map.LandsMade == lands && Landscape.Made == grounds && Running() is { } large && large != old && large.Match.Setup.Map == Map.PracticeEight, $"{worked:F1} s of work, {Map.LandsMade - lands} and {Landscape.Made - grounds} made");
         main.ShowHome();
         await Frames(3);
 
@@ -515,16 +520,18 @@ public partial class SelfTest
     private async Task CheckCost(string what, Battle battle)
     {
         (double Work, double Wait) best = (double.MaxValue, double.MaxValue);
+        double first = 0; // the work of the very first one: a cold one would make the picture stop once in each match
         for (int n = 0; n < 10 && (n < 3 || best.Work >= 50 || best.Wait >= 50); n++)
         {
             DateTime newest = Saves.Shelf.QuickSave()?.Head?.Saved ?? default;
             await Tap(Key.F5);
             await Done(() => Saves.Shelf.QuickSave()?.Head?.Saved > newest);
             for (int w = 0; w < 3; w++) { await Frames(4); await Saves.Written; }
+            if (n == 0) first = main.SaveCost.Work;
             best = (Math.Min(best.Work, main.SaveCost.Work), Math.Min(best.Wait, main.SaveCost.Took - main.SaveCost.Work));
             GD.Print($"      a save held up the main thread for {main.SaveCost.Took:F1} ms, {main.SaveCost.Work:F1} ms of them work: {battle.SaveCost.Work:F1} ms for the screen, {battle.PictureCost.Work:F1} ms for the picture; {new FileInfo(Path.Combine(SampleSaves.Folder, "quick.tidesave")).Length / 1024:N0} KB");
         }
-        Check(what, best.Work < 50 && best.Wait < 50, $"{best.Work:F1} ms of work, {best.Wait:F1} ms of waiting");
+        Check(what, first < 50 && best.Work < 50 && best.Wait < 50, $"{first:F1} ms of work for the first save; the best: {best.Work:F1} ms of work, {best.Wait:F1} ms of waiting");
     }
 
     /// <summary>Enemy buildings that are out of sight look after loading as they did before: as the player saw them last, and not as they are now.</summary>

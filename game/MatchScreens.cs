@@ -76,6 +76,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
             key.Alignment = HorizontalAlignment.Left;
             if (about == "") return;
             Label label = Menu.Words(key, about, 18, kind switch { Menu.Kind.Main => new Color("4a3205"), Menu.Kind.Danger => new Color("f0c3b9"), _ => new Color("d3e2ea") }, kind == Menu.Kind.Plain ? null : Look.Strong);
+            if (about == T("Esc")) Pad.Follow(label, about);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             label.OffsetRight = -18;
@@ -177,7 +178,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Calendar, Notes;
+    public event Action? Again, Harder, Home, Change, Calendar, Notes, Film;
 
     public override void _Ready()
     {
@@ -191,7 +192,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
         VBoxContainer all = Menu.Column(centre, tight ? 8 : 14);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word));
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders));
         if (battle.Mission is { } mission) { BuildMission(mission, won, all, tight); return; }
         const int wide = 1440;
         all.AddChild(new Banner(won, battle.Nation, Sides.NationsOf(now.Winner).FirstOrDefault(), Reason(won, now)) { CustomMinimumSize = new Vector2(wide, tight ? 268 : 312) });
@@ -244,6 +245,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         else Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
+        if (Film != null) Next(T("Film"), () => Film(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 
         void AddTrouble()

@@ -20,8 +20,8 @@ public partial class Scenery
             Vector3 at = where.Origin;
             if (map.HouseAt(map.CellAt((int)(at.X * 1000), (int)(at.Z * 1000))) != number) continue;
             var lean = new Basis(new Vector3(dice.NextSingle() - 0.5f, 0, dice.NextSingle() - 0.4f).Normalized(), 0.10f + 0.10f * dice.NextSingle());
-            group.SetInstanceTransform(n, new Transform3D(lean * Basis.FromScale(new Vector3(0.96f, 0.24f, 0.96f)) * where.Basis, at - middle + Vector3.Down * 0.15f));
-            group.SetInstanceColor(n, new Color(0.38f, 0, 0));
+            group.SetInstanceTransform(n, new Transform3D(lean * Basis.FromScale(new Vector3(0.96f, 0.22f, 0.96f)) * where.Basis, at - middle + Vector3.Down * 0.15f));
+            group.SetInstanceColor(n, new Color(0.38f, 0, 1));
         }
         // Stones on top and in front of it.
         _rubble ??= Stone();

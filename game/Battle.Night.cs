@@ -15,7 +15,7 @@ public partial class Battle
     internal Color SkyNow => _terrain.SkyNow;
     private (Vector3 Place, float Reach, bool Beacon, int House)[] _homes = []; // houses of the land, and lighthouses that belong to nobody
 
-    private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f);
+    private static readonly Color Warm = new(1f, 0.60f, 0.27f), White = new(1f, 0.90f, 0.72f), Cool = new(0.72f, 0.86f, 1f), Steam = new(1f, 0.42f, 0.14f), Molten = new(1.6f, 0.62f, 0.16f);
 
     /// <summary>For the speed test: night, whatever the match has, and day again.</summary>
     internal void ForceNight(bool on)
@@ -49,6 +49,7 @@ public partial class Battle
                 Vector3 place = PlaceOf(i);
                 UnitType type = Match.World.Types[Now.Type[i]];
                 if (Now.Kind[i] == Mover.Fixed) { if (Now.Lamps[i]) LightBuilding(night, i, type, place, level, now); }
+                else if (IsGiant(type)) LightGiant(night, i, type, place, level);
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
@@ -72,6 +73,7 @@ public partial class Battle
                 if (_clock - born is var age && age > FlareRises && age < burns) night.Glow(place, radius * 1.7f, new Color(1f, 0.90f, 0.70f) * (1.1f * Math.Min(1, (burns - (float)age) / 1.5f)));
             foreach ((UnitType type, Vector3 place, double born) in _ruins) night.Glow(place, 14 + type.Wide * 2, Steam * (0.8f * (1 - (float)(_clock - born) / 18) * (0.85f + 0.15f * Mathf.Sin(now * 13 + place.X))));
             _effects.Shine(night);
+            _plumes.Shine(night);
         }
         night.End();
     }
@@ -85,12 +87,13 @@ public partial class Battle
         if (type.Role is not (Role.Command or Role.Turret or Role.AntiAir or Role.Defence or Role.Tech or Role.Airfield)) return;
         // Its searchlight follows what it aims at, and looks around when there is nothing.
         int target = Now.Aim[i];
+        (float high, float outward) = _buildings.LampOf(type);
         bool aims = target >= 0 && target < Now.Count && Now.Alive[target];
         for (int n = 0; n < (type.Role == Role.Command && !aims ? 2 : 1); n++)
         {
             float heading = aims ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : i * 2.4f + n * Mathf.Pi + 1.1f * Mathf.Sin(now * 0.33f + i * 1.7f + n), far = aims ? Math.Min(90, place.DistanceTo(Now.Place[target]) + 14) : 46 + 6 * Mathf.Sin(now * 0.21f + i);
             var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
-            Vector3 foot = place + way * reach * 0.6f, lamp = foot with { Y = Math.Max(place.Y, level) + 9 }, end = foot + way * far * 0.75f;
+            Vector3 foot = place + way * reach * 0.6f, lamp = place + way * reach * outward + Vector3.Up * (Math.Max(place.Y, level) - place.Y + high), end = foot + way * far * 0.75f;
             night.Cone(foot, heading, far, far * 0.42f, White * 1.0f);
             if (aims && Now.Kind[target] == Mover.Air) end = Now.Place[target];
             else end.Y = Math.Max(_terrain.Land.HeightAt(end.X, end.Z), level);
@@ -123,6 +126,7 @@ public partial class Battle
                 break;
             case Mover.Ship:
                 night.Glow(place, half * 1.25f + 5, Warm * 0.42f);
+                if (night.HasRoom) LightShip(night, type, place, way, half);
                 night.Cone(place + way * half * 0.8f, heading + 0.25f * Mathf.Sin(now * 0.5f + i), 34, 17, Cool * 0.75f);
                 break;
             case Mover.Air:

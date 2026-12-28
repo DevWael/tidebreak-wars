@@ -72,7 +72,6 @@ public sealed partial class Map
         bool race = seed != null && mode == MatchMode.Vents;
         // The ways to the vents of a race are measured at moments of the normal tide. So they are the same, and as fair, at every speed of the sea.
         Vent[]? usual = race && sea != SeaSpeed.Normal ? new Map(name, seed, mode).Vents : null;
-        if (usual != null) GetReady(name, sea); // this is the one to keep, and not that of the normal tide
         if (Plan.Starts.Length > 2)
         {
             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];

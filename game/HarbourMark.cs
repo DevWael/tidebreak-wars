@@ -66,6 +66,9 @@ public partial class HarbourMark : Node3D
         MeshInstance3D Put(Mesh mesh, Material paint, float middle) { var part = new MeshInstance3D { Mesh = mesh, MaterialOverride = paint, Position = Vector3.Up * middle }; AddChild(part); return part; }
     }
 
+    /// <summary>For a film: the ring and the beam are for players.</summary>
+    public void Undress() => _band.Layers = _light.Layers = 0;
+
     /// <summary>A flat band that follows the ground; the shader of the vents lifts it to the water.</summary>
     private static ArrayMesh Band(Vector3 middle, Landscape land)
     {

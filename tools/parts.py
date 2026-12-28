@@ -2,7 +2,7 @@
 """Runs the parts of the full test side by side: as many as the processors can carry and the memory has room for.
 Whatever ends makes room for the next one at once, so nobody waits for the slowest of a group.
   tools/parts.py FOLDER [PART ...]     without a part: all parts of tools/selftest.sh, the rules, the sound and the budget
-FOLDER gets a report for each part, its pictures in shots-PART, and times.txt. The last line is ALL PASS or NOT READY.
+FOLDER gets a report for each part, its pictures in shots-PART, and times.txt. The last line is ALL PARTS PASS or NOT READY.
 AT_ONCE=3 runs no more than three. The times and the memory in tools/parts.txt only decide who begins: a part that is not there is
 taken for a middling one. Copy the numbers of times.txt into it now and then."""
 import os, re, signal, subprocess, sys, time
@@ -113,7 +113,7 @@ class Part:
 
     def tell(self):
         text = open(self.report, errors='replace').read()
-        self.good = re.search(self.well, text, re.M) is not None
+        self.good = re.search(self.well, text, re.M) is not None and not re.search(r'^Failed!', text, re.M)  # a run of the rules that was broken off says both
         took = time.time() - self.began
         print(f"{'PASS' if self.good else 'FAIL'} {self.name} ({took:.0f} s, {self.most / 1024:.1f} GB)", flush=True)
         if self.good and self.name != 'rules':
@@ -156,5 +156,5 @@ with open(f'{out}/times.txt', 'w') as file:
     for part in sorted(done, key=lambda p: -p.took):
         print(f'{part.name} {part.took:.0f} {part.most} {part.worked / part.took if part.worked > part.took / 2 else part.load:.1f}', file=file)
 bad = [p.name for p in done if not p.good]
-print(f'{len(done)} parts in {(time.time() - start) / 60:.1f} minutes', f"NOT READY: {' '.join(bad)}, reports in {out}" if bad else 'ALL PASS', sep='\n')
+print(f'{len(done)} parts in {(time.time() - start) / 60:.1f} minutes', f"NOT READY: {' '.join(bad)}, reports in {out}" if bad else 'ALL PARTS PASS', sep='\n')
 sys.exit(len(bad) > 0)

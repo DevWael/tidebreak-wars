@@ -7,7 +7,7 @@ public sealed partial class Map
 {
     private static readonly Lock _door = new();
     private static readonly Dictionary<(string Name, SeaSpeed Sea), WeakReference<Lazy<Map>>> _lands = [];
-    private static readonly List<Lazy<Map>> _kept = []; // the last ones stay in memory for certain
+    private static readonly List<(string Name, List<Lazy<Map>> Lands)> _kept = []; // the last maps stay in memory for certain
     private static int _made;
 
     /// <summary>How often a land was worked out since the program began, for the watch over the time of loading.</summary>
@@ -16,7 +16,7 @@ public sealed partial class Map
     /// <summary>Works out the land of a map, if that is not done yet, so that a match on it starts sooner.</summary>
     public static void GetReady(string name, SeaSpeed sea) => Land(name, sea);
 
-    /// <summary>How many lands stay. One is enough for a player, and one of a large map takes 90 MB. Tests play on many maps side by side and set it higher.</summary>
+    /// <summary>How many maps stay. One is enough for a player, and one of a large map takes 90 MB. Tests play on many maps side by side and set it higher.</summary>
     internal static int Keep { private get; set; } = 1;
 
     /// <summary>For tests: the land, worked out anew and never copied.</summary>
@@ -29,11 +29,17 @@ public sealed partial class Map
         {
             if (!_lands.TryGetValue((name, sea), out var known) || !known.TryGetTarget(out land))
                 _lands[(name, sea)] = new(land = new Lazy<Map>(() => { Interlocked.Increment(ref _made); return new Map(name, sea); }));
-            // The match for the first save plays on a practice map, and must not push out the land that is ready.
-            if (_kept.Count < Keep || _kept.Contains(land) || !MapFile.Plan(name).Practice)
+            // The match for the first save plays on the smallest map, and must not push out the land that is ready.
+            int at = _kept.FindIndex(k => k.Name == name);
+            if (_kept.Count < Keep || at >= 0 || name != PracticeBases)
             {
-                _kept.Remove(land);
-                _kept.Add(land);
+                // A race at another speed of the sea needs the land of the normal one too, for its vents. So the last two of a map stay.
+                List<Lazy<Map>> own = at >= 0 ? _kept[at].Lands : [];
+                if (at >= 0) _kept.RemoveAt(at);
+                own.Remove(land);
+                own.Add(land);
+                if (own.Count > 2) own.RemoveAt(0);
+                _kept.Add((name, own));
                 if (_kept.Count > Keep) _kept.RemoveAt(0);
             }
         }

@@ -42,6 +42,7 @@ public sealed partial class Match
     {
         if (World.Types[type].Upgrade is { } upgrade) return World.HasUpgrade(player, upgrade) || Players[player].Queue.Exists(j => j.Type == type);
         if (Power.Of(World.Types[type]) == null && !World.Types[type].Single) return false;
+        if (World.Types[type].OfGiants && _raised[player]) return true;
         foreach (Job job in Players[player].Queue) if (job.Type == type) return true;
         for (int i = 0; i < World.Count; i++) if (World.Type[i] == type && Owns(player, i)) return true;
         return false;
