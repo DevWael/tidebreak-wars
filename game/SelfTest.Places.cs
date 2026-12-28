@@ -11,7 +11,7 @@ public partial class SelfTest
         // The choice: on is the usual one, and only the large maps have it.
         MatchChoice.SetMap("Storm Coast");
         Check("places to capture are on from the start", MatchChoice.Places && MatchChoice.Setup(5).Landmarks);
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         Shoot("places-rules");
         Check("the rules with the places fit the screen", Fits() && Says("PLACES TO CAPTURE") && Says("MAP"));

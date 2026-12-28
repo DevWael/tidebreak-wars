@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: saves chosen views of a match between two bots, without panels.
 /// --views=FOLDER --at=TICK,X,Z,ZOOM,NAME[,TURN];... in order of time. --times prints how long each
 /// frame took and how much was drawn. --bases plays a match with bases, --map="White Sea" or --map=practice-eight on another map, --countries=ID,ID between two countries. --teams=2v2v2 plays one of several teams: see Main.WantedTeams. With --harbour the X can be "harbour" and the Z 0 or 1: the first or the second one. --warm=N first plays N frames of each view without the 3D picture, so that
-/// wakes, smoke and fights are there to see. --war-on=0 breaks bridge 0, and puts soldiers into houses and tanks onto the other bridges. Graphics.ReadOptions has more options.
+/// wakes, smoke and fights are there to see. --war-on=0 breaks bridge 0, and puts soldiers into houses and tanks onto the other bridges. --meet puts units of both sides into the middle of each view. Graphics.ReadOptions has more options.
 /// </summary>
 public partial class Views(Main main, string folder, string wanted) : Node
 {
@@ -49,11 +49,24 @@ public partial class Views(Main main, string folder, string wanted) : Node
         if (!OS.GetCmdlineUserArgs().Contains("--hud")) _battle.HideHud();
         _battle.SkipTo(int.Parse(view[0]));
         if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--war-on=")) is { } wars && _next == 0) Occupy(int.Parse(wars[9..]));
+        if (OS.GetCmdlineUserArgs().Contains("--meet")) Meet((int)(view[1].ToFloat() * 1000), (int)(view[2].ToFloat() * 1000));
         Vector2 at = view[1] == "harbour" && _battle.Match.Harbour?.Places[view[2].ToInt()] is { } cell ? new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000 : new Vector2(view[1].ToFloat(), view[2].ToFloat()); // no text
         _battle.LookFrom(at, view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
         _warm = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--warm=")) is { } frames ? int.Parse(frames[7..]) : 0;
         if (_warm > 0) GetViewport().Disable3D = true;
         _wait = 3 + _warm;
+    }
+
+    // With --meet: men and tanks of both sides stand in the middle of each view, to judge how well they are seen there.
+    private void Meet(int x, int y)
+    {
+        World world = _battle.Match.World;
+        for (int n = 0; n < 36; n++)
+        {
+            byte player = (byte)(n % 12 / 6);
+            int type = world.Types.Find(n / 12 == 1 ? "riflemen" : "halberd"), cell = Map.CellAt(x + (n % 12 - 6) * 9000 + (player * 2 - 1) * 4000, y + (n / 12 - 1) * 12000);
+            if (world.CanPlace(type, cell)) world.Stances[world.Add(type, player, cell)] = Stance.HoldGround;
+        }
     }
 
     private void Occupy(int bridge)
