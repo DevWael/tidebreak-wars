@@ -12,6 +12,8 @@ Everything here is for the eye. The map file still says where a plant stands and
 - **No wood looks stamped.** A kind has two to four shapes, young and old, straight and leaning. Each plant is a little wider, higher and warmer or cooler than the next. Neighbours are often alike, so a wood has quarters, as real ones have.
 - **Ground between them.** From near there are grass, ferns, flowers in a few meadows and rows of young crops on fields. It grows where the ground says so, never on roads, tracks or under buildings (the 24 nearest), nor under the highest water on sand.
 - **The line of high water.** Driftwood and weed lie in heaps where the highest sea ends. Rocks have the colour of their coast, are dark and wet below that line, and carry a belt of weed.
+![Driftwood, weed and flowers on Great Delta, rocks on Storm Coast](../design/shots/nature-small.jpg)
+
 - **Wind** goes through woods and grass in waves. A storm bends them, and a helicopter presses down what is under it.
 - **Weather.** Leaves shine and get darker in rain, and snow lies on top of them. What stood in the tide is wet and dries.
 - **War.** Bushes and grass are pressed flat under vehicles. Trees fall away from a blast and lose leaves in it. Most of what burns falls, some stands. What burnt stays black and bare to the end of the match.
@@ -39,6 +41,7 @@ Everything here is for the eye. The map file still says where a plant stands and
 - **The middle level throws the shadow** for the finest one too. Small bushes throw none.
 - **Pieces.** The plants of one shape in 128 x 128 m are one drawing (240 m for small ones). Where fewer than twelve of a shape stand, they take the shape that is most common there.
 - **Grass is one square around the view** that repeats without end. Each blade asks the pictures of the ground whether it grows there. So a map of 2 km has grass everywhere and nothing is kept for it. It fades out between zoom 95 and 150, and with the setting Scenery on its lowest it is off.
+- **No value of its own for a drawing.** The shader finds the middle of a piece from where a plant stands, because old graphics cards have room for few such values.
 - **Beside the menu.** Reading and planting follow from the map alone, so they are done when a map is chosen, and once for all matches on it.
 
 ## How to add a plant
