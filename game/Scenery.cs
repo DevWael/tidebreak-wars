@@ -69,6 +69,7 @@ public partial class Scenery : Node3D
     {
         foreach (string name in _placed.Keys.Select(k => k.Name).Distinct().Order())
         {
+            _planting = null;
             if (name == "stone")
             {
                 Mesh stone = Stone();
@@ -87,6 +88,7 @@ public partial class Scenery : Node3D
             if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{name}: {_placed.Where(p => p.Key.Name == name).Sum(p => p.Value.Count)} x {string.Join(' ', levels.Select(l => l.GetFaces().Length / 3))}");
             float size = levels[0].GetAabb().GetLongestAxisSize();
             bool plant = Trees.Contains(name);
+            _planting = plant ? name : null;
             Mesh smallest = Smallest(name, levels);
             foreach (var group in _placed.Where(p => p.Key.Name == name))
             {
@@ -228,6 +230,7 @@ public partial class Scenery : Node3D
             group.SetInstanceColor(n, new Color(objects[n].Shade, 0, 0));
             if (!thin) _solid.Add((group, n, objects[n].Where, middle));
         }
+        Plant(objects, group, middle);
         AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
     }
 }
