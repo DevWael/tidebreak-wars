@@ -24,11 +24,11 @@ public partial class SelfTest
         await Click(battle.Camera.UnprojectPosition(battle.VentPlace(0)), MouseButton.Right);
         for (int n = 0; n < 4; n++) await Tap(Key.Period);
         var places = new Dictionary<int, Vector3[]>();
-        while (battle.Now.Tick < 900) { await Frames(1); places[battle.Now.Tick] = [.. battle.Now.Place[..battle.Now.Count]]; }
+        while (battle.Now.Tick < 900) await Note();
         for (int n = 0; n < 4; n++) await Tap(Key.Comma);
         battle.LookAt(Flat(battle.Now.Place[0]));
         battle.Zoom(0.8f);
-        await Frames(30);
+        for (int n = 0; n < 60; n++) await Note();
 
         // ---- In ----
 
@@ -279,6 +279,7 @@ public partial class SelfTest
         (PhotoFilm.Elsewhere, PhotoMode.InsteadOfFolder) = (null, null);
 
         (Transform3D, Vector3, float, float, float) Look() => battle.Photo == null ? (battle.Camera.GlobalTransform, battle.Focus, battle.WantedZoom, battle.Yaw, battle.Camera.Fov) : battle.BeforePhoto;
+        async Task Note() { await Frames(1); places[battle.Now.Tick] = [.. battle.Now.Place[..battle.Now.Count]]; }
         async Task Sign(PhotoMode.Sign sign)
         {
             await MouseTo(new Vector2(700, 500));
@@ -301,14 +302,14 @@ public partial class SelfTest
         async Task ShootPhoto(string name)
         {
             if (!OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--shots="))) return;
-            foreach (Terrain terrain in photo!.Battle.GetChildren().OfType<Terrain>()) terrain.Visible = true;
+            foreach (Terrain terrain in (main.Photo?.Battle ?? battle).GetChildren().OfType<Terrain>()) terrain.Visible = true;
             (bool rests, _rests) = (_rests, false);
             RenderingServer.RenderLoopEnabled = true;
             if (main.Photo != null) photo.Stir();
             await Frames(3);
             Shoot(name);
             _rests = rests;
-            HideWorld(photo.Battle);
+            HideWorld(main.Photo?.Battle ?? battle);
         }
     }
 }

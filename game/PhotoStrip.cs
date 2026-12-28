@@ -37,6 +37,8 @@ public sealed partial class PhotoStrip(Main main) : Node
             int tick = (int)Number("tick", 0);
             (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, tick - 80));
             Battle battle = main.WatchForPhotos(state, show, projector);
+            double found = clock.Elapsed.TotalSeconds;
+            GD.Print($"  moment {found:F1}");
             battle.RunTo(tick);
             Snapshot now = battle.Now;
             if (shot[0] == "list") { List(battle); main.EndForPhotos(); continue; }
@@ -68,6 +70,9 @@ public sealed partial class PhotoStrip(Main main) : Node
             if (shot.Contains("pose") && Of("of") != null) for (int n = 0; n < Number("poses", 1); n++) battle.Pose(Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Kind[i] == Mover.Foot).MinBy(i => battle.PlaceOf(i).DistanceTo(middle)));
             battle.PlayALittle(12);
             for (int n = 0; n < 6; n++) await Frame();
+            double ready = clock.Elapsed.TotalSeconds;
+            GD.Print($"  ready {ready:F1}");
+            if (!shot.Contains("signs")) GetViewport().Disable3D = true; // only the photo itself is drawn
             RenderingServer.RenderLoopEnabled = true;
             if (shot.Contains("signs"))
             {
@@ -79,13 +84,15 @@ public sealed partial class PhotoStrip(Main main) : Node
             else
             {
                 for (int n = 0; n < 2; n++) await Frame();
-                Image? image = await photo.Develop();
+                Image? image = null;
+                for (int n = 0; image == null && n < 20; n++) { image = await photo.Develop(); GD.Print($"  developed {clock.Elapsed.TotalSeconds:F1} {image != null}"); if (image == null) await Frame(); } // the small one for the looks can be under way
                 image?.SavePng($"{folder}/{shot[0]}.png");
             }
             RenderingServer.RenderLoopEnabled = false;
+            GetViewport().Disable3D = false;
             main.EndPhoto();
             main.EndForPhotos();
-            GD.Print($"{shot[0]}: {clock.Elapsed.TotalSeconds:F1} s, camera at {stand}");
+            GD.Print($"{shot[0]}: {clock.Elapsed.TotalSeconds:F1} s (moment there after {found:F1}, drawn from {ready:F1} on), camera at {stand}");
             await Frame();
         }
     }

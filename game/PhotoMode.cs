@@ -67,7 +67,6 @@ public sealed partial class PhotoMode : Control
         _shutter.VolumeDb = Mathf.LinearToDb(Math.Max(0.0001f, Settings.Volume(2))) - 4;
         _touched = 1.2; // the signs are there at once and stay a little longer than later
         _showsHands = !_handsShown;
-        TakeSmall();
     }
 
     public override void _ExitTree() { if (!Pad.InUse) Input.MouseMode = Input.MouseModeEnum.Visible; }

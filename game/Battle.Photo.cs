@@ -144,7 +144,7 @@ public partial class Battle
         float reach = type.Reach / 1000f;
         if (Now.Kind[i] == Mover.Fixed)
         {
-            float tall = FilmSet.HeightOf(type), foot = Math.Max(place.Y, _terrain.Land.HeightAt(place.X, place.Z));
+            float tall = _tall.TryGetValue(type.Index, out float known) ? known : _tall[type.Index] = FilmSet.Measured(type), foot = Math.Max(place.Y, _terrain.Land.HeightAt(place.X, place.Z));
             if (Now.Floats[i] || Now.Legs[i]) foot = Math.Max(foot, PhotoLevel);
             return (new Vector3(place.X, foot + tall / 2, place.Z), new Vector3(type.Wide, tall, type.Deep) / 2 * new Vector3(2, 1, 2), 0);
         }
@@ -166,6 +166,7 @@ public partial class Battle
         return near <= far ? near : null;
     }
 
+    private readonly Dictionary<int, float> _tall = []; // of the buildings, by type
     private Dictionary<(int, int), List<Landscape.Thing>>? _stands; // houses, rocks and trunks, in squares of 32 m
 
     /// <summary>The top of what the land has at a place: the ground, a house, a rock, the road of a bridge.</summary>
@@ -175,7 +176,7 @@ public partial class Battle
         if (_stands == null)
         {
             _stands = [];
-            FilmSet.Measure(_terrain.Land);
+            FilmSet.MeasureLand(_terrain.Land);
             foreach (Landscape.Thing thing in _terrain.Land.Things)
                 if (FilmSet.SizeOf(_terrain.Land, thing) is { Y: > 1.2f })
                     (_stands.TryGetValue(((int)(thing.X / 32), (int)(thing.Z / 32)), out List<Landscape.Thing>? list) ? list : _stands[((int)(thing.X / 32), (int)(thing.Z / 32))] = []).Add(thing);
