@@ -11,6 +11,7 @@ public partial class VentModel : Node3D
     private readonly ShaderMaterial _ring = new() { Shader = GD.Load<Shader>("res://vent_ring.gdshader"), RenderPriority = 1 };
     private readonly ShaderMaterial _beam = new() { Shader = GD.Load<Shader>("res://beam.gdshader"), RenderPriority = 2 };
     private readonly OmniLight3D _light;
+    private (int, int, float, bool, float) _told = (-9, 0, 0, false, 0);
 
     public VentModel(Vector3 place, Landscape land)
     {
@@ -51,6 +52,10 @@ public partial class VentModel : Node3D
     /// <param name="taker">The side that has taken as much of it as capture says, from 0 to 1.</param>
     public void Show(int owner, int taker, float capture, bool contested, float level, double clock)
     {
+        // There are up to 33 of them, and most stay as they are for minutes.
+        var now = (owner, taker, capture, contested, Mathf.Round(level * 100));
+        if (!contested && now == _told) return;
+        _told = now;
         _ring.Tell("colour", taker >= 0 && capture > 0 ? Sides.Light(taker) : Unowned);
         _ring.Tell("taken", capture);
         _ring.Tell("level", level - Position.Y);
