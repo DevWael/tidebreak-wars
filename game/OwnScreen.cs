@@ -83,7 +83,7 @@ internal sealed partial class OwnScreen : Control
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 6 : 9, _tight ? 226 : 250, sides: 14, above: 14);
         foreach ((OwnTool tool, string name) in (ReadOnlySpan<(OwnTool, string)>)[(OwnTool.Sea, T("Deep sea")), (OwnTool.Flats, T("Low ground")), (OwnTool.Land, T("High ground")), (OwnTool.Cliff, T("Cliff")), (OwnTool.Wood, T("Wood", "trees"))])
-            Tool(panel, tool, name, _tight ? 48 : 56);
+            Tool(panel, tool, name, _tight ? 55 : 60);
         HBoxContainer sizes = Menu.Row(panel, 4);
         for (int n = 0; n < Drawing.Sizes.Length; n++)
         {
@@ -93,7 +93,7 @@ internal sealed partial class OwnScreen : Control
         }
         Menu.Line(panel);
         foreach ((OwnTool tool, string name) in (ReadOnlySpan<(OwnTool, string)>)[(OwnTool.Start, T("Start place")), (OwnTool.Fortress, T("Fortress")), (OwnTool.Fort, T("Small fort")), (OwnTool.Village, T("Village"))])
-            Tool(panel, tool, name, _tight ? 42 : 50);
+            Tool(panel, tool, name, _tight ? 48 : 54);
         Menu.Line(panel);
         HBoxContainer fair = Menu.Row(panel, 4);
         foreach (Fair way in Enum.GetValues<Fair>())
@@ -234,6 +234,7 @@ internal sealed partial class OwnScreen : Control
         (_undo.Disabled, _redo.Disabled) = (!_paper.CanUndo, !_paper.CanRedo);
         _repair.Visible = _paper.Repairs || _paper.IsReal && _paper.Made!.Coast.Marks.Count > 0;
         _repair.Disabled = _paper.Repairs;
+        (_play.Disabled, _copy.Disabled) = (_paper.IsEmpty, _paper.IsEmpty);
         _save = 0.5;
     }
 
@@ -248,7 +249,7 @@ internal sealed partial class OwnScreen : Control
     {
         _save = 0;
         Drawing d = _paper.Drawing;
-        if (d.Strokes.Count == 0 && d.Under == 0 && d.Starts == null) return;
+        if (_paper.IsEmpty) return;
         string code = Code.Write(d);
         if (code == _kept) return;
         if (OwnShelf.Save(_id, d, _paper.Photo())) _kept = code;

@@ -25,6 +25,8 @@ internal sealed partial class OwnPaper : Control
     public bool IsReal => Made?.Drawing == Drawing && !_painting;
     public bool Busy => _maker.Busy || _wait > 0;
     public bool Repairs { get; private set; }
+    /// <summary>Nothing is on the paper.</summary>
+    public bool IsEmpty => Drawing is { Strokes.Count: 0, Under: 0, Starts: null, Forts: null, Villages: null };
     /// <summary>The sea on this paper: it is low, or high.</summary>
     public bool Flooded { get; set; }
 
@@ -95,7 +97,9 @@ internal sealed partial class OwnPaper : Control
         _paper = step.Paper!;
         if (other) { Made = null; (_colour, _height, _then) = (null, null, null); _ink.SetShaderParameter("has", 0f); _ink.SetShaderParameter("had", 0f); Dye(); Fit(); }
         _dirty = true;
-        Ask(first ? 0.01 : 0.35);
+        // Of an empty sea nothing is made: he sees only water until he paints.
+        if (IsEmpty) { _maker.Rest(); _wait = 0; if (Made != null) { Made = null; _ink.SetShaderParameter("has", 0f); } }
+        else Ask(first ? 0.01 : 0.35);
         Changed?.Invoke();
     }
 
@@ -260,13 +264,16 @@ internal sealed partial class OwnPaper : Control
     {
         if (_painting || _held != null) { Release(); return; }
         Vector2 at = OnPaper(mouse);
+        // Beside the paper a stroke may begin, but nothing stands there.
+        bool beside = !new Rect2(_sheet.Position, _sheet.Size).HasPoint(mouse);
+        at = new(Math.Clamp(at.X, -200, Drawing.WideM + 200), Math.Clamp(at.Y, -200, Drawing.HighM + 200));
         if (Under(mouse) is { } thing)
         {
             if (right) { Remove(thing); return; }
             (_held, _heldAt, _heldMoved) = (thing, at, false);
             return;
         }
-        if (!right && !Paints) { Put(at); return; }
+        if (!right && !Paints) { if (!beside) Put(at); return; }
         // The right button is always the sea: it takes away what was painted.
         (_painting, _brush) = (true, right ? Brush.Sea : BrushOf(Tool));
         _maker.Rest();
@@ -414,12 +421,13 @@ internal sealed partial class OwnPaper : Control
             OwnPaper p = paper;
             var sheet = new Rect2(p._sheet.Position, p._sheet.Size);
             Faults(p);
+            if (p.IsEmpty && !p._painting && Mouse == null) Hand(p);
             foreach (Veins group in p.Vents)
                 foreach (Peg at in group.At) if (group.Kind == VeinSalvage) { DrawCircle(p.OnScreen(at), 3.6f, Edge, true, -1, true); DrawCircle(p.OnScreen(at), 2.4f, new Color("d6dde0"), true, -1, true); }
                     else { DrawCircle(p.OnScreen(at), 6, Edge, true, -1, true); DrawCircle(p.OnScreen(at), 4.4f, Menu.Gold, true, -1, true); }
             for (int n = 0; n < p.Villages.Count; n++) Disc(p.At(What.Village, n, p.Villages[n]), "home", new Color("e2d3ae"), 11);
             for (int n = 0; n < p.Forts.Count; n++) Disc(p.At(What.Fort, n, p.Forts[n].At), "fortress", new Color("d7a8ff"), p.Forts[n].Great ? 17 : 13);
-            HashSet<int> bad = p.IsReal ? [.. p.Made!.Coast.Marks.Select(m => m.Start)] : [];
+            HashSet<int> bad = p.IsReal ? [.. p.Made!.Coast.Marks.Where(m => m.Fault != Fault.NoWay).Select(m => m.Start)] : [];
             for (int n = 0; n < p.Starts.Count; n++) Start(p.At(What.Start, n, p.Starts[n]), $"{n + 1}", bad.Contains(n)); // no text
             if (p._few is { } few) Start(p.OnScreen(few), "1", false); // no text
             if (p._held is { What: What.Vent } vent) { Vector2 at = p.OnScreen(p._heldAt.X, p._heldAt.Y); DrawCircle(at, 9, Edge, true, -1, true); DrawCircle(at, 7, p.Vents[vent.Number].Kind == VeinSalvage ? new Color("d6dde0") : Menu.Gold, true, -1, true); }
@@ -506,6 +514,39 @@ internal sealed partial class OwnPaper : Control
                 DrawArc(at, reach, 0, Mathf.Tau, 64, new Color(Edge, 0.7f), 4, true);
                 DrawArc(at, reach, 0, Mathf.Tau, 64, first ? Colors.White : new Color(1, 1, 1, 0.55f), 2, true);
                 first = false;
+            }
+        }
+
+        // On an empty paper a brush shows what one does here, until the mouse comes: an island, and a bay cut into it.
+        private static readonly (Brush Brush, Vector2[] Line)[] _show =
+        [
+            (Brush.Flats, [new(0.26f, 0.44f), new(0.36f, 0.28f), new(0.55f, 0.24f), new(0.72f, 0.36f), new(0.74f, 0.58f), new(0.58f, 0.72f), new(0.38f, 0.70f)]),
+            (Brush.Land, [new(0.30f, 0.45f), new(0.40f, 0.32f), new(0.56f, 0.30f), new(0.68f, 0.40f), new(0.68f, 0.56f), new(0.56f, 0.66f)]),
+        ];
+
+        private void Hand(OwnPaper p)
+        {
+            const float each = 2.6f, rest = 2.4f;
+            float now = (float)(p._clock % (each * _show.Length + rest)), fade = Math.Min(1, (each * _show.Length + rest - now) / 0.9f);
+            var (sand, grass, _, _) = OwnInk.Of(p.Drawing.Climate);
+            for (int n = 0; n < _show.Length; n++)
+            {
+                float done = Math.Clamp((now - n * each) / (each - 0.5f), 0, 1);
+                if (done <= 0) break;
+                done = done * done * (3 - 2 * done);
+                var curve = new List<Vector2>();
+                Vector2[] line = _show[n].Line;
+                float wide = p.Pixels(n == 0 ? 116 : 74), all = line.Length - 1;
+                for (float t = 0; t <= all * done; t += 0.06f)
+                {
+                    int k = Math.Min((int)t, line.Length - 2);
+                    Vector2 at = line[k].CubicInterpolate(line[k + 1], line[Math.Max(k - 1, 0)], line[Math.Min(k + 2, line.Length - 1)], t - k);
+                    curve.Add(p._sheet.Position + at * p._sheet.Size);
+                }
+                var ink = new Color(n == 0 ? sand : grass) { A = 0.55f * fade };
+                // One shape, so that it does not lie on itself.
+                foreach (Vector2[] shape in Geometry2D.OffsetPolyline([.. curve.Count > 1 ? curve : [curve[0], curve[0] + Vector2.Right]], wide, Geometry2D.PolyJoinType.Round, Geometry2D.PolyEndType.Round)) if (!Geometry2D.IsPolygonClockwise(shape)) DrawColoredPolygon(shape, ink);
+                if (done < 1) DrawArc(curve[^1], wide, 0, Mathf.Tau, 64, new Color(1, 1, 1, 0.8f * fade), 2, true);
             }
         }
 

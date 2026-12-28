@@ -33,7 +33,7 @@ public sealed partial class TogetherScreen
     {
         _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
         if (_kind is not { Bases: true, Survival: false, Harbour: false }) MatchChoice.SetBases(true);
-        if (MatchChoice.OnCoast) { _coast = MatchChoice.Map; MatchChoice.SetMap(MatchChoice.FirstMap); }
+        if (MatchChoice.OnCoast || MatchChoice.OnOwn) { _coast = MatchChoice.Map; MatchChoice.SetMap(MatchChoice.FirstMap); }
     }
 
     private void GiveKindBack()
