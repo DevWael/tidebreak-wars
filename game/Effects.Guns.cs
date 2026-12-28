@@ -151,12 +151,13 @@ public partial class Effects
         }
         bool marks = gun.Puts?.Look == ConditionLook.Mark;
         if (marks) Add(Kind.Beam, from, way * length, 0.05f, 0, 0.22f, dress.Shot * 0.8f); // a thin line of light tells what is marked
-        const int rounds = 3;
+        int rounds = Squad ? 5 : 3;
+        float gap = Squad ? 0.03f : 0.09f; // a squad fires nearly at once
         for (int n = 0; n < rounds; n++)
         {
-            Vector3 man = n == 0 || !Squad ? Vector3.Zero : new Vector3(way.Z, 0, -way.X) * (n % 2 == 0 ? 1.7f : -1.7f) + way * Any(-1, 0.6f); // another man of the squad
-            Add(Kind.Tracer, from + man, way * length - man + (n == 0 ? Vector3.Zero : Around(1.4f)), 0.17f, 0, 0.14f, dress.Shot, n * 0.09f, fly: n == 0 ? 0.05f : 0.11f, more: 12);
-            Add(Kind.Flash, from + man, way * Any(2.4f, 3.4f), 0.55f, 0, 0.07f, dress.Hot, n * 0.09f);
+            Vector3 man = n == 0 || !Squad ? Vector3.Zero : new Vector3(way.Z, 0, -way.X) * ((n % 2 == 0 ? 1.1f : -1.1f) * ((n + 1) / 2)) + way * Any(-1, 0.6f); // another man of the squad
+            Add(Kind.Tracer, from + man, way * length - man + (n == 0 ? Vector3.Zero : Around(1.4f)), 0.17f, 0, 0.14f, dress.Shot, n * gap, fly: n == 0 ? 0.05f : 0.11f, more: 12);
+            Add(Kind.Flash, from + man, way * Any(2.4f, 3.4f), 0.55f, 0, 0.07f, dress.Hot, n * gap);
         }
         Glares(Glare.Petals, from + way * 0.2f, 1.5f, dress.Hot, life: 0.07f);
         Add(Kind.Light, from + way * 0.5f, Vector3.Zero, 2.6f, 0, 0.2f, dress.Hot * 0.28f);
