@@ -53,7 +53,11 @@ public static class Ahead
             await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
             (Map Map, Landscape Land)? done = null; // the things themselves: to ask for them again later could push out those of a match that has begun
             string? first;
-            lock (_door) first = _wanted?.Map;
+            lock (_door)
+            {
+                if (Beside.Ends) { _works = false; return; }
+                first = _wanted?.Map;
+            }
             if (first != null && !CoastWork.Want(first, CoastWork.Page.Match)) continue; // while the player presses on, only the last one is drawn
             lock (_work)
             {
