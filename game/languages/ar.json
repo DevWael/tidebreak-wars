@@ -3846,7 +3846,7 @@
   "Nothing. Commander, I think you paid for all of us.": "ولا أنا. أيها القائد، يبدو أنك دفعت عنّا جميعًا."
  },
  "game/CoastScreen.News.cs": {
-  "Out of the war": "خرج من الحرب",
+  "Out of the war": "خارج الحرب",
   "The coast is yours": "الساحل لك",
   "{0} battles": {
    "zero": "لا معارك",
@@ -3856,7 +3856,7 @@
    "many": "{0} معركة",
    "other": "{0} معركة"
   },
-  "Beaten by you": "هزمته أنت",
+  "Beaten by you": "المنتصر: أنت",
   "Beaten by {0}": "المنتصر: {0}",
   "Round {0}": "الجولة {0}",
   "New war": "حرب جديدة"
@@ -3873,6 +3873,7 @@
   "Start": "ابدأ",
   "Defend": "دفاع",
   "This battle counts as lost": "ستُحسب هذه المعركة خسارة",
+  "This war ends": "ستنتهي هذه الحرب",
   "War for the coast": "الحرب على الساحل"
  },
  "game/HomeScreen.cs": {

@@ -59,16 +59,16 @@ public sealed partial class HomeScreen : Control
         Entry(left, T("SAVED MATCHES"), saves.Length == 0 ? "" : P(saves.Length, $"{saves.Length:N0} save", $"{saves.Length:N0} saves"), () => Saves?.Invoke());
         int replays = Game.Replays.Shelf.List().Length;
         Entry(left, T("REPLAYS"), replays == 0 ? "" : P(replays, $"{replays:N0} match", $"{replays:N0} matches"), () => Replays?.Invoke());
-        Entry(left, T("HOW TO PLAY"), "", () => Help?.Invoke());
         Records.Book.Retry();
         Sum all = Records.Book.Tally.All;
         int medals = Records.Book.Medals.Count(m => m.Won != null);
         Entry(left, T("YOUR RECORD"), Records.Book.Unread ? T("Cannot be opened now") : all.Matches == 0 ? "" : Menu.Facts(T($"{all.Won:N0} won, {all.Lost:N0} lost"), medals == 0 ? "" : P(medals, $"{medals} medal", $"{medals} medals")), () => Record?.Invoke());
-        HBoxContainer pair = Menu.Row(left, 10);
         const int half = (Wide - 10) / 2;
-        Entry(pair, T("SETTINGS"), "", () => Options?.Invoke(), wide: half);
-        Entry(pair, T("CREDITS"), "", () => Credits?.Invoke(), wide: half);
-        Entry(left, T("QUIT"), "", () => Quit?.Invoke());
+        HBoxContainer first = Menu.Row(left, 10), second = Menu.Row(left, 10);
+        Entry(first, T("HOW TO PLAY"), "", () => Help?.Invoke(), wide: half);
+        Entry(first, T("CREDITS"), "", () => Credits?.Invoke(), wide: half);
+        Entry(second, T("SETTINGS"), "", () => Options?.Invoke(), wide: half);
+        Entry(second, T("QUIT"), "", () => Quit?.Invoke(), wide: half);
         Menu.Gap(left);
         Menu.Words(left, T($"Version {Main.Version}"), 18, new Color("c3d5de"));
 

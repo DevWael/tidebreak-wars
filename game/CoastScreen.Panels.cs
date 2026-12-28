@@ -28,7 +28,7 @@ public sealed partial class CoastScreen
         _panels.AddChild(head);
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", 10)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", 9)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         _panels.AddChild(edges);
         HBoxContainer row = Menu.Row(edges, 16);
         row.AddChild(new Emblem { CustomMinimumSize = new Vector2(50, 50) });
@@ -36,16 +36,19 @@ public sealed partial class CoastScreen
         Menu.Gap(row);
         if (!IsNew)
         {
+            row.AddChild(new CoastPowers(_war, _view) { CustomMinimumSize = new Vector2(CoastPowers.Wide(_war), CoastPowers.High), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            Menu.Gap(row);
             _hour = Menu.Sign(row, "sun", 34, Menu.Gold);
             _round = Menu.Heading(row, "", 28);
             ShowRound(_war.News.Count > 0 ? _war.Round - 1 : _war.Round);
         }
         Menu.Key(row, T("Back"), () => Closed?.Invoke(), 150, 50, size: 21, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        if (IsNew) return;
-        var powers = new CoastPowers(_war, _view);
-        _panels.AddChild(powers);
-        powers.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterTop);
-        (powers.OffsetLeft, powers.OffsetRight, powers.OffsetTop, powers.OffsetBottom) = (-CoastPowers.Wide(_war) / 2, CoastPowers.Wide(_war) / 2, 9, 9 + CoastPowers.High);
+        if (IsNew || _war.Over) return;
+        var corner = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        corner.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
+        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (24, 204, -70, -22);
+        _panels.AddChild(corner);
+        Menu.Key(corner, T("New war"), AskForAnother, 180, 48, size: 20, icon: "again").Name = "Other"; // no text
     }
 
     private void ShowRound(int round)
@@ -62,8 +65,8 @@ public sealed partial class CoastScreen
     {
         Clear();
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        edges.SetAnchorsAndOffsetsPreset(Language.Rtl ? LayoutPreset.LeftWide : LayoutPreset.RightWide);
-        if (Language.Rtl) edges.OffsetRight = wide + 28; else edges.OffsetLeft = -wide - 28;
+        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide); // Godot turns it to the left for Arabic, but not the margins
+        edges.OffsetLeft = -wide - 28;
         foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 28 : 0), ("right", Language.Rtl ? 0 : 28), ("top", 98), ("bottom", 26)]) edges.AddThemeConstantOverride("margin_" + side, room);
         _panels.AddChild(_side = edges);
         VBoxContainer body = Menu.Panel(edges, Menu.Tight ? 9 : 13, wide, sides: 26, above: 20);
@@ -182,7 +185,7 @@ public sealed partial class CoastScreen
             HBoxContainer one = Menu.Row(line, 3);
             TextureRect sign = Menu.Sign(one, CoastSigns.IconOf(kind.Key), 28, Menu.Ink);
             (sign.TooltipText, sign.MouseFilter) = (NameOf(kind.Key), MouseFilterEnum.Stop);
-            if (kind.Count() > 1) Menu.Heading(one, $"{kind.Count()}", 22, Menu.Gold); // no text
+            if (kind.Count() > 1) Menu.Heading(one, $"{kind.Count()}", 22, Menu.Gold).CustomMinimumSize = new Vector2(20, 0); // no text
         }
     }
 
@@ -200,6 +203,8 @@ public sealed partial class CoastScreen
     }
 
     private void CloseQuestion() { _question?.QueueFree(); _question = null; }
+
+    private void AskForAnother() => Ask(T("This war ends"), T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); });
 
     private void AskToGiveUp() => Ask(T("This battle counts as lost"), T("Give up"), () =>
     {
@@ -272,7 +277,7 @@ public sealed partial class CoastHead : Control
 /// <summary>Everybody who fights for the coast, in the band at the top: colour, flag, how many regions, and a bar with a part for each. Who has fallen is grey.</summary>
 public sealed partial class CoastPowers(War war, CoastView view) : Control
 {
-    private const float Each = 206;
+    private const float Each = 186;
     public const float High = 64;
     public static float Wide(War war) => war.Powers.Length * Each - 10;
     private readonly float[] _shown = new float[war.Powers.Length];
@@ -304,12 +309,12 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
             DrawRect(new Rect2(left, 0, 6, High), new Color(colour, lives ? 1 : 0.3f));
             // Whoever is changing glows for a moment.
             if (Mathf.Abs(_shown[n] - Held(n)) > 0.02f) DrawRect(new Rect2(left, 0, Each - 10, High), new Color(colour, 0.35f));
-            Look.Unmirrored(this, nation.Flag, new Rect2(left + 17, 10, 54, 36), new Color(1, 1, 1, lives ? 1 : 0.35f));
-            if (lives) Look.Plain(this, new Vector2(left + 84, 41), $"{Held(n)}", 36, ink, font: Look.Title); // no text
-            else Look.Icon(this, "lost", new Vector2(left + 98, 29), 24, ink); // no text
-            if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 20, 37), T("You"), Menu.Letters(T("You"), 21, 66, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
+            Look.Unmirrored(this, nation.Flag, new Rect2(left + 15, 10, 51, 34), new Color(1, 1, 1, lives ? 1 : 0.35f));
+            if (lives) Look.Plain(this, new Vector2(left + 76, 40), $"{Held(n)}", 36, ink, font: Look.Title); // no text
+            else Look.Icon(this, "lost", new Vector2(left + 90, 28), 24, ink); // no text
+            if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 18, 36), T("You"), Menu.Letters(T("You"), 20, 58, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
             // A bar with a part for each region.
-            const float part = 178f / 18;
+            const float part = 158f / 18;
             for (int r = 0; r < Coast.Regions.Length; r++)
                 if (Mathf.Clamp(_shown[n] - r, 0, 1) is > 0 and var full) DrawRect(new Rect2(left + 15 + r * part, 52, (part - 2) * full, 6), Sides.Ink(colour));
         }
