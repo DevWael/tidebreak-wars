@@ -3889,5 +3889,25 @@
   "Bring the parcel into the fortress": "Portez le colis à la forteresse",
   "Hold it until the sea leaves": "Tenez-la jusqu'à la descente",
   "Hold on until the sea comes": "Tenez jusqu'à la montée de la mer"
+ },
+ "the film of a match": {
+  "The night battle": "La bataille de nuit",
+  "The last light": "La dernière lueur",
+  "Fire from the sky": "Le feu du ciel",
+  "The sea takes all": "La mer prend tout",
+  "The sea battle": "La bataille navale",
+  "The long siege": "Le long siège",
+  "The quick storm": "L'orage éclair",
+  "The turn of the tide": "Le tournant",
+  "The last stand": "Le dernier carré",
+  "The battle for the harbour": "La bataille du port",
+  "The great battle": "La grande bataille",
+  "Before the storm": "Avant la tempête",
+  "The first shots": "Les premiers tirs",
+  "The battle": "La bataille",
+  "Defeat": "Défaite",
+  "Winner: {0}": "Vainqueur : {0}",
+  "Film": "Film",
+  "The fall of the giant": "La chute du géant"
  }
 }
