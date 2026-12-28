@@ -15,11 +15,20 @@ uniform float windows;     // 1: people live here, and at night there is light b
 varying float shade;
 varying float burnt;       // 0 a green tree, 1 charcoal: see Scenery.Trees.cs
 varying flat float sight;
+varying flat float ruin;      // 1: a house that was shot down: see Scenery.Houses.cs
 varying float mist;
+
+float patches(vec2 at) {
+	vec2 cell = floor(at), part = smoothstep(0.0, 1.0, fract(at));
+	vec4 luck = fract(sin(vec4(dot(cell, vec2(12.99, 78.23)), dot(cell + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(cell + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(cell + vec2(1.0), vec2(12.99, 78.23)))) * 4375.85);
+	return mix(mix(luck.x, luck.y, part.x), mix(luck.z, luck.w, part.x), part.y);
+}
 
 void vertex() {
 	shade = COLOR.r;
 	burnt = COLOR.g * (1.0 - COLOR.b); // what is no tree of a wood is white
+	ruin = COLOR.b * (1.0 - COLOR.g);
+	if (ruin > 0.0) VERTEX *= vec3(1.0, 0.15 + 1.1 * patches(VERTEX.xz * 0.45 + MODEL_MATRIX[3].xz), 1.0); // the roof lies in its walls, higher here and lower there
 	if (burnt > 0.0) VERTEX.xz *= 1.0 - 0.42 * burnt * smoothstep(1.2, 4.0, VERTEX.y); // the leaves are gone
 	// It rises out of the clouds when somebody first sees its place, a little too far and back again.
 	vec2 fog = fog_of(MODEL_MATRIX[3].xyz);
@@ -51,6 +60,11 @@ void fragment() {
 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
 	vec3 skin = colour.rgb * tint * shade;
 	skin = mix(skin, vec3(0.020, 0.017, 0.015) + 0.05 * colour.r, burnt);
+	if (ruin > 0.0) {
+		vec2 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+		float hole = 0.62 * patches(on * 0.55) + 0.26 * patches(on * 1.7) + 0.12 * patches(on * 5.0);
+		skin = mix(skin * (0.45 + 1.1 * patches(on * 3.1)), vec3(0.030, 0.024, 0.020), smoothstep(0.50, 0.60, hole));
+	}
 	// Snow lies on whatever looks up.
 	if (snow_cover > 0.0) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));
 	if (weather.x + weather.z > 0.0) skin = mix(skin * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y));

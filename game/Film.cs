@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: a strip of pictures of one great weapon or of a falling bridge, played without a break, so that smoke
-/// and pieces are where they belong. --film=FOLDER --weapon=ID or --bridge=N or --blast=SIZE, --ages=SECONDS,... after the first hit,
+/// and pieces are where they belong. --film=FOLDER --weapon=ID or --bridge=N or --blast=SIZE or --houses=N (those nearest to the target), --ages=SECONDS,... after the first hit,
 /// --target=X,Z and --look=X,Z,ZOOM[,TURN] in m, --map=NAME, --tick=N when it begins, --lead=X,Z where a steered one goes. Use it with --fixed-fps 15.
 /// </summary>
 public partial class Film(Main main, string folder) : Node
@@ -55,6 +55,8 @@ public partial class Film(Main main, string folder) : Node
         }
         GetViewport().Disable3D = true;
         battle.LookFrom(middle, zoom, yaw);
+        House[] houses = [.. map.Houses.Where(h => !h.IsWall).OrderBy(h => new Vector2(h.X / 1000f - place.X, h.Y / 1000f - place.Z).Length()).Take(Option("houses")?.ToInt() ?? 0)];
+        foreach (House house in houses) battle.PrepareHouse(house.Index);
         bool done = power != null;
         int picture = 0;
         foreach (float age in (Option("ages") ?? "0.3,0.8,1.5,3,6,12").Split(',').Select(a => a.ToFloat()))
@@ -68,7 +70,8 @@ public partial class Film(Main main, string folder) : Node
                 if (done || world.Tick < start + warning * Tide.TicksPerSecond) continue;
                 done = true;
                 if (bridge >= 0) world.HurtBridge(bridge, long.MaxValue / 4);
-                else if (Option("blast")?.ToFloat() is { } size)
+                foreach (House house in houses) world.HurtHouse(house.Index, int.MaxValue);
+                if (Option("blast")?.ToFloat() is { } size)
                 {
                     Vector3 at = place with { Y = Snapshot.GroundAt(map, (int)(place.X * 1000), (int)(place.Z * 1000)) };
                     Shock.Send(at, size);

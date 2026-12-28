@@ -339,7 +339,7 @@ public partial class Battle
     private Breakage.Look LookOf(Landscape.Thing thing) => _breakage.Prepare("scenery/" + thing.Name, () => (UnitModels.LoadLevels($"res://assets/scenery/{thing.Name}.glb"), Scenery.Paint(thing.Name)), new CutModel.Manner(2.2f, 22, 0.4f), 1300);
 
     /// <summary>Somebody shoots at a house: its models are cut, before it falls.</summary>
-    private void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }
+    internal void PrepareHouse(int house) { foreach (Landscape.Thing thing in ThingsOf(house).ToArray()) LookOf(thing); }
 
     /// <summary>A house of the land comes down. What is left of it under the pieces: see Scenery.Fall.</summary>
     private void BreakHouse(int house, Vector3 middle)
@@ -349,7 +349,7 @@ public partial class Battle
             var where = new Transform3D(new Basis(Vector3.Up, thing.Turn).Scaled(Vector3.One * thing.Size), new Vector3(thing.X, _terrain.Land.HeightAt(thing.X, thing.Z) - thing.Sink, thing.Z));
             Breakage.Look look = LookOf(thing);
             var scene = new Collapse.Scene(look.Cut is { } cut && cut.Box.Size.Y > 1.4f * Math.Min(cut.Box.Size.X, cut.Box.Size.Z) && cut.Box.Size.Y * thing.Size > 7 ? Ruin.Topple : Ruin.Fold, where, default, (_, at) => at, _terrain.Land.HeightAt, WaterLevel, middle + _plumes.Around(20), house * 31 + (int)thing.X);
-            _breakage.Break(look, scene, new Color(0.85f, 0, 0), 30, 2, tag: _bricks);
+            _breakage.Break(look, scene, new Color(0.85f, 0, 0), 75, 2, tag: _bricks);
         }
         float high = 5;
         _plumes.Scatter(middle, 4, 9, 26, new Color(0.42f, 0.30f, 0.23f), 0.42f);

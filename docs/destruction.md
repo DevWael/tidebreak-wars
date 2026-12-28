@@ -20,7 +20,7 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 ## Decisions
 
 - Small things stay small. A tank makes one ball of fire and one thread of smoke; large dust, a shock wave and shaking are only for large buildings, ships and big weapons. Lost units still make no sound.
-- Ruins stay 48 s, wrecks of ships 55 s, those of vehicles 26 s. Then they go into the ground. Where somebody builds again they go at once, and nobody is stopped by them: they are not in the rules.
+- Ruins stay 48 s, those of houses 75 s, wrecks of ships 55 s, those of vehicles 26 s. Then they go into the ground. Where somebody builds again they go at once, and nobody is stopped by them: they are not in the rules.
 - A loaded match shows no ruins, craters or oil: they are gone within minutes anyway, and a save stays small. Badly hit buildings have their holes at once, and so do those that a scout finds in that state.
 - Fog: something breaks only for who saw it happen. Dust and small pieces show only where somebody sees now.
 - No strobes. Flashes fade, fires breathe slowly. Without "Bright flashes" the light of the nuclear blast is a quarter as strong, and the rest of the picture hardly gets darker.
@@ -46,6 +46,19 @@ Buildings, ships, vehicles, aircraft, houses, bridges, trees and the ground brea
 | Rings, foam, burning oil | 64, 36, 14 |
 | Trees that fall at the same time | 50, 110 or 180 by the setting Effects |
 | Working out how things fall | two at the same time, so that the rules never wait behind hundreds of losses |
+
+## Measured
+
+December 28, 2026: the battle of the speed test, 300 units on Wadden Sea at High, 24 seconds long, without a graphics card on four processors. The same units die in the same seconds before and after.
+
+| | Before | After |
+| --- | --- | --- |
+| Drawings in a picture | 1,984 to 2,113 | 2,004 to 2,133: 20 more, all the time |
+| Triangles, million | 2.06 falling to 1.45 | 2.09 falling to 1.80: wrecks stay in the picture |
+| Work of the game in a picture | 14.2 to 16.2 ms | 12.5 to 16.7 ms: no difference that can be told from chance |
+| Preparing the drawing | 1.8 to 2.1 ms | 1.8 to 2.1 ms |
+
+240 tanks lost in one moment cost at most 3 to 5 ms of one picture. **Not measured:** the time of a real graphics card, above all for thick smoke that fills the screen and for the shadows of the nuclear light. `--speedtest --heavy` with `--fixed-fps 30` measures the battle again.
 
 `PARTS=breaking tools/selftest.sh` breaks all models in all ways and loses 240 tanks in one moment.
 
