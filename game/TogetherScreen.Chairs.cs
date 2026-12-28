@@ -22,6 +22,7 @@ public sealed partial class TogetherScreen
         Chair[] chairs = _shown!.Chairs;
         Menu.Heading(_rows, T("Who plays"), 28);
         if (IsHost) AddUsual(chairs);
+        if (IsHost) AddKinds();
         if (IsHost && _shown.Waves is { } waves) AddWaves(waves);
         if (IsHost && _shown.Story is { } story) AddTale(story);
         VBoxContainer list = Menu.Column(_rows, _tight ? 5 : 7);

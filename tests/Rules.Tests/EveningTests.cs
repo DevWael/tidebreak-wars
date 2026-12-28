@@ -1,0 +1,184 @@
+using System.Net;
+using TidebreakWars.Together;
+using TidebreakWars.TogetherTest;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>An evening with friends: docs/evening.md.</summary>
+public class EveningTests
+{
+    /// <summary>Some persons at a table, with a clock of their own. Their matches are decided by hand.</summary>
+    private sealed class Room : IDisposable
+    {
+        public long Now;
+        public readonly List<Session> All = [];
+        private readonly Village _village = new();
+        private readonly List<BadCarrier> _ways = [];
+        private readonly Weather _weather;
+        private readonly Table _table;
+        public readonly Passport[] Passports;
+        public readonly Dictionary<Session, Match> Matches = [];
+
+        public Room(int people, int open = 8, int computers = 0, bool bad = true, Table? table = null)
+        {
+            _weather = bad ? new Weather(30, 30, 40, 20) : new Weather(0, 0, 0, 0);
+            _table = table ?? Villages.Table(open, computers, "Storm Coast");
+            Passports = [.. Enumerable.Range(0, 9).Select(n => Passport.New($"P{n}", "egypt"))];
+            All.Add(Session.Host(Way(), Passports[0], _table, clock: () => Now, rules: 1));
+            All[0].Count(1000, null);
+            for (int n = 1; n < people; n++) { Come(n); Wait(900); } // one after the other, so that everybody has the chair of his number
+            Wait(1500);
+        }
+
+        private BadCarrier Way() { var way = new BadCarrier(_village.House(), _weather, 7 + _ways.Count, () => Now); _ways.Add(way); return way; }
+        public Session Host => All.Single(s => s.IsHost);
+        public Session Come(int n) { Session one = Session.Join(Way(), new IPEndPoint(IPAddress.Loopback, Host.Port), Passports[n], clock: () => Now, rules: 1); All.Add(one); return one; }
+        public void Go(Session one) { one.Dispose(); All.Remove(one); Matches.Remove(one); }
+        public void Crash(Session one) { _ways[All.IndexOf(one)].Cut = true; All.Remove(one); Matches.Remove(one); }
+
+        public void Wait(int ms)
+        {
+            for (int n = 0; n < ms; n += 5)
+            {
+                Now += 5;
+                foreach (Session one in All)
+                {
+                    one.Look();
+                    if (one.TakeArrival() is not { } arrival) continue;
+                    Matches[one] = new Match(arrival.Setup);
+                    one.Loaded();
+                }
+            }
+        }
+
+        public void Ready() { foreach (Session one in All.Where(s => !s.IsHost)) one.Wish(one.Table!.Chairs[one.Chair] with { Ready = true }); Wait(600); }
+
+        /// <summary>Everybody plays, and that side wins.</summary>
+        public void Play(ulong seed, int winner)
+        {
+            Assert.True(Host.Start(seed), Host.Table!.Missing);
+            Wait(1500);
+            Assert.All(All, s => Assert.Equal(Stage.Playing, s.Stage));
+            foreach (Session one in All) { Match match = Matches[one]; Decide(match, winner); Assert.True(one.FinishMatch(match, 2000)); Assert.False(one.FinishMatch(match, 2000)); one.IsOver(); }
+            All[^1].Again();
+            Wait(1500);
+            Assert.All(All, s => Assert.Equal(Stage.Table, s.Stage));
+        }
+
+        private static void Decide(Match match, int winner) => typeof(Match).GetProperty(nameof(Match.Winner))!.SetValue(match, winner);
+        public int[] Cups(Session of) => [.. All.Select((_, n) => of.Evening!.CupsOf(Passports[n].Print))];
+        public void Dispose() { foreach (Session one in All) one.Dispose(); }
+    }
+
+    [Fact]
+    public void Two_matches_and_the_score_between_them()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        // Three on the sides 0, 1 and 0.
+        room.Play(11, 0);
+        Assert.All(room.All, s => Assert.Equal([1, 0, 1], room.Cups(s)));
+        Assert.All(room.Host.Table!.Chairs.Where(c => c.Kind == ChairKind.Person), c => Assert.True(c.Ready)); // nobody has to say it again
+        room.Host.SetFrame(room.Host.Table!.Frame with { Map = "Salt Coast" });
+        room.Wait(500);
+        Assert.Null(room.Host.Table!.Missing);
+        room.Play(12, 1);
+        room.Play(13, 1);
+        Assert.All(room.All, s => Assert.Equal([1, 2, 1], room.Cups(s)));
+        Assert.Equal([room.Passports[1].Print], room.All[2].Evening!.Winners);
+        Assert.Equal(room.All[0].Evening!.Write(), room.All[2].Evening!.Write());
+        Assert.Equal(room.All[0].Evening!.Write(), Evening.Read(room.All[1].Evening!.Write())!.Write());
+    }
+
+    [Fact]
+    public void Who_wants_a_break_is_waited_for()
+    {
+        using var room = new Room(2);
+        room.Ready();
+        room.Play(11, 0);
+        Session guest = room.All[1];
+        guest.Wish(guest.Table!.Chairs[1] with { Ready = false });
+        room.Wait(500);
+        Assert.Equal("ready", room.Host.Table!.Missing);
+        room.Host.SetFrame(room.Host.Table!.Frame with { Map = "Salt Coast" });
+        room.Wait(500);
+        Assert.Equal("ready", room.Host.Table!.Missing);
+    }
+
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void The_host_goes_from_the_table_and_the_evening_goes_on(bool crashes)
+    {
+        using var room = new Room(4);
+        room.Ready();
+        room.Play(11, 1);
+        room.All[2].Wish(room.All[2].Table!.Chairs[2] with { Country = "france", Colour = 5, Start = 2, Ready = true });
+        room.Wait(500);
+        Chair mine = room.All[2].Table!.Chairs[2];
+        if (crashes) { room.Crash(room.Host); room.Wait(20_000); } else { room.Go(room.Host); room.Wait(4000); }
+        Assert.All(room.All, s => Assert.Equal(Stage.Table, s.Stage));
+        Assert.True(room.All[0].IsHost);
+        Table table = room.All[1].Table!;
+        Assert.Equal(["P1", "P2", "P3"], table.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
+        Assert.Equal(mine, table.Chairs.Single(c => c.Name == "P2"));
+        Assert.All(room.All, s => Assert.Equal(1, s.Evening!.Games.Length));
+        // And once more, with the next match between.
+        room.Play(12, 1);
+        room.Go(room.Host);
+        room.Wait(4000);
+        Assert.Equal(["P2", "P3"], room.All[1].Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
+        Assert.All(room.All, s => Assert.Equal(2, s.Evening!.Games.Length));
+        // The last one sits at his table alone, and an old friend finds it.
+        room.Go(room.Host);
+        room.Wait(4000);
+        room.Come(0);
+        room.Wait(1500);
+        Assert.Equal(["P3", "P0"], room.All[1].Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name));
+        Assert.Equal(2, room.All[1].Evening!.Games.Length);
+    }
+
+    [Fact]
+    public void A_supper_does_not_end_the_evening_and_strangers_do_not_go_on_with_it()
+    {
+        Evening old;
+        using (var room = new Room(2)) { room.Ready(); room.Play(11, 1); old = room.Host.Evening!; }
+        foreach ((long later, int who, bool goesOn) in (ReadOnlySpan<(long, int, bool)>)[(3600, 1, true), (3600, 2, false), (Evening.Ends + 1, 1, false)])
+        {
+            long now = 0;
+            var village = new Village();
+            ICarrier house = village.House();
+            using Session host = Session.Host(house, Passport.New("P0"), Villages.Table(2, 0, "Storm Coast"), clock: () => now, rules: 1);
+            host.Count(old.Last + later, old);
+            Passport friend = new("P1", 0);
+            Evening tonight = old with { Friends = [new Companion(friend.Print, "P1")] };
+            using Session again = Session.Host(village.House(), Passport.New("P0"), Villages.Table(2, 0, "Storm Coast"), clock: () => now, rules: 1);
+            again.Count(old.Last + later, tonight);
+            using Session guest = Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, again.Port), who == 1 ? friend : Passport.New("P2"), clock: () => now, rules: 1);
+            for (int n = 0; n < 200; n++) { now += 5; again.Look(); guest.Look(); }
+            Assert.Equal(goesOn ? 1 : 0, guest.Evening!.Games.Length);
+            Assert.Equal(goesOn ? 1 : 0, again.Evening!.Games.Length);
+        }
+    }
+
+    [Fact]
+    public void Wild_bytes_are_no_evening()
+    {
+        using var room = new Room(2);
+        room.Ready();
+        room.Play(11, 1);
+        room.All[1].NotePeak(11, new Peak(500, 3, 10, -20, 9999, 7));
+        byte[] honest = Post.Put(room.All[1].Evening!).ToArray();
+        var letter = new Unpacking(honest.AsSpan(1));
+        Assert.Equal(room.All[1].Evening!.Write(), Post.ReadEvening(ref letter).Write());
+        letter.End();
+        var dice = new Random(3);
+        for (int n = 0; n < 20_000; n++)
+        {
+            byte[] bytes = [.. honest];
+            for (int m = dice.Next(1, 4); m > 0; m--) bytes[dice.Next(1, bytes.Length)] = (byte)dice.Next(256);
+            try { var from = new Unpacking(bytes.AsSpan(1)); Post.ReadEvening(ref from); from.End(); } catch (BadParcelException) { }
+        }
+        foreach (string text in (string[])["", "null", "[]", "{}", "{\"Games\":[null]}", room.All[1].Evening!.Write()[..40]]) Assert.Null(Evening.Read(text));
+    }
+}

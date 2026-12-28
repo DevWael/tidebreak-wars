@@ -101,6 +101,7 @@ public partial class Main
             Campaign.Keep(battle);
             TogetherScreen.GoOn(battle.Now.Winner == battle.Side ? mission.Next ?? mission : mission, battle.Match.MissionLevel, Battle.Player != 0);
         }
+        CountTonight(battle);
         PlayEnd(battle, ShowIt);
 
         void ShowIt()
