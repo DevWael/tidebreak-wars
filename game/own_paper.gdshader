@@ -22,6 +22,11 @@ uniform vec3 wood = vec3(0.17, 0.25, 0.12);
 
 float noise(vec2 m, float wide) { return texture(cloud_map, m / wide).r - 0.5; }
 
+// The same twice, turned against each other and of sizes that do not fit: then it never seems to come back.
+float wild(vec2 m, float wide) {
+	return 0.72 * (noise(mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * m, wide * 3.1) + noise(mat2(vec2(0.28, -0.96), vec2(0.96, 0.28)) * m, wide * 1.9));
+}
+
 vec4 kind_at(vec2 m) {
 	// The rough edge of the brush gets bays, as the maker of the land gives them.
 	vec2 bend = vec2(noise(m, 620.0), noise(m + vec2(311.0, 97.0), 620.0)) * 58.0 + vec2(noise(m, 210.0), noise(m + vec2(71.0, 143.0), 210.0)) * 26.0;
@@ -37,13 +42,13 @@ vec4 rough_at(vec2 m) {
 
 float rough_height(vec2 m, vec4 k) {
 	float hill = smoothstep(0.35, 1.0, k.b);
-	return mix(-7.0, 1.05, smoothstep(0.1, 0.9, k.g)) + 3.0 * smoothstep(0.35, 0.8, k.r) + hill * (14.0 + 16.0 * abs(noise(m, 130.0)) + 9.0 * noise(m, 47.0)) + 0.5 * noise(m, 90.0) + smoothstep(0.4, 0.8, k.a) * (3.0 + 7.0 * noise(m, 23.0));
+	return mix(-7.0, 1.05, smoothstep(0.1, 0.9, k.g)) + 3.0 * smoothstep(0.35, 0.8, k.r) + hill * (14.0 + 16.0 * abs(wild(m, 130.0)) + 9.0 * wild(m, 47.0)) + 0.5 * wild(m, 90.0) + smoothstep(0.4, 0.8, k.a) * (3.0 + 7.0 * wild(m, 23.0));
 }
 
 vec3 rough_colour(vec2 m, vec4 k) {
-	vec3 c = mix(sand, grass * (1.0 + 0.7 * noise(m, 170.0) + 0.4 * noise(m, 40.0)), smoothstep(0.5, 0.75, k.r));
-	c = mix(c, wood * (1.0 + 1.1 * noise(m, 19.0)), smoothstep(0.4, 0.65, k.a));
-	return mix(c, stone * (1.0 + 0.9 * noise(m, 60.0)), smoothstep(0.35, 0.65, k.b));
+	vec3 c = mix(sand, grass * (1.0 + 0.7 * wild(m, 170.0) + 0.4 * wild(m, 40.0)), smoothstep(0.5, 0.75, k.r));
+	c = mix(c, wood * (1.0 + 1.1 * wild(m, 19.0)), smoothstep(0.4, 0.65, k.a));
+	return mix(c, stone * (1.0 + 0.9 * wild(m, 60.0)), smoothstep(0.35, 0.65, k.b));
 }
 
 vec3 lit(vec3 c, vec2 lean) {

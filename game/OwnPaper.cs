@@ -53,6 +53,7 @@ internal sealed partial class OwnPaper : Control
         AddChild(_sheet = new ColorRect { Material = _ink, MouseFilter = MouseFilterEnum.Ignore });
         AddChild(_marks = new Marks(this) { MouseFilter = MouseFilterEnum.Ignore });
         _ink.SetShaderParameter("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp"));
+        LayoutDirection = LayoutDirectionEnum.Ltr; // a map is the same in every language
         Resized += Fit;
         MouseExited += () => { _marks.Mouse = null; };
         Unfold(true);
