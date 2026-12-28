@@ -14,6 +14,12 @@ public static class KeptFile
     /// <summary>For the self-test: stands for a disk that is full.</summary>
     internal static bool Fails { get; set; }
 
+    private static int _failed; // 0 all is well, 1 one could not be written and nobody has told the player, 2 he knows
+    /// <summary>One could not be written, and the player has not heard of it. True only once in a run of the program: he can do nothing about each one.</summary>
+    internal static bool ToTell => Interlocked.CompareExchange(ref _failed, 2, 1) == 1;
+    /// <summary>For the self-test: as if the program had just begun.</summary>
+    internal static void ForgetFailure() => _failed = 0;
+
     /// <summary>Writes it. When that is not possible the old file stays as it was.</summary>
     /// <param name="atOnce">It has to be on the disk also when the power fails in the next moment. That takes a while, so it is not for a slider.</param>
     public static bool SaveWhole(this ConfigFile file, string path, bool atOnce = false)
@@ -34,6 +40,7 @@ public static class KeptFile
         catch (Exception problem) when (Expected(problem))
         {
             try { File.Delete(fresh); } catch (Exception other) when (Expected(other)) { }
+            Interlocked.CompareExchange(ref _failed, 1, 0);
             return false;
         }
     }
