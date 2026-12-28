@@ -36,6 +36,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Replays](docs/replays.md) | How the last 20 matches are kept and shown again, and how one jumps in them |
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
+| [Soldiers](docs/soldiers.md) | How everybody who walks is made and moves, what it costs, and how to make a new one |
 | [The sound](docs/sound.md) | What is heard when too much happens at once, and how to measure it without ears |
 | [Things break](docs/destruction.md) | How buildings, ships, vehicles, trees and the ground break and burn, what it costs, and how to take pictures of it |
 | [Words of the game](docs/wording.md) | The rules for every text, voice and sound, and one name for each thing. Read it before you write a text |
@@ -247,7 +248,7 @@ godot --headless --path game --import                                   # then l
 
 The script joins the parts of a model into one mesh for each level of detail, so that hundreds of units are drawn in a few calls, and packs four textures into two. Units and scenery to include are listed at its top.
 
-**Models without the pack.** Many units and buildings are made by scripts in `tools/models`, one function for each. `tools/shapes.py` has the shapes and the kinds of paint, `tools/parts.py` the wheels, tracks and hatches, and `tools/sky.c` measures the shade (it needs a C compiler; without one it takes minutes, and the shade differs a little). The same script always gives the same files:
+**Models without the pack.** Many units and buildings are made by scripts in `tools/models`, one function for each. `tools/shapes.py` has the shapes and the kinds of paint, `tools/model_parts.py` the wheels, tracks and hatches, and `tools/sky.c` measures the shade (it needs a C compiler; without one it takes minutes, and the shade differs a little). The same script always gives the same files:
 
 ```sh
 python3 tools/make_models.py panther                 # one model; --quick for a first look

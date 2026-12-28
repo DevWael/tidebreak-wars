@@ -55,7 +55,7 @@ public partial class SelfTest
         Check("the picture of the commander stands on the loading screen, and covers no card", Find<CommanderPoster>(main).SingleOrDefault() is { Visible: true } poster && screen.Encloses(poster.GetGlobalRect())
             && !Find<PanelContainer>(main).Any(p => p.IsVisibleInTree() && p.GetGlobalRect().Intersects(poster.GetGlobalRect())), $"{Find<CommanderPoster>(main).FirstOrDefault()?.GetGlobalRect()}");
         Shoot("commander-loading");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         CommanderCard card = main.Hud!.Part<CommanderCard>();

@@ -6,5 +6,5 @@
 folder=$1 units=$2 views=$3 size=${4:-960x540}
 [ $# -gt 4 ] && shift 4 || shift $#
 mkdir -p "$folder"
-exec xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-300}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" --audio-driver Dummy --fixed-fps 15 \
+exec xvfb-run -a -s "-screen 0 ${size}x24" timeout -k 5 "${LIMIT:-300}" "${GODOT:?set GODOT to the path of the Godot program}" --path "$(dirname "$0")/../game" --audio-driver Dummy --fixed-fps "${FPS:-15}" \
     --rendering-method "${METHOD:-forward_plus}" --windowed --resolution "$size" -- "--stage=$folder" "--units=$units" "--at=$views" ${ROUGH---rough} "$@"

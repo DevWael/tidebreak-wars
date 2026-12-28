@@ -3,12 +3,22 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from make_models import UP, lines, noise, smooth, unit
+from make_models import UP, lines, noise, smooth, turn, unit
 from models.arsenal_soviet import arched, barrel, caution, lit, ochre  # noqa: F401  some of these names are kinds of paint
 from models.economy import gold, heap, nugget, nugget_paint, tipped, tub  # noqa: F401
 from models.ironward import brick, brine, bronze, flange, iron  # noqa: F401
-from models.places import at
 from shapes import Finish
+
+
+@contextmanager
+def at(m, x=0.0, y=0.0, z=0.0, angle=0.0, tilt=0.0):
+    """What is made inside stands here, turned and tilted, on top of any place that is set already."""
+    before = m.at, m.way
+    c, s = np.cos(tilt), np.sin(tilt)
+    m.at, m.way = before[1] @ np.array([x, y, z], float) + before[0], before[1] @ turn(angle) @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    yield
+    m.at, m.way = before
+
 
 PI = np.pi
 
