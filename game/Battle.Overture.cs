@@ -71,6 +71,7 @@ public partial class Battle
     {
         if (_overture == null) return;
         (_opened, HudHidden, _ringDraw.Visible) = (0, true, false);
+        Dress(false);
         Stage(0);
         Perform(0);
     }
@@ -249,9 +250,18 @@ public partial class Battle
         _terrain.Curtain(0);
         if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 1f);
         (HudHidden, _ringDraw.Visible) = (false, true);
+        Dress(true);
         _crewLeaves = guard ? _clock + 0.4 : -1;
         Landed?.Invoke(seen);
     }
+
+    /// <summary>The rings and beams around vents and the harbour, which only a player needs.</summary>
+    private void Dress(bool shown)
+    {
+        foreach (VentModel vent in _vents) vent.Undress(!shown);
+        foreach (HarbourMark mark in _harbours) mark.Undress(!shown);
+    }
+
     private const float Usual = 40; // the angle of the lens in a match
 
     // ---- The soldiers ----
