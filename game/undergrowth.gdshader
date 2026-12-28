@@ -22,6 +22,7 @@ uniform vec2 centre;       // where the player looks, in m
 uniform float side = 120.0; // m
 uniform float amount;      // 0 from far away
 uniform float patches;     // 1: only in some places
+uniform float broad;       // above 0: only where the ground is the same so far around, in m
 uniform float blend = 0.7; // how much of the colour of the ground it takes
 uniform vec4 things[24];   // x, z, how wide, and 1 for a building, on which nothing grows, or 0.5 for what presses it down
 global uniform vec2 sea_line;
@@ -35,6 +36,13 @@ void vertex() {
 	float luck = INSTANCE_CUSTOM.x, high = textureLod(shape_map, at, 0.0).r;
 	vec4 some = textureLod(share_0, at, 0.0), more = textureLod(share_1, at, 0.0);
 	float grows = dot(some, likes_0) + dot(more, likes_1);
+	if (broad > 0.0) {
+		// Fields are broad. What is narrow is a road or a bank, and nobody sows there.
+		for (int n = 0; n < 4; n++) {
+			vec2 beside = at + broad * vec2(float(n % 2) * 2.0 - 1.0, float(n / 2) * 2.0 - 1.0) / world.zw;
+			grows = min(grows, dot(textureLod(share_0, beside, 0.0), likes_0) + dot(textureLod(share_1, beside, 0.0), likes_1));
+		}
+	}
 	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
 	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high);
 	vec2 fog = fog_of(vec3(root.x, high, root.y));
@@ -69,7 +77,7 @@ void vertex() {
 	mist = mist_colour.a > 0.0 ? mist_over(root, high, 0.42) * 0.85 : 0.0;
 	vec3 land = textureLod(land_colour, at, 0.0).rgb;
 	// The foot has the colour of the ground, so it grows out of it.
-	tone = mix(vec3(1.0), land * 4.2, blend) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
+	tone = mix(vec3(1.0), land * 3.5, blend) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
 	tone *= 1.0 - 0.28 * weather.x;
 	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
 	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);

@@ -41,6 +41,14 @@ public partial class Scenery : Node3D
         foreach (MultiMesh group in _thin) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Share[Video.Get(Setting.Scenery)]);
     }
 
+    /// <summary>Rock of this coast: in the colour of its land, with weed up to where the tide reaches.</summary>
+    private void Weathered(ShaderMaterial paint)
+    {
+        paint.SetShaderParameter("coast", 1f);
+        paint.SetShaderParameter("land_colour", _land.ColourPicture());
+        paint.SetShaderParameter("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, _land.Wide, _land.High));
+    }
+
     /// <summary>In random order, so that leaving out the last ones thins the whole piece evenly.</summary>
     private List<T> Shuffled<T>(List<T> objects)
     {
@@ -62,7 +70,9 @@ public partial class Scenery : Node3D
         if (lean > 0) basis = new Basis(new Vector3(Any(-1, 1), 0, Any(-1, 1.01f)).Normalized(), Any(0, lean)) * basis;
         var key = (thing.Name, thing.Size < 0.45f, Mathf.FloorToInt(thing.X / Piece), Mathf.FloorToInt(thing.Z / Piece));
         if (!_placed.TryGetValue(key, out var list)) _placed[key] = list = [];
-        list.Add((new Transform3D(basis.Scaled(Vector3.One * thing.Size), place), Any(0.82f, 1.1f)));
+        // No two rocks are alike: each is pressed and drawn out a little.
+        Vector3 form = thing.Name is "stone" or "boulder" or "rocks" ? new Vector3(0.85f + 0.3f * Flora.Luck(thing.X, thing.Z, 2), 0.75f + 0.45f * Flora.Luck(thing.X, thing.Z, 3), 0.85f + 0.3f * Flora.Luck(thing.X, thing.Z, 4)) : Vector3.One;
+        list.Add((new Transform3D(basis * Basis.FromScale(form * thing.Size), place), Any(0.82f, 1.1f)));
     }
 
     private void Build()
@@ -80,12 +90,14 @@ public partial class Scenery : Node3D
                 foreach (var group in _placed.GroupBy(p => (p.Key.X, p.Key.Z)))
                 {
                     var stones = group.Where(p => p.Key.Name == name).SelectMany(p => p.Value).ToList();
+                    Weathered(grey);
                     if (stones.Count > 0) AddGroup(Shuffled(stones), stone, grey, 0, 0, false, true);
                 }
                 continue;
             }
             Mesh[] levels = UnitModels.LoadLevels($"res://assets/scenery/{Shape(name)}.glb");
             ShaderMaterial paint = Paint(name);
+            if (name is "boulder" or "rocks") Weathered(paint);
             if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{name}: {_placed.Where(p => p.Key.Name == name).Sum(p => p.Value.Count)} x {string.Join(' ', levels.Select(l => l.GetFaces().Length / 3))}");
             float size = levels[0].GetAabb().GetLongestAxisSize();
             bool plant = Trees.Contains(name);

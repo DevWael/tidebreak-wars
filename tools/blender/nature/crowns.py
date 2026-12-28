@@ -4,7 +4,7 @@ import numpy as np
 from shape import UP, Plant, unit
 
 # How many sprays are left at each level, as a share of the first, and how much larger they are then.
-LEFT, LARGER = (1, 0.44, 0.25), (1, 1.48, 2.15)
+LEFT, LARGER = (1, 0.58, 0.25), (1, 1.30, 2.15)
 
 
 class Heap:
