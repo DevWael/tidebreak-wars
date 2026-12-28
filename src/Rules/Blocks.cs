@@ -18,13 +18,16 @@ internal sealed class Blocks
     /// <param name="Cell">A cell that speaks for the part: how fast one gets on there.</param>
     /// <param name="Longest">The cell that the tide leaves open for the longest time.</param>
     /// <param name="Shortest">And the one for the shortest.</param>
-    public readonly record struct Part(int Cell, int Longest, int Shortest);
+    /// <param name="Long">When the sea closes those two. The searches ask for it some million times, and in the tables of the map each cell lies somewhere else.</param>
+    public readonly record struct Part(int Cell, int Longest, int Shortest, Map.Shut Long, Map.Shut Short);
 
     /// <param name="From">The part of this block that it leaves.</param>
     /// <param name="Block">Where it leads to, and the part there.</param>
     /// <param name="Cell">The first cell on the other side, in the middle of all of them.</param>
     /// <param name="Left">The corners of the ground on which one can get across.</param>
-    public readonly record struct Link(byte From, byte To, int Block, int Cell, short Left, short Top, short Right, short Bottom);
+    /// <param name="X">Where that cell is.</param>
+    /// <param name="Next">The part it leads to, so that nobody has to go there for it.</param>
+    public readonly record struct Link(byte From, byte To, int Block, int Cell, short Left, short Top, short Right, short Bottom, short X = 0, short Y = 0, Part Next = default);
 
     /// <summary>A block is never changed, only replaced: the screen asks for ways while a match goes on.</summary>
     /// <param name="Of">The part of each cell of the block, or None.</param>
@@ -176,7 +179,7 @@ internal sealed class Blocks
                 if (shut < Shut(longest)) longest = cell;
                 if (shut > Shut(shortest)) shortest = cell;
             }
-        return new Part(best, longest, shortest);
+        return new Part(best, longest, shortest, _map.ShutAt(mover, longest), _map.ShutAt(mover, shortest));
 
         int Shut(int cell) => _map.NeverCloses(mover, cell) ? 0 : (_map.UntilOpen(mover, cell, 0) - _map.UntilClosed(mover, cell, 0) + _map.Clock.Cycle) % _map.Clock.Cycle;
     }
@@ -209,7 +212,12 @@ internal sealed class Blocks
         for (int part = 0; part < here.Parts.Length; part++)
         {
             first[part] = at;
-            foreach (Link link in _links) if (link.From == part) links[at++] = link with { Cell = Middle(lane, mover, block, link) };
+            foreach (Link link in _links) if (link.From == part)
+                {
+                    int cell = Middle(lane, mover, block, link);
+                    Part[] there = _blocks[lane][link.Block].Parts;
+                    links[at++] = link with { Cell = cell, X = (short)(cell % wide), Y = (short)(cell / wide), Next = link.To < there.Length ? there[link.To] : default };
+                }
         }
         first[^1] = at;
         _blocks[lane][block] = here with { Links = links, First = first };
