@@ -164,7 +164,11 @@
   "Night Net": "夜網水雷艦",
   "Snare": "捕艦網",
   "Lenj": "ダウ母船",
-  "Lenj boat": "ダウ小艇"
+  "Lenj boat": "ダウ小艇",
+  "Deep Cradle": "深き揺りかご",
+  "Casting Pit": "鋳造ピット",
+  "Longlight": "遠光",
+  "Domna": "ドムナ"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "主力戦車。たいていの相手と互角以上に戦え、歩兵を踏みつぶせます。",
@@ -511,7 +515,17 @@
   "Ships, vehicles, turrets": "艦船、車両、砲塔",
   "Submarines, bombers, Bristler": "潜水艦、爆撃機、ハリネズミ艦",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "ダウ母船の小型ロケット艇。母船のそばを離れず、近づく敵を撃ちます。",
-  "Coxswain, soldiers, drones": "舵取り哨戒艇、歩兵、ドローン"
+  "Coxswain, soldiers, drones": "舵取り哨戒艇、歩兵、ドローン",
+  "Builds the Longlight in the open. Everybody hears it.": "遠光を野外で建造します。その音は全員に聞こえます。",
+  "Builds the Domna in the open. Everybody hears it.": "ドムナを野外で建造します。その音は全員に聞こえます。",
+  "Bombers, artillery, tanks": "爆撃機、火砲、戦車",
+  "Needs dry ground or sea legs.": "乾いた地面か高床が必要です。",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "歩く灯台。光線は一直線上のすべてを焼き、ドローンは遠くを叩きます。一試合に一体。",
+  "Many units at once": "密集した部隊",
+  "Walks everywhere. Only in the sea does its shield come back.": "どこでも歩けます。シールドは海の中でだけ回復します。",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "歩く溶鉱炉。ハンマーは建物を砕き、溶けたスラグは地面を焼きます。一試合に一体。",
+  "Buildings, tanks, soldiers": "建物、戦車、兵士",
+  "Walks everywhere. In deep water its fire goes out.": "どこでも歩けます。深い水に入ると火が消えます。"
  },
  "abilities and effects": {
   "Lock Down": "固定射撃",
@@ -604,7 +618,11 @@
   "In a snare": "網の中",
   "A snare holds it: shoot or wait": "網で拘束中。撃つか、待つ",
   "Hit a mine": "触雷",
-  "Slow for a moment": "少しの間、低速"
+  "Slow for a moment": "少しの間、低速",
+  "Great Light": "大閃光",
+  "Blinds all enemies nearby for 8 seconds": "近くの敵すべての目を8秒くらませる",
+  "Eruption": "噴火",
+  "Burning rocks fall on the enemy for 5 seconds": "燃える岩が5秒間、敵に降り注ぐ"
  },
  "countries": {
   "United States": "アメリカ",
@@ -2456,7 +2474,9 @@
   "{0} to {1}#levels": "{0}～{1}",
   "{0} lost#matches": {
    "other": "{0}敗"
-  }
+  },
+  "{0} is being built": "{0}を建造中",
+  "{0} builds {1}": "{0}が{1}を建造中"
  },
  "powers of a commander": {
   "Smoke": "煙幕",
@@ -2498,7 +2518,8 @@
   "Held for#the sea": "停止",
   "Drives and shoots faster": "移動と射撃が速い",
   "No power": "停電中",
-  "Does nothing until the power is back": "電気が戻るまで動かない"
+  "Does nothing until the power is back": "電気が戻るまで動かない",
+  "Giants": "巨人"
  },
  "hints": {
   "No more hints": "ヒントを消す",
