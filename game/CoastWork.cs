@@ -43,6 +43,7 @@ public static class CoastWork
 
     private static async Task Work()
     {
+        bool drew = false;
         while (true)
         {
             await Task.Delay(150); // somebody who presses on passes most of them quickly
@@ -50,9 +51,15 @@ public static class CoastWork
             lock (_door)
             {
                 number = _wanted.Values.FirstOrDefault(n => !_drawn.Contains(n) && !_failed.Contains(n) && !IsReady(Coast.TitleOf(n)));
-                if (number == 0) { _workers--; return; }
+                if (number == 0)
+                {
+                    // Drawing leaves some hundred MB behind that nobody needs any more.
+                    if (--_workers == 0 && drew) GC.Collect(2, GCCollectionMode.Forced, blocking: false);
+                    return;
+                }
                 _drawn.Add(number);
             }
+            drew = true;
             string title = Coast.TitleOf(number);
             try
             {
