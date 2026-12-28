@@ -44,7 +44,7 @@ def sky_carrier():
         a.quadline(m, [(3.26, -8.7), (3.26, 5.3)], 0.13, up, "lineyellow")
         with m.only(0, 2):
             for z in np.arange(-8.0, 5.4, 1.65):
-                m.box([4.18, 1.06, z], [0.15, 0.13, 0.30], "deckgreen", bottom=True)
+                m.box([4.18, 1.06, z], [0.15, 0.13, 0.30], "greenlamp", bottom=True)
         with m.only(0, 1), m.thin():
             for z in np.arange(-5.0, 6.0, 5.0):
                 m.box([4.42, 0.72, z], [0.55, 0.05, 1.6], "gun", bottom=True)
@@ -83,7 +83,7 @@ def sky_carrier():
                 m.face(q[::-s], "lineyellow")
     for _ in m.both("ramp lamps"):
         with m.only(0, 2):
-            m.box([1.98, 1.55, 10.2], [0.16, 0.2, 0.5], "deckamber", bottom=True)
+            m.box([1.98, 1.55, 10.2], [0.16, 0.2, 0.5], "amberlamp", bottom=True)
 
     # The tower leans out over the starboard edge.
     m.place(-4.42, 0, -1.3)
@@ -136,7 +136,7 @@ def sky_carrier():
                     for t in np.arange(12) * TURN / 12:
                         m.bolts([[x + 1.93 * np.cos(t), 0.78, z + 1.93 * np.sin(t)]], [np.cos(t) * 0.4, 1, np.sin(t) * 0.4], 0.035)
                 with m.only(0, 2):
-                    m.box([x + 2.0, 0.42, z], [0.18, 0.20, 0.46], "deckamber", bottom=True)
+                    m.box([x + 2.0, 0.42, z], [0.18, 0.20, 0.46], "amberlamp", bottom=True)
             # Guns on shelves between the fans: one for each shot.
             for z in (3.3, -3.4):
                 with m.same("flak"):
@@ -147,7 +147,7 @@ def sky_carrier():
                     m.box([4.55, 0.18, z], [1.0, 0.18, 1.2], "enamel", bottom=True, bevel=0.03)
             # The engines at the stern.
             a.nacelle(m, 1.75, -0.25, [(-9.4, 0.62), (-8.6, 0.70), (-6.8, 0.62), (-5.2, 0.12)], "shadow", 14)
-            a.nozzle(m, 1.75, -0.25, -10.0, 0.64, 0.9, 14, "gun", "flame")
+            a.nozzle(m, 1.75, -0.25, -10.0, 0.64, 0.9, 14, "gun", "flameglow")
             with m.only(0, 3):
                 m.box([4.40, 0.95, -8.7], [0.18, 0.18, 0.3], "white_lamp", bottom=True)
     for s, paint in ((1, "portlamp"), (-1, "starlamp")):
@@ -178,7 +178,7 @@ def simurgh():
     with m.only(0, 2):
         for v in (30, 60, 90, 120, 150):
             at, way = c.at(3.35, v, 0.07), c.normal(3.35, v)
-            m.disc(at + way * 0.01, way, 0.09, "jewel", 8)
+            m.disc(at + way * 0.01, way, 0.09, "jewelglow", 8)
     h = Body(m, [(4.9, 1.38, 0.34, 0.36, 0.34), (5.4, 1.46, 0.44, 0.42, 0.40), (5.9, 1.38, 0.38, 0.34, 0.36), (6.25, 1.24, 0.24, 0.22, 0.24)], 18)
     h.skin("polished")
     h.skin("turquoise", 5.0, 6.05, 45, 135, 0.02)
@@ -189,7 +189,7 @@ def simurgh():
         with m.only(0, 2):
             m.hose([[w * 0.3, 1.80, 5.35], [w * 0.8, 2.35 - 0.1 * abs(w), 5.0], tip], 0.045, "gilt", 5)
         with m.only(0, 3), m.same("jewel of the crown"):
-            m.lathe(tip - UP * 0.12, [(0.0, 0), (0.15, 0.12), (0.10, 0.26), (0.0, 0.40)], "jewel", 7)
+            m.lathe(tip - UP * 0.12, [(0.0, 0), (0.15, 0.12), (0.10, 0.26), (0.0, 0.40)], "jewelglow", 7)
     # The saddle: a flat place for its five young, with a golden rim and lit nests.
     with m.only(0, 3):
         m.slab([(1.30, 1.25), (1.42, -0.4), (1.15, -2.05), (-1.15, -2.05), (-1.42, -0.4), (-1.30, 1.25)][::1], 0.60, 1.04, "polished", "gun", bevel=0.05)
@@ -197,7 +197,7 @@ def simurgh():
         for x, z in ((0, 0.75), (0.68, -0.05), (-0.68, -0.05), (0.50, -1.30), (-0.50, -1.30)):
             with m.same("nest"):
                 m.lathe([x, 1.03, z], [(0.40, 0), (0.40, 0.05), (0.32, 0.05), (0.32, 0.01)], "gilt", 12)
-                m.lathe([x, 1.045, z], [(0.13, 0), (0.0, 0.012)], "jewel", 8)
+                m.lathe([x, 1.045, z], [(0.13, 0), (0.0, 0.012)], "jewelglow", 8)
     # Wings. Parts 4 and 5 are the one at port, 6 and 7 the other; they bend at the hinge and at the wrist.
     with twins(m, {4: 6, 5: 7}):
         for _ in m.both("wing"):
@@ -209,7 +209,7 @@ def simurgh():
                     for u in (0.55, 1.15, 1.75, 2.35):
                         at = w.at(u, 0.34, 1)
                         m.lathe(at - UP * 0.03, [(0.19, 0), (0.17, 0.06)], "gilt", 9)
-                        m.lathe(at, [(0.12, 0.03), (0.0, 0.10)], "jewel", 8)
+                        m.lathe(at, [(0.12, 0.03), (0.0, 0.10)], "jewelglow", 8)
                 for i in range(7):    # long blades
                     t = (i + 0.5) / 7
                     x = 0.95 + 3.65 * t
@@ -226,7 +226,7 @@ def simurgh():
                 w.slab(0.1, 2.8, 0.03, 0.14, 0.025, "gilt")
                 with m.only(0, 2):
                     m.lathe([4.62, 0.90, 1.75], [(0.30, 0), (0.26, 0.10)], "gilt", 10)
-                    m.lathe([4.62, 0.98, 1.75], [(0.20, 0), (0.0, 0.12)], "jewel", 8)
+                    m.lathe([4.62, 0.98, 1.75], [(0.20, 0), (0.0, 0.12)], "jewelglow", 8)
                 for i in range(8):    # the hand: blades that spread like fingers
                     t = i / 7
                     root = np.array([4.75 + 2.75 * t, 0.74 - 0.05 * t - 0.012 * (i % 2), 1.05 - 0.95 * t])
@@ -243,7 +243,7 @@ def simurgh():
                 for x in (-0.14, 0, 0.14):
                     m.tube([0.60 + x * 0.5, -1.28, -1.2], [0.60 + x * 1.6, -1.34, -1.8], 0.055, "ivory", 5, thin=0.01)
             # Eyes.
-            m.disc(h.at(5.62, 12, 0.02), h.normal(5.62, 12), 0.13, "jewel", 9)
+            m.disc(h.at(5.62, 12, 0.02), h.normal(5.62, 12), 0.13, "jewelglow", 9)
     # The tail: a fan of nine blades, each with an eye of light, and golden ones between.
     for i in range(9):
         v = (i - 4) / 4 * 0.86
@@ -257,7 +257,7 @@ def simurgh():
             m.lathe([0, 0, 0], [(0.31, 0), (0.29, 0.05)], "gilt", 9, cap="gilt")
             m.place()
         with m.only(0, 3), m.same("light of the tail"):
-            m.lathe(eye + UP * 0.05, [(0.20, 0.0), (0.17, 0.04)], "turquoise", 8, cap="jewel")
+            m.lathe(eye + UP * 0.05, [(0.20, 0.0), (0.17, 0.04)], "turquoise", 8, cap="jewelglow")
     for i in range(8):
         v = (i - 3.5) / 4 * 0.86
         way = np.array([np.sin(v), 0.05, -np.cos(v)])
@@ -278,7 +278,7 @@ def solar_ibis():
     b.hoops((-1.2, 1.15), -30, 210, 0.026, 0.16, 0.02)
     with m.only(0, 3):    # what the sun has filled: cells that glow on its back
         for z in (0.75, 0.30, -0.15, -0.60):
-            m.box([0, b.top(z) + 0.01, z], [0.36, 0.10, 0.28], "deckamber", taper=(0.8, 0.8))
+            m.box([0, b.top(z) + 0.01, z], [0.36, 0.10, 0.28], "amberlamp", taper=(0.8, 0.8))
     b.band(1.75, 0.22, 0.04, "gilt")
     neck = Body(m, [(2.1, 0.22, 0.29, 0.29, 0.28), (2.9, 0.42, 0.18, 0.18, 0.18), (3.6, 0.50, 0.17, 0.17, 0.17), (4.1, 0.50, 0.24, 0.22, 0.22), (4.5, 0.44, 0.17, 0.15, 0.16)], 12)
     neck.skin("enamel", z1=2.9)
@@ -378,7 +378,7 @@ def ghost():
         with m.only(0, 3):
             m.solid([[over(1.62, 1.55, 0.02), over(3.05, 1.05, 0.02), over(2.95, 0.55, 0.26), over(1.75, 0.80, 0.26)], [over(1.75, 0.80, 0.26), over(2.95, 0.55, 0.26), over(2.9, -0.5, 0.02), over(1.8, -0.4, 0.02)]], ["black", "stealthdark"])
         with m.only(0, 3):
-            m.face([over(1.72, -1.72, 0.05), over(2.98, -1.72, 0.05), over(3.06, -1.98, 0.05), over(1.64, -1.98, 0.05)], "flame")
+            m.face([over(1.72, -1.72, 0.05), over(2.98, -1.72, 0.05), over(3.06, -1.98, 0.05), over(1.64, -1.98, 0.05)], "flameglow")
             m.sheet([[over(x, z, 0.035) for x in (1.60, 2.35, 3.10)] for z in (-3.0, -2.5, -2.0)], "heated", crease=60, coarse=((0, 2), range(3)))
         # Doors with teeth, painted joints.
         line = lambda points, wide=0.05: seams(m, top, [points], wide)
@@ -420,7 +420,7 @@ def ghost():
             m.face(turned(kink, wing, end, cut), "team")
             m.face(turned(nose, belly, shoulder), "stealthdark")
             m.face(turned(shoulder, belly, notch), "stealthdark")
-            m.face(turned(notch, belly, tail), "flame")
+            m.face(turned(notch, belly, tail), "flameglow")
             m.face(turned(shoulder, notch, end, wing), "stealthdark")
         for lean in (0.36, -0.36):
             w = Wing(m, [([away + lean, 0.12, -4.70], [away + lean, 0.12, -5.62], 0.035), ([away + lean * 2.2, 0.92, -5.50], [away + lean * 2.2, 0.92, -5.98], 0.015)])
@@ -446,10 +446,10 @@ def blizzard():
     a.bubble(m, [(2.35, 0.80, 0.36, 0.22, 0.2), (2.8, 0.76, 0.56, 0.46, 0.2), (3.5, 0.60, 0.50, 0.44, 0.2), (4.1, 0.38, 0.24, 0.22, 0.2)], "amberglass", (2.85, 3.5), (55, 90, 125), 14, 0.05, "iron")
     # The spine: a pipe of frost in brass hoops.
     s = Body(m, [(-4.9, 0.98, 0.16, 0.14, 0.2), (-4.2, 1.08, 0.24, 0.24, 0.2), (1.4, 1.10, 0.26, 0.26, 0.2), (2.1, 1.02, 0.18, 0.16, 0.2)], 12)
-    s.skin("frost", sub=0)
+    s.skin("frostglow", sub=0)
     for z in (-4.2, -2.9, -1.6, -0.3, 1.2):
         s.band(z, 0.20, 0.04, "polished", -10, 190)
-    crystal = lambda at, way, long, r: m.tube(np.asarray(at, float), np.asarray(at, float) + unit(way) * long, r, "frost", 5, False, ends=False, thin=0.012)
+    crystal = lambda at, way, long, r: m.tube(np.asarray(at, float), np.asarray(at, float) + unit(way) * long, r, "frostglow", 5, False, ends=False, thin=0.012)
     for _ in m.both("wing"):
         w = Wing(m, [([0.75, 0.42, 2.35], [0.75, 0.42, -2.15], 0.30), ([4.75, 0.55, 1.45], [4.75, 0.55, -1.85], 0.24), ([6.7, 0.66, 0.15], [6.7, 0.66, -1.80], 0.12), ([7.4, 0.72, -0.70], [7.4, 0.72, -1.80], 0.05)])
         w.skin("bone", 0, 1, low="lowsteel", tip=False)
@@ -467,7 +467,7 @@ def blizzard():
             with m.only(first, last):
                 r = 1.10
                 arc = np.linspace(-np.pi / 2, np.pi / 2, 10 if first == 0 else 6 if first == 2 else 5)
-                m.sheet([[[x + r * np.cos(e) * np.sin(t), 0.30 + r * np.sin(e), z + r * np.cos(e) * np.cos(t)] for t in np.arange(k) * TURN / k] for e in arc], "frost", True, 70, coarse=(range(len(arc)), range(k + 1)))
+                m.sheet([[[x + r * np.cos(e) * np.sin(t), 0.30 + r * np.sin(e), z + r * np.cos(e) * np.cos(t)] for t in np.arange(k) * TURN / k] for e in arc], "frostglow", True, 70, coarse=(range(len(arc)), range(k + 1)))
         for y0 in (0.72, -0.02):
             with m.only(0, 3 if y0 > 0.5 else 2):
                 m.lathe([x, y0, z], [(1.06, 0), (1.34, 0.0), (1.34, 0.16), (1.02, 0.22)], "iron", 20)
@@ -475,7 +475,7 @@ def blizzard():
             for t in np.arange(6) * TURN / 6 + 0.26:    # claws of brass that hold it
                 m.hose([[x + 1.30 * np.sin(t), 0.80, z + 1.30 * np.cos(t)], [x + 1.08 * np.sin(t), 1.12, z + 1.08 * np.cos(t)], [x + 0.62 * np.sin(t), 1.32, z + 0.62 * np.cos(t)]], 0.075, "polished", 5)
             m.lathe([x, 1.36, z], [(0.34, 0), (0.30, 0.10), (0.12, 0.16)], "polished", 10, cap="iron")
-            m.hose([[x - 1.2, 0.86, z - 0.3], [1.35, 1.02, z - 0.5], [0.2, 1.12, z - 0.6]], 0.13, "frost", 6)
+            m.hose([[x - 1.2, 0.86, z - 0.3], [1.35, 1.02, z - 0.5], [0.2, 1.12, z - 0.6]], 0.13, "frostglow", 6)
         # Ice that grows out of the ring over the wing.
         with m.only(0, 2):
             for t, long, r in ((0.4, 0.75, 0.13), (1.0, 0.95, 0.15), (1.9, 0.70, 0.13), (2.6, 1.05, 0.16), (3.5, 0.80, 0.14), (4.3, 0.95, 0.15), (5.2, 0.70, 0.12), (5.9, 0.85, 0.14)):
@@ -488,7 +488,7 @@ def blizzard():
             y = 0.95
             a.nacelle(m, x, y, [(-1.35, 0.36), (-0.6, 0.46), (0.9, 0.48), (1.55, 0.42)], "lowsteel", 14).band(0.2, 0.2, 0.04, "iron")
             a.intake(m, x, y, 1.66, 0.42, "polished", 0.45, 0.4)
-            a.nozzle(m, x, y, -1.95, 0.36, 0.7, 12, "iron", "flame")
+            a.nozzle(m, x, y, -1.95, 0.36, 0.7, 12, "iron", "flameglow")
         t = Wing(m, [([0.15, 0.66, -4.75], [0.15, 0.66, -6.55], 0.13), ([2.6, 0.86, -5.75], [2.6, 0.86, -6.95], 0.07)])
         t.skin("team", low="lowsteel")
         t.rivets([(0.1, 0.18), (0.95, 0.18)], 0.24, 0.035)
@@ -533,7 +533,7 @@ def night_owl():
         with m.baked():
             for t in np.arange(26) * TURN / 26:
                 m.hose([at + w * (0.16 - 0.06 * q) + (np.cos(t) * unit(np.cross(UP, w)) + np.sin(t) * np.cross(w, unit(np.cross(UP, w)))) * (0.78 - 0.34 * q) for q in (0, 0.5, 1)], 0.022, "rust", 5)
-        m.disc(at + w * 0.20, w, 0.36, "deckamber", 16)
+        m.disc(at + w * 0.20, w, 0.36, "amberlamp", 16)
         with m.only(0, 2):
             m.disc(at + w * 0.215, w, 0.17, "black", 14)
             m.disc(at + w * 0.225 + UP * 0.07 + np.array([0.06, 0, 0]), w, 0.045, "coollamp", 6)
@@ -595,7 +595,7 @@ def lammergeier():
         at, way = h.at(4.45, 90 - s * 68), h.normal(4.45, 90 - s * 68)
         with m.only(0, 2):
             m.tube(at - way * 0.05, at + way * 0.04, 0.16, "lacquer", 12)
-            m.disc(at + way * 0.045, way, 0.105, "deckamber", 10)
+            m.disc(at + way * 0.045, way, 0.105, "amberlamp", 10)
             m.disc(at + way * 0.055, way, 0.05, "black", 8)
     with twins(m, {8: 9}):
         for _ in m.both("wing"):
@@ -619,7 +619,7 @@ def lammergeier():
                 m.lathe([x, 0.35, z], [(0.24, 0), (0.36, 0.22), (0.42, 0.75), (0.36, 1.20), (0.22, 1.44)], "shadow", 14)
             with m.only(0, 2):
                 m.lathe([x, 0.80, z], [(0.44, 0), (0.44, 0.14)], "gilt", 14)
-                m.disc([x, 0.34, z], [0, -1, 0], 0.22, "flame", 10)
+                m.disc([x, 0.34, z], [0, -1, 0], 0.22, "flameglow", 10)
                 m.tube([x + 0.30, 0.62, z + 0.32], [x + 0.36, 0.62, z + 0.44], 0.15, "black", 8)
             with part(m, 8):
                 a.blades(m, [x, 1.92, z], UP, 2.75, 5, 0.40, "blade", "amber", 0.10, 0.45, "wing rotor", share=0.90, sweep=0.3)
@@ -667,7 +667,7 @@ def swallow():
         # Engines close to the body, with bright lips.
         a.nacelle(m, 0.74, -0.02, [(-3.0, 0.24), (-2.2, 0.34), (0.4, 0.37), (1.15, 0.31)], "enamel", 14)
         a.intake(m, 0.74, -0.02, 1.25, 0.31, "polished", 0.5, 0.35)
-        a.nozzle(m, 0.62, 0.0, -3.55, 0.26, 0.6, 12, "heated", "blueflame")
+        a.nozzle(m, 0.62, 0.0, -3.55, 0.26, 0.6, 12, "heated", "blueglow")
         # The fork: two long blades that begin as one.
         f = Wing(m, [([0.10, 0.18, -2.5], [0.10, 0.18, -4.0], 0.09), ([0.62, 0.24, -3.5], [0.62, 0.24, -4.6], 0.07), ([1.15, 0.30, -4.9], [1.15, 0.30, -5.55], 0.045), ([1.80, 0.36, -6.55], [1.80, 0.36, -6.75], 0.012)], curved=True)
         f.skin("team", low="team")
@@ -738,7 +738,7 @@ def stork():
         a.nacelle(m, 0.42, 1.36, [(-1.25, 0.16), (-0.8, 0.25), (0.5, 0.26), (0.85, 0.20)], "pale", 12)
         with m.only(0, 2):
             m.disc([0.42, 1.36, 0.86], [0, 0, 1], 0.17, "black", 10)
-            m.disc([0.42, 1.36, -1.26], [0, 0, -1], 0.13, "flame", 8)
+            m.disc([0.42, 1.36, -1.26], [0, 0, -1], 0.13, "flameglow", 8)
     m.lathe([0, 1.18, 0.0], [(0.42, 0), (0.36, 0.30), (0.16, 0.62)], "enamel", 12)
     with part(m, 8):
         a.blades(m, [0, 1.96, 0], UP, 3.9, 5, 0.38, "blade", "amber", 0.09, 0.34, "rotor", share=0.92, droop=0.03)
@@ -758,10 +758,10 @@ def arrow():
     m.loft(rows[1:3], "stealthdark", ends=False, crease=12, coarse=(range(2), range(5)))
     m.loft(rows[:2], "stealthdark", ends=False, crease=12, coarse=(range(2), range(5)))
     m.loft(rows[2:4], "heated", ends=False, crease=12, coarse=(range(2), range(5)))
-    m.loft(rows[3:], "flame", ends=False, crease=12, coarse=(range(2), range(5)))
+    m.loft(rows[3:], "flameglow", ends=False, crease=12, coarse=(range(2), range(5)))
     with m.only(0, 2):    # its glowing edges
         for s in (1, -1):
-            m.hose([[s * 1.03, -0.02, 4.75], [s * 0.63, -0.02, 6.4], [s * 0.21, -0.02, 8.2]], 0.035, "deckamber", 4)
+            m.hose([[s * 1.03, -0.02, 4.75], [s * 0.63, -0.02, 6.4], [s * 0.21, -0.02, 8.2]], 0.035, "amberlamp", 4)
     a.pane(b, 2.2, 4.4, 40, 140, "canopy", (2.9, 3.6), (90,), 0.03, "gun", 0.03)
     b.skin("team", -6.6, 1.6, 72, 108, 0.025)
     b.hoops((1.9, -0.2, -2.4, -4.4), -30, 210, 0.03, 0.18, 0.02)
@@ -774,7 +774,7 @@ def arrow():
         w.skin("team", low="stealthdark")
         for t in (0.25, 0.5, 0.75):
             w.seam([(t, 0.10), (t, 0.96)], 0.04)
-        w.slab(0.02, 0.97, 0.0, 0.05, 0.014, "deckamber")
+        w.slab(0.02, 0.97, 0.0, 0.05, 0.014, "amberlamp")
         f = Wing(m, [([1.35, 0.42, -4.4], [1.35, 0.42, -7.6], 0.08), ([0.98, 1.95, -6.6], [0.98, 1.95, -8.0], 0.03)])
         f.skin("team")
         f.seam([(0.1, 0.66), (0.9, 0.66)], 0.04, (1, -1))
@@ -782,7 +782,7 @@ def arrow():
         e.band(-5.6, 0.16, 0.03, "heated")
         a.intake(m, 1.35, 0.05, -2.30, 0.44, "heated", 0.6)
         a.lathe_z(m, 1.35, 0.05, -2.75, [(0, 0.26), (0.8, 0.14), (1.45, 0.0)], "steel", 12)
-        a.nozzle(m, 1.35, 0.05, -8.02, 0.44, 0.95, 14, "heated", "blueflame", deep=0.3)
+        a.nozzle(m, 1.35, 0.05, -8.02, 0.44, 0.95, 14, "heated", "blueglow", deep=0.3)
     # The one bomb, half sunk in the belly, and the eye of the camera.
     a.bomb(m, 0, -0.42, 2.2, 2.6, 0.26, "gun", "amber")
     a.lamp(m, [0, -0.32, 3.3], [0, -1, 0.2], 0.16, "coilglow")
@@ -830,7 +830,7 @@ def dragon_kite():
         with m.only(0, 2):
             m.tube(b.at(1.05, 48, -0.05), b.at(1.05, 48, 0.10), 0.27, "gilt", 12)
         at, way = b.at(1.05, 48, 0.11), b.normal(1.05, 48)
-        m.disc(at, way, 0.21, "deckamber", 12)
+        m.disc(at, way, 0.21, "amberlamp", 12)
         with m.only(0, 2):
             m.box(at + way * 0.01, [0.06, 0.25, 0.12], "black", bottom=True)
         # The brow burns backward.
@@ -884,7 +884,7 @@ def dragon_link():
             m.tube([0.98, -0.20, 0.3], [0.98, -0.20, 1.75], 0.085, "iron", 7)
             m.tube([0.98, -0.20, 1.05], [0.98, -0.20, 1.25], 0.13, "gilt", 8)
         b.port(-0.45, 12, 0.15, "warmlamp", "gilt")
-    m.disc([0, 0, -1.965], [0, 0, -1], 0.36, "flame", 12)
+    m.disc([0, 0, -1.965], [0, 0, -1], 0.36, "flameglow", 12)
     a.tips(m, 2.60, 0.16, -0.95, 0.09, 0.24)
     return m
 
@@ -907,7 +907,7 @@ def night_crane():
         a.lathe_z(m, 0, 0, 2.5, [(0, 0.24), (0.30, 0.20), (0.36, 0.10)], "iron", 10)
         for s in (1, -1):
             m.hose([[s * 0.62, -0.35, 2.1], [s * 0.72, -0.42, 1.5], [s * 0.72, -0.44, 0.6]], 0.075, "heated", 6)
-            m.disc([s * 0.72, -0.44, 0.59], [0, 0, -1], 0.065, "flame", 6)
+            m.disc([s * 0.72, -0.44, 0.59], [0, 0, -1], 0.065, "flameglow", 6)
     with part(m, 3):
         a.blades(m, [0, 0, 2.98], [0, 0, 1], 1.35, 2, 0.32, "wood", "amber", 0.08, 0.75, "propeller", way=-1, share=0.84)
         a.lathe_z(m, 0, 0, 2.88, [(0, 0.14), (0.14, 0.12), (0.24, 0.0)], "polished", 8)
@@ -917,7 +917,7 @@ def night_crane():
             m.lathe([0, 0.56, z], [(0.36, 0), (0.36, 0.10), (0.28, 0.12), (0.26, 0.0)], "sack", 12, cap="black")
             m.solid([[(-0.24, 0.62, z + 0.38), (0.24, 0.62, z + 0.38), (0.18, 0.92, z + 0.28), (-0.18, 0.92, z + 0.28)]], "smokeglass")
             m.solid([[(-0.24, 0.62, z + 0.35), (0.24, 0.62, z + 0.35), (0.18, 0.92, z + 0.25), (-0.18, 0.92, z + 0.25)][::-1]], "smokeglass")
-            m.box([0, 0.66, z + 0.27], [0.34, 0.07, 0.05], "deckamber")
+            m.box([0, 0.66, z + 0.27], [0.34, 0.07, 0.05], "amberlamp")
             m.tube([0, 0.60, z - 0.04], [0, 0.86, z - 0.04], 0.13, "wood", 8)
     # The upper wing in one piece, the lower one shorter.
     mid = Wing(m, [([-0.62, 1.56, 1.75], [-0.62, 1.56, 0.05], 0.10), ([0.62, 1.56, 1.75], [0.62, 1.56, 0.05], 0.10)])
@@ -968,7 +968,7 @@ def wren():
     b.skin("team", 0.95, 1.7, out=0.012, sub=0)
     a.bubble(m, [(-0.30, 0.32, 0.12, 0.06, 0.1), (0.15, 0.30, 0.22, 0.24, 0.1), (0.65, 0.20, 0.20, 0.20, 0.1), (1.15, 0.10, 0.05, 0.04, 0.05)], "canopy", (0.2,), (90,), 12, 0.02, rim=False)
     b.hoops((-0.9, 0.85), -20, 200, 0.02)
-    a.nozzle(m, 0, 0.05, -2.10, 0.16, 0.34, 10, "heated", "blueflame")
+    a.nozzle(m, 0, 0.05, -2.10, 0.16, 0.34, 10, "heated", "blueglow")
     for _ in m.both("wing"):
         w = Wing(m, [([0.24, 0.04, -0.25], [0.24, 0.04, -1.45], 0.07), ([1.05, 0.05, 0.25], [1.05, 0.05, -0.55], 0.045), ([1.52, 0.06, 0.62], [1.52, 0.06, 0.12], 0.02)])
         w.skin("team", few=True, low="enamel")
@@ -996,17 +996,17 @@ def fledgling():
     b.band(0.36, 0.06, 0.018, "gilt")
     a.lathe_z(m, 0, 0.10, 0.78, [(0, 0.075), (0.28, 0.0)], "ivory", 7)
     with m.only(0, 3):
-        m.lathe([0, b.top(0.05) - 0.02, 0.05], [(0.10, 0), (0.0, 0.07)], "jewel", 7)
+        m.lathe([0, b.top(0.05) - 0.02, 0.05], [(0.10, 0), (0.0, 0.07)], "jewelglow", 7)
     for i in range(3):    # a small crown
         with m.only(0, 2):
             m.tube([0, 0.26, 0.62], [(i - 1) * 0.10, 0.46, 0.38], 0.022, "gilt", 4)
-            m.lathe([(i - 1) * 0.10, 0.44, 0.38], [(0.0, 0), (0.035, 0.03), (0.0, 0.09)], "jewel", 5)
+            m.lathe([(i - 1) * 0.10, 0.44, 0.38], [(0.0, 0), (0.035, 0.03), (0.0, 0.09)], "jewelglow", 5)
     for i in range(5):
         v = (i - 2) * 0.30
         a.feather(m, [0, 0.06 + 0.006 * (i % 2), -0.55], [0.72 * np.sin(v), 0.06, -0.55 - 0.72 * np.cos(v)], 0.20, paint="team", thick=0.02, edge="gilt")
     with twins(m, {4: 6, 5: 7}):
         for _ in m.both("wing"):
-            m.disc(b.at(0.68, 18, 0.01), b.normal(0.68, 18), 0.045, "jewel", 7)
+            m.disc(b.at(0.68, 18, 0.01), b.normal(0.68, 18), 0.045, "jewelglow", 7)
             with part(m, 4):
                 w = Wing(m, [([0.14, 0.10, 0.42], [0.14, 0.10, 0.04], 0.05), ([0.75, 0.16, 0.50], [0.75, 0.16, 0.16], 0.035)])
                 w.skin("polished", few=True, tip=False)

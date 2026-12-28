@@ -35,7 +35,7 @@ def cloudbreaker():
     with m.only(0, 2):
         m.box([0, 1.45, 0.6], [0.62, 0.20, 2.0], "gun", bevel=0.05, taper=(0.8, 0.9))
         for z in (0.0, 0.6, 1.2):
-            m.box([0, 1.57, z], [0.36, 0.06, 0.34], "deckamber")
+            m.box([0, 1.57, z], [0.36, 0.06, 0.34], "amberlamp")
 
     # The broadside: a gallery that stands far out, its roof in the colour of the side, drums of shells on it, and the guns.
     m.slab([(1.0, 3.0), (2.35, 2.55), (2.35, -4.35), (0.9, -5.0)], -0.90, 0.34, "gun", bottom=True, bevel=0.05)
@@ -530,7 +530,7 @@ def boar():
             # Engines like clenched muscles.
             a.nacelle(m, 0.86, 1.24, [(-2.3, 0.30), (-1.6, 0.46), (-0.2, 0.48), (0.25, 0.42)], "lowsteel", 14)
             a.intake(m, 0.86, 1.24, 0.34, 0.42, "polished", 0.4, 0.4)
-            a.nozzle(m, 0.86, 1.24, -2.75, 0.32, 0.6, 10, "iron", "flame")
+            a.nozzle(m, 0.86, 1.24, -2.75, 0.32, 0.6, 10, "iron", "flameglow")
             with m.only(0, 2):
                 m.box([1.38, -1.05, -1.4], [0.24, 0.6, 0.5], "iron", bevel=0.05)
                 a.wheel(m, 1.56, -1.36, -1.4, 0.50, 0.44)
@@ -610,7 +610,7 @@ def storm_glider():
         for t in (0.7, 2.44, 3.84, 5.58):    # struts that hold it
             m.tube([0.95 * np.sin(t), 0.45, -0.7 + 0.95 * np.cos(t)], [0.30 * np.sin(t), 1.52, -0.7 + 0.30 * np.cos(t)], 0.045, "iron", 5)
     with m.only(0, 2):
-        a.nozzle(m, 0, 0.16, -3.75, 0.22, 0.5, 10, "iron", "blueflame")
+        a.nozzle(m, 0, 0.16, -3.75, 0.22, 0.5, 10, "iron", "blueglow")
     a.tips(m, 5.30, 0.84, -2.6, 0.12, 0.36)
     return m
 
@@ -654,7 +654,7 @@ def comet():
     s.skin("team", a0=-10, a1=190, ends="iron")
     s.hoops((0.3, -1.6, -3.2), 0, 180, 0.04, 0.2, 0.035)
     # The furnace door at the back.
-    a.nozzle(m, 0, y, -6.02, 0.92, 1.15, 16, "iron", "flame", deep=0.35)
+    a.nozzle(m, 0, y, -6.02, 0.92, 1.15, 16, "iron", "flameglow", deep=0.35)
     with m.only(0, 2):
         for t in np.arange(8) * TURN / 8 + 0.2:    # pipes of fuel
             m.hose([[1.10 * np.cos(t), y + 1.08 * np.sin(t), -4.3], [1.12 * np.cos(t), y + 1.10 * np.sin(t), -4.9], [0.98 * np.cos(t), y + 0.96 * np.sin(t), -5.3]], 0.055, "polished", 5)
