@@ -132,6 +132,7 @@ public sealed partial class CoastSign : Control
     public static void Chart(CanvasItem on, Rect2 box, double? clock)
     {
         on.DrawRect(box, new Color("0b2a40"));
+        if (Math.Min(box.Size.X, box.Size.Y) < 6) return; // a tile that has no size yet: the lines would never end
         float room = Math.Min(box.Size.X, box.Size.Y), side = room / 6;
         Vector2 middle = box.GetCenter();
         var thin = new Color(0.55f, 0.78f, 0.90f, 0.10f);

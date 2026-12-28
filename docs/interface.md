@@ -31,7 +31,7 @@ How the menus and the battle screen hang together, what was decided for it, and 
 - **The kind of match** stands in the head: with bases, king of the harbour, survival, vents only. It was in two places before.
 - **You:** the unit that only this country has, the commander, colour, country, what it is good and bad at.
 - **The map** is as large as there is room. A click on a number takes that place, a second click gives it back to chance. The names of the countries stand at their places.
-- **Own coast** stands beside it: what the player has drawn himself, [own-coast.md](own-coast.md). ALL and DRAW lie on the picture of the map, and only while such a coast is chosen.
+- **Own coast** stands beside it: what the player has drawn himself, [own-coast.md](own-coast.md). COASTS and DRAW lie on the picture of the map, and only while such a coast is chosen.
 - **New coast** is the first of the maps: [new-coast.md](new-coast.md). Its number and the key for another one stand in the line of its name, and only there. While it is drawn a line goes over an empty chart, without a word, and everything else can be chosen meanwhile.
 - **Who plays:** one level for all, the usual matches, and a row for each computer: country, level, colour, place, team, and a cross to take it out. With one computer the row has no level and no team, because the row above says it. "One more" adds one.
 - **Below** the faces of the commanders one will meet. A single enemy left to chance is one of five.

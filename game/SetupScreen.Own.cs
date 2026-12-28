@@ -28,7 +28,7 @@ public sealed partial class SetupScreen
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         _map.AddChild(row);
         _ownKeys = row;
-        Menu.Key(row, T("All", "coasts"), OpenOwn, 0, 44, size: 19, icon: "folder").Name = "OwnAll"; // no text
+        Menu.Key(row, T("Coasts"), OpenOwn, 0, 44, size: 19, icon: "folder").Name = "OwnAll"; // no text
         Menu.Key(row, T("Draw"), () => Draw_?.Invoke(MatchChoice.Map), 0, 44, size: 19, icon: "pen").Name = "OwnDraw"; // no text
         row.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 8);
         row.GrowHorizontal = GrowDirection.Begin;

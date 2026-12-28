@@ -10,7 +10,7 @@ The player draws with a thick brush, and the game makes a real coast out of it, 
 
 ## What the player sees
 
-**Own coast** is a map in the set-up, beside New coast. The first press opens the drawing page. Later it takes the coast that was chosen last; ALL shows all of them, DRAW opens this one.
+**Own coast** is a map in the set-up, beside New coast. The first press opens the drawing page. Later it takes the coast that was chosen last; COASTS shows all of them, DRAW opens this one.
 
 | On the page | What it does |
 | --- | --- |
@@ -73,7 +73,7 @@ In the game: `OwnScreen.cs` and `OwnScreen.New.cs` (the page), `OwnPaper.cs` (ha
 - **At most 400 strokes, and a code of 6000 letters.** Strokes that are covered completely go when the paper is full, and when a code is copied if the land stays the same. What nobody could read again is not taken: "The paper is full".
 - **Each paper has steps of its own.** Going back never leads into the coast that lay there before; that one is on the shelf.
 - **Vents and salvage that were moved belong to that number of starts.** With another number the game lays them anew.
-- **ALL shows the newest 400.** Older files stay on the disk.
+- **COASTS shows the newest 400.** Older files stay on the disk.
 - **The harbours were round pools at first and looked punched out.** Now each has arms and a creek of its own. Rocks and woods lose the round edge of the brush, and rock stands in the sea as a cliff.
 
 ## Measured
@@ -85,6 +85,7 @@ On four processors, without a graphics card, December 28, 2026. The times were t
 - **The code** of ten strokes has 125 letters, those of the twenty drawings 21 to 125, a big map without strokes about 55. After Repair they had up to 183. Drawn long it grows: made-up strokes of 100 to 600 m gave 555 letters for 50, 1067 for 100, 2078 for 200 and 4085 for 400 (`own long`). Some messages take no more than 2000. The length is shown when the code is copied, and it is golden above that.
 - **Repair** put 5 of the 7 drawings with faults right, in 4 to 26 seconds.
 - **The page** needs 1.4 ms for a picture, and 1.8 while the land is made; one in a hundred then takes 50 ms, the longest 110. This is the work of the processor alone, without a graphics card. While the hand draws, the maker rests. The longest picture during six strokes was 6 ms.
+- **The paper** asks at most 50 times for a point of a picture, and the budget test keeps it there. It was over 100 at first.
 - **To leave processors free for the page** was tried and is gone: the land took nearly twice as long, and the longest pictures were as long as before.
 - **Memory:** a coast of 1600 m needs 190 MB with its picture. A test sees that the page gives every one of them back.
 
