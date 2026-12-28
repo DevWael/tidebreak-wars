@@ -1,0 +1,99 @@
+using System.Diagnostics;
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=breaking: every model falls apart, nothing hangs in the air, and there is never more of it than there is room for.
+public partial class SelfTest
+{
+    private async Task CheckBreaking()
+    {
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed));
+        HideWorld(battle);
+        await Frames(6);
+        World world = battle.Match.World;
+        int home = world.Map.Home(0, Mover.Land);
+
+        // Each model: cut, and once broken in each way that it can break.
+        var wrong = new List<string>();
+        var clock = new Stopwatch();
+        double cut = 0, slowest = 0, fall = 0, slowestFall = 0;
+        int models = 0, most = 0, done = 0;
+        foreach (UnitType type in Enumerable.Range(0, world.Types.Count).Select(t => world.Types[t]).DistinctBy(t => t.Model))
+        {
+            if (battle.SkinToBreak(type) is not { } skin) continue;
+            CutModel.Raw raw = CutModel.Read(skin.Levels, skin.Triangles);
+            models++;
+            clock.Restart();
+            CutModel model = await Task.Run(() => new CutModel(raw, skin.Manner));
+            (cut, slowest, most) = (cut + clock.Elapsed.TotalMilliseconds, Math.Max(slowest, clock.Elapsed.TotalMilliseconds), Math.Max(most, model.Triangles));
+            if (model.Pieces.Length is < 2 or > CutModel.Most) wrong.Add($"{type.Model} has {model.Pieces.Length} pieces");
+            if (model.Triangles > 16_000) wrong.Add($"{type.Model} has {model.Triangles} triangles in pieces");
+            Ruin[] ways = type.Mover switch { Mover.Fixed => [Ruin.Fold, Ruin.Topple, Ruin.Burst, Ruin.Wound], Mover.Ship => [Ruin.Ship], Mover.Air => [Ruin.Crash, Ruin.Fold], _ => [Ruin.Vehicle] };
+            for (int n = 0; n < ways.Length * 2; n++)
+            {
+                Ruin how = ways[n % ways.Length];
+                float level = how == Ruin.Ship ? n * 9 : -20;
+                var stands = new Transform3D(new Basis(Vector3.Up, n * 1.3f), new Vector3(100, how == Ruin.Crash ? 14 : how == Ruin.Ship ? level : 0, 100));
+                clock.Restart();
+                var way = new Collapse(model, new Collapse.Scene(how, stands, default, (_, at) => at, (_, _) => 0, level, new Vector3(80, 0, 90), n * 77 + models, how == Ruin.Crash ? new Vector3(12, 0, 9) : default, Harm: 1 + n / ways.Length, End: (n + models) % 3));
+                byte[] picture = way.ToPicture();
+                (fall, slowestFall, done) = (fall + clock.Elapsed.TotalMilliseconds, Math.Max(slowestFall, clock.Elapsed.TotalMilliseconds), done + 1);
+                foreach (Half value in System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(picture)) if (!Half.IsFinite(value)) { wrong.Add($"{type.Model} breaks into nothing ({how})"); break; }
+                // Everything that has come off lies on the ground at the end.
+                if (how is Ruin.Fold or Ruin.Topple or Ruin.Burst or Ruin.Crash)
+                    for (int p = 0; p < model.Pieces.Length; p++)
+                        if (way.PlaceOf(p, 99) is var at && (at.Y > model.Pieces[p].Half.Length() + 2.6f || at.Y < -model.Pieces[p].Half.Length() - 1)) { wrong.Add($"a piece of {type.Model} ends {at.Y:F1} m high ({how})"); break; }
+            }
+        }
+        GD.Print($"     {models} models cut in {cut / models:F1} ms each, the slowest in {slowest:F0}, up to {most} triangles; {done} falls worked out in {fall / done:F1} ms each, the slowest in {slowestFall:F0}");
+        Check("every model breaks into pieces that come to rest", models > 60 && wrong.Count == 0, string.Join("; ", wrong.Take(8)));
+
+        // Ruins find these names in the paint of what is whole: see Breakage.Broke.
+        string Code(string name) => battle.SkinShader(world.Types[world.Types.Find(name)]);
+        Check("the paint of ruins knows the paint of units and buildings", Code("halberd").Contains("varying flat float burnt;") && new[] { "burnt", "hurt", "unlit" }.All(w => Code("barracks").Contains($"varying flat float {w};")));
+
+        // A building that is hit loses pieces, and is whole again when it was repaired.
+        battle.Paused = true;
+        await Frames(3);
+        int house = world.Add(world.Types.Find("barracks"), 0, home + 14 * Map.Width);
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > house && battle.Now.Alive[house] && battle.ReadyToBreak(world.TypeOf(house)), 400);
+        world.Health[house] = world.TypeOf(house).Health * 38;
+        await Until(() => battle.Breaking.All.Any(b => b.Lives && battle.Breaking.Shows(b)) && battle.Buildings.InPieces.Contains(house), 300);
+        Check("a badly hit building stands with holes", battle.Buildings.InPieces.Contains(house));
+        world.Health[house] = world.TypeOf(house).Health * 100;
+        await Until(() => !battle.Buildings.InPieces.Contains(house), 200);
+        Check("a repaired one is whole again", !battle.Buildings.InPieces.Contains(house) && battle.Breaking.All.All(b => !b.Lives));
+        battle.Wreck(house);
+        await Until(() => battle.Breaking.All.Any(b => battle.Breaking.Shows(b)), 200);
+        Check("a lost one lies in pieces", battle.Breaking.All.Count(b => battle.Breaking.Shows(b)) == 1);
+
+        // It stands still with the match.
+        battle.Paused = true;
+        await Frames(4);
+        double now = battle.MatchClock;
+        await Frames(20);
+        Check("ruins stand still in a pause", battle.MatchClock == now && battle.Breaking.All.Count > 0);
+
+        // Hundreds are lost in one moment: there is never more than there is room for, and the picture does not wait.
+        string[] kinds = ["halberd", "bulwark", "mule", "panther", "gun-truck", "thunderhead"];
+        int[] lost = [.. Enumerable.Range(0, 240).Select(n => world.Add(world.Types.Find(kinds[n % kinds.Length]), 0, home + (6 + n / 20 * 2) * Map.Width + n % 20 * 2 - 20))];
+        battle.Paused = false;
+        await Until(() => battle.Now.Count > lost[^1] && kinds.All(k => battle.ReadyToBreak(world.Types[world.Types.Find(k)])), 600);
+        int before = battle.GetChildren().Count;
+        foreach (int unit in lost) battle.Wreck(unit);
+        double worst = 0;
+        int all = 0;
+        for (int n = 0; n < 40; n++)
+        {
+            await Frames(1);
+            all = Math.Max(all, battle.Breaking.All.Count);
+            worst = Math.Max(worst, battle.BreakingCost);
+        }
+        GD.Print($"     240 tanks lost at once: {all} of them in pieces, at most {worst:F1} ms of a picture for that");
+        Check("there is a limit for what lies in pieces", all is > 10 and <= Breakage.Slots && battle.GetChildren().Count == before, $"{all}");
+        Check("many losses at once hold up no picture", worst < 60, $"{worst:F1} ms");
+    }
+}

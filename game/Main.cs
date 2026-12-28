@@ -60,6 +60,7 @@ public partial class Main : Node
         if (views != null) AddChild(new Views(this, views, arguments.First(a => a.StartsWith("--at="))[5..]));
         else if (pictures != null) AddChild(new Pictures(this, pictures));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--parade=")) is { } parade) AddChild(new Parade(parade[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--showcase=")) is { } showcase) AddChild(new Showcase(this, showcase[11..]));
@@ -161,10 +162,10 @@ public partial class Main : Node
         {
             BotLevel? friend = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--friend="))?[9..] is { } ally ? Enum.Parse<BotLevel>(ally, true) : null;
             MatchSetup survive = MatchSetup.Survive(seed, WantedMap ?? MatchChoice.FirstMap, level, demo ? BotLevel.Medium : null, friend);
-            return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers") }, open);
+            return StartMatch((friend == null ? survive.With("france", "russia") : survive.With("france", "usa", "russia")) with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Slow, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants") }, open);
         }
         BotLevel? blue = demo ? BotLevel.Medium : null;
-        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") }, open);
+        return StartMatch((bases ? MatchSetup.Bases(seed, blue, level) : MatchSetup.Duel(seed, blue, level)) with { Map = WantedMap ?? Map.WaddenSea, Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") }, open);
     }
 
     /// <summary>
@@ -199,7 +200,7 @@ public partial class Main : Node
         setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         if (arguments.FirstOrDefault(a => a.StartsWith("--colours="))?[10..].Split(',') is { } colours)
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Colour = n < colours.Length && int.TryParse(colours[n], out int colour) ? colour : null })] };
-        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
+        return setup with { Sea = MatchChoice.SeaOption ?? SeaSpeed.Normal, Landmarks = OS.GetCmdlineUserArgs().Contains("--places"), Boons = OS.GetCmdlineUserArgs().Contains("--powers"), Giants = OS.GetCmdlineUserArgs().Contains("--giants"), Harbour = OS.GetCmdlineUserArgs().Contains("--harbour") };
     }
 
     private static ulong NewSeed() => SelfTest.Started ? SelfTest.Seed : (ulong)Time.GetUnixTimeFromSystem();

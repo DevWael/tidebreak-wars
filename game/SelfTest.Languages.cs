@@ -406,13 +406,20 @@ public partial class SelfTest
             await Frames(1);
             wrong.AddRange(Outside().Select(w => $"{what}: {w}"));
         }
-        Campaign.Pretend([.. MissionPlan.All.Select(m => (m.Id, BotLevel.Medium, 900))]);
+        Campaign.Pretend([.. MissionPlan.All.Select(m => (m.Id, BotLevel.Admiral, 900))]);
         foreach (MissionPlan plan in MissionPlan.All)
         {
             Video.Set(Setting.InterfaceSize, 4);
             main.ShowMissions(plan.Id);
             await Read($"the page of {plan.Id}");
             if (!Fits()) wrong.Add($"the page of {plan.Id} does not fit");
+            // The title of a mission and its best time stand on one key.
+            foreach (Button key in Find<Button>(main).Where(b => b.IsVisibleInTree() && MissionPlan.All.Any(m => b.Text.EndsWith("   " + T(m.Title)))))
+            {
+                if (key.GetChildren().OfType<Label>().FirstOrDefault() is not { } best) { wrong.Add($"no time beside '{key.Text}'"); continue; }
+                float needs = Look.Wide(key.Text, key.GetThemeFontSize("font_size"), Look.Strong) + Look.Wide(best.Text, best.GetThemeFontSize("font_size"), Look.Strong) + 32 + 6;
+                if (needs > key.Size.X) wrong.Add($"'{key.Text}' runs into '{best.Text}': needs {needs:F0} and has {key.Size.X:F0}");
+            }
             Shoot($"{tongue.Id}-page-{plan.Id}");
         }
         Video.Set(Setting.InterfaceSize, 2);
