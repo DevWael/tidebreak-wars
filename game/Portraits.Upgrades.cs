@@ -11,8 +11,8 @@ public partial class Portraits
         ["arc-rounds"] = ("halberd", 3.7f, 0.62f, 0.42f), ["shield-packs"] = ("riflemen", 3.75f, 0.86f, 0.22f), ["water-jets"] = ("skiff-lancer", 3.6f, 0.75f, 0.42f),
         ["fire-shells"] = ("bulwark", 3.7f, 0.58f, 0.42f), ["blast-plates"] = ("bulwark", 0.62f, 0.72f, 0.42f), ["swim-vests"] = ("conscripts", 0.4f, 0.86f, 0.20f),
         ["sky-flares"] = ("kestrel", 3.7f, 0.70f, 0.62f), ["marker-shells"] = ("cuirassier", 3.7f, 0.60f, 0.46f), ["repair-arms"] = ("panther", 3.8f, 0.66f, 0.36f), ["salt-shells"] = ("indus", 3.7f, 0.60f, 0.46f),
-        ["dust-wheels"] = ("steppe-raider", 3.7f, 0.78f, 0.40f), ["shock-shells"] = ("bulwark", 3.7f, 0.60f, 0.42f), ["spare-parts"] = ("gun-truck", 3.7f, 0.60f, 0.42f), ["sun-dishes"] = ("halberd", 3.7f, 0.72f, 0.36f),
-        ["leaf-nets"] = ("bulwark", 0.62f, 0.80f, 0.46f), ["wing-drones"] = ("bulwark", 0.5f, 0.62f, 0.30f),
+        ["dust-wheels"] = ("steppe-raider", 3.7f, 0.78f, 0.40f), ["shock-shells"] = ("bulwark", 3.7f, 0.60f, 0.42f), ["spare-parts"] = ("gun-truck", 3.7f, 0.60f, 0.42f), ["sun-dishes"] = ("halberd", 0.85f, 0.70f, 0.34f),
+        ["leaf-nets"] = ("bulwark", 0.62f, 0.80f, 0.46f), ["wing-drones"] = ("bulwark", 0.5f, 0.80f, 0.36f),
     };
 
     /// <summary>The pictures of the upgrades: their parts from near, on a unit that has them.</summary>
