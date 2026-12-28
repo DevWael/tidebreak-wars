@@ -56,9 +56,9 @@ internal sealed class Plan
         Dice d = Dice.Part(1);
         Inward = Story is Story.Estuary or Story.Lagoon or Story.Bay;
         Land = Inward ? 1 : -1;
-        R = (places, Inward) switch { (8, false) => 632, (6, false) => 500, (_, false) => 380, (8, true) => 640, (6, true) => 520, _ => 418 };
+        R = (places, Inward) switch { (8, false) => 632, (6, false) => 500, (_, false) => 380, (8, true) => 640, (6, true) => 510, _ => 396 };
         Road = R + Land * (places == 4 && !Inward ? 122 : 132);
-        Inner = Inward ? R - (places == 8 ? 232 : places == 6 ? 218 : 204) : places == 8 ? 268 : places == 6 ? 212 : 158;
+        Inner = Inward ? R - (places == 8 ? 232 : places == 6 ? 216 : 196) : (places == 8 ? 268 : places == 6 ? 212 : 158) + (Story == Story.Fjords ? places * 3 : 0);
         float step = Turn / places;
         Quarters = d.Of(4);
         float begin = Quarters * Pi / 2 - step / 2;
