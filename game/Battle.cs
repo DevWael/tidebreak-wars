@@ -93,7 +93,7 @@ public partial class Battle : Node3D
         (_upgrades, _domes, _vehicles) = LoadClock.Of("upgrades, domes and vehicles", () => (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land)));
         _units = LoadClock.Of("models of units", () => new UnitModels(land: land, post: Look.Post));
         _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land: land));
-        (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land), new MissileModels(land), new Pontoons(land)));
+        (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land) { Ground = Map }, new MissileModels(land), new Pontoons(land)));
         _effects.Felt = _units.Feel;
         _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
@@ -114,6 +114,7 @@ public partial class Battle : Node3D
         AddChild(_weather = new WeatherView(_terrain, Match.World.Sky));
         SetUpNight(NightView.For(_terrain, Match.World.Day));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
+        SetUpLife();
         _sounds = LoadClock.Of("sounds", () => new Sounds());
         _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);
         AddChild(_sounds);
@@ -304,6 +305,7 @@ public partial class Battle : Node3D
         Fog?.Read(Now);
         foreach (Event happened in Now.Events) React(happened);
         HearVolleys();
+        ForgetLanded();
         StrikeHammers();
         Discover();
         LeaveTrails();

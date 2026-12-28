@@ -16,10 +16,11 @@ public partial class Scenery : Node3D
     private readonly Landscape _land;
     private readonly Random _random = new(1961);
     private readonly Dictionary<(string Name, bool Small, int X, int Z), List<(Transform3D Where, float Shade)>> _placed = [];
-    public Scenery(Landscape land)
+    /// <param name="lives">The people of the land are there, and with them the sheep walk: see LifeView.</param>
+    public Scenery(Landscape land, bool lives)
     {
         _land = land;
-        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Flora.IsPlant(thing.Name)) Put(thing); // boats float: see BridgeView
+        foreach (Landscape.Thing thing in land.Things) if (!BridgeView.Floats(thing) && !Flora.IsPlant(thing.Name) && !(lives && thing.Name == "sheep")) Put(thing); // boats float: see BridgeView
         Build();
     }
 
