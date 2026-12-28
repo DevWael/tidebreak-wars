@@ -50,8 +50,11 @@ public partial class Battle
         float all = Math.Max(1, shot.Land - shot.Start), part = Math.Clamp((tick - shot.Start) / all, 0, 1);
         if (!_flying.TryGetValue((shot.Gun, shot.Start, shot.From.X, shot.From.Z), out Flying? flying))
         {
-            // In the air already when the picture began: after loading, or after a jump in a replay.
-            flying = new Flying { Muzzle = shot.From + Vector3.Up * 2, Dress = DressOf(ArmyOf(gun)), Seed = GD.Randf() };
+            // In the air already when the picture began: out of the fog, after loading, or after a jump in a replay.
+            int shooter = -1;
+            for (int n = 0; n < Now.Count && shooter < 0; n++) if (Now.Alive[n] && Now.Id[n] == shot.Shooter) shooter = n;
+            float high = shooter >= 0 && Now.Kind[shooter] == Mover.Air ? Math.Max(2, Now.Place[shooter].Y - shot.From.Y) : 2;
+            flying = new Flying { Muzzle = shot.From + Vector3.Up * high, Dress = DressOf(shooter >= 0 ? Match.World.Types[Now.Type[shooter]].Army : ArmyOf(gun)), Seed = GD.Randf() };
             flying.Last = MissileModels.Between(gun, flying.Muzzle, shot.To, part, flying.Seed);
             _flying[(shot.Gun, shot.Start, shot.From.X, shot.From.Z)] = flying;
         }

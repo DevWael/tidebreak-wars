@@ -34,13 +34,13 @@ public partial class Effects
         const float life = 0.62f;
         float speed = reach * 1.6f / (1 - Mathf.Exp(-1.6f * life)), turn = Any(0, 1);
         // A closed front, and behind it single flames.
-        for (int n = 0; n < 60; n++)
+        for (int n = 0; n < 84; n++)
         {
-            Vector3 way = new(Mathf.Sin((n + turn) * Mathf.Tau / 60), Any(0, 0.05f), Mathf.Cos((n + turn) * Mathf.Tau / 60));
-            Add(Kind.Fire, place + way * 3, way * speed * (n % 4 != 0 ? Any(0.80f, 0.88f) : Any(0.4f, 0.6f)), 1.2f, 6.4f, life * Any(0.95f, 1.15f), Colors.White, Any(0, 0.04f));
+            Vector3 way = new(Mathf.Sin((n + turn) * Mathf.Tau / 84), Any(0, n % 5 == 0 ? 0.32f : 0.08f), Mathf.Cos((n + turn) * Mathf.Tau / 84));
+            Add(Kind.Fire, place + way * 3, way * speed * (n % 4 != 0 ? Any(0.80f, 0.88f) : Any(0.4f, 0.6f)), Any(0.8f, 1.5f), Any(5.8f, 8f), life * Any(0.8f, 1.2f), Colors.White, Any(0, 0.04f));
         }
         Add(Kind.Ring, place, Vector3.Zero, 2, reach * 2.2f, 0.5f, new Color(1.9f, 0.62f, 0.12f, 0.2f), more: 0.35f, brake: 1.8f);
-        for (int n = 0; n < 6; n++) Add(Kind.Smoke, place + new Vector3(Mathf.Sin(n * 1.05f), 0.2f, Mathf.Cos(n * 1.05f)) * reach * 0.6f, Vector3.Up * 3 + Around(1), 1.4f, 2, Any(0.8f, 1.4f), Haze with { A = 0.35f }, 0.25f);
+        for (int n = 0, all = Some(14); n < all; n++) Add(Kind.Smoke, place + new Vector3(Mathf.Sin(n * Mathf.Tau / all), 0.1f, Mathf.Cos(n * Mathf.Tau / all)) * reach * Any(0.7f, 0.9f), Vector3.Up * Any(3, 6) + Around(1), 1.2f, 2.2f, Any(0.9f, 1.6f), Soot with { A = 0.6f }, Any(0.25f, 0.4f));
         Add(Kind.Light, place, Vector3.Zero, reach * 0.8f, 0, 0.45f, Warm * 0.5f);
     }
 
