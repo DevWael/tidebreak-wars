@@ -10,6 +10,8 @@ uniform float thick;
 uniform vec3 light;      // what the water around it shines
 uniform vec3 sun_light;
 global uniform sampler2D paper_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+varying float ahead;     // of the eye, in m
 varying float part;
 varying flat float kind;
 varying flat float luck;
@@ -51,6 +53,7 @@ void vertex() {
 	fade *= smoothstep(0.3, 1.2, far);
 	at += INV_VIEW_MATRIX[0].xyz * corner.x + INV_VIEW_MATRIX[1].xyz * corner.y;
 	below = level - at.y;
+	ahead = -(VIEW_MATRIX * vec4(at, 1.0)).z;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
 }
 
@@ -59,6 +62,11 @@ void fragment() {
 	float out_ = length(on), shows = exp(-thick * far) * fade * (kind < 0.5 ? 1.0 : smoothstep(0.0, 0.7, below));
 	vec3 left = exp(-takes * far);
 	if (out_ >= 1.0) discard;
+	if (kind > 0.5) {
+		// Clouds end softly where the ground or a hull stands in them.
+		vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, textureLod(depth_texture, SCREEN_UV, 0.0).r, 1.0);
+		shows *= smoothstep(0.0, 1.1, -behind.z / behind.w - ahead);
+	}
 	if (kind < 0.5) {
 		// A bubble is dark in the middle and bright at its rim, with the sky as a spot on it.
 		float rim = smoothstep(0.45, 0.92, out_) * smoothstep(1.0, 0.90, out_), spot = smoothstep(0.32, 0.05, length(on - vec2(-0.25, -0.40)));

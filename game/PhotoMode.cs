@@ -81,6 +81,9 @@ public sealed partial class PhotoMode : Control
         battle.PhotoLook(PhotoLooks.Cube(LookNow));
     }
 
+    /// <summary>For development pictures.</summary>
+    internal bool Hides { set { _hides = value; Touch(); } }
+
     public override void _Process(double delta)
     {
         float step = (float)Math.Min(delta, 0.1);

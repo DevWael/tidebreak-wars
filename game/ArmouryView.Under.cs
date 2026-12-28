@@ -41,6 +41,9 @@ public sealed partial class ArmouryView
     /// <summary>The boat waits until the camera is down and the sea stands high.</summary>
     private bool HoldsFire => _part == Part.Down && (Eye.Clock - _partSince < 3.4 || SeaMoves);
 
+    /// <summary>In the scene the first hit is the last one.</summary>
+    private void Weaken() { foreach (Tried one in _tried) if (one.Player == 1 && Stands(one) && one.Type.Mover == Mover.Ship) World.Health[one.Unit] = Math.Min(World.Health[one.Unit], 150); }
+
     private void Fires(bool free) { foreach (int unit in Own) Give(0, OrderKind.SetStance, (int)(free || _foe != null ? Stance.Aggressive : Stance.HoldFire), -1, unit); }
 
     private void GoBelow(bool film)
@@ -84,7 +87,7 @@ public sealed partial class ArmouryView
         if (!CanGoBelow) { _part = Part.None; Eye.Pace = 1; return; }
         if (!Directed) return;
         double since = Eye.Clock - _partSince;
-        if (_part == Part.Down && !HoldsFire && !_fires) { Fires(true); _fires = true; }
+        if (_part == Part.Down && !HoldsFire && !_fires) { Fires(true); Weaken(); _fires = true; }
         int own = Own.FirstOrDefault(-1);
         if (own < 0 || since > 16) { TakeOver(); return; }
         switch (_part)

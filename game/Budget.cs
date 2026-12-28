@@ -12,7 +12,7 @@ namespace TidebreakWars.Game;
 public static class Budget
 {
     /// <summary>How often one point may look into a picture at most, with every branch taken. What is not named here may do it 12 times.</summary>
-    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
+    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
     /// <summary>Triangles of the ground of a whole map, and of all plants, rocks and houses in the fullest view from the normal height.</summary>
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
     /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>

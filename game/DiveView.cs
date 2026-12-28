@@ -33,7 +33,7 @@ public sealed partial class DiveView : Node3D
     {
         _reach = reach;
         _terrain = terrain;
-        _water = Of(SeaFloor.ClimateOf(terrain.Land.Id));
+        _water = terrain.Land.Id == "armoury" ? new(new(0.062f, 0.018f, 0.013f), new("05304a"), new("2f93ab"), 0.024f) : Of(SeaFloor.ClimateOf(terrain.Land.Id)); // no text
         Visible = false;
         terrain.Teach(_below);
         terrain.TeachTrails(_below);
