@@ -54,6 +54,7 @@ Tests: `tests/Rules.Tests/StoryTests.cs` and the part `scenes` of the self-test.
 
 - **Slow motion is no rule.** After the last tick nothing is reckoned any more: vehicles roll out, jets fly a circle, and the pieces fall on the clock of the pictures.
 - **A key in the first second of the end does nothing.** It was meant for the battle.
+- **A flag comes down whole, and before its building falls.** When a nuclear weapon has decided the match nobody cheers and no gun fires. Both are the rules of docs/countries.md, Respect.
 - **The word stands in the scene where it stands over the table,** so nothing jumps.
 - **After a film or a moment the field is a still picture.** Its battle is gone by then.
 - **Matches together over the network** cannot wait for a start. There the match has to run under it, or the start be left out. Not decided yet.
