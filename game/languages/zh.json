@@ -4102,7 +4102,9 @@
   "Volcano": "火山",
   "Rockfall": "山崩",
   "Whirlwind": "龙卷风",
-  "Not on this map": "此地图没有"
+  "Not on this map": "此地图没有",
+  "Ghost ship": "幽灵船",
+  "Forest fire": "森林大火"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "电脑代打",

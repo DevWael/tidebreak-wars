@@ -20,6 +20,8 @@ public sealed partial class WildView : Node3D
         public OmniLight3D[] Lights = [];
         public SlideLook? Slide;
         public WhirlLook? Whirl;
+        public ShipLook? Ship;
+        public FireLook? Fire;
         public Vector3 Peak, Wind, Heart;            // Heart: where it is worst now
         public int Felled;
         public float Burnt;
@@ -31,7 +33,7 @@ public sealed partial class WildView : Node3D
     public bool Buries(Vector3 place)
     {
         foreach (Seen seen in _all)
-            if (_last > seen.From && _last < seen.Until && seen.Buried.TryGetValue(_map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), out int when) && _last - seen.From > when / (float)Tide.TicksPerSecond) return true;
+            if (seen.One.Kind != WildKind.Fire && _last > seen.From && _last < seen.Until && seen.Buried.TryGetValue(_map.CellAt((int)(place.X * 1000), (int)(place.Z * 1000)), out int when) && _last - seen.From > when / (float)Tide.TicksPerSecond) return true;
         return false;
     }
 
@@ -88,7 +90,7 @@ public sealed partial class WildView : Node3D
     {
         if (_gone) return;
         float now = tick / Tide.TicksPerSecond;
-        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled, seen.Burnt) = (null, 0, 0); if (seen.Slide is { } slide) slide.Fell = false; } } // a replay went back
+        if (now < _last - 1) { _terrain.Land.Restore(); foreach (Seen seen in _all) { seen.Lava?.QueueFree(); (seen.Lava, seen.Felled, seen.Burnt) = (null, 0, 0); if (seen.Slide is { } slide) slide.Fell = false; if (seen.Ship is { } ship) (ship.Struck, ship.Called, ship.Foamed, ship.Ahead) = (false, -100, 0, default); if (seen.Fire is { } wood) wood.Burnt = -1; } } // a replay went back
         _last = now;
         (Shake, Loud, Gloom, Howl) = (0, 0, 0, 0);
         _puffs.Begin(camera.GlobalPosition);
@@ -101,6 +103,13 @@ public sealed partial class WildView : Node3D
             {
                 if (seen.One.Kind == WildKind.Slide) { if (seen.Lava == null) AddChild(seen.Lava = new LavaModel(seen.One, seen.Plan, _map, _terrain.Land, "slide", 1.4f)); if (seen.Lava.Show(now, level)) Grounded?.Invoke(); DrawSlide(seen, now, level); }
                 else if (seen.One.Kind == WildKind.Whirl) DrawWhirl(seen, now, level);
+                else if (seen.One.Kind == WildKind.Ship) DrawShip(seen, now, level);
+                else if (seen.One.Kind == WildKind.Fire)
+                {
+                    DrawFire(seen, now);
+                    float fell = 0.92f * Mathf.SmoothStep(8, WildPlan.FireRuns, now - seen.From) * Mathf.SmoothStep(seen.Until + 300, seen.Until + 90, now);
+                    if (fell > ash.W && seen.Fire is { } fire) ash = new Vector4(fire.Middle.X, fire.Middle.Z, fire.Wide * 1.15f, fell);
+                }
                 else DrawSand(seen, now, focus);
                 Feel(seen, now, focus);
                 continue;
@@ -142,6 +151,19 @@ public sealed partial class WildView : Node3D
                 float shiver = since < 0 ? 0.12f * before * Mathf.SmoothStep(0.6f, 0.95f, 0.5f + 0.5f * Mathf.Sin(now * (0.5f + 0.5f * before))) : 0.75f * Mathf.SmoothStep(15, 6, since) * Mathf.SmoothStep(0, 1, since);
                 Shake = Math.Max(Shake, shiver * near);
                 Loud = Math.Max(Loud, near * (since < 0 ? 0.35f * before : Mathf.SmoothStep(20, 8, since)));
+                break;
+            case WildKind.Ship:
+                float struck = since - WildPlan.HullSails;
+                Shake = Math.Max(Shake, near * (struck > 0 ? 0.8f * Mathf.Exp(-struck / 1.4f) : since > 0 ? 0.05f : 0));
+                Loud = Math.Max(Loud, near * (struck > 0 ? Mathf.Exp(-struck / 4) : 0.30f * before));
+                Howl = Math.Max(Howl, 0.35f * near * before * over);
+                Gloom = Math.Max(Gloom, 0.5f * near * before * over);
+                break;
+            case WildKind.Fire:
+                float burns = Mathf.SmoothStep(-3, 6, since) * over;
+                Loud = Math.Max(Loud, 0.30f * near * burns);
+                Howl = Math.Max(Howl, 0.45f * near * burns);
+                Gloom = Math.Max(Gloom, 0.45f * near * burns);
                 break;
             case WildKind.Whirl:
                 Shake = Math.Max(Shake, since > 0 ? 0.10f * near * near * over : 0);

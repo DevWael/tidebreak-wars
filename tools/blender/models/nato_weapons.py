@@ -8,7 +8,7 @@ import paints
 from kit import Forge
 from make_models import lattice, noise, smooth
 from nato import big, cut, inset, rim
-from nato_defences import around, at, ball, bar
+from nato_defences import around, at, ball, bar, studs
 from model_parts import ring
 
 PI, UP = np.pi, [0, 1, 0]
@@ -225,17 +225,55 @@ def thunder_gun():
         for z in (-8.9, -5.9):
             with m.same("jar"):
                 m.lathe([s * 7.75, 0.68, z], [(1.28, 0), (1.28, 0.55), (1.05, 0.58), (1.05, 3.0), (1.28, 3.03), (1.28, 3.55), (0.85, 3.95), (0.0, 4.10)], ["enamel", "gun", "deep_light", "gun", "team", "team", "enamel"], 16)
+                with m.only(0, 1):    # an insulator on its head, and straps over the glass
+                    m.lathe([s * 7.75, 4.74, z], [(0.42, 0), (0.24, 0.10), (0.40, 0.22), (0.22, 0.34), (0.34, 0.46), (0.12, 0.66)], ["plaster", "plaster", "plaster", "plaster", "bright_copper"], 10)
+                for t in (0.6, 2.7, 4.8):
+                    with m.only(0, 1):
+                        m.box([s * 7.75 + 1.10 * np.sin(t), 2.47, z + 1.10 * np.cos(t)], [0.16, 2.5, 0.16], "gun")
+                with at(m, s * 7.75, 0, z):
+                    studs(m, 0.98, 1.285, 20, 0.05)
+                    studs(m, 3.98, 1.285, 20, 0.05)
         with m.only(0, 2), m.same(f"cable {s}"):
             m.hose([[s * 6.9, 1.25, -8.6], [s * 5.6, 1.35, -8.9], [s * 4.2, 1.15, -8.6], [s * 3.5, 1.05, -7.2]], 0.42, "copper_skin", 8)
     m.part = 1
     # The carriage: a round floor in the colour of the side, and two broad legs.
     big(m, [0, 1.0, 0], [(6.75, 0), (6.75, 0.75), (6.35, 1.0), (4.2, 1.45), (4.0, 1.9)], ["enamel", "enamel", "team", "enamel"], 36, "lead", (0, 1, 2, 3, 4), (0, 1, 2, 4))
+    with m.baked():
+        for n in around(m, 16, PI / 16):    # plates of the floor and of its wall
+            m.gap([[0, 2.03, 6.25], [0, 2.44, 4.25]], [0, 1, 0.2], 0.07)
+            m.gap([[0, 1.05, 6.76], [0, 1.70, 6.76]], [0, 0, 1], 0.07)
+        studs(m, 2.02, 6.12, 64, 0.055, up=True)
+        studs(m, 2.40, 4.42, 40, 0.055, up=True)
+        studs(m, 1.38, 6.76, 64, 0.055)
+        studs(m, 1.21, 7.65, 72, 0.055, up=True)
+    with at(m, 0, 0, 0, PI), m.only(0, 1):    # steps up to the floor
+        for y, z in ((0.85, 8.30), (1.20, 7.75), (1.55, 7.2)):
+            m.box([1.6, y, z], [1.5, 0.14, 0.55], "gun", bottom=True)
+        m.box([0, 2.62, 3.2], [2.2, 0.9, 1.0], "enamel", bevel=0.06)
+        m.box([0, 3.10, 3.2], [1.9, 0.10, 0.8], "gun", bevel=0.03)
     leg = [(-4.4, 2.0), (-2.6, 4.6), (-1.5, 7.3), (-0.6, 8.3), (0.9, 8.3), (1.9, 7.3), (2.9, 4.6), (4.2, 2.0)]
     for s in (-1, 1):
         a, b = sorted((s * 2.75, s * 4.05))
         low, high = [[a, y, z] for z, y in leg], [[b, y, z] for z, y in leg]
         with m.same(f"leg {s}"):
             m.solid([high, low[::-1]] + [[low[n], low[(n + 1) % 8], high[(n + 1) % 8], high[n]] for n in range(8)], ["team"] * 2 + ["enamel"] * 8, 0.10)
+        # Its side is a plate on ribs: a joint along the edge, bolts, two ribs, a lid; steps climb the back edge.
+        inner = [(z * 0.86, 4.6 + (y - 4.6) * 0.88) for z, y in leg]
+        m.gap([[s * 4.055, y, z] for z, y in inner], [s, 0, 0], 0.075, closed=True)
+        for (za, ya), (zb, yb) in zip(leg, leg[1:] + leg[:1]):
+            f = lambda z, y: [s * 4.05, 4.6 + (y - 4.6) * 0.94, z * 0.93]
+            m.row(f(za, ya), f(zb, yb), [s, 0, 0], 0.42, 0.055)
+        with m.only(0, 1):
+            for z in (-1, 1):
+                bar(m, [[s * 4.12, 2.35, z * 2.75], [s * 4.12, 5.35, z * 1.15]], [0, 0, 1], 0.34, 0.24, "enamel", ends=True)
+            m.box([s * 4.08, 3.35, 0], [0.16, 1.35, 1.5], "gun", bottom=True, bevel=0.03)
+            m.box([s * 4.14, 3.35, 0], [0.14, 1.10, 1.24], "enamel", bottom=True, bevel=0.03)
+            m.box([s * 4.24, 3.35, 0.42], [0.08, 0.30, 0.10], "gun", bottom=True)
+            for t in (0.12, 0.30, 0.48, 0.66, 0.84):
+                y, z = 2.0 + 5.3 * t, -4.4 + 2.9 * t - 0.12
+                m.box([s * 3.4, y, z], [0.95, 0.12, 0.34], "gun", bottom=True)
+        with at(m, s * 4.0, 6.6, 0, s * PI / 2, PI / 2):
+            studs(m, 0.555, 1.12, 14, 0.075, up=True)
         with m.same(f"hub {s}"):
             m.tube([s * 4.0, 6.6, 0], [s * 4.55, 6.6, 0], 1.45, "gun", 18, bevel=0.05)
             m.tube([s * 4.5, 6.6, 0], [s * 4.78, 6.6, 0], 0.80, "deep_light", 14)
@@ -247,6 +285,17 @@ def thunder_gun():
             m.disc([0, -7.21, 0], [0, -1, 0], 1.30, "deep_light", 16)
             big(m, [0, -5.85, 0], [(2.40, 0), (2.52, 1.4), (2.40, 2.85)], "copper_skin", 28, None, (0, 1, 2), (0, 2))
             big(m, [0, -3.02, 0], [(2.35, 0), (2.72, 0.05), (2.72, 0.75), (2.45, 1.3), (2.35, 3.2), (1.9, 4.4)], ["gun", "enamel", "enamel", "enamel", "enamel"], 28, "gun", (0, 1, 2, 3, 4, 5), (1, 2, 4, 5))
+            studs(m, -5.98, 2.70, 36, 0.06)
+            studs(m, -2.62, 2.72, 36, 0.06)
+            studs(m, -0.9, 2.43, 30, 0.05)
+            for n in around(m, 8, PI / 8):
+                m.gap([[0, -6.90, 2.20], [0, -6.30, 2.68]], [0, -0.6, 0.7], 0.07)
+                m.gap([[0, -1.65, 2.46], [0, 0.10, 2.36]], [0, 0, 1], 0.07)
+            with m.only(0, 1):    # clamps over the wire, and handles behind
+                for n in around(m, 4, PI / 4):
+                    m.box([0, -4.42, 2.56], [0.42, 3.0, 0.24], "gun", bottom=True, bevel=0.04)
+                for x in (-1.75, 1.75):
+                    m.hose([[x, -7.0, -0.45], [x * 1.05, -7.42, -0.40], [x * 1.05, -7.42, 0.40], [x, -7.0, 0.45]], 0.075, "gun", 5)
         for z in (-6.0, -3.0):
             with m.only(0, 2):
                 m.box([0, 2.62, z + 0.35], [1.5, 0.34, 1.0], "enamel", bevel=0.05)
@@ -257,6 +306,22 @@ def thunder_gun():
             path = [[s * x, 0, z] for x, z in zip((1.05, 1.95, 2.25, 2.12, 2.12, 2.40), spots)]
             with m.same(f"rail {s}"):
                 bar(m, path, UP, [1.9, 2.5, 2.7, 2.35, 2.3, 2.55], [1.0, 1.15, 1.20, 1.05, 1.05, 1.15], "team", 25, coarse=(0, 1, 2, 3, 5))
+            # Joints across the rail, bolts along both edges, a pipe with the current and its clips on the outside.
+            side = lambda z: float(np.interp(z, spots, (1.05, 1.95, 2.25, 2.12, 2.12, 2.40))) + float(np.interp(z, spots, [0.5, 0.575, 0.60, 0.525, 0.525, 0.575]))
+            tall = lambda z: float(np.interp(z, spots, [0.95, 1.25, 1.35, 1.175, 1.15, 1.275]))
+            for z in (2.4, 5.0, 6.2, 8.7, 10.0, 11.4):
+                m.gap([[s * (side(z) + 0.004), -tall(z), z], [s * (side(z) + 0.004), tall(z), z]], [s, 0, 0], 0.075)
+                m.gap([[s * (side(z) - 1.0), tall(z) + 0.004, z], [s * side(z), tall(z) + 0.004, z]], [0, 1, 0], 0.075)
+            for z in np.arange(2.0, 11.7, 0.36):
+                for y in (-1, 1):
+                    m.bolts([[s * side(z), y * (tall(z) - 0.17), z]], [s, 0, 0], 0.050)
+                m.bolts([[s * (side(z) - 0.16), tall(z), z]], [0, 1, 0], 0.050)
+            with m.only(0, 1):
+                m.hose([[s * (side(z) + 0.13), 0.42, z] for z in (1.6, 3.4, 5.0, 7.4, 9.5, 11.7)], 0.11, "bright_copper", 6)
+                for z in (2.6, 5.6, 9.0, 11.0):
+                    m.box([s * (side(z) + 0.10), 0.42, z], [0.30, 0.40, 0.26], "gun", bottom=True)
+                for z in (4.4, 6.4, 8.4, 10.4):    # fins that cool the rail
+                    m.box([s * (side(z) + 0.04), -0.42, z], [0.16, 0.86, 0.9], "gun", bottom=True)
             # A white keel on the outside, a head of white steel at the end, and light along the inside.
             with m.same(f"head {s}"):
                 m.box([s * 2.33, 0, 12.55], [1.50, 2.95, 1.45], "enamel", bottom=True, bevel=0.10)

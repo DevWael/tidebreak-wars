@@ -4102,7 +4102,9 @@
   "Rockfall": "산사태",
   "Volcano": "화산",
   "Whirlwind": "용오름",
-  "Not on this map": "이 지도에는 없음"
+  "Not on this map": "이 지도에는 없음",
+  "Ghost ship": "유령선",
+  "Forest fire": "산불"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "컴퓨터가 대신 플레이",
