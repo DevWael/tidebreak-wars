@@ -745,6 +745,83 @@ def pike():
     return m
 
 
+def bomb_bay(m):
+    """What hangs under the gondola of the airship, seen from below and from the side: doors for the bombs, ribs, lamps, a gunner behind glass, brackets, a ladder of rope."""
+    y = -9.45
+    for _ in m.both("bay"):
+        # Three pairs of doors, each leaf a plate with a slanted edge, and stripes around them that warn.
+        for n, z in enumerate((-3.02, -0.9, 1.22)):
+            leaf = [[0.05, y, z + 0.98], [0.05, y, z - 0.98], [0.93, y, z - 0.98], [0.93, y, z + 0.98]]
+            with m.only(0, 1), m.same("leaf"):
+                d.plate(m, leaf, thick=0.09, material="forged", bevel=0, slope=0.06)
+            m.outline([[q[0], y - 0.092, q[2]] for q in leaf], 0.17, 0.32, 0.08, 0.06)
+            with m.baked():
+                m.box([0.30, y - 0.10, z], [0.14, 0.05, 0.56], "iron", bottom=True)
+            with m.only(0, 1):
+                for e in (-0.62, 0.62):
+                    with m.same("hinge"):
+                        m.box([0.99, y + 0.02, z + e], [0.16, 0.18, 0.20], "gilt", bottom=True)
+        with m.only(0, 1):
+            m.face([[1.03, -9.056, -4.62], [1.21, -9.056, -4.62], [1.21, -9.056, 2.82], [1.03, -9.056, 2.82]], "caution")
+            m.face([[1.257, -8.98, 2.86], [1.257, -8.98, -4.66], [1.257, -8.68, -4.66], [1.257, -8.68, 2.86]], "caution")
+            # Ribs on the wall of the box, and lamps between them.
+            for z in (-4.55, -2.75, -0.9, 0.95, 2.75):
+                with m.same("rib of the bay"):
+                    m.box([1.29, -7.92, z], [0.16, 2.16, 0.20], "lowsteel", bottom=True)
+            for z in (-3.65, -1.82, 0.02, 1.85):
+                with m.same("lamp of the bay"):
+                    m.tube([1.22, -7.35, z], [1.34, -7.35, z], 0.25, "gilt", 8)
+                    m.disc([1.345, -7.35, z], [1, 0, 0], 0.18, "lantern", 8)
+            # Brackets up to the gondola.
+            for z in (-4.2, 2.4):
+                with m.same("bracket"):
+                    m.tube([1.24, -8.3, z], [1.34, -6.60, z + (1.1 if z > 0 else -1.1)], 0.10, "gun", 5, ends=False)
+        for z in (-3.65, -1.82, 0.02, 1.85):
+            m.outline([[1.252, -8.92, z + 0.74], [1.252, -8.92, z - 0.74], [1.252, -7.80, z - 0.74], [1.252, -7.80, z + 0.74]], 0.12, 0.28, 0.08, 0.06)
+            with m.baked():
+                m.box([1.27, -8.36, z + 0.42], [0.06, 0.32, 0.09], "gilt")
+        # The gondola itself: joints of its plates, and rivets.
+        for z in np.arange(-8.0, 9.6, 1.65):
+            m.gap([[1.32, -6.84, z * 0.95], [1.812, -5.60, z], [1.812, -5.05, z]], [1, -0.35, 0], 0.10)
+            m.row([1.38, -6.72, z * 0.95 + 0.16], [1.80, -5.66, z + 0.16], [1, -0.4, 0], 0.30, 0.07, "forged")
+        m.row([1.815, -5.45, 9.4], [1.815, -5.45, -8.4], [1, 0, 0], 0.40, 0.07, "forged")
+        m.row([1.815, -3.75, 9.4], [1.815, -3.75, -8.4], [1, 0, 0], 0.40, 0.07, "forged")
+    with m.only(0, 1):    # stripes between the doors
+        for z in (-4.09, -1.96, 0.16, 2.29):
+            m.face([[-0.96, y - 0.012, z + 0.10], [-0.96, y - 0.012, z - 0.10], [0.96, y - 0.012, z - 0.10], [0.96, y - 0.012, z + 0.10]], "caution")
+    for z in (-6.9, 4.4, 5.9):
+        m.gap([[-1.25, -6.904, z], [1.25, -6.904, z]], -UP, 0.10)
+    # A lid behind, and from it a ladder of rope.
+    lid = [[-0.62, -6.90, -5.35], [0.62, -6.90, -5.35], [0.62, -6.90, -6.65], [-0.62, -6.90, -6.65]][::-1]
+    m.outline(lid, 0.02, 0.26, 0.10, 0.06)
+    with m.only(0), m.thin():
+        rope = lambda t: np.array([0.0, -6.88 - 2.45 * t, -6.35 - 0.35 * t * t])
+        for x in (-0.32, 0.32):
+            m.hose([rope(t) + [x, 0, 0] for t in (0, 0.5, 1)], 0.035, "rope", 3)
+        for t in np.linspace(0.12, 0.98, 7):
+            m.tube(rope(t) - [0.40, 0, 0], rope(t) + [0.40, 0, 0], 0.042, "wood", 4, ends=False)
+    # Lamps for landing, and a plate with bolts between them.
+    with m.only(0, 1):
+        for x in (-0.55, 0.55):
+            with m.same("lamp for landing"):
+                m.tube([x, -6.80, 7.7], [x, -7.02, 7.76], 0.30, "gilt", 9)
+                m.disc([x, -7.025, 7.762], [0, -1, 0.25], 0.23, "lantern", 9)
+        d.plate(m, [[0.75, -6.90, 3.35], [-0.75, -6.90, 3.35], [-0.75, -6.90, 3.95], [0.75, -6.90, 3.95]][::-1], thick=0.08, material="forged", bevel=0, slope=0.05)
+    # The gunner lies in a ball of glass under the bow.
+    m.place(0, -6.86, 5.15)
+    with m.only(0, 1):
+        m.lathe([0, 0, 0], [(1.02, 0.10), (1.02, -0.16), (0.90, -0.20)][::-1], "gilt", 14)
+        m.lathe([0, 0, 0], [(0.02, -0.98), (0.55, -0.82), (0.84, -0.50), (0.92, -0.10)], "lantern", 12)
+        for x in (-0.18, 0.18):
+            m.tube([x, -0.52, 0.55], [x, -0.72, 1.95], 0.075, "gun", 6)
+    with m.only(0):    # the frame of his window
+        for t in np.arange(6) * TURN / 6:
+            with m.same("frame of the ball"):
+                m.hose([[r * np.sin(t), h, r * np.cos(t)] for r, h in ((0.05, -0.985), (0.55, -0.83), (0.845, -0.505), (0.93, -0.10))], 0.050, "iron", 3)
+        m.hose([[0.70 * np.sin(t), -0.68, 0.70 * np.cos(t)] for t in np.linspace(0, TURN, 13)], 0.045, "iron", 3)
+    m.place()
+
+
 def zeppelin():
     """The iron airship: a pointed ship of plates and hoops, with a broad belt and fins in the colour of the side, four engines out at its flanks and a long gondola for bombs."""
     m = Forge(1024, 55)
@@ -818,6 +895,7 @@ def zeppelin():
     m.slab(keel, -5.6, -3.4, "forged")
     m.box([0, -7.9, -0.9], [2.5, 2.3, 7.6], "iron", bottom=True, bevel=0.08)
     m.box([0, -9.2, -0.9], [2.0, 0.5, 6.6], "lowsteel", bottom=True, bevel=0.05)
+    bomb_bay(m)
     for _ in m.both("gondola"):
         for z in np.arange(-7.4, 9.0, 1.65):
             with m.only(0, 1), m.same("window"):
