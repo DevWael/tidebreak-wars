@@ -16,7 +16,7 @@ public partial class SelfTest
         Check("with it a match with bases has them", MatchChoice.Setup(3).Boons);
         main.ShowStart();
         await Frames(4);
-        await Press("Change rules");
+        await Press("Rules");
         await Frames(3);
         Check("the rules fit with the switch for powers", Fits());
         Shoot("boons-rules");

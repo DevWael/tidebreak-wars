@@ -43,6 +43,7 @@ public sealed class Trails
     /// <summary>Everything is as if nobody had ever been there.</summary>
     public void Clear()
     {
+        Finish();
         for (int n = 0; n < _marks.Length; n++) if (_marks[n] is { } marks) { Array.Clear(marks); _changed[n] = true; }
         Array.Clear(_last);
     }
@@ -51,13 +52,15 @@ public sealed class Trails
     private byte[] Marks(int square)
     {
         if (_marks[square] is { } known) return known;
-        var depth = new byte[Side * Side];
-        int left = square % Across * Inner - 1, top = square / Across * Inner - 1;
-        Parallel.For(0, Side, row =>
+        // How deep it is there decides only how fast a mark fades: that can come a moment later, and the picture does not wait.
+        Task.Run(() =>
         {
-            for (int column = 0; column < Side; column++) depth[row * Side + column] = (byte)Math.Clamp((_land.HeightAt((left + column + 0.5f) / Fine, (top + row + 0.5f) / Fine) + 10) * 10, 0, 255);
+            var depth = new byte[Side * Side];
+            int left = square % Across * Inner - 1, top = square / Across * Inner - 1;
+            for (int row = 0; row < Side; row++)
+                for (int column = 0; column < Side; column++) depth[row * Side + column] = (byte)Math.Clamp((_land.HeightAt((left + column + 0.5f) / Fine, (top + row + 0.5f) / Fine) + 10) * 10, 0, 255);
+            Volatile.Write(ref _depth[square], depth);
         });
-        _depth[square] = depth;
         return _marks[square] = new byte[Side * Side * 2];
     }
 
@@ -134,6 +137,7 @@ public sealed class Trails
     /// <summary>A round mark with a ragged edge: burnt ground after an explosion, or churned water.</summary>
     public void Stain(Vector3 place, float radius, bool foam, int strength)
     {
+        Finish();
         int middleX = (int)(place.X * Fine), middleY = (int)(place.Z * Fine), reach = (int)(radius * Fine * 1.3f);
         for (int row = Math.Max(0, middleY - reach); row <= Math.Min(_high - 1, middleY + reach); row++)
             for (int column = Math.Max(0, middleX - reach); column <= Math.Min(_wide - 1, middleX + reach); column++)
@@ -147,6 +151,7 @@ public sealed class Trails
 
     private void Line(Vector2 from, Vector2 to, float radius, int channel, int strength)
     {
+        Finish();
         from *= Fine;
         to *= Fine;
         radius *= Fine;
@@ -167,12 +172,15 @@ public sealed class Trails
     /// <summary>A quarter of the squares fades in each tick, so the work stays small.</summary>
     public void Fade(float level)
     {
+        Finish();
         int water = (int)((level + 10) * 10), band = _band;
         _band = (_band + 1) % Bands;
-        Parallel.For(0, _marks.Length, square =>
+        _fading = Task.Run(() => { for (int square = band; square < _marks.Length; square += Bands) FadeSquare(square); });
+
+        void FadeSquare(int square)
         {
-            if (!_alive[square] || square % Bands != band) return;
-            byte[] marks = _marks[square]!, depth = _depth[square]!;
+            if (!_alive[square] || Volatile.Read(ref _depth[square]) is not { } depth) return;
+            byte[] marks = _marks[square]!;
             bool left = false;
             for (int at = 0; at < depth.Length; at++)
             {
@@ -182,8 +190,12 @@ public sealed class Trails
                 left |= marks[at * 2] > 0 || marks[at * 2 + 1] > 0;
             }
             (_alive[square], _changed[square]) = (left, true);
-        });
+        }
     }
+
+    // It goes on beside the drawing until the next marks come, which is nearly a whole tick. A picture may show a square that is half done: it is sent once more.
+    private Task _fading = Task.CompletedTask;
+    private void Finish() { if (!_fading.IsCompleted) _fading.Wait(); }
 
     private const int MostSent = 16; // squares in one frame: as many as a map of 640 m has
     private int _nextSent;

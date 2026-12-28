@@ -8,6 +8,7 @@ public sealed partial class Builder
     private int _crowd;                             // how many units the enemy is likely to have, for what hits several at once
     private int _nextHelper;                        // one that is lost is not replaced at once
     private const int HelperRest = 70 * Second;
+    private const int FromBehind = 90_000;          // mm: who reaches this far on land shoots over those in front of him
 
     /// <summary>What the effects of a gun add to what it destroys: lightning that jumps, a beam that heats up, an enemy who stands still or breaks more easily.</summary>
     private long WithEffects(UnitType unit, UnitType enemy, Weapon gun, long gain, long cost, int helped)
@@ -33,7 +34,7 @@ public sealed partial class Builder
     }
 
     /// <summary>What no duel on open ground shows, in percent: whoever crosses cliffs or water, is not seen, or covers others is worth more than his gun. What only its country has it knows best.</summary>
-    private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle or Role.Vessel && unit.Army is not ("nato" or "soviet") ? 10 : 0)
+    private static int Trick(UnitType unit) => 100 + (unit.Crosses != Crossing.None ? 8 : 0) + (unit.Skates ? 8 : 0) + (unit.Rides ? 8 : 0) + (unit.Still > 0 ? 8 : 0) + (unit.Range >= FromBehind && unit.Mover is Mover.Land or Mover.Foot ? 12 : 0) + (unit.Screen > 0 ? 15 : 0) + (unit.Role is Role.Warrior or Role.Vehicle or Role.Vessel && unit.Army is not ("nato" or "soviet") ? 10 : 0)
         + (unit.Paves ? 10 : 0) + (unit.Joins > 0 ? 8 : 0) + (unit.Swims > 0 || unit.Stilts ? 6 : 0)
         + (unit.Foils ? 6 : 0) + (unit.Settles > 0 ? 8 : 0) + (unit.Mover == Mover.Ship && unit.Aura != null ? 15 : 0) + (unit.Breaks >= 0 ? 20 : 0) + (unit.Boats >= 0 ? 20 : 0) + AirTrick(unit);
 

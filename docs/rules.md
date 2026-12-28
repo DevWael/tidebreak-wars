@@ -156,7 +156,7 @@ Whole matches of two equal computers are even, 60 : 59: there it decides more wh
 `Mover` says how it moves: `Land`, `Hover`, `Ship`, `Fixed` (a building), `Foot` and `Air`.
 
 - **Foot** goes everywhere a hovercraft does, but wades at 70% and swims at 40% of its speed, and a swimmer cannot fight or work (`world.IsSwimming(i)`). It takes no harm. `Map.Shore(mover)` is the mover whose closed times say where it is in trouble: Land for Foot. Idle infantry leaves low ground like tanks do; with an order it swims.
-- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. An **airship** (no jet, and its weapon is a bomb) bombs what is near it by itself: `World.Airships.cs` sends it over the best target within 75 m of its post, 110 m when it is aggressive, what can shoot at it first, and no two to the same target when there is another. Then it goes back. Hold ground and hold fire keep it where it is. Shot down, it falls for 1.6 s and hits everybody within 16 m, whoever he belongs to, and the ground burns for 8 s (`airship-wreck` and `wreck-fire` in weapons.csv, which no unit carries). **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. The computer makes one or two when it has seen bombers, airships, attack drones or jammers (`Builder._aloft`). A jet is repaired on every field where it has a place. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
+- **Air** ignores the ground, the sea and all buildings, and uses no path search: a drone flies straight and otherwise behaves like any other unit. An **airship** (no jet, and its weapon is a bomb) bombs what is near it by itself: `World.Airships.cs` sends it over the best target within 75 m of its post, 110 m when it is aggressive, what can shoot at it first, and no two to the same target when there is another. Then it goes back. Hold ground and hold fire keep it where it is. Two airships never hang inside each other: from 5.5 m of radius on (`World.Airships.cs`, `DriftFrom`) they push each other apart by how deep their long hulls overlap, softly and with their own speed as the limit, and small aircraft give way to them. What circles all the time drifts away from others on the same round until they fly on two sides of it (`Berths`). Who flies 8 m lower or higher passes. `SpacingTests` measures the overlap and the jolts. Shot down, it falls for 1.6 s and hits everybody within 16 m, whoever he belongs to, and the ground burns for 8 s (`airship-wreck` and `wreck-fire` in weapons.csv, which no unit carries). **Jets** are flown by `World.Air.cs` (`Pilot` decides, `Fly` moves); `world.Air[i]` is Flying, Returning or Landed. An attack order goes on, sortie after sortie, until the target is gone. Fighters rise by themselves when something comes near their field. The computer makes one or two when it has seen bombers, airships, attack drones or jammers (`Builder._aloft`). A jet is repaired on every field where it has a place. Aircraft hold no vent and take no salvage. Every enemy within its sight sees an aircraft, whatever hill is between them.
 - Vehicles push infantry aside and never the other way round. A tank that moves over enemy infantry kills a squad in 0.7 s. Infantry on guard jumps aside once in five seconds.
 
 ### Jumps, climbs and tunnels
@@ -346,10 +346,10 @@ Something that a player buys once and that all his units of some kinds have from
 
 | Upgrade | Whose | What it does | What is seen |
 | --- | --- | --- | --- |
-| Arc Rounds | NATO | A hit of a vehicle whose shots have no blast jumps to one more enemy within 14 m, with 40% | Two coils, violet shots, lightning |
+| Arc Rounds | NATO | A hit of a vehicle whose shots have no blast jumps to one more enemy within 14 m, with 30% | Two coils, violet shots, lightning |
 | Shield Packs | NATO | Soldiers take 60% less until 8% of their health is used up. Full again after 15 s of peace | A pack that shines and goes dark |
-| Water Jets | NATO | Ships and hovercraft 22% faster | Two nozzles with jets of water |
-| Fire Shells | Soviet Union | The ground burns for 4 s where a shot of a vehicle lands | Red drums, red shots, fire |
+| Water Jets | NATO | Ships and hovercraft 14% faster | Two nozzles with jets of water |
+| Fire Shells | Soviet Union | The ground burns for 6 s where a shot of a vehicle lands | Red drums, red shots, fire |
 | Blast Plates | Soviet Union | The first 4 hits of 3% or more of its health do 65% less to a tank. New after 10 s of peace | Four plates that fall off one by one |
 | Swim Vests | Soviet Union | Soldiers shoot while they swim, as fast as on land | Orange vests, higher in the water |
 | Sky Flares | United States | After the first strong hit nothing hits an aircraft for 2 s, every 9 s. Not against light and lightning | Flares |
@@ -367,6 +367,8 @@ Something that a player buys once and that all his units of some kinds have from
 - **Measure it:** `upgrades` of the match tool lets an army with an upgrade fight one with more units for the same money, and `upgrades matches` whole matches in which only one of two computers may buy.
 
 **No must, measured on December 27, 2026, on Wadden Sea.** Whole matches of two equal computers of one country, of which only one may buy: with upgrades 245 won and 223 lost of 480 (Easy 58:55, Medium 60:60, Hard 62:56, Admiral 65:52), 52% ± 2. That was with 28% for spare parts; with 20% China won 38 and lost 40.
+
+These numbers and the table are from before December 28, 2026, when Arc Rounds went from 40 to 30%, Water Jets from 22 to 14% and Fire Shells from 4 to 6 seconds.
 
 An army for 8,000 with an upgrade against the same army with more units for that money, 40 places both ways round. Points are what is left of one less what is left of the other, in percent; each is ± 3 to 5. Below 8,000 more units are better, above it the upgrade.
 
@@ -390,7 +392,7 @@ An army for 8,000 with an upgrade against the same army with more units for that
 
 Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are for who waits, and here both attack. Swim Vests do nothing on land, so only the matches say something about them.
 
-**The countries** (`countries 200 Medium plain`): United States 54%, France 48%, Germany 46%, Pakistan 58%, Ukraine 52%, Russia 58%, China 53%, Egypt 65%, North Korea 53%, Iran 61%. Before upgrades Germany had 46%, Egypt 61% and Iran 62%, so these three were outside of 47 to 60% already. The Soviet Union won 109 of 200 matches (107 before). **A tick** with eight computers takes 1.7 ms on average, as before.
+**The countries** on that day (`countries 200 Medium plain`; [countries.md](countries.md) has the newest): United States 54%, France 48%, Germany 46%, Pakistan 58%, Ukraine 52%, Russia 58%, China 53%, Egypt 65%, North Korea 53%, Iran 61%. Before upgrades Germany had 46%, Egypt 61% and Iran 62%, so these three were outside of 47 to 60% already. The Soviet Union won 109 of 200 matches (107 before). **A tick** with eight computers takes 1.7 ms on average, as before.
 
 ## Matches with bases
 

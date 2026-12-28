@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "players", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int third)
@@ -487,7 +487,7 @@ public partial class SelfTest
         await Frames(2);
     }
 
-    /// <summary>The set-up of a match with each map: its name and what it says about itself.</summary>
+    /// <summary>The set-up of a match with each map and its name.</summary>
     private async Task CheckLanguageOfMaps(Language.Tongue tongue)
     {
         string before = MatchChoice.Plan.Title;
@@ -501,7 +501,7 @@ public partial class SelfTest
                 main.Preview("start");
                 await Frames(4);
                 string where = $"{map.Title}, size {size}";
-                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == T(map.About))) wrong.Add($"does not say what it is: {where}");
+                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == Shown(map.Title).Caps())) wrong.Add($"does not say its name: {where}");
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
                 if (map.Title == MatchChoice.Maps[^1].Title || map.Title is "Amber Estuary" or "Ember Island") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");

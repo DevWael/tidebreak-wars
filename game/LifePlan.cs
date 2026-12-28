@@ -4,7 +4,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>What somebody of the land does when he goes out.</summary>
-public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road }
+public enum LifeTask { Visit, Fish, Farm, Wash, Pick, Play, Market, Road, Kite, Paint, Fire }
 
 /// <summary>
 /// Who lives on a map and where: villages, their people, boats, animals, cars and small things. It follows from the map alone, so it is
@@ -55,9 +55,13 @@ public sealed partial class LifePlan
     private readonly Random _dice;
     private readonly LifeSearch _search;
     private readonly bool[] _taken; // cells where a small thing stands
-    private readonly float[] _onFoot, _onSand, _onRoad, _onSea; // what a step onto each cell costs, or 0
+    private readonly byte[] _onFoot, _onSand, _onRoad, _onSea; // what a step onto each cell costs, in tenths, or 0
     private readonly byte[] _rim;   // of road cells: how far it is to the side of the road, in cells
     private readonly byte[] _sea;   // how far a cell is from the shore at Flood, in cells, up to 20
+    private static readonly byte[]?[] _old = new byte[]?[6]; // see LifeSearch
+    private static bool[]? _oldTaken;
+    private readonly List<int> _found = []; // for one question at a time
+    private readonly List<int>[] _goals = [.. Enum.GetValues<LifeTask>().Select(_ => new List<int>())];
     private const float Dry = Landscape.FloodLine + 0.12f;
 
     private static readonly object _door = new();
@@ -79,13 +83,13 @@ public sealed partial class LifePlan
     {
         (_map, _land, Style) = (map, land, LifeStyle.Of(map.Plan.Id));
         _dice = new Random(map.Title.Aggregate(17, (sum, letter) => unchecked(sum * 31 + letter)));
-        (_search, _taken, _rim, _sea) = (new LifeSearch(map), new bool[map.Cells], new byte[map.Cells], new byte[map.Cells]);
+        (_search, _taken, _rim, _sea) = (new LifeSearch(map), LifeSearch.Blank(ref _oldTaken, map.Cells), LifeSearch.Blank(ref _old[0], map.Cells), LifeSearch.Blank(ref _old[1], map.Cells));
         (_onFoot, _onSand, _onRoad, _onSea) = ([], [], [], []);
         if (map.Plan.Practice) return;
         Measure(_rim, c => IsRoad(c), 6);
         Measure(_sea, c => map.Ground[c] < 2400 && !map.IsIce(c) && !IsShut(c), 20);
-        (_onFoot, _onSand, _onRoad, _onSea) = (new float[map.Cells], new float[map.Cells], new float[map.Cells], new float[map.Cells]);
-        for (int c = 0; c < map.Cells; c++) if (map.Has(c)) (_onFoot[c], _onSand[c], _onRoad[c], _onSea[c]) = (WorkOutFoot(c), WorkOutSand(c), WorkOutRoad(c), WorkOutSea(c));
+        (_onFoot, _onSand, _onRoad, _onSea) = (LifeSearch.Blank(ref _old[2], map.Cells), LifeSearch.Blank(ref _old[3], map.Cells), LifeSearch.Blank(ref _old[4], map.Cells), LifeSearch.Blank(ref _old[5], map.Cells));
+        for (int c = 0; c < map.Cells; c++) if (map.Has(c)) (_onFoot[c], _onSand[c], _onRoad[c], _onSea[c]) = (LifeSearch.Price(WorkOutFoot(c)), LifeSearch.Price(WorkOutSand(c)), LifeSearch.Price(WorkOutRoad(c)), LifeSearch.Price(WorkOutSea(c)));
         FindHomes();
         SetMarkets();
         GiveWork();
@@ -97,6 +101,7 @@ public sealed partial class LifePlan
         LetGraze();
         PutThings();
         FindBirds();
+        SetScenes();
     }
 
     // ---- The ground ----
@@ -122,27 +127,38 @@ public sealed partial class LifePlan
     {
         if (_sea[cell] == 0) return 0;
         float bed = _map.Ground[cell] / 1000f;
-        return (_map.BridgeAt(cell) >= 0 ? 4 : 1) + (bed > 0.4f ? 1.6f : bed > -1.5f ? 0.6f : 0) + (_sea[cell] < 3 ? 1.5f : 0);
+        return (_map.BridgeAt(cell) >= 0 ? 4 : 1) + (bed > 0.4f ? 1.6f : bed > -1.5f ? 0.6f : 0) + (_sea[cell] < 3 ? 6 : _sea[cell] < 5 ? 2 : 0); // a boat is wider than a cell, and rocks are hard
     }
 
     /// <summary>For each cell that is like this, how far it is to one that is not.</summary>
     private void Measure(byte[] into, Func<int, bool> like, int most)
     {
-        var line = new List<int>();
+        List<int> line = _found;
+        line.Clear();
         for (int c = 0; c < _map.Cells; c++) into[c] = _map.Has(c) && like(c) ? (byte)255 : (byte)0;
-        for (int c = 0; c < _map.Cells; c++) if (into[c] == 255 && Around(c).Any(n => into[n] == 0)) { into[c] = 1; line.Add(c); }
+        for (int c = 0; c < _map.Cells; c++) if (into[c] == 255 && IsRim(c)) { into[c] = 1; line.Add(c); }
         for (int n = 0; n < line.Count; n++)
-            if (into[line[n]] < most) foreach (int next in Around(line[n])) if (into[next] == 255) { into[next] = (byte)(into[line[n]] + 1); line.Add(next); }
+            if (into[line[n]] < most) for (int side = 0; side < 4; side++) if (Beside(line[n], side) is >= 0 and var next && into[next] == 255) { into[next] = (byte)(into[line[n]] + 1); line.Add(next); }
         for (int c = 0; c < _map.Cells; c++) if (into[c] == 255) into[c] = (byte)most;
+
+        bool IsRim(int cell)
+        {
+            for (int side = 0; side < 4; side++) if (Beside(cell, side) is >= 0 and var next && into[next] == 0) return true;
+            return false;
+        }
     }
 
-    private IEnumerable<int> Around(int cell)
+    /// <summary>The cell on one of its four sides, or -1 at the edge. No list: it is asked for every cell of a map.</summary>
+    private int Beside(int cell, int side)
     {
         int x = cell % _map.Width, y = cell / _map.Width;
-        if (x > 0) yield return cell - 1;
-        if (x < _map.Wide - 1) yield return cell + 1;
-        if (y > 0) yield return cell - _map.Width;
-        if (y < _map.High - 1) yield return cell + _map.Width;
+        return side switch
+        {
+            0 => x > 0 ? cell - 1 : -1,
+            1 => x < _map.Wide - 1 ? cell + 1 : -1,
+            2 => y > 0 ? cell - _map.Width : -1,
+            _ => y < _map.High - 1 ? cell + _map.Width : -1,
+        };
     }
 
     private float Any(float from, float to) => from + (to - from) * _dice.NextSingle();
@@ -194,7 +210,8 @@ public sealed partial class LifePlan
                 for (int n = at; n <= far; n++) highest = Math.Max(highest, Math.Max(_map.Ground[cells[n]], -1500));
                 Vector2 a = Flat(cells[at]), b = Flat(cells[far]);
                 bool free = true;
-                for (float s = 1; s < a.DistanceTo(b) && free; s += 1.5f) { Vector2 p = a.MoveToward(b, s); int c = CellAt(p.X, p.Y); free = _onSea[c] > 0 && _map.Ground[c] <= highest; }
+                int clear = Math.Min(5, (int)Math.Min(_sea[cells[at]], _sea[cells[far]]));
+                for (float s = 1; s < a.DistanceTo(b) && free; s += 1.5f) { Vector2 p = a.MoveToward(b, s); int c = CellAt(p.X, p.Y); free = _onSea[c] > 0 && _sea[c] >= clear && _map.Ground[c] <= highest; }
                 if (free) { next = far; break; }
             }
             // With points in between, so that the corners stay narrow.
@@ -295,7 +312,8 @@ public sealed partial class LifePlan
                 if (owed < 1) continue;
                 _search.Spread(home.Cell, _onFoot, 900, 175);
                 var goals = new Dictionary<LifeTask, List<int>>();
-                void Add(LifeTask task, int cell) { if (!goals.TryGetValue(task, out var list)) goals[task] = list = []; list.Add(cell); }
+                foreach (List<int> old in _goals) old.Clear();
+                void Add(LifeTask task, int cell) { if (!goals.TryGetValue(task, out var list)) goals[task] = list = _goals[(int)task]; list.Add(cell); }
                 foreach (int cell in _search.Reached)
                 {
                     float far = _search.CostOf(cell);
@@ -322,8 +340,8 @@ public sealed partial class LifePlan
                 }
                 if (!sand) continue;
                 _search.Spread(home.Cell, _onSand, 900, 210);
-                int[] wet = [.. _search.Reached.Where(c => _map.Ground[c] is > 250 and < 1700 && _search.CostOf(c) > 40)];
-                if (wet.Length > 0) AddPerson(LifeTask.Pick, number, _search.WayTo(One(wet)), null);
+                List<int> wet = Find(c => _map.Ground[c] is > 250 and < 1700 && _search.CostOf(c) > 40);
+                if (wet.Count > 0) AddPerson(LifeTask.Pick, number, _search.WayTo(One(wet)), null);
             }
         }
     }
@@ -367,7 +385,7 @@ public sealed partial class LifePlan
         way = new LifeWay([inside.Lerp(way.Start, 0.35f), .. way.Points], way.Lowest, way.Highest, way.Bridges);
         LifeKind kind = task switch
         {
-            LifeTask.Farm => LifeKind.Farmer, LifeTask.Fish or LifeTask.Pick => Chance(0.6f) ? LifeKind.Fisher : One(Style.People), LifeTask.Play => LifeKind.Child, _ => One(Style.People),
+            LifeTask.Farm => LifeKind.Farmer, LifeTask.Fish or LifeTask.Pick => Chance(0.6f) ? LifeKind.Fisher : One(Style.People), LifeTask.Play or LifeTask.Kite => LifeKind.Child, _ => One(Style.People),
         };
         LifeKind? with = (task is LifeTask.Market or LifeTask.Visit or LifeTask.Road) && Chance(0.4f) ? Chance(0.4f) ? LifeKind.Child : One(Style.People) : task == LifeTask.Fish && Chance(0.2f) ? LifeKind.Child : null;
         People.Add(new Person(kind, with, task, home, Homes[home].Village, way, One(Style.Cloth), task == LifeTask.Play ? Any(0.88f, 1.08f) : Any(0.95f, 1.07f), _dice.NextSingle()));

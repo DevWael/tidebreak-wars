@@ -7,6 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>Who plays against whom: the two flags beside the time of the match.</summary>
 public sealed partial class NationPanel(Hud hud) : HudPart(hud)
 {
+    protected override double Rests => 0.1;
     protected override void Paint(Snapshot now)
     {
         if (Battle.Nation is not { } own || Battle.EnemyNation is not { } enemy) return;

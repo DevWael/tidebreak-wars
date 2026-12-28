@@ -17,6 +17,21 @@ It is only for the eye. No rule knows of it, no fingerprint changes, and nothing
 | A cable car (Northern Fjords) | Over the water | | Stands still |
 | Bases | Each building shows its work: a kitchen at the command building, a forklift and sparks at the factory, runners around the barracks, fuel and helpers for an aircraft that has landed, welders at a new or damaged building | | Everybody goes inside |
 
+**And what one only finds by chance** (`LifePlan.Scenes.cs`, `LifeView.Scenes.cs`). Few of each on a map, far from each other, and each only now and then:
+
+| What | Where | When |
+| --- | --- | --- |
+| A whale: it blows three times, lifts its tail and is gone for minutes | Deep water of Northern Fjords and Ember Island | Every six and a half minutes |
+| Five dolphins that leap one after the other | Coral Isles, Strait of Malacca, Salt Coast, Storm Coast | A minute and a half of every four |
+| Seals: they lie at the edge of the sea, swim when it rises, and slip into it when somebody comes | Northern coasts | Always |
+| A wedding boat with garlands and guests | Coral Isles, Great Delta, Nile Delta | Five minutes of every twelve |
+| A child with a kite | On the shore near a village | By day, not in rain |
+| A painter with an easel who looks at the sea | On the shore near a village | By day, not in rain |
+| A fire on the beach where people of a village dance and tell stories | Near villages of three houses or more | In matches at dusk and at night |
+| The keeper of a lighthouse on his gallery. He waves when somebody comes by | On the lighthouses that one can take | A minute of every three |
+
+All of them follow the time of the match, and all are gone when there is war near them. The whale has long white arms, a pale head and its breath, so that nobody takes it for a submarine.
+
 At night most people sleep, lamps are lit, and who is out carries a light. In rain, snow and sand everybody stays in, and the washing is taken down.
 
 **Each map has its own life** (`LifeStyle.cs`): what people wear, drive, sail and keep. Fjords have wool coats, cutters and racks of fish; Great Delta has straw hats, slim long boats, buffaloes and carts. The rule is Respect in [countries.md](countries.md): people at work and at home, no signs of a faith, no poverty as a picture, many kinds of people on every map.
@@ -47,8 +62,9 @@ At night most people sleep, lamps are lit, and who is out carries a light. In ra
 - `LifeNear.cs` keeps units and buildings by place, so that nobody looks at whole armies.
 - `LifeCrowd.cs` draws: one call for each kind and level of detail in view. Nothing is drawn that is smaller than 4 points, and nothing outside of the view is worked out in detail.
 - `LifeModels*.cs` makes the models in code out of `LifeShape.cs`, without pictures. `life.gdshader` moves arms, legs, wings, wheels and cloth by four numbers for each.
+- `LifePlan.Scenes.cs` and `LifeView.Scenes.cs` hold what is rare. A new scene of people is a `LifeTask`: then they walk there and home, and run when the war comes, without another word.
 - `Battle.Life.cs` ties it to the battle.
 
 **A new map** gets its life by itself when it has houses of the kinds in `LifePlan.IsHome`. Without houses it still gets boats and birds. Give it a line in `LifeStyle.Of` if it is no temperate coast.
 
-Look at it: `godot --headless --path game -- --lifemap=FOLDER [--map=NAME]` draws a plan of each map with all ways and counts, `--lifegallery=FOLDER` all models, `--no-life` leaves everything out to compare. The self-test is the part `life`.
+Look at it: `godot --headless --path game -- --lifemap=FOLDER [--map=NAME]` draws a plan of each map with all ways and counts, and tells where the rare things are. `--times` with `tools/look.sh` says which of them can be seen now. `--lifegallery=FOLDER` all models, `--no-life` leaves everything out to compare. The self-test is the part `life`.

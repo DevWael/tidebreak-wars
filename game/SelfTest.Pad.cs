@@ -650,7 +650,7 @@ public partial class SelfTest
     {
         PadQuick();
         Language.Tongue english = Language.Now;
-        string[] screens = ["home-continue", "missions", "missions-won", "start", "opponent", "players", "players-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "language"];
+        string[] screens = ["home-continue", "missions", "missions-won", "start", "opponent", "start-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "language"];
         await PadTap(JoyButton.DpadDown);
         foreach (Language.Tongue tongue in (Language.Tongue[])[english, Language.Find("ar")!])
         {
@@ -740,8 +740,7 @@ public partial class SelfTest
         await PadShoot("pad-list");
         await PadTap(JoyButton.B, 6);
         int less = PadMenus.Depth(GetViewport());
-        await PadTap(JoyButton.B, 6);
-        Check("B closes the list first, then the window", less == depth - 1 && PadMenus.Depth(GetViewport()) == depth - 2 && Find<SetupScreen>(main).Any(), $"{depth} {less} {PadMenus.Depth(GetViewport())}");
+        Check("B closes the list and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
         main.Preview("opponent");
         await Seconds(0.2);
         Button china = Find<SetupScreen>(main).Single().KeyOf("china", true);
