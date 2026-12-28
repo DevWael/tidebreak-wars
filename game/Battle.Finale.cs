@@ -33,6 +33,7 @@ public partial class Battle
         public int Fired, Sounded;
         public float Turns;                              // the way round of the view over the field
         public Skyline? Sky;
+        public (Nation Nation, Vector3 Place)[]? Beside; // the flags of allies
         public readonly float[] Back = [.. Enumerable.Repeat(-1f, Party)]; // of those who raise the flag: see StepsBack
         public bool Harbour, Dawns;                      // it was won there, or by surviving: Battle.Endings.cs
         public Parading? Ring;
@@ -69,13 +70,13 @@ public partial class Battle
         int[] near = last >= 0 ? NearOf(winner, fell, 150) : [];
         // The flag goes up where it was decided, when somebody of the winner is there. Otherwise where most of his army is, or his base.
         Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal && Array.IndexOf(Match.Harbour.Places, harbour.Cell) is >= 0 and var quay ? _harbours[quay].FlagPole
-            : Now.Wave != null && winner == Side && Base != null && BaseOf(winner) is { } held ? held // it is the base that was held
+            : Now.Wave != null && winner == Side && Base != null && (SquareOf(winner) ?? BaseOf(winner)) is { } held ? held // it is the base that was held
             : CrowdOf(winner, by: last >= 0 ? fell : null) ?? (last >= 0 ? fell : BesideRuin(GroundOf(Map.Home(Match.World.StartOf(Array.FindIndex(Match.Setup.Players, p => p.Side == winner)), Mover.Land)), 10, null));
         if (winner != Side && last >= 0) place = fell; // who has lost sees his own coast
         UnitType? building = last >= 0 ? Match.World.Types[Now.Type[last]] : null;
         float reach = building != null ? Math.Max(building.Wide, building.Deep) : 14;
         Vector3? by = near.Length > 0 ? near.Aggregate(Vector3.Zero, (sum, i) => sum + Now.Place[i]) / near.Length : null;
-        if (building != null && place == fell) place = BesideRuin(fell, reach, by);
+        if (building != null && place == fell) place = BesideRuin(fell, Math.Max(reach, 0.8f * FilmSet.HeightOf(building)) + (winner == Side ? 0 : 8), by); // a chimney falls further than its walls
         _finale = new Finale
         {
             Won = winner == Side, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
@@ -150,12 +151,14 @@ public partial class Battle
         var buildings = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed).Select(i => (Now.Place[i], (float)Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep), Now.Place[i].Y + FilmSet.HeightOf(Match.World.Types[Now.Type[i]]))).ToArray();
         float level = WaterLevel;
         Parading? ring = end.Ring;
-        Vector3[] crowd = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] != Mover.Fixed && Now.Within[i] < 0).Select(i => Now.Place[i])];
+        Vector3[] air = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Air && !Now.Landed[i]).Select(i => Now.Place[i] + end.Drift[i] * 0.7f)];
+        // Behind the flag is the army, or the base that was held.
+        Vector3[] crowd = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] == Mover.Fixed == end.Dawns && Now.Within[i] < 0).Select(i => Now.Place[i])];
         end.Search = Task.Run(() =>
         {
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }
-            FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By) : null;
+            FilmShot? blow = end.Falls ? With(end.Fell).Falls(end.Fell, end.Reach, end.High, 5.5, end.By, air) : null;
             FilmShot? glory = ring != null && With(end.Place).Ring(end.Place, 9 * end.Pole, Glories + 1.5, ring.Reach, ring.Whole ? null : ring.Side) is { } past ? past : end.Won ? With(end.Place).Among(end.Place, 9 * end.Pole, Glories + 1.5, crowd) : With(end.Place).Rises(end.Place, 9 * end.Pole, Glories + 1.5);
             end.Sky = new Skyline(land, level, buildings);
             return (blow, glory);
@@ -355,6 +358,9 @@ public partial class Battle
         if (_finale is not { Raised: true } end) return;
         float since = (float)(end.Now - end.Began), hoist = Mathf.SmoothStep(0, 1, (since - 0.3f) / (end.Won ? 2.0f : 4.5f));
         _flags.Draw(end.Flag, end.Place, end.Pole, hoist);
+        // Allies have won together: theirs go up a moment later, a little behind and smaller.
+        end.Beside ??= [.. BesideFlag(end)];
+        for (int n = 0; n < end.Beside.Length; n++) _flags.Draw(end.Beside[n].Nation, end.Beside[n].Place, end.Pole * 0.82f, Mathf.SmoothStep(0, 1, (since - 0.8f - 0.4f * n) / (end.Won ? 2.0f : 4.5f)));
         int player = Array.FindIndex(Match.Setup.Players, p => p.Side == end.Side);
         if (player < 0 || Match.Own(player, Role.Rifles) is not (>= 0 and var rifles)) return;
         UnitType type = Match.World.Types[rifles];
@@ -369,6 +375,22 @@ public partial class Battle
             float heading = Mathf.LerpAngle(angle + Mathf.Pi, end.Turns + 0.25f * (row - 1), Mathf.SmoothStep(0, 0.4f, joy));
             _units.Say(Parade + 20 + n, joy > 0.3f ? Deed.Cheers : Deed.Salutes);
             _units.Draw(Parade + 20 + n, type, end.Side, player, post, new Basis(Vector3.Up, heading), heading, null, 0, 0, 1, FootAt);
+        }
+    }
+
+    /// <summary>Where the flags of two allies go up: on both sides, dry, and not over the ruin.</summary>
+    private IEnumerable<(Nation, Vector3)> BesideFlag(Finale end)
+    {
+        var right = new Vector3(Mathf.Cos(end.Turns), 0, -Mathf.Sin(end.Turns)); // of the picture
+        Nation[] allies = [.. Sides.NationsOf(end.Side).OfType<Nation>().Distinct().Where(n => n != end.Flag).Take(2)];
+        int next = 0;
+        foreach (float aside in (float[])[-10.5f, 10.5f, -19.5f, 19.5f])
+        {
+            if (next == allies.Length) yield break;
+            Vector3 at = end.Place + right * aside - new Vector3(Mathf.Sin(end.Turns), 0, Mathf.Cos(end.Turns)) * 3.5f;
+            at.Y = HeightAt(at.X, at.Z);
+            bool free = at.Y > WaterLevel - 0.3f && Math.Abs(at.Y - end.Place.Y) < 3.5f && !Map.IsBlocked(CellOf(at)) && (!end.Falls || (at with { Y = 0 }).DistanceTo(end.Fell with { Y = 0 }) > end.Reach + 4);
+            if (free) yield return (allies[next++], at);
         }
     }
 

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: pictures of the first and the last minute. --curtain=FOLDER with the options of Main.WantedTeams (--teams=1v1 --map=... --countries=...),
 /// --start-at=1,3,5 (seconds of the flight; "end" is the first picture of the match), --brief. Or the end of a match on a tape:
-/// --tape=FILE --end-at=1,3,6 (seconds after the last tick; "table" is the table when it knows the story). The state shortly before the end is kept beside the tape.
+/// --tape=FILE --end-at=1,3,6 (seconds after the last tick; "table" is the table when it knows the story). The state shortly before the end is kept beside the tape. --fleet=6 puts so many ships to a harbour.
 /// Start it with --fixed-fps 20: what lies between two pictures is played and not drawn. See tools/curtain.sh.
 /// </summary>
 public sealed partial class Curtain(Main main, string folder) : Node
@@ -70,6 +70,12 @@ public sealed partial class Curtain(Main main, string folder) : Node
             File.WriteAllBytes(kept, state.Save(orders: false));
         }
         GD.Print($"at tick {state.Match.World.Tick} after {_watch.Elapsed.TotalSeconds:F0} s");
+        if (Option("fleet")?.ToInt() is > 0 and var fleet && state.Match is { Harbour: { } harbour } match)
+        {
+            // More ships near the harbour than the match had.
+            int[] water = [.. Enumerable.Range(0, match.World.Map.Cells).Where(c => match.World.Map.Has(c) && !match.World.Map.IsBlocked(c) && !match.World.Map.IsBarred(Mover.Ship, c) && !match.World.Map.IsClosed(Mover.Ship, c, before)).OrderBy(c => Math.Pow(c % match.World.Map.Width - harbour.Cell % match.World.Map.Width, 2) + Math.Pow(c / match.World.Map.Width - harbour.Cell / match.World.Map.Width, 2)).Where((_, n) => n % 120 == 119).Take(fleet)];
+            foreach (int cell in water) match.World.Add(match.Own(0, cell % 2 == 0 ? Role.Warship : Role.Raider), 0, cell);
+        }
         Battle battle = main.StageEnd(moments.Contains("table") ? head : null, tape, state, projector);
         while (battle.Ending == null) await Frame();
         GD.Print($"the match is over after {_watch.Elapsed.TotalSeconds:F0} s, won by {battle.Now.Winner}");
