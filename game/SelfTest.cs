@@ -164,6 +164,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=weight")) { await CheckWeight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=nature")) { await CheckNature(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
@@ -1042,9 +1043,9 @@ public partial class SelfTest(Main main) : Node
         await Order(hangar);
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
         int hangarAt = await Spot(hangar);
-        await Click(At(hangarAt), MouseButton.Left);
+        await Point(At(hangarAt)); await Click(At(hangarAt), MouseButton.Left);
         await Until(() => Mine(hangar).Length == 1, 60);
-        Check("the factory stands", Mine(hangar).Length == 1, $"{battle.PlaceState}, {own.Jobs.Count} jobs: {view.Said}");
+        Check("the factory stands", Mine(hangar).Length == 1, $"{battle.PlaceState}, {own.Jobs.Count} jobs: {view.Said}, mouse {GetViewport().GetMousePosition()} for {At(hangarAt)}, at {battle.PlaceCell} and not {hangarAt}, the plant at {plantAt}");
         await Tap(Key.Y);
         await Frames(3);
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Left, shift: true);
@@ -1179,7 +1180,7 @@ public partial class SelfTest(Main main) : Node
         await Point(At(place));
         await Until(() => battle.PlaceState == Site.Fine, 60);
         Shoot($"rebuild-{country}-place");
-        await Click(At(place), MouseButton.Left);
+        await Point(At(place)); await Click(At(place), MouseButton.Left);
         await Until(() => Mine(command).Length == 1, 60);
         await Frames(4);
         Check($"{country}: it stands, and the button is gone", Mine(command).Length == 1 && !own.LacksCommand && guide.Rebuild == null, $"{battle.PlaceState} {Mine(command).Length}");
@@ -1188,7 +1189,7 @@ public partial class SelfTest(Main main) : Node
         await Click(menu.PageBox(Tab.Structures).GetCenter(), MouseButton.Left);
         if (battle.Placing != plant) await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
         place = Near(plant);
-        await Click(At(place), MouseButton.Left);
+        await Point(At(place)); await Click(At(place), MouseButton.Left);
         await Until(() => Mine(plant).Length == 1, 60);
         match.Players[0].Money += 5000;
         await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
@@ -1197,9 +1198,9 @@ public partial class SelfTest(Main main) : Node
         await Until(() => own.Jobs.Any(j => j.State == JobState.Ready), 150);
         await Click(menu.Pictures[plant].GetCenter(), MouseButton.Left);
         place = Near(plant);
-        await Click(At(place), MouseButton.Left);
+        await Point(At(place)); await Click(At(place), MouseButton.Left);
         await Until(() => Mine(plant).Length == 2, 60);
-        Check($"{country}: the kept building and a new one can be placed again", Mine(plant).Length == 2, $"{Mine(plant).Length} {battle.PlaceState}");
+        Check($"{country}: the kept building and a new one can be placed again", Mine(plant).Length == 2, $"{Mine(plant).Length} {battle.PlaceState}, in hand {battle.Placing}, asks {string.Join(" ", own.Jobs.Select(j => $"{j.Type}:{j.State}:{j.TicksLeft}"))}, money {own.Money}, tick {battle.Now.Tick}, mouse {GetViewport().GetMousePosition()} for {At(place)}, at {battle.PlaceCell}, place {place} {(place >= 0 ? match.CheckPlace(Battle.Player, plant, place, false) : null)}");
 
         // The panel of a chosen building: two of every kind, and a full line of work. Nothing may leave its box.
         SelectionPanel panel = main.Hud!.Part<SelectionPanel>();
