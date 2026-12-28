@@ -47,6 +47,7 @@
       {"send": {"type": "bulwark", "player": 2, "count": [0, 1, 1, 2], "at": "east", "order": "Attack", "to": "crater"}},
       {"send": {"type": "grenadiers", "player": 2, "count": [1, 1, 2, 2], "at": "east", "order": "Attack", "to": "crater"}}]},
     {"id": "help", "when": [{"after": "comes", "seconds": 40}, {"alive": "own", "most": 12}], "every": [18, 24, 30, 40], "times": 12, "until": "cold", "do": [{"send": {"type": "sun-chariot", "player": 0, "count": [3, 2, 1, 1], "at": "ledge"}}]},
+    {"id": "alone", "when": [{"after": "comes", "seconds": 75}, {"near": "stove", "who": "own", "reach": 95, "most": 2}], "every": 18, "times": 8, "until": "cold", "do": [{"send": {"type": "sun-chariot", "player": 0, "count": [3, 0, 0, 0], "at": "ledge"}}]},
     {"id": "wet", "when": [{"after": "comes", "seconds": 20}, {"tide": "Rising"}], "wait": 25, "do": [{"say": "north-korea", "text": "My feet are wet. This is not planned.", "mood": "for the first time a little faster"}]},
 
     {"id": "cold", "when": [{"after": "comes", "seconds": 60}, {"tide": "Flood"}], "do": [
