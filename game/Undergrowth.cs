@@ -17,6 +17,8 @@ public partial class Undergrowth : Node3D
     private static readonly float[] Flower = [0, 0.75f, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0.1f, 0, 0, 0, 0, 0.2f];
     private static readonly float[] Crop = [0, 0, 0, 0, 0, 0, 0.95f, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
+    public static readonly string[] Kinds = ["grass", "fern", "flowers", "crop"];
+
     private readonly List<(MultiMesh Group, ShaderMaterial Paint)> _layers = [];
     private readonly Vector4[] _things = new Vector4[Most];
     private readonly List<(float Far, Vector4 Thing)> _found = [];
@@ -27,19 +29,19 @@ public partial class Undergrowth : Node3D
     public Undergrowth(Terrain terrain)
     {
         Visible = false;
-        var dice = new Random(5);
         // A quiet map has flowers of two colours, and not of all.
         int hue = terrain.Land.Id.Sum(c => c) % 3;
-        Layer("grass", 0, 88, 88, Grass, 0, 0.88f, 1);
-        Layer("grass", 1, 60, 60, Grass, 0, 0.82f, 1);
-        Layer("fern", 0, 24, 24, Fern, 0, 0.35f, 1);
-        Layer("flowers", hue, 40, 40, Flower, 1, 0, 1);
-        Layer("flowers", hue + 1, 30, 30, Flower, 1, 0, 1);
-        Layer("crop", 0, 56, 100, Crop, 0, 0.25f, 0.12f);
+        Layer("grass", 0, Sizes[0], Grass, 0, 0.88f);
+        Layer("grass", 1, Sizes[1], Grass, 0, 0.82f);
+        Layer("fern", 0, Sizes[2], Fern, 0, 0.35f);
+        Layer("flowers", hue, Sizes[3], Flower, 1, 0);
+        Layer("flowers", hue + 1, Sizes[4], Flower, 1, 0);
+        Layer("crop", 0, Sizes[5], Crop, 0, 0.25f);
 
-        void Layer(string kind, int shape, int across, int along, float[] likes, float patches, float blend, float loose)
+        void Layer(string kind, int shape, (int Across, int Along, float Loose) size, float[] likes, float patches, float blend)
         {
             float[] here = [.. terrain.Land.Palette.Select(p => p == 255 ? 0 : likes[p])];
+            (int across, int along, float loose) = size;
             if (here.Max() < 0.02f) return; // nothing on this map carries it
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://undergrowth.gdshader") };
             terrain.TeachGround(paint);
@@ -50,6 +52,21 @@ public partial class Undergrowth : Node3D
             paint.SetShaderParameter("patches", patches);
             paint.SetShaderParameter("blend", blend);
             if (kind == "crop") paint.SetShaderParameter("broad", 8f);
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
+            group.Buffer = ListOf(across, along, loose);
+            _layers.Add((group, paint));
+            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
+        }
+    }
+
+    // Where the plants of one layer stand in the square. It is the same on every map, so it is worked out once, beside the menu.
+    private static readonly Dictionary<(int, int, float), float[]> _lists = [];
+    private static float[] ListOf(int across, int along, float loose)
+    {
+        lock (_lists)
+        {
+            if (_lists.TryGetValue((across, along, loose), out float[]? known)) return known;
+            var dice = new Random(across * 1000 + along);
             float wide = Square / across, deep = Square / along;
             var data = new float[across * along * 16];
             for (int n = 0; n < across * along; n++)
@@ -65,12 +82,12 @@ public partial class Undergrowth : Node3D
                 int other = dice.Next(n + 1);
                 for (int k = 0; k < 16; k++) (data[n * 16 + k], data[other * 16 + k]) = (data[other * 16 + k], data[n * 16 + k]);
             }
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = PlantShapes.Of(kind).Mesh(shape, 1), InstanceCount = across * along };
-            group.Buffer = data;
-            _layers.Add((group, paint));
-            AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-1000, -50, -1000), new Vector3(terrain.Land.Wide + 2000, 150, terrain.Land.High + 2000)) });
+            return _lists[(across, along, loose)] = data;
         }
     }
+
+    public static void MakeReady() { foreach ((int across, int along, float loose) in Sizes) ListOf(across, along, loose); }
+    private static readonly (int Across, int Along, float Loose)[] Sizes = [(88, 88, 1), (60, 60, 1), (24, 24, 1), (40, 40, 1), (30, 30, 1), (56, 100, 0.12f)];
 
     /// <summary>Before the things of a picture are named.</summary>
     /// <param name="focus">Where the player looks.</param>

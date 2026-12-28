@@ -16,7 +16,9 @@ public partial class Scenery
         public required float Shade;
         public required float High;       // m, 0 for a bush
         public required float Warm;       // its tone: 0 cool, 1 warm
-        public readonly List<(MultiMesh Group, int Number, Vector3 Middle)> Drawn = new(3);
+        public required MultiMesh[] Drawn; // the drawings of its piece of the world, one for each level of detail
+        public required int Number;       // which one it is in them
+        public required Vector3 Middle;   // of its piece
         public bool Down;
         // From here on only while it falls.
         public Vector3 Way;
@@ -115,7 +117,7 @@ public partial class Scenery
                 if (!_trees.TryGetValue((cx + n % 3 - 1, cz + n / 3 - 1), out var list)) continue;
                 foreach (Tree tree in list)
                 {
-                    Vector3 off = tree.Where.Origin - middle;
+                    Vector3 off = tree.Where.Origin - tree.Middle;
                     float along = off.Dot(way);
                     if (tree.Down || along < 0 || along >= deep || Math.Abs(off.Dot(side)) > half || tree.Where.Origin.Y > top) continue;
                     (tree.Down, tree.Way, tree.Wait) = (true, way.Rotated(Vector3.Up, 0.4f * (_luck.NextSingle() - 0.5f)), 0.15f * _luck.NextSingle());
@@ -136,16 +138,16 @@ public partial class Scenery
         {
             (tree.Down, tree.Landed, tree.Way, tree.Stays, tree.Bare) = (false, false, Vector3.Zero, false, 0);
             tree.Wait = tree.Fell = tree.Takes = tree.Angle = tree.Turned = tree.Burns = tree.Burnt = tree.Char = 0;
-            foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
+            foreach (MultiMesh group in tree.Drawn)
             {
-                group.SetInstanceTransform(n, tree.Where with { Origin = tree.Where.Origin - middle });
-                Tone(tree, group, n, tree.Shade, 0);
+                group.SetInstanceTransform(tree.Number, tree.Where with { Origin = tree.Where.Origin - tree.Middle });
+                Tone(tree, group, tree.Number, tree.Shade, 0);
             }
         }
     }
 
     /// <summary>The Scenery setting leaves some out.</summary>
-    private static bool Seen(Tree tree) => tree.Drawn.Count > 0 && tree.Drawn[0].Group is var group && (group.VisibleInstanceCount < 0 || tree.Drawn[0].Number < group.VisibleInstanceCount);
+    private static bool Seen(Tree tree) => tree.Drawn[0] is var group && (group.VisibleInstanceCount < 0 || tree.Number < group.VisibleInstanceCount);
 
     /// <summary>Call it for every picture.</summary>
     public void Show(float delta, Vector3 eye, Effects effects)
@@ -207,20 +209,20 @@ public partial class Scenery
     private static void Put(Tree tree, float burnt)
     {
         Transform3D where = tree.Turned > 0 ? new Transform3D(new Basis(Vector3.Up.Cross(tree.Way).Normalized(), tree.Turned) * tree.Where.Basis, tree.Where.Origin + Vector3.Up * 0.12f * tree.Turned) : tree.Where;
-        foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
+        foreach (MultiMesh group in tree.Drawn)
         {
-            if (tree.Turned > 0) group.SetInstanceTransform(n, where with { Origin = where.Origin - middle });
-            Tone(tree, group, n, tree.Shade, burnt);
+            if (tree.Turned > 0) group.SetInstanceTransform(tree.Number, where with { Origin = where.Origin - tree.Middle });
+            Tone(tree, group, tree.Number, tree.Shade, burnt);
         }
     }
 
     /// <summary>A bush is pressed flat and black.</summary>
     private static void Flatten(Tree tree)
     {
-        foreach ((MultiMesh group, int n, Vector3 middle) in tree.Drawn)
+        foreach (MultiMesh group in tree.Drawn)
         {
-            group.SetInstanceTransform(n, new Transform3D(Basis.FromScale(new Vector3(1.1f, 0.45f, 1.1f)) * tree.Where.Basis, tree.Where.Origin - middle));
-            Tone(tree, group, n, tree.Shade * 0.8f, tree.Char);
+            group.SetInstanceTransform(tree.Number, new Transform3D(Basis.FromScale(new Vector3(1.1f, 0.45f, 1.1f)) * tree.Where.Basis, tree.Where.Origin - tree.Middle));
+            Tone(tree, group, tree.Number, tree.Shade * 0.8f, tree.Char);
         }
     }
 }
