@@ -196,6 +196,7 @@ public partial class Main : Node
         {
             if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--map="))?[6..] is not { } name) return null;
             if (MapFile.All.FirstOrDefault(m => m.Id == name || m.Title == name) is { } plan) return plan.Title;
+            if (MapFile.Knows(name)) return name; // --map="New Coast 1.48213"
             GD.PrintErr($"There is no map '{name}'. There are: {string.Join(", ", MapFile.All.Select(m => m.Title))}");
             return null;
         }

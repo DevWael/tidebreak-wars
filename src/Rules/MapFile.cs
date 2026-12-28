@@ -58,7 +58,7 @@ public sealed record MapPlan(string Title, string About, bool Practice, bool Mir
 }
 
 /// <summary>Maps are files: NAME.json for people, and NAME.land with height and kind of each cell. tools/maps makes them.</summary>
-public static class MapFile
+public static partial class MapFile
 {
     public const int MostStarts = 8, MostVents = 48;
     private static readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
@@ -92,11 +92,12 @@ public static class MapFile
                 throw new FormatException($"The map {plan.Id} has something at [{string.Join(", ", place)}], and that is not on its land. Places are x and y in mm");
     }
 
-    public static MapPlan Plan(string title) => All.FirstOrDefault(m => m.Title == title) ?? throw new ArgumentException($"There is no map '{title}'", nameof(title));
+    public static MapPlan Plan(string title) => All.FirstOrDefault(m => m.Title == title) ?? OfCoast(title) ?? throw new ArgumentException($"There is no map '{title}'", nameof(title));
 
     /// <summary>Height in mm and kind of ground of each cell, row by row.</summary>
     public static (int Wide, int High, short[] Ground, byte[] Kind) Read(string id)
     {
+        if (ReadCoast(id) is { } coast) return coast;
         using Stream file = typeof(MapFile).Assembly.GetManifestResourceStream($"maps/{id}.land")!;
         var head = new byte[8];
         file.ReadExactly(head);

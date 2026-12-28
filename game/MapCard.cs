@@ -7,11 +7,35 @@ public static class MapCard
 {
     private static readonly Dictionary<string, (Image Colour, Image Height, Image Ice)> _loaded = [];
 
+    /// <summary>The same three pictures of a coast that the game has drawn itself, a point for each cell of 2 m.</summary>
+    private static (Image Colour, Image Height, Image Ice) OfCoast(NewCoast.Coast coast)
+    {
+        NewCoast.View view = coast.View;
+        const int edge = Landscape.Beyond;
+        int wide = coast.Wide, high = coast.High;
+        byte[] colour = new byte[wide * high * 3], height = new byte[colour.Length], ice = new byte[colour.Length];
+        Parallel.For(0, high, row =>
+        {
+            for (int column = 0; column < wide; column++)
+            {
+                int to = (row * wide + column) * 3, from = (row * 2 + edge) * view.Wide + column * 2 + edge;
+                // The sun stands in the north-west, as on the other cards.
+                float light = Math.Clamp(1.12f + 0.16f * (view.Height[from + view.Wide + 1] - view.Height[from - view.Wide - 1]), 0.62f, 1.45f);
+                for (int k = 0; k < 3; k++) colour[to + k] = (byte)Math.Clamp((view.Colour[from * 3 + k] + view.Colour[from * 3 + 3 + k] + view.Colour[(from + view.Wide) * 3 + k] + view.Colour[(from + view.Wide) * 3 + 3 + k]) / 4f * light, 0, 255);
+                height[to] = height[to + 1] = height[to + 2] = (byte)Math.Clamp((view.Height[from] + 8) * 16, 0, 255);
+                if (view.Ice is { } frost) ice[to] = ice[to + 1] = ice[to + 2] = frost[from];
+            }
+        });
+        Image Of(byte[] points) => Image.CreateFromData(wide, high, false, Image.Format.Rgb8, points);
+        return (Of(colour), Of(height), Of(ice));
+    }
+
     /// <param name="id">Of the map: see MapFile.All.</param>
     /// <param name="level">Height of the sea in m: 0 at Ebb, 3 at Flood.</param>
     public static Image Paint(string id, float level)
     {
-        if (!_loaded.TryGetValue(id, out var card) && !Godot.FileAccess.FileExists($"res://maps/{id}.card")) card = _loaded[id] = PlainLand.Card(id);
+        if (!_loaded.TryGetValue(id, out var card) && NewCoast.Coast.NumberOf(id) is { } number) card = OfCoast(NewCoast.Coast.Of(number)); // kept there, not here
+        else if (card.Colour == null && !Godot.FileAccess.FileExists($"res://maps/{id}.card")) card = _loaded[id] = PlainLand.Card(id);
         if (card.Colour == null)
         {
             byte[] file = Godot.FileAccess.GetFileAsBytes($"res://maps/{id}.card");

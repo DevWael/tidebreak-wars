@@ -7,6 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="../../data/game/*.csv;../../data/game/*.txt" LogicalName="%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/maps/*.*" LogicalName="maps/%(Filename)%(Extension)" /><EmbeddedResource Include="../../data/missions/*.json" LogicalName="missions/%(Filename)%(Extension)" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../NewCoast/TidebreakWars.NewCoast.csproj" /></ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TidebreakWars.Rules.Tests" />
     <InternalsVisibleTo Include="TidebreakWars.SpeedTest" />
