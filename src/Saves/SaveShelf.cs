@@ -231,6 +231,24 @@ public sealed class SaveShelf(string folder, string game, string build)
         (string?, SaveHead, byte[], byte[]) Not(SaveTrouble trouble, SaveHead? head = null) => (Say(trouble, head), head ?? new SaveHead(), [], []);
     }
 
+    /// <summary>
+    /// The state of a match in its newest save that is not later than a tick, or null. Only to look at: nobody goes back to it, so it counts for nothing.
+    /// It takes a moment, so call it beside the drawing.
+    /// </summary>
+    public byte[]? Before(string match, int tick)
+    {
+        lock (_lock)
+        {
+            try
+            {
+                if (List().Where(e => e.Trouble == SaveTrouble.None && e.Head!.Match == match && e.Head.Tick <= tick).MaxBy(e => e.Head!.Tick) is not { } entry) return null;
+                (SaveTrouble trouble, _, byte[] state, _) = SaveFile.Open(File.ReadAllBytes(Path.Combine(folder, entry.File)), Key(), build);
+                return trouble == SaveTrouble.None ? state : null;
+            }
+            catch (Exception problem) when (Expected(problem)) { return null; }
+        }
+    }
+
     /// <summary>Deletes a save, because the player wants it.</summary>
     /// <returns>Whether it is gone.</returns>
     public bool Delete(string name)

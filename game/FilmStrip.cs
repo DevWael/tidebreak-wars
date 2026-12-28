@@ -115,7 +115,7 @@ public sealed partial class FilmStrip(Main main) : Node
     }
 
     /// <summary>A replay that was made by another build of the same rules: for development that is enough.</summary>
-    private static (ReplayHead, Tape) Read(string path)
+    internal static (ReplayHead, Tape) Read(string path)
     {
         byte[] file = File.ReadAllBytes(path);
         (_, ReplayHead? front) = ReplayFile.Front(new MemoryStream(file));
