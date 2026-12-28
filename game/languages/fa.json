@@ -4326,5 +4326,12 @@
   "Radar gone by 2:00": "نابودی رادار پیش از 2:00",
   "None past the tanks": "هیچ‌کس از تانک‌ها نگذرد",
   "As good as new": "مثل روز اول"
+ },
+ "wild land": {
+  "Volcano": "آتشفشان",
+  "Rockfall": "ریزش کوه",
+  "Whirlwind": "گردباد",
+  "Wild land": "طبیعت سرکش",
+  "Not on this map": "در این نقشه نیست"
  }
 }
