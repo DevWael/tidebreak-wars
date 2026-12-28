@@ -162,13 +162,13 @@ On December 28, 2026 the start places of the four big maps were made fairer. No 
 | Salt Coast (69 of 80 ended) | 12 | 10 | 8 | **4** | 9 | 8 | 5 | 13 |
 | Great Delta (64) | 18 | 11 | **3** | 8 | 5 | 9 | 5 | 5 |
 | Northern Fjords (59) | 10 | 15 | 8 | **4** | 7 | 10 | **4** | **1** |
-| Storm Coast (49) | 8 | 7 | **4** | 10 | **2** | 4 | 9 | 5 |
+| Storm Coast (49) | 8 | 7 | **4** | 10 | **2** | **4** | 9 | 5 |
 
 5 to 20 wins of 40 are good enough. **Eight starts are below that, none is above.** 40 matches are fewer than the 60 that are wanted, and a match that nobody won counts against all four, so read them with care:
 
 - **Northern Fjords 8 is too weak with the new rules.** It won 1 of 40, and 30 of these matches ended. That is not chance. Before the giants it won 17%. The reason was not looked for yet.
 - **Storm Coast 5 is weak in both counts,** 2 of 40 here and 11 of 90 before.
-- The other six (3 or 4 wins) can be chance: each won 16% or more in the 90 matches before.
+- The other six (3 or 4 wins) can be chance: each won 17% or more in the 90 matches before.
 - **Great Delta 1 is the strongest:** 18 of the 31 matches that ended.
 
 **Many matches still do not end within 60 minutes:** 31 of 80 on Storm Coast, 21 on Northern Fjords, 16 on Great Delta and 11 on Salt Coast. Before the giants it was 7 to 15 of 100.
