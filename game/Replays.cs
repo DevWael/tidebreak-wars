@@ -74,10 +74,11 @@ public sealed class Showing : IDisposable
     public double Pace = 1;
 
     /// <param name="watch">See <see cref="Timeline"/>.</param>
-    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null)
+    /// <param name="from">See <see cref="Timeline"/>.</param>
+    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null, byte[]? from = null)
     {
-        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: watch));
-        if (onlyOwn) Eyes = tape.Setup.Players[Battle.Player].Side;
+        (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: watch, from: from));
+        if (onlyOwn) Eyes = tape.Setup.Players[head.Me].Side;
     }
 
     /// <summary>The same match once more, with what another showing of it has already played.</summary>

@@ -160,7 +160,7 @@ public partial class Battle
         Vector3[] air = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Air && !Now.Landed[i]).Select(i => Now.Place[i] + end.Drift[i] * 0.7f)];
         // Behind the flag is the army, or the base that was held.
         Vector3[] crowd = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && Now.Kind[i] == Mover.Fixed == end.Dawns && Now.Within[i] < 0).Select(i => Now.Place[i])];
-        end.Search = Task.Run(() =>
+        end.Search = Beside.Run(() =>
         {
             // The rules have stopped, so nobody writes while this reads.
             FilmDirector With(Vector3 middle) { var take = new Take(match, _ => { }, 0, middle, -1); return new(take, new FilmSet(land, take), sun, size); }

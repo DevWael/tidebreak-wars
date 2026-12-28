@@ -75,9 +75,9 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (lines.Length > 0)
         {
             // Beside the mouse where it hides the least: neither the plate of a vent nor the bars of the units.
-            Vector2 mouse = GetViewport().GetMousePosition(), room = new(lines.Max(l => Wide(l.Text, 18, Strong)) + 50, lines.Length * 32);
-            Rect2[] taken = [.. Hud.Part<VentLabels>().Boxes.Select(b => b.Grow(8)), .. Hud.Part<PlaceLabels>().Plates.Values.Select(p => p.Box.Grow(8)), .. Hud.Part<UnitBars>().Boxes];
-            Vector2[] places = [mouse + new Vector2(24, 20), mouse + new Vector2(24, -room.Y - 16), mouse + new Vector2(-room.X - 20, 20), mouse + new Vector2(-room.X - 20, -room.Y - 16), mouse + new Vector2(24, 56), mouse + new Vector2(-room.X / 2, -room.Y - 60), mouse + new Vector2(-room.X / 2, 84)];
+            Vector2 mouse = GetViewport().GetMousePosition(), room = new(lines.Max(l => Wide(l.Text, 18, Strong) + (l.Wait == "" ? 0 : Wide(l.Wait, 18, Strong) + 40)) + 50, lines.Length * 32);
+            Rect2[] taken = [.. Hud.Part<VentLabels>().Boxes.Select(b => b.Grow(8)), .. Hud.Part<PlaceLabels>().Plates.Values.Select(p => p.Box.Grow(8)), .. Hud.Part<UnitBars>().Boxes, .. Hud.Part<UnitBars>().Signs];
+            Vector2[] places = [mouse + new Vector2(24, 20), mouse + new Vector2(24, -room.Y - 16), mouse + new Vector2(-room.X - 20, 20), mouse + new Vector2(-room.X - 20, -room.Y - 16), mouse + new Vector2(24, 56), mouse + new Vector2(-room.X / 2, -room.Y - 60), mouse + new Vector2(-room.X / 2, 84), mouse + new Vector2(60, -room.Y / 2), mouse + new Vector2(-room.X - 60, -room.Y / 2), mouse + new Vector2(24, -room.Y - 56), mouse + new Vector2(-room.X - 20, 56)];
             at = places.MinBy(p => taken.Sum(t => t.Intersection(new Rect2(p, room)).Area) + (Hud.IsUnderPanel(new Rect2(p, room)) ? 1e6f : 0));
         }
         foreach ((UnitType type, string text, Color colour, string wait) in lines)

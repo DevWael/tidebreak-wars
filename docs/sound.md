@@ -61,6 +61,10 @@ Missing, for the sound agent. All are quiet beds of 30 to 60 seconds without any
 | `thunder_far0` to `2` | Rolling far away, 4 to 6 seconds, no crack | `thunder`, slower |
 | `storm_comes` | One gust that swells for 4 seconds, when the front reaches the view | nothing |
 
+## The thread that mixes
+
+Godot mixes on a thread of its own. Each time a volume is set, it makes a new list of volumes for that thread and throws the old one away about two pictures later, also when the thread still reads it. On a computer with far too much to do and very short pictures the program can end there; that was seen once, at the start of a part of the self-test beside the rules tests. So what follows something in every picture (music, the coast, alarms, commanders) tells only what is new: `Follow` in `game/Volumes.cs`. The music alone told two volumes in every picture and tells none now while nothing changes. Sounds in the world are told by the engine itself, so it is rarer now and not impossible.
+
 ## Measuring without ears
 
 `$GODOT --headless --path game -- --soundtest [--soundfile=/tmp/battle.wav]` takes about a minute. It plays a battle of 300 units with nearly every weapon and two strikes in real time and listens to what leaves the game: counts by weight, loudness, peaks, time. Then it checks the rules above one by one. `tools/test_all.sh` runs it.

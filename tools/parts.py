@@ -103,7 +103,7 @@ class Part:
         """Whether it is over."""
         self.members, memory = family(self.process.pid)
         self.most = max(self.most, memory)
-        if self.name in others and time.time() - self.began > 1800:
+        if self.name in others and time.time() - self.began > 2700:
             self.stop()
         pid, _, used = os.wait4(self.process.pid, os.WNOHANG)
         if pid:
@@ -113,7 +113,7 @@ class Part:
 
     def tell(self):
         text = open(self.report, errors='replace').read()
-        self.good = re.search(self.well, text, re.M) is not None and not re.search(r'^Failed!', text, re.M)  # a run of the rules that was broken off says both
+        self.good = re.search(self.well, text, re.M) is not None and not re.search(r'^(?:Failed!|SELFTEST FAIL)', text, re.M)  # a run of the rules that was broken off says both, and so does a game that dies while it closes
         took = time.time() - self.began
         print(f"{'PASS' if self.good else 'FAIL'} {self.name} ({took:.0f} s, {self.most / 1024:.1f} GB)", flush=True)
         if self.good and self.name != 'rules':

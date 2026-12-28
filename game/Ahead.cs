@@ -26,7 +26,7 @@ public static class Ahead
             if (_works) return;
             _works = true;
         }
-        Task.Run(Work);
+        Beside.Run(Work);
     }
 
     /// <summary>
@@ -36,8 +36,11 @@ public static class Ahead
     public static void Finish(string map, SeaSpeed sea)
     {
         lock (_door) if (_wanted is not { } one || (one.Map, one.Sea) != (map, sea)) _wanted = null;
+        CoastWork.Stop(); // a coast that is under way is that of the match: it waits for it, and does not draw it twice
         lock (_work) { }
         lock (_door) _wanted = null;
+        CoastWork.Stop(); // it may have asked once more meanwhile
+        NewCoast.Coast.KeepOnly(map);
     }
 
     /// <summary>Whether nothing is being prepared, for the watch over the time of loading.</summary>
@@ -48,20 +51,23 @@ public static class Ahead
         while (true)
         {
             await Task.Delay(250); // somebody who goes through the maps passes most of them quickly
-            (string Map, SeaSpeed Sea)? done = null;
+            (Map Map, Landscape Land)? done = null; // the things themselves: to ask for them again later could push out those of a match that has begun
+            string? first;
+            lock (_door) first = _wanted?.Map;
+            if (first != null && !CoastWork.Want(first, CoastWork.Page.Match)) continue; // while the player presses on, only the last one is drawn
             lock (_work)
             {
                 (string map, SeaSpeed sea, bool race) next;
                 lock (_door)
                 {
-                    if (_wanted is not { } wanted) { _works = false; return; }
+                    if (Beside.Ends || _wanted is not { } wanted) { _works = false; return; }
                     next = wanted;
                 }
                 try
                 {
                     Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
                     if (Counts()) Saves.WarmUp();
-                    if (Counts()) done = (next.map, next.sea);
+                    if (Counts()) done = (Map.GetReady(next.map, next.sea), Landscape.Of(next.map));
                 }
                 catch (Exception problem) { GD.PushWarning($"{next.map} could not be prepared: {problem.Message}"); } // the match itself will say what is wrong
                 lock (_door) if (_wanted == next) _wanted = null;
@@ -70,8 +76,8 @@ public static class Ahead
             }
             // The villages last, and a match does not wait for them: the way in passes them only when they are known (Battle.Overture.cs).
             if (done is not { } ready) continue;
-            try { LifeView.WorkOut(Map.GetReady(ready.Map, ready.Sea), Landscape.Of(ready.Map)); }
-            catch (Exception problem) { GD.PushWarning($"{ready.Map} has no life yet: {problem.Message}"); } // no text
+            try { LifeView.WorkOut(ready.Map, ready.Land); }
+            catch (Exception problem) { GD.PushWarning($"{ready.Map.Title} has no life yet: {problem.Message}"); } // no text
         }
     }
 

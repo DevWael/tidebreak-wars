@@ -149,6 +149,14 @@ They are a story, so they are written anew in each language and not translated. 
 
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
 
+## Matches together
+
+The words of a table where friends meet, short and warm: the host is the one who invites (Gastgeber, anfitrión, hôte, хозяин, 房主, 방장).
+
+- **"Ready"** of a person has a text of its own, `"Ready#person"`. The other one is about a building or a power, and that is another word in Portuguese, Japanese and German.
+- **Nobody knows whether a player is a woman or a man.** So the state is written without either: "ليس بعد", "Aún no", "Noch nicht", "Ещё нет". The one who is missing is named after a colon or a verb: "بانتظار: {0}", "Falta {0}", "Ждём: {0}".
+- "A COMPUTER PLAYS FOR", "IS BACK" and "HAS LEFT" stand above the name of the player and are read together with it.
+
 ## The controller
 
 It is called what players call it: ذراع التحكم in Arabic, Control, Controle, Oyun kolu, 手柄, Controller, Manette, Геймпад, コントローラー, 컨트롤러, دسته. The sticks are عصا, stick, analógicos, çubuk, 摇杆, стики, スティック, 스틱, آنالوگ.

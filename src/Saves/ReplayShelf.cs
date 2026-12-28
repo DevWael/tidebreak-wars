@@ -1,3 +1,5 @@
+using TidebreakWars.Rules;
+
 namespace TidebreakWars.Saves;
 
 /// <summary>A replay in the list.</summary>
@@ -84,7 +86,7 @@ public sealed class ReplayShelf(string folder, string game, string build)
             DateTime changed = File.GetLastWriteTimeUtc(path);
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             (SaveTrouble trouble, ReplayHead? head) = ReplayFile.Front(file);
-            if (trouble == SaveTrouble.None && head!.Build != build) trouble = SaveTrouble.OtherVersion;
+            if (trouble == SaveTrouble.None && (head!.Build != build || MapFile.IsGone(head.Map))) trouble = SaveTrouble.OtherVersion;
             return new ReplayEntry(name, trouble, head, IsLocked(name), changed);
         }
         catch (Exception problem) when (SaveShelf.Expected(problem)) { return new ReplayEntry(name, SaveTrouble.Unreadable, null, IsLocked(name), default); }

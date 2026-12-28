@@ -52,7 +52,7 @@ public partial class Sounds : Node3D
         Read();
         // Now, and not in the first battle; beside the drawing, because it goes through 58 MB the first time. Who is asked for before that is heard at once.
         AudioStream[] all = [.. _sounds.Values.SelectMany(c => c.Clips).Distinct()];
-        Task.Run(() => { foreach (AudioStream clip in all) Mixer.HeardFor(clip); });
+        Beside.Run(() => { foreach (AudioStream clip in all) if (!Beside.Ends) Mixer.HeardFor(clip); });
         AddChild(Voices);
         AddChild(_ear);
         AddChild(_siren);
@@ -249,7 +249,7 @@ public partial class Sounds : Node3D
         for (int n = 0; n < 2; n++)
         {
             _alarmIn[n] = Mathf.MoveToward(_alarmIn[n], n == _alarmNow ? 1 : 0, delta / take);
-            _alarm[n].VolumeDb = alarm.Row.Level + Mathf.LinearToDb(Math.Max(0.0001f, _alarmLoud * Mathf.Sin(_alarmIn[n] * Mathf.Pi / 2)));
+            _alarm[n].Follow(alarm.Row.Level + Mathf.LinearToDb(Math.Max(0.0001f, _alarmLoud * Mathf.Sin(_alarmIn[n] * Mathf.Pi / 2))));
         }
 
         void Start(float from)
@@ -358,7 +358,7 @@ public partial class Sounds : Node3D
         foreach ((string name, AudioStreamPlayer player) in _loops)
         {
             float target = _wanted[name] * (paused ? 0 : over ? 0.3f : 1), current = Mathf.DbToLinear(player.VolumeDb);
-            player.VolumeDb = Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(current, target, 1 - Mathf.Exp((paused ? -8 : -1.6f) * delta))));
+            player.Follow(Mathf.LinearToDb(Math.Max(0.001f, Mathf.Lerp(current, target, 1 - Mathf.Exp((paused ? -8 : -1.6f) * delta)))));
         }
     }
 }

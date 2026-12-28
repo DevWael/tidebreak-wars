@@ -18,7 +18,7 @@ public partial class Film(Main main, string folder) : Node
     {
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); }
-        GetTree().Quit();
+        Beside.Quit(GetTree());
     }
 
     private async Task Jumps()

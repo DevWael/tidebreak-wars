@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME, TABLES = ROOT / "game", ROOT / "game/languages"
 # Files whose words no player sees: tests, pictures for developers, and lists of names for files.
-INSIDE = re.compile(r"^(Battle\.Saving|SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Pictures|Portraits|Parade|Reel|Budget|DailyCheck|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
+INSIDE = re.compile(r"^(CoastName|Battle\.Saving|SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Pictures|Portraits|Parade|Reel|Budget|DailyCheck|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
 FORMS = {"ar": ["zero", "one", "two", "few", "many", "other"], "es": ["one", "other"], "pt": ["one", "other"], "tr": ["one", "other"], "zh": ["other"], "de": ["one", "other"], "fr": ["one", "other"], "ru": ["one", "few", "many", "other"], "uk": ["one", "few", "many", "other"],
          "ja": ["other"], "ko": ["other"], "fa": ["one", "other"]}
 SOUNDS = GAME / "sounds"
@@ -168,12 +168,26 @@ def data_texts():
         yield "data/conquest/coast.json", region["name"]
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
-    for file in sorted((ROOT / "data/missions").glob("*.json")):
-        yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/missions/{file.name}")
+    yield from coast_texts()
+    for file in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
+        yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/{file.parent.name}/{file.name}")
     for file in (ROOT / "src/Record/Medal.cs", ROOT / "src/Record/RecordBook.cs", ROOT / "src/Saves/SaveShelf.cs"):  # what the libraries say to the player
         for l in literals(file.read_text(encoding="utf8")):
             if is_text(l.text) and not any(c[0].endswith("Exception") or c[0] == "Regex" for c in l.calls):
                 yield f"src/{file.parent.name}/{file.name}:{l.line}", l.text
+
+
+def coast_texts():
+    """The names on the coasts that the game draws itself: their vents, forts and bridges."""
+    for file in (ROOT / "src/NewCoast/Find.cs", ROOT / "src/NewCoast/Coast.cs"):
+        code, where = file.read_text(encoding="utf8"), f"src/NewCoast/{file.name}"
+        for kind in re.findall(r'\bOwnVents\("(\w+)"', code):  # each start place has one, with its number
+            yield from ((where, f"{kind} Vent {n}") for n in range(1, 9))
+        yield from ((where, name) for name in re.findall(r'"([A-Z][\w -]* Vent)"', code))
+        forts = re.search(r"_forts = new\(\)\s*\{(.*?)\};", code, re.S)
+        if forts:
+            yield where, "Bridge"
+            yield from ((where, name) for name in re.findall(r'"([A-Z][^"]*)"', forts.group(1)))
 
 
 def map_texts(plan, where):
