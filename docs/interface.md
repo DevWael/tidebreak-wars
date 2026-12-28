@@ -33,8 +33,9 @@ How the menus and the battle screen hang together, what was decided for it, and 
 - **The map** is as large as there is room. A click on a number takes that place, a second click gives it back to chance. The names of the countries stand at their places.
 - **Who plays:** one level for all, the usual matches, and a row for each computer: country, level, colour, place, team, and a cross to take it out. With one computer the row has no level and no team, because the row above says it. "One more" adds one.
 - **Below** the faces of the commanders one will meet. A single enemy left to chance is one of five.
-- **Rules** has the rest behind one key. Beside the key stands only what is not as usual.
-- A computer is called by its country everywhere on this screen. Only one left to chance has a number.
+- **Rules** has the rest behind one key. Beside the key stands only what is not as usual. When that is too much for the line, only the signs stay, and START never moves.
+- A computer is called by its country everywhere on this screen. One left to chance is "Computer 3" in its row, on the map and in every note, and two of the same country have their number too. A single one left to chance is "Surprise".
+- While the settings give every side a fixed colour, the own colour cannot be pressed.
 - Gone: the window "Who plays, and where?", the window for the ally in survival, the line with seven rules, "8 teams" on every map, the sentence about the map, the legend.
 
 ## One hand
