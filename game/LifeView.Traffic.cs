@@ -8,7 +8,7 @@ public sealed partial class LifeView
 {
     // ---- Boats ----
 
-    private record struct BoatState(float Far, float Pace, bool Out, float Wake, float Turned);
+    private record struct BoatState(float Far, float Pace, bool Out, float Wake, float Turned, Vector2 Aside);
     private BoatState[] _boats = [];
     private readonly Dictionary<int, MeshInstance3D> _hulls = []; // the boats with a model of the map
     /// <summary>How many boats are away from their mooring.</summary>
@@ -35,7 +35,7 @@ public sealed partial class LifeView
             bool away = IsAway(boat);
             // Who has just left or is on the way back is somewhere between.
             float far = !away ? 0 : _battle.Tides.Still ? boat.Way.Length : Math.Min(boat.Way.Length, 2 + SinceAfloat(boat) * Cruise(boat));
-            _boats[n] = new BoatState(far, 0, away, 0, away ? 0 : 1);
+            _boats[n] = new BoatState(far, 0, away, 0, away ? 0 : 1, default);
         }
     }
 
@@ -107,6 +107,8 @@ public sealed partial class LifeView
             float resting = Mathf.SmoothStep(16, 0, length - it.Far) * (away ? 1 : 0); // over the fish it drifts
             place += new Vector3(Mathf.Sin(clock * 0.05f), 0, Mathf.Cos(clock * 0.062f)) * 5 * resting;
             heading += 0.5f * Mathf.Sin(clock * 0.04f) * resting;
+            it.Aside = away ? it.Aside.Lerp(ClearOf(place), 1 - Mathf.Exp(-0.8f * delta)) : default;
+            place += new Vector3(it.Aside.X, 0, it.Aside.Y);
             if (!own && !_crowd.Sees(place, 9)) continue;
             float bed = away ? _land.HeightAt(place.X, place.Z) : boat.Bed, level = _moment.Level;
             float draft = own ? boat.Draft : 0, lies = own ? boat.Draft > 0 ? -0.1f : 0.4f : LifeModels.KeelOf(boat.Empty);
@@ -133,11 +135,29 @@ public sealed partial class LifeView
         }
     }
 
+    /// <summary>How far a boat makes room for the ships around it. Never up onto the land.</summary>
+    private Vector2 ClearOf(Vector3 place)
+    {
+        Vector2 away = default;
+        foreach ((int unit, float wide) in _near.Around(place, 24))
+        {
+            Vector2 gap = new(place.X - _moment.Now.Place[unit].X, place.Z - _moment.Now.Place[unit].Z);
+            float far = gap.Length(), room = wide * 1.6f + 9;
+            if (far < room) away += gap / Math.Max(0.5f, far) * (room - far);
+        }
+        away = away.LimitLength(16);
+        return _land.HeightAt(place.X + away.X, place.Z + away.Y) < _moment.Level - 0.7f ? away : default;
+    }
+
     // ---- Cars ----
 
     private record struct TripState(float Far, bool Back, float Pace, float Timer, float Roll, float Turned, float Stuck);
     private TripState[] _trips = [];
     public int Driving { get; private set; }
+    /// <summary>For tests: cars in view that stand in the sea.</summary>
+    internal int CarsWet { get; private set; }
+
+    private bool IsWet(Vector3 place) => _map.BridgeAt(CellAt(place)) < 0 && _land.HeightAt(place.X, place.Z) < _moment.Level + 0.1f;
 
     private void BeginTrips() => _trips = new TripState[_plan!.Trips.Count];
 
@@ -164,7 +184,7 @@ public sealed partial class LifeView
 
     private void ShowTrips(float delta, float share)
     {
-        Driving = 0;
+        Driving = CarsWet = 0;
         for (int n = 0; n < _trips.Length; n++)
         {
             LifePlan.Trip trip = _plan!.Trips[n];
@@ -211,7 +231,10 @@ public sealed partial class LifeView
             float side = trip.Farm ? 0 : 1.3f + 1.3f * Mathf.SmoothStep(9, 1, Math.Min(it.Far, length - it.Far));
             heading = Smooth(trip.Way, it.Far, heading) + it.Turned * Mathf.Pi;
             var right = new Vector3(-Mathf.Cos(heading), 0, Mathf.Sin(heading));
+            // At the edge of the sea it stays in the middle of the road, or goes over to the dry side.
+            if (IsWet(place + right * (side + 1))) side = !IsWet(place - right * (side + 1)) && it.Pace < 1 ? -side : 0;
             place += right * side;
+            if (IsWet(place)) CarsWet++;
             if (_map.BridgeAt(CellAt(place)) < 0) place.Y = _land.HeightAt(place.X, place.Z);
             float wheel = LifeModels.WheelOf(trip.Kind);
             it.Roll = (it.Roll + it.Pace * delta / Math.Max(0.1f, wheel)) % Mathf.Tau;

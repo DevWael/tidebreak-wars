@@ -86,6 +86,9 @@ public partial class SelfTest
         Check("the boats are out at Flood, and fewer at Ebb", flood > ebb, $"{flood} at Flood, {ebb} at Ebb");
         Check("none lies with its keel in the ground at sea, and none floats over the sand", wrong + life.BoatsWrong == 0, $"{wrong} {life.BoatsWrong}");
 
+        LifeWay[] roads = [.. life.Plan!.Trips.Where(t => !t.Farm).Select(t => t.Way)];
+        Check("no car stands in the sea when it rests", roads.Length > 0 && life.CarsWet == 0 && roads.All(w => Math.Min(w.Start.Y, w.End.Y) > Landscape.FloodLine + 0.3f), $"{roads.Length} roads, {life.CarsWet} wet, lowest end {roads.Min(w => Math.Min(w.Start.Y, w.End.Y)):F2}");
+
         // ---- It stands still with the match ----
 
         battle.Freeze();

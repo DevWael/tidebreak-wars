@@ -128,7 +128,7 @@ public sealed partial class LifePlan
         var stops = new List<(int Cell, int Village)>();
         foreach (Village v in Villages)
         {
-            int[] near = [.. CellsAround(v.Middle, v.Reach + 24).Where(c => _rim[c] >= 1 && _map.BridgeAt(c) < 0 && _map.Ground[c] > Dry * 1000)];
+            int[] near = [.. CellsAround(v.Middle, v.Reach + 24).Where(c => _rim[c] >= 1 && _map.BridgeAt(c) < 0 && _map.Ground[c] > Dry * 1000 + 500)];
             for (int n = 0; n < Math.Min(3, 1 + v.Homes.Length / 4) && near.Length > 0; n++) stops.Add((One(near), v.Number));
         }
         if (stops.Count == 0) return;
@@ -142,7 +142,7 @@ public sealed partial class LifePlan
             if (to < 0)
             {
                 // No other village: to the far end of the road.
-                int[] ends = [.. _search.Reached.Where(c => _search.CostOf(c) > 110 && _map.Ground[c] > Dry * 1000 && !IsForWar(Flat(c)))];
+                int[] ends = [.. _search.Reached.Where(c => _search.CostOf(c) > 110 && _map.Ground[c] > Dry * 1000 + 500 && !IsForWar(Flat(c)))];
                 if (ends.Length == 0) continue;
                 to = ends[^(1 + _dice.Next(1 + ends.Length / 5))];
             }

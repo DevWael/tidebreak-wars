@@ -22,6 +22,7 @@ public sealed partial class LifePlan
         // Flat, dry, away from the bases and not through a village.
         var price = new float[_map.Cells];
         var trees = new HashSet<int>(_land.Things.Where(t => t.Size > 0.45f && t.Name is not "stone").SelectMany(t => { int c = CellAt(t.X, t.Z); return (int[])[c, c - 1, c + 1, c - _map.Width, c + _map.Width]; })); // no text
+        var bushes = new HashSet<int>(_land.Things.Select(t => CellAt(t.X, t.Z)));
         for (int c = 0; c < _map.Cells; c++)
         {
             if (_onFoot[c] <= 0 || _taken[c] || trees.Contains(c) || KindOf(c) == "forest" || _map.Ground[c] < 3500) continue;
@@ -32,7 +33,7 @@ public sealed partial class LifePlan
             for (int d = 1; d <= 5 && free && x > 7 && y > 7; d++) foreach (int n in (ReadOnlySpan<int>)[c - d, c + d, c - d * _map.Width, c + d * _map.Width, c + d * (_map.Width + 1), c - d * (_map.Width + 1), c + d * (_map.Width - 1), c - d * (_map.Width - 1)]) if (_map.IsBlocked(n) || _map.HouseAt(n) >= 0) free = false;
             if (!free) continue;
             float slope = Math.Max(Math.Abs(_map.Ground[c + 1] - _map.Ground[c - 1]), Math.Abs(_map.Ground[c + _map.Width] - _map.Ground[c - _map.Width])) / 4000f;
-            price[c] = 1 + 22 * slope + (IsRoad(c) ? 2.5f : 0);
+            price[c] = 1 + 22 * slope + (IsRoad(c) ? 2.5f : 0) + (bushes.Contains(c) ? 8 : bushes.Contains(c - 1) || bushes.Contains(c + 1) || bushes.Contains(c - _map.Width) || bushes.Contains(c + _map.Width) ? 3 : 0);
         }
         List<int>? best = null;
         float most = 0;
@@ -67,7 +68,7 @@ public sealed partial class LifePlan
         var line = new List<Vector2>();
         for (int n = 0; n < best.Count - 6; n += 9) line.Add(Flat(best[n]));
         line.Add(Flat(best[^1]));
-        for (int round = 0; round < 2; round++) for (int n = 1; n < line.Count - 1; n++) line[n] = (line[n - 1] + 2 * line[n] + line[n + 1]) / 4;
+        for (int round = 0; round < 5; round++) for (int n = 1; n < line.Count - 1; n++) line[n] = (line[n - 1] + 2 * line[n] + line[n + 1]) / 4;
         line = LifeWay.Soft(line, 3);
         var heights = line.Select(p => _land.HeightAt(p.X, p.Y)).ToArray();
         for (int round = 0; round < 6; round++) for (int n = 1; n < heights.Length - 1; n++) heights[n] = Math.Max((heights[n - 1] + 2 * heights[n] + heights[n + 1]) / 4, _land.HeightAt(line[n].X, line[n].Y));
