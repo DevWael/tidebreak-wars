@@ -193,7 +193,7 @@ public sealed partial class TogetherScreen
         Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
         string? late = all.FirstOrDefault(c => c is { Kind: ChairKind.Person, Ready: false } && c != Mine)?.Name;
         string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : ""; // no text
-        _go!.Text = IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY");
+        _go!.Text = IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
         _go.Disabled = IsHost && _shown.Missing != null;
         Menu.Dress(_go, IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
         _why!.Text = enemy != "" ? enemy : late != null ? T($"{late} is not ready") : IsHost || !Mine.Ready ? "" : T($"{_shown.Chairs[0].Name} can start now");
