@@ -51,7 +51,7 @@ def tigerskin(s):
     """The coat of a tiger: broad black stripes run in from both edges. Between them is a light red that the shader takes for the colour of the side,
     because paint whose name ends in "team" would turn the stripes into that colour too."""
     x, z = np.abs(s.P[..., 0]), s.P[..., 2]
-    colour, *rest = np.array([1.0, 0.735, 0.70]) * (0.94 + 0.06 * noise(s.P, 0.8, 206))[..., None], 0.5, 0.05, 0, 0
+    colour, *rest = np.array([1.0, 0.66, 0.62]) * (0.94 + 0.06 * noise(s.P, 0.8, 206))[..., None], 0.5, 0.05, 0, 0
     wave = ((z + 0.75 * x + 0.10 * np.sin(5 * x)) / 0.92) % 1
     wide = 0.12 + 0.24 * smooth(0.06, 0.75, x)
     bar = smooth(0.05, -0.02, np.abs(wave - 0.5) - wide / 2) * smooth(0.10, 0.20, x)
