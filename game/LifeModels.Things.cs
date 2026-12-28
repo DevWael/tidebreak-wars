@@ -28,6 +28,9 @@ public static partial class LifeModels
             case LifeKind.Fence: Fence(s); break;
             case LifeKind.Scarecrow: Scarecrow(s); break;
             case LifeKind.Kite: Kite(s); break;
+            case LifeKind.KiteLine: s.Paint("e9e2cf").Quad(new(-0.035f, 0, 0), new(0.035f, 0, 0), new(0.035f, 0, 1), new(-0.035f, 0, 1)); break; // 1 m along Z: whoever draws it stretches it
+            case LifeKind.Easel: Easel(s); break;
+            case LifeKind.Campfire: Campfire(s); break;
         }
     }
 
