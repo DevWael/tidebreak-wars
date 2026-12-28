@@ -155,6 +155,7 @@ public static partial class Texts
     /// <param name="about">For an English word that means two things: what it is about here. The table has it as "word#about".</param>
     public static string T(string english, string about = "")
     {
+        if (MapName.OfCoast(english) is { } coast) return coast;
         if (Language.IsEnglish || english == "") return english;
         if (about != "" && Language.Table.TryGetValue(english + "#" + about, out Language.Entry? own)) return own.Text!;
         if (Language.Table.TryGetValue(english, out Language.Entry? entry) && entry.Text != null) return entry.Text;
@@ -196,7 +197,7 @@ public static partial class Texts
 
         public void AppendLiteral(string text) { if (_key == null) _plain.AppendLiteral(text); else _key.Append(text); }
         // A name that has its own line in the table comes in the language of the player by itself.
-        public void AppendFormatted<V>(V value) { if (_key == null) _plain.AppendFormatted(value); else Add(value is string name ? Shown(name) : value is IFormattable number ? number.ToString(null, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
+        public void AppendFormatted<V>(V value) { if (_key == null) { if (value is string title && MapName.OfCoast(title) is { } coast) _plain.AppendFormatted(coast); else _plain.AppendFormatted(value); } else Add(value is string name ? Shown(name) : value is IFormattable number ? number.ToString(null, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
         public void AppendFormatted<V>(V value, string? format) { if (_key == null) _plain.AppendFormatted(value, format); else Add(value is IFormattable number ? number.ToString(format, CultureInfo.InvariantCulture) : value?.ToString() ?? ""); }
 
         private readonly void Add(string value)
@@ -240,6 +241,7 @@ public static partial class Texts
 
     private static string InOwn(string text)
     {
+        if (MapName.OfCoast(text) is { } coast) return coast;
         if (Language.IsEnglish || text == "") return text;
         if (Language.Table.TryGetValue(text, out Language.Entry? entry) && entry.Text != null) return entry.Text;
         if (Language.Watches && text[0] != LeftMark && !text.Any(Language.IsRight) && text.Any(char.IsLower)) Language.Around.Add(text);

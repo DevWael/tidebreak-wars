@@ -9,7 +9,7 @@ internal static class Room
 
     public static void Show(string? only)
     {
-        foreach (MapPlan plan in MapFile.All.Where(p => !p.Practice && (only == null || p.Title == only))) One(plan);
+        foreach (MapPlan plan in only != null ? [MapFile.Plan(only)] : MapFile.All.Where(p => !p.Practice).ToArray()) One(plan);
     }
 
     private static void One(MapPlan plan)
@@ -46,7 +46,7 @@ internal static class Room
     public static int Circle(string? only)
     {
         bool fine = true;
-        foreach (MapPlan plan in MapFile.All.Where(p => only == null || p.Title == only))
+        foreach (MapPlan plan in only != null ? [MapFile.Plan(only)] : MapFile.All)
         {
             int starts = plan.Starts.Length;
             for (int s = 0; s < starts; s++)

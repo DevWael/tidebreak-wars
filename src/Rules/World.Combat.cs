@@ -9,6 +9,8 @@ public sealed partial class World
     private readonly List<(int From, int Victim, int Harm)> _hits = []; // From: the id of who did it. Harm: in 1/100 of a hit point
     public readonly int[] LostInBattle;
     public readonly int[] LostToWater;
+    /// <summary>For missions: how many volleys each player has fired, and how many units each side has lost to mines, and ships on dry ground.</summary>
+    public readonly int[] Fired = new int[MostPlayers];
 
     /// <summary>How far the first weapon of a unit reaches now.</summary>
     public int RangeOf(int i) => IsActive(i) ? Reaching(i, RangeOf(Player[i], Type[i])) * TypeOf(i).Ability.Range / 100 : Reaching(i, RangeOf(Player[i], Type[i]));

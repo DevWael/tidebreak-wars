@@ -338,7 +338,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
 
     private string InWords(Best best) => best.Kind switch
     {
-        BestKind.Waves => T($"Best wave on {LevelName} at {battle.Match.Setup.Map}: {best.Count}"),
+        BestKind.Waves => T($"Best wave on {LevelName} at {MapName.InRecord(battle.Match.Setup.Map)}: {best.Count}"),
         BestKind.FirstWin => T("Your first victory"),
         BestKind.FirstOnLevel => T($"Your first win on {LevelName}"),
         BestKind.Faster => T($"Fastest win on {LevelName} at {battle.Match.Setup.Map}: {Records.Time(battle.Now.Tick / (double)Tide.TicksPerSecond)} (old best {Records.Time(best.Before!.Seconds)})"),
