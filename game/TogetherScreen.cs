@@ -59,6 +59,8 @@ internal static class Identity
 public sealed partial class TogetherScreen : ChoiceScreen
 {
     public event Action? Back;
+    /// <summary>Somebody goes home after an evening. The others play on.</summary>
+    public event Action<Evening>? Parts;
     /// <summary>The match begins: the session goes on with whoever builds its world.</summary>
     public event Action<Session>? Begins;
 
@@ -305,6 +307,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         _finds = false;
         if (_session == null) { Back?.Invoke(); return; }
+        if (_session.Evening is { IsEmpty: false } evening) { _session.Dispose(); Parts?.Invoke(evening); return; }
         LeaveTable("");
     }
 

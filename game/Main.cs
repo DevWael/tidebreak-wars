@@ -180,6 +180,8 @@ public partial class Main : Node
 
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
+    /// <summary>For tests and pictures.</summary>
+    internal Control? ScreenNow => _screen;
     /// <summary>Which screen it is, for the controller, which comes back to where it was.</summary>
     public string ScreenName => _screen?.GetType().Name ?? "";
 
@@ -263,6 +265,7 @@ public partial class Main : Node
     private void Enter()
     {
         AddChild(_battle);
+        BeginWatching(_battle!);
         var layer = new CanvasLayer { Layer = 1 };
         _battle!.AddChild(layer);
         layer.AddChild(Hud = new Hud(_battle));
@@ -621,7 +624,7 @@ public partial class Main : Node
     {
         Battle battle = _battle!;
         Snapshot now = battle.Now;
-        bool won = now.Winner == battle.Side;
+        bool won = battle.Won;
         _music.Set(won ? Music.Mood.Won : Music.Mood.Lost);
         int me = battle.Side, other = Enumerable.Range(0, now.Score.Length).Where(s => s != me).MaxBy(s => s == now.Winner ? int.MaxValue : now.Score[s]); // of several the winner, or the best
         string them = Sides.Many ? Sides.FullName(other) : T("enemy"), time = Look.Minutes(now.Tick), sea = Shown(MatchChoice.NameOf(battle.Match.Setup.Sea)).Lower(), map = MapName.Full(battle.Match.Setup.Map);

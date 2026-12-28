@@ -245,34 +245,34 @@ public class EveningTests
     [Fact]
     public void A_tournament_has_one_match_less_than_people_and_nobody_plays_twice_at_the_start()
     {
-        for (int count = Course.Least; count <= Course.Most; count++)
+        for (int count = Tourney.Least; count <= Tourney.Most; count++)
         {
             ulong[] people = [.. Enumerable.Range(1, count).Select(n => (ulong)n * 100)];
             for (int seed = 0; seed < 40; seed++)
             {
                 var dice = new Random(seed);
-                Course course = Course.Of(people);
-                Assert.Equal(count == 3 ? 3 : count - 1, course.Duels.Length);
+                Tourney tourney = Tourney.Of(people);
+                Assert.Equal(count == 3 ? 3 : count - 1, tourney.Duels.Length);
                 var played = new int[count];
-                while (course.Next is >= 0 and var next)
+                while (tourney.Next is >= 0 and var next)
                 {
-                    Duel duel = course.Duels[next];
+                    Duel duel = tourney.Duels[next];
                     Assert.NotEqual(duel.A, duel.B);
                     played[duel.A]++;
                     played[duel.B]++;
-                    course = course.With(next, dice.Next(2) == 0 ? duel.A : duel.B, dice.Next(100, 900));
-                    var letter = new Unpacking(new Parcel().Put(course).Written);
-                    Course back = Post.ReadCourse(ref letter);
-                    Assert.Equal(course.Duels, back.Duels);
-                    Assert.Equal(course.Champion, back.Champion);
+                    tourney = tourney.With(next, dice.Next(2) == 0 ? duel.A : duel.B, dice.Next(100, 900));
+                    var letter = new Unpacking(new Parcel().Put(tourney).Written);
+                    Tourney back = Post.ReadTourney(ref letter);
+                    Assert.Equal(tourney.Duels, back.Duels);
+                    Assert.Equal(tourney.Champion, back.Champion);
                 }
-                Assert.InRange(course.Champion, 0, count - 1);
+                Assert.InRange(tourney.Champion, 0, count - 1);
                 Assert.All(played, n => Assert.True(n > 0));
                 // Nobody waits longer for his first match than two others play one more.
                 Assert.True(played.Max() - played.Min() <= 2);
             }
             // Those who go home lose, and it always comes to an end.
-            Course left = Course.Of(people).Without(k => k == people[^1]);
+            Tourney left = Tourney.Of(people).Without(k => k == people[^1]);
             Assert.Equal(count - 1, left.Champion);
         }
     }
@@ -283,37 +283,37 @@ public class EveningTests
     {
         using var room = new Room(4);
         room.Ready();
-        room.Host.SetCourse(true);
+        room.Host.SetTourney(true);
         room.Wait(600);
-        Assert.All(room.All, s => Assert.Equal(3, s.Table!.Course!.Duels.Length));
+        Assert.All(room.All, s => Assert.Equal(3, s.Table!.Tourney!.Duels.Length));
         Assert.Null(room.Host.Table!.Missing);
         ulong champion = 0;
-        for (int n = 0; n < 3 && room.All[0].Table!.Course is { Champion: < 0 } course; n++)
+        for (int n = 0; n < 3 && room.All[0].Table!.Tourney is { Champion: < 0 } tourney; n++)
         {
             if (n == 1 && hostLeaves)
             {
                 room.Go(room.Host);
                 room.Wait(5000);
-                course = room.Host.Table!.Course!;
-                if (course.Next < 0) break;
+                tourney = room.Host.Table!.Tourney!;
+                if (tourney.Next < 0) break;
             }
             Assert.True(room.Host.Start((ulong)(50 + n * 10)), room.Host.Table!.Missing);
             room.Wait(1500);
             Assert.Equal(2, room.All.Count(s => !s.Watches));
             Assert.All(room.All, s => Assert.Equal(2, s.Setup!.Players.Length));
             champion = room.All[0].PersonOf(1)!.Key;
-            Assert.InRange(course.SideOf(champion), 0, 1);
+            Assert.InRange(tourney.SideOf(champion), 0, 1);
             room.Finish(1);
         }
-        Assert.All(room.All, s => Assert.Equal(champion, s.Table!.Course!.People[s.Table.Course.Champion]));
+        Assert.All(room.All, s => Assert.Equal(champion, s.Table!.Tourney!.People[s.Table.Tourney.Champion]));
         Assert.All(room.All, s => Assert.Equal([Way.Tournament], s.Evening!.Games.Select(g => g.Way)));
         Assert.All(room.All, s => Assert.Equal([champion], s.Evening!.Winners));
         Assert.All(room.All[0].Table!.Chairs.Where(c => c.Kind == ChairKind.Person), c => Assert.True(c.Ready));
         // The next one is a match of all again.
-        room.Host.SetCourse(false);
+        room.Host.SetTourney(false);
         room.Wait(500);
         Assert.Null(room.Host.Table!.Missing);
-        Assert.Null(room.All[^1].Table!.Course);
+        Assert.Null(room.All[^1].Table!.Tourney);
     }
 
     [Fact]

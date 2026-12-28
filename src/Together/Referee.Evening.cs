@@ -25,7 +25,7 @@ internal sealed partial class Referee
     /// <summary>The host has counted a match, or knows more about one.</summary>
     public void SetEvening(Evening evening) { Evening = evening; if (Setup == null) TellTable(); }
 
-    private bool PlaysOn => Evening is { IsEmpty: false } || Course != null;
+    private bool PlaysOn => Evening is { IsEmpty: false } || Tourney != null;
 
     private void TellEvening(Member member)
     {

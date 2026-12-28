@@ -252,7 +252,7 @@ public sealed partial class TogetherScreen
         // Everybody's computer draws the coast for itself, and compares it with that of the host.
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
-        _go!.Text = IsHost ? _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
+        _go!.Text = IsHost ? _shown.Tourney is { Champion: < 0 } ? T("NEXT MATCH") : _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
         _go.Disabled = IsHost && _shown.Missing != null;
         Menu.Dress(_go, IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
         _why!.Text = enemy != "" ? enemy : late != null ? T($"{late} is not ready") : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost || !Mine.Ready ? "" : T($"{_shown.Chairs[0].Name} can start now");

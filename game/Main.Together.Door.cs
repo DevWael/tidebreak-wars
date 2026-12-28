@@ -18,6 +18,7 @@ public partial class Main
         EndBattle();
         _music.Set(Music.Mood.Menu);
         page.Back += ShowHome;
+        page.Parts += evening => ShowGoodbye(evening);
         page.Triumph += () => _music.Set(Music.Mood.Won);
         page.Begins += session =>
         {
