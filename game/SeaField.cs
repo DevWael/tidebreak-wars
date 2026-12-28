@@ -51,6 +51,7 @@ public sealed class SeaField
 
     internal SeaField(Landscape land)
     {
+        _ground = (column, row) => (float)land.Shape[(row * land.Wide + column) * 2];
         (_landWide, _landHigh, _wide, _high) = (land.Wide, land.High, land.Wide / Cell, land.High / Cell);
         _fine = (long)land.Wide * land.High > 3_000_000 ? 2 : 1; // m for a point of the low ground
         var ground = new float[_wide * _high];
@@ -299,6 +300,16 @@ public sealed class SeaField
         float part = Math.Clamp(level - low, 0, 1);
         return (Mathf.Lerp(_strong[low][n], _strong[low + 1][n], part), Mathf.Lerp(_late[low][n], _late[low + 1][n], part));
     }
+
+    /// <summary>For the self-test: how many pools lie on ground above a height, where the sea never comes.</summary>
+    internal int PoolsAbove(float height)
+    {
+        int wide = _landWide / _fine, count = 0;
+        for (int n = 0; n < _low.Length / 2; n++) if (_low[n * 2 + 1] > 0 && _ground(n % wide * _fine, n / wide * _fine) > height) count++;
+        return count;
+    }
+
+    private readonly Func<int, int, float> _ground;
 
     /// <summary>Development only: saves what it knows as pictures.</summary>
     public void Save(string folder)

@@ -21,5 +21,4 @@ void fragment() {
 	ALBEDO = skin;
 	ROUGHNESS = 0.9;
 	EMISSION = skin * 0.10 * (1.0 - 0.9 * night.x);
-	if (!FRONT_FACING) NORMAL = -NORMAL;
 }

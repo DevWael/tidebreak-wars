@@ -22,7 +22,7 @@ public partial class Terrain
     /// <summary>What the shaders of sea and wet ground need in every picture.</summary>
     private void ShowSea(float level, float tick, double delta)
     {
-        if (!OwnLight && _hour is null or { IsDay: true }) Morning(tick);
+        if (OwnLight) Dawn = 0; else Morning(tick);
         // The first pictures wait for the swell, or they would not all show the same sea.
         SeaField? swell = Swell ?? (tick < 2 || !Graphics.Adapts ? _field.GetAwaiter().GetResult() : null);
         int from = Math.Clamp((int)level, 0, 2);
