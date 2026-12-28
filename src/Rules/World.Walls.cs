@@ -154,6 +154,12 @@ public sealed partial class World
         }
     }
 
+    /// <summary>Lava runs over walls.</summary>
+    internal void HurtWallsOn(HashSet<int> cells)
+    {
+        if (Map.HasWalls) for (int n = 0; n < Walls.Count; n++) if (!Walls[n].Gone && cells.Contains(Walls[n].Cell)) HurtWall(n, int.MaxValue / 4);
+    }
+
     private int FarFromWall(Wall wall, int x, int y)
     {
         (int mx, int my) = MiddleOf(wall);
