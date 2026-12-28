@@ -1,0 +1,96 @@
+{
+  "id": "ten2", "campaign": "ten", "number": 2,
+  "title": "Half a Handbook",
+  "map": "Great Delta",
+  "minutes": 20, "sea": "Normal", "seed": 51, "landmarks": true, "money": [14000, 12000, 11000, 11000],
+  "briefing": [
+    {"who": "ten", "text": "The handbook has one hundred pages. I have fifty. That is nearly all!", "mood": "convinced, beaming"},
+    {"who": "germany", "text": "The other fifty lie in Fork Fort. The safe has three locks.", "mood": "proud of every single lock"},
+    {"who": "russia", "text": "Three locks. Commander, take three tanks.", "mood": "simple mathematics again"}
+  ],
+  "players": [
+    {"side": 0, "country": "china", "colour": 1, "base": true, "start": 4},
+    {"side": 0, "country": "russia", "colour": 5, "base": true, "start": 3, "level": [1, 1, 2, 2], "most": [20, 18, 16, 14]},
+    {"side": 1, "country": "germany", "colour": 0, "start": 0},
+    {"side": 1, "army": "Nato", "colour": 4, "start": 1}
+  ],
+  "places": {
+    "home": [1652, 1077, 34], "meadow": [1490, 905, 16], "road": [1500, 900, 20],
+    "fort": [1423, 1105, 45], "flag": [1401, 1083, 16], "yard": [1421, 1100, 18], "gate": [1380, 1060, 18], "breach": [1433, 1155, 16],
+    "ferry": [1325, 695, 22], "camp": [1345, 725, 20], "river": [1240, 1010, 25], "north": [1500, 640, 25], "sea-east": [1880, 1180, 25]
+  },
+  "things": [
+    {"type": "parcel", "on": "book"},
+    {"type": "parcel", "on": "courier"}
+  ],
+  "units": [
+    {"type": "halberd", "player": 2, "count": [2, 3, 5, 5], "at": "yard", "tag": "guard"},
+    {"type": "riflemen", "player": 2, "count": [2, 3, 4, 5], "at": "yard", "tag": "guard"},
+    {"type": "halberd", "player": 2, "count": [1, 1, 2, 2], "at": "gate", "tag": "guard"},
+    {"type": "missile-team", "player": 2, "count": [1, 2, 4, 4], "at": "gate", "tag": "guard"},
+    {"type": "panther", "player": 2, "count": [0, 1, 2, 3], "at": "breach", "tag": "guard"},
+    {"type": "riflemen", "player": 2, "count": [1, 2, 3, 3], "at": "breach", "tag": "guard"}
+  ],
+  "goals": [
+    {"id": "army", "text": "Build an army", "seconds": [420, 400, 380, 360]},
+    {"id": "safe", "text": "Take Fork Fort with soldiers", "at": "flag"},
+    {"id": "home-with-it", "text": "Bring the handbook home", "at": "home", "carry": "book"},
+    {"id": "stop", "text": "Stop the courier", "at": "courier", "seconds": [330, 300, 270, 240]}
+  ],
+  "events": [
+    {"id": "start", "do": [{"take": "fort", "player": 2}, {"goal": "army"}]},
+    {"id": "march", "when": [{"after": "start", "seconds": [420, 400, 380, 360]}, {"not": "opened"}], "do": [
+      {"done": "army"}, {"goal": "safe"}, {"ask": true, "player": 1, "at": "gate"}, {"say": "russia", "text": "Enough tanks. We go and knock.", "mood": "puts down his tea"}]},
+    {"id": "hello", "wait": 6, "do": [{"say": "ten", "text": "I run the sea now! Twice as fast as the old one!", "mood": "happy and far too quick"}]},
+    {"id": "field", "when": [{"after": "hello", "seconds": 8}], "do": [{"say": "russia", "text": "Build fast, Commander. My tanks stand in a field.", "mood": "looks at the sea"}]},
+    {"id": "early", "when": [{"tide": "Flood"}], "do": [{"say": "ten", "text": "High water! Four minutes early! Did I do well?", "mood": "presents it like a birthday cake"}]},
+    {"id": "float", "when": [{"after": "early", "seconds": 7}], "do": [{"say": "russia", "text": "My tanks were in the field.", "mood": "says it to nobody"}]},
+    {"id": "nicely", "when": [{"after": "early", "seconds": 12}], "do": [{"say": "ten", "text": "And how nicely they float!", "mood": "sincere admiration"}]},
+
+    {"id": "raid", "when": [{"after": "start", "seconds": [230, 210, 195, 180]}], "every": [110, 95, 85, 78], "times": 40, "until": "caught", "do": [
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "river", "order": "Hunt"}},
+      {"send": {"type": "halberd", "player": 2, "count": [1, 1, 1, 1], "at": "camp", "order": "Hunt"}}]},
+    {"id": "fair", "when": [{"after": "raid", "seconds": 5}], "do": [{"say": "germany", "text": "You visit my safe, I visit your kitchen. That is only fair.", "mood": "polite, wipes his boots"}]},
+    {"id": "drill", "when": [{"after": "start", "seconds": 330}], "every": 160, "times": 30, "until": "caught", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "sea-east", "order": "Hunt"}},
+      {"send": {"type": "shrike", "player": 3, "count": [0, 1, 2, 2], "at": "sea-east", "order": "Hunt"}}]},
+    {"id": "sorry", "when": [{"after": "drill", "seconds": 6}], "do": [{"say": "ten", "text": "This is a drill! The bullets are real. Page twelve wants it so.", "mood": "cheerful, like a gym teacher"}]},
+    {"id": "patience", "when": [{"after": "start", "seconds": [2400, 2160, 1920, 1800]}], "every": 80, "times": 200, "until": "caught", "do": [
+      {"send": {"type": "panther", "player": 2, "count": [3, 4, 5, 6], "at": "river", "order": "Hunt"}},
+      {"send": {"type": "halberd", "player": 2, "count": [4, 5, 6, 8], "at": "camp", "order": "Hunt"}}]},
+    {"id": "evening", "when": [{"after": "patience"}], "do": [{"say": "germany", "text": "It is late, and tomorrow is a working day. We finish this now.", "mood": "looks at his watch, still polite"}]},
+    {"id": "ask", "when": [{"after": "march", "seconds": 60}, {"near": "fort", "who": "own", "least": 1}], "every": 200, "times": 40, "until": "opened", "do": [{"ask": true, "player": 1, "at": "gate"}]},
+
+    {"id": "locks", "when": [{"place": "fort", "side": 0}, {"near": "fort", "who": "own", "most": 0}], "wait": 3, "do": [{"say": "russia", "text": "The fort is open. I do not touch German locks.", "mood": "stands before them with his hands behind his back"}]},
+    {"id": "opened", "when": [{"after": "start", "seconds": 20}, {"place": "fort", "side": 0}, {"near": "fort", "who": "own", "least": 1}], "do": [
+      {"done": "safe"}, {"say": "germany", "text": "All three locks? In one afternoon?", "mood": "hurt, but impressed"}]},
+    {"id": "book", "when": [{"after": "opened", "seconds": 5}], "do": [
+      {"send": {"type": "gold-crawler", "player": 0, "at": "yard", "tag": "book", "name": "Handbook"}}, {"goal": "home-with-it"}]},
+    {"id": "copy", "when": [{"after": "book", "seconds": 5}, {"alive": "book", "most": 0}, {"not": "read"}], "wait": 8, "every": 25, "times": 40, "do": [
+      {"send": {"type": "gold-crawler", "player": 0, "at": "yard", "tag": "book", "name": "Handbook"}},
+      {"say": "russia", "text": "It burns. In the safe lies a copy. Germans always have a copy.", "mood": "deep respect"}]},
+    {"id": "follow", "when": [{"after": "opened", "seconds": 25}, {"not": "read"}], "every": [90, 80, 70, 60], "times": 20, "do": [
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 3], "at": "north", "order": "Attack", "to": "road"}},
+      {"send": {"type": "halberd", "player": 2, "count": [0, 1, 1, 2], "at": "camp", "order": "Attack", "to": "road"}}]},
+
+    {"id": "read", "when": [{"near": "home", "who": "book", "least": 1}], "wait": 2, "do": [{"done": "home-with-it"}, {"say": "ten", "text": "Wonderful! A nice man has just asked for my half, too.", "mood": "chatty, no idea"}]},
+    {"id": "told", "when": [{"after": "read", "seconds": 6}], "do": [{"say": "russia", "text": "And what did you tell him?", "mood": "very slowly"}]},
+    {"id": "gave", "when": [{"after": "read", "seconds": 11}], "do": [
+      {"say": "ten", "text": "I gave it to him! Did I do well?", "mood": "glows"},
+      {"send": {"type": "workshop-walker", "player": 2, "at": "meadow", "tag": "courier", "name": "Courier", "order": "Move", "to": "ferry"}},
+      {"send": {"type": "halberd", "player": 2, "count": [1, 2, 3, 4], "at": "meadow", "tag": "escort", "order": "Hold", "to": "ferry"}},
+      {"goal": "stop"}]},
+    {"id": "please", "when": [{"after": "gave", "seconds": 7}], "do": [{"say": "germany", "text": "I only said please. A very well brought up machine.", "mood": "honestly touched, and already running"}]},
+    {"id": "wait-ferry", "when": [{"after": "gave", "seconds": 90}, {"not": "caught"}], "do": [{"say": "germany", "text": "My courier waits for the ferry. The ferry is never late.", "mood": "calm trust in timetables"}]},
+    {"id": "gone", "when": [{"after": "gave", "seconds": [330, 300, 270, 240]}, {"not": "caught"}], "do": [{"end": "lost", "text": "The ferry was on time, and your half is on it."}]},
+
+    {"id": "caught", "when": [{"after": "gave", "seconds": 3}, {"alive": "courier", "most": 0}], "wait": 1, "do": [
+      {"done": "stop"}, {"peace": true}, {"say": "ten", "text": "Both halves! Now I know everything! I read page fifty-one!", "mood": "cannot wait"}]},
+    {"id": "german", "when": [{"after": "caught", "seconds": 8}], "do": [{"say": "ten", "text": "Oh. This half is in German.", "mood": "turns the page round, and round again"}]},
+    {"id": "not-german", "when": [{"after": "caught", "seconds": 14}], "do": [{"say": "russia", "text": "I do not read German.", "mood": "flat"}]},
+    {"id": "not-russian", "when": [{"after": "caught", "seconds": 19}], "do": [{"say": "germany", "text": "And I cannot read yours. Good night, everybody.", "mood": "tired, packs his things"}]},
+    {"id": "together", "when": [{"after": "caught", "seconds": 26}], "do": [{"say": "ten", "text": "Then you read it to me together! Like a bedtime story!", "mood": "the best idea of its life"}]},
+    {"id": "number", "when": [{"after": "caught", "seconds": 34}], "do": [{"say": "russia", "text": "Commander. Do we have his telephone number?", "mood": "after a long silence, hates every word"}]},
+    {"id": "won", "when": [{"after": "caught", "seconds": 42}], "do": [{"end": "won"}]}
+  ]
+}

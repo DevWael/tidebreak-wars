@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-147 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+173 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
 
@@ -185,3 +185,34 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten1_half0` | Henning Brinkwerth | satisfied, order at last | Of course. The other half is in our safe. | طبعاً. النصف الآخر في خزنتنا. |
 | `m_ten1_what0` | Gleb Zalivnov | has a bad feeling | And what is in the other half? | وماذا في النصف الآخر؟ |
 | `m_ten1_brakes0` | Station Ten | cheerful, without a care | The brakes, I think! | الفرامل، على ما أظن! |
+
+## Half a Handbook
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_ten2_briefing0` | Station Ten | convinced, beaming | The handbook has one hundred pages. I have fifty. That is nearly all! | الكتيّب مئة صفحة. عندي خمسون. هذا كله تقريباً! |
+| `m_ten2_briefing1` | Henning Brinkwerth | proud of every single lock | The other fifty lie in Fork Fort. The safe has three locks. | الخمسون الأخرى في حصن المفترق. وللخزنة ثلاثة أقفال. |
+| `m_ten2_briefing2` | Gleb Zalivnov | simple mathematics again | Three locks. Commander, take three tanks. | ثلاثة أقفال. أيها القائد، خذ ثلاث دبابات. |
+| `m_ten2_march3` | Gleb Zalivnov | puts down his tea | Enough tanks. We go and knock. | دبابات كافية. نذهب ونطرق الباب. |
+| `m_ten2_hello0` | Station Ten | happy and far too quick | I run the sea now! Twice as fast as the old one! | أنا أشغّل البحر الآن! أسرع مرتين من القديمة! |
+| `m_ten2_field0` | Gleb Zalivnov | looks at the sea | Build fast, Commander. My tanks stand in a field. | ابنِ بسرعة أيها القائد. دباباتي تقف في حقل. |
+| `m_ten2_early0` | Station Ten | presents it like a birthday cake | High water! Four minutes early! Did I do well? | المدّ! قبل موعده بأربع دقائق! هل أحسنت؟ |
+| `m_ten2_float0` | Gleb Zalivnov | says it to nobody | My tanks were in the field. | دباباتي كانت في الحقل. |
+| `m_ten2_nicely0` | Station Ten | sincere admiration | And how nicely they float! | وما أجملها وهي تطفو! |
+| `m_ten2_fair0` | Henning Brinkwerth | polite, wipes his boots | You visit my safe, I visit your kitchen. That is only fair. | تزور خزنتي، فأزور مطبخك. هذا عدل. |
+| `m_ten2_sorry0` | Station Ten | cheerful, like a gym teacher | This is a drill! The bullets are real. Page twelve wants it so. | هذا تدريب! الرصاص حقيقي. الصفحة الثانية عشرة تريد ذلك. |
+| `m_ten2_evening0` | Henning Brinkwerth | looks at his watch, still polite | It is late, and tomorrow is a working day. We finish this now. | الوقت متأخر، وغداً يوم عمل. ننهي هذا الآن. |
+| `m_ten2_locks0` | Gleb Zalivnov | stands before them with his hands behind his back | The fort is open. I do not touch German locks. | الحصن مفتوح. أنا لا ألمس الأقفال الألمانية. |
+| `m_ten2_opened1` | Henning Brinkwerth | hurt, but impressed | All three locks? In one afternoon? | الأقفال الثلاثة كلها؟ في عصر يوم واحد؟ |
+| `m_ten2_copy1` | Gleb Zalivnov | deep respect | It burns. In the safe lies a copy. Germans always have a copy. | احترق. في الخزنة نسخة. عند الألمان دائماً نسخة. |
+| `m_ten2_read1` | Station Ten | chatty, no idea | Wonderful! A nice man has just asked for my half, too. | رائع! وقبل قليل طلب رجل لطيف نصفي أنا أيضاً. |
+| `m_ten2_told0` | Gleb Zalivnov | very slowly | And what did you tell him? | وماذا قلتِ له؟ |
+| `m_ten2_gave0` | Station Ten | glows | I gave it to him! Did I do well? | أعطيته إياه! هل أحسنت؟ |
+| `m_ten2_please0` | Henning Brinkwerth | honestly touched, and already running | I only said please. A very well brought up machine. | قلت من فضلك فقط. آلة حسنة التربية جداً. |
+| `m_ten2_wait-ferry0` | Henning Brinkwerth | calm trust in timetables | My courier waits for the ferry. The ferry is never late. | مراسلي ينتظر العبّارة. والعبّارة لا تتأخر أبداً. |
+| `m_ten2_caught2` | Station Ten | cannot wait | Both halves! Now I know everything! I read page fifty-one! | النصفان معاً! الآن أعرف كل شيء! أقرأ الصفحة الحادية والخمسين! |
+| `m_ten2_german0` | Station Ten | turns the page round, and round again | Oh. This half is in German. | أوه. هذا النصف بالألمانية. |
+| `m_ten2_not-german0` | Gleb Zalivnov | flat | I do not read German. | أنا لا أقرأ الألمانية. |
+| `m_ten2_not-russian0` | Henning Brinkwerth | tired, packs his things | And I cannot read yours. Good night, everybody. | وأنا لا أستطيع قراءة نصفكم. تصبحون على خير جميعاً. |
+| `m_ten2_together0` | Station Ten | the best idea of its life | Then you read it to me together! Like a bedtime story! | إذن اقرآه لي معاً! مثل حكاية قبل النوم! |
+| `m_ten2_number0` | Gleb Zalivnov | after a long silence, hates every word | Commander. Do we have his telephone number? | أيها القائد. هل عندنا رقم هاتفه؟ |

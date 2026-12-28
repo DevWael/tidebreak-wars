@@ -69,7 +69,9 @@ missions) # Before the Mount, three commanders in a queue at the toll gate, the 
     # A crate from 1962 between two armies that both have a receipt.
     shoot "bulwark,0,1188,686,1,100,0,-110;halberd,2,1156,691,1,100,0,85;sappers,0,1187,698,1,100,0,-95;riflemen,2,1159,701,1,100,0,75" \
         "0.4,1173.5,690,23,mission-ten1,0.05,5,54" 1328x914 --mission=ten1 --nomines --tide=20 --level=0 --aim=6 --sun=16,60,ffd2a0,3.8,1d4a84,e9b98c
-    save mission-ten1 ;;
+    shoot "bulwark,0,1366,1048,1,100,0,42;bulwark,0,1358,1056,1,100,0,42;bulwark,0,1374,1040,1,100,0,42" \
+        "0.1,1383,1062,60,mission-ten2,-2.3,14,46" 1328x914 --mission=ten2 --nomines --tide=20 --level=0 --aim=5 --sun=24,150,ffe2b0,3.6,1d5a94,cfe0e6
+    save mission-ten1 mission-ten2 ;;
 settings) # One moment with every value of a setting. Each picture is slow without a graphics card, so they come in several runs.
     day="--sun=30,-35,fff0d8,3.0,2c5f92,cfe0e6" dusk="--sun=7,-100,c3cfe6,1.2,1a2a3d,5f7285"
     scene="lamplighter,0,226,236,1,40,0,60;halberd,0,250,240,1,100,0,50;bulwark,0,243,226,1,8,0,30;halberd,0,258,226,1,100,0,50"
