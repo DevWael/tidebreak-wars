@@ -4187,7 +4187,9 @@
   "Volcano": "Yanardağ",
   "Rockfall": "Kaya düşmesi",
   "Whirlwind": "Hortum",
-  "Not on this map": "Bu haritada yok"
+  "Not on this map": "Bu haritada yok",
+  "Ghost ship": "Hayalet gemi",
+  "Forest fire": "Orman yangını"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "YERİNE BİLGİSAYAR OYNUYOR",
@@ -4405,6 +4407,8 @@
   "Draw": "Çiz",
   "Your own coasts": "Kendi kıyılarınız",
   "Delete {0}?": "Silinsin mi: {0}?",
-  "Keep": "Kalsın"
+  "Keep": "Kalsın",
+  "Repair can do no more. Move the start that blinks, or draw more land there.": "Onarım bu kadar. Yanıp sönen başlangıcı taşıyın ya da oraya daha çok kara çizin.",
+  "Repair can do no more. Draw it another way where it blinks.": "Onarım bu kadar. Yanıp sönen yeri başka türlü çizin."
  }
 }

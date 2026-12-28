@@ -4357,7 +4357,9 @@
   "Not on this map": "На этой карте нет",
   "Volcano": "Вулкан",
   "Whirlwind": "Смерч",
-  "Wild land": "Буйство природы"
+  "Wild land": "Буйство природы",
+  "Ghost ship": "Корабль-призрак",
+  "Forest fire": "Лесной пожар"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "КОМПЬЮТЕР ИГРАЕТ ЗА",
@@ -4577,6 +4579,8 @@
   "Draw": "Рисовать",
   "Your own coasts": "Ваши берега",
   "Delete {0}?": "Удалить {0}?",
-  "Keep": "Оставить"
+  "Keep": "Оставить",
+  "Repair can do no more. Move the start that blinks, or draw more land there.": "Больше не исправить. Передвиньте мигающий старт или добавьте там суши.",
+  "Repair can do no more. Draw it another way where it blinks.": "Больше не исправить. Нарисуйте мигающее место иначе."
  }
 }
