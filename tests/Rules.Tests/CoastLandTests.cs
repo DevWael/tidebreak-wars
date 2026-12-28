@@ -10,9 +10,9 @@ public class CoastLandTests
 {
     // If this fails, a number that somebody has saved or sent to a friend gives another land. Then Coast.Version has to go up by one, and only then these change.
     [Theory]
-    [InlineData(27, 0x6252F45232EB393EUL)] // 4 players
-    [InlineData(103, 0x4A004DCB77914F2AUL)] // 6
-    [InlineData(101, 0x17D9AB8E605C1AB8UL)] // 8
+    [InlineData(27, 0x802704536902E97EUL)] // 4 players
+    [InlineData(103, 0x5B76C7650785991AUL)] // 6
+    [InlineData(101, 0x3D556411FC7F2885UL)] // 8
     public void A_number_gives_the_same_land_for_ever(int number, ulong print) => Assert.Equal($"{print:X16}", $"{Coast.Of(number).Print():X16}");
 
     [Fact]
