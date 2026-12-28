@@ -128,4 +128,21 @@ public sealed partial class SharpPilot
         bool dark = plants.Any(World.IsHacked);
         if (dark && Once("walk", 2)) for (int n = 0; n < crews.Length && n < left.Length; n++) At(left.OrderByDescending(b => World.X[b]).ElementAt(n), crews[n]);
     }
+
+    // They dig from outside the walls to a place beside the radar, blow it up, and dig home again. The guns are left alone.
+    private void Wall()
+    {
+        int[] moles = All("moles"), radar = All("radar"), guns = All("guns");
+        if (radar.Length == 0) { if (Once("home")) Give(OrderKind.Move, Place("home"), moles); Go(OrderKind.Move, Place("home"), 20, moles); return; }
+        if (!Trick)
+        {
+            // On foot to the gate, the gun behind it first, and then the radar.
+            if (Once("in")) Give(OrderKind.AttackMove, Cell(420, 1240), moles);
+            if (!_once.ContainsKey("gun") && moles.Count(i => Far(i, Cell(420, 1240)) < 20) >= 2) Once("gun");
+            if (_once.ContainsKey("gun")) At(guns.Length > 3 ? guns.MinBy(g => Apart(g, moles[0])) : radar[0], [.. moles.Where(i => World.Aim[i] < 0)]);
+            return;
+        }
+        if (Once("dig")) Give(OrderKind.Move, Cell(400, 1192), moles);
+        At(radar[0], [.. moles.Where(i => Far(i, World.CellOf(radar[0])) < 45 && !World.IsBelow(i) && World.Aim[i] != radar[0])]);
+    }
 }

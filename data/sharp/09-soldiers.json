@@ -2,12 +2,12 @@
   "id": "soldiers", "campaign": "sharp", "number": 9,
   "title": "Twelve Soldiers",
   "map": "Northern Fjords",
-  "minutes": 5, "sea": "Normal", "seaFrom": 230, "hour": "Night", "seed": 109,
+  "minutes": 5, "sea": "Normal", "seaFrom": 230, "hour": "Night", "seed": 109, "look": [448, 456, 200],
   "briefing": [{"who": "france", "text": "It is as tall as the lighthouse, and it burns. We are twelve.", "mood": "dry"}],
-  "aim": {"sign": "house", "text": "Save the town", "number": 215, "time": true},
+  "aim": {"sign": "fortress", "text": "Save the town", "number": 215, "time": true},
   "stars": [
     {"sign": "shield", "text": "Lose 4 at most", "count": "Fell", "of": "teams", "most": 2},
-    {"sign": "giant", "text": "The giant falls", "count": "Fell", "of": "giant", "least": 1}
+    {"sign": "skull", "text": "The giant falls", "count": "Fell", "of": "giant", "least": 1}
   ],
   "players": [{"side": 0, "country": "france", "colour": 0}, {"side": 1, "country": "russia", "colour": 1}, {"side": 0, "country": "usa", "colour": 2}],
   "places": {"teams": [440, 470, 12], "light": [430, 380, 26], "giant": [745, 510, 10], "town": [242, 470, 30], "water": [605, 499, 45]},

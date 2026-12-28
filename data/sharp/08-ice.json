@@ -2,12 +2,12 @@
   "id": "ice", "campaign": "sharp", "number": 8,
   "title": "A Road of Ice",
   "map": "White Sea",
-  "minutes": 4, "sea": "Normal", "seaFrom": 235, "seed": 108,
+  "minutes": 4, "sea": "Normal", "seaFrom": 235, "seed": 108, "look": [430, 96, 190],
   "briefing": [{"who": "russia", "text": "My tanks are on a rock. Ships are coming. At least it is snowing.", "mood": "warm"}],
   "aim": {"sign": "tank", "text": "Tanks home", "number": 2},
   "stars": [
     {"sign": "shield", "text": "Bring all four", "count": "Left", "of": "tanks", "least": 4},
-    {"sign": "ice", "text": "Before low water", "count": "Happened", "of": "early", "least": 1}
+    {"sign": "clock", "text": "Before low water", "count": "Happened", "of": "early", "least": 1}
   ],
   "players": [{"side": 0, "country": "russia", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
   "places": {"rock": [440, 88, 10], "home": [160, 225, 30], "base": [22, 170, 6], "sea": [560, 90, 24]},
