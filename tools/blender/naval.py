@@ -120,7 +120,7 @@ class Hull:
         m.face([[-x0, y0, z[0]], [-x1, y1, z[0]], [x1, y1, z[0]], [x0, y0, z[0]]], transom or side)
         m.face([[-x1, y1, z[0]], [-x2, y2, z[0]], [x2, y2, z[0]], [x1, y1, z[0]]], upper)
         if deck:
-            m.sheet([[[s * (w[i] - 0.02), h[i] + 0.05 * (1 - abs(s)), z[i]] for i in range(n)] for s in (-1, 0, 1)], deck, crease=60)
+            m.sheet([[[s * (w[i] - 0.02), h[i] + 0.05 * (1 - abs(s)), z[i]] for i in range(n)] for s in (-1, 0, 1)], deck, crease=60, coarse=(range(3), range(n)))    # all its places far away too, or it would stick out through what is painted on it
 
     wide = lambda self, z: float(np.interp(z, self.z, self.w))
     deck = lambda self, z: float(np.interp(z, self.z, self.h))
@@ -147,6 +147,7 @@ class Hull:
                 with self.m.only(0, 1):
                     self.m.tube(at - way * 0.05, at + way * 0.045, radius * 1.35, rim, 12)
                     self.m.disc(at + way * 0.05, way, radius, paint, 12)
+                spot(self.m, at, way, radius, paint)
 
     def anchor(self, z, share=0.62, size=0.75, paint="gun"):
         """In its pocket on both sides of the bow, with its chain."""
@@ -169,6 +170,14 @@ class Hull:
             with self.m.only(0, 2):
                 self.m.sheet(grid, paint, crease=60, coarse=(range(2), range(4)))
             self.m.write(text, np.mean(np.array(grid).reshape(-1, 3), 0), self.out(z, share) * [side, 1, 1], [0, 1, 0], high * 0.8, colour, 1.0, depth=0.4)
+
+
+def spot(m, at, way, radius, paint):
+    """A round window as it is seen from the normal height: a square of light, a little too large, or nothing of it would be left."""
+    along = unit(np.cross(UP, way))
+    up = np.cross(way, along)
+    with m.only(2):
+        m.face([at + way * 0.06 + radius * 1.15 * (along * a + up * b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], paint)
 
 
 # ---- Houses ----
@@ -220,6 +229,7 @@ def lights(m, walls, which, count, high=0.60, radius=0.15, paint="warmlamp", spa
             with m.only(0, 1):
                 m.tube(at - way * 0.03, at + way * 0.04, radius * 1.35, rim, 10)
                 m.disc(at + way * 0.045, way, radius, paint, 10)
+            spot(m, at, way, radius, paint)
 
 
 # ---- What stands on a deck ----
