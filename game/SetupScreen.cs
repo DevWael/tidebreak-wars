@@ -58,7 +58,7 @@ public sealed partial class SetupScreen : Control
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back");
         Menu.Gap(foot);
-        Menu.Key(foot, T("START"), () => Start?.Invoke(), 330, 64, Menu.Kind.Main, 36).Name = "Go";
+        Menu.Key(foot, T("START"), () => { TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";
         Refresh();
         Reach(this);
         FocusOn(focused);
@@ -306,6 +306,7 @@ public sealed partial class SetupScreen : Control
         _map.AddChild(_marks = new MapMarks(_mapPicture, false, start => { MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); }));
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _map.AddChild(_drawing = new CoastSign());
         _map.AddChild(edge);
         _tide = Menu.Words(_map, "", 20, Menu.Ink, Look.Title);
         _tide.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
@@ -321,9 +322,11 @@ public sealed partial class SetupScreen : Control
         _mapName = Menu.Heading(words, "", 26);
         _mapAbout = Menu.Words(words, "", _tight ? 18 : 19, new Color("d3e2ea"), wrap: 340);
         _mapAbout.SizeFlagsVertical = SizeFlags.ExpandFill;
+        AddCoast(words);
         _duel = [.. Legend("home", Look.TeamColour[0], T("You")), .. Legend("attack", Look.TeamColour[1], T("The computer"))];
         _starts = Legend("home", Open, "");
-        _vents = (Label)Legend("", Menu.Gold, "")[1];
+        Control[] vents = Legend("", Menu.Gold, "");
+        (_ventMark, _vents) = (vents[0], (Label)vents[1]);
         HBoxContainer shores = Menu.Row(panel, 8);
         foreach (MapPlan plan in MatchChoice.Open)
         {
@@ -332,6 +335,11 @@ public sealed partial class SetupScreen : Control
             shores.AddChild(key);
             _shores.Add(key);
         }
+        var coast = new ShoreKey(null) { Name = "NewCoast", CustomMinimumSize = new Vector2(0, _tight ? 84 : 106), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+        coast.Pressed += () => { Main.Click(); if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); _sea = -1; Refresh(); };
+        shores.AddChild(coast);
+        shores.MoveChild(coast, 0);
+        _shores.Add(coast);
 
         Control[] Legend(string icon, Color colour, string name)
         {
@@ -346,6 +354,7 @@ public sealed partial class SetupScreen : Control
     }
 
     private Label _vents = null!;
+    private Control _ventMark = null!;
     private Control[] _duel = [], _starts = [];
 
     /// <summary>A mark of the map, beside what it means.</summary>
@@ -357,6 +366,9 @@ public sealed partial class SetupScreen : Control
 
     public override void _Process(double delta)
     {
+        ReadNumber(delta);
+        // A coast that is not drawn yet: its sign moves until the picture is there.
+        if (!ReadyToShow()) return;
         // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
         int moment = MatchChoice.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
@@ -368,8 +380,7 @@ public sealed partial class SetupScreen : Control
         Vector2 before = _mapPicture.GetSize();
         _mapPicture.SetImage(MapCard.Paint(plan.Id, sea));
         if (_mapPicture.GetSize() == before) return;
-        _marks.Arrange();
-        if (IsInstanceValid(_seats)) _seats!.Arrange();
+        ArrangeMarks();
     }
 
     // ---- What changes ----
@@ -399,7 +410,9 @@ public sealed partial class SetupScreen : Control
         _mapName.Text = Shown(MatchChoice.Map).Caps();
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _mapAbout.Text = Shown(MatchChoice.Plan.About);
+        ShowCoast();
         _vents.Text = MatchChoice.Bases && MatchChoice.Plan is var plan && plan.Vents.Sum(v => v.Places.Max(p => p.Length)) is var real && real < plan.Vents.Sum(v => v.Places.Sum(p => p.Length)) ? P(real, $"Vents, {real} in each match", $"Vents, {real} in each match") : T("Vents");
+        _vents.Visible = _ventMark.Visible = CoastWork.IsReady(MatchChoice.Map);
         int places = MatchChoice.Teams;
         foreach (Control part in _duel) part.Visible = places == 2;
         (((Label)_duel[1]).Text, ((Label)_duel[4]).Text) = many ? (T("Your side"), T("The enemy")) : (T("You"), T("The computer"));
@@ -510,13 +523,21 @@ public sealed partial class SetupScreen : Control
     }
 
     /// <summary>A shore, small and at half tide, with its name.</summary>
-    private sealed partial class ShoreKey(MapPlan plan) : Tile
+    /// <param name="plan">Nothing for the coast that the game draws.</param>
+    private sealed partial class ShoreKey(MapPlan? plan) : Tile
     {
-        private readonly Texture2D _picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
+        private Texture2D? _picture = plan == null ? null : ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
+        private string _of = "";
 
-        public void Mark() { Chosen = plan.Title == MatchChoice.Map; QueueRedraw(); }
+        public void Mark()
+        {
+            Chosen = plan == null ? MatchChoice.OnCoast : plan.Title == MatchChoice.Map;
+            string coast = NewCoast.Coast.TitleOf(MatchChoice.CoastNumber);
+            if (plan == null && _of != coast) (_of, _picture) = CoastWork.IsReady(coast) ? (coast, ImageTexture.CreateFromImage(MapCard.Paint(coast, 1.2f))) : ("", null);
+            QueueRedraw();
+        }
 
-        private string Called => plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
+        private string Called => plan == null ? T("New coast") : plan.Practice ? T("Plain") : Game.Language.IsEnglish ? plan.Title.Replace("Strait of ", "").Replace("Bay of the ", "The ") : Shown(plan.Title); // no text
         /// <summary>With many maps the keys are narrow, and a name of two words stands in two lines.</summary>
         private bool Narrow => Size.X < 100 || Look.Wide(Called, Look.Least, Look.Strong) > Size.X - 6;
         private string[] Lines => Narrow ? InTwo(Called) : [Called];
@@ -536,9 +557,17 @@ public sealed partial class SetupScreen : Control
         protected override void Paint()
         {
             var room = new Rect2(6, 6, Size.X - 12, Size.Y - (Narrow ? 42 : 37));
-            Vector2 size = _picture.GetSize();
-            Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-            Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
+            if (_picture != null)
+            {
+                Vector2 size = _picture.GetSize();
+                Vector2 part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
+                Look.Unmirrored(this, _picture, room, Colors.White, new Rect2((size - part) / 2, part));
+            }
+            else
+            {
+                CoastSign.Chart(this, room, null);
+                Look.Icon(this, "chance", room.GetCenter(), Math.Min(room.Size.Y * 0.5f, 34), Colors.White);
+            }
             if (!Narrow) Title(Called);
             else
             {
@@ -547,7 +576,8 @@ public sealed partial class SetupScreen : Control
                 while (letters > Look.Least && lines.Any(l => Look.Wide(l, letters, Look.Strong) > Size.X - 6)) letters--;
                 for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, Size.Y - (lines.Length == 1 ? 14 : 22 - n * 15)), lines[n], letters, Chosen ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
             }
-            if (plan.Starts.Length == 2) return;
+            // How many teams there are changes from coast to coast.
+            if (plan == null || plan.Starts.Length == 2) return;
             // The others are for more than two teams.
             (string teams, int high) = Look.Fit(room.Size.X - 8, 16, P(plan.Starts.Length, $"{plan.Starts.Length} teams", $"{plan.Starts.Length} teams"));
             DrawRect(new Rect2(room.Position, new Vector2(Look.Wide(teams, high, Look.Strong) + 8, 22)), new Color(Menu.Dark, 0.82f));

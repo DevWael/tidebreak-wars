@@ -37,7 +37,7 @@ public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With,
         Tropic = new([LifeKind.Man, LifeKind.Woman, LifeKind.Woman, LifeKind.Farmer], Warm, Reef, Cream, [LifeKind.Moped, LifeKind.Pickup, LifeKind.Bicycle, LifeKind.Van, LifeKind.Moped], [LifeKind.Goat, LifeKind.Hen, LifeKind.Buffalo], [LifeKind.Heron, LifeKind.Wader], [LifeKind.Nets, LifeKind.FishRack, LifeKind.Baskets]) { Skins = new(0.35f, 0.85f) },
         Desert = new([LifeKind.Man, LifeKind.Woman, LifeKind.Farmer, LifeKind.Man], Light, Reef, Cream, [LifeKind.Pickup, LifeKind.Cart, LifeKind.Van, LifeKind.Cart], [LifeKind.Goat, LifeKind.Goat, LifeKind.Sheep, LifeKind.Donkey], [LifeKind.Heron, LifeKind.Wader], [LifeKind.Nets, LifeKind.Baskets]) { Skins = new(0.30f, 0.85f) };
 
-    public static LifeStyle Of(string map) => map switch
+    public static LifeStyle Of(string map) => Rules.MapFile.Alike(map) switch
     {
         "fjords" => Cold with { Ropeway = true }, "white-sea" => Cold, "great-delta" => Delta, "nile-delta" => Delta with { Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey] }, "coral" or "malacca" => Tropic, "salt-coast" => Desert with { Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon] }, // salt
         "estuary" => Coast with { Wagons = [LifeKind.Coach, LifeKind.Wagon, LifeKind.Wagon] },

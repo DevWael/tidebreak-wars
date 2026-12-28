@@ -360,7 +360,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         static void Where(VBoxContainer into, PlayedMatch? match)
         {
             if (match == null) return;
-            Line(into, NameOf(2, match.Map));
+            Line(into, MapName.Full(match.Map));
             Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).Lower()));
         }
     }
@@ -460,7 +460,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     {
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
-        2 => [.. MatchChoice.Maps.Select(m => m.Title)],
+        2 => [.. MatchChoice.Maps.Select(m => m.Title), PlayedMatch.NewCoast],
         _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival],
     };
 
@@ -471,6 +471,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         (0, _) => Nation.Find(key)?.Name ?? CultureInfo.InvariantCulture.TextInfo.ToTitleCase(key.Replace('-', ' ')),
         (1, "") => T("No computer"),
         (2, "") => T("No name"),
+        (2, PlayedMatch.NewCoast) => T("New coast"),
         (3, nameof(MatchMode.Bases)) => T("With bases"),
         (3, nameof(MatchMode.Vents)) => T("Vents only"),
         (3, "Mission") => T("Mission"), // no text
