@@ -1,0 +1,29 @@
+{
+  "id": "bridge", "campaign": "sharp", "number": 4,
+  "title": "The Last Bridge",
+  "map": "Nile Delta",
+  "minutes": 4, "sea": "Normal", "seaFrom": 215, "hour": "Dusk", "seed": 104, "look": [530, 330, 200],
+  "briefing": [{"who": "france", "text": "Fourteen tanks, one bridge. It is a beautiful bridge, Commander.", "mood": "already sorry about something"}],
+  "aim": {"sign": "bridge", "text": "Hold the bank", "number": 200, "time": true},
+  "stars": [
+    {"sign": "shield", "text": "Lose 1 at most", "count": "Lost", "most": 1},
+    {"sign": "wave", "text": "4 tanks in the river", "count": "Drowned", "least": 4}
+  ],
+  "players": [{"side": 0, "country": "france", "colour": 0}, {"side": 1, "country": "russia", "colour": 1}],
+  "places": {"guns": [600, 330, 16], "front": [485, 325, 14], "town": [590, 330, 34], "bank": [445, 340, 26], "west-1": [345, 332, 16], "west-2": [312, 325, 20], "west-3": [285, 330, 20]},
+  "units": [
+    {"type": "gun-truck", "player": 0, "count": 4, "at": "guns", "tag": "guns"},
+    {"type": "cuirassier", "player": 0, "count": 3, "at": "front"},
+    {"type": "missile-team", "player": 0, "count": 4, "at": "front"},
+    {"type": "bulwark", "player": 1, "count": 5, "at": "west-1", "tag": "tanks", "health": 78},
+    {"type": "bulwark", "player": 1, "count": 5, "at": "west-2", "tag": "tanks", "health": 78},
+    {"type": "bulwark", "player": 1, "count": 3, "at": "west-3", "tag": "tanks", "health": 78}
+  ],
+  "goals": [{"id": "hold", "text": "Hold the bank", "at": "bank", "seconds": 200}],
+  "events": [
+    {"id": "start", "do": [{"goal": "hold"}, {"look": "west-1", "seconds": 200}]},
+    {"id": "roll", "wait": 25, "do": [{"order": "tanks", "task": "Attack", "to": "town"}]},
+    {"id": "held", "when": [{"after": "start", "seconds": 200}], "do": [{"done": "hold"}, {"end": "won"}]},
+    {"id": "gone", "when": [{"near": "town", "who": "tanks", "least": 2}], "wait": 3, "do": [{"end": "lost", "text": "The tanks are across."}]}
+  ]
+}

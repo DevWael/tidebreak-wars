@@ -1,15 +1,16 @@
 using TidebreakWars.Rules;
 
-/// <summary>Plays the sharp battles with the pilots of the tests: sharp [id...] [Trick|Plain|Nothing] [sea=Slow] [story] [trace=5] [late=8] [file=PLAN.json]. trace: where everybody is, every so many seconds.</summary>
+/// <summary>Plays the sharp battles with the pilots of the tests: sharp [id...] [Trick|Plain|Nothing] [sea=Slow] [story] [late=10] [trace=5] [file=PLAN.json]. trace: where everybody is, every so many seconds.</summary>
 internal static class Sharp
 {
     public static void Run(string[] words)
     {
         SharpWay[] ways = [.. words.Where(w => Enum.TryParse(w, true, out SharpWay _)).Select(w => Enum.Parse<SharpWay>(w, true))];
         if (ways.Length == 0) ways = Enum.GetValues<SharpWay>();
+        // Program takes this word away from all modes, so it is read from the command line.
         SeaSpeed? sea = Environment.GetCommandLineArgs().FirstOrDefault(w => w.StartsWith("sea=")) is { } said ? Enum.Parse<SeaSpeed>(said[4..], true) : null;
+        int late = words.FirstOrDefault(w => w.StartsWith("late=")) is { } waits ? int.Parse(waits[5..]) : 0;
         int trace = words.FirstOrDefault(w => w.StartsWith("trace=")) is { } each ? int.Parse(each[6..]) : 0;
-        int late = words.FirstOrDefault(w => w.StartsWith("late=")) is { } wait ? int.Parse(wait[5..]) : 0;
         MissionPlan[] plans = [.. MissionPlan.Sharp.Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null))];
         string[] told = new string[plans.Length * ways.Length];
         // Side by side when nobody wants to read a story.

@@ -31,7 +31,7 @@ public partial class SelfTest
             Battle battle = main.StartMatch(plan.Setup(BotLevel.Easy, plan.Players[0].Base ? BotLevel.Easy : null));
             await Done(() => !battle.Paused);
             HideWorld(battle);
-            battle.Pilot = new MissionPilot(battle.Match);
+            battle.Pilot = new MissionPilot(battle.Match).Think;
             return battle;
         }
         // Plays on until an event of the mission has happened, or until the match is over.

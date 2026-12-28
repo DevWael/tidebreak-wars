@@ -11,7 +11,7 @@ Twelve small battles of three to eight minutes. Each has one situation, a fixed 
 | 3 | Low Water | Coral Isles, day | Sink a fleet that is much stronger than yours, in a sea that is about to leave. | Lure it over the reef and wait: ships on dry ground are targets |
 | 4 | The Last Bridge | Nile Delta, dusk | Fourteen tanks want to cross the river, and you have four guns. | Shoot at the bridge and not at the tanks, when it is full |
 | 5 | The Quiet Wood | Strait of Malacca, fog | Six trucks drive through a wood in which four trees are not trees. | Do nothing until the trucks are in the middle |
-| 6 | Heavy Luggage | Amber Estuary, day | Six long guns shell your camp, and your two aircraft have no bombs. | Lift the guns and let them go over the water |
+| 6 | Heavy Luggage | Amber Estuary, day | Ten long guns shell your camp, and your two aircraft have no bombs. | Lift the guns and let them go over the water |
 | 7 | Slow Airships | Great Delta, day | Three slow airships have to pass nine flak guns. | Wait for high water: guns that stand in the sea do not shoot |
 | 8 | A Road of Ice | White Sea, snow | Your tanks stand on a rock in the sea, and warships are on their way. | The icebreaker makes a road where the sea is |
 | 9 | Twelve Soldiers | Northern Fjords, night | A walking furnace goes to the town, and twelve soldiers are in its way. | An old lighthouse sleeps beside the road. Wake it |

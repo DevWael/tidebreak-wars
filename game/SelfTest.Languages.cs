@@ -437,7 +437,7 @@ public partial class SelfTest
         await Until(() => battle.Spoken != null, 200);
         await Read("the start of a mission");
         Shoot($"{tongue.Id}-mission");
-        battle.Pilot = new MissionPilot(battle.Match);
+        battle.Pilot = new MissionPilot(battle.Match).Think;
         battle.SkipTo(8 * 1200);
         // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
         for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
