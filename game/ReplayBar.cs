@@ -23,6 +23,7 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
     public Rect2 Line { get; private set; }
     public Rect2 PauseBox { get; private set; }
     public Rect2 BackBox { get; private set; }
+    public Rect2 PhotoBox { get; private set; }
     /// <summary>The buttons for the sight, by team. -1 is all.</summary>
     public IReadOnlyDictionary<int, Rect2> EyeBoxes => _eyes;
     private readonly Dictionary<int, Rect2> _eyes = [];
@@ -68,6 +69,9 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         Plain(this, new Vector2(x + 26, y + 26), $"{Battle.Speed:0.##}x", 21, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
         x += 56;
         Push(ref x, "plus", new Tip(Keys.Of(Act.Faster).Name, "", Act.Faster), () => Battle.Do(Act.Faster), works: Battle.SpeedStep < Battle.Speeds.Length - 1);
+
+        x += 12;
+        PhotoBox = Push(ref x, "camera", new Tip(T("Photo mode"), "", Act.Photo), () => Battle.Do(Act.Photo));
 
         bool going = show.Pulled != null || show.Target >= 0;
         int there = show.Pulled is { } wanted ? (int)(wanted * Last) : show.Target >= 0 ? show.Target : now.Tick;
