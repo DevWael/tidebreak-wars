@@ -3802,5 +3802,25 @@
   "Bring the parcel into the fortress": "把包裹送进要塞",
   "Hold it until the sea leaves": "守住它，直到退潮",
   "Hold on until the sea comes": "坚守到涨潮"
+ },
+ "the film of a match": {
+  "The night battle": "夜战",
+  "The last light": "最后的光",
+  "Fire from the sky": "天降烈火",
+  "The sea takes all": "大海吞没一切",
+  "The sea battle": "海战",
+  "The long siege": "漫长的围攻",
+  "The quick storm": "疾风骤雨",
+  "The turn of the tide": "潮流逆转",
+  "The last stand": "最后的坚守",
+  "The battle for the harbour": "港口争夺战",
+  "The great battle": "大决战",
+  "Before the storm": "暴风雨前",
+  "The first shots": "第一枪",
+  "The battle": "战斗",
+  "Defeat": "失败",
+  "Winner: {0}": "胜者：{0}",
+  "Film": "影片",
+  "The fall of the giant": "巨兽倒下"
  }
 }

@@ -7,11 +7,11 @@ namespace TidebreakWars.Game;
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
 /// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL[,FACE]]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
-/// each other, unless --calm is given. --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays lines of mines. --panels shows the screen as in a match, with the units of the player selected.
+/// each other, unless --calm is given. --fog hides what player 0 does not see. --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays lines of mines. --panels shows the screen as in a match, with the units of the player selected.
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
-/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are. --mission=ID puts them into a mission.
+/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission.
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
@@ -31,10 +31,11 @@ public partial class Stage(Main main, string folder) : Node
         string[] countries = Option("countries", "").Split(',');
         // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
         Battle battle = Main.WantedMission(BotLevel.Medium, null) is { } mission ? main.StartMatch(mission, open: true) : countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
-            : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
+            : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: !OS.GetCmdlineUserArgs().Contains("--fog"), bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
         battle.SkipTo(start);
+        if (Option("strip", "") is { Length: > 0 } strip) { await Strip(battle, strip); return; } // see Stage.Strips.cs
         var units = new List<int>();
         foreach (string[] wanted in Option("units", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
             for (int n = 0, count = wanted.Length > 4 ? wanted[4].ToInt() : 1; n < count; n++)
@@ -96,6 +97,7 @@ public partial class Stage(Main main, string folder) : Node
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
+        if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else if (Option("drag", "") == "") battle.HideHud();
@@ -171,6 +173,7 @@ public partial class Stage(Main main, string folder) : Node
     public override void _Process(double delta)
     {
         ProcessPriority = 100;
+        Follow();
         if (_eye is not { } eye) return;
         Vector3 at = eye.At with { Y = Option("aim", $"{3 + Option("level", "0").ToFloat()}").ToFloat() };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players

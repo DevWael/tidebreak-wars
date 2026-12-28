@@ -4063,5 +4063,25 @@
   "Bring the parcel into the fortress": "Доставте посилку до фортеці",
   "Hold it until the sea leaves": "Утримайте її, доки відійде море",
   "Hold on until the sea comes": "Протримайтеся, доки прийде море"
+ },
+ "the film of a match": {
+  "The night battle": "Нічна битва",
+  "The last light": "Останнє світло",
+  "Fire from the sky": "Вогонь з неба",
+  "The sea takes all": "Море забирає все",
+  "The sea battle": "Морська битва",
+  "The long siege": "Довга облога",
+  "The quick storm": "Стрімка буря",
+  "The turn of the tide": "Перелом",
+  "The last stand": "Останній рубіж",
+  "The battle for the harbour": "Битва за гавань",
+  "The great battle": "Велика битва",
+  "Before the storm": "Перед бурею",
+  "The first shots": "Перші постріли",
+  "The battle": "Битва",
+  "Defeat": "Поразка",
+  "Winner: {0}": "Переможець: {0}",
+  "Film": "Фільм",
+  "The fall of the giant": "Падіння гіганта"
  }
 }

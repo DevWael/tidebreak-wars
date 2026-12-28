@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public partial class UnitModels : Node3D
 {
 
-    /// <summary>A model and its joints, in m. They come from the scripts in tools/models or the files of the asset pack.
+    /// <summary>A model and its joints, in m. They come from the scripts in tools/models and tools/blender/models or the files of the asset pack.
     /// Ring, Axle and Joints are places in the file. Where Scale makes a unit larger than its file, Smoke and Jets are places on what is drawn, and so is Muzzle, except for soldiers.</summary>
     /// <param name="Paint">How the shader paints it: 0 tank, 1 hovercraft, 2 ship, 3 anything else.</param>
     /// <param name="Long">Its length, for the level of detail.</param>
@@ -21,10 +21,13 @@ public partial class UnitModels : Node3D
         public Vector3 Axle;                // the third part spins around it
         public Vector3[] Joints = [];       // the hips and knees of a soldier, or the masts of the rotors
         public Vector3 Muzzle;              // from the ring
+        public bool OneSide;                // all its guns are on the side of Muzzle, or the shots change sides
         public float Recoil;
+        public int Bears = 99;              // upgrades sit on its parts up to this one: not on a sun that turns above it, nor on horns in front of it
         public bool SpinForward, Turns = true, Walks;
         public bool Strides;                // a machine on four legs: the joints are its hips
-        public bool Heavy;                  // it walks, and is no soldier: nobody lies there when it falls
+        public string Style = "";           // how a soldier holds what he has: one of assets/units/moves. Then UnitModels.Soldiers.cs draws him
+        public float Warm;                  // how much a soldier's coat keeps the khaki of the Soviet Union under the paint of his country
         public float Lifts;                 // its second part rises so far when it opens
         public bool Rides;                  // a soldier on wheels: he takes no steps, and leans into his turns. The sixth and later joints are what rolls and turns
         public float Apart = 1;             // how much more room each one of a squad needs
@@ -44,16 +47,16 @@ public partial class UnitModels : Node3D
         public float Circle = 5;            // the ring around a selected one
     }
 
-    private static readonly Vector3[] Legs = [new(0.1f, 0.9f, 0), new(0.1f, 0.5f, 0.05f), new(-0.1f, 0.9f, 0), new(-0.1f, 0.5f, 0)];
     private const float ManScale = 1.65f;   // soldiers are drawn larger than life, or nobody would see them from up here
 
-    private static Model Soldier(string file, Vector3 muzzle, float recoil = 0.08f) =>
-        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Joints = Legs, Muzzle = muzzle, Walks = true, Recoil = recoil, Scale = ManScale, FinerAbove = [1000, 1000, 75], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
+    /// <param name="style">How he holds what he has: see tools/soldiers/moves.py, which also knows where his shots leave.</param>
+    private static Model Soldier(string file, string style, int house = 0) =>
+        new(file, 3, 1.9f * ManScale, 2 * ManScale) { Style = style, Walks = true, Scale = ManScale, House = house, FinerAbove = [120, 120, 66], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.4f };
 
     /// <param name="scale">Those who come alone are drawn a little larger than a squad.</param>
     /// <param name="high">Up to the top of what he carries, in m of the file.</param>
-    private static Model Warrior(string file, Vector3 muzzle, float scale, float high, int house = 0) =>
-        Soldier(file, muzzle) with { Scale = scale, Long = 1.9f * scale, High = high * scale, House = house, Circle = 2.05f * scale };
+    private static Model Warrior(string file, string style, float scale, float high, int house = 0) =>
+        Soldier(file, style, house) with { Scale = scale, Long = 1.9f * scale, High = high * scale, Circle = 2.05f * scale };
 
     /// <param name="wide">The ring around it, in m.</param>
     private static Model Flyer(string file, float length, float high, float wide, int house = 0) =>
@@ -63,9 +66,9 @@ public partial class UnitModels : Node3D
     [
         new("halberd", 3, 10.2f, 3.8f) { Ring = new(0, 1.7f, -0.3f), Muzzle = new(0, 0.4f, 6.1f), Recoil = 0.55f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3), Circle = 6.4f },
         new("skiff-lancer", 3, 7.1f, 3.4f) { Axle = new(0, 2.1f, -2.4f), Muzzle = new(0.9f, 1.5f, 3), SpinForward = true, Turns = false, Spin = 9, FinerAbove = [450, 200, 24], CoarseShadow = 40, Smoke = new(0, 2.4f, -1.6f), Circle = 4.8f },
-        new("lamplighter", 2, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
-        Soldier("riflemen", new(0, 1.1f, 0.9f)), Soldier("missile-team", new(-0.245f, 1.64f, 0.78f), 0.16f), Soldier("engineers", new(0.1f, 1.3f, 0.6f)) with { House = 2 },
-        Soldier("hacker", new(-0.1f, 2.21f, -0.02f)) with { High = 4.4f }, Soldier("cracker", new(0, 2.09f, -0.26f)) with { House = 1, High = 4.4f },
+        new("lamplighter", 3, 25.1f, 10) { Ring = new(0, 3.3f, 7), Axle = new(0, 10.6f, -0.9f), Muzzle = new(0.3f, 0.65f, 3.9f), Recoil = 0.4f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 7, -3), Circle = 13.5f },
+        Soldier("riflemen", "rifle"), Soldier("missile-team", "launcher"), Soldier("engineers", "tool"), Soldier("sappers", "tool", 1) with { Warm = 0.5f },
+        Soldier("hacker", "pad") with { High = 4.4f }, Soldier("cracker", "pad", 1) with { Warm = 0.5f, High = 4.4f },
         // Drones are drawn larger than life too.
         new("gull", 3, 2.3f * 2.1f, 1.5f) { Joints = [new(0.8f, 0.1f, -0.7f), new(-0.8f, 0.1f, -0.7f), new(0.8f, 0.1f, 0.7f), new(-0.8f, 0.1f, 0.7f)], Scale = 2.1f, Spin = 31, Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 3.2f },
         new("kestrel", 3, 10.8f, 3) { Muzzle = new(2.6f, -0.3f, 1.5f), Turns = false, FinerAbove = [330, 170, 60], CoarseShadow = 90, Smoke = new(0, 0.5f, -4), Circle = 6.5f, Jets = [new(0.62f, 0.05f, -4.6f), new(-0.62f, 0.05f, -4.6f)] },
@@ -75,7 +78,7 @@ public partial class UnitModels : Node3D
         new("hush", 3, 7.4f, 3) { Joints = [new(-2.35f, 0.9f, 0.1f), new(2.35f, 0.9f, 0.1f)], Axle = new(0, 1.7f, -0.55f), Spin = 14, Turns = false, FinerAbove = [330, 170, 92], CoarseShadow = 260, Smoke = new(0, 0.9f, -2.4f), Circle = 5.4f },
         new("lightkeeper", 3, 7.6f, 4.3f) { Ring = new(0, 3.18f, -1.78f), Axle = new(0, 3.1f, 1.32f), Muzzle = new(0, 0, 1.05f), FinerAbove = [450, 200, 95], CoarseShadow = 260, Smoke = new(0, 2.4f, 0.3f), Circle = 5.4f },
         // The Soviet Union. Its red paint takes the colour of the side.
-        Soldier("conscripts", new(0.05f, 1.03f, 1.05f)) with { House = 1 }, Soldier("grenadiers", new(-0.215f, 1.69f, 1.16f), 0.16f) with { House = 1 },
+        Soldier("conscripts", "old", 1) with { Warm = 0.5f }, Soldier("grenadiers", "rocket", 1) with { Warm = 0.5f },
         new("mule", 3, 8.3f, 4.3f) { House = 1, Ring = new(0.6f, 3, -0.2f), Muzzle = new(0, 0.2f, 2.15f), Recoil = 0.15f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.6f, -2.6f), Circle = 5 },
         new("bulwark", 3, 11.7f, 4.4f) { House = 1, Ring = new(0, 2.05f, -0.4f), Muzzle = new(0.5f, 0.63f, 7.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -4), Circle = 7.2f },
         new("thunderhead", 3, 8.6f, 4.7f) { House = 1, Ring = new(0, 1.6f, -1.4f), Muzzle = new(0, 1.2f, 2.6f), Recoil = 0.3f, FinerAbove = [450, 200, 80], CoarseShadow = 200, Smoke = new(0, 2.4f, 1.4f), Circle = 5.4f },
@@ -90,75 +93,75 @@ public partial class UnitModels : Node3D
         new("steppe-raider", 3, 5.6f * 1.35f, 4.2f) { Scale = 1.35f, Ring = new(0, 0, -1.65f), Muzzle = new(0.6f, 3.21f, 1.69f), Recoil = 0.1f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.4f, 1.8f), Circle = 4.9f },
         new("gun-truck", 3, 11, 4.6f) { Ring = new(0, 0, -2.7f), Muzzle = new(0, 4.03f, 7.3f), Recoil = 0.7f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.6f, 4.2f), Circle = 6.4f },
         new("markhor", 3, 9.6f, 4.6f) { Ring = new(0, 0, -2.15f), Axle = new(0, 0, 1.5f), Muzzle = new(0.86f, 2.97f, 1.12f), Recoil = 0.1f, FinerAbove = [450, 220, 125], CoarseShadow = 260, Smoke = new(0.6f, 2.6f, 0.9f), Circle = 6.4f },
-        new("carrier-hunter", 3, 10.4f, 4.2f) { Muzzle = new(0.655f, 3.3f, 4.0f), Turns = false, FinerAbove = [450, 220, 130], CoarseShadow = 260, Smoke = new(0, 2.1f, 2.6f), Circle = 6.8f },
-        new("drone-truck", 3, 7.6f, 4.5f) { Muzzle = new(0.58f, 3.6f, 1.0f), Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 3.0f), Circle = 5.4f },
-        new("furnace", 3, 7.8f, 4.2f) { Ring = new(0, 0, -0.9f), Muzzle = new(0.51f, 3.4f, 1.66f), Recoil = 0.1f, FinerAbove = [500, 220, 100], CoarseShadow = 260, Smoke = new(0, 1.7f, -2.9f), Circle = 6.2f },
-        new("sea-tigers", 3, 10.8f, 3.4f) { Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
-        new("crossing-rig", 3, 11.4f, 4.5f) { Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 145], CoarseShadow = 260, Smoke = new(0, 2, -4.9f), Circle = 7 },
+        new("carrier-hunter", 3, 10.4f, 4.2f) { House = 1, Muzzle = new(0.75f, 3.4f, 5.2f), Turns = false, FinerAbove = [450, 220, 130], CoarseShadow = 260, Smoke = new(0, 2.1f, 2.6f), Circle = 6.8f },
+        new("drone-truck", 3, 7.6f, 4.5f) { House = 1, Muzzle = new(1.1f, 3.0f, 0.7f), Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 3.0f), Circle = 5.4f },
+        new("furnace", 3, 7.8f, 4.2f) { House = 1, Ring = new(0, 0, -0.9f), Muzzle = new(0.51f, 3.4f, 1.66f), Recoil = 0.1f, FinerAbove = [500, 220, 100], CoarseShadow = 260, Smoke = new(0, 1.7f, -2.9f), Circle = 6.2f },
+        new("sea-tigers", 3, 10.8f, 3.4f) { House = 1, Ring = new(0, 0, 2.6f), Muzzle = new(0.1f, 1.8f, 2.1f), Recoil = 0.15f, FinerAbove = [450, 220, 135], CoarseShadow = 260, Smoke = new(0, 1.7f, -4.9f), Circle = 6 },
+        new("crossing-rig", 3, 11.4f, 4.5f) { House = 1, Muzzle = new(0.62f, 3.7f, 3.6f), Turns = false, FinerAbove = [450, 220, 145], CoarseShadow = 260, Smoke = new(0, 2, -4.9f), Circle = 7 },
         new("ghost", 3, 20, 3) { Scale = 0.84f, Muzzle = new(0.5f, -0.6f, -0.4f), Turns = false, FinerAbove = [1000, 260, 90], CoarseShadow = 120, Smoke = new(1.97f, 0.5f, -1.2f), Circle = 8.6f, Jets = [new(1.97f, 0.34f, -1.39f), new(-1.97f, 0.34f, -1.39f)] },
-        // The warriors, from tools/models/warriors.py.
-        Warrior("longshot", new(-0.125f, 1.62f, 2.4f), 1.9f, 2), Warrior("sky-trooper", new(0.02f, 0.98f, 1.0f), ManScale, 2) with { Apart = 1.15f }, Warrior("illusionist", new(-0.5f, 2.23f, 0.55f), 1.95f, 2.5f),
-        Warrior("volt-trooper", new(0.46f, 1.19f, 0.86f), 2.1f, 2.3f), Warrior("stoker", new(0.12f, 0.72f, 1.7f), ManScale, 2.2f, 1),
-        Warrior("mesmer", new(-0.66f, 1.92f, 0.34f), 1.95f, 2.4f) with { Joints = [.. Legs, Vector3.Zero, new(-0.66f, 1.92f, 0.3f)], Axle = new(-0.12f, 0.42f, 1) },
-        // Those of one country, from tools/models/warriors_countries.py. The Exo Ranger has the joints of his legs higher, because he stands on stilts.
-        Warrior("exo-ranger", new(-0.33f, 2.46f, 1.6f), ManScale, 2.8f) with { Joints = [new(0.1f, 1.52f, 0), new(0.1f, 1.12f, 0.14f), new(-0.1f, 1.52f, 0), new(-0.1f, 1.12f, 0.1f)], Apart = 1.15f, Circle = 4 },
-        Warrior("blade-dancer", new(-0.15f, 1.98f, 2.2f), 1.95f, 2.1f), Warrior("shield-bearer", new(-0.24f, 1.36f, 1.1f), ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", new(0.02f, 1.0f, 1.0f), ManScale, 2.2f),
-        Warrior("wind-rider", new(-0.42f, 1.85f, 0.2f), ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.5f, Circle = 4.2f, Joints = [.. Legs, new(0, 0.37f, -0.74f), Vector3.Zero, new(0, 0.37f, 0.86f)] },
-        Warrior("frost-walker", new(-0.08f, 1.2f, 1.2f), 2, 2.1f, 1), Warrior("thunder-drummer", new(0, 2.3f, 0.2f), 1.95f, 2.9f, 1),
-        Warrior("sand-conjurer", new(-0.48f, 2.62f, 0.4f), 1.95f, 3.1f) with { Joints = [.. Legs, Vector3.Zero, new(-0.48f, 2.62f, 0.34f)], Axle = new(0, 0.55f, 1) },
-        Warrior("mole", new(-0.14f, 1.05f, 1.6f), ManScale, 2) with { Joints = [.. Legs, Vector3.Zero, new(-0.14f, 1.14f, 0.44f)], Axle = new(0, -0.1f, 1), Apart = 1.25f },
-        Warrior("falconer", new(0.62f, 1.75f, 0.5f), 1.95f, 2.4f),
-        // The vehicles of the big arsenal, from tools/models/vehicles.py and vehicles_countries.py.
+        // The warriors. All soldiers come from tools/soldiers.
+        Warrior("longshot", "long", 1.9f, 2), Warrior("sky-trooper", "rifle", ManScale, 2) with { Apart = 1.15f }, Warrior("illusionist", "staff", 1.95f, 2.5f),
+        Warrior("volt-trooper", "gloves", 2.1f, 2.3f, 1), Warrior("stoker", "lance", ManScale, 2.2f, 1),
+        Warrior("mesmer", "disc", 1.95f, 2.4f, 1),
+        // Those of one country.
+        Warrior("exo-ranger", "exo", ManScale, 2.8f) with { Apart = 1.15f, Circle = 4 },
+        Warrior("blade-dancer", "sword", 1.95f, 2.1f), Warrior("shield-bearer", "shield", ManScale, 2) with { Apart = 1.3f }, Warrior("summit-guard", "rifle", ManScale, 2.2f),
+        Warrior("wind-rider", "rider", ManScale, 2) with { Rides = true, Long = 4.2f, Apart = 1.5f, Circle = 4.2f },
+        Warrior("frost-walker", "lance", 2, 2.1f, 1), Warrior("thunder-drummer", "drums", 1.95f, 2.9f, 1),
+        Warrior("sand-conjurer", "fan", 1.95f, 3.1f),
+        Warrior("mole", "drill", ManScale, 2) with { Apart = 1.25f },
+        Warrior("falconer", "bird", 1.95f, 2.4f),
+        // The vehicles of the big arsenal, from tools/blender/models/{nato,soviet}_vehicles.py and {nato,soviet}_countries.py.
         new("chameleon", 3, 10, 3.6f) { Ring = new(0, 0, 0), Muzzle = new(0, 1.9f, 5.9f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.9f, -2.8f), Circle = 6.4f },
         new("refractor", 3, 8.2f, 4.6f) { Ring = new(0, 0, -1.1f), Muzzle = new(0, 2.85f, 2.35f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, 1.2f), Circle = 5.6f },
         new("strider", 3, 9, 7.4f) { Strides = true, Joints = [new(1, 5, 0.95f), new(-1, 5, 0.95f), new(1, 5, -0.95f), new(-1, 5, -0.95f)], Muzzle = new(0.82f, 4.42f, 3.7f), Recoil = 0.25f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 5.8f, -2), Circle = 5.8f },
         new("coil-crawler", 3, 9.4f, 5.4f) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.68f, 4.2f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.2f, -3.4f), Circle = 6.6f },
         new("colossus", 3, 23, 11.5f) { House = 1, Ring = new(0, 0, 5), Muzzle = new(0.82f, 4.25f, 8.1f), Recoil = 0.7f, FinerAbove = [700, 330, 90], CoarseShadow = 160, Smoke = new(0, 7.3f, -4), Circle = 13 },
         new("magnet-crane", 3, 11, 7.4f) { House = 1, Ring = new(0, 0, -1), Muzzle = new(0.55f, 2.8f, 6.1f), FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 3, -2.6f), Circle = 6.8f },
-        new("longhorn", 3, 11.5f, 3.2f) { Muzzle = new(0, 2.05f, 7.6f), Recoil = 0.4f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.8f },
+        new("longhorn", 3, 11.5f, 3.2f) { Bears = 1, Muzzle = new(0, 2.05f, 7.6f), Recoil = 0.4f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6.8f },
         new("cuirassier", 3, 9.4f, 3.6f) { Muzzle = new(0, 2.3f, 6.7f), Recoil = 0.5f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 2, -3), Circle = 6 },
         new("workshop-walker", 3, 7.6f, 6.2f) { Strides = true, Joints = [new(1.25f, 1.9f, 1.5f), new(-1.25f, 1.9f, 1.5f), new(1.25f, 1.9f, -1.5f), new(-1.25f, 1.9f, -1.5f)], Ring = new(0, 0, -0.3f), Muzzle = new(0, 4.6f, 4), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0.8f, 5.2f, -1.9f), Circle = 5.4f },
         new("indus", 3, 10.4f, 4.4f) { Ring = new(0, 0, -0.5f), Muzzle = new(0, 2.52f, 6.1f), Recoil = 0.5f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(1.1f, 4.4f, -3), Circle = 6.8f },
         new("wagon-fort", 3, 8.4f, 4.8f) { Ring = new(0, 0, 0.4f), Muzzle = new(0.22f, 4.25f, 2.7f), Recoil = 0.2f, FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 3.6f, -2), Circle = 5.8f },
-        new("icebreaker", 3, 11.6f, 5.4f) { Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
-        new("clay-guard", 3, 4.6f, 5.2f) { Walks = true, Heavy = true, Joints = [new(0.20f, 0.92f, 0), new(0.21f, 0.51f, 0.02f), new(-0.20f, 0.92f, 0), new(-0.21f, 0.51f, 0.02f)], Muzzle = new(0, 1.2f, 1.3f), Recoil = 0.06f, Scale = 2.3f, Apart = 2.0f, FinerAbove = [1000, 300, 75], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5.2f },
-        new("sun-chariot", 3, 6.4f, 5) { Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
-        new("turtle", 3, 9.4f, 4) { Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
-        new("mirror-tank", 3, 10, 4) { Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
-        // The vehicles that carry an economy: tools/models/economy.py. On the base vehicles the radar and the great gear turn.
+        new("icebreaker", 3, 11.6f, 5.4f) { House = 1, Ring = new(0, 0, 1.6f), Muzzle = new(0, 2.8f, 3.4f), Recoil = 0.35f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 5.2f, -2.1f), Circle = 7.4f },
+        new("clay-guard", 3, 5.0f, 5.7f) { Walks = true, Style = "clay", Scale = 2.6f, Apart = 2.1f, FinerAbove = [160, 160, 90], CoarseShadow = 60, Smoke = Vector3.Zero, Circle = 5.2f },
+        new("sun-chariot", 3, 6.4f, 5) { Bears = 0, House = 1, Ring = new(0, 0, -0.9f), Muzzle = new(0, 3.55f, 1.4f), FinerAbove = [450, 200, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -1.8f), Circle = 4.6f },
+        new("turtle", 3, 9.4f, 4) { House = 1, Lifts = 0.95f, Muzzle = new(0, 1.7f, 3), Turns = false, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 2.6f, -1.5f), Circle = 6.6f },
+        new("mirror-tank", 3, 10, 4) { House = 1, Ring = new(0, 0, -0.4f), Muzzle = new(0, 2.2f, 6.5f), Recoil = 0.45f, FinerAbove = [500, 220, 90], CoarseShadow = 260, Smoke = new(0, 1.8f, -3), Circle = 6.4f },
+        // The vehicles that carry an economy: tools/blender/models/{nato,soviet}_vehicles.py. On the base vehicles the radar and the great gear turn.
         new("base-carrier", 3, 14, 6) { Axle = new(-1.35f, 5.64f, 4.2f), Spin = 1.1f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(0, 3.6f, -5), Circle = 8.4f },
         new("crawling-bastion", 3, 14.8f, 6.5f) { House = 1, Axle = new(0, 4.86f, -1.2f), Spin = 0.5f, Turns = false, FinerAbove = [500, 220, 110], CoarseShadow = 260, Smoke = new(-1.15f, 6.4f, -6.05f), Circle = 8.8f },
         new("gold-runner", 3, 8, 3) { Turns = false, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(0, 1.6f, 2.8f), Circle = 5.4f },
         new("gold-crawler", 3, 9.4f, 3.4f) { House = 1, Ring = new(0, 2.7f, 1.42f), Muzzle = new(0.09f, 0.25f, 1.55f), Recoil = 0.08f, FinerAbove = [450, 220, 95], CoarseShadow = 260, Smoke = new(-1.52f, 3.2f, 0.9f), Circle = 6 },
-        // The ships of the arsenal, from tools/models/ships.py.
+        // The ships of the arsenal, from tools/blender/models/fleet_soviet.py and fleet_nato.py.
         new("splinter", 3, 15, 5) { House = 1, Ring = new(0, 0, -3.3f), Muzzle = new(0.7f, 4.4f, 2.2f), Recoil = 0.1f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 3, -6), Circle = 8.6f },
-        new("bristler", 3, 21, 8) { House = 1, Ring = new(0, 0, 1.2f), Muzzle = new(0, 5.4f, 3.2f), Recoil = 0.1f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -5), Circle = 11.6f },
-        new("groundswell", 3, 31, 12) { House = 1, Ring = new(0, 0, 3.6f), Muzzle = new(0, 5.4f, 10.6f), Recoil = 0.9f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 7, -10), Circle = 16.6f },
+        new("bristler", 3, 21, 8) { House = 1, Axle = new(0, 7.35f, -5.6f), Spin = 1.2f, Ring = new(0, 0, 1.2f), Muzzle = new(0, 5.4f, 3.2f), Recoil = 0.1f, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 5, -5), Circle = 11.6f },
+        new("groundswell", 3, 31, 12) { House = 1, Axle = new(0, 11.5f, -6.1f), Spin = 1.1f, Ring = new(0, 0, 3.6f), Muzzle = new(0, 5.4f, 10.6f), Recoil = 0.9f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 7, -10), Circle = 16.6f },
         new("coxswain", 3, 14.4f, 6.4f) { Ring = new(0, 0, 3.7f), Muzzle = new(0, 3.4f, 2.6f), Recoil = 0.25f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4, -2), Circle = 8.4f },
-        new("dovecote", 3, 26.4f, 9) { Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
-        // The ships of the countries, from tools/models/ships_countries.py.
-        new("beeline", 3, 29.2f, 8) { Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
-        new("ricochet", 3, 18, 6) { Ring = new(0, 0, 4.3f), Muzzle = new(0, 3.3f, 2.8f), Recoil = 0.12f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4.6f, -7), Circle = 10 },
-        new("seawall", 3, 27.6f, 9.4f) { Ring = new(0, 0, 7.6f), Muzzle = new(0, 4, 4.4f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5.5f, -9), Circle = 15 },
-        new("saltkeep", 3, 23.2f, 9.4f) { Ring = new(0, 0, 0.2f), Muzzle = new(0, 8.2f, 7.5f), Recoil = 0.7f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -5), Circle = 13.4f },
-        new("hearthlight", 3, 24.8f, 9) { Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(1.7f, 8.6f, -7.6f), Circle = 13.6f },
-        new("black-ice", 3, 27.6f, 9) { House = 1, Ring = new(0, 0, 6.2f), Muzzle = new(0, 4.9f, 5.2f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 8.8f, -10.2f), Circle = 15 },
-        new("ninelink", 3, 26.2f, 6) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 4, -8), Circle = 14.6f },
-        new("ninelink-part", 3, 8.2f, 5) { Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = new(0, 3.4f, -2), Circle = 5.4f },
-        new("noonday", 3, 25.6f, 11) { Ring = new(0, 0, -1.4f), Muzzle = new(0, 8.4f, 3.1f), FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5, -8), Circle = 14 },
-        new("night-net", 3, 20, 5) { Muzzle = new(3.2f, 2.2f, 3), Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 4, -3), Circle = 11.4f },
-        new("snare", 3, 7.6f, 2.6f) { Turns = false, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = Vector3.Zero, Circle = 4.8f },
-        new("lenj", 3, 24, 12) { Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
-        new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.6f, 0.5f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
-        // The landing ships, from tools/models/transports.py.
-        new("drawbridge", 3, 20.4f, 7.8f) { Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
-        new("oxcart", 3, 23.2f, 7.4f) { House = 1, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(2.9f, 7, -9.2f), Circle = 13 },
-        // The aircraft of the big arsenal, from tools/models/flyers.py and flyers_countries.py.
+        new("dovecote", 3, 26.4f, 9) { Axle = new(0, 8, 5.35f), Spin = 1.1f, Muzzle = new(0, 8.8f, -2), Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, 4), Circle = 14.4f },
+        // The ships of the countries, from tools/blender/models/fleet_countries.py.
+        new("beeline", 3, 29.2f, 8) { Axle = new(0, 3, 1), Spin = 0.5f, Ring = new(0, 0, 1), Muzzle = new(0, 6.15f, 12), Recoil = 0.1f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 5, -9), Circle = 16 },
+        new("ricochet", 3, 18, 6) { Axle = new(0, 4.05f, -6.9f), SpinForward = true, Spin = 14, Ring = new(0, 0, 4.3f), Muzzle = new(0, 3.3f, 2.8f), Recoil = 0.12f, FinerAbove = [600, 280, 60], CoarseShadow = 90, Smoke = new(0, 4.6f, -7), Circle = 10 },
+        new("seawall", 3, 27.6f, 9.4f) { Axle = new(0, 6.95f, -2.6f), Spin = 0.9f, Ring = new(0, 0, 7.6f), Muzzle = new(0, 4, 4.4f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5.5f, -9), Circle = 15 },
+        new("saltkeep", 3, 23.2f, 9.4f) { Axle = new(0, 5.7f, -5.95f), Spin = 0.5f, Ring = new(0, 0, 0.2f), Muzzle = new(0, 8.2f, 7.5f), Recoil = 0.7f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -5), Circle = 13.4f },
+        new("hearthlight", 3, 24.8f, 9) { Axle = new(0, 4.9f, -0.6f), Spin = 0.8f, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(1.7f, 8.6f, -7.6f), Circle = 13.6f },
+        new("black-ice", 3, 27.6f, 9) { Axle = new(0, 7.5f, -0.6f), Spin = 0.4f, House = 1, Ring = new(0, 0, 6.2f), Muzzle = new(0, 4.9f, 5.2f), Recoil = 0.2f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 8.8f, -10.2f), Circle = 15 },
+        new("ninelink", 3, 26.2f, 6) { Axle = new(0, 5.3f, -11.4f), Spin = 1.1f, Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [900, 420, 60], CoarseShadow = 60, Smoke = new(0, 4, -8), Circle = 14.6f },
+        new("ninelink-part", 3, 8.2f, 5) { Axle = new(0, 5.1f, 0), Spin = 1.1f, Ring = new(0, 0, 0), Muzzle = new(0, 3.7f, 3.8f), Recoil = 0.35f, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = new(0, 3.4f, -2), Circle = 5.4f },
+        new("noonday", 3, 25.6f, 11) { Axle = new(0, 2.9f, -1.4f), Spin = 0.4f, Ring = new(0, 0, -1.4f), Muzzle = new(0, 8.4f, 3.1f), FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 5, -8), Circle = 14 },
+        new("night-net", 3, 20, 5) { Axle = new(0, 4.6f, -2.3f), Spin = 1.1f, Muzzle = new(3.2f, 2.2f, 3), Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(0, 4, -3), Circle = 11.4f },
+        new("snare", 3, 7.6f, 2.6f) { Axle = new(0, 1.6f, 0), Spin = 0.7f, Turns = false, FinerAbove = [450, 200, 60], CoarseShadow = 90, Smoke = Vector3.Zero, Circle = 4.8f },
+        new("lenj", 3, 24, 12) { Axle = new(1.75f, 6.6f, -6.6f), Spin = 1.1f, Ring = new(0, 0, 6.4f), Muzzle = new(0, 4.9f, 1.2f), Recoil = 0.15f, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(0, 6, -8), Circle = 13.4f },
+        new("lenj-boat", 3, 5.4f, 3) { Muzzle = new(0, 2.5f, 1.2f), Turns = false, FinerAbove = [260, 120, 40], CoarseShadow = 90, Smoke = new(0, 1.6f, -2), Circle = 3.6f },
+        // The landing ships, from fleet_nato.py and fleet_soviet.py there.
+        new("drawbridge", 3, 20.4f, 7.8f) { Axle = new(1.55f, 6.62f, -6.75f), Spin = 1.3f, Turns = false, FinerAbove = [700, 330, 60], CoarseShadow = 60, Smoke = new(-1.7f, 4, -7.5f), Circle = 11.4f },
+        new("oxcart", 3, 23.2f, 7.4f) { House = 1, Axle = new(0, 7.62f, -8.75f), Spin = 1.2f, Turns = false, FinerAbove = [800, 380, 60], CoarseShadow = 60, Smoke = new(2.9f, 7, -9.2f), Circle = 13 },
+        // The aircraft of the big arsenal, from tools/blender/models/flight_unions.py and flight_countries.py.
         Flyer("hammerhead", 10.5f, 2.6f, 5.4f) with { Joints = [new(0, 1.78f, -0.2f)], Spin = 30, Muzzle = new(2.95f, 0, 5), Smoke = new(0.7f, 1, -1.5f) },
-        Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(2.6f, -0.6f, -0.6f), Smoke = new(3, 1.4f, -0.5f) },
+        Flyer("cloudbreaker", 19.2f, 3.6f, 10) with { SpinForward = true, Joints = [new(3, 1.3f, 3.62f), new(-3, 1.3f, 3.62f), new(6, 1.3f, 3.62f), new(-6, 1.3f, 3.62f)], Muzzle = new(-4.4f, -0.6f, -0.6f), OneSide = true, Smoke = new(3, 1.4f, -0.5f) },
         Flyer("boar", 10.8f, 3.6f, 6, 1) with { Joints = [new(0, 2.05f, -0.6f), new(0, 2.8f, -0.6f)], Spin = 21, Muzzle = new(2, -0.5f, 1.3f), Smoke = new(0.8f, 1.4f, -2) },
         Flyer("storm-glider", 10.4f, 2.6f, 5.8f, 1) with { Joints = [new(2, 0.36f, -0.6f), new(-2, 0.36f, -0.6f)], Spin = 26, Muzzle = new(0.75f, 0.12f, 4.8f), Smoke = new(0, 0.6f, -2) },
-        Flyer("sky-carrier", 20.4f, 5.4f, 12.4f) with { Joints = [new(6, 0.5f, -6.6f), new(-6, 0.5f, -6.6f), new(6.35f, 0.5f, 0), new(-6.35f, 0.5f, 0), new(6, 0.5f, 6.4f), new(-6, 0.5f, 6.4f)], Axle = new(-4.3f, 3.6f, -0.8f), Spin = 16, Muzzle = new(4.3f, -0.8f, 4.8f), Smoke = new(1.7f, 0.5f, -9), Deck = 1.55f },
+        Flyer("sky-carrier", 20.4f, 5.4f, 12.4f) with { Joints = [new(6, 0.5f, -6.6f), new(-6, 0.5f, -6.6f), new(6.35f, 0.5f, 0), new(-6.35f, 0.5f, 0), new(6, 0.5f, 6.4f), new(-6, 0.5f, 6.4f)], Spin = 16, Muzzle = new(4.8f, 0.66f, 5), Smoke = new(1.7f, 0.5f, -9), Deck = 1.55f },
         Flyer("wren", 4.2f, 1, 2.4f) with { Muzzle = new(0.8f, -0.1f, 0.6f), Smoke = Vector3.Zero, Jets = [new(0, 0, -2)] },
         Flyer("arrow", 17.4f, 2.4f, 8.8f) with { Muzzle = new(0, -0.4f, 1), Smoke = new(1.35f, 0.4f, -6), Jets = [new(1.35f, 0.05f, -8), new(-1.35f, 0.05f, -8)] },
         Flyer("swallow", 12.2f, 1.8f, 6.4f) with { Muzzle = new(1.5f, 0, 1.2f), Smoke = new(0.6f, 0.3f, -2.6f), Jets = [new(0.62f, 0, -3), new(-0.62f, 0, -3)] },
@@ -167,18 +170,20 @@ public partial class UnitModels : Node3D
         Flyer("stork", 9.2f, 3, 5.2f) with { Joints = [new(0, 1.95f, 0)], Spin = 24, Muzzle = new(0, 0, 3), Smoke = new(0, 1.2f, -1) },
         Flyer("blizzard", 14.8f, 3.2f, 7.8f, 1) with { Muzzle = new(2.9f, -1, 0.2f), Smoke = new(1.7f, 1.2f, -1.6f), Jets = [new(1.7f, 0.95f, -1.9f), new(-1.7f, 0.95f, -1.9f), new(4.4f, 0.95f, -1.9f), new(-4.4f, 0.95f, -1.9f)] },
         Flyer("dragon-kite", 6.4f, 3, 6.4f, 2) with { Follower = "dragon-link", Muzzle = new(0, 0, 3), Smoke = new(0, 0.6f, -1.6f) }, Flyer("dragon-link", 5.2f, 1.6f, 3, 2),
-        Flyer("solar-ibis", 22.8f, 1.8f, 11) with { Muzzle = new(0, -1, 0.2f), Smoke = new(0, 0.4f, -2) },
+        Flyer("solar-ibis", 22.8f, 1.8f, 11, 1) with { SpinForward = true, Joints = [new(3, 0.62f, 1.98f), new(-3, 0.62f, 1.98f), new(6.6f, 0.764f, 1.98f), new(-6.6f, 0.764f, 1.98f)], Muzzle = new(0, -1, 0.2f), Smoke = new(0, 0.4f, -2) },
         Flyer("night-crane", 10, 2.8f, 5, 2) with { SpinForward = true, Axle = new(0, 0, 2.95f), Muzzle = new(1.2f, -0.7f, 0.5f), Smoke = new(0, 0.6f, 1.6f) },
-        Flyer("simurgh", 16.4f, 4, 9, 2) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
-        Flyer("fledgling", 3.1f * 1.3f, 1, 2, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
-        // The transport helicopters, from tools/models/transports.py.
+        Flyer("simurgh", 16.4f, 4, 9) with { Joints = [.. new Vector3[4], new(0.8f, 0.45f, 0), new(4.55f, 0.8f, 0)], Flaps = 0.36f, Spin = 3.4f, Muzzle = new(0, 1, 7), Smoke = new(0, 0.8f, -2.4f), Deck = 1.35f },
+        Flyer("fledgling", 3.1f * 1.3f, 1, 2) with { Scale = 1.3f, Joints = [.. new Vector3[4], new(0.14f, 0.1f, 0), new(0.75f, 0.16f, 0)], Flaps = 0.6f, Spin = 13, Muzzle = new(0, 0, 0.8f), Smoke = Vector3.Zero },
+        // The transport helicopters, from flight_unions.py there.
         Flyer("haversack", 14, 3.8f, 7.6f) with { Joints = [new(0, 2.12f, 4.55f), new(0, 3.32f, -5.4f)], Spin = 24, Smoke = new(0.9f, 1.6f, -6.4f) },
         Flyer("humpback", 17, 4, 9, 1) with { Joints = [new(0, 3.5f, -0.2f)], Spin = 17, Smoke = new(0.95f, 2.3f, -1.6f) },
     ];
     private static readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     /// <summary>These come from tools/blender: their shade is in the picture, and the shader paints them accordingly.</summary>
-    private static readonly HashSet<string> _fine = ["panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "deep-cradle", "casting-pit"];
-    public static bool Fine(string file) => _fine.Contains(file);
+    private static readonly HashSet<string> _fine = ["casting-pit", "deep-cradle", "panther", "gull", "kestrel", "skiff-lancer", "halberd", "bulwark", "lightkeeper", "nightjar", "lamplighter", "concord-barracks", "ironward-bastion", "ironward-foundry", "ironward-drydock", "ironward-pillbox", "ironward-flak", "ironward-hall", "ironward-furnace", "concord-hq", "concord-hangar", "concord-navalyard", "concord-sentinel", "concord-skyguard", "concord-power", "concord-extractor", "concord-airfield", "concord-radar", "concord-goldworks", "concord-oilworks", "concord-halo", "high-dam", "bomber-base", "dragon-battery", "ash-mast", "drone-hive", "lens-tower", "shield-dome", "harpoon-pier", "pulse-array", "vanishing-gun", "iron-watch", "field-turret", "crystal-spire", "windmill-coil", "ironward-mast", "mast-apron", "ironward-techworks", "ironward-goldworks", "ironward-oilworks", "ironward-extractor", "missile-silo", "zeppelin", "pike", "thunderhead", "mule", "longhorn", "gun-truck", "cuirassier", "workshop-walker", "markhor", "indus", "steppe-raider", "wagon-fort", "gold-runner", "base-carrier", "strider", "refractor", "chameleon", "gold-crawler", "static", "coil-crawler", "colossus", "magnet-crane", "crawling-bastion", "furnace", "icebreaker", "carrier-hunter", "sun-chariot", "crossing-rig", "sea-tigers", "turtle", "drone-truck", "mirror-tank", "storm-coil", "siege-mortar", "fire-gate", "winter-tower", "firework-battery", "pharos", "tunnel-gun", "falcon-loft", "oil-rig", "lighthouse", "field-hospital", "radio-mast", "fort-gun", "orbital-uplink", "submarine-pen", "thunder-gun", "monsoon-tower"];
+    /// <summary>The same for ships and aircraft: tools/blender/models/fleet_*.py and flight_*.py.</summary>
+    private static readonly HashSet<string> _fleet = ["groundswell", "dovecote", "bristler", "oxcart", "drawbridge", "moray", "coxswain", "splinter", "black-ice", "beeline", "sky-carrier", "cloudbreaker", "hammerhead", "haversack", "shrike", "hush", "seawall", "ninelink", "ninelink-part", "noonday", "lenj", "lenj-boat", "saltkeep", "hearthlight", "night-net", "snare", "ricochet", "humpback", "boar", "comet", "storm-glider", "hornets", "simurgh", "solar-ibis", "blizzard", "ghost", "night-owl", "lammergeier", "swallow", "stork", "arrow", "dragon-kite", "dragon-link", "night-crane", "wren", "fledgling"];
+    public static bool Fine(string file) => _fine.Contains(file) || _fleet.Contains(file);
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> Files => Models.Select(m => $"res://assets/units/{m.File}.glb");
     /// <summary>The pictures for the build menu are made of these.</summary>
@@ -208,9 +213,6 @@ public partial class UnitModels : Node3D
     private Vector3 _eye;
     private float _points, _delta;
     private double _clock;
-    // Soldiers who have fallen lie there for a while.
-    private readonly List<(int Model, Color Colour, Transform3D Place, float Way, double Born)> _fallen = [];
-    private const float FallenStay = 9;
 
     private readonly Landscape? _land;
 
@@ -223,10 +225,13 @@ public partial class UnitModels : Node3D
         {
             Model model = Models[m];
             Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
-            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://unit.gdshader") };
+            var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
             string skin = post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
-            paint.SetShaderParameter("colour_map", GD.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
-            paint.SetShaderParameter("detail_map", GD.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
+            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+            if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
+            if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
+            if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
             paint.SetShaderParameter("kind", model.Paint);
             paint.SetShaderParameter("house", model.House);
             paint.SetShaderParameter("fine", Fine(model.File) ? 1f : 0f);
@@ -234,7 +239,6 @@ public partial class UnitModels : Node3D
             paint.SetShaderParameter("axle", model.Axle);
             paint.SetShaderParameter("recoil", model.Recoil);
             paint.SetShaderParameter("spin_forward", model.SpinForward ? 1f : 0f);
-            paint.SetShaderParameter("walks", model.Walks ? 1f : 0f);
             paint.SetShaderParameter("strides", model.Strides ? 1f : 0f);
             paint.SetShaderParameter("lifts", model.Lifts);
             paint.SetShaderParameter("flaps", model.Flaps);
@@ -246,17 +250,23 @@ public partial class UnitModels : Node3D
         }
     }
 
-    /// <summary>The levels of detail in a model file, finest first. A missing fine level is filled with the next one.</summary>
+    /// <summary>All files that <see cref="UnitModels"/> needs.</summary>
+    public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/units/{m.File}.glb", $"res://assets/units/{m.File}_colour.webp", $"res://assets/units/{m.File}_detail.webp"]);
+
+    private static readonly Dictionary<string, Mesh[]> _levels = [];
+
+    /// <summary>The levels of detail in a model file, finest first. A missing fine level is filled with the next one. Everybody gets the same meshes, so nobody may change them.</summary>
     public static Mesh[] LoadLevels(string file)
     {
+        if (_levels.TryGetValue(file, out Mesh[]? known)) return known;
         var levels = new Mesh?[5];
-        Node scene = GD.Load<PackedScene>(file).Instantiate();
+        Node scene = Ahead.Load<PackedScene>(file).Instantiate();
         foreach (Node part in scene.GetChildren())
             if (part is MeshInstance3D shape) levels[part.Name.ToString()[^1] - '0'] = shape.Mesh;
         scene.Free();
         levels[4] ??= levels[3]; // only plants have a fifth level
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
-        return levels!;
+        return _levels[file] = levels!;
     }
 
     private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
@@ -292,51 +302,34 @@ public partial class UnitModels : Node3D
         float since = (float)(_clock - _fired[unit]);
         if (since < 1) aim = _shotWay[unit]; // stay on the target for a moment, even if it is gone
         float wanted = aim is { } world ? Mathf.Wrap(world - heading, -Mathf.Pi, Mathf.Pi) : 0;
-        _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : model.Walks ? 8 : 3.5f) * _delta);
+        _turret[unit] = Mathf.RotateToward(_turret[unit], wanted, (aim == null ? 1.2f : 3.5f) * _delta);
         _turret[unit] = Mathf.Wrap(_turret[unit], -Mathf.Pi, Mathf.Pi);
         Color colour = Paint.Of(team, player);
-        KeepSquad();
+        if (model.Style != "")
+        {
+            if (model.Rides && _delta > 0)
+            {
+                float leans = Mathf.Clamp(Mathf.AngleDifference(_way[unit], heading) / _delta * 0.3f, -0.45f, 0.45f);
+                (_way[unit], _lean[unit]) = (heading, Mathf.Lerp(_lean[unit], leans * speed, 1 - Mathf.Exp(-5 * _delta)));
+            }
+            DrawSquad(unit, m, type, place, heading, aim, speed > 0, burnt, figures, colour, ground);
+            return;
+        }
         _pose[unit] = new Transform3D(turn, place);
         float kick = since < 0.5f ? Mathf.Sin(Mathf.Pi * Mathf.Pow(since / 0.5f, 0.35f)) : 0;
         if (model.Lifts > 0) kick = _opened[unit] = Mathf.MoveToward(_opened[unit], aim != null || since < 1.2f ? 1 : 0, _delta * 2.5f);
         if (model.Strides) (_spin[unit], _opened[unit]) = ((_spin[unit] + _delta * 5.2f * speed) % Mathf.Tau, Mathf.MoveToward(_opened[unit], speed, _delta * 2.5f));
-        else if (model.Walks) _spin[unit] = (_spin[unit] + _delta * (model.Rides ? 16 : 9.5f) * speed) % Mathf.Tau;
         else _spin[unit] = (_spin[unit] + _delta * (model.SpinForward ? 9 + 16 * speed : model.Spin) * (1 - burnt)) % Mathf.Tau;
-        if (model.Rides && _delta > 0)
-        {
-            float bend = Mathf.Clamp(Mathf.AngleDifference(_way[unit], heading) / _delta * 0.3f, -0.45f, 0.45f);
-            (_way[unit], _lean[unit]) = (heading, Mathf.Lerp(_lean[unit], bend * speed, 1 - Mathf.Exp(-5 * _delta)));
-        }
         foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
 
         if (type.Chain) { PutChain(unit, m, place, turn, heading, colour, figures, speed, burnt); return; }
-        if (type.Figures == 1 && !model.Walks) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt)); return; }
+        if (type.Figures == 1) { Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), place), colour, new Color(_turret[unit], kick, _spin[unit] + (model.Strides ? 10 * Mathf.Round(_opened[unit] * 8) : 0), burnt)); return; }
         for (int n = 0; n < Math.Min(figures, MostFigures); n++)
         {
-            // Everybody has his own step and looks a little elsewhere.
-            float own = 0.25f * Mathf.Sin(unit * 2.3f + n * 4.1f), stride = model.Rides ? -1 - _spin[unit] : speed > 0 ? (_spin[unit] + n * 2.4f) % Mathf.Tau : -1; // below 0 nobody steps, and wheels have turned so far
             Vector3 stands = PlaceInSquad(unit, n, type.Figures, model.Apart, place, heading, ground);
-            if (!model.Walks)
-            {
-                // Drones in a swarm keep more air between them, and each one bobs a little by itself.
-                stands = place + (stands - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
-                Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(0, 0, _spin[unit] + n, burnt));
-                continue;
-            }
-            var body = new Basis(Vector3.Up, heading + own * (speed > 0 ? 0.3f : 1));
-            if (model.Rides) body *= new Basis(Vector3.Back, -_lean[unit]);
-            Put(m, new Transform3D(body * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(_turret[unit] - own * (aim != null ? 1 : 0), Mathf.PosMod(kick * (1 + n), 1.01f), stride, burnt));
-        }
-
-        void KeepSquad()
-        {
-            if (!model.Walks) return;
-            // Another squad may have the slot of a lost one.
-            if (_squad[unit] != type.Index || _pose[unit].Origin.DistanceTo(place) > 25) (_squad[unit], _figures[unit]) = (type.Index, figures);
-            if (_figures[unit] < figures) _figures[unit] = figures;
-            // Those who are missing since the last picture have just fallen.
-            for (; _figures[unit] > figures; _figures[unit]--)
-                if (_fallen.Count < 200 && !model.Heavy) _fallen.Add((m, colour, new Transform3D(turn, PlaceInSquad(unit, _figures[unit] - 1, type.Figures, model.Apart, place, heading, ground)), heading + unit * 1.7f + _figures[unit] * 2.1f, _clock));
+            // Drones in a swarm keep more air between them, and each one bobs a little by itself.
+            stands = place + (stands - place) * 2.3f + Vector3.Up * 0.5f * Mathf.Sin((float)_clock * 1.7f + n * 2.1f + unit);
+            Put(m, new Transform3D(turn * Basis.FromScale(Vector3.One * model.Scale), stands), colour, new Color(0, 0, _spin[unit] + n, burnt));
         }
     }
 
@@ -365,14 +358,7 @@ public partial class UnitModels : Node3D
 
     public void End()
     {
-        _fallen.RemoveAll(f => _clock - f.Born > FallenStay);
-        foreach ((int m, Color colour, Transform3D place, float way, double born) in _fallen)
-        {
-            // They fall over and later sink into the sand.
-            float age = (float)(_clock - born), fall = Mathf.SmoothStep(0, 0.45f, age) * 1.5f, gone = Mathf.SmoothStep(FallenStay - 2, FallenStay, age);
-            var body = new Basis(Vector3.Up, way) * new Basis(Vector3.Right, -fall) * Basis.FromScale(Vector3.One * Models[m].Scale);
-            Put(m, new Transform3D(body, place.Origin + Vector3.Up * (0.25f - gone)), colour, new Color(0, 0, -1, 0.25f));
-        }
+        DrawDead();
         for (int n = 0; n < _groups.Length; n++) _groups[n].VisibleInstanceCount = _next[n];
         for (int n = 0; n < _shadows.Length; n++) _shadows[n].VisibleInstanceCount = _nextShadow[n];
     }
@@ -393,14 +379,10 @@ public partial class UnitModels : Node3D
         if (_pose[unit].Origin.DistanceTo(place) > 5) _pose[unit] = new Transform3D(new Basis(Vector3.Up, heading), place); // never drawn yet
         Transform3D pose = _pose[unit];
         Vector3 ring = pose * (model.Ring * model.Scale), end = model.Muzzle;
-        if (other) end.X = -end.X;
+        if (other && !model.OneSide) end.X = -end.X;
         _fired[unit] = _clock;
         _shotWay[unit] = Mathf.Atan2(target.X - ring.X, target.Z - ring.Z);
-        if (model.Walks)
-        {
-            Vector3 man = PlaceInSquad(unit, GD.RandRange(0, Math.Max(0, Math.Min(_figures[unit], type.Figures) - 1)), type.Figures, model.Apart, pose.Origin, heading, null);
-            return man + new Basis(Vector3.Up, _shotWay[unit]) * model.Muzzle * model.Scale;
-        }
+        if (model.Style != "") return FireOfSquad(unit, model, type, place, heading, _shotWay[unit]);
         if (!model.Turns) return pose * (model.Ring * model.Scale + end);
         // A new target can be far to the side. Hurry the turret, so that the shot does not leave past the barrel.
         _turret[unit] = Mathf.RotateToward(_turret[unit], _turret[unit] + Mathf.AngleDifference(_turret[unit], _shotWay[unit] - heading), 0.9f);
@@ -429,12 +411,14 @@ public partial class UnitModels : Node3D
     /// <summary>How it was turned then, without its size.</summary>
     public Basis TurnOf(int unit) => _pose[unit].Basis.Orthonormalized();
 
+    /// <summary>The middle of the tip of its gun or arm, wherever the turret looks now.</summary>
+    public Vector3 TipOf(int unit, UnitType type) => _models.TryGetValue(type.Model, out int m) && Models[m] is var model
+        ? _pose[unit] * (model.Ring * model.Scale + new Basis(Vector3.Up, _turret[unit]) * (model.Muzzle with { X = 0 })) : _pose[unit].Origin + Vector3.Up * 2;
+
     /// <summary>The backs of a squad: where those who fly for a moment have their packs.</summary>
     public IEnumerable<Vector3> BacksOf(int unit, UnitType type, int figures)
     {
         if (!_models.TryGetValue(type.Model, out int m)) yield break;
-        Transform3D pose = _pose[unit];
-        float heading = Mathf.Atan2(pose.Basis.Z.X, pose.Basis.Z.Z);
-        for (int n = 0; n < Math.Min(figures, MostFigures); n++) yield return PlaceInSquad(unit, n, type.Figures, Models[m].Apart, pose.Origin, heading, null) + pose.Basis * new Vector3(0, 0.9f, -0.35f) * Models[m].Scale;
+        if (Models[m].Style != "") { foreach (Transform3D chest in ChestsOf(unit, type, m, figures)) yield return chest * (new Vector3(0, 1.05f, -0.35f) * Models[m].Scale); yield break; }
     }
 }

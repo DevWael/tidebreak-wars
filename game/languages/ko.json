@@ -3802,5 +3802,25 @@
   "Bring the parcel into the fortress": "소포를 요새로 옮기십시오",
   "Hold it until the sea leaves": "썰물까지 지키십시오",
   "Hold on until the sea comes": "밀물까지 버티십시오"
+ },
+ "the film of a match": {
+  "The night battle": "밤의 전투",
+  "The last light": "마지막 빛",
+  "Fire from the sky": "하늘에서 내린 불",
+  "The sea takes all": "바다가 모두 삼키다",
+  "The sea battle": "바다의 전투",
+  "The long siege": "기나긴 포위",
+  "The quick storm": "순식간의 폭풍",
+  "The turn of the tide": "뒤바뀐 물살",
+  "The last stand": "최후의 항전",
+  "The battle for the harbour": "항구 쟁탈전",
+  "The great battle": "대전투",
+  "Before the storm": "폭풍 전야",
+  "The first shots": "첫 총성",
+  "The battle": "전투",
+  "Defeat": "패배",
+  "Winner: {0}": "승자: {0}",
+  "Film": "영상",
+  "The fall of the giant": "거인의 최후"
  }
 }

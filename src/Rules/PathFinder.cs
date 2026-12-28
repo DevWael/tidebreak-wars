@@ -86,7 +86,13 @@ public sealed partial class PathFinder(Map map)
     public bool? Go(int cells, List<Stop> path)
     {
         if (_hopeless) { path.Clear(); return false; }
-        if (map.Blocks != null) return GoFar(cells, path);
+        bool? found = map.Blocks != null ? GoFar(cells, path) : GoNear(cells, path);
+        if (found != null) _heapSize = 0; // it is over, and what is left in the tables means nothing: see SearchPart in src/Saves/LeftOut.cs
+        return found;
+    }
+
+    private bool? GoNear(int cells, List<Stop> path)
+    {
         (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
         ushort[]? mines = map.MineCost(team, mover);
         while (_heapSize > 0)

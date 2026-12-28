@@ -3802,5 +3802,25 @@
   "Bring the parcel into the fortress": "小包を要塞に運ぶ",
   "Hold it until the sea leaves": "潮が引くまで守る",
   "Hold on until the sea comes": "潮が満ちるまで守る"
+ },
+ "the film of a match": {
+  "The night battle": "夜の戦い",
+  "The last light": "最後の光",
+  "Fire from the sky": "空からの炎",
+  "The sea takes all": "海がすべてをのむ",
+  "The sea battle": "海の戦い",
+  "The long siege": "長き包囲",
+  "The quick storm": "疾風の嵐",
+  "The turn of the tide": "潮目が変わる",
+  "The last stand": "最後の抵抗",
+  "The battle for the harbour": "港をめぐる戦い",
+  "The great battle": "大いなる戦い",
+  "Before the storm": "嵐の前",
+  "The first shots": "最初の銃声",
+  "The battle": "戦い",
+  "Defeat": "敗北",
+  "Winner: {0}": "勝者：{0}",
+  "Film": "フィルム",
+  "The fall of the giant": "巨人、倒れる"
  }
 }

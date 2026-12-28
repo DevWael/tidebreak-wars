@@ -30,7 +30,7 @@ public partial class Battle : Node3D
     /// <summary>Which of the <see cref="Speeds"/> the match runs at.</summary>
     public int SpeedStep { get; private set; } = 2;
     /// <summary>The last words of a mission are heard at the normal speed.</summary>
-    public double Speed => Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
+    public double Speed => Filmed ? Replay!.Pace : Replay == null && Match.Mission is { Peace: true } ? Math.Min(1, Speeds[SpeedStep]) : Speeds[SpeedStep];
     public bool HudHidden { get; private set; }
     public bool ShowTide { get; private set; }
     public event Action? Finished;
@@ -89,7 +89,13 @@ public partial class Battle : Node3D
         (Now, _before, _spare, Book) = (new Snapshot(Match), new Snapshot(Match), new Snapshot(Match), new OrderBook(Map) { Kept = saved?.Memory.Book ?? [] });
         Landscape land = Landscape.Of(Map);
         Look.Post = Match.MissionPlan?.HasPost == true;
-        (_upgrades, _domes, _vehicles, _units, _buildings, _effects, _missiles, _pontoons) = (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land), new UnitModels(land: land, post: Look.Post), new BuildingModels(land: land), new Effects(land), new MissileModels(land), new Pontoons(land));
+        _sailing = new Sailing(land);
+        (_upgrades, _domes, _vehicles) = LoadClock.Of("upgrades, domes and vehicles", () => (new UpgradeModels(land), new DomeModels(land), new VehicleModels(land)));
+        _units = LoadClock.Of("models of units", () => new UnitModels(land: land, post: Look.Post));
+        _buildings = LoadClock.Of("models of buildings", () => new BuildingModels(land: land));
+        (_effects, _missiles, _pontoons) = LoadClock.Of("effects, missiles and pontoons", () => (new Effects(land), new MissileModels(land), new Pontoons(land)));
+        _effects.Felt = _units.Feel;
+        _units.Walled = (x, z) => Map.HouseAt(CellOf(new Vector3(x, 0, z))) >= 0;
         Now.Open = _before.Open = _spare.Open = open;
         Match.World.KeepEvents = true;
         if (Match.HasBases && !Baseless) { Base = new BaseView(Match); Base.Read(); }
@@ -104,11 +110,11 @@ public partial class Battle : Node3D
 
     public override void _Ready()
     {
-        AddChild(_terrain = Replay?.TakeGround() ?? new Terrain(Match.World.Map));
+        AddChild(_terrain = Replay?.TakeGround() ?? LoadClock.Of("the terrain", () => new Terrain(Match.World.Map)));
         AddChild(_weather = new WeatherView(_terrain, Match.World.Sky));
         SetUpNight(NightView.For(_terrain, Match.World.Day));
         AddChild(_bridges = new BridgeView(this, _terrain.Land));
-        _sounds = new Sounds();
+        _sounds = LoadClock.Of("sounds", () => new Sounds());
         _sounds.Voices.Use(_narrator, Nation?.Id ?? MatchChoice.Announcer);
         AddChild(_sounds);
         _sounds.Voices.Silent = Replay != null;
@@ -121,6 +127,7 @@ public partial class Battle : Node3D
         AddChild(_pontoons);
         AddChild(_missiles);
         AddChild(_domes);
+        AddChild(_sailing);
         AddChild(_vehicles);
         AddChild(_upgrades);
         AddChild(_flags);
@@ -152,6 +159,7 @@ public partial class Battle : Node3D
         SetUpBoons();
         ReadFirst();
         if (Replay != null) Fog?.ShowNow(Now); else Fog?.Read(Now);
+        if (Filmed) DressForFilm();
         _focus = StartView;
         _phase = Tides.Phase(Now.Tick);
         if (_memory != null) Recall(_memory);
@@ -175,14 +183,16 @@ public partial class Battle : Node3D
     {
         if (!Paused) _time += delta;
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
-        double played = Paused || Frozen ? 0 : delta * Speed;
+        bool settles = !Paused && Frozen && _settles > 0;
+        double played = settles ? delta : Paused || Frozen ? 0 : delta * Speed;
+        if (settles) _settles -= delta;
         _clock += played;
         if (!_started) { _started = true; if (Replay == null) Welcome(); _lastOrder = 0; }
-        if (played > 0) AdvanceMatch(played); else SaveStandingStill();
+        if (settles) { } else if (played > 0) AdvanceMatch(played); else SaveStandingStill();
         MoveCamera((float)delta);
         (_sounds.Weather, _sounds.Dark) = (_weather.Now, _night?.Dark ?? 0);
         if (_weather.Thunders) _sounds.Rumble();
-        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen, (float)delta);
+        _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, _done, Paused || Frozen && !settles, (float)delta);
         FollowCommanders((float)delta);
         ReadPointer();
         FindPlace();
@@ -235,6 +245,14 @@ public partial class Battle : Node3D
         ShowTick();
         FollowCommanders((float)TickLength);
         _sounds.Voices.Follow(TickLength);
+    }
+
+    /// <summary>For the self-test: one picture that comes so long after the last one, less than a tick, and the tick that belongs to it is played to its end, however busy the computer is.</summary>
+    internal async Task PlayForTest(double delta)
+    {
+        await _step;
+        _Process(delta);
+        await _step;
     }
 
     // The rules run beside the drawing, so a slow tick never holds up a frame. Only when a frame has to show more than one

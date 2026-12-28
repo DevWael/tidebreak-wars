@@ -24,7 +24,7 @@ public partial class Battle
 
     private void WatchTide()
     {
-        if (Tides.Still) return; // nothing to warn of
+        if (Tides.Still || Filmed) return; // nothing to warn of
         TidePhase phase = Tides.Phase(Now.Tick);
         int left = Tides.TicksToNextPhase(Now.Tick);
         if (left > 12 * Tide.TicksPerSecond) _warned = false; // somebody has held the sea: it turns later, and is told again
@@ -79,6 +79,7 @@ public partial class Battle
     {
         UnitType type = Match.World.Types[Now.Type[unit]];
         if (IsGiant(type)) return Giants.Fire(unit, to);
+        Recoils(unit, type, to);
         return type.IsBuilding ? _buildings.Fire(unit, type, to, Now.Tick % 2 == 0) : _units.Fire(unit, type, Now.Place[unit], Now.Heading[unit], to, Now.Tick % 2 == 0);
     }
 
@@ -237,7 +238,8 @@ public partial class Battle
                     if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
                 }
-                bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
+                // The young of a carrier have landed too, but on its back, high above the ground.
+                bool flew = Now.Kind[happened.Unit] == Mover.Air && (!_before.Landed[happened.Unit] || spot.Y > Math.Max(BedAt(spot.X, spot.Z), WaterLevel) + 6);
                 bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
                 if (flew) _effects.Impact(Match.World.Types.Weapons.First(w => w.Flight == Flight.Missile), spot, true, false);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
@@ -335,7 +337,7 @@ public partial class Battle
             case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;
             case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
-            case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); break;
+            case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); if (happened.Kind == EventKind.WentOut) GetOut(happened); break;
             case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;

@@ -11,7 +11,7 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         await Press("Easy");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         bool shown = OS.GetCmdlineUserArgs().Contains("--world"); // with --world the pictures are for people
         if (!shown) HideWorld(battle);
@@ -57,6 +57,10 @@ public partial class SelfTest
         await Frames(20);
         Check("every ship lies on the water, with a model and a picture of its own", all.Length >= 5 && row.All(i => now().Alive[i]) && all.All(t => UnitModels.Has(t.Model) && ResourceLoader.Exists($"res://assets/portraits/{t.Model}.webp")), string.Join(' ', all.Where(t => !UnitModels.Has(t.Model)).Select(t => t.Id)));
         Check("a ship has the crew of a ship", all.All(t => Voices.CrewOf(t) == (t.Army == "soviet" ? "redboat" : "ship") && Voices.SpeakerOf(t, "select") != ""));
+        Sailing.Hull[] hulls = [.. world.Types.All.Where(t => t.Mover == Mover.Ship).Select(battle.Sailing.HullOf)];
+        Check("the wave of each ship fits its hull", hulls.All(h => h.Wide > 0.5f && h.Stem - h.Stern > h.Wide * 1.9f && h.Stem - h.Stern < h.Long * 1.15f && h.Stem - h.Stern > h.Long * 0.6f), string.Join("; ", hulls.Select(h => $"{h.Wide:F1} {h.Stem:F1} {h.Stern:F1} {h.Long:F1}")));
+        await Until(() => battle.Sailing.Waves == 0, 200); // they give each other room first
+        Check("ships at rest draw no bow wave", battle.Sailing.Waves == 0, $"{battle.Sailing.Waves}");
         Shoot("ships");
         battle.Paused = true;
         await Frames(3);
@@ -134,9 +138,15 @@ public partial class SelfTest
         // One that rises on its wings, one under its dome, one that has broken, and one with her boats.
         int fast = await put("ricochet", 0, sea - 30, Stance.HoldFire);
         go(fast, OrderKind.Move, sea + 30, -1);
-        await Frames(50);
-        await Until(() => battle.WingsOf(fast) > 1, 150); // on a busy computer it gathers speed over more pictures
-        Check("a ship on wings comes out of the water", battle.WingsOf(fast) > 1, $"{battle.WingsOf(fast)}");
+        // On a busy computer it gathers speed over more pictures, or is there already after a few: so what counts is the most that was seen.
+        (float wings, float pace, int waves) = (0, 0, 0);
+        await Until(() =>
+        {
+            (wings, pace, waves) = (Math.Max(wings, battle.WingsOf(fast)), Math.Max(pace, battle.Sailing.PaceOf(fast)), Math.Max(waves, battle.Sailing.Waves));
+            return wings > 1 && pace > 0.3f && waves > 0;
+        }, 200);
+        Check("a ship on wings comes out of the water", wings > 1, $"{wings}");
+        Check("a ship at speed draws a bow wave", waves > 0 && pace > 0.3f, $"{waves} {pace}");
         look(battle.Match.World.CellOf(fast), 60);
         Shoot("ship-wings");
         Leave(fast);
