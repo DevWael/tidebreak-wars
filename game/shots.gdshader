@@ -1,0 +1,196 @@
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+// All shots, hits, fire, smoke and spray. Each instance is written once, when it is born, and the graphics card moves it: see
+// Effects.Engine.cs. Its place is where it was born; the first axis is how it moves (or from where to where a streak goes), the
+// second one its size, how much it grows and how long it lives, the third one when it was born, its kind and how long a tracer flies.
+// INSTANCE_CUSTOM: seed, how low it may sink, how much it brakes, one more number of its kind.
+#include "res://night.gdshaderinc"
+uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
+uniform float clock;
+
+// These are the numbers of Effects.Kind.
+const float FIRE = 1.0, SMOKE = 2.0, SPRAY = 3.0, FLASH = 4.0, SPARK = 5.0, TRACER = 6.0, BOLT = 7.0, BEAM = 8.0, RING = 9.0, STAR = 10.0, RIBBON = 11.0, CHIP = 12.0, SLASH = 13.0;
+
+varying flat vec4 puff;      // kind, age 0 to 1, seed, turn
+varying flat vec4 paint;
+varying flat vec3 lit_by;    // at night: the light of fires and lamps on smoke
+varying flat vec2 light_way; // where the sun is, seen in the turned picture
+varying flat vec2 more;      // the last number of the instance, and its length in m
+
+bool is(float kind) { return abs(puff.x - kind) < 0.5; }
+
+void vertex() {
+	vec3 way = MODEL_MATRIX[0].xyz, size_of = MODEL_MATRIX[1].xyz, middle = MODEL_MATRIX[3].xyz;
+	float life = max(size_of.z, 0.001), age = clock - MODEL_MATRIX[2].x, seed = INSTANCE_CUSTOM.x, brake = max(INSTANCE_CUSTOM.z, 0.05);
+	float slow = (1.0 - exp(-brake * age)) / brake, size = max(0.0, size_of.x + size_of.y * slow), fly = MODEL_MATRIX[2].z;
+	puff = vec4(MODEL_MATRIX[2].y, age / life, seed, seed * 6.28 + age * (seed - 0.5));
+	paint = COLOR;
+	more = vec2(INSTANCE_CUSTOM.w, fly); // of a glare: how it is turned, and its form
+	lit_by = vec3(0.0);
+	light_way = vec2(0.0);
+	if (night.x + night.y > 0.0 && (is(SMOKE) || is(SPRAY) || is(RIBBON) || is(CHIP))) {
+		paint.rgb = dusked(paint.rgb);
+		lit_by = min(lamps(middle.xz), vec3(1.6)) * vec3(0.10, 0.095, 0.09);
+	}
+	vec3 along = vec3(0.0), at;
+	if (age < 0.0 || age > life) POSITION = vec4(0.0, 0.0, -2.0, 1.0);
+	else if (is(RING) || is(SLASH)) {
+		// Flat on the ground, a little towards the eye, so that no bump hides it.
+		vec2 turned = VERTEX.xy * size;
+		if (is(SLASH)) { vec2 to = normalize(way.xz + vec2(0.0001, 0.0)); turned = vec2(to.x * turned.y + to.y * turned.x, to.y * turned.y - to.x * turned.x); }
+		at = (VIEW_MATRIX * vec4(middle + vec3(turned.x, 0.0, turned.y), 1.0)).xyz;
+		at.z += 1.2;
+		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
+	} else if (puff.x > 3.5 && !is(STAR)) {
+		if (is(SPARK) || is(CHIP)) {
+			// The streak shows the way it flew in the last moment.
+			float fall = is(CHIP) ? 9.8 : 14.0;
+			vec3 speed = way * exp(-brake * age) + vec3(0.0, -fall * age, 0.0);
+			middle += way * slow + vec3(0.0, -0.5 * fall * age * age, 0.0);
+			if (is(CHIP)) {
+				// A small thing that tumbles, falls and lies.
+				bool lies = middle.y < INSTANCE_CUSTOM.y;
+				middle.y = max(middle.y, INSTANCE_CUSTOM.y);
+				float turn = seed * 40.0 + (lies ? 0.0 : age * (9.0 + 16.0 * fract(seed * 7.0)));
+				along = vec3(cos(turn) * cos(seed * 50.0), lies ? 0.0 : sin(turn), cos(turn) * sin(seed * 50.0)) * size * more.x;
+				if (lies) along = vec3(cos(seed * 50.0), 0.0, sin(seed * 50.0)) * size * more.x;
+			} else along = speed * 0.035;
+		} else if (is(TRACER)) {
+			// Its head is at the target when the rules say so; the tail comes after it.
+			float whole = length(way), gone = age / max(fly, 0.01) * whole, head = min(gone, whole), tail = clamp(gone - more.x, 0.0, head - 0.05);
+			along = way / whole * (head - tail) * 0.5;
+			middle += way / whole * (head + tail) * 0.5;
+		} else {
+			along = way * 0.5;
+			middle += along;
+			if (is(BOLT) || is(BEAM)) size *= 1.0 - puff.y * 0.6;
+			if (is(RIBBON)) middle += vec3(1.9, 0.9, 0.7) * age * 0.7; // it hangs in the wind
+		}
+		more.y = length(along) * 2.0;
+		at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
+		along = (VIEW_MATRIX * vec4(along, 0.0)).xyz;
+		vec2 across = normalize(vec2(-along.y, along.x) + vec2(0.0001, 0.0));
+		float point = -at.z * 2.0 / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		size = max(size, (is(RIBBON) ? 1.0 : 1.5) * point);
+		if (is(RIBBON)) {
+			along += normalize(along + vec3(0.0001, 0.0, 0.0)) * size * 0.8; // the pieces overlap
+			vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
+			light_way = vec2(dot(across, sun), 0.0);
+		}
+		at += along * VERTEX.y + vec3(across * VERTEX.x * size, 0.0);
+		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
+	} else {
+		bool fire = is(FIRE);
+		if (puff.x > 0.5) middle += way * slow;
+		else middle += way * slow;
+		if (is(SPRAY)) middle.y -= 7.0 * age * age;
+		if (is(SMOKE)) middle += vec3(1.9, 2.1 * fly, 0.7) * age; // it drifts with the wind and rises
+		middle.y = max(middle.y, INSTANCE_CUSTOM.y + size * 0.3);
+		float turn = fire ? 0.5 * sin(puff.w * 3.0) : puff.w, s = sin(turn), c = cos(turn); // flames lick upwards
+		if (is(STAR)) { s = sin(more.x); c = cos(more.x); }
+		at = (VIEW_MATRIX * vec4(middle, 1.0)).xyz;
+		at.xy += vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size;
+		at.z += size * 0.5; // so that the ground does not cut it in half
+		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
+		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
+	}
+}
+
+void fragment() {
+	vec2 p = vec2(UV.x, 1.0 - UV.y) * 2.0 - 1.0;
+	float far = length(p), age = puff.y;
+	if (puff.x < 0.5) {
+		ALBEDO = paint.rgb * pow(max(0.0, 1.0 - far), 2.2) * paint.a * (1.0 - age * age);
+		ALPHA = 0.0;
+	} else if (puff.x < 3.5) {
+		vec2 at = p * 0.21 + vec2(puff.z, puff.z * 7.3);
+		vec2 lumps = texture(lumps_map, at + (is(FIRE) ? vec2(0.0, -age * 0.10) : vec2(0.0, -age * 0.03))).rg;
+		if (is(FIRE)) far = length(vec2(p.x * (1.25 + 0.45 * p.y), p.y));
+		float body = 1.0 - far + 0.85 * (lumps.r - 0.55) + 0.25 * (lumps.g - 0.5);
+		if (is(FIRE)) {
+			// It starts white hot, turns orange and ends as soot.
+			float heat = clamp(body * 1.5, 0.0, 1.0) * (1.0 - 0.85 * age);
+			vec3 fire = mix(vec3(0.55, 0.035, 0.002), vec3(1.7, 0.42, 0.04), smoothstep(0.12, 0.45, heat));
+			fire = mix(fire, vec3(3.0, 1.9, 0.75), smoothstep(0.55, 1.0, heat) * smoothstep(0.35, 0.05, age)); // white only at first
+			float cover = smoothstep(0.02 + 0.45 * age, 0.30 + 0.45 * age, body) * smoothstep(1.0, 0.7, age);
+			ALBEDO = mix(vec3(0.018, 0.015, 0.013), fire, smoothstep(0.03, 0.16, heat)) * cover * paint.rgb;
+			ALPHA = cover * mix(0.55, 0.9, age);
+		} else if (is(SMOKE)) {
+			// The lumps are lit from the side of the sun, which gives the smoke its volume.
+			float cover = smoothstep(0.05 + 0.25 * age, 0.55 + 0.25 * age, body) * paint.a * smoothstep(1.0, 0.45, age) * smoothstep(0.0, 0.08, age);
+			float lit = 0.75 + 0.8 * dot(p, light_way) + 1.5 * (lumps.r - 0.5);
+			ALBEDO = (paint.rgb * clamp(lit, 0.25, 1.9) + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
+			ALPHA = cover;
+		} else {
+			// Drops: fine grains that fly apart.
+			float grain = texture(lumps_map, at * 4.0).g;
+			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+			ALBEDO = (paint.rgb + lit_by * 2.0) * cover;
+			ALPHA = cover;
+		}
+	} else if (is(FLASH)) {
+		// A tongue of fire out of the barrel, widest near the muzzle.
+		float along = 0.5 + 0.5 * p.y;
+		float wide = max(sqrt(clamp(along, 0.0, 1.0)) * (1.0 - along) * 2.2, 0.01); // never 0: that gives a broken point, which the glow blows up
+		float tongue = smoothstep(wide, wide * 0.15, abs(p.x)) * smoothstep(0.0, 0.04, along);
+		ALBEDO = mix(paint.rgb * 1.2, paint.rgb * 0.7 + vec3(1.7, 1.5, 1.2), tongue * tongue) * tongue * (1.0 - 0.6 * age);
+		ALPHA = tongue * 0.9 * (1.0 - age);
+	} else if (is(BOLT)) {
+		float wide = abs(p.x), end = smoothstep(1.0, 0.94, abs(p.y));
+		float glow = pow(max(0.0, 1.0 - wide), 2.5), core = smoothstep(0.26, 0.10, wide), now = 1.0 - age * age;
+		ALBEDO = (paint.rgb * glow + vec3(2.4, 2.5, 3.2) * core * end) * now;
+		ALPHA = 0.55 * core * end * now;
+	} else if (is(BEAM)) {
+		// White inside, its colour around it, and light that runs along it.
+		float wide = abs(p.x), run = texture(lumps_map, vec2(p.x * 0.08 + puff.z, (p.y * more.y * 0.5 - age * 26.0) * 0.045)).r;
+		float glow = pow(max(0.0, 1.0 - wide), 2.2), core = smoothstep(0.26, 0.08, wide), end = smoothstep(1.0, 0.97, abs(p.y)), now = 1.0 - age * age;
+		ALBEDO = (paint.rgb * glow * (0.55 + 1.1 * run) + mix(paint.rgb, vec3(2.6), 0.75) * core) * end * now;
+		ALPHA = (0.35 * glow + 0.6 * core) * end * now * paint.a;
+	} else if (is(RING)) {
+		// A front that runs outwards. More: how thick it is, 0 to 1.
+		float grain = texture(lumps_map, p * 0.35 + puff.z).r;
+		far += 0.5 * clamp(grain - 0.45, -0.1, 0.4) * min(more.x * 1.6, 1.0); // a broad one has a torn edge
+		float front = smoothstep(1.0, 0.86, far) * smoothstep(1.0 - more.x, 0.95, far) * (0.3 + 1.4 * grain), now = (1.0 - age) * (1.0 - age);
+		ALBEDO = paint.rgb * front * now;
+		ALPHA = clamp(front * now * paint.a, 0.0, 0.9);
+	} else if (is(STAR)) {
+		// The light of the first moment. Each family has its own form: see Effects.Glare.
+		float form = more.y, rays = 9.0, jitter = 0.8, thin = 0.7, bend = 0.0; // petals of fire, no two of one length
+		if (form < 0.5) { rays = 7.0; jitter = 0.5; thin = 1.3; }                             // a ball that breaks open
+		else if (form < 1.5) { rays = 15.0; jitter = 0.85; thin = 0.55; }                     // splinters
+		else if (form < 2.5) { rays = 4.0; jitter = 0.0; thin = 0.26; }                       // a cross of light
+		else if (form < 3.5) { rays = 9.0; jitter = 0.7; thin = 0.40; bend = 0.55; }          // crooked, of lightning
+		else if (form < 4.5) { rays = 6.0; jitter = 0.0; thin = 0.22; }                       // a crystal of ice
+		float around = atan(p.y, p.x) + PI + bend * sin(far * 15.0 + puff.z * 9.0), at = around * rays / TAU;
+		float luck = fract(sin(mod(floor(at), rays) * 12.99 + puff.z * 78.2) * 437.5), reach = 1.0 - jitter * luck;
+		float wide = max(0.5 * thin * (1.0 - far / reach), 0.001), now = 1.0 - age;
+		float ray = smoothstep(wide, wide * 0.25, abs(fract(at) - 0.5)) * step(far, reach), middle = smoothstep(form < 0.5 ? 0.55 : 0.26, 0.0, far);
+		ALBEDO = (paint.rgb * ray * (1.3 - far) + mix(paint.rgb, vec3(2.4), 0.55) * middle) * now;
+		ALPHA = clamp(middle + ray * 0.45, 0.0, 0.85) * now;
+	} else if (is(RIBBON)) {
+		// A piece of the smoke behind a rocket. More: how far from the launcher it is, so that the pieces fit together.
+		float lumps = texture(lumps_map, vec2(p.x * 0.16 + puff.z, (more.x + p.y * more.y * 0.5) * 0.055)).r;
+		float body = 1.0 - abs(p.x) + 0.9 * (lumps - 0.55);
+		float cover = smoothstep(0.05 + 0.4 * age, 0.5 + 0.4 * age, body) * smoothstep(1.0, 0.55, abs(p.y)) * paint.a * smoothstep(1.0, 0.3, age);
+		float lit = 0.85 + 0.6 * p.x * light_way.x + 1.2 * (lumps - 0.5);
+		ALBEDO = (paint.rgb * clamp(lit, 0.3, 1.8) + lit_by) * cover;
+		ALPHA = cover;
+	} else if (is(CHIP)) {
+		float there = smoothstep(1.0, 0.6, abs(p.x)) * smoothstep(1.0, 0.85, abs(p.y)) * smoothstep(1.0, 0.85, age);
+		ALBEDO = (paint.rgb * (0.7 + 0.8 * p.x * p.x) + lit_by) * there;
+		ALPHA = there * paint.a;
+	} else if (is(SLASH)) {
+		// The sweep of a blade: a sickle of light.
+		float edge = smoothstep(1.0, 0.94, far) * smoothstep(0.45 + 0.35 * age, 0.97, far) * smoothstep(-0.1, 0.7, p.y + 0.55 * (age * 3.0 - 1.0) * p.x), now = 1.0 - age * age;
+		ALBEDO = (paint.rgb * edge + vec3(2.2) * edge * edge * edge) * now;
+		ALPHA = edge * 0.6 * now;
+	} else {
+		// A spark or a tracer: white hot only in the middle of its head, so that its colour is seen.
+		float line = smoothstep(1.0, 0.1, abs(p.x)) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.9, p.y);
+		float now = is(TRACER) ? smoothstep(1.0, 0.8, age) : 1.0 - age * age, core = smoothstep(0.42, 0.12, abs(p.x)) * smoothstep(-0.2, 0.8, p.y);
+		ALBEDO = mix(paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
+		ALPHA = line * 0.85 * (is(TRACER) ? now : 1.0 - age);
+	}
+}
