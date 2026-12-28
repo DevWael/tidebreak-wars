@@ -73,7 +73,7 @@ public partial class Effects
             if (Rattles(gun))
             {
                 // Three small rounds; the first of them is the one that counts.
-                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.13f + 0.05f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.065f, fly: flies, more: 5.5f);
+                for (int r = 0; r < 3; r++) Add(Kind.Tracer, barrel, there + (r == 0 ? Vector3.Zero : Around(0.9f)), 0.16f + 0.06f * might, 0, flies + 0.03f, dress.Shot, wait + r * 0.065f, fly: flies, more: 5.5f);
                 Rattle(dress, barrel, way, side, might, wait, low);
             }
             else if (gun.DamageType == DamageType.Energy) Lance(dress, barrel, there, way, might, wait, flies);
@@ -126,8 +126,8 @@ public partial class Effects
 
     private void Rattle(in Dress dress, Vector3 end, Vector3 way, Vector3 side, float might, float wait, bool low)
     {
-        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(2.6f, 3.6f) * (0.6f + might), 0.50f * (0.6f + 0.6f * might), 0, 0.055f, dress.Hot, wait + n * 0.09f);
-        Add(Kind.Star, end + way * 0.4f, Vector3.Zero, 1.5f * (0.6f + 0.6f * might), 0, 0.06f, dress.Hot, wait, more: Any(-0.8f, 0.8f));
+        for (int n = 0; n < 2; n++) Add(Kind.Flash, end, way * Any(3.2f, 4.4f) * (0.6f + might), 0.64f * (0.6f + 0.6f * might), 0, 0.055f, dress.Hot, wait + n * 0.09f);
+        Add(Kind.Star, end + way * 0.4f, Vector3.Zero, 2.1f * (0.6f + 0.6f * might), 0, 0.07f, dress.Hot, wait, more: Any(-0.8f, 0.8f));
         Add(Kind.Light, end + way * 0.6f, Vector3.Zero, 3 * (0.5f + might), 0, 0.17f, dress.Hot * 0.33f, wait);
         if (_random.NextSingle() < 0.6f * Calm) Add(Kind.Smoke, end + way, way * 5 + Vector3.Up, 0.35f, 1.1f, Any(0.5f, 0.9f), dress.Smoke with { A = 0.34f }, wait + 0.05f, brake: 3);
         if (low && dress.Brass && _far < 170) Case(end - way * 1.8f, side, 0.13f, wait + 0.05f);
@@ -217,6 +217,7 @@ public partial class Effects
         float might = Math.Clamp(Mathf.Sqrt(gun.Damage / 90f), 0.6f, 2.2f), blink = Math.Max(0.05f, delta * 1.6f);
         switch (gun.Flight)
         {
+            case Flight.Torpedo when gun.Id == "snare-hold": return here; // a net closes under water
             case Flight.Torpedo:
                 // A pale light under the water, and air that comes up behind it.
                 Add(Kind.Light, here with { Y = here.Y + 0.2f }, Vector3.Zero, 2.6f, 0, blink, (dress.Brass ? new Color(0.9f, 0.55f, 0.2f) : new Color(0.25f, 0.8f, 1.1f)) * 0.4f);
