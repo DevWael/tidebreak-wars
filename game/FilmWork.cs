@@ -86,11 +86,12 @@ public sealed class FilmWork : IDisposable
 
     /// <summary>Only for the main thread. The land of the map must be there already, and the colours of the match chosen: see Main.Film.cs.</summary>
     /// <param name="onlyOwn">See <see cref="Showing.OnlyOwn"/>.</param>
-    public FilmWork(ReplayHead head, Tape tape, bool onlyOwn = false)
+    /// <param name="also">Who else wants to see the whole match go by, on the same thread.</param>
+    public FilmWork(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? also = null)
     {
         FilmSet.Measure(Landscape.Of(tape.Setup.Map));
         Scout = new Scout(onlyOwn ? tape.Setup.Players[Battle.Player].Side : -1);
-        Show = new Showing(head, tape, onlyOwn, Scout.Note) { Filmed = true };
+        Show = new Showing(head, tape, onlyOwn, also == null ? Scout.Note : match => { Scout.Note(match); also(match); }) { Filmed = true };
         _sting = head.Result == ReplayResult.Left ? 3.4 : Rings + Sounds.Load(head.Result == ReplayResult.Won ? "music_win" : "music_loss").GetLength();
         Task.Run(Prepare);
     }

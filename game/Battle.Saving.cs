@@ -185,7 +185,7 @@ public partial class Battle
     // ---- What is not kept ----
 
     private const string Made = "made again with the match", Again = "worked out again in the next picture", Hand = "what the mouse and the keys were just doing: a loaded match begins with a free hand",
-        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Lost = "whoever has lost everything cannot save that match any more";
+        Short = "seen for some seconds only", Told = "somebody listens or not, whoever that is", Saving = "belongs to saving itself", Lost = "whoever has lost everything cannot save that match any more", Opens = "a loaded match has no start";
 
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
@@ -199,6 +199,8 @@ public partial class Battle
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
         [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
+        [(typeof(Battle), "_overture")] = Opens, [(typeof(Battle), "_opened")] = Opens, [(typeof(Battle), "_tracked")] = Opens, [(typeof(Battle), "_arrivals")] = Opens, [(typeof(Battle), "_carrier")] = Opens, [(typeof(Battle), "_mainAt")] = Opens, [(typeof(Battle), "_towerAt")] = Opens, [(typeof(Battle), "_crewLeaves")] = Opens, [(typeof(Battle), "_honour")] = Opens, [(typeof(Battle), "Landed")] = Told,
+        [(typeof(Battle), "_began")] = "life in the world goes on from the tick", [(typeof(Battle), "_finale")] = "a match with a winner is not saved", [(typeof(Battle), "_lift")] = "a match with a winner is not saved", [(typeof(Battle), "_after")] = "a match with a winner is not saved", [(typeof(Battle), "FieldSeen")] = Told, [(typeof(Battle), "_lowered")] = Short, [(typeof(Battle), "_flagged")] = Again, [(typeof(Battle), "Lent")] = "for pictures only",
         [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
         [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
         [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,

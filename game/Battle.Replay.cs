@@ -22,7 +22,8 @@ public partial class Battle
     {
         using Spent.Tick _ = Spent.OfRules();
         if (_projector == null) { Match.Step(); Chronicle.Print(Match); return; }
-        if (_broken || Match.World.Tick >= Replay!.Ticks) return;
+        if (Replay == null) { _projector.Step(Match); return; } // the end of a match for its pictures: see Curtain.cs
+        if (_broken || Match.World.Tick >= Replay.Ticks) return;
         try
         {
             int tick = Match.World.Tick, minute = tick / Chronicle.Minute;
@@ -108,6 +109,7 @@ public partial class Battle
     internal void LeaveGround(Showing? to = null)
     {
         if (_houseFell.Contains(true)) return;
+        if (_finale != null) _terrain.Curtain(0); // the light of the day again
         RemoveChild(_terrain);
         _terrain.Trails.Clear();
         _terrain.Scenery?.StandUp();
