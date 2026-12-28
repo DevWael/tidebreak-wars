@@ -162,7 +162,8 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
     }
 
     /// <summary>The name of its picture in assets/menu. tools/menu_art.sh makes them.</summary>
-    internal static string PictureOf(MissionPlan mission) => ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}.webp") ? $"mission-{mission.Id}" : "loading";
+    /// <summary>A sharp battle shows only the situation. Who has found out how it goes sees that from then on.</summary>
+    internal static string PictureOf(MissionPlan mission) => mission.IsSharp && (Campaign.StarsOf(mission) & 4) != 0 && ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}-won.webp") ? $"mission-{mission.Id}-won" : ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}.webp") ? $"mission-{mission.Id}" : "loading";
 
     private static void Edge(Control picture)
     {

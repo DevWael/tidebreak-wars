@@ -34,7 +34,7 @@ public partial class SelfTest
         foreach (MissionPlan each in MissionPlan.Sharp)
         {
             await Hit($"Sharp{each.Number}");
-            if (!Fits() || !Inside() || !ResourceLoader.Exists($"res://assets/menu/mission-{each.Id}.webp")) Check($"{each.Id} fits and has its own picture", false);
+            if (!Fits() || !Inside() || ((string[])["", "-won"]).Any(end => !ResourceLoader.Exists($"res://assets/menu/mission-{each.Id}{end}.webp"))) Check($"{each.Id} fits and has its own two pictures", false);
         }
 
         // ---- It waits for the first order ----
