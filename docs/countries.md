@@ -213,7 +213,7 @@ There are two kinds:
 
 **How it is in the game.** `data/game/powers.csv` has a row for each weapon, `Power.cs` explains the columns, `Match.Powers.cs` lets them work and `PowerMind.cs` is how the computer thinks about them. Eleven weapons are made of seven parts: hits at fixed places, shells and a beam that the player steers, bolts, a wave, a storm and a swarm. Both weapons of a player share one charge: when it is full he chooses which one to use. No weapon takes the last fifth of a command building.
 
-**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings come from `tools/models/national.py` and `tools/models/hideouts.py`, except the Sunflower Array, which is in `tools/blender/models/nato.py`.
+**How it is drawn.** `StrikeView.cs` shows the red area (`TargetArea.cs`: circles, a line, or a way with arrows) and gives each strike a look of its own, a `StrikeLook`. The buildings of Russia, China, Egypt, North Korea and Iran come from `tools/blender/models/soviet_weapons.py`, the others from `tools/models/national.py` and `tools/models/hideouts.py`, except the Sunflower Array, which is in `tools/blender/models/nato.py`.
 
 | Look | Weapon | What you see |
 | --- | --- | --- |
@@ -223,8 +223,8 @@ There are two kinds:
 | `GunStrike.cs` | Thunder Gun | The gun turns after your mouse, kicks back, and each shot is a blue line across the sky |
 | `SunStrike.cs` | Sunflower | Thin rays stand in a ring like petals and close, then one beam burns a trail. Over water there is steam |
 | `LightningStrike.cs` | Monsoon | Black clouds gather and turn, rain falls, lightning forks to the ground |
-| `RocketStrike.cs` | Dragon Rain | Four racks empty themselves, and sixty rockets come down |
-| `WaveStrike.cs` | High Dam | The gates open, the sea swells, a wall of water runs over the lowland |
+| `RocketStrike.cs` | Dragon Rain | The spines rise from the back of a dragon and fly off, and sixty rockets come down |
+| `WaveStrike.cs` | High Dam | The gate goes up, the sea swells, a wall of water runs over the lowland |
 | `AshStrike.cs` | Ash Storm | A turning wall of dark ash, as high as a tower |
 | `SwarmStrike.cs` | Thousand Wings | A flock of drones flies over, circles, and dives |
 
