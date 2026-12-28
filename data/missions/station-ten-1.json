@@ -42,8 +42,8 @@
   ],
   "goals": [
     {"id": "crates", "text": "Open the three crates", "at": "parcels"},
-    {"id": "carry", "text": "Bring the parcel up into the fortress", "at": "yard", "until": "Falling", "carry": "ten"},
-    {"id": "hold", "text": "Hold the fortress until the sea leaves", "at": "yard", "until": "Falling"}
+    {"id": "carry", "text": "Bring the parcel into the fortress", "at": "yard", "until": "Falling", "carry": "ten"},
+    {"id": "hold", "text": "Hold it until the sea leaves", "at": "yard", "until": "Falling"}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "crates"}]},
