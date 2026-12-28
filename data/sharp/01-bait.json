@@ -7,7 +7,7 @@
   "aim": {"sign": "truck", "text": "Trucks home", "number": 4},
   "stars": [
     {"sign": "shield", "text": "Lose 2 at most", "count": "Lost", "most": 2},
-    {"sign": "wave", "text": "The sea takes 4", "count": "Drowned", "least": 4}
+    {"sign": "skull", "text": "No raider is left", "count": "Fell", "of": "raiders", "least": 6}
   ],
   "players": [{"side": 0, "country": "usa", "colour": 0}, {"side": 1, "country": "france", "colour": 1}],
   "places": {"start": [250, 120, 22], "guard": [225, 160, 16], "bait": [385, 215, 12], "home": [85, 325, 36], "camp": [440, 330, 22], "camp-2": [400, 360, 20]},

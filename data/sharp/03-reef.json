@@ -6,8 +6,8 @@
   "briefing": [{"who": "pakistan", "text": "Five frigates, and we have two old ships with flat bottoms. Look at the sea.", "mood": "calm, one eyebrow up"}],
   "aim": {"sign": "ship", "text": "Sink the frigates", "number": 5},
   "stars": [
-    {"sign": "shield", "text": "Only scratches", "count": "Wounds", "of": "keeps", "most": 20},
-    {"sign": "aground", "text": "Fight from the sand", "count": "Happened", "of": "sand", "least": 1}
+    {"sign": "shield", "text": "Little damage", "count": "Wounds", "of": "keeps", "most": 22},
+    {"sign": "ship", "text": "Hardly a scratch", "count": "Wounds", "of": "keeps", "most": 14}
   ],
   "players": [{"side": 0, "country": "pakistan", "colour": 0}, {"side": 1, "country": "usa", "colour": 1}],
   "places": {"start": [955, 1215, 22], "fleet": [800, 1310, 34], "reef": [1035, 1190, 34]},

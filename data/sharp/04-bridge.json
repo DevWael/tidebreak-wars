@@ -7,7 +7,7 @@
   "aim": {"sign": "bridge", "text": "Hold the bank", "number": 200, "time": true},
   "stars": [
     {"sign": "shield", "text": "Lose 1 at most", "count": "Lost", "most": 1},
-    {"sign": "wave", "text": "4 tanks in the river", "count": "Drowned", "least": 4}
+    {"sign": "clock", "text": "9 gone in a minute", "count": "Happened", "of": "fast", "least": 1}
   ],
   "players": [{"side": 0, "country": "france", "colour": 0}, {"side": 1, "country": "russia", "colour": 1}],
   "places": {"guns": [600, 330, 16], "front": [485, 325, 14], "town": [590, 330, 34], "bank": [445, 340, 26], "west-1": [345, 332, 16], "west-2": [312, 325, 20], "west-3": [285, 330, 20]},
@@ -22,6 +22,8 @@
   "goals": [{"id": "hold", "text": "Hold the bank", "at": "bank", "seconds": 200}],
   "events": [
     {"id": "start", "do": [{"goal": "hold"}, {"look": "west-1", "seconds": 200}]},
+    {"id": "fast", "when": [{"alive": "tanks", "most": 4}, {"not": "minute"}], "do": []},
+    {"id": "minute", "when": [{"after": "start", "seconds": 60}], "do": []},
     {"id": "roll", "wait": 25, "do": [{"order": "tanks", "task": "Attack", "to": "town"}]},
     {"id": "held", "when": [{"after": "start", "seconds": 200}], "do": [{"done": "hold"}, {"end": "won"}]},
     {"id": "gone", "when": [{"near": "town", "who": "tanks", "least": 2}], "wait": 3, "do": [{"end": "lost", "text": "The tanks are across."}]}

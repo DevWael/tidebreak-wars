@@ -7,10 +7,10 @@
   "aim": {"sign": "fortress", "text": "Hold the fort", "number": 240, "time": true},
   "stars": [
     {"sign": "shield", "text": "Lose 3 at most", "count": "Lost", "most": 3},
-    {"sign": "flag", "text": "Take 2 mortars", "count": "Happened", "of": "both", "least": 1}
+    {"sign": "flag", "text": "Nobody in the fort", "count": "Happened", "of": "close", "most": 0}
   ],
   "players": [{"side": 0, "country": "germany", "colour": 0}, {"side": 1, "country": "china", "colour": 1}],
-  "places": {"fort": [1315, 808, 34], "yard": [1316, 800, 14], "gate": [1315, 838, 10], "west": [1214, 742, 12], "east": [1205, 762, 12], "guard": [1190, 735, 12],
+  "places": {"inside": [1315, 808, 30], "fort": [1315, 808, 34], "yard": [1316, 800, 14], "gate": [1315, 838, 10], "west": [1214, 742, 12], "east": [1205, 762, 12], "guard": [1190, 735, 12],
     "south": [1300, 985, 26], "south-east": [1400, 960, 24], "south-west": [1240, 960, 20]},
   "units": [
     {"type": "riflemen", "player": 0, "count": 10, "at": "yard"},
@@ -22,6 +22,7 @@
   "goals": [{"id": "hold", "text": "Hold the fort", "at": "fort", "seconds": 240}],
   "events": [
     {"id": "start", "do": [{"goal": "hold"}, {"look": "west", "seconds": 240}, {"weather": "Rain", "lasts": 260}]},
+    {"id": "close", "when": [{"near": "inside", "who": "theirs", "least": 1}], "do": []},
     {"id": "second", "when": [{"after": "start", "seconds": 195}, {"alive": "mortars", "least": 2}], "do": [{"fights": "mortars"}]},
     {"id": "wave", "wait": 20, "every": 34, "times": 6, "do": [
       {"send": {"type": "conscripts", "player": 1, "count": 2, "at": "south", "order": "Attack", "to": "fort"}},
