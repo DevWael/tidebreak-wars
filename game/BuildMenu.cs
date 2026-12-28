@@ -37,8 +37,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
         int[] offers = Stuffed ?? own.Offers(Battle.OpenTab);
         // Up to nine pictures stand in three columns. More of them get four, and more than twelve are a little lower, so that
-        // the page never grows. Only as high as it needs. What every page has stands above the pictures, so that no button ever moves.
-        (int columns, float high, bool leafs) = LayOut(offers.Length);
+        // the page never grows, unless the screen has room for it. Only as high as it needs. What every page has stands above the pictures, so that no button ever moves.
+        (int columns, float high, bool leafs) = LayOut(offers.Length, Size.Y - above.End.Y - 6 - Head - 8 - 12);
         int room = leafs ? Most - 1 : Most;
         if (_leaf * room >= offers.Length || !leafs) _leaf = 0;
         int first = _leaf * room, shown = Math.Min(offers.Length - first, room);
@@ -88,8 +88,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     }
 
     /// <summary>How so many pictures stand on a page: columns, the height of one, and whether it takes more than one leaf.</summary>
-    public static (int Columns, float High, bool Leafs) LayOut(int count) =>
-        count <= Usual ? (3, High, false) : count <= 12 ? (4, High, false) : (4, (Rows * (High + Gap)) / (Rows + 1f) - Gap, count > Most);
+    public static (int Columns, float High, bool Leafs) LayOut(int count, float room) =>
+        count <= Usual ? (3, High, false) : count <= 12 ? (4, High, false) : (4, Mathf.Clamp(room / (Rows + 1) - Gap, Rows * (High + Gap) / (Rows + 1f) - Gap, High), count > Most);
 
     /// <summary>Whether the key of the open page is held down: then the numbers choose pictures and no groups.</summary>
     public static bool IsHeld(Tab open) => Keys.Holds(Pages.First(p => p.Tab == open).Act);

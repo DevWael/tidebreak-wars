@@ -159,18 +159,20 @@ public partial class Screens(Main main, string folder) : Node
             _battle.SkipTo(18000);
             Match match = _battle.Match;
             World world = match.World;
-            int home = world.Map.Home(0, Mover.Land);
+            // The middle of what it built, and not where its first start place would be: places are dealt.
+            int seat = Enumerable.Range(0, world.Count).First(i => world.Health[i] > 0 && world.Player[i] == 0 && world.TypeOf(i).Role == Role.Command), home = Map.CellAt(world.X[seat], world.Y[seat]);
+            var middle = new Vector2(world.X[seat] / 1000f, world.Y[seat] / 1000f);
             int Count(bool buildings) => Enumerable.Range(0, world.Count).Count(i => world.Health[i] > 0 && world.Player[i] == 0 && world.TypeOf(i).IsBuilding == buildings);
             // What the computer did not build in this time is put beside its base, always in the same way.
-            string[] buildings = ["heat-plant", "foundry", "drill-hall", "tech-works", "fusion-plant", "air-strip"], units = ["bulwark", "halberd", "mule", "crossing-rig"];
+            string[] buildings = ["heat-plant", "foundry", "drill-hall", "tech-works", "fusion-plant", "airfield", "sentinel-turret"], units = ["bulwark", "halberd", "mule", "crossing-rig"];
             Fill(true, 40, 12, 70, buildings);
             Fill(false, 60, 14, 60, units);
             Fill(false, Count(false) + 1, 24, 60, [.. world.Types.All.Where(t => t.IsGiant).Take(1).Select(t => t.Id)]);
             int[] own = [.. Enumerable.Range(0, world.Count).Where(i => world.Health[i] > 0 && world.Player[i] == 0 && !world.TypeOf(i).IsBuilding)];
             for (int n = 0; n < own.Length; n++) (world.Rank[own[n]], world.Health[own[n]]) = ((byte)(n % 4), world.TypeOf(own[n]).Health * (100 - n * 37 % 70) / 100);
             match.GiveBoons(0, 60, BoonKind.Repair, BoonKind.Photo, BoonKind.Smoke, BoonKind.Rush);
-            match.Players[0].Money = 3400;
-            _battle.LookFrom(Home + new Vector2(14, 6), 150, 0);
+            match.Players[0].Money = 9000;
+            _battle.LookFrom(middle + new Vector2(14, 6), 150, 0);
             await Pass(7);
             _battle.OpenPage(Tab.Vehicles);
             foreach (string id in (string[])["bulwark", "mule", "bulwark", "bulwark"]) _battle.Build(Type(id));
@@ -179,7 +181,8 @@ public partial class Screens(Main main, string folder) : Node
             if (Wants("late-base" + end)) await Save("late-base" + end);
             _battle.SelectAll(Mover.Land);
             await Tap(Key.Key1);
-            _battle.SelectAll(null);
+            Snapshot seen = _battle.Now;
+            _battle.SelectOnly(i => seen.Kind[i] != Mover.Fixed);
             LookAtFight(140);
             await Pass(1);
             if (Wants("late-army" + end)) await Save("late-army" + end);
