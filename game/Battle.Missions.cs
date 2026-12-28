@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <param name="Reach">How far the place goes, in m.</param>
 /// <param name="Money">How much money it needs, or 0.</param>
 /// <param name="Ticks">Until the sea is as the goal wants it, or 0.</param>
-public sealed record GoalView(int Number, string Text, Vector3? Place, float Reach, int Money, int Have, int Ticks, int Since)
+public sealed record GoalView(int Number, string Text, Vector3? Place, float Reach, int Money, int Have, int Ticks, int Since, int Need = 0, int There = 0)
 {
     public static GoalView? Of(Match match)
     {
@@ -18,7 +18,7 @@ public sealed record GoalView(int Number, string Text, Vector3? Place, float Rea
         (Vector3? place, float reach) = (null, 0);
         if (goal.At is { } at && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
-        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), mission.GoalSince);
+        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal));
     }
 
     // The sea stands still until somebody moves it: then no number says anything.
@@ -37,6 +37,7 @@ public partial class Battle
 
     private readonly Dictionary<int, ParcelModel> _parcels = [];
     private readonly Dictionary<int, LeverModel> _levers = [];
+    private readonly Dictionary<int, LampModel> _lampPosts = [];
 
     /// <summary>What only stands there for the story. A building is drawn like a place, once it has been found, and sleeps when it is the player's.</summary>
     private void DrawThings(float delta)
@@ -58,6 +59,12 @@ public partial class Battle
             {
                 if (!_levers.TryGetValue(n, out LeverModel? lever)) AddChild(_levers[n] = lever = new LeverModel { Position = foot, Rotation = new Vector3(0, -0.6f, 0) });
                 lever.Show(owner != 0, delta, _clock);
+                continue;
+            }
+            if (thing.Type == MissionThing.Lamp)
+            {
+                if (!_lampPosts.TryGetValue(n, out LampModel? lamp)) AddChild(_lampPosts[n] = lamp = new LampModel { Position = foot });
+                lamp.Show(owner, delta);
                 continue;
             }
             UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];

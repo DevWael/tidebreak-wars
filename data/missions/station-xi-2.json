@@ -10,7 +10,7 @@
   ],
   "players": [
     {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0},
-    {"side": 0, "army": "Nato", "colour": 6},
+    {"side": 0, "army": "Nato", "colour": 4},
     {"side": 1, "country": "north-korea", "colour": 7},
     {"side": 1, "army": "Nato", "colour": 1},
     {"side": 1, "army": "Soviet", "colour": 2}

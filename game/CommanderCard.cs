@@ -68,7 +68,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face * grown, box.Size.Y - 2 * Pad);
-        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null));
+        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null), light: Machines.IsLight(speech.Commander));
         float x = face.End.X + 14, size = grown > 1 ? Letter + 4 : Letter, step = LineHigh * size / Letter;
         List<string> lines = Lines(Words(speech.Line), WideCard - 2 * Pad - Face - 14, (int)size);
         // Name and words stand in the middle beside the picture.
