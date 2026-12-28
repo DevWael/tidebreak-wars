@@ -24,6 +24,6 @@ public partial class Battle
     private void DrawLife(float tick, float level)
     {
         bool wet = _weather.Now is { Strength: > 0.45f, Kind: not (WeatherKind.Clear or WeatherKind.Fog) };
-        _life?.Show(new LifeView.Moment(Now, tick / Tide.TicksPerSecond, level, _night?.Dark ?? 0, wet, _zoom, _focus));
+        _life?.Show(new LifeView.Moment(Now, tick / Tide.TicksPerSecond + _began, level, _night?.Dark ?? 0, wet, _zoom, _focus));
     }
 }

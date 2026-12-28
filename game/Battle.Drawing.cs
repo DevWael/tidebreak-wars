@@ -21,7 +21,7 @@ public partial class Battle
     public WeatherView Weather => _weather;
     private BridgeView? _bridges;
 
-    public float WaterLevel => Tides.Level(Now.Tick) / 1000f;
+    public float WaterLevel => Tides.Level(Now.Tick) / 1000f + _lift;
 
     private void LeaveTrails()
     {
@@ -145,6 +145,7 @@ public partial class Battle
         UnitType type = Match.World.Types[Now.Type[i]];
         if (!_buildings.Has(type)) return;
         float ground = Snapshot.GroundAt(Match.World.Map, (int)(place.X * 1000), (int)(place.Z * 1000)), age = Now.Born[i] == 0 || Now.Unfolded[i] < 1 ? 100 : (Now.Tick - Now.Born[i]) / (float)Tide.TicksPerSecond;
+        if (AgeAtStart(i) is { } coming) age = coming;
         float footing = 0;
         if (!Now.Legs[i] && !Now.Floats[i]) { (ground, float low) = Snapshot.BedOf(Match.World.Map, type, (int)(place.X * 1000), (int)(place.Z * 1000)); footing = ground - low; }
         place.Y = BuildingModels.HeightOf(ground, level, Now.Legs[i], Now.Floats[i]) + (Now.Floats[i] ? 0.05f * Mathf.Sin((float)_clock * 0.9f + i) : 0);
@@ -157,7 +158,7 @@ public partial class Battle
         }
         Wound(i, type);
         _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: Now.Powers.Exists(p => p.Player == Now.Player[i] && p.Left == 0 && !p.Held && p.Types.Contains(Now.Type[i])));
-        if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1);
+        if (Flags.FliesOn(type) && Now.Health[i] > 0.25f && age > 2 && Now.Unfolded[i] >= 1) _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i));
         bool busy = Now.Works[i] || Strikes.Open.Contains(i);
         if ((busy || type.Role == Role.Power) && !Now.Asleep[i] && Now.Alive[i] && age > 2 && Now.Unfolded[i] >= 1)
             foreach (Vector3 chimney in _buildings.ChimneysOf(type)) _effects.Chimney(place + new Basis(Vector3.Up, Now.Heading[i]) * chimney, busy, delta);
@@ -267,8 +268,8 @@ public partial class Battle
 
     private void Draw(float delta)
     {
-        float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend;
-        float level = Mathf.Lerp(Tides.Level(Math.Max(0, Now.Tick - 1)), Tides.Level(Now.Tick), blend) / 1000f;
+        float blend = (float)Math.Clamp(_sinceTick / TickLength, 0, 1), tick = Now.Tick - 1 + blend + (float)_after;
+        float level = Mathf.Lerp(Tides.Level(Math.Max(0, Now.Tick - 1)), Tides.Level(Now.Tick), blend) / 1000f + _lift;
         float left = Tides.TicksToNextPhase(Now.Tick) / (float)Tide.TicksPerSecond;
         float warning = !Filmed && Tides.Phase(Now.Tick) == TidePhase.Ebb && left < 25 ? 0.55f + 0.45f * Mathf.Sin((float)_clock * 5) : 0;
         _terrain.Show(level, tick, ShowTide && !Tides.Still ? 1 : 0, warning, _zoom);
@@ -340,6 +341,9 @@ public partial class Battle
             if (Selected.Contains(i) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
+        DrawCarrier(delta);
+        DrawHonour(delta);
+        DrawFinale(delta);
         DrawGiants(tick, level, delta);
         DrawPlaces(level, delta);
         DrawThings(delta);
