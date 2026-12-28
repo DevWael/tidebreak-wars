@@ -41,7 +41,7 @@ public partial class SelfTest
         Main.Curtains = friend.Builds = true;
         await Hit("Go");
         Check("the start is seen while another one still loads", await Soon(() => main.BattleTogether is { Opening: true, Match.World.Tick: 0 } && !main.HasScreen, 90), $"{main.BattleTogether?.Opening}, {host.Stage}");
-        await Frames(20);
+        await Frames(8);
         Shoot("friends-start");
         Check("nobody plays before he is there", main.BattleTogether is { Match.World.Tick: 0 } && host.Waiting == 0);
         friend.Builds = false;
