@@ -67,7 +67,8 @@ public partial class Main
     private void SaveOrLoadQuickly(Act act)
     {
         if (_battle is not { } battle || _loading) return;
-        if (act == Act.QuickLoad) LoadQuickly(battle);
+        if (act == Act.QuickLoad && battle.Together != null) battle.Tell(T("Not in a match together"), true);
+        else if (act == Act.QuickLoad) LoadQuickly(battle);
         else if (battle.CanSave) SaveAndTell(battle, SaveKind.Quick, T("Saved"));
         else battle.Tell(T("This match cannot be saved"), true);
     }

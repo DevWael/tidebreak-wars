@@ -23,7 +23,7 @@ public partial class VentModel : Node3D
     }
 
     /// <summary>Only the rock and its light, for a film: ring and beam are for players.</summary>
-    public void Undress(bool away = true) { foreach (MeshInstance3D part in GetChildren().OfType<MeshInstance3D>().Where(p => p.MaterialOverride == _ring || p.Mesh is CylinderMesh)) part.Visible = !away; }
+    public void Undress(bool bare = true) { foreach (MeshInstance3D part in GetChildren().OfType<MeshInstance3D>().Where(p => p.MaterialOverride == _ring || p.Mesh is CylinderMesh)) part.Visible = !bare; }
 
     /// <summary>A flat band that follows the ground; its shader lifts it to the water.</summary>
     internal static ArrayMesh Border(Vector3 middle, Landscape land)

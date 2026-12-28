@@ -103,7 +103,7 @@ class Part:
         """Whether it is over."""
         self.members, memory = family(self.process.pid)
         self.most = max(self.most, memory)
-        if self.name in others and time.time() - self.began > 1800:
+        if self.name in others and time.time() - self.began > 2700:
             self.stop()
         pid, _, used = os.wait4(self.process.pid, os.WNOHANG)
         if pid:

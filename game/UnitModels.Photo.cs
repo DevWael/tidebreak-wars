@@ -2,10 +2,10 @@ using Godot;
 
 namespace TidebreakWars.Game;
 
-// In the photo mode a squad can look at the camera and cheer. Only what is drawn changes: when it is over each man goes on where he was.
+// In the photo mode a squad can look at the camera, salute and cheer. Only what is drawn changes: when it is over each man goes on where he was.
 public partial class UnitModels
 {
-    internal enum PhotoPose { None, Looks, Cheers }
+    internal enum PhotoPose { None, Looks, Salutes, Cheers }
 
     /// <summary>Who poses, since when, and the pose before.</summary>
     internal readonly Dictionary<int, (PhotoPose Pose, PhotoPose Before, double Since)> Poses = [];
@@ -16,7 +16,7 @@ public partial class UnitModels
     internal void NextPose(int unit)
     {
         PhotoPose now = Poses.TryGetValue(unit, out var old) ? old.Pose : PhotoPose.None;
-        Poses[unit] = ((PhotoPose)(((int)now + 1) % 3), now, PhotoClock);
+        Poses[unit] = ((PhotoPose)(((int)now + 1) % 4), now, PhotoClock);
     }
 
     /// <summary>The man as he is drawn while his squad poses.</summary>
@@ -30,9 +30,9 @@ public partial class UnitModels
         float turned = pose.Pose == PhotoPose.None ? 1 - Mathf.SmoothStep(0, 0.5f, age) : pose.Before == PhotoPose.None ? Mathf.SmoothStep(0, 0.5f, age) : 1;
         shown.Faces = Mathf.LerpAngle(man.Faces, to, turned);
         if (is_ == PhotoPose.None) return shown;
-        string does = is_ == PhotoPose.Cheers ? all.Has("cheer") : "idle";
+        string does = is_ switch { PhotoPose.Cheers => all.Has("cheer"), PhotoPose.Salutes => all.Has("salute"), _ => "idle" };
         SoldierMoves.Move move = all[does];
-        (shown.Does, shown.Part) = (does, ((float)PhotoClock / move.Seconds * (0.9f + 0.2f * own) + own) % 1);
+        (shown.Does, shown.Part) = (does, move.Loops ? ((float)PhotoClock / move.Seconds * (0.9f + 0.2f * own) + own) % 1 : Mathf.Clamp(since / move.Seconds, 0, 1));
         if (since < 0.25f) (shown.Before, shown.Changed) = (RowOf(man, all), since / 0.25f); else shown.Changed = 1;
         return shown;
     }

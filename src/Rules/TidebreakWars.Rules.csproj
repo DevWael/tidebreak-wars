@@ -10,6 +10,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="TidebreakWars.Rules.Tests" />
     <InternalsVisibleTo Include="TidebreakWars.SpeedTest" />
+    <InternalsVisibleTo Include="TidebreakWars.TogetherTest" />
   </ItemGroup>
 
 </Project>

@@ -14,7 +14,7 @@ A photo mode stops a match at its best moment. The camera is free, light and tim
 | Nearer, farther | The wheel, towards the mouse |
 | Stand before something | Double click on it |
 | What is sharp | Click on it |
-| Soldiers | Click on them twice: they look at the camera. Once more: they cheer. Once more: they go on |
+| Soldiers | Click on them twice: they look at the camera. Once more: they salute. Once more: they cheer. Once more: they go on |
 | A sign | Click opens its slider or its pictures, the wheel over it turns it, a right-click puts it back |
 | One second back, a little on | The keys for slower and faster. A pause key runs slow motion |
 | Take the photo | Space or Enter. F12 works too |
@@ -29,7 +29,7 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 
 - **It never touches the match.** The match waits outside. An earlier moment is a battle of its own, made out of the tape of the match as in a replay, and it is thrown away afterwards. The self-test compares the fingerprint with a match that had no photo mode.
 - **It shows nothing that the player does not know.** The fog of war stays, and who is not seen is not there. In a match one can go back 20 seconds and to now, never past it. In a replay the eyes of the replay count.
-- **A match over a network** has no photo mode, its replay has: `Battle.CanPhoto` is the one place that says so. There is no such match yet.
+- **A match over a network** has no photo mode, its replay has: `Battle.CanPhoto` is the one place that says so. The scenes at the start and at the end have none either: they have a camera of their own.
 
 ## How it works
 
@@ -39,7 +39,7 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 | `game/PhotoMode.Signs.cs` | The row of signs, sliders, small pictures, flash and copy |
 | `game/Battle.Photo.cs` | What a battle does for it: takes away rings and beams, says what is under the mouse, where the camera has room |
 | `game/Main.Photo.cs` | In and out, and other moments |
-| `game/Terrain.Photo.cs`, `photo_stars.gdshader` | Sun, sky, haze and stars |
+| `game/Terrain.Photo.cs`, `photo_stars.gdshader`, `photo_moon.gdshader` | Sun, sky, haze, stars and the moon, which goes its way with the hour. The clouds: `tools/make_photo_sky.py` |
 | `game/PhotoLooks.cs` | The six looks: a cube of 24 x 24 x 24 colours each |
 | `game/PhotoFilm.cs`, `photo_frame.gdshader` | A second camera that draws the picture without signs, and the file. Dark edges and bars |
 | `game/UnitModels.Photo.cs` | Soldiers who pose |
@@ -57,4 +57,3 @@ The photos are PNG files in the folder `Tidebreak Wars` in the pictures folder o
 - **Trees are in the way only with their trunks,** or nobody could fly through a wood.
 - **Bars are in the picture** and do not cut it, so every photo of a screen has the same size.
 - **The effects and voices are silent,** wind and sea stay. The shutter is the only sound.
-- **No salute.** The soldiers have no such movement. It would need new files for all twenty styles, and another thread works on how things move. They look and cheer.

@@ -78,18 +78,26 @@ public sealed partial class Builder
         if (front >= 0) way = Math.Min(way, Metres(front, HomeOf(player)) + 150);
         int points = _fancy[player] - way / 2;
         // The strong one costs more than he brings. Who is nearly finished shall not recover.
-        points -= Math.Min(130, _power[player] * 60 / own);
+        points -= Costs(_power[player], own, Decides);
         if (_power[player] * 3 < own && _world.Tick > 8 * Minute) points += 40;
         // Whoever attacks it, or its friends, comes first.
         points += Math.Min(MostHurt, _hurts[player] * 20) + Math.Min(200, _hurtsAllies[player] * 10);
         // Not everybody at the same one: he would have no chance, and the others grow in peace.
-        points -= 150 * Math.Min(2, _presses && _world.Tick > 10 * Minute ? _pressed[player] - 1 : _pressed[player]) + 70 * _failed[player];
+        // Late it is the other way round: see Decides. A person never has them all against him for that reason.
+        bool together = Decides && _match.Setup.Players[player].Computer != null;
+        points += Company(_presses && _world.Tick > 10 * Minute && !together ? _pressed[player] - 1 : _pressed[player], _failed[player], together);
         if (_presses) points += Finishing(player, own) + Dying(player);
         for (int ally = 0; ally < _match.Players.Length; ally++) if (IsAlly(ally) && AimOf(ally) == player) { points += 450; break; }
         points += HarbourAppeal(player);
-        if (player == _rival) points += _world.Tick - _chosenAt < Loyal ? 250 : 100;
+        if (player == _rival) points += _world.Tick - _chosenAt < Loyal || Decides ? 250 : 100;
         return points;
     }
+
+    /// <summary>What the strength of an enemy costs, in points. When the match has to be decided the weaker one counts for more.</summary>
+    internal static int Costs(int power, int own, bool decides) => Math.Min(130, power * 60 / own) * (decides ? 2 : 1);
+
+    /// <summary>What it counts, in points, that others attack an enemy already, and that it has failed against him.</summary>
+    internal static int Company(int pressed, int failed, bool together) => together ? 100 * Math.Min(2, pressed) - 30 * failed : -150 * Math.Min(2, pressed) - 70 * failed;
 
     /// <summary>Whom an ally fights. Computers tell each other. A person shows it by where he sends his units.</summary>
     private int AimOf(int ally)
@@ -343,6 +351,8 @@ public sealed partial class Builder
         if (!ships && DockToBreak(from) is >= 0 and var dock && _world.Player[_known.First(k => k.Cell == dock).Unit] == _rival) return dock;
         int best = -1, side = _world.SideOf(_rival);
         long nearest = long.MaxValue;
+        // A strong army that knows nothing of what keeps him alive goes to where he lives and finds it. Else it takes one lonely vent after the other, and he builds in peace.
+        if (strong && !ships && _presses && _world.Tick > Late && KnownCores(_rival) == 0 && HomeOf(_rival) is var seat && _world.Tick - LookedAt(seat) > Minute && Far(from, seat) > 60_000L * 60_000) return seat;
         for (int round = strong ? 0 : 1; round < 2 && best < 0; round++)
             foreach ((int enemy, int at) in Enemies())
             {

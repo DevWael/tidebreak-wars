@@ -98,6 +98,7 @@ public sealed partial class Match
 
     public void Give(Command command)
     {
+        if (Diverted?.Invoke(this, command) == true) return;
         Log.Add((World.Tick, command));
         if (IsForBase(command.Kind)) { _baseOrders.Add(command); return; }
         ForgetSettlers(command);
