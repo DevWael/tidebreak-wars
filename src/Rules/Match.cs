@@ -200,22 +200,31 @@ public sealed partial class Match
 
     private void Add(int kind, byte player) => World.Add(_types[Sent(kind)], player, World.Map.Home(World.StartOf(player), World.Types[_types[Sent(kind)]].Mover));
 
+    private readonly int[] _standing = new int[MapFile.MostVents + 1]; // for each vent the side that stands there in this tick, or one of these two
+    private const int Nobody = -1, Several = -2;
+
     private void HoldVents()
     {
+        Vent[] vents = World.Map.Vents;
+        Span<int> standing = _standing.AsSpan(0, Owner.Length);
+        standing.Fill(Nobody);
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
+            int x = World.X[i], y = World.Y[i];
+            for (int v = 0; v < standing.Length; v++)
+            {
+                long dx = vents[v].X - x, dy = vents[v].Y - y;
+                if (dx is > VentRadius or < -VentRadius || dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
+                standing[v] = standing[v] == Nobody || standing[v] == World.Team[i] ? World.Team[i] : Several;
+            }
+        }
         for (int v = 0; v < Owner.Length; v++)
         {
-            Vent vent = World.Map.Vents[v];
+            Vent vent = vents[v];
             if (Extractors[v] >= 0 && World.Alive[Extractors[v]]) { Contested[v] = false; continue; } // whoever wants it has to destroy the extractor
-            int side = -1;
-            bool several = false;
-            for (int i = 0; i < World.Count; i++)
-            {
-                if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
-                long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
-                if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
-                several |= side >= 0 && side != World.Team[i];
-                side = World.Team[i];
-            }
+            int side = standing[v];
+            bool several = side == Several;
             Contested[v] = several;
             if (!several && side >= 0)
             {

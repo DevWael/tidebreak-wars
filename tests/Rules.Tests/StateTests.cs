@@ -235,7 +235,7 @@ public class StateTests
         Catalogue types = match.World.Types;
         int home = Today.Home(0, Mover.Land), theirs = Today.Home(1, Mover.Land), type = types.Find(id);
         for (int n = 0; n < 2; n++) match.World.Add(types.Find("fusion-plant"), 0, home - 20 + (n * 14 - 7) * Grid.Width);
-        match.World.Add(type, 0, Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => Grid.Between(c, home)).First(c => Grid.Between(c, home) > 40_000L * 40_000));
+        match.World.Add(type, 0, Today.Nearest(Grid, home, 40_000, c => match.World.CanPlace(type, c)));
         for (int t = 0; t < 30; t++) match.Step();
         match.Players[0].Charge = Power.FirstCharge;
         // A wave needs the sea, so it has to be Flood.

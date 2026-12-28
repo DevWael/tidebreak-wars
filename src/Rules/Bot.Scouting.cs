@@ -163,7 +163,10 @@ public sealed partial class Bot
                 int x = !_turned ? cx : wide - 1 - cx, down = _world.Map.South(_start), y = down > 0 ? cy : high - 1 - cy;
                 int cell = MapCell(x, y);
                 if (_world.Map.Region(_world.Kind[scout], cell) != region) continue;
-                int value = 0;
+                // What the way there costs is quickly said, and a place cannot tell more than this: so most of them fall out here.
+                long wayX = Map.CentreX(cell) - _world.X[scout], wayY = Map.CentreY(cell) - _world.Y[scout];
+                int value = -Numbers.Sqrt(wayX * wayX + wayY * wayY) / 4000, most = 25 * 10 + hint * hints.Length;
+                if (value + most <= bestValue || (value -= Danger(cell)) + most <= bestValue) continue;
                 for (int dy = -2; dy <= 2; dy++)
                     for (int dx = -2; dx <= 2; dx++)
                     {
@@ -174,8 +177,6 @@ public sealed partial class Bot
                         else if (!_view.Vision.SeesCell(at)) value += Math.Min(5, (_world.Tick - _view.Vision.LostSightAt(at)) / (15 * Tide.TicksPerSecond));
                     }
                 foreach (int place in hints) if (Map.Between(place, cell) < 60_000L * 60_000) value += hint;
-                long wayX = Map.CentreX(cell) - _world.X[scout], wayY = Map.CentreY(cell) - _world.Y[scout];
-                value -= Numbers.Sqrt(wayX * wayX + wayY * wayY) / 4000 + Danger(cell);
                 for (int other = 0; other < _world.Count; other++)
                     if (_scouts[other] && other != scout && Map.Between(_wayOf[other], cell) < 100_000L * 100_000) value -= 60;
                 if (value > bestValue) { bestValue = value; best = cell; }

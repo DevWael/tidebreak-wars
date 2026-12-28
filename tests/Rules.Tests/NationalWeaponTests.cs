@@ -21,7 +21,7 @@ public class NationalWeaponTests
         Power power = The(id);
         var match = new Match(Today.Bases(seed).With(power.Country, power.Country == "usa" ? "france" : "usa"));
         for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
-        int type = Types.Find(id), at = Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => Grid.Between(c, Home)).First(c => Grid.Between(c, Home) > 40_000L * 40_000);
+        int type = Types.Find(id), at = Today.Nearest(Grid, Home, 40_000, c => match.World.CanPlace(type, c));
         match.World.Add(type, 0, at);
         // Waiting for the countdown is tested in PowerTests. Here it is full from the start, which saves most of the time.
         Run(match, 30);
@@ -96,7 +96,7 @@ public class NationalWeaponTests
     private static (int Cell, int Plant) Shore(Match match)
     {
         Map map = match.World.Map;
-        int cell = Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && match.World.CanPlace(Plant, c, legs: true)).OrderBy(c => Grid.Between(c, Sea(match, c))).First(c => Grid.Between(c, Theirs) < 200_000L * 200_000);
+        int cell = Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && Grid.Between(c, Theirs) < 200_000L * 200_000).OrderBy(c => Grid.Between(c, Sea(match, c))).ToArray().First(c => match.World.CanPlace(Plant, c, legs: true));
         return (cell, match.World.Add(Plant, 1, cell));
     }
 
@@ -248,7 +248,7 @@ public class NationalWeaponTests
         World world = match.World;
         for (int n = 0; n < 2; n++) world.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
         int type = Types.Find(id);
-        world.Add(type, 0, Enumerable.Range(0, Grid.Cells).Where(c => world.CanPlace(type, c)).OrderBy(c => Grid.Between(c, Home)).First(c => Grid.Between(c, Home) > 40_000L * 40_000));
+        world.Add(type, 0, Today.Nearest(Grid, Home, 40_000, c => world.CanPlace(type, c)));
         (int shore, _) = Shore(match);
         for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Grid.Width);
         world.Views[0].Light(-1, Grid.CentreX(Theirs), Grid.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);

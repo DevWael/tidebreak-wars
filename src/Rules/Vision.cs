@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace TidebreakWars.Rules;
 
 /// <summary>
@@ -195,14 +198,24 @@ public sealed class Vision(Sightlines land)
         if (land.Wooded) { LookAmongTrees(eye, cx, cy, from, count, limit, groping); return; }
         int first = -eye.Top * words - eye.Left;
         view[first + cy * words + cx / 64] |= 1UL << cx % 64;
+        // This is asked for some hundred million cells in a match, so nobody asks whether a list is long enough: they were all made for this one.
+        ref var next = ref MemoryMarshal.GetArrayDataReference(around);
+        ref int ways = ref MemoryMarshal.GetArrayDataReference(way), heights = ref MemoryMarshal.GetArrayDataReference(ground);
+        ref bool open = ref MemoryMarshal.GetArrayDataReference(_clear);
+        ref ulong bits = ref MemoryMarshal.GetArrayDataReference(view);
         for (int n = 1; n < count; n++)
         {
-            ref readonly var next = ref around[n];
-            bool clear = _clear[next.Before] && (ground[from + way[n]] <= limit || n < groping && land.IsSmoke(from + way[n]) && land.Low[from + way[n]] <= limit);
-            _clear[n] = clear;
+            next = ref Unsafe.Add(ref next, 1);
+            bool clear = false;
+            if (Unsafe.Add(ref open, (int)next.Before))
+            {
+                int at = from + Unsafe.Add(ref ways, n);
+                clear = Unsafe.Add(ref heights, at) <= limit || n < groping && land.IsSmoke(at) && land.Low[at] <= limit;
+            }
+            Unsafe.Add(ref open, n) = clear;
             if (!clear) continue;
             int x = cx + next.X;
-            view[first + (cy + next.Y) * words + x / 64] |= 1UL << x % 64;
+            Unsafe.Add(ref bits, first + (cy + next.Y) * words + (x >> 6)) |= 1UL << x;
         }
     }
 
@@ -240,28 +253,39 @@ public sealed class Vision(Sightlines land)
     }
 
     /// <summary>Puts all open eyes together. Call it once after the eyes have moved.</summary>
-    [System.Runtime.CompilerServices.SkipLocalsInit] // the list on the stack is cleared once and not twice: 128 kB on a large map, for each team
+    [SkipLocalsInit] // the list on the stack is cleared once and not twice: 128 kB on a large map, for each team
     public void Combine(int tick)
     {
         if (!_changed) return;
         _changed = false;
         Span<ulong> now = stackalloc ulong[High * Words];
         now.Clear();
+        ref ulong all = ref MemoryMarshal.GetReference(now);
         foreach (Eye eye in _eyes)
         {
             if (!eye.Open) continue;
-            for (int row = 0; row < eye.Rows; row++)
+            // A view is only a few words wide. It lies on the map as a whole: see LookAgain.
+            ref ulong from = ref MemoryMarshal.GetArrayDataReference(eye.View);
+            ref ulong to = ref Unsafe.Add(ref all, eye.Top * Words + eye.Left);
+            int rows = eye.Rows, span = eye.Span, words = Words;
+            for (int row = 0; row < rows; row++)
             {
-                int from = row * eye.Span, to = (eye.Top + row) * Words + eye.Left;
-                for (int n = 0; n < eye.Span; n++) now[to + n] |= eye.View[from + n];
+                for (int n = 0; n < span; n++) Unsafe.Add(ref to, n) |= Unsafe.Add(ref from, n);
+                from = ref Unsafe.Add(ref from, span);
+                to = ref Unsafe.Add(ref to, words);
             }
         }
-        for (int n = 0; n < now.Length; n++)
+        // Most rows are as they were, and what is seen was found before.
+        for (int row = 0; row < now.Length; row += Words)
         {
-            for (ulong lost = _seen[n] & ~now[n]; lost != 0; lost &= lost - 1)
-                _left[n / Words * Wide + n % Words * 64 + System.Numerics.BitOperations.TrailingZeroCount(lost)] = tick;
-            _seen[n] = now[n];
-            _found[n] |= now[n];
+            if (now.Slice(row, Words).SequenceEqual(_seen.AsSpan(row, Words))) continue;
+            for (int n = row; n < row + Words; n++)
+            {
+                for (ulong lost = _seen[n] & ~now[n]; lost != 0; lost &= lost - 1)
+                    _left[n / Words * Wide + n % Words * 64 + System.Numerics.BitOperations.TrailingZeroCount(lost)] = tick;
+                _seen[n] = now[n];
+                _found[n] |= now[n];
+            }
         }
     }
 

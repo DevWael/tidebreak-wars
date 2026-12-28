@@ -33,7 +33,7 @@ internal sealed class LandmarkPlan
         (_map, _types, _starts) = (map, types, [.. starts.Distinct().Order()]);
         _dice = new Random64((seed + 1303) * 0x9E3779B97F4A7C15UL + 77);
         for (int n = 0; n < 8; n++) _dice.Next(2);
-        _time = [.. _starts.Select(Walk)];
+        _time = [.. _starts.Select(start => map.Once(("the walk of soldiers", start), () => Walk(start)))];
     }
 
     private Landmark[] Lay()

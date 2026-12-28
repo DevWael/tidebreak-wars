@@ -272,16 +272,17 @@ public sealed partial class World
             for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
-                    if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
-                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet || TypeOf(other).IsGiant || IsUp(i) && !SameHeight(me, TypeOf(other))) continue; // they pass over each other, or between its legs
-                    if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
-                    // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
-                    if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
-                    if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
+                    // Most are too far away to touch, so that is asked first.
                     UnitType you = TypeOf(other);
                     long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
                     long square = dx * dx + dy * dy;
                     if (square >= reach * reach) continue;
+                    if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
+                    if (IsUp(i) != IsUp(other) || you.Jet || you.IsGiant || IsUp(i) && !SameHeight(me, you)) continue; // they pass over each other, or between its legs
+                    if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
+                    // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
+                    if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
+                    if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way
                     bool otherMoving = IsMoving(other) && !StopsToFight(other);
                     if (moving && otherMoving && square > 0 && !slips && !drifts)
                     {

@@ -85,6 +85,7 @@ public sealed partial class Map
     /// <summary>The land without anything that a match puts on it: see Map.Land.cs.</summary>
     private Map(string name, SeaSpeed sea)
     {
+        _known = new Known();
         (Vents, Salvage) = ([], []);
         Clock = new SeaClock(sea); // of its own: somebody can hold the sea of one match
         Plan = MapFile.Plan(name);
@@ -376,6 +377,7 @@ public sealed partial class Map
     /// </summary>
     internal void Block(UnitType building, int cell, bool on)
     {
+        _changed = true;
         foreach (int under in Under(building, cell)) _blocked[under] = on;
         foreach (int near in Under(building, cell, 1)) _tight[near] += (byte)(on ? 1 : -1);
         // The steps of the cells around it change too.
