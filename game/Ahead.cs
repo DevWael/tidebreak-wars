@@ -26,7 +26,7 @@ public static class Ahead
             if (_works) return;
             _works = true;
         }
-        Task.Run(Work);
+        Beside.Run(Work);
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public static class Ahead
                 (string map, SeaSpeed sea, bool race) next;
                 lock (_door)
                 {
-                    if (_wanted is not { } wanted) { _works = false; return; }
+                    if (Beside.Ends || _wanted is not { } wanted) { _works = false; return; }
                     next = wanted;
                 }
                 try

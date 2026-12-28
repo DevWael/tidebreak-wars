@@ -79,8 +79,9 @@ public partial class Main : Node
             var sea = new SeaField(land);
             GD.Print($"sea field: {Time.GetTicksMsec() - from} ms");
             sea.Save(field[12..]);
-            GetTree().Quit();
+            Beside.Quit(GetTree());
         }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--goodbye=")) is { } goodbye) AddChild(new Goodbye(this, goodbye[10..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--weigh=")) is { } weigh) AddChild(new Weigh(this, weigh[8..]));
         else if (arguments.Contains("--budget"))
         {
@@ -89,10 +90,10 @@ public partial class Main : Node
             catch (Exception problem) { wrong = [problem.ToString()]; } // without this the program would go on forever
             foreach (string line in wrong) GD.Print("FAIL " + line);
             GD.Print(wrong.Count == 0 ? "BUDGET PASS" : $"BUDGET FAIL {wrong.Count}");
-            GetTree().Quit(wrong.Count);
+            Beside.Quit(GetTree(), wrong.Count);
         }
-        else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) GetTree().Quit(LifeMapCheck.Run(life[10..]));
-        else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) GetTree().Quit(DailyCheck.Run(days[8..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--lifemap=")) is { } life) Beside.Quit(GetTree(), LifeMapCheck.Run(life[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--daily=")) is { } days) Beside.Quit(GetTree(), DailyCheck.Run(days[8..]));
         else if (arguments.Contains("--speedtest")) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (arguments.FirstOrDefault(x => x.StartsWith("--reel=")) is { } reel) AddChild(new Reel(this, reel[7..].ToFloat()));
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
@@ -269,7 +270,7 @@ public partial class Main : Node
     /// <summary>Building the world takes a moment. The loading screen says what is being done, and stays until the first pictures are drawn.</summary>
     private void LoadMatch() => LoadMatch(MatchChoice.Setup(NewSeed()));
 
-    private async void LoadMatch(MatchSetup setup)
+    internal async void LoadMatch(MatchSetup setup)
     {
         if (_loading) return;
         _loading = true;
@@ -300,11 +301,11 @@ public partial class Main : Node
         // The last battle is gone now, but its pictures and lists lie in the memory until somebody tidies up: on another map that was one GB more.
         if (_matches > 0) LoadClock.Of("what the last match left", TidyUp);
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
-        Task<MatchState> land = Task.Run(() =>
+        Task<MatchState> land = Beside.Run(() =>
         {
             LoadClock.Of("what the menu has begun", () => Ahead.Finish(setup.Map, setup.Sea));
             // What is seen and what the rules know of the land do not need each other.
-            Task seen = Task.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
+            Task seen = Beside.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
             MatchState state = LoadClock.Of("the match", begin);
             seen.GetAwaiter().GetResult();
             return state;
@@ -331,7 +332,7 @@ public partial class Main : Node
             if (together.Waiting > 0) { battle.DropOverture(); start = Task.FromResult(false); }
         }
         if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
-        _ = Task.Run(Saves.WarmUp); // when the menu had no time for it
+        _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
         Close();

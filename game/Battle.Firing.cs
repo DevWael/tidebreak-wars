@@ -111,6 +111,7 @@ public partial class Battle
         Vector3 way = came is { } one ? (one.To - one.From).Normalized() : Vector3.Zero;
         Effects.Dress dress = came is { } other && _flying.TryGetValue((other.Gun, other.Start, other.From.X, other.From.Z), out Flying? flying) ? flying.Dress : DressOf(ArmyOf(gun));
         _effects.Land(gun, dress, on, spot, way);
+        Shakes(gun, slot, way);
         if (gun.Damage >= 400 && gun.Blast < 6000 && gun.Flight is Flight.Missile or Flight.Shell) Jolt(spot, 2.3f);
     }
 

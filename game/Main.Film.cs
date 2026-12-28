@@ -40,7 +40,7 @@ public partial class Main
         if (work?.Show.Tape != tape)
         {
             DropFilm();
-            await Task.Run(() => Landscape.Of(tape.Setup.Map));
+            await Beside.Run(() => Landscape.Of(tape.Setup.Map));
             if (!await Goes()) return;
             Paint.Choose(tape.Setup);
             work = _filmWork = new FilmWork(head, tape, onlyOwn);
