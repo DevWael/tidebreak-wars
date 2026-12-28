@@ -10,6 +10,29 @@ public partial class Main
     /// <summary>The armoury, while somebody is in it. For the controller.</summary>
     internal ArmouryScreen? Armoury => _armoury != null ? _screen as ArmouryScreen : null;
 
+    /// <summary>From the first screen: what needs no graphics card is done beside the menu, which stays there and moves. Mostly that takes less than a second.</summary>
+    private async void EnterArmoury()
+    {
+        if (_loading) return;
+        _loading = true;
+        var wait = new WaitScreen(T("Armoury"));
+        _layer.AddChild(wait);
+        Standins.Ask();
+        try
+        {
+            await Beside.Run(() =>
+            {
+                Ahead.Finish(MapFile.Armoury.Title, SeaSpeed.Normal);
+                Parallel.Invoke(() => Landscape.Of(MapFile.Armoury.Title).Prepare(), () => Map.GetReady(MapFile.Armoury.Title, SeaSpeed.Normal));
+            });
+        }
+        catch (Exception problem) { GD.PushWarning($"The armoury could not be prepared: {problem.Message}"); } // then it is done below
+        _loading = false;
+        if (!IsInstanceValid(this) || !IsInsideTree()) return;
+        wait.QueueFree();
+        ShowArmoury();
+    }
+
     /// <summary>The armoury with its screen. Esc goes one step back, and at last to where it was opened.</summary>
     internal ArmouryScreen ShowArmoury(Action? back = null)
     {
@@ -20,13 +43,16 @@ public partial class Main
         return screen;
     }
 
-    private void CloseArmoury()
+    private async void CloseArmoury()
     {
         _armoury = null;
+        _battle?.EndPhoto(); // the hour of the hall is not that of the next match
         EndBattle(keeps: false);
         Standins.Close();
         Ahead.KeepOnly([]);
-        TidyUp();
+        // The hall itself goes with the end of the picture. Then nothing of it is needed any more.
+        for (int n = 0; n < 3; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (_battle == null && !_loading) TidyUp();
     }
 
     /// <summary>The armoury: everything there is, to look at and to try. docs/armoury.md</summary>
