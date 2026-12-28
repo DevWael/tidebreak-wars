@@ -30,9 +30,24 @@ public class CharacterTests
     [Fact]
     public void Every_country_has_a_character_and_no_two_are_alike()
     {
-        Assert.Equal(Country.All.Select(c => c.Id).Order(), Character.All.Select(c => c.Country).Order());
-        Assert.Equal(10, Character.All.Select(c => c with { Country = "", First = null }).Distinct().Count());
-        Assert.DoesNotContain(Character.None, Character.All.Select(c => c with { Country = "", First = null }));
+        Character[] usual = [.. Character.All.Where(c => c.Level == null)];
+        Assert.Equal(Country.All.Select(c => c.Id).Order(), usual.Select(c => c.Country).Order());
+        Assert.Equal(Character.All.Count, Character.All.Select(c => (c.Country, c.Level)).Distinct().Count());
+        foreach (BotLevel level in Enum.GetValues<BotLevel>())
+        {
+            Character[] here = [.. Country.All.Select(c => Character.In(Character.All, new PlayerSetup(0, level, Country: c.Id)) with { Country = "", First = null, Level = null })];
+            Assert.Equal(10, here.Distinct().Count());
+            Assert.DoesNotContain(Character.None, here);
+        }
+    }
+
+    [Fact]
+    public void The_row_of_a_level_goes_before_the_row_for_all()
+    {
+        Character all = new("iran"), hard = new("iran", Raid: 9, Level: BotLevel.Hard);
+        Assert.Same(hard, Character.In([all, hard], new PlayerSetup(0, BotLevel.Hard, Country: "iran")));
+        Assert.Same(all, Character.In([all, hard], new PlayerSetup(0, BotLevel.Easy, Country: "iran")));
+        Assert.Same(Character.None, Character.In([all, hard], new PlayerSetup(0, BotLevel.Hard, Country: "china")));
     }
 
     [Fact]
