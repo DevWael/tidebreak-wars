@@ -64,6 +64,7 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 11 | A computer that has lost its first base and has another one far away does nothing for the rest of the match, with 35,000 in its pocket. The match drags on until somebody finds its last building | Its next turret belonged to the old front, where nothing can be built any more, and everything finished behind it waited too | 13 with `kind=coast` |
 | 12 | A computer's wall stands alone in the middle of its base | The gun behind it had fallen, or stood on the far side of the base. In 4 of 30 matches | 10 and 15 with `kind=coast` |
 | 13 | Soldiers and vehicles called into a ship stay on the shore: 291 of 1,935 | They lost patience after a minute, while the ship was still on its way or they climbed down a bank; or they stood a hand's breadth too far from its door. Now 75 of 1,915, most of them because the ship waits for the sea | `ferries matches=42` |
+| 14 | Engineers on whom a building came down stay inside it for minutes | A tank beside them pushed them back with exactly the force with which they walked out. As nr. 6, but on a step aside, where nobody counted how long they stood | 110 with `kind=coast` |
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
@@ -90,6 +91,8 @@ The step cannot see what the library of the engine makes inside one of its own c
 | --- | --- | --- |
 | At once, as before | 7 died, all while loading | 4 died, all while loading |
 | `Beside.Quit` waits | 0 | 0 |
+
+The part `eleven` died twice in three full tests of December 28, 2026, before `Beside.Quit`, with "Leaked unsafe reference" above it. It could not be made to die again: 96 endings beside other work, 60 of them with `--hasty`, and 0 deaths. So nobody knows whether `Beside.Quit` is the remedy for that one. As a precaution it collects once at the end and lets the clean-up of C# rest, and the self-test takes out its logger.
 
 Not tried: a Mac, a window, the end after a long match.
 

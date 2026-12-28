@@ -288,4 +288,30 @@ public class BuildingTests
         while (match.Winner < 0) { match.Step(); Assert.True(match.World.Tick < 20_000); }
         Assert.DoesNotContain(match.Log, l => l.Command.Units.Any(id => match.World.SlotOf(id) is >= 0 and var i && match.World.TypeOf(i).IsBuilding));
     }
+
+    /// <summary>
+    /// A building came down on engineers. A tank that stood beside them pushed them back with exactly the force with which they walked out, and they
+    /// stayed inside for minutes. It needs the exact places of a grown base, so this is the match in which it was found (hunt kind=coast only=110).
+    /// </summary>
+    [Fact]
+    public void Nobody_stays_inside_a_new_building_because_a_friend_pushes_him_back()
+    {
+        var match = new Match(new MatchSetup(7343488093284432195, [
+            new PlayerSetup(0, BotLevel.Easy, Country: "china", Colour: 0, Aids: [(Aid)0, (Aid)0, (Aid)0, (Aid)1, (Aid)2, (Aid)2, (Aid)3, (Aid)3, (Aid)4, (Aid)4, (Aid)4]),
+            new PlayerSetup(1, BotLevel.Medium, Country: "germany", Colour: 3, Aids: [(Aid)1, (Aid)2, (Aid)2, (Aid)3, (Aid)5])],
+            Map: "Storm Coast", Mode: MatchMode.Bases, Sea: SeaSpeed.Slow, Landmarks: true, Boons: true, War: 195867409));
+        World world = match.World;
+        var since = new Dictionary<int, int>();
+        while (world.Tick < 11 * 60 * Tide.TicksPerSecond && match.Winner < 0)
+        {
+            match.Step();
+            if (world.Tick % Tide.TicksPerSecond != 0) continue;
+            for (int i = 0; i < world.Count; i++)
+            {
+                if (!world.Alive[i] || world.Kind[i] is Mover.Fixed or Mover.Air || world.IsInside(i) || world.IsLifted(i) || world.TypeOf(i).IsGiant || !world.Map.IsBlocked(world.CellOf(i))) { since.Remove(i); continue; }
+                since.TryAdd(i, world.Tick);
+                Assert.True(world.Tick - since[i] < 60 * Tide.TicksPerSecond, $"tick {world.Tick}: {world.TypeOf(i).Id} {world.MindOf(i)}");
+            }
+        }
+    }
 }
