@@ -25,17 +25,13 @@ internal static class DailyFace
     /// <summary>The special rules of a match of a day, or nothing for every other match.</summary>
     public static string TwistsOf(MatchSetup setup) => Daily.DateOf(setup.Day) is { } date ? Menu.Facts([.. Daily.Of(date).Twists.Select(NameOf)]) : "";
 
-    private static readonly Dictionary<string, Texture2D> _maps = [];
-
     /// <param name="wide">Of the picture of the map.</param>
     /// <param name="large">The picture stands above the words, not beside them.</param>
     public static void Add(VBoxContainer into, Daily day, float wide, bool large = false)
     {
-        MapPlan plan = MapFile.Plan(day.Setup.Map);
-        if (!_maps.TryGetValue(plan.Title, out Texture2D? picture)) _maps[plan.Title] = picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.5f));
         Container both = large ? into : Menu.Row(into, 20);
-        TextureRect map = Menu.Picture(both, picture, wide, large ? 200 : wide * 0.72f, true);
-        map.SizeFlagsVertical = large ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin;
+        var map = new MapPicture(day.Setup.Map, CoastWork.Page.Day) { StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, CustomMinimumSize = new Vector2(wide, large ? 200 : wide * 0.72f), SizeFlagsVertical = large ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin };
+        both.AddChild(map);
         VBoxContainer right = Menu.Column(both, large ? 10 : 8, true);
         Menu.Heading(right, day.Setup.Map, 28);
 

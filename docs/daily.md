@@ -48,6 +48,8 @@ All of them are made of what every match can have.
 - Start places are those of every small match: [maps.md](maps.md#which-start-places-a-small-match-gets).
 - The maps are a list of their own in `game/Daily.cs`. A new map comes into the challenge only when it is written there, because that changes the days. Coral Isles, Amber Estuary and Ember Island are not in it yet.
 
+- From January 9, 2027 on every fifth day is played on a new coast, which the game draws from a number (`Daily.CoastOf`). It takes the place of the map of that day, with dice of its own, so everything else of the day is as it would be without it. Five is no part of a week, so coasts come on easy days and on hard ones. The days before stay what they were. `Coast.Version` goes up when a number gets another land, and then these days change too.
+
 **Whoever changes how a day is made changes days that people have played.** So does a change of the start places of a map or of the tables in `MatchChoice.Starts.cs`. The part `daily` of the self-test knows the first eight days of 2027 by heart, some on each map, and fails then: write the new ones there, and run the year again. A new map or a new special rule therefore begins at a date of its own.
 
 The day stands in `MatchSetup.Day` (20261227), so a save, a replay and a new start have it. The record keeps it as `PlayedMatch.Day`, and `src/Record/Days.cs` counts the days and the row.
