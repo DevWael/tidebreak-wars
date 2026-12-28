@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using TidebreakWars.Conquest;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
+using CoastWar = TidebreakWars.Conquest.War;
 using Match = TidebreakWars.Rules.Match;
 
 /// <summary>
@@ -23,6 +25,7 @@ internal static class Hunt
 
     /// <summary>Draws the ground around a unit at the first tick of its trace: ground.</summary>
     private static bool ShowGround;
+    private static bool ShowSetup;  // tells the set-up of each match, for a test: setup
     private static bool Beside; // the loaded match runs beside the first one, and the first difference between them is told by name
 
     /// <summary># solid, ~ closed for it now, + never closed, . open now. A letter is a region other than its own, and v a step that is too high to its right or below.</summary>
@@ -58,6 +61,7 @@ internal static class Hunt
     {
         ShowGround = words.Contains("ground");
         Beside = words.Contains("beside");
+        ShowSetup = words.Contains("setup");
         if (words.FirstOrDefault(w => w.StartsWith("trace=")) is { } eye) Trace = eye[6..].Split(',').Select(int.Parse).ToArray() is [var slot, var since, var during, var every] ? (slot, since, during, every) : throw new ArgumentException(eye);
         string? Said(string name) => words.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         int from = int.Parse(Said("from") ?? "0"), matches = int.Parse(Said("matches") ?? "20"), minutes = int.Parse(Said("minutes") ?? "60"), threads = int.Parse(Said("threads") ?? "3");
@@ -121,6 +125,7 @@ internal static class Hunt
             try
             {
                 _setup = Draw();
+                if (ShowSetup) Console.WriteLine("  " + System.Text.Json.JsonSerializer.Serialize(_setup));
                 _match = new Match(_setup);
                 _match.World.KeepEvents = true;
                 if (_setup.Mission != null) _pilot = new MissionPilot(_match, _dice.Next(30, 101));
@@ -179,6 +184,11 @@ internal static class Hunt
                     late = (late * 599 + took * 1000) / 600; // the mean of the last half minute
                     worst = Math.Max(worst, late);
                     chronicle.Note(_match);
+                    for (; _read < _match.Log.Count; _read++)
+                    {
+                        _lastOrder[_match.Log[_read].Command.Player] = _match.Log[_read].Tick;
+                        if (_match.Log[_read].Command.Kind == OrderKind.Wall) Shields(_match.Log[_read].Command);
+                    }
                     if (_match.World.Tick % Look == 0) Rules();
                     if (Trace is { } eye && _match.World.Tick >= eye.From && _match.World.Tick < eye.From + eye.For && _match.World.Tick % eye.Every == 0 && _match.World.Alive[eye.Slot]) Console.WriteLine($"  {_match.World.Tick} {_match.World.TypeOf(eye.Slot).Id} {_match.World.MindOf(eye.Slot)}");
                     if (ShowGround && Trace is { } spot && _match.World.Tick == spot.From) DrawGround(_match, spot.Slot);
@@ -227,7 +237,7 @@ internal static class Hunt
             }
         }
 
-        private string Named() => $"{_setup.Map}, {(_setup.Mission ?? (_setup.Survival ? "survival" : _setup.Harbour ? "harbour" : _setup.Mode.ToString()))}, {string.Join(" ", _setup.Players.Select(p => $"{p.Side}{p.Country?[..2]}{(p.Computer?.ToString() ?? "-")[0]}"))}, "
+        private string Named() => $"{_setup.Map}, {(_setup.Mission ?? (_setup.Survival ? "survival" : _setup.Harbour ? "harbour" : _setup.War != 0 ? "coast" : _setup.Mode.ToString()))}, {string.Join(" ", _setup.Players.Select(p => $"{p.Side}{p.Country?[..2]}{(p.Computer?.ToString() ?? "-")[0]}"))}, "
             + $"{_setup.Sea}, {_setup.Weather}, {_setup.Hour}{(_setup.UnlimitedMoney ? ", rich" : "")}{(_setup.Landmarks ? ", places" : "")}{(_setup.Boons ? ", powers" : "")}{(_all ? ", a giant for everybody" : _setup.Giants ? ", giants" : "")}{(_wild >= 0 ? ", wild" : "")}";
 
         private void Say(string kind, string what)
@@ -247,7 +257,7 @@ internal static class Hunt
             ulong seed = (ulong)_dice.NextInt64();
             MapPlan[] maps = [.. MapFile.All.Where(m => !m.Practice)], big = [.. maps.Where(m => m.Starts.Length > 2)];
             MapPlan map = onMap != null ? MapFile.Plan(onMap) : _dice.Next(6) == 0 ? maps[_dice.Next(maps.Length)] : big[_dice.Next(big.Length)];
-            int what = kind switch { "bases" => 10, "survival" => 0, "mission" => 2, "vents" => 3, "harbour" => 4, "wild" => 6, "giants" => 8, _ => _dice.Next(20) };
+            int what = kind switch { "bases" => 10, "survival" => 0, "mission" => 2, "vents" => 3, "harbour" => 4, "wild" => 6, "giants" => 8, "coast" => 20, _ => _dice.Next(20) };
             BotLevel Level() => (BotLevel)_dice.Next(4);
             string Land() => Country.All[_dice.Next(Country.All.Count)].Id;
             if (what == 2)
@@ -256,6 +266,7 @@ internal static class Hunt
                 BotLevel level = Level();
                 return plan.Setup(level, plan.Players[0].Base ? level : null);
             }
+            if (what == 20) return OfTheCoast(seed, (BotLevel)_dice.Next(4), Level(), Land());
             var wish = new MatchSetup(seed, [], Map: map.Title, Mode: what == 3 ? MatchMode.Vents : MatchMode.Bases, Sea: _dice.Next(2) == 0 ? SeaSpeed.Normal : (SeaSpeed)_dice.Next(5), MapKnown: _dice.Next(3) == 0, UnlimitedMoney: _dice.Next(4) == 0,
                 Weapons: (MassWeapons)Math.Max(0, _dice.Next(5) - 2), Landmarks: map.Starts.Length > 2 && _dice.Next(4) > 0, Weather: (WeatherChoice)_dice.Next(3), Hour: (DayChoice)_dice.Next(4), Boons: what != 3 && _dice.Next(4) > 0, Harbour: what == 4, Giants: what != 3 && (what is 8 or 9 || _dice.Next(5) > 0));
             if (what <= 1)
@@ -270,6 +281,23 @@ internal static class Hunt
             BotLevel same = Level();
             bool even = _dice.Next(2) == 0;
             return wish with { Players = [.. Enumerable.Range(0, players).Select(p => new PlayerSetup((byte)(p % sides), even ? same : Level(), Country: _dice.Next(12) == 0 ? null : Land()))] };
+        }
+
+        /// <summary>A round of a war for the coast, with a computer in the place of the player. Dice stood for the matches of the rounds before it.</summary>
+        private MatchSetup OfTheCoast(ulong seed, BotLevel start, BotLevel own, string country)
+        {
+            int[] Open(CoastWar war) => [.. Coast.Regions.Select(r => r.Number).Where(r => war.FightFor(r) != null)];
+            CoastWar war = CoastWar.Begin(seed, country, start);
+            for (int rounds = _dice.Next(14); rounds > 0; rounds--)
+            {
+                CoastWar before = CoastWar.Read(war.Write())!;
+                war.Choose(_dice.GetItems(Open(war), 1)[0]);
+                war.Finish(_dice.Next(3) > 0);
+                if (war.Over) { war = before; break; }
+            }
+            war.Choose(_dice.GetItems(Open(war), 1)[0]);
+            MatchSetup fight = war.Setup();
+            return fight with { Players = [fight.Players[0] with { Computer = own }, .. fight.Players[1..]] };
         }
 
         /// <summary>Every player who is still in gets a giant beside his base, as if his dock had just finished it. No order says so, so there is no replay of such a match.</summary>
@@ -366,15 +394,31 @@ internal static class Hunt
         private void Computers(int tick)
         {
             World world = _match.World;
-            for (; _read < _match.Log.Count; _read++) _lastOrder[_match.Log[_read].Command.Player] = _match.Log[_read].Tick;
             if (_setup.Mission != null) return;
             for (int p = 0; p < _setup.Players.Length; p++)
             {
                 if (_setup.Players[p].Computer == null || _match.Players[p].Out || _setup.Survival && p == _setup.Players.Length - 1) continue;
                 if (tick - _lastOrder[p] < IdleFor) continue;
                 if (_setup.Mode == MatchMode.Vents && _match.ArmySize(p) == 0) continue;
-                Say("Computer does nothing", $"player {p} ({_setup.Players[p].Computer}) since minute {_lastOrder[p] / Minute}, money {_match.Players[p].Money}, {_match.ArmySize(p)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == p && world.TypeOf(i).IsBuilding)} buildings, {_match.Players[p].Queue.Count} jobs");
+                Say("Computer does nothing", $"player {p} ({_setup.Players[p].Computer}) since minute {_lastOrder[p] / Minute}, money {_match.Players[p].Money}, {_match.ArmySize(p)} units, {Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Player[i] == p && world.TypeOf(i).IsBuilding)} buildings, {_match.Players[p].Queue.Count} jobs. He has {string.Join(" ", Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == p).Take(12).Select(i => world.TypeOf(i).Id))}, and waits for {string.Join(" ", _match.Players[p].Queue.Take(6).Select(j => $"{world.Types[j.Type].Id} ({j.State}, work {j.Work}, from {(world.SlotOf(j.Maker) is >= 0 and var m ? world.TypeOf(m).Id : "nobody")})"))}");
             }
+        }
+
+        /// <summary>A computer builds a line before a gun: the gun has to be there, and not on the far side of the base.</summary>
+        private void Shields(Command order)
+        {
+            World world = _match.World;
+            Map map = world.Map;
+            if (_match.BuilderOf(order.Player)?.IsShield(order.Cell, order.CellEnd) != true) return;
+            int home = Enumerable.Range(0, world.Count).Where(i => Has(i) && world.TypeOf(i).Role == Role.Command).Select(world.CellOf).OrderBy(c => world.Map.Between(c, world.Map.Home(world.StartOf(order.Player), Mover.Land))).FirstOrDefault(-1);
+            if (home < 0) return;
+            int middle = (order.Cell / map.Width + order.CellEnd / map.Width) / 2 * map.Width + (order.Cell % map.Width + order.CellEnd % map.Width) / 2;
+            int[] guns = [.. Enumerable.Range(0, world.Count).Where(i => Has(i) && world.TypeOf(i).IsBuilding && world.TypeOf(i).Damage > 0).Select(world.CellOf).Where(g => map.Between(g, middle) < 50_000L * 50_000)];
+            string who = $"of player {order.Player} at {middle % map.Width},{middle / map.Width}";
+            if (guns.Length == 0) Say("A wall without a gun", who);
+            else if (guns.All(g => map.Between(g, home) > map.Between(middle, home))) Say("A wall between its gun and the base", who);
+
+            bool Has(int i) => world.Alive[i] && world.Player[i] == order.Player;
         }
 
         // ---- Orders without sense ----
