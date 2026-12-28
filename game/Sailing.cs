@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// How ships lie in the water: a bow wave and arms of foam that fit each hull, and how it rocks. A small boat dances and lifts its bow
-/// when it hurries, a battery of guns rolls slowly, leans out of its turns and heels over when it fires.
+/// when it hurries and lies down into its turns, a battery of guns rolls slowly, leans out of them and heels over when it fires.
 /// All of it is for the eye: the rules know nothing of it. What stays behind on the water is in Trails.cs.
 /// </summary>
 public sealed partial class Sailing : Node3D
@@ -17,6 +17,7 @@ public sealed partial class Sailing : Node3D
     private readonly Dictionary<string, Hull> _hulls = [];
     private readonly float[] _pace = new float[Snapshot.Capacity], _turn = new float[Snapshot.Capacity];
     private readonly Vector2[] _tilt = new Vector2[Snapshot.Capacity], _push = new Vector2[Snapshot.Capacity]; // over the bow and to the side: how far, and how fast
+    private readonly float[] _eased = new float[Snapshot.Capacity]; // its pace a moment ago: when it starts the bow comes up, and when it stops it goes down
     private float _delta;
     private double _clock;
 
@@ -69,10 +70,11 @@ public sealed partial class Sailing : Node3D
     public Basis Rock(int unit, UnitType type, float went, float turned, bool isNew)
     {
         float size = Math.Clamp(HullOf(type).Long / 22, 0.4f, 1.5f), now = (float)_clock, own = unit * 1.7f;
-        if (isNew) (_pace[unit], _turn[unit], _tilt[unit], _push[unit]) = (0, 0, Vector2.Zero, Vector2.Zero);
+        if (isNew) (_pace[unit], _turn[unit], _tilt[unit], _push[unit], _eased[unit]) = (0, 0, Vector2.Zero, Vector2.Zero, 0);
         float slow = 1 - Mathf.Exp(-2.2f * _delta / size);
         _pace[unit] = Mathf.Lerp(_pace[unit], Math.Clamp(went * 1000 / Math.Max(1, type.Speed), 0, 1), slow);
         _turn[unit] = Mathf.Lerp(_turn[unit], turned, slow);
+        _eased[unit] = Mathf.Lerp(_eased[unit], _pace[unit], slow * 0.45f);
         // A spring brings it back upright, and it swings a little too far.
         (Vector2 tilt, Vector2 push) = (_tilt[unit], _push[unit]);
         for (float left = Math.Min(_delta, 0.2f); left > 0; left -= 0.02f)
@@ -82,9 +84,13 @@ public sealed partial class Sailing : Node3D
             tilt += push * step;
         }
         (_tilt[unit], _push[unit]) = (tilt, push);
-        float pitch = 0.017f / size * Mathf.Sin(now * 1.15f / Mathf.Sqrt(size) + own) - 0.045f * _pace[unit] * Math.Max(0, 1.05f - size) + tilt.X;
-        float roll = 0.030f / Mathf.Sqrt(size) * Mathf.Sin(now * 0.92f / Mathf.Sqrt(size) + own * 1.3f) + Math.Clamp(_turn[unit] * 1.5f, -0.10f, 0.10f) + tilt.Y;
-        return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -0.16f, 0.16f), 0, Math.Clamp(roll, -0.24f, 0.24f)));
+        bool weighs = UnitModels.Weighs;
+        float light = Math.Max(0, 1.05f - size), starts = weighs ? _pace[unit] - _eased[unit] : 0;
+        float pitch = 0.017f / size * Mathf.Sin(now * 1.15f / Mathf.Sqrt(size) + own) - (weighs ? 0.085f : 0.045f) * _pace[unit] * light - starts * 0.10f / Mathf.Sqrt(size) + tilt.X;
+        // A light, quick boat lies down into a curve. A large ship leans out of it, slowly and far.
+        float curve = !weighs ? Math.Clamp(_turn[unit] * 1.5f, -0.10f, 0.10f) : size < 0.75f ? -Math.Clamp(_turn[unit] * 4.5f, -0.21f, 0.21f) : Math.Clamp(_turn[unit] * 3.6f, -0.14f, 0.14f);
+        float roll = 0.030f / Mathf.Sqrt(size) * Mathf.Sin(now * 0.92f / Mathf.Sqrt(size) + own * 1.3f) + curve + tilt.Y;
+        return Basis.FromEuler(new Vector3(Math.Clamp(pitch, -0.19f, 0.19f), 0, Math.Clamp(roll, -0.28f, 0.28f)));
     }
 
     /// <summary>The water that it moves. Nothing when it lies still.</summary>
