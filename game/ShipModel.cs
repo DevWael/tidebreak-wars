@@ -2,12 +2,17 @@ using Godot;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The ghost ship: tools/blender/models/wrecks.py makes it, at a quarter of its size.</summary>
+/// <summary>The ghost ship. tools/blender/models/wrecks.py makes it at a quarter of its size, with the bow along +z and its keel at 0.</summary>
 public static class ShipModel
 {
+    private const float Larger = 4, Finer = 330;
+
     public static void Put(Node3D under)
     {
-        under.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(20, 11, 112) }, Position = new Vector3(0, 5.5f, 0) });
-        under.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(16, 18, 10) }, Position = new Vector3(0, 20, -40) });
+        Mesh[] levels = UnitModels.LoadLevels("res://assets/scenery/ghost-ship.glb");
+        ShaderMaterial paint = Scenery.Paint("ghost-ship");
+        paint.SetShaderParameter("glow", 3f);
+        foreach ((Mesh mesh, float from, float to) in ((Mesh, float, float)[])[(levels[1], 0, Finer), (levels[2], Finer, 0)])
+            under.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint, Scale = Vector3.One * Larger, VisibilityRangeBegin = from, VisibilityRangeEnd = to });
     }
 }

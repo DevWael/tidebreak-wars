@@ -52,17 +52,17 @@ public sealed partial class WildView
         // Nobody is on the bridge, but there is light.
         float flickers = Luck((int)(now * 9), 0.37f) < 0.12f ? 0.25f : 1, glows = (gone ? 0.35f : 1) * flickers * comes;
         look.Bridge.LightEnergy = 4.5f * glows;
-        _puffs.Put(WildPuffs.Kind.Light, Of(0, 25, -35), 13, _ghost * 0.55f * glows, 0, 0);
-        if (since < sails + 6 && now % 2.4f < 0.5f) _puffs.Put(WildPuffs.Kind.Light, Of(0, 34, -38), 7, new Color(1.7f, 0.12f, 0.06f) * comes, 0, 0);
+        _puffs.Put(WildPuffs.Kind.Light, Of(-2, 26, -30), 11, _ghost * 0.55f * glows, 0, 0);
+        if (since < sails + 6 && now % 2.4f < 0.5f) _puffs.Put(WildPuffs.Kind.Light, Of(0.7f, 34, -36.6f), 6, new Color(1.7f, 0.12f, 0.06f) * comes, 0, 0);
         // Fog goes with it, and lies thick before it shows itself.
-        float fog = comes * Mathf.SmoothStep(sails + 25, sails - 6, since), thick = 0.34f + 0.46f * Mathf.SmoothStep(16, -14, since);
+        float fog = comes * Mathf.SmoothStep(sails + 25, sails - 6, since), thick = 0.17f + 0.38f * Mathf.SmoothStep(22, -14, since);
         for (int n = 0, all = Some(210); n < all && fog > 0.01f; n++)
         {
             float life = 13 + 6 * Chance(n, 20), age = (now / life + Chance(n, 61)) % 1, side = (Chance(n, 35) - 0.5f) * 2, along = Chance(n, 83) * 170 - 95 - 26 * age;
-            Vector3 at = middle + look.Ahead * along + new Vector3(look.Ahead.Z, 0, -look.Ahead.X) * side * (18 + 30 * Math.Abs(side)) * (0.8f + 0.5f * age);
-            at.Y = level + 2 + 9 * Chance(n, 47) * (0.5f + age);
+            Vector3 at = middle + look.Ahead * along + new Vector3(look.Ahead.Z, 0, -look.Ahead.X) * side * (22 + 34 * Math.Abs(side)) * (0.8f + 0.5f * age);
+            at.Y = level + 1 + 6 * Chance(n, 47) * (0.4f + age);
             Color grey = new Color(0.66f, 0.72f, 0.71f).Lerp(_ghost * 0.75f, 0.16f + 0.12f * Chance(n, 10));
-            _ash.Cloud(at, 7 + 11 * age, grey with { A = thick * fog * Mathf.SmoothStep(0, 0.2f, age) * Mathf.SmoothStep(1, 0.5f, age) }, Chance(n, 40), n + now * 0.05f, 0, 0.28f);
+            _ash.Cloud(at, 9 + 15 * age, grey with { A = thick * fog * Mathf.SmoothStep(0, 0.2f, age) * Mathf.SmoothStep(1, 0.5f, age) }, Chance(n, 40), n + now * 0.05f, 0, 0.06f);
         }
         float speed = since < 0 ? 0.35f : 1 - up;
         // The water that the bow throws aside, and later the sand and the stones.
@@ -110,7 +110,7 @@ public sealed partial class WildView
         for (int n = 0, all = Some(26); n < all; n++)
         {
             float age = (now / 9 + Chance(n, 70)) % 1;
-            Vector3 at = Of(0, 27, -44) + new Vector3(16 * age * age, 17 * age, 7 * age * age);
+            Vector3 at = Of(0, 26, -51.5f) + new Vector3(16 * age * age, 17 * age, 7 * age * age);
             _ash.Cloud(at, 1.6f + 5.5f * age, new Color(0.16f, 0.17f, 0.16f, 0.55f * comes * Mathf.SmoothStep(0, 0.1f, age) * Mathf.SmoothStep(1, 0.3f, age)), Chance(n, 40), n, 0, 0.6f);
         }
         Tumble(look, struck);
@@ -154,7 +154,7 @@ public sealed partial class WildView
 
     private ShipLook MakeShip(Seen seen)
     {
-        var look = new ShipLook { Body = new Node3D(), Bridge = new OmniLight3D { Position = new Vector3(0, 27, -30), OmniRange = 46, OmniAttenuation = 1.2f, LightColor = _ghost, LightEnergy = 0 } };
+        var look = new ShipLook { Body = new Node3D(), Bridge = new OmniLight3D { Position = new Vector3(-2, 27, -24), OmniRange = 46, OmniAttenuation = 1.2f, LightColor = _ghost, LightEnergy = 0 } };
         AddChild(look.Body);
         ShipModel.Put(look.Body);
         look.Body.AddChild(look.Bridge);
