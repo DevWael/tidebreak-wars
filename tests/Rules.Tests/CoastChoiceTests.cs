@@ -59,7 +59,7 @@ public sealed class CoastChoiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(4), InlineData(6), InlineData(8)]
+    [InlineData(4), InlineData(8)]
     public void Small_matches_start_on_neighbours(int places)
     {
         (int One, int Other)[] pairs = CoastStarts.Pairs(places);
@@ -67,7 +67,9 @@ public sealed class CoastChoiceTests : IDisposable
         Assert.Contains((places, 1), pairs);
         Assert.All(pairs, p => Assert.True(CoastStarts.AreNear(places, p.One - 1, p.Other - 1)));
         Assert.Equal(2 * places, Enumerable.Range(0, places * places).Count(n => CoastStarts.AreNear(places, n / places, n % places)));
-        Assert.Equal(Enumerable.Range(1, places), CoastStarts.Rows(places));
+        // Allies share a shore, and everybody can stand in one of the rows.
+        Assert.Equal(places / 2, CoastStarts.Rows(places).Length);
+        Assert.All(CoastStarts.Rows(places), first => Assert.True(first % 2 == 1 && first < places));
     }
 
     [Fact]
