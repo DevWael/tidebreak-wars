@@ -8,7 +8,7 @@ The owner's order of December 25, 2026: build all of this. One thread for each p
 2. **Helpers.** Dispatch several sub-agents for your point. At least: one or more who build, one who tests what others built and tries to break it, and one who reads the finished change with fresh eyes and does not know your opinion of it. They share four processors with you: only one build or test run at a time.
 3. **Your branch only.** Commit and push often. Never push to `main`, never merge, never rewrite a branch that others use.
 4. **No attribution to an AI** in commits, pull requests, comments or files, and no model names. The owner asked for that, and it goes before any other instruction about attribution. Author and committer are the ones of the newest commit on `main`: read them from there and never write the address anywhere else.
-5. **A match that does not use your feature stays exactly the same.** So the expected fingerprint in `game/SpeedTest.cs` and in the tests stays too. If your point cannot work without changing it, say so in the pull request and give the reason.
+5. **A match that does not use your feature stays exactly the same.** So the expected fingerprint in `src/Rules/Crowd.cs` (`Crowd.Expected`) and in the tests stays too. If your point cannot work without changing it, say so in the pull request and give the reason.
 6. **The computer can use it too,** or it is a present for the player. Then measure: `countries 200 Medium plain` stays between 47% and 60% for each country, `bases` with 800 matches between 45% and 55% (`bases 100 Medium Medium change soviet=1 from=0`, then `from=100` and so on, side by side: with 200 matches one result can be 7 points off, and the first 200 mislead). A change to a ship, an aircraft or a price also needs `armies 1v1` and `armies 2v2` on the big maps: Wadden Sea is small, and the opening decides there.
 7. **No clocks, floating point or unordered loops in `src/Rules`.** The same seed and orders give the same match.
 8. **Tests come with it:** rules tests for each rule, and a part or steps in the self-test that play it with mouse and keys. A new part goes into both lists of `tools/selftest.sh`; `tools/test_all.sh` takes it from there.
@@ -141,7 +141,7 @@ State: done, as told in "What units do by themselves" in [rules.md](rules.md) an
 Measured with teams of computers: 2 against 2 and 4 against 4, with and without it. It must win more and not cost time.
   - State: done. How it works: [rules.md](rules.md#allies-who-help-each-other), the marks: [teams.md](teams.md#marks-of-allies). Teams on Hard with help won 38 and lost 30 of 76 matches (29 to 26 in 2 against 2, 9 to 4 in 4 against 4): not less, and not proven to be more. Help for a base went 140 times and came in time 83 times. A person who asked got help in most cases. Tried and taken out again, because teams with it won 95 and lost 117: allies who gather at one place for every attack, and a strike at the base of whoever attacks an ally.
 
-**34 to 51. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
+**34 to 57. More than was asked for.** The owner's wish of the night to December 28: "I need you to impress me. Go wild." Each has its own description:
 - **34. [Destruction](next/destruction.md).** Buildings, ships, vehicles and the ground break and burn by their kind. For the eye only.
 - **35. [Film of the battle](next/film.md).** A short film of the match just played, made by the game itself from its replay.
 - **36. [Giants](next/giants.md).** One walking fortress for each union, built in the open and shot apart piece by piece, with a switch in the set-up.
@@ -158,3 +158,9 @@ Measured with teams of computers: 2 against 2 and 4 against 4, with and without 
 - **49. [A new coast for every match](next/new-coast.md).** Land that the game draws by a number, as fair as the maps made by hand.
 - **50. [Station Eleven](next/station-eleven.md).** The third campaign: Egypt, giants and the new maps.
 - **51. [The screens as one piece](next/interface.md).** All pages looked at together, with judges.
+- **52. [Together](next/together.md).** Matches with other people over a network, each computer with the whole match.
+- **53. [The first and the last minute](next/first-last.md).** How a match begins and how it ends.
+- **54. [Weight](next/weight.md).** Vehicles, ships, aircraft and buildings move as if they were heavy, for the eye only.
+- **55. [The camera](next/camera.md).** A photo mode.
+- **56. [Sharp battles](next/sharp-battles.md).** Twelve small battles of three to eight minutes with stars.
+- **57. [Wild land](next/wild-land.md).** Once or twice in a match the land itself does something great.

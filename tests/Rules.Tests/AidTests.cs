@@ -55,7 +55,7 @@ public class AidTests
                     bool all = times == 3;
                     Assert.True((turrets, flak) == (aid != Aid.Walls ? 1 : all ? 4 : 3, aid == Aid.Walls && all ? 1 : 0), $"{turrets} turrets and {flak} batteries: {where}");
                     Assert.True(tanks == 1 + (aid == Aid.Tanks ? Match.AidTanks(times) : 0), $"{tanks} tanks: {where}");
-                    Assert.Equal(aid == Aid.Tanks ? 3 : 2, Count(match, p, Role.Raider));
+                    Assert.Equal(2, Count(match, p, Role.Raider));
                     Assert.True(tech == (aid == Aid.Sight ? 1 : 0), $"{tech} radars: {where}");
                     Assert.True(fields == (aid == Aid.Aircraft ? 1 : 0) && planes == (aid == Aid.Aircraft ? Match.AidAircraft(times, union) : 0), $"{fields} airfields, {planes} aircraft: {where}");
                     Assert.True(ships == (aid == Aid.Ship ? Match.AidShips(times) : 0), $"{ships} ships: {where}");

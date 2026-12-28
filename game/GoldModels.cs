@@ -12,7 +12,7 @@ public partial class GoldModels : Node3D
     private readonly (Vector3 Place, float Radius, int Lumps)[] _fields;
     private readonly float[] _shown;
     private readonly int[] _hidden; // of each field: how many lumps lie where the player has never looked
-    private readonly MultiMesh _lumps;
+    private readonly MultiMesh[] _lumps;
     private readonly Landscape _land;
 
     public GoldModels(GoldField[] fields, Landscape land)
@@ -22,10 +22,15 @@ public partial class GoldModels : Node3D
         _shown = new float[fields.Length];
         Array.Fill(_shown, -1);
         _hidden = new int[fields.Length];
-        int all = Math.Max(1, _fields.Sum(f => f.Lumps));
-        _lumps = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Nugget(), InstanceCount = all };
         var paint = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Metallic = 0.55f, Roughness = 0.34f, EmissionEnabled = true, Emission = new Color("6b3f00"), EmissionEnergyMultiplier = 0.55f };
-        AddChild(new MultiMeshInstance3D { Multimesh = _lumps, MaterialOverride = paint, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
+        ArrayMesh nugget = Nugget();
+        // A list for each field, so that only those in view are drawn.
+        _lumps = [.. _fields.Select(f => new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = nugget, InstanceCount = f.Lumps })];
+        for (int f = 0; f < _fields.Length; f++)
+        {
+            float reach = _fields[f].Radius + 6;
+            AddChild(new MultiMeshInstance3D { Multimesh = _lumps[f], MaterialOverride = paint, CustomAabb = new Aabb(_fields[f].Place - new Vector3(reach, 14, reach), new Vector3(2 * reach, 30, 2 * reach)) });
+        }
     }
 
     private static int LumpsOf(GoldField field) => field.Size switch { GoldSize.Small => 26, GoldSize.Large => 46, _ => 74 };
@@ -53,11 +58,13 @@ public partial class GoldModels : Node3D
     /// <summary>Whether anything of a field is drawn.</summary>
     public bool IsDrawn(int field) => _hidden[field] < _fields[field].Lumps;
 
+    /// <summary>Somebody else looks now, who may not have seen everything: see Battle.SeeAs.</summary>
+    public void LookAgain() => Array.Fill(_shown, -1);
+
     /// <param name="left">What is left in each field as far as the player knows, from 0 to 1.</param>
     /// <param name="known">Whether the player has seen a place. Gold shines, so it would show through the clouds.</param>
     public void Show(ReadOnlySpan<float> left, Func<Vector3, bool> known)
     {
-        int first = 0;
         for (int f = 0; f < _fields.Length; f++)
         {
             (Vector3 middle, float radius, int lumps) = _fields[f];
@@ -73,15 +80,14 @@ public partial class GoldModels : Node3D
                     if (!known(new Vector3(x, 0, z)))
                     {
                         _hidden[f]++;
-                        _lumps.SetInstanceTransform(first + n, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(x, middle.Y - 50, z)));
+                        _lumps[f].SetInstanceTransform(n, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(x, middle.Y - 50, z)));
                         continue;
                     }
                     var stand = new Basis(new Vector3(Mathf.Sin(n * 4.1f), 0, Mathf.Cos(n * 4.1f)).Normalized(), 0.32f) * new Basis(Vector3.Up, n * 2.1f);
-                    _lumps.SetInstanceTransform(first + n, new Transform3D(stand.Scaled(Vector3.One * Math.Max(0.001f, size * (0.55f + 0.45f * whole))), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.7f, z)));
-                    _lumps.SetInstanceColor(first + n, new Color("ffc53a").Lerp(new Color("d98a14"), n * 5 % 7 / 7f));
+                    _lumps[f].SetInstanceTransform(n, new Transform3D(stand.Scaled(Vector3.One * Math.Max(0.001f, size * (0.55f + 0.45f * whole))), new Vector3(x, _land.HeightAt(x, z) - (1 - whole) * size * 1.7f, z)));
+                    _lumps[f].SetInstanceColor(n, new Color("ffc53a").Lerp(new Color("d98a14"), n * 5 % 7 / 7f));
                 }
             }
-            first += lumps;
         }
     }
 

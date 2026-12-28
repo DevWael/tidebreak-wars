@@ -53,10 +53,29 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 4 | A tank in a jam stands on a ledge of a cliff and never gets away | Friends pushed it corner to corner between two cliffs, where no way leads | 1000 |
 | 5 | A new unit stands in front of its factory and does not go where it was sent | Its way was just being looked for when somebody finished a building, and it was told to step aside | 105 with `kind=giants` |
 | 6 | Two units of the same player push each other for minutes and block the way | They pushed with exactly the same force. After 30 seconds friends do not hold a stuck unit up any more | 10505 |
-| 7 | A warship drives against a rock for minutes instead of around it | It cut the corner of its way over ground that is dry at low water. A ship that gets nowhere now looks at the sea of this moment before it cuts a corner | 452 with `kind=giants` |
+| 7 | A warship drives against a rock for minutes instead of around it | It cut the corner of its way over ground that is dry at low water. A ship that gets nowhere now looks at the sea of this moment before it cuts | 452 with `kind=giants` |
 | 8 | **After a bridge has fallen, new units stay inside their factory and follow no order, to the end of the match** | The map was measured anew with the buildings on it, so the inside of each factory was an island. It is measured without buildings now, as at the start | 454 with `kind=giants` |
+| 9 | A truck stands in its own wall and stays there | As nr. 1, with a wall: the free cell beside it was near enough to call itself there | 452 with `kind=giants` |
+| 10 | After a match of teams (2v2, 1v2) the result has the name and flag of one country above the numbers of the whole team | The table was made for two players | the pictures of a 1v2 |
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
+
+## Lost in the middle of a call
+
+"Handle is not initialized", `FATAL: Condition "gchandle.is_released()"`, or the program just ends: C# gives the engine only the address of a picture or a mesh. When no line after the call uses it, the clean-up of C# may take it while the engine is still at work. It needs a clean-up in exactly that moment, so it is rare, and it can happen to a player.
+
+`-- --selftest --only=cleanup --seconds=120` lets the clean-up run all the time while pages and matches come and go. The build with `-p:Optimize=true` is the hard one, and it is what players get.
+
+**The remedy is a step of the build.** After the compiler, `src/Holder` goes through the finished `TidebreakWars.dll` and puts a hold behind every call of the engine, about 17,500 of them. It holds pictures, materials, lists, `Variant` and `Callable` until the call has ended. Nodes are left out: the library of the engine holds their wrappers for as long as they live. Nobody has to think of it while writing.
+
+| The part `cleanup`, optimised build | Before | Now |
+| --- | --- | --- |
+| The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
+| Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
+
+The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step, but no exported game was tried.
+
+**The end of the program.** Five times in about 200 runs on December 28, 2026, before this step, the program died while it closed, after `SELFTEST PASS`, so nobody noticed. Since the step it did not happen in 27 watched endings; that is too few to say that it is gone. `tools/selftest.sh` fails now when the program dies at any time.
 
 ## What is not a fault
 
@@ -64,8 +83,12 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 - **Ships lie on the sand** for a whole low water. The computers' fleets are pushed there by their own ships in narrow harbours.
 - **Two Easy computers** against each other can take longer than an hour: an Easy army stays small, however much money it has.
 
+- **A computer's short wall with a gate in the middle of its base** is meant: it stands before a gun, on the side from which enemies come.
+- **The tip "The sea comes back" at high water** in the pictures of `--diary`: the tip stays for some real seconds, and the diary jumps ahead in the match.
+
 ## Open
 
 - **Cold Post is easier on Admiral** since the hunt: 8 of 11 pilots with skills from 81 to 100 win, and 4 of 11 before. The ice patrol is the one of Hard, and there is one hornet squad less in each of the last waves. Its test asks three pilots there, and two have to win. On Hard 6 of 11 win.
 - **The Mount and Nine Arms on Admiral** are won by the best pilot and lost by those with skill 90 and 80.
 - **Matches with unlimited money** often have no winner after an hour: computers of the same level keep each other in balance.
+- **Six computers with unlimited money** make 2,600 to 3,300 units and things in half an hour. The half minute with the most work then took 44 to 60 ms a tick beside other work on four processors; a tick has 50. It was not measured alone yet.

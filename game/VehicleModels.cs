@@ -18,21 +18,22 @@ public partial class VehicleModels : Node3D
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600));
         _floes = Group(Floe(), new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.30f, Metallic = 0.05f }, false);
         _lines = Group(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 5, Rings = 1, CapTop = false, CapBottom = false }, new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, VertexColorIsSrgb = true, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, RenderPriority = 3 }, false);
-        int pines = land.Things.Count(t => t.Name.StartsWith("pine") || t.Name == "larch"), palms = land.Things.Count(t => t.Name == "palm"), shrubs = land.Things.Count(t => t.Name == "shrub");
-        string tree = pines > palms ? land.Things.Any(t => t.Name == "larch") ? "larch" : "pine" : palms > 0 ? "palm" : shrubs > 0 ? "shrub" : "pine";
+        // The plant that grows most here, in the shape and size in which it stands around: a bush is only taken where there is no tree.
+        string tree = Flora.Commonest(land);
+        bool low = Flora.IsLow(tree);
         string[] names = [tree, "boulder", "tank-wreck"];
-        float[] wanted = [tree == "shrub" ? 5 : 8.5f, 6.5f, 8.5f];
+        float[] wanted = [low ? 5 : 8.5f, 6.5f, 8.5f];
         (_props, _sizes, _nextProp) = (new MultiMesh[names.Length], new float[names.Length], new int[names.Length]);
         for (int n = 0; n < names.Length; n++)
         {
-            Mesh mesh = UnitModels.LoadLevels($"res://assets/scenery/{Scenery.Shape(names[n])}.glb")[n == 0 ? 3 : 2];
+            Mesh mesh = n == 0 ? PlantShapes.Of(tree).Mesh(0, 1) : UnitModels.LoadLevels($"res://assets/scenery/{names[n]}.glb")[2];
             _sizes[n] = wanted[n] / mesh.GetAabb().GetLongestAxisSize();
-            _props[n] = Group(mesh, Scenery.Paint(names[n]), true);
+            _props[n] = Group(mesh, n == 0 ? Scenery.LonePaint() : Scenery.Paint(names[n]), true, n == 0);
         }
 
-        MultiMesh Group(Mesh mesh, Material paint, bool shadow)
+        MultiMesh Group(Mesh mesh, Material paint, bool shadow, bool plant = false)
         {
-            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = 8 };
+            var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = plant, Mesh = mesh, InstanceCount = 8 };
             AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = field });
             return group;
         }
@@ -103,7 +104,8 @@ public partial class VehicleModels : Node3D
         int which = wet ? look % 2 + 1 : look % 3 == 0 ? 1 : 0;
         Crowds.MakeRoom(_props[which], _nextProp[which]);
         _props[which].SetInstanceTransform(_nextProp[which], new Transform3D(new Basis(Vector3.Up, heading) * Basis.FromScale(Vector3.One * _sizes[which]), place + Vector3.Down * 0.15f));
-        _props[which].SetInstanceColor(_nextProp[which]++, new Color(1, 0, 0));
+        if (which == 0) _props[0].SetInstanceCustomData(_nextProp[0], new Color(1, 0, 0.5f, 0)); // the tone of a plant: see plant.gdshader
+        _props[which].SetInstanceColor(_nextProp[which]++, which == 0 ? Colors.White : new Color(1, 0, 0));
     }
 
     public void End()

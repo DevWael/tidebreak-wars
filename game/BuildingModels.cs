@@ -64,10 +64,8 @@ public partial class BuildingModels : Node3D
 
     private readonly Dictionary<string, int> _models = Models.Select((m, n) => (m.File, n)).ToDictionary(m => m.File, m => m.n);
     private readonly Mesh[][] _meshes = new Mesh[Models.Length][];
-    private readonly MultiMesh[] _groups = new MultiMesh[Models.Length * Levels], _shadows = new MultiMesh[Models.Length];
-    private readonly int[] _next = new int[Models.Length * Levels], _nextShadow = new int[Models.Length];
-    private readonly MultiMesh _legs, _decks, _floats;
-    private int _nextLeg, _nextDeck, _nextFloat;
+    private readonly Throng?[] _groups = new Throng?[Models.Length * Levels], _shadows = new Throng?[Models.Length];
+    private readonly Throng _legs, _decks, _floats;
     private readonly MeshInstance3D _ghost, _ghostBeside, _ghostDeck;
     private readonly ShaderMaterial _ghostPaint = new() { Shader = GD.Load<Shader>("res://ghost.gdshader"), RenderPriority = 2 };
     private readonly Transform3D[] _pose = new Transform3D[Snapshot.Capacity];
@@ -78,53 +76,53 @@ public partial class BuildingModels : Node3D
     private readonly float[] _turret = new float[Snapshot.Capacity], _door = new float[Snapshot.Capacity], _shotWay = new float[Snapshot.Capacity];
     private readonly double[] _fired = [.. Enumerable.Repeat(-10.0, Snapshot.Capacity)];
     private Vector3 _eye;
-    private Godot.Collections.Array<Plane> _edges = [];
+    private readonly Edges _edges = new();
     private float _points, _delta;
     private double _clock;
 
     private readonly Landscape? _land;
-    private readonly bool _wide; // on the coast of the conquest, which is larger than the usual field
+    private readonly bool _wide;
 
-    public BuildingModels(int capacity = 200, Landscape? land = null, string[]? only = null)
+    /// <param name="only">The models that are needed at once: see UnitModels.</param>
+    public BuildingModels(Landscape? land = null, ICollection<string>? only = null, bool wide = false)
     {
-        (_land, _wide) = (land, only != null);
-        for (int m = 0; m < Models.Length; m++)
-        {
-            Model model = Models[m];
-            if (only?.Contains(model.File) == false) continue;
-            _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
-            var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
-            paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
-            paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
-            paint.SetShaderParameter("moves", model.Moves);
-            paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
-            paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
-            paint.SetShaderParameter("ring", model.Ring);
-            paint.SetShaderParameter("axle", model.Axle);
-            paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
-            paint.SetShaderParameter("recoil", model.Recoil);
-            _paints[m] = paint;
-            for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, capacity, GeometryInstance3D.ShadowCastingSetting.Off);
-            _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, capacity, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-        }
+        (_land, _wide) = (land, wide);
         var steel = new ShaderMaterial { Shader = GD.Load<Shader>("res://legs.gdshader") };
-        _legs = Add(new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.55f, Height = 1, RadialSegments = 8, Rings = 0 }, steel, capacity * 12, GeometryInstance3D.ShadowCastingSetting.On);
-        _decks = Add(new BoxMesh { Size = Vector3.One }, steel, capacity, GeometryInstance3D.ShadowCastingSetting.On);
-        _floats = Add(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 12, Rings = 0 }, steel, capacity * 3, GeometryInstance3D.ShadowCastingSetting.On);
+        _legs = Add(new CylinderMesh { TopRadius = 0.45f, BottomRadius = 0.55f, Height = 1, RadialSegments = 8, Rings = 0 }, steel, GeometryInstance3D.ShadowCastingSetting.On);
+        _decks = Add(new BoxMesh { Size = Vector3.One }, steel, GeometryInstance3D.ShadowCastingSetting.On);
+        _floats = Add(new CylinderMesh { TopRadius = 1, BottomRadius = 1, Height = 1, RadialSegments = 12, Rings = 0 }, steel, GeometryInstance3D.ShadowCastingSetting.On);
         AddChild(_ghost = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostBeside = new MeshInstance3D { MaterialOverride = _ghostPaint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         AddChild(_ghostDeck = new MeshInstance3D { MaterialOverride = _ghostPaint, Mesh = new BoxMesh { Size = Vector3.One }, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        if (only != null) for (int m = 0; m < Models.Length; m++) if (only.Contains(Models[m].File) || Models.Any(o => o.Beside == Models[m].File && only.Contains(o.File))) Load(m);
+    }
+
+    /// <summary>The shapes and the paint of a model, and its place in the drawing.</summary>
+    private void Load(int m)
+    {
+        if (_paints[m] != null) return;
+        Model model = Models[m];
+        _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
+        var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
+        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
+        paint.SetShaderParameter("moves", model.Moves);
+        paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
+        paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
+        paint.SetShaderParameter("ring", model.Ring);
+        paint.SetShaderParameter("axle", model.Axle);
+        paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
+        paint.SetShaderParameter("recoil", model.Recoil);
+        _paints[m] = paint;
+        for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
+        _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
     }
 
     /// <summary>All files that it needs.</summary>
     public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/buildings/{m.File}.glb", $"res://assets/buildings/{m.File}_colour.webp", $"res://assets/buildings/{m.File}_detail.webp"]);
 
-    private MultiMesh Add(Mesh mesh, Material paint, int capacity, GeometryInstance3D.ShadowCastingSetting shadow)
-    {
-        var group = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = mesh, InstanceCount = capacity, VisibleInstanceCount = 0 };
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, CastShadow = shadow, CustomAabb = Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)) });
-        return group;
-    }
+    private Throng Add(Mesh mesh, Material paint, GeometryInstance3D.ShadowCastingSetting shadow) =>
+        Throng.Under(this, mesh, paint, Landscape.Field(_land, new Vector3(-50, -20, -50), _wide ? new Vector3(900, 200, 700) : new Vector3(600, 120, 600)), shadow);
 
     /// <summary>Whether a type of building has a model here.</summary>
     public bool Has(UnitType type) => _models.ContainsKey(type.Model);
@@ -142,12 +140,10 @@ public partial class BuildingModels : Node3D
     /// <param name="seen">Below 1 the models are as coarse as if they were so much smaller on the screen.</param>
     public void Begin(Camera3D camera, float delta, float seen = 1)
     {
-        Array.Clear(_next);
-        Array.Clear(_nextShadow);
-        _nextLeg = _nextDeck = _nextFloat = 0;
-        _edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
+        foreach (Throng? group in (Throng?[])[.. _groups, .. _shadows, _legs, _decks, _floats]) group?.Begin();
+        _edges.Look(camera);
         _eye = camera.GlobalPosition;
-        _points = camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
+        _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
         _delta = delta;
         _clock += delta;
     }
@@ -180,7 +176,7 @@ public partial class BuildingModels : Node3D
         var where = new Transform3D(shape, place + turn * model.Shift);
         _pose[slot] = where;
         _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (asleep ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
-        foreach (Plane edge in _edges) if (edge.DistanceTo(place) > model.Long + 6) return;
+        if (!_edges.See(place, model.Long + 6)) return;
         float size = model.Long * _points / (place - _eye).Length();
         int level = 0;
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
@@ -192,24 +188,26 @@ public partial class BuildingModels : Node3D
         Color colour = Paint.Of(team, player);
         if (!InPieces.Contains(slot))
         {
-            Crowds.Put(_groups[m * Levels + level], _next[m * Levels + level]++, where, colour, pose);
-            Crowds.Put(_shadows[m], _nextShadow[m]++, where, colour, pose);
+            Load(m);
+            _groups[m * Levels + level]!.Put(where, colour, pose);
+            _shadows[m]!.Put(where, colour, pose);
         }
         if (model.Beside is { } beside && _models[beside] is var b)
         {
-            Crowds.Put(_groups[b * Levels + level], _next[b * Levels + level]++, where, colour, pose);
-            Crowds.Put(_shadows[b], _nextShadow[b]++, where, colour, pose);
+            Load(b);
+            _groups[b * Levels + level]!.Put(where, colour, pose);
+            _shadows[b]!.Put(where, colour, pose);
         }
         if (left > 0 || !(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         // On a slope it stands on a foundation that goes down into the ground.
         float thick = legs || floats ? 0.5f : footing + 0.6f;
-        Crowds.Put(_decks, _nextDeck++, new Transform3D(turn * Basis.FromScale(new Vector3(wide, thick, deep)), place + Vector3.Down * (thick / 2 - (legs || floats ? 0 : 0.05f))), colour, default);
+        _decks.Put(new Transform3D(turn * Basis.FromScale(new Vector3(wide, thick, deep)), place + Vector3.Down * (thick / 2 - (legs || floats ? 0 : 0.05f))), colour, default);
         if (!legs && !floats) return;
         if (floats)
         {
             for (int n = -1; n <= 1; n++)
-                Crowds.Put(_floats, _nextFloat++, new Transform3D(turn * new Basis(Vector3.Right, Mathf.Pi / 2) * Basis.FromScale(new Vector3(1.1f, deep * 0.96f, 1.1f)), place + turn * new Vector3(n * wide * 0.36f, -1.1f, 0)), colour, default);
+                _floats.Put(new Transform3D(turn * new Basis(Vector3.Right, Mathf.Pi / 2) * Basis.FromScale(new Vector3(1.1f, deep * 0.96f, 1.1f)), place + turn * new Vector3(n * wide * 0.36f, -1.1f, 0)), colour, default);
             return;
         }
         float down = ground - 1, height = place.Y - 0.4f - down;
@@ -219,21 +217,28 @@ public partial class BuildingModels : Node3D
             {
                 if (x > 0 && x < across - 1 && z > 0 && z < along - 1) continue; // nobody sees those in the middle
                 Vector3 foot = new((x / (across - 1f) - 0.5f) * (wide - 1.4f), 0, (z / (along - 1f) - 0.5f) * (deep - 1.4f));
-                Crowds.Put(_legs, _nextLeg++, new Transform3D(Basis.FromScale(new Vector3(1, height, 1)), new Vector3(place.X, down + height / 2, place.Z) + turn * foot), colour, default);
+                _legs.Put(new Transform3D(Basis.FromScale(new Vector3(1, height, 1)), new Vector3(place.X, down + height / 2, place.Z) + turn * foot), colour, default);
             }
     }
 
     public void End()
     {
-        for (int n = 0; n < _groups.Length; n++) if (_groups[n] is { } group) group.VisibleInstanceCount = _next[n]; // some may be left out: see the constructor
-        for (int n = 0; n < _shadows.Length; n++) if (_shadows[n] is { } shadow) shadow.VisibleInstanceCount = _nextShadow[n];
-        (_legs.VisibleInstanceCount, _decks.VisibleInstanceCount, _floats.VisibleInstanceCount) = (_nextLeg, _nextDeck, _nextFloat);
+        foreach (Throng? group in _groups) group?.End(); // some may be left out: see the constructor
+        foreach (Throng? shadow in _shadows) shadow?.End();
+        _legs.End();
+        _decks.End();
+        _floats.End();
     }
 
     // ---- For Breakage ----
 
     /// <summary>The model of a type, for whoever cuts it into pieces.</summary>
-    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type) => (_meshes[_models[type.Model]], _paints[_models[type.Model]]);
+    public (Mesh[] Levels, ShaderMaterial Paint) SkinOf(UnitType type)
+    {
+        int m = _models[type.Model];
+        Load(m);
+        return (_meshes[m], _paints[m]);
+    }
 
     /// <summary>Where a building stood when it was drawn last, and what its moving parts did.</summary>
     public (Transform3D Where, Color Moves) LastOf(int slot) => (_pose[slot], _moves[slot]);
@@ -275,14 +280,14 @@ public partial class BuildingModels : Node3D
     /// <param name="colour">Dry, Floods, Deep or Refused.</param>
     public void Ghost(UnitType type, Vector3 place, bool turned, bool legs, Color colour)
     {
-        _ghost.Mesh = _meshes[_models[type.Model]][1];
+        _ghost.Mesh = SkinOf(type).Levels[1];
         var turn = new Basis(Vector3.Up, HeadingOf(turned));
         _ghost.Transform = new Transform3D(turn, place + turn * Models[_models[type.Model]].Shift);
         _ghostPaint.SetShaderParameter("tint", colour with { A = 0.75f });
         _ghost.Visible = true;
         string? beside = Models[_models[type.Model]].Beside;
         _ghostBeside.Visible = beside != null;
-        if (beside != null) (_ghostBeside.Mesh, _ghostBeside.Transform) = (_meshes[_models[beside]][1], _ghost.Transform);
+        if (beside != null) (_ghostBeside.Mesh, _ghostBeside.Transform) = (UnitModels.LoadLevels($"res://assets/buildings/{beside}.glb")[1], _ghost.Transform);
         _ghostDeck.Visible = legs && !type.OnWater;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;
         _ghostDeck.Transform = new Transform3D(Basis.FromScale(new Vector3(wide, 0.5f, deep)), place + Vector3.Down * 0.25f);

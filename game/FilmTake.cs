@@ -204,7 +204,7 @@ public sealed class FilmSet
     /// <summary>The sizes of the models, which only the main thread may look up. Call it before the first set is built.</summary>
     public static void Measure(Landscape land)
     {
-        foreach (string name in land.Things.Select(t => t.Name).Distinct())
+        foreach (string name in land.Things.Select(t => t.Name).Where(n => !Flora.IsPlant(n)).Distinct())
             if (!_sizes.ContainsKey(name)) _sizes[name] = name == "stone" ? Vector3.One : UnitModels.LoadLevels($"res://assets/scenery/{name}.glb")[3].GetAabb().Size;
         foreach (string file in BuildingModels.Files)
             if (!_sizes.ContainsKey(file)) _sizes[file] = UnitModels.LoadLevels(file)[3].GetAabb().Size;
@@ -222,7 +222,7 @@ public sealed class FilmSet
             for (int column = 0; column < _side; column++) _top[row * _side + column] = land.HeightAt(_corner.X + (column + 0.5f) * Cell, _corner.Y + (row + 0.5f) * Cell);
         foreach (Landscape.Thing thing in land.Things)
         {
-            Vector3 size = _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
+            Vector3 size = Flora.Of(land.Id, thing) is (string kind, float large) ? new Vector3(PlantShapes.Of(kind).Wide, PlantShapes.Of(kind).High, 0) * large : _sizes.GetValueOrDefault(thing.Name, Vector3.One) * thing.Size;
             if (size.Y > 1.2f) Stand(thing.X, thing.Z, Math.Max(size.X, size.Z) / 2, land.HeightAt(thing.X, thing.Z) - thing.Sink + size.Y);
         }
         foreach (Actor building in take.Actors.Where(a => a.IsBuilding))

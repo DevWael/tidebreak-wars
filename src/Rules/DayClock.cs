@@ -28,8 +28,13 @@ public sealed class DayClock(DayChoice choice)
     public const int DuskAt = 300 * Second, NightAt = 375 * Second, DawnAt = 645 * Second, Cycle = 720 * Second;
 
     public readonly DayChoice Choice = choice;
+    /// <summary>The tick in which a mission ended the night, or -1.</summary>
+    public int Morning { get; private set; } = -1;
+    /// <summary>How long the sun needs then.</summary>
+    public const int Rises = 40 * Second;
+    internal void Dawn(int tick) { if (Morning < 0) Morning = tick; }
 
-    public Daylight At(int tick) => Choice switch
+    public Daylight At(int tick) => Morning >= 0 && tick >= Morning ? tick - Morning < Rises ? Daylight.Dusk : Daylight.Day : Choice switch
     {
         DayChoice.Changing => (tick % Cycle) switch { < DuskAt => Daylight.Day, < NightAt => Daylight.Dusk, < DawnAt => Daylight.Night, _ => Daylight.Dusk },
         DayChoice.Dusk => Daylight.Dusk,

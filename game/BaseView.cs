@@ -13,7 +13,7 @@ public readonly record struct JobView(int Type, int Maker, JobState State, float
 /// </summary>
 public sealed class BaseView(Match match)
 {
-    private const int AskEvery = 5; // ticks between two rounds of questions about every type
+    private const int AskEvery = 5; // ticks until every type was asked again
 
     private readonly Catalogue _types = match.World.Types;
     public int Money { get; private set; }
@@ -51,7 +51,17 @@ public sealed class BaseView(Match match)
     public bool LacksCommand { get; private set; }
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
-    public int[] Offers(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).Select(t => t.Index)];
+    private UnitType[] AllOf(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index))];
+    /// <summary>How many a page has with all its upgrades: its columns go by that, also when the upgrades are gone.</summary>
+    public int Breadth(Tab tab) => AllOf(tab).Length;
+
+    /// <summary>What a page has. Its upgrades leave it together, when the last one is there: so nothing changes its place before.</summary>
+    public int[] Offers(Tab tab)
+    {
+        UnitType[] all = AllOf(tab);
+        bool done = all.All(t => t.Upgrade == null || Has(t.Index));
+        return [.. all.Where(t => t.Upgrade == null || !done).Select(t => t.Index)];
+    }
 
     /// <summary>What a type of building makes in this match.</summary>
     public int[] Makes(UnitType type) => [.. match.Offers(Battle.Player, type.Index)];
@@ -73,34 +83,35 @@ public sealed class BaseView(Match match)
             if (world.TypeOf(i).Role == Role.Command) FoldState[i] = match.CheckFoldUp(i);
             (Rally[i], Repairing[i], Offline[i], NoPower[i], Legs[i]) = (world.Rally[i], world.Repairing[i], world.Offline[i], world.NoPower[i], world.Legs[i]);
         }
-        // A new or lost building changes at once what can be made.
-        if (world.Tick - _asked < AskEvery && world.Tick >= _asked && buildings == _buildings) return;
+        // A new or lost building changes at once what can be made. Otherwise a fifth of all types is asked in each tick: together they would hold up a picture.
+        bool all = buildings != _buildings || world.Tick < _asked || world.Tick - _asked >= AskEvery;
+        if (!all && world.Tick == _asked) return;
         (_asked, _buildings) = (world.Tick, buildings);
         LacksCommand = match.LacksCommand(Battle.Player);
-        for (int type = 0; type < _types.Kinds.Count; type++)
+        for (int type = all ? 0 : world.Tick % AskEvery; type < _types.Kinds.Count; type += all ? 1 : AskEvery)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
             Lack[type] = match.WhyNot(Battle.Player, type);
             Missing[type] = match.Missing(Battle.Player, type);
-            Maker[type] = match.MakerFor(Battle.Player, type) is >= 0 and var id ? world.SlotOf(id) : -1;
+            // Most types belong to other countries: nobody has to go through the whole army twice for them.
+            Maker[type] = Lack[type] is Rules.Lack.Forbidden or Rules.Lack.NoMaker ? -1 : match.MakerFor(Battle.Player, type) is >= 0 and var id ? world.SlotOf(id) : -1;
             Ticks[type] = match.TicksFor(Battle.Player, type);
         }
     }
 
-    /// <summary>The building that is missing, by its name alone: beside a lock that says enough.</summary>
-    public string? Wanted(int type) => Lack[type] switch
+    /// <summary>The building that is missing before this can be ordered, or -1.</summary>
+    public int Wanted(int type) => Lack[type] switch
     {
-        Rules.Lack.NoMaker => _types[LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name,
-        Rules.Lack.NeedsBuilding => _types[Missing[type]].Name,
-        _ => null,
+        Rules.Lack.NoMaker when _types[type].MadeBy.Length > 0 => LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0]),
+        Rules.Lack.NeedsBuilding => Missing[type],
+        _ => -1,
     };
 
     /// <summary>One short line for a greyed picture, or nothing when it can be ordered.</summary>
-    /// <param name="brief">For the narrow strip on the picture.</param>
-    public string Why(int type, bool brief = false) => Lack[type] switch
+    public string Why(int type) => Lack[type] switch
     {
         Rules.Lack.OnlyOne when _types[type].Upgrade != null => "", // the tick says it, or the clock
-        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => brief ? T($"{(Language.IsEnglish ? _types[Command].Name.Split(' ')[^1] : _types[Command].Name)} first") : T($"Needs {_types[Command].Name}"),
+        Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => T($"Needs {_types[Command].Name}"),
         Rules.Lack.Forbidden => T("Not in this match"),
         Rules.Lack.NoMaker => T($"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}"),
         Rules.Lack.NeedsBuilding => T($"Needs {_types[Missing[type]].Name}"),

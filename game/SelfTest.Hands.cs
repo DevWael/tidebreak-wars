@@ -28,7 +28,8 @@ public partial class SelfTest
         Battle? last = null;
         // Drawing takes nearly all of the time on a computer without a graphics card, so only a few frames are drawn. That needs --fixed-fps.
         bool blind = OS.GetCmdlineArgs().Contains("--fixed-fps");
-        while (Time.GetTicksMsec() < end && lost < 5)
+        // On a busy computer one long match can take the whole time: it goes on until enough is done to say something.
+        while ((Time.GetTicksMsec() < end || steps < 60 && Time.GetTicksMsec() < end + 300_000) && lost < 5)
         {
             if (blind) { RenderingServer.RenderLoopEnabled = steps % 30 == 0; if (steps % 30 == 0) await Frames(3); RenderingServer.RenderLoopEnabled = false; }
             // Nearly half of the time in a match, on another map each time.

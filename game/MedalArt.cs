@@ -210,7 +210,7 @@ public static class MedalArt
         if (_made.TryGetValue((id, rank, won, points), out Texture2D? ready)) return ready;
         var image = new Image();
         image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>{Shapes(id, rank, won)}</svg>", points / Side);
-        return _made[(id, rank, won, points)] = ImageTexture.CreateFromImage(image);
+        return _made[(id, rank, won, points)] = Handed.Texture(image);
     }
 
     public static bool Has(string id) => Motifs.ContainsKey(id);

@@ -1,0 +1,107 @@
+shader_type spatial;
+render_mode cull_disabled;
+#include "res://fog.gdshaderinc"
+#include "res://weather.gdshaderinc"
+#include "res://shock.gdshaderinc"
+#include "res://wind.gdshaderinc"
+#include "res://trails.gdshaderinc"
+
+// Grass, flowers, ferns and crops around the place that the player looks at: see Undergrowth.cs. There is one square of them, and
+// each one stands where the endless repetition of this square comes nearest. The pictures of the ground say whether it grows
+// there. So the whole map has grass, and none of it has to be kept anywhere.
+uniform sampler2DArray leaves : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D shape_map : filter_linear, repeat_disable;  // height, slope
+uniform sampler2D share_0 : filter_linear, repeat_disable;
+uniform sampler2D share_1 : filter_linear, repeat_disable;
+uniform sampler2D land_colour : source_color, filter_linear, repeat_disable;
+uniform vec4 likes_0;      // on which of the eight materials of the map it grows, and how thick
+uniform vec4 likes_1;
+uniform vec4 dunes_0;      // sand that carries grass in clumps, above the highest water
+uniform vec4 dunes_1;
+uniform float flood;
+uniform vec4 world;
+uniform vec2 map_size;
+uniform vec2 centre;       // where the player looks, in m
+uniform float side = 120.0; // m
+uniform float amount;      // 0 from far away
+uniform float patches;     // 1: only in some places
+uniform float broad;       // above 0: only where the ground is the same so far around, in m
+uniform float blend = 0.7; // how much of the colour of the ground it takes
+uniform vec4 things[24];   // x, z, how wide, and 1 for a building, on which nothing grows, or 0.5 for what presses it down
+global uniform vec2 sea_line;
+global uniform float snow_cover;
+varying vec3 tone;
+varying float sight;
+varying float mist;
+
+void vertex() {
+	vec2 home = MODEL_MATRIX[3].xz, root = home + side * round((centre - home) / side), at = (root - world.xy) / world.zw;
+	float luck = INSTANCE_CUSTOM.x, high = textureLod(shape_map, at, 0.0).r;
+	vec4 some = textureLod(share_0, at, 0.0), more = textureLod(share_1, at, 0.0);
+	float grows = dot(some, likes_0) + dot(more, likes_1);
+	float dune = dot(some, dunes_0) + dot(more, dunes_1);
+	if (dune > 0.0) {
+		dune *= smoothstep(flood + 0.3, flood + 1.6, high);
+		grows += dune * (0.12 + 1.1 * smoothstep(0.50, 0.66, textureLod(paper_map, root / 47.0 + 0.6, 0.0).r));
+	}
+	if (broad > 0.0) {
+		// Fields are broad. What is narrow is a road or a bank, and nobody sows there.
+		for (int n = 0; n < 4; n++) {
+			vec2 beside = at + broad * vec2(float(n % 2) * 2.0 - 1.0, float(n / 2) * 2.0 - 1.0) / world.zw;
+			grows = min(grows, dot(textureLod(share_0, beside, 0.0), likes_0) + dot(textureLod(share_1, beside, 0.0), likes_1));
+		}
+	}
+	if (patches > 0.0) grows *= smoothstep(0.62, 0.74, textureLod(paper_map, root / 83.0 + 0.2, 0.0).r);
+	float size = smoothstep(luck, luck + 0.18, grows) * amount * smoothstep(0.5, 0.40, max(abs(root.x - centre.x), abs(root.y - centre.y)) / side) * step(sea_line.x + 0.05, high) * (1.0 - 0.9 * smoothstep(0.1, 0.6, weather.y));
+	vec2 fog = fog_of(vec3(root.x, high, root.y));
+	size *= smoothstep(0.45, 0.65, fog.x);
+	vec2 press = vec2(0.0);
+	if (size > 0.0) {
+		vec2 inside = step(vec2(0.0), root) * step(root, map_size);
+		size *= 1.0 - 0.85 * smoothstep(0.10, 0.45, trail_at(clamp(root, vec2(0.0), map_size - 0.01)).r) * inside.x * inside.y;
+		for (int n = 0; n < 24; n++) {
+			vec2 off = root - things[n].xy;
+			float near = smoothstep(things[n].z, things[n].z * 0.7, length(off));
+			if (things[n].w > 0.75) size *= 1.0 - near;
+			else if (things[n].w > 0.0) press += normalize(off + 0.01) * near;
+		}
+	}
+	mat3 turn = mat3(MODEL_MATRIX);
+	vec3 rel = turn * VERTEX * size;
+	float up = max(rel.y, 0.0), gust = 0.0;
+	if (size > 0.0) {
+		vec2 way = wind_way();
+		gust = gust_at(root, way, weather.w);
+		vec3 wash = rotor_wash(root);
+		vec2 lean = way * (0.10 + 0.42 * gust + 0.7 * weather.w) * (1.0 + 0.35 * sin(TIME * 3.4 + root.x * 0.8 + root.y * 0.6)) + wash.xy * (1.3 + 0.4 * sin(TIME * 17.0 + root.x)) + 1.6 * press;
+		if (shock_one.w + shock_two.w > 0.0) lean += pushed(root) * 1.5;
+		float flat_ = length(lean);
+		rel.xz += lean / max(flat_, 0.001) * up * min(flat_, 1.4) * 0.75;
+		rel.y -= up * min(0.85, 0.42 * flat_ * flat_);
+	}
+	VERTEX = transpose(turn) * (vec3(root.x, high - 0.03, root.y) + rel - MODEL_MATRIX[3].xyz) / dot(turn[1], turn[1]);
+	NORMAL = normalize(vec3(0.0, 1.0, 0.0) + 0.35 * NORMAL);
+	sight = fog.y;
+	mist = mist_colour.a > 0.0 ? mist_over(root, high, 0.42) * 0.85 : 0.0;
+	vec3 land = textureLod(land_colour, at, 0.0).rgb;
+	// The foot has the colour of the ground, so it grows out of it.
+	tone = mix(vec3(1.0), land * 3.5, blend) * mix(0.55, 1.12, COLOR.r) * (0.86 + 0.30 * luck) * (0.92 + 0.30 * gust * COLOR.r);
+	tone *= mix(vec3(1.0), vec3(0.52, 0.58, 0.60), min(dune, 1.0)); // grey and green on the sand
+	tone *= 1.0 - 0.28 * weather.x;
+	float white = max(snow_cover, weather.y) * smoothstep(0.3, 1.0, COLOR.r);
+	tone = mix(tone, vec3(2.6, 2.8, 3.0), white * 0.6);
+}
+
+void fragment() {
+	vec3 colour = min(texture(leaves, vec3(fract(UV.x), UV.y, floor(UV.x))).rgb * tone, vec3(0.85));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
+#endif
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+	ALBEDO = remembered(colour, sight) * (1.0 - mist);
+	BACKLIGHT = colour * vec3(0.8, 0.8, 0.3) * 0.5 * mix(0.3, 1.0, sight);
+	ROUGHNESS = mix(0.85, 0.4, weather.x);
+	SPECULAR = 0.2;
+	EMISSION = mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	if (night.x > 0.0) EMISSION += colour * lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * mix(0.12, 0.85, sight);
+}
