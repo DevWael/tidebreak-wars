@@ -27,7 +27,14 @@ Keys: 1 to 9 are the tools, Space the sea, Ctrl+Z and Ctrl+Y back and forward. A
 
 While the hand moves, the strokes look like land at once. About half a second after it rests the game begins with the real coast, which then grows out of the strokes in the same place. Everything is kept by itself.
 
-**With friends:** at the table of a match together the host finds Own coast among the maps. Every computer makes the land out of the title, and nobody can start before all have the same (docs/together.md).
+**With friends:** at the table of a match together the host finds Own coast among the maps. Every computer makes the land out of the drawing, and nobody can start before all have the same (docs/together.md).
+
+How the drawing travels:
+
+- The host sends it once to everybody, as a message of its own (`Word.Drawing`), before the first table or set-up on it. Whoever comes later, or comes back in a new program, gets it first. A new host sends it again to the others.
+- The table and the set-up only carry a card: `Own Coast #` and 16 signs, a print of the drawing. The table is told again with every click, and a drawing can have 6000 letters. The name is not in the card, because the drawing brings it.
+- A drawing of more than 6000 letters or one that cannot be read is refused, and so is a card that does not belong to the last drawing that came.
+- Everybody puts the full title back at once. So a save or a replay of a guest carries the whole coast.
 
 **An empty paper needs no word:** a brush draws a ghost of a coast on it until the mouse comes.
 
