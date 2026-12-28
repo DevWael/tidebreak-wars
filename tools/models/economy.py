@@ -1,13 +1,11 @@
 """Gold, letters and the pieces of the vehicles that carry an economy. The vehicles themselves are in tools/blender/models/{nato,soviet}_vehicles.py."""
 import numpy as np
 
-import parts
 from make_models import lattice, lines, noise, smooth, turn
 from models.arsenal_soviet import lit, warm_copper  # noqa: F401  their names are kinds of paint
 from models.ironward import brick, iron  # noqa: F401
-from models.trucks import arc, axles, drum, fan, flank, frame, handle, mudguard, outside_mirror, pane, prism, ram, square_lamp, stack, steps, tail
-from parts import ring
-from shapes import Fine, Finish
+from models.trucks import stack
+from shapes import Finish
 
 PI = np.pi
 
@@ -140,35 +138,6 @@ def tub(m, low, high, y0, y1, thick, material, inner="shadow", rim="pale", floor
         m.face([d[k], d[n], c[n], c[k]], inner)
     if floor:
         m.face(d, floor)
-
-
-def plank(m, x0, x1, outline, material, bevel=0.03):
-    """A plate that stands along the vehicle. outline: [(z, y), ...], first the lower front corner, then the lower back one."""
-    a, b = [[x1, y, z] for z, y in outline], [[x0, y, z] for z, y in outline]
-    count = len(outline)
-    m.solid([a, b[::-1]] + [[b[(n + 1) % count], a[(n + 1) % count], a[n], b[n]] for n in range(count)], material, bevel)
-
-
-def lattice_arm(m, a, b, half, material, bays, name, thick=0.05):
-    """A square arm of rods from a to b, along the length of the vehicle."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    spots = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-    at = lambda t, n: a + (b - a) * t + half * np.array([spots[n % 4][0], spots[n % 4][1], 0])
-    with m.only(0, 2):
-        for n in range(4):
-            with m.same(name + " rod"):
-                m.beam(at(0, n), at(1, n), thick * 1.5, material)
-    with m.only(0, 1):
-        for k in range(bays):
-            for n in range(4):
-                with m.same(name + " brace"):
-                    p, q = (k / bays, (k + 1) / bays)[::1 if (k + n) % 2 else -1]
-                    m.tube(at(p, n), at(q, n + 1), thick * 0.7, material, 4, False, ends=False)
-    with m.only(2):
-        for n in range(4):
-            m.face([at(0, n + 1), at(0, n), at(1, n), at(1, n + 1)][::-1], "mesh")
-    with m.only(3):
-        m.tube(a, b, half * 1.2, material, 4, False)
 
 
 # ---- NATO ----
