@@ -34,6 +34,11 @@ internal sealed partial class OwnPaper : Control
     private string _asGoodAsItGets = "";
     /// <summary>The game has tried, and something is still wrong: that is for the player to change.</summary>
     public bool IsStuck => IsReal && Made!.Coast.Marks.Count > 0 && !CanRepair;
+    /// <summary>What it asks the player to do, and where on this control it stands: beside each place that calls him.</summary>
+    public IReadOnlyList<(string Text, Rect2 Box)> Calls => _calls;
+    private readonly List<(string Text, Rect2 Box)> _calls = [];
+    /// <summary>For the self-test: these places call as if the game could not put them right.</summary>
+    internal Mark[]? Pretended { get; set; }
     /// <summary>Nothing is on the paper.</summary>
     public bool IsEmpty => Drawing is { Strokes.Count: 0, Under: 0, Starts: null, Forts: null, Villages: null };
     /// <summary>The sea on this paper: it is low, or high.</summary>
@@ -474,6 +479,7 @@ internal sealed partial class OwnPaper : Control
             if (p._few is { } few) Start(p.OnScreen(few), "1", false); // no text
             if (p._held is { What: What.Vent } vent) { Vector2 at = p.OnScreen(p._heldAt.X, p._heldAt.Y); DrawCircle(at, 9, Edge, true, -1, true); DrawCircle(at, 7, p.Vents[vent.Number].Kind == VeinSalvage ? new Color("d6dde0") : Menu.Gold, true, -1, true); }
             Axes(p, sheet);
+            Call(p, sheet);
             Pointer(p, sheet);
             if (p.Busy) Working(new Vector2(sheet.End.X - 30, sheet.Position.Y + 30));
         }
@@ -522,6 +528,32 @@ internal sealed partial class OwnPaper : Control
                     case Fault.Close: DrawArc(from, 26 + 5 * beat, 0, Mathf.Tau, 48, Look.Danger, 4, true); Sign(from + new Vector2(30, -26), "fight", beat); break;
                     default: DrawArc(from, 26 + 5 * beat, 0, Mathf.Tau, 48, Look.Danger, 4, true); Sign(from + new Vector2(30, -26), "warning", beat); break;
                 }
+            }
+        }
+
+        /// <summary>A small sign beside every place that the player has to change himself. It never leaves the paper, and it covers no start and no other sign.</summary>
+        private void Call(OwnPaper p, Rect2 sheet)
+        {
+            p._calls.Clear();
+            if (p.Pretended == null && !p.IsStuck) return;
+            IReadOnlyList<Mark> marks = p.Pretended ?? p.Made!.Coast.Marks;
+            Rect2 within = sheet.Grow(-6);
+            const float near = 50; // from the place to the middle of the sign, up or down: the ring and its icon stay free
+            Rect2[] starts = [.. Enumerable.Range(0, p.Starts.Count).Select(n => new Rect2(p.At(What.Start, n, p.Starts[n]) - new Vector2(19, 19), new Vector2(38, 38)))];
+            foreach (Mark m in marks)
+            {
+                string text = m.Fault is Fault.Close or Fault.Poor ? T("Move this start") : T("Draw this another way");
+                int letters = Menu.Letters(text, 20, within.Size.X - 24, Look.Strong, always: true);
+                var size = new Vector2(Look.Wide(text, letters, Look.Strong) + 24, letters + 14);
+                Vector2 at = (p.OnScreen(m.X, m.Z) + p.OnScreen(m.ToX, m.ToZ)) / 2;
+                Rect2 Put(Vector2 middle) => new((middle - size / 2).Clamp(within.Position, within.End - size), size);
+                Rect2[] places = [Put(at + new Vector2(0, -near - size.Y / 2)), Put(at + new Vector2(0, near)), Put(at + new Vector2(near + size.X / 2, 0)), Put(at - new Vector2(near + size.X / 2, 0)), Put(at + new Vector2(0, near + size.Y + 6)), Put(at - new Vector2(0, near + 1.5f * size.Y + 6))];
+                var mark = new Rect2(at - new Vector2(30, 45), new Vector2(79, 75)); // the place with its icon
+                Rect2 box = places.FirstOrDefault(b => !b.Intersects(mark) && !p._calls.Any(c => c.Box.Grow(3).Intersects(b)) && !starts.Any(s => s.Intersects(b)), places[0]);
+                DrawRect(box.Grow(2), Look.Danger);
+                DrawRect(box, Edge);
+                Look.Plain(this, new Vector2(box.GetCenter().X, box.GetCenter().Y + letters * 0.36f), text, letters, Colors.White, HorizontalAlignment.Center, Look.Strong);
+                p._calls.Add((text, box));
             }
         }
 
