@@ -1,0 +1,2 @@
+# For tools/parts.py, which decides with it who begins when: a part of the full test, its seconds, the most memory in MB, and how many processors it keeps busy.
+rules 330 3500 3

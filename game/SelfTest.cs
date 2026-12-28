@@ -35,6 +35,19 @@ public partial class SelfTest(Main main) : Node
         main.ShowStart();
         await Frames(3);
         Check("menu is open", main.HasScreen);
+        if (!FromTheMenus)
+        {
+            // The checks of the first menus are the same for every part, and take 10 s. So only those parts do them that go on from there; the others begin with what they leave behind.
+            MatchChoice.SetSea(SeaSpeed.Normal);
+            MatchChoice.SetMap(Map.WaddenSea);
+            MatchChoice.SetCountry("north-korea");
+            MatchChoice.SetEnemy("germany");
+            Video.Set(Setting.InterfaceSize, 2);
+            main.ShowStart();
+            await Frames(3);
+            await RunPart();
+            return;
+        }
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
         Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
@@ -86,54 +99,6 @@ public partial class SelfTest(Main main) : Node
         await Press("Back");
         await Press("PLAY");
         await Frames(3);
-        if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); await CheckPace(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
-        if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
-        if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=replays")) { await CheckReplays(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
-        // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
-        Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
-        foreach (Power power in national) await CheckNational(power);
-        if (national.Length > 0) { CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=vehicles")) { await CheckVehicles(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=upgrades")) { await CheckUpgrades(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=ships")) { await CheckShips(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
-        // Twelve languages take too long for one part: each of the three reads every third.
-        for (int third = 0; third < 3; third++)
-            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
-        if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         // Most of the test plays for the vents, where there are units from the start.
         await PressRule("Vents only");
         Check("the match can be played without bases", !MatchChoice.Bases);
@@ -171,6 +136,63 @@ public partial class SelfTest(Main main) : Node
             await CheckSpeedTest(battle);
         }
         CheckErrors();
+    }
+
+    /// <summary>Whether this run also checks the first menus: the whole test, and the parts that play the match which is started there.</summary>
+    private static bool FromTheMenus => new[] { "orders", "news", "menus", "settings" }.Any(Wants);
+
+    private async Task RunPart()
+    {
+        if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=powers")) { await CheckPowers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=size")) { await CheckSize(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=patrol")) { await CheckPatrol(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=walls")) { await CheckWalls(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=survival")) { await CheckSurvival(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=fast")) { await CheckFast(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gameplay")) { await CheckGameplay(); await CheckPace(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=remembered")) { SampleSaves.Use(0); await CheckRemembered(); CheckErrors(); return; } // a piece of the part saves
+        if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { SampleRecord.Use(); SampleSaves.Use(0); await CheckWildSaves(); CheckErrors(); return; } // another one
+        if (OS.GetCmdlineUserArgs().Contains("--only=saves")) { await CheckSaves(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=loading")) { await CheckLoading(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=replays")) { await CheckReplays(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=record")) { await CheckRecord(); CheckErrors(); return; }
+        // The ten national weapons in two halves, NATO and the Soviet Union, or one of them with --only=high-dam.
+        Power[] national = [.. Power.All.Where(p => !p.Nuclear && OS.GetCmdlineUserArgs().Any(a => a == $"--only={p.Id}" || a == $"--only=weapons-{(Country.Find(p.Country)!.Union == Union.Nato ? "nato" : "soviet")}"))];
+        foreach (Power power in national) await CheckNational(power);
+        if (national.Length > 0) { CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=arsenal")) { await CheckArsenal(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=vehicles")) { await CheckVehicles(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=upgrades")) { await CheckUpgrades(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=ships")) { await CheckShips(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
+        // Twelve languages take too long for one part: each of the three reads every third.
+        for (int third = 0; third < 3; third++)
+            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
+        Check("there is a part with this name", false, string.Join(' ', OS.GetCmdlineUserArgs()));
     }
 
     private async Task CheckCountries()

@@ -45,6 +45,9 @@ public sealed class Landscape
     /// <summary>Every match on a map uses the same ground, so one landscape for each map is enough. Only the last one is kept.</summary>
     public static Landscape Of(Map map) => Of(map.Title);
 
+    /// <summary>How many were made since the program began: see SelfTest.Loading.cs.</summary>
+    public static int Made { get; private set; }
+
     /// <summary>The same without the map of the rules, which takes a while to work out. For getting ready early.</summary>
     /// <param name="title">See MapFile.All.</param>
     public static Landscape Of(string title)
@@ -53,6 +56,7 @@ public sealed class Landscape
         {
             if (_made.TryGetValue(title, out Landscape? land)) return land;
             _made.Clear();
+            Made++;
             return _made[title] = new Landscape(MapFile.Plan(title).Id);
         }
     }

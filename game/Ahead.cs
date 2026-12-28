@@ -69,12 +69,16 @@ public static class Ahead
     private static readonly Dictionary<string, Resource> _kept = [];
     private static readonly HashSet<string> _asked = [];
 
+    /// <summary>How many files were loaded so: see SelfTest.Loading.cs.</summary>
+    public static int FromDisk { get; private set; }
+
     /// <summary>A file of the game that every match needs, from the disk the first time only.</summary>
     public static T Load<T>(string file) where T : Resource
     {
         if (_kept.TryGetValue(file, out Resource? known)) return (T)known;
         T found = _asked.Contains(file) ? (T)ResourceLoader.LoadThreadedGet(file) : GD.Load<T>(file);
         _kept[file] = found;
+        FromDisk++;
         return found;
     }
 
