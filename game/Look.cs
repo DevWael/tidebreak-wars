@@ -104,7 +104,7 @@ public static class Look
             }
         Image picture = Image.CreateFromData(DiscSide, DiscSide, false, Image.Format.La8, points);
         picture.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(picture);
+        return Handed.Texture(picture);
     }
 
     /// <summary>The short name of a key on a button, never wider than its room there.</summary>
@@ -263,7 +263,7 @@ public static class Look
         var image = new Image();
         image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{side}' height='{side}' viewBox='0 0 {side} {side}'>{shapes}</svg>", Finer);
         image.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(image);
+        return Handed.Texture(image);
     }
 
     private static ImageTexture? _waves;
@@ -290,7 +290,7 @@ public static class Look
                 shapes += $"<path d='M{x - 12} {y}A12 12 0 0 1 {x + 12} {y}' {arc}/><path d='M{x - 7} {y}A7 7 0 0 1 {x + 7} {y}' {arc}/>";
             var image = new Image();
             image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'>{shapes}</svg>", 1);
-            return ImageTexture.CreateFromImage(image);
+            return Handed.Texture(image);
         }
     }
 
@@ -340,7 +340,7 @@ public static class Look
         if (image.IsCompressed()) image.Decompress();
         image.Resize(image.GetWidth() / 2, image.GetHeight() / 2, Image.Interpolation.Lanczos);
         image.AdjustBcs(1.12f, 0.92f, 0.10f);
-        return _greyed[type.Model] = ImageTexture.CreateFromImage(image);
+        return _greyed[type.Model] = Handed.Texture(image);
     }
 
     /// <summary>In this match the gold trucks of NATO carry the post: see <see cref="MissionPlan.HasPost"/>.</summary>

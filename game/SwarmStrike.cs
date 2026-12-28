@@ -25,7 +25,7 @@ public sealed partial class SwarmStrike(Terrain terrain, Effects effects) : Stri
         data[(int)Mesh.ArrayType.Vertex] = points.ToArray();
         data[(int)Mesh.ArrayType.Normal] = Enumerable.Range(0, points.Count / 3).SelectMany(n => Enumerable.Repeat((points[n * 3 + 2] - points[n * 3]).Cross(points[n * 3 + 1] - points[n * 3]).Normalized(), 3)).ToArray();
         var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        Handed.Surface(mesh, data);
         mesh.SurfaceSetMaterial(0, new StandardMaterial3D { AlbedoColor = new Color("4c5248"), Roughness = 0.55f, Metallic = 0.2f });
         return mesh;
     }

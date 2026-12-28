@@ -201,6 +201,6 @@ public partial class Stage(Main main, string folder) : Node
                 float there = Mathf.SmoothStep(0.44f, 0.74f, thick) * Mathf.SmoothStep(0, 0.05f, up) * (1 - Mathf.SmoothStep(0.34f, 0.75f, up));
                 clouds.SetPixel(x, y, new Color(new Color("ffdcb4").Lerp(new Color("e39a86"), Mathf.Clamp(up * 3.2f, 0, 1)), there * 0.8f));
             }
-        (sky.SkyCover, sky.SkyCoverModulate, sky.SkyCurve) = (ImageTexture.CreateFromImage(clouds), new Color(1, 1, 1, 0.55f), 0.09f);
+        (sky.SkyCover, sky.SkyCoverModulate, sky.SkyCurve) = (Handed.Texture(clouds), new Color(1, 1, 1, 0.55f), 0.09f);
     }
 }
