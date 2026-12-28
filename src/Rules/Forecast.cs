@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace TidebreakWars.Rules;
 
 /// <summary>
@@ -16,8 +18,10 @@ public sealed class Roads
         // A vent between four cells has one for each side, and it is as far for the one as for the other.
         int[][] For(Mover kind)
         {
-            int[] cost = Costs(map, kind);
-            return [.. map.Vents.Select((_, v) => Measure(map, kind, cost, map.VentCell(0, v), map.VentCell(1, v)))];
+            Steps steps = StepsOf(map, kind);
+            var all = new int[map.Vents.Length][];
+            Parallel.For(0, all.Length, v => all[v] = Measure(map, steps, map.VentCell(0, v), map.VentCell(1, v)));
+            return all;
         }
         // Hovercraft cross a river, and tanks go round by the ford or the bridge.
         (_hover, _tank, _sea) = (For(Mover.Hover), For(Mover.Land), For(Mover.Ship));
@@ -72,52 +76,72 @@ public sealed class Roads
         return (byte)best;
     }
 
-    private static int[] Measure(Map map, Mover kind, int[] cost, params ReadOnlySpan<int> goals)
+    private static int[] Measure(Map map, Steps steps, params ReadOnlySpan<int> goals)
     {
-        var length = new int[map.Cells];
+        int[] length = new int[map.Cells];
         Array.Fill(length, int.MaxValue);
-        // One list for each mm. No step is longer than there are lists, so they can be used in turn. That is many times faster
-        // than a sorted queue, and the shortest way is the same whichever of two equally far cells comes first.
-        var first = new int[Longest + 1]; // for each list its last cell plus one, and each cell knows the one before it
-        var cells = new List<(int Cell, int Before)>(map.Cells / 2);
-        int waiting = 0;
-        void Add(int cell, int far) { length[cell] = far; cells.Add((cell, first[far % first.Length])); first[far % first.Length] = cells.Count; waiting++; }
-        foreach (int goal in goals) if (length[goal] != 0) Add(goal, 0);
-        for (int now = 0; waiting > 0; now++)
+        int[] around = Around(map);
+        // One list for all lengths between two multiples of the shortest step. No step ends in the list where it begins, so whatever
+        // stands in a list is final when its turn comes, in any order, and the shortest way is the same as with a sorted queue. No
+        // step is longer than all lists together, so they can be used in turn.
+        var lists = new List<(int Cell, int Far)>[Longest / Shortest + 2];
+        for (int n = 0; n < lists.Length; n++) lists[n] = [];
+        foreach (int goal in goals) if (length[goal] != 0) { length[goal] = 0; lists[0].Add((goal, 0)); }
+        for (int turn = 0, empty = 0; empty < lists.Length; turn = turn + 1 == lists.Length ? 0 : turn + 1)
         {
-            int list = now % first.Length, at = first[list];
-            first[list] = 0;
-            while (at > 0)
+            List<(int Cell, int Far)> list = lists[turn];
+            empty = list.Count == 0 ? empty + 1 : 0;
+            foreach ((int cell, int now) in list)
             {
-                (int cell, at) = cells[at - 1];
-                waiting--;
                 if (length[cell] != now) continue; // a shorter way was found
-                int x = cell % map.Width, y = cell / map.Width;
-                for (int dy = -1; dy <= 1; dy++)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        int nx = x + dx, ny = y + dy;
-                        if ((dx | dy) == 0 || (uint)nx >= map.Width || (uint)ny >= map.Height) continue;
-                        int next = ny * map.Width + nx;
-                        if (cost[next] == 0) continue;
-                        int far = now + (dx != 0 && dy != 0 ? 2828 : 2000) * 90 / cost[next];
-                        if (far < length[next] && map.CanStep(kind, next, cell)) Add(next, far);
-                    }
+                for (int ways = steps.From[cell]; ways != 0; ways &= ways - 1)
+                {
+                    int way = BitOperations.TrailingZeroCount(ways), next = cell + around[way], far = now + (way < 4 ? steps.Straight : steps.Slant)[next];
+                    if (far >= length[next]) continue;
+                    length[next] = far;
+                    lists[far / Shortest % lists.Length].Add((next, far));
+                }
             }
+            list.Clear();
         }
         for (int cell = 0; cell < length.Length; cell++) if (length[cell] == int.MaxValue) length[cell] = -1;
         return length;
     }
 
-    private const int Longest = 2828 * 90; // mm of good ground that one step on the slowest ground counts as
+    private const int Shortest = 2000, Longest = 2828 * 90; // mm of good ground that one step on the best and on the slowest ground counts as
 
-    /// <summary>How fast each cell is, in percent and 90 at most, or 0 where nobody of this kind ever comes.</summary>
-    private static int[] Costs(Map map, Mover kind)
+    /// <summary>The ways of one kind, for all vents together: from which neighbours one can step on each cell, a bit for each of <see cref="Around"/>, and how many mm a step from each cell counts as.</summary>
+    private readonly record struct Steps(byte[] From, int[] Straight, int[] Slant);
+
+    private static int[] Around(Map map) => [-1, 1, -map.Width, map.Width, -map.Width - 1, -map.Width + 1, map.Width - 1, map.Width + 1];
+
+    private static Steps StepsOf(Map map, Mover kind)
     {
         Tread tread = kind switch { Mover.Ship => Tread.Keel, Mover.Hover => Tread.Hover, _ => Tread.Tracks };
-        var cost = new int[map.Cells];
-        for (int cell = 0; cell < cost.Length; cell++) if (map.EverOpen(kind, cell)) cost[cell] = Math.Min(90, PathFinder.SpeedOn(map, tread, 100, cell, 0));
-        return cost;
+        var steps = new Steps(new byte[map.Cells], new int[map.Cells], new int[map.Cells]);
+        Parallel.For(0, map.Height, y =>
+        {
+            for (int cell = y * map.Width; cell < (y + 1) * map.Width; cell++)
+            {
+                if (!map.EverOpen(kind, cell)) continue; // nobody of this kind ever comes here: 0
+                int cost = Math.Min(90, PathFinder.SpeedOn(map, tread, 100, cell, 0)); // in percent
+                if (cost > 0) (steps.Straight[cell], steps.Slant[cell]) = (2000 * 90 / cost, 2828 * 90 / cost);
+            }
+        });
+        int[] around = Around(map);
+        Parallel.For(0, map.Height, y =>
+        {
+            for (int x = 0; x < map.Width; x++)
+            {
+                int cell = y * map.Width + x;
+                for (int way = 0; way < 8; way++)
+                {
+                    int next = cell + around[way], nx = x + (way is 0 or 4 or 6 ? -1 : way is 1 or 5 or 7 ? 1 : 0);
+                    if ((uint)nx < map.Width && (uint)next < map.Cells && steps.Straight[next] > 0 && map.CanStep(kind, next, cell)) steps.From[cell] |= (byte)(1 << way);
+                }
+            }
+        });
+        return steps;
     }
 }
 

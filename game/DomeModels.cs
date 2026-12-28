@@ -77,11 +77,11 @@ public partial class DomeModels : Node3D
     /// <summary>The skin lights up for a moment.</summary>
     public void Hit(int slot) => _hit[slot] = _clock;
 
-    public void Dome(int slot, Vector3 place, float radius, float store, bool stands, Color colour)
+    public void Dome(int slot, Vector3 place, float radius, float store, bool stands, Color colour, float flat = Flat)
     {
         _risen[slot] = stands ? Math.Min(1, _risen[slot] + _delta * 0.9f) : 0;
         if (!stands) return;
-        Crowds.Put(_domes, _nextDome++, new Transform3D(Basis.FromScale(new Vector3(radius, radius * Flat, radius)), place), colour, new Color(store, (float)Math.Max(0, 1 - (_clock - _hit[slot]) * 2.5), _risen[slot], 0));
+        Crowds.Put(_domes, _nextDome++, new Transform3D(Basis.FromScale(new Vector3(radius, radius * flat, radius)), place), colour, new Color(store, (float)Math.Max(0, 1 - (_clock - _hit[slot]) * 2.5), _risen[slot], 0));
     }
 
     public void Ice(Vector3 place, float heading, float size)
@@ -92,14 +92,14 @@ public partial class DomeModels : Node3D
     }
 
     /// <summary>A tight steel rope.</summary>
-    public void Cable(Vector3 from, Vector3 to)
+    public void Cable(Vector3 from, Vector3 to, float wide = 0.11f)
     {
         Vector3 way = to - from;
         float length = way.Length();
         if (length < 0.5f) return;
         Vector3 up = way / length, side = up.Cross(Math.Abs(up.Y) > 0.9f ? Vector3.Right : Vector3.Up).Normalized();
         Crowds.MakeRoom(_cables, _nextCable);
-        _cables.SetInstanceTransform(_nextCable, new Transform3D(new Basis(side * 0.11f, way, side.Cross(up) * 0.11f), (from + to) / 2));
+        _cables.SetInstanceTransform(_nextCable, new Transform3D(new Basis(side * wide, way, side.Cross(up) * wide), (from + to) / 2));
         _cables.SetInstanceColor(_nextCable++, Colors.White);
     }
 

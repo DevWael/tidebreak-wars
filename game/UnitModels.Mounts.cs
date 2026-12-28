@@ -28,6 +28,13 @@ public partial class UnitModels
         Godot.Collections.Array parts = ((ArrayMesh)LoadLevels($"res://assets/units/{type.Model}.glb")[2]).SurfaceGetArrays(0);
         Vector3[] points = [.. parts[(int)Mesh.ArrayType.Vertex].AsVector3Array().Select(p => p * Models[m].Scale)];
         int[] corners = parts[(int)Mesh.ArrayType.Index].AsInt32Array();
+        if (Models[m].Bears < 99)
+        {
+            Vector2[] part = parts[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            corners = [.. corners.Where((_, n) => part[corners[n - n % 3]].X < Models[m].Bears + 0.5f)];
+            points = [.. corners.Select(c => points[c])];
+            corners = [.. Enumerable.Range(0, points.Length)];
+        }
         float half = points.Max(p => Math.Abs(p.X)), high = points.Max(p => p.Y);
         Vector3[] sides = [.. points.Where(p => Math.Abs(p.X) > half * (type.Mover == Mover.Air ? 0 : 0.55f))]; // a gun lies in the middle
         float front = sides.Max(p => p.Z), rear = sides.Min(p => p.Z), length = front - rear, low = Math.Min(high * 0.36f, 1.5f * Models[m].Scale);
@@ -68,6 +75,7 @@ public partial class UnitModels
     public IEnumerable<Transform3D> PosesOf(int unit, UnitType type, int figures, Func<float, float, float>? ground)
     {
         if (!_models.TryGetValue(type.Model, out int m)) yield break;
+        if (Models[m].Style != "") { foreach (Transform3D chest in ChestsOf(unit, type, m, figures)) yield return chest; yield break; }
         Transform3D pose = _pose[unit];
         if (type.Figures == 1 && !Models[m].Walks) { yield return pose; yield break; }
         float heading = Mathf.Atan2(pose.Basis.Z.X, pose.Basis.Z.Z);

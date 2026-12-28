@@ -7,7 +7,7 @@ public sealed partial class World
     private void Think(int i)
     {
         if (_drag[i] >= 100 || _landsAt[i] != 0) { _idle[i] = 0; return; } // something holds it, or it is on a jump, so it is not stuck
-        if (Kind[i] == Mover.Air) return; // the sea and the ground do not matter up there
+        if (Kind[i] == Mover.Air || TypeOf(i).IsGiant) return; // the sea and the ground do not matter up there
         int cell = CellOf(i);
         Mover kind = Kind[i];
         bool fighting = IsMoving(i) && (StopsToFight(i) || _step[i] >= 0);
@@ -135,11 +135,12 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_pushX[i], _pushY[i], _slow[i]) = (0, 0, 1000); }
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_pushX[i], _pushY[i], _slow[i]) = (0, 0, 1000); }
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed) continue;
             if (TypeOf(i).Jet) { if (TypeOf(i).Circles > 0) FlyRound(i); else Fly(i); TakePhoto(i); continue; }
+            if (TypeOf(i).IsGiant) { Stride(i); continue; }
             if (_lifter[i] != 0) { Dangle(i); continue; }
             if (_landsAt[i] != 0) { Cross(i); continue; }
             UnitTicks++;
@@ -153,7 +154,7 @@ public sealed partial class World
             else if (IsMoving(i) && !Locked[i] && Tick >= _busyUntil[i] && _sits[i] == 0)
             {
                 int target = path[_next[i]].Cell;
-                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
+                if (_next[i] == path.Count - 1 && Near(i, target, 1500) && (cell == target || _within[i] == 0 && Map.HouseAt(target) < 0 && !Map.IsBlocked(cell)) && (_goal[i] != PathFinder.Safety || Map.IsSafe(Team[i], kind, cell))) Arrive(i);
                 else if (_drag[i] < 100 && TakesShortcut(i, target)) { if (_landsAt[i] != 0) Cross(i); }
                 else if (path[_next[i]].NotBefore > Tick)
                 {
@@ -236,15 +237,18 @@ public sealed partial class World
         }
     }
 
-    /// <summary>Whether the straight line to a cell has no step that is too high.</summary>
+    /// <summary>Whether the straight line to a cell has no step that is too high, and for a ship no ground that is dry now.</summary>
     private bool NoCliff(int i, int goal)
     {
-        if (Kind[i] == Mover.Ship) return true;
+        bool sails = Kind[i] == Mover.Ship;
+        // Only a ship that gets nowhere looks for it: on a coast a short cut nearly always goes well, and the last metres to somebody on the shore lead over such ground.
+        if (sails && (_idle[i] < 2 || Map.IsClosed(Mover.Ship, CellOf(i), Tick))) return true;
         long dx = Map.CentreX(goal) - X[i], dy = Map.CentreY(goal) - Y[i];
         int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dy)) / 250) + 1, last = CellOf(i);
         for (int n = 1; n <= steps; n++)
         {
             int cell = Map.CellAt((int)(X[i] + dx * n / steps), (int)(Y[i] + dy * n / steps));
+            if (sails) { if (Map.IsClosed(Mover.Ship, cell, Tick)) return false; continue; } // the way leads around a rock that low water has laid bare
             if (cell != last && (!Map.CanStep(Kind[i], last, cell) || Map.HasWalls && Map.IsWalled(Team[i], cell))) return false;
             last = cell;
         }
@@ -252,6 +256,7 @@ public sealed partial class World
     }
 
     private const int SlipsFor = 6 * Tide.TicksPerSecond;
+    private const int Wedged = 15;                  // looks, one every two seconds: two that push each other with the same force would stand there for good
     private readonly int[] _slip;                   // until this tick friends hardly hold it up, because it got nowhere for a while
 
     /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>
@@ -268,7 +273,7 @@ public sealed partial class World
                 for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
                 {
                     if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
-                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet) continue; // they pass over each other
+                    if (IsUp(i) != IsUp(other) || TypeOf(other).Jet || TypeOf(other).IsGiant) continue; // they pass over each other, or between its legs
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && TypeOf(other).Crushes) continue;
@@ -297,7 +302,7 @@ public sealed partial class World
                             Overlap += overlap;
                             // Parked units step aside for moving ones.
                             int share = moving == otherMoving ? overlap / 2 : moving ? overlap / 5 : overlap * 4 / 5;
-                            if (slips && Team[other] == Team[i]) share /= 6;
+                            if (slips && Team[other] == Team[i]) share = _idle[i] < Wedged ? share / 6 : 0;
                             pushX += ox * share / distance;
                             pushY += oy * share / distance;
                             // Step to the right of a unit coming the other way, so two columns can pass.
@@ -324,6 +329,8 @@ public sealed partial class World
             Mover kind = Kind[i];
             if (kind == Mover.Air) { X[i] = x; Y[i] = y; return true; }
             if (!Map.CanStep(kind, from, to) || Map.HasWalls && kind != Mover.Foot && Map.IsWalled(Team[i], to) && !Map.IsWalled(Team[i], from)) return false;
+            // Between two cliffs, corner to corner, friends could push it onto a ledge from which no way leads.
+            if (Map.LeadsNowhere(kind, from, to)) return false;
             // A unit never steps from safe ground onto a closed cell.
             if (Map.IsClosed(kind, to, Tick) && !Map.IsClosed(kind, from, Tick) && !MayWade(i)) return false;
         }

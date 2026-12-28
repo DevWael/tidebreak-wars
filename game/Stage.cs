@@ -7,11 +7,11 @@ namespace TidebreakWars.Game;
 /// Development only: puts chosen units on the map, lets them fight and saves pictures of it, for looking at units and
 /// weapons. --stage=FOLDER --units="TYPE,PLAYER,X,Z[,COUNT[,HEALTH%[,LEVEL[,FACE]]]];..." --at="SECONDS,X,Z,ZOOM,NAME[,TURN];..."
 /// The clock starts when they are set up; --tide=SECONDS is the time of the match at which that is. Both sides attack
-/// each other, unless --calm is given. --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays lines of mines. --panels shows the screen as in a match, with the units of the player selected.
+/// each other, unless --calm is given. --fog hides what player 0 does not see. --mines="PLAYER,X,Z,X2,Z2[,sea];..." lays lines of mines. --panels shows the screen as in a match, with the units of the player selected.
 /// For the pictures of the menus a view can end with ,STEEP,FOV (in degrees): then ZOOM is the distance in m, and the camera
 /// may stand low. One more, ,SETTING, takes the picture with every value of that graphics setting. --level=M holds the sea at a height,
 /// --walls="PLAYER,X,Z,X,Z;..." builds lines of wall near the bases before the clock starts, --break="X,Z;..." and --go="X,Z;..." let the units of
-/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are. --mission=ID puts them into a mission.
+/// player 0 shoot at walls or drive somewhere. --drag=X,Z,X,Z holds such a line with the mouse, and --home=yes says where the bases are, and with --places where these are. --mission=ID puts them into a mission.
 /// --aim=M is the height the camera looks at. --countries=ID,ID gives both sides a country and its coat. --sun=UP,ROUND,COLOUR,STRENGTH,TOP,HORIZON gives another hour of the day.
 /// </summary>
 public partial class Stage(Main main, string folder) : Node
@@ -31,10 +31,11 @@ public partial class Stage(Main main, string folder) : Node
         string[] countries = Option("countries", "").Split(',');
         // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
         Battle battle = Main.WantedMission(BotLevel.Medium, null) is { } mission ? main.StartMatch(mission, open: true) : countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
-            : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: true, bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
+            : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: !OS.GetCmdlineUserArgs().Contains("--fog"), bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
         battle.SkipTo(start);
+        if (Option("strip", "") is { Length: > 0 } strip) { await Strip(battle, strip); return; } // see Stage.Strips.cs
         var units = new List<int>();
         foreach (string[] wanted in Option("units", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
             for (int n = 0, count = wanted.Length > 4 ? wanted[4].ToInt() : 1; n < count; n++)
@@ -47,6 +48,13 @@ public partial class Stage(Main main, string folder) : Node
                 world.Charge(unit);
                 units.Add(unit);
             }
+        // --grown=PERCENT: how far the giants in the docks are.
+        foreach (int dock in units.Where(i => world.TypeOf(i).Role == Role.GiantDock))
+        {
+            UnitType giant = world.Types.All.First(t => t.IsGiant && t.MadeBy.Contains(world.Type[dock]));
+            (battle.Match.Players[world.Player[dock]].Money, long work) = (90_000, giant.BuildTicks * (long)Option("grown", "50").ToInt());
+            battle.Match.Players[world.Player[dock]].Queue.Insert(0, new Job(giant.Index, world.IdOf(dock)) { Work = (int)work, Paid = giant.Cost });
+        }
         // --upgrades="PLAYER,ID,ID;..." gives a player these upgrades.
         foreach (string[] has in Option("upgrades", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(u => u.Split(',')))
             foreach (Upgrade upgrade in world.Types.Upgrades.Where(u => has.Skip(1).Contains(u.Id))) world.Grant(has[0].ToInt(), upgrade);
@@ -58,7 +66,8 @@ public partial class Stage(Main main, string folder) : Node
             foreach (int cell in MineField.Places(world.Map, line.Length > 5, Cell(1), Cell(3), false)) world.PutMine(layer, cell);
             world.Health[layer] = 1;
         }
-        if (!OS.GetCmdlineUserArgs().Contains("--calm"))
+        if (OS.GetCmdlineUserArgs().Contains("--calm")) foreach (int unit in units) world.Give(new Command(world.Player[unit], OrderKind.SetStance, (int)Stance.HoldFire, -1, [world.IdOf(unit)]));
+        else
             for (byte player = 0; player < 2; player++)
             {
                 int[] own = [.. units.Where(i => world.Player[i] == player)], other = [.. units.Where(i => world.Player[i] != player)];
@@ -66,6 +75,8 @@ public partial class Stage(Main main, string folder) : Node
                 int there = world.Map.CellAt((int)other.Average(i => world.X[i]), (int)other.Average(i => world.Y[i]));
                 battle.Match.Give(new Command(player, OrderKind.AttackMove, there, -1, [.. own.Select(world.IdOf)]));
             }
+        // --parcel=X,Z,HEIGHT,TURN: a crate from the missions, for example on the back of somebody.
+        if (Option("parcel", "").Split(',') is { Length: 4 } crate) { var parcel = new ParcelModel(); battle.AddChild(parcel); parcel.Show(new Transform3D(new Basis(Vector3.Up, crate[3].ToFloat()), Snapshot.OnGround(world.Map, world.Map.CellAt((int)(crate[0].ToFloat() * 1000), (int)(crate[1].ToFloat() * 1000))) + Vector3.Up * crate[2].ToFloat()), false, 0); }
         // --fallen=X,Z;X,Z: houses that have been shot down.
         foreach (string[] at in Option("fallen", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(',')))
             if (world.Map.HouseAt(world.Map.CellAt((int)(at[0].ToFloat() * 1000), (int)(at[1].ToFloat() * 1000))) is >= 0 and var house) world.HurtHouse(house, int.MaxValue);
@@ -86,6 +97,7 @@ public partial class Stage(Main main, string folder) : Node
                     battle.Match.Give(new Command(0, kind == "go" ? OrderKind.Move : OrderKind.ForceFire, world.Map.CellAt((int)(place[0].ToFloat() * 1000), (int)(place[1].ToFloat() * 1000)), -1, [world.IdOf(unit)]));
                 }
         if (Option("home", "") != "") GD.Print($"homes {world.Map.CentreX(world.Map.Home(0, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(0, Mover.Land)) / 1000} and {world.Map.CentreX(world.Map.Home(1, Mover.Land)) / 1000},{world.Map.CentreY(world.Map.Home(1, Mover.Land)) / 1000}");
+        if (Option("home", "") != "") foreach (Landmark place in battle.Match.Landmarks) GD.Print($"place {place.Kind} {world.Map.CentreX(place.Cell) / 1000},{world.Map.CentreY(place.Cell) / 1000}{string.Concat(place.Posts.Select(c => $" gun {world.Map.CentreX(c) / 1000},{world.Map.CentreY(c) / 1000}"))}");
         if (Option("level", "") is { Length: > 0 } level) battle.FindChildren("*", "", true, false).OfType<Terrain>().First().HeldLevel = level.ToFloat();
         if (Option("sun", "").Split(',') is { Length: 6 } sun) SetHour(battle, sun);
         if (OS.GetCmdlineUserArgs().Contains("--panels")) battle.SelectOnly(units.Contains); else if (Option("drag", "") == "") battle.HideHud();
@@ -107,7 +119,7 @@ public partial class Stage(Main main, string folder) : Node
             battle.SkipTo(tick - 40);
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
-            while (world.Tick < tick) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            while (world.Tick < tick) { Wreck(battle, units, start); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
             if (OS.GetCmdlineUserArgs().Contains("--nomines")) world.Mines.Clear(); // those of a mission, for its picture
             if (OS.GetCmdlineUserArgs().Contains("--panels") && battle.Selected.Count == 0 && units.FirstOrDefault(i => world.Player[i] == 0 && world.Alive[i], -1) is >= 0 and var first) battle.SelectOnly(first); // they were not on the screen before
             GetViewport().Disable3D = false;
@@ -126,6 +138,19 @@ public partial class Stage(Main main, string folder) : Node
             }
             Video.Set(setting, usual, save: false);
             battle.Paused = false;
+        }
+    }
+
+    private readonly Queue<string[]> _lost = new(Option("wreck", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
+
+    /// <summary>--wreck="SECONDS,NUMBER;..." destroys the units of --units, by their number in that list, and with a third number they only lose so much of their health in percent.</summary>
+    private void Wreck(Battle battle, List<int> units, int start)
+    {
+        for (; _lost.Count > 0 && battle.Match.World.Tick >= start + _lost.Peek()[0].ToFloat() * Tide.TicksPerSecond; _lost.Dequeue())
+        {
+            int unit = units[_lost.Peek()[1].ToInt()];
+            if (_lost.Peek().Length > 2) battle.Match.World.Health[unit] = battle.Match.World.TypeOf(unit).Health * (100 - _lost.Peek()[2].ToInt());
+            else if (battle.Match.World.Alive[unit]) battle.Wreck(unit);
         }
     }
 
@@ -148,6 +173,7 @@ public partial class Stage(Main main, string folder) : Node
     public override void _Process(double delta)
     {
         ProcessPriority = 100;
+        Follow();
         if (_eye is not { } eye) return;
         Vector3 at = eye.At with { Y = Option("aim", $"{3 + Option("level", "0").ToFloat()}").ToFloat() };
         foreach (VentModel vent in eye.Battle.GetChildren().OfType<VentModel>()) vent.Visible = false; // their rings are for players

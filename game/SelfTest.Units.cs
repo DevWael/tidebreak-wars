@@ -12,7 +12,7 @@ public partial class SelfTest
         MatchChoice.SetCountry("france"); // it has all the usual buildings and units of NATO
         MatchChoice.SetEnemy("germany");
         await Press("START");
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused), 900);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         HideWorld(battle);
         await Frames(4);
@@ -51,7 +51,7 @@ public partial class SelfTest
         foreach (UnitType type in types.All.Where(t => Power.Of(t) == null || t.MadeBy.Length > 0))
         {
             var lacks = new List<string>();
-            if (type.IsBuilding ? !battle.Buildings.Has(type) : !UnitModels.Has(type.Model)) lacks.Add("model");
+            if (type.IsBuilding ? !battle.Buildings.Has(type) : !UnitModels.Has(type.Model) && !GiantModels.Has(type.Model)) lacks.Add("model");
             if (!ResourceLoader.Exists($"res://assets/portraits/{type.Model}.webp")) lacks.Add("picture");
             if (type.Job == "" || type.Weak == "" && !type.IsBuilding) lacks.Add("words");
             if (lacks.Count > 0) Check($"{type.Name} has a model, a picture and words", false, string.Join(", ", lacks));

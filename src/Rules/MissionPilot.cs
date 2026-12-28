@@ -8,6 +8,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
 {
     /// <summary>How much of the army it uses, in percent: a bad player leaves the rest at home. 0: it does nothing at all.</summary>
     public readonly int Skill = skill;
+    private const int Escort = 24; // so many are enough before the cargo follows
     private const int Every = 3 * Tide.TicksPerSecond;
     private int _goal = -2, _sent;
 
@@ -20,6 +21,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
         MissionPlan plan = match.MissionPlan!;
         if (match.BuilderOf(0) is { } builder) builder.Saves = mission.Goal >= 0 && plan.Goals[mission.Goal].Money != null && (World.Tick > 7 * 60 * Tide.TicksPerSecond && match.ArmySize(0) >= 14 || match.ArmySize(0) >= 30);
         if (mission.Goal < 0 || plan.Goals[mission.Goal] is not { At: { } at, Money: null } goal) return;
+        if (match.IsHidden(goal)) return; // it finds nothing by itself and waits for the mark
         int cell = match.SpotOfGoal(at);
         if (cell < 0) return;
         int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
@@ -44,7 +46,7 @@ public sealed class MissionPilot(Match match, int skill = 100)
                     match.Give(new Command(0, OrderKind.Enter, house.Cells[0], -1, [World.IdOf(i)]));
             army = [.. army.Where(i => !World.IsInside(i) && World.Order[i] != OrderKind.Enter)];
         }
-        // What has to get there comes behind the army, when most of it is there or the time is running out.
+        // What has to get there comes behind the army, when enough of it is there or the time is running out.
         if (goal.Carry is { } carry && match.UnitsOf(carry) is { Length: > 0 } cargo)
         {
             army = [.. army.Except(cargo)];
@@ -53,8 +55,8 @@ public sealed class MissionPilot(Match match, int skill = 100)
                 army = [.. army.Where(i => World.Kind[i] == Mover.Ship)]; // the others stay where they are
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == 0 && World.CanClear(i) && World.Kind[i] == Mover.Air && World.Order[i] == OrderKind.None).Select(World.IdOf)]));
             }
-            int[] first = [.. army.Where(i => World.Kind[i] == World.Kind[cargo[0]])];
-            if (first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) * 2 >= first.Length || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
+            int[] first = [.. army.Where(i => World.Kind[i] == Mover.Ship == (World.Kind[cargo[0]] == Mover.Ship))];
+            if (first.Count(i => World.Map.Between(World.CellOf(i), cell) < 70_000L * 70_000) >= Math.Min((first.Length + 1) / 2, Escort) || goal.Until != null && match.TicksOfGoal(goal) < 90 * Tide.TicksPerSecond)
                 match.Give(new Command(0, OrderKind.Move, cell, -1, [.. cargo.Where(i => World.Map.Between(World.CellOf(i), cell) > 8_000L * 8_000).Select(World.IdOf)]));
             army = [.. army.Except(Sweep(army, cell))];
         }

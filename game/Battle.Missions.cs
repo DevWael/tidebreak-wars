@@ -16,10 +16,13 @@ public sealed record GoalView(int Number, string Text, Vector3? Place, float Rea
         if (match.Mission is not { Goal: >= 0 } mission || match.MissionPlan is not { } plan) return null;
         MissionGoal goal = plan.Goals[mission.Goal];
         (Vector3? place, float reach) = (null, 0);
-        if (goal.At is { } at && match.SpotOfGoal(at) is >= 0 and var cell)
+        if (goal.At is { } at && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
-        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, match.TicksOfGoal(goal), mission.GoalSince);
+        return new(mission.Goal, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), mission.GoalSince);
     }
+
+    // The sea stands still until somebody moves it: then no number says anything.
+    private static bool IsOpen(Match match, MissionGoal goal) => goal.Until != null && match.World.Map.Clock.HoldLeft(match.World.Tick) > TideClock.Open;
 }
 
 // Missions: what the player hears and sees of them. What happens is decided in Match.Missions.cs.
@@ -32,9 +35,40 @@ public partial class Battle
     /// <summary>Why it was lost, or an empty text.</summary>
     public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End != null).Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
 
+    private readonly Dictionary<int, ParcelModel> _parcels = [];
+    private readonly Dictionary<int, LeverModel> _levers = [];
+
+    /// <summary>What only stands there for the story. A building is drawn like a place, once it has been found, and sleeps when it is the player's.</summary>
+    private void DrawThings(float delta)
+    {
+        for (int n = 0; n < Now.Things.Length; n++)
+        {
+            (int owner, int carrier) = Now.Things[n];
+            MissionThing thing = Mission!.Things![n];
+            if (thing.Type == MissionThing.Parcel)
+            {
+                if (!_parcels.TryGetValue(n, out ParcelModel? parcel)) AddChild(_parcels[n] = parcel = new ParcelModel());
+                parcel.Visible = thing.On == null || carrier >= 0;
+                if (thing.On == null) parcel.Show(new Transform3D(new Basis(Vector3.Up, n * 1.3f + 0.4f), Snapshot.OnGround(Map, Match.PlaceOf(thing.At!))), owner != 0, delta);
+                else if (carrier >= 0) parcel.Show(new Transform3D(_units.TurnOf(carrier), _units.PlaceOn(carrier, new Vector3(0, 2.2f, 1.2f))), false, delta);
+                continue;
+            }
+            Vector3 foot = Snapshot.OnGround(Map, Match.PlaceOf(thing.At!));
+            if (thing.Type == MissionThing.Lever)
+            {
+                if (!_levers.TryGetValue(n, out LeverModel? lever)) AddChild(_levers[n] = lever = new LeverModel { Position = foot, Rotation = new Vector3(0, -0.6f, 0) });
+                lever.Show(owner != 0, delta, _clock);
+                continue;
+            }
+            UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];
+            if (!_buildings.Has(type) || Fog != null && _clock != 0 && Fog.FoundAt(foot) <= 0.6f) continue;
+            (float ground, float low) = Snapshot.BedOf(Map, type, (int)(foot.X * 1000), (int)(foot.Z * 1000));
+            _buildings.Draw(Snapshot.Capacity - 1 - _places.Length - n, type, Match.Setup.Players[owner].Side, owner, foot with { Y = ground }, 0, ground, false, false, asleep: owner == 0, footing: ground - low);
+        }
+    }
+
     /// <summary>What is still to be said: 1000 for each event of the mission, and the number of the deed in it. Two never speak at once.</summary>
     private List<int> _words = [];
-    private static readonly Commander Machine = new("", N("Station Nine"), false, "");
     private const double Between = 0.4; // seconds between two speakers
 
     private void ReactToMission(Event happened)
@@ -66,14 +100,14 @@ public partial class Battle
         int speaker = SpeakerOf(Match.Setup, deed.Say!);
         for (int n = 0; n < Mission.Events.Length; n++)
             if (Match.Mission!.Happened[n] >= 0 && Mission.Events[n].Do.FirstOrDefault(d => d.Join == $"player:{speaker}") is { } joined) speaker = joined.Player; // no text
-        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say) ?? Machine, line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading));
+        return new Speech(speaker, Nation.Find(deed.Say), Commander.Of(deed.Say!) ?? Machines.Of(deed.Say!), line, _time, _time + Math.Max(voice + 0.8, waiting > 0 ? reading * 0.75 : reading), FaceArt.MoodOf(deed.Mood));
     }
 
     /// <summary>How much there is to read. Many languages need more letters than English, and those that need fewer are not read faster.</summary>
     private static int Letters(Line line) => Math.Max(line.Text.Length, CommanderCard.Words(line).Length);
 
-    /// <summary>The player who speaks: the machine is the one without a country.</summary>
-    internal static int SpeakerOf(MatchSetup setup, string who) => Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (who == "nine" ? null : who)));
+    /// <summary>The player who speaks: a machine is the one without a country.</summary>
+    internal static int SpeakerOf(MatchSetup setup, string who) => Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (Commander.Of(who) == null ? null : who)));
 
     /// <summary>Development only: plays a mission in the place of the player while <see cref="SkipTo"/> runs.</summary>
     internal MissionPilot? Pilot { get; set; }

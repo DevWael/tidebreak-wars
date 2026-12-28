@@ -127,6 +127,9 @@ public partial class SelfTest
         Check("the sea is told by the voice alone, without a text", voices.Said.Count(s => s.Name == "flood_soon") == 1 && !written.Any(w => w.Contains("sea", StringComparison.OrdinalIgnoreCase) || w.Contains("water")), $"{Heard()} / {string.Join("; ", written)}");
 
         // A save in the middle.
+        int hacked = voices.Said.Count(s => s.Name == "hacked");
+        await Watch(() => { voices.Announce("hacked"); return voices.Said.Count(s => s.Name == "hacked") > hacked; }, 2000); // he says it again after a pause of 30 s
+        await Watch(() => !voices.IsAnnouncing, 400);
         voices.Announce("hq_danger");
         await Watch(() => battle.Now.Tick > 220, 1500);
         double clock = voices.Narrator.Memory.Clock;
@@ -134,7 +137,7 @@ public partial class SelfTest
         await Tap(Key.S, ctrl: true);
         await Until(() => Saves.Shelf.QuickSave() is { Trouble: TidebreakWars.Saves.SaveTrouble.None }, 300);
         await Tap(Key.F9);
-        await Until(() => main.GetChildren().OfType<Battle>().Any(b => b != battle && !b.IsQueuedForDeletion() && !b.Paused), 1500);
+        await Done(() => main.GetChildren().OfType<Battle>().Any(b => b != battle && !b.IsQueuedForDeletion() && !b.Paused));
         battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());
         voices = battle.Sounds.Voices;
         await Frames(4);
