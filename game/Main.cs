@@ -130,6 +130,7 @@ public partial class Main : Node
     {
         ShowRate(delta);
         CountToSave(delta);
+        if (_battle == null && !_loading) Ahead.LoadMore(2);
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         _music.Rests = !_loading && _battle is { } match && (match.Paused || match.Frozen) && match.Now.Winner < 0;
@@ -261,9 +262,12 @@ public partial class Main : Node
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
         Task<MatchState> land = Task.Run(() =>
         {
-            LoadClock.Of("the land", () => Landscape.Of(setup.Map));
+            LoadClock.Of("what the menu has begun", () => Ahead.Finish(setup.Map, setup.Sea));
+            // What is seen and what the rules know of the land do not need each other.
+            Task seen = Task.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
             MatchState state = LoadClock.Of("the match", begin);
-            LoadClock.Of("the first save, for nothing", () => Saves.WarmUp(state));
+            seen.GetAwaiter().GetResult();
+
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
@@ -294,6 +298,13 @@ public partial class Main : Node
             screen.Show(text, share);
             return await Frame() && await Frame();
         }
+    }
+
+    /// <summary>For --loads: a click on a map in the menu.</summary>
+    internal void ChooseForTest(string map)
+    {
+        MatchChoice.UseMap(map);
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea);
     }
 
     /// <summary>For --loads: starts a match as the button START does, and waits for its first picture. Tells the ms, and the longest time in which nothing moved.</summary>
@@ -341,7 +352,7 @@ public partial class Main : Node
         home.Today += PlayDaily;
         home.Calendar += () => ShowDays(Daily.Today);
         Show(home);
-        Task.Run(() => Landscape.Of(MatchChoice.Map)); // so that the first match starts sooner
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea);
     }
 
     /// <summary>The choice of countries, map and rules.</summary>
@@ -353,7 +364,7 @@ public partial class Main : Node
         setup.Start += LoadMatch;
         setup.Back += ShowHome;
         Show(setup, ShowHome);
-        Task.Run(() => Landscape.Of(MatchChoice.Map));
+        Ahead.Want(MatchChoice.Map, MatchChoice.Sea);
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>

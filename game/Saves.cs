@@ -82,13 +82,13 @@ public static class Saves
 
     public static readonly string Fault = N("This save cannot be loaded because of a fault in the game. It was left as it is.");
 
-    private static bool _warm;
+    private static int _warm;
 
-    /// <summary>The first save of a game takes much longer than all others, because the forms for it are made then. So one is made for nothing, behind the loading screen.</summary>
-    public static void WarmUp(MatchState state)
+    /// <summary>The first save of a game takes much longer than all others, because the forms for it are made then. So one is made for nothing, on the smallest map, while the player looks at the menu.</summary>
+    public static void WarmUp()
     {
-        if (_warm) return;
-        _warm = true;
+        if (Interlocked.Exchange(ref _warm, 1) == 1) return;
+        MatchState state = MatchState.Begin(new Match(MatchSetup.Bases(1, BotLevel.Medium, BotLevel.Medium) with { Map = Map.PracticeBases }));
         state.Save();
         Things.Read<BattleMemory>(Things.Write(new BattleMemory()));
     }

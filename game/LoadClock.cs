@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: where the time goes from START to the first picture. --loads="Salt Coast;Great Delta;Great Delta" starts
 /// one match after the other from the first screen, as a player does, and prints what each part of the loading took. With
-/// --wait=SECONDS the player looks at the menu for so long first. See docs/quick.md.
+/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. See docs/quick.md.
 /// </summary>
 public static class LoadClock
 {
@@ -57,6 +57,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
             for (int n = 0; n < maps.Length; n++)
             {
                 await Frames(3);
+                if (wait > 0) main.ChooseForTest(maps[n]);
                 if (wait > 0) await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
                 (double all, double longest) = await main.TimeLoading(maps[n]);
                 GD.Print($"LOAD {n + 1} {maps[n]}: {all:F0} ms, longest time without a picture {longest:F0} ms, memory {Memory()} MB");
