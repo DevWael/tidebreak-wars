@@ -9,7 +9,7 @@
   ],
   "places": {
     "one-near": [226, 424, 56], "two-near": [342, 64, 62], "three-near": [590, 372, 70],
-    "south-road": [262, 498, 24], "east-road": [452, 122, 26], "jungle-road": [620, 292, 26], "far-east": [760, 240, 22], "camp-river": [236, 300, 14], "river-south": [330, 215, 20], "strait-north": [420, 215, 18], "far-south": [262, 640, 20], "gap": [598, 318, 24]
+    "south-road": [256, 498, 24], "east-road": [452, 122, 26], "jungle-road": [620, 292, 26], "far-east": [760, 240, 22], "camp-river": [236, 300, 14], "river-south": [330, 215, 20], "strait-north": [420, 215, 18], "far-south": [262, 640, 20], "gap": [598, 318, 24]
   },
   "units": [
     {"type": "bulwark", "player": 0, "count": [4, 3, 4, 4], "at": "camp"},

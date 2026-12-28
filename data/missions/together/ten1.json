@@ -3,7 +3,7 @@
   "lasts": [14, 14, 14, 14],
   "parts": ["The crates in the lake", "The fortress and the guns"],
   "places": {
-    "fort-road": [1222, 905, 18], "wall-north": [1005, 868, 18], "ramp": [1010, 858, 26], "gate-east": [1062, 918, 16], "crate-guns": [1040, 772, 12],
+    "fort-road": [1222, 905, 18], "wall-north": [1005, 868, 18], "ramp": [1010, 858, 26], "gate-east": [1062, 918, 16], "crate-guns": [1036, 772, 12],
     "boat-water": [858, 905, 24], "boats-from": [850, 640, 20], "boats-south": [830, 1000, 20],
     "fort-wide": [1010, 900, 125], "islet": [1080, 788, 8], "islet-back": [1086, 773, 6], "look-out": [1088, 864, 16], "wall-east": [1062, 872, 16], "landing": [905, 906, 26]
   },
@@ -70,7 +70,7 @@
     {"id": "chase", "when": [{"after": "awake", "seconds": 30}], "every": [60, 55, 56, 54], "times": 6, "until": "arrives", "do": [
       {"send": {"type": "panther", "player": 2, "count": 1, "at": "east-road", "order": "Attack", "to": "ramp"}},
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 2, 2, 2], "at": "channel", "order": "Hunt"}}]},
-    {"id": "arrives", "when": [{"after": "fort-ours"}, {"near": "fort", "who": "ten", "least": 1}, {"near": "fort", "who": "second", "least": 1}], "wait": 2, "do": [{"done": "carry"}, {"done": "cover"}, {"say": "ten", "text": "A drill! I love drills. Did I do well?", "mood": "proud, waits for the answer"}]},
+    {"id": "arrives", "when": [{"after": "fort-ours"}, {"near": "fort", "who": "ten", "least": 1}, {"near": "fort-wide", "who": "second", "least": 1}], "wait": 2, "do": [{"done": "carry"}, {"done": "cover"}, {"say": "ten", "text": "A drill! I love drills. Did I do well?", "mood": "proud, waits for the answer"}]},
     {"id": "stay", "when": [{"after": "arrives", "seconds": 4}], "do": [{"goal": "hold", "for": 0}, {"goal": "boats", "for": 1},
       {"send": {"type": "pike", "player": 1, "count": [2, 2, 2, 3], "at": "boat-water", "tag": "gleb-boats"}}, {"send": {"type": "splinter", "player": 1, "count": 2, "at": "boat-water", "tag": "gleb-boats"}}]},
     {"id": "fleet", "when": [{"after": "stay", "seconds": 25}], "every": [62, 56, 50, 46], "times": 20, "until": "leaves", "do": [

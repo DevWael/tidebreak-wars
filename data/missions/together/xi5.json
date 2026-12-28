@@ -8,7 +8,7 @@
     {"who": "ten", "text": "The Returns Office has written again! In capital letters!", "mood": "holds the letter far away from itself"}
   ],
   "places": {
-    "berth": [203, 130, 24], "strait": [330, 40, 20], "nest-1": [455, 150, 34], "nest-2": [410, 300, 34], "nest-3": [560, 185, 34], "nest-4": [48, 62, 34],
+    "berth": [197, 130, 24], "strait": [330, 40, 20], "nest-1": [450, 145, 34], "nest-2": [410, 300, 34], "nest-3": [560, 185, 34], "nest-4": [48, 62, 34],
     "far-sea": [630, 30, 20], "river": [452, 90, 16], "office-sea": [420, 35, 22]
   },
   "units": [
@@ -101,5 +101,5 @@
 
     {"id": "late", "when": [{"after": "start", "seconds": [1200, 1020, 960, 900]}, {"not": "out-goes"}], "do": [{"end": "lost", "text": "The boats did not find the harbour."}]}
   ],
-  "without": ["sail-b", "sail-c", "sail-d", "moored"]
+  "without": ["boats", "sail-b", "sail-c", "sail-d", "moored"]
 }
