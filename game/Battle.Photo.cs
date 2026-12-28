@@ -41,6 +41,7 @@ public partial class Battle
     {
         EndModes(); // a building that waits for its place would stand in every picture
         _beforePhoto = (_focus, _zoom, _wantedZoom, _yaw, _zoomTo, HudHidden, Strikes.Plain, _vehicles.Fine, Camera.Attributes);
+        _cameraBefore = Camera.GlobalTransform;
         Photo = eye;
         Undress(true);
         Camera.Attributes = new CameraAttributesPractical();
@@ -63,6 +64,12 @@ public partial class Battle
         _terrain.EndPhoto();
         MoveCamera(0);
     }
+
+    /// <summary>For the self-test: the view that comes back, how many squads pose, and waiting until no tick is on its way.</summary>
+    internal (Transform3D, Vector3, float, float, float) BeforePhoto => (_cameraBefore, _beforePhoto!.Value.Focus, _beforePhoto.Value.Wanted, _beforePhoto.Value.Yaw, PhotoEye.Normal);
+    private Transform3D _cameraBefore;
+    internal int Posing => _units.Poses.Count;
+    internal Task Rest() => _step;
 
     private void Undress(bool on)
     {

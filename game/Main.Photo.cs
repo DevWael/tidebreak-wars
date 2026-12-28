@@ -33,7 +33,7 @@ public partial class Main
         {
             // All panels go in one breath.
             hud.ProcessMode = ProcessModeEnum.Disabled;
-            hud.CreateTween().TweenProperty(hud, "modulate:a", 0f, 0.22f); // no text
+            Fade(hud, 0, 0.22f);
         }
         Graphics.Holds = true; // nothing is made coarser while somebody looks closely
         foreach (int bus in (ReadOnlySpan<int>)[2, 3]) AudioServer.SetBusMute(AudioServer.GetBusIndex(Settings.Volumes[bus].Bus), true);
@@ -50,7 +50,10 @@ public partial class Main
     }
 
     /// <summary>Everything is as it was before: the view, the hour, the weather, and the match to its last bit.</summary>
-    internal void EndPhoto()
+    /// <param name="stays">The match comes back, or the menu from which the photo mode was opened. Not when the match ends now.</param>
+    internal void EndPhoto() => EndPhoto(true);
+
+    private void EndPhoto(bool stays)
     {
         if (_photo is not { } photo || _battle is not { } battle) return;
         _photo = null; // first: what follows must not come here again
@@ -68,12 +71,20 @@ public partial class Main
         if (Hud is { } hud)
         {
             hud.ProcessMode = ProcessModeEnum.Inherit;
-            hud.CreateTween().TweenProperty(hud, "modulate:a", 1f, 0.15f); // no text
+            if (stays) Fade(hud, 1, 0.15f); else { _fade?.Kill(); hud.Modulate = Colors.White; }
         }
         battle.Paused = _wasPaused;
         Action? after = _afterPhoto;
         _afterPhoto = null;
-        after?.Invoke();
+        if (stays) after?.Invoke();
+    }
+
+    private Tween? _fade;
+    private void Fade(Hud hud, float to, float seconds)
+    {
+        _fade?.Kill();
+        _fade = CreateTween(); // of this node: the battle can be away for a while
+        _fade.TweenProperty(hud, "modulate:a", to, seconds); // no text
     }
 
     /// <summary>The match itself is on the screen again.</summary>

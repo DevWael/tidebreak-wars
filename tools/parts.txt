@@ -10,6 +10,7 @@ record 69 2203 0.9
 pad 64 3365 1.1
 harbour 56 3682 1.2
 film 54 2687 1.2
+photo 60 2700 1.2
 wishes 50 2585 1.2
 weather 48 3623 1.0
 menus,settings 47 2104 1.0

@@ -40,6 +40,8 @@ public partial class Terrain
 
     public void EndPhoto()
     {
+        _stars?.QueueFree();
+        _stars = null;
         PhotoHour = null;
         Action? undo = _undoPhoto;
         _undoPhoto = null;
@@ -77,6 +79,31 @@ public partial class Terrain
         sky.SkyCoverModulate = Colors.White.Lerp(new Color("ffc79a"), warm) with { A = Mathf.Lerp(Mathf.Lerp(0.62f, 0.28f, night), 0.85f, grey) };
         (_air.FogLightColor, _air.FogSunScatter, _air.FogAerialPerspective) = (far * _air.BackgroundEnergyMultiplier * Mathf.Lerp(1, 0.55f, night), 0.12f * (1 - night) * (1 - grey), 0.6f);
         _air.FogDensity = 0.0011f + 0.0016f * grey;
+        ShowStars(night * (1 - grey));
+    }
+
+    private MultiMeshInstance3D? _stars;
+
+    private void ShowStars(float bright)
+    {
+        if (bright < 0.02f) { if (_stars != null) _stars.Visible = false; return; }
+        if (_stars == null)
+        {
+            var luck = new Random(11);
+            const int many = 1500;
+            var sky = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = new Vector2(2, 2) }, InstanceCount = many };
+            for (int n = 0; n < many; n++)
+            {
+                // A band across the sky has more of them than the rest.
+                float round = luck.NextSingle() * Mathf.Tau, high = n % 5 < 3 ? luck.NextSingle() : Mathf.Abs(0.55f * Mathf.Sin(round * 2 + 1) + 0.10f * (luck.NextSingle() + luck.NextSingle() - 1)), flat = Mathf.Sqrt(1 - high * high), much = Mathf.Pow(luck.NextSingle(), 5);
+                Color colour = new Color("bcd0ff").Lerp(new Color("ffe2c0"), luck.NextSingle()) * (0.16f + 0.95f * much);
+                sky.SetInstanceTransform(n, new Transform3D(Basis.Identity, new Vector3(flat * Mathf.Sin(round), high, flat * Mathf.Cos(round))));
+                sky.SetInstanceColor(n, colour with { A = 0.55f + 0.75f * much });
+            }
+            AddChild(_stars = new MultiMeshInstance3D { Multimesh = sky, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://photo_stars.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(Vector3.One * -5000, Vector3.One * 10000) });
+        }
+        _stars.Visible = true;
+        ((ShaderMaterial)_stars.MaterialOverride).Tell("bright", bright);
     }
 
     /// <summary>One of the looks of PhotoLooks lies over the finished picture.</summary>
