@@ -58,17 +58,17 @@ public sealed partial class Sailing : Node3D
     /// <summary>It fired: the whole hull gives way, a large gun in a small hull most.</summary>
     /// <param name="away">Where the shot goes, from the bow, in radians.</param>
     public void Shot(int unit, UnitType type, float away, float strong) =>
-        _push[unit] += new Vector2(-Mathf.Cos(away), Mathf.Sin(away)) * strong / Math.Clamp(HullOf(type).Long / 20, 0.5f, 1.6f);
+        _push[unit] = (_push[unit] + new Vector2(-Mathf.Cos(away), Mathf.Sin(away)) * strong / Math.Clamp(HullOf(type).Long / 20, 0.5f, 1.6f)).LimitLength(0.6f);
 
     /// <summary>How a ship that floats leans now. Call it once for each in every frame.</summary>
-    /// <param name="went">How far it came in the last tick, in m.</param>
+    /// <param name="went">How far it came over the water in the last tick, in m. The tide that lifts it does not count.</param>
     /// <param name="turned">How far it turned in the last tick, in radians.</param>
     public Basis Rock(int unit, UnitType type, float went, float turned, bool isNew)
     {
         float size = Math.Clamp(HullOf(type).Long / 22, 0.4f, 1.5f), now = (float)_clock, own = unit * 1.7f;
         if (isNew) (_pace[unit], _turn[unit], _tilt[unit], _push[unit]) = (0, 0, Vector2.Zero, Vector2.Zero);
         float slow = 1 - Mathf.Exp(-2.2f * _delta / size);
-        _pace[unit] = Mathf.Lerp(_pace[unit], Math.Clamp(went * Tide.TicksPerSecond * 1000 / Math.Max(1, type.Speed), 0, 1), slow);
+        _pace[unit] = Mathf.Lerp(_pace[unit], Math.Clamp(went * 1000 / Math.Max(1, type.Speed), 0, 1), slow);
         _turn[unit] = Mathf.Lerp(_turn[unit], turned, slow);
         // A spring brings it back upright, and it swings a little too far.
         (Vector2 tilt, Vector2 push) = (_tilt[unit], _push[unit]);
@@ -96,7 +96,7 @@ public sealed partial class Sailing : Node3D
         float back = (hull.Stem + hull.Stern) / 2 - 0.425f * all;
         var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         Transform3D where = new(new Basis(Vector3.Up, heading) * Basis.FromScale(new Vector3(across, 1, along)), new Vector3(place.X, level + 0.07f, place.Z) + way * back);
-        float bend = Math.Clamp(_turn[unit] / Math.Max(0.05f, _pace[unit] * type.Speed / 1000f / Tide.TicksPerSecond) * 0.5f, -0.02f, 0.02f);
+        float bend = Math.Clamp(_turn[unit] / Math.Max(0.05f, _pace[unit] * type.Speed / 1000f) * 0.5f, -0.02f, 0.02f);
         Crowds.Put(_waves, _next++, where, new Color(0.5f + bend / 0.04f, unit * 0.618f % 1, 0), new Color(pace, hull.Wide, hull.Stem, hull.Stern));
     }
 }

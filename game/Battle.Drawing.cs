@@ -51,7 +51,7 @@ public partial class Battle
         Basis turn = Upright(up, heading);
         if (!ship || !floats) { float swell = (float)_clock * 1.1f + i * 1.7f; return floats ? turn * Basis.FromEuler(new Vector3(0.018f * Mathf.Sin(swell), 0, 0.03f * Mathf.Sin(swell * 0.8f))) : turn; }
         bool same = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i];
-        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? _before.Place[i].DistanceTo(Now.Place[i]) : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same);
+        return turn * _sailing.Rock(i, Match.World.Types[Now.Type[i]], same ? new Vector2(Now.Place[i].X - _before.Place[i].X, Now.Place[i].Z - _before.Place[i].Z).Length() : 0, same ? Mathf.AngleDifference(_before.Heading[i], Now.Heading[i]) : 0, !same);
     }
 
     private readonly float[] _roll = new float[Snapshot.Capacity];

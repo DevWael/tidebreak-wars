@@ -37,7 +37,7 @@ public partial class Effects
             if (Draw.VisibleInstanceCount <= at) Draw.VisibleInstanceCount = at + 1;
             _lastEnds = Math.Max(_lastEnds, now + lasts);
             _ends[(_tenth + Math.Clamp((int)(lasts * 10) + 1, 1, _ends.Length - 1)) % _ends.Length]++;
-            Alive++;
+            Alive = Math.Min(Alive + 1, Draw.InstanceCount);
             Born++;
         }
 
@@ -92,6 +92,9 @@ public partial class Effects
 
     /// <summary>For measurements: how many are alive, and how often they cover the picture all together, as if all were in view.</summary>
     internal string Count => $"{_haze.Alive} of {MostHaze} that cover, {_glow.Alive} of {MostGlow} that shine, {Layers():F2} layers, {_haze.Born + _glow.Born} born so far";
+
+    internal int Born => _haze.Born + _glow.Born;
+    internal (int Haze, int Glow) Load => (_haze.Alive, _glow.Alive);
 
     private float Layers()
     {
@@ -187,7 +190,7 @@ public partial class Effects
                     night.Glow(puff.Place, Math.Min(70, 6 + puff.Size * 4), puff.Colour * (0.6f * (1 - part)));
                     break;
                 case Kind.Fire:
-                    night.Glow(puff.Place, 5 + puff.Size * 5, new Color(1f, 0.44f, 0.13f) * (0.34f * (1 - part)));
+                    night.Glow(puff.Place, 5 + puff.Size * 5, new Color(1f, 0.44f, 0.13f) * (0.2f * (1 - part)));
                     break;
                 case Kind.Bolt or Kind.Beam when puff.Size > 0.15f:
                     // A laser lights the ground all along.

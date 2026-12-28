@@ -239,7 +239,8 @@ public partial class Battle
                     if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
                     break;
                 }
-                bool flew = Now.Kind[happened.Unit] == Mover.Air && !_before.Landed[happened.Unit];
+                // The young of a carrier have landed too, but on its back, high above the ground.
+                bool flew = Now.Kind[happened.Unit] == Mover.Air && (!_before.Landed[happened.Unit] || spot.Y > Math.Max(BedAt(spot.X, spot.Z), WaterLevel) + 6);
                 bool broke = BreakApart(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], spot, water, flew);
                 if (flew) _effects.Downed(spot);
                 else if (water) _effects.Splash(new Vector3(spot.X, WaterLevel, spot.Z), 3);
