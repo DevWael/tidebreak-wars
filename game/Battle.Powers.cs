@@ -120,7 +120,7 @@ public partial class Battle
         _sounds.Alarm(!_done && Now.Strikes.Any(s => s.Done == 0 && Now.Tick < s.Start + s.Power.Warning), Paused || Frozen, (float)GetProcessDeltaTime());
     }
 
-    private Vector3 Shaking => Strikes.Shake <= 0 || Paused ? Vector3.Zero : new Vector3(GD.Randf() - 0.5f, (GD.Randf() - 0.5f) * 0.6f, GD.Randf() - 0.5f) * Strikes.Shake * _zoom / 160;
+    private Vector3 Shaking => Strikes.Shake + _shock <= 0.01f || Paused ? Vector3.Zero : new Vector3(GD.Randf() - 0.5f, (GD.Randf() - 0.5f) * 0.6f, GD.Randf() - 0.5f) * (Strikes.Shake + _shock) * _zoom / 160;
 
     private string NameOf(int type) => Match.World.Types[type].Name;
 

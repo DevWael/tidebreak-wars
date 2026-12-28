@@ -203,7 +203,11 @@
   "Night Net": "ناصب الفخاخ",
   "Snare": "الفخ",
   "Lenj": "السفينة الأم",
-  "Lenj boat": "زورق صاروخي"
+  "Lenj boat": "زورق صاروخي",
+  "Deep Cradle": "المهد العميق",
+  "Casting Pit": "حفرة الصبّ",
+  "Longlight": "النور البعيد",
+  "Domna": "دومنا"
  },
  "units: what they do": {
   "Your main tank. Strong in most fights, and it can drive over soldiers.": "دبابتك الأساسية. قوية في معظم المعارك، وتدهس المشاة.",
@@ -550,7 +554,17 @@
   "Ships, vehicles, turrets": "السفن، المركبات، الأبراج",
   "Submarines, bombers, Bristler": "الغواصات، القاذفات، القنفذ",
   "Small rocket boat from a Lenj. It stays near her and shoots at what comes close.": "زورق صغير يتبع السفينة الأم. يبقى قربها ويضرب كل من يقترب.",
-  "Coxswain, soldiers, drones": "خفر السواحل، المشاة، المسيّرات"
+  "Coxswain, soldiers, drones": "خفر السواحل، المشاة، المسيّرات",
+  "Builds the Longlight in the open. Everybody hears it.": "يبني النور البعيد في العراء. يسمعه الجميع.",
+  "Bombers, artillery, tanks": "القاذفات، المدفعية، الدبابات",
+  "Needs dry ground or sea legs.": "يحتاج إلى أرض جافة أو ركائز.",
+  "Builds the Domna in the open. Everybody hears it.": "تبني دومنا في العراء. يسمعها الجميع.",
+  "A walking lighthouse. Its ray burns everything on one line, its drones strike far away. One in a match.": "منارة تمشي. شعاعها يحرق كل ما على خط واحد، ومسيّراتها تضرب بعيدًا. واحدة في كل مباراة.",
+  "Many units at once": "وحدات كثيرة معًا",
+  "Walks everywhere. Only in the sea does its shield come back.": "تمشي في كل مكان. لا يعود درعها إلا في البحر.",
+  "A walking furnace. Its hammer breaks buildings, its slag burns the ground. One in a match.": "فرن يمشي. مطرقته تحطم المباني، وخبثه المنصهر يحرق الأرض. واحد في كل مباراة.",
+  "Buildings, tanks, soldiers": "المباني، الدبابات، الجنود",
+  "Walks everywhere. In deep water its fire goes out.": "يمشي في كل مكان. في الماء العميق تنطفئ ناره."
  },
  "abilities and effects": {
   "Lock Down": "التثبيت",
@@ -643,7 +657,11 @@
   "In a snare": "في الفخ",
   "A snare holds it: shoot or wait": "الفخ يمنع الحركة: أطلق النار أو انتظر",
   "Hit a mine": "إصابة بلغم",
-  "Slow for a moment": "بطء للحظات"
+  "Slow for a moment": "بطء للحظات",
+  "Great Light": "النور العظيم",
+  "Blinds all enemies nearby for 8 seconds": "يعمي كل الأعداء القريبين 8 ثوانٍ",
+  "Eruption": "الثوران",
+  "Burning rocks fall on the enemy for 5 seconds": "تسقط صخور ملتهبة على العدو 5 ثوانٍ"
  },
  "countries": {
   "United States": "الولايات المتحدة",
@@ -2760,7 +2778,9 @@
    "few": "{0} خسارات",
    "many": "{0} خسارة",
    "other": "{0} خسارة"
-  }
+  },
+  "{0} is being built": "{0} قيد البناء",
+  "{0} builds {1}": "{0} يبني {1}"
  },
  "powers of a commander": {
   "Smoke": "دخان",
@@ -2802,7 +2822,8 @@
   "Held for#the sea": "متوقف",
   "Drives and shoots faster": "أسرع في الحركة وإطلاق النار",
   "No power": "بلا كهرباء",
-  "Does nothing until the power is back": "لا يعمل حتى تعود الكهرباء"
+  "Does nothing until the power is back": "لا يعمل حتى تعود الكهرباء",
+  "Giants": "العمالقة"
  },
  "hints": {
   "No more hints": "كفى نصائح",
