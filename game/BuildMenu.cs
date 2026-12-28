@@ -127,8 +127,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
         bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         bool broad = box.Size.X >= 100;
-        string[] called = InLines(T(type.Name), box.Size.X - 6, broad ? 17 : 15);
-        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - (called.Length > 1 ? broad ? 37 : 33 : broad ? 25 : 23));
+        // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
+        bool plain = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup);
+        string[] called = plain ? [] : InLines(T(type.Name), box.Size.X - 6, broad ? 17 : 15);
+        var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - (plain ? 0 : called.Length > 1 ? broad ? 37 : 33 : broad ? 25 : 23));
         DrawRect(box, new Color("0b1b25"));
         Photo(this, type, picture, can ? dear ? new Color(0.58f, 0.58f, 0.62f) : Colors.White : new Color(0.72f, 0.80f, 0.88f), grey: can ? dear ? 0.5f : 0 : 0.85f);
 
