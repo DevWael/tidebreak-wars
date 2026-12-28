@@ -22,7 +22,7 @@ def area(spots, part):
         return *((l + r) / 2), abs(r - l)[0] * 1.05, abs(r - l)[0] * 0.36
     if part == "mouth":
         return *((m + c) / 2 + np.array([0, -0.004])), abs(r - l)[0] * 0.98, (c - m)[1] * 1.45
-    return *((l + r + m) / 3), 0.40, 0.33
+    return *((l + r + m) / 3), 0.44, 0.44
 
 
 def mix(a, b, t):
@@ -38,11 +38,13 @@ def noise(p, size, seed=0.0):
 
 
 class Bust:
-    def __init__(self, size, samples, face, pose=(0, 0, 0), seed=1, lean=0.0, detail=1.0):
+    def __init__(self, size, samples, face, pose=(0, 0, 0), seed=1, mood="calm", nod=1.0):
         stage.begin(*size, samples, 7)
         self.seen, self.shown = np.array(CAMERA[0], float), {}
         self.rng = np.random.default_rng(seed)
-        yaw, pitch, roll = pose
+        # glad people lift their head, beaten ones let it hang
+        more = {"content": (0, -5, 4 if pose[2] >= 0 else -4), "beaten": (4 if pose[0] < 0 else -4, 10, 2)}.get(mood, (0, 0, 0))
+        yaw, pitch, roll = (a + nod * b for a, b in zip(pose, more))
         self.turned = turn("z", -yaw) @ turn("x", -pitch) @ turn("f", roll)
         self.pivot = np.array([0, -2.6, -11.5], np.float32)
         # they look at whoever looks at them; "look" says how far beside
@@ -51,7 +53,7 @@ class Bust:
         face = {**face, "look": (np.degrees(np.arctan2(eye[0], eye[1])) + off[0], np.degrees(np.arctan2(eye[2], np.hypot(eye[0], eye[1]))) + off[1])}
         self.head = Head(**face)
         self.fine = 0.17 if QUICK else 0.10
-        self.many = (0.45 if QUICK else 1.0) * detail
+        self.many = (0.45 if QUICK else 1.0) 
 
     # ---- Turning ----
 
@@ -168,7 +170,7 @@ class Bust:
             return
         w, line = h.mouthline(np.zeros(1, np.float32))
         long = h.k["long"]
-        z0 = float(line[0]) + 0.62 * h.k["open"] * 0.55 + 0.12 + 0.35 * max(0, h.k["smile"])
+        z0 = float(line[0]) - 0.35 * 0.62 * h.k["open"] + 0.60
 
         def row(p):
             x, f, z = p[:, 0], p[:, 1], p[:, 2] / long

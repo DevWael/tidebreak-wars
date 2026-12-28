@@ -27,16 +27,16 @@ class Head:
         down = 0.56 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
         up, down = up * (1 - k["shut"]) - 0.30 * k["shut"], down * (1 - 0.32 * k["shut"])
         arch = lambda t, m: np.where(t < m, 1 - ((t - m) / (-1 - m)) ** 2, 1 - ((t - m) / (1 - m)) ** 2)
-        tilt = (k["eyetilt"] - 0.10 * k["sad"]) * t
+        tilt = (k["eyetilt"] + 0.05 - 0.14 * k["sad"]) * t
         hood = -k["hood"] * 0.30 * step(0.0, 1.0, t)
         return up * arch(t, -0.12) ** 0.80 + tilt + hood * arch(t, 0.35), -down * np.maximum(arch(t, 0.18), 0) ** 0.9 + tilt
 
     def mouthline(self, x):
         k = self.k
-        w = 2.55 * k["mouth"] * (1 + 0.20 * k["smile"] + 0.06 * k["open"])
+        w = 2.55 * k["mouth"] * (1 + 0.24 * k["smile"] + 0.03 * k["open"])
         t = np.abs(x) / w
         s = k["smile"] + k["smirk"] * step(-0.5, 2.0, x)
-        return w, -7.15 - k["noselong"] * 0.6 + 0.10 * np.exp(-(t * 5) ** 2) - 0.10 * np.sin(np.clip(t, 0, 1) * np.pi) + (0.62 * s - 0.55 * k["sad"] - 0.12 * k["press"]) * np.clip(t, 0, 1.2) ** 2
+        return w, -7.15 - k["noselong"] * 0.6 + 0.10 * np.exp(-(t * 5) ** 2) - 0.10 * np.sin(np.clip(t, 0, 1) * np.pi) + (0.86 * s - 0.70 * k["sad"] - 0.12 * k["press"]) * np.clip(t, 0, 1.2) ** 2
 
     def skin(self, p):
         k = self.k
@@ -52,7 +52,7 @@ class Head:
         d = join(d, ball(q, (0, 2.6, -2.6), (5.9 + fat * 0.5, 6.1, 8.4)), 3.0)
         d = join(d, ball(q, (3.1, 3.4, -4.6), (2.9, 3.4, 3.6)), 2.6)
         gon = (4.55 * k["jaw"] + fat * 0.5, 0.6, -5.9 - k["jawdrop"])
-        chin = (0.95 * k["chin"], 7.1 + k["chinout"], -9.75 - k["chinlong"])
+        chin = (0.95 * k["chin"], 7.1 + k["chinout"], -9.75 - k["chinlong"] - 0.75 * k["open"])
         d = join(d, rod(q, gon, chin, 1.75 + 0.4 * fat, 1.55 * k["chin"] ** 0.5), 2.8)
         d = join(d, ball(q, (0, 7.15 + k["chinout"], chin[2] + 0.1), (1.9 * k["chin"], 1.6, 1.45)), 1.4)
         d = join(d, rod(q, (5.2, 0.4, -1.0), gon, 1.5, 1.6), 3.0)
@@ -85,7 +85,7 @@ class Head:
         d = join(d, ball(q, (0, 6.6 + k["lipout"], -6.9 - k["noselong"] * 0.6), (3.1, 2.55, 2.5)), 2.0)
         w, line = self.mouthline(x0)
         t = np.clip(np.abs(x0) / w, 0, 1.3)
-        gap = 0.62 * k["open"] * np.sqrt(np.maximum(1 - t ** 2, 0))
+        gap = 0.62 * k["open"] * np.maximum(1 - t ** 2, 0) ** 0.6
         back = 9.05 + k["lipout"] - 1.75 * t ** 2 - 0.25 * k["smile"] * t - 0.15 * k["press"]
         full = np.sqrt(np.maximum(1 - (t / 1.02) ** 2, 0))
         lip = k["lips"] * (1 - 0.35 * k["press"]) * (1 - 0.22 * max(0, k["smile"]))
@@ -106,7 +106,7 @@ class Head:
         my = float(self.mouthline(np.float32(w))[1])
         smile = max(0, k["smile"]) + 0.6 * k["smirk"] * step(0, 1, x0)
         d = d + (0.12 + 0.12 * k["age"] + 0.24 * smile) * stroke(cs, [(1.75 * nw, 8.9, tip[2] + 0.1), (2.75, 8.3, -5.6), (w + 0.75, 7.2, my - 0.2)], 0.36)
-        d = d - (0.10 * k["age"] + 0.38 * smile) * soft(cs, (3.9, 7.0, -3.6), (1.7, 2.2, 1.3))
+        d = d - (0.10 * k["age"] + 0.52 * smile) * soft(cs, (3.9, 7.0, -3.4), (1.7, 2.2, 1.3))
         d = d + 0.55 * k["hollow"] * soft(cs, (4.6, 4.6, -5.6), (1.7, 3.0, 2.0))
         d = d + 0.12 * soft(cs, (0, 9.2, -5.6), (0.34, 1.0, 0.9)) + 0.22 * soft(cs, (0, 8.9, -8.55), (1.9, 1.2, 0.42))
         d = d + (0.05 + 0.13 * k["age"]) * stroke(cs, [(w * 0.98, 7.5, my - 0.25), (w * 1.05 + 0.15, 6.9, my - 1.5)], 0.30)
@@ -144,7 +144,7 @@ class Head:
         r = 5.0 * k["neck"]
         d = join(d, tube(c * np.float32([1, 1, 1]), [(0, -2.6, -4), (0, -2.9, -26)], [r, r * 1.12]), 2.6)
         d = d - 0.34 * stroke(cs, [(5.0, -1.8, -6.0), (3.4, 2.2, -13.5), (0.9, 3.0, -20.5)], 1.15)
-        d = join(d, ball(c, (0, 2.95 * k["neck"], -13.4), (0.95, 0.9 * k["adam"] + 0.01, 1.2)), 0.8) if k["adam"] else d
+        d = join(d, ball(c, (0, 2.95 * k["neck"], -13.4), (0.85, 0.45 * k["adam"] + 0.01, 1.2)), 1.4) if k["adam"] else d
         # ears
         if k["ears"]:
             d = join(d, self.ear(q), 0.35)
@@ -190,4 +190,4 @@ class Head:
         k = self.k
         by = 1.95 - k["browlow"] - 0.50 * k["frown"] + 0.46 * k["lift"] + (0.55 * k["liftone"] if side > 0 else 0)
         x = 0.95 + 4.15 * t
-        return x, by + 0.62 * np.sin(np.clip(t * 1.25, 0, 1.25) * np.pi * 0.62) - 0.75 * np.clip(t - 0.62, 0, 1) * 1.6 + (0.60 * k["sad"] - 0.42 * k["frown"]) * (1 - t) ** 2
+        return x, by + 0.62 * np.sin(np.clip(t * 1.25, 0, 1.25) * np.pi * 0.62) - 0.45 * np.clip(t - 0.66, 0, 1) * 1.6 + 0.22 * t + (0.95 * k["sad"] - 0.42 * k["frown"] - 0.16) * (1 - t) ** 2

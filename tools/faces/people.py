@@ -19,6 +19,7 @@ def person(name):
 
 
 def moods(mood, calm, content, beaten, **blink):
+    beaten = {**beaten, "sad": beaten.get("sad", 0) + 0.30, "shut": 0.22}
     k = {"calm": calm, "content": content, "beaten": beaten, "blink": {**calm, "shut": 1.0, **blink},
          "talk": {**calm, "open": 0.62, "smile": calm.get("smile", 0) * 0.6}}[mood]
     return k
@@ -39,7 +40,7 @@ def gleb(mood, size, samples, path, part=None):
     k = dict(wide=1.10, long=1.05, skull=0.98, jaw=1.14, chin=1.25, chinout=0.35, chinlong=0.4, cheek=1.05, hollow=0.35, neck=1.34, fat=0.12, brow=1.5, browlow=0.35, eyehigh=0.80, eyewide=0.92, hood=0.55,
              nose=1.12, nosewide=1.25, nosebend=0.25, bridge=1.10, mouth=1.06, lips=0.72, age=0.85, ears=1.12, adam=0.6)
     k.update(moods(mood, dict(frown=0.25, look=(0, 0)), dict(smile=0.32, squint=0.25, lift=0.15, look=(0, 0)), dict(sad=0.65, press=0.4, look=(0, -10))))
-    b = Bust(size, samples, k, pose=(14, 0, -2), seed=3)
+    b = Bust(size, samples, k, pose=(14, 0, -2), seed=3, mood=mood)
     crop = H.scalp(line=6.9, temple=1.5, side=1.9)
     beard = lambda v: step(-3.9, -5.9, v[:, 2] - 0.62 * np.maximum(np.abs(v[:, 0]) - 3.4, 0)) * step(-0.05, 0.12, off_lips(b, v)) * step(-1.0, 1.2, v[:, 1]) * step(-14.0, -11.8, v[:, 2])
     b.skin("#d39a7c", "#a8645a", red="#c8523a", much=0.42, shade=lambda v: 0.55 * beard(v), shaded="#6d6a70", scalps=lambda v: 0.55 * crop(v), scalpcolour="#6f6a68")
@@ -85,7 +86,7 @@ def solene(mood, size, samples, path, part=None):
     k = dict(wide=0.93, long=1.02, skull=0.97, jaw=0.84, chin=0.86, chinlong=-0.1, cheek=1.12, hollow=0.45, neck=0.80, brow=0.62, browlow=-0.12, eyehigh=0.98, eyewide=1.04, eyetilt=0.10, hood=0.30, fold=0.34,
              noselong=-0.30, nose=1.0, nosewide=0.84, nosebend=0.16, bridge=1.0, nosetip=0.85, mouth=0.96, lips=0.92, age=0.32, ears=0.9)
     k.update(moods(mood, dict(liftone=0.55, smirk=0.22, squint=0.12, look=(0, 0)), dict(smile=0.30, smirk=0.25, squint=0.22, liftone=0.3, look=(0, 0)), dict(sad=0.45, lift=0.2, look=(0, -12))))
-    b = Bust(size, samples, k, pose=(-20, 3, 2), seed=5)
+    b = Bust(size, samples, k, pose=(-20, 3, 2), seed=5, mood=mood)
     line = H.scalp(line=5.7, temple=0.3, side=2.5, nape=-7.5)
     b.skin("#ecc4a8", "#a63a40", red="#d8705e", much=0.22, under=0.22, lid="#2b1a1a", scalps=line, scalpcolour="#2c1710",
            extra=lambda v, c: mix(c, c * np.array([0.60, 0.50, 0.55]), 0.5 * soft(np.abs(v), (3.3, 8.2, 0.75), (1.5, 1.8, 0.5))))
@@ -141,8 +142,8 @@ def solene(mood, size, samples, path, part=None):
 @person("egypt")
 def hatem(mood, size, samples, path, part=None):
     k = dict(wide=1.12, long=0.97, skull=1.0, jaw=1.12, chin=1.12, cheek=1.15, neck=1.15, fat=0.8, brow=1.15, browlow=0.0, eyehigh=0.98, eyewide=0.98, hood=0.25, nose=1.12, nosewide=1.28, nosebend=0.18, nosetip=1.15, mouth=1.12, lips=1.05, age=0.62, ears=1.08)
-    k.update(moods(mood, dict(smile=0.55, squint=0.30, lift=0.35, look=(0, 0)), dict(smile=1.0, squint=0.55, lift=0.5, open=0.75, look=(0, 0)), dict(sad=0.55, lift=0.45, smile=0.10, look=(0, -8)), shut=0.95))
-    b = Bust(size, samples, k, pose=(-13, 4, 5), seed=8)
+    k.update(moods(mood, dict(smile=0.60, squint=0.18, lift=0.55, look=(0, 0)), dict(smile=1.0, squint=0.55, lift=0.5, open=1.15, look=(0, 0)), dict(sad=0.55, lift=0.45, smile=0.10, look=(0, -8)), shut=0.95))
+    b = Bust(size, samples, k, pose=(-13, 4, 5), seed=8, mood=mood)
     line = H.scalp(line=7.2, temple=1.2, side=1.9)
     beard = lambda v: step(-4.0, -6.4, v[:, 2] - 0.8 * np.maximum(np.abs(v[:, 0]) - 4.2, 0)) * step(-1.0, 1.2, v[:, 1]) * step(-14.0, -11.8, v[:, 2])
 
@@ -157,7 +158,8 @@ def hatem(mood, size, samples, path, part=None):
     b.hair(line, 30000, lambda p, t: np.stack([0.7 * np.sign(p[:, 0]), -0.4 + 0 * t * p[:, 0], 0.1 + 0 * p[:, 0]], -1), 3.0, lambda p, t: 0.1 + 0.9 * t, "#2a2220", guides=900, steps=16, grey=greyed("#b9b3ac", lambda at: 0.55), **curls)
 
     # the pride of the engineers
-    moustache(b, 9000, "#2a211e", 1.5, greyed("#cfc8c0", lambda at: 0.30))
+    glad = mood == "content"
+    moustache(b, 9000, "#2a211e", 0.62 if glad else 1.5, greyed("#cfc8c0", lambda at: 0.30), twist=1.9 if glad else 0.5 if mood == "beaten" else 1.35)
     b.brows("#2a201c", 700, thick=0.55, length=1.2, wild=0.2, size=0.019, grey=greyed("#a59d96", lambda at: 0.15))
     b.lashes(0.40, 80)
     # the hat of the site, and the paint that was wet
@@ -204,7 +206,7 @@ def hatem(mood, size, samples, path, part=None):
     b.piece(lambda p: C.ring(p, (0, -2.6, 0), 6.5, -0.16, -22.0, -13.6, 0.35, gap=0.9, flare=0.10, front=2.4), (-12, -13, -24), (12, 12, -8), material("shirt", "#e2dccd", rough=0.8, bump=[("noise", 20.0, 0.04)]), None, 0.14)
     b.piece(lambda p: C.ring(p, (0, -2.6, 0), 7.2, -0.16, -21.5, -13.2, 0.45, gap=3.0, flare=0.14, front=3.6), (-12, -13, -24), (12, 12, -8), sand, cloth, 0.16)
     b.boards(lambda p: body(p) - 0.45, "#5a4426", at=(10.2, 17.6), middle=0.4)
-    b.light(SOVIET, keyfrom=(54, 60, 44), key="#ffe6bf")
+    b.light(SOVIET, keyfrom=(52, 72, 26), key="#ffe6bf", power=1.15, eye=1.5)
     b.shoot(path, part)
 
 
@@ -288,9 +290,9 @@ def opened(b, body, colour, shirt="#d9d2c2", wear=1.2, seed=4.0, deep=-34.0, slo
 
 @person("usa")
 def loretta(mood, size, samples, path, part=None):
-    k = dict(wide=1.03, long=1.0, skull=0.98, jaw=0.98, chin=1.0, cheek=1.22, fat=0.22, neck=0.90, brow=0.75, eyehigh=1.0, eyewide=1.0, hood=0.30, socket=0.9, nose=1.0, noselong=-0.2, nosewide=1.32, nosetip=1.12, bridge=0.92, mouth=1.10, lips=1.32, lipout=0.15, age=0.55, ears=0.9)
-    k.update(moods(mood, dict(smile=0.42, smirk=0.12, squint=0.22, lift=0.15, look=(0, 0)), dict(smile=0.95, open=0.65, squint=0.42, lift=0.3, look=(0, 0)), dict(sad=0.35, lift=0.5, press=0.2, smile=0.1, look=(0, -6)), shut=0.97))
-    b = Bust(size, samples, k, pose=(15, -2, -4), seed=11)
+    k = dict(wide=1.03, long=1.0, skull=0.98, jaw=0.98, chin=1.0, cheek=1.25, neck=0.90, brow=0.75, eyehigh=1.0, eyewide=1.0, hood=0.30, socket=0.9, nose=1.0, noselong=-0.2, nosewide=1.32, nosetip=1.12, bridge=0.92, mouth=1.10, lips=1.32, lipout=0.15, age=0.55, ears=0.9)
+    k.update(moods(mood, dict(smile=0.50, smirk=0.12, squint=0.12, lift=0.50, look=(0, 0)), dict(smile=0.95, open=0.95, squint=0.42, lift=0.3, look=(0, 0)), dict(sad=0.35, lift=0.5, press=0.2, smile=0.1, look=(0, -6)), shut=0.97))
+    b = Bust(size, samples, k, pose=(15, -2, -4), seed=11, mood=mood)
     line = H.scalp(line=6.6, temple=0.5, side=2.2)
     b.skin("#7e5139", "#87403c", red="#9c4030", much=0.24, under=0.25, rough=0.40, lid="#1c0f0b", scalps=line, scalpcolour="#5a514c")
     b.eyes("#3a1f10", pupil=0.42)
@@ -341,7 +343,7 @@ def fleece(b, colour, light, thick, line=None):
 def henning(mood, size, samples, path, part=None):
     k = dict(wide=1.05, long=1.05, skull=1.0, jaw=1.12, chin=1.15, chinout=0.2, cheek=1.0, hollow=0.30, neck=1.08, brow=1.15, browlow=0.12, eyehigh=0.80, eyewide=0.95, hood=0.50, nose=1.08, nosewide=1.02, nosebend=0.05, mouth=1.0, lips=0.78, age=0.60, ears=1.05, adam=0.5)
     k.update(moods(mood, dict(press=0.2, lift=0.10, look=(0, 0)), dict(smile=0.42, squint=0.18, lift=0.30, look=(0, 0)), dict(sad=0.50, press=0.45, lift=0.15, look=(0, -9))))
-    b = Bust(size, samples, k, pose=(-10, 1, 0), seed=21)
+    b = Bust(size, samples, k, pose=(-10, 1, 0), seed=21, mood=mood)
     line = H.scalp(line=7.4, temple=1.3, side=1.9)
     beard = lambda v: step(-4.2, -6.2, v[:, 2] - 0.62 * np.maximum(np.abs(v[:, 0]) - 3.6, 0)) * step(-1.0, 1.2, v[:, 1]) * step(-13.6, -12.0, v[:, 2]) * step(-0.05, 0.12, off_lips(b, v))
     b.skin("#e2b093", "#b06a60", red="#cf5a42", much=0.36, shade=lambda v: 0.4 * beard(v), shaded="#8a6a50", scalps=lambda v: 0.7 * line(v), scalpcolour="#7a5f44", spots=0.5)
@@ -390,7 +392,7 @@ def henning(mood, size, samples, path, part=None):
 def sarmad(mood, size, samples, path, part=None):
     k = dict(wide=0.99, long=1.06, skull=0.98, jaw=1.0, chin=1.05, cheek=1.12, hollow=0.45, neck=1.0, brow=1.25, browlow=0.10, eyehigh=0.88, eyewide=1.0, hood=0.55, nose=1.14, nosewide=1.06, nosebend=0.34, noselong=0.1, mouth=1.0, lips=0.85, age=1.0, ears=1.1, adam=0.5)
     k.update(moods(mood, dict(smile=0.32, squint=0.20, lift=0.15, look=(0, 0)), dict(smile=0.70, squint=0.45, lift=0.3, look=(0, 0)), dict(sad=0.45, lift=0.25, smile=0.12, look=(0, -9))))
-    b = Bust(size, samples, k, pose=(16, 2, 3), seed=31)
+    b = Bust(size, samples, k, pose=(16, 2, 3), seed=31, mood=mood)
     line = H.scalp(line=7.2, temple=1.0, side=2.1)
     beard = lambda v: step(-3.4, -5.4, v[:, 2] - 0.75 * np.maximum(np.abs(v[:, 0]) - 3.6, 0)) * step(-1.0, 1.4, v[:, 1]) * step(-14.0, -12.4, v[:, 2]) * step(-0.05, 0.12, off_lips(b, v))
     b.skin("#b07a55", "#8f5548", red="#b5482e", much=0.32, under=0.40, shade=lambda v: 0.35 * beard(v), shaded="#8a7c70", scalps=lambda v: 0.6 * line(v), scalpcolour="#6a5c52", spots=0.3)
@@ -445,7 +447,7 @@ def sarmad(mood, size, samples, path, part=None):
 def nazar(mood, size, samples, path, part=None):
     k = dict(wide=0.97, long=1.02, skull=0.98, jaw=1.04, chin=1.05, chinout=0.15, cheek=1.12, hollow=0.40, neck=0.98, brow=1.0, eyehigh=0.98, eyewide=1.02, hood=0.12, nose=1.0, nosewide=0.98, nosebend=0.10, noseup=0.15, mouth=1.08, lips=0.95, age=0.06, ears=1.1, adam=0.7)
     k.update(moods(mood, dict(smile=0.55, smirk=0.35, squint=0.18, liftone=0.45, look=(0, 0)), dict(smile=1.0, open=0.85, squint=0.40, lift=0.35, look=(0, 0)), dict(sad=0.35, lift=0.35, press=0.35, smirk=0.35, look=(0, -5))))
-    b = Bust(size, samples, k, pose=(-15, 3, -6), seed=41)
+    b = Bust(size, samples, k, pose=(-15, 3, -6), seed=41, mood=mood)
     line = H.scalp(line=6.6, temple=0.4, side=2.2)
     beard = lambda v: step(-4.4, -6.6, v[:, 2] - 0.62 * np.maximum(np.abs(v[:, 0]) - 3.6, 0)) * step(-1.0, 1.2, v[:, 1]) * step(-13.6, -12.0, v[:, 2]) * step(-0.05, 0.12, off_lips(b, v))
     b.skin("#e6b592", "#b8685c", red="#d8603e", much=0.40, shade=lambda v: 0.30 * beard(v), shaded="#8f7258", scalps=line, scalpcolour="#5a4026", spots=0.8)
@@ -507,7 +509,7 @@ def qiao(mood, size, samples, path, part=None):
     k = dict(wide=1.0, long=0.99, skull=0.98, jaw=0.80, chin=0.84, cheek=1.18, fat=0.0, neck=0.82, brow=0.45, browlow=-0.18, socket=0.72, eyehigh=0.78, eyewide=1.02, eyetilt=0.14, eyeout=0.18, hood=0.40, fold=0.20,
              nose=0.90, nosewide=0.96, bridge=0.72, nosetip=0.92, noselong=-0.25, mouth=0.94, lips=0.98, lipout=0.05, age=0.34, ears=0.9)
     k.update(moods(mood, dict(smile=0.32, squint=0.05, look=(0, 0)), dict(smile=0.55, squint=0.20, lift=0.12, look=(0, 0)), dict(sad=0.40, lift=0.25, press=0.2, look=(0, -9))))
-    b = Bust(size, samples, k, pose=(12, 1, 2), seed=51)
+    b = Bust(size, samples, k, pose=(12, 1, 2), seed=51, mood=mood)
     line = H.scalp(line=6.3, temple=0.3, side=2.5, nape=-7.5)
     b.skin("#ecc6a2", "#a8413f", red="#d8765a", much=0.20, under=0.20, lid="#1a1010", scalps=line, scalpcolour="#0d0b0c")
     b.eyes("#2e1a10", pupil=0.44)
@@ -574,7 +576,7 @@ def ryu(mood, size, samples, path, part=None):
     k = dict(wide=0.98, long=1.02, skull=0.98, jaw=1.02, chin=0.95, cheek=1.15, hollow=0.25, neck=0.86, brow=0.70, browlow=0.05, socket=0.78, eyehigh=0.76, eyewide=1.0, eyetilt=0.10, eyeout=0.15, hood=0.32, fold=0.18,
              nose=0.94, nosewide=0.92, bridge=0.82, nosetip=0.90, noselong=-0.15, mouth=0.94, lips=0.90, age=0.08, ears=0.95)
     k.update(moods(mood, dict(frown=0.22, look=(0, 0)), dict(smirk=0.40, smile=0.16, liftone=0.3, look=(0, 0)), dict(sad=0.25, press=0.5, look=(0, -8))))
-    b = Bust(size, samples, k, pose=(-17, -1, 0), seed=61)
+    b = Bust(size, samples, k, pose=(-17, -1, 0), seed=61, mood=mood)
     line = H.scalp(line=6.6, temple=0.3, side=2.6, nape=-7.5)
     scar = lambda v, c: mix(c, linear("#f3cdb8") * np.ones_like(c), 0.75 * step(0.14, 0.05, np.abs(v[:, 0] - 4.0 - 0.28 * (v[:, 2] - 2.4))) * step(0.9, 1.2, v[:, 2]) * step(4.4, 3.9, v[:, 2]) * (v[:, 1] > 4))
     b.skin("#e8bd98", "#b06658", red="#d06a4c", much=0.26, under=0.24, lid="#1d1212", scalps=line, scalpcolour="#0c0b0e", extra=scar)
@@ -620,7 +622,7 @@ def ryu(mood, size, samples, path, part=None):
 def golnar(mood, size, samples, path, part=None):
     k = dict(wide=0.97, long=1.02, skull=0.98, jaw=0.92, chin=0.90, cheek=1.12, hollow=0.28, neck=0.84, brow=0.70, browlow=-0.02, eyehigh=1.0, eyewide=1.08, eyetilt=0.08, hood=0.18, fold=0.36, nose=1.06, nosewide=0.88, nosebend=0.30, nosetip=0.90, mouth=1.0, lips=1.08, age=0.28)
     k.update(moods(mood, dict(smirk=0.42, smile=0.08, squint=0.14, liftone=0.35, look=(0, 0)), dict(smile=0.55, smirk=0.3, squint=0.22, liftone=0.3, look=(0, 0)), dict(sad=0.45, lift=0.3, look=(0, -8))))
-    b = Bust(size, samples, k, pose=(17, 1, -3), seed=71)
+    b = Bust(size, samples, k, pose=(17, 1, -3), seed=71, mood=mood)
     line = H.scalp(line=6.1, temple=0.3, side=2.4, nape=-7.0)
     shadow = lambda v, c: mix(c, c * np.array([0.45, 0.36, 0.42]), 0.75 * soft(np.abs(v), (3.6, 8.4, 0.95), (1.8, 1.8, 0.6)))
     b.skin("#dba884", "#a8443c", red="#cc5a40", much=0.24, under=0.26, lid="#120b0b", scalps=line, scalpcolour="#17100d", extra=shadow)
