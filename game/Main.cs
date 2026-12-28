@@ -175,6 +175,7 @@ public partial class Main : Node
 
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
+    internal bool Loads => _loading;
     /// <summary>Which screen it is, for the controller, which comes back to where it was.</summary>
     public string ScreenName => _screen?.GetType().Name ?? "";
 

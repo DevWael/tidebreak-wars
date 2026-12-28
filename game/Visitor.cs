@@ -13,7 +13,6 @@ public partial class Visitor(Main main, string folder) : Node
     private readonly List<string> _log = [];
     private int _line, _clicks, _keys;
     private double _seconds;
-    private float _wall;
     private Battle? _battle;
     private readonly HashSet<string> _firsts = [];
     private int _own;
@@ -36,7 +35,7 @@ public partial class Visitor(Main main, string folder) : Node
         while (true)
         {
             string[] lines = File.Exists(Orders) ? File.ReadAllText(Orders) is var all && all.EndsWith('\n') ? all.Split('\n')[..^1] : all.Split('\n')[..^1] : [];
-            if (_line >= lines.Length) { RenderingServer.RenderLoopEnabled = false; await Task.Delay(30); continue; } // the time of the game stands still while nobody says what to do
+            if (_line >= lines.Length) { RenderingServer.RenderLoopEnabled = false; Thread.Sleep(20); continue; } // the time of the game stands still while nobody says what to do
             string line = lines[_line++].Trim();
             if (line is "" || line[0] == '#') continue;
             if (line == "end") return;
@@ -112,18 +111,21 @@ public partial class Visitor(Main main, string folder) : Node
     /// <summary>A picture, and every word on it.</summary>
     private async Task See(string name, bool picture)
     {
-        (Language.Watches, RenderingServer.RenderLoopEnabled) = (true, true);
+        // The words come without a picture: what is written is written before anything is drawn. A picture of the world takes this computer seconds.
+        Language.Watches = true;
         await Frames(2);
         Look.Written.Clear();
-        await Frames(picture ? 2 : 1);
+        Look.Paragraphs.Clear();
+        await Frames(1);
         if (picture)
         {
+            RenderingServer.RenderLoopEnabled = true;
             await ToSignal(RenderingServer.Singleton, RenderingServerInstance.SignalName.FramePostDraw);
             GetViewport().GetTexture().GetImage().SaveJpg($"{folder}/{name}.jpg", 0.88f);
         }
         (Language.Watches, RenderingServer.RenderLoopEnabled) = (false, false);
         var screen = GetViewport().GetVisibleRect();
-        string[] painted = [.. Look.Written.Where(w => IsInstanceValid(w.On)).Select(w => w.Text).Distinct()];
+        string[] painted = [.. Look.Written.Where(w => IsInstanceValid(w.On)).Select(w => w.Text).Concat(Look.Paragraphs).Distinct()];
         Look.Written.Clear();
         string[] said = [.. Under<Control>(GetTree().Root).Where(c => c.IsVisibleInTree() && screen.Intersects(c.GetGlobalRect())).Select(c => c switch { Label l => l.Text, Button b => b.Text, RichTextLabel r => r.GetParsedText(), _ => "" }).Where(t => t != "")];
         string[] texts = [.. said, .. painted.Except(said)];
@@ -146,7 +148,7 @@ public partial class Visitor(Main main, string folder) : Node
 
     public override void _Process(double delta)
     {
-        _seconds += delta;
+        if (!main.Loads) _seconds += delta; // how long that takes depends on the computer
         Battle? battle = main.GetChildren().OfType<Battle>().FirstOrDefault(b => !b.IsQueuedForDeletion());
         if (battle != _battle) { _battle = battle; _firsts.Clear(); _own = 0; Tell(battle == null ? "no match" : "a match is there"); }
         if (battle == null) return;
