@@ -264,7 +264,7 @@ public partial class Effects : Node3D
     public void Hearth(Vector3 place, float delta)
     {
         if (_puffs.Count > Capacity / 5 || _random.NextSingle() > delta * 1.5f) return;
-        Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.1f, 1.7f), 0.45f, 0.85f, Any(3.4f, 5.0f), Haze with { A = 0.5f });
+        Add(Kind.Smoke, place + Around(0.1f), Vector3.Up * Any(1.2f, 1.9f), 0.6f, 1.1f, Any(3.6f, 5.2f), Steam with { A = 0.5f });
     }
 
     /// <summary>White steam out of a pipe near the ground.</summary>
