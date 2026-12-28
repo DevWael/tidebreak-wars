@@ -103,10 +103,8 @@ public partial class Terrain : Node3D
             part.SetShaderParameter("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
         }
         // The waves have a time of their own. It is the usual one, only that it can stand still.
-        double now = Time.GetTicksUsec() / 1e6;
-        double passed = now - _flowed;
+        double passed = GetProcessDeltaTime(); // not the clock of the computer: a film that is written picture by picture needs longer than it lasts
         _flow = (_flow + passed * (1 - _held)) % 3600;
-        _flowed = now;
         ShowSea(level, tick, Math.Min(passed, 1));
         _ground.SetShaderParameter("wet_line", level + 0.12f + damp);
         // Colour and pools last longer than the wet of the rules, for the eye.
@@ -136,7 +134,7 @@ public partial class Terrain : Node3D
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
     }
 
-    private double _flow, _flowed;
+    private double _flow;
     private float _held;
 
     /// <summary>Somebody holds the sea: its waves stop, and a light runs over it from a place outwards.</summary>

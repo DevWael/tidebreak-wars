@@ -194,11 +194,13 @@ Counted and measured on December 28, 2026, before and after the work of [sea-sky
 | A picture at high water, 205 m, much sea | 2.56 s | 2.59 s (+1%) |
 | A picture at high water, 150 m, nearly only sea | 1.87 s | 1.85 s (-1%) |
 | A picture at low water, 205 m, much wet ground | 2.00 s | 2.01 s (0%) |
+| Storm Coast in calm weather, 180 m, half sea | 2.20 s | 2.20 s (0%) |
+| The same in a storm | 2.31 s | 2.34 and 2.44 s (+2% and +6%) |
 | Triangles in those three pictures | 756,000, 445,000, 846,000 | 788,000, 480,000, 829,000 |
 | Drawings in them | 1,599, 1,510, 1,611 | 1,618, 1,525, 1,620 |
 | Working out the swell of a map, beside the loading | | about 0.8 s on Coral Isles and Great Delta, in a Debug build |
 
-"Before" is the version from which this work began, "now" also has what other work brought in on the same day. Each number is the middle of 8 pictures, so 1% more or less says nothing. In a storm the sea looks once more, for the shreds of foam; that was not measured.
+"Before" is the version from which this work began, "now" also has what other work brought in on the same day. Each number is the middle of 8 pictures, so 1% more or less says nothing; those of the storm are the middle of 20 and still differ by 4% from run to run. A storm costs 7 to 11% more than calm weather, before it was 5%: the sea looks once more, for the shreds of foam.
 
 - **Saved for it:** the ground under more than 3.3 m of water is not worked out any more. One look finds that out instead of up to 44. The sea is opaque there.
 - **Cheap at a distance:** the small waves end 520 m from the camera. Rills are only looked up at the edge of the sea, torn foam only in a storm. Gulls are only moved near the view.
