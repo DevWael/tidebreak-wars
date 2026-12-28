@@ -4085,7 +4085,7 @@
   "The game runs smoothly on this computer.": "이 컴퓨터에서 게임이 부드럽게 돌아갑니다.",
   "The game is nearly smooth on this computer.": "이 컴퓨터에서 게임이 거의 부드럽게 돌아갑니다.",
   "The game stutters on this computer.": "이 컴퓨터에서 게임이 끊깁니다.",
-  "Frames a second: {0}. In the slowest moments: {1}.": "초당 프레임: {0}. 가장 느린 순간: {1}.",
+  "Frames a second: {0} when nothing moves, {1} in battle, {2} in the slowest moments.": "초당 프레임: 아무것도 움직이지 않을 때 {0}, 전투 중 {1}, 가장 느린 순간 {2}.",
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "이 컴퓨터에 가장 좋은 화면: {0}, {1}p. 지금은 {2}, {3}p입니다.",
   "What costs most here: {0}": "여기서 가장 무거운 것: {0}",
   "The whole report is copied. Paste it into a message.": "보고서 전체가 복사되었습니다. 메시지에 붙여 넣으세요.",

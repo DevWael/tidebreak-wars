@@ -20,8 +20,6 @@ public partial class SpeedTest : Node3D
     private const double Goal = 60, Slowest = 45;           // frames a second
     private const double Spare = 14;                        // ms for a picture that stands still, so that a battle stays under 16.7
     private const string Heavy = "Storm Coast", Known = Map.WaddenSea; // villages, forts and life; and the map of the first reports
-    // The match state after one tide cycle with 300 units. Every computer must reach exactly this.
-    private const ulong Expected = 0x8DAA17A3BF8EFACCUL;
 
     // The seconds after which a part has to be over, or may not begin any more.
     private const double Whole = 58, Tries = 20, Parts = 45, Again = 34, WholeChoice = 40;
@@ -39,6 +37,7 @@ public partial class SpeedTest : Node3D
     private Vector2 _place;
     private const float Zoom = 205;
     private bool _finished, _chosen, _gone;
+    private readonly Dictionary<int, double> _still = []; // frames a second of a battle that stands still, for each picture that was tried
     private readonly bool _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: a few pictures of everything, to see that it works
     private Task<(ulong Result, double Time)> _proof = null!;
     private (int VSync, int Limit) _own;
@@ -129,8 +128,7 @@ public partial class SpeedTest : Node3D
             if (next == choice) break;
             choice = next;
             Muster();
-            Reading lower = await Live(choice, 4, longest: 0);
-            if (Good(lower) || Chooses) live = lower;
+            live = await Live(choice, 4, longest: 0);
         }
         (int level, int lines) = Choices[choice];
         if (Chooses)
@@ -146,6 +144,14 @@ public partial class SpeedTest : Node3D
         }
         Use(choice);
         Say(T("Measuring what costs most ..."));
+        // The battle was too slow for the picture that was chosen first: this one was not seen standing still yet.
+        if (!_still.ContainsKey(choice))
+        {
+            _battle!.Paused = true;
+            await Quiet(2);
+            _still[choice] = (await Look(_quick ? 1 : 14, 0.35)).Rate;
+            _battle.Paused = false;
+        }
         Muster();
         await Fight(1);
         await Shoot("battle");
@@ -164,7 +170,7 @@ public partial class SpeedTest : Node3D
         Report($"The test took {Now:F0} s."); // no text
         Report(_dearest);
         _summary.Insert(0, Good(live) ? T("The game runs smoothly on this computer.") : live.Rate >= 0.9 * Goal ? T("The game is nearly smooth on this computer.") : T("The game stutters on this computer."));
-        _summary.Add(T($"Frames a second: {live.Rate:F0}. In the slowest moments: {1000 / live.Slow:F0}."));
+        _summary.Add(T($"Frames a second: {_still[choice]:F0} when nothing moves, {live.Rate:F0} in battle, {1000 / live.Slow:F0} in the slowest moments."));
         _summary.Add(T($"Best picture for this computer: {Video.NameOf(Video.Presets[level])} with {lines}p. Now it is {(before < 0 ? T("Own mix") : Video.NameOf(Video.Presets[before]))} with {beforeLines:F0}p."));
         _summary.Add(T($"What costs most here: {T(_dearestThing)}"));
         _summary.Add("\n" + T("The whole report is copied. Paste it into a message."));
@@ -216,10 +222,10 @@ public partial class SpeedTest : Node3D
 
     private void Say(string what) => _label.Text = what;
 
-    // The rules must give the same on every computer. That takes a while, so it runs beside the drawing.
+    // The rules must give the same on every computer: see Crowd.Expected. That takes a while, so it runs beside the drawing.
     private (ulong, double) Prove()
     {
-        var crowd = new Crowd(2 * Army, 1961);
+        var crowd = new Crowd(Crowd.ProofUnits, Crowd.ProofSeed);
         var watch = Stopwatch.StartNew();
         for (int tick = 0; tick < Tide.Cycle && !_gone; tick++) crowd.Step();
         return (crowd.World.Fingerprint(), watch.Elapsed.TotalMilliseconds);
@@ -230,7 +236,7 @@ public partial class SpeedTest : Node3D
         while (!_proof.IsCompleted && (_quick || Now < Whole + 4)) await Frames(1);
         if (!_proof.IsCompleted) { Report("The check of the rules was not finished in time."); return; } // no text
         (ulong result, double time) = await _proof;
-        Report($"{(result == Expected ? "PASS · same match result as the development computer" : $"FAIL · different match result: {result:X16}")} · a tick of the rules with 300 units takes {time / Tide.Cycle:F2} ms alone"); // no text
+        Report($"{(result == Crowd.Expected ? "The match ends as on every computer" : $"The match ends with {result:X16}, and {Crowd.Expected:X16} was expected")} · a tick of the rules with 300 units takes {time / Tide.Cycle:F2} ms alone"); // no text
     }
 
     // ---- The battle ----
@@ -373,6 +379,7 @@ public partial class SpeedTest : Node3D
             double time = Math.Max(r.Frame, r.Card);
             told.Add($"{Named(Choices[at].Level)} {Video.DrawnLines:F0}p {time:F1} ms (graphics card {r.Card:F1}, processor {r.Processor:F1})"); // no text
             fits[at] = time <= Spare;
+            _still[at] = r.Rate;
             int next = at;
             if (!fits[at]) next = Lower(at, r.Card > 0 ? r.Card : r.Frame, r.Processor, Spare);
             else if (at > 0 && !fits.ContainsKey(at - 1) && time * Work(at - 1) / Work(at) <= Spare) next = at - 1; // it may do better
