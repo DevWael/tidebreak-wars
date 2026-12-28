@@ -1,0 +1,125 @@
+{
+  "of": "nine5", "id": "nine5two", "friend": 1,
+  "lasts": [16, 19, 20, 28],
+  "parts": ["The base, tanks and Hatem's car", "The fleet and Loretta's car"],
+  "briefing": [
+    {"who": "nine", "text": "I want to rest. My four arms do not. They only believe commanders.", "mood": "tired, honest"},
+    {"who": "usa", "text": "So we go to each arm, and we say it aloud. Both of us.", "mood": "calm, she has decided"},
+    {"who": "egypt", "text": "I go by land, with sandwiches. Loretta goes by sea, with ships.", "mood": "as if it were a trip to the beach"}
+  ],
+  "players": [
+    {"side": 0, "country": "france", "colour": 0, "base": true, "start": 7, "most": [40, 40, 44, 50]},
+    {"side": 0, "country": "usa", "colour": 4},
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 0, "level": [1, 1, 2, 2], "most": [20, 16, 14, 12]},
+    {"side": 1, "army": "Soviet", "colour": 2}
+  ],
+  "places": {
+    "fleet-yard": [790, 1290, 22], "south-sea": [975, 1290, 45], "south-shore": [822, 1254, 30], "beach": [800, 1222, 14],
+    "south-east": [1215, 1290, 30], "east-pool": [1318, 912, 36], "heart-sea": [1190, 956, 24],
+    "ships-south": [1000, 1250, 14], "ships-east": [1430, 780, 20], "ships-north": [1230, 700, 20], "home-water": [540, 1290, 20]
+  },
+  "units": [
+    {"type": "halberd", "player": 0, "count": [6, 5, 4, 4], "at": "home"},
+    {"type": "missile-team", "player": 0, "count": [4, 3, 3, 3], "at": "home"},
+    {"type": "beeline", "player": 1, "count": 1, "at": "fleet-yard"},
+    {"type": "lamplighter", "player": 1, "count": [3, 2, 2, 3], "at": "fleet-yard"},
+    {"type": "coxswain", "player": 1, "count": 3, "at": "fleet-yard"},
+    {"type": "strider", "player": 1, "count": [3, 2, 2, 3], "at": "beach"},
+    {"type": "skiff-lancer", "player": 1, "count": 3, "at": "beach"},
+    {"type": "splinter", "player": 3, "count": [3, 4, 5, 6], "at": "south-sea", "tag": "south-boats"},
+    {"type": "pike", "player": 3, "count": [1, 1, 2, 2], "at": "south-sea", "tag": "south-boats"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "post1", "tag": "guard1"},
+    {"type": "strider", "player": 3, "count": [1, 2, 3, 3], "at": "post1", "tag": "legs1"},
+    {"type": "pillbox", "player": 3, "count": [1, 2, 2, 2], "at": "arm1", "tag": "bunker1"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 4, 5], "at": "post2", "tag": "guard2"},
+    {"type": "strider", "player": 3, "count": [1, 2, 3, 4], "at": "post2", "tag": "guard2"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 1, 2, 2], "at": "post3", "tag": "guard3"},
+    {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "post3", "tag": "guard3"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 3, 4], "at": "post4", "tag": "guard4"},
+    {"type": "strider", "player": 3, "count": [1, 3, 3, 4], "at": "post4", "tag": "guard4"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 3, 4, 5], "at": "court", "tag": "guard5"},
+    {"type": "strider", "player": 3, "count": [1, 2, 3, 4], "at": "gate", "tag": "guard5"}
+  ],
+  "goals": [
+    {"id": "first", "text": "Bring Hatem to arm one", "at": "arm1", "carry": "car", "escort": "car"},
+    {"id": "sea", "text": "Clear the south sea", "at": "south-boats"},
+    {"id": "shell", "text": "Shell the bunkers at arm one", "at": "bunker1"},
+    {"id": "first-sea", "text": "Bring Loretta to arm one", "at": "arm1", "carry": "sea-car"},
+    {"id": "second", "text": "Bring Hatem to arm two", "at": "arm2", "carry": "car", "escort": "car"},
+    {"id": "third", "text": "Bring Loretta to arm three", "at": "arm3", "carry": "sea-car"},
+    {"id": "fourth", "text": "Keep Hatem at arm four", "at": "arm4", "carry": "car", "escort": "car"},
+    {"id": "boats", "text": "Keep the boats away", "at": "east-pool"},
+    {"id": "heart", "text": "Bring Hatem to Pearl Fortress", "at": "heart", "carry": "car", "escort": "car"},
+    {"id": "heart-sea", "text": "Bring Loretta to Pearl Fortress", "at": "heart", "carry": "sea-car"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "first", "for": 0}, {"goal": "sea", "for": 1},
+      {"send": {"type": "crossing-rig", "player": 0, "at": "home", "tag": "car", "name": "Hatem's Car"}},
+      {"send": {"type": "crossing-rig", "player": 1, "at": "beach", "tag": "sea-car", "name": "Loretta's Car"}}]},
+    {"id": "army", "when": [{"after": "hands", "seconds": 9}], "do": [{"say": "usa", "for": 0, "text": "Build an army first, Commander. I keep the sea clean for you.", "mood": "relaxed, and that is new"}]},
+    {"id": "clean", "when": [{"alive": "south-boats", "most": 0}, {"not": "one"}], "wait": 2, "do": [{"done": "sea"}, {"goal": "shell", "for": 1}]},
+    {"id": "broken", "when": [{"after": "clean", "seconds": 1}, {"alive": "bunker1", "most": 0}, {"not": "one"}], "do": [{"done": "shell"}, {"goal": "first-sea", "for": 1}]},
+    {"id": "alone", "when": [{"near": "arm1", "who": "sea-car", "least": 1}, {"near": "arm1", "who": "car", "most": 0}, {"not": "one"}], "wait": 6, "do": [{"say": "nine", "text": "Arm one sees one commander. It wants two.", "mood": "passes it on, exactly"}]},
+    {"id": "alone-too", "when": [{"near": "arm1", "who": "car", "least": 1}, {"near": "arm1", "who": "sea-car", "most": 0}, {"not": "one"}, {"not": "alone"}], "wait": 6, "do": [{"say": "nine", "text": "Arm one sees one commander. It wants two.", "mood": "passes it on, exactly"}]},
+
+    {"id": "raid", "when": [{"after": "start", "seconds": [270, 240, 220, 200]}], "every": [110, 90, 80, 72], "times": 60, "until": "signed", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "sea-south", "order": "Hunt"}},
+      {"send": {"type": "hornets", "player": 3, "count": [1, 2, 3, 3], "at": "sea-south", "order": "Hunt"}}]},
+    {"id": "raid-sea", "when": [{"after": "clean", "seconds": 30}], "every": [90, 80, 70, 62], "times": 60, "until": "two", "do": [
+      {"send": {"type": "splinter", "player": 3, "count": [1, 1, 2, 2], "at": "ships-south", "order": "Hunt"}},
+      {"send": {"type": "pike", "player": 3, "count": [0, 1, 1, 1], "at": "ships-south", "order": "Hunt"}}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 240}, {"alive": "first", "most": 22}], "every": [50, 60, 60, 60], "times": 60, "until": "witness", "do": [
+      {"send": {"type": "halberd", "player": 0, "count": [3, 2, 1, 1], "at": "home"}}, {"send": {"type": "missile-team", "player": 0, "count": [2, 1, 1, 1], "at": "home"}}]},
+    {"id": "help-fleet", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 9}, {"not": "two"}], "wait": 5, "every": [40, 45, 45, 42], "times": 40, "do": [
+      {"send": {"type": "lamplighter", "player": 1, "at": "fleet-yard"}}, {"send": {"type": "coxswain", "player": 1, "at": "fleet-yard"}}, {"send": {"type": "strider", "player": 1, "count": [1, 1, 2, 2], "at": "beach"}}]},
+    {"id": "wakes-two", "when": [{"after": "twins", "seconds": 40}, {"near": "arm2", "who": "first", "least": 1}], "every": [80, 72, 66, 60], "times": 30, "until": "two", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "sea-north", "order": "Attack", "to": "arm2"}}]},
+    {"id": "wakes-three", "when": [{"after": "twins", "seconds": 40}, {"near": "arm3", "who": "second", "least": 1}], "every": [80, 72, 66, 60], "times": 30, "until": "two", "do": [
+      {"send": {"type": "strider", "player": 3, "count": 1, "at": "sea-east", "order": "Attack", "to": "arm3"}},
+      {"send": {"type": "mule", "player": 3, "count": [0, 1, 1, 1], "at": "sea-east", "order": "Attack", "to": "arm3"}}]},
+    {"id": "help-east", "when": [{"after": "two"}, {"alive": "second", "most": 11}], "wait": 5, "every": [40, 45, 45, 42], "times": 60, "until": "witness", "do": [
+      {"send": {"type": "indus", "player": 1, "at": "arm3"}}, {"send": {"type": "strider", "player": 1, "count": [1, 1, 1, 2], "at": "arm3"}}, {"send": {"type": "skiff-lancer", "player": 1, "at": "arm3"}}]},
+    {"id": "car", "when": [{"after": "start", "seconds": 5}, {"alive": "car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "one", "do": [{"send": {"type": "crossing-rig", "player": 0, "at": "home", "tag": "car", "name": "Hatem's Car"}}]},
+    {"id": "car-one", "when": [{"after": "one"}, {"alive": "car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "two", "do": [{"send": {"type": "crossing-rig", "player": 0, "at": "arm1", "tag": "car", "name": "Hatem's Car"}}]},
+    {"id": "car-two", "when": [{"after": "two"}, {"alive": "car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "four", "do": [{"send": {"type": "crossing-rig", "player": 0, "at": "arm2", "tag": "car", "name": "Hatem's Car"}}]},
+    {"id": "car-four", "when": [{"after": "four"}, {"alive": "car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "signed", "do": [{"send": {"type": "crossing-rig", "player": 0, "at": "arm4", "tag": "car", "name": "Hatem's Car"}}]},
+    {"id": "car-says", "when": [{"after": "start", "seconds": 5}, {"alive": "car", "most": 0}], "wait": 12, "every": 200, "times": 3, "until": "signed", "do": [
+      {"say": "egypt", "text": "We are fine! The sandwiches are not. Another car, please.", "mood": "wet, cheerful, a little sad about lunch"}]},
+    {"id": "sea-car", "when": [{"after": "start", "seconds": 5}, {"alive": "sea-car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "two", "do": [{"send": {"type": "crossing-rig", "player": 1, "at": "beach", "tag": "sea-car", "name": "Loretta's Car"}}]},
+    {"id": "sea-car-two", "when": [{"after": "two"}, {"alive": "sea-car", "most": 0}], "wait": 12, "every": 25, "times": 60, "until": "signed", "do": [{"send": {"type": "crossing-rig", "player": 1, "at": "arm3", "tag": "sea-car", "name": "Loretta's Car"}}]},
+    {"id": "sea-car-says", "when": [{"after": "start", "seconds": 5}, {"alive": "sea-car", "most": 0}], "wait": 12, "every": 200, "times": 3, "until": "signed", "do": [
+      {"say": "usa", "for": 1, "text": "I can swim. The car cannot. Another one, please.", "mood": "wet, very calm"}]},
+
+    {"id": "one", "when": [{"near": "arm1", "who": "car", "least": 1}, {"near": "arm1", "who": "sea-car", "least": 1}], "wait": 3, "do": [
+      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard1", "player": 0}, {"join": "legs1", "player": 1}, {"join": "bunker1", "player": 0}, {"done": "first"}, {"done": "first-sea"}, {"done": "sea"}, {"done": "shell"},
+      {"send": {"type": "lamplighter", "player": 1, "count": [2, 2, 2, 3], "at": "fleet-yard"}}, {"send": {"type": "groundswell", "player": 1, "at": "fleet-yard"}}, {"send": {"type": "strider", "player": 1, "count": 2, "at": "beach"}},
+      {"say": "usa", "text": "Arm one, your work is done. You may rest.", "mood": "formal and kind"}]},
+    {"id": "one-says", "when": [{"after": "one", "seconds": 6}], "do": [{"say": "nine", "text": "Arm one says: finally.", "mood": "passes it on, exactly"}]},
+    {"id": "twins", "when": [{"after": "one", "seconds": 12}], "do": [{"goal": "second", "for": 0}, {"goal": "third", "for": 1}, {"say": "nine", "text": "Arms two and three are twins. They only fall asleep together.", "mood": "like a parent"}]},
+    {"id": "ask2", "when": [{"after": "one", "seconds": 20}], "do": [{"ask": true, "player": 2, "at": "post2"}]},
+    {"id": "wait-two", "when": [{"after": "twins"}, {"near": "arm2", "who": "car", "least": 1}, {"near": "arm3", "who": "sea-car", "most": 0}, {"not": "two"}], "wait": 8, "do": [{"say": "egypt", "text": "I am at arm two. It winks at me. Loretta, hurry!", "mood": "whispers, fascinated"}]},
+    {"id": "wait-three", "when": [{"after": "twins"}, {"near": "arm3", "who": "sea-car", "least": 1}, {"near": "arm2", "who": "car", "most": 0}, {"not": "two"}], "wait": 8, "do": [{"say": "usa", "text": "I am at arm three. It asks for its brother. Hatem?", "mood": "gentle, a little helpless"}]},
+
+    {"id": "two", "when": [{"after": "twins"}, {"near": "arm2", "who": "car", "least": 1}, {"near": "arm3", "who": "sea-car", "least": 1}], "wait": 3, "do": [
+      {"give": [8000, 5000, 3000, 3000], "player": 0}, {"join": "guard2", "player": 0}, {"join": "guard3", "player": 1}, {"done": "second"}, {"done": "third"}, {"say": "egypt", "text": "Arm two, you may rest. Also: what a view.", "mood": "formal for four words"}]},
+    {"id": "three", "when": [{"after": "two", "seconds": 5}], "do": [{"say": "usa", "text": "Arm three, thank you for everything. Good night.", "mood": "she means it"}]},
+    {"id": "two-says", "when": [{"after": "two", "seconds": 11}], "do": [{"goal": "fourth", "for": 0}, {"goal": "boats", "for": 1}, {"say": "nine", "text": "Arm two is crying. It is only oil.", "mood": "a little ashamed of the arm"}]},
+    {"id": "three-says", "when": [{"after": "two", "seconds": 17}], "do": [{"say": "nine", "text": "Arm three sends a postcard. It has learnt that from you.", "mood": "proud"}]},
+    {"id": "deaf", "when": [{"after": "two", "seconds": 24}], "do": [{"say": "nine", "text": "Arm four is deaf. Somebody has to say it many times.", "mood": "apologises for it"}]},
+    {"id": "ask4", "when": [{"after": "two", "seconds": 22}], "do": [{"ask": true, "player": 2, "at": "post4"}]},
+    {"id": "fleet-four", "when": [{"after": "deaf", "seconds": 20}], "every": [64, 56, 50, 46], "times": 40, "until": "four", "do": [
+      {"send": {"type": "mule", "player": 3, "count": [1, 2, 2, 3], "at": "ships-east", "order": "Attack", "to": "arm4"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "ships-east", "order": "Attack", "to": "east-pool"}}]},
+    {"id": "talks", "when": [{"after": "deaf"}, {"near": "arm4", "who": "car", "least": 1}], "wait": 4, "do": [{"say": "egypt", "text": "You may rest. YOU MAY REST. This takes a while. Keep them away!", "mood": "speaks louder and louder"}]},
+    {"id": "four", "when": [{"after": "deaf"}, {"near": "arm4", "who": "car", "least": 1}], "wait": [40, 50, 55, 60], "do": [
+      {"join": "guard4", "player": 0}, {"done": "fourth"}, {"done": "boats"}, {"say": "egypt", "text": "Arm four, my friend. Sit down. It is enough.", "mood": "warm, no joke this time"}]},
+    {"id": "four-says", "when": [{"after": "four", "seconds": 6}], "do": [{"goal": "heart", "for": 0}, {"goal": "heart-sea", "for": 1}, {"say": "nine", "text": "All arms sleep. Now there is only me. I am in the fortress.", "mood": "a little afraid"}]},
+    {"id": "sorry", "when": [{"after": "four", "seconds": 16}], "do": [
+      {"ask": true, "player": 2, "at": "gate"},
+      {"say": "nine", "text": "My last guards do not know it yet. I am sorry for that.", "mood": "embarrassed"}]},
+    {"id": "again", "when": [{"after": "one", "seconds": 150}], "every": 200, "times": 40, "until": "signed", "do": [{"ask": true, "player": 2, "at": "gate"}]},
+    {"id": "witness", "when": [{"after": "four"}, {"near": "heart", "who": "car", "least": 1}, {"near": "heart", "who": "sea-car", "least": 1}], "wait": 3, "do": [
+      {"done": "heart"}, {"done": "heart-sea"}, {"peace": true}, {"join": "guard5"}, {"say": "nine", "text": "Two commanders. The form also needs a witness.", "mood": "reads the last page"}]}
+  ],
+  "without": ["ask3"]
+}

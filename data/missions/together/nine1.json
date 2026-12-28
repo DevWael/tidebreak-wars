@@ -1,0 +1,111 @@
+{
+  "of": "nine1", "id": "nine1two", "friend": 1,
+  "parts": ["Soldiers and the Mount", "The road, then the ships"],
+  "places": {
+    "south-camp": [264, 392, 14], "road-block": [438, 296, 30], "east": [560, 285, 28], "road": [470, 290, 18],
+    "mast": [245, 122, 26], "deep": [268, 142, 18], "hatch": [310, 134, 20],
+    "far-north": [330, 22, 16], "narrows": [382, 160, 26], "sound": [354, 118, 20], "fleet-post": [360, 112, 20],
+    "coil-1": [262, 150, 8], "coil-2": [272, 100, 8], "east-deep": [560, 60, 20]
+  },
+  "units": [
+    {"type": "halberd", "player": 0, "count": [2, 2, 3, 3], "at": "camp"},
+    {"type": "riflemen", "player": 0, "count": [6, 6, 6, 7], "at": "camp"},
+    {"type": "missile-team", "player": 0, "count": [4, 4, 4, 5], "at": "camp"},
+    {"type": "halberd", "player": 1, "count": [4, 3, 4, 4], "at": "south-camp"},
+    {"type": "gun-truck", "player": 1, "count": 2, "at": "south-camp"},
+    {"type": "missile-team", "player": 1, "count": 2, "at": "south-camp"},
+    {"type": "conscripts", "player": 2, "count": [3, 5, 5, 6], "at": "square", "tag": "hatem"},
+    {"type": "grenadiers", "player": 2, "count": [1, 2, 3, 3], "at": "yard", "tag": "hatem"},
+    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "gate", "tag": "hatem", "order": "Inside", "to": "gate"},
+    {"type": "pillbox", "player": 2, "at": "post", "tag": "hatem"},
+    {"type": "mule", "player": 2, "count": [1, 1, 2, 2], "at": "road", "tag": "patrol"},
+    {"type": "conscripts", "player": 2, "count": [2, 2, 2, 3], "at": "road", "tag": "patrol"},
+    {"type": "bulwark", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"},
+    {"type": "conscripts", "player": 2, "count": [1, 2, 2, 2], "at": "east", "tag": "counter"}
+  ],
+  "goals": [
+    {"id": "block", "text": "Block the road", "at": "road-block"},
+    {"id": "off", "text": "Get off the road", "at": "yard"},
+    {"id": "boats-out", "text": "Stop the boats", "at": "narrows", "carry": "fleet"},
+    {"id": "walkers", "text": "Stop the walkers", "at": "sound", "carry": "fleet"},
+    {"id": "mast", "text": "Show Loretta the mast", "at": "mast-itself", "until": "Flood"},
+    {"id": "shell", "text": "Shell the mast", "at": "fleet-post", "carry": "fleet"}
+  ],
+  "without": ["fleet"],
+  "events": [
+    {"id": "start", "do": [{"goal": "take", "for": 0}, {"goal": "block", "for": 1}]},
+    {"id": "parked", "when": [{"near": "road-block", "who": "second", "least": 1}], "wait": 4, "do": [{"say": "egypt", "for": 1, "text": "Loretta! You are parking on my road.", "mood": "outraged, delighted to see her"}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "first", "most": 11}, {"not": "year"}], "wait": 5, "every": 35, "times": 9, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "riflemen", "player": 0, "count": 2, "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": [1, 1, 2, 2], "at": "camp"}}]},
+    {"id": "help-road", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 5}, {"not": "rises"}], "wait": 5, "every": 35, "times": 9, "do": [
+      {"send": {"type": "halberd", "player": 1, "count": 2, "at": "south-camp"}}, {"send": {"type": "missile-team", "player": 1, "count": [1, 1, 1, 2], "at": "south-camp"}}]},
+
+    {"id": "taken", "when": [{"vent": "square", "side": 0}], "do": [
+      {"done": "take"}, {"goal": "hold", "for": 0}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
+    {"id": "road-first", "when": [{"after": "start", "seconds": 50}], "do": [{"order": "counter", "to": "square"}]},
+    {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
+      {"order": "hatem", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},
+    {"id": "counter2", "when": [{"after": "road-first", "seconds": 40}, {"not": "year"}], "every": [60, 52, 48, 44], "times": 20, "until": "rises", "do": [
+      {"send": {"type": "bulwark", "player": 2, "count": 1, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "grenadiers", "player": 2, "count": [0, 1, 1, 1], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}}]},
+    {"id": "row", "when": [{"after": "taken", "seconds": 35}, {"not": "year"}], "every": [70, 60, 55, 50], "times": 4, "until": "rises", "do": [
+      {"send": {"type": "grenadiers", "player": 2, "count": [1, 1, 1, 2], "at": "hatch", "tag": "counter", "order": "Attack", "to": "square"}},
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 1, 2, 2], "at": "hatch", "tag": "counter", "order": "Attack", "to": "square"}}]},
+    {"id": "walls", "when": [{"after": "taken", "seconds": 75}, {"not": "rises"}], "do": [{"say": "usa", "for": 0, "text": "Put your soldiers in the walls. They like walls.", "mood": "friendly advice"}]},
+    {"id": "wet", "when": [{"tide": "Rising"}], "wait": 15, "do": [
+      {"done": "block"}, {"goal": "off", "for": 1}, {"say": "usa", "for": 1, "text": "The road goes under water. Tanks up the Mount. My ships are coming.", "mood": "looks at her wet boots"},
+      {"send": {"type": "beeline", "player": 1, "at": "far-north", "tag": "fleet"}},
+      {"send": {"type": "lamplighter", "player": 1, "count": [2, 2, 2, 3], "at": "far-north", "tag": "fleet"}},
+      {"send": {"type": "coxswain", "player": 1, "count": [2, 2, 3, 3], "at": "far-north", "tag": "fleet"}}]},
+    {"id": "afloat", "when": [{"after": "wet", "seconds": 12}, {"near": "road-block", "who": "second", "most": 0}], "do": [{"done": "off"}, {"goal": "boats-out", "for": 1}]},
+    {"id": "late-off", "when": [{"after": "wet", "seconds": 55}, {"not": "afloat"}], "do": [{"done": "off"}, {"goal": "boats-out", "for": 1}]},
+    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [40, 36, 34, 32], "times": 20, "do": [
+      {"send": {"type": "mule", "player": 2, "count": [1, 2, 2, 3], "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}}]},
+    {"id": "pikes", "when": [{"after": "rises", "seconds": 25}, {"not": "year"}], "every": [70, 60, 55, 50], "times": 4, "do": [
+      {"send": {"type": "pike", "player": 2, "count": [0, 1, 1, 1], "at": "east-deep", "tag": "counter", "order": "Hunt"}}]},
+
+    {"id": "year", "when": [{"tide": "Flood"}, {"vent": "square", "side": 0}], "do": [
+      {"done": "hold"}, {"done": "now"}, {"done": "boats-out"}, {"order": "player:2", "task": "Move", "to": "east"},
+      {"say": "usa", "text": "High water. The Mount is ours! Somebody take a picture.", "mood": "proud, laughing"}]},
+    {"id": "extra", "when": [{"tide": "Flood"}, {"not": "year"}], "do": [{"goal": "now", "for": 0}]},
+
+    {"id": "wakes", "when": [{"after": "year", "seconds": 17}], "do": [
+      {"send": {"type": "storm-coil", "player": 3, "at": "mast", "tag": "mast-itself", "legs": true, "name": "Mast", "least": 40}},
+      {"send": {"type": "strider", "player": 3, "count": [2, 2, 2, 3], "at": "mast", "tag": "watch"}},
+      {"look": "mast", "seconds": 30},
+      {"say": "nine", "text": "Station Nine. Good morning. Somebody is standing on me.", "mood": "a very old, very polite machine"}]},
+    {"id": "closed", "when": [{"after": "wakes", "seconds": 9}], "do": [
+      {"goal": "stay", "for": 0}, {"goal": "walkers", "for": 1}, {"say": "nine", "text": "The sea is closed. Please go home.", "mood": "polite, no feeling at all"},
+      {"send": {"type": "hornets", "player": 3, "count": [2, 3, 5, 5], "at": "mast", "order": "Attack", "to": "square"}}]},
+    {"id": "see", "when": [{"after": "guests", "seconds": 9}], "do": [{"say": "usa", "text": "Hatem, on our side? I am turning the ships. Mostly to see that.", "mood": "disbelief, amused"}]},
+    {"id": "wave", "when": [{"after": "closed", "seconds": 20}], "every": [56, 50, 48, 48], "times": 6, "until": "leaves", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [2, 3, 4, 4], "at": "hatch", "order": "Attack", "to": "square"}},
+      {"send": {"type": "hornets", "player": 3, "count": [2, 3, 4, 4], "at": "mast", "order": "Attack", "to": "square"}}]},
+    {"id": "wave-sea", "when": [{"after": "closed", "seconds": 40}], "every": [80, 70, 64, 58], "times": 5, "until": "down", "do": [
+      {"send": {"type": "pike", "player": 3, "count": 1, "at": "east-deep", "order": "Hunt"}}]},
+    {"id": "help-ships", "when": [{"after": "wet", "seconds": 40}, {"alive": "fleet", "most": 3}], "wait": 5, "every": [50, 50, 45, 36], "times": 15, "until": "down", "do": [
+      {"send": {"type": "lamplighter", "player": 1, "at": "far-north", "tag": "fleet"}}, {"send": {"type": "coxswain", "player": 1, "at": "far-north", "tag": "fleet"}}]},
+    {"id": "help-beeline", "when": [{"after": "wet", "seconds": 40}, {"alive": "fleet", "type": "beeline", "most": 0}], "wait": 5, "every": 50, "times": 8, "until": "down", "do": [
+      {"send": {"type": "beeline", "player": 1, "at": "far-north", "tag": "fleet"}}]},
+    {"id": "drop", "when": [{"after": "guests", "seconds": 40}, {"alive": "first", "most": 12}], "every": [45, 45, 42, 36], "times": 8, "until": "leaves", "do": [
+      {"send": {"type": "missile-team", "player": 0, "count": [2, 2, 3, 5], "at": "court"}}, {"send": {"type": "riflemen", "player": 0, "count": 2, "at": "court"}}]},
+    {"id": "fog", "when": [{"after": "closed", "seconds": 120}, {"tide": "Flood"}], "wait": [100, 100, 100, 100], "do": [
+      {"weather": "Fog", "lasts": 700}, {"say": "nine", "text": "The view is closed too.", "mood": "thorough, as polite as ever"}]},
+
+    {"id": "leaves", "when": [{"tide": "Falling"}, {"after": "closed"}], "do": [
+      {"done": "stay"}, {"done": "walkers"}, {"goal": "mast", "for": 0}, {"goal": "shell", "for": 1},
+      {"send": {"type": "coil-crawler", "player": 3, "count": [1, 2, 3, 4], "at": "deep"}},
+      {"send": {"type": "storm-coil", "player": 3, "count": 1, "at": "coil-1", "legs": true}},
+      {"send": {"type": "halberd", "player": 0, "count": [4, 3, 3, 3], "at": "camp"}},
+      {"say": "egypt", "text": "The sea leaves. My favourite hour! After you, Commander.", "mood": "eager, rubbing his hands"}]},
+    {"id": "eyes", "when": [{"after": "leaves", "seconds": 9}], "do": [{"say": "usa", "text": "I have the long guns, and I see only fog. Be my eyes!", "mood": "squints from her bridge"}]},
+    {"id": "aims", "when": [{"after": "leaves"}, {"near": "fleet-post", "who": "fleet", "type": "beeline", "least": 1}], "do": [{"frail": "mast-itself"}]},
+    {"id": "more", "when": [{"after": "leaves", "seconds": 60}, {"alive": "first", "most": 9}], "every": 50, "times": 100, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": 3, "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": 2, "at": "camp"}}]},
+    {"id": "guards", "when": [{"after": "leaves", "seconds": 60}], "every": [80, 70, 60, 55], "times": 5, "until": "down", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "hatch", "order": "Hold", "to": "mast"}}]},
+    {"id": "down", "when": [{"after": "wakes", "seconds": 1}, {"alive": "mast-itself", "most": 0}], "do": [
+      {"peace": true}, {"done": "mast"}, {"done": "shell"}, {"say": "nine", "text": "Ouch. This station is now closed for repairs.", "mood": "as polite as ever"}]}
+  ]
+}
