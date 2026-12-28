@@ -33,7 +33,7 @@ public sealed class Sum
 public sealed class Tally
 {
     public Sum All { get; } = new();
-    /// <summary>By the country of the player ("" for none), the level of the best enemy, the title of the map and the kind of match.</summary>
+    /// <summary>By the country of the player ("" for none), the level of the best enemy, the title of the map (one for all new coasts) and the kind of match.</summary>
     public IReadOnlyDictionary<string, Sum> Countries => _countries;
     public IReadOnlyDictionary<string, Sum> Levels => _levels;
     public IReadOnlyDictionary<string, Sum> Maps => _maps;
@@ -51,7 +51,7 @@ public sealed class Tally
         foreach (PlayedMatch match in matches)
         {
             All.Add(match);
-            foreach ((Dictionary<string, Sum> group, string key) in (ReadOnlySpan<(Dictionary<string, Sum>, string)>)[(_countries, match.Own.Country ?? ""), (_levels, match.Level), (_maps, match.Map), (_kinds, match.Kind)])
+            foreach ((Dictionary<string, Sum> group, string key) in (ReadOnlySpan<(Dictionary<string, Sum>, string)>)[(_countries, match.Own.Country ?? ""), (_levels, match.Level), (_maps, match.CountedMap), (_kinds, match.Kind)])
             {
                 if (!group.TryGetValue(key, out Sum? sum)) group[key] = sum = new Sum();
                 sum.Add(match);
@@ -76,7 +76,7 @@ public sealed record Best(BestKind Kind, PlayedMatch? Before = null, int Count =
 
     /// <summary>The most waves that were survived on a map at a level: alone or with a friend, and with or without unlimited money. Who went back to a save sets no best. 0: nobody has played that yet.</summary>
     public static int WavesOf(IEnumerable<PlayedMatch> matches, string map, string level, bool friend, bool unlimited) =>
-        matches.Where(m => m.Waves != null && m.WentBack == 0 && m.Map == map && m.Level == level && m.Players.Length > 2 == friend && m.UnlimitedMoney == unlimited).Select(m => m.Waves!.Value).DefaultIfEmpty(0).Max();
+        matches.Where(m => m.Waves != null && m.WentBack == 0 && m.CountedMap == PlayedMatch.MapKey(map) && m.Level == level && m.Players.Length > 2 == friend && m.UnlimitedMoney == unlimited).Select(m => m.Waves!.Value).DefaultIfEmpty(0).Max();
 
     /// <summary>What is new about a match, the most important first. Only a win brings something, or more waves than ever.</summary>
     public static Best[] Of(IReadOnlyCollection<PlayedMatch> before, PlayedMatch match)

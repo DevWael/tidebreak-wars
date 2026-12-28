@@ -62,5 +62,6 @@ An event is told **once**: by the voice, or by a text, or by a sound. The ring o
 | replay | recording, playback | `Tape`, `Showing` |
 | film (one or two minutes of a match, cut by the game) | movie, trailer, highlights | `FilmWork`, `FilmShow` |
 | Easy, Medium, Hard, Admiral | level 1 to 4 | `BotLevel` |
+| new coast; one of them by its name, and with its number where somebody may want it again: "Selvalan 24" | random map, generated map, seed | `Coast`, `CoastName`, `MapName` |
 
 Documents for people who work on the code may say Ebb and Flood where they name the constants, and "narrator" for the announcer. Names of buildings and units are names: "Brine Extractor" stays.

@@ -22,7 +22,11 @@ public partial class Battle
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (Paused || _done) return;
+        if (Paused || _done)
+        {
+            if (_done && input is InputEventKey { Pressed: true, Echo: false } last && IsRetry(last)) RetryWanted?.Invoke();
+            return;
+        }
         switch (input)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } button: Click(button); break;
@@ -40,6 +44,11 @@ public partial class Battle
             case InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } when _pendingStays: Pending = null; _pendingStays = false; break;
         }
     }
+
+    /// <summary>One key begins a sharp battle anew. It is the one of the defences, which these battles do not have.</summary>
+    public bool CanRetry => Mission?.IsSharp == true && Base == null && Replay == null;
+    public event Action? RetryWanted;
+    public bool IsRetry(InputEventKey key) => CanRetry && Keys.Find(Combo.Of(key)) == Act.Support;
 
     /// <summary>A button or key can be let go while a menu lies over the battle, and then nobody tells. So nothing is held after it.</summary>
     private void LetGo()
@@ -175,10 +184,12 @@ public partial class Battle
             case Act.HealthBars: Settings.Set(Habit.HealthBars, !Settings.Has(Habit.HealthBars)); break;
             case Act.HideScreen: HudHidden = !HudHidden; break;
             case Act.Picture: SavePicture(); break;
+            case Act.Photo: WantPhoto(); break;
             case Act.NextWave: CallWave(); break;
             case Act.QuickSave or Act.QuickLoad: SaveWanted?.Invoke(act); break;
             case >= Act.View1 and <= Act.View4: if (_bookmarks[act - Act.View1] is { } saved) LookAt(new Vector2(saved.X, saved.Z)); break;
             case Act.Structures: OpenPage(Tab.Structures); break;
+            case Act.Support when CanRetry: RetryWanted?.Invoke(); break;
             case Act.Support: OpenPage(Tab.Defences); break;
             case Act.Infantry: OpenPage(Tab.Infantry); break;
             case Act.Vehicles: OpenPage(Tab.Vehicles); break;

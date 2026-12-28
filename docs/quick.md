@@ -12,6 +12,8 @@ How a match gets from START to its first picture, what was done to make it short
 | After START, beside the drawing | A copy of the land, the match on it | `Main.Build` |
 | After START, with the drawing | The nodes of the world, and what goes to the graphics card | `Battle`, `Terrain`, `Hud` |
 
+A new coast has to be drawn before anything else of it can be made ready. `game/CoastWork.cs` does that beside the menu, at most two at a time: for the set-up, for a replay in the list, for the challenge of the day. Until it is ready a `CoastSign` moves in the place of the picture. `Ahead` waits for it, and START draws only what is not drawn yet.
+
 Nothing of what the menu does is needed. Who presses START at once waits for the step that is under way, and the rest is done then.
 
 ## What stays, and what goes

@@ -9,17 +9,18 @@ public partial class SelfTest
     private async Task CheckEleven()
     {
         Campaign.Pretend();
-        bool Has(string name) => Find<Button>(main).Any(b => b.Name == name && b.IsVisibleInTree());
+        // All campaigns are always there, in the same places, and one is pressed.
+        string Open() => string.Join(' ', Find<Button>(main).Where(b => b.Name.ToString().StartsWith("Campaign ") && b.IsVisibleInTree()).Select(b => b.ButtonPressed ? "open" : "shut"));
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
             main.ShowMissions();
             await Frames(5);
-            Check($"one campaign is open and the two others have a picture, size {size}", Has("Campaign ten") && Has("Campaign xi") && !Has("Campaign nine") && Fits() && Inside());
+            Check($"one campaign is open and the others stand beside it, size {size}", Open() == "open shut shut shut" && Fits() && Inside());
             Shoot($"eleven-page-{size}");
-            Find<Button>(main).First(b => b.Name == "Campaign xi").EmitSignal(BaseButton.SignalName.Pressed);
+            await Click(Find<Button>(main).First(b => b.Name == "Campaign xi").GetGlobalRect().GetCenter(), MouseButton.Left);
             await Frames(4);
-            Check($"a press opens the third one, size {size}", Find<MissionScreen>(main).Single().Chosen is { Id: "xi1" } && Has("Campaign nine") && Has("Campaign ten") && !Has("Campaign xi") && Fits() && Inside());
+            Check($"a press opens the third one, size {size}", Find<MissionScreen>(main).Single().Chosen is { Id: "xi1" } && Open() == "shut shut open shut" && Find<Button>(main).Any(b => b.Name == "xi1") && !Find<Button>(main).Any(b => b.Name == "Mission1") && Fits() && Inside());
             Shoot($"eleven-open-{size}");
         }
         Video.Set(Setting.InterfaceSize, 2);
@@ -30,7 +31,7 @@ public partial class SelfTest
             Battle battle = main.StartMatch(plan.Setup(BotLevel.Easy, plan.Players[0].Base ? BotLevel.Easy : null));
             await Done(() => !battle.Paused);
             HideWorld(battle);
-            battle.Pilot = new MissionPilot(battle.Match);
+            battle.Pilot = new MissionPilot(battle.Match).Think;
             return battle;
         }
         // Plays on until an event of the mission has happened, or until the match is over.
@@ -75,7 +76,7 @@ public partial class SelfTest
         Check("the last boat comes home", await Happens(battle, "home-now"));
         await Happens(battle, "won");
         Check("and it is won", battle.Match.Winner == 0, $"{battle.Match.Winner}");
-        await Until(() => Has("Again") || FindButton(main, "Play again") != null, 900);
+        await Until(() => Find<Button>(main).Any(b => b.Name == "Again" && b.IsVisibleInTree()) || FindButton(main, "Play again") != null, 900);
         await Frames(30);
         Shoot("eleven-won");
         Check("the result fits", Fits() && Inside());

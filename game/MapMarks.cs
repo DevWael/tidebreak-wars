@@ -124,6 +124,9 @@ public sealed class MapMarks
         Ring(4, n => (bar.Corners[n], bar.Out[n]), middle, Bar, Bar, new Color(Bar, 0), 0);
     }
 
+    /// <summary>A building as a part of a base: a flat ground without an edge, that runs into the next one.</summary>
+    public void AddGround(Rect2 foot, Color colour) => Block(foot, Math.Min(foot.Size.X, foot.Size.Y) * 0.15f, colour, colour, colour, 0);
+
     /// <summary>A building that was there when somebody looked last: only its outline.</summary>
     public void AddMemory(Rect2 foot, Color colour)
     {

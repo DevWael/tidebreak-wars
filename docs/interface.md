@@ -26,11 +26,12 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 ## The set-up
 
-`game/SetupScreen.cs`, `.Players.cs`, `.Survival.cs`, `.Map.cs`, `.Fields.cs`. Everything in one view, from left to right: **you**, **the map**, **who plays**.
+`game/SetupScreen.cs`, `.Players.cs`, `.Survival.cs`, `.Map.cs`, `.Coast.cs`, `.Fields.cs`. Everything in one view, from left to right: **you**, **the map**, **who plays**.
 
 - **The kind of match** stands in the head: with bases, king of the harbour, survival, vents only. It was in two places before.
 - **You:** the unit that only this country has, the commander, colour, country, what it is good and bad at.
 - **The map** is as large as there is room. A click on a number takes that place, a second click gives it back to chance. The names of the countries stand at their places.
+- **New coast** is the first of the maps: [new-coast.md](new-coast.md). Its number and the key for another one stand in the line of its name, and only there. While it is drawn a line goes over an empty chart, without a word, and everything else can be chosen meanwhile.
 - **Who plays:** one level for all, the usual matches, and a row for each computer: country, level, colour, place, team, and a cross to take it out. With one computer the row has no level and no team, because the row above says it. "One more" adds one.
 - **Below** the faces of the commanders one will meet. A single enemy left to chance is one of five.
 - **Rules** has the rest behind one key. Beside the key stands only what is not as usual. When that is too much for the line, only the signs stay, and START never moves.
@@ -52,14 +53,17 @@ Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades an
 - **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
 - **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
 - **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea.
-- **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The enemies lie on top and are larger.
+- **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
-- **The row of work** has three jobs, or the first two and how many more there are. What is ready comes first; else they stand in the order in which they were ordered.
-- **A picture in the build menu** has a bar while it is made, a lock and the small picture of the building that is missing, or a tick when there can be only one and it is there. No words over it. The name of a missing building is in the card under the mouse.
+- **The row of work** has three jobs, each a picture and its time, and how many more there are. What is ready comes first, with its whole picture in a thick green frame; else they stand in the order in which they were ordered.
+- **A picture in the build menu** has a bar while it is made, the small picture of the building that is missing, or a tick when there can be only one and it is there. No words over it. The name of a missing building is in the card under the mouse.
 - **The upgrades of a page** leave it together, with the last one. Until then each keeps its place with a tick, and no other picture ever moves for it.
 - **Pages, tools, orders and stances** have a sign and their key. The name is in the card under the mouse. The name of the open page stands above its pictures.
 - **Powers** that wait show the time until they can be used, and no price.
 - **The unit card** has up to nine kinds of units, and a key for the next ones. Each has one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
-- **Fields on the ground** are only an edge, and not green: green is for what is selected.
+- **Up to fifteen pictures** stand in three wide columns, so that their names are large. Only a longer page or a low screen gets four.
+- **Health** is green, yellow, and deep orange for who is hardly alive. Red bars are the enemy.
+- **The countdown of a silo** stands beside the tide clock while there is room for it, so that nothing lies on the head of a giant.
+- **Fields on the ground** are only a thin edge, and not green: green is for what is selected.
 - The tide clock says the phase once. The card of an ability has its name, whether it is ready, and the switch.
 - The strip "Left-click: build here" goes with the hints of the first match, when somebody switches them off. What a strike would hit, and sea legs, stay.
