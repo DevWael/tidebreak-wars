@@ -169,6 +169,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=armoury")) { await CheckArmoury(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=photo")) { await CheckPhoto(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=scenes")) { await CheckScenes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=giants")) { await CheckGiants(); CheckErrors(); return; }
@@ -196,6 +197,8 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=own-match")) { await CheckOwnMatch(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=friends")) { await CheckFriends(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }

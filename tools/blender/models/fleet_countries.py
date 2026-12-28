@@ -1167,6 +1167,42 @@ def lenj_boat():
     m = ship(512, 308)
     m.way, m.at = np.eye(3) * 1.35, V(0, 0.72, 0)
     speedboat(m)
+    # From near she is a real boat: planks and lids on the deck, a rail of rubber, a windscreen, a rocket on its cradle, two motors with their legs.
+    top = lambda x, z: np.interp(z, (-1.75, -0.6, 0.6, 1.5, 2.1), (0.62, 0.62, 0.68, 0.78, 0.86)) + 0.10 * (1 - min(1, abs(x) / np.interp(z, (-1.75, -0.6, 0.6, 1.5, 2.1), (0.62, 0.74, 0.66, 0.36, 0.05)))) + 0.004
+    line = lambda *points: [(x, top(x, z), z) for x, z in points]
+    for z0, z1, x0, x1 in ((0.85, 1.42, 0.24, 0.13), (-1.42, -0.95, 0.50, 0.55)):
+        m.gap(line((-x0, z0), (0, z0), (x0, z0), (x1, z1), (0, z1), (-x1, z1)), UP, 0.022, closed=True)
+        m.bolts(line((-x0 * 0.8, z0 + 0.06), (x0 * 0.8, z0 + 0.06), (-x1 * 0.75, z1 - 0.06), (x1 * 0.75, z1 - 0.06)), UP, 0.022)
+    with m.only(0, 1):
+        m.lathe([0, top(0, 1.15) - 0.01, 1.12], [(0.10, 0), (0.10, 0.03), (0.06, 0.05)], "steel", 10, cap="steel")
+    for _ in m.both("near"):
+        with m.only(0, 1):
+            m.hose([(0.66, 0.60, -1.72), (0.765, 0.60, -0.6), (0.69, 0.655, 0.6), (0.39, 0.755, 1.5), (0.07, 0.845, 2.08)], 0.034, "gun", 5)
+            m.hose([(0.54, 0.30, -1.70), (0.675, 0.27, -0.6), (0.55, 0.33, 0.6), (0.29, 0.50, 1.45)], 0.018, "steel", 4)
+            # Frames of the screen, a grab rail on the roof, a seat behind it.
+            m.tube([0.46, 0.72, 0.62], [0.335, 1.155, 0.265], 0.022, "gun", 5)
+            m.tube([0.025, 0.72, 0.63], [0.018, 1.155, 0.268], 0.016, "gun", 4)
+            m.hose([(0.26, 1.15, 0.16), (0.26, 1.21, 0.12), (0.26, 1.21, -0.12), (0.26, 1.15, -0.16)], 0.014, "steel", 4)
+            m.box([0.38, 0.76, -0.62], [0.24, 0.12, 0.26], "orange", bottom=True, bevel=0.03)
+            m.box([0.38, 0.90, -0.74], [0.24, 0.22, 0.06], "orange", bottom=True, bevel=0.02)
+            # A motor: a band on its hood, a vent, the leg and the screw.
+            m.box([0.28, 0.93, -1.72], [0.275, 0.05, 0.415], "steel", bevel=0.01)
+            m.box([0.28, 0.32, -1.78], [0.08, 0.50, 0.16], "gun", bottom=True, bevel=0.015)
+            m.tube([0.28, 0.13, -1.66], [0.28, 0.13, -1.96], 0.055, "gun", 7)
+            m.disc([0.28, 0.13, -1.965], [0, 0, -1], 0.13, "steel", 9)
+            m.hose([(0.20, 0.98, -1.52), (0.16, 1.02, -1.30), (0.18, 0.80, -1.10)], 0.018, "gun", 4)
+            # Fins and clamps of the rocket, a cleat on the bow.
+            m.solid([[(0.13, 1.02, -1.32), (0.36, 1.10, -1.38), (0.36, 1.12, -1.20), (0.14, 1.06, -0.98)], [(0.13, 1.045, -1.32), (0.14, 1.085, -0.98), (0.36, 1.145, -1.20), (0.36, 1.125, -1.38)]], "orange")
+            m.box([0.20, top(0.2, 1.3) + 0.03, 1.36], [0.03, 0.05, 0.14], "steel", bevel=0.008)
+        with m.baked():
+            for t in (0.18, 0.5, 0.82):
+                m.box([0.28 + 0.133, 0.70 + 0.26 * t, -1.72], [0.012, 0.025, 0.24], "black", bottom=True)
+            for z in np.linspace(-1.5, 1.2, 12):
+                m.bolts([(np.interp(z, (-1.75, -0.6, 0.6, 1.5), (0.61, 0.735, 0.655, 0.36)), np.interp(z, (-1.75, -0.6, 0.6, 1.5), (0.53, 0.53, 0.59, 0.69)), z)], (1, 0.15, 0), 0.016)
+    with m.only(0, 1):
+        for z in (-0.95, -0.35, 0.12):
+            m.tube([0, 1.02 + (z + 1.35) * 0.124, z - 0.03], [0, 1.02 + (z + 1.35) * 0.124 + 0.007, z + 0.03], 0.222, "steel", 10, ends=False)
+        m.box([0, 0.86, -0.12], [0.30, 0.30, 0.10], "gun", bottom=True, bevel=0.015)
     m.way, m.at = np.eye(3), np.zeros(3)
     with m.only(0, 2):
         for x, paint in ((0.62, "portlamp"), (-0.62, "starlamp")):

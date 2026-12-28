@@ -4323,7 +4323,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Найкраща картинка для цього комп'ютера: {0}, {1}p. Зараз: {2}, {3}p.",
   "What costs most here: {0}": "Найбільше тут навантажує: {0}",
   "The whole report is copied. Paste it into a message.": "Увесь звіт скопійовано. Встав його в повідомлення.",
-  "Back to the menu": "Назад до меню"
+  "Back to the menu": "Назад до меню",
+  "Rockfall": "Обвал",
+  "Not on this map": "На цій карті немає",
+  "Volcano": "Вулкан",
+  "Whirlwind": "Смерч",
+  "Wild land": "Буйство природи"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "КОМП’ЮТЕР ГРАЄ ЗА",
@@ -4497,13 +4502,20 @@
   "9 gone in a minute": "Мінус 9 за хвилину",
   "Radar gone by 2:00": "Радар підірвано до 2:00",
   "None past the tanks": "Ніхто не минув танків",
-  "As good as new": "Як новенькі"
- },
- "wild land": {
-  "Volcano": "Вулкан",
-  "Rockfall": "Обвал",
-  "Whirlwind": "Смерч",
-  "Wild land": "Буйство природи",
-  "Not on this map": "На цій карті немає"
+  "As good as new": "Як новенькі",
+  "Armoury": "Арсенал",
+  "ARMOURY": "АРСЕНАЛ",
+  "TRY IT": "ВИПРОБУВАТИ",
+  "NATO": "НАТО",
+  "Soviet Union": "Радянський Союз",
+  "Numbers": "Характеристики",
+  "Health": "Здоров’я",
+  "Fly": "Політ",
+  "Drive": "Рух",
+  "Open": "Відкрити",
+  "Shoot": "Вогонь",
+  "Stars": "Зірки",
+  "Next": "Далі",
+  "Targets": "Мішені"
  }
 }

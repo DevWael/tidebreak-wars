@@ -11,6 +11,7 @@ namespace TidebreakWars.Game;
 ///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
 ///   --waves=Medium instead of --teams: survival together. --plan: everybody takes the sides that come for him, and the guest is ready
 ///   --mission=nine4two --level=Hard instead of --teams: a mission for two
+///   --looks=990/820/110,...: where each picture is taken, x and y in m, and how far it sees
 ///   --together=join:127.0.0.1:PORT [...]
 /// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
 /// </summary>
@@ -112,6 +113,8 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             if (_session.IsHost) _session.SetPace(100, false);
             battle.LookFrom(place, Option("zoom")?.ToFloat() ?? 90, 0);
         }
+        // What each picture shows: --looks=990/820/110,... with x and y in m, and how far it sees.
+        if (Option("looks")?.Split(',') is { } looks && _done < looks.Length && looks[_done].Split('/') is { Length: 3 } look) battle.LookFrom(new Vector2(look[0].ToFloat(), look[1].ToFloat()), look[2].ToFloat(), 0);
         int at = _ticks[_done++];
         if (Option("shots") is { } folder)
         {

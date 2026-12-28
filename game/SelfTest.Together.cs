@@ -153,6 +153,20 @@ public partial class SelfTest
         await Hit("Mapsalt-coast");
         Check("and a map made by hand needs none of this", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && host.Table!.Chairs.All(c => c.Land == LandState.Same)) && Seen("AnotherCoast") == null);
 
+        // One that the host has drawn: the whole drawing goes to everybody.
+        OwnShelf.Again(empty: true);
+        OwnShelf.Save("one", OwnSample.Ten, null);
+        await Hit("Mapstorm-coast");
+        string own = NewCoast.OwnCoast.TitleOf(OwnSample.Ten);
+        friend.Lands = CoastWork.PrintOf;
+        await Hit("OwnCoast");
+        Check("a coast that the host has drawn comes to everybody", await Soon(() => friend.Table!.Frame.Map == own && host.Table!.Chairs.Length == 4) && Says("HOOK ISLAND"), friend.Table!.Frame.Map);
+        friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
+        Check("and when all have made it of the strokes START can be pressed", await Later(() => host.Table!.Chairs[1] is { Ready: true, Land: LandState.Same } && !Seen("Go")!.Disabled && Seen("Start4") != null) && CoastWork.PrintOf(own) == new NewCoast.Coast(OwnSample.Ten).Print());
+        Shoot("together-own");
+        await Hit("Mapsalt-coast");
+        OwnShelf.Again(empty: true);
+
         // With the keys.
         await Tap(Key.Down);
         await Frames(2);

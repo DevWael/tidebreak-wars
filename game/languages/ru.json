@@ -4323,7 +4323,12 @@
   "Best picture for this computer: {0} with {1}p. Now it is {2} with {3}p.": "Лучшая картинка для этого компьютера: {0}, {1}p. Сейчас: {2}, {3}p.",
   "What costs most here: {0}": "Больше всего здесь нагружает: {0}",
   "The whole report is copied. Paste it into a message.": "Весь отчёт скопирован. Вставь его в сообщение.",
-  "Back to the menu": "Назад в меню"
+  "Back to the menu": "Назад в меню",
+  "Rockfall": "Обвал",
+  "Not on this map": "На этой карте нет",
+  "Volcano": "Вулкан",
+  "Whirlwind": "Смерч",
+  "Wild land": "Буйство природы"
  },
  "together": {
   "A COMPUTER PLAYS FOR": "КОМПЬЮТЕР ИГРАЕТ ЗА",
@@ -4497,13 +4502,20 @@
   "9 gone in a minute": "Минус 9 за минуту",
   "Radar gone by 2:00": "Радар взорван до 2:00",
   "None past the tanks": "Никто не прошёл танки",
-  "As good as new": "Как новенькие"
- },
- "wild land": {
-  "Volcano": "Вулкан",
-  "Rockfall": "Обвал",
-  "Whirlwind": "Смерч",
-  "Wild land": "Буйство природы",
-  "Not on this map": "На этой карте нет"
+  "As good as new": "Как новенькие",
+  "Armoury": "Арсенал",
+  "ARMOURY": "АРСЕНАЛ",
+  "TRY IT": "ИСПЫТАТЬ",
+  "NATO": "НАТО",
+  "Soviet Union": "СССР",
+  "Numbers": "Характеристики",
+  "Health": "Здоровье",
+  "Fly": "Полёт",
+  "Drive": "Движение",
+  "Open": "Открыть",
+  "Shoot": "Огонь",
+  "Stars": "Звёзды",
+  "Next": "Дальше",
+  "Targets": "Мишени"
  }
 }

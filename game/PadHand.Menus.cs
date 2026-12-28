@@ -94,14 +94,14 @@ public sealed partial class PadHand
         Pad.View = Vector2.Zero;
         for (int button = (int)JoyButton.DpadUp; button <= (int)JoyButton.DpadRight; button++)
             if (_down[button] && _clock > _repeatAt) { _repeatAt = _clock + 0.09; Renew(); Step(button); }
-        Vector2 stick = Pointing;
+        Vector2 stick = _strolls ? Vector2.Zero : Pointing;
         if (stick != Vector2.Zero) { (_byCross, _goal) = (false, null); Steer(stick, delta, Ring != null ? 0.5f : 1); } else Steer(stick, delta, 1);
-        Scroll(delta);
+        if (!_strolls) Scroll(delta);
         if (_look > 0 || _clock > _lookAt || stick != Vector2.Zero) { Renew(); Arrive(); if (_look > 0) _look--; }
         if (_goal != null && (!IsInstanceValid(_goal) || !_goal.IsVisibleInTree() || _look == 0)) _goal = null;
         if (_goal != null && _goal.GetGlobalRect().GetCenter() is var middle && middle.DistanceTo(At) > 1) Move(middle.Clamp(Vector2.Zero, Edge));
         PadMenus.Place? under = PadMenus.Under(_places, At);
-        Ring = under is { } place && IsInstanceValid(place.On) ? place.On.GetGlobalRect() : null;
+        Ring = !_free && under is { } place && IsInstanceValid(place.On) ? place.On.GetGlobalRect() : null;
     }
 
     /// <summary>A new screen: the ring stands where a person looks first. Back on the old one it stands where it was.</summary>

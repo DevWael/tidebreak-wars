@@ -217,7 +217,7 @@ public static class Post
             return players ? story : story with { Players = [] };
         }
         ulong seed = from.Long();
-        string title = from.Text(60);
+        string title = from.Text(NewCoast.OwnCoast.LongestTitle);
         int starts = MapFile.Knows(title) ? MapFile.PlacesOf(title) : throw new BadParcelException("There is no such map"); // nothing is drawn here
         var mode = from.One<MatchMode>();
         int points = from.Num(1, 1_000_000), money = from.Num(0, 10_000_000);
