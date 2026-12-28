@@ -270,7 +270,7 @@ public partial class UnitModels : Node3D
         foreach (Node part in scene.GetChildren())
             if (part is MeshInstance3D shape) levels[part.Name.ToString()[^1] - '0'] = shape.Mesh;
         scene.Free();
-        levels[4] ??= levels[3]; // only plants have a fifth level
+        levels[4] ??= levels[3];
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
         // A man is 20 points high from the usual height, and there are hundreds of them.
         if (_soldiers.Contains(file)) levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);

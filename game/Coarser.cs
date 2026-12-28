@@ -24,7 +24,7 @@ public static class Coarser
         if (best == null || best.Length / 3 > 2 * triangles) return fine;
         data[(int)Mesh.ArrayType.Index] = best;
         var coarse = new ArrayMesh();
-        coarse.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
+        Handed.Surface(coarse, data);
         return coarse;
 
         double Off(int[] corners) => Math.Abs(Math.Log(corners.Length / 3.0 / triangles));

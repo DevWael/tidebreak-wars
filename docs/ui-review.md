@@ -102,6 +102,22 @@ Rounds that brought nothing are in the table too. By the last rule above, round 
 
 The last round of each area judged the code after it was merged with eleven other changes, so its scenes are not quite those of the rounds before: the tide is longer, and the picture of the fleet comes from a match for the vents. After it a few things that the judges named were still put right: the dots around a fleet, the warning about shallow water, the tile of a building in work, the colour of a price, some labels. Nobody has scored those.
 
+### December 2026: the screens as one piece
+
+What was changed is in [interface.md](interface.md). Two rounds, with **one** new judge each instead of three, so a point more or less says nothing.
+
+| Menus | Identity | Hierarchy | Navigation | Type | Craft | Content | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Judge 1 | 82 | 76 | 81 | 72 | 74 | 76 | **77.0** |
+| Judge 2 | 82 | 77 | 80 | 76 | 75 | 81 | **78.3** |
+
+| Battle | Field | Glance | Hierarchy | Legibility | Commands | Craft | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Judge 1 | 80 | 71 | 68 | 64 | 75 | 76 | **72.5** |
+| Judge 2 | 80 | 74 | 73 | 68 | 75 | 77 | **74.6** |
+
+The second judge still found things in the battle: names of orders that were too small, and red for ships that only wait. Both were put right afterwards, and nobody has scored that.
+
 Pictures of the screens before and after are in [ui-review](ui-review).
 
 ## The models

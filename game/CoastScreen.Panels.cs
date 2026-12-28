@@ -42,17 +42,18 @@ public sealed partial class CoastScreen
             _round = Menu.Heading(row, "", 28);
             ShowRound(_war.Round);
         }
-        Menu.Key(row, T("Back"), () => Closed?.Invoke(), 150, 50, size: 21, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        // Where the words are long the title gives way, or the way back would stand outside.
+        // Where the words are long the title gives way, or the round would stand outside.
         float over = row.GetCombinedMinimumSize().X + 80 - GetViewportRect().Size.X, room = title.GetCombinedMinimumSize().X - over;
         if (over > 0) title.AddThemeFontSizeOverride("font_size", Menu.Letters(title.Text, 40, room, Look.Title));
         if (!IsNew && _war.News.Count > 0) ShowRound(_war.Round - 1);
-        if (IsNew || _war.Over) return;
+        // The way back is at the lower left, as on every other screen.
         var corner = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         corner.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (24, 204, -70, -22);
+        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (40, 420, -82, -26);
         _panels.AddChild(corner);
-        Menu.Key(corner, T("New war"), AskForAnother, 180, 48, size: 20, icon: "again").Name = "Other"; // no text
+        HBoxContainer ways = Menu.Row(corner, 14);
+        Menu.Key(ways, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        if (!IsNew && !_war.Over) Menu.Key(ways, T("New war"), AskForAnother, 190, 56, size: 22, icon: "again").Name = "Other"; // no text
     }
 
     private void ShowRound(int round)
@@ -182,7 +183,7 @@ public sealed partial class CoastScreen
         have.Add(aid);
         if (before >= Match.MostAids) return $"{T("Money")} +{Match.AidLeft:N0}"; // no text
         Union union = Country.Find(_war.Powers[War.Player].Country)!.Union;
-        int more = aid switch { Aid.Money => Match.AidMoney(before + 1) - Match.AidMoney(before), Aid.Tanks => Match.AidTanks(before + 1) - Match.AidTanks(before) + (before == 0 ? 1 : 0), // the first one comes with a light vehicle
+        int more = aid switch { Aid.Money => Match.AidMoney(before + 1) - Match.AidMoney(before), Aid.Tanks => Match.AidTanks(before + 1) - Match.AidTanks(before),
             Aid.Aircraft => Match.AidAircraft(before + 1, union) - Match.AidAircraft(before, union), _ => 0 };
         return more == 0 ? NameOf(aid) : $"{NameOf(aid)} +{more:N0}"; // no text
     }
@@ -347,5 +348,5 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
 internal static class CoastMaps
 {
     private static readonly Dictionary<string, Texture2D> _pictures = [];
-    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = ImageTexture.CreateFromImage(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
+    public static Texture2D Of(string title) => _pictures.TryGetValue(title, out Texture2D? ready) ? ready : _pictures[title] = Handed.Texture(MapCard.Paint(MapFile.Plan(title).Id, 1.2f));
 }

@@ -338,6 +338,16 @@ public static partial class Menu
         return (root, all);
     }
 
+    /// <summary>Where the pages of a screen stand, on every screen: in the head, at the other end from its name.</summary>
+    public static HBoxContainer Head(VBoxContainer body)
+    {
+        HBoxContainer head = body.GetChild<HBoxContainer>(0);
+        Gap(head);
+        HBoxContainer row = Row(head, 6);
+        row.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        return row;
+    }
+
     private sealed partial class Band : Control
     {
         public override void _Draw()
@@ -379,7 +389,7 @@ public static partial class Menu
             var image = new Image();
             image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='{wide}' height='{high}' viewBox='0 0 {wide} {high}'>{shapes}</svg>", 3);
             image.GenerateMipmaps();
-            var picture = ImageTexture.CreateFromImage(image);
+            var picture = Handed.Texture(image);
             picture.SetSizeOverride(new Vector2I(wide, high));
             return picture;
         }

@@ -168,7 +168,7 @@ void fragment() {
 		float gone = height - damp_line, even = smoothstep(0.88, 0.99, up.y);
 		damp = max(wet, 0.62 * smoothstep(0.35, -0.35, gone + 0.9 * uneven + 0.7 * specks - 0.5 * stays.r));
 		float rill = smoothstep(0.18, 0.70, stays.r) * smoothstep(1.3, 0.2, gone), pool = smoothstep(0.10, 0.34, stays.g - 0.45 * max(gone, 0.0)) * smoothstep(1.4, 0.6, gone) * even;
-		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(-0.03, -0.15, uneven + 1.3 * specks + 0.5 * (shade - 1.0) - 0.35 * stays.r));
+		film = max(max(rill * 0.8, pool), wet * even * 0.62 * smoothstep(0.05, -0.17, 1.5 * uneven + 0.45 * specks + 0.5 * (shade - 1.0) - 0.35 * stays.r)); // large calm sheets with a soft edge: with more specks it looks like camouflage
 		damp = max(damp, max(rill, pool));
 		colour *= 1.0 - 0.40 * film; // clear water over dark sand: what is bright in it is the sky
 		film *= smoothstep(level - 0.06, level + 0.03, height); // under the sea it is no mirror
@@ -176,7 +176,15 @@ void fragment() {
 		// The highest place that the sea reached: weed, wood and shells, in a line that breaks off and begins again.
 		float off = (height - high_water - 0.07) / max(0.03, sqrt(1.0 - up.y * up.y)) + 2.4 * uneven + 1.6 * specks;
 		float weed = smoothstep(0.75, 0.15, abs(off)) * smoothstep(-0.16, 0.10, specks + 0.5 * uneven) * even * (kinds.x == 11 ? 0.0 : 1.0);
-		colour = mix(colour, mix(vec3(0.045, 0.036, 0.018), vec3(0.55, 0.50, 0.43), step(0.80, night_luck(floor(place.xz * 3.5))) * 0.7), weed * 0.72);
+		if (weed > 0.0) {
+			// Shells and splinters: at most one in each field of 25 cm, longer than wide, turned and moved by chance. From far away they melt together.
+			vec2 many = place.xz * 4.0, field = floor(many);
+			float luck = night_luck(field), turn = 6.2832 * night_luck(field + 17.0), blur = 4.0 * exp2(lod) / LAYER_SIZE;
+			vec2 from = many - field - 0.5 - 0.40 * (vec2(night_luck(field + 41.0), night_luck(field + 73.0)) - 0.5);
+			from = vec2(dot(from, vec2(cos(turn), sin(turn))), dot(from, vec2(-sin(turn), cos(turn))) * 2.2);
+			float shell = step(0.45, luck) * smoothstep(0.05 + 0.5 * blur, -0.03 - 0.5 * blur, length(from) - 0.12 - 0.22 * fract(luck * 37.0));
+			colour = mix(colour, mix(vec3(0.045, 0.036, 0.018), vec3(0.55, 0.50, 0.43), shell * 0.7), weed * 0.72);
+		}
 	}
 	colour *= mix(1.0, 0.60, damp) * mix(1.0, 0.76, smoothstep(level + 0.34, level + 0.10, height + 0.08 * uneven)); // darkest where waves still reach
 	float rough = mix(detail.b, 0.40, damp);

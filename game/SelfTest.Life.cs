@@ -89,6 +89,18 @@ public partial class SelfTest
         LifeWay[] roads = [.. life.Plan!.Trips.Where(t => !t.Farm).Select(t => t.Way)];
         Check("no car stands in the sea when it rests", roads.Length > 0 && life.CarsWet == 0 && roads.All(w => Math.Min(w.Start.Y, w.End.Y) > Landscape.FloodLine + 0.3f), $"{roads.Length} roads, {life.CarsWet} wet, lowest end {roads.Min(w => Math.Min(w.Start.Y, w.End.Y)):F2}");
 
+        // ---- What one finds by chance ----
+
+        Check("somebody paints or flies a kite now and then, and a village has its fire", plan.People.Any(p => p.Task is LifeTask.Kite or LifeTask.Paint) && plan.Fires.Count > 0 && plan.Fires.All(f => f.Place.Y > Landscape.FloodLine), $"{plan.Fires.Count} fires");
+        foreach (string title in (string[])["Coral Isles", "Ember Island"])
+        {
+            var map = new Map(title);
+            LifePlan other = LifePlan.Of(map, Landscape.Of(map));
+            Vector3[] rare = [.. other.Sights.Select(s => s.Place), .. other.People.Where(p => p.Task is LifeTask.Kite or LifeTask.Paint).Select(p => p.Way.End), .. other.Boats.Where(b => b.Kind == LifeKind.WeddingBoat).Select(b => b.Way.Start)];
+            Check($"{title}: rare things are rare", rare.Length is > 3 and < 14 && other.Sights.Count > 0, $"{rare.Length}");
+            Check($"{title}: whales and dolphins have deep water all around", other.Sights.All(s => Enumerable.Range(0, 24).All(r => Landscape.Of(map).HeightAt(s.Place.X + LifePlan.Wide * Mathf.Sin(r * 0.262f), s.Place.Z + LifePlan.Wide * Mathf.Cos(r * 0.262f)) < -2.5f)));
+        }
+
         // ---- It stands still with the match ----
 
         battle.Freeze();

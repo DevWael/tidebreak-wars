@@ -179,7 +179,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return leg.Risk switch
         {
             Risk.SeaFirst when leg.Wait > 0 => (ice ? ship ? T($"{who} would wait for open water, there in {time}") : T($"{who} would wait for firm ice, there in {time}")
-                : ship ? T($"{who} would wait for deep water, there in {time}") : T($"{who} would wait for dry ground, there in {time}"), Bad),
+                : ship ? T($"{who} would wait for deep water, there in {time}") : T($"{who} would wait for dry ground, there in {time}"), Gold), // nobody is lost: red is for losses
             Risk.SeaFirst => (T($"{who}: too late"), Bad),
             Risk.NoWayBack => (ship ? T($"{who} would run aground here") : T($"{who} would drown here"), Bad),
             _ => (ice ? ship ? T($"there in {time}, freezes {after} later") : T($"there in {time}, the ice breaks {after} later") : ship ? T($"there in {time}, dries out {after} later") : T($"there in {time}, floods {after} later"), Ink),

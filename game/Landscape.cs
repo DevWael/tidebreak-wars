@@ -32,7 +32,7 @@ public sealed class Landscape
     public const float FloodLine = Tide.FloodLevel / 1000f;
 
     /// <summary>Something that stands on the ground.</summary>
-    /// <param name="Name">A model of assets/scenery, or "stone".</param>
+    /// <param name="Name">A model of assets/scenery, "stone", or a plant that Flora knows.</param>
     /// <param name="Sink">How deep it stands in the ground, in m.</param>
     public readonly record struct Thing(string Name, float X, float Z, float Size, float Turn, float Sink);
 
@@ -81,8 +81,12 @@ public sealed class Landscape
     /// <summary>The swell over this ground. The work begins when somebody asks for the first time.</summary>
     public readonly Lazy<Task<SeaField>> Swell;
 
+    /// <summary>The name of its files.</summary>
+    public readonly string Id;
+
     private Landscape(string id)
     {
+        Id = id;
         Swell = new(() => Task.Run(() => new SeaField(this)));
         string path = $"res://maps/{id}.view";
         if (!Godot.FileAccess.FileExists(path))
@@ -156,6 +160,7 @@ public sealed class Landscape
     /// <summary>Does all of it that needs no graphics card, beside the drawing. Whoever asks for something that is not ready does it then.</summary>
     public void Prepare()
     {
+        Planting.Of(this);
         _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
         lock (_work)
         {
@@ -193,19 +198,19 @@ public sealed class Landscape
     {
         if (_colourPicture != null) return _colourPicture;
         Prepare();
-        _colourPicture = ImageTexture.CreateFromImage(_picture!);
+        _colourPicture = Handed.Texture(_picture!);
         _picture!.Dispose();
         _picture = null;
         return _colourPicture;
     }
 
     /// <summary>The heights and slopes for the shader.</summary>
-    public Texture2D ShapePicture() => _shapePicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
+    public Texture2D ShapePicture() => _shapePicture ??= Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgh, System.Runtime.InteropServices.MemoryMarshal.AsBytes(Shape.AsSpan())));
 
     /// <summary>The form of the ground for the shader. Made once: after that only the graphics card has it, because a map of 2 km has 58 MB of it.</summary>
     public Texture2D FormPicture()
     {
-        _formPicture ??= ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
+        _formPicture ??= Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgbah, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_form.AsSpan())));
         _form = null;
         return _formPicture;
     }
@@ -213,7 +218,7 @@ public sealed class Landscape
     /// <summary>The materials for the shader, four in each of the two pictures. Made once, like the form.</summary>
     public Texture2D[] SharePictures()
     {
-        _sharePictures ??= [.. _share!.Select(s => ImageTexture.CreateFromImage(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
+        _sharePictures ??= [.. _share!.Select(s => Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, s)))];
         _share = null;
         return _sharePictures;
     }
@@ -241,7 +246,13 @@ public sealed class Landscape
     private static byte[] Unpack(byte[] packed, int length = 0)
     {
         using var stream = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
-        using var all = new MemoryStream(length);
+        if (length > 0)
+        {
+            var known = GC.AllocateUninitializedArray<byte>(length); // nothing is copied a second time
+            stream.ReadExactly(known);
+            return known;
+        }
+        using var all = new MemoryStream();
         stream.CopyTo(all);
         return all.ToArray();
     }

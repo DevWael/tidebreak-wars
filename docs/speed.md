@@ -53,7 +53,7 @@ What was done about it after version 0.13.1:
 - The ground shader kept a list of eight materials in memory for every point. A graphics card then works at fewer points at once. Now it takes the three largest into three variables. The picture differs by 0.4 to 0.7 of 255.
 - The materials are looked up once at the fitting size instead of with filtering at an angle. From the normal height a point covers 1.24 times as much ground one way as the other, which made every look two.
 - The ground had one point for each metre, 1.1 to 1.2 million triangles. `GroundShape` leaves out what is flat to 5 cm (10 cm where the sea never ends), which leaves 220,000 to 300,000. How the ground leans now comes from a picture (`Landscape.FormPicture`), so the light stays the same. The triangles lie a little too low and the sea ends where the picture of the heights says; they stand above the real ground less often than before.
-- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They keep every fourth leaf, twice as large. The fullest view there went from 1,150,000 to 564,000 triangles.
+- The 6,200 smallest shrubs of Wadden Sea had 546 triangles each and are a few points wide. They kept every fourth leaf, twice as large (now they have a shape of their own: [nature.md](nature.md)). The fullest view there went from 1,150,000 to 564,000 triangles.
 
 ## A map of 2 km
 
@@ -175,7 +175,7 @@ The time before is the sum of two runs on the same machine: the first ended afte
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
 | Triangles of the ground of a map. On a map larger than 640 m the ground may be up to 6 times less exact to get there, see `GroundShape.Fit` | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |
 | The coarser ground that throws the shadows | 120,000 | up to 103,000 | |
-| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 568,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
+| Triangles of plants, rocks and houses in the fullest view | 650,000 | up to 558,000, Strait of Malacca | A coarser last level for the model, or fewer of them |
 | Triangles of one unit or building from near | 37,000 | up to 36,129, Halberd | Leave out what nobody sees |
 | The same from far, when hundreds are on the screen | 1,800 | up to 1,757, the Codebreaker | `with m.only(0, 2)` in its script in `tools/models` |
 
@@ -229,6 +229,35 @@ December 28, 2026: the battle of the speed test, 300 units on Wadden Sea, 24 sec
 400 hits of heavy rockets in one moment cost 6 to 8 ms, once. What nobody sees is not drawn, so battles elsewhere cost nothing here. **Not measured:** the time of a real graphics card.
 
 `--speedtest --heavy --headless` with `--fixed-fps 30` measures it again in 15 seconds.
+
+## Trees, bushes and grass
+
+Counted on December 28, 2026, before and after the work of [nature.md](nature.md), both with everything else that was new on that day. Pictures of 640 x 360 at High, shadows counted too. "Before" is the version without it.
+
+| View | Triangles before | Now | Drawings before | Now |
+| --- | --- | --- | --- | --- |
+| Great Delta, usual height (205), three places | 628,000, 639,000, 327,000 | 791,000, 760,000, 350,000 | 1,734, 1,711, 1,685 | 1,847, 1,796, 1,710 |
+| Great Delta, near (60) | 711,000 | 1,367,000 | 1,503 | 1,557 |
+| Great Delta, far (330) | 802,000 | 855,000 | 2,362 | 2,413 |
+| Storm Coast, usual height, three places | 665,000, 403,000, 336,000 | 839,000, 429,000, 349,000 | 1,903, 1,789, 1,895 | 1,994, 1,830, 1,949 |
+| Storm Coast, near | 648,000 | 1,540,000 | 1,483 | 1,566 |
+| Storm Coast, far | 745,000 | 702,000 | 2,551 | 2,665 |
+
+From near it is more, because crowns have single leaves and the ground has grass. How long a frame takes on a real graphics card was not measured. A leaf covers few points and is never see-through, and the 3D picture costs by the point: see "Measured" above.
+
+Loading, from START to the first picture, three times each and both versions in turn, without a picture, on four processors with two versions of the same day:
+
+| What | Before | Now |
+| --- | --- | --- |
+| The first match of the program, Storm Coast | 5.7 to 6.1 s | 5.3 to 6.0 s |
+| After it Great Delta | 3.9 to 4.1 s | 3.8 to 4.0 s |
+| The same again | 1.1 to 1.3 s | 1.2 to 1.3 s |
+| Back to Storm Coast | 2.3 to 2.6 s | 2.3 to 2.6 s |
+| Most memory of the program | 3.29 to 3.30 GB | 3.23 to 3.26 GB |
+
+- **Why it is not slower:** plants are put together in the menu with their map. The files are read straight into the lists for the graphics card. `Landscape.Unpack` copied heights and materials a second time and does not any more, so another map asked for 990 MB on the way instead of 1,046, before life on the maps came in.
+- **Looks for a point:** 2 of 12 for a plant, 3 of 3 for rocks and houses (`--budget`).
+- **Download:** the models of plants and scenery take 39.1 MB instead of 34.9 in the repository.
 
 ## Large armies
 

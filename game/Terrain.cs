@@ -13,6 +13,8 @@ public partial class Terrain : Node3D
     private readonly MeshInstance3D _surface;
     /// <summary>Trees, rocks and houses, or null in a bare picture.</summary>
     public Scenery? Scenery { get; private set; }
+    /// <summary>Grass and flowers around the place that the player looks at.</summary>
+    public Undergrowth? Undergrowth { get; private set; }
     public Landscape Land { get; }
     public Trails Trails { get; }
     /// <summary>For the speed test: what draws the ground and the sea.</summary>
@@ -70,6 +72,7 @@ public partial class Terrain : Node3D
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
+        if (Scenery != null) AddChild(Undergrowth = new Undergrowth(this));
     }
 
     public override void _EnterTree()
@@ -113,6 +116,7 @@ public partial class Terrain : Node3D
         _ground.Tell("damp_line", level + 0.12f + slowly);
         _ground.Tell("high_water", Tides.Still ? level + 0.1f : Tide.FloodLevel / 1000f);
         _ground.Tell("warning", warning);
+        RenderingServer.GlobalShaderParameterSet("sea_line", new Vector2(level, level + 0.12f + damp));
         if (Land.Ice != null) _water.Tell("loose", Loose(cycle));
         ReachOfShadows(zoom);
     }
@@ -165,6 +169,17 @@ public partial class Terrain : Node3D
         paint.Tell("world", new Vector4(-Landscape.Beyond, -Landscape.Beyond, Land.Wide, Land.High));
     }
 
+    /// <summary>What <see cref="Undergrowth"/> must know of the ground to grow on it.</summary>
+    public void TeachGround(ShaderMaterial paint)
+    {
+        Teach(paint);
+        paint.Tell("land_colour", Land.ColourPicture());
+        for (int n = 0; n < 2; n++) paint.Tell($"share_{n}", Land.SharePictures()[n]);
+        paint.Tell("trails", Trails.Texture);
+        paint.Tell("trails_across", Trails.Across);
+        paint.Tell("map_size", new Vector2(Land.MapWide, Land.MapHigh));
+    }
+
     private void SetTextures()
     {
         int wide = Land.Wide, high = Land.High;
@@ -191,7 +206,7 @@ public partial class Terrain : Node3D
         if (Land.Ice != null)
         {
             _water.Tell("freezes", true);
-            _water.Tell("ice_map", ImageTexture.CreateFromImage(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
+            _water.Tell("ice_map", Handed.Texture(Image.CreateFromData(wide, high, false, Image.Format.R8, Land.Ice)));
             _water.Tell("floes", Ahead.Load<Texture2D>("res://assets/terrain/floes.webp"));
         }
         _water.Tell("waves", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));

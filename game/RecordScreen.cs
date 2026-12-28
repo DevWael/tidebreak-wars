@@ -72,7 +72,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center); // no text
         }
         if (empty) return;
-        Button delete = Menu.Key(foot, T("Delete the record"), Ask, 300, 56, Menu.Kind.Danger, 22);
+        Button delete = Menu.Key(foot, T("Delete the record"), Ask, 300, 56, Menu.Kind.Plain, 20);
         delete.Alignment = HorizontalAlignment.Left;
         Label key = Menu.Words(delete, T("Del"), 18, new Color("f0c3b9"), Look.Strong);
         key.HorizontalAlignment = HorizontalAlignment.Right;
@@ -656,7 +656,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             (MouseFilter, TextureFilter, SizeFlagsVertical) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, SizeFlags.ShrinkCenter);
             if (group == 0) _picture = Nation.Find(key)?.Flag;
-            if (group == 2 && MatchChoice.Maps.FirstOrDefault(m => m.Title == key) is { } plan) _picture = ImageTexture.CreateFromImage(MapCard.Paint(plan.Id, 1.2f));
+            if (group == 2 && MatchChoice.Maps.FirstOrDefault(m => m.Title == key) is { } plan) _picture = Handed.Texture(MapCard.Paint(plan.Id, 1.2f));
         }
 
         public override void _Draw()
