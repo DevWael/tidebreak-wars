@@ -134,9 +134,9 @@ public sealed partial class WildView : Node3D
             float high = great ? 88 * strong : 40, wide = great ? 5 + 33 * Mathf.Pow(age, 0.9f) * strong : 2 + 7 * age;
             Vector3 at = seen.Peak + new Vector3(Mathf.Cos(turn) * wide * Mathf.Sqrt(c), 1 + high * up, Mathf.Sin(turn) * wide * Mathf.Sqrt(c)) + seen.Wind * ((great ? 175 : 70) * age * age + 14 * age);
             float size = great ? 5.5f + 14.5f * Mathf.Sqrt(age) * (0.55f + 0.9f * b) : 2.2f + 6.5f * age;
-            Color ash = great ? new Color(0.050f, 0.043f, 0.042f).Lerp(new Color(0.300f, 0.275f, 0.262f), Mathf.Clamp(0.05f + 0.85f * age + 0.5f * (c - 0.5f), 0, 1)) : new Color(0.46f, 0.455f, 0.46f);
+            Color ash = great ? new Color(0.050f, 0.043f, 0.042f).Lerp(new Color(0.215f, 0.195f, 0.185f), Mathf.Clamp(0.05f + 0.85f * age + 0.5f * (c - 0.5f), 0, 1)) : new Color(0.46f, 0.455f, 0.46f);
             float fire = great ? Power(seen, now) * Mathf.Exp(-(at.Y - seen.Peak.Y) / 20) : 0.30f * Mathf.SmoothStep(seen.From - 25, seen.From, now) * Mathf.Exp(-age * 9);
-            ash += new Color(0.75f, 0.85f, 1.35f) * Bolt(seen, now, at) * (great ? 1 : 0);
+            ash += new Color(0.42f, 0.44f, 0.60f) * Bolt(seen, now, at) * (great ? 1 : 0);
             _ash.Cloud(at, size, ash with { A = (great ? 0.96f : 0.50f) * Mathf.SmoothStep(0, 0.05f, age) * Mathf.SmoothStep(1, great ? 0.30f : 0.2f, age) }, b, c * 6.28f + now * 0.12f * (b - 0.5f), fire, great ? 1 - 0.45f * age : 0.25f);
         }
     }
