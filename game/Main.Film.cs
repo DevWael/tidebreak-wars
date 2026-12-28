@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Film;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 
@@ -16,12 +17,14 @@ public partial class Main
     private void BeginFilm(Battle battle)
     {
         DropFilm();
+        (_story, _still) = (null, null);
         _matchFilm = battle.FilmTape();
-        if (_matchFilm is { } film) _filmWork = new FilmWork(film.Head, film.Tape);
+        if (_matchFilm is { } film) _filmWork = new FilmWork(film.Head, film.Tape, also: (_story = new Story()).Note);
     }
 
     private void FilmMatch(Action back)
     {
+        KeepStill();
         if (_matchFilm is { } film) ShowFilm(film.Head, film.Tape, false, back);
     }
 
