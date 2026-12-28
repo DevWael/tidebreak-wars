@@ -38,6 +38,9 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
     private static ulong _until;
     private static object? _language;
 
+    /// <summary>The names are others now.</summary>
+    internal static void Forget() => _known.Clear();
+
     private static string Known(Combo combo, bool isShort, Func<Combo, string> work)
     {
         if (Time.GetTicksMsec() > _until || !ReferenceEquals(_language, Language.Now)) { _known.Clear(); (_until, _language) = (Time.GetTicksMsec() + 2000, Language.Now); }
@@ -86,7 +89,7 @@ public readonly record struct Combo(Key Code, bool Ctrl = false, bool Alt = fals
 public static class Keys
 {
     /// <summary>Whether the keys have the names of a Mac. The self-test and --mac set it, so that they can be seen on every computer.</summary>
-    public static bool IsMac { get; set; } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
+    public static bool IsMac { get; set { field = value; Combo.Forget(); } } = OS.GetName() == "macOS" || OS.GetCmdlineUserArgs().Contains("--mac");
 
     /// <summary>German keyboards have another name for it.</summary>
     public static string CtrlName => Language.Rtl ? "Ctrl" : T("Ctrl"); // no text
