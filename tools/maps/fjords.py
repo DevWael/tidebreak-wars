@@ -20,6 +20,18 @@ WIDE, HIGH = 1920, 1760
 SEED = 2207
 FABRIC = -42        # degrees: the grain of the old rock. Ridges, skerries and clefts all follow it
 LOOK = {"sun": [-30, -122], "sun_colour": "ffe4c8", "sun_energy": 1.75, "sky_top": "5f80a4", "sky_horizon": "d3dbe1", "exposure": 0.84, "saturation": 0.97, "snow": 0.25, "water": [0.60, 0.80, 0.98]}
+# Start 2 lies between two rivals in a match of four and was ground down. Vents that hardly anybody used lie near the weak starts now.
+# docs/maps.md, "Fair starts in matches of four".
+FAIRER = {
+    "vents": {
+        "Fell Vent": ("Headland Vent", (759, 195)),
+        "Seal Island Vent": ("Cove Vent", (499, 1449)),
+        "Glacier Vent": ("Village Vent", (975, 315)),
+        "Valley Vent": (1219, 477),
+        "Headland Vent": ("Fell Vent", (817, 353)),
+    },
+    "salvage": [(671, 251), (813, 111), (643, 331), (743, 563), (913, 463), (659, 405), (1439, 1289)],
+}
 
 # ---- The plan, drawn by hand, in metres ----
 
