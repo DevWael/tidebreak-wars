@@ -147,6 +147,9 @@ public sealed partial class World
         if (Player[i] != player) ChangeHands(i, player);
     }
 
+    /// <summary>The same for somebody who sits in a transport: he stays inside.</summary>
+    internal void Hand(int guest, byte player) => Player[guest] = player;
+
     /// <summary>A unit changes its player where it stands. Whatever it did, and whatever others did with it as a friend or an enemy, is over.</summary>
     private void ChangeHands(int i, byte player)
     {

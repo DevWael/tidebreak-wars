@@ -184,9 +184,10 @@ public static partial class Menu
     }
 
     /// <summary>The size of letters with which a text fits into its room. The rooms were made for English, which keeps its size.</summary>
-    public static int Letters(string text, int size, float room, Font font)
+    /// <param name="always">English too: for a sentence, which can be longer than any room.</param>
+    public static int Letters(string text, int size, float room, Font font, bool always = false)
     {
-        if (Language.IsEnglish) return size;
+        if (Language.IsEnglish && !always) return size;
         string[] lines = Shown(text).Split('\n');
         while (size > Look.Least && lines.Any(l => Look.Wide(l, size, font) > room)) size--;
         return size;

@@ -149,6 +149,12 @@ They are a story, so they are written anew in each language and not translated. 
 
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
 
+## Sharp battles
+
+- Each has one line, and it is a joke. It is told anew in each language. "The raiders never read the tide table", "But they can carry" and "Nobody there ever looks down" are hints: they may not say more than the English does. The trick itself stands in [sharp-battles.md](sharp-battles.md) and never in a text.
+- The title is short, like that of a chess puzzle, and the list has room for about 16 letters. "Give and Take" is the saying that each language has for it: Donnant donnant, Toma y daca, Al gülüm ver gülüm, 주거니 받거니.
+- What a star is for stands beside a number, so it has no word that would have to agree with it: "عودة الشاحنات", "Довести грузовики", not "four trucks".
+
 ## Matches together
 
 The words of a table where friends meet, short and warm: the host is the one who invites (Gastgeber, anfitrión, hôte, хозяин, 房主, 방장).
@@ -156,6 +162,14 @@ The words of a table where friends meet, short and warm: the host is the one who
 - **"Ready"** of a person has a text of its own, `"Ready#person"`. The other one is about a building or a power, and that is another word in Portuguese, Japanese and German.
 - **Nobody knows whether a player is a woman or a man.** So the state is written without either: "ليس بعد", "Aún no", "Noch nicht", "Ещё нет". The one who is missing is named after a colon or a verb: "بانتظار: {0}", "Falta {0}", "Ждём: {0}".
 - "A COMPUTER PLAYS FOR", "IS BACK" and "HAS LEFT" stand above the name of the player and are read together with it.
+
+## The drawn coast, and survival with friends
+
+- **The brushes are one or two short words**, because they stand beside a picture. Russian and Ukrainian say "the deep" for the deep sea, and "start" is enough for the start place.
+- **The second line of the wave panel is read in a second**, so it has no sentence where a language is long: "Main attack: Lena". Turkish, Russian, Ukrainian, Chinese and Korean put the name behind a colon, so that it needs no ending.
+- **"Take this side" is what the player says to the others**, not what the game tells him: "This side is mine".
+- **"Given" is "Help"** in the eleven languages, and Arabic keeps the verb.
+- For a native reader: the word for the base vehicle (Russian "передвижная база", Japanese 基地車両, Persian "خودروی پایگاه"), and "Most come for one".
 
 ## The controller
 

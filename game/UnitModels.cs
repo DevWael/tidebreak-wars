@@ -225,17 +225,18 @@ public partial class UnitModels : Node3D
     }
 
     private readonly bool _post;
+    private bool _close;
 
     /// <summary>The shapes and the paint of a model, and its place in the drawing.</summary>
     private void Load(int m)
     {
         if (_paints[m] != null) return;
         Model model = Models[m];
-        Mesh[] meshes = LoadLevels($"res://assets/units/{model.File}.glb");
+        Mesh[] meshes = Standins.Levels($"res://assets/units/{model.File}.glb");
         var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>(model.Style != "" ? "res://soldier.gdshader" : "res://unit.gdshader") };
         string skin = _post && model.File == "gold-runner" ? "post-truck" : model.File; // no text
-        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_colour.webp"));
-        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/units/{skin}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{skin}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{skin}_detail.webp"));
         if (model.Style != "") paint.SetShaderParameter("moves", SoldierMoves.Of(model.Style).Picture);
         if (model.House == 1) paint.SetShaderParameter("plain", new Color("9c8a66"));
         if (model.Warm > 0) paint.SetShaderParameter("warm", model.Warm);
@@ -252,7 +253,7 @@ public partial class UnitModels : Node3D
         if (model.Style == "") TellRolls(model.File, model.Scale, paint);
         paint.SetShaderParameter("joints", (Vector3[])[.. model.Joints, .. new Vector3[8 - model.Joints.Length]]);
         (_skins[m], _paints[m]) = (meshes, paint);
-        for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
+        for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
         for (int far = 0; far < 2; far++) _shadows[m * 2 + far] = Add(meshes[2 + far], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
     }
 
@@ -274,9 +275,18 @@ public partial class UnitModels : Node3D
         levels[4] ??= levels[3];
         for (int level = 3; level >= 0; level--) levels[level] ??= levels[level + 1];
         // A man is 20 points high from the usual height, and there are hundreds of them.
-        if (_soldiers.Contains(file)) levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+        if (_soldiers.Contains(file))
+        {
+            Mesh?[] whole = [.. levels];
+            levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+            // Those that nobody needs any more go at once, for the same reason as in KeepOnly.
+            foreach (Mesh? mesh in whole.Distinct()) if (!levels.Contains(mesh)) mesh?.Dispose();
+        }
         return _levels[file] = levels!;
     }
+
+    /// <summary>The shapes of one file are given back, because nobody shows them now.</summary>
+    internal static void Forget(string file) { if (_levels.Remove(file, out Mesh[]? old)) foreach (Mesh mesh in old.Distinct()) mesh.Dispose(); }
 
     /// <summary>The shapes of other units and buildings are given back: see Ahead.</summary>
     public static void KeepOnly(HashSet<string> models)
@@ -298,6 +308,7 @@ public partial class UnitModels : Node3D
     {
         foreach (Throng? group in _groups) group?.Begin();
         foreach (Throng? shadow in _shadows) shadow?.Begin();
+        if (_close != Close) { _close = Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(Close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
         _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
@@ -372,11 +383,12 @@ public partial class UnitModels : Node3D
     {
         Load(m);
         Model model = Models[m];
-        float size = model.Long * _points / (where.Origin - _eye).Length() * Detail[Video.Get(Setting.UnitDetail)];
+        float size = model.Long * _points / (where.Origin - _eye).Length() * (Close ? Closer : Detail[Video.Get(Setting.UnitDetail)]);
         int level = 0;
         while (level < Levels - 1 && size < model.FinerAbove[level]) level++;
-        if (level == 0 && Video.Get(Setting.UnitDetail) < 2) level = 1;
+        if (level == 0 && !Close && Video.Get(Setting.UnitDetail) < 2) level = 1;
         _groups[m * Levels + level]!.Put(where, colour, pose);
+        if (Close && level < 2) return; // it throws its own shadow
         // A coarse shape is enough for a shadow, except that the coarsest ship has no mast and no turret.
         int shade = m * 2 + (size < model.CoarseShadow ? 1 : 0);
         _shadows[shade]!.Put(where, colour, pose);

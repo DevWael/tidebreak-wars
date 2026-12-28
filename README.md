@@ -33,6 +33,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The rules, for builders](docs/rules.md) | Units, orders, players and matches in the code, and how to add a unit |
 | [Screens and art](design/README.md) | Menus, battle HUD and the target look |
 | [Saved matches](docs/saves.md) | How a match is saved and goes on, what a new field needs, and what replays can use |
+| [The armoury](docs/armoury.md) | The hall with every unit and building, the range, and how its small models are made anew |
 | [Replays](docs/replays.md) | How the last 20 matches are kept and shown again, and how one jumps in them |
 | [Controller](docs/controller.md) | What every button of a controller does, what was decided, and how it works |
 | [Models made with Blender](docs/models.md) | What makes a model better from the normal height, and how to make one |
@@ -125,6 +126,8 @@ The first match with a base shows hints from the first power plant to the first 
 **Saved matches:** Ctrl + S (on a Mac Command + S) saves at any moment and Ctrl + O loads it; F5 and F9 do the same. With a name it goes through Esc, Save. The game also saves by itself every three minutes and when you leave, and CONTINUE on the first screen goes on from there. [What counts, and how it works](docs/saves.md).
 
 **Controller:** the whole game can be played with one. The first press takes it, the first move of the mouse gives it back. [More](docs/controller.md).
+
+**The armoury:** ARMOURY on the first screen leads into a hall by the sea where every unit and building stands. Go near, turn it, paint it for another country, and take it to the range to shoot at high or low water. [More](docs/armoury.md).
 
 **Replays:** the last 20 matches are kept by themselves, and REPLAYS on the first screen shows them again: from half to 16 times as fast, from any moment, with the sight of each team or of all. [More](docs/replays.md).
 
@@ -283,6 +286,8 @@ Nothing follows a script. A unit near the enemy compares the places around it tw
 A player's order always wins. Ctrl + F lets selected tanks use Lock Down by themselves, Ctrl + C lets hurt units drive home for repairs.
 
 **The hidden map:** you see what your units see. The rest lies under clouds until somebody goes there, and ground out of sight loses its colour. From a cliff you see down, from below you do not see up, and at high water ships and hovercraft look over the cliffs. The computer lives by the same rules. "The land: Known" in the match set-up takes the clouds away; the enemy stays hidden then too. For the rules in code see [docs/rules.md](docs/rules.md#sight).
+
+**Wild land:** once or twice in a match the land of four maps does something great: a volcano wakes, a mountain falls into the sound, a whirlwind crosses the reef, a wall of sand goes over the desert. A sign beside the tide clock says so 75 seconds before, and each leaves gold behind ([docs/wild.md](docs/wild.md)).
 
 **Weather:** fog, rain, snow and sand come over the map now and then, the same for everybody, and a sign beside the tide clock says so a minute before. The mouse on it shows what it takes. "Weather" in the match set-up: none, sometimes or often.
 

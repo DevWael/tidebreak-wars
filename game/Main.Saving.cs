@@ -8,7 +8,10 @@ namespace TidebreakWars.Game;
 // When a match is saved and loaded, and what the player hears of it. How it is done stands in Battle.Saving.cs and Saves.cs.
 public partial class Main
 {
-    private const int LongestGoodbye = 4000; // ms: closing the game never waits longer for a save
+    /// <summary>How long closing the game waits for a save before it asks, in ms, and then again each time. A busy computer needed five seconds.</summary>
+    internal static int AsksAfter { get; set; } = 20_000;
+    /// <summary>For the self-test: stands for a disk that takes its time. A save is only done when this is.</summary>
+    internal static Task SlowDisk { get; set; } = Task.CompletedTask;
     private static readonly string Broken = N("Saving failed. Your older saves are safe.");
 
     private readonly List<Task> _saving = [];
@@ -48,6 +51,7 @@ public partial class Main
         while (_saving.Count > 0) await Task.WhenAll([.. _saving]);
         await Saves.Written;
         await Replays.Written;
+        await SlowDisk;
     }
 
     private void CountToSave(double delta)
@@ -62,6 +66,14 @@ public partial class Main
     {
         string? wrong = await SaveMatch(battle, kind);
         if (_battle == battle && IsInstanceValid(battle) && (wrong ?? well) is { } text) battle.Tell(Shown(text), wrong != null);
+    }
+
+    /// <summary>A small file, like the settings or the missions he has won, could not be written. He hears it once.</summary>
+    private void TellOfFiles()
+    {
+        if (_loading || Filming || !KeptFile.ToTell) return;
+        string text = T("Saving failed. Settings and won missions may be lost.");
+        if (_battle is { Paused: false } battle && _screen == null) battle.Tell(text, true); else Tell(text);
     }
 
     private void SaveOrLoadQuickly(Act act)
@@ -171,9 +183,34 @@ public partial class Main
         if (goes && IsInstanceValid(this) && IsInsideTree()) ShowHome();
     }
 
-    /// <summary>Saves what runs and closes the game. A second wish closes it at once, and so does a save that takes too long: the older ones are whole.</summary>
+    private TaskCompletionSource? _hurry; // while closing waits for a save: he has wished again to close
+    private StillSaving? _asks;
+
+    /// <summary>Waits until everything is on the disk. When that takes long, or he wishes again to close, it asks. False: he would rather lose it.</summary>
+    private async Task<bool> IsKept(Task all)
+    {
+        while (!all.IsCompleted)
+        {
+            _hurry = new TaskCompletionSource();
+            await Task.WhenAny(all, _hurry.Task, Task.Delay(AsksAfter));
+            if (all.IsCompleted || !IsInstanceValid(this) || !IsInsideTree()) break;
+            _layer.AddChild(_asks = new StillSaving());
+            // It may be done while he still reads.
+            bool closes = await Task.WhenAny(all, _asks.Closes) != all && _asks.Closes.Result;
+            if (IsInstanceValid(_asks)) _asks.QueueFree();
+            _asks = null;
+            if (closes) return false;
+        }
+        _hurry = null;
+        await all; // so that a fault is told
+        return true;
+    }
+
+    /// <summary>Saves what runs and closes the game. When he wishes it again while it waits, it asks, and the third time it closes at once: the older saves are whole.</summary>
     private async void CloseGame()
     {
+        if (_closing && _asks == null && _hurry is { } hurry) { hurry.TrySetResult(); return; }
+        Action? menu = _afterPhoto; // from which the photo mode was opened
         EndPhoto(false); // the match has to be there to be saved
         bool again = _closing, stays = false;
         _closing = true;
@@ -187,18 +224,18 @@ public partial class Main
             Replays.Keep(before);
             Task<string?> save = _battle is { WorthSaving: true } battle && (!_loading || _saving.Count == 0) ? SaveMatch(battle, SaveKind.Auto) : Task.FromResult<string?>(null);
             if (_battle is { } running) running.Paused = true;
-            if (!save.IsCompleted || _saving.Count > 0) _layer.AddChild(wait = new WaitScreen(T("Saving the match")));
-            await Task.WhenAny(Both(), Task.Delay(LongestGoodbye));
+            if (!save.IsCompleted || _saving.Count > 0 || !PhotoFilm.Kept.IsCompleted) _layer.AddChild(wait = new WaitScreen(T("Saving the match")));
+            if (!await IsKept(Both())) return; // he does not want to wait
 
             // When it cannot be saved the player decides, as in all other places. A second wish to close does not ask.
             if (save.IsCompletedSuccessfully && save.Result is { } wrong && IsInstanceValid(this) && IsInsideTree())
             {
                 wait?.QueueFree();
                 stays = !await AskToLose(wrong) && IsInstanceValid(this) && IsInsideTree();
-                if (stays && before != null && _battle == before) before.Paused = paused;
+                if (stays && before != null && _battle == before) { before.Paused = paused; menu?.Invoke(); }
             }
 
-            async Task Both() { await save; await Saved(); if (before != null && _battle == before) KeepWaves(before); }
+            async Task Both() { await save; await Saved(); await PhotoFilm.Kept; if (before != null && _battle == before) KeepWaves(before); }
         }
         catch (Exception problem) { GD.PushError($"{problem}"); }
         finally

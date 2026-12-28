@@ -460,7 +460,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     {
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
-        2 => [PlayedMatch.NewCoast, .. MatchChoice.Maps.Select(m => m.Title)],
+        2 => [PlayedMatch.NewCoast, PlayedMatch.OwnCoast, .. MatchChoice.Maps.Select(m => m.Title)],
         _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival],
     };
 
@@ -472,6 +472,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         (1, "") => T("No computer"),
         (2, "") => T("No name"),
         (2, PlayedMatch.NewCoast) => T("New coast"),
+        (2, PlayedMatch.OwnCoast) => T("Own coast"),
         (3, nameof(MatchMode.Bases)) => T("With bases"),
         (3, nameof(MatchMode.Vents)) => T("Vents only"),
         (3, "Mission") => T("Mission"), // no text
@@ -664,7 +665,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         {
             var box = new Rect2(Vector2.Zero, Size);
             if (group == 0 && _picture != null) { SetupScreen.DrawFlag(this, _picture, box); return; }
-            if (group == 2 && key == PlayedMatch.NewCoast) { CoastSign.Chart(this, box, null); return; }
+            if (group == 2 && key is PlayedMatch.NewCoast or PlayedMatch.OwnCoast) { CoastSign.Chart(this, box, null); return; }
             DrawRect(box, new Color(0.006f, 0.022f, 0.034f));
             if (_picture != null)
             {

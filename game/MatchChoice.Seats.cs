@@ -27,7 +27,7 @@ public static partial class MatchChoice
     private static readonly Seat[] _seats = [.. Enumerable.Range(1, World.MostPlayers - 1).Select(n => new Seat(null, Any, n))];
 
     /// <summary>The map of the moment. A coast that is not drawn yet has its start places already, and nothing else.</summary>
-    public static MapPlan Plan => MapFile.PlanIfReady(Map) ?? Undrawn(Map);
+    public static MapPlan Plan => PlanOf(Map);
     /// <summary>How many players the map has room for, the player included.</summary>
     public static int Room => RoomOn(Plan);
     public static int RoomOn(MapPlan plan) => plan.Starts.Length == 2 ? 2 * Shared : plan.Starts.Length;

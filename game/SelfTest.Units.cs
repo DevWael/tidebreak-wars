@@ -30,6 +30,7 @@ public partial class SelfTest
             int unit = -1;
             battle.Paused = true;
             await Frames(3);
+            battle.Rest().Wait(); // the last tick may still be on its way
             unit = world.Add(Type(id), (byte)player, cell);
             world.Health[unit] = world.TypeOf(unit).Health * health;
             for (int i = 0; i < world.Count; i++) world.Stances[i] = Stance.HoldFire; // nobody else has a part in this

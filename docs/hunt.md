@@ -20,7 +20,8 @@ The number of a match is all that is needed to play it again.
 | `seconds=600` | No new match begins after ten minutes |
 | `once` | Without the save in the middle and without the replay |
 | `story` | What everybody has, every two minutes |
-| `kind=bases` | Only this kind: `bases`, `survival`, `mission`, `vents`, `harbour`, `wild` |
+| `kind=bases` | Only this kind: `bases`, `survival`, `mission`, `vents`, `harbour`, `wild`, `giants`, `coast`. `coast` is a round of the war for the coast, with the gifts of all regions after some rounds, and only comes when it is asked for |
+| `setup` | The set-up of each match, for a test |
 | `trace=82,7600,600,20` | What the unit in slot 82 has in mind: from tick 7600, for 600 ticks, every 20. With `only=` |
 | `ground` | With `trace`: the ground around it, and whether a way leads to safe ground |
 | `less=Stuck` | Leaves a rule out |
@@ -35,7 +36,10 @@ The number of a match is all that is needed to play it again.
 - No computer gives no order for six minutes.
 - A match without a winner after an hour is told. It is only a fault when one side is much stronger.
 - A match saved at any moment goes on in the same way, and a replay is the same match to the end.
+- A line of wall before a gun of a computer has its gun, and does not stand between it and the base.
 - `wild`: a player gives orders without sense beside those of his computer. They may do nothing, but they never break anything.
+
+**Ferries.** `dotnet run -c Release --project src/SpeedTest -- ferries matches=60` calls squads and vehicles from anywhere on their land into a ship or a helicopter, sends it away and lets them out, with nobody in their way. It tells who never came in and who never came out. `from=5 matches=1 trace=3` follows one trip. `src/SpeedTest/Ferries.cs`
 
 ### Hands that click wildly
 
@@ -57,6 +61,15 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 8 | **After a bridge has fallen, new units stay inside their factory and follow no order, to the end of the match** | The map was measured anew with the buildings on it, so the inside of each factory was an island. It is measured without buildings now, as at the start | 454 with `kind=giants` |
 | 9 | A truck stands in its own wall and stays there | As nr. 1, with a wall: the free cell beside it was near enough to call itself there | 452 with `kind=giants` |
 | 10 | After a match of teams (2v2, 1v2) the result has the name and flag of one country above the numbers of the whole team | The table was made for two players | the pictures of a 1v2 |
+| 11 | A computer that has lost its first base and has another one far away does nothing for the rest of the match, with 35,000 in its pocket. The match drags on until somebody finds its last building | Its next turret belonged to the old front, where nothing can be built any more, and everything finished behind it waited too | 13 with `kind=coast` |
+| 12 | A computer's wall stands alone in the middle of its base | The gun behind it had fallen, or stood on the far side of the base. In 4 of 30 matches | 10 and 15 with `kind=coast` |
+| 13 | Soldiers and vehicles called into a ship stay on the shore: 291 of 1,935 | They lost patience after a minute, while the ship was still on its way or they climbed down a bank; or they stood a hand's breadth too far from its door. Now 75 of 1,915, most of them because the ship waits for the sea | `ferries matches=42` |
+| 14 | Engineers on whom a building came down stay inside it for minutes | A tank beside them pushed them back with exactly the force with which they walked out. As nr. 6, but on a step aside, where nobody counted how long they stood | 110 with `kind=coast` |
+| 15 | On a busy computer the window closes without a word, although the match could not be saved | Closing waited four seconds for the save and then went on without its answer; the save needed five. It waits up to 20 now, with "Saving the match" on the screen, and a second wish to close still ends it at once | the part `saves` with eight busy processes beside it |
+| 16 | The program ends, or the disk is full, while a setting or a won mission is written: all settings or all missions are gone | The old file was emptied first and then written. The new one is written beside it now and takes its place at one blow: `game/KeptFile.cs`. One that cannot be read is kept as `.old` | reading the code |
+| 17 | A tank on the flats is called by a ship or a helicopter, runs from the sea and stays there. The transport comes for nothing | The way to safety took the place of the call. It goes on to the transport now as soon as it is safe | `ferries`: 5 of 42 matches |
+
+**The fresh reader.** At the end somebody read the repairs who had not made them, and found faults in repairs 11, 13 and 17: a tank that had run from the sea kept its ship from letting the others out, went to the ship against a newer order, and a planned ship could wait for ever for somebody on his way. Each has a test in `TransportTests.cs` now that failed before. A computer that finds no place for a building builds something else for four minutes, instead of ordering the same again at once.
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
@@ -73,20 +86,67 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 | The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
 | Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
 
-The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step, but no exported game was tried.
+The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
-**The end of the program.** Five times in about 200 runs on December 28, 2026, before this step, the program died while it closed, after `SELFTEST PASS`, so nobody noticed. Since the step it did not happen in 27 watched endings; that is too few to say that it is gone. `tools/selftest.sh` fails now when the program dies at any time.
+**What is left to the clean-up.** The hold does not help when the game lets go of a shape itself and loads the same file again: the engine stumbles while the clean-up of C# takes the old one. `UnitModels.LoadLevels` did that with the two coarse shapes of each soldier. It was found by the part `languages`, once in a full test. `cleanup` loads and drops the units again and again now: the error came in the first run, after 23 seconds at most. The shapes are given back at once now.
+
+**The end of the program.** The program sometimes died while it closed, five times in about 200 runs on December 28, 2026, after `SELFTEST PASS`, so nobody noticed. The player reads then that the game quit unexpectedly. Work beside the drawing still went on while the engine was taken down. So all such work of the game goes through `game/Beside.cs` now, and `Timeline.Busy` counts that of the replays (the packing of a state in a match together, `Referee.cs`, is not counted), and so does the end: `Beside.Quit` stops the match and waits up to 15 seconds until nothing is under way. If something still goes on then, the warning names who began it. After 0.3 seconds the sound is off, the picture black and the window down, so that nobody looks at a frozen game. `tools/check.py` finds a `Task.Run`, a `new Thread` or a `GetTree().Quit` anywhere else, and `tools/selftest.sh` fails when the program dies at any time.
+
+`tools/goodbye.sh 300 4` closes the game 300 times from the menu, from a match and while one is loading; with `--hasty` it ends as before.
+
+| 300 endings each, without a screen, debug build | Without the step of the build | With it |
+| --- | --- | --- |
+| At once, as before | 7 died, all while loading | 4 died, all while loading |
+| `Beside.Quit` waits | 0 | 0 |
+
+The part `eleven` died twice in three full tests of December 28, 2026, before `Beside.Quit`, with "Leaked unsafe reference" above it. It could not be made to die again: 96 endings beside other work, 60 of them with `--hasty`, and 0 deaths. So nobody knows whether `Beside.Quit` is the remedy for that one. As a precaution it collects once at the end and lets the clean-up of C# rest, and the self-test takes out its logger.
+
+**How long the wait is** (a2399ce3, four processors with two other busy processes): 200 quick endings, usual 11 ms, nine of ten under 3.1 s, worst 5.2 s, 0 deaths; 24 runs of the part `cleanup`, usual 1.7 s, worst 2.8 s, 0 deaths. The first patience of four seconds was too short for the worst one.
+
+Not tried: a Mac, the end after a long match.
+
+## Every limit in seconds, and what a slow computer loses
+
+Looked for in all of `game/`, `src/Saves`, `src/Record`, `src/Conquest` and `src/Together` on December 28, 2026. By reading, except where numbers stand.
+
+| Limit | What it decides | On a slow computer |
+| --- | --- | --- |
+| 20 s, `Main.Saving.cs` | How long closing waits for the save | Was 4 s and closed without a word when the save had failed: repair 15. After 20 s it asks, "Still saving": Wait or Close. Who does nothing waits. Whoever wishes again to close is asked at once, and the third time it closes |
+| 15 s, `Beside.cs` | How long the program waits for work beside the drawing | Was 4 s, and 5.2 s were measured. Saves and replays that are being written count now, too; before, only the 20 s above waited for them |
+| 1.5 s and 10 s, `Referee.cs` | When a match together waits for somebody, and when a computer plays for him | He loses command for a while and gets it back when his computer has caught up |
+| 60 s and 180 s, `Referee.cs` | How long the others wait while somebody loads | A computer plays for him. He comes in later |
+| 10 s and 13 s, `Referee.cs` | When somebody has left the table, and when the host is gone | The match goes on with another host |
+| 8 s, `Session.cs`, and 5 s, `Referee.cs` | How long somebody who joins waits for an answer, and the host for the first word of a stranger | He reads that nobody answers and can try again |
+| 8 s and 20 s, `Referee.cs` | How long a new host waits for the others, and when somebody goes on alone | The match goes on, with computers for those who are missing |
+| 0.5 s, `Main.cs` | Whether the flight at the start is shown in a match together | No flight |
+| 14 ms, `Battle.cs` | How much of the rules is worked out in one picture | The match goes slower, and nothing is left out |
+| 2 s, `Keys.cs` | How long the names of keys are remembered | Nothing |
+| 0.15 and 0.25 s, `CoastWork.cs`, `Ahead.cs` | When a map is prepared ahead | It loads later |
+
+No limit: saving before a match is left, records, the war for the coast, missions, settings, photos. They are written before the game goes on, or waited for. When one of the small files cannot be written at all, only the log says so.
 
 ## What is not a fault
 
 - **Tanks wait for minutes** at the water with a slow sea: they wait for low water.
+- **A Lightkeeper or a Markhor stands for minutes** in the middle of an attack: who protects others stops where enemy fire begins, and goes on when it is safe.
 - **Ships lie on the sand** for a whole low water. The computers' fleets are pushed there by their own ships in narrow harbours.
 - **Two Easy computers** against each other can take longer than an hour: an Easy army stays small, however much money it has.
 
 - **A computer's short wall with a gate in the middle of its base** is meant: it stands before a gun, on the side from which enemies come.
 - **The tip "The sea comes back" at high water** in the pictures of `--diary`: the tip stays for some real seconds, and the diary jumps ahead in the match.
 
+## What was decided about matters of taste
+
+- **The last buildings of a beaten side show.** A side that has had nothing that makes units for two minutes, and had something before, shows all its buildings to its enemies until it makes units again. The command structure does not count, it only makes buildings. Two minutes, because a power plant and barracks take half a minute: whoever could still build them has done so. The small map marks each building once. No news and no voice, and nobody gives up by himself. It is a rule (`Match.LastStand.cs`), so it is the same in a match together and in a replay. Missions and survival do not have it: they end in their own way.
+- **A small file that cannot be written** (settings, won missions, name) is told once in a run of the program.
+- **Who waits for a transport** has a small ship over him while he is selected.
+
 ## Open
+
+**For the thread that measures the levels** after the characters have joined, the three missions Cold Post, The Mount and Nine Arms: see the two points about Admiral below.
+
+
+- **Ferries:** 81 of 1,915 who are called do not come in within four minutes, with nobody in the way: most wait for the sea with their ship, and a few stand a little too far away.
 
 - **Cold Post is easier on Admiral** since the hunt: 8 of 11 pilots with skills from 81 to 100 win, and 4 of 11 before. The ice patrol is the one of Hard, and there is one hornet squad less in each of the last waves. Its test asks three pilots there, and two have to win. On Hard 6 of 11 win.
 - **The Mount and Nine Arms on Admiral** are won by the best pilot and lost by those with skill 90 and 80.

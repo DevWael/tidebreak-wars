@@ -97,15 +97,17 @@ public partial class BuildingModels : Node3D
         if (only != null) for (int m = 0; m < Models.Length; m++) if (only.Contains(Models[m].File) || Models.Any(o => o.Beside == Models[m].File && only.Contains(o.File))) Load(m);
     }
 
+    private bool _close; // see UnitModels.Close
+
     /// <summary>The shapes and the paint of a model, and its place in the drawing.</summary>
     private void Load(int m)
     {
         if (_paints[m] != null) return;
         Model model = Models[m];
-        _meshes[m] = UnitModels.LoadLevels($"res://assets/buildings/{model.File}.glb");
+        _meshes[m] = Standins.Levels($"res://assets/buildings/{model.File}.glb");
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://building.gdshader") };
-        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_colour.webp"));
-        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>($"res://assets/buildings/{model.File}_detail.webp"));
+        paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/buildings/{model.File}_colour.webp"));
+        paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/buildings/{model.File}_detail.webp"));
         paint.SetShaderParameter("moves", model.Moves);
         paint.SetShaderParameter("house", model.File.StartsWith("ironward") || model.File == "mast-apron" || RedPaint.Contains(model.File) ? 1 : 0);
         paint.SetShaderParameter("fine", UnitModels.Fine(model.File) ? 1f : 0f);
@@ -114,7 +116,7 @@ public partial class BuildingModels : Node3D
         paint.SetShaderParameter("mill", model.Mill ? 1 : 0);
         paint.SetShaderParameter("recoil", model.Recoil);
         _paints[m] = paint;
-        for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
+        for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(_meshes[m][level], paint, _close && level < 2 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off);
         _shadows[m] = Add(_meshes[m][model.Light ? 3 : 2], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
     }
 
@@ -141,6 +143,7 @@ public partial class BuildingModels : Node3D
     public void Begin(Camera3D camera, float delta, float seen = 1)
     {
         foreach (Throng? group in (Throng?[])[.. _groups, .. _shadows, _legs, _decks, _floats]) group?.Begin();
+        if (_close != UnitModels.Close) { _close = UnitModels.Close; for (int n = 0; n < _groups.Length; n++) if (n % Levels < 2) _groups[n]?.Casts(_close); }
         _edges.Look(camera);
         _eye = camera.GlobalPosition;
         _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2)) * seen;
@@ -178,7 +181,7 @@ public partial class BuildingModels : Node3D
         _pose[slot] = where;
         _moves[slot] = new Color(part, model.Moves == 4 ? _door[slot] : 0, 0, (dim ? 1 : dark ? 2 : 0) + Math.Clamp(burnt, 0, 0.99f));
         if (!_edges.See(place, model.Long + 6)) return;
-        float size = model.Long * _points / (place - _eye).Length();
+        float size = model.Long * _points / (place - _eye).Length() * (_close ? UnitModels.Closer : 1);
         int level = 0;
         while (level < Levels - 1 && size < (level == 2 && model.Light ? 220 : FinerAbove[level])) level++;
         // One that lies under the ground comes up when it has somebody to shoot at, and goes down again a little later.
@@ -191,13 +194,13 @@ public partial class BuildingModels : Node3D
         {
             Load(m);
             _groups[m * Levels + level]!.Put(where, colour, pose);
-            _shadows[m]!.Put(where, colour, pose);
+            if (!_close || level > 1) _shadows[m]!.Put(where, colour, pose);
         }
         if (model.Beside is { } beside && _models[beside] is var b)
         {
             Load(b);
             _groups[b * Levels + level]!.Put(where, colour, pose);
-            _shadows[b]!.Put(where, colour, pose);
+            if (!_close || level > 1) _shadows[b]!.Put(where, colour, pose);
         }
         if (left > 0 || !(legs || floats || footing > 0) || type.OnWater) return;
         float wide = type.Wide * Map.CellSize / 1000f, deep = type.Deep * Map.CellSize / 1000f;

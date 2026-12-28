@@ -81,7 +81,7 @@ public sealed partial class Builder
         bool old = Plainly?.Invoke(match, player) == true;
         _shelters = !old && Homeless?.Invoke(match, player) != true;
         // With several enemies matches are long, and Medium and Hard too would sit on what they earn. With unlimited money every level spends, each as well as it can.
-        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many && level >= BotLevel.Medium);
+        _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many);
         _settles = !match.UnlimitedMoney ? 150 * Second : Mind.Settles;
         if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
         _plan = [.. _order.Select(role => match.Own(player, role))];
@@ -144,6 +144,7 @@ public sealed partial class Builder
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
+        AnswerWave();
         if (_buildings.Count == 0) { BeginAgain(); return; }
         LookAround();
         Survey();
@@ -151,7 +152,7 @@ public sealed partial class Builder
         if (_many) { FindSeats(); PickRival(); Recover(); }
         if (!Saves) SpendMore();
         PlaceReady();
-        if (!Saves) { OrderBuildings(); Settle(); OrderUnits(); BuyUpgrades(); }
+        if (!Saves) { OrderBuildings(); if (!SaveFallen()) Settle(); OrderUnits(); BuyUpgrades(); }
         PermitAbilities();
         SendCrews();
         TendNeighbours();
@@ -240,7 +241,15 @@ public sealed partial class Builder
                 return;
             }
             if (GivesUpDock(job) || GivesUp(job)) return;
-            if (job.Type != _yard || _match.Players.Length <= 2) return;
+            if (job.Type == _command) return;
+            if (job.Type != _yard)
+            {
+                // It takes the money back and builds something else for some minutes. What has no place would keep everything behind it waiting for ever.
+                (_placeless, _placelessUntil) = (job.Type, _world.Tick + 4 * Minute);
+                _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
+                return;
+            }
+            if (_match.Players.Length <= 2) return;
             // The harbour is too far from the base. It takes the money back and does without ships.
             _landlocked = true;
             _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
@@ -288,6 +297,10 @@ public sealed partial class Builder
         return free > 0;
     }
 
+    /// <summary>It has looked everywhere for a place for this, not long ago.</summary>
+    private bool HasNoPlace(int type) => type == _placeless && _world.Tick < _placelessUntil;
+    private int _placeless = -1, _placelessUntil;
+
     private void OrderBuildings()
     {
         if (_match.LacksCommand(_player))
@@ -309,8 +322,8 @@ public sealed partial class Builder
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
-        if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit) { Order(outfit); return; }
-        if (!busy && NextEarner() is >= 0 and var earner) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[earner].Power < 0 ? _plant : earner); return; }
+        if (!busy && !guarding && Me.Money > 1500 && NextForBranch() is >= 0 and var outfit && !HasNoPlace(outfit)) { Order(outfit); return; }
+        if (!busy && NextEarner() is >= 0 and var earner && !HasNoPlace(earner)) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[earner].Power < 0 ? _plant : earner); return; }
         // An army for what it has to guard comes before more to guard.
         bool rich = Wealth > 0; // then he builds several things of the plan at the same time
         if (busy && (!rich || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, 1 + Wealth)) || hangars > 0 && !Guarding && Me.Money < 3000 && !(_many && Ruined)) return;
@@ -320,7 +333,7 @@ public sealed partial class Builder
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
             if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && (!_habits.Thrifty || _landlocked)) continue;
             if (_many && Ruined && type != _plant && type != _hangar && _world.Types[type].Role != Role.Barracks) continue; // only what can win a vent back
-            if (_match.WhyNot(_player, type) != Lack.None) continue;
+            if (HasNoPlace(type) || _match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
             return;
