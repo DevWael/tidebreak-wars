@@ -120,7 +120,7 @@ The second judge still found things in the battle: names of orders that were too
 
 ### December 2026: the battle screen in a late match
 
-Five rounds with three new judges each. They saw six pictures of a real match after 15 minutes: 40 buildings, 60 units, a giant, powers and upgrades, by day at 1728x1117 and by night at 1600x900. Each number is the weighted mean of one judge.
+Seven rounds with three new judges each. The goal was 80, and it was not reached: rounds 6 and 7 brought nothing more. They saw six pictures of a real match after 15 minutes: 40 buildings, 60 units, a giant, powers and upgrades, by day at 1728x1117 and by night at 1600x900. Each number is the weighted mean of one judge.
 
 | Round | Judges | Mean | What was changed after it |
 | --- | --- | --- | --- |
@@ -129,19 +129,31 @@ Five rounds with three new judges each. They saw six pictures of a real match af
 | 3 | 74.4, 75.6, 76.7 | **75.6** | fields are only an edge, work is a bar on its picture, times with signs at the mouse, a tick for what one has |
 | 4 | 75.3, 73.9, 75.0 | **74.7** | one dark ground for every bar, no price on what one has |
 | 5 | 76.0, 77.2, 76.0 | **76.4** | no bars on the body of a giant, no unit signs cut by a panel, what is too dear is clearly darker |
+| 6 | 75.6, 75.8, 76.1 | **75.8** | seen: three wide columns with large names, the silo beside the clock, the own base as one ground on the small map. Changed after it: the picture of what is ready instead of a word, orange for who is hardly alive (nearly white was too calm), no lock beside the missing building, a sign with a number instead of a sentence in the clock |
+| 7 | 75.9, 75.3, 75.7 | **75.6** | no words "No crossing" in the menu, a thin border for fields, a bar for each dear unit that is selected, wider small bars, a smaller picture of the missing building |
 
-A round differs from the next by about as much as two judges of one round, so only the way from the first to the last says something. The changes after round 5 were not scored.
+A round differs from the next by about as much as two judges of one round, so only the way from the first to the last says something. The changes after round 7 were not scored. New judges take the place of a repaired fault with a smaller one, and by the rules one fault of middle weight holds a whole criterion below 85, so the number stands still while the list gets milder.
 
 What the last judges still name, and what was left:
 
-- The small map is crowded at the home base. Own units that stand close could share one mark.
-- Names in the build menu are small at 1600x900. Larger ones need shorter names or fewer columns, in twelve languages.
-- The plate of a missile silo lies over the head of a giant at the top. At 1600x900 there is no room for it beside the tide clock.
-- Red is the colour of the enemy and of own units that are nearly dead.
-- The time label at the mouse can lie over the sign of a unit.
+- The small map is still full where the fight is, because units, the alarm and the view stand on a few points.
+- The keys with Alt or Shift fill their buttons.
+- The column of the powers takes room from the battle.
+- The bar of a kind of units is one for all or one for each, as the room allows.
 - The judges do not agree about the row of work: some want names there, some want only pictures.
 
 The battle before and after: [interface-battle.jpg](../design/shots/interface-battle.jpg), left the old state and right the new one, after 15 minutes of the same start. The two matches went their own ways, because the game changed in between too.
+
+### December 2026: missions and Conquest
+
+One round with three new judges: 76.6, 76.6, 76.8, mean **76.7**. They saw the pages after the campaigns had gone into the head, each mission had become its picture, and Conquest had got the head and the edges of every other screen. All three named the same things, and these were put right afterwards. Nobody has scored that:
+
+- The map of a mission had another size in each campaign. Now it fills one frame, and flags stand on it instead of dots.
+- What can be attacked had only a thin ring. Now those signs are twice as large as the others.
+- The help of both sides was a row of signs for each. Now it is a table.
+- The panel of a new war lay on the coast. Now the whole coast stands beside it.
+
+Before and after: [interface-missions.jpg](../design/shots/interface-missions.jpg), left the old state.
 
 Pictures of the screens before and after are in [ui-review](ui-review).
 

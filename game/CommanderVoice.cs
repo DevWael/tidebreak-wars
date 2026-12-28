@@ -57,7 +57,7 @@ public sealed partial class CommanderVoice : Node
         if (Rehearses) { _left = _ends ? Math.Min(_left - delta, 0.5) : _left - delta; return; }
         if (_player.StreamPaused != waits) _player.StreamPaused = waits;
         if (waits || !_player.Playing) return;
-        _player.VolumeDb = Mathf.MoveToward(_player.VolumeDb, _ends ? -60 : narrator ? Low : Loud, delta * (_ends ? 120 : 40));
+        _player.Follow(Mathf.MoveToward(_player.VolumeDb, _ends ? -60 : narrator ? Low : Loud, delta * (_ends ? 120 : 40)));
         if (_ends && _player.VolumeDb <= -59) _player.Stop();
     }
 }

@@ -35,7 +35,7 @@ Missions 2 and 5 have a base, the others have none. Missions 1, 2, 3 and 5 have 
 | What does Eleven say in Morse? | HOME, from the first mission on | Who knows Morse is told the end at the start. Who does not hears it from Ten |
 | Can Eleven be destroyed? | Most of the time it keeps a part of its health. When it is your task to guard it, it can, and so can the stove | One stray shell must not end a story, but a guard needs something to lose |
 | Does the stove need a trick? | No. Two of yours within 95 m, and it stands. Who shoots at it slows it down no more than who only stands there. Without you it is at the light about a minute before high water | The first thing that everybody tries is right |
-| What if my army before the stove is gone? | While you have few units more tanks arrive, on Easy most of them | A newcomer builds slowly, and the sea does not wait |
+| What if my army before the stove is gone? | While you have few units more tanks arrive, on Easy most of them. There they also come when hardly anybody stands at the stove | A newcomer builds slowly, and the sea does not wait |
 | What if I stand at an old lamp? | Eleven remembers how far it has come. It goes to the last lamp of the way that burns, and never back | Two groups at two lamps must not make it dance |
 | Can they light my lamps? | Only the wrong one | It was tried: Eleven then went to whoever had the most soldiers, and nobody understood why |
 | Why does the sea stand still in the third mission? | Ten holds it until the last lamp burns | The way over the sand is long, and one danger at a time is enough |
@@ -53,20 +53,20 @@ Missions 2 and 5 have a base, the others have none. Missions 1, 2, 3 and 5 have 
 
 ## What was measured
 
-Each level was also played with 88 to 98% of the army, because one shell more or less changes a whole battle: the pilot won every one of these too, on every level that was tried (Hard and Admiral for missions 3 to 5, Easy, Medium and Admiral for the first two).
+Easy and Admiral were also played with 94% and 88% of the army, because one shell more or less changes a whole battle. The pilot won 18 of these 20. The two that it lost are The Wrong Light and The Last One Home on Admiral with 88%.
 
 The pilot of the tests goes to the mark of the goal and uses no trick except the one that the mission is about. Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
 | Used of the army | The Wrong Light | The Stove | This Way, Please | Return to Sender | The Last One Home |
 | --- | --- | --- | --- | --- | --- |
-| 100% | 12:16, 12:19, 12:29, 14:42 | 16:30, 16:30, 16:30, 16:30 | 13:52, 14:18, 14:19, 22:39 | 12:23, 12:50, 12:58, 19:41 | 15:36, 13:56, 14:19, 17:15 |
-| 70% | 11:42, 11:50, 14:17, lost 16:00 | 16:30, 16:30, 16:30, 16:30 | 13:26, 16:23, 14:44, 26:42 | 12:01, 14:33, 15:13, 24:33 | 14:27, 14:47, 15:18, 15:00 |
-| 40% | 11:05, 12:25, 19:29, lost 16:00 | lost 11:49, 16:30, 16:30, 16:30 | 13:30, 14:19, 15:31, 23:53 | 12:07, 12:52, lost 26:00, lost 25:00 | 14:36, 14:45, 15:02, 15:00 |
-| nothing | lost 25:00, lost 20:00, lost 18:00, lost 16:00 | lost 11:26, lost 11:06, lost 9:45, lost 5:22 | lost 30:00, lost 27:00, lost 26:00, lost 25:00 | lost 30:00, lost 27:00, lost 26:00, lost 25:00 | lost 10:17, lost 9:42, lost 7:38, lost 7:15 |
+| 100% | 12:16, 12:23, 12:23, 15:38 | 16:30, 16:30, 16:30, 16:30 | 13:42, 13:50, 15:06, 17:07 | 12:23, 13:05, 12:38, 13:40 | 14:24, 14:03, 14:10, 15:07 |
+| 70% | 11:42, 11:50, 14:23, lost 16:00 | 16:30, 16:30, 16:30, 16:30 | 13:30, 14:22, 14:41, 16:32 | 14:02, 12:34, 15:56, 20:34 | 14:42, 16:00, 14:49, 14:59 |
+| 40% | 11:05, 12:46, 20:43, lost 16:00 | 16:30, 16:30, 16:30, 16:30 | 13:17, 14:08, 19:11, 23:03 | 12:01, 11:25, lost 26:00, lost 25:00 | 14:56, 14:44, 15:38, 15:20 |
+| nothing | lost 25:00, lost 20:00, lost 18:00, lost 16:00 | lost 11:26, lost 11:06, lost 9:48, lost 4:45 | lost 30:00, lost 27:00, lost 26:00, lost 25:00 | lost 30:00, lost 27:00, lost 26:00, lost 25:00 | lost 9:02, lost 10:54, lost 7:26, lost 7:18 |
 
-Doing nothing loses every mission on every level. On Easy the pilot with 40% of its army loses The Stove, because the small army that it has there comes too late.
+Doing nothing loses every mission on every level.
 
-**Nothing else changes.** All ten missions of the other campaigns (nine minutes on Hard) and six matches between two computers with giants, weather and all four hours of the day ended with the same fingerprint as on main.
+**Nothing else changes.** All ten missions of the other campaigns (nine minutes on Hard) and six matches between two computers with giants, weather and all four hours of the day ended with the same fingerprint as on main before the campaign was joined.
 
 ## Tests
 
@@ -76,5 +76,5 @@ Doing nothing loses every mission on every level. On Easy the pilot with 40% of 
 
 - How hard it feels for people. The pilot never gets tired and never looks at the wrong place, but it is also not clever.
 - The voices: nobody has spoken the lines. Eleven needs a horn, see `tools/sounds/voices/later/missions.md`.
-- The languages other than English and Arabic: all have the texts, but no native reader has seen them.
+- The languages other than English and Arabic: nobody who speaks them has read the lines.
 - How it runs with a real graphics card. All pictures were made without one.
