@@ -32,14 +32,15 @@ public partial class Scenery : Node3D
     public override void _EnterTree()
     {
         Video.Changed += Thin;
+        Easing.Thinned += Thin;
         Thin();
     }
 
-    public override void _ExitTree() => Video.Changed -= Thin;
+    public override void _ExitTree() { Video.Changed -= Thin; Easing.Thinned -= Thin; }
 
     private void Thin()
     {
-        foreach (MultiMesh group in _thin) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Share[Video.Get(Setting.Scenery)]);
+        foreach (MultiMesh group in _thin) group.VisibleInstanceCount = Mathf.CeilToInt(group.InstanceCount * Easing.Scenery(Share));
     }
 
     /// <summary>In random order, so that leaving out the last ones thins the whole piece evenly.</summary>
