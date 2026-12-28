@@ -144,7 +144,8 @@ public class WeatherMindTests
             return new Builder(match, 0, BotLevel.Medium, 1).JudgeUnits().ToDictionary(j => j.Id, j => j.Worth);
         }
         Dictionary<string, int> none = Judge(WeatherChoice.None), often = Judge(WeatherChoice.Often), sometimes = Judge(WeatherChoice.Sometimes);
-        foreach (string id in new[] { "nightjar", "shrike" })
+        // Not the Nightjar: its reach is so short that the whole numbers of its worth are too coarse to show 1%.
+        foreach (string id in new[] { "hammerhead", "shrike", "refractor" })
         {
             Assert.InRange(often[id], none[id] * 80 / 100, none[id] - 1);
             Assert.InRange(sometimes[id], often[id], none[id]);

@@ -40,7 +40,7 @@ In the parcel is Station Ten, the new machine that should have taken over from S
 ## How to write one
 
 1. Copy `data/missions/station-nine-1.json`. Every `.json` in the folder is in the game after the next build. A name that is not there, a place that is missing or a word that is misspelt is an error with a sentence when the file is read.
-2. `dotnet run -c Release --project src/SpeedTest -- missions nine1 Hard story` plays it in a few seconds and prints what happens. Without a level it plays all four. `skill=60` leaves 40% of the army at home, `skill=0` does nothing. `trace` says every ten seconds where everybody is.
+2. `dotnet run -c Release --project src/SpeedTest -- missions nine1 Hard story` (or `file=PLAN.json` for one that is not built in yet) plays it in a few seconds and prints what happens. Without a level it plays all four. `skill=60` leaves 40% of the army at home, `skill=0` does nothing. `trace` says every ten seconds where everybody is.
 3. `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME;..." 1600x900 --mission=nine1 --hud --fog` takes pictures of it, with a pilot in the place of the player. `--mission=nine1 --level=Hard --skirmish` starts it at once.
 4. Its picture is `game/assets/menu/mission-ID.webp`: `tools/menu_art.sh FOLDER missions`.
 5. `tools/rules_test.sh MissionTests` plays it on every level, wins it, loses it, saves it in the middle and watches its replay.
@@ -140,19 +140,21 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
 | Used of the army | The Mount | The Toll | Cold Post | Nine Arms | Relieved |
 | --- | --- | --- | --- | --- | --- |
-| 100% | 15:00, 14:58, 15:06, 15:57 | 20:02, 19:50, 19:16, 18:57 | 13:09, 14:46, 15:38, 17:09 | 12:11, 13:25, 14:16, 23:54 | 18:00, 23:24, 27:17, 24:29 |
-| 70% | 15:00, 15:08, 15:08, lost 8:45 | 25:14, 18:46, 19:20, 18:45 | 11:41, 15:54, 16:01, 15:17 | 13:20, 18:16, 23:17, lost 22:24 | 33:12, 25:20, 35:18, 25:42 |
-| 40% | 15:04, lost 8:45, lost 8:45, 20:48 | 37:16, 18:43, 19:13, 19:14 | 11:41, 15:54, lost 8:06, 16:29 | lost 25:00, 21:26, lost 18:00, lost 18:00 | lost 55:00, 24:19, 27:58, 40:00 |
-| nothing | lost 9:30, then 8:45 three times | lost 13:34, 9:04, 5:14, 3:56 | lost 13:00, 12:00, 11:30, 11:00 | lost 25:00, 20:00, 18:00, 18:00 | lost 55:00, 50:00, 47:00, 38:25 |
+| 100% | 15:02, 15:15, 15:03, 19:47 | 19:16, 18:50, 17:49, 18:38 | 13:10, 13:37, 15:48, 16:36 | 12:09, 16:07, 17:19, 14:49 | 21:30, 23:34, 29:08, 31:21 |
+| 70% | 14:58, 15:02, lost 8:45, lost 24:00 | 37:08, 18:50, 17:43, 18:56 | 11:44, 15:45, 15:50, lost 15:57 | 13:26, 18:43, lost 18:00, lost 18:00 | 24:32, 25:14, 27:16, 24:11 |
+| 40% | 15:02, lost 8:45, lost 8:45, 15:24 | 29:47, 19:13, 17:43, 19:19 | 12:01, 14:49, lost 9:02, lost 7:32 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, 32:42, lost 47:00, 31:11 |
+| nothing | lost 9:30, lost 8:45, lost 8:45, lost 8:45 | lost 12:58, lost 9:41, lost 5:22, lost 3:59 | lost 13:00, lost 12:00, lost 11:30, lost 11:00 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, lost 50:00, lost 47:00, lost 40:35 |
 
 | Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
 | --- | --- | --- | --- | --- | --- |
-| 100% | 13:40 four times | 19:53, 17:12, 17:08, 18:27 | 13:11, 13:15, 13:14, 13:35 | 15:27, 16:26, 16:44, 18:40 | 13:50, 13:47, 13:47, 13:47 |
-| 70% | 13:40, 13:40, 16:38, 20:43 | lost 45:23, 16:28, 22:17, 16:35 | 12:53, 12:57, 13:16, 13:59 | 16:42, 19:50, 17:08, 19:59 | 13:49, 13:47, 13:47, 13:47 |
-| 40% | 13:40, 13:40, 18:50, 20:09 | lost 56:24, 18:46, 18:10, 15:19 | 13:05, 12:54, 13:10, 13:32 | 17:59, 18:15, 20:47, 23:17 | 13:49, 13:46, 13:46, 13:46 |
-| nothing | lost 15:00, 13:00, 12:00, 12:00 | lost 42:44, 14:00, 6:47, 6:43 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 | lost 40:00, 35:00, 30:00, 28:00 |
+| 100% | 13:40, 13:40, 13:40, 13:40 | 20:23, 18:15, 18:26, 14:18 | 13:02, 13:15, 13:16, 13:35 | 15:19, 18:06, 18:43, 19:43 | 13:50, 13:47, 13:47, 13:47 |
+| 70% | 13:40, 13:40, 13:40, lost 4:32 | 30:30, 17:56, 18:11, 14:08 | 12:53, 12:58, 13:10, 13:23 | 16:29, 18:48, 19:02, 20:29 | 13:49, 13:47, 13:47, 13:47 |
+| 40% | 13:40, 13:40, 21:27, 16:21 | not over 60:00, 20:38, 18:37, 16:58 | 12:44, 12:58, 13:37, 13:32 | 18:36, 19:44, 18:50, 20:45 | 13:49, 13:46, 13:46, 13:46 |
+| nothing | lost 15:00, lost 13:00, lost 12:00, lost 12:00 | lost 33:14, lost 11:34, lost 6:52, lost 6:39 | lost 40:00, lost 35:00, lost 30:00, lost 28:00 | lost 40:00, lost 35:00, lost 30:00, lost 28:00 | lost 40:00, lost 35:00, lost 30:00, lost 28:00 |
 
-In Half a Handbook on Easy a slow pilot loses, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
+Measured on December 28, 2026, after the armies were weighed again. Six missions needed a little more for the player then: on Admiral a tank more in The Mount, two more in Nine Arms with one boat less behind them, and a squad more in Trial Day, on Medium and Hard a squad more in Hide and Seek, and more money at the start of Relieved (Hard and Admiral) and of Half a Handbook (every level), because an extractor costs more. With 70% of the army Station Nine is harder on Hard and Admiral than before.
+
+In Half a Handbook on Easy a pilot with 40% of the army does not get to the end, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
 
 In Hide and Seek the pilot looks for nothing: it waits until the mark comes. Many of these missions follow the sea, so they take the same time on every level.
 
