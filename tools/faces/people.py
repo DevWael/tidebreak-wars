@@ -1,0 +1,219 @@
+"""The ten commanders. All of them are invented; nobody is made after a real person."""
+import numpy as np
+import cloth as C
+import hair as H
+import stage
+from bust import Bust, mix, noise
+from sculpt import ask, ball, block, curve, cut, join, meet, rod, soft, step, stroke, tube, turn
+from stage import linear, material
+
+NATO, SOVIET = "#4aa8ff", "#ff5a30"
+ALL = {}
+
+
+def person(name):
+    def keep(f):
+        ALL[name] = f
+        return f
+    return keep
+
+
+def moods(mood, calm, content, beaten, **blink):
+    k = {"calm": calm, "content": content, "beaten": beaten, "blink": {**calm, "shut": 1.0, **blink}}[mood]
+    return k
+
+
+def greyed(colour, part):
+    """Some hairs are grey: part(points) says how many of them."""
+    def f(at, col, rng):
+        g = rng.random(len(at)) < part(at)
+        col = col.copy()
+        col[g] = linear(colour)
+        return col
+    return f
+
+
+@person("russia")
+def gleb(mood, size, samples, path):
+    k = dict(wide=1.10, long=1.04, skull=1.0, jaw=1.20, chin=1.35, chinout=0.35, chinlong=0.4, cheek=1.05, hollow=0.35, neck=1.22, fat=0.12, brow=1.5, browlow=0.35, eyehigh=0.80, eyewide=0.92, hood=0.55,
+             nose=1.12, nosewide=1.25, nosebend=0.25, bridge=1.10, mouth=1.06, lips=0.72, age=0.85, ears=1.12, adam=0.6)
+    k.update(moods(mood, dict(frown=0.25, look=(3, 0)), dict(smile=0.32, squint=0.25, lift=0.15, look=(3, 0)), dict(sad=0.65, press=0.4, look=(2, -10))))
+    b = Bust(size, samples, k, pose=(14, 0, -2), seed=3)
+    crop = H.scalp(line=6.9, temple=1.5, side=1.9)
+    beard = lambda v: step(-3.6, -6.4, v[:, 2] - 0.42 * np.maximum(np.abs(v[:, 0]) - 4.2, 0) * 2) * step(-1.0, 1.2, v[:, 1]) * step(-14.0, -11.8, v[:, 2])
+    b.skin("#d39a7c", "#a8645a", red="#c8523a", much=0.42, shade=lambda v: 0.55 * beard(v), shaded="#6d6a70", scalps=lambda v: 0.55 * crop(v), scalpcolour="#6f6a68")
+    b.eyes("#7d97a6", pupil=0.34)
+    back = lambda p, t: np.stack([0.12 * p[:, 0], -np.ones(len(p)), 0.25 + 0 * p[:, 0]], -1)
+    b.hair(crop, 26000, back, 0.95, lambda p, t: 0.05 + 0.42 * t, "#8d8984", guides=1500, steps=5, clump=0.15, stray=0.10, thick=0.015, grey=greyed("#e6e2dc", lambda at: 0.55))
+    b.hair(beard, 12000, lambda p, t: np.stack([0.2 * np.sign(p[:, 0]), 0.35 + 0 * t * p[:, 0], -np.ones(len(p))], -1), 0.42, lambda p, t: 0.02 + 0.20 * t, "#9a938c", guides=900, steps=4, clump=0.1, stray=0.08, thick=0.012, grey=greyed("#efeae2", lambda at: 0.6))
+    b.brows("#7c756e", 620, thick=0.62, length=1.25, wild=0.28, size=0.019, grey=greyed("#d8d2ca", lambda at: 0.35))
+    b.lashes(0.30, 60)
+
+    body = C.torso(17.5, 1.05, -0.5, 1.12)
+    coat = material("coat", attribute="tone", rough=0.85, sheen=0.35, bump=[("noise", 4.0, 0.10), ("noise", 22.0, 0.05)])
+    b.piece(lambda p: body(p) - C.folds(p, 1.4, 1.0) - 0.25, (-30, -14, -48), (30, 18, -12), coat, lambda v: linear("#4b5158") * (1 + 0.10 * noise(v, 1.1))[:, None], 0.28)
+    # the great collar of fur
+    def fur(p):
+        q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], -1)
+        d = tube(q, curve([(0, -9.5, -13.5), (6.5, -7.5, -14.0), (11.0, -1.5, -17.0), (10.6, 5.5, -21.5), (7.6, 10.5, -28.0), (5.4, 12.5, -36.0)], 4), 3.4)
+        return d + 0.35 * np.sin(q[:, 0] * 1.3 + q[:, 2] * 0.9) * np.sin(q[:, 1] * 1.1 + 1)
+    v, f, n = b.piece(fur, (-16, -14, -42), (16, 17, -8), material("under", "#2b241f", rough=0.9), None, 0.35)
+    keep, b.verts, b.faces = (b.verts, b.faces), v, f
+    b.hair(lambda p: np.ones(len(p)), 60000, lambda p, t: np.stack([0.5 * np.sign(p[:, 0]), 0.6 + 0 * p[:, 0], -0.9 + 0 * p[:, 0]], -1) + 1.1 * nrm(fur, p), 2.4, lambda p, t: 0.1 + 1.5 * t, "#4a3a2e", guides=2600, steps=7, clump=0.75, stray=0.25, thick=0.017, on=fur, moves=False, grey=greyed("#8c7a68", lambda at: 0.3), vary=0.35)
+    b.verts, b.faces = keep
+    b.boards(lambda p: body(p) - 0.3, "#3a4048", at=(10.6, 18.4), middle=0.5)
+    # the scarf of his sister
+    red = material("wool", attribute="tone", rough=0.95, sheen=0.6, bump=[("noise", 26.0, 0.10)])
+    for pts, r in (([(-1.0, -8.8, -10.8), (-7.4, -4.5, -11.6), (-7.8, 2.0, -14.0), (-3.0, 6.6, -16.6), (3.4, 6.8, -16.9), (7.8, 2.2, -14.2), (7.4, -4.5, -11.6), (1.0, -8.8, -10.8)], 3.1),
+                   ([(-9.2, -1.5, -15.0), (-6.5, 6.0, -18.2), (0.5, 9.4, -20.8), (6.0, 7.6, -19.6), (9.2, 1.0, -16.4)], 3.2), ([(1.0, 9.6, -20.6), (2.4, 12.6, -24.5), (2.6, 14.0, -31.0), (3.4, 14.4, -42.0)], 3.6)):
+        s = C.loop(pts, r, ribs=0.16, flat=0.55, many=5)
+
+        def wool(v, s=s):
+            u, _ = s.where(v)
+            band = np.sin(u * 0.62 + 0.4)
+            c = mix(np.ones((len(v), 3)) * linear("#a8261d"), linear("#e2d2ae"), step(0.80, 0.86, band) * step(0.99, 0.965, band))
+            return c * (1 + 0.14 * noise(v, 0.3))[:, None]
+        b.piece(s, np.min(pts, 0) - r - 0.6, np.max(pts, 0) + r + 0.6, red, wool, 0.13 if not C_QUICK else 0.22)
+    b.light(SOVIET, keyfrom=(-58, 55, 46), fill="#6d86a4", fillpower=0.5)
+    b.shoot(path)
+
+
+@person("france")
+def solene(mood, size, samples, path):
+    k = dict(wide=0.94, long=1.02, skull=0.97, jaw=0.84, chin=0.86, chinlong=-0.1, cheek=1.12, hollow=0.45, neck=0.80, brow=0.62, browlow=-0.12, eyehigh=0.98, eyewide=1.04, eyetilt=0.10, hood=0.30, fold=0.34,
+             nose=1.02, nosewide=0.80, nosebend=0.16, bridge=1.0, nosetip=0.85, mouth=0.96, lips=0.92, age=0.32, ears=0.9)
+    k.update(moods(mood, dict(liftone=0.55, smirk=0.22, squint=0.12, look=(-9, -1)), dict(smile=0.30, smirk=0.25, squint=0.22, liftone=0.3, look=(-9, -1)), dict(sad=0.45, lift=0.2, look=(-6, -12))))
+    b = Bust(size, samples, k, pose=(-20, 3, 2), seed=5)
+    line = H.scalp(line=6.7, temple=0.5, side=2.5, nape=-7.5)
+    b.skin("#e6b697", "#a03a3c", red="#d0604e", much=0.26, under=0.22, lid="#2b1a1a", scalps=line, scalpcolour="#2c1710",
+           extra=lambda v, c: mix(c, c * np.array([0.60, 0.50, 0.55]), 0.5 * soft(np.abs(v), (3.3, 8.2, 0.75), (1.5, 1.8, 0.5))))
+    b.eyes("#5f7d6a", pupil=0.36)
+    part = 2.2
+
+    def way(p, t):
+        s = np.where(p[:, 0] > part, 1.0, -1.0)
+        side = step(9.5, 3.0, p[:, 2])
+        return np.stack([s * (0.75 - 0.75 * t) * (1 - 0.6 * side), -1.0 + 0 * s, 0.35 * (1 - t) - 0.55 * side * t], -1)
+    streak = greyed("#d9d2c8", lambda at: 0.06 + 0.85 * np.exp(-((at[:, 0] - part - 1.3) / 0.55) ** 2) * step(4, 7, at[:, 2]))
+    b.hair(line, 60000, way, 13.0, lambda p, t: 0.10 + 1.25 * np.sin(np.minimum(t * 2.2, 1.57)) * step(1.5, 7.0, p[:, 2]) + 0.35 * np.minimum(t * 3, 1), "#5a2c1a", guides=900, steps=16, clump=0.62, stray=0.10, thick=0.014, grey=streak, rough=0.26, stiff=0.25)
+    # the knot
+    knot = lambda p: ball(p, (-1.0, -10.6, 3.6), (4.6, 3.4, 4.0))
+    keep = b.verts, b.faces
+    b.verts, b.faces, _ = b.piece(knot, (-7, -15, -2), (5, -6, 9), material("under", "#2c1710"), None, 0.3, True)
+    b.hair(lambda p: np.ones(len(p)), 16000, lambda p, t: np.stack([p[:, 2] - 3.6, 0.3 + 0 * t * p[:, 0], -(p[:, 0] + 1.0)], -1), 8.0, lambda p, t: 0.1 + 0.6 * np.sin(t * 3.1), "#5a2c1a", guides=500, clump=0.7, stray=0.10, thick=0.014, on=knot, rough=0.26, grey=streak)
+    b.verts, b.faces = keep
+    # one lock that never stays
+    for x0, s in ((-5.6, -1), (5.9, 1)):
+        n = int(260 * b.many)
+        t = np.linspace(0, 1, 16)[None, :, None]
+        root = np.array([x0, 3.9, 4.6]) + b.rng.normal(size=(n, 1, 3)) * 0.16
+        bend = np.concatenate([s * (1.5 * np.sin(t * 2.4) - 0.6 * np.sin(t * 5.2) * t), 2.2 * np.sin(t * 2.2) - 1.0 * t, -9.0 * t ** 0.9 * (1 if s < 0 else 0.8)], -1)
+        p = root + bend + b.rng.normal(size=(n, 1, 3)) * 0.13 * np.sin(t * 3.1)
+        b.strands(p.reshape(-1, 3), np.full(n, 16), 0.014, "#5a2c1a", rough=0.26)
+    b.brows("#43241a", 460, thick=0.30, length=0.95, wild=0.10, size=0.015)
+    b.lashes(0.62, 110, 0.5)
+    # the pencil
+    a, z = np.array([-7.9, 4.6, 0.4]), np.array([-7.2, -8.5, 3.4])
+    b.piece(lambda p: rod(p, a, z, 0.36), (-10, -10, -2), (-5, 6, 6), material("pencil", "#c8322b", rough=0.3, coat=0.5), None, 0.10, True)
+    b.piece(lambda p: rod(p, a + (z - a) * -0.12, a, 0.05, 0.35), (-10, 2, -2), (-5, 8, 3), material("cedar", "#d8b078", rough=0.7), None, 0.06, True)
+    b.piece(lambda p: rod(p, a + (z - a) * -0.135, a + (z - a) * -0.08, 0.03, 0.17), (-10, 2, -2), (-5, 8, 3), material("lead", "#22262b", rough=0.4), None, 0.05, True)
+
+    body = C.torso(14.2, 0.92, -0.6, 0.90, bust=0.7)
+    navy = material("navy", attribute="tone", rough=0.78, sheen=0.4, bump=[("noise", 24.0, 0.05)])
+    cloth = lambda v: linear("#22355c") * (1 + 0.10 * noise(v, 1.3))[:, None]
+    low, high = (-26, -13, -48), (26, 18, -9)
+    b.piece(lambda p: body(p) - C.folds(p, 0.8, 2.0) - 0.2, low, high, navy, cloth, 0.28)
+    flap = lambda p: np.maximum(np.abs(body(p) - 0.55) - 0.28, np.maximum(-p[:, 0] - 1.6 - 0.16 * (p[:, 2] + 18), p[:, 0] - 26))
+    b.piece(flap, low, high, navy, cloth, 0.24)
+    b.piece(lambda p: C.ring(p, (0, -2.6, 0), 6.0, -0.10, -20.5, -12.2, 0.42, gap=0.6, flare=0.10, front=1.6), (-11, -12, -23), (11, 11, -8), navy, cloth, 0.14)
+    silk = material("silk", "#efe6d6", rough=0.42, sheen=0.5)
+    b.piece(lambda p: C.ring(p, (0, -2.7, 0), 5.0, -0.10, -21.0, -12.6, 0.5, front=1.0) - 0.16 * np.sin(p[:, 2] * 3.2 + 0.9 * np.sin(p[:, 0] * 0.7)), (-9, -12, -23), (9, 10, -8), silk, None, 0.14)
+    brass = material("brass", "#d8a840", rough=0.26, metal=1.0)
+    for z in (-25.0, -31.5, -38.0):
+        for x in (-4.6, 5.4):
+            f = float(H.settle(body, np.array([x], np.float32), np.array([z], np.float32))[0]) + 0.8
+            b.piece(lambda p: ball(p, (x, f, z), (1.0, 0.45, 1.0)) - 0.05 * np.cos(4 * np.hypot(p[:, 0] - x, p[:, 2] - z)), (x - 1.5, f - 1.2, z - 1.5), (x + 1.5, f + 1.2, z + 1.5), brass, None, 0.08)
+    b.boards(lambda p: body(p) - 0.2, "#22355c", at=(8.2, 15.0), wide=2.7, middle=0.4)
+    b.light(NATO, keyfrom=(56, 60, 46))
+    b.shoot(path)
+
+
+@person("egypt")
+def hatem(mood, size, samples, path):
+    k = dict(wide=1.12, long=0.97, skull=1.0, jaw=1.12, chin=1.12, cheek=1.15, neck=1.15, fat=0.55, brow=1.15, browlow=0.0, eyehigh=0.98, eyewide=0.98, hood=0.25, nose=1.12, nosewide=1.28, nosebend=0.18, nosetip=1.15, mouth=1.12, lips=1.05, age=0.62, ears=1.08)
+    k.update(moods(mood, dict(smile=0.55, squint=0.30, lift=0.35, look=(-6, 1)), dict(smile=1.0, squint=0.55, lift=0.5, open=0.75, look=(-6, 1)), dict(sad=0.55, lift=0.45, smile=0.10, look=(-4, -8)), shut=0.95))
+    b = Bust(size, samples, k, pose=(-13, 4, 5), seed=8)
+    line = H.scalp(line=7.2, temple=1.2, side=1.9)
+    beard = lambda v: step(-4.0, -6.4, v[:, 2] - 0.8 * np.maximum(np.abs(v[:, 0]) - 4.2, 0)) * step(-1.0, 1.2, v[:, 1]) * step(-14.0, -11.8, v[:, 2])
+
+    def spot(v, c):
+        n = noise(v, 0.5, 2.0) * 0.35
+        d = np.minimum(np.hypot((v[:, 0] + 4.7) / 1.25, (v[:, 2] + 3.6) / 0.75) + n, np.hypot(v[:, 0] + 6.0, v[:, 2] + 5.2) / 0.42 + n)
+        return mix(c, np.ones_like(c) * linear("#2f8fc0"), step(1.05, 0.9, d) * (v[:, 1] > 1))
+    b.skin("#b57a50", "#8f4d40", red="#b8462c", much=0.36, shade=lambda v: 0.50 * beard(v), shaded="#4a4448", scalps=line, scalpcolour="#2b2422", extra=spot)
+    b.eyes("#4a2a16", pupil=0.40)
+    b.teeth()
+    curls = dict(clump=0.85, curl=0.42, turns=2.2, stray=0.05, thick=0.015)
+    b.hair(line, 30000, lambda p, t: np.stack([0.7 * np.sign(p[:, 0]), -0.4 + 0 * t * p[:, 0], 0.1 + 0 * p[:, 0]], -1), 3.0, lambda p, t: 0.1 + 0.9 * t, "#2a2220", guides=900, steps=16, grey=greyed("#b9b3ac", lambda at: 0.55), **curls)
+
+    # the pride of the engineers
+    def lip(p):
+        x, z = np.abs(p[:, 0]), p[:, 2]
+        w, l = b.head.mouthline(p[:, 0])
+        return step(4.0, 3.2, x) * step(-5.05 - 0.10 * x, -5.6 - 0.10 * x, z) * step(l + 0.25, l + 0.55, z) * (p[:, 1] > 6)
+    b.hair(lip, 9000, lambda p, t: np.stack([np.sign(p[:, 0]) * (0.75 + 0.6 * t), 0.28 - 0.5 * t + 0 * p[:, 0], -0.75 + 1.25 * t * t + 0 * p[:, 0]], -1), lambda p: 1.5 + 0.42 * np.abs(p[:, 0]), lambda p, t: 0.10 + 0.75 * np.sin(np.minimum(t * 2.6, 2.4)), "#2a211e", guides=700, steps=9, clump=0.55, stray=0.08, thick=0.018, cutoff=0.3, grey=greyed("#cfc8c0", lambda at: 0.30))
+    b.brows("#2a201c", 700, thick=0.55, length=1.2, wild=0.2, size=0.019, grey=greyed("#a59d96", lambda at: 0.15))
+    b.lashes(0.40, 80)
+    # the hat of the site, and the paint that was wet
+    c = np.array([0, -0.8, 5.6], np.float32)
+    lean = turn("x", 9)
+
+    def hat(p):
+        q = (p - c) @ lean + c
+        o = ball(q, c, (9.5, 11.6, 9.4))
+        i = ball(q, c, (9.0, 11.1, 8.9))
+        d = np.maximum(np.maximum(o, -i), c[2] + 0.4 - q[:, 2])
+        x = np.abs(q[:, 0])
+        rib = np.maximum(np.maximum(ball(q, c, (10.0, 12.2, 10.0)), -i), np.maximum(np.minimum(x - 0.85, np.abs(x - 3.6) - 0.45), c[2] + 2.2 - q[:, 2]))
+        d = join(d, rib, 0.35)
+        r = np.sqrt((q[:, 0] / 9.4) ** 2 + ((q[:, 1] + 0.8) / 11.5) ** 2)
+        out = 1.13 + 0.17 * step(2, 9, q[:, 1])
+        z = c[2] + 0.35 - 0.10 * np.maximum(q[:, 1] - 8, 0)
+        brim = np.maximum(np.maximum((r - out) * 9.5, (0.97 - r) * 9.5), np.abs(q[:, 2] - z) - 0.22)
+        return join(d, brim, 0.5)
+
+    def splash(v):
+        base = mix(np.ones((len(v), 3)) * linear("#e8a417"), linear("#b8790c"), 0.5 * step(0.2, 0.8, noise(v, 1.8, 3.0)))
+        n = noise(v, 0.8, 1.0) * 0.5
+        d = np.hypot((v[:, 0] + 5.2) / 3.0, (v[:, 2] - 10.0) / 2.0) + n
+        for x, z, r in ((-1.0, 12.5, 0.7), (-2.2, 9.2, 0.5), (-7.6, 7.6, 0.9), (4.8, 12.0, 0.5)):
+            d = np.minimum(d, np.hypot(v[:, 0] - x, v[:, 2] - z) / r + n)
+        return mix(base, linear("#2f8fc0"), step(1.02, 0.95, d) * (v[:, 1] > -3))
+    b.piece(hat, (-14, -16, 3), (14, 17, 18), material("hat", attribute="tone", rough=0.34, coat=0.4, bump=[("noise", 1.5, 0.05)]), splash, 0.12 if not C_QUICK else 0.2, True)
+
+    body = C.torso(16.6, 1.12, -0.6, 1.10)
+    sand = material("sand", attribute="tone", rough=0.85, sheen=0.25, bump=[("noise", 20.0, 0.05)])
+    cloth = lambda v: linear("#a8875a") * (1 + 0.12 * noise(v, 1.2))[:, None]
+    low, high = (-29, -14, -48), (29, 20, -9)
+    b.piece(body, low, high, material("shirt", "#d9d2c2", rough=0.8, bump=[("noise", 20.0, 0.04)]), None, 0.3)
+    vee = lambda p: 2.4 + 0.30 * np.maximum(p[:, 2] + 34, 0) - np.abs(p[:, 0])
+    b.piece(lambda p: meet(body(p) - C.folds(p, 1.3, 4.0) - 0.45, vee(p) * 0.9, 0.3), low, high, sand, cloth, 0.26)
+
+    def lapel(p):
+        x, z = np.abs(p[:, 0]), p[:, 2]
+        v = -vee(p)
+        out = 5.2 - 0.10 * np.abs(z + 24) - 1.6 * np.exp(-((z + 23.0) / 0.55) ** 2)
+        return np.maximum(np.abs(body(p) - 1.05 - 0.05 * v) - 0.26, np.maximum(np.maximum(-v - 0.2, (v - out) * 0.9), np.maximum(z + 16.0, -40 - z)))
+    b.piece(lapel, low, high, sand, cloth, 0.18)
+    b.piece(lambda p: C.ring(p, (0, -2.6, 0), 7.0, -0.16, -21.5, -13.2, 0.45, gap=3.0, flare=0.14, front=3.6), (-12, -13, -24), (12, 12, -8), sand, cloth, 0.16)
+    b.boards(lambda p: body(p) - 0.45, "#5a4426", at=(10.2, 17.6), middle=0.4)
+    b.light(SOVIET, keyfrom=(54, 60, 44), key="#ffe6bf")
+    b.shoot(path)
+
+
+def nrm(form, p):
+    from sculpt import slope
+    return slope(form, p, 0.2)
+
+
+from bust import QUICK as C_QUICK  # noqa: E402
