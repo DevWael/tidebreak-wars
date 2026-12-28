@@ -105,6 +105,18 @@ public sealed partial class Match
     /// <summary>The slot of who carries a parcel, or -1.</summary>
     public int CarrierOf(MissionThing thing) => thing.On == null ? -1 : Those(thing.On).DefaultIfEmpty(-1).First();
 
+    /// <summary>Whether somebody of the player's stands at a lever.</summary>
+    public bool IsPulled(MissionThing lever) => Count("own", lever.At, null) > 0;
+
+    // The sea moves while somebody stands at one of them.
+    private void PullLevers(MissionPlan plan)
+    {
+        if (plan.Things?.Any(t => t.Type == MissionThing.Lever) != true) return;
+        bool moves = plan.Things.Any(t => t.Type == MissionThing.Lever && IsPulled(t));
+        if (moves != Map.Clock.HoldLeft(World.Tick) > 0) return;
+        World.HoldSea(moves ? 0 : 10 * Tide.Cycle);
+    }
+
     // One at a time, so that everybody hears what was in it.
     private void OpenParcels(Mission mission, MissionPlan plan)
     {
@@ -138,7 +150,7 @@ public sealed partial class Match
         MissionPlan plan = MissionPlan ?? throw new ArgumentException($"There is no mission '{Setup.Mission}'", nameof(Setup));
         if (!HasBases || plan.Players.Length != Setup.Players.Length) throw new ArgumentException("A mission is started with the set-up that its plan makes", nameof(Setup));
         Mission = new Mission(plan);
-        foreach (MissionThing thing in plan.Things ?? []) if (thing.Type != MissionThing.Parcel) Map.Block(World.Types[World.Types.Find(thing.Type)], PlaceOf(thing.At!), true);
+        foreach (MissionThing thing in plan.Things ?? []) if (!thing.IsSmall) Map.Block(World.Types[World.Types.Find(thing.Type)], PlaceOf(thing.At!), true);
     }
 
     private void StartMission()
@@ -155,6 +167,7 @@ public sealed partial class Match
         {
             MissionPlan plan = MissionPlan!;
             OpenParcels(mission, plan);
+            PullLevers(plan);
             for (int n = 0; n < plan.Events.Length && Winner < 0; n++) Watch(mission, plan, n);
         }
         if (tick % MissionLeads == 0 && !mission.Peace) foreach (MissionUnit unit in mission.Units) Lead(unit);

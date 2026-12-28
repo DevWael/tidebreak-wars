@@ -33,6 +33,7 @@ public partial class Battle
     public string WhyLost => Match.Mission is { LostBy: >= 0 } mission ? T(Mission!.Events[mission.LostBy].Do.First(d => d.End != null).Text!) : T(Baseless ? "All your units are lost." : "Your base is lost.");
 
     private readonly Dictionary<int, ParcelModel> _parcels = [];
+    private readonly Dictionary<int, LeverModel> _levers = [];
 
     /// <summary>What only stands there for the story. A building is drawn like a place, once it has been found, and sleeps when it is the player's.</summary>
     private void DrawThings(float delta)
@@ -50,6 +51,12 @@ public partial class Battle
                 continue;
             }
             Vector3 foot = Snapshot.OnGround(Map, Match.PlaceOf(thing.At!));
+            if (thing.Type == MissionThing.Lever)
+            {
+                if (!_levers.TryGetValue(n, out LeverModel? lever)) AddChild(_levers[n] = lever = new LeverModel { Position = foot, Rotation = new Vector3(0, -0.6f, 0) });
+                lever.Show(owner != 0, delta, _clock);
+                continue;
+            }
             UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];
             if (!_buildings.Has(type) || Fog != null && _clock != 0 && Fog.FoundAt(foot) <= 0.6f) continue;
             (float ground, float low) = Snapshot.BedOf(Map, type, (int)(foot.X * 1000), (int)(foot.Z * 1000));

@@ -172,3 +172,30 @@ m_ten2_not-german0,commander-russia,flat,I do not read German.,أنا لا أق�
 m_ten2_not-russian0,commander-germany,"tired, packs his things","And I cannot read yours. Good night, everybody.",وأنا لا أستطيع قراءة نصفكم. تصبحون على خير جميعاً.
 m_ten2_together0,machine-ten,the best idea of its life,Then you read it to me together! Like a bedtime story!,إذن اقرآه لي معاً! مثل حكاية قبل النوم!
 m_ten2_number0,commander-russia,"after a long silence, hates every word",Commander. Do we have his telephone number?,أيها القائد. هل عندنا رقم هاتفه؟
+m_ten3_briefing0,commander-germany,a host who has just cleaned,Welcome to my coast. Please wipe your tracks.,أهلاً بكم على ساحلي. امسحوا جنازيركم من فضلكم.
+m_ten3_briefing1,commander-russia,as if he spoke of the dentist,We read the other half together. He reads. I listen.,نقرأ النصف الآخر معاً. هو يقرأ. وأنا أسمع.
+m_ten3_briefing2,machine-ten,has put on a clean cover for it,Trial day! Today I do exactly what you say!,يوم التجربة! اليوم أفعل ما تقولونه بالضبط!
+m_ten3_page0,commander-germany,"reads aloud, with pleasure","Page fifty-one: the sea obeys the lever. Stand beside it, and it moves.",الصفحة الحادية والخمسون: البحر يطيع الذراع. قف بجانبها فيتحرك البحر.
+m_ten3_stops0,commander-germany,lifts one finger,"Go away from it, and the sea stops.",ابتعد عنها، فيتوقف البحر.
+m_ten3_strangers0,machine-ten,"a little ashamed, but it stands there",Page three: no strangers at the lever! You are strangers. Sorry!,الصفحة الثالثة: ممنوع الغرباء عند الذراع! أنتم غرباء. آسفة!
+m_ten3_moves1,commander-germany,his finest hour,It moves! Exactly as described!,إنه يتحرك! كما هو مكتوب تماماً!
+m_ten3_come1,commander-russia,"makes no comment on it, one hears that","Stay there, Commander. He needs water. He comes by ship.",ابقَ هناك أيها القائد. هو يحتاج إلى ماء. سيأتي بسفينة.
+m_ten3_rest0,machine-ten,sings it nearly,I do exactly what you say! Is that not nice?,أفعل ما تقولونه بالضبط! أليس هذا جميلاً؟
+m_ten3_high3,commander-germany,"in uniform, with the book under his arm","One does not come to a reading on foot. Escort, please!",لا أحد يأتي إلى أمسية قراءة ماشياً. رافقوني من فضلكم!
+m_ten3_second1,commander-germany,"dripping, with dignity",I have a second ship. One always has a second ship.,عندي سفينة ثانية. يجب أن تكون هناك دائماً سفينة ثانية.
+m_ten3_moored1,machine-ten,ticks something off,Reader two is here! Now reader one!,القارئ الثاني هنا! والآن القارئ الأول!
+m_ten3_ground1,commander-russia,as if everybody knew that,"I come by tank. A tank needs ground, Commander.",أنا آتي بدبابة. والدبابة تحتاج إلى أرض أيها القائد.
+m_ten3_low3,commander-germany,from a very sloping bridge,Excuse me. My ship lies on its side.,عذراً. سفينتي نائمة على جنبها.
+m_ten3_yes1,commander-russia,the happiest word he has ever said,Yes.,نعم.
+m_ten3_older1,commander-russia,climbs into the next one,That was an old tank. I have older ones.,كانت تلك دبابة قديمة. عندي أقدم منها.
+m_ten3_both1,commander-germany,"reads, and moves aside","Page fifty-two. Dear colleague, welcome. Now you.",الصفحة الثانية والخمسون. زميلنا العزيز، أهلاً بك. الآن أنت.
+m_ten3_glad1,commander-russia,reads it like a bill,We are glad that you are here. Who writes such things?,نحن سعداء بوجودك هنا. من يكتب أشياء كهذه؟
+m_ten3_page-three0,machine-ten,apologises for its relatives,My guards! They are still on page three! They read slowly!,حرّاسي! ما زالوا في الصفحة الثالثة! إنهم يقرؤون ببطء!
+m_ten3_louder0,commander-germany,"shouts over the guns, still reading","Page fifty-three. The guards may go home. Louder, Gleb!",الصفحة الثالثة والخمسون. يمكن للحرّاس أن يعودوا إلى بيوتهم. أعلى يا جليب!
+m_ten3_shout0,commander-russia,so loud that the card trembles,THE GUARDS MAY GO HOME.,يمكن للحرّاس أن يعودوا إلى بيوتهم!!!
+m_ten3_nine-now0,machine-ten,reports every step with joy,They are on page nine now! They like the pictures!,وصلوا إلى الصفحة التاسعة! أعجبتهم الصور!
+m_ten3_end-of-page2,machine-ten,cannot stand still for joy,They go home! Did I do well? Did I? Did I?,إنهم يعودون! هل أحسنت؟ هل؟ هل؟
+m_ten3_away0,commander-russia,"annoyed, without looking up",Quiet. Go away. I am reading.,هدوء. اذهبي من هنا. أنا أقرأ.
+m_ten3_exactly0,machine-ten,"very quiet, for the first time",Yes. I do exactly what you say.,نعم. أفعل ما تقوله بالضبط.
+m_ten3_gone0,commander-germany,looks at an empty place,Gleb. It is gone. What did you say to it?,جليب. لقد ذهبت. ماذا قلت لها؟
+m_ten3_told0,commander-russia,slowly understands what he has done,I told it to go. It listens very well.,قلت لها أن تذهب. إنها تسمع الكلام جيداً.

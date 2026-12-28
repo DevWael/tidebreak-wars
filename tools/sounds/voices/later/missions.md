@@ -2,7 +2,7 @@
 
 Written by `missions.py`; do not change it by hand. The same as a table for a script: `missions.csv`.
 
-173 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
+200 lines, in the order in which they are heard. Nobody has spoken them yet: the game shows them as text. When a file with the name is there, it is heard too, and nothing else has to be done.
 
 The commanders are the people of `people.txt`, with the voices they have already. In the missions they talk to a partner whom they like: closer and more relaxed than as an opponent. New are two voices:
 
@@ -216,3 +216,35 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten2_not-russian0` | Henning Brinkwerth | tired, packs his things | And I cannot read yours. Good night, everybody. | وأنا لا أستطيع قراءة نصفكم. تصبحون على خير جميعاً. |
 | `m_ten2_together0` | Station Ten | the best idea of its life | Then you read it to me together! Like a bedtime story! | إذن اقرآه لي معاً! مثل حكاية قبل النوم! |
 | `m_ten2_number0` | Gleb Zalivnov | after a long silence, hates every word | Commander. Do we have his telephone number? | أيها القائد. هل عندنا رقم هاتفه؟ |
+
+## Trial Day
+
+| File | Who | How | English | Arabic |
+|---|---|---|---|---|
+| `m_ten3_briefing0` | Henning Brinkwerth | a host who has just cleaned | Welcome to my coast. Please wipe your tracks. | أهلاً بكم على ساحلي. امسحوا جنازيركم من فضلكم. |
+| `m_ten3_briefing1` | Gleb Zalivnov | as if he spoke of the dentist | We read the other half together. He reads. I listen. | نقرأ النصف الآخر معاً. هو يقرأ. وأنا أسمع. |
+| `m_ten3_briefing2` | Station Ten | has put on a clean cover for it | Trial day! Today I do exactly what you say! | يوم التجربة! اليوم أفعل ما تقولونه بالضبط! |
+| `m_ten3_page0` | Henning Brinkwerth | reads aloud, with pleasure | Page fifty-one: the sea obeys the lever. Stand beside it, and it moves. | الصفحة الحادية والخمسون: البحر يطيع الذراع. قف بجانبها فيتحرك البحر. |
+| `m_ten3_stops0` | Henning Brinkwerth | lifts one finger | Go away from it, and the sea stops. | ابتعد عنها، فيتوقف البحر. |
+| `m_ten3_strangers0` | Station Ten | a little ashamed, but it stands there | Page three: no strangers at the lever! You are strangers. Sorry! | الصفحة الثالثة: ممنوع الغرباء عند الذراع! أنتم غرباء. آسفة! |
+| `m_ten3_moves1` | Henning Brinkwerth | his finest hour | It moves! Exactly as described! | إنه يتحرك! كما هو مكتوب تماماً! |
+| `m_ten3_come1` | Gleb Zalivnov | makes no comment on it, one hears that | Stay there, Commander. He needs water. He comes by ship. | ابقَ هناك أيها القائد. هو يحتاج إلى ماء. سيأتي بسفينة. |
+| `m_ten3_rest0` | Station Ten | sings it nearly | I do exactly what you say! Is that not nice? | أفعل ما تقولونه بالضبط! أليس هذا جميلاً؟ |
+| `m_ten3_high3` | Henning Brinkwerth | in uniform, with the book under his arm | One does not come to a reading on foot. Escort, please! | لا أحد يأتي إلى أمسية قراءة ماشياً. رافقوني من فضلكم! |
+| `m_ten3_second1` | Henning Brinkwerth | dripping, with dignity | I have a second ship. One always has a second ship. | عندي سفينة ثانية. يجب أن تكون هناك دائماً سفينة ثانية. |
+| `m_ten3_moored1` | Station Ten | ticks something off | Reader two is here! Now reader one! | القارئ الثاني هنا! والآن القارئ الأول! |
+| `m_ten3_ground1` | Gleb Zalivnov | as if everybody knew that | I come by tank. A tank needs ground, Commander. | أنا آتي بدبابة. والدبابة تحتاج إلى أرض أيها القائد. |
+| `m_ten3_low3` | Henning Brinkwerth | from a very sloping bridge | Excuse me. My ship lies on its side. | عذراً. سفينتي نائمة على جنبها. |
+| `m_ten3_yes1` | Gleb Zalivnov | the happiest word he has ever said | Yes. | نعم. |
+| `m_ten3_older1` | Gleb Zalivnov | climbs into the next one | That was an old tank. I have older ones. | كانت تلك دبابة قديمة. عندي أقدم منها. |
+| `m_ten3_both1` | Henning Brinkwerth | reads, and moves aside | Page fifty-two. Dear colleague, welcome. Now you. | الصفحة الثانية والخمسون. زميلنا العزيز، أهلاً بك. الآن أنت. |
+| `m_ten3_glad1` | Gleb Zalivnov | reads it like a bill | We are glad that you are here. Who writes such things? | نحن سعداء بوجودك هنا. من يكتب أشياء كهذه؟ |
+| `m_ten3_page-three0` | Station Ten | apologises for its relatives | My guards! They are still on page three! They read slowly! | حرّاسي! ما زالوا في الصفحة الثالثة! إنهم يقرؤون ببطء! |
+| `m_ten3_louder0` | Henning Brinkwerth | shouts over the guns, still reading | Page fifty-three. The guards may go home. Louder, Gleb! | الصفحة الثالثة والخمسون. يمكن للحرّاس أن يعودوا إلى بيوتهم. أعلى يا جليب! |
+| `m_ten3_shout0` | Gleb Zalivnov | so loud that the card trembles | THE GUARDS MAY GO HOME. | يمكن للحرّاس أن يعودوا إلى بيوتهم!!! |
+| `m_ten3_nine-now0` | Station Ten | reports every step with joy | They are on page nine now! They like the pictures! | وصلوا إلى الصفحة التاسعة! أعجبتهم الصور! |
+| `m_ten3_end-of-page2` | Station Ten | cannot stand still for joy | They go home! Did I do well? Did I? Did I? | إنهم يعودون! هل أحسنت؟ هل؟ هل؟ |
+| `m_ten3_away0` | Gleb Zalivnov | annoyed, without looking up | Quiet. Go away. I am reading. | هدوء. اذهبي من هنا. أنا أقرأ. |
+| `m_ten3_exactly0` | Station Ten | very quiet, for the first time | Yes. I do exactly what you say. | نعم. أفعل ما تقوله بالضبط. |
+| `m_ten3_gone0` | Henning Brinkwerth | looks at an empty place | Gleb. It is gone. What did you say to it? | جليب. لقد ذهبت. ماذا قلت لها؟ |
+| `m_ten3_told0` | Gleb Zalivnov | slowly understands what he has done | I told it to go. It listens very well. | قلت لها أن تذهب. إنها تسمع الكلام جيداً. |

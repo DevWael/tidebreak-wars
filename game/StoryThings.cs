@@ -69,3 +69,47 @@ public partial class ParcelModel : Node3D
         _lid.Transform = new Transform3D(new Basis(Vector3.Right, far * 1.25f), new Vector3(0, Mathf.Lerp(Size.Y + 0.1f, Size.Z * 0.47f, far) + Mathf.Sin(far * Mathf.Pi) * 2.2f, far * (Size.Z / 2 + 0.75f)));
     }
 }
+
+/// <summary>A lever as high as a house. While somebody pulls it, it lies over to the other side, its wheel turns and its lamp is green.</summary>
+public partial class LeverModel : Node3D
+{
+    private readonly Node3D _arm, _wheel;
+    private readonly StandardMaterial3D _lamp = new() { AlbedoColor = new Color(0.9f, 0.2f, 0.1f), EmissionEnabled = true, EmissionEnergyMultiplier = 3 };
+    private float _pulled;
+
+    public LeverModel()
+    {
+        StandardMaterial3D concrete = Paint(0.52f, 0.51f, 0.48f, 0.95f), dark = Paint(0.15f, 0.16f, 0.18f, 0.5f), red = Paint(0.78f, 0.12f, 0.08f, 0.35f), brass = Paint(0.72f, 0.54f, 0.22f, 0.3f), yellow = Paint(0.92f, 0.68f, 0.10f, 0.6f);
+        Part(this, new BoxMesh { Size = new(6.4f, 1.1f, 4.4f) }, concrete, new(0, 0.35f, 0));
+        Part(this, new BoxMesh { Size = new(5.2f, 0.5f, 3.4f) }, concrete, new(0, 1.1f, 0));
+        for (int n = 0; n < 7; n++) Part(this, new BoxMesh { Size = new(0.5f, 0.06f, 4.44f) }, n % 2 == 0 ? yellow : dark, new(-2.7f + n * 0.9f, 0.92f, 0));
+        foreach (int z in (ReadOnlySpan<int>)[-1, 1])
+        {
+            Part(this, new CylinderMesh { TopRadius = 1.7f, BottomRadius = 1.7f, Height = 0.35f, RadialSegments = 32 }, dark, new(0, 1.9f, z * 1.0f), new(Mathf.Pi / 2, 0, 0));
+            Part(this, new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.5f, RadialSegments = 20 }, brass, new(0, 1.9f, z * 1.1f), new(Mathf.Pi / 2, 0, 0));
+        }
+        AddChild(_arm = new Node3D { Position = new(0, 1.9f, 0) });
+        Part(_arm, new BoxMesh { Size = new(0.55f, 6.6f, 0.55f) }, dark, new(0, 3.2f, 0));
+        Part(_arm, new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.42f, Height = 2.2f, RadialSegments = 18 }, red, new(0, 6.6f, 0));
+        Part(_arm, new SphereMesh { Radius = 0.75f, Height = 1.5f }, red, new(0, 8.0f, 0));
+        AddChild(_wheel = new Node3D { Position = new(2.1f, 1.9f, 1.4f) });
+        for (int n = 0; n < 8; n++) Part(_wheel, new BoxMesh { Size = new(0.3f, 0.55f, 0.3f) }, brass, new Vector3(Mathf.Sin(n * Mathf.Tau / 8), Mathf.Cos(n * Mathf.Tau / 8), 0) * 0.8f, new(0, 0, -n * Mathf.Tau / 8));
+        Part(_wheel, new CylinderMesh { TopRadius = 0.7f, BottomRadius = 0.7f, Height = 0.25f, RadialSegments = 24 }, brass, Vector3.Zero, new(Mathf.Pi / 2, 0, 0));
+        Part(this, new CylinderMesh { TopRadius = 0.12f, BottomRadius = 0.12f, Height = 2.4f }, dark, new(-2.6f, 2.4f, -1.4f));
+        Part(this, new SphereMesh { Radius = 0.42f, Height = 0.84f }, _lamp, new(-2.6f, 3.8f, -1.4f));
+        Show(false, 0, 0);
+    }
+
+    private static StandardMaterial3D Paint(float r, float g, float b, float rough) => new() { AlbedoColor = new Color(r, g, b), Roughness = rough, Metallic = rough < 0.55f ? 0.4f : 0 };
+    private static void Part(Node3D on, Mesh mesh, Material paint, Vector3 place, Vector3 turn = default) => on.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint, Position = place, Rotation = turn });
+
+    /// <summary>Every frame.</summary>
+    public void Show(bool pulled, float delta, double clock)
+    {
+        _pulled = Mathf.MoveToward(_pulled, pulled ? 1 : 0, delta * 0.8f);
+        _arm.Rotation = new Vector3(0, 0, Mathf.Lerp(0.62f, -0.62f, Mathf.SmoothStep(0, 1, _pulled)));
+        _wheel.Rotation += new Vector3(0, 0, -delta * 1.6f * _pulled);
+        _lamp.Emission = (pulled ? new Color(0.15f, 1f, 0.35f) : new Color(1f, 0.16f, 0.08f)) * (pulled || clock % 1.6 < 0.8 ? 1 : 0.25f);
+        _lamp.AlbedoColor = pulled ? new Color(0.2f, 0.9f, 0.3f) : new Color(0.9f, 0.2f, 0.1f);
+    }
+}

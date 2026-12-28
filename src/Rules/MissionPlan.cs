@@ -95,14 +95,16 @@ public sealed record MissionDeed(string? Say = null, string? Text = null, string
 public sealed record MissionEvent(string Id, MissionDeed[] Do, MissionQuestion[]? When = null, ByLevel? Wait = null, ByLevel? Every = null, int Times = 1, string? Until = null);
 
 /// <summary>A building of the story that only stands there: nobody shoots at it, and nobody drives through it.</summary>
-/// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried.</param>
+/// <param name="Type">A building, or "parcel": a crate that lies there until somebody of the player's comes near, or that is carried, or "lever": while one of the player's stands beside it the sea moves, and otherwise it stands still.</param>
 /// <param name="Then">After this event it wears the colour of the player.</param>
 /// <param name="On">The tag of who carries the parcel.</param>
 public sealed record MissionThing(string Type, string? At = null, int Player = 0, string? Then = null, string? On = null)
 {
     /// <summary>A crate on the ground, which can be opened.</summary>
     public bool Opens => Type == Parcel && On == null;
-    public const string Parcel = "parcel";
+    public const string Parcel = "parcel", Lever = "lever";
+    /// <summary>It has no walls, and no type in the tables.</summary>
+    public bool IsSmall => Type is Parcel or Lever;
 }
 
 /// <summary>The place to capture nearest to a place cannot be taken before an event has happened.</summary>
@@ -215,7 +217,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
             }
         }
         foreach (MissionThing thing in plan.Things ?? [])
-            if (thing.Type != MissionThing.Parcel && Catalogue.Standard.Find(thing.Type) < 0 || !(thing.On is { } on ? tags.Contains(on) : Place(thing.At)) || (uint)thing.Player >= plan.Players.Length || !Happens(thing.Then)) return $"a {thing.Type} stands at '{thing.At}' until '{thing.Then}', and one of these is not there";
+            if (!thing.IsSmall && Catalogue.Standard.Find(thing.Type) < 0 || !(thing.On is { } on ? tags.Contains(on) : Place(thing.At)) || (uint)thing.Player >= plan.Players.Length || !Happens(thing.Then)) return $"a {thing.Type} stands at '{thing.At}' until '{thing.Then}', and one of these is not there";
         if (plan.Lock is { } shut && (!Place(shut.Place) || !Happens(shut.Until))) return "locks a place that is not there, or for ever";
         foreach (MissionEvent peace in plan.Events.Where(e => e.Do.Any(d => d.Peace)))
             if (!plan.Events.Any(e => e.Do.Any(d => d.End == "won") && (e == peace || (e.When ?? []).Any(q => q.After == peace.Id)))) return $"after {peace.Id} nothing happens but what comes after it, so it is never won";
