@@ -75,11 +75,11 @@ public sealed partial class Map
         if (Plan.Starts.Length > 2)
         {
             Salvage = [.. Chosen(Plan.Salvage, seed + 1).SelectMany(g => g).Select(Place)];
-            Vents = usual ?? ManyVents(seed, race: mode == MatchMode.Vents);
+            Vents = usual ?? Some(ManyVents(seed, race: mode == MatchMode.Vents), mode);
             return;
         }
         Salvage = Pairs(Plan.Salvage, seed + 1).Select(p => Place(p)).ToArray();
-        Vents = usual ?? (race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed));
+        Vents = usual ?? Some(race ? new Places(this, seed!.Value).Vents() : PlannedVents(seed), mode);
     }
 
     /// <summary>The land without anything that a match puts on it: see Map.Land.cs.</summary>

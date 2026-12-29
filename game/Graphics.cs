@@ -96,6 +96,7 @@ public partial class Graphics : Node
         // Both enlarge a smaller picture with sharp edges. Apple's own way only works on a Mac.
         view.Scaling3DMode = !modern || !Video.Has(Setting.Upscaling) ? Viewport.Scaling3DModeEnum.Bilinear
             : RenderingServer.GetCurrentRenderingDriverName() == "metal" ? Viewport.Scaling3DModeEnum.MetalfxSpatial : Viewport.Scaling3DModeEnum.Fsr;
+        Hdr.Apply(GetWindow());
         FitScreen();
         int shadows = Video.Get(Setting.Shadows);
         RenderingServer.DirectionalShadowAtlasSetSize(shadows switch { <= 1 => 2048, 4 => 8192, _ => 4096 }, true);

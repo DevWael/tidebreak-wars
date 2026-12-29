@@ -90,4 +90,5 @@ void fragment() {
 		ALBEDO = mix(paint.rgb, vec3(1.0), line * line * 0.35) * line * 2.4 * (1.0 - age * age);
 		ALPHA = line * 0.8 * (1.0 - age);
 	}
+	ALBEDO = shining(ALBEDO);
 }
