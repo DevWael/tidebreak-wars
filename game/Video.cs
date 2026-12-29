@@ -8,7 +8,7 @@ public enum Setting
     // Display
     Mode, WindowSize, Monitor, SharpText, VSync, FrameLimit, InterfaceSize, Brightness, ShowRate,
     // Graphics
-    Resolution, Upscaling, Smoothing, Shadows, Water, Shade, Glow, Filtering, UnitDetail, Scenery, Effects, Weather,
+    Resolution, Upscaling, Smoothing, Shadows, Water, Shade, Glow, Hdr, Filtering, UnitDetail, Scenery, Effects, Weather,
     // Help
     KeepSmooth,
 }
@@ -50,6 +50,7 @@ public static class Video
         [Setting.Water] = new(N("Water"), N("Full has waves."), [N("Simple"), N("Full")], 1, [0, 1, 1, 1], 2),
         [Setting.Shade] = new(N("Ambient occlusion"), N("Small shadows in corners. Slow."), [N("Off"), N("On"), N("Fine")], 0, [0, 0, 0, 2], 3),
         [Setting.Glow] = new(N("Bloom"), N("A glow around fire, lamps and vents."), [N("Off"), N("On")], 1, [0, 1, 1, 1], 1),
+        [Setting.Hdr] = new(N("HDR"), "", [N("Off"), N("On")], 0),
         [Setting.Filtering] = new(N("Texture filtering"), N("Keeps the ground sharp far away."), ["2x", "4x", "8x", "16x"], 1, [0, 1, 1, 3], 1),
         [Setting.UnitDetail] = new(N("Unit detail"), N("How detailed far units are."), [N("Low"), N("Medium"), N("High"), N("Ultra")], 2, [0, 1, 2, 3], 1),
         [Setting.Scenery] = new(N("Scenery"), N("How many plants and small rocks."), [N("Few"), N("Some"), N("All")], 2, [0, 1, 2, 2], 1),

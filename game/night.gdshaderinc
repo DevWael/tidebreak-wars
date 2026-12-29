@@ -1,5 +1,6 @@
 // Dusk and night. NightView.cs says how dark it is and paints all lamps, shots and fires into one small picture of the ground in
 // view, so that any number of lights costs every shader one look. By day night.x and night.y are 0 and nothing of it is worked out.
+#include "res://bright.gdshaderinc"
 global uniform vec4 night;       // how dark it is, 0 to 1; how much of the sunset is there; how bright moon or sun glitter on the sea; what the lamps give
 global uniform vec4 night_area;  // the corner of the picture on the ground in m, and 1 / its size
 global uniform vec4 night_moon;  // where moon or evening sun would have to stand to glitter in the middle of the view

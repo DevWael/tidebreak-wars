@@ -40,7 +40,7 @@ public class WildEveningTests(ITestOutputHelper output)
         public readonly Session Session = session;
         public readonly BadCarrier Way = way;
         public ulong Hash;
-        public int Tick = -1, Builds, Reads;
+        public int Tick = -1, Builds, States;
         public Arrival? Arrival;
         public bool Counted;
         public override string ToString() => $"P{Number}";
@@ -56,6 +56,8 @@ public class WildEveningTests(ITestOutputHelper output)
         private readonly Dictionary<(ulong Seed, int Tick), (ulong Hash, Friend Who)> _prints = [];
         private readonly Dictionary<ulong, Match> _matches = [];
         private readonly List<string> _story = [];
+        // Who has had turns of the old host that nobody else has got plays on with them until the new one sends him his state. So a doubt waits for that.
+        private readonly List<(long Since, Friend A, int StatesA, Friend B, int StatesB, string What)> _doubts = [];
         private readonly Weather _weather;
         private long _now;
         private int _ways;
@@ -95,6 +97,8 @@ public class WildEveningTests(ITestOutputHelper output)
             {
                 _now += 10;
                 foreach (Friend one in _all) Look(one);
+                _doubts.RemoveAll(d => d.A.States != d.StatesA || d.B.States != d.StatesB || !_all.Contains(d.A) || !_all.Contains(d.B));
+                if (_doubts.Count > 0 && _now - _doubts[0].Since > 8000) throw new Fault(_doubts[0].What);
             }
             // Whoever finds nobody any more goes home. He can come again.
             foreach (Friend one in _all.Where(f => f.Session.Stage == Stage.Refused).ToArray()) { Tell($"{one} was refused: {one.Session.Refusal}"); one.Session.Dispose(); _all.Remove(one); }
@@ -107,7 +111,7 @@ public class WildEveningTests(ITestOutputHelper output)
             if (session.TakeArrival() is { } arrival) (one.Arrival, one.Builds) = (arrival, _dice.Next(4) == 0 ? 1500 : 200);
             if (one.Arrival is { } next && (one.Builds -= 10) <= 0)
             {
-                one.Arrival = null;
+                (one.Arrival, one.States) = (null, one.States + 1);
                 foreach (var key in _prints.Where(p => p.Value.Who == one).Select(p => p.Key).ToArray()) _prints.Remove(key); // he may have had turns that nobody else has got
                 (one.Tick, one.Hash, one.Counted) = next.State == null ? (0, next.Setup.Seed, false) : (next.Tick, BitConverter.ToUInt64(next.State), false);
                 session.Loaded();
@@ -125,7 +129,7 @@ public class WildEveningTests(ITestOutputHelper output)
                 one.Tick++;
                 ulong hash = one.Hash;
                 session.Did(one.Tick, () => hash);
-                if (_prints.TryGetValue((session.Setup!.Seed, one.Tick), out var other) && _all.Contains(other.Who)) { if (other.Hash != hash) throw new Fault($"{one} and {other.Who} do not agree at tick {one.Tick} of match {session.Setup.Seed}"); }
+                if (_prints.TryGetValue((session.Setup!.Seed, one.Tick), out var other) && _all.Contains(other.Who)) { if (other.Hash != hash) _doubts.Add((_now, one, one.States, other.Who, other.Who.States, $"{one} and {other.Who} do not agree at tick {one.Tick} of match {session.Setup.Seed}")); }
                 else _prints[(session.Setup.Seed, one.Tick)] = (hash, one); // who is gone may have had turns that nobody else has got
             }
             if (one.Counted || one.Tick < Length(session.Setup!.Seed)) return;
@@ -227,6 +231,7 @@ public class WildEveningTests(ITestOutputHelper output)
                 if (one.Session is { Stage: Stage.Loading } && host.Stage == Stage.Playing) continue; // he came in the last moment of the match, and sees the table soon
                 if (one.Session.Stage != host.Stage) throw new Fault($"{when} {one} is {one.Session.Stage} and the host {host.Stage}");
                 string Score(Session of) => of.Evening == null ? "none" : string.Join("; ", of.Evening.Games.Select(g => $"{g.Way} {g.Seed} {string.Join(",", g.Won.Select(k => Array.FindIndex(_passports, p => p.Print == k)))}"));
+                if (one.Session.Evening is { } counted && counted.Games.SelectMany(g => g.Won).FirstOrDefault(k => counted.Find(k) == null) is > 0 and var nobody) throw new Fault($"{when} {one} knows no name for the winner {Array.FindIndex(_passports, p => p.Print == nobody)}");
                 if (host.Stage == Stage.Table && Score(one.Session) != Score(host)) throw new Fault($"{when} the score of {one} is [{Score(one.Session)}] and that of the host [{Score(host)}]");
             }
         }

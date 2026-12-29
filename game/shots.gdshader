@@ -194,4 +194,5 @@ void fragment() {
 		ALBEDO = mix(paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
 		ALPHA = line * 0.85 * (is(TRACER) ? now : 1.0 - age);
 	}
+	ALBEDO = shining(ALBEDO);
 }
