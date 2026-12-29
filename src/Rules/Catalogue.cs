@@ -497,6 +497,7 @@ public sealed class Catalogue
         int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100 * (b.Dives > 0 ? gun.Hunts : 100) / 100;
         _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
         _widest = _types.Max(t => t.Reach + t.Radius);
+        _makes = [.. _types.Select((_, n) => _types.Any(t => t.MadeBy.Contains(n)))];
         _widestUsual = _types.Where(t => !t.IsGiant && !t.IsOfIsle).Max(t => t.Reach + t.Radius);
         (_against, _blow, _gun) = (new int[_types.Length * _types.Length], new int[_types.Length * _types.Length], new Weapon?[_types.Length * _types.Length]);
         foreach (UnitType a in _types)
@@ -544,6 +545,9 @@ public sealed class Catalogue
     public int WidestUsual => _widestUsual;
     public int Widest => _widest;
     private readonly int _widestUsual, _widest;
+    private readonly bool[] _makes;
+    /// <summary>Whether something is made in it.</summary>
+    public bool Makes(int type) => _makes[type];
 
     public Weapon? GunFor(int type, int enemy) => _gun[type * _types.Length + enemy];
 

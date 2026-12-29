@@ -41,4 +41,18 @@ public class RoomTests
         for (int t = 0; t < 200; t++) world.Step();
         Assert.True(Closest(world, [one, other]) > 0.9);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_largest_keep_away_across_the_edge_of_a_part_of_the_map_too(bool down)
+    {
+        // Neighbours are looked up in squares of 26 m. The largest that keeps room this way wants more than the hulls reach.
+        var world = new World(1, 60, WorldSettings.WithBases);
+        UnitType type = world.Types.All.Where(t => t is { Mover: Mover.Air, Jet: false, IsGiant: false } && t.Radius < 5500 && t.Cost > 0).MaxBy(t => t.Reach)!;
+        int edge = world.Map.CentreX(Home) / World.BucketSize * World.BucketSize, x = world.Map.CentreX(Home), y = world.Map.CentreY(Home), half = type.Reach + 500;
+        int one = world.Add(type.Index, 1, down ? Grid.CellAt(x, edge - half) : Grid.CellAt(edge - half, y)), other = world.Add(type.Index, 1, down ? Grid.CellAt(x, edge + half) : Grid.CellAt(edge + half, y));
+        for (int t = 0; t < 300; t++) world.Step();
+        Assert.True(Closest(world, [one, other]) > 1.18, $"{type.Id}: {Closest(world, [one, other]):F2}");
+    }
 }

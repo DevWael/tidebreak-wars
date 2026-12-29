@@ -263,8 +263,11 @@ public sealed partial class World
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell;
-            if (!Near(i, cell, reach)) return -1;
-            if (!Map.IsEnemyWall(Team[i], cell)) continue;
+            // Mostly there is none, so how near a cell is gets asked for each eighth only, and for all of them when there is a wall.
+            bool wall = Map.IsEnemyWall(Team[i], cell);
+            if ((wall || (n - _next[i]) % 8 == 7) && !Near(i, cell, reach)) return -1;
+            if (!wall) continue;
+            for (int before = _next[i]; before < n; before++) if (!Near(i, path[before].Cell, reach)) return -1;
             int best = Map.WallAt(cell), corner = Walls[best].Cell;
             foreach (int beside in (ReadOnlySpan<int>)[corner - Wall.Wide, corner + Wall.Wide, corner - Wall.Wide * Map.Width, corner + Wall.Wide * Map.Width])
                 if (Map.InGrid(beside) && Map.IsEnemyWall(Team[i], beside) && Map.WallAt(beside) is var other && Walls[other].Health < Walls[best].Health && Near(i, beside, reach)) best = other;
