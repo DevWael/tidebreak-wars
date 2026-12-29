@@ -94,7 +94,14 @@ public partial class SelfTest
         battle = Running()!;
         HideWorld(battle);
         await End(0);
-        await Press("Play on Admiral");
+        Check("after a win the golden key leads to the next one who is still to be beaten", RivalCup.Next(BotLevel.Hard, "iran")?.Country == "france" && FindButton(main, "Next: Solène Courvallon") != null && Find<RivalCup>(main).Any(c => c.IsVisibleInTree()));
+        await Press("Next: Solène Courvallon");
+        await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
+        Check("it is his match, on the same level", RivalMatch.Of("france")!.Is(Running()!.Match.Setup) && Running()!.Level == BotLevel.Hard);
+        Check("a win on a harder level counts on the easier ones", Rivalry.All(Records.Book.Matches).Count(r => RivalCup.IsBeaten(r, BotLevel.Easy)) >= Rivalry.All(Records.Book.Matches).Count(r => RivalCup.IsBeaten(r, BotLevel.Hard)));
+        battle = Running()!;
+        MatchChoice.SetRivalLevel(BotLevel.Admiral);
+        main.LoadMatch(MatchChoice.Rival(RivalMatch.Of("iran")!, 9));
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         Check("harder is the same rival, one level up", Running()!.Match.Setup is var third && RivalMatch.Of("iran")!.Is(third) && third.Players[1].Computer == BotLevel.Admiral && MatchChoice.RivalLevel == BotLevel.Admiral);
         Check("the usual level stays", MatchChoice.Level == usual.Players[1].Computer);

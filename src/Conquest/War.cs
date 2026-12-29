@@ -99,6 +99,14 @@ public sealed partial class War
     public bool CanAttack(int region) => !Over && Posts[region].Owner != Player && Regions[region].Beside.Any(b => Posts[b].Owner == Player);
     public bool CanDefend(int region) => Threat is { } threat && threat.To == region;
 
+    /// <summary>Where an attack comes that the player does not meet when he fights for another region, and whether his army there holds. It is certain: the armies decide, and no die.</summary>
+    /// <returns>Null when nobody comes, or when he would beat those who come.</returns>
+    public (int Region, bool Holds)? Undefended(int region)
+    {
+        if (Threat is not { } threat || !CanAttack(region) || region == threat.From) return null;
+        return (threat.To, Posts[threat.To].Army >= Posts[threat.From].Army || Holds(Player) == 1);
+    }
+
     /// <summary>What the player gets besides a region when he wins there: regions of the same power that stand empty beside it, or that are cut off then. Never his last one.</summary>
     public int[] FallAlong(int region)
     {
@@ -173,7 +181,7 @@ public sealed partial class War
         ulong dice = Seed * 0x9E3779B97F4A7C15UL + (ulong)Round;
         return new MatchSetup(Mix(ref dice) >> 1,
             [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight))],
-            Map: region.Map, Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark);
+            Map: region.Ground, Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark);
     }
 
     // ---- What the player does ----

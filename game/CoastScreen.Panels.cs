@@ -136,11 +136,12 @@ public sealed partial class CoastScreen
 
         // Where: the map, the hour, the sea and the weather.
         HBoxContainer where = Menu.Row(body, 16);
-        TextureRect map = Menu.Picture(where, CoastMaps.Of(place.Map), 150, 108, true);
-        map.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        string land = _friends != null ? place.Map : place.Ground;
+        where.AddChild(new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = new Vector2(150, 108), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, SizeFlagsVertical = SizeFlags.ShrinkCenter, Name = "Land" }); // no text
+        if (_friends == null) Ahead.Want(land, place.Sea);
         VBoxContainer facts = Menu.Column(where, 5, true);
         facts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Words(facts, T(place.Map), 24, font: Look.Strong);
+        if (land == place.Map) Menu.Words(facts, T(place.Map), 24, font: Look.Strong); // land of its own has the name of the region
         Fact(War.HourOf(_war.Round) switch { DayChoice.Dusk => "dusk", DayChoice.Night => "moon", _ => "sun" }, War.HourOf(_war.Round) switch { DayChoice.Dusk => T("Dusk"), DayChoice.Night => T("Night"), _ => T("Day") });
         Fact("wave", place.Sea == SeaSpeed.Normal ? T("Normal sea") : T("Slow sea"));
         if (_war.InStorm(region)) Fact(place.Land switch { "snow" => "w-snow", "desert" => "w-sand", _ => "w-rain" }, T("Bad weather"), new Color("ffcf8a"));
@@ -164,6 +165,10 @@ public sealed partial class CoastScreen
         List<Aid> have = [.. Coast.Regions.Where(r => _war.Posts[r.Number].Owner == War.Player).Select(r => r.Aid)];
         if (_friends != null) Prizes(body, fight.Attack ? [region, .. along] : along);
         else foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
+
+        // And what it costs: the region he defends, or the one that he leaves alone meanwhile.
+        if (!fight.Attack && _war.Holds(War.Player) > 1) { Menu.Tag(body, _friends != null ? T("If we lose") : T("If you lose"), Look.Bad, 20); Cost(body, region, false); }
+        else if (_war.Undefended(region) is { } left) { Menu.Tag(body, T("Not defended"), left.Holds ? Menu.Quiet : Look.Bad, 20); Cost(body, left.Region, left.Holds); }
 
         if (_friends is { IsHost: false }) AwaitHost(Menu.Row(body, 12));
         else
@@ -205,6 +210,16 @@ public sealed partial class CoastScreen
         Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, Menu.Gold);
         Menu.Words(line, Coast.Regions[region].Name, 24, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(line, MoreOf(Coast.Regions[region].Aid, have), 21, Menu.Gold);
+    }
+
+    private static void Cost(Container into, int region, bool holds)
+    {
+        HBoxContainer line = Menu.Row(into, 10);
+        line.Name = "Cost"; // no text
+        Color ink = holds ? Menu.Ink : Look.Bad;
+        Menu.Sign(line, CoastSigns.IconOf(Coast.Regions[region].Aid), 28, ink);
+        Menu.Words(line, Coast.Regions[region].Name, 24, font: Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(line, holds ? T("Holds", "region") : T("Lost", "region"), 21, ink);
     }
 
     private const int First = 104, Each = 62; // the width of the names and of a column
@@ -362,8 +377,12 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
             if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 18, 36), us, Menu.Letters(us, 20, 58, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
             // A bar with a part for each region.
             const float part = 158f / 18;
+            // His own bar shows also what is still to be won: all of the coast.
             for (int r = 0; r < Coast.Regions.Length; r++)
+            {
+                if (n == War.Player) DrawRect(new Rect2(left + 15 + r * part, 52, part - 2, 6), new Color(1, 1, 1, 0.22f));
                 if (Mathf.Clamp(_shown[n] - r, 0, 1) is > 0 and var full) DrawRect(new Rect2(left + 15 + r * part, 52, (part - 2) * full, 6), Sides.Ink(colour));
+            }
         }
         Look.Straight(this);
     }

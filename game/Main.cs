@@ -480,7 +480,9 @@ public partial class Main : Node
         var home = new HomeScreen();
         home.Changed += ShowHome;
         home.First += () => { Campaign.Level = BotLevel.Easy; LoadMatch(MissionPlan.Find(Newcomer.First)!.Setup(BotLevel.Easy)); };
-        home.Play += ShowStart;
+        home.Play += () => { if (MatchChoice.Survival) MatchChoice.SetBases(true); ShowStart(); }; // survival has a way of its own
+        home.Survive += () => { MatchChoice.SetSurvival(true); ShowStart(); };
+        home.Sharp += () => ShowMissions(Campaign.NextSharp.Id);
         home.Missions += () => ShowMissions();
         home.Conquest += () => ShowCoast();
         home.Rivals += ShowRivals;
@@ -774,6 +776,7 @@ public partial class Main : Node
             result.Onward += () => ShowCoast();
             result.Change += ShowStart;
             result.Rivals += ShowRivals;
+            result.NextRival += next => LoadMatch(MatchChoice.Rival(next, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country, battle.Level));
             result.Calendar += () => ShowDays(Daily.DateOf(battle.Match.Setup.Day) ?? Daily.Today);
             result.Notes += () =>
             {

@@ -1,0 +1,68 @@
+using Godot;
+using TidebreakWars.Commanders;
+using TidebreakWars.Record;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The goal of the page RIVALS: a cup for each level, for beating all ten there. The flag of whoever is beaten is lit, the others wait. A win on a harder level counts on the easier ones too.
+/// It is counted from the record, so nothing is saved for it.
+/// </summary>
+public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Control
+{
+    public const float Wide = 560, High = 56;
+    private double _time;
+
+    internal static bool IsBeaten(Rivalry rivalry, BotLevel level) => rivalry.Best is { } best && best >= level;
+
+    /// <summary>Whoever is still to be beaten at a level, after this one and then from the start, or null: the cup is won.</summary>
+    internal static RivalMatch? Next(BotLevel level, string? after = null)
+    {
+        IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
+        int from = after == null ? 0 : all.TakeWhile(r => r.Country != after).Count() + 1;
+        return Enumerable.Range(from, all.Count).Select(n => all[n % all.Count]).Where(r => r.Country != after && !IsBeaten(r, level)).Select(r => RivalMatch.Of(r.Country)).FirstOrDefault(m => m != null);
+    }
+
+    public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(Wide, High));
+
+    public override void _Process(double delta) { if (_time < 1.2) { _time += delta; QueueRedraw(); } }
+
+    public override void _Draw()
+    {
+        Look.Turn(this);
+        IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
+        int beaten = all.Count(r => IsBeaten(r, level));
+        float each = (Size.X - 96) / all.Count, middle = Size.Y / 2;
+        for (int n = 0; n < all.Count; n++)
+        {
+            bool won = IsBeaten(all[n], level);
+            if (Nation.Find(all[n].Country) is not { } nation) continue;
+            // The flag of this match comes in large.
+            float grown = all[n].Country == fresh ? 1 + 0.7f * (1 - Mathf.SmoothStep(0.2f, 0.8f, (float)_time)) : 1;
+            Vector2 size = nation.Flag.GetSize();
+            size *= Math.Min((each - 10) / size.X, 30 / size.Y) * grown;
+            var place = new Rect2(new Vector2((n + 0.5f) * each, middle) - size / 2, size);
+            DrawRect(place.Grow(2), won ? Kit.Changed : new Color(Menu.Dark, 0.8f));
+            Look.Unmirrored(this, nation.Flag, place, won ? Colors.White : new Color(0.45f, 0.5f, 0.55f, 0.55f));
+        }
+        bool full = beaten == all.Count;
+        Cups.Draw(this, new Vector2(Size.X - 70, middle), full ? Size.Y : Size.Y * 0.8f, full ? Kit.Changed : new Color("5d6b75"));
+        Look.Plain(this, new Vector2(Size.X, middle + 9), $"{beaten}/{all.Count}", Kit.Text, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong); // no text
+    }
+}
+
+public sealed partial class ResultScreen
+{
+    /// <summary>The next rival who is still to be beaten.</summary>
+    public event Action<RivalMatch>? NextRival;
+
+    private void AddCup(VBoxContainer into)
+    {
+        if (battle.Replay != null || battle.Together != null || battle.Match.Setup is { War: not 0 } or { Day: not 0 } || RivalMatch.Of(battle.Match.Setup) is not { } rival) return;
+        into.AddChild(new RivalCup(battle.Level, battle.Won ? rival.Country : null) { Name = "Cup", SizeFlagsHorizontal = SizeFlags.ShrinkCenter }); // no text
+    }
+
+    /// <summary>After a win the golden key leads on to the next one. With the cup in hand it is the next level again.</summary>
+    private RivalMatch? Follows => !battle.Won || battle.Together != null || battle.Match.Setup is { War: not 0 } or { Day: not 0 } || NextRival == null || RivalMatch.Of(battle.Match.Setup) is not { } rival ? null : RivalCup.Next(battle.Level, rival.Country);
+}
