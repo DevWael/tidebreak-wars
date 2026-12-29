@@ -1,6 +1,6 @@
 # The trailer of 30 seconds.
 black 0.3
-shot open 2.9 from=3 gain=off fade=0.4,0
+shot open 2.9 from=4.5 gain=off fade=0.4,0
 card 1.4 The sea leaves
 music music_fight2 at=+0 from=40.647 long=7.40 fade=0.005,0.03 gain=1
 shot march 1.355 from=1 gain=-8

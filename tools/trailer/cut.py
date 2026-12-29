@@ -57,14 +57,14 @@ def words_on_black(text, high=58):
     picture = Image.new('RGB', (W, H)); draw = ImageDraw.Draw(picture); lines = text.split('|')
     for n, one in enumerate(lines): spaced(draw, (W / 2, H / 2 + (n - (len(lines) - 1) / 2) * high * 1.6 * H / 1080 + high * 0.36 * H / 1080), one.strip().upper(), font('Barlow-SemiBold.ttf', high), high * 0.26 * H / 1080, (226, 232, 236))
     return picture
-def name_picture(credit=True):
+def name_picture(credit=True, up=120):
     """The name as it stands on the first screen of the game, larger."""
     big = 3; picture = Image.new('RGBA', (W * big, H * big), (0, 0, 0, 0)); draw = ImageDraw.Draw(picture); u = H * big / 1080
     face, small = ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(230 * u)), ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(96 * u))
     wide = draw.textlength('TIDEBREAK', font=face); left = (W * big - wide) / 2
-    draw.text((left, 560 * u), 'TIDEBREAK', font=face, fill=(240, 244, 246), anchor='ls')
+    draw.text((left, (560 - up) * u), 'TIDEBREAK', font=face, fill=(240, 244, 246), anchor='ls')
     gap = 78 * u; x = (W * big - 3 * gap - sum(draw.textlength(c, font=small) for c in 'WARS')) / 2
-    for c in 'WARS': draw.text((x, 672 * u), c, font=small, fill=(245, 166, 52), anchor='ls'); x += draw.textlength(c, font=small) + gap
+    for c in 'WARS': draw.text((x, (672 - up) * u), c, font=small, fill=(245, 166, 52), anchor='ls'); x += draw.textlength(c, font=small) + gap
     if credit: draw.text((W * big / 2, 1040 * u), 'Music: Kevin MacLeod (incompetech.com), CC BY 4.0, shortened', font=ImageFont.truetype(str(HERE / 'game/fonts/Barlow-Medium.ttf'), round(19 * u)), fill=(112, 120, 126), anchor='ms')
     return picture.resize((W, H), Image.Resampling.LANCZOS)
 
@@ -72,14 +72,14 @@ if still:
     # The picture for the start: one picture of the game, 16 to 9, with the name low in it, where the ground gets darker.
     one = np.asarray(Image.open(still).convert('RGB').resize((W, H), Image.Resampling.LANCZOS)).astype(np.float32)
     down = np.clip((np.arange(H) / H - 0.52) / 0.36, 0, 1)[:, None, None]; one *= 1 - 0.62 * down * down * (3 - 2 * down)
-    picture = Image.fromarray(one.astype(np.uint8)); name = name_picture(False); picture.paste(name, (0, round(H * 0.30)), name)
+    picture = Image.fromarray(one.astype(np.uint8)); name = name_picture(False, 0); picture.paste(name, (0, round(H * 0.30)), name)
     picture.save(out, quality=93, subsampling=0); sys.exit()
 
 def pictures_of(piece):
     many = piece['last'] - piece['first']
     if piece['kind'] == 'name':
         # The picture gets darker while the name comes, so that nothing fights with it. In the last second all of it goes.
-        name = name_picture(); clear = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        name = name_picture()
         below = pictures_of(dict(piece, kind='shot', name=piece['words']['over'], plain=[]))
         for n, (picture, _) in enumerate(below):
             there = min(1, n / RATE / 0.9); there = there * there * (3 - 2 * there)
@@ -150,7 +150,7 @@ mix[over] = np.sign(mix[over]) * (0.7 + 0.28 * np.tanh((np.abs(mix[over]) - 0.7)
 with tempfile.TemporaryDirectory() as folder:
     wav = f'{folder}/mix.f32'; mix.astype(np.float32).tofile(wav)
     run = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(RATE), '-i', '-', '-f', 'f32le', '-ar', str(HZ), '-ac', '2', '-i', wav,
-        '-c:v', 'libx264', '-preset', 'slow' if W > 1300 else 'veryfast', '-crf', '17' if W > 1300 else '23', '-maxrate', '10M', '-bufsize', '20M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709',
+        '-c:v', 'libx264', '-preset', 'slow' if W > 1300 else 'veryfast', '-crf', '19' if W > 1300 else '23', '-maxrate', '6M', '-bufsize', '12M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709',
         '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
     cells, seen = [], 0
     for piece in pieces:

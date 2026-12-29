@@ -1,6 +1,6 @@
 # The trailer
 
-A video of 80 seconds, one of 30, and a still picture, for people who have never seen the game. Everything in them is the game: real matches of the computer, its own light, weather, sounds and music. Only the camera is free.
+A video of 79 seconds, one of 30, and a still picture, for people who have never seen the game. Everything in them is the game: real matches of the computer, its own light, weather, sounds and music. Only the camera is free.
 
 The videos are not in git. `tools/trailer.sh FOLDER` makes them again.
 
@@ -16,12 +16,12 @@ One tide, from one dawn to the next.
 | 2. 8 to 11 | A sailing ship stands on dry ground | A hull that groans. Then nothing at all | Silence |
 | 3. 11 to 13 | *The sea leaves* | Nothing | |
 | 4. 13 to 25 | An army walks over the bottom of the sea. Tanks. The lines meet | Drums. One shot for each bar, then two | It gets larger with every shot |
-| 5. 25 to 34 | Evening. Aircraft, two giants, one lamp in the dark | The drums break off | Night comes |
-| 6. 34 to 41 | Water runs in around the feet of the soldiers. *It comes back* | The siren, alone, and the water | Fear |
-| 7. 41 to 63 | Night on the flood: fleets where the army stood, a whirlwind, a ghost ship, a volcano, a mountain that falls into the sea | The whole orchestra | More than one can take in |
-| 8. 63 to 74 | Dawn. Two giants hold each other in the high water. One falls into the sea | The last chord is the blow | The end of something |
-| 9. 74 to 77 | The sea is high and flat. A drowned tank, the sun | Only the sea, as at the beginning | Calm again |
-| 10. 77 to 82 | *Tidebreak Wars* | One wave | |
+| 5. 25 to 34 | Aircraft. Two giants fight, and one loses its head | The drums break off with it | Too large already |
+| 6. 34 to 41 | Evening. A last vehicle leaves. The ground turns into water. *It comes back* | The siren, alone, and the water | Fear |
+| 7. 41 to 58 | Night on the flood: fleets where the army stood, a whirlwind, a ghost ship, a volcano, a mountain that falls into the sea | The whole orchestra | More than one can take in |
+| 8. 58 to 71 | Dawn. A giant in the sun. Two of them hold each other in the high water. One falls into the sea | The last chord is the blow | The end of something |
+| 9. 71 to 74 | The sea is high and flat. A drowned tank, the sun | Only the sea, as at the beginning | Calm again |
+| 10. 74 to 79 | *Tidebreak Wars* | One wave | |
 
 ## How it is made
 
