@@ -93,7 +93,7 @@ The pilot of the tests plays each mission on each level with six armies that dif
 
 117 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
 
-**Nothing else changes.** The 44 matches of `SpeedTest -- prints` that both versions have, with all other missions among them, end with the same fingerprint as on the shared branch before the campaign. The list deals the maps out by turn, so with one map more seven of its matches are others.
+**Nothing else changes.** The 44 matches of `SpeedTest -- prints` that both versions have, with all other missions among them, end with the same fingerprint as on the shared branch before the campaign. The list deals the maps out by turn, so with one map more four of its 48 matches are others.
 
 ## Tests
 
