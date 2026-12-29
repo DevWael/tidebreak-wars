@@ -36,6 +36,6 @@ public sealed partial class Map
             _tight[cell] += (byte)(on ? 1 : -1);
             foreach (Mover mover in _movers) FindSteps(mover, cell);
         }
-        Blocks?.Renew(left - 1, top - 1, right + 1, bottom + 1);
+        Blocks?.Renew(left - 1, top - 1, right + 1, bottom + 1, _allSteps);
     }
 }
