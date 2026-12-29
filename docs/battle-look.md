@@ -113,6 +113,10 @@ Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and G
 | Storm Coast | 6.70 ms | 6.81 ms | 6.51 ms |
 | Wadden Sea | 2.74 ms | 2.74 ms | 2.73 ms |
 
+Measured again on top of the lighter pushing (`3aa6b0b9`), the middle of five runs in turns: Great Delta 10.56 → 9.76 ms, Salt Coast 6.95 → 6.71, Storm Coast 7.05 → 7.01, Wadden Sea 2.84 → 2.95. One run differs from the next by more than that.
+
+**Matches do not get longer.** 240 on Hard, the middle one without → with it: Storm Coast 38 → 37 minutes (over 40 minutes 27 → 23 of 60), Wadden Sea 17 → 15 (0 → 2 of 60).
+
 One battle of two minutes on Wadden Sea took 11% longer (2.63 and 2.93 ms). Of that the rule is about 3%, measured in the same battle without stepping. The rest is another battle: who does not stand in his friend's way gets to shoot, so 23% were firing and not 20%, and 768 were left and not 746. Shots and looking for targets are what a tick is made of.
 
 **Two fresh judges** saw six crowded moments, the same matches with the last 8 seconds without and with it. Both chose the new ones. Crowds (can one count them, and tell whose each is): 3.5 → 5.5 and 3.5 → 4.5; all nine measures: 6.2 → 6.6 and 5.9 → 6.1. The shore gained most. Still named: the bank at night, where blue and teal are one dark knot, and the middle of the fight in the smoke.
