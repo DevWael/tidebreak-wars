@@ -123,6 +123,7 @@ public partial class Main : Node
         Graphics.Lowered -= Tell;
         LeaveTogether();
         LeaveRace();
+        DropPeak();
         GetTree().AutoAcceptQuit = true; // the speed test has nothing to save
     }
 
@@ -648,10 +649,10 @@ public partial class Main : Node
             T($"Graphics {(Video.Preset < 0 ? T("your own mix") : Video.NameOf(Video.Presets[Video.Preset]))} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.");
         SaveMatch(battle, facts);
         Replays.Keep(battle);
-        if (battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+        if (battle.Together != null || battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
         Conquests.Finish(battle);
         if (ShowRaceResult(battle)) return;
-        if (battle.Together != null) { SharedBest.Keep(battle.Match); BeginFilm(battle); ShowResultTogether(battle, facts); return; }
+        if (battle.Together != null) { if (!battle.Together.Watches) SharedBest.Keep(battle.Match); BeginFilm(battle); ShowResultTogether(battle, facts); return; }
         BeginFilm(battle);
         if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
         (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes

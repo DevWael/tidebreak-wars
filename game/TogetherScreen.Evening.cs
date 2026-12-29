@@ -176,7 +176,7 @@ public sealed partial class TogetherScreen
     {
         if (_session is not { } session || _shown == null) return;
         FollowLastEvening(session);
-        if (_wasHost != session.IsHost && _rows != null) { _rows = null; Callable.From(Build).CallDeferred(); return; } // the old host has left, and I am the next one
+        if (_wasHost != session.IsHost && _rows != null) { _rows = null; TakeKind(); TakeTable(); Callable.From(Build).CallDeferred(); return; } // the old host has left, and I am the next one
         if (!_starts || !session.IsHost) return;
         if (Time.GetTicksMsec() / 1000.0 > _startsUntil || _window != null) { _starts = false; return; }
         if (session.TableOfHost?.Missing is "ready") { _starts = false; return; } // somebody wants a break. It says who

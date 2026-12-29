@@ -11,18 +11,33 @@ public partial class Main
     {
         if (battle.Together is not { } session) return;
         if (session.FinishMatch(battle.Match, Evenings.Now)) Evenings.Keep(session.Evening!);
+        // The greatest moment is known when the whole tape has been played, beside the table. Who played what stands at the table no more.
+        if (_story is not { } story) return;
+        DropPeak();
+        FilmWork? work = _peakWork = _filmWork;
+        Rules.MatchSetup setup = battle.Match.Setup;
+        Person[] persons = [.. session.Persons.Where(p => p.Player >= 0 && p.Player < setup.Players.Length)];
         KnowPeak();
 
-        // The greatest moment is known when the whole tape has been played, beside the table.
         void KnowPeak()
         {
-            if (!IsInstanceValid(this) || !IsInsideTree() || Friends != session || _story is not { } story) return;
-            if (!StoryTold()) { GetTree().CreateTimer(0.5).Timeout += KnowPeak; return; }
-            Rules.MatchSetup setup = battle.Match.Setup;
-            if (Evenings.PeakOf(story, side => session.Persons.FirstOrDefault(p => setup.Players[p.Player].Side == side)?.Key ?? 0) is not { } peak) return;
+            if (!IsInstanceValid(this) || !IsInsideTree() || _peakWork != work) return;
+            if (work is { Failed: false } && !work.Show.Timeline.Done) { GetTree().CreateTimer(0.5).Timeout += KnowPeak; return; }
+            DropPeak();
+            if (Evenings.PeakOf(story, side => persons.FirstOrDefault(p => setup.Players[p.Player].Side == side)?.Key ?? 0) is not { } peak) return;
             session.NotePeak(setup.Seed, peak);
-            if (session.Evening != null) Evenings.Keep(session.Evening);
+            if (session.Evening is not { } evening) return;
+            Evenings.Keep(evening);
+            if (_screen is GoodbyeScreen page && page.IsBehind(evening)) ShowGoodbye(evening);
         }
+    }
+
+    private FilmWork? _peakWork;
+
+    private void DropPeak()
+    {
+        if (_peakWork != _filmWork) _peakWork?.Dispose();
+        _peakWork = null;
     }
 
     /// <summary>Somebody goes home: who has won the evening, and its greatest moment.</summary>

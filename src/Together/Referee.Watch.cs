@@ -9,7 +9,6 @@ internal sealed partial class Referee
     private sealed partial class Member
     {
         public string Country = Together.Table.Any;         // what he had wished when he came in the middle of a match
-        public long AskedAt = -1_000_000;
     }
 
     private readonly List<Member> _watchers = [];
@@ -17,6 +16,7 @@ internal sealed partial class Referee
     private const int AskLasts = 30_000, AskRests = 60_000;
     /// <summary>Somebody asks for an army: who, which, and who has said yes.</summary>
     private (Member Who, int Player, long Since, HashSet<int> Yes)? _asks;
+    private long _askedAt = -1_000_000;                     // nobody is asked twice in a minute, whoever asks
     private int[] _dealt = [];                              // the number in the match of each chair
 
     /// <summary>A stranger knocks while a match runs.</summary>
@@ -71,7 +71,7 @@ internal sealed partial class Referee
                 catch (BadParcelException problem) { _note($"{member.Name}: {problem.Message}"); Leave(member); break; }
         }
         if (_asks is not { } asks) return;
-        int[] voters = [.. _members.Where(m => m.Presence is Presence.Here or Presence.Slow).Select(m => m.Player)];
+        int[] voters = [.. _members.Where(m => m.Presence != Presence.Led).Select(m => m.Player)];
         if (!Playing || !_watchers.Contains(asks.Who) || !IsFree(asks.Player) || now - asks.Since > AskLasts) { EndAsking(); return; }
         if (!voters.All(asks.Yes.Contains) || _gathers >= 0) return;
         EndAsking();
@@ -90,9 +90,9 @@ internal sealed partial class Referee
             case Word.Did: member.Did = Math.Clamp(from.Num(0), 0, _next); break;
             case Word.Ask:
                 int player = from.Num(0, World.MostPlayers - 1);
-                if (_asks == null && Playing && now - member.AskedAt > AskRests && member.Loaded && IsFree(player))
+                if (_asks == null && Playing && now - _askedAt > AskRests && member.Loaded && IsFree(player))
                 {
-                    (_asks, member.AskedAt) = ((member, player, now, []), now);
+                    (_asks, _askedAt) = ((member, player, now, []), now);
                     TellAsking();
                 }
                 break;
@@ -105,12 +105,12 @@ internal sealed partial class Referee
     }
 
     /// <summary>The army is led by a computer, and nobody will come back for it.</summary>
-    private bool IsFree(int player) => Setup is { Mission: null } setup && player < setup.Players.Length && !(setup.Survival && player == setup.Players.Length - 1)
+    private bool IsFree(int player) => Setup is { Mission: null } setup && Table.Running == null && player < setup.Players.Length && !(setup.Survival && player == setup.Players.Length - 1)
         && (_members.Find(m => m.Player == player) is { } member ? member.Presence == Presence.Led && (member.Left || member.Pipe == null) : setup.Players[player].Computer != null);
 
-    private void HearAnswer(Member member, bool yes)
+    private void HearAnswer(Member member, int player, bool yes)
     {
-        if (_asks is not { } asks) return;
+        if (_asks is not { } asks || asks.Player != player) return; // that was another question
         if (!yes) { EndAsking(); return; }
         if (asks.Yes.Add(member.Player)) TellAsking();
     }

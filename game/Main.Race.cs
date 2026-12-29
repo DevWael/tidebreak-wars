@@ -26,7 +26,14 @@ public partial class Main
         if (Racing is not { } session) return;
         session.Look();
         if (_loading) return; // when the world stands
-        if (session.Stage != Phase.Table)
+        if (session.Stage is Phase.Loading or Phase.Playing)
+        {
+            // The race was over while his battle was built, and the next match has begun already.
+            Racing = null;
+            EndBattle(keeps: false);
+            RunTogether(session);
+        }
+        else if (session.Stage != Phase.Table)
         {
             Refusal why = session.Refusal;
             LeaveRace();

@@ -231,6 +231,112 @@ public class EveningTests
         Assert.Equal(["P1", "P2"], room.Host.Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name).Order());
     }
 
+    [Fact]
+    public void Who_has_watched_through_a_change_of_the_host_leads_an_army_with_his_orders()
+    {
+        using var room = new Room(2, open: 2, computers: 1);
+        room.Ready();
+        room.Host.Start(5);
+        room.Wait(1500);
+        Session late = room.Come(2);
+        room.Wait(2000);
+        room.Go(room.Host);
+        room.Wait(6000);
+        late.Ask(2);
+        room.Wait(500);
+        room.Host.Answer(true);
+        room.Wait(1000);
+        Assert.Equal((false, 2), (late.Watches, late.Player));
+        late.Give(new Command(2, OrderKind.Scatter, 0, -1, [1]));
+        // Everybody plays his turns, or the referee would give out no more of them.
+        bool came = false;
+        var at = room.All.ToDictionary(one => one, one => Enumerable.Range(0, 5000).First(t => one.TurnFor(t) != null));
+        for (int n = 0; n < 600; n++)
+        {
+            room.Wait(5);
+            foreach (Session one in room.All)
+                while (one.TurnFor(at[one]) is { } turn)
+                {
+                    came |= one.IsHost && turn.Orders.Any(o => o.Player == 2);
+                    one.Took(at[one]);
+                    one.Did(++at[one], () => 1);
+                }
+        }
+        Assert.True(came);
+    }
+
+    [Fact]
+    public void Two_who_come_late_with_the_same_name_can_be_told_apart()
+    {
+        using var room = new Room(2, open: 2);
+        room.Passports[3] = Passport.New("P2", "france");
+        room.Ready();
+        room.Host.Start(5);
+        room.Wait(1500);
+        room.Come(2);
+        room.Wait(1500);
+        room.Come(3);
+        room.Wait(2000);
+        room.Finish(0);
+        Assert.Equal(["P0", "P1", "P2", "P2 2"], room.Host.Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => c.Name).Order());
+    }
+
+    [Fact]
+    public void A_coast_with_fewer_places_keeps_who_is_ready_and_the_way_to_the_next_host()
+    {
+        using var room = new Room(4);
+        room.Ready();
+        room.Play(5, 0);
+        room.Go(room.All[1]);
+        room.Wait(500);
+        Session last = room.All[2];
+        last.Wish(last.Table!.Chairs[last.Chair] with { Ready = false });
+        room.Wait(500);
+        room.Host.SetFrame(room.Host.Table!.Frame with { Map = Map.WaddenSea });
+        room.Wait(1500);
+        Assert.Equal([("P0", true), ("P2", true), ("P3", false)], room.Host.Table!.Chairs.Where(c => c.Kind == ChairKind.Person).Select(c => (c.Name, c.Ready)).Order());
+        room.Go(room.Host);
+        room.Wait(6000);
+        Assert.Single(room.All, s => s.IsHost);
+        Assert.All(room.All, s => Assert.Equal(2, s.Table!.Chairs.Count(c => c.Kind == ChairKind.Person)));
+    }
+
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void Whoever_goes_home_loses_the_tournament_and_the_other_gets_the_cup(bool inTheMatch)
+    {
+        using var room = new Room(4);
+        room.Ready();
+        room.Host.SetTourney(true);
+        room.Wait(600);
+        for (int n = 0; n < 2; n++)
+        {
+            Assert.True(room.Host.Start((ulong)(50 + n * 10)), room.Host.Table!.Missing);
+            room.Wait(1500);
+            // The host is out at once, or he would be the one who goes.
+            int side = room.Host.Watches || room.Host.Player != 0 ? 0 : 1;
+            room.Finish(side);
+        }
+        Tourney tourney = room.Host.Table!.Tourney!;
+        Session[] two = [.. room.All.Where(s => tourney.SideOf(room.Passports[int.Parse(s.Table!.Chairs[s.Chair].Name[1..])].Print) >= 0)];
+        Assert.Equal(2, two.Length);
+        Session goes = two.First(s => !s.IsHost), stays = two.Single(s => s != goes);
+        ulong best = room.Passports[int.Parse(stays.Table!.Chairs[stays.Chair].Name[1..])].Print;
+        if (inTheMatch)
+        {
+            Assert.True(room.Host.Start(99));
+            room.Wait(1500);
+            int side = goes.Player;
+            room.Go(goes);
+            room.Wait(1500);
+            room.Finish(side); // the computer in his place wins
+        }
+        else { room.Go(goes); room.Wait(1500); }
+        Assert.All(room.All, s => Assert.True(s.Table!.Tourney!.Champion >= 0));
+        Assert.All(room.All, s => Assert.Equal([Way.Tournament], s.Evening!.Games.Select(g => g.Way)));
+        Assert.All(room.All, s => Assert.Equal([best], s.Evening!.Winners));
+    }
+
     // A whole match by the rules: all agree, also those who came late, took an army over or watched to the end.
     [Theory]
     [InlineData("300:watch=5;900:ask=5;1000:watch=6")]

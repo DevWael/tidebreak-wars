@@ -11,6 +11,8 @@ public partial class Main
     /// <summary>Through whose eyes somebody looks who has just come in to watch.</summary>
     private static int FirstEyes(Session session) => Battle.EyesOf(session)[0];
 
+    private int _wantsEyes = -1;
+
     private void BeginWatching(Battle battle)
     {
         if (battle.Together is not { } session) return;
@@ -21,7 +23,10 @@ public partial class Main
     /// <summary>The same match through other eyes. The match itself, its state and its turns stay; only what is drawn of it is made anew.</summary>
     private void LookThrough(int player)
     {
-        if (_loading || _battle is not { Together: { } session } old || !old.CanHandOn) return;
+        if (_loading || _battle is not { Together: { } session } old) return;
+        // A tick is played just now: in the next picture then.
+        _wantsEyes = old.CanHandOn ? -1 : player;
+        if (_wantsEyes >= 0) return;
         MatchState state = old.State;
         Chronicle chronicle = old.Chronicle;
         IReadOnlyDictionary<int, string> persons = Sides.Persons;
@@ -42,7 +47,9 @@ public partial class Main
     /// <summary>In every picture: somebody may have got the army that he has asked for.</summary>
     private void FollowWatching(Session session)
     {
-        if (_battle is not { } battle || session.TakeArmy() is not (>= 0 and var army)) return;
+        if (_battle is not { CanHandOn: true } battle) return;
+        if (_wantsEyes is >= 0 and var eyes) { _wantsEyes = -1; if (battle.LooksOn && battle.Eyes.Contains(eyes)) { LookThrough(eyes); return; } }
+        if (session.TakeArmy() is not (>= 0 and var army)) return;
         if (army != Battle.Player) LookThrough(army);
         Sides.Persons = session.Persons.ToDictionary(p => p.Player, p => p.Name);
         _battle.TakeArmy();

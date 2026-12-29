@@ -16,10 +16,13 @@ public partial class Battle
     internal static int[] EyesOf(Session session, Match? match = null)
     {
         MatchSetup setup = session.Setup!;
+        // Whoever is out sees with his friends as long as they fight, and not with their enemies.
+        int own = !session.Watches && session.Player >= 0 ? setup.Players[session.Player].Side : -1;
         bool Stands(int p) => match == null || !match.Players[p].Out && !match.IsOut(setup.Players[p].Side);
         int[] free = session.Watches ? [.. session.FreeArmies.Where(p => setup.Players[p].Computer != null && Stands(p))] : [];
         if (free.Length > 0) return free[..1];
         int[] all = [.. Enumerable.Range(0, setup.Players.Length - (setup.Survival ? 1 : 0)).Where(Stands)];
+        if (all.Any(p => setup.Players[p].Side == own)) all = [.. all.Where(p => setup.Players[p].Side == own)];
         // One of each side is enough: they see the same.
         return [.. all.OrderBy(p => session.PersonOf(p) == null ? 1 : 0).GroupBy(p => setup.Players[p].Side).Select(g => g.First()).Order()];
     }
@@ -47,6 +50,9 @@ public partial class Battle
         _sounds.Voices.Announce("welcome");
         _greeted = false; // the view goes to the base
     }
+
+    /// <summary>The world was built anew while he leads what was the army of a computer: it is his all the same.</summary>
+    internal void LeadsOn() => _demo = false;
 
     /// <summary>The match is won for who sits here. Whoever was out and has looked through the eyes of others has lost all the same, and for who only watched it is a victory of others.</summary>
     internal bool Won => LooksOn && !Together!.Watches && Together.Player >= 0 ? Match.Setup.Players[Together.Player].Side == Now.Winner : LooksOn || Now.Winner == Side;

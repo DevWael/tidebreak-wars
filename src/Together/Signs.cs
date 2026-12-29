@@ -63,7 +63,7 @@ public sealed partial class Session
     {
         int player = from.Byte();
         FriendSign sign = Post.ReadSign(ref from, player);
-        if (Setup is not { } setup) return; // a little too late
+        if (Setup is not { } setup || Player < 0) return; // a little too late, or it is not for who only watches
         if (player >= setup.Players.Length) throw new BadParcelException("Nobody has this number");
         if (player == Player || setup.Players[player].Side != setup.Players[Player].Side || _signs.Count >= MostSigns) return;
         _signs.Enqueue(sign);

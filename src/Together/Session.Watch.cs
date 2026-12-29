@@ -22,10 +22,10 @@ public sealed partial class Session
     /// <summary>Who watches asks for the army of a computer. The referee knows whether it can be had.</summary>
     public void Ask(int player) { lock (_door) if (Watches && Stage == Stage.Playing) _up?.Send(new Parcel(Word.Ask).Num(player)); }
     /// <summary>One of those who play says yes or no.</summary>
-    public void Answer(bool yes) { lock (_door) if (!Watches && Asking != null) _up?.Send(new Parcel(Word.Answer).Yes(yes)); }
+    public void Answer(bool yes) { lock (_door) if (!Watches && Asking != null) _up?.Send(new Parcel(Word.Answer).Num(Asking.Player).Yes(yes)); }
 
     /// <summary>The armies that somebody who watches could have: those that a computer leads for good.</summary>
-    public IEnumerable<int> FreeArmies => Setup is not { Mission: null } setup ? [] : Enumerable.Range(0, setup.Players.Length - (setup.Survival ? 1 : 0)).Where(p => PersonOf(p) == null && setup.Players[p].Computer != null || PersonOf(p) is { Presence: Presence.Led });
+    public IEnumerable<int> FreeArmies => Setup is not { Mission: null } setup || Table?.Running != null ? [] : Enumerable.Range(0, setup.Players.Length - (setup.Survival ? 1 : 0)).Where(p => PersonOf(p) == null && setup.Players[p].Computer != null || PersonOf(p) is { Presence: Presence.Led });
 
     private void HearWatch(ref Unpacking from)
     {
@@ -70,7 +70,7 @@ public sealed partial class Session
     private void LookForArmy()
     {
         if (!Watches || Setup == null || Persons.FirstOrDefault(p => p.Key == _me.Print) is not { } own) return;
-        (Watches, Player, _ownFrom, _army) = (false, own.Player, _first + _turns.Count, own.Player);
+        (Watches, Player, _ownFrom, _army, _holds, _resume) = (false, own.Player, _first + _turns.Count, own.Player, false, -1); // nothing is held back any more from a change of the host
         Note($"the army {own.Player} is mine");
     }
 }

@@ -49,12 +49,14 @@ Two to eight friends sit in the same house, each at his own computer. They play 
 
 Three play everybody against everybody, three matches. Four to eight play knock-out, with free first rounds where the number needs it. That is always one match less than there are people. Whoever has won fewer matches tonight plays earlier, so nobody waits long who has waited.
 
+Whoever goes home has lost what he has not played, also when a computer goes on for him and wins.
+
 ### Watching
 
 - **One pair of eyes at a time.** Who watches sees what one side sees, with its fog, never the whole coast. In the same room one word is enough to give away a base.
 - **If a computer plays along, he looks through its eyes only.** So when he takes its army over, he knows what it knew and nothing more.
-- **Whoever is out** in a match together sees through the eyes of one of the others too. In a match alone it stays the whole coast, as it was.
-- **Taking an army over needs everybody.** One press each. Nobody is asked twice in a minute.
+- **Whoever is out** in a match together sees through the eyes of a friend who still fights, and when all of his side are out through those of one of the others. In a match alone it stays the whole coast, as it was.
+- **Taking an army over needs everybody.** One press each. A silent one is waited for, and nobody is asked twice in a minute.
 - **Who watches holds nobody up.** The match never waits for his computer.
 
 ### Signs
@@ -90,7 +92,7 @@ In a match that was solved before. At the table of an evening the person with th
 - **The evening is counted everywhere.** Every computer adds the match that it has played itself. The host tells his evening at the table, and that one stands. So the next host has it already.
 - **Kept** in `user://evenings/ID.json`, the last 60. A person is his key, not his name. The file that cannot be read is left alone, and there is no last evening then.
 - **The greatest moment** is the turning point of the replay that was worth the most (docs/film.md), without the last blow. Each computer looks for it beside the table while the next match is chosen.
-- **Who comes late** gets the state of the match as somebody who comes back does, but no number. He gives no orders, and his print is compared like all others.
+- **Who comes late** gets the state of the match as somebody who comes back does, but no number. He gives no orders and nobody waits for him.
 - **Other eyes** build the picture of the match anew over the same state. That takes about as long as a small loading, and no turn is lost.
 - **A finished tournament** stays at the table until the next match begins.
 

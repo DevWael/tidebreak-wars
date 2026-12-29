@@ -36,7 +36,7 @@ public partial class Main
             return (wrong, found, whole, whole != null && found!.Result == ReplayResult.Left && saves.List().Any(s => s is { Trouble: SaveTrouble.None, Ended: false } && s.Head!.Match == found.Match));
         });
         if (!IsInstanceValid(this) || !IsInsideTree()) return;
-        if (tape == null) { _loading = false; if (IsInstanceValid(page)) page.Refused(file, Replays.Say(trouble, head)); return; }
+        if (tape == null) { (_loading, _afterWatch) = (false, null); if (IsInstanceValid(page)) page.Refused(file, Replays.Say(trouble, head)); return; }
         if (film) { _loading = false; ShowFilm(head!, tape, goesOn, () => { ShowHome(); ShowReplays(file); }); return; }
         var show = new Showing(head!, tape, goesOn);
         show.Wanted += tick => JumpTo(show, tick);
@@ -51,7 +51,7 @@ public partial class Main
         {
             GD.PushWarning($"A replay could not be shown: {problem.Message}");
             show.Dispose();
-            _loading = false;
+            (_loading, _afterWatch) = (false, null);
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
             ShowHome();
             ShowReplays(file).Refused(file, Replays.Say(SaveTrouble.Damaged));
