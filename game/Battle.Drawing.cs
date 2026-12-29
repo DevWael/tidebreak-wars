@@ -415,6 +415,7 @@ public partial class Battle
         DrawGround(level, delta);
         Spent.To(Spent.Part.Life);
         DrawLife(tick, level);
+        DrawUnder(level, tick, delta);
         Spent.To(Spent.Part.Effects);
         _effects.Draw(delta);
         DrawNight(level);
@@ -447,6 +448,7 @@ public partial class Battle
     private void DrawShots(float tick, float delta)
     {
         _missiles.Begin();
+        _dive?.Machines.Begin();
         foreach (ShotView shot in Now.Shots)
         {
             Weapon gun = Match.World.Types.Weapons[shot.Gun];

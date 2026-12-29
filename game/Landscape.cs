@@ -80,6 +80,8 @@ public sealed partial class Landscape
     public readonly Air Air;
     /// <summary>The swell over this ground. The work begins when somebody asks for the first time.</summary>
     public readonly Lazy<Task<SeaField>> Swell;
+    /// <summary>What grows on the floor of the sea, in the same way.</summary>
+    public readonly Lazy<Task<SeaFloor>> Floor;
 
     /// <summary>The name of its files.</summary>
     public readonly string Id;
@@ -88,6 +90,7 @@ public sealed partial class Landscape
     {
         Id = id;
         Swell = new(() => Beside.Run(() => new SeaField(this)));
+        Floor = new(() => { byte[][]? share = _share; return Beside.Run(() => new SeaFloor(this, share)); }); // the materials are gone when the graphics card has them
         if (NewCoast.Coast.Knows(id))
         {
             // A coast that the game has drawn itself: nothing comes from the disk.
@@ -173,6 +176,7 @@ public sealed partial class Landscape
     {
         Planting.Of(this);
         _ = Swell.Value; // beside the ground, so that a match that was prepared in the menu does not wait for it
+        _ = Floor.Value;
         lock (_work)
         {
             if (_meshes == null && _parts == null)
