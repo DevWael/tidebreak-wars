@@ -76,9 +76,9 @@ public partial class Main
         if (_battle is not { Ending: not null } || _screen == null || DisplayServer.GetName() == "headless") return; // no text
         _screen.Visible = false;
         RenderingServer.ForceDraw(false);
-        using Image? picture = GetViewport().GetTexture()?.GetImage();
+        Image? picture = GetViewport().GetTexture()?.GetImage();
         _screen.Visible = true;
-        if (picture != null) _still = ImageTexture.CreateFromImage(picture);
+        if (picture != null) using (picture = Hdr.Plain(picture)) _still = ImageTexture.CreateFromImage(picture);
     }
 
     /// <summary>A turning point once more, from a little before it, as in a replay. Back from there is the table.</summary>
