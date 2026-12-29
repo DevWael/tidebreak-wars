@@ -29,7 +29,7 @@ public sealed partial class PlanPen(Hud hud) : HudPart(hud)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } press when Battle.Draws:
                 _onMap = SmallMap.PlaceAt(press.Position) != null;
-                if (!_onMap && Battle.PointerOnScreen) return; // a panel
+                if (!_onMap && Hud.Covers(press.Position)) return; // a panel
                 _took = true;
                 if (PlaceAt(press.Position, _onMap) is { } begin) Battle.PenAt(begin, true);
                 break;

@@ -113,10 +113,14 @@ public static class Look
     public static void KeyName(CanvasItem on, Act act, Rect2 button, Vector2 place, float room, Color colour, HorizontalAlignment align, int size = Kit.Small)
     {
         (string text, size) = Fit(room, size, Keys.Short(act));
+        if (IsStroke(text)) (size, place) = (size * 2, place + new Vector2(0, size * 0.4f));
         Vector2 from = Aligned(place, text, size, align, Strong);
         KeyNames[$"{on.GetType().Name} {act}"] = (Seen(button), Seen(new Rect2(from.X, from.Y - size * 0.75f, Wide(text, size, Strong), size * 0.75f)), text);
         Plain(on, from, text, size, colour, font: Strong);
     }
+
+    /// <summary>The keys ` and ' are one small stroke high above the line. In the size of a letter they look like dust, and like each other.</summary>
+    private static bool IsStroke(string key) => key is "`" or "'"; // no text
 
     private const float CapSide = 14;
 
@@ -136,7 +140,9 @@ public static class Look
         (key, int letters) = Fit(most - CapSide, size, key);
         Part(on, cap, new Color(Dark, 0.7f * strength), new Color(Quiet, 0.65f * strength));
         on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Quiet, 0.35f * strength));
-        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, new Color(Ink, strength), HorizontalAlignment.Center, Strong);
+        if (IsStroke(key)) (letters, place.Y) = (letters * 2, place.Y + size * 0.4f);
+        else place.Y -= (size - letters) * 0.35f;
+        Plain(on, new Vector2(cap.GetCenter().X, place.Y + size + 1), key, letters, new Color(Ink, strength), HorizontalAlignment.Center, Strong);
         return cap.Size.X;
     }
 
