@@ -16,7 +16,7 @@ set -eo pipefail
 [ $# -ge 2 ] || { sed -n '2,16s/^# *//p' "$0"; exit 2; }
 cd "$(dirname "$0")/.."
 mkdir -p "$1"; folder=$(cd "$1" && pwd); shift
-seconds=8 fade=1 rate=24 pack=48 all="1 2 3 4 5 6"
+seconds=8 fade=1 rate=24 pack=48 all="2 1 5 4 6 3" # in this order, and the still picture is out of the middle of the first
 count=$((seconds * rate))
 painted="delta- fort- storm- desert- rampart tower gatehouse keep"
 
@@ -96,12 +96,13 @@ join)
     # the same picture of its second showing.
     # 3200 x 1800 with as many bytes looks a little better than 3840 x 2160, and the player needs a third less time for it: see docs/film.md. QUALITY=5.5 before it makes the file smaller.
     step=$((seconds - fade)) inputs=() chain="" last="[0]" parts=$(wc -w <<< "$all")
-    for n in $all 1; do inputs+=(-i "$list/$n.mkv"); done
+    for n in $all ${all%% *}; do inputs+=(-i "$list/$n.mkv"); done
     for n in $(seq "$parts"); do chain+="$last[$n]xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
     trimmed="trim=start=$((seconds / 2)):duration=$((parts * step)),setpts=PTS-STARTPTS"
     ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,scale=3200:1800:flags=lanczos,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -q:v "${QUALITY:-6}" -g 48 "$folder/home.ogv"
-    # The still picture is the one with which the film begins.
-    if [ -s "$folder/1/$(printf %04d $((count / 2))).png" ]; then still=$folder/1/$(printf %04d $((count / 2))).png; else still=$folder/still.png; ffmpeg -v error -y -i "$list/1.mkv" -vf "select=eq(n\,$((count / 2))),scale=in_color_matrix=bt601:in_range=tv" -frames:v 1 "$still"; fi
+    # The still picture is the one with which the film begins, in full size.
+    still=$folder/still.png
+    ffmpeg -v error -y -i "$list/${all%% *}.mkv" -vf "select=eq(n\,$((count / 2))),scale=in_color_matrix=bt601:in_range=tv:flags=accurate_rnd+full_chroma_int+bicubic,format=rgb24" -frames:v 1 "$still"
     python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save('game/assets/film/home.webp', quality=96, method=6)" "$still"
     cp "$folder/home.ogv" game/assets/film/
     ls -l game/assets/film ;;
