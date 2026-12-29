@@ -75,7 +75,7 @@ void fragment() {
 		ALBEDO = (kind > 3.5 ? (light * 0.9 + sun_light * 0.10) * vec3(1.35, 1.05, 0.72) : light * 2.1 + sun_light * 0.22) * (0.45 + 0.7 * smoothstep(0.7, -0.7, on.y)) * (0.25 + 1.2 * grain) * left * dense * shows;
 		ALPHA = dense * 0.92 * shows;
 	} else if (kind < 2.5) {
-		float grain = texture(paper_map, on * 0.17 + luck * 5.0).r, core = smoothstep(1.0, 0.0, out_ + (0.5 - grain) * 0.7);
+		float grain = texture(paper_map, on * 0.17 + luck * 5.0).r, core = smoothstep(1.0, 0.0, out_ + (0.5 - grain) * 0.7) * smoothstep(1.0, 0.55, out_);
 		ALBEDO = (mix(vec3(0.5, 1.2, 1.5), vec3(9.0, 6.6, 3.6), core * core) * core) * mix(left, vec3(1.0), 0.25) * shows;
 		ALPHA = core * 0.5 * shows;
 	}
