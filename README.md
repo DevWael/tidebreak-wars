@@ -295,7 +295,7 @@ A player's order always wins. Ctrl + F lets selected tanks use Lock Down by them
 
 **Day and night:** "Time of day" in the match set-up: day, dusk, night, or day and night in turn. In the dark units see less far, submarines and spies are found later, and aircraft need light on their target. A base with power lights itself. The mouse on the sign beside the tide clock shows the numbers. For the rules in code see [docs/rules.md](docs/rules.md#day-and-night).
 
-**Known limits:** infantry and aircraft come later, so their pages of the build menu are empty. In a packed crowd of 300 units about 5% of unit time is spent stuck in traffic; in a normal match with bases it is below 1%.
+**Known limits:** in a packed crowd of 300 units about 5% of unit time is spent stuck in traffic; in a normal match with bases it is below 1%.
 
 ## Document tools
 
@@ -310,4 +310,4 @@ python3 tools/pacing.py         # estimate when each faction reaches each tier
 ## Known gaps
 
 - **Name:** another game called TIDEBREAK is already on Steam. Get a trademark check for Tidebreak Wars before anything goes public.
-- **Balance:** all numbers come from calculation. Nothing has been playtested by people.
+- **Balance:** the numbers come from thousands of matches of computers. Few people have played it so far.
