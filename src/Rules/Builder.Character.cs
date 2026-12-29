@@ -256,7 +256,7 @@ public sealed partial class Builder
         return _mine.Where(i => _role[i] == Post.Army && _world.Kind[i] is Mover.Land or Mover.Foot && _world.TypeOf(i) is { Armour: not Armour.Heavy, Damage: > 0, Speed: >= Quick, Role: not Role.Flak } && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70);
     }
 
-    private bool IsPrey(int cell) => Enemies().Exists(e => e.Cell == cell && IsWorthRaid(_world.TypeOf(e.Unit)));
+    private bool IsPrey(int cell) => Enemies().Exists(e => e.Cell == cell && IsPreyType(_world.TypeOf(e.Unit)));
 
     private static bool IsPreyType(UnitType type) => type.OnVent || type.Role is Role.GoldRefinery or Role.OilRefinery;
 
@@ -265,10 +265,9 @@ public sealed partial class Builder
     {
         int best = _level >= BotLevel.Hard && !taken.Exists(t => !IsPrey(t)) ? TruckToHunt(from) : -1;
         if (best >= 0) return best;
-        long least = long.MaxValue;
         foreach ((int enemy, int at) in Enemies())
-            if (at != not && IsWorthRaid(_world.TypeOf(enemy)) && !taken.Contains(at) && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000)
-                && !(_wasThere.TryGetValue(at, out int when) && _world.Tick - when < 90 * Second) && PreyWay(from, enemy, at) is var way && way < least) (least, best) = (way, at);
+            if (at != not && IsPreyType(_world.TypeOf(enemy)) && !taken.Contains(at) && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000)
+                && !(_wasThere.TryGetValue(at, out int when) && _world.Tick - when < 90 * Second) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
         return best;
     }
 }
