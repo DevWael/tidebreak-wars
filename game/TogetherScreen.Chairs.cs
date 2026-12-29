@@ -121,7 +121,8 @@ public sealed partial class TogetherScreen
         Chair[] chairs = _shown!.Chairs;
         int[] people = Seats(chairs);
         BotLevel level = LevelNow(chairs);
-        if (_shown.Waves != null || _shown.Story != null)
+        bool story = _shown.Story != null;
+        if (_shown.Waves != null || story)
         {
             // There are more places again. The new table comes only with the next letter, so they are counted here.
             TakeMap(kind ?? (() => MatchChoice.SetBases(true)));
@@ -129,7 +130,7 @@ public sealed partial class TogetherScreen
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, Math.Max(0, room - chairs.Length)).Select(n => new Chair(ChairKind.Closed, n))];
         }
         for (int n = 0, person = 0; n < chairs.Length; n++)
-            if (people.Contains(n)) _session!.SetChair(n, chairs[n] with { Team = team(person++) });
+            if (people.Contains(n)) _session!.SetChair(n, (story && chairs[n].Kind == ChairKind.Open ? new Chair(ChairKind.Open, 0) : chairs[n]) with { Team = team(person++) }); // nobody waits for the country of a mission any more
             else _session!.SetChair(n, against-- > 0 ? new Chair(ChairKind.Computer, 1, chairs[n].Kind == ChairKind.Computer ? chairs[n].Country : Table.Any, Level: level) : new Chair(ChairKind.Closed, n));
     }
 

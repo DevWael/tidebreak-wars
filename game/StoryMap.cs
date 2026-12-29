@@ -180,6 +180,7 @@ public sealed partial class StoryMap : Control
             on.DrawArc(at, 7 * line, 0, Mathf.Tau, 28, side < 0 ? Menu.Quiet : Sides.Colour(side).Lightened(0.2f), 3 * line, true);
             if (side >= 0) on.DrawCircle(at, 3.4f * line, Sides.Colour(side).Lightened(0.5f), true, -1, true);
         }
+        PaintIsle(on, tick, At, scale, line);
         foreach (Chart.House house in _saga.Houses)
         {
             if (house.From > tick) continue;

@@ -65,6 +65,15 @@ public sealed record IsleView(int Player, int Team, IsleState State, int Since, 
     /// <summary>The ground on which it lies, at the middle of it.</summary>
     public static float FloorAt(Landscape land, float x, float z) => Math.Max(land.HeightAt(x, z), Deepest);
 
+    /// <summary>Whether a place is in its rock or its village, seen from the middle of its belly: to its left side, up and ahead, in m. Below its belly counts too.</summary>
+    /// <param name="room">So far around it a camera needs to be free.</param>
+    public static bool IsRock(float side, float high, float ahead, float room)
+    {
+        float Oval(float wide, float deep, float from) => new Vector2(side / (wide + room), (ahead - from) / (deep + room)).Length();
+        if (high < IslePlan.Deck / 1000f + 1.5f + room * 0.3f) return Oval(IslePlan.Wide / 1000f, IslePlan.Long / 1000f, 0) < 1;
+        return high < 70 && Oval(IslePlan.PeakWide / 1000f, IslePlan.PeakLong / 1000f, IslePlan.PeakAhead / 1000f) < 1 - high / 160;
+    }
+
     /// <summary>The ground of a place on the kneeling island. Its ramps begin on the mud.</summary>
     public static float Raised(Map map, Map.IsleGround isle, int x, int y, int deck) =>
         Math.Max(Landscape.Of(map).HeightAt(x / 1000f, y / 1000f), FloorAt(Landscape.Of(map), isle.X / 1000f, isle.Y / 1000f) + deck / 1000f);

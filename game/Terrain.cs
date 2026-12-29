@@ -77,11 +77,24 @@ public partial class Terrain : Node3D
 
     public override void _EnterTree()
     {
+        _newest = this;
         Video.Changed += SetQuality;
         SetQuality();
     }
 
-    public override void _ExitTree() => Video.Changed -= SetQuality;
+    private static Terrain? _newest;    // after a jump in a replay the new battle comes before the old one goes
+    /// <summary>The shadows of clouds as all paint has them now: buildings and units have them on the map of the war too.</summary>
+    internal static Vector4 LaidClouds { get; private set; }
+
+    public override void _ExitTree()
+    {
+        Video.Changed -= SetQuality;
+        if (_newest != this) return;
+        _newest = null;
+        LayClouds(default); // or what stands on the map of the war would be in the shadow of a cloud of the last battle
+    }
+
+    private static void LayClouds(Vector4 clouds) => RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_shade"), LaidClouds = clouds);
 
     private void SetQuality()
     {
