@@ -98,6 +98,7 @@ public sealed partial class TogetherScreen
             }
         }
         BuildStory(right);
+        BuildRace(right);
         ReturnToStory();
 
         HBoxContainer foot = Menu.Row(body, 14);
@@ -185,6 +186,7 @@ public sealed partial class TogetherScreen
 
     private void Go()
     {
+        if (GoRace()) return;
         if (IsHost) _session!.Start((ulong)Time.GetUnixTimeFromSystem());
         else Wish(Mine with { Ready = !Mine.Ready });
     }
@@ -212,7 +214,7 @@ public sealed partial class TogetherScreen
         }
         if (_shown.Chairs.Count(c => c.Kind == ChairKind.Person) > before!.Chairs.Count(c => c.Kind == ChairKind.Person)) Main.Click(); // somebody has come
         // More players, or other teams: a coast that chance has drawn and that does not suit them gives way to another one.
-        if (IsHost && _shown.Story == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
+        if (IsHost && _shown.Story == null && _shown.Race == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
         // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
         if (_window != null || _list != null) { _late = true; return; }
         Callable.From(ShowTable).CallDeferred();
@@ -241,7 +243,8 @@ public sealed partial class TogetherScreen
         _marks!.Show(_shown, _session.Chair);
         ShowTableFacts();
         ShowGo();
-        if (_shown.Story != null) Ahead.Want(map, _shown.Frame.Sea); else Ahead.Want(map, _shown.Frame.Sea, race: false);
+        ShowRace();
+        if (_shown.Race != null) { } else if (_shown.Story != null) Ahead.Want(map, _shown.Frame.Sea); else Ahead.Want(map, _shown.Frame.Sea, race: false);
         Reach(this);
     }
 

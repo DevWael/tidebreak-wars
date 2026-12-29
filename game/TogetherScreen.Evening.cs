@@ -97,6 +97,7 @@ public sealed partial class TogetherScreen
         Kind("KindHarbour", T("King of the harbour"), "anchor", harbour, MatchChoice.SetHarbour); // no text
         Kind("KindVents", T("Vents only"), "vent", vents, () => MatchChoice.SetBases(false)); // no text
         AddTourney(row);
+        AddRaceKey(row);
 
         void Kind(string id, string name, string icon, bool on, Action choose)
         {
@@ -126,7 +127,7 @@ public sealed partial class TogetherScreen
     /// <summary>The plan of the tournament in the place of the faces.</summary>
     private bool AddPlan()
     {
-        if (_shown!.Tourney is not { } tourney) return false;
+        if (_shown is not { Race: null, Tourney: { } tourney }) return false;
         _rows!.AddChild(new TourneyPlan(tourney, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 150) }); // no text
         return true;
     }

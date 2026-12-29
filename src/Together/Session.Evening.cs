@@ -99,7 +99,7 @@ public sealed partial class Session
     public bool MovesTable => _tableHeir >= 0;
 
     // Before the first match nobody loses anything when the table closes.
-    private bool KeepsTable => Stage == Stage.Table && Setup == null && Table is { War: null } table && (Evening is { IsEmpty: false } || Evening != null && table.Tourney != null) && Chair > 0;
+    private bool KeepsTable => Stage == Stage.Table && Setup == null && Table is { War: null } table && (Evening is { IsEmpty: false } || Race is { Over: false } || Evening != null && table.Tourney != null) && Chair > 0;
 
     private bool LeavesTable(long now)
     {
@@ -124,6 +124,7 @@ public sealed partial class Session
         Tourney? tourney = Table!.Tourney;
         _referee = Referee.AtTable(Table!, Evening!, [.. Persons], Chair, _goneFromTable, _settings, Note);
         _referee.SetTourney(tourney);
+        _referee.TakeRace(Race, _raceEnds, now);
         _hostAt = null;
         SitInside(-1);
     }
