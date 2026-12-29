@@ -92,7 +92,7 @@ internal static class Clever
         int[] seaTold = new int[players];
         int[,] flats = new int[players, Tide.Cycle / (30 * Second) + 1];
         long[] seaHeld = new long[players];
-        long[] poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
+        long[] waits = new long[players], placed = new long[players], poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
         int[] type = new int[world.X.Length], x = new int[world.X.Length], y = new int[world.X.Length], player = new int[world.X.Length], hit = new int[world.X.Length], hurt = new int[world.X.Length];
         var order = new OrderKind[world.X.Length];
         int[] wasTaken = new int[world.X.Length];
@@ -131,6 +131,7 @@ internal static class Clever
             }
             for (int i = 0; i < world.Count; i++)
             {
+                if (world.Alive[i] && !lived[i] && world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && world.Tick > 10) placed[world.Player[i]]++;
                 lived[i] = world.Alive[i];
                 if (!lived[i]) continue;
                 (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && !world.IsAboard(i) && world.IsCaught(i));
@@ -162,6 +163,7 @@ internal static class Clever
             {
                 PlayerState state = match.Players[p];
                 if (state.LowPower) dark[p]++;
+                waits[p] += 5 * state.Queue.Count(j => j.Ready);
                 rich[p] += state.Money;
                 long away = 0;
                 for (int i = 0; i < world.Count; i++) if (lived[i] && world.Player[i] == p && world.TypeOf(i) is { IsBuilding: false, Damage: > 0, Jet: false, Mover: not Mover.Ship } u && !AtHome(p, world.X[i], world.Y[i])) away += u.Cost;
@@ -179,7 +181,7 @@ internal static class Clever
                 if (lived[i] && world.TypeOf(i) is { IsBuilding: false, Damage: > 0, Jet: false } t) { army[player[i]] += t.Cost; if (world.Order[i] == OrderKind.None && world.Aim[i] < 0) idle[player[i]] += t.Cost; }
         }
         long looks = Math.Max(1, world.Tick / (5 * Second));
-        text.AppendLine($"match {number}: {string.Join(" against ", match.Setup.Players.Select(p => $"{p.Country} {p.Computer}"))}, winner {match.Winner} after {world.Tick / 1200} min; idle army {string.Join("/", idle.Select((v, p) => v * 100 / Math.Max(1, army[p])))} %, money lying {string.Join("/", rich.Select(v => v / looks))}, low power {string.Join("/", dark.Select(v => v * 100 / looks))} %, waits for money {string.Join("/", poor.Select(v => v * 100 / looks))} %");
+        text.AppendLine($"match {number}: {string.Join(" against ", match.Setup.Players.Select(p => $"{p.Country} {p.Computer}"))}, winner {match.Winner} after {world.Tick / 1200} min; idle army {string.Join("/", idle.Select((v, p) => v * 100 / Math.Max(1, army[p])))} %, money lying {string.Join("/", rich.Select(v => v / looks))}, low power {string.Join("/", dark.Select(v => v * 100 / looks))} %, waits for money {string.Join("/", poor.Select(v => v * 100 / looks))} %, buildings {string.Join("/", placed)}, each waited {string.Join("/", waits.Select((v, p) => v / Math.Max(1, placed[p])))} s for its ground");
         // The most expensive half minutes: what one of them lost in one place, and what the other lost there.
         if (story)
             foreach (var g in losses.GroupBy(l => (l.Player, Time: l.Tick / (45 * Second), l.X / 150, l.Y / 150)).OrderByDescending(g => g.Sum(l => l.Cost) - Others(g.First(), g.Key.Player, g.Key.Time)).Take(6))
