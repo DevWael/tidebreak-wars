@@ -6,15 +6,15 @@ What a package of the game weighs, what was made smaller, how it was proven, and
 
 | MB | Before (0.19) | Now (0.20) | |
 | --- | ---: | ---: | ---: |
-| **Mac** | 1,052 | 692 | -34 % |
-| **Windows** | 979 | 637 | -35 % |
+| **Mac** | 1,052 | 693 | -34 % |
+| **Windows** | 979 | 638 | -35 % |
 | **Linux** | 972 | 632 | -35 % |
 
 What is in the Mac package, each file packed alone, so the sum is a little more than the package. Version 0.20 also brought new things, so what was won is a little more than this table says.
 
 | MB | Before | Now |
 | --- | ---: | ---: |
-| Pictures of units | 204 | 125 |
+| Pictures of units | 204 | 126 |
 | Pictures of buildings | 110 | 76 |
 | Pictures of scenery | 85 | 66 |
 | Pictures of the menus | 66 | 13 |
@@ -41,6 +41,18 @@ Half was the aim. More was to be had only with changes that one can see or that 
 | Pictures of the models | Written so that a .zip packs them better | [below](#pictures-of-the-models) |
 | Speech and short sounds | Packed as far as a measure of the ear allows | [download-sound.md](download-sound.md) |
 | Maps, .NET, models, fonts | The same numbers, packed better; what nobody asks for stays out | [download-parts.md](download-parts.md) |
+
+## Loading and memory
+
+The finished Linux packages, without a window, Salt Coast chosen at the moment of START, three times each in turn, the middle one:
+
+| | 0.19 | Now |
+| --- | ---: | ---: |
+| The match stands | 5.9 s | 5.2 s |
+| Memory of the program afterwards | 1,477 MB | 1,431 MB |
+| Most memory while it loads | 2,135 MB | 2,404 MB |
+
+The most is higher because the heights and the materials of a map are unpacked at the same time now. The memory of the graphics card was not measured; the pictures have the same form and size there as before.
 
 ## When a build grows
 
@@ -71,13 +83,13 @@ They have the form that the graphics card reads by itself (BPTC, 16 bytes for 4 
 - Buildings pay half, scenery a third, pictures of 512 points a third and of 256 a tenth: they have few points for a metre, so each stands large on the screen. Without this a window frame of a small house had teeth, and planks had square stains.
 - Ground, foam and portraits pay little. The four pictures in layers (ground, waves) are not touched.
 
-**Godot does not undo it.** The program tells Godot the new sum of the file, and keeps its own list in `game/.godot/pictures.json`. A picture that is done is not done again, also when a run was broken off, and only one run at a time works in a folder. The first time takes 20 minutes on two busy processors of the cloud, after that some seconds. On a Mac it was not measured. After a change of a price it throws the pictures away and Godot imports them once more; `tools/release.sh` does that by itself.
+**Godot does not undo it.** The program tells Godot the new sum of the file, and keeps its own list in `game/.godot/pictures.json`. A picture that is done is not done again, also when a run was broken off, and only one run at a time works in a folder. The first time takes 6 minutes on four processors of the cloud, after that a second. On a Mac it was not measured. After a change of a price it throws the pictures away and Godot imports them once more; `tools/release.sh` does that by itself.
 
 **The proof.** `tools/pictures/near.sh` shows each model from 3.2 m, as near as the wheel goes in the photo mode: three places of it and all of it, before and now, with the light and the paint of the game. The numbers are for 1280 pictures of 320 models:
 
 | | Off by, of 255, on average | The worst picture | Alike (SSIM), on average | The worst picture |
 | --- | ---: | ---: | ---: | ---: |
-| Units | 0.38 | 3.37 | 0.9985 | 0.9906 |
+| Units | 0.30 | 1.87 | 0.9988 | 0.9913 |
 | Buildings | 0.34 | 1.34 | 0.9989 | 0.9952 |
 | Scenery | 0.31 | 1.39 | 0.9991 | 0.9965 |
 
