@@ -34,20 +34,20 @@ On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In
 | Golden key | One on a page, at the lower right of the foot, also in a window. Its letters keep room at both sides. While it cannot be pressed it is dark and says why |
 | Key | Capitals: it does something |
 | Choice, tab | Normal letters: one of them is lit |
-| Switch | Everything that is on or off. Never two keys, never arrows |
-| Stepper | A value between two arrows. A press on the value goes on. The dots below it say how many there are |
-| Field with a list | Many values, or little room: only what is chosen stands there |
-| Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: a dot before the name |
-| Setting | A name and its control in one line, thin lines between them, no frames. A group has more room above its name than below it. Not as usual: a dot before the name |
+| Switch | Of two: everything that is on or off. Never two keys, never arrows |
+| Field with a list (`Menu.Pick`) | One of more than two, beside a name: what is chosen stands there, a press opens all of them. The same in the rules, in the settings and above the coast. There are no values between two arrows |
+| Keys beside each other (`Menu.Choice`) | One of a few that are the main thing of their page or of an open panel: the quality, the level in the panel of a player, the pages of a screen |
+| Rule | A picture that shows what is chosen, a name, a switch or a field with a list. Not as usual: a dot before the name |
+| Setting | A name and its control in one line, thin lines between them, no frames. A group has more room above its name than below it, and its name never lies on its first line. At most about eleven lines on a page. Not as usual: a dot before the name |
 | Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys, all in one form (`SlabFoot.Small`): sign, then word, no frame, a thin line between them. What ends something has red words. Only where the page has a main key does the steel rise at the lower right |
-| Band of a player | Face, flag with name, below them disc and level. The whole band is one key and opens one panel with all that can be chosen (`SidesScreen.Panel.cs`). At rest it has no arrow and no cross; under the mouse and while its panel is open an edge goes around all of it |
+| Band of a player | Face, flag with name, below them disc and level, always in the same columns, with one enemy and with seven. The whole band is one key and opens one panel with all that can be chosen (`SidesScreen.Panel.cs`). At rest it has no arrow and no cross; under the mouse and while its panel is open an edge goes around all of it |
 | Side | A name above its bands: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
-| Disc | Colour and start place in one, as on the map. Without a number the place is left to chance, a pale ring the colour too |
+| Disc | Colour and start place in one, as on the map. What is left to chance is always the same sign: a question mark in a ring, which has the colour when that one is known |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
 | Panel | Plain steel without a pattern, also its corners: `Kit.Corner`, 5f7d8c. Its heading is white. Panels beside each other are equally high |
-| Map | Fills its room. Where it has another shape it goes on beyond its edge, darker and out of focus |
-| Kinds of match | One field with a list, in the foot |
+| Map | Its frame is the same for every coast and on every page before a match. Where it has another shape it goes on inside the frame, darker and out of focus |
+| Kinds of match | The first row of the rules. Which one it is stands below the word RULES |
 | Window | Name, a line, the parts, the foot. What is behind it is almost dark |
 
 ## The climb
