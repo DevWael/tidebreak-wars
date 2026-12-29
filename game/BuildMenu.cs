@@ -188,7 +188,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 3 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
+            Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 1 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
         bool opened = sign == "lock" && own.Wanted(index) >= 0;
         if (sign != "") Icon(this, sign, new Vector2(says == "" && !opened ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
