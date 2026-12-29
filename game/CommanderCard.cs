@@ -117,7 +117,8 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
         (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         Vector2 size = CommanderCard.LastSize(CommanderCard.Words(speech.Line), Small);
-        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-size.X - 16, -16, above, above + size.Y + (Rival == null ? 0 : Strip + 4));
+        float edge = Math.Max(16, (GetViewportRect().Size.X - ResultScreen.WideTable) / 2); // it ends where the table below it ends
+        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-size.X - edge, -edge, above, above + size.Y + (Rival == null ? 0 : Strip + 4));
         _card = size;
     }
 
