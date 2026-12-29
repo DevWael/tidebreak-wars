@@ -28,3 +28,57 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 18 | Five Groundswells lost in the harbour for nothing | Storm Coast 5, minute 36 | Open |
 | 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Open |
 | 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Open |
+
+## The five thoughts
+
+| Thought | What a player notices | Hard | Admiral |
+| --- | --- | --- | --- |
+| **Believes** | It builds against what it has seen of you. Send tanks twice, and the answer to tanks stands there. What it has not seen counts for 15 % of what it did before | – | yes |
+| **Guards** | A small group at its base meets as many as it needs, and only those who can hit it. The rest stays for your army | yes | yes |
+| **Lives** | A group that has less than 45 % of your strength there turns round, all at once, is repaired and comes back | yes | yes |
+| **Answers** | When its army can hit nothing in the sky or on the sea, the next units can | yes | yes |
+| **Lights** | A base without power builds a power plant before anything else | yes | yes |
+
+Nobody gets anything that a person does not have. All of it works with what the side has seen.
+
+## What it is worth
+
+One against one, each match played twice with the sides changed. The ± is the standard error. These matches chose none of the numbers.
+
+| | Wadden Sea | Nile Delta |
+| --- | --- | --- |
+| Admiral against the Admiral of before, 200 each | **60.0 %** ± 3.1 | **64.0 %** ± 2.8 |
+| Only with Believes, 200 each | 59.5 % ± 3.2 | 58.5 % ± 3.0 |
+| Hard against the Hard of before, 200 each | 56.5 % ± 3.1 | 57.0 % ± 2.7 |
+
+- Admiral beats Hard in 95 of 100, Hard beats Medium in 100 of 100 (Wadden Sea).
+- **Storm Coast:** Admiral 56.2 % ± 3.8 in 48 matches. 43 of them were not over after 32 minutes and were given to whoever owned three fifths of everything.
+- **Easy, Medium and missions** have none of the five. Three matches each of Easy and Medium on Wadden Sea and Storm Coast were the same as before.
+- **A tick** with eight Admirals, unlimited money and up to 1,500 units: 8.1 ms on average in the worst half minute, 7.8 before. Single ticks of more than 100 ms are there with and without the thoughts: the clean-up of memory in the match tool. When it cleans up in small pieces the slowest tick after the first half minute has 37 ms. One match.
+
+**Not proven:** unlimited money (50 % ± 11 in 24 matches), 2 against 2 (58 % ± 7 in 24), more than two sides, other speeds of the sea, and whether a person finds it clever. Lives, Guards, Answers and Lights were chosen with few matches each, and what each of them brings by itself is not certain.
+
+## Tried, and out again
+
+| Idea | Result |
+| --- | --- |
+| Go for what the enemy misses most | first 56.7 %, but with new matches the same computer was as good or better without it |
+| A feint before the attack | 49.6 % and 54.2 %; left out of the whole, nothing got worse |
+| Engineers leave the fire | 46.7 % ± 2.0 |
+| Raids on power plants | no result changed |
+| Do not attack what is stronger | 49.2 % and 45.0 % |
+| Hurt units go home earlier | 47.5 % and 53.3 % |
+| Attackers in a base shoot at factories first | 50 % |
+| Nobody follows an army alone | 46.7 % and 50.8 % |
+| Do not come back at once after a lost attack | 47.5 % and 50.0 % |
+
+**A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That is luck with the same 60 matches, and only new ones show it. Believes grew step by step, and new matches said the same.
+
+## To measure again
+
+```
+dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story map="Storm Coast"          what they lose, why, and to whom
+dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
+```
+
+`with=` and `without=` add up the numbers in `Thought`: 1 Answers, 2 Lives, 4 Believes, 8 Guards, 64 Lights. `level=`, `against=`, `teams=2v2` and `rich` work too. `matches=100` plays 200.
