@@ -177,7 +177,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void AddList(Setting first, Setting last)
     {
         for (Setting setting = first; setting <= last; setting++)
-            if (setting != Setting.Monitor || DisplayServer.GetScreenCount() > 1) AddSetting(setting);
+            if (setting switch { Setting.Monitor => DisplayServer.GetScreenCount() > 1, Setting.SharpText => WindowPoints.Matters, _ => true }) AddSetting(setting);
     }
 
     private static readonly string[] VolumeNotes =

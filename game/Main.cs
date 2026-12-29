@@ -26,6 +26,7 @@ public partial class Main : Node
     private Label? _told;
     private Label _rate = null!;
     private double _rateTime, _played;
+    private static bool _begun;
     private int _drawn; // frames of the match so far, without pauses
     /// <summary>Of the game, for every report that comes back to us.</summary>
     public static string Version => ProjectSettings.GetSetting("application/config/version", "?").AsString();
@@ -44,6 +45,10 @@ public partial class Main : Node
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
+        // The speed test has begun the game again for its next part. After that it is a game like every other.
+        bool part = !_begun && arguments.Length == 0 && SpeedTest.GoesOn();
+        if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();
+        WindowPoints.Rests = part;
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
         Graphics.Adapts = Graphics.OwnsWindow = arguments.Length == 0;
@@ -51,6 +56,10 @@ public partial class Main : Node
         else if (arguments.Length == 0 || arguments.Contains("--speedtest")) Video.Load();
         Graphics.ReadOptions(arguments);
         if (arguments.Contains("--plain-sides")) Settings.Pretend(Habit.PlainSides);
+        // Before Graphics writes the same thing down. A visit from the speed test has begun long ago.
+        bool again = Graphics.OwnsWindow && !_begun && WindowPoints.BeginAgain(GetTree());
+        _begun = true;
+        if (again) Graphics.OwnsWindow = false; // no full screen for a moment
         Graphics.Lowered += Tell;
         AddChild(new Graphics());
         _rate = Words(_layer, "", 18, new Color("f5b041"));
@@ -103,7 +112,7 @@ public partial class Main : Node
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
-        else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--stall=")) is { } part) AddChild(new Stalls(this, part[8..].ToFloat())); }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--stall=")) is { } length) AddChild(new Stalls(this, length[8..].ToFloat())); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--evening-show=")) is { } evening) AddChild(new EveningShow(this, evening[15..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--friends-show=")) is { } company) AddChild(new FriendsShow(this, company[15..]));
@@ -116,7 +125,8 @@ public partial class Main : Node
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
-        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
+        else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
+        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -170,6 +180,7 @@ public partial class Main : Node
         LookRace();
         if (_battle == null && !_loading && !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this) && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
+        Graphics.Fights = _battle is { Paused: false, Frozen: false } && _battle.Now.Winner < 0 && _played > 20; // before that nobody is near an enemy
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
         _music.Rests = !_loading && _battle is { } match && (match.Paused || match.Frozen) && match.Now.Winner < 0;
