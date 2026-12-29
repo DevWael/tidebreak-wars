@@ -56,7 +56,7 @@ public static class Easing
     private const float Plain = 3.1f;
     private static readonly Dictionary<Setting, float[]> Points = new()
     {
-        [Setting.Shadows] = [0, 0.9f, 1.3f, 1.8f, 2.6f], [Setting.Smoothing] = [0, 0.2f, 0.9f, 1.5f, 2.7f], [Setting.Water] = [0, 0.5f, 1.2f], [Setting.Shade] = [0, 2, 3.4f],
+        [Setting.Shadows] = [0, 0.9f, 1.3f, 1.8f, 2.6f], [Setting.Smoothing] = [0, 0.2f, 0.9f, 1.5f, 2.7f], [Setting.Water] = [0, 0.5f], [Setting.Shade] = [0, 2, 3.4f],
         [Setting.Glow] = [0, 0.3f], [Setting.Filtering] = [0, 0.1f, 0.2f, 0.3f], [Setting.Effects] = [0, 0.1f, 0.2f], [Setting.Scenery] = [0, 0.05f, 0.1f],
     };
     private const float Always = 6.5f; // ms for a picture, however small it is

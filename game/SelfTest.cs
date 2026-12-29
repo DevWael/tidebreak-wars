@@ -2005,6 +2005,7 @@ public partial class SelfTest(Main main) : Node
         Graphics.Set(Quality.High, 0.1f);
         Video.Load();
         Check("the graphics preset works and is remembered", medium && Graphics.Level == Quality.Medium, $"{medium} {Graphics.Level}");
+        CheckHdr();
         // Every arrow of every setting, twice around, so that each value is really applied once.
         foreach (SettingsScreen.Tab tab in (SettingsScreen.Tab[])[SettingsScreen.Tab.Graphics, SettingsScreen.Tab.Video])
         {

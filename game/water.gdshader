@@ -198,7 +198,6 @@ void fragment() {
 		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.12 * sheen + 0.85 * glints * (1.0 + over_white)) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
-	// HERE THE MIRROR
 	if (held > 0.0) {
 		// A held sea: glass with light in it, a bright line where it stands on the shore, and a front that has run over it.
 		float far = distance(place.xz, held_from.xy), reached = held * smoothstep(0.0, 12.0, held_from.z - far);

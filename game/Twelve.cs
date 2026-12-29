@@ -81,6 +81,13 @@ public sealed partial class Twelve(Main main, string folder) : Node
         Image image = GetViewport().GetTexture().GetImage();
         if (Hdr.HasLight(image)) File.WriteAllBytes($"{folder}/{shot[0]}.half", image.GetData()); // the light itself, for tools/light.py
         using (image = Hdr.Plain(image)) image.SavePng($"{folder}/{shot[0]}.png");
+        if (OS.GetCmdlineUserArgs().Contains("--stamp")) // the small picture of a save at this moment
+        {
+            var stamp = new SavePicture();
+            AddChild(stamp);
+            File.WriteAllBytes($"{folder}/{shot[0]}-save.webp", await stamp.Take(battle.Camera));
+            stamp.QueueFree();
+        }
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
         string line = $"{shot[0]}: {Info(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} triangles, {Info(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} calls, water {battle.WaterLevel:F1} m";
         File.WriteAllText($"{folder}/{shot[0]}.txt", line + "\n");

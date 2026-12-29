@@ -370,11 +370,12 @@ public partial class Firsts(Main main, string parts) : Node
         }
     }
 
-    // HDR in the middle of a match, there and back, twice: --firsts=hdr --hdr=can.
+    // HDR in the middle of a match, there and back, twice: --firsts=hdr --hdr=can, with --ahead as after the menu, which makes the flat shaders ready.
     private async Task Switch()
     {
         Video.SetPreset(2, save: false);
         await Wait(20);
+        if (OS.GetCmdlineUserArgs().Contains("--ahead")) { Node flat = Hdr.Flat(); AddChild(flat); await Wait(4); flat.QueueFree(); } // no text
         for (int n = 0; n < 4; n++)
         {
             ulong before = Shaders, all = Graphics.Compiled(), flat = RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsCanvas);
