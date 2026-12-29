@@ -26,6 +26,7 @@ public partial class Screens(Main main, string folder) : Node
     private async Task Run()
     {
         await Menus();
+        await BattleParts();
         await FirstBase();
         await Rebuild();
         await LargeBase();
