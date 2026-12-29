@@ -74,8 +74,9 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 21 | In the match after one that somebody has watched, all wait while his world is built anew, for no reason | The host still had his fingerprints of the match before and compared them with those of the new one | the same |
 | 22 | Somebody comes back into a match with a new program, then the host goes: the score of the evening and the tournament are gone. Whoever comes late into a match of a tournament has one column too many in his score | He was told about the evening only at the table, and about the tournament never | the same |
 | 23 | The host has played against a computer while a friend watched. He presses PLAY FROM HERE in the story, and the friend is thrown out | The new match took the place of the one with friends. The key is not there as long as friends sit with him | reading the code; the part `story` |
+| 24 | A friend's program ends at the table and he is back within ten seconds. Later the host goes, and the evening falls into two | His program has another address then, and nobody told it to the others. They looked for him at the old one, as he was the next host | the same |
 
-**Wild evenings.** `tests/Rules.Tests/WildEveningTests.cs` plays evenings in which friends come late, crash, go, come back, ask for armies, play tournaments and change the coast at any moment, over a bad network. The match is only a number that every turn changes, so an evening takes a second and two who do not agree are found at once. At the end all have to sit at one table with one score. It found repairs 19 to 22; 330 evenings in a row came out right afterwards. More of them: `WILD=1000 dotnet test --filter Wild_evenings` in that folder.
+**Wild evenings.** `tests/Rules.Tests/WildEveningTests.cs` plays evenings in which friends come late, crash, go, come back, ask for armies, play tournaments and change the coast at any moment, over a bad network. The match is only a number that every turn changes, so an evening takes a second and two who do not agree are found at once. At the end all have to sit at one table with one score. It found repairs 19 to 22 and 24. More of them: `WILD=1000 dotnet test --filter Wild_evenings` in that folder.
 
 **The fresh reader.** At the end somebody read the repairs who had not made them, and found faults in repairs 11, 13 and 17: a tank that had run from the sea kept its ship from letting the others out, went to the ship against a newer order, and a planned ship could wait for ever for somebody on his way. Each has a test in `TransportTests.cs` now that failed before. A computer that finds no place for a building builds something else for four minutes, instead of ordering the same again at once.
 
@@ -119,6 +120,17 @@ It works for one library only, 4.8.0+6b1d9928. With any other the publish stops 
 | --- | --- |
 | Library as it comes | 4 of 6 |
 | With the repair, and two to three times as many of them | 0 of 9 |
+
+**How often a player would have met it.** Too rarely to be counted in an hour. On the engine as it comes, with the clean-up as it comes, nothing died in 50 minutes of the armoury (30 runs) and in two times 50 minutes of drawn battles at 16 times the speed (137 minutes of matches and more in each, about 1,740 clean-ups). So it is probably less than once in an hour of either, and more cannot be said. `--only=cleanup --whole=30` plays such matches.
+
+| Under a clean-up that runs all the time | Died before | With both repairs |
+| --- | --- | --- |
+| The armoury | 3 of 7 | 0 of 12 |
+| A replay opened again and again (`--only=replays --sweep --hard --more=100`) | 2 of about 6 runs, after 20 to 40 times | 0 of 6 runs, 600 times |
+| The parts evening, duo, alliance, own, photo, replays, together, friends, race, rivals, story, saves | not tried | 0 of 12, once each |
+| A drawn match of two computers | not tried | alive after 50 minutes; it is so slow then that the match had not ended |
+
+One run with both repairs died all the same, the first time that it opened a replay, and left no trace. It did not come again. In `saves` one limit of time is not kept under such a clean-up; without it all is well.
 
 **A game that is started from the checkout does not have it.** Godot takes its own library then, from the folder where it is installed, and not the one of the game. The same is true of all tests. So the game can still die there now and then. A copy of Godot helps, the installed one is not touched:
 
