@@ -120,7 +120,7 @@ Now it looks for ground for all of them at once and remembers where it has looke
 
 These matches were stopped after 14 minutes (12 on Salt Coast), and whoever owned three fifths of everything then had won. About half of them ended so on Wadden Sea, a third on Nile Delta, all on Salt Coast. Three sets of matches with earlier versions gave 77 to 79 %.
 
-**Ticks**, eight Admirals with unlimited money: the average is the same (worst half minute 4.7 ms, before 4.4 ms). Single ticks around minute 3.5 took 34 to 67 ms on our computer, and 21 to 29 ms before. Most of that is not the thinking: many units make room for each other at that moment (new in 0.23 too), and one look whether an airfield would shut somebody in takes over 20 ms. Both are open.
+**Ticks**, eight Admirals with unlimited money, two seeds, six minutes, from minute 1.5 on: the longest one takes 14 ms, and 15 ms before. Only one is longer, 32 to 33 ms (before 33 to 34): the first time that somebody builds walls, once for each start of the program. The average is the same. An earlier version of this page spoke of 34 to 67 ms. That was the tool and not the game: it did not translate the program as the game does, and showed the translating.
 
 ## All of it together
 
