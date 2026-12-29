@@ -2,6 +2,10 @@
 
 What one looks at for an hour: the ground, the sea, the units and the smoke, from the height at which one plays. It was made better by a climb: always the same twelve moments, always the same measures, fresh judges in every round.
 
+![Before on the left, now on the right](../design/shots/look-before-now.jpg)
+
+![The twelve moments now](../design/shots/look-now.jpg)
+
 ## The twelve moments
 
 `tools/twelve.sh FOLDER` draws them at High, 1600 x 900, from the usual height, and puts them on one sheet. They come from seven matches between computers on seven maps, seen with the eyes of the first team. The panels are left out, bars and signs over units are there. `tools/twelve.txt` says which matches and which moments; "film ... moments" of `src/SpeedTest` finds them.
@@ -39,18 +43,18 @@ Written down before the first round, and not changed since. Ten points each. A j
 
 ## The climb
 
-| Measure | Round 0 | Round 1, before → after | Round 2 | Round 3 | Round 4 |
-| --- | --- | --- | --- | --- | --- |
-| Mine and theirs | 6, 5.5 | 6.5, 6 → 6, 6 | 6, 5.5 → 6.5, 5.5 | 6, 6 → 6.5, 6 | 6.5, 5.5 → 6.5, 6.5 |
-| Where the eye goes first | 6, 6 | 5, 5.5 → 6, 6.5 | 6, 5.5 → 6.5, 5.5 | 6, 6 → 6.5, 6 | 5.5, 5.5 → 6, 6 |
-| Depth and light | 7, 6.5 | 7, 6.5 → 7, 6.5 | 7, 7 → 7, 7 | 7, 7 → 7, 7 | 7, 7 → 7, 7 |
-| Colours that belong together | 6, 5.5 | 5.5, 5 → 7, 7 | 6.5, 6.5 → 6, 6 | 6.5, 6.5 → 6.5, 6 | 7, 6 → 6.5, 6 |
-| Ground | 5.5, 5 | 5, 5 → 6.5, 6.5 | 6.5, 6.5 → 6, 6 | 6.5, 6.5 → 6, 5.5 | 6, 6.5 → 6.5, 6.5 |
-| Units stand on the ground | 6, 6 | 6, 6 → 6.5, 6.5 | 6, 6.5 → 6, 6 | 6, 6.5 → 6, 6.5 | 6.5, 6 → 6.5, 6 |
-| Water | 6.5, 6.5 | 7, 7 → 7.5, 7 | 7, 7 → 7, 7 | 7.5, 7.5 → 7.5, 7.5 | 7, 7 → 7, 7 |
-| Fire and smoke | 5.5, 5.5 | 5, 4.5 → 5.5, 5.5 | 5, 4.5 → 6.5, 5.5 | 5.5, 5 → 6.5, 6 | 5, 5 → 5.5, 6 |
-| Calm | 5.5, 5.5 | 5.5, 5 → 7, 6.5 | 6.5, 6.5 → 6, 5.5 | 6, 6.5 → 6, 5.5 | 5.5, 5.5 → 6, 6 |
-| **Mean** | **6.0, 5.8** | **5.8, 5.6 → 6.6, 6.4** | **6.3, 6.2 → 6.4, 6.0** | **6.3, 6.4 → 6.5, 6.2** | **6.2, 6.0 → 6.4, 6.3** |
+| Measure | Round 0 | Round 1, before → after | Round 2 | Round 3 | Round 4 | Round 5 | From round 0 to round 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mine and theirs | 6, 5.5 | 6.5, 6 → 6, 6 | 6, 5.5 → 6.5, 5.5 | 6, 6 → 6.5, 6 | 6.5, 5.5 → 6.5, 6.5 | 6 → 6 | 5.5 → 6.5 |
+| Where the eye goes first | 6, 6 | 5, 5.5 → 6, 6.5 | 6, 5.5 → 6.5, 5.5 | 6, 6 → 6.5, 6 | 5.5, 5.5 → 6, 6 | 6 → 6 | 5 → 6.5 |
+| Depth and light | 7, 6.5 | 7, 6.5 → 7, 6.5 | 7, 7 → 7, 7 | 7, 7 → 7, 7 | 7, 7 → 7, 7 | 7 → 7 | 6.5 → 6.5 |
+| Colours that belong together | 6, 5.5 | 5.5, 5 → 7, 7 | 6.5, 6.5 → 6, 6 | 6.5, 6.5 → 6.5, 6 | 7, 6 → 6.5, 6 | 6.5 → 6 | 5 → 7 |
+| Ground | 5.5, 5 | 5, 5 → 6.5, 6.5 | 6.5, 6.5 → 6, 6 | 6.5, 6.5 → 6, 5.5 | 6, 6.5 → 6.5, 6.5 | 6 → 6.5 | 5 → 6 |
+| Units stand on the ground | 6, 6 | 6, 6 → 6.5, 6.5 | 6, 6.5 → 6, 6 | 6, 6.5 → 6, 6.5 | 6.5, 6 → 6.5, 6 | 5.5 → 6.5 | 6 → 6.5 |
+| Water | 6.5, 6.5 | 7, 7 → 7.5, 7 | 7, 7 → 7, 7 | 7.5, 7.5 → 7.5, 7.5 | 7, 7 → 7, 7 | 7 → 7 | 6.5 → 6.5 |
+| Fire and smoke | 5.5, 5.5 | 5, 4.5 → 5.5, 5.5 | 5, 4.5 → 6.5, 5.5 | 5.5, 5 → 6.5, 6 | 5, 5 → 5.5, 6 | 5.5 → 5.5 | 4.5 → 6 |
+| Calm | 5.5, 5.5 | 5.5, 5 → 7, 6.5 | 6.5, 6.5 → 6, 5.5 | 6, 6.5 → 6, 5.5 | 5.5, 5.5 → 6, 6 | 6.5 → 6 | 5 → 6.5 |
+| **Mean** | **6.0, 5.8** | **5.8, 5.6 → 6.6, 6.4** | **6.3, 6.2 → 6.4, 6.0** | **6.3, 6.4 → 6.5, 6.2** | **6.2, 6.0 → 6.4, 6.3** | **6.2 → 6.3** | **5.4 → 6.4** |
 
 ![Round 0](../design/shots/look-round-0.jpg)
 
@@ -65,3 +69,41 @@ From round 3 on "before" is always round 1, the last version that both had chose
 **Round 3.** The low swells of the land get light and shade from numbers the ground already had. One judge chose the new one, one the old one: vehicles, smoke and ice better, but the shaded sides lay on the ground like mould, and wet mud got white flecks.
 
 **Round 4.** Both chose the new one. The swells are less than half as strong and only where it is dry; hulls are darker at their feet and carry more of their side; less glitter; the great cloud opens further; an enemy squad's sign is smaller and darker. Still missing after it: light hulls looked dipped in paint, no trodden earth around buildings, lines from the signs that look like beams, crowds of aircraft that nobody can untangle.
+
+**Round 5.** Against round 4 one judge, against round 0 the other. Both chose the new one; from round 0 the mean went from 5.4 to 6.4. A building stands in a yard of trodden earth, pale ships and vehicles keep their steel, a ship that is hurt has its bar again. After it, not judged again: the yards are darker with a broken edge, the ice is cooler than the snow, the lines have the colour of the side again (black ones brought nothing).
+
+## Decided on the way
+
+- The land lies back, the sides stand out: red and orange earth becomes ochre, for red belongs to a side. `land_tone` in `game/one_hand.gdshaderinc`.
+- The low swells of the land are only light and shade, from a number the ground had already. They are weak on purpose (twice as strong looked like mould) and not where it is wet, where they make flecks.
+- Smoke never hides who fights. The smoke power is as good as before by the rules; it looks thinner in the middle, and its edge says how far it goes. The cloud of the great bomb opens after 8 seconds.
+- A bar comes below 88% of the health (buildings 80%, ships 97%), when chosen or pointed at, or always with the setting for it.
+- A vent where nothing happens has a small sign. Its name comes with the mouse and from near; "contested" and "is taking it" are as loud as before.
+- The yard of a building is painted once into the picture of the tracks and stays when the building is gone. It comes only from what the player sees, so it betrays nobody.
+- Tracks are never deeper than 195 of 255: what is above that is a yard.
+
+## What it costs
+
+| What | Round 0 | Now |
+| --- | --- | --- |
+| Looks into pictures for one point: ground, sea, units, and every other shader (`--budget`) | 45, 32, 8 | the same, each one |
+| Triangles, all twelve moments together | 6,270,761 | 6,266,089 |
+| Drawings, all twelve together | 5,816 | 5,734 |
+| Variants of shaders | | none new |
+| Transparent layers | | none new; thinner smoke is the same number of puffs |
+| One picture, software renderer, 1600 x 900, middle of 14: a base from above | 4.97 s | 4.65 s |
+| The same: a fight at the shore | 4.07 s | 4.10 s |
+
+The times are those of the same program with the shaders of round 0 and with those of now, in turns.
+Yards are painted on the thread that paints the tracks, not on the one that draws. The rules did not change: old saves, replays and matches together are the same.
+
+## Seen besides the twelve
+
+Low, Medium and the Compatibility renderer, a base from near (75 m), and two moments as somebody sees them who cannot tell red from green: blue stays apart, and the diamonds and discs carry the rest.
+
+## Not reached, not proven
+
+- Crowds stay tangles, above all aircraft at the shore and at night. By the rules they may overlap; no paint cures that. More room between them is a matter of the rules.
+- No picture got a 9. The best measures are at 7, light and water, where this work moved nothing.
+- Nobody has seen it on a real graphics card, nor on the owner's MacBook.
+- The film of the first screen was taken before this. Its six shots still work, but it shows the land in the old colours until somebody takes it again.

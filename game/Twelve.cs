@@ -57,7 +57,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
         string? Of(string name) => shot.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         float Number(string name, float other) => Of(name) is { } text ? float.Parse(text, CultureInfo.InvariantCulture) : other;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        void Tell(string what) { if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{shot[0]}, {clock.Elapsed.TotalSeconds:F0} s: {what} (triangles)"); }
+        void Tell(string what) { if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{shot[0]}, {clock.Elapsed.TotalSeconds:F2} s: {what} (triangles)"); }
         int tick = (int)Number("tick", 0);
         string[] at = Of("at")!.Split(',');
         var middle = new Vector2(at[0].ToFloat(), at[1].ToFloat());
@@ -76,7 +76,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
         battle.PlayALittle(1);
         Tell("the moment is there");
         RenderingServer.RenderLoopEnabled = true;
-        for (int n = 0; n < 3; n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); Tell($"picture {n}"); }
+        for (int n = 0; n < (OS.GetCmdlineUserArgs().Contains("--times") ? 9 : 3); n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); Tell($"picture {n}"); }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using (Image image = GetViewport().GetTexture().GetImage()) image.SavePng($"{folder}/{shot[0]}.png");
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
