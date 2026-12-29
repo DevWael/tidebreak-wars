@@ -12,6 +12,7 @@ public sealed partial class TogetherScreen
     private VBoxContainer? _rows, _tableFacts;
     private HBoxContainer? _kinds;
     private Label? _why;
+    private Control? _right;
     private MapHead? _head;
     private CoastSign? _drawing;
     private Button? _go, _another;
@@ -84,9 +85,9 @@ public sealed partial class TogetherScreen
         HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
         two.SizeFlagsVertical = SizeFlags.ExpandFill;
         _rows = Menu.Panel(two, _tight ? 8 : 10, 0, true, 20, 20);
-        _rows.GetParent<Control>().SizeFlagsStretchRatio = 1.12f; // the panel around it
 
-        VBoxContainer right = Menu.Panel(two, _tight ? 7 : 11, _tight ? 640 : 800, sides: 20, above: 20);
+        VBoxContainer right = Menu.Panel(two, _tight ? 7 : 11, sides: 20, above: 20);
+        _right = right.GetParent<Control>();
         right.AddChild(_head = IsHost ? new MapHead(_tight, number => TakeMap(() => TypeCoast(number)), AnotherCoast) : new MapHead(_tight));
         var place = new MapRoom(_mapPicture);
         right.AddChild(place);
@@ -107,7 +108,7 @@ public sealed partial class TogetherScreen
             _another = Menu.Key(below, T("Another coast"), AnotherCoast, 0, Kit.Low, size: Kit.Small, icon: "chance");
             _another.Name = "AnotherCoast"; // no text
             Shore(null, () => { if (!MatchChoice.OnCoast || MatchChoice.Map != _shown.Frame.Map) MatchChoice.ChooseCoast(Teams); });
-            AddOwn(shores);
+            AddOwn(shores, map, _tight ? 84 : 92);
             foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
 
             void Shore(MapPlan? plan, Action choose)
@@ -172,15 +173,15 @@ public sealed partial class TogetherScreen
     {
         string address = OwnAddress();
         if (address == "") return;
-        // One key: it shows the address, and a press copies it.
+        // A field that shows the address, and a press copies it.
         Button copy = null!;
-        copy = Menu.Key(foot, $"{T("Address")}: {address}", () => // no text
+        copy = Menu.Quietly(foot, $"{T("Address")}: {address}", () => // no text
         {
             DisplayServer.ClipboardSet(address);
             string said = copy.Text;
-            (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (copy.Size, T("Copied").Caps(), true);
+            (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (copy.Size, T("Copied"), true);
             GetTree().CreateTimer(1.5).Timeout += () => { if (IsInstanceValid(copy)) (copy.Text, copy.Disabled) = (said, false); };
-        }, 0, Kit.High, size: Kit.Text);
+        }, "copy"); // no text
         (copy.Name, copy.SizeFlagsVertical) = ("Copy", SizeFlags.ShrinkCenter); // no text
     }
 
@@ -192,6 +193,7 @@ public sealed partial class TogetherScreen
     {
         _window?.QueueFree();
         (_window, _leave, _list) = (null, null, null);
+        EndDrawing();
         ShowTable();
         FocusOn(_opener);
     }
@@ -254,6 +256,8 @@ public sealed partial class TogetherScreen
         FillChairs();
         ShowEvening();
         ShowStory();
+        // As wide as the picture of the map wants to be: a guest has no small ones below it. Missions and sharp battles need all the room.
+        _right!.CustomMinimumSize = new Vector2(_shown.Story != null || _shown.Race != null || !IsHost || _shown.Frame.Isle ? _tight ? 660 : 800 : _tight ? 560 : 680, 0);
         string map = _shown.Frame.Map;
         int? coast = NewCoast.Coast.NumberOf(map);
         // The name of a map made by hand is on its tile, which is lit. A guest has no tiles.
@@ -320,7 +324,7 @@ public sealed partial class TogetherScreen
         all.AddThemeConstantOverride("h_separation", 22);
         MatchSetup frame = _shown!.Frame;
         if (_shown.Waves is { } waves && !IsHost) Say("wave", $"{(frame.Isle ? T("The walking island") : T("Survival"))}: {T(MatchChoice.NameOf(waves.Level))}"); // no text
-        if (frame.Sea != MatchChoice.UsualSea) Say("wave", frame.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
+        if (frame.Sea != MatchChoice.UsualSea && !frame.Isle) Say("wave", frame.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
         if (frame.Weather != WeatherChoice.Sometimes) Say("w-rain", frame.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (frame.Hour != DayChoice.Day) Say("moon", DaySign.NameOf(frame.Hour));
         if (frame.MapKnown) Say("eye", T("Map open"));
@@ -328,8 +332,8 @@ public sealed partial class TogetherScreen
         if (frame.Weapons != MassWeapons.All) Say("nuclear", frame.Weapons == MassWeapons.None ? T("No big weapons") : T("No nuclear missiles"));
         if (frame.Mode == MatchMode.Bases && !frame.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
         if (frame.Mode == MatchMode.Bases && !frame.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
-        if (frame.Mode == MatchMode.Bases && !frame.Landmarks && MapFile.PlacesOf(frame.Map) > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
-        if (!frame.Wild && frame.Mode == MatchMode.Bases && WildPlan.IsThere(frame.Map)) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
+        if (frame.Mode == MatchMode.Bases && !frame.Landmarks && !frame.Isle && MapFile.PlacesOf(frame.Map) > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
+        if (!frame.Wild && !frame.AgainstOne && frame.Mode == MatchMode.Bases && WildPlan.IsThere(frame.Map)) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
         if (all.GetChildCount() > 0) _tableFacts.AddChild(all); else all.Free();
 
         void Say(string icon, string words)

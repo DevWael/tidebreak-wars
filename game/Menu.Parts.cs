@@ -92,6 +92,22 @@ public static partial class Menu
         return keys;
     }
 
+    /// <summary>A fact in a flat field, with a small sign of what a press does with it. It does not look like something that begins.</summary>
+    public static Button Quietly(Container into, string text, Action press, string icon)
+    {
+        Button field = Key(into, text, press, 0, Kit.Low, size: Kit.Small, icon: icon, option: true);
+        (field.ToggleMode, field.IconAlignment) = (false, HorizontalAlignment.Right);
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) // no text
+        {
+            var ground = new StyleBoxFlat { BgColor = new Color(Kit.Ground, state is "hover" ? 0.85f : 0.6f), BorderColor = state is "hover" ? Kit.Quiet : Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 }; // no text
+            ground.SetBorderWidthAll(1);
+            ground.SetCornerRadiusAll(4);
+            field.AddThemeStyleboxOverride(state, ground);
+        }
+        foreach (string colour in (ReadOnlySpan<string>)["font_color", "icon_normal_color", "font_disabled_color", "icon_disabled_color"]) field.AddThemeColorOverride(colour, Kit.Quiet); // no text
+        return field;
+    }
+
     /// <summary>Steel angles at the corners of a picture, so that it belongs to the panels.</summary>
     public static void Corners(CanvasItem on, Rect2 box)
     {
