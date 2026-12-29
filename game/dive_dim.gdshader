@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode unshaded, blend_mul, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 #include "res://dive.gdshaderinc"
 
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
+#endif
+
 // Light that the waves gather dances over everything: worked out, not looked up.
 float caustic(vec2 at, float time) {
 	vec2 p = mod(at * 0.62, 6.2832) - 250.0, i = p;
@@ -25,8 +29,12 @@ void fragment() {
 	vec3 left = exp(-takes * (far + max(below, 0.0) * 0.4));
 	left *= smoothstep(160.0, 80.0, far);
 	if (below > 0.0 && far < 90.0 && sun_light.g > 0.01) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		vec3 lean = normalize(cross(dFdx(there), dFdy(there)));
 		lean *= sign(dot(lean, eye - there));
+#else
+		vec3 lean = normalize(mat3(INV_VIEW_MATRIX) * (textureLod(normal_texture, SCREEN_UV, 0.0).xyz * 2.0 - 1.0)); // round where the model is round
+#endif
 		left *= 1.0 + 1.3 * smoothstep(0.15, -0.8, lean.y) * smoothstep(0.45, 0.9, below); // the bright sand below lights what hangs over it
 		vec2 at = there.xz + sun_way.xz / max(sun_way.y, 0.3) * below;
 		float dance = caustic(at, flow * 0.55 + 20.0), up = smoothstep(-0.05, 0.75, dot(lean, sun_way));

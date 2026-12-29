@@ -7,6 +7,8 @@ render_mode cull_disabled;
 // What grows and lies on the floor of the sea: see SeaFloorView.cs and SeaShapes.cs. Under water weed stands up and sways in the swell, and
 // everything has its colours. When the sea has gone it lies flat, dark and wet, and dries slowly.
 global uniform vec2 sea_line;  // the height of the sea, and up to where things are still wet from it
+uniform vec4 blast;            // where something went off in the water, and how strong it was
+uniform float blast_age = -1.0; // s since then
 varying vec3 paint;
 varying flat vec2 fog;
 varying float stuff;           // 0 stone and wood, 1 weed, 2 coral
@@ -30,6 +32,16 @@ void vertex() {
 		vec2 way = vec2(0.80, 0.60);
 		float push = (sin(beat) + 0.35 * sin(beat * 2.3 + luck * 5.0)) * 0.20 + 0.10;
 		rel.xz += deep * bends * bends / (0.6 + bends) * (way * push + vec2(-way.y, way.x) * 0.10 * sin(TIME * 1.7 + luck * 6.28 + bends * 2.0));
+		if (blast_age >= 0.0 && blast_age < 4.0) {
+			// The front presses it down on its way out, and then it swings back and forth.
+			vec2 off = root.xz - blast.xz;
+			float far = length(off), late = blast_age - far / 32.0;
+			if (late > 0.0) {
+				float press = blast.w * 1.5 * exp(-far / 14.0) * exp(-1.3 * late) * cos(4.2 * late) * smoothstep(0.0, 0.06, late) * deep;
+				rel.xz += off / max(far, 0.3) * press * bends;
+				rel.y *= 1.0 - min(0.55, 0.45 * abs(press));
+			}
+		}
 		// It cannot be higher than the water: what is left lies on the surface, or on the ground when there is none.
 		float room = max(water * 0.93, 0.05 + 0.10 * luck), over = max(rel.y - room, 0.0);
 		vec2 falls = normalize(way * 1.2 + vec2(sin(luck * 6.28), cos(luck * 6.28)) + rel.xz * 0.8);
