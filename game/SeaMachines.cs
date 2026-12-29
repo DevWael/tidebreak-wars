@@ -82,17 +82,18 @@ public sealed partial class SeaMachines : Node3D
     {
         var shape = new SurfaceTool();
         shape.Begin(Mesh.PrimitiveType.Triangles);
-        Body(shape, 10, (-0.42f, 0.02f, Colors.White), (-0.22f, 0.17f, Colors.White), (0.16f, 0.21f, Colors.White), (0.30f, 0.12f, Colors.White), (1.5f, 0.10f, new Color(0.5f, 0.55f, 0.65f)));
-        const int blades = 5, steps = 5;
+        Body(shape, 18, (-0.42f, 0.02f, Colors.White), (-0.22f, 0.17f, Colors.White), (0.16f, 0.21f, Colors.White), (0.30f, 0.12f, Colors.White), (1.5f, 0.10f, new Color(0.5f, 0.55f, 0.65f)));
+        const int blades = 5, steps = 10, wide_ = 4;
         for (int b = 0; b < blades; b++)
         {
-            Vector3 At(int step, int side)
+            Vector3 At(int step, float side)
             {
-                float out_ = Mathf.Lerp(0.16f, 1, step / (float)steps), wide = 0.62f * Mathf.Sin(Mathf.Pi * (0.16f + 0.80f * step / steps)) * (side == 0 ? -0.5f : 0.5f), angle = b * Mathf.Tau / blades + 0.55f * out_ * out_ + wide / Math.Max(out_, 0.35f) * 0.72f;
+                float out_ = Mathf.Lerp(0.16f, 1, step / (float)steps), wide = 0.62f * Mathf.Sin(Mathf.Pi * (0.16f + 0.80f * step / steps)) * (side - 0.5f), angle = b * Mathf.Tau / blades + 0.55f * out_ * out_ + wide / Math.Max(out_, 0.35f) * 0.72f;
                 return new Vector3(Mathf.Cos(angle) * out_, Mathf.Sin(angle) * out_, wide * (0.95f - 0.45f * out_));
             }
-            for (int s = 0; s < steps; s++) { Flat(shape, Colors.White * (0.8f + 0.05f * s), At(s, 0), At(s, 1), At(s + 1, 1), At(s + 1, 0)); }
+            for (int s = 0; s < steps; s++) for (int w = 0; w < wide_; w++) { float a = w / (float)wide_, z = (w + 1f) / wide_; Flat(shape, Colors.White * (0.8f + 0.025f * s), At(s, a), At(s, z), At(s + 1, z), At(s + 1, a)); }
         }
+        shape.GenerateNormals(); // round, and not in flat pieces
         return shape.Commit();
     }
 
@@ -115,7 +116,7 @@ public sealed partial class SeaMachines : Node3D
         var shape = new SurfaceTool();
         shape.Begin(Mesh.PrimitiveType.Triangles);
         Color body = new Color("5a666b").SrgbToLinear(), head = new Color("b3472c").SrgbToLinear(), band = new Color("e6c23c").SrgbToLinear(), tail = new Color("2c3438").SrgbToLinear();
-        Body(shape, 14, (-2.55f, 0.08f, tail), (-1.75f, 0.25f, tail), (-1.5f, 0.27f, body), (1.1f, 0.27f, band), (1.3f, 0.27f, head), (2.25f, 0.25f, head), (2.55f, 0.18f, head), (2.72f, 0.08f, head), (2.76f, 0, head));
+        Body(shape, 28, (-2.55f, 0.08f, tail), (-1.75f, 0.25f, tail), (-1.5f, 0.27f, body), (1.1f, 0.27f, band), (1.3f, 0.27f, head), (2.25f, 0.25f, head), (2.55f, 0.18f, head), (2.72f, 0.08f, head), (2.76f, 0, head));
         for (int n = 0; n < 4; n++)
         {
             Vector3 way = Vector3.Right.Rotated(Vector3.Back, n * Mathf.Pi / 2 + Mathf.Pi / 4);

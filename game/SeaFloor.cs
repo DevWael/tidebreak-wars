@@ -74,6 +74,8 @@ public sealed class SeaFloor
         // Large things that stand in the water already, in squares.
         var stands = land.Things.Where(t => t.Size >= 0.45f && t.X > 0 && t.Z > 0 && land.HeightAt(t.X, t.Z) < 2.2f).ToLookup(t => ((int)t.X / Cell, (int)t.Z / Cell));
         (Bed[] dry, Bed[] shallow, Bed[] deep) = BedsOf(Climate);
+        bool stage = land.Id == "armoury"; // the first dive goes here: a reef, planted twice. From above one does not see so deep
+        if (stage) shallow = deep = [Bed.Reef, Bed.Meadow, Bed.Reef, Bed.Kelp, Bed.Meadow, Bed.Lost];
         int rows = land.MapHigh / Patch + 1, columns = land.MapWide / Patch + 1;
         var found = new List<Item>[rows];
         var homes = new List<Vector3>[rows];
@@ -105,7 +107,7 @@ public sealed class SeaFloor
             var middle = new Vector2((column + Any(0.2f, 0.8f)) * Patch, (row + Any(0.2f, 0.8f)) * Patch);
             if (middle.X >= land.MapWide - 2 || middle.Y >= land.MapHigh - 2) return;
             float high = land.HeightAt(middle.X, middle.Y);
-            if (high > Highest || again > 0 && high < Wade) return; // the second time only what falls dry
+            if (high > Highest || again > 0 && high < Wade != stage) return; // the second time only what falls dry
             if (high > -3.4f && dice.NextSingle() < (Climate is SeaClimate.Cold or SeaClimate.Fire or SeaClimate.Temperate && high > Wade ? 0.05f : Climate is SeaClimate.Desert or SeaClimate.Delta ? 0.08f : 0.32f)) return; // what is seen in a battle is a third thinner than what only a diver sees
             Bed[] beds = high > Wade ? dry : high > -3.4f ? shallow : deep;
             Bed bed = beds[dice.Next(beds.Length)];

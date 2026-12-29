@@ -34,21 +34,18 @@ void vertex() {
 		at.xz += vec2(sin(age * 5.0 + luck * 60.0), cos(age * 4.3 + luck * 90.0)) * min(age, 1.0) * 0.12;
 		size *= 1.0 + 0.10 * age;
 		fade = smoothstep(0.0, 0.04, part) * smoothstep(1.0, 0.8, part) * step(at.y, level - 0.02);
-	} else if (kind < 1.5 || kind > 3.5) {
-		at.y += age * 0.9 + 0.12 * age * age;
+	} else if (kind < 1.5 || kind > 2.5) {
+		at.y += kind > 3.5 ? 0.15 * age : age * 1.2 + 0.22 * age * age; // sand stays low
 		size *= 0.5 + 1.3 * sqrt(max(part, 0.0));
 		at.y = min(at.y, level - 0.25 * size); // it spreads under the surface
 		fade = smoothstep(0.0, 0.05, part) * pow(max(0.0, 1.0 - part), 1.4);
 	} else if (kind < 2.5) {
 		size *= 0.55 + 0.75 * sqrt(max(part, 0.0));
 		fade = pow(max(0.0, 1.0 - part), 2.0);
-	} else {
-		size *= sqrt(max(part, 0.0));
-		fade = 1.0 - part;
 	}
 	if (part < 0.0 || part >= 1.0 || fade <= 0.0) size = 0.0;
 	far = distance(at, CAMERA_POSITION_WORLD);
-	float turn = kind > 0.5 && (kind < 2.5 || kind > 3.5) ? luck * 6.28 + 0.4 * part : 0.0;
+	float turn = kind > 0.5 ? luck * 6.28 + 0.4 * part : 0.0;
 	vec2 corner = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * VERTEX.xy * size;
 	fade *= smoothstep(0.3, 1.2, far);
 	at += INV_VIEW_MATRIX[0].xyz * corner.x + INV_VIEW_MATRIX[1].xyz * corner.y;
@@ -72,18 +69,14 @@ void fragment() {
 		float rim = smoothstep(0.45, 0.92, out_) * smoothstep(1.0, 0.90, out_), spot = smoothstep(0.32, 0.05, length(on - vec2(-0.25, -0.40)));
 		ALBEDO = (light * (0.25 + 2.2 * rim) + (light * 1.6 + sun_light * 0.7) * spot) * left * shows;
 		ALPHA = (0.10 + 0.5 * rim + 0.6 * spot) * shows;
-	} else if (kind < 1.5 || kind > 3.5) {
+	} else if (kind < 1.5 || kind > 2.5) {
 		float grain = texture(paper_map, on * 0.11 + luck * 7.0).r * 0.6 + texture(paper_map, on * 0.33 + luck * 3.0 + part * 0.05).r * 0.55;
-		float dense = smoothstep(1.0, 0.15, out_ + (0.55 - grain) * 0.9) * smoothstep(0.34, 0.70, grain) * (kind > 3.5 ? 0.42 : 1.0);
-		ALBEDO = (light * 2.1 + sun_light * 0.22) * (0.65 + 0.5 * smoothstep(0.6, -0.7, on.y)) * (0.6 + 0.6 * grain) * left * dense * shows;
+		float dense = smoothstep(1.0, 0.15, out_ + (0.55 - grain) * 1.5) * smoothstep(0.40, 0.68, grain) * smoothstep(1.0, 0.62, out_) * (kind < 1.5 ? 1.0 : kind < 3.5 ? 0.42 : 0.7);
+		ALBEDO = (kind > 3.5 ? (light * 0.9 + sun_light * 0.10) * vec3(1.35, 1.05, 0.72) : light * 2.1 + sun_light * 0.22) * (0.45 + 0.7 * smoothstep(0.7, -0.7, on.y)) * (0.25 + 1.2 * grain) * left * dense * shows;
 		ALPHA = dense * 0.92 * shows;
 	} else if (kind < 2.5) {
 		float grain = texture(paper_map, on * 0.17 + luck * 5.0).r, core = smoothstep(1.0, 0.0, out_ + (0.5 - grain) * 0.7);
 		ALBEDO = (mix(vec3(0.5, 1.2, 1.5), vec3(9.0, 6.6, 3.6), core * core) * core) * mix(left, vec3(1.0), 0.25) * shows;
 		ALPHA = core * 0.5 * shows;
-	} else {
-		float line = smoothstep(0.80, 0.965, out_) * smoothstep(1.0, 0.97, out_);
-		ALBEDO = light * 1.5 * line * left * shows;
-		ALPHA = 0.0;
 	}
 }

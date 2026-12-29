@@ -44,6 +44,7 @@ public partial class Battle
         if (_effects.Visible == deep) foreach (Node3D one in (ReadOnlySpan<Node3D>)[_effects, _sailing, _plumes, _seaLife, WaterMarks]) one.Visible = !deep;
         if (_dive is { Near: true } dive) { Foam(dive, level, delta, fresh: !was); dive.Machines.End(); }
         if (_seaFloor == null) return;
+        _seaFloor.Paint.Tell("blast_age", _blast.Might > 0 ? (float)(_wet - _blast.Born) : -1);
         KeepFree();
         bool dives = _dive is { Near: true };
         _seaFloor.Show(Camera, level, dives);
@@ -76,6 +77,7 @@ public partial class Battle
     private readonly Queue<Stirred> _foaming = [];
     /// <summary>The time of the match in s: foam and fire stand still with it, as everything else does in a photo.</summary>
     private double _wet;
+    private Stirred _blast;
     private const double Remembers = 9; // s
 
     private void Stir(Vector3 from, Vector3 to, float might)
@@ -83,12 +85,13 @@ public partial class Battle
         var now = new Stirred(_wet, from, to, might);
         while (_foaming.Count > 0 && (_foaming.Peek().Born < now.Born - Remembers || _foaming.Peek().Born > now.Born)) _foaming.Dequeue();
         _foaming.Enqueue(now);
+        if (might > 0) { _blast = now; _seaFloor?.Paint.Tell("blast", new Vector4(to.X, to.Y, to.Z, might)); } // weed is pressed aside
         if (_dive is { Near: true } dive) Pour(dive.Bubbles, now);
     }
 
-    private static void Pour(Bubbles bubbles, Stirred one)
+    private void Pour(Bubbles bubbles, Stirred one)
     {
-        if (one.Might > 0) bubbles.Burst(one.Born, one.To, one.Might);
+        if (one.Might > 0) bubbles.Burst(one.Born, one.To, one.Might, _terrain.Land.HeightAt(one.To.X, one.To.Z));
         else bubbles.Wake(one.Born, one.From, one.To, (one.From - one.To).Normalized() * 0.8f, 0.42f);
     }
 

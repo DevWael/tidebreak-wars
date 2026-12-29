@@ -111,6 +111,7 @@ public sealed partial class Breakage : Node3D
     private const string Above = """
 
         uniform sampler2DArray broken_poses : filter_nearest, repeat_disable;
+        uniform float broken_ribs = 0.0; // a ship: frames and stringers inside, and holes where it is torn
         uniform vec3 broken_inside = vec3(0.17, 0.155, 0.14);
         varying float broken_torn;
         varying flat float broken_heat;
@@ -153,8 +154,17 @@ public sealed partial class Breakage : Node3D
 
         	float broken_grain = textureLod(paper_map, broken_body.xz * 0.21 + broken_body.y * vec2(0.17, 0.13), 0.0).r;
         	float broken_open = max(broken_torn, FRONT_FACING ? 0.0 : 1.0);
+        	if (broken_ribs > 0.0 && broken_torn > 0.5) {
+        		// Torn plates: the edge of the tear is ragged, and one looks through it at the frames.
+        		float broken_hole = broken_grain * 0.55 + 0.55 * textureLod(paper_map, broken_body.xy * 0.43 + broken_body.z * vec2(0.29, 0.37), 0.0).r;
+        		if (broken_hole > 0.545) discard;
+        	}
         	if (broken_open > 0.5) {
         		vec3 inner = mix(broken_inside, vec3(0.018, 0.015, 0.013), BURNT) * (0.35 + 1.3 * broken_grain);
+        		if (broken_ribs > 0.0) {
+        			float broken_frame = smoothstep(0.30, 0.42, abs(fract(broken_body.z / 0.95) - 0.5)), broken_long = smoothstep(0.36, 0.45, abs(fract(broken_body.y / 0.8) - 0.5));
+        			inner *= mix(0.45, 1.9, max(broken_frame, 0.7 * broken_long));
+        		}
         		ALBEDO = remembered(inner, max(sight, 0.25)) * (1.0 - mist);
         		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
         		METALLIC = 0.0;
@@ -205,6 +215,7 @@ public sealed partial class Breakage : Node3D
         foreach (StringName name in knobs)
             if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
         paint.SetShaderParameter("broken_poses", _poses);
+        if (manner.Along > 0) paint.SetShaderParameter("broken_ribs", 1.0f);
         if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
         return paint;
 
