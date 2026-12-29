@@ -33,6 +33,8 @@ public partial class Graphics : Node
     private static readonly Setting[] _window = [Setting.Mode, Setting.WindowSize, Setting.Monitor];
     private static int[] _shown = [];           // the window as it was last set; the same for every scene
     private int _change;
+    private static RenderingServer.ShadowQuality? _soft; // as it was last set; the same for every scene
+    private static bool _goesDown;
 
     private readonly double[] _frames = new double[1000], _cards = new double[1000], _processors = new double[1000];
     private int _count, _slow, _waits, _puzzles;
@@ -101,8 +103,10 @@ public partial class Graphics : Node
         FitScreen();
         int shadows = Video.Get(Setting.Shadows);
         RenderingServer.DirectionalShadowAtlasSetSize(shadows switch { <= 1 => 2048, 4 => 8192, _ => 4096 }, true);
-        RenderingServer.DirectionalSoftShadowFilterSetQuality(!Smooth || shadows < 3 ? RenderingServer.ShadowQuality.SoftVeryLow
-            : shadows == 3 ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftHigh);
+        // Godot throws all shaders of the 3D picture away here and makes them anew, also for the value that it has already. In a battle that is a stop of the
+        // whole game. So only for another value, and when the game goes down by itself the edges of the shadows wait for the next match.
+        RenderingServer.ShadowQuality soft = !Smooth || shadows < 3 ? RenderingServer.ShadowQuality.SoftVeryLow : shadows == 3 ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftHigh;
+        if (soft != _soft && !_goesDown) { _soft = soft; RenderingServer.DirectionalSoftShadowFilterSetQuality(soft); }
         view.AnisotropicFilteringLevel = !Smooth ? Viewport.AnisotropicFiltering.Disabled : Video.Get(Setting.Filtering) switch
             { 0 => Viewport.AnisotropicFiltering.Anisotropy2X, 1 => Viewport.AnisotropicFiltering.Anisotropy4X, 2 => Viewport.AnisotropicFiltering.Anisotropy8X, _ => Viewport.AnisotropicFiltering.Anisotropy16X };
         bool fine = Video.Get(Setting.Shade) == 2;
@@ -204,7 +208,8 @@ public partial class Graphics : Node
         // When a computer waits for the screen, a picture that is a little late is shown only at the next turn. Then it looks
         // twice as slow as it is. Who was measured is known better.
         if (card <= 0 && Video.Has(Setting.VSync) && able > 0.45f) able = Math.Max(able, 0.75f);
-        GoDown(able, ready, who, late, _puzzles > 2);
+        _goesDown = true;
+        try { GoDown(able, ready, who, late, _puzzles > 2); } finally { _goesDown = false; }
         Rest(2); // the change itself takes a moment
     }
 
