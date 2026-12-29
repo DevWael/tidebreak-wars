@@ -11,7 +11,7 @@ Two to eight people, each on his own computer, against each other, side by side 
 3. Your friend: **PLAY TOGETHER**. Your match stands in the list. **JOIN**, choose a country, **READY**.
 4. You: **START**.
 
-Is the list empty? Your friend types the address that stands at the top of your table. Some guest networks do not let computers talk to each other; then use the normal one.
+Is the list empty? Your friend types the address that stands at the foot of your table. Some guest networks do not let computers talk to each other; then use the normal one.
 
 **What the Mac asks**
 
@@ -95,8 +95,8 @@ After the match "To the table" brings all who are still there back, and they are
 
 - **UDP and not TCP.** A lost letter must not hold up the ones behind it, and the next one brings its orders again anyway.
 - **The computer that stands in plays Hard**, but its army keeps the values of a person.
-- **Survival** is one of the usual matches above the list. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
-- **Missions** for two are the fourth kind of match at the table. The mission travels as its name, with its level and who is whom (`Table.Story`); both have the file. Nobody chooses a country, a colour or a place there: they belong to the story.
+- **Survival** is one of the kinds of match in the head. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
+- **Missions** for two stand in the head beside the other kinds of match. The mission travels as its name, with its level and who is whom (`Table.Story`); both have the file. Nobody chooses a country, a colour or a place there: they belong to the story.
 - **King of the harbour, races for vents and tournaments** are played together too, and the war for the coast: [evening.md](evening.md), [war-together.md](war-together.md).
 - **No chat**, only the marks for allies.
 
