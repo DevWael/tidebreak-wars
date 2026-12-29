@@ -25,13 +25,13 @@ public sealed partial class SetupScreen
         left.AddChild(_head = new MapHead(_tight, number => { MatchChoice.SetCoast(number); ShowMap(); }, () => { MatchChoice.DrawCoast(); ShowMap(); }));
         var room = new MapRoom(_mapPicture) { CustomMinimumSize = new Vector2(side, side) };
         left.AddChild(room);
-        AddSign(room.Map, _drawing.Count > 0 && _drawing[0].Visible);
+        AddSign(room, _drawing.Count > 0 && _drawing[0].Visible);
 
         var shores = new GridContainer { Columns = 3, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 8); // no text
         both.AddChild(shores);
         Shore(null, () => { if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); }).Name = "NewCoast"; // no text
-        AddOwn(shores, room.Map, high);
+        AddOwn(shores, room, high);
         foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title)).Name = $"Coast{plan.Id}"; // no text
         Refresh();
         Reach(_window);
