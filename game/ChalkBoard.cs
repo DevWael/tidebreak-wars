@@ -162,7 +162,7 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
             QueueRedraw();
         }
         MouseDefaultCursorShape = may ? CursorShape.Cross : CursorShape.Arrow;
-        if (_strokes.Count > 0 && !_pen && _clock - _lifted > 0.75) Finish();
+        if (_strokes.Count > 0 && !_pen && _clock - _lifted > (Pad.InUse ? Battle.SecondByPad : Battle.SecondStroke)) Finish();
         if (_pen && _clock - _told > 0.07 && _strokes[^1].Count > _toldPoints)
         {
             Say(_toldPoints == 0 ? HandAct.Begin : HandAct.More, _strokes[^1].GetRange(_toldPoints, _strokes[^1].Count - _toldPoints));
