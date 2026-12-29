@@ -7,6 +7,7 @@ internal static class SampleSeats
 {
     public static void Take()
     {
+        MatchChoice.SetBases(true); // the walking island has a coast of its own
         MatchChoice.SetMap("Salt Coast");
         MatchChoice.SetCountry("egypt");
         MatchChoice.Arrange(0, 0, 0, 1, 1, 1, 1);
