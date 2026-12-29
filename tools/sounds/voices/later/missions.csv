@@ -6,11 +6,11 @@ m_nine1_go0,commander-usa,cheerful send-off,"Be up there before the water is, Co
 m_nine1_hello0,commander-egypt,"big, friendly, teasing","Good morning, neighbours! The kettle is on. For us.",صباح الفل يا جيران! الشاي على النار... لينا إحنا بس.
 m_nine1_taken2,commander-usa,delighted,You have it! Now keep it dry.,الجبل لك! والآن، لا تدعه يبتلّ.
 m_nine1_counter11,commander-egypt,mock outrage,That is my chair you are sitting on.,إيه ده؟ ده الكرسي بتاعي اللي إنتَ قاعد عليه!
-m_nine1_walls0,commander-usa,friendly advice,Put your soldiers in the walls. They like walls.,أدخِل جنودك إلى الأسوار. لا تسألني لماذا، لكنهم يحبّونها.
+m_nine1_walls0,commander-usa,friendly advice,Put your soldiers in the walls. They like walls.,أدخِل جنودك إلى الأسوار. الجنود يعشقون الأسوار.
 m_nine1_great2,commander-egypt,cheerful threat,Enough politeness. Here come my good tanks.,كفاية ذوق لحد كده. طلّعوا الدبابات بتاعة الضيوف!
 m_nine1_rises0,commander-egypt,"teasing, sure of himself",Wet feet? My boats like wet feet.,رجليكم اتبلّت؟ معلش، أصل مراكبي بتحب البلل.
 m_nine1_year3,commander-usa,"proud, laughing",High water. The Mount is ours! Somebody take a picture.,ارتفع البحر، والجبل لنا! صورة! ليلتقط أحدكم صورة!
-m_nine1_well0,commander-egypt,"a good loser, almost",Well played. You will get a postcard.,لعبت حلو. هيوصلك مني كارت... غالبًا.
+m_nine1_well0,commander-egypt,"a good loser, almost",Well played. You will get a postcard.,ماشي... لعبت حلو. هيوصلك مني كارت.
 m_nine1_wakes3,machine-nine,"a very old, very polite machine",Station Nine. Good morning. Somebody is standing on me.,المحطة التاسعة. صباح الخير. نلفت انتباهكم إلى أن أحدًا يقف فوقي.
 m_nine1_closed1,machine-nine,"polite, no feeling at all",The sea is closed. Please go home.,البحر مغلق. على السادة الزوّار العودة إلى منازلهم. شكرًا.
 m_nine1_guests3,commander-egypt,"suddenly serious, then small and polite","That thing is not ours. My men are wet, Commander. May we come in?",البتاع ده مش تبعنا. ورجالتي غرقانين مية يا سيادة القائد... ممكن ندخل؟
@@ -19,8 +19,8 @@ m_nine1_leaves5,commander-egypt,"eager, rubbing his hands","The sea leaves. My f
 m_nine1_down2,machine-nine,as polite as ever,Ouch. This station is now closed for repairs.,آخ. نعتذر لكم. هذه المحطة مغلقة للإصلاح.
 m_nine1_eight0,machine-nine,as polite as ever,Eight masts are open. Have a pleasant day.,صوارينا الثمانية الأخرى في خدمتكم. طاب يومكم.
 m_nine1_tea0,commander-egypt,a tired friend,"Eight. Commander, about that kettle. Sugar?",تمانية؟! طب بخصوص الشاي يا سيادة القائد... كام معلقة سكر؟
-m_nine2_briefing0,commander-egypt,cannot believe it himself,The second mast stands in Tempest Fort. It wants money.,الصاري التاني في حصن الإعصار. وطالب إيه؟ فلوس!
-m_nine2_briefing1,commander-usa,dry,It has not been paid since 1961. It is very polite about it.,لم يدفع له أحد منذ 1961. وهو يذكّرنا بذلك... بكل أدب.
+m_nine2_briefing0,commander-egypt,cannot believe it himself,The second mast stands in Tempest Fort. It wants money.,الصاري التاني في حصن الإعصار. تخيّلوا... عايز فلوس!
+m_nine2_briefing1,commander-usa,dry,It has not been paid since 1961. It is very polite about it.,لم يدفع له أحد منذ 1961. وهو يذكّرنا بذلك بكل أدب.
 m_nine2_briefing2,commander-egypt,far too sure,"We pay, it opens the sea, we all go home. What can go wrong?",ندفع، يفتح البحر، ونروّح نتغدّى. إيه اللي ممكن يحصل يعني؟
 m_nine2_hello0,machine-nine,"polite, a little proud","Welcome to Toll Station Two. Exact change, please.",أهلًا بكم في محطة الرسوم الثانية. الرجاء تجهيز الفكّة.
 m_nine2_race0,commander-egypt,teasing,"Three bases, one bill. Loretta, I bet I pay more than you.",تلات قواعد وفاتورة واحدة! أراهنك يا لوريتا، أنا اللي هدفع أكتر!
@@ -31,24 +31,24 @@ m_nine2_paid20,commander-egypt,much too quick. It is not true,Long ago! I paid m
 m_nine2_pays2,machine-nine,"polite, adding it up",Thank you. That was the toll for one. You are three.,شكرًا لكم. كان هذا رسم شخص واحد. وأنتم ثلاثة.
 m_nine2_asks1,machine-nine,reads out a number,"With interest since 1961: 999,999. Next, please.","مع فوائد التأخير منذ 1961: 999,999. التالي من فضلكم."
 m_nine2_idea0,commander-egypt,"quiet, dangerous, happy","Commander, I have a better idea. It has tracks.",عندي فكرة أحسن يا سيادة القائد... فكرة بجنزير.
-m_nine2_storm2,commander-usa,"caught, hands over money","The wall is open in the west at low water. Here, my last money.",عند الجَزْر يُفتح السور من الغرب. وهذه... آخر نقودي. خذها.
+m_nine2_storm2,commander-usa,"caught, hands over money","The wall is open in the west at low water. Here, my last money.",عند الجَزْر يُفتح السور من الغرب. وهذه آخر نقودي... خذها.
 m_nine2_last-word0,machine-nine,"polite, for the last time",Your visit is over. Please leave the coast.,انتهى وقت الزيارة. تفضّلوا بمغادرة الساحل.
 m_nine2_ribbon0,commander-egypt,generous host,"The door is open, Commander. We kept the ribbon for you.",الباب مفتوح يا سيادة القائد... بس الشريط مستنيك إنتَ تقصّه.
 m_nine2_taken2,machine-nine,as polite as ever,This toll station is closed. Please use the next one.,أُغلق الشباك. تفضّلوا إلى الشباك التالي.
-m_nine2_who0,commander-usa,friendly trap,"So, Hatem. How much did you really pay?",والآن يا حاتم، بيني وبينك... كم دفعتَ حقًا؟
+m_nine2_who0,commander-usa,friendly trap,"So, Hatem. How much did you really pay?",والآن يا حاتم، بيني وبينك: كم دفعتَ حقًا؟
 m_nine2_nothing0,commander-egypt,small voice,Nothing. You?,ولا مليم... وإنتِ؟
 m_nine2_all0,commander-usa,"laughing, a little ashamed","Nothing. Commander, I think you paid for all of us.",ولا أنا. أيها القائد، يبدو أنك دفعت عنّا جميعًا.
-m_nine3_briefing0,commander-usa,"excited, like a child with a secret",The machine may rest. Somebody wrote it a letter in 1961.,من حقّ الآلة أن ترتاح! كتب لها أحدهم رسالة بذلك في 1961.
+m_nine3_briefing0,commander-usa,"excited, like a child with a secret",The machine may rest. Somebody wrote it a letter in 1961.,من حقّ الآلة أن ترتاح! كتب لها أحدهم رسالة بذلك عام 1961.
 m_nine3_briefing1,commander-egypt,not surprised at all,It never arrived. We found it in the post.,وماوصلتش، طبعًا! لقيناها لسه نايمة في البوسطة.
 m_nine3_briefing2,commander-usa,"caring, a little worried",Bring it over the ice to Sound Fortress. And please drive gently.,خذها عبر الجليد إلى قلعة المضيق. وبرفق... فهي في مثل سنّي.
 m_nine3_which0,commander-egypt,"cheerful, a little guilty",The letter is in one of these trucks. Do not ask me which.,الجواب في عربية من دول. أنهي واحدة؟ ماتسألنيش أنا!
 m_nine3_first0,commander-usa,"friendly, quick","There are mines in the ice. Engineers first, Commander!",في الجليد ألغام! المهندسون في المقدمة أيها القائد!
 m_nine3_road0,machine-nine,"polite, no feeling at all",This road is closed in winter. Please wait for summer.,هذا الطريق مغلق شتاءً. الرجاء الانتظار حتى الصيف.
-m_nine3_snow0,commander-egypt,"freezing, brave about it",We have storms like this at home. Ours are warmer.,إحنا كمان عندنا عواصف. بس بتاعتنا أدفى... أدفى بكتير.
+m_nine3_snow0,commander-egypt,"freezing, brave about it",We have storms like this at home. Ours are warmer.,إحنا كمان عندنا عواصف. بس بتاعتنا أدفى. أدفى بكتير.
 m_nine3_calm1,commander-usa,"surprised, then suspicious","It holds the sea still for us. Is that kind, or a trap?",إنها توقف البحر من أجلنا! لطفٌ هذا، أم فخّ؟
 m_nine3_hurry0,commander-usa,serious now,The ice breaks when the sea comes. Do not be on it!,البحر عائد، والجليد سينكسر! لا تبقَ فوقه!
 m_nine3_arrives1,machine-nine,for one moment nearly happy,Post! Nobody has written to me since 1961.,بريد! لي أنا؟ لم يكتب لي أحد منذ 1961.
-m_nine3_stamp0,machine-nine,the happiness is gone,One moment. This letter has no stamp.,لحظة من فضلكم. هذه الرسالة... بلا طابع.
+m_nine3_stamp0,machine-nine,the happiness is gone,One moment. This letter has no stamp.,لحظة من فضلكم. هذه الرسالة بلا طابع.
 m_nine3_refused2,machine-nine,"polite, final",Letters without a stamp are refused. Please leave the counter.,لا تُقبل الرسائل بلا طابع. تفضّلوا بإخلاء الشباك.
 m_nine3_stamps0,commander-egypt,suddenly shy,A stamp? I have stamps. Do not ask me why.,طابع؟ أنا... معايا طوابع. كتير. وماتسألنيش ليه.
 m_nine3_cracks0,commander-usa,looks for the good side of it,"There goes our road. Well, now nobody can follow us.",ضاع طريقنا. لا بأس، على الأقل لن يلحق بنا أحد.
@@ -57,7 +57,7 @@ m_nine3_sails9,commander-egypt,proud of the idea,The road is a sea now. So my sh
 m_nine3_drones0,commander-usa,"tired of mines, still friendly","Mines again, in the water. Let the drones fly ahead.",ألغام مرة أخرى، وهذه المرة في الماء! أرسل المسيّرات أمامك.
 m_nine3_sunk2,commander-egypt,"comforts, hides that he is worried","Do not cry, Commander. I have more stamps.",ماتعيّطش يا سيادة القائد. لسه معايا طوابع... يعني، كام واحد.
 m_nine3_docks2,machine-nine,"polite, very slow",A stamp with a camel. Please wait while it is checked.,طابع عليه جمل. الفحص جارٍ. تفضّلوا بالجلوس.
-m_nine3_card0,commander-usa,slowly understands,"Hatem, this stamp is on a postcard. The postcard is to me.",حاتم، هذا الطابع على بطاقة. والبطاقة... مكتوب عليها اسمي.
+m_nine3_card0,commander-usa,slowly understands,"Hatem, this stamp is on a postcard. The postcard is to me.",حاتم، هذا الطابع على بطاقة. والبطاقة مكتوب عليها اسمي.
 m_nine3_every0,commander-egypt,"too quick, looks at his shoes",You get one every year.,طب ما إنتِ بيوصلك مني كارت كل سنة!
 m_nine3_when0,commander-usa,"soft, she knows",When you win. This year you lost.,حين تفوز يا حاتم. وهذه السنة خسرت.
 m_nine3_other0,commander-egypt,"very honest, then embarrassed",Yes. This one says other things.,أيوه. ماهو... الكارت ده مكتوب فيه كلام تاني.
@@ -67,41 +67,41 @@ m_nine3_both0,machine-nine,back to business,"Both commanders, please. At the mai
 m_nine3_shirt0,commander-usa,"warm, laughing","Both of us. Hatem, put on a clean shirt.",نحن الاثنان إذن. حاتم... البس قميصًا نظيفًا.
 m_nine4_briefing0,commander-usa,"whispers, excited",The main station lies under the City of the Nine Arms.,المحطة الرئيسية! إنها هناك، تحت مدينة الأذرع التسع.
 m_nine4_briefing1,commander-egypt,"a plan of genius, he thinks",At night it is closed. So we go at night. Nobody waits for us.,بالليل بتبقى مقفولة. يبقى نروح بالليل! مين هيستنانا؟ ماحدش!
-m_nine4_briefing2,commander-usa,"dry, fond of him",You take the city. We wait until Hatem has found a shirt.,المدينة عليك أيها القائد. ونحن ننتظر... حاتم ما زال يبحث عن قميص.
+m_nine4_briefing2,commander-usa,"dry, fond of him",You take the city. We wait until Hatem has found a shirt.,المدينة عليك أيها القائد. ونحن ننتظر حتى يجد حاتم قميصًا.
 m_nine4_quiet0,commander-usa,whispers,"Soldiers into the boats, Commander. And quietly, please.",الجنود إلى القوارب أيها القائد. بهدوء، وكأننا لسنا هنا.
 m_nine4_loud0,commander-egypt,"shouts, then notices it","GOOD LUCK, COMMANDER!",بالتوفيييق يا سيادة القائد! آسف... هُسّ.
 m_nine4_closed0,machine-nine,"sleepy, polite",The station is closed. Please come back in the morning.,المحطة مغلقة. نستقبلكم في الصباح. تصبحون على خير.
 m_nine4_inside6,commander-usa,reads it from an old plan,"The door has two locks: two gates, one moment. I send you wings.",للباب قفلان: بوابتان في لحظة واحدة. سأرسل إليك مروحيات.
 m_nine4_sunrise0,commander-usa,looks at the sky,"It is morning soon, Commander. Both gates, quickly!",الصبح على الأبواب أيها القائد! البوابتان معًا، أسرع!
-m_nine4_hired2,machine-nine,"strict, then relieved",You are the night shift. You are 65 years late.,أنتم نوبة الليل. تأخرتم... خمسة وستين عامًا.
-m_nine4_yes0,commander-usa,quick whisper,"Say yes, Commander. Just say yes.",قل نعم أيها القائد. لا تسأل، قل نعم وحسب.
+m_nine4_hired2,machine-nine,"strict, then relieved",You are the night shift. You are 65 years late.,أنتم نوبة الليل. تأخرتم خمسة وستين عامًا.
+m_nine4_yes0,commander-usa,quick whisper,"Say yes, Commander. Just say yes.",قل نعم أيها القائد. نعم، ولا كلمة زيادة.
 m_nine4_duty1,machine-nine,hands over the keys,My guards are yours now. The day shift must not come in early.,حرّاسي الآن تحت إمرتكم. ونوبة النهار ممنوعة من الدخول قبل موعدها.
-m_nine4_pay0,commander-egypt,seriously interested,So we work for it now? What does it pay?,يعني إحنا اتعيّنّا عندها؟ طب... والمرتب كام؟
+m_nine4_pay0,commander-egypt,seriously interested,So we work for it now? What does it pay?,يعني إحنا اتعيّنّا عندها؟ طب والمرتب كام؟
 m_nine4_coffee0,machine-nine,correct to the cup,One coffee a year. You have 65.,فنجان قهوة كل سنة. لكم عندنا خمسة وستون فنجانًا.
 m_nine4_early0,commander-usa,"alarmed, a little impressed",The day shift! They come from the south. They look eager.,نوبة النهار! قادمون من الجنوب... ويبدو أنهم يحبّون عملهم!
 m_nine4_manager1,machine-nine,for the first time a little nervous,Oh. The day manager. Please look busy.,أوه. السيد مدير النهار. تظاهروا بالعمل من فضلكم.
 m_nine4_rockets1,commander-egypt,"impressed, helpful","That is a big manager. I send my best rockets, Commander.",ده مدير تقيل قوي! هبعتلك أحسن صواريخ عندي يا سيادة القائد.
 m_nine4_ends2,machine-nine,satisfied,Your shift is over. The door opens for both commanders.,انتهت نوبتكم. شكرًا لكم. يُفتح الباب للقائدين معًا.
-m_nine4_ship0,commander-usa,"a little tired of him, still smiling","That is us, in the submarine. Hatem named it.",هذه الغواصة نحن فيها. والاسم؟ لا تسأل، اختاره حاتم.
+m_nine4_ship0,commander-usa,"a little tired of him, still smiling","That is us, in the submarine. Hatem named it.",هذه الغواصة نحن فيها. أما الاسم... فاختاره حاتم.
 m_nine4_small0,commander-egypt,"squeezed in, speaks of the shirt or the boat","It is clean. It is also very small. Please hurry, Commander.",نضيف؟ نضيف. بس ضيّق قوي! بسرعة يا سيادة القائد، مش عارف أتنفّس!
 m_nine4_sunk2,commander-egypt,"out of breath, cheerful",We can swim. The shirt cannot. We take the next boat!,إحنا بنعرف نعوم. القميص لأ! هنلحق المركب اللي بعدها!
-m_nine4_enter2,machine-nine,checks a list,Two commanders. One shirt. Please come in.,قائدان... وقميص واحد. تفضّلا بالدخول.
+m_nine4_enter2,machine-nine,checks a list,Two commanders. One shirt. Please come in.,قائدان. وقميص واحد. تفضّلا بالدخول.
 m_nine4_after0,commander-usa,"polite, not brave","After you, Hatem.",تفضّل يا حاتم. أنا... بعدك.
 m_nine4_no0,commander-egypt,"even more polite, even less brave","No, no. After you.",لا لا، مايصحّش. إنتِ الأول.
 m_nine4_door0,machine-nine,patient until now,The door closes in ten seconds.,يُغلق الباب بعد عشر ثوانٍ... تسع.
 m_nine5_briefing0,machine-nine,"tired, honest",I want to rest. My four arms do not. They only believe commanders.,أريد أن أرتاح. لكن أذرعي الأربع ترفض. فهي لا تصدّق إلا القادة.
 m_nine5_briefing1,commander-usa,"calm, she has decided","So we go to each arm, and we say it aloud. Both of us.",إذن نذهب إلى كل ذراع، ونقولها بصوت مسموع. نحن الاثنان.
-m_nine5_briefing2,commander-egypt,as if it were a trip to the beach,"You drive, Commander. I bring sandwiches.",إنتَ عليك السواقة يا سيادة القائد... وأنا عليا السندوتشات!
+m_nine5_briefing2,commander-egypt,as if it were a trip to the beach,"You drive, Commander. I bring sandwiches.",إنتَ عليك السواقة يا سيادة القائد، وأنا عليا السندوتشات!
 m_nine5_hands0,machine-nine,like a parent,My arms are good workers. They are very bad listeners.,أذرعي ممتازة في العمل. أما سماع الكلام... فلا.
 m_nine5_army0,commander-usa,"relaxed, and that is new","Build an army first, Commander. Today we are only passengers.",ابنِ جيشًا أولًا أيها القائد. نحن اليوم مجرّد ركّاب.
-m_nine5_summer0,commander-egypt,"curious, mouth full",Nice islands. Who builds a machine in such a place?,إيه الجزر الحلوة دي! مين اللي ييجي هنا... ويبني آلة؟
+m_nine5_summer0,commander-egypt,"curious, mouth full",Nice islands. Who builds a machine in such a place?,إيه الجزر الحلوة دي! مين اللي ييجي هنا ويبني آلة؟
 m_nine5_you0,machine-nine,remembers it gladly,"You did. Both unions, in one summer. There was music.",أنتم. المعسكران معًا، في صيف واحد. وكانت هناك موسيقى.
 m_nine5_together0,commander-usa,"quiet, touched",Together? Nobody ever told us that.,معًا؟ لم... لم يخبرنا أحد بهذا.
 m_nine5_closing0,machine-nine,"very tired, truly sorry",I am so tired that I close the sea again. I am sorry.,أنا متعبة جدًا. سأغلق البحر من جديد... أعتذر لكم.
 m_nine5_car1,commander-egypt,"wet, cheerful, a little sad about lunch","We are fine! The sandwiches are not. Another car, please.",إحنا بخير! السندوتشات... البقية في حياتكم. عربية تانية لو سمحت!
 m_nine5_one3,commander-usa,formal and kind,"Arm one, your work is done. You may rest.",أيتها الذراع الأولى، انتهى عملك. يمكنكِ أن ترتاحي.
 m_nine5_one-says1,machine-nine,"passes it on, exactly",Arm one says: finally.,الذراع الأولى تقول: أخيرًا.
-m_nine5_two3,commander-egypt,formal for four words,"Arm two, you may rest. Also: what a view.",أيها الدراع التاني، ارتاح. وبيني وبينك... المنظر تحفة!
+m_nine5_two3,commander-egypt,formal for four words,"Arm two, you may rest. Also: what a view.",أيها الدراع التاني، ارتاح. وبيني وبينك، المنظر تحفة!
 m_nine5_two-says1,machine-nine,a little ashamed of the arm,Arm two is crying. It is only oil.,الذراع الثانية تبكي. لا، عفوًا... إنه زيت.
 m_nine5_cake0,machine-nine,the best memory it has,On the last day there was a cake. Both flags were on it.,في اليوم الأخير كانت هناك كعكة. وعليها العلمان معًا.
 m_nine5_ate0,commander-egypt,suspects somebody,And who ate our flag?,ومين بقى اللي أكل العلم بتاعنا؟
@@ -116,16 +116,16 @@ m_nine5_signed0,machine-nine,it has noticed him long ago,"Commander, you were th
 m_nine5_relieve0,commander-usa,"formal, her voice shakes a little","Station Nine, we relieve you.",أيتها المحطة التاسعة... نتسلّم النوبة منكِ.
 m_nine5_watch0,commander-egypt,"formal, for the first time without a joke",We have the sea now. All of us.,البحر في عهدتنا دلوقتي. إحنا كلنا.
 m_nine5_stand0,machine-nine,"slowly, like a breath",I am relieved.,سلّمتُ النوبة.
-m_nine5_thanks0,machine-nine,"very soft, the voice fades",Thank you. It was a long shift.,شكرًا لكم. كانت نوبة... طويلة.
+m_nine5_thanks0,machine-nine,"very soft, the voice fades",Thank you. It was a long shift.,شكرًا لكم. كانت نوبة طويلة.
 m_nine5_spring0,commander-egypt,clears his throat,"So. The Mount, next spring?",احم. طيب... الجبل، الربيع الجاي؟
-m_nine5_card0,commander-usa,"smiles, one can hear it",Bring the postcard yourself this time.,هذه المرة... أحضر البطاقة بنفسك.
+m_nine5_card0,commander-usa,"smiles, one can hear it",Bring the postcard yourself this time.,هذه المرة أحضر البطاقة بنفسك.
 m_ten1_briefing0,commander-russia,"slow and heavy, every word weighs a ton",A parcel from 1962. The salt lake kept it. Today the lake is dry.,طرد من عام 1962. حفظته البحيرة المالحة. اليوم... جفّت.
 m_ten1_briefing1,commander-germany,"correct, already a little offended",It is addressed to my family. I have the receipt.,إنه مرسل إلى عائلتي. معي الإيصال... ونسخة منه.
 m_ten1_briefing2,commander-russia,not impressed at all,"I also have a receipt. Open the crates, Commander.",وأنا معي إيصال. افتح الصناديق أيها القائد.
 m_ten1_hello0,commander-germany,"friendly and exact, like a neighbour at the fence",Good morning! My name is on the parcel. In block letters.,صباح الخير! اسمي مكتوب على الطرد. بخط واضح ومقروء.
 m_ten1_three0,commander-russia,very simple mathematics,Three crates. One is ours. We open all three.,ثلاثة صناديق. واحد لنا. نفتح الثلاثة.
 m_ten1_bolts0,commander-russia,"moved, and hides it badly",Bolts. My father ordered these. Now I can finish two tanks.,براغي. طلبها أبي... الآن أُكمل دبابتين.
-m_ten1_clocks0,commander-germany,truly frightened for the first time,Careful! Those are my father's cuckoo clocks. Four hundred of them!,حذارِ! هذه ساعات الوقواق... ساعات أبي! أربعمئة ساعة!
+m_ten1_clocks0,commander-germany,truly frightened for the first time,Careful! Those are my father's cuckoo clocks. Four hundred of them!,حذارِ! هذه ساعات الوقواق! ساعات أبي! أربعمئة ساعة!
 m_ten1_ring0,commander-russia,tired of clocks at once,They all ring. Now everybody knows where we are.,كلها ترنّ. الآن يعرف الجميع مكاننا.
 m_ten1_awake1,machine-ten,"wide awake, overjoyed, far too loud",Good morning! I am Station Ten! Is it still 1962?,صباح الخير! أنا المحطة العاشرة! هل ما زلنا في عام 1962؟
 m_ten1_no0,commander-russia,as short as it is written,No.,لا.
@@ -148,7 +148,7 @@ m_ten1_praise0,commander-russia,"quietly, to the player, a little unsure","One d
 m_ten1_page0,machine-ten,reads aloud and simply stops,"My handbook ends on page fifty, in the middle of a",كتيّبي ينتهي عند الصفحة الخمسين، في منتصف الـ...
 m_ten1_half0,commander-germany,"satisfied, order at last",Of course. The other half is in our safe.,بالطبع. فالنصف الآخر محفوظ في خزنتنا.
 m_ten1_what0,commander-russia,has a bad feeling,And what is in the other half?,وماذا في النصف الآخر؟
-m_ten1_brakes0,machine-ten,"cheerful, without a care","The brakes, I think!",الفرامل... على ما أظن!
+m_ten1_brakes0,machine-ten,"cheerful, without a care","The brakes, I think!",الفرامل، على ما أظن!
 m_ten2_briefing0,machine-ten,"convinced, beaming",The handbook has one hundred pages. I have fifty. That is nearly all!,الكتيّب مئة صفحة، وعندي خمسون! يعني كله تقريبًا!
 m_ten2_briefing1,commander-germany,proud of every single lock,The other fifty lie in Fork Fort. The safe has three locks.,والخمسون الأخرى في حصن المفترق. في خزنة لها ثلاثة أقفال.
 m_ten2_briefing2,commander-russia,simple mathematics again,"Three locks. Commander, take three tanks. And soldiers.",ثلاثة أقفال؟ خذ ثلاث دبابات أيها القائد... وجنودًا.
@@ -161,13 +161,13 @@ m_ten2_nicely0,machine-ten,sincere admiration,And how nicely they float!,وان�
 m_ten2_fair0,commander-germany,"polite, wipes his boots","You visit my safe, I visit your kitchen. That is only fair.",أنت تزور خزنتي، وأنا أزور مطبخك. هذا هو العدل.
 m_ten2_sorry0,machine-ten,"cheerful, like a gym teacher",This is a drill! The bullets are real. Page twelve wants it so.,هذا تدريب! الرصاص حقيقي، هكذا تقول الصفحة الثانية عشرة!
 m_ten2_evening0,commander-germany,"looks at his watch, still polite","It is late, and tomorrow is a working day. We finish this now.",تأخّر الوقت، وغدًا يوم عمل. فلننهِ الأمر من فضلكم.
-m_ten2_locks0,commander-russia,stands before them with his hands behind his back,The fort is open. I do not touch German locks.,الحصن مفتوح. أقفال هينينج... لا ألمسها.
+m_ten2_locks0,commander-russia,stands before them with his hands behind his back,The fort is open. I do not touch German locks.,الحصن مفتوح. أقفال هينينج لا ألمسها.
 m_ten2_opened1,commander-germany,"hurt, but impressed",All three locks? In one afternoon?,الأقفال الثلاثة كلها؟ في عصر يوم واحد؟
 m_ten2_copy1,commander-russia,deep respect,It burns. In the safe lies a copy. Henning always has a copy.,احترق الكتيّب. في الخزنة نسخة. هينينج عنده نسخة... دائمًا.
-m_ten2_read1,machine-ten,"chatty, no idea","Wonderful! A nice man has just asked for my half, too.",رائع! وقبل قليل جاء رجل لطيف، وطلب نصفي أنا أيضًا!
+m_ten2_read1,machine-ten,"chatty, no idea","Wonderful! A nice man has just asked for my half, too.",رائع! وقبل قليل جاء رجل لطيف، وطلب النصف الذي عندي أيضًا!
 m_ten2_told0,commander-russia,very slowly,And what did you tell him?,وماذا قلتِ له؟
 m_ten2_gave0,machine-ten,glows,I gave it to him! Did I do well?,أعطيته إياه! هل أحسنت؟
-m_ten2_please0,commander-germany,"honestly touched, and already running",I only said please. A very well brought up machine.,لم أقل سوى: من فضلكِ. آلة... حسنة التربية جدًا.
+m_ten2_please0,commander-germany,"honestly touched, and already running",I only said please. A very well brought up machine.,لم أقل سوى: من فضلكِ. آلة حسنة التربية جدًا.
 m_ten2_wait-ferry0,commander-germany,calm trust in timetables,My courier waits for the ferry. The ferry is never late.,مراسلي ينتظر العبّارة. والعبّارة لا تتأخر أبدًا.
 m_ten2_caught2,machine-ten,cannot wait,Both halves! Now I know everything! I read page fifty-one!,النصفان معًا! سأعرف كل شيء! الصفحة الحادية والخمسون تقول...
 m_ten2_german0,machine-ten,"turns the page round, and round again",Oh. This half is in German.,أوه... هذا النصف بالألمانية.
@@ -180,16 +180,16 @@ m_ten3_briefing1,commander-russia,as if he spoke of the dentist,We read the othe
 m_ten3_briefing2,machine-ten,has put on a clean cover for it,Trial day! Today I do exactly what you say!,يوم التجربة! اليوم أفعل ما تقولونه بالضبط!
 m_ten3_page0,commander-germany,"reads aloud, with pleasure","Page fifty-one: the sea obeys the lever. Stand beside it, and it moves.",الصفحة الحادية والخمسون: البحر يطيع الذراع. قف بجانبها، فيتحرّك.
 m_ten3_stops0,commander-germany,lifts one finger,"Go away from it, and the sea stops.",وابتعد عنها، فيتوقف. واضح ومحدّد!
-m_ten3_strangers0,machine-ten,"a little ashamed, but it stands there",Page three: no strangers at the lever! You are strangers. Sorry!,الصفحة الثالثة: ممنوع الغرباء عند الذراع! وأنتم... غرباء. آسفة!
+m_ten3_strangers0,machine-ten,"a little ashamed, but it stands there",Page three: no strangers at the lever! You are strangers. Sorry!,الصفحة الثالثة: ممنوع الغرباء عند الذراع! وأنتم غرباء. آسفة!
 m_ten3_moves1,commander-germany,his finest hour,It moves! Exactly as described!,إنه يتحرّك! كما هو مكتوب تمامًا!
 m_ten3_come1,commander-russia,"makes no comment on it, one hears that","Stay there, Commander. He needs water. He comes by ship.",ابقَ هناك أيها القائد. هو يحتاج إلى ماء. سيأتي... بسفينة.
 m_ten3_rest0,machine-ten,sings it nearly,I do exactly what you say! Is that not nice?,أفعل ما تقولونه بالضبط! أليس هذا جميلًا؟
 m_ten3_high3,commander-germany,"in uniform, with the book under his arm","One does not come to a reading on foot. Escort, please!",لا يذهب المرء إلى أمسية قراءة سيرًا. رافقوني من فضلكم!
 m_ten3_leave0,commander-germany,counts the centimetres under his keel,"Leave the lever now, please! Or my ship lies dry.",اتركوا الذراع الآن من فضلكم! سفينتي ستجنح!
-m_ten3_second1,commander-germany,"dripping, with dignity",I have a second ship. One always has a second ship.,لديّ سفينة ثانية. المرء يحتاط دائمًا... بسفينة ثانية.
+m_ten3_second1,commander-germany,"dripping, with dignity",I have a second ship. One always has a second ship.,لديّ سفينة ثانية. المرء يحتاط دائمًا بسفينة ثانية.
 m_ten3_moored1,machine-ten,ticks something off,Reader two is here! Now reader one!,القارئ الثاني وصل! والآن القارئ الأول!
 m_ten3_ground1,commander-russia,as if everybody knew that,"I come by tank. A tank needs ground, Commander.",أنا آتي بدبابة. والدبابة تحتاج إلى أرض.
-m_ten3_low3,commander-germany,from a very sloping bridge,Excuse me. My ship lies on its side.,عفوًا... سفينتي مستلقية على جنبها.
+m_ten3_low3,commander-germany,from a very sloping bridge,Excuse me. My ship lies on its side.,عفوًا. سفينتي مستلقية على جنبها.
 m_ten3_yes1,commander-russia,the happiest word he has ever said,Yes.,نعم.
 m_ten3_older1,commander-russia,climbs into the next one,That was an old tank. I have older ones.,كانت دبابة قديمة. عندي أقدم.
 m_ten3_both1,commander-germany,"reads, and moves aside","Page fifty-two. Dear colleague, welcome. Now you.",الصفحة الثانية والخمسون: زميلنا العزيز، أهلًا بك. دورك يا جليب.
@@ -236,54 +236,54 @@ m_ten4_longer0,commander-russia,sweats more than in any battle,"This is not easy
 m_ten4_nearly0,commander-germany,"between two explosions, patient","You are nearly there, Gleb. It begins with an S.",اقتربتَ يا جليب! الكلمة تبدأ بحرف الألف.
 m_ten4_sorry2,commander-russia,"three short sentences, the hardest of his life",I am sorry. Come back. Please.,آسف. ارجعي... من فضلكِ.
 m_ten4_book0,machine-ten,looks it up twice,Sorry? That is not in the handbook.,آسف؟ هذه الكلمة ليست في الكتيّب.
-m_ten4_write0,commander-germany,already has his pencil out,Then we write it in. Page one hundred and one.,إذن نضيفها بخط اليد. الصفحة المئة وواحد.
+m_ten4_write0,commander-germany,already has his pencil out,Then we write it in. Page one hundred and one.,إذن نضيفها بخط اليد. الصفحة مئة وواحد.
 m_ten4_sea1,machine-ten,the sun comes up,Then I come back! And I start the sea!,إذن سأرجع! وأشغّل البحر! الآن!
 m_ten4_slowly0,commander-russia,and one hears that he smiles,Slowly.,ببطء.
 m_ten4_slowly20,machine-ten,at full speed,SLOWLY!,ببطء ببطء ببطء!
 m_ten5_briefing0,commander-usa,in the best of moods,"Spring at the Mount. Both unions are here, and the kettle is on.",الربيع عند الجبل. المعسكران معًا، والشاي على النار... للجميع.
 m_ten5_briefing1,commander-russia,"like a father at the school gate, who would never admit it",Today Station Ten runs the sea alone. It is the first shift.,اليوم أول نوبة للمحطة العاشرة. البحر... عليها وحدها.
-m_ten5_briefing2,machine-ten,very nervous,I am not nervous! What is nervous?,أنا لست متوترة! ما معنى... متوترة؟
-m_ten5_sandwiches0,commander-egypt,waves with both arms,"Good morning, Commander! I brought sandwiches. And two tanks!",صباح الفل يا سيادة القائد! جبت سندوتشات... ودبابتين على الماشي!
+m_ten5_briefing2,machine-ten,very nervous,I am not nervous! What is nervous?,أنا لست متوترة! ما معنى متوترة؟
+m_ten5_sandwiches0,commander-egypt,waves with both arms,"Good morning, Commander! I brought sandwiches. And two tanks!",صباح الفل يا سيادة القائد! جبت سندوتشات، ودبابتين على الماشي!
 m_ten5_used0,commander-usa,"fondly, she has","That is Hatem, Commander. One gets used to him.",هذا حاتم أيها القائد. ستعتاد عليه. كلنا اعتدنا.
 m_ten5_there2,machine-ten,"stage fright, a thin small voice",Everybody looks at me. How does the sea go? I have forgotten it!,كلهم ينظرون إليّ... كيف يعمل البحر؟ نسيت! نسيت!
 m_ten5_nerves1,commander-germany,"calm, he has read everything about it","Only nerves. There is a lever in the square. Help it, Commander.",مجرّد توتر. في الساحة ذراع. ساعدها أيها القائد.
-m_ten5_department0,machine-nine,"half asleep, apologises for its colleagues",Every first shift has an inspection. I am sorry. My old department.,لكل أول نوبة تفتيش. نعتذر... إنه قسمي القديم.
+m_ten5_department0,machine-nine,"half asleep, apologises for its colleagues",Every first shift has an inspection. I am sorry. My old department.,لكل أول نوبة تفتيش. نعتذر. إنه قسمي القديم.
 m_ten5_not-always0,commander-russia,"looks at the lever, then at the sea",They come over the sand. Good. Sand is not always sand.,يأتون فوق الرمل. جيد. الرمل... ليس رملًا دائمًا.
 m_ten5_colleague0,commander-egypt,claps,"Ah, the sea! My favourite colleague! Now they need boats!",البحر جه! أحسن زميل اشتغلت معاه! دلوقتي بقى يدوّروا على مراكب!
 m_ten5_high1,commander-usa,"dry, already loading",High water! Now they come with boats. They have a form for everything.,ارتفع البحر! الآن يأتون بالقوارب. وفي كل قارب استمارة.
 m_ten5_beginning0,machine-ten,carefully hopeful,I remember the beginning! First water. And then more water?,تذكرت البداية! أولًا ماء... ثم ماء أكثر؟
 m_ten5_nearly-all0,commander-germany,as if he held a bicycle by the saddle,That is nearly all of it. Breathe slowly.,هذا هو الدرس كله تقريبًا. تنفّسي ببطء.
 m_ten5_low1,machine-nine,"respectful, a little afraid of him",The Inspector comes himself. Please offer him a chair.,السيد المفتش قادم بنفسه. الرجاء تقديم كرسي.
-m_ten5_chair0,commander-germany,"looks up, and further up",I do not have a chair of that size.,ليس لديّ كرسي... بهذا المقاس.
+m_ten5_chair0,commander-germany,"looks up, and further up",I do not have a chair of that size.,ليس لديّ كرسي بهذا المقاس.
 m_ten5_alone1,machine-ten,"suddenly sure, and it is true",Let go of the lever! I know it again! I can do it alone!,اتركوا الذراع! تذكرت كل شيء! أستطيع وحدي!
 m_ten5_let1,commander-russia,"quiet, he means more than the lever","Let it go, Commander.",اتركها... أيها القائد.
-m_ten5_watch2,commander-germany,shuts his watch very slowly,High water. To the second.,ارتفع البحر. في موعده... بالثانية.
+m_ten5_watch2,commander-germany,shuts his watch very slowly,High water. To the second.,ارتفع البحر. في موعده، بالثانية.
 m_ten5_asks-not0,commander-usa,whispers,Listen. It does not ask.,اسمعوا... إنها لا تسأل.
 m_ten5_well0,commander-russia,"it takes him a moment, then it is quite easy",Station Ten. Well done.,المحطة العاشرة... أحسنتِ.
 m_ten5_first0,commander-germany,"offended, and happy",I wanted to say that first.,كنت أريد أن أقولها أنا أولًا!
 m_ten5_eye0,commander-egypt,is crying himself,"Well done, little one! Loretta, are you crying?",أحسنتِ يا صغيّرة! لوريتا... إنتِ بتعيّطي؟
 m_ten5_sea-water0,commander-usa,nobody believes her,"Sea water. Well done, Station Ten.",هذا ماء البحر. أحسنتِ أيتها المحطة العاشرة.
-m_ten5_passed0,machine-nine,"warm, already half gone","Passed. Well done, colleague. And the light, please. I sleep.",ناجحة. أحسنتِ يا زميلتي. والآن أطفئي النور... أنا نائمة.
-m_ten5_page0,machine-ten,quite still,There is no page for this. I think I am happy.,لا توجد صفحة لهذا... أظن أنني سعيدة.
+m_ten5_passed0,machine-nine,"warm, already half gone","Passed. Well done, colleague. And the light, please. I sleep.",ناجحة. أحسنتِ يا زميلتي. والآن أطفئي النور من فضلك... أنا نائمة.
+m_ten5_page0,machine-ten,quite still,There is no page for this. I think I am happy.,لا توجد صفحة لهذا. أظن أنني سعيدة.
 m_ten5_write0,commander-russia,and one hears that the scarf is wet,Then we write one.,إذن... نكتب واحدة.
-m_xi1_briefing0,commander-egypt,"leans over the chart, delighted",I know every lighthouse on this coast. That one is not on my map.,أنا حافظ كل فنار على الساحل ده. ده بقى... مش عندي في الخريطة!
+m_xi1_briefing0,commander-egypt,"leans over the chart, delighted",I know every lighthouse on this coast. That one is not on my map.,أنا حافظ كل فنار على الساحل ده. بس ده مش على خريطتي!
 m_xi1_briefing1,commander-north-korea,"level, as if it were a tap",It shines into our night. We will switch it off.,إنه يضيء في ليلنا. سنطفئه.
 m_xi1_briefing2,commander-egypt,shocked to the heart,"Switch off a lighthouse? Commander, take the boats!",تطفّي فنار؟ ده اسمه كلام؟ على المراكب يا سيادة القائد!
 m_xi1_go0,commander-egypt,"cheerful, rubs his hands","Steer for the light, Commander. For once it is easy.",امشي على النور يا سيادة القائد. سهلة المرة دي!
-m_xi1_dark0,commander-north-korea,"dry, not unfriendly",Egypt. You are loud. The sea at four in the morning is quiet.,مصر. صوتكم مرتفع. البحر في الرابعة فجرًا... هادئ.
+m_xi1_dark0,commander-north-korea,"dry, not unfriendly",Egypt. You are loud. The sea at four in the morning is quiet.,مصر. صوتكم مرتفع. البحر في الرابعة فجرًا هادئ.
 m_xi1_there1,commander-egypt,hat in his hand,What a beauty! Who forgets a whole lighthouse?,إيه الجمال ده! حد ينسى فنار بحاله؟
 m_xi1_off2,commander-north-korea,"polite, and the torpedoes are ready","Step aside, please. We only want the switch.",تنحّوا من فضلكم. نريد مفتاح النور. فقط.
 m_xi1_second-fleet2,commander-egypt,cannot help it,I am sending more boats. Mostly to look at it.,باعتلك مراكب كمان. تساعد، و... تتفرّج عليه.
 m_xi1_legs0,commander-egypt,"very quietly, for the first time in his life",Commander. It has legs.,يا سيادة القائد... الفنار له رجلين.
-m_xi1_report0,commander-north-korea,"turns a page, and turns it back",It has legs. That was not in the report.,له أرجل. هذا... لم يرد في التقرير.
+m_xi1_report0,commander-north-korea,"turns a page, and turns it back",It has legs. That was not in the report.,له أرجل. هذا لم يرد في التقرير.
 m_xi1_sibling0,machine-ten,"bursting with pride, looks up very far",That is Station Eleven! It is younger than me! Now I am the big one!,هذه المحطة الحادية عشرة! أختي الصغيرة! أنا الكبيرة الآن!
 m_xi1_blinks0,machine-eleven,"only light, no voice: a slow, kind blinking",•••• ––– –– •,
-m_xi1_means0,machine-ten,a very sure interpreter,It says good evening. Or fire. It is one of the two.,تقول: مساء الخير! أو: حريق! واحدة من الاثنتين.
+m_xi1_means0,machine-ten,a very sure interpreter,It says good evening. Or fire. It is one of the two.,تقول: مساء الخير! أو: حريق! إما هذه وإما تلك.
 m_xi1_tidy0,commander-north-korea,has thought about it,A light that walks shines everywhere. That is worse.,ضوء يمشي، يضيء كل مكان. هذا أسوأ.
 m_xi1_stops1,machine-eleven,"the same blinking, this time like a question",•••• ––– –– •,
-m_xi1_asks0,machine-ten,"whispers, sorry for it",It asks the islands something. They all say no.,إنها تسأل الجزر سؤالًا... وكلها تقول: لا.
+m_xi1_asks0,machine-ten,"whispers, sorry for it",It asks the islands something. They all say no.,إنها تسأل الجزر سؤالًا، وكلها تقول: لا.
 m_xi1_gone2,commander-egypt,waves after it,And where does it want to go?,طب وهو رايح على فين كده؟
-m_xi1_empty0,machine-ten,"reads it from a card, and grows quieter",Nobody knows! Its address line is empty since 1962. So it looks for it.,لا أحد يعرف! خانة العنوان فارغة منذ 1962... لذلك تبحث عنه.
+m_xi1_empty0,machine-ten,"reads it from a card, and grows quieter",Nobody knows! Its address line is empty since 1962. So it looks for it.,لا أحد يعرف! خانة العنوان فارغة منذ 1962. لذلك تبحث عنه.
 m_xi1_alone0,commander-north-korea,looks after it longer than she wanted to,Since 1962. That is a long walk.,منذ 1962. مشوار... طويل.
 m_xi1_room0,commander-egypt,"an idea, and it is a big one",Commander. I know a harbour with room for a lighthouse.,يا سيادة القائد... أنا أعرف مينا، وفيها مكان لفنار.
 m_xi2_briefing0,machine-ten,finds that completely reasonable,Eleven sits in the volcano now. It glows there. It thinks that is a friend!,الحادية عشرة تجلس في البركان! إنه يضيء مثلها، فتظنه صديقها!
@@ -297,28 +297,28 @@ m_xi2_cold6,commander-north-korea,"says it as a report, and means it as a questi
 m_xi2_come-in0,commander-egypt,has forgotten the war at once,"You sit inside? Good heavens! Come out, I have tea!",إنتِ قاعدة جوّه؟! يا خبر! اطلعي، عندي شاي!
 m_xi2_post0,machine-ten,"reads happily, and then hears himself",Post for both giants! The Returns Office fetches everything without an address.,بريد للعملاقين! مكتب المرتجعات يأخذ كل ما ليس له عنوان. أوه.
 m_xi2_wheel1,commander-north-korea,it costs her something,"They want my stove? Take the wheel, Commander. My hands are cold.",يريدون مدفأتي؟ تولَّ القيادة أيها القائد. يداي باردتان.
-m_xi2_form0,machine-ten,holds it up,They are very polite. There is a form for being taken away!,إنهم مهذبون جدًا! حتى الخطف عندهم... باستمارة!
+m_xi2_form0,machine-ten,holds it up,They are very polite. There is a form for being taken away!,إنهم مهذبون جدًا! حتى الخطف عندهم باستمارة!
 m_xi2_counter1,commander-egypt,impressed by the service,That is no van. That is the whole counter!,دي مش عربية... ده الشباك بحاله جاي لحد عندنا!
-m_xi2_warm2,commander-north-korea,it is a thank-you,The stove is warm again. This is not a thank-you. It is a notification.,عادت المدفأة ساخنة. هذا ليس شكرًا... هذا إخطار.
+m_xi2_warm2,commander-north-korea,it is a thank-you,The stove is warm again. This is not a thank-you. It is a notification.,عادت المدفأة ساخنة. هذا ليس شكرًا. هذا إخطار.
 m_xi2_blinks0,machine-eleven,"at the stove, a little shy",•••• ––– –– •,
 m_xi2_means0,machine-ten,"looks at the stove, checks again",It says: how nice and warm. Or: fire. This time it could be fire.,تقول: ما أدفأ المكان! أو: حريق! هذه المرة... ربما حريق.
-m_xi2_sees0,commander-north-korea,"has noticed, and will not say what it does to her",It has looked at nobody but my stove. For ten minutes.,إنها لا تنظر إلا إلى مدفأتي... منذ عشر دقائق.
-m_xi3_briefing0,commander-egypt,has a very large map and one small lamp,To my harbour it is far. And Eleven only walks where a lamp burns.,المينا بتاعتي بعيدة... والفنار مابيمشيش غير على نور فانوس.
+m_xi2_sees0,commander-north-korea,"has noticed, and will not say what it does to her",It has looked at nobody but my stove. For ten minutes.,إنها لا تنظر إلا إلى مدفأتي. منذ عشر دقائق.
+m_xi3_briefing0,commander-egypt,has a very large map and one small lamp,To my harbour it is far. And Eleven only walks where a lamp burns.,المينا بتاعتي بعيدة. والفنار مابيمشيش غير على نور فانوس.
 m_xi3_briefing1,machine-ten,has never been up this late,"Lamp by lamp, through the snow! And I hold the sea still for you!",فانوسًا بعد فانوس، وسط الثلج! وأنا أوقف لكم البحر!
 m_xi3_briefing2,commander-north-korea,says it to the window,I know this coast at night. Nobody has asked me.,أعرف هذا الساحل ليلًا. لم يسألني أحد.
-m_xi3_stand0,machine-ten,explains it like a card trick,"Stand at the lamp, and it burns. Eleven comes when it burns!",قفوا عند الفانوس، فيضيء! وعندما يضيء... تأتي الحادية عشرة!
+m_xi3_stand0,machine-ten,explains it like a card trick,"Stand at the lamp, and it burns. Eleven comes when it burns!",قفوا عند الفانوس، فيضيء! وعندما يضيء، تأتي الحادية عشرة!
 m_xi3_again0,commander-egypt,"honestly moved, and loading",The Returns Office. At this hour! Such diligence.,مكتب المرتجعات؟ في الساعة دي؟ يا سلام على الاجتهاد!
 m_xi3_at-a2,machine-eleven,pleased about the lamp,•••• ––– –– •,
 m_xi3_good0,machine-ten,"getting better at this, it thinks",It says: a very nice lamp. Or fire.,تقول: فانوس لطيف جدًا! أو: حريق!
 m_xi3_turns4,machine-ten,"outraged, that is against the rules",It turns round! Somebody else has a lamp!,إنها تستدير! أحد غيرنا عنده فانوس!
-m_xi3_who0,commander-egypt,the irony does not escape him,A wrong light! Now I know how that feels.,نور غلط! دلوقتي بس عرفت... الإحساس ده وحش قد إيه.
-m_xi3_reads4,commander-north-korea,"steps out of the dark, snow on her cap",Leave my lamp alone. It is correct. Yours is wrong.,اتركوا فانوسي. إنه الصحيح... فانوسكم هو الخطأ.
-m_xi3_counted1,commander-north-korea,"sees in the dark, it is her hobby",Behind your lamp waits the Returns Office. I have counted them. Twice.,خلف فانوسكم ينتظر مكتب المرتجعات. عددتهم... مرتين.
+m_xi3_who0,commander-egypt,the irony does not escape him,A wrong light! Now I know how that feels.,نور غلط! دلوقتي بس عرفت الإحساس ده.
+m_xi3_reads4,commander-north-korea,"steps out of the dark, snow on her cap",Leave my lamp alone. It is correct. Yours is wrong.,اتركوا فانوسي. إنه الصحيح. فانوسكم هو الخطأ.
+m_xi3_counted1,commander-north-korea,"sees in the dark, it is her hobby",Behind your lamp waits the Returns Office. I have counted them. Twice.,خلف فانوسكم ينتظر مكتب المرتجعات. عددتهم. مرتين.
 m_xi3_south1,commander-egypt,"wants to hug her, she is quicker",Ryu! You saved a light!,ريو! إنتِ... إنتِ أنقذتِ نور!
 m_xi3_error0,commander-north-korea,very quickly,Do not tell anybody.,لا تخبر أحدًا.
 m_xi3_at-z4,commander-north-korea,knows the minute,"Hold here. The sea comes, and then nobody walks behind you.",اثبتوا هنا. البحر قادم، وبعده لن يتبعكم أحد.
 m_xi3_safe2,commander-egypt,"soft, he does not tease this time","Just in time! Ryu, you wanted Eleven out. Now you light it lamps?",جه في وقته! ريو... مش كنتِ عايزة تطفّيه؟ دلوقتي بتنوّري له فوانيس؟
-m_xi3_dark0,commander-north-korea,"looks up at the light, and does not look away",I like the dark. It does not have to be so large.,أحب الظلام. لكن ليس ضروريًا أن يكون... كبيرًا هكذا.
+m_xi3_dark0,commander-north-korea,"looks up at the light, and does not look away",I like the dark. It does not have to be so large.,أحب الظلام. لكن ليس ضروريًا أن يكون كبيرًا هكذا.
 m_xi4_briefing0,machine-ten,"has read something, and is not lying this time",Eleven came in a box! The label says what it is for!,جاءت الحادية عشرة في صندوق! وعليه ملصق يقول لماذا صُنعت!
 m_xi4_briefing1,commander-north-korea,professional respect,The box is at the Returns Office. The guns there see everything.,الصندوق في مكتب المرتجعات. والمدافع هناك ترى كل شيء.
 m_xi4_briefing2,commander-egypt,"ties a scarf round his head, delighted",In a sandstorm nobody sees anything. Me neither. We go!,في العاصفة الرملية ماحدش بيشوف حاجة. ولا أنا! يلا بينا!
@@ -337,21 +337,21 @@ m_xi4_asked0,commander-north-korea,"deadpan, and it is true",You looked so happy
 m_xi4_joke0,commander-egypt,wants everybody to know,That was a joke! Ryu made a joke!,دي نكتة! يا ناس، ريو قالت نكتة!
 m_xi4_approved0,commander-north-korea,not a muscle moves,It was approved.,تمت الموافقة.
 m_xi4_ours-too0,commander-north-korea,appreciates the symmetry,A storm. Now our guns are blind too. That is only fair.,عاصفة. الآن مدافعنا نحن عمياء. هذا عدل.
-m_xi4_copy1,machine-ten,blows on it,The box fell off! Only a corner is bent!,وقع الصندوق! لا بأس... انثنت زاوية واحدة فقط!
+m_xi4_copy1,machine-ten,blows on it,The box fell off! Only a corner is bent!,وقع الصندوق! لا بأس، انثنت زاوية واحدة فقط!
 m_xi4_home-again2,commander-egypt,"quietly, he can do that too",So it was meant for you. The whole time.,يعني كان معمول علشانِك إنتِ... من الأول.
 m_xi4_out-tonight0,commander-north-korea,"looks at the clock, then at the sea",My boats are out tonight. As always.,قواربي في البحر الليلة... كالعادة.
 m_xi4_then0,commander-egypt,is already running,Then tonight somebody leaves a light on.,يبقى الليلة دي... حد هيسيب النور منوّر.
 m_xi5_briefing0,commander-egypt,"whispers, so as not to frighten it","Eleven stands in my harbour. Three hours, and it has not walked away!",هُسّ... الفنار واقف في المينا بتاعتي! تلات ساعات، ولسه مامشيش!
-m_xi5_briefing1,commander-north-korea,worries,Nine of my boats are at sea. It is dark. I do not worry.,تسعة من قواربي في البحر. الظلام شديد. أنا... لست قلقة.
-m_xi5_briefing2,machine-ten,holds the letter far away from itself,The Returns Office has written again! In capital letters!,كتب مكتب المرتجعات مرة أخرى! بخط كبير... وغاضب!
+m_xi5_briefing1,commander-north-korea,worries,Nine of my boats are at sea. It is dark. I do not worry.,تسعة من قواربي في البحر. المكان مظلم. أنا... لست قلقة.
+m_xi5_briefing2,machine-ten,holds the letter far away from itself,The Returns Office has written again! In capital letters!,كتب مكتب المرتجعات مرة أخرى! بخط كبير وغاضب!
 m_xi5_paint0,commander-egypt,"proud, and in a hurry","The greatest lighthouse in the world stood here once. Now build, Commander!",أعظم فنار في الدنيا كان واقف هنا زمان! ابني بقى يا سيادة القائد!
-m_xi5_first3,commander-north-korea,"over the radio, very quietly",There they are. Nobody has ever left a light on for them.,ها هي قواربي. لم يترك لها أحد ضوءًا... من قبل.
+m_xi5_first3,commander-north-korea,"over the radio, very quietly",There they are. Nobody has ever left a light on for them.,ها هي قواربي. لم يترك لها أحد ضوءًا من قبل.
 m_xi5_out-goes3,machine-ten,in the middle of the cheering it goes dark,Eight! Eight are home! And... oh.,ثمانية! عاد ثمانية! و... أوه.
 m_xi5_bulb0,commander-egypt,"desperate, pats all his pockets for matches",The fire in its lamp is out! It is from 1962!,الفانوس بتاعه انطفا! النار دي والعة من سنة 1962!
 m_xi5_one0,commander-north-korea,"calm, because there is no time to be anything else","One boat is still outside. I have fire, Commander. I have a stove.",بقي قارب في البحر. عندي نار أيها القائد... عندي مدفأة.
 m_xi5_lit4,machine-ten,"they have no hands, it does not care",It burns! The stove has lit the lamp! They are holding hands!,اشتعل! المدفأة أشعلت الفانوس! إنهما يدًا بيد!
 m_xi5_office-comes3,machine-ten,"reads the last line of the letter, and looks up",The Head Office is coming! In person!,الإدارة العامة قادمة... بنفسها!
-m_xi5_yours1,commander-egypt,"says no more, it is very hard","You have two giants, Commander. I say no more.",معاك عملاقين يا سيادة القائد. وأنا... مش هقول أكتر من كده.
+m_xi5_yours1,commander-egypt,"says no more, it is very hard","You have two giants, Commander. I say no more.",معاك عملاقين يا سيادة القائد. ومش هقول أكتر من كده.
 m_xi5_falls5,commander-egypt,suddenly very quiet,Where is the last boat?,آخر مركب... فين؟
 m_xi5_hers0,machine-ten,has only now understood it,It is hers. She always sails last.,إنه قاربها هي... دائمًا آخر من يعود.
 m_xi5_nobody0,commander-egypt,stands in front of it himself,Nobody touches the switch. Nobody!,ماحدش يلمس مفتاح النور. ماحدش!
@@ -373,7 +373,7 @@ m_wood_briefing0,commander-ukraine,"whispers, enjoys it",Six trucks come through
 m_lift_briefing0,commander-pakistan,a small smile at the last word,"Eight guns, and my vultures have no bombs. But they can carry.",ثمانية مدافع، ونسوري بلا قنابل. لكنها تجيد حمل الأثقال.
 m_airships_briefing0,commander-russia,proud,"Three airships, nine flak guns. My airships are never in a hurry.",ثلاثة مناطيد، وتسعة مدافع مضادة للطائرات. ومناطيدي لا تستعجل أبدًا.
 m_ice_briefing0,commander-russia,warm,My tanks are on a rock. Ships are coming. At least it is snowing.,دباباتي على صخرة، والسفن قادمة. الخبر الجيد: الثلج يتساقط.
-m_soldiers_briefing0,commander-france,dry,"It is as tall as the lighthouse, and it burns. We are twelve.",طوله كالمنارة، ويشتعل مثلها. ونحن اثنا عشر.
+m_soldiers_briefing0,commander-france,dry,"It is as tall as the lighthouse, and it burns. We are twelve.",بطول المنارة، ويشتعل. ونحن اثنا عشر.
 m_quiet_briefing0,commander-germany,whispers,"Take the harbour before sunrise. And please, the neighbours are asleep.",استولِ على الميناء قبل الشروق. وبهدوء من فضلك، الجيران نائمون.
 m_wall_briefing0,commander-north-korea,very soft,Four guns look over the wall. Nobody there ever looks down.,أربعة مدافع فوق السور. ولا أحد هناك ينظر تحت قدميه.
 m_twenty_briefing0,commander-pakistan,calm,"Twenty of them, one road. Count again, please. Still one road.",هم عشرون، والطريق واحد. عُدّ مرة أخرى من فضلك. ما زال الطريق واحدًا.
