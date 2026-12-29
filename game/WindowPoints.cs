@@ -15,10 +15,13 @@ public static class WindowPoints
 
     /// <summary>Every point of the screen is drawn.</summary>
     public static bool All => ProjectSettings.GetSetting(Allowed, true).AsBool();
-    private static bool OnMac => OS.GetName() == "macOS";
+    // Development only, for tools/begin-again.sh: TIDEBREAK_SCREEN=6720x3780 is a Mac with this screen.
+    private static readonly Vector2I? MadeUp = OS.GetEnvironment("TIDEBREAK_SCREEN").Split('x') is [var wide, var high] ? new Vector2I(wide.ToInt(), high.ToInt()) : null;
+    private static bool OnMac => OS.GetName() == "macOS" || MadeUp != null;
+    private static float Scale => MadeUp != null ? All ? 2 : 1 : DisplayServer.ScreenGetMaxScale();
 
     /// <summary>This screen has so many points that it matters. The settings show the switch only then.</summary>
-    public static bool Matters => Keys.IsMac && (!OnMac || Fewer(Screen(), DisplayServer.ScreenGetMaxScale(), All, false));
+    public static bool Matters => Keys.IsMac && (!OnMac || Fewer(Screen(), Scale, All, false));
 
     /// <summary>Whether half of the points along each side are enough.</summary>
     /// <param name="screen">Its size as the engine tells it: real points, or half of them when it draws half.</param>
@@ -30,13 +33,13 @@ public static class WindowPoints
         return !wantsAll && points > Most;
     }
 
-    private static Vector2I Screen() => DisplayServer.ScreenGetSize(Math.Clamp(Video.Get(Setting.Monitor), 0, Math.Max(0, DisplayServer.GetScreenCount() - 1)));
+    private static Vector2I Screen() => MadeUp is { } size ? All ? size : size / 2 : DisplayServer.ScreenGetSize(Math.Clamp(Video.Get(Setting.Monitor), 0, Math.Max(0, DisplayServer.GetScreenCount() - 1)));
 
     /// <summary>Writes down how the next start draws. True: it is something else than what the file said, and than this start does.</summary>
     public static bool Keep()
     {
         if (!OnMac || DisplayServer.GetName() == "headless") return false;
-        bool all = !Fewer(Screen(), DisplayServer.ScreenGetMaxScale(), All, Video.Has(Setting.SharpText));
+        bool all = !Fewer(Screen(), Scale, All, Video.Has(Setting.SharpText));
         return Write(File, all) && all != All;
     }
 
@@ -52,9 +55,34 @@ public static class WindowPoints
     /// <summary>Ends the program and begins it again when it has to draw another number of points.</summary>
     public static bool BeginAgain(SceneTree tree)
     {
-        if (!Keep()) return false;
-        OS.SetRestartOnExit(true);
-        Beside.Quit(tree);
+        if (!Keep())
+        {
+            if (MadeUp != null) GD.Print(All ? "GAME WITH ALL POINTS" : "GAME WITH FEWER POINTS"); // no text
+            return false;
+        }
+        Again(tree);
         return true;
+    }
+
+    /// <summary>Ends the program and begins the same game once more, with what it was started with.</summary>
+    internal static void Again(SceneTree tree)
+    {
+        string[] with = Same(OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://") : null, OS.GetCmdlineArgs(), OS.GetCmdlineUserArgs()); // no text
+        if (MadeUp != null) GD.Print($"BEGINS AGAIN: {string.Join(' ', with)}"); // no text
+        OS.SetRestartOnExit(true, with);
+        Beside.Quit(tree);
+    }
+
+    /// <summary>
+    /// The arguments for the same game. From a checkout the folder has to be told, and first: without it the engine shows its list of
+    /// projects. An exported game knows its own. What the engine has used itself, such as --resolution, nobody can tell any more.
+    /// </summary>
+    internal static string[] Same(string? folder, string[] engine, string[] own)
+    {
+        var with = new List<string>();
+        if (folder != null) with.AddRange(["--path", folder]);
+        for (int n = 0; n < engine.Length; n++) if (engine[n] == "--path") n++; else with.Add(engine[n]);
+        if (own.Length > 0) with.AddRange(["++", .. own]);
+        return [.. with];
     }
 }

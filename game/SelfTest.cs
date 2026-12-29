@@ -2015,6 +2015,8 @@ public partial class SelfTest(Main main) : Node
         DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(points));
         bool once = !WindowPoints.Write(points, true) && WindowPoints.Write(points, false) && !WindowPoints.Write(points, false) && WindowPoints.Write(points, true) && ProjectSettings.GetSetting("application/config/project_settings_override").AsString() == "user://window.cfg";
         Check("a very large screen of a Mac is drawn with fewer points, and the game begins again at most once for it", large && small && wants && once && WindowPoints.All, $"{large} {small} {wants} {once}");
+        Check("the game begins again from a checkout and as a finished program with what it was started with", WindowPoints.Same("/a b/game/", ["--path", "game", "--verbose"], []).SequenceEqual(["--path", "/a b/game/", "--verbose"])
+            && WindowPoints.Same("/game/", [], ["--mac"]).SequenceEqual(["--path", "/game/", "++", "--mac"]) && WindowPoints.Same(null, ["--verbose"], []).SequenceEqual(["--verbose"]));
         Video.Load("user://graphics-test.cfg");
         CheckResolution();
         await CheckEasing();

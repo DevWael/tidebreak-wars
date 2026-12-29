@@ -55,6 +55,7 @@ public partial class Main : Node
         // Before Graphics writes the same thing down. A visit from the speed test has begun long ago.
         bool again = Graphics.OwnsWindow && !_begun && WindowPoints.BeginAgain(GetTree());
         _begun = true;
+        if (again) Graphics.OwnsWindow = false; // no full screen for a moment
         Graphics.Lowered += Tell;
         AddChild(new Graphics());
         _rate = Words(_layer, "", 18, new Color("f5b041"));
