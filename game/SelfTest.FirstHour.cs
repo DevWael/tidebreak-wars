@@ -27,7 +27,7 @@ public partial class SelfTest
         await Frames(4);
         Newcomer.Forget();
         Check("and the whole page of the set-up", !Newcomer.HasShortSetup);
-        Check("who has played before has the first screen that he knows", !Newcomer.IsNew && FindButton(main, "PLAY") != null && Find<DayCard>(main).Any());
+        Check("who has played before has the first screen that he knows", !Newcomer.IsNew && FindButton(main, "PLAY") != null && FindButton(main, "DAILY CHALLENGE") != null);
         MatchChoice.SetLevel(BotLevel.Easy);
         MatchChoice.UseMap(MatchChoice.FirstMap);
         MatchSetup usual = MatchChoice.Setup(11);
@@ -41,12 +41,12 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, size);
             main.ShowHome();
             await Frames(5);
-            Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && !Find<DayCard>(main).Any() && Fits() && Inside());
+            Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && FindButton(main, "DAILY CHALLENGE") == null && Fits() && Inside());
             Shoot($"first-hour-home-{size}");
         }
         await Press("MORE");
         await Frames(4);
-        Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && Find<DayCard>(main).Any());
+        Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && FindButton(main, "DAILY CHALLENGE") != null);
         HomeScreen.Forget();
         main.ShowHome();
         await Frames(4);
@@ -133,6 +133,6 @@ public partial class SelfTest
         Newcomer.Forget();
         main.ShowHome();
         await Frames(4);
-        Check("afterwards the first screen is the usual one", Find<DayCard>(main).Any());
+        Check("afterwards the first screen is the usual one", FindButton(main, "DAILY CHALLENGE") != null);
     }
 }
