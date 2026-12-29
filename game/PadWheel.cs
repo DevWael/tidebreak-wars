@@ -110,7 +110,7 @@ public sealed class PadWheel(Battle battle, bool builds)
     {
         bool movers = battle.HasMovers, any = battle.Selected.Count > 0;
         int first = any ? battle.Selected.FirstOrDefault(i => battle.Now.Type[i] == battle.Subgroup, battle.Selected.First()) : -1;
-        Item Of((Act Act, string Short, string Icon) line, bool works, bool lit = false) => new(line.Act == Act.Scatter && battle.AnyoneInside ? T("Everybody out") : Shown(Keys.Of(line.Act).Name), () => battle.Do(line.Act), works && battle.CanDo(line.Act), line.Icon, Lit: lit, Short: line.Short == "" ? Keys.Of(line.Act).Name : line.Short, Repeats: line.Act is Act.Slower or Act.Faster);
+        Item Of((Act Act, string Short, string Icon) line, bool works, bool lit = false) => new(line.Act == Act.Scatter && battle.AnyoneInside ? T("Everybody out") : line.Act == Act.Draw ? T("Draw a plan") : Shown(Keys.Of(line.Act).Name), () => battle.Do(line.Act), works && battle.CanDo(line.Act), line.Icon, Lit: lit, Short: line.Short == "" ? Keys.Of(line.Act).Name : line.Short, Repeats: line.Act is Act.Slower or Act.Faster);
         Stance? stance = movers ? battle.StanceOf(first) : null;
         var match = new Page(N("Match"), "gear", [.. Third.Where(t => t.Act switch { Act.NextHauler => battle.Match.HasGold && !battle.Watching, Act.AskAllies => battle.HasHelpers, Act.Draw => battle.CanDraw, Act.NextWave => battle.Now.Wave != null, Act.QuickSave or Act.QuickLoad => !battle.Watching, _ => true })
             .Select(t => Of(t, true, t.Act == Act.HealthBars && Settings.Has(Habit.HealthBars)))]);

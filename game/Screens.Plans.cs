@@ -29,7 +29,7 @@ public partial class Screens
             SketchEarly("Great Delta"); // no text
             await Save("plan-setup");
         }
-        foreach (string map in (string[])["Northern Fjords", "Salt Coast"]) if (Wants(map == "Salt Coast" ? "plan-sand" : "plan-snow")) await PlanMany(map); // no text
+        foreach (string map in (string[])["White Sea", "Salt Coast"]) if (Wants(map == "Salt Coast" ? "plan-sand" : "plan-snow")) await PlanMany(map); // no text
         foreach (bool isle in (bool[])[false, true]) if (Wants(isle ? "plan-isle" : "plan-wave")) await PlanThreat(isle);
     }
 
@@ -44,30 +44,32 @@ public partial class Screens
         EarlyPlan.Add(new EarlyPlan.Drawn(0, PlanKind.Avoid, [new(1150, 500), new(1250, 610), new(1245, 500), new(1150, 605)]), true);
     }
 
-    /// <summary>Five friends who all draw, on snow and on light sand.</summary>
+    /// <summary>Five friends who all draw, on light sand, and on snow the two lightest colours.</summary>
     private async Task PlanMany(string title)
     {
         GetViewport().Disable3D = true;
-        _battle = main.StartMatch(new MatchSetup(4, [.. ((string[])["germany", "usa", "france", "egypt", "ukraine", "russia"]).Select((c, n) => new PlayerSetup((byte)(n / 5), n == 0 ? null : BotLevel.Easy, Country: c, Colour: n))], Map: title, Mode: MatchMode.Bases, MapKnown: true)); // no text
+        bool snow = title == "White Sea"; // no text
+        int friends = snow ? 2 : 5;
+        _battle = main.StartMatch(new MatchSetup(4, [.. ((string[])["germany", "usa", "france", "egypt", "ukraine", "russia"]).Take(snow ? 4 : 6).Select((c, n) => new PlayerSetup((byte)(n / friends), n == 0 ? null : BotLevel.Easy, Country: c, Colour: snow ? ((int[])[2, 4, 0, 1])[n] : n))], Map: title, Mode: MatchMode.Bases, MapKnown: true)); // no text
         await Settle();
         Match match = _battle.Match;
         Map map = match.World.Map;
         int home = map.Home(match.World.StartOf(0), Mover.Land);
         Vector2 a = new Vector2(map.CentreX(home), map.CentreY(home)) / 1000;
-        if (title != "Salt Coast") // the whitest ground of the coast: snow
+        if (snow) // where the most deep snow lies
         {
-            Image coast = MapCard.Paint(MapFile.Plan(title).Id, 0);
-            float metres = map.Wide * Map.CellSize / 1000f / coast.GetWidth();
-            float White(int x, int y) { float sum = 0; for (int n = 0; n < 49; n++) { Color c = coast.GetPixel(x + (n % 7 - 3) * 5, y + (n / 7 - 3) * 5); sum += Math.Min(c.R, Math.Min(c.G, c.B)); } return sum; }
-            (int x, int y) = Enumerable.Range(0, coast.GetWidth() / 8 * (coast.GetHeight() / 8)).Select(n => (n % (coast.GetWidth() / 8) * 8, n / (coast.GetWidth() / 8) * 8)).Where(p => p.Item1 > 50 && p.Item2 > 50 && p.Item1 < coast.GetWidth() - 50 && p.Item2 < coast.GetHeight() - 50).MaxBy(p => White(p.Item1, p.Item2));
-            a = new Vector2(x, y) * metres;
+            int deep = Array.FindIndex(GroundKind.All, k => k.Id == "snow"); // no text
+            int best = Enumerable.Range(0, map.High / 20 * (map.Wide / 20)).Select(n => n / (map.Wide / 20) * 20 * map.Width + n % (map.Wide / 20) * 20).Where(c => map.Has(c))
+                .MaxBy(c => Enumerable.Range(0, 21 * 21).Count(n => c + (n % 21 - 10) * 8 + (n / 21 - 10) * 8 * map.Width is var at && map.InGrid(at) && map.Kind[at] == deep));
+            a = new Vector2(map.CentreX(best), map.CentreY(best)) / 1000;
         }
         int At(Vector2 p) => _battle.CellUnder(p);
-        for (int p = 0; p < 5; p++)
+        for (int n = 0; n < 5; n++)
         {
-            Vector2 way = Vector2.FromAngle(p * 1.25f + 0.3f), from = a + way * 25, to = a + way * 150;
+            int p = n % friends;
+            Vector2 way = Vector2.FromAngle(n * 1.25f + 0.3f), from = a + way * 25, to = a + way * 150;
             match.Give(Match.Draw((byte)p, PlanKind.Go, [At(from), At(from.Lerp(to, 0.5f) + way.Orthogonal() * 22), At(to)]));
-            if (p % 2 == 0) match.Give(Match.Draw((byte)p, PlanKind.Hold, [.. Enumerable.Range(0, 12).Select(n => At(a + way.Rotated(0.6f) * 105 + Vector2.FromAngle(n * Mathf.Tau / 12) * 26))]));
+            if (n % 2 == 0) match.Give(Match.Draw((byte)p, PlanKind.Hold, [.. Enumerable.Range(0, 12).Select(k => At(a + way.Rotated(0.6f) * 105 + Vector2.FromAngle(k * Mathf.Tau / 12) * 26))]));
         }
         _battle.SkipTo(match.World.Tick + 60);
         await Frames(14);
