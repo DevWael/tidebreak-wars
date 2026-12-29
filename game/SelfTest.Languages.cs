@@ -65,6 +65,8 @@ public partial class SelfTest
             await CheckLanguageOfSharp(tongue);
             await CheckLanguageOfOwn(tongue);
             await CheckLanguageOfShared(tongue);
+            await CheckLanguageOfPairs(tongue);
+            await CheckLanguageOfWarTogether(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
