@@ -2920,7 +2920,9 @@
   "Draw a plan": "作戦を描く",
   "Draw a plan (hold)": "作戦を描く（長押し）",
   "Line: go. Ring: hold. Cross: not here": "線：進む。丸：守る。バツ：行かない",
-  "Draw your plan on the map. In the match, hold:": "地図に作戦を描きます。対戦中はこのキーを長押し："
+  "Draw your plan on the map. In the match, hold:": "地図に作戦を描きます。対戦中はこのキーを長押し：",
+  "HDR": "HDR",
+  "Not on this screen": "この画面は非対応"
  },
  "help": {
   "How to play": "遊び方",
