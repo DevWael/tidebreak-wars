@@ -71,10 +71,11 @@ public sealed partial class CoastView : Node3D
         AddChild(_sun);
         AddChild(new WorldEnvironment
         {
+            Compositor = new Compositor { CompositorEffects = [_paper] },
             Environment = _air = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("060a0e"), AmbientLightSource = Godot.Environment.AmbientSource.Color,
-                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 6, TonemapExposure = 1.05f, AdjustmentEnabled = true, AdjustmentSaturation = 1.18f, AdjustmentContrast = 1.05f,
+                AdjustmentEnabled = true, AdjustmentSaturation = 1.18f, AdjustmentContrast = 1.05f,
                 GlowIntensity = 0.55f, GlowBloom = 0.03f, GlowHdrThreshold = 1.05f, SsaoRadius = 5, SsaoIntensity = 2, SsaoPower = 1.3f,
             },
         });
@@ -97,6 +98,8 @@ public sealed partial class CoastView : Node3D
     public override void _EnterTree()
     {
         Video.Changed += SetQuality;
+        Hdr.Changed += SetTone;
+        SetTone();
         _shown = this;
         SetQuality();
         SetLight();
@@ -105,13 +108,20 @@ public sealed partial class CoastView : Node3D
     public override void _ExitTree()
     {
         Video.Changed -= SetQuality;
+        Hdr.Changed -= SetTone;
         if (_shown != this) return; // a new map comes before the old one goes
         _shown = null;
         Paint.Calm = false;
         if (NightView.Any) return;
+        PaperWhite.Dark = 0;
         foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
         RenderingServer.GlobalShaderParameterSet("night_map", default);
     }
+
+    private readonly PaperWhite _paper = new();
+    private float _tint = 1;
+
+    private void SetTone() => Hdr.Dress(_air, 1.05f, ref _tint, paper: _paper);
 
     private void SetQuality()
     {
@@ -466,6 +476,7 @@ public sealed partial class CoastView : Node3D
         _air.AmbientLightEnergy = Mathf.Lerp(Mathf.Lerp(0.30f, 0.36f, evening), 0.30f, night) * (simple ? 1.35f : 1);
         _sea.SetShaderParameter("to_sun", Basis.FromEuler(_sun.Rotation).Z);
         Vector3 back = Camera.Basis.Z, moon = new Vector3(-back.X, back.Y * 0.9f, -back.Z).Normalized();
+        PaperWhite.Dark = night;
         RenderingServer.GlobalShaderParameterSet("night", new Vector4(night, evening, Math.Max(evening, night), lamps * 2.4f));
         RenderingServer.GlobalShaderParameterSet("night_moon", new Vector4(moon.X, moon.Y, moon.Z, 0));
     }

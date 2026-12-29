@@ -43,6 +43,8 @@ Six marks from 1 to 10: a real person says it; the feeling is in the words; righ
 
 From the third row on the average is the first mark. What had less than 8 was written again afterwards and has not been marked again. All lines with situation, mark and the old words stand in [arabic-lines](arabic-lines/).
 
+Afterwards all lines were judged once more by the moment of the game in which they are heard: [voice-review.md](voice-review.md). About 80 lines have new words since then; `arabic-lines` shows the state before.
+
 ## How flat the recordings are
 
 `tools/sounds/voices/alive.py` measures them; 839 lines that all four languages have:

@@ -85,11 +85,11 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         foreach (Lesson lesson in saga.Lessons) AddLesson(beside, lesson);
         if (saga.Lessons.Length == 0) Menu.Gap(beside);
         SlabFoot steel = SlabFoot.On(root, () => Closed?.Invoke());
-        if (Film != null) Menu.Key(steel.Keys, T("Film"), () => Film(), 170, Kit.High, size: Kit.Text, icon: "film").Name = "Film"; // no text
+        if (Film != null) steel.Small(T("Film"), "film", () => Film()).Name = "Film"; // no text
         if (Comeback == null) steel.Begin(T("Watch"), Go);
         else
         {
-            Menu.Key(steel.Keys, T("Watch"), Go, 170, Kit.High, size: Kit.Text, icon: "play");
+            steel.Small(T("Watch"), "play", Go);
             _play = steel.Begin(T("Play from here"), Play);
             _play.AddChild(_advance = new Advance());
         }

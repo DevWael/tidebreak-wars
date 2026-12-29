@@ -26,6 +26,7 @@ public partial class Screens(Main main, string folder) : Node
     private async Task Run()
     {
         await Menus();
+        await BattleParts();
         await FirstBase();
         await Rebuild();
         await LargeBase();
@@ -195,6 +196,8 @@ public partial class Screens(Main main, string folder) : Node
             _battle.SelectOnly(i => seen.Kind[i] != Mover.Fixed);
             LookAtFight(140);
             await Pass(1);
+            main.Hud!.LieStill();
+            await Frames(2);
             if (Wants("late-army" + end)) { GD.Print($"covered: {main.Hud!.Covered:P1}, alarms {string.Join(" ", main.Hud.Alarms.Calls)}"); await Save("late-army" + end); } // no text
             int giant = Mine(i => world.Types[_battle.Now.Type[i]].IsGiant);
             if (giant >= 0)
@@ -495,7 +498,8 @@ public partial class Screens(Main main, string folder) : Node
     {
         GetViewport().Disable3D = false;
         await Frames(frames);
-        GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+        using Image picture = Hdr.Plain(GetViewport().GetTexture().GetImage());
+        picture.SavePng($"{folder}/{name}.png");
         GD.PrintErr($"{Time.GetTicksMsec() / 1000f:F0} s {name}");
         GetViewport().Disable3D = true;
     }

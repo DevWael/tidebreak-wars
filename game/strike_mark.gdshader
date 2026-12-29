@@ -70,4 +70,5 @@ void fragment() {
 	cover *= leaves * seen;
 	ALBEDO = colour * mix(1.0, 0.75, night.x) * cover;
 	ALPHA = cover;
+	ALBEDO = shining(ALBEDO);
 }

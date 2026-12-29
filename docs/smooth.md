@@ -119,6 +119,65 @@ At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to
 
 For development: `--firsts=late --from=10 --minutes=5` looks at a late part of a match, `--stall=0.4` notes shorter stops too, and `--firsts=heap` tells what the memory of C# is full of.
 
+## The usual tick
+
+The aim is half the time of a usual tick with 1,000 units. Minute 10 to 15 of three matches, rules alone, four processors, December 29, 2026. Rich 4v4 is the match of the owner on New Coast 1.81025, the others are on Storm Coast with computers on Hard.
+
+| | Rich 4v4 | 2v2 | Survival with a friend |
+| --- | --- | --- | --- |
+| Units and buildings | 1,251 | 296 | 229 |
+| Mean tick at the beginning | 10.2 ms | 1.7 ms | 1.2 ms |
+| Garbage a tick | 90 KB | 39 KB | 43 KB |
+
+Where it goes, in percent of the tick, by samples of what runs (so to about two percent):
+
+| Part | Rich 4v4 | 2v2 | Survival |
+| --- | --- | --- | --- |
+| What each side sees (`TeamView.Look`) | 21 | 24 | 19 |
+| Moving (`World.Move`), pushing each other included | 19 | 9 | 12 |
+| Finding ways (`World.FindPaths`) | 15 | 27 | 31 |
+| Shooting and choosing a target (`World.Fight`) | 11 | 3 | 2 |
+| The computers (`Builder.Think`) | 8 | 9 | 4 |
+| Looking around and answering (`World.Mind`) | 6 | 2 | 2 |
+| Is my way still open (`World.Think`) | 4 | 4 | 3 |
+| Waves of survival | | | 11 |
+| Everything else, in many small parts | 16 | 22 | 16 |
+
+The order: first what gives the same match (`prints` before and after), then finding ways, where matches may change. Several processors only where each one writes what belongs to it alone and reads what nobody writes meanwhile.
+
+**What came of it.** The same minute from the 10th on, played seven times, the best one, December 29, 2026:
+
+| | Rich 4v4 | 2v2 | Survival with a friend |
+| --- | --- | --- | --- |
+| Before | 8.5 ms | 1.14 ms | 0.82 ms |
+| Now | 5.5 ms (-35 %) | 1.06 ms (-7 %) | 0.68 ms (-18 %) |
+
+That is a third and not a half. What is left is spread over many parts, and none takes a tenth of the tick.
+
+The same matches as before (48 of 48 `prints`):
+
+- Who can touch whom stands in one list for the time of a move, and only squares that hulls reach are read.
+- Far enemies are left out before anything else is asked about them. Who saw somebody last is asked first in the next tick.
+- An eye over open ground marks a circle and sends no rays. In a column the next unit takes over what the one before it saw from the same place.
+- Hidden enemies, circling aircraft, vents and whatever makes something stand in lists, so nobody goes through all units for them.
+- The row of a cell is found without a division.
+
+Matches change:
+
+- **A unit that came out of its factory looked for its whole way again every two seconds** until it was outside, because it stood on the ground of a building. That was a quarter of all searching in the rich match.
+- **Who follows another one takes over its way** (`PathFinder.Join.cs`). It looks only until it stands on that way, and again near its own goal. Each step is asked for anew, with its own time, the tide, walls and mines. In the rich match all searches together look at 44 % fewer cells, and the ways take as long as before (0.04 % longer).
+
+24 matches with the old rules and 24 with the new ones: won by the first and by the second side 8 and 9 before, 7 and 7 now, the others were not over when the time was up; without a way 0.063 and 0.059 % of the time; stuck 0.50 and 0.54 %; pace towards the goal 66.2 % of the best both times. Of 11,520 tanks that crossed the tide in groups, 496 drowned before and 491 now.
+
+Some tests hung on how one match goes. Cold Post, Nine Arms and the mortars have other seeds now. With 24 seeds on four levels Cold Post was won 81 times of 96 before and 80 now, Cold Post for two 82 and 82, Nine Arms 81 and 85, Nine Arms for two 67 and 66. The mortars went right 173 times of 240 before and 164 now. So nothing became easier or harder that one could tell from luck.
+
+Tried and left out:
+
+- Several processors for what each side sees: waking them takes as long as they save.
+- Searches that head for the goal more greedily: 20 to 30 % fewer cells, but everybody comes about 1 % later.
+- Eight ways to follow and not one: 10 % fewer cells, and more units come late.
+- Followers side by side in lanes: slower, and no fewer drown at the fords.
+
 ## Memory
 
 - Only the models of the unions and countries that play are loaded (`Cast.cs`); another one comes when somebody sees it.

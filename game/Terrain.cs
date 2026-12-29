@@ -46,6 +46,7 @@ public partial class Terrain : Node3D
         });
         AddChild(new WorldEnvironment
         {
+            Compositor = new Compositor { CompositorEffects = [_paper] },
             Environment = _air = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Sky,
@@ -55,7 +56,6 @@ public partial class Terrain : Node3D
                     SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color(look.SkyTop), SkyHorizonColor = new Color(look.SkyHorizon), GroundBottomColor = new Color("5b6a62"), GroundHorizonColor = new Color(look.SkyHorizon), SkyEnergyMultiplier = 1 },
                 },
                 AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightSkyContribution = 1, ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
-                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = look.Exposure, TonemapWhite = 6,
                 AdjustmentEnabled = true, AdjustmentSaturation = look.Saturation, AdjustmentContrast = 1.04f,
                 GlowIntensity = 0.5f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f,
                 SsaoRadius = 2.2f, SsaoIntensity = 2.2f, SsaoPower = 1.4f,
@@ -79,6 +79,8 @@ public partial class Terrain : Node3D
     {
         _newest = this;
         Video.Changed += SetQuality;
+        Hdr.Changed += SetTone;
+        SetTone();
         SetQuality();
     }
 
@@ -89,6 +91,8 @@ public partial class Terrain : Node3D
     public override void _ExitTree()
     {
         Video.Changed -= SetQuality;
+        Hdr.Changed -= SetTone;
+        Hdr.Calm(false);
         if (_newest != this) return;
         _newest = null;
         LayClouds(default); // or what stands on the map of the war would be in the shadow of a cloud of the last battle
@@ -149,7 +153,7 @@ public partial class Terrain : Node3D
         _sunNow = _sun.LightColor;
         _sun.ShadowOpacity = 1 - 0.75f * share;
         _air.AmbientLightEnergy = (simple ? 1.5f : Fill) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
-        _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
+        _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour * _tint;
         DressSky(); // only for a photo
     }
 

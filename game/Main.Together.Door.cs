@@ -55,6 +55,7 @@ public partial class Main
         MatchChoice.SetMap("Great Delta"); // no text
         if (name.EndsWith("coast")) MatchChoice.SetCoast(33); // no text
         MatchChoice.SetCountry("egypt");
+        if (name == "together-empty") { var alone = new TogetherScreen(); alone.Pretend(); ShowTogether(alone); return; } // no text
         if (name == "together")
         {
             var page = new TogetherScreen();

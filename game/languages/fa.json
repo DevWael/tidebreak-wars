@@ -2383,7 +2383,7 @@
    "one": "{0} فقط {1} امتیاز دیگر لازم دارد",
    "other": "{0} فقط {1} امتیاز دیگر لازم دارد"
   },
-  "Game speed {0}x": "سرعت بازی {0}x",
+  "Game speed ×{0}": "سرعت بازی ×{0}",
   "You are watching. Esc: menu": "تماشاگرید. Esc: منو",
   "PLANNING   {0}: start": "برنامه‌ریزی   {0}: شروع",
   "Blue: floods later.   Yellow: dries later": "آبی: بعداً زیر آب می‌رود.   زرد: بعداً خشک می‌شود",
@@ -2967,7 +2967,9 @@
   "Draw a plan": "کشیدن طرح",
   "Draw a plan (hold)": "کشیدن طرح (نگه دارید)",
   "Line: go. Ring: hold. Cross: not here": "خط: بروید. حلقه: بمانید. ضربدر: اینجا نه",
-  "Draw your plan on the map. In the match, hold:": "طرحتان را روی نقشه بکشید. در بازی این کلید را نگه دارید:"
+  "Draw your plan on the map. In the match, hold:": "طرحتان را روی نقشه بکشید. در بازی این کلید را نگه دارید:",
+  "HDR": "HDR",
+  "Not on this screen": "این نمایشگر ندارد"
  },
  "help": {
   "How to play": "راهنمای بازی",

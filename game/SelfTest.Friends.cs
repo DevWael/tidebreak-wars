@@ -171,7 +171,7 @@ public partial class SelfTest
             session.Look();
             if (session.TakeArrival() is { } arrival) { (_tick, CameWith) = (arrival.Tick, arrival.State == null ? null : arrival); _built = false; }
             if (!_built && !Builds) { _built = true; session.Loaded(); }
-            if (session.Stage == Phase.Table && !_sat && !session.Table!.Chairs[session.Chair].Ready) session.Wish(session.Table.Chairs[session.Chair] with { Ready = true });
+            if (session.Stage == Phase.Table && !_sat && !session.Mine.Ready) session.Wish(session.Mine with { Ready = true });
             if (session.Stage == Phase.Playing) { _sat = true; while (session.Has(_tick)) session.Took(_tick++); }
         }
 

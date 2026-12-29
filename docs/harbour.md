@@ -30,6 +30,8 @@ A match with bases about one place: the first team that has held the harbour for
 
 `src/Rules/HarbourPlan.cs` finds them by the ground alone, so a new map needs nothing. It looks for low ground (or ice) which tanks reach at Ebb and ships at Flood, away from bases, vents, gold and places to capture. Of all pairs it takes one that is about as far for every player of this match, by land and by sea, and what the first one takes from somebody the second one gives back. The seed picks one of the best six.
 
+A coast that a player has drawn can have no flats, no sea or no land. There a harbour lies wherever everybody gets to, by land or by sea, on low ground if there is some, and at last wherever there is room. Before, more than half of such coasts could not begin this match.
+
 `dotnet run -c Release --project src/SpeedTest -- harbours 8 story players=4 map="Salt Coast"` lists them, with the way of every start.
 
 ## What the computer does
