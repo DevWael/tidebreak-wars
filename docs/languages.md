@@ -171,6 +171,14 @@ The words of a table where friends meet, short and warm: the host is the one who
 - **"Given" is "Help"** in the eleven languages, and Arabic keeps the verb.
 - For a native reader: the word for the base vehicle (Russian "передвижная база", Japanese 基地車両, Persian "خودروی پایگاه"), and "Most come for one".
 
+## Missions with a friend, and the war together
+
+- **What each of two does** stands at the table as a few words with a noun or in the third person: "Boats and the west gate", "Holds the lever". It is not an order. The goals in the match are orders, in the same form as those of the missions for one.
+- **A goal is read in two places:** in its own line, and smaller in the line of the friend. The self-test (`SelfTest.LanguagePairs.cs`) measures both beside a clock.
+- **Nobody knows who the two are.** Where a language would need a woman or a man for "our friend", it says "the other half of us" or "ours at the gate". Japanese and Korean say "over there" for the other person.
+- **Loretta, Hatem, Gleb and Ryu speak to each other as in the missions for one:** Hatem says "tú", "tu" or "ты" to Ryu, and stays polite with Loretta where he was before.
+- For a native reader: the "walkers" of The Mount (Russian "шагоходы", Japanese 歩行兵器), and the "office gun" of First Shift (Russian "казённая пушка", Japanese お役所の大砲).
+
 ## The controller
 
 It is called what players call it: ذراع التحكم in Arabic, Control, Controle, Oyun kolu, 手柄, Controller, Manette, Геймпад, コントローラー, 컨트롤러, دسته. The sticks are عصا, stick, analógicos, çubuk, 摇杆, стики, スティック, 스틱, آنالوگ.
