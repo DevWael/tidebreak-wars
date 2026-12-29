@@ -5,8 +5,8 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// The table at the end tells the story of the match and little else: the word, one line over the whole time with the moments that turned it,
-// and the unit that did most. It lies over the field as the match has left it: Battle.Finale.cs. See docs/first-last.md.
+// The table at the end tells the story of the match and little else: the word, one line over the whole time with the few moments that turned it,
+// and the coast on which the whole match runs by once. A press on that opens its page: StoryPage.cs, docs/story.md. It lies over the field as the match has left it: Battle.Finale.cs. See docs/first-last.md.
 public sealed partial class ResultScreen
 {
     /// <summary>The field behind the table when its battle is gone, after a film or a replay.</summary>
@@ -118,7 +118,7 @@ public sealed partial class ResultScreen
         }
     }
 
-    /// <summary>The table: both sides in one line, the story below it, and the unit of the match at its end.</summary>
+    /// <summary>The table: both sides in one line, the story below it, and the living map at its end.</summary>
     private void AddStory(VBoxContainer panel, Snapshot now, bool tight)
     {
         HBoxContainer both = Menu.Row(panel, 30);
@@ -126,53 +126,68 @@ public sealed partial class ResultScreen
         if (Sides.Many) Ranks(left, now, tight); else AddSides(left, now);
         if (now.Wave?.Shared is { } shared) AddShares(left, shared, tight);
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(left, tight);
-        var line = new StoryLine(battle, Story, Told, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 138 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        var line = new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 138 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         (Sides.Many ? (Container)both : left).AddChild(line);
-        AddHero(both, tight);
+        AddMap(both, tight);
     }
 
-    // ---- The unit of the match ----
+    // ---- The living map ----
 
-    private void AddHero(HBoxContainer into, bool tight)
+    /// <summary>All that the living map shows, or null while it is not known yet.</summary>
+    public Func<Saga?>? Saga { get; init; }
+    /// <summary>The player wants to see the whole story, from this second of it on.</summary>
+    public event Action<double>? Opened;
+
+    /// <summary>The whole match runs by once on the coast, small. A press opens it: StoryPage.cs.</summary>
+    private void AddMap(HBoxContainer into, bool tight)
     {
-        if (Story == null) return;
-        VBoxContainer column = Menu.Column(into, 6);
-        column.CustomMinimumSize = new Vector2(292, 0);
-        column.Visible = false;
+        if (Story == null || Saga == null || Opened == null) return;
+        var key = new Button { Name = "Story", CustomMinimumSize = new Vector2(tight ? 236 : 292, tight ? 196 : 236), SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand, Visible = false }; // no text
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) key.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
+        into.AddChild(key);
         Shows();
 
         // It is known when the whole tape has been played. That is mostly the case before the table comes.
         void Shows()
         {
-            if (Told?.Invoke() == false) { Wait(Shows); return; }
-            if ((Story.Best(Sides.Own) ?? Story.Best(-1)) is not { } hero) return;
-            UnitType type = battle.Match.World.Types[hero.Type];
-            column.Visible = true;
-            Control picture = Menu.Unit(column, Look.Portrait(type, true) ?? Look.Portrait(type), 292, tight ? 132 : 164);
-            picture.SizeFlagsVertical = SizeFlags.ExpandFill;
-            var edge = new Edge(Sides.Colour(hero.Side), hero.Rank);
-            picture.AddChild(edge);
-            Label name = Menu.Heading(column, type.Name, 28, Menu.Gold);
-            (name.HorizontalAlignment, name.AutowrapMode) = (HorizontalAlignment.Center, TextServer.AutowrapMode.WordSmart);
-            HBoxContainer deed = Menu.Row(column, 10);
-            deed.Alignment = BoxContainer.AlignmentMode.Center;
-            Menu.Sign(deed, "attack", 26, Menu.Quiet);
-            Menu.Words(deed, $"{hero.Beaten}", 32, Menu.Ink, Look.Title);
+            if (Saga() is not { } saga) { Wait(Shows); return; }
+            Landscape land = Landscape.Of(battle.Match.Setup.Map);
+            key.CustomMinimumSize = new Vector2(Math.Clamp(key.CustomMinimumSize.Y * land.MapWide / land.MapHigh, 180, 320), key.CustomMinimumSize.Y);
+            var map = new StoryMap(saga, battle.Match.Setup.Map) { MouseFilter = MouseFilterEnum.Ignore };
+            map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            key.AddChild(map);
+            var edge = new MapEdge(key, map);
+            key.AddChild(edge);
+            key.Pressed += Main.Click;
+            key.Pressed += () => Opened(map.Seconds >= StoryClock.Lasts - 0.1 ? 0 : map.Seconds);
+            key.Visible = true;
+        }
+    }
+
+    /// <summary>Lets the small map run, and puts a frame around it that shines under the mouse.</summary>
+    private sealed partial class MapEdge(Button key, StoryMap map) : Control
+    {
+        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
+        public override void _Process(double delta) { map.Seconds = Math.Min(StoryClock.Lasts, map.Seconds + delta); QueueRedraw(); }
+        public override void _Draw()
+        {
+            Rect2 sheet = map.Sheet;
+            bool hot = key.IsHovered();
+            DrawRect(sheet, hot ? Menu.Gold : new Color(Look.Brass, 0.75f), false, hot ? 4 : 2);
+            if (!hot && map.Seconds < StoryClock.Lasts)
+            {
+                // While it runs, a small sign in the corner says that there is more behind it.
+                Vector2 corner = sheet.End - new Vector2(18, 18);
+                Look.Disc(this, corner, 17, new Color(0, 0, 0, 0.6f));
+                Look.Icon(this, "play", corner + new Vector2(1, 0), 18, Menu.Ink);
+                return;
+            }
+            Look.Disc(this, sheet.GetCenter(), 30, new Color(0, 0, 0, 0.6f));
+            Look.Icon(this, "play", sheet.GetCenter() + new Vector2(2, 0), 34, hot ? Menu.Gold : Menu.Ink);
         }
     }
 
     private void Wait(Action again) { Tween later = CreateTween(); later.TweenInterval(0.25); later.TweenCallback(Callable.From(again)); }
-
-    /// <summary>A frame in the colour of its side, and the stars of the crew.</summary>
-    private sealed partial class Edge(Color colour, int rank) : Control
-    {
-        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
-        public override void _Draw()
-        {
-            DrawRect(new Rect2(Vector2.Zero, Size), colour, false, 3);
-            for (int n = 0; n < rank; n++) Look.Icon(this, "best", new Vector2(Size.X - 20 - 26 * n, 20), 24, Menu.Gold);
-        }
-    }
 }
 
 /// <summary>The word and how it came to that, over the field. The same in the scene before the table, so that nothing moves when that comes.</summary>
@@ -223,10 +238,11 @@ public sealed partial class Headline(bool won, string reason, string? verdict = 
 /// One line over the whole match: how much of all strength was whose. The colour below it is the own one, so it goes up when things go well. Signs
 /// stand where it turned, and a click on one shows that moment again. With more than two teams there is a line between each two of them.
 /// </summary>
-public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? told, Action<Turn>? replay) : Control
+public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? told, Func<Saga?>? saga, Action<Turn>? replay) : Control
 {
     private long[][] _strength = [];
     private Turn[] _turns = [];
+    private int _turned = -1; // the tick of the turning point
     private double _age, _asked = -1;
     private bool _whole;
     private readonly List<(Vector2 Place, Turn Turn)> _signs = [];
@@ -256,8 +272,11 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             return;
         }
         _whole = told?.Invoke() ?? true;
-        _strength = story.Strength;
-        if (_whole) _turns = story.Turns();
+        _strength = saga?.Invoke()?.Strength ?? story.Strength; // points in a match about vents only
+        if (!_whole) return;
+        if (saga == null) { _turns = story.Turns(); return; }
+        if (saga() is not { } all) { _whole = false; return; }
+        (_turns, _turned) = (all.Signs, all.Turned?.Tick ?? -1);
     }
 
     private Turn? Under(Vector2 mouse) => _signs.Where(s => s.Place.DistanceTo(mouse) < Sign + 7).OrderBy(s => s.Place.DistanceTo(mouse)).Select(s => (Turn?)s.Turn).FirstOrDefault();
@@ -316,15 +335,16 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         foreach (Turn turn in _turns)
         {
             float part = Math.Min(1, turn.Tick / (float)ends), x = Math.Clamp(X(part), Sign + 4, Size.X - Sign - 4), y = Math.Clamp(box.End.Y - box.Size.Y * edges[1][(int)Math.Round(part * points)], box.Position.Y + Sign + 3, box.End.Y - Sign - 3);
-            float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.25f - 1.6f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * grows;
+            float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.25f - 1.6f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * (turn.Tick == _turned ? 1.25f : 1) * grows;
             if (grows <= 0) continue;
             var place = new Vector2(x, y);
             _signs.Add((Language.Rtl ? new Vector2(Size.X - x, y) : place, turn));
             Color colour = turn.Kind == TurnKind.End ? Menu.Gold : turn.Side >= 0 ? Sides.Colour(turn.Side) : Menu.Ink;
             DrawCircle(place, size + 3, new Color(0, 0, 0, 0.55f), true, -1, true);
-            DrawCircle(place, size, Menu.Dark, true, -1, true);
-            DrawArc(place, size, 0, Mathf.Tau, 40, colour, 2.6f, true);
-            Look.Icon(this, hot?.Tick == turn.Tick ? "play" : SignOf(turn.Kind), place, size * 1.2f, hot?.Tick == turn.Tick ? Menu.Gold : Menu.Ink);
+            bool turned = turn.Tick == _turned, under = hot?.Tick == turn.Tick;
+            DrawCircle(place, size, turned ? Menu.Gold : Menu.Dark, true, -1, true);
+            DrawArc(place, size, 0, Mathf.Tau, 40, turned ? Colors.White : colour, 2.6f, true);
+            Look.Icon(this, under ? "play" : SignOf(turn.Kind), place, size * 1.2f, turned ? Menu.Dark : under ? Menu.Gold : Menu.Ink);
             string time = Look.Minutes(turn.Tick);
             Look.Plain(this, new Vector2(Math.Clamp(x, 26, Size.X - 26), Size.Y - 5), time, 18, hot?.Tick == turn.Tick ? Menu.Gold : new Color("d3e2ea"), HorizontalAlignment.Center, Look.Strong);
         }
@@ -340,8 +360,8 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         return sum;
     }
 
-    private static string SignOf(TurnKind kind) => kind switch
+    internal static string SignOf(TurnKind kind) => kind switch
     {
-        TurnKind.FirstFight or TurnKind.Battle => "attack", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", _ => "flag",
+        TurnKind.FirstFight or TurnKind.Battle => "attack", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", TurnKind.Vent => "vent", _ => "flag",
     };
 }

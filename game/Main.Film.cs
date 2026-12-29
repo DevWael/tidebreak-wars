@@ -19,7 +19,11 @@ public partial class Main
         DropFilm();
         (_story, _still) = (null, null);
         _matchFilm = battle.FilmTape();
-        if (_matchFilm is { } film) _filmWork = new FilmWork(film.Head, film.Tape, also: (_story = new Story()).Note);
+        if (_matchFilm is not { } film) return;
+        var telling = new StoryWork(film.Head, film.Tape, false);
+        _story = telling.Story;
+        _filmWork = new FilmWork(film.Head, film.Tape, also: telling.Note);
+        _telling = telling;
     }
 
     private void FilmMatch(Action back)
@@ -113,7 +117,9 @@ public partial class Main
     private void DropFilm()
     {
         if (_filmWork != _peakWork) _filmWork?.Dispose(); // or its tape still tells the greatest moment: Main.Evening.cs
-        (_filmWork, _matchFilm) = (null, null);
+        _comeback?.Dispose();
+        _comeback = null;
+        (_filmWork, _matchFilm, _telling) = (null, null, null);
     }
 
     internal FilmShow? Film => _film;
