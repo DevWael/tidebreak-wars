@@ -1737,12 +1737,6 @@
   "there in {0}, the ice breaks {1} later": "{0} تا آنجا، {1} بعد یخ می‌شکند",
   "there in {0}, dries out {1} later": "{0} تا آنجا، {1} بعد خشک می‌شود",
   "there in {0}, floods {1} later": "{0} تا آنجا، {1} بعد زیر آب می‌رود",
-  "UNFOLD": "باز کردن",
-  "Becomes a {0}.": "تبدیل می‌شود به: {0}.",
-  "Takes {0} seconds": {
-   "one": "{0} ثانیه طول می‌کشد",
-   "other": "{0} ثانیه طول می‌کشد"
-  },
   "Unfold": "باز کردن",
   "Click a place. It drives there and becomes a base.": "جایی را کلیک کنید. به آنجا می‌رود و پایگاه می‌شود.",
   "STAY HERE": "ماندن",
@@ -1851,7 +1845,6 @@
   "Fighting": "درگیر",
   "Lies in wait": "در کمین",
   "Too shallow to hide": "برای پنهان شدن کم‌عمق است",
-  "Ready": "آماده",
   "Click: only these. Right-click: remove these.": "کلیک: فقط همین‌ها. راست‌کلیک: حذف از گروه.",
   "Damage": "آسیب",
   "{0} a second": "{0} در ثانیه",
@@ -1896,7 +1889,6 @@
   "within {0} m": "تا {0} متر",
   "Wait": "صبر",
   "Chase": "تعقیب",
-  "{0} of {1} ready": "{0} از {1} آماده",
   "Let go": "رها کردن",
   "Automatic": "خودکار",
   "Automatic ability": "توانایی خودکار",

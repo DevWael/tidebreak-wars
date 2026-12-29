@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 {
-    private const int WideCard = 898, Orderly = 500, High = 140, Pad = 10, Between = 12, AbilityWide = 184, PictureWide = 168, WorkWide = 330, BuildingWide = 340, AboutWide = 198;
+    private const int WideCard = 750, Orderly = 500, KeyWide = 98, High = 140, Pad = 10, Between = 12, PictureWide = 168, WorkWide = 330, BuildingWide = 340, AboutWide = 198;
     /// <summary>Whether what an ability does fits into its two lines, in the smallest letters that they may have.</summary>
     public static bool FitsAbility(string about) => Tall(about, AboutWide, Least) <= Letters.GetHeight(Least) * 2.5f;
     private const int HelpTicks = 150 * Tide.TicksPerSecond;
@@ -25,8 +25,13 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (Battle.Selected.Count == 0) return WideCard;
         UnitType type = Battle.SubgroupType;
         if (type.IsBuilding && Battle.Base != null) return wide + BuildingWide + (HasWork(type) ? Between + WorkWide : 0);
-        return wide + Orderly + (!type.IsBuilding && (type.Ability.Name != "" || type.Role == Role.BaseVehicle && Battle.Base != null) ? Between + AbilityWide : 0);
+        // The orders all have the width of the longest usual word. The ability gets more when its own name is longer.
+        return wide + (HasAbility(type) ? 4 * (KeyWide + 4) + (Battle.CanLayMines ? KeyWide + 4 : 0) + AbilityWide(type) + 4 + 40 : Orderly);
     }
+
+    private bool HasAbility(UnitType type) => !type.IsBuilding && (type.Ability.Name != "" || type.Role == Role.BaseVehicle && Battle.Base != null);
+    private static string EndOf(UnitType type) => type.Ability.Effect == Effect.SetDown ? T("Take off") : T("Let go");
+    private static float AbilityWide(UnitType type) => Math.Clamp((type.Role == Role.BaseVehicle ? Wide(T("Unfold"), Kit.Small, Strong) : Math.Max(Wide(T(type.Ability.Name), Kit.Small, Strong), Wide(EndOf(type), Kit.Small, Strong))) + 12, KeyWide, 170);
 
     /// <summary>Whether one of the selected buildings of this type works on something. Without that the card is short.</summary>
     private bool HasWork(UnitType type)
@@ -59,14 +64,13 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool alone = same.Length == Battle.Selected.Count;
         PaintPicture(card, type, same.Length, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
         bool works = type.IsBuilding && Battle.Base != null;
-        float side = works ? HasWork(type) ? WorkWide : 0 : type.IsBuilding || type.Ability.Name == "" && (type.Role != Role.BaseVehicle || Battle.Base == null) ? 0 : AbilityWide;
+        float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
         PaintTitle(now, middle, type, same);
         if (works) { PaintBuilding(now, Battle.Base!, middle, type, same); if (side > 0) PaintWork(Battle.Base!, right, type, same); return; }
         if (Battle.Selected.Count == 1) PaintNumbers(now, middle, type, same[0]); else PaintTiles(now, middle);
-        PaintOrders(now, middle, same);
-        if (side > 0 && type.Role == Role.BaseVehicle) PaintUnfold(now, right, type); else if (side > 0) PaintAbility(now, right, type, same);
+        PaintOrders(now, middle, type, same);
     }
 
     /// <param name="named">The name stands beside the picture already.</param>
@@ -339,22 +343,24 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     /// <summary>The key for all orders or the few, for the self-test.</summary>
     public Rect2 MoreOrders { get; private set; }
 
-    private const float RestHigh = 136;
+    private const float RestHigh = 136, SwitchHigh = 38;
     /// <summary>How far the opened orders reach above the card.</summary>
-    private float Above => Settings.AllOrders && Battle.Selected.Count > 0 && !Battle.SubgroupType.IsBuilding ? RestHigh : 0;
+    private float Above => Settings.AllOrders && Battle.Selected.Count > 0 && !Battle.SubgroupType.IsBuilding ? RestHigh + SwitchHigh : 0;
 
-    private void PaintOrders(Snapshot now, Rect2 box, int[] same)
+    private void PaintOrders(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
         const float high = 60, last = 40;
-        bool all = Settings.AllOrders, mines = Battle.CanLayMines;
+        bool all = Settings.AllOrders, mines = Battle.CanLayMines, able = HasAbility(type);
+        float ability = able ? AbilityWide(type) + 4 : 0;
         Stance stance = Battle.StanceOf(same[0]);
         int count = First.Length + 1 + (mines ? 1 : 0);
-        float side = (box.Size.X - last - 4 - count * 4) / count, x = box.Position.X, y = box.End.Y - high;
+        float side = (box.Size.X - last - ability - count * 4) / count, x = box.Position.X, y = box.End.Y - high;
         foreach ((Act act, string icon, OrderKind waits) in Orders) if (First.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         if (mines) Key(Act.LayMines, "o-mine", Battle.Pending == OrderKind.LayMines);
         // One key for the stance: it says which one it is, and a press takes the next.
         int at = Array.FindIndex(Stances, s => s.Stance == stance);
         Key(Stances[at].Act, Stances[at].Icon, false, Stances[(at + 1) % Stances.Length].Act);
+        if (able) PaintAbility(now, new Rect2(x, y, ability - 4, high), type, same);
         var more = MoreOrders = new Rect2(box.End.X - last, y, last, high);
         if (all || Hovers(more)) KeyBox(this, more, Hovers(more), all);
         Icon(this, all ? "minus" : "plus", more.GetCenter(), 22, Ink); // no text
@@ -363,7 +369,9 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
         // All others open right above that key, where the mouse is: the orders, and below them the stances, of which one is on, and the repairs.
         side = 62;
-        var rest = new Rect2(more.End.X - 5 * (side + 4) - 16, box.Position.Y - Pad - RestHigh, 5 * (side + 4) + 12, RestHigh);
+        bool selves = type.Ability.Name != "" && !type.IsBuilding;
+        float tall = selves ? RestHigh + SwitchHigh : RestHigh;
+        var rest = new Rect2(more.End.X - 5 * (side + 4) - 16, box.Position.Y - Pad - tall, 5 * (side + 4) + 12, tall);
         Box(this, rest);
         Area(rest);
         (x, y) = (rest.Position.X + 8, rest.Position.Y + 6);
@@ -371,14 +379,15 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         (x, y) = (rest.Position.X + 8, y + high + 4);
         foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
         Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
+        if (selves) PaintSelf(new Rect2(rest.Position.X + 8, y + high + 4, rest.Size.X - 16, SwitchHigh - 4), same.All(Battle.AutoOf));
 
         // The sign, and the key for it. With room for it the name stands there too, else in the card under the mouse.
         void Key(Act act, string icon, bool lit, Act? does = null)
         {
             var key = new Rect2(x, y, side, high);
-            if (lit || side < 100 || Hovers(key)) KeyBox(this, key, Hovers(key), lit); // on the steel only sign and word
+            if (lit || side < 80 || Hovers(key)) KeyBox(this, key, Hovers(key), lit); // on the steel only sign and word
             Color ink = Ink;
-            if (side < 100)
+            if (side < 80)
             {
                 Relief(this, icon, new Vector2(key.GetCenter().X, y + 24), 32, ink);
                 if (ShowsKeys) KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, KeyInk(key), HorizontalAlignment.Center, Kit.Mark);
@@ -396,40 +405,37 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
     }
 
-    /// <summary>One key with the name and the time, blue while the ability is at work, and the switch below it.</summary>
-    private void PaintAbility(Snapshot now, Rect2 box, UnitType type, int[] same)
+    /// <summary>One more key beside the orders. While it rests its time runs over it, blue while it is at work. A right-click switches whether the units use it by themselves.</summary>
+    private void PaintAbility(Snapshot now, Rect2 key, UnitType type, int[] same)
     {
-        int ready = same.Count(i => now.AbilityReady[i] <= now.Tick), soonest = same.Min(i => now.AbilityReady[i]) - now.Tick;
-        bool on = same.All(i => now.Locked[i]), hot, by = same.All(Battle.AutoOf), can = on || ready > 0;
-        var press = new Rect2(box.Position, box.Size.X, 84);
-        hot = Hovers(press);
-        if (on || hot) KeyBox(this, press, hot, on, can);
-        Color ink = can ? Ink : Quiet;
-        string end = type.Ability.Effect == Effect.SetDown ? T("Take off") : T("Let go"), name = on ? end.Caps() : T(type.Ability.Name).Caps(), key = Keys.Short(Act.Ability);
-        Icon(this, "ability", press.Position + new Vector2(18, 20), 24, ink);
-        Plain(this, press.Position + new Vector2(36, 28), name, Menu.Letters(name, Kit.Text, press.Size.X - 42, Title, true), ink, font: Title);
-        // The time runs in large figures, and a bar fills up again. What it does stands in the card under the mouse.
-        string state = on ? "" : ready == 0 ? Minutes(soonest + Tide.TicksPerSecond - 1) : ready < same.Length ? T($"{ready} of {same.Length} ready") : T("Ready");
-        int size = ready == 0 ? Kit.Title : Kit.Text;
-        Plain(this, press.Position + new Vector2(36, 60), state, Shrunk(state, size, press.Size.X - 42, Title), ready == 0 ? Ink : can ? Good : Quiet, font: Title);
-        if (!can && soonest > 0) Bar(this, new Rect2(press.Position.X + 6, press.End.Y - 14, press.Size.X - 12, 7), 1 - soonest / (float)Math.Max(1, type.Ability.Rest), Sea);
-        if (ShowsKeys)
+        bool folds = type.Role == Role.BaseVehicle, hot = Hovers(key);
+        int ready = folds ? same.Length : same.Count(i => now.AbilityReady[i] <= now.Tick), soonest = folds ? 0 : same.Min(i => now.AbilityReady[i]) - now.Tick;
+        bool on = folds ? Battle.Unfolding >= 0 : same.All(i => now.Locked[i]), can = on || ready > 0;
+        if (on || hot) KeyBox(this, key, hot, on, can);
+        string name = folds ? T("Unfold") : on ? EndOf(type) : T(type.Ability.Name);
+        var sign = new Vector2(key.GetCenter().X, key.Position.Y + 20);
+        if (can) Relief(this, folds ? "base" : "ability", sign, 34, Ink);
+        Plain(this, new Vector2(key.GetCenter().X, key.Position.Y + 54), name, Menu.Letters(name, Kit.Small, key.Size.X - 4, Strong, true), can ? Ink : Quiet, HorizontalAlignment.Center, Strong);
+        if (!can)
         {
-            float cap = CapWide(key, most: 70);
-            var keyAt = new Rect2(press.End.X - cap - 5, press.Position.Y + 40, cap, 25);
-            Look.Cap(this, keyAt.Position, key, most: Math.Max(26, cap + 0.1f), strength: KeyLight(press));
-            KeyNames["SelectionPanel Ability"] = (press, keyAt, key); // no text
+            Plain(this, sign + new Vector2(0, 10), Minutes(soonest + Tide.TicksPerSecond - 1), Kit.Title, Ink, HorizontalAlignment.Center, Title);
+            Bar(this, new Rect2(key.Position.X + 6, key.End.Y - 3, key.Size.X - 12, 3), 1 - soonest / (float)Math.Max(1, type.Ability.Rest), Quiet);
         }
-        Button(press, click => { if (click.ButtonIndex == MouseButton.Right) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, click.ShiftPressed); }, new Tip(on ? end : type.Ability.Name, T(type.Ability.Text) + ".", Act.Ability));
-        _shown[Act.Ability] = Seen(press);
-        // Whether the units decide themselves.
-        var self = new Rect2(box.Position.X, box.End.Y - 34, box.Size.X, 34);
+        else if (!on && ready < same.Length) Plain(this, key.Position + new Vector2(6, 17), $"{ready}/{same.Length}", Kit.Small, Quiet, font: Title); // no text
+        if (ShowsKeys) KeyName(this, Act.Ability, key, new Vector2(key.End.X - 4, key.Position.Y + 14), key.Size.X / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Mark);
+        Tip tip = folds ? new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability)
+            : new Tip(on ? EndOf(type) : type.Ability.Name, $"{T(type.Ability.Text)}.\n{T("Right-click")}: {T("Automatic")} ({(same.All(Battle.AutoOf) ? T("On") : T("Off"))})", Act.Ability); // no text
+        Button(key, click => { if (click.ButtonIndex == MouseButton.Right && !folds) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, click.ShiftPressed); }, tip);
+        _shown[Act.Ability] = Seen(key);
+    }
+
+    /// <summary>Whether the units decide themselves, with the switch of the menus.</summary>
+    private void PaintSelf(Rect2 self, bool by)
+    {
         if (Hovers(self)) Part(this, self, new Color(1, 1, 1, 0.12f));
-        // The switch of the menus.
-        Texture2D turn = Menu.Theme.GetIcon(by ? "checked" : "unchecked", "CheckButton"); // no text
         var knob = new Rect2(self.End.X - 63, self.Position.Y + 5, 59, 24);
         Plain(this, self.Position + new Vector2(8, 24), T("Automatic"), Menu.Letters(T("Automatic"), Kit.Small, self.Size.X - 78, Strong, true), by ? Ink : Quiet, font: Strong);
-        Unmirrored(this, turn, knob, Colors.White);
+        Unmirrored(this, Menu.Theme.GetIcon(by ? "checked" : "unchecked", "CheckButton"), knob, Colors.White); // no text
         Button(self, _ => Battle.Do(Act.OwnAbility), new Tip(T("Automatic ability"), T("Units use it by themselves."), Act.OwnAbility));
         _shown[Act.OwnAbility] = Seen(self);
     }
