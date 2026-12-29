@@ -762,14 +762,16 @@ public partial class Main : Node
             if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowTable, seconds);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else if (rival != null) LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country, battle.Level)); else LoadMatch(); };
             result.Elsewhere += () => { MatchChoice.DrawCoast(); LoadMatch(); };
-            result.Harder += () =>
+            result.Harder += () => OnLevel(1);
+            result.Easier += () => OnLevel(-1);
+            void OnLevel(int by)
             {
-                if (rival != null) { MatchChoice.SetRivalLevel(battle.Level + 1); LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country)); return; }
-                if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
-                if (MatchChoice.Many) MatchChoice.Raise();
-                if (battle.Match.Setup.AgainstOne) MatchChoice.SetLevel(battle.Level + 1);
-                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is < BotLevel.Admiral and var level ? p with { Computer = level + 1 } : p)] });
-            };
+                if (rival != null) { MatchChoice.SetRivalLevel(battle.Level + by); LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country)); return; }
+                if (!teams) { MatchChoice.SetLevel(battle.Level + by); LoadMatch(); return; }
+                if (MatchChoice.Many) MatchChoice.Raise(by);
+                if (battle.Match.Setup.AgainstOne) MatchChoice.SetLevel(battle.Level + by);
+                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is { } level ? p with { Computer = MatchChoice.Beside(level, by) } : p)] });
+            }
             result.Home += ShowHome;
             result.Onward += () => ShowCoast();
             result.Change += ShowStart;
