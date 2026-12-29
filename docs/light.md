@@ -4,6 +4,8 @@ December 29, 2026. The owner: "I think we should think about hdr and ray tracing
 
 ![Left without HDR, in the middle with it, right only what is brighter than white](../design/shots/light-hdr.jpg)
 
+The two pictures side by side are from two states of the game: the newer one shows fewer bars of health. That is not HDR.
+
 ## HDR
 
 A MacBook with M1 Pro can show light that is several times brighter than white paper. With HDR the battle uses that: sun on the waves, muzzle flashes, explosions, lightning, lava, beams, gold, lamps and windows at night. Ground, sea, paint and panels stay as they are.
@@ -18,9 +20,9 @@ A MacBook with M1 Pro can show light that is several times brighter than white p
 | The curve | ACES ends at white, so with HDR it is AgX with exposure 1.3, contrast 1.65 and 0.9 of the colour. These three were found by laying both curves over the light of the twelve moments, for screens with 1 to 8 times white. One set fits all of them | `Hdr.Dress` |
 | What shines | Fire, lamps and beams get more light, and only their hottest part, so fire stays orange. A spark of the sun gets a hot heart and no larger size. How much depends on the room that the screen has above white now | `bright.gdshaderinc` |
 | Panels | With HDR the engine mixes light and not the numbers of the screen, so dark glass turned grey and see-through. One paint for all flat things works out another share for each point | `panel_light.gdshader`, `flat_light.gdshaderinc` |
-| Paint and sand | They end at white. After the picture is drawn and before the glow, one step on the graphics card holds everything back that has less than two times the light of white: a sunny roof, sand, snow. What has more is fire, a lamp or a mirror of the sun, and goes through | `PaperWhite.cs`, `paper_white.glsl` |
+| Paint and sand | They end at white. After the picture is drawn and before the glow, one step on the graphics card holds everything back that has less than 3.2 times the light of white: a sunny roof, sand, snow. What has more is fire, a lamp or a mirror of the sun, and goes through | `PaperWhite.cs`, `paper_white.glsl` |
 | A plain screen | The setting rests: the curve is the old one again and nothing is held back, so the picture is the one of Off. On stays chosen, and the line says *Not on this screen* | `Hdr.Shines` |
-| Pictures for others | Photos, the small picture of a save and the picture of the screen (P) have the plain curve or are turned into 8 bits | `Hdr.PlainOf`, `Hdr.Plain` |
+| Pictures for others | Photos, the small picture of a save and the picture of the screen (P) have the plain curve and no extra light, or are turned into 8 bits | `Hdr.PlainOf`, `Hdr.Plain` |
 | Tools | Everything that starts with words of its own (trailer, tests, pictures) draws without HDR, whatever the player chose | `Hdr.Apply` |
 
 A new flat shader that writes colours as numbers of the screen ends with `as_shown(...)`, and gets its colours with `Hdr.Numbers`. Without that it is too pale with HDR.
@@ -29,25 +31,36 @@ A new flat shader that writes colours as numbers of the screen ends with `as_sho
 
 This machine has no such screen. `tools/bright_engine.py` makes a copy of Godot that believes that its screen can go to 4 times white. The engine then works out the same picture as for such a screen, and `tools/light.py` reads the light out of it.
 
-**How much of the picture is above white**, in parts of the twelve moments. *Before* is the first try, *now* is with the step for paint and sand.
+**How much of the picture is above white**, in parts of the twelve moments, for a screen with four times white. *Before* is the first try, *now* is with the step for paint and sand.
 
 | What | Before | Now | Brightest point now (white is 1) |
 | --- | --- | --- | --- |
-| Sand, desert | 3.84 % | 0.06 % | 1.9 (a shot over it) |
+| Sand, desert | 3.84 % | 0.00 % | 1.1 |
 | Snow, winter | 0.09 % | 0 | 0.85 |
-| Beach | 0.17 % | 0 | 0.82 |
-| Roofs of a base in the sun | 1.25 % | 0.07 % | 3.0 (its lamps) |
-| Hulls | 11.54 % | 1.10 % | 3.1 (edges of metal) |
-| Sun on the water | 1.81 % | 0.79 % | 3.0 |
-| Lightning | 4.35 % | 1.72 % | 3.8 |
-| Beams at sea | 1.63 % | 0.58 % | 4.1 |
-| Fire and explosions | 10.01 % | 7.20 % | 3.4 |
-| Lamps of a giant | 2.49 % | 1.64 % | 3.0 |
-| Lit windows of a ship | 15.57 % | 3.02 % | 1.8 |
+| Hulls in the sun | 11.54 % | 0.04 % | 3.1 (a few edges of metal) |
+| White and mint roofs, sea | 15.57 % | 0.01 % | 1.05 |
+| Sun on the water | 1.81 % | 0.31 % | 3.0 |
+| Lightning | 4.35 % | 2.37 % | 4.0 |
+| Beams at sea | 1.63 % | 0.47 % | 4.3 |
+| Fire and explosions | 10.2 % | 4.6 % | 3.7 |
+| Lamps of a giant | 2.49 % | 0.46 % | 3.1 |
+| A fight at night | 0.91 % | 0.14 % | 2.7 |
 
-A whole picture has between 0 and 0.21 % above white, before it was up to 3.43 %.
+A whole picture has 0.01 to 0.07 % above white (six of the twelve moments), before it was up to 3.43 %. Two kinds have no number of their own: lava is in none of the twelve moments, and lit windows at night are too small in them.
 
-@@MORE@@
+**Other numbers**
+
+| Question | Answer |
+| --- | --- |
+| Middle tones, HDR beside Off | 2 to 5 of 255 apart, chance in the fight included. Winter is a little lighter: +4 |
+| Panels, words and faces | On more than 20 pages 1 to 2 of 255 apart, faces and moving portraits up to 4, none above white |
+| Photos and the small picture of a save | The same as with Off |
+| Off beside the version before | Outside the fight every point is the same. In the fight smoke, wrecks and waves fall by chance, and the version before differs from itself in the same way |
+| New shaders when it is turned on | 5 small flat ones, 2 when the menu made them ready, and none the second time. No shader of the battle |
+| Moving to a plain screen and back | No new shader, 0 to 0.2 ms |
+| Turning the switch | 10 to 32 ms on this machine, once |
+
+**A fresh judge** saw seven pairs without knowing which is which. In desert, high and sea HDR was preferred, in winter Off, because the snow had more detail; the other three were equal. The judge also found white and mint paint that still shone. After that the limit for paint went from 2.0 to 3.2, and the table shows the numbers after it.
 
 ## Reflections: tried, and out again
 
@@ -83,5 +96,6 @@ Five minutes. Take the MacBook with its own screen and the HP Z32 beside it. Set
 - The step for paint and sand has never run with Metal, only with Vulkan.
 - Moving between two screens was only played through in a test: the room above white went from 4 to 1 and back.
 - Streaming with HDR on was not tried. What a stream shows is then up to the streaming program and the system.
-- Turning HDR on or off takes 10 to 32 ms here, once, when the player presses the switch. The wish was 10.
+- The switch itself takes longer than the 10 ms that were wanted: see the table.
+- Pale columns of light over a base stay just below white; only their foot shines.
 
