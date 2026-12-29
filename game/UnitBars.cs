@@ -134,7 +134,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (!giant && !pointed && !(chosen && (Battle.Selected.Count <= 8 || type.Health >= 3000)) && (Under(i) || Covered(at))) continue; // but the player must see what he has selected, above all what is dear
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 8 : 5;
+            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant || now.Team[i] != Sides.Own ? 8 : 6;
             Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health); // red is the enemy alone
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
@@ -230,17 +230,17 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             Color side = Sides.ColourOf(player);
             if (team == Sides.Own)
             {
-                Disc(this, at, 14, new Color(Dark, 0.88f));
+                Disc(this, at, 11.5f, new Color(Dark, 0.88f));
                 // A whole ring is a disc under another one. Only one with a gap has to be drawn as a line.
-                if (health > 0.995f) { Disc(this, at, 13.4f, OfHealth(1)); Disc(this, at, 11.2f, new Color(Dark, 1)); }
-                Disc(this, at, 10.5f, side.Darkened(0.15f));
-                if (health <= 0.995f) DrawArc(at, 12.3f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
+                if (health > 0.995f) { Disc(this, at, 11, OfHealth(1)); Disc(this, at, 9.3f, new Color(Dark, 1)); }
+                Disc(this, at, 8.7f, side.Darkened(0.3f));
+                if (health <= 0.995f) DrawArc(at, 10.1f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 1.8f, true);
             }
-            else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(16, new Color(Dark, 0.88f)), (13.5f, side.Darkened(0.12f))])
+            else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(11.2f, new Color(Dark, 0.88f)), (9.4f, side.Darkened(0.3f))])
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);
-            Icon(this, sign, at, 15, Colors.White);
-            if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(15, 13), 6.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));
-            if (count > 1) Plate(this, at + new Vector2(20, 6), $"{count}", Kit.Mark, Ink);
+            Icon(this, sign, at, 12, Colors.White);
+            if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(13, 11), 6.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));
+            if (count > 1) Plate(this, at + new Vector2(16, 6), $"{count}", Kit.Mark, Ink);
         }
 
         void Name(Vector2 at, string text, Color colour) => Plate(this, at - new Vector2(Wide(text, Kit.Mark, Strong) / 2, 0), text, Kit.Mark, colour);
