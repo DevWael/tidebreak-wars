@@ -37,7 +37,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
 
         if (own.Unlimited) Part(0, 126, "vent", Gold, T("Unlimited"), Kit.Text, Gold, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
         else Part(0, 126, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? T("Work stopped") : $"+{own.Income:N0}", poor ? Bad : Quiet,
-            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasGold ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
+            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
         int spare = own.PowerMade - own.PowerUsed;
         Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : Kit.Chosen;
         // Power is a bar: how much of what the plants make is used. When it is not enough, the bar is red, and a line shows how far the power goes.
