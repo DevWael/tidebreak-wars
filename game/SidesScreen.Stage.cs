@@ -120,7 +120,7 @@ public abstract partial class SidesScreen
         {
             _scene = new Scene(this) { Name = plan.Id };
             _map.AddSibling(_scene);
-            var map = new MissionMap(plan);
+            var map = new MissionMap(plan) { Hidden = y => Slant * (1 - y / FootTop) };
             _scene.AddChild(map);
             map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             var shade = new Shade { MouseFilter = MouseFilterEnum.Ignore };
