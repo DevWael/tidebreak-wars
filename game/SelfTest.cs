@@ -1081,6 +1081,11 @@ public partial class SelfTest(Main main) : Node
         bool placing = battle.Placing == plant;
         await Tap(Key.Escape);
         Check("Esc ends the search for a place and opens no menu", placing && battle.Placing < 0 && !main.HasScreen);
+        await Tap(Key.Y);
+        await Frames(2);
+        await Click(menu.PageBox(Tab.Structures).GetCenter(), MouseButton.Left);
+        Check("from another page one press on the green tab opens it and takes up what is ready", battle.OpenTab == Tab.Structures && battle.Placing == plant, $"{battle.OpenTab} {battle.Placing}");
+        await Tap(Key.Escape);
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));

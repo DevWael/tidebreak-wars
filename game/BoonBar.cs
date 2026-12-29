@@ -49,7 +49,7 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
                 _pictures[kind] = place;
             }
             // While the key is held a number chooses.
-            if (held && Array.IndexOf(order, kind) is < 9 and var n) Look.Cap(this, place.Position + new Vector2(2, 3), $"{n + 1}");
+            if (held && Array.IndexOf(order, kind) is < 9 and var n) Look.Cap(this, place.Position + new Vector2(place.Size.Y > Low ? Side - 28 : 2, 3), $"{n + 1}");
             y += HighOf(kind);
         }
     }

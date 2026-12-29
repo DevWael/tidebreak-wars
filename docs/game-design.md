@@ -269,7 +269,7 @@ The HUD keeps the map clear and puts the tide where the eye already goes. Screen
 
 - **Top centre:** the Tide Clock, a horizontal bar showing the current phase, time to the next, and the next two phases ahead.
 - **Right, between the minimap and the build menu:** brine-fire, power used and available, the army. The top left is for hints and news.
-- **Right, below the minimap:** production in six pages (structures, defences, infantry, vehicles, aircraft, ships) with a picture for each thing, a strip with everything that is being made, the keys of Red Alert 3, and the tools to sell and repair. A small wave or anchor on a picture says that the unit will find the tide against it when it is ready.
+- **Right, below the minimap:** production in six pages (structures, defences, infantry, vehicles, aircraft, ships) with a picture for each thing, tabs that show what is being made, the keys of Red Alert 3, and the tools for walls, to repair and to sell. A small wave or anchor on a picture says that the unit will find the tide against it when it is ready.
 - **Top right:** match time, speed and stand-still buttons, and the minimap with the water as it is now and rings for fresh news. The build tabs go below it.
 - **Left:** the latest four events, bad news first. A click goes there and selects the units.
 - **Bottom centre:** selected unit card with a tile for each type, health, veterancy and the one secondary-ability button. While an order waits for a place, a strip says what the mouse does. Above it a tab for each control group.
