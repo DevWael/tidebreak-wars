@@ -50,9 +50,9 @@ public static class WindowPoints
     internal static bool Write(string path, bool all)
     {
         using var file = new ConfigFile();
-        if (file.Load(path) == Error.Ok ? file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all : all) return false;
+        if (file.LoadWhole(path) ? file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all : all) return false;
         file.SetValue("display", "window/dpi/allow_hidpi", all);
-        return file.Save(path) == Error.Ok;
+        return file.SaveWhole(path);
     }
 
     private const string Pictures = "rendering_device/vsync/frame_queue_size";
@@ -61,10 +61,10 @@ public static class WindowPoints
     public static bool Queue(int count)
     {
         using var file = new ConfigFile();
-        if (file.Load(File) != Error.Ok && count == 2) return true;
+        if (!file.LoadWhole(File) && count == 2) return true;
         if (count == 2) { if (!file.HasSectionKey("rendering", Pictures)) return true; file.EraseSectionKey("rendering", Pictures); }
         else file.SetValue("rendering", Pictures, count);
-        return file.Save(File) == Error.Ok;
+        return file.SaveWhole(File);
     }
 
     /// <summary>For the speed test: the next start draws like this.</summary>
@@ -73,7 +73,7 @@ public static class WindowPoints
         if (!Queue(pictures)) return false;
         Write(File, all);
         using var file = new ConfigFile();
-        file.Load(File);
+        file.LoadWhole(File);
         return file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all && file.GetValue("rendering", Pictures, 2).AsInt32() == pictures;
     }
 
