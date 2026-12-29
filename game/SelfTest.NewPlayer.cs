@@ -74,6 +74,9 @@ public partial class SelfTest
         long gap = battle.PlaceCell < 0 ? -1 : map.Between(battle.PlaceCell, home);
         Check("on the main building it slips beside it and says yes", battle.PlaceState == Site.Fine && gap > 0, $"{battle.PlaceState} {gap}");
         Shoot("newplayer-slip");
+        battle.LookAt(new Vector2(far.X, far.Z));
+        await Frames(30);
+        Check("far from the base it stays under the mouse and says why", battle.PlaceState is Site.TooFar or Site.Unseen && battle.PlaceCell >= 0, $"{battle.PlaceState}");
         await Tap(Key.Escape);
 
         // ---- Who has to be brought there ----
