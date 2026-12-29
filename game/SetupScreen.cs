@@ -354,8 +354,8 @@ public sealed partial class SetupScreen : ChoiceScreen
             // On a plate only what the mouse is on has a ground of its own.
             if (Plate == null || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
             Paint();
-            Look.Straight(this);
             if (Chosen) Tick(this, Size.X);
+            Look.Straight(this);
         }
 
         /// <summary>The row of which it is a part, or nothing.</summary>
