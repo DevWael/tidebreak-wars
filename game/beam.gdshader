@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
+#include "res://bright.gdshaderinc"
 
 // A column of light over a vent. It covers a little of what is behind it, because light alone cannot be seen
 // over pale sand. It fades towards its edges and its top, and rings of light climb up in it.
@@ -13,6 +14,6 @@ void fragment() {
 	float height = 1.0 - 2.0 * UV.y; // the wall of the engine's cylinder has the upper half of the picture
 	float climb = 0.8 + 0.2 * sin(height * 34.0 - TIME * 4.0);
 	float light = strength * middle * climb * pow(clamp(1.0 - height, 0.0, 1.0), 1.7) * smoothstep(0.0, 0.05, height);
-	ALBEDO = mix(colour, vec3(1.0), 0.18 * pow(middle, 6.0)) * light * 1.6;
+	ALBEDO = mix(colour, vec3(1.0), 0.18 * pow(middle, 6.0)) * light * 1.6 * (1.0 + over_white);
 	ALPHA = light * 0.9;
 }

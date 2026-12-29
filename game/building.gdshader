@@ -126,7 +126,7 @@ void fragment() {
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	// The sky lights the walls too: without it every wall that faces the player is black.
 	float wall_light = 0.42 * (1.0 - smoothstep(0.35, 0.65, facing.y)) * smoothstep(-0.6, -0.1, facing.y);
-	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + colour.rgb * glow * 2.2 * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
+	EMISSION = remembered(painted, max(sight, 0.25)) * wall_light * (1.0 - burnt) + shining(colour.rgb * glow * 2.2) * (1.0 - burnt) * (1.0 - 0.94 * asleep) * sight + mist_colour.rgb * mist * mix(0.62, 1.0, sight);
 	EMISSION += vec3(0.9, 0.17, 0.015) * glows * sight;
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
 	if (night.x > 0.0) {
@@ -139,6 +139,6 @@ void fragment() {
 		// Warm windows in rows, some of them dark. Fine models have windows of their own, which glow.
 		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
 		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim) * (1.0 - fine);
-		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx));
+		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx)) * (1.0 + over_white);
 	}
 }
