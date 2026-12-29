@@ -34,13 +34,15 @@ public partial class Firsts(Main main, string parts) : Node
         Engine.MaxFps = 60;
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
         // As for somebody who has been in the menu for some seconds. The menu begins with it when all else is ready.
-        while (Rehearsal.Done.Methods == 0) await Frames(1);
+        bool menu = parts == "menu"; // no text
+        while (Rehearsal.Done.Methods == 0 && !menu) await Frames(1);
         Spent.Switch(true);
         GetTree().ProcessFrame += Begin;
         // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
         bool drawn = DisplayServer.GetName() != "headless"; // no text
         if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = End, ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
-        try { foreach (string part in parts.Split(',')) await Play(_part = part); }
+        if (menu) await InTheMenu();
+        else try { foreach (string part in parts.Split(',')) await Play(_part = part); }
         catch (Exception problem) { GD.PrintErr(problem); }
         GetTree().ProcessFrame -= Begin;
         if (drawn) RenderingServer.FramePostDraw -= End;
@@ -74,12 +76,13 @@ public partial class Firsts(Main main, string parts) : Node
         if (took < _over && shaders == 0) return;
         Spent.To(Spent.Part.Rest);
         Spent.Take(_spent);
-        _slow.Add(new Slow(_part, What(), _battle.Now.Tick / (double)Tide.TicksPerSecond, took, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _collected,
+        double? menuTime = _battle == null ? Time.GetTicksMsec() / 1000.0 : null;
+        _slow.Add(new Slow(_part, What(), menuTime ?? _battle.Now.Tick / (double)Tide.TicksPerSecond, took, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _collected,
             (int)System.Runtime.JitInfo.GetCompiledMethodCount(true) - _pieces, shaders, GC.GetAllocatedBytesForCurrentThread() - _asked,
             string.Join(", ", _spent.Select((ms, n) => (ms, n)).Where(s => s.ms >= 1.5).OrderByDescending(s => s.ms).Select(s => $"{Spent.Names[s.n]} {s.ms:F1}"))));
     }
 
-    private string What() => $"{_what} [{string.Join(' ', _battle.Now.Events.Select(e => e.Kind).Distinct().Take(6))}]".Trim();
+    private string What() => _battle == null ? Ahead.Doing : $"{_what} [{string.Join(' ', _battle.Now.Events.Select(e => e.Kind).Distinct().Take(6))}]".Trim();
 
     private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
     private async Task Wait(double seconds) { for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < seconds && _battle.Match.Winner < 0;) await Frames(1); }
@@ -93,6 +96,14 @@ public partial class Firsts(Main main, string parts) : Node
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
         if (part == "owner") setup = Owned(setup); // no text
+        int ends = 0;
+        if (part == "end") // no text
+        {
+            // The same match played beside tells when it is over.
+            setup = setup with { UnlimitedMoney = true, Players = [.. setup.Players.Select((p, n) => p with { Computer = setup.Players.Length > 2 && n == 0 ? null : n < setup.Players.Length - 1 ? BotLevel.Admiral : BotLevel.Easy })] };
+            ends = await Beside.Run(() => { var played = new Match(setup); while (played.Winner < 0 && played.World.Tick < 80 * 1200) { played.World.Events.Clear(); played.Step(); } return played.World.Tick; });
+            GD.Print($"END at minute {ends / 1200.0:F1}"); // no text
+        }
         if (part == "steps") Graphics.Adapts = true; // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
@@ -109,6 +120,13 @@ public partial class Firsts(Main main, string parts) : Node
             case "settings": await Settings(); break;
             case "steps": await Steps(); break;
             case "owner": await Owner(); break;
+            case "end":
+                _counts = false;
+                _battle.SkipTo(ends - 60);
+                await Wait(1);
+                _counts = true;
+                for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < 60;) { _what = $"{(IsInstanceValid(_battle) ? _battle.Ending : null)} {main.ScreenName}, beside it: {Beside.Names}"; await Frames(1); } // no text
+                break;
             default: GD.Print($"no part {part}"); break;
         }
         _counts = false;
@@ -293,6 +311,17 @@ public partial class Firsts(Main main, string parts) : Node
             if (_battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed && _battle.Now.Place[i] is var at && ((int)at.X / 60, (int)at.Z / 60) is var square) squares[square] = squares.GetValueOrDefault(square) + 1;
         ((int x, int y), _) = squares.OrderByDescending(s => s.Value).ThenBy(s => s.Key).First();
         return new Vector2(x * 60 + 30, y * 60 + 30);
+    }
+
+    // The first screen from the start of the program: its film goes on while the game gets ready beside it and between its pictures.
+    private async Task InTheMenu()
+    {
+        (_part, _what, _counts) = ("menu", "", true); // no text
+        for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalMinutes < Option("minutes", "1").ToFloat();) await Frames(1); // no text
+        _counts = false;
+        double[] order = [.. _all.Order()];
+        GD.Print($"MENU {order.Length} pictures, middle {order[order.Length / 2]:F1} ms, over 15 ms {order.Count(t => t > 15)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}, {_slow.Sum(s => (long)s.Shaders)} shaders; translated after {Rehearsal.Done.Seconds:F0} s of work");
+        foreach (Slow s in _slow.OrderByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) GD.Print($"  {s.Took,6:F1} ms at {s.At,5:F1} s: {s.What}, translated {s.Translated:F1}, tidied up {s.Collected:F1}, {s.Shaders} shaders, {s.Asked / 1024} KB"); // no text
     }
 
     // Which of the picture settings makes new shaders when it goes from High to Low, and which only new buffers.

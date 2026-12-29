@@ -50,6 +50,7 @@ public static partial class Ahead
         if (++_pause % Between != 0) return true;
         if (_things.TryDequeue(out Func<Node>? thing))
         {
+            Doing = $"shaders, {_things.Count} left"; // no text
             try { Hide(thing()); }
             catch (Exception problem) { GD.PushWarning($"A shader could not be made ahead: {problem.Message}"); } // no text; it comes when it is needed
             return true;

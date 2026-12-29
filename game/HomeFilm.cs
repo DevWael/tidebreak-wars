@@ -41,13 +41,20 @@ public sealed partial class HomeFilm : Control
         _player.Modulate = new Color(1, 1, 1, 0);
         Resized += Fit;
         Fit();
-        if (_slow || !Moves || DisplayServer.GetName() == "headless") return; // the first picture is enough
+    }
+
+    // Its first picture stands there meanwhile. While the menu makes shaders and shapes a film would stop again and again, and Judge would think that the computer is too slow.
+    private bool Begins()
+    {
+        if (_player.Stream != null) return true;
+        if (_slow || !Ahead.Ready || DisplayServer.GetName() == "headless") return false; // the first picture is enough
         _player.Stream = GD.Load<VideoStream>(Film);
         _player.Play();
         if (_at >= Key) _player.StreamPosition = _at;
+        return true;
     }
 
-    public override void _ExitTree() => _at = _player.IsPlaying() ? Math.Floor(_player.StreamPosition / Key) * Key : 0;
+    public override void _ExitTree() { if (_player.Stream != null) _at = _player.IsPlaying() ? Math.Floor(_player.StreamPosition / Key) * Key : 0; }
 
     // It fills the screen. The menu of Arabic stands at the right, so there the picture is the other way round.
     private void Fit()
@@ -62,7 +69,8 @@ public sealed partial class HomeFilm : Control
     public override void _Process(double delta)
     {
         _began = Stopwatch.GetTimestamp();
-        if (!Moves) { _drifts += delta; QueueRedraw(); return; }
+        if (!Moves) { if (Ahead.Ready) { _drifts += delta; QueueRedraw(); } return; }
+        if (!Begins()) return;
         if (_slow)
         {
             if (!_player.IsPlaying()) return;
