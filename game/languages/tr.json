@@ -2967,7 +2967,9 @@
   "Draw a plan": "Plan çiz",
   "Draw a plan (hold)": "Plan çiz (basılı tut)",
   "Line: go. Ring: hold. Cross: not here": "Çizgi: git. Halka: bekle. Çarpı: burası değil",
-  "Draw your plan on the map. In the match, hold:": "Planını haritaya çiz. Maçta basılı tut:"
+  "Draw your plan on the map. In the match, hold:": "Planını haritaya çiz. Maçta basılı tut:",
+  "HDR": "HDR",
+  "Not on this screen": "Bu ekranda yok"
  },
  "help": {
   "How to play": "Nasıl oynanır",
