@@ -19,8 +19,9 @@ public static partial class Ahead
     private static int _pause;
     private static bool _warm;
 
-    /// <summary>How many shaders the engine has made ready so far, those of the panels included.</summary>
-    public static ulong Shaders => Graphics.Compiled();
+    /// <summary>How many shaders the engine has made ready so far that a picture has to wait for. The faster ones that it makes afterwards for things that are there already do not count: nobody waits for those.</summary>
+    public static ulong Shaders => Made(RenderingServer.RenderingInfo.PipelineCompilationsMesh) + Made(RenderingServer.RenderingInfo.PipelineCompilationsSurface) + Made(RenderingServer.RenderingInfo.PipelineCompilationsDraw) + Made(RenderingServer.RenderingInfo.PipelineCompilationsCanvas);
+    private static ulong Made(RenderingServer.RenderingInfo how) => RenderingServer.GetRenderingInfo(how);
 
     // What a match does not have from its beginning. The rest comes with the models below.
     private static readonly string[] Files =
