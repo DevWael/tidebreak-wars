@@ -690,6 +690,10 @@ public partial class SelfTest(Main main) : Node
         // The unit card does with the mouse what the keys do.
         SelectionPanel card = main.Hud!.Part<SelectionPanel>();
         await Frames(2);
+        Check("three orders and the stance are there at first, with their names", !Settings.AllOrders && card.Buttons.ContainsKey(Act.Retreat) && !card.Buttons.ContainsKey(Act.Patrol) && !card.Buttons.ContainsKey(Act.HoldGround));
+        await Click(card.MoreOrders.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("one key brings all of them, and they stay", Settings.AllOrders && card.Buttons.ContainsKey(Act.Patrol) && card.Buttons.ContainsKey(Act.HoldGround) && card.Buttons.ContainsKey(Act.GoHome));
         await Click(card.Buttons[Act.AttackMove].GetCenter(), MouseButton.Left);
         bool waits = battle.Pending == OrderKind.AttackMove;
         await Click(card.Buttons[Act.HoldGround].GetCenter(), MouseButton.Left);
@@ -1693,7 +1697,7 @@ public partial class SelfTest(Main main) : Node
         }
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
         Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
-        Node? Medals() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "Medals");
+        Node? Medals() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "Medals");
         // Godot numbers equal names, so the cards are known by their picture. The headings have one too.
         MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is PanelContainer)];
 

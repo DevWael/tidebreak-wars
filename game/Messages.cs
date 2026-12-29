@@ -47,7 +47,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         foreach ((string text, Color colour, double until) in _messages) Say(text, 21, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
         if (Battle.Watching && Battle.Replay == null) Say(Pad.InUse ? $"{Pad.Sign(PadKey.Menu)} {T("menu")}" : T("You are watching. Esc: menu"), 19, Quiet, 1);
         if (Battle.Planning) Say(T($"PLANNING   {Keys.Name(Act.Planning)}: start"), 21, Gold, 1);
-        if (Battle.Frozen && Battle.Replay == null && Battle.Together == null) Say(T($"PAUSED   {Keys.Name(Act.Freeze)}: go on"), 21, Gold, 1);
+        if (Battle.Frozen && Battle.Replay == null && Battle.Together == null) Say(T("Paused").Caps(), 21, Gold, 1);
         if (Battle.ShowTide && Battle.Tides.Still) Say(T("No tide in this match"), 19, Ink, 1);
         else if (Battle.ShowTide) Say(T("Blue: floods later.   Yellow: dries later"), 19, Ink, 1);
 

@@ -24,8 +24,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         const float wide = Pad * 2 + PictureWide + Between;
         if (Battle.Selected.Count == 0) return WideCard;
         UnitType type = Battle.SubgroupType;
-        if (type.IsBuilding && Battle.Base != null) return wide + BuildingWide + (type.Makes.Length > 0 ? Between + WorkWide : 0);
+        if (type.IsBuilding && Battle.Base != null) return wide + BuildingWide + (HasWork(type) ? Between + WorkWide : 0);
         return wide + Orderly + (!type.IsBuilding && (type.Ability.Name != "" || type.Role == Role.BaseVehicle && Battle.Base != null) ? Between + AbilityWide : 0);
+    }
+
+    /// <summary>Whether one of the selected buildings of this type works on something. Without that the card is short.</summary>
+    private bool HasWork(UnitType type)
+    {
+        if (type.Makes.Length == 0 || Battle.Base is not { } own) return false;
+        foreach (JobView job in own.Jobs) foreach (int i in Battle.Selected) if (job.Maker == i && Battle.Now.Type[i] == type.Index) return true;
+        return false;
     }
 
     /// <summary>The buttons as they are drawn now, for the self-test.</summary>
@@ -51,7 +59,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool alone = same.Length == Battle.Selected.Count;
         PaintPicture(card, type, same.Length, alone && (type.IsBuilding || same.Length == 1));
         bool works = type.IsBuilding && Battle.Base != null;
-        float side = works ? type.Makes.Length > 0 ? WorkWide : 0 : type.IsBuilding || type.Ability.Name == "" && (type.Role != Role.BaseVehicle || Battle.Base == null) ? 0 : AbilityWide;
+        float side = works ? HasWork(type) ? WorkWide : 0 : type.IsBuilding || type.Ability.Name == "" && (type.Role != Role.BaseVehicle || Battle.Base == null) ? 0 : AbilityWide;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
         var right = new Rect2(card.End.X - Pad - side, middle.Position.Y, side, middle.Size.Y);
         PaintTitle(now, middle, type, same);
@@ -323,31 +331,62 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private static readonly (Act Act, string Icon, Stance Stance)[] Stances =
         [(Act.Aggressive, "s-chase", Stance.Aggressive), (Act.Guard, "s-guard", Stance.Guard), (Act.HoldGround, "s-hold", Stance.HoldGround), (Act.HoldFire, "s-quiet", Stance.HoldFire)];
 
+    /// <summary>What everybody needs, with its name. The rest comes with the last key, and stays until that is pressed again.</summary>
+    private static readonly Act[] First = [Act.AttackMove, Act.Stop, Act.Retreat];
+    /// <summary>The key for all orders or the few, for the self-test.</summary>
+    public Rect2 MoreOrders { get; private set; }
+
     private void PaintOrders(Snapshot now, Rect2 box, int[] same)
     {
-        const float high = 62;
-        bool mines = Battle.CanLayMines;
-        int count = mines ? 14 : 13;
-        float side = Math.Min(62, (box.Size.X - 24 - (count - 1) * 4) / count), x = box.Position.X, y = box.End.Y - high + 3;
+        const float high = 62, last = 40;
+        bool all = Settings.AllOrders, mines = Battle.CanLayMines;
         Stance stance = Battle.StanceOf(same[0]);
-        foreach ((Act act, string icon, OrderKind waits) in Orders) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
+        int count = !all ? First.Length + 1 + (mines ? 1 : 0) : mines ? 14 : 13;
+        float side = (box.Size.X - last - 4 - (all ? 24 : 0) - count * 4) / count, x = box.Position.X, y = box.End.Y - high + 3;
+        if (all) side = Math.Min(62, side);
+        foreach ((Act act, string icon, OrderKind waits) in Orders) if (all || First.Contains(act)) Key(act, icon, waits != OrderKind.None && Battle.Pending == waits);
         if (mines) Key(Act.LayMines, "o-mine", Battle.Pending == OrderKind.LayMines);
-        x += 12;
-        // The four stances are one switch: exactly one of them is on.
-        Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
-        foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
-        // A switch of its own: any stance goes with it.
-        x += 12;
-        Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
+        if (all)
+        {
+            x += 12;
+            // The four stances are one switch: exactly one of them is on.
+            Part(this, new Rect2(x - 5, y - 5, side * 4 + 22, high + 9), new Color(0, 0, 0, 0.35f), new Color(Brass, 0.45f));
+            foreach ((Act act, string icon, Stance which) in Stances) Key(act, icon, which == stance);
+            // A switch of its own: any stance goes with it.
+            x += 12;
+            Key(Act.GoHome, "repair", same.All(Battle.CaresOf));
+        }
+        else
+        {
+            // One key for the stance: it says which one it is, and a press takes the next.
+            int at = Array.FindIndex(Stances, s => s.Stance == stance);
+            (Act now1, string icon, _) = Stances[at];
+            Key(now1, icon, false, Stances[(at + 1) % Stances.Length].Act);
+        }
+        var more = MoreOrders = new Rect2(box.End.X - last, y, last, high);
+        KeyBox(this, more, Hovers(more));
+        Icon(this, all ? "left" : "plus", more.GetCenter(), 20, Brass.Lightened(0.25f)); // no text
+        Button(more, _ => Settings.SetAllOrders(!all), new Tip(all ? T("Fewer orders") : T("All orders"), ""));
 
-        // The sign, and the key for it. The name stands in the card under the mouse.
-        void Key(Act act, string icon, bool lit)
+        // The sign, and the key for it. With room for it the name stands there too, else in the card under the mouse.
+        void Key(Act act, string icon, bool lit, Act? does = null)
         {
             var key = new Rect2(x, y, side, high);
             KeyBox(this, key, Hovers(key), lit);
-            Relief(this, icon, new Vector2(key.GetCenter().X, y + 22), 32, lit ? new Color("241400") : Brass.Lightened(0.25f));
-            KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
-            Button(key, press => Battle.Do(act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Everybody out"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
+            Color ink = lit ? new Color("241400") : Brass.Lightened(0.25f);
+            if (side < 100)
+            {
+                Relief(this, icon, new Vector2(key.GetCenter().X, y + 22), 32, ink);
+                KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, lit ? Dark : Gold, HorizontalAlignment.Center);
+            }
+            else
+            {
+                Relief(this, icon, new Vector2(key.GetCenter().X, y + 21), 32, ink);
+                string name = Keys.Of(act).Name;
+                Plain(this, new Vector2(key.GetCenter().X, y + 54), name, Menu.Letters(name, 17, side - 10, Strong, true), lit ? Dark : Ink, HorizontalAlignment.Center, Strong);
+                if (does == null) KeyName(this, act, key, new Vector2(key.End.X - 8, y + 20), side / 2 - 24, lit ? Dark : Gold, HorizontalAlignment.Right);
+            }
+            Button(key, press => Battle.Do(does ?? act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Everybody out"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = Seen(key);
             x += side + 4;
         }
@@ -506,7 +545,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (behind, T("more points")), (T("Click the start"), T("a circle")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(drag, T("a line")), .. Game.Pad.InUse ? (ReadOnlySpan<(string, string)>)[] : [(T("Ctrl + drag"), T("an area")), (T("Click"), T("a few"))], (esc, cancel)]);
-        else if (!Settings.Has(Habit.Hints) || Battle.LooksOn || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
+        else if (!Settings.Has(Habit.Hints) || Battle.Mission?.IsSharp == true || Battle.LooksOn || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
         else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
 
         // Whoever has switched off the hints knows the mouse. What a strike would do, and sea legs, he sees all the same.

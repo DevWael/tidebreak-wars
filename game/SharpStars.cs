@@ -86,33 +86,26 @@ public sealed partial class GoalPanel
     private void PaintStars(Snapshot now, Vector2 at)
     {
         if (Battle.Mission is not { Stars: { } stars } || now.Counts.Length != stars.Length) return;
-        const float key = 66;
-        float wide = (WideBox - key - 12) / 2;
+        float wide = (WideBox - 6) / 2;
         StarsSaid = new string[stars.Length];
         for (int n = 0; n < stars.Length; n++)
         {
             var box = new Rect2(at.X + n * (wide + 6), at.Y, wide, StarsHigh);
             MissionStar star = stars[n];
             int count = now.Counts[n];
-            // One with a most is there until it is lost. One with a least has to be earned.
+            // One with a most can still be lost until the end: its star is empty until then. One with a least has to be earned.
             bool met = star.IsMet(count), gone = star.Most != null && !met;
             Look.Box(this, box);
             Look.Turn(this, box);
             float middle = box.GetCenter().Y;
-            SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met, gone ? 0.45f : 1);
-            Icon(this, star.Sign, new Vector2(box.Position.X + 54, middle), 24, gone ? Bad : Ink);
+            SharpStars.Star(this, new Vector2(box.Position.X + 21, middle), 24, met && star.Most == null, gone ? 0.45f : 1);
             string said = star.Count == MissionCount.Seconds ? Minutes(Math.Max(0, star.Wants - count) * Tide.TicksPerSecond) : star.Wants == 0 ? $"{count}" : $"{count} / {star.Wants}"; // no text
             if (star.Count == MissionCount.Wounds) said = $"{count}% / {star.Wants}%"; // no text
             StarsSaid[n] = said;
-            if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + 9), said, 24, gone ? Bad : met ? Gold : Ink, HorizontalAlignment.Right, Title);
+            if (said != "") Plain(this, new Vector2(box.End.X - 14, middle + 9), said, 24, gone ? Bad : met && star.Most == null ? Gold : Ink, HorizontalAlignment.Right, Title);
+            string text = T(star.Text); // the same words as on the page before and after
+            Plain(this, new Vector2(box.Position.X + 40, middle + 6), text, Menu.Letters(text, 17, wide - 62 - (said == "" ? 0 : Wide(said, 24, Title)), Strong, true), gone ? Bad : Ink, font: Strong);
             Straight(this);
         }
-        // One key, or a click, and everything begins anew.
-        if (!Battle.CanRetry) return;
-        var again = new Rect2(at.X + WideBox - key, at.Y, key, StarsHigh);
-        Box(this, again);
-        Icon(this, "again", again.Position + new Vector2(21, StarsHigh / 2), 24, Ink); // no text
-        Plain(this, again.Position + new Vector2(key - 18, StarsHigh / 2 + 8), Keys.Short(Act.Support), 21, Gold, HorizontalAlignment.Center, Strong);
-        Button(again, _ => Battle.Do(Act.Support), new Tip(T("Start again"), "", Act.Support));
     }
 }

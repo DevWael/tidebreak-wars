@@ -67,6 +67,9 @@ public static class Settings
     public static void SetCommanderTalk(CommanderTalk talk) { CommanderTalk = talk; Save(); }
 
     /// <summary>Whether the enemy commanders bring to a match what they know of the player: see RivalsScreen.</summary>
+    /// <summary>The unit card shows all orders, and not only the few that everybody needs.</summary>
+    public static bool AllOrders { get; private set; }
+    public static void SetAllOrders(bool all) { AllOrders = all; Save(); }
     public static bool RivalsRemember { get; private set; } = true;
     public static void SetRivalsRemember(bool remember) { RivalsRemember = remember; Save(); }
 
@@ -97,7 +100,7 @@ public static class Settings
         for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
         MatchChoice.SetSea(MatchChoice.UsualSea);
         (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn, Recording, CommanderTalk) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0, Recording.On, CommanderTalk.Voice);
-        RivalsRemember = true;
+        (RivalsRemember, AllOrders) = (true, false);
         Save();
     }
 
@@ -151,6 +154,7 @@ public static class Settings
             if (file.GetValue("gameplay", "at_once", 1).AsInt32() is var count && Makes.Any(m => m.Count == count)) AtOnce = count;
             if (Enum.TryParse(file.GetValue("gameplay", "record", "").AsString(), out Recording recording) && Enum.IsDefined(recording)) Recording = recording;
             if (Enum.TryParse(file.GetValue("gameplay", "commanders", "").AsString(), out CommanderTalk talk) && Enum.IsDefined(talk)) CommanderTalk = talk;
+            AllOrders = file.GetValue("gameplay", "all_orders", false).AsBool();
             RivalsRemember = file.GetValue("gameplay", "rivals_remember", true).AsBool();
             // Saved by name, so that a later version can still move them a little.
             (Zoom, Tilt, Turn) = (Named("zoom", Zooms, Zoom), Named("tilt", Tilts, Tilt), Named("turn", Turns, Turn));
@@ -207,6 +211,7 @@ public static class Settings
         file.SetValue("gameplay", "at_once", AtOnce);
         file.SetValue("gameplay", "record", Recording.ToString());
         file.SetValue("gameplay", "commanders", CommanderTalk.ToString());
+        file.SetValue("gameplay", "all_orders", AllOrders);
         file.SetValue("gameplay", "rivals_remember", RivalsRemember);
         file.SetValue("gameplay", "zoom", Zooms.First(z => z.Value == Zoom).Name);
         file.SetValue("gameplay", "tilt", Tilts.First(t => t.Value == Tilt).Name);
