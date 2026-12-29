@@ -2007,6 +2007,16 @@ public partial class SelfTest(Main main) : Node
         old.Save("user://graphics-old.cfg");
         Video.Load("user://graphics-old.cfg");
         Check("High that an older version had lowered comes back", Graphics.Level == Quality.High && Video.Picked && Video.Get(Setting.Resolution) == 5 && Video.DrawnLines == Video.Wanted && Video.Get(Setting.Shadows) == 3, $"{Graphics.Level} {Video.Picked} {Video.DrawnLines}");
+        // Which Mac draws half of the points along each side: only one with a very large screen, and both ways of drawing come to the same answer.
+        bool large = WindowPoints.Fewer(new(6720, 3780), 2, true, false) && WindowPoints.Fewer(new(3360, 1890), 1, false, false) && WindowPoints.Fewer(new(5120, 2880), 2, true, false);
+        bool small = !WindowPoints.Fewer(new(3456, 2168), 2, true, false) && !WindowPoints.Fewer(new(1728, 1084), 1, false, false) && !WindowPoints.Fewer(new(3840, 2160), 2, true, false) && !WindowPoints.Fewer(new(5120, 2880), 1, true, false);
+        bool wants = !WindowPoints.Fewer(new(6720, 3780), 2, true, true) && !WindowPoints.Fewer(new(3360, 1890), 1, false, true);
+        const string points = "user://window-test.cfg";
+        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(points));
+        bool once = !WindowPoints.Write(points, true) && WindowPoints.Write(points, false) && !WindowPoints.Write(points, false) && WindowPoints.Write(points, true) && ProjectSettings.GetSetting("application/config/project_settings_override").AsString() == "user://window.cfg";
+        Check("a very large screen of a Mac is drawn with fewer points, and the game begins again at most once for it", large && small && wants && once && WindowPoints.All, $"{large} {small} {wants} {once}");
+        Check("the game begins again from a checkout and as a finished program with what it was started with", WindowPoints.Same("/a b/game/", ["--path", "game", "--verbose"], []).SequenceEqual(["--path", "/a b/game/", "--verbose"])
+            && WindowPoints.Same("/game/", [], ["--mac"]).SequenceEqual(["--path", "/game/", "++", "--mac"]) && WindowPoints.Same(null, ["--verbose"], []).SequenceEqual(["--verbose"]));
         Video.Load("user://graphics-test.cfg");
         CheckResolution();
         await CheckEasing();

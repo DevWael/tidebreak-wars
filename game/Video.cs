@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 public enum Setting
 {
     // Display
-    Mode, WindowSize, Monitor, VSync, FrameLimit, InterfaceSize, Brightness, ShowRate,
+    Mode, WindowSize, Monitor, SharpText, VSync, FrameLimit, InterfaceSize, Brightness, ShowRate,
     // Graphics
     Resolution, Upscaling, Smoothing, Shadows, Water, Shade, Glow, Filtering, UnitDetail, Scenery, Effects, Weather,
     // Help
@@ -36,6 +36,7 @@ public static class Video
         [Setting.Mode] = new(N("Display mode"), N("Full screen is usually the fastest. A window lets you see other programs."), [N("Full screen"), N("Large window"), N("Window")], 0),
         [Setting.WindowSize] = new(N("Window size"), N("Only when the display mode is Window. A smaller window is faster"), [.. Sizes.Select(s => $"{s.X} x {s.Y}")], 2),
         [Setting.Monitor] = new(N("Screen"), N("Which screen shows the game."), ["1", "2", "3", "4"], 0),
+        [Setting.SharpText] = new(N("Sharpest text"), N("Slower on this large screen. From the next start."), [N("Off"), N("On")], 0),
         [Setting.VSync] = new(N("V-Sync"), N("Stops torn pictures."), [N("Off"), N("On")], 1),
         [Setting.FrameLimit] = new(N("Frame limit"), N("A limit keeps the computer quiet."), [N("None"), .. Limits.Skip(1).Select(l => $"{l}")], 0),
         [Setting.InterfaceSize] = new(N("Size of text and panels"), N("In the menus and over the battle. It changes when you let the slider go."), ["80%", "90%", "100%", "110%", "120%"], 2),

@@ -26,6 +26,7 @@ public partial class Main : Node
     private Label? _told;
     private Label _rate = null!;
     private double _rateTime, _played;
+    private static bool _begun;
     private int _drawn; // frames of the match so far, without pauses
     /// <summary>Of the game, for every report that comes back to us.</summary>
     public static string Version => ProjectSettings.GetSetting("application/config/version", "?").AsString();
@@ -51,6 +52,10 @@ public partial class Main : Node
         else if (arguments.Length == 0 || arguments.Contains("--speedtest")) Video.Load();
         Graphics.ReadOptions(arguments);
         if (arguments.Contains("--plain-sides")) Settings.Pretend(Habit.PlainSides);
+        // Before Graphics writes the same thing down. A visit from the speed test has begun long ago.
+        bool again = Graphics.OwnsWindow && !_begun && WindowPoints.BeginAgain(GetTree());
+        _begun = true;
+        if (again) Graphics.OwnsWindow = false; // no full screen for a moment
         Graphics.Lowered += Tell;
         AddChild(new Graphics());
         _rate = Words(_layer, "", 18, new Color("f5b041"));
@@ -114,7 +119,7 @@ public partial class Main : Node
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
-        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
+        else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
