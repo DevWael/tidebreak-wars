@@ -146,7 +146,7 @@ public partial class Stalls : Node
         for (int n = 0; n < _spent.Length; n++) _spent[n] -= _before[n];
         int most = Array.IndexOf(_spent, _spent.Max());
         double changed = Ms(_changed, now), saving = _saved * 1000.0 / Stopwatch.Frequency;
-        string why = clean > took * 0.4 ? "clean-up of the memory" : fetched > 100 ? "memory came back from the disk" : scripts > took * 0.5 ? $"the game itself, {(_spent[most] > 1 ? Spent.Names[most] : "nothing known")}"
+        string why = clean > took * 0.4 ? "clean-up of the memory" : fetched > 100 ? "memory came back from the disk" : scripts > took * 0.5 ? $"the game itself, {(_spent[most] > 1 ? Spent.Names[most] : "nothing known")}" // no text
             : _changed > 0 && changed < 1500 ? "the graphics were changed" : shaders > 0 && drawing > took * 0.5 ? "new shaders" : drawing > took * 0.5 ? "the engine waits while it draws" : after > took * 0.5 ? "the engine waits after the drawing" : "several"; // no text
         var more = new StringBuilder($"scripts {N1(scripts)}"); // no text
         string parts = string.Join(", ", Enumerable.Range(0, _spent.Length).Where(n => _spent[n] > 2).OrderByDescending(n => _spent[n]).Take(3).Select(n => $"{Spent.Names[n]} {N1(_spent[n])}"));
