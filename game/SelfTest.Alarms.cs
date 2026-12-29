@@ -128,6 +128,12 @@ public partial class SelfTest
             }
         Check("all cards of all pages have one size, and the star of the powers never moves", sizes.Count == 1 && sizes.First().X > 100 && stars.Count == 1, $"{string.Join(" ", sizes)}; {string.Join(" ", stars)}");
         menu.Stuffed = null;
+        // What opens a locked card stands large in its card at the mouse.
+        battle.OpenPage(Tab.Structures);
+        await Frames(6);
+        BaseView own = battle.Base!;
+        int[] locked = [.. menu.Pictures.Keys.Where(i => own.Wanted(i) >= 0)];
+        Check("the card at the mouse shows the building that opens a locked one", locked.Length > 0 && locked.All(i => menu.TipAt(menu.Pictures[i].GetCenter())?.Tip.Card is { Opens: { } wanted } card && wanted.Index == own.Wanted(i) && card.State == own.Why(i)), string.Join(" ", locked.Select(i => world.Types[i].Id)));
     }
 
     /// <summary>The panels in which something moves while the match stands still. The map counts not: it shows the match.</summary>
