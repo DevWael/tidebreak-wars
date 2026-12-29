@@ -87,12 +87,11 @@ public sealed partial class Builder
         return true;
     }
 
-    /// <summary>Whether it sends no new scout for a while. Who likes scouts would else spend all that it earns on them, against an enemy who shoots down every one.</summary>
-    private bool MournsScouts => _character.Scouts > 0 && _scoutsLost > 0 && _world.Tick - _scoutLostAt < Math.Min(_scoutsLost, 5) * 30 * Second;
+    /// <summary>Whether it sends no new scout for a while. Else it spends all that it earns on them, against an enemy who shoots down every one: so Hard lost 19 of 24 matches and Admiral 23. Easy does not think of it.</summary>
+    private bool MournsScouts => _level > BotLevel.Easy && _scoutsLost > 0 && _world.Tick - _scoutLostAt < Math.Min(_scoutsLost, 5) * 30 * Second;
 
     private void CountScouts()
     {
-        if (_character.Scouts == 0) return;
         int now = _mine.Count(i => _world.TypeOf(i).Role == Role.Scout);
         if (now < _scouts) (_scoutsLost, _scoutLostAt) = (_scoutsLost + _scouts - now, _world.Tick);
         else if (_world.Tick - _scoutLostAt > 4 * 60 * Second) _scoutsLost = 0;

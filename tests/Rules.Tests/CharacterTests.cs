@@ -99,14 +99,14 @@ public class CharacterTests
         Assert.True(iran > 5, $"{iran}");
     }
 
-    /// <summary>Whoever likes scouts does not spend all that it earns on new ones, when the enemy shoots down every one that comes near.</summary>
-    [Fact]
-    public void Shooting_down_scouts_does_not_ruin_who_likes_them()
+    /// <summary>No computer spends all that it earns on new scouts, when the enemy shoots down every one that comes near: neither one that likes them nor any other.</summary>
+    [Theory, InlineData("usa"), InlineData("germany")]
+    public void Shooting_down_scouts_does_not_ruin_a_computer(string country)
     {
         int shot = 0;
         Parallel.For(1, 7, n =>
         {
-            Match match = Between("usa", "russia", BotLevel.Hard, (ulong)n);
+            Match match = Between(country, "russia", BotLevel.Hard, (ulong)n);
             World world = match.World;
             int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command);
             (long x, long y) = (world.X[theirs], world.Y[theirs]);
