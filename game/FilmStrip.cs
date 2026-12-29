@@ -108,6 +108,7 @@ public sealed partial class FilmStrip(Main main) : Node
         RenderingServer.DirectionalShadowAtlasSetSize(16384, true);
         view.UseDebanding = true; // the evening sky is one long soft change of colour
         view.Scaling3DScale = 1;  // as many points as the window has, also when that is more than the settings allow
+        AddChild(Whole());
         var clock = System.Diagnostics.Stopwatch.StartNew();
         double ends = film.InShot + wanted[2]; // it has already moved for a moment, so that nothing jumps in the first picture
         Eye eye = main.FilmWork!.Show.Eye!.Value;
@@ -132,6 +133,40 @@ public sealed partial class FilmStrip(Main main) : Node
         eye = main.FilmWork.Show.Eye!.Value;
         GD.Print($"camera at {eye.Place} looks at {eye.Target}, fov {eye.Fov:F1}, sharp {eye.Sharp:F0}");
     }
+
+    /// <summary>
+    /// Something far away that is thinner than a point can give a point with a huge or broken number, and the glow makes a large white disc of it for one picture. Such
+    /// a point gets the colour of those beside it before the glow comes. All others stay as they are.
+    /// </summary>
+    private static MeshInstance3D Whole() => new()
+    {
+        Mesh = new QuadMesh { Size = Vector2.One * 2 }, CustomAabb = new Aabb(Vector3.One * -1e5f, Vector3.One * 2e5f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        MaterialOverride = new ShaderMaterial
+        {
+            RenderPriority = 127,
+            Shader = new Shader
+            {
+                Code = """
+                    shader_type spatial;
+                    render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+                    uniform sampler2D screen : hint_screen_texture, filter_nearest, repeat_disable;
+                    bool sound(vec3 c) { return min(c.r, min(c.g, c.b)) > -0.5 && max(c.r, max(c.g, c.b)) < 1000.0 && (floatBitsToUint(c.r + c.g + c.b) & 0x7f800000u) != 0x7f800000u; }
+                    void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
+                    void fragment() {
+                    	ivec2 at = ivec2(FRAGCOORD.xy), last = textureSize(screen, 0) - 1;
+                    	if (sound(texelFetch(screen, at, 0).rgb)) discard;
+                    	vec3 sum = vec3(0.0);
+                    	float all = 0.0;
+                    	for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+                    		vec3 c = texelFetch(screen, clamp(at + ivec2(x, y), ivec2(0), last), 0).rgb;
+                    		if (sound(c)) { sum += c; all += 1.0; }
+                    	}
+                    	ALBEDO = sum / max(all, 1.0);
+                    }
+                    """, // no text
+            },
+        },
+    };
 
     /// <summary>
     /// From here on smoke and spray fall as in every other run, so that a shot can be drawn in pieces and on several computers. The common dice of C# cannot
