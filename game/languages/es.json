@@ -1816,10 +1816,6 @@
   "Copies": "Copias",
   "Click: next type.": "Clic: siguiente tipo.",
   "Click: all of this type.": "Clic: todas las de este tipo.",
-  "{0} UNITS": {
-   "one": "{0} UNIDAD",
-   "other": "{0} UNIDADES"
-  },
   "Escorting": "Escoltando",
   "On patrol, fighting": "De patrulla, en combate",
   "On patrol": "De patrulla",
@@ -2134,7 +2130,6 @@
   "AIRCRAFT": "AERONAVES",
   "SHIPS": "BARCOS",
   "MORE": "MÁS",
-  "{0} to {1} of {2}": "{0} a {1} de {2}",
   "More": "Más",
   "The rest of this page": "El resto de esta página",
   "Not in this match.": "No en esta partida.",
