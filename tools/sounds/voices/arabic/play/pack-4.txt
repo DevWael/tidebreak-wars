@@ -1,200 +1,200 @@
-a_germany_welcome0 | [level, lays a tool down] غرفة التحكم معاك. [small satisfied breath, warmer] كُلّ [taps it, crisp and lifted] مسمار [settles low, hidden smile] في مكانه.
-a_germany_winning0 | [sharp click on the t] تكّة [light, already leaning in] واحدة ونكسب! [breath held, catches your wrist] ماتلمسش [quick, eyes on the wheel] حاجة [hard full stop] غَلَط!
-a_germany_losing0 | [slams the ruler down] العَدوّ هيكسب! [drops, runs down the figures] حسبتها... [ruler slap, highest, straight at you] اتصرّف!
-a_germany_flood_soon0 | [fist on glass, pitch climbing] المَيّة هتعلى! [pushes the words uphill] الدبابات [top note, long, throat open] فوق! [two clipped blows] عَشَر سواني!
-a_germany_ebb_soon0 | [falls fast like the needle] البحر هينزل! [spits the numbers] عَشَر سواني! [hard breath, throws the lever] مراكبك [longest, driven far out] للغويط!
-a_germany_flood0 | [even, reads the gauge] المَيّة [one clear step up] عِليِت. [waves them through, light] المراكب تمشي... [lifts the pen, waits] على [drops it, short and dry] ضمانتي.
-a_germany_ebb0 | [plain, one step down] البحر نِزِل. [firm heel, solid low tone] القاع [heaviest, stands on it] يشيل دبابات، [dry breath, drops it modestly] جرّبته.
-a_germany_tide_risk0 | [knocks each syllable flat] الدبابات [bites it, scandalised, no pause] مابتعومش! [exasperated puff, arm swings up] طلّعها [highest, hard as a switch] فوق!
-a_germany_ship_risk0 | [fast, rising on tiptoe] المراكب [presses the z, sticky] هتلزق [thrown away behind it] في الرمل! [grabs air, sweeps them out] للغويط!
-a_germany_ship_aground0 | [lips pressed, short] مَركِب شحطت! [tiny sigh, listens to bearings] الرفّاص [grinds the h in pain] بيحفر [lets it sink, headshake] في الرمل.
-a_germany_tank_drowned0 | [report voice, already sinking] دبابة غِرقِت... [looks at her black fingers] كنت لسه [half the voice, rubs the grease] مشحّماها.
-a_germany_sea_stopped0 | [hangs up the wrench, flat] المَيّة وقّفت مبنى. [practical, shrug in the pitch] يشتغل لما [lengthens it, patient as weather] ينشف.
-a_germany_ice_risk0 | [hard start, like a knock] التلج [thin high sound, cuts off] رفيّع! [sucks air through teeth] الدبابات ع البَرّ [whip crack on the end] فورًا!
-a_germany_ice_ship_risk0 | [quick, jaw tightening] التلج [closes the vice, squeezes the s] هيمسك [pushed out behind it] المراكب! [short shove of air, leans in] حرّكها!
-a_germany_ice_broken0 | [voice goes through the floor] دبابة وِقعِت [slower, almost under breath] تحت التلج... [sighs, puts down the chalk] قُلت [no blame, fading] لكم رفيّع.
-a_germany_vent_taken0 | [counts it off, neutral] وصّلنا النبع [begins to climb] والفلوس [needle hits the mark, bright] جاية... [clicks tongue, hides the smile] أنا قايلة.
-a_germany_vent_taken1 | [writing, barely looks up] نبع كمان. [strokes the ledger, dry] الخزنة [mouth corner lifts, then clears throat] هتفرح.
-a_germany_vent_lost0 | [irritated, quick, level] النبع [snaps like a wire] اتفصل! [sharp breath in, accuses, lower] العَدوّ خَده!
-a_germany_vent_lost1 | [pencil already circling, faster] نبع تاني ضاع! [annoyed nose breath] فيه [hisses the s, underlines it] تسريب!
-a_germany_vent_threat0 | [catches the thief, low, clipped] العَدوّ على مَحبَس [rings like struck metal, highest] النبع! [cuts the breath, slaps it away] ابعده!
-a_germany_attacked0 | [ice cold, clipped, level] بيضربوا علينا! [lower, each word exact] شوف جاي [sharp lift, cuts off] منين.
-a_germany_base_attacked0 | [hard as a switch, low] القاعدة [bites every t] بتتضرب! [snorts, faster, dry and lower] مش هصلّحها مرتين!
-a_germany_hq_danger0 | [steel cold, strained, very fast] المبنى الرئيسي [bends upward, air runs out] مش هيستحمل! [gasps, one hammer blow] صلّحه!
-a_germany_building_lost0 | [dry thud, level] مبنى وِقِع. [short breath, firm lift] الرسومات [small, faster, already busy] عندي.
-a_germany_command_lost0 | [toneless, much too slow] المبنى الرئيسي [the word crumbles, no bite] اتهدّ... [long stop, voice nearly breaks] أنا [steadies, very close, low] معاك.
-a_germany_unit_lost0 | [level, one chalk stroke] خِسِرنا واحد... [swallows, quieter] وأنا [touches each syllable, lower] بَعِدّهم.
-a_germany_ship_lost0 | [dry report, level] مَركِب غِرقِت. [breath in, slows down] فاكرة [hums the vowel, stops short] صوتها.
-a_germany_air_lost0 | [level, reading a list] طيارة [stumbles, holds the end back] مارجعتش [shuts it, dry and low] للورشة.
-a_germany_air_raid0 | [finger up, head tilted] طيارات [rises hard, close overhead] قرّبت! [sniff of air, first switch] جَهّز [two more switches, bang bang] الدفاع الجَوّي!
-a_germany_submarine0 | [ice cold, mouth hardly open] فيه [exact, dark, each syllable placed] غوّاصة... [listens half a second, clipped] الصوت ده مش [through the teeth, falling] من مواسيرنا.
-a_germany_bridge_down0 | [flat as fallen planks] الكوبري وِقِع... [sighs, dry, every syllable polished] مش تصميمي. [brisk, hard g, lifts] غيّر [lower, settled] الطريق.
-a_germany_capturing0 | [sharp rise, takes it personally] المبنى بيتاخد! [jerks air in, spits it] مهندسينهم [stabs down, doubled w] جوّه!
-a_germany_captured0 | [content, low, clear] المبنى بتاعنا. [short nose breath] هغيّر [crisp, turns the key inside] الأقفال.
-a_germany_hacked0 | [narrow eyes, tears the cover] حَدّ لِعِب [disgust, fast] في السيستم! [hiss through the teeth] مبنى [door slams on the f] اتقفل!
-a_germany_ready0 | [brief, level, palms dusted] المبنى [short knock, clear] جاهز [mutters lower, quietly proud] ومتجرّب.
-a_germany_special_ready0 | [chest fills, slow roll-out] وحدتنا الخاصة [warm half second, clears throat] جاهزة. [stern, clipped, wipes the fingerprint off] ماتخربشهاش.
-a_germany_no_money0 | [flat, turns the book round] الرصيد [round and hollow, rings out] صفر. [dry breath, winds down slowly] الورش وِقفِت.
-a_germany_low_power0 | [sharp, looks up at once] الكهربا قليلة... [short sigh, voice hardens] عايزين [knocks on it, clear t] محطة، [mutters lower, not sorry] أنا قايلة.
-a_germany_bad_place0 | [heel down, level] الأرض هِنا [gives way, sinking] ماتشيلش. [patient breath, lighter] خطوة [slides over, small lift] على جنب.
-a_germany_job_cancelled0 | [one straight line, dry] الطلب اتشطب... [to the paper, hardly aloud] أنا قايلة [stretches the o, quietly right] من الأول.
-a_germany_sold0 | [bored, level] المبنى [two neat clicks, crisp] اتفكّ [drops it, small full stop] واتْباع.
-a_germany_repair_start0 | [energetic, rolls the r] شمّرْت [through a nail, muffled] كِمامي. [from up there, short] بنصلّح.
-a_germany_enemy_power0 | [eye at the telescope, counting] العَدوّ ركّب سلاح [turns to frost, no vibration] يمسحنا! [breath stops, then a wrench-hard order] هِدّه [quick, tapping her watch] بدري!
-a_germany_enemy_ready0 | [low start, steam rising] سلاحهم [bolts shut, hard and short] جاهز! [runs on without breath] الضربة [hand tightens on the switch] في أي سانية!
-a_germany_strike0 | [siren rising, straight up] الضربة طِلعِت! [gulps air, highest, shoves everybody] ابعد [throat raw, drives them out] عن الأحمر!
-a_germany_strike_stopped0 | [fingers leave the siren slowly] ضربتهم عِطلِت... [long breath out, inspects it] شغلهم مش [picks it up with tweezers] مظبوط، [dry smile behind closed teeth] أنا قايلة.
-a_germany_power_ready0 | [proud, exact, bolts it down] السلاح جاهز. [ticks it off, quicker] راجعته مرتين... [glasses off, lower] فكّر [one quiet weight, held] مرة.
-a_germany_choose_target0 | [crisp, hands over the pencil] حدّد [one exact tap, longest] النقطة [smooths it flat, lower] ع الخريطة... [holds breath, pinpoint small] بالمللي.
-a_germany_launched0 | [hard and exact, switch thrown] سلاحنا خرج. [searches the panel, slower] مافيش زرار [breathes the word out, nothing after] يرجّعه.
-a_germany_our_strike_stopped0 | [turns a page, stiff neck] ضربتنا وِقعِت [half volume, eyes on figures] في السِّكّة. [sighs, shuts the folder] مش [hand flat on her chest] من عندي.
-a_germany_victory0 | [gasps it, not believing yet] كِسِبنا [believes it, leaps an octave] يا باشمهندس! [shakes his hands, breathless] كُلّ تِرس اشتغل... [laugh escapes, surprises her] وإنتَ كنت [full shout, cracks at top] الموتور!
-a_germany_defeat0 | [sits down heavily beside you] خِسِرنا... [sigh, knee nudges yours] العيب [shakes it off, warm gravel] مش فيك. [picks up the first screw] بُكرة نفكّها [turns it upward, slowly] ونركّبها [soft click, chin comes up] صَحّ.
-a_egypt_welcome0 | [arms open, long sunny vowel] المينا نوّرت [draws them all in] يا حبايبي! [stops, pinches a thin cheek] كَلتوا [quick, suspicious, up at the end] وَلّا لسه؟
-a_egypt_winning0 | [claps, leaps to the top] هانت [runs alongside, stretches the a] يا حبايبي! [grabs air, pulls the rope] شِدّوا حيلكم، [climbs step by step, bursts] هنكسب!
-a_egypt_losing0 | [bursts in, already high] العَدوّ هيكسب! [slaps the doorframe, piercing, longest] اصحوا [yanks the blanket, voice drops] يا ولاد!
-a_egypt_flood_soon0 | [running, slipper raised] المَيّة جاية [cry flies over the beach] يا ولاد! [shoves their backs, no breath] اطلعوا [highest, throat wide open] ع العالي! [gulp, two slaps] عَشَر سواني!
-a_egypt_ebb_soon0 | [plunges downward, top speed] البحر نازل! [shriek of breath, dishcloth whirls] اهربوا [longest, thrown out to sea] للغويط! [claps each word at them] عَشَر سواني!
-a_egypt_flood0 | [leans on the railing, sighing] المَيّة عِليِت... [follows them with her eyes] المراكب تخرج [sing-song, skirt swinging] تتفسّح.
-a_egypt_ebb0 | [shakes out a sheet, easy] المَيّة نِزلِت. [lets them go, indulgent lilt] الدبابات تنزل... [smile gone, finger up, slower] وماتتأخرش.
-a_egypt_tide_risk0 | [hands to her head, fast] دباباتكم [tears upward, nearly a scream] هتغرق! [swallows it, hauls the collar] على فوق [breathless, still pulling] يا ولاد!
-a_egypt_ship_risk0 | [leans over the rail, scolding high] المراكب هتشحط! [long throw, shoos with both hands] للغويط، [no pause, finger wags lower] بلاش دَلَع!
-a_egypt_ship_aground0 | [stops dead, breath out] مَركِب [scrapes low, longest] شحطت! [hands on hips, rising] مين [walks along the guilty row] اللي كان [sweetly dangerous, lighter] سايق؟
-a_egypt_tank_drowned0 | [voice breaks at the edge] دبابة غِرقِت... [sniffs, opens the cupboard] جهّزوا [holds onto it, thick wool] بطاطين [keeps busy, chin trembling] للي هيطلع.
-a_egypt_sea_stopped0 | [indignant, climbing] المَيّة دخلت [highest, wide swing] المبنى! [blows a hair away] لما تمشي [drops the bucket, resigned swing] هنمسح.
-a_egypt_ice_risk0 | [shrieks it, already running] التلج [cracks high on the k] بيتكسر! [gasp, arms sweep ashore] ع البَرّ [shoves the last one, ragged] يا ولاد!
-a_egypt_ice_ship_risk0 | [teeth chatter, shoulder to door] المَيّة [stiffens on the doubled l] بتتلّج! [shivery breath, then a heave] طلّعوا [throws them out after it] المراكب!
-a_egypt_ice_broken0 | [slowing, breath caught] التلج اتكسر [lower, clear, hates to say it] تحت دبابة... [hand leaves mouth, half sob] يا عيني [rocks it, breath runs out] عليهم.
-a_egypt_vent_taken0 | [proud chest, swings up] النبع بتاعنا! [ladles it out, round, long] تتهنّوا [pats a hand, soft] بيه.
-a_egypt_vent_taken1 | [chirps, kisses the note] نبع كمان! [lowers her voice, confiding] حوّشوا، [slow nod, sinking] الشتا جاي.
-a_egypt_vent_lost0 | [drops, purse is empty] النبع راح! [hand on heart, wailing up] ده مصروف [highest, long scolding vowel] البيت!
-a_egypt_vent_lost1 | [shouts it to the neighbours] خَدوا نبع تاني! [counts fingers, faster and higher] هنصرف [out of fingers, voice tips over] منين؟
-a_egypt_vent_threat0 | [narrow, creeping upwards] العَدوّ بيمدّ [faster, fingers walking higher] إيده [pounces, high and long] ع النبع! [smacks it, short and hard] ابعدوه!
-a_egypt_attacked0 | [growl, rising fast] حَدّ بيضربكم! [lioness breath, wide open vowel] رُدّوا [slaps it down, short] عليه!
-a_egypt_base_attacked0 | [pure cry, splits the street] اِلحَقوا [flies on, same breath] يا ولاد! [gasps, stumbles forward] بيضربوا [highest of all, long vowel] القاعدة!
-a_egypt_hq_danger0 | [clings to the frame, shaken] المبنى الرئيسي [slides, catches it] هيقع! [chest voice, pleading] ده [cracks wide open] بيتنا!
-a_egypt_building_lost0 | [hoarse cough, falling] المبنى راح... [waves it off, warm and long] فداكم. [quick worried breath, rising] كَلتوا [higher, already walking away] وَلّا لسه؟
-a_egypt_command_lost0 | [hoarse, out of breath, falling] المبنى الرئيسي راح... [no breath, louder, searching] كُلّكم [climbs and shakes, begging] كويسين؟
-a_egypt_unit_lost0 | [quiet, folds it in] واحد مننا راح... [swallows, suddenly louder, quick] خُدوا [too tight, snags upward] بالكم.
-a_egypt_ship_lost0 | [looks past everyone, hollow] مَركِب غِرقِت... [slow breath, strikes a match] سيبوا لها [leaves it glowing, unfinished] نور.
-a_egypt_air_lost0 | [starts bright, then dazed] طيارة وِقعِت... [no breath, slower] كانت [shrinks, high and small] قُدّامي.
-a_egypt_air_raid0 | [ducks, shrill, racing] طيارات جاية! [gasps, voice thrown skyward] بُصّوا [rips up, longest vowel] فوق [drops, hurried, all consonants] واستخبّوا!
-a_egypt_submarine0 | [sucks air in, one breath] فيه [round, all air, very long] غوّاصة [sinks, holds the breath] تحتنا... [long shush, rocks the baby] وطّوا صوتكم.
-a_egypt_bridge_down0 | [stunned, half voice] الكوبري وِقِع... [breath stops, quick] حَدّ كان [squeezes upward, begging] عليه؟ [melts, breathes again, brisk] لِفّوا من هِناك.
-a_egypt_capturing0 | [tumbles down the stairwell, fast] المبنى بيتاخد! [lungs for the street, highest] امسكوا [rolls the r, falling] الحرامية!
-a_egypt_captured0 | [little trill, leaps up] خدنا المبنى! [blocks the door, sharp drop] اغسلوا [brisk scolding, quick] إيديكم [swats them through, laughing breath] وادخلوا.
-a_egypt_hacked0 | [puzzled, starts low] حَدّ [bangs it, short and loud] قَفَل [climbs, scolding] علينا مبنى... [finger up, long shaming vowel] كده عيب!
-a_egypt_ready0 | [hums the tray out, light] المبنى جاهز، [lifts, smile in the vowel] مبروك [already turning away, softer] علينا.
-a_egypt_special_ready0 | [throws the curtain aside] وحدتنا الخاصة جِهزِت! [squeals in breath, tugs sleeves] بُصّوا [pinches the cheek, melting high] حلوة [spins her round, laughing openly] إزاي!
-a_egypt_no_money0 | [rattles the drawer, scolding] الفلوس [slams it, voice swings down] خِلصِت... [hip shuts it, new breath] طَب [suddenly tender, higher] كَلتوا [quick, pointed, rising] وَلّا لسه؟
-a_egypt_low_power0 | [calls out, sliding down] الكهربا ضعيفة! [quick breath, shoves them along] اِبنوا [highest, long a] محطة [scolding, short tail] كمان!
-a_egypt_bad_place0 | [clicks tongue, sings it down] مش هِنا [petting voice, soft] يا حبايبي... [hums, then swings up] هِناك [wide vowel, breathes out] أوسع.
-a_egypt_job_cancelled0 | [hangs it up, one clack] اتلغى. [sings it down, no grudge] بلاش منه.
-a_egypt_sold0 | [one chop, short] بعناه. [breath out, sideways] الفلوس [hip bump, thuds low] في الدُرج.
-a_egypt_repair_start0 | [tugs the knot, brisk] بنصلّحه... [steps back, voice softens] هيرجع [dreamy, high and long] عروسة.
-a_egypt_enemy_power0 | [plate slips, voice thins] العَدوّ بنى سلاح [ice cold, slow, longest] يمسحنا! [slaps her chest, short breath] يا [plunges from top to bottom] مصيبتي!
-a_egypt_enemy_ready0 | [tight, counting heads] سلاحهم [hits high, cuts off] جاهز! [breath shakes, bars the door] ماحدش ينام [pulls them close, still loud] يا ولاد!
-a_egypt_strike0 | [voice shoots up at once] الضربة نازلة! [screams, both arms full] اجروا [last air, kicks them onward] من الأحمر!
-a_egypt_strike_stopped0 | [stares, not believing it yet] ضربتهم طلعت [slaps her thigh, bursts out] فِشِنك! [sinks down, huge breath out] قلبي [half laughing, fans herself] رِجِع مكانه.
-a_egypt_power_ready0 | [dries her hands, avoids it] سلاحنا جاهز... [shakes her head, drags it] ياريتنا [gives the key, almost voiceless] ما احتجناه.
-a_egypt_choose_target0 | [pushes plates aside, joyless] نضرب فين [same love, but heavy] يا حبايبي؟ [turns her face away, voice sinks] شاوروا.
-a_egypt_launched0 | [follows it up, throat closing] سلاحنا طِلِع... [turns their heads round] ماحدش [covers their eyes, muffled and low] يتفرّج [into their hair, rocking] يا ولاد.
-a_egypt_our_strike_stopped0 | [drops onto a chair] وقّفوا ضربتنا... [long sigh, unties the apron] تَعَبنا [looks along the empty table] راح [lets the crumbs fall] ع الفاضي.
-a_egypt_victory0 | [runs out, ladle high, trilling] كِسِبناها [kisses every head, dancing] يا ولاد! [head back, laughs into it] تِسلَم [squeezes the hands, breathless] إيديكم... [little gasp, feels an arm] كَلتوا [horrified, waves the ladle] وَلّا لسه؟
-a_egypt_defeat0 | [opens the door, very gently] خِسِرنا يا ولاد، [peels off a wet coat] المهم إنكم [trembles, holds the sleeve tight] رجعتولي... [swallows, strokes it, feather soft] كَلتوا [sets a plate down, small smile] وَلّا لسه؟
+a_germany_welcome0 | [level, lays a tool down] غرفة التحكم معاك. [warmer, taps the second word, crisp and lifted] كُلّ مسمار [settles low, hidden smile] في مكانه.
+a_germany_winning0 | [sharp click, leaning in] تكّة واحدة [jumps highest, bright and long] ونِكسَب! [catches your wrist, quick, hard full stop] ماتِلمِسش حاجة غَلَط!
+a_germany_losing0 | [slams the ruler down] العَدوّ هيِكسَب! [drops, runs down the figures] حَسَبتها... [ruler slap, highest, straight at you] اِتصَرَّف!
+a_germany_flood_soon0 | [fist on glass, pitch climbing] المَيّة هتِعلى! [pushes uphill, last word top note, long] الدبابات فوق! [two clipped blows] عَشَر سواني!
+a_germany_ebb_soon0 | [falls fast like the needle] البحر هيِنزِل! [spits the numbers] عَشَر سواني! [throws the lever, last word longest, driven far out] مراكبك للغويط!
+a_germany_flood0 | [reads the gauge, second word one clear step up, longest] المَيّة عِليِت. [waves them through, light] المراكب تِمشي... [drops it, short and dry] على ضمانتي.
+a_germany_ebb0 | [plain, one step down] البحر نِزِل. [firm heel, the middle word heaviest and long] القاع يشيل دبابات، [drops it modestly, dry] جرّبته.
+a_germany_tide_risk0 | [knocks each syllable flat, scandalised] الدبابات مابتعومش! [arm swings up, last word highest, hard as a switch] طَلَّعها فوق!
+a_germany_ship_risk0 | [fast, rising, presses the z long and sticky] المراكب هتِلزَق [thrown away behind it] في الرمل! [sweeps them out] للغويط!
+a_germany_ship_aground0 | [lips pressed, second word scrapes long and hard] مَركِب شَحَطِت! [tiny sigh, grinds the h in pain] الرفّاص بيُحفُر [lets it sink, headshake] في الرمل.
+a_germany_tank_drowned0 | [report voice, second word sinks, longest] دبابة غِرقِت... [looks at her black fingers, half the voice] كنت لسه مِشَحَّماها.
+a_germany_sea_stopped0 | [flat, the middle word hard like a switch] المَيّة وَقّفِت مبنى. [practical, shrug in the pitch, patient] يِشتَغَل لَمّا يِنشَف.
+a_germany_ice_risk0 | [hard start, second word high and thin, cuts off] التلج رُفَيَّع! [drives them off] الدبابات ع البَرّ [whip crack] فورًا!
+a_germany_ice_ship_risk0 | [quick, jaw tightening, squeezes the middle word hardest] التلج هيِمسِك المراكب! [leans in, short and loud] حَرَّكها!
+a_germany_ice_broken0 | [second word goes through the floor, heavy] دبابة وِقعِت [slower, quiet] تحت التلج... [sighs, no blame, fading] قُلت لكم رُفَيَّع.
+a_germany_vent_taken0 | [counts it off, neutral] وصّلنا النبع [climbs, needle hits the last word, bright and long] والفلوس جاية... [clicks tongue, hides the smile] أنا قايلة.
+a_germany_vent_taken1 | [barely looks up, crisp lift on the second word] نبع كمان. [dry, mouth corner lifts] الخزنة هتفرح.
+a_germany_vent_lost0 | [irritated, the second word snaps high like a wire] النبع اِتفَصَل! [accuses, lower] العَدوّ خَدُه!
+a_germany_vent_lost1 | [pencil circling, the last word loudest, falling hard] نبع تاني ضاع! [annoyed nose breath, hisses the s] فيه تسريب!
+a_germany_vent_threat0 | [catches the thief, low, clipped] العَدوّ على مَحبَس [rings like struck metal, highest] النبع! [cuts the breath, slaps it away] اِبعِده!
+a_germany_attacked0 | [ice cold, first word hard and clipped, strongest] بيِضرَبوا علينا! [exact, lifts sharply at the end] شوف جاي منين.
+a_germany_base_attacked0 | [hard as a switch, first word longest, bites every t] القاعدة بتِتضِرِب! [snorts, faster, dry and lower] مش هَصَلَّحها مرتين!
+a_germany_hq_danger0 | [steel cold, very fast] المبنى الرئيسي [bends upward, strained] مش هيِستَحمِل! [one hammer blow, loudest] صَلَّحه!
+a_germany_building_lost0 | [dry, heavy thud on the second word] مبنى وِقِع. [short breath, faster, already busy] الرسومات عندي.
+a_germany_command_lost0 | [toneless, much too slow] المبنى الرئيسي [the word crumbles, no bite] اِتهَدّ... [long stop, voice nearly breaks] أنا [steadies, very close, low] معاك.
+a_germany_unit_lost0 | [one chalk stroke, leans long on the first word] خِسِرنا واحد... [quieter, touches each syllable] وأنا بَعِدّهم.
+a_germany_ship_lost0 | [dry report, the second word sinks, long] مَركِب غِرقِت. [breath in, softer, hums the vowel] فاكرة صوتها.
+a_germany_air_lost0 | [reads a list, stumbles on the second word, long and lower] طيارة مارِجعِتش [shuts it, dry and low] للورشة.
+a_germany_air_raid0 | [head up, second word rises hard, loudest] طيّارات قَرَّبِت! [slams the switches, bang bang bang] جَهِّز الدفاع الجَوّي!
+a_germany_submarine0 | [ice cold, second word dark and long, mouth hardly open] فيه غوّاصة... [listens, clipped] الصوت ده [through the teeth, falling] مش من مواسيرنا.
+a_germany_bridge_down0 | [flat as fallen planks] الكوبري وِقِع... [sighs, dry, every syllable polished] مش تصميمي. [lifts the first word, clear and firm, sends him off] غَيَّر الطريق.
+a_germany_capturing0 | [takes it personally, first word sharp, high and loudest] المبنى بيِتاخِد! [spits it, stabs down] مهندسينهم جُوّه!
+a_germany_captured0 | [content, the second word round, full and long] المبنى بتاعنا. [short nose breath, crisp, turns the key] هغَيَّر الأقفال.
+a_germany_hacked0 | [narrow eyes, tears the cover] حَدّ لِعِب [disgust, fast] في السيستم! [last word slams like a door, short and hard] مبنى اِتقَفَل!
+a_germany_ready0 | [palms dusted, short clear knock on the second word] المبنى جاهز [mutters lower, quietly proud] ومِتجَرَّب.
+a_germany_special_ready0 | [chest fills, rolling out] وحدتنا الخاصة [rings full, warm and long] جاهزة. [stern, clipped, wipes a fingerprint off] ماتخربشهاش.
+a_germany_no_money0 | [turns the book round, the second word hollow and long] الرصيد صِفر. [dry breath, winds down] الورش وِقفِت.
+a_germany_low_power0 | [sharp, looks up at once] الكهربا قليلة... [voice hardens, knocks high and clear on the second word] عايزين محطة، [mutters lower, not sorry] أنا قايلة.
+a_germany_bad_place0 | [heel down, the last word gives way, long and sinking] الأرض هِنا ماتشيلش. [patient, lighter, slides over] خَطوة على جنب.
+a_germany_job_cancelled0 | [one straight line, the second word dry and sharp] الطلب اِتشَطَب... [to the paper, low] أنا قايلة [stretches the o, quietly right] من الأول.
+a_germany_sold0 | [level, two neat clicks] المبنى اِتفَكّ [drops it, clear full stop] واتْباع.
+a_germany_repair_start0 | [short, one tap up] بنصَلَّح. [tiny sigh, already climbing] شمّرْت كِمامي.
+a_germany_enemy_power0 | [eye at the telescope, counting] العَدوّ رَكِّب سلاح [turns to frost, low and long] يِمسَحنا! [wrench-hard order, quick] هِدّه بدري!
+a_germany_enemy_ready0 | [low start, second word bolts shut, hard and loud] سلاحهم جاهز! [runs on without breath] الضربة [hand tightens on the switch] في أي سانية!
+a_germany_strike0 | [siren, straight up] الضربة طِلعِت! [shoves everybody, first word highest, throat raw] اِبعِد عن الأحمر!
+a_germany_strike_stopped0 | [fingers leave the siren, second word long and clear] ضَربِتهم عِطلِت... [long breath out, picks it up with tweezers] شُغلهم مش مظبوط، [dry smile behind closed teeth] أنا قايلة.
+a_germany_power_ready0 | [proud, exact, bolts the second word down, deepest] السلاح جاهز. [ticks it off, quicker] راجعته مرتين... [glasses off, lower, slower] فَكَّر مرة.
+a_germany_choose_target0 | [crisp, one exact tap on the second word, longest] حَدِّد النقطة [smooths it flat] ع الخريطة... [pinpoint small] بالمِللي.
+a_germany_launched0 | [switch thrown, second word hard and long] سلاحنا خَرَج. [searches the panel, slower, lower] مافيش زُرار يِرَجَّعه.
+a_germany_our_strike_stopped0 | [stiff neck, second word drops, heavy] ضَربِتنا وِقعِت [half volume, eyes on figures] في السِّكّة. [hand flat on her chest] مش من عندي.
+a_germany_victory0 | [gasps it, not believing yet] كِسِبنا [believes it, leaps an octave] يا باشمهندس! [shakes his hands, breathless] كُلّ تِرس اشتغل... [laugh escapes, surprises her] وإنتَ كنت [full shout, highest and longest, cracks] الموتور!
+a_germany_defeat0 | [sits down heavily beside you] خِسِرنا... [sigh, shakes it off, leans long on the first word] العيب مش فيك. [picks up the first screw] بُكرة نفكّها [slower, turns upward, chin comes up] ونركّبها صَحّ.
+a_egypt_welcome0 | [arms open, long sunny vowel] المينا نوّرِت [draws them all in] يا حبايبي! [pinches a thin cheek, first word loud, up at the end] كَلتوا وَلّا لسه؟
+a_egypt_winning0 | [claps, runs alongside] هانت يا حبايبي! [grabs air, pulls the rope, climbing] شِدّوا حيلكم، [bursts, highest and longest] هنِكسَب!
+a_egypt_losing0 | [bursts in, already high] العَدوّ هيِكسَب! [slaps the doorframe, first word piercing and longest] اِصحوا يا ولاد!
+a_egypt_flood_soon0 | [running, slipper raised] المَيّة جاية [cry flies over the beach] يا ولاد! [shoves their backs, last word highest and longest] اِطلَعوا ع العالي! [two hard slaps, clear] عَشَر سواني!
+a_egypt_ebb_soon0 | [plunges downward, top speed] البحر نازل! [dishcloth whirls, last word longest, out to sea] اِهرَبوا للغويط! [claps each word at them] عَشَر سواني!
+a_egypt_flood0 | [leans on the railing, second word swells, long] المَيّة عِليِت... [sing-song, skirt swinging] المراكب تُخرُج تِتفَسَّح.
+a_egypt_ebb0 | [shakes out a sheet, second word slides down, long] المَيّة نِزلِت. [lets them go, indulgent lilt] الدبابات تِنزِل... [finger up, smile gone, slower] وماتِتأَخَّرش.
+a_egypt_tide_risk0 | [hands to her head, second word tears upward, loudest] دباباتكم هتِغرَق! [hauls the collar] على فوق [still pulling] يا ولاد!
+a_egypt_ship_risk0 | [leans over the rail, scolding high] المراكب هتِشحَط! [long throw, shoos with both hands] للغويط، [no pause, finger wags lower] بلاش دَلَع!
+a_egypt_ship_aground0 | [stops dead, scrapes the second word low, longest] مَركِب شَحَطِت! [hands on hips, rising] مين اللي كان [sweetly dangerous, lighter] سايق؟
+a_egypt_tank_drowned0 | [voice breaks at the edge, second word long and low] دبابة غِرقِت... [opens the cupboard, busy] جَهِّزوا بطاطين [keeps busy, chin trembling] لِلّي هيِطلَع.
+a_egypt_sea_stopped0 | [indignant, climbing, last word highest, wide] المَيّة دَخَلِت المبنى! [blows a hair away, resigned swing] لَمّا تِمشي هنِمسَح.
+a_egypt_ice_risk0 | [shrieks it, cracks the second word high] التلج بيِتكِسِر! [arms sweep ashore] ع البَرّ [shoves the last one] يا ولاد!
+a_egypt_ice_ship_risk0 | [shoulder to the door, second word stiffens, hard and long] المَيّة بِتتَلِّج! [throws them out] طَلَّعوا المراكب!
+a_egypt_ice_broken0 | [slowing, breath caught] التلج اِتكَسَر [lower, last word clear and heavy] تحت دبابة... [half sob, rocks it] يا عيني عليهم.
+a_egypt_vent_taken0 | [proud chest, swings up high and long on the second word] النبع بتاعنا! [ladles it out, round and soft] تتهنّوا بيه.
+a_egypt_vent_taken1 | [chirps, the second word high and long] نبع كمان! [confiding, lower, slow nod] حوّشوا، الشتا جاي.
+a_egypt_vent_lost0 | [purse is empty, the second word loud, dropping] النبع راح! [hand on heart, wailing up, scolding] ده مصروف البيت!
+a_egypt_vent_lost1 | [shouts it to the neighbours, first word loudest] خَدوا نبع تاني! [counts fingers, faster, voice tips over] هنصرف مِنين؟
+a_egypt_vent_threat0 | [narrow, fingers creeping upwards] العَدوّ بيمِدّ إيده [pounces, high and long] ع النبع! [smacks it, short and hard] اِبعِدوه!
+a_egypt_attacked0 | [growl, rising fast] حَدّ بيِضرَبكم! [lioness, first word wide open and loudest] رُدّوا عليه!
+a_egypt_base_attacked0 | [pure cry, splits the street] اِلحَقوا يا ولاد! [stumbles forward, last word highest, long] بيِضرَبوا القاعدة!
+a_egypt_hq_danger0 | [clings to the frame, last word highest and longest] المبنى الرئيسي هيُقَع! [chest voice, cracks wide open] ده بيتنا!
+a_egypt_building_lost0 | [lets the second word fall, long and low] المبنى راح... [waves it off, warm] فداكم. [worried, quick, rising] كَلتوا وَلّا لسه؟
+a_egypt_command_lost0 | [out of breath, falling] المبنى الرئيسي راح... [louder, searching, begs high and long on the last word] كُلّكم كويّسين؟
+a_egypt_unit_lost0 | [quiet, folds it in] واحد مِنِّنا راح... [louder, quick, snags upward on the last word] خُدوا بالكم.
+a_egypt_ship_lost0 | [looks past everyone, the second word long and hollow] مَركِب غِرقِت... [slow breath, strikes a match] سيبوا لها [leaves it glowing] نور.
+a_egypt_air_lost0 | [starts bright, then drops long on the second word] طيارة وِقعِت... [dazed, shrinks, high and small] كانت قُدّامي.
+a_egypt_air_raid0 | [ducks, shrill, racing] طيّارات جاية! [voice thrown skyward, last word longest] بُصّوا فوق [drops, hurried, all consonants] واستَخَبّوا!
+a_egypt_submarine0 | [one breath, second word all air, very long] فيه غوّاصة تحتنا... [long shush, rocks the baby] وَطّوا صوتكم.
+a_egypt_bridge_down0 | [stunned, the second word low and heavy] الكوبري وِقِع... [breath stops, squeezes upward, begging] حَدّ كان عليه؟ [breathes again, brisk] لِفّوا من هِناك.
+a_egypt_capturing0 | [tumbles down the stairwell, fast] المبنى بيِتاخِد! [for the whole street, first word highest, rolls the r] اِمسِكوا الحرامية!
+a_egypt_captured0 | [little trill, first word leaps up, longest] خَدنا المبنى! [blocks the door, sharp drop, brisk] اغسلوا إيديكم [swats them through] وادخلوا.
+a_egypt_hacked0 | [starts low, bangs the second word, short and loud] حَدّ قَفَل [climbs, scolding] لنا مبنى... [finger up, long shaming vowel] كده عيب!
+a_egypt_ready0 | [hums the tray out, lifts bright on the second word] المبنى جاهز، [smiles, turning away, softer] مبروك علينا.
+a_egypt_special_ready0 | [throws the curtain aside] وحدتنا الخاصة [squeals it, highest and long] جِهزِت! [pinches the cheek, melting, laughing] بُصّوا حِلوة إزاي!
+a_egypt_no_money0 | [rattles the drawer, slams the second word, loud] الفلوس خِلصِت... [hip shuts it, suddenly tender] طَب كَلتوا [quick, pointed, rising] وَلّا لسه؟
+a_egypt_low_power0 | [calls out, sliding down] الكهربا ضعيفة! [shoves them along, the second word highest and longest] اِبنوا محطة كمان!
+a_egypt_bad_place0 | [clicks tongue, sings it down] مش هِنا [petting voice, soft] يا حبايبي... [swings up, first word high and long] هِناك أوسع.
+a_egypt_job_cancelled0 | [hangs it up, one clear clack] اِتلَغى. [sings it down, no grudge] بلاش مِنُّه.
+a_egypt_sold0 | [one chop, short and clear] بعناه. [breath out, sideways, thuds low] الفلوس في الدُرج.
+a_egypt_repair_start0 | [tugs the knot, brisk and clear] بنصَلَّحه... [steps back, dreamy, soft] هيِرجَع عروسة.
+a_egypt_enemy_power0 | [plate slips, voice thins] العَدوّ بَنى سلاح [ice cold, slow, longest] يِمسَحنا! [plunges from top to bottom] يا مُصيبتي!
+a_egypt_enemy_ready0 | [counting heads, second word hits high, cuts off] سلاحهم جاهز! [bars the door] ماحَدِّش ينام [pulls them close, still loud] يا ولاد!
+a_egypt_strike0 | [voice shoots up at once] الضربة نازلة! [both arms full, first word screamed, highest] اِجروا من الأحمر!
+a_egypt_strike_stopped0 | [slaps her thigh, last word bursts out, loudest] ضَربِتهم طِلعِت فِشِنك! [sinks down, breath out, half laughing] قلبي رِجِع مكانه.
+a_egypt_power_ready0 | [dries her hands, second word low and heavy] سلاحنا جاهز... [shakes her head, drags it] ياريتنا ما احتجناه.
+a_egypt_choose_target0 | [pushes plates aside, joyless] نِضرَب فين [same love, but heavy] يا حبايبي؟ [turns her face away, low and clear] شاوِروا.
+a_egypt_launched0 | [follows it up, second word long, throat closing] سلاحنا طِلِع... [covers their eyes, muffled and low] ماحَدِّش يِتفَرَّج [into their hair, rocking] يا ولاد.
+a_egypt_our_strike_stopped0 | [drops onto a chair, first word strongest, unbelieving] وَقَّفوا ضَربِتنا... [long sigh, unties the apron] تَعَبنا راح [lets the crumbs fall] ع الفاضي.
+a_egypt_victory0 | [runs out, ladle high, trilling, longest of all] كِسِبناها [kisses every head, dancing] يا ولاد! [head back, laughs into it] تِسلَم إيديكم... [little gasp, feels an arm, horrified] كَلتوا وَلّا لسه؟
+a_egypt_defeat0 | [opens the door, very gently] خِسِرنا يا ولاد، [peels off a wet coat] المهم إنكم [trembles, holds the sleeve, long] رِجِعتولي... [strokes it, feather soft] كَلتوا [sets a plate down, small smile] وَلّا لسه؟
 e_north-korea_greeting0 | [chin up, reads to attention] أنا هِنا [proud of it, no blink] من امبارح [salute in the voice] يا قائد. [clipped, one knee wobbles] ماقَعَدتِش... [glances down, vowel turns longing] الكرسي [snaps the file shut] مش في الخِطّة.
-e_north-korea_defeat0 | [stamps both words, stone] تقرير رَسمي: [one drop, camera stare] خِسِرنا. [lowers the page, half volume] مَلحوظة، [breath trembles, hides the paper] بخَطّ إيدي... [air catches, barely voiced] كنت [bare and warm, looks up] هايل.
+e_north-korea_defeat0 | [stamps both words, stone] تقرير رَسمي: [one drop, camera stare] خِسِرنا. [lowers the page, half volume] مَلحوظة، [breath trembles, hides the paper] بخَطّ إيدي... [air catches, small and soft] كنت [bare and warm, longer, looks up] هايل.
 e_north-korea_victory0 | [trumpet without expression] بَلاغ رَسمي: [monotone, equal steps] إحنا اللي كِسِبنا. [mop across the door] وماحدش يدخل... [eyes drop to the tiles] لسه [deadly weight, each syllable wet] ماسحين.
 m_xi1_briefing1 | [no hello, ruler-straight] النور ده [even, not one vowel stretched] مبوّظ علينا الليل. [unhurried, a shade lower] هنقفله [cool downward click] من المفتاح.
 m_xi1_dark0 | [lips hardly move] صوتك [sinks where yours was loud] عالي. [reads the clock like law] الساعة أربعة الصبح، [thumb at the closed shutters] الناس هِنا [closes the window slowly] بتحب السكوت.
 m_xi1_off2 | [parts the crowd, empty courtesy] وسّعوا من فضلكم. [consults the clipboard, colourless] عايزين مفتاح [shrinks the request, lighter] النور بس. [a shade higher, measured like cable] تلات دقايق [clipped nod, cap straight] ونمشي.
 m_xi1_report0 | [confirms it, evenly spaced] عنده [half a beat late, same pitch] رجلين. [pages back three sheets] الكلام ده ماكانش [cold to an absent clerk] في التقرير.
-m_xi1_tidy0 | [ticks a known item] فنار [slower, weighs each strange syllable] بيتمشّى. [follows it with the pencil] يعني هَينوّر علينا [even taps, spot after spot] في كُلّ حِتّة. [stops, a tone lower] كده أوحش [permits herself one sigh] بكتير.
-m_xi1_alone0 | [recites a file number] من سنة [cold digits, same length] اتنين وستين. [looks at the black water] مشوار طويل [slows, loses the rhythm] على حَدّ [unbuttoned, barely sounded] لِوَحده.
-m_xi2_briefing1 | [level, courteous, ticking a list] هجيب [thrown in, light as an umbrella] الدفاية [flat, collects her gloves] بتاعتي. [smaller, passes over it] هي كبيرة شوية. [from the doorway, no turn] وبتمشي.
-m_xi2_comes5 | [clipped and higher, a label] تنبيه: [level, kettle leaflet, line one] الدفاية جاية [clearest word, lifted and held] من الشرق، [brief, drier] وسُخنة نار. [slower, each syllable apart] ماتقفوش قدامها.
-m_xi2_wet0 | [looks down, factual] رجليها اتبلّت. [checks the paper, clipped] ده مش [bites it, short and hard] في الخِطّة. [checks again, a tone higher] ده مش [too fast, stumbles once] في الخِطّة [slams the binder, squeaks slightly] خالص!
-m_xi2_cold6 | [teeth held together, level] الدفاية انطفت. [breath smokes over the dial] الحرارة جوّه [reads it, slower than needed] عَشَر درجات... [hears it tick, thins out] تسعة. [pulls her collar, official] ده بلاغ، [neck stiff, refuses the shiver] مش شكوى.
-m_xi2_wheel1 | [clear handover, no hello] سوق الدفاية إنتَ، [firmer, leans on it] واحرس الاتنين [steady, counts the tide down] لِحَدّ ما المَيّة [sinks with it] تنزل. [half a breath late, offhand] أنا إيديا [thinner, hides the hands] ساقعة... [swallows, shuts the subject] مش أكتر.
-m_xi2_warm2 | [smooth, initials the form] الدفاية اشتغلت تاني، [half step slower] وأنا [slips out, cheeks thaw] دِفيت. [clears her throat, recovers] دي معلومة... [long wait, last button] مش شُكر.
+m_xi1_tidy0 | [ticks a known item] فنار [slower, weighs each strange syllable] بيتمشّى. [follows it with the pencil] يعني هَينوّر علينا [even taps, spot after spot] في كُلّ حِتّة. [stops, a tone lower] كده أوحش [permits herself one sigh] بكِتير.
+m_xi1_alone0 | [recites a file number] من سنة [cold digits, same length] اتنين وستين. [looks at the black water] مِشوار طويل [slows, loses the rhythm] على حَدّ [unbuttoned, barely sounded] لِوَحده.
+m_xi2_briefing1 | [level, courteous, ticking a list] هجيب [a shade higher and longer, light as an umbrella] الدفاية بتاعتي. [smaller, passes over it] هي كبيرة شوَيّة. [from the doorway, no turn] وبتمشي.
+m_xi2_comes5 | [clipped and higher, a label] تنبيه: [level, kettle leaflet, line one] الدفاية جاية [clearest word, lifted and held] من الشرق، [brief, drier] وسُخنة نار. [slower, each syllable apart] ماتُقَفوش قدامها.
+m_xi2_wet0 | [looks down, factual] رجليها اتبلّت. [checks the paper, clipped] ده [bites it, short and hard] مش في الخِطّة. [checks again, a tone higher] ده [too fast, stumbles once] مش في الخِطّة [slams the binder, squeaks slightly] خالص!
+m_xi2_cold6 | [teeth held together, level] الدفاية اِنطَفِت. [breath smokes over the dial] الحرارة جوّه [reads it, slower than needed] عَشَر درجات... [hears it tick, thins out] تسعة. [pulls her collar, official] ده بَلاغ، [neck stiff, refuses the shiver] مش شكوى.
+m_xi2_wheel1 | [clear handover, no hello] سوق الدفاية إنتَ، [firmer, leans on it] واحرس الاتنين [steady, counts the tide down] لِحَدّ ما المَيّة [sinks with it] تنزل. [offhand, then thinner, hides the hands] أنا إيديا ساقعة... [swallows, shuts the subject] مش أكتر.
+m_xi2_warm2 | [smooth, initials the form] الدفاية اِشتَغَلِت تاني، [half step slower] وأنا [slips out, cheeks thaw] دِفيت. [clears her throat, recovers] دي معلومة... [long wait, last button] مش شُكر.
 m_xi2_sees0 | [flips the notebook open] الفنار بقاله [reads the watch, exact] عَشَر دقايق [eyebrow lifts, voice does not] مابيبصّش [slower, one warm proud word] غير للدفاية بتاعتي. [pencil behind the ear] أنا ببلّغ [notebook claps shut] بس.
 m_xi3_briefing2 | [from the doorframe, no approach] أنا عارفة [sees it while speaking, darker] الساحل ده بالليل. [dry pinprick, throat tightens] ماحدش [drops it, then silence] سألني. [collar up, half turned away] أنا بس [fades towards the corridor] بَقول.
-m_xi3_reads4 | [arms folded, snow-quiet] اللمبة دي [plants the flag, no push] بتاعتي، [bricks up the way] ومش هتنطفي. [first scale pan, weighs down] لمبتي هي الصَحّ، [second pan, lifts it briefly] ولمبتكم [finds it light, puts it back] هي الغلط.
-m_xi3_counted1 | [gives coordinates, dry] مكتب المرتجعات مستخبي [thumb over her shoulder] ورا لمبتكم الشرقية. [crisp, beads on a wire] أنا عدّيتهم. [waits, then small and steel] مرتين.
+m_xi3_reads4 | [arms folded, snow-quiet] اللمبة دي [low, heavy and slow, plants the flag] بتاعتي، [bricks up the way] ومش هتِنطِفي. [first scale pan, weighs down] لمبتي هي الصَحّ، [second pan, lifts it briefly] ولمبتكم [finds it light, puts it back] هي الغَلَط.
+m_xi3_counted1 | [gives coordinates, dry] مكتب المرتجعات مِستخَبّي [thumb over her shoulder, slow and clear on the last word] ورا لمبتكم الشرقية. [crisp, beads on a wire] أنا عدّيتهم. [waits, then small and steel] مَرّتين.
 m_xi3_error0 | [hisses it past her collar] ماتقولش [too quick, checks behind her] لِحَدّ.
-m_xi3_at-z4 | [plants both boots, short and firm] نِسبَت هِنا [scans the horizon, patient] لِحَدّ ما [as to a colleague, level and warm] البحر [trusts it, lets it roll in] ييجي. [counts the enemy, certain] بعدها مش هَيعرفوا [shoulder beside yours, first we] يحصّلونا.
-m_xi3_dark0 | [regulation voice, on habit] أنا بَحِبّ [familiar, almost at home] الضلمة... [long look for her men] بس مش [lower, no uniform left] للدرجة دي.
-m_xi4_briefing1 | [pencil on the plan] في حوش [level, one tap on each word] مكتب المرتجعات. [lifts her eyes, respectful] تحت مدافع [slower, admires the workmanship] مابتفوّتش حاجة. [half a beat of thought] شغل [lower and slower, polishes each sound] محترم.
-m_xi4_wait0 | [crouched, at your ear] المدافع مابتشوفش [lets the sand hiss through] في العاصفة. [slips along, a little quicker] عدّي من جنبهم [drops low, presses you down] واستخبّى وراهم، [tighter, finger raised] قبل ما [slows, closes the gap] الجَوّ يِهدى.
-m_xi4_stop0 | [air only, no movement] كويس. [flat palm, stops everything] ولا حركة. [holds your eyes, breathless] إنتَ [pressed to the ground, stays there] صخرة.
-m_xi4_box-two0 | [deadpan, sets each word down apart] شماسي مطر. [first stamp, same tone] اتبعتت للصحرا. [second stamp, equally long] ورِجعِت. [looks for an error, finds none] عندهم [grants it, nods to the crate] حَقّ.
+m_xi3_at-z4 | [plants both boots, short and firm] نِسبَت هِنا [scans the horizon, patient] لِحَدّ ما [level and warm as to a colleague, trusts it] البحر ييجي. [counts the enemy, certain] بعدها مش هَيعرفوا [shoulder beside yours, first we] يحصّلونا.
+m_xi3_dark0 | [regulation voice, on habit] أنا بَحِبّ [familiar, almost at home] الضلمة... [long look for her men] بس [lower, no uniform left] مش للدرجة دي.
+m_xi4_briefing1 | [pencil on the plan] في حوش [level, one tap on each word] مكتب المرتجعات. [lifts her eyes, respectful] تحت مدافع [slower, admires the workmanship] مابتفوّتش حاجة. [half a beat, lower and slower, polishes each sound] شُغل محترم.
+m_xi4_wait0 | [crouched, at your ear] المدافع مابتشوفش [lets the sand hiss through] في العاصفة. [slips along, a little quicker] عدّي من جنبهم [drops low, presses you down] واستخبّى وراهم، [tighter, finger raised] قَبل ما [slows, closes the gap] الجَوّ يِهدى.
+m_xi4_stop0 | [air only, no movement] كوَيّس. [flat palm, stops everything] ولا حركة. [lowest and longest, pressed to the ground] إنتَ صخرة.
+m_xi4_box-two0 | [deadpan, sets each word down apart] شماسي مطر. [first stamp, same tone] اِتبَعَتِت للصحرا. [second stamp, equally long] ورِجعِت. [looks for an error, finds none] عندهم [grants it, nods to the crate] حَقّ.
 m_xi4_silence0 | [silence, thumb on the label] رجالتي [plain, thinner than usual] بتروّح [recites the hour, unsteady] الساعة أربعة الصبح... [sinks into her coat collar] كُلّ ليلة.
 m_xi4_hers5 | [coughs, shuts herself like a box] حمّلوا الكرتونة [barks the next item] وامسكوا الحوش [ticks it off, hurrying] كام دقيقة. [mentions it to her glove] المدافع بَقِت معانا. [footnote, already walking] رجالتي تحتها [drops the end on purpose] من الصبح.
-m_xi4_asked0 | [thinks, looks straight at him] كان شكلك [lays it down with care] مبسوط.
+m_xi4_asked0 | [thinks, looks straight at him] كان شكلك [lays it down with care, low and long] مبسوط.
 m_xi4_approved0 | [short, clean, heels together] أيوه. [waits out the laughter] بتصريح [stamps it, never blinks] رسمي.
 m_xi4_ours-too0 | [flat, reads it off the plate] المدافع بَقِت بتاعتنا، [accepts the loss, no dip] وبرضه مابتشوفش [shrugs it off, slightly quicker] في العاصفة. [both pans level, pauses] أهو ده [dry contentment, closes the case] العدل.
-m_xi4_out-tonight0 | [fastens a button, duty roster] رجالتي [vowel opens, looks outside] في البحر [folds it back in] الليلة. [level for one word] زي [wears thin, no air left] كُلّ ليلة.
-m_xi5_briefing1 | [crisp count, cups in line] تسع مراكب من [looks out, drags the vowel] عندي لسه برّه، [tightens, turns from the window] في الضلمة. [chin raised, over-correct] أنا مش [pronounces it like a foreign word] قلقانة. [bolts the door on it] خالص... [bolt slips, voice wobbles] خالص.
-m_xi5_first3 | [points with the ruler, sober] مراكبي جاية [traces the line in] من الشَمال. [order, short as a rope] دخّلوا تمانية... [breath catches, ruler sinks] أول مرة مينا [disbelief on a short lead] تسيب لنا [looks into it, warms] النور.
-m_xi5_one0 | [strikes it bright, at once] النار عندي، [practical, no breath between] في الدفاية. [order, short and clear] هاتها [places the bearing, firm] من الشَمال الغربي [level, drives it home] للفنار. [tremor under the number] المَركِب التاسعة [lower, command wears thin] لسه برّه.
-m_xi5_home-now3 | [cap off, prepared apology] إحنا اتأخرنا... [looks up, forgets the text] وماحدش [shoulders fall, whispering now] طفى [on a broken breath, wondering] النور.
-m_xi5_which0 | [breath in, holds, dares] كلمة [lifts like a hand towards warmth] إيه؟
+m_xi4_out-tonight0 | [fastens a button, duty roster] رجالتي [vowel opens, looks outside] في البحر [folds it back in] الليلة. [wears thin, no air left] زي كُلّ ليلة.
+m_xi5_briefing1 | [crisp count, cups in line] تسع مراكب [looks out, drags the vowel] من عَندي لسه [tightens, turns from the window] برّه، في الضلمة. [chin raised, over-correct] أنا [slow and stiff, like a foreign word] مش قلقانة. [bolts the door on it] خالص... [bolt slips, voice wobbles] خالص.
+m_xi5_first3 | [points with the ruler, sober] مراكبي جاية [traces the line in] من الشَمال. [order, short as a rope] دخّلوا تمانية... [breath catches, ruler sinks] أول مَرّة مينا [disbelief on a short lead] تسيب لنا [looks into it, warms] النور.
+m_xi5_one0 | [strikes it bright, at once] النار عَندي، [practical, no breath between] في الدفاية. [order, short and clear] هاتها [places the bearing, firm] من الشَمال الغربي [level, drives it home] للفنار. [tremor under the number] المَركِب التاسعة [lower, command wears thin] لسه برّه.
+m_xi5_home-now3 | [cap off, prepared apology] إحنا اتأخرنا... [looks up, forgets the text] وماحدش [shoulders fall, whispering now] طَفّى [on a broken breath, wondering] النور.
+m_xi5_which0 | [breath in, holds, dares] كِلمة [lifts like a hand towards warmth] إيه؟
 m_xi5_approved0 | [bare, cracked, no paper] أيوه... [gropes for the uniform, sniffs] بتصريح [buttons it over a wet smile] رسمي.
-m_wall_briefing0 | [inspects the wall, brushing sand] أربع مدافع حارسين [measured nod upward] من فوق. [drops low into the gap, stops] ومن تحت، [tuts at the negligence] ماحدش حارس. [one dry click, moves on] فجّر الرادار.
-v_infantry_select0 | [one dry knock, head down] خبّط [straight on, level, no breath] حتى لو [same level, shuts like a drawer] مافيش باب.
+m_wall_briefing0 | [inspects the wall, level] أربع مدافع بتحرس [measured, rises] من فوق. [drops low, stops] ومن تحت، [tuts at the negligence] مافيش حَدّ. [one dry click] فجّر الرادار.
+v_infantry_select0 | [one dry knock, head down, runs straight on] خبّط حتى لو [same level, shuts like a drawer] مافيش باب.
 v_infantry_select1 | [barks it, two claps behind] اِجمَع [rides up, long hoarse tail] يا دُفعة!
-v_infantry_select2 | [chest out, wide first syllable] مكتبي [same breath, important] مفتوح اتفضل [slower, as if it were leather] اقعد ع الرمل.
+v_infantry_select2 | [chest out, wide first syllable] مكتبي [same breath, important] مفتوح اِتفَضّل [slower, as if it were leather] اُقعُد ع الرمل.
 v_infantry_select3 | [salute cracks, parade lungs] جاهزين! [slower, looks down at his toes] بس مين لابس [drops low, eyes the row] بيادتي؟
-v_infantry_select4 | [leans in, knee in dust] قول [spring loads, one gasp] وإحنا [shot from the start line] نجري!
-v_infantry_move0 | [left boot, slap on thigh] شِمال [right boot, highest, chesty] يِمين [left boot, heavy landing] شِمال!
-v_infantry_move1 | [groans up, feet dragging] مَشي تاني؟ [holds the sole up, witness] دي الجزمة [hoarse grin through the hole] حِفظِت السِّكّة!
+v_infantry_select4 | [leans in, knee in dust, spring loading] قول وإحنا [shot from the start line, high] نِجري!
+v_infantry_move0 | [two boots, the second highest and chesty] شِمال يِمين [heavy landing, lower] شِمال!
+v_infantry_move1 | [groans up, feet dragging] مَشي تاني؟ [holds the sole up, witness] دي الجَزمة [hoarse grin through the hole] حِفظِت السِّكّة!
 v_infantry_move2 | [over the wall, running] ورايا [growl rips open wide] يا وحوش!
 v_infantry_move3 | [creeps up, narrowed eyes] مين قعد هِناك؟ [clap beside the ear, short bark] قوم!
-v_infantry_move4 | [clerk's nose up, one breath] إحنا [unrolls it, each syllable official] في مأمورية رسمية [explains to the slow ones, level] يعني مَشي برضه [no pause, lifts it slightly] بس [thumps it down like a stamp] بِخِتم.
+v_infantry_move4 | [clerk's nose up, starts one long breath] إحنا [unrolls it, each syllable official] في مأمورية رسمية [explains to the slow ones, level] يعني مَشي برضه [no pause, thumps the last word like a stamp] بس بِخِتم.
 v_infantry_attack0 | [explodes hoarsely, shoulder through the door] خُشّ [torn along by the run, rising] عليهم!
 v_infantry_attack1 | [at his cheek, breathing together] نشّن... [lets the held breath crack] اِضرَب!
-v_infantry_attack2 | [throat tears, loud from the ground] غطّوا [thrown out to him, highest] زميلكم!
-v_infantry_attack3 | [fires it, one bark] اِضرَب [instantly the clerk, no gap] وسَجّل عندك [pencil runs along, droning] إن هو اللي [dots it, blows off sand] اِبتَدا.
-v_infantry_attack4 | [waves the paper, winding up] اللي يصيب الأول... [holds them on tiptoe] نازل [market crier, sunshine wide] أجازة [tosses it over their heads] بُكرة!
-v_infantry_ability0 | [wide and loud, palm up] كُلّه [slower, lower, calms them all] يبصّ لي!
-v_infantry_ability1 | [flat clerk voice, one breath begins] إمضِتي أهي [taps the ground, running on] ع الأرض دي [same tone, no comma] واللي عايز يعدّي [drier, drawer closing] يجيب [stamps it, short and hard] ختم.
-v_infantry_ability2 | [hoarse and near, pulls them in] اللي جنبك [voice thickens, warm weight, lower] أمانة.
-v_infantry_retreat0 | [throws the rope, hoarse, voice wide] ماحدش [hauls it in, falling, cut off] يتساب!
-v_infantry_retreat1 | [short push, breath out] هات [warm rasp, lower, worn out] صاحبك [limps along, trailing off] معاك!
-v_infantry_retreat2 | [jogging breath, insulted, loud] راجعين [wags the pencil, one tone higher] مش هَربانين [recites the paragraph, flat and firm] دي أجازة [puffs, runs on, no comma] وأنا [slaps his pocket, proud drop] ماضي عليها.
-v_redboat_select0 | [draws the curtain, almost breath] قَفَلتلك [latches it, almost no sound left] الشِبّاك.
+v_infantry_attack2 | [throat tears, loud from the ground] غطّوا [thrown out to him, highest] زِميلكم!
+v_infantry_attack3 | [one bark, then instantly the clerk, no gap] اِضرَب وسَجّل عَندك [drones along with the pencil] إن هو اللي [dots it, drier and lower] اِبتَدا.
+v_infantry_attack4 | [winding up, voice held on tiptoe] اللي يِصيب الأول... [market crier, high and sunshine wide] نازل أجازة [tosses it over their heads] بُكرة!
+v_infantry_ability0 | [wide and loud, palm up] كُلّه [slower, lower, calms them all] يِبُصّ لي!
+v_infantry_ability1 | [flat clerk voice, one breath begins] إمضِتي أهي [runs on, same tone, no comma] ع الأرض دي [still level, drawer closing] واللي عايز يِعَدّي [stamps it, louder, short and hard] يِجيب خِتم.
+v_infantry_ability2 | [hoarse and near, pulls them in] اللي جَنبك [voice thickens, warm weight, lower] أمانة.
+v_infantry_retreat0 | [throws the rope, hoarse, voice wide] ماحدش [hauls it in, falling, cut off] يِتساب!
+v_infantry_retreat1 | [short push, warm rasp, lower on the second word] هات صاحْبك [limps along, trailing off] معاك!
+v_infantry_retreat2 | [jogging breath, insulted, loud] راجعين مش هَربانين [recites the paragraph, flat and firm, higher on the second word] دي أجازة [runs on, slaps his pocket, proud drop] وأنا ماضي عليها.
+v_redboat_select0 | [draws the curtain, almost breath] قَفَلتلك [latches it, softer, slower, each syllable clear] الشِبّاك.
 v_redboat_select1 | [palms up, strokes your fright] ماتخافش... [stays still, quieter than expected] أنا.
 v_redboat_select2 | [shades his eyes, mild] وَطّي [turns the flame down inside it] النور.
-v_redboat_select3 | [hotel politeness, hardly above breath] أنا هِنا [stretches it, hour after hour] من بدري... [silken, one step lower] ماحبّيتش [softest word, strokes it closed] أقلقك.
+v_redboat_select3 | [hotel politeness, hardly above breath] أنا هِنا [stretches it, hour after hour] من بدري... [silken, one step lower, strokes it closed] ماحبّيتش أقلِقك.
 v_redboat_select4 | [takes your elbow, gracious bow] نوّرْت... [peers over the side] بِتِعرَف [lightly up, a friendly ripple] تعوم؟
 v_redboat_move0 | [loosens one finger, exhales] سِيبها... [sways once, low and round] مع الموج.
 v_redboat_move1 | [closed lips, slides under the lamp] ولا حَدّ [thins into a long hiss] حَسّ.
 v_redboat_move2 | [one finger halts the oars] الجيران [in socks, cradles the long vowel] نايمين.
 v_redboat_move3 | [buttoned-up murmur, sick-aunt voice] نِطَّمِّن عليهم... [feels the weight, one tone lower] وبس.
-v_redboat_move4 | [tells it to the fog] بُكرة هيسألوا... [chuckles behind shut teeth] مين [plays them, puzzled, scratching heads] عَدّى من هِنا؟
-v_redboat_attack0 | [pulls the blanket up, fatherly whisper] اِتغَطّى [strokes it down, smiling] كويس... [stop, then nearer, quicker] هَنِفتَحلك [sorry about the draught, breath cools] شِبّاك.
-v_redboat_attack1 | [soft, steps closer, two fingers pressing] خلّيكم [presses down, deeper, long vowel] مرتاحين.
-v_redboat_attack2 | [dark, final, no lift] اِضرَب... [winces, eyes closed] بس [finger on the lips, featherlight] بِهُدوء.
-v_redboat_attack3 | [chatty, low, already inside] زيارة [flicks it lightly upward] خفيفة [soft, trails off mid-word] وماشيين.
-v_redboat_attack4 | [adjusts the lamp, caressing] ماتقلقش... [comes nearer, breathy and even] هتسمع صوت [one cold, clear tone, longer] واحد [pats the cheek, hush] بس.
-v_redboat_ability0 | [gathers them, level murmur] خَبطة واحدة كُلّكم... [breath in, whisper rises, truly shocked] عيب [tiptoe, softer with each syllable] نِصَحّيهم مرتين.
+v_redboat_move4 | [tells it to the fog] بُكرة هَيِسألوا... [chuckles behind shut teeth] مين [plays them, puzzled, scratching heads] عَدّى من هِنا؟
+v_redboat_attack0 | [fatherly whisper, pulls the blanket up, smiling] اِتغَطّى كوَيّس... [stop, then nearer, quicker] هَنِفتَحلك [longer and lower, breath cools, sorry about the draught] شِبّاك.
+v_redboat_attack1 | [soft, steps closer, two fingers pressing] خلّيكم [presses down, deeper, long vowel] مِرتاحين.
+v_redboat_attack2 | [dark, final, no lift] اِضرَب... [winces, then featherlight, finger on the lips] بس بِهُدوء.
+v_redboat_attack3 | [chatty, low, flicks the second word lightly upward] زيارة خفيفة [soft, trails off] وماشيين.
+v_redboat_attack4 | [adjusts the lamp, caressing] ماتِقلَقش... [comes nearer, breathy and even] هَتِسمَع صوت [one cold, clear, longer tone, then hush] واحد بس.
+v_redboat_ability0 | [gathers them, level murmur] خَبطة واحدة كُلّكم... [breath in, whisper rises, truly shocked] عيب [tiptoe, softer with each syllable] نِصَحّيهم مَرّتين.
 v_redboat_ability1 | [whisper drawn thin, rising] بإشارة مِنّي... [half a breath, snaps like a match] دلوقتي!
-v_redboat_ability2 | [close whisper, given away unwillingly] حتى [strokes it, sinking deep] البحر [seals it, breath stops] مايعرفش.
-v_redboat_retreat0 | [backs away, whisper thinning out] راجعين، [bedside voice, warm, strokes it] اِتغَطّوا [smile you hear, falling asleep] كويس.
+v_redboat_ability2 | [close whisper, sinks deep and long on the second word] حتى البحر [seals it, breath stops] مايِعرَفش.
+v_redboat_retreat0 | [backs away, whisper thinning out] راجعين، [bedside voice, warm, a smile you hear, sinking] اِتغَطّوا كوَيّس.
 v_redboat_retreat1 | [fatherly murmur, door to a crack] كمّلوا [folds it softly, falling] نومكم.
-v_redboat_retreat2 | [close behind you, then past] مِشينا من ساعة... [voice from the other side] ده صوت [ebbs out, only breath left] الموج [a last drop, far off] بس.
-v_china_select0 | [even, smooth as poured tea] كنت [opens slowly, smile arrives last] مستنّياك.
-v_china_select1 | [lifts a finger, gently early] عارفة، [settles back, folds her hands] قول [indulgent nod, curls upward] برضه.
+v_redboat_retreat2 | [close behind you, then past] مِشينا من ساعة... [voice from the other side] ده صوت [long and soft like a wave, drifting off] الموج بس.
+v_china_select0 | [even, smooth as poured tea] كنت [opens slowly, smile arrives last] مِستنّياك.
+v_china_select1 | [lifts a finger, gently early] عارفة، [settles back, curls upward on the last word] قول برضه.
 v_china_select2 | [slides the box out, gliding] جهّزتها [sets it down without sound] امبارح.
-v_china_select3 | [silk reproach, eyes on sand] ناديت متأخر [lifts it between two fingers] دقيقة... [turns the hourglass, forgives you] كنت حاسباها.
-v_china_move0 | [light as a fingertip, even] نَقلة [shrinks it thin, a pin inside] صغيرة.
+v_china_select3 | [silk reproach, eyes on sand] ناديت مِتأخّر [lifts it between two fingers] دقيقة... [turns the hourglass, forgives you] كنت حاسباها.
+v_china_move0 | [light as a fingertip, even] نَقلة [shrinks it thin, a pin inside] صُغَيّرة.
 v_china_move1 | [lifts the brush, admiring] زي ما [one stroke, up and round] رَسَمتها.
 v_china_move2 | [smooths her blanket, casual hostess] حاجزالنا مكان [taps it, one step higher] من الأسبوع [falls lightly, pleased] اللي فات.
 v_china_attack0 | [breathes it, sharp sh, leaning in] كِشّ... [holds still, then cool, exact drop] مات.
 v_china_attack1 | [eyebrows up, light, rising] خِلصِت؟ [cool, amused, pushes the pawn on] لسه بدري.
-v_china_attack2 | [sympathetic, light, pen already moving] كان قدامه حَلّ [lifts the hope, holds it] تاني... [drops it, soft and exact] امبارح.
+v_china_attack2 | [sympathetic, light, pen already moving] كان قُدّامه حَلّ [lifts the hope, holds it] تاني... [drops it, soft and exact] امبارح.
 v_china_retreat0 | [even, quiet, eyes stay down] دي كمان [half a beat, lifted, one bead clicks] محسوبة.
-v_china_retreat1 | [steps back, voice tightening, low] خطوة لِوَرا... [sweeter, unhurried, half a smile] وهتفهمها [lifts lightly, smile on the end] بعدين.
-e_china_greeting0 | [turns a page, warm praise] زاكِرت كُلّ لِعبك [nods to a good pupil] يا قائد... [finds the red ink] والنهارده ميعاد [narrows to a needle point] غَلطتك [smiles again, cap off pen] المُفَضّلة.
-e_china_defeat0 | [searches the board, voice bare] الحركة الأخيرة دي [shakes her head, slower] ماكانتش في كتابي... [breath in, tastes it, sugar] غَلطة حلوة، [opens the pen, slight tremor] هَكتِبها [writes each syllable, bows to it] باسمك.
-e_china_victory0 | [hands you the king, cushioned] ماتزعلش يا قائد، [collects the pieces, nodding] إنتَ اتعَلّمت كتير [closes the lid gently] النهارده... [smaller, eyes down, admits it] وأنا [one soft tone, half laugh] كمان.
+v_china_retreat1 | [steps back, voice tightening, low] خَطوة لِوَرا... [sweeter, unhurried, half a smile] وهَتِفهَمها [lifts lightly, smile on the end] بعدين.
+e_china_greeting0 | [turns a page, warm praise] زاكِرت كُلّ لِعبك [nods to a good pupil] يا قائد... [finds the red ink] والنهارده ميعاد [narrows to a needle point] غَلطِتك [smiles again, cap off pen] المُفَضّلة.
+e_china_defeat0 | [searches the board, voice bare] الحَرَكة الأخيرة دي [shakes her head, slower] ماكانتش في كتابي... [breath in, tastes it, sugar] غَلطة حِلوة، [opens the pen, slight tremor] هَكتِبها [writes each syllable, bows to it] باسمك.
+e_china_victory0 | [hands you the king, cushioned] ماتِزعَلش يا قائد، [collects the pieces, nodding] إنتَ اتعَلّمت كِتير [closes the lid gently] النهارده... [smaller, eyes down, admits it] وأنا [one soft tone, half laugh] كمان.
