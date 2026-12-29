@@ -94,7 +94,7 @@ public sealed partial class SelfTest
                 Video.Set(Setting.InterfaceSize, size);
                 main.ShowHome();
                 await Frames(3);
-                await Click(FindButton(main, Shown(T("Replays")).Caps())!.GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Press("REPLAYS");
                 await Frames(4);
                 await Open(page: true);
                 page = Page();
