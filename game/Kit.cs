@@ -15,7 +15,7 @@ public static class Kit
     /// <summary>The size of the system that is nearest. Only the name of the game on the first screen is larger.</summary>
     public static int Letters(int size) => size switch { <= 19 => Small, <= 24 => Text, <= 31 => Title, <= 39 => Page, < 60 => Great, _ => size };
 
-    /// <summary>Only on the battle screen: at units and places, and for the letter of a shortcut.</summary>
+    /// <summary>Only on the field of a battle, at units and places. In its panels 18 is the smallest.</summary>
     public const int Mark = 16;
 
     // ---- Keys: three heights ----
