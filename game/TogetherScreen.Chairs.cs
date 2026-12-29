@@ -60,12 +60,17 @@ public sealed partial class TogetherScreen
         int[] teams = [.. people.Select(n => chairs[n].Team)];
         bool apart = teams.Distinct().Count() == teams.Length, one = teams.Distinct().Count() == 1;
         HBoxContainer row = Menu.Row(_rows!, 8);
-        bool survival = _shown!.Waves != null, story = _shown.Story != null;
-        Key("UsualApart", T("Against each other"), !survival && !story && people.Length > 1 && apart && !computers, () => Arrange(n => n, 0));
-        Key("UsualSide", T("Together against computers"), !survival && !story && one && computers && chairs.Where(c => c.Kind == ChairKind.Computer).All(c => c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
+        bool isle = _shown!.Frame.Isle, survival = _shown.Waves != null && !isle, one_ = _shown.Waves != null, story = _shown.Story != null;
+        Key("UsualApart", T("Against each other"), !one_ && !story && people.Length > 1 && apart && !computers, () => Arrange(n => n, 0));
+        Key("UsualSide", T("Together against computers"), !one_ && !story && one && computers && chairs.Where(c => c.Kind == ChairKind.Computer).All(c => c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
         Key("UsualSurvival", T("Survival"), survival, () => { if (!survival) TakeSurvival(people.Length); }, chairs.Count(c => c.Kind == ChairKind.Person) <= Table.MostDefenders); // nobody is sent away by it
+        Key("UsualIsle", T("The walking island"), isle, () => { if (!isle) TakeMap(MatchChoice.SetIsle); }, chairs.Count(c => c.Kind == ChairKind.Person) <= Table.MostDefenders);
         if (MissionPlan.Two.Length > 0) Key("UsualStory", T("Mission"), story, () => { if (!story) TakeStory(StoryNow()); }, chairs.Count(c => c.Kind == ChairKind.Person) <= 2); // nobody is sent away by it
-        if (people.Length > 3) Key("UsualHalves", T("Two teams"), !survival && !computers && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
+        if (people.Length > 3) Key("UsualHalves", T("Two teams"), !one_ && !computers && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
+
+        // Six keys are much for one row in some languages: then all of them get smaller letters and less room beside them, so that the page stays on the screen.
+        float room = GetViewportRect().Size.X - 2 * 62 - (_tight ? 12 + 640 : 16 + 800) - 2 * 22;
+        for (int size = _tight ? 18 : 20; row.GetCombinedMinimumSize().X > room && size > Look.Least; ) { size--; foreach (Button key in row.GetChildren().OfType<Button>()) Menu.Dress(key, size: size, side: 9, option: true); }
 
         void Key(string id, string name, bool pressed, Action press, bool works = true)
         {
@@ -83,7 +88,7 @@ public sealed partial class TogetherScreen
             if (_shown.Waves != null || story) {
                 // There are more places again. The new table comes only with the next letter, so they are counted here.
                 TakeMap(() => MatchChoice.SetBases(true));
-                int room = MapFile.PlacesOf(_shown.Frame.Map) is var starts && starts == 2 ? 4 : starts;
+                int room = MapFile.PlacesOf(MatchChoice.Map) is var starts && starts == 2 ? 4 : starts;
                 if (against > 0 || computers) against = team(1) == 0 ? Math.Min(people.Length, room - people.Length) : 0;
                 chairs = [.. chairs, .. Enumerable.Range(chairs.Length, Math.Max(0, room - chairs.Length)).Select(n => new Chair(ChairKind.Closed, n))];
             }
@@ -108,11 +113,11 @@ public sealed partial class TogetherScreen
     private void AddWaves(WaveSide waves)
     {
         HBoxContainer row = Menu.Row(_rows!, 8);
-        Menu.Tag(row, T("Waves"), size: 20);
+        Menu.Tag(row, _shown!.Frame.Isle ? T("The walking island") : T("Waves"), size: 20);
         BotLevel[] all = Enum.GetValues<BotLevel>();
         Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)waves.Level, n => _session!.SetFrame(_session.Table!.Frame, waves with { Level = all[n] }), high: _tight ? 40 : 44);
         for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Waves{all[n]}"; // no text
-        if (SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), 19, Menu.Quiet, Look.Strong);
+        if (!_shown.Frame.Isle && SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), 19, Menu.Quiet, Look.Strong);
     }
 
     /// <summary>Seven or eight at a table with a score, and the largest letters: lower rows, or the keys below go off the screen.</summary>
@@ -174,7 +179,7 @@ public sealed partial class TogetherScreen
                     (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => { CloseList(); Put(at, Now(at) with { Colour = o.c }); }))),
             ]));
             colour.CustomMinimumSize = new Vector2(field, high);
-            if (places > 2)
+            if (places > 2 && !_shown!.Frame.Isle) // everybody has his place before the island
             {
                 Button place = Field(row, $"Place{at}", field, mayDress, (on, room) => SetupScreen.PaintPlace(on, room, chair.Start < 0 ? null : chair.Start), under => OpenList(under, T($"Start place: {whose}"), 3, // no text
                 [

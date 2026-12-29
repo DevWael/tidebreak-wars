@@ -224,7 +224,7 @@ public sealed partial class Match
     // ---- Friends ----
 
     /// <summary>Whether somebody can give another one something.</summary>
-    public bool CanGive(int from, int to) => IsShared && from != to && (uint)from < (uint)Raider && (uint)to < (uint)Raider && !Players[from].Out && !Players[to].Out;
+    public bool CanGive(int from, int to) => (IsShared || Isle != null) && from != to && (uint)from < (uint)Raider && (uint)to < (uint)Raider && !Players[from].Out && !Players[to].Out;
 
     private void GiveMoney(Command order)
     {
@@ -233,7 +233,7 @@ public sealed partial class Match
         if (amount <= 0) return;
         Players[order.Player].Money -= amount;
         Players[order.Type].Money += amount;
-        Survival!.Gave[order.Player] += amount;
+        if (Survival != null) Survival.Gave[order.Player] += amount;
         Tell(EventKind.Gift, order.Player, order.Type, amount);
     }
 
@@ -262,7 +262,7 @@ public sealed partial class Match
             else World.Join(i, (byte)order.Type);
         }
         if (count == 0) return;
-        Survival!.Gave[order.Player] += worth;
+        if (Survival != null) Survival.Gave[order.Player] += worth;
         Tell(EventKind.Gift, order.Player, order.Type, 0, count);
     }
 

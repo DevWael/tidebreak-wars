@@ -22,11 +22,11 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     {
         (Shown, Bottom) = (null, 0);
         if (now.Winner >= 0) return;
-        if (now.Wave?.Shared is { } shared) Friends(shared);
+        if (now.Wave?.Shared is { } shared) Friends(shared.Down, shared.Stops); else if (now.Isle is { Homeless.Length: > 1 } isle) Friends(isle.Homeless, 0);
         if (Battle.Together is not { } session) return;
         _news.RemoveAll(n => n.Until < Clock);
         // With several teams the panel above has the names already, as long as each plays for himself.
-        if (now.Wave?.Shared == null && (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1))) List(session);
+        if (now.Wave?.Shared == null && now.Isle == null && (!Sides.Many || Sides.HasAllies || session.Persons.Any(p => p.Presence != Presence.Here || Sides.PlayersOf(Sides.SideOf(p.Player)).Length > 1))) List(session);
         Person? awaited = session.Awaited.FirstOrDefault(p => p.Player != session.Player) ?? session.Awaited.FirstOrDefault();
         if (awaited == null) _waitsSince = -1; else if (_waitsSince < 0) _waitsSince = Clock;
         if (awaited != null && (Clock - _waitsSince > (awaited.Presence == Presence.Slow ? 1.5 : 0.4) || session.LooksForHost)) Card(awaited.Player, "wait", Gold, T("WAITING"), 1, true);
@@ -144,7 +144,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     }
 
     /// <summary>Survival of several persons: all who hold the shore. In the row of a friend are two keys: one gives him money, one the chosen units. Who has no base has a red sign.</summary>
-    private void Friends(SharedView shared)
+    private void Friends(bool[] homeless, int stops)
     {
         _gives.Clear();
         int[] all = [.. Enumerable.Range(0, Battle.Match.Players.Length - 1)];
@@ -160,14 +160,14 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         foreach (int p in all)
         {
             Presence presence = Battle.Together?.PersonOf(p)?.Presence ?? Presence.Here;
-            bool here = presence is Presence.Here or Presence.Slow, down = shared.Down[p];
+            bool here = presence is Presence.Here or Presence.Slow, down = homeless[p];
             float strength = here ? 1 : 0.55f;
             var flag = new Rect2(box.Position.X + 12, y - 9, 28, 18);
             if (Sides.NationOf(p) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
             DrawRect(flag, Sides.ColourOf(p), false, 2);
             string name = Sides.PlayerName(p);
             Plain(this, new Vector2(flag.End.X + 10, y + 6), name, Shrunk(name, 18, 200, Strong), new Color(p == Battle.Player ? Ink : Sides.Ink(Sides.ColourOf(p)), strength), font: Strong);
-            string sign = down ? "base" : (shared.Stops >> p & 1) != 0 ? "best" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
+            string sign = down ? "base" : (stops >> p & 1) != 0 ? "best" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
             var at = new Vector2(box.End.X - keys - 18, y);
             if (sign != "") Icon(this, sign, at, 18, down ? new Color(Danger, 0.65f + 0.35f * Mathf.Sin((float)Clock * 5)) : Gold);
             if (down) DrawLine(at + new Vector2(-9, 9), at + new Vector2(9, -9), Danger, 2.4f, true);

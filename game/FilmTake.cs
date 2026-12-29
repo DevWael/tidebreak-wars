@@ -68,7 +68,7 @@ public readonly record struct Flying(Weapon Gun, Vector3 From, Vector3 To, int S
 /// A scene, played once before it is filmed, beside the drawing. So the camera knows who will shoot, what will fall and when, and it is
 /// there in time. The match itself is played again for the picture: this one is thrown away.
 /// </summary>
-public sealed class Take
+public sealed partial class Take
 {
     public const int Step = 4; // ticks
     /// <summary>What is further away than this nobody will see.</summary>
@@ -122,8 +122,10 @@ public sealed class Take
         void Read(int step)
         {
             now.Read(match);
+            NoteIsle(now, world.Map, step);
             for (int i = 0; i < now.Count; i++)
             {
+                if (world.Types[now.Type[i]].IsOfIsle) continue; // see FilmTake.Isle.cs
                 if (!now.Alive[i] || (now.Place[i] - middle).LengthSquared() > Around * Around) continue;
                 if (!known.TryGetValue(now.Id[i], out Actor? actor))
                 {

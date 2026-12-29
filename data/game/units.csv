@@ -174,3 +174,9 @@ deep-cradle,Deep Cradle,nato,giant-dock,fixed,heavy,,deep-cradle,,,single,2000,3
 casting-pit,Casting Pit,soviet,giant-dock,fixed,heavy,,casting-pit,,,single,2000,4000,0,0,70,15000,0,16000,30,30,-40,structures,40000,0,bastion,tech-works,0,0,ground
 longlight,Longlight,nato,giant,hover,heavy,great-light,longlight,lantern-ray,,single loyal stilts guards=24 shield_ms=700,7000,9500,3400,12,140,8000,0,16000,0,0,0,vehicles,220000,12,deep-cradle,,0,0,none
 domna,Domna,soviet,giant,hover,heavy,eruption,domna,ladle-slag,,single loyal stilts,7000,17000,3000,10,120,8500,0,17000,0,0,0,vehicles,220000,12,casting-pit,,0,0,none
+isle-gun,Terrace Gun,none,isle,hover,heavy,,isle-gun,isle-cannon,isle-flak,single loyal,900,2600,1000,1,100,6500,0,6500,0,0,0,none,0,0,,,0,0,none
+isle-hangar,Island Hangar,none,isle,hover,heavy,,isle-hangar,,,single loyal,1500,4200,1000,1,100,11000,0,14000,0,0,0,none,0,0,,,0,0,none
+isle-yard,Island Yard,none,isle,hover,heavy,,isle-yard,,,single loyal,1500,4200,1000,1,100,9000,0,9000,0,0,0,none,0,0,,,0,0,none
+isle-shield,Island Shield,none,isle,hover,heavy,,isle-shield,,,single loyal dome=118 store=5000 refill=60,1500,3600,1000,1,100,7500,0,7500,0,0,0,none,0,0,,,0,0,none
+isle-leg,Island Leg,none,isle,hover,heavy,,isle-leg,,,single loyal,900,4200,1000,1,60,9000,0,9000,0,0,0,none,0,0,,,0,0,none
+isle-heart,Heart of the Island,none,isle,hover,heavy,,isle-heart,,,single loyal,5000,12000,1000,1,100,12000,0,12000,0,0,0,none,0,0,,,0,0,none

@@ -4964,5 +4964,32 @@
   "My birds looked at the wrong tree.": "Мои птицы следили не за тем деревом.",
   "A little bird told me. Several, in fact.": "Птичка напела. Даже несколько птичек.",
   "They told me everything. I needed more of them.": "Они всё мне рассказали. Просто птиц было мало."
+ },
+ "the walking island": {
+  "The walking island": "Шагающий остров",
+  "THE WALKING ISLAND": "ШАГАЮЩИЙ ОСТРОВ",
+  "The walking island, {0}": "Шагающий остров, {0}",
+  "IT FALLS": "ОН ПАДАЕТ",
+  "ITS HEART IS OPEN": "СЕРДЦЕ ОТКРЫТО",
+  "IT IS ASHORE": "ОН НА БЕРЕГУ",
+  "IT WAKES": "ОН ПРОСЫПАЕТСЯ",
+  "IT STANDS UP": "ОН ВСТАЁТ",
+  "IT KNEELS DOWN": "ОН ОПУСКАЕТСЯ",
+  "The island lies in the sea": "Остров лежит в море",
+  "Best time: {0}": "Лучшее время: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, шагающий остров, скорость моря: {1}.",
+  "Terrace Gun": "Орудие террасы",
+  "Island Hangar": "Ангар острова",
+  "Island Yard": "Верфь острова",
+  "Island Shield": "Щит острова",
+  "Island Leg": "Нога острова",
+  "Heart of the Island": "Сердце острова",
+  "Skerry Bay": "Бухта Шхер",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Он прошёл по вашим базам. Уничтожена {0} часть",
+   "few": "Он прошёл по вашим базам. Уничтожено {0} части",
+   "many": "Он прошёл по вашим базам. Уничтожено {0} частей",
+   "other": "Он прошёл по вашим базам. Уничтожено {0} части"
+  }
  }
 }
