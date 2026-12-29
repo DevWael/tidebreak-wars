@@ -61,7 +61,7 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 - **Back** is always at the lower left, 170 x 56, and Esc does the same. The war for the coast has it there too now. The main key is golden and always at the lower right of what it belongs to.
 - **The pages of a screen** stand in the head at the right: `Menu.Head(body)`. So do the kinds of match.
-- **Large pictures** have a thin steel edge and brass corners; under the mouse the edge gets golden and the picture comes a little closer (0.2 s).
+- **Large pictures** have a thin steel edge and steel corners; under the mouse the edge gets golden and the picture comes a little closer (0.2 s).
 - A new page takes `Menu.Screen`, `Menu.Head`, `Menu.Panel` and `Menu.Key`, and needs no sizes of its own.
 
 ## The battle screen
@@ -74,13 +74,13 @@ Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades an
 - **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
 - **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Green is only for a building that is ready to be placed, gold for the one main thing or a warning.
-- **The row of work** has only what the pictures on show do not say: what is ready to be placed on another page, in a thick green frame, and up to three jobs of the other pages, each a picture and its time.
-- **A picture in the build menu** stands on a solid strip with its name and its price. Each number has one place: the price at the foot, how many at the upper left, the time at the upper right. While it is made the foot is its progress. Locked: a dim picture and a lock; what is missing stands in the card under the mouse. A giant that stands says BUILT, an upgrade DONE. All names of a page have one size.
+- **What is made on other pages** is on their tabs: a thin bar at the foot, and how many when there are more than one. A tab with a building that is ready is green with a tick, and one press on it opens the page and takes the building up. A right-click on a picture cancels.
+- **A picture in the build menu** stands on a solid strip with its name. Each number has one place: at the lower right the price, or the time while it is made; at the upper left how many. The progress is a thin bar at the very edge below. Locked: a dim picture and a lock; what is missing stands in the card under the mouse. A giant that stands says BUILT, an upgrade DONE. All names of a page have one size.
 - **The upgrades of a page** leave it together, with the last one. Until then each keeps its place and says DONE, and no other picture ever moves for it.
 - **Orders:** attack-move, stop, retreat and the stance, each with its name. The key "+" opens all others right above it, beside the mouse, and that is remembered. The keyboard has every order all the time.
-- **The letters of the shortcuts** are only seen while the mouse is on that panel. The card under the mouse always has them.
-- **Pages and tools** have a sign. The name is in the card under the mouse. The name of the open page and the tools stand above its pictures.
-- **Powers** that can be used now are large pictures and stand first. The others are small signs with their time, or their price.
+- **The letters of the shortcuts** stand dim in a corner of each key: tabs, tools, orders, the ability, the star. Under the mouse a letter is bright, and all of them are while Alt is held. With a controller in the hand there are none.
+- **Pages** have a sign, and the name of the open one stands above its pictures. **Wall, repair and sell** are keys with a sign and a word below the tabs.
+- **Powers:** at rest one key with a star and the points. It is blue when a power can be used, and says CHOOSE when one can be taken. Below it are only small pictures of what is ready or rests. A press, or Alt + O, opens the column with all of them, and it stays as it was left. While Alt + O is held, the numbers choose.
 - **The unit card** has up to nine kinds of units, and a key for the next ones. Once somebody is hurt there is one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
 - **Up to fifteen pictures** stand in three wide columns, so that their names are large. Only a longer page or a low screen gets four.
 - **Health** is green, yellow, and deep orange for who is hardly alive. Red bars are the enemy.

@@ -39,7 +39,7 @@ public static partial class MatchChoice
     public static bool Wild { get; private set; } = true;
     /// <summary>Whether the land of the map of the moment can do something great: it needs bases, and a match against others, not against waves.</summary>
     public static bool HasWild => Bases && !Survival && !Isle && WildPlan.IsThere(Map);
-    public static bool HasPlaces => Bases && Plan is { Practice: false, Starts.Length: > 2 };
+    public static bool HasPlaces => Bases && !Isle && Plan is { Practice: false, Starts.Length: > 2 };
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
     public const SeaSpeed UsualSea = SeaSpeed.Slow;

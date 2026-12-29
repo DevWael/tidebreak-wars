@@ -44,6 +44,9 @@ internal sealed partial class OwnScreen : Control
 
     public OwnPaper Paper => _paper;
 
+    /// <summary>The coast of this title. One that is only known from it, because its file is gone, becomes one of his again.</summary>
+    public static OwnShelf.Entry? EntryOf(string? title) => title == null ? null : OwnShelf.WithTitle(title) ?? (OwnCoast.Of(title) is { } drawing ? new OwnShelf.Entry(OwnShelf.NewId(), "", drawing) : null);
+
     public override void _ExitTree() => _paper.Close();
 
     /// <summary>The title of the coast with which the page was opened, as it is now.</summary>

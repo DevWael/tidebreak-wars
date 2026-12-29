@@ -30,24 +30,46 @@ public sealed partial class TogetherScreen
         VBoxContainer list = Menu.Column(_rows, _tight ? 4 : 8);
         int[] shown = ChairsShown(chairs);
         bool plan = _shown.Race == null && _shown.Tourney != null; // it needs room below
-        _high = plan ? _tight ? Kit.Low : Kit.High : _tight && shown.Length > 6 ? Kit.High : Kit.Tall;
-        foreach (int n in shown) AddChair(list, n, chairs[n]);
-        AddAway(list);
+        _high = plan ? _tight ? Kit.Low : Kit.High : _shown.Story != null ? Kit.Tall : RowHigh(shown.Length);
+        _grouped = _shown.Race == null && _shown.Story == null && !plan;
+        int[] used = [.. shown.Select(n => chairs[n].Team)];
+        if (_grouped)
+            foreach (Group group in GroupsOf(used, Mine.Team))
+            {
+                SideHead(list, group.Name, group.Own);
+                foreach (int n in shown) if (group.Teams.Contains(chairs[n].Team)) AddChair(list, n, chairs[n]);
+            }
+        else foreach (int n in shown) AddChair(list, n, chairs[n]);
+        if (_shown.Waves != null) SideHead(list, T("Enemies"), false);
+        AddAway(_rows);
         if (IsHost && Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is >= 0 and var free)
         {
-            HBoxContainer more = Menu.Row(list, 8);
+            HBoxContainer more = Menu.Row(_rows, 8);
             More("AddPerson", T("One more person"), new Chair(ChairKind.Open, TeamFor(chairs)));
             if (_shown.Race == null) More("AddComputer", T("One more computer"), new Chair(ChairKind.Computer, TeamFor(chairs), Level: LevelNow(chairs))); // it would only look on at a race
             void More(string id, string name, Chair chair) => MoreKey(more, id, name, () => _session!.SetChair(free, chair));
         }
         if (_shown.Story is { } tale) AddBriefing(tale);
         AddPlan();
-        _rows.GetParent<Control>().SizeFlagsVertical = plan ? SizeFlags.Fill : SizeFlags.ShrinkBegin; // the panel ends with what is in it
+        if (_shown.Story == null && !plan) Share(list, Beside());
         Reach(this);
         FocusOn(focused);
     }
 
     private float _high; // of a row
+    private bool _grouped; // the rows stand below the names of the sides
+
+    /// <summary>What is seen below few rows: who comes for all of them, the enemies, the others in a race, or while nobody is there yet the own army.</summary>
+    private Control Beside()
+    {
+        if (_shown!.Frame.Isle) return new IslePicture();
+        if (_shown.Waves is { } waves) return new Rivals([(Nation.Find(waves.Country), null)]);
+        (Nation?, Color?)[] others = [.. _shown.Chairs.Where((c, n) => c.Plays && n != _session!.Chair && (_shown.Race != null ? c.Kind == ChairKind.Person : c.Team != Mine.Team)).Select(c => (Nation.Find(c.Country), c.Colour >= 0 ? ShadeOf(c) : (Color?)null))];
+        if (others.Length > 0) return new Rivals(others);
+        var own = new SetupScreen.OwnPicture();
+        own.Show(Nation.Find(Mine.Country) ?? Nation.Find(MatchChoice.Country)!);
+        return own;
+    }
 
     // A new one goes to the team with the fewest, but to a team of his own while nobody shares one.
     private int TeamFor(Chair[] chairs)
@@ -126,17 +148,17 @@ public sealed partial class TogetherScreen
     private void AddWaves(WaveSide waves)
     {
         HBoxContainer row = Menu.Row(_rows!, 8);
-        Menu.Tag(row, _shown!.Frame.Isle ? T("The walking island") : T("Waves"), size: 20);
         BotLevel[] all = Enum.GetValues<BotLevel>();
-        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)waves.Level, n => _session!.SetFrame(_session.Table!.Frame, waves with { Level = all[n] }), high: Kit.Low);
+        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)waves.Level, n => _session!.SetFrame(_session.Table!.Frame, waves with { Level = all[n] }), high: Kit.Low, size: Kit.Text);
+        keys[0].GetParent<Control>().SizeFlagsHorizontal = SizeFlags.ExpandFill;
         for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Waves{all[n]}"; // no text
-        if (!_shown.Frame.Isle && SharedBest.Of(_shown.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), Kit.Small, Kit.Quiet, Look.Strong);
+        if (!_shown!.Frame.Isle && SharedBest.Of(_shown.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), Kit.Small, Kit.Quiet, Look.Strong);
     }
 
     private void AddChair(VBoxContainer into, int at, Chair chair)
     {
         bool me = at == _session!.Chair, person = chair.Kind == ChairKind.Person, open = chair.Kind == ChairKind.Open, story = _shown!.Story != null, mayDress = !story && (me || IsHost && chair.Kind == ChairKind.Computer), mayTeam = me || IsHost;
-        RowPlate row = Plate(into, _high);
+        RowPlate row = Plate(into, _high, !_grouped ? null : chair.Team == Mine.Team ? Kit.Ally : Kit.Enemy);
         var key = open ? (Button)new OpenKey() : new FaceKey(Nation.Find(chair.Country), person ? chair.Name : null) { Mine = me, Won = () => person ? CupsOf(at) : default };
         (key.Name, key.CustomMinimumSize, key.SizeFlagsHorizontal, key.Disabled) = ($"Country{at}", new Vector2(150, 0), SizeFlags.ExpandFill, !mayDress || open); // no text
         key.Pressed += () =>
@@ -167,15 +189,15 @@ public sealed partial class TogetherScreen
         int places = MapFile.PlacesOf(_shown!.Frame.Map);
         string whose = open ? T("Person") : NameOf(_shown.Chairs, at);
         if (open) Blank(row, Spot);
-        else DiscField(row, $"Colour{at}", Spot, mayDress, whose, chair.Colour < 0 ? null : chair.Colour, chair.Start < 0 ? null : chair.Start, places > 2 && !_shown.Frame.Isle ? places : 0, !me, // no text
+        else DiscField(row, $"Colour{at}", Spot, mayDress, whose, chair.Colour < 0 ? null : chair.Colour, chair.Start < 0 || _shown.Frame.Isle ? null : chair.Start, places > 2 && !_shown.Frame.Isle ? places : 0, !me, // no text
             c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(_shown.Chairs, has), false) : ("", true),
             p => Holder(o => o.Start == p) is >= 0 and var has && has != at ? (NameOf(_shown.Chairs, has), _shown.Chairs[has].Kind == ChairKind.Computer, _shown.Chairs[has].Colour is >= 0 and var shade ? shade : null) : ("", true, null),
             c => Put(at, Now(at) with { Colour = c ?? -1 }), p => Put(at, Now(at) with { Start = p ?? -1 }), me);
         // Against waves all are on one side.
         int[] used = [.. _shown.Chairs.Where(c => c.Kind != ChairKind.Closed).Select(c => c.Team)];
-        if (_shown.Waves == null) Field(row, $"TeamOf{at}", Team, mayTeam, (on, room) => PaintTeam(on, room, chair.Team, Mine.Team, used), under => OpenList(under, whose, 2, // no text
-            [.. Enumerable.Range(0, places).Select(t => ($"Team{t + 1}", T($"Team {t + 1}"), string.Join(", ", Enumerable.Range(0, _shown.Chairs.Length).Where(n => n != at && _shown.Chairs[n].Plays && _shown.Chairs[n].Team == t).Select(n => NameOf(_shown.Chairs, n))), true, chair.Team == t, // no text
-                (Action<CanvasItem, Rect2>?)((on, room) => PaintTeam(on, room, t, Mine.Team, used)), (Action)(() => { CloseList(); Put(at, Now(at) with { Team = t }); })))]));
+        if (_shown.Waves == null) SideField(row, $"TeamOf{at}", "Team", mayTeam, whose, chair.Team, Mine.Team, used, places, // no text
+            t => string.Join(", ", Enumerable.Range(0, _shown.Chairs.Length).Where(n => n != at && _shown.Chairs[n].Plays && _shown.Chairs[n].Team == t).Select(n => NameOf(_shown.Chairs, n))), t => { CloseList(); Put(at, Now(at) with { Team = t }); });
+        else Blank(row, Team);
         if (!IsHost) return;
         if (at == 0) { Blank(row, Cross); return; }
         AwayKey(row, $"Close{at}", () => { if (person) AskToSendAway(at, chair.Name); else _session.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }); // no text
