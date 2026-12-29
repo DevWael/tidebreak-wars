@@ -85,8 +85,16 @@ public sealed partial class SetupScreen
     private void LevelKeys(Container into, string id, BotLevel? now, Action<BotLevel> take)
     {
         Button[] levels = Menu.Choice(into, [.. MatchChoice.LevelNames.Select(n => T(n))], now is { } level ? (int)level : -1, n => take((BotLevel)n), (Room - 72) / 4, Kit.High, _tight ? Kit.Small : Kit.Text);
-        for (int n = 0; n < levels.Length; n++) levels[n].Name = $"{id}{(BotLevel)n}"; // no text
+        int size = LevelNamesIn((Room - 72) / 4 - 32, _tight ? Kit.Small : Kit.Text);
+        for (int n = 0; n < levels.Length; n++)
+        {
+            levels[n].Name = $"{id}{(BotLevel)n}"; // no text
+            levels[n].AddThemeFontSizeOverride("font_size", size); // no text
+        }
     }
+
+    /// <summary>One size of letters for all levels, however long one of them is.</summary>
+    private static int LevelNamesIn(float room, int size) => MatchChoice.LevelNames.Min(n => Menu.Letters(T(n), size, room, Look.Strong));
 
     /// <summary>A firm field above the coast. Where its value does not say what it sets, a word stands before it.</summary>
     /// <param name="all">What can stand in it: it is as wide as the longest of them.</param>
@@ -165,7 +173,9 @@ public sealed partial class SetupScreen
         AddBand(seat.Team == 0, band);
         if (_short) return;
         band.AddKey(id);
-        WordField(band, $"Level{at + 1}", 0, true, T(MatchChoice.NameOf((BotLevel)seat.Level!)), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
+        string plays = T(MatchChoice.NameOf((BotLevel)seat.Level!));
+        int letters = LevelNamesIn(Level - 40, Kit.Text);
+        Field(band, $"Level{at + 1}", 0, true, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 8, room.GetCenter().Y + letters * 0.36f), plays, letters, Kit.Rest, font: Look.Strong), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
             [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>?)null, (Action)(() => { if (many) Change(() => MatchChoice.SetSeat(at, seat with { Level = l })); else TakeLevel(l); })))])); // no text
         band.Line(Level);
         Wishes(band, at + 1);

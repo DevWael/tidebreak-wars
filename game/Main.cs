@@ -533,8 +533,8 @@ public partial class Main : Node
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
             case "start-teams": SampleSeats.Take(0, 0, 1, 1, 1, 2, 2); ShowStart(); break;
-            case "start-all": SampleSeats.Take(1, 2, 3, 4, 5, 6, 7); ShowStart(); break;
-            case "start-seven": SampleSeats.Take(1, 1, 1, 1, 1, 1, 1); ShowStart(); break;
+            case "start-all": SampleSeats.Take(1, 2, 3, 4, 5, 6, 7); MatchChoice.SetDay(DayChoice.Night); MatchChoice.SetWeapons(MassWeapons.None); MatchChoice.SetUnlimitedMoney(true); MatchChoice.SetGiants(false); ShowStart(); break;
+            case "start-seven": MatchChoice.SetUsualRules(); SampleSeats.Take(1, 1, 1, 1, 1, 1, 1); ShowStart(); break;
             case "start-friends": SampleSeats.Take(0, 0, 0, 0, 0, 0, 1); ShowStart(); break;
             case "start-survival": MatchChoice.SetSurvival(true); ShowStart(); break;
             case "start-harbour": MatchChoice.SetHarbour(); ShowStart(); break;

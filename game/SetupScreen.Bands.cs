@@ -33,7 +33,7 @@ public sealed partial class SetupScreen
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         head.AddThemeConstantOverride("separation", 12); // no text
         (own ? _own : _foes).AddChild(head);
-        Label words = Menu.Tag(head, name, own ? Kit.Ally : Kit.Enemy, Kit.Title);
+        Label words = Menu.Tag(head, name, own ? Kit.Ally : Kit.Enemy, first ? Kit.Title : Kit.Text);
         words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         (own ? _ownParts : _foeParts).Add((head, first ? 56 : _tight ? 34 : 40));
         return head;
@@ -60,7 +60,7 @@ public sealed partial class SetupScreen
         {
             if (parts.Count == 0) return;
             float inner = Room - 16;
-            float Of((Control Part, float High) part) => part.High >= 0 ? part.High : part.Part.GetCombinedMinimumSize().Y + 20;
+            float Of((Control Part, float High) part) => part.High >= 0 ? Math.Max(part.High, part.Part.GetCombinedMinimumSize().Y) : part.Part.GetCombinedMinimumSize().Y + 20;
             Band[] bands = [.. parts.Select(p => p.Part).OfType<Band>()];
             float room = foot - parts.Where(p => p.Part is not Band).Sum(Of);
             // The own face is the largest of its side, and gives up height for friends.

@@ -73,6 +73,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             [.. all.Select(k => (k.Id, k.Name, "", true, k.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!k.Now) Take(k); })))]), firm: true);
         field.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         field.SetMeta(Lists, all.Select(k => k.Name).ToArray());
+        field.SetMeta(Stands, all.First(k => k.Now).Name);
 
         void Take(Kind kind)
         {

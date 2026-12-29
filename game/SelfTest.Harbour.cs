@@ -46,7 +46,7 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            Check($"the head has room for four kinds of match, size {size}", FindButton(main, "King of the harbour") is { ButtonPressed: true } && Fits() && Inside());
+            Check($"the foot has room for the kind of match, size {size}", Find<Button>(main).Any(b => b.Name == "Kinds" && b.IsVisibleInTree() && b.GetMeta(ChoiceScreen.Stands).AsString() == "King of the harbour") && Fits() && Inside());
             Shoot($"harbour-rules-{size}");
         }
         MatchSetup chosen = MatchChoice.Setup(7);

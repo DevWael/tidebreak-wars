@@ -51,6 +51,7 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         main.ShowStart();
         await Frames(4);
+        await Hit(Named("Coast"));
         Check("a map made by hand has no number", !Number().IsVisibleInTree() && !MatchChoice.OnCoast);
         await Hit(Named("NewCoast"));
         Check("one press takes a new coast, and at once its name and its number are there", MatchChoice.OnCoast && Number().Text == $"{MatchChoice.CoastNumber}" && Says(CoastName.Of(MatchChoice.CoastNumber)) && Fits() && Inside());
@@ -64,10 +65,15 @@ public partial class SelfTest
         await Tap(Key.Enter);
         await Drawn();
         Check("a number that is typed in brings its coast", MatchChoice.Map == "New Coast 1.24" && Says(CoastName.Of(24)) && MatchChoice.Teams == 4, MatchChoice.Map);
+        Check("the window has the coast large too", Number().Text == "24" && !Find<CoastSign>(main).Any(s => s.IsVisibleInTree()) && Fits() && Inside());
+        await Tap(Key.Escape); // out of the number
+        await Tap(Key.Escape);
+        await Frames(3);
         Check("its places can be chosen", !Find<CoastSign>(main).Any(s => s.IsVisibleInTree()) && Find<Button>(main).Count(b => b.Name.ToString().StartsWith("Start") && b.IsVisibleInTree()) == 4 && Fits() && Inside());
         await Hit(Named("Start3"));
         Check("one press chooses one", MatchChoice.Start == 2);
         Shoot("coast-setup");
+        await Hit(Named("Coast"));
         await Write("12x0");
         await Tap(Key.Escape);
         Check("only digits come in, and Esc brings the number back", Number().Text == "24" && MatchChoice.CoastNumber == 24 && Find<SetupScreen>(main).Any(), Number().Text);
@@ -86,6 +92,8 @@ public partial class SelfTest
         await Drawn();
         string Focus() => GetViewport().GuiGetFocusOwner()?.Name.ToString() ?? "";
         await Tap(Key.Right); // the first arrow finds a button
+        await Hit(Named("Coast"));
+        await Tap(Key.Right);
         Named("NewCoast").GrabFocus();
         var way = new List<string>();
         foreach (Key key in (Key[])[Key.Up, Key.Left, Key.Down, Key.Up]) { await Tap(key); way.Add(Focus()); }
@@ -155,7 +163,10 @@ public partial class SelfTest
         MatchChoice.SetCoast(24);
         main.ShowStart();
         await Frames(3);
+        await Hit(Named("Coast"));
         await Write("34"); // four places, not drawn yet
+        await Press("Done");
+        await Frames(2);
         await Press("START");
         await Frames(3);
         Check("START works while the coast is drawn", main.HasScreen && Find<LoadingScreen>(main).Any() && MatchChoice.CoastNumber == 34, MatchChoice.Map);

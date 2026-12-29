@@ -1875,9 +1875,11 @@ public partial class SelfTest(Main main) : Node
 
     private async Task PressRule(string rule)
     {
-        if (FindButton(main, rule) == null) await Press("Rules");
+        // A kind of match stands in the list of its field.
+        bool There() => FindButton(main, rule) != null || Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(rule));
+        if (!There()) await Press("Rules");
         await Frames(2);
-        Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
+        Check($"the rules fit the screen, and {rule} is there", There() && Fits());
         await Press(rule);
         await Frames(3);
         if (FindButton(main, "Done") != null) await Press("Done");
