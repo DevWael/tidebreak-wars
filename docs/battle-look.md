@@ -101,7 +101,16 @@ Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and G
 
 **Where it is left out.** Ships, soldiers, giants, jets and whoever escorts. On bridges and ice, and wherever the sea comes earlier than where one stands. And in missions, sharp battles too: those are laid out by hand, and with it the pilots of the tests won two of them 20 of 40 times, 28 before. There the lost still make room sooner, and nothing else changes.
 
-TICKS
+**A tick is as quick as before.** 800 units that fight for a minute (`war 800 1`, the middle of three runs in turns, four processors):
+
+| | Before | Worked out, but nobody steps | Now |
+| --- | --- | --- | --- |
+| Great Delta | 10.75 ms | 10.76 ms | 10.71 ms |
+| Salt Coast | 6.80 ms | 6.85 ms | 6.52 ms |
+| Storm Coast | 6.70 ms | 6.81 ms | 6.51 ms |
+| Wadden Sea | 2.74 ms | 2.74 ms | 2.73 ms |
+
+One battle of two minutes on Wadden Sea took 11% longer (2.63 and 2.93 ms). Of that the rule is about 3%, measured in the same battle without stepping. The rest is another battle: who does not stand in his friend's way gets to shoot, so 23% were firing and not 20%, and 768 were left and not 746. Shots and looking for targets are what a tick is made of.
 
 **Tried and taken out: real rows.** Three lanes beside the way made groups 8% later and left as many over each other as without them. The way leads through the middle of cells, and whoever drives beside it gets stuck at each corner.
 
