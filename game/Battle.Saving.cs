@@ -76,7 +76,13 @@ public partial class Battle
         {
             // Whatever goes wrong with the save, the match goes on.
             if (head != null)
-                try { wanted.SetResult(new SavedMoment(head, State.Save(), screen)); }
+                try
+                {
+                    long from = Stopwatch.GetTimestamp();
+                    byte[] match = State.Save();
+                    Stalls.Saved(Stopwatch.GetTimestamp() - from); // the world stands for as long
+                    wanted.SetResult(new SavedMoment(head, match, screen));
+                }
                 catch (Exception problem) { wanted.SetException(problem); }
             if (tick) Play();
         });

@@ -100,6 +100,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "kinds": await Kinds(); break;
             case "powers": await Powers(); break;
             case "wild": await Wild(); break;
+            case "heap": Heaps.Tell(GetTree(), $"{_battle.Now.Tick / 1200} minutes"); break; // no text
             case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
             case "lower": await Lower(); break;
             default: GD.Print($"no part {part}"); break;

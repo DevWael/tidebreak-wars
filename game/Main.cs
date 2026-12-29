@@ -103,7 +103,7 @@ public partial class Main : Node
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
-        else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); if (arguments.FirstOrDefault(a => a.StartsWith("--stall=")) is { } part) AddChild(new Stalls(this, part[8..].ToFloat())); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--evening-show=")) is { } evening) AddChild(new EveningShow(this, evening[15..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--friends-show=")) is { } company) AddChild(new FriendsShow(this, company[15..]));
@@ -112,10 +112,11 @@ public partial class Main : Node
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
             MatchChoice.Load();
+            AddChild(new Stalls(this));
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
-        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
+        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); AddChild(new Stalls(this)); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
