@@ -9,21 +9,29 @@ How the menus and the battle screen hang together, what was decided for it, and 
 | The match that was left | 1: CONTINUE |
 | The same choice as last time | 1: QUICK MATCH |
 | A match of one's own | 2: PLAY, START. Each change in the set-up is one more |
-| A mission | 2: the card, START MISSION |
+| A mission | 2: the card, START |
 | The war for the coast | 1 to the map |
-| The challenge of the day | 2: the card, PLAY |
+| The challenge of the day | 2: the card, START |
 
 ## The first screen
 
 `game/HomeScreen.cs`, the cards in `game/HomeCards.cs`.
 
-- **At the left the way into a match,** and nothing else is golden there. Below it, small, what was played: saved matches, replays, the record.
+- **At the left the way into a match,** and nothing else is golden there. Below it, small, YOUR MATCHES: what was played.
 - **Below three large doors with pictures:** the next mission with the face of who gives it, the map of the war for the coast, the map of the day. They make curious without a word. Each opens its page. The card of the war has a line of the colours of all powers once a war is going on.
 - **Above at the right what is not play:** language, help, settings, quit. The credits stand beside the version.
 - **Who has never played** has only PLAY, QUICK MATCH and MORE. PLAY begins The Mount at once, MORE brings all of this page. After the first match it is as above: [first-hour.md](first-hour.md).
 - **The middle stays free** for the picture, and for the film when it is drawn.
 - Gone: the strip with the four phases of the sea. It only explained. The key "Play today", which started a match straight from the first screen: all three doors do the same now, they open a page.
 - `assets/menu/coast.webp` is a picture of the real map: `--coast=FOLDER --coast-at=day,0`, cut to 1360 x 660 from (330, 125). Make it again when the coast changes.
+
+## Your matches
+
+`game/KeptPages.cs`. Saved matches, replays, the record and the medals are four pages of one screen: `SavesScreen`, `ReplaysScreen` and `RecordScreen` share the row of keys in the head, and `Main.ShowKept` shows the other one. The key on the first screen opens the page that was open last. From the pause of a match the row is not there.
+
+- The panel beside a list says only what the lit row does not: the picture, the kind of match, the enemy. Why a file cannot be opened stands in its row, and only there.
+- The record keeps four large facts. All else is in the table.
+- A medal is its picture and its name. What it is for stands below, for the one under the mouse or the one that is chosen.
 
 ## The set-up
 
