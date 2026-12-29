@@ -1,6 +1,6 @@
 # The sounds in the download
 
-The sounds were the largest part of the download. They take a third less now. This page says what was done, how it was judged, and what is still open.
+After the pictures, the sounds were the largest part of the download. They take a third less now. This page says what was done, how it was judged, and what is still open.
 
 **Nobody has listened to it.** All below is measured. The numbers say that the noise which was added lies under what the ear can find beside the voice. A measure can be wrong, so please listen to the files at the end of this page.
 
