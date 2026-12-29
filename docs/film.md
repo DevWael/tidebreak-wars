@@ -58,6 +58,19 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 5. Warships in line cross the path of the sun (Storm Coast).
 6. A desert fort in the water (Salt Coast).
 
+Where words can stand without a curtain behind them. The sky is quiet in every shot, everything below it is 3 to 10 times as busy:
+
+| Shot | Quiet | Busy |
+|---|---|---|
+| 1 red fortress | upper fifth; lower right quarter (dark sea) | left half below the sky |
+| 2 giant | left half down to three quarters | right half, all of it |
+| 3 village | upper tenth | everything else, most of all the path of the sun in the middle |
+| 4 grey keep | upper sixth | everything else, evenly |
+| 5 warships | upper two fifths, the full width | the middle, where the ships are; the sea below is even and dark |
+| 6 desert fort | upper tenth; lower left (even, dark sea) | right half below the middle |
+
+So: only the upper tenth is quiet in all six, and it is bright (light 130 to 150 of 255, in the giant 90 to 100). Words at the left, a key at the lower right and keys at the foot need a dark ground of their own.
+
 - **It is a video and not a battle,** so it costs no loading time. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
 - **Drawn with 3840 x 2160 points, kept with 3200 x 1800, 24 pictures a second.** The film may have 90 MB, and at that size the smaller one looks a little better in all parts (SSIM 0.940 against 0.937): Theora, the only film Godot plays, needs its bytes for the walls and the sea. The same quality for every picture (`-q:v 6`) is better than the same number of bytes. The player of Godot makes its pictures on the main thread and cannot do it beside. Measured without a graphics card in the cloud, for one picture: 5 ms with 1080 lines, 10 with 1440, 15 with 1620, about 17 with 1800, 25 with 2160. A Mac with an M1 Pro should need about half; nobody has measured that yet. The game writes what it measured into its log.
 - **It runs at every preset, Low too:** a preset is about the battle. Where the computer needs more than 26 ms for a picture (the middle of 36) the film goes away and the still picture stays, until the next start.
