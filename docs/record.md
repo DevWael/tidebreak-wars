@@ -1,6 +1,6 @@
 # Your record
 
-Every match that you play to its end is saved on your computer. The page YOUR RECORD on the first screen counts them.
+Every match that you play to its end is saved on your computer. The page Record of YOUR MATCHES on the first screen counts them.
 
 ## What counts
 

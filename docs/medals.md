@@ -1,6 +1,6 @@
 # Medals
 
-There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on the page YOUR RECORD, each with its condition and how far you are. A new one shows on the result of the match that brought it.
+There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on the page Medals of YOUR MATCHES. The one under the mouse says its condition and how far you are. A new one shows on the result of the match that brought it.
 
 ## The rules for all of them
 
