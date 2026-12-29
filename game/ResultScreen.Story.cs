@@ -136,6 +136,8 @@ public sealed partial class ResultScreen
         if (!Sides.Many) AddSides(panel, now);
         if (now.Wave?.Shared is { } shared) AddShares(panel, shared, tight);
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(panel, tight);
+        else AddGround(panel);
+        AddCup(panel);
         HBoxContainer both = Menu.Row(panel, 30);
         if (Sides.Many) Ranks(Menu.Column(both, tight ? 4 : 8), now, tight);
         both.AddChild(new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 132 : 172), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });

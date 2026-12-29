@@ -155,7 +155,33 @@ public sealed class WarTests
                 Assert.Null(setup.Players[0].Computer);
                 if (maps.Add(setup.Map) && maps.Count == 1) Assert.True(new Match(setup).Winner < 0);
             });
-        Assert.Equal(Regions.Select(r => r.Map).Distinct().Count(), maps.Count);
+        Assert.Equal(Regions.Select(r => r.Ground).Distinct().Count(), maps.Count);
+    }
+
+    [Fact]
+    public void What_is_left_undefended_is_said_before_the_fight()
+    {
+        int seen = 0, lost = 0;
+        for (ulong seed = 1; seed <= 60; seed++)
+        {
+            CoastWar war = CoastWar.Begin(seed, "egypt", BotLevel.Medium);
+            for (int n = 0; n < 40 && !war.Over; n++)
+            {
+                int[] ways = [.. Regions.Select(r => r.Number).Where(r => war.FightFor(r) != null)];
+                int to = ways.FirstOrDefault(r => war.Undefended(r) != null, ways[(n + (int)seed) % ways.Length]);
+                var said = war.Undefended(to);
+                bool won = n % 3 != 0;
+                int[] along = war.FallAlong(to);
+                int from = war.Threat?.From ?? -1;
+                war.Choose(to);
+                Move[] news = war.Finish(won);
+                if (said is not { } left || won && along.Contains(from)) continue; // whoever came was beaten where he came from
+                seen++;
+                if (!left.Holds) lost++;
+                Assert.Equal(left.Holds ? MoveKind.Held : MoveKind.Took, news.First(m => m.Region == left.Region && m.Kind is MoveKind.Held or MoveKind.Took or MoveKind.Follows).Kind);
+            }
+        }
+        Assert.True(seen > 100 && lost > 20 && lost < seen, $"{lost} of {seen}");
     }
 
     [Fact]

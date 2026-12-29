@@ -113,7 +113,7 @@ public partial class SelfTest
         GetViewport().Disable3D = false;
         Battle battle = await Begun();
         MatchSetup setup = battle.Match.Setup;
-        Check("it is the match of the region", setup.War == war.Mark && setup.Map == Coast.Regions[goal].Map && setup.Players[0].Aids!.SequenceEqual(war.AidsOf(0, goal)) && setup.Players[0].Country == "germany" && war.Fight?.Region == goal);
+        Check("it is the match of the region", setup.War == war.Mark && setup.Map == Coast.Regions[goal].Ground && setup.Players[0].Aids!.SequenceEqual(war.AidsOf(0, goal)) && setup.Players[0].Country == "germany" && war.Fight?.Region == goal);
         battle.SkipTo(100 * Tide.TicksPerSecond);
         await Frames(10);
         await Tap(Key.Escape);
@@ -135,6 +135,7 @@ public partial class SelfTest
 
         await End(battle, 0);
         Shoot("conquest-lost");
+        Check("the page says how much of the coast is his", Find<HBoxContainer>(main).Any(b => b.Name == "Ground" && b.IsVisibleInTree()));
         Check("after a defeat the way leads to the map, and the war goes on", war is { Round: 2, Losses: 1, Fight: null } && FindButton(main, "Play again") == null && Fits() && Inside());
         Rest();
         await Press("To the map");
