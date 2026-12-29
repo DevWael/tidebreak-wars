@@ -89,7 +89,7 @@ public sealed partial class Hud : Control
     public override void _Input(InputEvent input)
     {
         if (input is InputEventKey { Echo: false } or InputEventMouseButton or InputEventJoypadButton) _stirred = 3; // now, and when the match has taken it over
-        if (Battle.Paused || Battle.HudHidden || Battle.Now.Winner >= 0 || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press) return;
+        if (!IsVisibleInTree() || Battle.Paused || Battle.HudHidden || Battle.Now.Winner >= 0 || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press) return;
         for (int n = _parts.Count - 1; n >= 0; n--)
         {
             if (!_parts[n].Covers(press.Position)) continue;
