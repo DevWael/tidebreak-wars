@@ -215,16 +215,19 @@ public partial class DoorModel : Node3D
         // The room behind it is a picture of light with a table before it: nobody goes further in than the eye.
         AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new(8.6f, 10.4f) }, MaterialOverride = _inside, Position = new(0, 5.7f, -0.9f) });
         AddChild(_room);
-        Put("tea-table", new(-1.5f, 0.6f, 0.5f), 0.4f, 0.62f);
-        Put("cafe-chair", new(-3.1f, 0.6f, 0.4f), 1.4f, 0.8f);
-        Put("cafe-chair", new(0.4f, 0.6f, -0.1f), -1.3f, 0.8f);
+        Put("tea-table", new(-1.5f, 0.6f, 1.6f), 0.4f, 0.62f);
+        Put("cafe-chair", new(-3.1f, 0.6f, 1.5f), 1.4f, 0.8f);
+        Put("cafe-chair", new(0.3f, 0.6f, 1.5f), -1.3f, 0.8f);
         // A lamp on a chain.
         var brass = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.42f, 0.16f), Metallic = 0.6f, Roughness = 0.35f };
         _room.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.04f, Height = 3 }, MaterialOverride = brass, Position = new(-1.2f, 9.2f, 0.3f) });
         _room.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.8f, Height = 0.7f, RadialSegments = 20 }, MaterialOverride = brass, Position = new(-1.2f, 7.5f, 0.3f) });
         _room.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.42f, Height = 0.84f }, MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(2.6f, 2.0f, 1.2f) }, Position = new(-1.2f, 7.1f, 0.3f) });
+        // The counter stands before the rock that comes through the floor there: seven boards, and a top of brass.
+        for (int n = 0; n < 7; n++) _room.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new(0.855f, 2.3f, 0.3f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = n % 2 == 0 ? new Color(0.10f, 0.42f, 0.44f) : new Color(0.08f, 0.34f, 0.37f), Roughness = 0.7f }, Position = new(-1.3f + n * 0.85f, 1.75f, 0.35f) });
+        _room.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new(6.2f, 0.16f, 0.6f) }, MaterialOverride = brass, Position = new(1.25f, 2.95f, 0.4f) });
         // One glass of tea on the threshold: it is there when everybody has gone.
-        AddChild(_glass = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.30f, Height = 1.1f, RadialSegments = 20 }, Position = new(1.4f, 1.2f, 1.4f), Visible = false,
+        AddChild(_glass = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.30f, Height = 1.1f, RadialSegments = 20 }, Position = new(1.9f, 1.2f, 2.3f), Visible = false,
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.22f, 0.05f, 0.92f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.08f, EmissionEnabled = true, Emission = new Color(0.9f, 0.32f, 0.08f), EmissionEnergyMultiplier = 0.7f } });
     }
 
