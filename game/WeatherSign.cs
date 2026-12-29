@@ -43,7 +43,7 @@ public sealed partial class WeatherSign(Hud hud) : HudPart(hud)
         }
         else if (left < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5) Look.Part(this, box.Grow(-5), new Color(Gold, 0.14f), Gold);
         Icon(this, IconOf(spell.Kind), new Vector2(box.GetCenter().X, box.Position.Y + 27), 36, colour);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, 25, lasts ? Ink : Gold, HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lasts ? Ink : Gold, HorizontalAlignment.Center, Title);
         Button(box, _ => { }, TipOf(spell.Kind));
     }
 

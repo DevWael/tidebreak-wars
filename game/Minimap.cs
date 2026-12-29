@@ -176,7 +176,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             UnitType building = Battle.Match.World.Types[now.Type[i]];
             float room = Math.Min(building.Wide * scale.X, building.Deep * scale.Y) * 2;
             if (now.Team[i] == Sides.Own || building.OnVent || room < 7.5f || MapMarks.SignOf(building) is not { } sign) continue;
-            Icon(this, sign, corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - new Vector2(0, room * 0.05f), Math.Min(room * 0.8f, 13), now.Remembered[i] ? Sides.ColourOf(now.Player[i]) : new Color("07131c"));
+            Icon(this, sign, corner + new Vector2(now.Place[i].X, now.Place[i].Z) * scale - new Vector2(0, room * 0.05f), Math.Min(room * 0.8f, 13), now.Remembered[i] ? Sides.ColourOf(now.Player[i]) : Kit.Ground);
         }
     }
 
@@ -230,7 +230,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.15f : 1.5f);
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
-                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
+                _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? Kit.Lit : Edge);
             }
         _marks.Draw(this);
     }
@@ -302,16 +302,16 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 vent = Battle.VentPlace(v);
             Vector2 at = box.Position + new Vector2(vent.X, vent.Z) * scale;
             // A dark plate with six corners and a flame in the colour of its owner: nothing else has this shape. Rings are only for news.
-            Color side = now.Owner[v] < 0 ? new Color("d3dde2") : Sides.Colour(now.Owner[v]).Lightened(0.12f);
+            Color side = now.Owner[v] < 0 ? Kit.Quiet : Sides.Colour(now.Owner[v]).Lightened(0.12f);
             if (now.Owner[v] >= 0)
             {
                 // Who holds it hardly ever changes: a small disc, so that the armies are seen. Only a free one is large.
-                Disc(this, at, 3.9f, new Color("0a141b"));
-                if (Sides.Many) Sides.Draw(this, at, 4, Sides.SignOf(now.Owner[v]), side, new Color("0a141b")); else Disc(this, at, 2.4f, side.Darkened(0.15f));
+                Disc(this, at, 3.9f, Kit.Ground);
+                if (Sides.Many) Sides.Draw(this, at, 4, Sides.SignOf(now.Owner[v]), side, Kit.Ground); else Disc(this, at, 2.4f, side.Darkened(0.15f));
                 continue;
             }
             Vector2[] hexagon = [.. Enumerable.Range(0, 6).Select(n => at + Vector2.FromAngle(n * Mathf.Tau / 6) * 9)];
-            DrawColoredPolygon(hexagon, new Color("0a141b"));
+            DrawColoredPolygon(hexagon, Kit.Ground);
             DrawPolyline([.. hexagon, hexagon[0]], side, 1.6f, true);
             Icon(this, "vent", at, 12, side);
         }
@@ -322,13 +322,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             Vector3 spot = Battle.SpotOf(n);
             Vector2 at = box.Position + new Vector2(spot.X, spot.Z) * scale;
             // A square plate, filled with the colour of who holds it: a vent has six corners and is dark.
-            Color side = place.Holder < 0 ? new Color("d3dde2") : Sides.ColourOf(place.Owner);
+            Color side = place.Holder < 0 ? Kit.Quiet : Sides.ColourOf(place.Owner);
             float half = Battle.Places[n].Kind == LandmarkKind.Fortress ? 10 : 8;
             var plate = new Rect2(at - Vector2.One * half, Vector2.One * half * 2);
-            DrawRect(plate.Grow(1.5f), new Color("0a141b"));
+            DrawRect(plate.Grow(1.5f), Kit.Ground);
             if (place.Holder >= 0) DrawRect(plate, side);
             DrawRect(plate, place.Taker >= 0 && Clock % 0.6 < 0.3 ? Gold : side, false, 1.5f);
-            Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? new Color("07131c") : side);
+            Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? Kit.Ground : side);
         }
         PaintWalls(now, box.Position, scale);
         PaintBuildings(now, box.Position, scale);

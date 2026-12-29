@@ -11,8 +11,8 @@ namespace TidebreakWars.Game;
 public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
 {
     public const float WideCard = 460;
-    private const float Side = 16, Pad = 12, Face = 108, Least = 144, LineHigh = 24, Grown = 1.4f;
-    private const int Letter = 19;
+    private const float Side = 16, Pad = 12, Face = 108, Lowest = 144, LineHigh = 26;
+    private const int Letter = Kit.Small;
 
     /// <summary>The card as it is drawn now, for the self-test.</summary>
     public Rect2? Box { get; private set; }
@@ -33,10 +33,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     }
 
     /// <summary>How high a card has to be for its words.</summary>
-    public static float HighOf(string text) => Math.Max(Least, 2 * Pad + 30 + Lines(text).Count * LineHigh);
-    /// <summary>The last word has more room, for a larger picture.</summary>
-    public static Vector2 LastSize(string text, bool small = false) => small ? new(WideCard, HighOf(text)) : new(WideCard + Face * (Grown - 1), Math.Max(Least * Grown, HighOf(text)));
-    public static void ShowLast(CanvasItem on, Vector2 size, Battle.Speech speech, float age, float? voice, bool small = false) => Show(on, new Rect2(Vector2.Zero, size), speech, Sides.ColourOf(speech.Player), Math.Min(1, age / 0.3f), voice, side: Sides.Many ? Sides.SideOf(speech.Player) : -1, age: age - 0.5f, grown: small ? 1 : Grown);
+    public static float HighOf(string text) => Math.Max(Lowest, 2 * Pad + 30 + Lines(text).Count * LineHigh);
 
     /// <summary>How many lines his words need: three are read at a glance.</summary>
     public static int LinesOf(string text) => Lines(text).Count;
@@ -45,7 +42,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     public static string Words(Commanders.Line line) => Language.Said(line.File) ?? T(line.Text);
 
     /// <summary>The words in lines that fit beside the picture.</summary>
-    private static List<string> Lines(string text, float room = WideCard - 2 * Pad - Face - 14, int letter = Letter)
+    internal static List<string> Lines(string text, float room = WideCard - 2 * Pad - Face - 14, int letter = Letter)
     {
         var lines = new List<string>();
         text = Shown(text);
@@ -59,22 +56,21 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
     /// <summary>Draws a card, here, on the result and in the settings.</summary>
     /// <param name="voice">While he is heard: a clock for the bars beside his name.</param>
     /// <param name="age">For how many seconds he has been speaking: his face follows his words. Without it he looks at once as he feels.</param>
-    /// <param name="grown">How much larger his picture is.</param>
     /// <param name="side">With several enemies: whose sign stands before the name. A country can play for two of them.</param>
-    public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null, int side = -1, float? age = null, float grown = 1)
+    public static void Show(CanvasItem on, Rect2 box, Battle.Speech speech, Color colour, float strength = 1, float? voice = null, int side = -1, float? age = null)
     {
         Look.Box(on, box, strength);
         Turn(on, box);
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
-        var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face * grown, box.Size.Y - 2 * Pad);
+        var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
         CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null), light: Machines.IsLight(speech.Commander));
-        float x = face.End.X + 14, size = grown > 1 ? Letter + 4 : Letter, step = LineHigh * size / Letter;
-        List<string> lines = Lines(Words(speech.Line), WideCard - 2 * Pad - Face - 14, (int)size);
+        float x = face.End.X + 14, step = LineHigh;
+        List<string> lines = Lines(Words(speech.Line), WideCard - 2 * Pad - Face - 14, Letter);
         // Name and words stand in the middle beside the picture.
         float y = box.Position.Y + 19 + Math.Max(Pad, (box.Size.Y - 26 - lines.Count * step) / 2 - 4);
         if (side >= 0) Sides.Draw(on, new Vector2(x + 8, y - 8), 8, side, strength);
-        Plain(on, new Vector2(x + (side >= 0 ? 24 : 0), y), T(speech.Commander.Name), 22, new Color(colour.Lightened(0.25f), strength), font: Title);
+        Plain(on, new Vector2(x + (side >= 0 ? 24 : 0), y), T(speech.Commander.Name), Kit.Text, new Color(colour.Lightened(0.25f), strength), font: Title);
         float end = box.End.X - Pad - 6;
         // The flag stands beside the name when a portrait has its place.
         if (speech.Nation is { } nation && CommanderFace.Portrait(nation) != null)
@@ -91,69 +87,84 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         if (speech.To != "")
         {
             // Words for one of two persons: his name follows an arrow, behind that of the speaker.
-            float after = x + (side >= 0 ? 24 : 0) + Wide(T(speech.Commander.Name), 22, Title) + 8, room = end - 40 - after - 20;
-            Icon(on, "right", new Vector2(after + 8, y - 8), 17, new Color(Gold, strength)); // no text
-            if (room > 30) Plain(on, new Vector2(after + 20, y), speech.To, Menu.Letters(speech.To, 20, room, Title), new Color(Gold, strength), font: Title);
+            float after = x + (side >= 0 ? 24 : 0) + Wide(T(speech.Commander.Name), Kit.Text, Title) + 8, room = end - 40 - after - 20;
+            Icon(on, "right", new Vector2(after + 8, y - 8), 17, new Color(Kit.Quiet, strength)); // no text
+            if (room > 30) Plain(on, new Vector2(after + 20, y), speech.To, Menu.Letters(speech.To, Kit.Small, room, Title), new Color(Kit.Quiet, strength), font: Title);
         }
-        foreach (string line in lines) Plain(on, new Vector2(x, y += step), line, (int)size, new Color(Ink, strength), font: Strong);
+        foreach (string line in lines) Plain(on, new Vector2(x, y += step), line, Letter, new Color(Ink, strength), font: Strong);
         Straight(on);
     }
 }
 
-/// <summary>The last word of a commander, in the upper right corner of the result.</summary>
-/// <param name="above">How much room the word has over it.</param>
-public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice voice, float above = 16) : Control
+/// <summary>The last word of a commander, as the head of the table at the end: his face and his words, and beside them how it stands between him and the player.</summary>
+public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice voice) : Control
 {
     private double _age = -0.2; // the word VICTORY comes first
-    private const float Strip = 58, Score = 118;
+    private const float Score = 150, SaysWide = 440;
 
     /// <summary>The matches between him and the player, this one included, and what he says about it.</summary>
     public (Record.Rivalry Rivalry, string Says)? Rival { get; init; }
     /// <summary>Those words as they are drawn, for the self-test.</summary>
     public string Says => Rival?.Says ?? "";
 
-    public override void _Ready()
-    {
-        (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
-        SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
-        Vector2 size = CommanderCard.LastSize(CommanderCard.Words(speech.Line), Small);
-        float edge = Math.Max(16, (GetViewportRect().Size.X - ResultScreen.WideTable) / 2); // it ends where the table below it ends
-        (OffsetLeft, OffsetRight, OffsetTop, OffsetBottom) = (-size.X - edge, -edge, above, above + size.Y + (Rival == null ? 0 : Strip + 4));
-        _card = size;
-    }
-
-    private Vector2 _card;
-    /// <summary>Above medals and with large letters there is only room for both when his picture is smaller.</summary>
-    private bool Small => Rival != null && (Crowded || Menu.Tight);
-    /// <summary>Medals stand below it.</summary>
-    public bool Crowded { get; init; }
+    public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(0, Menu.Tight ? 104 : 128));
 
     public override void _Process(double delta) { _age += delta; QueueRedraw(); }
 
     public override void _Draw()
     {
         if (_age <= 0) return;
-        CommanderCard.ShowLast(this, _card, speech, (float)_age, IsInstanceValid(voice) && voice.Speaks != "" ? (float)_age : null, Small); // after a film the battle of the result is gone, and its voice with it
-        float seen = Mathf.Clamp((float)_age * 2.5f - 1.2f, 0, 1);
-        if (Rival is not { } rival || seen <= 0) return;
-        // Below his last words: what he takes home, and the new score.
-        var strip = new Rect2(0, _card.Y + 4, _card.X, Strip);
-        Look.Box(this, strip, seen);
+        float strength = Math.Min(1, (float)_age / 0.3f), high = Size.Y, right = Size.X;
         Turn(this);
-        float room = strip.Size.X - Score - 34, bump = 1 + 0.35f * Mathf.Sin(Mathf.Clamp((float)_age * 2.5f - 1.6f, 0, 1) * Mathf.Pi);
-        string says = rival.Says;
-        int letters = 21;
-        while (letters > 15 && Look.Strong.GetMultilineStringSize(says, HorizontalAlignment.Left, room, letters).Y > Strip - 8) letters--;
-        float tall = Look.Strong.GetMultilineStringSize(says, HorizontalAlignment.Left, room, letters).Y;
-        Look.Lines(this, new Vector2(18, strip.Position.Y + (Strip - tall) / 2 + Look.Strong.GetAscent(letters)), says, room, letters, new Color("ffe3b0", seen), font: Look.Strong);
-        bool ahead = rival.Rivalry.Standing == Record.Standing.Ahead, behind = rival.Rivalry.Standing == Record.Standing.Behind;
-        float middle = strip.End.X - Score / 2 - 6, line = strip.Position.Y + Strip / 2 + 17;
-        DrawRect(new Rect2(strip.End.X - Score - 10, strip.Position.Y + 10, 2, Strip - 20), new Color(Look.Line, seen));
-        Look.Plain(this, new Vector2(middle, line - 3), ":", 34, new Color(Look.Quiet, seen), HorizontalAlignment.Center, Look.Title); // no text
-        Look.Plain(this, new Vector2(middle - 11, line), $"{rival.Rivalry.Won}", Big(ahead, speech.Mood == FaceMood.Beaten), new Color(RivalScore.Yours, seen), HorizontalAlignment.Right, Look.Title);
-        Look.Plain(this, new Vector2(middle + 11, line), $"{rival.Rivalry.Lost}", Big(behind, speech.Mood != FaceMood.Beaten), new Color(RivalScore.Theirs, seen), HorizontalAlignment.Left, Look.Title);
+        if (Rival is { } rival) { DrawRival(rival.Rivalry, rival.Says, Mathf.Clamp((float)_age * 2.5f - 1.2f, 0, 1)); right -= Score + (Says == "" ? 24 : SaysWide + 48); }
+        // After a film the battle of the result is gone, and its voice with it.
+        bool speaks = IsInstanceValid(voice) && voice.Speaks != "";
+        var face = new Rect2(0, 0, high * 0.9f, high);
+        CommanderFace.Draw(this, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, Mathf.SmoothStep(0.35f, 0.8f, (float)_age - 0.5f), speaks), light: Machines.IsLight(speech.Commander));
+        float x = face.End.X + 24, room = right - x;
+        const int step = 28;
+        List<string> lines = CommanderCard.Lines(CommanderCard.Words(speech.Line), room, Kit.Text);
+        float y = (high - 34 - lines.Count * step) / 2 + 26, at = x;
+        if (Sides.Many) { Sides.Draw(this, new Vector2(at + 9, y - 10), 9, Sides.SideOf(speech.Player), strength); at += 28; }
+        string name = T(speech.Commander.Name);
+        Plain(this, new Vector2(at, y), name, Kit.Title, new Color(Sides.ColourOf(speech.Player).Lightened(0.25f), strength), font: Title);
+        at += Wide(name, Kit.Title, Title) + 16;
+        if (speech.Nation is { } nation && CommanderFace.Portrait(nation) != null)
+        {
+            Vector2 flag = nation.Flag.GetSize() * (22 / nation.Flag.GetSize().Y);
+            Unmirrored(this, nation.Flag, new Rect2(at, y - 20, flag), new Color(1, 1, 1, strength));
+            at += flag.X + 16;
+        }
+        for (int n = 0; n < 5 && speaks; n++)
+        {
+            float loud = 5 + 13 * Mathf.Abs(Mathf.Sin((float)_age * (5 + n * 0.9f) + n * 1.7f));
+            DrawRect(new Rect2(at + n * 7, y - 9 - loud / 2, 4, loud), new Color(Kit.Chosen, strength));
+        }
+        if (speech.To != "") Plain(this, new Vector2(at + (speaks ? 48 : 0), y), speech.To, Kit.Text, new Color(Kit.Quiet, strength), font: Title); // words for one of two persons
+        y += 6;
+        foreach (string line in lines) Plain(this, new Vector2(x, y += step), line, Kit.Text, new Color(Kit.Rest, strength), font: Strong);
         Straight(this);
+    }
 
-        int Big(bool leads, bool grew) => (int)((leads ? 48 : 38) * (grew ? bump : 1)); // the number that has just become larger jumps once
+    /// <summary>What he takes home, and the new score.</summary>
+    private void DrawRival(Record.Rivalry rivalry, string says, float seen)
+    {
+        float high = Size.Y, left = Size.X - Score;
+        DrawRect(new Rect2(left, 8, 2, high - 16), new Color(Line, Line.A * seen));
+        if (says != "")
+        {
+            int letters = Kit.Text;
+            while (letters > Least && Tall(letters) > high) letters--;
+            DrawRect(new Rect2(left - SaysWide - 24, 8, 2, high - 16), new Color(Line, Line.A * seen));
+            Lines(this, new Vector2(left - SaysWide, (high - Tall(letters)) / 2 + Strong.GetAscent(letters)), says, SaysWide - 24, letters, new Color(Kit.Rest, seen), font: Strong);
+        }
+        float middle = left + Score / 2 + 4, line = high / 2 + 17, bump = 1 + 0.35f * Mathf.Sin(Mathf.Clamp((float)_age * 2.5f - 1.6f, 0, 1) * Mathf.Pi);
+        bool beaten = speech.Mood == FaceMood.Beaten;
+        Plain(this, new Vector2(middle, line - 3), ":", Kit.Page, new Color(Kit.Quiet, seen), HorizontalAlignment.Center, Title); // no text
+        // The number that has just become larger jumps once.
+        Plain(this, new Vector2(middle - 12, line), $"{rivalry.Won}", (int)(Kit.Great * (beaten ? bump : 1)), new Color(RivalScore.Yours, seen), HorizontalAlignment.Right, Title);
+        Plain(this, new Vector2(middle + 12, line), $"{rivalry.Lost}", (int)(Kit.Great * (beaten ? 1 : bump)), new Color(RivalScore.Theirs, seen), HorizontalAlignment.Left, Title);
+
+        float Tall(int size) => Strong.GetMultilineStringSize(says, HorizontalAlignment.Left, SaysWide - 24, size).Y;
     }
 }

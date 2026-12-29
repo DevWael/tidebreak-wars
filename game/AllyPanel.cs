@@ -26,8 +26,8 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
         Rect2 key = _keys[Battle.Everybody] = new Rect2(at + new Vector2(4, 4), new Vector2(Side, Side));
         bool all = Battle.Asking == Battle.Everybody;
         KeyBox(this, key, Hovers(key), all);
-        Icon(this, "call", key.GetCenter() - new Vector2(4, 0), 27, all ? Dark : Ink);
-        KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, all ? Dark : Gold, HorizontalAlignment.Right, 15);
+        Icon(this, "call", key.GetCenter() - new Vector2(4, 0), 27, Ink);
+        KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, all ? Ink : Quiet, HorizontalAlignment.Right, Kit.Mark);
         Button(key, _ => Battle.AskAlly(Battle.Everybody), new Tip(T("Ask for help"), T("Then click an enemy or a place. Again: take it back."), Act.AskAllies));
         foreach (int p in allies)
         {
@@ -36,7 +36,7 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
             Nation? nation = Nation.Find(Battle.Match.Setup.Players[p].Country);
             if (nation != null) CommanderFace.Draw(this, nation, key.Grow(-2)); else Icon(this, "person", key.GetCenter(), 28, colour);
             bool chosen = Battle.Asking == p;
-            DrawRect(key, chosen ? Gold : Hovers(key) ? Ink : colour, false, chosen ? 4 : 3);
+            DrawRect(key, chosen ? Sea : Hovers(key) ? Ink : colour, false, chosen ? 4 : 3);
             if (now.Marks.Exists(m => m.Player == p)) Sign(key, now.Marks.Find(m => m.Player == p).Kind, AllyMarks.ColourOf(p));
             Button(key, _ => Battle.AskAlly(p), new Tip(nation?.Name ?? T("Ally"), T("Asks only this ally.")));
         }

@@ -65,8 +65,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if ((StandingAdvice(now) ?? LiftAdvice(now) ?? TakingAdvice(now) ?? GoldAdvice(now) ?? ((Battle.BoardAdvice() ?? Battle.HouseAdvice()) is { } house ? (house.Text, house.Can ? Good : Bad) : ((string Text, Color Colour)?)null)) is { } taking)
         {
             Said = taking.Text;
-            Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, 17, Strong) + 14, 24)), new Color(Dark, 0.86f));
-            Plain(this, at, taking.Text, 17, taking.Colour, font: Strong);
+            Part(this, new Rect2(at + new Vector2(-6, -17), new Vector2(Wide(taking.Text, Kit.Mark, Strong) + 14, 24)), new Color(Dark, 0.86f));
+            Plain(this, at, taking.Text, Kit.Mark, taking.Colour, font: Strong);
             return;
         }
         // Losses each have their line. Of the others one is enough for vehicles and one for ships: when the last of them is there.
@@ -75,7 +75,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (lines.Length > 0)
         {
             // Beside the mouse where it hides the least: neither the plate of a vent nor the bars of the units.
-            Vector2 mouse = GetViewport().GetMousePosition(), room = new(lines.Max(l => Wide(l.Text, 18, Strong) + (l.Wait == "" ? 0 : Wide(l.Wait, 18, Strong) + 40)) + 50, lines.Length * 32);
+            Vector2 mouse = GetViewport().GetMousePosition(), room = new(lines.Max(l => Wide(l.Text, Kit.Small, Strong) + (l.Wait == "" ? 0 : Wide(l.Wait, Kit.Small, Strong) + 40)) + 50, lines.Length * 32);
             Rect2[] taken = [.. Hud.Part<VentLabels>().Boxes.Select(b => b.Grow(8)), .. Hud.Part<PlaceLabels>().Plates.Values.Select(p => p.Box.Grow(8)), .. Hud.Part<UnitBars>().Boxes, .. Hud.Part<UnitBars>().Signs];
             Vector2[] places = [mouse + new Vector2(24, 20), mouse + new Vector2(24, -room.Y - 16), mouse + new Vector2(-room.X - 20, 20), mouse + new Vector2(-room.X - 20, -room.Y - 16), mouse + new Vector2(24, 56), mouse + new Vector2(-room.X / 2, -room.Y - 60), mouse + new Vector2(-room.X / 2, 84), mouse + new Vector2(60, -room.Y / 2), mouse + new Vector2(-room.X - 60, -room.Y / 2), mouse + new Vector2(24, -room.Y - 56), mouse + new Vector2(-room.X - 20, 56)];
             at = places.MinBy(p => taken.Sum(t => t.Intersection(new Rect2(p, room)).Area) + (Hud.IsUnderPanel(new Rect2(p, room)) ? 1e6f : 0));
@@ -85,16 +85,16 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             Said += (wait == "" ? text : $"{text} ~ {wait}") + "\n"; // no text
             // A loss to come is a red plate with white letters, everything else a quiet line.
             bool bad = colour == Bad;
-            float tail = wait == "" ? 0 : Wide(wait, 18, Strong) + 40;
-            var plate = new Rect2(at, new Vector2(Wide(text, 18, Strong) + 46 + tail, 29));
-            Part(this, plate, bad ? new Color("a81f14") : new Color(Dark, 0.88f), bad ? new Color("ffb3a6") : null, 1.5f);
+            float tail = wait == "" ? 0 : Wide(wait, Kit.Small, Strong) + 40;
+            var plate = new Rect2(at, new Vector2(Wide(text, Kit.Small, Strong) + 46 + tail, 29));
+            Part(this, plate, bad ? Kit.Alarm : new Color(Dark, 0.88f), bad ? Kit.Warning : null, 1.5f);
             Icon(this, bad && type.Mover == Mover.Land ? "drowns" : bad && type.Mover == Mover.Ship ? "anchor" : Icons.Of(type), at + new Vector2(18, 14.5f), 21, bad ? Colors.White : colour);
-            Plain(this, at + new Vector2(35, 21), text, 18, bad ? Colors.White : colour, font: Strong);
+            Plain(this, at + new Vector2(35, 21), text, Kit.Small, bad ? Colors.White : colour, font: Strong);
             if (wait != "")
             {
                 // How long of that it stands before the sea.
                 Icon(this, "wave", at + new Vector2(plate.Size.X - tail + 8, 14.5f), 19, Sea);
-                Plain(this, at + new Vector2(plate.Size.X - tail + 23, 21), wait, 18, Sea, font: Strong);
+                Plain(this, at + new Vector2(plate.Size.X - tail + 23, 21), wait, Kit.Small, Sea, font: Strong);
             }
             at.Y += 32;
         }
@@ -108,8 +108,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         if (RuleOfGold(now, cell) is { Length: > 0 } gold) rule = gold;
         if (rule == "") return;
         Said += rule + "\n";
-        Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, 15) + 14, 21)), new Color(Dark, 0.80f));
-        Plain(this, at, rule, 15, Quiet);
+        Part(this, new Rect2(at + new Vector2(-6, -15), new Vector2(Wide(rule, Kit.Mark) + 14, 21)), new Color(Dark, 0.80f));
+        Plain(this, at, rule, Kit.Mark, Quiet);
     }
 
     /// <summary>What the kind of ground does. Where that comes from the tide, it is something else when the sea stands still.</summary>

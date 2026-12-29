@@ -12,6 +12,9 @@ public static class Kit
     /// <summary>The size of the system that is nearest. Only the name of the game on the first screen is larger.</summary>
     public static int Letters(int size) => size switch { <= 19 => Small, <= 24 => Text, <= 31 => Title, <= 39 => Page, < 60 => Great, _ => size };
 
+    /// <summary>Only on the battle screen: at units and places, and for the letter of a shortcut.</summary>
+    public const int Mark = 16;
+
     // ---- Keys: three heights ----
 
     /// <summary>Low: a choice, a tab or a small key. High: a key of the foot. Tall: the key that begins, and a key with two lines.</summary>
@@ -37,4 +40,6 @@ public static class Kit
 
     /// <summary>Rest: words. Quiet: words that can wait. Chosen: the light of the sea. Changed: not as usual, and the one main key of a page.</summary>
     public static readonly Color Rest = Menu.Ink, Quiet = Menu.Quiet, Chosen = Menu.Sea, Changed = Menu.Gold, Ally = Look.Good, Enemy = Look.Bad, Warning = new("ff9a86"), Ground = Menu.Dark;
+    /// <summary>For what is painted over the battle. Lit: the ground of what is chosen. Steel: that of a small field. Alarm: that of white words about a loss.</summary>
+    public static readonly Color Lit = new("1f5f88"), Steel = new("12252f"), Alarm = new("a81f14");
 }

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The colours, letters and panels that all parts of the battle screen share.</summary>
 public static class Look
 {
-    public static readonly Color Ink = new("eaf4f8"), Quiet = new("c3d5de"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
+    public static readonly Color Ink = new("eaf4f8"), Quiet = new("bdd0da"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
     public static readonly Color Gold = new("f5b041"), Good = new("5cf07a"), Bad = new("ff7a66"), Danger = new("ff4538"), Sea = new("8fdcf5"), Dark = new("06121a");
     /// <summary>Of the player and of a single enemy, for menus. In a match everybody has the colour from Sides.</summary>
     public static readonly Color[] TeamColour = [new("5aa9ee"), new("ef6b57")];
@@ -133,9 +133,9 @@ public static class Look
     {
         var cap = new Rect2(place, CapWide(key, size, most), size + 9);
         (key, int letters) = Fit(most - CapSide, size, key);
-        Part(on, cap, new Color(Dark, 0.7f), new Color(Gold, 0.65f));
-        on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Gold, 0.35f));
-        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, Gold, HorizontalAlignment.Center, Strong);
+        Part(on, cap, new Color(Dark, 0.7f), new Color(Quiet, 0.65f));
+        on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Quiet, 0.35f));
+        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, Ink, HorizontalAlignment.Center, Strong);
         return cap.Size.X;
     }
 
@@ -322,15 +322,16 @@ public static class Look
     private static ImageTexture? _key, _hotKey, _litKey;
 
     /// <summary>A small button in the colours of the panels.</summary>
+    /// <param name="lit">It is chosen: blue, as in the menus.</param>
     public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true)
     {
-        ImageTexture key = lit ? _litKey ??= Key("#ffd27a", "#d98a1e", "#fff0c4") : hot && works ? _hotKey ??= Key("#4a7086", "#1f3a4a", "#d3e8f2") : _key ??= Key("#2c4958", "#101f28", "#6d8a9a");
+        ImageTexture key = lit ? _litKey ??= Key("#2b7fae", "#174a6b", "#8fdcf5", "<path d='M7 36.400H33' stroke='#8fdcf5' stroke-width='2'/>") : hot && works ? _hotKey ??= Key("#4a7086", "#1f3a4a", "#d3e8f2") : _key ??= Key("#2c4958", "#101f28", "#6d8a9a");
         Pieces(box, 40, 9, Finer, (place, from) => on.DrawTextureRectRegion(key, place, from, new Color(1, 1, 1, works ? 1 : 0.4f)));
 
         // A key of metal with cut corners and a light upper edge.
-        static ImageTexture Key(string top, string foot, string edge) => Drawn(40,
+        static ImageTexture Key(string top, string foot, string edge, string light = "") => Drawn(40,
             $"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{foot}'/></linearGradient></defs>" +
-            $"<path d='M5.500 1H34.500L39 5.500V34.500L34.500 39H5.500L1 34.500V5.500z' fill='url(#g)' stroke='#02070a' stroke-width='2'/><path d='M6 2.100H34L37.900 6V34L34 37.900H6L2.100 34V6z' fill='none' stroke='{edge}' stroke-opacity='.75' stroke-width='1.100'/><path d='M6.500 3.500H33.500' stroke='#fff' stroke-opacity='.28'/>");
+            $"<path d='M5.500 1H34.500L39 5.500V34.500L34.500 39H5.500L1 34.500V5.500z' fill='url(#g)' stroke='#02070a' stroke-width='2'/><path d='M6 2.100H34L37.900 6V34L34 37.900H6L2.100 34V6z' fill='none' stroke='{edge}' stroke-opacity='.75' stroke-width='1.100'/><path d='M6.500 3.500H33.500' stroke='#fff' stroke-opacity='.28'/>" + light);
     }
 
     private static readonly Dictionary<string, Texture2D?> _portraits = [];

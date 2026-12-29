@@ -35,11 +35,11 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         int[] offers = own.Offers(Battle.OpenTab);
         bool empty = offers.Length > 0 && offers.All(t => own.Price[t] > own.Money);
 
-        if (own.Unlimited) Part(0, 126, "vent", Gold, T("Unlimited"), 21, Gold, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
-        else Part(0, 126, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", 25, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? T("Work stopped") : $"+{own.Income:N0}", poor ? Bad : own.Income > 0 ? Good : Quiet,
+        if (own.Unlimited) Part(0, 126, "vent", Gold, T("Unlimited"), Kit.Text, Gold, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
+        else Part(0, 126, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? T("Work stopped") : $"+{own.Income:N0}", poor ? Bad : Quiet,
             new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasGold ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
         int spare = own.PowerMade - own.PowerUsed;
-        Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : new Color("8fd6ff");
+        Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : Kit.Chosen;
         // Power is a bar: how much of what the plants make is used. When it is not enough, the bar is red, and a line shows how far the power goes.
         const float start = 126, length = 150;
         Rule(start);
@@ -54,10 +54,10 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         DrawRect(PowerBar.Grow(1), new Color(low ? Danger : Line, 0.9f), false, 1);
         // One number: what is left, or what is missing.
         string rest = $"{(spare < 0 ? "−" : "+")}{Math.Abs(spare)}"; // no text
-        Plain(this, new Vector2(PowerBar.Position.X, box.Position.Y + 43), rest, 18, low ? Bad : Ink, font: Strong);
+        Plain(this, new Vector2(PowerBar.Position.X, box.Position.Y + 43), rest, Kit.Small, low ? Bad : Ink, font: Strong);
         Button(new Rect2(box.Position.X + start, box.Position.Y, length, High), _ => { }, new Tip(low ? T("Too little power") : T("Power"),
             low ? T($"{-spare} too little. Half speed, turrets off. Build a power plant.") : T($"{own.PowerUsed} of {own.PowerMade} used.")));
-        Part(276, 84, "tank", new Color("c9dae2"), $"{own.Supply:N0}", 25, Ink, "", Quiet,
+        Part(276, 84, "tank", Kit.Quiet, $"{own.Supply:N0}", Kit.Title, Ink, "", Quiet,
             new Tip(T("Army"), T("Size of your army. There is no limit.")));
 
         void Rule(float left) => DrawRect(new Rect2(box.Position.X + left, box.Position.Y + 9, 1, High - 18), new Color(Line, 0.6f));
@@ -69,7 +69,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
             Icon(this, icon, at + new Vector2(10, High / 2f - 2), 23, light);
             float room = wide - 38;
             while (size > Least && Wide(value, size, Title) > room) size--;
-            int small = 17;
+            int small = Kit.Small;
             while (small > (Language.IsEnglish ? 11 : 9) && Wide(about, small, Strong) > room) small--;
             Plain(this, at + new Vector2(26, about == "" ? 34 : 26), value, size, colour, font: Title);
             if (about != "") Plain(this, at + new Vector2(26, 43), about, small, quiet, font: Strong);

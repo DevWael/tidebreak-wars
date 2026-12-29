@@ -2285,6 +2285,8 @@
   "ORDERED": "في الطابور",
   "PLACE IT": "ضعه",
   "READY": "جاهز",
+  "BUILT": "مبني",
+  "Enough money in {0}": "يكفي المال بعد {0}",
   "BUILD THIS": "ابنِ هذا",
   "NO MONEY": "لا مال",
   "UNIT LIMIT": "اكتمل الجيش",
