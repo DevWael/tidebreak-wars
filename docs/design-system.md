@@ -39,7 +39,7 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Row of a person | One plate: face with flag, name, how he plays, disc. What can be pressed has a quiet arrow, bright under the mouse, the keys or the ring. The cross comes only then. What a row does not have keeps its room, so all discs stand below each other |
 | Side | A small name above its rows, and a thin edge on each: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
-| Disc | Colour and start place in one, as on the map. A die: left to chance |
+| Disc | Colour and start place in one, as on the map. Without a number the place is left to chance, a pale ring the colour too |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
 | Panel | Plain steel without a pattern, also its corners: `Kit.Corner`, 5f7d8c. Its heading is white. Panels beside each other are equally high: with few rows the picture of the enemies fills the room, with many the rows do |
 | Map | Fills its room. Where it has another shape it goes on beyond its edge, darker and out of focus |
@@ -50,18 +50,18 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same pages and know no earlier score.
 
-| Measure | Weight | Start | Round 1 | Round 2 | Round 3 |
-| --- | --- | --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 |
-| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 |
-| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 |
-| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 |
-| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 |
-| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 |
-| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 |
-| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 |
-| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 |
-| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** |
+| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 |
+| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 |
+| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 |
+| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 |
+| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 |
+| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 |
+| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** |
 
 **Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
 
@@ -74,9 +74,47 @@ It brought half a point (75.9 to 76.4), so the climb ends here. The picture of t
 After the judges, and not judged: quiet arrows in a row show what can be pressed and fill the empty strip at its end; one bar of health for each type, its parts under the mouse; a green or red edge around the discs at the friends' table too.
 
 **What is missing.** 88 was not reached, and 95 is further away. Named by both judges of round 3, the heaviest first:
-- The busy battle: too many alarms at once. One red thing at a time, the clock of the enemy weapon inside the sea bar, the small pictures of powers behind the star, rings on the field only for whom the mouse points at.
-- The letters of the shortcuts are too dim to read, and both would take them away at rest. They stay: they were wished for. A setting could decide it.
+- (Built in 0.22: [interface.md](interface.md#one-alarm-at-a-time).) The busy battle: too many alarms at once. One red thing at a time, the clock of the enemy weapon inside the sea bar, the small pictures of powers behind the star, rings on the field only for whom the mouse points at.
+- The letters of the shortcuts were too dim to read. Decided after the round: none at rest, all of a panel while the mouse is on it.
 - The set-up has three full panels of one weight. Large only what is chosen, the flags and coasts behind a press. That is one press more, so it needs a decision.
 - Small narrow letters on the build cards. Larger ones need a wider menu.
 - Ready and chosen both sit on one tab, with a tick that means chosen elsewhere.
 - The end of a match: medal, record and chart weigh the same.
+
+## 0.22: bold, and fewer things
+
+Polish was at its end at 76. So two really different versions of three pages were drawn as pictures, and two fresh judges chose (design/shots/drafts-0.22.jpg, version 1 at the left).
+
+| Page | Now | 1, the war table | 2, two commanders | Built |
+| --- | --- | --- | --- | --- |
+| First screen | 72, 72 | **84, 87** | 70, 74 | 1 |
+| Set-up | 56, 62 | 74, 81 | **79, 82** | 2 |
+| Busy battle | 54, 59 | **75**, 77 | 70, **78** | 1, with the large coloured cards and the open ground of 2 |
+
+These numbers are for drafts and are not on the scale of the climb above. All three pages take one frame: one cut piece of steel (`Slab`, `SlabFoot`) and the golden key in one size at the lower right.
+
+The judges would give 90 for this:
+- **First screen:** one giant alone in the light, a clean dark ground behind all the words, what is chosen shown with its second line, three keys at the foot, the Arabic page as good.
+- **Set-up:** a stranger points to himself, his friends and his enemies in two seconds; one bright face and seven quiet ones, all whole; straight columns; nothing touches a face, also in Arabic and with the largest letters.
+- **Battle:** three quarters of the screen open ground; six to eight large cards, colour means it can be built, every unit one step away; one red alarm at a time that can be read from a sofa; a sea clock that says what it counts to; the same at 1280 x 720.
+
+**Built and judged** (the pages of the climb again, two fresh judges, the same measures; column 0.22 of the table above). The whole went from 76.4 to 76.7, so the round stopped there. Each page alone:
+
+| Page | Points |
+| --- | --- |
+| First screen, with a picture of its film | 85, 82 |
+| Rules | 84, 86 |
+| End of a match | 82, 79 |
+| Settings, gameplay | 78, 78 |
+| Set-up | 77, 76 |
+| Play together | 72, 73 |
+| Busy battle | 69, 70 |
+
+Hierarchy and beauty rose, "one look for one thing" fell from 76 to 72: the set-up is new and PLAY TOGETHER beside it is old, so rows, kinds of match and coasts exist twice. The weakest page counts, and that is the busy battle.
+
+What both judges want to see for 90, the heaviest first:
+1. The busy battle: at most three things that call, health bars only on what is chosen or was just hit, the star and the clock of the enemy weapon folded into less.
+2. Set-up and PLAY TOGETHER from the same row, the same choice of the kind and the same choice of the coast.
+3. A row is one press that opens one panel (country, level, colour, side). At rest no small arrows: they were put there in round 3 because two judges could not see what can be pressed, and are now about thirty.
+4. One sign each: blue is chosen, the green word is ready and no tick, gold is only the main key, a small dot is changed.
+5. The first screen without edges of the dark ground and without glow around letters; the set-up with only the places that can be used.

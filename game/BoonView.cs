@@ -159,18 +159,18 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
         if (scene.Cloud is { } cloud)
         {
             // It wells up in a second, stands, and thins out at the end. The player sees his own units a little better in it.
-            float grown = Mathf.SmoothStep(-0.4f, 1.4f, age), thin = Mathf.SmoothStep(-3.5f, 1.5f, left) * (used.Ours ? 0.6f : 0.95f), reach = used.Radius - 4;
+            float grown = Mathf.SmoothStep(-0.4f, 1.4f, age), thin = Mathf.SmoothStep(-3.5f, 1.5f, left) * (used.Ours ? 0.24f : 0.34f), reach = used.Radius - 4;
             cloud.Visible = grown > 0;
             cloud.Show(camera.GlobalPosition, age * 0.5f, puff =>
             {
-                float round = puff.A * Mathf.Tau + age * 0.05f * (puff.D - 0.5f), far = reach * Mathf.Sqrt(puff.B) * (0.35f + 0.65f * grown);
+                float round = puff.A * Mathf.Tau + age * 0.05f * (puff.D - 0.5f), far = reach * Mathf.Pow(puff.B, 0.36f) * (0.35f + 0.65f * grown);
                 Vector3 at = place + new Vector3(Mathf.Sin(round) * far + Math.Max(0, 1.5f - left) * 1.6f, 1 + puff.C * 8 * grown + Math.Max(0, 1.5f - left) * 0.8f, Mathf.Cos(round) * far);
-                float light = 0.42f + 0.34f * puff.C + 0.1f * puff.D;
-                return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * 0.9f));
+                float light = 0.30f + 0.30f * puff.C + 0.1f * puff.D;
+                return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * (0.38f + 0.52f * puff.B)));
             });
         }
-        // It is there from the click on, pale until it works, and goes in half a second. Full speed goes with the units, so its circle does not stay.
-        scene.Field?.Show(place, 2, used.Radius, level, age < 0 ? 0.55f + 0.25f * Mathf.Sin(age * 12) : used.Kind == BoonKind.Drop ? 1 - age * 2 : used.Kind == BoonKind.Rush ? Math.Clamp(2.5f - age, 0, 1) : Math.Clamp(1 + left * 2, 0, 1) * (used.Kind == BoonKind.Photo ? 0.7f : 1), age * (used.Kind == BoonKind.Rush ? 1.6f : 0.7f));
+        // It is there from the click on, pale until it works, and goes in half a second. Full speed goes with the units, so its circle does not stay. The own repairs and photo have crate and light, so theirs goes after a few seconds too.
+        scene.Field?.Show(place, 2, used.Radius, level, age < 0 ? 0.55f + 0.25f * Mathf.Sin(age * 12) : used.Kind == BoonKind.Drop ? 1 - age * 2 : used.Kind == BoonKind.Rush ? Math.Clamp(2.5f - age, 0, 1) : used.Ours && used.Kind is BoonKind.Repair or BoonKind.Photo && age > 3 ? Math.Clamp(4 - age, 0, 1) : Math.Clamp(1 + left * 2, 0, 1) * (used.Kind == BoonKind.Photo ? 0.7f : 1), age * (used.Kind == BoonKind.Rush ? 1.6f : 0.7f));
         // The plane is over the place when it lets go of what it brings.
         float before = scene.Chutes.Count > 0 ? Boon.Of(used.Kind).Delay / (float)Tide.TicksPerSecond * 0.75f : 0, since = age + before;
         if (scene.Plane is { } plane)

@@ -79,7 +79,7 @@ public partial class SelfTest
         Check("and then the same field has the focus", GetViewport().GuiGetFocusOwner()?.Name == "Colour2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         await Tap(Key.Right);
         await Frames(2);
-        Check("the arrows go from field to field, and from row to row", GetViewport().GuiGetFocusOwner()?.Name == "TeamOf2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Check("the arrows go from field to field, and from row to row", GetViewport().GuiGetFocusOwner()?.Name == "Level2Closed", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         Named("Country2").GrabFocus();
         await Tap(Key.Enter);
         await Frames(3);

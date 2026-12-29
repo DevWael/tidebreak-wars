@@ -91,7 +91,7 @@ void vertex() {
 	// What another man of the squad carries shrinks to nothing: 4 is for all but the first, 5 for all but the second.
 	if (has > 0.5 && !(has < 3.5 ? abs(has - man) < 0.5 : has < 4.5 ? man > 1.5 : abs(man - 2.0) > 0.5)) at = vec3(0.0, -4.0, 0.0);
 	NORMAL = normalize(normal);
-	VERTEX = at + NORMAL * 0.045 * far; // from the normal height he is a little stouter, or he would be a thin line
+	VERTEX = at * (1.0 + 0.24 * far) + NORMAL * 0.055 * far; // from the normal height he is a little taller and stouter, or he would be a thin line
 	TANGENT = normalize(along);
 	BINORMAL = normalize(cross(NORMAL, TANGENT)) * hand;
 }

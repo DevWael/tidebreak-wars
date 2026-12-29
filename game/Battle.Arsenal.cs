@@ -33,12 +33,20 @@ public partial class Battle
     /// <summary>What belongs to a building besides its walls.</summary>
     private void DrawReach(int i, UnitType type, Vector3 place, float level)
     {
-        if (type.Dome > 0) _domes.Dome(i, new Vector3(place.X, Math.Max(level, place.Y - 2), place.Z), type.Dome / 1000f, Now.Store[i], Now.Dome[i], IsEnemy(i) ? Foreign : Shielded);
+        if (type.Dome > 0 && ShowsDome(i)) _domes.Dome(i, new Vector3(place.X, Math.Max(level, place.Y - 2), place.Z), type.Dome / 1000f, Now.Store[i], Now.Dome[i], IsEnemy(i) ? Foreign : Shielded);
         if (Now.Aim[i] is >= 0 and var held && Now.Alive[held] && Now.Suffers(held, ConditionLook.Cable) && Match.World.Types.GunFor(type.Index, Now.Type[held]) is { Puts.Look: ConditionLook.Cable })
             _domes.Cable(_buildings.Fire(i, type, PlaceOf(held), false), PlaceOf(held) + Vector3.Up * 1.2f);
         if (!Selected.Contains(i)) return;
         foreach (float radius in ReachesOf(type)) Dots(place, level, radius, new Color(0.35f, 0.8f, 1f, 0.7f));
     }
+
+    /// <summary>Circles, rings and shields are there for who is chosen or under the mouse. All others leave the ground free.</summary>
+    private bool Points(int i) => Selected.Contains(i) || HoverUnit == i || Filmed || Photo != null;
+    private bool PointsAt(Vector3 place, float within) => Filmed || Photo != null || !PointerOnScreen && Pointer is { } at && new Vector2(at.X - place.X, at.Z - place.Z).LengthSquared() < within * within;
+    /// <summary>Whether the name over a vent or a place is wanted: the mouse is there, or Alt is held.</summary>
+    public bool ShowsNames(Vector3 place, float within) => Input.IsKeyPressed(Key.Alt) || Look.AllKeys || PointsAt(place, within);
+    /// <summary>A dome also shows itself for a moment when it is hit, and while it is down or grows back.</summary>
+    private bool ShowsDome(int i) => Points(i) || _domes.WasHit(i, 2.5) || Placing >= 0 && Match.World.Types[Placing].Dome > 0;
 
     /// <summary>How far a building works on others besides shooting, in m.</summary>
     public IEnumerable<float> ReachesOf(UnitType type)

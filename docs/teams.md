@@ -56,7 +56,7 @@ The two smallest ones, 7 and 8, are the blue and the red that were there before.
 
 ## The choice before the match
 
-PLAY has one computer against you, as always. At the right of the set-up stands a row for each computer, beside the map: `game/SetupScreen.Players.cs`, and [interface.md](interface.md#the-set-up). What is chosen and saved is in `game/MatchChoice.Seats.cs`.
+PLAY has one computer against you, as always. On the set-up each computer has a band, a friend at the left and an enemy at the right: `game/SetupScreen.Players.cs`, and [interface.md](interface.md#the-set-up). What is chosen and saved is in `game/MatchChoice.Seats.cs`.
 
 - Each row has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first), a colour, a start place and a side. The rows stand below the names of the sides: your team, and the enemies. Two arrows at the end of a row take it to another side, or to a new one.
 - One press sets the usual matches: one against one, all against all, 2 against 2, 4 against 4, you against all, four teams of 2. Only those that fit the map are there.
@@ -69,7 +69,7 @@ PLAY has one computer against you, as always. At the right of the set-up stands 
 
 ### Your place and your colour
 
-The code is in `game/MatchChoice.Wishes.cs`, `game/SetupScreen.Map.cs` and `game/SetupScreen.Fields.cs`.
+The code is in `game/MatchChoice.Wishes.cs` and `game/SetupScreen.Map.cs`.
 
 - **Places.** The map has a numbered button for each start place. On the set-up a click takes one for you, and a second click leaves it to chance again. The field for the place in a row chooses that of a computer. A place in the colour of a player is his; a pale one is free.
 - Two never share a place. Whoever takes one that somebody has changes places with him, and the screen says so.

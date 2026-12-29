@@ -77,11 +77,24 @@ public partial class Terrain : Node3D
 
     public override void _EnterTree()
     {
+        _newest = this;
         Video.Changed += SetQuality;
         SetQuality();
     }
 
-    public override void _ExitTree() => Video.Changed -= SetQuality;
+    private static Terrain? _newest;    // after a jump in a replay the new battle comes before the old one goes
+    /// <summary>The shadows of clouds as all paint has them now: buildings and units have them on the map of the war too.</summary>
+    internal static Vector4 LaidClouds { get; private set; }
+
+    public override void _ExitTree()
+    {
+        Video.Changed -= SetQuality;
+        if (_newest != this) return;
+        _newest = null;
+        LayClouds(default); // or what stands on the map of the war would be in the shadow of a cloud of the last battle
+    }
+
+    private static void LayClouds(Vector4 clouds) => RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_shade"), LaidClouds = clouds);
 
     private void SetQuality()
     {
@@ -135,7 +148,7 @@ public partial class Terrain : Node3D
         _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
         _sunNow = _sun.LightColor;
         _sun.ShadowOpacity = 1 - 0.75f * share;
-        _air.AmbientLightEnergy = (simple ? 1.5f : 1) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
+        _air.AmbientLightEnergy = (simple ? 1.5f : Fill) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
         _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
         DressSky(); // only for a photo
     }
@@ -151,6 +164,8 @@ public partial class Terrain : Node3D
         _gloom = gloom;
         Darken(_asked.Share, _asked.Sun, _asked.Colour, _asked.Flash);
     }
+
+    private const float Fill = 1.45f; // how much light the sky gives into the shadows: one cool colour for all of them, and never black
 
     private double _flow;
     private float _held;

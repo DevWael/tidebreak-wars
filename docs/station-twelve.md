@@ -122,5 +122,5 @@ The pilot of the tests plays each mission on each level with six armies that dif
 
 - Whether it is funny for people, and how hard it feels. The pilot never laughs and never looks at the wrong place.
 - The voices: nobody has spoken the lines. The manner of each person is in `tools/sounds/voices/later/missions.md`.
-- The eleven languages other than English and Arabic do not have the texts yet.
+- The eleven other languages are written from the scenes, not from the English. Which jokes became others stands in [languages.md](languages.md#station-twelve).
 - How it runs with a real graphics card. All pictures were made without one.

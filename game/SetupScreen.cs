@@ -4,8 +4,8 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// The match set-up, all of it in one view: at the left the own country and colour, in the middle the map with the start places, at the
-/// right who plays (SetupScreen.Players.cs). The kind of match stands above, and the rules that few people change behind one key.
+/// The match set-up, all of it in one view: the own side at one edge of the screen, the enemies at the other (SetupScreen.Players.cs), and
+/// between them the coast with the start places (SetupScreen.Stage.cs). Countries, coasts and rules are each behind one key.
 /// Every choice is saved at once.
 /// </summary>
 public sealed partial class SetupScreen : ChoiceScreen
@@ -14,92 +14,76 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     private bool _short; // only what most matches need: see Newcomer
 
-    private int PanelEdge => _tight ? 14 : 20;
-
-    private HBoxContainer _kinds = null!;
-    private OwnPicture _picture = null!;
-    private VBoxContainer _facts = null!, _players = null!;
-    private HBoxContainer _changed = null!;
+    private SlabFoot _foot = null!;
+    private Button? _rules;
+    private Label? _changed;
 
     public override void _Ready()
     {
         MatchChoice.Load();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Build();
-        Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };
+        Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); else Arrange(); };
     }
 
     // Again when the window or the size of the text changes so much that everything has to move closer together.
     private void Build()
     {
         string focused = Focused;
+        LeaveCoasts();
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        (_window, _leave, _list, _note) = (null, null, null, "");
+        (_window, _leave, _list, _note, _marks) = (null, null, null, "", null);
         _tight = Menu.Tight;
-        (_short, _marks) = (Newcomer.HasShortSetup, null);
-        _shores.Clear();
+        _short = Newcomer.HasShortSetup;
         _sea = -1;
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), dark: 0.52f);
-        AddChild(root);
-        HBoxContainer head = Menu.Head(body);
-        if (!_short) AddKinds(_kinds = head);
-        HBoxContainer three = Menu.Row(body, _tight ? 12 : 16);
-        three.SizeFlagsVertical = SizeFlags.ExpandFill;
-        AddCountry(three);
-        AddShore(three);
-        _players = Menu.Panel(three, _tight ? 7 : 10, _tight ? 530 : 620, sides: PanelEdge, above: PanelEdge);
-
-        HBoxContainer foot = Menu.Row(body, 14);
-        Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Button rules = _short ? Menu.Key(foot, T("More"), () => { Newcomer.OpenSetup(); Callable.From(Build).CallDeferred(); }, 170, 56, size: 22, icon: "plus") : Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
-        (rules.Name, rules.SizeFlagsVertical) = (_short ? "More" : "Rules", SizeFlags.ShrinkCenter); // no text
-        // In a room of its own, so that many words never push START aside.
-        var room = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
-        foot.AddChild(room);
-        room.AddChild(_changed = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
-        _changed.AddThemeConstantOverride("separation", _tight ? 12 : 24);
-        _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        room.Resized += ShortenChanged;
-        Menu.Key(foot, T("START"), () => { _head.TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";
+        var page = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
+        AddChild(page);
+        page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddSides(page);
+        AddStage(page);
+        _foot = SlabFoot.On(page);
+        FillFoot();
+        _foot.Begin(T("START"), () => Start?.Invoke()).Name = "Go"; // no text
         Refresh();
         FillPlayers();
         FocusOn(focused);
     }
 
-    // ---- The kind of match ----
+    // ---- The foot: the way back, the rules, and the kind of match ----
 
-    private void AddKinds(HBoxContainer row)
+    private void FillFoot()
+    {
+        foreach (Node old in _foot.Keys.GetChildren()) { _foot.Keys.RemoveChild(old); old.QueueFree(); }
+        (_rules, _changed) = (null, null);
+        Middle(Menu.Key(_foot.Keys, T("Back"), () => Back?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back"));
+        if (_short) { Middle(Menu.Key(_foot.Keys, T("More"), () => { Newcomer.OpenSetup(); Callable.From(Build).CallDeferred(); }, 170, Kit.High, size: Kit.Text, icon: "plus")).Name = "More"; return; } // no text
+        (_rules = Middle(Menu.Key(_foot.Keys, T("Rules"), OpenRules, 170, Kit.High, size: Kit.Text, icon: "gear"))).Name = "Rules"; // no text
+        AddKind(_foot.Keys);
+
+        static Button Middle(Button key) { key.SizeFlagsVertical = SizeFlags.ShrinkCenter; return key; }
+    }
+
+    private void AddKind(Control row)
     {
         bool plain = MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour && !MatchChoice.Isle;
-        FillKinds(row, T("Match set-up"),
-            [Of("KindBases", T("With bases"), plain, () => MatchChoice.SetBases(true)), Of("KindHarbour", T("King of the harbour"), MatchChoice.Harbour, MatchChoice.SetHarbour), Of("Survival", T("Survival"), MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), // no text
-             Of("KindIsle", T("The walking island"), MatchChoice.Isle, MatchChoice.SetIsle), Of("KindVents", T("Vents only"), !MatchChoice.Bases, () => MatchChoice.SetBases(false))]); // no text
+        Kind[] all = [new("KindBases", T("With bases"), plain, () => MatchChoice.SetBases(true)), new("KindHarbour", T("King of the harbour"), MatchChoice.Harbour, MatchChoice.SetHarbour), new("Survival", T("Survival"), MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), // no text
+            new("KindIsle", T("The walking island"), MatchChoice.Isle, MatchChoice.SetIsle), new("KindVents", T("Vents only"), !MatchChoice.Bases, () => MatchChoice.SetBases(false))]; // no text
+        float wide = Math.Min(_tight ? 300 : 360, all.Max(k => Look.Wide(k.Name, Kit.Text, Look.Strong)) + 56);
+        Button field = WordField(row, Kinds, wide, true, all.First(k => k.Now).Name, under => OpenList(under, T("Match"), 1, // no text
+            [.. all.Select(k => (k.Id, k.Name, "", true, k.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!k.Now) Take(k); })))]), firm: true);
+        field.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        field.SetMeta(Lists, all.Select(k => k.Name).ToArray());
+        field.SetMeta(Stands, all.First(k => k.Now).Name);
 
-        Kind Of(string id, string name, bool now, Action choose) => new(id, name, now, () =>
+        void Take(Kind kind)
         {
-            choose();
+            kind.Take();
             _note = "";
-            Callable.From(() => { if (_kinds.HasNode(Kinds)) AddKinds(_kinds); FillPlayers(); Refresh(); }).CallDeferred();
-        });
+            Callable.From(() => { FillFoot(); Refresh(); FillPlayers(); }).CallDeferred();
+        }
     }
 
-    // ---- The own country ----
-
-    private void AddCountry(HBoxContainer into)
-    {
-        VBoxContainer panel = Menu.Panel(into, _tight ? 9 : 14, _tight ? 430 : 520, sides: PanelEdge, above: PanelEdge);
-        // The picture is the key: the countries are behind it. Their flags lie below.
-        var country = new Button { Name = "OwnCountry", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 360), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand }; // no text
-        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) country.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
-        country.Pressed += () => { Main.Click(); PickOwn(); };
-        panel.AddChild(country);
-        country.AddChild(_picture = new OwnPicture { Key = country });
-        country.GuiInput += input => { if (input is InputEventMouse mouse) _picture.Mouse = mouse.Position; };
-        country.MouseExited += () => _picture.Mouse = null;
-        _picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _facts = Menu.Column(panel, _tight ? 3 : 7);
-        if (!_short) _facts.CustomMinimumSize = new Vector2(0, _tight ? 96 : 112); // so that nothing jumps from country to country
-    }
+    // ---- The countries ----
 
     /// <summary>All ten countries in two rows, one for each union.</summary>
     internal static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
@@ -129,18 +113,18 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     private protected override void Close()
     {
+        LeaveCoasts();
         _window?.QueueFree();
-        (_window, _leave, _list, _note) = (null, null, null, "");
+        (_window, _leave, _list) = (null, null, null);
         Refresh();
         FillPlayers();
         FocusOn(_opener);
     }
 
-    /// <summary>A press on one of the small flags takes that country at once. Everywhere else the picture opens the page with all ten.</summary>
     private void PickOwn()
     {
-        if (_picture.UnderMouse is { } nation) { MatchChoice.SetCountry(nation.Id); Refresh(); FillPlayers(); }
-        else PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); });
+        _row = "OwnCountry"; // no text
+        PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); });
     }
 
     // ---- The rules of the match ----
@@ -201,144 +185,93 @@ public sealed partial class SetupScreen : ChoiceScreen
         static Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
     }
 
-    // ---- The map ----
-
-    private TextureRect _map = null!;
-    private MapMarks? _marks; // not on the short page
-    private readonly ImageTexture _mapPicture = new();
-    private readonly List<ShoreKey> _shores = [];
-    private GridContainer _shoreKeys = null!;
-    /// <summary>For the self-test: every map can be read in the row of maps.</summary>
-    internal bool MapNamesFit => _shores.Count > 0 && _shores.All(k => k.Fits);
-    private float _sea = -1;
-    private double _tideClock;
-
-    /// <summary>The chosen map large, with a sea that comes and goes and a key on each start place, and all maps small below it.</summary>
-    private void AddShore(HBoxContainer into)
-    {
-        VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 11, 0, true, PanelEdge, PanelEdge);
-        AddMapHead(panel);
-        var room = new MapRoom(_mapPicture);
-        panel.AddChild(room);
-        _map = room.Map;
-        _map.AddChild(_drawing = new CoastSign { Visible = false });
-        if (!_short) _map.AddChild(new ChalkBoard(() => MatchChoice.Map, () => _mapPicture.GetSize() * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => !_drawing!.Visible && MatchChoice.HasAlly, () => 0, _ => ShadeOf(0)) { Name = "Chalk" }); // no text
-        if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
-        // Two rows, and so high that a square map fills the room above them from edge to edge.
-        const float high = 92;
-        var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 3) / 2 };
-        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 8);
-        panel.AddChild(shores);
-        _shoreKeys = shores;
-        Shore(null, () => { if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); }).Name = "NewCoast"; // no text
-        AddOwn(shores, _map, high);
-        foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
-
-        ShoreKey Shore(MapPlan? plan, Action choose)
-        {
-            var key = new ShoreKey(plan) { CustomMinimumSize = new Vector2(0, high), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            key.Pressed += () => { Main.Click(); choose(); ShowMap(); };
-            shores.AddChild(key);
-            _shores.Add(key);
-            return key;
-        }
-    }
-
-    /// <summary>Another map was chosen. It can have more places, or fewer, so the computers are shown anew too.</summary>
-    private void ShowMap()
-    {
-        (_sea, _note) = (-1, "");
-        Refresh();
-        Callable.From(FillPlayers).CallDeferred();
-    }
-
-    public override void _Process(double delta)
-    {
-        // A coast that is not drawn yet: its sign moves until the picture is there.
-        if (!ReadyToShow()) return;
-        // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
-        _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
-        int moment = MatchChoice.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
-        float sea = Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f);
-        if (Mathf.IsEqualApprox(sea, _sea)) return;
-        _sea = sea;
-        Vector2 before = _mapPicture.GetSize();
-        Handed.Over(_mapPicture, MapCard.Paint(MatchChoice.Plan.Id, sea));
-        if (_mapPicture.GetSize() != before) _marks?.Arrange();
-    }
-
     // ---- What changes ----
 
     private void Refresh()
     {
+        _shores.RemoveAll(k => !IsInstanceValid(k)); // another window can have taken the place of theirs
+        _drawing.RemoveAll(d => !IsInstanceValid(d));
         foreach (ShoreKey key in _shores) key.Mark();
         MarkOwn();
-        Nation own = Nation.Find(MatchChoice.Country)!;
-        _picture.Show(own);
-        _picture.Key!.TooltipText = MatchChoice.Bases ? own.OwnUnit : ""; // no text
-        ShowFacts(own);
         ShowCoast();
-        _shoreKeys.Visible = !MatchChoice.Isle; // it has a coast of its own
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _marks?.Show();
         ShowChanged();
+        Arrange();
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
 
-    /// <summary>What makes the own country special, each line with a name.</summary>
-    private void ShowFacts(Nation nation)
+    /// <summary>The window of the countries says what makes each of them special.</summary>
+    private protected override Action<string>? Facts(VBoxContainer body, string now)
     {
-        foreach (Node old in _facts.GetChildren()) { _facts.RemoveChild(old); old.QueueFree(); }
-        if (_short) { Line("wave", T("Strong at"), nation.Strong); return; }
-        if (MatchChoice.Bases && MatchChoice.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", T("Weapon"), nation.Weapon);
-        Line("wave", T("Strong at"), nation.Strong);
-        Line("warning", T("Weak at"), nation.Weak);
+        HBoxContainer row = Menu.Row(body, 24);
+        row.CustomMinimumSize = new Vector2(0, _tight ? 210 : 260); // so that nothing jumps from country to country
+        var picture = new OwnPicture { CustomMinimumSize = new Vector2(_tight ? 470 : 540, 0) };
+        row.AddChild(picture);
+        VBoxContainer facts = Menu.Column(row, 12, true);
+        facts.Alignment = BoxContainer.AlignmentMode.Center;
+        Show(now);
+        return Show;
+
+        void Show(string id)
+        {
+            foreach (Node old in facts.GetChildren()) { facts.RemoveChild(old); old.QueueFree(); }
+            Nation? nation = Nation.Find(id);
+            picture.Show(nation);
+            if (nation == null) return;
+            if (MatchChoice.Bases && MatchChoice.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", T("Weapon"), nation.Weapon); // no text
+            Line("wave", T("Strong at"), nation.Strong); // no text
+            Line("warning", T("Weak at"), nation.Weak); // no text
+        }
 
         void Line(string icon, string name, string text)
         {
-            HBoxContainer line = Menu.Row(_facts, 10);
-            Menu.Sign(line, icon, 22, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkBegin;
-            Label tag = Menu.Tag(line, name, size: 18);
-            (tag.CustomMinimumSize, tag.SizeFlagsVertical) = (new Vector2(82, 0), SizeFlags.ShrinkBegin);
+            HBoxContainer line = Menu.Row(facts, 12);
+            Menu.Sign(line, icon, 26, Kit.Chosen).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            Label tag = Menu.Tag(line, name, size: Kit.Text);
+            (tag.CustomMinimumSize, tag.SizeFlagsVertical) = (new Vector2(110, 0), SizeFlags.ShrinkBegin);
             text = Shown(text);
-            Label label = Menu.Words(line, text[..1].Caps() + text[1..], Kit.Small, font: Look.Strong, wrap: _tight ? 255 : 330); // about its real room, or the page would twitch once while the lines settle
-            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            label.AddThemeConstantOverride("line_spacing", 0);
+            Menu.Words(line, text[..1].Caps() + text[1..], Kit.Text, font: Look.Strong, wrap: 300).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
     }
 
-    /// <summary>Beside the key of the rules stands what is not as usual, and nothing else.</summary>
+    /// <summary>Below the name of the key of the rules stands what is not as usual. What has no room there is counted.</summary>
     private void ShowChanged()
     {
-        foreach (Node old in _changed.GetChildren()) { _changed.RemoveChild(old); old.QueueFree(); }
-        if (MatchChoice.Sea != MatchChoice.UsualSea && !MatchChoice.Isle) Say("wave", WordOf(MatchChoice.Sea));
-        if (MatchChoice.Weather != WeatherChoice.Sometimes) Say("w-rain", MatchChoice.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
-        if (MatchChoice.Day != DayChoice.Day) Say("moon", DaySign.NameOf(MatchChoice.Day));
-        if (MatchChoice.MapKnown) Say("eye", T("Map open"));
-        if (!MatchChoice.Bases) { ShortenChanged(); return; }
-        if (MatchChoice.UnlimitedMoney) Say("vent", T("Unlimited money"));
-        if (MatchChoice.Weapons != MassWeapons.All) Say("nuclear", MatchChoice.Weapons == MassWeapons.None ? T("No big weapons") : T("No nuclear missiles"));
-        if (!MatchChoice.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
-        if (!MatchChoice.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
-        if (!MatchChoice.Places && MatchChoice.HasPlaces) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
-        if (!MatchChoice.Wild && MatchChoice.HasWild) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
-        ShortenChanged();
-
-        void Say(string icon, string words)
+        if (_rules == null) return;
+        var all = new List<string>();
+        if (MatchChoice.Sea != MatchChoice.UsualSea && !MatchChoice.Isle) all.Add(WordOf(MatchChoice.Sea));
+        if (MatchChoice.Weather != WeatherChoice.Sometimes) all.Add(MatchChoice.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
+        if (MatchChoice.Day != DayChoice.Day) all.Add(DaySign.NameOf(MatchChoice.Day));
+        if (MatchChoice.MapKnown) all.Add(T("Map open"));
+        if (MatchChoice.Bases)
         {
-            HBoxContainer one = Menu.Row(_changed, 7);
-            Menu.Sign(one, icon, 24, Menu.Gold);
-            Menu.Words(one, words, _tight ? 18 : 20, Menu.Ink, Look.Strong);
+            if (MatchChoice.UnlimitedMoney) all.Add(T("Unlimited money"));
+            if (MatchChoice.Weapons != MassWeapons.All) all.Add(MatchChoice.Weapons == MassWeapons.None ? T("No big weapons") : T("No nuclear missiles"));
+            if (!MatchChoice.Boons) all.Add($"{T("Powers")}: {T("Off", "powers")}"); // no text
+            if (!MatchChoice.Giants) all.Add($"{T("Giants")}: {T("Off", "powers")}"); // no text
+            if (!MatchChoice.Places && MatchChoice.HasPlaces) all.Add($"{T("Places to capture")}: {T("Off", "places")}"); // no text
+            if (!MatchChoice.Wild && MatchChoice.HasWild) all.Add($"{T("Wild land")}: {T("Off", "powers")}"); // no text
         }
-    }
+        float room = _tight ? 250 : 360;
+        int said = all.Count;
+        while (said > 1 && Look.Wide(Words(), Kit.Small, Look.Strong) > room) said--;
+        string words = all.Count == 0 ? "" : Words();
+        if (_changed == null)
+        {
+            _changed = Menu.Words(_rules, "", Kit.Small, Kit.Changed, Look.Strong);
+            _changed.HorizontalAlignment = HorizontalAlignment.Center;
+            _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+            (_changed.OffsetTop, _changed.OffsetBottom, _changed.OffsetLeft, _changed.OffsetRight) = (-26, -3, 14, -14);
+        }
+        (_changed.Text, _changed.Visible) = (words, words != "");
+        int size = Menu.Letters(words, Kit.Small, room, Look.Strong, true);
+        _changed.AddThemeFontSizeOverride("font_size", size); // no text
+        // The name stands in the upper part, so that there is room for the words below.
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) _rules.GetThemeStylebox(state).ContentMarginBottom = words == "" ? 4 : 23; // no text
+        _rules.CustomMinimumSize = new Vector2(Math.Max(170, words == "" ? 0 : Look.Wide(words, size, Look.Strong) + 32), Kit.High);
 
-    /// <summary>When the words have no room beside START, only their signs stay.</summary>
-    private void ShortenChanged()
-    {
-        Label[] words = [.. _changed.GetChildren().SelectMany(one => one.GetChildren()).OfType<Label>()];
-        foreach (Label word in words) word.Visible = true;
-        float room = _changed.GetParent<Control>().Size.X;
-        if (room > 0 && _changed.GetCombinedMinimumSize().X > room) foreach (Label word in words) word.Visible = false;
+        string Words() => Menu.Facts([.. all.Take(said)]) + (said < all.Count ? $"  +{all.Count - said}" : "");
     }
 
     // ---- Building blocks ----
@@ -359,15 +292,16 @@ public sealed partial class SetupScreen : ChoiceScreen
             Look.Turn(this);
             bool hot = IsHovered() && !Disabled;
             var box = new Rect2(Vector2.Zero, Size);
-            // On a plate only what the mouse is on has a ground of its own.
-            if (Plate == null || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
+            if (!Bare || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
             Paint();
             if (Chosen) Tick(this, Size.X);
             Look.Straight(this);
         }
 
+        /// <summary>On a plate only what the mouse is on has a ground of its own.</summary>
+        protected virtual bool Bare => Plate != null;
         /// <summary>The row of which it is a part, or nothing.</summary>
-        protected RowPlate? Plate => GetParent() as RowPlate;
+        protected IRow? Plate => GetParent() as IRow;
         /// <summary>Nobody points at its row: what can be done with it is not shown.</summary>
         protected bool Rests => Plate is { Hot: false };
 
@@ -412,7 +346,7 @@ public sealed partial class SetupScreen : ChoiceScreen
                 for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 9 - (lines.Length - 1 - n) * Kit.Small), lines[n], Menu.Letters(lines[n], Kit.Small, Size.X - 12, Look.Strong, true), Kit.Rest, HorizontalAlignment.Center, Look.Strong);
                 return;
             }
-            Look.Icon(this, "chance", new Vector2(48, Size.Y / 2), 52, Kit.Rest);
+            Unknown.Draw(this, new Rect2(4, 4, 76, Size.Y - 8), 2, lit: true);
             Look.Plain(this, new Vector2(92, Size.Y / 2 + 10), T("SURPRISE ME"), Kit.Title, Kit.Rest, font: Look.Title);
         }
     }
@@ -472,7 +406,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             for (int n = 0; n < lines.Length; n++) Look.Plain(on, new Vector2(box.GetCenter().X, box.End.Y - 9 - (lines.Length - 1 - n) * line), lines[n], letters, locked ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
         }
 
-        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "chance", CalledOf(plan), Chosen);
+        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "", CalledOf(plan), Chosen);
     }
 
     /// <summary>Draws a flag as large as fits, in its own proportions, on a dark ground of one size: flags have many shapes, their frames have one.</summary>
@@ -491,69 +425,25 @@ public sealed partial class SetupScreen : ChoiceScreen
     {
         private Nation? _nation;
         private Texture2D? _unit;
-        /// <summary>The key that it lies on, or nothing.</summary>
-        public Button? Key { get; init; }
 
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // the commander breathes
 
-        // ---- The ten flags with their names under the picture, in two rows ----
-
-        private const float Gap = 6, Names = 2 * Kit.Small + 8; // a long name has two lines
-        private Vector2 Cell => new((Size.X - 4 * Gap) / 5, MathF.Round((Size.X - 4 * Gap) / 5 / 1.7f) + Names);
-        private float Foot => Key == null ? Size.Y : Size.Y - 2 * Cell.Y - 2 * Gap;
-
-        private Rect2 FlagAt(int n) => new(new Vector2(n % 5 * (Cell.X + Gap), Foot + Gap + n / 5 * (Cell.Y + Gap)), Cell);
-
-        /// <summary>Where the mouse is on the picture, or nothing: a controller presses the picture itself.</summary>
-        public Vector2? Mouse { get; set; }
-
-        /// <summary>The small flag that the mouse is on.</summary>
-        public Nation? UnderMouse
-        {
-            get
-            {
-                if (Mouse is not { } at) return null;
-                if (Language.Rtl) at.X = Size.X - at.X;
-                int n = Array.FindIndex([.. Enumerable.Range(0, Nation.All.Length)], n => FlagAt(n).HasPoint(at));
-                return n < 0 ? null : Nation.All[n];
-            }
-        }
-
-        /// <summary>For the self-test: where the flag of a country is on the screen.</summary>
-        public Vector2 PlaceOf(string country)
-        {
-            Vector2 at = FlagAt(Array.FindIndex(Nation.All, n => n.Id == country)).GetCenter();
-            return GetGlobalRect().Position + (Language.Rtl ? new Vector2(Size.X - at.X, at.Y) : at);
-        }
-
-        private void DrawFlags()
-        {
-            string[][] names = [.. Nation.All.Select(n => Shown(n.Name)).Select(n => Look.Wide(n, Kit.Small, Look.Strong) > Cell.X - 6 ? Tile.InTwo(n, Cell.X - 6) : [n])];
-            int letters = names.SelectMany(n => n).Min(l => Menu.Letters(l, Kit.Small, Cell.X - 6, Look.Strong, true));
-            Nation? near = UnderMouse;
-            for (int n = 0; n < Nation.All.Length; n++)
-            {
-                Nation one = Nation.All[n];
-                Rect2 at = FlagAt(n);
-                bool own = one == _nation;
-                if (own || one == near) Look.Part(this, at, own ? Tile.Lit : new Color(0.55f, 0.78f, 0.90f, 0.20f), own ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, 0.8f), own ? 3 : 1);
-                DrawFlag(this, one.Flag, new Rect2(at.Position + new Vector2(4, 4), new Vector2(at.Size.X - 8, at.Size.Y - Names - 4)));
-                float middle = at.End.Y - Names / 2 + 1;
-                for (int l = 0; l < names[n].Length; l++) Look.Plain(this, new Vector2(at.GetCenter().X, middle + letters * (0.36f + 1.15f * (l - (names[n].Length - 1) * 0.5f))), names[n][l], letters, Kit.Rest, HorizontalAlignment.Center, Look.Strong);
-            }
-        }
-
-        public void Show(Nation nation)
+        public void Show(Nation? nation)
         {
             _nation = nation;
-            _unit = nation.Own != null ? GD.Load<Texture2D>($"res://assets/menu/own-{nation.Id}.webp") : null;
+            _unit = nation?.Own != null ? GD.Load<Texture2D>($"res://assets/menu/own-{nation!.Id}.webp") : null;
         }
 
         public override void _Draw()
         {
-            if (_nation is not { } nation) return;
-            float foot = Foot;
+            if (_nation is not { } nation)
+            {
+                Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(0.55f, 0.78f, 0.90f, 0.05f));
+                Unknown.Draw(this, new Rect2(Size.X / 2 - Size.Y * 0.45f, 0, Size.Y * 0.9f, Size.Y), 2);
+                return;
+            }
+            float foot = Size.Y;
             var box = new Rect2(0, 0, Size.X, foot);
             Look.Turn(this);
             if (_unit != null)
@@ -569,9 +459,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             DrawFlag(this, nation.Flag, new Rect2(14, foot - 58, 70, 44));
             Look.Plain(this, new Vector2(96, foot - 39), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), Kit.Page, room - 86, Look.Title, true), Kit.Rest, font: Look.Title);
             Look.Plain(this, new Vector2(96, foot - 13), nation.Specialty, Menu.Letters(nation.Specialty, Kit.Small, room - 86, Look.Strong), Kit.Quiet, font: Look.Strong);
-            if (Key != null) DrawFlags();
-            bool hot = Key?.IsHovered() == true && UnderMouse == null || Key?.HasFocus() == true;
-            DrawRect(box, hot ? Kit.Rest : Kit.Corner, false, hot ? 3 : 2);
+            DrawRect(box, Kit.Corner, false, 2);
             Look.Straight(this);
         }
     }
