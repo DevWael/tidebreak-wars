@@ -63,7 +63,7 @@ Soil soil(vec2 uv, float lod, int kind, float patch, float part) {
 // What the grains of a material do to the colour of the map.
 vec3 grains(Soil s, int kind, float close) {
 	vec3 grain = s.colour.rgb * 2.0;
-	return mix(vec3(1.0), grain * grain, PATTERN[kind] * (0.35 + 0.65 * close));
+	return mix(vec3(1.0), grain * grain, PATTERN[kind] * (0.80 + 0.20 * close));
 }
 
 #define CONSIDER(share, kind) \
@@ -95,7 +95,9 @@ void fragment() {
 		ROUGHNESS = 1.0;
 		SPECULAR = 0.0;
 	} else {
-	vec3 land = land_tone(texture(land_colour, at).rgb);
+	// The map has a colour for each metre. Pulled about by a hand's breadth its steps are gone.
+	vec2 fibre = texture(paper_map, place.xz / 23.0).rg;
+	vec3 land = land_tone(texture(land_colour, at + (fibre - 0.5) * 3.2 / world.zw).rgb);
 	vec4 some = texture(share_0, at), more = texture(share_1, at);
 	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
@@ -151,7 +153,7 @@ void fragment() {
 		}
 	}
 	// The colours of the map are a metre wide. In between, soft specks of all sizes keep the ground from looking smeared.
-	float specks = (texture(paper_map, place.xz / 31.0).r - 0.5) * 0.30 + (texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.34 * close + (texture(paper_map, place.xz / 23.0).g - 0.5) * 0.30 * close;
+	float specks = (texture(paper_map, place.xz / 31.0).r - 0.5) * 0.24 + ((texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.40 + (fibre.g - 0.5) * 0.44) * (0.62 + 0.38 * close);
 	bright *= 1.0 + specks;
 	// The sea leaves ripples in open sand, across the way the water ran.
 	float seen = smoothstep(190.0, 60.0, -VERTEX.z) * clamp(open_sand, 0.0, 1.0) * step(0.8, up.y);
@@ -164,7 +166,8 @@ void fragment() {
 	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
 	float track = trail_at(on_map).r * inside;
-	colour *= 1.0 - 0.55 * track * (0.75 + 0.25 * step(0.4, fract(dot(place.xz, vec2(1.1, 0.9)))));
+	track *= mix(clamp(0.55 + 2.2 * specks + 0.35 * track, 0.25, 1.0), 1.0, close); // pressed into the ground here more, there less
+	colour *= 1.0 - mix(0.34, 0.50, close) * track * (1.0 - 0.25 * close * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
 	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0;

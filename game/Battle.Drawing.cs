@@ -244,12 +244,12 @@ public partial class Battle
         {
             if (Now.Fields[f] >= 0) _fieldSeen[f] = Now.Fields[f];
             Vector3 place = _salvage.PlaceOf(f);
-            if (_fieldSeen[f] > 0 && (Tides.Speed == SeaSpeed.HighWater || level - place.Y < Map.WadeDepth / 1000f) && Now.Knows(place)) Ring(place with { Y = Math.Max(place.Y, Tides.Still ? level : place.Y) + 0.7f }, Vector3.Up, Match.SalvageRadius / 1000f, 0.25f, Gold with { A = 0.55f });
+            if (_fieldSeen[f] > 0 && (Tides.Speed == SeaSpeed.HighWater || level - place.Y < Map.WadeDepth / 1000f) && Now.Knows(place)) Ring(place with { Y = Math.Max(place.Y, Tides.Still ? level : place.Y) + 0.7f }, Vector3.Up, Match.SalvageRadius / 1000f, 0.2f, Gold with { A = 0.30f });
         }
         foreach (Vector3 wreck in Now.Wrecks)
         {
             float ground = _terrain.Land.HeightAt(wreck.X, wreck.Z);
-            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.2f, Gold with { A = 0.5f });
+            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.16f, Gold with { A = 0.32f });
         }
         _salvage.Show(Camera, _fieldSeen, Now.Wrecks);
     }

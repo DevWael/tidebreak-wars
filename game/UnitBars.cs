@@ -132,10 +132,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
             // Who stands under a giant has no bar over its body, or nobody would know whose it is.
             if (!giant && !pointed && !(chosen && (Battle.Selected.Count <= 8 || type.Health >= 3000)) && (Under(i) || Covered(at))) continue; // but the player must see what he has selected, above all what is dear
-            if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
+            if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.05f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
+            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed ? 11 : 6;
             Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health); // red is the enemy alone
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge

@@ -33,6 +33,16 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             string state = now.Contested[v] ? T("Contested") : changes ? taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(taker)} is taking it") : owner == Sides.Own ? T("Yours") : owner < 0 ? T("Free") : Sides.Many ? Sides.FullName(owner) : T("Enemy");
             int shown = Sides.Many ? changes ? taker : owner : -1; // whose sign stands in front of the words
             _said[v] = state;
+            // Where nothing happens a small sign is enough. The name comes with the mouse, or when one looks from near.
+            if (!changes && !now.Contested[v] && Battle.WantedZoom > 130 && Hud.Mouse.DistanceTo(ground) > 90)
+            {
+                var small = new Rect2(at.X - 14, at.Y - 26, 28, 26);
+                if (Hud.IsUnderPanel(small)) continue;
+                _boxes.Add(small);
+                Part(this, small, new Color(Dark, 0.62f), new Color(colour, 0.6f), 1.2f);
+                Icon(this, "vent", small.GetCenter(), 19, owner < 0 ? new Color(Ink, 0.55f) : colour);
+                continue;
+            }
             float low = Language.IsEnglish ? 0 : 5; // letters with more above and below their line
             float wide = Math.Max(Wide(name, Kit.Small, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
             var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, (changes || now.Contested[v] ? 52 : 44) + low);

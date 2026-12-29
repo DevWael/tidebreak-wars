@@ -145,9 +145,9 @@ void fragment() {
 			float left = 1.0 - smoothstep(floe.g * 0.62 + chip.g * 0.38 - 0.03, floe.g * 0.62 + chip.g * 0.38 + 0.03, loose * 0.80);
 			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.35, 0.60, field + 0.22 * (chip.g - 0.5));
 			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.30, 0.95, floe.b * 0.75 + dust * 0.55 - 0.12);
-			ice = mix(vec3(0.17, 0.37, 0.47), vec3(0.62, 0.71, 0.77), snow) * (0.90 + 0.16 * chip.b);
+			ice = mix(vec3(0.32, 0.45, 0.52), vec3(0.58, 0.66, 0.71), snow) * (0.90 + 0.16 * chip.b);
 			ice = mix(ice, vec3(0.86, 0.91, 0.94), smoothstep(gap + 0.05, gap + 0.01, away) * smoothstep(0.1, 0.3, loose)); // wet broken edges
-			ice *= mix(vec3(0.30, 0.42, 0.50), vec3(1.0), smoothstep(0.0, 0.022 + point, away)); // the cracks between floes that still hold
+			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), smoothstep(0.0, 0.022 + point, away)); // the cracks between floes that still hold
 			float marks = trail_at(on_map).r * inside;
 			ice *= 1.0 - 0.40 * marks;
 			foam *= 1.0 - smoothstep(0.1, 0.6, field) * mix(1.0, 0.5, loose);
