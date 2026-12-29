@@ -580,7 +580,6 @@ public partial class Main : Node
         pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
         pause.Restart += () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); };
         pause.Help += () => ShowHelp(false, ShowPause);
-        pause.Keys += () => ShowHelp(true, ShowPause);
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
         pause.Leave += LeaveMatch;

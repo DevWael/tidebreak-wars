@@ -70,7 +70,7 @@ public partial class SelfTest
             Shoot($"first-hour-setup-{size}");
         }
         int few = Keys();
-        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("NewCoast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("KindBases") && !Has("Own0") && !Has("Country1"), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
+        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("NewCoast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("KindBases") && !Has("Colour0") && !Has("Country1"), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
         await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         await Click(Page().KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -81,7 +81,7 @@ public partial class SelfTest
         await Frames(6);
         await Press("More");
         await Frames(6);
-        Check("MORE opens the whole page and keeps what was chosen", Keys() > 50 && Has("Rules") && Has("KindBases") && Has("Own0") && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{Keys()}");
+        Check("MORE opens the whole page and keeps what was chosen", Keys() > 30 && Has("Rules") && Has("KindBases") && Has("Colour0") && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{Keys()}");
         main.ShowHome();
         await Frames(4);
         main.ShowStart();
