@@ -9,7 +9,6 @@ public partial class Battle
     private IsleModel? _isle;
     private readonly List<MeshInstance3D> _isleMarks = [], _isleFalls = [];
     private readonly (float Way, double Until)[] _isleAims = new (float, double)[5];
-    private Vector3 _isleSight;                             // what its eyes look at
     private OmniLight3D? _isleGlow;
     private int _rockFell = -1, _isleBurst = -1;            // how many pieces of the rock have hit the sea, and the last burst of its end
     private float _isleTick = -1;

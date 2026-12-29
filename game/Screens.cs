@@ -34,6 +34,7 @@ public partial class Screens(Main main, string folder) : Node
         await Colours();
         await Allies();
         await SharedWaves();
+        await WalkingIsland();
         await Replay();
         await Army();
         await Fleet();

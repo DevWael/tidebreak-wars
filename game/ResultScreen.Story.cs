@@ -66,6 +66,7 @@ public sealed partial class ResultScreen
         bool won = now.Winner == Sides.Own;
         if (battle.Mission is { } mission) return won ? Menu.Facts(T(mission.Title), mission.IsSharp ? "" : MatchChoice.NameOf(battle.Match.MissionLevel), Look.Minutes(now.Tick)) : battle.WhyLost;
         if (now.Wave is { } wave) return ReasonOf(wave);
+        if (now.Isle is { } isle) return won ? T("The island lies in the sea") : P(isle.Gone, $"It walked over your bases. {isle.Gone} part destroyed", $"It walked over your bases. {isle.Gone} parts destroyed");
         if (now.Harbour is { } harbour && harbour.Held[now.Winner] >= Harbour.Goal) return ReasonOf(battle, won);
         string who = Sides.Many ? Sides.FullName(now.Winner) : T("The enemy");
         int points = battle.Match.PointsToWin, others = Sides.Count - 1;

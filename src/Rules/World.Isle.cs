@@ -4,7 +4,6 @@ namespace TidebreakWars.Rules;
 // walk: the island carries them. What it does is in Match.Isle.cs.
 public sealed partial class World
 {
-    private const int IsleShows = 240_000;          // mm: from so far one sees what its parts do, over every hill
     private const int MostOfPart = 35;              // percent of a part that one blow of a big weapon takes at most
 
     /// <summary>The walking island, or null in every other match.</summary>
@@ -25,14 +24,6 @@ public sealed partial class World
         // Two defenders are more than twice as strong as one, so the island takes more too.
         long tough = Isle!.Level.Tough * (long)(100 + 125 * (Isle.Defenders - 1)) / 100;
         return (int)Math.Min(int.MaxValue / 2, harm * 100 / Math.Max(1, tough));
-    }
-
-    /// <summary>Whether somebody sees what a part of the island does.</summary>
-    internal bool ShowsPart(int i, List<int> eyes)
-    {
-        if (IsShut(i)) return false;
-        foreach (int eye in eyes) if (DistanceBetween(i, eye) < (long)IsleShows * IsleShows) return true;
-        return false;
     }
 
     /// <summary>Puts a part where the island carries it.</summary>

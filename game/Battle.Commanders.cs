@@ -36,7 +36,7 @@ public partial class Battle
         var moment = new TalkMoment(_time - _heard, Speed, !off && Spoken == null && !_sounds.Voices.IsAnnouncing && _time - _narrated > AfterNarrator, !IsAlarmed);
         _heard = _time;
         if (Mission != null) { if (Now.Winner >= 0) EndWords(); return; } // there everybody says what stands in the mission
-        if (Match.Survival != null) return; // they talk of a base and of vents, and the waves have none. And there is news enough
+        if (Match.Survival != null || Now.Isle != null) return; // they talk of a base and of vents, and the waves have none. And there is news enough
         if (Now.Winner >= 0)
         {
             int before = Said.At.Count > 0 ? Now.Tick - Said.At[^1] : int.MaxValue;

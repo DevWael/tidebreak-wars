@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public sealed partial class IslePanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
-    private const float Top = 12, Wide_ = 330, Head = 46, Picture = 226, Metre = 0.86f;
+    private const float Top = 12, Wide_ = 372, Head = 46, Picture = 246, Metre = 1;
 
     /// <summary>Where it ends, or 0 when there is no island.</summary>
     public float Bottom => Battle.Now.Isle is null ? 0 : Top + Head + Picture;
@@ -60,15 +60,15 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
         {
             IslePart kind = IslePlan.Parts[n].Kind;
             Vector2 at = kind == IslePart.Leg ? Foot(n - IslePlan.FirstLeg) : At(IslePlan.Parts[n].Side / 1000f, IslePlan.Parts[n].Ahead / 1000f);
-            Part(now, isle, n, kind, at);
+            Part(isle, n, kind, at);
         }
         Turn(this, box);
     }
 
-    private void Part(Snapshot now, IsleView isle, int n, IslePart kind, Vector2 at)
+    private void Part(IsleView isle, int n, IslePart kind, Vector2 at)
     {
         bool heart = kind == IslePart.Heart, gone = isle.Lost[n] != 0 || heart && isle.FellAt != 0, safe = heart && isle.Act < 3;
-        float half = heart ? 20 : kind == IslePart.Leg ? 12.5f : 15;
+        float half = heart ? 20 : kind == IslePart.Leg ? 15 : 16.5f;
         if (gone)
         {
             DrawCircle(at, half * 0.72f, new Color(Dark, 0.75f), true, -1, true);
@@ -88,9 +88,8 @@ public sealed partial class IslePanel(Hud hud) : HudPart(hud)
         int slot = isle.Slots[n];
         Button(key, press =>
         {
-            if (slot < 0) return;
             if (press.ButtonIndex == MouseButton.Right) Battle.AttackPart(slot);
-            else Battle.LookAt(new Vector2(now.Place[slot].X, now.Place[slot].Z));
+            else Battle.LookAt(isle.SpotOf(n));
         }, new Tip(name, ""));
     }
 

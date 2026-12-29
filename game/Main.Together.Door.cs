@@ -62,6 +62,7 @@ public partial class Main
             return;
         }
         if (name.EndsWith("survival")) { MatchChoice.SetSurvival(true); MatchChoice.SetLevel(BotLevel.Hard); MatchChoice.SetMap("Storm Coast"); } // no text
+        if (name.EndsWith("isle")) MatchChoice.SetIsle(); // no text
         if (name.EndsWith("mission")) Campaign.Pretend(("nine1", BotLevel.Medium, 900), ("nine2", BotLevel.Medium, 900), ("nine3", BotLevel.Medium, 900), ("nine3two", BotLevel.Medium, 900)); // no text
         SampleTable table = SampleTable.Set(name.EndsWith("mission") ? "nine4two" : null); // no text
         AddChild(table);

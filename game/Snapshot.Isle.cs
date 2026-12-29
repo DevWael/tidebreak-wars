@@ -14,6 +14,14 @@ public sealed record IsleView(int Player, int Team, IsleState State, int Since, 
     /// <summary>The peak and the deck are never lower than this under the highest sea, or it would drown while it sleeps.</summary>
     public const float Deepest = -8.5f;
 
+    /// <summary>Where a part is, on the ground below it. It is known also while nobody can hit it.</summary>
+    public Vector2 SpotOf(int part)
+    {
+        (IslePart kind, _, int side, int ahead) = IslePlan.Parts[part];
+        if (kind == IslePart.Leg) return new Vector2(Feet[part - IslePlan.FirstLeg].To.X, Feet[part - IslePlan.FirstLeg].To.Z);
+        return Place + new Vector2(Face.Y, -Face.X) * (side / 1000f) + Face * (ahead / 1000f);
+    }
+
     public int Gone => Lost.Take(IslePlan.Heart).Count(l => l != 0);
 
     public static IsleView? Of(Match match)

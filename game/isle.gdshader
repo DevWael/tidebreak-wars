@@ -44,9 +44,6 @@ void vertex() {
 	under_cloud = cloud_shadow(MODEL_MATRIX[3].xz);
 }
 
-vec4 three(sampler2DArray map, float layer, vec3 p, vec3 w) {
-	return texture(map, vec3(p.zy, layer)) * w.x + texture(map, vec3(p.xz, layer)) * w.y + texture(map, vec3(p.xy, layer)) * w.z;
-}
 float lines(float v, float every, float wide) { return smoothstep(wide, wide * 0.4, abs(fract(v / every + 0.5) - 0.5) * every); }
 
 void fragment() {
@@ -58,15 +55,28 @@ void fragment() {
 	vec3 colour = vec3(0.4), light = vec3(0.0);
 	float rough = 0.9, metal = 0.0;
 	vec3 bump = vec3(0.5, 0.5, 1.0);
+	// Rock and deck look into the pictures of the ground here, once each and not in their branches: docs/speed.md.
+	vec4 near = vec4(0.5), wide = vec4(0.5), plan = vec4(0.0);
+	bool flat_top = n.y > 0.6;
+	float soft = 0.0;
+	if (what < 2) {
+		if (what == 1 && has_deck) {
+			plan = texture(deck_map, vec2((at.x + 116.0) / 232.0, (at.z + 76.0) / 152.0));
+			soft = smoothstep(0.0, 0.06, plan.g - max(plan.r, plan.b));
+		}
+		vec3 place = what == 0 ? vec3(wall / 9.0, 2.0) : vec3(at.xz / 6.5, soft > 0.5 ? 7.0 : 11.0);
+		near = texture(colour_layers, place);
+		bump = texture(detail_layers, place).rgb;
+		wide = texture(colour_layers, flat_top ? vec3(at.xz / 7.0, 7.0) : vec3(wall / 31.0 + 0.3, 2.0));
+	}
 	if (what == 0) {
-		vec4 stone = three(colour_layers, 2.0, at / 9.0, w), rocks = three(colour_layers, 2.0, at / 31.0 + 0.3, w);
+		vec4 stone = near, rocks = flat_top ? near : wide;
 		float layer = fract(at.y * 0.21 + 1.4 * lumps + 0.05 * sin(at.x * 0.11));
 		colour = mix(vec3(0.255, 0.215, 0.170), vec3(0.42, 0.375, 0.30), smoothstep(0.35, 0.75, layer)) * (0.35 + 0.75 * stone.r + 0.6 * rocks.r);
 		colour = mix(colour, vec3(0.20, 0.185, 0.165) * (0.5 + stone.r), smoothstep(0.62, 0.8, run) * (1.0 - w.y) * 0.6);
-		bump = three(detail_layers, 2.0, at / 9.0, w).rgb;
 		// Grass where it is flat, and moss that hangs over the edge.
 		float green = smoothstep(0.66, 0.84, n.y + 0.22 * (fine - 0.5) + 0.12 * (stone.r - 0.5)) * smoothstep(9.0, 15.0, at.y + 5.0 * lumps);
-		vec4 blades = texture(colour_layers, vec3(at.xz / 7.0, 7.0));
+		vec4 blades = wide;
 		vec3 lawn = mix(vec3(0.135, 0.175, 0.045), vec3(0.265, 0.250, 0.085), smoothstep(0.4, 0.75, lumps)) * (0.3 + 1.4 * blades.r);
 		colour = mix(colour, lawn, green);
 		rough = mix(0.86, 0.96, green);
@@ -76,11 +86,7 @@ void fragment() {
 		colour *= 1.0 - 0.6 * min(glow, 1.0) * cracks;
 	} else if (what == 1) {
 		if (has_deck) {
-			vec3 d = texture(deck_map, vec2((at.x + 116.0) / 232.0, (at.z + 76.0) / 152.0)).rgb;
-			float g = d.g - max(d.r, d.b), soft = smoothstep(0.0, 0.06, g);
-			float grain = mix(texture(colour_layers, vec3(at.xz / 6.0, 11.0)).r, texture(colour_layers, vec3(at.xz / 7.0, 7.0)).r, soft);
-			colour = d * (0.45 + 1.1 * grain);
-			bump = mix(texture(detail_layers, vec3(at.xz / 6.0, 11.0)).rgb, texture(detail_layers, vec3(at.xz / 7.0, 7.0)).rgb, soft);
+			colour = plan.rgb * (0.45 + 1.1 * near.r);
 		} else colour = vec3(0.27, 0.27, 0.265) * (0.6 + 0.7 * fine) * (1.0 - 0.4 * lines(at.z, 3.0, 0.1)) + vec3(0.5, 0.46, 0.33) * lines(at.x, 100.0, 0.35) * step(0.5, fract(at.z / 6.0)) * step(at.y, 1.0);
 	} else if (what == 2) {
 		float joint = max(lines(wall.x, 4.2, 0.10), lines(wall.y, 2.8, 0.10));
@@ -109,7 +115,7 @@ void fragment() {
 		light += mix(vec3(1.9, 1.05, 0.38), vec3(1.7, 1.35, 0.8), own) * lit * flat_ * 1.25;
 		rough = 0.25;
 	} else if (what == 12) {
-		float a = texture(paper_map, at.xz / 15.0 + vec2(TIME * 0.03, at.y * 0.05)).r, b = texture(paper_map, at.xy / 9.0 - vec2(0.02, 0.05) * TIME).r, crust_ = smoothstep(0.42, 0.62, 0.5 * a + 0.5 * b);
+		float a = fine, b = texture(paper_map, at.xy / 9.0 - vec2(0.02, 0.05) * TIME).r, crust_ = smoothstep(0.42, 0.62, 0.5 * a + 0.5 * b);
 		float heat = burns * glow * (1.0 - broken);
 		colour = vec3(0.05, 0.03, 0.025);
 		light += mix(vec3(1.3, 0.22, 0.02), vec3(4.6, 2.5, 0.8), crust_) * heat;
