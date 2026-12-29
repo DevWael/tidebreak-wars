@@ -39,9 +39,9 @@ public sealed partial class WaterMarks : Node3D
     {
         (_terrain, _effects) = (terrain, effects);
         terrain.Teach(_paint);
-        _paint.SetShaderParameter("waves", terrain.SeaPaint.GetShaderParameter("waves"));
-        _paint.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_paint, _fire]) paint.SetShaderParameter("lumps_map", Effects.LumpsMap);
+        _paint.Tell("waves", terrain.SeaPaint.GetShaderParameter(Telling.Name("waves")));
+        _paint.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_paint, _fire]) paint.Tell("lumps_map", Effects.LumpsMap);
         _flat = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 5, SubdivideDepth = 5, Material = _paint }, InstanceCount = Flat, VisibleInstanceCount = 0 };
         _flames = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = _fire }, InstanceCount = Flames, VisibleInstanceCount = 0 };
         foreach (MultiMesh all in (ReadOnlySpan<MultiMesh>)[_flat, _flames]) AddChild(new MultiMeshInstance3D { Multimesh = all, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(terrain.Land, new Vector3(-80, -20, -80), new Vector3(800, 120, 800)) });
@@ -101,12 +101,12 @@ public sealed partial class WaterMarks : Node3D
     {
         _level = level;
         _now = (_now + delta) % 3600;
-        _paint.SetShaderParameter("level", level);
-        _paint.SetShaderParameter("flow", _terrain.SeaPaint.GetShaderParameter("flow"));
-        _paint.SetShaderParameter("now", _now);
-        _paint.SetShaderParameter("to_sun", _terrain.Sun.GlobalBasis.Z);
-        _paint.SetShaderParameter("sky", new Color(_terrain.Land.Air.SkyTop).Lerp(new Color(_terrain.Land.Air.SkyHorizon), 0.4f));
-        _fire.SetShaderParameter("now", _now);
+        _paint.Tell("level", level);
+        _paint.Tell("flow", _terrain.SeaPaint.GetShaderParameter(Telling.Name("flow")));
+        _paint.Tell("now", _now);
+        _paint.Tell("to_sun", _terrain.Sun.GlobalBasis.Z);
+        _paint.Tell("sky", new Color(_terrain.Land.Air.SkyTop).Lerp(new Color(_terrain.Land.Air.SkyHorizon), 0.4f));
+        _fire.Tell("now", _now);
         foreach (List<Patch> all in (ReadOnlySpan<List<Patch>>)[_oils, _foams, _rings])
         {
             foreach (Patch patch in all) patch.Age += delta;

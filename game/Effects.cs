@@ -20,7 +20,7 @@ public partial class Effects : Node3D
     public static ShaderMaterial PuffPaint()
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://effect.gdshader"), RenderPriority = 3 };
-        paint.SetShaderParameter("lumps_map", LumpsMap);
+        paint.Tell("lumps_map", LumpsMap);
         return paint;
     }
 

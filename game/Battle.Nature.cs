@@ -38,7 +38,7 @@ public partial class Battle
         if (_rotors.Count == 0 && !_washed) return;
         _rotors.Sort((a, b) => a.Far.CompareTo(b.Far));
         Vector4 At(int n) => n < _rotors.Count ? _rotors[n].Rotor : Vector4.Zero;
-        RenderingServer.GlobalShaderParameterSet("rotors", new Projection(At(0), At(1), At(2), At(3)));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("rotors"), new Projection(At(0), At(1), At(2), At(3)));
         _washed = _rotors.Count > 0;
     }
 }

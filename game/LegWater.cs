@@ -23,8 +23,8 @@ public sealed partial class LegWater : Node3D
         for (int n = 0; n < 6; n++)
         {
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://leg_water.gdshader"), RenderPriority = 1 };
-            paint.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-            paint.SetShaderParameter("luck", n * 1.7f);
+            paint.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+            paint.Tell("luck", n * 1.7f);
             AddChild(_legs[n] = new MeshInstance3D { Mesh = flat, MaterialOverride = paint, Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(-Reach, -1, -Behind, 2 * Reach, 8, Reach + Behind) });
             _landed[n] = 99;
         }
@@ -57,8 +57,8 @@ public sealed partial class LegWater : Node3D
             Vector3 at = knee.Y > foot.Y + 1 ? foot.Lerp(knee, Mathf.Clamp((level - foot.Y) / (knee.Y - foot.Y), 0, 1)) : foot;
             leg.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(isle.Face.X, isle.Face.Y)), new Vector3(at.X, level + 0.2f, at.Z));
             var paint = (ShaderMaterial)leg.MaterialOverride;
-            paint.SetShaderParameter("go", _go[n]);
-            paint.SetShaderParameter("landed", _landed[n]);
+            paint.Tell("go", _go[n]);
+            paint.Tell("landed", _landed[n]);
         }
     }
 }

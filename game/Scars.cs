@@ -35,7 +35,7 @@ public sealed partial class Scars : Node3D
     {
         (_terrain, _effects) = (terrain, effects);
         terrain.Teach(_paint);
-        _paint.Tell("land_colour", terrain.GroundPaint.GetShaderParameter("land_colour"));
+        _paint.Tell("land_colour", terrain.GroundPaint.GetShaderParameter(Telling.Name("land_colour")));
         _paint.Tell("lumps_map", Effects.LumpsMap);
         _draw = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new PlaneMesh { Size = new Vector2(2, 2), SubdivideWidth = 13, SubdivideDepth = 13, Material = _paint }, InstanceCount = Craters + Burns, VisibleInstanceCount = 0 };
         AddChild(new MultiMeshInstance3D { Multimesh = _draw, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(terrain.Land, new Vector3(-50, -20, -50), new Vector3(740, 120, 740)) });

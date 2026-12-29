@@ -67,7 +67,7 @@ public sealed class Power
     }
 
     /// <summary>The power that a type of building gives, or null.</summary>
-    public static Power? Of(UnitType type) => All.FirstOrDefault(p => p.Id == type.Id);
+    public static Power? Of(UnitType type) { for (int p = 0; p < All.Count; p++) if (All[p].Id == type.Id) return All[p]; return null; }
 
     public bool IsAllowed(MassWeapons weapons) => weapons == MassWeapons.All || weapons == MassWeapons.National && !Nuclear;
 
