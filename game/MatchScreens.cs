@@ -186,7 +186,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Elsewhere, Again, Harder, Home, Change, Calendar, Notes, Film;
+    public event Action? Elsewhere, Again, Harder, Home, Change, Rivals, Calendar, Notes, Film;
     /// <summary>For pictures.</summary>
     internal void PressAgain() => Again?.Invoke();
 
@@ -198,7 +198,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6));
+        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6) { Rival = RivalTalk.After(battle, word.Player), Crowded = medals.Length > 0 });
         all.AddChild(new Headline(won, Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
@@ -218,15 +218,17 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
+        bool film = Film != null && Opened == null; // else it is on the page of the story
+        if (coast && film) Next(T("Film"), () => Film!(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
+        else if (RivalMatch.Of(battle.Match.Setup) != null) Next(T("Rivals"), () => Rivals?.Invoke(), 230, "person");
         else if (battle.Together == null && !first) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
         Next(battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), 310, battle.Together != null ? "person" : "again", !harder && !(first && won));
         if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         if (first && won) return; // the next match is what counts now
-        if (Film != null) Next(T("Film"), () => Film(), 190, "film");
+        if (film) Next(T("Film"), () => Film!(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 
         void AddTrouble()

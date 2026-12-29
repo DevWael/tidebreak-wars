@@ -1,12 +1,15 @@
 using Godot;
 using TidebreakWars.Commanders;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
 /// <summary>Who plays against whom and where, while the world is built, and how far it is.</summary>
-public sealed partial class LoadingScreen(MatchSetup setup) : Control
+/// <param name="begins">A new match: then a rival who has met the player says so.</param>
+public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false) : Control
 {
+    private readonly (int Player, Rivalry Rivalry, string Says)? _rival = begins ? RivalTalk.Speaker(setup) : null;
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
     private Label? _step;
 
@@ -84,6 +87,9 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         grid.AddThemeConstantOverride("h_separation", 16);
         grid.AddThemeConstantOverride("v_separation", 14);
         into.AddChild(grid);
+        // Of several enemies one speaks, above the cards of the teams.
+        if (_rival is { } rival && Sides.NationOf(rival.Player) is { } his && Commander.Of(his.Id) is { } speaks && CommanderFace.Portrait(his) != null)
+            AddChild(new CommanderPoster(his, speaks, Sides.Ink(Sides.ColourOf(rival.Player)), grid) { Name = "Poster", Rivalry = rival.Rivalry, Says = rival.Says }); // no text
         foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1))
         {
             VBoxContainer card = Menu.Panel(grid, 8, fills: true, sides: 18, above: 14);
@@ -119,7 +125,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         {
             // His picture stands on the corner of the card, as large as there is room.
             Control card = panel.GetParent<Control>();
-            card.AddChild(new CommanderPoster(nation, face, colour) { Name = "Poster" });
+            AddChild(new CommanderPoster(nation, face, colour, card) { Name = "Poster", Rivalry = _rival?.Rivalry, Says = _rival?.Says ?? "" });
         }
         else if (enemy && Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
         {
