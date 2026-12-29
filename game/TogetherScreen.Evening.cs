@@ -37,7 +37,7 @@ public sealed partial class TogetherScreen
     /// <summary>Who has played tonight and is not at the table now, with his cups.</summary>
     private void AddAway(VBoxContainer list)
     {
-        if (_session!.Evening is not { IsEmpty: false } evening) return;
+        if (_session!.Evening is not { IsEmpty: false } evening || _session.Persons.Count == 0) return; // back from a match nobody is counted yet
         (string, int)[] away = [.. evening.Friends.Where(f => _session.Persons.All(p => p.Key != f.Key)).Select(f => (f.Name, evening.CupsOf(f.Key)))];
         if (away.Length > 0) list.AddChild(new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
     }
