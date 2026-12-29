@@ -291,6 +291,9 @@ public partial class Graphics : Node
         return Video.LowerTo(look) == Video.Lowering.Settings && miss == Easing.Miss.Seen;
     }
 
+    /// <summary>What every change did before version 0.20, for the speed test: all programs of all 3D shaders are made again.</summary>
+    internal static void ShadowsOnceMore() { if (_soft is { } soft) RenderingServer.DirectionalSoftShadowFilterSetQuality(soft); }
+
     /// <summary>How often the graphics card had to get a new program. It works slower until that is ready.</summary>
     public static ulong Compiled() => RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsSurface) + RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsDraw)
         + RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsSpecialization) + RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsMesh);

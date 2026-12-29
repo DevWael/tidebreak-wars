@@ -45,6 +45,12 @@ public partial class Main : Node
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
+        // The speed test has begun the game again for its next part. After that it is a game like every other.
+        bool part = arguments is [var only] && only.StartsWith(SpeedTest.PartOption);
+        if (part) arguments = [];
+        part &= !_begun;
+        if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();
+        WindowPoints.Rests = part;
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
         Graphics.Adapts = Graphics.OwnsWindow = arguments.Length == 0;
@@ -55,6 +61,7 @@ public partial class Main : Node
         // Before Graphics writes the same thing down. A visit from the speed test has begun long ago.
         bool again = Graphics.OwnsWindow && !_begun && WindowPoints.BeginAgain(GetTree());
         _begun = true;
+        if (again) Graphics.OwnsWindow = false; // no full screen for a moment
         Graphics.Lowered += Tell;
         AddChild(new Graphics());
         _rate = Words(_layer, "", 18, new Color("f5b041"));
@@ -118,6 +125,7 @@ public partial class Main : Node
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
+        else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
     }
 
