@@ -1,6 +1,6 @@
 # 03: the crews by unit
 
-"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 252 lines. Average of the first blind mark: 8.2; 73 were written again after it.
+"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 252 lines. Average of the first blind mark: 8.2; 76 were written again after it.
 
 ## unit-tank
 
@@ -129,15 +129,15 @@ Woman, 42, firm, about 185 Hz. Repairs everything and trusts nobody with her too
 | `v_engineer_move1` | The player has shown a place on the ground: off they go. | carrying something heavy, a sigh hidden in the words | 3 | يادي الشنطة! | told to move with baggage, annoyance | 9 | الحِمل الثقيل علينا. |
 | `v_engineer_move2` | The player has shown a place on the ground: off they go. | carrying something heavy, a sigh hidden in the words | 4 | جاية، ماتلمسوش! | sent to repair, warns others, bossy | 9 | في الطريق. ببطء. |
 | `v_engineer_move3` | The player has shown a place on the ground: off they go. | carrying something heavy, a sigh hidden in the words | 4 | حاسب الشاكوش! | swinging hammer, warning glee | 9 | احذروا الأسلاك. |
-| `v_engineer_move4` | The player has shown a place on the ground: off they go. | carrying something heavy, a sigh hidden in the words | 2 | كل ده مسامير... وبرضه هينقص واحد. | building, screw always missing, weary humour | 9 | أبعدوا الرصاص عنا. |
+| `v_engineer_move4` | The player has shown a place on the ground: off they go. | carrying something heavy, a sigh hidden in the words | 2 | كل ده مسامير وبرضه هينقص واحد. | building, screw always missing, weary humour | changed | أبعدوا الرصاص عنا. |
 | `v_engineer_attack0` | The player has shown an enemy: they open fire. | the calm joy of taking somebody's building apart | 3 | نفكّها حتة حتة. | starts taking enemy apart, relish | 8 | سنغيّر الأقفال. |
 | `v_engineer_attack1` | The player has shown an enemy: they open fire. | the calm joy of taking somebody's building apart | 3 | شيل المسمار ده. | taking enemy or machine apart, focused | 8 | المالك الجديد وصل! |
 | `v_engineer_attack2` | The player has shown an enemy: they open fire. | the calm joy of taking somebody's building apart | 4 | مين ركّب ده؟ | sees bad assembly, disgust | 9 | سنتولى الأمر. ابتعدوا. |
-| `v_engineer_attack3` | The player has shown an enemy: they open fire. | the calm joy of taking somebody's building apart | 4 | الحيطة دي مايلة... أنا هعدلها خالص. | about to flatten a wall, wry glee | 10 | هذا أمره سهل. |
+| `v_engineer_attack3` | The player has shown an enemy: they open fire. | the calm joy of taking somebody's building apart | 4 | الحيطة دي مايلة أنا هعدلها خالص. | about to flatten a wall, wry glee | changed | هذا أمره سهل. |
 | `v_engineer_attack4` | The player has shown an enemy: they open fire. | the calm joy of taking somebody's building apart | 5 | الشاكوش بيسلّم! | hits with hammer, cheeky | 9 | ناولني المفتاح الكبير. |
 | `v_engineer_ability0` | The unit uses its special trick (a moment of full power). | sleeves up, exact, nobody talks to her now | 3 | ولا كلمة دلوقتي. | going silent, ambush, tense | 8 | العُدّة الخاصة، من فضلك! |
 | `v_engineer_ability1` | The unit uses its special trick (a moment of full power). | sleeves up, exact, nobody talks to her now | 1 | السلكة دي.. هنا. | connecting a wire, focused | 8 | هذا عمل لليدين معًا! |
-| `v_engineer_ability2` | The unit uses its special trick (a moment of full power). | sleeves up, exact, nobody talks to her now | 3 | لو اشتغلت، أنا. لو ماشتغلتش... إنتوا. | testing invention, cheeky | 10 | لا أحد يلمس شيئًا! |
+| `v_engineer_ability2` | The unit uses its special trick (a moment of full power). | sleeves up, exact, nobody talks to her now | 3 | لو اشتغلت أنا ولو ماشتغلتش إنتوا. | testing invention, cheeky | changed | لا أحد يلمس شيئًا! |
 | `v_engineer_retreat0` | The player calls them back out of danger; they turn round. | packing in a hurry, scolding, worried about the tools and not about herself | 4 | المفك! فين المفك؟ | called to work, screwdriver missing, panic | 9 | اجمعوا كل شيء! هيا! |
 | `v_engineer_retreat1` | The player calls them back out of danger; they turn round. | packing in a hurry, scolding, worried about the tools and not about herself | 3 | العدّة الأول! | rushing off, tools go first, bossy | changed | رواتبنا لا تكفي لهذا! |
 | `v_engineer_retreat2` | The player calls them back out of danger; they turn round. | packing in a hurry, scolding, worried about the tools and not about herself | 4 | سيبوني أنا... بس هاتوا الشنيور! | takes task, demands drill, zeal | 9 | أنقذوا العُدّة! |

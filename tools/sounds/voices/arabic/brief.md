@@ -131,7 +131,7 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 ### Kinds of lines
 
 - **Answers to a click** are two to four words, one second long. They are heard hundreds of times: fresh, quick, and in one second one knows who it is.
-- **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. At "..." stop for a quarter of a second, then let the last part fall: lower, drier, a little faster. Never laugh about your own joke.
+- **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. At "..." stop for a quarter of a second, then let the last part fall: lower, drier, a little faster. Never laugh about your own joke. **Where a long funny line has no "...", do the opposite:** one breath, no pause, quite serious, and the joke passes by as if it were nothing.
 - **Warnings** are over in two to three seconds. They begin at full speed with the first sound. The first word is a hand on your arm. The number (**عشر ثواني**) and the place (**العالي**, **الغويط**) are the clearest words.
 - **News that comes often** (building ready, sold, cancelled) is light and quick, thrown over the shoulder, with the temper of the person.
 - **Losses** are one breath long. Quieter, a little lower, then back to work. No funeral.

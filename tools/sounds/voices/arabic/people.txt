@@ -12,7 +12,7 @@ unit-tank | Man, 45, deep, rough, grumbling, about 90 Hz. Drives a tank like an 
 unit-hover | Woman, 22, bright and extremely fast, about 255 Hz. Three coffees too many. Laughs while she talks, runs out of breath, never finishes slowly.
 unit-ship | Man, 58, fine and dry, about 115 Hz. Captain, a gentleman of old Alexandria. Excuses himself before every shot. Slow, with beautiful stops, one corner of the mouth up.
 unit-infantry | Man, 32, strong, hoarse, about 125 Hz. Sergeant who walks everywhere with his men. Warm and loud, breath of somebody who marches, hands that clap.
-unit-engineer | Woman, 42, firm, about 185 Hz. Repairs everything and trusts nobody with her tools. Sighs, clicks her tongue, talks to screws. Tough outside, gold inside.
+unit-engineer | Woman, 42, firm, about 185 Hz. Repairs everything and trusts nobody with her tools. Sighs, clicks her tongue, talks to screws. Tough outside, gold inside. Her long lines come in one breath, no pause, dead serious; she does not know that it is funny.
 unit-pilot | Man, 36, cool and smooth, about 120 Hz. Leans back at twice the speed of sound. A half smile in every line; in the attack the smile goes and the voice gets thin and quick.
 unit-drone | Woman, 27, quiet and deadpan, about 190 Hz. Flies from a chair, bored by miracles. Her humour is that nothing excites her. Deadpan is not flat: she plays with length, with stops, with one raised word.
 unit-sub | Man, 50, whispers nearly always, about 105 Hz. Submarine captain who hates noise. Very close, secretive, amused. One hears the smile and the held breath.
@@ -22,7 +22,7 @@ unit-redboat | Man, 48, dark and soft, about 95 Hz. Night sailor, polite, a litt
 unit-redpilot | Woman, 33, proud and clear, about 215 Hz. The best, and she knows it. Chin up, quick, enjoys her own words.
 unit-usa | Woman, 34, relaxed and loud, about 195 Hz. Always eating, always in a good mood. Big vowels, a mouth that is half full now and then.
 unit-france | Woman, 30, light and ironic, about 210 Hz. Does everything perfectly and pretends it is no effort. Lets the ends of sentences drop like a glove.
-unit-germany | Man, 38, clear and dry, about 115 Hz. Measures everything. Very quick, very precise, and overjoyed for half a second when a number is right.
+unit-germany | Man, 38, clear and dry, about 115 Hz. Measures everything. Very quick, very precise, and overjoyed for half a second when a number is right. His long lines come in one breath, no pause, dead serious; he does not know that it is funny.
 unit-pakistan | Man, 29, lively, about 140 Hz. Mad about football, comments his own life like a match. Breathless, polite, happy.
 unit-ukraine | Man, 26, fast and cheerful, about 155 Hz. Drives something he repaired with wire. Talks over the noise, always already gone.
 unit-russia | Man, 44, cold and dark, about 105 Hz. Three words are a speech. Long stops, no smile, and exactly therefore funny.
