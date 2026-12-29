@@ -30,7 +30,7 @@ public sealed partial class TogetherScreen
         Control root = null!;
         (root, VBoxContainer body) = Menu.Window(this, T("Last matches"), 1180, () => root.QueueFree());
         root.Name = "CupsWindow"; // no text
-        root.AddChild(new OnEsc(() => root.QueueFree()));
+        root.AddChild(new LanguageWindow.OnEsc(() => root.QueueFree()));
         body.AddChild(new EveningStrip(evening, _session.Persons.FirstOrDefault(p => p.Player == _session.Chair)?.Key ?? 0) { CustomMinimumSize = new Vector2(0, 200), SizeFlagsHorizontal = SizeFlags.ExpandFill });
     }
 
