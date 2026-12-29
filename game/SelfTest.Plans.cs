@@ -176,6 +176,53 @@ public partial class SelfTest
         Shoot("plans-wave");
     }
 
+    /// <summary>A part of --only=pad: the plan with a controller.</summary>
+    private async Task CheckPadPlan()
+    {
+        Battle battle = main.StartMatch((MatchSetup.Teams(Seed, "Great Delta", "2v2", BotLevel.Easy, true) with { MapKnown = true, Sea = SeaSpeed.LowWater }).With("germany", "usa", "russia", "china"));
+        HideWorld(battle);
+        await Frames(6);
+        Match match = battle.Match;
+        Vector2 a = new(560, 380), b = new(860, 520);
+        Vector2[] Around(Vector2 middle, float reach) => [.. Enumerable.Range(1, 12).Select(n => middle + Vector2.FromAngle(n * Mathf.Tau / 12) * reach)];
+        async Task Chalk() { Check("the wheel has the chalk", await PadWheelTo(false, T("Draw a plan")) && battle.Draws, $"{battle.Draws}"); }
+        async Task Line(Vector2 from, params Vector2[] places)
+        {
+            await PadTo(from);
+            PadButton(JoyButton.A, true);
+            await Frames(3);
+            foreach (Vector2 place in places) await PadTo(place);
+            PadButton(JoyButton.A, false);
+            await Frames(3);
+        }
+
+        await Chalk();
+        await Line(a, b);
+        Check("after a line there is time for a second stroke", battle.Draws && match.Plans.Count == 0);
+        await Until(() => match.Plans.Count == 1, 300);
+        Vector3 tip = battle.GroundUnder(b)!.Value;
+        Check("with the stick and the first button an arrow is drawn, and the chalk is put away", match.Plans is [{ Kind: PlanKind.Go } go] && !battle.Draws && match.World.Map.Between(go.Middle, battle.CellUnder(new Vector2(tip.X, tip.Z))) < 20_000L * 20_000, $"{string.Join(", ", match.Plans.Select(p => p.Kind))}, {battle.Draws}");
+        await Chalk();
+        await Line(a + new Vector2(110, 0), Around(a, 110));
+        await Until(() => match.Plans.Count == 2, 300);
+        Check("a ring too", match.Plans is [_, { Kind: PlanKind.Hold }], string.Join(", ", match.Plans.Select(p => p.Kind)));
+        await Chalk();
+        await Line(b + new Vector2(-70, -70), b + new Vector2(70, 70));
+        await Line(b + new Vector2(70, -70), b + new Vector2(-70, 70));
+        await Until(() => match.Plans.Count == 3, 300);
+        Check("and a cross in two strokes", match.Plans is [_, _, { Kind: PlanKind.Avoid }], string.Join(", ", match.Plans.Select(p => p.Kind)));
+        await PadShoot("pad-plan");
+        await Chalk();
+        await PadTap(JoyButton.B, 4);
+        Check("B puts the chalk away", !battle.Draws && match.Plans.Any(p => p.Kind == PlanKind.Avoid)); // the arrow has done its work by now: the own units stand at its tip
+        await Chalk();
+        await PadTo(b);
+        await PadTap(JoyButton.X, 4);
+        await Until(() => match.Plans.All(p => p.Kind != PlanKind.Avoid), 120);
+        Check("X takes back what is under the pointer and nothing else", match.Plans.Any(p => p.Kind == PlanKind.Hold) && match.Plans.All(p => p.Kind != PlanKind.Avoid), string.Join(", ", match.Plans.Select(p => p.Kind)));
+        await PadTap(JoyButton.B, 4);
+    }
+
     private async Task CheckPlansTogether()
     {
         (Session host, Mate friend) = await SitWithFriend("Lena", "france");

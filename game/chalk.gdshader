@@ -37,7 +37,7 @@ void vertex() {
 			at.x = CUSTOM0.z * wide * 6.0;
 			whole = wide * 6.0;
 		}
-		float room = beat > 0.0 ? 5.0 : 1.35;
+		float room = beat > 0.0 ? 5.0 : 1.75;
 		place.xz += NORMAL.xz * UV.y * wide * room;
 		at.y *= room;
 	}
@@ -78,9 +78,9 @@ void fragment() {
 		float rail = smoothstep(0.52, 0.68, grain + 0.45 * (smoothstep(0.38, 0.62, off) - smoothstep(0.78, 1.0, off)) - 0.12);
 		rail *= smoothstep(0.30, 0.55, off) * smoothstep(1.05, 0.85, off);
 		cover = mix(max(rail * 0.9, body * 0.16), body, mix(1.0, full, waits));
-		cover *= step(abs(at.y), 1.35);
+		cover *= step(abs(at.y), 1.75);
 		// Powder beside the stroke, and a dark rim: so light chalk stands out on light sand.
-		dust = smoothstep(1.30, 0.70, off) * mix(0.30, 0.42, full) * step(abs(at.y), 1.35);
+		dust = smoothstep(1.62, 0.92, off) * mix(0.42, 0.62, full) * step(abs(at.y), 1.75);
 	}
 	float drawn = smoothstep(grown + 0.002, grown - 0.004, kind > 0.5 && kind < 1.5 ? 0.995 : at.x / whole);
 	vec3 chalk = mix(colour, vec3(1.0), 0.04 + 0.26 * fine * fine) * (0.78 + 0.40 * grit);

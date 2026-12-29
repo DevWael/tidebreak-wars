@@ -181,7 +181,7 @@ public sealed partial class Minimap
 /// <summary>A drawing of the plan on a picture of the map: on the small map of the battle, and before the match on that of the coast.</summary>
 internal static class ChalkMap
 {
-    public static void Paint(CanvasItem on, Vector2[] line, PlanKind? kind, Color colour, float grown, float fill, float wide = 2.6f, float rim = 0.72f, float hollow = 0.42f)
+    public static void Paint(CanvasItem on, Vector2[] line, PlanKind? kind, Color colour, float grown, float fill, float wide = 2.6f, float rim = 0.72f, float hollow = 0.42f, float edge = 3)
     {
         Color chalk = colour.Lerp(Colors.White, 0.22f) with { A = colour.A }, dark = new(Dark, rim * colour.A);
         if (kind == PlanKind.Avoid) { Stroke([line[0], line[1]]); Stroke([line[2], line[3]]); return; }
@@ -189,8 +189,8 @@ internal static class ChalkMap
         Vector2[] seen = Part(line, grown);
         if (seen.Length < 2) return;
         Vector2[][] head = kind == PlanKind.Go && grown > 0.98f ? [Side(0.62f), Side(-0.62f)] : [];
-        on.DrawPolyline(seen, dark, wide + 3, true);
-        foreach (Vector2[] side in head) on.DrawPolyline(side, dark, wide + 3, true);
+        on.DrawPolyline(seen, dark, wide + edge, true);
+        foreach (Vector2[] side in head) on.DrawPolyline(side, dark, wide + edge, true);
         if (fill < 1)
         {
             // Hollow, and what is full grows from its foot.
@@ -200,7 +200,7 @@ internal static class ChalkMap
         else on.DrawPolyline(seen, chalk, wide, true);
         foreach (Vector2[] side in head) on.DrawPolyline(side, chalk with { A = colour.A }, wide, true);
 
-        void Stroke(Vector2[] one) { on.DrawPolyline(one, dark, wide + 3.4f, true); on.DrawPolyline(one, chalk, wide + 0.4f, true); }
+        void Stroke(Vector2[] one) { on.DrawPolyline(one, dark, wide + edge + 0.4f, true); on.DrawPolyline(one, chalk, wide + 0.4f, true); }
 
         Vector2[] Side(float turn)
         {
