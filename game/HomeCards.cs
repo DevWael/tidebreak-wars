@@ -119,17 +119,17 @@ public sealed partial class CoastCard(War? war) : HomeCard(T("CONQUEST"), war is
 }
 
 /// <summary>The rivals: three of the ten, and in the middle the one who waits for the player.</summary>
-public sealed partial class RivalsDoor(IReadOnlyList<Rivalry> all) : HomeCard(T("Rivals"), Angry(all) is { } who ? RivalsScreen.RevengeOf(who) : "", GD.Load<Texture2D>("res://assets/menu/defeat.webp"))
+public sealed partial class RivalsDoor(IReadOnlyList<Rivalry> all) : HomeCard(T("Rivals"), Angry(all) is { } who ? RivalsScreen.RevengeOf(who) : MatchChoice.NameOf(MatchChoice.RivalLevel), GD.Load<Texture2D>("res://assets/menu/defeat.webp"))
 {
     private static Rivalry? Angry(IReadOnlyList<Rivalry> all) => RivalsScreen.MostAngry(all);
 
     protected override void Paint(float near)
     {
         Rivalry? angry = Angry(all);
-        string[] others = [.. all.Where(r => r != angry).OrderByDescending(r => r.Last?.Match.Ended ?? default).Take(3).Select(r => r.Country)];
+        string[] others = [.. all.Where(r => r != angry && r.Country != Campaign.Next.Briefing[0].Who).OrderByDescending(r => r.Last?.Match.Ended ?? default).Take(3).Select(r => r.Country)];
         string first = angry?.Country ?? others[0];
         float high = Size.Y - 88, wide = high * 0.8f;
-        // The two at the sides stand behind him.
+        // Whoever gives the next mission is on the card beside it. The two at the sides stand behind him.
         for (int n = 0; n < 2; n++) Face(others[n + (angry == null ? 1 : 0)], new Rect2(Size.X / 2 + (n == 0 ? -1.38f : 0.5f) * wide, 32, wide * 0.88f, high * 0.88f), 0.75f, FaceMood.Calm);
         var middle = new Rect2((Size.X - wide) / 2, 12, wide, high);
         DrawRect(middle.Grow(4), Menu.Dark);
@@ -151,10 +151,7 @@ public sealed partial class DayCard(Daily day, DayResult? result) : HomeCard(T("
     protected override void Paint(float near)
     {
         PlayerSetup[] players = [.. day.Setup.Players.GroupBy(p => p.Side).Select(s => s.First())];
-        // Two stand beside the name and above the line below it. More of them stand above it, or they would cover it.
-        bool two = players.Length <= 2;
-        for (int n = 0; n < players.Length; n++)
-            SetupScreen.DrawFlag(this, Nation.Find(players[n].Country)!.Flag, two ? new Rect2(Size.X - 20 - 62 * (players.Length - n) + 8, Size.Y - 78, 54, 36) : new Rect2(20 + 56 * n, 18, 48, 32));
+        for (int n = 0; n < players.Length; n++) SetupScreen.DrawFlag(this, Nation.Find(players[n].Country)!.Flag, new Rect2(18 + 56 * n, 18, 48, 32));
         if (result == null) return;
         // Played today: a tick with the time, or that it is still to be won.
         string says = result is { Won: true, Seconds: { } seconds } ? Records.Time(seconds) : "";
