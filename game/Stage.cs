@@ -90,6 +90,16 @@ public partial class Stage(Main main, string folder) : Node
             }
         // --parcel=X,Z,HEIGHT,TURN: a crate from the missions, for example on the back of somebody.
         if (Option("parcel", "").Split(',') is { Length: 4 } crate) { var parcel = new ParcelModel(); battle.AddChild(parcel); parcel.Show(new Transform3D(new Basis(Vector3.Up, crate[3].ToFloat()), Snapshot.OnGround(world.Map, world.Map.CellAt((int)(crate[0].ToFloat() * 1000), (int)(crate[1].ToFloat() * 1000))) + Vector3.Up * crate[2].ToFloat()), false, 0); }
+        // --props=MODEL,X,Z,TURN[,SIZE[,HEIGHT]];...: things of the scenery. --tables=X,Z,PLAYER;...: a table of Station Twelve, as if somebody had just put it up. --door: the door in the rock stands open.
+        foreach (string[] at in Option("props", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(',')))
+            battle.AddChild(new MeshInstance3D { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{at[0]}.glb")[1], MaterialOverride = Scenery.Paint(at[0]), Position = Snapshot.OnGround(world.Map, world.Map.CellAt((int)(at[1].ToFloat() * 1000), (int)(at[2].ToFloat() * 1000))) + Vector3.Up * (at.Length > 5 ? at[5].ToFloat() : 0), Rotation = new Vector3(0, at[3].ToFloat(), 0), Scale = Vector3.One * (at.Length > 4 ? at[4].ToFloat() : 1) });
+        foreach (string[] at in Option("tables", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(',')))
+        {
+            var table = new ChairModel(Snapshot.OnGround(world.Map, world.Map.CellAt((int)(at[0].ToFloat() * 1000), (int)(at[1].ToFloat() * 1000))), at[0].ToInt());
+            battle.AddChild(table);
+            for (int n = 0; n < 30; n++) table.Show(Sides.ColourOf(at[2].ToInt()), null, 0, 0.1f);
+        }
+        if (OS.GetCmdlineUserArgs().Contains("--door")) battle.OpenDoor();
         // --fallen=X,Z;X,Z: houses that have been shot down.
         foreach (string[] at in Option("fallen", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Split(',')))
             if (world.Map.HouseAt(world.Map.CellAt((int)(at[0].ToFloat() * 1000), (int)(at[1].ToFloat() * 1000))) is >= 0 and var house) world.HurtHouse(house, int.MaxValue);

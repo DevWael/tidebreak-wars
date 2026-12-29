@@ -1,7 +1,7 @@
 using TidebreakWars.Rules;
 
 
-/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [friend=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. two: all missions for two. friend: how much of his army the second person uses, as skill for the first. trace: where everybody is, every ten seconds.</summary>
+/// <summary>Plays missions with the pilot of the tests and tells what happens: missions [id] [level] [skill=50] [friend=50] [story] [trace] [file=PLAN.json]. file: a plan that is not built in yet. luck=N: with that file, other dice. two: all missions for two. friend: how much of his army the second person uses, as skill for the first. trace: where everybody is, every ten seconds.</summary>
 internal static class Missions
 {
     public static void Run(string[] words)
@@ -10,8 +10,17 @@ internal static class Missions
         int friend = words.FirstOrDefault(w => w.StartsWith("friend="))?[7..] is { } part ? int.Parse(part) : skill;
         BotLevel[] levels = words.Select(w => Enum.TryParse(w, true, out BotLevel level) && !int.TryParse(w, out _) ? level : (BotLevel?)null).OfType<BotLevel>().ToArray() is { Length: > 0 } some ? some : Enum.GetValues<BotLevel>();
         string[] files = [.. words.Where(w => w.StartsWith("file=")).Select(w => w[5..])];
-        foreach (MissionPlan plan in files.Length > 0 ? files.Select(Trial) : words.Contains("two") ? MissionPlan.Two : MissionPlan.All.Concat(MissionPlan.Two.Where(m => words.Contains(m.Id))).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
+        foreach (MissionPlan plan in files.Length > 0 ? files.Select(f => Trial(f) is var trial && words.FirstOrDefault(w => w.StartsWith("luck="))?[5..] is { } luck ? Lucky(trial, int.Parse(luck)) : trial) : words.Contains("two") ? MissionPlan.Two : MissionPlan.All.Concat(MissionPlan.Two.Where(m => words.Contains(m.Id))).Where(m => words.Contains(m.Id) || !words.Any(w => MissionPlan.Find(w) != null)))
             foreach (BotLevel level in levels) Play(plan, level, skill, friend, words.Contains("story"), words.Contains("trace"));
+    }
+
+    // luck=N: other dice than the file wants. Pilots of 96 to 99% often lead the same army, and then six of them are one.
+    private static MissionPlan Lucky(MissionPlan plan, int luck)
+    {
+        MissionPlan.Extra.Remove(plan);
+        plan = plan with { Seed = plan.Seed + 1000 * luck };
+        MissionPlan.Extra.Add(plan);
+        return plan;
     }
 
     // The match looks for its plan by the id, so this one gets an id of its own.

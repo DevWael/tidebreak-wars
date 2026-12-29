@@ -77,14 +77,23 @@ public partial class Battle
 
     private void DrawDoor(int n, bool open, Vector3 foot, float delta)
     {
+        DoorModel door = DoorAt(n, foot);
+        door.Show(open, _clock, delta);
+        if (open && _night is { } night) night.Glow(door.Position + new Vector3(0, 0, 9), 26, new Color(1f, 0.72f, 0.36f) * 0.9f);
+    }
+
+    /// <summary>Development only: the door stands open, for the pictures of the menu.</summary>
+    internal void OpenDoor() => DoorAt(-1, Vector3.Zero).Show(true, 0, 60);
+
+    private DoorModel DoorAt(int n, Vector3 foot)
+    {
         if (!_doors.TryGetValue(n, out DoorModel? door))
         {
             Landscape.Thing? gate = _terrain.Land.Things.Where(t => t.Name == "sunk-door").Cast<Landscape.Thing?>().FirstOrDefault();
             (Vector3 at, float turn) = gate is { } g ? (new Vector3(g.X, _terrain.Land.HeightAt(g.X, g.Z), g.Z), g.Turn) : (foot, 0);
             AddChild(_doors[n] = door = new DoorModel { Position = at, Rotation = new Vector3(0, turn, 0) });
         }
-        door.Show(open, _clock, delta);
-        if (open && _night is { } night) night.Glow(door.Position + new Vector3(0, 0, 9), 26, new Color(1f, 0.72f, 0.36f) * 0.9f);
+        return door;
     }
 
     /// <summary>In this village everybody sleeps, and only the windows burn that somebody has woken up.</summary>
