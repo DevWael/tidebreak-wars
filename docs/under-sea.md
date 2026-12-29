@@ -36,6 +36,9 @@ Coral Isles first, from the floor to the surface, then the others.
 - **Below one sees nothing that one may not know.** What nobody has seen yet lies in black water, and only units that the picture knows are drawn. Fish flee only from ships that the player sees.
 - **The scene is in the armoury**, not on the first screen: there a friend has just chosen a submarine himself. It comes once for each kind of submarine in a visit. A click or a pull ends it, and the key with the boat under the waves leads up and down.
 - **The water of the armoury is bluer** than its coast would have it: it is a stage.
+- **An explosion is a pulse and then a torn cloud.** The pulse has no colour. It only bends the picture, for a third of a second (`pulse.gdshader`). The cloud rises, sand runs away over the floor, and weed within some 25 m is pressed aside and swings back (`blast` in `seabed.gdshader`).
+- **A broken ship has frames inside** and ragged edges where it is torn (`broken_ribs` in `Breakage.cs`), on land and in the water. Only ships have it, everything else breaks as before.
+- **The stage of the armoury is planted twice** below the depth that one sees from above: weed, reefs and a lost ship.
 
 ## How it works
 
@@ -72,6 +75,8 @@ Measured on December 29, 2026 without a graphics card, on four processors.
 - **Calls and memory of a whole battle were not compared** with it and without it: the drawn measurement did not end in 5 to 6 minutes on this computer.
 - **The shot from below in a film** passes the test of the films, but nobody has looked at one.
 - **With the simple way of drawing (Compatibility)** the camera stays above the water. The depth of the picture is another one there.
+- The floor of the armoury is a gentle one with weed and reefs beside the hit, not a steep edge: its heights belong to the armoury and were not changed.
+- The pulse bends only what is solid. Bubbles and clouds that are already there stay as they are.
 - No crabs and no new birds at Ebb. The gulls that were there already come as before.
 - Estuary, Storm Coast and the small maps have the floor of their climate, but were not looked at one by one.
 - Tanks drive through a wreck on the flats, because no rule knows of it.
