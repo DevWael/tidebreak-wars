@@ -142,6 +142,9 @@ internal sealed partial class Referee
         Take(n, chair);
     }
 
+    /// <summary>The team of a chair on this coast. A closed one can have a number that the coast does not have, and nobody could begin a match with it.</summary>
+    private int TeamFor(int chair) => Table.Waves != null || Table.Story != null ? 0 : Table.Chairs[chair].Team is >= 0 and var team && team < MapFile.PlacesOf(Table.Frame.Map) ? team : chair % MapFile.PlacesOf(Table.Frame.Map);
+
     // Nobody gets a place or a colour that a person has. A computer gives way.
     private void Take(int n, Chair chair)
     {
@@ -150,7 +153,7 @@ internal sealed partial class Referee
         int teams = MapFile.PlacesOf(Table.Frame.Map);
         if (Table.War is { } war) chair = Dress(war, chair, old);
         if (Table.Waves != null) chair = chair with { Team = 0 };
-        if ((uint)chair.Team >= (uint)teams) chair = chair with { Team = old.Team };
+        if ((uint)chair.Team >= (uint)teams) chair = chair with { Team = TeamFor(n) };
         if (chair.Start >= teams || teams == 2) chair = chair with { Start = -1 };
         for (int other = 0; other < chairs.Length; other++)
         {
@@ -224,6 +227,7 @@ internal sealed partial class Referee
     {
         Draw(member, Setup!.Map);
         TellWar(member);
+        TellEvening(member); // whoever comes back with a new program may be the next host
         member.Pipe?.Send(new Parcel(Word.Begin).Yes(state).Num(member.Player).Put(Setup!).Put(Persons()).Num(_percent).Num(_paused).Num(HostPlayer));
         _peersChanged = _folkChanged = true;
     }
@@ -455,7 +459,8 @@ internal sealed partial class Referee
                 case Presence.Here or Presence.Slow:
                     if (silent > _settings.Hiccup) { (member.Presence, member.AwaySince, _folkChanged) = (Presence.Away, now, true); goto case Presence.Away; }
                     // How long ago the turn was given out that he plays now, in milliseconds. A little of it is only the way.
-                    double behind = member.Did >= _next - 1 ? 0 : // the last one alone holds nobody up, else each would wait for the other
+                    // When the match is over nobody plays turns any more, and nobody is stuck: who sits at the result still can be the next host.
+                    double behind = Over || member.Did >= _next - 1 ? 0 : // the last one alone holds nobody up, else each would wait for the other
                         now - _issuedAt[Math.Max(0, member.Did - _firstTurn)] - member.Pipe!.Trip - 500;
                     // So the speed is found that his computer can do, and he sees the match as it is and not as it was long ago.
                     double passed = Math.Min(now - _last, 500) / 1000.0;

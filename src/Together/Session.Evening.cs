@@ -58,7 +58,7 @@ public sealed partial class Session
         {
             if (Evening == null || _counted || Setup == null || match.Setup.Seed != Setup.Seed || Evening.Of(match, Persons) is not { } played) return false;
             _counted = true;
-            if (Table?.Tourney is { Champion: < 0 } tourney)
+            if ((_runs ?? Table?.Tourney) is { Champion: < 0 } tourney)
             {
                 // The matches of a tournament give no cups of their own.
                 if (FinishDuel(tourney, match) is not { } whole) return true;
@@ -88,7 +88,13 @@ public sealed partial class Session
     /// <summary>The host gives everybody a team and a start place.</summary>
     public void Arrange(IReadOnlyList<(int Team, int Start)> places) { lock (_door) if (Stage == Stage.Table) _referee?.Arrange(places); }
 
-    private void HearEvening(ref Unpacking from) => Evening = Post.ReadEvening(ref from).WithPeaksOf(Evening);
+    private void HearEvening(ref Unpacking from)
+    {
+        Evening = Post.ReadEvening(ref from).WithPeaksOf(Evening);
+        _runs = from.Yes() ? Post.ReadTourney(ref from) : null;
+    }
+
+    private Tourney? _runs;                                         // the tournament of the match into whose middle I have come: I have not seen it at the table
 
     // ---- When the host goes from the table ----
 
