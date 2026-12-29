@@ -158,7 +158,7 @@ public partial class SelfTest
             await Frames(6);
             Find<SettingsScreen>(main).Last().OpenKeys(Act.Signs);
             await Frames(5);
-            Check($"the key can be changed in the settings, and its name fits, size {size}", Fits() && Inside() && Keys.Find(Key.Quoteleft) == Act.Signs);
+            Check($"the key can be changed in the settings, and its name fits, size {size}", Fits() && Inside() && Keys.Find(new Combo(Key.Quoteleft, Shift: true)) == Act.Signs);
             Shoot($"signs-settings-{size}");
         }
         (Session host, Mate friend) = await SitWithFriend("Lena", "france");
@@ -192,21 +192,21 @@ public partial class SelfTest
         await Wait();
 
         await Point(middle);
-        Hold(Key.Quoteleft, true);
+        Hold(Key.Shift, true); Hold(Key.Quoteleft, true, shift: true);
         await Frames(10);
         Check("held it opens a wheel", wheel.Wheel != null);
         await Point(middle + new Vector2(80, 0));
         await Frames(3);
         Shoot("signs-wheel");
-        Hold(Key.Quoteleft, false);
+        Hold(Key.Quoteleft, false, shift: true); Hold(Key.Shift, false);
         Check("and letting go gives what the mouse points at", await Hears(SignKind.Attack) && wheel.Wheel == null);
         await Frames(10);
         Check("it is on the ground and on the small map", marks.Shown == 1 && map.SignsShown == 1, $"{marks.Shown}, {map.SignsShown}");
         await Wait();
         await Point(middle);
-        Hold(Key.Quoteleft, true);
+        Hold(Key.Shift, true); Hold(Key.Quoteleft, true, shift: true);
         await Frames(10);
-        Hold(Key.Quoteleft, false);
+        Hold(Key.Quoteleft, false, shift: true); Hold(Key.Shift, false);
         await Frames(3);
         Check("in the middle it gives nothing", !await Hears(SignKind.Look));
         await Point(map.MapBox.GetCenter());
@@ -220,11 +220,11 @@ public partial class SelfTest
         Check("the sign of a friend comes in his colour", await SoonIs(() => battle.FriendSigns.Any(s => s.Sign is { Player: 1, Kind: SignKind.Help })));
         await Wait();
         await Point(middle);
-        Hold(Key.Quoteleft, true);
+        Hold(Key.Shift, true); Hold(Key.Quoteleft, true, shift: true);
         await Frames(10);
         await Point(middle + new Vector2(0, 90));
         await Frames(2);
-        Hold(Key.Quoteleft, false);
+        Hold(Key.Quoteleft, false, shift: true); Hold(Key.Shift, false);
         Check("thanks goes to where he asked", await Hears(SignKind.Thanks) && heard[^1] is var thanks && Math.Abs(thanks.X / 1000f - there.X) < 2 && Math.Abs(thanks.Y / 1000f - there.Z) < 2, $"{heard[^1]}, {there}");
         await Frames(16);
         Shoot("signs-answer");

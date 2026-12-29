@@ -7,5 +7,5 @@ public sealed partial class Snapshot
 {
     public readonly List<PlanView> Plans = [];
 
-    private void ReadPlans(Match match) { if (match.Plans.Count > 0) match.ReadPlans(Sides.Own, Plans); else if (Plans.Count > 0) Plans.Clear(); }
+    private void ReadPlans(Match match) { if (match.Plans.Count > 0) match.ReadPlans(_replay ? Open ? -1 : _own : Sides.Own, Plans); else if (Plans.Count > 0) Plans.Clear(); }
 }

@@ -162,6 +162,8 @@ public sealed partial class Minimap
 
     private void PaintPlans(Rect2 box, Vector2 scale)
     {
+        foreach (Battle.Sketch way in Battle.Threats)
+            if (way.Gone == null) ChalkMap.Paint(this, [.. ChalkLine.Smooth(way.Points, false).Select(p => box.Position + p * scale)], PlanKind.Go, Battle.ChalkOf(way.Player) with { A = Battle.ThreatStrength }, 1, Battle.ThreatFill, 1.8f);
         foreach (Battle.Sketch sketch in Battle.Sketches)
         {
             float strength = Battle.StrengthOf(sketch), grown = Math.Min(1, Battle.GrownOf(sketch));
