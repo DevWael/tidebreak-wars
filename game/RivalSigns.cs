@@ -114,11 +114,12 @@ public sealed partial class SpeechBubble : Control
     }
 
     /// <summary>Above a picture that stands in a panel, with the tail on the head. It reaches to the side where the page is free.</summary>
-    public void Above(Vector2 picture, float head, bool right)
+    public void Above(Vector2 corner, Vector2 picture, float head, bool right)
     {
         if (!Follow(true, 1, Kit.Title, 560, 160)) return;
-        Position = new Vector2(right ? 0 : picture.X - Size.X, -Size.Y - 40);
-        _tail = new Vector2(head - Position.X, Size.Y + 48);
+        float left = right ? 0 : picture.X - Size.X;
+        Position = corner + new Vector2(left, -Size.Y - 40);
+        _tail = new Vector2(head - left, Size.Y + 48);
         PivotOffset = new Vector2(_tail.X, Size.Y);
     }
 

@@ -124,7 +124,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
         if (Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } leads && CommanderFace.Portrait(nation) != null)
         {
             float high = Newcomer.IsEased(setup) ? 200 : 264;
-            var face = new CommanderPoster(nation, leads) { Name = enemy ? "Poster" : "OwnPoster", Rivalry = enemy ? _rival?.Rivalry : null, Says = enemy ? _rival?.Says ?? "" : "", CustomMinimumSize = new Vector2(high * CommanderPoster.Ratio, high), SizeFlagsVertical = SizeFlags.ShrinkCenter }; // no text
+            var face = new CommanderPoster(nation, leads, this) { Name = enemy ? "Poster" : "OwnPoster", Rivalry = enemy ? _rival?.Rivalry : null, Says = enemy ? _rival?.Says ?? "" : "", CustomMinimumSize = new Vector2(high * CommanderPoster.Ratio, high), SizeFlagsVertical = SizeFlags.ShrinkCenter }; // no text
             inside.AddChild(face);
             if (!enemy) inside.MoveChild(face, 0);
         }
