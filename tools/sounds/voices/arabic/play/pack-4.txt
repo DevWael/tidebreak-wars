@@ -15,7 +15,7 @@ a_germany_ice_ship_risk0 | [quick, jaw tightening] التلج [closes the vice, 
 a_germany_ice_broken0 | [voice goes through the floor] دبابة وِقعِت [slower, almost under breath] تحت التلج... [sighs, puts down the chalk] قُلت [no blame, fading] لكم رفيّع.
 a_germany_vent_taken0 | [counts it off, neutral] وصّلنا النبع [begins to climb] والفلوس [needle hits the mark, bright] جاية... [clicks tongue, hides the smile] أنا قايلة.
 a_germany_vent_taken1 | [writing, barely looks up] نبع كمان. [strokes the ledger, dry] الخزنة [mouth corner lifts, then clears throat] هتفرح.
-a_germany_vent_lost0 | [taps the glass, irritated] النبع [snaps like a wire] اتفصل! [sharp breath in, accuses] العَدوّ خَده!
+a_germany_vent_lost0 | [irritated, quick, level] النبع [snaps like a wire] اتفصل! [sharp breath in, accuses, lower] العَدوّ خَده!
 a_germany_vent_lost1 | [pencil already circling, faster] نبع تاني ضاع! [annoyed nose breath] فيه [hisses the s, underlines it] تسريب!
 a_germany_vent_threat0 | [catches the thief, low, clipped] العَدوّ على مَحبَس [rings like struck metal, highest] النبع! [cuts the breath, slaps it away] ابعده!
 a_germany_attacked0 | [ice cold, clipped, level] بيضربوا علينا! [lower, each word exact] شوف جاي [sharp lift, cuts off] منين.
@@ -67,7 +67,7 @@ a_egypt_ice_ship_risk0 | [teeth chatter, shoulder to door] المَيّة [stiff
 a_egypt_ice_broken0 | [slowing, breath caught] التلج اتكسر [lower, clear, hates to say it] تحت دبابة... [hand leaves mouth, half sob] يا عيني [rocks it, breath runs out] عليهم.
 a_egypt_vent_taken0 | [proud chest, swings up] النبع بتاعنا! [ladles it out, round, long] تتهنّوا [pats a hand, soft] بيه.
 a_egypt_vent_taken1 | [chirps, kisses the note] نبع كمان! [lowers her voice, confiding] حوّشوا، [slow nod, sinking] الشتا جاي.
-a_egypt_vent_lost0 | [turns the purse upside down] النبع راح! [hand on heart, wailing up] ده مصروف [thumps the kitchen table] البيت!
+a_egypt_vent_lost0 | [drops, purse is empty] النبع راح! [hand on heart, wailing up] ده مصروف [highest, long scolding vowel] البيت!
 a_egypt_vent_lost1 | [shouts it to the neighbours] خَدوا نبع تاني! [counts fingers, faster and higher] هنصرف [out of fingers, voice tips over] منين؟
 a_egypt_vent_threat0 | [narrow, creeping upwards] العَدوّ بيمدّ [faster, fingers walking higher] إيده ع [pounces, high and long] النبع! [smacks it, short and hard] ابعدوه!
 a_egypt_attacked0 | [growl, rising fast] حَدّ بيضربكم! [lioness breath, wide open vowel] رُدّوا [slaps it down, short] عليه!
@@ -78,7 +78,7 @@ a_egypt_command_lost0 | [hoarse, out of breath, falling] المبنى الرئي
 a_egypt_unit_lost0 | [quiet, folds it in] واحد مننا راح... [swallows, suddenly louder, quick] خُدوا [too tight, snags upward] بالكم.
 a_egypt_ship_lost0 | [looks past everyone, hollow] مَركِب غِرقِت... [slow breath, strikes a match] سيبوا لها [leaves it glowing, unfinished] نور.
 a_egypt_air_lost0 | [starts bright, then dazed] طيارة وِقعِت... [no breath, slower] كانت [shrinks, high and small] قُدّامي.
-a_egypt_air_raid0 | [ducks under the washing, shrill] طيارات جاية! [gasps, chin thrown skyward] بُصّوا [rips up to the roof] فوق [stuffs them under the table] واستخبّوا!
+a_egypt_air_raid0 | [ducks, shrill, racing] طيارات جاية! [gasps, voice thrown skyward] بُصّوا [rips up, longest vowel] فوق [drops, hurried, all consonants] واستخبّوا!
 a_egypt_submarine0 | [sucks air in, one breath] فيه [round, all air, very long] غوّاصة [sinks, holds the breath] تحتنا... [long shush, rocks the baby] وطّوا صوتكم.
 a_egypt_bridge_down0 | [stunned, half voice] الكوبري وِقِع... [breath stops, quick] حَدّ كان [squeezes upward, begging] عليه؟ [melts, breathes again, brisk] لِفّوا من هِناك.
 a_egypt_capturing0 | [tumbles down the stairwell, fast] المبنى بيتاخد! [lungs for the street, highest] امسكوا [rolls the r, falling] الحرامية!
