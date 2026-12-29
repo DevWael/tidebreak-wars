@@ -51,8 +51,9 @@ public sealed partial class SlabFoot : Control
     {
         bool rtl = Game.Language.Rtl;
         float main = rtl ? 24 : Size.X - Wide - 24, keys = rtl ? Wide + 24 + 2 * Slab.Cut + 16 : 32;
-        (Main.Position, Main.Size) = (new Vector2(main, 20), new Vector2(Wide, High - 40));
-        (Keys.Position, Keys.Size) = (new Vector2(keys, High - Low + 12), new Vector2(Size.X - Wide - 24 - 2 * Slab.Cut - 48, Low - 24));
+        // The size first: from right to left a part grows to the other side.
+        (Main.Size, Main.Position) = (new Vector2(Wide, High - 40), new Vector2(main, 20));
+        (Keys.Size, Keys.Position) = (new Vector2(Size.X - Wide - 24 - 2 * Slab.Cut - 48, Low - 24), new Vector2(keys, High - Low + 12));
         QueueRedraw();
     }
 
