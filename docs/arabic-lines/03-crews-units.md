@@ -1,6 +1,6 @@
 # 03: the crews by unit
 
-"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 252 lines. Average of the first blind mark: 8.2; 72 were written again after it.
+"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 252 lines. Average of the first blind mark: 8.2; 73 were written again after it.
 
 ## unit-tank
 
@@ -77,7 +77,7 @@ Man, 58, fine and dry, about 115 Hz. Captain, a gentleman of old Alexandria. Exc
 | `v_ship_attack0` | The player has shown an enemy: they open fire. | perfect manners and complete seriousness; the politeness is the threat | 3 | اضربوا يا ولاد... بس بالذوق. | orders attack politely, dignified | 9 | أطلقوا النار، من فضلكم. |
 | `v_ship_attack1` | The player has shown an enemy: they open fire. | perfect manners and complete seriousness; the politeness is the threat | 4 | لا مؤاخذة.. اضرب. | orders fire, apologising first, courteous menace | 8 | أفسدوا عليهم يومهم. |
 | `v_ship_attack2` | The player has shown an enemy: they open fire. | perfect manners and complete seriousness; the politeness is the threat | 4 | متأسف قوي. نار. | apologises and fires, regretful, cold | 9 | رشقة واحدة. بكل أدب. |
-| `v_ship_attack3` | The player has shown an enemy: they open fire. | perfect manners and complete seriousness; the politeness is the threat | 3 | هنقلقكم ثانية. | about to attack, mock courtesy | changed | عرّفوهم بمدافعنا. |
+| `v_ship_attack3` | The player has shown an enemy: they open fire. | perfect manners and complete seriousness; the politeness is the threat | 3 | هنقلق راحتكم ثانية... نار. | about to attack, mock courtesy | changed | عرّفوهم بمدافعنا. |
 | `v_ship_attack4` | The player has shown an enemy: they open fire. | perfect manners and complete seriousness; the politeness is the threat | 3 | تقبّلوا تحياتي. | after hit, or parting, elegant mockery | 8 | دمّروه، وسجّلوه في الدفتر. |
 | `v_ship_ability0` | The unit uses its special trick (a moment of full power). | as if he announced the next dance | 2 | الدور ده علينا. | special trick begins, flamboyant | changed | هيا جميعًا، كما تدرّبنا. |
 | `v_ship_ability1` | The unit uses its special trick (a moment of full power). | as if he announced the next dance | 3 | مزّيكا يا أستاذ. | starts trick, wants music, theatrical | 8 | مفاجأة صغيرة. عذرًا على الضجيج. |
@@ -101,7 +101,7 @@ Man, 32, strong, hoarse, about 125 Hz. Sergeant who walks everywhere with his me
 | `v_infantry_move1` | The player has shown a place on the ground: off they go. | speaking over his shoulder to his squad while he walks | 2 | مشي تاني؟ دي الجزمة حفظت السكة! | ordered to march again, complaint | 10 | نمشي. مرة أخرى. |
 | `v_infantry_move2` | The player has shown a place on the ground: off they go. | speaking over his shoulder to his squad while he walks | 4 | ورايا يا وحوش! | leading a charge, wild | 9 | على الأقدام، كالعادة. |
 | `v_infantry_move3` | The player has shown a place on the ground: off they go. | speaking over his shoulder to his squad while he walks | 3 | مين قعد هناك؟ قوم! | someone sat down, outraged | changed | نتقدم، بهدوء. |
-| `v_infantry_move4` | The player has shown a place on the ground: off they go. | speaking over his shoulder to his squad while he walks | 1 | ولا تاكسي؟ مشي! | sent or recalled on foot, complaint | changed | لا تبلّلوا جواربكم. |
+| `v_infantry_move4` | The player has shown a place on the ground: off they go. | speaking over his shoulder to his squad while he walks | 1 | مافيش تاكسي؟ يبقى مشي! | sent or recalled on foot, complaint | changed | لا تبلّلوا جواربكم. |
 | `v_infantry_attack0` | The player has shown an enemy: they open fire. | a clear order over the noise, urgent, never hateful | 5 | خش عليهم! | ordered to attack, fired up | 9 | أمطروهم بالرصاص! |
 | `v_infantry_attack1` | The player has shown an enemy: they open fire. | a clear order over the noise, urgent, never hateful | 3 | نشّن.. اضرب! | orders aim and fire, crisp | 8 | اختاروا أهدافكم! |
 | `v_infantry_attack2` | The player has shown an enemy: they open fire. | a clear order over the noise, urgent, never hateful | 5 | غطّوا زميلكم! | comrade needs covering, urgent | 8 | أفرغوا المخازن فيهم! |
@@ -336,4 +336,4 @@ Woman, 33, proud and clear, about 215 Hz. The best, and she knows it. Chin up, q
 | `v_redpilot_ability2` | The unit uses its special trick (a moment of full power). | she has waited for this; full power | 4 | ده كان تسخين... الشغل جاي! | serious attack begins, hyped | changed | أقصى ما عندها! |
 | `v_redpilot_retreat0` | The player calls them back out of danger; they turn round. | cool, she leaves as a winner in any case | 2 | كسبت.. وماشية. | won, leaves, indifferent | 9 | نعود إلى البيت. |
 | `v_redpilot_retreat1` | The player calls them back out of danger; they turn round. | cool, she leaves as a winner in any case | 1 | سبتلكم الباقي. | leaves rest for others, smug generosity | 8 | يكفي لهذا اليوم! |
-| `v_redpilot_retreat2` | The player calls them back out of danger; they turn round. | cool, she leaves as a winner in any case | 3 | النجوم مابتهربش... بتسلّم وتمشي. | lost, surrenders and leaves, noble sadness | 8 | إلى المطار! |
+| `v_redpilot_retreat2` | The player calls them back out of danger; they turn round. | cool, she leaves as a winner in any case | 3 | النجوم مابتهربش... بتحيّي الجمهور وتمشي. | lost, surrenders and leaves, noble sadness | changed | إلى المطار! |

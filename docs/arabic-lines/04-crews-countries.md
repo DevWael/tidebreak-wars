@@ -1,6 +1,6 @@
 # 04: the crews by country
 
-"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 120 lines. Average of the first blind mark: 8.4; 22 were written again after it.
+"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 120 lines. Average of the first blind mark: 8.4; 23 were written again after it.
 
 ## unit-usa
 
@@ -66,7 +66,7 @@ Man, 29, lively, about 140 Hz. Mad about football, comments his own life like a 
 | Line | Situation | How | Feeling | New line | Understood | Mark | Before |
 |---|---|---|---|---|---|---|---|
 | `v_pakistan_select0` | The player clicks this unit with the mouse: it is called and answers. | friendly, polite, quick, awake since dawn | 3 | سخّنت، نزّلني! | warmed up, wants play, eager | changed | حاضرون، وعلى أهبة الاستعداد. |
-| `v_pakistan_select1` | The player clicks this unit with the mouse: it is called and answers. | friendly, polite, quick, awake since dawn | 3 | باصي، أنا فاضي! | called, wants the ball, eager | 9 | نحن نسهر لتنام أنت. |
+| `v_pakistan_select1` | The player clicks this unit with the mouse: it is called and answers. | friendly, polite, quick, awake since dawn | 3 | باصيلي، أنا فاضي! | called, wants the ball, eager | changed | نحن نسهر لتنام أنت. |
 | `v_pakistan_select2` | The player clicks this unit with the mouse: it is called and answers. | friendly, polite, quick, awake since dawn | 2 | صاحي من خمسة! | called, answers at once, proud, alert | 8 | الشاي يمكنه الانتظار. |
 | `v_pakistan_select3` | The player clicks this unit with the mouse: it is called and answers. | friendly, polite, quick, awake since dawn | 3 | الجمهور واقف... وحضرتك بتندهلي! | called mid-show, indignant | 10 | لا شيء يمرّ من هنا. |
 | `v_pakistan_move0` | The player has shown a place on the ground: off they go. | glad to help, light feet | 2 | من عينيا، جري! | ordered, runs, eager | 9 | حالًا أيها القائد. |
@@ -180,7 +180,7 @@ Woman, 35, soft and melodious, about 190 Hz. Slow evening voice, and for one sec
 | Line | Situation | How | Feeling | New line | Understood | Mark | Before |
 |---|---|---|---|---|---|---|---|
 | `v_iran_select0` | The player clicks this unit with the mouse: it is called and answers. | soft, slow, like the first line of a poem | 1 | سامعاك في الضلمة... | called at night, velvety mystery | changed | صابرون، ومتيقظون. |
-| `v_iran_select1` | The player clicks this unit with the mouse: it is called and answers. | soft, slow, like the first line of a poem | 1 | سامعاك، بالراحة. | heard quiet order, intimate secrecy | changed | السماء الصافية دعوة. |
+| `v_iran_select1` | The player clicks this unit with the mouse: it is called and answers. | soft, slow, like the first line of a poem | 1 | وطّي صوتك... القمر سامع. | heard quiet order, intimate secrecy | changed | السماء الصافية دعوة. |
 | `v_iran_select2` | The player clicks this unit with the mouse: it is called and answers. | soft, slow, like the first line of a poem | 2 | قول... بالراحة. | called, calm | 8 | نقرأ الريح. تفضّل. |
 | `v_iran_select3` | The player clicks this unit with the mouse: it is called and answers. | soft, slow, like the first line of a poem | 2 | كنت بسمع الموج... كمّل إنتَ. | interrupted by commander, gentle | 8 | لكل سؤال أربعة أجوبة. |
 | `v_iran_move0` | The player has shown a place on the ground: off they go. | a gentle wind, smooth and light | 2 | الهوا خدنا، سيبه. | setting off with wind, carefree | changed | إلى شارع أهدأ. |
@@ -189,5 +189,5 @@ Woman, 35, soft and melodious, about 190 Hz. Slow evening voice, and for one sec
 | `v_iran_attack0` | The player has shown an enemy: they open fire. | soft at first, then one sharp point at the end | 4 | نسمة... ولسعت! | light quick strike, coquettish menace | changed | هنا تنتهي القصيدة! |
 | `v_iran_attack1` | The player has shown an enemy: they open fire. | soft at first, then one sharp point at the end | 5 | ششش... خد! | striking from hiding, mischievous | 8 | إن لم تُصِب الأولى، فالثانية! |
 | `v_iran_attack2` | The player has shown an enemy: they open fire. | soft at first, then one sharp point at the end | 4 | الليل هادي، البحر هادي... نار! | quiet night, then fires, sudden glee | 8 | فليسمعونا! |
-| `v_iran_retreat0` | The player calls them back out of danger; they turn round. | closing a book quietly, no regret | 3 | خلصنا، اقفل الملف. | ?, cold | changed | إلى البيت، قبل أن يرفعوا رؤوسهم. |
+| `v_iran_retreat0` | The player calls them back out of danger; they turn round. | closing a book quietly, no regret | 2 | خلصت الحكاية... اقفل الكتاب. | ?, cold | changed | إلى البيت، قبل أن يرفعوا رؤوسهم. |
 | `v_iran_retreat1` | The player calls them back out of danger; they turn round. | closing a book quietly, no regret | 2 | والباقي... نحكيه الليلة الجاية. | match ended or enemy withdrew, mysterious | changed | نغلق الكتاب. مؤقتًا. |

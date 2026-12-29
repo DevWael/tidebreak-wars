@@ -2,6 +2,7 @@
 """Makes out/Tidebreak-Voices-Arabic.md, the one file for the sound agent, and puts new recordings into the game.
 
   python3 build.py            writes the file from brief.md, people.txt, energy.txt, range.txt, next.json, directions/*.txt, check.py and the missions
+  python3 build.py sofar      the same with only the lines that have a direction already
   python3 build.py missing    which lines have no direction yet, or one for other words
   python3 build.py put ZIP    puts the recordings of the agent into game/sounds/ar and, for the same files only, the new words into
                               game/languages/voices/ar.json. What the zip lacks keeps its old words with its old recording.
@@ -41,8 +42,11 @@ def gather():
         if feeling not in "12345" or loud not in LOUD or speed not in SPEED or not re.fullmatch(r"\d+(\.\d)?", longest): wrong.append(f"{n}: {feeling}, {loud}, {speed}, {longest}")
     return words, said, wrong, story
 
-def build():
+def build(so_far=False):
     words, said, wrong, story = gather()
+    if so_far:
+        words = {n: w for n, w in words.items() if n in said}; story = {n: r for n, r in story.items() if n in said}
+        wrong = [w for w in wrong if not w.endswith(": no direction")]
     if wrong: sys.exit("\n".join(wrong[:40]) + f"\n{len(wrong)} problems")
     people = (HERE / "people.txt").read_text(encoding="utf-8").strip(); order = [p.split(" | ")[0] for p in people.splitlines()]; rows = []
     told = dict(p.split(" | ", 1) for p in people.splitlines()); energy = dict(l.split(" | ", 1) for l in (HERE / "energy.txt").read_text(encoding="utf-8").splitlines() if l.strip())
@@ -52,6 +56,7 @@ def build():
         span[p] = f"{melody} The whole range: quiet, {words[quiet]} Funny: {words[funny]} Danger: {words[danger]}"
     people = "\n".join(f"{l} {span.get(l.split(' | ')[0], '')}".strip() for l in people.splitlines())
     for p in order:
+        if not any(person(n, story) == p for n in words): continue
         rows += ["@" + p, f"# Born Egyptian, speaks as Cairo speaks today, feels it and does not read. {told[p]} {energy.get(p, '')}".strip()]; rows += [" | ".join([n, words[n], *said[n]]) for n in words if person(n, story) == p]
     text = (HERE / "brief.md").read_text(encoding="utf-8")
     first = ", ".join(f"`{n}`" for n in FIRST if n in words)
@@ -77,7 +82,8 @@ def put(package):
 
 if __name__ == "__main__":
     order = sys.argv[1] if len(sys.argv) > 1 else ""
-    if order == "missing": print("\n".join(gather()[2][:60]) or "Nothing is missing")
+    if order == "sofar": build(True)
+    elif order == "missing": print("\n".join(gather()[2][:60]) or "Nothing is missing")
     elif order == "put" and len(sys.argv) == 3: put(sys.argv[2])
     elif not order: build()
     else: sys.exit(__doc__)
