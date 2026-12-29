@@ -73,7 +73,7 @@ return 0;
 static Manner How(string name) => name switch
 {
     _ when name.StartsWith("assets/portraits/") || name.StartsWith("assets/terrain/") || name.StartsWith("assets/nature/") => new(4, [1, 1, 1, 1], 0.06f),
-    _ when name.Contains("_detail.") => new(20, [3, 3, 1, 1], 0.06f), // normal, normal, roughness, metal
+    _ when name.Contains("_detail.") => new(20, [3, 3, 1, 1], 0.06f, true), // normal, normal, roughness, metal
     _ => new(15, [1, 1, 1, 1], 0.06f),
 };
 static float Number(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);

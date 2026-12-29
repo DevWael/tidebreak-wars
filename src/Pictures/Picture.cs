@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 namespace TidebreakWars.Pictures;
 
 /// <summary>How a picture is written anew. Price: how much may be given for a bit. Counts and Smooth: see <see cref="Rewriter"/>.</summary>
-internal sealed record Manner(float Price, int[] Counts, float Smooth) { public override string ToString() => FormattableString.Invariant($"{Price}/{string.Join(',', Counts)}/{Smooth}"); }
+internal sealed record Manner(float Price, int[] Counts, float Smooth, bool Shines = false) { public override string ToString() => FormattableString.Invariant($"{Price}/{string.Join(',', Counts)}/{Smooth}{(Shines ? "/shines" : "")}"); }
 
 /// <summary>A .ctex of Godot 4: a head of 36 bytes, what kind of picture follows, and the picture in all its sizes.</summary>
 internal sealed class Picture
@@ -44,7 +44,7 @@ internal sealed class Picture
     public byte[] Rewritten(Manner how)
     {
         byte[] now = [.. _data];
-        var work = new Rewriter(how.Counts, how.Smooth);
+        var work = new Rewriter(how.Counts, how.Smooth, how.Shines);
         foreach ((int at, int length) in Sizes()) work.Write(now.AsSpan(at, length), how.Price);
         (Off, Most) = (Math.Sqrt(work.Changed.Sum() / (work.Points * 4.0)), work.Most);
         return now;
