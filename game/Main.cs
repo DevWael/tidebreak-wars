@@ -392,6 +392,7 @@ public partial class Main : Node
         }
         if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
+        LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory
         _loading = false;
         if (_battle != battle) return;
         Close();
@@ -729,10 +730,10 @@ public partial class Main : Node
             ShowResultTogether(battle, facts);
             return;
         }
-        Later(() => BeginFilm(battle));
-        if (battle.Mission != null) { Later(() => Campaign.Keep(battle)); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
+        if (battle.Mission != null) { Later(() => Campaign.Keep(battle)); Later(() => BeginFilm(battle)); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
         (Best[] news, Medal[] medals) = ([], []);
-        Later(() => (news, medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle)); // here and not in ShowTable: that one comes again after the notes
+        LaterBeside(() => (news, medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle)); // here and not in ShowTable: that one comes again after the notes
+        Later(() => BeginFilm(battle));
         PlayEnd(battle, ShowTable);
 
         void ShowTable()
