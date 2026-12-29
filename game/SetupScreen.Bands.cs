@@ -28,12 +28,14 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>A name above the bands of a side, and at its end room for one key.</summary>
-    private HBoxContainer Heading(bool own, string name, bool first)
+    /// <param name="all">What holds for everybody below it, so that no band says it again.</param>
+    private HBoxContainer Heading(bool own, string name, bool first, string all = "")
     {
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         head.AddThemeConstantOverride("separation", 12); // no text
         (own ? _own : _foes).AddChild(head);
         Label words = Menu.Tag(head, name, own ? Kit.Ally : Kit.Enemy, first ? Kit.Title : Kit.Text);
+        if (all != "") words = Menu.Words(head, all, Kit.Text, Kit.Quiet, Look.Strong);
         words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         (own ? _ownParts : _foeParts).Add((head, first ? 56 : _tight ? 34 : 40));
         return head;
@@ -65,7 +67,7 @@ public sealed partial class SetupScreen
             float room = foot - parts.Where(p => p.Part is not Band).Sum(Of);
             // The own face is the largest of its side, and gives up height for friends.
             int friends = foes ? 0 : bands.Length - 1;
-            float each = foes ? room / Math.Max(1, bands.Length) : friends == 0 ? 0 : Math.Clamp(room / (friends + 2.3f), 76, 150);
+            float each = foes ? room / Math.Max(1, bands.Length) : friends == 0 ? 0 : Math.Clamp(room / (friends + 2.3f), 76, 200);
             // He stays large as long as his friends have room for their two lines.
             if (friends > 0 && room - each * friends < Band.Tall && (room - Band.Tall) / friends is >= 88 and var lower) each = lower;
             float least = foes || friends == 0 ? bands.Length == 0 ? 0 : foes ? each : room : each;
@@ -95,9 +97,9 @@ public sealed partial class SetupScreen
     {
         public const float Flag = 48, Spot = 76;
         public float Disc => Foes ? Wide - Room : Room - Spot;
-        public float FlagAt(bool tall) => Foes ? Disc + Spot + 6 : tall && Free ? 24 : Face + 12;
-        public float Words(bool tall) => FlagAt(tall) + (tall && Free ? 72 : Flag) + 12;
-        public float End(bool tall) => !Foes ? Disc - 4 : tall ? Wide - 16 : Wide - Face - 8;
+        public float FlagAt(bool tall) => Foes ? tall ? Disc + Spot + 6 : Wide - Face - 8 - Flag : tall && Free ? 24 : Face + 12;
+        public float Words(bool tall) => Foes && !tall ? Disc + Spot + 4 : FlagAt(tall) + (tall && Free ? 72 : Flag) + 12;
+        public float End(bool tall) => !Foes ? Disc - 4 : tall ? Wide - 16 : FlagAt(false) - 12;
     }
 
     /// <summary>One who plays: his face, his flag and name, and what of him can be chosen.</summary>
@@ -109,6 +111,10 @@ public sealed partial class SetupScreen
 
         /// <summary>The player himself: the one bright face.</summary>
         public bool Mine { get; init; }
+        /// <summary>Which outline he has while nobody knows him.</summary>
+        public int Which { get; init; }
+        /// <summary>His words end at his face, as they begin at it on the own side.</summary>
+        public bool Ends => _form.Foes && !Large;
         public Texture2D? Picture { get; init; }
         public bool Hot { get; private set; }
 
@@ -158,8 +164,13 @@ public sealed partial class SetupScreen
         public void Take(Form form, float lean, float step)
         {
             (_form, _lean, _step) = (form, lean, step);
-            float x = form.Words(Large) - 12;
-            foreach ((Control part, float wide) in _line) { Put(part, new Rect2(x, Middle - 2, wide, Kit.Low)); x += wide; }
+            float x = Ends ? form.End(false) + 7 : form.Words(Large) - 12, y = name == "" && !Large ? Middle - Kit.Low / 2 : Middle - 2;
+            foreach ((Control part, float wide) in _line)
+            {
+                if (Ends) x -= wide;
+                Put(part, new Rect2(x, y, wide, Kit.Low));
+                if (!Ends) x += wide;
+            }
             if (_disc != null) { float high = Large ? 68 : 56; Put(_disc, new Rect2(form.Disc, Middle - high / 2, Form.Spot, high)); }
             if (_key != null) Put(_key, Large ? new Rect2(form.Foes ? Size.X - form.Room : 8, 8, form.Room - 8, Middle - 70) : new Rect2(form.Foes ? Size.X - form.Face : 6, 6, form.Face - 6, Size.Y - 12));
             QueueRedraw();
@@ -196,7 +207,11 @@ public sealed partial class SetupScreen
             Rect2 face = large ? new Rect2(_form.Foes ? 0 : -lean, 0, Size.X + lean, Size.Y) : new Rect2(_form.Foes ? Size.X - _form.Face - fade / 2 : 0, 0, _form.Face + fade / 2, Size.Y);
             DrawRect(new Rect2(Vector2.Zero, Size), ground);
             if (Picture != null) Cover(this, Picture, new Rect2(_form.Foes ? 0 : -lean, 0, Size.X + lean, Size.Y), Colors.White);
-            else if (nation == null) Look.Icon(this, "chance", new Vector2(large ? face.GetCenter().X : _form.Foes ? Size.X - _form.Face / 2 : _form.Face / 2, large ? Size.Y * 0.42f : Size.Y / 2), Math.Min(large ? 150 : 72, Size.Y * 0.55f), new Color(Kit.Quiet, bright ? 0.9f : 0.45f)); // no text
+            else if (nation == null)
+            {
+                float seen = Unknown.Draw(this, face, Which, large ? Middle - 56 : null, _form.Foes, Hot);
+                if (large && seen < face.Size.X) (narrow, face) = (true, new Rect2(_form.Foes ? Size.X - seen : 0, 0, seen, Size.Y));
+            }
             else
             {
                 if (FaceArt.Of(nation.Id) is { } art)
@@ -210,7 +225,7 @@ public sealed partial class SetupScreen
                     art.Draw(this, face, 1, default, view);
                 }
                 else CommanderFace.Draw(this, nation, face);
-                if (!bright) DrawRect(face, new Color(ground, 0.45f));
+                if (!bright) DrawRect(face, new Color(ground, 0.22f));
             }
             if (large)
             {
@@ -218,7 +233,7 @@ public sealed partial class SetupScreen
                 DrawPolygon([new(0, from), new(Size.X, from), new(Size.X, full), new(0, full)], [clear, clear, new(ground, 0.84f), new(ground, 0.84f)]);
                 DrawRect(new Rect2(0, full, Size.X, Size.Y - full), new Color(ground, 0.84f));
             }
-            if (nation != null && (narrow || !large))
+            if (Picture == null && (narrow || !large))
             {
                 float inner = _form.Foes ? face.Position.X : face.End.X, reach = narrow ? 2.5f * fade : fade, outer = inner + (_form.Foes ? reach : -reach);
                 DrawPolygon([new(inner, 0), new(outer, 0), new(outer, Size.Y), new(inner, Size.Y)], [ground, clear, clear, ground]);
@@ -241,10 +256,12 @@ public sealed partial class SetupScreen
                 Vector2 cloth = large && _form.Free ? new Vector2(72, 46) : new Vector2(Form.Flag, 31);
                 DrawFlag(this, nation.Flag, new Rect2(new Vector2(_form.FlagAt(large), y - cloth.Y / 2), cloth));
             }
-            Look.Plain(this, new Vector2(left, y + size * 0.36f), called, size, Mine || Hot ? Colors.White : new Color(Kit.Rest, 0.9f), font: Look.Title);
+            float wide = Look.Wide(called, size, Look.Title), end = _form.End(large);
+            Look.Plain(this, new Vector2(Ends ? end - 24 - wide : left, y + size * 0.36f), called, size, Mine || Hot ? Colors.White : Kit.Rest, font: Look.Title);
             if (country != null)
             {
-                Vector2 at = new(left + Look.Wide(called, size, Look.Title) + 16, y + 1);
+                // Without a name it stands below the question mark.
+                Vector2 at = name == "" ? new(large ? left + 6 : _form.Foes ? Size.X - _form.Face / 2 : _form.Face / 2, large ? y : Size.Y - 14) : new(Ends ? end - 8 : left + wide + 16, y + 1);
                 DrawPolyline([at + new Vector2(-6, -3), at + new Vector2(0, 3.5f), at + new Vector2(6, -3)], Hot ? Colors.White : new Color(Kit.Chosen, 0.75f), 2.4f, true);
             }
             if (second != null) Look.Plain(this, new Vector2(left, Middle + 28), second, Kit.Text, Kit.Chosen, font: Look.Strong);

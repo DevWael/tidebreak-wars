@@ -56,13 +56,13 @@ public sealed partial class SetupScreen
 
         // ---- A band for each who plays, the player first, below the names of the sides ----
         int[] used = [0, .. open.Select(s => s.Team)];
-        bool begins = true;
+        bool begins = true, nobody = open.Length > 1 && open.All(s => Nation.Find(s.Country) == null); // then the word stands once
         foreach (Group group in GroupsOf(used, 0))
         {
-            HBoxContainer head = Heading(group.Own, group.Name, group.Own || begins);
+            HBoxContainer head = Heading(group.Own, group.Name, group.Own || begins, nobody && !group.Own && begins ? T("Surprise") : "");
             if (group.Own) AddPlayer();
             else if (begins) { begins = false; if (!_short) AddMore(head); }
-            for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null && group.Teams.Contains(seats[n].Team)) AddComputer(n, seats[n], used);
+            for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null && group.Teams.Contains(seats[n].Team)) AddComputer(n, seats[n], used, nobody);
         }
         if (!_short) return;
 
@@ -141,7 +141,7 @@ public sealed partial class SetupScreen
     {
         Seat[] seats = MatchChoice.Seats;
         if (Array.FindIndex(seats, s => s.Level == null) is not (>= 0 and var free)) return;
-        float room = Room - 72 - Look.Wide(head.GetChild<Label>(0).Text, Kit.Title, Look.Title);
+        float room = Room - 72 - Look.Wide(head.GetChild<Label>(0).Text, Kit.Title, Look.Title) - (head.GetChildCount() > 1 ? Look.Wide(head.GetChild<Label>(1).Text, Kit.Text, Look.Strong) + 12 : 0);
         string words = T("One more computer");
         Button key = Menu.Key(head, words, () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level })), Math.Min(room, Look.Wide(Shown(words).Caps(), Kit.Small, Look.Title) + 72), Kit.Low, size: Kit.Small, icon: "plus");
         (key.Name, key.SizeFlagsVertical) = ("Add", SizeFlags.ShrinkCenter); // no text
@@ -163,7 +163,7 @@ public sealed partial class SetupScreen
         (own ? _ownParts : _foeParts).Add((band, -1));
     }
 
-    private void AddComputer(int at, Seat seat, int[] used)
+    private void AddComputer(int at, Seat seat, int[] used, bool nobody)
     {
         bool many = MatchChoice.Many;
         string id = $"Country{at + 1}"; // no text
@@ -174,13 +174,13 @@ public sealed partial class SetupScreen
             if (!many) PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
             else PickCountry(MatchChoice.NameOf(at + 1), true, seat.Country, id => { MatchChoice.SetSeat(at, MatchChoice.Seats[at] with { Country = id }); Close(); });
         }
-        var band = new Band(nation, nation == null ? T("Surprise") : Shown(nation.Name), null, Held, _short ? null : Country);
+        var band = new Band(nation, nation == null ? nobody ? "" : T("Surprise") : Shown(nation.Name), null, Held, _short ? null : Country) { Which = at };
         AddBand(seat.Team == 0, band);
         if (_short) return;
         band.AddKey(id);
         string plays = T(MatchChoice.NameOf((BotLevel)seat.Level!));
         int letters = LevelNamesIn(Level - 40, Kit.Text);
-        Field(band, $"Level{at + 1}", 0, true, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 8, room.GetCenter().Y + letters * 0.36f), plays, letters, Kit.Rest, font: Look.Strong), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
+        Field(band, $"Level{at + 1}", 0, true, (on, room) => PaintLevel(on, room, plays, letters, band.Ends), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
             [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>?)null, (Action)(() => { if (many) Change(() => MatchChoice.SetSeat(at, seat with { Level = l })); else TakeLevel(l); })))])); // no text
         band.Line(Level);
         Wishes(band, at + 1);
@@ -190,6 +190,9 @@ public sealed partial class SetupScreen
         AwayKey(band, $"Level{at + 1}Closed", () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null }))); // no text
         band.Line(Cross);
     }
+
+    private static void PaintLevel(CanvasItem on, Rect2 room, string word, int letters, bool ends) =>
+        Look.Plain(on, new Vector2(ends ? room.End.X - 9 : room.Position.X + 8, room.GetCenter().Y + letters * 0.36f), word, letters, Kit.Rest, ends ? HorizontalAlignment.Right : HorizontalAlignment.Left, Look.Strong);
 
     private float Level => _tight ? 116 : 122;
 

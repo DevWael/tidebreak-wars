@@ -192,7 +192,7 @@ internal sealed partial class OwnScreen : Control
             _climates.Add(Tile(climates, $"Climate{n}", _tight ? 46 : 52, (on, box, _) => PaintClimate(on, box.Grow(-5), climate), () => { if (_paper.Drawing.Climate != climate) _paper.Do(_paper.Drawing with { Climate = climate }); })); // no text
         }
         // The last field: the same drawing with other bays, rocks and trees.
-        Tile(climates, "Chance", _tight ? 46 : 52, (on, box, _) => Look.Icon(on, "chance", box.GetCenter(), 28, Kit.Rest), () => _paper.Do(_paper.Drawing with { Luck = (_paper.Drawing.Luck + 1) % 10_000 })); // no text
+        Tile(climates, "Chance", _tight ? 46 : 52, (on, box, _) => Look.Icon(on, "again", box.GetCenter(), 28, Kit.Rest), () => _paper.Do(_paper.Drawing with { Luck = (_paper.Drawing.Luck + 1) % 10_000 })); // no text
         Menu.Tag(panel, T("Players"));
         HBoxContainer places = Menu.Row(panel, 4);
         for (int n = 2; n <= 8; n++)
