@@ -986,6 +986,7 @@ public sealed partial class Builder
         {
             // The Ebb is over and it did not dare. Waiting for ever wins nothing, so next time fewer will do.
             _strikes = tide;
+            _letPass++;
             if (tide > 0) _army = Math.Max(_habits.Attack, _army * 85 / 100);
         }
         if (!land && !sea) return;
@@ -997,6 +998,7 @@ public sealed partial class Builder
         if (Spreads && !sea) needed = Math.Max(needed, Fist);
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
+        if (land) needed = Weighed(needed);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
         _goes = size;
         int target = Target(Base, sea, size >= StrongNow);
@@ -1009,6 +1011,7 @@ public sealed partial class Builder
         }
         foreach (int i in ready) _role[i] = Post.Attacker;
         Send(ready, target, land, !land);
+        if (land) _letPass = 0;
         if (land) (_army, _strikes) = (Math.Min(Math.Min(26, _habits.Largest), _army * (300 + _character.Grows) / 300), tide);
         _attacks++;
     }
