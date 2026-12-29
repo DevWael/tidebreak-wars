@@ -134,6 +134,14 @@ public partial class SelfTest
         BaseView own = battle.Base!;
         int[] locked = [.. menu.Pictures.Keys.Where(i => own.Wanted(i) >= 0)];
         Check("the card at the mouse shows the building that opens a locked one", locked.Length > 0 && locked.All(i => menu.TipAt(menu.Pictures[i].GetCenter())?.Tip.Card is { Opens: { } wanted } card && wanted.Index == own.Wanted(i) && card.State == own.Why(i)), string.Join(" ", locked.Select(i => world.Types[i].Id)));
+        // A full queue takes no more for a while. That is no lock: nothing has to be built for it.
+        int plant = own.Offers(Tab.Structures).First(i => own.Lack[i] == Lack.None && !world.Types[i].OnVent), maker = own.Maker[plant];
+        var queue = battle.Match.Players[Battle.Player].Queue;
+        await Quietly(() => { for (int n = 0; n < Match.LongestQueue; n++) queue.Add(new Job(plant, world.IdOf(maker))); });
+        own = battle.Base!;
+        int[] waits = [.. menu.Pictures.Keys.Where(i => own.Lack[i] == Lack.QueueFull && i != plant)];
+        Check("a full queue locks no card, and a missing building does", waits.Length > 0 && !waits.Any(menu.Locks.Contains) && menu.Pictures.Keys.Where(i => own.Wanted(i) >= 0).All(menu.Locks.Contains), $"full {waits.Length}, locks {menu.Locks.Count}");
+        await Quietly(() => queue.RemoveAll(j => j.Type == plant));
     }
 
     /// <summary>The panels in which something moves while the match stands still. The map counts not: it shows the match.</summary>
