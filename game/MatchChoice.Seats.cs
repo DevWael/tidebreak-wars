@@ -18,6 +18,8 @@ public static partial class MatchChoice
 
     /// <summary>The match has more than the player and one computer against him.</summary>
     public static bool Many => _several && Lone == null && !Survival && !Isle;
+    /// <summary>A computer plays on the side of the player, so he has somebody to plan with.</summary>
+    public static bool HasAlly => Survival ? Friend != null : Many && Bases && Seats.Any(s => s is { Level: not null, Team: 0 });
     private static bool _several; // what is in _seats counts, and not only _enemy and _level
 
     /// <summary>The one computer that is left when all others are closed or have no place on this map. Then it is a match of two like any other.</summary>

@@ -100,17 +100,22 @@ public partial class Firsts(Main main, string parts) : Node
         if (part == "end") // no text
         {
             // The same match played beside tells when it is over.
-            setup = setup with { UnlimitedMoney = true, Players = [.. setup.Players.Select((p, n) => p with { Computer = setup.Players.Length > 2 && n == 0 ? null : n < setup.Players.Length - 1 ? BotLevel.Admiral : BotLevel.Easy })] };
+            Main.Curtains = !OS.GetCmdlineUserArgs().Contains("--plain"); // the last scene, or the table at once // no text
+            setup = setup with { UnlimitedMoney = true, Players = [.. setup.Players.Select((p, n) => p with { Computer = (setup.Players.Length > 2 || OS.GetCmdlineUserArgs().Contains("--person")) && n == 0 ? null : n < setup.Players.Length - 1 ? BotLevel.Admiral : BotLevel.Easy })] };
             ends = await Beside.Run(() => { var played = new Match(setup); while (played.Winner < 0 && played.World.Tick < 80 * 1200) { played.World.Events.Clear(); played.Step(); } return played.World.Tick; });
             GD.Print($"END at minute {ends / 1200.0:F1}"); // no text
         }
         if (part == "steps") Graphics.Adapts = true; // no text
+        if (part == "start") Main.Curtains = true; // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
         switch (part)
         {
             case "match": await Wait(Option("minutes", "2").ToFloat() * 60); break; // no text
+            case "start": // the way over the coast, until the player has the match
+                for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < 30;) { _what = $"{Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s, {(_battle.Opening ? "the way in" : "the match")}, beside it: {Beside.Names}"; await Frames(1); } // no text
+                break;
             case "kinds": await Kinds(); break;
             case "powers": await Powers(); break;
             case "wild": await Wild(); break;
@@ -271,7 +276,10 @@ public partial class Firsts(Main main, string parts) : Node
         {
             _counts = false;
             _battle.SkipTo((int)(from.ToFloat() * 60 * Tide.TicksPerSecond));
-            foreach ((float zoom, double speed) in new[] { (Battle.NormalZoom, 1.0), (330f, 1.0), (330f, 2.0) })
+            // --paces=1,16: at these speeds, with 60 pictures a second as on a screen.
+            string paces = Option("paces", ""); // no text
+            if (paces != "") Engine.MaxFps = 60; // no text
+            foreach ((float zoom, double speed) in paces == "" ? [(Battle.NormalZoom, 1.0), (330f, 1.0), (330f, 2.0)] : paces.Split(',').Select(p => (330f, (double)p.ToFloat())))
             {
                 _battle.ChangeSpeed(Array.IndexOf(Battle.Speeds, speed) - _battle.SpeedStep);
                 _battle.LookFrom(Thickest(), zoom, 0);
@@ -317,7 +325,13 @@ public partial class Firsts(Main main, string parts) : Node
     private async Task InTheMenu()
     {
         (_part, _what, _counts) = ("menu", "", true); // no text
-        for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalMinutes < Option("minutes", "1").ToFloat();) await Frames(1); // no text
+        for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalMinutes < Option("minutes", "1").ToFloat();) // no text
+        {
+            await Frames(1);
+            // --hand=20: for so many seconds the mouse goes to and fro over the buttons.
+            if (Stopwatch.GetElapsedTime(from).TotalSeconds < Option("hand", "0").ToFloat()) // no text
+                GetViewport().WarpMouse(GetViewport().GetVisibleRect().Size * new Vector2(0.2f, 0.5f + 0.4f * Mathf.Sin(Time.GetTicksMsec() * 0.002f)));
+        }
         _counts = false;
         double[] order = [.. _all.Order()];
         GD.Print($"MENU {order.Length} pictures, middle {order[order.Length / 2]:F1} ms, over 15 ms {order.Count(t => t > 15)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}, {_slow.Sum(s => (long)s.Shaders)} shaders; translated after {Rehearsal.Done.Seconds:F0} s of work");

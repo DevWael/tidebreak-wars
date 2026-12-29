@@ -18,7 +18,7 @@ public static class Campaign
     }
 
     /// <summary>What each campaign is called, by the id in the files of its missions.</summary>
-    public static string NameOf(string campaign) => campaign switch { "nine" => T("Station Nine"), "ten" => T("Station Ten"), "xi" => T("Station Eleven"), "sharp" => T("Sharp battles"), _ => campaign };
+    public static string NameOf(string campaign) => campaign switch { "nine" => T("Station Nine"), "ten" => T("Station Ten"), "xi" => T("Station Eleven"), "xii" => T("Station Twelve"), "sharp" => T("Sharp battles"), _ => campaign };
 
     // ---- The sharp battles: no level, and stars ----
 

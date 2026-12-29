@@ -177,6 +177,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        DoOneOfTheRest();
         FollowMoments();
         TellOfFiles();
         CountToSave(delta);
@@ -184,7 +185,7 @@ public partial class Main : Node
         LookRace();
         if (_battle == null && !_loading)
         {
-            Ahead.Ready = !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this);
+            Ahead.Go(this);
             if (Ahead.Ready && !SelfTest.Started) Rehearsal.Begin();
         }
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
@@ -336,12 +337,12 @@ public partial class Main : Node
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place)? whatIf = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place, Sunk[] Sunken)? whatIf = null)
     {
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
         byte me = Battle.Player;
-        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null);
+        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null, saved == null && replay == null && whatIf == null && chronicle == null, together);
         LoadClock.Of("the loading screen", () => Show(screen));
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
@@ -368,6 +369,7 @@ public partial class Main : Node
         long pictures = LoadClock.Mark;
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(whatIf != null);
+        if (whatIf != null) battle.KnowSunken(whatIf.Value.Sunken);
         if (whatIf is { Place.X: >= 0 } there) battle.LookAt(there.Place);
         if (whatIf != null) foreach (Highlight gone in chronicle!.Highlights.Where(h => h.Kind == HighlightKind.TeamOut)) battle.Course.FellAt[gone.Player] = gone.Tick; // the table at the end names who fell before that
         battle.Paused = true;
@@ -391,10 +393,13 @@ public partial class Main : Node
         }
         if (together == null || chronicle != null || !HasCurtains) LoadClock.Of("what the loading left", TidyUp); // now, and not in the first minute of the battle
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
+        LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory
         _loading = false;
         if (_battle != battle) return;
+        screen.EndPlan();
         Close();
         battle.Paused = false;
+        if (saved == null && replay == null && whatIf == null && chronicle == null) EarlyPlan.Give(battle);
         if (start.IsFaulted) GD.PushWarning($"There is no way in: {start.Exception}"); else if (start.Result) OpenStart(battle);
         if (_away && Settings.Has(Habit.PauseAway) && replay == null && together == null) ShowPause();
 
@@ -449,6 +454,8 @@ public partial class Main : Node
     /// <param name="keeps">Its replay is written down.</param>
     private void EndBattle(bool keeps = true)
     {
+        DoTheRest();
+        _thenTable = null;
         EndPhoto(false);
         if (!Filming && !_jumping) DropFilm();
         if (keeps) Replays.Keep(_battle);
@@ -505,7 +512,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "start-isle", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -710,15 +717,26 @@ public partial class Main : Node
                 : battle.Now.Isle != null ? T($"{map}, the walking island, speed of the sea: {sea}.")
                 : T($"{map}, with bases, speed of the sea: {sea}.")) + " " +
             T($"Graphics {(Video.Preset < 0 ? T("your own mix") : Video.NameOf(Video.Presets[Video.Preset]))} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.");
-        SaveMatch(battle, facts);
-        Replays.Keep(battle);
-        if (battle.Together != null || battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
-        Conquests.Finish(battle);
+        Later(() => SaveMatch(battle, facts));
+        Later(() => Replays.Keep(battle));
+        Later(() =>
+        {
+            if (battle.Together != null || battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+            Conquests.Finish(battle);
+        });
+        if (battle.Race != null) DoTheRest(); // its table comes at once
         if (ShowRaceResult(battle)) return;
-        if (battle.Together != null) { if (!battle.Together.Watches) SharedBest.Keep(battle.Match); BeginFilm(battle); ShowResultTogether(battle, facts); return; }
-        BeginFilm(battle);
-        if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
-        (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
+        if (battle.Together != null)
+        {
+            if (!battle.Together.Watches) Later(() => SharedBest.Keep(battle.Match));
+            Later(() => BeginFilm(battle));
+            ShowResultTogether(battle, facts);
+            return;
+        }
+        if (battle.Mission != null) { Later(() => Campaign.Keep(battle)); Later(() => BeginFilm(battle)); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
+        (Best[] news, Medal[] medals) = ([], []);
+        LaterBeside(() => (news, medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle)); // here and not in ShowTable: that one comes again after the notes
+        Later(() => BeginFilm(battle));
         PlayEnd(battle, ShowTable);
 
         void ShowTable()
@@ -768,7 +786,7 @@ public partial class Main : Node
     // ---- Building blocks ----
 
     /// <param name="back">What Esc does there.</param>
-    private void Show(Control screen, Action? back = null)
+    internal void Show(Control screen, Action? back = null)
     {
         Close();
         _layer.AddChild(_screen = screen);

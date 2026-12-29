@@ -84,7 +84,7 @@ internal sealed class Blocks
 
     public Distances? Known(int goal, int speed)
     {
-        lock (_measured) return _measured.TryGetValue((goal, speed), out Distances? known) && known.Version == Version ? known : null;
+        lock (_measured) return _measured.TryGetValue((goal, speed), out Distances? known) && known.Version == _version[ShipLane] ? known : null;
     }
 
     public void Keep(int goal, int speed, (int, int, int, int)[] rows)
@@ -92,7 +92,7 @@ internal sealed class Blocks
         lock (_measured)
         {
             if (_measured.Count >= 64) _measured.Clear();
-            _measured[(goal, speed)] = new Distances(Version, rows);
+            _measured[(goal, speed)] = new Distances(_version[ShipLane], rows);
         }
     }
 
@@ -108,15 +108,16 @@ internal sealed class Blocks
     public bool Joins(Mover mover, int from, int to, out int all)
     {
         int lane = Lane(mover);
-        if (_joined[lane] is not { } joined || joined.Version != Version) _joined[lane] = joined = Join(_blocks[lane]);
+        if (_joined[lane] is not { } joined || joined.Version != _version[lane]) _joined[lane] = joined = Join(lane);
         int mine = joined.Of[from];
         all = joined.Size[mine];
         return to < 0 || joined.Of[to] == mine;
     }
 
     // Every step can be taken in both directions, see Map.CanStep. So whoever can be reached can also get back, and one walk through all finds them.
-    private Joined Join(Block[] blocks)
+    private Joined Join(int lane)
     {
+        Block[] blocks = _blocks[lane];
         var of = new int[Count * Most];
         List<int> size = [0], row = [];
         for (int start = 0; start < of.Length; start++)
@@ -139,24 +140,38 @@ internal sealed class Blocks
             }
             size.Add(row.Count);
         }
-        return new Joined(Version, of, [.. size]);
+        return new Joined(_version[lane], of, [.. size]);
     }
 
-    /// <summary>Goes up when the ground changes. Whoever searches meanwhile has to begin again.</summary>
-    public int Version { get; private set; }
+    private const int ShipLane = 2;
+    private readonly int[] _version = new int[4]; // for each lane
 
-    /// <summary>The steps of these cells have changed.</summary>
-    public void Renew(int left, int top, int right, int bottom)
+    /// <summary>Goes up when the ground changes for those who move like this. Whoever searches meanwhile has to begin again. A house on land is nothing to a ship.</summary>
+    public int VersionFor(Mover mover) => _version[Lane(mover)];
+
+    /// <summary>The ground of these cells has changed.</summary>
+    /// <param name="steps">For each lane whether a step has changed. Where none has, and the blocks come out as they were, nothing has changed for it.</param>
+    public void Renew(int left, int top, int right, int bottom, ReadOnlySpan<bool> steps)
     {
-        Version++;
         (left, top, right, bottom) = (Math.Max(0, left) >> Shift, Math.Max(0, top) >> Shift, Math.Min(_map.Width - 1, right) >> Shift, Math.Min(_map.Height - 1, bottom) >> Shift);
+        (int west, int north, int east, int south) = (Math.Max(0, left - 1), Math.Max(0, top - 1), Math.Min(Wide - 1, right + 1), Math.Min(High - 1, bottom + 1));
         for (int lane = 0; lane < 4; lane++)
         {
+            Block[] blocks = _blocks[lane];
+            _before.Clear();
+            for (int y = north; y <= south; y++) for (int x = west; x <= east; x++) _before.Add(blocks[y * Wide + x]);
             for (int y = top; y <= bottom; y++) for (int x = left; x <= right; x++) FindParts(lane, y * Wide + x);
-            for (int y = Math.Max(0, top - 1); y <= Math.Min(High - 1, bottom + 1); y++)
-                for (int x = Math.Max(0, left - 1); x <= Math.Min(Wide - 1, right + 1); x++) FindLinks(lane, y * Wide + x);
+            for (int y = north; y <= south; y++) for (int x = west; x <= east; x++) FindLinks(lane, y * Wide + x);
+            bool changed = steps[lane];
+            int at = 0;
+            for (int y = north; y <= south && !changed; y++) for (int x = west; x <= east && !changed; x++) changed = !IsSame(_before[at++], blocks[y * Wide + x]);
+            if (changed) _version[lane]++;
         }
+        _before.Clear();
+
+        static bool IsSame(Block a, Block b) => a.Of.AsSpan().SequenceEqual(b.Of) && a.Parts.AsSpan().SequenceEqual(b.Parts) && a.Links.AsSpan().SequenceEqual(b.Links) && a.First.AsSpan().SequenceEqual(b.First);
     }
+    private readonly List<Block> _before = [];
 
     /// <summary>Cells of one part have the same number: when the tide closes them, or how wet they are for those whom it does not stop.</summary>
     private int BandOf(int lane, int cell)
