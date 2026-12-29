@@ -250,6 +250,14 @@ public class TogetherTests
         Assert.True(told.StartsWith("ok"), told);
     }
 
+    /// <summary>The host crashes, and somebody has got more turns of him than the new host. He says so once, and is not taken for somebody who stands still.</summary>
+    [Theory, InlineData(1), InlineData(4)]
+    public void Who_is_ahead_of_the_new_host_holds_nobody_up(int seed)
+    {
+        string told = Villages.Play(4, 0, 900, seed, "Storm Coast", new Weather(120, 60, 10, 3), 16, "300:crash=0");
+        Assert.True(told.StartsWith("ok"), told);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("300:cheat=1;900:leave=2;1300:back=2")]
