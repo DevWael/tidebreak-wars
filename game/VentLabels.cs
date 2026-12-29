@@ -34,7 +34,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             int shown = Sides.Many ? changes ? taker : owner : -1; // whose sign stands in front of the words
             _said[v] = state;
             float low = Language.IsEnglish ? 0 : 5; // letters with more above and below their line
-            float wide = Math.Max(Wide(name, 18, Title), Wide(state, 16) + (shown >= 0 ? 18 : 0)) + 46;
+            float wide = Math.Max(Wide(name, Kit.Small, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
             var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, (changes || now.Contested[v] ? 52 : 44) + low);
             // The whole name stays on the screen, and never half under a panel.
             box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
@@ -45,9 +45,9 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             Part(this, box, new Color(Dark, 0.80f), new Color(edge, owner < 0 && !now.Contested[v] ? 0.35f : 0.85f), 1.4f);
             Corners(this, box);
             Icon(this, "vent", new Vector2(box.Position.X + 18, box.Position.Y + 21), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);
-            Plain(this, box.Position + new Vector2(35, 19), name, 18, Ink, font: Title);
+            Plain(this, box.Position + new Vector2(35, 19), name, Kit.Small, Ink, font: Title);
             if (shown >= 0) Sides.Draw(this, box.Position + new Vector2(42, 30.5f + low), 5.5f, shown);
-            Plain(this, box.Position + new Vector2(shown >= 0 ? 53 : 35, 36 + low), state, 16, now.Contested[v] ? Gold : Quiet);
+            Plain(this, box.Position + new Vector2(shown >= 0 ? 53 : 35, 36 + low), state, Kit.Mark, now.Contested[v] ? Gold : Quiet);
             if (!changes && !now.Contested[v]) continue;
             // The bar fills towards the side that is taking the vent.
             var bar = new Rect2(box.Position.X + 6, box.End.Y - 9, wide - 12, 5);

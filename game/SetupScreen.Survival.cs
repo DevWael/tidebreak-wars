@@ -22,7 +22,8 @@ public sealed partial class SetupScreen
         var group = new ButtonGroup();
         foreach (BotLevel level in Enum.GetValues<BotLevel>()) Menu.Option(levels, MatchChoice.NameOf(level), WavesAt(level), MatchChoice.Level == level, group, () => Change(() => { MatchChoice.SetLevel(level); return ""; }), 66).Name = $"Waves{level}"; // no text
 
-        var enemy = new CountryKey(Nation.Find(MatchChoice.Enemy), null) { Name = "Country1", CustomMinimumSize = new Vector2(0, 46) };
+        AddPlayer(_players, Kit.Tall, [0, 1], false);
+        var enemy = new FaceKey(Nation.Find(MatchChoice.Enemy), null) { Name = "Country1", CustomMinimumSize = new Vector2(0, Kit.Tall) };
         enemy.Pressed += () => { Main.Click(); _row = "Country1"; PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); }); };
         _players.AddChild(enemy);
 
@@ -31,6 +32,6 @@ public sealed partial class SetupScreen
         BotLevel[] all = Enum.GetValues<BotLevel>();
         Button[] friends = Menu.Choice(_players, [T("Alone"), .. all.Select(MatchChoice.NameOf)], MatchChoice.Friend is { } friend ? (int)friend + 1 : 0, n => Change(() => { MatchChoice.SetFriend(n == 0 ? null : all[n - 1]); return ""; }), high: 46);
         for (int n = 0; n < friends.Length; n++) friends[n].Name = $"Friend{(n == 0 ? "Alone" : all[n - 1])}"; // no text
-        _players.AddChild(new Rivals([(Nation.Find(MatchChoice.Enemy), Look.TeamColour[1])]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _players.AddChild(new Rivals([(Nation.Find(MatchChoice.Enemy), Look.TeamColour[1])], false) { SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 }

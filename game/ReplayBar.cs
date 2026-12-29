@@ -66,7 +66,7 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         PauseBox = Push(ref x, Battle.Frozen ? "play" : "pause", new Tip(Battle.AtEnd ? T("From the start") : Battle.Frozen ? T("Go on") : T("Pause", "match"), "", Act.Freeze), () => Battle.Do(Act.Freeze), Battle.Frozen);
         x += 12;
         Push(ref x, "minus", new Tip(Keys.Of(Act.Slower).Name, "", Act.Slower), () => Battle.Do(Act.Slower), works: Battle.SpeedStep > 0);
-        Plain(this, new Vector2(x + 26, y + 26), $"{Battle.Speed:0.##}x", 21, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(x + 26, y + 26), $"{Battle.Speed:0.##}x", Kit.Text, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
         x += 56;
         Push(ref x, "plus", new Tip(Keys.Of(Act.Faster).Name, "", Act.Faster), () => Battle.Do(Act.Faster), works: Battle.SpeedStep < Battle.Speeds.Length - 1);
 
@@ -75,12 +75,12 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
 
         bool going = show.Pulled != null || show.Target >= 0;
         int there = show.Pulled is { } wanted ? (int)(wanted * Last) : show.Target >= 0 ? show.Target : now.Tick;
-        Plain(this, new Vector2(x + 18, y + 27), Minutes(there), 25, going ? Gold : Ink, font: Title);
+        Plain(this, new Vector2(x + 18, y + 27), Minutes(there), Kit.Title, going ? Gold : Ink, font: Title);
         string whole = Language.Rtl ? $"{Minutes(show.Ticks)} /" : $"/ {Minutes(show.Ticks)}";
-        Plain(this, new Vector2(x + 26 + Wide(Minutes(Math.Max(there, Last)), 25, Title), y + 27), whole, 19, Quiet, font: Title);
-        if (show.Target >= 0 && show.Pulled == null) Spin(new Vector2(x + 130 + Wide(whole, 19, Title), y + 19));
+        Plain(this, new Vector2(x + 26 + Wide(Minutes(Math.Max(there, Last)), Kit.Title, Title), y + 27), whole, Kit.Small, Quiet, font: Title);
+        if (show.Target >= 0 && show.Pulled == null) Spin(new Vector2(x + 130 + Wide(whole, Kit.Small, Title), y + 19));
 
-        if (show.Timeline.Wrong != null) Plain(this, new Vector2(x + 150 + Wide(whole, 19, Title), y + 26), T("The rest cannot be shown."), 18, Look.Danger);
+        if (show.Timeline.Wrong != null) Plain(this, new Vector2(x + 150 + Wide(whole, Kit.Small, Title), y + 26), T("The rest cannot be shown."), Kit.Small, Look.Danger);
         PaintEyes(new Vector2(box.End.X - Edge + 6, y));
         PaintLine(box, there);
 
@@ -88,7 +88,7 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         {
             var key = new Rect2(x, y, Key, Key);
             KeyBox(this, key, Hovers(key), lit, works);
-            Icon(this, icon, key.GetCenter(), 19, lit ? Dark : new Color(Ink, works ? 1 : 0.3f));
+            Icon(this, icon, key.GetCenter(), 19, new Color(Ink, works ? 1 : 0.3f));
             Button(key, _ => { if (works) { Main.Click(); act(); } }, tip);
             x += Key + 5;
             return Seen(key);
@@ -105,14 +105,14 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         foreach (int side in Enumerable.Range(-1, Sides.Count + 1).Where(s => show.OnlyOwn ? s == show.Eyes : s < 0 || Sides.PlayersOf(s).Length > 0).OrderByDescending(s => s))
         {
             string text = side < 0 ? T("All", "sight") : "";
-            float wide = side < 0 ? Wide(text, 19, Strong) + 50 : Key + 6;
+            float wide = side < 0 ? Wide(text, Kit.Small, Strong) + 50 : Key + 6;
             var key = new Rect2(x - wide, corner.Y, wide, Key);
             bool lit = show.Eyes == side;
             KeyBox(this, key, Hovers(key), lit);
             if (side < 0)
             {
-                Icon(this, "eye", key.Position + new Vector2(21, Key / 2), 21, lit ? Dark : Ink);
-                Plain(this, key.Position + new Vector2(37, 25), text, 19, lit ? Dark : Ink, font: Strong);
+                Icon(this, "eye", key.Position + new Vector2(21, Key / 2), 21, Ink);
+                Plain(this, key.Position + new Vector2(37, 25), text, Kit.Small, Ink, font: Strong);
             }
             else Sides.Draw(this, key.GetCenter(), 9.5f, side);
             Button(key, _ => { Main.Click(); Battle.SeeAs(side); }, new Tip(side < 0 ? T("See everything") : T($"See what {Named(side)} sees"), ""));

@@ -49,14 +49,14 @@ public sealed partial class TransportLabels(Hud hud) : HudPart(hud)
         float jump = Mathf.Max(0, 1 - (float)(Battle.Seconds - Battle.BoardedAt(i)) * 4) * 5;
         Color colour = Sides.ColourOf(now.Player[i]);
         string text = $"{taken}";
-        float wide = Math.Max(40 + Wide(text, 22, Title), open ? type.Seats * 9 + 12 : 0), high = 28 + (open ? 12 : 0);
+        float wide = Math.Max(40 + Wide(text, Kit.Text, Title), open ? type.Seats * 9 + 12 : 0), high = 28 + (open ? 12 : 0);
         var box = new Rect2(at.X - wide / 2, at.Y - high - 12 - jump, wide, high);
         if (Hud.IsUnderPanel(box)) return;
         _signs[i] = (box, text);
         Part(this, box, new Color(Dark, 0.88f), new Color(colour, taken > 0 ? 0.95f : 0.5f), 1.5f);
-        float left = box.GetCenter().X - (31 + Wide(text, 22, Title)) / 2;
+        float left = box.GetCenter().X - (31 + Wide(text, Kit.Text, Title)) / 2;
         Icon(this, "aboard", new Vector2(left + 12, box.Position.Y + 14), 22, colour);
-        Plain(this, new Vector2(left + 28, box.Position.Y + 22), text, 22, taken > 0 ? Ink : Quiet, font: Title);
+        Plain(this, new Vector2(left + 28, box.Position.Y + 22), text, Kit.Text, taken > 0 ? Ink : Quiet, font: Title);
         if (Sides.Many && Sides.SideOf(now.Player[i]) != Sides.Own) Sides.Draw(this, box.Position + new Vector2(0, 2), 6, Sides.SignOf(Sides.SideOf(now.Player[i])), colour, new Color(0, 0.02f, 0.03f, 0.9f));
         if (!open) return;
         for (int k = 0; k < type.Seats; k++)

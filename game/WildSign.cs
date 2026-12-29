@@ -53,7 +53,7 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
         }
         else if (Clock % 1 < 0.5) Look.Part(this, box.Grow(-5), new Color(Danger, 0.16f), Danger); // it is a danger from the first moment
         Icon(this, IconOf(one.Kind), new Vector2(box.GetCenter().X, box.Position.Y + 27), 38, fire);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, 25, lasts ? Ink : Gold, HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lasts ? Ink : Gold, HorizontalAlignment.Center, Title);
         Button(box, _ => Battle.LookAt(PlaceOf(one)), new Tip(NameOf(one.Kind), ""));
     }
 

@@ -254,6 +254,8 @@ public partial class Main
         Action back = battle != null ? ShowPause : ShowHome;
         var saves = new SavesScreen(battle, naming);
         saves.Closed += back;
+        saves.Page += ShowKept;
+        if (battle == null) _kept = Kept.Saves;
         saves.Load += file => LoadSaved(file, sentence => { if (IsInstanceValid(saves)) saves.Refused(file, sentence); });
         saves.Save += name => SaveNamed(saves, battle!, name);
         Show(saves, back);
