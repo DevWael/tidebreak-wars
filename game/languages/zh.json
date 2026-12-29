@@ -1607,7 +1607,10 @@
   "Day and night": "昼夜交替",
   "-{0}%, but not for buildings with power": "-{0}%，有电的建筑除外",
   "-{0}% distance to find them": "发现距离-{0}%",
-  "-{0}% when the target has no light": "目标无照明时-{0}%"
+  "-{0}% when the target has no light": "目标无照明时-{0}%",
+  "Back to normal": "恢复默认",
+  "Fewer orders": "收起命令",
+  "All orders": "全部命令"
  },
  "battle: orders and units": {
   "Base folds up": "基地正在收起",
@@ -2201,7 +2204,9 @@
   "{0} · {1} m": "{0} · {1}米",
   "No room for a gate": "放不下大门",
   "Unused money": "闲置资金",
-  "Unit of the match": "本局最佳单位"
+  "Unit of the match": "本局最佳单位",
+  "BUILT": "已建",
+  "Enough money in {0}": "{0}后资金足够"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}：{1}后被冻住",
@@ -2907,7 +2912,9 @@
   "Swap the sticks": "交换左右摇杆",
   "Vibration": "震动",
   "Buttons": "按键",
-  "Press a button": "请按下按键"
+  "Press a button": "请按下按键",
+  "Rivals remember": "宿敌会记住你",
+  "They know your last matches.": "他们了解你最近的对局。"
  },
  "help": {
   "How to play": "玩法说明",
@@ -3356,7 +3363,18 @@
   "October#alone": "10月",
   "November#alone": "11月",
   "December#alone": "12月",
-  "Play from here": "从这里开始玩"
+  "Play from here": "从这里开始玩",
+  "Your matches": "我的对局",
+  "{0} allies": {
+   "other": "{0}名盟友"
+  },
+  "{0} enemies": {
+   "other": "{0}名敌人"
+  },
+  "Coast": "海岸",
+  "Wins in a row": "连胜",
+  "With praise": "有祝贺",
+  "No praise": "无祝贺"
  },
  "upgrades": {
   "Arc Rounds": "电弧弹",
@@ -3983,7 +4001,8 @@
   "{0} of {1} regions": "{0}/{1}个地区",
   "{0} regions": {
    "other": "{0} 个地区"
-  }
+  },
+  "Mixed#levels": "混合"
  },
  "game/MatchScreens.cs": {
   "To the map": "返回地图"
@@ -4647,17 +4666,17 @@
   "THE WALKING ISLAND": "行走之岛",
   "The walking island, {0}": "行走之岛，{0}",
   "IT FALLS": "它倒下了",
-  "ITS HEART IS OPEN": "核心已暴露",
+  "ITS HEART IS OPEN": "心脏已暴露",
   "IT IS ASHORE": "它已登岸",
   "IT WAKES": "它将苏醒",
   "IT STANDS UP": "它将起身",
-  "IT KNEELS DOWN": "它将停下",
+  "IT KNEELS DOWN": "它将跪下",
   "The island lies in the sea": "岛屿已沉入大海",
   "Best time: {0}": "最快用时：{0}",
   "{0}, the walking island, speed of the sea: {1}.": "{0}，行走之岛，潮汐速度：{1}。",
   "Terrace Gun": "台地炮",
   "Island Hangar": "岛屿机库",
-  "Island Yard": "岛屿船坞",
+  "Island Yard": "岛屿工厂",
   "Island Shield": "岛屿护盾",
   "Island Leg": "岛屿之腿",
   "Heart of the Island": "岛屿之心",

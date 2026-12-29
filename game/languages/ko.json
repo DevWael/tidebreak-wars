@@ -1607,7 +1607,10 @@
   "Day and night": "낮과 밤",
   "-{0}%, but not for buildings with power": "-{0}%, 전력이 있는 건물은 제외",
   "-{0}% distance to find them": "발견 거리 -{0}%",
-  "-{0}% when the target has no light": "목표에 빛이 없으면 -{0}%"
+  "-{0}% when the target has no light": "목표에 빛이 없으면 -{0}%",
+  "Back to normal": "기본값으로",
+  "Fewer orders": "명령 접기",
+  "All orders": "모든 명령"
  },
  "battle: orders and units": {
   "Base folds up": "기지 접는 중",
@@ -2201,7 +2204,9 @@
   "{0} · {1} m": "{0} · {1}m",
   "No room for a gate": "문을 달 자리가 없습니다",
   "Unused money": "쓰지 않은 자금",
-  "Unit of the match": "이 게임의 유닛"
+  "Unit of the match": "이 게임의 유닛",
+  "BUILT": "완공",
+  "Enough money in {0}": "{0} 후 자금 충분"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: {1} 뒤 얼음에 갇힘",
@@ -2907,7 +2912,9 @@
   "Swap the sticks": "좌우 스틱 바꾸기",
   "Vibration": "진동",
   "Buttons": "버튼",
-  "Press a button": "버튼을 누르십시오"
+  "Press a button": "버튼을 누르십시오",
+  "Rivals remember": "라이벌의 기억",
+  "They know your last matches.": "최근 경기를 알고 있습니다."
  },
  "help": {
   "How to play": "게임 방법",
@@ -3356,7 +3363,18 @@
   "October#alone": "10월",
   "November#alone": "11월",
   "December#alone": "12월",
-  "Play from here": "여기서부터 플레이"
+  "Play from here": "여기서부터 플레이",
+  "Your matches": "내 경기",
+  "{0} allies": {
+   "other": "아군 {0}명"
+  },
+  "{0} enemies": {
+   "other": "적 {0}명"
+  },
+  "Coast": "해안",
+  "Wins in a row": "연승",
+  "With praise": "축하 있음",
+  "No praise": "축하 없음"
  },
  "upgrades": {
   "Arc Rounds": "전격탄",
@@ -3983,7 +4001,8 @@
   "{0} of {1} regions": "{1}개 지역 중 {0}",
   "{0} regions": {
    "other": "지역 {0}개"
-  }
+  },
+  "Mixed#levels": "혼합"
  },
  "game/MatchScreens.cs": {
   "To the map": "지도로"
@@ -4647,7 +4666,7 @@
   "THE WALKING ISLAND": "걷는 섬",
   "The walking island, {0}": "걷는 섬, {0}",
   "IT FALLS": "무너진다",
-  "ITS HEART IS OPEN": "심장이 열렸다",
+  "ITS HEART IS OPEN": "심장이 드러났다",
   "IT IS ASHORE": "해안에 올랐다",
   "IT WAKES": "깨어난다",
   "IT STANDS UP": "일어선다",
@@ -4657,7 +4676,7 @@
   "{0}, the walking island, speed of the sea: {1}.": "{0}, 걷는 섬, 조수 속도: {1}.",
   "Terrace Gun": "섬 포대",
   "Island Hangar": "섬 격납고",
-  "Island Yard": "섬 조선소",
+  "Island Yard": "섬 공장",
   "Island Shield": "섬 보호막",
   "Island Leg": "섬의 다리",
   "Heart of the Island": "섬의 심장",
