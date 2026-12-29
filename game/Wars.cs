@@ -50,14 +50,18 @@ internal static class Wars
         return null;
     }
 
-    /// <summary>Writes it down, but never an earlier round over a later one.</summary>
+    /// <summary>Writes it down, but never over a copy in which more was fought.</summary>
     public static void Keep(Alliance war)
     {
         if (war.Rounds.Count == 0) return; // it has not begun
         try
         {
             string file = FileOf(war.Id);
-            if (Read(file) is { } kept && kept.War.Round >= war.War.Round) return;
+            if (Read(file) is { } kept)
+            {
+                if (!war.IsFurther(kept)) return;
+                _seen = (war.Id, war.Shared(kept));
+            }
             Alliance written = Alliance.Read(war.Write())!;
             written.CallOff();
             Directory.CreateDirectory(Folder);
@@ -84,6 +88,9 @@ internal static class Wars
     // ---- What was told already ----
 
     private static (ulong War, int Round) _told;
+    private static (ulong War, int Changes) _seen;
+    /// <summary>So many changes of the map does the player of this computer know: all before the last round, or fewer when friends have played on without him.</summary>
+    public static int Seen(Alliance war) => _seen.War == war.Id ? Math.Min(_seen.Changes, war.War.Told) : war.War.Told;
     /// <summary>The news of a round are played once, also when the map is built anew.</summary>
     public static bool IsTold(Alliance war) => _told == (war.Id, war.War.Round);
     public static void Tell(Alliance war) => _told = (war.Id, war.War.Round);
