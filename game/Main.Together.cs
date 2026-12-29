@@ -59,6 +59,7 @@ public partial class Main
             var names = Sides.Persons;
             await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player < 0 ? FirstEyes(session) : arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
             if (!IsInstanceValid(this) || !IsInsideTree() || Friends != session) return;
+            if (arrival.Player >= 0) _battle?.LeadsOn();
             if (before != null && arrival.Repairs && _battle != null) _battle.LookAs(before);
             session.Loaded();
         }
@@ -97,7 +98,7 @@ public partial class Main
         // Everybody counts the round for himself, before the host can go on.
         if (battle.Together!.FinishRound(battle.Match, battle.Now.Winner == battle.Side)) Wars.Keep(battle.Together.War!);
         battle.Together.IsOver();
-        if (battle.Mission is { } mission)
+        if (battle.Mission is { } mission && !battle.Together.Watches)
         {
             Campaign.Keep(battle);
             TogetherScreen.GoOn(battle.Now.Winner == battle.Side ? mission.Next ?? mission : mission, battle.Match.MissionLevel, Battle.Player != 0);

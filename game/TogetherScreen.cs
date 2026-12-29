@@ -87,6 +87,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         MatchChoice.Load();
         TakeKind();
+        TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Build();
         Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };

@@ -99,12 +99,14 @@ internal sealed partial class Referee
         if (frame.Survival) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
+        Member[] stay = [.. _members.Where(m => StaysReady(m.Chair))]; // before anybody moves
         if (chairs.Length > room)
         {
             // Persons move up before places are lost. Who finds none has to go.
             Chair[] ordered = [.. chairs.OrderBy(c => c.Kind == ChairKind.Person ? 0 : c.Kind == ChairKind.Computer ? 1 : 2)];
             foreach (Member member in _members) member.Chair = Array.IndexOf(ordered, chairs[member.Chair]);
             chairs = ordered[..room];
+            _peersChanged = true;
             foreach (Member member in _members.Where(m => m.Chair >= room).ToArray()) SendAway(member, Refusal.Full);
         }
         else if (chairs.Length < room) chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
@@ -116,7 +118,7 @@ internal sealed partial class Referee
         if (story == null) _before = null;
         // The host is always ready: else he could not start any more after a change.
         for (int n = 0; n < chairs.Length; n++)
-            chairs[n] = chairs[n] with { Ready = chairs[n].Kind == ChairKind.Person && (n == 0 || StaysReady(n)), Team = waves != null || story != null ? 0 : Table.Waves != null || ends ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
+            chairs[n] = chairs[n] with { Ready = chairs[n].Kind == ChairKind.Person && (n == 0 || stay.Any(m => m.Chair == n)), Team = waves != null || story != null ? 0 : Table.Waves != null || ends ? n % teams : chairs[n].Team < teams ? chairs[n].Team : teams == 2 ? 1 : n, Start = other ? -1 : chairs[n].Start };
         Table = new Table(frame with { Players = [], Shared = false }, chairs, waves, story);
         TellTable();
     }
@@ -298,7 +300,7 @@ internal sealed partial class Referee
     private string Apart(string name)
     {
         string own = name;
-        for (int n = 2; _members.Any(m => string.Equals(m.Name, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
+        for (int n = 2; Everybody.Any(m => string.Equals(m.Name, own, StringComparison.OrdinalIgnoreCase)); n++) own = $"{(name.Length > Post.MostName - 2 ? name[..(Post.MostName - 2)].TrimEnd() : name)} {n}";
         return own;
     }
 
@@ -351,7 +353,7 @@ internal sealed partial class Referee
                 int first = from.Num(0);
                 for (int count = from.Num(0, Post.MostTurns), n = 0; n < count; n++) { Turn turn = Post.ReadTurn(ref from); if (first + n == _next) Issue(turn with { Keep = false }); }
                 break;
-            case Word.Answer when Playing: HearAnswer(member, from.Yes()); break;
+            case Word.Answer when Playing: HearAnswer(member, from.Num(0, World.MostPlayers - 1), from.Yes()); break;
             case Word.Again when Playing || Setup is { War: not 0 }: if (Over) _again = true; break; // as soon as nobody is in the middle of this list
             case Word.Bye:
                 if (Setup == null) Stand(member);

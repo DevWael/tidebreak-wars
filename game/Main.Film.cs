@@ -112,7 +112,7 @@ public partial class Main
 
     private void DropFilm()
     {
-        _filmWork?.Dispose();
+        if (_filmWork != _peakWork) _filmWork?.Dispose(); // or its tape still tells the greatest moment: Main.Evening.cs
         (_filmWork, _matchFilm) = (null, null);
     }
 

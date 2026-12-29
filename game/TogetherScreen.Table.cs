@@ -32,14 +32,26 @@ public sealed partial class TogetherScreen
     // Matches together are fought with bases, against each other or against waves. What he had chosen for himself comes back when he leaves.
     private void TakeKind()
     {
-        _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
+        _kind ??= (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
         if (TakeShortKind()) return;
         if (_session is { IsHost: true, Table.Waves: not null }) MatchChoice.SetSurvival(true); // back from a match of survival
-        else if (_kind is not { Bases: true, Survival: false, Harbour: false }) MatchChoice.SetBases(true);
+        else if (!MatchChoice.Bases || MatchChoice.Survival || MatchChoice.Harbour) MatchChoice.SetBases(true);
+    }
+
+    private MatchChoice.Wish? _wish;
+
+    // The host has gone: what lies on the table stays, and is not what the next one had chosen for himself.
+    private void TakeTable()
+    {
+        if (_session is not { IsHost: true, Evening.IsEmpty: false, Table: { Story: null, War: null, Frame: var frame } } || frame == FrameNow()) return;
+        _wish ??= MatchChoice.Own;
+        MatchChoice.Adopt(frame);
     }
 
     private void GiveKindBack()
     {
+        if (_wish is { } wish) MatchChoice.GiveBack(wish);
+        _wish = null;
         if (_kind is not { } kind) return;
         _kind = null;
         if (kind.Survival) MatchChoice.SetSurvival(true); else if (kind.Harbour) MatchChoice.SetHarbour(); else MatchChoice.SetBases(kind.Bases);

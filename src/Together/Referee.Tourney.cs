@@ -31,8 +31,22 @@ internal sealed partial class Referee
     private void FollowTourney()
     {
         if (Tourney != null && !Table.MayHaveTourney(Table.Frame)) Tourney = null;
-        if (Tourney is { Champion: < 0 }) Tourney = Tourney.Without(k => _members.Any(m => m.Print == k) || _places.ContainsKey(k));
+        if (Tourney is { Champion: < 0 })
+        {
+            Tourney = Tourney.Without(k => _members.Any(m => m.Print == k) || _places.ContainsKey(k));
+            if (Tourney.Champion >= 0) CountTourney(Tourney);
+        }
         if (!ReferenceEquals(Table.Tourney, Tourney)) Table = Table with { Tourney = Tourney };
+    }
+
+    // It is decided because somebody has gone home: no match tells the cup, so the host does it here.
+    private void CountTourney(Tourney tourney)
+    {
+        Companion[] here = [.. _members.Where(m => tourney.People.Contains(m.Print)).Select(m => new Companion(m.Print, m.Name, Table.Chairs[m.Chair].Country, Table.Chairs[m.Chair].Colour))];
+        ulong best = tourney.People[tourney.Champion], seed = tourney.People.Aggregate((ulong)(Evening?.Games.Length ?? 0) + 1, (all, key) => unchecked(all * 1_000_003 + key));
+        if (Evening == null || here.All(c => c.Key != best)) return;
+        int seconds = tourney.Duels.Sum(d => d.Seconds is var s && s < 100_000 ? s : 0);
+        Evening = Evening.With(new Played(Way.Tournament, NewCoast.OwnCoast.Card(Table.Frame.Map), seed, seconds, [.. here.Select(c => c.Key)], [best]), here, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
     }
 
     // The two who play next sit at the table. After a change of the host they may still be on their way.

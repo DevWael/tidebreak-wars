@@ -16,13 +16,15 @@ public sealed partial class Session
     {
         int next = tourney.Next;
         if (next < 0 || Persons.FirstOrDefault(p => match.Setup.Players[p.Player].Side == match.Winner) is not { } winner) return null;
+        // Whoever has gone home and is led by a computer has lost.
+        if (winner.Presence == Presence.Led && Persons.FirstOrDefault(p => p.Player != winner.Player && p.Presence != Presence.Led) is { } still) winner = still;
         _tourney = tourney.With(next, Array.IndexOf(tourney.People, winner.Key), match.World.Tick / Tide.TicksPerSecond);
         _referee?.SetTourney(_tourney);
         Note($"match {next} of the tournament goes to {winner.Name}");
         if (_tourney.Champion is not (>= 0 and var champion)) return null;
         ulong best = _tourney.People[champion];
         var there = _tourney.People.Select(k => (Key: k, Chair: SeatOf(k))).Where(p => p.Chair != null).Select(p => new Companion(p.Key, p.Chair!.Name, p.Chair.Country, p.Chair.Colour));
-        return (new Played(Way.Tournament, NewCoast.OwnCoast.Card(match.Setup.Map), match.Setup.Seed, _tourney.Duels.Sum(d => Math.Min(d.Seconds, 100_000)), [.. _tourney.People], [best]), [.. there]);
+        return (new Played(Way.Tournament, NewCoast.OwnCoast.Card(match.Setup.Map), match.Setup.Seed, _tourney.Duels.Sum(d => d.Seconds < 100_000 ? d.Seconds : 0), [.. _tourney.People], [best]), [.. there]);
     }
 
     private readonly Dictionary<ulong, string> _names = [];         // of all who have sat here tonight

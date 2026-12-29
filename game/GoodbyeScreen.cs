@@ -9,6 +9,8 @@ namespace TidebreakWars.Game;
 public sealed partial class GoodbyeScreen(Evening evening, ulong me, bool canWatch) : Control
 {
     public event Action? Closed;
+    /// <summary>The greatest moment has become known only now.</summary>
+    internal bool IsBehind(Evening now) => now.Id == evening.Id && now.Greatest?.Seed != evening.Greatest?.Seed;
     /// <summary>The greatest moment once more, from the replay of its match.</summary>
     public event Action<Played>? Watched;
 
