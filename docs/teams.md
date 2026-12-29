@@ -58,7 +58,7 @@ The two smallest ones, 7 and 8, are the blue and the red that were there before.
 
 PLAY has one computer against you, as always. On the set-up each computer has a band, a friend at the left and an enemy at the right: `game/SetupScreen.Players.cs`, and [interface.md](interface.md#the-set-up). What is chosen and saved is in `game/MatchChoice.Seats.cs`.
 
-- Each row has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first), a colour, a start place and a side. The rows stand below the names of the sides: your team, and the enemies. Two arrows at the end of a row take it to another side, or to a new one.
+- Each has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first), a colour, a start place and a side, all in the panel that a press on his band opens. The bands stand below the names of the sides: your team, and the enemies.
 - One press sets the usual matches: one against one, all against all, 2 against 2, 4 against 4, you against all, four teams of 2. Only those that fit the map are there.
 - A map has as many places as it has starts. A map with two starts has two sides, and two bases fit on each, so it has four places and two teams. With three bases on a side the third one starves: in a test on all five maps, 14 minutes of 3 against 3 on Medium left at least one player on each map without a vent. When a side gets too many, a computer changes to the other side, and the screen says which one.
 - There is always somebody to fight against: the last enemy can neither be closed nor become a friend.
@@ -69,18 +69,18 @@ PLAY has one computer against you, as always. On the set-up each computer has a 
 
 ### Your place and your colour
 
-The code is in `game/MatchChoice.Wishes.cs` and `game/SetupScreen.Map.cs`.
+The code is in `game/MatchChoice.Wishes.cs` and `game/SidesScreen.Marks.cs`.
 
-- **Places.** The map has a numbered button for each start place. On the set-up a click takes one for you, and a second click leaves it to chance again. The field for the place in a row chooses that of a computer. A place in the colour of a player is his; a pale one is free.
+- **Places.** The map has a numbered button for each start place. On the set-up a click takes one for you, and a second click leaves it to chance again. The panel of a computer chooses that of him. A place in the colour of a player is his; a small dark one is free.
 - Two never share a place. Whoever takes one that somebody has changes places with him, and the screen says so.
 - **Near** are places at most 800 m apart. That is at most 136 seconds for a tank; all others are 157 seconds or more. A dashed line joins them, a red one leads to an enemy at your door, and a line names him. An unfair choice is allowed.
 - **Random** is the usual. When nobody has chosen, the pairs and rows of [maps.md](maps.md#which-start-places-a-small-match-gets) are the same as before, with the same seed. When somebody has, one against one and two against two still start near each other: first the even pairs and rows with that place, then any neighbours. In all other matches the rules put the rest beside their allies and far from enemies.
 - **Colours.** You have one of the eight, blue at first. A computer has one or leaves it to chance, then the seed gives him one that nobody has. What somebody has cannot be taken.
 - **Survival** has your place and your colour. The waves are red, and blue when you are red. A friend starts beside you.
-- A place that a map does not have is left to chance there and is back on the next map that has it. The same happens to a colour or place that two would have: you come first, then the computers in their order. A closed row forgets both.
+- A place that a map does not have is left to chance there and is back on the next map that has it. The same happens to a colour or place that two would have: you come first, then the computers in their order. Who is sent away forgets both.
 - QUICK MATCH, and "Play again" after one against one, use the same choice, and chance decides anew. With more players "Play again" and "Play on" bring the same match again: same countries, same colours, and the places that the set-up had fixed. "Restart match" has exactly the same places and colours.
 - In a match both stand in `PlayerSetup` (`Start`, `Colour`), so saves have them. The rules never ask for the colour, and a test proves that it changes nothing.
-- **With the keys:** the arrows go from button to button, Enter presses, Esc closes the list, then the screen.
+- **With the keys:** the arrows go from button to button, Enter presses, Esc closes the panel, then the screen.
 - For pictures: `--colours=2,0,...` beside `--teams`, `--plain-sides` for the switch, and `PARTS=colours tools/screens.sh FOLDER`. The part `wishes` of the self-test plays all of this.
 
 ![Eight players with places and colours](../design/shots/place-and-colour-setup.jpg) ![Chosen colours in a battle and on its small map](../design/shots/place-and-colour-battle.jpg) ![The same with the switch on](../design/shots/place-and-colour-switch.jpg)
