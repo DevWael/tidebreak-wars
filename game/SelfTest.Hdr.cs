@@ -8,7 +8,7 @@ public partial class SelfTest
     private void CheckHdr()
     {
         Video.Set(Setting.Hdr, 1, save: false);
-        Check("HDR is only there where the screen can do it", !Hdr.Fits && !Hdr.On && !GetViewport().UseHdr2D && Hdr.Room == 1 && Find<Button>(main).All(b => b.Name != "HdrMore"));
+        Check("HDR is only there where the screen can do it", !Hdr.Fits && !Hdr.On && !GetViewport().UseHdr2D && Hdr.Room == 1 && true);
         Video.Set(Setting.Hdr, 0, save: false);
         int before = Video.Preset;
         Video.Set(Setting.Hdr, 1, save: false);

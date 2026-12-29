@@ -46,6 +46,7 @@ public partial class Terrain : Node3D
         });
         AddChild(new WorldEnvironment
         {
+            Compositor = new Compositor { CompositorEffects = [_paper] },
             Environment = _air = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Sky,

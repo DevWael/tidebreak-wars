@@ -37,6 +37,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private (Act Act, int Which)? _asks; // the button that waits for a key
     private Label? _rate, _title, _note;
     private Button? _help;
+    private Label? _noHdr;
     private Label? _own;
     private Button[] _sizeKeys = [];
     private HBoxContainer _foot = null!;
@@ -64,6 +65,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         _all.SizeFlagsVertical = SizeFlags.ExpandFill;
         _foot = Menu.Row(body, 16);
         Video.Changed += Refresh;
+        Hdr.Changed += Refresh;
         Graphics.Holds = true;
         Open(Current);
     }
@@ -191,7 +193,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void AddList(Setting first, Setting last)
     {
         for (Setting setting = first; setting <= last; setting++)
-            if (setting switch { Setting.Monitor => DisplayServer.GetScreenCount() > 1, Setting.SharpText => WindowPoints.Matters, Setting.Hdr => Hdr.Fits, _ => true }) AddSetting(setting);
+            if (setting switch { Setting.Monitor => DisplayServer.GetScreenCount() > 1, Setting.SharpText => WindowPoints.Matters, Setting.Hdr => Hdr.Fits || Video.Has(Setting.Hdr), _ => true }) AddSetting(setting);
     }
 
     private static readonly string[] VolumeNotes =
@@ -505,6 +507,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     public override void _ExitTree()
     {
         Video.Changed -= Refresh;
+        Hdr.Changed -= Refresh;
         Graphics.Holds = false;
         PadHand.Ask(null);
     }
@@ -545,6 +548,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         {
             CheckButton turn = _switches[setting] = AddSwitch(row, Video.Has(setting), on => { Video.Set(setting, on ? 1 : 0); Explain(setting); });
             turn.Name = $"{setting}More";
+            if (setting == Setting.Hdr) row.MoveChild(_noHdr = Menu.Words(row, T("Not on this screen"), Kit.Small, Kit.Quiet), turn.GetIndex());
         }
         else if (info.Values[0].EndsWith('%'))
         {
@@ -644,6 +648,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void Refresh()
     {
         foreach ((Setting setting, Label value) in _values) Fit(value, Video.NameOf(Video.Of(setting).Values[Video.Get(setting)]));
+        if (_noHdr != null && IsInstanceValid(_noHdr)) _noHdr.Visible = !Hdr.Fits;
         foreach ((Setting setting, CheckButton turn) in _switches) turn.SetPressedNoSignal(Video.Has(setting));
         foreach ((Setting setting, HSlider slider) in _sliders)
         {
