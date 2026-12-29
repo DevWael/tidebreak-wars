@@ -12,7 +12,7 @@ public partial class SelfTest
         await Press("Rules");
         await Frames(3);
         Shoot("weather-rules");
-        await Press("Often");
+        await Turn("RuleWeatherMore");
         await Frames(2);
         Check("the rules with the choice of the weather fit the screen", Fits());
         await Press("Done");

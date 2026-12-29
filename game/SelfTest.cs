@@ -876,9 +876,9 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckPowers()
     {
         await Press("Easy");
-        await PressRule("None");
+        await Rule("RuleWeaponsLess");
         bool none = MatchChoice.Weapons == MassWeapons.None && new Match(MatchChoice.Setup(1)) is var without && without.IsForbidden(without.World.Types.Find("missile-silo"));
-        await PressRule("All");
+        await Rule("RuleWeaponsMore");
         Check("weapons of mass destruction can be forbidden before the match", none && MatchChoice.Weapons == MassWeapons.All);
         // Nobody plays the other side: the computer would hunt the silo.
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("egypt", "germany"));
@@ -1271,10 +1271,10 @@ public partial class SelfTest(Main main) : Node
         await Press("Easy");
         await PressRule("Vents only");
         await Press("Rules");
-        bool closed = FindButton(main, "Unlimited money")!.Disabled;
+        bool closed = !Find<Button>(main).Any(b => b.Name == "RuleMoneySwitch");
         await Press("Done");
         await PressRule("With bases");
-        await PressRule("Unlimited money");
+        await Rule("RuleMoneySwitch");
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
         Check("unlimited money can be chosen for a match with bases, and is remembered", closed && MatchChoice.Setup(1).UnlimitedMoney && kept.GetValue("match", "unlimited_money").AsBool());
@@ -1382,7 +1382,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Rules");
         await Frames(2);
         Shoot("rules-sea");
-        Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
+        Check("the rules of the match show what the settings chose", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Low water, no tide") && Fits());
         Video.Set(Setting.InterfaceSize, 4);
         await Frames(4);
         Shoot("setup-sea-large");
@@ -1395,7 +1395,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         await Press("Rules");
         await Frames(3);
-        await Press("Off, high water");
+        await Turn("RuleSeaMore");
         await Press("Done");
         await Frames(3);
         Shoot("setup-sea");
@@ -1810,6 +1810,20 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>Changes a rule of the match in the window behind "Rules".</summary>
+    /// <summary>One press on the switch or an arrow of a rule, in the window that is open.</summary>
+    private Task Turn(string key) => Click(Find<Button>(main).Single(b => b.Name == key && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+
+    /// <summary>The same with the window opened before and closed after it.</summary>
+    private async Task Rule(string key)
+    {
+        await Press("Rules");
+        await Frames(2);
+        await Turn(key);
+        await Frames(2);
+        await Press("Done");
+        await Frames(3);
+    }
+
     private async Task PressRule(string rule)
     {
         if (FindButton(main, rule) == null) await Press("Rules");
