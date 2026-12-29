@@ -75,7 +75,7 @@ public abstract partial class ChoiceScreen
             int size = LettersIn(right - left, Size.Y);
             string[] lines = Size.Y >= TwoLines && Look.Wide(whole, size, Look.Strong) > right - left ? InTwo(whole, right - left) : [whole];
             for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(left, Size.Y / 2 + size * (0.36f + 1.15f * (n - (lines.Length - 1) * 0.5f))), lines[n], Menu.Letters(lines[n], size, right - left, Look.Strong, true), Mine ? Kit.Chosen : Kit.Rest, font: Look.Strong);
-            if (!Disabled && !Rests) Look.Icon(this, "right", new Vector2(Size.X - 14, Size.Y / 2), 18, IsHovered() ? Colors.White : Kit.Chosen);
+            if (!Disabled) Look.Icon(this, "right", new Vector2(Size.X - 14, Size.Y / 2), 18, IsHovered() ? Colors.White : Rests ? new Color(Kit.Quiet, 0.55f) : Kit.Chosen);
         }
     }
 }

@@ -27,9 +27,9 @@ public abstract partial class ChoiceScreen : Control
     {
         protected override void Paint()
         {
-            Color ink = IsHovered() ? Colors.White : Kit.Chosen;
+            Color ink = IsHovered() ? Colors.White : Rests ? new Color(Kit.Quiet, 0.55f) : Kit.Chosen;
             paint(this, new Rect2(4, 4, Size.X - (Disabled && Plate == null ? 8 : 26), Size.Y - 8));
-            if (Disabled || Rests) return; // it only shows what somebody else has chosen
+            if (Disabled) return; // it only shows what somebody else has chosen
             Vector2 at = new(Size.X - 15, Size.Y / 2 + 1);
             DrawPolyline([at + new Vector2(-5, -3), at + new Vector2(0, 3), at + new Vector2(5, -3)], ink, 2.2f, true);
         }

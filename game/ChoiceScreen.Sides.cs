@@ -38,7 +38,7 @@ public abstract partial class ChoiceScreen
 
     private sealed partial class SideKey : SetupScreen.Tile
     {
-        protected override void Paint() { if (!Rests && !Disabled) Look.Icon(this, "sides", Size / 2, 24, IsHovered() ? Colors.White : Kit.Chosen); }
+        protected override void Paint() { if (!Disabled) Look.Icon(this, "sides", Size / 2, Rests ? 20 : 24, IsHovered() ? Colors.White : Rests ? new Color(Kit.Quiet, 0.55f) : Kit.Chosen); }
     }
 
     // ---- The room of the panel ----
