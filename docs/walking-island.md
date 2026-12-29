@@ -140,5 +140,5 @@ Computers in place of the players, each of the same level as the island, 12 matc
 
 - **No person has played it.** Computers say whether a level can be won at all and how long it takes, not whether it is fun or whether one is surprised in a bad way.
 - **No real graphics card.** Not one of our machines has one. The numbers of triangles and looks stay within [speed.md](speed.md), but nobody has measured frames on the M1 Pro.
-- **With friends** it was played by programs over a bad network, not by people in two houses.
+- **With friends** it was played by programs over a bad network, also with everybody leaving and coming back in each act ([hunt.md](hunt.md)), not by people in two houses.
 - The computers seldom go up on it with soldiers. How good that is for a person nobody knows.
