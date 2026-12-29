@@ -37,7 +37,7 @@ public sealed partial class HomeScreen : Control
         VBoxContainer words = Menu.Column(top, -14);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T("Tidebreak"), 82);
-        Menu.Heading(words, T("W A R S"), Kit.Page, Kit.Quiet).AddThemeConstantOverride("line_spacing", 0);
+        Menu.Heading(words, T("W A R S"), Kit.Page, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
         bool isNew = Newcomer.IsNew && !_more;
         LanguageWindow.Key(top, this, () => Changed?.Invoke());
