@@ -230,8 +230,8 @@ public abstract partial class SidesScreen
         {
             if (_form.Room <= 0) return;
             Look.Turn(this);
-            Color ground = _ground, clear = new(ground, 0);
             bool narrow = false, large = Large, hot = !Disabled && (IsHovered() || HasFocus()) || Open, bright = Mine || hot;
+            Color ground = hot ? _ground.Lerp(Kit.Lit, Open ? 0.8f : 0.4f) : _ground;
             float lean = (_form.Wide - _form.Room - 16) / 2, middle = Middle(large);
             // Beside the words the face goes a little below them and fades there.
             const float fade = 40;
@@ -261,21 +261,18 @@ public abstract partial class SidesScreen
                     art.Draw(this, face, 1, default, view);
                 }
                 else CommanderFace.Draw(this, Nation, face);
-                if (!bright) DrawRect(face, new Color(ground, 0.22f));
+                if (!bright) DrawRect(face, new Color(_ground, 0.22f));
             }
-            Color foot = hot ? ground.Lerp(Kit.Lit, Open ? 0.8f : 0.4f) : ground; // the ground of the words
             if (large)
             {
                 float from = middle - 130, full = middle - 50;
-                DrawPolygon([new(0, from), new(Size.X, from), new(Size.X, full), new(0, full)], [new(foot, 0), new(foot, 0), new(foot, 0.86f), new(foot, 0.86f)]);
-                DrawRect(new Rect2(0, full, Size.X, Size.Y - full), new Color(foot, 0.86f));
+                DrawPolygon([new(0, from), new(Size.X, from), new(Size.X, full), new(0, full)], [new(ground, 0), new(ground, 0), new(ground, 0.86f), new(ground, 0.86f)]);
+                DrawRect(new Rect2(0, full, Size.X, Size.Y - full), new Color(ground, 0.86f));
             }
             if (Picture == null && (narrow || !large))
             {
                 float inner = _form.Foes ? face.Position.X : face.End.X, reach = narrow ? 2.5f * fade : fade, outer = inner + (_form.Foes ? reach : -reach);
-                Color to = narrow ? ground : foot;
-                if (!narrow) DrawRect(_form.Foes ? new Rect2(0, 0, inner, Size.Y) : new Rect2(inner, 0, Size.X - inner, Size.Y), foot);
-                DrawPolygon([new(inner, 0), new(outer, 0), new(outer, Size.Y), new(inner, Size.Y)], [to, new(to, 0), new(to, 0), to]);
+                DrawPolygon([new(inner, 0), new(outer, 0), new(outer, Size.Y), new(inner, Size.Y)], [ground, new(ground, 0), new(ground, 0), ground]);
             }
             Words(large, middle, hot);
             Slab.Line(this, new Vector2(0, Size.Y - 1), new Vector2(Size.X, Size.Y - 1));
