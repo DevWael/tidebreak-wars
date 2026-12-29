@@ -9,16 +9,12 @@ public sealed partial class SetupScreen
 {
     private void FillIsle()
     {
-        HBoxContainer head = Menu.Row(_players, 12);
-        Menu.Heading(head, T("Who plays"), Kit.Title).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Heading(true, T("Your team"), true);
+        AddPlayer();
+        HBoxContainer head = Heading(false, T("Enemies"), true);
         PlayedMatch[] won = [.. Records.Book.Matches.Where(m => m.Kind == PlayedMatch.Isle && m.Result == PlayedMatch.Win && m.Level == $"{MatchChoice.Level}")];
         if (won.Length > 0) Menu.Words(head, T($"Best time: {Records.Time((int)won.Min(m => m.Seconds))}"), Kit.Text, Kit.Changed, Look.Strong);
-        Button[] levels = Menu.Choice(_players, [.. MatchChoice.LevelNames.Select(n => T(n))], (int)MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel((BotLevel)level); return ""; }), high: Kit.Low, size: Kit.Text);
-        for (int n = 0; n < levels.Length; n++) levels[n].Name = $"Isle{(BotLevel)n}"; // no text
-        VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 8);
-        SideHead(rows, T("Your team"), true);
-        AddPlayer(rows, Kit.Tall);
-        SideHead(rows, T("Enemies"), false);
-        Share(rows, new IslePicture());
+        AddIsle();
+        LevelKeys(Column(false), "Isle", MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; })); // no text
     }
 }

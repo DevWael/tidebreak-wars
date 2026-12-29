@@ -43,7 +43,8 @@ public partial class Battle
         Camera.KeepAspect = Camera3D.KeepAspectEnum.Width;
         Camera.Fov = Mathf.RadToDeg(2 * Mathf.Atan(Mathf.Tan(Mathf.DegToRad(eye.Fov / 2)) * 16 / 9));
         Camera.LookAtFromPosition(eye.Place, eye.Target);
-        Camera.Position += Shaking * Math.Min(1, away / 160);
+        if (!WaitsForTicks) Camera.Position += Shaking * Math.Min(1, away / 160); // the camera of the first screen's film stands still: what does not move costs no data
+        if (WaitsForTicks) _terrain.Scenery?.Reach(4); // and nothing in it changes its shape before one's eyes
         if (Camera.Attributes is not CameraAttributesPractical lens) return;
         // Far things are soft behind something near, and a long lens blurs more. A view over the land is sharp everywhere.
         bool soft = Graphics.Level is not (Quality.Low or Quality.Medium) && RenderingServer.GetCurrentRenderingMethod() == "forward_plus" && eye.Sharp < 75;

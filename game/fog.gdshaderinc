@@ -37,6 +37,6 @@ vec2 fog_at(vec2 at) {
 
 // Ground that was seen before and is not in sight now: darker, with most of its colour gone.
 vec3 remembered(vec3 colour, float sight) {
-	vec3 memory = mix(vec3(dot(colour, vec3(0.30, 0.55, 0.15))), colour, 0.45) * vec3(0.40, 0.44, 0.50) + vec3(0.004, 0.006, 0.008);
+	vec3 memory = mix(vec3(dot(colour, vec3(0.30, 0.55, 0.15))), colour, 0.62) * vec3(0.38, 0.43, 0.51) + vec3(0.004, 0.006, 0.008);
 	return mix(memory, colour, sight);
 }

@@ -47,7 +47,8 @@ public static partial class Pad
     public static string NameOf(PadKey key) => key >= PadKey.Group1 ? T($"Group {key - PadKey.Group1 + 1}") : T(_info[(int)key].Name);
     public static int Get(PadKey key) => _set[(int)key];
     public static PadKey? Find(int button) => Array.IndexOf(_set, button) is >= 0 and var key ? (PadKey)key : null;
-    public static bool AllStandard => _info.All(i => _set[(int)i.Key] == i.First);
+    public static bool AllStandard => _info.All(i => IsStandard(i.Key));
+    public static bool IsStandard(PadKey key) => _set[(int)key] == _info.First(i => i.Key == key).First;
 
     /// <summary>Gives an action another button. The action that had it takes the old one, so nothing is ever without a button.</summary>
     public static void Set(PadKey key, int button)

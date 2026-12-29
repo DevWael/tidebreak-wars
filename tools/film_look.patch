@@ -1,0 +1,191 @@
+diff --git a/game/Scenery.cs b/game/Scenery.cs
+index 0b59f734..b3276194 100644
+--- a/game/Scenery.cs
++++ b/game/Scenery.cs
+@@ -84,6 +84,7 @@ public partial class Scenery : Node3D
+                 ShaderMaterial grey = Paint("boulder");
+                 grey.SetShaderParameter("colour_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [150, 137, 116, 0])));
+                 grey.SetShaderParameter("detail_map", Handed.Texture(Image.CreateFromData(1, 1, false, Image.Format.Rgba8, [128, 128, 225, 0])));
++                grey.SetShaderParameter("plain", 1f);
+                 foreach (var group in _placed.GroupBy(p => (p.Key.X, p.Key.Z)))
+                 {
+                     var stones = group.Where(p => p.Key.Name == name).SelectMany(p => p.Value).ToList();
+diff --git a/game/shots.gdshader b/game/shots.gdshader
+--- a/game/shots.gdshader
++++ b/game/shots.gdshader
+@@ -6,6 +6,7 @@
+ // second one its size, how much it grows and how long it lives, the third one when it was born, its kind and how long a tracer flies.
+ // INSTANCE_CUSTOM: seed, how low it may sink, how much it brakes, one more number of its kind.
+ #include "res://night.gdshaderinc"
++global uniform float close_look; // 1 in a film that is looked at in full size
+ uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
+ uniform float clock;
+ 
+@@ -127,7 +128,15 @@
+ 			// Drops: fine grains that fly apart.
+ 			float grain = texture(lumps_map, at * 4.0).g;
+ 			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+-			ALBEDO = (paint.rgb + lit_by * 2.0) * cover;
++			vec3 shade = vec3(1.0);
++			if (close_look > 0.0) {
++				// From near it is a soft veil with fine drops in it, white where the sun meets it.
++				float fine = 0.55 * texture(lumps_map, at * 9.0).g + 0.45 * texture(lumps_map, at.yx * 19.0 + 0.4).g;
++				float veil = smoothstep(0.10 + 0.25 * age, 0.95, body), drops = smoothstep(0.05, 0.6, body) * smoothstep(0.45, 0.95, 0.3 * grain + 0.7 * fine + 0.25 * body);
++				cover = clamp(0.62 * veil + 0.45 * drops, 0.0, 1.0) * paint.a * smoothstep(1.0, 0.25, age) * smoothstep(0.0, 0.06, age);
++				shade = mix(vec3(0.42, 0.50, 0.60), vec3(1.05), clamp(0.55 + 0.7 * dot(p, light_way) + 1.5 * (lumps.r - 0.5), 0.0, 1.0));
++			}
++			ALBEDO = (paint.rgb * shade + lit_by * 2.0) * cover;
+ 			ALPHA = cover;
+ 		}
+ 	} else if (is(FLASH)) {
+diff --git a/game/dome.gdshader b/game/dome.gdshader
+--- a/game/dome.gdshader
++++ b/game/dome.gdshader
+@@ -2,12 +2,14 @@
+ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+ 
+ // The dome over a base. INSTANCE_CUSTOM: what is left in its store, the light of the last hit, how far it has risen.
++global uniform float close_look; // 1 in a film that is looked at in full size
+ varying flat vec3 state;
+ varying flat vec3 tint;
+ varying vec3 on; // place on the round shape, 1 wide
+ 
+ void vertex() {
+ 	state = INSTANCE_CUSTOM.xyz;
++	state.y *= 1.0 - 0.8 * close_look; // behind a menu a dome that is hit does not flash
+ 	tint = COLOR.rgb;
+ 	on = VERTEX;
+ }
+diff --git a/game/project.godot b/game/project.godot
+index b3e890b8..f23dfd59 100644
+--- a/game/project.godot
++++ b/game/project.godot
+@@ -48,6 +48,10 @@ treads={
+ "type": "mat4",
+ "value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+ }
++close_look={
++"type": "float",
++"value": 0.0
++}
+ cloud_shade={
+ "type": "vec4",
+ "value": Vector4(0, 0, 0, 0)
+diff --git a/game/scenery.gdshader b/game/scenery.gdshader
+index dadbe8ef..0f913dae 100644
+--- a/game/scenery.gdshader
++++ b/game/scenery.gdshader
+@@ -13,6 +13,8 @@ global uniform float snow_cover;
+ uniform float glow = 2.2;
+ uniform float windows;     // 1: people live here, and at night there is light behind the glass
+ global uniform vec2 sea_line; // the height of the sea, and up to where things are still wet from it
++global uniform float close_look; // 1 in a film that is looked at in full size
++uniform float plain;       // 1: a small stone without a picture of its own
+ uniform float coast;       // 1: rock, which has the colour of the land around it and a belt of weed where the tide reaches
+ uniform sampler2D land_colour : source_color, filter_linear_mipmap, repeat_disable;
+ uniform vec4 world;
+@@ -51,6 +53,13 @@ void vertex() {
+ void fragment() {
+ 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
+ 	vec3 skin = colour.rgb * tint * shade;
++	if (plain * close_look > 0.0) {
++		vec3 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
++		vec2 flat_on = on.xz + on.y * vec2(0.7, -0.6);
++		vec2 grit = texture(paper_map, flat_on / 5.0).rg, next = texture(paper_map, flat_on / 5.0 + vec2(0.004, 0.0)).rg, below = texture(paper_map, flat_on / 5.0 + vec2(0.0, 0.004)).rg;
++		skin *= 0.45 + 0.75 * grit.g + 0.45 * grit.r;
++		detail.rg = clamp(0.5 + 0.9 * vec2(grit.g - next.g, grit.g - below.g), 0.1, 0.9);
++	}
+ 	if (coast > 0.0) {
+ 		vec3 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+ 		float light = dot(skin, vec3(0.3, 0.55, 0.15));
+diff --git a/game/surf.gdshader b/game/surf.gdshader
+index d5481f6a..34fe02c1 100644
+--- a/game/surf.gdshader
++++ b/game/surf.gdshader
+@@ -8,6 +8,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
+ // once); each one asks the swell when its crest comes, and bursts at that moment. So the spray fits the waves, and nobody has to reckon it in every picture.
+ // COLOR: how squarely the swell hits this shore, a number of its own, the way from the land to the sea (x and z, 0.5 is none).
+ uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
++global uniform float close_look; // 1 in a film that is looked at in full size
+ uniform vec4 world;
+ uniform float level;
+ uniform vec3 light = vec3(1.0);
+@@ -42,4 +43,10 @@ void fragment() {
+ 	float drops = texture(foam_map, UV * 0.70 + luck * vec2(7.0, 3.0)).r, gone = age / 1.7;
+ 	ALBEDO = vec3(0.86, 0.91, 0.92) * light;
+ 	ALPHA = strong * smoothstep(1.0, 0.15, length(p) + 0.35 * (0.5 - drops)) * smoothstep(0.0, 0.10, age) * (1.0 - gone * gone) * smoothstep(gone * 0.7, gone * 0.7 + 0.5, drops + 0.5) * 0.9;
++	if (close_look > 0.0) {
++		// From near it is fine drops and not one piece of lace.
++		float fine = texture(foam_map, UV * 2.3 + luck * vec2(3.0, 5.0)).r, finest = texture(foam_map, UV.yx * 5.1 + luck * vec2(9.0, 2.0)).r;
++		float mist = 0.30 * (1.0 - drops) + 0.35 * (1.0 - fine) + 0.35 * finest, far = length(p);
++		ALPHA = strong * smoothstep(0.95, 0.0, far + 0.5 * (0.5 - mist)) * smoothstep(0.0, 0.12, age) * (1.0 - gone) * smoothstep(0.30 + 0.35 * gone, 0.75 + 0.2 * gone, mist) * 0.6;
++	}
+ }
+diff --git a/game/water.gdshader b/game/water.gdshader
+index 4da50519..88451ca5 100644
+--- a/game/water.gdshader
++++ b/game/water.gdshader
+@@ -16,6 +16,7 @@ uniform vec2 map_size;
+ uniform float level;
+ uniform float preview;
+ uniform bool full = true; // the Water setting: false leaves out the small waves, the lace and the sparkle
++global uniform float close_look;  // 1 in a film that is looked at in full size: small waves that nobody could see from the height of a player
+ uniform vec3 tint = vec3(1.0);
+ uniform bool freezes = false;   // this map has sea ice
+ uniform sampler2D ice_map : filter_linear, repeat_disable;   // where the sea freezes
+@@ -66,6 +67,13 @@ void fragment() {
+ 
+ 	vec3 big = wave(uv / 46.0, 2.0), small = full && VERTEX.z > -520.0 ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
+ 	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (0.55 + 0.6 * smoothstep(0.0, 0.6, swell.y) + 0.7 * weather.w);
++	if (close_look > 0.0) {
++		float away = -VERTEX.z;
++		vec2 breeze = uv * mat2(vec2(0.83, 0.56), vec2(-0.56, 0.83));
++		vec2 ripple = (wave(breeze / 6.1, 3.1).rg - 0.5) * smoothstep(420.0, 120.0, away) * 0.75 + (wave(vec2(breeze.y, -breeze.x) / 2.3 + 0.21, 4.3).rg - 0.5) * smoothstep(190.0, 50.0, away) * 0.62;
++		lean += ripple * close_look * mix(0.35, 1.0, calm);
++		slope *= mix(1.0, smoothstep(0.0, 0.07, tongue.y) * smoothstep(1.0, 0.90, tongue.y), close_look); // no edge like a cut where one wave ends and the next begins
++	}
+ 	lean += runs * slope * strong * mix(0.10, 0.34, steep) * smoothstep(0.05, 0.6, depth);
+ 	vec3 ridge = vec3(0.0); // of the shock of a blast
+ 	if (shock_one_sea.z + shock_two_sea.z > 0.0) {
+@@ -156,14 +164,17 @@ void fragment() {
+ 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
+ 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
+ 	vec3 way = normalize(place - CAMERA_POSITION_WORLD), up = normalize(vec3(lean.x * 0.62, 1.0, lean.y * 0.62));
+-	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
++	float faces = dot(up, -way);
++	if (close_look > 0.0) faces = mix(faces, sqrt(faces * faces + 0.012) + 0.02, close_look); // a wave that leans away hides behind the one before it: no flat patches
++	float flat_look = 1.0 - clamp(faces, 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
+ 	vec3 sky = sky_in(way, up);
++	if (close_look > 0.0) sky = mix(sky, mix(sky_far, sky_top, sqrt(min(1.0, abs(reflect(way, up).y) + 0.03))), close_look); // the same: what leans away mirrors the wave behind it
+ 	float sun = cloud_shadow(uv);
+ 	float above = 0.4;
+ 	if (full && cloud_shade.w > 0.0) {
+ 		vec3 back = reflect(way, normalize(vec3((big.r - 0.5) * 0.05, 1.0, (big.g - 0.5) * 0.05)));
+ 		above = textureLod(cloud_map, (uv + cloud_shade.xy + back.xz / max(back.y, 0.25) * 260.0) * cloud_shade.w, 4.0).g;
+-		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z));
++		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z) * (1.0 - close_look)); // so rough a picture has corners that one sees from near
+ 	}
+ 	vec3 half_way = normalize(glitter.xyz - way);
+ 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
+@@ -207,5 +218,9 @@ void fragment() {
+ 	}
+ 	ROUGHNESS = mix(0.12, 0.8, foam);
+ 	SPECULAR = mix(0.4, 0.2, foam);
++	if (close_look > 0.0) { // the engine lets waves that lean away mirror the ground below the horizon, which is one plain colour: like mud on the water
++		SPECULAR *= 1.0 - 0.93 * close_look;
++		EMISSION += sky * mirror * 0.55 * close_look * (1.0 - foam) * (1.0 - covered) * dim;
++	}
+ 	}
+ }
+diff --git a/game/FilmStrip.cs b/game/FilmStrip.cs
+index 5c9730a4..f1ae5d20 100644
+--- a/game/FilmStrip.cs
++++ b/game/FilmStrip.cs
+@@ -102,6 +102,7 @@ public sealed partial class FilmStrip(Main main) : Node
+         int every = Math.Max(1, Option("every")?.ToInt() ?? 1);
+         int[] pick = Option("pick")?.Split('-').Select(o => o.ToInt()).ToArray() ?? [0, int.MaxValue];
+         bool exact = OS.GetCmdlineUserArgs().Contains("--png");
++        RenderingServer.GlobalShaderParameterSet("close_look", 1f);
+         RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, false);
+         RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
+         Terrain.FarShadows = true;

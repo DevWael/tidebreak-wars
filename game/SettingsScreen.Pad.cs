@@ -21,11 +21,11 @@ public partial class SettingsScreen
         for (int i = 0; i < Pad.Paces.Length; i++)
         {
             int which = i;
-            Slider(Row(Pad.Paces[i].Name, "", "pad"), 0.5, 2, 0.25, Pad.Pace(which), value => { Pad.SetPace(which, (float)value); return $"{Pad.Pace(which) * 100:F0}%"; }, $"{Pad.Pace(which) * 100:F0}%", 1);
+            Slider(Row(Pad.Paces[i].Name, "", "pad", () => Pad.Pace(which) != 1), 0.5, 2, 0.25, Pad.Pace(which), value => { Pad.SetPace(which, (float)value); return $"{Pad.Pace(which) * 100:F0}%"; }, $"{Pad.Pace(which) * 100:F0}%", 1);
         }
         _rows = columns[1];
-        AddSwitch(Row(T("Swap the sticks"), "", "pad"), Pad.SwapSticks, Pad.SetSwapSticks).Name = "SwapSticks";
-        Choice("Vibration", T("Vibration"), "", [.. Pad.Shakings.Select(s => s.Name)], () => (int)Pad.Shaking, n => { Pad.SetShaking(Pad.Shakings[n].Shaking); PadHand.Feel(); }, "pad"); // no text
+        AddSwitch(Row(T("Swap the sticks"), "", "pad", () => Pad.SwapSticks), Pad.SwapSticks, Pad.SetSwapSticks).Name = "SwapSticks";
+        Choice("Vibration", T("Vibration"), "", [.. Pad.Shakings.Select(s => s.Name)], () => (int)Pad.Shaking, n => { Pad.SetShaking(Pad.Shakings[n].Shaking); PadHand.Feel(); }, (int)Shaking.Light, "pad"); // no text
         ShowPicture("pad"); // no text
     }
 
@@ -36,7 +36,7 @@ public partial class SettingsScreen
         foreach (PadKey key in all)
         {
             if ((int)key == all.Length / 2) _rows = columns[1];
-            HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back);
+            HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back, () => !Pad.IsStandard(key));
             back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad" + key); }; // no text
             Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), KeyWide + 30, Kit.Low, size: Kit.Small, option: true);
             button.Name = $"Pad{key}";

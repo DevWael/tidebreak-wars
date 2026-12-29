@@ -81,7 +81,7 @@ vec4 look() {
 		float rim = (1.0 - smoothstep(0.0, 0.16, abs(ground - washed - 0.08))) * step(washed, ground) * body;
 		float breath = 0.82 + 0.18 * sin(TIME * 1.7 + lumps * 9.0);
 		float all = (body * 0.62 + ring(far, outer - 0.6, 0.5) * 0.35) * dry * breath * strength;
-		return vec4(colour * (all * 0.9 + rim * 0.8), all * 0.72);
+		return vec4(colour * (all * 0.50 + rim * 0.6), all * 0.46); // what is in it stays to be seen
 	}
 	if (mode == 3) {
 		// Only a thin border that turns slowly. What is selected has the strongest ring, and a filled circle would swallow the rings of the units that are selected.

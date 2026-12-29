@@ -63,6 +63,30 @@ public sealed class FaceArt
         return new Rect2(new Vector2(Mathf.Clamp(at.X, 0, 1 - wide), Mathf.Clamp(at.Y, 0, 1 - high)), wide, high);
     }
 
+
+    /// <summary>The head and the shoulders in a small box, with nothing of the head cut off.</summary>
+    public Rect2 Near(Vector2 box) => Near(_spots, _calm.GetWidth() / (float)_calm.GetHeight(), box);
+    internal static Rect2 Near(FaceSpots spots, float ratio, Vector2 box)
+    {
+        float high = 0.64f, wide = high * box.X / box.Y / ratio;
+        if (wide < 0.54f) (wide, high) = (0.54f, 0.54f * ratio * box.Y / box.X);
+        if (wide > 1) (wide, high) = (1, ratio * box.Y / box.X);
+        if (high > 1) (wide, high) = (wide / high, 1);
+        return new Rect2(Mathf.Clamp(spots.Eyes.X - wide / 2, 0, 1 - wide), Mathf.Clamp(Mathf.Lerp(spots.Top, spots.Chin, 0.52f) - high * 0.52f, 0, 1 - high), wide, high);
+    }
+
+    /// <summary>The person in a large box with words at its foot: the whole head stands above them. In a flat box the picture is less wide than its box.</summary>
+    /// <param name="above">How high the room above the words is.</param>
+    public (float Wide, Rect2 View) Over(Vector2 box, float above) => Over(_spots, _calm.GetWidth() / (float)_calm.GetHeight(), box, above);
+    internal static (float Wide, Rect2 View) Over(FaceSpots spots, float ratio, Vector2 box, float above)
+    {
+        float head = Math.Max(0, spots.Top - 0.125f); // with its hat
+        float most = above / (spots.Chin + 0.02f - head), whole = Math.Min(Math.Max(box.X / ratio, box.Y) * 1.05f, most);
+        float high = Math.Min(1, box.Y / whole), seen = Math.Min(box.X, ratio * whole), wide = seen / (ratio * whole);
+        float top = (Math.Max(0, spots.Chin + 0.02f - above / whole) + head) / 2;
+        return (seen, new Rect2(Mathf.Clamp(spots.Eyes.X - wide / 2, 0, 1 - wide), Mathf.Clamp(top, 0, 1 - high), wide, high));
+    }
+
     /// <summary>The middle of the screen of a machine in a box, and how far it reaches.</summary>
     public (Vector2 Middle, float Reach) ScreenIn(Rect2 box)
     {
@@ -70,13 +94,14 @@ public sealed class FaceArt
         return (box.Position + (_spots.Eyes - view.Position) * box.Size / view.Size, _spots.Screen * box.Size.X / view.Size.X);
     }
 
-    public void Draw(CanvasItem on, Rect2 box, float strength, FaceLook look)
+    /// <param name="part">What of the picture is seen, when it is not what <see cref="View"/> says.</param>
+    public void Draw(CanvasItem on, Rect2 box, float strength, FaceLook look, Rect2? part = null)
     {
         // Never mirrored, and as a whole: each part has its own place in the face.
         bool turned = Look.Turned(on);
         if (turned) { box = Look.Seen(box); on.DrawSetTransformMatrix(Transform2D.Identity); }
         double clock = Time.GetTicksMsec() / 1000.0 + _who.Length * 1.7 + _who[0];
-        Rect2 view = View(box.Size);
+        Rect2 view = part ?? View(box.Size);
         float rise = _spots.Screen > 0 ? 0 : Breath * (float)Math.Sin(clock * 1.45); // a machine does not breathe
         var see = new Color(1, 1, 1, strength);
         Layer(_calm, new Rect2(0, 0, 1, 1), see);

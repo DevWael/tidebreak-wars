@@ -43,7 +43,7 @@ internal sealed partial class MapHead(bool tight, Action<int>? type = null, Acti
         _field.TextSubmitted += _ => TakeNumber();
         _field.FocusExited += TakeNumber;
         _row.AddChild(_field);
-        Another = Menu.Key(_row, T("Another coast"), () => { _typed = 0; another?.Invoke(); WriteNumber(); }, 0, high, size: tight ? 17 : 19, icon: "chance");
+        Another = Menu.Key(_row, T("Another coast"), () => { _typed = 0; another?.Invoke(); WriteNumber(); }, 0, high, size: tight ? 17 : 19, icon: "again");
         Another.Name = "AnotherCoast"; // no text
     }
 

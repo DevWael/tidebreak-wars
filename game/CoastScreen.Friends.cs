@@ -40,12 +40,7 @@ public sealed partial class CoastScreen
 
     private void AddPlates()
     {
-        var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        edges.OffsetTop = Menu.Tight ? -78 : -96;
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", 250), ("right", 60), ("bottom", Menu.Tight ? 12 : 22)]) edges.AddThemeConstantOverride("margin_" + (Language.Rtl && side != "bottom" ? side == "left" ? "right" : "left" : side), room);
-        _panels.AddChild(edges);
-        HBoxContainer row = Menu.Row(edges, 16);
+        HBoxContainer row = _steel.Keys;
         row.AddChild(_plates = new FriendPlates(_friends!));
         // A friend who does not find the war in his list types this.
         if (_friends!.IsHost && Address is { Length: > 0 } address)
@@ -201,23 +196,19 @@ public sealed partial class CoastScreen
         Menu.Line(body);
         Menu.Tag(body, T("Enemies"));
         for (int n = 1; n < _war.Powers.Length; n++) Commands(body, n, default);
-        HBoxContainer foot = Menu.Row(body, 12);
-        foot.CustomMinimumSize = new Vector2(0, 76);
-        Button other = Menu.Key(foot, "", () => WarWanted?.Invoke(all.Id + 1, MatchChoice.Level), 76, 72, icon: "again");
-        (other.Name, other.TooltipText) = ("OtherWar", T("Other enemies")); // no text
-        Button go = Menu.Key(foot, T("Start"), () => { _readyWar = all.Id; Clear(); Rest(); }, 0, 72, Menu.Kind.Main, 34, "play");
-        (go.Name, go.SizeFlagsHorizontal) = ("Begin", SizeFlags.ExpandFill); // no text
+        Button other = Menu.Key(body, T("Other enemies"), () => WarWanted?.Invoke(all.Id + 1, MatchChoice.Level), 0, Kit.High, size: Kit.Text, icon: "again");
+        other.Name = "OtherWar"; // no text
+        Golden("Begin", T("Start"), () => { _readyWar = all.Id; Clear(); Rest(); }); // no text
         _view.Look(null, Language.Rtl ? -0.27f : 0.27f, true);
-        PadHand.Show(go);
     }
 
-    private static readonly Vector2 FaceSide = new(54, 54);
+    private static Vector2 FaceSide => Menu.Tight ? new(46, 46) : new(54, 54);
 
     private void Commands(Container into, int power, FaceLook mood)
     {
         Nation nation = Nation.Find(_war.Powers[power].Country)!;
         HBoxContainer line = Menu.Row(into, 12);
-        line.AddChild(new ColorRect { Color = Sides.Colour(power), CustomMinimumSize = new Vector2(8, 54), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+        line.AddChild(new ColorRect { Color = Sides.Colour(power), CustomMinimumSize = new Vector2(8, Menu.Tight ? 46 : 54), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         line.AddChild(new CommanderFace(nation) { Look = mood, CustomMinimumSize = FaceSide });
         line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(50, 33) });
         Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 22, font: Look.Strong);
@@ -274,13 +265,7 @@ public sealed partial class CoastScreen
             (name.ClipText, name.TextOverrunBehavior, name.CustomMinimumSize, name.SizeFlagsHorizontal) = (true, TextServer.OverrunBehavior.TrimEllipsis, new Vector2(120, 32), SizeFlags.ExpandFill);
             foreach (int number in (ReadOnlySpan<int>)[rounds, beaten, lost]) Menu.Words(table, $"{number:N0}", 24, Menu.Ink, Look.Title).HorizontalAlignment = HorizontalAlignment.Right; // no text
         }
-        if (_friends.IsHost)
-        {
-            HBoxContainer foot = Menu.Row(body, 12);
-            foot.CustomMinimumSize = new Vector2(0, 76);
-            Button go = Menu.Key(foot, T("New war"), () => WarWanted?.Invoke(0, MatchChoice.Level), 0, 70, Menu.Kind.Main, 32, "again");
-            (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill); // no text
-        }
+        if (_friends.IsHost) Golden("New", T("New war"), () => WarWanted?.Invoke(0, MatchChoice.Level)); // no text
         _view.Look(null, Language.Rtl ? -0.30f : 0.30f); // the flags beside the last region too
     }
 }

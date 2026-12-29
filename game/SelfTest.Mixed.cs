@@ -53,8 +53,7 @@ public partial class SelfTest
     private async Task CheckKindsAtTheStart()
     {
         string[] kinds = ["KindBases", "KindHarbour", "Survival", "KindIsle", "KindVents"];
-        Button Key(string name) => Find<Button>(main).Last(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
-        async Task Hit(string name) { await Click(Key(name).GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(4); }
+        async Task Hit(string name) => await HitIn("Kinds", name);
         var known = new Dictionary<string, (string Setup, string[] Keys)>();
         var wrong = new List<string>();
         MatchChoice.SetBases(true);
@@ -74,6 +73,7 @@ public partial class SelfTest
                 foreach (string key in known[to].Keys.Except(keys).Take(4)) wrong.Add($"{to} after {from} lacks: {key}");
             }
         await Hit("KindBases");
+        Check("each kind of match is another one", known.Values.Select(k => k.Setup).Distinct().Count() == kinds.Length);
         Check("the page of a match is the same, whatever was chosen on it before", wrong.Count == 0, "\n     " + string.Join("\n     ", wrong.Take(30)));
     }
 
@@ -97,15 +97,14 @@ public partial class SelfTest
         var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
         AddChild(friend);
         friend.Session.Lands = CoastWork.PrintOf;
-        await SoonIt(() => friend.Session.Stage == Phase.Table && Seen("KindStory") != null);
+        await SoonIt(() => friend.Session.Stage == Phase.Table && Seen("Kinds") != null);
         await Frames(10);
         string Lies() => $"{JsonSerializer.Serialize(host.Table!.Frame)},{JsonSerializer.Serialize(host.Table.Chairs.Select(c => c.Kind == ChairKind.Closed ? null : c with { Ready = false }))},{host.Table.Waves},{host.Table.Story},{host.Table.Race}";
         async Task Hit(string name)
         {
-            await SoonIt(() => Seen(name) != null);
-            if (Seen(name)!.ButtonPressed) return;
-            await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left);
-            await SoonIt(() => Seen(name) is { ButtonPressed: true } && Seen("Go") != null);
+            await SoonIt(() => Seen("Kinds") is { Disabled: false });
+            await HitIn("Kinds", name);
+            await SoonIt(() => Seen(name) == null && Seen("Kinds") != null && Seen("Go") != null);
             await Frames(8);
         }
         var known = new Dictionary<string, (string Table, string[] Keys)>();
@@ -126,6 +125,7 @@ public partial class SelfTest
                 foreach (string key in keys.Except(known[to].Keys).Take(4)) wrong.Add($"{to} after {from} has more: {key}");
                 foreach (string key in known[to].Keys.Except(keys).Take(4)) wrong.Add($"{to} after {from} lacks: {key}");
             }
+        Check("each kind of match with friends is another one", known.Values.Select(k => k.Table).Distinct().Count() == kinds.Length);
         Check("the table of a match with friends is the same, whatever lay on it before", wrong.Count == 0, "\n     " + string.Join("\n     ", wrong.Take(40)));
         friend.Session.Dispose();
         friend.QueueFree();
@@ -269,10 +269,10 @@ public partial class SelfTest
             mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
             AddChild(mate);
             mate.Session.Lands = CoastWork.PrintOf;
-            await SoonIt(() => mate.Session.Stage == Phase.Table && Seen(kind) != null);
+            await SoonIt(() => mate.Session.Stage == Phase.Table && Seen("Kinds") != null);
             await Frames(8);
-            await Click(Seen(kind)!.GetGlobalRect().GetCenter(), MouseButton.Left);
-            await SoonIt(() => Seen(kind) is { ButtonPressed: true } && Seen("Go") is { Disabled: false });
+            await HitIn("Kinds", kind);
+            await SoonIt(() => Seen(kind) == null && Seen("Go") is { Disabled: false });
             await Frames(8);
             await Click(Seen("Go")!.GetGlobalRect().GetCenter(), MouseButton.Left);
             await SoonIt(() => main.BattleTogether != null, 90);

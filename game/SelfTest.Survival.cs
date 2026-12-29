@@ -38,6 +38,7 @@ public partial class SelfTest
         MatchSetup usual = MatchChoice.Setup(7);
         main.ShowStart();
         await Frames(4);
+        await Hit("Kinds");
         await Hit("Survival");
         MatchSetup alone = MatchChoice.Setup(7);
         Check("survival is one press away", MatchChoice.Survival && alone is { Survival: true, Mode: MatchMode.Bases, Players.Length: 2 } && Fits() && Inside());
@@ -62,6 +63,7 @@ public partial class SelfTest
         Shoot("survival-rules");
         await Press("Done");
         await Frames(4);
+        await Hit("Kinds");
         await Hit("KindBases");
         Check("the key beside it brings back the match from before", MatchChoice.Setup(7) with { Players = usual.Players } == usual);
         MatchChoice.SetBases(false);
@@ -71,8 +73,9 @@ public partial class SelfTest
         MatchChoice.SetBases(true);
         main.ShowStart();
         await Frames(4);
+        await Hit("Kinds");
         await Hit("Survival");
-        await Press("Medium");
+        await Hit("WavesMedium");
         await Press("START");
         await Frames(2);
         Shoot("survival-loading");

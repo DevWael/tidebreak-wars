@@ -13,24 +13,28 @@ public partial class SelfTest
             await Click(Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
             await Frames(3);
         }
-        async Task Level(int computer, string level) { await Hit($"Level{computer}"); await Hit($"Level{computer}{level}"); }
-        async Task Team(int computer, int team) { await Hit($"TeamOf{computer}"); await Hit($"Team{computer}{team}"); }
+        async Task About(int computer, string choice) { await Hit($"Country{computer}"); await Hit(choice); await Tap(Key.Escape); await Frames(3); }
+        Task Level(int computer, string level) => About(computer, $"Level{level}");
+        Task Team(int computer, int team) => About(computer, $"Team{team}");
+        async Task<bool> There(int computer, string choice) { await Hit($"Country{computer}"); bool there = Find<Button>(main).Any(b => b.Name == choice && b.IsVisibleInTree()); await Tap(Key.Escape); await Frames(3); return there; }
         string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
         await CheckMaps();
         MatchSetup duel = MatchChoice.Setup(7);
         Check("nobody has to know of it: the first choice is one computer", !MatchChoice.Many && duel.Players.Length == 2 && MatchChoice.Line == "1 against 1");
 
         // A map with two sides: up to two bases on each.
-        Check("a map with two sides has four places, and begins with one computer", MatchChoice.Room == 4 && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 1 && Find<Button>(main).Any(b => b.Name == "Add" && b.IsVisibleInTree()) && Fits() && Inside());
+        Check("a map with two sides has four places, and begins with one computer", MatchChoice.Room == 4 && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 1 && Find<Button>(main).Any(b => b.Name == "AddComputer" && b.IsVisibleInTree()) && Fits() && Inside());
         Shoot("players-two-sides");
-        Check("the last enemy cannot be sent away", Find<Button>(main).All(b => b.Name != "Level1Closed"));
-        await Hit("Add");
+        Check("the last enemy cannot be sent away", !await There(1, "Away"));
+        await Hit("AddComputer");
         await Level(2, "Hard");
         await Team(2, 1);
-        await Hit("Level1Closed");
+        await HitIn("Country1", "Away");
+        await Tap(Key.Escape);
+        await Frames(3);
         Check("nor when only a friend would be left", Teams(MatchChoice.Setup(7)) == "0P 1E 0H" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Somebody has to play against you"), Teams(MatchChoice.Setup(7)));
         Check("a computer can be a friend", Teams(MatchChoice.Setup(7)) == "0P 1E 0H", Teams(MatchChoice.Setup(7)));
-        await Hit("Add");
+        await Hit("AddComputer");
         await Level(3, "Medium");
         Check("two bases on each side", Teams(MatchChoice.Setup(7)) == "0P 1E 0H 1M", Teams(MatchChoice.Setup(7)));
         await Team(1, 1);
@@ -38,19 +42,32 @@ public partial class SelfTest
         await Team(3, 1);
         Check("who is sent to a full side gets there, and the window says who had to go", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0M" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 1 plays against you now")), Teams(MatchChoice.Setup(7)));
         await Press("You against two");
-        await Hit("Level1Closed");
+        await HitIn("Country1", "Away");
         MatchSetup lone = MatchChoice.Setup(7);
         Check("one enemy in another place is a match of two like any other", !MatchChoice.Many && MatchChoice.Level == BotLevel.Hard && lone.Players.Length == 2 && lone.Players[1].Computer == BotLevel.Hard);
-        await Hit("Add");
+        await Hit("AddComputer");
         await Level(1, "Easy");
         await Press("2 against 2");
         await Press("You against two");
-        await Hit("Add");
+        await Hit("AddComputer");
         Check("a new one takes the room that is left, and the window says so", Teams(MatchChoice.Setup(7)) == "0P 1E 1H 0E" && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Computer 3 plays for you now")), Teams(MatchChoice.Setup(7)));
         await Press("You against two");
         Check("a press on a usual match sets all places", Teams(MatchChoice.Setup(7)) == "0P 1E 1H" && MatchChoice.Line == "You against all 2", Teams(MatchChoice.Setup(7)));
         await Press("One against one");
         Check("back to one computer it is the same match as before", !MatchChoice.Many && MatchChoice.Setup(7) is var again && again with { Players = duel.Players } == duel && again.Players.SequenceEqual(duel.Players));
+
+        // Every coast is seen as a whole, at every size of the letters.
+        foreach (string coast in (string[])[.. MatchChoice.Maps.Select(m => m.Title), "New Coast 1.24"])
+            foreach (int size in (int[])[4, 2])
+            {
+                Video.Set(Setting.InterfaceSize, size);
+                MatchChoice.SetMap(coast);
+                main.ShowStart();
+                await Done(() => CoastWork.IsReady(MatchChoice.Map));
+                await Frames(4);
+                Check($"{coast} is seen as a whole, size {size}", Find<SetupScreen>(main).Single().WholeCoast);
+                Shoot($"shore-{coast.Replace(' ', '-')}-{size}");
+            }
 
         // The map for eight.
         MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
@@ -65,20 +82,32 @@ public partial class SelfTest
         await Press("4 against 4");
         await Frames(2);
         Check("4 against 4 gives you three friends", Teams(MatchChoice.Setup(7)).Count(c => c == '0') == 4 && MatchChoice.Line == "4 against 4");
-        await Hit("Level7Closed");
+        await HitIn("Country7", "Away");
         await Level(4, "Admiral");
         await Team(5, 3); // the first that nobody has yet
         await Hit("Country2");
-        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any).IsVisibleInTree());
+        Check("the countries stand in the panel of the computer", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any).IsVisibleInTree());
         await Click(Find<SetupScreen>(main).Single().KeyOf("china").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
-        await Hit("Country3");
+        Check("the panel stays open", Find<SetupScreen>(main).Single().KeyOf("china").IsVisibleInTree());
+        await Click(Find<Button>(main).Single(b => b.Name == "Country3" && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(6);
+        Check("and a press on another band goes over to that one", Find<SidesScreen.Band>(main).Where(b => b.Open).Select(b => $"{b.Name}").SequenceEqual(["Country3"]));
         await Tap(Key.Escape);
         await Frames(3);
-        Check("Esc goes back from the countries to the players", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
+        Check("Esc closes the panel", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
         MatchSetup own = MatchChoice.Setup(7);
         Check("each place has what was chosen", own.Players.Length == 7 && own.Players[2].Country == "china" && own.Players[4].Computer == BotLevel.Admiral && Teams(own) == "0P 0E 0E 0E 1A 2E 1E", Teams(own));
+        // With an ally the coast between the two sides is there to draw on.
+        ChalkBoard chalk = Find<ChalkBoard>(main).Single(b => b.IsVisibleInTree());
+        Vector2 OnCoast(float x, float y) => chalk.GetGlobalRect().Position + chalk.Size * new Vector2(x, y);
+        await Stroke(OnCoast(0.35f, 0.5f), OnCoast(0.55f, 0.62f));
+        Check("a plan can be drawn on the coast", await SoonIs(() => EarlyPlan.Mine.Count == 1, 10), $"{EarlyPlan.Mine.Count}");
         Shoot("players-mixed");
+        Button(Window(OnCoast(0.5f, 0.5f)), MouseButton.Right, true);
+        await Frames(2);
+        Button(Window(OnCoast(0.5f, 0.5f)), MouseButton.Right, false);
+        Check("and the right button takes it back", await SoonIs(() => EarlyPlan.Mine.Count == 0, 10), $"{EarlyPlan.Mine.Count}");
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
@@ -86,7 +115,10 @@ public partial class SelfTest
             Shoot($"players-size-{size}");
             Check($"the places fit, size {size}", Fits() && Inside() && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 6);
             Check($"and so does the set-up, size {size}", Fits() && Inside() && Find<SetupScreen>(main).Single().OpponentAbout == "4 against 2 against 1");
-            Check($"every map can be read in the row of maps, size {size}", Find<SetupScreen>(main).Single().MapNamesFit);
+            await Hit("Coast");
+            Check($"every map can be read in the window of the maps, size {size}", Find<SetupScreen>(main).Single().MapNamesFit && Fits() && Inside());
+            await Tap(Key.Escape);
+            await Frames(3);
             // Everything in the rules changed: START stays where it is.
             Rect2 go = Find<Button>(main).Single(b => b.Name == "Go" && b.IsVisibleInTree()).GetGlobalRect();
             (SeaSpeed sea, WeatherChoice weather, DayChoice day) = (MatchChoice.Sea, MatchChoice.Weather, MatchChoice.Day);
