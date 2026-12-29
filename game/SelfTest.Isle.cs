@@ -39,7 +39,7 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            Check($"the foot has room for the kind of match, size {size}", Find<Button>(main).Any(b => b.Name == "Kinds" && b.IsVisibleInTree() && b.GetMeta(ChoiceScreen.Stands).AsString() == "The walking island") && Fits() && Inside());
+            Check($"the foot has room for the kind of match, size {size}", Find<Button>(main).Any(b => b.Name == "Rules" && b.IsVisibleInTree() && b.GetMeta(ChoiceScreen.Stands).AsString() == "The walking island") && Fits() && Inside());
             Shoot($"isle-start-{size}");
         }
         MatchSetup chosen = MatchChoice.Setup(7);
