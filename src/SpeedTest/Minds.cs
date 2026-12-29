@@ -15,6 +15,7 @@ internal static class Minds
         public readonly List<double> Scores = [];
     }
 
+    private static readonly bool _bridge = Environment.GetCommandLineArgs().Contains("bridge"), _narrow = Environment.GetCommandLineArgs().Contains("narrow"); // only places with such a way between them
     public static readonly string[] Kinds = ["meet", "hold", "attack"];
 
     public static int Show(int units, int fights, string[] maps, string[] kinds, Wit wits, Wit others, ulong from, int threads, bool sameTanks)
@@ -103,6 +104,7 @@ internal static class Minds
                 int a = dice.Next(land.High) * land.Width + dice.Next(land.Wide), b = dice.Next(land.High) * land.Width + dice.Next(land.Wide);
                 long far = land.Between(a, b);
                 if (far < 300_000L * 300_000 || far > 420_000L * 420_000 || !Good(a) || !Good(b) || land.Region(Mover.Land, a) != land.Region(Mover.Land, b)) continue;
+                if ((_bridge || _narrow) && !Leads(land, a, b, _bridge)) continue;
                 (home, goal) = (a, b);
             }
             if (goal < 0) return;
@@ -176,6 +178,21 @@ internal static class Minds
         return 0;
     }
 
+    /// <summary>Whether the way from one place to another goes over a bridge, or else through a place that is narrow: less than half of the ground around it can be driven on.</summary>
+    private static bool Leads(Map land, int a, int b, bool bridge)
+    {
+        var finder = new PathFinder(land) { Margin = 100, ReservedUntil = [new int[land.Cells], new int[land.Cells]] };
+        var path = new List<PathFinder.Stop>();
+        if (!finder.Find(0, Tread.Tracks, 150, a, b, 0, path)) return false;
+        if (bridge) return path.Any(s => land.IsDeck(s.Cell));
+        return path.Skip(10).SkipLast(20).Any(s =>
+        {
+            int free = 0;
+            for (int y = -4; y <= 4; y++) for (int x = -4; x <= 4; x++) if (land.InGrid(s.Cell + y * land.Width + x) && !land.IsBlocked(s.Cell + y * land.Width + x) && land.CanPark(Mover.Land, s.Cell + y * land.Width + x)) free++;
+            return free < 36;
+        });
+    }
+
     /// <summary>What an army is made of: everything of one union that goes on land, more of what is common.</summary>
     private static int[] Army(Catalogue types, string army, int units, Random64 dice, bool sameTanks)
     {
@@ -210,6 +227,7 @@ internal static class Minds
             if (x + dx < 4 || y + dy < 4 || x + dx >= land.Wide - 4 || y + dy >= land.High - 4) continue;
             int one = y * land.Width + x, two = (y + dy) * land.Width + x + dx;
             if (!Good(one) || !Good(two) || land.Region(Mover.Land, one) != land.Region(Mover.Land, two) || land.Region(Mover.Foot, one) != land.Region(Mover.Foot, two)) continue;
+            if ((_bridge || _narrow) && !Leads(land, one, two, _bridge)) continue;
             (a, b) = (one, two);
         }
         if (b < 0) return 0;

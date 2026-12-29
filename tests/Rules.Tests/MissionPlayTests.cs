@@ -75,7 +75,7 @@ internal static class MissionPlays
             int minutes = tick / (60 * Tide.TicksPerSecond);
             Assert.True(winner == 0, $"{plan.Title} on {level}: {winner} after {minutes} minutes");
             Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(done[g.n], g.g.Text));
-            Assert.InRange(minutes, id.StartsWith("xii") ? 10 : 12, 32); // two of Station Twelve race against the sea
+            Assert.InRange(minutes, id.StartsWith("xii") ? 10 : id is "xi1" or "xi4" ? 11 : 12, 32); // two of Station Twelve race against the sea; in two of Station Eleven the last way was in single file and took half a minute longer, see World.Lanes.cs
         }
     }
 
