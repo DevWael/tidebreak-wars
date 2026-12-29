@@ -80,6 +80,7 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **Every step down of the graphics made all shaders anew.** `Graphics.Apply` set the softness of the shadows each time, and Godot then throws all shaders of the 3D picture away, also for the value that it has already. With two players on Storm Coast that were 45 shaders for *any* setting that changed. Now it is only set for another value, and when the game goes down by itself the softness waits for the next match. `--firsts=settings` with a renderer lists every setting: water, glow, filtering, units and effects make none now. The smoothing of edges still makes 32 of 45, because the picture itself gets another format.
 - **A computer that chose a target for its big weapon held up the rules for 0.8 s.** It weighed thousands of places against everything on the map (`PowerMind.Worth`), and for a wave it looked for the nearest sea from each of them (`Match.CountDeep`). It chooses the same places as before.
 - **What a computer asks many times while it thinks once is worked out once**: `Builder.Once.cs`. It decides the same.
+- **When lava becomes ground, or a bridge falls, the map finds out anew what hangs together.** On a new coast for eight that took 0.24 s. Now it is one sweep over the map (`Map.FindRegions`), with the same numbers as before: 0.05 to 0.08 s.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
 
 ### The game notes its own stops
