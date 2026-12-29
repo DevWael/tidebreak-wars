@@ -11,6 +11,8 @@ public abstract partial class SidesScreen
 
     private void AddSides(Control page)
     {
+        _ownParts.Clear();
+        _foeParts.Clear();
         page.AddChild(_own = new SideGround { MouseFilter = MouseFilterEnum.Ignore });
         page.AddChild(_foes = new SideGround { MouseFilter = MouseFilterEnum.Ignore });
     }
