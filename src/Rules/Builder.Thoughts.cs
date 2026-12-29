@@ -48,7 +48,7 @@ public sealed partial class Builder
 
     private const int TrapFrom = 130 * Second;       // so long before tanks have to be off the flats it begins
     private const int TrapReach = 260_000;          // mm: so far from its base it looks for them
-    private int _trapAgain;
+    private int _trapAgain, _trapAt = -Minute;
 
     /// <summary>For the match tool: how many traps it has sprung.</summary>
     internal int Sprung { get; private set; }
@@ -71,10 +71,11 @@ public sealed partial class Builder
             if (size > most) (most, best) = (size, at);
         }
         if (best < 0 || most < 2 * OneStrong) return;
-        int[] army = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i) is { Damage: > 0, Jet: false, OnlySinks: false } && _world.Kind[i] != Mover.Ship && _world.Health[i] > _world.TypeOf(i).Health * 50 && MayGo(i, best))];
+        int[] army = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && _world.TypeOf(i) is { Damage: > 0, Jet: false, OnlySinks: false } && _world.Kind[i] != Mover.Ship && _world.Health[i] > _world.TypeOf(i).Health * 50 && MayGo(i, best))];
         if (army.Sum(i => (long)_world.TypeOf(i).Cost) * 10 < most * 12L) return;
         _trapAgain = _world.Tick + 12 * Second;
-        Sprung++;
+        if (_world.Tick - _trapAt > 60 * Second) Sprung++; // else it only follows them
+        _trapAt = _world.Tick;
         LastTrick = ("trap", _world.Tick, Base, best, army);
         foreach (int i in army) _sentAt[i] = _world.Tick;
         Give(OrderKind.AttackMove, best, [.. army.Where(i => _world.Aim[i] < 0)], cautious: true);
