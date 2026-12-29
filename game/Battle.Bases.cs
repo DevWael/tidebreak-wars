@@ -127,6 +127,9 @@ public partial class Battle
     private int _slipped = -1, _sought; // where it stands for the cell under the mouse, and how many places around that were asked already
     private bool _seeks; // there are more to ask in the next picture
 
+    /// <summary>For the self-test: how many places around the mouse were asked, and whether there are more to ask.</summary>
+    public (int Asked, bool More) PlaceSought => (_sought, _seeks);
+
     private Site AskPlace(int cell)
     {
         PlaceCell = cell;
@@ -137,22 +140,27 @@ public partial class Battle
     }
 
     // As far as the ground around a vent is closed, and a little more: 26 m. The nearest come first.
-    private const int SlipCells = 13;
+    // What floats needs a wide piece of deep water, and nobody sees under the surface how deep it is: that goes up to 60 m.
+    private const int SlipNear = 13, SlipCells = 30;
     private static readonly (int X, int Y)[] _around = [.. from y in Enumerable.Range(-SlipCells, SlipCells * 2 + 1) from x in Enumerable.Range(-SlipCells, SlipCells * 2 + 1) where x * x + y * y is > 0 and <= SlipCells * SlipCells orderby x * x + y * y, y, x select (x, y)];
+    private static readonly int _near = _around.Count(a => a.X * a.X + a.Y * a.Y <= SlipNear * SlipNear);
 
     private void Slip(int here)
     {
         (Site why, Footing ground, bool legs) = (PlaceState, PlaceGround, PlaceOnLegs);
         long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency * 3 / 1000; // no picture may wait for it
-        for (; _sought < _around.Length; _sought++)
+        bool floats = Match.World.Types[Placing].OnWater;
+        int far = floats ? _around.Length : _near;
+        for (; _sought < far; _sought++)
         {
             if (System.Diagnostics.Stopwatch.GetTimestamp() > until) { _seeks = true; break; }
             (int x, int y) = (here % Map.Width + _around[_sought].X, here / Map.Width + _around[_sought].Y);
-            if (x < 0 || y < 0 || x >= Map.Width || y >= Map.Height || AskPlace(y * Map.Width + x) != Site.Fine) continue;
+            if (x < 0 || y < 0 || x >= Map.Width || y >= Map.Height || floats && !Match.World.Map.NeverCloses(Mover.Ship, y * Map.Width + x) || AskPlace(y * Map.Width + x) != Site.Fine) continue;
             PlaceState = Site.Fine;
             return;
         }
-        (PlaceCell, PlaceState, PlaceGround, PlaceOnLegs) = (here, why, ground, legs);
+        // Half over the edge of the deep water: that is no matter of flat ground.
+        (PlaceCell, PlaceState, PlaceGround, PlaceOnLegs) = (here, floats && why == Site.Uneven ? Site.NeedsWater : why, ground, legs);
     }
 
     /// <summary>The building as it would stand there, in the colour of the answer.</summary>

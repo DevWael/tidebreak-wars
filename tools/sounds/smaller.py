@@ -23,7 +23,7 @@ from scipy.signal import lfilter
 ROOT = Path(__file__).resolve().parents[2]
 SOUNDS = ROOT / "game/sounds"
 RATE = 44100
-SPEECH = re.compile(r"^[ave]_")
+SPEECH = re.compile(r"^[avem]_")
 # These are heard many at once, each time beginning anew. Vorbis takes half a millisecond of the picture to begin, so they are never Vorbis.
 OFTEN = re.compile(r"^(shot_.*|impact_.*|naval|lance|bolt|rifle|missile|rocket|torpedo|laser|flak|ping|hit|splash|blast|flame|far|dome_hit|explode)\d*$")
 SURF = 0.4      # the sea is never softer than this in a match: Sounds.Follow

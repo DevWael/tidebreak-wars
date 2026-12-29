@@ -136,6 +136,17 @@ In the menu, work that cannot be divided (shaders, questions to the graphics car
 
 At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to 18 ms here, so the game reaches about 2.7 to 3x, whether 4x, 8x or 16x is chosen, and a picture takes about 24 ms and not 16, because it waits up to 14 ms for the rules (`Battle.MostWork`). Together the slowest computer sets the speed for all. In the simulated network it was not the way of the letters. `--firsts=owner --from=2,8,14 --paces=4,8,16` measures it.
 
+### What stops the world
+
+A tick has 50 ms. If one takes longer, or a save comes in between, everything on the map stands still while the pictures go on. Somebody at the screen calls that a freeze too. Measured on December 29 with `SpeedTest -- rhythm` and `--firsts=memory`, four processors of the cloud, eight Admirals with money without end on New Coast 1.81025, 700 to 1,300 units, minute 5 to 20.
+
+- **The save that the game makes by itself every three minutes was the longest stop: 130 to 350 ms** (32 to 38 MB). Most of it was fresh memory: the list of bytes grew by copying from 1 to 64 MB, and was then copied once more. Now it is written into room that is made while the match loads and used again, the last copy is made when the world goes on already, and the largest lists are looked through by several processors (`MatchState.Hold`). In the drawn game it stands for 107, 81 and 83 ms. A save has the same bytes as before.
+- **Nearly no tick was over 50 ms**: none in the thirty minutes of two matches, where the longest took 41 and 48 ms, and one of 50.3 in seven minutes of the drawn game. Some of the longest came with new walls at minute 5 (16 to 25 ms for one order), others with a computer that sends its circling aircraft (up to 25 ms). It looked at every gun on the way to every enemy, also for places that would lose without them. Now only for the others, and it decides the same.
+- With the computers of 0.23, which came later on the same day, it is one tick over 50 ms in each of the two matches, 57 and 62 ms, both with ships and landings of a computer (24 ms).
+- **No rhythm of some seconds was found in the rules.** Computers think on different ticks. The dearest beat of any length from 0.2 to 60 s is 17 ms on average, against 6 to 7 for all.
+
+`rhythm` tells the longest ticks and what each was made of. The rules know no clock: they only say which part begins (`Steps`), and who listens looks at one.
+
 ### The game notes its own stops
 
 `Stalls.cs` looks at every match, on every computer. A picture of more than 100 ms, or a world that stands for more than 150 ms although it should go on, goes into `stalls.txt` in the folder of the game: when, how long, why, on which map, and with how many units. It keeps the newest 200, and the report of the speed test shows them, counted by their reason. Loading, pauses, scenes and a window in the background do not count. What the words mean:
@@ -150,6 +161,13 @@ At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to
 | memory came back from the disk | the system had moved memory of the game into a swap file. Not known on Windows |
 | clean-up of the memory | the collector of C# |
 | a long tick of the rules, saving | the world stood, the pictures went on |
+
+Each line names all of it, also when it is 0: scripts with their largest parts, drawing, what came after it, the longest tick beside it with its largest parts, a save, new shaders, a clean-up, and the graphics card. When a match of more than a minute is over it writes one line for the whole match, and the five longest pictures between 50 and 100 ms that came after the first ten seconds. The file:
+
+- Mac: `~/Library/Application Support/Godot/app_userdata/Tidebreak Wars Tide Test/stalls.txt`
+- Linux: `~/.local/share/godot/app_userdata/Tidebreak Wars Tide Test/stalls.txt`
+
+In the Finder of a Mac: Go, Go to Folder, and the path without the name of the file. The match has to be left, or the game ended, before its last lines are there.
 
 For development: `--firsts=late --from=10 --minutes=5` looks at a late part of a match, `--stall=0.4` notes shorter stops too, and `--firsts=heap` tells what the memory of C# is full of.
 

@@ -363,7 +363,7 @@ public sealed partial class World
                         if (IsAirborneShip(you)) DriftFrom(i, other, dx, dy, ref pushX, ref pushY);
                         continue; // small ones give way to it
                     }
-                    bool friends = roomy && Team[other] == Team[i] && !up && Kind[other] != Mover.Foot && moving == otherMoving;
+                    bool friends = roomy && Team[other] == Team[i] && !up && Kind[other] != Mover.Foot && moving == otherMoving && (me.Joins == 0 || Type[other] != Type[i]); // armour that joins stays close
                     long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
