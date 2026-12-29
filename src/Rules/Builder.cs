@@ -183,6 +183,7 @@ public sealed partial class Builder
         SeekPlaces();
         UseHouses();
         if (_many) DefendAll(); else Defend();
+        SpringTrap();
         MindGiants();
         HelpAllies();
         FollowPlans();
