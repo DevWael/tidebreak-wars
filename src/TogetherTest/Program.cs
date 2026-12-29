@@ -11,6 +11,7 @@ using TidebreakWars.TogetherTest;
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
+//   ... --kind=harbour|vents                         another kind of match
 //   ... --isle=Medium                                  the walking island
 //   ... --mission=nine4two --level=Hard [--turned]     a mission for two
 string Text(string name, string usual) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
@@ -22,6 +23,7 @@ Villages.Sky = Enum.Parse<WeatherChoice>(Text("sky", "Sometimes"), true); // the
 Villages.Isle = Text("isle", "") != "";
 Villages.Waves = Text(Villages.Isle ? "isle" : "waves", "") is { Length: > 0 } level ? Enum.Parse<BotLevel>(level, true) : null;
 Villages.Story = Text("mission", "") is { Length: > 0 } mission ? new StorySide(mission, Enum.Parse<BotLevel>(Text("level", "Medium"), true), args.Contains("--turned")) : null;
+Villages.Kind = Text("kind", "");
 Villages.Hurry = args.Contains("--hurry");
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);
 int until = Number("ticks", minutes * 60 * Tide.TicksPerSecond);

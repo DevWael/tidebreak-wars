@@ -241,7 +241,18 @@ public sealed partial class CoastScreen
         var table = new GridContainer { Columns = 5, Name = "Deeds" }; // no text
         table.AddThemeConstantOverride("h_separation", 16);
         table.AddThemeConstantOverride("v_separation", 6);
-        body.AddChild(table);
+        if (all.Friends.Count <= 5) body.AddChild(table);
+        else
+        {
+            // A long war has seen more friends than the panel has room for, and the key below must stay on the screen. Half a row says that there are more.
+            (ScrollContainer scroll, VBoxContainer list) = RecordScreen.Scroll(body, 0);
+            (scroll.CustomMinimumSize, scroll.SizeFlagsVertical) = (new Vector2(0, 226), SizeFlags.Fill);
+            table.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            var beside = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore }; // the bar has a place of its own
+            beside.AddThemeConstantOverride(Language.Rtl ? "margin_left" : "margin_right", 16);
+            list.AddChild(beside);
+            beside.AddChild(table);
+        }
         table.AddChild(new Control());
         Menu.Tag(table, "", Menu.Quiet, 17).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         foreach (string head in (ReadOnlySpan<string>)[T("Battles"), T("Destroyed", "units"), T("Lost", "units")]) Menu.Tag(table, head, Menu.Quiet, 17).HorizontalAlignment = HorizontalAlignment.Right;

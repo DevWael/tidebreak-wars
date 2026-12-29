@@ -123,6 +123,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
             case "lower": await Lower(); break;
             case "settings": await Settings(); break;
+            case "hdr": await Switch(); break;
             case "steps": await Steps(); break;
             case "owner": await Owner(); break;
             case "end":
@@ -366,6 +367,26 @@ public partial class Firsts(Main main, string parts) : Node
             Video.Set(setting, low[(int)setting], save: false);
             await Frames(5);
             GD.Print($"SETTING {setting} {high[(int)setting]} to {low[(int)setting]}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s for five pictures");
+        }
+    }
+
+    // HDR in the middle of a match, there and back, twice: --firsts=hdr --hdr=can, with --ahead as after the menu, which makes the flat shaders ready.
+    private async Task Switch()
+    {
+        Video.SetPreset(2, save: false);
+        await Wait(20);
+        if (OS.GetCmdlineUserArgs().Contains("--ahead")) { Node flat = Hdr.Flat(); AddChild(flat); await Wait(4); flat.QueueFree(); } // no text
+        for (int n = 0; n < 9; n++)
+        {
+            ulong before = Shaders, all = Graphics.Compiled(), flat = RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsCanvas);
+            double first = 0, apply = Stopwatch.GetTimestamp();
+            if (n < 5) Video.Set(Setting.Hdr, 1 - n % 2, save: false); else Hdr.Pretend(n % 2 == 1 ? 1 : 4); // to the plain screen and back
+            apply = Stopwatch.GetElapsedTime((long)apply).TotalMilliseconds;
+            for (int m = 0; m < 5; m++) { long one = Stopwatch.GetTimestamp(); await Frames(1); first = Math.Max(first, Stopwatch.GetElapsedTime(one).TotalMilliseconds); }
+            long usual = Stopwatch.GetTimestamp();
+            await Frames(3);
+            GD.Print($"HDR {(n >= 5 ? n % 2 == 1 ? "to a plain screen" : "back to the bright one" : Hdr.On ? "on" : "off")}: {Shaders - before} shaders, {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsCanvas) - flat} of them flat, {Graphics.Compiled() - all} with the faster ones, {apply:F1} ms to set it, longest of five pictures {first:F0} ms, usual {Stopwatch.GetElapsedTime(usual).TotalMilliseconds / 3:F0} ms"); // no text
+            await Wait(3);
         }
     }
 

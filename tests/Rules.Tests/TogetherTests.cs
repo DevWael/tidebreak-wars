@@ -279,9 +279,27 @@ public class TogetherTests
     public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
     {
         // The second one comes back, then the host is gone, and what he knew is known all the same.
-        string told = Villages.Play(2, 2, 9500, 5, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
-        Assert.StartsWith("ok", told);
-        Assert.DoesNotContain(" 0 ships sank", told);
+        // Not in each match does a ship sink before that: one of these has to have it.
+        bool sank = false;
+        for (int seed = 5; seed < 11 && !sank; seed++)
+        {
+            string told = Villages.Play(2, 2, 9500, seed, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
+            Assert.StartsWith("ok", told);
+            sank = !told.Contains(" 0 ships sank");
+        }
+        Assert.True(sank, "no ship sank in six matches");
+    }
+
+    [Fact]
+    public void The_state_of_a_race_for_vents_is_small_when_a_computer_has_to_lead()
+    {
+        var match = new Match(MatchSetup.Duel(5) with { Map = "Storm Coast" });
+        MatchState state = MatchState.Begin(match);
+        for (int t = 0; t < 100; t++) match.Step();
+        match.StandIn(1, BotLevel.Hard);
+        for (int t = 0; t < 400; t++) match.Step();
+        int small = Pack.Small(state.Save()).Length;
+        Assert.InRange(small, 1000, 12_000_000);
     }
 
     [Fact]

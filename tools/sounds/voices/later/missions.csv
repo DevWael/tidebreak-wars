@@ -210,7 +210,7 @@ m_ten4_game0,machine-ten,"whispers into the radio, much too loud",You are lookin
 m_ten4_too0,commander-germany,through his field glasses,Its guards look for it as well. They bring tanks.,خد بالك، حرسها بيدوّر عليها هو كمان. ومعاه دبابات.
 m_ten4_cold10,machine-ten,giggles,Cold!,ساقع! ساقع!
 m_ten4_warm10,machine-ten,holds its breath,Warmer!,سخن... سخن!
-m_ten4_radar10,commander-germany,"whispers, ashamed",There! My radar has it. Do not tell it that we cheat.,باينة على الرادار، وأنا علّمتها لك على الخريطة. بس اوعى تعرف إني بغش!
+m_ten4_radar10,commander-germany,"whispers, ashamed",There! My radar has it. Do not tell it that we cheat.,باينة على الرادار، وأنا علّمت لك عليها ع الخريطة. بس اوعى تعرف إني بغش!
 m_ten4_found12,machine-ten,jumps out of the leaves,Found! You are good at this!,لقيتني! ده إنتَ لعّيب!
 m_ten4_order0,commander-russia,it is the only way he knows,Come back. That is an order.,ارجعي. ده أمر.
 m_ten4_exact1,machine-ten,"not angry, only exact",You said: go away. I do exactly what you say.,إنتَ قلت: امشي من هنا. وأنا بسمع الكلام بالحرف.
@@ -317,7 +317,7 @@ m_xi3_counted1,commander-north-korea,"sees in the dark, it is her hobby",Behind 
 m_xi3_south1,commander-egypt,"wants to hug her, she is quicker",Ryu! You saved a light!,ريو! إنتِ أنقذتي الفنار! يلا على الجنوب!
 m_xi3_error0,commander-north-korea,very quickly,Do not tell anybody.,ماتقولش لحد.
 m_xi3_at-z4,commander-north-korea,knows the minute,"Hold here. The sea comes, and then nobody walks behind you.",نثبت هنا لحد ما البحر ييجي. بعدها مش هيعرفوا يحصّلونا.
-m_xi3_safe2,commander-egypt,"soft, he does not tease this time","Just in time! Ryu, you wanted Eleven out. Now you light it lamps?",لحقناه على آخر لحظة. كنتِ عايزة تطفيه... ودلوقتي إنتِ اللي بتنوّري له السكة.
+m_xi3_safe2,commander-egypt,"soft, he does not tease this time","Just in time! Ryu, you wanted Eleven out. Now you light it lamps?",لحقناه في آخر لحظة. كنتِ عايزة تطفيه... ودلوقتي إنتِ اللي بتنوّري له السكة.
 m_xi3_dark0,commander-north-korea,"looks up at the light, and does not look away",I like the dark. It does not have to be so large.,أنا بحب الضلمة... بس مش للدرجة دي.
 m_xi4_briefing0,machine-ten,"has read something, and is not lying this time",Eleven came in a box! The label says what it is for!,أنا لقيت ورقة! كرتونة الحداشر لسه موجودة، ومكتوب عليها هي اتعملت ليه!
 m_xi4_briefing1,commander-north-korea,professional respect,The box is at the Returns Office. The guns there see everything.,في حوش مكتب المرتجعات. تحت مدافع مابتفوّتش حاجة. شغل محترم.

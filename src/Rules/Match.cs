@@ -94,7 +94,8 @@ public sealed partial class Match
             if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); if (HasBoons) _boonMinds.Add(new BoonMind(this, player, level, setup.Seed)); }
             return;
         }
-        if (replay || setup.Players.All(p => p.Computer == null)) return;
+        // Among friends a computer may have to lead an army later. Made only then, its ways would go along with every state: 73 MB on a large coast, and nobody could ever come back.
+        if (replay || setup.Players.Count(p => p.Computer == null) is var persons && persons == setup.Players.Length && persons < 2) return;
         Roads = new Roads(World.Map);
         for (byte player = 0; player < setup.Players.Length; player++)
             if (setup.Players[player].Computer is { } level) _bots.Add(new Bot(this, player, level, setup.Seed));
@@ -218,15 +219,36 @@ public sealed partial class Match
     private readonly int[] _standing = new int[MapFile.MostVents + 1]; // for each vent the side that stands there in this tick, or one of these two
     private const int Nobody = -1, Several = -2;
 
+    private const int VentPart = 32_000; // mm
+    private bool[] _byVent = []; // for each part of the map whether a vent can be held from somewhere in it. It follows from the map
+    private int _ventParts;
+
+    private void FindParts(Vent[] vents)
+    {
+        _ventParts = World.Map.Width * Map.CellSize / VentPart + 1;
+        _byVent = new bool[_ventParts * (World.Map.Height * Map.CellSize / VentPart + 1)];
+        for (int part = 0; part < _byVent.Length; part++)
+        {
+            int left = part % _ventParts * VentPart, top = part / _ventParts * VentPart;
+            foreach (Vent vent in vents)
+            {
+                long dx = vent.X - Math.Clamp(vent.X, left, left + VentPart), dy = vent.Y - Math.Clamp(vent.Y, top, top + VentPart);
+                _byVent[part] |= dx * dx + dy * dy <= (long)VentRadius * VentRadius;
+            }
+        }
+    }
+
     private void HoldVents()
     {
         Vent[] vents = World.Map.Vents;
+        if (_byVent.Length == 0) FindParts(vents);
         Span<int> standing = _standing.AsSpan(0, Owner.Length);
         standing.Fill(Nobody);
         for (int i = 0; i < World.Count; i++)
         {
-            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air) continue;
             int x = World.X[i], y = World.Y[i];
+            if (!_byVent[y / VentPart * _ventParts + x / VentPart] || !World.Holds(i)) continue; // most are nowhere near one
             for (int v = 0; v < standing.Length; v++)
             {
                 long dx = vents[v].X - x, dy = vents[v].Y - y;

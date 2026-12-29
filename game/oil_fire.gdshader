@@ -37,4 +37,5 @@ void fragment() {
 	colour = mix(colour, vec3(2.5, 1.35, 0.42), smoothstep(0.55, 1.15, heat));
 	ALBEDO = colour * cover * seen;
 	ALPHA = cover * seen * mix(0.45, 0.88, heat);
+	ALBEDO = shining(ALBEDO);
 }

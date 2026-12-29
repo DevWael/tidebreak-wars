@@ -169,7 +169,8 @@ void fragment() {
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
-	float spark = (0.050 * pow(path, 50.0) + 0.45 * pow(path, 1400.0) * smoothstep(0.35, 0.9, bubbles)) * glitter.w * sun;
+	float point_of = pow(path, 1400.0); // with HDR the heart of a spark is as bright as the screen can be, and no spark gets larger
+	float spark = (0.050 * pow(path, 50.0) + 0.45 * point_of * smoothstep(0.35, 0.9, bubbles) * (1.0 + 12.0 * over_white * step(400.0, VIEWPORT_SIZE.x) * point_of * point_of)) * glitter.w * sun;
 
 	colour = mix(mix(colour, vec3(0.80, 0.84, 0.83), foam), ice, iced) * dim * sun;
 	foam = max(foam, iced);
@@ -194,7 +195,7 @@ void fragment() {
 		// In the middle it is nearly whole, to the sides only the waves that lean the right way still catch it.
 		float catches = abs(dot(lean, away) + 0.35 * (small.r - 0.5)) * (0.55 + 0.6 * bubbles), long_ = exp(-far_off * far_off * 14.0), core = exp(-side * side * 260.0), wing = exp(-side * side * 42.0);
 		float sheen = 0.7 * core * long_, glints = long_ * (0.75 * core * smoothstep(0.03, 0.14, catches) + wing * smoothstep(0.10 + 0.13 * (1.0 - wing), 0.17 + 0.13 * (1.0 - wing), catches));
-		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.12 * sheen + 0.85 * glints) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
+		EMISSION += mix(MOON, EVENING, night.y) * night.z * (0.12 * sheen + 0.85 * glints * (1.0 + over_white)) * calm * (1.0 - foam) * (1.0 - mist) * mix(0.25, 1.0, fog.y) * dim * (1.0 - covered) * (1.0 - 0.8 * weather_falls.z);
 		EMISSION += colour * night.x * 0.35 * stripe * (1.0 - covered);
 	}
 	if (held > 0.0) {

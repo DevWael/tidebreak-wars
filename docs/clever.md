@@ -15,7 +15,7 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 5 | Had no power for a third of the match, and all its guns were silent | Storm Coast 5 and 6 | Tried (Lights), and went out again |
 | 6 | Lost 41,860 for 6,500, 9 Skyguards and 8 power plants among it, with an army standing near | Storm Coast 1, minute 32 | Not looked at by itself |
 | 7 | Let others stand idle while 10 Mules beside them fell | Storm Coast 3, minute 26 | Not looked at by itself |
-| 8 | Left 25 Thunderheads on the flats when the sea came: they were shot in the water, and 8 drowned | Great Delta 1, minute 28 | Open |
+| 8 | Let a Lammergeier pick up its light vehicles one after the other and drop them: 85 in a match of four on Great Delta, 4 % of all losses. This list first said that the sea had caught 25 Thunderheads on the flats. That was wrong: the tool took vehicles hanging over water for stranded ones. The sea itself takes at most 0.1 % of all losses in seven matches on Great Delta, Salt Coast and Storm Coast | Great Delta 1, minute 28 | Open |
 | 9 | Attacked twice in a row into the same defence: 24,800 lost for 6,080 | Nile Delta 29, minutes 16 and 18 | Weighing what waits there was tried, and went out again |
 | 10 | Went for the nearest building and not for the one that hurts | reading the code | Tried in four ways, and went out again |
 | 11 | Raided extractors, refineries and trucks only, never power | reading the code | Tried, and went out again: no result changed |

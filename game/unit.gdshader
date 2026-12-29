@@ -232,7 +232,7 @@ void fragment() {
 	SPECULAR = 0.5 - 0.4 * burnt;
 	METALLIC = detail.a * 0.8 * (1.0 - burnt);
 	ROUGHNESS *= 1.0 - 0.45 * weather.x;
-	EMISSION = colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x) * (1.0 - burnt) + mist_colour.rgb * mist;
+	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) + mist_colour.rgb * mist;
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
 	EMISSION += (0.10 + 0.55 * team) * edge * edge * 0.62 * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud * (1.0 - 0.6 * night.x);

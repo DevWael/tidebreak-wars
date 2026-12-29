@@ -2,7 +2,7 @@
   "id": "nine4", "campaign": "nine", "number": 4,
   "title": "Nine Arms",
   "map": "Great Delta",
-  "minutes": 15, "sea": "Slow", "hour": "Night", "seed": 9,
+  "minutes": 15, "sea": "Slow", "hour": "Night", "seed": 202,
   "briefing": [
     {"who": "usa", "text": "The main station lies under the City of the Nine Arms.", "mood": "whispers, excited"},
     {"who": "egypt", "text": "At night it is closed. So we go at night. Nobody waits for us.", "mood": "a plan of genius, he thinks"},
