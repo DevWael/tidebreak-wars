@@ -102,8 +102,8 @@ public sealed partial class World
     private bool InRange(int i, int enemy)
     {
         if (Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
-        if (TypeOf(enemy).IsGiant && IsFalling(enemy)) return false;
-        long range = ReachOf(i, enemy) + (TypeOf(enemy).IsGiant ? TypeOf(enemy).Radius : 0), least = gun.Least, square = DistanceBetween(i, enemy);
+        if (TypeOf(enemy).IsGiant && IsFalling(enemy) || IsShut(enemy)) return false;
+        long range = ReachOf(i, enemy) + (TypeOf(enemy).IsGiant || TypeOf(enemy).IsOfIsle ? TypeOf(enemy).Radius : 0), least = gun.Least, square = DistanceBetween(i, enemy);
         if (gun.Pulls && !CanPull(enemy, gun)) return false;
         return square <= range * range && square >= least * least;
     }
@@ -195,9 +195,10 @@ public sealed partial class World
         if (IsCopy(victim)) { Fade(victim); return; } // one hit, and everybody sees that nobody was there
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (IsGiant(victim) && (harm = Batter(victim, i, Math.Max(100, harm))) <= 0) { if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i; return; }
+        if (OfIsle(victim) && (harm = OnIsle(victim, Math.Max(100, harm))) <= 0) return;
         if (i >= 0 && Team[i] != Team[victim]) Learn(i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
         if (Harmed != null && i >= 0 && Team[i] != Team[victim]) Harmed(this, i, victim, Math.Min(Health[victim], Math.Max(100, harm)));
-        Health[victim] -= Math.Max(100, harm);
+        Health[victim] -= OfIsle(victim) ? harm : Math.Max(100, harm);
         if (_gifted) Wear(victim, harm);
         _lastHit[victim] = Tick;
         if (i >= 0 && TypeOf(victim).Returns > 0 && Team[i] != Team[victim]) PayBack(victim, i, harm);

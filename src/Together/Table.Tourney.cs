@@ -14,7 +14,7 @@ public sealed partial record Table
     private string? MissingInTourney => Tourney!.Next < 0 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>Only these kinds of matches are about two against each other.</summary>
-    public static bool MayHaveTourney(MatchSetup frame) => frame is { Survival: false, Mission: null, War: 0 };
+    public static bool MayHaveTourney(MatchSetup frame) => frame is { AgainstOne: false, Mission: null, War: 0 };
 
     /// <summary>The next match of the tournament.</summary>
     /// <param name="sideOf">For each chair 0 or 1 when he plays now, or -1.</param>

@@ -64,6 +64,7 @@ def game_checks():
     """data/game is what the game loads, and docs/armies.md says it. Only the damage table must still be the one of the reference: all balance rests on it."""
     says = army_page.words()
     for row in table("game/units"):
+        if row["role"] == "isle": continue  # a part of the walking island: nobody builds it, and its sign says what it is
         say, name = says.get(row["id"], {}), row["name"]
         check(say.get("job"), f"game/words.txt: nobody says what {name} is for")
         check(row["tab"] in ("structures", "defences", "none") or say.get("weak"), f"game/words.txt: {name} needs a line 'weak'")

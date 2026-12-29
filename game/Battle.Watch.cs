@@ -21,7 +21,7 @@ public partial class Battle
         bool Stands(int p) => match == null || !match.Players[p].Out && !match.IsOut(setup.Players[p].Side);
         int[] free = session.Watches ? [.. session.FreeArmies.Where(p => setup.Players[p].Computer != null && Stands(p))] : [];
         if (free.Length > 0) return free[..1];
-        int[] all = [.. Enumerable.Range(0, setup.Players.Length - (setup.Survival ? 1 : 0)).Where(Stands)];
+        int[] all = [.. Enumerable.Range(0, setup.Players.Length - (setup.AgainstOne ? 1 : 0)).Where(Stands)];
         if (all.Any(p => setup.Players[p].Side == own)) all = [.. all.Where(p => setup.Players[p].Side == own)];
         // One of each side is enough: they see the same.
         return [.. all.OrderBy(p => session.PersonOf(p) == null ? 1 : 0).GroupBy(p => setup.Players[p].Side).Select(g => g.First()).Order()];

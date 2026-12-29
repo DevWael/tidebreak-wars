@@ -4792,5 +4792,30 @@
   "My birds looked at the wrong tree.": "Mes oiseaux surveillaient le mauvais arbre.",
   "A little bird told me. Several, in fact.": "Mon petit doigt me l'a dit. Non : mes petits oiseaux.",
   "They told me everything. I needed more of them.": "Ils m'ont tout dit. Il m'en fallait davantage."
+ },
+ "the walking island": {
+  "The walking island": "L'île qui marche",
+  "THE WALKING ISLAND": "L'ÎLE QUI MARCHE",
+  "The walking island, {0}": "L'île qui marche, {0}",
+  "IT FALLS": "ELLE TOMBE",
+  "ITS HEART IS OPEN": "SON CŒUR EST OUVERT",
+  "IT IS ASHORE": "ELLE EST À TERRE",
+  "IT WAKES": "ELLE S'ÉVEILLE",
+  "IT STANDS UP": "ELLE SE LÈVE",
+  "IT KNEELS DOWN": "ELLE S'AGENOUILLE",
+  "The island lies in the sea": "L'île gît dans la mer",
+  "Best time: {0}": "Meilleur temps : {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, l'île qui marche, vitesse de la mer : {1}.",
+  "Terrace Gun": "Canon de terrasse",
+  "Island Hangar": "Hangar de l'île",
+  "Island Yard": "Chantier de l'île",
+  "Island Shield": "Bouclier de l'île",
+  "Island Leg": "Patte de l'île",
+  "Heart of the Island": "Cœur de l'île",
+  "Skerry Bay": "Baie des Écueils",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Elle a marché sur vos bases. {0} partie détruite",
+   "other": "Elle a marché sur vos bases. {0} parties détruites"
+  }
  }
 }

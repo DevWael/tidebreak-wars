@@ -66,6 +66,11 @@ public partial class Battle
         for (int i = 0; i < Now.Count; i++)
         {
             if (!Now.Alive[i] && !Now.Remembered[i] || Now.Young[i] && !IsEnemy(i) || wanted != null && !wanted(Now.Team[i])) continue;
+            if (Match.World.Types[Now.Type[i]].IsOfIsle)
+            {
+                if (OffPart(i, screen) is var off && off < nearest) (nearest, best) = (off, i);
+                continue;
+            }
             // A building is where its walls are. A unit in front of it goes first.
             if (Now.Kind[i] == Mover.Fixed)
             {

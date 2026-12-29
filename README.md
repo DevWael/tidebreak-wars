@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.20. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
+**Status:** version 0.20. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -57,6 +57,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
 | [Survival](docs/survival.md) | The waves: what comes and when, what ends them, the levels, and what was measured |
+| [The walking island](docs/walking-island.md) | An island that stands up and walks to your shore: its acts, its parts, how it is made, and what was measured |
 | [Powers of the commander](docs/powers.md) | Points from battle, two choices in a match, what each power does, how it is measured |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |

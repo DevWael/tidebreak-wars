@@ -5136,5 +5136,34 @@
   "My birds looked at the wrong tree.": "كانت طيوري تراقب الشجرة الخطأ.",
   "A little bird told me. Several, in fact.": "العصفورة أخبرتني. بل عصافير كثيرة.",
   "They told me everything. I needed more of them.": "أخبرتني طيوري بكل شيء. ليتها كانت أكثر."
+ },
+ "the walking island": {
+  "The walking island": "الجزيرة الماشية",
+  "THE WALKING ISLAND": "الجزيرة الماشية",
+  "The walking island, {0}": "الجزيرة الماشية، {0}",
+  "IT FALLS": "إنها تسقط",
+  "ITS HEART IS OPEN": "قلبها مكشوف",
+  "IT IS ASHORE": "وصلت إلى الشاطئ",
+  "IT WAKES": "تستيقظ",
+  "IT STANDS UP": "تنهض",
+  "IT KNEELS DOWN": "تجثو",
+  "The island lies in the sea": "الجزيرة غارقة في البحر",
+  "Best time: {0}": "أفضل وقت: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}، الجزيرة الماشية، سرعة البحر: {1}.",
+  "Terrace Gun": "مدفع الشرفة",
+  "Island Hangar": "حظيرة الجزيرة",
+  "Island Yard": "حوض الجزيرة",
+  "Island Shield": "درع الجزيرة",
+  "Island Leg": "ساق الجزيرة",
+  "Heart of the Island": "قلب الجزيرة",
+  "Skerry Bay": "خليج الصخور",
+  "It walked over your bases. {0} parts destroyed": {
+   "zero": "داست قواعدك. لم يُدمَّر أي جزء",
+   "one": "داست قواعدك. دُمِّر جزء واحد",
+   "two": "داست قواعدك. دُمِّر جزءان",
+   "few": "داست قواعدك. دُمِّرت {0} أجزاء",
+   "many": "داست قواعدك. دُمِّر {0} جزءًا",
+   "other": "داست قواعدك. دُمِّر {0} جزء"
+  }
  }
 }

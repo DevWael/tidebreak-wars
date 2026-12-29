@@ -22,7 +22,7 @@ internal static class Cups
 
     public static string SignOf(Way way) => way switch
     {
-        Way.Survival => "wave", Way.Harbour => "anchor", Way.Vents => "vent", Way.Mission => "folder", Way.Computers => "gear", Way.Tournament => "best", Way.Sharp => "clock", _ => "attack", // no text
+        Way.Survival => "wave", Way.Isle => "legs", Way.Harbour => "anchor", Way.Vents => "vent", Way.Mission => "folder", Way.Computers => "gear", Way.Tournament => "best", Way.Sharp => "clock", _ => "attack", // no text
     };
 
     private static readonly Dictionary<string, Texture2D?> _coasts = [];

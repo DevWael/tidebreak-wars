@@ -4792,5 +4792,30 @@
   "My birds looked at the wrong tree.": "Minhas aves olhavam a árvore errada.",
   "A little bird told me. Several, in fact.": "Um passarinho me contou. Vários, na verdade.",
   "They told me everything. I needed more of them.": "Elas me contaram tudo. Faltaram aves."
+ },
+ "the walking island": {
+  "The walking island": "A ilha que anda",
+  "THE WALKING ISLAND": "A ILHA QUE ANDA",
+  "The walking island, {0}": "A ilha que anda, {0}",
+  "IT FALLS": "ELA CAI",
+  "ITS HEART IS OPEN": "O CORAÇÃO ESTÁ ABERTO",
+  "IT IS ASHORE": "ELA CHEGOU À TERRA",
+  "IT WAKES": "ELA ACORDA",
+  "IT STANDS UP": "ELA SE LEVANTA",
+  "IT KNEELS DOWN": "ELA SE AJOELHA",
+  "The island lies in the sea": "A ilha jaz no mar",
+  "Best time: {0}": "Melhor tempo: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, a ilha que anda, velocidade da maré: {1}.",
+  "Terrace Gun": "Canhão do Terraço",
+  "Island Hangar": "Hangar da Ilha",
+  "Island Yard": "Estaleiro da Ilha",
+  "Island Shield": "Escudo da Ilha",
+  "Island Leg": "Perna da Ilha",
+  "Heart of the Island": "Coração da Ilha",
+  "Skerry Bay": "Baía dos Recifes",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Ela passou por cima das suas bases. {0} parte destruída",
+   "other": "Ela passou por cima das suas bases. {0} partes destruídas"
+  }
  }
 }

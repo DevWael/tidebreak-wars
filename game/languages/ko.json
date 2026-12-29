@@ -4706,5 +4706,29 @@
   "My birds looked at the wrong tree.": "새들이 엉뚱한 나무를 봤네요.",
   "A little bird told me. Several, in fact.": "작은 새가 알려 줬어요. 사실은 여러 마리가요.",
   "They told me everything. I needed more of them.": "새들이 다 알려 줬어요. 더 많아야 했네요."
+ },
+ "the walking island": {
+  "The walking island": "걷는 섬",
+  "THE WALKING ISLAND": "걷는 섬",
+  "The walking island, {0}": "걷는 섬, {0}",
+  "IT FALLS": "무너진다",
+  "ITS HEART IS OPEN": "심장이 열렸다",
+  "IT IS ASHORE": "해안에 올랐다",
+  "IT WAKES": "깨어난다",
+  "IT STANDS UP": "일어선다",
+  "IT KNEELS DOWN": "주저앉는다",
+  "The island lies in the sea": "섬이 바다에 쓰러졌습니다",
+  "Best time: {0}": "최고 시간: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, 걷는 섬, 조수 속도: {1}.",
+  "Terrace Gun": "섬 포대",
+  "Island Hangar": "섬 격납고",
+  "Island Yard": "섬 조선소",
+  "Island Shield": "섬 보호막",
+  "Island Leg": "섬의 다리",
+  "Heart of the Island": "섬의 심장",
+  "Skerry Bay": "암초만",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "섬이 기지를 짓밟았습니다. 파괴한 부위 {0}개"
+  }
  }
 }

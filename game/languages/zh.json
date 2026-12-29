@@ -4706,5 +4706,29 @@
   "My birds looked at the wrong tree.": "我的鸟儿盯错了树。",
   "A little bird told me. Several, in fact.": "有只小鸟告诉我的。其实是好几只。",
   "They told me everything. I needed more of them.": "它们什么都告诉我了。只是鸟儿还不够多。"
+ },
+ "the walking island": {
+  "The walking island": "行走之岛",
+  "THE WALKING ISLAND": "行走之岛",
+  "The walking island, {0}": "行走之岛，{0}",
+  "IT FALLS": "它倒下了",
+  "ITS HEART IS OPEN": "核心已暴露",
+  "IT IS ASHORE": "它已登岸",
+  "IT WAKES": "它将苏醒",
+  "IT STANDS UP": "它将起身",
+  "IT KNEELS DOWN": "它将停下",
+  "The island lies in the sea": "岛屿已沉入大海",
+  "Best time: {0}": "最快用时：{0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}，行走之岛，潮汐速度：{1}。",
+  "Terrace Gun": "台地炮",
+  "Island Hangar": "岛屿机库",
+  "Island Yard": "岛屿船坞",
+  "Island Shield": "岛屿护盾",
+  "Island Leg": "岛屿之腿",
+  "Heart of the Island": "岛屿之心",
+  "Skerry Bay": "礁石湾",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "它踏平了你的基地。摧毁了{0}个部位"
+  }
  }
 }
