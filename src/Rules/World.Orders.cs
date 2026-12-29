@@ -57,10 +57,11 @@ public sealed partial class World
                 foreach (int i in units) { Halt(i); _letsOut[i] = 0; }
                 break;
             case OrderKind.Retreat:
+                if (command.Cell < 0) { foreach (int i in units) GoBack(i, -1); break; }
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i]))
                 {
                     int[] all = [.. group];
-                    for (int n = 0; n < all.Length; n++) GoBack(all[n], command.Cell < 0 ? -1 : Slot(all, n, command.Cell));
+                    for (int n = 0; n < all.Length; n++) GoBack(all[n], Slot(all, n, command.Cell));
                 }
                 Spread(units, command.Cell);
                 break;

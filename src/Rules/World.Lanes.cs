@@ -4,9 +4,11 @@ namespace TidebreakWars.Rules;
 // one. Here each has a lane of its own beside the way, and gets back onto the way itself where there is no room.
 public sealed partial class World
 {
+    private const int Front = 5;                    // so many at least: fewer are no front, and in a mission every step of a small squad counts
     private const int LaneAhead = 4;                // stops: a unit aims at its lane this far ahead
     private const int Broadest = 32_000;            // mm from the first lane to the last
     private const int Narrow = 3500;                // mm between two lanes at least
+    private const int FoldsFor = 24;                // stops before a bridge from which on the group becomes a column again
     private const int DryFor = 60 * Tide.TicksPerSecond;
 
     private readonly int[] _lane;                   // mm beside the way, to its right above zero
@@ -15,9 +17,9 @@ public sealed partial class World
     private void Spread(int[] units, int target)
     {
         if (!Settings.Combat || target < 0) return; // the crowd test stays as it is
-        int[] all = [.. units.Where(i => Kind[i] is Mover.Land or Mover.Foot or Mover.Ship && Has(i, Wit.Abreast))];
-        foreach (int i in all) _lane[i] = 0;
-        if (all.Length < 3) return;
+        int[] all = [.. units.Where(i => Kind[i] is Mover.Land or Mover.Foot or Mover.Ship && Has(i, Wit.Abreast) && TypeOf(i).Joins == 0)];
+        foreach (int i in units) _lane[i] = 0; // wagons that join their armour stay close, so they get none
+        if (all.Length < Front) return;
         long x = 0, y = 0;
         foreach (int i in all) { x += X[i]; y += Y[i]; }
         long dx = Map.CentreX(target) - x / all.Length, dy = Map.CentreY(target) - y / all.Length, far = Numbers.Sqrt(dx * dx + dy * dy);
@@ -42,7 +44,10 @@ public sealed partial class World
         int from = path[next].Cell, to = path[ahead].Cell;
         long dx = Map.CentreX(to) - Map.CentreX(from), dy = Map.CentreY(to) - Map.CentreY(from), far = Numbers.Sqrt(dx * dx + dy * dy);
         if (far == 0) return false;
-        for (int lane = _lane[i], tries = 0; tries < 2; tries++, lane /= 2)
+        int free = FoldsFor; // stops until a bridge or ice: over them they go one behind the other
+        for (int n = Math.Max(0, next - 1), last = Math.Min(path.Count, next + FoldsFor); n < last; n++) if (Map.IsDeck(path[n].Cell) || Map.IsFrozen(path[n].Cell, Tick)) { free = n - ahead; break; }
+        if (free <= 0) return false;
+        for (int lane = _lane[i] * free / FoldsFor, tries = 0; tries < 2; tries++, lane /= 2)
         {
             x = (int)(Map.CentreX(to) - dy * lane / far);
             y = (int)(Map.CentreY(to) + dx * lane / far);
