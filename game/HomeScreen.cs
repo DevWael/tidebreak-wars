@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Rivals, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
+    public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 520;
@@ -76,12 +76,7 @@ public sealed partial class HomeScreen : Control
 
         // ---- What was played ----
         Records.Book.Retry();
-        HBoxContainer kept = Menu.Row(left, 8);
-        foreach ((string name, Action press) in (ReadOnlySpan<(string, Action)>)[(T("SAVED MATCHES"), () => Saves?.Invoke()), (T("REPLAYS"), () => Replays?.Invoke()), (T("YOUR RECORD"), () => Record?.Invoke())])
-        {
-            Button key = Menu.Key(kept, name, press, (Wide - 16) / 3, 46, size: 19);
-            key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        }
+        Entry(left, T("Your matches"), "", () => Kept?.Invoke(), Menu.Kind.Plain, 20, 46);
 
         // ---- The three great doors ----
         HBoxContainer cards = Menu.Row(all, tight ? 14 : 18);

@@ -1440,9 +1440,7 @@
   "{0} players": {
    "other": "{0}명"
   },
-  "SAVED MATCHES": "저장된 게임",
   "HOW TO PLAY": "게임 방법",
-  "YOUR RECORD": "내 전적",
   "No matches yet": "아직 게임 없음",
   "{0} won, {1} lost": "{0}승 {1}패",
   "{0} medals": {
@@ -3368,7 +3366,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, 저장: {3}.",
   "Won#match": "승리",
   "Lost#match": "패배",
-  "REPLAYS": "다시 보기",
   "Replays": "다시 보기",
   "Not finished": "끝나지 않음",
   "Result": "결과",

@@ -1440,9 +1440,7 @@
   "{0} players": {
    "other": "{0}人"
   },
-  "SAVED MATCHES": "セーブデータ",
   "HOW TO PLAY": "遊び方",
-  "YOUR RECORD": "戦績",
   "No matches yet": "対戦記録なし",
   "{0} won, {1} lost": "{0}勝{1}敗",
   "{0} medals": {
@@ -3368,7 +3366,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "「{0}」、{1}、{2}、{3}に保存。",
   "Won#match": "勝利",
   "Lost#match": "敗北",
-  "REPLAYS": "リプレイ",
   "Replays": "リプレイ",
   "Not finished": "未決着",
   "Result": "結果",

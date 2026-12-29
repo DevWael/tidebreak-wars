@@ -1451,9 +1451,7 @@
    "one": "{0} joueur",
    "other": "{0} joueurs"
   },
-  "SAVED MATCHES": "SAUVEGARDES",
   "HOW TO PLAY": "COMMENT JOUER",
-  "YOUR RECORD": "PALMARÈS",
   "No matches yet": "Aucune partie",
   "{0} won, {1} lost": "{0} V, {1} D",
   "{0} medals": {
@@ -3449,7 +3447,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "« {0} », {1}, {2}, sauvegardée le {3}.",
   "Won#match": "Gagnée",
   "Lost#match": "Perdue",
-  "REPLAYS": "REDIFFUSIONS",
   "Replays": "Rediffusions",
   "Not finished": "Inachevée",
   "Result": "Résultat",

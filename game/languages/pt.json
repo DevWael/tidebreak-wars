@@ -1451,9 +1451,7 @@
    "one": "{0} jogador",
    "other": "{0} jogadores"
   },
-  "SAVED MATCHES": "JOGOS SALVOS",
   "HOW TO PLAY": "COMO JOGAR",
-  "YOUR RECORD": "SEU HISTÓRICO",
   "No matches yet": "Nenhuma partida",
   "{0} won, {1} lost": "{0} V, {1} D",
   "{0} medals": {
@@ -3449,7 +3447,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, salva em {3}.",
   "Won#match": "Vitória",
   "Lost#match": "Derrota",
-  "REPLAYS": "REPLAYS",
   "Replays": "Replays",
   "Not finished": "Não terminou",
   "Result": "Resultado",
