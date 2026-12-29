@@ -324,7 +324,10 @@ public partial class Firsts(Main main, string parts) : Node
         _battle.LookFrom(Thickest(), 330, 0);
         await Wait(4);
         var clean = new CleanUps();
-        int pictures = 0, over16 = 0, over33 = 0, by16 = 0, by33 = 0;
+        int pictures = 0, over16 = 0, over33 = 0, over50 = 0, by16 = 0, by33 = 0;
+        var ticks = new List<double>();
+        (long pieces, double translating) = (0, 0);
+        Spent.TakeLongest();
         long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
         double minutes = Option("minutes", "20").ToFloat(), told = 1; // no text
         _counts = true;
@@ -338,6 +341,9 @@ public partial class Firsts(Main main, string parts) : Node
             if (_all.Count == before) continue;
             double took = _all[^1];
             pictures++;
+            if (took > 50) over50++;
+            if (Spent.TakeLongest().Took is > 0 and var tick) ticks.Add(tick); // a tick comes at most with every third picture
+            if (pieces == 0 && Stopwatch.GetElapsedTime(began).TotalMinutes >= 1) (pieces, translating) = (System.Runtime.JitInfo.GetCompiledMethodCount(), System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds);
             if (took > 16.7) { over16++; if (took - paused <= 16.7) by16++; }
             if (took > 33.4) { over33++; if (took - paused <= 33.4) by33++; }
             if (pictures % 10_800 == 5400) _ = Save(); // every three minutes, as a match is saved by itself
@@ -357,6 +363,7 @@ public partial class Firsts(Main main, string parts) : Node
             double seconds = Stopwatch.GetElapsedTime(began).TotalSeconds;
             GCMemoryInfo info = GC.GetGCMemoryInfo();
             GD.Print($"MEMORY {when}, minute {_battle.Now.Tick / 1200}, {Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed)} units, {(GC.GetTotalAllocatedBytes() - asked) / 1048576 / seconds:F1} MB a second, C# {GC.GetTotalMemory(false) >> 20} MB of {info.TotalCommittedBytes >> 20}, program {System.Environment.WorkingSet >> 20} MB: {pictures} pictures, over 16 ms {over16} ({by16} by cleaning up), over 33 ms {over33} ({by33})");
+            GD.Print($"   pictures over 50 ms {over50}; {ticks.Count} ticks, over 16.7 ms {ticks.Count(t => t > 16.7)}, over 33 {ticks.Count(t => t > 33.4)}, over 50 {ticks.Count(t => t > 50)}, most {ticks.DefaultIfEmpty().Max():F0}, middle {ticks.Order().ElementAtOrDefault(ticks.Count / 2):F1}; translated after minute 1: {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompiledMethodCount() - pieces)} pieces in {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds - translating):F0} ms; before the menu was left {Rehearsal.Done.Methods} in {Rehearsal.Done.Seconds:F0} s"); // no text
             GD.Print($"   {clean.Told}");
             GD.Print($"   {clean.Kept}");
         }
