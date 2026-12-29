@@ -126,7 +126,7 @@ public sealed partial class World
     {
         if (Views.Count == 0) return false;
         TeamView view = Views[Team[i]];
-        for (int other = 0; other < Count; other++)
+        foreach (int other in view.Hiders())
         {
             if (Team[other] == Team[i] || !view.HasMet(other) || view.CanSee(other) || view.SawFall(other) || TypeOf(other).Dives + TypeOf(other).Stealth + StillOf(other) == 0) continue;
             if (Kind[i] == Mover.Ship && Kind[other] is not (Mover.Ship or Mover.Hover)) continue;

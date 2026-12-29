@@ -278,12 +278,15 @@ public sealed partial class World
     private readonly record struct Neighbour(int X, int Y, int Reach, int Slot);
     // Those of one bucket stand one behind the other, so that whoever looks for his neighbours does not have to go through all of the memory. Good for one Move.
     private Neighbour[] _crowd = [];
+    private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
     private readonly int[] _bucketOf, _crowdFrom, _crowdTo;
 
     private void FillCrowd()
     {
         if (_crowd.Length < Count) _crowd = new Neighbour[X.Length];
         int at = 0;
+        _flyers.Clear();
+        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
         for (int first = 0; first < Count; first++)
         {
             int bucket = _bucketOf[first];
