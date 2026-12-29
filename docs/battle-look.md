@@ -15,15 +15,17 @@ What one looks at for an hour: the ground, the sea, the units and the smoke, fro
 | start | An empty base, 20 seconds after the start | Coral Isles |
 | base | A base after 13 minutes | Amber Estuary, high water |
 | march | 100 units on the march | Storm Coast |
-| land | A large fight on land | Storm Coast |
+| land | A large fight on land, over a base that falls | Amber Estuary |
 | shore | A fight at the shore | Storm Coast |
-| sea | A fight at sea | Salt Coast |
-| giant | A giant among small ones | Amber Estuary, low water |
+| sea | A fight at sea | Coral Isles |
+| giant | A giant among small ones | Storm Coast, high water |
 | wrecks | Low water with wrecks | Wadden Sea |
 | high | High water | Coral Isles |
 | night | A fight at night | Great Delta |
 | winter | Winter, a fight on snow | White Sea |
 | desert | A large fight in the desert | Salt Coast |
+
+The rules of 0.23 made other matches of the seven, so the moments were found anew on December 29, 2026: the same kinds, other fights. The scores of the climb below belong to the old ones. `clash=TICKS` in a line stages a fight of two armies, for a look that no match gives when one wants it, and `--day=Night` makes any moment dark. Until that day the tool played the last 8 seconds without the orders of the match; that is repaired.
 
 ## What the judges judge by
 
@@ -124,6 +126,25 @@ One battle of two minutes on Wadden Sea took 11% longer (2.63 and 2.93 ms). Of t
 ![Without it on the left, with it on the right, after 8 seconds](../design/shots/look-crowds.jpg)
 
 **Tried and taken out: real rows.** Three lanes beside the way made groups 8% later and left as many over each other as without them. The way leads through the middle of cells, and whoever drives beside it gets stuck at each corner.
+
+## Who shoots at whom, and who stands there in the dark
+
+Both judges of the crowds still named the smoke in the middle of the fight and the bank at night.
+
+**Smoke.** It was not the smoke of guns. It was the cloud of a base that falls, with a dozen aircraft fighting over it. Thinner smoke everywhere would have taken the weight from what dies. So the game now paints a small picture of where the living stand that the player sees (`game/Clearings.cs`, 192 x 192 points, after each tick), and each puff asks whether somebody lives behind it (`living.gdshaderinc`):
+
+- Before the living three quarters of the smoke are gone, aircraft included. Where nobody lives it is as thick as ever, so a base falls as heavily as before.
+- Over the living and in a great battle it also goes sooner, up to a third each.
+- Who is hidden from the player leaves no gap: a hole in the smoke tells nothing that he does not see anyway. The smoke of a commander works the same way, and hides as much as before in the rules.
+- From the usual height the embers in a burnt place glow a fifth as much. Under the smoke lay a carpet of orange crumbs, as fine and bright as the aircraft over it.
+
+**The night.** The marks of a hull are lamps in the colour of its side, on top more than on the sides; vehicles and ships also have a small pool of that light under them. All sides are equally bright: dark green, violet and blue are lifted, mint and yellow are held back. Who hides has no pool of light. Nothing is drawn around anybody.
+
+**Found on the way: a white blob on the sea at night.** Some corals had a colour below zero, which is no number any more once it is raised to a power, and the glow made a great white spot of each such point. Repaired in `seabed.gdshader`.
+
+![Before on the left, now on the right](../design/shots/look-smoke-night.jpg)
+
+(The judges of this part are still looking.)
 
 ## What it costs
 
