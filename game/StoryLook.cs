@@ -62,6 +62,7 @@ public sealed partial class StoryLook(Main main, string folder) : Node
             var page = new StoryPage(new StoryWork(head, tape, false), saga, false);
             page.Film += () => { };
             layer.AddChild(page);
+            if (OS.GetCmdlineUserArgs().Contains("--time")) await Measure(page);
             foreach (string wanted in (Curtain.Option("story-at") ?? "turn").Split(',')) { page.Hold(wanted == "turn" ? page.Map.Turned : wanted.ToFloat()); await Save($"page-{wanted.PadLeft(4, '0')}"); }
             return;
         }
@@ -74,6 +75,22 @@ public sealed partial class StoryLook(Main main, string folder) : Node
             await Save($"story-{wanted.PadLeft(4, '0')}");
             GD.Print($"{wanted}: tick {map.Tick:F0}");
         }
+    }
+
+    /// <summary>What the page costs the processor for a picture.</summary>
+    private async Task Measure(StoryPage page)
+    {
+        for (int n = 0; n < 10; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var took = new List<double>();
+        for (int n = 0; n < 400; n++)
+        {
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            page.Hold(StoryClock.Lasts * n / 400);
+            page.Map.Paint();
+            took.Add(System.Diagnostics.Stopwatch.GetElapsedTime(now).TotalMilliseconds);
+        }
+        took.Sort();
+        GD.Print($"{took[200]:F2} ms for a picture of the map without its drawing, {took[380]:F2} in the slowest twentieth");
     }
 
     private async Task Table()
