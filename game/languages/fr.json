@@ -1813,10 +1813,6 @@
   "Copies": "Copie",
   "Click: next type.": "Clic : type suivant.",
   "Click: all of this type.": "Clic : tous ceux de ce type.",
-  "{0} UNITS": {
-   "one": "{0} UNITÉ",
-   "other": "{0} UNITÉS"
-  },
   "Escorting": "En escorte",
   "On patrol, fighting": "En patrouille, au combat",
   "On patrol": "En patrouille",
@@ -2131,7 +2127,6 @@
   "AIRCRAFT": "AVIATION",
   "SHIPS": "NAVIRES",
   "MORE": "SUITE",
-  "{0} to {1} of {2}": "{0} à {1} sur {2}",
   "More": "Suite",
   "The rest of this page": "Le reste de la page",
   "Not in this match.": "Pas dans cette partie.",

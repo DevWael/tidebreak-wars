@@ -1813,10 +1813,6 @@
   "Copies": "Kopyalar",
   "Click: next type.": "Tık: sonraki tür.",
   "Click: all of this type.": "Tık: bu türün hepsi.",
-  "{0} UNITS": {
-   "one": "{0} BİRLİK",
-   "other": "{0} BİRLİK"
-  },
   "Escorting": "Eşlik ediyor",
   "On patrol, fighting": "Devriyede, çatışıyor",
   "On patrol": "Devriyede",
@@ -2131,7 +2127,6 @@
   "AIRCRAFT": "UÇAK",
   "SHIPS": "GEMİ",
   "MORE": "DEVAMI",
-  "{0} to {1} of {2}": "{0}-{1} / {2}",
   "More": "Devamı",
   "The rest of this page": "Sayfanın devamı",
   "Not in this match.": "Bu maçta yok.",

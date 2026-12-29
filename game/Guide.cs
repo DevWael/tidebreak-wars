@@ -210,7 +210,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     {
         BuildMenu menu = Hud.Part<BuildMenu>();
         Tab page = Battle.Match.World.Types[type].Tab;
-        Rect2 box = page == Battle.OpenTab ? menu.Pictures.GetValueOrDefault(type) : menu.PageBox(page);
+        Rect2 box = page != Battle.OpenTab ? menu.PageBox(page) : menu.Pictures.TryGetValue(type, out Rect2 card) ? card : menu.LeafKey;
         if (box.Size == Vector2.Zero) return;
         float beat = (float)(Clock % 1.1 / 1.1);
         DrawRect(box, new Color(Gold, 0.95f), false, 3);

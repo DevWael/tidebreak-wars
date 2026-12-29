@@ -1813,10 +1813,6 @@
   "Copies": "نسخه‌ها",
   "Click: next type.": "کلیک: نوع بعدی.",
   "Click: all of this type.": "کلیک: همه‌ی این نوع.",
-  "{0} UNITS": {
-   "one": "{0} نیرو",
-   "other": "{0} نیرو"
-  },
   "Escorting": "در حال اسکورت",
   "On patrol, fighting": "در گشت، درگیر",
   "On patrol": "در گشت",
@@ -2131,7 +2127,6 @@
   "AIRCRAFT": "هواپیما",
   "SHIPS": "کشتی",
   "MORE": "بیشتر",
-  "{0} to {1} of {2}": "{0} تا {1} از {2}",
   "More": "بیشتر",
   "The rest of this page": "بقیه‌ی این صفحه",
   "Not in this match.": "در این نبرد نیست.",

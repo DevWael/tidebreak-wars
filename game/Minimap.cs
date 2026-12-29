@@ -8,8 +8,8 @@ namespace TidebreakWars.Game;
 public sealed partial class Minimap(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
-    private const int MapWidth = 336;
-    private float MapHeight => Battle.Base == null ? 300 : Math.Clamp(Size.Y - 656, 240, 300); // with the largest text the build menu needs the room below
+    private const float MapWidth = SteelConsole.Wide - 16;
+    private float MapHeight => Battle.Base == null ? 292 : Math.Clamp(Size.Y * 0.245f, 232, 292); // with the largest text the build menu needs the room below
 
     private ImageTexture? _map;
     private Vector2 _size; // of the map in m
@@ -22,7 +22,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     private bool _onMap;
 
     /// <summary>What the panel has for a map.</summary>
-    public Rect2 Room => new(Size.X - MapWidth - 28, 20 + (Battle.Replay == null ? MatchControls.High : 0), MapWidth, MapHeight);
+    public Rect2 Room => new(Size.X - MapWidth - 8, Battle.Replay == null ? MatchControls.High : 8, MapWidth, MapHeight);
 
     /// <summary>The map itself: in its own proportions in the middle of the room. The maps of 640 x 576 m fill the room.</summary>
     public Rect2 MapBox
@@ -36,7 +36,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The frame around the map and the buttons above it. The build menu goes below it.</summary>
-    public Rect2 Frame => new(Room.Position.X - 12, 12, MapWidth + 24, Room.End.Y);
+    public Rect2 Frame => new(Size.X - SteelConsole.Wide, 0, SteelConsole.Wide, Room.End.Y + 6);
 
     public override void _Ready()
     {
@@ -264,7 +264,6 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         Rect2 box = MapBox;
-        Box(this, Frame);
         Area(Frame);
         if (box != Room) PaintBeside(box);
         DrawTextureRect(_map, box, false);
@@ -327,7 +326,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             var plate = new Rect2(at - Vector2.One * half, Vector2.One * half * 2);
             DrawRect(plate.Grow(1.5f), Kit.Ground);
             if (place.Holder >= 0) DrawRect(plate, side);
-            DrawRect(plate, place.Taker >= 0 && Clock % 0.6 < 0.3 ? Gold : side, false, 1.5f);
+            DrawRect(plate, place.Taker >= 0 ? Gold : side, false, 1.5f);
             Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? Kit.Ground : side);
         }
         PaintWalls(now, box.Position, scale);
@@ -406,19 +405,23 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawCircle(at, reach * scale.X, new Color(colour, strength));
             DrawArc(at, reach * scale.X, 0, Mathf.Tau, 40, colour, line, true);
         }
-        // Fresh news: a ring closes in on the place and then blinks for a while. Only the newest danger has one.
-        var ringed = new List<Vector2>();
-        foreach (Alert alert in Battle.Alerts.Newest.OrderBy(a => a.Good))
+        // Fresh news: a ring around the place, the one of the first alarm before all others. Only that one closes in, blinks and has its colour.
+        Alert? told = null;
+        bool lit = false;
+        foreach (Alert alert in Battle.Alerts.Newest)
         {
-            float age = (float)(Battle.Alerts.Clock - alert.Born), old = (float)(Battle.Alerts.Clock - alert.Last);
-            if (old > 7) continue;
-            Vector2 at = box.Position + new Vector2(alert.Place.X, alert.Place.Z) * scale;
-            if (ringed.Count >= 1 || ringed.Any(r => r.DistanceTo(at) < 60)) continue;
-            ringed.Add(at);
-            if (age > 1 && old % 0.7f > 0.45f && alert != Battle.Alerts.Shown) continue;
-            float radius = Mathf.Lerp(46, 17, Mathf.Clamp(age / 0.8f, 0, 1));
-            DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
-            DrawArc(at, radius, 0, Mathf.Tau, 36, alert.Colour, 1.8f, true);
+            if (Battle.Alerts.Clock - alert.Last > 7) continue;
+            bool first = Alarms.KindOf(alert) is { } kind ? Hud.Alarms.Lights(kind) : Hud.Alarms.Calls.Count == 0;
+            if (told == null || first && !lit || first == lit && told.Good && !alert.Good) (told, lit) = (alert, first);
+        }
+        if (told != null)
+        {
+            float age = (float)(Battle.Alerts.Clock - told.Born), old = (float)(Battle.Alerts.Clock - told.Last);
+            Vector2 at = box.Position + new Vector2(told.Place.X, told.Place.Z) * scale;
+            bool shown = !lit || age <= 1 || old % 0.7f <= 0.45f || told == Battle.Alerts.Shown;
+            float radius = lit ? Mathf.Lerp(46, 17, Mathf.Clamp(age / 0.8f, 0, 1)) : 17;
+            if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
+            if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, lit ? told.Colour : Quiet, 1.8f, true);
         }
         // How many there are is no secret: the computer knows it too. Where they are is.
         DrawRect(box, Line, false, 2);

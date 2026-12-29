@@ -56,19 +56,19 @@ public partial class Battle
     {
         Vector3 water = new(place.X, Math.Max(place.Y, level), place.Z), ahead = new(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         if (_wings[i] > 0.6f && type.Foils && _zoom < 220) foreach (float side in (ReadOnlySpan<float>)[-4.2f, 4.2f]) _effects.Bubble(water with { Y = level } + new Vector3(ahead.Z, 0, -ahead.X) * side, 1.2f, delta * 2);
-        if (type.Dome > 0) _domes.Dome(i, new Vector3(place.X, level - 1, place.Z), type.Dome / 1000f, Now.Store[i], Now.Dome[i], IsEnemy(i) ? Foreign : Shielded);
+        if (type.Dome > 0 && ShowsDome(i)) _domes.Dome(i, new Vector3(place.X, level - 1, place.Z), type.Dome / 1000f, Now.Store[i], Now.Dome[i], IsEnemy(i) ? Foreign : Shielded);
         if (type.Tends > 0) DrawTending(i, type, place, delta);
         if (type.Aura != null)
         {
-            // Both sides see how far the cold goes: whoever is in it must get out.
-            Dots(place, level, type.AuraReach / 1000f, IsEnemy(i) ? new Color(1f, 0.45f, 0.35f, 0.8f) : Rime with { A = 0.6f });
+            // How far the cold of an enemy goes everybody sees: whoever is in it must get out.
+            if (IsEnemy(i) || Points(i)) Dots(place, level, type.AuraReach / 1000f, IsEnemy(i) ? new Color(1f, 0.45f, 0.35f, 0.8f) : Rime with { A = 0.6f });
             if (_zoom < 200) _effects.Freeze(place + Vector3.Up * 4, 0.7f, delta);
         }
         if (type.Settles > 0)
         {
             if (Now.Settled[i] && !_wasSettled[i] && i < _before.Count && _before.Alive[i]) { _effects.Stamp(place, false); _sounds.PlayAt("settles", place); }
             _wasSettled[i] = Now.Settled[i];
-            if (Now.Settled[i]) Ring(water + Vector3.Up * 0.5f, Vector3.Up, type.Reach / 1000f + 1, 0.35f, (IsEnemy(i) ? Foreign : Shielded) with { A = 0.7f });
+            if (Now.Settled[i] && Points(i)) Ring(water + Vector3.Up * 0.5f, Vector3.Up, type.Reach / 1000f + 1, 0.35f, (IsEnemy(i) ? Foreign : Shielded) with { A = 0.7f });
         }
         if (Now.Plugged[i] && Now.Team[i] == Side && NearestCore(i, type.Plugs / 1000f) is >= 0 and var core)
         {
