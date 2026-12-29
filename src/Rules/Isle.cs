@@ -25,10 +25,10 @@ public readonly record struct IsleLevel(int Speed, int Tough, int Money, int Gun
 {
     public static IsleLevel Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(62, 60, 1400, 24 * Tide.TicksPerSecond, 60),
-        BotLevel.Medium => new(68, 100, 2600, 18 * Tide.TicksPerSecond, 85),
-        BotLevel.Hard => new(72, 140, 3800, 15 * Tide.TicksPerSecond, 100),
-        _ => new(76, 190, 5200, 12 * Tide.TicksPerSecond, 120),
+        BotLevel.Easy => new(62, 45, 1400, 24 * Tide.TicksPerSecond, 60),
+        BotLevel.Medium => new(68, 75, 2600, 18 * Tide.TicksPerSecond, 85),
+        BotLevel.Hard => new(72, 110, 3800, 15 * Tide.TicksPerSecond, 100),
+        _ => new(76, 150, 5200, 12 * Tide.TicksPerSecond, 120),
     };
 }
 
