@@ -105,7 +105,7 @@ internal static class Minds
                 (home, goal) = (a, b);
             }
             if (goal < 0) return;
-            int[] flyers = [.. world.Types.All.Where(t => t is { Mover: Mover.Air, Jet: false, IsGiant: false, Cost: > 0, Damage: > 0 }).Select(t => t.Index)];
+            int[] flyers = [.. world.Types.All.Where(t => t is { Mover: Mover.Air, Jet: false, IsGiant: false, Cost: > 0, Damage: > 0, Reach: < 8000, Id: not "fledgling" }).Select(t => t.Index)];
             foreach (int type in air ? [.. Enumerable.Range(0, units).Select(k => flyers[(k / 6 + n) % flyers.Length])] : Army(world.Types, "nato", units, dice, false)) world.Add(type, 0, home);
             world.OpenEyes(mapKnown: true, light: false);
             for (int t = 0; t < 60; t++) world.Step();
