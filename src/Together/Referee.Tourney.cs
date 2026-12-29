@@ -11,10 +11,11 @@ internal sealed partial class Referee
     /// <summary>The host begins a tournament, or ends it.</summary>
     public void SetTourney(bool on)
     {
-        if (Setup != null) return;
+        if (Setup != null || RaceRuns) return;
         if (!on) { if (Tourney != null) { Tourney = null; TellTable(); } return; }
         if (Tourney is { Champion: < 0 }) return;
         if (_members.Count is < Tourney.Least or > Tourney.Most || !Table.MayHaveTourney(Table.Frame)) return;
+        Table = Table with { Race = null };
         // Whoever has the fewest cups tonight plays first. Among equals chance decides.
         ulong[] people = [.. _members.Select(m => m.Print)];
         _dice.Shuffle(people);

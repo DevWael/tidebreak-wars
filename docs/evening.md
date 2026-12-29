@@ -59,7 +59,11 @@ Three play everybody against everybody, three matches. Four to eight play knock-
 
 ### Signs
 
-Four, and no text: **look here**, **help**, **attack here**, **thanks**. Only people on the same side see them. They lie on the ground and on the small map for some seconds, in the colour of who made them. The marks of computer allies stay what they are, and these look like them.
+Four, and no text: **look here**, **help**, **attack here**, **thanks**. Only people on the same side see them. A tap of the key under Esc gives *look here*, and holding it opens a wheel with all four; both work over the small map too. A pin and a ring lie on the ground and on the small map for eight seconds, in the colour of who made them. One for each person, and one a second. *Thanks* stands beside the last sign of the friend. The marks for computer allies stay what they are.
+
+### The sharp battle for all
+
+Everybody stays at the table, and each computer plays its own battle: no turns travel, only stars and times. The eight minutes begin when all have loaded, after half a minute at the latest. `R` begins anew, and the best try counts: more stars first, then the shorter time on the clock of the battle, so a pause works as it does alone. Whoever is back at the table sees the list and can go in again, a late friend too. It ends with the clock, or when nobody plays any more. Without a star there is no cup. When the host goes the race goes on at the next computer. Such a battle cannot be saved.
 
 ### When the host leaves
 
@@ -78,6 +82,10 @@ In a match that was solved before. At the table of an evening the person with th
 | `game/TogetherScreen.Evening.cs`, `game/Cups.cs`, `game/TourneyPlan.cs` | The score, the keys for the next match and the plan at the table |
 | `game/Main.Watch.cs`, `game/Battle.Watch.cs`, `game/WatchPanel.cs` | Watching, other eyes, the card of who asks |
 | `game/GoodbyeScreen.cs` | The end of the evening |
+| `src/Together/Signs.cs`, `game/Battle.Signs.cs`, `game/SignMarks.cs` | Signs: letters, key, wheel, pins, small map |
+| `src/Together/Race.cs` | The sharp battle for all: clock, list, tries, the cup, a new host |
+| `game/Main.Race.cs`, `game/RacePanel.cs`, `game/TogetherScreen.Race.cs` | From the table into the battle and back, the list, the choice |
+| `game/EveningShow.cs`, `tools/evening.sh`; `game/FriendsShow.cs` | Pictures: two windows that play an evening, and friends inside one program |
 
 - **The evening is counted everywhere.** Every computer adds the match that it has played itself. The host tells his evening at the table, and that one stands. So the next host has it already.
 - **Kept** in `user://evenings/ID.json`, the last 60. A person is his key, not his name. The file that cannot be read is left alone, and there is no last evening then.

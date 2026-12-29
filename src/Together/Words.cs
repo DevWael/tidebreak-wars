@@ -83,7 +83,7 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => Race != null ? MissingInRace : Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
@@ -282,7 +282,8 @@ public static partial class Post
         if (table.Story is { } story) to.Byte((byte)story.Level).Yes(story.Turned); // which one the frame says
         if (table.Story != null) return to;
         to.Yes(table.War != null).Yes(table.Tourney != null);
-        return table.Tourney != null ? to.Put(table.Tourney) : to;
+        if (table.Tourney != null) to.Put(table.Tourney);
+        return to.PutRace(table);
     }
 
     public static Table ReadTable(ref Unpacking from, string? drawing = null, Conquest.Alliance? war = null)
@@ -298,7 +299,8 @@ public static partial class Post
         }
         Table table = from.Yes() == frame.Survival ? new Table(frame, chairs, frame.Survival ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
         if (from.Yes()) table = table with { War = war ?? throw new BadParcelException("The war of this table did not come") };
-        return !from.Yes() ? table : table with { Tourney = ReadTourney(ref from) };
+        if (from.Yes()) table = table with { Tourney = ReadTourney(ref from) };
+        return ReadRaceOf(ref from, table);
     }
 
     public static Parcel Put(this Parcel to, IReadOnlyList<Person> persons)
