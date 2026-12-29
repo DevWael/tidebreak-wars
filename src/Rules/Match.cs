@@ -103,6 +103,7 @@ public sealed partial class Match
     {
         if (Diverted?.Invoke(this, command) == true) return;
         Log.Add((World.Tick, command));
+        if (command.Kind == OrderKind.Draw) { _drawn.Add(command); return; }
         if (IsForBase(command.Kind)) { _baseOrders.Add(command); return; }
         ForgetSettlers(command);
         TellTrucks(command);
@@ -134,6 +135,7 @@ public sealed partial class Match
         RunOil();
         RunGiants();
         RunCalls();
+        RunPlans();
         RunBoons();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
         else if (Isle != null) { LeaveWrecks(); ForgetTrucks(); EndOfIsle(); }
@@ -179,6 +181,7 @@ public sealed partial class Match
         AddGold(ref hash);
         AddOil(ref hash);
         AddCalls(ref hash);
+        AddPlans(ref hash);
         AddBoons(ref hash);
         AddHarbour(ref hash);
         AddGiants(ref hash);
