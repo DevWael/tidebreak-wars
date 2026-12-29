@@ -1623,7 +1623,10 @@
   "Day and night": "Tag und Nacht",
   "-{0}%, but not for buildings with power": "-{0}%, außer bei Gebäuden mit Strom",
   "-{0}% distance to find them": "Entdeckungsweite: -{0}%",
-  "-{0}% when the target has no light": "-{0}%, wenn das Ziel im Dunkeln liegt"
+  "-{0}% when the target has no light": "-{0}%, wenn das Ziel im Dunkeln liegt",
+  "Back to normal": "Zurücksetzen",
+  "Fewer orders": "Weniger Befehle",
+  "All orders": "Alle Befehle"
  },
  "battle: orders and units": {
   "Base folds up": "Basis klappt ein",
@@ -2221,7 +2224,9 @@
   "{0} · {1} m": "{0} · {1} m",
   "No room for a gate": "Kein Platz für ein Tor",
   "Unused money": "Ungenutztes Geld",
-  "Unit of the match": "Einheit der Partie"
+  "Unit of the match": "Einheit der Partie",
+  "BUILT": "STEHT",
+  "Enough money in {0}": "Genug Geld in {0}"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: friert ein in {1}",
@@ -2904,11 +2909,11 @@
   "How much smoke, fire and spray there is.": "Wie viel Rauch, Feuer und Gischt es gibt.",
   "Sharpest text": "Schärfster Text",
   "Slower on this large screen. From the next start.": "Langsamer auf diesem großen Bildschirm. Ab dem nächsten Start.",
-  "Looking for what stops the pictures ...": "Suche, was die Bilder anhält ...",
+  "Looking for what stops the pictures ...": "Suche, was die Ruckler verursacht ...",
   "The game begins again by itself for the next part.": "Das Spiel startet für den nächsten Teil von selbst neu.",
-  "All points of the screen cost nothing here. Now they are used.": "Alle Punkte des Bildschirms kosten hier nichts. Sie werden jetzt benutzt.",
-  "Fewer points are faster here. Now they are used.": "Weniger Punkte sind hier schneller. Sie werden jetzt benutzt.",
-  "Without V-Sync the pictures stop less often.": "Ohne V-Sync stocken die Bilder seltener.",
+  "All points of the screen cost nothing here. Now they are used.": "Volle Auflösung kostet hier kein Tempo. Eingeschaltet.",
+  "Fewer points are faster here. Now they are used.": "Geringere Auflösung ist hier schneller. Eingeschaltet.",
+  "Without V-Sync the pictures stop less often.": "Ohne V-Sync ruckelt es seltener.",
   "Keep the game smooth": "Spiel flüssig halten",
   "Lowers the quality when the game is slow.": "Senkt die Qualität, wenn das Spiel langsam wird.",
   "Medium#quality": "Mittel",
@@ -2947,7 +2952,9 @@
   "Swap the sticks": "Sticks tauschen",
   "Vibration": "Vibration",
   "Buttons": "Tasten",
-  "Press a button": "Drück eine Taste"
+  "Press a button": "Drück eine Taste",
+  "Rivals remember": "Rivalen merken sich alles",
+  "They know your last matches.": "Sie kennen deine letzten Partien."
  },
  "help": {
   "How to play": "Spielhilfe",
@@ -3425,7 +3432,20 @@
   "October#alone": "Oktober",
   "November#alone": "November",
   "December#alone": "Dezember",
-  "Play from here": "Ab hier spielen"
+  "Play from here": "Ab hier spielen",
+  "Your matches": "Deine Partien",
+  "{0} allies": {
+   "one": "{0} Verbündeter",
+   "other": "{0} Verbündete"
+  },
+  "{0} enemies": {
+   "one": "{0} Feind",
+   "other": "{0} Feinde"
+  },
+  "Coast": "Küste",
+  "Wins in a row": "Siege in Folge",
+  "With praise": "Mit Lob",
+  "No praise": "Ohne Lob"
  },
  "upgrades": {
   "Arc Rounds": "Lichtbogen",
@@ -3556,7 +3576,7 @@
   "I have paid my share. Have you, Hatem?": "Ich habe meinen Teil bezahlt. Und du, Hatem?",
   "Long ago! I paid mine first.": "Längst! Ich war sogar der Erste.",
   "Thank you. That was the toll for one. You are three.": "Vielen Dank. Das war die Maut für einen. Sie sind drei.",
-  "With interest since 1961: 999,999. Next, please.": "Mit Zinsen seit 1961: 999,999. Der Nächste, bitte.",
+  "With interest since 1961: 999,999. Next, please.": "Mit Zinsen seit 1961: 999.999. Der Nächste, bitte.",
   "Commander, I have a better idea. It has tracks.": "Commander, ich habe eine bessere Idee. Sie hat Ketten.",
   "The wall is open in the west at low water. Here, my last money.": "Bei Ebbe ist die Mauer im Westen offen. Hier, mein letztes Geld.",
   "Your visit is over. Please leave the coast.": "Ihr Besuch ist beendet. Bitte verlassen Sie die Küste.",
@@ -4055,7 +4075,8 @@
   "{0} regions": {
    "one": "{0} Region",
    "other": "{0} Regionen"
-  }
+  },
+  "Mixed#levels": "Gemischt"
  },
  "game/MatchScreens.cs": {
   "To the map": "Zur Karte"
@@ -4725,11 +4746,11 @@
   "IT STANDS UP": "SIE STEHT AUF",
   "IT KNEELS DOWN": "SIE KNIET NIEDER",
   "The island lies in the sea": "Die Insel liegt im Meer",
-  "Best time: {0}": "Beste Zeit: {0}",
+  "Best time: {0}": "Bestzeit: {0}",
   "{0}, the walking island, speed of the sea: {1}.": "{0}, die wandernde Insel, Tempo des Meeres: {1}.",
   "Terrace Gun": "Terrassengeschütz",
   "Island Hangar": "Inselhangar",
-  "Island Yard": "Inselwerft",
+  "Island Yard": "Inselwerk",
   "Island Shield": "Inselschild",
   "Island Leg": "Inselbein",
   "Heart of the Island": "Herz der Insel",

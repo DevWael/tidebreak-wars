@@ -699,7 +699,7 @@
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",
-  "Solène Courvallon": "Солен Курваллон",
+  "Solène Courvallon": "Солен Кервалон",
   "Henning Brinkwerth": "Геннінг Брінкверт",
   "Sarmad Tanoli": "Сармад Танолі",
   "Nazar Stepovenko": "Назар Степовенко",
@@ -1657,7 +1657,10 @@
   "Day and night": "День і ніч",
   "-{0}%, but not for buildings with power": "-{0}%, крім будівель з енергією",
   "-{0}% distance to find them": "Відстань виявлення -{0}%",
-  "-{0}% when the target has no light": "-{0}%, якщо ціль без світла"
+  "-{0}% when the target has no light": "-{0}%, якщо ціль без світла",
+  "Back to normal": "Скинути",
+  "Fewer orders": "Менше наказів",
+  "All orders": "Усі накази"
  },
  "battle: orders and units": {
   "Base folds up": "База згортається",
@@ -2269,7 +2272,9 @@
   "{0} · {1} m": "{0} · {1} м",
   "No room for a gate": "Для воріт немає місця",
   "Unused money": "Гроші без діла",
-  "Unit of the match": "Юніт матчу"
+  "Unit of the match": "Юніт матчу",
+  "BUILT": "ГОТОВО",
+  "Enough money in {0}": "Грошей вистачить за {0}"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Скує кригою за {1}: {0}",
@@ -2835,7 +2840,7 @@
   "Far": "Далеко",
   "Very far": "Дуже далеко",
   "Very low": "Дуже низько",
-  "Low": "Низько",
+  "Low": "Низькі",
   "Steep": "Круто",
   "Very steep": "Дуже круто",
   "From above": "Згори",
@@ -2951,7 +2956,7 @@
   "RESOLUTION AT EACH QUALITY": "РОЗДІЛЬНІСТЬ ЗА ЯКІСТЮ",
   "SPEED": "ШВИДКІСТЬ",
   "Own mix": "Власний набір",
-  "High": "Високо",
+  "High": "Високі",
   "Ultra": "Ультра",
   "Display mode": "Режим екрана",
   "Full screen is usually the fastest. A window lets you see other programs.": "На весь екран зазвичай найшвидше. З вікном видно інші програми.",
@@ -3002,14 +3007,14 @@
   "How much smoke, fire and spray there is.": "Скільки диму, вогню та бризок.",
   "Sharpest text": "Найчіткіший текст",
   "Slower on this large screen. From the next start.": "Повільніше на цьому великому екрані. З наступного запуску.",
-  "Looking for what stops the pictures ...": "Пошук того, що зупиняє картинку ...",
+  "Looking for what stops the pictures ...": "Шукаємо причину ривків ...",
   "The game begins again by itself for the next part.": "Гра сама запуститься знову для наступної частини.",
-  "All points of the screen cost nothing here. Now they are used.": "Усі точки екрана тут нічого не коштують. Тепер вони використовуються.",
-  "Fewer points are faster here. Now they are used.": "Менше точок тут швидше. Тепер так і буде.",
-  "Without V-Sync the pictures stop less often.": "Без V-Sync картинка зупиняється рідше.",
+  "All points of the screen cost nothing here. Now they are used.": "Повна роздільність тут не сповільнює гру. Увімкнено.",
+  "Fewer points are faster here. Now they are used.": "З нижчою роздільністю тут швидше. Увімкнено.",
+  "Without V-Sync the pictures stop less often.": "Без V-Sync гра смикається рідше.",
   "Keep the game smooth": "Тримати гру плавною",
   "Lowers the quality when the game is slow.": "Знижує якість, коли гра гальмує.",
-  "Medium#quality": "Середньо",
+  "Medium#quality": "Середні",
   "Off#places": "Немає",
   "in {0}": "за {0}",
   "Automatic repairs, on or off": "Увімк. чи вимк. авторемонт",
@@ -3045,7 +3050,9 @@
   "Swap the sticks": "Поміняти стіки",
   "Vibration": "Вібрація",
   "Buttons": "Кнопки",
-  "Press a button": "Натисніть кнопку"
+  "Press a button": "Натисніть кнопку",
+  "Rivals remember": "Суперники пам’ятають",
+  "They know your last matches.": "Вони знають ваші останні матчі."
  },
  "help": {
   "How to play": "Як грати",
@@ -3581,7 +3588,24 @@
   "October#alone": "жовтень",
   "November#alone": "листопад",
   "December#alone": "грудень",
-  "Play from here": "Грати звідси"
+  "Play from here": "Грати звідси",
+  "Your matches": "Ваші матчі",
+  "{0} allies": {
+   "one": "{0} союзник",
+   "few": "{0} союзники",
+   "many": "{0} союзників",
+   "other": "{0} союзника"
+  },
+  "{0} enemies": {
+   "one": "{0} ворог",
+   "few": "{0} вороги",
+   "many": "{0} ворогів",
+   "other": "{0} ворога"
+  },
+  "Coast": "Берег",
+  "Wins in a row": "Перемог поспіль",
+  "With praise": "З похвалою",
+  "No praise": "Без похвали"
  },
  "upgrades": {
   "Arc Rounds": "Розряд",
@@ -3607,13 +3631,13 @@
   "The first 4 hard hits on a tank do 65% less": "Перші 4 сильні влучання в танк слабші на 65%",
   "Soldiers shoot while they swim and are as fast as on land": "Солдати стріляють, поки пливуть, і не гублять швидкості",
   "Flares: for 2 s no shot hits. Ready again after 9 s": "Пастки: 2 с жодного влучання. Знову готові за 9 с",
-  "Units hit by a vehicle take 25% more damage": "Кого влучила техніка, той зазнає на 25% більше шкоди",
+  "Units hit by a vehicle take 25% more damage": "У кого влучила техніка, той зазнає на 25% більше шкоди",
   "Vehicles repair themselves all the time and also in battle": "Техніка весь час лагодить себе сама, навіть у бою",
-  "Units hit by a vehicle are 45% slower and take 15% more damage": "Кого влучила техніка, той повільніший на 45% і зазнає на 15% більше шкоди",
+  "Units hit by a vehicle are 45% slower and take 15% more damage": "У кого влучила техніка, той повільніший на 45% і зазнає на 15% більше шкоди",
   "Light vehicles raise dust: 28% of shots at them miss": "Легка техніка здіймає куряву: 28% пострілів мимо",
   "Shots of tanks hurt every enemy within 7 m of the target": "Постріл танка ранить усіх ворогів за 7 м від цілі",
   "A lost vehicle gives 20% of its price back": "За втрачену машину повертається 20% ціни",
-  "Who is hit by a vehicle shoots 40% slower": "Кого влучила техніка, той стріляє на 40% повільніше",
+  "Who is hit by a vehicle shoots 40% slower": "У кого влучила техніка, той стріляє на 40% повільніше",
   "Vehicles that stand still are hard to see. First shot: +80% damage": "Нерухому техніку важко помітити. Перший постріл: +80% шкоди",
   "A small drone flies beside each vehicle and shoots too": "Поруч із кожною машиною летить малий дрон і теж стріляє",
   "Swims and shoots": "Пливе й стріляє",
@@ -3714,7 +3738,7 @@
   "I have paid my share. Have you, Hatem?": "Свою частку я заплатила. А ви, Хатеме?",
   "Long ago! I paid mine first.": "Давно! Я заплатив перший.",
   "Thank you. That was the toll for one. You are three.": "Дякуємо. Це було мито за одного. Вас троє.",
-  "With interest since 1961: 999,999. Next, please.": "З відсотками від 1961 року: 999,999. Наступний, будь ласка.",
+  "With interest since 1961: 999,999. Next, please.": "З відсотками від 1961 року: 999 999. Наступний, будь ласка.",
   "Commander, I have a better idea. It has tracks.": "Командире, маю кращу ідею. На гусеницях.",
   "The wall is open in the west at low water. Here, my last money.": "У низьку воду мур відкритий із заходу. Ось, мої останні гроші.",
   "Your visit is over. Please leave the coast.": "Ваш візит завершено. Просимо залишити берег.",
@@ -4217,7 +4241,8 @@
    "few": "{0} області",
    "many": "{0} областей",
    "other": "{0} області"
-  }
+  },
+  "Mixed#levels": "Різний"
  },
  "game/MatchScreens.cs": {
   "To the map": "До мапи"
@@ -4891,13 +4916,13 @@
   "The island lies in the sea": "Острів лежить у морі",
   "Best time: {0}": "Найкращий час: {0}",
   "{0}, the walking island, speed of the sea: {1}.": "{0}, крокуючий острів, швидкість моря: {1}.",
-  "Terrace Gun": "Гармата тераси",
+  "Terrace Gun": "Терасна гармата",
   "Island Hangar": "Ангар острова",
-  "Island Yard": "Верф острова",
+  "Island Yard": "Завод острова",
   "Island Shield": "Щит острова",
   "Island Leg": "Нога острова",
   "Heart of the Island": "Серце острова",
-  "Skerry Bay": "Бухта Шхер",
+  "Skerry Bay": "Шхерна бухта",
   "It walked over your bases. {0} parts destroyed": {
    "one": "Він пройшов по ваших базах. Знищено {0} частину",
    "few": "Він пройшов по ваших базах. Знищено {0} частини",

@@ -1606,7 +1606,10 @@
   "Day and night": "昼夜交代",
   "-{0}%, but not for buildings with power": "電力のある建物以外-{0}%",
   "-{0}% distance to find them": "発見距離-{0}%",
-  "-{0}% when the target has no light": "目標に明かりがなければ-{0}%"
+  "-{0}% when the target has no light": "目標に明かりがなければ-{0}%",
+  "Back to normal": "標準に戻す",
+  "Fewer orders": "命令を減らす",
+  "All orders": "すべての命令"
  },
  "battle: orders and units": {
   "Base folds up": "基地を格納中",
@@ -2197,7 +2200,9 @@
   "{0} · {1} m": "{0}・{1}m",
   "No room for a gate": "門を作る幅がありません",
   "Unused money": "使わなかった資金",
-  "Unit of the match": "この対戦のMVP"
+  "Unit of the match": "この対戦のMVP",
+  "BUILT": "建設済み",
+  "Enough money in {0}": "あと{0}で資金が足ります"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}が{1}後に氷に閉じ込められます",
@@ -2844,7 +2849,7 @@
   "Fine": "精細",
   "Bloom": "ブルーム",
   "A glow around fire, lamps and vents.": "炎、明かり、間欠泉のまわりの輝き。",
-  "Texture filtering": "テクスチャフィルター",
+  "Texture filtering": "テクスチャ補間",
   "Keeps the ground sharp far away.": "遠くの地面もくっきり見せます。",
   "Unit detail": "ユニットの細かさ",
   "How detailed far units are.": "遠くのユニットの細かさ。",
@@ -2855,11 +2860,11 @@
   "How much smoke, fire and spray there is.": "煙、炎、しぶきの量。",
   "Sharpest text": "最もくっきりした文字",
   "Slower on this large screen. From the next start.": "この大きな画面では遅くなります。次回の起動から。",
-  "Looking for what stops the pictures ...": "画面が止まる原因を調べています ...",
+  "Looking for what stops the pictures ...": "カクつきの原因を調べています ...",
   "The game begins again by itself for the next part.": "次の部分のためにゲームは自動で再起動します。",
-  "All points of the screen cost nothing here. Now they are used.": "この画面ではすべての点を使っても遅くなりません。今から使います。",
-  "Fewer points are faster here. Now they are used.": "この画面では点が少ない方が速いです。今から使います。",
-  "Without V-Sync the pictures stop less often.": "V-Sync なしの方が画面が止まりにくいです。",
+  "All points of the screen cost nothing here. Now they are used.": "ここではフル解像度でも遅くなりません。オンにしました。",
+  "Fewer points are faster here. Now they are used.": "ここでは解像度を下げた方が速くなります。オンにしました。",
+  "Without V-Sync the pictures stop less often.": "V-Sync なしの方がカクつきません。",
   "Keep the game smooth": "なめらかさを保つ",
   "Lowers the quality when the game is slow.": "重くなると、画質を下げます。",
   "Medium#quality": "中",
@@ -2898,7 +2903,9 @@
   "Swap the sticks": "左右スティック入替",
   "Vibration": "振動",
   "Buttons": "ボタン",
-  "Press a button": "ボタンを押す"
+  "Press a button": "ボタンを押す",
+  "Rivals remember": "ライバルは覚えている",
+  "They know your last matches.": "最近の対戦を知っています。"
  },
  "help": {
   "How to play": "遊び方",
@@ -2971,9 +2978,9 @@
   "Select it. Twice: go there": "選択。2回でそこへ",
   "Turn the view": "視点を回転",
   "Zoom": "ズーム",
-  "Saved views (Ctrl: save)": "保存した視点（Ctrl：保存）",
+  "Saved views (Ctrl: save)": "保存視点（Ctrl：保存）",
   "Slower, faster": "遅く、速く",
-  "Quick save, quick load": "クイックセーブ、ロード",
+  "Quick save, quick load": "クイックセーブ/読込",
   "Same type. Twice: all": "同じ種類。2回で全部",
   "Ability. Unfold a base": "能力。基地の展開",
   "Plan orders, start together": "命令を立案、一斉に開始",
@@ -3347,7 +3354,18 @@
   "October#alone": "10月",
   "November#alone": "11月",
   "December#alone": "12月",
-  "Play from here": "ここからプレイ"
+  "Play from here": "ここからプレイ",
+  "Your matches": "対戦記録",
+  "{0} allies": {
+   "other": "味方{0}人"
+  },
+  "{0} enemies": {
+   "other": "敵{0}人"
+  },
+  "Coast": "海岸",
+  "Wins in a row": "連勝",
+  "With praise": "お祝いあり",
+  "No praise": "お祝いなし"
  },
  "upgrades": {
   "Arc Rounds": "電弧弾",
@@ -3974,7 +3992,8 @@
   "{0} of {1} regions": "{1}地域中{0}",
   "{0} regions": {
    "other": "{0} 地域"
-  }
+  },
+  "Mixed#levels": "混合"
  },
  "game/MatchScreens.cs": {
   "To the map": "マップへ"

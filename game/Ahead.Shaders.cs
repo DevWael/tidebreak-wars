@@ -32,7 +32,7 @@ public static partial class Ahead
 
     /// <summary>One thing more, from time to time.</summary>
     /// <returns>Whether there is more.</returns>
-    public static bool WarmMore(Node main)
+    private static bool WarmMore(Node main, bool rests)
     {
         if (_warm) return false;
         if (_things == null)
@@ -42,6 +42,7 @@ public static partial class Ahead
             if (words.Length > 0 && !words.Any(w => w.StartsWith("--loads=") || w.StartsWith("--firsts=")) || DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || words.Contains("--cold")) { _warm = true; return false; }
             _things = new(Things());
         }
+        if (!rests) return true;
         if (_view == null)
         {
             main.AddChild(_view = View(main.GetViewport()));
@@ -50,6 +51,7 @@ public static partial class Ahead
         if (++_pause % Between != 0) return true;
         if (_things.TryDequeue(out Func<Node>? thing))
         {
+            Doing = $"shaders, {_things.Count} left"; // no text
             try { Hide(thing()); }
             catch (Exception problem) { GD.PushWarning($"A shader could not be made ahead: {problem.Message}"); } // no text; it comes when it is needed
             return true;

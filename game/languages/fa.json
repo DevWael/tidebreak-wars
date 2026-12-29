@@ -1623,7 +1623,10 @@
   "Day and night": "شب و روز",
   "-{0}%, but not for buildings with power": "-{0}%، جز ساختمان‌های برق‌دار",
   "-{0}% distance to find them": "فاصله‌ی کشف -{0}%",
-  "-{0}% when the target has no light": "-{0}% اگر هدف در تاریکی باشد"
+  "-{0}% when the target has no light": "-{0}% اگر هدف در تاریکی باشد",
+  "Back to normal": "بازگشت به حالت عادی",
+  "Fewer orders": "فرمان‌های کمتر",
+  "All orders": "همهٔ فرمان‌ها"
  },
  "battle: orders and units": {
   "Base folds up": "پایگاه جمع می‌شود",
@@ -2221,7 +2224,9 @@
   "{0} · {1} m": "{0} · {1} متر",
   "No room for a gate": "برای دروازه جا نیست",
   "Unused money": "پول خرج‌نشده",
-  "Unit of the match": "نیروی برتر نبرد"
+  "Unit of the match": "نیروی برتر نبرد",
+  "BUILT": "ساخته شد",
+  "Enough money in {0}": "پول تا {0} دیگر کافی است"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: {1} تا گیر کردن در یخ",
@@ -2904,11 +2909,11 @@
   "How much smoke, fire and spray there is.": "مقدار دود، آتش و پاشش آب.",
   "Sharpest text": "واضح‌ترین متن",
   "Slower on this large screen. From the next start.": "در این صفحهٔ بزرگ کندتر است. از اجرای بعدی.",
-  "Looking for what stops the pictures ...": "جستجوی آنچه تصویر را متوقف می‌کند ...",
+  "Looking for what stops the pictures ...": "جستجوی علت گیر کردن تصویر ...",
   "The game begins again by itself for the next part.": "بازی برای بخش بعدی خودش دوباره آغاز می‌شود.",
-  "All points of the screen cost nothing here. Now they are used.": "همهٔ نقاط صفحه اینجا هزینه‌ای ندارند. اکنون استفاده می‌شوند.",
-  "Fewer points are faster here. Now they are used.": "نقاط کمتر اینجا سریع‌تر است. اکنون استفاده می‌شوند.",
-  "Without V-Sync the pictures stop less often.": "بدون V-Sync تصویر کمتر متوقف می‌شود.",
+  "All points of the screen cost nothing here. Now they are used.": "وضوح کامل اینجا بازی را کند نمی‌کند. روشن شد.",
+  "Fewer points are faster here. Now they are used.": "وضوح کمتر اینجا سریع‌تر است. روشن شد.",
+  "Without V-Sync the pictures stop less often.": "بدون V-Sync بازی کمتر گیر می‌کند.",
   "Keep the game smooth": "بازی روان بماند",
   "Lowers the quality when the game is slow.": "وقتی بازی کند شود، کیفیت را پایین می‌آورد.",
   "Medium#quality": "متوسط",
@@ -2947,7 +2952,9 @@
   "Swap the sticks": "جابه‌جایی آنالوگ‌ها",
   "Vibration": "لرزش",
   "Buttons": "دکمه‌ها",
-  "Press a button": "دکمه‌ای بزنید"
+  "Press a button": "دکمه‌ای بزنید",
+  "Rivals remember": "رقیب‌ها یادشان می‌ماند",
+  "They know your last matches.": "نبردهای اخیر شما را می‌شناسند."
  },
  "help": {
   "How to play": "راهنمای بازی",
@@ -3425,7 +3432,20 @@
   "October#alone": "اکتبر",
   "November#alone": "نوامبر",
   "December#alone": "دسامبر",
-  "Play from here": "بازی از اینجا"
+  "Play from here": "بازی از اینجا",
+  "Your matches": "نبردهای شما",
+  "{0} allies": {
+   "one": "{0} متحد",
+   "other": "{0} متحد"
+  },
+  "{0} enemies": {
+   "one": "{0} دشمن",
+   "other": "{0} دشمن"
+  },
+  "Coast": "ساحل",
+  "Wins in a row": "برد پشت سر هم",
+  "With praise": "با تحسین",
+  "No praise": "بدون تحسین"
  },
  "upgrades": {
   "Arc Rounds": "قوس برقی",
@@ -4055,7 +4075,8 @@
   "{0} regions": {
    "one": "{0} منطقه",
    "other": "{0} منطقه"
-  }
+  },
+  "Mixed#levels": "ترکیبی"
  },
  "game/MatchScreens.cs": {
   "To the map": "به نقشه"
