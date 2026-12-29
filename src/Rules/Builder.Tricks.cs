@@ -89,7 +89,7 @@ public sealed partial class Builder
 
     /// <summary>
     /// Before a large attack sets off, its quickest go to another place of the enemy and are seen there. The army follows when the guards have
-    /// turned round. Only against somebody who has an army to send, and only when what stays is enough by itself. One time in three it comes
+    /// turned round. Only against somebody who has an army to send, and only when what stays is enough by itself. One time in four it comes
     /// without, and each time the wait is another and the few either fight there or run: who has seen it once does not know the next one.
     /// </summary>
     /// <returns>Whether the army waits for that.</returns>
@@ -103,16 +103,16 @@ public sealed partial class Builder
             _feintAt = -1;
             return false;
         }
-        if (tick < _nextFeint || Strength(ready) < 12 || Feared() < 6) return false;
+        if (tick < _nextFeint || Strength(ready) < 8 || Feared() < 4) return false;
         int wait = (18 + _dice.Next(16)) * Second;
         if (!Map.Clock.Still && TimeToCross() is > 0 and var left && left < wait + 70 * Second) return false; // the army would come too late for the flats
         int other = OtherPlace([target]);
         if (other < 0) return false;
-        int most = Math.Min(5, Strength(ready) / 5) * OneStrong, sent = 0;
+        int most = Math.Min(5, Strength(ready) / 3) * OneStrong, sent = 0;
         int[] quick = [.. ready.Where(i => _world.TypeOf(i).Armour != Armour.Heavy).OrderByDescending(_world.SpeedOf).ThenBy(i => i).TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         if (quick.Length < 2 || _many && !CanCross(Base, other, quick)) return false;
         _nextFeint = tick + (3 * 60 + _dice.Next(120)) * Second;
-        if (_dice.Next(3) == 0) return false;
+        if (_dice.Next(4) == 0) return false;
         (_feintAt, _feintFrom, _feintFor, _feintRuns) = (other, tick, wait, _dice.Next(2) == 0);
         foreach (int i in quick) (_role[i], _wing[i], _gathers[i]) = (Post.Attacker, Decoys, false);
         Give(OrderKind.AttackMove, other, quick, cautious: true);
