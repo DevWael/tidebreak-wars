@@ -94,12 +94,12 @@ join)
     done
     # Each part melts into the next, and the last one into the first, so that nobody sees where it begins again. From the middle of the first part, which is home.webp, to
     # the same picture of its second showing.
-    # 3200 x 1800 with as many bytes looks a little better than 3840 x 2160, and the player needs a third less time for it: see docs/film.md. QUALITY=5.5 before it makes the file smaller.
+    # 3200 x 1800 with as many bytes looks a little better than 3840 x 2160, and the player needs a third less time for it: see docs/film.md. QUALITY=5 before it makes the file smaller, one more is half as large again.
     step=$((seconds - fade)) inputs=() chain="" last="[0]" parts=$(wc -w <<< "$all")
     for n in $all ${all%% *}; do inputs+=(-i "$list/$n.mkv"); done
     for n in $(seq "$parts"); do chain+="$last[$n]xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
     trimmed="trim=start=$((seconds / 2)):duration=$((parts * step)),setpts=PTS-STARTPTS"
-    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,scale=3200:1800:flags=lanczos,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -q:v "${QUALITY:-6}" -g 48 "$folder/home.ogv"
+    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,scale=3200:1800:flags=lanczos,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -q:v "${QUALITY:-5.4}" -g 48 "$folder/home.ogv"
     # The still picture is the one with which the film begins, in full size.
     still=$folder/still.png
     ffmpeg -v error -y -i "$list/${all%% *}.mkv" -vf "select=eq(n\,$((count / 2))),scale=in_color_matrix=bt601:in_range=tv:flags=accurate_rnd+full_chroma_int+bicubic,format=rgb24" -frames:v 1 "$still"
