@@ -500,6 +500,24 @@ public class EveningTests
         Assert.All(room.All, s => Assert.DoesNotContain(s.Evening!.Games, g => g.Way == Way.Versus && g.Seed != 5));
     }
 
+    // The goodbye finds the replay of the greatest moment by its coast and its length. A tournament had the length of all its matches together, which no replay has.
+    [Fact]
+    public void A_tournament_stands_in_the_evening_with_the_length_of_its_last_match()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        room.Host.SetTourney(true);
+        room.Wait(600);
+        for (int n = 0; n < 3; n++)
+        {
+            Assert.True(room.Host.Start((ulong)(50 + n * 10)), room.Host.Table!.Missing);
+            room.Wait(1500);
+            foreach (Match match in room.Matches.Values.Distinct()) while (match.World.Tick < (n + 1) * 2 * Tide.TicksPerSecond) match.Step();
+            room.Finish(0);
+        }
+        Assert.All(room.All, s => Assert.Equal([(70ul + 2, 6)], s.Evening!.Games.Select(g => (g.Seed, g.Seconds))));
+    }
+
     // Three play everybody against everybody, so the cup can go to the one who watches the last match. Who sees its end after a new start of his program
     // may be the only one who can tell it: then the evening had a cup of nobody.
     [Fact]
