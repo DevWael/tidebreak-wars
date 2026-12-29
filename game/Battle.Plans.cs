@@ -196,13 +196,18 @@ public partial class Battle
     {
         float strength = s.Gone is { } since ? 1 - (float)((_time - since) / FadesIn) : 1;
         if (s.View is { } view) strength *= Mathf.Clamp((view.Until - Now.Tick) / (float)Match.PlanFades, 0, 1);
+        // Many plans at once must not cover the ground: only the newest are quite clear. One that waits for the sea stays easy to see.
+        int newer = 0;
+        if (s.Number >= 0) foreach (Sketch other in _sketches) if (other.Number > s.Number && other.Gone == null) newer++;
+        if (newer > 2) strength *= Math.Max(Waits(s) ? 0.75f : 0.42f, 1 - 0.14f * (newer - 2));
         return Mathf.Clamp(strength, 0, 1);
     }
     /// <summary>One that comes from elsewhere at once draws itself, as quickly as a hand would.</summary>
     internal float GrownOf(Sketch s) => (float)Math.Clamp((_time - s.Born) / 0.55, 0, 1.1);
     internal bool Waits(Sketch s) => s.View is { Tidal: true } view && Now.Tick < view.Due;
     internal float FillOf(Sketch s) => s.View is { } view && view.Due > view.Since ? Mathf.Clamp((Now.Tick - view.Since) / (float)(view.Due - view.Since), 0, 1) : 1;
-    private float BeatOf(Sketch s) => s.View is { Tidal: true } view && Now.Tick >= view.Due && Now.Tick < view.Due + 60 ? 0.5f + 0.5f * Mathf.Sin((Now.Tick - view.Due) * 0.5f) : 0;
+    /// <summary>The sea has gone: from 0 to 1, for three seconds.</summary>
+    private float BeatOf(Sketch s) => s.View is { Tidal: true } view && Now.Tick - view.Due is >= 0 and < 60 and var since ? (since + 1) / 60f : 0;
 
     // ---- What friends see while the hand still draws ----
 
