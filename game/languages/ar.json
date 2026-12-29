@@ -3050,10 +3050,7 @@
   "In a match {0} and {1} change it.": "أثناء المباراة، غيّرها بـ{0} و{1}.",
   "Speed of the sea, next match": "سرعة البحر، المباراة القادمة",
   "Speed of the sea": "سرعة البحر",
-  "For the next match.": "للمباراة القادمة.",
-  "How fast the sea comes and goes.": "سرعة تعاقب المدّ والجَزْر.",
   "Build queue": "طابور البناء",
-  "How many a building makes at once.": "كم يصنع المبنى في وقت واحد.",
   "Stance of new units": "وضع القتال للوحدات الجديدة",
   "Guard: fight near. Aggressive: chase. Hold ground: never move.": "حراسة: قتال قريب. مطاردة: خلف كل عدو. ثبات: لا حركة.",
   "Off: no new matches and medals are saved.": "إيقاف: لا تُحفظ مباريات جديدة ولا أوسمة.",
@@ -3062,7 +3059,6 @@
   "{0} brings this view back in a match.": "أثناء المباراة، {0} يعيد هذا المنظر.",
   "Distance": "المسافة",
   "Angle": "الزاوية",
-  "How steep the camera looks down.": "مدى ميل الكاميرا إلى أسفل.",
   "Rotation": "زاوية الدوران",
   "In a match hold the wheel, or press {0} and {1}.": "أثناء المباراة، اضغط عجلة الفأرة، أو استخدم {0} و{1}.",
   "Click a key, then press the new one. Right-click: remove.": "انقر مفتاحًا، ثم اضغط الجديد. الزر الأيمن: حذف.",
@@ -3204,8 +3200,7 @@
   "Vibration": "الاهتزاز",
   "Buttons": "الأزرار",
   "Press a button": "اضغط زرًّا",
-  "Rivals remember": "الخصوم يتذكرون",
-  "They know your last matches.": "يعرفون مبارياتك السابقة."
+  "Rivals remember": "الخصوم يتذكرون"
  },
  "help": {
   "How to play": "طريقة اللعب",
