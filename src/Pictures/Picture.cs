@@ -29,6 +29,7 @@ internal sealed class Picture
         else if (Kind == WebP) Known = _smaller == 0 && Number(Head) == data.Length - Head - 4;
     }
 
+    public int Wide => _wide;
     private int Number(int at) => BinaryPrimitives.ReadInt32LittleEndian(_data.AsSpan(at));
 
     private IEnumerable<(int At, int Length)> Sizes()
