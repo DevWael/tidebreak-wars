@@ -252,10 +252,29 @@ public class WarTogetherTests
         }
         Alliance first = Played(Alliance.Begin(5, "egypt", BotLevel.Medium), 2, all), others = Played(first, 2, all[0], all[2]), alone = Played(first, 3, all[1]);
         Assert.True(alone.War.Round > others.War.Round && others.IsFurther(alone) && !alone.IsFurther(others) && !others.IsFurther(others) && others.IsFurther(first));
-        Assert.Equal((3, 3, 5), (others.NewSince(first), others.NewSince(alone), others.NewSince(others)));
+        Assert.Equal((first.War.Story.Count, others.War.Story.Count), (others.Shared(first), others.Shared(others)));
+        Assert.InRange(others.Shared(alone), first.War.Story.Count, others.War.Story.Count);
         // He comes to their table, and next evening they come to his.
         using (var house = new House(others, nour)) { house.Join("Sami", "france", sami, alone); Assert.All(house.All, s => Assert.Equal(others.Print(), s.War!.Print())); }
         using (var house = new House(alone, sami)) { house.Join("Nour", "egypt", nour, others); Assert.All(house.All, s => Assert.Equal(others.Print(), s.War!.Print())); }
+    }
+
+    [Fact]
+    public void What_is_older_than_the_news_is_the_map_before_the_round()
+    {
+        for (ulong seed = 1; seed < 30; seed++)
+        {
+            Alliance war = After(3, 2, seed);
+            for (int n = 0; n < 12 && !war.War.Over; n++)
+            {
+                int[] before = [.. war.War.Posts.Select(p => p.Owner)];
+                war.Choose(Any(war.War, n), Friends(2));
+                war.Finish(war.War.Mark, n % 3 != 0, []);
+                int[] back = [.. war.War.Posts.Select(p => p.Owner)];
+                foreach (Conquest.Change change in war.War.Story.Skip(war.War.Told).Reverse()) back[change.Region] = change.From;
+                Assert.Equal(before, back);
+            }
+        }
     }
 
     [Fact]

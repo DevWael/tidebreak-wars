@@ -182,13 +182,8 @@ public sealed partial class Alliance
         return here != there ? here > there : War.Round > than.War.Round;
     }
 
-    /// <summary>The first round of this war that the other copy does not have.</summary>
-    public int NewSince(Alliance other)
-    {
-        int same = 0;
-        while (same < Rounds.Count && same < other.Rounds.Count && Rounds[same] is var one && other.Rounds[same] is var two && one with { Deeds = two.Deeds } == two && one.Deeds.SequenceEqual(two.Deeds)) same++;
-        return same < Rounds.Count ? Rounds[same].Round : War.Round;
-    }
+    /// <summary>So many changes of the map are the same in both copies, from the first one on.</summary>
+    public int Shared(Alliance other) => War.Story.Zip(other.War.Story).TakeWhile(both => both.First == both.Second).Count();
 
     /// <summary>The round in which a region was fought for last, or null.</summary>
     public PlayedRound? LastAt(int region) => Rounds.FindLast(r => r.Region == region);
