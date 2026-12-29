@@ -1,45 +1,94 @@
 #!/bin/bash
-# Makes the film behind the first screen anew, for example when the models have changed: game/assets/film/home.ogv and home.webp.
-#   tools/home_film.sh FOLDER [PART...]     1 2 3 4 5 6 join; without a part, all of them
-#   PREVIEW=1 tools/home_film.sh FOLDER     only four pictures of each part, on one sheet: FOLDER/preview.webp. Look at it first
-# FOLDER gets the raw pictures and the tapes. It takes three hours without a graphics card, the preview 15 minutes. It needs GODOT, dotnet,
-# xvfb and ffmpeg with libtheora. When rules or computers change, the same seed is another match: then look for new moments with
+# Makes the film behind the first screen anew, for example when the models have changed: game/assets/film/home.ogv and home.webp, 3840 x 2160.
+#   tools/home_film.sh FOLDER PART...      draws these parts: 1 2 3 4 5 6. It can be stopped at any time; the same command goes on where it was
+#   tools/home_film.sh FOLDER join         puts the parts together. PARTS_FROM=origin takes those that other computers have pushed
+#   LOOK=1 tools/home_film.sh FOLDER PART  only one picture out of the middle of the part. Look at it in full size before anything long begins
+#   PUSH=1 tools/home_film.sh FOLDER PART  pushes every pack of 48 pictures as soon as it is drawn, to the branch home-film-part-N, which has nothing else
+#   PICTURES=0-95 before it draws only these of the 192 pictures: so two computers share a part
+# A picture takes about 50 seconds without a graphics card, so a part takes three hours, and 8 GB of memory: only one program on a computer.
+# FOLDER gets the copy of the game (3 GB), the tapes, the pictures (10 MB each) and the packs. It needs GODOT, dotnet, ffmpeg with libx264 and libtheora,
+# python3 with numpy, pillow, scipy and numba, and on Linux xvfb. On a Mac the screen must have at least 3840 x 2160 points.
+# When rules or computers change, the same seed is another match: then look for new moments with
 #   dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5012 map="Storm Coast" minutes=26 hour=Dusk sights
 # which lists villages, giants that walk, ships that fire together and soldiers on ropes, with the tick and the place in m.
-# The film in the game was drawn with the rules of commit 3cbe24e1: from there this one command draws the same film again.
-set -e
-[ $# -ge 1 ] || { sed -n '2,10s/^# *//p' "$0"; exit 2; }
+set -eo pipefail
+[ $# -ge 2 ] || { sed -n '2,15s/^# *//p' "$0"; exit 2; }
 cd "$(dirname "$0")/.."
-mkdir -p "$1"; folder=$(realpath "$1"); shift
-seconds=8 fade=1 rate=24 parts="1 2 3 4 5 6"
-part() { # NUMBER KIND,TICK,X,Z SPEED ASIDE and the match, as the speed test needs it. Opening shows the place, Hero who is there
-    number=$1 scene=$2 speed=$3 aside=$4; shift 4
-    name=$(printf '%s' "$*" | md5sum | cut -c1-8)
-    [ -f "$folder/$name.tidereplay" ] || dotnet run -c Release --project src/SpeedTest -- film "$@" out="$folder/$name.tidereplay"
-    rm -rf "${folder:?}/$number"
-    FILM_SIZE=${FILM_SIZE:-1280x720} FILM_RATE=$rate tools/film.sh "$folder/$name.tidereplay" "$folder/$number" "--scenes=$scene" "--shot=1,0,$seconds,$speed,$aside" --quality=High ${PREVIEW:+--every=${EVERY:-60}}
+mkdir -p "$1"; folder=$(cd "$1" && pwd); shift
+seconds=8 fade=1 rate=24 pack=48 all="1 2 3 4 5 6"
+count=$((seconds * rate))
+painted="delta- fort-"
+
+prepare() {
+    state=$(git rev-parse HEAD)$(git status --porcelain game src data tools | cksum | cut -d' ' -f1)
+    [ "$(cat "$folder/copy/state" 2>/dev/null)" = "$state" ] && return
+    dotnet build -v q -c Release src/SpeedTest > /dev/null
+    if [ -d "$folder/copy/painted" ]; then tools/film_copy.sh "$folder/copy"; else tools/film_copy.sh "$folder/copy" $painted; fi
+    echo "$state" > "$folder/copy/state"
 }
-for one in ${*:-$parts join}; do case $one in
-1) part 1 Opening,5120,1388,475 1 0.35   2v2 Hard from=2006 map="Great Delta" minutes=25 hour=Dusk countries=egypt,usa,russia,china ;;    # a fortress in the river
-2) part 2 Opening,5120,478,1114 1 0.2    1v1 Admiral from=2004 map="Coral Isles" minutes=35 hour=Dusk countries=germany,iran ;;           # a village before the first shot
-3) part 3 Hero,15440,1440,1180 0.85 0.3   1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk countries=germany,usa ;;              # a giant wades through the sea between two ships
-4) part 4 Opening,30425,1140,1700 0.9 0.2 1v1 Hard from=5012 map="Storm Coast" minutes=26 hour=Dusk countries=usa,russia ;;                  # soldiers slide down ropes
-5) part 5 Hero,18300,1340,1620 0.85 0.3   1v1 Hard from=5012 map="Storm Coast" minutes=26 hour=Dusk countries=usa,russia ;;                  # the giant of the other side steps into the sea
-6) part 6 Opening,7300,950,750 0.9 0.2    1v1 Admiral from=5013 map="Coral Isles" minutes=26 hour=Dusk countries=germany,usa ;;              # a fleet fires before a fortress
+
+push() { # NUMBER FILE: one more file for the branch of this part, without touching what is checked out here
+    branch=home-film-part-$1 name=$(basename "$2")
+    git fetch -q origin "$branch" 2>/dev/null && old=$(git rev-parse FETCH_HEAD) || old=
+    export GIT_INDEX_FILE="$folder/index-$1"; rm -f "$GIT_INDEX_FILE"
+    [ -z "$old" ] || git read-tree "$old"
+    git update-index --add --cacheinfo "100644,$(git hash-object -w "$2"),$name"
+    export GIT_AUTHOR_NAME="$(git log -1 --format=%an)" GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae)"
+    export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+    new=$(git commit-tree "$(git write-tree)" ${old:+-p "$old"} -m "Film of the first screen, part $1: $name")
+    unset GIT_INDEX_FILE
+    for wait in 2 4 8 16 0; do git push -q origin "$new:refs/heads/$branch" && return; sleep $wait; done
+    echo "$name could not be pushed. It is in $2"
+}
+
+part() { # NUMBER KIND,TICK,X,Z SPEED ASIDE EYE and the match, as the speed test needs it. Opening shows the place, Hero who is there. EYE: see FilmStrip.cs, - for the director
+    number=$1 scene=$2 speed=$3 aside=$4 eye=$5; shift 5
+    prepare
+    tape=$folder/tape-$number.tidereplay
+    [ -f "$tape" ] || dotnet run --no-build -c Release --project src/SpeedTest -- film "$@" out="$tape"
+    first=0 last=$((count - 1))
+    if [ -n "$LOOK" ]; then first=$((count / 2)) last=$first; elif [ -n "$PICTURES" ]; then first=${PICTURES%-*} last=${PICTURES#*-}; fi
+    mkdir -p "$folder/$number"
+    for ((from = first; from <= last; from = to + 1)); do
+        to=$(((from / pack + 1) * pack - 1)); [ $to -le "$last" ] || to=$last
+        file=$(printf '%s/part-%s-%04d-%04d.mkv' "$folder" "$number" "$from" "$to")
+        [ -s "$file" ] && continue
+        FILM_SIZE=3840x2160 FILM_RATE=$rate "$folder/copy/tools/film.sh" "$tape" "$folder/$number" "--scenes=$scene" "--shot=1,0,$seconds,$speed,$aside" --quality=Ultra --png "--pick=$from-$to" $([ "$eye" = - ] || echo "--eye=$eye")
+        for ((n = from; n <= to; n++)); do [ -s "$(printf '%s/%s/%04d.png' "$folder" "$number" "$n")" ] || { echo "Picture $n of part $number is missing"; exit 1; }; done
+        [ -z "$LOOK" ] || { echo "Look at $folder/$number"; return; }
+        # So near to the pictures that nobody sees a difference, and small enough for one file of a repository.
+        ffmpeg -v error -y -framerate $rate -start_number "$from" -i "$folder/$number/%04d.png" -frames:v $((to - from + 1)) -vf "scale=out_color_matrix=bt601:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -crf 9 -g 24 "$file.half.mkv"
+        mv "$file.half.mkv" "$file"; ls -l "$file"
+        [ -z "$PUSH" ] || push "$number" "$file"
+    done
+}
+
+for one in "$@"; do case $one in
+1) part 1 Opening,5120,1388,475 1 0.35 -     2v2 Hard from=2006 map="Great Delta" minutes=5 hour=Dusk countries=egypt,usa,russia,china ;;    # a red fortress in the river
+2) part 2 Opening,5120,478,1114 1 0.2 -      1v1 Admiral from=2004 map="Coral Isles" minutes=5 hour=Dusk countries=germany,iran ;;           # a village before the first shot
+3) part 3 Hero,22400,620,320 0.85 0.3 -      1v1 Admiral from=5012 map="Storm Coast" minutes=22 hour=Dusk countries=usa,russia ;;            # a giant with a searchlight before a fortress
+4) part 4 Hero,24950,250,950 0.9 0.2 -       1v1 Admiral from=5012 map="Storm Coast" minutes=22 hour=Dusk countries=usa,russia ;;            # a fleet
+5) part 5 Hero,29500,340,660 0.85 0.3 -      1v1 Admiral from=5013 map="Coral Isles" minutes=26 hour=Dusk countries=germany,usa ;;           # the giant of the other side
+6) part 6 Hero,25880,420,700 0.9 0.2 -       1v1 Admiral from=5009 map="Storm Coast" minutes=23 hour=Dusk countries=germany,usa ;;           # soldiers slide down ropes
 join)
-    if [ -n "$PREVIEW" ]; then
-        set --; for n in $parts; do set -- "$@" $(ls "$folder/$n"/*.jpg | head -4); done
-        list=$(mktemp -d); n=0; for picture; do ln -s "$picture" "$list/$(printf %03d $n).jpg"; n=$((n + 1)); done
-        ffmpeg -v error -y -i "$list/%03d.jpg" -vf "scale=640:-2,tile=4x$(wc -w <<< "$parts"):padding=6" -frames:v 1 "$folder/preview.webp"; rm -r "$list"; continue
-    fi
-    # Each part melts into the next, and the last one into the first, so that nobody sees where it begins again.
-    # The fleet comes from the left, where the menu stands: its part is shown the other way round.
-    step=$((seconds - fade)) inputs=() chain="[5]hflip[m5];" last="[0]" count=$(wc -w <<< "$parts")
-    for n in $parts 1; do inputs+=(-framerate $rate -pattern_type glob -i "$folder/$n/*.jpg"); done
-    for n in $(seq "$count"); do from="[$n]"; [ "$n" = 5 ] && from="[m5]"; chain+="$last${from}xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
-    # From the middle of the first part to the same picture of its second showing.
-    ffmpeg -v error -y "${inputs[@]}" -filter_complex "${chain}${last}trim=start=$fade:duration=$((count * step)),setpts=PTS-STARTPTS,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -b:v 2600k -g 48 "$folder/home.ogv"
-    ffmpeg -v error -y -i "$folder/home.ogv" -frames:v 1 -quality 92 "$folder/home.webp"
-    cp "$folder/home.ogv" "$folder/home.webp" game/assets/film/
+    list=$folder/join; mkdir -p "$list"
+    for n in $all; do
+        if [ -n "$PARTS_FROM" ]; then
+            git fetch -q "$PARTS_FROM" "home-film-part-$n"
+            for name in $(git ls-tree --name-only FETCH_HEAD); do [ -s "$folder/$name" ] || git show "FETCH_HEAD:$name" > "$folder/$name"; done
+        fi
+        for file in "$folder/part-$n"-*.mkv; do echo "file '$file'"; done > "$list/$n.txt"
+        ffmpeg -v error -y -f concat -safe 0 -i "$list/$n.txt" -c copy "$list/$n.mkv"
+        there=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "$list/$n.mkv" | tr -dc 0-9)
+        [ "$there" = $count ] || { echo "Part $n has $there pictures and not $count"; exit 1; }
+    done
+    # Each part melts into the next, and the last one into the first, so that nobody sees where it begins again. From the middle of the first part to
+    # the same picture of its second showing. A little grain keeps the evening sky from falling into steps.
+    step=$((seconds - fade)) inputs=() chain="" last="[0]" parts=$(wc -w <<< "$all")
+    for n in $all 1; do inputs+=(-i "$list/$n.mkv"); done
+    for n in $(seq "$parts"); do chain+="$last[$n]xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
+    trimmed="trim=start=$fade:duration=$((parts * step)),setpts=PTS-STARTPTS"
+    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,noise=alls=3:allf=t,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora ${RATE:--b:v 16500k} -g 48 "$folder/home.ogv"
+    cp "$folder/home.ogv" game/assets/film/
     ls -l game/assets/film ;;
 esac; done

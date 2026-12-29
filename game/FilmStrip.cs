@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// Development only: the film of a replay without the menus. --match-film=FILE shows it, for example with --write-movie. With --strip=FOLDER it saves
 /// pictures instead: --each=N of every shot (one is usual), the title and the end. --only=2,5 takes only these stages, --plan says only what it would be.
 /// --shot=... saves every picture of one shot, for the film behind the first screen: see Whole. --eye=X,Y,Z,X,Y,Z,FOV;X,Y,Z,X,Y,Z,FOV puts its camera there by hand: where it stands and what
-/// it looks at, at the beginning and at the end. --pick=0-47 or --pick=30 saves only these pictures. --png keeps every point as it was drawn.
+/// it looks at, at the beginning and at the end. --pick=0-47 or --pick=30 saves only these pictures. --png keeps every point as it was drawn. Pictures that are there are not drawn again.
 /// Start it with --fixed-fps 20: then a film takes as long as its pictures need, and is the same each time. See tools/film.sh.
 /// </summary>
 public sealed partial class FilmStrip(Main main) : Node
@@ -90,6 +90,7 @@ public sealed partial class FilmStrip(Main main) : Node
         FilmShow film = main.Film!;
         Viewport view = GetViewport();
         view.Disable3D = true; // the switch of the render loop alone does not keep a battle from being drawn
+        SameLuck(1);
         film.SkipTo(stage.Begins + stage.Shots[..(int)wanted[1]].Sum(s => s.Seconds) + 0.05);
         do await Frame(); while (film.Stage != (int)wanted[0]);
         for (int n = 0; n < 10; n++) await Frame();
@@ -109,20 +110,38 @@ public sealed partial class FilmStrip(Main main) : Node
         double ends = film.InShot + wanted[2]; // it has already moved for a moment, so that nothing jumps in the first picture
         Eye eye = main.FilmWork!.Show.Eye!.Value;
         GD.Print($"camera at {eye.Place} looks at {eye.Target}, fov {eye.Fov:F1}, sharp {eye.Sharp:F0}");
+        RenderingServer.RenderLoopEnabled = true; // without the third dimension that costs nothing, and the clock of the shaders goes on
+        string end = exact ? "png" : "jpg";
+        // What is there from an earlier run is not drawn again. A picture gets its name only when it is whole.
+        bool Wanted(int n) => n % every == 0 && n >= pick[0] && n <= pick[^1] && !File.Exists($"{folder}/{n:D4}.{end}");
         for (int n = 0; film.InShot < ends - 0.001 && n <= pick[^1]; n++)
         {
-            // Of a preview only what lies just before a picture is drawn: the shadows and the smoothing need a moment.
-            RenderingServer.RenderLoopEnabled = n >= pick[0] - 2 && (every - n % every <= 2 || n % every == 0);
-            view.Disable3D = !RenderingServer.RenderLoopEnabled;
+            // The picture before it is drawn too: the shadows and what follows the camera need a moment.
+            view.Disable3D = !Wanted(n) && !Wanted(n + 1);
             if (view.Disable3D) { await Frame(); continue; }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (n % every != 0 || n < pick[0]) continue;
+            if (!Wanted(n)) continue;
             using Image picture = view.GetTexture().GetImage();
-            if (exact) picture.SavePng($"{folder}/{n:D4}.png"); else picture.SaveJpg($"{folder}/{n:D4}.jpg", 0.96f);
+            string half = $"{folder}/half-{n:D4}.{end}";
+            if (exact) picture.SavePng(half); else picture.SaveJpg(half, 0.96f);
+            File.Move(half, $"{folder}/{n:D4}.{end}", true);
             GD.Print($"{n:D4} after {clock.Elapsed.TotalSeconds:F1} s");
         }
         eye = main.FilmWork.Show.Eye!.Value;
         GD.Print($"camera at {eye.Place} looks at {eye.Target}, fov {eye.Fov:F1}, sharp {eye.Sharp:F0}");
+    }
+
+    /// <summary>
+    /// From here on smoke and spray fall as in every other run, so that a shot can be drawn in pieces and on several computers. The common dice of C# cannot
+    /// be given a beginning, so its numbers are written into it: only on this thread, and only here.
+    /// </summary>
+    private static void SameLuck(ulong seed)
+    {
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        GD.Seed(seed);
+        Random.Shared.Next(); // now this thread has its own
+        object dice = Random.Shared.GetType().GetField("t_random", all)?.GetValue(null) ?? throw new InvalidOperationException("The dice of this .NET are made in another way."); // no text
+        for (int n = 0; n < 4; n++) dice.GetType().GetField($"_s{n}", all)!.SetValue(dice, seed * 0x9E3779B97F4A7C15 + (ulong)n * 0xBF58476D1CE4E5B9 + 1);
     }
 
     private static Eye PlaceOf(float[] o) => new(new Vector3(o[0], o[1], o[2]), new Vector3(o[3], o[4], o[5]), o[6], 0);
