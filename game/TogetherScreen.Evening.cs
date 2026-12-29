@@ -109,11 +109,11 @@ public sealed partial class TogetherScreen
 
     // ---- The kind of match ----
 
-    private enum Sort { Bases, Harbour, Survival, Vents, Story, Tourney, Sharp }
+    private enum Sort { Bases, Harbour, Survival, Isle, Vents, Story, Tourney, Sharp }
 
     private Sort SortNow => _shown switch
     {
-        { Running: not null } => Sort.Tourney, { Race: not null } => Sort.Sharp, { Story: not null } => Sort.Story, { Waves: not null } => Sort.Survival,
+        { Running: not null } => Sort.Tourney, { Race: not null } => Sort.Sharp, { Story: not null } => Sort.Story, { Waves: not null, Frame.Isle: true } => Sort.Isle, { Waves: not null } => Sort.Survival,
         { Frame.Harbour: true } => Sort.Harbour, { Frame.Mode: MatchMode.Vents } => Sort.Vents, _ => Sort.Bases,
     };
 
@@ -123,7 +123,7 @@ public sealed partial class TogetherScreen
         foreach (Node old in _kinds!.GetChildren()) { _kinds.RemoveChild(old); old.QueueFree(); }
         Sort now = SortNow;
         int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
-        (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
+        (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Isle, T("The walking island"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
             (Sort.Story, T("Mission"), people <= 2 && MissionPlan.Two.Length > 0), (Sort.Tourney, T("Tournament"), people >= Tourney.Least), (Sort.Sharp, T("Sharp battle"), true)];
         all = [.. all.Where(k => k.Kind == now || IsHost && k.On)];
         // One line beside the name of the screen, in every language.
@@ -147,6 +147,7 @@ public sealed partial class TogetherScreen
         if (_shown!.Running != null) _session!.SetTourney(false);
         Action frame = kind switch { Sort.Harbour => MatchChoice.SetHarbour, Sort.Vents or Sort.Tourney => () => MatchChoice.SetBases(false), _ => () => MatchChoice.SetBases(true) };
         if (kind == Sort.Survival) { TakeSurvival(Seats(_shown.Chairs).Length); return; }
+        if (kind == Sort.Isle) { TakeMap(MatchChoice.SetIsle); return; }
         if (kind == Sort.Story) { TakeStory(StoryNow()); return; }
         if (_shown.Waves != null || _shown.Story != null) Arrange(n => n, 0, frame);
         else if (kind != Sort.Tourney || !_shown.Frame.Harbour) TakeMap(frame); // a tournament has short matches, for who waits has to wait for them

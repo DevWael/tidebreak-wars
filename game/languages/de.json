@@ -2911,6 +2911,13 @@
   "Some": "Einige",
   "Effects": "Effekte",
   "How much smoke, fire and spray there is.": "Wie viel Rauch, Feuer und Gischt es gibt.",
+  "Sharpest text": "Schärfster Text",
+  "Slower on this large screen. From the next start.": "Langsamer auf diesem großen Bildschirm. Ab dem nächsten Start.",
+  "Looking for what stops the pictures ...": "Suche, was die Bilder anhält ...",
+  "The game begins again by itself for the next part.": "Das Spiel startet für den nächsten Teil von selbst neu.",
+  "All points of the screen cost nothing here. Now they are used.": "Alle Punkte des Bildschirms kosten hier nichts. Sie werden jetzt benutzt.",
+  "Fewer points are faster here. Now they are used.": "Weniger Punkte sind hier schneller. Sie werden jetzt benutzt.",
+  "Without V-Sync the pictures stop less often.": "Ohne V-Sync stocken die Bilder seltener.",
   "Keep the game smooth": "Spiel flüssig halten",
   "Lowers the quality when the game is slow.": "Senkt die Qualität, wenn das Spiel langsam wird.",
   "Medium#quality": "Mittel",
@@ -4716,5 +4723,30 @@
   "My birds looked at the wrong tree.": "Meine Vögel haben den falschen Baum beobachtet.",
   "A little bird told me. Several, in fact.": "Ein Vögelchen hat es mir gezwitschert. Mehrere, genau genommen.",
   "They told me everything. I needed more of them.": "Sie haben mir alles erzählt. Es waren nur zu wenige."
+ },
+ "the walking island": {
+  "The walking island": "Die wandernde Insel",
+  "THE WALKING ISLAND": "DIE WANDERNDE INSEL",
+  "The walking island, {0}": "Die wandernde Insel, {0}",
+  "IT FALLS": "SIE FÄLLT",
+  "ITS HEART IS OPEN": "IHR HERZ LIEGT OFFEN",
+  "IT IS ASHORE": "SIE IST AN LAND",
+  "IT WAKES": "SIE ERWACHT",
+  "IT STANDS UP": "SIE STEHT AUF",
+  "IT KNEELS DOWN": "SIE KNIET NIEDER",
+  "The island lies in the sea": "Die Insel liegt im Meer",
+  "Best time: {0}": "Beste Zeit: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, die wandernde Insel, Tempo des Meeres: {1}.",
+  "Terrace Gun": "Terrassengeschütz",
+  "Island Hangar": "Inselhangar",
+  "Island Yard": "Inselwerft",
+  "Island Shield": "Inselschild",
+  "Island Leg": "Inselbein",
+  "Heart of the Island": "Herz der Insel",
+  "Skerry Bay": "Schärenbucht",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Sie ging über deine Basen hinweg. {0} Teil zerstört",
+   "other": "Sie ging über deine Basen hinweg. {0} Teile zerstört"
+  }
  }
 }

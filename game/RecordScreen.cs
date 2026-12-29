@@ -335,7 +335,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
         2 => [PlayedMatch.NewCoast, PlayedMatch.OwnCoast, .. MatchChoice.Maps.Select(m => m.Title)],
-        _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival],
+        _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival, PlayedMatch.Isle],
     };
 
     /// <summary>The name of a country, level, map or kind of match. What this version does not know is named as it is saved.</summary>
@@ -352,6 +352,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         (3, "Mission") => T("Mission"), // no text
         (3, PlayedMatch.Harbour) => T("King of the harbour"),
         (3, PlayedMatch.Survival) => T("Survival"),
+        (3, PlayedMatch.Isle) => T("The walking island"),
         _ => key,
     };
 
@@ -550,7 +551,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
                     DrawRect(new Rect2(start + n * wide * 1.5f, foot - high, wide, high), n <= rank ? Kit.Rest : new Color(1, 1, 1, 0.13f));
                 }
             }
-            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : key == PlayedMatch.Survival ? "shield" : key == PlayedMatch.Harbour ? "anchor" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Kit.Quiet);
+            else Look.Icon(this, group switch { 0 => "flag", 1 => "person", 2 => "wave", _ => key == nameof(MatchMode.Bases) ? "base" : key == nameof(MatchMode.Vents) ? "vent" : key == PlayedMatch.Survival ? "shield" : key == PlayedMatch.Harbour ? "anchor" : key == PlayedMatch.Isle ? "legs" : "attack" }, box.GetCenter(), Size.Y * 0.68f, Kit.Quiet);
             DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
         }
     }

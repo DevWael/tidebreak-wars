@@ -159,6 +159,7 @@ public partial class SelfTest(Main main) : Node
 
     private async Task RunPart()
     {
+        Battle.DivesForTest = true;
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firsthour")) { await CheckFirstHour(); CheckErrors(); return; }
@@ -186,6 +187,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { await CheckWild(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=under")) { await CheckUnderSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sea")) { await CheckSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
@@ -200,6 +202,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
@@ -2012,12 +2015,29 @@ public partial class SelfTest(Main main) : Node
         }
         Video.SetPreset((int)Quality.High);
         float most = Video.DrawnLines;
+        // What a player chose stays. A slow battle takes two things that make nothing anew, the settings do not show it, and it comes back.
+        var quiet = new Easing.Look(Video.Values, most);
+        for (int n = 0; n < 9; n++) quiet = Easing.Quieter(quiet);
+        bool takes = Video.LowerTo(quiet) == Video.Lowering.Settings && Video.Get(Setting.Effects) == 1 && Video.Get(Setting.Scenery) == 1 && Graphics.Level == Quality.High && Video.DrawnLines == most && Video.Get(Setting.Shadows) == Video.Own(Setting.Shadows);
+        Video.Set(Setting.ShowRate, 1); // writes the file while something is taken
+        Video.GiveBack();
+        bool back = Video.Get(Setting.Effects) == 2 && Video.Get(Setting.Scenery) == 2;
+        Video.LowerTo(quiet);
+        Video.Set(Setting.Water, 0);
+        bool own = Video.Get(Setting.Effects) == 2 && Video.Get(Setting.Water) == 0; // he goes on from his own choice
+        Video.SetPreset((int)Quality.High);
+        Video.LowerTo(quiet);
+        Video.Load();
+        Check("what the player chose stays: a slow battle only takes a little for a moment", takes && back && own && Video.Picked && Graphics.Level == Quality.High && Video.Get(Setting.Effects) == 2 && Video.DrawnLines == most, $"{takes} {back} {own} {Video.Picked} {Graphics.Level} {Video.DrawnLines}");
+        Video.Set(Setting.ShowRate, 0);
+        Video.Picked = false; // from here on nobody ever chose anything
         bool less = Video.LowerTo((int)Quality.Medium, most * 0.6f) == Video.Lowering.Settings && Graphics.Level == Quality.Medium;
         Video.Set(Setting.ShowRate, 1);
         Video.Load();
         bool still = Graphics.Level == Quality.Medium && Video.DrawnLines < most * 0.61f;
         Video.SetPreset((int)Quality.Low);
         Video.Set(Setting.Scenery, 2);
+        Video.Picked = false;
         for (int n = 0; n < 50 && Video.LowerTo((int)Quality.Low, Video.FewestLines) != Video.Lowering.Nothing; n++) { }
         Check("automatic lowering never raises a value and is remembered", less && still && Graphics.Level == Quality.Low, $"{less} {still} {Graphics.Level}");
         // A file of version 0.13: High, when it still had contact shading and the resolution was a part of the window.
@@ -2034,6 +2054,27 @@ public partial class SelfTest(Main main) : Node
         old.Save("user://graphics-old.cfg");
         Video.Load("user://graphics-old.cfg");
         Check("what an older version had lowered is forgotten, and an own mix stays", Video.DrawnLines > 301 && Video.Has(Setting.Shade) && Video.Get(Setting.Smoothing) == 3, $"{Video.DrawnLines} lines");
+        // Version 0.18 had lowered High to Low with 743 lines. High comes back, and stays.
+        old.SetValue("video", "Version", 4);
+        old.SetValue("lowered", "Lines", 743f);
+        foreach (Setting setting in Enum.GetValues<Setting>())
+        {
+            old.SetValue("video", setting.ToString(), Video.Of(setting).Levels?[2] ?? Video.Of(setting).Usual);
+            old.SetValue("lowered", setting.ToString(), Video.Of(setting).Levels?[0] ?? Video.Of(setting).Usual);
+        }
+        old.Save("user://graphics-old.cfg");
+        Video.Load("user://graphics-old.cfg");
+        Check("High that an older version had lowered comes back", Graphics.Level == Quality.High && Video.Picked && Video.Get(Setting.Resolution) == 5 && Video.DrawnLines == Video.Wanted && Video.Get(Setting.Shadows) == 3, $"{Graphics.Level} {Video.Picked} {Video.DrawnLines}");
+        // Which Mac draws half of the points along each side: only one with a very large screen, and both ways of drawing come to the same answer.
+        bool large = WindowPoints.Fewer(new(6720, 3780), 2, true, false) && WindowPoints.Fewer(new(3360, 1890), 1, false, false) && WindowPoints.Fewer(new(5120, 2880), 2, true, false);
+        bool small = !WindowPoints.Fewer(new(3456, 2168), 2, true, false) && !WindowPoints.Fewer(new(1728, 1084), 1, false, false) && !WindowPoints.Fewer(new(3840, 2160), 2, true, false) && !WindowPoints.Fewer(new(5120, 2880), 1, true, false);
+        bool wants = !WindowPoints.Fewer(new(6720, 3780), 2, true, true) && !WindowPoints.Fewer(new(3360, 1890), 1, false, true);
+        const string points = "user://window-test.cfg";
+        DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(points));
+        bool once = !WindowPoints.Write(points, true) && WindowPoints.Write(points, false) && !WindowPoints.Write(points, false) && WindowPoints.Write(points, true) && ProjectSettings.GetSetting("application/config/project_settings_override").AsString() == "user://window.cfg";
+        Check("a very large screen of a Mac is drawn with fewer points, and the game begins again at most once for it", large && small && wants && once && WindowPoints.All, $"{large} {small} {wants} {once}");
+        Check("the game begins again from a checkout and as a finished program with what it was started with", WindowPoints.Same("/a b/game/", ["--path", "game", "--verbose"], []).SequenceEqual(["--path", "/a b/game/", "--verbose"])
+            && WindowPoints.Same("/game/", [], ["--mac"]).SequenceEqual(["--path", "/game/", "++", "--mac"]) && WindowPoints.Same(null, ["--verbose"], []).SequenceEqual(["--verbose"]));
         Video.Load("user://graphics-test.cfg");
         CheckResolution();
         await CheckEasing();

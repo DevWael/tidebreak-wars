@@ -3009,6 +3009,13 @@
   "Some": "Помірно",
   "Effects": "Ефекти",
   "How much smoke, fire and spray there is.": "Скільки диму, вогню та бризок.",
+  "Sharpest text": "Найчіткіший текст",
+  "Slower on this large screen. From the next start.": "Повільніше на цьому великому екрані. З наступного запуску.",
+  "Looking for what stops the pictures ...": "Пошук того, що зупиняє картинку ...",
+  "The game begins again by itself for the next part.": "Гра сама запуститься знову для наступної частини.",
+  "All points of the screen cost nothing here. Now they are used.": "Усі точки екрана тут нічого не коштують. Тепер вони використовуються.",
+  "Fewer points are faster here. Now they are used.": "Менше точок тут швидше. Тепер так і буде.",
+  "Without V-Sync the pictures stop less often.": "Без V-Sync картинка зупиняється рідше.",
   "Keep the game smooth": "Тримати гру плавною",
   "Lowers the quality when the game is slow.": "Знижує якість, коли гра гальмує.",
   "Medium#quality": "Середньо",
@@ -4880,5 +4887,32 @@
   "My birds looked at the wrong tree.": "Мої пташки стежили не за тим деревом.",
   "A little bird told me. Several, in fact.": "Пташка нащебетала. Навіть кілька пташок.",
   "They told me everything. I needed more of them.": "Вони все мені розповіли. Просто пташок було мало."
+ },
+ "the walking island": {
+  "The walking island": "Крокуючий острів",
+  "THE WALKING ISLAND": "КРОКУЮЧИЙ ОСТРІВ",
+  "The walking island, {0}": "Крокуючий острів, {0}",
+  "IT FALLS": "ВІН ПАДАЄ",
+  "ITS HEART IS OPEN": "СЕРЦЕ ВІДКРИТЕ",
+  "IT IS ASHORE": "ВІН НА БЕРЕЗІ",
+  "IT WAKES": "ВІН ПРОКИДАЄТЬСЯ",
+  "IT STANDS UP": "ВІН ПІДВОДИТЬСЯ",
+  "IT KNEELS DOWN": "ВІН ОПУСКАЄТЬСЯ",
+  "The island lies in the sea": "Острів лежить у морі",
+  "Best time: {0}": "Найкращий час: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, крокуючий острів, швидкість моря: {1}.",
+  "Terrace Gun": "Гармата тераси",
+  "Island Hangar": "Ангар острова",
+  "Island Yard": "Верф острова",
+  "Island Shield": "Щит острова",
+  "Island Leg": "Нога острова",
+  "Heart of the Island": "Серце острова",
+  "Skerry Bay": "Бухта Шхер",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Він пройшов по ваших базах. Знищено {0} частину",
+   "few": "Він пройшов по ваших базах. Знищено {0} частини",
+   "many": "Він пройшов по ваших базах. Знищено {0} частин",
+   "other": "Він пройшов по ваших базах. Знищено {0} частини"
+  }
  }
 }

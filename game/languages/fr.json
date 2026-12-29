@@ -2911,6 +2911,13 @@
   "Some": "Moyen",
   "Effects": "Effets",
   "How much smoke, fire and spray there is.": "La quantité de fumée, de feu et d'embruns.",
+  "Sharpest text": "Texte le plus net",
+  "Slower on this large screen. From the next start.": "Plus lent sur ce grand écran. Dès le prochain démarrage.",
+  "Looking for what stops the pictures ...": "Recherche de ce qui bloque les images ...",
+  "The game begins again by itself for the next part.": "Le jeu redémarre tout seul pour la partie suivante.",
+  "All points of the screen cost nothing here. Now they are used.": "Tous les points de l'écran ne coûtent rien ici. Ils sont utilisés maintenant.",
+  "Fewer points are faster here. Now they are used.": "Moins de points, c'est plus rapide ici. C'est réglé.",
+  "Without V-Sync the pictures stop less often.": "Sans V-Sync, les images se bloquent moins souvent.",
   "Keep the game smooth": "Garder le jeu fluide",
   "Lowers the quality when the game is slow.": "Baisse la qualité quand le jeu ralentit.",
   "Medium#quality": "Moyen",
@@ -4716,5 +4723,30 @@
   "My birds looked at the wrong tree.": "Mes oiseaux surveillaient le mauvais arbre.",
   "A little bird told me. Several, in fact.": "Mon petit doigt me l'a dit. Non : mes petits oiseaux.",
   "They told me everything. I needed more of them.": "Ils m'ont tout dit. Il m'en fallait davantage."
+ },
+ "the walking island": {
+  "The walking island": "L'île qui marche",
+  "THE WALKING ISLAND": "L'ÎLE QUI MARCHE",
+  "The walking island, {0}": "L'île qui marche, {0}",
+  "IT FALLS": "ELLE TOMBE",
+  "ITS HEART IS OPEN": "SON CŒUR EST OUVERT",
+  "IT IS ASHORE": "ELLE EST À TERRE",
+  "IT WAKES": "ELLE S'ÉVEILLE",
+  "IT STANDS UP": "ELLE SE LÈVE",
+  "IT KNEELS DOWN": "ELLE S'AGENOUILLE",
+  "The island lies in the sea": "L'île gît dans la mer",
+  "Best time: {0}": "Meilleur temps : {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, l'île qui marche, vitesse de la mer : {1}.",
+  "Terrace Gun": "Canon de terrasse",
+  "Island Hangar": "Hangar de l'île",
+  "Island Yard": "Chantier de l'île",
+  "Island Shield": "Bouclier de l'île",
+  "Island Leg": "Patte de l'île",
+  "Heart of the Island": "Cœur de l'île",
+  "Skerry Bay": "Baie des Écueils",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Elle a marché sur vos bases. {0} partie détruite",
+   "other": "Elle a marché sur vos bases. {0} parties détruites"
+  }
  }
 }

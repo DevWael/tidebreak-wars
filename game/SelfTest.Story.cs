@@ -80,6 +80,19 @@ public sealed partial class SelfTest
             await Until(() => Find<ResultScreen>(main).Any(), 60);
             Check("B leads back to the table", Find<ResultScreen>(main).Any());
 
+            // ---- Friends who have watched still sit there ----
+
+            Together.Table alone = TogetherScreen.FirstTable();
+            Together.Session session = Together.Session.Host(new Together.UdpCarrier(onlyHere: true), Identity.Passport, alone with { Chairs = [.. alone.Chairs.Select((c, n) => new Together.Chair(n == 0 ? Together.ChairKind.Open : n == 1 ? Together.ChairKind.Computer : Together.ChairKind.Closed, n % 2))] }, version: Main.Version);
+            await Done(() => session.Stage == Together.Stage.Table && session.Start(Seed));
+            await Done(() => { session.Look(); return session.TakeArrival() != null; });
+            session.Loaded();
+            main.RunForPictures(session);
+            await Open();
+            Check("nobody plays on from a moment as long as friends sit with him: that would throw them out", Page().PlayKey == null && main.Friends == session && session.Stage == Together.Stage.Playing);
+            await Tap(Key.Escape);
+            await Until(() => Find<ResultScreen>(main).Any(), 60);
+
             // ---- From the page of replays, in Arabic and with the largest letters ----
 
             Input.ParseInputEvent(new InputEventMouseMotion { Position = new Vector2(300, 300), GlobalPosition = new Vector2(300, 300), Relative = new Vector2(40, 0) });

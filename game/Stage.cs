@@ -32,7 +32,7 @@ public partial class Stage(Main main, string folder) : Node
         string[] countries = Option("countries", "").Split(',');
         // Who stands for a country wears its coat, as in the matches that people play. The pictures of the menus must be the same each time.
         Battle battle = Main.WantedMission(BotLevel.Medium, null) is { } mission ? main.StartMatch(mission, open: true) : countries.Length == 2 ? main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With(countries[0], countries[1]), open: true)
-            : Option("at", "").Split(';')[0].Split(',').Length > 7 ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: !OS.GetCmdlineUserArgs().Contains("--fog"), bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
+            : Option("at", "").Split(';')[0].Split(',').Length > 7 && !OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--isle")) ? main.StartMatch(MatchSetup.Bases(3), open: true) : main.StartMatch(BotLevel.Easy, open: !OS.GetCmdlineUserArgs().Contains("--fog"), bases: !OS.GetCmdlineUserArgs().Contains("--vents"));
         World world = battle.Match.World;
         int start = (int)(Option("tide", "0").ToFloat() * Tide.TicksPerSecond);
         if (OS.GetCmdlineUserArgs().Contains("--play") && battle.Mission?.IsSharp == true) battle.Pilot = new SharpPilot(battle.Match, SharpWay.Trick).Think;
@@ -50,6 +50,7 @@ public partial class Stage(Main main, string folder) : Node
                 world.Charge(unit);
                 units.Add(unit);
             }
+        if (Option("parts", "") is { Length: > 0 } parts) foreach (string[] part in parts.Split(';').Select(p => p.Split(','))) _parts.Add((start + (int)(part[0].ToFloat() * Tide.TicksPerSecond), part[1].ToInt()));
         // --grown=PERCENT: how far the giants in the docks are.
         foreach (int dock in units.Where(i => world.TypeOf(i).Role == Role.GiantDock))
         {
@@ -130,6 +131,7 @@ public partial class Stage(Main main, string folder) : Node
                 battle.Match.GiveBoons(use[1].ToInt(), 60, kind);
                 battle.Match.Give(new Command((byte)use[1].ToInt(), OrderKind.UseBoon, world.Map.CellAt((int)(use[2].ToFloat() * 1000), (int)(use[3].ToFloat() * 1000)), -1, [], Type: (int)kind));
             }
+            foreach ((int when, int part) in _parts.Where(p => p.When <= tick).OrderBy(p => p.When).ToArray()) { battle.SkipTo(when); battle.Match.LosePart(part); _parts.Remove((when, part)); }
             battle.SkipTo(tick - 40);
             battle.LookFrom(new Vector2(view[1].ToFloat(), view[2].ToFloat()), view[3].ToFloat(), view.Length > 5 ? view[5].ToFloat() : 0);
             _eye = view.Length > 7 ? (battle, new Vector3(view[1].ToFloat(), 0, view[2].ToFloat()), view[3].ToFloat(), view[5].ToFloat(), Mathf.DegToRad(view[6].ToFloat()), view[7].ToFloat()) : null;
@@ -154,6 +156,9 @@ public partial class Stage(Main main, string folder) : Node
             battle.Paused = false;
         }
     }
+
+    /// <summary>--parts="SECONDS,NUMBER;...": parts of the walking island that are lost, with --isle. 14 is its heart.</summary>
+    private readonly List<(int When, int Part)> _parts = [];
 
     private readonly Queue<string[]> _lost = new(Option("wreck", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(',')).OrderBy(w => w[0].ToFloat()));
 

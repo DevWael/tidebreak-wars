@@ -72,11 +72,13 @@ public sealed record Command(byte Player, OrderKind Kind, int Cell, int Target, 
 /// falls on Other. GiantPart: it has lost the part Other. GiantFalls: it has had its last hit, by the player Other. GiantDown: it hits the ground.
 /// PlayerDown: the person Unit has no base any more, but plays on. PlayerUp: he has one again. Gift: Unit has given X brine-fire or Y units to Other.
 /// PlaceShows: a radio mast, the place Unit, shows the side Other what is at X, Y.
+/// IsleTurns: the walking island begins to do Unit (IsleState), or with -1 its act Other begins. IsleStep: its foot Unit comes down, or with -1 it stamps on a base. IsleShoots, IsleHits: its gun Unit,
+/// or with -1 its burning line. IslePartGone: it has lost the part Unit. IsleFalls: its heart is out. All with a place: see Match.Isle.cs.
 /// LastShown: the side Other cannot make units any more, so its enemies see its building Unit from now on.
 /// </remarks>
 public readonly record struct Event(EventKind Kind, int Unit, int Other, int X, int Y);
 
-public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, Boarded, WentOut, BoonOpen, BoonUsed, BoonWorks, Upgraded, GiftWorks, HarbourTaken, HarbourMoves, HarbourMoved, MissionSaid, GoalGiven, GoalDone, GiantBegun, GiantWakes, GiantStep, GiantStrikes, GiantPart, GiantFalls, GiantDown, LandStirs, LandWakes, RockFell, LandSettles, PlayerDown, PlayerUp, Gift, LastShown }
+public enum EventKind : byte { Shot, Miss, Destroyed, Drowned, VentTaken, GroundShot, Arrived, Sold, Ready, Refused, NoMoney, LowPower, PowerBack, Offline, Online, Salvaged, PowerBuilt, PowerReady, Launched, Struck, CalledOff, Impact, Capturing, Captured, Used, ShotAtStrike, BridgeDown, BridgeUp, Intercepted, Hacking, Hacked, HackOver, Promoted, CommandLost, SideOut, PlayerOut, PlaceTaken, PlaceShows, WaveCame, WaveOver, Withdrew, Afflicted, Arced, Swallowed, DomeDown, PaidBack, CameThrough, SetOff, Landed, Copied, CopyGone, StormRaised, Charming, Charmed, Freed, Unfolds, Unfolded, FoldedUp, Charging, Hauled, LetGo, ThrownBack, Raised, FromAmbush, GoldBrought, TruckHit, OilBurst, FlareUp, Lifting, Lifted, Dropped, BrokeOff, Hatched, MineLaid, MineHit, MineGone, WentIn, Stormed, HouseBurns, HouseFell, WallUp, WallDown, WallSold, Boarded, WentOut, BoonOpen, BoonUsed, BoonWorks, Upgraded, GiftWorks, HarbourTaken, HarbourMoves, HarbourMoved, MissionSaid, GoalGiven, GoalDone, GiantBegun, GiantWakes, GiantStep, GiantStrikes, GiantPart, GiantFalls, GiantDown, LandStirs, LandWakes, RockFell, LandSettles, PlayerDown, PlayerUp, Gift, LastShown, IsleTurns, IsleStep, IsleShoots, IsleHits, IslePartGone, IsleFalls }
 
 /// <summary>How careful units are. The speed test is crowded, so it leaves more room than a normal match.</summary>
 public sealed record WorldSettings(int RetreatPercent, int RetreatExtra, int Margin, bool Combat, bool Bases = false)
@@ -311,7 +313,7 @@ public sealed partial class World
         UnitType unit = Types[type];
         Mover kind = unit.Mover;
         byte team = _sides[player];
-        if (!unit.IsBuilding && kind != Mover.Air && !unit.IsGiant) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
+        if (!unit.IsBuilding && kind != Mover.Air && !unit.IsGiant && !unit.IsOfIsle) cell = FreePlace(i, player, kind, cell, Map.Region(kind, cell));
         (Type[i], Kind[i], Player[i], Team[i], Alive[i]) = (type, kind, player, team, true);
         Health[i] = unit.Health * 100;
         Legs[i] = legs;
@@ -331,7 +333,7 @@ public sealed partial class World
         // Two equal units that meet head-on: whoever thinks first wins. So that is drawn anew for every unit and match. If it
         // followed from the slot, the side that is set up first would lose the first fight of nearly every match.
         _beat[i] = Settings.Combat ? (int)(((_seed + 1) * 0x9E3779B97F4A7C15UL ^ (ulong)(IdOf(i) + 1) * 0xC2B2AE3D27D4EB4FUL) * 0xD6E8FEB86659FD93UL >> 40) % 4000 : i;
-        if (kind != Mover.Air) Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
+        if (kind != Mover.Air && !unit.IsOfIsle) Reserve(i, cell, unit.IsBuilding ? int.MaxValue / 2 : 60 * Tide.TicksPerSecond); // nobody parks right at its walls
         if (unit.IsBuilding)
         {
             Map.Block(unit, cell, true);
@@ -446,7 +448,8 @@ public sealed partial class World
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
             if (!Alive[i]) continue;
-            bool moves = Kind[i] != Mover.Fixed;
+            bool part = OfIsle(i), moves = Kind[i] != Mover.Fixed && !part;
+            if (part && IsShut(i)) { Aim[i] = -1; continue; }
             bool jet = TypeOf(i).Jet, giant = TypeOf(i).IsGiant;
             if (_stunned[i]) { Aim[i] = -1; if (!jet) continue; }
             if (_landsAt[i] != 0) { Aim[i] = -1; continue; } // it is on a jump, on a cliff or under the ground
@@ -531,6 +534,7 @@ public sealed partial class World
         AddTransports(ref hash);
         AddBoons(ref hash);
         AddGiants(ref hash);
+        AddIsle(ref hash);
         foreach (Bridge bridge in Map.Bridges) hash.Add(bridge.Stands ? 1 : 0);
         if (Walls.Count > 0) AddWalls(ref hash);
         if (SearchesGoOn) for (int side = 0; side < Sides; side++) { hash.Add(_searching[side].Unit); hash.Add(_searching[side].Unit < 0 ? 0 : _finders[side].Opened); }

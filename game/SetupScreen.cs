@@ -71,8 +71,8 @@ public sealed partial class SetupScreen : ChoiceScreen
     {
         var group = new ButtonGroup();
         foreach ((string name, string id, bool chosen, Action choose) in (ReadOnlySpan<(string, string, bool, Action)>)
-            [(T("With bases"), "KindBases", MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour, () => MatchChoice.SetBases(true)), (T("King of the harbour"), "KindHarbour", MatchChoice.Harbour, MatchChoice.SetHarbour), // no text
-             (T("Survival"), "Survival", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), (T("Vents only"), "KindVents", !MatchChoice.Bases, () => MatchChoice.SetBases(false))]) // no text
+            [(T("With bases"), "KindBases", MatchChoice.Bases && !MatchChoice.Survival && !MatchChoice.Harbour && !MatchChoice.Isle, () => MatchChoice.SetBases(true)), (T("King of the harbour"), "KindHarbour", MatchChoice.Harbour, MatchChoice.SetHarbour), // no text
+             (T("Survival"), "Survival", MatchChoice.Survival, () => MatchChoice.SetSurvival(true)), (T("The walking island"), "KindIsle", MatchChoice.Isle, MatchChoice.SetIsle), (T("Vents only"), "KindVents", !MatchChoice.Bases, () => MatchChoice.SetBases(false))]) // no text
         {
             Button key = Menu.Key(row, name, () => { choose(); _note = ""; Callable.From(() => { FillPlayers(); Refresh(); }).CallDeferred(); }, 0, 48, size: Kit.Text, option: true);
             (key.Name, key.ButtonGroup, key.SizeFlagsVertical) = (id, group, SizeFlags.ShrinkCenter);
@@ -167,7 +167,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         // The coast: what the sea, the sky and the land do.
         var seas = MatchChoice.Seas;
         Menu.Rule(land, "RuleSea", T("Speed of the sea"), [.. seas.Select(s => s.About == "" ? T(s.Name) : Menu.Facts(T(s.Name), T(s.About)))], Array.FindIndex(seas, s => s.Speed == MatchChoice.Sea), Array.FindIndex(seas, s => s.Speed == MatchChoice.UsualSea),
-            n => View(seas[n].Speed switch { SeaSpeed.LowWater => "low", SeaSpeed.HighWater => "high", SeaSpeed.Normal => "tide-4", SeaSpeed.Slow => "tide-3", _ => "tide" }), n => { MatchChoice.SetSea(seas[n].Speed); Seen(); }); // no text
+            n => View(seas[n].Speed switch { SeaSpeed.LowWater => "low", SeaSpeed.HighWater => "high", SeaSpeed.Normal => "tide-4", SeaSpeed.Slow => "tide-3", _ => "tide" }), n => { MatchChoice.SetSea(seas[n].Speed); Seen(); }, MatchChoice.Isle ? T("Not in this match") : ""); // no text
         Menu.Rule(land, "RuleWeather", T("Weather"), [.. Enum.GetValues<WeatherChoice>().Select(WordOf)], (int)MatchChoice.Weather, (int)WeatherChoice.Sometimes, n => View(n == 0 ? "known" : n == 1 ? "rain" : "storm"), n => { MatchChoice.SetWeather((WeatherChoice)n); Seen(); }); // no text
         Menu.Rule(land, "RuleDay", T("Time of day"), [.. Enum.GetValues<DayChoice>().Select(d => DaySign.NameOf(d))], (int)MatchChoice.Day, (int)DayChoice.Day, n => View((DayChoice)n switch { DayChoice.Night => "night", DayChoice.Dusk => "dusk", DayChoice.Changing => "changing", _ => "day" }), n => { MatchChoice.SetDay((DayChoice)n); Seen(); }); // no text
         Menu.Rule(land, "RuleMap", T("Map open"), ["", ""], MatchChoice.MapKnown ? 1 : 0, 0, n => View(n == 0 ? "hidden" : "known"), n => { MatchChoice.SetMapKnown(n == 1); Seen(); }); // no text
@@ -203,6 +203,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     private MapMarks? _marks; // not on the short page
     private readonly ImageTexture _mapPicture = new();
     private readonly List<ShoreKey> _shores = [];
+    private GridContainer _shoreKeys = null!;
     /// <summary>For the self-test: every map can be read in the row of maps.</summary>
     internal bool MapNamesFit => _shores.Count > 0 && _shores.All(k => k.Fits);
     private float _sea = -1;
@@ -223,6 +224,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 3) / 2 };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 8);
         panel.AddChild(shores);
+        _shoreKeys = shores;
         Shore(null, () => { if (!MatchChoice.OnCoast) MatchChoice.ChooseCoast(); }).Name = "NewCoast"; // no text
         AddOwn(shores, high);
         foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
@@ -271,6 +273,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         _picture.Key!.TooltipText = MatchChoice.Bases ? own.OwnUnit : ""; // no text
         ShowFacts(own);
         ShowCoast();
+        _shoreKeys.Visible = !MatchChoice.Isle; // it has a coast of its own
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _marks?.Show();
         ShowChanged();
@@ -303,7 +306,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     private void ShowChanged()
     {
         foreach (Node old in _changed.GetChildren()) { _changed.RemoveChild(old); old.QueueFree(); }
-        if (MatchChoice.Sea != MatchChoice.UsualSea) Say("wave", WordOf(MatchChoice.Sea));
+        if (MatchChoice.Sea != MatchChoice.UsualSea && !MatchChoice.Isle) Say("wave", WordOf(MatchChoice.Sea));
         if (MatchChoice.Weather != WeatherChoice.Sometimes) Say("w-rain", MatchChoice.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (MatchChoice.Day != DayChoice.Day) Say("moon", DaySign.NameOf(MatchChoice.Day));
         if (MatchChoice.MapKnown) Say("eye", T("Map open"));

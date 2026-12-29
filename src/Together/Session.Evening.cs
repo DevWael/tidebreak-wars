@@ -28,10 +28,10 @@ public sealed partial class Session
     {
         get
         {
-            if (Last is not { } last || Table is not { War: null } table || NewCoast.OwnCoast.Card(table.Frame.Map) != NewCoast.OwnCoast.Card(last.Setup.Map) || table.Frame.Mode != last.Setup.Mode || table.Frame.Harbour != last.Setup.Harbour || table.Frame.Survival != last.Setup.Survival || table.Frame.Mission != last.Setup.Mission) return false;
+            if (Last is not { } last || Table is not { War: null } table || NewCoast.OwnCoast.Card(table.Frame.Map) != NewCoast.OwnCoast.Card(last.Setup.Map) || table.Frame.Mode != last.Setup.Mode || table.Frame.Harbour != last.Setup.Harbour || table.Frame.Survival != last.Setup.Survival || table.Frame.Isle != last.Setup.Isle || table.Frame.Mission != last.Setup.Mission) return false;
             int[] players = LastPlayers;
             var pairs = Enumerable.Range(0, players.Length).Where(n => table.Chairs[n].Plays).Select(n => (Team: table.Chairs[n].Team, Player: players[n])).ToArray();
-            if (pairs.Any(p => p.Player < 0) || pairs.Length != last.Setup.Players.Length - (last.Setup.Survival ? 1 : 0)) return last.Setup.Mission != null && pairs.All(p => p.Player >= 0);
+            if (pairs.Any(p => p.Player < 0) || pairs.Length != last.Setup.Players.Length - (last.Setup.AgainstOne ? 1 : 0)) return last.Setup.Mission != null && pairs.All(p => p.Player >= 0);
             return pairs.All(a => pairs.All(b => (a.Team == b.Team) == (last.Setup.Players[a.Player].Side == last.Setup.Players[b.Player].Side)));
         }
     }
@@ -58,7 +58,7 @@ public sealed partial class Session
         {
             if (Evening == null || _counted || Setup == null || match.Setup.Seed != Setup.Seed || Evening.Of(match, Persons) is not { } played) return false;
             _counted = true;
-            if (Table?.Tourney is { Champion: < 0 } tourney)
+            if ((_runs ?? Table?.Tourney) is { Champion: < 0 } tourney)
             {
                 // The matches of a tournament give no cups of their own.
                 if (FinishDuel(tourney, match) is not { } whole) return true;
@@ -88,7 +88,13 @@ public sealed partial class Session
     /// <summary>The host gives everybody a team and a start place.</summary>
     public void Arrange(IReadOnlyList<(int Team, int Start)> places) { lock (_door) if (Stage == Stage.Table) _referee?.Arrange(places); }
 
-    private void HearEvening(ref Unpacking from) => Evening = Post.ReadEvening(ref from).WithPeaksOf(Evening);
+    private void HearEvening(ref Unpacking from)
+    {
+        Evening = Post.ReadEvening(ref from).WithPeaksOf(Evening);
+        _runs = from.Yes() ? Post.ReadTourney(ref from) : null;
+    }
+
+    private Tourney? _runs;                                         // the tournament of the match into whose middle I have come: I have not seen it at the table
 
     // ---- When the host goes from the table ----
 

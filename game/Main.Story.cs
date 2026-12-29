@@ -30,9 +30,9 @@ public partial class Main
         page.Closed += Leave;
         page.Film += () => { Rest(); if (_filmWork is { } work) ShowFilm(work.Show.Head, work.Show.Tape, work.Show.OnlyOwn, () => ShowStory(back, page.Seconds, true)); };
         page.Watch += (tick, place) => { Rest(); WatchFrom(tick, place, () => ShowStory(back, saga.Clock.SecondsAt(tick), true)); };
-        // Only where one person played against computers, and nothing else hangs on how it ended.
+        // Only where one person played against computers, and nothing else hangs on how it ended. And not as long as friends sit with him who have watched: the new match would throw them out.
         MatchSetup setup = telling.Tape.Setup;
-        if (!telling.OnlyOwn && setup.Mission == null && setup.War == 0 && setup.Players.Where(p => p.Computer == null).Count() == 1 && setup.Players[telling.Head.Me].Computer == null)
+        if (Friends == null && !telling.OnlyOwn && setup.Mission == null && setup.War == 0 && setup.Players.Where(p => p.Computer == null).Count() == 1 && setup.Players[telling.Head.Me].Computer == null)
         {
             _comeback ??= new Comeback(telling.Tape, setup.Players[telling.Head.Me].Side, also: Newcomer.Visit);
             _comeback.Rests = false;

@@ -16,7 +16,7 @@ public sealed partial class SetupScreen
         _row = "";
         foreach (Node old in _players.GetChildren()) { _players.RemoveChild(old); old.QueueFree(); }
         Sides.Choose(MatchChoice.Setup(1)); // the signs are those of the match
-        if (MatchChoice.Survival) FillWaves(); else FillComputers();
+        if (MatchChoice.Survival) FillWaves(); else if (MatchChoice.Isle) FillIsle(); else FillComputers();
         // The panel ends with what is in it, if nothing there fills its room.
         _players.GetParent<Control>().SizeFlagsVertical = _players.GetChildren().OfType<Control>().Any(c => !c.IsQueuedForDeletion() && (c.SizeFlagsVertical & SizeFlags.Expand) != 0) ? SizeFlags.Fill : SizeFlags.ShrinkBegin;
         Reach(this);

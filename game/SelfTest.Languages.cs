@@ -112,7 +112,7 @@ public partial class SelfTest
         const string folder = "user://voices-test/";
         DirAccess.MakeDirRecursiveAbsolute(folder + "ar");
         string[] lines = Voices.FilesFor("egypt", Commanders.Narrator.Of("vent_taken"));
-        using (var file = Godot.FileAccess.Open($"{folder}ar/{lines[0]}.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(Godot.FileAccess.GetFileAsBytes($"res://sounds/{lines[0]}.ogg"));
+        using (var file = Godot.FileAccess.Open($"{folder}ar/{lines[0]}.ogg", Godot.FileAccess.ModeFlags.Write)) file.StoreBuffer(Tone);
         Language.VoiceFolder = folder;
         Settings.SetVoiceLanguage("");
         Settings.SetLanguage(Language.Find("en")!);
