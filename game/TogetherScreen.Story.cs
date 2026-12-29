@@ -96,12 +96,12 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>In a mission a row says who somebody is in the story and what he does there.</summary>
-    private void AddPart(HBoxContainer row, int at, float high)
+    private void AddPart(HBoxContainer row, int at)
     {
         StorySide story = _shown!.Story!;
         string part = T(story.Plan.Parts![story.PlayerOf(at) == 0 ? 0 : 1]);
         Label words = Menu.Words(row, part, Kit.Text, Kit.Quiet, Look.Strong);
-        (words.CustomMinimumSize, words.VerticalAlignment, words.SizeFlagsHorizontal, words.SizeFlagsStretchRatio, words.ClipText) = (new Vector2(0, high), VerticalAlignment.Center, SizeFlags.ExpandFill, 1.5f, true);
+        (words.CustomMinimumSize, words.VerticalAlignment, words.SizeFlagsHorizontal, words.SizeFlagsStretchRatio, words.ClipText) = (new Vector2(0, 0), VerticalAlignment.Center, SizeFlags.ExpandFill, 1.5f, true);
         words.Resized += () => words.AddThemeFontSizeOverride("font_size", Menu.Letters(part, Kit.Text, words.Size.X - 4, Look.Strong, true));
     }
 
