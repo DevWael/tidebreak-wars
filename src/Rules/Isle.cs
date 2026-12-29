@@ -173,6 +173,8 @@ public sealed class Isle
     internal readonly List<int> Walls = [];
     public bool Walled => Walls.Count > 0;
     internal int StompAt;
+    /// <summary>One bit for each person among several who has no base any more. He plays on, and a friend can give him a new one.</summary>
+    public int Down { get; internal set; }
 
     public bool Has(int part) => Lost[part] == 0;
     public int Gone { get { int gone = 0; for (int n = 0; n < IslePlan.Heart; n++) if (Lost[n] != 0) gone++; return gone; } }
