@@ -28,6 +28,11 @@ public sealed partial class StoryLook(Main main, string folder) : Node
         (_, ReplayHead? front) = ReplayFile.Front(new MemoryStream(bytes));
         (SaveTrouble trouble, ReplayHead? head, Tape? tape) = ReplayFile.Open(bytes, front?.Build ?? "");
         if (tape == null) throw new InvalidOperationException($"The tape cannot be opened: {trouble}");
+        return Read(head!, tape, eyes);
+    }
+
+    internal static (Saga Saga, ReplayHead Head, Tape Tape) Read(ReplayHead head, Tape tape, int eyes = -1)
+    {
         (MatchState state, Projector projector) = Projector.Begin(tape);
         Match match = state.Match;
         match.World.KeepEvents = true;
@@ -41,7 +46,7 @@ public sealed partial class StoryLook(Main main, string folder) : Node
             chart.Note(match);
             match.World.Events.Clear();
         }
-        return (Saga.Of(chart, story, [.. tape.Setup.Players.Select(p => p.Side)], match.Winner, tape.Setup.Players[head!.Me].Side, match.World.Map), head!, tape);
+        return (Saga.Of(chart, story, [.. tape.Setup.Players.Select(p => p.Side)], match.Winner, tape.Setup.Players[head.Me].Side, match.World.Map), head, tape);
     }
 
     private async Task Run()

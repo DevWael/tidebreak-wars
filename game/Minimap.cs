@@ -344,6 +344,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             }
         if (now.Harbour is { } harbour) PaintHarbour(harbour, box.Position, scale);
         if (now.Isle is { } isle) PaintIsle(isle, box.Position, scale);
+        PaintPlans(box, scale);
         PaintAllies(now, box, scale);
         PaintSigns(box, scale);
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
