@@ -218,12 +218,12 @@ void fragment() {
 		float coarse = kind == 2 ? 2.6 : 1.0;
 		vec3 coat = coat_of(country, body, facing, coarse, far) * mix(0.30 + 1.25 * min(bright, 0.75), 0.06 + 1.34 * min(bright, 1.0), fine);
 		coat = mix(colour.rgb * vec3(0.62, 0.62, 0.60), coat, pale);
-		coat = mix(coat, (0.10 + 1.7 * dot(coat, vec3(0.3, 0.6, 0.1))) * mix(vec3(dot(team, vec3(0.3, 0.6, 0.1))), team, 0.85) + 0.02, 0.42 * far * pale) + 0.030 * far * pale; // from the usual height the whole hull has a breath of its side
+		coat = mix(coat, (0.10 + 1.7 * dot(coat, vec3(0.3, 0.6, 0.1))) * mix(vec3(dot(team, vec3(0.3, 0.6, 0.1))), team, 0.85) + 0.02, 0.54 * far * pale) + 0.030 * far * pale; // from the usual height the whole hull has a breath of its side
 		if (kind == 2) coat *= mix(1.5, 1.0, pale);
 		vec3 mark = side_mark(team, enemy, body, coarse, far) * mix(0.46 + 1.25 * min(bright * bright, 0.55), 0.06 + 1.10 * min(bright, 1.0), fine) + 0.02;
 		painted = mix(coat, mark, trim) * mix(1.15, 1.42, far);
 	}
-	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
+	painted *= links * mix(1.0, mix(0.70, 1.14, smoothstep(-0.1, 0.8, facing.y)) * mix(0.42, 1.0, smoothstep(0.1, 1.7, body.y)), far); // light on what the sky sees and shade on the sides: so one hull ends where the next begins
 	painted = mix(painted, vec3(0.012, 0.010, 0.009) + vec3(0.055, 0.036, 0.026) * colour.rgb, burnt);
 	if (weather.y + weather.z > 0.0) painted = powdered(painted, facing.y, (1.0 - 0.75 * trim) * (1.0 - burnt) * 0.42);
 	ALBEDO = under_cloud * remembered(painted, max(sight, 0.25)) * (1.0 - mist);

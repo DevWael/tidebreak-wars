@@ -14,5 +14,5 @@ vec3 land_tone(vec3 colour) {
 	colour.g += 0.42 * max(colour.r - 1.45 * colour.g, 0.0);
 	vec3 off = colour - light;
 	float strong = min(length(off) / (light + 0.004), 2.0);
-	return max(light * mix(vec3(1.0), vec3(1.08, 1.0, 0.74), min(strong, 1.0)) + off * 0.94 / (1.0 + mix(0.75, 0.62, smoothstep(0.98, 1.12, colour.g / (colour.r + 0.001))) * strong), 0.0);
+	return max(light * mix(vec3(1.0), vec3(1.08, 1.0, 0.74), min(strong, 1.0)) + off * 0.94 / (1.0 + mix(0.90, 0.74, smoothstep(0.90, 1.20, colour.g / (colour.r + 0.001))) * strong), 0.0);
 }

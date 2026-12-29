@@ -113,7 +113,7 @@ void fragment() {
 	vec3 up = vec3(form.y, sqrt(max(0.04, 1.0 - form.y * form.y - form.z * form.z)), form.z), along = normalize(vec3(up.y, -up.x, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	vec3 lump = texture(paper_map, place.xz / 31.0).rgb;
-	NORMAL = rolled(NORMAL, VERTEX, 4.4 * uneven + 0.34 * lump.r, smoothstep(60.0, 170.0, -VERTEX.z) * smoothstep(0.80, 0.95, up.y));
+	NORMAL = rolled(NORMAL, VERTEX, 1.6 * uneven + 0.10 * lump.r, smoothstep(wet_line - 0.1, wet_line + 0.7, form.x) * smoothstep(60.0, 170.0, -VERTEX.z) * smoothstep(0.80, 0.95, up.y));
 	TANGENT = (VIEW_MATRIX * vec4(along, 0.0)).xyz;
 	BINORMAL = cross(NORMAL, TANGENT);
 
@@ -155,7 +155,7 @@ void fragment() {
 		}
 	}
 	// The colours of the map are a metre wide. In between, soft specks of all sizes keep the ground from looking smeared.
-	float specks = (lump.r - 0.5) * 0.24 + ((texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.40 + (fibre.g - 0.5) * 0.44) * (0.62 + 0.38 * close);
+	float specks = (lump.r - 0.5) * 0.12 + ((texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.40 + (fibre.g - 0.5) * 0.44) * (0.62 + 0.38 * close);
 	bright *= 1.0 + specks;
 	// The sea leaves ripples in open sand, across the way the water ran.
 	float seen = smoothstep(190.0, 60.0, -VERTEX.z) * clamp(open_sand, 0.0, 1.0) * step(0.8, up.y);

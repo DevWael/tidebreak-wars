@@ -55,7 +55,7 @@ public sealed partial class NuclearBlast : Node3D
         float age = now - _born;
         if (age > Lasts) return false;
         float s = _size, high = Grow(4, 88, age, 4.2f) * s, foot = Math.Max(_place.Y, level);
-        float opens = Mathf.Lerp(1, 0.34f, Mathf.SmoothStep(8, 17, age)); // it has been seen, and under it the battle goes on
+        float opens = Mathf.Lerp(1, 0.19f, Mathf.SmoothStep(8, 17, age)); // it has been seen, and under it the battle goes on
         Vector3 root = new(_place.X, foot, _place.Z), wind = new(1.5f * Math.Max(0, age - 4), 0, 0.55f * Math.Max(0, age - 4));
         float gone = Mathf.SmoothStep(24, Lasts, age), heat = Mathf.Exp(-age / 4.2f), glows = Mathf.Exp(-age / 14);
 
