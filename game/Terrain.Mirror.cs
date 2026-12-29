@@ -20,9 +20,11 @@ public partial class Terrain
             .Replace("varying vec3 place;", "varying vec3 place;\n#include \"res://mirror.gdshaderinc\"\n")
             .Replace("\t// HERE THE MIRROR", """
                 if (foam < 0.9 && iced < 0.5 && covered <= 0.0 && fog.y > 0.02 && depth > 0.02) {
-                    vec3 calm_up = normalize(vec3(lean.x * 0.10, 1.0, lean.y * 0.10));
-                    vec4 lies = mirrored(VERTEX, mat3(VIEW_MATRIX) * reflect(way, calm_up), fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))), PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
-                    float share = lies.a * 0.62 * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * smoothstep(0.02, 0.35, depth) * (1.0 - 0.7 * weather.w) * mix(0.3, 1.0, fog.y);
+                    // As if one looked from lower: from straight above there would be a narrow rim and no picture.
+                    vec3 thrown = reflect(way, normalize(vec3(lean.x * 0.06, 1.0, lean.y * 0.06)));
+                    thrown = normalize(thrown * vec3(1.0, 0.50, 1.0));
+                    vec4 lies = mirrored(VERTEX, mat3(VIEW_MATRIX) * thrown, PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
+                    float share = lies.a * 0.60 * (1.0 - foam) * (1.0 - iced) * (1.0 - mist) * smoothstep(0.02, 0.35, depth) * (1.0 - 0.7 * weather.w) * mix(0.3, 1.0, fog.y);
                     ALBEDO *= 1.0 - share;
                     EMISSION = mix(EMISSION, lies.rgb * vec3(0.72, 0.86, 0.90), share);
                     ALPHA = max(ALPHA, share);

@@ -32,7 +32,7 @@ public static class Hdr
             _window = window;
             window.OutputMaxLinearValueChanged += Measure;
         }
-        bool on = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (On || Fits);
+        bool on = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (Forced != null || Graphics.OwnsWindow) && (On || Fits); // tools and tests write files for plain screens
         if (on == On) return;
         On = on;
         window.UseHdr2D = on;
