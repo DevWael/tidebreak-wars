@@ -4,6 +4,14 @@ You are the sound agent for a computer game. You turn text into speech. This one
 
 **You give back one zip, `tidebreak-voices-arabic.zip`, with @@COUNT@@ sound files.** You work in one go. Nobody answers questions, and nobody listens before you are done.
 
+**How to read this file. It is nearly a million signs long: never load it whole.** Read parts 0 to 6 once, about 400 lines, up to the heading "7. All lines". Then take out the script of part 8 with this command, and let it hand you the lines in packs:
+
+```
+python3 -c "import re;t=open('Tidebreak-Voices-Arabic.md',encoding='utf-8').read();open('check.py','w',encoding='utf-8').write(re.search(r'^\`\`\`python\n(.*?)^\`\`\`',t,re.S|re.M)[1])"
+python3 check.py list                       # all lines as a table: lines.csv
+python3 check.py show announcer-egypt 1     # the person, the card, and the lines 1 to 50
+```
+
 **Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So three rules stand above all others. You will meet them again and again in this file, on purpose: agents forget them after some hundred lines.
 
 > **RULE ONE. Every voice is a born Egyptian,** from Cairo or Alexandria, and speaks as people there talk today, with feeling. All of them: also the "Russian" and the "Chinese". No Standard Arabic pronunciation, no Gulf or Levantine accent, no foreign accent, no reading voice.
@@ -20,7 +28,7 @@ Five more rules:
 2. **Say the words exactly as they are written.** Never "correct" Egyptian into Standard Arabic. Add no words. A breath, a short laugh or a sigh is allowed only where the line asks for it.
 3. **Never invent lines and never change file names.**
 4. **There is always a zip at the end** (`pack FOLDER --anyway` when nothing else helps). Files that are really impossible go into `missing.csv` with the reason. @@NINETY@@ good files are a success. No zip is a failure.
-5. **Do not print the whole table.** @@COUNT@@ rows fill your memory. Work person by person, in packs of 50, and **after each pack read part 0 again.**
+5. **Do not print the whole table.** @@COUNT@@ rows fill your memory. Work person by person, in packs of 50 (`check.py show PERSON FIRST_LINE`), and **after each pack read part 0 again.**
 
 ---
 
@@ -45,8 +53,8 @@ Read it before each person and after every 50 lines.
 3. So the two sea warnings are the most important lines: **المية هتعلى** (up to high ground!) and **البحر هينزل** (ships to deep water!).
 4. **العالي** is high ground, **الواطي** low ground, **الغويط** deep water. A ship that **شحطت** is stuck on the ground.
 5. **النبع** is a hot spring in the seabed that earns money. Everybody wants it.
-6. **السلاح** is a weapon of mass destruction. When it is on its way, the player has twelve seconds to leave **الأحمر**, the red area on the map.
-7. The voices answer the player all the time. Each line comes back many times in an evening, so it is fresh and light, never a big show.
+6. **السلاح** is a weapon of mass destruction. When it is on its way, the player has only seconds, mostly 11 to 15, to leave **الأحمر**, the red area on the map.
+7. The voices answer the player all evening. What he hears often (feeling 1 and 2) is fresh and light. The big show belongs to the few lines with feeling 5. Part 3 says when each kind is heard.
 8. It is an adventure with humour and warmth, like a good film comedy with ships. Nobody hates anybody.
 9. All people are invented. Every one has dignity, also when he is funny.
 10. The game adds radio, wind and guns itself. You deliver dry, close voices.
@@ -158,15 +166,27 @@ The list in part 7 has one row for each file, with twelve parts between ` | `:
 
 These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
 
-### Kinds of lines
+### When each kind of line is heard
 
-- **Answers to a click** are two to four words, one second long. They are heard hundreds of times: fresh, quick, and in one second one knows who it is.
+This is taken from the code of the game. `longest` already knows it.
+
+| Lines | What is happening | What the voice has to do |
+|---|---|---|
+| `flood_soon` `ebb_soon` `strike`, all `..._risk` | A siren howls, he looks at a fight somewhere else, and has 5 to 15 seconds | Full speed from the first sound, over in two to three seconds. The first word is a hand on his arm. Danger, place (**العالي**, **الغويط**, **الأحمر**) and number (**عشر ثواني**) are the clearest words |
+| `attacked` `base_attacked` `hq_danger` `air_raid` `capturing` `vent_threat` `hacked` | It happens where he does not look, up to six times in a match | A pull at the sleeve. One must hear a ladder: a unit, the base, the main building |
+| `..._lost` `bridge_down` `tank_drowned` | Too late already | One breath, a little lower, then back to work. No funeral. Only `command_lost` may stop the heart |
+| `ready` `sold` `bad_place` `no_money` and the like | He builds and has a plan in his head | Light, thrown over the shoulder. The tenth time must not hurt |
+| `welcome` `winning` `losing` `victory` `defeat` | Once in a match | Here is room. Victory is the peak of the evening, defeat an arm around the shoulder |
+| Crews (`v_...`) | He has clicked and already looks at the next thing. One crew answers every ten seconds at most, and anything important cuts it off | One second, and one knows who it is. **When `longest` is 1.6 or less, the finished file must not be longer than 1.6 s:** the game plays longer ones only every fourth time |
+| `v_..._attack` | They drive into the fight | Energy that goes forward, also in quiet people. Joy, never hate |
+| Rivals (`e_...`) | At the start, and when all is over | No hurry. A person one wants to beat and likes at once |
+| Story, `..._briefing` | He looks at a picture and reads along. The next line follows after a third of a second | People who like each other talk. Each line answers the one before it |
+| Story, everything else | While he plays. Orders: at once and clear. The last scenes: the game becomes quiet | In the summits rather too little than too much: a stop, a small voice, one word |
+
+### Ways of speaking
+
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. At "..." stop for a quarter of a second, then let the last part fall: lower, drier, a little faster. Never laugh about your own joke. **Where a long funny line has no "...", do the opposite:** one breath, no pause, quite serious, and the joke passes by as if it were nothing.
-- **Warnings** are over in two to three seconds. They begin at full speed with the first sound. The first word is a hand on your arm. The number (**عشر ثواني**) and the place (**العالي**, **الغويط**) are the clearest words.
-- **News that comes often** (building ready, sold, cancelled) is light and quick, thrown over the shoulder, with the temper of the person.
 - **Returning phrases.** Each announcer and commander, and the smuggler (`unit-redboat`), has a few words that come back in about one line of six: والقهوة سخنة, على حساب المحل, أنا قايلة, لو ماعندكش مانع, شغل إيدي, شُفت أوحش, هتيجي في الامتحان, كلتوا ولا لسه؟, بصفة رسمية, على رواقة, اتغطّى كويس. The person has said them for thirty years and does not notice. Always the same little melody, thrown away, no wink: they are funny because they return.
-- **Losses** are one breath long. Quieter, a little lower, then back to work. No funeral.
-- **Attacks** have joy and energy, never hate.
 - **Whispered lines** (all of the submarine) stay whispered and close, and still have a melody: some words are longer, some almost vanish.
 - **Repeated or stretched letters** (كسبنااا) are stretched. **"يوووه"** gets longer, not louder.
 
@@ -248,11 +268,11 @@ Programs change every month: **read the maker's page of today first,** it stands
 
 | Step | What | Done when |
 |---|---|---|
-| 1 | Save this file as `Tidebreak-Voices-Arabic.md` and the script of part 8 beside it as `check.py`. Run `python3 check.py list` | `lines.csv` has @@COUNT@@ rows |
+| 1 | Save this file as `Tidebreak-Voices-Arabic.md`, take out the script (the command at the top), run `python3 check.py list` | `lines.csv` has @@COUNT@@ rows |
 | 2 | Choose the tool with the test sentences | It passes for a man and a woman |
 | 3 | Cast all people, part 2 | `cast.json` is complete |
 | 4 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading |
-| 5 | Everything, person by person, in packs of at most 50 lines: read the card, read `play`, make the takes (**3 for each line, 5 for feeling 4, 8 for feeling 5**; change the direction, the stability or the speed between them, not only the seed), `check.py takes FOLDER PERSON`, choose (below), finish the files, part 0, five lines tested, a row in `progress.csv` | `todo` shows nothing |
+| 5 | Everything, person by person, in packs of at most 50 lines: `check.py show PERSON FIRST_LINE`, read the card, read `play`, make the takes (**3 for each line, 5 for feeling 4, 8 for feeling 5**; change the direction, the stability or the speed between them, not only the seed), `check.py takes FOLDER PERSON`, choose (below), finish the files, part 0, five lines tested, a row in `progress.csv` | `todo` shows nothing |
 | 6 | After each person `check.py alive FOLDER PERSON`; make again what is FLAT | Aim for none. At most 5 of 100 may stay, named in `notes.txt` |
 | 7 | `check.py check` for everything, repair, write `notes.txt`, `check.py pack` | The zip is there |
 
@@ -296,7 +316,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 ## 8. The script
 
-Save it as `check.py` beside this file.
+The command at the top of this file saves it as `check.py`.
 
 ```python
 @@SCRIPT@@

@@ -1,4 +1,5 @@
 """python3 check.py list [PERSON]           writes lines.csv: every file with person, words, text for the tool, direction, longest seconds
+python3 check.py show PERSON [N]         prints the person, the card and 50 lines from line N on: one pack of work
 python3 check.py todo FOLDER             what is still missing in FOLDER/sounds, person by person
 python3 check.py alive FOLDER [PERSON]   range of pitch and energy, speed and pauses of every file; which are FLAT and must be made again
 python3 check.py takes FOLDER [PERSON]   for takes/FILE-1.wav, -2.wav ...: how alive each take is, the liveliest first
@@ -128,13 +129,24 @@ def check(top, wanted):
 
 if __name__ == "__main__":
     anyway = "--anyway" in sys.argv; order, *rest = [a for a in sys.argv[1:] if a != "--anyway"] or [""]
-    if order not in ("list", "todo", "alive", "takes", "check", "pack") or (order != "list" and not rest): sys.exit(__doc__)
-    found = rows(); top = Path(rest[0]) if order != "list" else None; person = (rest[0] if order == "list" and rest else rest[1] if len(rest) > 1 else "")
+    if order not in ("list", "show", "todo", "alive", "takes", "check", "pack") or (order != "list" and not rest): sys.exit(__doc__)
+    found = rows(); top = Path(rest[0]) if order not in ("list", "show") else None; person = (rest[0] if order in ("list", "show") and rest else rest[1] if len(rest) > 1 else "")
     wanted = {r["file"]: r for r in found if not person or r["person"] == person}
     if not wanted: sys.exit("No such person: " + ", ".join(dict.fromkeys(r["person"] for r in found)))
     if order == "list":
         with open("lines.csv", "w", newline="", encoding="utf-8-sig") as f: w = csv.DictWriter(f, HEAD); w.writeheader(); w.writerows(wanted.values())
         print(f"lines.csv: {len(wanted)} rows")
+    if order == "show":
+        own, first = list(wanted.values()), max(1, int(rest[1]) if len(rest) > 1 and rest[1].isdigit() else 1); pack = own[first - 1: first + 49]
+        print("Born Egyptian, Cairo today. Nobody reads. Meaning before words. (Part 0 of the file, before every pack.)")
+        print("\n".join(l for l in re.search(rf"^@{re.escape(person)}\n((?:#.*\n)+)", TEXT, re.M)[1].splitlines()[:2]) + "\n")
+        every = {r["file"][:-4]: r for r in found}
+        def before(name):  # in the story: what another person has just said, so that this line can answer it
+            stem, number = re.fullmatch(r"(.*?)(\d+)", name).groups()
+            last = next((every[f"{stem}{n}"] for n in range(int(number) - 1, -1, -1) if f"{stem}{n}" in every), None) if name.startswith("m_") else None
+            return f"  answers {last['person']}: {last['words']}\n" if last else ""
+        for r in pack: print(f"{r['file'][:-4]}\n{before(r['file'][:-4])}  words   {r['words']}\n  say     {r['say']}\n  moment  {r['moment']}\n  feeling {r['feeling']}, to {r['to']}, {r['loud']}, {r['speed']}, hit {r['hit']}, at most {r['longest']} s\n  breath  {r['breath']}\n  play    {r['play']}")
+        print(f"\n{person}: lines {first} to {first + len(pack) - 1} of {len(own)}." + (f" Next pack: check.py show {person} {first + 50}" if first + 49 < len(own) else " This was the last pack."))
     if order == "todo":
         gone = without(top)
         for p in dict.fromkeys(r["person"] for r in found):
