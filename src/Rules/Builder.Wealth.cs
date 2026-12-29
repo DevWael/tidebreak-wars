@@ -80,7 +80,7 @@ public sealed partial class Builder
         foreach ((int type, int most) in list)
         {
             int have = Count(type) + Queued(type);
-            if (type < 0 || have >= most || have == 0 || have * 100 / most >= least || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (type < 0 || HasManyHands && HasNoPlace(type) || have >= most || have == 0 || have * 100 / most >= least || _match.WhyNot(_player, type) != Lack.None) continue;
             (best, least) = (type, have * 100 / most);
         }
         return best >= 0 && PowerToCome + _world.Types[best].Power < 0 ? _plant : best;

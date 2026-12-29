@@ -7,6 +7,7 @@ public sealed partial class Builder
 {
     private const int Looks = 420;                  // pieces of ground that it looks at each time, for all buildings together
     private readonly Dictionary<int, int> _spots = []; // for a type and a middle: how far out it has looked
+    private const int Full = int.MaxValue;
     private int _spotsFrom;
 
     private bool HasManyHands => Has(Thought.Hands) && Spreads;
@@ -27,7 +28,12 @@ public sealed partial class Builder
                 else _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type)); // somebody has taken it
                 continue;
             }
-            int middle = MiddleFor(job.Type, out int other), key = middle * _world.Types.Count + job.Type, at = _spots.GetValueOrDefault(key);
+            int middle = MiddleFor(job.Type, out int other);
+            // Aircraft come for everything and from everywhere: every second battery stands in the middle of the base and not at its front.
+            // And where the front is full, everything does.
+            bool front = other < 0 && type.Tab == Tab.Defences && !type.OnWater && middle != Turn(Base);
+            if (front && (HitsJets(type) && Count(job.Type) % 2 == 1 || _spots.GetValueOrDefault(KeyOf(middle)) == Full)) (middle, front) = (Turn(Base), false);
+            int key = KeyOf(middle), at = _spots.GetValueOrDefault(key);
             int most = other >= 0 ? Tries : type.Role == Role.Defence ? 1000 : 3000, until = Math.Min(most, at + Math.Max(60, looks / 2));
             bool done = false;
             for (; at < until && !done; at++, looks--)
@@ -40,13 +46,21 @@ public sealed partial class Builder
                 if (done = TryPlace(job.Type, cell)) placed.Add(y * Map.Width + x);
             }
             _spots[key] = at;
-            if (!done && at >= most)
+            if (!done && at >= most && front) _spots[key] = Full;
+            else if (!done && at >= most)
             {
                 _spots[key] = 0;
                 if (other >= 0) (_full, _fullUntil) = (other, _world.Tick + 2 * Minute);
-                else if (!GivesUpDock(job) && GivesUp(job)) (_placeless, _placelessUntil) = (job.Type, _world.Tick + 30 * Second);
+                else if (!GivesUpDock(job) && job.Type != _command)
+                {
+                    // What has no place would keep the builders from everything else.
+                    _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
+                    (_placeless, _placelessUntil) = (job.Type, _world.Tick + 2 * Minute);
+                }
             }
             if (looks <= 0) return;
+
+            int KeyOf(int cell) => cell * _world.Types.Count + job.Type;
         }
     }
 }
