@@ -111,6 +111,15 @@ public sealed partial class Match
             if (unit.Tag >= 0 && Array.Find(named, g => g.Tag == tags[unit.Tag]) is { Name: { } name } && World.SlotOf(unit.Id) is >= 0 and var slot) yield return (slot, name);
     }
 
+    /// <summary>The slots of all who look like something else than their type, with their model.</summary>
+    public IEnumerable<(int Slot, string Model)> DressedUnits()
+    {
+        if (Mission == null || !MissionPlan!.Groups.Any(g => g.Model != null)) yield break;
+        string[] tags = TagsOf(MissionPlan);
+        foreach (MissionUnit unit in Mission.Units)
+            if (unit.Tag >= 0 && MissionPlan.Groups.FirstOrDefault(g => g.Tag == tags[unit.Tag])?.Model is { } model && World.SlotOf(unit.Id) is >= 0 and var slot && World.Alive[slot]) yield return (slot, model);
+    }
+
     /// <summary>Whose colour a thing of the mission wears.</summary>
     public int OwnerOf(MissionThing thing) => thing.Then is { } then && HasHappened(then) ? 0 : thing.Player;
 
