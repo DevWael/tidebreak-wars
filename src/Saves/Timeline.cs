@@ -52,6 +52,13 @@ public sealed class Timeline : IDisposable
     /// <summary>The program is about to end: every second match stops after its tick.</summary>
     public static void StopAll() => Volatile.Write(ref _stops, true);
 
+    /// <summary>Work beside the drawing that the end of the program waits for.</summary>
+    private static Task<T> Counted<T>(Func<T> work)
+    {
+        Interlocked.Increment(ref _under);
+        return Task.Run(() => { try { return work(); } finally { Interlocked.Decrement(ref _under); } });
+    }
+
     private void Run()
     {
         int sound = 0; // the last tick that is known to be right
@@ -133,7 +140,7 @@ public sealed class Timeline : IDisposable
     {
         using var either = CancellationTokenSource.CreateLinkedTokenSource(stop, _end.Token);
         while (!_done && _reached < tick) await Task.Delay(10, either.Token).ConfigureAwait(false);
-        return await Task.Run(() =>
+        return await Counted(() =>
         {
             (int Tick, int Length, byte[] Packed) from;
             lock (_lock)
@@ -153,18 +160,19 @@ public sealed class Timeline : IDisposable
             var projector = new Projector(_tape, state.OrdersBefore);
             while (state.Match.World.Tick < tick)
             {
-                if (state.Match.World.Tick % 64 == 0 && either.IsCancellationRequested) break;
+                if (state.Match.World.Tick % 64 == 0 && (either.IsCancellationRequested || Volatile.Read(ref _stops))) break;
                 projector.Step(state.Match);
             }
+            if (Volatile.Read(ref _stops)) throw new OperationCanceledException();
             _ = Spare(); // for the next jump
             either.Token.ThrowIfCancellationRequested();
             return (state, projector);
-        }, either.Token).ConfigureAwait(false);
+        }).ConfigureAwait(false);
     }
 
     private Task<MatchState> Spare()
     {
-        lock (_lock) return _spare ??= Task.Run(() => MatchState.Begin(new Match(_tape.Setup, replay: !_ownKind), replay: !_ownKind));
+        lock (_lock) return _spare ??= Counted(() => MatchState.Begin(new Match(_tape.Setup, replay: !_ownKind), replay: !_ownKind));
     }
 
     public void Dispose() => _end.Cancel();

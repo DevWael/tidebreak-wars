@@ -139,7 +139,7 @@ internal static class Hunt
                 Match? beside = null;
                 int passed = 0;
                 bool parted = false;
-                int savedAt = 0, printsBefore = 0;
+                int savedAt = 0, printsBefore = 0, shown = -1; // since when a side shows its last buildings
                 long time = 0, late = 0, worst = 0;
                 var ticks = Stopwatch.StartNew();
                 at = "playing";
@@ -156,6 +156,11 @@ internal static class Hunt
                         if (_match.World.Tick % Chronicle.Minute == 0) printsBefore++;
                         Line = falling ? ", saved in a fall" : ", saved while one wakes";
                         saveAt = -1;
+                    }
+                    if (shown < 0 && _match.World.Tick % Second == 0 && Enumerable.Range(0, _match.World.Sides).Any(side => _match.ShowsLast(side) && !_match.IsOut(side)))
+                    {
+                        shown = _match.World.Tick;
+                        if (saveAt > shown || number % 2 == 0) { (saved, savedAt, printsBefore) = (state.Save(), shown, chronicle.Prints.Count); saveAt = -1; }
                     }
                     if (_match.World.Tick == saveAt && !(_all && _match.World.Tick < 5 * Minute)) (saved, savedAt, printsBefore) = (state.Save(), saveAt, chronicle.Prints.Count);
                     if (Beside && saved != null && beside == null) (beside, passed) = (MatchState.Load(saved).Match, _given.Count);
@@ -197,7 +202,7 @@ internal static class Hunt
                 }
                 double ms = 1000.0 / Stopwatch.Frequency;
                 int last = _match.World.Tick;
-                Line = $"{number}: {Named()}{Line}: {(_match.Winner < 0 ? "not over" : $"side {_match.Winner} won")} after {last / (double)Minute:F0} min, {_match.World.Count} slots, {time * ms / last:F2} ms a tick, at the slowest {worst * ms / 1000:F1}";
+                Line = $"{number}: {Named()}{Line}: {(_match.Winner < 0 ? "not over" : $"side {_match.Winner} won")} after {last / (double)Minute:F0} min, {_match.World.Count} slots, {time * ms / last:F2} ms a tick, at the slowest {worst * ms / 1000:F1}{(shown < 0 ? "" : $", last buildings shown at {shown / (double)Minute:F1}{(savedAt == shown ? " and saved then" : "")}")}";
                 if (_match.Winner < 0 && minutes >= 60 && _wild < 0 && !_setup.Survival) Say("No end", string.Join(", ", Enumerable.Range(0, _setup.Players.Length).Select(p => $"{_match.ArmySize(p)} units {_match.Players[p].Money} money")));
                 if (!twice) return;
                 at = "after loading";
@@ -355,6 +360,8 @@ internal static class Hunt
             OrderKind order = world.Order[i];
             bool wants = order is OrderKind.Move or OrderKind.AttackMove or OrderKind.Attack or OrderKind.Retreat or OrderKind.Harvest or OrderKind.Unfold && !world.WaitsForTide(i)
                 || order == OrderKind.Enter && !(world.BoardsOf(i) is >= 0 and var ferry && world.Destination(ferry) >= 0); // his ship may have a long way
+            UnitType type = world.TypeOf(i);
+            if (order == OrderKind.AttackMove && (type.Guards > 0 || type.Hacks > 0 || type.Helps)) wants = false; // it protects others and goes no further than it is safe
             long dx = 0, dy = 0;
             if (_still.TryGetValue(id, out var was)) (dx, dy) = (world.X[i] - was.X, world.Y[i] - was.Y);
             if (!wants || world.Aim[i] >= 0 || world.HasToWait(i) || was.Since == 0 || was.Order != order || was.Goal != goal || dx * dx + dy * dy > 4000L * 4000) { _still[id] = (world.X[i], world.Y[i], tick, order, goal); return; }

@@ -170,6 +170,7 @@ public static class Look
     public static void Lines(CanvasItem on, Vector2 place, string text, float room, int size, Color colour, int most = -1)
     {
         text = Shown(text);
+        if (Language.Watches && text != "") Paragraphs.Add(text);
         if (Language.Watches && most > 0 && Tall(text, room, size) > (most + 0.5f) * Letters.GetHeight(size)) Language.Cut.Add(text);
         if (IsTurned(on)) { float axis = _turned!.Value.Axis; place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
         on.DrawMultilineString(Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
@@ -178,6 +179,8 @@ public static class Look
 
     /// <summary>For the self-test, while <see cref="Language.Watches"/> is on: every line that was drawn since somebody emptied this, and where.</summary>
     public static readonly List<(CanvasItem On, string Text, Rect2 Box)> Written = [];
+    /// <summary>The same for texts of several lines, without their place.</summary>
+    public static readonly HashSet<string> Paragraphs = [];
 
     private static void Note(CanvasItem on, Vector2 place, string text, int size, Font font)
     {

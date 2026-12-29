@@ -20,7 +20,7 @@ The texts of the game stand in English in the code. For every other language the
 
 `tools/check.py` finds texts that are missing in a table, not used any more, have other places than the English, or go around `T`. `tools/languages.py missing ar` prints what is missing, ready to be filled in.
 
-The parts `languages`, `languages2` and `languages3` of the self-test open every page in every language (each takes every third), with the usual and the largest letters, and a match with every page of the build menu. It finds texts that are missing, too long, or over each other: `PARTS=languages tools/selftest.sh 1600x900 --shots=FOLDER` keeps the pictures too.
+The parts `languages`, `languages2`, `languages3` and `languages4` of the self-test open every page in every language (each takes every fourth), with the usual and the largest letters, and a match with every page of the build menu. It finds texts that are missing, too long, or over each other: `PARTS=languages tools/selftest.sh 1600x900 --shots=FOLDER` keeps the pictures too.
 
 **A woman or a man.** Five of the ten commanders are women; `data/commanders/commanders.csv` says who. Many languages have a word of their own for a woman, so a text about one commander is asked for twice: `commander.Woman ? T("Enemy commander", "woman") : T("Enemy commander")`. English and the languages without the difference give both the same words. The game does not know whether the name of a unit is "he" or "she" in a language. So the state of a single unit is written without either: "خارج الخدمة", "Fuera de servicio", "Hors service", not "معطَّل", "Apagado", "Coupé".
 
@@ -162,6 +162,22 @@ The words of a table where friends meet, short and warm: the host is the one who
 - **"Ready"** of a person has a text of its own, `"Ready#person"`. The other one is about a building or a power, and that is another word in Portuguese, Japanese and German.
 - **Nobody knows whether a player is a woman or a man.** So the state is written without either: "ليس بعد", "Aún no", "Noch nicht", "Ещё нет". The one who is missing is named after a colon or a verb: "بانتظار: {0}", "Falta {0}", "Ждём: {0}".
 - "A COMPUTER PLAYS FOR", "IS BACK" and "HAS LEFT" stand above the name of the player and are read together with it.
+
+## The drawn coast, and survival with friends
+
+- **The brushes are one or two short words**, because they stand beside a picture. Russian and Ukrainian say "the deep" for the deep sea, and "start" is enough for the start place.
+- **The second line of the wave panel is read in a second**, so it has no sentence where a language is long: "Main attack: Lena". Turkish, Russian, Ukrainian, Chinese and Korean put the name behind a colon, so that it needs no ending.
+- **"Take this side" is what the player says to the others**, not what the game tells him: "This side is mine".
+- **"Given" is "Help"** in the eleven languages, and Arabic keeps the verb.
+- For a native reader: the word for the base vehicle (Russian "передвижная база", Japanese 基地車両, Persian "خودروی پایگاه"), and "Most come for one".
+
+## Missions with a friend, and the war together
+
+- **What each of two does** stands at the table as a few words with a noun or in the third person: "Boats and the west gate", "Holds the lever". It is not an order. The goals in the match are orders, in the same form as those of the missions for one.
+- **A goal is read in two places:** in its own line, and smaller in the line of the friend. The self-test (`SelfTest.LanguagePairs.cs`) measures both beside a clock.
+- **Nobody knows who the two are.** Where a language would need a woman or a man for "our friend", it says "the other half of us" or "ours at the gate". Japanese and Korean say "over there" for the other person.
+- **Loretta, Hatem, Gleb and Ryu speak to each other as in the missions for one:** Hatem says "tú", "tu" or "ты" to Ryu, and stays polite with Loretta where he was before.
+- For a native reader: the "walkers" of The Mount (Russian "шагоходы", Japanese 歩行兵器), and the "office gun" of First Shift (Russian "казённая пушка", Japanese お役所の大砲).
 
 ## The controller
 

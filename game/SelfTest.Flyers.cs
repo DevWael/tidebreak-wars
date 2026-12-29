@@ -26,6 +26,7 @@ public partial class SelfTest
         {
             battle.Paused = true;
             await Frames(3);
+            battle.Rest().Wait(); // the last tick may still be on its way
             int unit = world.Add(Type(id), (byte)player, cell);
             world.Stances[unit] = stance;
             battle.Paused = false;
@@ -39,7 +40,7 @@ public partial class SelfTest
         }
         void Fell(int unit) => typeof(World).GetMethod("Remove", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(world, [unit, EventKind.Destroyed, -1]);
         void Choose(params int[] units) { battle.Selected.Clear(); battle.Selected.UnionWith(units); }
-        void Go(int unit, int cell, OrderKind kind = OrderKind.Move, int target = -1) => battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)]));
+        void Go(int unit, int cell, OrderKind kind = OrderKind.Move, int target = -1) { battle.Rest().Wait(); battle.Match.Give(new Command(world.Player[unit], kind, cell, target < 0 ? -1 : world.IdOf(target), [world.IdOf(unit)])); } // never while the rules work
         void Look(int unit, float zoom, float yaw = 0) => battle.LookFrom(Flat(battle.PlaceOf(unit)), shown ? zoom * 0.7f : zoom, yaw);
         async Task Picture(string name)
         {

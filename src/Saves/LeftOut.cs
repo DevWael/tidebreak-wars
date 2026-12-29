@@ -22,14 +22,20 @@ internal static class LeftOut
         ["BoonMind.Only"] = "the same, for a computer that may choose only some powers or none",
         ["Map.Keep"] = "how many of them stay, for tests on many maps", ["Map._kept"] = "the land of a map before any match, which nobody changes: every match gets a copy, see Map.Land.cs", ["Map._lands"] = "the same", ["Map._door"] = "the lock before them", ["Map._made"] = "only counts how often a land was worked out",
         ["Builder.CharacterFor"] = "the same: another character than that of the country",
+        ["Known._last"] = "the lists of the last matches that stay in memory in the tests: see Known in Map.Land.cs", ["Known._small"] = "the same", ["Map.Keep"] = "how many of them stay, for tests on many maps", ["Map._kept"] = "the land of a map before any match, which nobody changes: every match gets a copy, see Map.Land.cs", ["Map._lands"] = "the same", ["Map._door"] = "the lock before them", ["Map._made"] = "only counts how often a land was worked out",
         ["MapFile._coasts"] = "the plans of coasts that the game has drawn from their number. Nobody changes one, and it can be drawn again: see MapFile.Coast.cs", ["MapFile._climates"] = "the same", ["MapFile._door"] = "the lock of both",
+        ["WildPlan._coasts"] = "where the land of a coast does something great. It follows from the land and can be found again: see WildFinder.cs", ["WildPlan._door"] = "its lock",
         ["Builder.Alone"] = "the same, for a computer that neither helps its allies nor asks them" };
 
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()
     {
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
-        [(typeof(PathFinder), "_time")] = SearchOnly, [(typeof(PathFinder), "_parent")] = SearchOnly, [(typeof(PathFinder), "_seen")] = SearchOnly,
-        [(typeof(PathFinder), "_done")] = SearchOnly, [(typeof(PathFinder), "_waited")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
+        [(typeof(Map), "_known")] = "what follows from the untouched land, for all matches on it: worked out again when it is not there", [(typeof(Map), "_knownAtEverySpeed")] = "the same",
+        [(typeof(PathFinder), "_measured")] = "only says which rows of _field have to be wiped. Without it all of them are",
+        [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_joined")] = "follows from the blocks, and is found again when somebody asks",
+        [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_measured")] = "the same",
+        [(typeof(PathFinder), "_paces")] = "filled anew whenever a search begins or goes on",
+        [(typeof(PathFinder), "_near")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
         [(typeof(PathFinder), "_field")] = "every search that needs it fills it anew. SearchPart saves it while such a search is under way",
         [(NotesPart.Notes, "_nodes")] = "NotesPart saves the pages that are in use. The rest is left from older searches",
     };
@@ -53,13 +59,15 @@ internal abstract class Part
 /// </summary>
 internal sealed class SearchPart : Part
 {
-    private static readonly At<PathFinder, int[]> _time = Fields.At<PathFinder, int[]>("_time"), _parent = Fields.At<PathFinder, int[]>("_parent"), _seen = Fields.At<PathFinder, int[]>("_seen"), _done = Fields.At<PathFinder, int[]>("_done");
+    private static readonly At<PathFinder, int[]> _near = Fields.At<PathFinder, int[]>("_near");
+    // The four numbers of an entry, as in PathFinder.cs.
+    private const int Entry = 4, Time = 0, Parent = 1, Seen = 2, Over = 3, Waited = 1 << 30;
     private static readonly At<PathFinder, Map> _map = Fields.At<PathFinder, Map>("map");
-    private static readonly At<PathFinder, bool[]> _waited = Fields.At<PathFinder, bool[]>("_waited");
     private static readonly At<PathFinder, long[]> _heap = Fields.At<PathFinder, long[]>("_heap");
     private static readonly At<PathFinder, int> _heapSize = Fields.At<PathFinder, int>("_heapSize"), _search = Fields.At<PathFinder, int>("_search");
 
     private static readonly At<PathFinder, (int, int, int)[]> _field = Fields.At<PathFinder, (int, int, int)[]>("_field");
+    private static readonly At<PathFinder, List<int>?> _measured = Fields.At<PathFinder, List<int>?>("_measured");
     private static readonly FieldInfo _look = Fields.Of(typeof(PathFinder)).First(f => f.Name == "_look");
 
     /// <summary>The distances of each part of a large map to the goal: only one kind of search asks for them, and nobody does when it is over.</summary>
@@ -72,21 +80,18 @@ internal sealed class SearchPart : Part
         pen.Int(far.Length);
         pen.Bytes(far);
         int search = _search(ref finder);
-        int[] time = _time(ref finder), parent = _parent(ref finder), seen = _seen(ref finder), done = _done(ref finder);
-        bool[] waited = _waited(ref finder);
-        pen.Int(seen.Length);
+        int[] near = _near(ref finder);
+        pen.Int(near.Length / Entry);
         pen.Int(_heap(ref finder).Length);
         for (int n = 0; n < _heapSize(ref finder); n++) pen.Long(_heap(ref finder)[n]);
         // Whatever is done was seen before in the same search. Before its first search a finder has the number 0, as has every entry.
-        for (int at = 0; search > 0 && at < seen.Length; at++)
+        for (int at = 0; search > 0 && at < near.Length; at += Entry)
         {
-            int next = seen.AsSpan(at).IndexOf(search);
-            if (next < 0) break;
-            at += next;
-            pen.Int(at);
-            pen.Int(time[at]);
-            pen.Int(parent[at]);
-            pen.Byte((byte)((done[at] == search ? 1 : 0) | (waited[at] ? 2 : 0)));
+            if (near[at + Seen] != search) continue;
+            pen.Int(at / Entry);
+            pen.Int(near[at + Time]);
+            pen.Int(near[at + Parent]);
+            pen.Byte((byte)(near[at + Over] == search ? 1 : 0));
         }
         pen.Int(-1);
     }
@@ -98,18 +103,14 @@ internal sealed class SearchPart : Part
         if (far < 0 || far > from.Left || far % one != 0) throw new BrokenSaveException("A search for a way has a wrong size");
         _field(ref finder) = new (int, int, int)[far / one];
         from.Bytes(far).CopyTo(Plain.Bytes(_field(ref finder).AsSpan()));
+        _measured(ref finder) = null;
         int length = from.Int(), cells = _map(ref finder)?.Cells ?? 0;
         if (cells == 0 || length < 0 || length > 8L * cells || length % cells != 0) throw new BrokenSaveException("A search for a way has no map");
         // A side that begins to search in the middle of a match gets its finder then.
-        if (_seen(ref finder) == null)
-        {
-            foreach (var table in (ReadOnlySpan<At<PathFinder, int[]>>)[_time, _parent, _seen, _done]) table(ref finder) = new int[length];
-            (_waited(ref finder), _heap(ref finder)) = (new bool[length], []);
-        }
-        if (_seen(ref finder).Length != length) throw new BrokenSaveException("A search for a way is for another map");
+        if (_near(ref finder) == null) (_near(ref finder), _heap(ref finder)) = (new int[length * Entry], []);
+        if (_near(ref finder).Length != length * Entry) throw new BrokenSaveException("A search for a way is for another map");
         int search = _search(ref finder), size = _heapSize(ref finder), room = from.Int();
-        int[] time = _time(ref finder), parent = _parent(ref finder), seen = _seen(ref finder), done = _done(ref finder);
-        bool[] waited = _waited(ref finder);
+        int[] near = _near(ref finder);
         if (size < 0 || size > room || size > from.Left / 8 || room is < 1 or > 1 << 26 || search < 0) throw new BrokenSaveException("A search for a way has a wrong size");
         if (_heap(ref finder).Length != room) _heap(ref finder) = new long[room];
         long states = length > 0 ? length : 8L * cells;
@@ -120,14 +121,10 @@ internal sealed class SearchPart : Part
         }
         for (int at = from.Int(), last = -1; at != -1; last = at, at = from.Int())
         {
-            if (at <= last || at >= seen.Length) throw new BrokenSaveException("A search for a way leaves the map");
-            time[at] = from.Int();
-            parent[at] = from.Int();
-            if ((uint)parent[at] >= (uint)seen.Length) throw new BrokenSaveException("A search for a way leaves the map");
-            byte flags = from.Byte();
-            seen[at] = search;
-            done[at] = (flags & 1) != 0 ? search : 0;
-            waited[at] = (flags & 2) != 0;
+            if (at <= last || at >= length) throw new BrokenSaveException("A search for a way leaves the map");
+            int time = from.Int(), parent = from.Int();
+            if ((uint)(parent & ~Waited) >= (uint)length) throw new BrokenSaveException("A search for a way leaves the map");
+            (near[at * Entry + Time], near[at * Entry + Parent], near[at * Entry + Seen], near[at * Entry + Over]) = (time, parent, search, (from.Byte() & 1) != 0 ? search : 0);
         }
     }
 
@@ -138,12 +135,13 @@ internal sealed class SearchPart : Part
         if (!FarOf(a).SequenceEqual(FarOf(b))) // number by number: there are holes between them, see Plain.HasHoles
             return "_field";
         if (!_heap(ref a).AsSpan(0, _heapSize(ref a)).SequenceEqual(_heap(ref b).AsSpan(0, _heapSize(ref b)))) return "_heap";
-        for (int at = 0; search > 0 && at < _seen(ref a).Length; at++)
+        int[] here = _near(ref a), there = _near(ref b);
+        for (int at = 0; search > 0 && at < here.Length; at += Entry)
         {
-            bool seen = _seen(ref a)[at] == search;
-            if (seen != (_seen(ref b)[at] == search)) return $"_seen[{at}]";
-            if (!seen && _done(ref a)[at] == search) return $"_done[{at}] without _seen";
-            if (seen && (_time(ref a)[at], _parent(ref a)[at], _waited(ref a)[at], _done(ref a)[at] == search) != (_time(ref b)[at], _parent(ref b)[at], _waited(ref b)[at], _done(ref b)[at] == search)) return $"_time[{at}]";
+            bool seen = here[at + Seen] == search;
+            if (seen != (there[at + Seen] == search)) return $"_near[{at}], seen";
+            if (!seen && here[at + Over] == search) return $"_near[{at}], done without being seen";
+            if (seen && (here[at + Time], here[at + Parent], here[at + Over] == search) != (there[at + Time], there[at + Parent], there[at + Over] == search)) return $"_near[{at}]";
         }
         return null;
     }

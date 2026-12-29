@@ -2,7 +2,7 @@
   "id": "nine1", "campaign": "nine", "number": 1,
   "title": "The Mount",
   "map": "Bay of the Mount",
-  "minutes": 15, "sea": "Slow", "seed": 7,
+  "minutes": 15, "sea": "Slow", "seaFrom": 80, "look": [254, 302, 190], "seed": 7,
   "briefing": [
     {"who": "usa", "text": "Every spring, both unions play for the Mount.", "mood": "warm, amused"},
     {"who": "usa", "text": "Stand on it at high water, and it is yours for a year.", "mood": "explains a simple rule"},
@@ -50,7 +50,7 @@
       {"done": "take"}, {"goal": "hold"}, {"say": "usa", "text": "You have it! Now keep it dry.", "mood": "delighted"}]},
     {"id": "counter1", "when": [{"after": "taken", "seconds": 25}, {"not": "year"}], "do": [
       {"order": "counter", "to": "square"}, {"say": "egypt", "text": "That is my chair you are sitting on.", "mood": "mock outrage"}]},
-    {"id": "counter2", "when": [{"after": "counter1", "seconds": 45}, {"not": "year"}], "every": [95, 90, 90, 100], "times": 20, "until": "rises", "do": [
+    {"id": "counter2", "when": [{"after": "counter1", "seconds": 45}, {"not": "year"}], "every": [60, 90, 90, 100], "times": 20, "until": "rises", "do": [
       {"send": {"type": "bulwark", "player": 2, "count": 1, "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "grenadiers", "player": 2, "count": [0, 1, 1, 1], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}}]},
@@ -60,7 +60,7 @@
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 1, 0], "at": "east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"say": "egypt", "text": "Enough politeness. Here come my good tanks.", "mood": "cheerful threat"}]},
     {"id": "rises", "when": [{"tide": "Rising"}, {"after": "counter1"}], "wait": 40, "do": [{"say": "egypt", "text": "Wet feet? My boats like wet feet.", "mood": "teasing, sure of himself"}]},
-    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [60, 60, 62, 64], "times": 20, "do": [
+    {"id": "boats", "when": [{"after": "rises"}, {"not": "year"}], "every": [35, 60, 62, 64], "times": 20, "do": [
       {"send": {"type": "mule", "player": 2, "count": 1, "at": "far-east", "tag": "counter", "order": "Attack", "to": "square"}},
       {"send": {"type": "conscripts", "player": 2, "count": [0, 1, 1, 2], "at": "road", "tag": "counter", "order": "Attack", "to": "square"}}]},
 

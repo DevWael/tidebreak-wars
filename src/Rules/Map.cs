@@ -85,6 +85,7 @@ public sealed partial class Map
     /// <summary>The land without anything that a match puts on it: see Map.Land.cs.</summary>
     private Map(string name, SeaSpeed sea)
     {
+        _known = _knownAtEverySpeed = new Known();
         (Vents, Salvage) = ([], []);
         Clock = new SeaClock(sea); // of its own: somebody can hold the sea of one match
         Plan = MapFile.Plan(name);
@@ -117,13 +118,14 @@ public sealed partial class Map
         }
         _home = [.. Plan.Starts.SelectMany(s => (int[])[Place(s.Land), Place(s.Sea)])];
         for (int m = 0; m < 4; m++) FindClosedTimes((Mover)m);
+        bool[] even = FindEven();
         // Each of them writes only into lists of its own, so it does not matter which one is done first.
         Parallel.ForEach(_movers, m =>
         {
             _region[Lane(m)] = new int[Cells];
             _steps[Lane(m)] = new byte[Cells];
             FindRegions(m);
-            FindSteps(m);
+            FindSteps(m, even);
         });
         for (int cell = 0; cell < Cells; cell++) _ramp[cell] = _deck[cell] > 0 || IsSlope(cell);
         Houses = FindHouses(out _houseAt);
@@ -232,11 +234,13 @@ public sealed partial class Map
     public int Harbour(int start) => Place(Plan.Starts[start].Harbour);
 
     /// <summary>Whose closed times a mover reads. Infantry and aircraft go everywhere where a hovercraft does, as far as the sea is concerned.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static int Sea(Mover mover) => mover is Mover.Foot or Mover.Air ? (int)Mover.Hover : (int)mover;
 
     private const int Lanes = 4;
     private static readonly Mover[] _movers = [Mover.Land, Mover.Hover, Mover.Ship, Mover.Foot];
     /// <summary>Whose ways a mover takes: land, hover, ship or foot. Aircraft are asked about like soldiers, who get into every wood.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private static int Lane(Mover mover) => mover switch { Mover.Land => 0, Mover.Hover => 1, Mover.Ship => 2, _ => 3 };
 
     /// <summary>The mover whose closed times say where a unit is in trouble: infantry swims, but it does not stay in the water.</summary>
@@ -249,6 +253,7 @@ public sealed partial class Map
     public int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
 
     /// <summary>The square of the distance between two cells, in mm.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public long Between(int a, int b)
     {
         long dx = CentreX(a) - CentreX(b), dy = CentreY(a) - CentreY(b);
@@ -269,9 +274,11 @@ public sealed partial class Map
     public int MiddleX(UnitType building, int cell) => CentreX(cell) - (building.Wide % 2 == 0 ? CellSize / 2 : 0);
     public int MiddleY(UnitType building, int cell) => CentreY(cell) - (building.Deep % 2 == 0 ? CellSize / 2 : 0);
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public bool IsClosed(Mover mover, int cell, int tick) => IsClosedAt(mover, cell, Clock.At(tick)) && !(HasRoads && mover == Mover.Land && _road[cell] > tick);
 
     /// <summary>The same at a moment of the normal tide, whatever the sea does in this match.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private bool IsClosedAt(Mover mover, int cell, int t)
     {
         int from = _closedFrom[Sea(mover)][cell];
@@ -353,6 +360,7 @@ public sealed partial class Map
         (!_blocked[b] || _blocked[a]) && IsGroundFor(mover, a, b);
 
     /// <summary>The same as if nobody had built anything: regions and retreat times are measured like this, also in the middle of a match when a bridge falls.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private bool IsGroundFor(Mover mover, int a, int b) =>
         (!_barred[Lane(mover)][b] || _barred[Lane(mover)][a]) && (mover == Mover.Ship || Math.Abs(Floor[a] - Floor[b]) <= MaxStep || HasIce && mover is not Mover.Land && Math.Abs(Math.Max(0, Floor[a]) - Math.Max(0, Floor[b])) <= MaxStep);
 
@@ -376,6 +384,7 @@ public sealed partial class Map
     /// </summary>
     internal void Block(UnitType building, int cell, bool on)
     {
+        _changed = true;
         foreach (int under in Under(building, cell)) _blocked[under] = on;
         foreach (int near in Under(building, cell, 1)) _tight[near] += (byte)(on ? 1 : -1);
         // The steps of the cells around it change too.
@@ -393,7 +402,26 @@ public sealed partial class Map
     public int StepsFrom(Mover mover, int cell) => _steps[Lane(mover)][cell];
 
     /// <summary>All cells at once. Most of them lie in the open, where one can go everywhere.</summary>
-    private void FindSteps(Mover mover)
+    /// <summary>For each cell whether its slope and that of all around it stops nobody. The cells at the edge of the map are left out.</summary>
+    private bool[] FindEven()
+    {
+        var even = new bool[Cells];
+        for (int row = Width; row < Cells - Width; row += Width)
+        {
+            // Of three columns, one after the other.
+            ReadOnlySpan<int> above = Floor.AsSpan(row - Width, Width), here = Floor.AsSpan(row, Width), below = Floor.AsSpan(row + Width, Width);
+            (int least, int most, int low, int high) = (int.MaxValue, int.MinValue, int.MaxValue, int.MinValue);
+            for (int x = 0; x < here.Length; x++)
+            {
+                int down = Math.Min(above[x], Math.Min(here[x], below[x])), up = Math.Max(above[x], Math.Max(here[x], below[x]));
+                if (x > 1) even[row + x - 1] = Math.Max(up, Math.Max(high, most)) - Math.Min(down, Math.Min(low, least)) <= MaxStep;
+                (least, most, low, high) = (low, high, down, up);
+            }
+        }
+        return even;
+    }
+
+    private void FindSteps(Mover mover, bool[] even)
     {
         var plain = new bool[Cells];
         byte[] steps = _steps[Lane(mover)];
@@ -401,15 +429,9 @@ public sealed partial class Map
         for (int cell = 0; cell < Cells; cell++)
         {
             if (cell < Width || cell >= Cells - Width || cell % Width is var x && (x == 0 || x == Width - 1)) { FindSteps(mover, cell); continue; }
-            bool open = true;
-            int least = int.MaxValue, most = int.MinValue;
-            for (int row = cell - Width - 1; row < cell + 2 * Width - 1; row += Width)
-            {
-                open &= plain[row] & plain[row + 1] & plain[row + 2];
-                least = Math.Min(least, Math.Min(Floor[row], Math.Min(Floor[row + 1], Floor[row + 2])));
-                most = Math.Max(most, Math.Max(Floor[row], Math.Max(Floor[row + 1], Floor[row + 2])));
-            }
-            if (open && (mover == Mover.Ship || most - least <= MaxStep)) steps[cell] = 0xFF; else FindSteps(mover, cell);
+            bool open = mover == Mover.Ship || even[cell];
+            for (int row = cell - Width - 1; open && row < cell + 2 * Width - 1; row += Width) open = plain[row] & plain[row + 1] & plain[row + 2];
+            if (open) steps[cell] = 0xFF; else FindSteps(mover, cell);
         }
     }
 
@@ -536,13 +558,13 @@ public sealed partial class Map
             foreach (int cell in list)
             {
                 if (time[cell] != now) continue;
-                int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100;
+                int x = cell % Width, y = cell / Width, speed = Pace[Sea(mover)] * SpeedAt(tread, cell) / 100, straight = now + 2000 / speed + 1, across = now + 2828 / speed + 1;
                 for (int dy = -1; dy <= 1; dy++)
                     for (int dx = -1; dx <= 1; dx++)
                     {
                         int nx = x + dx, ny = y + dy;
                         if ((dx | dy) == 0 || (uint)nx >= Width || (uint)ny >= Height) continue;
-                        int next = ny * Width + nx, arrive = now + (dx != 0 && dy != 0 ? 2828 : 2000) / speed + 1;
+                        int next = ny * Width + nx, arrive = dx != 0 && dy != 0 ? across : straight;
                         if (arrive >= time[next] || unless != null && arrive >= unless[next] || !EverOpen(mover, next) || !(unless == null ? IsGroundFor(mover, next, cell) : CanStep(mover, next, cell))) continue;
                         if (time[next] == int.MaxValue) touched?.Add(next);
                         time[next] = arrive;

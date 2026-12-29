@@ -123,6 +123,8 @@ public sealed partial class ResultScreen
         HBoxContainer both = Menu.Row(panel, 30);
         VBoxContainer left = Sides.Many ? Menu.Column(both, tight ? 4 : 8) : Menu.Column(both, tight ? 6 : 10, true);
         if (Sides.Many) Ranks(left, now, tight); else AddSides(left, now);
+        if (now.Wave?.Shared is { } shared) AddShares(left, shared, tight);
+        else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(left, tight);
         var line = new StoryLine(battle, Story, Told, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 138 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         (Sides.Many ? (Container)both : left).AddChild(line);
         AddHero(both, tight);

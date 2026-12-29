@@ -205,7 +205,7 @@ public abstract partial class ChoiceScreen : Control
 
     /// <summary>The window with all ten countries.</summary>
     /// <param name="chance">Whether chance may pick it.</param>
-    private protected void PickCountry(string title, bool chance, string now, Action<string> choose)
+    private protected void PickCountry(string title, bool chance, string now, Action<string> choose, Predicate<string>? taken = null)
     {
         NoteOpener();
         _other.Clear();
@@ -218,7 +218,7 @@ public abstract partial class ChoiceScreen : Control
             body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
             body.AddChild(any);
         }
-        foreach ((string id, SetupScreen.FlagKey key) in _other) key.Mark(id == now);
+        foreach ((string id, SetupScreen.FlagKey key) in _other) { key.Mark(id == now); if (taken?.Invoke(id) == true) (key.Disabled, key.Modulate) = (true, new Color(1, 1, 1, 0.35f)); }
         Reach(_window);
 
         void Take(string id) { _window?.QueueFree(); choose(id); }

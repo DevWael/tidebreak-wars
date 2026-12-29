@@ -6,10 +6,10 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>Whom the computer fights when there are several, and what an Admiral does with his money.</summary>
 public class RivalTests
 {
-    private static Match Play(string teams, ulong seed, int minutes, BotLevel level = BotLevel.Medium, Action<Match>? look = null)
+    private static Match Play(string teams, ulong seed, int minutes, BotLevel level = BotLevel.Medium, Action<Match>? look = null, Func<bool>? until = null)
     {
         var match = new Match(MatchSetup.Teams(seed, Map.PracticeEight, teams, level));
-        while (match.Winner < 0 && match.World.Tick < minutes * 1200)
+        while (match.Winner < 0 && match.World.Tick < minutes * 1200 && until?.Invoke() != true)
         {
             match.Step();
             if (match.World.Tick % 200 == 0) look?.Invoke(match);
@@ -90,8 +90,10 @@ public class RivalTests
     public void Two_on_the_largest_map_come_to_an_end()
     {
         // About one in eleven is still open after an hour, so one seed alone says nothing.
+        // When two have come to an end the third may stop.
         int[] winners = new int[3];
-        Parallel.For(0, winners.Length, n => winners[n] = Play("1v1", (ulong)(3 + n), 60).Winner);
+        int ended = 0;
+        Parallel.For(0, winners.Length, n => { if ((winners[n] = Play("1v1", (ulong)(3 + n), 60, until: () => Volatile.Read(ref ended) >= 2).Winner) >= 0) Interlocked.Increment(ref ended); });
         Assert.True(winners.Count(w => w >= 0) >= 2, string.Join(" ", winners));
     }
 
@@ -103,8 +105,8 @@ public class RivalTests
         {
             // Against an equal one: an easy enemy falls before the Admiral has got used to his money.
             var match = new Match(MatchSetup.Bases(2, level, level) with { Map = Map.PracticeBases, UnlimitedMoney = true });
-            int most = 1;
-            while (match.Winner < 0 && match.World.Tick < 12 * 1200) { match.Step(); most = Math.Max(most, match.Players[0].AtOnce); }
+            int most = 1, asked = level == BotLevel.Admiral ? 3 : 1;
+            while (match.Winner < 0 && match.World.Tick < 12 * 1200 && most <= asked) { match.Step(); most = Math.Max(most, match.Players[0].AtOnce); }
             at[(int)level] = most;
         });
         Assert.True(at.All(n => n > 1) && at[3] > 3, string.Join(' ', at));

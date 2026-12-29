@@ -324,6 +324,7 @@ public partial class Battle
                 if (happened.Kind == EventKind.Offline) _sounds.Voices.Announce("sea_stopped");
                 break;
             case EventKind.Salvaged when happened.Unit == Player: Floats.Add((place, $"+{happened.Other}", _clock)); break;
+            case EventKind.LandWakes or EventKind.RockFell or EventKind.LandSettles: ReactToWild(happened, place); break;
             case EventKind.GoldBrought or EventKind.TruckHit or EventKind.OilBurst: ReactToGold(happened, place); break;
             case EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.CalledOff or EventKind.Struck: ReactToPower(happened, place); break;
             case EventKind.BridgeDown or EventKind.BridgeUp:
@@ -338,11 +339,13 @@ public partial class Battle
             case EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone: ReactToMission(happened); break;
             case EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved: ReactToHarbour(happened); break;
             case EventKind.WallUp or EventKind.WallDown or EventKind.WallSold: ReactToWall(happened, place); break;
+            case EventKind.LastShown: LastShown.Add((place, _clock)); break;
             case EventKind.PlaceTaken or EventKind.PlaceShows: ReactToPlace(happened, place); break;
             case EventKind.Boarded or EventKind.WentOut: ReactToTransport(happened, place); if (happened.Kind == EventKind.WentOut) GetOut(happened); break;
             case EventKind.WentIn or EventKind.Stormed or EventKind.HouseBurns or EventKind.HouseFell: ReactToHouse(happened, place); break;
             case EventKind.SideOut: TellOut(happened.Unit); break;
             case EventKind.PlayerOut: TellOut(happened.Unit, happened.Other); break;
+            case EventKind.PlayerDown or EventKind.PlayerUp or EventKind.Gift: ReactToFriend(happened); break;
             case EventKind.VentTaken:
                 bool ours = happened.Other == Side;
                 int had = _held[happened.Unit];
