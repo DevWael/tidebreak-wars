@@ -1,0 +1,57 @@
+# The design system
+
+Every page is built from a few parts, and every part is made once: `game/Kit.cs` has the steps and the colours, `game/Menu.cs` and `game/Menu.Parts.cs` the parts. `--preview=parts` shows all of them in all states in one picture. No page has a size, a gap or a colour of its own.
+
+## Steps
+
+| | Steps | Use |
+| --- | --- | --- |
+| Letters | 18, 22, 28, 36, 44 | quiet facts; words, values and keys; headings of panels and golden keys; names of windows; names of pages |
+| Keys | 44, 56, 68 high | a choice, a tab; a key of the foot; the key that begins |
+| Gaps | 4, 8, 12, 16, 24, 32 | one unit and its multiples. The largest letters take the smaller of two |
+
+`Menu.Words`, `Key`, `Row` and `Column` take the nearest step by themselves, so nothing else can get on a page. A longer language makes letters smaller only where they have no room.
+
+## Colours, by what they mean
+
+| Colour | Means |
+| --- | --- |
+| Light blue, blue ground, a light line at the foot | **chosen**, everywhere: tab, choice, tile, flag, day, stance |
+| Gold | **the one main key** of a page, and **not as usual**: a changed rule |
+| Green | ready, won, my side |
+| Red | the enemy, lost, it ends something |
+| White, quiet blue-grey | words, words that can wait |
+
+## Parts
+
+| Part | Rule |
+| --- | --- |
+| Golden key | One on a page, at the lower right of the foot, also in a window |
+| Key | Capitals: it does something |
+| Choice, tab | Normal letters: one of them is lit |
+| Switch | Everything that is on or off. Never two keys, never arrows |
+| Stepper | A value between two arrows. A press on the value goes on |
+| Field with a list | Many values, or little room: only what is chosen stands there |
+| Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: golden edge and value |
+| Row of a person | Face with flag, name, then fields |
+| Disc | Colour and start place in one, as on the map. A die: left to chance |
+| Tile with a picture | The name lies on the picture. One size of letters for all of them |
+| Panel | Steel with brass corners. Its heading is white |
+| Window | Name, a line, the parts, the foot. What is behind it is almost dark |
+
+## The climb
+
+Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same twelve pictures and know no earlier score.
+
+| Measure | Weight | Start | |
+| --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | |
+| One look for one thing | 16 | 64, 66 | |
+| Calm | 14 | 58, 58 | |
+| Understood without help | 14 | 62, 64 | |
+| Alignment and rhythm | 10 | 66, 68 | |
+| Readable | 10 | 64, 66 | |
+| Beauty and character | 10 | 76, 76 | |
+| States | 4 | 70, 70 | |
+| Right to left, largest letters | 6 | 74, 72 | |
+| **Mean** | 100 | **66.4, 67.3** | |
