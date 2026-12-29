@@ -1763,12 +1763,6 @@
   "there in {0}, the ice breaks {1} later": "varış {0}, buzun kırılmasına {1}",
   "there in {0}, dries out {1} later": "varış {0}, kurumasına {1}",
   "there in {0}, floods {1} later": "varış {0}, su basmasına {1}",
-  "UNFOLD": "AÇ",
-  "Becomes a {0}.": "Şuna dönüşür: {0}.",
-  "Takes {0} seconds": {
-   "one": "{0} saniye sürer",
-   "other": "{0} saniye sürer"
-  },
   "Unfold": "Aç",
   "Click a place. It drives there and becomes a base.": "Bir yere tıklayın. Oraya gider, üs olur.",
   "STAY HERE": "BURADA KAL",
@@ -1877,7 +1871,6 @@
   "Fighting": "Çatışıyor",
   "Lies in wait": "Pusuda",
   "Too shallow to hide": "Saklanmak için sığ",
-  "Ready": "Hazır",
   "Click: only these. Right-click: remove these.": "Tık: yalnızca bunlar. Sağ tık: bunları çıkar.",
   "Damage": "Hasar",
   "{0} a second": "saniyede {0}",
@@ -1922,7 +1915,6 @@
   "within {0} m": "{0} m içinde",
   "Wait": "Bekle",
   "Chase": "Kovala",
-  "{0} of {1} ready": "{0} / {1} hazır",
   "Let go": "Bırak",
   "Automatic": "Otomatik",
   "Automatic ability": "Otomatik yetenek",

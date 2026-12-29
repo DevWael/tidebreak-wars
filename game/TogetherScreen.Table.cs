@@ -40,7 +40,7 @@ public sealed partial class TogetherScreen
 
     private protected override (string, bool) Title => (SharpNow?.Title ?? _shown!.Story?.Plan.Title) is { } tale ? (T(tale), IsHost && !RaceGoes) : (IsHost ? Shown(MapNow) : MapName.Full(MapNow), IsHost && !Frame.Isle);
     private protected override ChalkBoard Board() => new(() => _shown?.Frame.Map ?? "", () => Metres, () => CoastWork.IsReady(MapNow) && _session is { } at && _shown is { Story: null } table && HasPartner(table, at.Chair),
-        () => _session?.Chair ?? 0, chair => _shown is { } sits && chair < sits.Chairs.Length ? ShadeOf(sits.Chairs[chair]) : Open, _session,
+        () => _session?.Chair ?? 0, chair => _shown is { } sits && chair < sits.Chairs.Length ? ShadeOf(sits.Chairs[chair].Colour is >= 0 and var c ? c : null) : Open, _session,
         () => _shown is { } sits ? $"{_session?.Chair} {string.Join(' ', sits.Chairs.Select(c => $"{c.Kind}{c.Team}{c.Name}"))}" : "") { Name = "Chalk" }; // no text
     /// <summary>Whether somebody plays on the side of a chair, so that a plan has a reader.</summary>
     private static bool HasPartner(Table table, int me) => table.Race == null && table.Running == null && table.Chairs.Where((c, n) => n != me && c.Plays && (table.Waves != null || c.Team == table.Chairs[me].Team)).Any();

@@ -10,7 +10,11 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     protected override double Rests => 0.05;
     private static readonly Color[] PhaseColour = [new("e7c98f"), new("8fdcf5"), new("4fb4f0"), new("8fdcf5")];
     
-    public Rect2 Box => new(Size.X / 2 - 280, 0, 560, 96);
+    /// <summary>The clock itself, in the middle, and all of its steel with the weapons at its end.</summary>
+    public Rect2 Main => new(Size.X / 2 - 280, 0, 560, 96);
+    public Rect2 Box => Main.GrowIndividual(0, 0, Hud.Alarms.Columns * Column, 0);
+    /// <summary>The room of one weapon.</summary>
+    public const float Column = 64;
 
     /// <summary>What the sea does, with the words of the clock. In a sentence: "Low water in 1:20".</summary>
     public static string NameOf(TidePhase phase) => phase switch { TidePhase.Ebb => T("Low water"), TidePhase.Rising => T("Sea comes"), TidePhase.Flood => T("High water"), _ => T("Sea leaves") };
@@ -72,7 +76,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         bool low = phase == TidePhase.Ebb;
         string name = low ? T("LOW WATER") : T("HIGH WATER");
         Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
-        Plain(this, box.Position + new Vector2(542, 35), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), Kit.Small, 500 - Wide(name, Kit.Page, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
+        if (!PaintWeapon(box.Position.X + 32 + Wide(name, Kit.Page, Title), 500 - Wide(name, Kit.Page, Title), out _)) Plain(this, box.Position + new Vector2(542, 35), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), Kit.Small, 500 - Wide(name, Kit.Page, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
         var bar = new Rect2(box.Position.X + 18, box.Position.Y + 45, 524, 44);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float level = low ? bar.End.Y - 4 : bar.Position.Y + 3;
@@ -83,9 +87,9 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        Rect2 box = Box;
-        Hang(box, Slab.Cut);
-        Area(box);
+        Rect2 box = Main;
+        Hang(Box, Slab.Cut);
+        Area(Box);
         Turn(this, box);
         SeaClock sea = Battle.Tides;
         TidePhase phase = sea.Phase(now.Tick);
@@ -98,6 +102,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
         float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
+        if (PaintWeapon(from, free, out float taken)) { from += taken + 8; free -= taken + 14; }
         if (danger > 0)
         {
             // Who is in danger, with a sign, and with words while this is the first of all alarms. The words about the next phase give way to it.
@@ -122,10 +127,28 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         }
         Color colour = lit ? Colors.White : turns ? Gold : Ink;
         Plain(this, box.Position + new Vector2(542, 36), time, Kit.Page, colour, HorizontalAlignment.Right, Title);
-        int soft = Menu.Letters(next, Kit.Small, free, Letters, true);
-        if (soft >= Kit.Small || danger == 0) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
+        int soft = Menu.Letters(next, Kit.Text, free, Letters, true);
+        if (soft >= Kit.Small || danger == 0 && Hud.Alarms.Weapon == null) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
 
         PaintCurve(now, box, phase, held > 0 ? Kit.Chosen : Colors.White, held / (float)Boon.Of(BoonKind.Hold).Lasts);
+    }
+
+    /// <summary>In its last minute, and when it is ready, the weapon of an enemy takes the place of the alarm in the clock.</summary>
+    private bool PaintWeapon(float from, float free, out float taken)
+    {
+        taken = 0;
+        if (Hud.Alarms.Weapon is not var (power, type)) return false;
+        PowerPanel panel = Hud.Part<PowerPanel>();
+        panel.Lights(power, type);
+        string time = PowerPanel.TimeOf(power), says = $"{T(Battle.Match.World.Types[type].Name)}  {time}";
+        int size = Menu.Letters(says, Kit.Text, free - 60, Strong, true);
+        if (size < Kit.Small) (says, size) = (time, Kit.Text);
+        var plate = new Rect2(from, Main.Position.Y + 7, taken = Wide(says, size, Strong) + 52, 33);
+        Look.Part(this, plate, Kit.Alarm.Lightened(0.12f * Hud.Alarms.Beat));
+        Icon(this, panel.IconOf(type), new Vector2(plate.Position.X + 22, plate.GetCenter().Y), 26, Colors.White);
+        Plain(this, new Vector2(plate.Position.X + 42, plate.GetCenter().Y + size * 0.36f), says, size, Colors.White, font: Strong);
+        Button(plate, _ => panel.Press(power, type), panel.TipOf(power, type));
+        return true;
     }
 
     /// <summary>A press on the warning shows the first of those whom the sea will take.</summary>
@@ -148,8 +171,11 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         float free = 440 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title);
         int size = Shrunk(word, Kit.Text, free, Strong);
         float left = 530 - Wide(time, Kit.Page, Title) - Wide(word, size, Strong);
-        Plain(this, box.Position + new Vector2(left, 35), word, size, Colors.White, font: Strong);
-        PaintPause(box.Position + new Vector2(left - 18, 27), 9, light);
+        if (!PaintWeapon(box.Position.X + 32 + Wide(name, Kit.Page, Title), free + 40, out _))
+        {
+            Plain(this, box.Position + new Vector2(left, 35), word, size, Colors.White, font: Strong);
+            PaintPause(box.Position + new Vector2(left - 18, 27), 9, light);
+        }
         PaintCurve(now, box, phase, light, share);
     }
 

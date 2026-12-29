@@ -51,6 +51,9 @@ public partial class SelfTest
         battle.SkipTo(Math.Max(battle.Now.Tick, then + 40 * Tide.TicksPerSecond - Power.FirstCharge));
         int silo = -1, tank = -1;
         await Quietly(() => { Build("fusion-plant", 1, theirs); Build("fusion-plant", 1, theirs); silo = Build("missile-silo", 1, theirs); });
+        TideClock clock = main.Hud.Part<TideClock>();
+        (Alarm[] early, _) = await Seen();
+        Check("before its last minute the weapon is one grey sign with its time at the end of the clock", clock.Box.Size.X == clock.Main.Size.X + TideClock.Column && alarms.Weapon == null && early.All(l => l.Kind != AlarmKind.Weapon) && main.Hud.Part<PowerPanel>().TipAt(new Vector2(clock.Box.End.X - TideClock.Column / 2, 40)) != null, $"{clock.Box}, lit {string.Join(" ", early)}");
         battle.SkipTo(then);
         int[] works = [];
         await Quietly(() =>
@@ -67,9 +70,11 @@ public partial class SelfTest
         Check("four causes call at once, the gravest first", alarms.Calls.Select(c => c.Kind).SequenceEqual(wanted), string.Join(" ", alarms.Calls));
         (Alarm[] lit, Alarm[] asked) = await Seen();
         Check("only the first has colour, and all others stand on the screen in grey", lit.Length == 1 && lit[0].Kind == AlarmKind.Weapon && wanted.All(w => asked.Any(a => a.Kind == w)), $"lit {string.Join(" ", lit)}, all {string.Join(" ", asked)}");
+        string[] moves = await Moving(battle);
+        Check("only the clock with its alarm moves, all other panels are still", moves is [nameof(TideClock)], string.Join(" ", moves));
         Shoot("alarms-four");
-        bool told = main.Hud.Part<TideClock>().TipAt(main.Hud.Part<TideClock>().Box.Position + new Vector2(230, 24)) != null;
-        Check("the grey one can be pressed", told);
+        Check("the weapon in its last minute stands in the clock, with no second sign beside it", clock.Box.Size.X == clock.Main.Size.X && alarms.Weapon != null, $"{clock.Box} {clock.Main}");
+        Check("the grey one can be pressed", clock.TipAt(clock.Main.Position + new Vector2(420, 24)) != null);
         await CheckGround(battle);
         foreach ((AlarmKind next, Action end) in new (AlarmKind, Action)[] { (AlarmKind.Sea, () => remove.Invoke(world, [silo, EventKind.Sold, -1])), (AlarmKind.Attack, () => { remove.Invoke(world, [tank, EventKind.Sold, -1]); foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); Attacked(); }), (AlarmKind.Power, () => { foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); }) })
         {
@@ -112,6 +117,40 @@ public partial class SelfTest
         await Frames(4);
         Check("eight cards are large and in two columns", menu.LeafKey.Size == Vector2.Zero && menu.Pictures.Count == 8 && menu.Pictures.Values.All(p => p.Size.X > 150) && menu.Pictures.Values.Select(p => p.Position.X).Distinct().Count() == 2);
         menu.Stuffed = null;
+    }
+
+    /// <summary>The panels in which something moves while the match stands still. The map counts not: it shows the match.</summary>
+    private async Task<string[]> Moving(Battle battle)
+    {
+        Vector2 there = GetViewport().GetMousePosition();
+        Input.WarpMouse(Window(new Vector2(900, 500)));
+        battle.Do(Act.Freeze);
+        await Frames(30);
+        HudPart[] parts = [.. main.Hud!.GetChildren().OfType<HudPart>().Where(p => p is not Minimap && p.IsVisibleInTree())];
+        var moved = new Dictionary<string, int>();
+        Image? last = null;
+        for (int n = 0; n < 4; n++)
+        {
+            RenderingServer.ForceDraw();
+            Image now = GetViewport().GetTexture().GetImage();
+            float size = main.Hud.Size.X / now.GetWidth();
+            if (last != null)
+                for (int y = 0; y < now.GetHeight(); y++) for (int x = 0; x < now.GetWidth(); x++)
+                {
+                    Color a = last.GetPixel(x, y), b = now.GetPixel(x, y);
+                    if (Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) < 0.1f) continue;
+                    var at = new Vector2(x + 0.5f, y + 0.5f) * size;
+                    foreach (HudPart part in parts) if (part.Covers(at)) { moved[part.GetType().Name] = moved.GetValueOrDefault(part.GetType().Name) + 1; break; }
+                }
+            last?.Dispose();
+            last = now;
+            await Frames(7);
+        }
+        last?.Dispose();
+        battle.Do(Act.Freeze);
+        Input.WarpMouse(Window(there));
+        await Frames(4);
+        return [.. moved.Where(m => m.Value > 20).Select(m => m.Key)];
     }
 
     /// <summary>The fullest screen: an army of six types with a group, twelve cards, the powers, and a weapon beside the clock. Three quarters of it are open ground.</summary>

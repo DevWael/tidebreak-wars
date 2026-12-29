@@ -35,8 +35,8 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
         void Flag(Nation nation, int team)
         {
             var box = new Rect2(map.Position.X + 72 + team * 44, map.Position.Y - MatchControls.High + 9, 36, 24);
-            DrawRect(box.Grow(2), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.2f));
-            DrawTextureRect(nation.Flag, box, false, new Color(0.80f, 0.80f, 0.78f));
+            DrawRect(box.Grow(2), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.45f));
+            DrawTextureRect(nation.Flag, box, false, Hud.Mouse.DistanceTo(box.GetCenter()) < 120 ? Colors.White : new Color(0.55f, 0.58f, 0.62f));
             string gift = Battle.Base != null ? $" {nation.Gift}. {T($"Its own unit: {nation.OwnUnit}.")}" : "";
             string who = team == 0 ? T($"You: {nation.Name}") : Battle.Match.Players.Length > 2 ? T($"The enemy: {nation.Name} and allies") : T($"The enemy: {nation.Name}");
             Button(box, _ => { }, new Tip(who, $"{T(nation.Specialty)}.{gift}"));
