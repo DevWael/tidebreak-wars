@@ -174,7 +174,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         Head(T("Sharpness"));
         AddList(Setting.Resolution, Setting.Smoothing);
         Head(T("Light and water"));
-        AddList(Setting.Shadows, Setting.Glow);
+        AddList(Setting.Shadows, Setting.Hdr);
         _rows = columns[1];
         Head(T("Detail"));
         AddList(Setting.Filtering, Setting.KeepSmooth);
@@ -191,7 +191,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private void AddList(Setting first, Setting last)
     {
         for (Setting setting = first; setting <= last; setting++)
-            if (setting switch { Setting.Monitor => DisplayServer.GetScreenCount() > 1, Setting.SharpText => WindowPoints.Matters, _ => true }) AddSetting(setting);
+            if (setting switch { Setting.Monitor => DisplayServer.GetScreenCount() > 1, Setting.SharpText => WindowPoints.Matters, Setting.Hdr => Hdr.Fits, _ => true }) AddSetting(setting);
     }
 
     private static readonly string[] VolumeNotes =
