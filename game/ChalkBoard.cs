@@ -170,13 +170,39 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
         foreach (EarlyPlan.Drawn one in EarlyPlan.Theirs.Concat(EarlyPlan.Mine))
         {
             Vector2[] line = one.Kind is PlanKind.Avoid ? one.Points : ChalkLine.Smooth(one.Points, one.Kind == PlanKind.Hold);
-            ChalkMap.Paint(this, [.. line.Select(On)], one.Kind, colour(one.Who), 1, 1, 4);
+            ChalkMap.Paint(this, [.. line.Select(On)], one.Kind, colour(one.Who), 1, 1, 6);
         }
-        foreach ((int who, List<List<Vector2>> hand) in _hands) foreach (List<Vector2> line in hand) if (line.Count > 1) ChalkMap.Paint(this, [.. line.Select(On)], null, colour(who), 1, 1, 4);
-        foreach (List<Vector2> line in _strokes) if (line.Count > 1) ChalkMap.Paint(this, [.. line.Select(On)], null, colour(me()), 1, 1, 4);
+        foreach ((int who, List<List<Vector2>> hand) in _hands) foreach (List<Vector2> line in hand) if (line.Count > 1) ChalkMap.Paint(this, [.. line.Select(On)], null, colour(who), 1, 1, 6);
+        foreach (List<Vector2> line in _strokes) if (line.Count > 1) ChalkMap.Paint(this, [.. line.Select(On)], null, colour(me()), 1, 1, 6);
         // The only word about it: a piece of chalk in the corner.
         var corner = new Vector2(26, Size.Y - 26);
         DrawCircle(corner, 18, new Color(Menu.Dark, 0.8f), true, -1, true);
         Look.Icon(this, "chalk", corner, 23, colour(me()).Lerp(Colors.White, 0.25f));
+    }
+}
+
+/// <summary>Which key draws. Its sign is a small dot on most keyboards, so it stands under Esc as it does there.</summary>
+internal sealed partial class ChalkKey : Control
+{
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        CustomMinimumSize = new Vector2(96, 54);
+    }
+
+    public override void _Draw()
+    {
+        bool usual = Keys.Get(Act.Draw).Code == Key.Quoteleft;
+        float middle = Size.Y / 2;
+        if (!usual) { Look.Cap(this, new Vector2(0, middle - 14), Keys.Name(Act.Draw), 18); return; }
+        Keycap(new Rect2(0, middle - 27, 40, 24), "Esc", 14, 0.45f); // no text
+        Keycap(new Rect2(0, middle - 1, 40, 28), Keys.Short(Act.Draw), 22, 1);
+        Look.Icon(this, "chalk", new Vector2(62, middle + 13), 24, Look.Ink);
+    }
+
+    private void Keycap(Rect2 at, string text, int size, float strong)
+    {
+        DrawStyleBox(new StyleBoxFlat { BgColor = new Color(Menu.Dark, 0.9f), BorderColor = strong == 1 ? Menu.Gold : new Color(Look.Quiet, strong), BorderWidthBottom = 3, BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, CornerRadiusBottomLeft = 5, CornerRadiusBottomRight = 5, CornerRadiusTopLeft = 5, CornerRadiusTopRight = 5 }, at);
+        Look.Plain(this, new Vector2(at.GetCenter().X - Look.Wide(text, size, Look.Strong) / 2, at.GetCenter().Y + size * 0.36f), text, size, new Color(Look.Ink, strong), font: Look.Strong);
     }
 }

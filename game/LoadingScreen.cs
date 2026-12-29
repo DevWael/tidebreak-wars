@@ -26,11 +26,11 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         () => T($"Press {Keys.Name(Act.Patrol)} and click: a patrol."),
         () => T("Right-click a friendly unit to protect it."),
         () => T("Stand beside a wreck to get money."),
-        () => T($"With allies: hold {Keys.Name(Act.Draw)} and draw on the map. They follow your plan."),
     ];
     private static readonly int[] AboutTheMouse = [5, 8]; // of no use with a controller
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
+    private bool _chalks; // there is a coast to draw on
     /// <summary>In the order of <see cref="Game.Sign"/>.</summary>
     private static readonly string[] SignNames = [N("Circle"), N("Diamond"), N("Triangle"), N("Star"), N("Cross"), N("Square"), N("Hexagon"), N("Bars")];
 
@@ -83,6 +83,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, T("Tip"), Kit.Text);
+        if (_chalks && !Pad.InUse) { Menu.Words(tip, T("Draw your plan on the map. In the match, hold:"), Kit.Text, font: Look.Letters); tip.AddChild(new ChalkKey()); low.AddChild(_bar); return; }
         while (Pad.InUse && AboutTheMouse.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Words(tip, Tips[_tip](), Kit.Text, font: Look.Letters);
         low.AddChild(_bar);
@@ -131,6 +132,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
     /// <summary>The coast to draw the plan on. What is drawn lies on the ground when the match begins.</summary>
     private void AddCoast(HBoxContainer into)
     {
+        _chalks = true;
         VBoxContainer panel = Menu.Panel(into, 0, sides: 12, above: 12);
         MapPlan plan = MapFile.Plan(setup.Map);
         var picture = new ImageTexture();

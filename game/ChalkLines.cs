@@ -162,7 +162,7 @@ internal sealed partial class ChalkLine : MeshInstance3D
             all[(int)Mesh.ArrayType.TexUV2] = _uv2.ToArray();
             all[(int)Mesh.ArrayType.Custom0] = _custom.ToArray();
             all[(int)Mesh.ArrayType.Index] = _index.ToArray();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, all, flags: (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
+            Handed.Surface(mesh, all, (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.RgbaFloat << (int)Mesh.ArrayFormat.FormatCustom0Shift));
             return mesh;
         }
     }
