@@ -96,6 +96,7 @@ public static partial class Menu
     public static Label Fitted(Label label, int size, Font? font = null)
     {
         (label.SizeFlagsHorizontal, label.ClipText) = (Control.SizeFlags.ExpandFill, true);
+        label.SetMeta("fitted", true); // no text
         label.Resized += () => label.AddThemeFontSizeOverride("font_size", Letters(label.Text, size, label.Size.X, font ?? Look.Letters, true)); // no text
         return label;
     }

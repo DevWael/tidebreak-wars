@@ -57,7 +57,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         var room = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         foot.AddChild(room);
         room.AddChild(_changed = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
-        _changed.AddThemeConstantOverride("separation", _tight ? 14 : 22);
+        _changed.AddThemeConstantOverride("separation", _tight ? 12 : 24);
         _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         room.Resized += ShortenChanged;
         Menu.Key(foot, T("START"), () => { _head.TakeNumber(); Start?.Invoke(); }, 330, 64, Menu.Kind.Main, 36).Name = "Go";

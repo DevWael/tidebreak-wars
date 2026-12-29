@@ -161,12 +161,13 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             }
             Pressed += Main.Click;
             var all = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            all.AddThemeConstantOverride("separation", 2); // no text
+            all.AddThemeConstantOverride("separation", 4); // no text
             AddChild(all);
             all.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 6);
             all.AddChild(new MedalPicture(state.Medal, won) { SizeFlagsVertical = SizeFlags.ExpandFill });
             Label name = Cut(Menu.Words(all, state.Medal.Name, Kit.Text, won ? light : Kit.Quiet, Look.Strong));
             name.HorizontalAlignment = HorizontalAlignment.Center;
+            name.SetMeta("fitted", true); // no text
             name.Resized += () => name.AddThemeFontSizeOverride("font_size", Menu.Letters(name.Text, Kit.Text, name.Size.X, Look.Strong, true)); // no text
             Control bar = !won && state.Medal.Goal > 1 && state.Progress > 0 ? new Way(state.Progress / (float)state.Medal.Goal) : new Control { MouseFilter = MouseFilterEnum.Ignore };
             (bar.CustomMinimumSize, bar.SizeFlagsHorizontal) = (new Vector2(120, 6), SizeFlags.ShrinkCenter);

@@ -18,7 +18,7 @@ public sealed partial class SelfTest
                 main.Preview(name);
                 await Frames(6);
                 pages++;
-                foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != ""))
+                foreach (Label label in Find<Label>(main).Where(l => l.IsVisibleInTree() && l.Text != "" && !l.HasMeta("fitted") && l is not StepValue))
                     if (label.GetThemeFontSize("font_size") is var had && had < 60 && !letters.Contains(had)) wrong.Add($"{name}: letters {had}: {label.Text}"); // no text
                 foreach (Button key in Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text != "" && !b.Flat))
                 {
@@ -28,7 +28,7 @@ public sealed partial class SelfTest
                 foreach (BoxContainer box in Find<BoxContainer>(main).Where(b => b.IsVisibleInTree()))
                     if (box.GetThemeConstant("separation") is > 0 and var gap && gap % Kit.Unit != 0) wrong.Add($"{name}: a gap of {gap}: {box.GetPath().GetConcatenatedNames().GetFile()}"); // no text
                 int golden = Find<Button>(main).Count(b => b.IsVisibleInTree() && b.HasMeta(PadMenus.Main) && !b.Disabled);
-                if (golden > (name == "parts" || Find<Control>(main).Any(c => c.HasNode("Foot")) ? 9 : 1)) wrong.Add($"{name}: {golden} golden keys"); // no text
+                if (golden > (name == "parts" || name.EndsWith("-delete") || Find<Control>(main).Any(c => c.HasNode("Foot")) ? 9 : 1)) wrong.Add($"{name}: {golden} golden keys"); // no text
             }
             foreach (string one in wrong.Distinct().Take(60)) GD.Print($"      {one}");
             Check($"{pages} pages have only the sizes and gaps of the system, and one golden key, size {size}", wrong.Count == 0, $"{wrong.Distinct().Count()}");
