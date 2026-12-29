@@ -131,6 +131,8 @@ public sealed partial class Builder
 
     /// <summary>It spends nothing: the pilot of the tests needs the money for the goal of a mission.</summary>
     internal bool Saves { get; set; }
+    /// <summary>The id of somebody whom it does not lead: a pilot of the tests brings him somewhere. -1: nobody.</summary>
+    internal int Leaves { get; set; } = -1;
 
     public void Think()
     {
@@ -150,6 +152,7 @@ public sealed partial class Builder
             if (_world.TypeOf(i).IsGiant) { _giants.Add(i); continue; } // led by itself: Builder.Giants.cs
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i], _wing[i]) = (_world.Generation[i], Post.Army, -1, 0, 0, 0);
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
+            if (Leaves >= 0 && _world.IdOf(i) == Leaves) continue;
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
         AnswerWave();

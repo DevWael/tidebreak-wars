@@ -18,7 +18,7 @@ internal static class Missions
     private static MissionPlan Trial(string file)
     {
         string text = File.ReadAllText(file);
-        MissionPlan plan = text.Contains("\"of\":") ? MissionPlan.ReadTwo(text) : MissionPlan.Read(text);
+        MissionPlan plan = text.Contains("\"friend\":") ? MissionPlan.ReadTwo(text) : MissionPlan.Read(text);
         plan = plan with { Id = "trial-" + plan.Id };
         MissionPlan.Extra.Add(plan);
         return plan;

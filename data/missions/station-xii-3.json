@@ -1,0 +1,75 @@
+{
+  "id": "xii3", "campaign": "xii", "number": 3,
+  "title": "Tea Break",
+  "map": "Sunken Harbour",
+  "minutes": 20, "sea": "Normal", "hour": "Day", "seed": 73, "money": [16000, 13000, 12000, 12000],
+  "briefing": [
+    {"who": "awadein", "text": "The lighthouse has slept against that door for a thousand years. It needs a crane.", "mood": "as if he had warned the lighthouse"},
+    {"who": "iran", "text": "I have a crane. Sadly I also have cannons.", "mood": "full of sympathy"},
+    {"who": "simsim", "text": "Where I pour tea, nobody shoots. That is only manners.", "mood": "the one thing he is strict about"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 3},
+    {"side": 0, "army": "Soviet", "colour": 4},
+    {"side": 1, "country": "iran", "colour": 7}
+  ],
+  "places": {
+    "base": [270, 995, 60], "my-gate": [395, 1010, 30], "village": [800, 1040, 30],
+    "stand": [1318, 885, 36], "watch": [1412, 765, 26], "yard": [1385, 775, 30], "guns-n": [1385, 735, 10], "guns-s": [1390, 805, 10],
+    "away": [600, 1040, 34], "light": [905, 600, 26], "hers": [1340, 1000, 34], "road": [1080, 1035, 30], "west-beach": [480, 1010, 30], "north-east": [1330, 520, 30], "bay": [1130, 640, 30]
+  },
+  "truce": {"who": "simsim", "reach": 52, "until": "bill"},
+  "units": [
+    {"type": "gold-runner", "player": 1, "at": "village", "tag": "simsim", "name": "Sesame", "model": "tea-cart", "calm": true, "least": 100, "order": "Serves"},
+    {"type": "magnet-crane", "player": 2, "at": "watch", "tag": "crane", "name": "The Crane", "calm": true, "least": 45, "order": "Stand"},
+    {"type": "lens-tower", "player": 2, "count": [1, 1, 2, 2], "at": "guns-n", "tag": "guns"},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 2, 2, 3], "at": "guns-n", "tag": "guns"},
+    {"type": "lens-tower", "player": 2, "count": [1, 1, 2, 2], "at": "guns-s", "tag": "guns"},
+    {"type": "sentinel-turret", "player": 2, "count": [1, 2, 2, 3], "at": "guns-s", "tag": "guns"},
+    {"type": "conscripts", "player": 2, "count": [4, 5, 6, 7], "at": "yard", "tag": "guard"},
+    {"type": "mirror-tank", "player": 2, "count": [1, 1, 2, 3], "at": "yard", "tag": "guard"}
+  ],
+  "goals": [
+    {"id": "army", "text": "Build an army", "seconds": [330, 330, 330, 330]},
+    {"id": "wait", "text": "Stand still here until Sesame comes", "at": "stand", "lures": "simsim"},
+    {"id": "in", "text": "Follow his tray into East Watch", "at": "watch", "lures": "simsim"},
+    {"id": "lure", "text": "Stand still here, so that he leaves your gate", "at": "away"},
+    {"id": "clear", "text": "Clear your gate", "at": "my-gate"},
+    {"id": "crane", "text": "Bring the crane to the lighthouse", "at": "light", "carry": "crane"},
+    {"id": "lift", "text": "Hold the lighthouse while it is lifted", "at": "light", "seconds": [110, 120, 130, 140]}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "army"}]},
+    {"id": "comes", "wait": 40, "do": [{"say": "simsim", "text": "I go to my customers. You stand still? I come. You walk? Good-bye.", "mood": "explains the whole of trade"}]},
+    {"id": "visit", "when": [{"after": "start", "seconds": [150, 120, 100, 90]}], "every": [95, 82, 76, 60], "times": 40, "until": "inside", "do": [
+      {"send": {"type": "conscripts", "player": 2, "count": [2, 2, 3, 4], "at": "hers", "order": "Attack", "to": "base"}},
+      {"send": {"type": "mule", "player": 2, "count": [0, 1, 2, 2], "at": "hers", "order": "Attack", "to": "base"}},
+      {"send": {"type": "mirror-tank", "player": 2, "count": [0, 0, 1, 1], "at": "hers", "order": "Attack", "to": "base"}}]},
+    {"id": "go", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "wait"}, {"look": "yard", "seconds": 14}, {"say": "awadein", "text": "Those guns see everything. But have you ever seen a gun without a tea break?", "mood": "wiser than he knows"}]},
+    {"id": "stands", "when": [{"after": "go", "seconds": 5}, {"near": "simsim", "reach": 40, "least": 4}, {"near": "stand", "least": 4}], "wait": 5, "do": [{"done": "wait"}, {"goal": "in"}, {"order": "simsim", "task": "Serves"}, {"say": "simsim", "text": "Drink. And then I go to the gentlemen with the cannons. They take five sugars.", "mood": "gossips"}]},
+    {"id": "nudge", "when": [{"after": "go", "seconds": 60}, {"near": "stand", "least": 4}, {"not": "stands"}, {"not": "inside"}], "do": [{"order": "simsim", "task": "Move", "to": "stand"}]},
+    {"id": "inside", "when": [{"after": "go", "seconds": 10}, {"near": "watch", "least": 4}], "wait": 3, "do": [{"done": "wait"}, {"done": "in"}, {"join": "guns"}, {"join": "guard"}, {"join": "crane"},
+      {"say": "iran", "text": "You walked in behind a tea tray. I am annoyed. And a little in love.", "mood": "claps, slowly, with gloves"}]},
+    {"id": "order", "when": [{"after": "inside", "seconds": 8}], "do": [{"order": "simsim", "task": "Move", "to": "my-gate"}, {"say": "iran", "text": "Sesame! Twenty-five glasses, please. At the Commander's gate.", "mood": "snaps her fingers, very politely"},
+      {"send": {"type": "conscripts", "player": 2, "count": [6, 8, 9, 11], "at": "west-beach", "tag": "guests", "calm": true, "least": 60, "order": "Hold", "to": "my-gate"}},
+      {"send": {"type": "mule", "player": 2, "count": [2, 3, 4, 5], "at": "west-beach", "tag": "guests", "calm": true, "least": 60, "order": "Hold", "to": "my-gate"}}]},
+    {"id": "guests", "when": [{"after": "order"}, {"near": "my-gate", "who": "simsim", "least": 1}], "wait": 3, "do": [{"goal": "lure"}, {"look": "my-gate", "seconds": 14}, {"fights": "guests"}, {"say": "awadein", "text": "They drink tea at our gate! And we may not even hit them!", "mood": "his world has no order any more"}]},
+    {"id": "customer", "when": [{"after": "guests", "seconds": 6}], "do": [{"say": "simsim", "text": "A customer, Rayes! What shall I do? Throw them out?", "mood": "pours the eleventh"}]},
+    {"id": "more-guests", "when": [{"after": "guests", "seconds": 20}], "every": [40, 34, 30, 26], "times": 5, "until": "lured", "do": [
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 2, 3], "at": "west-beach", "tag": "guests", "least": 60, "order": "Hold", "to": "my-gate"}},
+      {"send": {"type": "mirror-tank", "player": 2, "count": [0, 0, 1, 1], "at": "west-beach", "tag": "guests", "least": 60, "order": "Hold", "to": "my-gate"}}]},
+    {"id": "lured", "when": [{"after": "guests", "seconds": 8}, {"near": "away", "least": 5}], "wait": 6, "do": [{"done": "lure"}, {"goal": "clear"}, {"frail": "guests"}, {"order": "simsim", "task": "Move", "to": "away"}, {"say": "iran", "text": "Where are you going? I have not had my sugar!", "mood": "for the first time a little loud"}]},
+    {"id": "own-again", "when": [{"after": "lured", "seconds": 15}, {"near": "my-gate", "who": "theirs", "most": 1}], "wait": 3, "do": [{"done": "clear"}, {"goal": "crane"}, {"order": "simsim", "task": "Serves"}, {"say": "awadein", "text": "The crane! But only when the sea is out. I say when.", "mood": "wets one finger and holds it up"}]},
+    {"id": "now", "when": [{"after": "own-again", "seconds": 12}, {"tide": "Ebb"}], "do": [{"calm": [260, 250, 240, 240]}, {"say": "awadein", "text": "Now! No. Wait. Now!", "mood": "conducts the sea with one finger"}]},
+    {"id": "wants-back", "when": [{"after": "own-again", "seconds": 15}, {"alive": "theirs", "most": 18}], "every": [70, 58, 50, 44], "times": 40, "until": "bill", "do": [
+      {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 3, 3], "at": "north-east", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mule", "player": 2, "count": [1, 1, 2, 2], "at": "road", "order": "Attack", "to": "light"}},
+      {"send": {"type": "mirror-tank", "player": 2, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "light"}}]},
+    {"id": "there", "when": [{"after": "own-again"}, {"near": "light", "who": "crane", "least": 1}], "do": [{"done": "crane"}, {"goal": "lift"}, {"calm": [125, 135, 145, 155]}, {"order": "simsim", "task": "Stand"}, {"say": "iran", "text": "Careful, please. It is my best crane. And it is his best lighthouse.", "mood": "cannot look, and looks"}]},
+    {"id": "bill", "when": [{"after": "there", "seconds": [110, 120, 130, 140]}], "do": [{"done": "lift"}, {"peace": true}, {"look": "light", "seconds": 20}, {"say": "simsim", "text": "The bill: four hundred and thirty teas. On the tab?", "mood": "a very long piece of paper"}]},
+    {"id": "tab", "when": [{"after": "bill", "seconds": 7}], "do": [{"say": "iran", "text": "Put it on the Commander.", "mood": "already leaving"}]},
+    {"id": "won", "when": [{"after": "bill", "seconds": 13}], "do": [{"end": "won"}]},
+
+    {"id": "lost-watch", "when": [{"after": "start", "seconds": [2100, 1980, 1860, 1860]}, {"not": "there"}], "do": [{"end": "lost", "text": "She lifted the lighthouse herself. She has sent you a photograph."}]}
+  ]
+}
