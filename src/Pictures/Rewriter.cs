@@ -12,7 +12,8 @@ namespace TidebreakWars.Pictures;
 /// </summary>
 /// <param name="counts">How much a change of each of the four numbers matters. A change of a normal shows in the light, one of the roughness hardly.</param>
 /// <param name="smooth">What a bit is worth in a smooth place, as a part of the price: a fault shows there first.</param>
-public sealed class Rewriter(int[] counts, float smooth)
+/// <param name="shines">The third number is the roughness. Where it is low, light shows every fault, so a bit is worth less there too.</param>
+public sealed class Rewriter(int[] counts, float smooth, bool shines)
 {
     private readonly Vector128<float> _counts = Vector128.Create((float)counts[0], counts[1], counts[2], counts[3]);
     private readonly Vector256<int> _whole = Vector256.Create(counts[0], counts[1], counts[2], counts[3], counts[0], counts[1], counts[2], counts[3]);
@@ -66,7 +67,7 @@ public sealed class Rewriter(int[] counts, float smooth)
             // Smooth places show a fault first: there a bit is worth less.
             Vector128<float> span = high - low;
             float rough = Math.Max(Math.Max(span[0], span[1]), Math.Max(span[2], span[3]));
-            float bit = price * Math.Clamp(rough / 32, smooth, 1.5f);
+            float bit = price * Math.Clamp(rough / 32, smooth, 1.5f) * (shines ? Math.Clamp(sum[2] / 16 / 140, 0.2f, 1) : 1);
             float all = Vector128.Sum(squares * _counts), least = Plain * 16 * bit; // as it is
             int first = Math.Max(0, n - Window + 1), whole = 0, half = 0;
             float worst = float.MaxValue; int have = 0;

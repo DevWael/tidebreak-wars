@@ -34,16 +34,22 @@ dotnet build -v q game/TidebreakWars.csproj > "$out/code.log" 2>&1 || { grep -E 
 step "code for players"
 tools/publish_check.sh > "$out/publish.log" 2>&1 || { tail -8 "$out/publish.log"; fail "the code for players does not build. All of it: $out/publish.log"; }
 step "models and pictures (some minutes the first time)"
-"$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"
+import() { "$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"; }
+import
+# Pictures come out of Godot larger than they need to be: docs/download.md. 3: they were made in another way before, and have to come from Godot once more.
+step "pictures for the download (some minutes the first time)"
+smaller() { dotnet run -c Release --project src/Pictures -- game > "$out/pictures.log" 2>&1; }
+smaller || { [ $? = 3 ] && import && smaller; } || { tail -8 "$out/pictures.log"; fail "the pictures could not be made smaller. All of it: $out/pictures.log"; }
 export_for macOS "TidebreakWars-$version-mac.zip"
 export_for Windows windows/TidebreakWars.exe
 export_for Linux linux/TidebreakWars.x86_64
 step "packing"
-zip -q -j "$out/TidebreakWars-$version-windows.zip" "$out/windows/TidebreakWars.exe"
-zip -q -j "$out/TidebreakWars-$version-linux.zip" "$out/linux/TidebreakWars.x86_64"
+zip -q -9 -j "$out/TidebreakWars-$version-windows.zip" "$out/windows/TidebreakWars.exe"
+zip -q -9 -j "$out/TidebreakWars-$version-linux.zip" "$out/linux/TidebreakWars.x86_64"
 rm -r "$out/windows" "$out/linux"
 sed 1d "$text" > "$out/text.md"
 ls -lh "$out"/*.zip
+python3 tools/download.py check "$out" | tee "$out/download.log" || true
 [ "${1:-}" = --build ] && exit 0
 
 echo
