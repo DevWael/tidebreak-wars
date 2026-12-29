@@ -174,7 +174,7 @@ public partial class Battle : Node3D
         if (_memory != null) Recall(_memory);
     }
 
-    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); } // a step that has failed was told already
+    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); _effects.Living.Leave(); } // a step that has failed was told already
 
     /// <summary>The middle of the first units of the player in a mission that gives him no base: his start place on the map is empty land.</summary>
     private Vector3? FirstCamp

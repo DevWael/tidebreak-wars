@@ -33,7 +33,7 @@ public sealed partial class Plumes : Node3D
         // The look of a puff is that of all others. Only how it moves is new.
         string code = puff.Code, own = Godot.FileAccess.GetFileAsString("res://plume.gdshaderinc");
         int from = code.IndexOf("void vertex()", StringComparison.Ordinal), to = code.IndexOf("void fragment()", StringComparison.Ordinal); // no text
-        code = (code[..from] + own + "\n" + code[to..]).Replace("#include \"res://night.gdshaderinc\"", "#include \"res://night.gdshaderinc\"\nglobal uniform sampler2D fog_map : filter_linear, repeat_disable;\nglobal uniform float fog_on;\nglobal uniform vec2 fog_size;");
+        code = (code[..from] + own + "\n" + code[to..]).Replace("#include \"res://night.gdshaderinc\"", "#include \"res://night.gdshaderinc\"\n#include \"res://living.gdshaderinc\"\nglobal uniform sampler2D fog_map : filter_linear, repeat_disable;\nglobal uniform float fog_on;\nglobal uniform vec2 fog_size;");
         return new Shader { Code = code };
     }
 
