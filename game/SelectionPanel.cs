@@ -72,7 +72,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int[] same = [.. Battle.Selected.Where(i => now.Type[i] == type.Index).Order()];
         if (same.Length == 0) return;
         bool alone = same.Length == Battle.Selected.Count;
-        PaintPicture(card, type, same.Length, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
+        PaintPicture(card, type, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
         bool works = type.IsBuilding && Battle.Base != null;
         float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
@@ -85,7 +85,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     /// <param name="named">The name stands beside the picture already.</param>
     /// <param name="unit">The only one: a mission can call him something else.</param>
-    private void PaintPicture(Rect2 card, UnitType type, int count, bool named, int unit)
+    private void PaintPicture(Rect2 card, UnitType type, bool named, int unit)
     {
         var frame = new Rect2(card.Position.X + Pad, card.Position.Y + Pad, PictureWide, High - Pad * 2);
         Photo(this, type, frame, Colors.White, 0.5f);
@@ -94,9 +94,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var strip = new Rect2(frame.Position.X, frame.End.Y - 30, frame.Size.X, 30);
             DrawRect(strip, new Color(Dark, 0.84f));
             string name = unit >= 0 ? Big(type, unit) : Big(type);
-            float left = strip.Size.X - 17 - (count > 1 ? Wide($"x{count}", Kit.Text, Title) + 7 : 0), wide = Wide(name, Kit.Text, Title); // a large army has a long number
-            Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? 13 : 10, (int)(Kit.Text * left / wide)) : Kit.Text, Ink, font: Title);
-            if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", Kit.Text, Quiet, HorizontalAlignment.Right, Title);
+            float left = strip.Size.X - 17, wide = Wide(name, Kit.Text, Title);
+            Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? Kit.Small : 10, (int)(Kit.Text * left / wide)) : Kit.Text, Ink, font: Title);
         }
         DrawRect(frame, Hovers(frame) ? Ink : Kit.Corner, false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
@@ -107,7 +106,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintTitle(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
         if (Battle.Selected.Count > 1 && !(type.IsBuilding && same.Length == Battle.Selected.Count)) return; // the tiles say it
-        string title = Big(type, same[0]) + (same.Length > 1 ? $"  x{same.Length}" : "");
+        string title = Big(type, same[0]) + (same.Length > 1 ? $"  ×{same.Length}" : "");
         if (type.IsBuilding) { Plain(this, box.Position + new Vector2(0, 21), title, Kit.Title, Ink, font: Title); return; }
         // What most of them are doing.
         (Does does, string text, bool tide) = same.Select(i => (DoesNow(now, i), Doing(now, i), now.WaitsForTide[i])).GroupBy(d => d).MaxBy(g => g.Count())!.Key;
@@ -202,12 +201,12 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             if (leads || hot) Part(this, tile, leads ? Kit.Lit : Kit.Steel.Lightened(0.1f), leads ? Sea : null, 1.6f);
             var photo = new Rect2(tile.Position + new Vector2(3, 3), broad ? 66 : wide - 6, high - 6 - (hurt || broad ? foot - 3 : 0));
             Photo(this, type, photo, Colors.White, 0.42f, 1.15f);
-            if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 30), $"x{units.Length}", Kit.Title, Ink, font: Title);
-            else { var badge = new Rect2(photo.End.X - Wide($"{units.Length}", Kit.Small, Strong) - 10, photo.End.Y - 22, Wide($"{units.Length}", Kit.Small, Strong) + 10, 22); DrawRect(badge, Kit.Steel); Plain(this, new Vector2(badge.GetCenter().X, badge.End.Y - 4), $"{units.Length}", Kit.Small, Ink, HorizontalAlignment.Center, Strong); }
+            if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 30), $"×{units.Length}", Kit.Title, Ink, font: Title);
+            else if (units.Length > 1) Count(this, photo.Position, units.Length);
             // The ones that the place under the mouse would cost.
             if (drowns)
             {
-                Vector2 sign = photo.Position + new Vector2(12, 12);
+                Vector2 sign = photo.End - new Vector2(12, 12);
                 DrawCircle(sign, 11, Bad, true, -1, true);
                 Icon(this, type.Mover == Mover.Ship ? "anchor" : "drowns", sign, 16, Dark);
             }
@@ -400,14 +399,14 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             if (side < 80)
             {
                 Relief(this, icon, new Vector2(key.GetCenter().X, y + 24), 32, ink);
-                if (ShowsKeys) KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, KeyInk(key), HorizontalAlignment.Center, Kit.Mark);
+                if (ShowsKeys) KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, KeyInk(key), HorizontalAlignment.Center, Kit.Small);
             }
             else
             {
                 Relief(this, icon, new Vector2(key.GetCenter().X, y + 20), 34, ink);
                 string name = Keys.Of(act).Name;
                 Plain(this, new Vector2(key.GetCenter().X, y + 54), name, Menu.Letters(name, Kit.Small, side - 4, Strong, true), Ink, HorizontalAlignment.Center, Strong);
-                if (does == null && ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, y + 14), side / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Mark);
+                if (does == null && ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, y + 14), side / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
             }
             Button(key, press => Battle.Do(does ?? act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Everybody out"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = Seen(key);
@@ -432,7 +431,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             Bar(this, new Rect2(key.Position.X + 6, key.End.Y - 3, key.Size.X - 12, 3), 1 - soonest / (float)Math.Max(1, type.Ability.Rest), Quiet);
         }
         else if (!on && ready < same.Length) Plain(this, key.Position + new Vector2(6, 17), $"{ready}/{same.Length}", Kit.Small, Quiet, font: Title); // no text
-        if (ShowsKeys) KeyName(this, Act.Ability, key, new Vector2(key.End.X - 4, key.Position.Y + 14), key.Size.X / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Mark);
+        if (ShowsKeys) KeyName(this, Act.Ability, key, new Vector2(key.End.X - 4, key.Position.Y + 14), key.Size.X / 2 - 18, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
         Tip tip = folds ? new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability)
             : new Tip(on ? EndOf(type) : type.Ability.Name, $"{T(type.Ability.Text)}.\n{T("Right-click")}: {T("Automatic")} ({(same.All(Battle.AutoOf) ? T("On") : T("Off"))})", Act.Ability); // no text
         Button(key, click => { if (click.ButtonIndex == MouseButton.Right && !folds) Battle.Do(Act.OwnAbility); else Battle.Do(Act.Ability, click.ShiftPressed); }, tip);
@@ -469,7 +468,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
     private void PaintBuilding(Snapshot now, BaseView own, Rect2 box, UnitType type, int[] same)
     {
         int first = same[0];
-        float health = same.Average(i => now.Health[i]), y = box.Position.Y + 2, after = box.Position.X + Wide(Big(type, first) + (same.Length > 1 ? $"  x{same.Length}" : ""), Kit.Title, Title) + 16;
+        float health = same.Average(i => now.Health[i]), y = box.Position.Y + 2, after = box.Position.X + Wide(Big(type, first) + (same.Length > 1 ? $"  ×{same.Length}" : ""), Kit.Title, Title) + 16;
         // A long name leaves less room: then the bar is shorter, and at last only the number stands there.
         string points = $"{Math.Ceiling(health * type.Health)} / {type.Health}";
         float bar = Math.Min(90, box.End.X - after - 10 - Wide(points, Kit.Small, Strong));
@@ -542,12 +541,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         JobState.Ready => T("Ready. Click to find a place."), JobState.NoMoney => T("Waits for money."), JobState.MapFull => T("Unit limit reached."), JobState.NoPad => T("No room for more aircraft."), JobState.WaitsForEbb => T("Waits for low water."), JobState.NeedsBuilding => T($"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}."), _ => T($"Ready in {Minutes(job.TicksLeft)}. A right-click cancels."),
     };
 
+    /// <summary>The strip with keys at the bottom, while it is there.</summary>
+    public Rect2? Strip { get; private set; }
+
     /// <summary>
     /// A strip with keys at the bottom. While an order waits for a place it says what the mouse does then. Together with the
     /// hints for the first match it shows the first keys to know, and it goes with them.
     /// </summary>
     private void PaintHelp(Snapshot now)
     {
+        Strip = null;
         string esc = Game.Pad.Or(PadKey.Order, T("Right-click")), click = Game.Pad.Or(PadKey.Choose, T("Left-click")), drag = Game.Pad.Or(PadKey.Choose, T("Drag")), behind = Game.Pad.InUse ? Game.Pad.Sign(PadKey.Orders) + Game.Pad.Sign(PadKey.Order) : T("Shift"), leave = Game.Pad.Or(PadKey.Back, T("Esc")), cancel = T("cancel"), title = "";
         IReadOnlyList<(string Text, Color Colour)> about = Battle.Aiming >= 0 ? Hud.Part<PowerPanel>().About : [];
         (string Key, string Text)[] keys;
@@ -578,6 +581,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float y = Battle.Selected.Count > 0 ? Card.Position.Y - Math.Max(GroupBar.High, Above) - 64 : Size.Y - 58;
         y -= more;
         var box = new Rect2(Mathf.Clamp(Size.X / 2 - wide / 2, 16, Math.Max(16, right - wide)), y, wide, 46 + more);
+        Strip = box;
         Box(this, box);
         Area(box);
         float x = box.GetCenter().X - told / 2 + 17;

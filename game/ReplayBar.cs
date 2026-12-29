@@ -66,7 +66,7 @@ public sealed partial class ReplayBar(Hud hud, Showing show) : HudPart(hud)
         PauseBox = Push(ref x, Battle.Frozen ? "play" : "pause", new Tip(Battle.AtEnd ? T("From the start") : Battle.Frozen ? T("Go on") : T("Pause", "match"), "", Act.Freeze), () => Battle.Do(Act.Freeze), Battle.Frozen);
         x += 12;
         Push(ref x, "minus", new Tip(Keys.Of(Act.Slower).Name, "", Act.Slower), () => Battle.Do(Act.Slower), works: Battle.SpeedStep > 0);
-        Plain(this, new Vector2(x + 26, y + 26), $"{Battle.Speed:0.##}x", Kit.Text, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(x + 26, y + 26), $"×{Battle.Speed:0.##}", Kit.Text, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
         x += 56;
         Push(ref x, "plus", new Tip(Keys.Of(Act.Faster).Name, "", Act.Faster), () => Battle.Do(Act.Faster), works: Battle.SpeedStep < Battle.Speeds.Length - 1);
 

@@ -38,6 +38,7 @@ public partial class SelfTest
             Settings.SetLanguage(tongue);
             Language.Watches = true;
             Texts.Missing.Clear(); Language.Around.Clear(); Language.Cut.Clear();
+            Video.Set(Setting.Hdr, 1, save: false); // the line with its longest text: "Not on this screen"
             foreach (int size in (int[])[2, 4])
             {
                 Video.Set(Setting.InterfaceSize, size);
@@ -54,6 +55,7 @@ public partial class SelfTest
                     Shoot($"{tongue.Id}-{page}{(size == 4 ? "-large" : "")}");
                 }
             }
+            Video.Set(Setting.Hdr, 0, save: false);
             Video.Set(Setting.InterfaceSize, 2);
             await CheckLanguageInBattle(tongue);
             await CheckLanguageOfHarbourAndBoons(tongue);

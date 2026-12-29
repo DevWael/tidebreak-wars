@@ -110,7 +110,7 @@ public static class Look
     }
 
     /// <summary>The short name of a key on a button, never wider than its room there.</summary>
-    public static void KeyName(CanvasItem on, Act act, Rect2 button, Vector2 place, float room, Color colour, HorizontalAlignment align, int size = 16)
+    public static void KeyName(CanvasItem on, Act act, Rect2 button, Vector2 place, float room, Color colour, HorizontalAlignment align, int size = Kit.Small)
     {
         (string text, size) = Fit(room, size, Keys.Short(act));
         Vector2 from = Aligned(place, text, size, align, Strong);
@@ -121,7 +121,7 @@ public static class Look
     private const float CapSide = 14;
 
     /// <summary>How wide a key of the keyboard is with its letters.</summary>
-    public static float CapWide(string key, int size = 16, float most = float.MaxValue)
+    public static float CapWide(string key, int size = Kit.Small, float most = float.MaxValue)
     {
         (key, int letters) = Fit(most - CapSide, size, key);
         return Math.Max(size + 10, Wide(key, letters, Strong) + CapSide);
@@ -130,7 +130,7 @@ public static class Look
     /// <summary>A key of the keyboard with its letters. Says how wide it is.</summary>
     /// <param name="most">It never gets wider than this.</param>
     /// <param name="strength">Less than 1 for one that can wait.</param>
-    public static float Cap(CanvasItem on, Vector2 place, string key, int size = 16, float most = float.MaxValue, float strength = 1)
+    public static float Cap(CanvasItem on, Vector2 place, string key, int size = Kit.Small, float most = float.MaxValue, float strength = 1)
     {
         var cap = new Rect2(place, CapWide(key, size, most), size + 9);
         (key, int letters) = Fit(most - CapSide, size, key);
@@ -336,6 +336,15 @@ public static class Look
         string file = $"res://assets/portraits/{name}.webp";
         if (wide && !ResourceLoader.Exists(file)) return Portrait(type);
         return _portraits[name] = ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
+    }
+
+    /// <summary>How many: the same small tag at the upper left of every picture.</summary>
+    public static void Count(CanvasItem on, Vector2 corner, int count)
+    {
+        string many = $"×{count}"; // no text
+        var tag = new Rect2(corner, Wide(many, Kit.Small, Title) + 10, 22);
+        on.DrawRect(tag, Kit.Steel);
+        Plain(on, new Vector2(tag.GetCenter().X, tag.End.Y - 5), many, Kit.Small, Ink, HorizontalAlignment.Center, Title);
     }
 
     /// <summary>A small filled part with round corners.</summary>

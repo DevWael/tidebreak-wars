@@ -57,14 +57,12 @@ public abstract partial class SidesScreen
                 _keys.Add(key);
                 AddChild(key);
             }
-            // The places that this match uses are bright: those that somebody has, and all others when chance needs every one of them.
-            bool all = places - Enumerable.Range(0, places).Count(n => page.HolderOf(n) != null) <= page.Unplaced;
             for (int n = 0; n < places; n++)
             {
                 Holder? has = page.HolderOf(n);
                 bool mine = has is { Mine: true };
                 _keys[n].Disabled = has is { Fixed: true };
-                DressPlace(_keys[n], Reach, has is { } one ? ShadeOf(one.Colour) : null, mine ? Colors.White : page.Many && has is { } other ? other.Friend ? Kit.Ally : Look.Danger : Kit.Ground, mine || page.Many ? 4 : 2, all);
+                DressPlace(_keys[n], Reach, has is { } one ? ShadeOf(one.Colour) : null, mine ? Colors.White : page.Many && has is { } other ? other.Friend ? Kit.Ally : Look.Danger : Kit.Ground, mine || page.Many ? 4 : 2);
             }
             Arrange();
         }
@@ -90,7 +88,7 @@ public abstract partial class SidesScreen
             {
                 // The island has a place too: the rock far out on which it sleeps.
                 int[] seats = page.Frame.Isle ? MatchSetup.IsleSeats(1) : [0, 1];
-                for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[seats[side]].Land), side == 0 ? "home" : "attack", side == 0 ? ShadeOf(page.OwnColour) : Look.TeamColour[1], 1);
+                for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[seats[side]].Land), side == 0 ? "home" : "attack", side == 0 ? ShadeOf(page.OwnColour) : page.EnemyColour is { } c ? Sides.Shade(c) : Look.TeamColour[1], Reach / 14);
                 return;
             }
             int? own = page.OwnStart;
