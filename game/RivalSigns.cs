@@ -107,7 +107,7 @@ public sealed partial class SpeechBubble : Control
     /// <param name="foot">How much of the picture below stays free.</param>
     public void Below(Nation nation, Vector2 picture, float part, float foot, bool on)
     {
-        if (!Follow(on, part, 26, picture.X - 18 * part, picture.X * 0.72f)) return;
+        if (!Follow(on, part, Kit.Title, picture.X - 18 * part, picture.X * 0.72f)) return;
         Position = new Vector2((picture.X - Size.X) / 2, picture.Y - foot - Size.Y);
         _tail = new Vector2((FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * picture.X - Position.X, -20 * part);
         PivotOffset = new Vector2(_tail.X, 0);

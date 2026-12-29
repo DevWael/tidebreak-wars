@@ -58,7 +58,7 @@ public sealed partial class HomeScreen : Control
         SaveEntry? newest = saves.FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
         // With large letters and a match that waits there is no room to spare.
         int line = tight && newest != null ? 58 : 66, first = tight && newest != null ? 80 : 88;
-        if (tight && newest != null) left.AddThemeConstantOverride("separation", 7); // no text
+        if (tight && newest != null) left.AddThemeConstantOverride("separation", 8); // no text
         if (newest is { Head: { } head })
         {
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");

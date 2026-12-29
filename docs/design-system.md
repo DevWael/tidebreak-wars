@@ -45,15 +45,17 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same twelve pictures and know no earlier score.
 
-| Measure | Weight | Start | |
+| Measure | Weight | Start | Round 1 |
 | --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | |
-| One look for one thing | 16 | 64, 66 | |
-| Calm | 14 | 58, 58 | |
-| Understood without help | 14 | 62, 64 | |
-| Alignment and rhythm | 10 | 66, 68 | |
-| Readable | 10 | 64, 66 | |
-| Beauty and character | 10 | 76, 76 | |
-| States | 4 | 70, 70 | |
-| Right to left, largest letters | 6 | 74, 72 | |
-| **Mean** | 100 | **66.4, 67.3** | |
+| Hierarchy | 16 | 72, 72 | 76, 74 |
+| One look for one thing | 16 | 64, 66 | 72, 70 |
+| Calm | 14 | 58, 58 | 68, 64 |
+| Understood without help | 14 | 62, 64 | 70, 66 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 |
+| Readable | 10 | 64, 66 | 72, 70 |
+| Beauty and character | 10 | 76, 76 | 77, 78 |
+| States | 4 | 70, 70 | 74, 72 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** |
+
+**Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
