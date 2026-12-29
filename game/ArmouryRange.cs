@@ -167,6 +167,7 @@ public sealed partial class ArmouryView
         Battle.SkipTo(World.Tick);
         Clear();
         (_type, _foe, _part, Eye.Pace) = (null, null, Part.None, 1);
+        GiveSeaBack();
         Battle.ReadForShow();
         Battle.ShowRings(false);
         if (_ways != null) _ways.Visible = false;

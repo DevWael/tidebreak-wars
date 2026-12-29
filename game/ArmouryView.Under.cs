@@ -12,6 +12,7 @@ public sealed partial class ArmouryView
     private double _partSince;
     private Vector3 _hit;
     private bool _fires;
+    private bool _wasLow;                                   // the player had low water before the camera went down
     private int _start;
     private readonly HashSet<string> _shown = [];           // whose attack has been seen in this visit
     private (Vector3 At, float Yaw, float Pitch, float Far) _air; // where the camera was before it went down
@@ -23,11 +24,15 @@ public sealed partial class ArmouryView
     /// <summary>There is something to see from below: a ship is tried, or fought against.</summary>
     public bool CanGoBelow => _type is { } type && (type.Mover == Mover.Ship || _foe?.Type.Mover == Mover.Ship);
 
+    /// <summary>For tests: whether the attack of this one counts as seen.</summary>
+    internal void Seen(string type, bool seen) { if (seen) _shown.Add(type); else _shown.Remove(type); }
+
     /// <summary>For everybody who tries a submarine for the first time.</summary>
     private void BeginBelow()
     {
         _part = Part.None;
         Eye.Pace = 1;
+        GiveSeaBack();
         if (_type is not { Dives: > 0 } type || !_shown.Add(type.Id)) return;
         GoBelow(true);
     }
@@ -50,6 +55,7 @@ public sealed partial class ArmouryView
     {
         if (film) Fires(false);
         _air = (WantedAt, WantedYaw, WantedPitch, WantedFar);
+        _wasLow = !High;
         SetSea(true); // low water leaves no room for a camera
         (_part, _partSince, _fires) = (film ? Part.Down : Part.Free, Eye.Clock, !film);
         if (!film) LookBelow();
@@ -68,6 +74,14 @@ public sealed partial class ArmouryView
     {
         (_part, Eye.Pace) = (Part.None, 1);
         (WantedAt, WantedYaw, WantedPitch, WantedFar) = _air;
+        GiveSeaBack();
+    }
+
+    /// <summary>The sea was only high for the camera: whoever is tried next finds it as the player left it.</summary>
+    private void GiveSeaBack()
+    {
+        if (_wasLow) SetSea(false);
+        _wasLow = false;
     }
 
     /// <summary>Everybody who swims there, from a little below and from the side.</summary>
