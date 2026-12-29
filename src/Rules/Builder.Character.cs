@@ -253,7 +253,7 @@ public sealed partial class Builder
     {
         SeaClock clock = Map.Clock;
         if (!_character.Tides || !clock.Still && (clock.Phase(tick) != TidePhase.Ebb || clock.TicksToNextPhase(tick) < 50 * Second)) return [];
-        return _mine.Where(i => _role[i] == Post.Army && !Rests(i) && _world.Kind[i] is Mover.Land or Mover.Foot && _world.TypeOf(i) is { Armour: not Armour.Heavy, Damage: > 0, Speed: >= Quick, Role: not Role.Flak } && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70);
+        return _mine.Where(i => _role[i] == Post.Army && _world.Kind[i] is Mover.Land or Mover.Foot && _world.TypeOf(i) is { Armour: not Armour.Heavy, Damage: > 0, Speed: >= Quick, Role: not Role.Flak } && _world.Aim[i] < 0 && _world.Health[i] > _world.TypeOf(i).Health * 70);
     }
 
     private bool IsPrey(int cell) => Enemies().Exists(e => e.Cell == cell && IsPreyType(_world.TypeOf(e.Unit)));

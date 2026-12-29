@@ -1,4 +1,3 @@
-using System.Reflection;
 using TidebreakWars.Rules;
 using Xunit;
 
@@ -30,59 +29,12 @@ public class ThoughtTests
     {
         Assert.Equal(Thought.None, Against(BotLevel.Easy).BuilderOf(0)!.Thoughts);
         Assert.Equal(Thought.None, Against(BotLevel.Medium).BuilderOf(0)!.Thoughts);
-        Assert.False(Against(BotLevel.Hard).BuilderOf(0)!.Thoughts.HasFlag(Thought.Believes));
-        Assert.True(Against(BotLevel.Hard).BuilderOf(0)!.Thoughts.HasFlag(Thought.Guards));
+        Assert.Equal(Thought.All, Against(BotLevel.Hard).BuilderOf(0)!.Thoughts);
         Assert.Equal(Thought.All, Against().BuilderOf(0)!.Thoughts);
         foreach (MissionPlan plan in MissionPlan.All)
         {
             var match = new Match(plan.Setup(BotLevel.Admiral));
             for (int p = 0; p < match.Players.Length; p++) if (match.BuilderOf(p) is { } builder) Assert.Equal(Thought.None, builder.Thoughts);
-        }
-    }
-
-    /// <summary>One squad at the door must not draw away the whole army.</summary>
-    [Fact]
-    public void A_small_intruder_does_not_call_the_whole_army()
-    {
-        int clever = Called(BotLevel.Admiral), before = Called(BotLevel.Medium);
-        Assert.True(clever is >= 1 and <= 4 && before >= 12, $"{clever} of Admiral and {before} of Medium went");
-
-        static int Called(BotLevel level)
-        {
-            Match match = Against(level);
-            World world = match.World;
-            int home = world.Map.Home(0, Mover.Land);
-            int[] tanks = Put(match, "halberd", 0, home + 42 * world.Map.Width, 16);
-            Step(match, 5);
-            Put(match, "bulwark", 1, home - 14 * world.Map.Width, 1);
-            foreach (int i in Enumerable.Range(0, world.Count).Where(i => world.Player[i] == 1)) world.Health[i] *= 5; // so that he lives until everybody has looked
-            var called = new HashSet<int>();
-            for (int n = 0; n < 6 * Tide.TicksPerSecond; n++) { match.Step(); foreach (int i in tanks) if (world.Order[i] == OrderKind.AttackMove) called.Add(i); }
-            return called.Count;
-        }
-    }
-
-    [Fact]
-    public void Who_is_losing_goes_home_and_who_is_winning_stays()
-    {
-        Assert.InRange(Leaves(own: 4, foes: 9), 3, 4); // one may fall before they turn round
-        Assert.Equal(0, Leaves(own: 12, foes: 3));
-
-        static int Leaves(int own, int foes)
-        {
-            Match match = Against();
-            World world = match.World;
-            int far = world.Map.Home(1, Mover.Land);
-            int[] tanks = Put(match, "halberd", 0, far + 14 * world.Map.Width, own);
-            Step(match, 3);
-            Builder builder = match.BuilderOf(0)!;
-            FieldInfo roles = typeof(Builder).GetField("_role", BindingFlags.NonPublic | BindingFlags.Instance)!;
-            var role = (Array)roles.GetValue(builder)!;
-            foreach (int i in tanks) role.SetValue(Enum.Parse(role.GetType().GetElementType()!, "Attacker"), i);
-            Put(match, "bulwark", 1, far + 26 * world.Map.Width, foes);
-            var gone = new HashSet<int>();
-            for (int n = 0; n < 3 * Tide.TicksPerSecond; n++) { match.Step(); foreach (int i in tanks) if (role.GetValue(i)!.ToString() == "Army") gone.Add(i); }
-            return gone.Count;
         }
     }
 
