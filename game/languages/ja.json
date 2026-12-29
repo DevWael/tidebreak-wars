@@ -1743,11 +1743,6 @@
   "there in {0}, the ice breaks {1} later": "到着まで{0}、その{1}後に氷が割れる",
   "there in {0}, dries out {1} later": "到着まで{0}、その{1}後に水が引く",
   "there in {0}, floods {1} later": "到着まで{0}、その{1}後に水没",
-  "UNFOLD": "展開",
-  "Becomes a {0}.": "{0}になります。",
-  "Takes {0} seconds": {
-   "other": "所要{0}秒"
-  },
   "Unfold": "展開",
   "Click a place. It drives there and becomes a base.": "場所をクリック。そこへ走って基地になります。",
   "STAY HERE": "このまま",
@@ -1856,7 +1851,6 @@
   "Fighting": "交戦中",
   "Lies in wait": "待ち伏せ中",
   "Too shallow to hide": "浅くて隠れられない",
-  "Ready": "使用可能",
   "Click: only these. Right-click: remove these.": "クリック：これだけ選択。右クリック：除外。",
   "Damage": "威力",
   "{0} a second": "毎秒{0}",
@@ -1901,7 +1895,6 @@
   "within {0} m": "{0}m以内",
   "Wait": "待つ",
   "Chase": "追撃",
-  "{0} of {1} ready": "使用可能：{0}/{1}",
   "Let go": "切り離し",
   "Automatic": "自動",
   "Automatic ability": "能力の自動使用",

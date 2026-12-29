@@ -1743,11 +1743,6 @@
   "there in {0}, the ice breaks {1} later": "도착까지 {0}, {1} 뒤 얼음이 깨짐",
   "there in {0}, dries out {1} later": "도착까지 {0}, {1} 뒤 물이 빠짐",
   "there in {0}, floods {1} later": "도착까지 {0}, {1} 뒤 물에 잠김",
-  "UNFOLD": "전개",
-  "Becomes a {0}.": "전개 후: {0}.",
-  "Takes {0} seconds": {
-   "other": "{0}초 걸림"
-  },
   "Unfold": "전개",
   "Click a place. It drives there and becomes a base.": "장소를 클릭하십시오. 그곳으로 가서 기지가 됩니다.",
   "STAY HERE": "그대로 두기",
@@ -1856,7 +1851,6 @@
   "Fighting": "교전 중",
   "Lies in wait": "잠복 중",
   "Too shallow to hide": "얕아서 못 숨음",
-  "Ready": "준비됨",
   "Click: only these. Right-click: remove these.": "클릭: 이것만. 오른쪽 클릭: 제외.",
   "Damage": "공격력",
   "{0} a second": "초당 {0}",
@@ -1901,7 +1895,6 @@
   "within {0} m": "{0}m 이내",
   "Wait": "대기",
   "Chase": "추격",
-  "{0} of {1} ready": "{1} 중 {0} 준비됨",
   "Let go": "내려놓기",
   "Automatic": "자동",
   "Automatic ability": "능력 자동 사용",
