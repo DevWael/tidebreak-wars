@@ -15,6 +15,8 @@ public sealed class Saga
     public required Chart.Fight[] Fights { get; init; }
     public required Chart.Push[] Pushes { get; init; }
     public required Chart.Blow[] Blows { get; init; }
+    /// <summary>What was drawn on the side of whoever looks: "we wanted this, and this came".</summary>
+    public required Chart.Drawn[] Plans { get; init; }
     public required (int Tick, int Vent, int Side)[] Vents { get; init; }
     /// <summary>Where the vents are, in a match about nothing else.</summary>
     public required Vent[] Places { get; init; }
@@ -43,7 +45,7 @@ public sealed class Saga
         return new Saga
         {
             Sea = map.Clock, Chart = chart, Ticks = chart.Ticks, Winner = winner, Strength = strength, Houses = chart.Houses, Losses = losses, Fights = fights,
-            Pushes = chart.Pushes(fights), Blows = blows, Vents = chart.Vents, Places = points.Length > 0 ? places : [], Turned = turned, Clock = new StoryClock(chart.Ticks, losses, turned),
+            Pushes = chart.Pushes(fights), Blows = blows, Plans = [.. chart.Plans.Where(p => p.Side == own)], Vents = chart.Vents, Places = points.Length > 0 ? places : [], Turned = turned, Clock = new StoryClock(chart.Ticks, losses, turned),
             Signs = Few(story, turned, chart, own), Lessons = Lesson.Of(chart, story, strength, losses, sides, own),
         };
     }

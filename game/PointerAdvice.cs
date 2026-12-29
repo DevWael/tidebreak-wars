@@ -33,7 +33,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     {
         (OrderKind kind, int cell, bool later) = Battle.Intent();
         Cursors.Shape shape = Cursors.Shape.Arrow;
-        if (Battle.Paused || Battle.PointerOnScreen || Battle.DragBox != null) { }
+        if (!Battle.Paused && Battle.Draws && (!Battle.PointerOnScreen || Hud.Part<Minimap>().PlaceAt(Hud.Mouse) != null)) shape = Cursors.Shape.Chalk;
+        else if (Battle.Paused || Battle.PointerOnScreen || Battle.DragBox != null) { }
         else if (Battle.Turning) shape = Cursors.Shape.Turn;
         else if (Battle.Asking != Battle.Nobody) shape = Battle.HoverUnit >= 0 && Battle.IsEnemy(Battle.HoverUnit) ? Cursors.Shape.Attack : Cursors.Shape.Place;
         else if (Battle.Tool != Tool.None) shape = Battle.Tool switch { Tool.Sell => Cursors.Shape.Sell, Tool.Repair => Cursors.Shape.Repair, _ => Battle.WallProblem == Site.Fine ? Cursors.Shape.Wall : Cursors.Shape.Blocked };
@@ -59,6 +60,7 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
     private void DrawAdvice(Snapshot now)
     {
         Said = "";
+        if (Battle.Draws) return;
         (OrderKind kind, int cell, bool later) = Battle.Intent();
         if (cell < 0 || kind == OrderKind.ForceFire && Battle.HoverWall >= 0) return;
         Vector2 at = GetViewport().GetMousePosition() + new Vector2(26, 34);
