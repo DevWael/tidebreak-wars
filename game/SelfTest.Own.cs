@@ -114,7 +114,7 @@ public partial class SelfTest
         await PadShoot("own-land");
         await Tap(Key.Space);
         await Frames(40);
-        Check("the sea comes at a touch", Paper().Flooded && Says("Your own coast"));
+        Check("the sea comes at a touch", Paper().Flooded && Says("Own coast".Caps()));
         await PadShoot("own-flood");
         await Tap(Key.Space);
 
@@ -328,7 +328,7 @@ public partial class SelfTest
         Language.Use(Language.Find("ar")!);
         main.ShowOwn(OwnCoast.TitleOf(OwnSample.Ten));
         await Real();
-        Check("the page fits in Arabic", Fits() && Inside() && Says("ساحلك الخاص"));
+        Check("the page fits in Arabic", Fits() && Inside() && Says("ساحلك"));
         Peg second = Paper().Starts[1];
         (from, to) = ((second.X * Peg.Step, second.Y * Peg.Step), (second.X * Peg.Step - 100, second.Y * Peg.Step));
         await Pull(MouseButton.Left, from, to);
@@ -376,7 +376,7 @@ public partial class SelfTest
 
         await Hit("PlayHere");
         await Frames(3);
-        Check("PLAY goes to the set-up with this coast, and nothing is there twice", Find<SetupScreen>(main).Any() && MatchChoice.Map == mine.Title && OwnShelf.All.Count == 1);
+        Check("DONE goes to the set-up with this coast, and nothing is there twice", Find<SetupScreen>(main).Any() && MatchChoice.Map == mine.Title && OwnShelf.All.Count == 1);
         MatchChoice.SetLevel(BotLevel.Easy);
         await Press("START");
         await Done(() => Running() is { Paused: false } && !main.HasScreen);

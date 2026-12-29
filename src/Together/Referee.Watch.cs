@@ -105,7 +105,7 @@ internal sealed partial class Referee
     }
 
     /// <summary>The army is led by a computer, and nobody will come back for it.</summary>
-    private bool IsFree(int player) => Setup is { Mission: null } setup && Table.Running == null && player < setup.Players.Length && !(setup.Survival && player == setup.Players.Length - 1)
+    private bool IsFree(int player) => Setup is { Mission: null } setup && Table.Running == null && player < setup.Players.Length && !(setup.AgainstOne && player == setup.Players.Length - 1)
         && (_members.Find(m => m.Player == player) is { } member ? member.Presence == Presence.Led && (member.Left || member.Pipe == null) : setup.Players[player].Computer != null);
 
     private void HearAnswer(Member member, int player, bool yes)

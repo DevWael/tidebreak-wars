@@ -12,7 +12,7 @@ namespace TidebreakWars.Game;
 public static class Budget
 {
     /// <summary>How often one point may look into a picture at most, with every branch taken. What is not named here may do it 12 times.</summary>
-    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
+    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
     /// <summary>Triangles of the ground of a whole map, and of all plants, rocks and houses in the fullest view from the normal height.</summary>
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
     /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>
@@ -20,9 +20,14 @@ public static class Budget
     /// <summary>The same for people, animals, boats and carts: there are many of them.</summary>
     public const int LifeNear = 1_800, LifeFar = 420;
 
+    /// <summary>The parts of the game that .NET was told not to make quick. Players and whoever starts the game from the repository should have none.</summary>
+    public static string[] SlowCode() => [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Tidebreak") && a.IsDefined(typeof(System.Diagnostics.DebuggableAttribute), false)
+        && a.GetCustomAttributes(typeof(System.Diagnostics.DebuggableAttribute), false).Cast<System.Diagnostics.DebuggableAttribute>().Any(d => d.IsJITOptimizerDisabled)).Select(a => a.GetName().Name!)]; // no text
+
     public static List<string> Check()
     {
         var wrong = new List<string>();
+        foreach (string slow in SlowCode()) wrong.Add($"{slow} is built as for a debugger and several times slower: see src/Directory.Build.props");
         foreach (string file in DirAccess.GetFilesAt("res://").Where(f => f.EndsWith(".gdshader")).Order())
         {
             string name = file[..^9], code = Whole(Godot.FileAccess.GetFileAsString("res://" + file));

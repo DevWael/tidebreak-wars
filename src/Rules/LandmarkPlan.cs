@@ -33,7 +33,10 @@ internal sealed class LandmarkPlan
         (_map, _types, _starts) = (map, types, [.. starts.Distinct().Order()]);
         _dice = new Random64((seed + 1303) * 0x9E3779B97F4A7C15UL + 77);
         for (int n = 0; n < 8; n++) _dice.Next(2);
-        _time = [.. _starts.Select(start => map.Once(("the walk of soldiers", start), () => Walk(start)))];
+        // From all of them at the same time: each looks only at the land. What a step costs is worked out once for all.
+        _time = new int[_starts.Length][];
+        var steps = new Lazy<byte[]>(StepTimes);
+        Parallel.For(0, _starts.Length, n => _time[n] = map.Once(("the walk of soldiers", _starts[n]), () => Walk(_starts[n], steps.Value)));
     }
 
     private Landmark[] Lay()
@@ -46,9 +49,23 @@ internal sealed class LandmarkPlan
 
     // ---- How far it is ----
 
-    /// <summary>How long a squad walks at Ebb from a start place to every cell. It wades and swims where it has to.</summary>
-    private int[] Walk(int start)
+    /// <summary>The ticks of a step on to each cell at Ebb: straight, and in the next place across.</summary>
+    private byte[] StepTimes()
     {
+        var steps = new byte[2 * _map.Cells];
+        for (int cell = 0; cell < _map.Cells; cell++)
+        {
+            int speed = Math.Max(1, PathFinder.SpeedOn(_map, Tread.Foot, Soldier, cell, 0));
+            (steps[2 * cell], steps[2 * cell + 1]) = ((byte)Math.Clamp(2000 / speed, 1, 255), (byte)Math.Clamp(2828 / speed, 1, 255));
+        }
+        return steps;
+    }
+
+    /// <summary>How long a squad walks at Ebb from a start place to every cell. It wades and swims where it has to.</summary>
+    private int[] Walk(int start, byte[] steps)
+    {
+        ReadOnlySpan<int> ways = [-_map.Width - 1, -_map.Width, -_map.Width + 1, -1, 1, _map.Width - 1, _map.Width, _map.Width + 1];
+        const int across = 0b10100101; // of the eight neighbours those over a corner
         const int buckets = 256;
         var time = new int[_map.Cells];
         Array.Fill(time, Never);
@@ -66,13 +83,11 @@ internal sealed class LandmarkPlan
                 int cell = here[n];
                 waiting--;
                 if (time[cell] != now) continue;
-                int steps = _map.StepsFrom(Mover.Foot, cell);
-                for (int bit = 0; bit < 8; bit++)
+                for (uint open = (uint)_map.StepsFrom(Mover.Foot, cell); open != 0; open &= open - 1)
                 {
-                    if ((steps >> bit & 1) == 0) continue;
-                    int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * _map.Width + turn % 3 - 1;
+                    int bit = System.Numerics.BitOperations.TrailingZeroCount(open), next = cell + ways[bit];
                     if (time[next] <= now) continue; // half of them are nearer already, and need no asking
-                    int arrive = now + Math.Clamp((turn % 2 == 0 ? 2828 : 2000) / Math.Max(1, PathFinder.SpeedOn(_map, Tread.Foot, Soldier, next, 0)), 1, buckets - 1);
+                    int arrive = now + steps[2 * next + (across >> bit & 1)];
                     if (arrive >= time[next]) continue;
                     time[next] = arrive;
                     queue[arrive % buckets].Add(next);

@@ -57,7 +57,7 @@ public sealed class Sense(int side, bool open = false)
         return turns ? Read(match, world, view) : null;
     }
 
-    private static bool Matters(EventKind kind) => kind is EventKind.Shot or EventKind.Miss or EventKind.Destroyed or EventKind.WaveCame or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown;
+    private static bool Matters(EventKind kind) => kind is EventKind.Shot or EventKind.Miss or EventKind.Destroyed or EventKind.WaveCame or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown or EventKind.IsleTurns;
 
     private void Note(World world, in Event happened)
     {
@@ -78,7 +78,8 @@ public sealed class Sense(int side, bool open = false)
                 if (type.Role == Role.Command && world.Team[happened.Unit] != side) _fallen.Add(world.Player[happened.Unit]);
                 break;
             case EventKind.WaveCame: _wave = world.Tick; break;
-            case EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown: _giant = world.Tick; break;
+            case EventKind.IsleTurns when happened.Unit >= 0 && (IsleState)happened.Unit is IsleState.Walks or IsleState.Kneels: break; // it does both every tide
+            case EventKind.IsleTurns or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown: _giant = world.Tick; break;
         }
     }
 
@@ -160,6 +161,7 @@ public sealed class Sense(int side, bool open = false)
             if (best >= 0 && harbour.Holder == best && !harbour.Contested && Harbour.Goal - harbour.Held[best] < minute) return (best == side, true, best != side);
             if (best >= 0 && harbour.Held[best] > Harbour.Goal * 85L / 100) return (best == side, false, best != side);
         }
+        if (world.Isle is { } isle) return (isle.Act == 2, isle.Act == 3, isle.Ashore); // its heart is open: nothing counts any more but that
         if (match.Survival is { } waves) return (waves.Survived >= Survival.Goal - 1 && !waves.Won, false, false);
         if (!match.HasBases)
         {

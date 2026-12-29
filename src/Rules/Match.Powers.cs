@@ -52,14 +52,15 @@ public sealed partial class Match
     /// What a strike will really be aimed at after the clicks of the player, or nothing when it is not possible. A line and
     /// a way get their full length in the direction of the second click, and a wave begins in the sea nearest to the first.
     /// </summary>
-    public (int X, int Y)[]? AimAt(Power power, IReadOnlyList<int> cells)
+    /// <param name="deep">From CountDeep, for whoever asks about many places at once.</param>
+    public (int X, int Y)[]? AimAt(Power power, IReadOnlyList<int> cells, int[]? deep = null)
     {
         if (cells.Count < power.Clicks || cells.Any(c => !Map.InGrid(c))) return null;
         (int X, int Y)[] places = [.. cells.Take(power.Clicks).Select(c => (Map.CentreX(c), Map.CentreY(c)))];
         if (power.Aim is not (Aim.Line or Aim.Way)) return places;
         if (power.Works == Works.Wave)
         {
-            int sea = SeaNear(cells[0]);
+            int sea = SeaNear(cells[0], deep);
             if (sea < 0) return null;
             places[0] = (Map.CentreX(sea), Map.CentreY(sea));
         }
@@ -72,10 +73,10 @@ public sealed partial class Match
     }
 
     /// <summary>The nearest place to a cell where the sea is deep enough now for a wave to begin, or -1.</summary>
-    private int SeaNear(int cell)
+    private int SeaNear(int cell, int[]? deep)
     {
         int cx = cell % Map.Width, cy = cell / Map.Width, most = SeaBegins / Map.CellSize;
-        for (int ring = 0; ring <= most; ring++)
+        for (int ring = deep == null ? 0 : FirstRing(deep, cx, cy, most); ring <= most; ring++)
         {
             int best = -1;
             long nearest = long.MaxValue;
@@ -91,6 +92,38 @@ public sealed partial class Match
             if (best >= 0) return best;
         }
         return -1;
+    }
+
+    /// <summary>
+    /// For each corner of a cell how many cells between it and the first corner of the map are deep enough for a wave to begin. A
+    /// computer asks about a thousand places at once, and far inland each of them has to look at ten thousand cells.
+    /// </summary>
+    internal void CountDeep(int[] deep)
+    {
+        int wide = Map.Width + 1;
+        Array.Clear(deep, 0, wide);
+        for (int y = 0; y < Map.Height; y++)
+        {
+            int row = deep[(y + 1) * wide] = 0;
+            for (int x = 0; x < Map.Width; x++)
+            {
+                if (World.Map.NeverCloses(Mover.Ship, y * Map.Width + x)) row++;
+                deep[(y + 1) * wide + x + 1] = deep[y * wide + x + 1] + row;
+            }
+        }
+    }
+    internal int CornersOfMap => (Map.Width + 1) * (Map.Height + 1);
+
+    /// <summary>The first ring around a cell that holds deep water, or one more than the most.</summary>
+    private int FirstRing(int[] deep, int cx, int cy, int most)
+    {
+        int from = 0, to = most + 1, wide = Map.Width + 1;
+        while (from < to)
+        {
+            int ring = (from + to) / 2, left = Math.Max(0, cx - ring), top = Math.Max(0, cy - ring), right = Math.Min(Map.Width, cx + ring + 1), bottom = Math.Min(Map.Height, cy + ring + 1);
+            if (deep[bottom * wide + right] - deep[top * wide + right] - deep[bottom * wide + left] + deep[top * wide + left] > 0) to = ring; else from = ring + 1;
+        }
+        return from;
     }
 
     /// <summary>How high a wave stands above zero, in mm, when it has run a part of its way.</summary>

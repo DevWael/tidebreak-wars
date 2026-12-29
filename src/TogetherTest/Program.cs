@@ -11,6 +11,7 @@ using TidebreakWars.TogetherTest;
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
+//   ... --isle=Medium                                  the walking island
 //   ... --mission=nine4two --level=Hard [--turned]     a mission for two
 string Text(string name, string usual) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? usual;
 int Number(string name, int usual) => int.Parse(Text(name, $"{usual}"));
@@ -18,7 +19,8 @@ int people = Number("people", 2), computers = Number("computers", 2), minutes = 
 int[] sky = [.. Text("weather", "0,0,0,0").Split(',').Select(int.Parse)];
 Villages.Hour = Enum.Parse<DayChoice>(Text("hour", "Day"), true);
 Villages.Sky = Enum.Parse<WeatherChoice>(Text("sky", "Sometimes"), true); // the weather of the match, not of the network
-Villages.Waves = Text("waves", "") is { Length: > 0 } level ? Enum.Parse<BotLevel>(level, true) : null;
+Villages.Isle = Text("isle", "") != "";
+Villages.Waves = Text(Villages.Isle ? "isle" : "waves", "") is { Length: > 0 } level ? Enum.Parse<BotLevel>(level, true) : null;
 Villages.Story = Text("mission", "") is { Length: > 0 } mission ? new StorySide(mission, Enum.Parse<BotLevel>(Text("level", "Medium"), true), args.Contains("--turned")) : null;
 Villages.Hurry = args.Contains("--hurry");
 var weather = new Weather(sky[0], sky[1], sky[2], sky[3]);

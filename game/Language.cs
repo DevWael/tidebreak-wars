@@ -61,7 +61,15 @@ public static partial class Language
     public static string VoiceFile(string name) => Voice is { Id: not "en" } tongue ? $"{VoiceFolder}{tongue.Id}/{name}.ogg" : $"res://sounds/{name}.ogg";
 
     /// <summary>Whether somebody has recorded it in the chosen language.</summary>
-    public static bool IsRecorded(string name) => VoiceFile(name) is var file && (ResourceLoader.Exists(file) || Godot.FileAccess.FileExists(file));
+    public static bool IsRecorded(string name)
+    {
+        // A match asks for hundreds of them when it begins, so each folder is read once.
+        string file = VoiceFile(name), folder = file.GetBaseDir();
+        if (!_folders.TryGetValue(folder, out HashSet<string>? there)) _folders[folder] = there = [.. ResourceLoader.ListDirectory(folder)];
+        return there.Contains(file.GetFile()) || Godot.FileAccess.FileExists(file);
+    }
+
+    private static readonly Dictionary<string, HashSet<string>> _folders = [];
 
     /// <summary>A voice by the name of its file. One that was put into its folder a moment ago can be played as well: Godot has not taken it in yet.</summary>
     public static AudioStream LoadVoice(string name) => VoiceFile(name) is var file && ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : AudioStreamOggVorbis.LoadFromFile(file);

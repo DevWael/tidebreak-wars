@@ -61,7 +61,44 @@ What was done:
 
 - **The program is translated beside the menu.** .NET translates each piece when it is needed for the first time. In the first 20 seconds of a battle these were 3,000 small stops, 1.2 s together. `Rehearsal.cs` goes through the code once while somebody looks at the menu, on a thread of its own and with the lowest right to work: 5 to 14 s of work, 45 MB. After that 0.4 s are left. With `TieredCompilationQuickJitForLoops` off in the project it was 0.15 s. That setting is in the project; when the game starts from the Godot editor it is not taken.
 - **Made while loading or beside the drawing** instead of in the battle: models that break (`Breakage`), the first house that falls, tracks in the sand, spray on the coast, the people of the land (one part with each picture).
-- **Shaders.** Each list is drawn for the first four pictures behind the loading screen, too small to see, so that its shader is ready. After that an empty one is hidden.
+- **Shaders.** The menu has made them already ([quick.md](quick.md#shaders)). Each list is drawn for the first four pictures behind the loading screen, too small to see, so that its shader is ready. After that an empty one is hidden.
+
+**The single long pictures**, measured on December 29 with `--firsts` (`game/Firsts.cs`): in real time, eight sides on Storm Coast, on a machine of the cloud with four processors and without a renderer. A computer like an M1 Pro needs about half as long.
+
+| What | Pictures | Middle | Over 16 ms | Longest |
+| --- | --- | --- | --- | --- |
+| The first two minutes of a match | 7,197 | 1.3 ms | 4 | 26 ms, the first picture of the match |
+| Eight big weapons, one after the other | 15,209 | 1.6 ms | 13 | 45 ms, the flash of the Tsar Bomb |
+| The ghost ship, from its horn to its wreck | 10,978 | 1.7 ms | 1 | 18 ms |
+
+So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
+
+## Stops in a long match
+
+On the owner's Mac a match with many units stopped again and again. What was found:
+
+- **Every step down of the graphics made all shaders anew.** `Graphics.Apply` set the softness of the shadows each time, and Godot then throws all shaders of the 3D picture away, also for the value that it has already. With two players on Storm Coast that were 45 shaders for *any* setting that changed. Now it is only set for another value, and when the game goes down by itself the softness waits for the next match. `--firsts=settings` with a renderer lists every setting: water, glow, filtering, units and effects make none now. The smoothing of edges still makes 32 of 45, because the picture itself gets another format.
+- **A computer that chose a target for its big weapon held up the rules for 0.8 s.** It weighed thousands of places against everything on the map (`PowerMind.Worth`), and for a wave it looked for the nearest sea from each of them (`Match.CountDeep`). It chooses the same places as before.
+- **What a computer asks many times while it thinks once is worked out once**: `Builder.Once.cs`. It decides the same.
+- **When lava becomes ground, or a bridge falls, the map finds out anew what hangs together.** On a new coast for eight that took 0.24 s. Now it is one sweep over the map (`Map.FindRegions`), with the same numbers as before: 0.05 to 0.08 s.
+- With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
+
+### The game notes its own stops
+
+`Stalls.cs` looks at every match, on every computer. A picture of more than 100 ms, or a world that stands for more than 150 ms although it should go on, goes into `stalls.txt` in the folder of the game: when, how long, why, on which map, and with how many units. It keeps the newest 200, and the report of the speed test shows them, counted by their reason. Loading, pauses, scenes and a window in the background do not count. What the words mean:
+
+| Reason | What it was |
+| --- | --- |
+| the game itself, ... | the scripts, and which part of them: see `Spent` |
+| the engine waits while it draws | between the scripts and the finished picture: the graphics card, or a buffer that is not free yet |
+| the engine waits after the drawing | the screen, the system, or a limit of pictures |
+| new shaders | they were made in this picture |
+| the graphics were changed | the game went down by itself, or the player chose something, less than 1.5 s before |
+| memory came back from the disk | the system had moved memory of the game into a swap file. Not known on Windows |
+| clean-up of the memory | the collector of C# |
+| a long tick of the rules, saving | the world stood, the pictures went on |
+
+For development: `--firsts=late --from=10 --minutes=5` looks at a late part of a match, `--stall=0.4` notes shorter stops too, and `--firsts=heap` tells what the memory of C# is full of.
 
 ## Memory
 
@@ -73,7 +110,7 @@ What was done:
 ## Decided on the way
 
 - **No ReadyToRun.** The game could be translated when it is built. The first picture came no sooner, and a tick of the rules took two to three times as long, because the finished code is made for every processor and is replaced late.
-- **The sounds stay as they are.** Packed they would take 12 MB and not 58, but the game reads them to know how long each is heard.
+- **The short sounds are packed now,** two of three of them, and the speech takes less room: [download-sound.md](download-sound.md). The game read them to know how long each is heard; a list says it now.
 - **The pictures of the ground stay as fine as they are.** Half as fine would save 40 MB of memory and could be seen.
 - The rules (`src/Rules`) were not touched by this. What was done there later is in [speed.md](speed.md#the-rules-december-28-2026). The match of the speed test ends with the same fingerprint with and without this work.
 - **When a computer is still too slow**, what one misses least goes first, early and a little at a time: [the order](speed.md#what-a-slow-computer-loses).

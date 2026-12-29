@@ -46,9 +46,9 @@ public sealed partial class WavePanel
                 Unmirrored(this, picture, box, new Color(1, 1, 1, rest), new Rect2((size.X - wide) / 2, (size.Y - high) / 2, wide, high));
             }
             string count = $"{one.Count}";
-            float plate = Wide(count, 18, Title) + 8;
+            float plate = Wide(count, Kit.Small, Title) + 8;
             DrawRect(new Rect2(box.End.X - plate, box.End.Y - 20, plate, 20), new Color(Dark, 0.85f));
-            Plain(this, new Vector2(box.End.X - 4, box.End.Y - 4), count, 18, new Color(Ink, rest), HorizontalAlignment.Right, Title);
+            Plain(this, new Vector2(box.End.X - 4, box.End.Y - 4), count, Kit.Small, new Color(Ink, rest), HorizontalAlignment.Right, Title);
             x += 51;
         }
 
@@ -76,9 +76,9 @@ public sealed partial class WavePanel
             (int next, WaveTrial kind, int focus) = plan.Ahead[n];
             bool great = Match.IsGreat(next), special = kind != WaveTrial.None || great;
             var card = new Rect2(row.Position.X + (n - 1) * (half + 6), row.Position.Y, half, row.Size.Y);
-            Color shade = special ? new Color("ff9a86") : Quiet;
+            Color shade = special ? Kit.Warning : Quiet;
             Part(this, card, new Color(shade, special ? 0.16f : 0.06f), new Color(shade, special ? 0.6f : 0.25f));
-            Plain(this, new Vector2(card.Position.X + 12, card.GetCenter().Y + 10), $"{next}", 28, shade, font: Title);
+            Plain(this, new Vector2(card.Position.X + 12, card.GetCenter().Y + 10), $"{next}", Kit.Title, shade, font: Title);
             float x = card.Position.X + 60;
             string told = kind != WaveTrial.None ? SharedView.NameOf(kind, focus) : great ? T("Great wave") : T($"WAVE {next}");
             _said.Add($"{next}: {told}");

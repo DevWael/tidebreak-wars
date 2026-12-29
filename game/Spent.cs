@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// Where the time of the processor goes while a picture is made. Only the speed test switches it on; else each mark is one look at
+/// Where the time of the processor goes while a picture is made. The speed test and Stalls switch it on; else each mark is one look at
 /// a switch. A part ends where the next one begins, so nothing is counted twice, and what is inside another part is taken out of it.
 /// </summary>
 public static class Spent
@@ -18,10 +18,24 @@ public static class Spent
 
     public static void Switch(bool on)
     {
-        (On, _now) = (on, -1);
+        (On, _now) = (on || _kept, -1);
         Array.Clear(_spent);
         TakeRules();
     }
+
+    // ---- For Stalls, which looks at every match ----
+
+    private static readonly double[] _sum = new double[Names.Length]; // the same, and never emptied
+    private static bool _kept;
+    private static long _worst;
+    /// <summary>From now on it is always on.</summary>
+    public static void Keep() => On = _kept = true;
+    /// <summary>The scripts are done: what the engine does now belongs to no part.</summary>
+    public static void Rest() { if (On) { Go(-1); } }
+    /// <summary>The ms of each part since the program began.</summary>
+    public static void Sum(double[] into) => _sum.CopyTo(into, 0);
+    /// <summary>The longest tick of the rules since the last time, in ms.</summary>
+    public static double TakeLongest() => Interlocked.Exchange(ref _worst, 0) * 1000.0 / Stopwatch.Frequency;
 
     /// <summary>What comes now belongs to this part.</summary>
     public static void To(Part part) { if (On) Go((int)part); }
@@ -40,7 +54,7 @@ public static class Spent
     private static void Go(int part)
     {
         long now = Stopwatch.GetTimestamp();
-        if (_now >= 0) _spent[_now] += Stopwatch.GetElapsedTime(_since, now).TotalMilliseconds;
+        if (_now >= 0) { double ms = Stopwatch.GetElapsedTime(_since, now).TotalMilliseconds; _spent[_now] += ms; _sum[_now] += ms; }
         (_now, _since) = (part, now);
     }
 
@@ -72,6 +86,7 @@ public static class Spent
             long took = Stopwatch.GetTimestamp() - from;
             Interlocked.Add(ref _ticking, took);
             Interlocked.Increment(ref _ticks);
+            if (took > Interlocked.Read(ref _worst)) Interlocked.Exchange(ref _worst, took);
             if (took > Interlocked.Read(ref _longest)) Interlocked.Exchange(ref _longest, took); // only one tick runs at a time
         }
     }

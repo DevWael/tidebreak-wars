@@ -57,7 +57,7 @@ public static class Settings
     public static void SetNewStance(Stance stance) { NewStance = stance; Save(); }
 
     /// <summary>What happens with a finished match: it is saved and the result says what is a new best, it is only saved, or nothing.</summary>
-    public static readonly (string Name, Recording Recording)[] Recordings = [(N("On"), Recording.On), (N("On, no praise"), Recording.Quiet), (N("Off"), Recording.Off)];
+    public static readonly (string Name, Recording Recording)[] Recordings = [(N("With praise"), Recording.On), (N("No praise"), Recording.Quiet), (N("Off"), Recording.Off)];
     public static Recording Recording { get; private set; }
     public static void SetRecording(Recording recording) { Recording = recording; Save(); }
 

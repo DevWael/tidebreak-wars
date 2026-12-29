@@ -70,7 +70,7 @@ public partial class Battle
         int[] near = last >= 0 ? NearOf(winner, fell, 150) : [];
         // The flag goes up where it was decided, when somebody of the winner is there. Otherwise where most of his army is, or his base.
         Vector3 place = last >= 0 && near.Length > 1 ? fell : Now.Harbour is { } harbour && Match.Harbour != null && harbour.Held[winner] >= Harbour.Goal && Array.IndexOf(Match.Harbour.Places, harbour.Cell) is >= 0 and var quay ? _harbours[quay].FlagPole
-            : Now.Wave != null && winner == Side && Base != null && (SquareOf(winner) ?? BaseOf(winner)) is { } held ? held // it is the base that was held
+            : (Now.Wave != null || Now.Isle != null) && winner == Side && Base != null && (SquareOf(winner) ?? BaseOf(winner)) is { } held ? held // it is the base that was held
             : CrowdOf(winner, by: last >= 0 ? fell : null) ?? (last >= 0 ? fell : BesideRuin(GroundOf(Map.Home(Match.World.StartOf(Array.FindIndex(Match.Setup.Players, p => p.Side == winner)), Mover.Land)), 10, null));
         if (winner != Side && last >= 0) place = fell; // who has lost sees his own coast
         UnitType? building = last >= 0 ? Match.World.Types[Now.Type[last]] : null;
@@ -86,7 +86,7 @@ public partial class Battle
         {
             // Where the flag of the harbour stands, and nowhere else: a last building may have fallen in the same tick.
             if (_harbours.FirstOrDefault(h => h.FlagPole == place) is { } pier) (glad.Harbour, glad.Ring) = (true, RingOf(winner, pier.Position));
-            glad.Dawns = Now.Wave != null;
+            glad.Dawns = Now.Wave != null || Now.Isle != null; // and the night is over
         }
         Prepare(_finale);
         (HudHidden, _ringDraw.Visible) = (true, false);
