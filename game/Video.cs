@@ -27,7 +27,9 @@ public static class Video
     /// <summary>How many lines the 3D picture has, if the screen is 16 wide and 9 high. Other screens get as many points in another shape.</summary>
     public static readonly int[] Lines = [540, 720, 900, 1080, 1260, 1440, 1800, 2160];
     public const int FewestLines = 540;
-    private const int FileVersion = 4; // 1 kept the resolution as a part of the window; before 3 High had contact shading; before 4 a battle took much longer to draw
+    // 1 kept the resolution as a part of the window; before 3 High had contact shading; before 4 a battle took much longer to draw;
+    // before 5 the game lowered what a player had chosen, and the file did not say that he had.
+    private const int FileVersion = 5;
 
     private static readonly Dictionary<Setting, SettingInfo> Infos = new()
     {
@@ -63,8 +65,11 @@ public static class Video
     private const float NoLimit = 100_000;
     private static float _most = NoLimit;
     public static event Action? Changed;
-    /// <summary>The player changed a graphics setting, or nothing for a whole preset. True: the game had lowered them before.</summary>
-    public static event Action<Setting?, bool>? Chose;
+    /// <summary>
+    /// The player chose something of the graphics once. Then it stays: the game may only take a little that nobody misses while a
+    /// battle is too slow, and gives it back. See Graphics.
+    /// </summary>
+    public static bool Picked { get; internal set; }
     private static bool IsLowered => _lowered != null || _most < NoLimit;
 
     /// <summary>What a value or a preset is called on the screen. "Medium" is a quality here and not how well a computer plays.</summary>
@@ -74,6 +79,8 @@ public static class Video
     /// <summary>The value in use now.</summary>
     public static int Get(Setting setting) => (_lowered ?? Chosen)[(int)setting];
     public static bool Has(Setting setting) => Get(setting) > 0;
+    /// <summary>The value that the settings show: without what the game took for a moment from somebody who chose.</summary>
+    public static int Own(Setting setting) => Picked ? Chosen[(int)setting] : Get(setting);
 
     /// <summary>0 to 3 for a preset, or -1 when the player mixed their own. A preset stays the same preset with another 3D resolution.</summary>
     public static int Preset
@@ -86,7 +93,7 @@ public static class Video
         }
     }
 
-    private static bool Matches(int level) => Infos.All(i => i.Key == Setting.Resolution || i.Value.Levels == null || i.Value.Levels[level] == Get(i.Key));
+    private static bool Matches(int level) => Infos.All(i => i.Key == Setting.Resolution || i.Value.Levels == null || i.Value.Levels[level] == Own(i.Key));
 
     /// <summary>The most lines that make sense in the window. Graphics keeps it up to date.</summary>
     public static float Room { get; set; } = Lines[^1];
@@ -105,30 +112,25 @@ public static class Video
     {
         value = Math.Clamp(value, 0, Infos[setting].Values.Length - 1);
         if (Get(setting) == value) return;
-        bool wasLowered = IsLowered;
-        if (Infos[setting].Levels != null) KeepLowered(); // the player goes on from what the screen shows
+        if (Infos[setting].Levels != null) KeepLowered(save); // the player goes on from what the screen shows
         Chosen[(int)setting] = value;
         if (_lowered != null) _lowered[(int)setting] = value;
         if (save) Save();
-        if (save && (Infos[setting].Levels != null || setting == Setting.KeepSmooth)) Chose?.Invoke(setting, wasLowered);
         Changed?.Invoke();
     }
 
     public static void SetPreset(int level, bool save = true)
     {
-        bool wasLowered = IsLowered;
-        KeepLowered();
+        KeepLowered(save);
         foreach ((Setting setting, SettingInfo info) in Infos) if (info.Levels != null) Chosen[(int)setting] = info.Levels[level];
         if (save) Save();
-        if (save) Chose?.Invoke(null, wasLowered);
         Changed?.Invoke();
     }
 
     /// <param name="graphics">The graphics part, or else the display part.</param>
     public static void Reset(bool graphics)
     {
-        bool wasLowered = IsLowered;
-        if (graphics) KeepLowered();
+        if (graphics) KeepLowered(true);
         foreach ((Setting setting, SettingInfo info) in Infos)
             if (setting >= Setting.Resolution == graphics)
             {
@@ -136,14 +138,15 @@ public static class Video
                 if (_lowered != null) _lowered[(int)setting] = info.Usual;
             }
         Save();
-        if (graphics) Chose?.Invoke(null, wasLowered);
         Changed?.Invoke();
     }
 
-    private static void KeepLowered()
+    /// <param name="picks">The player does it, and not a test.</param>
+    private static void KeepLowered(bool picks)
     {
         Easing.Settle();
-        if (_lowered != null) _lowered.CopyTo(Chosen, 0);
+        if (_lowered != null && !Picked) _lowered.CopyTo(Chosen, 0);
+        Picked |= picks;
         _lowered = null;
         _most = NoLimit;
     }
@@ -157,6 +160,15 @@ public static class Video
                 if (Infos.All(i => i.Key == Setting.Resolution || i.Value.Levels == null || i.Value.Levels[level] >= Get(i.Key))) return level;
             return Presets.Length - 1;
         }
+    }
+
+    /// <summary>What the game took for a moment comes back. Nothing for a computer on which nobody chose anything: what it lost stays lost.</summary>
+    public static void GiveBack()
+    {
+        if (!Picked || !IsLowered) return;
+        (_lowered, _most) = (null, NoLimit);
+        Easing.Settle();
+        Changed?.Invoke();
     }
 
     public enum Lowering { Nothing, Lines, Settings }
@@ -193,7 +205,7 @@ public static class Video
             (_lowered, done) = (next, Lowering.Settings);
         }
         if (done == Lowering.Nothing) return done;
-        Save();
+        if (!Picked) Save();
         Changed?.Invoke();
         return done;
     }
@@ -209,6 +221,8 @@ public static class Video
         _most = NoLimit;
         Easing.Settle();
         int version = saved.GetValue("video", "Version", found ? 1 : FileVersion).AsInt32();
+        // An older file does not say whether somebody chose. It is taken as chosen, or his High would be lowered once more.
+        Picked = found && saved.GetValue("video", "Picked", version < 5).AsBool();
         if (version < 3 && Chosen[(int)Setting.Shade] == 1)
         {
             // It was a part of High. Whoever added it to something else keeps it.
@@ -223,7 +237,7 @@ public static class Video
             Changed?.Invoke();
             return;
         }
-        found &= version == FileVersion; // the game is faster now, so what it had to lower before says nothing any more
+        found &= version == FileVersion && !Picked; // the game is faster now, so what it had to lower before says nothing any more
         // A computer that was too slow last time starts where it ended, instead of stuttering again.
         float most = found ? saved.GetValue("lowered", "Lines", NoLimit).AsSingle() : NoLimit;
         _most = float.IsFinite(most) ? Math.Max(most, 200) : NoLimit;
@@ -245,9 +259,10 @@ public static class Video
         using var settings = new ConfigFile();
         foreach (Setting setting in Infos.Keys) settings.SetValue("video", setting.ToString(), Chosen[(int)setting]);
         settings.SetValue("video", "Version", FileVersion);
-        settings.SetValue("lowered", "Lines", _most);
-        settings.SetValue("lowered", "Preset", _lowered != null);
-        if (_lowered != null) foreach (Setting setting in Infos.Keys) settings.SetValue("lowered", setting.ToString(), _lowered[(int)setting]);
+        settings.SetValue("video", "Picked", Picked);
+        settings.SetValue("lowered", "Lines", Picked ? NoLimit : _most);
+        settings.SetValue("lowered", "Preset", !Picked && _lowered != null);
+        if (!Picked && _lowered != null) foreach (Setting setting in Infos.Keys) settings.SetValue("lowered", setting.ToString(), _lowered[(int)setting]);
         if (!settings.SaveWhole(_file)) GD.PushWarning("The graphics settings could not be saved.");
     }
 }
