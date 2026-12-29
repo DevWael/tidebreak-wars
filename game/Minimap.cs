@@ -421,7 +421,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             bool first = Alarms.KindOf(alert) is { } kind ? Hud.Alarms.Lights(kind) : Hud.Alarms.Calls.Count == 0;
             if (told == null || first && !lit || first == lit && told.Good && !alert.Good) (told, lit) = (alert, first);
         }
-        if (told != null)
+        if (told != null && told != Battle.Alerts.BaseHit)
         {
             float age = (float)(Battle.Alerts.Clock - told.Born), old = (float)(Battle.Alerts.Clock - told.Last);
             Vector2 at = box.Position + new Vector2(told.Place.X, told.Place.Z) * scale;
@@ -429,6 +429,15 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             float radius = lit ? Mathf.Lerp(46, 17, Mathf.Clamp(age / 0.8f, 0, 1)) : 17;
             if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
             if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, lit ? told.Colour : Quiet, 1.8f, true);
+        }
+        // The own base is hit: its place beats in red over all other marks, until nobody shoots any more.
+        if (Battle.Alerts.BaseHit is { } hit)
+        {
+            Vector2 at = box.Position + new Vector2(hit.Place.X, hit.Place.Z) * scale;
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7);
+            DrawCircle(at, 15 + 8 * beat, new Color(Danger, 0.45f), true, -1, true);
+            DrawCircle(at, 11, Danger.Lightened(0.35f * beat), true, -1, true);
+            DrawArc(at, 11, 0, Mathf.Tau, 32, Colors.White, 2, true);
         }
         // How many there are is no secret: the computer knows it too. Where they are is.
         DrawRect(box, Line, false, 2);
