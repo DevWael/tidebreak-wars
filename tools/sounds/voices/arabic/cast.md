@@ -19,4 +19,4 @@ The same 42 people as everywhere, but as an Egyptian film would cast them: a tem
 
 ## Commanders
 
-Living Standard Arabic without any accent, each with an own breath: see `people.txt`. Hatem Elgisrawy speaks Egyptian.
+All ten speak Egyptian, each with an own temper, own words and an own breath: see `people.txt`. The same people speak in the story.

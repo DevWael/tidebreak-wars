@@ -30,15 +30,15 @@ unit-china | Woman, 40, elegant and even, about 185 Hz. Thought of it yesterday.
 unit-egypt | Man, 36, warm, rich, joking, about 135 Hz. From Port Said, friend of everybody. Sings half of what he says, arms wide open.
 unit-north-korea | Woman, 28, tight and disciplined, about 220 Hz. Reports like a drill, whispers like a secret. The comedy is her seriousness.
 unit-iran | Woman, 35, soft and melodious, about 190 Hz. Slow evening voice, and for one second sharp as a hornet.
-commander-usa | Loretta Tarbrook, woman, 60, calm, dark, elegant, about 175 Hz. An admiral with nothing left to prove. Dry humour, warm ground. Takes her time before the last word. Standard Arabic.
-commander-france | Solene Courvallon, woman, 50, cool musical alto, about 170 Hz. Irony like good wine. She tastes words before she lets them go. Standard Arabic.
-commander-germany | Henning Brinkwerth, man, 58, firm dry baritone, about 120 Hz. Correct to the last screw, and suffers from the untidiness of war. Standard Arabic.
-commander-pakistan | Sarmad Tanoli, man, 62, gentle, noble, slow, about 120 Hz. The perfect host, also of his enemies. Standard Arabic.
-commander-ukraine | Nazar Stepovenko, man, 33, loud laughing tenor, about 165 Hz. Lives for speed, falls over his own words with joy. Standard Arabic, quick.
-commander-russia | Gleb Zalivnov, man, 66, hollow tired bass, about 88 Hz, close, much breath. Short sentences and long stops. Loves silence more than victory. Standard Arabic.
-commander-china | Qiao Ruolan, woman, 55, quiet and clear, about 190 Hz. A professor who already knows the end. Friendly, and that is what frightens. Standard Arabic.
-commander-egypt | Hatem Elgisrawy, man, 55, big warm baritone, about 115 Hz, fast and full of swing. Built bridges all his life and leads an army like a building site. Generous, proud, loud, a child when he wins, a friend when he loses. Egyptian. The most alive of all commanders.
-commander-north-korea | Ryu Hae-sol, woman, 45, low and controlled, about 180 Hz. Perfectly correct and deadly serious, and therefore very funny. Rarely, and only for a word, one hears a heart. Standard Arabic.
-commander-iran | Golnar Karvandi, woman, 52, deep and silky, about 165 Hz. Speaks of her aircraft as birds. A storyteller at night. Standard Arabic.
-machine-nine | Station Nine, a machine under the sea since 1961, a woman's voice of no age, about 185 Hz. The announcer of an old railway station: endlessly polite, even, a little too friendly. Never raises the voice, whatever explodes. Her life is in tiny things: a stop that is a moment too long, a word she likes. Clean Standard Arabic. (No echo: the game adds it.)
-machine-ten | Station Ten, the new model, a bright young girl's voice, about 260 Hz, a little too loud. Proud, eager, stumbles over her own joy. After "هل أحسنت؟" one hears that she waits. Never mean, never sad for long. Clean Standard Arabic.
+commander-usa | Loretta Tarbrook, woman, 60, calm, dark, elegant, about 175 Hz. An admiral with nothing left to prove. Dry humour, warm ground. Takes her time before the last word.
+commander-france | Solene Courvallon, woman, 50, cool musical alto, about 170 Hz. Irony like good wine. She tastes words before she lets them go.
+commander-germany | Henning Brinkwerth, man, 58, firm dry baritone, about 120 Hz. Correct to the last screw, and suffers from the untidiness of war.
+commander-pakistan | Sarmad Tanoli, man, 62, gentle, noble, slow, about 120 Hz. The perfect host, also of his enemies.
+commander-ukraine | Nazar Stepovenko, man, 33, loud laughing tenor, about 165 Hz. Lives for speed, falls over his own words with joy.
+commander-russia | Gleb Zalivnov, man, 66, hollow tired bass, about 88 Hz, close, much breath. Short sentences and long stops. Loves silence more than victory.
+commander-china | Qiao Ruolan, woman, 55, quiet and clear, about 190 Hz. A professor who already knows the end. Friendly, and that is what frightens.
+commander-egypt | Hatem Elgisrawy, man, 55, big warm baritone, about 115 Hz, fast and full of swing. Built bridges all his life and leads an army like a building site. Generous, proud, loud, a child when he wins, a friend when he loses. The most alive of all commanders.
+commander-north-korea | Ryu Hae-sol, woman, 45, low and controlled, about 180 Hz. Perfectly correct and deadly serious, and therefore very funny. Rarely, and only for a word, one hears a heart.
+commander-iran | Golnar Karvandi, woman, 52, deep and silky, about 165 Hz. Speaks of her aircraft as birds. A storyteller at night.
+machine-nine | Station Nine, a machine under the sea since 1961, a woman's voice of no age, about 185 Hz. The announcer of an old railway station: endlessly polite, even, a little too friendly. Never raises the voice, whatever explodes. Her life is in tiny things: a stop that is a moment too long, a word she likes. (No echo: the game adds it.)
+machine-ten | Station Ten, the new model, a bright young girl's voice, about 260 Hz, a little too loud. Proud, eager, stumbles over her own joy. After "هل أحسنت؟" one hears that she waits. Never mean, never sad for long.
