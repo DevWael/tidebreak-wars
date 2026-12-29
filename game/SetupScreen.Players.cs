@@ -100,7 +100,7 @@ public sealed partial class SetupScreen
         Nation? nation = Nation.Find(seat.Country);
         AddBand(seat.Team == 0, new Band
         {
-            Name = $"Country{at + 1}", Nation = nation, Called = nation != null ? Shown(nation.Name) : nobody ? "" : T("Surprise"), Which = at, Disabled = _short, // no text
+            Name = $"Country{at + 1}", Nation = nation, Called = nation != null ? Shown(nation.Name) : nobody && seat.Team != 0 ? "" : T("Surprise"), Which = at, Disabled = _short, // no text
             HasDisc = !_short, Colour = seat.Colour, Start = MatchChoice.StartOf(at + 1), Says = _short ? [] : [(T(MatchChoice.NameOf((BotLevel)seat.Level!)), Kit.Rest)],
         });
     }
