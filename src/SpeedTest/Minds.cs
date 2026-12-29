@@ -74,6 +74,22 @@ internal static class Minds
     /// <summary>One army is sent to a place without an enemy: how far apart does it arrive, who comes first, how long does it stand in jams?</summary>
     public static int March(int units, int trips, string[] maps, Wit wits, OrderKind order, int threads)
     {
+        bool air = Environment.GetCommandLineArgs().Contains("air");
+        double onTheWay = 0, atTheGoal = 0;
+        long drowned = 0;
+        // Of a hundred, how many lie over somebody else as seen from above: nearer than two thirds of what both need from the middle to the bow.
+        static double Tangled(World world, int count)
+        {
+            int all = 0, over = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (!world.Alive[i] || world.Kind[i] == Mover.Foot) continue;
+                all++;
+                for (int j = 0; j < count; j++)
+                    if (j != i && world.Alive[j] && world.Kind[j] != Mover.Foot && Math.Sqrt(world.DistanceBetween(i, j)) < (world.TypeOf(i).Reach + world.TypeOf(j).Reach) * 0.67) { over++; break; }
+            }
+            return 100.0 * over / Math.Max(1, all);
+        }
         var rows = new List<(double First, double Middle, double Last, double Wide, double Stuck, double Turns, double Lead, double Missing)>();
         Parallel.For(0, trips, new ParallelOptions { MaxDegreeOfParallelism = threads }, n =>
         {
@@ -90,7 +106,8 @@ internal static class Minds
                 (home, goal) = (a, b);
             }
             if (goal < 0) return;
-            foreach (int type in Army(world.Types, "nato", units, dice, false)) world.Add(type, 0, home);
+            int[] flyers = [.. world.Types.All.Where(t => t is { Mover: Mover.Air, Jet: false, IsGiant: false, Cost: > 0, Damage: > 0, Reach: < 8000, Id: not "fledgling" }).Select(t => t.Index)];
+            foreach (int type in air ? [.. Enumerable.Range(0, units).Select(k => flyers[(k / 6 + n) % flyers.Length])] : Army(world.Types, "nato", units, dice, false)) world.Add(type, 0, home);
             world.OpenEyes(mapKnown: true, light: false);
             for (int t = 0; t < 60; t++) world.Step();
             int count = world.Count;
@@ -101,6 +118,8 @@ internal static class Minds
             double wide = 0, lead = 0;
             int looks = 0, leads = 0;
             long turns = 0, lived = 0, stuck = world.Stuck;
+            double tangled = 0;
+            int tangles = 0;
             for (int t = 0; t < 5 * 1200 && arrived.Any(a => a < 0); t++)
             {
                 world.Step();
@@ -111,6 +130,7 @@ internal static class Minds
                     if (t % 20 == 0 && world.IsMoving(i)) { if ((long)world.FaceX[i] * face[i].X + (long)world.FaceY[i] * face[i].Y < -300_000) turns += 20; face[i] = (world.FaceX[i], world.FaceY[i]); }
                 }
                 if (t % 100 != 99 || arrived.Any(a => a >= 0)) continue;
+                if (t > 200) { tangled += Tangled(world, count); tangles++; }
                 double x = Enumerable.Range(0, count).Average(i => world.X[i]), y = Enumerable.Range(0, count).Average(i => world.Y[i]);
                 wide += Enumerable.Range(0, count).Average(i => Math.Sqrt(Math.Pow(world.X[i] - x, 2) + Math.Pow(world.Y[i] - y, 2))) / 1000;
                 looks++;
@@ -120,12 +140,14 @@ internal static class Minds
                 leads++;
             }
             for (int t = 0; t < 400; t++) world.Step();
+            var there = Tangled(world, count);
             {
                 int[] tanks = [.. Enumerable.Range(0, count).Where(i => world.TypeOf(i).Role == Role.Tank)], guns = [.. Enumerable.Range(0, count).Where(i => world.TypeOf(i).Role is Role.Artillery or Role.Engineer)];
                 double ux = land.CentreX(goal) - land.CentreX(home), uy = land.CentreY(goal) - land.CentreY(home), ul = Math.Sqrt(ux * ux + uy * uy);
                 if (tanks.Length > 0 && guns.Length > 0) lock (_order) _order.Add((tanks.Average(i => world.X[i] * ux + world.Y[i] * uy) - guns.Average(i => world.X[i] * ux + world.Y[i] * uy)) / ul / 1000);
             }
             int[] times = [.. arrived.Select(a => a < 0 ? 6000 : a).Order()];
+            lock (rows) { onTheWay += tangled / Math.Max(1, tangles); atTheGoal += there; drowned += world.LostToWater[0]; }
             lock (rows) rows.Add((times[count / 10] / 20.0, times[count / 2] / 20.0, times[count * 9 / 10] / 20.0, wide / Math.Max(1, looks), 100.0 * (world.Stuck - stuck) / Math.Max(1, lived), 100.0 * turns / Math.Max(1, lived), lead / Math.Max(1, leads), 100.0 * arrived.Count(a => a < 0) / count));
 
             bool Good(int cell) => land.NeverCloses(Mover.Land, cell) && land.CanPark(Mover.Land, cell);
@@ -133,6 +155,7 @@ internal static class Minds
         });
         Console.WriteLine($"{units} units, {rows.Count} trips, {order}, {wits}: one of ten after {rows.Average(r => r.First):F0} s, half {rows.Average(r => r.Middle):F0} s, nine of ten {rows.Average(r => r.Last):F0} s, between them {rows.Average(r => r.Last - r.First):F0} s; "
             + $"apart on the way {rows.Average(r => r.Wide):F0} m, tanks before guns and engineers {rows.Average(r => r.Lead):F0} m, there {_order.DefaultIfEmpty(0).Average():F0} m, stuck {rows.Average(r => r.Stuck):F2}%, turning back {rows.Average(r => r.Turns):F2}%, not there after 5 min {rows.Average(r => r.Missing):F1}%");
+        Console.WriteLine($"   over each other: on the way {onTheWay / rows.Count:F1}%, at the goal {atTheGoal / rows.Count:F1}%; drowned {drowned} of {units * rows.Count}");
         return 0;
     }
 

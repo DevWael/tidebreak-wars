@@ -3,7 +3,7 @@
 #   tools/twelve.sh FOLDER [NAME,NAME] [options of game/Graphics.cs, for example --quality=Low]
 # The first time it plays the matches of tools/twelve.txt (three minutes) and keeps their tapes in TAPES, build/tapes without a word. A change of the rules
 # makes other matches: then delete the tapes, and take the pictures from before anew too. At the end sheet.jpg has all of them. ROUGH=1 leaves out the smooth edges.
-# GAME=FOLDER draws another copy of the game. SIDE=N programs draw at once, 2 without a word.
+# GAME=FOLDER draws another copy of the game. FPS=60 is for pictures in motion: --frames in game/Twelve.cs. SIDE=N programs draw at once, 2 without a word.
 set -e
 cd "$(dirname "$0")/.."
 [ $# -ge 1 ] || { sed -n '2,7s/^# *//p' "$0"; exit 2; }
@@ -20,5 +20,5 @@ rm -f "$TAPES/missing"
 more="$*"; export more
 # One program for each moment: with a second match in it one takes more than 6 GB without a graphics card.
 grep -v -e '^#' -e '^match' -e '^$' "$list" | while read -r name _; do case ",$which," in ,,|*,$name,*) echo "$name" ;; esac; done |
-    xargs -P"${SIDE:-2}" -I{} sh -c 'xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 "${LIMIT:-1200}" "$GODOT" --path "${GAME:-game}" --audio-driver Dummy --fixed-fps 15 --rendering-method "${METHOD:-forward_plus}" --windowed --resolution 1600x900 -- "--twelve=$folder" "--moments=$list" "--tapes=$TAPES" "--which={}" $more 2>&1 | grep -E "triangles|Exception: |SHADER ERROR|error CS"'
+    xargs -P"${SIDE:-2}" -I{} sh -c 'xvfb-run -a -s "-screen 0 1600x900x24" timeout -k 5 "${LIMIT:-1200}" "$GODOT" --path "${GAME:-game}" --audio-driver Dummy --fixed-fps "${FPS:-15}" --rendering-method "${METHOD:-forward_plus}" --windowed --resolution 1600x900 -- "--twelve=$folder" "--moments=$list" "--tapes=$TAPES" "--which={}" $more 2>&1 | grep -E "triangles|Exception: |SHADER ERROR|error CS"'
 python3 tools/twelve_sheet.py "$folder"

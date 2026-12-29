@@ -36,7 +36,7 @@ public sealed partial class TogetherScreen
         return who < 0 ? null : new Holder(NameOf(all, who), all[who].Colour < 0 ? null : all[who].Colour, who == _session!.Chair, all[who].Team == Mine.Team, who != _session.Chair && all[who].Kind == ChairKind.Person);
     }
 
-    private protected override void TakePlace(int start) => Wish(Mine with { Start = Mine.Start == start ? -1 : start });
+    private protected override void TakePlace(int start) => Wish(_session!.Mine with { Start = _session.Mine.Start == start ? -1 : start });
 
     private protected override (string, bool) Title => (SharpNow?.Title ?? _shown!.Story?.Plan.Title) is { } tale ? (T(tale), IsHost && !RaceGoes) : (IsHost ? Shown(MapNow) : MapName.Full(MapNow), IsHost && !Frame.Isle);
     private protected override ChalkBoard Board() => new(() => _shown?.Frame.Map ?? "", () => Metres, () => CoastWork.IsReady(MapNow) && _session is { } at && _shown is { Story: null } table && HasPartner(table, at.Chair),
@@ -185,7 +185,7 @@ public sealed partial class TogetherScreen
     {
         if (GoRace()) return;
         if (IsHost) _session!.Start((ulong)Time.GetUnixTimeFromSystem());
-        else Wish(Mine with { Ready = !Mine.Ready });
+        else Wish(_session!.Mine with { Ready = !_session.Mine.Ready });
     }
 
     private void Wish(Chair wish) => _session!.Wish(wish);
@@ -204,7 +204,7 @@ public sealed partial class TogetherScreen
             if (Mine.Colour < 0)
             {
                 bool Free(int colour) => _shown.Chairs.All(c => !c.Plays || c.Colour != colour);
-                Wish(Mine with { Colour = Free(MatchChoice.Colour) ? MatchChoice.Colour : Enumerable.Range(0, Sides.Colours).First(Free) });
+                Wish(_session!.Mine with { Colour = Free(MatchChoice.Colour) ? MatchChoice.Colour : Enumerable.Range(0, Sides.Colours).First(Free) });
             }
             Callable.From(Rebuild).CallDeferred();
             return;

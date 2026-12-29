@@ -2012,7 +2012,7 @@
   "attack-move": "наступ",
   "retreat": "відступ",
   "menu": "меню",
-  "without legs": "без паль",
+  "without sea legs": "без паль",
   "sea legs": "палі",
   "Held {0} s: hit it now": "Тримають ще {0} с: бийте!",
   "{0} pulls: drive away": "Притягує {0}: тікайте",
@@ -2251,7 +2251,7 @@
   "Not here": "Не тут",
   "Earns only {0}% here": "Тут приносить лише {0}%",
   "Sea legs: works in high water, +{0}": "Палі: працює на високій воді, +{0}",
-  "{0}: without legs": "{0}: без паль",
+  "{0}: without sea legs": "{0}: без паль",
   "Floods: stops in high water": "Затопить: на високій воді стоїть",
   "{0}: sea legs, {1} more": "{0}: палі, ще {1}",
   "Sea legs: +{0}": "Палі: +{0}",
@@ -3059,7 +3059,9 @@
   "Draw a plan": "Намалювати план",
   "Draw a plan (hold)": "Намалювати план (тримати)",
   "Line: go. Ring: hold. Cross: not here": "Лінія: іти. Коло: тримати. Хрест: не сюди",
-  "Draw your plan on the map. In the match, hold:": "Намалюйте план на мапі. У матчі тримайте:"
+  "Draw your plan on the map. In the match, hold:": "Намалюйте план на мапі. У матчі тримайте:",
+  "HDR": "HDR",
+  "Not on this screen": "Не на цьому екрані"
  },
  "help": {
   "How to play": "Як грати",

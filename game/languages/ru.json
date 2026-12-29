@@ -2012,7 +2012,7 @@
   "attack-move": "наступать",
   "retreat": "отход",
   "menu": "меню",
-  "without legs": "без свай",
+  "without sea legs": "без свай",
   "sea legs": "сваи",
   "Held {0} s: hit it now": "Схвачен, {0} с: бейте сейчас",
   "{0} pulls: drive away": "{0} тянет: уезжайте",
@@ -2251,7 +2251,7 @@
   "Not here": "Не здесь",
   "Earns only {0}% here": "Здесь приносит только {0}%",
   "Sea legs: works in high water, +{0}": "Сваи: работает и в прилив, +{0}",
-  "{0}: without legs": "{0}: без свай",
+  "{0}: without sea legs": "{0}: без свай",
   "Floods: stops in high water": "Затопит: в прилив не работает",
   "{0}: sea legs, {1} more": "{0}: сваи, доплата {1}",
   "Sea legs: +{0}": "Сваи: +{0}",
@@ -3059,7 +3059,9 @@
   "Draw a plan": "Нарисовать план",
   "Draw a plan (hold)": "Нарисовать план (удерживать)",
   "Line: go. Ring: hold. Cross: not here": "Линия: идти. Круг: держать. Крест: не сюда",
-  "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:"
+  "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:",
+  "HDR": "HDR",
+  "Not on this screen": "Не на этом мониторе"
  },
  "help": {
   "How to play": "Как играть",

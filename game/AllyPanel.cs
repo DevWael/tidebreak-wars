@@ -54,7 +54,7 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
             DrawRect(key, chosen ? Sea : Hovers(key) ? Ink : colour, false, chosen ? 4 : 3);
             if (now.Plans.Exists(d => (d.Coming >> p & 1) != 0)) Sign(key, now.Plans.Exists(d => (d.There >> p & 1) != 0) ? MarkKind.There : MarkKind.Coming, AllyMarks.ColourOf(p));
             else if (now.Marks.Exists(m => m.Player == p)) Sign(key, now.Marks.Find(m => m.Player == p).Kind, AllyMarks.ColourOf(p));
-            Button(key, _ => Battle.AskAlly(p), new Tip(nation?.Name ?? T("Ally"), T("Asks only this ally.")));
+            Button(key, press => { Battle.AskAlly(p); if (press.DoubleClick) Battle.LookAtAlly(p); }, new Tip(nation?.Name ?? T("Ally"), T("Asks only this ally.")));
         }
     }
 

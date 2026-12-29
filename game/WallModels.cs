@@ -53,7 +53,7 @@ public partial class WallModels : Node3D
         for (int union = 0; union < 2; union++)
         {
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://wall.gdshader") };
-            paint.SetShaderParameter("soviet", union);
+            paint.Tell("soviet", union);
             for (int part = 0; part < Parts; part++)
             {
                 ArrayMesh mesh = WallShapes.Of((Union)union, (Part)part);
@@ -177,6 +177,13 @@ public partial class WallModels : Node3D
     private void Shown(MultiMesh group, int count) { group.VisibleInstanceCount = count; _draws[group].Visible = count > 0; }
 
     /// <summary>Compares the pieces with what the player knows after a tick.</summary>
+    // What a wall asks about its neighbours. It is one function for all walls, so that nothing is made for each of them in each tick.
+    private Stands? _same;
+    private Snapshot _looks = null!;
+    private int _side;
+    private int SameSide(int cell) => _looks.WallAt(cell) is { } next && next.Side == _side ? next.Gate ? 2 : 1 : 0;
+    private void LayInto(Piece piece, WallView wall, int joined, Stands same) => Lay(wall.Cell, wall.Gate, joined, same, (part, where, lamp) => piece.Laid.Add((part, where, lamp)));
+
     private void Follow(Snapshot now)
     {
         _gone.Clear();
@@ -194,20 +201,18 @@ public partial class WallModels : Node3D
                 _changed = true;
             }
             if (wall.Rises > 0 && piece.View.Rises == 0 && piece.Up >= 1) piece.Torn = 0;
-            int joined = Neighbours(wall.Cell, Same);
+            (_looks, _side) = (now, wall.Side);
+            int joined = Neighbours(wall.Cell, _same ??= SameSide);
             for (int way = 0; way < 4; way++) if (At(joined, way) == 0) joined |= piece.Torn & 3 << way * 2;
             if (joined != piece.Joined || wall.Gate != piece.View.Gate)
             {
                 piece.Laid.Clear();
-                Piece laid = piece;
-                Lay(wall.Cell, wall.Gate, joined, Same, (part, where, lamp) => laid.Laid.Add((part, where, lamp)));
+                LayInto(piece, wall, joined, _same);
                 (piece.Joined, _changed) = (joined, true);
             }
             _changed |= Math.Abs(wall.Health - piece.View.Health) > 0.004f || wall.Player != piece.View.Player;
             piece.View = wall;
             piece.Wanted = wall.Gate && IsWanted(now, piece);
-
-            int Same(int cell) => now.WallAt(cell) is { } next && next.Side == wall.Side ? next.Gate ? 2 : 1 : 0;
         }
         // Both halves of a gate open together.
         for (int round = 0; round < 2; round++)

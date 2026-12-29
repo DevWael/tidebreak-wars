@@ -1,4 +1,4 @@
-# Light: HDR, reflections, ray tracing
+# Light: HDR, reflections, a sharper picture, ray tracing
 
 December 29, 2026. The owner: "I think we should think about hdr and ray tracing." This page says what is in the game now, what was tried and went out again, and what nobody has seen yet.
 
@@ -72,6 +72,45 @@ Tried: calm water that shows giants, ships and forts, made from the picture that
 ![The sea without it, the first try, the second try](../design/shots/light-mirror.jpg)
 
 It went out for one reason: it does not look better. The camera looks down steeply, so water mirrors mostly the sky, and a ship shows only a small strip of its side. The first try gave a thin rim of dots. The second gave more, but it looked like torn rags beside the hull, because the picture has no light for the sides that the camera does not see. A second camera under the water would show them, but it draws the whole world a second time, far more than the 10 % that were allowed. I took it out before any judge saw it, and its time was not measured.
+
+## A sharper picture for the same work: tried, and no
+
+The game draws a smaller picture and enlarges it (*Upscaling*): with MetalfxSpatial on a Mac, with Fsr elsewhere. Both look at one picture only. Godot also has ways that gather points over several pictures: MetalfxTemporal on a Mac and Fsr2 elsewhere. We looked at Fsr2 beside Fsr, and it stays out.
+
+![The full picture, Fsr as now, Fsr2: the rotors fall apart](../design/shots/light-enlarge.jpg)
+
+**Why not:** the rotors of helicopters fall apart into dots, with the camera still and with it moving. Gulls, thin columns of light and thin shots fray too.
+
+| Likeness to the full picture, 1 is the same | Fsr as now, smooth edges 4x | Fsr2, no other smooth edges |
+| --- | --- | --- |
+| A hundred units on the way, 59 %, camera still / moving | 0.879 / 0.879 | 0.907 / 0.899 |
+| Big battle on land, 59 %, still / moving | 0.881 / 0.880 | 0.910 / 0.889 |
+| Battle at the coast, 59 %, still / moving | 0.870 / 0.870 | 0.888 / 0.884 |
+| Big battle on land, 50 %, moving | 0.886 | 0.894 |
+| Big battle on land, 67 %, moving | 0.906 | 0.914 |
+
+So Fsr2 is a little nearer to the full picture on the whole, and less so when the camera moves. It wins on grass, roads and roofs, and loses on what a player looks at. Names and bars over units are the same with both, because they are drawn afterwards at full size.
+
+**What is a fact**
+
+- These ways must know how each point moved since the last picture. Godot knows it for the camera, the ground and whole units: its own picture of the movement shows that.
+- Fsr2 brings its own smooth edges, so the usual ones can be off. Godot's own pages call it the slowest way, and say that on a weak graphics card it may cost more than it brings.
+- MetalfxTemporal needs Metal, and has a smallest size that the Mac itself must tell.
+
+**What is a guess**
+
+- Why the rotors break: rotors, turrets, wheels and wings turn inside our own shader, by a number that comes with each unit. Godot seems to keep only the old place of a unit and not its old number, so for it a rotor stands still.
+- Smoke, shots and light are see-through and seem to have no movement of their own at all.
+- MetalfxTemporal would get the same movement from Godot, so it would most likely have the same fault. Nobody has seen it.
+- What it costs on an M1 Pro: we found no number. HDR and photos with it were not tried, because it had failed before that.
+
+**To look again:** when Godot keeps the old numbers of a unit too, or when rotors turn as parts of their own. Then start the game on the Mac with `-- --enlarge=MetalfxTemporal --set=Smoothing:0` and look at three things:
+
+1. A helicopter in the air, and a tank that turns its turret: are rotor and gun whole?
+2. A big fight while the camera moves: do units, shots or gulls pull something behind them?
+3. The number of pictures in a second, beside the game as it is now.
+
+The pictures here come from `FPS=60 tools/twelve.sh FOLDER land` with `--frames=24 --pan=100 --enlarge=Fsr2 --scale=0.59 --set=Smoothing:0`. `--vectors` shows the movement that Godot knows.
 
 ## Ray tracing
 

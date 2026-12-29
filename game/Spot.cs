@@ -22,7 +22,7 @@ public sealed partial class Spot : MeshInstance3D
         Visible = false;
     }
 
-    private void Set(string name, Variant value) => _paint.SetShaderParameter(name, value);
+    private void Set(string name, Variant value) => _paint.SetShaderParameter(Telling.Name(name), value);
 
     /// <param name="turn">How far the marks have turned, or how far the shock has run, in m.</param>
     /// <param name="washed">Fallout: how high the sea has been.</param>
