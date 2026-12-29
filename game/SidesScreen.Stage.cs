@@ -259,7 +259,7 @@ public abstract partial class SidesScreen
         public override void _Draw()
         {
             Look.Turn(this);
-            if (IsHovered() && !Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Kit.Lit, 0.7f), Kit.Chosen, 2);
+            if (IsHovered() && !Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Kit.Rest, 0.16f));
             float side = _letters * 0.2f;
             Vector2 at = new(Size.X - 16 - side, Size.Y / 2 + 3);
             if (!Disabled) DrawPolyline([at + new Vector2(-side, -side / 2), at + new Vector2(0, side / 2), at + new Vector2(side, -side / 2)], Kit.Chosen, _letters * 0.075f, true);

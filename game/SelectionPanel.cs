@@ -97,7 +97,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             float left = strip.Size.X - 17, wide = Wide(name, Kit.Text, Title);
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? Kit.Small : 10, (int)(Kit.Text * left / wide)) : Kit.Text, Ink, font: Title);
         }
-        DrawRect(frame, Hovers(frame) ? Ink : Kit.Corner, false, 1.5f);
+        if (Hovers(frame)) DrawRect(frame, Pointed);
+        DrawRect(frame, Kit.Corner, false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
         // The way back to them. The other button does what the key does: the next type leads, or all of this one are chosen.
         Button(frame, press =>
@@ -188,7 +189,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             types = [.. all.Skip(_tiles * most).Take(most)];
             wide = (box.Size.X - turn - most * gap) / most;
             var more = new Rect2(box.End.X - turn, box.Position.Y - 2, turn, high);
-            Part(this, more, Kit.Steel, Hovers(more) ? Ink : new Color(Line, 0.6f));
+            Part(this, more, Hovers(more) ? Kit.Steel.Lerp(Ink, 0.16f) : Kit.Steel, new Color(Line, 0.6f));
             Plain(this, new Vector2(more.GetCenter().X, more.Position.Y + 28), $"+{all.Length - types.Length}", Kit.Text, Ink, HorizontalAlignment.Center, Title);
             Icon(this, "right", new Vector2(more.GetCenter().X, more.Position.Y + 43), 16, Ink);
             Button(more, _ => _tiles++, new Tip(T("More"), ""));
@@ -202,7 +203,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var tile = new Rect2(box.Position.X + n * (wide + gap), box.Position.Y - 2, wide, high);
             bool hot = Hovers(tile), drowns = !Battle.PointerOnScreen && caught.Contains(type.Mover) && !all.All(g => caught.Contains(Battle.Match.World.Types[g.Key].Mover)); // when it is so for all, the line at the mouse says it once
             bool hurt = units.Any(u => now.Health[u] < 0.995f || now.Caught[u]);
-            if (leads || hot) Part(this, tile, leads ? Kit.Lit : Kit.Steel.Lightened(0.1f), leads ? Sea : null, 1.6f);
+            if (leads || hot) Part(this, tile, leads ? Kit.Lit : Kit.Steel.Lerp(Ink, 0.16f), leads ? Sea : null, 1.6f);
             var photo = new Rect2(tile.Position + new Vector2(3, 3), broad ? 66 : wide - 6, high - 6 - (hurt || broad ? foot - 3 : 0));
             Photo(this, type, photo, Colors.White, 0.42f, 1.15f);
             if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 30), $"×{units.Length}", Kit.Title, Ink, font: Title);
@@ -528,7 +529,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var tile = new Rect2(left, low, wide, 38);
             Photo(this, waits, tile, new Color(0.80f, 0.84f, 0.88f), 0.42f, 1.25f);
             if (next.Share > 0) Bar(this, new Rect2(tile.Position.X, tile.End.Y - 5, wide, 5), next.Share, Sea);
-            DrawRect(tile, Hovers(tile) ? Ink : new Color(Line, 0.6f), false, 1.2f);
+            if (Hovers(tile)) DrawRect(tile, Pointed);
+            DrawRect(tile, new Color(Line, 0.6f), false, 1.2f);
             Button(tile, press => Click(press, next), new Tip(waits.Name, About(own, next)));
             left += wide + 5;
         }

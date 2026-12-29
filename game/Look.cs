@@ -305,6 +305,9 @@ public static class Look
                 put(new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]), new Rect2(from[column] * finer, from[row] * finer, (from[column + 1] - from[column]) * finer, (from[row + 1] - from[row]) * finer));
     }
 
+    /// <summary>Lies over a picture that the mouse points at: it only gets lighter. A white frame belongs to the controller.</summary>
+    public static readonly Color Pointed = new(Ink, 0.16f);
+
     private static StyleBox? _key, _hotKey, _litKey, _idleKey;
 
     /// <summary>A key of the battle screen: the same steel plate as that of the menus.</summary>
