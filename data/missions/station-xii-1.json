@@ -65,7 +65,7 @@
       {"send": {"type": "gold-runner", "player": 1, "at": "home", "tag": "anisa", "name": "Teta Anisa", "model": "granny-cart", "calm": true, "least": 100, "order": "Move", "to": "by-door"}}]},
     {"id": "yes", "when": [{"after": "sesame", "seconds": 6}], "do": [{"say": "simsim", "text": "Yes? Open what? I only do the tea.", "mood": "his name is Sesame, he puts his tray down"}]},
     {"id": "shove", "when": [{"after": "yes", "seconds": 5}, {"near": "square", "who": "anisa", "least": 1}], "do": [{"say": "anisa", "text": "Move over, children. I have brought my own chair.", "mood": "gently, and two armies move over"}]},
-    {"id": "settled", "when": [{"after": "shove", "seconds": 4}], "wait": 3, "do": [{"goal": "tea"}, {"calm": 0}, {"say": "anisa", "text": "There are glasses behind that door. First I drink my tea. Then I go home.", "mood": "says the whole secret, and nobody hears it"}]},
+    {"id": "settled", "when": [{"after": "shove", "seconds": 4}], "wait": 3, "do": [{"goal": "tea"}, {"calm": [0, 0, 20, 40]}, {"say": "anisa", "text": "There are glasses behind that door. First I drink my tea. Then I go home.", "mood": "says the whole secret, and nobody hears it"}]},
     {"id": "code", "when": [{"after": "settled", "seconds": 7}], "do": [{"say": "iran", "text": "Glasses? Write that down, everybody. That is surely a code word.", "mood": "whispers to forty people"}]},
     {"id": "push", "when": [{"after": "settled", "seconds": 10}], "every": [40, 34, 29, 31], "times": 5, "until": "drunk", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [2, 2, 3, 3], "at": "east", "order": "Attack", "to": "door"}},
