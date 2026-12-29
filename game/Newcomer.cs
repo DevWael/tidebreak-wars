@@ -16,8 +16,8 @@ public static class Newcomer
     /// <summary>For tests and pictures. They are never new by themselves, or each of them would have another first screen.</summary>
     internal static bool? Pretends { get; set; }
 
-    /// <summary>Nothing was ever played or chosen: no match that is over, saved or can be seen again, no mission, no war, and no choice of a match.</summary>
-    public static bool IsNew => Pretends ?? (HasNoSkirmish && !Godot.FileAccess.FileExists("user://missions.cfg") && !Godot.FileAccess.FileExists("user://war.json")
+    /// <summary>Nothing was ever played or chosen: no match that is over, saved or can be seen again, no mission won, no war, and no choice of a match.</summary>
+    public static bool IsNew => Pretends ?? (HasNoSkirmish && !Campaign.HasWon && !Godot.FileAccess.FileExists("user://war.json")
         && Records.Book.Matches.Count == 0 && Saves.Shelf.List().Length == 0 && Replays.Shelf.List().Length == 0);
 
     /// <summary>He has won no match yet and has never changed the set-up: so what is chosen there is not his own choice.</summary>
