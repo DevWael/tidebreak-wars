@@ -79,9 +79,14 @@ public partial class Battle
                 try
                 {
                     long from = Stopwatch.GetTimestamp();
-                    byte[] match = State.Save();
+                    MatchState.Held match = State.Hold();
                     Stalls.Saved(Stopwatch.GetTimestamp() - from); // the world stands for as long
-                    wanted.SetResult(new SavedMoment(head, match, screen));
+                    // The match goes on, and the bytes are taken away beside it.
+                    Beside.Run(() =>
+                    {
+                        try { using (match) wanted.SetResult(new SavedMoment(head, match.ToArray(), screen)); }
+                        catch (Exception problem) { wanted.TrySetException(problem); }
+                    });
                 }
                 catch (Exception problem) { wanted.SetException(problem); }
             if (tick) Play();

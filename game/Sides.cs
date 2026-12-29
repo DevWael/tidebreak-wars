@@ -18,6 +18,8 @@ public static class Sides
     /// <summary>In place of the colour of an ally, when the settings want blue, green and red. It is behind those that can be chosen.</summary>
     private const int Friend = Colours, Me = 0, Foe = 1;
 
+    private static readonly int[] _cool = [0, 4, 5, 3, 7, 6, 2, 1], _warm = [1, 2, 6, 7, 3, 5, 4, 0];
+
     /// <summary>For the screen, for paint on hulls and walls, and for beams and rings of light.</summary>
     private static readonly Color[] Flat = [new("5aa9ee"), new("ef6b57"), new("e9d11a"), new("7b57e6"), new("42e6b5"), new("2b6b48"), new("cc2979"), new("956709"), new("6fe08a")];
     private static readonly Color[] Coats = [new("1c56b4"), new("b02a1a"), new("f0e005"), new("431758"), new("18f1bc"), new("398e6a"), new("ff75f3"), new("b38221"), new("4fd84a")];
@@ -54,9 +56,9 @@ public static class Sides
         }
         Array.Fill(_colour, -1);
         for (int p = 0; p < players.Length; p++) if (players[p].Colour is { } wanted && wanted is >= 0 and < Colours && !_colour.Contains(wanted)) _colour[p] = wanted;
-        // Who has not chosen gets what is left, in the order of the list: first you, then one of each enemy team, then the others.
+        // Who has not chosen gets what is left, your side the cool colours first and the others the warm ones, so that a friend is never amber beside a yellow enemy: first you, then one of each enemy team, then the others.
         foreach (int p in Enumerable.Range(0, players.Length).OrderBy(p => p == Battle.Player ? 0 : _lead[players[p].Side] == p ? 1 : 2))
-            if (_colour[p] < 0) _colour[p] = Enumerable.Range(0, Colours).First(c => !_colour.Contains(c));
+            if (_colour[p] < 0) _colour[p] = (players[p].Side == Own ? _cool : _warm).First(c => !_colour.Contains(c));
     }
 
     /// <summary>Which of the colours a player has on the screen now. The switch in the settings works at once, also in the middle of a match. On the map of the conquest everybody keeps his own: there several enemies stand beside each other.</summary>

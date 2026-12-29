@@ -67,7 +67,7 @@ One against one, each match played twice with the sides changed, 200 matches for
 
 ## What one sees: the water, the retreat, the feint
 
-They win neither more nor less, and that is enough: they are there because a person sees them. On Wadden Sea and Nile Delta, Admiral with all three against Admiral without any of them, 200 new matches each: **50.5 %** ± 2.5 and **51.5 %** ± 2.3. In a match of 20 minutes a computer springs a trap about once (0.8), turns round with a group three times and feints every second time, the bold ones about once.
+On these two maps they win neither more nor less, and that is enough: they are there because a person sees them. On Wadden Sea and Nile Delta, Admiral with all three against Admiral without any of them, 200 new matches each: **50.5 %** ± 2.5 and **51.5 %** ± 2.3. In a match of 20 minutes a computer springs a trap about once (0.9), turns round with a group three times and feints every second match, the bold ones about once.
 
 **The water behind you.** For two minutes before tanks have to be off the flats it looks for an army of yours on its own side that has no dry way home. When it is clearly stronger there, everybody at home goes for that army. *Go home in time, or stay out of its reach.*
 
@@ -94,6 +94,7 @@ A third of all that was lost on the large coasts fell to Zeppelins, Hammerheads 
 | Admiral, with it against without it | |
 | --- | --- |
 | Storm Coast, 100 matches | **60.5 %** ± 3.5 |
+| Storm Coast, 100 other matches, after the repairs | **59.5 %** ± 3.8 |
 | Nile Delta, 200 matches | 49.8 % ± 1.0 |
 
 ## Unlimited money
@@ -113,24 +114,29 @@ Now it looks for ground for all of them at once and remembers where it has looke
 
 | With unlimited money, Admiral with everything new against Admiral of 0.22, 48 matches each | |
 | --- | --- |
-| Wadden Sea | **77.1 %** ± 3.3 (other matches: 77.1 % and 79.2 %) |
-| Nile Delta | **79.2 %** ± 4.9 |
-| Salt Coast, 2 against 2, 20 matches | 52.5 % ± 6.9, so nothing shown |
+| Wadden Sea | **75.0 %** ± 4.0 |
+| Nile Delta | **81.2 %** ± 4.3 |
+| Salt Coast, 2 against 2, 20 matches, a version before the last | 52.5 % ± 6.9: nothing shown |
 
-These matches were stopped after 14 minutes (12 on Salt Coast), and whoever owned three fifths of everything then had won: about half of them ended so. Two that answer each other's aircraft need longer.
+**Walls** come as soon as the first guns stand (after about 100 seconds), and not after five minutes: by then the new batteries had filled the ground before them, and Admiral built walls in 1 of 12 matches. Now in 12 of 12 on Wadden Sea and on Nile Delta. The strength stayed: 81.2 % ± 4.5 and 79.2 % ± 6.8 in 24 matches each.
 
-**Ticks:** eight Admirals with unlimited money, six minutes: the worst half minute takes 4.8 ms a tick on average, and 5.1 ms before.
+These matches were stopped after 14 minutes (12 on Salt Coast), and whoever owned three fifths of everything then had won. About half of them ended so on Wadden Sea, a third on Nile Delta, all on Salt Coast. Three sets of matches with earlier versions gave 77 to 79 %.
+
+**Ticks**, eight Admirals with unlimited money, two seeds, six minutes, from minute 1.5 on: the longest one takes 14 ms, and 15 ms before. Only one is longer, 32 to 33 ms (before 33 to 34): the first time that somebody builds walls, once for each start of the program. The average is the same. An earlier version of this page spoke of 34 to 67 ms. That was the tool and not the game: it did not translate the program as the game does, and showed the translating.
 
 ## All of it together
 
-Everything new against 0.22, matches that chose nothing:
+Everything new against 0.22, in matches that chose nothing:
 
 | | Wadden Sea | Nile Delta | Storm Coast |
 | --- | --- | --- | --- |
-| Admiral | 55.0 % ± 2.6 (200) | 49.5 % ± 2.1 (200) | 52.0 % ± 3.8 (100) |
-| Hard | 49.0 % ± 2.0 (200) | 49.0 % ± 1.9 (200) | |
+| Admiral | 50.0 % ± 2.2 (200) | 51.5 % ± 2.2 (200) | 51.5 % ± 4.2 (100) |
+| Hard | 47.0 % ± 2.6 (200) | 49.0 % ± 1.9 (200), a version before the last | not measured |
 
-Admiral still beats Hard in 95 of 100 (60 matches, Wadden Sea).
+- **So with the usual money Admiral and Hard are as strong as in 0.22, not stronger.** Hard on Wadden Sea is at the lower edge: three sets of 200 with three versions gave 46.5 %, 49.0 % and 47.0 %.
+- **On Storm Coast the tricks seem to cost what the answer to aircraft wins.** In the same 100 matches: the answer alone 59.5 % ± 3.8, everything without the retreat 56.0 % ± 4.2, everything 51.5 % ± 4.2. The differences are not much larger than chance. That the way home counts more now did not change it (52.0 % before). Whether large coasts should do without the retreat is open.
+- **The levels stay in order:** Admiral beats the Hard of 0.22 in 95 % ± 2.8 (60 matches, Wadden Sea).
+- **Not measured again:** how often the commanders are recognized, and which union wins. The balance of the countries is counted on this version.
 
 ## Tried, and out again
 

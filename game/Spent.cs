@@ -38,8 +38,35 @@ public static class Spent
     public static void Rest() { if (On) { Go(-1); } }
     /// <summary>The ms of each part since the program began.</summary>
     public static void Sum(double[] into) => _sum.CopyTo(into, 0);
-    /// <summary>The longest tick of the rules since the last time, in ms.</summary>
-    public static double TakeLongest() => Interlocked.Exchange(ref _worst, 0) * 1000.0 / Stopwatch.Frequency;
+    /// <summary>The longest tick of the rules since the last time, in ms, and what most of it was.</summary>
+    public static (double Took, string Of) TakeLongest() { lock (_steps) { var longest = Longest(); (_worst, _worstOf) = (0, ""); return longest; } }
+    /// <summary>The same, and it stays.</summary>
+    public static (double Took, string Of) Longest() { lock (_steps) return (_worst * 1000.0 / Stopwatch.Frequency, _worstOf); }
+
+    // The parts of the tick that runs now, as the rules name them. Only the thread of that tick writes here.
+    private static readonly List<string> _steps = [];
+    private static readonly long[] _tookStep = new long[64];
+    private static string _worstOf = "";
+    private static int _step = -1;
+    private static long _stepSince;
+    private static readonly Action<string> _hears = Hear;
+
+    private static void Hear(string step)
+    {
+        EndStep();
+        _step = _steps.IndexOf(step);
+        if (_step < 0 && _steps.Count < _tookStep.Length) lock (_steps) { _step = _steps.Count; _steps.Add(step); }
+    }
+
+    private static void EndStep()
+    {
+        long now = Stopwatch.GetTimestamp();
+        if (_step >= 0) _tookStep[_step] += now - _stepSince;
+        _stepSince = now;
+    }
+
+    private static string StepsOf() => string.Join(", ", Enumerable.Range(0, _steps.Count).OrderByDescending(n => _tookStep[n]).Take(4) // no text
+        .Select(n => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{_steps[n]} {_tookStep[n] * 1000.0 / Stopwatch.Frequency:0.#}"))); // no text
 
     /// <summary>What comes now belongs to this part.</summary>
     public static void To(Part part) { if (On) Go((int)part); }
@@ -53,7 +80,14 @@ public static class Spent
     }
 
     /// <summary>One tick of the rules, which runs beside the drawing.</summary>
-    public static Tick OfRules() => new(On ? Stopwatch.GetTimestamp() : 0);
+    public static Tick OfRules()
+    {
+        if (!On) return new(0);
+        Array.Clear(_tookStep);
+        _step = -1;
+        Rules.Steps.Listen(_hears);
+        return new(Stopwatch.GetTimestamp());
+    }
 
     private static void Go(int part)
     {
@@ -94,9 +128,11 @@ public static class Spent
         {
             if (from == 0) return;
             long took = Stopwatch.GetTimestamp() - from;
+            Rules.Steps.Listen(null);
+            EndStep();
             Interlocked.Add(ref _ticking, took);
             Interlocked.Increment(ref _ticks);
-            if (took > Interlocked.Read(ref _worst)) Interlocked.Exchange(ref _worst, took);
+            if (took > Interlocked.Read(ref _worst)) lock (_steps) (_worst, _worstOf) = (took, took > Stopwatch.Frequency / 100 ? StepsOf() : ""); // under 10 ms nobody asks
             if (took > Interlocked.Read(ref _longest)) Interlocked.Exchange(ref _longest, took); // only one tick runs at a time
         }
     }

@@ -1,5 +1,6 @@
 using Godot;
 using static TidebreakWars.Game.Look;
+using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
@@ -13,7 +14,8 @@ public sealed record Tip(string Title, string Text, Act? Act = null, TipCard? Ca
 /// <param name="State">What matters now: why it cannot be ordered, or whether it will be in time.</param>
 /// <param name="Foot">What the mouse buttons do.</param>
 /// <param name="Drowns">Which of the lines gets the sign that the sea is in the way, or -1.</param>
-public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (string Name, string Text, Color Colour)[] Lines, string State, Color StateColour, string Foot, int Drowns = -1);
+/// <param name="Opens">The building that is missing: then the state stands large beside its picture, before all else.</param>
+public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (string Name, string Text, Color Colour)[] Lines, string State, Color StateColour, string Foot, int Drowns = -1, UnitType? Opens = null);
 
 /// <summary>A small panel next to the button under the mouse.</summary>
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
@@ -69,6 +71,14 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             if (text != "") top = Words(new Vector2(x, top), text, room, Kit.Small, Soft, draws) + 4;
             if (card == null) return top - at.Y + 12;
 
+            if (card.Opens is { } missing)
+            {
+                var photo = new Rect2(x, top + 6, 124, 78);
+                if (draws) { Photo(this, missing, photo, Colors.White); DrawRect(photo, Kit.Corner, false, 1.5f); }
+                float left = photo.Size.X + 14, tall = Tall(card.State, room - left, Kit.Text);
+                Words(new Vector2(x + left, photo.Position.Y + Math.Max(0, (photo.Size.Y - tall) / 2)), card.State, room - left, Kit.Text, Ink, draws);
+                top = Math.Max(photo.End.Y, photo.Position.Y + tall) + 10;
+            }
             float each = x;
             if (draws && card.Facts.Length > 0)
             {
@@ -90,7 +100,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 if (draws && n == card.Drowns) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
                 top = Words(new Vector2(x + names, top), says, room - names, Kit.Small, Ink, draws) + 5;
             }
-            if (card.State != "")
+            if (card.State != "" && card.Opens == null)
             {
                 float ends = Words(new Vector2(x + 12, top + 9), card.State, room - 20, Kit.Small, card.StateColour, false) + 5;
                 if (draws)
