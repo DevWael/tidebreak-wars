@@ -102,6 +102,7 @@ public sealed partial class Match
         if (isle.FellAt != 0)
         {
             if (tick - isle.FellAt == IslePlan.DropsAfter && !isle.Walled) foreach (int i in World.Below(byte.MaxValue, (x, y) => IslePlan.Oval(isle.Local(x, y).Side, isle.Local(x, y).Ahead) < 1010)) World.Harm(i, 10_000_000, isle.Player);
+            if (tick - isle.FellAt == IslePlan.DropsAfter) CrushWalls(isle);
             if (tick - isle.FellAt >= IslePlan.FallsFor && Winner < 0) Winner = Setup.Players[0].Side;
             return;
         }
@@ -381,11 +382,15 @@ public sealed partial class Match
         byte side = Setup.Players[isle.Player].Side;
         if (!CanKneel(isle.X, isle.Y)) return;      // it only stands lower, in the water
         foreach (int i in World.Below(side, (x, y) => IslePlan.Oval(isle.Local(x, y).Side, isle.Local(x, y).Ahead) < 1010)) World.Harm(i, 10_000_000, isle.Player);
+        CrushWalls(isle);
         FindWalls(isle);
         Map.Wall(isle.Walls, true);
         Map.OnIsle = new(isle.X, isle.Y, isle.FaceX, isle.FaceY);
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.OfIsle(i) && Map.IsBlocked(World.CellOf(i))) World.MakeRoom(i);
     }
+
+    // Walls are no units: without this a line across the flats stood on inside its rock, and stopped whoever went up on it.
+    private void CrushWalls(Isle isle) => World.LoseWalls((x, y) => IslePlan.HeightAt(isle.Local(x, y).Side, isle.Local(x, y).Ahead) >= 0);
 
     private void FindWalls(Isle isle)
     {
@@ -405,6 +410,7 @@ public sealed partial class Match
         if (!isle.Walled) return;
         foreach (int i in World.Below(Setup.Players[isle.Player].Side, (x, y) => IslePlan.HeightAt(isle.Local(x, y).Side, isle.Local(x, y).Ahead) > 3000))
             if (World.Kind[i] != Mover.Foot) World.Harm(i, 10_000_000, isle.Player); else World.Harm(i, TypeAt(i).Health * 40L, isle.Player);
+        CrushWalls(isle);                           // and what somebody has built on it goes with it
         Map.Wall(isle.Walls, false);
         Map.OnIsle = null;
         isle.Walls.Clear();
