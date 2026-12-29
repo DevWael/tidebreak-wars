@@ -188,9 +188,9 @@ public sealed partial class SetupScreen : ChoiceScreen
         Menu.Rule(war, "RulePlaces", T("Places to capture"), ["", ""], MatchChoice.Places ? 1 : 0, 1, _ => View("places"), n => MatchChoice.SetPlaces(n == 1), room ? "" : bases ? T("Only on the large maps") : T("Only with bases")); // no text
 
         HBoxContainer foot = Menu.Foot(body);
-        if (foot.HasNode("Normal")) return;
+        if (foot.HasNode("Normal")) return; // no text
         Menu.BackToNormal(foot, () => { MatchChoice.SetUsualRules(); FillRules(body); });
-        foot.MoveChild(foot.GetNode("Normal"), 0);
+        foot.MoveChild(foot.GetNode("Normal"), 0); // no text
 
         VBoxContainer Half() { VBoxContainer half = Menu.Column(both, 8, true); half.CustomMinimumSize = new Vector2(100, 0); return half; }
         static Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
