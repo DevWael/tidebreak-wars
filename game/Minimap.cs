@@ -345,6 +345,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         if (now.Harbour is { } harbour) PaintHarbour(harbour, box.Position, scale);
         if (now.Isle is { } isle) PaintIsle(isle, box.Position, scale);
         PaintAllies(now, box, scale);
+        PaintSigns(box, scale);
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         if (now.Sight is { } sight) GoalPanel.Mark(this, box.Position + new Vector2(sight.X, sight.Z) * scale, 12, Clock * 2);
         if (now.FriendDuty is { Place: { } his } && now.FriendDuty.Number != now.Duty?.Number) // his goal is a ring in his colour, and does not beat

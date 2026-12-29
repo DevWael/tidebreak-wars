@@ -1,0 +1,184 @@
+using System.Net;
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Together;
+using Phase = TidebreakWars.Together.Stage; // the game has a stage of its own
+
+namespace TidebreakWars.Game;
+
+// --only=evening: an evening of three. Two matches with the score between them, somebody who comes late and gets the army of a computer,
+// a tournament in which this player has to wait and watches, and the goodbye. The others are sessions in this program: see SelfTest.Friends.cs.
+public partial class SelfTest
+{
+    private async Task CheckEvening()
+    {
+        Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
+        async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(4); }
+        async Task<bool> Soon(Func<bool> done, int seconds = 25)
+        {
+            for (ulong last = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < last;) { if (done()) return true; await Frames(1); }
+            return done();
+        }
+        Mate Sit(string name, string country, int port, Passport? passport = null)
+        {
+            var mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, port), passport ?? Passport.New(name, country), version: Main.Version));
+            AddChild(mate);
+            return mate;
+        }
+        async Task<Battle> Begins()
+        {
+            await Soon(() => main.BattleTogether is { Now.Tick: > 5 }, 90);
+            HideWorld(main.BattleTogether!);
+            return main.BattleTogether!;
+        }
+        // A race for vents is over as soon as somebody has the points.
+        async Task Wins(Battle battle, int side)
+        {
+            battle.Match.Points[side] = battle.Match.PointsToWin * Tide.TicksPerSecond;
+            await Soon(() => main.ScreenNow is ResultScreen, 40);
+            await Frames(4);
+        }
+
+        Evenings.Clear();
+        Main.Curtains = false;
+        MatchChoice.SetBases(true);
+        MatchChoice.SetMap("Storm Coast");
+        main.ShowTogether();
+        await Frames(4);
+        await Hit("OpenMatch");
+        await Soon(() => Seen("Go") != null);
+        Session host = ((TogetherScreen)main.ScreenNow!).Session!;
+        Passport samis = Passport.New("Sami", "germany");
+        Mate sami = Sit("Sami", "germany", host.Port, samis);
+        await Soon(() => !Seen("Go")!.Disabled);
+        await Frames(6);
+        await Hit("KindHarbour");
+        Check("king of the harbour with one press", await Soon(() => sami.Session.Table!.Frame is { Harbour: true, Mode: MatchMode.Bases }) && Seen("KindHarbour")!.ButtonPressed);
+        await Hit("KindVents");
+        Check("and a race for vents with another one", await Soon(() => sami.Session.Table!.Frame is { Harbour: false, Mode: MatchMode.Vents }) && Seen("Evening") == null);
+        sami.Session.Wish(sami.Session.Table!.Chairs[1] with { Ready = true });
+        await Soon(() => !Seen("Go")!.Disabled);
+        await Hit("Go");
+
+        // ---- The first match, and the score ----
+        Battle battle = await Begins();
+        await Wins(battle, 0);
+        Check("the match is in the evening at once", host.Evening is { Games.Length: 1 } && host.Evening.CupsOf(Identity.Passport.Print) == 1);
+        await Press("To the table");
+        Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<EveningStrip>(main).Any()) && Find<EveningStrip>(main).Last().Standings.First().Cups == 1);
+        await Frames(40);
+        Check("everybody is ready, and the key says what comes", Seen("Go") is { Disabled: false, Text: "REVENGE" } && Seen("NextSides") != null && Seen("NextCoast") != null && Seen("NextTeams") == null && Fits() && Inside(), Seen("Go")!.Text);
+        Shoot("evening-table");
+        int[] before = host.Last!.Value.Starts;
+        await Hit("NextSides");
+        battle = await Begins();
+        Check("the sides are changed with one press", battle.Match.World.StartOf(0) == before[1] && battle.Match.World.StartOf(1) == before[0], $"{string.Join(",", before)} and {battle.Match.World.StartOf(0)}, {battle.Match.World.StartOf(1)}");
+
+        // ---- Somebody comes late ----
+        Mate lena = Sit("Lena", "france", host.Port);
+        Check("who comes late watches", await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing }) && host.Persons.Count == 2);
+        await Wins(battle, 1);
+        await Press("To the table");
+        Check("and has a chair afterwards", await Soon(() => main.ScreenNow is TogetherScreen && host.Table?.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && Seen("Go") is { Disabled: false }));
+        Check("the third one can be mixed in", await Soon(() => Seen("NextTeams") != null));
+        await Frames(6);
+
+        // ---- A tournament ----
+        await Hit("KindTourney");
+        Check("a tournament of three has three matches", await Soon(() => host.Table!.Tourney is { Duels.Length: 3 } && Find<TourneyPlan>(main).Any()) && Seen("Go") is { Disabled: false, Text: "NEXT MATCH" } && Seen("NextCoast") == null);
+        await Frames(4);
+        Shoot("evening-tourney");
+        Tourney tourney = host.Table!.Tourney!;
+        bool plays = tourney.SideOf(Identity.Passport.Print) >= 0;
+        for (int n = 0; plays && n < 2; n++) // until this player has to wait
+        {
+            await Hit("Go");
+            await Wins(await Begins(), 0);
+            await Press("To the table");
+            await Soon(() => main.ScreenNow is TogetherScreen && host.Table?.Tourney is { } now && now.Duels[n].Won >= 0 && Seen("Go") != null);
+            plays = host.Table!.Tourney!.SideOf(Identity.Passport.Print) >= 0;
+        }
+        await Hit("Go");
+        battle = await Begins();
+        WatchPanel watch = main.Hud!.Part<WatchPanel>();
+        Check("who waits watches the match that runs", host.Watches && battle.LooksOn && !battle.Now.Open && await Soon(() => watch.Pressed.Count(k => k.Key.StartsWith("eyes")) == 2));
+        Shoot("evening-watch");
+        int looked = Battle.Player, orders = battle.Match.Log.Count;
+        battle.Give(OrderKind.Move, battle.Match.World.Map.Front(0), -1);
+        await Frames(20);
+        Check("he gives no orders", battle.Match.Log.Count == orders);
+        await Click(watch.Pressed[$"eyes{1 - looked}"].GetCenter(), MouseButton.Left);
+        Check("and looks through the eyes of the other one with one press", await Soon(() => Battle.Player == 1 - looked && main.BattleTogether != battle && main.BattleTogether!.Now.Tick > 0));
+        battle = main.BattleTogether!;
+        HideWorld(battle);
+        int then = battle.Now.Tick;
+        Check("while the match goes on", await Soon(() => battle.Now.Tick > then + 20) && battle.LooksOn && Sides.PersonOf(0) != null);
+        await Wins(battle, 0);
+        Check("at the end he reads who has won", battle.Verdict == $"{Sides.FullName(0)} WINS".ToUpperInvariant(), battle.Verdict);
+        Shoot("evening-verdict");
+        await Press("To the table");
+        await Soon(() => main.ScreenNow is TogetherScreen && Seen("Go") != null);
+        // By chance this player has had to wait at once, or only in the last match.
+        bool over = host.Table!.Tourney!.Champion >= 0;
+        Check("a match of a tournament gives no cup, and the whole gives one", host.Evening!.Games.Length == (over ? 3 : 2) && host.Table.Tourney.Duels.Any(d => d.Won >= 0), $"{host.Evening.Games.Length}");
+        await Frames(8);
+        Shoot("evening-plan");
+
+        // ---- The army of a computer ----
+        if (!over) await Hit("KindTourney");
+        await Soon(() => host.Table!.Running == null && Seen("KindTourney") is { ButtonPressed: false });
+        lena.Session.Dispose();
+        lena.QueueFree();
+        await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 2);
+        await Hit("AddComputer");
+        await Soon(() => host.Table!.Chairs.Any(c => c.Kind == ChairKind.Computer) && Seen("Go") is { Disabled: false });
+        await Frames(4);
+        await Hit("Go");
+        battle = await Begins();
+        lena = Sit("Lena", "france", host.Port);
+        await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing });
+        lena.Session.Ask(2);
+        watch = main.Hud!.Part<WatchPanel>();
+        Check("somebody asks for the army of the computer, and everybody has a key for it", await Soon(() => watch.Pressed.ContainsKey("yes")) && host.Asking is { Player: 2, Name: "Lena" });
+        Shoot("evening-asks");
+        await Click(watch.Pressed["yes"].GetCenter(), MouseButton.Left);
+        Check("one yes is not enough", await Soon(() => host.Asking is { Yes: [0] }) && !watch.Pressed.ContainsKey("yes") && lena.Session.Watches);
+        sami.Session.Answer(true);
+        Check("when all agree it is hers", await Soon(() => host.PersonOf(2)?.Name == "Lena" && !battle.Match.IsLed(2)) && lena.Session is { Watches: false, Player: 2 });
+        lena.Session.Dispose();
+        Check("and when she leaves a computer has it again", await Soon(() => battle.Match.IsLed(2)));
+
+        // ---- Goodbye ----
+        host.NotePeak(host.Evening.Games[1].Seed, new Peak(400, 3, 700_000, 900_000, 12_000, host.Evening.Games[1].Won[0]));
+        await Wins(battle, 0);
+        await Press("Main menu");
+        Check("whoever goes home sees who has won the evening", await Soon(() => main.ScreenNow is GoodbyeScreen) && Seen("Goodbye") != null && Fits() && Inside());
+        await Soon(() => false, 2); // they have come up
+        Shoot("evening-goodbye");
+        Check("and the others play on at another computer", await Soon(() => sami.Session.IsHost, 30));
+        Check("the evening is kept", Evenings.All is [{ Games.Length: var games }] && games == (over ? 4 : 3));
+        ulong[] both = [Identity.Passport.Print, .. host.Evening.Friends.Select(f => f.Key)];
+        Check("and the next one knows who won it", Evenings.LastWinners(both, null).SequenceEqual(host.Evening.Winners) && Evenings.LastWinners(both, host.Evening).Length == 0);
+        await Hit("Goodbye");
+        Check("and then the first screen", Find<HomeScreen>(main).Any() && host.Stage == Phase.Ended);
+        sami.Session.Dispose();
+
+        // ---- The next evening ----
+        Evenings.Clear();
+        Evenings.Keep(host.Evening with { Id = 77, Last = host.Evening.Last - 2 * Evening.Ends });
+        main.ShowTogether();
+        await Frames(4);
+        await Hit("OpenMatch");
+        await Soon(() => Seen("Go") != null);
+        Session next = ((TogetherScreen)main.ScreenNow!).Session!;
+        sami = Sit("Sami", "germany", next.Port, samis);
+        Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && Seen("Evening") == null && next.Evening is { IsEmpty: true });
+        await Frames(20);
+        Shoot("evening-next");
+        await Press("Back");
+        sami.Session.Dispose();
+        Main.Curtains = null;
+        MatchChoice.SetBases(true);
+        Evenings.Clear();
+    }
+}

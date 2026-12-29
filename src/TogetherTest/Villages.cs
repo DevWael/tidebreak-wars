@@ -53,7 +53,7 @@ internal static class Villages
         var all = new List<Participant>();
         ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
         ICarrier first = House();
-        var passports = Enumerable.Range(0, people).Select(n => Passport.New($"P{n}")).ToArray();
+        var passports = Enumerable.Range(0, World.MostPlayers + 1).Select(n => Passport.New($"P{n}")).ToArray();
         all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map, mission), settings: settings, clock: Clock), BotLevel.Hard));
         var at = new IPEndPoint(IPAddress.Loopback, first.Port);
         for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], settings: settings, clock: Clock), BotLevel.Hard));
@@ -118,15 +118,19 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
     public void Look(long now)
     {
         int tick = all.Where(p => !gone.Contains(p)).Max(p => p.Match?.World.Tick ?? 0);
+        if (_asker != null && now % 100 == 0) foreach (Participant one in all.Where(p => !gone.Contains(p) && !p.Session.Watches)) one.Session.Answer(true);
+        if (_asker is { Session.Watches: false }) _asker = null;
         while (_steps.Count > 0 && (_steps[0].Tick == -2 ? all.Any(p => p.Session.Stage == Stage.Loading) : tick >= _steps[0].Tick))
         {
             (_, string what, int who) = _steps[0];
             _steps.RemoveAt(0);
             events.Add($"{tick} {what} {who} at {now / 1000.0:F1} s");
+            if (what == "watch") { all.Add(new Participant($"P{who}", join(who), BotLevel.Hard) { BuildsFor = 2000 }); continue; } // somebody who comes late
             Participant one = all.Last(p => p.Name == $"P{who}");
             switch (what)
             {
                 case "cut": carriers[all.IndexOf(one)].Cut = true; break;
+                case "ask": _asker = one; one.Session.Ask(one.Session.FreeArmies.First()); break; // for the army of a computer, and all say yes
                 case "mend": carriers[all.IndexOf(one)].Cut = false; break;
                 case "leave": one.Dispose(); gone.Add(one); break;
                 case "crash": carriers[all.IndexOf(one)].Cut = true; gone.Add(one); break;
@@ -145,5 +149,6 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         }
     }
 
-    public string? Wrong() => _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
+    private Participant? _asker;
+    public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
 }
