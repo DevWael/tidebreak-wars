@@ -81,6 +81,20 @@ public partial class SelfTest
         (lit, _) = await Seen();
         Check("and the power is the last of them", lit.All(l => l.Kind is AlarmKind.Turn or AlarmKind.Money), string.Join(" ", lit));
 
+        var full = new List<string>();
+        int most = 0;
+        foreach (Nation nation in Nation.All)
+        {
+            var other = new Match(MatchSetup.Teams(5, "Storm Coast", "1v1", BotLevel.Easy).With(nation.Id, nation.Id == "germany" ? "egypt" : "germany") with { Giants = true }); // no text
+            foreach (Tab tab in Enum.GetValues<Tab>())
+            {
+                int units = other.World.Types.Kinds.Count(t => t.Tab == tab && t.Upgrade == null && t.MadeBy.Length > 0 && other.IsFor(0, t.Index));
+                most = Math.Max(most, units);
+                if (units > BuildMenu.Most) full.Add($"{nation.Id} {tab} {units}");
+            }
+        }
+        Check("in every country all units of a page are on its first leaf, and only upgrades behind them", most > 9 && full.Count == 0 && Enum.GetValues<Tab>().All(tab => battle.Base!.Offers(tab).Skip(BuildMenu.Most).All(t => world.Types[t].Upgrade != null)), $"at most {most}; {string.Join(", ", full)}");
+
         // A page that is longer than twelve cards.
         BuildMenu menu = main.Hud.Part<BuildMenu>();
         menu.Stuffed = [.. world.Types.All.Where(t => t.MadeBy.Length > 0).Take(14).Select(t => t.Index)];

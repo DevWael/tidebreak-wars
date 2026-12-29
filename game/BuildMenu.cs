@@ -209,17 +209,17 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
         float left = line.Position.X + 6, right = line.End.X - 6;
-        if (called.Length > 0) Plain(this, new Vector2(left, line.Position.Y - 3), Fit(called[0], _letters, box.Size.X - 8), _letters, words, font: Title);
+        if (called.Length > 0) Plain(this, new Vector2(left, line.Position.Y - (Language.Rtl ? 7 : 3)), Fit(called[0], _letters, box.Size.X - 8), _letters, words, font: Title);
         if (called.Length > 1) 
         {
             // It shares its line with the price, and gives way to it.
             int small = _letters;
             float free = right - left - (says == "" ? 0 : Wide(says, figures, Title) + 6) - (sign == "" ? 0 : 18);
             while (small > 10 && Wide(called[1], small, Title) > free) small--;
-            Plain(this, new Vector2(left, line.End.Y - 8), Fit(called[1], small, box.Size.X - 8), small, words, font: Title);
+            Plain(this, new Vector2(left, line.End.Y - (Language.Rtl ? 9 : 8)), Fit(called[1], small, box.Size.X - 8), small, words, font: Title);
             left += Wide(called[1], small, Title) + 6;
         }
-        if (says != "") Plain(this, new Vector2(right, line.End.Y - 8), says, Menu.Letters(says, figures, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
+        if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 8)), says, Menu.Letters(says, figures, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(right - 7 - (says == "" ? 0 : Wide(says, figures, Title) + 5), line.GetCenter().Y - 1), _large ? 20 : 17, sign == "rise" ? Sea : Quiet);
 
         if (count > 1 || count == 1 && says == "")
