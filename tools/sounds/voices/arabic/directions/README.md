@@ -14,4 +14,4 @@ One row for each spoken line, ten parts between ` | `. They go into the file for
 | speed | slow, normal, quick or rush |
 | hit | The one word that gets the weight, copied from the line |
 | breath | Where and what: "stop before X, then drier", "breath in before the first word", "smile on X", "short laugh through the nose after X", "voice cracks on X", "last word falls away". "-" only when there is really nothing. Laughs in at most one line of ten |
-| longest | Seconds with one decimal: letters / 10.5, plus 0.3 for each "...", plus 0.3, at least 1.0. Whispered and slow people 25% more. Announcers at most 4.0 (sea, victory and defeat 4.8), crews 4.0, commanders 8.0, story 9.0 |
+| longest | Seconds with one decimal: letters by speed (15 in a second in a rush, 13 quick, 11.5 normal, 9.5 slow), plus 0.25 for each "..." (about 1.0 where the direction asks for a real silence), plus 0.15, at least 1.0. A crew's line up to 1.6 is played often, a longer one only every fourth time. Announcers at most 4.0 (sea, victory and defeat 4.8), crews 1.6 for most and 3.0 for the one treat of an action, commanders 8.0, story 9.0 |

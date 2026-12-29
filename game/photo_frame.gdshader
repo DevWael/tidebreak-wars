@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://flat_light.gdshaderinc"
 // The dark edges of a photo and the two bars of the cinema. It lies over the picture and under all signs, and it is in the file too.
 uniform float edges : hint_range(0.0, 1.0) = 0.0;
 uniform float bars : hint_range(0.0, 1.0) = 0.0;
@@ -15,5 +16,5 @@ void fragment() {
 	float bar = step(mix(1.0001, free, bars), abs(at.y));
 	// A little noise, or the soft edge would show steps.
 	dark += (fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0 * step(0.001, edges);
-	COLOR = vec4(0.0, 0.0, 0.0, max(dark, bar));
+	COLOR = as_shown(vec4(0.0, 0.0, 0.0, max(dark, bar)));
 }

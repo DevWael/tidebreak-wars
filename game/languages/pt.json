@@ -2383,7 +2383,7 @@
    "one": "{0}: falta só {1} ponto",
    "other": "{0}: faltam só {1} pontos"
   },
-  "Game speed {0}x": "Velocidade {0}x",
+  "Game speed ×{0}": "Velocidade ×{0}",
   "You are watching. Esc: menu": "Você está assistindo. Esc: menu",
   "PLANNING   {0}: start": "PLANEJANDO   {0}: começar",
   "Blue: floods later.   Yellow: dries later": "Azul: alaga depois.   Amarelo: seca depois",
@@ -2967,7 +2967,9 @@
   "Draw a plan": "Desenhar um plano",
   "Draw a plan (hold)": "Desenhar um plano (segurar)",
   "Line: go. Ring: hold. Cross: not here": "Linha: ir. Círculo: ficar. Xis: aqui não",
-  "Draw your plan on the map. In the match, hold:": "Desenhe seu plano no mapa. Na partida, segure esta tecla:"
+  "Draw your plan on the map. In the match, hold:": "Desenhe seu plano no mapa. Na partida, segure esta tecla:",
+  "HDR": "HDR",
+  "Not on this screen": "Não nesta tela"
  },
  "help": {
   "How to play": "Como jogar",

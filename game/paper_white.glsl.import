@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://stul2tp4lvdi"
+path="res://.godot/imported/paper_white.glsl-1260b21160759b6d4398b907d271076f.res"
+
+[deps]
+
+source_file="res://paper_white.glsl"
+dest_files=["res://.godot/imported/paper_white.glsl-1260b21160759b6d4398b907d271076f.res"]
+
+[params]
+

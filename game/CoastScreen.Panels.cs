@@ -51,7 +51,7 @@ public sealed partial class CoastScreen
         if (!IsNew && _war.News.Count > 0) ShowRound(_war.Round - 1);
         _steel = SlabFoot.On(_panels, () => Closed?.Invoke());
         if (_friends != null) { AddPlates(); return; }
-        if (!IsNew && !_war.Over) Menu.Key(_steel.Keys, T("New war"), AskForAnother, 190, Kit.High, size: Kit.Text, icon: "again").Name = "Other"; // no text
+        if (!IsNew && !_war.Over) _steel.Small(T("New war"), "again", AskForAnother).Name = "Other"; // no text
     }
 
     /// <summary>It falls along with the chosen one, so it is lit with it.</summary>

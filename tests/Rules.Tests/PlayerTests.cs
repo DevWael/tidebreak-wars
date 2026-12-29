@@ -70,6 +70,7 @@ public class PlayerTests
     }
 
     private static IEnumerable<FieldInfo> Lists() => typeof(World).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+        .Where(f => !Saves.LeftOut.Fields.ContainsKey((typeof(World), f.Name))) // filled anew in each tick, before anybody asks
         .Where(f => f.FieldType is { IsArray: true } type && type.GetElementType()!.IsValueType && ((Array)f.GetValue(new World(1, 77, WorldSettings.Match))!).Length == 77);
 
     [Fact]

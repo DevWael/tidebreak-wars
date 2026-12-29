@@ -2347,7 +2347,7 @@
   "{0} needs only {1} more points": {
    "other": "{0}: 승리까지 {1}점"
   },
-  "Game speed {0}x": "게임 속도 {0}배",
+  "Game speed ×{0}": "게임 속도 ×{0}",
   "You are watching. Esc: menu": "관전 중. Esc: 메뉴",
   "PLANNING   {0}: start": "작전 수립   {0}: 시작",
   "Blue: floods later.   Yellow: dries later": "파랑: 나중에 잠김.   노랑: 나중에 드러남",
@@ -2920,7 +2920,9 @@
   "Draw a plan": "작전 그리기",
   "Draw a plan (hold)": "작전 그리기 (길게 누르기)",
   "Line: go. Ring: hold. Cross: not here": "선: 이동. 원: 지키기. 가위표: 여기 말고",
-  "Draw your plan on the map. In the match, hold:": "지도에 작전을 그리십시오. 대전 중에는 이 키를 길게 누르십시오:"
+  "Draw your plan on the map. In the match, hold:": "지도에 작전을 그리십시오. 대전 중에는 이 키를 길게 누르십시오:",
+  "HDR": "HDR",
+  "Not on this screen": "이 화면은 미지원"
  },
  "help": {
   "How to play": "게임 방법",
