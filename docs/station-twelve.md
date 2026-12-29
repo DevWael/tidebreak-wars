@@ -8,13 +8,13 @@ Five missions on an Egyptian shore, and the shore itself as a map for two to fou
 
 The sea goes out further than ever, and under it lies a town, and at its end stands a door. Everybody knows at once what is behind it: **Station Twelve**, a terrible weapon. **Golnar Karvandi** from Iran knows it, exquisitely politely. Both Head Offices know it. Only **Teta Anisa**, who is 82 and lives beside the beach, says from the first day what it is. "Glasses." Nobody listens.
 
-You lead Egypt. **Rayes Awadein**, the fisherman, explains the sea to you, and is right whenever he talks long enough. **Sesame** sells tea to both armies. When Golnar stands before the door and calls "Open, Sesame!", he puts his tray down and says: "Yes? Open what? I only do the tea."
+You lead Egypt. **Rayes Awadein**, the fisherman, explains the sea to you, and is right whenever he talks long enough. **Sesame** sells tea to both armies. When Golnar stands before the door and calls "Open, Sesame!", he puts his tray down and says: "Yes? How many sugars?"
 
 You reserve places with chairs. You steal her door handle at night, while she steals yours. You walk past her guns behind a tea tray. An island comes on six legs, and Anisa tells it to sit: up there lives her sister **Karima**, who left sixty-four years ago, with the whole island, because six of the glasses were hers. And when the door is open at last, nobody will go in first, because the guest goes first, and the elder.
 
 Behind it is a café. On its wall stand names, two by two: everybody who ever came here to fight. The last two came in 1962, one engineer of each union. They wrote under it: "Station Twelve. Not needed." And they borrowed twelve glasses, until tomorrow.
 
-You bring the glasses home before the sea. One goes back. "Leave a glass behind, and you have to come back." And whoever drank, washes up.
+You bring the glasses home before the sea. One goes back. "Leave a glass behind, and you have to come back." You all drank. Who's washing up?
 
 The first campaign is about somebody old who may stop, the second about somebody young, the third about a light that is left on. This one is about people who came to fight, and were asked to sit down. Nobody is the villain.
 
@@ -48,11 +48,22 @@ Missions 3 and 4 have a base, the others have none. Mission 2 is at night, 4 and
 | Can the glasses be lost? | Every twelfth of the cart's health is a glass. Two always stay whole. Only the sea can take them all | One shell must not end a campaign two minutes before its last word |
 | What if some are broken? | "What is broken is broken. This one goes back" | She has a sentence for everything |
 
-## A fresh reader
+## Fresh readers
 
-Somebody who knew nothing of all this read only the lines, first the Arabic, then the English, and was asked not to be kind. Arabic 7 of 10, English 6.5 of 10. The best line in both is Golnar at night: "I was only taking a walk. With a door handle." Sixteen lines are different since then. The most important: the moral said in Arabic that the owner of the glass comes back, and in English that the borrower does. Now both say that whoever left a glass with you comes back. It begins seven seconds after the question that it answers, and the next line comes nine seconds later. And Golnar speaks of Station Twelve in the first mission already, so that the twelve at the end is a surprise and not a riddle. What stayed: the English has no "don't" and "I've", as in the other campaigns.
+The first draft was read by one person for both languages: Arabic 7 of 10, English 6.5. Then two others read all scenes in order, one only the Arabic and one only the English, with what one sees and without the notes for the voices. After that the weak lines were written anew, and the same two read again, twice.
 
-It was one reader for both languages. So the English was read by somebody who knew the jokes.
+| | Mission 1 | 2 | 3 | 4 | 5 | All |
+| --- | --- | --- | --- | --- | --- | --- |
+| Arabic, first reading | 7.5 | 8.5 | 7.5 | 8.5 | 8 | 8 |
+| Arabic, third reading | 8.3 | 8.8 | 8.2 | 8.7 | 8.6 | 8.5 |
+| English, first reading | 7.5 | 7.5 | 7 | 8.5 | 8 | 7.7 |
+| English, third reading | 8 | 8.5 | 8 | 8.5 | 8.5 | 8.3 |
+
+- **Both said the same without knowing of each other:** the situations are funny, and the weak lines report what one has just seen. So now, when the picture has shown it, the person wants something, denies something or speaks of something else. "We stole hers, and she stole ours?" became "So we've been up all night. To swap."
+- **The English is not the Arabic.** Where a joke is only good in one language, the other has its own: Awadein asks in Arabic whether forty pairs of slippers have come to fight or to move house, and says in English "Forty pairs of slippers. One general." Everybody speaks with "I'm" and "don't" except Golnar, whose politeness needs the whole word.
+- **The moral** says the same in both: whoever left a glass with you comes back. The question is asked, seven seconds pass, she answers, and the next line comes nine seconds later.
+- **"Open, Sesame"** is the old tale, and in Arabic also the name of a children's programme. It stays, because the tea seller is called Sesame, and it is his answer that is funny.
+- Five lines were changed once more after the third reading, as the two had proposed. Nobody has judged these.
 
 ## The covers
 
@@ -94,9 +105,9 @@ The pilot of the tests plays each mission on each level with six armies that dif
 | Hush! | 6 of 6, 12:40 to 13:05 | 6 of 6, 12:37 to 13:02 | 6 of 6, 11:45 to 14:24 | 6 of 6, 12:44 to 15:02 |
 | Tea Break | 6 of 6, 19:53 to 24:05 | 6 of 6, 21:11 to 29:29 | 6 of 6, 20:30 to 23:34 | 6 of 6, 21:38 to 23:39 |
 | Sit! | 6 of 6, 21:55 to 22:09 | 5 of 6, 21:45 | 6 of 6, 21:35 | 6 of 6, 21:25 to 21:37 |
-| After You | 6 of 6, 11:47 to 12:02 | 6 of 6, 12:08 to 12:46 | 5 of 6, 11:37 to 12:42 | 5 of 6, 11:36 to 13:02 |
+| After You | 6 of 6, 11:53 to 12:08 | 6 of 6, 11:47 to 12:46 | 5 of 6, 11:47 to 12:22 | 6 of 6, 11:38 to 12:59 |
 
-116 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
+117 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
 
 **Nothing else changes.** The 44 matches of `SpeedTest -- prints` that both versions have, with all other missions among them, end with the same fingerprint as on the shared branch before the campaign. The list deals the maps out by turn, so with one map more four of its 48 matches are others.
 
