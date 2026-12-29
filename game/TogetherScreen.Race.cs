@@ -51,13 +51,13 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>In place of colour, start place and team: his stars, his time, and the cup of who was the first.</summary>
-    private void AddRacer(HBoxContainer row, int at, Chair chair, float high)
+    private void AddRacer(HBoxContainer row, int at, Chair chair)
     {
         // Before the first race there is nothing to tell.
-        if (chair.Kind == ChairKind.Person && RaceHere != null) row.AddChild(new RacerMark(RaceHere.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, high) });
+        if (chair.Kind == ChairKind.Person && RaceHere != null) row.AddChild(new RacerMark(RaceHere.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, 0) });
         if (!IsHost) return;
-        if (at == 0) { row.AddChild(new Control { CustomMinimumSize = new Vector2(Kit.Low, high) }); return; }
-        AwayKey(row, $"Close{at}", high, () => { if (chair.Kind == ChairKind.Person) AskToSendAway(at, chair.Name); else _session!.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }); // no text
+        if (at == 0) { Blank(row, Cross); return; }
+        AwayKey(row, $"Close{at}", () => { if (chair.Kind == ChairKind.Person) AskToSendAway(at, chair.Name); else _session!.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }); // no text
     }
 
     private sealed partial class RacerMark(Racer? racer, bool won) : Control
@@ -116,11 +116,9 @@ public sealed partial class TogetherScreen
         string told = $"{plan.Id} {RaceGoes}"; // no text
         if (_sharpTold != told) { _sharpTold = told; FillSharp(plan); }
 
-        _go!.Text = RaceGoes ? T("JOIN") : IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
-        _go.Disabled = RaceGoes ? _session.RaceLeft <= 0 : IsHost && _shown!.Missing != null;
-        DressGo(RaceGoes || IsHost || !Mine.Ready);
-        if (RaceGoes) _why!.Text = "";
-        else if (_shown!.Missing == "enemy") _why!.Text = T("Nobody else is here"); // no text
+        bool waits = !RaceGoes && IsHost && _shown!.Missing != null;
+        DressGo(RaceGoes ? T("JOIN") : IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person"), RaceGoes || IsHost || !Mine.Ready,
+            waits || RaceGoes && _session.RaceLeft <= 0, RaceGoes ? "" : _shown!.Missing == "enemy" ? T("Nobody else is here") : Reason); // no text
     }
 
     /// <returns>Whether the large key has done something for the race.</returns>
