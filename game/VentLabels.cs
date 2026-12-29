@@ -13,6 +13,9 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
     /// <summary>What it says of each vent in sight, for the self-test.</summary>
     public IReadOnlyDictionary<int, string> Said => _said;
     private readonly Dictionary<int, string> _said = [];
+    private readonly Dictionary<int, (int Owner, double Since)> _held = [];
+    /// <summary>For so long the plate stands there when a vent has a new owner.</summary>
+    private const double Told = 5;
 
     protected override void Paint(Snapshot now)
     {
@@ -33,17 +36,9 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             string state = now.Contested[v] ? T("Contested") : changes ? taker == Sides.Own ? T("You are taking it") : T($"{Sides.Enemy(taker)} is taking it") : owner == Sides.Own ? T("Yours") : owner < 0 ? T("Free") : Sides.Many ? Sides.FullName(owner) : T("Enemy");
             int shown = Sides.Many ? changes ? taker : owner : -1; // whose sign stands in front of the words
             _said[v] = state;
-            // Where nothing happens a small sign is enough. The name comes with the mouse, or when one looks from near.
-            if (!changes && !now.Contested[v] && Battle.WantedZoom > 130 && Hud.Mouse.DistanceTo(ground) > 90)
-            {
-                var small = new Rect2(at.X - 14, at.Y - 26, 28, 26);
-                if (Hud.IsUnderPanel(small)) continue;
-                _boxes.Add(small);
-                DrawLine(new Vector2(at.X, small.End.Y), ground, new Color(colour, 0.26f), 1.5f, true);
-                Part(this, small, new Color(Dark, 0.62f), new Color(colour, 0.6f), 1.2f);
-                Icon(this, "vent", small.GetCenter(), 19, owner < 0 ? new Color(Ink, 0.55f) : colour);
-                continue;
-            }
+            // Its plate is there under the mouse, with Alt, and while something happens to it. Else the light and the small map say enough.
+            if (!_held.TryGetValue(v, out var held) || held.Owner != owner) _held[v] = held = (owner, _held.ContainsKey(v) ? Clock : -100);
+            if (!changes && !now.Contested[v] && Clock - held.Since > Told && !Battle.ShowsNames(foot, Match.VentRadius / 1000f)) continue;
             float low = Language.IsEnglish ? 0 : 5; // letters with more above and below their line
             float wide = Math.Max(Wide(name, Kit.Small, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
             var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, (changes || now.Contested[v] ? 52 : 44) + low);
@@ -52,7 +47,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             if (Hud.IsUnderPanel(box)) continue;
             _boxes.Add(box);
             DrawLine(new Vector2(box.GetCenter().X, box.End.Y), ground, new Color(colour, 0.6f), 2, true);
-            Color edge = now.Contested[v] && Clock % 0.5 < 0.25 ? Gold : colour;
+            Color edge = now.Contested[v] ? Gold : colour;
             Part(this, box, new Color(Dark, 0.80f), new Color(edge, owner < 0 && !now.Contested[v] ? 0.35f : 0.85f), 1.4f);
             Corners(this, box);
             Icon(this, "vent", new Vector2(box.Position.X + 18, box.Position.Y + 21), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);

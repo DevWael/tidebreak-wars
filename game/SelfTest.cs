@@ -242,6 +242,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
@@ -1061,7 +1062,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(4);
             Rect2 purse = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<ResourcePanel>().PowerBar, screen = GetViewport().GetVisibleRect();
             Check($"money and the bar of the power stand between the minimap and the build menu, size {size}", main.Hud!.MapFrame.End.Y < purse.Position.Y && purse.End.Y < menu.PageBox(Tab.Structures).Position.Y && purse.Encloses(power) && power.Size.X > 80
-                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && menu.PageBox(Tab.Structures).Position.Y + 184 + 3 * 102 + 8 <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
+                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && main.Hud!.Part<BuildMenu>().Foot <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
         }
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
@@ -1882,9 +1883,11 @@ public partial class SelfTest(Main main) : Node
 
     private async Task PressRule(string rule)
     {
-        if (FindButton(main, rule) == null) await Press("Rules");
+        // A kind of match stands in the list of its field.
+        bool There() => FindButton(main, rule) != null || Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(rule));
+        if (!There()) await Press("Rules");
         await Frames(2);
-        Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
+        Check($"the rules fit the screen, and {rule} is there", There() && Fits());
         await Press(rule);
         await Frames(3);
         if (FindButton(main, "Done") != null) await Press("Done");

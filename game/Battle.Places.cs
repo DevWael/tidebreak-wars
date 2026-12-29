@@ -74,7 +74,7 @@ public partial class Battle
             // All are drawn once behind the loading screen, so that finding one does not hold up a frame.
             bool shown = _places[n].Visible = Fog == null || _clock == 0 || Fog.FoundAt(SpotOf(n)) > 0.6f;
             if (!shown) continue;
-            _places[n].Show(place, level, _clock);
+            _places[n].Show(place, level, _clock, _clock < 1 || PointsAt(SpotOf(n), Match.LandmarkRadius / 1000f));
             Vector3 foot = SpotOf(n), pole = foot + new Vector3(3, 0, 3);
             if (BuildingOf(Places[n]) is { } type && _buildings.Has(type))
             {
