@@ -13,16 +13,16 @@ public sealed partial class ResultScreen
         into.AddChild(table);
         table.AddChild(new Control());
         table.AddChild(new Control());
-        foreach (string head in (ReadOnlySpan<string>)[T("Destroyed", "units"), T("Lost", "units")]) Menu.Tag(table, head, Menu.Quiet, 17).HorizontalAlignment = HorizontalAlignment.Center;
+        foreach (string head in (ReadOnlySpan<string>)[T("Destroyed", "units"), T("Lost", "units")]) Menu.Tag(table, head, Kit.Quiet).HorizontalAlignment = HorizontalAlignment.Center;
         int[] ours = Sides.PlayersOf(Sides.Own);
         int most = ours.Max(p => battle.Match.World.Beaten[p]);
         foreach (int p in ours)
         {
             if (Sides.NationOf(p) is { } nation) table.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(36, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter }); else table.AddChild(new Control());
-            Menu.Heading(table, Sides.PlayerName(p), 22, Sides.Ink(Sides.ColourOf(p))).CustomMinimumSize = new Vector2(150, 0);
+            Menu.Heading(table, Sides.PlayerName(p), Kit.Text, Sides.Ink(Sides.ColourOf(p))).CustomMinimumSize = new Vector2(150, 0);
             int beaten = battle.Match.World.Beaten[p];
-            Menu.Words(table, $"{beaten:N0}", 22, beaten == most && most > 0 && ours.Length > 1 ? Menu.Gold : Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
-            Menu.Words(table, $"{battle.Match.World.Losses[p]:N0}", 22, Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
+            Menu.Words(table, $"{beaten:N0}", Kit.Text, beaten == most && most > 0 && ours.Length > 1 ? Menu.Gold : Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
+            Menu.Words(table, $"{battle.Match.World.Losses[p]:N0}", Kit.Text, Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
         }
     }
 }

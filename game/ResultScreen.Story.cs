@@ -40,11 +40,11 @@ public sealed partial class ResultScreen
     {
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", Above), ("bottom", tight ? 18 : 30)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", Above), ("bottom", tight ? 12 : 16)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         root.AddChild(edges);
         var centre = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         edges.AddChild(centre);
-        VBoxContainer all = Menu.Column(centre, tight ? 10 : 14);
+        VBoxContainer all = Menu.Column(centre, tight ? 8 : 12);
         all.CustomMinimumSize = new Vector2(WideTable, 0);
         return all;
     }
@@ -101,18 +101,18 @@ public sealed partial class ResultScreen
         Named(me, teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You"), false);
         if (now.Wave == null) Number(of(me));
         Menu.Gap(row);
-        if (now.Wave is { } wave) AddWaves(row, wave); else Menu.Tag(row, tag, Menu.Quiet, 19);
+        if (now.Wave is { } wave) AddWaves(row, wave); else Menu.Tag(row, tag, Kit.Quiet);
         Menu.Gap(row);
         if (now.Wave == null) Number(of(other));
         Named(other, teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy"), true);
 
-        void Number(string text) => Menu.Words(row, text, 32, Menu.Ink, Look.Title);
+        void Number(string text) => Menu.Words(row, text, Kit.Page, font: Look.Title);
 
         void Named(int side, string name, bool last)
         {
             Nation[] nations = Sides.NationsOf(side);
             if (!last) Flags(); // the flag stands at the edge
-            Menu.Heading(row, name, 24, Sides.Ink(Sides.Colour(side)));
+            Menu.Heading(row, name, Kit.Title, Sides.Ink(Sides.Colour(side)));
             if (last) Flags();
             void Flags() { foreach (Nation nation in nations) row.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 1 ? new Vector2(40, 26) : new Vector2(60, 39) }); }
         }
@@ -126,7 +126,7 @@ public sealed partial class ResultScreen
         if (Sides.Many) Ranks(left, now, tight); else AddSides(left, now);
         if (now.Wave?.Shared is { } shared) AddShares(left, shared, tight);
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(left, tight);
-        var line = new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 138 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        var line = new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 128 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         (Sides.Many ? (Container)both : left).AddChild(line);
         AddMap(both, tight);
     }
@@ -210,7 +210,7 @@ public sealed partial class Headline(bool won, string reason, string? verdict = 
         Color veil = new(0.01f, 0.03f, 0.05f, 0.50f * strength), clear = new(veil, 0);
         on.DrawPolygon([new(left, -60), new(right, -60), new(right, box.GetCenter().Y), new(left, box.GetCenter().Y)], [veil, veil, new(veil, 0.40f * strength), new(veil, 0.40f * strength)]);
         on.DrawPolygon([new(left, box.GetCenter().Y), new(right, box.GetCenter().Y), new(right, foot), new(left, foot)], [new(veil, 0.40f * strength), new(veil, 0.40f * strength), clear, clear]);
-        Color light = won ? new Color("ffc45a") : new Color("e4ebf0");
+        Color light = won ? Kit.Changed : Kit.Rest;
         float middle = box.GetCenter().X;
         string word = verdict ?? (won ? T("YOU ARE VICTORIOUS!") : T("YOU ARE DEFEATED"));
         int tall = (int)(box.Size.Y * 0.74f);
@@ -219,7 +219,7 @@ public sealed partial class Headline(bool won, string reason, string? verdict = 
         float line = box.Position.Y + box.Size.Y * (Language.Rtl ? 0.58f : 0.66f);
         foreach ((float down, float dark) in (ReadOnlySpan<(float, float)>)[(7, 0.30f), (4, 0.55f)]) Look.Plain(on, new Vector2(middle, line + down), word, tall, new Color(0, 0, 0, dark * strength), HorizontalAlignment.Center, Look.Title);
         Look.Plain(on, new Vector2(middle, line), word, tall, new Color(light, strength), HorizontalAlignment.Center, Look.Title);
-        int letters = Menu.Letters(reason, 28, box.Size.X - 40, Look.Strong);
+        int letters = Menu.Letters(reason, Kit.Title, box.Size.X - 40, Look.Strong);
         var place = new Vector2(middle, box.End.Y - 14);
         // A soft dark of its own behind the sentence: what flies there may be as light as the letters.
         float half = Look.Wide(reason, letters, Look.Strong) / 2, soft = 90, mid = place.Y - 9;
@@ -235,8 +235,8 @@ public sealed partial class Headline(bool won, string reason, string? verdict = 
 }
 
 /// <summary>
-/// One line over the whole match: how much of all strength was whose. The colour below it is the own one, so it goes up when things go well. Signs
-/// stand where it turned, and a click on one shows that moment again. With more than two teams there is a line between each two of them.
+/// The strength of each side through the whole match: one plain line for each, in its colour. Signs stand where it turned, and a click on one shows that
+/// moment again.
 /// </summary>
 public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? told, Func<Saga?>? saga, Action<Turn>? replay) : Control
 {
@@ -246,7 +246,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
     private double _age, _asked = -1;
     private bool _whole;
     private readonly List<(Vector2 Place, Turn Turn)> _signs = [];
-    private const float Foot = 26, Sign = 17;
+    private const float Foot = 28, Sign = 17;
 
     /// <summary>For the self-test: where the signs are, on the screen.</summary>
     public IReadOnlyList<(Vector2 Place, Turn Turn)> Signs => [.. _signs.Select(s => (GlobalPosition + s.Place, s.Turn))];
@@ -294,47 +294,35 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         Turn? hot = replay == null ? null : Under(GetLocalMousePosition());
         _signs.Clear();
         Look.Turn(this); // from right to left the match begins at the right, as in a replay
-        var box = new Rect2(0, 6, Size.X, Size.Y - Foot - 6);
-        DrawRect(box, new Color(0.02f, 0.05f, 0.075f, 0.8f));
+        var box = new Rect2(0, 4, Size.X, Size.Y - Foot - 4);
+        for (int n = 0; n <= 2; n++) DrawRect(new Rect2(0, box.Position.Y + box.Size.Y * n / 2, box.Size.X, 1), new Color(Kit.Rest, n == 2 ? 0.35f : 0.12f));
         int count = _strength.Length;
         if (count < 2 || box.Size.Y < 20) return;
-        int ends = Math.Max(1, battle.Match.World.Tick), sides = _strength[0].Length;
-        // It runs in from the start of the match to its end.
-        float shown = Mathf.SmoothStep(0, 1, (float)Math.Min(1, _age / 1.8)), known = story == null ? 1 : Math.Min(1, story.Ticks / (float)ends);
-        int[] order = [.. Enumerable.Range(0, sides).OrderBy(s => s == Sides.Own ? 0 : 1).ThenBy(s => s)];
-        int points = Math.Clamp((int)(box.Size.X / 5), 2, 400);
-        var edges = new float[sides + 1][];
-        for (int e = 0; e <= sides; e++) edges[e] = new float[points + 1];
+        // What is known of the match fills the whole width, from its start to its end. The line runs in once.
+        int ends = Math.Max(1, story?.Ticks ?? battle.Match.World.Tick), sides = _strength[0].Length, points = Math.Clamp((int)(box.Size.X / 5), 2, 400);
+        float shown = Mathf.SmoothStep(0, 1, (float)Math.Min(1, _age / 1.8)), right = box.Size.X * shown;
+        var heights = new float[sides][];
+        for (int s = 0; s < sides; s++) heights[s] = new float[points + 1];
         for (int p = 0; p <= points; p++)
         {
-            double at = p / (double)points * (count - 1);
-            long[] now = Mean(at, Math.Max(1, count / 90));
-            double all = now.Sum(), so = 0;
-            for (int e = 0; e < sides; e++) edges[e + 1][p] = (float)(all <= 0 ? (e + 1.0) / sides : (so += now[order[e]]) / all); // nobody has anything yet: all are equal
+            long[] now = Mean(p / (double)points * (count - 1), count / 90);
+            for (int s = 0; s < sides; s++) heights[s][p] = now[s];
         }
-        float right = box.Position.X + box.Size.X * Math.Min(shown, known);
-        for (int e = 0; e < sides; e++)
+        float most = Math.Max(1, heights.Max(h => h.Max()));
+        // The own line lies on top.
+        foreach (int side in Enumerable.Range(0, sides).OrderBy(s => s == Sides.Own ? 1 : 0))
         {
-            var under = new List<Vector2>();
-            var over = new List<Vector2>();
-            for (int p = 0; p <= points; p++)
-            {
-                float x = X(p / (float)points * known);
-                if (p > 0 && X((p - 1) / (float)points * known) > right) break;
-                x = Math.Min(x, right);
-                under.Add(new Vector2(x, box.End.Y - box.Size.Y * edges[e][p]));
-                over.Add(new Vector2(x, box.End.Y - box.Size.Y * edges[e + 1][p]));
-            }
-            if (under.Count < 2) continue;
-            Color colour = Sides.Colour(order[e]);
-            for (int p = 1; p < under.Count; p++) DrawPrimitive([under[p - 1], over[p - 1], over[p], under[p]], [new(colour, 0.55f), new(colour, 0.80f), new(colour, 0.80f), new(colour, 0.55f)], []);
-            if (e < sides - 1) { DrawPolyline([.. over], new Color(Menu.Dark, 0.7f), 7, true); DrawPolyline([.. over], Menu.Ink, 3.2f, true); }
+            var line = new List<Vector2>();
+            for (int p = 0; p <= points && box.Size.X * p / points <= right + 0.5f; p++) line.Add(At(p / (float)points, side));
+            if (line.Count < 2) continue;
+            DrawPolyline([.. line], new Color(Kit.Ground, 0.8f), side == Sides.Own ? 8 : 7, true);
+            DrawPolyline([.. line], Sides.Colour(side), side == Sides.Own ? 4 : 3, true);
         }
-        DrawRect(new Rect2(box.Position.X, box.GetCenter().Y - 0.5f, box.Size.X, 1), new Color(1, 1, 1, 0.16f));
-        DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.35f), false, 1);
         foreach (Turn turn in _turns)
         {
-            float part = Math.Min(1, turn.Tick / (float)ends), x = Math.Clamp(X(part), Sign + 4, Size.X - Sign - 4), y = Math.Clamp(box.End.Y - box.Size.Y * edges[1][(int)Math.Round(part * points)], box.Position.Y + Sign + 3, box.End.Y - Sign - 3);
+            float part = Math.Min(1, turn.Tick / (float)ends);
+            Vector2 on = At(part, turn.Side >= 0 && turn.Side < sides ? turn.Side : Sides.Own);
+            float x = Math.Clamp(on.X, Sign + 4, Size.X - Sign - 4), y = Math.Clamp(on.Y, box.Position.Y + Sign, box.End.Y - Sign - 3);
             float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.25f - 1.6f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * (turn.Tick == _turned ? 1.25f : 1) * grows;
             if (grows <= 0) continue;
             var place = new Vector2(x, y);
@@ -346,10 +334,10 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             DrawArc(place, size, 0, Mathf.Tau, 40, turned ? Colors.White : colour, 2.6f, true);
             Look.Icon(this, under ? "play" : SignOf(turn.Kind), place, size * 1.2f, turned ? Menu.Dark : under ? Menu.Gold : Menu.Ink);
             string time = Look.Minutes(turn.Tick);
-            Look.Plain(this, new Vector2(Math.Clamp(x, 26, Size.X - 26), Size.Y - 5), time, 18, hot?.Tick == turn.Tick ? Menu.Gold : new Color("d3e2ea"), HorizontalAlignment.Center, Look.Strong);
+            Look.Plain(this, new Vector2(Math.Clamp(x, 26, Size.X - 26), Size.Y - 5), time, Kit.Small, hot?.Tick == turn.Tick ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
         }
 
-        float X(float part) => box.Position.X + box.Size.X * part;
+        Vector2 At(float part, int side) => new(box.Size.X * part, box.End.Y - 2 - (box.Size.Y - 4) * heights[side][(int)Math.Round(part * points)] / most);
     }
 
     // Over some seconds, so that the line is calm.
