@@ -1,0 +1,71 @@
+namespace TidebreakWars.Rules;
+
+// Everybody in a group finds nearly the same best way, so without this a group walks in single file and meets the enemy one by
+// one. Here each has a lane of its own beside the way, and gets back onto the way itself where there is no room.
+public sealed partial class World
+{
+    private const int LaneAhead = 4;                // stops: a unit aims at its lane this far ahead
+    private const int Broadest = 32_000;            // mm from the first lane to the last
+    private const int Narrow = 3500;                // mm between two lanes at least
+    private const int DryFor = 60 * Tide.TicksPerSecond;
+
+    private readonly int[] _lane;                   // mm beside the way, to its right above zero
+
+    /// <summary>Deals out the lanes for a way to a place: who stands on the left goes on the left, so nobody has to cross.</summary>
+    private void Spread(int[] units, int target)
+    {
+        if (!Settings.Combat || target < 0) return; // the crowd test stays as it is
+        int[] all = [.. units.Where(i => Kind[i] is Mover.Land or Mover.Foot or Mover.Ship && Has(i, Wit.Abreast))];
+        foreach (int i in all) _lane[i] = 0;
+        if (all.Length < 3) return;
+        long x = 0, y = 0;
+        foreach (int i in all) { x += X[i]; y += Y[i]; }
+        long dx = Map.CentreX(target) - x / all.Length, dy = Map.CentreY(target) - y / all.Length, far = Numbers.Sqrt(dx * dx + dy * dy);
+        if (far < 15_000) return;
+        long Beside(int i) => (Y[i] * dx - X[i] * dy) / far;
+        int[] row = [.. all.OrderBy(Beside).ThenBy(IdOf)];
+        int lanes = Math.Min(7, Numbers.Sqrt(row.Length * 2)), gap = Math.Max(Narrow, row.Max(i => TypeOf(i).Reach) * 2);
+        gap = Math.Min(gap, Broadest / (lanes - 1));
+        for (int n = 0; n < row.Length; n++) _lane[row[n]] = (n * lanes / row.Length * 2 - lanes + 1) * gap / 2;
+    }
+
+    /// <summary>The point on its lane that a unit drives to now. False where it has to keep to the way itself.</summary>
+    private bool OnLane(int i, out int x, out int y)
+    {
+        x = y = 0;
+        List<PathFinder.Stop> path = _path[i];
+        int next = _next[i], ahead = next + LaneAhead;
+        if (_idle[i] > 0) _lane[i] = 0; // it got stuck: from here on it keeps to the way like everybody before
+        if (_lane[i] == 0 || _step[i] >= 0 || Order[i] is not (OrderKind.Move or OrderKind.AttackMove or OrderKind.Retreat) || _goal[i] == PathFinder.Safety || path.Count - ahead < AtTheGoal) return false;
+        for (int n = next; n <= ahead; n++) if (path[n].NotBefore > Tick) return false;
+        int from = path[next].Cell, to = path[ahead].Cell;
+        long dx = Map.CentreX(to) - Map.CentreX(from), dy = Map.CentreY(to) - Map.CentreY(from), far = Numbers.Sqrt(dx * dx + dy * dy);
+        if (far == 0) return false;
+        for (int lane = _lane[i], tries = 0; tries < 2; tries++, lane /= 2)
+        {
+            x = (int)(Map.CentreX(to) - dy * lane / far);
+            y = (int)(Map.CentreY(to) + dx * lane / far);
+            if (IsClear(i, X[i], Y[i], x, y) && IsClear(i, x, y, Map.CentreX(to), Map.CentreY(to)) && IsClear(i, X[i], Y[i], Map.CentreX(from), Map.CentreY(from))) return true; // never with something between it and the way
+        }
+        return false;
+    }
+
+    /// <summary>Whether the straight line to a point is good ground all along: no step, wall, mine or quicksand, and dry for a while.</summary>
+    private bool IsClear(int i, int fromX, int fromY, int x, int y)
+    {
+        if (x < 0 || y < 0 || x >= Map.Wide * Map.CellSize || y >= Map.High * Map.CellSize) return false;
+        Mover kind = Kind[i];
+        ushort[]? mines = Map.MineCost(Team[i], kind);
+        long dx = x - fromX, dy = y - fromY;
+        int steps = (int)(Math.Max(Math.Abs(dx), Math.Abs(dy)) / (Map.CellSize / 2)) + 1, last = Map.CellAt(fromX, fromY);
+        for (int n = 1; n <= steps; n++)
+        {
+            int cell = Map.CellAt((int)(fromX + dx * n / steps), (int)(fromY + dy * n / steps));
+            if (cell == last) continue;
+            if (Map.IsBlocked(cell) || !Map.CanStep(kind, last, cell) || Map.LeadsNowhere(kind, last, cell) || mines != null && mines[cell] > 0 || Map.HasWalls && Map.IsWalled(Team[i], cell)) return false;
+            if (Map.IsQuicksand(cell) && kind != Mover.Ship || Map.IsClosed(kind, cell, Tick) || Map.UntilClosed(kind, cell, Tick) < DryFor) return false;
+            last = cell;
+        }
+        return true;
+    }
+}

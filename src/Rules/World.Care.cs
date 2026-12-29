@@ -9,7 +9,7 @@ public sealed partial class World
     private readonly int[] _mendFrom;               // where it left its post to be repaired, plus one; -1: it was on an attack and stays at home; 0: it is not gone for that
 
     /// <summary>What it had in mind to do by itself is over: there is a new order, or a new master.</summary>
-    private void ForgetPlans(int i) => _host[i] = _calm[i] = _sally[i] = _away[i] = _aside[i] = _asksAgain[i] = _mendFrom[i] = 0;
+    private void ForgetPlans(int i) => _host[i] = _calm[i] = _lane[i] = _sally[i] = _away[i] = _aside[i] = _asksAgain[i] = _mendFrom[i] = 0;
 
     private bool StaysPut(int i) => Locked[i] && !_ownLock[i] || Stances[i] == Stance.HoldGround || _landsAt[i] != 0 || _stunned[i];
 

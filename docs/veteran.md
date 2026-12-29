@@ -2,11 +2,53 @@
 
 Somebody with years of Red Alert 3 in their hands plays by looking at pictures of the window, with a mouse and a keyboard: `tools/hand.py`. The task: [next/veteran.md](next/veteran.md).
 
-## What happened, minute by minute
+## Round one
+
+| | Game | How it ended |
+| --- | --- | --- |
+| 1 | Egypt against France, Sunken Harbour, Medium, bases | headquarters lost at 11:53, left at 13:21 |
+| 2 | Egypt against Ukraine, the same, Medium | left at 12:21 after two lost armies |
+| 3 | two against two, Sunken Harbour, Hard | left at 5:13, the friend's base was falling |
+| 4 | four against four, Storm Coast, Hard, unlimited money | 75 units at 6:34, not played to its end |
+
+**Not reached:** Hard alone, Admiral, an army of more than 100, planes, special weapons, a match to its last building. With eight sides this machine runs the match at about a sixth of its speed.
+
+### The twenty worst
+
+Sure: seen in the game, and the first three also in the rules. "Once" means seen once, so look again before you repair it.
+
+| | Match, minute | What happened | What it cost |
+| --- | --- | --- | --- |
+| 1 | 1, from 7:00 on | Both gold trucks stand full beside the smelter and never unload. "Unload here" changes nothing. | most of the income, and so the match |
+| 2 | 2, 9:00; 4, 6:34 | A group walks and fights in single file, on open ground too. Three shoot, the rest stand behind them out of reach. | 21 units, the match |
+| 3 | 2, 9:58 | B, retreat: on dry ground the order is dropped at once. They stand where they are and die. | the last five |
+| 4 | 1, 1:20; 2, 2:10 | The strip PLACE THE ... lies over building ground and eats the click. | twice half a minute |
+| 5 | 3, 3:29 | The friend is amber and an enemy is yellow. On the small map they are one colour. | I took his army for the enemy's |
+| 6 | 2, 8:00 | A, then a left click on the small map: only the picture moves. A right click works. Asking a friend for help takes the left one. | 20 s, the army stood |
+| 7 | 2, 6:20 | A finished extractor without a vent holds up the power plant that I need now. | 40 s at half speed |
+| 8 | 1, 7:00 to 11:20 | Nothing says that a truck is stuck: its card says "Brings gold home". | 4 min until I looked |
+| 9 | 1, 11:41 | The headquarters falls 12 s after the first shot at it, to about 15 squads on Medium. | the base |
+| 10 | 3, 5:02 | The friend on Hard is overrun after five minutes. | the match |
+| 11 | 1, 13:00 | Shift and a click orders ten, Shift and a right click takes only one back (once). | ten clicks |
+| 12 | 2, 12:05 | D, Shift and right click, Shift and A: only the mark of the last order is to be seen (once, paused). | I did not trust the chain |
+| 13 | 3, 3:41 | I ask for help and see no sign that anybody was asked. | asked twice |
+| 14 | 2, 9:00 | Fast vehicles reach the enemy first and alone, although the group should go together. | 6 vehicles |
+| 15 | 1, 0:30 | While a building hangs on the pointer no unit can be selected. | 5 s each time |
+| 16 | 4, 2:18 | With a drill hall READY, clicking on the next picture orders one more of it instead of telling me what waits. | one foundry too many, 30 s |
+| 17 | 2, 5:42 | With my picture elsewhere I learnt from the power number that the plant was gone. Space then goes there at once. | the plant and a turret |
+| 18 | 1 to 3 | How the vents stand (2 against 18) is only on the pause page. | I noticed at the end |
+| 19 | 1, 3:30; 3, 2:26 | A smelter beside the gold: "Ground is not flat", "Gold lies here", "Too near to the vent". | 30 to 60 s |
+| 20 | 4, 5:43 | New units stop right at the door of the factory and stand there in a heap. | untidy, slow to leave |
+
+6 and 19 are repaired on the branch `player`. 5, 17 and 18 belong to one-game, 10 to clever, 9 to balance.
+
+![An army of 55 on its way, before](../design/shots/veteran-single-file.jpg)
+
+### What happened, minute by minute
 
 Minutes are those of the match. The picture comes about once in two seconds on this machine; that is no fault and not counted.
 
-### Match 1: Egypt, Sunken Harbour, Medium, with bases
+#### Match 1: Egypt, Sunken Harbour, Medium, with bases
 
 | Minute | I wanted | I pressed | What happened |
 | --- | --- | --- | --- |
@@ -20,7 +62,7 @@ Minutes are those of the match. The picture comes about once in two seconds on t
 | 13:00 | to clear a queue of ten | Shift and right click | one less; Shift adds ten and takes one |
 | 13:20 | the end | | left: 2 vents against 18 |
 
-### Match 2: Egypt against Ukraine, Sunken Harbour, Medium
+#### Match 2: Egypt against Ukraine, Sunken Harbour, Medium
 
 | Minute | I wanted | I pressed | What happened |
 | --- | --- | --- | --- |
@@ -34,3 +76,11 @@ Minutes are those of the match. The picture comes about once in two seconds on t
 | 12:20 | the end | | left, with two power plants gone |
 
 Good as it is: Space goes to the last event at once, W and a double click take the same kind, right drag scrolls, the small map takes orders, "there in 0:06" beside an order, pause and give orders, the tooltips.
+
+#### Match 3: two against two, Sunken Harbour, Hard
+
+The friend asks for help with a mark of his own on the small map and on his face: quiet and clear. But he stands beside an enemy of nearly the same colour.
+
+#### Match 4: four against four, Storm Coast, Hard, unlimited money
+
+Several factories take one order and one rally point together. The army of 55 leaves in two long columns.
