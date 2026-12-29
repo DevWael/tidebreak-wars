@@ -126,30 +126,30 @@ m_ten5_first0 | [stamps, pointing at himself] أنا اللي كنت [elbows for
 m_mortars_briefing0 | [firm through falling plaster] احموا الحصن [allots it with a ruler] أربع دقايق. [blows dust off, fair judge] الهاونات بتاعتهم [grants the top mark] ممتازة... [swallows chalk, pained] للأسف.
 m_quiet_briefing0 | [soles on carpet, exact] المينا أربع مباني. [glances at the window, creeping] خُدها قبل الشروق، [presses the door handle silently] ومن غير صوت. [real worry, palms pressing down] الجيران [tucks them in, barely breath] نايمين.
 v_tank_select0 | [jerks up, voice too high] أنا ماكنتش [drops into a guilty grumble] نايم!
-v_tank_select1 | [taps the gauge, content rumble] الموتور سُخن والشاي [looks in the glass, sinks] بِرِد. [sighs, hauls himself upright] أؤمر يا فندم.
+v_tank_select1 | [taps the gauge, content rumble] الموتور سُخن والشاي [looks in the glass, sinks low] بِرِد. [sighs, hauls the voice upright] أؤمر يا فندم.
 v_tank_select2 | [stretches it, not moving] مين [climbs, muffled under the lid] بيخبّط؟
-v_tank_select3 | [groans along the whole spine] ضَهري [melts back into the seat] يا ناس.
+v_tank_select3 | [groans along it, high to low] ضَهري [melts away, half a breath] يا ناس.
 v_tank_select4 | [flat, one boot in hand] فيه مشوار [rises slowly, eyebrow with it] تاني؟
 v_tank_move0 | [clicks his tongue, coaxing] يلا يا [pats her neck, gravel softens] عجوزة، [pulls the lever, belly tight] وَرانا شغل.
 v_tank_move1 | [hammers the middle, leaning out] وسّع [throws it down the street] السِّكّة!
 v_tank_move2 | [yawns it wide, sinks deeper] على مَهلي [shrugs it off the shoulder] بقى.
 v_tank_move3 | [snaps, both palms up] أهو [rolls it forward with the wheels] ماشي [half sung into his collar] أهو.
-v_tank_move4 | [fatherly hum, eyes on road] نوصل الأول... [waits out their squabble, resumes] وبعدين نتخانق على [finger up, tastes the bill] السولار.
+v_tank_move4 | [fatherly hum, eyes on road] نوصل الأول... [waits out their squabble, resumes] وبعدين نتخانق على [finger up, voice up, tastes it] السولار.
 v_tank_attack0 | [barks, slap on the shoulder] عمّر [swings up like a fist] وادّيله!
-v_tank_attack1 | [hand back, snatching] هات دانة [greedy, drags it closer] كمان!
+v_tank_attack1 | [one breath, already reaching, rising] هات دانة [greedy, drags the vowel, loudest] كمان!
 v_tank_attack2 | [outrage climbs out of bed] بتصحّوني من النوم؟ [dangerously low, hatch closing] طَب [roars from the stomach] استلموا!
-v_tank_attack3 | [rolls it lazily, chin out] أهو ده [full chest, engine cough of laughter] الشغل!
+v_tank_attack3 | [rolls it forward, chest filling] أهو ده [full chest, long, engine-cough laugh] الشغل!
 v_tank_attack4 | [two slaps on the helmet] صحصح [yanks him up by it] معايا!
-v_tank_ability0 | [quiet, rolling up a sleeve] شوف [tastes the first vowel, craftsman] الصنعة [wipes his hands, dry stop] بقى.
-v_tank_ability1 | [kicks off, teeth bared] دُوس ع [rides the engine, wide open] الخامس!
+v_tank_ability0 | [quiet and low, sleeve rolled up] شوف [stretches the first vowel, tasting it] الصنعة [short, dry, falls shut] بقى.
+v_tank_ability1 | [barks, teeth bared, climbing] اِفتَحها ع [roars like an engine, wide open] الآخِر!
 v_tank_ability2 | [brushes the book aside, quick] مش مكتوبة في [flicks oil at the page] الكتالوج... [taps his forehead, slows] دي [lets it settle, deep and heavy] خبرة.
 v_tank_retreat0 | [mutters into his stubble] قال [tosses it up, mocking falsetto] أرجَع [spits it out, gears crunching] قال!
-v_tank_retreat1 | [turns his back, no tone] راجع [hangs the lip, slides under] وزعلان.
+v_tank_retreat1 | [turns his back, no tone left] راجع [sinks lower, sulky, lip hanging] وزعلان.
 v_tank_retreat2 | [cracks upward, brakes screech] نِرجَع؟ [pours out in one breath] ده أنا ماصدّقت [hugs the steering lever, wailing] لقيت [shows the spot, heartbroken bellow] رَكنة!
 v_pilot_select0 | [lazy drawl, toes wiggling] صباحو من [floats up and stays there] فوق.
-v_pilot_select1 | [leans back, vowel weightless] أنا فوق، [grants it with one nod] قول.
+v_pilot_select1 | [leans back, vowel weightless and long] أنا فوق، [short and low, one friendly nod] قول.
 v_pilot_select2 | [blows on the lens, wipes] النضّارة [slides down cool, unhurried] وجاي.
-v_pilot_select3 | [stretches it like chewing gum] رايق. [tidy, two fingers to the brow] أؤمر.
+v_pilot_select3 | [stretches it like chewing gum] رايق. [tidy, short, end lifted] أؤمر.
 v_pilot_select4 | [strokes the armrest, humming] التكييف مظبوط والمنظر [gazes out, lets it hover] تحفة... [blinks awake, brows lifting] نعم؟
 v_pilot_move0 | [draws a curve, dipping] لفّة [pinches it tiny between fingers] صغيرة [comes up out of the bend] كده.
 v_pilot_move1 | [tilts one shoulder, breath held] مَيلة صغيرة [exhales past it, already gone] وعدّينا.
@@ -158,14 +158,14 @@ v_pilot_move3 | [opens the hand, breathes out] سيبها... [weightless, eyes c
 v_pilot_move4 | [blissful sigh, window down] أحلى حاجة هِنا... [listens down, counts the first] مافيش إشارة [counts the second, relishing it] ولا كوبري.
 v_pilot_attack0 | [dry click, smile gone] مِسِكته. [held heartbeat, thin as wire] نار.
 v_pilot_attack1 | [cool, wrist still] في النُصّ [slows inside it, hard edge] بالظبط.
-v_pilot_attack2 | [neighbourly, almost sleepy] اوعى راسك... [falls silent, then dark, close] نازل!
+v_pilot_attack2 | [neighbourly, nearly sleepy, thin] اوعى راسك... [one beat, then dives, dark and close] نازل!
 v_pilot_attack3 | [kind advice, lips at the mask] ماتبصّش [lifts half a smile, lingers] فوق.
-v_pilot_attack4 | [pulls one glove finger] واحد... [pulls the next, equally cold] اتنين. [looks back, breath brushes the mic] مش محتاج [drops the glove, smile returns] تلاتة.
-v_pilot_ability0 | [picks a crumb, offhand] حاجة [draws it out, waits for applause] بسيطة [lets it fall off the sleeve] يعني.
-v_pilot_ability1 | [turns his profile, holds it] صوّروا [falls over the shoulder, trailing] لو حابين.
+v_pilot_attack4 | [thin and cold, gloves on] واحد... [same height, a shade quicker] اتنين. [half smile, breath on the microphone] مش محتاج [glides down, sure of it] تلاتة.
+v_pilot_ability0 | [offhand, thrown away low] حاجة [draws the vowel out, fishing for applause] بسيطة [drops it lightly, no tone] يعني.
+v_pilot_ability1 | [poses on it, vowel held smooth] صوّروا [glides off, lower, over his shoulder] لو حابين.
 v_pilot_ability2 | [offended, turning the radio dial] ده مش استعراض... [finds the station, lowers his voice] أنا بَسوق [bare fact, audible wink] كده.
 v_pilot_retreat0 | [slightly too fast, keys jingling] كنت راجع [polishes it smooth again] أصلًا.
-v_pilot_retreat1 | [pushes the chair back, sated] كفاية [leaves the coins on the table] عليهم كده.
+v_pilot_retreat1 | [leans back, sated, breathing out] كفاية [trails lower, coins left behind] عليهم كده.
 v_pilot_retreat2 | [sips, one brow up] شايف؟ [delighted, clinks the cup] نفس فكرتي... [lowers the cup, silky pity] بس [pats your cheek with it] متأخر [glides away, very gentle] شوية.
 m_xii1_sells0 | [little bell, tray at your elbow] شاي؟ [shoulder lifts towards the waves] البحر مش هيبرد. [nods quickly at the glass] ده [already half turned, trotting] اللي هيبرد.
 m_xii1_yes0 | [tray down, instantly bright] أيوه يا فندم! [pencil from the ear, sunny] سُكّرك [bends to hear, light upward] إيه؟
@@ -186,14 +186,14 @@ m_xii5_through1 | [shoulder first, breezy] معلش! [elbow, high and sharp] س�
 m_xii5_cafe1 | [stands still, only breath] يا جماعة... [draws the old air in] دي [says a loved one's name] قهوة!
 m_xii5_why0 | [spoon stops, little breath] ترجع؟ [soft, folds the twelfth napkin] ليه [bows his head, waits] يا ستّي؟
 v_north-korea_select0 | [heels crack, one shot] أفندم! [second shot, higher, then statue] سامعة!
-v_north-korea_select1 | [lips only, teeth closed] موجودة، [tightens with pride, neck rigid] ماتحركتش!
+v_north-korea_select1 | [lips only, tight and level] موجودة، [tightens upward, end held stiff] ماتحركتش!
 v_north-korea_select2 | [flat to the wall, breathed] سِرّي [presses it twice as hard] جدًا، [tiny crack of the door] قول.
 v_north-korea_select3 | [drill bark, chin up] تمام يا فندم! [steps out, suddenly human] ممكن [small, curious, unguarded] سؤال؟ [swallows, jumps back in line] لأ... [louder than before, eyes front] تمام!
 v_north-korea_move0 | [metronome, a tap per syllable] خَطوة منتظمة، [throws the boot heel down] سِر!
-v_north-korea_move1 | [builds a wall, square corners] مُعتَدِل... [waits one count, stamps] مارش!
+v_north-korea_move1 | [square, every corner held] مُعتَدِل... [waits one count, stamps it short] مارش!
 v_north-korea_move2 | [torch on, perfect report] اتحركنا. [checks the blanket's edge, crisp] ماحدش شافنا... [conscience itches, breath stalls] غير [confesses it, very small] قُطّة.
 v_north-korea_attack0 | [clips it, arm falls] هَدَف... [silent count, straight as a rifle] نار!
 v_north-korea_attack1 | [fires it, chin jumps up] اِتنَفّز [thrusts the ticked list forward] يا فندم!
 v_north-korea_attack2 | [victory cry, buttons still closed] الهدف وِقِع! [faster, clawing for carbon paper] التقرير من تلات [rapture, pitch through the roof] نُسَخ!
-v_north-korea_retreat0 | [walks backwards, broom strokes] ولا كأننا [wipes the word itself away] جينا.
+v_north-korea_retreat0 | [tight whisper, one breath, equal steps] ولا كأننا [erases it, breath thinning out] جينا.
 v_north-korea_retreat1 | [formal murmur, heels silent] انسحبنا. [turns once, checks the wall] حَتّى [hisses it proudly, breath trembling] القُطّة [seals the file with breath] ماحسّتش.

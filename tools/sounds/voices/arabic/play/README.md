@@ -13,6 +13,8 @@ For each row of your pack (`file | say | moment | feeling | to | loud | speed | 
 - **It is this person.** Read the description and the CARD at the head and let them breathe in each row: the habit, the laugh, how anger and fear sound with them. Another person would play the same words differently. But not each habit in each line, and a laugh in at most one line of ten. Dry people stay dry: their life is in length, stops and one lifted word.
 - **It agrees with `moment`, `feeling`, `loud`, `speed` and `breath`** and makes them exact. Warnings (feeling 4 and 5) have no time for decoration: short, physical directions.
 - **Neighbours differ.** Lines that answer the same click are heard one after the other: another start, another summit, another end.
+- **The voice has to do something on the summit** and on at least one other piece: height, length, loudness, speed, breath, a stop. A salute alone cannot be heard: `[salutes, clipped and high]`.
+- Never name a letter such as q or j: a machine says it. In Cairo it is a catch in the throat and a g.
 - No `|` inside a direction, no brackets inside brackets, no Arabic in the directions.
 
 Example (a mother of 45 at the window of the harbour, feeling 5, shout, rush, hit العالي):
