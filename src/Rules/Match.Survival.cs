@@ -94,7 +94,7 @@ public sealed partial class Match
     private int Raider => Players.Length - 1;       // the player who owns the waves
 
     /// <summary>Whether a player owns the waves of a match of survival, or is led by a mission: he has no base.</summary>
-    public bool IsRaider(int player) => Setup.Survival && player == Raider || IsBaseless(player);
+    public bool IsRaider(int player) => (Setup.Survival || Setup.Isle) && player == Raider || IsBaseless(player);
 
     private void StartSurvival()
     {

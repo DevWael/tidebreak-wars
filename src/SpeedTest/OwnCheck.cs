@@ -40,6 +40,15 @@ internal static class OwnCheck
             }
             return 0;
         }
+        // own skerry: the coast of the walking island.
+        if (args.Contains("skerry"))
+        {
+            var bay = new Coast(SkerryBay.Drawing);
+            Console.WriteLine($"{SkerryBay.Title}\n{bay.Places} starts, vents {bay.Vents.Sum(v => v.Names.Length)}, salvage {bay.Salvage.Count}, {string.Join(", ", bay.Marks.Select(m => $"{m.Fault} {m.Start + 1}"))}");
+            foreach (var start in bay.Starts) Console.WriteLine($"   {start.Land[0] / 1000},{start.Land[1] / 1000}  harbour {start.Harbour[0] / 1000},{start.Harbour[1] / 1000}");
+            Picture(args[^1], SkerryBay.Drawing, bay);
+            return 0;
+        }
         // own memory: what stays when a coast is gone.
         if (args.Contains("memory"))
         {

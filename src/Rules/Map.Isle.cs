@@ -1,0 +1,28 @@
+namespace TidebreakWars.Rules;
+
+// The ground below the walking island while it kneels: its cliffs, its peak and what stands on it are closed like the ground under a building.
+public sealed partial class Map
+{
+    /// <summary>Closes these cells for everything that drives or sails, or opens them again. They have to be the same both times.</summary>
+    internal void Wall(List<int> cells, bool on)
+    {
+        if (cells.Count == 0) return;
+        _changed = true;
+        foreach (int cell in cells) _blocked[cell] = on;
+        var near = new SortedSet<int>();
+        int left = Width, right = 0, top = Height, bottom = 0;
+        foreach (int cell in cells)
+        {
+            int x = cell % Width, y = cell / Width;
+            (left, right, top, bottom) = (Math.Min(left, x), Math.Max(right, x), Math.Min(top, y), Math.Max(bottom, y));
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < Width && y + dy >= 0 && y + dy < Height) near.Add((y + dy) * Width + x + dx);
+        }
+        foreach (int cell in near)
+        {
+            _tight[cell] += (byte)(on ? 1 : -1);
+            foreach (Mover mover in _movers) FindSteps(mover, cell);
+        }
+        Blocks?.Renew(left - 1, top - 1, right + 1, bottom + 1);
+    }
+}
