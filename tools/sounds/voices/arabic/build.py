@@ -17,7 +17,7 @@ FIRST = ["a_egypt_flood_soon0", "a_russia_ebb_soon0", "a_france_welcome0", "a_no
 LOUD, SPEED = {"whisper", "low", "normal", "loud", "shout"}, {"slow", "normal", "quick", "rush"}
 
 def missions():
-    with open(HERE.parent / "later/missions.csv", encoding="utf-8-sig") as f: return {r["file"]: r for r in csv.DictReader(f) if r["speaker"] != "machine-eleven"}
+    with open(HERE.parent / "later/missions.csv", encoding="utf-8-sig") as f: return {r["file"]: r for r in csv.DictReader(f) if r["arabic"]}  # Station Eleven only blinks, except for one word
 
 def person(name, story):
     if name in story: return story[name]["speaker"]
@@ -25,7 +25,7 @@ def person(name, story):
     return {"a": "announcer-", "v": "unit-", "e": "commander-"}[kind] + who
 
 TAKES = ("Row: file, words, say (ONLY this goes to the tool), moment, feeling 1-5, to, loud, speed, hit, breath, longest. Meaning first: what does he want? 3 takes, 5 for feeling 4, 8 for feeling 5. "
-    "Refuse: flat, newsreader, Standard Arabic, the melody of the line before. After 50 lines: part 0.")
+    "Refuse: flat, newsreader, Standard Arabic, the melody of the line before. Next: check.py takes, choose, finish, progress.csv, check.py todo. After 50 lines: part 0.")
 
 def respell(t):
     """Egyptians say s and z where the spelling has th: a machine would lisp."""
@@ -46,6 +46,8 @@ def gather():
         if n not in said: wrong.append(f"{n}: no direction"); continue
         say, _, feeling, _, loud, speed, *_, longest = said[n]
         if bare(say) != bare(w) and not re.search(r"\d", w): wrong.append(f"{n}: says other words: {w} / {say}")
+        for x, y in zip(re.findall(r"[\w\u064b-\u0652]+", w), re.findall(r"[\w\u064b-\u0652]+", say)):
+            if "\u0651" in x and "\u0651" not in y: wrong.append(f"{n}: {y} has lost the double sound of {x}")
         if feeling not in "12345" or loud not in LOUD or speed not in SPEED or not re.fullmatch(r"\d+(\.\d)?", longest): wrong.append(f"{n}: {feeling}, {loud}, {speed}, {longest}")
     return words, said, wrong, story
 

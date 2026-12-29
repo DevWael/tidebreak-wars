@@ -3,7 +3,7 @@ python3 check.py todo FOLDER             what is still missing in FOLDER/sounds,
 python3 check.py alive FOLDER [PERSON]   range of pitch and energy, speed and pauses of every file; which are FLAT and must be made again
 python3 check.py takes FOLDER [PERSON]   for takes/FILE-1.wav, -2.wav ...: how alive each take is, the liveliest first
 python3 check.py check FOLDER            names, format, length, loudness, silence, copies and alive together; writes faults.txt, list.csv
-python3 check.py pack FOLDER             check, and then the zip. FOLDER/notes.txt must be there. Files in FOLDER/missing.csv (file, reason) may be missing.
+python3 check.py pack FOLDER [--anyway]  check, and then the zip. FOLDER/notes.txt must be there. Files in FOLDER/missing.csv (file, reason) may be missing.
 Needs Python 3.9, ffmpeg and numpy. It reads the lines from Tidebreak-Voices-Arabic.md beside it."""
 import csv, hashlib, json, re, statistics, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -17,7 +17,7 @@ HEAD = ["file", "person", "words", "say", "moment", "feeling", "to", "loud", "sp
 FLOOR = {1: 5.0, 2: 6.0, 3: 7.0, 4: 8.5, 5: 10.0}
 PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 0.9
 # Dry or whispering people may move less, but never less than this. Their life is in the breath and in the stops.
-DRY, DRY_PITCH = {"announcer-russia", "unit-russia", "commander-russia", "unit-drone", "unit-redboat", "unit-redtank", "machine-nine"}, 7.5
+DRY, DRY_PITCH = {"announcer-russia", "unit-russia", "commander-russia", "unit-drone", "unit-redboat", "unit-redtank", "machine-nine", "machine-eleven"}, 7.5
 
 def block(name):
     found = re.search(rf"^```{name}\n(.*?)^```", TEXT, re.S | re.M) or sys.exit(f"The block '{name}' is not in the file")
@@ -101,6 +101,11 @@ def look(path, longest):
     if starts and (len(ends) < len(starts) or ends[-1] > seconds - .03) and seconds - starts[-1] > .35: bad.append(f"{name}: {seconds - starts[-1]:.2f} s of silence at the end, about 0.1 is right")
     return [name, f"{seconds:.2f}", lufs, peak], bad, hashlib.md5(sound(path).tobytes()).hexdigest()
 
+def made(top, name):
+    """Is there a real file? An empty one from an interruption does not count."""
+    f = top / "sounds" / name
+    return f.is_file() and f.stat().st_size > 1000
+
 def without(top):
     """Files that cannot be made, from missing.csv: file, reason. A row without a reason does not count."""
     gaps = top / "missing.csv"
@@ -119,10 +124,10 @@ def check(top, wanted):
     with open(top / "list.csv", "w", newline="", encoding="utf-8") as f: w = csv.writer(f); w.writerow(["file", "seconds", "lufs", "true_peak"]); w.writerows(g[0] for g in got if g[0])
     (top / "faults.txt").write_text("\n".join(sorted(faults) + sorted(dead)), encoding="utf-8")
     print("\n".join((sorted(faults) + sorted(dead))[:40])); print(f"{len(names)} of {len(wanted)} files, {len(faults)} faults, {len(lines)} flat lines (at most {most} may stay), {len(dead) - len(lines)} flat people" + ("" if faults or dead else ": ALL GOOD"))
-    return not faults, len(lines), given_up
+    return not faults, len(lines), given_up, len(dead) - len(lines)
 
 if __name__ == "__main__":
-    order, rest = (sys.argv + [""])[1], sys.argv[2:]
+    anyway = "--anyway" in sys.argv; order, *rest = [a for a in sys.argv[1:] if a != "--anyway"] or [""]
     if order not in ("list", "todo", "alive", "takes", "check", "pack") or (order != "list" and not rest): sys.exit(__doc__)
     found = rows(); top = Path(rest[0]) if order != "list" else None; person = (rest[0] if order == "list" and rest else rest[1] if len(rest) > 1 else "")
     wanted = {r["file"]: r for r in found if not person or r["person"] == person}
@@ -133,23 +138,27 @@ if __name__ == "__main__":
     if order == "todo":
         gone = without(top)
         for p in dict.fromkeys(r["person"] for r in found):
-            missing = [r["file"] for r in found if r["person"] == p and r["file"] in wanted and r["file"] not in gone and not (top / "sounds" / r["file"]).is_file()]
+            missing = [r["file"] for r in found if r["person"] == p and r["file"] in wanted and r["file"] not in gone and not made(top, r["file"])]
             if missing: print(f"{p}: {len(missing)} open, next {missing[0]}")
-        print(f"{sum((top / 'sounds' / n).is_file() for n in wanted)} of {len(wanted)} are there")
+        print(f"{sum(made(top, n) for n in wanted)} of {len(wanted)} are there")
     if order == "alive": print("\n".join(test_alive(top, wanted)))
     if order == "takes":
         groups = {}
         for f in sorted((top / "takes").glob("*-*.wav")): groups.setdefault(f.stem.rsplit("-", 1)[0], []).append(f)
         for name, files in groups.items():
             if name + ".ogg" not in wanted: continue
-            got = [(f.name, alive(sound(f))) for f in files]; got = sorted(((n, m) for n, m in got if m), key=lambda x: -(x[1]["pitch_range"] + x[1]["energy_range"] / 3))
+            got = [(f.name, alive(sound(f))) for f in files]; got = sorted(((n, m) for n, m in got if m), key=lambda x: -((0 if wanted[name + ".ogg"]["loud"] == "whisper" else x[1]["pitch_range"]) + x[1]["energy_range"] / 3))
+            for f in files:
+                if f.name not in [n for n, _ in got]: print(f"{f.name}: cannot be read, make it again")
             print(name, "feeling", wanted[name + ".ogg"]["feeling"], " ; ".join(f"{n} pitch {m['pitch_range']} energy {m['energy_range']} {m['seconds']}s" + (" FLAT" if flat(m, wanted[name + ".ogg"]) else " WILD, listen for breaks" if m["pitch_range"] > 18 else "") for n, m in got))
-    if order == "check": good, dead, _ = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 else 1)
+    if order == "check": good, dead, _, people = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 and not people else 1)
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
-        good, dead, given_up = check(top, wanted)
+        good, dead, given_up, people = check(top, wanted)
         if not good: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
-        if dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 6), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
+        if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 6). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
+        if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
+        if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 6), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-arabic.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:

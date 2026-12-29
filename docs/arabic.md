@@ -4,10 +4,10 @@ The owner's words: the Arabic voice "is like just saying the words without feeli
 
 ## Decided
 
-- Everything that is spoken is native Egyptian: announcers, crews, all commanders and the story. The first plan had Standard Arabic for the commanders; the owner decided against it. The texts on the screen are simple Standard Arabic; only the words of a spoken line are shown in Egyptian.
+- **Whoever is a person speaks Egyptian,** spoken or only written: announcers, crews, commanders, rivals, the people and machines of the story. **The voice of the game itself** (buttons, help, goals, news) is simple Standard Arabic. Each person keeps the same manner everywhere. The first plan had Standard Arabic for the commanders; the owner decided against it.
 - A line is written from the moment (who speaks, to whom, what has just happened). The writers and the blind judges never see the English.
 - Nothing vulgar, religious or about nations, no oaths. Expressions are taken from daily speech, never whole lines from a film or song.
-- New spoken lines wait outside the game until their recordings are there: text and voice must agree.
+- New spoken lines wait outside the game until their recordings are there: text and voice must agree. Lines without any recording, such as the story, are in the game at once.
 
 ## Research, December 29, 2026
 
