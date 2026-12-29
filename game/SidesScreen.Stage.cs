@@ -310,6 +310,7 @@ public abstract partial class SidesScreen
     // Beyond its edges the map is mirrored, darker and out of focus: nothing ends there, and nobody takes it for a part of the map. Where the fields and the name stand it is darker.
     private static readonly Shader _cut = new() { Code = """
         shader_type canvas_item;
+        #include "res://flat_light.gdshaderinc"
         uniform sampler2D map : filter_linear;
         uniform vec2 size;
         uniform vec4 place;
@@ -328,7 +329,7 @@ public abstract partial class SidesScreen
             c = mix(vec3(0.043, 0.165, 0.251), c, there);
             float from_top = UV.y * size.y, from_foot = size.y - from_top;
             float shade = max(0.75 * (1.0 - smoothstep(20.0, 110.0, from_top)), 0.86 * (1.0 - smoothstep(60.0, 135.0, from_foot)));
-            COLOR = vec4(mix(c, vec3(0.02, 0.05, 0.08), shade), clamp(edge, 0.0, 1.0));
+            COLOR = as_shown(vec4(mix(c, vec3(0.02, 0.05, 0.08), shade), clamp(edge, 0.0, 1.0)));
         }
         """ }; // no text
 }
