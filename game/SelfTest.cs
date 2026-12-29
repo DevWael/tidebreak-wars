@@ -2141,7 +2141,14 @@ public partial class SelfTest(Main main) : Node
         // What was played stands behind one key of the first screen.
         string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
         if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
-        await Click(FindButton(main, page == null ? text : Shown(page))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Button? key = FindButton(main, page == null ? text : Shown(page));
+        // Not a key, but a line in the list of a field: the field first.
+        if (key == null && Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(text)) is { } field)
+        {
+            await Click(field.GetGlobalRect().GetCenter(), MouseButton.Left);
+            key = Find<Button>(main).First(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Says) && b.GetMeta(ChoiceScreen.Says).AsString() == text);
+        }
+        await Click(key!.GetGlobalRect().GetCenter(), MouseButton.Left);
     }
 
     private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false)
