@@ -56,7 +56,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
         if (Shared(now) is { } other) PaintFriend(other, box.End.Y + 5);
         // Somebody has to be brought there. Until he is on his way the mark stands over him, and a click takes him.
-        if (Waits(now, goal)) { PaintWard(now.Place[goal.Ward]); Button(box, _ => { Battle.SelectOnly(goal.Ward); Battle.LookAtChosen(); }); }
+        if (Waits(now, goal)) { PaintWard(now.Place[goal.Ward]); Button(box, _ => { Battle.SelectOnly(goal.Ward); Battle.LookAtSelected(); }); }
         else if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
     }
 
