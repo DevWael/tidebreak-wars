@@ -55,7 +55,7 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 2. A giant with a searchlight before a castle (Storm Coast).
 3. A village in the evening sun, with people, smoke and the sun on the water (Coral Isles).
 4. A grey keep by the sea (Storm Coast).
-5. A fleet passes a lighthouse (Storm Coast).
+5. A ship under its shield passes a lighthouse (Storm Coast).
 6. A desert fort in the water (Salt Coast).
 
 - **It is a video and not a battle,** so it costs no loading time. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
@@ -66,7 +66,7 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 - **Places before units.** At this size one sees that a unit is made for a player high above. The walls are painted by a program, so they can be painted finer: `tools/film_copy.sh` makes a copy of the game with four times as many points along each side for fortresses, and the film is drawn with it. Nothing of that is in the download.
 - **What only the film has** is in `tools/film_look.patch`, which only that copy gets, so a match never pays for it: small waves, no reflection of the plain ground below the horizon, finer spray, a surface on pebbles. Shadows reach the horizon. When the shaders change and the patch no longer fits, `tools/film_copy.sh` stops.
 - **One command for each part:** `tools/home_film.sh FOLDER PART`, then `join`. It can be stopped and goes on, and several computers can share the work: smoke falls the same everywhere (`SameLuck`) and every picture waits for its tick (`Battle.WaitsForTicks`). A picture takes about 50 seconds without a graphics card, all of them 16 hours. `LOOK=1` draws one picture of a part: look at it in full size first.
-- **Four parts are places, so they stay the same.** The giant and the fleet are moments of matches, given by a seed. When rules, prices or computers change, the same seed is another match, and a saved tape does not help either: it only holds the orders. Then new moments are needed. `dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk sights` lists villages, giants that walk, ships that fire together and soldiers on ropes, each with its tick and place.
+- **Four parts are places, so they stay the same.** The giant and the ship are moments of matches, given by a seed. When rules, prices or computers change, the same seed is another match, and a saved tape does not help either: it only holds the orders. Then new moments are needed. `dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk sights` lists villages, giants that walk, ships that fire together and soldiers on ropes, each with its tick and place.
 
 ## Making pictures of it
 
