@@ -75,7 +75,7 @@ After the judges, and not judged: quiet arrows in a row show what can be pressed
 
 **What is missing.** 88 was not reached, and 95 is further away. Named by both judges of round 3, the heaviest first:
 - The busy battle: too many alarms at once. One red thing at a time, the clock of the enemy weapon inside the sea bar, the small pictures of powers behind the star, rings on the field only for whom the mouse points at.
-- The letters of the shortcuts are too dim to read, and both would take them away at rest. They stay: they were wished for. A setting could decide it.
+- The letters of the shortcuts were too dim to read. Decided after the round: none at rest, all of a panel while the mouse is on it.
 - The set-up has three full panels of one weight. Large only what is chosen, the flags and coasts behind a press. That is one press more, so it needs a decision.
 - Small narrow letters on the build cards. Larger ones need a wider menu.
 - Ready and chosen both sit on one tab, with a tick that means chosen elsewhere.
