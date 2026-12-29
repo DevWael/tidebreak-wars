@@ -13,6 +13,7 @@ for runtime in "$@"; do
     code="$out/$runtime/TidebreakWars.dll"
     if [ ! -s "$code" ]; then echo "FAIL $runtime has no code of the game"; bad=1
     elif ! grep -q HeldForTheEngine "$code"; then echo "FAIL $runtime has not been through src/Holder"; bad=1
+    elif ! grep -q GivenBackFromItsPlace "$out/$runtime/GodotSharp.dll"; then echo "FAIL $runtime has the library of the engine without the repair"; bad=1
     else echo "ok   $runtime"; fi
 done
 [ -z "$bad" ] && echo "PUBLISH PASS"

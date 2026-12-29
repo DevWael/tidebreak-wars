@@ -14,7 +14,7 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
     private const float Top = 12, WideBox = 430, Plain_ = 58, Longer = 84;
 
     /// <summary>Where it ends, or 0 without a goal.</summary>
-    public float Bottom => Battle.Now.Duty is { } goal ? Top + (goal.Money > 0 ? Longer : Plain_) + (Battle.Mission?.IsSharp == true ? StarsHigh + 6 : 0) : 0;
+    public float Bottom => Battle.Now.Duty is { } goal ? Top + (goal.Money > 0 ? Longer : Plain_) + (Battle.Mission?.IsSharp == true ? StarsHigh + 6 : 0) + (Shared(Battle.Now) != null ? Lower + 5 : 0) : Shared(Battle.Now) != null ? Top + Lower : 0;
     /// <summary>The panel as it is drawn now, and what it says, for the self-test.</summary>
     public Rect2? Panel { get; private set; }
     public string Said { get; private set; } = "";
@@ -23,10 +23,10 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        (Panel, Said, Marked) = (null, "", false);
+        (Panel, Said, Marked, FriendRow, SaidOfFriend) = (null, "", false, null, "");
         if (now.Winner >= 0) return;
         if (now.Sight is { } sight) PaintMark(sight, 18);
-        if (now.Duty is not { } goal) return;
+        if (now.Duty is not { } goal) { if (Shared(now) is { } only) PaintFriend(only, Top); return; }
         if (goal.Place is { } place && now.Sight == null) PaintMark(place, goal.Reach);
         var box = new Rect2(16, Top, WideBox, goal.Money > 0 ? Longer : Plain_);
         Panel = box;
@@ -54,6 +54,34 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         }
         Straight(this);
         PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
+        if (Shared(now) is { } other) PaintFriend(other, box.End.Y + 5);
+        if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
+    }
+
+    private const float Lower = 34;
+    /// <summary>What the friend has to do, when it is not the same, and what the row says for the self-test.</summary>
+    private static GoalView? Shared(Snapshot now) => now.FriendDuty is { } other && other.Number != now.Duty?.Number ? other : null;
+    public string SaidOfFriend { get; private set; } = "";
+    public Rect2? FriendRow { get; private set; }
+
+    // Below the own goal: the flag of the friend, what he has to do and how long. A click shows the place.
+    private void PaintFriend(GoalView goal, float top)
+    {
+        int friend = Battle.Match.FriendOf(Battle.Player);
+        var box = new Rect2(16, top, WideBox, Lower);
+        FriendRow = box;
+        Box(this, box);
+        Turn(this, box);
+        Color colour = Sides.ColourOf(friend);
+        var flag = new Rect2(box.Position.X + 16, box.GetCenter().Y - 9, 28, 18);
+        if (Sides.NationOf(friend) is { } nation) Look.Unmirrored(this, nation.Flag, flag, Colors.White);
+        DrawRect(flag, colour, false, 2);
+        string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
+        if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
+        Plain(this, new Vector2(flag.End.X + 12, box.Position.Y + 23), text, Menu.Letters(text, 18, WideBox - 84 - (left == "" ? 0 : Wide(left, 18, Strong) + 10), Strong), Sides.Ink(colour), font: Strong);
+        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 23), left, 18, Quiet, HorizontalAlignment.Right, Strong);
+        SaidOfFriend = left == "" ? text : $"{text}: {left}";
+        Straight(this);
         if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
     }
 

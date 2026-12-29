@@ -11,6 +11,7 @@ public class LandTests
     [InlineData(Map.PracticeBases, SeaSpeed.Normal)]
     [InlineData("White Sea", SeaSpeed.LowWater)]
     [InlineData("Great Delta", SeaSpeed.Slow)]
+    [InlineData("White Sea", SeaSpeed.VerySlow)]
     public void A_match_gets_an_exact_copy(string name, SeaSpeed sea)
     {
         Map worked = Map.WorkedOut(name, sea);

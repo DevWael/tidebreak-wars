@@ -78,8 +78,8 @@ public partial class Main
         if (_matchFilm != null) result.Film += () => FilmMatch(() => ShowMissionResult(battle));
         result.Again += () => { if (_battle == battle && battle.CanRetry) Retry(); else LoadMatch(battle.Match.Setup); }; // after the film the battle is gone
         result.Home += ShowHome;
-        result.Missions += () => ShowMissions(battle.Mission!.Id);
-        result.Onward += () => { if (battle.Mission!.IsSharp) LoadMatch(battle.Mission.Next!.Setup(BotLevel.Medium)); else ShowMissions(battle.Mission.Next!.Id); };
+        result.Missions += () => ShowMissions(battle.Mission!.Of ?? battle.Mission.Id);
+        result.Onward += () => { if (battle.Mission!.IsSharp) LoadMatch(battle.Mission.Next!.Setup(BotLevel.Medium)); else ShowMissions(battle.Mission.Next!.Of ?? battle.Mission.Next.Id); };
         Show(result);
     }
 }

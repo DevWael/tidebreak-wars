@@ -22,7 +22,7 @@ public partial class Battle
     {
         using Spent.Tick _ = Spent.OfRules();
         if (_turn != null) { PlayTurn(_turn); return; }
-        if (_projector == null) { Match.Step(); Chronicle.Print(Match); return; }
+        if (_projector == null) { if (Newcomer.Visit(Match) is { } visit) Match.Give(visit); Match.Step(); Chronicle.Print(Match); return; }
         if (Replay == null) { _projector.Step(Match); return; } // the end of a match for its pictures: see Curtain.cs
         if (_broken || Match.World.Tick >= Replay.Ticks) return;
         try

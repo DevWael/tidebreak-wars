@@ -269,14 +269,15 @@ public sealed partial class Match
     /// <summary>Whether a unit stands where its side repairs it.</summary>
     public bool IsAtFactory(int unit)
     {
+        // A jet is repaired where it lands, also on a field that was taken from the other union.
+        UnitType type = World.TypeOf(unit);
+        int team = World.Team[unit], x = World.X[unit], field = World.Air[unit] == AirState.Landed && type.NeedsPad ? World.FieldOf(unit) : -1;
         for (int f = 0; f < World.Count; f++)
         {
-            if (!World.Alive[f] || World.Team[f] != World.Team[unit] || World.IsStopped(f)) continue;
-            // A jet is repaired where it lands, also on a field that was taken from the other union.
-            if (World.Air[unit] == AirState.Landed && World.TypeOf(unit).NeedsPad && World.FieldOf(unit) == f) return true;
-            if (!World.TypeOf(unit).MadeBy.Contains(World.Type[f])) continue;
+            if (World.Team[f] != team || !World.Alive[f] || f != field && !type.MadeBy.Contains(World.Type[f]) || World.IsStopped(f)) continue;
+            if (f == field) return true;
             UnitType factory = World.TypeOf(f);
-            if (Math.Abs(World.X[f] - World.X[unit]) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2) return true;
+            if (Math.Abs(World.X[f] - x) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2) return true;
         }
         return false;
     }
@@ -288,7 +289,7 @@ public sealed partial class Match
     {
         for (byte p = 0; p < Players.Length; p++)
         {
-            if (Players[p].Out || HasCore(p) || IsBaseless(p) || IsShared && (IsPerson(p) || p == Raider)) continue;
+            if (Players[p].Out || HasCore(p) || IsBaseless(p) || IsShared && (IsPerson(p) || p == Raider) || IsForTwo && MissionPlan!.IsPerson(p)) continue;
             int ally = -1;
             for (int a = 0; a < Players.Length && ally < 0; a++) if (Setup.Players[a].Side == Setup.Players[p].Side && !Players[a].Out && HasCore(a)) ally = a;
             if (ally < 0) continue; // then the side has lost

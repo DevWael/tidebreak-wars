@@ -1,0 +1,90 @@
+{
+  "of": "xi1", "id": "xi1two", "friend": 3,
+  "lasts": [11, 11, 15, 18],
+  "parts": ["Fast boats, sea and land", "Submarines and the big ship"],
+  "briefing": [
+    {"who": "egypt", "text": "I know every lighthouse on this coast. That one is not on my map.", "mood": "leans over the chart, delighted"},
+    {"who": "north-korea", "text": "It shines into our night. We will switch it off.", "mood": "level, as if it were a tap"},
+    {"who": "egypt", "text": "Never! I take the fast boats. You take the ones that sink on purpose.", "mood": "generous with other people's feet"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3},
+    {"side": 0, "army": "Nato", "colour": 4},
+    {"side": 1, "country": "north-korea", "colour": 7},
+    {"side": 0, "country": "france", "colour": 0}
+  ],
+  "places": {
+    "slip": [1140, 1560, 30], "island": [1230, 1120, 38], "deep-west": [820, 740, 60], "west-yard": [900, 800, 25], "around": [940, 750, 210]
+  },
+  "units": [
+    {"type": "skiff-lancer", "player": 0, "count": [8, 8, 9, 11], "at": "slip"},
+    {"type": "strider", "player": 0, "count": [3, 2, 2, 2], "at": "slip"},
+    {"type": "pike", "player": 3, "count": [4, 4, 4, 4], "at": "fleet"},
+    {"type": "bristler", "player": 3, "count": 1, "at": "fleet"},
+    {"type": "groundswell", "player": 3, "count": 1, "at": "fleet"},
+    {"type": "longlight", "player": 1, "at": "lamp", "tag": "eleven", "name": "Station Eleven", "asleep": true, "calm": true, "least": 60},
+    {"type": "siege-mortar", "player": 2, "count": 2, "at": "island", "tag": "guns", "name": "Night Gun"},
+    {"type": "conscripts", "player": 2, "count": [2, 3, 5, 6], "at": "island", "tag": "island-guard"},
+    {"type": "tunnel-gun", "player": 2, "count": [0, 0, 0, 1], "at": "island", "tag": "island-guard"},
+    {"type": "night-net", "player": 2, "count": [1, 1, 2, 2], "at": "first", "tag": "nets"},
+    {"type": "splinter", "player": 2, "count": [1, 2, 3, 4], "at": "first", "tag": "nets"},
+    {"type": "splinter", "player": 2, "count": [1, 2, 2, 3], "at": "second"}
+  ],
+  "goals": [
+    {"id": "guns", "text": "Take the guns", "at": "island"},
+    {"id": "channel-goal", "text": "Clear the channel", "at": "first"},
+    {"id": "shell", "text": "Shell the guns", "at": "island"},
+    {"id": "hunt", "text": "Hunt the submarines", "at": "deep-west"},
+    {"id": "gate", "text": "Open the way west", "at": "gate"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "guns", "for": 0}, {"goal": "channel-goal", "for": 1}]},
+    {"id": "mind", "when": [{"after": "start", "seconds": 14}, {"not": "guns-taken"}], "do": [{"say": "egypt", "text": "Guns on the island! My boats can drive on land. Yours are jealous.", "mood": "lowers his voice, too late"}]},
+    {"id": "guns-taken", "when": [{"near": "island", "who": "first", "least": 2}, {"near": "island", "who": "theirs", "most": 0}], "wait": 2, "do": [
+      {"done": "guns"}, {"done": "shell"}, {"join": "guns"}, {"goal": "sail", "for": 0}]},
+    {"id": "channel", "when": [{"after": "start", "seconds": 10}, {"alive": "nets", "most": 0}], "do": [{"done": "channel-goal"}]},
+    {"id": "shells", "when": [{"after": "channel", "seconds": 1}, {"not": "guns-taken"}], "do": [{"goal": "shell", "for": 1}, {"say": "north-korea", "for": 1, "text": "France. Your big ship sees nothing. Hatem has eyes. Ask him.", "mood": "cannot watch bad work"}]},
+    {"id": "sails", "when": [{"after": "channel", "seconds": 1}, {"after": "guns-taken", "seconds": 1}, {"not": "there"}], "do": [{"goal": "sail", "for": 1}]},
+    {"id": "patrol", "when": [{"after": "start", "seconds": 45}], "every": [70, 62, 55, 50], "times": 30, "until": "there", "do": [
+      {"send": {"type": "sea-tigers", "player": 2, "count": [1, 1, 1, 2], "at": "east", "order": "Hold", "to": "second"}},
+      {"send": {"type": "splinter", "player": 2, "count": [1, 1, 1, 2], "at": "south-west", "order": "Hold", "to": "first"}}]},
+
+    {"id": "there", "when": [{"after": "guns-taken"}, {"near": "light", "who": "own", "least": 2}], "wait": 2, "do": [
+      {"done": "sail"}, {"say": "egypt", "text": "What a beauty! Who forgets a whole lighthouse?", "mood": "hat in his hand"}]},
+    {"id": "off", "when": [{"after": "there", "seconds": 7}], "do": [{"frail": "eleven"}, {"done": "channel-goal"}, {"done": "shell"}, {"goal": "guard", "for": 0}, {"goal": "hunt", "for": 1}, {"say": "north-korea", "text": "Step aside, please. We only want the switch.", "mood": "polite, and the torpedoes are ready"}]},
+    {"id": "under", "when": [{"after": "there", "seconds": 22}], "do": [{"say": "egypt", "text": "They come under water! I guard above, you hunt below!", "mood": "one ear in the headphones"}]},
+    {"id": "switch", "when": [{"after": "there", "seconds": 14}], "every": [44, 40, 36, 32], "times": 12, "until": "wakes", "do": [
+      {"send": {"type": "splinter", "player": 2, "count": [1, 1, 2, 2], "at": "north-east", "order": "Attack", "to": "light"}},
+      {"send": {"type": "sea-tigers", "player": 2, "count": [1, 1, 1, 1], "at": "north-east", "order": "Attack", "to": "light"}}]},
+    {"id": "nets", "when": [{"after": "there", "seconds": 20}], "every": [50, 46, 46, 44], "times": 4, "until": "wakes", "do": [
+      {"send": {"type": "pike", "player": 2, "count": [1, 1, 1, 2], "at": "north-pool", "order": "Attack", "to": "light"}}]},
+    {"id": "second-fleet", "when": [{"after": "there", "seconds": 75}], "do": [
+      {"send": {"type": "noonday", "player": 3, "count": 1, "at": "yard"}}, {"send": {"type": "pike", "player": 3, "count": [2, 1, 1, 2], "at": "west-yard"}}, {"send": {"type": "skiff-lancer", "player": 0, "count": [3, 3, 3, 4], "at": "yard"}},
+      {"say": "egypt", "text": "I am sending more boats. Mostly to look at it.", "mood": "cannot help it"}]},
+
+    {"id": "wakes", "when": [{"after": "there", "seconds": [187, 197, 197, 197]}], "do": [{"done": "guard"}, {"done": "hunt"}, {"wake": "eleven"}]},
+    {"id": "walks", "when": [{"after": "wakes", "seconds": 13}], "do": [{"goal": "follow", "for": 0}, {"goal": "gate", "for": 1}, {"order": "eleven", "task": "Move", "to": "half"},
+      {"send": {"type": "pike", "player": 2, "count": [1, 2, 2, 3], "at": "gate", "tag": "gate", "order": "Hold", "to": "gate"}},
+      {"send": {"type": "groundswell", "player": 2, "count": [1, 1, 1, 1], "at": "gate", "tag": "gate", "order": "Hold", "to": "gate"}}]},
+    {"id": "ahead", "when": [{"after": "wakes", "seconds": 48}], "do": [{"say": "egypt", "text": "It goes west, and there they wait. You dive ahead. I walk with it!", "mood": "in love, and in a hurry"}]},
+    {"id": "chase", "when": [{"after": "wakes", "seconds": 24}], "every": [44, 38, 34, 30], "times": 40, "until": "gone", "do": [
+      {"send": {"type": "splinter", "player": 2, "count": [1, 1, 2, 2], "at": "north-pool", "order": "Attack", "to": "half"}},
+      {"send": {"type": "sea-tigers", "player": 2, "count": [1, 2, 2, 3], "at": "west", "order": "Attack", "to": "half"}}]},
+    {"id": "opens", "when": [{"after": "walks", "seconds": 5}, {"alive": "gate", "most": 0}], "do": [{"done": "gate"}, {"goal": "follow", "for": 1}]},
+    {"id": "goes-on", "when": [{"after": "stops", "seconds": 20}, {"after": "opens", "seconds": 2}], "do": [{"order": "eleven", "task": "Move", "to": "open"}]},
+    {"id": "gate-late", "when": [{"after": "stops", "seconds": 45}, {"not": "opens"}], "do": [{"say": "ten", "text": "It waits. The way west is full of boats!", "mood": "hops from one foot to the other"}]},
+    {"id": "day-near", "when": [{"after": "wakes", "seconds": [660, 600, 600, 600]}, {"not": "gone"}], "do": [{"say": "ten", "text": "Two minutes until the sun! It must be gone by then!", "mood": "looks at the sky, then at the clock, then at the sky"}]},
+    {"id": "day-comes", "when": [{"after": "wakes", "seconds": [780, 720, 720, 720]}, {"not": "gone"}], "do": [{"end": "lost", "text": "It is morning, and the way is still closed."}]},
+
+    {"id": "alone-there", "when": [{"after": "off", "seconds": 20}, {"near": "around", "who": "own", "most": 0}, {"near": "light", "who": "theirs", "least": 1}], "wait": 25, "until": "wakes", "do": [{"end": "lost", "text": "Somebody has found the switch before you."}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "first", "most": 5}, {"not": "there"}], "every": [30, 34, 34, 32], "times": 30, "do": [
+      {"send": {"type": "skiff-lancer", "player": 0, "count": [3, 3, 4, 5], "at": "slip"}}]},
+    {"id": "help-below", "when": [{"after": "start", "seconds": 60}, {"alive": "second", "most": 3}, {"not": "there"}], "every": [30, 34, 34, 32], "times": 30, "do": [
+      {"send": {"type": "pike", "player": 3, "count": 2, "at": "fleet"}}]},
+    {"id": "help-there", "when": [{"after": "there"}, {"alive": "first", "most": 8}], "every": [28, 28, 24, 20], "times": 40, "until": "gone", "do": [
+      {"send": {"type": "skiff-lancer", "player": 0, "count": [3, 3, 4, 5], "at": "yard"}}]},
+    {"id": "help-hunt", "when": [{"after": "there"}, {"alive": "second", "most": 4}], "every": [28, 32, 32, 30], "times": 40, "until": "gone", "do": [
+      {"send": {"type": "pike", "player": 3, "count": [2, 2, 2, 3], "at": "west-yard"}}]}
+  ],
+  "without": ["line"]
+}

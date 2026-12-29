@@ -68,6 +68,7 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 15 | On a busy computer the window closes without a word, although the match could not be saved | Closing waited four seconds for the save and then went on without its answer; the save needed five. It waits up to 20 now, with "Saving the match" on the screen, and a second wish to close still ends it at once | the part `saves` with eight busy processes beside it |
 | 16 | The program ends, or the disk is full, while a setting or a won mission is written: all settings or all missions are gone | The old file was emptied first and then written. The new one is written beside it now and takes its place at one blow: `game/KeptFile.cs`. One that cannot be read is kept as `.old` | reading the code |
 | 17 | A tank on the flats is called by a ship or a helicopter, runs from the sea and stays there. The transport comes for nothing | The way to safety took the place of the call. It goes on to the transport now as soon as it is safe | `ferries`: 5 of 42 matches |
+| 18 | A vent with your own extractor on it says "You are taking it" for the rest of the match | An enemy was there for a moment before the extractor stood. With an extractor nobody takes the vent, so the count stood still, and the sign went on telling it | `--diary` on Storm Coast, four pictures of seven |
 
 **The fresh reader.** At the end somebody read the repairs who had not made them, and found faults in repairs 11, 13 and 17: a tank that had run from the sea kept its ship from letting the others out, went to the ship against a newer order, and a planned ship could wait for ever for somebody on his way. Each has a test in `TransportTests.cs` now that failed before. A computer that finds no place for a building builds something else for four minutes, instead of ordering the same again at once.
 
@@ -86,7 +87,34 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 | The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
 | Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
 
-The step cannot see what the library of the engine makes inside one of its own calls. One such place is known: `AddSurfaceFromArrays` makes two empty lists when it gets none. So surfaces go in through `Handed.Surface`. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
+**Lists that are left out.** When a call can take a list and gets none, the library of the engine makes an empty one inside the call and does not hold it. The step puts in an empty list that is held, at all such places (14 when this was written). `ResourceLoader.LoadThreadedGetStatus` was one: the armoury asks it many times in each picture, and version 0.18 can die there. `cleanup` asks it again and again: before, 3 of 3 runs died within seconds, with it 0 of 3 after at least 125,000 questions each. The library was searched for everything else that it makes inside a call and hands to the engine: nothing more that the game uses. `--sweep` lets the clean-up run without a pause in the part `armoury`.
+
+**The library of the engine is shipped with a repair.** GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
+
+The five methods are `Dispose` of `godot_array`, `godot_dictionary`, `godot_node_path`, `godot_string_name` and `godot_variant` in `Godot.NativeInterop`. For a list, and in the same way for the others:
+
+| Before | After |
+| --- | --- |
+| `if (_p != null) { godotsharp_array_destroy(ref this); _p = null; }` | `if (_p != null) { var still = this; godotsharp_array_destroy(ref still); _p = null; }` |
+
+It works for one library only, 4.8.0+6b1d9928. With any other the publish stops with `error HOLD1`. After an update of Godot: look at these methods, try `--lists` with the new engine as it comes, and then change the version in `Library.cs`, or take the target `RepairTheLibrary` out when the fault is gone.
+
+| Lists, tables and names made and dropped for 50 s under a clean-up without a pause | Died |
+| --- | --- |
+| Library as it comes | 4 of 6 |
+| With the repair, and two to three times as many of them | 0 of 9 |
+
+**A game that is started from the checkout does not have it.** Godot takes its own library then, from the folder where it is installed, and not the one of the game. The same is true of all tests. So the game can still die there now and then. A copy of Godot helps, the installed one is not touched:
+
+    tools/repaired_engine.sh FOLDER_OF_GODOT COPY          # on a Mac: tools/repaired_engine.sh ~/Godot48/Godot_mono.app ~/Godot48/Godot_repaired.app
+    GODOT=COPY/Godot_v4.8-stable_mono_linux.x86_64 tools/test_all.sh FOLDER
+    $GODOT --headless --path game -- --selftest --only=cleanup --seconds=50 --lists    # dies soon without the repair
+
+On a Mac this was not tried. No exported game was started.
+
+**"The caller thread can't call propagate_notification() on /root"** in a report means that the program was dying already: the engine tells the whole tree of it from the thread that failed. Look for the cause elsewhere.
+
+Surfaces go in through `Handed.Surface`, which holds its lists by hand. The build for players goes through the same step: `tools/publish_check.sh` builds the code for a Mac, Windows and Linux as the export does and looks for the mark of the step in it. No exported game was started.
 
 **What is left to the clean-up.** The hold does not help when the game lets go of a shape itself and loads the same file again: the engine stumbles while the clean-up of C# takes the old one. `UnitModels.LoadLevels` did that with the two coarse shapes of each soldier. It was found by the part `languages`, once in a full test. `cleanup` loads and drops the units again and again now: the error came in the first run, after 23 seconds at most. The shapes are given back at once now.
 

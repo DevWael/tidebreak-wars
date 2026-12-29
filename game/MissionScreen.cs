@@ -163,7 +163,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
     /// <summary>The name of its picture in assets/menu. tools/menu_art.sh makes them.</summary>
     /// <summary>A sharp battle shows only the situation. Who has found out how it goes sees that from then on.</summary>
-    internal static string PictureOf(MissionPlan mission) => mission.IsSharp && (Campaign.StarsOf(mission) & 4) != 0 && ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}-won.webp") ? $"mission-{mission.Id}-won" : ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}.webp") ? $"mission-{mission.Id}" : "loading";
+    internal static string PictureOf(MissionPlan mission) => mission.Of is { } one ? $"mission-{one}" : mission.IsSharp && (Campaign.StarsOf(mission) & 4) != 0 && ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}-won.webp") ? $"mission-{mission.Id}-won" : ResourceLoader.Exists($"res://assets/menu/mission-{mission.Id}.webp") ? $"mission-{mission.Id}" : "loading";
 
     private static void Edge(Control picture)
     {
@@ -262,10 +262,10 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         DrawTextureRect(sea, box, false);
         DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), new Color("8c7440"), false, 2);
         Vector2 At(int[] place) => box.Position + new Vector2(place[0], place[1]) * scale;
-        foreach (MissionGroup camp in (mission.Units ?? []).Where(u => u.Player == 0).Take(1)) Home(At(mission.Places[camp.At]));
+        for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) Home(At(mission.Places[camp.At]), p);
         for (int p = 0; p < mission.Players.Length; p++)
             if (mission.Players[p] is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) Home(At([land[0] / 1000, land[1] / 1000]), p);
-        if (mission.Goals[0].At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) GoalPanel.Mark(this, At(goal), 22, _clock);
+        foreach (int[] goal in Goals()) GoalPanel.Mark(this, At(goal), 22, _clock);
 
         void Home(Vector2 spot, int player = 0)
         {
@@ -286,9 +286,16 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
     /// <summary>Where something is marked, in m.</summary>
     private IEnumerable<Vector2> Marks()
     {
-        foreach (MissionGroup camp in (mission.Units ?? []).Where(u => u.Player == 0).Take(1)) yield return new(mission.Places[camp.At][0], mission.Places[camp.At][1]);
+        for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) yield return new(mission.Places[camp.At][0], mission.Places[camp.At][1]);
         foreach (MissionPlayer player in mission.Players) if (player is { Base: true, Start: { } start } && MapFile.Plan(mission.Map).Starts[start].Land is var land) yield return new(land[0] / 1000f, land[1] / 1000f);
-        if (mission.Goals[0].At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) yield return new(goal[0], goal[1]);
+        foreach (int[] goal in Goals()) yield return new(goal[0], goal[1]);
+    }
+
+    // The first goal, or in a mission for two the first one of each.
+    private IEnumerable<int[]> Goals()
+    {
+        IEnumerable<MissionGoal> first = mission.IsTwo ? mission.Events[0].Do.Where(d => d.Goal != null).Select(d => mission.Goals.First(g => g.Id == d.Goal)) : [mission.Goals[0]];
+        foreach (MissionGoal one in first) if (one.At is { } at && mission.Places.TryGetValue(at, out int[]? goal)) yield return goal;
     }
 
     private (int Wide, int High)? _size;

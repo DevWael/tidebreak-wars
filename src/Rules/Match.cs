@@ -55,7 +55,7 @@ public sealed partial class Match
         Setup = setup;
         Players = [.. setup.Players.Select(p => new PlayerState(UnlimitedMoney ? Plenty : setup.StartMoney, p.BonusIn(setup.Mode)))];
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
-        if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom);
+        if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom); else if (setup.SeaFrom > 0) map.Clock.Begin(setup.SeaFrom);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
@@ -114,6 +114,7 @@ public sealed partial class Match
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
         for (int n = 0; n < _bots.Count; n++) _bots[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
         for (int n = 0; n < _builders.Count; n++) _builders[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
+        for (int n = 0; n < _pilots.Count; n++) _pilots[n].Think();
         for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
         for (int n = 0; n < _boonMinds.Count; n++) _boonMinds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _boonMinds.Count].Think();
         RunBases();
@@ -206,22 +207,31 @@ public sealed partial class Match
 
     private void Add(int kind, byte player) => World.Add(_types[Sent(kind)], player, World.Map.Home(World.StartOf(player), World.Types[_types[Sent(kind)]].Mover));
 
+    private readonly int[] _standing = new int[MapFile.MostVents + 1]; // for each vent the side that stands there in this tick, or one of these two
+    private const int Nobody = -1, Several = -2;
+
     private void HoldVents()
     {
+        Vent[] vents = World.Map.Vents;
+        Span<int> standing = _standing.AsSpan(0, Owner.Length);
+        standing.Fill(Nobody);
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
+            int x = World.X[i], y = World.Y[i];
+            for (int v = 0; v < standing.Length; v++)
+            {
+                long dx = vents[v].X - x, dy = vents[v].Y - y;
+                if (dx is > VentRadius or < -VentRadius || dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
+                standing[v] = standing[v] == Nobody || standing[v] == World.Team[i] ? World.Team[i] : Several;
+            }
+        }
         for (int v = 0; v < Owner.Length; v++)
         {
-            Vent vent = World.Map.Vents[v];
+            Vent vent = vents[v];
             if (Extractors[v] >= 0 && World.Alive[Extractors[v]]) { Contested[v] = false; continue; } // whoever wants it has to destroy the extractor
-            int side = -1;
-            bool several = false;
-            for (int i = 0; i < World.Count; i++)
-            {
-                if (!World.Alive[i] || World.Kind[i] is Mover.Fixed or Mover.Air || !World.Holds(i)) continue;
-                long dx = vent.X - World.X[i], dy = vent.Y - World.Y[i];
-                if (dx * dx + dy * dy > (long)VentRadius * VentRadius) continue;
-                several |= side >= 0 && side != World.Team[i];
-                side = World.Team[i];
-            }
+            int side = standing[v];
+            bool several = side == Several;
             Contested[v] = several;
             if (!several && side >= 0)
             {

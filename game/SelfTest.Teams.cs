@@ -66,6 +66,11 @@ public partial class SelfTest
         await Quietly(() => battle.Match.Capture[vent] = Match.CaptureTime - 1);
         await Frames(3);
         Check("a vent says which team is taking it, and then whose it is", taking == "United States is taking it" && labels.Said.GetValueOrDefault(vent) == "United States", $"{taking}, {labels.Said.GetValueOrDefault(vent)}");
+        // An enemy was there for a moment before the extractor stood: with an extractor nobody takes the vent, so the count stands still.
+        await Quietly(() => { world.Add(battle.Match.Own(2, Role.Extractor), 2, at); battle.Match.Capture[vent] = Match.CaptureTime - 9; });
+        await Until(() => battle.Match.Extractors[vent] >= 0, 200);
+        await Frames(4);
+        Check("a vent with an extractor on it belongs to its owner, and nobody is taking it", battle.Match.Capture[vent] < Match.CaptureTime && labels.Said.GetValueOrDefault(vent) == "United States", $"{battle.Match.Capture[vent]} {labels.Said.GetValueOrDefault(vent)}");
         Check("a vent that others take from nobody is no alarm", battle.Alerts.Newest.All(a => a.Kind != AlertKind.VentLost));
 
         await Quietly(() => Raze(3));

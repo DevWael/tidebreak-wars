@@ -11,6 +11,13 @@ internal static class Today
     private static readonly Map Map = new();
     // The rule tests play on the two plain practice maps. MapTests looks at the real ones.
     public static int Home(int team, Mover mover) => Map.Home(team, mover);
+    /// <summary>The cell nearest to a place, but not nearer than so many mm, that will do. Whether it does is only asked until one is found: that takes far longer than to measure.</summary>
+    public static int Nearest(Map map, int place, long beyond, Func<int, bool> fits)
+    {
+        (long Far, int Cell)[] all = [.. Enumerable.Range(0, map.Cells).Select(c => (map.Between(c, place), c)).Where(c => c.Item1 > beyond * beyond)];
+        Array.Sort(all);
+        return all.First(c => fits(c.Cell)).Cell;
+    }
     public static bool InBase(int team, int cell) => Map.InBase(team, cell);
     public static int Mirror(int cell) => Map.Mirror(cell);
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => MatchSetup.Duel(seed, blue, red) with { Map = Map.Practice };

@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A match that stands still: what to do now, and how it stands.</summary>
 public sealed partial class PauseScreen(Battle battle) : Control
 {
-    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave, Finish, Photo;
+    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave, Finish, Photo, GiveUp;
 
     public override void _Ready()
     {
@@ -41,6 +41,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Menu.Gap(left);
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
         if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
         Entry(T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
@@ -76,16 +77,17 @@ public sealed partial class PauseScreen(Battle battle) : Control
         sea.SizeFlagsVertical = SizeFlags.ExpandFill;
         sea.AddChild(clock.Still ? new SeaNow(TideClock.NameOf(phase), T("No tide in this match")) : new SeaNow(TideClock.NameOf(phase), phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") }));
 
-        void Entry(string name, string about, Action press, Menu.Kind kind, string icon)
+        Button Entry(string name, string about, Action press, Menu.Kind kind, string icon)
         {
             Button key = Menu.Key(left, name, press, 420, Menu.Tight ? 50 : 56, kind, 25, icon);
             key.Alignment = HorizontalAlignment.Left;
-            if (about == "") return;
+            if (about == "") return key;
             Label label = Menu.Words(key, about, 18, kind switch { Menu.Kind.Main => new Color("4a3205"), Menu.Kind.Danger => new Color("f0c3b9"), _ => new Color("d3e2ea") }, kind == Menu.Kind.Plain ? null : Look.Strong);
             if (about == T("Esc")) Pad.Follow(label, about);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             label.OffsetRight = -18;
+            return key;
         }
 
         HBoxContainer Fact(string icon, string name, string text)
@@ -184,7 +186,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Again, Harder, Home, Change, Calendar, Notes, Film;
+    public event Action? Elsewhere, Again, Harder, Home, Change, Calendar, Notes, Film;
 
     public override void _Ready()
     {
@@ -206,10 +208,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
 
-        // After a win the next level is the better match, after a defeat the same one again.
+        // After a win the next level is the better match, after a defeat the same one again. After the first one of a beginner it is a new coast on the same level.
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
-        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0, harder = won && battle.CanBeHarder && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0 && (battle.Together != null || Conquests.Current?.HasMark(battle.Match.Setup.War) == true), first = Newcomer.IsEased(battle.Match.Setup), harder = won && battle.CanBeHarder && !first && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         HBoxContainer row = Menu.Row(all, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
@@ -217,9 +219,11 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (coast && Film != null) Next(T("Film"), () => Film(), 190, "film");
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
-        else if (battle.Together == null) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
-        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder);
+        else if (battle.Together == null && !first) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder && !(first && won));
+        if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
+        if (first && won) return; // the next match is what counts now
         if (Film != null) Next(T("Film"), () => Film(), 190, "film");
         Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
 

@@ -12,7 +12,7 @@ public partial class SelfTest
     private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
-    private async Task CheckLanguages(int third)
+    private async Task CheckLanguages(int quarter)
     {
         main.ShowHome();
         await Frames(2);
@@ -31,7 +31,7 @@ public partial class SelfTest
         await CheckBothSettings();
         Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
         string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--tongues="))?[10..].Split(','); // while one works on them: --tongues=ru,ko
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third).Where(t => only == null || only.Contains(t.Id)))
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 4 == quarter).Where(t => only == null || only.Contains(t.Id)))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;
@@ -65,6 +65,8 @@ public partial class SelfTest
             await CheckLanguageOfSharp(tongue);
             await CheckLanguageOfOwn(tongue);
             await CheckLanguageOfShared(tongue);
+            await CheckLanguageOfPairs(tongue);
+            await CheckLanguageOfWarTogether(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -443,9 +445,9 @@ public partial class SelfTest
         await Read("the start of a mission");
         Shoot($"{tongue.Id}-mission");
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(8 * 1200);
+        battle.SkipTo(5 * 1200);
         // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
-        for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
+        for (int tick = 5 * 1200 + 20; tick < 7 * 1200 && battle.Match.Winner < 0; tick += 20)
         {
             battle.DropSpeech(); // the words last as long as they take to read, however fast the match goes on
             battle.SkipTo(tick);
@@ -689,10 +691,12 @@ public partial class SelfTest
                     Find<Button>(screen).First(b => b.Name == "CopyCode").Text = T($"Copied: {4085:N0} letters").Caps();
                     typeof(OwnScreen).GetMethod("Say", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(screen, [size == 2 ? T("The paper is full") : T("No code of a coast")]);
                 }
-                if (page.StartsWith("own-stuck")) // it stands where the key was that repairs
+                if (page.StartsWith("own-stuck")) // it stands beside the place, here in a corner
                 {
-                    Label stuck = Find<Label>(main).Last(l => l.Name == "Stuck");
-                    (stuck.Text, stuck.Visible) = (page == "own-stuck" ? T("Move this start") : T("Draw this another way"), true);
+                    OwnPaper paper = Find<OwnPaper>(main).Last();
+                    paper.Pretended = [new NewCoast.Mark(page == "own-stuck" ? NewCoast.Fault.Close : NewCoast.Fault.NoWay, 0, 160, 160, 160, 160)];
+                    await Frames(3);
+                    if (paper.Calls is not [{ Box: var box }] || !new Rect2(Vector2.Zero, paper.Size).Encloses(box)) wrong.Add($"{page}, size {size}: the sign leaves the page");
                 }
                 if (page == "own-delete") await Click(Find<Button>(main).First(b => $"{b.Name}".StartsWith("Delete-") && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
                 await Frames(3);

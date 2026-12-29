@@ -27,6 +27,9 @@ public sealed class SeaClock(SeaSpeed speed)
     // Before: the ticks of all holds before this one. The screen reads while the rules work, so a new row takes the place of the old one.
     private (int From, int For, int Before)[] _holds = [];
 
+    /// <summary>Whether somebody has held the sea in this match.</summary>
+    internal bool WasHeld => _holds.Length > 0;
+
     /// <summary>How far the tide already is in the first tick of the match, in ticks.</summary>
     public int From { get; private set; }
 
@@ -61,6 +64,7 @@ public sealed class SeaClock(SeaSpeed speed)
     }
 
     /// <summary>A tick of the match as a tick of a sea that nobody ever held.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     private int Moved(int tick) => From + (_holds.Length == 0 ? tick : tick - HeldUntil(tick));
 
     /// <summary>The first tick of the match in which the sea is as far as it would be at a tick without any hold.</summary>
@@ -75,6 +79,7 @@ public sealed class SeaClock(SeaSpeed speed)
     public int TidesBefore(int tick) => Moved(tick) / Cycle;
 
     /// <summary>The moment of the normal tide that a tick shows, from 0 to Tide.Cycle.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public int At(int tick) => Still ? Speed == SeaSpeed.HighWater ? Tide.FloodAt : 0 : Slower == 1 ? Moved(tick) % Tide.Cycle : Moved(tick) / Slower % Tide.Cycle;
 
     public TidePhase Phase(int tick) => Tide.Phase(At(tick));

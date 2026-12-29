@@ -15,4 +15,14 @@
     <WriteLinesToFile File="$(IntermediateOutputPath)references.txt" Lines="@(ReferencePathWithRefAssemblies)" Overwrite="true" />
     <Exec Command="dotnet &quot;@(Holder)&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(IntermediateOutputPath)references.txt&quot;" />
   </Target>
+  <!-- Players get the library of the engine with a repair: src/Holder/Library.cs. -->
+  <Target Name="RepairTheLibrary" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup><_Shipped Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'GodotSharp.dll'" /></ItemGroup>
+    <Error Condition="'@(_Shipped)' == ''" Text="GodotSharp.dll is not among the files for players" />
+    <Exec Command="dotnet &quot;@(Holder)&quot; --library &quot;@(_Shipped->'%(FullPath)')&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)repaired/GodotSharp.dll&quot;" />
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(_Shipped)" />
+      <ResolvedFileToPublish Include="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)repaired/GodotSharp.dll" RelativePath="GodotSharp.dll" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

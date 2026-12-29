@@ -18,13 +18,17 @@ internal sealed class Blocks
     /// <param name="Cell">A cell that speaks for the part: how fast one gets on there.</param>
     /// <param name="Longest">The cell that the tide leaves open for the longest time.</param>
     /// <param name="Shortest">And the one for the shortest.</param>
-    public readonly record struct Part(int Cell, int Longest, int Shortest);
+    /// <param name="Long">When the sea closes those two. The searches ask for it some million times, and in the tables of the map each cell lies somewhere else.</param>
+    /// <param name="One">The ground at the first two: one goes over whichever is quicker at the moment.</param>
+    public readonly record struct Part(int Cell, int Longest, int Shortest, Map.Shut Long, Map.Shut Short, Map.Footground One = default, Map.Footground Two = default);
 
     /// <param name="From">The part of this block that it leaves.</param>
     /// <param name="Block">Where it leads to, and the part there.</param>
     /// <param name="Cell">The first cell on the other side, in the middle of all of them.</param>
     /// <param name="Left">The corners of the ground on which one can get across.</param>
-    public readonly record struct Link(byte From, byte To, int Block, int Cell, short Left, short Top, short Right, short Bottom);
+    /// <param name="X">Where that cell is.</param>
+    /// <param name="Next">The part it leads to, so that nobody has to go there for it.</param>
+    public readonly record struct Link(byte From, byte To, int Block, int Cell, short Left, short Top, short Right, short Bottom, short X = 0, short Y = 0, Part Next = default);
 
     /// <summary>A block is never changed, only replaced: the screen asks for ways while a match goes on.</summary>
     /// <param name="Of">The part of each cell of the block, or None.</param>
@@ -72,6 +76,71 @@ internal sealed class Blocks
     public Block[] For(Mover mover) => _blocks[Lane(mover)];
     public int BlockAt(int x, int y) => (y >> Shift) * Wide + (x >> Shift);
     public static int Inside(int x, int y) => (y & Size - 1) << Shift | x & Size - 1;
+
+    /// <summary>How far each part is from a goal, as PathFinder.Measure has found it: its number and the row of the table.</summary>
+    public sealed record Distances(int Version, (int Part, int Left, int Last, int Slow)[] Rows);
+    // For ships, which are as quick at every tide: by the goal and the speed.
+    private readonly Dictionary<(int Goal, int Speed), Distances> _measured = [];
+
+    public Distances? Known(int goal, int speed)
+    {
+        lock (_measured) return _measured.TryGetValue((goal, speed), out Distances? known) && known.Version == Version ? known : null;
+    }
+
+    public void Keep(int goal, int speed, (int, int, int, int)[] rows)
+    {
+        lock (_measured)
+        {
+            if (_measured.Count >= 64) _measured.Clear();
+            _measured[(goal, speed)] = new Distances(Version, rows);
+        }
+    }
+
+    /// <summary>Which parts of a lane hang together.</summary>
+    /// <param name="Version">Of the blocks for which it is true.</param>
+    /// <param name="Of">For each part the number of those that it belongs to.</param>
+    /// <param name="Size">And how many parts those are.</param>
+    private sealed record Joined(int Version, int[] Of, int[] Size);
+    private readonly Joined?[] _joined = new Joined?[4];
+
+    /// <summary>Whether one can get from one part to another when the sea lets him.</summary>
+    /// <param name="all">How many parts one can get to from there, with itself.</param>
+    public bool Joins(Mover mover, int from, int to, out int all)
+    {
+        int lane = Lane(mover);
+        if (_joined[lane] is not { } joined || joined.Version != Version) _joined[lane] = joined = Join(_blocks[lane]);
+        int mine = joined.Of[from];
+        all = joined.Size[mine];
+        return to < 0 || joined.Of[to] == mine;
+    }
+
+    // Every step can be taken in both directions, see Map.CanStep. So whoever can be reached can also get back, and one walk through all finds them.
+    private Joined Join(Block[] blocks)
+    {
+        var of = new int[Count * Most];
+        List<int> size = [0], row = [];
+        for (int start = 0; start < of.Length; start++)
+        {
+            if (of[start] != 0 || start % Most >= blocks[start / Most].Parts.Length) continue;
+            row.Clear();
+            row.Add(start);
+            of[start] = size.Count;
+            for (int n = 0; n < row.Count; n++)
+            {
+                Block here = blocks[row[n] / Most];
+                int number = row[n] % Most;
+                foreach (ref readonly Link link in here.Links.AsSpan(here.First[number]..here.First[number + 1]))
+                {
+                    int next = link.Block * Most + link.To;
+                    if (of[next] != 0) continue;
+                    of[next] = size.Count;
+                    row.Add(next);
+                }
+            }
+            size.Add(row.Count);
+        }
+        return new Joined(Version, of, [.. size]);
+    }
 
     /// <summary>Goes up when the ground changes. Whoever searches meanwhile has to begin again.</summary>
     public int Version { get; private set; }
@@ -176,7 +245,7 @@ internal sealed class Blocks
                 if (shut < Shut(longest)) longest = cell;
                 if (shut > Shut(shortest)) shortest = cell;
             }
-        return new Part(best, longest, shortest);
+        return new Part(best, longest, shortest, _map.ShutAt(mover, longest), _map.ShutAt(mover, shortest), _map.GroundAt(best), _map.GroundAt(longest));
 
         int Shut(int cell) => _map.NeverCloses(mover, cell) ? 0 : (_map.UntilOpen(mover, cell, 0) - _map.UntilClosed(mover, cell, 0) + _map.Clock.Cycle) % _map.Clock.Cycle;
     }
@@ -209,7 +278,12 @@ internal sealed class Blocks
         for (int part = 0; part < here.Parts.Length; part++)
         {
             first[part] = at;
-            foreach (Link link in _links) if (link.From == part) links[at++] = link with { Cell = Middle(lane, mover, block, link) };
+            foreach (Link link in _links) if (link.From == part)
+                {
+                    int cell = Middle(lane, mover, block, link);
+                    Part[] there = _blocks[lane][link.Block].Parts;
+                    links[at++] = link with { Cell = cell, X = (short)(cell % wide), Y = (short)(cell / wide), Next = link.To < there.Length ? there[link.To] : default };
+                }
         }
         first[^1] = at;
         _blocks[lane][block] = here with { Links = links, First = first };
