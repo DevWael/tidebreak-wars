@@ -36,8 +36,8 @@ VILLAGE = [(690, 1050), (706, 1010), (760, 998), (806, 1008), (868, 1000), (930,
 SLIP = [(790, 1022), (786, 976), (772, 926), (752, 862), (748, 800)]                             # the creek in which the boats of the village lie
 ROADS = [[(458, 1030), (540, 1044), (610, 1050), (680, 1066), (800, 1068), (930, 1064), (1000, 1046), (1068, 1046), (1150, 1034)], [(800, 1068), (806, 1120), (790, 1210), (800, 1330), (770, 1700)],
          [(248, 676), (270, 740), (254, 808)], [(1362, 706), (1340, 760), (1356, 810)], [(270, 740), (232, 742)], [(1340, 760), (1400, 762)], [(610, 1050), (590, 1130), (560, 1230), (590, 1400)], [(1000, 1046), (1040, 1130), (1050, 1230), (1020, 1400)]]
-FORTS = [dict(name="West Watch", style="desert", kind="tower", great=False, floor=7.2, middle=(186, 742), size=35, gates=[(228, 742)], breaches=[(186, 778)], keep=None, inside=None, skirt=8),
-         dict(name="East Watch", style="desert", kind="tower", great=False, floor=7.2, middle=(1446, 762), size=33, gates=[(1404, 762)], breaches=[(1446, 726)], keep=None, inside=None, skirt=8)]
+FORTS = [dict(name="West Watch", style="desert", kind="tower", great=False, floor=7.2, middle=(186, 742), size=43, gates=[(228, 742)], breaches=[(186, 778)], keep=None, inside=None, skirt=8),
+         dict(name="East Watch", style="desert", kind="tower", great=False, floor=7.2, middle=(1446, 762), size=42, gates=[(1404, 762)], breaches=[(1446, 726)], keep=None, inside=None, skirt=8)]
 GROVES = [(520, 1090, 46), (586, 1000, 24), (660, 1136, 28), (1086, 1090, 44), (1020, 1000, 22), (960, 1140, 32), (430, 1092, 34), (1176, 1090, 36), (420, 716, 34), (1300, 806, 26), (396, 170, 34), (1336, 142, 36)]
 # The edge of the tableland in the south, and hills on the arms: x, z, height, half the width.
 CRESTS = [[(-20, 1330, 10, 40), (180, 1290, 15, 56), (330, 1322, 13, 50), (430, 1296, 11, 34)], [(1190, 1330, 11, 34), (1290, 1310, 14, 50), (1440, 1290, 15, 56), (1640, 1320, 10, 40)], [(150, 652, 8, 20), (160, 620, 10, 24)], [(1478, 660, 8, 20), (1470, 690, 10, 24)],

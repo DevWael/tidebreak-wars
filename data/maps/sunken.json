@@ -21,7 +21,8 @@
     {"names": ["Door Vent"], "places": [[[837000, 537000]]]},
     {"names": ["Palm Vent"], "places": [[[559000, 1149000]]]},
     {"names": ["Well Vent"], "places": [[[1059000, 1149000]]]},
-    {"names": ["East Watch Vent"], "places": [[[1445000, 761000]]]},
+    {"names": ["West Watch Vent"], "places": [[[185000, 741000]]]},
+    {"names": ["East Watch Vent"], "places": [[[1445000, 759000]]]},
     {"names": ["Deep Vent"], "places": [[[799000, 249000]]]},
     {"names": ["Anchor Vent"], "places": [[[499000, 259000]]]},
     {"names": ["Net Vent"], "places": [[[1099000, 259000]]]}
@@ -35,8 +36,8 @@
     [[[999000, 699000]], [[1069000, 749000]]]
   ],
   "forts": [
-    {"name": "West Watch", "place": [187000, 743000], "reach": 18, "great": false, "gates": [[211000, 743000], [173000, 769000]]},
-    {"name": "East Watch", "place": [1445000, 763000], "reach": 17, "great": false, "gates": [[1423000, 763000], [1459000, 737000]]}
+    {"name": "West Watch", "place": [187000, 743000], "reach": 22, "great": false, "gates": [[215000, 739000], [173000, 775000]]},
+    {"name": "East Watch", "place": [1445000, 763000], "reach": 21, "great": false, "gates": [[1417000, 765000], [1459000, 729000]]}
   ],
   "lands": [
     ["The old town", "Dry in low water. Its stones stop tanks and ships."],

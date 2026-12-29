@@ -5,7 +5,7 @@
   "minutes": 20, "sea": "Normal", "hour": "Dusk", "seed": 74, "money": [18000, 15000, 13000, 15000],
   "briefing": [
     {"who": "awadein", "text": "There is an island out there. Yesterday there was not. I know this sea.", "mood": "this time he would rather be wrong"},
-    {"who": "iran", "text": "It is not mine, Commander. And I would be the first to apologise.", "mood": "a hand on her heart"},
+    {"who": "iran", "text": "Not mine, Commander. If it were, I would have apologised by now.", "mood": "a hand on her heart"},
     {"who": "anisa", "text": "I know it. And I know why it comes.", "mood": "looks into her glass"}
   ],
   "players": [
@@ -44,7 +44,7 @@
     {"id": "left", "when": [{"after": "who", "seconds": 15}], "do": [{"say": "anisa", "text": "You were the one who left! With the whole island!", "mood": "sixty-four years of answer"}]},
     {"id": "six", "when": [{"after": "who", "seconds": 21}], "do": [{"goal": "guard"}, {"say": "karima", "text": "Because of the glasses! Six of them are mine. Mother said so.", "mood": "swears by six fingers"}]},
     {"id": "code", "when": [{"after": "who", "seconds": 28}], "do": [{"say": "iran", "text": "Glasses again. It must be a terrible weapon.", "mood": "pale, writes it down"}]},
-    {"id": "receipt", "when": [{"after": "who", "seconds": 34}], "do": [{"say": "simsim", "text": "The Head Office has sent people for the island. They brought a receipt.", "mood": "has read it, twice"}]},
+    {"id": "receipt", "when": [{"after": "who", "seconds": 34}], "do": [{"say": "simsim", "text": "The Head Office wants the island. It has sent people, with a receipt.", "mood": "has read it, twice"}]},
     {"id": "office", "when": [{"after": "who", "seconds": 24}], "every": [52, 44, 38, 33], "times": 12, "until": "kettle", "do": [
       {"send": {"type": "riflemen", "player": 2, "count": [2, 3, 4, 5], "at": "north-east", "order": "Attack", "to": "isle"}},
       {"send": {"type": "halberd", "player": 2, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "isle"}},
