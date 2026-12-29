@@ -25,7 +25,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     private bool _trouble, _tight;
     private Control? _question;
     private LineEdit? _field;
-    private Button? _save;
+    private Button? _save, _load;
     private ScrollContainer? _scroll;
     private VBoxContainer? _about;
     private readonly Dictionary<string, Button> _rows = [];
@@ -76,7 +76,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
     private void Build()
     {
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        _question = null;
+        (_question, _save, _load) = (null, null, null);
         _rows.Clear();
         _tight = Menu.Tight;
         _saves = Saves.Shelf.List();
@@ -89,15 +89,21 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         VBoxContainer panel = Menu.Panel(both, _tight ? 8 : 12, 0, true, 24, _tight ? 16 : 22);
         if (battle != null) AddName(panel);
         if (_saves.Length == 0) AddNothing(panel); else AddList(panel);
-        _about = Menu.Panel(both, _tight ? 7 : 10, _tight ? 540 : 600, false, 26, _tight ? 18 : 26);
+        _about = Menu.Panel(both, _tight ? 10 : 14, Aside, false, 26, _tight ? 18 : 26);
         _about.GetParent<Control>().Visible = _saves.Length > 0;
-        ShowChosen();
 
         HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _foot = RecordScreen.Cut(Menu.Words(foot, "", 18));
+        // What he came for is the golden key. The other one stands small beside what it belongs to.
+        if (naming) _save = Menu.Key(foot, T("Save"), AskToSave, 330, 64, Menu.Kind.Main, 36);
+        else if (_saves.Length > 0) _load = Menu.Key(foot, T("Load"), LoadChosen, 330, 64, Menu.Kind.Main, 36);
+        if (_save != null) _save.Disabled = SaveShelf.Clean(_name) == "";
+        ShowChosen();
         ShowFoot();
     }
+
+    private int Aside => _tight ? 600 : 700;
 
     private void ShowFoot()
     {
@@ -114,8 +120,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _field.TextChanged += text => { _name = text; _save!.Disabled = SaveShelf.Clean(text) == ""; };
         _field.TextSubmitted += _ => AskToSave();
         row.AddChild(_field);
-        _save = Menu.Key(row, T("Save"), AskToSave, 190, 50, Menu.Kind.Main, 24, "disk");
-        _save.Disabled = SaveShelf.Clean(_name) == "";
+        if (!naming) _save = Menu.Key(row, T("Save"), AskToSave, 190, 50, size: 24, icon: "disk");
         Menu.Line(into);
     }
 
@@ -170,7 +175,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         foreach (string side in (ReadOnlySpan<string>)["left", "right"]) edges.AddThemeConstantOverride("margin_" + side, 14);
         into.AddChild(edges);
         HBoxContainer row = Menu.Row(edges, _tight ? 10 : 14);
-        if (WrongWith(save) != "") row.Modulate = new Color(1, 1, 1, 0.55f);
+        if (WrongWith(save) != "") row.Modulate = new Color(1, 1, 1, KeptPages.Faint);
         Vector2 flag = _tight ? new(50, 32) : new(60, 39);
         if (save.Head is { } head)
         {
@@ -185,16 +190,15 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         }
         VBoxContainer words = Menu.Column(row, 0, true);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        RecordScreen.Cut(Menu.Words(words, Saves.NameOf(save), 21, Menu.Ink, Look.Strong));
-        RecordScreen.Cut(Menu.Words(words, save.Head is { } facts ? Menu.Facts(Sides(facts), facts.Map) : WrongWith(save), 18, Soft));
-        if (Kind(save) is { } kind) Menu.Tag(row, kind, WrongWith(save) != "" ? Bad : save.Ended ? Menu.Quiet : Menu.Sea, 18);
+        if (save.Head != null) RecordScreen.Cut(Menu.Words(words, Saves.NameOf(save), 21, Menu.Ink, Look.Strong));
+        if (WrongWith(save) is { Length: > 0 } wrong) KeptPages.Reason(words, wrong);
+        else RecordScreen.Cut(Menu.Words(words, Menu.Facts(Sides(save.Head!), MapName.Full(save.Head!.Map)), 18, Soft));
+        if (save.Ended && WrongWith(save) == "") Menu.Tag(row, T("Played to its end"), Menu.Quiet, 18);
         VBoxContainer when = Menu.Column(row, 0);
         when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         RecordScreen.Right(Menu.Words(when, save.Head is { } played ? Saves.TimeOf(played) : "", 21, Menu.Gold, Look.Strong), 126);
         RecordScreen.Right(Menu.Words(when, Records.Moment(save.Head?.Saved ?? save.Changed), 18, Soft), 126);
     }
-
-    private string? Kind(SaveEntry save) => _refused.ContainsKey(save.File) ? T("Cannot be loaded") : save.Trouble switch { SaveTrouble.OtherVersion => T("Other version"), SaveTrouble.None => null, _ => T("Damaged") } ?? (save.Ended ? T("Played to its end") : save.Head?.Kind switch { SaveKind.Quick => T("Quick"), SaveKind.Auto => T("Auto"), _ => null });
 
     internal static void Flag(HBoxContainer into, string? country, Vector2 size)
     {
@@ -247,7 +251,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         VBoxContainer into = _about!;
         foreach (Node old in into.GetChildren()) { into.RemoveChild(old); old.QueueFree(); }
         // Its picture, or the shore from above.
-        var frame = new AspectRatioContainer { Ratio = 16f / 9, StretchMode = AspectRatioContainer.StretchModeEnum.WidthControlsHeight, AlignmentVertical = AspectRatioContainer.AlignmentMode.Begin, CustomMinimumSize = new Vector2(0, ((_tight ? 540 : 600) - 52) * 9 / 16), MouseFilter = MouseFilterEnum.Ignore };
+        var frame = new AspectRatioContainer { Ratio = 16f / 9, StretchMode = AspectRatioContainer.StretchModeEnum.WidthControlsHeight, AlignmentVertical = AspectRatioContainer.AlignmentMode.Begin, CustomMinimumSize = new Vector2(0, (Aside - 52) * 9 / 16), MouseFilter = MouseFilterEnum.Ignore };
         into.AddChild(frame);
         Texture2D? shot = Chosen is { } picked ? SavePicture.Read(picked.Picture) : null;
         var picture = new TextureRect { Texture = shot ?? GD.Load<Texture2D>("res://assets/menu/loading.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" };
@@ -256,53 +260,15 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
-        if (Chosen is not { } save) { Menu.Gap(into); return; }
-
-        RecordScreen.Cut(Menu.Heading(into, Saves.NameOf(save), 30)).Name = "Title";
-        string wrong = WrongWith(save);
-        if (wrong != "")
-        {
-            Label words = Menu.Words(into, wrong, 20, Bad, wrap: 300);
-            (words.Name, words.SizeFlagsHorizontal) = ("Wrong", SizeFlags.ExpandFill); // no text
-        }
-        if (save.Head is { } head)
-        {
-            if (Enemies(head).Length == 1 && Nation.Find(head.Players[head.Me].Country) is { } own && Enemy(head) is { } enemy && Nation.Find(enemy.Country) is { } other)
-            {
-                HBoxContainer sides = Menu.Row(into, 12);
-                Side(sides, own, Shade(head.Players[head.Me].Colour, 0));
-                Menu.Heading(sides, T("vs"), 22, Menu.Quiet);
-                Side(sides, other, Shade(enemy.Colour, 1));
-            }
-            else Menu.Words(into, Sides(head), 21, Menu.Ink, Look.Strong);
-            Menu.Line(into);
-            Fact("flag", T("Map"), MapName.Full(head.Map));
-            Fact("base", T("Match"), RecordScreen.NameOf(3, head.Mode));
-            Fact("person", Enemies(head).Length > 1 ? T("Enemies") : T("Enemy"), Levels(head));
-            Fact("clock", T("Time"), Saves.TimeOf(head));
-            if (save.Ended) Fact("best", T("Record"), T("Played to its end. It does not count again"));
-        }
-        else { Menu.Line(into); Fact("folder", T("File"), save.File); }
-        Fact("disk", T("Saved", "date"), Records.DayAndTime(save.Head?.Saved ?? save.Changed));
+        if (Chosen is not { } save) return;
+        if (save.Head is { } head) KeptPages.Facts(into, head);
+        else KeptPages.Fact(into, "folder", T("File"), save.File); // no text
         Menu.Gap(into);
         HBoxContainer keys = Menu.Row(into, 14);
-        Button load = Menu.Key(keys, T("Load"), LoadChosen, 0, 58, Menu.Kind.Main, 26, "play");
-        (load.SizeFlagsHorizontal, load.Disabled) = (SizeFlags.ExpandFill, wrong != "");
-        Menu.Key(keys, T("Delete"), AskToDelete, 190, 58, Menu.Kind.Danger, 22);
-
-        void Fact(string icon, string name, string text)
-        {
-            HBoxContainer line = Menu.Row(into, 12);
-            Menu.Sign(line, icon, 22, Menu.Sea);
-            Menu.Tag(line, name).CustomMinimumSize = new Vector2(78, 0);
-            RecordScreen.Cut(Menu.Words(line, text, 20));
-        }
-
-        static void Side(HBoxContainer sides, Nation nation, Color colour)
-        {
-            Flag(sides, nation.Id, new Vector2(56, 36));
-            RecordScreen.Cut(Menu.Heading(sides, nation.Name, 22, colour));
-        }
+        if (naming) _load = Menu.Key(keys, T("Load"), LoadChosen, 190, 52, size: 22);
+        if (_load != null) _load.Disabled = WrongWith(save) != "";
+        Menu.Gap(keys);
+        Menu.Key(keys, T("Delete"), AskToDelete, 190, 52, Menu.Kind.Danger, 22);
     }
 
     private void LoadChosen() { if (_question == null && Chosen is { } save && WrongWith(save) == "") Load?.Invoke(save.File); }
