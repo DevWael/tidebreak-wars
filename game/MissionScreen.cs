@@ -35,12 +35,10 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         List();
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
-        HBoxContainer foot = Menu.Row(body, 18);
-        Button back = Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
-        (back.Name, back.SizeFlagsVertical) = ("Back", SizeFlags.ShrinkCenter); // no text
+        SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
+        HBoxContainer foot = steel.Keys;
         Total(foot);
-        Menu.Gap(foot);
-        Menu.Key(foot, T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level), 330, Kit.Tall, Menu.Kind.Main, Kit.Page).Name = "Start"; // no text
+        steel.Begin(T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level)).Name = "Start"; // no text
         Show(Chosen);
     }
 

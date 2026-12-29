@@ -75,15 +75,13 @@ internal sealed partial class OwnScreen : Control
         three.AddChild(_paper);
         AddLand(three);
 
-        HBoxContainer foot = Menu.Row(body, 14);
-        Menu.Key(foot, T("Back"), Leave, 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        SlabFoot steel = SlabFoot.Under(body, Leave);
+        HBoxContainer foot = steel.Keys;
         (_undo = Menu.Key(foot, T("Undo"), _paper.Undo, 0, Kit.High, size: Kit.Text, icon: "reverse")).Name = "Undo"; // no text
         (_redo = Menu.Key(foot, T("Redo"), _paper.Redo, 0, Kit.High, size: Kit.Text, icon: "again")).Name = "Redo"; // no text
         Button new_ = Menu.Key(foot, T("New", "coast"), OpenNew, 0, Kit.High, size: Kit.Text, icon: "plus");
         new_.Name = "NewPaper"; // no text
-        foreach (Button key in (Button[])[_undo, _redo, new_]) key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Gap(foot);
-        _play = Menu.Key(foot, T("Done"), Play, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
+        _play = steel.Begin(T("Done"), Play);
         _play.Name = "PlayHere"; // no text
         Refresh();
     }
