@@ -195,8 +195,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
+        int letters = called.Aggregate(_letters, (size, part) => Menu.Letters(part, size, box.Size.X - 10, Title, true));
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], _letters, words, font: Title);
+            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], letters, words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
@@ -234,7 +235,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private static bool IsStuck(JobView job) => job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
 
-    // All names of a page have one size: the largest with which each of them has room in one line or in two.
+    // All names of a page have one size: the largest with which each of them has room in one line or in two. It is never below the smallest size of the panels: then a single long word gets smaller alone.
     private readonly Dictionary<int, string[]> _names = [];
     private int _letters, _sized;
 
@@ -250,7 +251,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         for (_letters = Kit.Text; ; _letters--)
         {
             foreach (int type in offers) _names[type] = InLines(T(Battle.Match.World.Types[type].Name), _letters, room);
-            if (_letters <= Least || offers.All(t => _names[t].All(line => Wide(line, _letters, Title) <= room) && (!Language.Rtl || _names[t].Length == 1 || _letters <= Kit.Small))) return;
+            if (_letters <= Kit.Small || offers.All(t => _names[t].All(line => Wide(line, _letters, Title) <= room) && (!Language.Rtl || _names[t].Length == 1))) return;
         }
     }
 
