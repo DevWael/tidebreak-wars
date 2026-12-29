@@ -218,5 +218,9 @@ void fragment() {
 	}
 	ROUGHNESS = mix(0.12, 0.8, foam);
 	SPECULAR = mix(0.4, 0.2, foam);
+	if (close_look > 0.0) { // the engine lets waves that lean away mirror the ground below the horizon, which is one plain colour: like mud on the water
+		SPECULAR *= 1.0 - 0.93 * close_look;
+		EMISSION += sky * mirror * 0.55 * close_look * (1.0 - foam) * (1.0 - covered) * dim;
+	}
 	}
 }

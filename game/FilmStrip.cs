@@ -104,6 +104,8 @@ public sealed partial class FilmStrip(Main main) : Node
         RenderingServer.GlobalShaderParameterSet("close_look", 1f);
         RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, false);
         RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
+        Terrain.FarShadows = true;
+        RenderingServer.DirectionalShadowAtlasSetSize(16384, true);
         view.UseDebanding = true; // the evening sky is one long soft change of colour
         view.Scaling3DScale = 1;  // as many points as the window has, also when that is more than the settings allow
         var clock = System.Diagnostics.Stopwatch.StartNew();

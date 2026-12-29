@@ -5,6 +5,9 @@ namespace TidebreakWars.Game;
 // How far the shadow of the sun reaches: as far as the picture shows ground, and no further. See docs/smooth.md.
 public partial class Terrain
 {
+    /// <summary>Development only, for the film of the first screen: shadows up to the horizon, or a line crosses the sea where they end.</summary>
+    internal static bool FarShadows { get; set; }
+
     /// <summary>
     /// The camera looks down on the battle, so near and far ground are nearly the same distance away. One picture of the shadows for all of it is as
     /// sharp there as two, and everything that throws a shadow is drawn once instead of twice. A camera near the ground looks far, and gets both.
@@ -24,6 +27,12 @@ public partial class Terrain
             // A soldier stands near before the camera of the photo mode, and the hills behind it are far.
             (_sun.DirectionalShadowMode, _sun.DirectionalShadowMaxDistance, _sun.DirectionalShadowSplit1, _sun.DirectionalShadowSplit2, _sun.DirectionalShadowSplit3) =
                 (DirectionalLight3D.ShadowMode.Parallel4Splits, Math.Max(far, 260), 0.09f, 0.24f, 0.52f);
+            return;
+        }
+        if (FarShadows)
+        {
+            (_sun.DirectionalShadowMode, _sun.DirectionalShadowMaxDistance, _sun.DirectionalShadowSplit1, _sun.DirectionalShadowSplit2, _sun.DirectionalShadowSplit3) =
+                (DirectionalLight3D.ShadowMode.Parallel4Splits, Math.Max(far, 900), 0.07f, 0.18f, 0.42f);
             return;
         }
         DirectionalLight3D.ShadowMode mode = steep ? DirectionalLight3D.ShadowMode.Orthogonal : DirectionalLight3D.ShadowMode.Parallel2Splits;
