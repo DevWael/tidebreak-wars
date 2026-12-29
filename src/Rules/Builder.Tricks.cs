@@ -72,7 +72,7 @@ public sealed partial class Builder
             if (Force(own, foes) * 100 >= Force(foes, own) * Lost) continue;
             int goal = Map.Front(_start);
             // All of them or nobody: who stayed behind because the sea is in his way would fall alone.
-            if (_many && group.Any(i => _world.Kind[i] == Mover.Land && !CanCross(_world.CellOf(i), goal, [i]))) continue;
+            if (group.Any(i => _world.Kind[i] == Mover.Land && !CanCross(_world.CellOf(i), goal, [i]))) continue;
             foreach (int i in group) (_role[i], _sentAt[i], _way[i], _gathers[i], _restsUntil[i]) = (Post.Army, _world.Tick, -1, false, _world.Tick + RestsFor);
             Give(OrderKind.Move, goal, group, cautious: true);
             Turned++;
@@ -124,6 +124,15 @@ public sealed partial class Builder
         Feigned++;
         LastTrick = (_feintRuns ? "feint that runs" : "feint that fights", tick, target, other, quick);
         return true;
+    }
+
+    /// <summary>The army follows its few also when the usual moment to set off has just passed. There was time enough for the flats when they went.</summary>
+    private bool FollowsFeint => _feintAt >= 0 && _world.Tick - _feintFrom < _feintFor + 20 * Second;
+
+    /// <summary>Whoever once went ahead and goes with the army now belongs to it again.</summary>
+    private void RejoinArmy(int[] ready)
+    {
+        if (Has(Thought.Feints)) foreach (int i in ready) if (_wing[i] == Decoys) _wing[i] = 0;
     }
 
     /// <summary>The few run as soon as as many come for them as they are: then they have what they wanted.</summary>

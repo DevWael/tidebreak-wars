@@ -71,12 +71,12 @@ public sealed partial class Builder
         Consider();
         Sort[] has = another ? [.. _buildings.Where(IsDefence).Select(i => SortOf(_world.TypeOf(i)))] : [];
         bool ships = ManyShips;
-        int best = -1, luck = _level switch { BotLevel.Easy => 100, BotLevel.Medium => 40, BotLevel.Hard => 20, _ => 10 }, spare = HasManyHands ? Math.Min(Me.PowerMade - Me.PowerUsed, PowerToCome - PowerSpare / 2) : Me.PowerMade - Me.PowerUsed;
+        int best = -1, luck = _level switch { BotLevel.Easy => 100, BotLevel.Medium => 40, BotLevel.Hard => 20, _ => 10 }, spare = HasManyHands ? Math.Min(Me.PowerMade - Me.PowerUsed, PowerToCome) : Me.PowerMade - Me.PowerUsed;
         long most = 0;
         foreach (int type in _arsenal)
         {
             UnitType unit = _world.Types[type];
-            if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (HitsJets(unit) != air && !(air && HitsJets(unit)) || _noPlace.Contains(type) || HasManyHands && HasNoPlace(type) || spare + Math.Min(0, unit.Power) < 0 || _match.WhyNot(_player, type) != Lack.None) continue;
             if (another && has.Contains(SortOf(unit)) || unit.OnWater && !ships) continue;
             long score = GoodFor(unit, air);
             if (unit.Army is not ("nato" or "soviet")) score = score * 11 / 10; // what only its country has it knows best

@@ -10,6 +10,8 @@ public sealed partial class Builder
     private const int PowerSpare = 80;              // so much more than it uses: bombs fall on power plants too, and without power every battery is silent
     private const int Full = int.MaxValue;
     private int _spotsFrom;
+    private readonly Dictionary<int, int> _fullBases = []; // other bases without room, and until when they are left alone
+    private readonly int[] _groundless;             // for each type of building: until when it builds none, because there was no ground for it
 
     private bool HasManyHands => Has(Thought.Hands) && Spreads;
 
@@ -17,7 +19,7 @@ public sealed partial class Builder
     {
         // After a while it begins again: something may have fallen since.
         if (_world.Tick - _spotsFrom > 60 * Second) { _spots.Clear(); _spotsFrom = _world.Tick; }
-        Job[] ready = [.. Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : j.Type == _plant ? 1 : WantsFlak && HitsJets(_world.Types[j.Type]) ? 2 : 3)];
+        Job[] ready = [.. Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command || j.Type == _extractor ? 0 : j.Type == _plant ? 1 : WantsFlak && HitsJets(_world.Types[j.Type]) ? 2 : 3)];
         var placed = new List<int>();
         int looks = Looks;
         foreach (Job job in ready)
@@ -51,12 +53,13 @@ public sealed partial class Builder
             else if (!done && at >= most)
             {
                 _spots[key] = 0;
-                if (other >= 0) (_full, _fullUntil) = (other, _world.Tick + 2 * Minute);
+                if (other >= 0) _fullBases[other] = _world.Tick + 2 * Minute;
                 else if (!GivesUpDock(job) && job.Type != _command)
                 {
                     // What has no place would keep the builders from everything else.
                     _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
-                    (_placeless, _placelessUntil) = (job.Type, _world.Tick + 2 * Minute);
+                    _groundless[job.Type] = _world.Tick + 2 * Minute;
+                    if (job.Type == _yard && _match.Players.Length > 2) _landlocked = true; // the harbour is too far from the base
                 }
             }
             if (looks <= 0) return;

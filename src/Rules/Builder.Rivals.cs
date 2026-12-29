@@ -257,7 +257,7 @@ public sealed partial class Builder
         if (_presses && sea && land) sea = tick / _habits.Reaction % 2 == 0; // both can go: they take turns
         if (sea) land = false;
         int tide = clock.TidesBefore(tick + (Tide.Cycle - FlatsOpen) * clock.Slower); // the one whose Ebb the tanks can use now
-        land = land && IsMoment(phase, clock, land) && !IsEarly(tide);
+        land = land && IsMoment(phase, clock, land) && !IsEarly(tide) || !sea && FollowsFeint;
         if (phase == TidePhase.Rising && _strikes < tide)
         {
             _strikes = tide;
@@ -288,6 +288,7 @@ public sealed partial class Builder
         int most = MostSent * 3 / 2 * OneStrong, sent = 0;
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         foreach (int i in ready) (_role[i], _gathers[i]) = (Post.Attacker, camp >= 0);
+        RejoinArmy(ready);
         int[] rest = _presses && land ? Float(ready) : ready;
         if (rest.Length > 0) Send(rest, target, land && !stops && camp < 0, !land);
         if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(30, _habits.Largest), _army * (400 + _character.Grows) / 400), tide, tick, _rival);
@@ -424,7 +425,7 @@ public sealed partial class Builder
         {
             UnitType type = _world.TypeOf(i);
             int here = _world.CellOf(i);
-            if (type.Damage == 0 || type.Jet || type.OnlySinks || _world.Aim[i] >= 0 || _world.Tick - _sentAt[i] < 5 * Second || _world.Health[i] < type.Health * 40) continue;
+            if (type.Damage == 0 || type.Jet || type.OnlySinks || Rests(i) || _world.Aim[i] >= 0 || _world.Tick - _sentAt[i] < 5 * Second || _world.Health[i] < type.Health * 40) continue;
             // An army that is away and does not fight comes back when the heart of the base is in danger.
             if (_role[i] != Post.Army && !(heart && (_role[i] is Post.Attacker or Post.Taker or Post.Harbour) && sent < danger * 3 / 2)) continue;
             if (!MayGo(i, intruder) || _world.Kind[i] == Mover.Land && !CanCross(here, intruder, [i])) continue;
