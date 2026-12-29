@@ -112,6 +112,17 @@ public partial class SelfTest
         await Click(Find<Button>(main).Single(b => b.Name == "Country3" && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(6);
         Check("and a press on another band goes over to that one", Find<SidesScreen.Band>(main).Where(b => b.Open).Select(b => $"{b.Name}").SequenceEqual(["Country3"]));
+        // What lies beside it is one press away: the rules, a field, and the field with its list open.
+        await Hit("Rules");
+        Check("with a panel open one press opens the rules", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "RuleKindField"));
+        await Press("Done");
+        await Frames(3);
+        await Hit("Country3");
+        await Hit("LevelOfAll");
+        Check("or a list", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "AllHard"));
+        await Hit("LevelOfAll");
+        Check("a press on its own field only closes it", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "AllHard"));
+        await Hit("Country3");
         await Tap(Key.Escape);
         await Frames(3);
         Check("Esc closes the panel", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
@@ -184,8 +195,11 @@ public partial class SelfTest
         // And now the match.
         await Press("Four teams of 2");
         await Frames(2);
+        // With the list of the countries open one press is enough.
+        await Hit("OwnCountry");
         await Press("START");
         await Frames(2);
+        Check("one press on START begins the match, also with a list open", !Find<SetupScreen>(main).Any(s => s.IsVisibleInTree() && !s.IsQueuedForDeletion()));
         Shoot("players-loading");
         await Done(() => main.GetChildren().OfType<Battle>().Any(b => !b.Paused));
         Battle battle = main.GetChildren().OfType<Battle>().Single(b => !b.IsQueuedForDeletion());

@@ -160,7 +160,7 @@ public abstract partial class ChoiceScreen : Control
     {
         CloseList();
         _under = under;
-        (_list, Button? now) = Lay(_window ?? this, under, CloseList, parts);
+        (_list, Button? now) = Lay(_window ?? this, under, at => { CloseList(); PassOn(_window ?? this, at, under); }, parts);
         Reach(_list);
         if (_byKeys) now?.GrabFocus();
     }
@@ -174,8 +174,18 @@ public abstract partial class ChoiceScreen : Control
             if (node is ChoiceScreen own) { own.OpenParts(under, ("", 1, lines)); return; }
             if (node is Control part) page = part;
         }
-        (_over, _) = Lay(page, under, () => CloseOver(under), ("", 1, lines));
+        (_over, _) = Lay(page, under, at => { CloseOver(under); PassOn(page, at, under); }, ("", 1, lines));
         _over.AddChild(new LanguageWindow.OnEsc(() => CloseOver(under)));
+    }
+
+    /// <summary>A press beside an open list or panel closes it, and counts for the key that it meets: START begins at once.</summary>
+    /// <param name="not">The key that has opened it: there the press only closes.</param>
+    private protected static void PassOn(Control page, Vector2 at, Node? not)
+    {
+        Button? met = page.FindChildren("*", "Button", true, false).OfType<Button>().LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && !b.IsQueuedForDeletion() && (b is SidesScreen.Band ? b._HasPoint(at - b.GlobalPosition) : b.GetGlobalRect().HasPoint(at))); // no text
+        if (met == null || met == not) return;
+        if (met.ToggleMode) met.ButtonPressed = !met.ButtonPressed || met is not CheckButton;
+        met.EmitSignal(BaseButton.SignalName.Pressed);
     }
 
     private static Control? _over; // the list on a page of another kind
@@ -187,11 +197,11 @@ public abstract partial class ChoiceScreen : Control
         _over = null;
     }
 
-    private static (Control List, Button? Now) Lay(Control over, Control under, Action close, params (string Title, int Across, Line[] Lines)[] parts)
+    private static (Control List, Button? Now) Lay(Control over, Control under, Action<Vector2> beside, params (string Title, int Across, Line[] Lines)[] parts)
     {
         var list = new Control { MouseFilter = MouseFilterEnum.Stop, Theme = Menu.Theme };
         list.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        list.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) Callable.From(close).CallDeferred(); };
+        list.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true } press) Callable.From(() => beside(press.GlobalPosition)).CallDeferred(); };
         over.AddChild(list);
         // The frame lets a little through, and below it are other fields.
         var panel = new PanelContainer();
