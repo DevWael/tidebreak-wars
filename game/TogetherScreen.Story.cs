@@ -4,13 +4,10 @@ using TidebreakWars.Together;
 
 namespace TidebreakWars.Game;
 
-// A mission for two at the table: docs/missions-together.md. The host chooses the mission, its level and who is whom. The missions
-// stand where the coasts stand in other matches.
+// A mission for two at the table: docs/missions-together.md. The host chooses the mission, its level and who is whom. Its map
+// stands where the coast stands in other matches, and its name opens the others.
 public sealed partial class TogetherScreen
 {
-    private VBoxContainer? _tale;
-    private Control[] _coast = [];
-    private string _told = "";
     private static StorySide? _last; // what the host chose last, as long as the game runs
 
     /// <summary>What a host begins with: what was played last, and after a victory the next one.</summary>
@@ -30,75 +27,67 @@ public sealed partial class TogetherScreen
         _session.SetStory(story);
     }
 
-    private void BuildStory(VBoxContainer right)
+    private void AddSwap(HBoxContainer head)
     {
-        _coast = [.. right.GetChildren().OfType<Control>()];
-        _tale = Menu.Column(right, _tight ? 7 : 10);
-        (_tale.Name, _tale.SizeFlagsVertical, _tale.Visible, _told) = ("Story", SizeFlags.ExpandFill, false, ""); // no text
+        if (!IsHost) return;
+        Button key = Menu.Key(head, T("Swap"), () => TakeStory(_session!.Table!.Story! with { Turned = !_session.Table.Story!.Turned }), 0, Kit.Low, size: Kit.Small, icon: "again");
+        (key.Name, key.SizeFlagsVertical) = ("Swap", SizeFlags.ShrinkCenter); // no text
     }
 
-    /// <summary>The right half shows the land, or the mission.</summary>
-    private void ShowStory()
+    /// <summary>In place of enemies the picture of the mission and what is said before it, and above its map how hard it is.</summary>
+    private void AddTale(StorySide story)
     {
-        StorySide? story = _shown!.Story;
-        foreach (Control part in _coast) part.Visible = story == null;
-        _tale!.Visible = story != null;
-        if (FindChild("Rules", true, false) is Button rules) rules.Visible = story == null; // no text
-        if (story == null || _told == $"{story}") return; // no text
-        _told = $"{story}"; // no text
-        foreach (Node old in _tale.GetChildren()) { _tale.RemoveChild(old); old.QueueFree(); }
-        MissionPlan plan = story.Plan;
+        Heading(false, T("Mission"), true, T($"About {story.Plan.MinutesAt(story.Level)} minutes"));
+        AddBand(false, new Band { Name = "Tale", Disabled = true, Picture = GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(story.Plan)}.webp") }); // no text
+        VBoxContainer said = Column(false, 12);
+        foreach (MissionLine line in story.Plan.Briefing) said.AddChild(new Spoken(line, Room - 48));
+        LevelField(story.Level, l => TakeStory(_session!.Table!.Story! with { Level = l }), IsHost);
+    }
 
-        HBoxContainer head = Menu.Row(_tale, 14);
-        Label title = Menu.Heading(head, plan.Title, _tight ? 34 : 40);
-        (title.SizeFlagsHorizontal, title.ClipText) = (SizeFlags.ExpandFill, true);
-        HBoxContainer lasts = Menu.Row(head, 7);
-        Menu.Sign(lasts, "clock", 24, Kit.Rest);
-        Menu.Words(lasts, T($"About {plan.MinutesAt(story.Level)} minutes"), Kit.Text, Kit.Rest, Look.Strong);
-
-        _tale.AddChild(new MissionMap(plan) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
-        if (!IsHost) return;
-        foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.Two.GroupBy(m => m.Campaign))
+    /// <summary>One sentence of it: the face of who says it, and his words in as many lines as they need.</summary>
+    private sealed partial class Spoken : HBoxContainer
+    {
+        public Spoken(MissionLine line, float wide)
         {
-            HBoxContainer row = Menu.Row(_tale, 6);
-            foreach (MissionPlan mission in campaign)
-            {
-                var key = new TaleKey(mission, mission.Id == plan.Id) { Name = $"Tale-{mission.Of}", Disabled = !Campaign.IsOpenForTwo(mission), CustomMinimumSize = new Vector2(0, _tight ? 84 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
-                key.Pressed += () => { Main.Click(); TakeStory(_shown!.Story! with { Mission = mission.Id }); };
-                row.AddChild(key);
-            }
+            MouseFilter = MouseFilterEnum.Ignore;
+            AddThemeConstantOverride("separation", 12); // no text
+            AddChild(new Speaker(line.Who) { CustomMinimumSize = new Vector2(56, 60), SizeFlagsVertical = SizeFlags.ShrinkBegin });
+            Label words = Menu.Words(this, T(line.Text), Kit.Small, Kit.Rest, Look.Strong, wrap: (int)wide - 68);
+            words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        }
+
+        private sealed partial class Speaker(string who) : Control
+        {
+            public override void _Draw() { Look.Turn(this); CommanderFace.Draw(this, Nation.Find(who), new Rect2(Vector2.Zero, Size), young: who == "ten"); Look.Straight(this); } // no text
         }
     }
 
-    /// <summary>How hard it is, and a key that changes who is whom.</summary>
-    private void AddTale(StorySide story)
+    /// <summary>All missions for two.</summary>
+    private void OpenTales()
     {
-        HBoxContainer row = Menu.Row(_rows!, 8);
-        BotLevel[] all = Enum.GetValues<BotLevel>();
-        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)story.Level, n => TakeStory(_session!.Table!.Story! with { Level = all[n] }), high: Kit.Low);
-        for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Level{all[n]}"; // no text
-        Menu.Gap(row);
-        Menu.Key(row, T("Swap"), () => TakeStory(_session!.Table!.Story! with { Turned = !_session.Table.Story!.Turned }), 0, Kit.Low, size: Kit.Small, icon: "again").Name = "Swap"; // no text
+        VBoxContainer body = OpenPictures(T("Missions"));
+        foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.Two.GroupBy(m => m.Campaign))
+        {
+            HBoxContainer row = Menu.Row(body, 8);
+            foreach (MissionPlan mission in campaign) AddPicture(row, $"Tale-{mission.Of}", mission, mission.Id == _shown!.Story!.Mission, !Campaign.IsOpenForTwo(mission), () => TakeStory(_shown!.Story! with { Mission = mission.Id })); // no text
+        }
+        Reach(_window!);
     }
 
-    /// <summary>The three sentences of the story, under those who play, and the picture of the mission in the room that is left.</summary>
-    private void AddBriefing(StorySide story)
+    private VBoxContainer OpenPictures(string title)
     {
-        _rows!.AddChild(new Control { CustomMinimumSize = new Vector2(0, _tight ? 4 : 10) });
-        VBoxContainer said = Menu.Column(_rows, _tight ? 6 : 12);
-        foreach (MissionLine line in story.Plan.Briefing) said.AddChild(new MissionScreen.Speaks(line, "", 1, 0, 59) { Above = true });
-        TextureRect picture = Menu.Picture(_rows, GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(story.Plan)}.webp"), 0, 0, true);
-        picture.SizeFlagsVertical = SizeFlags.ExpandFill;
+        Shut();
+        NoteOpener();
+        _leave = null;
+        (_window, VBoxContainer body) = Menu.Window(this, title, _tight ? 1320 : 1440, Close);
+        return body;
     }
 
-    /// <summary>In a mission a row says who somebody is in the story and what he does there.</summary>
-    private void AddPart(HBoxContainer row, int at)
+    private void AddPicture(Container into, string id, MissionPlan plan, bool now, bool locked, Action take)
     {
-        StorySide story = _shown!.Story!;
-        string part = T(story.Plan.Parts![story.PlayerOf(at) == 0 ? 0 : 1]);
-        Label words = Menu.Words(row, part, Kit.Text, Kit.Quiet, Look.Strong);
-        (words.CustomMinimumSize, words.VerticalAlignment, words.SizeFlagsHorizontal, words.SizeFlagsStretchRatio, words.ClipText) = (new Vector2(0, 0), VerticalAlignment.Center, SizeFlags.ExpandFill, 1.5f, true);
-        words.Resized += () => words.AddThemeFontSizeOverride("font_size", Menu.Letters(part, Kit.Text, words.Size.X - 4, Look.Strong, true));
+        var key = new TaleKey(plan, now) { Name = id, Disabled = locked, CustomMinimumSize = new Vector2(0, _tight ? 150 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        key.Pressed += () => { Main.Click(); take(); Close(); };
+        into.AddChild(key);
     }
 
     /// <summary>A mission as its picture, with its name. One that is not open has a lock.</summary>

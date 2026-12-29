@@ -121,7 +121,7 @@ public partial class SelfTest
         await Frames(4);
         await Press("BACK TO THE TABLE");
         Check("nobody plays any more, so it is over, and the first has a cup", await SoonIs(() => host.Race is { Over: true } && his.Evening is { Games.Length: 1 } evening && evening.Games[0].Won.Length == 1 && evening.Games[0].Way == Way.Sharp), $"{host.Race?.Over}, {his.Evening?.Games.Length}");
-        await SoonIs(() => Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1));
+        await SoonIs(() => Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1));
         await Frames(50);
         Check("the evening is kept, and all are ready for the next match", Evenings.All.FirstOrDefault()?.Id == host.Evening!.Id && host.Table!.Missing == null && SeenKey("Go") is { Text: "START", Disabled: false } && Fits() && Inside());
         Shoot("race-over");

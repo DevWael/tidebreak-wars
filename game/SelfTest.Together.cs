@@ -91,7 +91,7 @@ public partial class SelfTest
         AddChild(lives);
         Check("a friend comes and is seen", await Soon(() => friend.Stage == Phase.Table && host.Table!.Chairs[1].Name == "Sami" && Seen("Country1") != null));
         await Frames(4);
-        Check("while he is not ready START rests, and his row says why", Seen("Go")!.Disabled && Find<TogetherScreen.ReadyMark>(main).Count(m => !m.IsQueuedForDeletion() && m.Waits) == 1);
+        Check("while he is not ready START rests, and his row says why", Seen("Go")!.Disabled && Find<SidesScreen.Band>(main).Count(m => !m.IsQueuedForDeletion() && m.Holds) == 1);
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Country = "germany", Colour = 3, Start = 4, Ready = true });
         Check("his wishes are seen, and START can be pressed", await Soon(() => host.Table!.Chairs[1] is { Country: "germany", Colour: 3, Start: 4, Ready: true } && !Seen("Go")!.Disabled));
         await Hit("Start5");

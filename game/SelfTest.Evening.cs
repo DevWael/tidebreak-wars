@@ -55,7 +55,7 @@ public partial class SelfTest
         await Hit("KindHarbour");
         Check("king of the harbour with one press", await Soon(() => sami.Session.Table!.Frame is { Harbour: true, Mode: MatchMode.Bases }) && Seen("KindHarbour")!.ButtonPressed);
         await Hit("KindVents");
-        Check("and a race for vents with another one", await Soon(() => sami.Session.Table!.Frame is { Harbour: false, Mode: MatchMode.Vents }) && !Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null));
+        Check("and a race for vents with another one", await Soon(() => sami.Session.Table!.Frame is { Harbour: false, Mode: MatchMode.Vents }) && !Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null));
         sami.Session.Wish(sami.Session.Table!.Chairs[1] with { Ready = true });
         await Soon(() => !Seen("Go")!.Disabled);
         await Hit("Go");
@@ -65,7 +65,7 @@ public partial class SelfTest
         await Wins(battle, 0);
         Check("the match is in the evening at once", host.Evening is { Games.Length: 1 } && host.Evening.CupsOf(Identity.Passport.Print) == 1);
         await Press("To the table");
-        Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1)) && Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 0));
+        Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1)) && Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 0));
         await Frames(40);
         async Task<bool> Mixes() { await Hit("TeamForm"); bool there = Seen("NextTeams") != null; await Tap(Key.Escape); await Frames(2); return there; }
         Check("two have no teams to mix", !await Mixes());
@@ -174,7 +174,7 @@ public partial class SelfTest
         await Soon(() => Seen("Go") != null);
         Session next = ((TogetherScreen)main.ScreenNow!).Session!;
         sami = Sit("Sami", "germany", next.Port, samis);
-        Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && !Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null) && next.Evening is { IsEmpty: true });
+        Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && !Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null) && next.Evening is { IsEmpty: true });
         await Frames(20);
         Shoot("evening-next");
         await Press("Back");

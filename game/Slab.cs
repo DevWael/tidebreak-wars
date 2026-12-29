@@ -92,12 +92,17 @@ public sealed partial class SlabFoot : Control
         if (_small.Count > 0) Keys.AddChild(new Groove { CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
         Button key = Menu.Key(Keys, name, press, 0, Low - 24, size: Kit.Title, icon: icon);
         Slab.Bare(key);
+        key.AddThemeStyleboxOverride("disabled", new StyleBoxFlat { DrawCenter = false, ContentMarginLeft = 16, ContentMarginRight = 16 }); // no text
+        foreach (string part in (ReadOnlySpan<string>)["font_disabled_color", "icon_disabled_color"]) key.AddThemeColorOverride(part, Kit.Quiet); // no text
         _small.Add(key);
         Callable.From(Fit).CallDeferred();
         return key;
     }
 
     private readonly List<Button> _small = [];
+
+    /// <summary>The page takes its keys away and puts others there.</summary>
+    public void Forget() => _small.Clear();
 
     // A long language, or large letters: smaller letters first, then no signs.
     private void Fit()

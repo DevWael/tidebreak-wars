@@ -12,7 +12,7 @@ public sealed partial class SetupScreen
     private protected override void TakeOwn(string title) { MatchChoice.SetMap(title); ShowMap(); }
     private protected override void OwnGone() => ShowMap();
 
-    private static void Cover(CanvasItem on, Texture2D picture, Rect2 room, Color tint)
+    internal static void Cover(CanvasItem on, Texture2D picture, Rect2 room, Color tint)
     {
         Vector2 size = picture.GetSize(), part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
         Look.Unmirrored(on, picture, room, tint, new Rect2((size - part) / 2, part));
