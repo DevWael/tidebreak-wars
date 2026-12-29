@@ -78,7 +78,7 @@ public static class Sides
     /// <summary>The same colour for letters on a dark ground: as light as it has to be.</summary>
     public static Color Ink(Color colour)
     {
-        while (colour.Luminance < 0.42f) colour = colour.Lightened(0.08f);
+        while (colour.Luminance < 0.54f) colour = colour.Lightened(0.08f);
         return colour;
     }
 
