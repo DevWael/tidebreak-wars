@@ -45,7 +45,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
                 using var show = new Showing(head, tape);
                 show.Dispose(); // the whole match need not be played beside the drawing
                 MatchState state = MatchState.Load(File.ReadAllBytes(kept), watch: true); // the orders come from the tape alone: computers that think too would give them twice
-                await Take(shot, show, state, new Projector(tape, state.OrdersBefore));
+                await Take(shot, show, state, new Projector(tape, tape.Orders.TakeWhile(o => o.Tick < state.Match.World.Tick).Count())) /* a state out of the timeline has no orders of its own to count */;
             }
         }
     }

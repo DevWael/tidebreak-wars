@@ -137,6 +137,7 @@ void fragment() {
 		float heat = edge * exp(-age / 3.2) + 0.85 * vein * exp(-max(0.0, age - 1.0 - 2.0 * body) / 3.0) + 0.5 * black * exp(-age / 0.8);
 		heat *= 0.86 + 0.14 * sin(now * 2.3 + clods * 17.0);
 		shine = mix(vec3(0.75, 0.05, 0.004), vec3(2.6, 0.80, 0.12), smoothstep(0.25, 0.95, heat)) * smoothstep(0.10, 0.75, heat) * 0.27;
+		shine *= mix(1.0, 0.22, smoothstep(60.0, 170.0, distance(place, CAMERA_POSITION_WORLD))); // from the usual height its veins are only crumbs, as fine and bright as who flies over them
 		// Snow has melted a little further than the fire went.
 		float melted = clamp(snowy, 0.0, 1.0) * smoothstep(-0.38, -0.20, body) * 0.8;
 		cover = max(0.93 * black, melted);
