@@ -23,7 +23,7 @@ public sealed partial class World
     {
         if (IsShut(i)) return 0;
         // Two defenders are more than twice as strong as one, so the island takes more too.
-        long tough = Isle!.Level.Tough * (long)(100 + 85 * (Isle.Defenders - 1)) / 100;
+        long tough = Isle!.Level.Tough * (long)(100 + 125 * (Isle.Defenders - 1)) / 100;
         return (int)Math.Min(int.MaxValue / 2, harm * 100 / Math.Max(1, tough));
     }
 

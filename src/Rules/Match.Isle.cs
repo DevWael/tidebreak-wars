@@ -13,6 +13,7 @@ public sealed partial class Match
     private const int SalvoShows = 4 * Tide.TicksPerSecond, LineShows = 5 * Tide.TicksPerSecond; // from the ring on the ground to the hit
     private const int SalvoReach = 15_000, LineReach = 9_000, LineLong = 130_000, LineFrom = 100_000;
     private const int LineEvery = 34 * Tide.TicksPerSecond;
+    private const int KeepsAway = 310_000;          // mm: it never kneels where its guns would reach the heart of a base
     private const int FootLift = 50, FootPause = 84; // ticks that three legs are in the air, and from one group to the next
     private const int FootCrushes = 13_000;         // mm
     private const int IsleRest = 30 * Tide.TicksPerSecond; // whoever of its crews gets nowhere for so long goes for another building, and after twice as long he is gone
@@ -131,6 +132,7 @@ public sealed partial class Match
         SetFeet(isle);
         CarryParts(isle);
         Shoot(isle);
+        StepAside(isle);
         SendCrews(isle);
         if (tick % LookEvery == 0) LeadCrews(isle);
     }
@@ -198,7 +200,7 @@ public sealed partial class Match
         if (isle.Act == 3 || isle.Ashore) { isle.Ashore = true; return; }
         long dx = isle.GoalX - isle.X, dy = isle.GoalY - isle.Y, all = Numbers.Sqrt(dx * dx + dy * dy), reach = (long)SpeedOf(isle) * Math.Max(0, Map.Clock.TicksUntil(TidePhase.Ebb, World.Tick) - 12 * Tide.TicksPerSecond);
         const int step = 8_000, least = 60_000;
-        for (long far = Math.Min(all, reach); far >= least; far -= step)
+        for (long far = Math.Min(all - KeepsAway, reach); far >= least; far -= step)
         {
             int x = isle.X + (int)(dx * far / all), y = isle.Y + (int)(dy * far / all);
             if (!CanKneel(x, y)) continue;
@@ -256,7 +258,7 @@ public sealed partial class Match
         (isle.GoalX, isle.GoalY) = (World.X[prey], World.Y[prey]);
         if (Square(isle.GoalX - isle.X) + Square(isle.GoalY - isle.Y) > 95_000L * 95_000) { Enter(isle, IsleState.Walks); return; }
         isle.StompAt = World.Tick + 50;
-        World.Pound(isle.GoalX, isle.GoalY, 16_000, 260_000, 100, isle.Player);
+        World.Pound(isle.GoalX, isle.GoalY, 16_000, 100_000, 100, isle.Player);
         Tell(EventKind.IsleStep, -1, 0, isle.GoalX, isle.GoalY);
     }
 
@@ -377,7 +379,7 @@ public sealed partial class Match
             if (tick < mark.At) continue;
             isle.Marks.RemoveAt(n);
             Tell(EventKind.IsleHits, mark.Part, mark.IsLine ? 1 : 0, mark.X, mark.Y);
-            if (!mark.IsLine) World.Pound(mark.X, mark.Y, mark.Reach, 42_000L * isle.Level.Harm / 100, 60, isle.Player);
+            if (!mark.IsLine) World.Pound(mark.X, mark.Y, mark.Reach, 30_000L * isle.Level.Harm / 100, 60, isle.Player);
             else
                 for (int k = 0; k <= 10; k++) World.Pound(mark.X + (mark.ToX - mark.X) * k / 10, mark.Y + (mark.ToY - mark.Y) * k / 10, mark.Reach, 22_000L * isle.Level.Harm / 100, 45, isle.Player);
         }
@@ -388,7 +390,7 @@ public sealed partial class Match
                 if (!isle.Has(n) || tick < isle.Loaded[n]) continue;
                 (int x, int y) from = PlaceOfPart(isle, n);
                 if (Target(from.x, from.y, 45_000) is not (>= 0 and var victim)) continue;
-                isle.Loaded[n] = tick + isle.Level.Guns * (isle.Act == 1 ? 10 : 7) / 10 + World.Random(40);
+                isle.Loaded[n] = tick + isle.Level.Guns * (isle.IsDown ? 24 : isle.Act == 1 ? 10 : 7) / 10 + World.Random(40); // who comes up to it has the crews and the guns near to him, so fewer shells fall there
                 // Three shells close to each other.
                 for (int k = 0; k < 3; k++)
                 {
@@ -412,6 +414,34 @@ public sealed partial class Match
         int At(long v, int cells) => (int)Math.Clamp(v, 0, cells * (long)Map.CellSize - 1);
         isle.Marks.Add(new IsleMark(At(mx - fy * (LineLong / 2) / 1000, Map.Wide), At(my + fx * (LineLong / 2) / 1000, Map.High), At(mx + fy * (LineLong / 2) / 1000, Map.Wide), At(my - fx * (LineLong / 2) / 1000, Map.High), LineReach, tick, tick + LineShows, -1));
         Tell(EventKind.IsleShoots, -1, prey, ex, ey);
+    }
+
+    /// <summary>Whoever has nothing to do leaves a red ring by himself, and a computer that plays well pulls out those who fight too.</summary>
+    private void StepAside(Isle isle)
+    {
+        if (World.Tick % 10 != 0 || isle.Marks.Count == 0) return;
+        for (int i = 0; i < World.Count; i++)
+        {
+            if (!World.Alive[i] || World.Player[i] >= Raider || World.Kind[i] is Mover.Fixed or Mover.Air || World.IsAboard(i) || IsHauling(i)) continue;
+            BotLevel? computer = Setup.Players[World.Player[i]].Computer;
+            bool pulls = computer != null && (computer >= BotLevel.Hard || computer == BotLevel.Medium && World.IdOf(i) % 3 != 0) && World.Order[i] is OrderKind.Attack or OrderKind.AttackMove && !World.IsMoving(i);
+            if (!pulls && !World.MayStepOut(i)) continue;
+            foreach (IsleMark mark in isle.Marks)
+            {
+                if (mark.At - World.Tick < 10 || FromMark(mark, World.X[i], World.Y[i]) > 1000) continue;
+                int until = mark.At + CareEvery;
+                if (WayOut(i, (x, y) => isle.Marks.Min(m => FromMark(m, x, y)), 1500) is not (>= 0 and var way)) break;
+                if (pulls) World.Give(new Command(World.Player[i], OrderKind.Move, way, -1, [World.IdOf(i)])); else World.StepOut(i, way, until);
+                break;
+            }
+        }
+    }
+
+    /// <summary>How far a place is from what will be hit, in mm; less than 0: in it.</summary>
+    public static int FromMark(IsleMark mark, int x, int y)
+    {
+        long dx = mark.ToX - mark.X, dy = mark.ToY - mark.Y, all = dx * dx + dy * dy, along = all == 0 ? 0 : Math.Clamp(((x - mark.X) * dx + (y - mark.Y) * dy) * 1000 / all, 0, 1000);
+        return Numbers.Sqrt(Square(x - mark.X - dx * along / 1000) + Square(y - mark.Y - dy * along / 1000)) - mark.Reach;
     }
 
     /// <summary>Where a salvo does most: what it sees, and every base in reach, because those do not walk away.</summary>
@@ -439,7 +469,7 @@ public sealed partial class Match
     private void StartWave(Isle isle, IsleState state)
     {
         if (state == IsleState.Walks && isle.Act < 3 && _isleWave > 0 && World.Tick - _isleNext < 30 * Tide.TicksPerSecond) return;
-        long worth = isle.Level.Money * (10L + 7 * _isleWave) / 10 * (9 * isle.Defenders - 1) / 8;
+        long worth = isle.Level.Money * (10L + 4 * _isleWave) / 10 * (9 * isle.Defenders - 1) / 8;
         if (Setup.UnlimitedMoney) worth *= 2;
         _isleWave++;
         _isleNext = World.Tick;

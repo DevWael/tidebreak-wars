@@ -183,6 +183,7 @@ public sealed partial class Builder
         RepelShips();
         if (!_match.IsSiege) Sail();
         Land();
+        FightIsle();
         if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
         else if (_many) Campaign(); else Attack();
     }
@@ -633,6 +634,7 @@ public sealed partial class Builder
     private void SendBombers()
     {
         CallBack();
+        if (_match.Isle is { State: not IsleState.Sleeps }) return; // Builder.Isle.cs
         if (BombsForAlly || GuardsWithGifts) return;
         foreach (IGrouping<int, int> wing in _mine.Where(i => Strikes(_world.TypeOf(i))).GroupBy(i => _world.Type[i]).ToArray()) SendWing([.. wing]);
     }
