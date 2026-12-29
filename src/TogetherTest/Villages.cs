@@ -16,6 +16,8 @@ internal static class Villages
     public static BotLevel? Waves { get; set; }
     /// <summary>What they play against is the walking island, and not the waves.</summary>
     public static bool Isle { get; set; }
+    /// <summary>harbour: king of the harbour. vents: a race for vents without bases.</summary>
+    public static string Kind { get; set; } = "";
     /// <summary>The persons do not wait for the next wave when this is on.</summary>
     public static bool Hurry { get; set; }
     /// <summary>The mission that two play, or null: --mission=nine4two --level=Hard [--turned].</summary>
@@ -26,6 +28,8 @@ internal static class Villages
         if ((mission ?? Story) is { } played) return played.Table();
         var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
         if (Isle) frame = frame with { Survival = false, Isle = true, Map = NewCoast.SkerryBay.Title, Sea = SeaSpeed.Normal };
+        if (Kind == "harbour") frame = frame with { Harbour = true };
+        if (Kind == "vents") frame = frame with { Mode = MatchMode.Vents, Landmarks = false, Boons = false, Giants = false };
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, Waves != null ? 0 : n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);
     }
@@ -71,7 +75,7 @@ internal static class Villages
             foreach (Participant one in awake)
             {
                 Session session = one.Session;
-                if (session.Stage == Stage.Refused) return $"FAIL {one.Name} refused: {session.Refusal}\n{string.Join("\n", session.Log)}";
+                if (session.Stage == Stage.Refused) return $"FAIL {one.Name} refused: {session.Refusal}\n{string.Join("\n", all.SelectMany(p => p.Session.Log.TakeLast(15).Select(l => p.Name + " " + l)))}";
                 if (session.Stage == Stage.Table && !session.IsHost && now % 500 == 0 && !session.Table!.Chairs[session.Chair].Ready) session.Wish(session.Table.Chairs[session.Chair] with { Ready = true });
             }
             Session host = all[0].Session;
