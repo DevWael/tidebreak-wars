@@ -68,6 +68,10 @@ public sealed partial class TogetherScreen
         if (MissionPlan.Two.Length > 0) Key("UsualStory", T("Mission"), story, () => { if (!story) TakeStory(StoryNow()); }, chairs.Count(c => c.Kind == ChairKind.Person) <= 2); // nobody is sent away by it
         if (people.Length > 3) Key("UsualHalves", T("Two teams"), !one_ && !computers && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
 
+        // Six keys are much for one row in some languages: then all of them get smaller letters and less room beside them, so that the page stays on the screen.
+        float room = GetViewportRect().Size.X - 2 * 62 - (_tight ? 12 + 640 : 16 + 800) - 2 * 22;
+        for (int size = _tight ? 18 : 20; row.GetCombinedMinimumSize().X > room && size > Look.Least; ) { size--; foreach (Button key in row.GetChildren().OfType<Button>()) Menu.Dress(key, size: size, side: 9, option: true); }
+
         void Key(string id, string name, bool pressed, Action press, bool works = true)
         {
             // In a tournament the teams say nothing: none of these is chosen, and each of them ends it.
