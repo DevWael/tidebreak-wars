@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.18. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
+**Status:** version 0.19. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -51,6 +51,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Sharp battles](docs/sharp-battles.md) | Twelve small battles with stars, their tricks, what was decided and measured |
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
+| [Missions with a friend](docs/missions-together.md) | Which missions two can play, who does what, how such a file is written |
 | [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |

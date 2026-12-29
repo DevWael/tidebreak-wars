@@ -18,6 +18,8 @@ public partial class Main
 
     /// <summary>For pictures and tests: the way that START goes, without the table.</summary>
     internal void RunForPictures(Session session) => RunTogether(session);
+    /// <summary>For pictures and tests: the table of a session that stands already.</summary>
+    internal void ShowForPictures(Session session) => ShowTable(session);
     internal Battle? BattleTogether => _loading ? null : _battle;
 
     private void LeaveTogether()
@@ -91,7 +93,14 @@ public partial class Main
     // It counts in no record and wins no medal: only the replay and the film stay.
     private void ShowResultTogether(Battle battle, string facts)
     {
-        battle.Together!.IsOver();
+        // Everybody counts the round for himself, before the host can go on.
+        if (battle.Together!.FinishRound(battle.Match, battle.Now.Winner == battle.Side)) Wars.Keep(battle.Together.War!);
+        battle.Together.IsOver();
+        if (battle.Mission is { } mission)
+        {
+            Campaign.Keep(battle);
+            TogetherScreen.GoOn(battle.Now.Winner == battle.Side ? mission.Next ?? mission : mission, battle.Match.MissionLevel, Battle.Player != 0);
+        }
         PlayEnd(battle, ShowIt);
 
         void ShowIt()
@@ -101,6 +110,7 @@ public partial class Main
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
             if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowIt, seconds);
             result.Again += () => Friends?.Again();
+            result.Onward += () => Friends?.Again(); // back to the map of the war
             result.Home += ShowHome;
             result.Notes += () =>
             {

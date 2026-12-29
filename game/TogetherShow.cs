@@ -10,6 +10,9 @@ namespace TidebreakWars.Game;
 /// Development only: two or more programs of the game play a match together without a hand on the mouse.
 ///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
 ///   --waves=Medium instead of --teams: survival together. --plan: everybody takes the sides that come for him, and the guest is ready
+///   --mission=nine4two --level=Hard instead of --teams: a mission for two
+///   --follow: each picture shows the goal of this person, and at the end come the last words and the result
+///   --looks=990/820/110,...: where each picture is taken, x and y in m, and how far it sees
 ///   --together=join:127.0.0.1:PORT [...]
 /// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
 /// </summary>
@@ -32,7 +35,13 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest")); // no text
         if (parts[0] == "host")
         {
-            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7);
+            if (Option("mission") is { } mission)
+            {
+                _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new StorySide(mission, Enum.Parse<BotLevel>(Option("level") ?? "Medium", true)).Table(), version: Main.Version); // no text
+                Watch();
+                return;
+            }
+            MatchSetup setup = Main.WantedTeams(7, true) ?? MatchChoice.Setup(7, together: true);
             int people = int.Parse(Option("people") ?? "2");
             // The persons sit on different sides as long as there are any.
             int[] order = [.. setup.Players.Select((p, n) => (p.Side, n)).GroupBy(p => p.Side).SelectMany(s => s.Select((p, at) => (at, p.Side, p.n))).OrderBy(p => p.at).ThenBy(p => p.Side).Select(p => p.n)];
@@ -44,6 +53,11 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [], Survival = wavesOf != null }, chairs, wavesOf), version: Main.Version);
         }
         else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
+        Watch();
+    }
+
+    private void Watch()
+    {
         _session.Lands = CoastWork.PrintOf;
         main.RunForPictures(_session);
         SetProcess(true);
@@ -63,6 +77,23 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             if (sums.Min() > most) (most, best) = (sums.Min(), new Vector2(now.Place[i].X, now.Place[i].Z));
         }
         return best;
+    }
+
+    private bool _ends;
+    // The last words and the page of the result.
+    private async Task ShowEnd()
+    {
+        if (_ends) return;
+        _ends = true;
+        RenderingServer.RenderLoopEnabled = true;
+        foreach ((string name, float wait) in ((string, float)[])[("end", 0.2f), ("result", 14)]) // no text
+        {
+            await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
+            for (int n = 0; n < 5; n++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (Option("shots") is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder}/{how.Split(':')[0]}-{name}.png"); // no text
+        }
+        GD.Print($"TOGETHER END {how.Split(':')[0]} won by {main.BattleTogether?.Match.Winner}"); // no text
+        Beside.Quit(GetTree());
     }
 
     private int _planned;
@@ -91,7 +122,15 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         if (RenderingServer.RenderLoopEnabled == false) OS.DelayMsec(8);
         if (_session.IsHost && !_paced && _session.Stage == Now.Playing) { _paced = true; _session.SetPace(int.Parse(Option("pace") ?? "100"), false); }
         if (OS.GetCmdlineUserArgs().Contains("--plan")) Plan(battle);
+        bool follows = OS.GetCmdlineUserArgs().Contains("--follow");
+        if (follows && battle.Match.Winner >= 0) { await ShowEnd(); return; }
         if (_done >= _ticks.Length || battle.Now.Tick < _ticks[_done]) return;
+        // A mission: where the goal of this person is, or else where most of his units are.
+        if (follows)
+        {
+            Vector3 place = GoalView.Of(battle.Match, Battle.Player)?.Place ?? battle.StartView;
+            battle.LookFrom(new Vector2(place.X, place.Z), 125, 0);
+        }
         if (Option("fight") is { } most)
         {
             // Both see the same fight between the two of them, each from his own side.
@@ -100,6 +139,8 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             if (_session.IsHost) _session.SetPace(100, false);
             battle.LookFrom(place, Option("zoom")?.ToFloat() ?? 90, 0);
         }
+        // What each picture shows: --looks=990/820/110,... with x and y in m, and how far it sees.
+        if (Option("looks")?.Split(',') is { } looks && _done < looks.Length && looks[_done].Split('/') is { Length: 3 } look) battle.LookFrom(new Vector2(look[0].ToFloat(), look[1].ToFloat()), look[2].ToFloat(), 0);
         int at = _ticks[_done++];
         if (Option("shots") is { } folder)
         {
@@ -109,7 +150,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             RenderingServer.RenderLoopEnabled = false;
         }
         GD.Print($"TOGETHER {how.Split(':')[0]} tick {battle.Now.Tick} player {Battle.Player} delay {_session.Delay:F0} ms loaded, {_session.Persons.Count} persons, orders {battle.Match.Log.Count}");
-        if (_done < _ticks.Length) return;
+        if (_done < _ticks.Length || follows) return;
         await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
         GD.Print($"TOGETHER END {string.Join(" | ", _session.Log.TakeLast(6))}");
         Beside.Quit(GetTree());

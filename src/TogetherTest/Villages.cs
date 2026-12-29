@@ -16,9 +16,12 @@ internal static class Villages
     public static BotLevel? Waves { get; set; }
     /// <summary>The persons do not wait for the next wave when this is on.</summary>
     public static bool Hurry { get; set; }
+    /// <summary>The mission that two play, or null: --mission=nine4two --level=Hard [--turned].</summary>
+    public static StorySide? Story { get; set; }
 
-    public static Table Table(int people, int computers, string map)
+    public static Table Table(int people, int computers, string map, StorySide? mission = null)
     {
+        if ((mission ?? Story) is { } played) return played.Table();
         var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, Waves != null ? 0 : n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);
@@ -37,7 +40,7 @@ internal static class Villages
         return failed;
     }
 
-    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true)
+    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true, StorySide? mission = null)
     {
         long now = 0;
         long Clock() => now;
@@ -48,7 +51,7 @@ internal static class Villages
         ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
         ICarrier first = House();
         var passports = Enumerable.Range(0, people).Select(n => Passport.New($"P{n}")).ToArray();
-        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map), settings: settings, clock: Clock), BotLevel.Hard));
+        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map, mission), settings: settings, clock: Clock), BotLevel.Hard));
         var at = new IPEndPoint(IPAddress.Loopback, first.Port);
         for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], settings: settings, clock: Clock), BotLevel.Hard));
         var gone = new HashSet<Participant>();

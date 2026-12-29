@@ -20,6 +20,7 @@ public sealed class Comeback : IDisposable
     private volatile int _proven = -1;
     private volatile bool _done;
     private readonly int _side;
+    private readonly Func<Match, Command?>? _also;
 
     /// <summary>Up to this tick it is the same match, and one can play on from there. Before the first look -1.</summary>
     public int Proven => _proven;
@@ -32,10 +33,11 @@ public sealed class Comeback : IDisposable
     public long Memory { get { lock (_lock) return _used; } }
 
     /// <param name="side">Of whoever wants to play on: once it is out there is nothing to play. </param>
+    /// <param name="also">What the game itself orders before a step, which is no thought of a computer: the visit in a first match.</param>
     /// <param name="room">For all states together, in bytes. When it is full every second state goes.</param>
-    public Comeback(Tape tape, int side, long room = 120L << 20)
+    public Comeback(Tape tape, int side, long room = 120L << 20, Func<Match, Command?>? also = null)
     {
-        (_tape, _side, _room) = (tape, side, room);
+        (_tape, _side, _room, _also) = (tape, side, room, also);
         Timeline.Enter();
         new Thread(Run) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Comeback" }.Start();
     }
@@ -50,6 +52,7 @@ public sealed class Comeback : IDisposable
     private int StepOn(Match match, int next)
     {
         for (; next < _tape.Orders.Length && _tape.Orders[next].Tick <= match.World.Tick; next = NextOf(next + 1)) match.Give(_tape.Orders[next].Command);
+        if (_also?.Invoke(match) is { } more) match.Give(more);
         match.Step();
         return next;
     }

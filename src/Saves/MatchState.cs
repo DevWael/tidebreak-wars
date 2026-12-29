@@ -79,6 +79,7 @@ public sealed class MatchState
         Match match = Match;
         Fields.At<Match, List<Bot>>("_bots")(ref match).Clear();
         Fields.At<Match, List<Builder>>("_builders")(ref match).Clear();
+        Fields.At<Match, List<MissionPilot>>("_pilots")(ref match).Clear();
         Fields.At<Match, List<PowerMind>>("_minds")(ref match).Clear();
         Fields.At<Match, List<BoonMind>>("_boonMinds")(ref match).Clear();
     }

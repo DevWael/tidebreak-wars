@@ -52,11 +52,12 @@ public sealed partial class CoastScreen(War? war) : Control
         _war = war ?? War.Begin(NewSeed(), MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour);
         AddChild(_view = new CoastView(_war));
         AddChild(_signs = new CoastSigns(this));
+        AddFriends();
         AddChild(_panels = new Control { MouseFilter = MouseFilterEnum.Ignore });
         _panels.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddFrame();
         if (IsNew) { ShowStart(); return; }
-        if (_war.News.Count > 0) { PlayNews(); return; }
+        if (_war.News.Count > 0 && !(_friends != null && Wars.IsTold(_friends.Alliance))) { PlayNews(); return; }
         Rest();
     }
 
@@ -75,6 +76,7 @@ public sealed partial class CoastScreen(War? war) : Control
     private void Rest()
     {
         if (_war.Over) { ShowEnd(); return; }
+        if (IsFreshTogether) { ShowStartTogether(); return; }
         foreach (Region region in Coast.Regions) _view.SetArmy(region.Number, _war.Posts[region.Number].Army);
         _threat?.QueueFree();
         _threat = null;
@@ -84,6 +86,7 @@ public sealed partial class CoastScreen(War? war) : Control
 
     internal void Choose(int? region)
     {
+        if (IsFreshTogether) return; // first the host says how the war begins
         if (_war.Fight is { } fight) region = fight.Region; // until it is over nothing else can be done
         int? before = _chosen;
         _chosen = region;
@@ -92,6 +95,7 @@ public sealed partial class CoastScreen(War? war) : Control
         Fight? next = region is { } r ? _war.Fight ?? _war.FightFor(r) : null;
         if (next is { Attack: true }) _attack = _view.Point(next.From, next.Region, Sides.Colour(War.Player));
         LightUp();
+        PointAt(region);
         _view.Dim(next != null);
         _view.Look(region, next != null ? (Language.Rtl ? -0.24f : 0.24f) : 0, near: next != null ? 0.60f : 0.86f);
         if (region is { } shown) ShowRegion(shown, next); else { Clear(); if (before is { } last) _signs.Hold(last); }
@@ -150,6 +154,7 @@ public sealed partial class CoastScreen(War? war) : Control
 
     private void Begin()
     {
+        if (_friends != null) { BeginTogether(); return; }
         if (_chosen is not { } region || _war.Fight == null && !_war.Choose(region)) return;
         Conquests.Keep();
         Fight?.Invoke(_war);
@@ -162,6 +167,8 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
     public War War { get; set; } = null!;
     private double _clock;
     private readonly Vector2[] _at = new Vector2[Coast.Regions.Length];
+    /// <summary>Where the names of the regions stand, so that nothing else is written over them.</summary>
+    internal readonly Rect2[] Names = new Rect2[Coast.Regions.Length];
     private int _loud = -1;
 
     public static string IconOf(Aid aid) => aid switch { Aid.Ship => "ship", Aid.Money => "rig", Aid.Walls => "fortress", Aid.Sight => "eye", Aid.Aircraft => "plane", _ => "tank" };
@@ -224,7 +231,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
         if (_clock > _until || PadHand.Goal is { } other && other != _held || !_held.Visible) _held = null; else PadHand.Show(_held);
     }
 
-    private static readonly Vector3 Above = new(0, 26, -13);
+    internal static readonly Vector3 Above = new(0, 26, -13);
 
     public override void _Process(double delta) { _clock += delta; PlaceKeys(); QueueRedraw(); }
 
@@ -260,6 +267,7 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
             int letters = 21;
             float wide = Look.Wide(name, letters, Look.Strong);
             var text = new Vector2(at.X - wide / 2, at.Y + size + 28);
+            Names[n] = new Rect2(at.X - wide / 2 - 4, at.Y - size, wide + 8, 2 * size + 46);
             DrawStringOutline(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, 11, new Color(0.01f, 0.03f, 0.045f, 0.95f * strong));
             DrawString(Look.Strong, text, name, HorizontalAlignment.Left, -1, letters, new Color(open || chosen ? Menu.Ink : new Color("cfdde4"), strong));
             // Armies: one bar for each. None: whoever takes the region beside it gets this one too.
