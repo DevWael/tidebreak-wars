@@ -177,14 +177,17 @@ public sealed partial class Breakage : Node3D
         	if (broken_weed > 0.0) {
         		// It lies on the floor of the sea: rust, silt on what looks up, and weed.
         		vec3 broken_at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-        		float broken_up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, broken_patch = textureLod(paper_map, broken_at.xz * 0.11 + broken_at.y * vec2(0.09, 0.14), 0.0).r, broken_fine = textureLod(paper_map, broken_at.zx * 0.47 + broken_at.y * 0.31, 0.0).r;
-        		vec3 grown = mix(mix(vec3(dot(ALBEDO, vec3(0.3, 0.55, 0.15))), ALBEDO, 0.30) * 0.6 + vec3(0.02, 0.012, 0.006), vec3(0.105, 0.045, 0.018) * (0.5 + broken_fine), 0.75 * smoothstep(0.42, 0.62, broken_patch));
-        		grown = mix(grown, vec3(0.16, 0.15, 0.115) * (0.6 + 0.8 * broken_fine), 0.8 * smoothstep(0.25, 0.85, broken_up + 0.5 * (broken_patch - 0.5)));
-        		grown = mix(grown, vec3(0.045, 0.060, 0.016) * (0.4 + 1.4 * broken_fine), 0.85 * smoothstep(0.50, 0.66, broken_fine * 0.6 + broken_patch * 0.5));
-        		ALBEDO = mix(ALBEDO, grown * mix(0.45, 1.0, max(sight, 0.25)), smoothstep(0.0, 0.55, broken_weed));
-        		METALLIC *= 1.0 - broken_weed;
-        		ROUGHNESS = mix(ROUGHNESS, 0.85, broken_weed);
-        		EMISSION *= 1.0 - broken_weed;
+        		float broken_up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, broken_patch = textureLod(paper_map, broken_at.xz * 0.11 + broken_at.y * vec2(0.09, -0.14), 0.0).r, broken_fine = textureLod(paper_map, broken_at.zx * 0.47 + broken_at.y * vec2(-0.33, 0.21), 0.0).r;
+        		// First the rust eats the paint (to 0.3), then silt settles and weed spreads from patch to patch, from one tide to the next.
+        		float broken_rust = smoothstep(0.0, 0.3, broken_weed), broken_old = clamp((broken_weed - 0.3) / 0.7, 0.0, 1.0);
+        		vec3 grown = mix(mix(vec3(dot(ALBEDO, vec3(0.3, 0.55, 0.15))), ALBEDO, 0.35) * 0.6 + vec3(0.02, 0.012, 0.006), mix(vec3(0.21, 0.080, 0.026), vec3(0.105, 0.045, 0.018), broken_old) * (0.45 + 1.1 * broken_fine), 0.85 * smoothstep(0.36, 0.56, broken_patch));
+        		grown = mix(grown, vec3(0.16, 0.15, 0.115) * (0.6 + 0.8 * broken_fine), mix(0.25, 0.8, broken_old) * smoothstep(0.25, 0.85, broken_up + 0.5 * (broken_patch - 0.5)));
+        		float broken_edge = mix(0.70, 0.50, broken_old);
+        		grown = mix(grown, vec3(0.045, 0.060, 0.016) * (0.4 + 1.4 * broken_fine), 0.85 * smoothstep(broken_edge, broken_edge + 0.14, broken_fine * 0.6 + broken_patch * 0.5));
+        		ALBEDO = mix(ALBEDO, grown * mix(0.45, 1.0, max(sight, 0.25)), broken_rust);
+        		METALLIC *= 1.0 - broken_rust;
+        		ROUGHNESS = mix(ROUGHNESS, 0.85, broken_rust);
+        		EMISSION *= 1.0 - broken_rust;
         	}
         	EMISSION += vec3(1.5, 0.27, 0.025) * max(broken_heat, 0.0) * (broken_torn + 0.12 * (broken_open - broken_torn)) * smoothstep(0.57, 0.74, broken_grain) * max(sight, 0.2);
 
@@ -351,8 +354,11 @@ public sealed partial class Breakage : Node3D
     public int Tick { get; set; }
     private float LiesFor(Broken broken) => Math.Max(0, (Tick - broken.Sank) / (float)Rules.Tide.TicksPerSecond);
 
-    /// <summary>How much weed and silt lies on a wreck, 0 to 1: after some minutes it looks as if it had always been there.</summary>
-    private static float Overgrown(float lay) => Mathf.Clamp((lay - 12) / 170, 0, 1);
+    /// <summary>
+    /// How old a wreck looks. To 0.3 it rusts, within a minute, so that nobody takes it for a ship that swims. Then it grows over for two tides, to 1:
+    /// one sees at which Ebb it went down.
+    /// </summary>
+    private static float Overgrown(float lay) => 0.3f * Mathf.Clamp((lay - 12) / 58, 0, 1) + 0.7f * Mathf.Clamp((lay - 70) / (2f * Rules.Tide.Cycle / Rules.Tide.TicksPerSecond), 0, 1);
 
     /// <summary>Where the sea falls dry the sand takes the lower half of the hull. The rest is seen from far, and nobody takes it for a ship that swims.</summary>
     private float Settles(Broken broken)

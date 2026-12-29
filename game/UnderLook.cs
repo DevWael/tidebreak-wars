@@ -50,7 +50,7 @@ public sealed partial class UnderLook(Main main, string folder) : Node
             float[] n = Numbers(view.Skip(1).Take(6));
             battle.LookAt(new Vector2(n[0], n[2]));
             // Its last seconds in the time of the pictures, so that wakes, smoke and bubbles are there.
-            if (tick - battle.TickNow > 400) { battle.SkipTo(tick - Option("last", "40").ToInt()); battle.Breaking.LetSink(); }
+            if (tick - battle.TickNow > 400) { battle.SkipTo(tick - Option("last", "40").ToInt()); battle.Breaking.LetSink(); foreach (Plumes one in battle.FindChildren("*", owned: false).OfType<Plumes>()) one.Forget(); }
             while (battle.TickNow < tick - 0.01)
             {
                 while (lost.Count > 0 && battle.TickNow >= lost.Peek()[0].ToInt()) { int unit = units[lost.Dequeue()[1].ToInt()]; if (unit >= 0 && world.Alive[unit]) battle.Wreck(unit); }

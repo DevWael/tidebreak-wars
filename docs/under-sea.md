@@ -37,6 +37,7 @@ Coral Isles first, from the floor to the surface, then the others.
 - **The scene is in the armoury**, not on the first screen: there a friend has just chosen a submarine himself. It comes once for each kind of submarine in a visit. A click or a pull ends it, and the key with the boat under the waves leads up and down.
 - **The water of the armoury is bluer** than its coast would have it: it is a stage.
 - **An explosion is a pulse and then a torn cloud.** The pulse has no colour. It only bends the picture, for a third of a second (`pulse.gdshader`). The cloud rises, sand runs away over the floor, and weed within some 25 m is pressed aside and swings back (`blast` in `seabed.gdshader`).
+- **One sees how old a wreck is.** It rusts within a minute, and is grown over only after two tides: at its first Ebb it is brown, later green.
 - **A broken ship has frames inside** and ragged edges where it is torn (`broken_ribs` in `Breakage.cs`), on land and in the water. Only ships have it, everything else breaks as before.
 - **The stage of the armoury is planted twice** below the depth that one sees from above: weed, reefs and a lost ship.
 

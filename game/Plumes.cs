@@ -75,6 +75,13 @@ public sealed partial class Plumes : Node3D
     /// <summary>Whether something that does not matter much is left out, by the setting Effects.</summary>
     private bool Skips => _none || _dice.NextSingle() > Share[Video.Get(Setting.Effects)];
 
+    /// <summary>For pictures after a jump in time: no smoke of before is left.</summary>
+    public void Forget()
+    {
+        for (int n = 0; n < _puffs.InstanceCount; n++) _puffs.SetInstanceTransform(n, new Transform3D(Basis.FromScale(Vector3.One * 0.001f), Vector3.Down * 999));
+        _fires.Clear();
+    }
+
     /// <param name="wait">It is born so many seconds from now.</param>
     /// <param name="burns">It comes again and again for so long, in s.</param>
     /// <param name="brake">How quickly it loses its speed.</param>
