@@ -129,6 +129,13 @@ internal static class Clever
                 if (world.Kind[i] == Mover.Land && world.IsCarried(i)) wasCarried[i] = world.Tick;
             }
             if (world.Tick % (5 * Second) != 0) continue;
+            // What each of them has, and what of the enemy's nothing of it could hit.
+            if (story && world.Tick % (60 * Second) == 0)
+                for (int p = 0; p < players; p++)
+                {
+                    var own = Enumerable.Range(0, world.Count).Where(i => lived[i] && world.Player[i] == p && world.TypeOf(i) is { Damage: > 0 } or { Role: Role.Airfield }).GroupBy(i => world.Type[i]).Select(g => (Type: world.Types[g.Key], Count: g.Count())).OrderByDescending(g => g.Type.Cost * g.Count).ToArray();
+                    text.AppendLine($"   HAS minute {world.Tick / 1200} {match.Setup.Players[p].Country} for {own.Sum(o => o.Type.Cost * o.Count) / 1000}k: {string.Join(", ", own.Take(12).Select(o => $"{o.Count} {o.Type.Id}"))}; against aircraft: {string.Join(", ", own.Where(o => world.Types.GunFor(o.Type.Index, world.Types.Find("zeppelin")) != null).Select(o => $"{o.Count} {o.Type.Id}"))}");
+                }
             // On the flats: at which second of the normal tide its fighting vehicles stand on ground that the sea will cover.
             for (int i = 0; i < world.Count; i++)
                 if (lived[i] && !world.IsLifted(i) && world.Kind[i] == Mover.Land && world.TypeOf(i).Damage > 0 && world.CellOf(i) is var on && world.Map.EverOpen(Mover.Land, on) && !world.Map.NeverCloses(Mover.Land, on)) flats[player[i], world.Map.Clock.At(world.Tick) / (30 * Second)]++;

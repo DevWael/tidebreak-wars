@@ -40,7 +40,7 @@ public sealed partial class Builder
     {
         int against = 0, ground = 0;
         foreach (int i in _buildings) if (IsDefence(i)) { if (HitsJets(_world.TypeOf(i))) against++; else ground++; }
-        if (flyers > 0 && against < Math.Min(MostFlak, 1 + flyers / 2500) && BestDefence(air: true) is >= 0 and var guard) return guard;
+        if (flyers > 0 && (against < Math.Min(MostFlak, 1 + flyers / 2500) || WantsFlak && against < MostFlak) && BestDefence(air: true) is >= 0 and var guard) return guard;
         if (TheirAids(Aid.Tanks) > 0 && ground < 2 && BestDefence(air: false) is >= 0 and var answer) return answer;
         if (Count(_hangar) == 0 && (GunsAhead <= 0 || ground > 0)) return -1; // before a rush one gun comes even before the factory
         if (ShoreGun() is >= 0 and var shore) return shore;
