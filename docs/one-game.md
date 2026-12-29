@@ -37,7 +37,7 @@ The two judges of the menus did not know of each other and named nearly the same
 - What a lit row or tile says already does not stand again beside it.
 - Whoever is on a page is there once: a face with the flag, and a disc in the colour with the number of the start place, the same disc as on the map.
 
-**The first screen:** 16 keys are 13. Rivals is the fourth door with a picture, and the one who wants a revenge stands on it. Saved matches, replays, record and medals are four pages of one screen, YOUR MATCHES. How to play stands beside the credits. The globe has no words for whoever has played before. QUICK MATCH stays: it is one press less for the owner, who plays the same match often.
+**The first screen:** 16 keys are 14, and four of them are pictures. Rivals is the fourth door with a picture, and the one who wants a revenge stands on it. Saved matches, replays, record and medals are four pages of one screen, YOUR MATCHES. How to play stands beside the credits. The globe has no words for whoever has played before. QUICK MATCH stays: it is one press less for the owner, who plays the same match often.
 
 **The set-up:** the own country is a picture that opens the ten countries, as on the short page. A single enemy is the same on the other side. The colours have no row of their own any more. The vents, the names and the lines between near places come when the mouse is on the map; an enemy at the door is always marked. Who is left to chance is a die, and not the face of somebody who may not come.
 
