@@ -4256,8 +4256,7 @@
    "few": "{0} области",
    "many": "{0} областей",
    "other": "{0} области"
-  },
-  "One more": "Ещё один"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "К карте"

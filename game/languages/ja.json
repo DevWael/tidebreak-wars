@@ -4004,8 +4004,7 @@
   "{0} of {1} regions": "{1}地域中{0}",
   "{0} regions": {
    "other": "{0} 地域"
-  },
-  "One more": "もう一人"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "マップへ"
