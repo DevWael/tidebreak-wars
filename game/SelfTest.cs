@@ -1023,7 +1023,9 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
 
         battle.SelectAll(null);
+        Settings.SetAllOrders(true); // the few have no key for each stance
         await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair, Act.Wall }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        Settings.SetAllOrders(false);
         battle.Selected.Clear();
 
         // Power: order it, wait, find a place.
