@@ -29,17 +29,35 @@ public sealed partial class Twelve(Main main, string folder) : Node
         RenderingServer.RenderLoopEnabled = false;
         foreach (var match in all.GroupBy(l => l.FirstOrDefault(w => w.StartsWith("of="))?[3..]))
         {
-            Showing? show = null;
-            if (match.Key != null) { (ReplayHead head, Tape tape) = FilmStrip.Read($"{Option("tapes")}/{match.Key}.tape"); show = new Showing(head, tape); }
-            foreach (string[] shot in match) await Take(shot, show);
+            foreach (string[] shot in match)
+            {
+                if (match.Key == null) { await Take(shot, null); continue; }
+                // Playing a match up to the moment takes a minute. What comes out of it is kept beside the tape.
+                (ReplayHead head, Tape tape) = FilmStrip.Read($"{Option("tapes")}/{match.Key}.tape");
+                int before = Before(shot);
+                string kept = $"{Option("tapes")}/{match.Key}-{before}.state";
+                if (!File.Exists(kept))
+                {
+                    using var whole = new Showing(head, tape);
+                    File.WriteAllBytes(kept, (await whole.Timeline.Reach(before)).State.Save(orders: true));
+                }
+                using var show = new Showing(head, tape);
+                show.Dispose(); // the whole match need not be played beside the drawing
+                MatchState state = MatchState.Load(File.ReadAllBytes(kept));
+                await Take(shot, show, state, new Projector(tape, state.OrdersBefore));
+            }
         }
     }
 
-    private async Task Take(string[] shot, Showing? show)
+    // Eight seconds before the picture, so that smoke hangs in the air and foam lies behind the ships.
+    private static int Before(string[] shot) => Math.Max(0, shot.First(w => w.StartsWith("tick="))[5..].ToInt() - 160);
+
+    private async Task Take(string[] shot, Showing? show, MatchState? state = null, Projector? projector = null)
     {
         string? Of(string name) => shot.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
         float Number(string name, float other) => Of(name) is { } text ? float.Parse(text, CultureInfo.InvariantCulture) : other;
         var clock = System.Diagnostics.Stopwatch.StartNew();
+        void Tell(string what) { if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"{shot[0]}, {clock.Elapsed.TotalSeconds:F0} s: {what} (triangles)"); }
         int tick = (int)Number("tick", 0);
         string[] at = Of("at")!.Split(',');
         var middle = new Vector2(at[0].ToFloat(), at[1].ToFloat());
@@ -47,17 +65,18 @@ public sealed partial class Twelve(Main main, string folder) : Node
         if (show != null)
         {
             show.Eyes = (int)Number("eyes", 0);
-            (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, tick - 160)); // eight seconds, so that smoke hangs in the air and foam lies behind the ships
-            battle = main.WatchForPhotos(state, show, projector);
+            battle = main.WatchForPhotos(state!, show, projector!);
         }
         else battle = March(Of("army")!, Of("countries")?.Split(',') ?? ["france", "germany"], middle, Mathf.DegToRad(Number("face", 0)), tick);
         foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
+        Tell("the world stands");
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
         battle.RunTo(show == null ? tick + 160 : tick, 400);
         battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
         battle.PlayALittle(1);
+        Tell("the moment is there");
         RenderingServer.RenderLoopEnabled = true;
-        for (int n = 0; n < 4; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        for (int n = 0; n < 3; n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); Tell($"picture {n}"); }
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         using (Image image = GetViewport().GetTexture().GetImage()) image.SavePng($"{folder}/{shot[0]}.png");
         ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
@@ -77,7 +96,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
         var way = new Vector2(Mathf.Cos(face), Mathf.Sin(face));
         var side = new Vector2(-way.Y, way.X);
         var units = new List<int>();
-        string[] rows = ["halberd", "halberd", "badger", "halberd", "riflemen", "riflemen", "riflemen", "riflemen"];
+        string[] rows = ["halberd", "halberd", "lightkeeper", "halberd", "riflemen", "riflemen", "riflemen", "riflemen"];
         battle.SkipTo(tick);
         for (int n = 0; units.Count < 100 && n < 400; n++)
         {

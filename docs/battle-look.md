@@ -18,7 +18,7 @@ What one looks at for an hour: the ground, the sea, the units and the smoke, fro
 | wrecks | Low water with wrecks | Wadden Sea |
 | high | High water | Coral Isles |
 | night | A fight at night | Great Delta |
-| winter | Winter | Northern Fjords |
+| winter | Winter, a fight on snow | White Sea |
 | desert | A large fight in the desert | Salt Coast |
 
 ## What the judges judge by
@@ -37,3 +37,21 @@ Written down before the first round, and not changed since. Ten points each. A j
 | Fire and smoke | Weak, or so thick that it hides who fights | One feels each hit, large ones more than small ones, and still sees the fight |
 | Calm | Something blinks, shines or speckles everywhere | Where nothing happens the eye rests |
 
+## The climb
+
+| Measure | Round 0 |
+| --- | --- |
+| Mine and theirs | 6, 5.5 |
+| Where the eye goes first | 6, 6 |
+| Depth and light | 7, 6.5 |
+| Colours that belong together | 6, 5.5 |
+| Ground | 5.5, 5 |
+| Units stand on the ground | 6, 6 |
+| Water | 6.5, 6.5 |
+| Fire and smoke | 5.5, 5.5 |
+| Calm | 5.5, 5.5 |
+| **Mean** | **6.0, 5.8** |
+
+![Round 0](../design/shots/look-round-0.jpg)
+
+**Round 0, named by both, the heaviest first:** smoke as an opaque white ball over the fight; soft red, orange and lime stains on the ground; units in a crowd that melt together under their bars; tracks like printed hatching; patterns and hard edges (stripes of the terraces at night, the net of cracks in the ice, dotted carpets of weed, a boat in a cut-out patch of foam).
