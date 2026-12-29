@@ -20,7 +20,7 @@ public partial class SelfTest
         Main.Curtains = false;
         Button? Seen(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
         bool Reads(string text) => Find<Label>(main).Any(l => l.Text == text && l.IsVisibleInTree() && !l.IsQueuedForDeletion());
-        async Task Hit(string name) { await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(5); }
+        async Task Hit(string name) { if (Seen(name) == null && name.StartsWith("Kind")) await Hit("Kinds"); await Click(Seen(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(5); }
         async Task<bool> Soon(Func<bool> done, int seconds = 30)
         {
             for (ulong last = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < last;) { if (done()) return true; await Frames(1); }
@@ -47,7 +47,7 @@ public partial class SelfTest
         Mate sami = Sit(Guest("Sami", "germany", host.Port)), lena = Sit(Guest("Lena", "france", host.Port));
         await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && !Seen("Go")!.Disabled);
         await Frames(6);
-        await Soon(() => Seen("KindTourney") != null);
+        await Soon(() => Seen("Kinds") != null);
         await Hit("KindTourney");
         await Soon(() => host.Table!.Tourney != null && Seen("Go") is { Disabled: false });
         ulong me = Identity.Passport.Print;
