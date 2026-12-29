@@ -1,5 +1,8 @@
+using System.Numerics;
 using Godot;
 using TidebreakWars.Rules;
+using Vector2 = Godot.Vector2;
+using Vector3 = Godot.Vector3;
 
 namespace TidebreakWars.Game;
 
@@ -213,22 +216,26 @@ public sealed partial class Landscape
     private void LeanAll()
     {
         float[] near = Blur(_height, 4), wide = Blur(_height, 7);
-        Parallel.For(0, High, row =>
+        Parallel.For(0, High, () => new float[Wide * 6], (row, _, line) =>
         {
+            Span<float> shape = line.AsSpan(0, Wide * 2), form = line.AsSpan(Wide * 2);
             for (int column = 0; column < Wide; column++)
             {
                 int n = row * Wide + column;
                 float height = _height[n];
-                Shape[n * 2] = (Half)height;
+                shape[column * 2] = height;
                 // The sea reads the slope to find the distance to its shore. A pool pretends to be flat, so it gets no surf.
                 float still = height >= 0.2f || wide[n] <= -0.15f ? 0 : Mathf.SmoothStep(0.2f, 0, height) * Mathf.SmoothStep(-0.15f, 0.12f, wide[n]);
-                Shape[n * 2 + 1] = (Half)(SlopeOf(near, column, row) * (1 - 0.75f * still));
+                shape[column * 2 + 1] = SlopeOf(near, column, row) * (1 - 0.75f * still);
                 // In the middle of a point the height is the number itself. Only at the rim it takes the longer way.
                 Vector3 lean = column > 0 && column < Wide - 2 && row > 0 && row < High - 2 ? new Vector3(_height[n - 1] - _height[n + 1], 2, _height[n - Wide] - _height[n + Wide]).Normalized()
                     : NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
-                (_form![n * 4], _form[n * 4 + 1], _form[n * 4 + 2], _form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
+                (form[column * 4], form[column * 4 + 1], form[column * 4 + 2], form[column * 4 + 3]) = (height, lean.X, lean.Z, Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
             }
-        });
+            Halves.Of(shape, Shape.AsSpan(row * Wide * 2, Wide * 2));
+            Halves.Of(form, _form.AsSpan(row * Wide * 4, Wide * 4));
+            return line;
+        }, _ => { });
     }
 
     private static Thing[] ReadThings(byte[] data)
@@ -283,7 +290,18 @@ public sealed partial class Landscape
             for (int row = 0; row < High; row++)
             {
                 int first = Math.Max(row - reach, 0) * Wide + left, next = Math.Min(row + reach + 1, High - 1) * Wide + left;
-                for (int c = 0; c < wide; c++)
+                int c = 0;
+                for (; c + Vector<float>.Count <= wide; c += Vector<float>.Count)
+                {
+                    // Several beside each other at once: the same sums.
+                    var low = new Vector<double>(sum[c..]);
+                    var high = new Vector<double>(sum[(c + Vector<double>.Count)..]);
+                    (Vector.Narrow(low, high) * part).CopyTo(done, row * Wide + left + c);
+                    Vector.Widen(new Vector<float>(half, next + c) - new Vector<float>(half, first + c), out Vector<double> more, out Vector<double> evenMore);
+                    (low + more).CopyTo(sum[c..]);
+                    (high + evenMore).CopyTo(sum[(c + Vector<double>.Count)..]);
+                }
+                for (; c < wide; c++)
                 {
                     done[row * Wide + left + c] = (float)sum[c] * part;
                     sum[c] += half[next + c] - half[first + c];
