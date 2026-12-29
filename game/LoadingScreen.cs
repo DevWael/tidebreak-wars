@@ -1,14 +1,17 @@
 using Godot;
 using TidebreakWars.Commanders;
+using TidebreakWars.Record;
 using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
 /// <summary>Who plays against whom and where, while the world is built, and how far it is.</summary>
-public sealed partial class LoadingScreen(MatchSetup setup) : Control
+/// <param name="begins">A new match: then a rival who has met the player says so.</param>
+public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false) : Control
 {
+    private readonly (int Player, Rivalry Rivalry, string Says)? _rival = begins ? RivalTalk.Speaker(setup) : null;
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
-    private Label _step = null!;
+    private Label? _step;
     public const string Picture = "res://assets/menu/loading.webp";
 
     private static readonly Func<string>[] Tips =
@@ -64,6 +67,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
+        if (Newcomer.IsEased(setup) || setup.Mission == Newcomer.First && Campaign.Won(MissionPlan.Find(Newcomer.First)!) == null) { low.AddChild(_bar); return; } // nothing to read before one has seen anything
         HBoxContainer tip = Menu.Row(low, 14);
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
@@ -84,6 +88,9 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         grid.AddThemeConstantOverride("h_separation", 16);
         grid.AddThemeConstantOverride("v_separation", 14);
         into.AddChild(grid);
+        // Of several enemies one speaks, above the cards of the teams.
+        if (_rival is { } rival && Sides.NationOf(rival.Player) is { } his && Commander.Of(his.Id) is { } speaks && CommanderFace.Portrait(his) != null)
+            AddChild(new CommanderPoster(his, speaks, Sides.Ink(Sides.ColourOf(rival.Player)), grid) { Name = "Poster", Rivalry = rival.Rivalry, Says = rival.Says }); // no text
         foreach (int side in Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1))
         {
             VBoxContainer card = Menu.Panel(grid, 8, fills: true, sides: 18, above: 14);
@@ -119,7 +126,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         {
             // His picture stands on the corner of the card, as large as there is room.
             Control card = panel.GetParent<Control>();
-            card.AddChild(new CommanderPoster(nation, face, colour) { Name = "Poster" });
+            AddChild(new CommanderPoster(nation, face, colour, card) { Name = "Poster", Rivalry = _rival?.Rivalry, Says = _rival?.Says ?? "" });
         }
         else if (enemy && Settings.CommanderTalk != CommanderTalk.Off && Commander.Of(nation.Id) is { } commander)
         {
@@ -146,6 +153,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             picture.AddChild(edge);
         }
+        if (Newcomer.IsEased(setup)) return;
         Menu.Line(panel);
         VBoxContainer lines = Menu.Column(panel, 5);
         if (bases)
@@ -171,7 +179,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     /// <param name="share">How much is done when this step is over, 0 to 1.</param>
     public void Show(string step, float share)
     {
-        _step.Text = $"{step} ...";
+        if (_step != null) _step.Text = $"{step} ...";
         _bar.Aim(share);
     }
 }

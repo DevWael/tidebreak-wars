@@ -11,13 +11,20 @@ public sealed partial class ResultScreen
     private void BuildMission(MissionPlan mission, bool won, VBoxContainer into)
     {
         if (mission.IsSharp) AddStars(mission, into, 1200);
+        if (battle.Race != null) into.AddChild(new RaceBoard(battle.Race) { SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
         HBoxContainer row = Menu.Row(into, 14);
         row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0);
-        Next(T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
-        Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
+        Next(battle.Race != null ? T("Back to the table") : T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
+        if (battle.Together == null && battle.Race == null) Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
         if (Film != null) Next(T("Film"), () => Film(), 210, "film", "Film"); // no text
-        bool onward = won && mission.Next != null; // the last of a campaign has none
+        bool onward = won && mission.Next != null && battle.Race == null; // the last of a campaign has none
+        if (battle.Together != null)
+        {
+            // All go back to the table. After a victory the next mission lies there.
+            Next(onward ? T("Next mission") : won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 350, onward ? "play" : "again", "Again", true); // no text
+            return;
+        }
         if (battle.CanRetry) Next(AsIs($"{(won ? T("Play again") : T("Try again"))}  [{Keys.Short(Act.Support)}]"), () => Again?.Invoke(), 330, "again", "Again", !onward); // no text
         else Next(won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 290, "again", "Again", !onward); // no text
         if (onward) Next(mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true); // no text

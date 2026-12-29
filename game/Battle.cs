@@ -37,7 +37,7 @@ public partial class Battle : Node3D
     public event Action? Finished;
     public event Action<string, Color>? Announced;
 
-    private readonly bool _demo;
+    private bool _demo;
     private bool _started, _done, _follows, _greeted;
     private int _atOnce = 1; // what the rules know of Settings.AtOnce
     private Snapshot _before, _spare;
@@ -173,8 +173,22 @@ public partial class Battle : Node3D
 
     public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); } // a step that has failed was told already
 
+    /// <summary>The middle of the first units of the player in a mission that gives him no base: his start place on the map is empty land.</summary>
+    private Vector3? FirstCamp
+    {
+        get
+        {
+            if (Mission == null || _firstCamp != null) return _firstCamp;
+            int[] own = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Player[i] == Player)];
+            if (own.Length == 0 || own.Any(i => Now.Kind[i] == Mover.Fixed)) return null;
+            Vector3[] near = [.. own.Select(i => Now.Place[i]).Where(p => p.DistanceTo(Now.Place[own[0]]) < 60)];
+            return _firstCamp = (near.Aggregate(Vector3.Zero, (sum, p) => sum + p) / near.Length) with { Y = 0 };
+        }
+    }
+    private Vector3? _firstCamp;
+
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
-    public Vector3 StartView { get { Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
+    public Vector3 StartView { get { if (FirstCamp is { } first) return first; Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 
@@ -353,7 +367,7 @@ public partial class Battle : Node3D
         bool special = Nation?.Id is { } country && arrived.Any(t => !t.IsBuilding && t.Army == country) && _sounds.Voices.Announce("special_ready");
         if (arrived.Length > 0 && !special) _sounds.Play("arrive", rest: 5);
         if (Replay == null) HearCommanders();
-        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
+        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Won ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
         NoteTheGoal();
         if (Watching) _orders.Clear();
@@ -411,11 +425,14 @@ public partial class Battle : Node3D
     private bool _waits;
     /// <summary>So many ticks go by first: then the goal and the stars are on the screen.</summary>
     private const int ToldBy = 2;
-    /// <summary>A sharp battle stands still until the first order: there is time to look, and none is lost.</summary>
+    /// <summary>It was played on from a moment of a match that is over: see Main.Story.cs. It counts nowhere and cannot be saved.</summary>
+    public bool WhatIf { get; init; }
+
+    /// <summary>A sharp battle, and a match that is played on from a moment, stands still until the first order: there is time to look, and none is lost.</summary>
     /// <param name="again">It was begun anew, so nobody has to be welcomed.</param>
     public void AwaitFirstOrder(bool again)
     {
-        if (Mission?.IsSharp != true || Replay != null) return;
+        if (Mission?.IsSharp != true && !WhatIf || Replay != null) return;
         (_waits, _started) = (true, _started || again);
     }
 

@@ -26,5 +26,5 @@ export GODOT=$to/$name/Godot_v4.8-stable_mono_linux.x86_64 VK_ICD_FILENAMES=/usr
 X
 . "$to/env.sh"
 dotnet build "$here/game/TidebreakWars.csproj" 2>&1 | grep -E " error |rror\(s\)"
-timeout 900 "$GODOT" --headless --path "$here/game" --import > "$to/import.txt" 2>&1 || { tail -5 "$to/import.txt"; exit 1; }
+timeout 1800 "$GODOT" --headless --path "$here/game" --import > "$to/import.txt" 2>&1 || { tail -5 "$to/import.txt"; exit 1; }
 echo "Ready. In every shell first: . $to/env.sh"

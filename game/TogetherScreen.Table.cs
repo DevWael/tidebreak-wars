@@ -32,20 +32,33 @@ public sealed partial class TogetherScreen
     // Matches together are fought with bases, against each other or against waves. What he had chosen for himself comes back when he leaves.
     private void TakeKind()
     {
-        _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
+        _kind ??= (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
+        if (TakeShortKind()) return;
         if (_session is { IsHost: true, Table.Waves: not null }) MatchChoice.SetSurvival(true); // back from a match of survival
-        else if (_kind is not { Bases: true, Survival: false, Harbour: false }) MatchChoice.SetBases(true);
+        else if (!MatchChoice.Bases || MatchChoice.Survival || MatchChoice.Harbour) MatchChoice.SetBases(true);
+    }
+
+    private MatchChoice.Wish? _wish;
+
+    // The host has gone: what lies on the table stays, and is not what the next one had chosen for himself.
+    private void TakeTable()
+    {
+        if (_session is not { IsHost: true, Evening.IsEmpty: false, Table: { Story: null, War: null, Frame: var frame } } || frame == FrameNow()) return;
+        _wish ??= MatchChoice.Own;
+        MatchChoice.Adopt(frame);
     }
 
     private void GiveKindBack()
     {
+        if (_wish is { } wish) MatchChoice.GiveBack(wish);
+        _wish = null;
         if (_kind is not { } kind) return;
         _kind = null;
         if (kind.Survival) MatchChoice.SetSurvival(true); else if (kind.Harbour) MatchChoice.SetHarbour(); else MatchChoice.SetBases(kind.Bases);
     }
 
     /// <summary>Everything but the players, from what was chosen on the set-up.</summary>
-    internal static MatchSetup FrameNow() => MatchChoice.Setup(1) with { Players = [], Seed = 0 };
+    internal static MatchSetup FrameNow() => MatchChoice.Setup(1, together: true) with { Players = [], Seed = 0 };
 
     /// <summary>What everybody plays against in survival: as it stands at the table, at first as on the set-up. Null in every other match.</summary>
     private WaveSide? WavesNow() => MatchChoice.Survival ? _session?.Table?.Waves ?? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null;
@@ -65,6 +78,7 @@ public sealed partial class TogetherScreen
         _shores.Clear();
         _sea = ("", -1);
         if (IsHost) AddAddress(Menu.Head(body));
+        AddEvening(body);
 
         HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
         two.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -95,6 +109,9 @@ public sealed partial class TogetherScreen
                 _shores.Add(key);
             }
         }
+        BuildStory(right);
+        BuildRace(right);
+        ReturnToStory();
 
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), Leave, 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -105,6 +122,7 @@ public sealed partial class TogetherScreen
         }
         _why = Menu.Words(foot, "", 22, Menu.Gold, Look.Strong);
         (_why.SizeFlagsHorizontal, _why.HorizontalAlignment, _why.ClipText, _why.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
+        AddNext(foot);
         _go = Menu.Key(foot, "", Go, 330, 64, Menu.Kind.Main, 36);
         _go.Name = "Go"; // no text
         ShowTable();
@@ -133,12 +151,17 @@ public sealed partial class TogetherScreen
 
     private protected override bool LeaveField() => _rows != null && _head?.LeaveField() == true;
 
+    private string OwnAddress()
+    {
+        string address = _address4 ?? HouseCall.Own()?.ToString() ?? "";
+        return address != "" && _session!.Port != UdpCarrier.UsualPort && _address4 == null ? $"{address}:{_session.Port}" : address; // no text
+    }
+
     /// <summary>What a friend has to type when he is not in the same house, or is not found by himself.</summary>
     private void AddAddress(HBoxContainer head)
     {
-        string address = _address4 ?? HouseCall.Own()?.ToString() ?? "";
+        string address = OwnAddress();
         if (address == "") return;
-        if (_session!.Port != UdpCarrier.UsualPort && _address4 == null) address += $":{_session.Port}"; // no text
         PanelContainer plate = Menu.Field(head, 18, 6);
         HBoxContainer row = Menu.Row(plate, 14);
         Menu.Tag(row, T("Address"), size: 20);
@@ -170,11 +193,12 @@ public sealed partial class TogetherScreen
         SetupScreen.FillRules(body);
         Reach(_window);
 
-        void Done() { _session?.SetFrame(FrameNow(), WavesNow()); Close(); }
+        void Done() { if (_session?.Table?.Story == null) _session?.SetFrame(FrameNow(), WavesNow()); Close(); }
     }
 
     private void Go()
     {
+        if (GoRace()) return;
         if (IsHost) _session!.Start((ulong)Time.GetUnixTimeFromSystem());
         else Wish(Mine with { Ready = !Mine.Ready });
     }
@@ -185,6 +209,7 @@ public sealed partial class TogetherScreen
 
     private void TableChanged()
     {
+        if (FollowWar()) return;
         bool first = _shown == null || _rows == null;
         Table? before = _shown;
         _shown = _session!.Table!;
@@ -201,7 +226,7 @@ public sealed partial class TogetherScreen
         }
         if (_shown.Chairs.Count(c => c.Kind == ChairKind.Person) > before!.Chairs.Count(c => c.Kind == ChairKind.Person)) Main.Click(); // somebody has come
         // More players, or other teams: a coast that chance has drawn and that does not suit them gives way to another one.
-        if (IsHost && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
+        if (IsHost && _shown.Story == null && _shown.Race == null && _shown.Frame.Map == MatchChoice.Map && MatchChoice.SuitCoast(Teams)) { Callable.From(() => TakeMap(() => { })).CallDeferred(); return; }
         // What is behind a window or a list is shown when it closes: else it would close under the hand of the player.
         if (_window != null || _list != null) { _late = true; return; }
         Callable.From(ShowTable).CallDeferred();
@@ -215,6 +240,8 @@ public sealed partial class TogetherScreen
         _late = false;
         _shown = _session!.Table!;
         FillChairs();
+        ShowEvening();
+        ShowStory();
         string map = _shown.Frame.Map;
         int? coast = NewCoast.Coast.NumberOf(map);
         _head!.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast);
@@ -228,7 +255,8 @@ public sealed partial class TogetherScreen
         _marks!.Show(_shown, _session.Chair);
         ShowTableFacts();
         ShowGo();
-        Ahead.Want(map, _shown.Frame.Sea, race: false);
+        ShowRace();
+        if (_shown.Race != null) { } else if (_shown.Story != null) Ahead.Want(map, _shown.Frame.Sea); else Ahead.Want(map, _shown.Frame.Sea, race: false);
         Reach(this);
     }
 
@@ -239,7 +267,7 @@ public sealed partial class TogetherScreen
         // Everybody's computer draws the coast for itself, and compares it with that of the host.
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
-        _go!.Text = IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
+        _go!.Text = IsHost ? _shown.Running != null ? T("NEXT MATCH") : _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
         _go.Disabled = IsHost && _shown.Missing != null;
         Menu.Dress(_go, IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
         _why!.Text = enemy != "" ? enemy : late != null ? T($"{late} is not ready") : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost || !Mine.Ready ? "" : T($"{_shown.Chairs[0].Name} can start now");
@@ -259,9 +287,9 @@ public sealed partial class TogetherScreen
         if (frame.MapKnown) Say("eye", T("Map open"));
         if (frame.UnlimitedMoney) Say("vent", T("Unlimited money"));
         if (frame.Weapons != MassWeapons.All) Say("nuclear", frame.Weapons == MassWeapons.None ? T("No big weapons") : T("No nuclear missiles"));
-        if (!frame.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
-        if (!frame.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
-        if (!frame.Landmarks && MapFile.PlacesOf(frame.Map) > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
+        if (frame.Mode == MatchMode.Bases && !frame.Boons) Say("ability", $"{T("Powers")}: {T("Off", "powers")}"); // no text
+        if (frame.Mode == MatchMode.Bases && !frame.Giants) Say("fortress", $"{T("Giants")}: {T("Off", "powers")}"); // no text
+        if (frame.Mode == MatchMode.Bases && !frame.Landmarks && MapFile.PlacesOf(frame.Map) > 2) Say("flag", $"{T("Places to capture")}: {T("Off", "places")}"); // no text
         if (!frame.Wild && frame.Mode == MatchMode.Bases && WildPlan.IsThere(frame.Map)) Say("volcano", $"{T("Wild land")}: {T("Off", "powers")}"); // no text
         if (all.GetChildCount() > 0) _tableFacts.AddChild(all); else all.Free();
 
@@ -277,7 +305,7 @@ public sealed partial class TogetherScreen
 
     private void MoveSea(double delta)
     {
-        if (_marks == null || _shown == null || _rows == null) return;
+        if (_marks == null || _shown == null || _rows == null || _shown.Story != null) return;
         MatchSetup frame = _shown.Frame;
         // A coast that is not drawn yet: its sign moves until the picture is there.
         bool ready = CoastWork.Want(frame.Map, CoastWork.Page.Match);
