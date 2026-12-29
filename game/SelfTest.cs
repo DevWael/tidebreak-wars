@@ -168,6 +168,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=ways")) { await CheckWays(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=homeways")) { await CheckHomeWays(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wander")) { await CheckWander(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=kit")) { await CheckKit(); CheckErrors(); return; }
