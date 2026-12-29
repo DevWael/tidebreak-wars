@@ -9,6 +9,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- march [units=50] [trips=12] [move] [new=Wit] map="Wadden Sea,Salt Coast"     how an army arrives after a long way: when, how far apart, who is in front, and who is stuck
 //   dotnet run -c Release --project src/SpeedTest -- home [matches=6] [level=Easy] [minutes=6] [new=Wit] [story]     what a computer does to a player who gives no orders at all
 //   dotnet run -c Release --project src/SpeedTest -- whole [matches=20] [level] [new=Wit] [old=Wit] [from=1000]     whole matches of two equal computers, the crews of one with all wits, the other's without
+//   dotnet run -c Release --project src/SpeedTest -- clever [watch|duel] [matches=10] [from=1] [level=Admiral] [against=Hard] [teams=1v1] [story] [rich] [with=-1] [without=0]     what a computer loses and why, or what its thoughts (Builder.Thoughts.cs) are worth
 //   dotnet run -c Release --project src/SpeedTest -- ladder [matches]                    each level against the one below, both ways round
 //   dotnet run -c Release --project src/SpeedTest -- scripts [matches] [known]           each level against two simple ways to play
 //   dotnet run -c Release --project src/SpeedTest -- bots [matches] [blue level] [red level] [from=1000]   computer against computer; from plays other matches than the first ones
@@ -146,6 +147,7 @@ if (mode == "upgrades")
 if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
+if (mode == "clever") return Clever.Run(map, sea, args);
 if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
 {
