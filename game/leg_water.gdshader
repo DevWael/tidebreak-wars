@@ -22,11 +22,11 @@ float ring_of(vec2 p) { return length(p) - thick - 17.0 * landed; }
 
 float high_at(vec2 p) {
 	float r = length(p), ahead = p.y / max(r, 0.1), behind = max(-p.y, 0.0);
-	float pile = (0.86 + 0.14 * sin(TIME * 2.1 + luck)) * hump(max(r - thick - 0.8, 0.0), 4.2) * smoothstep(-0.35, 0.85, ahead);
+	float pile = (0.86 + 0.14 * sin(TIME * 2.1 + luck)) * hump(max(r - thick - 0.8, 0.0), 5.2) * smoothstep(-0.45, 0.75, ahead);
 	float rows = 0.55 + 0.45 * sin(behind * 0.62 + TIME * 2.4 + luck);
-	float arm = hump(beside(p), 1.7 + 0.055 * behind) * smoothstep(-thick, thick * 0.6, behind) * smoothstep(62.0, 8.0, behind) * rows;
+	float arm = hump(beside(p), 2.2 + 0.075 * behind) * smoothstep(-thick * 0.6, thick, -p.y) * smoothstep(62.0, 8.0, behind) * rows;
 	float wave = hump(ring_of(p), 3.6 + landed) * exp(-0.75 * landed) * smoothstep(58.0, 40.0, r);
-	return go * (3.6 * pile + 1.5 * arm) + 4.4 * wave;
+	return go * (4.6 * pile + 1.9 * arm) + 4.4 * wave;
 }
 
 void vertex() {
@@ -45,14 +45,14 @@ void fragment() {
 	float bubbles = 0.5 * lace + 0.5 * fine;
 	// White: a thick collar, the top of the pile, the arms, and the torn water between them.
 	float collar = smoothstep(3.6, 0.2, r - thick) * (0.45 + 0.55 * go);
-	float top = smoothstep(1.3, 3.4, high);
-	float arms = hump(out_by, 1.5 + 0.06 * behind) * smoothstep(-thick, 2.0, behind) * smoothstep(66.0, 12.0, behind) * go;
-	float torn = smoothstep(1.0, -3.0, out_by) * step(0.0, behind) * smoothstep(58.0, 3.0, behind) * go;
+	float top = smoothstep(1.6, 4.2, high);
+	float arms = hump(out_by, 2.2 + 0.085 * behind) * smoothstep(-thick * 0.6, 2.5, -at.y) * smoothstep(66.0, 12.0, behind) * go;
+	float torn = smoothstep(1.0, -3.0, out_by) * smoothstep(-1.0, 3.0, -at.y) * smoothstep(58.0, 3.0, behind) * go;
 	float wave = hump(ring_of(at) + 2.0, 5.0 + 2.0 * landed) * exp(-0.5 * landed) + smoothstep(4.0, -8.0, ring_of(at)) * exp(-0.38 * landed) * 0.85;
 	float near = clamp(max(max(collar, top), max(arms * 0.95, wave * smoothstep(60.0, 42.0, r))), 0.0, 1.0);
 	float foam = smoothstep(1.0 - near, 1.45 - near, 0.2 + 0.8 * bubbles) * smoothstep(0.0, 0.2, near);
 	foam = max(foam, smoothstep(0.95 - 0.62 * torn, 1.30 - 0.62 * torn, 0.65 * run + 0.45 * fine) * smoothstep(0.0, 0.15, torn));
-	vec3 water = mix(vec3(0.010, 0.060, 0.078), vec3(0.045, 0.250, 0.255), clamp(high / 3.6, 0.0, 1.0));
+	vec3 water = mix(vec3(0.010, 0.060, 0.078), vec3(0.030, 0.175, 0.185), clamp(high / 3.6, 0.0, 1.0));
 	ALBEDO = dusked(mix(water, vec3(0.82, 0.88, 0.89), foam));
 	ALPHA = max(0.88 * smoothstep(0.12, 0.9, high), 0.94 * foam) * smoothstep(0.35, 0.8, sight);
 	ROUGHNESS = mix(0.16, 0.85, foam);

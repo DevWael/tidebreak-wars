@@ -6,7 +6,7 @@ One enemy as large as a coast, for one to four people together. A match of its o
 
 **In one line:** the quiet island before your shore stands up and walks to you. At high water it walks. At low water it kneels in the mud, and you can go up on it.
 
-![It stands up for the first time](../design/shots/isle-rises.jpg)
+![It walks: a foot comes down in the sea](../design/shots/isle-rises.jpg)
 
 ## Three acts
 
@@ -87,6 +87,7 @@ The map is Skerry Bay (`src/NewCoast/Own/SkerryBay.cs`), a bay with skerries tha
 - Its parts are units without a drive that the island carries. So every gun, order and picture knows them already.
 - All in whole numbers, and the same on every computer. A save in the middle goes on exactly alike (`IsleTests`).
 - **When its heart opens while it kneels** it stays down for 12 seconds more and shakes for another 12. Who stands on it can use that moment for the heart. Then his units get off by themselves.
+- **No advice cards** in this match.
 - **Friends can give each other** money and units, and who has lost his base stays in the match, as in [survival](survival.md#with-friends).
 - When the heart is out the match goes on for 17 seconds (`IslePlan.FallsFor`), so that everybody sees it fall, and only then it is won.
 
@@ -108,10 +109,12 @@ The second player counts most, because two can do two things at once. **From the
 
 - **The model** is a program: `tools/blender/isle.py` makes `game/assets/scenery/isle.glb` (149,000 triangles in 30 pieces that move by themselves) and the picture of its deck. `game/IsleModel.cs` hangs them together: legs with two joints, ramps, the crane, the ball of the shield, the peak that opens.
 - **`game/isle.gdshader`** paints it: rock in layers, grass, steel with rust, windows, fire in the cracks. Weed grows as high as the sea reaches. A point looks into 11 pictures at most; the first version needed 23.
-- **`game/Battle.Isle.cs`** has the water that runs off it, the steps, the waves, its end and the view that watches it. **64 gulls** live on it and fly up before anything happens (`Battle.Isle.Birds.cs`).
+- **`game/Battle.Isle.cs`** has the water that runs off it, the steps, the waves, its end and the view that watches it. **170 gulls** live on it and fly up before anything happens (`Battle.Isle.Birds.cs`). They are 2 m wide, because larger ones make it small.
+- **The sea at its legs** (`LegWater.cs`, `leg_water.gdshader`): it piles up before each leg and runs off behind it. A foot that comes down makes the largest splash of the game.
+- **Its eyes** are warm lamps behind glass. They are bright only at night, before it gets up and before they burn a line.
 - **The view** goes up over the island when one looks from near, so nobody is inside the rock.
 - **Music:** it stands up and breaks with the piece of the giants, and with an open heart the last piece plays. When it is won the night is over.
-- **The film** of a match has three scenes of its own: it stands up, it breaks, it falls. No camera stands in its rock.
+- **The film** of a match has three scenes of its own: it stands up, it breaks, it falls. No camera stands in its rock. The air is clearer than in other films, because every camera is far away from it.
 
 ![Six pictures from the film of a match that was really played](../design/shots/isle-film.jpg)
 
