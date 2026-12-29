@@ -7,15 +7,32 @@ namespace TidebreakWars.Game;
 // lost in the middle of a call then, and the program ends or prints "Handle is not initialized". src/Holder keeps it from happening: see docs/hunt.md.
 public partial class SelfTest
 {
-    /// <summary>--hard: the clean-up never rests. Short tests of one kind of call find more so.</summary>
+    /// <summary>--hard: the clean-up never rests. Short tests of one kind of call find more so, and the game hardly gets on.</summary>
     private static readonly bool Hard = OS.GetCmdlineUserArgs().Contains("--hard");
+
+    private static readonly Lock Broom = new();
+
+    // The whole game stands still while the clean-up is at work. Two who sweep without a rest took turns, and left three hundredths of a processor to the
+    // game: this part needed four minutes instead of one and a half, or did not end. So the game has as long afterwards as the clean-up took.
+    private static void Sweep()
+    {
+        GC.KeepAlive(new byte[2000]);
+        if (Hard) { GC.Collect(0); Thread.Yield(); return; }
+        lock (Broom)
+        {
+            long from = System.Diagnostics.Stopwatch.GetTimestamp();
+            GC.Collect(0);
+            long until = 2 * System.Diagnostics.Stopwatch.GetTimestamp() - from;
+            while (System.Diagnostics.Stopwatch.GetTimestamp() < until) Thread.SpinWait(20);
+        }
+    }
 
     private async Task CheckCleanUp()
     {
         if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--whole=")) is { } whole) { await PlayWhole(int.Parse(whole[8..])); return; }
         int seconds = int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--seconds="))?[10..] ?? "60"), shown = 0, matches = 0;
         bool ends = false;
-        Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { for (int k = 1; !Volatile.Read(ref ends); k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }))];
+        Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { while (!Volatile.Read(ref ends)) Sweep(); }))];
         RenderingServer.RenderLoopEnabled = false;
         ulong stop = Time.GetTicksMsec() + (ulong)seconds * 1000;
         string map = MatchChoice.Plan.Title;
@@ -106,7 +123,6 @@ public partial class SelfTest
     /// <summary>With --sweep, for any part.</summary>
     private static void SweepAlways()
     {
-        // A short rest now and then: without it they can take all the time of the game.
-        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { for (int k = 1; !Beside.Ends; k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }); // no text
+        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { while (!Beside.Ends) Sweep(); }); // no text
     }
 }
