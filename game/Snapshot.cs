@@ -190,6 +190,9 @@ public sealed partial class Snapshot
     /// <summary>The harbour that the match is about, or null in every other match.</summary>
     public HarbourView? Harbour { get; private set; }
 
+    private readonly List<int> _rigs = []; // only while it reads
+    private static readonly (int X, int Y)[] Around = [.. Enumerable.Range(0, 8).Select(n => ((int)(5000 * Mathf.Sin(n * Mathf.Pi / 4)), (int)(5000 * Mathf.Cos(n * Mathf.Pi / 4))))];
+
     public Snapshot(Match match)
     {
         int sides = match.World.Sides;
@@ -218,6 +221,8 @@ public sealed partial class Snapshot
         LeadChanges = match.LeadChanges;
         Array.Clear(Army);
         float water = world.Map.Clock.Level(Tick) / 1000f;
+        world.ListRigs(_rigs);
+        ForgetBeds(world.Map);
         for (int i = 0; i < Count; i++)
         {
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
@@ -241,7 +246,7 @@ public sealed partial class Snapshot
             // Who breaks through the ice goes down slowly, as long as he lives.
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             // On the floats of a rig it goes up and down with the sea.
-            if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
+            if (Carried[i] = world.IsCarried(i, _rigs)) ground = Math.Max(ground, water + Pontoons.High);
             float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => OnHover(world, i, ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => 0, _ => Math.Max(ground, water - 1.1f) };
             if (Kind[i] is Mover.Land or Mover.Hover or Mover.Ship) height = OnTheWay(world, i, height, water);
             Joined[i] = world.JoinedOf(i);
@@ -473,7 +478,7 @@ public sealed partial class Snapshot
         Works[i] = false;
         // Who watches a factory sees that it is busy, also the enemy's.
         foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
-        return BuildingModels.HeightOf(Floats[i] || Legs[i] ? ground : BedOf(world.Map, type, world.X[i], world.Y[i]).Floor, water, Legs[i], Floats[i]);
+        return BuildingModels.HeightOf(Floats[i] || Legs[i] ? ground : FloorOf(world.Map, type, i, world.X[i], world.Y[i]), water, Legs[i], Floats[i]);
     }
 
     /// <summary>A building as it was when it was last in sight. Only the sea around it goes on, because everybody knows the tide.</summary>
@@ -484,7 +489,7 @@ public sealed partial class Snapshot
         float ground = GroundAt(world.Map, x, y);
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
-        if (!Legs[i] && !Floats[i]) ground = BedOf(world.Map, world.TypeOf(i), x, y).Floor;
+        if (!Legs[i] && !Floats[i]) ground = FloorOf(world.Map, world.TypeOf(i), i, x, y);
         (Unfolded[i], FoldsUp[i]) = (1, false);
         Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);

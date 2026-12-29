@@ -272,7 +272,7 @@ These have texts and no voices yet: the player hears English, and the lines are 
 | big weapons | 超兵器 | 전략 무기 | ابرسلاح |
 | attack-move | 攻撃移動 | 공격 이동 | پیشروی رزمی |
 | wall | 防壁 | 방벽 | دیوار |
-| lay mines | マイン敷設 | 지뢰 매설 | مین‌گذاری |
+| lay mines | 地雷敷設 | 지뢰 매설 | مین‌گذاری |
 | escort, guard | 護衛, 警戒 | 호위, 경계 | اسکورت، نگهبانی |
 | ally | 同盟軍 | 동맹 | متحد |
 | to the player | です/ます, no pronoun | 합니다/하십시오, no pronoun | شما |
@@ -287,6 +287,28 @@ The fonts: Sofia Sans for Russian and Ukrainian, with its narrow letters in titl
 - French: Fine Lame (Blade Dancer), Boutefeu (Stoker), Collet (Snare); "Bleu" is the rank of a new crew.
 - Russian: Зерцало (Mirror Tank), Тихоня (Hush), "Юнит" for unit.
 - Ukrainian: "літопис" for the record is playful; Улан (Skiff Lancer), Навпростець (Beeline).
-- Japanese: マイン for mines, because they lie on land and in water; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
+- Japanese: 地雷 for mines, also those in the water; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
 - Korean: "본진" for the vents at home is speech of players; 물수제비 (Ricochet), 다우 모선 (Lenj).
 - Persian: "کف دریا" for low ground, also in fields; خدنگ (Mule), پارازیت (Static), چراغ خانه (Hearthlight).
+
+## Who has read it
+
+A judge is a fresh helper program that reads all texts of one language as a player of that country, without the English beside it. It gives points (100: a good native game writer, 90: the work of a big studio, 80: good, now and then one feels the translation, 70: understandable, 50: a machine) and names the 30 worst texts. They are repaired, it reads the repaired lines once more, and names some more. **It is no person:** nobody who grew up with one of these eleven languages has read all of it yet.
+
+| Language | As a player of | First points | After the repair | Day |
+| --- | --- | --- | --- | --- |
+| Spanish | Mexico | 84 | 88, and 16 more lines repaired after that | December 29, 2026 |
+| Portuguese | Brazil | 84 | 87, and about 18 more lines repaired after that | December 29, 2026 |
+| Chinese | mainland China | 84 | 87, and 20 more lines repaired after that | December 29, 2026 |
+| Russian | Russia | 83 | 87, and about 29 more lines repaired after that | December 29, 2026 |
+| German | Germany | 88 | 90, and about 30 more lines repaired after that | December 29, 2026 |
+| French | France | 85 | 88, and 19 more lines repaired after that | December 29, 2026 |
+| Turkish | Turkey | 82 | 86, and 25 more lines repaired after that | December 29, 2026 |
+| Ukrainian | Ukraine | 85 | 88, and 20 more lines repaired after that | December 29, 2026 |
+| Japanese | Japan | 82 | 85, and about 20 more lines repaired after that | December 29, 2026 |
+| Korean | South Korea | 82 | 86, and about 24 more lines repaired after that | December 29, 2026 |
+| Persian | Iran | 83 | 87, and 20 more lines repaired after that | December 29, 2026 |
+
+Arabic is not in the table: the owner reads it himself.
+
+**What they found again and again:** the pages of the graphics test ("points of the screen" for pixels; now "resolution" in all languages), "table" for the room of an online match, one thing with two names, and jokes that lost their word (the submarine Clean Shirt is a shirt, so the word beside it is that of a shirt). In Russian the name Courvallon had a swear word in it: it is Кервалон now, in Ukrainian too. What keeps most of them below 90, say the judges: short chopped sentences of the commanders, and rivals who often use the same frame ("my report says", "I shall remember").
