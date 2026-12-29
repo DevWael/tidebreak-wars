@@ -44,7 +44,7 @@
     {"id": "visit", "when": [{"after": "start", "seconds": [150, 120, 100, 90]}], "every": [95, 82, 76, 60], "times": 40, "until": "inside", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [2, 2, 3, 4], "at": "hers", "order": "Attack", "to": "base"}},
       {"send": {"type": "mule", "player": 2, "count": [0, 1, 2, 2], "at": "hers", "order": "Attack", "to": "base"}},
-      {"send": {"type": "mirror-tank", "player": 2, "count": [0, 0, 1, 1], "at": "hers", "order": "Attack", "to": "base"}}]},
+      {"send": {"type": "mirror-tank", "player": 2, "count": [0, 0, 0, 1], "at": "hers", "order": "Attack", "to": "base"}}]},
     {"id": "go", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "wait"}, {"look": "yard", "seconds": 14}, {"say": "awadein", "text": "Those guns see everything. But have you ever seen a gun without a tea break?", "mood": "wiser than he knows"}]},
     {"id": "stands", "when": [{"after": "go", "seconds": 5}, {"near": "simsim", "reach": 40, "least": 4}, {"near": "stand", "least": 4}], "wait": 5, "do": [{"done": "wait"}, {"goal": "in"}, {"order": "simsim", "task": "Serves"}, {"say": "simsim", "text": "Drink. And then I go to the gentlemen with the cannons. They take five sugars.", "mood": "gossips"}]},
     {"id": "nudge", "when": [{"after": "go", "seconds": 60}, {"near": "stand", "least": 4}, {"not": "stands"}, {"not": "inside"}], "do": [{"order": "simsim", "task": "Move", "to": "stand"}]},
@@ -61,7 +61,7 @@
     {"id": "lured", "when": [{"after": "guests", "seconds": 8}, {"near": "away", "least": 5}], "wait": 6, "do": [{"done": "lure"}, {"goal": "clear"}, {"frail": "guests"}, {"order": "simsim", "task": "Move", "to": "away"}, {"say": "iran", "text": "Where are you going? I have not had my sugar!", "mood": "for the first time a little loud"}]},
     {"id": "own-again", "when": [{"after": "lured", "seconds": 15}, {"near": "my-gate", "who": "theirs", "most": 1}], "wait": 3, "do": [{"done": "clear"}, {"goal": "crane"}, {"order": "simsim", "task": "Serves"}, {"say": "awadein", "text": "The crane! But only when the sea is out. I say when.", "mood": "wets one finger and holds it up"}]},
     {"id": "now", "when": [{"after": "own-again", "seconds": 12}, {"tide": "Ebb"}], "do": [{"calm": [260, 250, 240, 240]}, {"say": "awadein", "text": "Now! No. Wait. Now!", "mood": "conducts the sea with one finger"}]},
-    {"id": "wants-back", "when": [{"after": "own-again", "seconds": 15}, {"alive": "theirs", "most": 18}], "every": [70, 58, 50, 44], "times": 40, "until": "bill", "do": [
+    {"id": "wants-back", "when": [{"after": "own-again", "seconds": 15}, {"alive": "theirs", "most": 18}], "every": [70, 60, 58, 46], "times": 40, "until": "bill", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 3, 3], "at": "north-east", "order": "Attack", "to": "light"}},
       {"send": {"type": "mule", "player": 2, "count": [1, 1, 2, 2], "at": "road", "order": "Attack", "to": "light"}},
       {"send": {"type": "mirror-tank", "player": 2, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "light"}}]},
@@ -70,6 +70,6 @@
     {"id": "tab", "when": [{"after": "bill", "seconds": 7}], "do": [{"say": "iran", "text": "Put it on the Commander.", "mood": "already leaving"}]},
     {"id": "won", "when": [{"after": "bill", "seconds": 13}], "do": [{"end": "won"}]},
 
-    {"id": "lost-watch", "when": [{"after": "start", "seconds": [2100, 1980, 1860, 1860]}, {"not": "there"}], "do": [{"end": "lost", "text": "She lifted the lighthouse herself. She has sent you a photograph."}]}
+    {"id": "lost-watch", "when": [{"after": "start", "seconds": [2100, 2040, 2040, 2040]}, {"not": "there"}], "do": [{"end": "lost", "text": "She lifted the lighthouse herself. She has sent you a photograph."}]}
   ]
 }

@@ -106,6 +106,19 @@ public sealed partial class Match
 
     // ---- The island ----
 
+    // It stays where it is, and whoever came from it goes back to it and leaves everybody alone.
+    private void SitDown(Isle isle)
+    {
+        isle.Rests = true;
+        int foot = FootOfIsle();
+        foreach (IsleRaider crew in IsleCrews)
+        {
+            if (World.SlotOf(crew.Id) is not (>= 0 and var i)) continue;
+            World.Give(new Command(isle.Player, OrderKind.SetStance, (int)Stance.HoldFire, -1, [crew.Id]));
+            World.Give(new Command(isle.Player, OrderKind.Move, foot, -1, [World.IdOf(i)]));
+        }
+    }
+
     private int FootOfIsle()
     {
         if (World.Isle is not { } isle || MissionPlan?.Isle == null) return -1;

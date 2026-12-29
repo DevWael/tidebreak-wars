@@ -250,7 +250,8 @@ public sealed partial class Match
         }
         // The tide is too short for the next flats: it goes as far as it gets, and stands there in the water until the next one.
         if (reach < all && !CanKneel(isle.X, isle.Y)) { (isle.GoalX, isle.GoalY) = (isle.X + (int)(dx * reach / all), isle.Y + (int)(dy * reach / all)); return; }
-        isle.Ashore = true;
+        if (Mission != null) (isle.GoalX, isle.GoalY) = (isle.X, isle.Y); // the story needs it on the flats: it only turns round there
+        else isle.Ashore = true;
     }
 
     /// <summary>Flats all around: dry at low water, so that one can get there, and sea at high water, so that it can go on.</summary>
