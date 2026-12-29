@@ -49,6 +49,7 @@ public sealed partial class Builder
                 y = middle / Map.Width + 2 * y;
                 if (!OnMap(x, y) || placed.Exists(p => Far(p, y * Map.Width + x) < 24_000L * 24_000)) continue; // the next one may stand too near to be sure
                 int cell = TurnFor(type, y * Map.Width + x);
+                if (Map.IsBuiltOn(type, cell)) continue;
                 if (done = TryPlace(job.Type, cell)) placed.Add(y * Map.Width + x);
             }
             _spots[key] = at;
