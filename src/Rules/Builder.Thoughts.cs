@@ -19,6 +19,8 @@ internal enum Thought
     Shelters = 32,
     /// <summary>Power comes before everything else: without it all guns are silent.</summary>
     Lights = 64,
+    /// <summary>Raiders go for what is missed most of all that nobody guards, power plants too.</summary>
+    Raids = 128,
     All = -1,
 }
 
@@ -296,4 +298,11 @@ public sealed partial class Builder
 
     /// <summary>Whether a power plant has to be built now, whatever else is going on.</summary>
     private bool NeedsPower => Has(Thought.Lights) && Me.LowPower && Queued(_plant) == 0 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
+
+    // ---- Raids ----
+
+    private bool IsWorthRaid(UnitType type) => IsPreyType(type) || Has(Thought.Raids) && type is { IsBuilding: true, Power: > 0, OnWater: false, Damage: 0 };
+
+    /// <summary>How near a prey counts for raiders: a power plant without which all guns are silent may be further away than an extractor.</summary>
+    private long PreyWay(int from, int prey, int at) => Has(Thought.Raids) ? (Metres(from, at) + 100) * 10_000_000L / Math.Max(1, Misses(prey)) : Far(from, at);
 }

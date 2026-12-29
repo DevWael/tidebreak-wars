@@ -63,15 +63,19 @@ internal static class Clever
                 news.Add(setup, me);
                 var match = new Match(setup);
                 while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second) match.Step();
-                double score = match.Winner < 0 ? 0.5 : match.Winner == me ? 1 : 0;
+                // Who owns three fifths of everything when the time is over has as good as won.
+                long mine = Worth(match, me), all = mine + Enumerable.Range(0, match.World.Sides).Where(s => s != me).Sum(s => Worth(match, s));
+                double score = match.Winner < 0 ? mine * 5 > all * 3 ? 1 : mine * 5 < all * 2 ? 0 : 0.5 : match.Winner == me ? 1 : 0;
                 if (args.Contains("each")) lock (won) Console.WriteLine($"{setup.Seed} new={me} winner={match.Winner} tick={match.World.Tick} {match.World.Fingerprint():x}");
                 lock (won) { won[n / 2] += score / 2; ticks += match.World.Tick; if (match.Winner < 0) open++; if (me == 0) first += (int)(score * 2); }
             });
             double mean = won.Average(), error = Math.Sqrt(won.Sum(w => (w - mean) * (w - mean)) / Math.Max(1, matches - 1) / matches);
-            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}");
+            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} dial={string.Join(',', Builder.Dial)} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}");
             return 0;
         }
     }
+
+    private static long Worth(Match match, int side) => Enumerable.Range(0, match.World.Count).Where(i => match.World.Alive[i] && match.World.Team[i] == side && !match.World.TypeOf(i).IsOfPlace).Sum(i => (long)match.World.TypeOf(i).Cost);
 
     /// <summary>Plays a match and asks of everything that is lost why.</summary>
     private static (List<Loss>, string) Look(Match match, int number, int minutes, bool story)

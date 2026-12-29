@@ -931,8 +931,9 @@ public sealed partial class Builder
     {
         int best = TruckToHunt(from);
         if (best >= 0) return best;
+        long least = long.MaxValue;
         foreach ((int enemy, int at) in Enemies())
-            if ((_world.TypeOf(enemy).OnVent || _world.TypeOf(enemy).Role is Role.GoldRefinery or Role.OilRefinery) && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000) && (best < 0 || Far(from, at) < Far(from, best))) best = at;
+            if (IsWorthRaid(_world.TypeOf(enemy)) && !Guarded(at) && (!_many || _world.Player[enemy] == _rival || Far(from, at) < 500_000L * 500_000) && PreyWay(from, enemy, at) is var way && way < least) (least, best) = (way, at);
         return best;
     }
 
