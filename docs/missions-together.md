@@ -88,6 +88,15 @@ In Hide and Seek and The Last One Home a few places moved by some metres after t
 
 Each of them was also played to its end over a bad network (40 ms, 30 ms uneven, 3 % lost, 2 % twice), and both computers agreed.
 
+## Seen on the screen
+
+All thirteen were looked at in two windows. For Nine Arms, Relieved, Trial Day and The Last One Home that was the first minutes. The other nine were played by pilots on Medium from the first second to the page of the result, and won. What was changed after that:
+
+- **Names and goals in dark colours are lighter.** The dark green of Russia could hardly be read on the panels.
+- **The arrow to the goal is never hidden.** When the goal lay straight behind the clock of the sea there was no arrow at all. It now comes in as far as it has to.
+
+`tools/together.sh FOLDER 1280x720 --mission=nine1two --robots --pace=300 --follow` makes these pictures, with `AT` for the ticks.
+
 ## Not proven
 
 - No two people have played any of it. The pilots do not talk, wait badly for each other, and never have an idea.
