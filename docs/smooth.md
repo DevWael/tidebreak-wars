@@ -73,6 +73,32 @@ What was done:
 
 So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
 
+## Stops in a long match
+
+On the owner's Mac a match with many units stopped again and again. What was found:
+
+- **Every step down of the graphics made all shaders anew.** `Graphics.Apply` set the softness of the shadows each time, and Godot then throws all shaders of the 3D picture away, also for the value that it has already. With two players on Storm Coast that were 45 shaders for *any* setting that changed. Now it is only set for another value, and when the game goes down by itself the softness waits for the next match. `--firsts=settings` with a renderer lists every setting: water, glow, filtering, units and effects make none now. The smoothing of edges still makes 32 of 45, because the picture itself gets another format.
+- **A computer that chose a target for its big weapon held up the rules for 0.8 s.** It weighed thousands of places against everything on the map (`PowerMind.Worth`), and for a wave it looked for the nearest sea from each of them (`Match.CountDeep`). It chooses the same places as before.
+- **What a computer asks many times while it thinks once is worked out once**: `Builder.Once.cs`. It decides the same.
+- With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
+
+### The game notes its own stops
+
+`Stalls.cs` looks at every match, on every computer. A picture of more than 100 ms, or a world that stands for more than 150 ms although it should go on, goes into `stalls.txt` in the folder of the game: when, how long, why, on which map, and with how many units. It keeps the newest 200, and the report of the speed test shows them, counted by their reason. Loading, pauses, scenes and a window in the background do not count. What the words mean:
+
+| Reason | What it was |
+| --- | --- |
+| the game itself, ... | the scripts, and which part of them: see `Spent` |
+| the engine waits while it draws | between the scripts and the finished picture: the graphics card, or a buffer that is not free yet |
+| the engine waits after the drawing | the screen, the system, or a limit of pictures |
+| new shaders | they were made in this picture |
+| the graphics were changed | the game went down by itself, or the player chose something, less than 1.5 s before |
+| memory came back from the disk | the system had moved memory of the game into a swap file. Not known on Windows |
+| clean-up of the memory | the collector of C# |
+| a long tick of the rules, saving | the world stood, the pictures went on |
+
+For development: `--firsts=late --from=10 --minutes=5` looks at a late part of a match, `--stall=0.4` notes shorter stops too, and `--firsts=heap` tells what the memory of C# is full of.
+
 ## Memory
 
 - Only the models of the unions and countries that play are loaded (`Cast.cs`); another one comes when somebody sees it.
