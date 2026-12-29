@@ -310,7 +310,7 @@ public sealed partial class Match
         }
         if (deed.Send is { } group) Send(group, quietly: false);
         DoLight(mission, deed);
-        if (deed.Sits) World.Isle!.Rests = true;
+        if (deed.Sits) SitDown(World.Isle!);
         if (deed.Calm is { } calm) World.HoldSea(calm.At(MissionLevel) * Tide.TicksPerSecond);
         if (deed.Mines != null) World.LayLine((byte)deed.Player, deed.Sea, PlaceOf(deed.Mines), PlaceOf(deed.To!));
         if (deed.Order != null)
