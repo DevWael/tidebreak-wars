@@ -34,7 +34,7 @@ public sealed partial class WarShow(Main main, string how) : Node
         MatchChoice.Load();
         MatchChoice.SetCountry(Option("country") ?? "egypt"); // no text
         Main.Robots = true;
-        var me = new Passport(Who, Who switch { "Nour" => 1UL, "Sami" => 2, "Lena" => 3, _ => 4 }, MatchChoice.Country); // no text, those of CoastSample
+        var me = new Passport(Who, Who switch { "Nour" => 1UL, "Sami" => 2, "Lena" => 3, _ => 4 }, MatchChoice.Country); // no text: those of CoastSample
         string[] parts = how.Split(':');
         Session session;
         if (IsHost)
