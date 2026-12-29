@@ -27,17 +27,21 @@ public sealed partial class Builder
         if (_match.Plans.Count == 0 && _parts.Count == 0 || StaysAlone) return;
         for (int n = _parts.Count - 1; n >= 0; n--) if (!GoesOn(_parts[n])) _parts.RemoveAt(n);
         if (_match.IsInAlarm(_player)) return;      // the own base first
-        WarPlan? best = null;
-        int least = int.MaxValue, open = 0;
+        var open = new List<(WarPlan Plan, int Others)>();
         foreach (WarPlan plan in _match.Plans)
         {
             if (!MayFollow(plan) || Serves(plan.Number) != null) continue;
             int others = 0;
             for (int p = 0; p < _match.Players.Length; p++) if (_match.BuilderOf(p)?.Serves(plan.Number) != null) others++;
-            if (others == 0) open++;
-            if (others < least) (best, least) = (plan, others);
+            open.Add((plan, others));
         }
-        if (best != null) Take(best, Math.Max(1, open));
+        // First what nobody follows yet. One that it cannot follow, or does not dare to, keeps it from no other.
+        int alone = open.Count(o => o.Others == 0);
+        foreach ((WarPlan plan, int others) in open.OrderBy(o => o.Others)) // in the order of the list when equal
+        {
+            if (Take(plan, Math.Max(1, alone))) return;
+            if (others == 0) alone--;
+        }
     }
 
     private bool MayFollow(WarPlan plan) => plan.Kind != PlanKind.Avoid && plan.Player != _player && _match.Setup.Players[plan.Player].Side == _side && IsPerson(plan.Player)
@@ -46,7 +50,8 @@ public sealed partial class Builder
     // ---- What it gives ----
 
     /// <param name="open">So many drawings nobody follows yet: it keeps something for each.</param>
-    private void Take(WarPlan plan, int open)
+    /// <returns>Whether somebody goes.</returns>
+    private bool Take(WarPlan plan, int open)
     {
         int tick = _world.Tick, tip = plan.Middle, from = plan.Cells[0], wait = Math.Max(0, plan.Due - tick);
         int land = NearLand(tip), water = NearestWater(tip);
@@ -73,10 +78,10 @@ public sealed partial class Builder
         free.Sort((a, b) => a.Time != b.Time ? a.Time.CompareTo(b.Time) : a.Unit.CompareTo(b.Unit));
         int all = Strength(_mine.Where(i => _world.Kind[i] != Mover.Fixed && !_world.TypeOf(i).Jet)), lent = _parts.Sum(p => Strength(p.Units.Where(i => _world.Alive[i])));
         int most = (Math.Min(all * OnHelp.Share / 100, all - NeededAtHome() * 5 / 4) - lent) / open, can2 = Math.Min(most, Strength(free.Select(f => f.Unit)));
-        if (can2 < LeastPart) return;
+        if (can2 < LeastPart) return false;
         // A friend has planned it, so it dares more than for itself. But nobody drives into what will surely kill him.
         int danger = Defended(tip);
-        if (can2 * 5 < danger * 2 && Beside(plan) + can2 < danger) return;
+        if (can2 * 5 < danger * 2 && Beside(plan) + can2 < danger) return false;
         var part = new Part { Plan = plan.Number, Began = tick, Goal = land, Water = water, Middle = tip, Reach = plan.Reach, Holds = plan.Kind == PlanKind.Hold };
         int strong = 0;
         // One small ring does not need the whole army.
@@ -93,6 +98,7 @@ public sealed partial class Builder
         if (part.Holds) { part.Left = true; Spread(part, part.Units); }
         else if (wait > 0) WaitAtFoot(part, plan);
         else Leave(part, plan);
+        return true;
     }
 
     /// <summary>The strength of the others of its side who go for the same drawing.</summary>
@@ -240,7 +246,7 @@ public sealed partial class Builder
     {
         if (cell < 0 || _match.Plans.Count == 0) return false;
         foreach (WarPlan plan in _match.Plans)
-            if (plan.Kind == PlanKind.Avoid && plan.Player != _player && _match.Setup.Players[plan.Player].Side == _side && Far(plan.Middle, cell) < (long)CrossReach(plan) * CrossReach(plan) && Far(cell, Base) > Around110) return true;
+            if (plan.Kind == PlanKind.Avoid && plan.Player != _player && _match.Setup.Players[plan.Player].Side == _side && Far(plan.Middle, cell) < (long)CrossReach(plan) * CrossReach(plan) && Far(cell, Base) > Around110) return !_buildings.Exists(b => Far(_world.CellOf(b), cell) < 75_000L * 75_000);
         return false;
     }
 

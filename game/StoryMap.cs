@@ -208,7 +208,7 @@ public sealed partial class StoryMap : Control
             Vector2[] drawn = [.. plan.Points.Select(p => new Vector2(p.X, p.Y))];
             if (plan.Kind != PlanKind.Avoid) drawn = ChalkLine.Smooth(drawn, plan.Kind == PlanKind.Hold);
             float fill = tick < plan.Due ? (float)((tick - plan.From) / Math.Max(1, plan.Due - plan.From)) : 1;
-            ChalkMap.Paint(on, [.. drawn.Select(p => At((int)p.X, (int)p.Y))], plan.Kind, Battle.ChalkOf(plan.Player) with { A = shown }, Mathf.Clamp((float)since / 0.4f, 0, 1), fill, 3.4f * line);
+            ChalkMap.Paint(on, [.. drawn.Select(p => At((int)p.X, (int)p.Y))], plan.Kind, Battle.ChalkOf(plan.Player) with { A = shown }, Mathf.Clamp((float)since / 0.4f, 0, 1), fill, 5 * line);
         }
         foreach (Chart.Push push in _saga.Pushes) Arrow(on, push, tick, At, line);
         foreach (Chart.Loss loss in _saga.Losses)

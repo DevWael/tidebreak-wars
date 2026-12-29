@@ -49,20 +49,23 @@ internal static class EarlyPlan
 /// <param name="map">Its title.</param>
 /// <param name="metres">How large the coast is.</param>
 /// <param name="colour">Of a player, or of a chair at the table.</param>
-internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres, Func<bool> can, Func<int> me, Func<int, Color> colour, Session? session = null) : Control
+/// <param name="company">Who sits there with whom. When it changes everybody shows his own again to those who are on his side now.</param>
+internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres, Func<bool> can, Func<int> me, Func<int, Color> colour, Session? session = null, Func<string>? company = null) : Control
 {
     private readonly List<List<Vector2>> _strokes = [];
     private readonly Dictionary<int, List<List<Vector2>>> _hands = []; // of the friends, while they draw
     private bool _pen, _could;
     private double _clock, _lifted, _told;
     private int _toldPoints;
+    private bool _atTable;
+    private string? _company;
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         FocusMode = FocusModeEnum.None;
-        if (session is { Stage: Together.Stage.Loading }) foreach (EarlyPlan.Drawn one in EarlyPlan.Mine) Tell(one); // at the table he had another number
+        _atTable = session is { Stage: Together.Stage.Table };
     }
 
     /// <summary>For the self-test: where a place of the coast lies on the screen.</summary>
@@ -130,7 +133,14 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
         QueueRedraw();
     }
 
-    public override void _ExitTree() { if (_strokes.Count > 0) Finish(); } // the match begins while he still draws
+    /// <summary>The match begins while he still draws: what is there counts.</summary>
+    public void End()
+    {
+        if (_strokes.Count == 2 && Read() is not { Kind: PlanKind.Avoid }) Lift();
+        if (_strokes.Count > 0) Finish();
+    }
+
+    public override void _ExitTree() => End();
 
     private void Say(HandAct act, IReadOnlyList<Vector2> points, PlanKind kind = PlanKind.Go) => session?.ShowHand(act, kind, [.. points.Select(p => ((int)(p.X * 10), (int)(p.Y * 10)))]);
     private void Tell(EarlyPlan.Drawn one) => Say(HandAct.Lay, one.Points, one.Kind);
@@ -141,6 +151,16 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
         if (map() == "") return; // nobody sits at this table yet, or no more
         bool may = can();
         if (EarlyPlan.For(map()) || may != _could) { (_could, _pen) = (may, false); _strokes.Clear(); QueueRedraw(); }
+        if ((company?.Invoke() ?? "") is var now && now != _company) // no text
+        {
+            _company = now;
+            EarlyPlan.Theirs.Clear();
+            _hands.Clear();
+            for (int n = 0; n < EarlyPlan.Mine.Count; n++) EarlyPlan.Mine[n] = EarlyPlan.Mine[n] with { Who = me() }; // at the table he had the number of his chair
+            Say(HandAct.Clear, []);
+            foreach (EarlyPlan.Drawn one in EarlyPlan.Mine) Tell(one);
+            QueueRedraw();
+        }
         MouseDefaultCursorShape = may ? CursorShape.Cross : CursorShape.Arrow;
         if (_strokes.Count > 0 && !_pen && _clock - _lifted > 0.75) Finish();
         if (_pen && _clock - _told > 0.07 && _strokes[^1].Count > _toldPoints)
@@ -148,7 +168,7 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
             Say(_toldPoints == 0 ? HandAct.Begin : HandAct.More, _strokes[^1].GetRange(_toldPoints, _strokes[^1].Count - _toldPoints));
             (_told, _toldPoints) = (_clock, _strokes[^1].Count);
         }
-        while (session?.NextHand() is { } note) { Hear(note); QueueRedraw(); }
+        while (session?.NextHand(_atTable) is { } note) { Hear(note); QueueRedraw(); }
     }
 
     private void Hear(HandNote note)

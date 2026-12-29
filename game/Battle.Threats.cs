@@ -39,7 +39,8 @@ public partial class Battle
                 foreach (Vector2[] way in done.Result) if (way.Length > 1) _threats.Add(new Sketch { Player = (Match.Players.Length - 1), Kind = PlanKind.Go, Points = way, Born = _time, Seed = ++_sketched, Changed = true, Length = LengthOf(way) });
         }
         if (_threats.Count == 0) return;
-        _threatFill = Now.Wave is { Fights: false } next ? Mathf.Clamp((Now.Tick - _threatSince) / (float)Math.Max(1, Now.Tick - _threatSince + next.Ticks), 0, 1) : 0;
+        _threatFill = Now.Wave is { Fights: false } next ? Mathf.Clamp((Now.Tick - _threatSince) / (float)Math.Max(1, Now.Tick - _threatSince + next.Ticks), 0, 1)
+            : Now.Isle is { } walker && _threats[^1].Points is [var began, .., var goal] ? Mathf.Clamp(1 - walker.Goal.DistanceTo(walker.Place) / Math.Max(1, began.DistanceTo(goal)), 0, 1) : 0; // so far it has come
         for (int n = _threats.Count - 1; n >= 0; n--)
         {
             Sketch s = _threats[n];

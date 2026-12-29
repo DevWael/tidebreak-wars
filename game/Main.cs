@@ -394,6 +394,7 @@ public partial class Main : Node
         _ = Beside.Run(Saves.WarmUp); // when the menu had no time for it
         _loading = false;
         if (_battle != battle) return;
+        screen.EndPlan();
         Close();
         battle.Paused = false;
         if (saved == null && replay == null && whatIf == null && chronicle == null) EarlyPlan.Give(battle);

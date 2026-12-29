@@ -22,13 +22,19 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 - **What is drawn is an order of the match** (`OrderKind.Draw`), so replays, saves and all computers of a match together have it. A match in which nobody draws is the same as before, to the last number.
 - **The line under the hand is no order.** It goes to the friends as small notes, thirty in a second at most (`src/Together/Strokes.cs`), and the referee sends them only to the same side. The other side gets nothing and shows nothing.
 - **It goes away by itself.** An arrow three minutes after its time, or soon after somebody is there. Rings and crosses after eight minutes. Nobody has more than eight; the ninth takes the place of the first.
-- **The own base comes first.** A computer in alarm follows no plan. It keeps something back for each drawing that nobody follows yet, so several drawings share the army. Only drawings of persons count: computers do not draw.
-- **A cross forbids a goal, not a way.** Units may still drive through it. To forbid the way would need other routes for a whole side, and whoever draws a cross means "do not attack there".
+- **The own base comes first.** A computer in alarm follows no plan. It keeps something back for each drawing that nobody follows yet, so several drawings share the army. What it cannot reach, or does not dare to, keeps it from no other drawing. Only drawings of persons count: computers do not draw.
+- **A cross forbids a goal, not a way.** Units may still drive through it. To forbid the way would need other routes for a whole side, and whoever draws a cross means "do not attack there". What comes within 75 m of an own building is fought all the same.
 - **Who comes** stands on the drawing as the small round sign of the ally that [asking for help](teams.md#marks-of-allies) has too: chevrons on the way, a flag when there. No words, no message. The only sound is chalk.
 - **Below everything.** The chalk lies on ground and water and under every unit, building and sign.
-- **Before the match** one draws on the picture of the coast: on the set-up page with computer allies, at the table, and while the world is built. Everybody gives his own drawings as orders when the match begins. On another coast they are gone.
-- **The next wave, and the walking island,** are thin hollow lines in the colour of the enemy, on the way that these units would take. They fill until the wave comes. The game only shows what the card with the next wave says anyway.
+- **Before the match** one draws on the picture of the coast: on the set-up page with computer allies, at the table, and while the world is built. Everybody gives his own drawings as orders when the match begins. On another coast they are gone, and when somebody changes sides at the table everybody shows his own again, only to those who are beside him now.
+- **The next wave, and the walking island,** are thin hollow lines in the colour of the enemy, on the way that these units would take. That of a wave fills until it comes, that of the island as far as it has walked. The game only shows what the card with the next wave says anyway.
 - **The story of the match** shows each drawing at its time, for 1.6 seconds at least, and only those of your side.
+
+- **A line of more than 12 km says nothing,** and of what one player draws in one tick only the last eight count: so nobody can slow the others down with it.
+
+## Measured
+
+On four processors without a graphics card, eight players in two teams of four, five minutes, with a drawing every ten seconds and without: 3.5 ms a tick in the worst half minute both times. When nobody draws a match has the same fingerprint as before (two matches of five minutes, compared with the state before). The longest line under a hand, 900 places across the whole coast, is made anew in less than 6 ms.
 
 ## Where it is
 

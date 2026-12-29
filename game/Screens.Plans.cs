@@ -16,6 +16,8 @@ public partial class Screens
             main.Show(loading);
             loading.Show(0.3f);
             await Save("plan-loading");
+            main.Show(new LoadingScreen(MatchSetup.AgainstIsle(8, NewCoast.SkerryBay.Title, BotLevel.Medium, [null, BotLevel.Hard]).With("egypt", "france", "russia"), plans: true));
+            await Save("plan-loading-isle");
         }
         if (Wants("plan-setup"))
         {

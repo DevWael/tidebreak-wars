@@ -96,7 +96,11 @@ public sealed partial class PlanPen(Hud hud) : HudPart(hud)
     private Vector2? Foot(Battle.Sketch sketch)
     {
         Vector2 at = sketch.Kind == PlanKind.Go ? sketch.Points[^1] : sketch.Points.MaxBy(p => p.Y);
-        return Battle.SignAt(Battle.OnLand(at.X, at.Y)) is { } point && point + new Vector2(0, sketch.Kind == PlanKind.Go ? -34 : 20) is var place && new Rect2(Vector2.Zero, Size).HasPoint(place) && !Hud.IsUnderPanel(new Rect2(place - new Vector2(40, 20), new Vector2(80, 40))) ? place : null;
+        if (Battle.SignAt(Battle.OnLand(at.X, at.Y)) is not { } point) return null;
+        // Beyond the tip, so that it does not cover where the arrow points.
+        var beside = new Vector2(0, 20);
+        if (sketch.Kind == PlanKind.Go && at.MoveToward(sketch.Points[^2], 10) is var back && Battle.SignAt(Battle.OnLand(back.X, back.Y)) is { } before) beside = (point - before).Normalized() * new Vector2(62, 34);
+        return point + beside is var place && new Rect2(Vector2.Zero, Size).HasPoint(place) && !Hud.IsUnderPanel(new Rect2(place - new Vector2(40, 20), new Vector2(80, 40))) ? place : null;
     }
 
     /// <summary>The sign for waiting for the sea, and how long.</summary>
@@ -163,7 +167,7 @@ public sealed partial class Minimap
     private void PaintPlans(Rect2 box, Vector2 scale)
     {
         foreach (Battle.Sketch way in Battle.Threats)
-            if (way.Gone == null) ChalkMap.Paint(this, [.. ChalkLine.Smooth(way.Points, false).Select(p => box.Position + p * scale)], PlanKind.Go, Battle.ChalkOf(way.Player) with { A = Battle.ThreatStrength }, 1, Battle.ThreatFill, 1.8f);
+            if (way.Gone == null) ChalkMap.Paint(this, [.. ChalkLine.Smooth(way.Points, false).Select(p => box.Position + p * scale)], PlanKind.Go, Battle.ChalkOf(way.Player) with { A = 0.9f }, 1, Battle.ThreatFill, 2.2f, 0.35f, 0.75f);
         foreach (Battle.Sketch sketch in Battle.Sketches)
         {
             float strength = Battle.StrengthOf(sketch), grown = Math.Min(1, Battle.GrownOf(sketch));
@@ -177,9 +181,9 @@ public sealed partial class Minimap
 /// <summary>A drawing of the plan on a picture of the map: on the small map of the battle, and before the match on that of the coast.</summary>
 internal static class ChalkMap
 {
-    public static void Paint(CanvasItem on, Vector2[] line, PlanKind? kind, Color colour, float grown, float fill, float wide = 2.6f)
+    public static void Paint(CanvasItem on, Vector2[] line, PlanKind? kind, Color colour, float grown, float fill, float wide = 2.6f, float rim = 0.72f, float hollow = 0.42f)
     {
-        Color chalk = colour.Lerp(Colors.White, 0.22f) with { A = colour.A }, dark = new(Dark, 0.72f * colour.A);
+        Color chalk = colour.Lerp(Colors.White, 0.22f) with { A = colour.A }, dark = new(Dark, rim * colour.A);
         if (kind == PlanKind.Avoid) { Stroke([line[0], line[1]]); Stroke([line[2], line[3]]); return; }
         if (kind == PlanKind.Hold && line.Length > 3) on.DrawColoredPolygon(line[..^1], new Color(chalk, 0.16f * colour.A));
         Vector2[] seen = Part(line, grown);
@@ -190,7 +194,7 @@ internal static class ChalkMap
         if (fill < 1)
         {
             // Hollow, and what is full grows from its foot.
-            on.DrawPolyline(seen, chalk with { A = 0.42f * colour.A }, wide * 0.7f, true);
+            on.DrawPolyline(seen, chalk with { A = hollow * colour.A }, wide * 0.7f, true);
             if (Part(line, fill * grown) is { Length: > 1 } full) on.DrawPolyline(full, chalk, wide + 0.6f, true);
         }
         else on.DrawPolyline(seen, chalk, wide, true);
