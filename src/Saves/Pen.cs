@@ -11,14 +11,17 @@ public sealed class BrokenSaveException(string what) : Exception(what);
 /// <summary>Writes numbers and texts one behind the other, and remembers which objects it has met.</summary>
 public sealed class Pen
 {
-    private byte[] _bytes = new byte[1 << 20];
+    private byte[] _bytes;
     private int _length;
     internal readonly Dictionary<object, int> Met = new(ReferenceEqualityComparer.Instance);
     internal readonly Origin? Origin;
     /// <summary>A list that is written as if it were empty.</summary>
     internal object? Hollow;
 
-    internal Pen(Origin? origin = null) => Origin = origin;
+    internal Pen(Origin? origin = null, byte[]? into = null, int from = 0) => (Origin, _bytes, _length) = (origin, into ?? new byte[1 << 20], from);
+
+    /// <summary>What it writes into. It is another one after it had to grow.</summary>
+    internal byte[] Room() => _bytes;
 
     public ReadOnlySpan<byte> Written => _bytes.AsSpan(0, _length);
 

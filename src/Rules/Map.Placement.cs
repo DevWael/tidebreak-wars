@@ -59,6 +59,13 @@ public sealed partial class Map
         return deep > 0 ? Footing.Deep : floods > 0 ? Footing.Floods : Footing.Dry;
     }
 
+    /// <summary>Whether something stands on a place or too near to it. Then SiteFor never says Fine: whoever tries hundreds of places asks this first, because it costs little.</summary>
+    public bool IsBuiltOn(UnitType building, int cell)
+    {
+        foreach (int near in Under(building, cell, Street)) if (_blocked[near] || _wall[near] != 0) return true;
+        return false;
+    }
+
     /// <summary>Whether the ground and what stands on it allow a building with its middle at a cell. Who may build there is another question: see Match.CheckPlace.</summary>
     /// <param name="rough">Closer together, on gentle slopes and beside ramps. Nobody is shut in either way.</param>
     public Site SiteFor(UnitType building, int cell, bool legs, int tick, bool rough = false)

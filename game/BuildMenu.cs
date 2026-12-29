@@ -35,6 +35,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>Where it ends: the steel under it goes no further.</summary>
     public float Foot { get; private set; }
     public Rect2 PageBox(Tab tab) => _keys.GetValueOrDefault(Pages.First(p => p.Tab == tab).Act);
+    /// <summary>For the self-test: what waits, and for which building that has no place yet.</summary>
+    public IReadOnlyDictionary<int, int> WaitsFor => _waitsFor;
+    private readonly Dictionary<int, int> _waitsFor = [];
     /// <summary>For the self-test: the cards that show a lock now.</summary>
     public IReadOnlySet<int> Locks => _locks;
     private readonly HashSet<int> _locks = [];
@@ -44,6 +47,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         _pictures.Clear();
+        _waitsFor.Clear();
         _locks.Clear();
         _keys.Clear();
         if (Battle.Base is not { } own) return;
@@ -196,6 +200,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
+        // It waits for a building that is ready and has no place yet: that one, small and with the green of what is ready.
+        if (ready == 0 && says == "" && job is { Type: >= 0, State: JobState.Waiting, Share: 0 } && own.Jobs.FirstOrDefault(j => j.State == JobState.Ready && Battle.Match.World.Types[j.Type] is { IsBuilding: true } holds && holds.Tab == type.Tab, new JobView(-1, -1, default, 0, 0)).Type is >= 0 and var before)
+        {
+            var small = new Rect2(line.End - new Vector2(47, 27), 44, 22);
+            Photo(this, Battle.Match.World.Types[before], small, Colors.White);
+            DrawRect(small, Good, false, 1.5f);
+            _waitsFor[index] = before;
+        }
 
         Straight(this);
         // Without a command structure this is what everything waits for.

@@ -142,7 +142,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         Hit = null;
         bool weapon = PaintWeapon(from, free, out taken);
-        if (Battle.Alerts.BaseHit is not { } hit || Battle.OnScreen(hit.Place)) return weapon;
+        if (Battle.Alerts.BaseHit is not { } hit || Battle.OnScreen(hit.OwnPlace)) return weapon;
         if (weapon) { from += taken + 8; free -= taken + 8; }
         PlaceHit(hit, from, free, out float more);
         taken = weapon ? taken + 8 + more : more;
@@ -154,7 +154,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         bool lit = Hud.Alarms.Lights(AlarmKind.Base);
         var picture = new Rect2(from, Main.Position.Y + 5, 86, 86);
-        int type = hit.Types.Count > 0 ? hit.Types.Keys.Last() : -1;
+        int type = hit.OwnType;
         // Without room for the sentence the name is enough: the red and the picture say the rest.
         string says = hit.Text;
         int size = Menu.Letters(says, Kit.Text, free - picture.Size.X - 22, Strong, true);
@@ -185,7 +185,7 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
         Button(picture, _ => LookAtHit(hit), tip);
     }
 
-    private void LookAtHit(Alert hit) => Battle.LookAt(new Vector2(hit.Place.X, hit.Place.Z));
+    private void LookAtHit(Alert hit) => Battle.LookAt(new Vector2(hit.OwnPlace.X, hit.OwnPlace.Z));
 
     /// <summary>In its last minute, and when it is ready, the weapon of an enemy takes the place of the alarm in the clock.</summary>
     private bool PaintWeapon(float from, float free, out float taken)

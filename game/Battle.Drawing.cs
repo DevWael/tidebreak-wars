@@ -428,6 +428,7 @@ public partial class Battle
         _walls.Show(Now, level, delta, _effects, _sounds);
         Spent.To(Spent.Part.Effects);
         _effects.Level = WaterLevel;
+        _effects.Living.Show(Now, Match.World.Types, _effects.View, Camera.GlobalPosition, WaterLevel);
         DrawShots(tick, delta);
         DrawStrikes(tick, level, delta);
         DrawWild(tick, level, delta);
