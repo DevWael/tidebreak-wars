@@ -41,19 +41,19 @@ public sealed partial class WildSign(Hud hud) : HudPart(hud)
         string time = Minutes(left);
         Shown = (one.Kind, lasts, time);
         Rect2 box = Box;
-        Look.Box(this, box);
-        var fire = new Color("ff8a4a");
+        Hang(box);
+        bool lit = !lasts && Hud.Alarms.Lights(AlarmKind.Wild);
+        Color fire = lit ? new Color("ff8a4a") : Ink;
         if (lasts)
         {
-            Look.Part(this, box.Grow(-5), new Color(fire, 0.18f), new Color(fire, 0.7f));
             var bar = new Rect2(box.Position.X + 12, box.End.Y - 15, box.Size.X - 24, 4);
             DrawRect(bar, new Color(0, 0, 0, 0.5f));
             float share = Mathf.Clamp((one.Until - now.Tick) / (float)(one.Until - one.From), 0, 1);
             DrawRect(Language.Rtl ? new Rect2(bar.End.X - bar.Size.X * share, bar.Position.Y, bar.Size.X * share, 4) : new Rect2(bar.Position, new Vector2(bar.Size.X * share, 4)), fire);
         }
-        else if (Clock % 1 < 0.5) Look.Part(this, box.Grow(-5), new Color(Danger, 0.16f), Danger); // it is a danger from the first moment
+        else if (lit) Look.Part(this, box.Grow(-6), new Color(Danger, 0.08f + 0.14f * Hud.Alarms.Beat), Danger); // it is a danger from the first moment
         Icon(this, IconOf(one.Kind), new Vector2(box.GetCenter().X, box.Position.Y + 27), 38, fire);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lasts ? Ink : Gold, HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lit ? Gold : Ink, HorizontalAlignment.Center, Title);
         Button(box, _ => Battle.LookAt(PlaceOf(one)), new Tip(NameOf(one.Kind), ""));
     }
 
