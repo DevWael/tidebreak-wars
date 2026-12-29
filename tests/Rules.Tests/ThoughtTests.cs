@@ -50,4 +50,41 @@ public class ThoughtTests
         Assert.Contains(Enumerable.Range(0, world.Count), i => world.Type[i] == foe && world.Views[0].HasMet(i));
         return builder.WorthNow(world.Types[world.Types.Find("lightkeeper")]) * 100 / builder.WorthNow(world.Types[world.Types.Find("halberd")]);
     }
+
+    /// <summary>A few tanks before the enemy's door meet many. Whoever takes the hurt ones home takes these home too, and Russia never turns round.</summary>
+    [Theory]
+    [InlineData("germany", true, true)]
+    [InlineData("germany", false, false)]
+    [InlineData("russia", true, false)]
+    public void A_losing_group_turns_round_when_its_commander_is_a_careful_one(string country, bool thinks, bool turns)
+    {
+        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With(country, country == "russia" ? "germany" : "russia") with { Map = Map.PracticeBases, MapKnown = true });
+        World world = match.World;
+        Builder builder = match.BuilderOf(0)!;
+        Set(builder, "_thoughts", thinks ? Thought.All : Thought.None);
+        int there = world.Map.Home(1, Mover.Land), tank = world.Types.Find("halberd");
+        List<int> few = Put(world, tank, 0, there, 3), many = Put(world, tank, 1, there, 14);
+        for (int t = 0; t < Tide.TicksPerSecond / 2; t++) match.Step();
+        Array roles = (Array)typeof(Builder).GetField("_role", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(builder)!;
+        for (int t = 0; t < 6 * Tide.TicksPerSecond && builder.Turned == 0; t++)
+        {
+            foreach (int i in few) if (world.Alive[i] && builder.Turned == 0) roles.SetValue(Enum.Parse(roles.GetType().GetElementType()!, "Attacker"), i);
+            match.Step();
+        }
+        Assert.Equal(turns, builder.Turned > 0);
+    }
+
+    private static void Set(Builder builder, string field, object value) => typeof(Builder).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(builder, value);
+
+    private static List<int> Put(World world, int type, byte player, int near, int count)
+    {
+        var put = new List<int>();
+        for (int n = 0; put.Count < count && n < 40_000; n++)
+        {
+            int at = near + (n % 40 - 20) * 3 + (n / 40 % 2 == 0 ? 1 : -1) * (n / 80 + 1) * 3 * world.Map.Width;
+            if (at >= 0 && world.Map.Has(at) && world.CanPlace(type, at)) put.Add(world.Add(type, player, at));
+        }
+        Assert.Equal(count, put.Count);
+        return put;
+    }
 }
