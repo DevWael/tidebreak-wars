@@ -280,6 +280,7 @@ def work():
             if what == "QOA":
                 note = Path(f"{f}.import"); note.write_text(note.read_text().replace("compress/mode=0", "compress/mode=2"))
             elif what.startswith("Vorbis"): f.unlink(); Path(f"{f}.import").unlink(missing_ok=True)
+    known |= {f.stem: heard(read(f)) for f in SOUNDS.glob("*.wav") if is_qoa(f)} # also of one that somebody has replaced
     write_heard(known)
     print(f"short sounds: {count}. Now let Godot import them: $GODOT --headless --path game --import")
 
