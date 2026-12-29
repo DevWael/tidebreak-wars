@@ -10,7 +10,7 @@ internal sealed partial class Referee
     {
         /// <summary>He has played tonight. A change of the coast or of the rules does not take his READY away.</summary>
         public bool Stays;
-        public (Pipe? Pipe, Evening? Evening) Evening;      // the last one that he was told, and the way that it took
+        public (Pipe? Pipe, Evening? Evening, Tourney? Tourney) Evening;      // the last one that he was told, and the way that it took
     }
 
     /// <summary>What was played tonight, or null when nobody counts.</summary>
@@ -29,9 +29,12 @@ internal sealed partial class Referee
 
     private void TellEvening(Member member)
     {
-        if (Evening == null || member.Pipe == null || member.Evening == (member.Pipe, Evening)) return;
-        member.Pipe.Send(Post.Put(Evening));
-        member.Evening = (member.Pipe, Evening);
+        // Whoever comes into the middle of a match has never seen the table, and has to know that it is a match of a tournament. All others have it from there.
+        Tourney? running = Setup != null && Tourney is { Champion: < 0 } ? Tourney : null;
+        if (Evening == null || member.Pipe == null || member.Evening == (member.Pipe, Evening, running)) return;
+        Parcel parcel = Post.Put(Evening).Yes(running != null);
+        member.Pipe.Send(running != null ? parcel.Put(running) : parcel);
+        member.Evening = (member.Pipe, Evening, running);
     }
 
     private bool StaysReady(int chair) => _members.Find(m => m.Chair == chair) is { Stays: true } && Table.Chairs[chair].Ready;

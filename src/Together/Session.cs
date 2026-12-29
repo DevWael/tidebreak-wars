@@ -562,7 +562,7 @@ public sealed partial class Session : IDisposable
         _referee.Over = _over;
         _referee.WarNow = War;
         if (Evening != null) _referee.Count(Evening, null);
-        _referee.SetTourney(_tourney ?? Table?.Tourney);
+        _referee.SetTourney(_tourney ?? _runs ?? Table?.Tourney);
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;
@@ -598,7 +598,7 @@ public sealed partial class Session : IDisposable
         _news.Clear();
         (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over, _holds, _resume) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false, false, -1);
         _gone.Clear();
-        (_counted, Watches, Asking, _army, _tourney) = (false, false, null, -1, null);
+        (_counted, Watches, Asking, _army, _tourney, _runs) = (false, false, null, -1, null, null);
     }
 
     /// <summary>One more match with the same people: all go back to the table. Everybody can ask for it, as soon as the match is over for the host.</summary>
