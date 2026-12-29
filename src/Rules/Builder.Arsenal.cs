@@ -71,7 +71,7 @@ public sealed partial class Builder
         Consider();
         Sort[] has = another ? [.. _buildings.Where(IsDefence).Select(i => SortOf(_world.TypeOf(i)))] : [];
         bool ships = ManyShips;
-        int best = -1, luck = _level switch { BotLevel.Easy => 100, BotLevel.Medium => 40, BotLevel.Hard => 20, _ => 10 }, spare = Me.PowerMade - Me.PowerUsed;
+        int best = -1, luck = _level switch { BotLevel.Easy => 100, BotLevel.Medium => 40, BotLevel.Hard => 20, _ => 10 }, spare = HasManyHands ? Math.Min(Me.PowerMade - Me.PowerUsed, PowerToCome - PowerSpare / 2) : Me.PowerMade - Me.PowerUsed;
         long most = 0;
         foreach (int type in _arsenal)
         {
