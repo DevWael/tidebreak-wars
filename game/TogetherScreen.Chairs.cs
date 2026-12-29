@@ -21,7 +21,10 @@ public sealed partial class TogetherScreen
         foreach (Node old in _rows!.GetChildren()) { _rows.RemoveChild(old); old.QueueFree(); }
         Chair[] chairs = _shown!.Chairs;
         AddKinds();
-        Menu.Heading(_rows, T("Who plays"), 28);
+        HBoxContainer top = Menu.Row(_rows, 12);
+        Menu.Heading(top, T("Who plays"), 28).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // The cups stand in the rows. Which match gave them is behind this key.
+        if (_session!.Evening is { IsEmpty: false }) Menu.Key(top, T("Last matches"), OpenCups, 0, 38, size: 18, icon: "best", option: true).Name = "Cups"; // no text
         if (IsHost) AddQuiet(chairs);
         VBoxContainer list = Menu.Column(_rows, IsCrowded ? 3 : _tight ? 5 : 7);
         int[] shown = ChairsShown(chairs);
@@ -131,7 +134,7 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>Seven or eight at a table with a score, and the largest letters: lower rows, or the keys below go off the screen.</summary>
-    private bool IsCrowded => _tight && _strip != null && ChairsShown(_shown!.Chairs).Count() > 6;
+    private bool IsCrowded => _tight && _session!.Evening is { IsEmpty: false } && ChairsShown(_shown!.Chairs).Count() > 6;
 
     private void AddChair(VBoxContainer into, int at, Chair chair)
     {

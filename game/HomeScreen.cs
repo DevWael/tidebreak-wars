@@ -40,9 +40,7 @@ public sealed partial class HomeScreen : Control
         Menu.Heading(words, T("W A R S"), 40, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
         bool isNew = Newcomer.IsNew && !_more;
-        // Who has played before has found his language: then the globe is enough.
-        Button tongue = LanguageWindow.Key(top, this, () => Changed?.Invoke());
-        if (!isNew) (tongue.TooltipText, tongue.Text) = (tongue.Text, "");
+        LanguageWindow.Key(top, this, () => Changed?.Invoke());
         if (!isNew) Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());
