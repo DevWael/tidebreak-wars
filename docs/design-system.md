@@ -45,17 +45,21 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same twelve pictures and know no earlier score.
 
-| Measure | Weight | Start | Round 1 |
-| --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | 76, 74 |
-| One look for one thing | 16 | 64, 66 | 72, 70 |
-| Calm | 14 | 58, 58 | 68, 64 |
-| Understood without help | 14 | 62, 64 | 70, 66 |
-| Alignment and rhythm | 10 | 66, 68 | 74, 72 |
-| Readable | 10 | 64, 66 | 72, 70 |
-| Beauty and character | 10 | 76, 76 | 77, 78 |
-| States | 4 | 70, 70 | 74, 72 |
-| Right to left, largest letters | 6 | 74, 72 | 80, 80 |
-| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** |
+| Measure | Weight | Start | Round 1 | Round 2 |
+| --- | --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 |
+| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 |
+| Calm | 14 | 58, 58 | 68, 64 | 72, 68 |
+| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 |
+| Readable | 10 | 64, 66 | 72, 70 | 75, 74 |
+| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 |
+| States | 4 | 70, 70 | 74, 72 | 79, 76 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** |
 
 **Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
+
+**Round 2** changed: one plate for each row, with its arrows only under the mouse; the player as the first row; shields and shapes for the teams and no numbers; ten flags with names; a locked START that says why; in the battle small signs for powers that wait, letters of the shortcuts only under the mouse, one fixed place for price, count and time, locked cards with their own name; one switch for all.
+
+Named by both judges, for round 3: the powers column and the queue of the busy battle; the bar of a card behind its name; what a shield means (rows in two groups with a heading instead); gold on the corners of all panels; the pattern and ticks on the panels of the battle; panels of unequal length on one page; the small signs for wall, repair and sell; the pencil at the end.
