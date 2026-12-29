@@ -15,7 +15,7 @@ public class IsleTests
     private static void Until(Match match, Func<bool> done, int seconds)
     {
         for (int t = 0; t < seconds * Second && !done() && match.Winner < 0; t++) match.Step();
-        Assert.True(done(), $"not within {seconds} s; it {match.Isle!.State} at {match.Isle.X / 1000}, {match.Isle.Y / 1000}");
+        Assert.True(done(), $"not within {seconds} s; winner {match.Winner}, act {match.Isle!.Act}, {match.Isle.Gone} gone, it {match.Isle!.State} since {(match.World.Tick - match.Isle.Since) / Second} s at {match.Isle.X / 1000}, {match.Isle.Y / 1000}");
     }
     private static int[] Parts(Match match) => [.. match.Isle!.Parts.Select(match.World.SlotOf)];
 
@@ -165,5 +165,35 @@ public class IsleTests
         Match one = Begin(who: BotLevel.Hard, people: 3, seed: 9), two = Begin(who: BotLevel.Hard, people: 3, seed: 9);
         for (int t = 0; t < 600 * Second; t++) { one.Step(); two.Step(); }
         Assert.Equal(one.Fingerprint(), two.Fingerprint());
+    }
+
+    /// <summary>Who went up on it and opened its heart shall not be punished for it: he has a moment for the heart, and then his units get off by themselves.</summary>
+    [Fact]
+    public void Who_stands_on_it_when_its_heart_opens_gets_off_in_time()
+    {
+        Match match = Begin(BotLevel.Easy);
+        Until(match, () => match.Isle!.State == IsleState.Sits, 700);
+        Isle isle = match.Isle!;
+        int tank = match.World.Types.Find("halberd");
+        int[] up = [.. new[] { 45_000, -45_000, 0 }.Select(side => { (int x, int y) = isle.Place(side, 30_000); return match.World.IdOf(match.World.Add(tank, 0, match.World.Map.CellAt(x, y))); })];
+        match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, up)); // or three tanks win the match in this moment
+        for (int n = 0; n < IslePlan.Opens; n++) match.LosePart(n);
+        int opened = match.World.Tick;
+        Until(match, () => isle.State == IsleState.Walks, 90);
+        Assert.InRange((match.World.Tick - opened) / Second, 30, 50);
+        Assert.All(up, id => Assert.True(match.World.SlotOf(id) >= 0));
+    }
+
+    [Fact]
+    public void A_friend_can_give_money_and_units()
+    {
+        Match match = new(MatchSetup.AgainstIsle(3, SkerryBay.Title, BotLevel.Easy, null, null));
+        for (int t = 0; t < 40; t++) match.Step();
+        int his = match.Players[1].Money, unit = Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.Player[i] == 0 && match.CanBeGiven(i));
+        match.Give(new Command(0, OrderKind.GiveMoney, 500, -1, [], Type: 1));
+        match.Give(new Command(0, OrderKind.GiveUnits, -1, -1, [match.World.IdOf(unit)], Type: 1));
+        for (int t = 0; t < 3; t++) match.Step();
+        Assert.InRange(match.Players[1].Money, his + 500, his + 600);
+        Assert.Equal(1, match.World.Player[unit]);
     }
 }

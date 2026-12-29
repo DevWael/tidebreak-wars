@@ -45,6 +45,8 @@ public static partial class MatchChoice
     public const SeaSpeed UsualSea = SeaSpeed.Slow;
     public static SeaSpeed Sea { get => Isle ? SeaSpeed.Normal : _sea; private set => _sea = value; } // the island lives by a tide of its own
     private static SeaSpeed _sea = UsualSea;
+    /// <summary>What he has chosen for the matches in which it can be chosen.</summary>
+    public static SeaSpeed OwnSea => _sea;
     /// <summary>What each speed is called, and what to expect of it.</summary>
     public static readonly (SeaSpeed Speed, string Name, string About)[] Seas =
     [

@@ -233,7 +233,7 @@ public sealed partial class Match
         if (amount <= 0) return;
         Players[order.Player].Money -= amount;
         Players[order.Type].Money += amount;
-        Survival!.Gave[order.Player] += amount;
+        if (Survival != null) Survival.Gave[order.Player] += amount;
         Tell(EventKind.Gift, order.Player, order.Type, amount);
     }
 
@@ -262,7 +262,7 @@ public sealed partial class Match
             else World.Join(i, (byte)order.Type);
         }
         if (count == 0) return;
-        Survival!.Gave[order.Player] += worth;
+        if (Survival != null) Survival.Gave[order.Player] += worth;
         Tell(EventKind.Gift, order.Player, order.Type, 0, count);
     }
 

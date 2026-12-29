@@ -250,9 +250,9 @@ public partial class Battle
     /// <summary>When its heart is out, the view goes to where all of it can be seen, low over the sea. Whoever moves the view himself keeps it.</summary>
     private bool WatchesIsleFall(float delta)
     {
-        if (Now.Isle is not { FellAt: > 0 } isle || _isle == null || _finale != null || !Settings.Has(Habit.Scenes) || Watching && Replay != null || !_follows && !OS.GetCmdlineUserArgs().Contains("--scene")) { _isleWatch = 0; return false; }
+        if (Now.Isle is not { FellAt: > 0 } isle || _isle == null || _finale != null || !Settings.Has(Habit.Scenes) || Watching && Replay != null || !_follows && !OS.GetCmdlineUserArgs().Contains("--scene")) { if (_isleWatch > 0 && _finale == null) LeaveIsleFall(); _isleWatch = 0; return false; }
         if (Pad.View != Vector2.Zero || Keys.Holds(Act.ScrollLeft) || Keys.Holds(Act.ScrollRight) || Keys.Holds(Act.ScrollUp) || Keys.Holds(Act.ScrollDown)) _isleLeft = true;
-        if (_isleLeft) return false;
+        if (_isleLeft) { if (_isleWatch > 0) LeaveIsleFall(); _isleWatch = 0; return false; }
         if (_isleWatch == 0) { _isleEye = Camera.GlobalTransform; Dress(false); HudHidden = true; Selected.Clear(); }
         _isleWatch = Math.Min(1, _isleWatch + delta / 2.6f);
         float since = (Now.Tick - isle.FellAt) / (float)Tide.TicksPerSecond + (float)(_sinceTick * 1), part = Mathf.SmoothStep(0, 1, _isleWatch);
@@ -268,6 +268,9 @@ public partial class Battle
         return true;
     }
     private Transform3D _isleEye;
+
+    /// <summary>He goes on playing meanwhile, so everything is on the screen again.</summary>
+    private void LeaveIsleFall() { HudHidden = false; Dress(true); }
 
     // ---- What happens to it ----
 

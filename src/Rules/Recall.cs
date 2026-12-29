@@ -85,5 +85,5 @@ public sealed record Recall(int About, int Air = 0, int Sea = 0, int Rush = 0, i
     }
 
     /// <summary>Whether this kind of match has a memory at all: one person against computers with bases. Not together with others, not in missions, sharp battles, survival, the challenge of the day and the conquest.</summary>
-    public static bool IsFor(MatchSetup setup) => setup is { Mode: MatchMode.Bases, Survival: false, Mission: null, Day: 0, War: 0 } && setup.Players.Count(p => p.Computer == null) == 1;
+    public static bool IsFor(MatchSetup setup) => setup is { Mode: MatchMode.Bases, Survival: false, Isle: false, Mission: null, Day: 0, War: 0 } && setup.Players.Count(p => p.Computer == null) == 1;
 }

@@ -273,7 +273,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
         // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
         Choice("Sea", overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), overBattle ? T("For the next match.") : T("How fast the sea comes and goes."), // no text
-            [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.Sea, n => MatchChoice.SetSea((SeaSpeed)n));
+            [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.OwnSea, n => MatchChoice.SetSea((SeaSpeed)n));
         Choice("AtOnce", T("Build queue"), T("How many a building makes at once."),
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", T("Stance of new units"), T("Guard: fight near. Aggressive: chase. Hold ground: never move."),
