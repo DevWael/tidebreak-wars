@@ -61,10 +61,10 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         if (_all.Length == 0) AddNothing(panel); else AddList(panel);
         _about = Menu.Panel(both, _tight ? 10 : 14, _tight ? 600 : 700, false, 26, _tight ? 18 : 26);
         _about.GetParent<Control>().Visible = _all.Length > 0;
-        HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
+        HBoxContainer foot = steel.Keys;
         _foot = RecordScreen.Cut(Menu.Words(foot, _said, Kit.Small, Kit.Warning));
-        _watch = _all.Length == 0 ? null : Menu.Key(foot, T("Watch"), WatchChosen, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
+        _watch = _all.Length == 0 ? null : steel.Begin(T("Watch"), WatchChosen);
         ShowChosen();
     }
 

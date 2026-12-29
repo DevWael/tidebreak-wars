@@ -167,7 +167,7 @@ public partial class SelfTest
         await Hit("Start");
         await Click(Paper().Where(1250, 1000), MouseButton.Left);
         Check("one start alone is no match yet", Paper().Drawing.Starts == null);
-        await Click(Paper().Where(600, 1200), MouseButton.Left);
+        await Click(Paper().Where(520, 1200), MouseButton.Left); // away from what the game has laid
         await Click(Paper().Where(1220, 600), MouseButton.Left);
         Check("more starts are put down by clicks, and count around the middle as in the match", Paper().Drawing is { Count: 3, Starts: [{ Y: < 80 }, { X: > 150 }, { X: < 80 }] }, string.Join(" ", Paper().Drawing.Starts ?? []));
         await Hit("Places4");

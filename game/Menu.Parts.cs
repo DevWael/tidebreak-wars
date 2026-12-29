@@ -30,7 +30,7 @@ public static partial class Menu
         }
     }
 
-    /// <summary>One rule: a picture that shows what is chosen, its name, and a switch or a stepper. What is not as usual has a golden edge and a golden value.</summary>
+    /// <summary>One rule: a picture that shows what is chosen, its name, and a switch or a stepper. What is not as usual has a dot before its name.</summary>
     /// <param name="values">What can be chosen. Two empty ones are off and on.</param>
     /// <param name="locked">Why it cannot be chosen now, or nothing.</param>
     public static void Rule(Container into, string id, string name, string[] values, int now, int usual, Func<int, Texture2D?> picture, Action<int> choose, string locked = "")
@@ -38,13 +38,15 @@ public static partial class Menu
         PanelContainer card = Field(into, 0, 0);
         card.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         card.Name = id;
-        var style = (StyleBoxFlat)card.GetThemeStylebox("panel");
         HBoxContainer row = Row(card, 16);
         row.CustomMinimumSize = new Vector2(0, Tight ? 72 : 84);
         TextureRect view = Picture(row, null, Tight ? 116 : 136, 0, cut: true);
         view.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        bool open = locked == "", flips = values.All(v => v == "");
-        Label called = Words(row, name, Kit.Text, open ? Kit.Rest : Kit.Quiet, Look.Strong);
+        bool open = locked == "", changed = false, flips = values.All(v => v == "");
+        HBoxContainer names = Row(row, 6);
+        names.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        names.AddChild(new ChangedDot(() => changed));
+        Label called = Words(names, name, Kit.Text, open ? Kit.Rest : Kit.Quiet, Look.Strong);
         (called.SizeFlagsHorizontal, called.AutowrapMode, called.CustomMinimumSize) = (Control.SizeFlags.ExpandFill, TextServer.AutowrapMode.WordSmart, new Vector2(120, 0));
         StepValue? value = null;
         CheckButton? turn = null;
@@ -66,17 +68,14 @@ public static partial class Menu
 
         void Show()
         {
-            bool changed = open && now != usual;
+            changed = open && now != usual;
             view.Texture = picture(now);
             // What is off is still to be seen, only without its colours.
             view.Material = !open || changed && now == values.Length - 1 && id == "RuleWeapons" || flips && now == 0 && id != "RuleMap" ? Grey : null; // no text
             view.Modulate = open ? Colors.White : new Color(1, 1, 1, 0.45f);
-            style.BorderColor = changed ? Kit.Changed : new Color(0.55f, 0.75f, 0.84f, 0.16f);
-            style.SetBorderWidthAll(changed ? 2 : 1);
             if (value == null) return;
             (value.Text, value.Steps) = (Shown(values[now]), (now, values.Length));
             value.AddThemeFontSizeOverride("font_size", Letters(values[now], Kit.Text, value.CustomMinimumSize.X, Look.Strong, true));
-            value.AddThemeColorOverride("font_color", changed ? Kit.Changed : Kit.Rest);
         }
     }
 
@@ -132,6 +131,15 @@ public static partial class Menu
     public static HBoxContainer Foot(VBoxContainer body) => body.GetParent().GetNode<HBoxContainer>("Foot"); // no text
 }
 
+/// <summary>Stands before the name of a setting or a rule, and shows a dot while it is not as usual. Its room is always kept, so that no name moves.</summary>
+public sealed partial class ChangedDot(Func<bool> changed) : Control
+{
+    private bool _shows;
+    public override void _Ready() { (MouseFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, new Vector2(12, 12)); }
+    public override void _Process(double delta) { if (_shows != changed()) { _shows = !_shows; QueueRedraw(); } }
+    public override void _Draw() { if (_shows) DrawCircle(Size / 2, 4.5f, Kit.Rest, true, -1, true); }
+}
+
 /// <summary>The value of a stepper. Dots below it say how many there are, and which one this is.</summary>
 public sealed partial class StepValue : Label
 {
@@ -140,10 +148,11 @@ public sealed partial class StepValue : Label
 
     public override void _Draw()
     {
+        float apart = Math.Min(12, Size.X / Math.Max(1, Steps.Count));
         for (int n = 0; n < Steps.Count; n++)
         {
             int place = Game.Language.Rtl ? Steps.Count - 1 - n : n;
-            DrawCircle(new Vector2(Size.X / 2 + (place - (Steps.Count - 1) / 2f) * 12, Size.Y - 3), n == Steps.Now ? 3.2f : 2.2f, n == Steps.Now ? Kit.Chosen : new Color(Kit.Quiet, 0.45f), true, -1, true);
+            DrawCircle(new Vector2(Size.X / 2 + (place - (Steps.Count - 1) / 2f) * apart, Size.Y - 3), n == Steps.Now ? 3.2f : 2.2f, n == Steps.Now ? Kit.Chosen : new Color(Kit.Quiet, 0.45f), true, -1, true);
         }
     }
 }

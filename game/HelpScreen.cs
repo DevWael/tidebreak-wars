@@ -19,8 +19,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         Menu.Tabs(body, [T("The war"), T("Controller"), T("All keys")], !keys ? 0 : Pad.InUse ? 1 : 2, Show, 208);
         _page = Menu.Panel(body, Menu.Tight ? 8 : 12, sides: 26, above: Menu.Tight ? 14 : 20);
         _page.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
-        HBoxContainer foot = Menu.Row(body);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
+        SlabFoot.Under(body, () => Closed?.Invoke());
         Show(!keys ? 0 : Pad.InUse ? 1 : 2);
     }
 
@@ -196,11 +195,11 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     {
         // What a beginner needs stands first and alone.
         PanelContainer field = Menu.Field(_page, 18, Menu.Tight ? 8 : 14);
-        VBoxContainer first = Menu.Column(field, Menu.Tight ? 4 : 8);
+        VBoxContainer first = Menu.Column(field, Menu.Tight ? 4 : 4);
         HBoxContainer head = Menu.Row(first, 14);
         Menu.Heading(head, T("Enough for your first match"), Kit.Title).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         HBoxContainer basics = Menu.Row(first, 24);
-        VBoxContainer[] part = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(basics, Menu.Tight ? 2 : 6, true))];
+        VBoxContainer[] part = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(basics, Menu.Tight ? 2 : 4, true))];
         for (int n = 0; n < First.Length; n++)
         {
             (string keys, Act? act, string text) = First[n];

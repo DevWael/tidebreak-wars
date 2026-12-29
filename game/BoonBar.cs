@@ -11,7 +11,9 @@ namespace TidebreakWars.Game;
 public sealed partial class BoonBar(Hud hud) : HudPart(hud)
 {
     private const float Side = 84, High = 82, Gap = 6, Low = 32;
-    /// <summary>Whether there are powers in this match: the steel has an ear for them then.</summary>
+    /// <summary>The key with the star.</summary>
+    public const float KeyWide = 60;
+    /// <summary>Whether there are powers in this match: the pages of the build menu leave room for the key then.</summary>
     public bool Shows => Battle.Now.Boons != null && !Battle.Watching && Battle.Base != null;
 
     /// <summary>The pictures as they are drawn now, for the self-test: what can be used, and what can be chosen.</summary>
@@ -33,11 +35,11 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         (BoonKind Kind, BoonLack Lack, int Wait) Of(BoonKind kind) => own.Own.First(o => o.Kind == kind);
         BoonKind[] shown = open ? order : [];
         float HighOf(BoonKind kind) => own.Offers.Contains(kind) || Of(kind).Lack == BoonLack.None ? High + Gap : Low + 2;
-        var ear = new Rect2(beside.Position.X - SteelConsole.Ear, beside.Position.Y, SteelConsole.Ear, beside.Size.Y);
-        Area(ear);
-        PaintStar(own, new Rect2(ear.Position + new Vector2(8, 5), ear.Size - new Vector2(14, 10)), open, buys);
+        // A seventh key beside the pages of the build menu, a little apart from them.
+        var key = new Rect2(beside.End.X - 8 - KeyWide, beside.End.Y + 4, KeyWide, 48);
+        PaintStar(own, key, open, buys);
         if (shown.Length == 0) return;
-        var box = new Rect2(beside.Position.X - Side - 14, ear.End.Y + 6, Side + 8, shown.Sum(HighOf) + 8);
+        var box = new Rect2(beside.Position.X - Side - 14, key.Position.Y, Side + 8, shown.Sum(HighOf) + 8);
         Box(this, box);
         Area(box);
         float y = box.Position.Y + 5;
@@ -71,14 +73,16 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
     {
         Star = box;
         bool lit = buys || own.Own.Any(o => o.Lack == BoonLack.None);
-        if (lit || open || Hovers(box)) KeyBox(this, box, Hovers(box), lit || open);
-        Icon(this, "best", box.Position + new Vector2(17, buys ? 14 : 22), 22, Ink);
+        Slab.Line(this, new Vector2(box.Position.X - 3, box.Position.Y + 6), new Vector2(box.Position.X - 3, box.End.Y - 6));
+        Part(this, box, lit || open ? Kit.Lit : new Color(0.62f, 0.80f, 0.90f, Hovers(box) ? 0.18f : 0), lit || open ? Kit.Chosen : null, 1.5f);
+        Color ink = lit || open ? Ink : Quiet;
+        Icon(this, "best", new Vector2(box.GetCenter().X, box.Position.Y + 15), 21, ink);
         string points = $"{own.Points}";
-        Plain(this, new Vector2(box.End.X - 9, box.Position.Y + (buys ? 21 : 31)), points, Shrunk(points, buys ? Kit.Text : Kit.Title, box.Size.X - 40, Title), Ink, HorizontalAlignment.Right, Title);
-        if (buys) Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 6), T("CHOOSE"), Menu.Letters(T("CHOOSE"), Kit.Small, Side - 10, Title, true), Ink, HorizontalAlignment.Center, Title);
-        else if (own.NextAt > 0 && !ShowsKeys) Bar(this, new Rect2(box.Position.X + 6, box.End.Y - 6, box.Size.X - 12, 3), Math.Clamp(own.Earned / (float)own.NextAt, 0, 1), Sea);
-        if (ShowsKeys && !buys) KeyName(this, Act.Powers, box, new Vector2(box.Position.X + 6, box.End.Y - 1), box.Size.X - 10, KeyInk(box), HorizontalAlignment.Left, Kit.Mark);
-        string about = own.NextAt > own.Earned ? T($"You earn them in battle. Next choice at {own.NextAt}.") : T("You earn them in battle.");
+        // The letters of the shortcut need the whole width, so they take the place of the points while they are asked for.
+        if (ShowsKeys) KeyName(this, Act.Powers, box, new Vector2(box.GetCenter().X, box.End.Y - 7), box.Size.X - 4, KeyInk(box), HorizontalAlignment.Center, Kit.Mark);
+        else Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 7), points, Menu.Letters(points, Kit.Small, box.Size.X - 6, Title, true), ink, HorizontalAlignment.Center, Title);
+        // What there is to do stands before how one earns them.
+        string about = (buys ? T("CHOOSE") + ". " : "") + (own.NextAt > own.Earned ? T($"You earn them in battle. Next choice at {own.NextAt}.") : T("You earn them in battle."));
         Button(box, _ => Battle.OpenPowers(), new Tip(T("Points"), about, Act.Powers));
     }
 

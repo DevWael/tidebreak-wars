@@ -49,13 +49,38 @@ public sealed class Alarms(Hud hud)
         _ => AlarmKind.Attack,
     };
 
+    /// <summary>The weapons that stand at the end of the clock: the own one first, then who is ready first. The one that calls is not among them: it stands in the clock itself.</summary>
+    public IReadOnlyList<(PowerState Power, int Type)> Weapons => _weapons;
+    private readonly List<(PowerState Power, int Type)> _weapons = [];
+    /// <summary>The weapon that calls first of all, or nothing.</summary>
+    public (PowerState Power, int Type)? Weapon { get; private set; }
+    /// <summary>How many of them have room beside the clock. The last one says how many more there are.</summary>
+    public int Columns { get; private set; }
+
+    private void SortWeapons(Snapshot now)
+    {
+        _weapons.Clear();
+        Weapon = null;
+        foreach (PowerState power in now.Powers)
+            foreach (int type in power.Types)
+                if (_calls.Count > 0 && _calls[0].Kind is AlarmKind.Weapon or AlarmKind.WeaponReady && _calls[0].Of == WeaponOf(power.Player, type)) Weapon = (power, type);
+                else _weapons.Add((power, type));
+        if (_weapons.Count == 0) { Columns = 0; return; }
+        bool Own(PowerState power) => power.Player == Battle.Player && hud.Battle.Replay == null;
+        _weapons.Sort((a, b) => Own(a.Power) != Own(b.Power) ? Own(a.Power) ? -1 : 1 : a.Power.Left.CompareTo(b.Power.Left));
+        World world = hud.Battle.Match.World;
+        int signs = (world.Day.Choice != DayChoice.Day ? 1 : 0) + (world.Sky.Known(now.Tick).Kind != WeatherKind.Clear ? 1 : 0) + (hud.Battle.Upheaval != null ? 1 : 0);
+        float room = hud.MapFrame.Position.X - (hud.Battle.HasHelpers ? 62 : 0) - hud.Part<TideClock>().Main.End.X - signs * 108;
+        Columns = Math.Min(_weapons.Count, Math.Clamp((int)(room / TideClock.Column), 1, 3));
+    }
+
     public void Refresh(Snapshot now)
     {
         if (hud.Clock < _next && hud.Clock >= _next - 1) return;
         _next = hud.Clock + 0.1;
         _calls.Clear();
         Battle battle = hud.Battle;
-        if (now.Winner >= 0) return;
+        if (now.Winner >= 0) { SortWeapons(now); return; }
         foreach (StrikeState strike in now.Strikes) if (strike.Done == 0) { Call(AlarmKind.Strike); break; }
         foreach (PowerState power in now.Powers)
             if (power.Team != Sides.Own && !power.Held && power.Left < Soon)
@@ -77,6 +102,7 @@ public sealed class Alarms(Hud hud)
             }
         }
         _calls.Sort((a, b) => a.Kind != b.Kind ? a.Kind.CompareTo(b.Kind) : a.Of.CompareTo(b.Of));
+        SortWeapons(now);
 
         void Call(AlarmKind kind, int of = 0) { if (!_calls.Contains(new Alarm(kind, of))) _calls.Add(new Alarm(kind, of)); }
     }
@@ -88,11 +114,11 @@ public sealed class Alarms(Hud hud)
     public float Beat => 0.5f + 0.5f * Mathf.Sin((float)hud.Clock * 6);
 }
 
-/// <summary>The steel under the small map, money, power and the build menu: one piece along the right edge, which ends below the last picture. The key of the powers stands on its ear.</summary>
+/// <summary>The steel under the small map, money, power and the build menu: one piece along the right edge, which ends below the last picture.</summary>
 public sealed partial class SteelConsole(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.1;
-    public const float Wide = 344, Ear = 100;
+    public const float Wide = 344;
 
     protected override void Paint(Snapshot now)
     {
@@ -100,13 +126,7 @@ public sealed partial class SteelConsole(Hud hud) : HudPart(hud)
         if (Battle.Base == null || Battle.Replay != null) { Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]); return; }
         Rect2 money = Hud.Part<ResourcePanel>().Frame;
         foot = Math.Max(Hud.Part<BuildMenu>().Foot, money.End.Y + 80); // the menu is painted later than the first steel
-        if (Hud.Part<BoonBar>().Shows)
-        {
-            const float turn = 12;
-            float top = money.Position.Y, low = money.End.Y;
-            Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut), new(left, low + turn), new(left - turn, low), new(left - Ear + turn, low), new(left - Ear, low - turn), new(left - Ear, top + turn), new(left - Ear + turn, top), new(left - turn, top), new(left, top - turn)]);
-        }
-        else Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]);
+        Slab.Paint(this, [new(left, -8), new(right, -8), new(right, foot), new(left + cut, foot), new(left, foot - cut)]);
         foreach (float y in (ReadOnlySpan<float>)[money.Position.Y, money.End.Y]) Slab.Line(this, new Vector2(left + 8, y), new Vector2(Size.X - 8, y));
     }
 }
