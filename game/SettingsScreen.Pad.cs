@@ -16,28 +16,29 @@ public partial class SettingsScreen
         Open(Tab.Controls);
     }
 
-    private void AddPad()
+    private void AddPad(VBoxContainer[] columns)
     {
-        Head(T("Controller"));
         for (int i = 0; i < Pad.Paces.Length; i++)
         {
             int which = i;
             Slider(Row(Pad.Paces[i].Name, "", "pad"), 0.5, 2, 0.25, Pad.Pace(which), value => { Pad.SetPace(which, (float)value); return $"{Pad.Pace(which) * 100:F0}%"; }, $"{Pad.Pace(which) * 100:F0}%", 1);
         }
+        _rows = columns[1];
         AddSwitch(Row(T("Swap the sticks"), "", "pad"), Pad.SwapSticks, Pad.SetSwapSticks).Name = "SwapSticks";
         Choice("Vibration", T("Vibration"), "", [.. Pad.Shakings.Select(s => s.Name)], () => (int)Pad.Shaking, n => { Pad.SetShaking(Pad.Shakings[n].Shaking); PadHand.Feel(); }, "pad"); // no text
         ShowPicture("pad"); // no text
     }
 
-    private void AddPadKeys()
+    private void AddPadKeys(VBoxContainer[] columns)
     {
         _padKeys.Clear();
-        Head(T("Buttons"));
-        foreach (PadKey key in Enum.GetValues<PadKey>())
+        PadKey[] all = Enum.GetValues<PadKey>();
+        foreach (PadKey key in all)
         {
+            if ((int)key == all.Length / 2) _rows = columns[1];
             HBoxContainer row = Line(Pad.NameOf(key), out PanelContainer back);
             back.MouseEntered += () => { if (!PadHand.Asks) ShowPicture("pad" + key); }; // no text
-            Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), KeyWide + 30, RowHigh - 2, size: 19, option: true);
+            Button button = _padKeys[key] = Menu.Key(row, "", () => AskPad(key), KeyWide + 30, Kit.Low, size: Kit.Small, option: true);
             button.Name = $"Pad{key}";
         }
         ShowPadKeys();
@@ -49,7 +50,7 @@ public partial class SettingsScreen
         ShowPadKeys();
         Button button = _padKeys[key];
         button.Text = T("Press a button");
-        button.AddThemeFontSizeOverride("font_size", Menu.Letters(button.Text, 18, KeyWide + 12, Look.Strong));
+        button.AddThemeFontSizeOverride("font_size", Menu.Letters(button.Text, Kit.Small, KeyWide + 12, Look.Strong));
         button.SetPressedNoSignal(true);
         PadHand.Ask(pressed => { Pad.Set(key, pressed); if (IsInstanceValid(this)) { ShowPadKeys(); ShowPicture("pad" + key); } });
     }
@@ -60,7 +61,7 @@ public partial class SettingsScreen
         foreach ((PadKey key, Button button) in _padKeys)
         {
             button.Text = Pad.Sign(key);
-            button.AddThemeFontSizeOverride("font_size", 19);
+            button.AddThemeFontSizeOverride("font_size", Kit.Small);
             button.SetPressedNoSignal(false);
         }
     }
