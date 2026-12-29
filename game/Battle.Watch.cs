@@ -58,5 +58,5 @@ public partial class Battle
     internal bool Won => LooksOn && !Together!.Watches && Together.Player >= 0 ? Match.Setup.Players[Together.Player].Side == Now.Winner : LooksOn || Now.Winner == Side;
 
     /// <summary>The word at the end for who only watches: the name of who has won. Null for all others.</summary>
-    internal string? Verdict => Together is { Watches: true } && Now.Winner >= 0 ? T($"{Sides.FullName(Now.Winner)} wins").Caps() : null;
+    internal string? Verdict => Together is { Watches: true } && Now.Winner >= 0 ? T($"{Sides.FullName(Now.Winner)} wins", "victory").Caps() : null;
 }
