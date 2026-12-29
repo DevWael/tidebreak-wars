@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 ///   --together=host:PORT --teams=2v2 --people=2 [--map=...] [--shots=FOLDER --at=TICK,TICK,...] [--pace=400] [--name=Lina] [--robots]
 ///   --waves=Medium instead of --teams: survival together. --plan: everybody takes the sides that come for him, and the guest is ready
 ///   --mission=nine4two --level=Hard instead of --teams: a mission for two
-///   --follow: each picture shows the goal of this person, and at the end come the last words and the result
+///   --follow: each picture shows the goal of this person, and at the end comes the page of the result
 ///   --looks=990/820/110,...: where each picture is taken, x and y in m, and how far it sees
 ///   --together=join:127.0.0.1:PORT [...]
 /// The persons are the first players of the two sides in turn. With --robots computers lead their armies on every machine, so that something happens.
@@ -32,12 +32,14 @@ public sealed partial class TogetherShow(Main main, string how) : Node
         Main.Robots = OS.GetCmdlineUserArgs().Contains("--robots");
         _ticks = [.. (Option("at") ?? "200").Split(',').Select(int.Parse)];
         string[] parts = how.Split(':');
+        // A picture takes long to draw. Whoever is cut off comes back as a person, and then nobody leads his army.
+        Together.Settings? patient = Main.Robots ? new Together.Settings(Hiccup: 600_000, Patience: 600_000, HostGone: 900_000) : null;
         Passport me = Passport.New(Option("name") ?? (parts[0] == "host" ? "Host" : "Guest")); // no text
         if (parts[0] == "host")
         {
             if (Option("mission") is { } mission)
             {
-                _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new StorySide(mission, Enum.Parse<BotLevel>(Option("level") ?? "Medium", true)).Table(), version: Main.Version); // no text
+                _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new StorySide(mission, Enum.Parse<BotLevel>(Option("level") ?? "Medium", true)).Table(), settings: patient, version: Main.Version); // no text
                 Watch();
                 return;
             }
@@ -50,9 +52,9 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             WaveSide? wavesOf = Option("waves") is { } wanted ? new WaveSide(Enum.Parse<BotLevel>(wanted, true)) : null;
             int room = wavesOf != null ? Table.MostDefenders : MapFile.PlacesOf(setup.Map) is var starts && starts == 2 ? 4 : starts;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, room - chairs.Length).Select(n => new Chair(ChairKind.Closed, n))];
-            _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [], Survival = wavesOf != null }, chairs, wavesOf), version: Main.Version);
+            _session = Session.Host(new UdpCarrier(int.Parse(parts[1])), me, new Table(setup with { Players = [], Survival = wavesOf != null }, chairs, wavesOf), settings: patient, version: Main.Version);
         }
-        else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, version: Main.Version);
+        else _session = Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Parse(parts[1]), int.Parse(parts[2])), me, settings: patient, version: Main.Version);
         Watch();
     }
 
@@ -80,18 +82,15 @@ public sealed partial class TogetherShow(Main main, string how) : Node
     }
 
     private bool _ends;
-    // The last words and the page of the result.
+    // The page of the result.
     private async Task ShowEnd()
     {
         if (_ends) return;
         _ends = true;
         RenderingServer.RenderLoopEnabled = true;
-        foreach ((string name, float wait) in ((string, float)[])[("end", 0.2f), ("result", 14)]) // no text
-        {
-            await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
-            for (int n = 0; n < 5; n++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (Option("shots") is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder}/{how.Split(':')[0]}-{name}.png"); // no text
-        }
+        await ToSignal(GetTree().CreateTimer(0.2f), SceneTreeTimer.SignalName.Timeout);
+        for (int n = 0; n < 5; n++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        if (Option("shots") is { } folder) GetViewport().GetTexture().GetImage().SavePng($"{folder}/{how.Split(':')[0]}-end.png"); // no text
         GD.Print($"TOGETHER END {how.Split(':')[0]} won by {main.BattleTogether?.Match.Winner}"); // no text
         Beside.Quit(GetTree());
     }

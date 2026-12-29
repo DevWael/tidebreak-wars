@@ -37,33 +37,7 @@ public sealed partial class TogetherScreen
         return false;
     }
 
-    // ---- The keys of the host ----
-
-    /// <summary>The key for it beside the other kinds of a match. A second press makes it a match of bases again.</summary>
-    private void AddRaceKey(HBoxContainer row)
-    {
-        bool on = _shown!.Race != null;
-        Button key = Menu.Key(row, T("Sharp battle"), () => { TakeMap(() => MatchChoice.SetBases(true)); if (!on) TakeSharp(_lastSharp ?? Campaign.NextSharp.Id); }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: "clock", option: true);
-        (key.Name, key.SizeFlagsHorizontal) = ("KindSharp", SizeFlags.ExpandFill); // no text
-        key.SetPressedNoSignal(on);
-    }
-
     private void TakeSharp(string battle) { _lastSharp = battle; _session?.SetRace(battle); }
-
-    // The other keys do not know of it: none of them is chosen now, and each of them ends it.
-    private void MarkKinds()
-    {
-        foreach (Button key in _rows!.FindChildren("*", "Button", true, false).OfType<Button>()) // no text
-        {
-            string name = key.Name;
-            bool usual = name.StartsWith("Usual"); // no text
-            if (!usual && !name.StartsWith("Kind")) continue; // no text
-            if (name != "KindSharp") key.SetPressedNoSignal(false); // no text
-            if (name is "UsualApart" or "UsualSide" or "UsualHalves") key.Pressed += () => TakeMap(() => { }); // no text
-            key.Disabled |= RaceGoes;
-        }
-        if (_rows.FindChild("AddComputer", true, false) is Button computer) computer.Visible = false; // no text; it would only look on
-    }
 
     // ---- Who plays ----
 
@@ -77,13 +51,13 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>In place of colour, start place and team: his stars, his time, and the cup of who was the first.</summary>
-    private void AddRacer(HBoxContainer row, int at, Chair chair, float high)
+    private void AddRacer(HBoxContainer row, int at, Chair chair)
     {
         // Before the first race there is nothing to tell.
-        if (chair.Kind == ChairKind.Person && RaceHere != null) row.AddChild(new RacerMark(RaceHere.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, high) });
+        if (chair.Kind == ChairKind.Person && RaceHere != null) row.AddChild(new RacerMark(RaceHere.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, 0) });
         if (!IsHost) return;
-        if (at == 0) { row.AddChild(new Control { CustomMinimumSize = new Vector2(42, high) }); return; }
-        Menu.Key(row, "", () => { if (chair.Kind == ChairKind.Person) AskToSendAway(at, chair.Name); else _session!.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }, 42, high, icon: "lost").Name = $"Close{at}"; // no text
+        if (at == 0) { Blank(row, Cross); return; }
+        AwayKey(row, $"Close{at}", () => { if (chair.Kind == ChairKind.Person) AskToSendAway(at, chair.Name); else _session!.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }); // no text
     }
 
     private sealed partial class RacerMark(Racer? racer, bool won) : Control
@@ -93,7 +67,7 @@ public sealed partial class TogetherScreen
             Look.Turn(this);
             float y = Size.Y / 2;
             for (int n = 0; n < 3; n++) SharpStars.Star(this, new Vector2(20 + n * 31, y), 27, racer != null && n < racer.Stars);
-            if (racer is { Stars: > 0 }) Look.Plain(this, new Vector2(116, y + 10), RaceList.Left(racer.Seconds * 1000), 28, Menu.Ink, font: Look.Title);
+            if (racer is { Stars: > 0 }) Look.Plain(this, new Vector2(116, y + 10), RaceList.Left(racer.Seconds * 1000), Kit.Title, Kit.Rest, font: Look.Title);
             if (won) Cups.Draw(this, new Vector2(Size.X - 30, y), 34, Menu.Gold);
             else if (racer is { State: not RacerState.Sits }) Look.Icon(this, racer.State == RacerState.Loads ? "wait" : "play", new Vector2(Size.X - 30, y), 22, Menu.Gold); // no text
             Look.Straight(this);
@@ -115,8 +89,8 @@ public sealed partial class TogetherScreen
             float line = Size.Y * 0.35f;
             SharpStars.Star(this, new Vector2(25, line), 30, (Campaign.StarsOf(battle) >> star & 1) != 0);
             Look.Icon(this, sign, new Vector2(62, line), 30, Menu.Ink);
-            if (number != "") Look.Plain(this, new Vector2(86, line + 12), number, 34, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(12, Size.Y - 13), text, Menu.Letters(text, 20, Size.X - 22, Look.Strong, true), Menu.Ink, font: Look.Strong);
+            if (number != "") Look.Plain(this, new Vector2(86, line + 12), number, Kit.Page, Kit.Rest, font: Look.Title);
+            Look.Plain(this, new Vector2(12, Size.Y - 13), text, Menu.Letters(text, Kit.Small, Size.X - 22, Look.Strong, true), Kit.Rest, font: Look.Strong);
             Look.Straight(this);
         }
     }
@@ -138,17 +112,13 @@ public sealed partial class TogetherScreen
         if (plan == null) return;
         foreach (Control part in _coast) part.Visible = false;
         if (FindChild("Rules", true, false) is Button rules) rules.Visible = false; // no text
-        foreach (Button next in _next) next.Visible = false;
-        if (IsHost) MarkKinds();
         Ahead.Want(plan.Map, plan.Sea);
         string told = $"{plan.Id} {RaceGoes}"; // no text
         if (_sharpTold != told) { _sharpTold = told; FillSharp(plan); }
 
-        _go!.Text = RaceGoes ? T("JOIN") : IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
-        _go.Disabled = RaceGoes ? _session.RaceLeft <= 0 : IsHost && _shown!.Missing != null;
-        Menu.Dress(_go, RaceGoes || IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
-        if (RaceGoes) _why!.Text = "";
-        else if (_shown!.Missing == "enemy") _why!.Text = T("Nobody else is here"); // no text
+        bool waits = !RaceGoes && IsHost && _shown!.Missing != null;
+        DressGo(RaceGoes ? T("JOIN") : IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person"), RaceGoes || IsHost || !Mine.Ready,
+            waits || RaceGoes && _session.RaceLeft <= 0, RaceGoes ? "" : _shown!.Missing == "enemy" ? T("Nobody else is here") : Reason); // no text
     }
 
     /// <returns>Whether the large key has done something for the race.</returns>
@@ -180,7 +150,7 @@ public sealed partial class TogetherScreen
         for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78), SizeFlagsHorizontal = SizeFlags.ExpandFill });
         if (!IsHost || RaceGoes) return;
         var keys = new GridContainer { Columns = 6 };
-        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) keys.AddThemeConstantOverride(gap, 6); // no text
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) keys.AddThemeConstantOverride(gap, 8); // no text
         _sharp.AddChild(keys);
         foreach (MissionPlan battle in MissionPlan.Sharp)
         {

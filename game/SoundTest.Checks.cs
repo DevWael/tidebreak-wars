@@ -131,6 +131,16 @@ public partial class SoundTest
 
         // Files may be missing. Then the next best is heard, or nothing, and the game goes on.
         Check("there is a file for every sound", SoundTable.Rows.All(r => sounds.Has(r.Name)));
+        // What is packed cannot be read, so a list says how long it is heard: tools/sounds/smaller.py.
+        string[] unknown = [.. Sounds.ShortOnes.Where(f => !Mixer.Knows(Ahead.Load<AudioStream>(f)))];
+        Check("of every short sound it is known how long it is heard", unknown.Length == 0, unknown.Length == 0 ? $"{Sounds.ShortOnes.Count()}" : string.Join(", ", unknown));
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--before=")) is { } plain)
+        {
+            // The plain files from before, read as the game always did it.
+            string[] files = [.. System.IO.Directory.GetFiles(plain[9..], "*.wav").Order()];
+            string[] other = [.. files.Where(f => Math.Abs(Mixer.HeardFor(AudioStreamWav.LoadFromFile(f)) - Mixer.HeardFor(Sounds.Load(f.GetFile().GetBaseName()))) > 0.00001).Select(f => f.GetFile())];
+            Check("each short sound is heard as long as the plain file from before", files.Length > 0 && other.Length == 0, other.Length == 0 ? $"{files.Length} files" : string.Join(", ", other));
+        }
         Sounds.Hide(f => f.StartsWith("rocket") || f.StartsWith("flame") || f.StartsWith("launch_") || f == "surf");
         var poor = new Sounds();
         AddChild(poor);

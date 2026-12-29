@@ -23,6 +23,7 @@ uniform float high_water = 3.0; // where the last high water left its line of we
 uniform float preview;   // 1 while the player looks at the tide preview
 uniform float warning;   // 0 to 1, breathes before the flats flood
 uniform bool full = true; // the Water setting: light on the seabed
+uniform bool dived;       // a camera is under water: see DiveView.cs
 varying vec3 place;
 
 void vertex() { place = VERTEX; }
@@ -73,9 +74,11 @@ vec3 grains(Soil s, int kind, float close) {
 	}
 
 void fragment() {
+	bool wet_lens = dived && place.y < level; // what lies over the sea keeps its clouds: nobody may see it earlier for that
+
 	vec2 at = (place.xz - world.xy) / world.zw;
 	vec4 form = texture(form_map, at);
-	if (level - form.x > 3.3) {
+	if (level - form.x > 3.3 && !wet_lens) {
 		// The sea lies over it and lets nothing through. Half of what the camera sees at high water is this, so nothing is worked out for it.
 		ALBEDO = vec3(0.004, 0.026, 0.055);
 		ROUGHNESS = 1.0;
@@ -83,8 +86,8 @@ void fragment() {
 	} else {
 	// Nobody has been here yet: it lies under clouds, and nothing else of it is worked out.
 	vec2 fog = fog_at(place.xz);
-	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
-	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;
+	vec4 sheet = (fog.x < 0.97 || mist_colour.a > 0.0) && !wet_lens ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
+	float covered = fog.x < 0.97 && !wet_lens ? cloud_cover(fog.x, sheet.a) : 0.0;
 	if (covered >= 1.0) {
 		ALBEDO = vec3(0.0);
 		EMISSION = sheet.rgb;
@@ -96,7 +99,7 @@ void fragment() {
 	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
 	// Under more than 1.9 m of water the sea lets 4 parts of 100 through: its colour is enough there, the grains cost up to 18 looks.
-	bool hidden = level - height > 1.9;
+	bool hidden = level - height > 1.9 && !wet_lens;
 #ifdef WITHOUT_MATERIALS // for the speed test: see SpeedTest.cs
 	hidden = true;
 #endif
@@ -114,6 +117,7 @@ void fragment() {
 	// How fine the pictures must be. The camera looks down, so a point covers nearly as much ground one way as the other, and
 	// one look at the fitting size is enough: filtering at an angle would need two and more.
 	float lod = 0.5 * log2(length(dFdx(place)) * length(dFdy(place))) + log2(LAYER_SIZE);
+	if (wet_lens) lod = log2(min(length(dFdx(place)), length(dFdy(place))) * 1.6) + log2(LAYER_SIZE); // down there one looks along the ground, not onto it
 
 	// The three materials with the largest shares: no place needs more, and most have one. Three variables instead of a
 	// list of eight, because a list has to stay in memory, and then the graphics card works at far fewer points at once.
@@ -216,10 +220,19 @@ void fragment() {
 	}
 
 	float below = level - height;
-	if (full && below > 0.0 && below < 3.0) {
+	if (full && !wet_lens && below > 0.0 && below < 3.0) {
 		// Light dances on the ground under shallow water.
 		float glint = min(texture(foam_map, place.xz / 13.0 + TIME * vec2(0.013, 0.009)).r, texture(foam_map, place.zx / 11.0 - TIME * vec2(0.011, 0.014)).r);
 		colour += colour * 2.2 * glint * smoothstep(0.0, 0.3, below) * smoothstep(3.0, 0.4, below);
+	}
+
+	if (wet_lens && below > 0.0) {
+		// Seen from under water the floor has its own colours again: DiveView.cs takes the light away. The water has laid sand in ribs, a hand high, that fork and end.
+		float wander = textureLod(paper_map, place.xz / 61.0, 0.0).r + 0.5 * uneven, at_rib = (place.x * 0.48 + place.z * 0.88 + 5.0 * wander) * 9.5;
+		float rib = smoothstep(26.0, 7.0, -VERTEX.z) * smoothstep(0.90, 0.985, up.y) * smoothstep(0.1, 0.6, open_sand) * smoothstep(0.30, 0.55, 0.5 + 0.5 * sin(patches * 1.7));
+		float crest = sin(at_rib + 0.55 * sin(at_rib));
+		colour *= mix(1.0, 2.6, smoothstep(0.0, 0.8, below)) * (1.0 + rib * (0.22 * crest - 0.08 * smoothstep(-0.4, -1.0, crest)) * smoothstep(0.05, 0.4, abs(fract(at_rib / 97.0) - 0.5)));
+		rough = 0.9;
 	}
 
 	// Ground a tank can use now, but not at Flood.

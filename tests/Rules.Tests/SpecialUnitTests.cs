@@ -116,7 +116,15 @@ public class SpecialUnitTests
         int cell = Flat(world), tank = world.Add(Type("halberd"), 0, cell);
         if (rig) world.Add(Type("crossing-rig"), 0, cell + 5);
         match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldGround, -1, [world.IdOf(tank)]));
-        while (Tide.Phase(world.Tick) != TidePhase.Flood) match.Step();
+        var rigs = new List<int>();
+        while (Tide.Phase(world.Tick) != TidePhase.Flood)
+        {
+            match.Step();
+            // Whoever asks about everybody at once gets the same answers.
+            world.ListRigs(rigs);
+            for (int i = 0; i < world.Count; i++) Assert.Equal(world.IsCarried(i), world.IsCarried(i, rigs));
+        }
+        Assert.Equal(rig, world.IsCarried(tank));
         Run(match, 20);
         Assert.Equal(!rig, world.IsCaught(tank) || !world.Alive[tank]);
         if (rig) Assert.Equal(Types[Type("halberd")].Health * 100, world.Health[tank]);

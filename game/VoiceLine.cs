@@ -12,7 +12,7 @@ public sealed partial class VoiceLine(Hud hud) : HudPart(hud)
         (string text, bool announcer, double until) = voices.Written;
         float left = (float)(until - voices.Clock);
         if (left <= 0 || text == "") return;
-        const int size = 19;
+        const int size = Kit.Small;
         Rect2 units = Hud.Part<SelectionPanel>().Card;
         float wide = Wide(text, size, Strong) + 34, strength = Math.Min(1, left / 0.5f);
         var box = new Rect2(Size.X / 2 - wide / 2, units.Position.Y - GroupBar.High - 50, wide, 34);

@@ -152,7 +152,7 @@ public partial class SelfTest
         await Until(() => Has("Again"), 900);
         await Frames(60);
         Shoot("missions-lost");
-        Check("without a base it is lost, says why, and can be tried again", battle.Match.Winner == 1 && battle.WhyLost == "Your base is lost." && !Has("Onward") && FindButton(main, "Try again") != null && Fits() && Inside());
+        Check("without a base it is lost, says why, and can be tried again", battle.Match.Winner == 1 && battle.WhyLost == "Your base is lost." && !Has("Onward") && FindButton(main, "Play again") != null && Fits() && Inside());
         await Hit("Again");
         Battle again = await Begun(battle);
         Check("it begins from the start", again.Now.Tick < 200 && again.Mission?.Id == "nine2");

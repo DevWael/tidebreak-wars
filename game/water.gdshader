@@ -5,6 +5,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled;
 #include "res://trails.gdshaderinc"
 #include "res://shock.gdshaderinc"
 #include "res://sea.gdshaderinc"
+#include "res://lens.gdshaderinc"
 
 // The sea. Colour tells the depth: clear where a tank can wade, green where ships can sail, dark blue in the basins. The sheet lies a
 // little above the level of the rules, so that tongues of water can run up the beach: what is no water there is left out.
@@ -41,6 +42,7 @@ void fragment() {
 	float low = level - shape.r, depth = low + tongue.x; // low: as the rules see it
 	if (low < 0.35 && full) depth += 0.09 * textureLod(low_map, at, 0.0).r * smoothstep(0.35, 0.05, low); // the sea fills its channels first
 	if (depth < 0.0) discard;
+	if (lens_level > -900.0 && lens_deep(CAMERA_POSITION_WORLD, normalize(place - CAMERA_POSITION_WORLD), -INV_VIEW_MATRIX[2].xyz, flow) > 0.0) discard; // that part of the lens is under water
 	vec2 fog = fog_at(place.xz);
 	vec4 sheet = fog.x < 0.97 || mist_colour.a > 0.0 ? clouds(on_sheet(place, CAMERA_POSITION_WORLD)) : vec4(0.0);
 	float covered = fog.x < 0.97 ? cloud_cover(fog.x, sheet.a) : 0.0;

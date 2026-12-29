@@ -27,9 +27,9 @@ public partial class HomeCard(string name, string about, Texture2D? picture, flo
         (Text, Alignment, FocusMode, MouseDefaultCursorShape, TextureFilter) = (Shown(name).Caps(), HorizontalAlignment.Left, FocusModeEnum.None, CursorShape.PointingHand, TextureFilterEnum.LinearWithMipmaps);
         (SizeFlagsHorizontal, ClipContents) = (SizeFlags.ExpandFill, true);
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "focus"]) AddThemeStyleboxOverride(state, new StyleBoxEmpty { ContentMarginLeft = 20, ContentMarginRight = 20, ContentMarginTop = CustomMinimumSize.Y - Foot - 4, ContentMarginBottom = about == "" ? 16 : 34 });
-        foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color"]) AddThemeColorOverride(state, state == "font_color" ? Menu.Ink : Menu.Gold);
+        foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color"]) AddThemeColorOverride(state, state == "font_color" ? Kit.Rest : Colors.White);
         AddThemeFontOverride("font", Look.Title);
-        AddThemeFontSizeOverride("font_size", 32);
+        AddThemeFontSizeOverride("font_size", Kit.Title);
         Pressed += Main.Click;
         // The picture lies in a room of its own, so that it can grow without leaving the card.
         var room = new Control { ClipContents = true, ShowBehindParent = true, MouseFilter = MouseFilterEnum.Ignore };
@@ -39,7 +39,7 @@ public partial class HomeCard(string name, string about, Texture2D? picture, flo
         room.AddChild(new Shade { MouseFilter = MouseFilterEnum.Ignore });
         if (about != "")
         {
-            Label words = Menu.Words(this, about, 20, new Color("d3e2ea"), Look.Strong);
+            Label words = Menu.Words(this, about, Kit.Small, Kit.Quiet, Look.Strong);
             words.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
             (words.OffsetLeft, words.OffsetRight, words.OffsetTop, words.OffsetBottom) = (20, -20, -38, -10);
             (words.ClipText, words.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
@@ -85,9 +85,9 @@ public partial class HomeCard(string name, string about, Texture2D? picture, flo
         public override void _Draw()
         {
             var box = new Rect2(Vector2.Zero, Size);
-            DrawRect(box.Grow(-1.5f), new Color(Menu.Dark, 0.95f), false, 3);
-            DrawRect(box.Grow(-2.5f), new Color("587382").Lerp(Menu.Gold, card._near), false, 1.6f);
-            Look.Corners(this, box.Grow(-2), 1, 16);
+            DrawRect(box.Grow(-1.5f), new Color(Kit.Ground, 0.95f), false, 3);
+            DrawRect(box.Grow(-2.5f), new Color(Kit.Chosen, 0.45f).Lerp(Kit.Chosen, card._near), false, 1.6f);
+            Menu.Corners(this, box.Grow(-2));
         }
     }
 }
@@ -99,7 +99,7 @@ public sealed partial class MissionCard(MissionPlan next) : HomeCard(T("MISSIONS
     {
         string who = next.Briefing[0].Who;
         var face = new Rect2(Size.X - 122, Size.Y - 140, 106, 124);
-        DrawRect(face.Grow(3), Menu.Dark);
+        DrawRect(face.Grow(3), Kit.Ground);
         CommanderFace.Draw(this, Nation.Find(who), face, young: who == "ten", look: new(FaceMood.Content, near)); // no text
     }
 }
@@ -118,22 +118,46 @@ public sealed partial class CoastCard(War? war) : HomeCard(T("CONQUEST"), war is
     }
 }
 
+/// <summary>The rivals: three of the ten, and in the middle the one who waits for the player.</summary>
+public sealed partial class RivalsDoor(IReadOnlyList<Rivalry> all) : HomeCard(T("Rivals"), Angry(all) is { } who ? RivalsScreen.RevengeOf(who) : MatchChoice.NameOf(MatchChoice.RivalLevel), GD.Load<Texture2D>("res://assets/menu/defeat.webp"))
+{
+    private static Rivalry? Angry(IReadOnlyList<Rivalry> all) => RivalsScreen.MostAngry(all);
+
+    protected override void Paint(float near)
+    {
+        Rivalry? angry = Angry(all);
+        string[] others = [.. all.Where(r => r != angry && r.Country != Campaign.Next.Briefing[0].Who).OrderByDescending(r => r.Last?.Match.Ended ?? default).Take(3).Select(r => r.Country)];
+        string first = angry?.Country ?? others[0];
+        float high = Size.Y - 88, wide = high * 0.8f;
+        // Whoever gives the next mission is on the card beside it. The two at the sides stand behind him.
+        for (int n = 0; n < 2; n++) Face(others[n + (angry == null ? 1 : 0)], new Rect2(Size.X / 2 + (n == 0 ? -1.38f : 0.5f) * wide, 32, wide * 0.88f, high * 0.88f), 0.75f, FaceMood.Calm);
+        var middle = new Rect2((Size.X - wide) / 2, 12, wide, high);
+        DrawRect(middle.Grow(4), Kit.Ground);
+        Face(first, middle, 1, angry != null ? FaceMood.Beaten : FaceMood.Content);
+        if (angry != null) DrawRect(middle.Grow(1.5f), RivalCard.Fire, false, 3);
+
+        void Face(string country, Rect2 box, float strength, FaceMood mood)
+        {
+            if (Nation.Find(country) is not { } nation) return;
+            DrawRect(box, Kit.Ground);
+            CommanderFace.Draw(this, nation, box, strength, look: new(mood, near));
+        }
+    }
+}
+
 /// <summary>The challenge of the day: its map, who plays against whom, and what became of it.</summary>
 public sealed partial class DayCard(Daily day, DayResult? result) : HomeCard(T("Daily challenge"), Menu.Facts([T(day.Setup.Map), .. day.Twists.Select(DailyFace.NameOf)]), null, live: new MapPicture(day.Setup.Map, CoastWork.Page.Day))
 {
     protected override void Paint(float near)
     {
         PlayerSetup[] players = [.. day.Setup.Players.GroupBy(p => p.Side).Select(s => s.First())];
-        // Two stand beside the name and above the line below it. More of them stand above it, or they would cover it.
-        bool two = players.Length <= 2;
-        for (int n = 0; n < players.Length; n++)
-            SetupScreen.DrawFlag(this, Nation.Find(players[n].Country)!.Flag, two ? new Rect2(Size.X - 20 - 62 * (players.Length - n) + 8, Size.Y - 78, 54, 36) : new Rect2(20 + 56 * n, 18, 48, 32));
+        for (int n = 0; n < players.Length; n++) SetupScreen.DrawFlag(this, Nation.Find(players[n].Country)!.Flag, new Rect2(18 + 56 * n, 18, 48, 32));
         if (result == null) return;
         // Played today: a tick with the time, or that it is still to be won.
         string says = result is { Won: true, Seconds: { } seconds } ? Records.Time(seconds) : "";
-        float wide = 44 + (says == "" ? 0 : Look.Wide(says, 20, Look.Strong) + 8);
-        DrawRect(new Rect2(Size.X - 14 - wide, 14, wide, 38), new Color(Menu.Dark, 0.85f));
-        Look.Icon(this, result.Won ? "check" : "lost", new Vector2(Size.X + 8 - wide, 33), 24, result.Won ? Menu.Gold : DailyScreen.Lost);
-        if (says != "") Look.Plain(this, new Vector2(Size.X - 24, 40), says, 20, Menu.Gold, HorizontalAlignment.Right, Look.Strong);
+        float wide = 44 + (says == "" ? 0 : Look.Wide(says, Kit.Text, Look.Strong) + 8);
+        DrawRect(new Rect2(Size.X - 14 - wide, 14, wide, 38), new Color(Kit.Ground, 0.85f));
+        Look.Icon(this, result.Won ? "check" : "lost", new Vector2(Size.X + 8 - wide, 33), 24, result.Won ? Kit.Ally : DailyScreen.Lost);
+        if (says != "") Look.Plain(this, new Vector2(Size.X - 24, 40), says, Kit.Text, Kit.Ally, HorizontalAlignment.Right, Look.Strong);
     }
 }

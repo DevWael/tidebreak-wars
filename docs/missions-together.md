@@ -82,11 +82,20 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 | Eleven 2, The Stove | 16:30, 59/69 | 16:30, 63/125 | 16:30, 97/187 | 16:30, 172/267 | won up to Hard | always lost |
 | Eleven 3, This Way, Please | 14:05, 23/48 | 13:24, 48/61 | 17:47, 116/116 | 22:18, 256/144 | won up to Hard | always lost |
 | Eleven 4, Return to Sender | 16:50, 63/61 | 16:17, 72/70 | 16:02, 135/84 | 15:22, 192/102 | always won, 3 minutes later | always lost |
-| Eleven 5, The Last One Home | 13:13, 19/50 | 13:01, 46/71 | 14:29, 72/152 | 17:17, 128/236 | always won, up to 5 minutes later | always lost |
+| Eleven 5, The Last One Home | 12:58, 20/50 | 12:42, 52/74 | 14:29, 72/152 | 17:17, 128/236 | always won, up to 5 minutes later | always lost |
 
 In Hide and Seek and The Last One Home a few places moved by some metres after these numbers were taken; both were won again on every level. The other way round, with the player idle and the friend at work, Hide and Seek and The Last One Home can be won on Easy.
 
 Each of them was also played to its end over a bad network (40 ms, 30 ms uneven, 3 % lost, 2 % twice), and both computers agreed.
+
+## Seen on the screen
+
+All thirteen were looked at in two windows. For Nine Arms, Relieved, Trial Day and The Last One Home that was the first minutes. The other nine were played by pilots on Medium from the first second to the page of the result, and won. What was changed after that:
+
+- **Names and goals in dark colours are lighter.** The dark green of Russia could hardly be read on the panels.
+- **The arrow to the goal is never hidden.** When the goal lay straight behind the clock of the sea there was no arrow at all. It now comes in as far as it has to.
+
+`tools/together.sh FOLDER 1280x720 --mission=nine1two --robots --pace=300 --follow` makes these pictures, with `AT` for the ticks.
 
 ## Not proven
 

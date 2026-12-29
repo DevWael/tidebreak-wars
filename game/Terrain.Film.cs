@@ -13,7 +13,8 @@ public partial class Terrain
     /// </summary>
     /// <param name="dark">Null for a match by day. Otherwise 0.5 in the middle of dusk and 1 at night. Dusk and night bring their own sun or moon, but not their
     /// own sky: see SetHour.</param>
-    public void LightForFilm(float? dark)
+    /// <param name="clear">For what is so large that every camera is far from it: the usual haze would take its colours.</param>
+    public void LightForFilm(float? dark, bool clear = false)
     {
         bool day = dark == null;
         // How much of the evening there is: nothing by day and at night.
@@ -29,7 +30,7 @@ public partial class Terrain
             _sun.LightSpecular = 0.15f; // from low above the ground wet grass would shine like a mirror
             _air.AmbientLightSkyContribution = 0.75f;
             _air.AmbientLightColor = new Color("8f9fc4");
-            far = far.Lerp(warm, 0.55f);
+            far = far.Lerp(warm, clear ? 0.25f : 0.55f);
             (sky.SkyTopColor, sky.SkyHorizonColor, sky.GroundHorizonColor) = (top.Lerp(new Color("4b7fbe"), 0.45f), far, far);
             Darken(0, Colors.White, 1, 0);
         }
@@ -43,7 +44,7 @@ public partial class Terrain
         sky.GroundBottomColor = sky.GroundHorizonColor; // beyond the edge of the world there is haze and nothing green
         _clouds ??= GD.Load<Texture2D>("res://assets/film/clouds.webp");
         (sky.SkyCover, sky.SkyCoverModulate) = (_clouds, new Color(1, 1, 1, day ? 0.62f : 0.30f).Lerp(new Color(1, 0.62f, 0.50f, 0.62f), evening));
-        (_air.FogEnabled, _air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (true, far.Lerp(new Color("b98476"), 0.8f * evening), 0.0010f, 0, day ? 0.12f : 0.10f * evening, 0.65f);
+        (_air.FogEnabled, _air.FogLightColor, _air.FogDensity, _air.FogSkyAffect, _air.FogSunScatter, _air.FogAerialPerspective) = (true, far.Lerp(new Color("b98476"), 0.8f * evening), clear ? 0.00035f : 0.0010f, 0, day ? 0.12f : 0.10f * evening, 0.65f);
         (_air.GlowIntensity, _air.GlowBloom) = (0.62f, 0.035f);
         _air.AdjustmentContrast = 1.09f;
     }

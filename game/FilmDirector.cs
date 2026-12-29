@@ -66,6 +66,7 @@ public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, V
     public void Play(Scene scene, int[] units, double unit, bool slow, double after = 0, bool above = false)
     {
         bool last = scene.Kind == SceneKind.End;
+        _isle = scene.Isle;
         double[] lengths = [.. units.Select(u => u * unit)];
         // The blow falls on a bar: one unit after the last cut, or with the last chord of all.
         double lead = last ? lengths[^1] : unit * (units[^1] > 2 && unit < 1.6 ? 2 : 1), tail = lengths[^1] - lead + after;
@@ -86,13 +87,13 @@ public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, V
         {
             bool final = n == lengths.Length - 1;
             double until = starts[n] + lengths[n] * 20 * (final ? 1 : speeds[n]);
-            List<Try> tries = above && !final && n == lengths.Length - 2 ? [.. Around(ShotKind.Fly, Ground(scene) + Vector3.Up * 4, 60, [24, 32, 40], [110, 140, 170], 1, 0.92f, (44, 41), 18, 1)] : final ? Blow(scene, starts[n], until, last) : n == 0 && lengths.Length > 1 ? Gather(scene, starts[n], until) : Fight(scene, starts[n], until);
+            List<Try> tries = scene.Isle ? [.. Isle(starts[n], last && final)] : above && !final && n == lengths.Length - 2 ? [.. Around(ShotKind.Fly, Ground(scene) + Vector3.Up * 4, 60, [24, 32, 40], [110, 140, 170], 1, 0.92f, (44, 41), 18, 1)] : final ? Blow(scene, starts[n], until, last) : n == 0 && lengths.Length > 1 ? Gather(scene, starts[n], until) : Fight(scene, starts[n], until);
             Add(tries, starts[n], final ? lengths[n] + after : lengths[n], final ? [.. pace] : [(lengths[n], speeds[n])]);
         }
     }
 
     /// <summary>Whether the first of many shots of a scene is in quick time. A giant takes eight seconds to fall, and each of them counts.</summary>
-    private static bool IsQuick(SceneKind kind) => kind is not (SceneKind.Strike or SceneKind.Tide or SceneKind.GiantFalls or SceneKind.GiantWakes);
+    private static bool IsQuick(SceneKind kind) => kind is not (SceneKind.Strike or SceneKind.Tide or SceneKind.GiantFalls or SceneKind.GiantWakes or SceneKind.IsleRises or SceneKind.IsleBreaks);
 
     /// <summary>How far back a scene begins, in ticks before its height. The same numbers as in Play.</summary>
     public static double Before(SceneKind kind, int[] units, double unit, bool slow)
@@ -256,6 +257,7 @@ public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, V
             tries.AddRange(last ? Around(kind, middle, crowd?.Reach ?? 14, [8, 14], [44, 60], 1, 2.0f, (40, 42), 22, 1, rises: 14) : Around(kind, middle, 18, [9, 16, 26], [48, 66], 1, 0.9f, (42, 40), 26, 1));
             if (crowd != null && !last) tries.AddRange([.. Before(crowd, from, 1.1f), .. Alongside(crowd, from, 1)]);
         }
+        if (!last && falls != null) tries.AddRange(FromBelow(falls));
         if (!last) tries.AddRange(Around(ShotKind.Down, Ground(scene) + Vector3.Up * 2, 24, [58, 66], [85, 110], 1, 0.9f, (40, 40), 14, 0.55f));
         return tries;
     }
@@ -409,13 +411,16 @@ public sealed partial class FilmDirector(Take take, FilmSet set, Vector3? sun, V
         {
             double at = Math.Min(shot.Seconds, 14) * n / (Looks - 1), tick = shot.TickAt(at);
             Eye eye = shot.At(at);
-            float top = set.TopAt(eye.Place.X, eye.Place.Z);
+            bool under = from.Kind == ShotKind.Below;
+            float top = set.TopAt(eye.Place.X, eye.Place.Z, under);
+            if (under && eye.Place.Y > set.Level - 1.1f) return -100 - blocked;
             if (eye.Place.Y < top + 0.9f) return -100 - blocked; // in the ground, a tree, a building or the sea
             (Vector3 place, float reach) = shot.About(tick);
-            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f) && (wide || !take.IsVeiled(eye.Place, place, tick));
-            if (!clear) blocked++;
+            if (take.InIsle(eye.Place, tick, 14)) return -95 - blocked;
+            bool clear = set.Sees(eye.Place, place + Vector3.Up * Math.Min(2, reach * 0.3f), reach + 2.5f, under) && (wide || under || !take.IsVeiled(eye.Place, place, tick));
+            if (!clear || !_isle && take.IsBehindIsle(eye.Place, place, tick)) blocked++;
             // Not for a base from above: there the ground itself is near. And not for one who stands before us himself.
-            if (from.Rides == null && eye.Place.DistanceTo(place) > reach + 20)
+            if (from.Rides == null && !under && eye.Place.DistanceTo(place) > reach + 20)
             {
                 if (set.IsClose(eye.Place, eye.Target, 0)) return -80 - blocked;
                 if (set.IsClose(eye.Place, eye.Target, 0.28f) || set.IsClose(eye.Place, eye.Target, -0.28f)) worth -= 4;

@@ -37,15 +37,15 @@ public partial class SelfTest
         Check("a single enemy left to chance still starts near you", Many().All(m => m.Players[0].Start == 2 && m.Players[1].Start is { } at && at != 2 && MatchChoice.AreNear(MatchChoice.Plan, 2, at)));
         await Hit("Start3");
         Check("a second click leaves it to chance again", MatchChoice.Start == null);
-        await Hit("Own2");
-        Check("a click takes a colour", MatchChoice.Colour == 2 && Many().All(m => m.Players[0].Colour == 2 && Apart(m)));
+        await Choose("Colour0", "Pick2");
+        Check("the own field takes a colour", MatchChoice.Colour == 2 && Many().All(m => m.Players[0].Colour == 2 && Apart(m)));
 
         // By the fields of the rows.
         await Press("All against all");
         await Frames(3);
         await Choose("Colour1", "Pick5");
-        await Choose("Place1", "Pick4");
-        Check("a computer gets a colour and a place by its fields", MatchChoice.Seats[0] is { Colour: 5, Start: 3 });
+        await Choose("Colour1", "Spot4");
+        Check("a computer gets a colour and a place by its field", MatchChoice.Seats[0] is { Colour: 5, Start: 3 });
         await Hit("Colour2");
         Check("nobody can take a colour that somebody has", Named("Pick5").Disabled && Named("Pick2").Disabled && !Named("Pick1").Disabled && Fits());
         Shoot("wishes-list");
@@ -54,15 +54,15 @@ public partial class SelfTest
         await Tap(Key.Escape);
         await Frames(3);
         Check("Esc closes the list and not the screen", Find<Button>(main).All(b => b.Name != "Pick5" || b.IsQueuedForDeletion()) && Named("Colour3").IsVisibleInTree());
-        await Choose("Place3", "Pick7");
+        await Choose("Colour3", "Spot7");
         Check("the field of the place puts a computer on a place", MatchChoice.Seats[2].Start == 6);
         await Hit("Start3");
         Check("an enemy at the door is marked and named", MatchChoice.AtTheDoor() is [1] && Says($"{MatchChoice.NameOf(1)} starts very near to you"));
         await Hit("Start4");
         Check("who takes a place that somebody has changes places with him", MatchChoice.Start == 3 && MatchChoice.Seats[0].Start == 2 && Says($"{MatchChoice.NameOf(1)} goes to place 3"));
-        await Hit("Own1");
+        await Choose("Colour0", "Pick1");
         Check("the next press takes the note away", !Says($"{MatchChoice.NameOf(1)} goes to place 3"));
-        await Hit("Own2");
+        await Choose("Colour0", "Pick2");
         Check("in every match all places and colours are different, and the chosen ones are right", Many().All(m => Apart(m) && m.Players[0].Start == 3 && m.Players[1] is { Start: 2, Colour: 5 } && m.Players[3].Start == 6));
 
         // With the keys.
@@ -79,7 +79,7 @@ public partial class SelfTest
         Check("and then the same field has the focus", GetViewport().GuiGetFocusOwner()?.Name == "Colour2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         await Tap(Key.Right);
         await Frames(2);
-        Check("the arrows go from field to field, and from row to row", GetViewport().GuiGetFocusOwner()?.Name == "Place2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Check("the arrows go from field to field, and from row to row", GetViewport().GuiGetFocusOwner()?.Name == "TeamOf2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         Named("Country2").GrabFocus();
         await Tap(Key.Enter);
         await Frames(3);
@@ -97,9 +97,9 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            await Hit("Place7");
+            await Hit("Colour7");
             Shoot($"wishes-size-{size}");
-            Check($"the last list fits, size {size}", Fits() && Inside() && Named("Pick8").IsVisibleInTree());
+            Check($"the last list fits, size {size}", Fits() && Inside() && Named("Spot8").IsVisibleInTree());
             await Tap(Key.Escape);
             await Frames(3);
         }

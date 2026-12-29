@@ -29,7 +29,7 @@ Keys: 1 to 9 are the tools, Space the sea, Ctrl+Z and Ctrl+Y back and forward. A
 
 While the hand moves, the strokes look like land at once. About half a second after it rests the game begins with the real coast, which then grows out of the strokes in the same place. Everything is kept by itself.
 
-**With friends:** at the table of a match together the host finds Own coast among the maps. Every computer makes the land out of the drawing, and nobody can start before all have the same (docs/together.md).
+**With friends:** at the table of a match together the host always finds Own coast among the maps. It is the same key as on the set-up: without a coast it leads to an empty paper, else it takes the last one, and a second press opens the list. The page for drawing lies over the table there (`TogetherScreen.Own.cs`), so the session goes on: the friends keep their chairs, and nothing can begin before the host is back. A coast with too few places for the persons at the table stays on the shelf and is locked in the list. Every computer makes the land out of the drawing, and nobody can start before all have the same (docs/together.md).
 
 How the drawing travels:
 

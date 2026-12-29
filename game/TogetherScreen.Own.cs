@@ -7,23 +7,43 @@ namespace TidebreakWars.Game;
 // A coast that the host has drawn, at the table of a match together. Its title is the whole drawing, so every computer makes the land for itself, as it does for a new coast.
 public sealed partial class TogetherScreen
 {
-    private OwnTile? _own;
+    private OwnScreen? _draws;
 
-    private void AddOwn(Container shores)
+    /// <summary>The page for drawing lies over the table, and the session goes on below it: the friends keep their chairs, and nothing begins without the host.</summary>
+    private protected override void DrawOwn(string? title)
     {
-        _own = new OwnTile(SetupScreen.PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
-        _own.Pressed += () => { Main.Click(); TakeMap(() => MatchChoice.SetMap(MatchChoice.OwnMap!)); };
-        shores.AddChild(_own);
+        if (_draws != null || !IsHost) return;
+        _window?.QueueFree();
+        // The coast that is chosen stays chosen when he has drawn on it, also when he only goes back.
+        bool chosen = title != null && title == MatchChoice.Map;
+        var page = new OwnScreen(OwnScreen.EntryOf(title));
+        page.Done += done =>
+        {
+            string? map = done ?? (chosen ? page.First : null);
+            Close();
+            if (map != null) TakeOwn(map);
+        };
+        foreach (Control part in GetChildren().OfType<Control>()) part.Visible = false;
+        (_leave, _window) = (null, _draws = page);
+        AddChild(page);
     }
 
-    private void MarkOwn()
+    // One that he has drawn too small stays on the shelf: nobody is sent away by it.
+    private protected override void TakeOwn(string title) { if (OwnHasRoom(title)) TakeMap(() => MatchChoice.SetMap(title)); }
+    private protected override void OwnGone() => TakeMap(() => { });
+
+    private protected override bool OwnHasRoom(string title)
     {
-        if (_own == null) return;
-        _own.Visible = MatchChoice.OwnMap != null;
-        if (MatchChoice.OwnMap is not { } title) return;
-        _own.Mark(MatchChoice.OnOwn);
-        // Nobody is sent away because the host has drawn a small one.
-        int places = Coast.PlacesOf(title), persons = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
-        _own.Disabled = (places == 2 ? 4 : places) < persons;
+        int places = Coast.PlacesOf(title), persons = _session!.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) + (_session.Table.Waves != null ? 1 : 0);
+        return (places == 2 ? 4 : places) >= persons;
+    }
+
+    /// <summary>Back from drawing. The window can have another size by now.</summary>
+    private void EndDrawing()
+    {
+        if (_draws == null) return;
+        _draws = null;
+        foreach (Control part in GetChildren().OfType<Control>()) part.Visible = true;
+        if (_tight != Menu.Tight) Callable.From(Build).CallDeferred();
     }
 }

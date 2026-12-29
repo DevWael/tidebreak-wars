@@ -289,7 +289,7 @@ public sealed partial class Match
     {
         for (byte p = 0; p < Players.Length; p++)
         {
-            if (Players[p].Out || HasCore(p) || IsBaseless(p) || IsShared && (IsPerson(p) || p == Raider) || IsForTwo && MissionPlan!.IsPerson(p)) continue;
+            if (Players[p].Out || HasCore(p) || IsBaseless(p) || IsShared && (IsPerson(p) || p == Raider) || Isle != null && (IsPerson(p) || p == Raider) || IsForTwo && MissionPlan!.IsPerson(p)) continue;
             int ally = -1;
             for (int a = 0; a < Players.Length && ally < 0; a++) if (Setup.Players[a].Side == Setup.Players[p].Side && !Players[a].Out && HasCore(a)) ally = a;
             if (ally < 0) continue; // then the side has lost

@@ -1,0 +1,382 @@
+using System.Diagnostics;
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: the single long pictures of a match, and what was new in each. --firsts=PART,PART,... on --map=NAME with --teams=1v1v1...
+/// match: the first --minutes=2 from START on. kinds: each kind of unit and building of the countries that play is seen for the first time, fires and
+/// falls. powers: each big weapon of them. wild: what the land does. In real time and with 60 pictures a second, or a tick of the rules would hold up more pictures
+/// than for a player. --over=8 is the length from which a picture is told, in ms. --shaders tells first where most shaders were made. With --headless the times are those of the program alone, with a renderer
+/// the shaders that were made are counted too. See docs/smooth.md.
+/// </summary>
+public partial class Firsts(Main main, string parts) : Node
+{
+    private static string Option(string name, string normal) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..] ?? normal; // no text
+    private readonly double _over = Option("over", "8").ToFloat(); // no text
+
+    private readonly record struct Slow(string Part, string What, double At, double Took, double Translated, double Collected, int Pieces, ulong Shaders, long Asked, string Spent);
+    private readonly List<Slow> _slow = [];
+    private readonly List<double> _all = [];
+    private Battle _battle = null!;
+    private string _part = "", _what = "";
+    private bool _counts, _sets;
+    private long _from;
+    private double _translated, _collected;
+    private int _pieces;
+    private ulong _shaders;
+    private long _asked;
+
+    public override async void _Ready()
+    {
+        AudioServer.SetBusMute(0, true);
+        Engine.MaxFps = 60;
+        if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
+        // As for somebody who has been in the menu for some seconds. The menu begins with it when all else is ready.
+        bool menu = parts == "menu"; // no text
+        while (Rehearsal.Done.Methods == 0 && !menu) await Frames(1);
+        Spent.Switch(true);
+        GetTree().ProcessFrame += Begin;
+        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
+        bool drawn = DisplayServer.GetName() != "headless"; // no text
+        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = End, ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
+        if (menu) await InTheMenu();
+        else try { foreach (string part in parts.Split(',')) await Play(_part = part); }
+        catch (Exception problem) { GD.PrintErr(problem); }
+        GetTree().ProcessFrame -= Begin;
+        if (drawn) RenderingServer.FramePostDraw -= End;
+        Beside.Quit(GetTree());
+    }
+
+    private partial class Last : Node
+    {
+        public Action Over { get; init; } = () => { };
+        public override void _Process(double delta) => Over();
+    }
+
+    // One picture is from here to the moment in which the engine has drawn it. What it rests after that does not count.
+    private void Begin()
+    {
+        (_from, _translated, _collected) = (Stopwatch.GetTimestamp(), System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
+        (_pieces, _shaders, _asked) = ((int)System.Runtime.JitInfo.GetCompiledMethodCount(true), Ahead.Shaders, GC.GetAllocatedBytesForCurrentThread());
+        Spent.Take(_spent);
+    }
+
+    private readonly double[] _spent = new double[Spent.Names.Length];
+
+    private void End()
+    {
+        double took = Stopwatch.GetElapsedTime(_from).TotalMilliseconds;
+        Spent.Rest();
+        if (_sets) { _sets = false; return; } // the work of this test itself
+        if (!_counts || _from == 0) return;
+        _all.Add(took);
+        ulong shaders = Ahead.Shaders - _shaders;
+        if (took < _over && shaders == 0) return;
+        Spent.To(Spent.Part.Rest);
+        Spent.Take(_spent);
+        double? menuTime = _battle == null ? Time.GetTicksMsec() / 1000.0 : null;
+        _slow.Add(new Slow(_part, What(), menuTime ?? _battle.Now.Tick / (double)Tide.TicksPerSecond, took, System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds - _translated, GC.GetTotalPauseDuration().TotalMilliseconds - _collected,
+            (int)System.Runtime.JitInfo.GetCompiledMethodCount(true) - _pieces, shaders, GC.GetAllocatedBytesForCurrentThread() - _asked,
+            string.Join(", ", _spent.Select((ms, n) => (ms, n)).Where(s => s.ms >= 1.5).OrderByDescending(s => s.ms).Select(s => $"{Spent.Names[s.n]} {s.ms:F1}"))));
+    }
+
+    private string What() => _battle == null ? Ahead.Doing : $"{_what} [{string.Join(' ', _battle.Now.Events.Select(e => e.Kind).Distinct().Take(6))}]".Trim();
+
+    private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+    private async Task Wait(double seconds) { for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < seconds && _battle.Match.Winner < 0;) await Frames(1); }
+
+    private async Task Play(string part)
+    {
+        _slow.Clear();
+        _all.Clear();
+        string map = Main.WantedMap ?? MatchChoice.FirstMap;
+        MatchSetup setup = (Main.WantedTeams(3, false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
+        if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
+        if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
+        if (part == "owner") setup = Owned(setup); // no text
+        int ends = 0;
+        if (part == "end") // no text
+        {
+            // The same match played beside tells when it is over.
+            Main.Curtains = !OS.GetCmdlineUserArgs().Contains("--plain"); // the last scene, or the table at once // no text
+            setup = setup with { UnlimitedMoney = true, Players = [.. setup.Players.Select((p, n) => p with { Computer = (setup.Players.Length > 2 || OS.GetCmdlineUserArgs().Contains("--person")) && n == 0 ? null : n < setup.Players.Length - 1 ? BotLevel.Admiral : BotLevel.Easy })] };
+            ends = await Beside.Run(() => { var played = new Match(setup); while (played.Winner < 0 && played.World.Tick < 80 * 1200) { played.World.Events.Clear(); played.Step(); } return played.World.Tick; });
+            GD.Print($"END at minute {ends / 1200.0:F1}"); // no text
+        }
+        if (part == "steps") Graphics.Adapts = true; // no text
+        await main.TimeLoading(map, setup);
+        _battle = main.Running!;
+        _counts = true;
+        switch (part)
+        {
+            case "match": await Wait(Option("minutes", "2").ToFloat() * 60); break; // no text
+            case "kinds": await Kinds(); break;
+            case "powers": await Powers(); break;
+            case "wild": await Wild(); break;
+            case "heap": Heaps.Tell(GetTree(), $"{_battle.Now.Tick / 1200} minutes"); break; // no text
+            case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
+            case "lower": await Lower(); break;
+            case "settings": await Settings(); break;
+            case "steps": await Steps(); break;
+            case "owner": await Owner(); break;
+            case "end":
+                _counts = false;
+                _battle.SkipTo(ends - 60);
+                await Wait(1);
+                _counts = true;
+                for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < 60;) { _what = $"{(IsInstanceValid(_battle) ? _battle.Ending : null)} {main.ScreenName}, beside it: {Beside.Names}"; await Frames(1); } // no text
+                break;
+            default: GD.Print($"no part {part}"); break;
+        }
+        _counts = false;
+        double[] order = [.. _all.Order()];
+        if (order.Length == 0) { GD.Print($"FIRSTS {part}: no pictures"); return; }
+        GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, {_slow.Sum(s => (long)s.Shaders)} shaders made, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
+        foreach (Slow s in _slow.OrderByDescending(s => OS.GetCmdlineUserArgs().Contains("--shaders") ? s.Shaders : 0).ThenByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
+            GD.Print($"  {s.Took,6:F1} ms at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
+        main.ShowHome();
+        await Frames(5);
+    }
+
+    // Close enough that everything is drawn as for a player who looks at it.
+    private void Look(Vector2 at) => _battle.LookFrom(at, 120, 0);
+
+    private async Task Kinds()
+    {
+        World world = _battle.Match.World;
+        Map map = world.Map;
+        HashSet<string> cast = Cast.Of(_battle.Match.Setup, world.Types);
+        Vector2 home = new(_battle.StartView.X, _battle.StartView.Z);
+        int target = -1;
+        foreach (UnitType type in world.Types.All.Where(t => cast.Contains(t.Model) && t.Army != "none" && t.Upgrade == null)) // no text
+        {
+            _counts = false;
+            _battle.SkipTo(world.Tick); // a tick may still run beside
+            int cell = type.IsBuilding
+                ? Enumerable.Range(0, map.Cells).Where(c => world.CanPlace(type.Index, c)).DefaultIfEmpty(-1).MinBy(c => c < 0 ? 0 : Middle(map, c).DistanceSquaredTo(home))
+                : Enumerable.Range(0, map.Cells).Where(c => map.CanPark(type.Mover, c) && !map.IsClosed(type.Mover, c, world.Tick)).MinBy(c => Middle(map, c).DistanceSquaredTo(home));
+            if (cell < 0) continue;
+            Vector2 at = Middle(map, cell);
+            Look(at);
+            _what = $"looks at the place of {type.Id}"; // no text
+            await Wait(0.3);
+            _counts = _sets = true;
+            _what = $"{type.Id} comes"; // no text
+            _battle.SkipTo(world.Tick);
+            int one = world.IdOf(world.Add(type.Index, 0, cell));
+            await Wait(0.35);
+            if (type.Guns.Length > 0)
+            {
+                _sets = true;
+                _battle.SkipTo(world.Tick);
+                int prey = world.Types.Find(type.Guns[0].Prefers[(int)Armour.Heavy] == 0 && type.Guns[0].Prefers[(int)Armour.Air] > 0 ? "boar" : "panther"); // no text
+                int near = Enumerable.Range(0, map.Cells).Where(c => map.CanPark(world.Types[prey].Mover, c)).MinBy(c => Math.Abs(Middle(map, c).DistanceTo(at) - Math.Min(30, type.Guns[0].Range / 1500f)));
+                target = world.IdOf(world.Add(prey, 1, near));
+                _what = $"{type.Id} fires"; // no text
+                await Wait(1.2);
+            }
+            _sets = true;
+            _what = $"{type.Id} falls"; // no text
+            _battle.SkipTo(world.Tick);
+            foreach (int i in Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && (world.IdOf(i) == one || world.IdOf(i) == target)).ToArray()) world.Health[i] = 0;
+            await Wait(0.8);
+        }
+    }
+
+    private async Task Powers()
+    {
+        Match match = _battle.Match;
+        World world = match.World;
+        Map map = world.Map;
+        var ready = new List<(int Player, Power Power)>();
+        _counts = false;
+        _battle.SkipTo(20);
+        for (int player = 0; player < match.Setup.Players.Length; player++)
+        {
+            Power power = Power.All.FirstOrDefault(p => p.Country == match.Setup.Players[player].Country && ready.All(r => r.Power != p)) ?? Power.All.First(p => p.Nuclear);
+            int home = map.Home(world.StartOf((byte)player), Mover.Land);
+            foreach (string id in new[] { "fusion-plant", "fusion-plant", power.Id }) // no text
+            {
+                int kind = world.Types.Find(id), cell = Enumerable.Range(0, map.Cells).Where(c => world.CanPlace(kind, c)).MinBy(c => map.Between(c, home));
+                world.Add(kind, (byte)player, cell);
+            }
+            ready.Add((player, power));
+        }
+        _battle.SkipTo(world.Tick + Power.FirstCharge + 60);
+        foreach ((int player, Power power) in ready)
+        {
+            int there = map.CellAt((int)((_battle.StartView.X + 45) * 1000), (int)((_battle.StartView.Z + 45) * 1000)), type = world.Types.Find(power.Id); // where the first player sees it
+            if (match.Countdown(player) != 0) { GD.Print($"  {power.Id} is not ready: {match.Countdown(player)} ticks"); continue; }
+            Look(Middle(map, there));
+            await Wait(1);
+            _counts = true;
+            _what = power.Id;
+            _battle.SkipTo(world.Tick);
+            match.Give(new Command((byte)player, OrderKind.Strike, there, -1, [there, there + 6, there - 6, there + 12, there - 12, there + 6 * map.Width], Type: type, CellEnd: there + 8));
+            await Wait((power.Warning + power.Lasts) / (double)Tide.TicksPerSecond + 6);
+            _counts = false;
+        }
+    }
+
+    // What a step down of the graphics makes anew: the picture settings one after the other, then the same with fewer lines.
+    private async Task Lower()
+    {
+        await Wait(20);
+        for (int level = 3; level >= 0; level--)
+        {
+            _what = $"preset {Video.Presets[level]}"; // no text
+            ulong before = Shaders, all = Graphics.Compiled();
+            long from = Stopwatch.GetTimestamp();
+            Video.SetPreset(level, save: false);
+            await Frames(1);
+            double first = 0;
+            for (int n = 0; n < 6; n++) { long one = Stopwatch.GetTimestamp(); await Frames(1); first = Math.Max(first, Stopwatch.GetElapsedTime(one).TotalMilliseconds); }
+            GD.Print($"LOWER {_what}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, longest picture {first:F0} ms, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s");
+            await Wait(8);
+        }
+    }
+
+    // The game goes down by itself, as on a computer that is too slow, and this one is without a graphics card: how many shaders each step makes anew.
+    private async Task Steps()
+    {
+        Video.SetPreset(0, save: false);
+        await Wait(15);
+        float lines = Video.DrawnLines;
+        ulong shaders = Shaders;
+        Video.Changed += Tell;
+        await Wait(Option("minutes", "3").ToFloat() * 60);
+        Video.Changed -= Tell;
+        GD.Print($"STEP end: {Shaders - shaders} shaders since the last one"); // no text
+
+        void Tell()
+        {
+            GD.Print($"STEP {_battle.Now.Tick / (double)Tide.TicksPerSecond:F0} s, {lines:F0} to {Video.DrawnLines:F0} lines, before it {Shaders - shaders} shaders since the last one"); // no text
+            (lines, shaders) = (Video.DrawnLines, Shaders);
+        }
+    }
+
+    // The match in which the game stopped again and again on the Mac of the owner: low water, everything seen, money without end, no big weapons. With --teams=4v4 "--map=New Coast 1.81025".
+    private static MatchSetup Owned(MatchSetup setup)
+    {
+        BotLevel[] levels = [BotLevel.Hard, BotLevel.Admiral, BotLevel.Admiral, BotLevel.Hard, BotLevel.Hard, BotLevel.Hard, BotLevel.Hard, BotLevel.Hard];
+        return setup with { Sea = SeaSpeed.LowWater, MapKnown = true, UnlimitedMoney = true, Weapons = MassWeapons.None, Players = [.. setup.Players.Select((p, n) => p with { Computer = levels[n % levels.Length] })] };
+    }
+
+    // The camera stays over the place with the most units: normal and furthest height, at the usual and at twice the speed. What each part of the program takes for a picture, on average and at most.
+    private async Task Owner()
+    {
+        double minutes = Option("minutes", "1").ToFloat(); // no text
+        foreach (string from in Option("from", "10,18").Split(',')) // no text
+        {
+            _counts = false;
+            _battle.SkipTo((int)(from.ToFloat() * 60 * Tide.TicksPerSecond));
+            foreach ((float zoom, double speed) in new[] { (Battle.NormalZoom, 1.0), (330f, 1.0), (330f, 2.0) })
+            {
+                _battle.ChangeSpeed(Array.IndexOf(Battle.Speeds, speed) - _battle.SpeedStep);
+                _battle.LookFrom(Thickest(), zoom, 0);
+                await Wait(4);
+                double[] sums = new double[Spent.Names.Length], most = new double[sums.Length], before = new double[sums.Length], now = new double[sums.Length];
+                int pictures = 0, first = _all.Count, ticks = _battle.Now.Tick;
+                long asked = GC.GetAllocatedBytesForCurrentThread(), began = Stopwatch.GetTimestamp();
+                (int small, int middle, int large, double paused) = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2), GC.GetTotalPauseDuration().TotalMilliseconds);
+                Spent.TakeLongest();
+                Spent.Weighs = true;
+                Array.Clear(Spent.Asked);
+                _counts = true;
+                while (Stopwatch.GetElapsedTime(began).TotalMinutes < minutes && _battle.Match.Winner < 0)
+                {
+                    Spent.Sum(before);
+                    await Frames(1);
+                    Spent.Sum(now);
+                    for (int n = 0; n < sums.Length; n++) { sums[n] += now[n] - before[n]; most[n] = Math.Max(most[n], now[n] - before[n]); }
+                    if (++pictures % 120 == 0) _battle.LookFrom(Thickest(), zoom, 0);
+                }
+                _counts = false;
+                double[] order = [.. _all.Skip(first).Order()];
+                if (order.Length == 0) { GD.Print($"OWNER the match has ended at minute {_battle.Now.Tick / 1200}"); return; }
+                double seconds = Stopwatch.GetElapsedTime(began).TotalSeconds;
+                int units = Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed);
+                GD.Print($"OWNER minute {_battle.Now.Tick / 1200}, height {zoom:F0}, {speed:F0}x, {units} units: {pictures} pictures, {(_battle.Now.Tick - ticks) / seconds / Tide.TicksPerSecond:F2}x reached, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}; longest tick {Spent.TakeLongest():F0} ms");
+                GD.Print($"      {string.Join(", ", Enumerable.Range(0, sums.Length).OrderByDescending(n => sums[n]).Select(n => $"{Spent.Names[n]} {sums[n] / pictures:F2} ({most[n]:F0}) {Spent.Asked[n] / 1024 / pictures} KB"))}; {(GC.GetAllocatedBytesForCurrentThread() - asked) / 1024 / pictures} KB a picture, clean-ups {GC.CollectionCount(0) - small}/{GC.CollectionCount(1) - middle}/{GC.CollectionCount(2) - large} in {GC.GetTotalPauseDuration().TotalMilliseconds - paused:F0} ms, C# {GC.GetTotalMemory(false) >> 20} MB");
+            }
+        }
+    }
+
+    // The middle of the square of 60 m with the most units.
+    private Vector2 Thickest()
+    {
+        var squares = new Dictionary<(int, int), int>();
+        for (int i = 0; i < _battle.Now.Alive.Length; i++)
+            if (_battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed && _battle.Now.Place[i] is var at && ((int)at.X / 60, (int)at.Z / 60) is var square) squares[square] = squares.GetValueOrDefault(square) + 1;
+        ((int x, int y), _) = squares.OrderByDescending(s => s.Value).ThenBy(s => s.Key).First();
+        return new Vector2(x * 60 + 30, y * 60 + 30);
+    }
+
+    // The first screen from the start of the program: its film goes on while the game gets ready beside it and between its pictures.
+    private async Task InTheMenu()
+    {
+        (_part, _what, _counts) = ("menu", "", true); // no text
+        for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalMinutes < Option("minutes", "1").ToFloat();) // no text
+        {
+            await Frames(1);
+            // --hand=20: for so many seconds the mouse goes to and fro over the buttons.
+            if (Stopwatch.GetElapsedTime(from).TotalSeconds < Option("hand", "0").ToFloat()) // no text
+                GetViewport().WarpMouse(GetViewport().GetVisibleRect().Size * new Vector2(0.2f, 0.5f + 0.4f * Mathf.Sin(Time.GetTicksMsec() * 0.002f)));
+        }
+        _counts = false;
+        double[] order = [.. _all.Order()];
+        GD.Print($"MENU {order.Length} pictures, middle {order[order.Length / 2]:F1} ms, over 15 ms {order.Count(t => t > 15)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}, {_slow.Sum(s => (long)s.Shaders)} shaders; translated after {Rehearsal.Done.Seconds:F0} s of work");
+        foreach (Slow s in _slow.OrderByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) GD.Print($"  {s.Took,6:F1} ms at {s.At,5:F1} s: {s.What}, translated {s.Translated:F1}, tidied up {s.Collected:F1}, {s.Shaders} shaders, {s.Asked / 1024} KB"); // no text
+    }
+
+    // Which of the picture settings makes new shaders when it goes from High to Low, and which only new buffers.
+    private async Task Settings()
+    {
+        Video.SetPreset(2, save: false);
+        await Wait(20);
+        int[] low = Video.ValuesOf(0), high = Video.ValuesOf(2);
+        foreach ((string name, Action call) in new (string, Action)[]
+        {
+            ("nothing", () => { }), // no text
+            ("size of the shadows", () => RenderingServer.DirectionalShadowAtlasSetSize(4096, true)), // no text
+            ("softness of the shadows", () => RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow)), // no text
+            ("shade", () => RenderingServer.EnvironmentSetSsaoQuality(RenderingServer.EnvironmentSsaoQuality.Medium, true, 0.5f, 2, 50, 300)), // no text
+            ("lines", () => GetViewport().Scaling3DScale *= 0.85f), // no text
+        })
+        {
+            ulong before = Shaders, all = Graphics.Compiled();
+            call();
+            await Frames(5);
+            GD.Print($"CALL {name}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones");
+        }
+        foreach (Setting setting in Enum.GetValues<Setting>())
+        {
+            if (low[(int)setting] == high[(int)setting] || setting is Setting.Mode or Setting.WindowSize or Setting.Resolution) continue;
+            ulong before = Shaders, all = Graphics.Compiled();
+            long from = Stopwatch.GetTimestamp();
+            Video.Set(setting, low[(int)setting], save: false);
+            await Frames(5);
+            GD.Print($"SETTING {setting} {high[(int)setting]} to {low[(int)setting]}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s for five pictures");
+        }
+    }
+
+    private static ulong Shaders => Ahead.Shaders;
+
+    private async Task Wild()
+    {
+        const int second = Tide.TicksPerSecond;
+        _counts = false;
+        _battle.SkipTo(30 * second);
+        _battle.WakeLand(0, 110 * second);
+        Upheaval one = _battle.Match.Wild.All[0];
+        _what = $"{one.Kind}"; // no text
+        Look(new Vector2(one.X, one.Y) / 1000);
+        await Wait(2);
+        _counts = true;
+        await Wait((one.Until - _battle.Now.Tick) / (double)second + 5);
+    }
+
+    private static Vector2 Middle(Map map, int cell) => new Vector2(map.CentreX(cell), map.CentreY(cell)) / 1000;
+}
