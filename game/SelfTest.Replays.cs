@@ -245,6 +245,18 @@ public partial class SelfTest
         Check("while it can still be played on, only the own team can be looked through", show.OnlyOwn && !battle.Now.Open && main.Hud!.Part<ReplayBar>().EyeBoxes.Keys.SequenceEqual([0]));
         await Tap(Key.Escape);
         await Until(() => Running() == null, 300);
+        // --more=100: in and out again so many times, together with --sweep.
+        int often = int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--more="))?[7..] ?? "0");
+        for (int n = 0; n < often; n++)
+        {
+            await Press("Watch");
+            Showing once = (await Begun()).Replay!;
+            Running()!.SkipTo(once.Ticks);
+            await Until(() => once.Timeline.Reached >= once.Ticks, 3000);
+            await Tap(Key.Escape);
+            await Until(() => Running() == null, 300);
+            if (n % 10 == 9) GD.Print($"     {n + 1} times in and out");
+        }
 
         // ---- The page ----
 
