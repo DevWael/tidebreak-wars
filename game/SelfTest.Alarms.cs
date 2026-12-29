@@ -192,6 +192,10 @@ public partial class SelfTest
         Check("three quarters of the screen are open ground", covered is > 0.15f and <= 0.25f && menu.Pictures.Count == 12 && main.Hud.Part<BoonBar>().Star.Size.X > 0 && main.Hud.Part<GroupBar>().Tabs.Count == 1, $"{covered:P1}, {menu.Pictures.Count} cards, {main.Hud.Part<SelectionPanel>().Card}");
         Shoot("ground");
         menu.Stuffed = null;
+        // The small map: one mark for all of a side that stand near each other, and nobody is left out.
+        var marks = main.Hud.Part<Minimap>().Marks.ToArray();
+        int alive = Enumerable.Range(0, battle.Now.Count).Count(i => battle.Now.Alive[i] && battle.Now.Kind[i] != Mover.Fixed);
+        Check("units of one side near each other are one mark on the small map, and all are counted", marks.Sum(m => m.Count) == alive && marks.Max(m => m.Count) >= army.Length && marks.All(a => marks.Count(b => b.Side == a.Side && b.At.DistanceTo(a.At) < 6) == 1), $"{alive} units: {string.Join(" ", marks)}");
         battle.Selected.Clear();
     }
 }
