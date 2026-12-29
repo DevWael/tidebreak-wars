@@ -21,6 +21,8 @@ internal enum Thought
     Lights = 64,
     /// <summary>Raiders go for what is missed most of all that nobody guards, power plants too.</summary>
     Raids = 128,
+    /// <summary>It does not set off against an army that it knows to be stronger, and asks for less with each low water that it lets pass.</summary>
+    Weighs = 256,
     All = -1,
 }
 
@@ -31,7 +33,7 @@ public sealed partial class Builder
     internal static Func<Match, byte, Thought>? ThinksOf;
 
     private readonly Thought _thoughts;
-    internal static readonly int[] Dial = [45, 150, 100, 180, 25, 0]; // TRIAL
+    internal static readonly int[] Dial = [45, 150, 100, 180, 25, 0, 110, 12]; // TRIAL
 
     private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch
     {
@@ -253,7 +255,7 @@ public sealed partial class Builder
             _feintAt = -1;
             return false;
         }
-        if (_world.Tick < _nextFeint || Strength(ready) < 12 || Feared() < 6) return false;
+        if (_world.Tick < _nextFeint || Strength(ready) < Dial[7] || Feared() < 6) return false;
         int other = OtherPlace([target]);
         if (other < 0) return false;
         int most = Math.Min(5, Strength(ready) / 5) * OneStrong, sent = 0;
@@ -305,4 +307,17 @@ public sealed partial class Builder
 
     /// <summary>How near a prey counts for raiders: a power plant without which all guns are silent may be further away than an extractor.</summary>
     private long PreyWay(int from, int prey, int at) => Has(Thought.Raids) ? (Metres(from, at) + 100) * 10_000_000L / Math.Max(1, Misses(prey)) : Far(from, at);
+
+    // ---- Whether to go ----
+
+    private int _letPass;                           // low waters without an attack
+
+    /// <summary>The strength that an attack by land needs at least, by what it knows of the enemy.</summary>
+    private int Weighed(int needed)
+    {
+        if (!Has(Thought.Weighs) || Spreads) return needed;
+        int feared = Feared() * Dial[6] / 100;
+        for (int n = 0; n < Math.Min(4, _letPass); n++) feared = feared * 3 / 4;
+        return Math.Max(needed, feared);
+    }
 }
