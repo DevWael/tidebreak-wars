@@ -106,7 +106,15 @@ internal static class Clever
         while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
         {
             match.Step();
-            if (story) for (int p = 0; p < players; p++) if (match.BuilderOf(p)?.LastTrick is { } trick && trick.Tick >= 0 && trick.Tick == world.Tick - 1) text.AppendLine($"   TRICK tick {trick.Tick} {world.Map.Clock.Phase(trick.Tick)}: {match.Setup.Players[p].Country} {trick.What}, {world.Map.CentreX(trick.From) / 1000},{world.Map.CentreY(trick.From) / 1000} to {world.Map.CentreX(trick.To) / 1000},{world.Map.CentreY(trick.To) / 1000}");
+            // What a person would see: where a trick is played, and where those who play it are some seconds later. For pictures with tools/look.sh.
+            if (story)
+                for (int p = 0; p < players; p++)
+                {
+                    if (match.BuilderOf(p)?.LastTrick is not { Tick: >= 0 } trick || (world.Tick - 1 - trick.Tick) is var ago && ago != 0 && ago != 12 * Second && ago != 24 * Second && ago != 36 * Second) continue;
+                    int[] who = [.. trick.Who.Where(i => world.Alive[i])];
+                    string there = who.Length == 0 ? "nobody left" : $"{who.Length} at {who.Sum(i => (long)world.X[i]) / who.Length / 1000},{who.Sum(i => (long)world.Y[i]) / who.Length / 1000}, spread {who.Max(i => Math.Abs(world.X[i] - who.Sum(o => (long)world.X[o]) / who.Length)) / 1000}";
+                    text.AppendLine(ago > 0 ? $"      tick {world.Tick}: {there}, for {who.Sum(i => world.TypeOf(i).Cost)}" : $"   TRICK tick {trick.Tick} {world.Map.Clock.Phase(trick.Tick)}: {match.Setup.Players[p].Country} {trick.What}, {world.Map.CentreX(trick.From) / 1000},{world.Map.CentreY(trick.From) / 1000} to {world.Map.CentreX(trick.To) / 1000},{world.Map.CentreY(trick.To) / 1000}: {there}, for {who.Sum(i => world.TypeOf(i).Cost)}");
+                }
             foreach (Event e in world.Events)
             {
                 int i = e.Unit;

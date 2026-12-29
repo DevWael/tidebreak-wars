@@ -8,8 +8,8 @@ public sealed partial class Builder
     internal int Turned { get; private set; }
     internal int Feigned { get; private set; }
 
-    /// <summary>For the match tool: the last of them, when it was, where they were and where they went.</summary>
-    internal (string What, int Tick, int From, int To) LastTrick { get; private set; } = ("", -1, -1, -1);
+    /// <summary>For the match tool: the last of them, when it was, where they were, where they went and who.</summary>
+    internal (string What, int Tick, int From, int To, int[] Who) LastTrick { get; private set; } = ("", -1, -1, -1, []);
 
     // ---- Armies that live ----
 
@@ -76,7 +76,7 @@ public sealed partial class Builder
             foreach (int i in group) (_role[i], _sentAt[i], _way[i], _gathers[i], _restsUntil[i]) = (Post.Army, _world.Tick, -1, false, _world.Tick + RestsFor);
             Give(OrderKind.Move, goal, group, cautious: true);
             Turned++;
-            LastTrick = ("turns round", _world.Tick, here, goal);
+            LastTrick = ("turns round", _world.Tick, here, goal, group);
         }
 
         int Left(int i) => _world.Team[i] == _side || View.CanSee(i) ? (int)(_world.TypeOf(i).Cost * (long)_world.Health[i] / (_world.TypeOf(i).Health * 100)) : _world.TypeOf(i).Cost;
@@ -121,7 +121,7 @@ public sealed partial class Builder
         foreach (int i in quick) (_role[i], _wing[i], _gathers[i]) = (Post.Attacker, Decoys, false);
         Give(OrderKind.AttackMove, other, quick, cautious: true);
         Feigned++;
-        LastTrick = (_feintRuns ? "feint that runs" : "feint that fights", tick, target, other);
+        LastTrick = (_feintRuns ? "feint that runs" : "feint that fights", tick, target, other, quick);
         return true;
     }
 
