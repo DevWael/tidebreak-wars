@@ -8,6 +8,14 @@ public sealed partial class PartsScreen : Control
 {
     private HBoxContainer _all = null!;
 
+    private void Fit()
+    {
+        var room = new Vector2(GetViewportRect().Size.X - 120, GetViewportRect().Size.Y - Menu.HeadHigh - SlabFoot.High - 24);
+        Vector2 least = _all.GetCombinedMinimumSize();
+        float scale = Math.Min(1, Math.Min(room.X / least.X, room.Y / least.Y));
+        (_all.Scale, _all.Size, _all.Position) = (new Vector2(scale, scale), room / scale, new Vector2(60, Menu.HeadHigh + 12));
+    }
+
     /// <summary>The second page: what was cut out of a match, a row for each kind of part.</summary>
     internal void ShowBattle(List<Image>[] rows)
     {
@@ -23,6 +31,7 @@ public sealed partial class PartsScreen : Control
             panel.AddChild(line);
             foreach (Image part in row) Menu.Picture(line, ImageTexture.CreateFromImage(part), part.GetWidth() / scale, part.GetHeight() / scale);
         }
+        Fit();
     }
 
     public override void _Ready()
@@ -31,8 +40,11 @@ public sealed partial class PartsScreen : Control
         (Control root, VBoxContainer body) = Menu.Screen("flood", "Parts"); // no text
         AddChild(root);
         Menu.Tabs(body, [T("Menu"), T("The match")], 0, _ => { });
-        HBoxContainer all = _all = Menu.Row(body, 16);
-        all.SizeFlagsVertical = SizeFlags.ExpandFill;
+        // All of it is always seen: with long words or large letters the parts are smaller here, and only here.
+        HBoxContainer all = _all = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        all.AddThemeConstantOverride("separation", 16); // no text
+        root.AddChild(all);
+        Callable.From(Fit).CallDeferred();
         VBoxContainer keys = Menu.Panel(all, 12, 560), rules = Menu.Panel(all, 12, 640), rest = Menu.Panel(all, 12, 420, true);
 
         // ---- Keys: rest, pointed at, pressed or chosen, locked, and with the ring of the controller ----
@@ -89,17 +101,17 @@ public sealed partial class PartsScreen : Control
         Menu.Quietly(Menu.Row(rest), "192.168.1.20", () => { }, "copy"); // no text
         Menu.Line(rest);
         // The keys on the steel of the foot, in the same states.
-        HBoxContainer bare = Menu.Row(rest, 8);
+        HBoxContainer bare = Menu.Row(rest, 4);
         foreach (string state in (string[])["normal", "hover", "pressed", "disabled", "ring"]) // no text
         {
             Button key = Menu.Key(bare, T("Back"), () => { }, 0, Kit.High, size: Kit.Small, icon: "back");
-            Slab.Bare(key, 8);
+            Slab.Bare(key, 5);
             key.Disabled = state == "disabled"; // no text
             if (key.Disabled) key.AddThemeStyleboxOverride("disabled", key.GetThemeStylebox("normal")); // no text
             if (state is "hover" or "pressed") key.AddThemeStyleboxOverride("normal", key.GetThemeStylebox(state)); // no text
             if (state == "ring") key.Draw += () => Menu.Outline(key, new Rect2(Vector2.Zero, key.Size)); // no text
         }
-        HBoxContainer turns = Menu.Row(rest, 16);
+        HBoxContainer turns = Menu.Row(rest, 8);
         foreach ((bool on, bool open) in new[] { (true, true), (false, true), (true, false), (false, false) })
         {
             CheckButton turn = Menu.Switch(turns, on, _ => { });
@@ -108,7 +120,6 @@ public sealed partial class PartsScreen : Control
         Menu.Gap(rest);
 
         // ---- The foot of the first screen and the set-up ----
-        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, SlabFoot.High - 24), MouseFilter = MouseFilterEnum.Ignore });
         SlabFoot foot = SlabFoot.On(this);
         foot.Small(T("Back"), "back", () => { });
         foot.Small(T("SETTINGS"), "gear", () => { });

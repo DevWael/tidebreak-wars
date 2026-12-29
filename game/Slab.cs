@@ -42,7 +42,7 @@ public static class Slab
     }
 
     /// <summary>A line between two parts that stand on it.</summary>
-    public static void Line(CanvasItem on, Vector2 from, Vector2 to) => on.DrawLine(from, to, new Color(Kit.Corner, 0.45f), 1.5f);
+    public static void Line(CanvasItem on, Vector2 from, Vector2 to) => on.DrawLine(from, to, new Color(Kit.Corner, 0.45f), 2);
 }
 
 /// <summary>The foot of a page: steel from edge to edge, low where the small keys stand, high around the one golden key at its end.</summary>
