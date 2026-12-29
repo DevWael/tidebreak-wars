@@ -169,7 +169,7 @@ public partial class Screens(Main main, string folder) : Node
         foreach (DayChoice day in (DayChoice[])[DayChoice.Day, DayChoice.Night])
         {
             string end = day == DayChoice.Night ? "-night" : "";
-            if (!((string[])["late-base", "late-army", "late-giant"]).Any(n => Wants(n + end))) continue;
+            if (!((string[])["late-base", "late-army", "late-chosen", "late-giant"]).Any(n => Wants(n + end))) continue;
             Open(MatchSetup.Teams(5, "Storm Coast", "1v1", BotLevel.Hard) with { Boons = true, Giants = true, Hour = day }); // no text
             Settings.Set(Habit.Hints, false); // they are for the first match
             _battle.SkipTo(18000);
@@ -204,6 +204,14 @@ public partial class Screens(Main main, string folder) : Node
             main.Hud!.LieStill();
             await Frames(2);
             if (Wants("late-army" + end)) { GD.Print($"covered: {main.Hud!.Covered:P1}, alarms {string.Join(" ", main.Hud.Alarms.Calls)}"); await Save("late-army" + end); } // no text
+            if (Wants("late-chosen" + end)) // the same army after a press on its picture
+            {
+                _battle.LookAtSelected();
+                await Pass(1);
+                main.Hud!.LieStill();
+                await Frames(2);
+                await Save("late-chosen" + end);
+            }
             int giant = Mine(i => world.Types[_battle.Now.Type[i]].IsGiant);
             if (giant >= 0)
             {
