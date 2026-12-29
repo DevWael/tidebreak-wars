@@ -61,7 +61,7 @@ def name_picture():
     face, small = ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(230 * u)), ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(96 * u))
     wide = draw.textlength('TIDEBREAK', font=face); left = (W * big - wide) / 2
     draw.text((left, 560 * u), 'TIDEBREAK', font=face, fill=(240, 244, 246), anchor='ls')
-    gap = (wide - 4 * u - sum(draw.textlength(c, font=small) for c in 'WARS')) / 3; x = left + 4 * u
+    gap = 78 * u; x = (W * big - 3 * gap - sum(draw.textlength(c, font=small) for c in 'WARS')) / 2
     for c in 'WARS': draw.text((x, 672 * u), c, font=small, fill=(245, 166, 52), anchor='ls'); x += draw.textlength(c, font=small) + gap
     draw.text((W * big / 2, 1040 * u), 'Music: Kevin MacLeod (incompetech.com), CC BY 4.0, shortened', font=ImageFont.truetype(str(HERE / 'game/fonts/Barlow-Medium.ttf'), round(19 * u)), fill=(112, 120, 126), anchor='ms')
     return picture.resize((W, H), Image.Resampling.LANCZOS)
