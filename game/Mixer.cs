@@ -81,10 +81,19 @@ public partial class Mixer(Node3D ear) : Node3D
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<AudioStream, double> _over = [];
 
+    // A packed sound cannot be read, so how long it is heard was written down from the plain file: tools/sounds/smaller.py.
+    private static readonly Lazy<Dictionary<string, double>> _written = new(() => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, double>>(Godot.FileAccess.GetFileAsString("res://sounds/heard.json")) ?? []);
+
+    /// <summary>Whether it is known how long a sound is heard, without its end: from its plain samples, or from the list.</summary>
+    internal static bool Knows(AudioStream clip) => clip is AudioStreamWav { Format: AudioStreamWav.FormatEnum.Format16Bits } || IsWritten(clip.ResourcePath.GetFile().GetBaseName());
+    /// <summary>Whether it is a short sound that is packed.</summary>
+    internal static bool IsWritten(string name) => _written.Value.ContainsKey(name);
+
     /// <summary>Seconds until the rest of a sound is 20 dB quieter than its loudest moment. About half of most files is such an end.</summary>
     public static double HeardFor(AudioStream clip)
     {
         if (_over.TryGetValue(clip, out double known)) return known;
+        if (_written.Value.TryGetValue(clip.ResourcePath.GetFile().GetBaseName(), out double written)) return _over[clip] = written;
         double over = clip.GetLength();
         if (clip is AudioStreamWav { Format: AudioStreamWav.FormatEnum.Format16Bits } wav)
         {

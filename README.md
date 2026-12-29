@@ -47,6 +47,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Weight](docs/weight.md) | How vehicles, ships, aircraft and buildings lean, rock and roll, how the shader is told, and what it costs |
 | [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
+| [Smaller parts of the download](docs/download-parts.md) | How maps, .NET and models are packed, what to run after a change, and the check |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Sharp battles](docs/sharp-battles.md) | Twelve small battles with stars, their tricks, what was decided and measured |
@@ -279,6 +280,8 @@ tools/release.sh --build    # builds and packs only, into build/release-VERSION
 It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip`.
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
+
+The build also makes the pictures smaller for the download and says when a package has grown by more than 5 %: [docs/download.md](docs/download.md). The first time this takes about six minutes more on four processors; it was not measured on a Mac.
 
 The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
