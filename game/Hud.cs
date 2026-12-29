@@ -135,10 +135,10 @@ public abstract partial class HudPart(Hud hud) : Control
         QueueRedraw();
     }
 
-    /// <summary>The letters of the shortcuts stand on the keys, but dim. With a controller in the hand there are none.</summary>
-    protected static bool ShowsKeys => !Pad.InUse || Look.AllKeys;
-    /// <summary>How bright the letter of a key is: under the mouse it can be read at once, and all of them while Alt is held.</summary>
-    protected float KeyLight(Rect2 key) => Look.AllKeys || Input.IsKeyPressed(Key.Alt) || Hovers(key) ? 1 : 0.5f;
+    /// <summary>The letters of the shortcuts: none at rest, all of a panel while the mouse is on it, and all there are while Alt is held. With a controller in the hand there are none.</summary>
+    protected bool ShowsKeys => Look.AllKeys || !Pad.InUse && (_pointed || Input.IsKeyPressed(Key.Alt));
+    /// <summary>How bright the letter of a key is: the one under the mouse most of all.</summary>
+    protected float KeyLight(Rect2 key) => Look.AllKeys || Input.IsKeyPressed(Key.Alt) || Hovers(key) ? 1 : 0.8f;
     protected Color KeyInk(Rect2 key) => KeyLight(key) == 1 ? Look.Ink : new Color(Look.Quiet, KeyLight(key));
 
     public override void _Draw()
