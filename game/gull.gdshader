@@ -18,7 +18,9 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = skin;
+	// One that is far away is thinner than a point, and what lies between its corners may come out as a huge number: the glow makes a white disc of that.
+	vec3 paint = clamp(skin, 0.0, 1.0);
+	ALBEDO = paint;
 	ROUGHNESS = 0.9;
-	EMISSION = skin * 0.10 * (1.0 - 0.9 * night.x);
+	EMISSION = paint * 0.10 * (1.0 - 0.9 * night.x);
 }
