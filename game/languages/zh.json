@@ -3236,7 +3236,6 @@
   "Del": "Del",
   "Medals": "勋章",
   "{0} of {1}": "{0}/{1}",
-  "{0} of {1} won": "已获得{0}/{1}",
   "Closest: {0}": "即将达成：{0}",
   "Not readable now": "暂时读不了",
   "Your matches are still in the file. Close other programs that use it.": "对局记录还在文件里。请关闭占用它的程序。",

@@ -1691,8 +1691,8 @@ public partial class SelfTest(Main main) : Node
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
         Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
         Node? Medals() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "Medals");
-        // Godot numbers equal names, so the cards are known by their picture. The headings have one too.
-        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is PanelContainer)];
+        // Godot numbers equal names, so the cards are known by their picture.
+        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is Button)];
 
         // The page of the medals: from the page of the matches, with nothing, with some and with all, at the smallest and the largest text.
         async Task CheckMedals()
@@ -1711,7 +1711,17 @@ public partial class SelfTest(Main main) : Node
                     Video.Set(Setting.InterfaceSize, size);
                     await Frames(4);
                     Shoot($"medals-{what}-{name}");
-                    Check($"all medals are there with their names and conditions, and fit at the {name} size", Cards().Length == Medal.All.Count && Medal.All.All(m => Says(m.Name) && Says(m.About)) && Fits() && Inside() && Whole());
+                    MedalPicture[] cards = Cards();
+                    bool tells = true, fits = true;
+                    foreach (Medal medal in Medal.All)
+                    {
+                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => l.Text == medal.Name)).GetGlobalRect().GetCenter());
+                        Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
+                        await Frames(2);
+                        tells &= Says(medal.About);
+                        fits &= Fits() && Inside();
+                    }
+                    Check($"all medals are there with their names, the one under the mouse says what it is for, and all fits at the {name} size", cards.Length == Medal.All.Count && tells && fits && Whole(), $"{tells} {fits}");
                 }
                 await Tap(Key.Delete);
                 Check("the key Del deletes nothing while no matches are seen", FindButton(main, "Keep it") == null);
@@ -1729,11 +1739,7 @@ public partial class SelfTest(Main main) : Node
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);
             await Frames(4);
-            VScrollBar bar = Find<ScrollContainer>(main).Single().GetVScrollBar();
-            Button(Window(Cards()[0].GetGlobalRect().GetCenter()), MouseButton.WheelDown, true);
-            await Frames(3);
-            Shoot("medals-all-large-end");
-            Check("one turn of the wheel moves the medals by one whole row", !bar.Visible || Mathf.IsEqualApprox((float)bar.Value, (float)bar.Step) && Whole(), $"at {bar.Value} of {bar.MaxValue - bar.Page}, a row is {bar.Step}");
+            Check("the medals need no list that scrolls", !Find<ScrollContainer>(main).Any() && Whole());
             System.IO.File.AppendAllText(ProjectSettings.GlobalizePath(SampleRecord.Path), "broken\n");
             Records.Reload();
             await Tap(Key.Escape);
@@ -1752,22 +1758,8 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
 
-        // What a card says is inside it. Only one row may be cut, to show that the list goes on.
-        bool Whole()
-        {
-            ScrollContainer list = Find<ScrollContainer>(main).Single();
-            Rect2 room = list.GetGlobalRect().Grow(1);
-            int cut = 0;
-            foreach (Control card in Cards().Select(c => c.GetParent().GetParent<Control>()))
-            {
-                Rect2 edge = card.GetGlobalRect();
-                if (edge.Intersects(room.Grow(-3)) && !room.Encloses(edge)) cut++;
-                foreach (Label label in Find<Label>(card)) if (!edge.Encloses(label.GetGlobalRect())) { GD.Print($"     '{label.Text}' leaves its medal"); return false; }
-            }
-            if (cut <= (list.GetVScrollBar().Visible ? Enum.GetValues<MedalRank>().Length : 0)) return true;
-            GD.Print($"     {cut} medals are cut");
-            return false;
-        }
+        // Each medal is on the screen, and its name is inside its card.
+        bool Whole() => Cards().Select(c => c.GetParent().GetParent<Control>()).All(card => GetViewport().GetVisibleRect().Encloses(card.GetGlobalRect()) && Find<Label>(card).All(l => card.GetGlobalRect().Encloses(l.GetGlobalRect())));
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()
         {
