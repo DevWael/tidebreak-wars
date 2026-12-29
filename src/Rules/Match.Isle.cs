@@ -142,6 +142,7 @@ public sealed partial class Match
     private void Enter(Isle isle, IsleState state)
     {
         (isle.State, isle.Since) = (state, World.Tick);
+        if (state == IsleState.Walks && isle.WalkedAt == 0) isle.WalkedAt = World.Tick;
         Tell(EventKind.IsleTurns, (int)state, isle.Act, isle.X, isle.Y);
         if (state is IsleState.Rises or IsleState.Walks or IsleState.Sits) StartWave(isle, state);
     }
@@ -153,7 +154,7 @@ public sealed partial class Match
         {
             if (isle.Lost[n] != 0 || World.SlotOf(isle.Parts[n]) >= 0) continue;
             isle.Lost[n] = Math.Max(1, World.Tick);
-            (int x, int y) = PlaceOfPart(isle, n);
+            (int x, int y) = (isle.LostX[n], isle.LostY[n]) = PlaceOfPart(isle, n);
             Tell(EventKind.IslePartGone, n, isle.Gone, x, y);
             if (n != IslePlan.Heart) continue;
             isle.FellAt = World.Tick;
@@ -165,7 +166,16 @@ public sealed partial class Match
         int act = isle.Gone >= IslePlan.Opens || isle.Ashore && isle.State is IsleState.Walks or IsleState.Tramples && Map.NeverCloses(Mover.Land, Map.CellAt(isle.X, isle.Y)) ? 3 : isle.Gone >= IslePlan.Breaks ? 2 : 1;
         if (act <= isle.Act) return;
         (isle.Act, isle.Turned) = (act, World.Tick);
+        if (isle.BrokeAt == 0) (isle.BrokeAt, isle.BrokeX, isle.BrokeY, isle.BrokeFaceX, isle.BrokeFaceY, isle.BrokeLift) = (World.Tick, isle.X, isle.Y, isle.FaceX, isle.FaceY, isle.Lift(World.Tick));
         Tell(EventKind.IsleTurns, -1, act, isle.X, isle.Y);
+    }
+
+    /// <summary>For pictures and tests: one of its parts is gone.</summary>
+    public void LosePart(int part)
+    {
+        if (World.Isle is not { } isle || World.SlotOf(isle.Parts[part]) is not (>= 0 and var i)) return;
+        if (part == IslePlan.Heart) isle.Act = 3;
+        World.Remove(i, EventKind.Destroyed);
     }
 
     // ---- Its way ----
@@ -340,6 +350,7 @@ public sealed partial class Match
         foreach (int i in World.Below(side, (x, y) => IslePlan.Oval(isle.Local(x, y).Side, isle.Local(x, y).Ahead) < 1010)) World.Harm(i, 10_000_000, isle.Player);
         FindWalls(isle);
         Map.Wall(isle.Walls, true);
+        Map.OnIsle = new(isle.X, isle.Y, isle.FaceX, isle.FaceY);
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.OfIsle(i) && Map.IsBlocked(World.CellOf(i))) World.MakeRoom(i);
     }
 
@@ -362,11 +373,9 @@ public sealed partial class Match
         foreach (int i in World.Below(Setup.Players[isle.Player].Side, (x, y) => IslePlan.HeightAt(isle.Local(x, y).Side, isle.Local(x, y).Ahead) > 3000))
             if (World.Kind[i] != Mover.Foot) World.Harm(i, 10_000_000, isle.Player); else World.Harm(i, TypeAt(i).Health * 40L, isle.Player);
         Map.Wall(isle.Walls, false);
+        Map.OnIsle = null;
         isle.Walls.Clear();
     }
-
-    /// <summary>How high somebody stands on the kneeling island, in mm over the flats, or -1.</summary>
-    public int OnIsle(int x, int y) => World.Isle is { Walled: true } isle && isle.Local(x, y) is var at && Math.Abs(at.Side) < 172_000 && Math.Abs(at.Ahead) < 130_000 ? IslePlan.HeightAt(at.Side, at.Ahead) : -1;
 
     // ---- Its weapons ----
 

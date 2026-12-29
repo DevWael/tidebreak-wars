@@ -189,6 +189,9 @@ public partial class Main : Node
         ulong seed = demo ? 3 : NewSeed();
         if (WantedMission(level, demo ? level : null) is { } mission) return StartMatch(mission, open);
         if (WantedTeams(seed, !demo) is { } teams) return StartMatch(teams, open);
+        // Development only: --isle, or --isle=3 for three on the shore.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--isle")) is { } isle)
+            return StartMatch(MatchSetup.AgainstIsle(seed, NewCoast.SkerryBay.Title, level, [.. Enumerable.Range(0, isle.Length > 7 ? isle[7..].ToInt() : 1).Select(n => n == 0 && !demo && !OS.GetCmdlineUserArgs().Contains("--watch") ? (BotLevel?)null : BotLevel.Medium)]) with { Hour = OS.GetCmdlineUserArgs().Contains("--night") ? DayChoice.Night : DayChoice.Day }, open);
         // Development only: --survival, with --friend=Medium, --map=NAME and --sea=Slow.
         if (OS.GetCmdlineUserArgs().Contains("--survival"))
         {

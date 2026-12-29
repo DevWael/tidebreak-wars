@@ -379,6 +379,7 @@ public sealed partial class Snapshot
         ReadAllies(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
+        ReadIsle(match);
         Shots.Clear();
         foreach (Shot shot in world.Shots)
         {
@@ -522,7 +523,7 @@ public sealed partial class Snapshot
         return high - low < 0.9f ? (middle, middle) : (high - 0.15f, low);
     }
 
-    public static float GroundAt(Map map, int x, int y) => map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
+    public static float GroundAt(Map map, int x, int y) => map.OnIsle is { } isle && isle.HeightAt(x, y) is >= 0 and var deck ? IsleView.Raised(map, isle, x, y, deck) : map.BridgeAt(map.CellAt(x, y)) is >= 0 and var bridge && map.Bridges[bridge].Stands ? map.Bridges[bridge].Plan.Deck / 1000f : Landscape.Of(map).HeightAt(x / 1000f, y / 1000f);
 
     /// <summary>The height of a flat roof on which soldiers stand, in m above the ground. 0 where there is no house.</summary>
     public static float RoofOf(Map map, int cell) => map.KindAt(cell).IsRoof ? map.HouseAt(cell) is >= 0 and var house && house < _ruined.Length && _ruined[house] ? 1.2f : 6.5f : 0;
