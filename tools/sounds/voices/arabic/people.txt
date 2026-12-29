@@ -1,0 +1,44 @@
+announcer-usa | Man, 55, deep and warm, about 95 Hz. An old sailor, forty years at sea, a cup of coffee always in the hand. Broad and easy, breathes from the belly, talks like a favourite uncle. In danger he gets lower and firmer, never shrill. At victory you hear the grin.
+announcer-france | Man, 42, light and quick, about 130 Hz. Runs the harbour like the finest restaurant in Cairo and calls the player his guest. Elegant, one eyebrow always up, short amused breaths through the nose. In danger all charm is gone and he is fast.
+announcer-germany | Woman, 50, low alto, about 170 Hz. Chief engineer, knows every screw. Dry and exact, a small sigh before other people's mistakes, secretly fond of the player. Her warnings are hard and clear, like a hand on a switch.
+announcer-pakistan | Woman, 38, melodic, about 205 Hz. The best radar officer and the most polite person in the room. Soft landings at the end of a sentence. When the screen blinks she is crisp, and the politeness has to hurry.
+announcer-ukraine | Woman, 30, bright and very fast, about 235 Hz. Has soldered half of the control room herself. Street speech of young Cairo, a grin in every word, breath always a little short. Never afraid, only awake.
+announcer-russia | Woman, 62, very low, dark and slow, about 145 Hz. The grandmother of the whole fleet. Breathes audibly, warm gravel in the voice. Has seen worse, always. The quieter she gets, the more serious it is. She never shouts.
+announcer-china | Man, 60, medium voice, about 130 Hz. A teacher, retired twice. Marks everything like homework, stops before the important word, a pencil in the air. In danger he claps his hands: short and sharp.
+announcer-egypt | Woman, 45, full and warm, about 200 Hz, with a melody that swings wide. The mother of the harbour of Alexandria. Scolds, feeds and loves in one sentence. Her warnings are those of a mother at a busy road. The liveliest voice of all announcers.
+announcer-north-korea | Man, 35, high clear tenor, about 145 Hz. A model officer, far too correct. Every line is a parade, until something human slips out and he hurries back into the form. He has no idea that he is funny.
+announcer-iran | Man, 48, soft velvet, about 105 Hz. An old night fisherman who notices small things: a lamp, a sound, the wind. Close to the microphone, unhurried. In danger suddenly short and hard.
+unit-tank | Man, 45, deep, rough, grumbling, about 90 Hz. Drives a tank like an old lorry, loves the engine, complains about everything else. Tired breath, stiff back. In a fight he is awake at once and enjoys it.
+unit-hover | Woman, 22, bright and extremely fast, about 255 Hz. Three coffees too many. Laughs while she talks, runs out of breath, never finishes slowly.
+unit-ship | Man, 58, fine and dry, about 115 Hz. Captain, a gentleman of old Alexandria. Excuses himself before every shot. Slow, with beautiful stops, one corner of the mouth up.
+unit-infantry | Man, 32, strong, hoarse, about 125 Hz. Sergeant who walks everywhere with his men. Warm and loud, breath of somebody who marches, hands that clap.
+unit-engineer | Woman, 42, firm, about 185 Hz. Repairs everything and trusts nobody with her tools. Sighs, clicks her tongue, talks to screws. Tough outside, gold inside.
+unit-pilot | Man, 36, cool and smooth, about 120 Hz. Leans back at twice the speed of sound. A half smile in every line; in the attack the smile goes and the voice gets thin and quick.
+unit-drone | Woman, 27, quiet and deadpan, about 190 Hz. Flies from a chair, bored by miracles. Her humour is that nothing excites her. Deadpan is not flat: she plays with length, with stops, with one raised word.
+unit-sub | Man, 50, whispers nearly always, about 105 Hz. Submarine captain who hates noise. Very close, secretive, amused. One hears the smile and the held breath.
+unit-redfoot | Man, 40, big hearty voice, about 110 Hz. The heart of the street: shares tea, sings badly, hugs everybody. Laughter waits behind every word.
+unit-redtank | Man, 57, huge rough bass, about 78 Hz. A mountain that talks. Few words, long stops, each word put down like a stone. Very dry.
+unit-redboat | Man, 48, dark and soft, about 95 Hz. Night sailor, polite, a little frightening. Speaks as if somebody slept next door.
+unit-redpilot | Woman, 33, proud and clear, about 215 Hz. The best, and she knows it. Chin up, quick, enjoys her own words.
+unit-usa | Woman, 34, relaxed and loud, about 195 Hz. Always eating, always in a good mood. Big vowels, a mouth that is half full now and then.
+unit-france | Woman, 30, light and ironic, about 210 Hz. Does everything perfectly and pretends it is no effort. Lets the ends of sentences drop like a glove.
+unit-germany | Man, 38, clear and dry, about 115 Hz. Measures everything. Very quick, very precise, and overjoyed for half a second when a number is right.
+unit-pakistan | Man, 29, lively, about 140 Hz. Mad about football, comments his own life like a match. Breathless, polite, happy.
+unit-ukraine | Man, 26, fast and cheerful, about 155 Hz. Drives something he repaired with wire. Talks over the noise, always already gone.
+unit-russia | Man, 44, cold and dark, about 105 Hz. Three words are a speech. Long stops, no smile, and exactly therefore funny.
+unit-china | Woman, 40, elegant and even, about 185 Hz. Thought of it yesterday. Calm, with a tiny smile at the end.
+unit-egypt | Man, 36, warm, rich, joking, about 135 Hz. From Port Said, friend of everybody. Sings half of what he says, arms wide open.
+unit-north-korea | Woman, 28, tight and disciplined, about 220 Hz. Reports like a drill, whispers like a secret. The comedy is her seriousness.
+unit-iran | Woman, 35, soft and melodious, about 190 Hz. Slow evening voice, and for one second sharp as a hornet.
+commander-usa | Loretta Tarbrook, woman, 60, calm, dark, elegant, about 175 Hz. An admiral with nothing left to prove. Dry humour, warm ground. Takes her time before the last word. Standard Arabic.
+commander-france | Solene Courvallon, woman, 50, cool musical alto, about 170 Hz. Irony like good wine. She tastes words before she lets them go. Standard Arabic.
+commander-germany | Henning Brinkwerth, man, 58, firm dry baritone, about 120 Hz. Correct to the last screw, and suffers from the untidiness of war. Standard Arabic.
+commander-pakistan | Sarmad Tanoli, man, 62, gentle, noble, slow, about 120 Hz. The perfect host, also of his enemies. Standard Arabic.
+commander-ukraine | Nazar Stepovenko, man, 33, loud laughing tenor, about 165 Hz. Lives for speed, falls over his own words with joy. Standard Arabic, quick.
+commander-russia | Gleb Zalivnov, man, 66, hollow tired bass, about 88 Hz, close, much breath. Short sentences and long stops. Loves silence more than victory. Standard Arabic.
+commander-china | Qiao Ruolan, woman, 55, quiet and clear, about 190 Hz. A professor who already knows the end. Friendly, and that is what frightens. Standard Arabic.
+commander-egypt | Hatem Elgisrawy, man, 55, big warm baritone, about 115 Hz, fast and full of swing. Built bridges all his life and leads an army like a building site. Generous, proud, loud, a child when he wins, a friend when he loses. Egyptian. The most alive of all commanders.
+commander-north-korea | Ryu Hae-sol, woman, 45, low and controlled, about 180 Hz. Perfectly correct and deadly serious, and therefore very funny. Rarely, and only for a word, one hears a heart. Standard Arabic.
+commander-iran | Golnar Karvandi, woman, 52, deep and silky, about 165 Hz. Speaks of her aircraft as birds. A storyteller at night. Standard Arabic.
+machine-nine | Station Nine, a machine under the sea since 1961, a woman's voice of no age, about 185 Hz. The announcer of an old railway station: endlessly polite, even, a little too friendly. Never raises the voice, whatever explodes. Her life is in tiny things: a stop that is a moment too long, a word she likes. Clean Standard Arabic. (No echo: the game adds it.)
+machine-ten | Station Ten, the new model, a bright young girl's voice, about 260 Hz, a little too loud. Proud, eager, stumbles over her own joy. After "هل أحسنت؟" one hears that she waits. Never mean, never sad for long. Clean Standard Arabic.
