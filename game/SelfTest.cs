@@ -1114,10 +1114,9 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
-        await Until(() => view.Said.Contains("Something is in the way"), 60); // on a busy computer the words for the last place are still there
-        string taken = view.Said;
-        await Click(At(home), MouseButton.Left);
-        Check("a place that is taken is refused with a reason", taken.Contains("Something is in the way") && battle.Placing == plant, taken);
+        // A place that is taken: it slips beside it (more in SelfTest.NewPlayer.cs).
+        await Until(() => battle.PlaceState == Site.Fine, 60);
+        Check("over a building it slips to the nearest place", battle.PlaceState == Site.Fine && battle.PlaceCell != home && battle.Placing == plant, $"{battle.PlaceState} {battle.PlaceCell}");
         int plantAt = await Spot(plant);
         await Point(At(plantAt));
         await Until(() => battle.PlaceState == Site.Fine && view.Said == "", 30);
