@@ -35,7 +35,7 @@ public sealed partial class HouseLabels(Hud hud) : HudPart(hud)
         float jump = Mathf.Max(0, 1 - (float)(Battle.Seconds - Battle.HouseNews(n)) * 4) * 5;
         Color colour = house.Holder < 0 ? Ink : Sides.ColourOf(house.Holder);
         string text = $"{(house.Stormed ? $"{house.Ours}:{house.Foes}" : count)}";
-        float wide = 44 + (count > 0 ? Wide(text, 24, Title) : 0), high = 34 + (pointed ? 13 : 0);
+        float wide = 44 + (count > 0 ? Wide(text, Kit.Text, Title) : 0), high = 34 + (pointed ? 13 : 0);
         wide = Math.Max(wide, pointed ? all * 11 + 14 : 0);
         var box = new Rect2(at.X - wide / 2, at.Y - 36 - jump - (pointed ? 13 : 0), wide, high);
         if (Hud.IsUnderPanel(box)) return;
@@ -43,9 +43,9 @@ public sealed partial class HouseLabels(Hud hud) : HudPart(hud)
         bool chosen = Battle.Selected.Any(i => now.Within[i] == n);
         Color edge = house.Stormed && Clock % 0.4 < 0.2 ? Gold : chosen ? Good : colour;
         Part(this, box, new Color(Dark, 0.88f), new Color(edge, count > 0 ? 0.95f : 0.5f), chosen || house.Stormed ? 2.2f : 1.5f);
-        float left = count > 0 ? box.GetCenter().X - (34 + Wide(text, 24, Title)) / 2 : box.GetCenter().X - 13;
+        float left = count > 0 ? box.GetCenter().X - (34 + Wide(text, Kit.Text, Title)) / 2 : box.GetCenter().X - 13;
         Icon(this, "shelter", new Vector2(left + 13, box.Position.Y + 15), 26, colour);
-        if (count > 0) Plain(this, new Vector2(left + 31, box.Position.Y + 24), text, 24, Ink, font: Title);
+        if (count > 0) Plain(this, new Vector2(left + 31, box.Position.Y + 24), text, Kit.Text, Ink, font: Title);
         if (count > 0) Bar(this, new Rect2(box.Position.X + 4, box.Position.Y + 28, wide - 8, 3.5f), house.Well, OfHealth(house.Well));
         if (house.Holder >= 0 && Sides.Many && Sides.SideOf(house.Holder) != Sides.Own) Sides.Draw(this, box.Position + new Vector2(0, 2), 6, Sides.SignOf(Sides.SideOf(house.Holder)), colour, new Color(0, 0.02f, 0.03f, 0.9f));
         if (!pointed) return;

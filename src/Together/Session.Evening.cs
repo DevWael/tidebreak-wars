@@ -28,10 +28,10 @@ public sealed partial class Session
     {
         get
         {
-            if (Last is not { } last || Table is not { War: null } table || NewCoast.OwnCoast.Card(table.Frame.Map) != NewCoast.OwnCoast.Card(last.Setup.Map) || table.Frame.Mode != last.Setup.Mode || table.Frame.Harbour != last.Setup.Harbour || table.Frame.Survival != last.Setup.Survival || table.Frame.Mission != last.Setup.Mission) return false;
+            if (Last is not { } last || Table is not { War: null } table || NewCoast.OwnCoast.Card(table.Frame.Map) != NewCoast.OwnCoast.Card(last.Setup.Map) || table.Frame.Mode != last.Setup.Mode || table.Frame.Harbour != last.Setup.Harbour || table.Frame.Survival != last.Setup.Survival || table.Frame.Isle != last.Setup.Isle || table.Frame.Mission != last.Setup.Mission) return false;
             int[] players = LastPlayers;
             var pairs = Enumerable.Range(0, players.Length).Where(n => table.Chairs[n].Plays).Select(n => (Team: table.Chairs[n].Team, Player: players[n])).ToArray();
-            if (pairs.Any(p => p.Player < 0) || pairs.Length != last.Setup.Players.Length - (last.Setup.Survival ? 1 : 0)) return last.Setup.Mission != null && pairs.All(p => p.Player >= 0);
+            if (pairs.Any(p => p.Player < 0) || pairs.Length != last.Setup.Players.Length - (last.Setup.AgainstOne ? 1 : 0)) return last.Setup.Mission != null && pairs.All(p => p.Player >= 0);
             return pairs.All(a => pairs.All(b => (a.Team == b.Team) == (last.Setup.Players[a.Player].Side == last.Setup.Players[b.Player].Side)));
         }
     }

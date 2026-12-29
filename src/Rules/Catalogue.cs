@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport, GiantDock, Giant }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport, GiantDock, Giant, Isle }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -251,6 +251,8 @@ public sealed class UnitType
     /// <summary>A walking fortress, one for each player in a match: see World.Giants.cs. OfGiants: that, or where it is built.</summary>
     public bool IsGiant => Role == Role.Giant;
     public bool OfGiants => Role is Role.Giant or Role.GiantDock;
+    /// <summary>A part of the walking island: see World.Isle.cs.</summary>
+    public bool IsOfIsle => Role == Role.Isle;
     /// <summary>A player is not out as long as he has one of these: what makes something, or a vehicle that becomes a base.</summary>
     public bool KeepsAlive => IsCore || Role == Role.BaseVehicle;
     public bool IsBuilding => Mover == Mover.Fixed;

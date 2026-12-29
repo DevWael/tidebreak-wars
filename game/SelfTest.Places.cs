@@ -14,11 +14,8 @@ public partial class SelfTest
         await Press("Rules");
         await Frames(3);
         Shoot("places-rules");
-        Check("the rules with the places fit the screen", Fits() && Says("PLACES TO CAPTURE") && Says("MAP"));
-        // More than one rule can be off: the one under these words.
-        Label words = Find<Label>(main).First(l => l.IsVisibleInTree() && l.Text.Equals("Places to capture", StringComparison.OrdinalIgnoreCase));
-        Button off = Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text == "Off").MinBy(b => b.GetGlobalRect().GetCenter().DistanceTo(words.GetGlobalRect().GetCenter()))!;
-        await Click(off.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the rules with the places fit the screen", Fits() && Says("Places to capture") && Says("Map open"));
+        await Turn("RulePlacesSwitch");
         await Frames(3);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");

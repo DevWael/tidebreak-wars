@@ -39,13 +39,16 @@ public partial class Battle
     private static bool Sails(UnitType type) => type.Mover == Mover.Ship;
 
     /// <summary>How the model of a type is cut.</summary>
-    private static (CutModel.Manner Manner, int Triangles) MannerOf(UnitType type) => type.Mover switch
+    internal static (CutModel.Manner Manner, int Triangles) MannerOf(UnitType type) => type.Mover switch
     {
         Mover.Fixed => (new CutModel.Manner(type.Wide > 4 ? 2.4f : 1.6f, type.Wide > 7 ? 42 : type.Wide > 4 ? 30 : 16, 0.45f), 3100),
         Mover.Ship => (new CutModel.Manner(2, 0, 0.25f, Along: UnitModels.LengthOf(type) > 17 ? 3 : 2), 3400),
         Mover.Air => (new CutModel.Manner(1.6f, UnitModels.LengthOf(type) > 15 ? 18 : 9, 0.12f), 2000),
         _ => (new CutModel.Manner(1.5f, 6, 0.16f, Whole: true), 2100),
     };
+
+    /// <summary>Whether something falls apart that has a model of its own.</summary>
+    internal static bool Breaks(UnitType type) => type.Mover != Mover.Foot && !type.Chain && (type.IsBuilding || type.Figures <= 1);
 
     private Breakage.Look? LookOf(UnitType type, bool read = false)
     {
@@ -100,7 +103,9 @@ public partial class Battle
         Heal(unit);
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => type.IsBuilding ? 48 : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
-        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), stays, weight, tag: new Remains(type, scene, wet)) is not { } broken) return false;
+        bool keeps = Sails(type) && !type.IsSnare && !_sounds.Voices.Rehearses;
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken) return false;
+        if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
     }
@@ -216,11 +221,12 @@ public partial class Battle
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         PrepareToBreak();
         ClearSites();
+        LaySunken(level);
         foreach (Breakage.Broken broken in _breakage.All)
         {
             if (broken.Lives || broken.Way is not { } way || broken.Tag is not Remains it) continue;
             float age = (float)(_clock - broken.Born);
-            if (age > broken.Stays || it == _ofHouses) continue;
+            if (age > broken.Stays || it == _ofHouses || broken.Keeps && age > way.Lasts + 4) continue;
             Vector3 heart = way.PlaceOf(way.Heart, age);
             switch (it.Scene.How)
             {

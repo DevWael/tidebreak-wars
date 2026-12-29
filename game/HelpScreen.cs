@@ -9,7 +9,6 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
 {
     public event Action? Closed;
     private VBoxContainer _page = null!;
-    private Button[] _tabs = [];
 
     public override void _Ready()
     {
@@ -17,13 +16,11 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         MatchChoice.Load();
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("How to play"), overBattle, overBattle ? Menu.OverBattle : 0.55f);
         AddChild(root);
-        HBoxContainer tabs = Menu.Head(body);
-        _tabs = Menu.Choice(tabs, [T("The war"), T("Controller"), T("All keys")], !keys ? 0 : Pad.InUse ? 1 : 2, Show, 190, 48, 21);
-        _tabs[0].GetParent().SetMeta(PadMenus.Tabs, true);
+        Menu.Tabs(body, [T("The war"), T("Controller"), T("All keys")], !keys ? 0 : Pad.InUse ? 1 : 2, Show, 208);
         _page = Menu.Panel(body, Menu.Tight ? 8 : 12, sides: 26, above: Menu.Tight ? 14 : 20);
         _page.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
         HBoxContainer foot = Menu.Row(body);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
         Show(!keys ? 0 : Pad.InUse ? 1 : 2);
     }
 
@@ -104,7 +101,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         }
     }
 
-    private void Head(string name) => Menu.Heading(_page, name, 26, Menu.Gold);
+    private void Head(string name) => Menu.Heading(_page, name, Kit.Title);
 
     private static VBoxContainer Card(HBoxContainer into)
     {
@@ -116,11 +113,11 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
     private static void Title(VBoxContainer into, string icon, string name)
     {
         HBoxContainer row = Menu.Row(Inset(into, 0), 8);
-        if (icon != "") Menu.Sign(row, icon, 24, Menu.Sea);
-        Menu.Heading(row, name, 23);
+        if (icon != "") Menu.Sign(row, icon, 24, Kit.Quiet);
+        Menu.Heading(row, name, Kit.Text);
     }
 
-    private static void Text(VBoxContainer into, string text) => Menu.Words(Inset(into, 10), text, 18, new Color("d3e2ea"), wrap: 200).CustomMinimumSize = new Vector2(200, Menu.Tight ? 66 : 70);
+    private static void Text(VBoxContainer into, string text) => Menu.Words(Inset(into, 10), text, Kit.Small, Kit.Quiet, wrap: 200).CustomMinimumSize = new Vector2(200, Menu.Tight ? 66 : 70);
 
     private static MarginContainer Inset(Container into, int below)
     {
@@ -153,18 +150,18 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         public override void _Draw()
         {
             var gauge = new Rect2(Size.X - 32, 12, 18, Size.Y - 24);
-            DrawRect(gauge.Grow(3), new Color(Menu.Dark, 0.88f));
+            DrawRect(gauge.Grow(3), new Color(Kit.Ground, 0.88f));
             float full = gauge.Size.Y * (0.06f + 0.90f * level / 3);
-            DrawRect(new Rect2(gauge.Position.X, gauge.End.Y - full, gauge.Size.X, full), new Color("2f9fe0"));
-            DrawRect(new Rect2(gauge.Position.X, gauge.End.Y - full, gauge.Size.X, 3), Menu.Sea);
+            DrawRect(new Rect2(gauge.Position.X, gauge.End.Y - full, gauge.Size.X, full), new Color(Kit.Chosen, 0.6f));
+            DrawRect(new Rect2(gauge.Position.X, gauge.End.Y - full, gauge.Size.X, 3), Kit.Rest);
             if (way == 0) return;
             float up = -way, step = (float)(_clock * 1.4 % 1);
-            Color colour = way > 0 ? Menu.Sea : Menu.Gold;
+            Color colour = way > 0 ? Kit.Chosen : Kit.Rest;
             for (int n = 0; n < 3; n++)
             {
                 var tip = new Vector2(Size.X - 64, Size.Y / 2 + up * (20 * (n - 1 + step) + 4));
                 float light = 1 - Math.Abs(n - 1 + step - 0.5f) / 1.6f;
-                DrawPolyline([tip + new Vector2(-17, -12.500f * up), tip, tip + new Vector2(17, -12.500f * up)], new Color(Menu.Dark, light), 11, true);
+                DrawPolyline([tip + new Vector2(-17, -12.500f * up), tip, tip + new Vector2(17, -12.500f * up)], new Color(Kit.Ground, light), 11, true);
                 DrawPolyline([tip + new Vector2(-15, -11 * up), tip, tip + new Vector2(15, -11 * up)], new Color(colour, light), 6, true);
             }
         }
@@ -197,11 +194,11 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
 
     private void AddKeys()
     {
-        // What a beginner needs stands first and alone, in gold.
-        PanelContainer field = Menu.Field(_page, 18, Menu.Tight ? 8 : 14, new Color(Menu.Gold, 0.55f));
+        // What a beginner needs stands first and alone.
+        PanelContainer field = Menu.Field(_page, 18, Menu.Tight ? 8 : 14);
         VBoxContainer first = Menu.Column(field, Menu.Tight ? 4 : 8);
         HBoxContainer head = Menu.Row(first, 14);
-        Menu.Heading(head, T("Enough for your first match"), 24, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Heading(head, T("Enough for your first match"), Kit.Title).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         HBoxContainer basics = Menu.Row(first, 24);
         VBoxContainer[] part = [.. Enumerable.Range(0, 3).Select(_ => Menu.Column(basics, Menu.Tight ? 2 : 6, true))];
         for (int n = 0; n < First.Length; n++)
@@ -239,7 +236,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
 
         static void Heading(VBoxContainer into, string name)
         {
-            Label label = Menu.Heading(into, name, 22, Menu.Sea);
+            Label label = Menu.Heading(into, name, Kit.Text);
             (label.CustomMinimumSize, label.VerticalAlignment) = (new Vector2(0, Menu.Tight ? 32 : Language.IsEnglish ? 44 : 36), VerticalAlignment.Bottom);
         }
     }
@@ -263,10 +260,10 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         foreach (string say in says)
         {
             (string text2, int letters) = fits ? (say, size) : Look.Fit(most, size, say);
-            Menu.Cap(caps, text2, letters, first);
+            Menu.Cap(caps, text2, letters, false);
         }
-        Label words = Menu.Words(line, text, first ? 20 : 18, first ? Menu.Ink : new Color("e2edf3"), first ? Look.Strong : null);
-        (words.SizeFlagsHorizontal, words.ClipText, words.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
+        Label words = Menu.Words(line, text, first ? Kit.Text : Kit.Small, Kit.Rest, first ? Look.Strong : null);
+        Menu.Fitted(words, first ? Kit.Text : Kit.Small, first ? Look.Strong : null);
         return line;
     }
 }

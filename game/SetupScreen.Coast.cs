@@ -12,6 +12,8 @@ public sealed partial class SetupScreen
 
     private void ShowCoast()
     {
+        // The name of a map made by hand is on its tile, which is lit.
+        _head.Visible = !MatchChoice.Open.Any(m => m.Title == MatchChoice.Map);
         _head.Show(Shown(MatchChoice.Map).Caps(), MatchChoice.OnCoast ? MatchChoice.CoastNumber : null);
         // The arrows would jump over them: from the maps up to a flag far at the left.
         foreach (ShoreKey key in _shores) key.FocusNeighborTop = MatchChoice.OnCoast ? key.GetPathTo(_head.Another) : "";

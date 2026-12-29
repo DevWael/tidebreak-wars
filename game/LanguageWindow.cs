@@ -9,11 +9,11 @@ public static partial class LanguageWindow
     /// <param name="changed">Makes the screen again in the new language.</param>
     public static Button Key(Container into, Control over, Action changed) => Key(into, () => Open(over, changed));
 
-    public static Button Key(Container into, Action open, float high = 46)
+    public static Button Key(Container into, Action open, float high = Kit.Low)
     {
         // On an English screen the button also has the language of the computer, or Arabic, for those who read no English. On all others it has English.
         Language.Tongue other = !Language.IsEnglish ? Language.All[0] : Language.Find(OS.GetLocaleLanguage()) is { Id: not "en" } own && Language.HasTexts(own) ? own : Language.Find("ar")!;
-        Button key = Menu.Key(into, $"{Short(Language.Now)}  |  {Short(other)}", open, 0, high, size: 20, icon: "globe", option: true);
+        Button key = Menu.Key(into, $"{Short(Language.Now)}  |  {Short(other)}", open, 0, high, size: Kit.Text, icon: "globe", option: true);
         (key.ToggleMode, key.Name) = (false, "LanguageKey");
         key.AddThemeFontOverride("font", Both());
         return key;
@@ -40,10 +40,10 @@ public static partial class LanguageWindow
     }
 
     /// <summary>The two settings, one below the other: for the window of the first screen and for the page of the settings.</summary>
-    public static void Fill(VBoxContainer body, Action changed)
+    public static void Fill(VBoxContainer body, Action changed, int columns = 3)
     {
         Head(body, T("Language of the game"));
-        Grid(body, "Texts", [.. Language.All.Where(Language.HasTexts)], Language.Now, tongue => // no text
+        Grid(body, "Texts", [.. Language.All.Where(Language.HasTexts)], Language.Now, columns, tongue => // no text
         {
             if (tongue == Language.Now) return;
             Settings.SetLanguage(tongue);
@@ -55,9 +55,9 @@ public static partial class LanguageWindow
         body.AddChild(speaker);
         HBoxContainer head = Head(body, T("Language of the voices"));
         Menu.Gap(head);
-        Button play = Menu.Key(head, T("Listen"), Hear, 0, 38, size: 18, icon: "speaker", option: true);
+        Button play = Menu.Key(head, T("Listen"), Hear, 0, Kit.Low, size: Kit.Text, icon: "speaker", option: true);
         (play.ToggleMode, play.Name) = (false, "HearVoice");
-        Grid(body, "Voice", [.. Language.All.Where(Language.HasVoices)], Language.Voice, tongue => { Settings.SetVoiceLanguage(tongue.Id); Hear(); }); // no text
+        Grid(body, "Voice", [.. Language.All.Where(Language.HasVoices)], Language.Voice, columns, tongue => { Settings.SetVoiceLanguage(tongue.Id); Hear(); }); // no text
 
         // A short line of the announcer, in what was chosen.
         void Hear()
@@ -72,7 +72,7 @@ public static partial class LanguageWindow
     {
         HBoxContainer row = Menu.Row(into, 12);
         row.CustomMinimumSize = new Vector2(0, 40);
-        Menu.Heading(row, name, 24, Menu.Gold);
+        Menu.Heading(row, name, Kit.Title);
         return row;
     }
 
@@ -87,17 +87,17 @@ public static partial class LanguageWindow
         }
     }
 
-    private static void Grid(Container into, string setting, Language.Tongue[] tongues, Language.Tongue now, Action<Language.Tongue> choose)
+    private static void Grid(Container into, string setting, Language.Tongue[] tongues, Language.Tongue now, int columns, Action<Language.Tongue> choose)
     {
-        var grid = new GridContainer { Columns = 3 };
+        var grid = new GridContainer { Columns = columns, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 8);
         grid.AddThemeConstantOverride("v_separation", 8);
         into.AddChild(grid);
         var group = new ButtonGroup();
         foreach (Language.Tongue tongue in tongues)
         {
-            Button key = Menu.Key(grid, Language.HasLetters(tongue) ? tongue.Name : tongue.English, () => choose(tongue), 226, 48, size: 19, option: true);
-            (key.ButtonGroup, key.Name) = (group, $"{setting}-{tongue.Id}");
+            Button key = Menu.Key(grid, Language.HasLetters(tongue) ? tongue.Name : tongue.English, () => choose(tongue), 226, Kit.High, size: Kit.Text, option: true);
+            (key.ButtonGroup, key.SizeFlagsHorizontal, key.Name) = (group, Control.SizeFlags.ExpandFill, $"{setting}-{tongue.Id}");
             key.AddThemeFontOverride("font", Both());
             key.SetPressedNoSignal(tongue == now);
         }

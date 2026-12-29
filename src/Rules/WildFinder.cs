@@ -19,6 +19,7 @@ internal sealed class WildFinder
     private readonly byte[] _kind;
     private readonly bool[] _bars;                              // kinds of ground that no track gets through
     private readonly bool[] _open, _dry;                        // where tanks from the start places get at the Ebb, and at the Flood
+    private bool[]? _alone;                                     // where the first of them gets at the Ebb
     private readonly (int X, int Z)[] _homes;
     private readonly (int A, int B)[] _pairs;
 
@@ -31,8 +32,9 @@ internal sealed class WildFinder
         (_wide, _high, _ground, _kind) = MapFile.Read(plan.Id);
         _homes = [.. plan.Starts.Select(s => (s.Land[0] / 1000, s.Land[1] / 1000))];
         _bars = [.. GroundKind.All.Select(k => k.Speed[(int)Tread.Tracks] == 0)];
-        _open = Reached(_kind, _bars, int.MinValue, _homes);
-        _dry = Reached(_kind, _bars, Wet, _homes);
+        (bool[] open, bool[] dry) = ([], []);
+        Parallel.Invoke(() => open = Reached(int.MinValue, _homes), () => dry = Reached(Wet, _homes));
+        (_open, _dry) = (open, dry);
         // Neighbours: nobody else stands in the circle between them.
         _pairs = [.. from a in Enumerable.Range(0, _homes.Length) from b in Enumerable.Range(a + 1, _homes.Length - a - 1)
             where Enumerable.Range(0, _homes.Length).All(c => c == a || c == b || Square(_homes[a], _homes[c]) + Square(_homes[b], _homes[c]) >= Square(_homes[a], _homes[b])) select (a, b)];
@@ -63,20 +65,40 @@ internal sealed class WildFinder
     private int At(int x, int z) => Has(x, z) ? _ground[Cell(x, z)] : int.MinValue / 2;
     private static (int X, int Z) Along((int X, int Z) from, (int X, int Z) way, int far) => (from.X + way.X * far / 1000, from.Z + way.Z * far / 1000);
 
-    private bool[] Reached(byte[] kind, bool[] bars, int least, (int X, int Z)[] homes, (int X, int Z)? bow = null, (int X, int Z) stern = default)
+    /// <param name="bow">With a hull that lies there, from its bow to its stern.</param>
+    private bool[] Reached(int least, (int X, int Z)[] homes, (int X, int Z)? bow = null, (int X, int Z) stern = default)
     {
+        least = Math.Max(least, -Map.WadeDepth);
         var seen = new bool[_ground.Length];
-        var queue = new Queue<int>();
-        foreach ((int x, int z) in homes) if (!seen[Cell(x, z)]) { seen[Cell(x, z)] = true; queue.Enqueue(Cell(x, z)); }
-        while (queue.TryDequeue(out int cell))
-            for (int n = 0; n < 4; n++)
+        // Under the hull nobody gets through. It is marked first, so that only the cells around it are asked.
+        var under = new List<int>();
+        if (bow is { } b)
+        {
+            const int beside = WildPlan.HullHalf + 3;
+            for (int z = Math.Max(0, (Math.Min(b.Z, stern.Z) - beside) / 2 - 1); z <= Math.Min(_high - 1, (Math.Max(b.Z, stern.Z) + beside) / 2 + 1); z++)
+                for (int x = Math.Max(0, (Math.Min(b.X, stern.X) - beside) / 2 - 1); x <= Math.Min(_wide - 1, (Math.Max(b.X, stern.X) + beside) / 2 + 1); x++)
+                    if (WildClock.FromLine(x * 2, z * 2, b.X, b.Z, stern.X, stern.Z).Far <= beside) under.Add(z * _wide + x);
+        }
+        foreach (int cell in under) seen[cell] = true;
+        var queue = new List<int>();
+        var starts = new HashSet<int>();
+        foreach ((int x, int z) in homes) if (starts.Add(Cell(x, z))) { seen[Cell(x, z)] = true; queue.Add(Cell(x, z)); }
+        for (int n = 0; n < queue.Count; n++)
+        {
+            int cell = queue[n], x = cell % _wide, ground = _ground[cell];
+            if (x + 1 < _wide) Go(cell + 1);
+            if (x > 0) Go(cell - 1);
+            if (cell + _wide < seen.Length) Go(cell + _wide);
+            if (cell >= _wide) Go(cell - _wide);
+
+            void Go(int next)
             {
-                int x = cell % _wide + (n == 0 ? 1 : n == 1 ? -1 : 0), z = cell / _wide + (n == 2 ? 1 : n == 3 ? -1 : 0), next = z * _wide + x;
-                if (x < 0 || z < 0 || x >= _wide || z >= _high || seen[next] || _ground[next] < Math.Max(least, -Map.WadeDepth) || bars[kind[next]] || Math.Abs(_ground[next] - _ground[cell]) > Map.MaxStep) continue;
-                if (bow is { } b && WildClock.FromLine(x * 2, z * 2, b.X, b.Z, stern.X, stern.Z).Far <= WildPlan.HullHalf + 3) continue;
+                if (seen[next] || _ground[next] < least || _bars[_kind[next]] || Math.Abs(_ground[next] - ground) > Map.MaxStep) return;
                 seen[next] = true;
-                queue.Enqueue(next);
+                queue.Add(next);
             }
+        }
+        foreach (int cell in under) if (!starts.Contains(cell)) seen[cell] = false;
         return seen;
     }
 
@@ -429,7 +451,9 @@ internal sealed class WildFinder
         Bend a = place.Streams[0][^2], b = place.Streams[0][^1];
         int far = Far((a.X, a.Z), (b.X, b.Z));
         (int X, int Z) stern = (b.X + (a.X - b.X) * WildPlan.HullLong / far, b.Z + (a.Z - b.Z) * WildPlan.HullLong / far);
-        bool[] one = Reached(_kind, _bars, int.MinValue, _homes[..1], (b.X, b.Z), stern), before = Reached(_kind, _bars, int.MinValue, _homes[..1]), all = Reached(_kind, _bars, int.MinValue, _homes, (b.X, b.Z), stern);
+        (bool[] one, bool[] all) = ([], []);
+        bool[] before = _alone ??= Reached(int.MinValue, _homes[..1]);
+        Parallel.Invoke(() => one = Reached(int.MinValue, _homes[..1], (b.X, b.Z), stern), () => all = Reached(int.MinValue, _homes, (b.X, b.Z), stern));
         if (_homes.Any(h => one[Cell(h.X, h.Z)] != before[Cell(h.X, h.Z)]) || !all[Cell(place.Gift[0], place.Gift[1])]) return false;
         // And no corner of the shore is shut in between the hull and the water: the wreck never goes away.
         int lost = 0;

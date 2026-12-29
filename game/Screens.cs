@@ -34,6 +34,7 @@ public partial class Screens(Main main, string folder) : Node
         await Colours();
         await Allies();
         await SharedWaves();
+        await WalkingIsland();
         await Replay();
         await Army();
         await Fleet();
@@ -435,7 +436,7 @@ public partial class Screens(Main main, string folder) : Node
         foreach ((string name, Best[] best, string[] medals) in ((string, Best[], string[])[])[("victory-medals", news, ["two-flags", "dry-boots", "old-hands"]), ("victory-medals-five", news, ["two-flags", "sand-and-sea", "rock-in-the-surf", "against-the-current", "nothing-for-the-sea"]), ("victory-medals-all", news, [.. Medal.All.Select(m => m.Id)])])
         {
             main.PreviewResult(best, [.. medals.Select(id => Medal.Find(id)!)]);
-            await Save(name, 8);
+            await Save(name, 30); // the lines run in
         }
     }
 
@@ -448,7 +449,7 @@ public partial class Screens(Main main, string folder) : Node
         if (counts) _battle.Match.Setup.Players[Battle.Player] = _battle.Match.Setup.Players[Battle.Player] with { Computer = null };
         for (int n = 0; n < 200 && !main.HasScreen; n++) await Frames(1);
         await Mouse(1900, 1060);
-        await Save(name, 8);
+        await Save(name, 30); // the lines run in
     }
 
     // ---- Building blocks ----

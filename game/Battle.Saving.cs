@@ -76,7 +76,13 @@ public partial class Battle
         {
             // Whatever goes wrong with the save, the match goes on.
             if (head != null)
-                try { wanted.SetResult(new SavedMoment(head, State.Save(), screen)); }
+                try
+                {
+                    long from = Stopwatch.GetTimestamp();
+                    byte[] match = State.Save();
+                    Stalls.Saved(Stopwatch.GetTimestamp() - from); // the world stands for as long
+                    wanted.SetResult(new SavedMoment(head, match, screen));
+                }
                 catch (Exception problem) { wanted.SetException(problem); }
             if (tick) Play();
         });
@@ -132,7 +138,7 @@ public partial class Battle
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
             Course = Course, Witness = Witness, Chronicle = Chronicle, Held = _held, Talk = _talk, Heard = _heard, Narrated = _narrated, Narrator = _narrator.Memory, Alerts = Alerts.Kept, Words = _words, FieldSeen = _fieldSeen,
-            Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
+            Sunken = _sunken, Warned = _warned, TideSaid = TideSaid, FirstUnits = FirstUnits,
         };
 
         WaitingOrder[] Waits(List<Command> orders) => [.. orders.Select(o => new WaitingOrder(o, _notes.GetValueOrDefault(o)))];
@@ -155,6 +161,7 @@ public partial class Battle
         (OrdersGiven, _lastOrder, LongestWait) = (memory.OrdersGiven, memory.LastOrder, memory.LongestWait);
         (SpeedStep, _atOnce, _follows, _greeted, _clock, _time) = (memory.SpeedStep, memory.AtOnce, memory.Follows, memory.Greeted, memory.Clock, memory.Time);
         memory.FieldSeen.CopyTo(_fieldSeen, 0);
+        _sunken.AddRange(memory.Sunken);
         memory.Held.CopyTo(_held, 0);
         (_heard, _narrated) = (memory.Heard, memory.Narrated);
         (_warned, TideSaid, FirstUnits) = (memory.Warned, memory.TideSaid, memory.FirstUnits);
@@ -195,6 +202,7 @@ public partial class Battle
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
         [(typeof(Battle), "Spoken")] = Short, [(typeof(Battle), "Pilot")] = "for pictures only", [(typeof(Battle), "_saidAt")] = "for pictures only", [(typeof(Battle), "Commanders")] = Again, [(typeof(Battle), "LastWord")] = "said when all is over", [(typeof(Battle), "_lastWordWaits")] = "said when all is over",
+        [(typeof(Battle), "_seaFloor")] = Made, [(typeof(Battle), "_dive")] = View, [(typeof(Battle), "_shoals")] = Made, [(typeof(Battle), "_shipsNow")] = Again, [(typeof(Battle), "_foaming")] = Again, [(typeof(Battle), "_wet")] = Again, [(typeof(Battle), "_blast")] = Again, [(typeof(Battle), "_sterns")] = Made, [(typeof(Battle), "_torpedo")] = Again, [(typeof(Battle), "_standing")] = Again, [(typeof(Battle), "_toLay")] = "worked out from the ships that sank",
         [(typeof(Battle), "_firstCamp")] = "a loaded match looks where the camera was, and the units stand elsewhere by then",
         [(typeof(Battle), "_wild")] = Again, [(typeof(Battle), "_stirred")] = Short,
         [(typeof(Battle), "_goalTold")] = "follows from the waves", [(typeof(Battle), "_harbours")] = Made, [(typeof(Battle), "GoalReached")] = Told,
@@ -233,6 +241,8 @@ public partial class Battle
         [(typeof(Battle), "_houseFell")] = "a loaded match shows its ruins from the match", [(typeof(Battle), "_houseShakes")] = Short, [(typeof(Battle), "_boarded")] = Short, [(typeof(Battle), "LastShown")] = Short, [(typeof(Battle), "_cameFrom")] = Short,
         [(typeof(Battle), "_giants")] = "how a giant stands follows from the match", [(typeof(Battle), "_asksForGiants")] = Again, [(typeof(Battle), "_sight")] = Again, [(typeof(Battle), "_shock")] = Short, [(typeof(Battle), "_treads")] = Short, [(typeof(Battle), "_tread")] = Short, [(typeof(Battle), "_stilled")] = Short, [(typeof(Battle), "_rotors")] = Short, [(typeof(Battle), "_washed")] = Short, [(typeof(Battle), "_settles")] = "only at the end of a replay", [(typeof(Battle), "_foamed")] = Short, [(typeof(Battle), "_boomed")] = Short, [(typeof(Battle), "_strikes")] = Short,
         [(typeof(Battle), "_flying")] = Short, [(typeof(Battle), "_landed")] = Short, [(typeof(Battle), "_dresses")] = Again, [(typeof(Battle), "_armies")] = Again,
+        [(typeof(Battle), "_isle")] = Again, [(typeof(Battle), "_isleMarks")] = Again, [(typeof(Battle), "_isleFalls")] = Again, [(typeof(Battle), "_isleGlow")] = Again, [(typeof(Battle), "_legWater")] = Again, [(typeof(Battle), "_isleGulls")] = Again, [(typeof(Battle), "_isleRound")] = Again, [(typeof(Battle), "_isleRaise")] = Again, [(typeof(Battle), "_isleAims")] = Short, [(typeof(Battle), "_rockFell")] = Short, [(typeof(Battle), "_isleBurst")] = Short, [(typeof(Battle), "_isleTick")] = Short, [(typeof(Battle), "_isleStirred")] = Short, [(typeof(Battle), "_isleSalvos")] = Short,
+        [(typeof(Battle), "_isleWatch")] = "only while the island falls, and then the view goes there anew", [(typeof(Battle), "_isleLeft")] = "only while the island falls, and then the view goes there anew", [(typeof(Battle), "_isleEye")] = "only while the island falls, and then the view goes there anew",
         [(typeof(Battle), "DrawsMore")] = Made, [(typeof(Battle), "_shownGiants")] = Again,
         [(typeof(Battle), "Photo")] = View, [(typeof(Battle), "PhotoWanted")] = Told, [(typeof(Battle), "EyesWanted")] = Told, [(typeof(Battle), "_beforePhoto")] = View, [(typeof(Battle), "_cameraBefore")] = View, [(typeof(Battle), "_stands")] = Again, [(typeof(Battle), "_tall")] = Again, [(typeof(Battle), "_photoNight")] = View,
         [(typeof(Battle), "Together")] = Net, [(typeof(Battle), "_turn")] = Net, [(typeof(Battle), "_sent")] = Net, [(typeof(Battle), "_print")] = Net, [(typeof(Battle), "_keptNow")] = Net, [(typeof(Battle), "Kept")] = Net, [(typeof(Battle), "_led")] = Net, [(typeof(Battle), "_forgot")] = Net, [(typeof(Battle), "_signs")] = Net, [(typeof(Battle), "_answers")] = Net, [(typeof(Battle), "SignsWanted")] = Told, [(typeof(Battle), "Race")] = "a battle of a race is not saved",

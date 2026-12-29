@@ -193,7 +193,7 @@ public sealed partial class SeaLife : Node3D
     }
 
     /// <summary>A body, a tail, a beak and two wings with a joint, flying towards +Z, 2.4 m from tip to tip.</summary>
-    private static ArrayMesh GullShape()
+    internal static ArrayMesh GullShape()
     {
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);

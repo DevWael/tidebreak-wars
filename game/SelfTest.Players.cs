@@ -75,7 +75,7 @@ public partial class SelfTest
         await Hit("Country3");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("Esc goes back from the countries to the players", FindButton(main, "4 against 4") != null && MatchChoice.Seats[3].Level == BotLevel.Admiral);
+        Check("Esc goes back from the countries to the players", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
         MatchSetup own = MatchChoice.Setup(7);
         Check("each place has what was chosen", own.Players.Length == 7 && own.Players[2].Country == "china" && own.Players[4].Computer == BotLevel.Admiral && Teams(own) == "0P 0E 0E 0E 1A 2E 1E", Teams(own));
         Shoot("players-mixed");

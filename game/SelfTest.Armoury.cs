@@ -226,6 +226,17 @@ public partial class SelfTest
             int Sum() => view.Everybody.Where(u => world.Player[u] == 1).Sum(u => world.Health[u]);
         }
         view.LeaveRange();
+        // The first attack of a submarine is seen from below, and the sea is high for it. Whoever comes next finds it as it was.
+        ArmouryPiece boat = view.Plan.Pieces.First(p => p.Type.Id == "pike"); // no text
+        view.Seen("pike", false);
+        bool high = view.High;
+        view.Try(boat.Type, boat.Coat, null, 1);
+        bool directed = view.Directed, below = false, fired = false;
+        for (int n = 0; n < 900 && view.Directed; n++) { await Frames(1); below |= view.Battle.Diving is { Under: true }; fired |= world.Shots.Count > 0; }
+        Check("the first attack of a submarine is seen from under the sea", directed && below && fired && view.Below && !view.Directed, $"{directed} {below} {fired}");
+        view.SetBelow(false);
+        Check("and then the sea is as the player left it", !view.Below && view.High == high && view.Eye.Pace == 1);
+        view.LeaveRange();
         Check("everybody finds a place on the range", lost.Count == 0, string.Join(", ", lost));
         Check("whoever has a weapon uses it there", idle.Count == 0, string.Join(", ", idle));
         Check("every word of the cards has a picture", strange.Count == 0, "\n     " + string.Join("\n     ", strange));

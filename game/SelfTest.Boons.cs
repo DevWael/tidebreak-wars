@@ -20,10 +20,10 @@ public partial class SelfTest
         await Frames(3);
         Check("the rules fit with the switch for powers", Fits());
         Shoot("boons-rules");
-        await Click(Find<Button>(main).First(b => b.IsVisibleInTree() && b.Text == "Off").GetGlobalRect().GetCenter(), MouseButton.Left); // the powers stand above the places
+        await Turn("RulePowersSwitch");
         await Frames(3);
         Check("a click there switches them off", !MatchChoice.Boons && MatchChoice.Places);
-        await Click(Find<Button>(main).First(b => b.IsVisibleInTree() && b.Text == "On").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Turn("RulePowersSwitch");
         await Frames(3);
         Check("and on again", MatchChoice.Boons);
         await Press("Done");

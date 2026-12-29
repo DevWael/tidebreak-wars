@@ -67,7 +67,9 @@ public partial class SelfTest
         await Press("To the table");
         Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1)) && Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 0));
         await Frames(40);
-        Check("everybody is ready, and the key says what comes", Seen("Go") is { Disabled: false, Text: "REVENGE" } && Seen("NextSides") != null && Seen("AnotherCoast") != null && Seen("NextTeams") == null && Fits() && Inside(), Seen("Go")!.Text);
+        async Task<bool> Mixes() { await Hit("TeamForm"); bool there = Seen("NextTeams") != null; await Tap(Key.Escape); await Frames(2); return there; }
+        Check("two have no teams to mix", !await Mixes());
+        Check("everybody is ready, and the key says what comes", Seen("Go") is { Disabled: false, Text: "REVENGE" } && Seen("NextSides") != null && Seen("AnotherCoast") != null && Fits() && Inside(), Seen("Go")!.Text);
         Shoot("evening-table");
         int[] before = host.Last!.Value.Starts;
         await Hit("NextSides");
@@ -80,7 +82,7 @@ public partial class SelfTest
         await Wins(battle, 1);
         await Press("To the table");
         Check("and has a chair afterwards", await Soon(() => main.ScreenNow is TogetherScreen && host.Table?.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && Seen("Go") is { Disabled: false }));
-        Check("the third one can be mixed in", await Soon(() => Seen("NextTeams") != null));
+        Check("the third one can be mixed in", await Mixes());
         await Frames(6);
 
         // ---- A tournament ----
