@@ -58,6 +58,8 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- giants [matches] [level] [teams=1v1] [from=1] [threads=3] [off] [story] [full]     when giants come, what becomes of them, and whether their owners win. off: the same matches without them. full: everybody has one after three minutes, and the time of a tick is measured
 //   dotnet run -c Release --project src/SpeedTest -- talk [matches] [vents] [story]        what the enemy commanders say and when; story prints every line
 //   dotnet run -c Release --project src/SpeedTest -- saves [matches=8] [minutes=5] [late=20] [from=0]   matches with everything drawn by chance, saved at some moment, loaded and played on beside the one that was never saved
+//   dotnet run -c Release --project src/SpeedTest -- prints [minutes=6] [only=WORD] [threads=3] [times]   48 different matches, each with its fingerprint: run it before and after a change that should change nothing, and compare
+//   dotnet run -c Release --project src/SpeedTest -- ticks [minutes=15] [seed=5] [teams=1v1v1v1v1v1]   the heaviest match we know, half minute by half minute: six rich Admirals on the map for eight
 //   dotnet run -c Release --project src/SpeedTest -- hunt [matches=20] [minutes=60] [from=0] [threads=3] [seconds=600] [only=17] [once] [story] [kind=bases|survival|mission|vents|harbour|wild|giants] [less=Stuck]   looks for faults: matches with everything
 //                       drawn by chance, rules that always hold, a save in the middle of each and a replay of each third. once leaves save and replay out. See docs/hunt.md
 //   dotnet run -c Release --project src/SpeedTest -- replays [teams=1v1] [level] [minutes=30] [from=1] map="Great Delta"     a match, and the same from its replay: whether it is the same, how large it is, how long everything takes
@@ -90,6 +92,8 @@ if (mode == "film") return FilmCheck.Run(args.Length > 1 ? args[1] : "1v1", name
 if (mode == "story") return StoryCheck.Run(args[1], parallel, args.Contains("back"));
 if (mode == "music") return MusicCheck.Run(args.Length > 1 ? args[1] : "1v1", named ?? "Storm Coast", int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "45"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), sea, day, args);
 if (mode == "harbours") return HarbourCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : null);
+if (mode == "prints") return Prints.Show(args[1..]);
+if (mode == "ticks") return Ticks.Show(args[1..]);
 if (mode == "seas") return SeaCheck.All(named);
 if (mode == "places") return PlaceCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), sea);
 if (mode == "houses") return HouseCheck.Show(named ?? "Great Delta", Number(1, 6), Level(2), args);
@@ -134,10 +138,12 @@ if (mode == "fleets")
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
+if (mode == "together") return WarTogether.Show(args);
 if (mode == "wars") { WarCheck.Run(Number(1, 300)); return 0; }
 if (mode == "hunt") return Hunt.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "ferries") return Ferries.Run(args[1..]) == 0 ? 0 : 1;
 if (mode == "missions") { Missions.Run(args[1..]); return 0; }
+if (mode == "ground") return Ground.Show(args[1..]);
 if (mode == "sharp") { Sharp.Run(args[1..]); return 0; }
 if (mode == "waves")
 {

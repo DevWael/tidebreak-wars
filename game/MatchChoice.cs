@@ -115,11 +115,13 @@ public static partial class MatchChoice
     public static void UseMap(string title) => Map = title;
 
     /// <summary>The match as the rules want it. Chance decides the enemy now, when the player left it open.</summary>
-    public static MatchSetup Setup(ulong seed)
+    /// <param name="together">For a table with other people: nobody gets the easier match of a beginner there.</param>
+    public static MatchSetup Setup(ulong seed, bool together = false)
     {
         if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour }));
+        MatchSetup wished = Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour });
+        return Near(together ? wished : Newcomer.Ease(wished));
     }
 
     private static string Someone(ulong seed)

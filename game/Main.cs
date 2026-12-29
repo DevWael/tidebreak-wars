@@ -104,6 +104,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--war-show=")) is { } war) AddChild(new WarShow(this, war[11..]));
         else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
         {
@@ -111,7 +112,7 @@ public partial class Main : Node
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
-        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); } // the self-test comes here after the speed test
+        else { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
     }
 
     public Music Music => _music;
@@ -179,6 +180,7 @@ public partial class Main : Node
 
     public Hud? Hud { get; private set; }
     public bool HasScreen => _screen != null;
+    internal bool Loads => _loading;
     /// <summary>Which screen it is, for the controller, which comes back to where it was.</summary>
     public string ScreenName => _screen?.GetType().Name ?? "";
 
@@ -283,7 +285,10 @@ public partial class Main : Node
         if (_loading) return;
         _loading = true;
         if (!await SaveBeforeTheEnd()) { _loading = false; return; }
-        try { await Build(setup, () => MatchState.Begin(new Match(setup))); }
+        // A mission for two that was saved and is begun anew by one: a computer leads the friend.
+        bool two = MissionPlan.Find(setup.Mission)?.IsTwo == true;
+        int me = two ? Battle.Player : 0;
+        try { await Build(setup, () => { MatchState state = MatchState.Begin(new Match(setup)); if (two) Battle.LeaveToComputers(state.Match, me); return state; }, player: me); }
         catch (Exception problem)
         {
             // Without this the loading screen would stay for ever.
@@ -422,6 +427,7 @@ public partial class Main : Node
         _music.Set(Music.Mood.Menu);
         var home = new HomeScreen();
         home.Changed += ShowHome;
+        home.First += () => { Campaign.Level = BotLevel.Easy; LoadMatch(MissionPlan.Find(Newcomer.First)!.Setup(BotLevel.Easy)); };
         home.Play += ShowStart;
         home.Missions += () => ShowMissions();
         home.Conquest += () => ShowCoast();
@@ -438,7 +444,7 @@ public partial class Main : Node
         home.Calendar += () => ShowDays(Daily.Today);
         home.Armoury += EnterArmoury;
         Show(home);
-        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
+        if (Newcomer.IsNew && MissionPlan.Find(Newcomer.First) is { } first) Ahead.Want(first.Map, first.Sea); else Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
 
     /// <summary>The choice of countries, map and rules.</summary>
@@ -455,7 +461,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-guest-coast", "start-drawing", "start-coast"];
+    internal static readonly string[] Previews = ["home", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "start-drawing", "start-coast"];
 
     internal void Preview(string name)
     {
@@ -465,7 +471,7 @@ public partial class Main : Node
         {
             case "coast-new" or "coast" or "coast-attack" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end": PreviewCoast(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
-            case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast": PreviewTogether(name); break;
+            case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast" or "together-mission" or "together-guest-mission": PreviewTogether(name); break;
             case "start": ShowStart(); break;
             case "own" or "own-high" or "own-empty" or "own-new" or "own-faults" or "own-start" or "own-all": PreviewOwn(name); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
@@ -558,6 +564,7 @@ public partial class Main : Node
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
         pause.Leave += LeaveMatch;
+        pause.GiveUp += () => AskToGiveUp(pause);
         pause.Photo += () => BeginPhoto(ShowPause);
         Show(pause, Resume);
     }
@@ -653,6 +660,7 @@ public partial class Main : Node
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
             if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowTable, seconds);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
+            result.Elsewhere += () => { MatchChoice.DrawCoast(); LoadMatch(); };
             result.Harder += () =>
             {
                 if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }

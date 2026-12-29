@@ -10,7 +10,7 @@ public sealed class ComebackTests
     private const int Minute = Chronicle.Minute;
 
     // A person against a computer. What a second computer would order is given as a person gives it: before a tick, and not in the middle of it.
-    private static (Tape Tape, ulong At, int Tick) Played(int minutes, int moment)
+    private static (Tape Tape, ulong At, int Tick) Played(int minutes, int moment, Func<Match, Command?>? also = null)
     {
         MatchSetup setup = MatchSetup.Teams(4, "Wadden Sea", "1v1", BotLevel.Hard);
         setup.Players[0] = setup.Players[0] with { Computer = null };
@@ -27,6 +27,7 @@ public sealed class ComebackTests
             chronicle.Print(match);
             if (match.World.Tick == moment) at = match.Fingerprint();
             while (orders.Count > 0 && orders.Peek().Tick <= match.World.Tick) match.Give(orders.Dequeue().Command);
+            if (also?.Invoke(match) is { } more) match.Give(more);
             match.World.Events.Clear();
             match.Step();
             chronicle.Note(match);
@@ -57,6 +58,22 @@ public sealed class ComebackTests
         (MatchState shown, Projector projector) = Projector.Begin(next);
         while (shown.Match.World.Tick < next.Ticks) projector.Step(shown.Match);
         Assert.Equal(next.Last, shown.Match.Fingerprint());
+    }
+
+    [Fact]
+    public void What_the_game_itself_orders_a_computer_is_ordered_again()
+    {
+        static Command? Visit(Match match)
+        {
+            World world = match.World;
+            int unit = Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == 1 && world.Kind[i] != Mover.Fixed, -1);
+            return world.Tick % 200 != 100 || world.Tick > Minute || unit < 0 ? null : new Command(1, OrderKind.Move, world.CellOf(world.IdOf(unit) % world.Count), -1, [world.IdOf(unit)]);
+        }
+        (Tape tape, _, _) = Played(3, 1, Visit);
+        using Comeback without = Wait(new Comeback(tape, 0)), with = Wait(new Comeback(tape, 0, also: Visit));
+        Assert.NotNull(without.Wrong);
+        Assert.Null(with.Wrong);
+        Assert.Equal(tape.Ticks, with.Proven);
     }
 
     [Fact]

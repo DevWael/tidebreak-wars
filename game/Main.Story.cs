@@ -34,7 +34,7 @@ public partial class Main
         MatchSetup setup = telling.Tape.Setup;
         if (!telling.OnlyOwn && setup.Mission == null && setup.War == 0 && setup.Players.Where(p => p.Computer == null).Count() == 1 && setup.Players[telling.Head.Me].Computer == null)
         {
-            _comeback ??= new Comeback(telling.Tape, setup.Players[telling.Head.Me].Side);
+            _comeback ??= new Comeback(telling.Tape, setup.Players[telling.Head.Me].Side, also: Newcomer.Visit);
             _comeback.Rests = false;
             page.Comeback = _comeback;
             page.PlayFrom += (tick, place) => PlayFrom(telling, tick, place);

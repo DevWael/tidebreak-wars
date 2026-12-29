@@ -1,0 +1,20 @@
+#!/bin/sh
+# Makes a copy of Godot whose C# library has the repair of src/Holder/Library.cs. The installed Godot stays as it is. See docs/hunt.md.
+#   tools/repaired_engine.sh GODOT_FOLDER_OR_APP WHERE_THE_COPY_GOES
+# Then: GODOT=COPY/... tools/test_all.sh FOLDER, or start the game with the copy.
+set -e
+here=$(cd "$(dirname "$0")/.." && pwd)
+from=${1:?which Godot: the folder with the program, or Godot_mono.app} to=${2:?where the copy goes}
+[ ! -e "$to" ] || { echo "$to is there already"; exit 1; }
+api=$(find "$from" -type d -path "*GodotSharp/Api" | head -1)
+[ -n "$api" ] || { echo "No GodotSharp/Api in $from: this is not a Godot with .NET"; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+dotnet build -v q -o "$work" "$here/src/Holder/TidebreakWars.Holder.csproj" > "$work/log.txt" 2>&1 || { tail -5 "$work/log.txt"; exit 1; }
+cp -R "$from" "$to"
+for kind in Debug Release; do
+    dotnet "$work/TidebreakWars.Holder.dll" --library "$api/$kind/GodotSharp.dll" "$to${api#"$from"}/$kind/GodotSharp.dll" || { rm -rf "$to"; exit 1; }
+done
+# A Mac starts no app whose files have changed since it was signed: the copy gets a signature of this computer.
+case $to in *.app|*.app/) command -v codesign > /dev/null && codesign --force --deep --sign - "$to";; esac
+echo "The copy is in $to"

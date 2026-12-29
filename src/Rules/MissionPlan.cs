@@ -106,10 +106,12 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Frail">Whoever had a Least can be lost from now on.</param>
 /// <param name="Safe">Nobody can harm those of this tag any more who are at At.</param>
 /// <param name="Fights">Whoever was Calm shoots from now on.</param>
+/// <param name="Holds">These do not shoot any more, until Fights.</param>
 /// <param name="End">"won", or "lost" with Text for why.</param>
+/// <param name="For">In a mission for two: the goal is only for the first person (0) or for the second (1), and words are said to this one. Left out: both.</param>
 public sealed record MissionDeed(string? Say = null, string? Text = null, string Mood = "", string? Goal = null, string? Done = null, MissionGroup? Send = null, string? Order = null, MissionTask Task = MissionTask.Attack, string? To = null,
     string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, string? Gone = null,
-    WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null)
+    WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null, string? Holds = null, int? For = null)
 {
     /// <summary>Seconds from the order to the first gust: so long the sign beside the clock says it.</summary>
     public const int WeatherComes = 30;
@@ -147,9 +149,13 @@ public sealed record MissionLock(string Place, string Until);
 /// <param name="Aim">A sharp battle: what has to be done, as a sign with a number.</param>
 /// <param name="Stars">A sharp battle: what the second and the third star are for. The first is for winning.</param>
 /// <param name="Look">Where the camera begins: x and y in m, and how far it sees. Left out: the first units of the player.</param>
-public sealed record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
+/// <param name="Of">A mission for two: the id of the one that it is made from. See MissionPlan.Two.cs.</param>
+/// <param name="Friend">The player whom the second person leads, or 0.</param>
+/// <param name="Parts">What each of the two does, in a few words for the table.</param>
+/// <param name="Lasts">Minutes that two need on each level, for the table. Left out: Minutes.</param>
+public sealed partial record MissionPlan(string Id, string Campaign, int Number, string Title, string Map, int Minutes, MissionLine[] Briefing, MissionPlayer[] Players, Dictionary<string, int[]> Places, MissionGoal[] Goals, MissionEvent[] Events,
     MissionGroup[]? Units = null, SeaSpeed Sea = SeaSpeed.Slow, DayChoice Hour = DayChoice.Day, WeatherChoice Weather = WeatherChoice.None, bool Known = true, bool Landmarks = false, ByLevel? Money = null, MassWeapons Weapons = MassWeapons.None, string[]? Forbidden = null, int Seed = 1, MissionLock? Lock = null, MissionThing[]? Things = null,
-    int SeaFrom = 0, MissionAim? Aim = null, MissionStar[]? Stars = null, int[]? Look = null)
+    int SeaFrom = 0, MissionAim? Aim = null, MissionStar[]? Stars = null, int[]? Look = null, string? Of = null, int Friend = 0, string[]? Parts = null, ByLevel? Lasts = null)
 {
     /// <summary>All missions, campaign by campaign and in their order.</summary>
     public static readonly MissionPlan[] All = [.. typeof(MissionPlan).Assembly.GetManifestResourceNames().Where(n => n.StartsWith("missions/") && n.EndsWith(".json")).Order(StringComparer.Ordinal)
@@ -173,15 +179,15 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
     /// <summary>Missions that are not in the list: for tests.</summary>
     internal static readonly List<MissionPlan> Extra = [];
 
-    public static MissionPlan? Find(string? id) => id == null ? null : All.FirstOrDefault(m => m.Id == id) ?? Sharp.FirstOrDefault(m => m.Id == id) ?? Extra.Find(m => m.Id == id);
+    public static MissionPlan? Find(string? id) => id == null ? null : All.FirstOrDefault(m => m.Id == id) ?? Sharp.FirstOrDefault(m => m.Id == id) ?? Two.FirstOrDefault(m => m.Id == id) ?? Extra.Find(m => m.Id == id);
 
     /// <summary>The next one of the campaign, or null after the last.</summary>
-    public MissionPlan? Next => (IsSharp ? Sharp : All).FirstOrDefault(m => m.Campaign == Campaign && m.Number == Number + 1);
+    public MissionPlan? Next => IsTwo ? Two.FirstOrDefault(m => m.Campaign == Campaign && m.Number > Number) : (IsSharp ? Sharp : All).FirstOrDefault(m => m.Campaign == Campaign && m.Number == Number + 1);
 
     /// <summary>The match in which it is played.</summary>
-    /// <param name="player">A computer in the place of the player, for tests.</param>
+    /// <param name="player">A computer in the place of the player, for tests. In a mission for two in the place of both.</param>
     public MatchSetup Setup(BotLevel level, BotLevel? player = null) => new((ulong)Seed,
-        [.. Players.Select((p, n) => new PlayerSetup(p.Side, n == 0 ? player : p.Level is { } own ? (BotLevel)own.At(level) : level, Country: p.Country, Army: p.Army == null ? null : Enum.Parse<Union>(p.Army, true), Start: p.Start, Colour: p.Colour))],
+        [.. Players.Select((p, n) => new PlayerSetup(p.Side, IsPerson(n) ? player : p.Level is { } own ? (BotLevel)own.At(level) : level, Country: p.Country, Army: p.Army == null ? null : Enum.Parse<Union>(p.Army, true), Start: p.Start, Colour: p.Colour))],
         StartMoney: Money?.At(level) ?? 0, MapKnown: Known, Map: Map, Mode: MatchMode.Bases, Forbidden: Forbidden, Weapons: Weapons, Sea: Sea, Landmarks: Landmarks, Weather: Weather, Hour: Hour, Mission: Id);
 
     /// <summary>All who stand there at the start or come later, in the order of the file.</summary>
@@ -206,6 +212,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
     {
         if (plan.Players.Length is < 2 or > World.MostPlayers) return "needs 2 to 8 players";
         if (plan.Players[0].Side != 0 || plan.Players.Any(p => p.Side > 1) || plan.Players.All(p => p.Side == 0)) return "the player is on side 0, and there is a side 1";
+        if (plan.Of != null && (plan.Friend <= 0 || plan.Friend >= plan.Players.Length || plan.Players[plan.Friend].Side != 0 || plan.Parts?.Length != 2)) return "a mission for two has a friend on side 0 and says what each does";
         if (plan.Briefing.Length != (plan.IsSharp ? 1 : 3)) return "a briefing has three sentences, and a sharp battle one";
         if (plan.IsSharp && (plan.Aim == null || plan.Stars!.Length != 2)) return "a sharp battle has an aim and two more stars";
         if (plan.Players.Where((p, n) => n > 0 && !p.Base && p.Country == null && p.Army == null).Any()) return "who has no country needs an army";
@@ -216,7 +223,7 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
         var tags = groups.Select(g => g.Tag).Where(t => t != "").ToHashSet();
         bool Place(string? name) => name != null && plan.Places.ContainsKey(name);
         bool Happens(string? id) => id == null || plan.Events.Any(e => e.Id == id);
-        bool Who(string? name) => name is "own" or "ours" or "theirs" || name != null && (tags.Contains(name) || name.StartsWith("player:") && int.TryParse(name.AsSpan(7), out int player) && player < plan.Players.Length);
+        bool Who(string? name) => name is "own" or "ours" or "theirs" || plan.IsTwo && name is "first" or "second" || name != null && (tags.Contains(name) || name.StartsWith("player:") && int.TryParse(name.AsSpan(7), out int player) && player < plan.Players.Length);
         bool parcels = plan.Things?.Any(t => t.Opens) == true;
         foreach (MissionGroup g in groups)
         {
@@ -251,9 +258,10 @@ public sealed record MissionPlan(string Id, string Campaign, int Number, string 
                 if ((d.Goal ?? d.Done) is { } goal && plan.Goals.All(g => g.Id != goal)) return $"{e.Id} speaks of the goal '{goal}', which is not there";
                 if (d.Say != null && d.Text == null || d.End == "lost" && d.Text == null) return $"{e.Id} has no words";
                 if (d.End is not (null or "won" or "lost")) return $"{e.Id} ends with '{d.End}': won or lost";
+                if (d.For is not null && (!plan.IsTwo || d.For is not (0 or 1) || d.Goal == null && d.Say == null)) return $"{e.Id} is for somebody who is not there";
                 if (d.Mines != null && (!Place(d.Mines) || d.To == null)) return $"{e.Id} lays mines from '{d.Mines}' to '{d.To}', and that is no line";
                 if ((d.Look ?? d.Take ?? d.To) is { } place && !Place(place) || (d.Ask || d.Safe != null || d.Gone != null && d.At != null) && !Place(d.At)) return $"{e.Id} has a place that is not there";
-                if ((d.Order ?? d.Join ?? d.Gone ?? d.Wake ?? d.Sleep ?? d.Frail ?? d.Fights ?? d.Safe) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
+                if ((d.Order ?? d.Join ?? d.Gone ?? d.Wake ?? d.Sleep ?? d.Frail ?? d.Fights ?? d.Safe ?? d.Holds) is { } who && !Who(who)) return $"{e.Id} speaks of '{who}', and nobody has that name";
                 if (d.Order != null && d.Task is MissionTask.Move or MissionTask.Attack or MissionTask.Hold && d.Order != null && d.To == null) return $"{e.Id} sends '{d.Order}' nowhere";
                 if (d.Weather != null && d.Lasts == null) return $"{e.Id} does not say how long the weather lasts";
                 if ((uint)d.Player >= plan.Players.Length) return $"{e.Id} speaks of a player who is not there";
