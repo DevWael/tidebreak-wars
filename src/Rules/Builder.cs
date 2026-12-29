@@ -74,7 +74,7 @@ public sealed partial class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
-        (_thoughts, _restsUntil) = (Of(match, player, level), new int[_world.X.Length]);
+        (_thoughts, _restsUntil, _bare) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count]);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
@@ -338,7 +338,7 @@ public sealed partial class Builder
         if (_world.Tick < _restUntil) return;
         int maker = _match.MakerFor(_player, _plant);
         if (maker < 0) return;
-        bool busy = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures), guarding = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Defences);
+        bool busy = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures), guarding = Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Defences) >= GunsAtOnce;
         // Something against aircraft as soon as it has seen some that bite.
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air } and ({ Damage: > 0 } or { Seats: > 0 })).Sum(i => _world.TypeOf(i).Cost);
         if (TheirAids(Aid.Aircraft) > 0) flyers = Math.Max(flyers, 1); // one battery: more of them only make the match longer
@@ -417,6 +417,7 @@ public sealed partial class Builder
         if (Me.Money < 1500 && Me.Queue.Any(j => j.State == JobState.NoMoney && _world.Types[j.Type].OnlySinks)) return;
         Consider();
         if (_grows) CountQueue();
+        FindBare();
         // What every factory would make now, and how good that is. A poor choice waits when money is short.
         var wanted = factories.Select(f => (Factory: f, Best: BestOf(f))).Where(w => w.Best.Type >= 0).OrderByDescending(w => _world.Types[w.Best.Type].OnlySinks).ToArray();
         int most = wanted.Length == 0 ? 0 : wanted.Max(w => w.Best.Score);
@@ -477,6 +478,8 @@ public sealed partial class Builder
             if (unit.Role == Role.GoldTruck) { if (_trucks.Count + Queued(type) + (_grows ? _ordered[type] : 0) < WantedTrucks()) best = Better(best, type, 900); continue; }
             if (unit.Seats > 0) { if (TransportsWanted(unit) > 0) best = Better(best, type, Strength(_mine) * 2 > OnLandings.Army * 3 ? 820 : 620); continue; } // a strong army can spare it
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
+            bool full = unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0);
+            if (!full && !unit.Single && WantedInTheSky(unit) is > 0 and var sky) { best = Better(best, type, sky); continue; }
             if (unit.Single && count + Queued(type) > 0) continue; // a second one is refused, and the factory would wait for nothing
             if (unit.Pulls && !CrossesOver(unit.Mover)) continue; // alone at home it pulls nobody
             // Things that do not fight, or only protect others: a few are enough.
@@ -491,7 +494,7 @@ public sealed partial class Builder
             if (unit.Role == Role.Vessel && unit.Prefers[(int)Armour.Hull] > 0 && !HitsGround(unit)) { if (_level > BotLevel.Easy && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 860); continue; }
             // A hunter of the sea can do nothing on land: it answers the ships and yards that the enemy is known to have.
             if (unit.OnlySinks) { if (_level > BotLevel.Easy && Me.Supply > 12 && count + (_grows ? 0 : Queued(type)) < Math.Min(2, Afloat() / 2200)) best = Better(best, type, 850); continue; } // before one more boat of the usual kind
-            if (unit.NeedsPad && _world.FreePads(_player) <= Me.Queue.Count(j => _world.Types[j.Type].NeedsPad) + (_grows ? _world.Types.All.Sum(t => t.NeedsPad ? _ordered[t.Index] : 0) : 0)) continue;
+            if (full) continue; // no pad for it
             // A fighter hits nothing on the ground, so it comes first when there is enough to shoot down.
             if (unit.Role == Role.Fighter && _level > BotLevel.Easy && count < (Spreads ? Math.Max(Math.Min(2, _aloft / WorthAFighter), _aloft / 9000) : Math.Min(2, _aloft / WorthAFighter))) { best = Better(best, type, 600); continue; }
             int score = Worth(unit) * AtSea(unit) / 100;

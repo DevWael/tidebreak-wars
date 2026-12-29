@@ -44,6 +44,7 @@ public sealed partial class Builder
             if (type < 0 || score <= 0 || _match.HasEnough(_player, _ordered)) return;
             Give(OrderKind.Build, -1, [factory], type);
             _have[type] += _world.Types[type].Cost;
+            Cover(_world.Types[type], _world.Types[type].Cost);
             _ordered[type]++;
             if (_world.Types[type] is { Helps: true } or { Pulls: true }) _nextHelper = _world.Tick + HelperRest;
             if (_world.Types[type].Role == Role.Spy) { _nextHacker = _world.Tick + 100 * Second; return; }

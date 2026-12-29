@@ -13,6 +13,8 @@ internal enum Thought
     Lives = 4,
     /// <summary>A few quick ones show themselves somewhere else before its army comes.</summary>
     Feints = 8,
+    /// <summary>What flies against it and nobody can hit is answered before anything else.</summary>
+    Skies = 16,
     All = -1,
 }
 
