@@ -27,7 +27,8 @@ public static class Rehearsal
         Beside.Slowly("rehearsal", Work); // no text
     }
 
-    private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly];
+    private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly,
+        typeof(Record.PlayedMatch).Assembly, typeof(TidebreakWars.Saves.Tape).Assembly, typeof(TidebreakWars.Film.Saga).Assembly, typeof(TidebreakWars.Conquest.War).Assembly]; // these work in the moment in which a match is decided
     private static readonly HashSet<(nint Method, Type? Of)> _seen = [];
     private static readonly Stack<MethodBase> _next = [];
 
