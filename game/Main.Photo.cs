@@ -132,7 +132,7 @@ public partial class Main
         string match = battle.Id;
         byte[]? from = await Beside.Run(() => shelf.Before(match, (int)first - Lead, state => Timeline.Fits(tape, state)));
         if (_photo != photo || _battle != battle) return;
-        (_moments, _ownMoments) = (new Showing(head, tape, true, from: from), true);
+        (_moments, _ownMoments) = (new Showing(head, tape, true, from: from, before: battle.SunkShips), true);
     }
 
     private void FollowMoments()
