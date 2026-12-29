@@ -85,7 +85,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, T("Tip"), Kit.Text);
-        if (_board != null && !Pad.InUse) { Menu.Words(tip, T("Draw your plan on the map. In the match, hold:"), Kit.Text, font: Look.Letters); tip.AddChild(new ChalkKey()); low.AddChild(_bar); return; }
+        if (_board != null && !Pad.InUse && _tip % 4 == 0) { Menu.Words(tip, T("Draw your plan on the map. In the match, hold:"), Kit.Text, font: Look.Letters); tip.AddChild(new ChalkKey()); low.AddChild(_bar); return; }
         while (Pad.InUse && AboutTheMouse.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Words(tip, Tips[_tip](), Kit.Text, font: Look.Letters);
         low.AddChild(_bar);
