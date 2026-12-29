@@ -943,8 +943,9 @@ public sealed partial class Builder
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
             // A crew that has learned something is worth more than a new one, so it goes home earlier.
-            if (_world.Health[i] < _world.TypeOf(i).Health * (_character.Home + 6 * _world.Rank[i]) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
+            if (_world.Health[i] < _world.TypeOf(i).Health * EnoughFor(i) && !(Has(Thought.Spares) && IsWinning(i, away)) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
         CallHome(away);
+        if (Has(Thought.Storms)) Storm(away);
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         // They wait a moment for each other. One by one they would only be shot one by one.
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
@@ -958,8 +959,7 @@ public sealed partial class Builder
                 if (late.Length > 0) Give(OrderKind.AttackMove, _world.CellOf(fighting.MinBy(f => _world.DistanceBetween(late[0], f))), late, cautious: true);
                 continue;
             }
-            _goes = Strength(part);
-            int goal = Target(_world.CellOf(part.First()), part.Key.Ships, _goes >= StrongNow / 2);
+            int goal = Target(_world.CellOf(part.First()), part.Key.Ships, Strength(part) >= StrongNow / 2);
             if (goal >= 0) Give(OrderKind.AttackMove, goal, part, cautious: true); else foreach (int i in part) _role[i] = Post.Army;
         }
         int[] hurt = [.. _mine.Where(i => _role[i] == Post.Army && !_world.TypeOf(i).Jet && _world.Order[i] == OrderKind.None && _world.Health[i] < _world.TypeOf(i).Health * 60 && !_match.IsAtFactory(i) && tick - _sentAt[i] > 15 * Second)];
@@ -996,10 +996,8 @@ public sealed partial class Builder
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
-        _goes = size;
         int target = Target(Base, sea, size >= StrongNow);
         if (target < 0 || !sea && (!IsFit(ready) || !HasLooked(target))) return;
-        if (land && Feigns(ready, target)) return;
         if (size > MostSent)
         {
             int sent = 0;
@@ -1027,7 +1025,6 @@ public sealed partial class Builder
     {
         if (!ships && DockToBreak(from) is >= 0 and var dock) return dock;
         if (!ships && HeartOfHabit(from) is >= 0 and var heart) return heart;
-        if (!ships && Has(Thought.Hurts) && (!strong || Dial[5] == 0) && Sorest(from, _goes) is >= 0 and var sore) return sore;
         int best = -1;
         long nearest = long.MaxValue;
         if (strong && !ships)

@@ -240,7 +240,7 @@ public sealed partial class Builder
         int tick = _world.Tick;
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
-            if (_world.Health[i] < _world.TypeOf(i).Health * (_character.Home + 6 * _world.Rank[i]) && !(_presses && IsWinning(i, away))) _role[i] = Post.Army;
+            if (_world.Health[i] < _world.TypeOf(i).Health * EnoughFor(i) && !(_presses && IsWinning(i, away))) _role[i] = Post.Army;
         CallHome(away);
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
@@ -276,10 +276,8 @@ public sealed partial class Builder
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100, expects = needed;
         needed = InCover(_presses ? Dares(needed, sea) : Math.Min(_army, needed), goal, ready);
         if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
-        _goes = size;
         int target = Goal(Base, sea, size >= StrongNow || _presses && IsStronger(size));
         if (target < 0 || land && (!IsFit(ready) || !HasLooked(target))) return;
-        if (land && Feigns(ready, target)) return;
         if (land) AskForArmy(target, ready, expects, goes: true);
         int camp = _presses && land && _match.Players.Count(p => !p.Out) <= LastFew ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry
@@ -320,7 +318,6 @@ public sealed partial class Builder
             if (_presses && !ships && wing == 0 && Main(group) is >= 0 and var main && CanCross(here, main, group)) { Give(OrderKind.AttackMove, main, group, cautious: true); continue; }
             if (_presses && !ships) group = Float(group);
             if (group.Length == 0) continue;
-            _goes = Strength(group);
             int goal = _rival < 0 ? -1 : Goal(here, ships, Strength(group) >= StrongNow / 2 || _presses && IsStronger(Strength(group)));
             if (goal >= 0 && !ships && !CanCross(here, goal, group))
             {
@@ -355,7 +352,6 @@ public sealed partial class Builder
     {
         if (!ships && DockToBreak(from) is >= 0 and var dock && _world.Player[_known.First(k => k.Cell == dock).Unit] == _rival) return dock;
         if (!ships && _rival == _aboutThen && HeartOfHabit(from) is >= 0 and var heart) return heart;
-        if (!ships && !(strong && _world.Tick > Late) && Has(Thought.Hurts) && (!strong || Dial[5] == 0) && Sorest(from, _goes) is >= 0 and var sore) return sore;
         int best = -1, side = _world.SideOf(_rival);
         long nearest = long.MaxValue;
         // A strong army that knows nothing of what keeps him alive goes to where he lives and finds it. Else it takes one lonely vent after the other, and he builds in peace.
