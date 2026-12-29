@@ -163,6 +163,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
         DrawRect(box, placing ? Kit.Lit : Kit.Steel);
         Photo(this, type, picture, stands || dear || full ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full ? 0.5f : 0 : 0.85f);
+        if (hot) DrawRect(box, Pointed);
         Turn(this, box);
         Color words = Ink, ink = Quiet; // only the picture of what cannot be had is dark
         string says = "", sign = "";
@@ -206,7 +207,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Plain(this, new Vector2(line.GetCenter().X, line.End.Y - 7), T("BUILD THIS"), Menu.Letters(T("BUILD THIS"), Kit.Small, line.Size.X - 8, Title, true), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), Gold, false, 3);
         }
-        DrawRect(box, placing ? Sea : ready > 0 ? Good : hot ? Ink : new Color(Line, 0.3f), false, placing ? 3 : ready > 0 || hot ? 2 : 1);
+        DrawRect(box, placing ? Sea : ready > 0 ? Good : new Color(Line, 0.3f), false, placing ? 3 : ready > 0 ? 2 : 1);
         Button(box, press =>
         {
             if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(index);

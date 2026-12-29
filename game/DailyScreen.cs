@@ -157,7 +157,7 @@ public sealed partial class DailyScreen(DateOnly chosen) : Control
             var middle = Size / 2;
             bool played = result != null;
             Look.Plain(this, new Vector2(12, 26), $"{day}", Kit.Text, Disabled ? new Color(Kit.Quiet, 0.45f) : Kit.Rest, font: Look.Strong);
-            if (today) DrawRect(new Rect2(Vector2.Zero, Size).Grow(-2), Kit.Rest, false, 2);
+            if (today) DrawRect(new Rect2(Vector2.Zero, Size).Grow(-2), new Color(Kit.Quiet, 0.7f), false, 2); // thin and quiet: the white frame is that of the controller
             if (!played) return;
             Color ink = result!.Won ? Kit.Ally : Lost;
             Look.Icon(this, result.Won ? "check" : "lost", new Vector2(Size.X - 20, 19), 24, ink);
