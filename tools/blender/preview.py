@@ -64,7 +64,8 @@ def show(file):
         levels[int(thing.name.split(".")[0][-1])] = thing
         thing.data.materials.clear()
         thing.data.materials.append(stuff)
-    corners = [levels[0].matrix_world @ Vector(c) for c in levels[0].bound_box]
+    shown = lambda level: min((n for n in levels if n >= level), default=max(levels))    # a level that is missing looks like the next coarser one
+    corners = [levels[shown(0)].matrix_world @ Vector(c) for c in levels[shown(0)].bound_box]
     low, high = (Vector([f(c[k] for c in corners) for k in range(3)]) for f in (min, max))
     middle, long = (low + high) / 2, max(high - low)
     world = scene.world = bpy.data.worlds.new("sky")
@@ -88,7 +89,7 @@ def show(file):
     # Blender's z is up, and the bow looks along -y.
     for way, distance, level in (((0.62, -0.72, 0.42), 1.95, 0), ((-0.66, 0.70, 0.50), 1.95, 0), ((0.03, -0.34, 1.0), 2.7, 0), ((0.45, -0.70, 1.15), 3.6, far)):
         for number, thing in levels.items():
-            thing.hide_render = number != level
+            thing.hide_render = number != shown(level)
         eye.location = middle + Vector(way).normalized() * long * distance
         eye.rotation_euler = (middle - eye.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = f"/tmp/preview-{file.stem}.png"

@@ -36,33 +36,36 @@ public sealed class PlantShapes
 
     private PlantShapes(string name)
     {
-        // Straight from the packed file into the lists that the graphics card gets, so that nothing is copied on the way.
         using var data = new GZipStream(new MemoryStream(Godot.FileAccess.GetFileAsBytes($"res://assets/nature/{name}.plant")), CompressionMode.Decompress);
-        T[] Next<T>(int count) where T : unmanaged
+        byte[] room = [];
+        // Of every list the first bytes of all its points come first, then all second ones, and so on: that packs a fifth better.
+        T[] Next<T>(int count, int wide) where T : unmanaged
         {
             var list = GC.AllocateUninitializedArray<T>(count);
-            data.ReadExactly(MemoryMarshal.AsBytes(list.AsSpan()));
+            Span<byte> bytes = MemoryMarshal.AsBytes(list.AsSpan());
+            if (room.Length < bytes.Length) room = new byte[bytes.Length];
+            data.ReadExactly(room, 0, bytes.Length);
+            for (int place = 0, from = 0; place < wide; place++) for (int to = place; to < bytes.Length; to += wide) bytes[to] = room[from++];
             return list;
         }
         int[] Corners(int count)
         {
-            // Two bytes each in the file and four for the engine: they are read into the second half and spread from the front.
+            // How far each is from the one before it: 0, -1, 1, -2 ...
+            ushort[] steps = Next<ushort>(count, 2);
             var list = GC.AllocateUninitializedArray<int>(count);
-            Span<ushort> half = MemoryMarshal.Cast<int, ushort>(list.AsSpan())[count..];
-            data.ReadExactly(MemoryMarshal.AsBytes(half));
-            for (int n = 0; n < count; n++) list[n] = half[n];
+            for (int n = 0, so = 0; n < count; n++) list[n] = so = (ushort)(so + (steps[n] >> 1 ^ -(steps[n] & 1)));
             return list;
         }
-        byte[] head = Next<byte>(6);
-        if (!head.AsSpan(0, 4).SequenceEqual("PLNT"u8) || head[5] != Levels) throw new FormatException($"assets/nature/{name}.plant is no plant");
+        byte[] head = Next<byte>(6, 1);
+        if (!head.AsSpan(0, 4).SequenceEqual("PLN2"u8) || head[5] != Levels) throw new FormatException($"assets/nature/{name}.plant is no plant");
         (_raw, _made, _triangles) = (new Raw?[head[4]][], new Mesh?[head[4]][], new int[head[4]][]);
         for (int n = 0; n < Count; n++)
         {
             (_raw[n], _made[n], _triangles[n]) = (new Raw?[Levels], new Mesh?[Levels], new int[Levels]);
             for (int level = 0; level < Levels; level++)
             {
-                int points = Next<int>(1)[0], corners = Next<int>(1)[0];
-                var raw = new Raw(Next<Vector3>(points), Next<Vector3>(points), Next<Vector2>(points), Next<uint>(points), Next<byte>(points * 8), Corners(corners));
+                int points = Next<int>(1, 4)[0], corners = Next<int>(1, 4)[0];
+                var raw = new Raw(Next<Vector3>(points, 12), Next<Vector3>(points, 12), Next<Vector2>(points, 8), Next<uint>(points, 4), Next<byte>(points * 8, 8), Corners(corners));
                 (_raw[n][level], _triangles[n][level]) = (raw, corners / 3);
                 if (level > 0) continue;
                 High += raw.Places.Max(p => p.Y) / Count;

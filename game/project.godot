@@ -12,6 +12,9 @@ config/icon="res://icon/icon.png"
 config/macos_native_icon="res://icon/icon.icns"
 config/windows_native_icon="res://icon/icon.ico"
 
+[compression]
+formats/zstd/compression_level.editor=19
+
 [display]
 window/size/viewport_width=1920
 window/size/viewport_height=1080
@@ -21,6 +24,9 @@ window/stretch/aspect="expand"
 
 [dotnet]
 project/assembly_name="TidebreakWars"
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/tight/plugin.cfg")
 
 [gui]
 
