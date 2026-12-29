@@ -31,7 +31,7 @@ public sealed partial class Builder
     internal static Func<Match, byte, Thought>? ThinksOf;
 
     private readonly Thought _thoughts;
-    internal static readonly int[] Dial = [45, 150, 100, 180, 25]; // TRIAL
+    internal static readonly int[] Dial = [45, 150, 100, 180, 25, 0]; // TRIAL
 
     private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch
     {
