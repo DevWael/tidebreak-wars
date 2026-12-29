@@ -25,7 +25,7 @@ public sealed partial class TogetherScreen
         (_said, _sat) = ("", true);
         try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, WarTable(Wars.Newest ?? NewWar(MatchChoice.Level)), version: Main.Version)); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
-        Callable.From(Build).CallDeferred();
+        Callable.From(Rebuild).CallDeferred();
     }
 
     private static ulong WarSeed() => SelfTest.Started || OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--war-show=") || a.StartsWith("--screens=")) ? 7 : (ulong)Time.GetUnixTimeFromSystem(); // no text
@@ -71,8 +71,8 @@ public sealed partial class TogetherScreen
         Alliance war = _session!.War!;
         if (!ReferenceEquals(war, _written)) Wars.Keep(_written = war);
         _shown = _session.Table;
-        if (_warMap == null) { Callable.From(Build).CallDeferred(); _onMap = war; return true; }
-        if (!ReferenceEquals(war, _onMap)) { _onMap = war; if (!_warMap.TakesLevel(war)) { Callable.From(Build).CallDeferred(); return true; } }
+        if (_warMap == null) { Callable.From(Rebuild).CallDeferred(); _onMap = war; return true; }
+        if (!ReferenceEquals(war, _onMap)) { _onMap = war; if (!_warMap.TakesLevel(war)) { Callable.From(Rebuild).CallDeferred(); return true; } }
         _warMap.FriendsChanged();
         return true;
     }

@@ -4,11 +4,11 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 // The coast between the two sides: as large as its start places allow, cut by the two slanted edges, with who plays and how well above it and its name at its foot.
-public sealed partial class SetupScreen
+public abstract partial class SidesScreen
 {
     /// <summary>How wide a side is where it meets the foot. All that is written on it stands within that.</summary>
-    private float Room => Math.Clamp(Size.X * (_tight ? 0.285f : 0.26f), 420, 580);
-    private float Slant => (Size.Y - SlabFoot.Low) * 0.1f;
+    private protected float Room => Math.Clamp(Size.X * (_tight ? 0.285f : 0.26f), 420, 580);
+    private protected float Slant => (Size.Y - SlabFoot.Low) * 0.1f;
     private float FootTop => Size.Y - SlabFoot.Low;
 
     private readonly ImageTexture _mapPicture = new();
@@ -16,43 +16,71 @@ public sealed partial class SetupScreen
     private Control _map = null!;
     private ColorRect _stage = null!;
     private Edges _edges = null!;
-    private HBoxContainer _fields = null!;
+    private protected HBoxContainer _fields = null!;
     private CoastName _name = null!;
     private Notice _told = null!, _door = null!;
     private float _sea = -1;
     private double _tideClock;
+    private Control? _scene; // in place of the map: that of a mission
+
+    // ---- What the two pages say about it ----
+
+    /// <summary>Who has a start place.</summary>
+    /// <param name="Friend">On the own side, or the player himself.</param>
+    /// <param name="Fixed">Nobody can take it from him.</param>
+    private protected readonly record struct Holder(string Name, int? Colour, bool Mine, bool Friend, bool Fixed = false);
+
+    private protected abstract Holder? HolderOf(int start);
+    private protected abstract void TakePlace(int start);
+    /// <summary>Whether start places can be chosen in this match.</summary>
+    private protected bool CanPlace => !Frame.Isle && !_short && _scene == null && MapFile.PlacesOf(MapNow) > 2;
+    /// <summary>How many play whose place is left to chance.</summary>
+    private protected abstract int Unplaced { get; }
+    /// <summary>Several on a side: then the edge of a disc says who is a friend.</summary>
+    private protected abstract bool Many { get; }
+    /// <summary>The colour of the player, for the island.</summary>
+    private protected abstract int? OwnColour { get; }
+    /// <summary>What stands at the foot of the coast, and whether a press on it opens all of them.</summary>
+    private protected virtual (string Name, bool Opens) Title => (Shown(MapNow), !Frame.Isle); // the island has a coast of its own
+    private protected virtual void OpenAll() => OpenCoasts();
+
+    /// <summary>The board on which allies draw their plan on the coast.</summary>
+    private protected abstract ChalkBoard Board();
+    /// <summary>The size of the coast in metres.</summary>
+    private protected Vector2 Metres => _mapPicture.GetSize() * (MatchChoice.PlanOf(MapNow).Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000;
 
     private void AddStage(Control page)
     {
         _drawing.Clear();
+        _scene = null;
         page.AddChild(_stage = new ColorRect { MouseFilter = MouseFilterEnum.Ignore, Material = new ShaderMaterial { Shader = _cut } });
         page.AddChild(_map = new Control { MouseFilter = MouseFilterEnum.Ignore });
         AddSign(_map, false);
         page.AddChild(_edges = new Edges { MouseFilter = MouseFilterEnum.Ignore });
         _edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        if (!_short) _map.AddChild(new ChalkBoard(() => MatchChoice.Map, () => _mapPicture.GetSize() * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => CoastWork.IsReady(MatchChoice.Map) && MatchChoice.HasAlly, () => 0, _ => ShadeOf(0)) { Name = "Chalk" }); // no text
-        if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }) { Seen = at => OnStage(at + _map.Position) });
+        if (!_short) _map.AddChild(Board()); // below the start places
+        if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, this) { Seen = at => OnStage(at + _map.Position) });
         page.AddChild(_fields = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
         _fields.AddThemeConstantOverride("separation", 12); // no text
         page.AddChild(_name = new CoastName { Name = "Coast" }); // no text
-        _name.Pressed += () => { Main.Click(); OpenCoasts(); };
+        _name.Pressed += () => { Main.Click(); OpenAll(); };
         page.AddChild(_door = new Notice());
         page.AddChild(_told = new Notice());
     }
 
-    public override void _Process(double delta)
+    private protected void MoveSea(double delta)
     {
         // A coast that is not drawn yet: its sign moves until the picture is there.
         if (!ReadyToShow()) return;
         // One tide takes 12 seconds here. When the sea stands still in the match it does so here too.
         _tideClock = (_tideClock + delta / 12 * Tide.Cycle) % Tide.Cycle;
-        int moment = MatchChoice.Sea switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
+        int moment = SeaNow switch { SeaSpeed.LowWater => 0, SeaSpeed.HighWater => Tide.FloodAt, _ => (int)_tideClock };
         float sea = Mathf.Snapped(Tide.Level(moment) / 1000f, 0.1f);
         if (Mathf.IsEqualApprox(sea, _sea)) return;
         bool other = _sea < 0;
         _sea = sea;
         Vector2 before = _mapPicture.GetSize();
-        Handed.Over(_mapPicture, MapCard.Paint(MatchChoice.Plan.Id, sea));
+        Handed.Over(_mapPicture, MapCard.Paint(MapFile.Plan(MapNow).Id, sea));
         if (other || _mapPicture.GetSize() != before) { Arrange(); _marks?.Arrange(); }
     }
 
@@ -61,13 +89,13 @@ public sealed partial class SetupScreen
     private const float Above = 84;                   // the fields above the coast
     private float Below => _tight ? 88 : 104;         // its name
 
-    private void Arrange()
+    private protected void Arrange()
     {
         if (_stage == null || !IsInstanceValid(_stage) || Size.X <= 0) return;
         ArrangeSides();
         float wide = Size.X - 2 * Room;
         (_stage.Size, _stage.Position) = (new Vector2(wide, FootTop), new Vector2(Room, 0));
-        bool ready = CoastWork.IsReady(MatchChoice.Map) && _mapPicture.GetSize().X > 0;
+        bool ready = CoastWork.IsReady(MapNow) && _mapPicture.GetSize().X > 0;
         Rect2 map = Fit(ready);
         (_map.Size, _map.Position) = (map.Size, map.Position + _stage.Position);
         var cut = (ShaderMaterial)_stage.Material;
@@ -83,8 +111,49 @@ public sealed partial class SetupScreen
         _name.Fit(Math.Min(wide - 2 * Slant * 0.12f - 24, Size.X - 2 * (SlabFoot.Wide + 72)), // the foot rises beside it
              _tight ? 60 : Kit.Vast, Below - 6);
         _name.Position = new Vector2((Size.X - _name.Size.X) / 2, FootTop - _name.Size.Y - 4);
+        if (_scene != null) (_scene.Size, _scene.Position) = (_stage.Size, _stage.Position);
         _marks?.Arrange();
         PlaceNotices();
+    }
+
+    /// <summary>The map of a mission, cut by the two edges like the coast. Nothing: the coast is there again.</summary>
+    private protected void ShowScene(MissionPlan? plan)
+    {
+        if ($"{_scene?.Name}" == (plan?.Id ?? "")) return; // no text
+        _scene?.QueueFree();
+        _scene = null;
+        if (plan != null)
+        {
+            _scene = new Scene(this) { Name = plan.Id };
+            _map.AddSibling(_scene);
+            var map = new MissionMap(plan) { Hidden = y => Slant * (1 - y / FootTop) };
+            _scene.AddChild(map);
+            map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            var shade = new Shade { MouseFilter = MouseFilterEnum.Ignore };
+            _scene.AddChild(shade);
+            shade.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        }
+        _map.Visible = plan == null;
+        Arrange();
+    }
+
+    private sealed partial class Scene(SidesScreen page) : Control
+    {
+        public override void _Ready() => (MouseFilter, ClipChildren) = (MouseFilterEnum.Ignore, ClipChildrenMode.Only);
+        public override void _Draw() => DrawColoredPolygon([new(page.Slant, 0), new(Size.X - page.Slant, 0), Size, new(0, Size.Y)], Colors.White);
+    }
+
+    /// <summary>Where the fields and the name stand it is darker.</summary>
+    private sealed partial class Shade : Control
+    {
+        public override void _Draw()
+        {
+            Color deep = new(Kit.Ground, 0.86f), clear = new(Kit.Ground, 0);
+            DrawPolygon([new(0, 20), new(Size.X, 20), new(Size.X, 110), new(0, 110)], [deep, deep, clear, clear]);
+            DrawRect(new Rect2(0, 0, Size.X, 20), deep);
+            DrawPolygon([new(0, Size.Y - 135), new(Size.X, Size.Y - 135), new(Size.X, Size.Y - 60), new(0, Size.Y - 60)], [clear, clear, deep, deep]);
+            DrawRect(new Rect2(0, Size.Y - 60, Size.X, 60), deep);
+        }
     }
 
     /// <summary>For the self-test: the picture of the coast is there, in its own shape, and every corner of it lies between the edges.</summary>
@@ -112,7 +181,7 @@ public sealed partial class SetupScreen
     private bool OnStage(Vector2 at) => at.Y > Above && at.Y < FootTop - Below && Math.Min(at.X, Size.X - at.X) > Room + Slant * (1 - at.Y / FootTop) + 10;
 
     /// <summary>Where a place of the map file lies on its picture, from 0 to 1.</summary>
-    private static Vector2 ShareOf(Texture2D picture, int[] place) => new Vector2(place[0], place[1]) / (Map.CellSize * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1)) / picture.GetSize();
+    private static Vector2 ShareOf(Texture2D picture, MapPlan plan, int[] place) => new Vector2(place[0], place[1]) / (Map.CellSize * (plan.Practice ? PlainLand.CardStep : 1)) / picture.GetSize();
 
     // ---- What has to be said ----
 
@@ -122,18 +191,29 @@ public sealed partial class SetupScreen
         float most = Size.X - 2 * (Room + Slant) - 24;
         _told.Say(_note, most);
         _told.Position = new Vector2((Size.X - _told.Size.X) / 2, 16 + Kit.High + 10);
-        int[] door = MatchChoice.CanPlace && !_short ? MatchChoice.AtTheDoor() : [];
+        (int Start, string Name)[] door = AtTheDoor();
         _door.Say(door.Length == 0 || _marks is not { Visible: true } ? ""
-            : door.Length == 1 ? T($"{MatchChoice.NameOf(door[0])} starts very near to you")
-            : T($"{door.Select(n => MatchChoice.NameOf(n)).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you"), most);
-        if (!_door.Visible || MatchChoice.Start is not { } own) return;
-        Vector2 Of(int start) => _map.Position + _marks!.On(MatchChoice.Plan.Starts[start].Land);
-        Vector2 here = Of(own), there = Of(MatchChoice.StartOf(door[0])!.Value), middle = (here + there) / 2, box = _door.Size;
+            : door.Length == 1 ? T($"{door[0].Name} starts very near to you")
+            : T($"{door.Select(d => d.Name).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you"), most);
+        if (!_door.Visible || OwnStart is not { } own) return;
+        StartPlace[] starts = MatchChoice.PlanOf(MapNow).Starts;
+        Vector2 Of(int start) => _map.Position + _marks!.On(starts[start].Land);
+        Vector2 here = Of(own), there = Of(door[0].Start), middle = (here + there) / 2, box = _door.Size;
         // Beside the line, where it lies on no start place.
-        Rect2[] discs = [.. Enumerable.Range(0, MatchChoice.Plan.Starts.Length).Select(n => new Rect2(Of(n) - Vector2.One * MapMarks.Reach, Vector2.One * MapMarks.Reach * 2))];
+        Rect2[] discs = [.. Enumerable.Range(0, starts.Length).Select(n => new Rect2(Of(n) - Vector2.One * MapMarks.Reach, Vector2.One * MapMarks.Reach * 2))];
         _door.Position = new[] { new Vector2(0, box.Y), new Vector2(0, -box.Y), new Vector2(box.X * 0.6f, 0), new Vector2(-box.X * 0.6f, 0), new Vector2(0, box.Y * 2), new Vector2(0, -box.Y * 2), new Vector2(0, box.Y * 3) }
             .Select(off => (middle + off - box / 2).Clamp(new Vector2(Room + Slant + 8, Above), new Vector2(Size.X - Room - Slant - 8 - box.X, FootTop - Below - box.Y)))
             .MinBy(at => discs.Sum(d => d.Intersection(new Rect2(at, box).Grow(4)).Area) + new Rect2(at, box).Grow(4).Intersection(_told.Visible ? _told.GetRect() : default).Area);
+    }
+
+    private int? OwnStart => CanPlace && Enumerable.Range(0, MapFile.PlacesOf(MapNow)).Where(n => HolderOf(n) is { Mine: true }).ToArray() is [var own] ? own : null;
+
+    /// <summary>The enemies who start very near to the player.</summary>
+    private (int Start, string Name)[] AtTheDoor()
+    {
+        if (Frame.Survival || OwnStart is not { } own) return [];
+        MapPlan plan = MatchChoice.PlanOf(MapNow);
+        return [.. Enumerable.Range(0, plan.Starts.Length).Where(n => n != own && HolderOf(n) is { Friend: false } && MatchChoice.AreNear(plan, own, n)).Select(n => (n, HolderOf(n)!.Value.Name))];
     }
 
     /// <summary>Words on a dark plate over the coast.</summary>
@@ -162,7 +242,7 @@ public sealed partial class SetupScreen
 
     // ---- The name of the coast ----
 
-    private void ShowName() => _name.Say(Shown(MatchChoice.Map).Caps(), !MatchChoice.Isle); // the island has a coast of its own
+    private void ShowName() => _name.Say(Title.Name.Caps(), Title.Opens);
 
     /// <summary>The name of the coast is the key to all of them.</summary>
     private sealed partial class CoastName : Button
@@ -196,7 +276,7 @@ public sealed partial class SetupScreen
         public override void _Draw()
         {
             Look.Turn(this);
-            if (IsHovered() && !Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Tile.Lit, 0.7f), Kit.Chosen, 2);
+            if (IsHovered() && !Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Kit.Lit, 0.7f), Kit.Chosen, 2);
             float side = _letters * 0.2f;
             Vector2 at = new(Size.X - 16 - side, Size.Y / 2 + 3);
             if (!Disabled) DrawPolyline([at + new Vector2(-side, -side / 2), at + new Vector2(0, side / 2), at + new Vector2(side, -side / 2)], Kit.Chosen, _letters * 0.075f, true);

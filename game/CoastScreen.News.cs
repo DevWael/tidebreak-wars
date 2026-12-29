@@ -202,10 +202,7 @@ public sealed partial class CoastScreen
             Menu.Heading(line, T($"Round {force.Fell}").Caps(), 21, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         if (_friends != null) { EndTogether(body); return; }
-        HBoxContainer foot = Menu.Row(body, 12);
-        foot.CustomMinimumSize = new Vector2(0, 76);
-        Button go = Menu.Key(foot, T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }, 0, 70, Menu.Kind.Main, 32, "again");
-        (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill); // no text
+        Golden("New", T("New war"), () => { Conquests.Set(null); Changed?.Invoke(); }); // no text
         _view.Look(null, Language.Rtl ? -0.27f : 0.27f);
     }
 }

@@ -52,10 +52,10 @@ public partial class SelfTest
         Mate sami = Sit("Sami", "germany", host.Port, samis);
         await Soon(() => !Seen("Go")!.Disabled);
         await Frames(6);
-        await Hit("KindHarbour");
-        Check("king of the harbour with one press", await Soon(() => sami.Session.Table!.Frame is { Harbour: true, Mode: MatchMode.Bases }) && Seen("KindHarbour")!.ButtonPressed);
-        await Hit("KindVents");
-        Check("and a race for vents with another one", await Soon(() => sami.Session.Table!.Frame is { Harbour: false, Mode: MatchMode.Vents }) && !Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null));
+        await HitIn("Kinds", "KindHarbour");
+        Check("king of the harbour with one press", await Soon(() => sami.Session.Table!.Frame is { Harbour: true, Mode: MatchMode.Bases }) && await Soon(() => KindNow == "King of the harbour"));
+        await HitIn("Kinds", "KindVents");
+        Check("and a race for vents with another one", await Soon(() => sami.Session.Table!.Frame is { Harbour: false, Mode: MatchMode.Vents }) && !Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null));
         sami.Session.Wish(sami.Session.Table!.Chairs[1] with { Ready = true });
         await Soon(() => !Seen("Go")!.Disabled);
         await Hit("Go");
@@ -65,12 +65,16 @@ public partial class SelfTest
         await Wins(battle, 0);
         Check("the match is in the evening at once", host.Evening is { Games.Length: 1 } && host.Evening.CupsOf(Identity.Passport.Print) == 1);
         await Press("To the table");
-        Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1)) && Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 0));
+        Check("one press, and all are at the table with the score", await Soon(() => main.ScreenNow is TogetherScreen && Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1)) && Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 0));
         await Frames(40);
         async Task<bool> Mixes() { await Hit("TeamForm"); bool there = Seen("NextTeams") != null; await Tap(Key.Escape); await Frames(2); return there; }
         Check("two have no teams to mix", !await Mixes());
-        Check("everybody is ready, and the key says what comes", Seen("Go") is { Disabled: false, Text: "REVENGE" } && Seen("NextSides") != null && Seen("AnotherCoast") != null && Fits() && Inside(), Seen("Go")!.Text);
+        Check("everybody is ready, and the key says what comes", Seen("Go") is { Disabled: false, Text: "REVENGE" } && Seen("NextSides") != null && Fits() && Inside(), Seen("Go")!.Text);
         Shoot("evening-table");
+        await Hit("Coast");
+        Check("another coast can be had with one press in the window of the coasts", Seen("AnotherCoast") != null && Fits() && Inside());
+        await Tap(Key.Escape);
+        await Frames(4);
         int[] before = host.Last!.Value.Starts;
         await Hit("NextSides");
         battle = await Begins();
@@ -86,8 +90,8 @@ public partial class SelfTest
         await Frames(6);
 
         // ---- A tournament ----
-        await Hit("KindTourney");
-        Check("a tournament of three has three matches", await Soon(() => host.Table!.Tourney is { Duels.Length: 3 } && Find<TourneyPlan>(main).Any()) && Seen("Go") is { Disabled: false, Text: "NEXT MATCH" } && Seen("KindTourney")!.ButtonPressed && Seen("AnotherCoast") == null);
+        await HitIn("Kinds", "KindTourney");
+        Check("a tournament of three has three matches", await Soon(() => host.Table!.Tourney is { Duels.Length: 3 } && Find<TourneyPlan>(main).Any()) && Seen("Go") is { Disabled: false, Text: "NEXT MATCH" } && KindNow == "Tournament");
         await Frames(4);
         Shoot("evening-tourney");
         Tourney tourney = host.Table!.Tourney!;
@@ -133,8 +137,8 @@ public partial class SelfTest
         Shoot("evening-plan");
 
         // ---- The army of a computer ----
-        if (!over) await Hit("KindVents");
-        await Soon(() => host.Table!.Running == null && Seen("KindTourney") is { ButtonPressed: false } && Seen("KindVents")!.ButtonPressed);
+        if (!over) await HitIn("Kinds", "KindVents");
+        await Soon(() => host.Table!.Running == null && KindNow == "Vents only");
         lena.Session.Dispose();
         lena.QueueFree();
         await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 2);
@@ -184,7 +188,7 @@ public partial class SelfTest
         await Soon(() => Seen("Go") != null);
         Session next = ((TogetherScreen)main.ScreenNow!).Session!;
         sami = Sit("Sami", "germany", next.Port, samis);
-        Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && !Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null) && next.Evening is { IsEmpty: true });
+        Check("the next evening begins without a score", await Soon(() => next.Persons.Count == 2 && Seen("Go") is { Disabled: false }) && !Find<SidesScreen.Band>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number != null) && next.Evening is { IsEmpty: true });
         await Frames(20);
         Shoot("evening-next");
         await Press("Back");

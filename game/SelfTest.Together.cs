@@ -28,12 +28,18 @@ public partial class SelfTest
             for (ulong last = Time.GetTicksMsec() + 90_000; Time.GetTicksMsec() < last;) { if (await Soon(done)) return true; }
             return false;
         }
+        // Everything about the coast is behind its name.
+        async Task Coast(string name) { await HitIn("Coast", name); await Press("Done"); await Frames(4); }
+        async Task<bool> Named(string name) { await Hit("Coast"); bool there = Seen(name) != null; await Press("Done"); await Frames(4); return there; }
+        async Task<string> Number() { await Hit("Coast"); string there = Field("CoastNumber").Text; await Press("Done"); await Frames(4); return there; }
         async Task TypeCoast(int number)
         {
+            await Hit("Coast");
             LineEdit field = Field("CoastNumber");
             field.GrabFocus();
             field.Text = $"{number}"; // no text
             field.EmitSignal(LineEdit.SignalName.TextSubmitted, field.Text);
+            await Press("Done");
             await Frames(4);
         }
         async Task Resize(int size) { Video.Set(Setting.InterfaceSize, size); await Frames(8); }
@@ -68,13 +74,13 @@ public partial class SelfTest
             await Hit(Lenas()!.Name);
             Check("a click sits down at its table", await Soon(() => { other.Look(); return Page().Session is { Stage: Phase.Table, IsHost: false } && Seen("Go") is { Text: "READY" }; }));
             await Soon(() => { other.Look(); return Page().Session!.Table!.Chairs[1].Colour >= 0; });
-            Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules") == null && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled && Find<Button>(main).All(b => !$"{b.Name}".StartsWith("Map")));
+            Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules")!.Disabled && Seen("Kinds")!.Disabled && Seen("Coast")!.Disabled && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled);
             await Hit("Go");
             Check("READY arrives at the host, and the key says the way back", await Soon(() => { other.Look(); return other.Table!.Chairs[1].Ready && Seen("Go")!.Text == "NOT READY"; }));
             Shoot("together-guest");
             other.Lands = CoastWork.PrintOf;
             other.SetFrame(other.Table!.Frame with { Map = "New Coast 1.38" });
-            Check("a guest sees the coast of the host, with its number", await Soon(() => { other.Look(); return Says(MapName.Full("New Coast 1.38").Caps()); }) && MapName.Full("New Coast 1.38").EndsWith("38") && Seen("AnotherCoast") == null);
+            Check("a guest sees the coast of the host, with its number", await Soon(() => { other.Look(); return Says(MapName.Full("New Coast 1.38").Caps()); }) && MapName.Full("New Coast 1.38").EndsWith("38"));
             Check("his computer draws the same one", await Later(() => { other.Look(); return other.Table!.Chairs.Where(c => c.Kind == ChairKind.Person).All(c => c.Land == LandState.Same) && Seen("Start4") != null; }));
             other.Dispose();
             Check("when the host leaves it is told, and the list is there again", await Soon(() => Says("The host has left") && Seen("OpenMatch") != null));
@@ -91,7 +97,7 @@ public partial class SelfTest
         AddChild(lives);
         Check("a friend comes and is seen", await Soon(() => friend.Stage == Phase.Table && host.Table!.Chairs[1].Name == "Sami" && Seen("Country1") != null));
         await Frames(4);
-        Check("while he is not ready START rests, and his row says why", Seen("Go")!.Disabled && Find<TogetherScreen.ReadyMark>(main).Count(m => !m.IsQueuedForDeletion() && m.Waits) == 1);
+        Check("while he is not ready START rests, and his band says why", Seen("Go")!.Disabled && Find<SidesScreen.Band>(main).Count(m => !m.IsQueuedForDeletion() && m.Holds) == 1);
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Country = "germany", Colour = 3, Start = 4, Ready = true });
         Check("his wishes are seen, and START can be pressed", await Soon(() => host.Table!.Chairs[1] is { Country: "germany", Colour: 3, Start: 4, Ready: true } && !Seen("Go")!.Disabled));
         await Hit("Start5");
@@ -100,19 +106,20 @@ public partial class SelfTest
         Check("a click on the map takes a free place", await Soon(() => host.Table!.Chairs[0].Start == 1 && friend.Table!.Chairs[0].Start == 1));
         await Hit("AddComputer");
         Check("a computer comes to the table", await Soon(() => friend.Table!.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1));
-        await Hit("Who2");
-        await Hit("PickAdmiral");
-        Check("its level is chosen in its row", await Soon(() => friend.Table!.Chairs[2] is { Kind: ChairKind.Computer, Level: BotLevel.Admiral }));
-        await Hit("Colour2");
+        await Hit("Country2");
+        await Hit("LevelAdmiral");
+        Check("its level is chosen in its panel", await Soon(() => friend.Table!.Chairs[2] is { Kind: ChairKind.Computer, Level: BotLevel.Admiral }));
         Check("a colour that a person has cannot be taken", Seen("Pick3")!.Disabled && !Seen("Pick5")!.Disabled && Seen("Spot5")!.Disabled && !Seen("Spot6")!.Disabled && Fits());
         await Hit("Pick5");
         await Soon(() => friend.Table!.Chairs[2].Colour == 5);
-        await Hit("Colour2");
         await Hit("Spot6");
-        Check("the same list has the start places", await Soon(() => friend.Table!.Chairs[2].Start == 5));
-        await Hit("TeamOf2");
+        Check("the same panel has the start places", await Soon(() => friend.Table!.Chairs[2].Start == 5));
         await Hit("Team1");
-        Check("colour and team are chosen in its row", await Soon(() => friend.Table!.Chairs[2] is { Colour: 5, Team: 0 }));
+        Check("colour and team are chosen there too", await Soon(() => friend.Table!.Chairs[2] is { Colour: 5, Team: 0 }));
+        Shoot("together-panel");
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("Esc closes the panel and not the table", Seen("Pick5") == null && Page().Session == host);
         await Hit("TeamForm");
         await Hit("UsualSide");
         Check("side by side against computers with one press", await Soon(() => friend.Table!.Chairs is var c && c[0].Team == c[1].Team && c.Count(x => x.Kind == ChairKind.Computer) == 2 && c.Where(x => x.Kind == ChairKind.Computer).All(x => x.Team != c[0].Team)));
@@ -120,8 +127,8 @@ public partial class SelfTest
         await Hit("TeamForm");
         await Hit("UsualApart");
         Check("and against each other with another one", await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer)));
-        await Hit("KindSurvival");
-        Check("survival with one press: all on one side, and room for four", await Soon(() => friend.Table! is { Waves: not null, Frame.Survival: true, Chairs.Length: 4 } t && t.Chairs.All(c => c.Team == 0)) && Seen("TeamOf0") == null && Fits() && Inside());
+        await HitIn("Kinds", "KindSurvival");
+        Check("survival with one press: all on one side, and room for four", await Soon(() => friend.Table! is { Waves: not null, Frame.Survival: true, Chairs.Length: 4 } t && t.Chairs.All(c => c.Team == 0)) && Seen("TeamForm") == null && Fits() && Inside());
         await Hit("WavesHard");
         Check("the level of the waves comes to everybody", await Soon(() => friend.Table!.Waves!.Level == BotLevel.Hard) && Seen("WavesHard")!.ButtonPressed);
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
@@ -130,9 +137,9 @@ public partial class SelfTest
         Check("the waves are the last player and have a colour of their own", dealt is { Survival: true, Shared: true, Players.Length: 3 } && dealt.Players[2] is { Side: 1, Computer: BotLevel.Hard } && dealt.Players.Select(p => p.Colour).Distinct().Count() == 3 && numbers[0] == 0);
         while (host.Table!.Chairs.Any(c => c.Kind == ChairKind.Closed)) { await Hit("AddComputer"); await Soon(() => friend.Table!.Chairs.SequenceEqual(host.Table!.Chairs)); }
         Shoot("together-survival");
-        await Hit("KindBases");
-        Check("and back to a match against each other", await Soon(() => friend.Table!.Waves == null && !friend.Table.Frame.Survival && friend.Table.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer) && c.Length == 8) && !MatchChoice.Survival && Seen("TeamOf0") != null, $"{friend.Table!.Chairs.Length}");
-        await Hit("Mapsalt-coast");
+        await HitIn("Kinds", "KindBases");
+        Check("and back to a match against each other", await Soon(() => friend.Table!.Waves == null && !friend.Table.Frame.Survival && friend.Table.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer) && c.Length == 8) && !MatchChoice.Survival && Seen("TeamForm") != null, $"{friend.Table!.Chairs.Length}");
+        await Coast("Coastsalt-coast");
         Check("another map comes to everybody, and nobody is ready any more", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && !friend.Table.Chairs[1].Ready && Seen("Go")!.Disabled), host.Table!.Frame.Map);
         await Hit("Rules");
         MatchChoice.SetUnlimitedMoney(true);
@@ -143,10 +150,10 @@ public partial class SelfTest
         // A coast: everybody draws it, and nobody begins before all have the same.
         ulong? lands = null;
         friend.Lands = map => map == "New Coast 1.38" ? CoastWork.PrintOf(map) : lands;
-        await Hit("NewCoast");
-        Check("New coast stands among the maps of a match together", await Soon(() => friend.Table!.Frame.Map == NewCoast.Coast.TitleOf(MatchChoice.CoastNumber) && Seen("AnotherCoast") != null));
+        await Coast("NewCoast");
+        Check("New coast stands among the maps of a match together", await Soon(() => friend.Table!.Frame.Map == NewCoast.Coast.TitleOf(MatchChoice.CoastNumber)) && await Named("AnotherCoast"));
         await TypeCoast(38);
-        Check("a number brings its coast to everybody", await Soon(() => friend.Table!.Frame.Map == "New Coast 1.38" && host.Table!.Chairs.Length == 4) && Field("CoastNumber").Text == "38", $"{host.Table!.Frame.Map}, {Field("CoastNumber").Text}");
+        Check("a number brings its coast to everybody", await Soon(() => friend.Table!.Frame.Map == "New Coast 1.38" && host.Table!.Chairs.Length == 4) && await Number() == "38", $"{host.Table!.Frame.Map}");
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
         Check("when all have drawn it START can be pressed", await Later(() => host.Table!.Chairs[1] is { Ready: true, Land: LandState.Same } && !Seen("Go")!.Disabled && Seen("Start4") != null) && CoastWork.PrintOf("New Coast 1.38") == NewCoast.Coast.Of(38).Print());
         Shoot("together-coast");
@@ -156,45 +163,46 @@ public partial class SelfTest
         Check("while a friend still draws START rests, and says why", await Later(() => host.Table!.Chairs[0].Land == LandState.Same && Why("Sami is still drawing the coast")) && Seen("Go")!.Disabled && !host.Start(5));
         lands = 12345;
         Check("another coast under the same number is found out", await Soon(() => host.Table!.Chairs[1].Land == LandState.Other && Why("Sami has another coast")) && Seen("Go")!.Disabled && !host.Start(5));
-        await Hit("AnotherCoast");
+        await Coast("AnotherCoast");
         Check("another one with one press", friend.Table!.Frame.Map != "New Coast 1.24" && NewCoast.Coast.NumberOf(MatchChoice.Map) != null, MatchChoice.Map);
-        await Hit("Mapsalt-coast");
-        Check("and a map made by hand needs none of this", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && host.Table!.Chairs.All(c => c.Land == LandState.Same)) && Seen("AnotherCoast") == null);
+        await Coast("Coastsalt-coast");
+        Check("and a map made by hand needs none of this", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && host.Table!.Chairs.All(c => c.Land == LandState.Same)) && !await Named("AnotherCoast"));
 
         // One that the host has drawn: the whole drawing goes to everybody.
         OwnShelf.Again(empty: true);
-        await Hit("Mapstorm-coast");
+        await Coast("Coaststorm-coast");
         await Soon(() => friend.Table!.Frame.Map == "Storm Coast");
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
         await Soon(() => host.Table!.Chairs[1].Ready);
-        await Hit("OwnCoast");
+        await HitIn("Coast", "OwnCoast");
         Check("without a coast of his own the tile leads to an empty paper", Find<OwnScreen>(main).Any() && Seen("Go") == null && Seen("PlayHere") != null);
         for (int n = 0; n < 1200; n++) { friend.Look(); await Frames(1); OS.DelayMsec(10); } // longer than the ten seconds after which somebody silent loses his place
         Check("while the host draws his friend keeps his chair", Page().Session == host && friend.Stage == Together.Stage.Table && host.Table!.Chairs[1] is { Kind: ChairKind.Person, Ready: true });
         await Tap(Key.Escape);
         await Frames(4);
-        Check("and Esc brings him back to the table", !Find<OwnScreen>(main).Any(p => !p.IsQueuedForDeletion()) && Page().Session == host && Seen("OwnCoast") != null && friend.Stage == Together.Stage.Table);
+        Check("and Esc brings him back to the table", !Find<OwnScreen>(main).Any(p => !p.IsQueuedForDeletion()) && Page().Session == host && Seen("Coast") != null && friend.Stage == Together.Stage.Table);
         OwnShelf.Save("one", OwnSample.Ten, null);
         string own = NewCoast.OwnCoast.TitleOf(OwnSample.Ten);
         friend.Lands = CoastWork.PrintOf;
-        await Hit("OwnCoast");
+        await HitIn("Coast", "OwnCoast");
+        await Tap(Key.Escape);
         Check("a coast that the host has drawn comes to everybody", await Soon(() => friend.Table!.Frame.Map == own && host.Table!.Chairs.Length == 4) && Says("HOOK ISLAND"), friend.Table!.Frame.Map);
         friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
         Check("and when all have made it of the strokes START can be pressed", await Later(() => host.Table!.Chairs[1] is { Ready: true, Land: LandState.Same } && !Seen("Go")!.Disabled && Seen("Start4") != null) && CoastWork.PrintOf(own) == new NewCoast.Coast(OwnSample.Ten).Print());
         Shoot("together-own");
-        await Hit("Mapsalt-coast");
+        await Coast("Coastsalt-coast");
         OwnShelf.Again(empty: true);
 
         // With the keys.
         await Tap(Key.Down);
         await Frames(2);
         Check("an arrow finds a button to begin with", GetViewport().GuiGetFocusOwner() is Button);
-        Seen("TeamOf0")!.GrabFocus();
+        Seen("Country0")!.GrabFocus();
         await Tap(Key.Enter);
         await Frames(3);
         await Tap(Key.Escape);
         await Frames(3);
-        Check("Esc closes the list and not the table", Page().Session == host && GetViewport().GuiGetFocusOwner()?.Name == "TeamOf0", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Check("after Esc his band has the focus again", Page().Session == host && GetViewport().GuiGetFocusOwner()?.Name == "Country0", $"{GetViewport().GuiGetFocusOwner()?.Name}");
 
         foreach (int size in (int[])[4, 0]) await SizeOf(size);
         async Task SizeOf(int size)
@@ -207,7 +215,7 @@ public partial class SelfTest
         }
         await Resize(2);
 
-        await Hit("Close1");
+        await HitIn("Country1", "Away");
         Check("before somebody is sent away the game asks", Says("SEND SAMI AWAY?") && host.Table!.Chairs[1].Kind == ChairKind.Person);
         await Hit("SendAway");
         Check("then he has to go, and his place is free", await Soon(() => friend.Stage == Phase.Refused && friend.Refusal == Refusal.SentAway) && host.Table!.Chairs[1].Kind == ChairKind.Open);
