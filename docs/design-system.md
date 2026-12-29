@@ -10,6 +10,8 @@ Every page is built from a few parts, and every part is made once: `game/Kit.cs`
 | Keys | 44, 56, 68 high | a choice, a tab; a key of the foot; the key that begins |
 | Gaps | 4, 8, 12, 16, 24, 32 | one unit and its multiples. The largest letters take the smaller of two |
 
+On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and for the letter of a shortcut.
+
 `Menu.Words`, `Key`, `Row` and `Column` take the nearest step by themselves, so nothing else can get on a page. A longer language makes letters smaller only where they have no room.
 
 ## Colours, by what they mean

@@ -11,7 +11,7 @@ namespace TidebreakWars.Game;
 public sealed partial class WavePanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
-    private const float Top = 12, WideBox = 430, Row = 42, Head = 62, Button_ = 46;
+    private const float Top = 12, WideBox = 430, Row = 46, Head = 62, Button_ = 46;
     private int MostRows => Battle.Now.Wave?.Shared != null ? 6 : 5;
 
     /// <summary>Where it ends, or 0 when there are no waves.</summary>
@@ -40,18 +40,18 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         Area(box);
         float x = box.Position.X + 20, right = box.End.X - 18, y = box.Position.Y;
         bool soon = !wave.Fights && wave.Ticks < 10 * Tide.TicksPerSecond;
-        Color light = wave.Great ? new Color("ff9a86") : Gold;
+        Color light = wave.Great ? Kit.Warning : Gold;
         string name = wave.Wave <= Survival.Goal
             ? wave.Great ? T($"GREAT WAVE {wave.Wave} OF {Survival.Goal}") : T($"WAVE {wave.Wave} OF {Survival.Goal}")
             : wave.Great ? T($"GREAT WAVE {wave.Wave}") : T($"WAVE {wave.Wave}");
         string time = Minutes(wave.Ticks + Tide.TicksPerSecond - 1);
-        Plain(this, new Vector2(x, y + 31), name, Shrunk(name, 26, right - x - 80, Title), light, font: Title);
+        Plain(this, new Vector2(x, y + 31), name, Shrunk(name, Kit.Title, right - x - 80, Title), light, font: Title);
         string trial = wave.Shared is { Ahead: [var here, ..] } ? SharedView.NameOf(here.Trial, here.Focus) : "";
-        if (trial != "") Plain(this, new Vector2(x, y + 51), trial, Shrunk(trial, 17, right - x - 110, Strong), new Color("ff9a86"), font: Strong);
-        else Plain(this, new Vector2(x, y + 51), _best > 0 ? T($"Best: {_best}") : "", 15, Quiet, font: Strong);
+        if (trial != "") Plain(this, new Vector2(x, y + 51), trial, Shrunk(trial, Kit.Small, right - x - 110, Strong), Kit.Warning, font: Strong);
+        else Plain(this, new Vector2(x, y + 51), _best > 0 ? T($"Best: {_best}") : "", Kit.Small, Quiet, font: Strong);
         string value = wave.Fights ? $"{wave.Left}" : time, about = wave.Fights ? P(wave.Left, $"left, {time}", $"left, {time}") : "";
-        Plain(this, new Vector2(right, y + 32), value, 30, soon && Clock % 1 < 0.5 ? Danger : Ink, HorizontalAlignment.Right, Title);
-        Plain(this, new Vector2(right, y + 51), about, 15, Quiet, HorizontalAlignment.Right, Strong);
+        Plain(this, new Vector2(right, y + 32), value, Kit.Title, soon && Clock % 1 < 0.5 ? Danger : Ink, HorizontalAlignment.Right, Title);
+        Plain(this, new Vector2(right, y + 51), about, Kit.Small, Quiet, HorizontalAlignment.Right, Strong);
         _said.Add($"{name}: {value} {about}".TrimEnd());
         y += Head;
         // The largest parts first, when there are more than the panel has room for.
@@ -68,12 +68,12 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
             string units = string.Join(T(", ", "list"), parts);
             if (group.Squads != null) units = T($"{units} on board");
             float room = right - row.Position.X - 42;
-            int size = 18, small = 15;
+            int size = Kit.Small, small = Kit.Small;
             while (size > Least && Wide(title, size, Strong) > room - 30) size--;
             while (small > Least && Wide(units, small) > room) small--;
-            Plain(this, new Vector2(row.Position.X + 40, y + 17), title, size, Ink, font: Strong);
-            Plain(this, new Vector2(right, y + 17), $"{group.Count}", 18, colour, HorizontalAlignment.Right, Title);
-            Plain(this, new Vector2(row.Position.X + 40, y + 34), Shortened(units, parts, small, room), small, new Color("c9dae2"));
+            Plain(this, new Vector2(row.Position.X + 40, y + 18), title, size, Ink, font: Strong);
+            Plain(this, new Vector2(right, y + 18), $"{group.Count}", Kit.Small, colour, HorizontalAlignment.Right, Title);
+            Plain(this, new Vector2(row.Position.X + 40, y + 37), Shortened(units, parts, small, room), small, Kit.Quiet);
             _said.Add($"{title}: {units}");
             Vector2 place = new Vector2(Map.CentreX(group.From), Map.CentreY(group.From)) / 1000;
             Button(row, _ => Battle.LookAt(place), new Tip(title, $"{units}. {T("Click to see where.")}"));
@@ -81,7 +81,7 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         }
         if (wave.Groups.Length > MostRows)
         {
-            Plain(this, new Vector2(x, y + 14), P(wave.Groups.Length - MostRows, $"+{wave.Groups.Length - MostRows} smaller group", $"+{wave.Groups.Length - MostRows} smaller groups"), 15, Quiet, font: Strong);
+            Plain(this, new Vector2(x, y + 14), P(wave.Groups.Length - MostRows, $"+{wave.Groups.Length - MostRows} smaller group", $"+{wave.Groups.Length - MostRows} smaller groups"), Kit.Small, Quiet, font: Strong);
             y += 20;
         }
         if (wave.Shared is { } plan)
@@ -99,16 +99,16 @@ public sealed partial class WavePanel(Hud hud) : HudPart(hud)
         string start = wave.Shared is { Waits: true } ? T("AT HIGH WATER") : T("START NOW");
         int[] persons = wave.Shared == null ? [] : SharedView.PlayersOf(wave.Shared.Persons);
         float dots = persons.Length > 1 ? persons.Length * 20 + 6 : 0;
-        Plain(this, key.Position + new Vector2(20 + after, 25), start, Shrunk(start, 19, right - key.Position.X - after - 34 - dots - Wide(reward, 17, Strong), Title), ready ? Dark : Ink, font: Title);
+        Plain(this, key.Position + new Vector2(20 + after, 25), start, Shrunk(start, Kit.Small, right - key.Position.X - after - 34 - dots - Wide(reward, Kit.Small, Strong), Title), Ink, font: Title);
         // Who wants it too: full when he does.
         for (int n = 0; dots > 0 && n < persons.Length; n++)
         {
-            var dot = new Vector2(right - 4 - Wide(reward, 17, Strong) - dots + n * 20, key.GetCenter().Y);
+            var dot = new Vector2(right - 4 - Wide(reward, Kit.Small, Strong) - dots + n * 20, key.GetCenter().Y);
             DrawCircle(dot, 8, Dark, true, -1, true);
             if (Battle.IsReady(persons[n])) { DrawCircle(dot, 6.5f, Sides.ColourOf(persons[n]), true, -1, true); Icon(this, "check", dot, 11, Dark); }
             else DrawArc(dot, 6, 0, Mathf.Tau, 24, Sides.ColourOf(persons[n]), 2, true);
         }
-        Plain(this, new Vector2(right - 4, key.Position.Y + 24), reward, 17, ready ? Dark : Gold, HorizontalAlignment.Right, Strong);
+        Plain(this, new Vector2(right - 4, key.Position.Y + 24), reward, Kit.Small, Ink, HorizontalAlignment.Right, Strong);
         Button(key, _ => Battle.CallWave(), new Tip(T("Call the wave now"), Battle.Match.UnlimitedMoney
             ? T("Starts now. Repairs everything 1% for each second left.")
             : T("Starts now. You get money for the time left.")));

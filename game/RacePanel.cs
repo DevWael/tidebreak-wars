@@ -10,7 +10,7 @@ internal static class RaceList
     public const float Row = 32, HeadHigh = 44;
     private const float Star = 17, TimeWide = 56;
 
-    public static Vector2 SizeOf(Race race) => new(Math.Clamp(race.List.Select(r => Wide(r.Name, 19, Strong)).DefaultIfEmpty().Max(), 60, 170) + 58 + 3 * (Star + 3) + TimeWide + 26, HeadHigh + race.List.Length * Row + 6);
+    public static Vector2 SizeOf(Race race) => new(Math.Clamp(race.List.Select(r => Wide(r.Name, Kit.Small, Strong)).DefaultIfEmpty().Max(), 60, 170) + 58 + 3 * (Star + 3) + TimeWide + 26, HeadHigh + race.List.Length * Row + 6);
 
     /// <summary>Minutes and seconds of what is left. The last second is one until it is over.</summary>
     public static string Left(int ms) => (ms + 999) / 1000 is var seconds ? $"{seconds / 60}:{seconds % 60:00}" : ""; // no text
@@ -24,7 +24,7 @@ internal static class RaceList
         Color clock = ColourOf(race, session.RaceLeft);
         float line = box.Position.Y + HeadHigh / 2 + 2;
         Icon(on, "clock", new Vector2(box.Position.X + 26, line), 24, clock);
-        Plain(on, new Vector2(box.Position.X + 46, line + 10), Left(session.RaceLeft), 30, clock, font: Title);
+        Plain(on, new Vector2(box.Position.X + 46, line + 10), Left(session.RaceLeft), Kit.Title, clock, font: Title);
         on.DrawLine(new Vector2(box.Position.X + 12, box.Position.Y + HeadHigh), new Vector2(box.End.X - 12, box.Position.Y + HeadHigh), Line, 1);
         float y = box.Position.Y + HeadHigh + 3 + Row / 2;
         foreach (Racer racer in race.Ranked)
@@ -36,9 +36,9 @@ internal static class RaceList
             on.DrawRect(flag, new Color(colour, strength), false, 2.4f);
             bool me = racer.Key == Identity.Passport.Print;
             float end = box.End.X - 14, stars = end - TimeWide - Star / 2, room = stars - 2 * (Star + 3) - Star - flag.End.X - 10;
-            Plain(on, new Vector2(flag.End.X + 9, y + 7), racer.Name, Menu.Letters(racer.Name, 19, room, Strong), new Color(me ? Ink : Quiet, strength), font: Strong);
+            Plain(on, new Vector2(flag.End.X + 9, y + 7), racer.Name, Menu.Letters(racer.Name, Kit.Small, room, Strong), new Color(me ? Ink : Quiet, strength), font: Strong);
             for (int n = 0; n < 3; n++) SharpStars.Star(on, new Vector2(stars - (2 - n) * (Star + 3), y), Star, n < racer.Stars, strength);
-            if (racer.Stars > 0) Plain(on, new Vector2(end, y + 7), Left(racer.Seconds * 1000), 20, new Color(me ? Ink : Quiet, strength), HorizontalAlignment.Right, Title);
+            if (racer.Stars > 0) Plain(on, new Vector2(end, y + 7), Left(racer.Seconds * 1000), Kit.Text, new Color(me ? Ink : Quiet, strength), HorizontalAlignment.Right, Title);
             else if (racer is { Here: true, State: RacerState.Loads }) Icon(on, "wait", new Vector2(end - 10, y), 16, Quiet);
             y += Row;
         }

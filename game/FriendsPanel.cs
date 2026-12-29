@@ -37,7 +37,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             float strength = (float)Math.Clamp(Math.Min((until - Clock) / 0.6, (Clock - until + NewsStays) / 0.2), 0, 1);
             switch (news.Kind)
             {
-                case NewsKind.ComputerPlays: Card(news.Player, "gear", new Color("ffb26b"), T("A COMPUTER PLAYS FOR"), strength, false); break;
+                case NewsKind.ComputerPlays: Card(news.Player, "gear", Gold, T("A COMPUTER PLAYS FOR"), strength, false); break;
                 case NewsKind.Back: Card(news.Player, "check", Good, T("IS BACK"), strength, false); break;
                 case NewsKind.NewHost: Card(news.Player, "home", Quiet, T("NEW HOST"), strength, false); break;
                 case NewsKind.HostLeft: Card(news.Player, "door", Quiet, T("HAS LEFT"), strength, false); break;
@@ -52,7 +52,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         Shown = (player, icon);
         string name = Sides.PersonOf(player) ?? Sides.PlayerName(player);
         const float flagWide = 92, high = 86;
-        float wide = Math.Max(340, Math.Max(Wide(over, 19, Title), Wide(name, 36, Title)) + flagWide + 74 + (key == "" ? 0 : 56));
+        float wide = Math.Max(340, Math.Max(Wide(over, Kit.Small, Title), Wide(name, Kit.Page, Title)) + flagWide + 74 + (key == "" ? 0 : 56));
         var box = new Rect2(Size.X / 2 - wide / 2, Hud.Part<PowerPanel>().Bottom + 12, wide, high);
         Bottom = box.End.Y;
         Look.Box(this, box, strength);
@@ -67,8 +67,8 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         if (turns) DrawArc(corner, 15, (float)Clock * 4, (float)Clock * 4 + 4.4f, 24, new Color(colour, strength), 3, true); else DrawArc(corner, 16, 0, Mathf.Tau, 32, new Color(colour, strength), 1.6f, true);
         Icon(this, icon, corner, turns ? 15 : 19, new Color(colour, strength));
         float x = flag.End.X + 28;
-        Plain(this, new Vector2(x, box.Position.Y + 30), over, 19, new Color(colour, strength), font: Title);
-        Plain(this, new Vector2(x, box.Position.Y + 65), name, 36, new Color(Ink, strength), font: Title);
+        Plain(this, new Vector2(x, box.Position.Y + 30), over, Kit.Small, new Color(colour, strength), font: Title);
+        Plain(this, new Vector2(x, box.Position.Y + 65), name, Kit.Page, new Color(Ink, strength), font: Title);
         if (key != "")
         {
             var cap = new Rect2(box.End.X - 58, box.GetCenter().Y - 21, 42, 42);
@@ -84,7 +84,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
     private void List(Session session)
     {
         var box = new Rect2(16, Hud.LeftBottom + 12, 0, session.Persons.Count * 27 + 12);
-        float wide = session.Persons.Max(p => Wide(p.Name, 18, Strong)) + 74;
+        float wide = session.Persons.Max(p => Wide(p.Name, Kit.Small, Strong)) + 74;
         box.Size = box.Size with { X = Math.Clamp(wide, 130, 300) };
         Box(this, box);
         Turn(this, box);
@@ -97,7 +97,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             var flag = new Rect2(box.Position.X + 12, y - 9, 28, 18);
             if (Sides.NationOf(person.Player) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
             DrawRect(flag, Sides.ColourOf(person.Player), false, 2);
-            Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, 18, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
+            Plain(this, new Vector2(flag.End.X + 10, y + 6), person.Name, Kit.Small, new Color(person.Player == session.Player ? Ink : Sides.Ink(Sides.ColourOf(person.Player)), strength), font: Strong);
             string sign = person.Presence switch { Presence.Slow when session.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
             if (sign != "") Icon(this, sign, new Vector2(box.End.X - 15, y), 15, Gold);
             y += 27;
@@ -136,10 +136,10 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             float part = (float)((Clock - since) / FlyStays), way = Mathf.SmoothStep(0, 1, Mathf.Clamp((part - 0.2f) / 0.8f, 0, 1));
             Vector2 start = _rows[from] == Vector2.Zero ? new Vector2(260, 320) : _rows[from], goal = new(money ? own.Position.X + 60 : own.End.X - 40, own.GetCenter().Y);
             Vector2 at = start.Lerp(goal, way) + Vector2.Up * 90 * Mathf.Sin(way * Mathf.Pi);
-            float strength = Mathf.Min(1, (1 - part) * 6), wide = Wide(text, 30, Title) + 52;
+            float strength = Mathf.Min(1, (1 - part) * 6), wide = Wide(text, Kit.Title, Title) + 52;
             Part(this, new Rect2(at - new Vector2(wide / 2, 22), new Vector2(wide, 44)), new Color(Dark, 0.85f * strength), new Color(Sides.ColourOf(from), strength), 2);
             Icon(this, money ? "vent" : "person", at + new Vector2(18 - wide / 2, 0), 26, new Color(Gold, strength));
-            Plain(this, at + new Vector2(36 - wide / 2, 11), text, 30, new Color(Gold, strength), font: Title);
+            Plain(this, at + new Vector2(36 - wide / 2, 11), text, Kit.Title, new Color(Gold, strength), font: Title);
         }
     }
 
@@ -150,7 +150,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         int[] all = [.. Enumerable.Range(0, Battle.Match.Players.Length - 1)];
         const float row = 46, keyWide = 48;
         bool gives = all.Any(p => Battle.CanGiveTo(p));
-        float names = all.Max(p => Wide(Sides.PlayerName(p), 18, Strong)), keys = gives ? 2 * (keyWide + 4) + 6 : 0;
+        float names = all.Max(p => Wide(Sides.PlayerName(p), Kit.Small, Strong)), keys = gives ? 2 * (keyWide + 4) + 6 : 0;
         var box = new Rect2(16, Hud.LeftBottom + 12, Math.Clamp(names, 60, 200) + 88 + keys, all.Length * row + 10);
         Box(this, box);
         Turn(this, box);
@@ -166,7 +166,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
             if (Sides.NationOf(p) is { } nation) Look.Unmirrored(this, nation.Flag, flag, new Color(1, 1, 1, strength));
             DrawRect(flag, Sides.ColourOf(p), false, 2);
             string name = Sides.PlayerName(p);
-            Plain(this, new Vector2(flag.End.X + 10, y + 6), name, Shrunk(name, 18, 200, Strong), new Color(p == Battle.Player ? Ink : Sides.Ink(Sides.ColourOf(p)), strength), font: Strong);
+            Plain(this, new Vector2(flag.End.X + 10, y + 6), name, Shrunk(name, Kit.Small, 200, Strong), new Color(p == Battle.Player ? Ink : Sides.Ink(Sides.ColourOf(p)), strength), font: Strong);
             string sign = down ? "base" : (shared.Stops >> p & 1) != 0 ? "best" : presence switch { Presence.Slow when Battle.Together!.Waiting == 0 => "wait", Presence.Away or Presence.Loading => "wait", Presence.Led => "gear", _ => "" };
             var at = new Vector2(box.End.X - keys - 18, y);
             if (sign != "") Icon(this, sign, at, 18, down ? new Color(Danger, 0.65f + 0.35f * Mathf.Sin((float)Clock * 5)) : Gold);
@@ -184,7 +184,7 @@ public sealed partial class FriendsPanel(Hud hud) : HudPart(hud)
         void Give(int friend, string what, string icon, Rect2 key, bool works, Action give, string says, string count = "", bool asks = false)
         {
             KeyBox(this, key, works && Hovers(key), asks, works);
-            if (count != "") Plain(this, new Vector2(key.End.X - 4, key.Position.Y + 15), asks ? count + "?" : count, 15, asks ? Dark : Gold, HorizontalAlignment.Right, Title);
+            if (count != "") Plain(this, new Vector2(key.End.X - 4, key.Position.Y + 15), asks ? count + "?" : count, Kit.Small, asks ? Ink : Quiet, HorizontalAlignment.Right, Title);
             Icon(this, icon, key.GetCenter() - new Vector2(6, 0), 25, works ? Ink : Quiet);
             Icon(this, "right", key.End - new Vector2(9, 11), 15, works ? Gold : Quiet);
             _gives[(friend, what)] = key;

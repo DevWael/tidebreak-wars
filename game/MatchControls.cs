@@ -18,11 +18,11 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
         Rect2 map = Hud.MapRoom;
         var box = new Rect2(map.Position.X - 5, map.Position.Y - 5 - High, map.Size.X + 10, High);
         Area(box);
-        Plain(this, box.Position + new Vector2(14, 29), Minutes(now.Tick), 23, Ink, font: Title);
+        Plain(this, box.Position + new Vector2(14, 29), Minutes(now.Tick), Kit.Text, Ink, font: Title);
         float x = box.End.X - 5 - Side;
         Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1);
         x -= 46;
-        Plain(this, new Vector2(x + Side + 25, box.Position.Y + 28), $"{Battle.Speed:0.##}x", 19, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(x + Side + 25, box.Position.Y + 28), $"{Battle.Speed:0.##}x", Kit.Small, Battle.Speed == 1 ? Ink : Gold, HorizontalAlignment.Center, Strong);
         Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0);
         x -= 6;
         FreezeBox = new Rect2(x, box.Position.Y + 5, Side, Side);
@@ -33,7 +33,7 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
             var key = new Rect2(x, box.Position.Y + 5, Side, Side);
             bool lit = icon == "play";
             KeyBox(this, key, Hovers(key), lit, works);
-            Icon(this, icon, key.GetCenter(), 18, lit ? Dark : new Color(Ink, works ? 1 : 0.3f));
+            Icon(this, icon, key.GetCenter(), 18, new Color(Ink, works ? 1 : 0.3f));
             Button(key, _ => { if (works) Battle.Do(act); }, new Tip(Keys.Of(act).Name, "", act));
             x -= Side + 5;
         }

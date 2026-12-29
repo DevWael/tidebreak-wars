@@ -44,12 +44,12 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
         Top = null;
         Shown = null;
         if (_defeats.Count > 0) Fall(_defeats[0].Defeat, (float)(Clock - _defeats[0].From));
-        foreach ((string text, Color colour, double until) in _messages) Say(text, 21, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
-        if (Battle.Watching && Battle.Replay == null) Say(Pad.InUse ? $"{Pad.Sign(PadKey.Menu)} {T("menu")}" : T("You are watching. Esc: menu"), 19, Quiet, 1);
-        if (Battle.Planning) Say(T($"PLANNING   {Keys.Name(Act.Planning)}: start"), 21, Gold, 1);
-        if (Battle.Frozen && Battle.Replay == null && Battle.Together == null) Say(T("Paused").Caps(), 21, Gold, 1);
-        if (Battle.ShowTide && Battle.Tides.Still) Say(T("No tide in this match"), 19, Ink, 1);
-        else if (Battle.ShowTide) Say(T("Blue: floods later.   Yellow: dries later"), 19, Ink, 1);
+        foreach ((string text, Color colour, double until) in _messages) Say(text, Kit.Text, colour, (float)Math.Clamp((until - Clock) / 0.8, 0, 1));
+        if (Battle.Watching && Battle.Replay == null) Say(Pad.InUse ? $"{Pad.Sign(PadKey.Menu)} {T("menu")}" : T("You are watching. Esc: menu"), Kit.Small, Quiet, 1);
+        if (Battle.Planning) Say(T($"PLANNING   {Keys.Name(Act.Planning)}: start"), Kit.Text, Gold, 1);
+        if (Battle.Frozen && Battle.Replay == null && Battle.Together == null) Say(T("Paused").Caps(), Kit.Text, Gold, 1);
+        if (Battle.ShowTide && Battle.Tides.Still) Say(T("No tide in this match"), Kit.Small, Ink, 1);
+        else if (Battle.ShowTide) Say(T("Blue: floods later.   Yellow: dries later"), Kit.Small, Ink, 1);
 
         // The flag, who it is, and what it means now. Green when an enemy is gone, red when it was a friend.
         void Fall(Battle.Defeat defeat, float age)
@@ -60,7 +60,7 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
             if (Battle.Watching) over = T("DEFEATED");
             float strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(DefeatStays - age) / 0.8f), 0, 1), slide = (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 24;
             const float flagWide = 92, high = 104;
-            float text = Math.Max(Math.Max(Wide(over, 19, Title), Wide(name, 38, Title)), Wide(defeat.More, 19, Strong)), wide = Math.Max(400, text + flagWide + 66);
+            float text = Math.Max(Math.Max(Wide(over, Kit.Small, Title), Wide(name, Kit.Page, Title)), Wide(defeat.More, Kit.Small, Strong)), wide = Math.Max(400, text + flagWide + 66);
             var box = new Rect2(Size.X / 2 - wide / 2, y - 26 - slide, wide, defeat.More == "" ? high - 22 : high);
             Top ??= box.Position.Y;
             Shown = (defeat, box);
@@ -76,9 +76,9 @@ public sealed partial class Messages(Hud hud) : HudPart(hud)
             // With several teams the sign says which one, on the flag or in its place.
             if (Sides.Many || defeat.Nation == null) Sides.Draw(this, defeat.Nation == null ? flag.GetCenter() : flag.End - new Vector2(4, 4), defeat.Nation == null ? 24 : 11, defeat.Side, strength);
             float x = flag.End.X + 22, line = box.Position.Y + 28;
-            Plain(this, new Vector2(x, line), over, 19, new Color(colour, strength), font: Title);
-            Plain(this, new Vector2(x, line + 34), name, 38, new Color(Ink, strength), font: Title);
-            if (defeat.More != "") Plain(this, new Vector2(x, line + 59), defeat.More, 19, new Color("d6e4ea") { A = strength }, font: Strong);
+            Plain(this, new Vector2(x, line), over, Kit.Small, new Color(colour, strength), font: Title);
+            Plain(this, new Vector2(x, line + 34), name, Kit.Page, new Color(Ink, strength), font: Title);
+            if (defeat.More != "") Plain(this, new Vector2(x, line + 59), defeat.More, Kit.Small, Kit.Quiet with { A = strength }, font: Strong);
             Straight(this);
             y = box.End.Y + slide + 34;
         }
