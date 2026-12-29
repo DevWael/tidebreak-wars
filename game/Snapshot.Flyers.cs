@@ -39,7 +39,7 @@ public sealed partial class Snapshot
         {
             // The highest ground a little around it, so that it is over an edge before it gets there.
             float under = water;
-            for (int n = -1; n < 8; n++) under = Math.Max(under, GroundAt(_map, world.X[i] + (n < 0 ? 0 : (int)(5000 * Mathf.Sin(n * Mathf.Pi / 4))), world.Y[i] + (n < 0 ? 0 : (int)(5000 * Mathf.Cos(n * Mathf.Pi / 4)))));
+            for (int n = -1; n < 8; n++) under = Math.Max(under, GroundAt(_map, world.X[i] + (n < 0 ? 0 : Around[n].X), world.Y[i] + (n < 0 ? 0 : Around[n].Y)));
             if (type.Low && !world.IsRisen(i)) high = under + LowOver;
             else high = Math.Max(high, under + 9);
             if (type.Seats > 0 && (world.LetsOut(i) || world.IsLoading(i))) high = under + LoadsAt;
