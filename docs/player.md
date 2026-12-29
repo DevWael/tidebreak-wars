@@ -62,7 +62,8 @@ Small things, from the top. No text was added that explains anything: a picture,
 | 3 | Every start place that was not seen yet is a "?" on the small map, as the page before the match shows them. It goes as soon as its ground was seen, whether somebody is there or not. `game/Minimap.Starts.cs` |
 | 4 | An arrow stands over whoever has to be brought to the goal until he is on his way or selected, and a press on the goal takes him and looks there. `game/GoalPanel.cs` |
 | 5, 6 | A press asks what is under the mouse now, and not at the last picture. |
-| 7, 8 | A building that does not fit by a few metres slips to the nearest place where it does, up to 26 m, as an extractor does to its vent. What is too far or not explored is refused with its reason as before. `Battle.FindPlace` |
+| 7, 8 | A building that does not fit by a few metres slips to the nearest place where it does, up to 26 m, as an extractor does to its vent. What floats looks for wide deep water up to 60 m away, and where there is none it says so instead of "Ground is not flat". What is too far or not explored is refused with its reason as before. `Battle.FindPlace` |
+| 10 | Whatever waits behind a building that is ready and has no place yet shows that building, small and edged in green. `BuildMenu.WaitsFor` |
 | 11 | With an order waiting for its place (attack-move, patrol, guard) a press on the small map gives it there. |
 | 12 | What was asked for keeps its ring for six seconds, on the ground and on the small map. |
 | 13 | START starts, also with the list of countries open. |
@@ -70,8 +71,24 @@ Small things, from the top. No text was added that explains anything: a picture,
 | 17, 18 | A double press on the face of a friend looks at his base, one on the picture of a unit looks at that unit. Home is a second key for the own base. |
 | 19 | The sign of the target is silent while the sign at the mouse speaks. |
 | 20 | The two keys with a stroke on them are drawn twice as large. |
+| found in round two | Only an own building calls in the clock. At first one of an ally did too. |
 | "without legs" | "without sea legs" |
 
-Left as they are, on purpose: 10 (a finished building holds up what stands behind it: that is a rule), 14 (the pace of the first mission belongs to its story) and 16 (the sign of the enemy's weapon belongs to the panels of the thread one-game).
+Left as they are, on purpose: 14 (the pace of the first mission belongs to its story) and 16 (the sign of the enemy's weapon belongs to the panels of the thread one-game).
 
-Proof: `--only=newplayer` in the self-test plays 1, 3, 4, 7 and 11.
+Proof: `--only=newplayer` in the self-test plays 1, 3, 4, 7, 10 and 11.
+
+![The base is hit while the tanks explore elsewhere](../design/shots/player-base-calls.jpg)
+
+## Round two, not finished
+
+A fresh helper who knew nothing plays the same six games. Four are played, games 5 and 6 and the attack of 25 tanks are still to come.
+
+| | Round one | Round two |
+| --- | --- | --- |
+| 1 | won at 12:15 | won at 12:12 |
+| 2 | Germany, lost at about 16:30 | USA, lost at 16:51 |
+| 3 | lost at 14:06, Grandma not brought home in time | won at 14:04; "arrow now marks Grandma", click and right-click on the small map worked at once |
+| 4 | left at 8:46 | left at about 11:15, all but beaten; the plan was understood at once and the friend followed it |
+
+The naval yard under fire out of sight cost 28 seconds in round one. In round two it stood in the clock at 10:28, and at 10:34 the helper looked at the base; the yard was lost all the same. Asked later, the helper called the sign "the likely reason, not proven": there was no note about it.
