@@ -10,7 +10,7 @@ layout(push_constant, std430) uniform Given {
 } given;
 
 const float KNEE = 0.3;  // up to here nothing changes
-const float SHINES = 2.0; // no paint in the sun gets so far, fire does
+const float SHINES = 3.2; // white and mint paint in the full sun gets so far; fire, whose heart gets more light with HDR, has 5 and more
 
 void main() {
 	ivec2 at = ivec2(gl_GlobalInvocationID.xy);
@@ -19,6 +19,6 @@ void main() {
 	float most = max(light.r, max(light.g, light.b)) * given.exposure;
 	if (most <= KNEE) return;
 	float room = given.limit - KNEE, over = max(most - SHINES, 0.0);
-	float now = KNEE + room * (1.0 - exp((KNEE - most) / room)) + over * over / (over + 0.5);
+	float now = KNEE + room * (1.0 - exp((KNEE - most) / room)) + 1.4 * over * over / (over + 0.3);
 	imageStore(picture, at, vec4(light.rgb * (now / most), light.a));
 }
