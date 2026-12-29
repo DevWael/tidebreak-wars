@@ -33,7 +33,7 @@ def respell(t):
     """Egyptians say s and z where the spelling has th: a machine would lisp."""
     return t.replace("ث", "س").replace("ذ", "ز")
 
-bare = lambda t: re.sub(r"[^\w]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t)).replace("ءاعد", "قاعد")
+bare = lambda t: re.sub(r"[^\w]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t)).replace("ءاعد", "قاعد").replace("ءافل", "قافل").replace("ءفل", "قافل")
 
 def gather():
     story = missions(); words = json.loads(NEXT.read_text(encoding="utf-8")) | {n: r["arabic"] for n, r in story.items()}
@@ -94,7 +94,7 @@ def build(so_far=False):
             say, *rest = said[n]; rows.append(" | ".join([n, words[n], respell(say), *rest, played[n]]))
     text = (HERE / "brief.md").read_text(encoding="utf-8")
     first = ", ".join(f"`{n}`" for n in FIRST if n in words)
-    for k, v in {"PEOPLE": people, "CARDS": cards, "LINES": "\n".join(rows), "SCRIPT": (HERE / "check.py").read_text(encoding="utf-8").rstrip(), "COUNT": str(len(words)), "MISSIONS": str(len(story)), "NINETY": str(len(words) * 97 // 100), "FIRST": first}.items(): text = text.replace(f"@@{k}@@", v)
+    for k, v in {"PEOPLE": people, "CARDS": cards, "LINES": "\n".join(rows), "SCRIPT": (HERE / "check.py").read_text(encoding="utf-8").rstrip(), "COUNT": str(len(words)), "MISSIONS": str(len(story)), "NINETY": str(len(words) - 40), "FIRST": first}.items(): text = text.replace(f"@@{k}@@", v)
     assert "@@" not in text
     out = HERE / "Tidebreak-Voices-Arabic.md"; out.write_text(text, encoding="utf-8"); print(f"{out}: {len(words)} lines, {len(text) // 1000} thousand signs")
 
