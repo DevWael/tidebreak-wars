@@ -79,7 +79,7 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 | Ten 4, Hide and Seek | 12:11, 13/32 | 13:37, 32/64 | 12:52, 60/80 | 13:22, 110/110 | won up to Hard | always lost |
 | Ten 5, First Shift | 14:01, 20/44 | 13:57, 28/59 | 13:57, 95/105 | 13:56, 148/99 | won up to Hard | always lost |
 | Eleven 1, The Wrong Light | 10:40, 15/34 | 10:51, 17/48 | 14:14, 73/88 | 17:03, 137/146 | won up to Hard | always lost |
-| Eleven 2, The Stove | 16:30, 59/69 | 16:30, 63/125 | 16:30, 97/187 | 16:30, 172/267 | won up to Hard | always lost |
+| Eleven 2, The Stove | 16:30, 59/69 | 16:30, 69/123 | 16:30, 89/185 | 16:30, 162/252 | won up to Hard | always lost |
 | Eleven 3, This Way, Please | 14:05, 23/48 | 13:24, 48/61 | 17:47, 116/116 | 22:18, 256/144 | won up to Hard | always lost |
 | Eleven 4, Return to Sender | 16:50, 63/61 | 16:17, 72/70 | 16:02, 135/84 | 15:22, 192/102 | always won, 3 minutes later | always lost |
 | Eleven 5, The Last One Home | 13:13, 19/50 | 13:01, 46/71 | 14:29, 72/152 | 17:17, 128/236 | always won, up to 5 minutes later | always lost |
