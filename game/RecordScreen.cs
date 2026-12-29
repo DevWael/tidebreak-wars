@@ -277,7 +277,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             foreach ((string name, int wide) in (ReadOnlySpan<(string, int)>)[(T("Played"), Small), (T("Share of wins"), Before + Bar + 2 * Gap + Part), (T("Fastest win"), Long), (T("Longest"), Long)])
                 Right(Menu.Tag(head, name, Kit.Quiet), wide);
             var pictures = new List<(Control Row, Sign Picture)>();
-            (ScrollContainer scroll, VBoxContainer list) = Scroll(_table, 5);
+            (ScrollContainer scroll, VBoxContainer list) = Scroll(_table, 4);
             foreach (string key in keys) pictures.Add(AddRow(list, key, sums[key]));
             var course = new Balance(Records.Book.Matches) { SizeFlagsVertical = SizeFlags.ExpandFill };
             _table.AddChild(course);
@@ -289,12 +289,12 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             {
                 // Few rows are higher and have larger pictures. What is left then shows how the wins and losses came.
                 const float usual = 68;
-                float room = _table.Size.Y - edge.GetCombinedMinimumSize().Y - 4, rows = keys.Length * (usual + 5), rest = room - rows;
+                float room = _table.Size.Y - edge.GetCombinedMinimumSize().Y - 4, rows = keys.Length * (usual + 4), rest = room - rows;
                 course.Visible = rest >= 190 && Records.Book.Matches.Count > 1;
                 (scroll.SizeFlagsStretchRatio, course.SizeFlagsStretchRatio) = (Mathf.Max(1, rows), Mathf.Max(1, rest));
                 // Only whole rows are seen, also when there are more than fit.
-                float shown = Mathf.Min(keys.Length, Mathf.Max(1, Mathf.Floor((room + 5) / (_tight ? 43 : 49))));
-                float high = course.Visible ? usual : Mathf.Min(84, Mathf.Floor((room + 5) / shown) - 5);
+                float shown = Mathf.Min(keys.Length, Mathf.Max(1, Mathf.Floor((room + 4) / 50)));
+                float high = course.Visible ? usual : Mathf.Min(84, Mathf.Floor((room + 4) / shown) - 4);
                 foreach ((Control row, Sign picture) in pictures)
                 {
                     row.CustomMinimumSize = new Vector2(0, high);
@@ -359,7 +359,13 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     private void AddLast(VBoxContainer into, IReadOnlyList<PlayedMatch> matches)
     {
         if (matches.Count > MostShown) Menu.Words(into, T($"The newest {MostShown} of {matches.Count:N0}"), Kit.Small, Kit.Quiet);
-        (_, VBoxContainer list) = Scroll(into, 4);
+        (ScrollContainer scroll, VBoxContainer list) = Scroll(into, 4);
+        // The rows are as high as it takes to show whole ones.
+        scroll.Resized += () =>
+        {
+            float room = scroll.Size.Y + 4, high = Mathf.Floor(room / Math.Max(1, Mathf.Floor(room / (Kit.High + 8)))) - 4;
+            foreach (Control row in list.GetChildren().OfType<Control>()) row.CustomMinimumSize = new Vector2(0, high);
+        };
         foreach (PlayedMatch match in matches.OrderByDescending(m => m.Ended).Take(MostShown))
         {
             HBoxContainer row = Menu.Row(Menu.Field(list, 12, 2), 12);
