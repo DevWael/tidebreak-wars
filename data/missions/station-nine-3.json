@@ -2,7 +2,7 @@
   "id": "nine3", "campaign": "nine", "number": 3,
   "title": "Cold Post",
   "map": "Northern Fjords",
-  "minutes": 15, "sea": "Slow", "weather": "Often", "seed": 142,
+  "minutes": 15, "sea": "Slow", "weather": "Often", "seed": 205,
   "briefing": [
     {"who": "usa", "text": "The machine may rest. Somebody wrote it a letter in 1961.", "mood": "excited, like a child with a secret"},
     {"who": "egypt", "text": "It never arrived. We found it in the post.", "mood": "not surprised at all"},
