@@ -445,7 +445,8 @@ public partial class Main : Node
         home.Calendar += () => ShowDays(Daily.Today);
         home.Armoury += EnterArmoury;
         Show(home);
-        Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
+        // Who has begun a match most likely goes on with it.
+        if (home.GoesOnAt is { } map && MapFile.Knows(map)) Ahead.Want(map, MatchChoice.Sea); else Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
     }
 
     /// <summary>The choice of countries, map and rules.</summary>

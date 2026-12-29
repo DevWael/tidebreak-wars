@@ -61,7 +61,18 @@ What was done:
 
 - **The program is translated beside the menu.** .NET translates each piece when it is needed for the first time. In the first 20 seconds of a battle these were 3,000 small stops, 1.2 s together. `Rehearsal.cs` goes through the code once while somebody looks at the menu, on a thread of its own and with the lowest right to work: 5 to 14 s of work, 45 MB. After that 0.4 s are left. With `TieredCompilationQuickJitForLoops` off in the project it was 0.15 s. That setting is in the project; when the game starts from the Godot editor it is not taken.
 - **Made while loading or beside the drawing** instead of in the battle: models that break (`Breakage`), the first house that falls, tracks in the sand, spray on the coast, the people of the land (one part with each picture).
-- **Shaders.** Each list is drawn for the first four pictures behind the loading screen, too small to see, so that its shader is ready. After that an empty one is hidden.
+- **Shaders.** The menu has made them already ([quick.md](quick.md#shaders)). Each list is drawn for the first four pictures behind the loading screen, too small to see, so that its shader is ready. After that an empty one is hidden.
+
+**The single long pictures**, measured on December 29 with `--firsts` (`game/Firsts.cs`): in real time, eight sides on Storm Coast, on a machine of the cloud with four processors and without a renderer. A computer like an M1 Pro needs about half as long.
+
+| What | Pictures | Middle | Over 16 ms | Longest |
+| --- | --- | --- | --- | --- |
+| The first two minutes of a match | 7,197 | 1.3 ms | 4 | 26 ms, the first picture of the match |
+| Eight big weapons, one after the other | 15,209 | 1.6 ms | 13 | 45 ms, the flash of the Tsar Bomb |
+| The ghost ship, from its horn to its wreck | 10,978 | 1.7 ms | 1 | 18 ms |
+KINDS
+
+So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
 
 ## Memory
 

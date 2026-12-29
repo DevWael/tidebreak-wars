@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: where the time goes from START to the first picture. --loads="Salt Coast;Great Delta;Great Delta" starts
 /// one match after the other from the first screen, as a player does, and prints what each part of the loading took. With
-/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. --scenes is with the way in. "quit" ends the program from the menu. "save 10" after a map plays
+/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. --scenes is with the way in. "quit" ends the program from the menu. "continue" loads the newest save, as the first button does. "save 10" after a map plays
 /// that match to minute 10, saves it and loads it. --eight is with eight sides that are chosen in the menu. See docs/quick.md.
 /// </summary>
 public static class LoadClock
@@ -66,7 +66,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
             {
                 await Frames(3);
                 if (wait > 0 && maps[n] == "quit") { await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout); break; } // no text
-                if (wait > 0 && !maps[n].StartsWith("save")) main.ChooseForTest(maps[n]);
+                if (wait > 0 && maps[n] != "continue" && !maps[n].StartsWith("save")) main.ChooseForTest(maps[n]);
                 if (wait > 0 && !maps[n].StartsWith("save")) await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
                 if (MissionPlan.Find(maps[n]) is { IsSharp: true })
                 {
@@ -81,9 +81,10 @@ public partial class LoadTest(Main main, string[] maps) : Node
                 GD.Print($"     {Ahead.Shaders} shaders are ready before START"); // no text
                 bool saved = maps[n].StartsWith("save"); // no text
                 (double all, double longest, double file) = (0, 0, 0);
-                if (saved) (all, longest, file) = await main.TimeLoadingSave((int)((maps[n].Split(' ') is [_, var minutes] ? minutes.ToFloat() : 1) * 60 * Tide.TicksPerSecond));
+                if (maps[n] == "continue") (all, longest, file) = await main.TimeLoadingSave(-1); // no text
+                else if (saved) (all, longest, file) = await main.TimeLoadingSave((int)((maps[n].Split(' ') is [_, var minutes] ? minutes.ToFloat() : 1) * 60 * Tide.TicksPerSecond));
                 else (all, longest) = await main.TimeLoading(maps[n]);
-                if (saved) GD.Print($"     {file:F0} ms for the file, before all the rest");
+                if (saved || maps[n] == "continue") GD.Print($"     {file:F0} ms for the file, before all the rest");
                 GD.Print($"LOAD {n + 1} {maps[n]}: {all:F0} ms, longest time without a picture {longest:F0} ms, memory {Memory()} MB: C# {GC.GetTotalMemory(false) >> 20} used of {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20}, engine {OS.GetStaticMemoryUsage() >> 20}");
                 foreach (LoadClock.Part part in LoadClock.Parts) GD.Print($"     {(part.Beside ? "beside " : "drawing")} {part.Took,7:F0} ms, done at {part.Done,6:F0}: {part.Name}");
                 await Frames(5);

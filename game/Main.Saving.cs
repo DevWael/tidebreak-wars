@@ -145,17 +145,19 @@ public partial class Main
         }
     }
 
-    /// <summary>For --loads: plays the running match to this tick, saves it, goes to the first screen and loads it. Also tells how long the file took.</summary>
+    /// <summary>For --loads: plays the running match to this tick, saves it, goes to the first screen and loads it. With -1 it only loads the newest save. Also tells how long the file took.</summary>
     internal async Task<(double All, double Longest, double File)> TimeLoadingSave(int tick)
     {
-        _battle!.SkipTo(tick);
-        for (int n = 0; n < 5; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (await SaveMatch(_battle, SaveKind.Quick) is { } wrong) GD.PrintErr(wrong);
-        await Saved();
-        string file = Saves.Shelf.QuickSave()!.File;
-        EndBattle();
-        ShowHome();
-        for (int n = 0; n < 30; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (tick >= 0)
+        {
+            _battle!.SkipTo(tick);
+            for (int n = 0; n < 5; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (await SaveMatch(_battle, SaveKind.Quick) is { } wrong) GD.PrintErr(wrong);
+            await Saved();
+            ShowHome();
+            for (int n = 0; n < 30; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        string file = Saves.Shelf.Newest()!.File;
         long from = System.Diagnostics.Stopwatch.GetTimestamp();
         LoadClock.Start();
         LoadSaved(file, sentence => GD.PrintErr(sentence));
