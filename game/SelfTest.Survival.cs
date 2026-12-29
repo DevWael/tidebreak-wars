@@ -110,9 +110,6 @@ public partial class SelfTest
         await Until(() => battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveComes), 60);
         Check("a click calls the wave, and it is paid", battle.Now.Wave!.Fights && battle.Base.Money > money + 1000 && panel.CallKey == null, $"{money} {battle.Base.Money}");
         Check("it is one piece of news", battle.Alerts.Newest.Count(a => a.Kind == AlertKind.WaveComes) == 1, string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
-        bool found = false;
-        await Until(() => found |= battle.LastOfWave.Any(i => battle.Match.IsRaider(battle.Now.Player[i])), 200);
-        Check("the last few of a wave can be found", found);
         await Quietly(battle, () => { Hold(battle); Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i])); });
         await Until(() => battle.Now.Wave is { Survived: 1 }, 200);
         Check("a beaten wave is told and the next one shows", battle.Now.Wave is { Survived: 1, Wave: 2, Fights: false, Groups.Length: > 0 } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveBeaten && a.Text.Contains("+250")), string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
@@ -151,6 +148,20 @@ public partial class SelfTest
         HideWorld(battle);
         await Frames(4);
         Check("a loaded match is in the same wave", battle.Now.Wave is { Wave: 15, Fights: true, Left: > 0 } && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Survival);
+
+        // ---- The last few of a wave ----
+
+        bool found = false;
+        int spared = 0;
+        await Quietly(battle, () =>
+        {
+            ((System.Collections.IList)typeof(Survival).GetField("Coming", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(battle.Match.Survival)!).Clear(); // nobody waits for his turn any more
+            Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i]) && spared++ > 1);
+        });
+        await Until(() => found |= battle.Now.Wave is { Fights: true, Left: <= 3 } && battle.LastOfWave.Any() && main.Hud!.Part<WavePanel>().Said.Count > 0, 300);
+        await Frames(2);
+        Shoot("survival-last");
+        Check("the last few of a wave can be found", found, $"{battle.Now.Wave?.Left} {battle.LastOfWave.Count()}");
 
         // ---- The goal ----
 
