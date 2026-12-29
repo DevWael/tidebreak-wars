@@ -9,6 +9,7 @@ public sealed partial class Builder
 
     private const long AtPlace = 70_000L * 70_000;  // square mm: who is this near to where he was sent is there
     private const int LooksFor = 90 * Second;       // so long it waits for somebody to look before it attacks all the same
+    private const int TurnsBack = 25 * Second;      // so long before it is too late it calls its tanks home
     private const int LeastGroup = 3;               // strength of a group that can do something by itself
     private const int Quick = 7500 / Tide.TicksPerSecond; // mm in a tick: who drives so fast gets away again
     private const long Elsewhere = 120_000L * 120_000; // square mm: nearer than this it is the same place
@@ -17,6 +18,8 @@ public sealed partial class Builder
     private readonly int[] _wing;                   // attackers: 0 the main army, else the group of a split attack that they belong to
     private int _unfitSince = -1;                   // since when it would attack, if its army were in a better state
     private int _lookAt = -1, _lookSince;           // where it wants to have a look before it attacks, and since when
+    private int _heldSince = -1;                    // since when an attack that could begin waits for that look
+    private int _scouts, _scoutsLost, _scoutLostAt; // how many it had when it last counted, how many it lost shortly after each other, and when the last one
     private readonly Dictionary<int, int> _struckAt = []; // only looked up: since when somebody of it is at a place
     private readonly Dictionary<int, int> _wasThere = []; // only looked up: when it left a place that it had raided
 
@@ -69,16 +72,31 @@ public sealed partial class Builder
         return fit;
     }
 
-    /// <summary>Whether it has seen the place where it wants to go. It sends somebody to look, and does not wait for ever for what he says.</summary>
+    /// <summary>Whether it has seen the place where it wants to go. It sends somebody to look, and does not wait for ever for what he says: whoever shoots down all scouts gains a while and no more.</summary>
     private bool HasLooked(int target)
     {
-        if (_character.Looks == 0 || !_mine.Any(i => _world.TypeOf(i).Role == Role.Scout) && _lookAt < 0) return true;
-        if (_world.Tick - LookedAt(target) < _character.Looks * Second) { _lookAt = -1; return true; }
-        if (_lookAt < 0) (_lookAt, _lookSince) = (target, _world.Tick);
-        else if (Far(_lookAt, target) > Elsewhere) _lookAt = target;
-        if (_world.Tick - _lookSince < LooksFor) return false;
-        _lookAt = -1;
+        if (_character.Looks == 0) return true;
+        if (_heldSince < 0) _heldSince = _world.Tick;
+        if (_world.Tick - LookedAt(target) >= _character.Looks * Second && _world.Tick - _heldSince < LooksFor)
+        {
+            if (_lookAt < 0) (_lookAt, _lookSince) = (target, _world.Tick);
+            else if (Far(_lookAt, target) > Elsewhere) _lookAt = target;
+            return false;
+        }
+        _lookAt = _heldSince = -1;
         return true;
+    }
+
+    /// <summary>Whether it sends no new scout for a while. Who likes scouts would else spend all that it earns on them, against an enemy who shoots down every one.</summary>
+    private bool MournsScouts => _character.Scouts > 0 && _scoutsLost > 0 && _world.Tick - _scoutLostAt < Math.Min(_scoutsLost, 5) * 30 * Second;
+
+    private void CountScouts()
+    {
+        if (_character.Scouts == 0) return;
+        int now = _mine.Count(i => _world.TypeOf(i).Role == Role.Scout);
+        if (now < _scouts) (_scoutsLost, _scoutLostAt) = (_scoutsLost + _scouts - now, _world.Tick);
+        else if (_world.Tick - _scoutLostAt > 4 * 60 * Second) _scoutsLost = 0;
+        _scouts = now;
     }
 
     /// <summary>Before its hour comes it sends somebody to where it will go, so that nobody waits then.</summary>
@@ -97,19 +115,25 @@ public sealed partial class Builder
     private void CallHome(int[] away)
     {
         if (!_character.Leaves && _character.Stays == 0) return;
-        TidePhase phase = Map.Clock.Still ? TidePhase.Ebb : Map.Clock.Phase(_world.Tick);
         var home = new List<int>();
         foreach (int i in away)
         {
             if (_role[i] != Post.Attacker || _world.Kind[i] is Mover.Ship or Mover.Air) continue;
-            bool late = _character.Leaves && phase == TidePhase.Rising && _world.Kind[i] == Mover.Land && !Spreads;
+            bool late = _character.Leaves && _world.Kind[i] == Mover.Land && !Spreads && IsLastMoment(i);
             if (!late && (_character.Stays == 0 || _world.Aim[i] < 0 || !IsLongThere(_world.CellOf(i)))) continue;
-            if (IsWinning(i, away) || late && !CanCross(_world.CellOf(i), Base, [i])) continue;
+            if (IsWinning(i, away)) continue;
             home.Add(i);
         }
         if (home.Count == 0) return;
         foreach (int i in home) (_role[i], _sentAt[i], _way[i]) = (Post.Army, _world.Tick, -1);
         Give(OrderKind.Move, Map.Front(_start), home, cautious: true);
+    }
+
+    /// <summary>Whether a tank still gets home over the flats before the sea comes, and soon will not. Who has no flats behind him has time.</summary>
+    private bool IsLastMoment(int i)
+    {
+        int here = _world.CellOf(i), left = Map.Clock.Still ? 0 : TimeToCross(), needs = TimeFor(here, Base, [i]) + 10 * Second;
+        return left > needs && left < needs + TurnsBack && Far(here, Base) > 130_000L * 130_000 && !HasRoad(here, Base);
     }
 
     /// <summary>Whether somebody of it fights around a place for longer than its commander likes. Whoever comes back later begins anew.</summary>
