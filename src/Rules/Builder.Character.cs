@@ -87,8 +87,8 @@ public sealed partial class Builder
         return true;
     }
 
-    /// <summary>Whether it sends no new scout for a while. Else it spends all that it earns on them, against an enemy who shoots down every one: so Hard lost 19 of 24 matches and Admiral 23. Easy does not think of it.</summary>
-    private bool MournsScouts => _level > BotLevel.Easy && _scoutsLost > 0 && _world.Tick - _scoutLostAt < Math.Min(_scoutsLost, 5) * 30 * Second;
+    /// <summary>Whether it sends no new scout for a while. Else it spends all that it earns on them, against an enemy who shoots down every one: so Hard lost 19 of 24 matches and Admiral 23. Easy does not think of it, and missions were weighed without it.</summary>
+    private bool MournsScouts => _level > BotLevel.Easy && _match.Setup.Mission == null && _scoutsLost > 0 && _world.Tick - _scoutLostAt < Math.Min(_scoutsLost, 5) * 30 * Second;
 
     private void CountScouts()
     {
