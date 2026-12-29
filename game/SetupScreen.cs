@@ -566,7 +566,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             Look.Plain(this, new Vector2(96, foot - 13), nation.Specialty, Menu.Letters(nation.Specialty, Kit.Small, room - 86, Look.Strong), Kit.Quiet, font: Look.Strong);
             if (Key != null) DrawFlags();
             bool hot = Key?.IsHovered() == true && UnderMouse == null || Key?.HasFocus() == true;
-            DrawRect(box, hot ? Kit.Rest : new Color(Look.Brass, 0.8f), false, hot ? 3 : 2);
+            DrawRect(box, hot ? Kit.Rest : Kit.Corner, false, hot ? 3 : 2);
             Look.Straight(this);
         }
     }

@@ -92,6 +92,14 @@ public static partial class Menu
         return keys;
     }
 
+    /// <summary>Steel angles at the corners of a picture, so that it belongs to the panels.</summary>
+    public static void Corners(CanvasItem on, Rect2 box)
+    {
+        const float reach = 16;
+        foreach ((Vector2 at, Vector2 way) in (ReadOnlySpan<(Vector2, Vector2)>)[(box.Position, new(1, 1)), (new(box.End.X, box.Position.Y), new(-1, 1)), (new(box.Position.X, box.End.Y), new(1, -1)), (box.End, new(-1, -1))])
+            on.DrawPolyline([at + new Vector2(0, way.Y * reach), at, at + new Vector2(way.X * reach, 0)], Kit.Corner, 2.2f);
+    }
+
     /// <summary>Its letters get smaller before anything is cut, also in English.</summary>
     public static Label Fitted(Label label, int size, Font? font = null)
     {
