@@ -1,6 +1,6 @@
 # A computer that thinks
 
-What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we repaired from the top. Every repair is a *thought* that can be left out (`src/Rules/Builder.Thoughts.cs`), so each one could be measured against the same computer without it. Hard and Admiral have them. Easy, Medium and all missions play exactly as before.
+What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Fourteen ideas were built and measured in about 14,000 matches. **One of them stays: Hard and Admiral build against what they have seen of you.** All others brought nothing that new matches confirmed. Easy, Medium and all missions play exactly as before.
 
 ## The twenty most stupid moments
 
@@ -8,11 +8,11 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 
 | Nr. | What it did | Where one sees it | What became of it |
 | --- | --- | --- | --- |
-| 1 | Marched whole armies that cannot shoot upwards under aircraft: 23 Refractors and 17 Cuirassiers gone for next to nothing. In four matches on Storm Coast 37 % of all losses fell to something that they could not hit, about four fifths of that to Zeppelins, Hammerheads and Storm Gliders | Storm Coast 2, minute 33 | **Answers** |
-| 2 | The same with one type only: 59 Thunderheads | Great Delta 3, minute 41 | **Answers** |
-| 3 | Fought on alone among enemies until nobody was left: 7 to 12 % of all losses | Nile Delta 60, minute 11 | **Lives** |
-| 4 | Sent every guard at home against the first intruder, also those who cannot hit him | reading the code | **Guards** |
-| 5 | Had no power for a third of the match, and all its guns were silent | Storm Coast 5 and 6 | **Lights** |
+| 1 | Marched whole armies that cannot shoot upwards under aircraft: 23 Refractors and 17 Cuirassiers gone for next to nothing. In four matches on Storm Coast 37 % of all losses fell to something that they could not hit, about four fifths of that to Zeppelins, Hammerheads and Storm Gliders | Storm Coast 2, minute 33 | Tried (Answers), and went out again |
+| 2 | The same with one type only: 59 Thunderheads | Great Delta 3, minute 41 | The same |
+| 3 | Fought on alone among enemies until nobody was left: 7 to 12 % of all losses | Nile Delta 60, minute 11 | Tried (Lives), and went out again |
+| 4 | Sent every guard at home against the first intruder, also those who cannot hit him | reading the code | Tried (Guards), and went out again |
+| 5 | Had no power for a third of the match, and all its guns were silent | Storm Coast 5 and 6 | Tried (Lights), and went out again |
 | 6 | Lost 41,860 for 6,500, 9 Skyguards and 8 power plants among it, with an army standing near | Storm Coast 1, minute 32 | Not looked at by itself |
 | 7 | Let others stand idle while 10 Mules beside them fell | Storm Coast 3, minute 26 | Not looked at by itself |
 | 8 | Left 25 Thunderheads on the flats when the sea came: they were shot in the water, and 8 drowned | Great Delta 1, minute 28 | Open |
@@ -29,50 +29,50 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 | 19 | 7,000 lying idle on average through the whole match | Storm Coast 4 | Open |
 | 20 | Five trucks lost at one base | Great Delta 2, minute 53 | Open |
 
-## The five thoughts
+## It builds against what it has seen
 
-| Thought | What a player notices | Hard | Admiral |
-| --- | --- | --- | --- |
-| **Believes** | It builds against what it has seen of you. Send tanks twice, and the answer to tanks stands there. What it has not seen counts for 15 % of what it did before | – | yes |
-| **Guards** | A small group at its base meets as many as it needs, and only those who can hit it. The rest stays for your army | yes | yes |
-| **Lives** | A group that has less than 45 % of your strength there turns round, all at once, is repaired and comes back | yes | yes |
-| **Answers** | When its army can hit nothing in the sky or on the sea, the next units can | yes | yes |
-| **Lights** | A base without power builds a power plant before anything else | yes | yes |
+For each unit that it could make, the computer asks how good it is against everything it expects. It expects what it has seen, and besides that a little of every type that the enemy could have. That little was about half of the whole. So it built a little against everything, and too little against what stood before it. For Hard and Admiral what nobody has seen counts for 15 % of that now (`Imagined` in `src/Rules/Builder.Thoughts.cs`).
 
-Nobody gets anything that a person does not have. All of it works with what the side has seen.
+**What a player notices:** send the same thing twice, and the answer to it stands there. Change what you build, and the answer is wrong for a while. It knows only what its side has seen, so whoever hides his army or shoots down its scouts is answered late.
 
-## What it is worth
-
-One against one, each match played twice with the sides changed. The ± is the standard error. These matches chose none of the numbers.
+One against one, each match played twice with the sides changed, 200 matches for each number. The ± is the standard error. These matches chose nothing.
 
 | | Wadden Sea | Nile Delta |
 | --- | --- | --- |
-| Admiral against the Admiral of before, 200 each | **60.0 %** ± 3.1 | **64.0 %** ± 2.8 |
-| Only with Believes, 200 each | 59.5 % ± 3.2 | 58.5 % ± 3.0 |
-| Hard against the Hard of before, 200 each | 56.5 % ± 3.1 | 57.0 % ± 2.7 |
+| Admiral against the Admiral of before | **58.2 %** ± 3.2 | **62.0 %** ± 3.1 |
+| The same, other matches | 59.5 % ± 3.2 | 58.5 % ± 3.0 |
+| Hard against the Hard of before | **54.0 %** ± 2.8 | **58.8 %** ± 3.0 |
 
-- Admiral beats Hard in 95 of 100, Hard beats Medium in 100 of 100 (Wadden Sea).
-- **Storm Coast:** Admiral 56.2 % ± 3.8 in 48 matches. 43 of them were not over after 32 minutes and were given to whoever owned three fifths of everything.
-- **Easy, Medium and missions** have none of the five. Three matches each of Easy and Medium on Wadden Sea and Storm Coast were the same as before.
-- **A tick** with eight Admirals, unlimited money and up to 1,500 units: 8.1 ms on average in the worst half minute, 7.8 before. Single ticks of more than 100 ms are there with and without the thoughts: the clean-up of memory in the match tool. When it cleans up in small pieces the slowest tick after the first half minute has 37 ms. One match.
-
-**Not proven:** unlimited money (50 % ± 11 in 24 matches), 2 against 2 (58 % ± 7 in 24), more than two sides, other speeds of the sea, and whether a person finds it clever. Lives, Guards, Answers and Lights were chosen with few matches each, and what each of them brings by itself is not certain.
+- **The levels stay in order** (Wadden Sea, 100 each): Admiral beats Hard in 95, Hard beats Medium in 100.
+- **No gain on the big coast and in teams:** Storm Coast 49.4 % ± 3.5 (80 matches, 75 of them not over after 32 minutes and given to whoever owned three fifths of everything), 2 against 2 on Salt Coast 48.8 % ± 5.3 (40).
+- **Unlimited money:** 47.9 % ± 5.4 in 48 matches, so no gain there.
+- **The ten characters stay ten:** after ten minutes against Admiral a stranger names the right commander in 68 % of 200 matches, and in 72 % of the same matches before. The difference is within chance.
+- **How much is right?** With 40 % instead of 15 % it won 52.5 % and 60.8 %, with 4 % 66.2 % and 58.3 %, with 15 % 65.8 % and 62.5 % in the same 120 matches each.
+- **Not measured:** more than two sides, other speeds of the sea, survival, and whether a person finds it clever.
 
 ## Tried, and out again
 
+120 matches or more for each number, on Wadden Sea and Nile Delta, Admiral, if nothing else is said.
+
 | Idea | Result |
 | --- | --- |
-| Go for what the enemy misses most | first 56.7 %, but with new matches the same computer was as good or better without it |
-| A feint before the attack | 49.6 % and 54.2 %; left out of the whole, nothing got worse |
-| Engineers leave the fire | 46.7 % ± 2.0 |
-| Raids on power plants | no result changed |
+| **Lives:** a group that is losing its fight goes home together | left out by itself: 52.5 % and 49.5 %, Hard 53.0 % and 49.5 % |
+| **Guards:** only as many against an intruder as he needs | left out by itself: 45.5 % and 54.0 %, Hard 56.5 % and 50.5 % |
+| Both of them against neither, 1,200 matches | 51.0 % ± 1.2 |
+| **Answers:** what its whole army cannot hit counts for more | Storm Coast 54.2 % and 55.0 % at first; beside the thought that stays 48.8 % ± 2.2 |
+| **Lights:** a power plant before everything else when power is short | 50.0 % and 50.8 %, Storm Coast 50.6 % ± 2.4 |
+| Go for what the enemy misses most | 56.7 % and 46.7 %; in new matches the whole was as good or better without it |
+| A feint before the attack | 49.6 % and 54.2 %; nothing got worse without it |
+| Engineers leave the fire | 46.7 % (Wadden Sea) |
+| Raids on power plants | 50.0 % (Wadden Sea), no result changed |
 | Do not attack what is stronger | 49.2 % and 45.0 % |
 | Hurt units go home earlier | 47.5 % and 53.3 % |
-| Attackers in a base shoot at factories first | 50 % |
+| Attackers in a base shoot at factories first | 50.0 % and 50.0 % |
 | Nobody follows an army alone | 46.7 % and 50.8 % |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
 
-**A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That is luck with the same 60 matches, and only new ones show it. Believes grew step by step, and new matches said the same.
+- **Lives and Guards** are what one would like to see most. The repaired version is in commit 98870b9d. A computer does not feint and does not chase as a person does, so against a person they may be worth more than against itself. Nobody has tried.
+- **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. What stayed was as good in three sets of new ones.
 
 ## To measure again
 
@@ -81,4 +81,4 @@ dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story m
 dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
 ```
 
-`with=` and `without=` add up the numbers in `Thought`: 1 Answers, 2 Lives, 4 Believes, 8 Guards, 64 Lights. `level=`, `against=`, `teams=2v2` and `rich` work too. `matches=100` plays 200.
+`with=` and `without=` are the numbers in `Thought`. `level=`, `against=`, `teams=2v2` and `rich` work too. `matches=100` plays 200.
