@@ -28,8 +28,7 @@ public sealed partial class PadView(PadHand hand) : Control
         if (hand.Ring is { } ring)
         {
             float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 4);
-            DrawRect(ring.Grow(5), new Color(0, 0, 0, 0.55f), false, 7);
-            DrawRect(ring.Grow(5), Menu.Gold.Lightened(0.35f * beat), false, 3.5f);
+            Menu.Outline(this, ring, 1 - 0.35f * beat);
         }
         if (hand.Circle is { } circle)
         {

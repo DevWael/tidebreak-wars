@@ -167,6 +167,10 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=rivals")) { await CheckRivals(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=ways")) { await CheckWays(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=homeways")) { await CheckHomeWays(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=starts")) { await CheckStarts(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=wander")) { await CheckWander(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=kit")) { await CheckKit(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weight")) { await CheckWeight(); CheckErrors(); return; }
@@ -218,6 +222,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alliance")) { await CheckAlliance(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=evening")) { await CheckEvening(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=ends")) { await CheckEnds(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=duo")) { await CheckDuo(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=race")) { await CheckRace(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=signs")) { await CheckSigns(); CheckErrors(); return; }
@@ -243,6 +248,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=newplayer")) { await CheckNewPlayer(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
@@ -1108,10 +1114,9 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
-        await Until(() => view.Said.Contains("Something is in the way"), 60); // on a busy computer the words for the last place are still there
-        string taken = view.Said;
-        await Click(At(home), MouseButton.Left);
-        Check("a place that is taken is refused with a reason", taken.Contains("Something is in the way") && battle.Placing == plant, taken);
+        // A place that is taken: it slips beside it (more in SelfTest.NewPlayer.cs).
+        await Until(() => battle.PlaceState == Site.Fine && battle.PlaceCell != home, 60);
+        Check("over a building it slips to the nearest place", battle.PlaceState == Site.Fine && battle.PlaceCell != home && battle.Placing == plant, $"{battle.PlaceState} {battle.PlaceCell}");
         int plantAt = await Spot(plant);
         await Point(At(plantAt));
         await Until(() => battle.PlaceState == Site.Fine && view.Said == "", 30);
@@ -2010,6 +2015,7 @@ public partial class SelfTest(Main main) : Node
         Graphics.Set(Quality.High, 0.1f);
         Video.Load();
         Check("the graphics preset works and is remembered", medium && Graphics.Level == Quality.Medium, $"{medium} {Graphics.Level}");
+        CheckHdr();
         // Every arrow of every setting, twice around, so that each value is really applied once.
         foreach (SettingsScreen.Tab tab in (SettingsScreen.Tab[])[SettingsScreen.Tab.Graphics, SettingsScreen.Tab.Video])
         {

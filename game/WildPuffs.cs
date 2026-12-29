@@ -23,7 +23,7 @@ public sealed partial class WildPuffs : MultiMeshInstance3D
     private static ShaderMaterial AshPaint()
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://ash.gdshader"), RenderPriority = 2 };
-        paint.SetShaderParameter("lumps_map", Effects.LumpsMap);
+        paint.Tell("lumps_map", Effects.LumpsMap);
         return paint;
     }
 

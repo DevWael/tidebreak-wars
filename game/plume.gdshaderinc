@@ -49,6 +49,8 @@ void vertex() {
 		at.z += size * 0.5;
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy;
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		// The four corners share it by themselves, so the colour alone carries it to every point.
+		if (puff.x > 1.5 && puff.x < 2.5) paint.a *= clear_of(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz, middle, MODEL_MATRIX[3].y - 2.0);
 		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
 	}
 }

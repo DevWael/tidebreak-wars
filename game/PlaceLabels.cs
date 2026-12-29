@@ -51,21 +51,23 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         Color colour = place.Holder < 0 ? Ink : Sides.ColourOf(place.Owner);
         int shown = Sides.Many ? place.Taker >= 0 ? place.Taker : place.Holder : -1;
         string name = T(mark.Name).Caps(), state = StateOf(place);
-        float wide = Math.Max(Wide(name, Kit.Mark, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
+        bool words = n == _restsOn || Battle.ShowsNames(foot, Match.LandmarkRadius / 1000f);
+        if (!words && changes) name = ""; // then the sign and the bar say enough
+        float wide = name == "" ? 64 : Math.Max(Wide(name, Kit.Mark, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
         var box = new Rect2(at.X - wide / 2, at.Y - 42, wide, changes ? 50 : 42);
         box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
         if (Hud.IsUnderPanel(box)) return;
         _plates[n] = (box, state);
-        if (!changes && n != _restsOn && !Battle.ShowsNames(foot, Match.LandmarkRadius / 1000f)) { _quiet.Add(n); return; }
+        if (!changes && !words) { _quiet.Add(n); return; }
         DrawLine(new Vector2(box.GetCenter().X, box.End.Y), ground, new Color(colour, 0.5f), 2, true);
         Color edge = place.Contested ? Gold : colour;
         Part(this, box, new Color(Dark, 0.82f), new Color(edge, place.Holder < 0 && !place.Contested ? 0.35f : 0.85f), 1.4f);
         // A strip of his colour at the left: a plate of a vent has none.
         if (place.Holder >= 0) DrawRect(new Rect2(box.Position + new Vector2(1, 1), 4, box.Size.Y - 2), colour);
-        Icon(this, IconOf(mark.Kind), box.Position + new Vector2(20, 20), 24, place.Holder < 0 ? new Color(Ink, 0.75f) : colour);
+        Icon(this, IconOf(mark.Kind), box.Position + new Vector2(words ? 20 : wide / 2, 20), 24, place.Holder < 0 ? new Color(Ink, 0.75f) : colour);
         Plain(this, box.Position + new Vector2(37, 18), name, Kit.Mark, Ink, font: Title);
-        if (shown >= 0) Sides.Draw(this, box.Position + new Vector2(44, 29.5f), 5.5f, shown);
-        Plain(this, box.Position + new Vector2(shown >= 0 ? 55 : 37, 35), state, Kit.Mark, place.Contested ? Gold : Quiet);
+        if (shown >= 0) Sides.Draw(this, box.Position + (words ? new Vector2(44, 29.5f) : new Vector2(12, 11)), 5.5f, shown);
+        if (words) Plain(this, box.Position + new Vector2(shown >= 0 ? 55 : 37, 35), state, Kit.Mark, place.Contested ? Gold : Quiet);
         if (!changes) return;
         var bar = new Rect2(box.Position.X + 8, box.End.Y - 9, wide - 14, 5);
         DrawRect(bar, new Color(1, 1, 1, 0.14f));
@@ -86,7 +88,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         if (Battle.Replay == null && place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : " " + (Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T("Only at low water.") : T($"Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}."));
         (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, Kit.Quiet)];
         Said = $"{T(mark.Name)}. {string.Join(" ", parts.Select(p => p.Text))}";
-        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, Kit.Mark) + 5) - 7;
+        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, Kit.Small) + 5) - 7;
         float y = plate.Position.Y - high - 6;
         if (y < 8) y = plate.End.Y + 6;
         var box = new Rect2(new Vector2(plate.GetCenter().X - WideCard / 2, y).Clamp(new Vector2(8, 8), Size - new Vector2(WideCard + 8, high + 8)), new Vector2(WideCard, high));
@@ -95,8 +97,8 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         float down = box.Position.Y + Edge;
         foreach ((string text, Color colour) in parts)
         {
-            Lines(this, new Vector2(box.Position.X + Edge, down + 13), text, room, Kit.Mark, colour);
-            down += Tall(text, room, Kit.Mark) + 5;
+            Lines(this, new Vector2(box.Position.X + Edge, down + 15), text, room, Kit.Small, colour);
+            down += Tall(text, room, Kit.Small) + 5;
         }
     }
 }

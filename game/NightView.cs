@@ -84,7 +84,7 @@ public sealed partial class NightView : Node3D
         Clear();
     }
 
-    private static void Clear() { foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4()); }
+    private static void Clear() { PaperWhite.Dark = 0; foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4()); }
 
     private void SetSize() => _picture.Size = Vector2I.One * Sizes[Video.Own(Setting.Effects)]; // not what a slow battle takes for a moment: another size makes the picture anew
 
@@ -109,7 +109,8 @@ public sealed partial class NightView : Node3D
         float lamps = Mathf.SmoothStep(0.15f, 0.60f, Dark), evening = Mathf.SmoothStep(0.05f, 0.45f, Dark) * Mathf.SmoothStep(0.80f, 0.55f, Dark);
         Vector3 back = camera.GlobalBasis.Z;
         float road = Math.Max(evening, Mathf.SmoothStep(0.70f, 1, Dark));
-        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(Mathf.SmoothStep(0.12f, 0.95f, Dark), evening, road, lamps));
+        PaperWhite.Dark = Mathf.SmoothStep(0.12f, 0.95f, Dark);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("night"), new Vector4(PaperWhite.Dark, evening, road, lamps));
         // The mirror of the camera, a little lower, so that the road of light lies in the upper half of the view.
         Vector3 moon = new Vector3(-back.X, back.Y * 0.80f, -back.Z).Normalized();
         RenderingServer.GlobalShaderParameterSet(Telling.Name("night_moon"), new Vector4(moon.X, moon.Y, moon.Z, 0));

@@ -13,6 +13,8 @@ public static partial class Menu
     public enum Kind { Plain, Main, Danger }
 
     private static readonly Dictionary<string, Plate> _plates = [];
+    /// <summary>The edge of what the mouse points at, the same on every kind of key.</summary>
+    private const string Pointed = "#ffffff"; // no text
 
     /// <summary>A steel plate with cut corners.</summary>
     /// <param name="chosen">It has the light of the sea along its foot: this is what is chosen now.</param>
@@ -24,7 +26,7 @@ public static partial class Menu
             plate = _plates[name] = new Plate(Look.Drawn(48,
                 $"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{foot}'/></linearGradient></defs>" +
                 $"<path d='M7 1H41L47 7V41L41 47H7L1 41V7z' fill='url(#g)' fill-opacity='{Number(strength)}' stroke='#02070a' stroke-width='2'/>" +
-                $"<path d='M7.4 2H40.6L46 7.4V40.6L40.600 46H7.4L2 40.600V7.4z' fill='none' stroke='{edge}' stroke-width='1.300'/>" +
+                $"<path d='M7.4 2H40.6L46 7.4V40.6L40.600 46H7.4L2 40.600V7.4z' fill='none' stroke='{edge}' stroke-width='{(edge == Pointed ? "2.600" : "1.300")}'/>" +
                 "<path d='M8 3.600H40' stroke='#fff' stroke-opacity='.22' stroke-width='1.200'/>" + (chosen ? "<path d='M9 44.400H39' stroke='#8fdcf5' stroke-width='2.600'/>" : "")), 48, 12);
         }
         var copy = (Plate)plate.Duplicate();
@@ -35,7 +37,7 @@ public static partial class Menu
     }
 
     /// <summary>The ground of a plain key, for a tile that draws one on itself.</summary>
-    public static StyleBox Plain(bool hot) => hot ? Steel("#38596b", "#1b3240", "#b5d6e6") : Steel("#27414f", "#12222c", "#587382");
+    public static StyleBox Plain(bool hot) => hot ? Steel("#38596b", "#1b3240", Pointed) : Steel("#27414f", "#12222c", "#587382");
 
     /// <summary>The same for what is chosen, and for what does not work now.</summary>
     public static StyleBox Lit() => Steel("#2b7fae", "#174a6b", "#8fdcf5", chosen: true);
@@ -66,7 +68,7 @@ public static partial class Menu
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         StyleBox chosen = Steel("#2b7fae", "#174a6b", "#8fdcf5", side, true);
         button.AddThemeStyleboxOverride("normal", kind switch { Kind.Main => Steel("#ffcf73", "#e2931f", "#fff0c4", side), Kind.Danger => Steel("#5a2520", "#2b100f", "#c4604f", side), _ => Steel("#27414f", "#12222c", "#587382", side) });
-        button.AddThemeStyleboxOverride("hover", kind switch { Kind.Main => Steel("#ffe09a", "#f3a833", "#ffffff", side), Kind.Danger => Steel("#8a352b", "#451714", "#ff9a86", side), _ => Steel("#38596b", "#1b3240", "#b5d6e6", side) });
+        button.AddThemeStyleboxOverride("hover", kind switch { Kind.Main => Steel("#ffe09a", "#f3a833", Pointed, side), Kind.Danger => Steel("#8a352b", "#451714", Pointed, side), _ => Steel("#38596b", "#1b3240", Pointed, side) });
         button.AddThemeStyleboxOverride("pressed", kind == Kind.Main ? Steel("#e2931f", "#c97c12", "#fff0c4", side) : chosen);
         button.AddThemeStyleboxOverride("hover_pressed", kind == Kind.Main ? Steel("#e2931f", "#c97c12", "#fff0c4", side) : chosen);
         button.AddThemeStyleboxOverride("disabled", Steel("#15242d", "#0c171e", "#2a3b46", side));

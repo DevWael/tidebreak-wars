@@ -98,7 +98,7 @@ public static partial class Menu
         (field.ToggleMode, field.IconAlignment) = (false, HorizontalAlignment.Right);
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) // no text
         {
-            var ground = new StyleBoxFlat { BgColor = new Color(Kit.Ground, state is "hover" ? 0.85f : 0.6f), BorderColor = state is "hover" ? Kit.Quiet : Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 }; // no text
+            var ground = new StyleBoxFlat { BgColor = new Color(Kit.Ground, state is "hover" ? 0.85f : 0.6f), BorderColor = state is "hover" ? Colors.White : Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 }; // no text
             ground.SetBorderWidthAll(1);
             ground.SetCornerRadiusAll(4);
             field.AddThemeStyleboxOverride(state, ground);
@@ -113,6 +113,13 @@ public static partial class Menu
         const float reach = 16;
         foreach ((Vector2 at, Vector2 way) in (ReadOnlySpan<(Vector2, Vector2)>)[(box.Position, new(1, 1)), (new(box.End.X, box.Position.Y), new(-1, 1)), (new(box.Position.X, box.End.Y), new(1, -1)), (box.End, new(-1, -1))])
             on.DrawPolyline([at + new Vector2(0, way.Y * reach), at, at + new Vector2(way.X * reach, 0)], Kit.Corner, 2.2f);
+    }
+
+    /// <summary>What a press would take now: a white line around it, for the controller. The mouse gets the same line as the edge of the key.</summary>
+    public static void Outline(CanvasItem on, Rect2 box, float strength = 1)
+    {
+        on.DrawRect(box.Grow(4), new Color(Kit.Ground, 0.7f), false, 7);
+        on.DrawRect(box.Grow(4), new Color(Colors.White, strength), false, 3);
     }
 
     /// <summary>Its letters get smaller before anything is cut, also in English.</summary>

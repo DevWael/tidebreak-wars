@@ -44,6 +44,7 @@ internal sealed partial class PhotoFilm : SubViewport
             float most = Math.Min(1, Largest / (float)Math.Max(size.X, size.Y));
             Size = new Vector2I((int)(size.X * most), (int)(size.Y * most));
             Viewport screen = GetTree().Root;
+            UseHdr2D = screen.UseHdr2D; // the same numbers as on the screen, so that the frame has the same edges
             // Twice as many points smooth the edges by themselves.
             (Msaa3D, ScreenSpaceAA, AnisotropicFilteringLevel, Scaling3DScale) = (screen.Msaa3D, screen.ScreenSpaceAA, screen.AnisotropicFilteringLevel, 1);
             (_camera.GlobalTransform, _camera.Fov, _camera.Near, _camera.Far, _camera.Attributes, _camera.Current) = (from.GlobalTransform, from.Fov, from.Near, from.Far, from.Attributes, true);
@@ -55,7 +56,7 @@ internal sealed partial class PhotoFilm : SubViewport
             for (int n = 0; n < 3; n++) if (!await Frame()) return null;
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (!IsInstanceValid(this) || !IsInsideTree()) return null;
-            Image image = GetTexture().GetImage();
+            Image image = Hdr.Plain(GetTexture().GetImage());
             return image.IsEmpty() ? null : image;
         }
         finally

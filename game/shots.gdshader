@@ -6,6 +6,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 // second one its size, how much it grows and how long it lives, the third one when it was born, its kind and how long a tracer flies.
 // INSTANCE_CUSTOM: seed, how low it may sink, how much it brakes, one more number of its kind.
 #include "res://night.gdshaderinc"
+#include "res://living.gdshaderinc"
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
 uniform float clock;
 
@@ -17,6 +18,8 @@ varying flat vec4 paint;
 varying flat vec3 lit_by;    // at night: the light of fires and lamps on smoke
 varying flat vec2 light_way; // where the sun is, seen in the turned picture
 varying flat vec2 more;      // the last number of the instance, and its length in m
+
+varying float clear;           // what is left of smoke in front of the living
 
 bool is(float kind) { return abs(puff.x - kind) < 0.5; }
 
@@ -30,6 +33,7 @@ void vertex() {
 	more = vec2(INSTANCE_CUSTOM.w, fly); // of a glare: how it is turned, and its form
 	lit_by = vec3(0.0);
 	light_way = vec2(0.0);
+	clear = 1.0;
 	if (night.x + night.y > 0.0 && (is(SMOKE) || is(SPRAY) || is(RIBBON) || is(CHIP))) {
 		paint.rgb = dusked(paint.rgb);
 		lit_by = min(lamps(middle.xz), vec3(1.6)) * vec3(0.10, 0.095, 0.09);
@@ -95,6 +99,7 @@ void vertex() {
 		at.z += size * 0.5; // so that the ground does not cut it in half
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		if (is(SMOKE)) clear = clear_of(CAMERA_POSITION_WORLD, middle, (INV_VIEW_MATRIX * vec4(at, 1.0)).xyz, max(INSTANCE_CUSTOM.y, MODEL_MATRIX[3].y - 2.0));
 		POSITION = PROJECTION_MATRIX * vec4(at, 1.0);
 	}
 }
@@ -120,7 +125,7 @@ void fragment() {
 			ALPHA = cover * mix(0.55, 0.9, age);
 		} else if (is(SMOKE)) {
 			// The lumps are lit from the side of the sun, which gives the smoke its volume.
-			float cover = smoothstep(0.05 + 0.25 * age, 0.55 + 0.25 * age, body) * paint.a * smoothstep(1.0, 0.45, age) * smoothstep(0.0, 0.08, age);
+			float cover = smoothstep(0.05 + 0.25 * age, 0.55 + 0.25 * age, body) * paint.a * clear * smoothstep(1.0, 0.45, age) * smoothstep(0.0, 0.08, age);
 			float lit = 0.75 + 0.8 * dot(p, light_way) + 1.5 * (lumps.r - 0.5);
 			ALBEDO = (paint.rgb * clamp(lit, 0.25, 1.9) + lit_by * clamp(1.6 - lit * 0.5, 0.4, 1.5)) * cover;
 			ALPHA = cover;
@@ -194,4 +199,5 @@ void fragment() {
 		ALBEDO = mix(paint.rgb * 1.15, vec3(2.4), core * 0.75) * line * now;
 		ALPHA = line * 0.85 * (is(TRACER) ? now : 1.0 - age);
 	}
+	ALBEDO = shining(ALBEDO);
 }

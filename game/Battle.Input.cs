@@ -211,7 +211,7 @@ public partial class Battle
     private void SavePicture()
     {
         string file = $"user://picture-{Time.GetDatetimeStringFromSystem().Replace(':', '-')}.png";
-        GetViewport().GetTexture().GetImage().SavePng(file);
+        using (Image picture = Hdr.Plain(GetViewport().GetTexture().GetImage())) picture.SavePng(file);
         Say(T("Picture saved"));
     }
 

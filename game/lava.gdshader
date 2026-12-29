@@ -115,7 +115,7 @@ void fragment() {
 
 	vec3 cover = mix(rock, vec3(0.02, 0.004, 0.0), smoothstep(0.2, 0.7, heat));
 	ALBEDO = under_cloud * remembered(cover, fog.y);
-	EMISSION = light * mix(0.35, 1.0, fog.y) + (night.x > 0.0 ? cover * lamps(place.xz) : vec3(0.0));
+	EMISSION = shining(light) * mix(0.35, 1.0, fog.y) + (night.x > 0.0 ? cover * lamps(place.xz) : vec3(0.0));
 	// Every plate leans its own way, and has lumps and ropes on it.
 	vec2 tilt = (vec2(luck(vec2(one.z, 3.1)), luck(vec2(one.z, 7.7))) - 0.5) * 0.55 * (1.0 - 0.6 * cone);
 	tilt += (lumps - 0.5) * 1.1;
