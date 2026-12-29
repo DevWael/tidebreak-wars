@@ -75,7 +75,7 @@ public sealed partial class SetupScreen
             OwnTile key = Add($"Own-{entry.Id}", (on, box, lit) => // no text
             {
                 string name = MapName.OfDrawing(entry.Drawing);
-                ShoreKey.PaintPicture(on, box, OwnShelf.Picture(entry.Id), "pen", [name], Menu.Letters(name, Kit.Small, box.Size.X - 84, Look.Strong, true), lit);
+                ShoreKey.PaintPicture(on, box, OwnShelf.Picture(entry.Id), "", [name], Menu.Letters(name, Kit.Small, box.Size.X - 84, Look.Strong, true), lit);
                 Look.Plain(on, new Vector2(box.Size.X - 14, box.Size.Y - 10), $"{entry.Drawing.Count}", Kit.Small, Kit.Quiet, HorizontalAlignment.Right, Look.Strong);
             }, () => { MatchChoice.SetMap(entry.Title); Close(); ShowMap(); });
             key.Mark(entry.Title == MatchChoice.Map);
