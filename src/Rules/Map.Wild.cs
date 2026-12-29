@@ -76,6 +76,6 @@ public sealed partial class Map
         if (Blocks == null || cells.Length == 0) return;
         (int left, int top, int right, int bottom) = (Width, Height, 0, 0);
         foreach (int cell in cells) (left, top, right, bottom) = (Math.Min(left, cell % Width), Math.Min(top, cell / Width), Math.Max(right, cell % Width), Math.Max(bottom, cell / Width));
-        Blocks.Renew(left - 1, top - 1, right + 1, bottom + 1);
+        Blocks.Renew(left - 1, top - 1, right + 1, bottom + 1, _allSteps);
     }
 }

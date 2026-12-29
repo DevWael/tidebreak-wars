@@ -96,7 +96,7 @@ internal sealed class Participant : IDisposable
             FromState = true;
             if (arrival.Repairs && _kept != null && _keptAt == arrival.Tick) { Repairs++; Differed = MatchState.Difference(MatchState.Load(_kept).Match, _state.Match); }
         }
-        (Match, _since, Chronicle) = (_state.Match, 0, arrival.Chronicle);
+        (Match, _since, Chronicle, Sunken) = (_state.Match, 0, arrival.Chronicle, new SunkList(arrival.Past.Sunken));
         // Everybody has the robots of all, so that whatever they measure is measured everywhere.
         _robots = Session.Persons.ToDictionary(p => p.Player, p => new Robot(Match, (byte)p.Player, _level));
         if (arrival.State == null) Chronicle.Print(Match);
@@ -108,23 +108,42 @@ internal sealed class Participant : IDisposable
         Match match = Match!;
         int tick = match.World.Tick;
         if (_untold is { } last) { Session.Took(last.Tick); Session.Did(last.Tick + 1, () => last.Print); _untold = null; }
-        if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle); }
+        if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle, new Past(Sunken.Until(tick), [], [])); }
         turn.Into(match);
         foreach (Change change in turn.Changes) if (change.Kind == ChangeKind.PersonTakes) _robots[change.Player] = new Robot(match, change.Player, _level); // on every machine in the same tick
         Heard += turn.Orders.Count(o => Session.IsMine(o, tick));
         WasLed |= Session.PersonOf(Session.Player)?.Presence == Presence.Led;
         _thinks = this;
         foreach (Robot robot in _robots.Values) robot.Think();
+        foreach (int p in _robots.Keys) Sketch(match, (byte)p);
         if (Villages.Hurry) foreach (int p in _robots.Keys) Plan(match, (byte)p);
         _thinks = null;
         if (tick == CheatsAt) match.Players[^1].Money += 7;
+        match.World.KeepEvents = true;
         match.Step();
+        Sunken.Note(match);
         match.World.Events.Clear();
         Chronicle.Print(match);
         if (TellsLate) _untold = (tick, Session.WantsPrint(tick + 1) ? match.Fingerprint() : 0);
         else { Session.Took(tick); Session.Did(match.World.Tick, match.Fingerprint); }
         if (match.World.Tick % 100 == 0 || Over) Prints[match.World.Tick] = match.Fingerprint();
     }
+
+    // Persons draw plans for their friends: an arrow to a vent, a ring at home, a cross, and now and then they take one back. docs/war-plan.md
+    private void Sketch(Match match, byte me)
+    {
+        Map map = match.World.Map;
+        if (!match.CanPlan(me) || (match.World.Tick + me * 90) % 700 != 0) return;
+        int turn = (match.World.Tick / 700 + me) % 4, home = map.Home(match.World.StartOf(me), Mover.Land), vent = map.Vents[(match.World.Tick / 700 + me) % map.Vents.Length].Cell;
+        int At(int cell, int right, int down) => Math.Clamp(cell % map.Width + right, 0, map.Width - 1) + Math.Clamp(cell / map.Width + down, 0, map.Height - 1) * map.Width;
+        if (me == Session.Player) Session.ShowHand(HandAct.Begin, PlanKind.Go, [(1000, 1000), (1200, 1100)]);
+        if (turn == 0) match.Give(Match.Draw(me, PlanKind.Go, [home, vent]));
+        if (turn == 1) match.Give(Match.Draw(me, PlanKind.Hold, [At(home, 30, 0), At(home, 0, 30), At(home, -30, 0), At(home, 0, -30)]));
+        if (turn == 2) match.Give(Match.Draw(me, PlanKind.Avoid, [At(vent, -12, -12), At(vent, 12, 12), At(vent, 12, -12), At(vent, -12, 12)]));
+        if (turn == 3 && match.Plans.FirstOrDefault(p => p.Player == me) is { } own) match.Give(Match.Wipe(me, own.Number));
+        while (Session.NextHand() != null) Hands++;
+    }
+    public int Hands;           // pieces of lines that friends have shown
 
     // What persons do in a break: one takes a side, another gives it back, they send each other money and say that they are ready.
     private static void Plan(Match match, byte me)
@@ -136,6 +155,9 @@ internal sealed class Participant : IDisposable
         if (turn == 2 && waves.Until - match.World.Tick < 600) match.Give(new Command(me, OrderKind.CallWave, 1, -1, []));
         if (turn == 3 && match.World.Tick % 3000 < 500 && Enumerable.Range(0, match.World.Count).FirstOrDefault(i => match.World.Player[i] == me && match.CanBeGiven(i), -1) is >= 0 and var gift) match.Give(new Command(me, OrderKind.GiveUnits, -1, -1, [match.World.IdOf(gift)], Type: (me + 1) % (match.Players.Length - 1)));
     }
+
+    /// <summary>The ships that went down, also before he came: every screen shows the same ones.</summary>
+    public SunkList Sunken { get; private set; } = new();
 
     public void Dispose() => Session.Dispose();
 }

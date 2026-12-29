@@ -35,12 +35,10 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         List();
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
-        HBoxContainer foot = Menu.Row(body, 18);
-        Button back = Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
-        (back.Name, back.SizeFlagsVertical) = ("Back", SizeFlags.ShrinkCenter); // no text
+        SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
+        HBoxContainer foot = steel.Keys;
         Total(foot);
-        Menu.Gap(foot);
-        Menu.Key(foot, T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level), 330, Kit.Tall, Menu.Kind.Main, Kit.Page).Name = "Start"; // no text
+        steel.Begin(T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level)).Name = "Start"; // no text
         Show(Chosen);
     }
 
@@ -192,7 +190,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         public override void _Draw()
         {
             Look.Turn(this);
-            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven", who: line.Who); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             if (Above)
             {
@@ -213,6 +211,8 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
 {
     private const int Steps = 12;
     private const double Beat = 9; // seconds for a whole tide
+    /// <summary>How much of each side is hidden at a height: on a page with slanted edges.</summary>
+    public Func<float, float>? Hidden { get; init; }
     private readonly Texture2D?[] _sea = new Texture2D?[Steps + 1];
     private double _clock;
 
@@ -233,8 +233,13 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         Vector2[] marks = [.. Marks().Select(m => m * scale)];
         Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
         var box = new Rect2((Size / 2 - middle).Clamp((Size - size).Min(Vector2.Zero), Vector2.Zero), size);
+        if (Hidden != null && marks.Length > 0)
+        {
+            float edge = Hidden(Size.Y / 2) + 30, first = marks.Min(m => m.X), last = marks.Max(m => m.X);
+            box.Position = new Vector2(Math.Clamp(Math.Min(Math.Max(box.Position.X, edge - first), Size.X - edge - last), Math.Min(0, Size.X - size.X), 0), box.Position.Y);
+        }
         DrawTextureRect(sea, box, false);
-        DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Kit.Corner, false, 2);
+        if (Hidden == null) DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Kit.Corner, false, 2);
         Vector2 At(int[] place) => box.Position + new Vector2(place[0], place[1]) * scale;
         for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) Home(At(mission.Places[camp.At]), p);
         for (int p = 0; p < mission.Players.Length; p++)
@@ -246,6 +251,7 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
             // The flag says whose it is. A dot in one colour or another did not.
             if (Nation.Find(mission.Players[player].Country) is { } nation)
             {
+                if (Hidden?.Invoke(spot.Y) is { } off) spot.X = Math.Clamp(spot.X, off + 30, Size.X - off - 30); // at the very end of the land it stands a little inside
                 var flag = new Rect2(spot - new Vector2(21, 14), 42, 28);
                 DrawRect(flag.Grow(3), Menu.Dark);
                 DrawRect(flag.Grow(2), Sides.Shade(mission.Players[player].Colour ?? player), false, 2);

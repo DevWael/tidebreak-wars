@@ -8,7 +8,7 @@ namespace TidebreakWars.Film;
 /// chance. The game draws it: StoryMap.cs. See docs/story.md.
 /// </summary>
 /// <param name="eyes">Only what this side saw, or -1 for everything.</param>
-public sealed class Chart(int eyes = -1)
+public sealed partial class Chart(int eyes = -1)
 {
     private const int Second = Tide.TicksPerSecond;
     /// <summary>One point of a place is so many mm.</summary>
@@ -28,6 +28,9 @@ public sealed class Chart(int eyes = -1)
     /// <summary>A big weapon on its way.</summary>
     public readonly record struct Blow(int Start, int Hits, int Side, int FromX, int FromY, int X, int Y);
 
+    /// <summary>What somebody drew for his side, from when until when it lay there. The places are in mm.</summary>
+    public sealed record Drawn(int Number, int Player, int Side, PlanKind Kind, (int X, int Y)[] Points, int From) { public int Until { get; internal set; } public int Due { get; internal set; } }
+
     private readonly List<Mark[]> _marks = [];
     private readonly List<int[]> _money = [];
     private readonly List<long[]> _seen = [];                   // when only one side looks: what it knew of each side, for each second
@@ -37,6 +40,7 @@ public sealed class Chart(int eyes = -1)
     private readonly List<Loss> _losses = [];
     private readonly List<Blow> _blows = [];
     private readonly List<(int Tick, int Vent, int Side)> _vents = [];
+    private readonly List<Drawn> _drawn = [];
     private readonly List<(int Tick, int Id, int Side, int X, int Y, int FromX, int FromY, int Worth)> _shooters = [];
     private readonly Dictionary<int, int> _shot = [];           // when a unit was last noted as shooting, by its id
     private (int Id, int X, int Y)[]?[] _trail = new (int, int, int)[Back][]; // where everybody was in the last seconds
@@ -64,7 +68,9 @@ public sealed class Chart(int eyes = -1)
             if (world.Tick % Second != 0) return;
             int second = world.Tick / Second;
             Follow(world, view, second);
+            Follow(match);
             LookAtHouses(world, view);
+            LookAtPlans(match);
             if (!match.HasBases && match.Survival == null) _points.Add([.. match.Points.Select(p => (long)p)]);
             if (view != null) _seen.Add(Known(world, view));
             if (second % Every != 0) return;
@@ -117,6 +123,18 @@ public sealed class Chart(int eyes = -1)
                 int side = world.SideOf(unit);
                 _blows.RemoveAll(b => b.Side == side && b.Hits > world.Tick);
                 break;
+        }
+    }
+
+    private void LookAtPlans(Match match)
+    {
+        foreach (WarPlan plan in match.Plans)
+        {
+            int side = match.World.SideOf(plan.Player);
+            if (eyes >= 0 && side != eyes) continue;
+            Drawn? known = _drawn.FindLast(d => d.Number == plan.Number);
+            if (known == null) _drawn.Add(known = new Drawn(plan.Number, plan.Player, side, plan.Kind, [.. plan.Cells.Select(c => (match.World.Map.CentreX(c), match.World.Map.CentreY(c)))], plan.Since));
+            (known.Until, known.Due) = (match.World.Tick + Second, plan.Due);
         }
     }
 
@@ -199,6 +217,7 @@ public sealed class Chart(int eyes = -1)
     public long[][] Points { get { lock (_lock) return [.. _points]; } }
     public House[] Houses { get { lock (_lock) return [.. _houses]; } }
     public Loss[] Losses { get { lock (_lock) return [.. _losses]; } }
+    public Drawn[] Plans { get { lock (_lock) return [.. _drawn]; } }
     public Blow[] Blows { get { lock (_lock) return [.. _blows]; } }
     public (int Tick, int Vent, int Side)[] Vents { get { lock (_lock) return [.. _vents]; } }
     /// <summary>For each picture the money of each player that he had and did not spend, or -1 when nobody knows it.</summary>

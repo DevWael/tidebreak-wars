@@ -23,7 +23,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         if (Battle.Spoken is not { } speech) return;
         float age = (float)(Battle.Seconds - speech.From), strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(speech.Until - Battle.Seconds) / 0.6f), 0, 1), high = HighOf(Words(speech.Line));
         Rect2 units = Hud.Part<SelectionPanel>().Card;
-        float foot = units.Position.X >= Side + WideCard + 8 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
+        float foot = Battle.Selected.Count == 0 && Hud.Part<GroupBar>().Tabs.Count == 0 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
         // Never over the panels at the upper left.
         if (Hud.LeftBottom > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
@@ -64,7 +64,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
-        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null), light: Machines.IsLight(speech.Commander));
+        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null), light: Machines.IsLight(speech.Commander), who: speech.Commander.Country);
         float x = face.End.X + 14, step = LineHigh;
         List<string> lines = Lines(Words(speech.Line), WideCard - 2 * Pad - Face - 14, Letter);
         // Name and words stand in the middle beside the picture.
@@ -120,7 +120,7 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
         // After a film the battle of the result is gone, and its voice with it.
         bool speaks = IsInstanceValid(voice) && voice.Speaks != "";
         var face = new Rect2(0, 0, high * 0.9f, high);
-        CommanderFace.Draw(this, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, Mathf.SmoothStep(0.35f, 0.8f, (float)_age - 0.5f), speaks), light: Machines.IsLight(speech.Commander));
+        CommanderFace.Draw(this, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, Mathf.SmoothStep(0.35f, 0.8f, (float)_age - 0.5f), speaks), light: Machines.IsLight(speech.Commander), who: speech.Commander.Country);
         float x = face.End.X + 24, room = right - x;
         const int step = 28;
         List<string> lines = CommanderCard.Lines(CommanderCard.Words(speech.Line), room, Kit.Text);

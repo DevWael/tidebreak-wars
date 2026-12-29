@@ -242,6 +242,22 @@ public class TogetherTests
         Assert.Equal(1500, match.World.Tick + (match.Winner >= 0 ? 1500 - match.World.Tick : 0));
     }
 
+    /// <summary>Numbers that he had sent before he got the right state come in while he is building it: they say nothing about the new one.</summary>
+    [Fact]
+    public void Who_got_the_right_state_is_not_repaired_again_for_what_he_said_before()
+    {
+        string told = Villages.Play(3, 0, 900, 5, "Storm Coast", new Weather(120, 60, 0, 0), 16, "300:cheat=1");
+        Assert.True(told.StartsWith("ok"), told);
+    }
+
+    /// <summary>The host crashes, and somebody has got more turns of him than the new host. He says so once, and is not taken for somebody who stands still.</summary>
+    [Theory, InlineData(1), InlineData(4)]
+    public void Who_is_ahead_of_the_new_host_holds_nobody_up(int seed)
+    {
+        string told = Villages.Play(4, 0, 900, seed, "Storm Coast", new Weather(120, 60, 10, 3), 16, "300:crash=0");
+        Assert.True(told.StartsWith("ok"), told);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("300:cheat=1;900:leave=2;1300:back=2")]
@@ -257,6 +273,29 @@ public class TogetherTests
     {
         string told = Villages.Play(3, 0, 1800, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
         Assert.StartsWith("ok", told);
+    }
+
+    [Fact]
+    public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
+    {
+        // The second one comes back, then the host is gone, and what he knew is known all the same.
+        string told = Villages.Play(2, 2, 9500, 5, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
+        Assert.StartsWith("ok", told);
+        Assert.DoesNotContain(" 0 ships sank", told);
+    }
+
+    [Fact]
+    public void What_the_screens_know_of_the_past_goes_over_the_network()
+    {
+        var past = new Past([new Sunk(3, 1, 2, 4_000_000, -5, -700, 714, int.MinValue, 77, 1234, -1), new Sunk(4, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1)], [[100, 5, 6, 1, 0], [200, 7, 8, 0, 1]], [-1, 150]);
+        byte[] letter = new Parcel().Put(past).ToArray();
+        var from = new Unpacking(letter);
+        Past same = Post.ReadPast(ref from);
+        from.End();
+        Assert.Equal(past.Sunken, same.Sunken);
+        Assert.Equal(past.FellAt, same.FellAt);
+        Assert.Equal(past.Course, same.Course);
+        for (int cut = 0; cut < letter.Length; cut++) Assert.Throws<BadParcelException>(() => { var part = new Unpacking(letter.AsSpan(0, cut)); Post.ReadPast(ref part); part.End(); });
     }
 
     [Fact]

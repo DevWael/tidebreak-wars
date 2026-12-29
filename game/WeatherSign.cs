@@ -30,20 +30,20 @@ public sealed partial class WeatherSign(Hud hud) : HudPart(hud)
         string time = Minutes(left);
         Shown = (spell.Kind, lasts, time);
         Rect2 box = Box;
-        Look.Box(this, box);
+        Hang(box);
+        bool lit = !lasts && Hud.Alarms.Lights(AlarmKind.Weather);
         Color colour = ColourOf(spell.Kind);
-        // While it lasts the sign is filled and runs empty. Before that it is only an outline, and gold like all that is about to come.
+        // While it lasts a bar runs empty. In the last seconds before that it calls.
         if (lasts)
         {
-            Look.Part(this, box.Grow(-5), new Color(colour, 0.16f), new Color(colour, 0.6f));
             var bar = new Rect2(box.Position.X + 12, box.End.Y - 15, box.Size.X - 24, 4);
             DrawRect(bar, new Color(0, 0, 0, 0.5f));
             float share = Mathf.Clamp((spell.Until - now.Tick) / (float)(spell.Until - spell.From), 0, 1);
             DrawRect(Language.Rtl ? new Rect2(bar.End.X - bar.Size.X * share, bar.Position.Y, bar.Size.X * share, 4) : new Rect2(bar.Position, new Vector2(bar.Size.X * share, 4)), colour);
         }
-        else if (left < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5) Look.Part(this, box.Grow(-5), new Color(Gold, 0.14f), Gold);
+        else if (lit) Look.Part(this, box.Grow(-6), new Color(Gold, 0.10f + 0.12f * Hud.Alarms.Beat), Gold);
         Icon(this, IconOf(spell.Kind), new Vector2(box.GetCenter().X, box.Position.Y + 27), 36, colour);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lasts ? Ink : Gold, HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lit ? Gold : Ink, HorizontalAlignment.Center, Title);
         Button(box, _ => { }, TipOf(spell.Kind));
     }
 

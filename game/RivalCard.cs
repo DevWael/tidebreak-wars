@@ -39,7 +39,7 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
     /// <summary>The match in a few facts, in the words of the set-up: only what is not as usual.</summary>
     public static string FactsOf(RivalMatch match)
     {
-        string sea = match.Sea == MatchChoice.UsualSea ? "" : SetupScreen.WordOf(match.Sea), hour = match.Hour == DayChoice.Day ? "" : DaySign.NameOf(match.Hour), weather = match.Weather == WeatherChoice.Often ? T("Weather often") : "";
+        string sea = match.Sea == MatchChoice.UsualSea ? "" : SidesScreen.WordOf(match.Sea), hour = match.Hour == DayChoice.Day ? "" : DaySign.NameOf(match.Hour), weather = match.Weather == WeatherChoice.Often ? T("Weather often") : "";
         string also = match.Also switch { RivalRule.Money => T("Unlimited money"), RivalRule.Harbour => T("King of the harbour"), _ => "" };
         return Menu.Facts(MapName.Full(match.Map), sea, weather, hour, also);
     }

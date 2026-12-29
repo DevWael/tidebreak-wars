@@ -293,6 +293,8 @@ public sealed partial class Breakage : Node3D
     /// <summary>All sunken ships are taken away.</summary>
     public void FreeSunken() { foreach (Broken one in _all.Where(b => b.Keeps).ToArray()) Free(one); }
 
+    /// <summary>How many can lie there with the setting of now.</summary>
+    internal static int MostStaying => Stay[Video.Get(Setting.Effects)];
     /// <summary>How many sunken ships lie there.</summary>
     public int Staying => _taken.AsSpan(Usual).Count(true);
     /// <summary>Whether something is drawn from its pieces already. Until then the whole one still has to be.</summary>

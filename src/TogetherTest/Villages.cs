@@ -92,6 +92,7 @@ internal static class Villages
             if (end[0].FromState || other.FromState) { if (end[0].Match!.Fingerprint() != other.Match!.Fingerprint()) bad.Add($"{other.Name} at the end"); }
             else if (MatchState.Difference(end[0].Match!, other.Match!) is { } way) bad.Add($"{other.Name} at the end: {way}");
         }
+        foreach (Participant other in end.Skip(1)) if (!end[0].Sunken.Until(int.MaxValue).SequenceEqual(other.Sunken.Until(int.MaxValue))) bad.Add($"{other.Name} knows of {other.Sunken.Until(int.MaxValue).Length} sunken ships and not of {end[0].Sunken.Until(int.MaxValue).Length}");
         // No order is lost and none is done twice, whoever is the host.
         foreach (Participant one in end) if (!one.WasLed && one.Loads == 1 && one.Given != one.Heard + one.Session.Unheard) bad.Add($"{one.Name} gave {one.Given} orders, {one.Heard} came back and {one.Session.Unheard} are on their way");
         string? wrong = plan.Wrong();
@@ -103,7 +104,7 @@ internal static class Villages
         while (state.Match.World.Tick < match.World.Tick) { projector.Step(state.Match); state.Match.World.Events.Clear(); }
         if (state.Match.Fingerprint() != match.Fingerprint()) bad.Add("the replay is another match");
         double seconds = match.World.Tick / 20.0;
-        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(Enumerable.Range(0, match.World.Sides).Any(match.ShowsLast) ? "last buildings shown, " : "")}{(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
+        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(Enumerable.Range(0, match.World.Sides).Any(match.ShowsLast) ? "last buildings shown, " : "")}{(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {match.Log.Count(l => l.Command.Kind == OrderKind.Draw)} drawings, {end[0].Sunken.Until(int.MaxValue).Length} ships sank, {string.Join(" ", end.Select(p => p.Hands))} hands seen, {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
         foreach (Participant one in all) one.Dispose();
         return bad.Count == 0 ? "ok, " + facts : $"FAIL {string.Join("; ", bad)}, {facts}\n{string.Join("\n", all.SelectMany(p => p.Session.Log.TakeLast(15).Select(l => p.Name + " " + l)))}";
     }
@@ -120,6 +121,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         int tick = all.Where(p => !gone.Contains(p)).Max(p => p.Match?.World.Tick ?? 0);
         if (_asker != null && now % 100 == 0) foreach (Participant one in all.Where(p => !gone.Contains(p) && !p.Session.Watches)) one.Session.Answer(true);
         if (_asker is { Session.Watches: false }) _asker = null;
+        if (_goes != null && now >= _goesAt) { _goes.Session.SetPace(_goes.Session.Percent, false); _goes = null; }
         while (_steps.Count > 0 && (_steps[0].Tick == -2 ? all.Any(p => p.Session.Stage == Stage.Loading) : tick >= _steps[0].Tick))
         {
             (_, string what, int who) = _steps[0];
@@ -137,6 +139,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
                 case "back": all.Add(new Participant(one.Name, join(who), BotLevel.Hard) { BuildsFor = 4000 }); break;
                 case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
                 case "pause": one.Session.SetPace(one.Session.Percent, true); break;
+                case "go": _goes = one; _goesAt = now + 5000; break; // five seconds later all go on
                 case "loads": one.BuildsFor = 4000; break;
                 case "late": one.TellsLate = true; break;
                 case "jam": one.Jam(6000); break;
@@ -149,6 +152,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         }
     }
 
-    private Participant? _asker;
+    private Participant? _asker, _goes;
+    private long _goesAt;
     public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
 }

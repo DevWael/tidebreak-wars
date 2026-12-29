@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     /// <summary>The next click is no plain one: it puts something down, aims, or gives the order that waits.</summary>
-    public bool AwaitsClick => Placing >= 0 || Tool != Tool.None || Aiming >= 0 || Steering || BoonAim != null || Asking != Nobody || Pending != null;
+    public bool AwaitsClick => Placing >= 0 || Tool != Tool.None || Aiming >= 0 || Steering || BoonAim != null || Asking != Nobody || _byButton || Pending != null;
 
     /// <summary>Goes one step back: first what is under way, then what is selected. Tells whether there was anything.</summary>
     public bool StepBack()

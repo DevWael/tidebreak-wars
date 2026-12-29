@@ -45,7 +45,7 @@ public sealed partial class Builder
     // More turrets than one only when money is left over: what stands at home wins nothing.
     private const int Turrets = 3, Strong = 20; // Strong: supply of an army that can go for the heart of a base
 
-    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander, Harbour }
+    private enum Post : byte { Army, Runner, Attacker, Raider, Prowler, Taker, Digger, Settler, Follower, Waiter, Sailor, Sweeper, Keeper, Helper, Ferry, Lander, Harbour, Drawn }
 
     private readonly Match _match;
     private readonly World _world;
@@ -74,6 +74,7 @@ public sealed partial class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
+        _thoughts = Of(match, player, level);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
@@ -131,6 +132,8 @@ public sealed partial class Builder
 
     /// <summary>It spends nothing: the pilot of the tests needs the money for the goal of a mission.</summary>
     internal bool Saves { get; set; }
+    /// <summary>The id of somebody whom it does not lead: a pilot of the tests brings him somewhere. -1: nobody.</summary>
+    internal int Leaves { get; set; } = -1;
 
     public void Think()
     {
@@ -150,6 +153,7 @@ public sealed partial class Builder
             if (_world.TypeOf(i).IsGiant) { _giants.Add(i); continue; } // led by itself: Builder.Giants.cs
             if (_generation[i] != _world.Generation[i] || _world.Born[i] > _world.Tick - _habits.Reaction) (_generation[i], _role[i], _way[i], _sentAt[i], _busyAt[i], _wing[i]) = (_world.Generation[i], Post.Army, -1, 0, 0, 0);
             if (_world.IsAboard(i)) continue;       // who leads the transport leads him too
+            if (Leaves >= 0 && _world.IdOf(i) == Leaves) continue;
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
         AnswerWave();
@@ -181,6 +185,7 @@ public sealed partial class Builder
         if (_many) DefendAll(); else Defend();
         MindGiants();
         HelpAllies();
+        FollowPlans();
         SeekHarbour();
         CatchHackers();
         FreeCharmed();
@@ -199,8 +204,11 @@ public sealed partial class Builder
         else if (_many) Campaign(); else Attack();
     }
 
-    private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false) =>
+    private void Give(OrderKind kind, int cell, IEnumerable<int> units, int type = -1, bool legs = false, bool cautious = false)
+    {
+        if (kind == OrderKind.AttackMove && IsCrossedOut(cell)) return;
         _match.Give(new Command(_player, kind, cell, -1, [.. units.Select(_world.IdOf)], cautious, Type: type, Legs: legs));
+    }
 
     private int Count(int type) => _buildings.Count(i => _world.Type[i] == type);
 
@@ -446,7 +454,7 @@ public sealed partial class Builder
             if (_world.Kind[i] == Mover.Air && _world.TypeOf(i) is { OneWay: false, Role: not (Role.Fighter or Role.Scout) }) _aloft += worth;
             seen += worth;
         }
-        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
+        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += (250 + seen / 40) * Imagined / 100;
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
@@ -734,6 +742,7 @@ public sealed partial class Builder
             if (type.Damage > 0) _armed.Add((at, type.IsBuilding ? 3 : Math.Max(1, type.Cost / OneStrong * (View.CanSee(enemy) && _world.IsInside(enemy) ? 2 : 1))));
             if (type.Prefers[(int)Armour.Air] != 0) _antiAir.Add((at, type.Guns.Max(g => g.Ceiling > 0 ? g.Range : 0) + 10_000L, type.Cost));
         }
+        if (_match.Plans.Count > 0) _known.RemoveAll(e => IsCrossedOut(e.Cell)); // still a danger, but no goal
     }
 
     private IEnumerable<(int Unit, int Cell)> Find()

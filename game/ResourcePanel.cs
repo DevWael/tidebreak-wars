@@ -8,10 +8,10 @@ namespace TidebreakWars.Game;
 public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
-    public const int High = 50;
+    public const int High = 54;
     private float _shown = -1; // the money counts up and down, so that a change is seen
 
-    public Rect2 Frame => new(Hud.MapFrame.Position.X, Hud.MapFrame.End.Y + 6, Hud.MapFrame.Size.X, High);
+    public Rect2 Frame => new(Hud.MapFrame.Position.X, Hud.MapFrame.End.Y + 2, Hud.MapFrame.Size.X, High);
 
     public override void _Process(double delta)
     {
@@ -26,53 +26,42 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
     {
         if (Battle.Base is not { } own) return;
         var box = Frame;
-        Box(this, box);
         Turn(this, box);
         Area(box);
-        bool poor = own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower;
-        bool beat = Clock % 0.8 < 0.4;
-        // Nothing on the open page can be paid for, or a job waits for money.
-        int[] offers = own.Offers(Battle.OpenTab);
-        bool empty = offers.Length > 0 && offers.All(t => own.Price[t] > own.Money);
+        const float power = 154, army = 256;
+        bool poor = !own.Unlimited && own.Jobs.Any(j => j.State == JobState.NoMoney), low = own.LowPower;
+        Color alarm = Hud.Alarms.Red;
 
-        if (own.Unlimited) Part(0, 126, "vent", Gold, T("Unlimited"), Kit.Text, Gold, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
-        else Part(0, 126, "vent", Gold, $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, poor ? beat ? Bad : Danger : empty ? Bad : Gold, poor ? T("Work stopped") : $"+{own.Income:N0}", poor ? Bad : Quiet,
-            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasGold ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
+        // What calls has its colour when it is the first in rank. Until then the words and the bar say it, and stand still.
+        bool lit = poor && Hud.Alarms.Lights(AlarmKind.Money);
+        if (own.Unlimited) Part(0, power, "vent", T("Unlimited"), Kit.Text, Ink, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
+        else Part(0, power, "vent", $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, lit ? alarm : Ink, poor ? T("Work stopped") : $"+{own.Income:N0}", lit ? Bad : poor ? Ink : Quiet,
+            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
+
+        // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. The bar below it says how much of what the plants make is used, and a line how far the power goes when it is not enough.
+        lit = low && Hud.Alarms.Lights(AlarmKind.Power);
         int spare = own.PowerMade - own.PowerUsed;
-        Color power = low ? beat ? Danger : Bad : spare * 8 < own.PowerMade ? Gold : Kit.Chosen;
-        // Power is a bar: how much of what the plants make is used. When it is not enough, the bar is red, and a line shows how far the power goes.
-        const float start = 126, length = 150;
-        Rule(start);
-        Icon(this, "ability", box.Position + new Vector2(start + 19, High / 2f), 23, power);
-        PowerBar = new Rect2(box.Position + new Vector2(start + 35, 10), length - 47, 14);
-        float most = Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed));
-        DrawRect(PowerBar, new Color(0, 0, 0, 0.55f));
-        DrawRect(new Rect2(PowerBar.Position, PowerBar.Size.X * own.PowerUsed / most, PowerBar.Size.Y), power);
-        DrawRect(new Rect2(PowerBar.Position, PowerBar.Size.X * own.PowerUsed / most, 5), new Color(1, 1, 1, 0.22f));
-        for (int n = 1; n < 5; n++) DrawRect(new Rect2(PowerBar.Position.X + PowerBar.Size.X * n / 5 - 0.5f, PowerBar.Position.Y, 1, PowerBar.Size.Y), new Color(0, 0, 0, 0.35f));
-        if (low) DrawRect(new Rect2(PowerBar.Position.X + PowerBar.Size.X * own.PowerMade / most - 1, PowerBar.Position.Y - 3, 2, PowerBar.Size.Y + 6), Ink);
-        DrawRect(PowerBar.Grow(1), new Color(low ? Danger : Line, 0.9f), false, 1);
-        // One number: what is left, or what is missing.
         string rest = $"{(spare < 0 ? "−" : "+")}{Math.Abs(spare)}"; // no text
-        Plain(this, new Vector2(PowerBar.Position.X, box.Position.Y + 43), rest, Kit.Small, low ? Bad : Ink, font: Strong);
-        Button(new Rect2(box.Position.X + start, box.Position.Y, length, High), _ => { }, new Tip(low ? T("Too little power") : T("Power"),
-            low ? T($"{-spare} too little. Half speed, turrets off. Build a power plant.") : T($"{own.PowerUsed} of {own.PowerMade} used.")));
-        Part(276, 84, "tank", Kit.Quiet, $"{own.Supply:N0}", Kit.Title, Ink, "", Quiet,
-            new Tip(T("Army"), T("Size of your army. There is no limit.")));
+        Color colour = lit ? alarm : Quiet;
+        Part(power, army - power, "ability", rest, Kit.Text, lit ? alarm : low ? Bad : Ink, "", Quiet, new Tip(low ? T("Too little power") : T("Power"),
+            low ? T($"{-spare} too little. Half speed, turrets off. Build a power plant.") : T($"{own.PowerUsed} of {own.PowerMade} used.")), 24);
+        PowerBar = new Rect2(box.Position + new Vector2(power + 10, 36), army - power - 20, 8);
+        float most = Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed));
+        DrawRect(PowerBar, new Color(1, 1, 1, 0.13f));
+        DrawRect(new Rect2(PowerBar.Position, PowerBar.Size.X * own.PowerUsed / most, PowerBar.Size.Y), colour);
+        if (low) DrawRect(new Rect2(PowerBar.Position.X + PowerBar.Size.X * own.PowerMade / most - 2, PowerBar.Position.Y - 3, 3, PowerBar.Size.Y + 6), lit ? Ink : Dark);
+        Part(army, box.Size.X - army, "tank", $"{own.Supply:N0}", Kit.Text, Ink, "", Quiet, new Tip(T("Army"), T("Size of your army. There is no limit.")));
 
-        void Rule(float left) => DrawRect(new Rect2(box.Position.X + left, box.Position.Y + 9, 1, High - 18), new Color(Line, 0.6f));
-
-        void Part(float left, float wide, string icon, Color light, string value, int size, Color colour, string about, Color quiet, Tip tip)
+        void Part(float left, float wide, string icon, string value, int size, Color ink, string about, Color quiet, Tip tip, float line = 26)
         {
-            Vector2 at = box.Position + new Vector2(left + 10, 0);
-            if (left > 0) Rule(left);
-            Icon(this, icon, at + new Vector2(10, High / 2f - 2), 23, light);
+            Vector2 at = box.Position + new Vector2(left + 8, 0);
+            if (left > 0) Slab.Line(this, box.Position + new Vector2(left, 9), box.Position + new Vector2(left, High - 9));
+            if (about == "" && tip.Title == T("Army")) line = 34;
+            Icon(this, icon, at + new Vector2(11, line - 8), 22, ink == Ink ? Quiet : ink);
             float room = wide - 38;
-            while (size > Least && Wide(value, size, Title) > room) size--;
-            int small = Kit.Small;
-            while (small > (Language.IsEnglish ? 11 : 9) && Wide(about, small, Strong) > room) small--;
-            Plain(this, at + new Vector2(26, about == "" ? 34 : 26), value, size, colour, font: Title);
-            if (about != "") Plain(this, at + new Vector2(26, 43), about, small, quiet, font: Strong);
+            while (size > Kit.Small && Wide(value, size, Title) > room) size--;
+            Plain(this, at + new Vector2(27, line), value, size, ink, font: Title);
+            if (about != "") Plain(this, at + new Vector2(27, 47), about, Menu.Letters(about, Kit.Text, room, Strong, true), quiet, font: Strong);
             Button(new Rect2(box.Position.X + left, box.Position.Y, wide, High), _ => { }, tip);
         }
     }

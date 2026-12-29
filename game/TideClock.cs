@@ -9,9 +9,12 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
     private static readonly Color[] PhaseColour = [new("e7c98f"), new("8fdcf5"), new("4fb4f0"), new("8fdcf5")];
-    private static readonly int[] Begins = [0, Tide.RisingAt, Tide.FloodAt, Tide.FallingAt, Tide.Cycle];
-
-    public Rect2 Box => new(Size.X / 2 - 300, 12, 600, 88);
+    
+    /// <summary>The clock itself, in the middle, and all of its steel with the weapons at its end.</summary>
+    public Rect2 Main => new(Size.X / 2 - 280, 0, 560, 96);
+    public Rect2 Box => Main.GrowIndividual(0, 0, Hud.Alarms.Columns * Column, 0);
+    /// <summary>The room of one weapon.</summary>
+    public const float Column = 64;
 
     /// <summary>What the sea does, with the words of the clock. In a sentence: "Low water in 1:20".</summary>
     public static string NameOf(TidePhase phase) => phase switch { TidePhase.Ebb => T("Low water"), TidePhase.Rising => T("Sea comes"), TidePhase.Flood => T("High water"), _ => T("Sea leaves") };
@@ -41,12 +44,24 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     /// <summary>Whether the alarm is on, and this unit is one of those it is about.</summary>
     public bool Warns(Snapshot now, int i)
     {
-        if (!_alarmed || now.Player[i] != Battle.Player) return false;
+        if (Threatens(now) == 0 || now.Player[i] != Battle.Player) return false;
         Mover mover = Battle.Tides.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising ? Mover.Land : Mover.Ship;
         return now.Kind[i] == mover && Takes(now, i, mover);
     }
 
-    private bool _alarmed;
+    private const int Soon = 30 * Tide.TicksPerSecond;
+
+    /// <summary>How many of the player's units the sea will take or leave behind now: counted in the last half minute, and while the water moves. A hold comes first; in its last ten seconds those who are in danger all the same do.</summary>
+    public int Threatens(Snapshot now)
+    {
+        SeaClock sea = Battle.Tides;
+        if (sea.Still) return 0;
+        bool counts = sea.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1 < Soon || sea.Phase(now.Tick) is TidePhase.Rising or TidePhase.Falling;
+        return counts && sea.HoldLeft(now.Tick) <= 10 * Tide.TicksPerSecond ? InDanger(now) : 0;
+    }
+
+    /// <summary>The sea comes or rises in less than half a minute.</summary>
+    public bool TurnsSoon(Snapshot now) => !Battle.Tides.Still && Battle.Tides.HoldLeft(now.Tick) == 0 && Battle.Tides.Phase(now.Tick) is TidePhase.Ebb or TidePhase.Rising && Battle.Tides.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1 < Soon;
 
     private bool Takes(Snapshot now, int i, Mover mover)
     {
@@ -60,9 +75,9 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     {
         bool low = phase == TidePhase.Ebb;
         string name = low ? T("LOW WATER") : T("HIGH WATER");
-        Plain(this, box.Position + new Vector2(20, 41), name, Kit.Page, PhaseColour[(int)phase], font: Title);
-        Plain(this, box.Position + new Vector2(580, 40), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), Kit.Small, 540 - Wide(name, Kit.Page, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
-        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 53, 560, 24);
+        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        if (!PaintWeapon(box.Position.X + 32 + Wide(name, Kit.Page, Title), 500 - Wide(name, Kit.Page, Title), out _)) Plain(this, box.Position + new Vector2(542, 35), T("NO TIDE IN THIS MATCH"), Shrunk(T("NO TIDE IN THIS MATCH"), Kit.Small, 500 - Wide(name, Kit.Page, Title), Strong), Quiet, HorizontalAlignment.Right, Strong);
+        var bar = new Rect2(box.Position.X + 18, box.Position.Y + 45, 524, 44);
         DrawRect(bar, new Color(0, 0, 0, 0.45f));
         float level = low ? bar.End.Y - 4 : bar.Position.Y + 3;
         DrawRect(new Rect2(bar.Position.X, level, bar.Size.X, bar.End.Y - level), new Color(PhaseColour[2], 0.35f));
@@ -72,71 +87,95 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
 
     protected override void Paint(Snapshot now)
     {
-        Rect2 box = Box;
-        Look.Box(this, box);
-        Area(box);
+        Rect2 box = Main;
+        Hang(Box, Slab.Cut);
+        Area(Box);
         Turn(this, box);
         SeaClock sea = Battle.Tides;
         TidePhase phase = sea.Phase(now.Tick);
-        if (sea.Still) { _alarmed = false; PaintStill(box, phase); return; }
-        int left = sea.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1;
-        // Who would be lost when the sea comes or goes: counted in the last half minute.
-        const int soon = 30 * Tide.TicksPerSecond;
-        int danger = left < soon || phase is TidePhase.Rising or TidePhase.Falling ? InDanger(now) : 0;
-        _alarmed = danger > 0;
-        bool urgent = danger > 0 || left < soon && phase is TidePhase.Ebb or TidePhase.Rising && left < soon;
-        Color alarm = Clock % 1 < 0.5 ? Bad : Danger;
-        // The hold comes first. In its last ten seconds those who are in danger all the same do.
-        int held = sea.HoldLeft(now.Tick);
+        if (sea.Still) { PaintStill(box, phase); return; }
+        int left = sea.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1, danger = Threatens(now), held = sea.HoldLeft(now.Tick);
         if (held > (danger > 0 ? 10 * Tide.TicksPerSecond : 0)) { PaintHeld(now, box, phase, NameOf(phase).Caps(), held); return; }
-        if (danger > 0) { Look.Part(this, box.Grow(-6), new Color(Danger, 0.13f + 0.09f * Mathf.Sin((float)Clock * 6)), alarm, 2); }
+        bool lit = danger > 0 && Hud.Alarms.Lights(AlarmKind.Sea), turns = TurnsSoon(now) && Hud.Alarms.Lights(AlarmKind.Turn);
         string name = NameOf(phase).Caps();
-        Plain(this, box.Position + new Vector2(20, 41), name, Kit.Page, PhaseColour[(int)phase], font: Title);
-        bool ships = phase is TidePhase.Flood or TidePhase.Falling;
-        string means = danger == 0 ? "" : ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger");
+        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
         string next = phase switch { TidePhase.Ebb => T("Sea returns in"), TidePhase.Rising => T("High water in"), TidePhase.Flood => T("Sea leaves in"), _ => T("Low water in") }, time = Minutes(left);
         // In another language both can be longer: then they share what the name and the time leave.
-        float free = 520 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title);
-        int soft = Shrunk(next, Kit.Small, danger > 0 ? free - 150 : free);
+        float free = 500 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title), from = box.Position.X + 32 + Wide(name, Kit.Page, Title);
+        if (PaintWeapon(from, free, out float taken)) { from += taken + 8; free -= taken + 14; }
         if (danger > 0)
         {
-            // How many, and the key that saves them. The card under the mouse has the words.
-            float x = box.Position.X + 40 + Wide(name, Kit.Page, Title);
-            var plate = new Rect2(x - 6, box.Position.Y + 14, 50 + Wide($"{danger}", Kit.Title, Title), 33);
-            Look.Part(this, plate, Kit.Alarm);
-            Icon(this, ships ? "ship" : "tank", new Vector2(x + 16, plate.GetCenter().Y), 27, Colors.White);
-            Plain(this, new Vector2(x + 36, plate.End.Y - 7), $"{danger}", Kit.Title, Colors.White, font: Title);
+            // Who is in danger, with a sign, and with words while this is the first of all alarms. The words about the next phase give way to it.
+            bool ships = phase is TidePhase.Flood or TidePhase.Falling;
+            string means = ships ? P(danger, $"{danger} ship in danger", $"{danger} ships in danger") : P(danger, $"{danger} vehicle in danger", $"{danger} vehicles in danger"), says = lit ? means : $"{danger}";
+            int size = lit ? Menu.Letters(means, Kit.Text, free - 60, Strong, true) : Kit.Text;
+            if (lit && size < Kit.Small) (says, size) = ($"{danger}", Kit.Title);
+            var plate = new Rect2(from, box.Position.Y + 7, Wide(says, size, Strong) + 52, 33);
+            Look.Part(this, plate, lit ? Kit.Alarm.Lightened(0.12f * Hud.Alarms.Beat) : Kit.Steel);
+            Icon(this, ships ? "ship" : "tank", new Vector2(plate.Position.X + 22, plate.GetCenter().Y), 26, lit ? Colors.White : Quiet);
+            Plain(this, new Vector2(plate.Position.X + 42, plate.GetCenter().Y + size * 0.36f), says, size, lit ? Colors.White : Ink, font: Strong);
             string key = Keys.Short(Act.Retreat);
-            float room = box.End.X - 40 - Wide(time, Kit.Page, Title) - Wide(next, soft) - plate.End.X - 10;
-            float cap = Look.Cap(this, new Vector2(plate.End.X + 10, box.Position.Y + 18), key, most: Math.Max(40, room));
-            KeyNames["TideClock Retreat"] = (new Rect2(plate.End.X + 10, box.Position.Y, Math.Max(40, room), box.Size.Y), new Rect2(plate.End.X + 10, box.Position.Y + 18, cap, 25), key); // no text
-            Button(plate, _ => { }, new Tip(means, "", Act.Retreat));
+            if (ShowsKeys)
+            {
+                // It hangs on the plate and covers only the curve.
+                var at = new Vector2(plate.Position.X + 8, plate.End.Y + 3);
+                float cap = Look.Cap(this, at, key, most: 120);
+                KeyNames["TideClock Retreat"] = (box, new Rect2(at, cap, 25), key); // no text
+            }
+            Button(plate, _ => LookAtThem(now), new Tip(means, "", Act.Retreat));
+            free -= plate.Size.X + 14;
         }
-        Color colour = urgent ? danger > 0 ? Colors.White : Gold : Ink;
-        Plain(this, box.Position + new Vector2(580, 41), time, Kit.Page, colour, HorizontalAlignment.Right, Title);
-        Plain(this, box.Position + new Vector2(568 - Wide(time, Kit.Page, Title), 40), next, soft, danger > 0 ? Colors.White : urgent ? Gold : Quiet, HorizontalAlignment.Right);
+        Color colour = lit ? Colors.White : turns ? Gold : Ink;
+        Plain(this, box.Position + new Vector2(542, 36), time, Kit.Page, colour, HorizontalAlignment.Right, Title);
+        int soft = Menu.Letters(next, Kit.Text, free, Letters, true);
+        if (soft >= Kit.Small || danger == 0 && Hud.Alarms.Weapon == null) Plain(this, box.Position + new Vector2(530 - Wide(time, Kit.Page, Title), 35), next, soft, turns ? Gold : Quiet, HorizontalAlignment.Right);
 
-        PaintCurve(now, box, phase, held > 0 ? Kit.Chosen : Gold, held / (float)Boon.Of(BoonKind.Hold).Lasts);
+        PaintCurve(now, box, phase, held > 0 ? Kit.Chosen : Colors.White, held / (float)Boon.Of(BoonKind.Hold).Lasts);
+    }
+
+    /// <summary>In its last minute, and when it is ready, the weapon of an enemy takes the place of the alarm in the clock.</summary>
+    private bool PaintWeapon(float from, float free, out float taken)
+    {
+        taken = 0;
+        if (Hud.Alarms.Weapon is not var (power, type)) return false;
+        PowerPanel panel = Hud.Part<PowerPanel>();
+        panel.Lights(power, type);
+        string time = PowerPanel.TimeOf(power), says = $"{T(Battle.Match.World.Types[type].Name)}  {time}";
+        int size = Menu.Letters(says, Kit.Text, free - 60, Strong, true);
+        if (size < Kit.Small) (says, size) = (time, Kit.Text);
+        var plate = new Rect2(from, Main.Position.Y + 7, taken = Wide(says, size, Strong) + 52, 33);
+        Look.Part(this, plate, Kit.Alarm.Lightened(0.12f * Hud.Alarms.Beat));
+        Icon(this, panel.IconOf(type), new Vector2(plate.Position.X + 22, plate.GetCenter().Y), 26, Colors.White);
+        Plain(this, new Vector2(plate.Position.X + 42, plate.GetCenter().Y + size * 0.36f), says, size, Colors.White, font: Strong);
+        Button(plate, _ => panel.Press(power, type), panel.TipOf(power, type));
+        return true;
+    }
+
+    /// <summary>A press on the warning shows the first of those whom the sea will take.</summary>
+    private void LookAtThem(Snapshot now)
+    {
+        for (int i = 0; i < now.Count; i++) if (now.Alive[i] && Warns(now, i)) { Battle.LookAt(new Vector2(now.Place[i].X, now.Place[i].Z)); return; }
     }
 
     /// <summary>Somebody holds the sea. The clock is as light as the water, its marker stands still, and it says how long.</summary>
     private void PaintHeld(Snapshot now, Rect2 box, TidePhase phase, string name, int held)
     {
         var light = Kit.Chosen;
-        float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 3.2f), share = held / (float)Boon.Of(BoonKind.Hold).Lasts;
-        _alarmed = false;
-        Look.Part(this, box.Grow(-5), new Color(light, 0.10f + 0.07f * beat), new Color(light, 0.75f + 0.25f * beat), 2.5f);
-        Plain(this, box.Position + new Vector2(20, 41), name, Kit.Page, PhaseColour[(int)phase], font: Title);
+        float share = held / (float)Boon.Of(BoonKind.Hold).Lasts;
+        Plain(this, box.Position + new Vector2(18, 36), name, Kit.Page, PhaseColour[(int)phase], font: Title);
         // In some missions nobody knows how long, and then no number stands there.
         bool open = held > Open;
         if (open) share = 1;
         string time = open ? "" : Minutes(held + Tide.TicksPerSecond - 1), word = open ? T("The sea stands still") : T("Held for", "the sea");
-        Plain(this, box.Position + new Vector2(580, 41), time, Kit.Page, light, HorizontalAlignment.Right, Title);
-        float free = 480 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title);
+        Plain(this, box.Position + new Vector2(542, 36), time, Kit.Page, light, HorizontalAlignment.Right, Title);
+        float free = 440 - Wide(name, Kit.Page, Title) - Wide(time, Kit.Page, Title);
         int size = Shrunk(word, Kit.Text, free, Strong);
-        float left = 568 - Wide(time, Kit.Page, Title) - Wide(word, size, Strong);
-        Plain(this, box.Position + new Vector2(left, 40), word, size, Colors.White, font: Strong);
-        PaintPause(box.Position + new Vector2(left - 18, 32), 9, light);
+        float left = 530 - Wide(time, Kit.Page, Title) - Wide(word, size, Strong);
+        if (!PaintWeapon(box.Position.X + 32 + Wide(name, Kit.Page, Title), free + 40, out _))
+        {
+            Plain(this, box.Position + new Vector2(left, 35), word, size, Colors.White, font: Strong);
+            PaintPause(box.Position + new Vector2(left - 18, 27), 9, light);
+        }
         PaintCurve(now, box, phase, light, share);
     }
 
@@ -155,27 +194,22 @@ public sealed partial class TideClock(Hud hud) : HudPart(hud)
     private void PaintCurve(Snapshot now, Rect2 box, TidePhase phase, Color mark, float held = 0)
     {
         SeaClock sea = Battle.Tides;
-        var bar = new Rect2(box.Position.X + 20, box.Position.Y + 53, 560, 24);
-        DrawRect(bar, new Color(0, 0, 0, 0.45f));
+        var bar = new Rect2(box.Position.X + 18, box.Position.Y + 45, 524, 44);
         float at = (now.Tick - sea.HeldUntil(now.Tick)) % sea.Cycle / (float)sea.Cycle;
         // The height of the water: flat, up, flat, down.
         float X(int tick) => bar.Position.X + bar.Size.X * tick / Tide.Cycle;
-        float low = bar.End.Y - 4, high = bar.Position.Y + 3;
+        float low = bar.End.Y - 6, high = bar.Position.Y + 8;
         Vector2[] line = [new(X(0), low), new(X(Tide.RisingAt), low), new(X(Tide.FloodAt), high), new(X(Tide.FallingAt), high), new(X(Tide.Cycle), low)];
-        DrawColoredPolygon([.. line, bar.End, new Vector2(bar.Position.X, bar.End.Y)], new Color(PhaseColour[2], 0.35f));
-        DrawPolyline(line, new Color(Sea, 0.9f), 2, true);
-        for (int p = 0; p < 4; p++)
-        {
-            bool on = p == (int)phase;
-            var part = new Rect2(X(Begins[p]), bar.Position.Y, X(Begins[p + 1]) - X(Begins[p]), bar.Size.Y);
-            if (on) DrawRect(part, new Color(PhaseColour[p], 0.30f));
-            if (p > 0) DrawRect(new Rect2(part.Position.X - 1, part.Position.Y, 2, part.Size.Y), new Color(0, 0, 0, 0.55f));
-        }
-        DrawRect(bar, new Color(Line, 0.6f), false, 1);
-        float marker = bar.Position.X + bar.Size.X * at;
-        DrawRect(new Rect2(marker - 4, bar.Position.Y - 3, 8, bar.Size.Y + 6), new Color(mark, 0.25f));
-        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y - 3, 3, bar.Size.Y + 6), mark);
-        DrawColoredPolygon([new(marker - 6, bar.Position.Y - 7), new(marker + 6, bar.Position.Y - 7), new(marker, bar.Position.Y + 1)], mark);
+        DrawColoredPolygon([.. line, bar.End, new Vector2(bar.Position.X, bar.End.Y)], new Color(PhaseColour[2], 0.30f));
+        // Only the phase that is now is light.
+        int p = (int)phase;
+        DrawColoredPolygon([line[p], line[p + 1], new Vector2(line[p + 1].X, bar.End.Y), new Vector2(line[p].X, bar.End.Y)], new Color(PhaseColour[p], 0.45f));
+        DrawPolyline(line, new Color(Sea, 0.9f), 3, true);
+        // The marker: a disc on the water, on a line through the whole height.
+        float marker = bar.Position.X + bar.Size.X * at, part = (marker - line[p].X) / Math.Max(1, line[p + 1].X - line[p].X), water = Mathf.Lerp(line[p].Y, line[p + 1].Y, Mathf.Clamp(part, 0, 1));
+        DrawRect(new Rect2(marker - 1.5f, bar.Position.Y, 3, bar.Size.Y), mark);
+        DrawCircle(new Vector2(marker, water), 9, mark, true, -1, true);
+        DrawCircle(new Vector2(marker, water), 5.5f, Kit.Ground, true, -1, true);
         if (held <= 0) return;
         Vector2 middle = new(marker, bar.GetCenter().Y);
         DrawCircle(middle, 15, Kit.Ground);

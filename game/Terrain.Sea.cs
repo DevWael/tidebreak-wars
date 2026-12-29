@@ -75,7 +75,7 @@ public partial class Terrain
         }
         // Under a grey sky there are no shadows of single clouds, and at night only the moon throws weak ones.
         float dark = Video.Has(Setting.Water) ? (Hour.IsDay ? 0.34f : 0.20f) * Math.Max(0, 1 - 1.6f * _overcast) : 0;
-        RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_shade"), CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
+        LayClouds(CloudShade = new Vector4((float)(_drift * _wind.X % Clouds), (float)(_drift * _wind.Y % Clouds), dark, 1f / Clouds));
     }
 
     /// <summary>Gives another shader the swell of this moment.</summary>

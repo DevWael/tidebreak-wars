@@ -35,6 +35,9 @@ public sealed partial class Match
     /// <summary>Whether anything of gold and oil is in this match.</summary>
     public bool HasGold => HasBases && !Setup.UnlimitedMoney && Map.Plan.Starts.Length > 2;
 
+    /// <summary>Whether gold lies there at all, now or later. Where the start places are islands no truck gets from one to the other, and then no field was laid.</summary>
+    public bool HasFields => Gold.Length > 0;
+
     private static int DigRateOf(GoldField field) => field.Fresh ? DigRate * 3 : DigRate;
 
     private static bool IsOfGold(UnitType type) => type.Role is Role.GoldRefinery or Role.GoldTruck or Role.OilRefinery;

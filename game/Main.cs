@@ -78,6 +78,7 @@ public partial class Main : Node
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--trailer=")) is { } trailer) AddChild(new Trailer(this, trailer[10..]));
         else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--twelve=")) is { } twelve) AddChild(new Twelve(this, twelve[9..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--under=")) is { } under) AddChild(new UnderLook(this, under[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits) AddChild(new Portraits(portraits[12..]));
@@ -337,12 +338,12 @@ public partial class Main : Node
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place, Sunk[] Sunken)? whatIf = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place, Sunk[] Sunken)? whatIf = null, Past? past = null)
     {
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
         byte me = Battle.Player;
-        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null);
+        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null, saved == null && replay == null && whatIf == null && chronicle == null, together);
         LoadClock.Of("the loading screen", () => Show(screen));
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
@@ -364,6 +365,7 @@ public partial class Main : Node
         if (!await Step(0.55f)) return;
         LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together, WhatIf = whatIf != null }));
         Battle battle = _battle!;
+        if (past != null) battle.Know(past);
         if (!await Step(0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
         long pictures = LoadClock.Mark;
@@ -396,8 +398,10 @@ public partial class Main : Node
         LoadClock.Of("the sizes for the last scene", () => FilmSet.Measure(Landscape.Of(battle.Match.World.Map))); // no text; or it holds up the moment of victory
         _loading = false;
         if (_battle != battle) return;
+        screen.EndPlan();
         Close();
         battle.Paused = false;
+        if (saved == null && replay == null && whatIf == null && chronicle == null) EarlyPlan.Give(battle);
         if (start.IsFaulted) GD.PushWarning($"There is no way in: {start.Exception}"); else if (start.Result) OpenStart(battle);
         if (_away && Settings.Has(Habit.PauseAway) && replay == null && together == null) ShowPause();
 
@@ -510,7 +514,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -521,7 +525,7 @@ public partial class Main : Node
             case "coast-new" or "coast" or "coast-attack" or "coast-defend" or "coast-continue" or "coast-news" or "coast-night" or "coast-fallen" or "coast-end": PreviewCoast(name); break;
             case "rivals" or "rivals-new" or "rivals-revenge" or "home-rivals" or "loading-rival" or "loading-rivals": PreviewRivals(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
-            case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast" or "together-mission" or "together-guest-mission" or "together-evening" or "together-guest-evening" or "together-evening-eight" or "together-plan" or "together-goodbye" or "together-isle" or "together-guest-isle": PreviewTogether(name); break;
+            case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast" or "together-mission" or "together-guest-mission" or "together-evening" or "together-guest-evening" or "together-evening-eight" or "together-plan" or "together-goodbye" or "together-sharp" or "together-isle" or "together-guest-isle": PreviewTogether(name); break;
             case "home-new" or "start-new": // as somebody meets them who has never played
                 Newcomer.Pretends = true;
                 Newcomer.Forget();
@@ -532,12 +536,23 @@ public partial class Main : Node
             case "start": ShowStart(); break;
             case "own" or "own-high" or "own-empty" or "own-new" or "own-faults" or "own-start" or "own-all": PreviewOwn(name); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
-            case "start-drawing" or "start-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
+            case "start-drawing" or "start-coast": MatchChoice.SetBases(true); MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "start-isle": MatchChoice.SetIsle(); ShowStart(); break;
-            case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
-            case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
+            case "opponent": MatchChoice.SetBases(true); MatchChoice.Arrange(1); ShowStart(); ((SetupScreen)_screen!).PressField("Country1"); break;
+            case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Country4"); break;
+            case "start-teams": SampleSeats.Take(0, 0, 1, 1, 1, 2, 2); ShowStart(); break;
+            case "start-all": SampleSeats.Take(1, 2, 3, 4, 5, 6, 7); MatchChoice.SetDay(DayChoice.Night); MatchChoice.SetWeapons(MassWeapons.None); MatchChoice.SetUnlimitedMoney(true); MatchChoice.SetGiants(false); ShowStart(); break;
+            case "start-seven": MatchChoice.SetUsualRules(); SampleSeats.Take(1, 1, 1, 1, 1, 1, 1); ShowStart(); break;
+            case "start-nobody": MatchChoice.SetUsualRules(); SampleSeats.Take(0, 0, 1, 1, 1, 1, 1); for (int n = 0; n < 7; n++) MatchChoice.SetSeat(n, MatchChoice.Seats[n] with { Country = MatchChoice.Any }); ShowStart(); break;
+            case "start-wadden": SampleSeats.Take(1); MatchChoice.SetMap(Map.WaddenSea); ShowStart(); break;
+            case "start-friends": SampleSeats.Take(0, 0, 0, 0, 0, 0, 1); ShowStart(); break;
+            case "start-survival": MatchChoice.SetSurvival(true); ShowStart(); break;
+            case "start-harbour": MatchChoice.SetHarbour(); ShowStart(); break;
+            case "start-vents": MatchChoice.SetBases(false); ShowStart(); break;
+            case "start-coasts": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenCoasts(); break;
+            case "start-country": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).PressField("OwnCountry"); break;
             case "parts": Show(new PartsScreen()); break;
-            case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
+            case "rules": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
@@ -784,7 +799,7 @@ public partial class Main : Node
     // ---- Building blocks ----
 
     /// <param name="back">What Esc does there.</param>
-    private void Show(Control screen, Action? back = null)
+    internal void Show(Control screen, Action? back = null)
     {
         Close();
         _layer.AddChild(_screen = screen);

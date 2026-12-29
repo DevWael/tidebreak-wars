@@ -1,0 +1,60 @@
+{
+  "id": "xii4", "campaign": "xii", "number": 4,
+  "title": "Sit!",
+  "map": "Sunken Harbour",
+  "minutes": 20, "sea": "Normal", "hour": "Dusk", "seed": 74, "money": [18000, 15000, 15000, 15000],
+  "briefing": [
+    {"who": "awadein", "text": "There's an island out there. There wasn't yesterday. I'd have noticed.", "mood": "this time he would rather be wrong"},
+    {"who": "iran", "text": "Not mine, Commander. If it were, I would have apologised by now.", "mood": "a hand on her heart"},
+    {"who": "anisa", "text": "That? That one's upset.", "mood": "looks into her glass"}
+  ],
+  "players": [
+    {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 2},
+    {"side": 0, "country": "iran", "colour": 7, "base": true, "start": 3, "level": [1, 1, 2, 2], "most": [16, 14, 12, 10]},
+    {"side": 1, "army": "Nato", "colour": 1}
+  ],
+  "places": {
+    "berth": [930, 175, 60], "isle": [930, 600, 24], "base": [1330, 1000, 50], "house": [1010, 1035, 24], "beach": [1090, 945, 34],
+    "road": [800, 1235, 30], "north-east": [1320, 500, 30], "north-west": [300, 500, 30], "garage": [1290, 1010, 30]
+  },
+  "isle": {"at": "berth", "harm": [60, 55, 55, 55], "money": [70, 55, 45, 42]},
+  "goals": [
+    {"id": "army", "text": "Build an army", "until": "Rising"},
+    {"id": "hold", "text": "Hold your base until low water", "until": "Ebb"},
+    {"id": "shoot", "text": "Shoot its guns while it sits", "at": "isle", "until": "Rising"},
+    {"id": "beach", "text": "Drive Grandma to the beach", "at": "beach", "carry": "anisa", "until": "Ebb"},
+    {"id": "ramp", "text": "Drive Grandma to its ramp", "at": "isle", "carry": "anisa"},
+    {"id": "guard", "text": "Guard the ramp until high water", "at": "isle", "until": "Flood"}
+  ],
+  "events": [
+    {"id": "start", "do": [{"goal": "army"}, {"look": "berth", "seconds": 12}]},
+    {"id": "knows", "wait": 30, "do": [{"say": "awadein", "text": "Forty years at sea. Take it from me: islands don't stand up.", "mood": "a man of science"}]},
+    {"id": "rises", "when": [{"after": "knows"}, {"isle": "Rises"}], "wait": 7, "do": [{"done": "army"}, {"goal": "hold"}, {"look": "berth", "seconds": 14}, {"say": "awadein", "text": "It stood up.", "mood": "very quietly"}]},
+    {"id": "postpone", "when": [{"after": "rises", "seconds": 8}], "do": [{"say": "iran", "text": "Commander, shall we postpone our quarrel? I will lend you tanks. Bring them back clean.", "mood": "business before pleasure"},
+      {"send": {"type": "mirror-tank", "player": 0, "count": [4, 4, 5, 5], "at": "garage"}}]},
+    {"id": "kneels", "when": [{"after": "postpone"}, {"isle": "Sits"}], "do": [{"done": "hold"}, {"goal": "shoot"}, {"look": "isle", "seconds": 14}, {"say": "simsim", "text": "It's got windows. With curtains.", "mood": "a waiter sees such things"}]},
+    {"id": "enough", "when": [{"after": "kneels"}, {"isle": "Rises"}], "wait": 6, "do": [{"done": "shoot"}, {"goal": "beach"},
+      {"send": {"type": "gold-runner", "player": 0, "at": "house", "tag": "anisa", "name": "Teta Anisa", "model": "granny-cart", "calm": true, "least": 100}},
+      {"say": "anisa", "text": "That'll do. Take me to it.", "mood": "has her handbag with her, so it is serious"}]},
+    {"id": "sit", "when": [{"after": "enough", "seconds": 20}, {"isle": "Kneels"}], "do": [{"done": "beach"}, {"goal": "ramp"}, {"look": "isle", "seconds": 16}, {"say": "anisa", "text": "Sit!", "mood": "one word, not even loud"}]},
+    {"id": "anyway", "when": [{"after": "sit"}, {"isle": "Sits"}], "do": [{"calm": [100, 90, 80, 70]}, {"say": "awadein", "text": "It was going to sit anyway. Low water.", "mood": "has sat down himself"}]},
+    {"id": "receipt", "when": [{"after": "anyway", "seconds": 9}], "do": [{"say": "simsim", "text": "Head Office is here for the island. They've brought a receipt. And a bag.", "mood": "has read it, twice"}]},
+    {"id": "who", "when": [{"after": "anyway"}, {"near": "isle", "who": "anisa", "least": 1}], "do": [{"done": "ramp"}, {"sits": true}, {"order": "anisa", "task": "Stand"}, {"look": "isle", "seconds": 40}, {"say": "karima", "text": "Who's shouting down there?", "mood": "a window opens, high up"}]},
+    {"id": "me", "when": [{"after": "who", "seconds": 5}], "do": [{"say": "anisa", "text": "Me.", "mood": "looks at her shoes"}]},
+    {"id": "empty", "when": [{"after": "who", "seconds": 8}], "do": [{"say": "karima", "text": "Anisa? Sixty-four years, and you come empty-handed?", "mood": "wounded, and overjoyed, and hides only one of them"}]},
+    {"id": "left", "when": [{"after": "who", "seconds": 15}], "do": [{"say": "anisa", "text": "You left! You took the whole island!", "mood": "sixty-four years of answer"}]},
+    {"id": "six", "when": [{"after": "who", "seconds": 21}], "do": [{"goal": "guard"}, {"say": "karima", "text": "Six of those glasses are mine. Mother said.", "mood": "swears by six fingers"}]},
+    {"id": "code", "when": [{"after": "who", "seconds": 28}], "do": [{"say": "iran", "text": "Glasses again. Commander, how many of these things are there?", "mood": "pale, writes it down"}]},
+    {"id": "office", "when": [{"after": "who", "seconds": 24}], "every": [52, 44, 38, 33], "times": 12, "until": "kettle", "do": [
+      {"send": {"type": "riflemen", "player": 2, "count": [2, 3, 4, 5], "at": "north-east", "order": "Attack", "to": "isle"}},
+      {"send": {"type": "halberd", "player": 2, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "isle"}},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}},
+      {"send": {"type": "missile-team", "player": 2, "count": [0, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}}]},
+    {"id": "kettle", "when": [{"after": "six", "seconds": 60}, {"tide": "Flood"}], "do": [{"done": "guard"}, {"peace": true}, {"look": "isle", "seconds": 20}, {"say": "karima", "text": "You'd better come up. The kettle's been on for sixty-four years.", "mood": "as if it were nothing"}]},
+    {"id": "sugar", "when": [{"after": "kettle", "seconds": 8}], "do": [{"say": "anisa", "text": "Then it should be hot by now.", "mood": "goes up, slowly, and does not take anybody's arm"}]},
+    {"id": "won", "when": [{"after": "kettle", "seconds": 15}], "do": [{"end": "won"}]},
+
+    {"id": "lost-isle", "when": [{"after": "six", "seconds": 35}, {"not": "kettle"}, {"near": "isle", "who": "ours", "most": 0}, {"near": "isle", "who": "theirs", "least": 1}], "wait": [40, 30, 25, 20], "do": [{"end": "lost", "text": "Head Office has the island. It has signed for both sisters."}]},
+    {"id": "late", "when": [{"after": "start", "seconds": 1920}, {"not": "who"}], "do": [{"end": "lost", "text": "The island has gone home, and nobody has said a word."}]}
+  ]
+}

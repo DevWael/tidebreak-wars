@@ -7,8 +7,8 @@ Two to eight friends sit in the same house, each at his own computer. They play 
 1. **Nour opens a match.** PLAY TOGETHER, OPEN A MATCH. Sami finds it in the list and sits down. Beside Sami's name stands a small cup: he won the last evening of these friends.
 2. **The first match.** Nour against Sami on Storm Coast. Sami wins. Everybody sees the end, then the result.
 3. **Lena comes late.** The match runs, but it stands in her list with the word WATCH. She presses it, and half a minute later she sees the coast through the eyes of one side, with its fog. Had a computer played along, she could ask for its army: a card with her name comes up for the others, each presses one key, and the army is hers.
-4. **Back at the table with one press.** All three sit there, each on his place with his country and colour. Lena has a chair now. In each row stands a cup with a number: how many matches he has won tonight. Whoever has gone home stands with his cups in one line below the rows.
-5. **The next match with one press.** **Revenge** begins it, and so does **Change sides**. **Another coast** stands over the map and **Mix the teams** in the row of the teams: they only change the table, and START begins. Nobody has to say READY again. Whoever wants a break presses NOT READY, and the match waits for him.
+4. **Back at the table with one press.** All three sit there, each on his place with his country and colour. Lena has a chair now. In each band stands a cup with a number: how many matches he has won tonight. Whoever has gone home stands with his cups in one line below the bands.
+5. **The next match with one press.** **Revenge** begins it, and so does **Change sides**. **Another coast** is behind the name of the coast and **Mix the teams** in the field of the teams: they only change the table, and START begins. Nobody has to say READY again. Whoever wants a break presses NOT READY, and the match waits for him.
 6. **A tournament.** Three people, so everybody plays everybody, in a short race for vents. Who waits sees the match that runs. The plan of the tournament stands at the table, and the winner gets one cup for it.
 7. **A sharp battle for all.** Everybody plays The Last Bridge at the same time, each on his own computer, eight minutes by the clock. A small list says who has how many stars, and how fast. `R` begins anew. The best try counts.
 8. **In the match** Sami puts a mark on the ground for Lena: *help*. She answers with *thanks*. Nobody writes a word.
@@ -23,7 +23,7 @@ Two to eight friends sit in the same house, each at his own computer. They play 
 | Question | Answer | Why |
 | --- | --- | --- |
 | What is a cup worth? | One. Every match gives one to each person of the side that won | A long match and a short one are both one more story. Points for damage or time would need an explanation |
-| And together against computers, or survival? | A cup for all, or for nobody | It stands in the row like the others, and changes nothing between friends |
+| And together against computers, or survival? | A cup for all, or for nobody | It stands in the band like the others, and changes nothing between friends |
 | A tournament? | One cup for its winner, as one column | Else the evening would be decided by who likes tournaments |
 | A sharp battle? | One cup for the first of the list | The same |
 | Two have the same number of cups? | Both have won the evening | Nobody has to play on because of a tie |
@@ -61,7 +61,7 @@ Whoever goes home has lost what he has not played, also when a computer goes on 
 
 ### Signs
 
-Four, and no text: **look here**, **help**, **attack here**, **thanks**. Only people on the same side see them. A tap of the key under Esc gives *look here*, and holding it opens a wheel with all four; both work over the small map too. A pin and a ring lie on the ground and on the small map for eight seconds, in the colour of who made them. One for each person, and one a second. *Thanks* stands beside the last sign of the friend. The marks for computer allies stay what they are.
+Four, and no text: **look here**, **help**, **attack here**, **thanks**. Only people on the same side see them. A tap of the key under Esc gives *look here*, and Shift with it opens a wheel with all four (held alone it [draws a plan](war-plan.md)); both work over the small map too. A pin and a ring lie on the ground and on the small map for eight seconds, in the colour of who made them. One for each person, and one a second. *Thanks* stands beside the last sign of the friend. The marks for computer allies stay what they are.
 
 ### The sharp battle for all
 

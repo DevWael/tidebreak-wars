@@ -73,6 +73,32 @@ public class IsleTests
     }
 
     [Fact]
+    public void Walls_below_it_and_on_it_are_gone()
+    {
+        Match match = Begin(people: 2, who: BotLevel.Hard);
+        Isle isle = match.Isle!;
+        World world = match.World;
+        Map map = world.Map;
+        int Standing() => world.Walls.Count(w => !w.Gone && isle.Local(world.MiddleOf(w).X, world.MiddleOf(w).Y) is var (s, a) && IslePlan.HeightAt(s, a) >= 0);
+        void Lay()
+        {
+            // A line across its whole middle, and one more that ends beside it.
+            for (int side = -160_000; side <= 160_000; side += 8000)
+                if (isle.Place(side, 20_000) is var (x, y) && map.CellAt(x, y) is var cell && map.WallGround(cell) == Site.Fine && map.WallAt(cell) < 0) world.RaiseWall(cell, 0, 1, false, 0);
+        }
+        Until(match, () => isle.State == IsleState.Kneels, 560);
+        Lay();
+        Assert.True(Standing() > 10, $"{Standing()} pieces");
+        Until(match, () => isle.Walled, 60);
+        Assert.Equal(0, Standing());
+        Assert.Contains(world.Walls, w => !w.Gone);  // what stands beside it stays
+        Lay();                                      // on its deck
+        Assert.True(Standing() > 3, $"{Standing()} pieces on it");
+        Until(match, () => !isle.Walled, 260);
+        Assert.Equal(0, Standing());
+    }
+
+    [Fact]
     public void Everybody_sees_where_it_will_hit_before_it_does()
     {
         Match match = Begin(who: BotLevel.Hard);
@@ -195,5 +221,45 @@ public class IsleTests
         for (int t = 0; t < 3; t++) match.Step();
         Assert.InRange(match.Players[1].Money, his + 500, his + 600);
         Assert.Equal(1, match.World.Player[unit]);
+    }
+
+    /// <summary>Whoever of its crews somebody has taken over is his: he does not vanish because he stands still.</summary>
+    [Fact]
+    public void Who_was_taken_over_from_it_stays()
+    {
+        Match match = Begin();
+        World world = match.World;
+        Until(match, () => match.Isle!.State == IsleState.Walks, 200);
+        int home = world.Map.Front(world.StartOf(0)), i = world.Add(world.Types.Find("halberd"), 1, home), id = world.IdOf(i);
+        match.IsleCrews.Add(new IsleRaider(id, -1, world.X[i], world.Y[i], world.Tick));
+        world.Join(i, 0);
+        match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [id]));
+        for (int t = 0; t < 70 * Second; t++) { match.Isle.Marks.Clear(); match.Step(); }
+        Assert.True(world.SlotOf(id) >= 0, "he is gone");
+    }
+
+    [Fact]
+    public void Who_loses_his_last_base_among_friends_gets_back_what_he_had_paid_and_all_hear_of_it()
+    {
+        Match match = new(MatchSetup.AgainstIsle(3, SkerryBay.Title, BotLevel.Easy, null, null));
+        World world = match.World;
+        for (int t = 0; t < 40; t++) match.Step();
+        int plant = Enumerable.Range(0, world.Types.Count).First(t => world.Types[t] is { Role: Role.Power } && match.WhyNot(0, t) == Lack.None);
+        match.Give(new Command(0, OrderKind.Build, -1, -1, [match.MakerFor(0, plant)], Type: plant));
+        for (int t = 0; t < 100; t++) match.Step();
+        int paid = match.Players[0].Queue.Sum(j => j.Paid), money = match.Players[0].Money;
+        Assert.True(paid > 0);
+        world.KeepEvents = true;
+        world.Events.Clear();
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).KeepsAlive) world.Remove(i, EventKind.Destroyed);
+        match.Step();
+        Assert.Empty(match.Players[0].Queue);
+        Assert.InRange(match.Players[0].Money, money + paid, money + paid + 100);
+        Assert.Contains(world.Events, e => e is { Kind: EventKind.PlayerDown, Unit: 0 });
+        Assert.True(match.Winner < 0 && !match.Players[0].Out);
+        int vehicle = world.Add(match.Own(1, Role.BaseVehicle), 1, world.Map.Front(world.StartOf(1)));
+        match.Give(new Command(1, OrderKind.GiveUnits, -1, -1, [world.IdOf(vehicle)], Type: 0));
+        for (int t = 0; t < 2; t++) match.Step();
+        Assert.Contains(world.Events, e => e is { Kind: EventKind.PlayerUp, Unit: 0 });
     }
 }

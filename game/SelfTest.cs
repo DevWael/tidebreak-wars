@@ -187,12 +187,15 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { await CheckWild(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=wrecks")) { await CheckWrecks(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=under")) { await CheckUnderSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sea")) { await CheckSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=plans")) { await CheckPlans(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=planstogether")) { await CheckPlansTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=shared")) { await CheckShared(); CheckErrors(); return; }
@@ -200,10 +203,14 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=twelve")) { await CheckTwelve(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=isle2")) { await CheckIsleSeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hurry")) { await CheckHurry(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=kinds")) { await CheckKinds(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=mixed")) { await CheckMixed(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
@@ -235,6 +242,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=flyers")) { await CheckFlyers(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=warriors")) { await CheckWarriors(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=vehicle")) { await CheckVehicle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=alarms")) { await CheckAlarms(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=boons")) { await CheckBoons(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=mines")) { await CheckMines(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=gold")) { await CheckGold(); CheckErrors(); return; }
@@ -638,7 +646,17 @@ public partial class SelfTest(Main main) : Node
         if (!battle.Now.Found[1]) await Point(vent, "not explored");
         // That it floods much later is only told with Shift.
         Hold(Key.Shift, true);
-        await Point(battle.GroundOf(Flats(battle, true)), "floods");
+        // Where the army has walked meanwhile differs a little from run to run, so the way to the nearest beach can lead through what nobody has seen. Then the next one is asked.
+        int beach = Flats(battle, true);
+        for (List<int> asked = [beach]; asked.Count < 6; asked.Add(beach = Flats(battle, true, asked)))
+        {
+            Vector2 on = Window(at(battle.GroundOf(beach)));
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = on, GlobalPosition = on });
+            Input.WarpMouse(on);
+            await Until(() => main.Hud!.Part<PointerAdvice>().Said.Contains("floods"), 60);
+            if (!main.Hud!.Part<PointerAdvice>().Said.Contains("the way there is not explored")) break;
+        }
+        await Point(battle.GroundOf(beach), "floods");
         Hold(Key.Shift, false);
         // Using an ability ends no order by itself: a tank that locks down gives up its way, and only then the list is empty.
         await Tap(Key.Z, ctrl: true);
@@ -1054,7 +1072,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(4);
             Rect2 purse = main.Hud!.Part<ResourcePanel>().Frame, power = main.Hud!.Part<ResourcePanel>().PowerBar, screen = GetViewport().GetVisibleRect();
             Check($"money and the bar of the power stand between the minimap and the build menu, size {size}", main.Hud!.MapFrame.End.Y < purse.Position.Y && purse.End.Y < menu.PageBox(Tab.Structures).Position.Y && purse.Encloses(power) && power.Size.X > 80
-                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && menu.PageBox(Tab.Structures).Position.Y + 184 + 3 * 102 + 8 <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
+                && menu.Pictures.Values.Max(p => p.End.Y) + 8 <= screen.End.Y && main.Hud!.Part<BuildMenu>().Foot <= screen.End.Y, $"{main.Hud!.MapFrame} {purse} {power} {screen}");
         }
         Check("a match with bases starts with a headquarters and money", Mine(Type("harbour-command")).Length == 1 && own.Money > 1000 && menu.Pictures.Count >= 5, $"{own.Money} {menu.Pictures.Count}");
         battle.LookFrom(Flat(battle.GroundOf(battle.Match.World.Map.Home(0, Mover.Land))) + new Vector2(9, 14), 190, 0);
@@ -1875,9 +1893,11 @@ public partial class SelfTest(Main main) : Node
 
     private async Task PressRule(string rule)
     {
-        if (FindButton(main, rule) == null) await Press("Rules");
+        // A kind of match stands in the list of its field.
+        bool There() => FindButton(main, rule) != null || Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(rule));
+        if (!There()) await Press("Rules");
         await Frames(2);
-        Check($"the rules fit the screen, and {rule} is there", FindButton(main, rule) != null && Fits());
+        Check($"the rules fit the screen, and {rule} is there", There() && Fits());
         await Press(rule);
         await Frames(3);
         if (FindButton(main, "Done") != null) await Press("Done");
@@ -1920,7 +1940,12 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
-    private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+    private bool Fits()
+    {
+        Button? off = Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && !GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+        if (off != null) GD.Print($"     the key '{off.Text}' {off.Name} {off.GetGlobalRect()} is not on the screen");
+        return off == null;
+    }
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>
     private async Task CheckControls(Battle battle)
@@ -2167,11 +2192,11 @@ public partial class SelfTest(Main main) : Node
 
     /// <summary>Level seabed in front of the player's base that is dry at Ebb.</summary>
     /// <param name="shown">Only what he knows and what is on the screen, away from the panels.</param>
-    private static int Flats(Battle battle, bool shown = false)
+    private static int Flats(Battle battle, bool shown = false, List<int>? except = null)
     {
         Map map = battle.Match.World.Map;
         int front = map.Front(0);
-        return Enumerable.Range(0, map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
+        return Enumerable.Range(0, map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && (except == null || except.All(e => map.Between(c, e) > 12_000L * 12_000)) && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
             .OrderBy(c => map.Between(c, front)).FirstOrDefault(front);
     }
 

@@ -8,7 +8,7 @@ public enum Act
     // Select
     Army, SameType, NextType, PreviousType,
     // Orders
-    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, AskAllies, Signs, Planning,
+    AttackMove, ReverseMove, ForceMove, Patrol, Escort, Stop, Scatter, Ability, OwnAbility, Retreat, AwaitTide, LayMines, AskAllies, Draw, Signs, Planning,
     // Stances
     Aggressive, Guard, HoldGround, HoldFire, GoHome,
     // Match
@@ -120,7 +120,8 @@ public static class Keys
         [Act.AwaitTide] = new(N("Wait for the sea"), new(Key.V, Shift: true), default, N("Tanks wait for low water, ships for high water")),
         [Act.LayMines] = new(N("Lay mines"), new(Key.M, Alt: true), default, N("Drag a line, or click for a few")),
         [Act.AskAllies] = new(N("Ask allies for help"), Key.Apostrophe, default, N("Then click an enemy or a place. Again: take it back")),
-        [Act.Signs] = new(N("A sign for friends"), Key.Quoteleft, default, N("Hold the key: four signs")),
+        [Act.Draw] = new(N("Draw a plan (hold)"), Key.Quoteleft, default, N("Line: go. Ring: hold. Cross: not here")),
+        [Act.Signs] = new(N("A sign for friends"), new(Key.Quoteleft, Shift: true), default, N("Hold the key: four signs")),
         [Act.Planning] = new(N("Plan orders, start them together"), new(Key.Z, Ctrl: true), default),
         [Act.Aggressive] = new(N("Aggressive"), new(Key.A, Alt: true), default, N("Chase enemies on sight")),
         [Act.Guard] = new(N("Guard"), new(Key.S, Alt: true), default, N("Fight what comes near, then return")),
@@ -180,7 +181,7 @@ public static class Keys
     public static string TypedShort(Act act) => Main(act).Short;
     private static Combo Main(Act act) => _set[act][0].Code == Key.None ? _set[act][1] : _set[act][0];
     public static bool AllStandard => _info.Keys.All(IsStandard);
-    private static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
+    public static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
 
     /// <summary>What a pressed key means. Shift means "later" for orders and changes nothing for the rest, unless the key has a use of its own with Shift.</summary>
     public static Act? Find(Combo pressed)

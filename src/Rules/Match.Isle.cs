@@ -31,7 +31,12 @@ public sealed partial class Match
             throw new ArgumentException("The walking island is one side with bases against the last player, who owns the island", nameof(Setup));
         var isle = new Isle { Player = (byte)Raider, Level = IsleLevel.Of(Setup.Players[Raider].Computer ?? BotLevel.Medium), Defenders = Players.Length - 1 };
         World.Isle = isle;
-        (isle.X, isle.Y) = Berth();
+        if (MissionPlan?.Isle is { } plan)
+        {
+            isle.Level = isle.Level with { Money = isle.Level.Money * plan.Money.At(MissionLevel) / 100, Harm = isle.Level.Harm * plan.Harm.At(MissionLevel) / 100 };
+            (isle.X, isle.Y) = (MissionPlan.Places[plan.At][0] * 1000, MissionPlan.Places[plan.At][1] * 1000);
+        }
+        else (isle.X, isle.Y) = Berth();
         (isle.FaceX, isle.FaceY) = Towards(isle.X, isle.Y, MiddleOfBases());
         for (int n = 0; n < IslePlan.Parts.Length; n++)
         {
@@ -97,6 +102,7 @@ public sealed partial class Match
         if (isle.FellAt != 0)
         {
             if (tick - isle.FellAt == IslePlan.DropsAfter && !isle.Walled) foreach (int i in World.Below(byte.MaxValue, (x, y) => IslePlan.Oval(isle.Local(x, y).Side, isle.Local(x, y).Ahead) < 1010)) World.Harm(i, 10_000_000, isle.Player);
+            if (tick - isle.FellAt == IslePlan.DropsAfter) CrushWalls(isle);
             if (tick - isle.FellAt >= IslePlan.FallsFor && Winner < 0) Winner = Setup.Players[0].Side;
             return;
         }
@@ -124,6 +130,7 @@ public sealed partial class Match
                 if (tick - isle.Since >= IslePlan.KneelsFor) Enter(isle, IsleState.Sits);
                 break;
             case IsleState.Sits:
+                if (isle.Rests) break;
                 bool sea = Phase == TidePhase.Rising && Map.Clock.TicksToNextPhase(tick) < (Tide.FloodAt - Tide.RisingAt - RisesAfter) * Map.Clock.Slower || Phase == TidePhase.Flood;
                 // Who has just opened its heart stands on it: he has a moment for it, and then to get off.
                 if (sea || isle.Act == 3 && tick - Math.Max(isle.Turned, isle.Since) >= HeartBeats) Enter(isle, IsleState.Shakes);
@@ -138,6 +145,7 @@ public sealed partial class Match
         if (isle.State is IsleState.Kneels or IsleState.Shakes || isle.State == IsleState.Stands && Map.Clock.TicksUntil(TidePhase.Ebb, tick) < 16 * Tide.TicksPerSecond) KeepClear(isle);
         SetFeet(isle);
         CarryParts(isle);
+        if (isle.Rests) { isle.Marks.Clear(); return; }
         Shoot(isle);
         StepAside(isle);
         SendCrews(isle);
@@ -187,7 +195,7 @@ public sealed partial class Match
             return;
         }
         int act = isle.Gone >= IslePlan.Opens || isle.Ashore && isle.State is IsleState.Walks or IsleState.Tramples && Map.NeverCloses(Mover.Land, Map.CellAt(isle.X, isle.Y)) ? 3 : isle.Gone >= IslePlan.Breaks ? 2 : 1;
-        if (act <= isle.Act) return;
+        if (act <= isle.Act || Mission != null) return; // the island of a story keeps its village
         (isle.Act, isle.Turned) = (act, World.Tick);
         if (isle.BrokeAt == 0) (isle.BrokeAt, isle.BrokeX, isle.BrokeY, isle.BrokeFaceX, isle.BrokeFaceY, isle.BrokeLift) = (World.Tick, isle.X, isle.Y, isle.FaceX, isle.FaceY, isle.Lift(World.Tick));
         Tell(EventKind.IsleTurns, -1, act, isle.X, isle.Y);
@@ -243,7 +251,8 @@ public sealed partial class Match
         }
         // The tide is too short for the next flats: it goes as far as it gets, and stands there in the water until the next one.
         if (reach < all && !CanKneel(isle.X, isle.Y)) { (isle.GoalX, isle.GoalY) = (isle.X + (int)(dx * reach / all), isle.Y + (int)(dy * reach / all)); return; }
-        isle.Ashore = true;
+        if (Mission != null) (isle.GoalX, isle.GoalY) = (isle.X, isle.Y); // the story needs it on the flats: it only turns round there
+        else isle.Ashore = true;
     }
 
     /// <summary>Flats all around: dry at low water, so that one can get there, and sea at high water, so that it can go on.</summary>
@@ -373,11 +382,15 @@ public sealed partial class Match
         byte side = Setup.Players[isle.Player].Side;
         if (!CanKneel(isle.X, isle.Y)) return;      // it only stands lower, in the water
         foreach (int i in World.Below(side, (x, y) => IslePlan.Oval(isle.Local(x, y).Side, isle.Local(x, y).Ahead) < 1010)) World.Harm(i, 10_000_000, isle.Player);
+        CrushWalls(isle);
         FindWalls(isle);
         Map.Wall(isle.Walls, true);
         Map.OnIsle = new(isle.X, isle.Y, isle.FaceX, isle.FaceY);
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.OfIsle(i) && Map.IsBlocked(World.CellOf(i))) World.MakeRoom(i);
     }
+
+    // Walls are no units: without this a line across the flats stood on inside its rock, and stopped whoever went up on it.
+    private void CrushWalls(Isle isle) => World.LoseWalls((x, y) => IslePlan.HeightAt(isle.Local(x, y).Side, isle.Local(x, y).Ahead) >= 0);
 
     private void FindWalls(Isle isle)
     {
@@ -397,6 +410,7 @@ public sealed partial class Match
         if (!isle.Walled) return;
         foreach (int i in World.Below(Setup.Players[isle.Player].Side, (x, y) => IslePlan.HeightAt(isle.Local(x, y).Side, isle.Local(x, y).Ahead) > 3000))
             if (World.Kind[i] != Mover.Foot) World.Harm(i, 10_000_000, isle.Player); else World.Harm(i, TypeAt(i).Health * 40L, isle.Player);
+        CrushWalls(isle);                           // and what somebody has built on it goes with it
         Map.Wall(isle.Walls, false);
         Map.OnIsle = null;
         isle.Walls.Clear();
@@ -581,6 +595,8 @@ public sealed partial class Match
             IsleRaider crew = IsleCrews[n];
             int i = World.SlotOf(crew.Id);
             if (i < 0) { IsleCrews.RemoveAt(n); continue; }
+            // Somebody else leads him now, for a while or for good: nobody takes him away from there.
+            if (World.Player[i] != Raider) { IsleCrews[n] = crew with { AtX = World.X[i], AtY = World.Y[i], Since = World.Tick }; continue; }
             if (World.IsFighting(i) || Square(World.X[i] - crew.AtX) + Square(World.Y[i] - crew.AtY) > 15_000L * 15_000) crew = crew with { AtX = World.X[i], AtY = World.Y[i], Since = World.Tick };
             int still = World.Tick - crew.Since;
             if (still > 2 * IsleRest) { World.Remove(i, World.IsSeenByEnemy(i) ? EventKind.Destroyed : EventKind.Withdrew); IsleCrews.RemoveAt(n); continue; }
@@ -611,9 +627,23 @@ public sealed partial class Match
     private void EndOfIsle()
     {
         if (Winner >= 0 || World.Isle is { FellAt: > 0 }) return;
-        for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { HandOver(); return; }
+        for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { TellWhoFell(World.Isle!); HandOver(); return; }
         for (int p = 0; p < Raider; p++) Players[p].Out = true;
         Winner = Setup.Players[Raider].Side;
+    }
+
+    /// <summary>As in survival: a person whose last base is gone gets back what he had paid for, and all hear of it. When a friend has given him a new one they hear that too.</summary>
+    private void TellWhoFell(Isle isle)
+    {
+        if (isle.Defenders < 2) return;
+        for (int p = 0; p < Raider; p++)
+        {
+            if (Setup.Players[p].Computer != null || Players[p].Out || HasCore(p) == ((isle.Down >> p & 1) == 0)) continue;
+            isle.Down ^= 1 << p;
+            bool fell = (isle.Down >> p & 1) != 0;
+            if (fell) while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
+            Tell(fell ? EventKind.PlayerDown : EventKind.PlayerUp, p, -1);
+        }
     }
 
     private void AddIsle(ref Hash hash)

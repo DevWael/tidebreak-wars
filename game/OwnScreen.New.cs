@@ -28,7 +28,7 @@ internal sealed partial class OwnScreen
         SavesScreen.Dress(_number, 23);
         _number.TextSubmitted += _ => TakeNumber();
         line.AddChild(_number);
-        Menu.Key(line, "", () => _number.Text = Random.Shared.Next(1, Coast.MostNumber + 1).ToString(CultureInfo.InvariantCulture), 62, 56, size: 26, icon: "chance");
+        Menu.Key(line, "", () => _number.Text = Random.Shared.Next(1, Coast.MostNumber + 1).ToString(CultureInfo.InvariantCulture), 62, 56, size: 26, icon: "again");
         Menu.Key(line, T("Take it"), TakeNumber, 220, 56, size: 22, icon: "check").Name = "TakeNumber"; // no text
         Menu.Tag(body, T("Maps"));
         var maps = new GridContainer { Columns = 4 };

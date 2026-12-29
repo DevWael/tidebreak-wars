@@ -104,7 +104,14 @@ public partial class Battle
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => type.IsBuilding ? 48 : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
         bool keeps = Sails(type) && !type.IsSnare && !_sounds.Voices.Rehearses;
-        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken) return false;
+        if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken)
+        {
+            if (!keeps) return false;
+            // The first of its kind, and nobody has cut its model yet: it burns as a whole, and its wreck lies there as soon as there is one.
+            Remember(unit, type, spot, scene.Seed);
+            _toLay?.Add(_sunken[^1]);
+            return false;
+        }
         if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }
         return true;
@@ -379,5 +386,6 @@ public partial class Battle
         _step.Wait();
         if (Match.World.TypeOf(unit).IsGiant) { typeof(World).GetMethod("Fell", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, -1, -1]); return; } // no text
         typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]); // no text
+        _wentDown.Note(Match);
     }
 }

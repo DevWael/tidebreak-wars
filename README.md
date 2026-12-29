@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.21. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.22. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -54,12 +54,14 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
 | [Missions with a friend](docs/missions-together.md) | Which missions two can play, who does what, how such a file is written |
 | [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
+| [Station Twelve](docs/station-twelve.md) | The fourth campaign, on an Egyptian shore: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
 | [Survival](docs/survival.md) | The waves: what comes and when, what ends them, the levels, and what was measured |
 | [The walking island](docs/walking-island.md) | An island that stands up and walks to your shore: its acts, its parts, how it is made, and what was measured |
 | [Powers of the commander](docs/powers.md) | Points from battle, two choices in a match, what each power does, how it is measured |
+| [A plan together](docs/war-plan.md) | Arrows, rings and crosses that friends draw on the ground, and what allied computers do about them |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |

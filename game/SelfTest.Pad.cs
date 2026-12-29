@@ -364,6 +364,8 @@ public partial class SelfTest
         // A big weapon and the powers of the commander, on the last page of the wheel.
         await CheckPadPowers();
 
+        await CheckPadPlan();
+
         // And the end: an attack on the small map wins the match.
         battle = main.StartMatch(MatchSetup.Bases(Seed, null, BotLevel.Easy).With("france", "germany"), open: true);
         HideWorld(battle);
@@ -566,7 +568,7 @@ public partial class SelfTest
         // The hour of the day, in the rules.
         MatchChoice.SetDay(DayChoice.Day);
         main.Preview("rules");
-        await Seconds(0.2);
+        await Seconds(0.6);
         bool row = await PadToButton(b => b.Name == "RuleDayMore");
         for (int n = 0; n < 2; n++) await PadTap(JoyButton.A, 6);
         Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{row} {MatchChoice.Day}");
@@ -742,9 +744,12 @@ public partial class SelfTest
         await PadShoot("pad-list");
         await PadTap(JoyButton.B, 6);
         int less = PadMenus.Depth(GetViewport());
-        Check("B closes the list and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
+        Check("B closes the panel and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
+        bool band = await PadToButton(b => b.Name == "Country2");
+        await PadTap(JoyButton.A, 6);
+        Check("A on a player opens his panel", band && PadMenus.Depth(GetViewport()) == depth && Find<SidesScreen.Band>(main).Any(b => b.Open && b.Name == "Country2"));
         main.Preview("opponent");
-        await Seconds(0.2);
+        await Seconds(0.6);
         Button china = Find<SetupScreen>(main).Single().KeyOf("china");
         bool there = await PadToButton(b => b == china);
         await PadTap(JoyButton.A, 6);

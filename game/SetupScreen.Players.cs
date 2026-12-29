@@ -3,102 +3,69 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// Who plays: how well the computers play, the usual matches with one press, and a row for each computer. docs/teams.md, "The choice before the match".
+// Who plays: how well the computers play, the usual matches with one press, and a band for each computer. docs/teams.md, "The choice before the match".
 public sealed partial class SetupScreen
 {
-    private string _note = ""; // what the player should know about his last press
-
-    private void FillPlayers()
+    private protected override void FillSides()
     {
-        if (_window != null) return; // what is behind a window is filled when it closes
-        CloseList(); // its field has the focus again
-        string focused = _row != "" ? _row : Focused;
-        _row = "";
-        foreach (Node old in _players.GetChildren()) { _players.RemoveChild(old); old.QueueFree(); }
         Sides.Choose(MatchChoice.Setup(1)); // the signs are those of the match
         if (MatchChoice.Survival) FillWaves(); else if (MatchChoice.Isle) FillIsle(); else FillComputers();
-        Reach(this);
-        // Who sent a computer away, or filled the last place, goes on at the key for one more, or at the last row.
-        if (focused != "" && FindChild(focused, true, false) == null) focused = FindChild("Add", true, false)?.Name ?? $"Country{Array.FindLastIndex(MatchChoice.Seats, s => s.Level != null) + 1}"; // no text
-        FocusOn(focused);
     }
 
     private void Change(Func<string> change)
     {
         _note = change();
         // The button that was pressed goes away, so not before its signal is over.
-        Callable.From(() => { Refresh(); FillPlayers(); }).CallDeferred();
+        Callable.From(() => { Refresh(); Fill(); }).CallDeferred();
     }
 
     private void FillComputers()
     {
         Seat[] seats = MatchChoice.Seats;
         Seat[] open = [.. seats.Where(s => s.Level != null)];
-        Menu.Heading(_players, _short ? T("THE COMPUTER") : T("Who plays"), Kit.Title);
 
-        // A new player has keys, everybody else two fields.
+        // A new player has keys, everybody else two fields above the coast.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
         BotLevel? level = plays.Length == 1 ? plays[0] : null;
-        if (_short)
-        {
-            Button[] levels = Menu.Choice(_players, [.. MatchChoice.LevelNames.Select(n => T(n))], level is { } now ? (int)now : -1, n => TakeLevel((BotLevel)n), high: Kit.Tall, size: Kit.Text);
-            for (int n = 0; n < levels.Length; n++) levels[n].Name = $"All{(BotLevel)n}"; // no text
-        }
-
-        // ---- The usual matches ----
         (string Name, int[] Teams)[] forms = [.. Forms()];
         Seat[] first = [.. seats.TakeWhile(s => s.Level != null)];
         int form = first.Length != open.Length ? -1 : Array.FindIndex(forms, f => first.Select(s => s.Team).SequenceEqual(f.Teams));
-        if (_short)
+        if (!_short)
         {
-            _players.AddChild(new Control { CustomMinimumSize = new Vector2(0, 14) });
-            var usual = new GridContainer { Columns = 3 };
-            foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) usual.AddThemeConstantOverride(gap, 8);
-            _players.AddChild(usual);
-            for (int n = 0; n < forms.Length; n++)
-            {
-                (string name, int[] teams) = forms[n];
-                Button key = Menu.Key(usual, name, () => TakeForm(teams), 0, Kit.High, size: Kit.Small, option: true);
-                (key.Name, key.SizeFlagsHorizontal) = (IdOf(teams), SizeFlags.ExpandFill);
-                key.SetPressedNoSignal(n == form);
-            }
-        }
-        else
-        {
-            HBoxContainer both = Menu.Row(_players, 8);
-            Button teams = WordField(both, "TeamForm", 0, true, form < 0 ? MatchChoice.Line : forms[form].Name, under => OpenList(under, T("Who plays"), 1, // no text
-                [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, "", true, n == form, (Action<CanvasItem, Rect2>?)null, (Action)(() => TakeForm(f.Teams))))]));
-            teams.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Button teams = SetField("TeamForm", "", form < 0 ? MatchChoice.Line : forms[form].Name, [.. forms.Select(f => f.Name), MatchChoice.Line], under => OpenList(under, T("Who plays"), 1, // no text
+                [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, "", true, n == form, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); TakeForm(f.Teams); })))]));
             teams.SetMeta(Lists, forms.Select(f => f.Name).ToArray());
-            WordField(both, "LevelOfAll", _tight ? 180 : 200, true, level is { } same ? T(MatchChoice.NameOf(same)) : T("Mixed", "levels"), under => OpenList(under, T("Level"), 1, // no text
-                [.. Enum.GetValues<BotLevel>().Select(l => ($"All{l}", T(MatchChoice.NameOf(l)), "", true, l == level, (Action<CanvasItem, Rect2>?)null, (Action)(() => TakeLevel(l))))])) // no text
-                .SetMeta(Lists, MatchChoice.LevelNames.Select(n => T(n)).ToArray());
+            LevelField(level, TakeLevel);
         }
 
-        // ---- A row for each who plays, the player first, below the names of the sides ----
-        (Nation?, Color?)[] enemies = [.. open.Where(s => s.Team != 0).Select(s => (Nation.Find(s.Country), s.Colour is { } c ? Sides.Shade(c) : (Color?)null))];
-        if (_short) _players.AddChild(new Rivals(enemies, true) { SizeFlagsVertical = SizeFlags.ExpandFill });
-        else
+        // ---- A band for each who plays, the player first, below the names of the sides ----
+        int[] used = [0, .. open.Select(s => s.Team)];
+        bool begins = true, nobody = open.Length > 1 && open.All(s => Nation.Find(s.Country) == null); // then the word stands once
+        foreach (Group group in GroupsOf(used, 0))
         {
-            VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 8);
-            int[] used = [0, .. open.Select(s => s.Team)];
-            float high = RowHigh(used.Length);
-            foreach (Group group in GroupsOf(used, 0))
-            {
-                SideHead(rows, group.Name, group.Own);
-                if (group.Own) AddPlayer(rows, high);
-                for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null && group.Teams.Contains(seats[n].Team)) AddComputer(rows, n, seats[n], high, used);
-            }
-            AddMore(_players);
-            Share(rows, new Rivals(enemies));
+            Heading(group.Own, group.Name, group.Own || begins, nobody && !group.Own && begins ? T("Surprise") : "");
+            if (group.Own) AddPlayer();
+            else begins = false;
+            for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null && group.Teams.Contains(seats[n].Team)) AddComputer(n, seats[n], nobody);
+        }
+        if (!_short)
+        {
+            if (Array.FindIndex(seats, s => s.Level == null) is >= 0 and var free) AddMore(("AddComputer", T("One more computer"), () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level })))); // no text
+            return;
         }
 
-        int[] door = MatchChoice.AtTheDoor();
-        string says = _note != "" ? _note
-            : door.Length == 1 ? T($"{MatchChoice.NameOf(door[0])} starts very near to you")
-            : door.Length > 1 ? T($"{door.Select(n => MatchChoice.NameOf(n)).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you")
-            : _short && form < 0 ? MatchChoice.Line : "";
-        if (says != "") Menu.Words(_players, says, Kit.Small, _note != "" || door.Length > 0 ? Kit.Warning : Kit.Quiet, Look.Strong, wrap: 300);
+        VBoxContainer keys = Column(false, 12);
+        LevelKeys(keys, "All", level, l => TakeLevel(l)); // no text
+        var usual = new GridContainer { Columns = 2 };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) usual.AddThemeConstantOverride(gap, 8); // no text
+        keys.AddChild(usual);
+        for (int n = 0; n < forms.Length; n++)
+        {
+            (string name, int[] teams) = forms[n];
+            Button key = Menu.Key(usual, name, () => TakeForm(teams), (Room - 56) / 2, Kit.Low, size: Kit.Text, option: true);
+            (key.Name, key.SizeFlagsHorizontal) = (IdOf(teams), SizeFlags.ExpandFill);
+            key.SetPressedNoSignal(n == form);
+        }
     }
 
     private void TakeLevel(BotLevel level) => Change(() => { MatchChoice.SetLevel(level); return ""; });
@@ -121,58 +88,56 @@ public sealed partial class SetupScreen
         yield return (T("Four teams of 2"), [.. Enumerable.Range(1, others).Select(n => n * 4 / (others + 1))]);
     }
 
-    /// <summary>The key for one more computer.</summary>
-    private void AddMore(Container into)
+    /// <summary>The player himself: his country, his colour and place.</summary>
+    private void AddPlayer()
     {
-        Seat[] seats = MatchChoice.Seats;
-        if (Array.FindIndex(seats, s => s.Level == null) is not (>= 0 and var free)) return;
-        MoreKey(into, "Add", T("One more computer"), () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level }))); // no text
+        Nation own = Nation.Find(MatchChoice.Country)!;
+        AddBand(true, new Band { Name = "OwnCountry", Nation = own, Called = Shown(own.Name), Says = [(T("You"), Kit.Chosen)], Mine = true, HasDisc = !_short, Colour = MatchChoice.Colour, Start = MatchChoice.Start }); // no text
     }
 
-    /// <summary>The player himself: his country, his colour and place. Who has no level and cannot go has the room for it all the same, so that all discs stand below each other.</summary>
-    private void AddPlayer(Container rows, float high)
+    private void AddComputer(int at, Seat seat, bool nobody)
     {
-        RowPlate row = Plate(rows, high, Kit.Ally);
-        var key = new FaceKey(Nation.Find(MatchChoice.Country), T("You")) { Name = "Self", Mine = true, CustomMinimumSize = new Vector2(120, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
-        key.Pressed += () => { Main.Click(); _row = key.Name; PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); }); };
-        row.AddChild(key);
-        Blank(row, Level);
-        Wishes(row, 0);
-        Blank(row, Team + Cross);
-    }
-
-    private const float Level = 114;
-
-    private void AddComputer(Container rows, int at, Seat seat, float high, int[] used)
-    {
-        bool many = MatchChoice.Many;
-        RowPlate row = Plate(rows, high, seat.Team == 0 ? Kit.Ally : Kit.Enemy);
-        var key = new FaceKey(Nation.Find(seat.Country), null) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
-        key.Pressed += () =>
+        Nation? nation = Nation.Find(seat.Country);
+        AddBand(seat.Team == 0, new Band
         {
-            Main.Click();
-            _row = key.Name;
-            if (!many) PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); });
-            else PickCountry(MatchChoice.NameOf(at + 1), true, seat.Country, id => { MatchChoice.SetSeat(at, MatchChoice.Seats[at] with { Country = id }); Close(); });
-        };
-        row.AddChild(key);
-        WordField(row, $"Level{at + 1}", Level, true, T(MatchChoice.NameOf((BotLevel)seat.Level!)), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
-            [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>?)null, (Action)(() => { if (many) Change(() => MatchChoice.SetSeat(at, seat with { Level = l })); else TakeLevel(l); })))])); // no text
-        Wishes(row, at + 1);
-        if (!many) { Blank(row, Team + Cross); return; } // somebody has to play against him
-        SideField(row, $"TeamOf{at + 1}", $"Team{at + 1}", true, MatchChoice.NameOf(at + 1), seat.Team, 0, used, MatchChoice.Teams, _ => "", t => Change(() => MatchChoice.SetSeat(at, seat with { Team = t }))); // no text
-        AwayKey(row, $"Level{at + 1}Closed", () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null }))); // no text
+            Name = $"Country{at + 1}", Nation = nation, Called = nation != null ? Shown(nation.Name) : nobody && seat.Team != 0 ? "" : T("Surprise"), Which = at, Disabled = _short, // no text
+            HasDisc = !_short, Colour = seat.Colour, Start = MatchChoice.StartOf(at + 1), Says = _short ? [] : [(T(MatchChoice.NameOf((BotLevel)seat.Level!)), Kit.Rest)],
+        });
     }
 
-    /// <summary>The field for the colour and the start place of a computer, or of the player: then the colour is not left to chance.</summary>
-    private void Wishes(HBoxContainer row, int player)
+    // ---- The panel of one of them ----
+
+    private protected override About? AboutOf(string band)
     {
-        bool mine = player == 0, plain = mine && Settings.Has(Habit.PlainSides); // while every side has its fixed colour nobody can choose his own
-        DiscField(row, $"Colour{player}", Spot, true, mine ? T("You") : MatchChoice.NameOf(player), mine ? MatchChoice.Colour : MatchChoice.ColourOf(player), MatchChoice.StartOf(player), MatchChoice.CanPlace ? MatchChoice.Plan.Starts.Length : 0, !mine, // no text
-            c => MatchChoice.HolderOfColour(c) is >= 0 and var h && h != player ? (MatchChoice.NameOf(h), false) : ("", !plain),
-            p => MatchChoice.HolderOfStart(p) is >= 0 and var h && h != player ? (MatchChoice.NameOf(h), true, MatchChoice.ColourOf(h)) : ("", true, null), Colour, Start, mine);
+        if (band == "OwnCountry") return new() // no text
+        {
+            Country = (MatchChoice.Country, false, id => Change(() => { MatchChoice.SetCountry(id); return ""; })), Facts = true,
+            Colour = _short ? null : ColourOf(0), Place = _short || !CanPlace ? null : PlaceOf(0),
+        };
+        if (MatchChoice.Survival) return new() { Country = (MatchChoice.Enemy, true, id => Change(() => { MatchChoice.SetEnemy(id); return ""; })) };
+        if (!band.StartsWith("Country") || !int.TryParse(band[7..], out int player) || player > MatchChoice.Seats.Length || MatchChoice.Seats[player - 1] is not { Level: { } level } seat) return null; // no text
+        int at = player - 1;
+        // The only one: he can stand in any row, and with another country he moves to the first.
+        if (!MatchChoice.Many) return new()
+        {
+            Country = (MatchChoice.Enemy, true, id => Change(() => { MatchChoice.SetEnemy(id); _about = "Country1"; return ""; })), Levels = LevelsOf(level, TakeLevel), Colour = ColourOf(player), Place = CanPlace ? PlaceOf(player) : null, // no text
+        };
+        int[] used = [0, .. MatchChoice.Seats.Where(s => s.Level != null).Select(s => s.Team)];
+        return new()
+        {
+            Country = (seat.Country, true, id => Put(s => s with { Country = id })), Levels = LevelsOf(level, l => Put(s => s with { Level = l })), Colour = ColourOf(player), Place = CanPlace ? PlaceOf(player) : null,
+            Sides = SidesOf(seat.Team, 0, used, MatchChoice.Teams, t => Put(s => s with { Team = t })), Away = (T("Send away"), () => Put(s => s with { Level = null })),
+        };
 
-        void Colour(int? to) => Change(() => { MatchChoice.SetColour(player, to); return ""; });
-        void Start(int? to) => Change(() => MatchChoice.SetStart(player, to));
+        void Put(Func<Seat, Seat> change) => Change(() => MatchChoice.SetSeat(at, change(MatchChoice.Seats[at])));
     }
+
+    private (int?, bool, Func<int, (string, bool)>, Action<int?>) ColourOf(int player)
+    {
+        bool plain = player == 0 && Settings.Has(Habit.PlainSides); // while every side has its fixed colour nobody can choose his own
+        return (MatchChoice.ColourOf(player), player > 0, c => MatchChoice.HolderOfColour(c) is >= 0 and var h && h != player ? (MatchChoice.NameOf(h), false) : ("", !plain), to => Change(() => { MatchChoice.SetColour(player, to); return ""; }));
+    }
+
+    private (int?, Func<int, (string, bool, int?)>, Action<int?>) PlaceOf(int player) =>
+        (MatchChoice.StartOf(player), p => MatchChoice.HolderOfStart(p) is >= 0 and var h && h != player ? (MatchChoice.NameOf(h), true, MatchChoice.ColourOf(h)) : ("", true, null), to => Change(() => MatchChoice.SetStart(player, to)));
 }
