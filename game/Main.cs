@@ -184,7 +184,7 @@ public partial class Main : Node
         LookRace();
         if (_battle == null && !_loading)
         {
-            Ahead.Ready = !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this);
+            Ahead.Go(this);
             if (Ahead.Ready && !SelfTest.Started) Rehearsal.Begin();
         }
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
