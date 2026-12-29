@@ -108,13 +108,14 @@ public sealed partial class Builder
             return false;
         }
         if (tick < _nextFeint || Strength(ready) < 8 || Feared() < 4) return false;
-        int wait = (18 + _dice.Next(16)) * Second;
-        if (!Map.Clock.Still && TimeToCross() is > 0 and var left && left < wait + 70 * Second) return false; // the army would come too late for the flats
         int other = OtherPlace([target]);
         if (other < 0) return false;
         int most = Math.Min(5, Strength(ready) / 3) * OneStrong, sent = 0;
-        int[] quick = [.. ready.Where(i => _world.TypeOf(i).Armour != Armour.Heavy).OrderByDescending(_world.SpeedOf).ThenBy(i => i).TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
+        int[] quick = [.. ready.Where(i => _world.TypeOf(i) is { Armour: not Armour.Heavy, Speed: >= Quick }).OrderByDescending(_world.SpeedOf).ThenBy(i => i).TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         if (quick.Length < 2 || _many && !CanCross(Base, other, quick)) return false;
+        // The army sets off when the few are about to be seen.
+        int wait = Math.Clamp(TimeFor(_world.CellOf(quick[0]), other, quick) * (60 + _dice.Next(41)) / 100, 12 * Second, 50 * Second);
+        if (!Map.Clock.Still && TimeToCross() is > 0 and var left && left < wait + 70 * Second) return false; // it would come too late for the flats
         _nextFeint = tick + (3 * 60 + _dice.Next(120)) * Second;
         if (_dice.Next(4) == 0) return false;
         (_feintAt, _feintFrom, _feintFor, _feintRuns) = (other, tick, wait, _dice.Next(2) == 0);
