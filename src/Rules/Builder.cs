@@ -74,6 +74,7 @@ public sealed partial class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
+        _thoughts = Of(match, player, level);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
@@ -178,7 +179,7 @@ public sealed partial class Builder
         SendRunners();
         SeekPlaces();
         UseHouses();
-        if (_many) DefendAll(); else Defend();
+        if (!Has(Thought.Guards) || !Guard()) { if (_many) DefendAll(); else Defend(); }
         MindGiants();
         HelpAllies();
         SeekHarbour();
@@ -195,6 +196,8 @@ public sealed partial class Builder
         if (!_match.IsSiege) Sail();
         Land();
         FightIsle();
+        BreakOff();
+        Shelter();
         if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
         else if (_many) Campaign(); else Attack();
     }
@@ -327,6 +330,7 @@ public sealed partial class Builder
         if (_world.Tick < _restUntil) return;
         int maker = _match.MakerFor(_player, _plant);
         if (maker < 0) return;
+        if (NeedsPower) { Order(_plant); return; }
         bool busy = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Structures), guarding = Me.Queue.Any(j => _world.Types[j.Type].Tab == Tab.Defences);
         // Something against aircraft as soon as it has seen some that bite.
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air } and ({ Damage: > 0 } or { Seats: > 0 })).Sum(i => _world.TypeOf(i).Cost);
@@ -446,6 +450,7 @@ public sealed partial class Builder
             if (_world.Kind[i] == Mover.Air && _world.TypeOf(i) is { OneWay: false, Role: not (Role.Fighter or Role.Scout) }) _aloft += worth;
             seen += worth;
         }
+        FindGaps(); // before it adds what it has not seen
         foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
@@ -535,6 +540,7 @@ public sealed partial class Builder
         {
             int weight = _expects[enemy.Index];
             if (weight == 0) continue;
+            weight = (int)(weight * (long)_gap[RealmOf(enemy)] / 100);
             long gain = Rate(unit, enemy), loss = Spared(unit, enemy, _world.Types.GunFor(enemy.Index, unit.Index), Rate(enemy, unit));
             Mirrored(unit, enemy, ref gain, ref loss);
             if (gain > 0) gain = WithEffects(unit, enemy, _world.Types.GunFor(unit.Index, enemy.Index)!, gain, unit.Cost, 0);
@@ -953,7 +959,8 @@ public sealed partial class Builder
                 if (late.Length > 0) Give(OrderKind.AttackMove, _world.CellOf(fighting.MinBy(f => _world.DistanceBetween(late[0], f))), late, cautious: true);
                 continue;
             }
-            int goal = Target(_world.CellOf(part.First()), part.Key.Ships, Strength(part) >= StrongNow / 2);
+            _goes = Strength(part);
+            int goal = Target(_world.CellOf(part.First()), part.Key.Ships, _goes >= StrongNow / 2);
             if (goal >= 0) Give(OrderKind.AttackMove, goal, part, cautious: true); else foreach (int i in part) _role[i] = Post.Army;
         }
         int[] hurt = [.. _mine.Where(i => _role[i] == Post.Army && !_world.TypeOf(i).Jet && _world.Order[i] == OrderKind.None && _world.Health[i] < _world.TypeOf(i).Health * 60 && !_match.IsAtFactory(i) && tick - _sentAt[i] > 15 * Second)];
@@ -990,8 +997,10 @@ public sealed partial class Builder
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
+        _goes = size;
         int target = Target(Base, sea, size >= StrongNow);
         if (target < 0 || !sea && (!IsFit(ready) || !HasLooked(target))) return;
+        if (land && Feigns(ready, target)) return;
         if (size > MostSent)
         {
             int sent = 0;
@@ -1019,6 +1028,7 @@ public sealed partial class Builder
     {
         if (!ships && DockToBreak(from) is >= 0 and var dock) return dock;
         if (!ships && HeartOfHabit(from) is >= 0 and var heart) return heart;
+        if (!ships && Has(Thought.Hurts) && Sorest(from, _goes) is >= 0 and var sore) return sore;
         int best = -1;
         long nearest = long.MaxValue;
         if (strong && !ships)
