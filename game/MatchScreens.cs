@@ -44,7 +44,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
         Entry(battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
-        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
+        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 12 : 16, 620, sides: 34, above: 28);
+        right.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkBegin; // only as high as what it says
         HBoxContainer title = Menu.Row(right, 16);
         Menu.Heading(title, battle.Mission?.Title ?? battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(title, battle.Mission != null ? T("Mission") : MatchChoice.KindOf(battle.Match.Setup), 20, Menu.Gold);
@@ -90,8 +91,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
             HBoxContainer line = Menu.Row(right, 12);
             Menu.Sign(line, icon, 22, Menu.Sea);
             Label label = Menu.Tag(line, name);
-            label.CustomMinimumSize = new Vector2(92, 0);
-            Menu.Words(line, text, 20).CustomMinimumSize = new Vector2(24, 0); // as wide as two digits, also for a 0
+            label.CustomMinimumSize = new Vector2(110, 0);
+            if (text != "") Menu.Words(line, text, 22);
             return line;
         }
     }
