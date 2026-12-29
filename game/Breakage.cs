@@ -340,12 +340,15 @@ public sealed partial class Breakage : Node3D
     /// <summary>How much weed and silt lies on a wreck, 0 to 1: after some minutes it looks as if it had always been there.</summary>
     private static float Overgrown(float lay) => Mathf.Clamp((lay - 12) / 170, 0, 1);
 
-    /// <summary>Where the sea falls dry the sand takes most of a wreck, so that it stands in nobody's way and hides nobody.</summary>
+    /// <summary>Where the sea falls dry the sand takes the lower half of the hull. The rest is seen from far, and nobody takes it for a ship that swims.</summary>
     private float Settles(Broken broken)
     {
         float ground = _land.HeightAt(broken.Where.Origin.X, broken.Where.Origin.Z), over = broken.Way!.Top - ground;
-        return ground < -1.35f || over < 1.5f ? 0 : (over - 1.5f) * Mathf.SmoothStep(20, 80, LiesFor(broken));
+        return ground < -1.35f || over < 1.5f ? 0 : Math.Min(over - 1.5f, 2.1f) * Mathf.SmoothStep(20, 80, LiesFor(broken));
     }
+
+    /// <summary>For pictures after a jump in time: what has sunk lies still.</summary>
+    internal void LetSink() { foreach (Broken one in _all) if (one is { Keeps: true, Way: { } way }) (one.Born, one.Landed) = (_clock - 99, way.Landings.Count); }
 
     /// <summary>For tests and pictures: waits for everything that is worked out beside the game.</summary>
     public void Settle()
