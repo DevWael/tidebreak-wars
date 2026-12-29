@@ -63,11 +63,12 @@ public static partial class Menu
     {
         button.FocusMode = Control.FocusModeEnum.None;
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
-        StyleBox chosen = Steel("#2b7fae", "#174a6b", "#8fdcf5", side, true);
+        // What ends something stays red, only darker: blue would say that it is chosen and safe.
+        StyleBox pressed = kind switch { Kind.Main => Steel("#e2931f", "#c97c12", "#fff0c4", side), Kind.Danger => Steel("#401815", "#1c0909", "#c4604f", side), _ => Steel("#2b7fae", "#174a6b", "#8fdcf5", side, true) };
         button.AddThemeStyleboxOverride("normal", kind switch { Kind.Main => Steel("#ffcf73", "#e2931f", "#fff0c4", side), Kind.Danger => Steel("#5a2520", "#2b100f", "#c4604f", side), _ => Steel("#27414f", "#12222c", "#587382", side) });
         button.AddThemeStyleboxOverride("hover", kind switch { Kind.Main => Steel("#ffe7b3", "#fbbd57", "#fff0c4", side), Kind.Danger => Steel("#93392e", "#571d18", "#c4604f", side), _ => Steel("#44697d", "#264555", "#587382", side) });
-        button.AddThemeStyleboxOverride("pressed", kind == Kind.Main ? Steel("#e2931f", "#c97c12", "#fff0c4", side) : chosen);
-        button.AddThemeStyleboxOverride("hover_pressed", kind == Kind.Main ? Steel("#e2931f", "#c97c12", "#fff0c4", side) : chosen);
+        button.AddThemeStyleboxOverride("pressed", pressed);
+        button.AddThemeStyleboxOverride("hover_pressed", pressed);
         button.AddThemeStyleboxOverride("disabled", Steel("#15242d", "#0c171e", "#2a3b46", side));
         Color ink = kind == Kind.Main ? new Color("1d1200") : Ink;
         foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]) button.AddThemeColorOverride(state, ink);

@@ -123,7 +123,11 @@ public sealed partial class SlabFoot : Control
         Slab.Bare(key);
         key.AddThemeStyleboxOverride("disabled", new StyleBoxFlat { DrawCenter = false, ContentMarginLeft = 16, ContentMarginRight = 16 }); // no text
         foreach (string part in (ReadOnlySpan<string>)["font_disabled_color", "icon_disabled_color"]) key.AddThemeColorOverride(part, Kit.Quiet); // no text
-        if (ends) foreach (string part in (ReadOnlySpan<string>)["font_color", "icon_normal_color"]) key.AddThemeColorOverride(part, Kit.Warning); // no text
+        if (ends)
+        {
+            foreach (string part in (ReadOnlySpan<string>)["font_color", "icon_normal_color", "font_pressed_color", "icon_pressed_color", "font_hover_pressed_color", "icon_hover_pressed_color"]) key.AddThemeColorOverride(part, Kit.Warning); // no text
+            foreach (string part in (ReadOnlySpan<string>)["pressed", "hover_pressed"]) if (key.GetThemeStylebox(part) is StyleBoxFlat plate) (plate.BgColor, plate.BorderColor) = (new Color(Kit.Enemy.Darkened(0.75f), 0.75f), Kit.Enemy); // no text
+        }
         (key.ToggleMode, key.ButtonPressed) = (lit, lit);
         _small.Add(key);
         Callable.From(Fit).CallDeferred();
