@@ -117,7 +117,9 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         if (side.LengthSquared() < 0.01f) return;
         side = side.Normalized();
         Vector2 half = seen.Size / 2, edge = seen.GetCenter() + side * Math.Min(half.X / Math.Max(0.001f, Math.Abs(side.X)), half.Y / Math.Max(0.001f, Math.Abs(side.Y)));
-        if (!Hud.IsUnderPanel(new Rect2(edge - new Vector2(20, 20), new Vector2(40, 40)))) Arrow(this, edge, side, 15);
+        // What lies straight behind the clock of the sea must not be without an arrow: it comes in as far as it has to.
+        for (int step = 0; step < 12; step++, edge -= side * 24)
+            if (!Hud.IsUnderPanel(new Rect2(edge - new Vector2(20, 20), new Vector2(40, 40)))) { Arrow(this, edge, side, 15); return; }
     }
 
     private static void Arrow(CanvasItem on, Vector2 tip, Vector2 way, float size)
