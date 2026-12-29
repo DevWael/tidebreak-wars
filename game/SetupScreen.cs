@@ -92,6 +92,8 @@ public sealed partial class SetupScreen : ChoiceScreen
         country.Pressed += () => { Main.Click(); PickOwn(); };
         panel.AddChild(country);
         country.AddChild(_picture = new OwnPicture { Key = country });
+        country.GuiInput += input => { if (input is InputEventMouse mouse) _picture.Mouse = mouse.Position; };
+        country.MouseExited += () => _picture.Mouse = null;
         _picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _facts = Menu.Column(panel, _tight ? 3 : 7);
         if (!_short) _facts.CustomMinimumSize = new Vector2(0, _tight ? 96 : 112); // so that nothing jumps from country to country
@@ -520,13 +522,15 @@ public sealed partial class SetupScreen : ChoiceScreen
             return new Rect2(8 + step * n + (step - wide) / 2, Size.Y - Row / 2 - wide / 3, wide, wide / 1.5f);
         }
 
+        /// <summary>Where the mouse is on the picture, or nothing: a controller presses the picture itself.</summary>
+        public Vector2? Mouse { get; set; }
+
         /// <summary>The small flag that the mouse is on.</summary>
         public Nation? UnderMouse
         {
             get
             {
-                if (Key?.IsHovered() != true) return null;
-                Vector2 at = GetLocalMousePosition();
+                if (Mouse is not { } at) return null;
                 if (Language.Rtl) at.X = Size.X - at.X;
                 int n = Array.FindIndex([.. Enumerable.Range(0, Nation.All.Length)], n => FlagAt(n).Grow(4).HasPoint(at));
                 return n < 0 ? null : Nation.All[n];
