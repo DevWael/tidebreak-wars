@@ -168,6 +168,7 @@ public partial class Main : Node
         LookRace();
         if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
+        Graphics.Fights = _battle is { Paused: false, Frozen: false } && _battle.Now.Winner < 0 && _played > 20; // before that nobody is near an enemy
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
         _music.Rests = !_loading && _battle is { } match && (match.Paused || match.Frozen) && match.Now.Winner < 0;

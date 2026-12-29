@@ -1957,12 +1957,29 @@ public partial class SelfTest(Main main) : Node
         }
         Video.SetPreset((int)Quality.High);
         float most = Video.DrawnLines;
+        // What a player chose stays. A slow battle takes two things that make nothing anew, the settings do not show it, and it comes back.
+        var quiet = new Easing.Look(Video.Values, most);
+        for (int n = 0; n < 9; n++) quiet = Easing.Quieter(quiet);
+        bool takes = Video.LowerTo(quiet) == Video.Lowering.Settings && Video.Get(Setting.Effects) == 1 && Video.Get(Setting.Scenery) == 1 && Graphics.Level == Quality.High && Video.DrawnLines == most && Video.Get(Setting.Shadows) == Video.Own(Setting.Shadows);
+        Video.Set(Setting.ShowRate, 1); // writes the file while something is taken
+        Video.GiveBack();
+        bool back = Video.Get(Setting.Effects) == 2 && Video.Get(Setting.Scenery) == 2;
+        Video.LowerTo(quiet);
+        Video.Set(Setting.Water, 0);
+        bool own = Video.Get(Setting.Effects) == 2 && Video.Get(Setting.Water) == 0; // he goes on from his own choice
+        Video.SetPreset((int)Quality.High);
+        Video.LowerTo(quiet);
+        Video.Load();
+        Check("what the player chose stays: a slow battle only takes a little for a moment", takes && back && own && Video.Picked && Graphics.Level == Quality.High && Video.Get(Setting.Effects) == 2 && Video.DrawnLines == most, $"{takes} {back} {own} {Video.Picked} {Graphics.Level} {Video.DrawnLines}");
+        Video.Set(Setting.ShowRate, 0);
+        Video.Picked = false; // from here on nobody ever chose anything
         bool less = Video.LowerTo((int)Quality.Medium, most * 0.6f) == Video.Lowering.Settings && Graphics.Level == Quality.Medium;
         Video.Set(Setting.ShowRate, 1);
         Video.Load();
         bool still = Graphics.Level == Quality.Medium && Video.DrawnLines < most * 0.61f;
         Video.SetPreset((int)Quality.Low);
         Video.Set(Setting.Scenery, 2);
+        Video.Picked = false;
         for (int n = 0; n < 50 && Video.LowerTo((int)Quality.Low, Video.FewestLines) != Video.Lowering.Nothing; n++) { }
         Check("automatic lowering never raises a value and is remembered", less && still && Graphics.Level == Quality.Low, $"{less} {still} {Graphics.Level}");
         // A file of version 0.13: High, when it still had contact shading and the resolution was a part of the window.
@@ -1979,6 +1996,17 @@ public partial class SelfTest(Main main) : Node
         old.Save("user://graphics-old.cfg");
         Video.Load("user://graphics-old.cfg");
         Check("what an older version had lowered is forgotten, and an own mix stays", Video.DrawnLines > 301 && Video.Has(Setting.Shade) && Video.Get(Setting.Smoothing) == 3, $"{Video.DrawnLines} lines");
+        // Version 0.18 had lowered High to Low with 743 lines. High comes back, and stays.
+        old.SetValue("video", "Version", 4);
+        old.SetValue("lowered", "Lines", 743f);
+        foreach (Setting setting in Enum.GetValues<Setting>())
+        {
+            old.SetValue("video", setting.ToString(), Video.Of(setting).Levels?[2] ?? Video.Of(setting).Usual);
+            old.SetValue("lowered", setting.ToString(), Video.Of(setting).Levels?[0] ?? Video.Of(setting).Usual);
+        }
+        old.Save("user://graphics-old.cfg");
+        Video.Load("user://graphics-old.cfg");
+        Check("High that an older version had lowered comes back", Graphics.Level == Quality.High && Video.Picked && Video.Get(Setting.Resolution) == 5 && Video.DrawnLines == Video.Wanted && Video.Get(Setting.Shadows) == 3, $"{Graphics.Level} {Video.Picked} {Video.DrawnLines}");
         Video.Load("user://graphics-test.cfg");
         CheckResolution();
         await CheckEasing();
