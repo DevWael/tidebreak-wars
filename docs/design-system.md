@@ -80,3 +80,20 @@ After the judges, and not judged: quiet arrows in a row show what can be pressed
 - Small narrow letters on the build cards. Larger ones need a wider menu.
 - Ready and chosen both sit on one tab, with a tick that means chosen elsewhere.
 - The end of a match: medal, record and chart weigh the same.
+
+## 0.22: bold, and fewer things
+
+Polish was at its end at 76. So two really different versions of three pages were drawn as pictures, and two fresh judges chose (design/shots/drafts-0.22.jpg, version 1 at the left).
+
+| Page | Now | 1, the war table | 2, two commanders | Built |
+| --- | --- | --- | --- | --- |
+| First screen | 72, 72 | **84, 87** | 70, 74 | 1 |
+| Set-up | 56, 62 | 74, 81 | **79, 82** | 2 |
+| Busy battle | 54, 59 | **75**, 77 | 70, **78** | 1, with the large coloured cards and the open ground of 2 |
+
+These numbers are for drafts and are not on the scale of the climb above. All three pages take one frame: one cut piece of steel (`Slab`, `SlabFoot`) and the golden key in one size at the lower right.
+
+The judges would give 90 for this:
+- **First screen:** one giant alone in the light, a clean dark ground behind all the words, what is chosen shown with its second line, three keys at the foot, the Arabic page as good.
+- **Set-up:** a stranger points to himself, his friends and his enemies in two seconds; one bright face and seven quiet ones, all whole; straight columns; nothing touches a face, also in Arabic and with the largest letters.
+- **Battle:** three quarters of the screen open ground; six to eight large cards, colour means it can be built, every unit one step away; one red alarm at a time that can be read from a sofa; a sea clock that says what it counts to; the same at 1280 x 720.
