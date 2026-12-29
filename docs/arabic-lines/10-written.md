@@ -1,6 +1,6 @@
 # 10: what the commanders only write
 
-257 lines. A judge who saw nothing but the lines marked them: average 8.1 of 10. "new" means: written again after that mark (59 lines), not marked again. Lines of one person that end alike ("هفتكر", "هذاكرها", "مش هنساها") do so on purpose: only one of them is seen at a time.
+257 lines. A judge who saw nothing but the lines marked them: average 8.1 of 10. "new" means: written again after that mark (71 lines), not marked again. Lines of one person that end alike ("هفتكر", "هذاكرها", "مش هنساها") do so on purpose: only one of them is seen at a time.
 
 ## Rivals: one line before and one after a match
 
@@ -17,16 +17,16 @@
 | `w099` | Loretta | إنت غاوي مية. كتبتها عندي. | 8 | After a match that she LOST: most of what hit her were ships: She has understood that you are fond of water; noted |
 | `w100` | Loretta | قبل قهوتي؟! كتبتها عندي. | 9 | After a match that she LOST: the attack came very early: Your attack came before her coffee was drunk; noted |
 | `w101` | Loretta | سورك طويل. طويل بجد. كتبتها عندي. | 8 | After a match that she LOST: the player sat behind walls and turrets: Your wall was long, really long; noted |
-| `w102` | Loretta | النوتة كانت بتقول حاجة تانية. | new | After a match, won or lost: she had prepared for the wrong kind of attack: Her notebook had predicted something different |
+| `w102` | Loretta | النوتة كانت بتقول حاجة تانية. ومش أول مرة. | new | After a match, won or lost: she had prepared for the wrong kind of attack: Her notebook had predicted something different |
 | `w103` | Loretta | ده كله في النوتة من امبارح. | 8 | After a match that she WON: she had foreseen the player's way of playing: All that happened stood in her notebook before |
-| `w104` | Loretta | كنت شايفاها جاية من بعيد. وبرضه جت. | 9 | After a match that she LOST although she had foreseen the player's way of playing: She saw it approaching, and it did not turn away because of that |
+| `w104` | Loretta | كنت شايفاها جاية من بعيد، وبرضه جت. دي أول مرة. | new | After a match that she LOST although she had foreseen the player's way of playing: She saw it approaching, and it did not turn away because of that |
 | `w105` | Solène | أكيد هتطير. أنا حجزت السما كلها الليلة دي. | 9 | Before a match: last times the player attacked mostly from the air: You will surely fly again; she has made a reservation for the sky |
 | `w106` | Solène | مراكب تاني؟ هاخد الترابيزة اللي على البحر. | 9 | Before a match: last times the player came mostly with ships: Ships once more; she will take a seat at the window for the view |
 | `w107` | Solène | دايمًا بدري عن الميعاد؟ الباب لسه ما اتفتحش. | 9 | Before a match: the player is known for very early attacks: You always arrive ahead of time; the entrance is still shut |
 | `w108` | Solène | سورك حلو. جايبة له هدية... بتوصل من بعيد. | new | Before a match: the player is known for sitting behind walls and turrets: Your pretty wall; she has a long present for it (long guns) |
-| `w109` | Solène | مفاجأتك كانت حلوة. بس دي بتحصل مرة واحدة. | 8 | Before a match: last time she had prepared for one kind of attack, and the player came in another way: You surprised her last time; that may happen one time only |
+| `w109` | Solène | مفاجأتك كانت حلوة. ماتتعوّدش. | new | Before a match: last time she had prepared for one kind of attack, and the player came in another way: You surprised her last time; that may happen one time only |
 | `w110` | Solène | نوّرت تاني. كرسي الخسارة محجوز باسمك. | 8 | Before a match: no habit is known; she WON the last match: You have come back; your seat was kept free (she won last time) |
-| `w111` | Solène | خسرت منك... ومن يومها وإنت شاغل بالي. | 9 | Before a match: no habit is known; she LOST the last match and wants revenge: The last meeting still occupies her mind (she lost) |
+| `w111` | Solène | خسرت منك... ومن يومها وإنت شاغل بالي. ماتتعوّدش. | new | Before a match: no habit is known; she LOST the last match and wants revenge: The last meeting still occupies her mind (she lost) |
 | `w112` | Solène | إيه الدوشة دي فوق راسي؟ مش هنساها. | 8 | After a match that she LOST: most of what hit her flew: Such a racket over her head; she will not forget |
 | `w113` | Solène | مراكب شيك. مش هنساها. | 8 | After a match that she LOST: most of what hit her were ships: A beautiful fleet; she will not forget |
 | `w114` | Solène | جيت والأكل لسه على النار. مش هنساها. | 9 | After a match that she LOST: the attack came very early: You came while dinner was still being cooked; she will not forget |
@@ -46,13 +46,13 @@
 | `w128` | Henning | درس رقم واحد: اصحى أبدر. | 9 | After a match that he LOST: the attack came very early: First thing learnt: rise sooner |
 | `w129` | Henning | درس رقم واحد: هات شاكوش أكبر. | 9 | After a match that he LOST: the player sat behind walls and turrets: First thing learnt: come with a larger hammer |
 | `w130` | Henning | كان عندي خطة. بس طلعت على مقاس حد تاني. | new | After a match, won or lost: he had prepared for the wrong kind of attack: He did have a plan, but it fitted another opponent |
-| `w131` | Henning | كله مشي بالخطة. هو ده بيحصل؟! | 8 | After a match that he WON: he had foreseen the player's way of playing: All went by the plan, a thing one seldom sees |
+| `w131` | Henning | كله مشي بالخطة، ومن غير كركبة. هو ده بيحصل؟! | new | After a match that he WON: he had foreseen the player's way of playing: All went by the plan, a thing one seldom sees |
 | `w132` | Henning | الخطة سليمة. النتيجة هي اللي غلط. | 9 | After a match that he LOST although he had foreseen the player's way of playing: The plan had no fault; only the outcome did |
 | `w133` | Sarmad | هتيجي طاير؟ حطّينا الكراسي برّه، نتفرج. | 8 | Before a match: last times the player attacked mostly from the air: You will fly; seats have been placed outdoors so that he can watch |
 | `w134` | Sarmad | مراكبك على وصول. وأنا مستني على مهلي. | 8 | Before a match: last times the player came mostly with ships: Your ships are coming; waiting for them is no trouble to him |
 | `w135` | Sarmad | مابتصبرش على الشاي، فعملته من بدري. | 9 | Before a match: the player is known for very early attacks: You have no patience to wait until tea is ready, so it was brewed ahead of time |
 | `w136` | Sarmad | قاعد ورا السور؟ خد راحتك. أنا كمان قاعد. | 9 | Before a match: the player is known for sitting behind walls and turrets: You stay behind walls; well, he is not in a rush either |
-| `w137` | Sarmad | مفاجأتك عجبتني. يا ترى عندك غيرها؟ | 8 | Before a match: last time he had prepared for one kind of attack, and the player came in another way: You surprised him last time; he asks whether there is a second surprise |
+| `w137` | Sarmad | مفاجأتك عجبتني. اقعد احكيلي... أصبّلك شاي؟ | new | Before a match: last time he had prepared for one kind of attack, and the player came in another way: You surprised him last time; he asks whether there is a second surprise |
 | `w138` | Sarmad | نوّرت تاني. كل حاجة زي ما سبتها... حتى النتيجة. | 9 | Before a match: no habit is known; he WON the last match: Welcome again; all is as it was here (also the result: he won) |
 | `w139` | Sarmad | إنت غلبتني. أنا نمت كويس... واستعدّيت. | 8 | Before a match: no habit is known; he LOST the last match and wants revenge: You defeated him; he slept soundly, and besides that he prepared |
 | `w140` | Sarmad | كله بييجي من فوق. هفكر فيها على كباية شاي. | new | After a match that he LOST: most of what hit him flew: It always comes from overhead; he wants to consider that |
@@ -96,15 +96,15 @@
 | `w178` | Qiao | السور تاني؟ كانت فكرة ذكية... أول مرة. | 9 | Before a match: the player is known for sitting behind walls and turrets: The wall once more; it was a clever idea when it was new |
 | `w179` | Qiao | بدايتك الجديدة عجبتني. ممكن واحدة كمان؟ | 8 | Before a match: last time she had prepared for one kind of attack, and the player came in another way: You began in a new way last time; she asks for one more new one |
 | `w180` | Qiao | دور كمان؟ رصّيت لك القطع من بدري. | 9 | Before a match: no habit is known; she WON the last match: One more round? The board is ready (she won) |
-| `w181` | Qiao | لعبت الدور اللي فات تاني، لوحدي. وبرضه خسرت. | new | Before a match: no habit is known; she LOST the last match and wants revenge: She replayed the match she lost, by herself, and was beaten a second time |
+| `w181` | Qiao | لعبت الدور اللي فات تاني، لوحدي. وبرضه خسرت. غلطة حلوة. | new | Before a match: no habit is known; she LOST the last match and wants revenge: She replayed the match she lost, by herself, and was beaten a second time |
 | `w182` | Qiao | بدايتك من الجو. هذاكرها. | 8 | After a match that she LOST: most of what hit her flew: You began from the air; she will study that |
 | `w183` | Qiao | بدايتك من البحر. هذاكرها. | 8 | After a match that she LOST: most of what hit her were ships: You began from the sea; she will study that |
 | `w184` | Qiao | بدايتك سريعة. سريعة أوي. هذاكرها. | 8 | After a match that she LOST: the attack came very early: You began extremely fast; she will study that |
 | `w185` | Qiao | قلعتك ممتازة. هذاكرها. | 8 | After a match that she LOST: the player sat behind walls and turrets: Your fortress was excellent; she will study that |
 | `w186` | Qiao | أنا ذاكرت مادة تانية خالص. | 9 | After a match, won or lost: she had prepared for the wrong kind of attack: What she had practised was a different game |
-| `w187` | Qiao | البداية دي أعرفها. | 8 | After a match that she WON: she had foreseen the player's way of playing: This beginning was familiar to her |
+| `w187` | Qiao | البداية دي أعرفها. غلطة حلوة. | new | After a match that she WON: she had foreseen the player's way of playing: This beginning was familiar to her |
 | `w188` | Qiao | البداية دي أعرفها. النهاية لأ. | 9 | After a match that she LOST although she had foreseen the player's way of playing: The beginning was familiar, the ending was not |
-| `w189` | Hatem | هتيجي من فوق تاني؟ أهلًا! ده أنا صلّحت السطح! | new | Before a match: last times the player attacked mostly from the air: Aircraft are coming again, so he has repaired his roof |
+| `w189` | Hatem | هتيجي من فوق تاني؟ أهلًا! ده أنا صلّحت السطح، يشيل فيل! | new | Before a match: last times the player attacked mostly from the air: Aircraft are coming again, so he has repaired his roof |
 | `w190` | Hatem | مراكب تاني؟ ده أنا علّيت سور المينا! | 8 | Before a match: last times the player came mostly with ships: Ships once more; his harbour wall is bigger now |
 | `w191` | Hatem | دايمًا بدري! بس النهارده البوية نشفت! | 9 | Before a match: the player is known for very early attacks: You are always ahead of time, but today at least the paint has dried |
 | `w192` | Hatem | إنت بتاع الأسوار! تعالى نتكلم في الأسمنت! | 9 | Before a match: the player is known for sitting behind walls and turrets: You are the one who builds walls; the two of you have to have a talk on cement |
@@ -116,7 +116,7 @@
 | `w198` | Hatem | جيت والبوية لسه طرية! ينفع كده؟ | 9 | After a match that he LOST: the attack came very early: You came while his paint was wet |
 | `w199` | Hatem | إيه السور ده! مين المقاول بتاعك؟ | 9 | After a match that he LOST: the player sat behind walls and turrets: What a wall; he wants the name of your contractor |
 | `w200` | Hatem | أنا بنيت تحفة! في حتة ماحدش جالها! | 9 | After a match, won or lost: he had prepared for the wrong kind of attack: He built it well, but on a side where nobody came |
-| `w201` | Hatem | اللي بنيته طلع بالمللي! سجّلوها عندكم! | new | After a match that he WON: he had foreseen the player's way of playing: What he had built was precisely what was needed; this should be put on record |
+| `w201` | Hatem | اللي بنيته طلع بالمللي، ويشيل فيل! سجّلوها عندكم! | new | After a match that he WON: he had foreseen the player's way of playing: What he had built was precisely what was needed; this should be put on record |
 | `w202` | Hatem | الرسمة كانت صح! أمال وقعت إزاي؟! | 9 | After a match that he LOST although he had foreseen the player's way of playing: The plan was correct, and nevertheless everything collapsed |
 | `w203` | Ryu | التقرير بيقول: طيارات. اتقرا مرتين. | 8 | Before a match: last times the player attacked mostly from the air: According to her report you will come with aircraft; it was read a second time |
 | `w204` | Ryu | التقرير بيقول: سفن. هواية مشتركة. | 8 | Before a match: last times the player came mostly with ships: According to the report: ships; this is a hobby you and she have in common |
@@ -134,9 +134,9 @@
 | `w216` | Ryu | التقرير كان صح. مافرقش. | 8 | After a match that she LOST although she had foreseen the player's way of playing: The report had been right, which changed nothing |
 | `w217` | Golnar | إنت بتحب السما. وطيوري كمان. | 8 | Before a match: last times the player attacked mostly from the air: You are fond of the sky, and her birds (drones) are too |
 | `w218` | Golnar | السفن سهلة تتشاف. البحر مافيهوش شجر. | 9 | Before a match: last times the player came mostly with ships: It is easy to spot ships, for there is no forest out at sea |
-| `w219` | Golnar | بتصحى بدري. طيوري بتصحى قبلك. | 9 | Before a match: the player is known for very early attacks: You are early, and her birds are up even before you |
+| `w219` | Golnar | بتصحى بدري، طيوري قالولي. وهما بيصحوا قبلك. | new | Before a match: the player is known for very early attacks: You are early, and her birds are up even before you |
 | `w220` | Golnar | سورك عاجبني. طيوري بتحب تقف عليه. | 9 | Before a match: the player is known for sitting behind walls and turrets: She has nothing against a wall: it is a perch for her birds |
-| `w221` | Golnar | الخبر اللي جابته طيوري طلع حدوتة. | 8 | Before a match: last time she had prepared for one kind of attack, and the player came in another way: The birds had brought her a tale, and it was not true |
+| `w221` | Golnar | طيوري قالولي خبر... وطلع حدوتة. | new | Before a match: last time she had prepared for one kind of attack, and the player came in another way: The birds had brought her a tale, and it was not true |
 | `w222` | Golnar | طيوري بتسأل كل يوم: راجع إمتى؟ | new | Before a match: no habit is known; she WON the last match: The birds have been wanting to know the date of your return (she won) |
 | `w223` | Golnar | من يومها وطيوري بتتدرب على غنوة عنك. | 8 | Before a match: no habit is known; she LOST the last match and wants revenge: Since then the birds have practised a new song with you in it |
 | `w224` | Golnar | طيورك صوتها كان أعلى. طيوري سكتت تسمع. | new | After a match that she LOST: most of what hit her flew: Your birds made more noise, and hers sat and listened |
@@ -145,7 +145,7 @@
 | `w227` | Golnar | سورك طوبه كتير. طيوري عدّته كله، ونعست. | 9 | After a match that she LOST: the player sat behind walls and turrets: They counted every stone in your wall, which was a long job |
 | `w228` | Golnar | طول الليل بنراقب شجرة... مافيهاش حد. | 8 | After a match, won or lost: she had prepared for the wrong kind of attack: They were watching a tree in which nobody sat |
 | `w229` | Golnar | العصفورة قالت لي. لأ... سرب عصافير. | 9 | After a match that she WON: she had foreseen the player's way of playing: She was told by a small bird, or rather by quite a number of them |
-| `w230` | Golnar | عرفت كل حاجة من طيوري. بس كانوا قليلين. | 8 | After a match that she LOST although she had foreseen the player's way of playing: They had reported all of it to her; there were just too few of them |
+| `w230` | Golnar | طيوري قالولي كل حاجة. بس كانوا قليلين. | new | After a match that she LOST although she had foreseen the player's way of playing: They had reported all of it to her; there were just too few of them |
 
 ## The war for the coast
 
@@ -169,8 +169,8 @@
 | `w246` | Sarmad | اقعد اشرب شاي الأول. الساحل تخسره على مهلك. | 9 | Before the first fight against him in this war: Have a seat and some tea; you can lose the coast later, no rush |
 | `w247` | Sarmad | إنت لحقت؟ ده الشاي لسه سخن. | 8 | He has lost one fight against the player: You were so fast that his tea had not even cooled |
 | `w248` | Sarmad | النهارده مافيش شاي. وإنت عارف ليه. | 9 | He has lost two or more fights against the player: Today there will be no tea for you, and you can guess the reason |
-| `w249` | Sarmad | صبرت كتير. والنهارده جه وقته. | new | He has won more fights against the player than he lost: He was patient, and it has been worth it, today above all |
-| `w250` | Sarmad | مكاني هنا. زي الجبل. | 8 | He has only one region left; the player stands before it, or he attacks from it: He will stay where he is, as a mountain does |
+| `w249` | Sarmad | صبرت كتير. والنهارده جه وقته. أصبّلك شاي؟ | new | He has won more fights against the player than he lost: He was patient, and it has been worth it, today above all |
+| `w250` | Sarmad | مكاني هنا، زي الجبل. أصبّلك شاي؟ | new | He has only one region left; the player stands before it, or he attacks from it: He will stay where he is, as a mountain does |
 | `w251` | Nazar | شط واسع وعربيات سريعة! يوم زي الفل! | 9 | Before the first fight against him in this war: Broad beaches and quick cars promise a wonderful day |
 | `w252` | Nazar | مسكتني مرة! أصلي كنت بركن! | new | He has lost one fight against the player: You got him a single time, and only because he was just making a turn |
 | `w253` | Nazar | تاني؟! خلاص، أنا شلت الفرامل! | 9 | He has lost two or more fights against the player: For the second time! Good, from now on he drives without brakes |
@@ -183,13 +183,13 @@
 | `w260` | Gleb | أنا آخري هنا. وإنت آخرك هنا. | new | He has only one region left; the player stands before it, or he attacks from it: He goes no further than here, and neither will you |
 | `w261` | Qiao | ابدأ إنت. الحركة الأخيرة عندي أنا. | 8 | Before the first fight against her in this war: You may begin, but she will be the one who ends it (board game) |
 | `w262` | Qiao | خد القطعة دي. أنا لسه بحسب. | 8 | She has lost one fight against the player: You may have that little piece; her calculation is not finished |
-| `w263` | Qiao | حسبتي غلطت مرتين. مافيش تالتة. | 8 | She has lost two or more fights against the player: She has miscalculated two times, and there will not be a third |
+| `w263` | Qiao | حسبتي غلطت مرتين. غلطتين حلوين، بس مافيش تالتة. | new | She has lost two or more fights against the player: She has miscalculated two times, and there will not be a third |
 | `w264` | Qiao | خسارتك دي كانت مكتوبة عندي من أول مسودة. | new | She has won more fights against the player than she lost: Each region that you have lost was already drawn in her earliest draft |
 | `w265` | Qiao | فاضلّي قطعة واحدة. ودي أصعب قطعة تاخدها. | new | She has only one region left; the player stands before it, or she attacks from it: She has a single stone still in play, and it is the hardest to take |
 | `w266` | Hatem | نوّرت الساحل! خد بالك من المية بس، أصلها بتاعتي! | 8 | Before the first fight against him in this war: You are welcome on this coast; take care with the water, for he owns it |
 | `w267` | Hatem | خدتها والمية واطية! لما تعلى هاجي آخدها تاني! | 8 | He has lost one fight against the player: You got it while the sea was out; when the sea is in he will come for it |
 | `w268` | Hatem | تاني؟! دي أمي بقت تسأل عليك! | new | He has lost two or more fights against the player: The second time! By now even his mother wants to know about you |
-| `w269` | Hatem | شطّك جميل! أنا حطّيت فيه الكرسي خلاص! | 9 | He has won more fights against the player than he lost: You have a lovely beach, and a chair of his is standing on it by now |
+| `w269` | Hatem | شطّك جميل! أنا حطّيت فيه الكرسي خلاص، يشيل فيل! | new | He has won more fights against the player than he lost: You have a lovely beach, and a chair of his is standing on it by now |
 | `w270` | Hatem | دي آخر مينا فاضلالي، وأحلى واحدة بنيتها! اتفضل شوف! | 8 | He has only one region left; the player stands before it, or he attacks from it: Of all harbours he built, this is the last and the finest; do come and look |
 | `w271` | Ryu | إنت باصص على البر. أنا جاية من البحر. | 9 | Before the first fight against her in this war: You look towards the land, while she arrives over the water |
 | `w272` | Ryu | راحت مينا واحدة. المية بترجع، والمينا هترجع معاها. | new | She has lost one fight against the player: A single harbour; with high water everything returns (and so will it) |
