@@ -240,4 +240,50 @@ public partial class SelfTest
         Language.Use(english);
         Video.Set(Setting.InterfaceSize, 2);
     }
+
+    /// <summary>--only=homeways: every key of the first screen, there and back: with the controller the ring stands on it again.</summary>
+    private async Task CheckHomeWays()
+    {
+        PadQuick();
+        SampleRecord.Use(SampleRecord.SomeDays());
+        SampleReplays.Use(3);
+        Language.Tongue english = Language.Now;
+        foreach (bool pad in (bool[])[false, true])
+            foreach (string tongue in (string[])["en", "de", "ar"]) // no text
+                foreach (int size in (int[])[2, 4])
+                    foreach (int saves in (int[])[0, 3])
+                    {
+                        int before = _wrongWays.Count;
+                        if (pad) await PadTap(JoyButton.DpadDown); else await MouseTo(new Vector2(900, 500));
+                        SampleSaves.Use(saves);
+                        Language.Use(Language.Find(tongue)!);
+                        Video.Set(Setting.InterfaceSize, size);
+                        PadQuick();
+                        async Task Home() { main.ShowHome(); await Frames(6); if (pad) await Seconds(0.25); }
+                        await Home();
+                        _at = $"home {tongue} {size} {saves} saves {(pad ? "pad" : "mouse")}";
+                        WayFault(_at, FaultsOf(pad));
+                        string[] texts = [.. Seen().Select(b => b.Text)];
+                        foreach (string text in texts)
+                        {
+                            if (text == T("QUIT").Caps() || text == T("QUICK MATCH").Caps() || text == T("CONTINUE").Caps()) continue; // these leave the menus
+                            _at = $"home {tongue} {size} {saves} saves {(pad ? "pad" : "mouse")} > {text}";
+                            await Home();
+                            if (Seen().FirstOrDefault(b => b.Text == text) is not { } key) { WayFault(_at, "is gone"); continue; }
+                            int depth = PadMenus.Depth(GetViewport());
+                            await PressWay(key, pad);
+                            await Done(() => Seen().Length > 0); // the armoury is built first
+                            await Frames(8);
+                            if (pad) await Seconds(0.3);
+                            if (Find<HomeScreen>(main).Any() && PadMenus.Depth(GetViewport()) == depth) { WayFault(_at, "does nothing"); continue; }
+                            WayFault(_at + $" ({main.ScreenName})", FaultsOf(pad));
+                            for (int n = 0; n < 3 && !(Find<HomeScreen>(main).Any() && PadMenus.Depth(GetViewport()) == depth); n++) { await Back(pad); await Frames(4); }
+                            if (!Find<HomeScreen>(main).Any() || PadMenus.Depth(GetViewport()) != depth) WayFault(_at, $"no way back from {main.ScreenName}");
+                            else if (pad && (PadPlace() as Button)?.Text != text) WayFault(_at, $"after back the ring stands on '{(PadPlace() as Button)?.Text}'");
+                        }
+                        Check($"every way from the first screen, {tongue}, size {size}, {saves} saves, {(pad ? "controller" : "mouse")}", _wrongWays.Count == before, $"{_wrongWays.Count - before} of {texts.Length}");
+                    }
+        Language.Use(english);
+        Video.Set(Setting.InterfaceSize, 2);
+    }
 }
