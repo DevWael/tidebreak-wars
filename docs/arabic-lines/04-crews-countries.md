@@ -1,6 +1,6 @@
 # 04: the crews by country
 
-"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 120 lines. Average of the first blind mark: 8.4; 23 were written again after it.
+"Understood" is what a judge said who saw nothing but the line, shuffled. "changed" means: written again after that mark, so the mark no longer counts. Feeling: 1 calm to 5 everything. A second, younger judge then looked for traces of a translation. 120 lines. Average of the first blind mark: 8.4; 24 were written again after it.
 
 ## unit-usa
 
@@ -49,10 +49,10 @@ Man, 38, clear and dry, about 115 Hz. Measures everything. Very quick, very prec
 | `v_germany_select0` | The player clicks this unit with the mouse: it is called and answers. | reading from a list in his head, correct, content | 2 | جيت في ميعادك. نعم؟ | called on time, prim | changed | فحصنا كل شيء مرتين. جاهزون. |
 | `v_germany_select1` | The player clicks this unit with the mouse: it is called and answers. | reading from a list in his head, correct, content | 3 | كله بالمللي! | carrying out work exactly, pride | 9 | كل الأرقام كما ينبغي. |
 | `v_germany_select2` | The player clicks this unit with the mouse: it is called and answers. | reading from a list in his head, correct, content | 1 | مسجّل، اتفضل. | called, recording, formal | 8 | نحن في الموعد. وأنت؟ |
-| `v_germany_select3` | The player clicks this unit with the mouse: it is called and answers. | reading from a list in his head, correct, content | 3 | عدّيتهم تلات مرات... طلعوا مظبوط! | counted units, all right, relief | 8 | كل شيء على ما يرام. |
+| `v_germany_select3` | The player clicks this unit with the mouse: it is called and answers. | reading from a list in his head, correct, content | 3 | عدّيتهم تلات مرات وطلعوا مظبوط! | counted units, all right, relief | changed | كل شيء على ما يرام. |
 | `v_germany_move0` | The player has shown a place on the ground: off they go. | even and exact like a clock, no hurry and no delay | 1 | دقيقتين وتلت. | gives arrival time, exact | 8 | إلى هناك بالضبط. والآن بالضبط. |
 | `v_germany_move1` | The player has shown a place on the ground: off they go. | even and exact like a clock, no hurry and no delay | 2 | على الخط بالظبط. | shot or position exact, satisfied | 8 | إلى الأمام، حسب الجدول. |
-| `v_germany_move2` | The player has shown a place on the ground: off they go. | even and exact like a clock, no hurry and no delay | 2 | هوصل قبل الميعاد بدقيقة... احتياطي. | sent off, promises early arrival, precise pride | changed | أقصر طريق. بالطبع. |
+| `v_germany_move2` | The player has shown a place on the ground: off they go. | even and exact like a clock, no hurry and no delay | 2 | هوصل قبل الميعاد بدقيقة احتياطي. | sent off, promises early arrival, precise pride | changed | أقصر طريق. بالطبع. |
 | `v_germany_attack0` | The player has shown an enemy: they open fire. | measured, one hard clean word, then a tiny satisfaction | 4 | اتقاست... اتظبطت... نار! | distance measured, fires, precise | changed | قِسنا الهدف. نار! |
 | `v_germany_attack1` | The player has shown an enemy: they open fire. | measured, one hard clean word, then a tiny satisfaction | 3 | زاوية تحفة! | found perfect shooting angle, delighted | 8 | إصابة صحيحة. انتهى. |
 | `v_germany_attack2` | The player has shown an enemy: they open fire. | measured, one hard clean word, then a tiny satisfaction | 5 | فرق نص سنتي... لأ، كده عجبتني! | shot slightly off, likes it, surprised pleasure | 8 | طلقة واحدة. هذه هي الخطة. |
