@@ -87,6 +87,7 @@ public sealed partial class Builder
         _grows = !old && (level == BotLevel.Admiral || match.UnlimitedMoney || _many);
         _settles = !match.UnlimitedMoney ? 150 * Second : Mind.Settles;
         if (level == BotLevel.Admiral && old) _habits = _habits with { Guards = 5 };
+        if (level == BotLevel.Admiral && !old && match.Setup.Mission != null) _habits = _habits with { Guards = 12 }; // missions were weighed with a computer that builds on later
         _plan = Prefer([.. _order.Select(role => match.Own(player, role))], (_character.First ?? []).Select(f => (match.Own(player, f.Role), f.Place)));
         int Own(Role role) => match.Own(player, role);
         (_command, _plant, _extractor, _hangar, _yard, _skiff) = (Own(Role.Command), Own(Role.Power), Own(Role.Extractor), Own(Role.Factory), Own(Role.Yard), Own(Role.Raider));
