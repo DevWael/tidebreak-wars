@@ -130,7 +130,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
             _byeUntil = Clock + (Newcomer.IsEased(Battle.Match.Setup) ? double.PositiveInfinity : ByeStays);
             return new Hint(T("Your first tank"), now.Wave != null ? T("Build more units. The arrows on the map show where the enemy comes.") : Battle.HasHelpers ? T($"Find the enemy base. {Keys.Name(Act.AskAllies)} and a click ask your ally for help.") : T("Now find the enemy base and destroy it."), Place: Newcomer.IsEased(Battle.Match.Setup) ? EnemyBase : null);
         }
-        int refinery = Battle.Match.HasGold ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
+        int refinery = Battle.Match.HasFields ? own.Offers(Tab.Structures).FirstOrDefault(t => types[t].Role == Role.GoldRefinery, -1) : -1;
         if (refinery >= 0 && own.Jobs.Any(j => j.Type == refinery && j.State == JobState.Ready))
             return Get(own, types, refinery, "") with { Text = Battle.Placing == refinery ? T("Click close to the gold.") : T("Click its picture, then close to the gold."), Place = NearestGold() };
         // What is finished wants a place before anything else is ordered.
@@ -170,7 +170,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (job.Type >= 0 && job.State == JobState.Ready) return new Hint(T($"The {name} is ready"), types[type].OnVent ? FreeVent() is null ? T("Take a free vent first. Stand on it for 6 seconds.") : T("Click its picture, then the glowing vent.") : T("Click its picture, then the ground near your base."), type, types[type].OnVent ? FreeVent() : null);
         if (job.Type >= 0) return new Hint(T($"The {name} is being made"), job.State == JobState.NoMoney ? T("Waiting for money.") : T($"Ready in {Minutes(job.TicksLeft + Tide.TicksPerSecond - 1)}."));
         // Advice that cannot be followed now says what to wait for.
-        if (Battle.Base!.Money < own.Price[type]) return new Hint(T($"Save for the {name}"), T($"It costs {own.Price[type]:N0}.") + " " + (own.Income > 0 ? T($"Enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}.") : Battle.Match.HasGold ? T("Vents, gold and oil earn money.") : T("You earn it with a vent.")));
+        if (Battle.Base!.Money < own.Price[type]) return new Hint(T($"Save for the {name}"), T($"It costs {own.Price[type]:N0}.") + " " + (own.Income > 0 ? T($"Enough in {Minutes((own.Price[type] - own.Money) * 60 / own.Income * Tide.TicksPerSecond + Tide.TicksPerSecond)}.") : Battle.Match.HasFields ? T("Vents, gold and oil earn money.") : T("You earn it with a vent.")));
         if (types[type].Mover == Mover.Land && !Battle.Tides.Still && Battle.Tides.Phase(Battle.Now.Tick) is not TidePhase.Ebb && Battle.Tides.Phase(Battle.Now.Tick + types[type].BuildTicks) != TidePhase.Ebb)
             return new Hint(T($"{name} for the next low water"), T($"Order it now. The low ground is dry in {Minutes(Battle.Tides.TicksUntil(TidePhase.Ebb, Battle.Now.Tick) + Tide.TicksPerSecond - 1)}."), type);
         return new Hint(name[0] is 'A' or 'E' or 'I' or 'O' or 'U' ? T($"Order an {name}") : T($"Order a {name}"), $"{why} {T("Click its picture.")}", type);
@@ -201,7 +201,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (started && !own.Jobs.Any(j => j.Type == extractor && j.State == JobState.Ready)) return Get(own, types, extractor, "");
         Vector3 home = Battle.HomePlace;
         Vector3? near = found.Length == 0 ? null : found.Select(Battle.VentPlace).MinBy(p => p.DistanceSquaredTo(home));
-        return new Hint(T("Take a vent"), near == null ? T("Send units out to find one.") : (Battle.Match.HasGold ? T("Vents give the most money.") : T("Vents give money.")) + " " + (Pad.InUse ? T($"Press {Pad.Sign(PadKey.Orders)}, then {Pad.Sign(PadKey.Order)} on the glowing vent.") : T($"Press {Keys.Name(Act.Army)}, then right-click the glowing vent.")), Place: near);
+        return new Hint(T("Take a vent"), near == null ? T("Send units out to find one.") : (Battle.Match.HasFields ? T("Vents give the most money.") : T("Vents give money.")) + " " + (Pad.InUse ? T($"Press {Pad.Sign(PadKey.Orders)}, then {Pad.Sign(PadKey.Order)} on the glowing vent.") : T($"Press {Keys.Name(Act.Army)}, then right-click the glowing vent.")), Place: near);
     }
 
     // ---- The light ----

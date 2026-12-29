@@ -154,6 +154,12 @@ public sealed partial class World
         }
     }
 
+    /// <summary>Every piece whose middle lies there is broken.</summary>
+    internal void LoseWalls(Func<int, int, bool> under)
+    {
+        if (Map.HasWalls) for (int n = 0; n < Walls.Count; n++) if (!Walls[n].Gone && MiddleOf(Walls[n]) is var (x, y) && under(x, y)) HurtWall(n, int.MaxValue / 4);
+    }
+
     /// <summary>Lava runs over walls.</summary>
     internal void HurtWallsOn(HashSet<int> cells)
     {

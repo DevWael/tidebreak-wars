@@ -66,10 +66,10 @@ public sealed partial class SelfTest
             // ---- With a controller ----
 
             page.Hold(5);
-            PadButton(JoyButton.DpadDown, true);
-            PadButton(JoyButton.DpadDown, false);
+            PadButton(JoyButton.DpadUp, true);
+            PadButton(JoyButton.DpadUp, false);
             await Frames(6);
-            for (int n = 0; n < 8 && !page.Strip.GetGlobalRect().HasPoint(GetViewport().GetMousePosition()); n++) { PadButton(JoyButton.DpadDown, true); PadButton(JoyButton.DpadDown, false); await Frames(6); }
+            for (int n = 0; n < 8 && !page.Strip.GetGlobalRect().HasPoint(GetViewport().GetMousePosition()); n++) { PadButton(JoyButton.DpadUp, true); PadButton(JoyButton.DpadUp, false); await Frames(6); }
             double before = page.Map.Tick;
             PadButton(JoyButton.DpadRight, true);
             PadButton(JoyButton.DpadRight, false);

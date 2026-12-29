@@ -1,3 +1,4 @@
+using TidebreakWars.NewCoast;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 using Xunit;
@@ -294,5 +295,19 @@ public class GoldTests
         Assert.True(match.HasGold);
         Assert.True(match.Players[0].EarnedFrom(Source.Gold) > 1000);
         Assert.All(match.Trucks, t => Assert.False(match.IsRaider(match.World.Player[match.World.SlotOf(t.Unit)])));
+    }
+
+    [Fact]
+    public void Where_no_gold_can_lie_nobody_can_buy_what_fetches_it()
+    {
+        // No truck gets from every start place to every other one: four islands, and the bay of the walking island with its rock far out.
+        Drawing islands = OwnSamples.All.First(d => d.Name == "Only islands");
+        foreach (Match match in new[] { new Match(MatchSetup.Bases(5) with { Map = OwnCoast.TitleOf(islands) }), new Match(MatchSetup.AgainstIsle(5, SkerryBay.Title, BotLevel.Medium, [null])) })
+        {
+            Assert.Empty(match.Gold);
+            Assert.DoesNotContain(match.World.Types.All, t => t.Role is Role.GoldRefinery or Role.GoldTruck && match.IsFor(0, t.Index));
+            Assert.Contains(match.World.Types.All, t => t.Role == Role.OilRefinery && match.IsFor(0, t.Index)); // oil lies everywhere
+        }
+        Assert.Contains(_match.World.Types.All, t => t.Role == Role.GoldRefinery && _match.IsFor(0, t.Index));
     }
 }

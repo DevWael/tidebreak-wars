@@ -646,7 +646,17 @@ public partial class SelfTest(Main main) : Node
         if (!battle.Now.Found[1]) await Point(vent, "not explored");
         // That it floods much later is only told with Shift.
         Hold(Key.Shift, true);
-        await Point(battle.GroundOf(Flats(battle, true)), "floods");
+        // Where the army has walked meanwhile differs a little from run to run, so the way to the nearest beach can lead through what nobody has seen. Then the next one is asked.
+        int beach = Flats(battle, true);
+        for (List<int> asked = [beach]; asked.Count < 6; asked.Add(beach = Flats(battle, true, asked)))
+        {
+            Vector2 on = Window(at(battle.GroundOf(beach)));
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = on, GlobalPosition = on });
+            Input.WarpMouse(on);
+            await Until(() => main.Hud!.Part<PointerAdvice>().Said.Contains("floods"), 60);
+            if (!main.Hud!.Part<PointerAdvice>().Said.Contains("the way there is not explored")) break;
+        }
+        await Point(battle.GroundOf(beach), "floods");
         Hold(Key.Shift, false);
         // Using an ability ends no order by itself: a tank that locks down gives up its way, and only then the list is empty.
         await Tap(Key.Z, ctrl: true);
@@ -1930,7 +1940,12 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
-    private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+    private bool Fits()
+    {
+        Button? off = Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && !GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+        if (off != null) GD.Print($"     the key '{off.Text}' {off.Name} {off.GetGlobalRect()} is not on the screen");
+        return off == null;
+    }
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>
     private async Task CheckControls(Battle battle)
@@ -2177,11 +2192,11 @@ public partial class SelfTest(Main main) : Node
 
     /// <summary>Level seabed in front of the player's base that is dry at Ebb.</summary>
     /// <param name="shown">Only what he knows and what is on the screen, away from the panels.</param>
-    private static int Flats(Battle battle, bool shown = false)
+    private static int Flats(Battle battle, bool shown = false, List<int>? except = null)
     {
         Map map = battle.Match.World.Map;
         int front = map.Front(0);
-        return Enumerable.Range(0, map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
+        return Enumerable.Range(0, map.Cells).Where(c => map.Ground[c] is > 200 and < 700 && (except == null || except.All(e => map.Between(c, e) > 12_000L * 12_000)) && map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == map.Region(Mover.Land, front) && (!shown || battle.Now.Knows(c) && new Rect2(420, 180, 1080, 640).HasPoint(battle.Camera.UnprojectPosition(battle.GroundOf(c)))))
             .OrderBy(c => map.Between(c, front)).FirstOrDefault(front);
     }
 

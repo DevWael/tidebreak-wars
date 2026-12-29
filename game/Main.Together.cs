@@ -57,7 +57,7 @@ public partial class Main
             if (arrival.Repairs && before != null) WriteReport(session, arrival, before.Kept);
             Sides.Persons = session.Persons.ToDictionary(p => p.Player, p => p.Name);
             var names = Sides.Persons;
-            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player < 0 ? FirstEyes(session) : arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
+            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player < 0 ? FirstEyes(session) : arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names, past: arrival.Past);
             if (!IsInstanceValid(this) || !IsInsideTree() || Friends != session) return;
             if (arrival.Player >= 0) _battle?.LeadsOn();
             if (before != null && arrival.Repairs && _battle != null) _battle.LookAs(before);
