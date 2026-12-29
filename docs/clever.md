@@ -67,7 +67,7 @@ One against one, each match played twice with the sides changed, 200 matches for
 
 ## What one sees: the water, the retreat, the feint
 
-They win neither more nor less. They are there because a person sees them. Admiral, 200 new matches for each number, all three against none of them: **50.5 %** ± 2.5 on Wadden Sea and **51.5 %** ± 2.3 on Nile Delta. Without the trap: 53.5 % ± 2.3 and 50.5 % ± 2.1, Hard 48.5 % ± 1.7 on Wadden Sea. In one match a computer springs 0.8 traps, turns round with a group 4 to 5 times and feints 0.5 times.
+They win neither more nor less, and that is enough: they are there because a person sees them. On Wadden Sea and Nile Delta, Admiral with all three against Admiral without any of them, 200 new matches each: **50.5 %** ± 2.5 and **51.5 %** ± 2.3. In a match of 20 minutes a computer springs a trap about once (0.8), turns round with a group three times and feints every second time, the bold ones about once.
 
 **The water behind you.** For two minutes before tanks have to be off the flats it looks for an army of yours on its own side that has no dry way home. When it is clearly stronger there, everybody at home goes for that army. *Go home in time, or stay out of its reach.*
 
@@ -75,7 +75,7 @@ They win neither more nor less. They are there because a person sees them. Admir
 
 *Americans in red have come over the flats at low water. The Egyptians strike them there, and then the sea closes the way.*
 
-**The retreat.** It counts what both sides can do to each other within 75 m, and with less than about half the strength the whole group drives home at the same moment, is repaired, and comes again. How early follows from the character: France below 55 %, Germany 50 %, the United States and Ukraine 45 %, most others 40 %. Russia never turns round. *Do not let it go: whoever follows gets it with its back turned.*
+**The retreat.** It counts what both sides can do to each other within 75 m, and with less than about half the strength the whole group drives home at the same moment, is repaired, and comes again. A few who are apart fall back to the others instead, and the longer the way home, the more has to be lost before they go. How early follows from the character: France below 55 %, Germany 50 %, the United States and Ukraine 45 %, most others 40 %. Russia never turns round. *Do not let it go: whoever follows gets it with its back turned.*
 
 ![](../design/shots/clever-retreat.jpg)
 
@@ -111,7 +111,26 @@ Ten matches were looked at first. One mistake was larger than all others: **fini
 
 Now it looks for ground for all of them at once and remembers where it has looked (`src/Rules/Builder.Hands.cs`). Every second battery stands in the middle of the base and not at its front, up to four are built at the same time, and power plants come first: with so many batteries the power was gone for up to 49 % of the time, and now it is hardly ever. After seven minutes 71 to 87 buildings stand and not 27 to 30.
 
-RICHNUMBERS
+| With unlimited money, Admiral with everything new against Admiral of 0.22, 48 matches each | |
+| --- | --- |
+| Wadden Sea | **77.1 %** ± 3.3 (other matches: 77.1 % and 79.2 %) |
+| Nile Delta | **79.2 %** ± 4.9 |
+| Salt Coast, 2 against 2, 20 matches | 52.5 % ± 6.9, so nothing shown |
+
+These matches were stopped after 14 minutes (12 on Salt Coast), and whoever owned three fifths of everything then had won: about half of them ended so. Two that answer each other's aircraft need longer.
+
+**Ticks:** eight Admirals with unlimited money, six minutes: the worst half minute takes 4.8 ms a tick on average, and 5.1 ms before.
+
+## All of it together
+
+Everything new against 0.22, matches that chose nothing:
+
+| | Wadden Sea | Nile Delta | Storm Coast |
+| --- | --- | --- | --- |
+| Admiral | 55.0 % ± 2.6 (200) | 49.5 % ± 2.1 (200) | 52.0 % ± 3.8 (100) |
+| Hard | 49.0 % ± 2.0 (200) | 49.0 % ± 1.9 (200) | |
+
+Admiral still beats Hard in 95 of 100 (60 matches, Wadden Sea).
 
 ## Tried, and out again
 
