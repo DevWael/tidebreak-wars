@@ -27,6 +27,7 @@ internal static class Clever
         {
             Country[] nato = [.. Country.All.Where(c => c.Union == Country.All[0].Union)], soviet = [.. Country.All.Where(c => c.Union != Country.All[0].Union)];
             MatchSetup setup = MatchSetup.Teams((ulong)n, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich") };
+            if (Said("countries") is { } two) return setup.With(two.Split(',')); // the same match as in tools/look.sh with --teams and --countries, which has the seed 3
             // Each seed is another pair of countries, and both of them get every seat.
             return setup with { Players = [.. setup.Players.Select((p, i) => p with { Computer = p.Side == (swapped ? 1 : 0) ? level : other, Country = ((i + n) % 2 == 0 ? nato[(n / 2 + i) % nato.Length] : soviet[(n / 2 + n / 10 + i) % soviet.Length]).Id })] };
         }
@@ -105,6 +106,7 @@ internal static class Clever
         while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
         {
             match.Step();
+            if (story) for (int p = 0; p < players; p++) if (match.BuilderOf(p)?.LastTrick is { } trick && trick.Tick >= 0 && trick.Tick == world.Tick - 1) text.AppendLine($"   TRICK tick {trick.Tick} {world.Map.Clock.Phase(trick.Tick)}: {match.Setup.Players[p].Country} {trick.What}, {world.Map.CentreX(trick.From) / 1000},{world.Map.CentreY(trick.From) / 1000} to {world.Map.CentreX(trick.To) / 1000},{world.Map.CentreY(trick.To) / 1000}");
             foreach (Event e in world.Events)
             {
                 int i = e.Unit;
