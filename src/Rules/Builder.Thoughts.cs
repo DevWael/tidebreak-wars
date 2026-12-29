@@ -15,12 +15,8 @@ internal enum Thought
     Guards = 8,
     /// <summary>A few quick ones show themselves somewhere else before its army comes.</summary>
     Feints = 16,
-    /// <summary>Who has no weapon gets out of the fire.</summary>
-    Shelters = 32,
     /// <summary>Power comes before everything else: without it all guns are silent.</summary>
     Lights = 64,
-    /// <summary>Raiders go for what is missed most of all that nobody guards, power plants too.</summary>
-    Raids = 128,
     /// <summary>It does not set off against an army that it knows to be stronger, and asks for less with each low water that it lets pass.</summary>
     Weighs = 256,
     All = -1,
@@ -267,46 +263,10 @@ public sealed partial class Builder
         return true;
     }
 
-    // ---- Out of the fire ----
-
-    /// <summary>Engineers, jammers and healers near an enemy who can hit them go to where friends are and he is not.</summary>
-    private void Shelter()
-    {
-        if (!Has(Thought.Shelters)) return;
-        foreach (int i in _mine)
-        {
-            if (_world.TypeOf(i) is not { Damage: 0, Seats: 0 } type || type.Role == Role.Scout || _role[i] is not Post.Army || _world.IsInside(i) || _world.Order[i] is OrderKind.Attack || _world.Tick - _sentAt[i] < 6 * Second) continue;
-            int here = _world.CellOf(i), at = -1;
-            long nearest = 60_000L * 60_000;
-            foreach ((int enemy, int cell) in Enemies())
-                if (_world.TypeOf(enemy).Damage > 0 && View.CanSee(enemy) && _world.Types.GunFor(_world.Type[enemy], type.Index) != null && Far(cell, here) is var far && far < nearest) (nearest, at) = (far, cell);
-            if (at < 0) continue;
-            // Behind the building of its own that is nearest to it and out of his reach.
-            int best = -1;
-            long least = long.MaxValue;
-            foreach (int b in _buildings)
-            {
-                int cell = MiddleOf(b, _world.X[b], _world.Y[b]);
-                if (_world.TypeOf(b).OnVent || Far(cell, at) < 95_000L * 95_000 || Far(cell, here) is var way && way >= least || Guarded(cell)) continue;
-                (least, best) = (way, cell);
-            }
-            if (best < 0) continue;
-            _sentAt[i] = _world.Tick;
-            Give(OrderKind.Move, best, [i], cautious: true);
-        }
-    }
-
     // ---- Power ----
 
     /// <summary>Whether a power plant has to be built now, whatever else is going on.</summary>
     private bool NeedsPower => Has(Thought.Lights) && Me.LowPower && Queued(_plant) == 0 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
-
-    // ---- Raids ----
-
-    private bool IsWorthRaid(UnitType type) => IsPreyType(type) || Has(Thought.Raids) && type is { IsBuilding: true, Power: > 0, OnWater: false, Damage: 0 };
-
-    /// <summary>How near a prey counts for raiders: a power plant without which all guns are silent may be further away than an extractor.</summary>
-    private long PreyWay(int from, int prey, int at) => Has(Thought.Raids) ? (Metres(from, at) + 100) * 10_000_000L / Math.Max(1, Misses(prey)) : Far(from, at);
 
     // ---- Whether to go ----
 
