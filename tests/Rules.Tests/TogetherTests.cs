@@ -285,6 +285,18 @@ public class TogetherTests
     }
 
     [Fact]
+    public void The_state_of_a_race_for_vents_is_small_when_a_computer_has_to_lead()
+    {
+        var match = new Match(MatchSetup.Duel(5) with { Map = "Storm Coast" });
+        MatchState state = MatchState.Begin(match);
+        for (int t = 0; t < 100; t++) match.Step();
+        match.StandIn(1, BotLevel.Hard);
+        for (int t = 0; t < 400; t++) match.Step();
+        int small = Pack.Small(state.Save()).Length;
+        Assert.InRange(small, 1000, 12_000_000);
+    }
+
+    [Fact]
     public void What_the_screens_know_of_the_past_goes_over_the_network()
     {
         var past = new Past([new Sunk(3, 1, 2, 4_000_000, -5, -700, 714, int.MinValue, 77, 1234, -1), new Sunk(4, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1)], [[100, 5, 6, 1, 0], [200, 7, 8, 0, 1]], [-1, 150]);
