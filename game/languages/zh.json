@@ -2347,7 +2347,7 @@
   "{0} needs only {1} more points": {
    "other": "{0}只差{1}分获胜"
   },
-  "Game speed {0}x": "游戏速度{0}倍",
+  "Game speed ×{0}": "游戏速度×{0}",
   "You are watching. Esc: menu": "观战中。Esc：菜单",
   "PLANNING   {0}: start": "规划中   {0}：开始",
   "Blue: floods later.   Yellow: dries later": "蓝色：稍后被淹。   黄色：稍后露出",

@@ -196,6 +196,8 @@ public partial class Screens(Main main, string folder) : Node
             _battle.SelectOnly(i => seen.Kind[i] != Mover.Fixed);
             LookAtFight(140);
             await Pass(1);
+            main.Hud!.LieStill();
+            await Frames(2);
             if (Wants("late-army" + end)) { GD.Print($"covered: {main.Hud!.Covered:P1}, alarms {string.Join(" ", main.Hud.Alarms.Calls)}"); await Save("late-army" + end); } // no text
             int giant = Mine(i => world.Types[_battle.Now.Type[i]].IsGiant);
             if (giant >= 0)
