@@ -8,14 +8,14 @@ match amber 2v2 Admiral from=16 map="Amber Estuary" minutes=20 countries=pakista
 match wadden 1v1 Admiral from=17 map="Wadden Sea" minutes=20 countries=germany,russia colours=0,1
 
 start of=coral tick=400 at=1660,1100
-high of=coral tick=24400 at=620,460
-base of=amber tick=15800 at=1580,1140
-giant of=amber tick=20200 at=1020,700
+high of=coral tick=24500 at=700,1420
+base of=amber tick=15700 at=1100,340
+giant of=storm tick=14700 at=1620,1220
 march army=Storm_Coast countries=france,russia tick=6000 at=700,780 face=0
-land of=storm tick=24900 at=1620,1180
-shore of=storm tick=29200 at=700,1460
-sea of=salt tick=25700 at=420,220
-desert of=salt tick=25100 at=380,740
-wrecks of=wadden tick=10100 at=400,220
-night of=delta tick=18400 at=1300,220
-winter of=white tick=11800 at=340,220
+land of=amber tick=20690 at=1084,397
+shore of=storm tick=15000 at=1620,1180
+sea of=coral tick=16800 at=1860,1060
+desert of=salt tick=17200 at=420,700
+wrecks of=wadden tick=10500 at=340,260
+night of=delta tick=19400 at=1300,260
+winter of=white tick=10800 at=340,340

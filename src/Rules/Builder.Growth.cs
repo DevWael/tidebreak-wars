@@ -88,7 +88,7 @@ public sealed partial class Builder
         foreach (int command in Commands)
         {
             int at = _world.CellOf(command);
-            if (at == _full && _world.Tick < _fullUntil) continue;
+            if (at == _full && _world.Tick < _fullUntil || _fullBases.GetValueOrDefault(at) > _world.Tick) continue;
             int count = _buildings.Count(i => _world.TypeOf(i) is var type && (building.Tab == Tab.Defences ? type.Tab == Tab.Defences : type.Role == building.Role) && Far(_world.CellOf(i), at) < Around1 * Around1);
             if (count < fewest) (best, fewest) = (at, count);
         }

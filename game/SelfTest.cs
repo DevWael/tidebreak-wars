@@ -1115,7 +1115,7 @@ public partial class SelfTest(Main main) : Node
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
         // A place that is taken: it slips beside it (more in SelfTest.NewPlayer.cs).
-        await Until(() => battle.PlaceState == Site.Fine, 60);
+        await Until(() => battle.PlaceState == Site.Fine && battle.PlaceCell != home, 60);
         Check("over a building it slips to the nearest place", battle.PlaceState == Site.Fine && battle.PlaceCell != home && battle.Placing == plant, $"{battle.PlaceState} {battle.PlaceCell}");
         int plantAt = await Spot(plant);
         await Point(At(plantAt));
