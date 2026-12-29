@@ -91,7 +91,16 @@ public partial class SelfTest
         Check("Esc goes back from the countries to the players", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
         MatchSetup own = MatchChoice.Setup(7);
         Check("each place has what was chosen", own.Players.Length == 7 && own.Players[2].Country == "china" && own.Players[4].Computer == BotLevel.Admiral && Teams(own) == "0P 0E 0E 0E 1A 2E 1E", Teams(own));
+        // With an ally the coast between the two sides is there to draw on.
+        ChalkBoard chalk = Find<ChalkBoard>(main).Single(b => b.IsVisibleInTree());
+        Vector2 OnCoast(float x, float y) => chalk.GetGlobalRect().Position + chalk.Size * new Vector2(x, y);
+        await Stroke(OnCoast(0.35f, 0.5f), OnCoast(0.55f, 0.62f));
+        Check("a plan can be drawn on the coast", await SoonIs(() => EarlyPlan.Mine.Count == 1, 10), $"{EarlyPlan.Mine.Count}");
         Shoot("players-mixed");
+        Button(Window(OnCoast(0.5f, 0.5f)), MouseButton.Right, true);
+        await Frames(2);
+        Button(Window(OnCoast(0.5f, 0.5f)), MouseButton.Right, false);
+        Check("and the right button takes it back", await SoonIs(() => EarlyPlan.Mine.Count == 0, 10), $"{EarlyPlan.Mine.Count}");
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
