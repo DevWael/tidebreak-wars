@@ -365,6 +365,107 @@ m_xi5_word0,machine-eleven,"a very deep, very soft voice that has never been use
 m_xi5_address0,machine-ten,"writes it down, and one hears the pencil","Address: Egypt, the harbour. I have filled in the line!",هملا خانة العنوان أهو. البلد: مصر. المكان: المينا. خلاص... مابقتش فاضية.
 m_xi5_joke0,commander-egypt,"is crying himself, as always",Ryu. Are you crying?,ريو... إنتِ بتعيّطي؟
 m_xi5_approved0,commander-north-korea,"perfectly dry, apart from her face",Yes. It was approved.,أيوه... بتصريح رسمي.
+m_xii1_briefing0,village-awadein,"chin up, offended in advance",Today the sea goes out further than ever. I said so yesterday. Nobody listened.,البحر هيرجع لورا النهارده أكتر من أي مرة. أنا قلت كده امبارح. ما حدش بيسمع.
+m_xii1_briefing1,commander-iran,"exquisitely polite, one boot already wet","A whole town under water! I am in no hurry, Commander. I came at dawn.",مدينة كاملة تحت المية! أنا مش مستعجلة خالص يا قائد. أنا بس واقفة هنا من الفجر.
+m_xii1_briefing2,village-awadein,as if he had written it,"The law here is simple. Where your chair stands, that is yours.",القانون عندنا بسيط: اللي حط كرسي، المكان بتاعه.
+m_xii1_sells0,village-simsim,appears from nowhere with a tray,Tea while we wait? The sea takes its time. Tea does not.,شاي وإحنا مستنيين؟ البحر ما بيستعجلش. إنما الشاي بيبرد.
+m_xii1_posts0,village-awadein,forgets for a second to be right,I have moored at those posts for forty years. There is a town under them!,شايف العواميد دي؟ بربط فيها مركبي من أربعين سنة. طلع تحتها بلد!
+m_xii1_gone6,village-awadein,looks at a watch that has stopped,"Twenty minutes, and it is back. Exactly twenty. Run with the chairs!",عشرين دقيقة والبحر يرجع. بالظبط. اجروا بالكراسي!
+m_xii1_polite0,commander-iran,sweet as syrup,"Excuse me, this one is taken. And the column beside it, please.",لو سمحتوا، الكرسي ده محجوز. والعمود اللي جنبه كمان.
+m_xii1_three-own3,commander-iran,"standing, with dignity",Three chairs? And where do I sit?,تلات كراسي؟ يا خبر! طب أنا هقعد على إيه؟
+m_xii1_that-door0,village-awadein,the calm of a man who knows everything too late,That door? It was always there. Nobody asked me.,الباب ده؟ ده هنا من زمان. ما حدش سألني.
+m_xii1_sesame1,commander-iran,"arms wide, she has waited for this all her life","For such doors there is a word, Commander. Ahem. Open, Sesame!",الأبواب دي ليها كلمة سر يا قائد. احم... افتح يا سمسم!
+m_xii1_yes0,village-simsim,"his name is Sesame, he puts his tray down",Yes? Open what? I only do the tea.,أيوه يا فندم! أفتح إيه؟ أنا بتاع الشاي.
+m_xii1_shove0,village-anisa,"gently, and two armies move over","Move over, children. I have brought my own chair.",وسّعوا يا ولاد. أنا جايبة الكرسي معايا.
+m_xii1_settled2,village-anisa,"says the whole secret, and nobody hears it",There are glasses behind that door. First I drink my tea. Then I go home.,الباب ده وراه كوبايات. هشرب شايي الأول، وبعدين أروّح.
+m_xii1_code0,commander-iran,whispers to forty people,Glasses? Write that down. Surely the code word for Station Twelve.,كوبايات؟ اكتبوا: كو-با-يات. ده أكيد الاسم الحركي للمحطة الاتناشر!
+m_xii1_drunk3,village-anisa,hands the glass to a general,Finished. Now somebody drives me home. And wipe your boots at my door.,خلاص شربت. حد يوصّلني. والجزمة تتمسح قبل العتبة.
+m_xii1_early0,village-awadein,right again,"The sea is back! Twenty minutes, from when I began to talk!",البحر راجع! عشرين دقيقة، من ساعة ما بدأت أتكلم!
+m_xii1_arrived3,commander-iran,"watches them go, one by one",Commander. My chairs are floating away.,يا قائد... كراسيّا بتعوم.
+m_xii1_cafe0,village-simsim,the happiest man on the coast,"Twenty-two chairs on the beach, and no owner. So I have a café!",اتنين وعشرين كرسي على الشط، ومن غير صاحب... أنا كده عندي قهوة!
+m_xii2_briefing0,village-awadein,as if both were his fault and his merit,The door has two handles. One is with us. One is with her.,الباب طلع له أوكرتين. واحدة عندنا، وواحدة عندها.
+m_xii2_briefing1,commander-iran,"far too warm, and far too early","I would never touch a thing that is not mine. Good night, Commander.",أنا مستحيل أمد إيدي على حاجة مش بتاعتي. تصبح على خير يا قائد.
+m_xii2_briefing2,village-awadein,for the first time really afraid,"The village is asleep. If anybody wakes Teta Anisa, I have never met you.",البلد نايمة. واللي يصحّي ستّ أنيسة... أنا ما أعرفوش.
+m_xii2_nobody0,village-awadein,shouts it,"Around the back, and softly. When I walk, nobody hears me.",نلف من ورا البلد، وبالراحة! أنا لما بمشي ما حدش بيسمعني!
+m_xii2_shouts0,village-simsim,"whispers, very kindly",Rayes Awadein. You are shouting.,يا ريّس عوضين... إنت بتزعّق.
+m_xii2_first-window0,village-awadein,a whisper that breaks glass,Hush! There is light in a window!,هُسّ! شباك نوّر!
+m_xii2_awake0,village-anisa,"from behind a shutter, knitting","I am awake, children. I was the whole time. Go on, go on.",أنا صاحية يا ولاد. من الأول. كمّلوا، كمّلوا.
+m_xii2_tent10,village-simsim,impressed,A backgammon board. She was winning. Against herself.,طاولة! كانت بتلاعب نفسها... وكسبانة.
+m_xii2_tent20,village-awadein,for once with real respect,"Forty pairs of slippers, all in a line. That is an army!",أربعين شبشب، صف واحد! أهو ده الجيش ولا بلاش!
+m_xii2_tent31,village-simsim,holds it up like a fish,The handle! Under the pillow. Of course under the pillow.,الأوكرة! تحت المخدة. طبعًا تحت المخدة.
+m_xii2_bed-again1,village-awadein,says it between two explosions,Now make her bed again! Nobody must notice that we were here!,رتّبوا لها السرير بقى! مش لازم حد يحس إننا كنا هنا!
+m_xii2_made1,village-simsim,proud of the corners,"Done. And I left a tea beside it, so that she wakes up nicely.",خلصنا. وسيبت لها كوباية شاي جنب السرير، تصحى عليها.
+m_xii2_elegant4,commander-iran,calls from the wrong side of the village,"What a charming camp you have, Commander. Yours was under the pillow too.",معسكركم شيك أوي يا قائد. وأوكرتكم كمان كانت تحت المخدة.
+m_xii2_swapped0,village-awadein,"counts it on his fingers, twice","We stole hers, and she stole ours? Then everybody still has one!",إحنا سرقناها، وهي سرقتنا؟ يعني كل واحد لسه معاه واحدة!
+m_xii2_caught2,commander-iran,without one hair out of place,Ah. I was only taking a walk. With a door handle.,آه... أنا كنت بتمشى. ومعايا أوكرة.
+m_xii2_both2,village-awadein,sneezes,"Now we have both! Home, before somebody sneezes!",معانا الاتنين! يلا على البيت، قبل ما حد يعطس!
+m_xii2_at-home2,commander-iran,"knocks at a tent, politely","Commander, I believe you have something of mine. And something of yours.",يا قائد، معاك حاجة بتاعتي. و... حاجة بتاعتك.
+m_xii2_sun4,village-anisa,"in slippers, with her hand open","Give them to me. Both. You fight over them, so they are mine.",هاتوا. الاتنين. اتخانقتوا عليهم؟ يبقوا عندي أنا.
+m_xii2_cabinet0,village-anisa,the matter is closed,They go into the good cabinet.,في النيش.
+m_xii2_wedding0,village-awadein,all hope is gone,The good cabinet?! That was last opened at her wedding!,النيش؟! ده ما اتفتحش من يوم فرحها!
+m_xii3_briefing0,village-awadein,as if he had warned the lighthouse,The lighthouse has slept against that door for a thousand years. It needs a crane.,الفنار نايم على الباب من ألف سنة. ده عايز ونش.
+m_xii3_briefing1,commander-iran,full of sympathy,I have a crane. Sadly I also have cannons.,عندي ونش. للأسف... عندي مدافع كمان.
+m_xii3_briefing2,village-simsim,the one thing he is strict about,"Where I pour tea, nobody shoots. That is only manners.",مكان ما أصبّ الشاي، ما فيش ضرب نار. دي أصول.
+m_xii3_comes0,village-simsim,explains the whole of trade,"I go to my customers. Stand still, and I come. Walk, and it gets cold.",أنا بروح للزباين. واقفين؟ أجيلكم. ماشيين؟ مع السلامة.
+m_xii3_go3,village-awadein,wiser than he knows,Those guns see everything. Except at tea time.,المدافع دي شايفة كل حاجة. بس ساعة الشاي، ما حدش بيشوف!
+m_xii3_stands3,village-simsim,gossips,Drink up. Next are the gentlemen with the cannons. They take five sugars.,اشربوا بسرعة. ورايا البهوات بتوع المدافع. خمس معالق سكر، كل واحد!
+m_xii3_inside5,commander-iran,"claps, slowly, with gloves",You walked in behind a tea tray. I am annoyed. And a little in love.,دخلتوا الحصن ورا صينية شاي! أنا متضايقة جدًا... ومعجبة جدًا.
+m_xii3_order1,commander-iran,"snaps her fingers, very politely","Sesame! Twenty-five glasses, please. At the Commander's gate.",يا سمسم! خمسة وعشرين كوباية، لو سمحت. عند باب القائد.
+m_xii3_guests3,village-awadein,his world has no order any more,They drink tea at our gate! And we are not allowed to hit them!,دول بيشربوا شاي على بابنا! وما ينفعش حتى نضربهم!
+m_xii3_customer0,village-simsim,pours the eleventh,"A customer, Rayes! What shall I do? Throw them out?",زبون يا ريّس! أعمل إيه؟ أطرده؟
+m_xii3_lured4,commander-iran,for the first time a little loud,Where are you going? I have not had my sugar!,رايح فين؟! أنا لسه ما أخدتش السكر!
+m_xii3_own-again3,village-awadein,wets one finger and holds it up,The crane! But only when the sea is out. I say when.,الونش! بس لما البحر يمشي. أنا اللي أقول إمتى.
+m_xii3_now1,village-awadein,conducts the sea with one finger,Now! No. Wait. Now!,دلوقتي! لأ. استنى. دلوقتي!
+m_xii3_there4,commander-iran,"cannot look, and looks","Careful, please. It is my best crane. And it is his best lighthouse.",بالراحة من فضلكم. ده أحسن ونش عندي. وده أحسن فنار عندهم.
+m_xii3_bill3,village-simsim,a very long piece of paper,The bill: four hundred and thirty teas. On the tab?,الحساب: أربعمية وتلاتين شاي. ع النوتة؟
+m_xii3_tab0,commander-iran,already leaving,Put it on the Commander.,اكتب على القائد.
+m_xii4_briefing0,village-awadein,this time he would rather be wrong,There is an island out there. Yesterday there was not. I know this sea.,فيه جزيرة قدامنا. امبارح ما كانتش هنا. أنا أعرف البحر ده.
+m_xii4_briefing1,commander-iran,a hand on her heart,"Not mine, Commander. If it were, I would have apologised by now.",دي مش بتاعتي يا قائد. لو بتاعتي كنت اعتذرت من بدري.
+m_xii4_briefing2,village-anisa,looks into her glass,I know it. And I know why it comes.,أنا عارفاها. وعارفة جاية ليه.
+m_xii4_knows0,village-awadein,a man of science,"Forty years at sea, and I tell you: islands do not stand up.",أربعين سنة في البحر، واسمعوها مني: الجزر ما بتقومش تقف!
+m_xii4_rises3,village-awadein,very quietly,It stood up.,... قامت.
+m_xii4_postpone0,commander-iran,business before pleasure,"Commander, shall we postpone our quarrel? I will lend you tanks. Bring them back clean.",يا قائد، نأجّل خناقتنا؟ هسلّفك دبابات. ترجع نضيفة.
+m_xii4_kneels3,village-simsim,a waiter sees such things,It has windows. With curtains.,دي فيها شبابيك. وعليها ستاير!
+m_xii4_enough3,village-anisa,"has her handbag with her, so it is serious",Enough shooting. Take me to it.,كفاية ضرب بقى. ودّوني ليها.
+m_xii4_sit3,village-anisa,"one word, not even loud",Sit!,اقعدي!
+m_xii4_anyway1,village-awadein,has sat down himself,It was going to sit anyway. Low water. I said so.,كانت هتقعد لوحدها على فكرة. جَزر. أنا قلت.
+m_xii4_who4,village-karima,"a window opens, high up",Who is shouting down there?,مين اللي بيزعّق تحت؟
+m_xii4_me0,village-anisa,looks at her shoes,Me.,أنا.
+m_xii4_empty0,village-karima,"wounded, and overjoyed, and hides only one of them","Anisa? Sixty-four years, and you come with empty hands?",أنيسة؟ أربعة وستين سنة، وجاية وإيدك فاضية؟
+m_xii4_left0,village-anisa,sixty-four years of answer,You were the one who left! With the whole island!,إنتِ اللي زعلتِ ومشيتِ! بالجزيرة كلها!
+m_xii4_six1,village-karima,swears by six fingers,Because of the glasses! Six of them are mine. Mother said so.,عشان الكوبايات! ستة منهم بتوعي. أمّنا قالت.
+m_xii4_code0,commander-iran,"pale, writes it down",Glasses again. It must be a terrible weapon.,كوبايات تاني! ده لازم سلاح رهيب.
+m_xii4_receipt0,village-simsim,"has read it, twice","The Head Office wants the island. It has sent people, with a receipt.",الإدارة العامة عايزة الجزيرة. وبعتت ناس، ومعاهم إيصال.
+m_xii4_kettle3,village-karima,as if it were nothing,"Come up, Anisa. The kettle has been on for sixty-four years.",اطلعي يا أنيسة. الشاي على النار... من أربعة وستين سنة.
+m_xii4_sugar0,village-anisa,"goes up, slowly, and does not take anybody's arm",Then it should be hot by now.,يبقى زمانه غلي.
+m_xii5_briefing0,village-anisa,she will know,"Take the handles from the cabinet. Touch anything else, and I will know.",خدوا الأوكرتين من النيش. حد يلمس حاجة تانية... هعرف.
+m_xii5_briefing1,commander-iran,not annoyed at all,"One of us at each handle, Commander. Nobody opens it alone. How annoying.",كل واحد مننا على أوكرة يا قائد. ما حدش يعرف يفتحه لوحده. حاجة تغيظ!
+m_xii5_briefing2,village-awadein,"has a new watch, and does not trust it",In twenty minutes the water is back. This time I mean it.,المية راجعة بعد عشرين دقيقة. المرة دي بجد.
+m_xii5_offices0,village-simsim,has already asked them about sugar,Both Head Offices are here. They think Station Twelve is behind that door.,الإدارتين العامتين وصلوا! فاكرين إن ورا الباب المحطة الاتناشر.
+m_xii5_both-there3,village-awadein,helps by counting,"One, two, pull! No. Together! One, two...",واحد، اتنين، شدّ! لأ، مع بعض! واحد، اتنين...
+m_xii5_push0,commander-iran,has put her glasses on,Commander? It says “push”.,يا قائد؟ مكتوب عليه «ادفع».
+m_xii5_opens5,commander-iran,"one step back, with a bow","After you, Commander.",اتفضل يا قائد.
+m_xii5_never0,village-awadein,blocks the way out of politeness,Never! The guest goes first!,ما يصحش! الضيف الأول!
+m_xii5_elder0,commander-iran,looks at Teta Anisa,Impossible. The elder goes first.,مستحيل! الكبير الأول!
+m_xii5_older0,village-anisa,"at once, with one finger",She is older than me.,هي أكبر مني.
+m_xii5_two0,village-karima,"from very far away, and still loud",Two years!,سنتين بس!
+m_xii5_through1,village-simsim,walks straight through two armies with a tray,Sorry! Mind your backs! It is getting cold!,معلش! سكة! الشاي هيبرد!
+m_xii5_cafe1,village-simsim,"whispers, as other people do before a treasure",Everybody... it is a café!,يا جماعة... دي قهوة!
+m_xii5_names0,commander-iran,"without any syrup, for the first time","Names on the wall, two by two. They came to fight, and stayed for tea.",أسامي على الحيطة، كل اتنين جنب بعض. جم يتخانقوا، وقعدوا يشربوا شاي.
+m_xii5_last-two0,village-awadein,reads slowly,"The last two, 1962: “Station Twelve. Not needed.”",آخر اتنين، سنة اتنين وستين: «المحطة الاتناشر. مش محتاجينها.»
+m_xii5_lent0,village-anisa,"has waited, and is not even angry",I lent them twelve glasses. They said I would have them back tomorrow.,سلّفتهم دستة كوبايات. قالوا لي: بكرة نرجّعها.
+m_xii5_twelve0,commander-iran,sits down,Twelve... glasses. THAT is the twelve?!,اتناشر... كوباية. هي دي الاتناشر؟!
+m_xii5_said6,village-anisa,"claps her hands, and the war goes on",I said so from the first day: glasses. And now they come home.,ما أنا قلت من أول يوم: كوبايات. يلا، على البيت.
+m_xii5_broke0,village-anisa,from the other end of the bay,I heard something break.,سمعت حاجة اتكسرت.
+m_xii5_sea0,village-awadein,the best day of his life,The sea is back! And on time! Write that down!,البحر راجع! وفي ميعاده! اكتبوا دي!
+m_xii5_all0,village-anisa,holds one against the light,Twelve. Good. This one goes back behind the door.,اتناشر. تمام. الواحدة دي بقى ترجع ورا الباب.
+m_xii5_some0,village-anisa,holds one against the light,What is broken is broken. This one goes back behind the door.,اللي اتكسر اتكسر. الواحدة دي بقى ترجع ورا الباب.
+m_xii5_six0,village-karima,still,Six of them are mine.,ستة منهم بتوعي.
+m_xii5_why0,village-simsim,had already counted on twelve,"Back? But why, Teta?",ترجع؟ ليه يا ستّي؟
+m_xii5_because0,village-anisa,the simplest thing in the world,"Leave a glass behind, and you have to come back.",اللي يسيب كوبايته عند حد... لازم ييجي تاني.
+m_xii5_wash0,village-anisa,looks at two generals,"And whoever drank, washes up.",واللي شرب، يغسل.
+m_xii5_me0,commander-iran,"takes her gloves off, finger by finger",Me? ... Where is the sponge?,أنا؟! ... فين الليفة؟
+m_xii5_night0,village-anisa,and puts out the light,"Good night, children.",تصبحوا على خير يا ولاد.
 m_bait_briefing0,commander-usa,grins,Six trucks on the sand. The raiders never read the tide table.,ست عربيات هيعدّوا الرمل، وصّل أربعة على الأقل. والحرامية مايعرفوش المية جاية إمتى.
 m_mortars_briefing0,commander-germany,"dry, with respect for good machines",Hold the fort for four minutes. Their mortars are very good. Sadly.,احموا الحصن أربع دقايق. الهاونات بتاعتهم ممتازة... للأسف.
 m_reef_briefing0,commander-pakistan,"calm, one eyebrow up","Five frigates, and we have two old ships with flat bottoms. Look at the sea.",خمس فرقاطات لازم نغرّقهم، ومعانا مركبين عواجيز قعرهم مسطّح. خلّي عينك على البحر.

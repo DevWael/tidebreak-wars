@@ -33,6 +33,7 @@ public partial class Screens(Main main, string folder) : Node
         await LateMatch();
         await Colours();
         await Allies();
+        await Plans();
         await SharedWaves();
         await WalkingIsland();
         await Replay();
@@ -52,7 +53,7 @@ public partial class Screens(Main main, string folder) : Node
         {
             if (!Wants(name)) continue;
             main.Preview(name);
-            for (int n = 0; n < 3000 && name.EndsWith("-coast") && !CoastWork.IsReady(MatchChoice.Map); n++) { await Frames(1); await Task.Delay(10); } // no text
+            for (int n = 0; n < 3000 && (name.EndsWith("-coast") || name.EndsWith("-isle")) && !CoastWork.IsReady(MatchChoice.Map); n++) { await Frames(1); await Task.Delay(10); } // no text
             // A drawn coast is made beside the page.
             for (int n = 0; n < 3000 && name is "own" or "own-high" or "own-faults" && main.GetChildren().OfType<OwnScreen>().LastOrDefault() is { Paper: { } paper } && (!paper.IsReal || paper.Busy); n++) { await Frames(1); await Task.Delay(10); }
             if (name.StartsWith("own")) { for (int n = 0; n < 1500 && name.StartsWith("own-start") && !CoastWork.IsReady(MatchChoice.Map); n++) { await Frames(1); await Task.Delay(10); } await Frames(40); }

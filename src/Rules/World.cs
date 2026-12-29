@@ -1,6 +1,6 @@
 namespace TidebreakWars.Rules;
 
-public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies, Wall, SellWall, MendWall, Gate, ChooseBoon, UseBoon, TakeSide, GiveMoney, GiveUnits }
+public enum OrderKind : byte { None, Move, AttackMove, Attack, Retreat, Reverse, ForceFire, Scatter, Ability, SetStance, SetAuto, AwaitTide, SetRally, Build, Cancel, Place, Sell, Repair, Strike, Steer, SetAtOnce, Patrol, Escort, CallWave, EndSurvival, Unfold, FoldUp, Harvest, SetCare, LayMines, Enter, Leave, AskAllies, Wall, SellWall, MendWall, Gate, ChooseBoon, UseBoon, TakeSide, GiveMoney, GiveUnits, Draw }
 
 /// <summary>How a unit without orders reacts to enemies.</summary>
 public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
@@ -17,6 +17,7 @@ public enum Stance : byte { Guard, Aggressive, HoldGround, HoldFire }
 /// <remarks>Harvest: gold trucks work in the field at Cell, or go home when no gold is there.</remarks>
 /// <remarks>LayMines: mines from Cell to CellEnd, on a line or, with Target 1, in the rectangle between them. See MineField.</remarks>
 /// <remarks>AskAllies: Type is the ally who is asked, or -1 for all of them. See Match.Allies.cs.</remarks>
+/// <remarks>Draw: a drawing for all of his side. Type is its PlanKind and Units are the cells of its line; without Units the drawing with the number Target is taken back. See Match.Plans.cs.</remarks>
 /// <remarks>Survival of several persons, see Match.Survival.Shared.cs. TakeSide: the part Cell of the wave Type is his, or with CellEnd 0 not any more. CallWave, EndSurvival: with Cell 0 he takes it back. GiveMoney: Cell brine-fire for the friend Type. GiveUnits: Units for the friend Type.</remarks>
 /// <remarks>ChooseBoon, UseBoon: Type is the number of the power, Cell the place for it. See Match.Boons.cs.</remarks>
 /// <param name="CellEnd">With a second place the units line up between the two and travel at one speed.</param>
@@ -614,6 +615,22 @@ public sealed partial class World
         if (!_hasRigs || Kind[i] != Mover.Land) return false;
         for (int rig = 0; rig < Count; rig++)
             if (Alive[rig] && TypeOf(rig).Carries is > 0 and var reach && Team[rig] == Team[i] && LaysFloats(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
+        return false;
+    }
+
+    /// <summary>All that can lay floats, for whoever asks about everybody at once.</summary>
+    public void ListRigs(List<int> into)
+    {
+        into.Clear();
+        if (!_hasRigs) return;
+        for (int rig = 0; rig < Count; rig++) if (Alive[rig] && TypeOf(rig).Carries > 0) into.Add(rig);
+    }
+
+    /// <summary>The same as IsCarried, with the list from ListRigs.</summary>
+    public bool IsCarried(int i, List<int> rigs)
+    {
+        if (rigs.Count == 0 || Kind[i] != Mover.Land) return false;
+        foreach (int rig in rigs) if (Team[rig] == Team[i] && TypeOf(rig).Carries is var reach && LaysFloats(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
         return false;
     }
 

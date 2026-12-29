@@ -29,6 +29,7 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
         MissionPlan plan = match.MissionPlan!;
         int goalNow = match.GoalOf(Who), since = Who == 0 ? mission.GoalSince : mission.SecondSince;
         if (match.BuilderOf(Who) is { } builder) builder.Saves = goalNow >= 0 && plan.Goals[goalNow].Money != null && (World.Tick > 7 * 60 * Tide.TicksPerSecond && match.ArmySize(Who) >= 14 || match.ArmySize(Who) >= 30);
+        if (match.BuilderOf(Who) is { } leads) leads.Leaves = goalNow >= 0 && plan.Goals[goalNow].Carry is { } cargoes && Named(cargoes) is [var load, ..] && World.TypeOf(load) is { Damage: > 0, IsGiant: false } ? World.IdOf(load) : -1;
         if (goalNow < 0 || plan.Goals[goalNow] is not { At: { } at, Money: null } goal) return;
         if (match.IsHidden(goal)) return; // it finds nothing by itself and waits for the mark
         if (goal.Storm && (World.Sky.At(World.Tick) is not { Kind: not WeatherKind.Clear } storm || storm.Until - World.Tick < 12 * Tide.TicksPerSecond)) return; // it waits for the next one
@@ -36,6 +37,8 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
         if (cell < 0) return;
         int[] all = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i] && World.Player[i] == Who && World.Kind[i] is not (Mover.Fixed or Mover.Air) && !World.IsAboard(i) && World.TypeOf(i).Role != Role.GoldTruck && !World.IsHelpless(i) && (World.TypeOf(i).Damage > 0 || World.TypeOf(i).Repairs))];
         int[] army = [.. all.Take(Math.Max(1, all.Length * Skill / 100))];
+        // Behind somebody with a tray: they stand still until he has gone ahead. After three minutes they go without him.
+        if (goal.Lures is { } tray && _goal == goalNow && Named(tray) is [var host, ..] && World.Tick - since < 3 * 60 * Tide.TicksPerSecond && World.Map.Between(World.CellOf(host), cell) > 45_000L * 45_000 && army.Count(i => World.DistanceBetween(i, host) < 60_000L * 60_000) >= Math.Min(4, army.Length)) return;
         // A base first gets an army together, except when the sea does not wait for it, or a giant is to go. After that all who are far from the mark and have nothing to do go there.
         if (plan.Players[Who].Base && _goal != goalNow && goal.Until == null && !(goal.Carry is { } giant && Named(giant).Any(i => World.TypeOf(i).IsGiant)) && army.Length < 14 && World.Tick - since < 5 * 60 * Tide.TicksPerSecond) return;
         if (goal.Stay is { } post)

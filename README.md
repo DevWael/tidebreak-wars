@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.21. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.21. Matches of up to eight sides against the computer or together with friends, four campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -54,12 +54,14 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [Missions](docs/missions.md) | The story, how to write a mission, what was decided and measured |
 | [Missions with a friend](docs/missions-together.md) | Which missions two can play, who does what, how such a file is written |
 | [Station Eleven](docs/station-eleven.md) | The third campaign: its story, its decisions and numbers |
+| [Station Twelve](docs/station-twelve.md) | The fourth campaign, on an Egyptian shore: its story, its decisions and numbers |
 | [Giants](docs/giants.md) | The walking fortress of each union: its rules, how computers use it, its models, and what was measured |
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
 | [Survival](docs/survival.md) | The waves: what comes and when, what ends them, the levels, and what was measured |
 | [The walking island](docs/walking-island.md) | An island that stands up and walks to your shore: its acts, its parts, how it is made, and what was measured |
 | [Powers of the commander](docs/powers.md) | Points from battle, two choices in a match, what each power does, how it is measured |
+| [A plan together](docs/war-plan.md) | Arrows, rings and crosses that friends draw on the ground, and what allied computers do about them |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
 | `data/` | The reference's tables as CSV files, for people. `data/game/` holds the numbers the game loads |
@@ -115,7 +117,7 @@ There are two kinds of match:
 
 The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Gameplay.
 
-**The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for ten units, right-click to take one back. Rest the mouse on a picture for its price, time, strong and weak sides. What is missing for a locked one stands on its picture. A strip below the pictures shows everything that is being made, on all pages, with the time it still takes. A building that is ready waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
+**The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for ten units, right-click to take one back. Rest the mouse on a picture for its price, time, strong and weak sides. What is missing for a locked one stands on its picture. The tab of a page shows with a thin bar what is being made there, and is green when a building is ready. That one waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
 
 **The unit card** at the bottom shows a tile for each type you selected, with a small bar for every single unit. Click a tile to keep only that type. The buttons for orders and stances have their keys on them. A selected factory shows what it makes now and what waits behind it.
 

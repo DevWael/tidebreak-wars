@@ -122,7 +122,7 @@ The last columns of `data/game/rivals.csv`, read by `src/Rules/RivalMatch.cs`. E
 
 **After it.** Under the last words of the commander stand his line about this match and the new score. The number that has just grown jumps once. After the match of a rival "Play again" and "Play on Hard" keep this rival and his rules, and "Rivals" stands in the place of "Change set-up". The match is known by its rules (`RivalMatch.Is`), so this also works after a save was loaded.
 
-**The words.** `data/commanders/remarks.csv`: ten words at most, only written. With the commanders switched off (Settings) there are none. In Arabic the lines avoid forms that ask whether the player is a man or a woman, and Hatem speaks Egyptian.
+**The words.** `data/commanders/remarks.csv`: ten words at most, only written. No commander says the same frame twice ("my report says", "I shall remember"), and one should hear who speaks without the name: Loretta has coffee and notes, Solène an evening out, Henning a clock and a list, Sarmad tea, Nazar a race, Gleb almost no words, Qiao a chessboard, Hatem a building site, Ryu a tidy harbour, Golnar birds and trees. With the commanders switched off (Settings) there are none. In Arabic the lines avoid forms that ask whether the player is a man or a woman, and Hatem speaks Egyptian.
 
 `tools/look.sh` shows the pages as "rivals", "rivals-new", "rivals-revenge", "home-rivals", "loading-rival", "loading-rivals"; `--screens=FOLDER --only=rival-won,rival-lost` shows both ends. The test is the part `rivals`.
 

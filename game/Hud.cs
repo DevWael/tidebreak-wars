@@ -41,7 +41,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -135,8 +135,11 @@ public abstract partial class HudPart(Hud hud) : Control
         QueueRedraw();
     }
 
-    /// <summary>The letters of the shortcuts stand on the keys only while the mouse is on this panel. The card under the mouse always has them.</summary>
-    protected bool ShowsKeys => _pointed || Look.AllKeys;
+    /// <summary>The letters of the shortcuts stand on the keys, but dim. With a controller in the hand there are none.</summary>
+    protected static bool ShowsKeys => !Pad.InUse || Look.AllKeys;
+    /// <summary>How bright the letter of a key is: under the mouse it can be read at once, and all of them while Alt is held.</summary>
+    protected float KeyLight(Rect2 key) => Look.AllKeys || Input.IsKeyPressed(Key.Alt) || Hovers(key) ? 1 : 0.5f;
+    protected Color KeyInk(Rect2 key) => KeyLight(key) == 1 ? Look.Ink : new Color(Look.Quiet, KeyLight(key));
 
     public override void _Draw()
     {

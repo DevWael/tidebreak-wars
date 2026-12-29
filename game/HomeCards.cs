@@ -87,7 +87,7 @@ public partial class HomeCard(string name, string about, Texture2D? picture, flo
             var box = new Rect2(Vector2.Zero, Size);
             DrawRect(box.Grow(-1.5f), new Color(Kit.Ground, 0.95f), false, 3);
             DrawRect(box.Grow(-2.5f), new Color(Kit.Chosen, 0.45f).Lerp(Kit.Chosen, card._near), false, 1.6f);
-            Look.Corners(this, box.Grow(-2), 1, 16);
+            Menu.Corners(this, box.Grow(-2));
         }
     }
 }
@@ -100,7 +100,7 @@ public sealed partial class MissionCard(MissionPlan next) : HomeCard(T("MISSIONS
         string who = next.Briefing[0].Who;
         var face = new Rect2(Size.X - 122, Size.Y - 140, 106, 124);
         DrawRect(face.Grow(3), Kit.Ground);
-        CommanderFace.Draw(this, Nation.Find(who), face, young: who == "ten", look: new(FaceMood.Content, near)); // no text
+        CommanderFace.Draw(this, Nation.Find(who), face, who: who, young: who == "ten", look: new(FaceMood.Content, near)); // no text
     }
 }
 

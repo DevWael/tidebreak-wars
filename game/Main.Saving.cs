@@ -233,6 +233,7 @@ public partial class Main
         if (_closing && _asks == null && _hurry is { } hurry) { hurry.TrySetResult(); return; }
         Action? menu = _afterPhoto; // from which the photo mode was opened
         EndPhoto(false); // the match has to be there to be saved
+        DoTheRest();
         bool again = _closing, stays = false;
         _closing = true;
         WaitScreen? wait = null;

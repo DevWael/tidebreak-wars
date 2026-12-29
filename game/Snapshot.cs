@@ -183,10 +183,15 @@ public sealed partial class Snapshot
     public (int Owner, int Carrier)[] Things { get; private set; } = [];
     /// <summary>Whom a mission calls something else than his type.</summary>
     public readonly Dictionary<int, string> Called = [];
+    /// <summary>What the fourth campaign adds, or null.</summary>
+    public VillageView? Village { get; private set; }
     /// <summary>What a mission shows him for a moment: the clouds are open there.</summary>
     public Vector3? Sight { get; private set; }
     /// <summary>The harbour that the match is about, or null in every other match.</summary>
     public HarbourView? Harbour { get; private set; }
+
+    private readonly List<int> _rigs = []; // only while it reads
+    private static readonly (int X, int Y)[] Around = [.. Enumerable.Range(0, 8).Select(n => ((int)(5000 * Mathf.Sin(n * Mathf.Pi / 4)), (int)(5000 * Mathf.Cos(n * Mathf.Pi / 4))))];
 
     public Snapshot(Match match)
     {
@@ -216,6 +221,8 @@ public sealed partial class Snapshot
         LeadChanges = match.LeadChanges;
         Array.Clear(Army);
         float water = world.Map.Clock.Level(Tick) / 1000f;
+        world.ListRigs(_rigs);
+        ForgetBeds(world.Map);
         for (int i = 0; i < Count; i++)
         {
             Alive[i] = all ? world.Alive[i] : view.CanSee(i);
@@ -239,7 +246,7 @@ public sealed partial class Snapshot
             // Who breaks through the ice goes down slowly, as long as he lives.
             else if (Kind[i] == Mover.Land && world.Map.IsIce(cell)) ground = Math.Max(ground, water - 0.5f - 2.6f * (1 - world.Health[i] / (world.TypeOf(i).Health * 100f)));
             // On the floats of a rig it goes up and down with the sea.
-            if (Carried[i] = world.IsCarried(i)) ground = Math.Max(ground, water + Pontoons.High);
+            if (Carried[i] = world.IsCarried(i, _rigs)) ground = Math.Max(ground, water + Pontoons.High);
             float height = Kind[i] switch { Mover.Tank => ground, Mover.Hover => OnHover(world, i, ground, water), Mover.Foot => OnFoot(world, i, ground, cell, water), Mover.Fixed => ReadBuilding(match, i, ground, water), Mover.Air => 0, _ => Math.Max(ground, water - 1.1f) };
             if (Kind[i] is Mover.Land or Mover.Hover or Mover.Ship) height = OnTheWay(world, i, height, water);
             Joined[i] = world.JoinedOf(i);
@@ -335,8 +342,9 @@ public sealed partial class Snapshot
         Duty = GoalView.Of(match, Battle.Player);
         FriendDuty = match.FriendOf(Battle.Player) is >= 0 and var friend ? GoalView.Of(match, friend) : null;
         Counts = match.MissionPlan?.Stars is { } stars ? [.. stars.Select(s => match.CountOf(s.Count, s.Of))] : [];
-        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : match.OwnerOf(t), match.CarrierOf(t)))] : [];
+        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : t.Type == MissionThing.Chair ? match.ChairOf(n) : t.Type == MissionThing.Door ? match.IsOpenNow(t) ? 1 : 0 : match.OwnerOf(t), match.CarrierOf(t)))] : [];
         ReadStory(match);
+        Village = VillageView.Of(match);
         Called.Clear();
         foreach ((int slot, string name) in match.NamedUnits()) Called[slot] = name;
         Sight = match.LookOfMission() is >= 0 and var sight ? OnGround(match.World.Map, sight) : null;
@@ -377,6 +385,7 @@ public sealed partial class Snapshot
         ReadVehicles(world, view, all, water);
         ReadUpgrades(world);
         ReadAllies(match);
+        ReadPlans(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
         ReadIsle(match);
@@ -470,7 +479,7 @@ public sealed partial class Snapshot
         Works[i] = false;
         // Who watches a factory sees that it is busy, also the enemy's.
         foreach (Job job in match.Players[world.Player[i]].Queue) if (job.State == JobState.Working && job.Maker == world.IdOf(i)) Works[i] = true;
-        return BuildingModels.HeightOf(Floats[i] || Legs[i] ? ground : BedOf(world.Map, type, world.X[i], world.Y[i]).Floor, water, Legs[i], Floats[i]);
+        return BuildingModels.HeightOf(Floats[i] || Legs[i] ? ground : FloorOf(world.Map, type, i, world.X[i], world.Y[i]), water, Legs[i], Floats[i]);
     }
 
     /// <summary>A building as it was when it was last in sight. Only the sea around it goes on, because everybody knows the tide.</summary>
@@ -481,15 +490,15 @@ public sealed partial class Snapshot
         float ground = GroundAt(world.Map, x, y);
         if (before != null && before.Id[i] == Id[i] && (before.Alive[i] || before.Remembered[i])) (Heading[i], Legs[i], Floats[i]) = (before.Heading[i], before.Legs[i], before.Floats[i]);
         else (Heading[i], _) = (Mathf.Atan2(world.FaceX[i], world.FaceY[i]), ReadBuilding(match, i, ground, 0));
-        if (!Legs[i] && !Floats[i]) ground = BedOf(world.Map, world.TypeOf(i), x, y).Floor;
+        if (!Legs[i] && !Floats[i]) ground = FloorOf(world.Map, world.TypeOf(i), i, x, y);
         (Unfolded[i], FoldsUp[i]) = (1, false);
         Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }
 
-    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike has places there.</summary>
-    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
+    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike and a drawing have places there.</summary>
+    public Command WithIds(Command order) => order.Kind is OrderKind.Strike or OrderKind.Draw ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Sees(Vector3 place) => SeesAt((int)(place.X * 1000), (int)(place.Z * 1000));

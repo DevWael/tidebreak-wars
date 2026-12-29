@@ -58,7 +58,7 @@ The two smallest ones, 7 and 8, are the blue and the red that were there before.
 
 PLAY has one computer against you, as always. At the right of the set-up stands a row for each computer, beside the map: `game/SetupScreen.Players.cs`, and [interface.md](interface.md#the-set-up). What is chosen and saved is in `game/MatchChoice.Seats.cs`.
 
-- Each row has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first), a colour, a start place and a team. You are always in team 1. A computer in team 1 is your friend.
+- Each row has a level, a country (or a surprise: a country that nobody else has, for an enemy one of the other union first), a colour, a start place and a side. The rows stand below the names of the sides: your team, and the enemies. Two arrows at the end of a row take it to another side, or to a new one.
 - One press sets the usual matches: one against one, all against all, 2 against 2, 4 against 4, you against all, four teams of 2. Only those that fit the map are there.
 - A map has as many places as it has starts. A map with two starts has two sides, and two bases fit on each, so it has four places and two teams. With three bases on a side the third one starves: in a test on all five maps, 14 minutes of 3 against 3 on Medium left at least one player on each map without a vent. When a side gets too many, a computer changes to the other side, and the screen says which one.
 - There is always somebody to fight against: the last enemy can neither be closed nor become a friend.
@@ -86,6 +86,8 @@ The code is in `game/MatchChoice.Wishes.cs`, `game/SetupScreen.Map.cs` and `game
 ![Eight players with places and colours](../design/shots/place-and-colour-setup.jpg) ![Chosen colours in a battle and on its small map](../design/shots/place-and-colour-battle.jpg) ![The same with the switch on](../design/shots/place-and-colour-switch.jpg)
 
 ## Marks of allies
+
+To show them more than one place, [draw a plan](war-plan.md).
 
 Computer allies can be asked for help, and ask for it. Nobody says a word: no text, no card, no sound. The rules are in [rules.md](rules.md#allies-who-help-each-other), the drawing in `game/AllyMarks.cs`, `game/Minimap.Allies.cs` and `game/AllyPanel.cs`.
 

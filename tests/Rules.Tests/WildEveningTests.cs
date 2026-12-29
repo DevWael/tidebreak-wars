@@ -165,11 +165,21 @@ public class WildEveningTests(ITestOutputHelper output)
             else if (what < 48) { bool yes = _dice.Next(6) > 0; foreach (Friend one in _all.Where(f => f.Session.Asking != null)) { Tell($"{one} says {yes}"); one.Session.Answer(yes); } }
             else if (what < 60) foreach (Friend one in _all.Where(f => f.Session is { Stage: Stage.Playing, Watches: false })) one.Session.Give(new Command(0, OrderKind.Scatter, 0, -1, [_dice.Next(50)]));
             else if (what < 66) { if (host is { Stage: Stage.Table }) { bool on = _dice.Next(4) > 0; Tell($"tournament {on}"); host.SetTourney(on); } }
-            else if (what < 69) { if (host is { Stage: Stage.Table, Table: { } table }) { string map = _dice.Next(3) switch { 0 => "Storm Coast", 1 => "Wadden Sea", _ => "Great Delta" }; Tell(map); host.SetFrame(table.Frame with { Map = map }); } }
+            else if (what < 69) { if (host is { Stage: Stage.Table }) Change(host); }
             else if (what < 72) { if (host is { Stage: Stage.Table, Table: { } table }) { int n = _dice.Next(table.Chairs.Length); if (table.Chairs[n].Kind != ChairKind.Person) { Tell($"chair {n} for a computer"); host.SetChair(n, new Chair(_dice.Next(2) == 0 ? ChairKind.Computer : ChairKind.Open, n)); } } }
             else if (what < 74) { Friend one = Any(); one.Session.SetPace(_dice.Next(2) == 0 ? 100 : 200, _dice.Next(3) == 0); }
             else if (what < 88) Begin();
             else { Friend one = Any(); one.Session.Again(); }
+        }
+
+        // Another coast or another kind of match.
+        private void Change(Session host)
+        {
+            MatchSetup usual = Villages.Table(2, 0, _dice.Next(3) switch { 0 => "Storm Coast", 1 => "Wadden Sea", _ => "Great Delta" }).Frame;
+            int kind = _dice.Next(6);
+            Tell(kind switch { 0 => "survival", 1 => "the walking island", 2 => "a mission for two", _ => usual.Map });
+            if (kind == 2) host.SetStory(new StorySide("nine4two"));
+            else host.SetFrame(kind switch { 0 => usual with { Survival = true }, 1 => usual with { Isle = true, Map = NewCoast.SkerryBay.Title, Sea = SeaSpeed.Normal }, _ => usual });
         }
 
         private void Begin()

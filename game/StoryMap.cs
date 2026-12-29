@@ -11,6 +11,7 @@ namespace TidebreakWars.Game;
 public sealed partial class StoryMap : Control
 {
     private const int Cells = 176;           // of the picture of the armies, along the longer side of the map
+    private const float PlanStays = 1.6f;    // seconds of the story that a drawing is seen at least
     private const float Fades = 0.9f;        // seconds of the story in which a spark goes out
 
     private readonly Saga _saga;
@@ -197,6 +198,17 @@ public sealed partial class StoryMap : Control
             on.DrawRect(new Rect2(at - new Vector2(half, half), new Vector2(half, half) * 2), colour);
             float light = half - Math.Max(1, 1.1f * line); // pale inside, so that a base is seen also under its own army
             on.DrawRect(new Rect2(at - new Vector2(light, light), new Vector2(light, light) * 2), colour.Lightened(house.Core ? 0.78f : 0.55f));
+        }
+        // The plan of that moment, under what came of it. Each stays for a moment at least, for a minute of the match is short here.
+        foreach (Chart.Drawn plan in _saga.Plans)
+        {
+            double since = now - _saga.Clock.SecondsAt(plan.From), over = now - Math.Max(_saga.Clock.SecondsAt(plan.Until), _saga.Clock.SecondsAt(plan.From) + PlanStays);
+            float shown = Mathf.Clamp(1 - (float)over / 0.6f, 0, 1);
+            if (since < 0 || shown <= 0) continue;
+            Vector2[] drawn = [.. plan.Points.Select(p => new Vector2(p.X, p.Y))];
+            if (plan.Kind != PlanKind.Avoid) drawn = ChalkLine.Smooth(drawn, plan.Kind == PlanKind.Hold);
+            float fill = tick < plan.Due ? (float)((tick - plan.From) / Math.Max(1, plan.Due - plan.From)) : 1;
+            ChalkMap.Paint(on, [.. drawn.Select(p => At((int)p.X, (int)p.Y))], plan.Kind, Battle.ChalkOf(plan.Player).Lerp(Colors.White, 0.35f) with { A = shown }, Mathf.Clamp((float)since / 0.4f, 0, 1), fill, 4.4f * line, 0.95f, 0.42f, 4.4f * line); // paler than the units, with a dark edge: both have the same colour
         }
         foreach (Chart.Push push in _saga.Pushes) Arrow(on, push, tick, At, line);
         foreach (Chart.Loss loss in _saga.Losses)

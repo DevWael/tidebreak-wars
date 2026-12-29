@@ -27,12 +27,12 @@ public static partial class Ahead
     private static readonly string[] Files =
     [
         "ground", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
-        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", // no text
+        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", "chalk", // no text
     ];
 
     /// <summary>One thing more, from time to time.</summary>
     /// <returns>Whether there is more.</returns>
-    public static bool WarmMore(Node main)
+    private static bool WarmMore(Node main, bool rests)
     {
         if (_warm) return false;
         if (_things == null)
@@ -42,6 +42,7 @@ public static partial class Ahead
             if (words.Length > 0 && !words.Any(w => w.StartsWith("--loads=") || w.StartsWith("--firsts=")) || DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || words.Contains("--cold")) { _warm = true; return false; }
             _things = new(Things());
         }
+        if (!rests) return true;
         if (_view == null)
         {
             main.AddChild(_view = View(main.GetViewport()));

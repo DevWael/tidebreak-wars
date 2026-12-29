@@ -317,14 +317,14 @@ public sealed partial class CoastScreen
     }
 }
 
-/// <summary>The dark band at the top that carries the name, with a thin line of brass.</summary>
+/// <summary>The dark band at the top that carries the name, with a thin line of steel.</summary>
 public sealed partial class CoastHead : Control
 {
     public override void _Draw()
     {
         Color deep = new(0.012f, 0.035f, 0.055f, 0.97f);
         DrawPolygon([Vector2.Zero, new(Size.X, 0), new(Size.X, Size.Y), new(0, Size.Y)], [deep, deep, new Color(deep, 0.92f), new Color(deep, 0.92f)]);
-        DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), new Color(Look.Brass, 0.55f));
+        DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), Kit.Corner);
     }
 }
 

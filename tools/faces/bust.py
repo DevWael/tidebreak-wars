@@ -68,7 +68,7 @@ class Bust:
 
     # ---- Skin ----
 
-    def skin(self, colour, lips, red="#b0503a", much=0.35, shade=None, shaded="#5a5560", spots=0.0, under=0.25, rough=0.46, lid=None, scalps=None, scalpcolour="#1a1412", extra=None):
+    def skin(self, colour, lips, red="#b0503a", much=0.35, shade=None, shaded="#5a5560", spots=0.0, under=0.25, rough=0.46, lid=None, scalps=None, scalpcolour="#1a1412", extra=None, deep=0.0):
         h = self.head
         low = -26 if not QUICK else -24
         v, f, n = mesh(h.skin, (-11.5, -12, low), (11.5, 14.5, 13.5), self.fine)
@@ -100,6 +100,9 @@ class Bust:
         up, low_ = h.lidmask(v, 0.16)
         c = mix(c, c * np.array([0.55, 0.36, 0.34]), low_ * 0.75)
         c = mix(c, np.ones_like(c) * linear(lid or "#2a1713"), up * (0.92 if lid else 0.7))
+        if deep:        # what lies in a line is darker, and what stands beside it lighter
+            hole = 0.30 - ask(h.skin, v + 0.30 * n)
+            c = c * (1 - deep * np.clip(hole / 0.16 - 0.10, -0.12, 0.8)[:, None] * np.array([0.75, 1.0, 1.05]))
         if extra:
             c = extra(v, c)
         r = np.full(len(v), rough) - 0.10 * lip + 0.05 * noise(v, 0.4, 3.0)

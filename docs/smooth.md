@@ -84,6 +84,24 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **The small map asked for nearly 1 MB at each paint** with a thousand units, 16 times a second: three lists were copied for the engine. Only the large clean-ups of C# take pieces of that size away. Now it reads the lists themselves (`MapMarks.Draw`), and a picture asks for 200 KB and not 430. `--firsts=owner` plays that match and tells what each part takes and asks for.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
 
+### What the picture does after each tick
+
+Counted in a match of eight on New Coast 1.81025 with about 1,000 units, middle of all ticks, without a graphics card.
+
+| Part | Before | Now | Why |
+| --- | --- | --- | --- |
+| Reading the units (`Snapshot.Read`) | about 3.5 ms | 2.6 ms | Rigs are listed once. The ground under a building, 26 points, is looked for once and again only when the ground changes |
+| Tracks and foam (`Trails`) | 2.1 ms | 0.2 ms | A tick only writes down what is to be painted. The list is handed over whole and painted beside the drawing, in the same order |
+| What can be built (`BaseView`) | 0.6 ms, 97 KB | 0.4 ms, 53 KB | Types of other countries are not looked for in the whole army |
+
+`Snapshot.Read` stays with the drawing: what is left is short and spread over about 80 lists, and a second owner of a snapshot would be a risk for little. The self-test compares: floors with the ground (`wild`), and tracks painted late with tracks painted at once (`wild`).
+
+In the menu, work that cannot be divided (shaders, questions to the graphics card) waits until the player has done nothing for a second (`Ahead.Rest.cs`).
+
+### At high speeds
+
+At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to 18 ms here, so the game reaches about 2.7 to 3x, whether 4x, 8x or 16x is chosen, and a picture takes about 24 ms and not 16, because it waits up to 14 ms for the rules (`Battle.MostWork`). Together the slowest computer sets the speed for all. In the simulated network it was not the way of the letters. `--firsts=owner --from=2,8,14 --paces=4,8,16` measures it.
+
 ### The game notes its own stops
 
 `Stalls.cs` looks at every match, on every computer. A picture of more than 100 ms, or a world that stands for more than 150 ms although it should go on, goes into `stalls.txt` in the folder of the game: when, how long, why, on which map, and with how many units. It keeps the newest 200, and the report of the speed test shows them, counted by their reason. Loading, pauses, scenes and a window in the background do not count. What the words mean:

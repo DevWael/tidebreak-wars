@@ -11,7 +11,10 @@ public static class Machines
     /// <summary>The word that Station Eleven blinks, in the signs of the ships: short is 1, long is 3.</summary>
     private static readonly int[][] Letters = [[1, 1, 1, 1], [3, 3, 3], [3, 3], [1]];
     private const float Beat = 0.17f;
-    public static Commander Of(string who) => who == Ten.Country ? Ten : who == Eleven.Country ? Eleven : Nine;
+    /// <summary>The people of the village in the fourth campaign. They have faces like commanders, and no country either.</summary>
+    private static readonly Commander[] People = [new("anisa", N("Teta Anisa"), true, ""), new("awadein", N("Rayes Awadein"), false, ""), new("simsim", N("Sesame"), false, ""), new("karima", N("Teta Karima"), true, "")]; // no text
+    public static bool IsPerson(string? who) => People.Any(p => p.Country == who);
+    public static Commander Of(string who) => People.FirstOrDefault(p => p.Country == who) ?? (who == Ten.Country ? Ten : who == Eleven.Country ? Eleven : Nine);
     public static bool IsYoung(Commander who) => who.Country == Ten.Country;
     public static bool IsLight(Commander who) => who.Country == Eleven.Country;
 

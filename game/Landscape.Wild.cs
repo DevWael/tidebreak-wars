@@ -9,6 +9,8 @@ public sealed partial class Landscape
 {
     private readonly Dictionary<int, (float Height, Half Slope)> _before = [];
     private bool _raised;
+    /// <summary>Counts each change of a height, for whoever remembers what follows from them.</summary>
+    public int Changes { get; private set; }
 
     /// <summary>The number of the point of the painted world at a place of the map, in m.</summary>
     public int PointAt(int x, int z) => (z + Beyond) * Wide + x + Beyond;
@@ -19,6 +21,7 @@ public sealed partial class Landscape
         if (!_before.ContainsKey(point)) _before[point] = (_height[point], Shape[point * 2 + 1]);
         if (_height[point] == height) return;
         (_height[point], Shape[point * 2], _raised) = (height, (Half)height, true);
+        Changes++;
     }
 
     /// <summary>Hands the new heights to the shaders. A map of 2 km has 27 MB of them, so not in every picture.</summary>
@@ -37,6 +40,7 @@ public sealed partial class Landscape
         if (_before.Count == 0) return;
         foreach ((int point, (float height, Half slope)) in _before) (_height[point], Shape[point * 2], Shape[point * 2 + 1]) = (height, (Half)height, slope);
         _before.Clear();
+        Changes++;
         _raised = false;
         SendShape();
     }

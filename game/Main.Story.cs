@@ -53,7 +53,10 @@ public partial class Main
         _comeback = null; // the last battle takes the rest of the film with it, and this is still needed
         Tape tape = telling.Tape;
         var chronicle = tape.Chronicle.Until(tick);
-        try { await Build(tape.Setup, () => comeback.At(tick), chronicle: chronicle, whatIf: (telling.Head.Me, place)); }
+        // The ships that he had seen go down lie there again. The list goes with the last battle, so it is taken before.
+        int side = tape.Setup.Players[telling.Head.Me].Side;
+        Sunk[] sunken = [.. (_filmWork?.Show.Sunken.Until(tick) ?? []).Where(s => (s.Known >> side & 1) != 0)];
+        try { await Build(tape.Setup, () => comeback.At(tick), chronicle: chronicle, whatIf: (telling.Head.Me, place, sunken)); }
         catch (Exception problem)
         {
             if (Beside.Ends) return;

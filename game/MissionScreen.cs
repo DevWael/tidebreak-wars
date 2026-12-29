@@ -141,7 +141,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
     private static void Edge(Control picture)
     {
-        var edge = new ReferenceRect { EditorOnly = false, BorderColor = Look.Brass, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
+        var edge = new ReferenceRect { EditorOnly = false, BorderColor = Kit.Corner, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
     }
@@ -192,7 +192,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         public override void _Draw()
         {
             Look.Turn(this);
-            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven", who: line.Who); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             if (Above)
             {
@@ -234,7 +234,7 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
         var box = new Rect2((Size / 2 - middle).Clamp((Size - size).Min(Vector2.Zero), Vector2.Zero), size);
         DrawTextureRect(sea, box, false);
-        DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Look.Brass, false, 2);
+        DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Kit.Corner, false, 2);
         Vector2 At(int[] place) => box.Position + new Vector2(place[0], place[1]) * scale;
         for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) Home(At(mission.Places[camp.At]), p);
         for (int p = 0; p < mission.Players.Length; p++)

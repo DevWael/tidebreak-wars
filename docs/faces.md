@@ -23,6 +23,8 @@ The ten commanders of the enemy and the two machines of the missions have a port
 
 The people of the missions are Loretta, Hatem, Gleb and Henning and the two machines, so everybody who speaks there has a face now.
 
+The four of the village in [Station Twelve](station-twelve.md) are no commanders and have no country: Teta Anisa, her sister Karima, Rayes Awadein and Sesame. They are made the same way, in `tools/faces/village.py`. Awadein's mouth is under his moustache, so one hardly sees him talk.
+
 ## Where they are seen
 
 | Place | What it shows |

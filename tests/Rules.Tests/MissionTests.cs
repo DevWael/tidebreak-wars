@@ -12,7 +12,7 @@ public class MissionTests
     public void Every_campaign_is_counted_from_one_without_a_gap()
     {
         // A new campaign needs a class of its own in MissionPlayTests.cs, or nobody plays it.
-        Assert.Equal(["nine", "ten", "xi"], MissionPlan.All.Select(m => m.Campaign).Distinct().Order());
+        Assert.Equal(["nine", "ten", "xi", "xii"], MissionPlan.All.Select(m => m.Campaign).Distinct().Order());
         Assert.NotEmpty(MissionPlan.All);
         foreach (var campaign in MissionPlan.All.GroupBy(m => m.Campaign)) Assert.Equal(Enumerable.Range(1, campaign.Count()), campaign.Select(m => m.Number));
         Assert.Equal(MissionPlan.All.Length, MissionPlan.All.Select(m => m.Id).Distinct().Count());

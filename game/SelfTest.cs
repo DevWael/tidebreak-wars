@@ -193,6 +193,8 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=plans")) { await CheckPlans(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=planstogether")) { await CheckPlansTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=shared")) { await CheckShared(); CheckErrors(); return; }
@@ -200,9 +202,11 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=twelve")) { await CheckTwelve(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=hurry")) { await CheckHurry(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
@@ -1081,6 +1085,11 @@ public partial class SelfTest(Main main) : Node
         bool placing = battle.Placing == plant;
         await Tap(Key.Escape);
         Check("Esc ends the search for a place and opens no menu", placing && battle.Placing < 0 && !main.HasScreen);
+        await Tap(Key.Y);
+        await Frames(2);
+        await Click(menu.PageBox(Tab.Structures).GetCenter(), MouseButton.Left);
+        Check("from another page one press on the green tab opens it and takes up what is ready", battle.OpenTab == Tab.Structures && battle.Placing == plant, $"{battle.OpenTab} {battle.Placing}");
+        await Tap(Key.Escape);
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
@@ -2220,7 +2229,6 @@ public partial class SelfTest(Main main) : Node
     private async Task Press(string text)
     {
         // What was played stands behind one key of the first screen.
-        if (text == "Send feedback" && Find<Button>(main).FirstOrDefault(b => b.Name == "Feedback" && b.IsVisibleInTree()) is { } notes) { await Click(notes.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(3); return; } // a sign without words
         string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
         if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Button? key = FindButton(main, page == null ? text : Shown(page));
