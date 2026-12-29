@@ -7,26 +7,6 @@ namespace TidebreakWars.Game;
 // What stands on the card of a base vehicle and of a base building: the button that turns the one into the other.
 public sealed partial class SelectionPanel
 {
-    /// <summary>Where units have their ability: the button to find a place for the base, and how far it is with that.</summary>
-    private void PaintUnfold(Snapshot now, Rect2 box, UnitType type)
-    {
-        UnitType becomes = Battle.Match.World.Types[Battle.Match.BaseOf(type.Index)];
-        bool looks = Battle.Unfolding >= 0, hot = Hovers(box);
-        string key = Keys.Short(Act.Ability);
-        Part(this, box, Kit.Steel, looks ? Sea : hot ? Gold.Lightened(0.4f) : Gold, 2);
-        var head = new Rect2(box.Position + new Vector2(2, 2), box.Size.X - 4, 32);
-        DrawRect(head, looks ? Kit.Lit : hot ? Gold.Lightened(0.2f) : Gold);
-        Color ink = looks ? Ink : Dark;
-        Icon(this, "base", head.Position + new Vector2(19, 16), 21, ink);
-        Plain(this, head.Position + new Vector2(36, 25), T("UNFOLD"), Shrunk(T("UNFOLD"), Kit.Text, head.Size.X - 50 - CapWide(key, most: 90), Title), ink, font: Title);
-        float cap = CapWide(key, most: 90);
-        Look.Cap(this, new Vector2(head.End.X - cap - 7, head.Position.Y + 4), key, most: 90);
-        Lines(this, box.Position + new Vector2(12, 54), T($"Becomes a {becomes.Name}."), box.Size.X - 22, Kit.Small, Ink, 2);
-        Plain(this, box.Position + new Vector2(12, box.Size.Y - 12), P(World.FoldTicks / Tide.TicksPerSecond, $"Takes {World.FoldTicks / Tide.TicksPerSecond} second", $"Takes {World.FoldTicks / Tide.TicksPerSecond} seconds"), Kit.Small, Soft, font: Strong);
-        Button(box, _ => Battle.Do(Act.Ability), new Tip(T("Unfold"), T("Click a place. It drives there and becomes a base."), Act.Ability));
-        _shown[Act.Ability] = Seen(box);
-    }
-
     /// <summary>At the foot of the card of a base building.</summary>
     private void PaintFoldUp(Snapshot now, Rect2 box, int unit)
     {

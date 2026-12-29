@@ -386,5 +386,6 @@ public partial class Battle
         _step.Wait();
         if (Match.World.TypeOf(unit).IsGiant) { typeof(World).GetMethod("Fell", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, -1, -1]); return; } // no text
         typeof(World).GetMethod("Destroy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(Match.World, [unit, EventKind.Destroyed, -1]); // no text
+        _wentDown.Note(Match);
     }
 }

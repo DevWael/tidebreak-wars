@@ -15,7 +15,7 @@ internal static class LeftOut
     private const string SearchOnly = "large, and full of old searches. SearchPart saves what belongs to the search that is under way";
 
     /// <summary>Static fields of the rules that can change, and why no match depends on them.</summary>
-    public static readonly Dictionary<string, string> Statics = new() { ["Builder.Plainly"] = "a switch of the match tool, to let the computer of today play against that of yesterday. In the game nobody sets it",
+    public static readonly Dictionary<string, string> Statics = new() { ["Builder.ThinksOf"] = "a switch of the match tool, to see what a thought of the computer is worth: null in the game", ["Builder.Plainly"] = "a switch of the match tool, to let the computer of today play against that of yesterday. In the game nobody sets it",
         ["Match.Diverted"] = "tests of matches over a network send the orders of a robot around with it. In the game nobody sets it",
         ["World.Harmed"] = "the match tool counts with it what each type destroys. In the game nobody sets it",
         ["Builder.Unimproved"] = "the same, for a computer that buys no upgrades", ["Builder.WithoutMines"] = "the same, for a computer that lays no mines", ["Builder.WithoutWalls"] = "the same, for one that builds no walls", ["Builder.Homeless"] = "the same: who leaves the houses alone",

@@ -8,15 +8,14 @@ public sealed partial class ResultScreen
 {
     public event Action? Onward, Missions;
 
-    private void BuildMission(MissionPlan mission, bool won, VBoxContainer into)
+    private void BuildMission(MissionPlan mission, bool won, Control root, VBoxContainer into)
     {
         if (battle.LastWord != null) AddLastWord(Table(into));
         if (mission.IsSharp) AddStars(mission, into, WideTable);
         if (battle.Race != null) into.AddChild(new RaceBoard(battle.Race) { SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
         // The same order as after every match: out and what few people need, at the right what comes next.
-        HBoxContainer row = Menu.Row(into, 12);
-        ComeUp(row, 0);
-        Next(row, battle.Race != null ? T("Back to the table") : T("Main menu"), () => Home?.Invoke(), "back").Name = "Home"; // no text
+        SlabFoot steel = Steel(root, battle.Race != null ? T("Back to the table") : T("Main menu"), 0);
+        HBoxContainer row = steel.Keys;
         if (Film != null) Next(row, T("Film"), () => Film(), "film").Name = "Film"; // no text
         if (battle.Together == null && battle.Race == null) Next(row, T("Missions"), () => Missions?.Invoke(), "flag").Name = "Missions"; // no text
         Menu.Gap(row);
@@ -24,11 +23,12 @@ public sealed partial class ResultScreen
         if (battle.Together != null)
         {
             // All go back to the table. After a victory the next mission lies there.
-            Next(row, onward ? T("Next mission") : T("Play again"), () => Again?.Invoke(), "", true).Name = "Again"; // no text
+            steel.Begin(onward ? T("Next mission") : T("Play again"), () => Again?.Invoke()).Name = "Again"; // no text
             return;
         }
-        Next(row, T("Play again"), () => Again?.Invoke(), onward ? "again" : "", !onward).Name = "Again"; // no text
-        if (onward) Next(row, mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke(), "", true).Name = "Onward"; // no text
+        if (!onward) { steel.Begin(T("Play again"), () => Again?.Invoke()).Name = "Again"; return; } // no text
+        Next(row, T("Play again"), () => Again?.Invoke(), "again").Name = "Again"; // no text
+        steel.Begin(mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke()).Name = "Onward"; // no text
     }
 
     /// <summary>The three stars, with what each is for. Those of this try are gold and the new ones come one after the other; one from an earlier try is only an edge.</summary>

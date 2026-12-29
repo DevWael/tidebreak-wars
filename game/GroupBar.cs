@@ -9,7 +9,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
     public const int High = 38;
-    private const int WideTab = 108;
+    private const int WideTab = 116;
 
     /// <summary>The tabs as they are drawn now, for the self-test.</summary>
     public IReadOnlyList<(int Number, Rect2 Box)> Tabs => _tabs;
@@ -42,7 +42,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             if (Pad.InUse) Plain(this, box.Position + new Vector2(9, 27), Pad.OfGroup(number), Kit.Text, Ink, font: Title); else Look.Cap(this, box.Position + new Vector2(6, 2), Pad.OfGroup(number));
             int main = units.GroupBy(i => now.Type[i]).MaxBy(g => g.Count())!.Key;
             Icon(this, Icons.Of(Battle.Match.World.Types[main]), box.Position + new Vector2(47, 18), 24, Ink);
-            Plain(this, box.Position + new Vector2(WideTab - 8, 26), $"×{units.Length}", Kit.Small, Ink, HorizontalAlignment.Right, Strong); // no text
+            Plain(this, box.Position + new Vector2(WideTab - 8, 26), $"×{units.Length}", Kit.Text, Ink, HorizontalAlignment.Right, Strong); // no text
             // Once somebody is hurt: the bar is the health of all together, the notch that of the weakest.
             float all = units.Average(i => now.Health[i]), least = units.Min(i => now.Health[i]);
             var bar = new Rect2(box.Position + new Vector2(5, High - 10), WideTab - 10, 6);
@@ -50,12 +50,12 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             if (least < all - 0.05f) DrawRect(new Rect2(bar.Position.X + bar.Size.X * least - 1, bar.Position.Y - 1, 2, 8), OfHealth(least));
             if (drowns)
             {
-                Vector2 corner = box.Position + new Vector2(66, 14);
+                Vector2 corner = box.Position + new Vector2(64, 13);
                 Icon(this, "wave", corner, 18, lit ? Hud.Alarms.Red : Quiet);
             }
             else if (hit > 0)
             {
-                Vector2 corner = box.Position + new Vector2(66, 14);
+                Vector2 corner = box.Position + new Vector2(64, 13);
                 Icon(this, "attack", corner, 18, lit ? Danger : Quiet);
             }
             Button(box, press =>
