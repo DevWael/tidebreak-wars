@@ -35,8 +35,7 @@ public sealed partial class Trailer(Main main, string folder) : Node
         int code = 0;
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); code = 1; }
-        if (Has("ears")) { GetTree().Quit(code); return; } // the file of the sound is closed by the engine
-        System.Environment.Exit(code);
+        Beside.Quit(GetTree(), code); // and the engine closes the file of the sound
     }
 
     private static List<Shot> Read(string path)
@@ -130,7 +129,7 @@ public sealed partial class Trailer(Main main, string folder) : Node
         GC.Collect(2, GCCollectionMode.Aggressive, true, true); // two of these programs have to fit beside each other
         GD.Print($"{shot.Name}: ready after {clock.Elapsed.TotalSeconds:F0} s, {many} pictures from tick {start}, water {battle.WaterLevel:F2}, {GC.GetTotalMemory(false) / 1e6:F0} MB of {GC.GetGCMemoryInfo().TotalCommittedBytes / 1e6:F0} in use");
         // Only what the world itself sounds like: music, speech and signals belong to the player, and the trailer has its own.
-        if (ears) for (int bus = 1; bus < AudioServer.BusCount; bus++) if (!(AudioServer.GetBusName(bus) is "Effects" or "Sea" or "World" or "Ambience")) AudioServer.SetBusMute(bus, true);
+        if (ears) for (int bus = 1; bus < AudioServer.BusCount; bus++) if (!(AudioServer.GetBusName(bus) is "Effects" or "Sea" or "World" or "Ambience")) AudioServer.SetBusMute(bus, true); // no text
         if (ears) GD.Print($"ears {shot.Name} {Engine.GetProcessFrames()} {many}"); // no text. The picture of the film with which its sound begins
         double plays = 0;
         for (int n = 0; n < many; n++)
