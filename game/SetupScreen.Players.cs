@@ -84,12 +84,17 @@ public sealed partial class SetupScreen
     /// <summary>The levels as keys beside each other, for a page or a kind of match that has no field for them.</summary>
     private void LevelKeys(Container into, string id, BotLevel? now, Action<BotLevel> take)
     {
-        Button[] levels = Menu.Choice(into, [.. MatchChoice.LevelNames.Select(n => T(n))], now is { } level ? (int)level : -1, n => take((BotLevel)n), (Room - 72) / 4, Kit.High, _tight ? Kit.Small : Kit.Text);
-        int size = LevelNamesIn((Room - 72) / 4 - 32, _tight ? Kit.Small : Kit.Text);
-        for (int n = 0; n < levels.Length; n++)
+        int size = LevelNamesIn((Room - 72) / 4 - 32, _tight ? Kit.Small : Kit.Text), across = size < Kit.Small ? 2 : 4; // long words stand in two rows
+        if (across == 2) size = Kit.Text;
+        var levels = new GridContainer { Columns = across };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) levels.AddThemeConstantOverride(gap, 8); // no text
+        into.AddChild(levels);
+        var group = new ButtonGroup();
+        foreach (BotLevel level in Enum.GetValues<BotLevel>())
         {
-            levels[n].Name = $"{id}{(BotLevel)n}"; // no text
-            levels[n].AddThemeFontSizeOverride("font_size", size); // no text
+            Button key = Menu.Key(levels, T(MatchChoice.NameOf(level)), () => take(level), (Room - 48 - 8 * (across - 1)) / across, across == 2 ? Kit.Low : Kit.High, size: size, option: true);
+            (key.Name, key.ButtonGroup) = ($"{id}{level}", group); // no text
+            key.SetPressedNoSignal(level == now);
         }
     }
 

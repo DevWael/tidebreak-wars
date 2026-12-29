@@ -79,7 +79,8 @@ public sealed partial class SetupScreen
         _edges.QueueRedraw();
         _fields.Size = Vector2.Zero;
         _fields.Position = new Vector2((Size.X - _fields.GetCombinedMinimumSize().X) / 2, 16);
-        _name.Fit(wide - 2 * Slant * 0.12f - 24, _tight ? 60 : Kit.Vast, Below - 6);
+        _name.Fit(Math.Min(wide - 2 * Slant * 0.12f - 24, Size.X - 2 * (SlabFoot.Wide + 72)), // the foot rises beside it
+             _tight ? 60 : Kit.Vast, Below - 6);
         _name.Position = new Vector2((Size.X - _name.Size.X) / 2, FootTop - _name.Size.Y - 4);
         _marks?.Arrange();
         PlaceNotices();
@@ -111,7 +112,7 @@ public sealed partial class SetupScreen
         return new Rect2((room - Vector2.One * room.Y) / 2, Vector2.One * room.Y);
     }
 
-    private bool OnStage(Vector2 at) => at.Y > 8 && at.Y < FootTop - 8 && Math.Min(at.X, Size.X - at.X) > Room + Slant * (1 - at.Y / FootTop) + 10;
+    private bool OnStage(Vector2 at) => at.Y > Above && at.Y < FootTop - Below && Math.Min(at.X, Size.X - at.X) > Room + Slant * (1 - at.Y / FootTop) + 10;
 
     /// <summary>Where a place of the map file lies on its picture, from 0 to 1.</summary>
     private static Vector2 ShareOf(Texture2D picture, int[] place) => new Vector2(place[0], place[1]) / (Map.CellSize * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1)) / picture.GetSize();
