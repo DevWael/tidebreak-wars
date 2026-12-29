@@ -50,6 +50,7 @@ public partial class Battle
     {
         if (Filmed) { FollowDirector(); return; }
         if (Photo is { } eye) { FollowPhoto(eye); return; }
+        if (WatchesIsleFall(delta)) return;
         Vector2 way = Vector2.Zero;
         if (!Paused)
         {

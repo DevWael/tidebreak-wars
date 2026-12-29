@@ -92,8 +92,14 @@ public sealed partial class Match
 
     private void RunIsle()
     {
-        if (World.Isle is not { } isle || isle.FellAt != 0) return;
+        if (World.Isle is not { } isle) return;
         int tick = World.Tick;
+        if (isle.FellAt != 0)
+        {
+            if (tick - isle.FellAt == IslePlan.DropsAfter && !isle.Walled) foreach (int i in World.Below(byte.MaxValue, (x, y) => IslePlan.Oval(isle.Local(x, y).Side, isle.Local(x, y).Ahead) < 1010)) World.Harm(i, 10_000_000, isle.Player);
+            if (tick - isle.FellAt >= IslePlan.FallsFor && Winner < 0) Winner = Setup.Players[0].Side;
+            return;
+        }
         CountParts(isle);
         if (isle.FellAt != 0) return;
         switch (isle.State)
@@ -160,7 +166,9 @@ public sealed partial class Match
             isle.FellAt = World.Tick;
             isle.Marks.Clear();
             Tell(EventKind.IsleFalls, isle.FelledBy, 0, isle.X, isle.Y);
-            Winner = Setup.Players[0].Side;
+            // What is left of it shoots no more, and who came from it has nobody any more who leads him.
+            foreach (int part in isle.Parts) if (World.SlotOf(part) is >= 0 and var i) World.TakeAway(i);
+            foreach (IsleRaider crew in IsleCrews) if (World.SlotOf(crew.Id) is >= 0 and var i) { World.Give(new Command(isle.Player, OrderKind.SetStance, (int)Stance.HoldFire, -1, [crew.Id])); World.Give(new Command(isle.Player, OrderKind.Move, World.CellOf(i), -1, [crew.Id])); }
             return;
         }
         int act = isle.Gone >= IslePlan.Opens || isle.Ashore && isle.State is IsleState.Walks or IsleState.Tramples && Map.NeverCloses(Mover.Land, Map.CellAt(isle.X, isle.Y)) ? 3 : isle.Gone >= IslePlan.Breaks ? 2 : 1;
@@ -585,7 +593,7 @@ public sealed partial class Match
 
     private void EndOfIsle()
     {
-        if (Winner >= 0) return;
+        if (Winner >= 0 || World.Isle is { FellAt: > 0 }) return;
         for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { HandOver(); return; }
         for (int p = 0; p < Raider; p++) Players[p].Out = true;
         Winner = Setup.Players[Raider].Side;

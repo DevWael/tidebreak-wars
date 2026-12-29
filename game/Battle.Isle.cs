@@ -244,6 +244,31 @@ public partial class Battle
         if (since is > 4.2f and < 40) _effects.Vent(it.On(new Vector3(0, 40, -12)), Vector3.Up * 15, 6, 14 * Mathf.SmoothStep(40, 10, since), delta);
     }
 
+    private float _isleWatch;                               // from 0 to 1: how far the view has gone to where one sees it fall
+    private bool _isleLeft;                                 // the player looks at something else
+
+    /// <summary>When its heart is out, the view goes to where all of it can be seen, low over the sea. Whoever moves the view himself keeps it.</summary>
+    private bool WatchesIsleFall(float delta)
+    {
+        if (Now.Isle is not { FellAt: > 0 } isle || _isle == null || _finale != null || !Settings.Has(Habit.Scenes) || Watching && Replay != null || !_follows && !OS.GetCmdlineUserArgs().Contains("--scene")) { _isleWatch = 0; return false; }
+        if (Pad.View != Vector2.Zero || Keys.Holds(Act.ScrollLeft) || Keys.Holds(Act.ScrollRight) || Keys.Holds(Act.ScrollUp) || Keys.Holds(Act.ScrollDown)) _isleLeft = true;
+        if (_isleLeft) return false;
+        if (_isleWatch == 0) { _isleEye = Camera.GlobalTransform; Dress(false); HudHidden = true; Selected.Clear(); }
+        _isleWatch = Math.Min(1, _isleWatch + delta / 2.6f);
+        float since = (Now.Tick - isle.FellAt) / (float)Tide.TicksPerSecond + (float)(_sinceTick * 1), part = Mathf.SmoothStep(0, 1, _isleWatch);
+        Vector3 middle = new(isle.Place.X, WaterLevel, isle.Place.Y);
+        // From the side of the land, where the players are.
+        Vector3 home = HomePlace with { Y = middle.Y }, way = (home - middle).Normalized();
+        way = way.Rotated(Vector3.Up, 0.45f + 0.018f * since);
+        Vector3 eye = middle + way * (285 + 3.2f * since);
+        eye.Y = Math.Max(WaterLevel, BedAt(eye.X, eye.Z)) + 42 - 0.8f * since;
+        var there = new Transform3D(Basis.Identity, eye).LookingAt(middle + Vector3.Up * (34 - 14 * Mathf.SmoothStep(4, 9, since)), Vector3.Up);
+        Camera.GlobalTransform = _isleEye.InterpolateWith(there, part);
+        Camera.Position += Shaking;
+        return true;
+    }
+    private Transform3D _isleEye;
+
     // ---- What happens to it ----
 
     private void ReactToIsle(Event happened, Vector3 place)

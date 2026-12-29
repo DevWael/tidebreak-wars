@@ -338,13 +338,16 @@ def pine(m, at, high):
 BALL = None
 
 
-def ball():
+def ball(fine=2):
     global BALL
-    if BALL is None:
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
+    if BALL is None or fine != 2:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=fine, radius=1)
         o = bpy.context.object
         BALL = (np.array([v.co[:] for v in o.data.vertices])[:, [0, 2, 1]] * [1, 1, -1], [tuple(p.vertices) for p in o.data.polygons])
         bpy.data.objects.remove(o)
+        if fine != 2:
+            shape, BALL = BALL, None
+            return shape
     return BALL
 
 
@@ -595,7 +598,7 @@ def shield():
 def ballpiece():
     """The ball of the shield, and a ring around it. It turns."""
     m = Piece()
-    v, f = ball()
+    v, f = ball(4)
     m.add(v * 2.9, f, LENS, 1.0, crease=80)
     n = 32
     q = np.arange(n) * TURN / n
@@ -612,6 +615,10 @@ def gun_base():
     for k in range(10):
         q = k * TURN / 10
         m.box((6.0 * np.sin(q), 2.3, 6.0 * np.cos(q)), (0.6, 0.7, 0.6), STEEL, turn=q)
+    for q, w, h, d, what in ((2.5, 1.8, 1.2, 1.1, WOOD), (2.75, 1.6, 0.9, 1.1, WOOD), (3.0, 1.1, 1.5, 1.1, RUST), (3.9, 2.4, 1.0, 1.0, WOOD), (-2.4, 1.2, 1.8, 1.2, STEEL)):
+        m.box((7.9 * np.sin(q), h / 2, 7.9 * np.cos(q)), (w, h, d), what, turn=q + 0.2)
+    for k in range(5):
+        m.tube((8.0 * np.sin(3.3 + 0.12 * k), 0, 8.0 * np.cos(3.3 + 0.12 * k)), (8.0 * np.sin(3.3 + 0.12 * k), 1.1, 8.0 * np.cos(3.3 + 0.12 * k)), 0.36, RUST if k % 2 else ACCENT, n=8)
     return m
 
 
@@ -644,8 +651,8 @@ def gun_top():
 def heart():
     """A ball of fire. Origin in its middle."""
     m = Piece()
-    v, f = ball()
-    m.add(v * 9.2 * (1 + 0.05 * fbm(v * 9, 3, 51, 2))[:, None], f, FIRE, 1.0, crease=80)
+    v, f = ball(4)
+    m.add(v / np.linalg.norm(v, axis=1, keepdims=True) * 9.2 * (1 + 0.04 * fbm(v * 9, 3, 51, 2))[:, None], f, FIRE, 1.0, crease=80)
     return m
 
 
@@ -734,7 +741,7 @@ def girder(m, z0, z1, w0, w1, h0, h1, mat=STEEL):
         q = [(z0 + (z1 - z0) * t, w0 + (w1 - w0) * t, h0 + (h1 - h0) * t) for t in (a, b)]
         v = np.array([(sx * w * (1 if abs(sy) < 1 else 0.62), sy * h, z) for z, w, h in q for sx, sy in ((-1, -0.45), (-1, 0.45), (-1, 1), (1, 1), (1, 0.45), (1, -0.45), (1, -1), (-1, -1))])
         v[:, 1] *= 1
-        m.add(v, [(i, (i + 1) % 8, (i + 1) % 8 + 8, i + 8) for i in range(8)] + [tuple(range(7, -1, -1)), tuple(range(8, 16))], mat, tint=0.4 + 0.2 * rng.random())
+        m.add(v, [(i, i + 8, (i + 1) % 8 + 8, (i + 1) % 8) for i in range(8)] + [tuple(range(8)), tuple(range(15, 7, -1))], mat, tint=0.4 + 0.2 * rng.random())
     m.tube((0, 0, z0), (0, 0, z1), min(w0, h0) * 0.6, DARK, min(w1, h1) * 0.6, 12)
 
 
@@ -933,6 +940,27 @@ def paint_deck(path):
         over(smooth(r, r - 1, far), (0.50, 0.48, 0.44))
         over(smooth(0.4, 0.1, np.abs(np.hypot(x - px, z - pz) - r + 2.2)) * 0.8, (0.85, 0.62, 0.16))
     over(smooth(20.5, 19.5, np.abs(x)) * smooth(11.5, 10.5, np.abs(z - 52)), (0.46, 0.46, 0.45))
+    # Who lives here grows what he eats: fields in strips, in the four corners of the island.
+    for fx0, fz0, wide_, deep_, turn, tones in ((-30, 44, 17, 21, 0.10, ((0.42, 0.36, 0.16), (0.30, 0.38, 0.12))), (70, 11, 15, 12, 0.2, ((0.50, 0.42, 0.17), (0.36, 0.27, 0.16))), (-72, 12, 14, 12, -0.25, ((0.30, 0.38, 0.12), (0.48, 0.40, 0.18))),
+                                               (30, -52, 26, 12, 0.12, ((0.36, 0.27, 0.16), (0.44, 0.40, 0.15))), (-31, -52, 25, 12, -0.12, ((0.34, 0.40, 0.13), (0.50, 0.42, 0.17)))):
+        if abs(fx0) == 30 and fz0 == 44:
+            continue
+        co, si = np.cos(turn), np.sin(turn)
+        u, v = (x - fx0) * co + (z - fz0) * si, -(x - fx0) * si + (z - fz0) * co
+        area = smooth(wide_ / 2 + 0.3, wide_ / 2 - 0.3, np.abs(u)) * smooth(deep_ / 2 + 0.3, deep_ / 2 - 0.3, np.abs(v))
+        strip = np.floor((u + 40) / 4.4)
+        rows = 0.5 + 0.5 * np.sin(v * TURN / 0.9)
+        for odd in (0, 1):
+            over(area * (strip % 2 == odd) * 0.92, tones[odd])
+        c *= (1 - 0.30 * area * rows * 0.8)[..., None]
+        over(area * smooth(0.35, 0.15, np.abs((u + 40) % 4.4 - 2.2 + 2.2) % 4.4) * 0.6, (0.42, 0.34, 0.24))
+    # A square before the village, and bays for tanks beside the hangar.
+    over(smooth(9, 8.4, np.hypot(x, (z - 14.8) * 1.6)), (0.52, 0.47, 0.40))
+    over(smooth(0.3, 0.12, np.abs(np.hypot(x, (z - 14.8) * 1.6) - 6)) * 0.6, (0.72, 0.66, 0.55))
+    for sx in (-1, 1):
+        bay = smooth(5.4, 5.0, np.abs(x - sx * 48)) * smooth(11.5, 11.0, np.abs(z - 41))
+        over(bay, (0.44, 0.44, 0.43))
+        over(bay * smooth(0.25, 0.1, np.abs((z - 41 + 11) % 5.5)) * 0.85, (0.88, 0.85, 0.75))
     # Soldiers play here in the evening.
     fx, fz = np.abs(x), np.abs(z - 29.5)
     inside = smooth(17, 16.6, fx) * smooth(9.8, 9.4, fz)
