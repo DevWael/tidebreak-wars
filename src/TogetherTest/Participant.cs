@@ -96,7 +96,7 @@ internal sealed class Participant : IDisposable
             FromState = true;
             if (arrival.Repairs && _kept != null && _keptAt == arrival.Tick) { Repairs++; Differed = MatchState.Difference(MatchState.Load(_kept).Match, _state.Match); }
         }
-        (Match, _since, Chronicle) = (_state.Match, 0, arrival.Chronicle);
+        (Match, _since, Chronicle, Sunken) = (_state.Match, 0, arrival.Chronicle, new SunkList(arrival.Past.Sunken));
         // Everybody has the robots of all, so that whatever they measure is measured everywhere.
         _robots = Session.Persons.ToDictionary(p => p.Player, p => new Robot(Match, (byte)p.Player, _level));
         if (arrival.State == null) Chronicle.Print(Match);
@@ -108,7 +108,7 @@ internal sealed class Participant : IDisposable
         Match match = Match!;
         int tick = match.World.Tick;
         if (_untold is { } last) { Session.Took(last.Tick); Session.Did(last.Tick + 1, () => last.Print); _untold = null; }
-        if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle); }
+        if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle, new Past(Sunken.Until(tick), [], [])); }
         turn.Into(match);
         foreach (Change change in turn.Changes) if (change.Kind == ChangeKind.PersonTakes) _robots[change.Player] = new Robot(match, change.Player, _level); // on every machine in the same tick
         Heard += turn.Orders.Count(o => Session.IsMine(o, tick));
@@ -119,7 +119,9 @@ internal sealed class Participant : IDisposable
         if (Villages.Hurry) foreach (int p in _robots.Keys) Plan(match, (byte)p);
         _thinks = null;
         if (tick == CheatsAt) match.Players[^1].Money += 7;
+        match.World.KeepEvents = true;
         match.Step();
+        Sunken.Note(match);
         match.World.Events.Clear();
         Chronicle.Print(match);
         if (TellsLate) _untold = (tick, Session.WantsPrint(tick + 1) ? match.Fingerprint() : 0);
@@ -153,6 +155,9 @@ internal sealed class Participant : IDisposable
         if (turn == 2 && waves.Until - match.World.Tick < 600) match.Give(new Command(me, OrderKind.CallWave, 1, -1, []));
         if (turn == 3 && match.World.Tick % 3000 < 500 && Enumerable.Range(0, match.World.Count).FirstOrDefault(i => match.World.Player[i] == me && match.CanBeGiven(i), -1) is >= 0 and var gift) match.Give(new Command(me, OrderKind.GiveUnits, -1, -1, [match.World.IdOf(gift)], Type: (me + 1) % (match.Players.Length - 1)));
     }
+
+    /// <summary>The ships that went down, also before he came: every screen shows the same ones.</summary>
+    public SunkList Sunken { get; private set; } = new();
 
     public void Dispose() => Session.Dispose();
 }
