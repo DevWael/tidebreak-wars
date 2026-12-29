@@ -24,6 +24,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from same_levels import needless
+
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
 LEGS = {"thigh_L": 4, "shin_L": 5, "thigh_R": 6, "shin_R": 7}
 ROTORS = {"rotor_BL": 8, "rotor_BR": 9, "rotor_FL": 10, "rotor_FR": 11}
@@ -99,6 +101,10 @@ def write_glb(path, levels, with_parts):
         blob.extend(array.tobytes())
         return len(gltf["accessors"]) - 1
 
+    # A level that is the same as the next coarser one is left out: the game shows that one instead. See tools/same_levels.py.
+    gone = needless({level: [(part.dtype.str, part.shape, part.tobytes()) for part in (mesh if with_parts else [*mesh[:3], mesh[4]])] for level, mesh in levels})
+    levels = [(level, mesh) for level, mesh in levels if level not in gone]
+    gltf["scenes"] = [{"nodes": list(range(len(levels)))}]
     for level, (place, normal, uv, extra, faces) in levels:
         attributes = {"POSITION": add(place, "VEC3", 34962), "NORMAL": add(normal, "VEC3", 34962), "TEXCOORD_0": add(uv, "VEC2", 34962)}
         if with_parts:
