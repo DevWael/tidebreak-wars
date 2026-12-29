@@ -105,25 +105,27 @@ public abstract partial class SidesScreen : ChoiceScreen
 
     private protected void AddKind(Kind[] all, bool on = true)
     {
-        float wide = Math.Min(_tight ? 280 : 360, all.Max(k => Look.Wide(k.Name, Kit.Text, Look.Strong)) + 56);
-        Button field = WordField(_foot.Keys, Kinds, wide, on, all.First(k => k.Now).Name, under => OpenList(under, T("Match"), 1, // no text
-            [.. all.Select(k => (k.Id, k.Name, "", true, k.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!k.Now) k.Take(); })))]), firm: true);
-        field.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        field.SetMeta(Lists, all.Select(k => k.Name).ToArray());
-        field.SetMeta(Stands, all.First(k => k.Now).Name);
+        Kind now = all.First(k => k.Now);
+        Button key = null!;
+        key = _foot.Small(now.Name, SignOf(now.Id), () => OpenList(key, T("Match"), 1,
+            [.. all.Select(k => (k.Id, k.Name, "", true, k.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!k.Now) k.Take(); })))]));
+        (key.Name, key.Disabled) = (Kinds, !on);
+        key.SetMeta(Lists, all.Select(k => k.Name).ToArray());
+        key.SetMeta(Stands, now.Name);
     }
 
+    private static string SignOf(string kind) => kind switch { "KindHarbour" => "anchor", "Survival" or "KindSurvival" => "wave", "KindIsle" => "lighthouse", "KindVents" => "vent", "KindStory" => "book", "KindTourney" => "best", "KindSharp" => "star", _ => "base" }; // no text
+
     /// <summary>A firm field above the coast. Where its value does not say what it sets, a word stands before it.</summary>
-    /// <param name="all">What can stand in it: it is as wide as the longest of them.</param>
-    private protected Button SetField(string id, string sets, string word, string[] all, Action<Control> open, bool on = true)
+    private protected Button SetField(string id, string sets, string word, Action<Control> open, bool on = true)
     {
-        float most = (Size.X - 2 * (Room + Slant) - 60) / 2, before = sets == "" ? 0 : Look.Wide(Shown(sets), Kit.Text, Look.Letters) + 12;
-        float wide = Math.Clamp(all.Max(w => Look.Wide(Shown(w), Kit.Title, Look.Strong)) + before + 56, 180, most);
+        // All of them have one size, on every page.
+        float wide = Math.Min(320, (Size.X - 2 * (Room + Slant) - 60) / 2), before = sets == "" ? 0 : Look.Wide(Shown(sets), Kit.Text, Look.Letters) + 12;
         return Field(_fields, id, wide, on, (on, room) =>
         {
             if (sets != "") Look.Plain(on, new Vector2(room.Position.X + 12, room.GetCenter().Y + Kit.Text * 0.36f), sets, Kit.Text, Kit.Quiet);
             float left = room.Position.X + 12 + before;
-            int size = Menu.Letters(word, Kit.Title, room.End.X - left - 4, Look.Strong, true);
+            int size = Menu.Letters(word, Kit.Text, room.End.X - left - 4, Look.Strong, true);
             Look.Plain(on, new Vector2(left, room.GetCenter().Y + size * 0.36f), word, size, Kit.Rest, font: Look.Strong);
         }, open, firm: true);
     }
@@ -133,7 +135,7 @@ public abstract partial class SidesScreen : ChoiceScreen
     private protected void LevelField(BotLevel? now, Action<BotLevel> take, bool on = true)
     {
         string[] names = [.. MatchChoice.LevelNames.Select(n => T(n))];
-        SetField("LevelOfAll", T("Level"), now is { } same ? T(MatchChoice.NameOf(same)) : T("Mixed", "levels"), [.. names, T("Mixed", "levels")], under => OpenList(under, T("Level"), 1, // no text
+        SetField("LevelOfAll", T("Level"), now is { } same ? T(MatchChoice.NameOf(same)) : T("Mixed", "levels"), under => OpenList(under, T("Level"), 1, // no text
             [.. Enum.GetValues<BotLevel>().Select(l => ($"All{l}", T(MatchChoice.NameOf(l)), "", true, l == now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); take(l); })))]), on) // no text
             .SetMeta(Lists, names);
     }

@@ -82,7 +82,7 @@ public sealed partial class TogetherScreen
         if (_session!.Evening is { IsEmpty: false } && sides > 1 && chairs.Count(c => c.Kind == ChairKind.Person) > 2) Form("NextTeams", T("Mix the teams"), false, MixTeams);
         // Other teams than the usual ones are said by their sizes, as on the set-up.
         string now = forms.FirstOrDefault(f => f.Chosen).Name ?? (sides == 1 ? T("All are in one team") : all.GroupBy(t => t).OrderBy(t => t.Key != Mine.Team).Select(t => $"{t.Count()}").Aggregate((some, team) => T($"{some} against {team}")));
-        SetField("TeamForm", "", now, [.. forms.Select(f => f.Name), now], under => OpenList(under, T("Who plays"), 1, // no text
+        SetField("TeamForm", "", now, under => OpenList(under, T("Who plays"), 1, // no text
             [.. forms.Select(f => (f.Id, f.Name, "", true, f.Chosen, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!f.Chosen) f.Press(); })))]), IsHost);
         if (CanChangeSides) AddNextSides();
         else if (computers)
@@ -151,7 +151,7 @@ public sealed partial class TogetherScreen
         AddBand(own, new Band
         {
             Name = id, Nation = Nation.Find(chair.Country), Called = person ? chair.Name : open ? T("Waiting") : Nation.Find(chair.Country) is { } nation ? Shown(nation.Name) : _nobody ? "" : T("Surprise"), Says = [.. says], Part = _shown.Story is { } story ? T(story.Plan.Parts![story.PlayerOf(at) == 0 ? 0 : 1]) : "", Which = at, Mine = me, Awaits = open,
-            HasDisc = dressed, Colour = chair.Colour < 0 ? null : chair.Colour, Start = chair.Start < 0 || !CanPlace ? null : chair.Start, Holds = person && at > 0 && !chair.Ready,
+            HasDisc = dressed, Colour = chair.Colour < 0 ? null : chair.Colour, Start = chair.Start < 0 || !CanPlace ? null : chair.Start, Places = CanPlace, Person = person, Holds = person && at > 0 && !chair.Ready,
             Won = person ? () => CupsOf(at) : null, Also = person && _shown.Race != null && RaceHere != null ? RacerOf(chair) : null, Disabled = AboutOf(id) == null,
         });
     }
