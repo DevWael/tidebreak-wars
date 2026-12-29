@@ -4,9 +4,13 @@ You are the sound agent for a computer game. You turn text into speech. This one
 
 **You give back one zip, `tidebreak-voices-arabic.zip`, with @@COUNT@@ sound files.** You work in one go. Nobody answers questions, and nobody listens before you are done.
 
-**Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So the first rule stands above all others:
+**Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So two rules stand above all others. You will meet them again and again in this file, on purpose: agents forget them after some hundred lines.
 
-> **A line that is only read is a mistake, also when every word is right.** Rather a take that is a little rough and alive than one that is clean and flat.
+> **RULE ONE. Every voice is a born Egyptian,** from Cairo or Alexandria, and speaks as people there talk today, with feeling. All of them: also the "Russian" and the "Chinese". No Standard Arabic pronunciation, no Gulf or Levantine accent, no foreign accent, no reading voice.
+>
+> **القاعدة الأولى: كل الأصوات مصرية ١٠٠٪، من القاهرة أو إسكندرية، بتتكلم زي الناس في الشارع النهارده، وبإحساس. لا فصحى، ولا لهجة تانية، ولا صوت حد بيقرا.**
+>
+> **RULE TWO. A line that is only read is a mistake, also when every word is right.** Play the moment, do not read the words. Rather a take that is a little rough and alive than one that is clean and flat.
 
 Five more rules:
 
@@ -14,7 +18,21 @@ Five more rules:
 2. **Say the words exactly as they are written.** Never "correct" Egyptian into Standard Arabic. Add no words. A breath, a short laugh or a sigh is allowed only where the line asks for it.
 3. **Never invent lines and never change file names.**
 4. **There is always a zip at the end.** Files that are really impossible go into `missing.csv` with the reason. @@NINETY@@ good files are a success. No zip is a failure.
-5. **Do not print the whole table.** @@COUNT@@ rows fill your memory. Work person by person.
+5. **Do not print the whole table.** @@COUNT@@ rows fill your memory. Work person by person, in packs of 50, and **after each pack read part 0 again.**
+
+---
+
+## 0. The card for your wall
+
+Read it before each person and after every 50 lines.
+
+1. **Egyptian.** ج is g (gamal). ق is a stop of the breath ('alb). No "th". ها-, بي-, ما...ش as in Cairo.
+2. **Who is it?** Read the row of this person again: age, temper, breath.
+3. **What has just happened?** Read `moment`. Want something from somebody.
+4. **How strong?** `feeling` 1 to 5. One word is hit, the melody goes somewhere.
+5. **Different from the line before.** Another start, another height, another speed.
+6. **Refuse a take** that is flat; too clean; too slow; has a sound of Standard Arabic; has the same melody as the line before; sounds like an announcement.
+7. **After every 50 lines stop.** Take five of them by chance and ask of each: *Is this an Egyptian who feels it, or somebody who reads?* What fails is made again, and its neighbours are tested too, before you go on. Write the result into `progress.csv`.
 
 ---
 
@@ -39,10 +57,10 @@ Five more rules:
 |---|---|---|---|
 | Announcers: the voice of the harbour, one for each country the player can choose | 520 | `a_COUNTRY_LINE` | Egyptian |
 | Crews that answer when the player clicks, sends, attacks, uses the trick or calls back | 372 | `v_CREW_ACTION` | Egyptian |
-| Enemy commanders, at the start and the end | 30 | `e_COUNTRY_EVENT` | Standard Arabic; Hatem of Egypt speaks Egyptian |
-| Lines of the story | @@MISSIONS@@ | `m_MISSION_EVENT` | Standard Arabic; Hatem Egyptian |
+| Enemy commanders, at the start and the end | 30 | `e_COUNTRY_EVENT` | Egyptian |
+| Lines of the story | @@MISSIONS@@ | `m_MISSION_EVENT` | Egyptian |
 
-The names of countries in files only say who is meant. **Nobody has a foreign accent.** A person called `announcer-russia` is an old Egyptian grandmother, `unit-germany` an exact Egyptian who measures everything. Commanders speak clean, dramatic Standard Arabic without any accent, like the best dubbed series: big feeling, exact words, no newsreader.
+The names of countries in files only say who is meant. **Everybody is Egyptian, as in the great Egyptian dubbing of films:** there a Scottish king and a Chinese dragon speak like people from Cairo, and everybody loves them for it. `announcer-russia` is an old Egyptian grandmother, `unit-germany` an exact Egyptian who measures everything, the commander with the Russian name a tired old Egyptian captain. They differ in temper, words, breath and rhythm, never in accent.
 
 ### The cast
 
@@ -52,7 +70,7 @@ Look for a **person**, not for a beautiful voice. "Hz" is the usual middle of th
 @@PEOPLE@@
 ```
 
-**How to cast.** For each person make three candidates. Each says one calm line, one warning or attack and one funny line of that person. Refuse a candidate that
+**How to cast.** Only voices from Egypt: the locale `ar-EG` where the program has one, or a voice that is called Egyptian and passes the four sentences of part 4. **A voice that is not Egyptian is not used, whatever its quality.** For each person make three candidates. Each says one calm line, one warning or attack and one funny line of that person. Refuse a candidate that
 
 - says **ج** as "j" in Egyptian (it is g as in "go") or **ق** as "q" in قال, قلب, دلوقتي;
 - sounds like a newsreader, a teacher of grammar, a telephone menu or an advertisement;
@@ -110,8 +128,9 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 
 ### Kinds of lines
 
+- **Answers to a click** are two to four words, one second long. They are heard hundreds of times: fresh, quick, and in one second one knows who it is.
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. At "..." stop for a quarter of a second, then let the last part fall: lower, drier, a little faster. Never laugh about your own joke.
-- **Warnings** begin at full speed with the first sound. The first word is a hand on your arm. The number (**عشر ثواني**) and the place (**العالي**, **الغويط**) are the clearest words.
+- **Warnings** are over in two to three seconds. They begin at full speed with the first sound. The first word is a hand on your arm. The number (**عشر ثواني**) and the place (**العالي**, **الغويط**) are the clearest words.
 - **News that comes often** (building ready, sold, cancelled) is light and quick, thrown over the shoulder, with the temper of the person.
 - **Losses** are one breath long. Quieter, a little lower, then back to work. No funeral.
 - **Attacks** have joy and energy, never hate.
@@ -122,11 +141,28 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 
 ## 4. Egyptian for a machine
 
-Egyptian here means Cairo, as in films and comedies. Alexandria may be heard in the announcer of Egypt and in the ship's captain.
+**Again rule one: this is Cairo, today.** Alexandria may be heard in the announcer of Egypt and in the ship's captain. Nobody in this file speaks Standard Arabic.
+
+### Wrong and right
+
+| Word | Wrong reading | Right |
+|---|---|---|
+| جاهزين | jaahi-ZEEN | gah-ZEEN |
+| قلبي | QAL-bi | 'AL-bi |
+| قدّامكم | qud-DAA-ma-kum | 'ud-dam-KOM |
+| ثانية, ثواني | THAA-ni-ya | SAN-ya, sa-WAA-ni |
+| هنكسب | sa-NAK-sib, ha-na-KSAB | ha-NIK-sab |
+| بيضربوا | yaD-ri-BOO-na | bi-yiD-RA-boo |
+| المبنى راح | al-mab-NAA RAA-Ha | el-MAB-na RAAH |
+| عشر ثواني | 'ash-ru tha-waa-nin | 'A-shar sa-WAA-ni |
+| النهارده | an-na-haar haa-dhaa | en-na-HAR-da |
+| مافيش | maa-fee-shay' | ma-FEESH |
+
+### The sounds
 
 | Write | Say | Watch out |
 |---|---|---|
-| ج | g: جاهز = GAA-hiz, الجزمة = eg-GAZ-ma | never j. In Standard Arabic of the commanders it is j |
+| ج | g: جاهز = GAA-hiz, الجزمة = eg-GAZ-ma | never j |
 | ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo', القاع = el-'aa' | stays q in القاعدة, القيادة, القاهرة, انطلق, القافية, قائد |
 | ث, ذ | t or s, d or z, already written so: تلاتة, دي, تاني | never "th" |
 | هـ before a verb | the future: هنكسب = ha-NIK-sab, هتغرق = ha-TIGH-ra' | the h is heard |
@@ -135,7 +171,7 @@ Egyptian here means Cairo, as in films and comedies. Alexandria may be heard in 
 | ده, دي, كده, إيه, ليه, فين | da, di, KI-da, eh, leh, fehn | not "dah", not "ay" |
 | المية | el-MAY-ya, the water | not "mi'a", a hundred |
 | ع الـ | 'al: ع العالي = 'al-'AA-li | one word |
-| عشر ثواني | 'a-shar sa-WAA-ni | in Standard Arabic thawaanin |
+| عشر ثواني | 'a-shar sa-WAA-ni | never thawaanin |
 | إنتَ / إنتِ | EN-ta to a man, EN-ti to a woman | |
 | يا | short and thrown at the name: ya-w-LAAD, ya-FAN-dim | |
 | اللي | EL-li | |
@@ -144,8 +180,7 @@ Egyptian here means Cairo, as in films and comedies. Alexandria may be heard in 
 
 - **Do not add vowel signs yourself** and do not run the text through a program that adds them: it makes Standard Arabic out of Egyptian. The column `say` has the signs that are needed.
 - **When a word stays wrong,** respell only this word for the tool (قال as ءال), and note it in `spelling.csv`. The spoken word must stay the same.
-- **Commanders and story in Standard Arabic:** every ending that is written with a sign is spoken; at the end of a sentence it falls away.
-- Numbers stand in the texts as they are read. "1961" is said in words: Hatem تسعمية واحد وستين with ألف before it, the others ألف وتسعمئة وواحد وستون.
+- Numbers are written out in the column `say`.
 
 **Sentences to test a voice.** Can it say them like somebody in a Cairo street?
 
@@ -183,14 +218,16 @@ General: **stability down, expression up.** Speed and volume of the tool are use
 | 1 | Save this file as `Tidebreak-Voices-Arabic.md` and the script of part 8 beside it as `check.py`. Run `python3 check.py list` | `lines.csv` has @@COUNT@@ rows |
 | 2 | Choose the tool with the test sentences | It passes for a man and a woman |
 | 3 | Cast all people, part 2 | `cast.json` is complete |
-| 4 | Make these twelve first and judge them as if you hated us: @@FIRST@@ | None of them is a reading |
-| 5 | Everything, person by person. **Takes: 3 for each line, 5 for feeling 4, 8 for feeling 5.** Change something between takes: the direction, the stability, the speed, not only the seed | `todo` shows nothing |
+| 4 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading |
+| 5 | Everything, person by person. **Takes: 3 for each line, 5 for feeling 4, 8 for feeling 5.** Stop after every 50 lines, part 0. Change something between takes: the direction, the stability, the speed, not only the seed | `todo` shows nothing |
 | 6 | Choose the takes (below), finish the files, `check.py alive` after each person | No FLAT line is left |
 | 7 | `check.py check` for everything, repair, write `notes.txt`, `check.py pack` | The zip is there |
 
 Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `FOLDER/sounds/FILE.ogg`. After an interruption run `todo` and go on. Files that are there and good are not made again.
 
 **Short lines** lose their life when they are made alone. Make them inside a little scene of the same person: the line before, this line, the line after, then cut it out. Never cut a sound.
+
+**Refused at once:** flat; too clean, like an advertisement; too slow; one sound of Standard Arabic (j, q, th, an ending -un or -in); the same melody as the line before.
 
 **Choosing the liveliest take, not the cleanest:**
 
@@ -214,6 +251,8 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 ## 7. All lines
 
+**Before you begin, and after every 50 lines: part 0.** Rule one: born Egyptians, Cairo today. Rule two: nobody reads. Each person has a reminder at the head, `#` begins it.
+
 `@` begins a person. A row has the eleven parts of part 3.
 
 ```lines
@@ -236,6 +275,7 @@ Save it as `check.py` beside this file.
 
 - [ ] Twenty lines, chosen by chance, tested again with other eyes: would somebody in Cairo laugh, jump up or feel warm?
 - [ ] No two people can be mistaken for each other.
+- [ ] Every single voice is Egyptian, also the commanders.
 - [ ] No "j" and no "q" where Egyptian has g and a catch in the throat.
 - [ ] The two sea warnings of each announcer cannot be mixed up.
 - [ ] `python3 check.py check FOLDER` has no faults, and at most 2 of 100 flat lines.
