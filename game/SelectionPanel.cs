@@ -81,7 +81,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             string name = Big(type);
             float left = strip.Size.X - 17 - (count > 1 ? Wide($"x{count}", Kit.Text, Title) + 7 : 0), wide = Wide(name, Kit.Text, Title); // a large army has a long number
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? 13 : 10, (int)(20 * left / wide)) : 20, Ink, font: Title);
-            if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", Kit.Text, Gold, HorizontalAlignment.Right, Title);
+            if (count > 1) Plain(this, strip.Position + new Vector2(strip.Size.X - 8, 22), $"x{count}", Kit.Text, Quiet, HorizontalAlignment.Right, Title);
         }
         DrawRect(frame, new Color(Line, Hovers(frame) ? 0.9f : 0.5f), false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
