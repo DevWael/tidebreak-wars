@@ -40,9 +40,12 @@ public static partial class Ahead
             // Without a renderer, and with the simple one, there is nothing to be made. Tests and tools have no time for it: only a player gives the program no words of his own.
             string[] words = OS.GetCmdlineUserArgs();
             if (words.Length > 0 && !words.Any(w => w.StartsWith("--loads=") || w.StartsWith("--firsts=")) || DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || words.Contains("--cold")) { _warm = true; return false; }
+            _things = new(Things());
+        }
+        if (_view == null)
+        {
             main.AddChild(_view = View(main.GetViewport()));
             _view.AddChild(_hidden = new Node3D { Visible = false });
-            _things = new(Things());
         }
         if (++_pause % Between != 0) return true;
         if (_things.TryDequeue(out Func<Node>? thing))
@@ -52,17 +55,16 @@ public static partial class Ahead
             return true;
         }
         if (_pause % 100 != 0) return true; // the last ones are still made
+        _warm = true;
         Leave();
         return false;
     }
 
-    /// <summary>A match begins, or all is done: the little picture goes. What was made stays.</summary>
+    /// <summary>A match begins, or all is done: the little picture goes. What was made stays, and the next menu goes on with the rest.</summary>
     private static void Leave()
     {
-        if (_view == null) return;
-        _warm = true;
-        if (GodotObject.IsInstanceValid(_view)) _view.QueueFree();
-        (_view, _hidden, _things) = (null, null, null);
+        if (_view != null && GodotObject.IsInstanceValid(_view)) _view.QueueFree();
+        (_view, _hidden) = (null, null);
     }
 
     private static SubViewport View(Viewport like)

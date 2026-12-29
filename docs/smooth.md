@@ -70,7 +70,6 @@ What was done:
 | The first two minutes of a match | 7,197 | 1.3 ms | 4 | 26 ms, the first picture of the match |
 | Eight big weapons, one after the other | 15,209 | 1.6 ms | 13 | 45 ms, the flash of the Tsar Bomb |
 | The ghost ship, from its horn to its wreck | 10,978 | 1.7 ms | 1 | 18 ms |
-KINDS
 
 So the program has no long pictures left there. What is left is the graphics card, which makes a shader ready when it sees it for the first time. Those are made beside the menu now ([quick.md](quick.md#shaders)). `--shaders` lists the pictures in which some were still made: 19 with eight big weapons before, 8 now.
 
