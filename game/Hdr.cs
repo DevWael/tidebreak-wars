@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public static class Hdr
 {
-    /// <summary>Development only: --hdr draws the picture as for such a screen, also where there is none. --hdr=raw leaves out the curve, to measure what the world itself has.</summary>
+    /// <summary>Development only: --hdr draws the picture as for such a screen, also where there is none. --hdr=raw leaves out the curve, to measure what the world itself has. --hdr=can only says that the screen could, and the setting decides.</summary>
     private static readonly string? Forced = OS.GetCmdlineUserArgs().FirstOrDefault(a => a == "--hdr" || a.StartsWith("--hdr="));
     private static Window? _window;
 
@@ -32,7 +32,7 @@ public static class Hdr
             _window = window;
             window.OutputMaxLinearValueChanged += Measure;
         }
-        bool on = Forced != null || Video.Has(Setting.Hdr) && (On || Fits);
+        bool on = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (On || Fits);
         if (on == On) return;
         On = on;
         window.UseHdr2D = on;
@@ -49,6 +49,7 @@ public static class Hdr
     private static void Panels(Window window)
     {
         SceneTree tree = window.GetTree();
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("in_light"), On ? 1.0f : 0.0f); // no text
         if (On)
         {
             _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://panel_light.gdshader") };
@@ -65,7 +66,20 @@ public static class Hdr
 
     private static void Cover(Node node)
     {
-        if (node is CanvasItem { Material: null, UseParentMaterial: false } item && item.GetViewport() == _window) item.Material = _paint;
+        // The engine cuts the children of a cutting one with a paint of its own.
+        if (node is CanvasItem { Material: null, UseParentMaterial: false, ClipChildren: CanvasItem.ClipChildrenMode.Disabled } and not CanvasGroup and CanvasItem item && item.GetViewport() == _window) item.Material = _paint;
+    }
+
+    /// <summary>A tiny page as the panels are drawn with HDR: a field, words and a picture. With it the engine makes ready what it needs for them.</summary>
+    internal static Node Flat()
+    {
+        var view = new SubViewport { Size = new Vector2I(16, 16), Disable3D = true, UseHdr2D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        foreach (CanvasItem item in (CanvasItem[])[new ColorRect { Size = new Vector2(8, 8) }, new Label { Text = "1" }, new Panel { Size = new Vector2(8, 8) }, new Line2D { Points = [Vector2.Zero, new Vector2(8, 8)], Width = 2 }, new TextureRect { Texture = GD.Load<Texture2D>("res://icon/icon.png") }]) // no text
+        {
+            view.AddChild(item);
+            item.Material = _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://panel_light.gdshader") };
+        }
+        return view;
     }
 
     // The hottest part of fire, lamps and beams, and the sun on the waves: as much more as the screen has room for. See bright.gdshaderinc.
@@ -80,20 +94,26 @@ public static class Hdr
         Changed?.Invoke();
     }
 
+    // AgX with these three has the middle tones that ACES has: found over the light of the twelve moments, for screens with 1 to 8 times white, and the same for all of them. docs/light.md
+    private const float Exposure = 1.3f, Contrast = 1.65f, Tint = 0.9f;
+
     /// <summary>
-    /// The curve for what is brighter than the screen. Without HDR it is ACES as always. It ends at 1, so with HDR it is AgX, with an exposure and a contrast that make the same
-    /// middle tones of it: to 80 % of white they differ by less than 2 of 255 on a screen with room above white.
+    /// The curve for what is brighter than the screen. Without HDR it is ACES as always. That one ends at the white of the panels, so with HDR it is AgX, tuned until the middle tones are the same.
     /// </summary>
+    /// <param name="tint">How much of its colour the picture keeps with this curve. The last one goes in, and the saturation follows.</param>
     /// <param name="plain">For a picture that others see on their screens: a photo, or the small picture of a save.</param>
-    public static void Dress(Godot.Environment air, float exposure, bool plain = false)
+    public static void Dress(Godot.Environment air, float exposure, ref float tint, bool plain = false)
     {
-        if (!On || plain)
+        bool shines = On && !plain;
+        float before = tint;
+        tint = shines ? Tint : 1;
+        if (tint != before) air.AdjustmentSaturation *= tint / before;
+        if (!shines)
         {
             (air.TonemapMode, air.TonemapExposure, air.TonemapWhite, air.GlowHdrLuminanceCap) = (Godot.Environment.ToneMapper.Aces, exposure, 6, 12);
             return;
         }
-        (float more, float contrast) = CurveOf(Room);
-        (air.TonemapMode, air.TonemapExposure, air.TonemapAgxContrast, air.TonemapAgxWhite, air.GlowHdrLuminanceCap) = (Godot.Environment.ToneMapper.Agx, exposure * more, contrast, 10, 3); // what is hotter now gets no wider glow
+        (air.TonemapMode, air.TonemapExposure, air.TonemapAgxContrast, air.TonemapAgxWhite, air.GlowHdrLuminanceCap) = (Godot.Environment.ToneMapper.Agx, exposure * Exposure, Contrast, 10, 3); // what is hotter now gets no wider glow
         if (Forced == "--hdr=raw") (air.TonemapMode, air.TonemapExposure, air.AdjustmentEnabled) = (Godot.Environment.ToneMapper.Linear, exposure, false); // no text
     }
 
@@ -102,21 +122,13 @@ public static class Hdr
     {
         if (!On || from.GetWorld3D().Environment is not { TonemapMode: Godot.Environment.ToneMapper.Agx } air) return null;
         var plain = (Godot.Environment)air.Duplicate(); // the sky stays the same one
-        Dress(plain, air.TonemapExposure / CurveOf(Room).Exposure, true);
+        float tint = Tint;
+        Dress(plain, air.TonemapExposure / Exposure, ref tint, true);
         return plain;
     }
 
-    // Found by laying both curves over each other for a screen with this much room.
-    private static readonly (float Room, float Exposure, float Contrast)[] Curves = [(1, 1.35f, 1.85f), (2, 1.25f, 1.65f), (4, 1.20f, 1.60f), (8, 1.18f, 1.55f)];
-
-    private static (float Exposure, float Contrast) CurveOf(float room)
-    {
-        int n = 1;
-        while (n < Curves.Length - 1 && Curves[n].Room < room) n++;
-        ((float from, float exposure, float contrast), (float to, float more, float steeper)) = (Curves[n - 1], Curves[n]);
-        float part = Mathf.Clamp(Mathf.Log(room / from) / Mathf.Log(to / from), 0, 1);
-        return (Mathf.Lerp(exposure, more, part), Mathf.Lerp(contrast, steeper, part));
-    }
+    /// <summary>A colour for a flat paint that works with the numbers of the screen. As a colour the engine would turn it into light when there is HDR.</summary>
+    public static Vector3 Numbers(Color colour) => new(colour.R, colour.G, colour.B);
 
     /// <summary>A picture of the screen for a file or for a plain texture: 8 bits, and what shines is white. With HDR the engine hands over numbers of light instead.</summary>
     public static Image Plain(Image picture)

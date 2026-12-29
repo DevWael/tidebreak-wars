@@ -116,7 +116,9 @@ public sealed partial class CoastView : Node3D
         RenderingServer.GlobalShaderParameterSet("night_map", default);
     }
 
-    private void SetTone() => Hdr.Dress(_air, 1.05f);
+    private float _tint = 1;
+
+    private void SetTone() => Hdr.Dress(_air, 1.05f, ref _tint);
 
     private void SetQuality()
     {
