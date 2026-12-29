@@ -6,6 +6,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 // Puffs (0 light, 1 fire, 2 smoke, 3 spray) face the camera. Streaks (4 muzzle flash, 5 spark, 6 tracer) lie along
 // the third axis of their place and are as wide as the first; they never get thinner than a point of the screen.
 #include "res://night.gdshaderinc"
+global uniform float close_look; // 1 in a film that is looked at in full size
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
 
 varying flat vec4 puff;
@@ -68,6 +69,11 @@ void fragment() {
 			// Drops: fine grains that fly apart.
 			float grain = texture(lumps_map, at * 4.0).g;
 			float cover = smoothstep(0.0, 0.5, body) * smoothstep(0.20 + 0.45 * age, 0.45 + 0.45 * age, grain + 0.35 * body) * paint.a * smoothstep(1.0, 0.5, age);
+			if (close_look > 0.0) {
+				// From near the drops are finer, and a veil hangs between them.
+				float fine = 0.55 * texture(lumps_map, at * 11.0).g + 0.45 * texture(lumps_map, at.yx * 23.0 + 0.4).g;
+				cover = smoothstep(0.0, 0.75, body) * smoothstep(0.12 + 0.40 * age, 0.72 + 0.40 * age, 0.35 * grain + 0.65 * fine + 0.42 * body) * paint.a * smoothstep(1.0, 0.35, age) * 0.85;
+			}
 			// White where the sun meets it, and the colour of the sea in its own shade below.
 			float lit = clamp(0.50 + 0.72 * dot(p, light_way) + 1.8 * (lumps.r - 0.5), 0.0, 1.0);
 			ALBEDO = (paint.rgb * mix(vec3(0.26, 0.45, 0.55), vec3(1.06), lit) + lit_by * 2.0) * cover;
