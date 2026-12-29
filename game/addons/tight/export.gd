@@ -43,7 +43,7 @@ func _export_file(path: String, _type: String, _features: PackedStringArray) -> 
 		return
 	if from != path:
 		# The engine looks here for the file that it has made of this one.
-		add_file(sign_, FileAccess.get_file_as_bytes(sign_), false)
+		add_file(sign_, (FileAccess.get_file_as_string(sign_).get_slice("\n[deps]", 0) + "\n").to_utf8_buffer(), false)
 	add_file(from, new, false)
 	skip()
 	_files += 1
