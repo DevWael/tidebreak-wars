@@ -48,19 +48,17 @@ public sealed partial class TogetherScreen
         return [.. all.Where(n => chairs[n].Kind != ChairKind.Computer).OrderBy(n => chairs[n].Kind != ChairKind.Person ? 99 : order.IndexOf(chairs[n].Name) is >= 0 and var at ? at : 50)];
     }
 
-    /// <summary>After his words: his stars, his time, and the cup of who was the first.</summary>
+    /// <summary>After his words: his stars and his time. The first of the list has won, and has one more cup.</summary>
     private Func<CanvasItem, Vector2, float> RacerOf(Chair chair)
     {
         Race race = RaceHere!;
         Racer? racer = race.List.FirstOrDefault(r => r.Name == chair.Name);
-        bool won = race.Over && race.Winners.Any(w => w.Name == chair.Name);
         return (on, at) =>
         {
             for (int n = 0; n < 3; n++) SharpStars.Star(on, at + new Vector2(11 + n * 24, 0), 22, racer != null && n < racer.Stars);
             float x = 82;
             if (racer is { Stars: > 0 }) { string time = RaceList.Left(racer.Seconds * 1000); Look.Plain(on, at + new Vector2(x, 8), time, Kit.Text, Kit.Rest, font: Look.Title); x += Look.Wide(time, Kit.Text, Look.Title) + 16; }
-            if (won) Game.Cups.Draw(on, at + new Vector2(x + 8, 0), 24, Menu.Gold);
-            else if (racer is { State: not RacerState.Sits }) Look.Icon(on, racer.State == RacerState.Loads ? "wait" : "play", at + new Vector2(x + 8, 0), 20, Kit.Quiet); // no text
+            if (racer is { State: not RacerState.Sits }) Look.Icon(on, racer.State == RacerState.Loads ? "wait" : "play", at + new Vector2(x + 8, 0), 20, Kit.Quiet); // no text
             else return x - 16;
             return x + 20;
         };

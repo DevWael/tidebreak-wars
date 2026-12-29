@@ -742,7 +742,10 @@ public partial class SelfTest
         await PadShoot("pad-list");
         await PadTap(JoyButton.B, 6);
         int less = PadMenus.Depth(GetViewport());
-        Check("B closes the list and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
+        Check("B closes the panel and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
+        bool band = await PadToButton(b => b.Name == "Country2");
+        await PadTap(JoyButton.A, 6);
+        Check("A on a player opens his panel", band && PadMenus.Depth(GetViewport()) == depth && Find<SidesScreen.Band>(main).Any(b => b.Open && b.Name == "Country2"));
         main.Preview("opponent");
         await Seconds(0.2);
         Button china = Find<SetupScreen>(main).Single().KeyOf("china");

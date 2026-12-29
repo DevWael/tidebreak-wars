@@ -530,7 +530,7 @@ public partial class Main : Node
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
             case "start-drawing" or "start-coast": MatchChoice.SetBases(true); MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "start-isle": MatchChoice.SetIsle(); ShowStart(); break;
-            case "opponent": ShowStart(); ((SetupScreen)_screen!).PressField("Country1"); break;
+            case "opponent": MatchChoice.SetBases(true); MatchChoice.Arrange(1); ShowStart(); ((SetupScreen)_screen!).PressField("Country1"); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Country4"); break;
             case "start-teams": SampleSeats.Take(0, 0, 1, 1, 1, 2, 2); ShowStart(); break;
             case "start-all": SampleSeats.Take(1, 2, 3, 4, 5, 6, 7); MatchChoice.SetDay(DayChoice.Night); MatchChoice.SetWeapons(MassWeapons.None); MatchChoice.SetUnlimitedMoney(true); MatchChoice.SetGiants(false); ShowStart(); break;
