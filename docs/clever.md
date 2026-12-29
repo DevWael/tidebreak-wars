@@ -35,6 +35,12 @@ For each unit that it could make, the computer asks how good it is against every
 
 **What a player notices:** send the same thing twice, and the answer to it stands there. Change what you build, and the answer is wrong for a while. It knows only what its side has seen, so whoever hides his army or shoots down its scouts is answered late.
 
+| Minute 8: the flats are dry, and the armies go | Minute 10: the other one is at the door |
+| --- | --- |
+| ![](../design/shots/clever-meets.jpg) | ![](../design/shots/clever-at-the-door.jpg) |
+
+*A match of two Hard computers on Wadden Sea, seen from one of them. What it chooses to build does not show in one picture: the numbers say that.*
+
 One against one, each match played twice with the sides changed, 200 matches for each number. The ± is the standard error. These matches chose nothing.
 
 | | Wadden Sea | Nile Delta |
