@@ -203,6 +203,7 @@ public sealed partial class World
         Map = map ?? new Map();
         (BucketsX, BucketsY) = (Map.Width * Map.CellSize / BucketSize + 1, Map.Height * Map.CellSize / BucketSize + 1);
         _bucketHead = new int[BucketsX * BucketsY];
+        (_crowdFrom, _crowdTo) = (new int[_bucketHead.Length], new int[_bucketHead.Length]);
         Types = types ?? Catalogue.Standard;
         Settings = settings;
         _seed = seed;
@@ -231,7 +232,7 @@ public sealed partial class World
         Stances = Each<Stance>(); Locked = Each<bool>(); AbilityReady = Each<int>(); Rally = Each<int>();
         Legs = Each<bool>(); Offline = Each<bool>(); NoPower = Each<bool>(); Repairing = Each<bool>(); Born = Each<int>();
         _guard = Each<int>(); _busyUntil = Each<int>(); _boostUntil = Each<int>(); _pace = Each<int>(); _fireAt = Each<int>();
-        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>();
+        _next = Each<int>(); _goal = Each<int>(); _later = Each<int>(); _pushX = Each<int>(); _pushY = Each<int>(); _roomX = new int[X.Length]; _roomY = new int[X.Length];
         _slow = Each<int>(); _checkX = Each<int>(); _checkY = Each<int>(); _idle = Each<int>(); _spot = Each<int>();
         _bucketNext = Each<int>(); _reload = Each<int>(); _lastHit = Each<int>(); _target = Each<int>();
         _cautious = Each<bool>(); _moved = Each<bool>();
@@ -600,7 +601,8 @@ public sealed partial class World
     public bool WaitsForTide(int i) => _later[i] >= 0;
 
     /// <summary>The orders that wait behind the present one. The target is a slot, or -1 when it is gone.</summary>
-    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
+    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : FullPlanOf(i);
+    private (OrderKind Kind, int Cell, int Target)[] FullPlanOf(int i) => [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 

@@ -67,6 +67,16 @@ public partial class SelfTest
         await Until(() => battle.Seconds > (battle.Spoken?.From ?? 0) + 0.5, 60);
         Check("and the card is on the screen", card.Box is { } box && GetViewport().GetVisibleRect().Encloses(box));
         Shoot("commander");
+        // The strip with the first keys is long in German. While it is there he speaks above it.
+        Language.Tongue spoken = Language.Now;
+        Language.Use(Language.Find("de")!); // no text
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(3);
+        Check("the first keys below can all be read", battle.Selected.Count == 0 && card.Box is { } above && !main.Hud!.Part<SelectionPanel>().Touches(above), $"{card.Box}");
+        Shoot("commander-first-keys");
+        Language.Use(spoken);
+        Video.Set(Setting.InterfaceSize, 2);
+        await Frames(3);
         int orders = battle.OrdersGiven;
         await Tap(Key.Q);
         await Click(card.Box!.Value.GetCenter(), MouseButton.Left);

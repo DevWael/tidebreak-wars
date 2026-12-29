@@ -117,7 +117,32 @@ public sealed partial class Session : IDisposable
     // --- What the person does ---
 
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
-    public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
+    public void Wish(Chair wish)
+    {
+        lock (_door)
+        {
+            if (Stage != Stage.Table) return;
+            (_wished, _wishedAt) = (wish, _clock());
+            _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" }));
+        }
+    }
+
+    private const int WishLasts = 1500;
+    private Chair? _wished;
+    private long _wishedAt;
+
+    /// <summary>The chair of my own as I want it: what I have just wished counts already. Every new wish begins with it, or whoever takes another side and says at once that he is ready would be sent back to the old one. When the host does not agree in a moment the table counts again.</summary>
+    public Chair Mine
+    {
+        get
+        {
+            lock (_door)
+            {
+                Chair own = Table!.Chairs[Chair];
+                return _wished is { } wish && _clock() - _wishedAt < WishLasts ? own with { Country = wish.Country, Colour = wish.Colour, Start = wish.Start, Team = wish.Team, Ready = wish.Ready } : own;
+            }
+        }
+    }
     public void SetFrame(MatchSetup frame, WaveSide? waves = null) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame, waves); }
     /// <summary>The host chooses a mission. Any frame ends it.</summary>
     public void SetStory(StorySide story) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(story.Frame, null, story); }
@@ -375,6 +400,7 @@ public sealed partial class Session : IDisposable
                 Table table = Post.ReadTable(ref from, _drawing, War);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
                 (_tableHeir, _tourney) = (-1, null);
+                if (_wished is { } wished && table.Chairs[Chair] is var own && (own.Country, own.Colour, own.Start, own.Team, own.Ready) == (wished.Country, wished.Colour, wished.Start, wished.Team, wished.Ready)) _wished = null; // it is so
                 break;
             case Word.No:
                 Refusal why = from.One<Refusal>();

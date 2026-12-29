@@ -6,6 +6,8 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 // Puffs (0 light, 1 fire, 2 smoke, 3 spray) face the camera. Streaks (4 muzzle flash, 5 spark, 6 tracer) lie along
 // the third axis of their place and are as wide as the first; they never get thinner than a point of the screen.
 #include "res://night.gdshaderinc"
+#include "res://living.gdshaderinc"
+uniform bool clears = false; // smoke is thin before whoever lives and is seen
 uniform sampler2D lumps_map : filter_linear_mipmap, repeat_enable; // round lumps, fine noise
 
 varying flat vec4 puff;
@@ -35,6 +37,7 @@ void vertex() {
 		middle.z += size * 0.5; // so that the ground does not cut it in half
 		vec2 sun = (VIEW_MATRIX * vec4(0.45, 0.74, 0.50, 0.0)).xy; // the same sun as in Terrain
 		light_way = vec2(c * sun.x + s * sun.y, c * sun.y - s * sun.x);
+		if (clears && puff.x > 1.5 && puff.x < 2.5) paint.a *= clear_of(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].xyz, MODEL_MATRIX[3].y - 4.0);
 	}
 	POSITION = PROJECTION_MATRIX * vec4(middle, 1.0);
 }
@@ -90,4 +93,5 @@ void fragment() {
 		ALBEDO = mix(paint.rgb, vec3(1.0), line * line * 0.35) * line * 2.4 * (1.0 - age * age);
 		ALPHA = line * 0.8 * (1.0 - age);
 	}
+	ALBEDO = shining(ALBEDO);
 }

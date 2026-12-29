@@ -500,6 +500,56 @@ public class EveningTests
         Assert.All(room.All, s => Assert.DoesNotContain(s.Evening!.Games, g => g.Way == Way.Versus && g.Seed != 5));
     }
 
+    // The goodbye finds the replay of the greatest moment by its coast and its length. A tournament had the length of all its matches together, which no replay has.
+    [Fact]
+    public void A_tournament_stands_in_the_evening_with_the_length_of_its_last_match()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        room.Host.SetTourney(true);
+        room.Wait(600);
+        for (int n = 0; n < 3; n++)
+        {
+            Assert.True(room.Host.Start((ulong)(50 + n * 10)), room.Host.Table!.Missing);
+            room.Wait(1500);
+            foreach (Match match in room.Matches.Values.Distinct()) while (match.World.Tick < (n + 1) * 2 * Tide.TicksPerSecond) match.Step();
+            room.Finish(0);
+        }
+        Assert.All(room.All, s => Assert.Equal([(70ul + 2, 6)], s.Evening!.Games.Select(g => (g.Seed, g.Seconds))));
+    }
+
+    // Three play everybody against everybody, so the cup can go to the one who watches the last match. Who sees its end after a new start of his program
+    // may be the only one who can tell it: then the evening had a cup of nobody.
+    [Fact]
+    public void Whoever_comes_into_the_last_match_with_a_new_program_knows_the_name_on_the_cup()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        room.Host.SetTourney(true);
+        room.Wait(600);
+        ulong best = room.Host.Table!.Tourney!.People[1]; // he plays the first two, and watches the third
+        for (int n = 0; n < 2; n++)
+        {
+            Assert.True(room.Host.Start((ulong)(50 + n * 10)), room.Host.Table!.Missing);
+            room.Wait(1500);
+            room.Finish(room.Host.Persons.Single(p => p.Key == best).Player);
+        }
+        Assert.True(room.Host.Start(70), room.Host.Table!.Missing);
+        room.Wait(1500);
+        Session goes = room.All.First(s => !s.IsHost && !s.Watches || !s.IsHost && room.Host.Watches);
+        int number = Array.FindIndex(room.Passports, p => p.Name == goes.Persons.Single(o => o.Player == goes.Player).Name);
+        room.Crash(goes);
+        room.Wait(500);
+        Session back = room.Come(number);
+        room.Wait(3000);
+        Assert.Null(back.Table);
+        Match match = room.Matches[back];
+        typeof(Match).GetProperty(nameof(Match.Winner))!.SetValue(match, 0);
+        Assert.True(back.FinishMatch(match, 2000));
+        Assert.Equal([best], back.Evening!.Winners);
+        Assert.Equal($"P{Array.FindIndex(room.Passports, p => p.Print == best)}", back.Evening.Find(best)!.Name);
+    }
+
     [Fact]
     public void Whoever_is_back_at_the_table_at_once_is_found_when_the_host_goes()
     {

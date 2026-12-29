@@ -47,7 +47,7 @@ public sealed partial class WildView : Node3D
         if (_gone) return;
         _gone = true;
         _terrain.Land.Restore();
-        RenderingServer.GlobalShaderParameterSet("ash_fall", new Vector4());
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("ash_fall"), new Vector4());
     }
 
     private readonly Terrain _terrain;
@@ -134,7 +134,7 @@ public sealed partial class WildView : Node3D
         }
         _puffs.End();
         _ash.End();
-        RenderingServer.GlobalShaderParameterSet("ash_fall", ash);
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("ash_fall"), ash);
         _terrain.Overcast(Gloom);
     }
 

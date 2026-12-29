@@ -204,7 +204,8 @@ public sealed partial record MissionPlan(string Id, string Campaign, int Number,
     /// <summary>Missions that are not in the list: for tests.</summary>
     internal static readonly List<MissionPlan> Extra = [];
 
-    public static MissionPlan? Find(string? id) => id == null ? null : All.FirstOrDefault(m => m.Id == id) ?? Sharp.FirstOrDefault(m => m.Id == id) ?? Two.FirstOrDefault(m => m.Id == id) ?? Extra.Find(m => m.Id == id);
+    public static MissionPlan? Find(string? id) => id == null ? null : Named(id); // most matches are none, and ask in each tick
+    private static MissionPlan? Named(string id) => All.FirstOrDefault(m => m.Id == id) ?? Sharp.FirstOrDefault(m => m.Id == id) ?? Two.FirstOrDefault(m => m.Id == id) ?? Extra.Find(m => m.Id == id);
 
     /// <summary>The next one of the campaign, or null after the last.</summary>
     public MissionPlan? Next => IsTwo ? Two.FirstOrDefault(m => m.Campaign == Campaign && m.Number > Number) : (IsSharp ? Sharp : All).FirstOrDefault(m => m.Campaign == Campaign && m.Number == Number + 1);

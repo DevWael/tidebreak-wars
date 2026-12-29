@@ -1,6 +1,17 @@
 # A computer that thinks
 
-What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Fourteen ideas were built and measured in about 14,000 matches. **One of them stays: Hard and Admiral build against what they have seen of you.** All others brought nothing that new matches confirmed. Easy, Medium and all missions play exactly as before.
+What was wanted stands in [next/clever.md](next/clever.md). First we looked at what the computer does stupidly, then we tried to repair it from the top. Everything here is for Hard and Admiral only: Easy, Medium and all missions play exactly as before.
+
+| What it does now | Since | What it is for |
+| --- | --- | --- |
+| It builds against what it has seen of you | 0.22 | strength |
+| It answers what flies and what nobody of it can hit | 0.23 | strength on the large coasts |
+| With unlimited money it places everything that is ready | 0.23 | strength with unlimited money |
+| It strikes an army that has the water behind it | 0.23 | one sees that it thinks; as strong as before |
+| A group that is losing goes home together | 0.23 | the same |
+| A few show themselves elsewhere before its army comes | 0.23 | the same |
+
+Each one can be left out by itself (`Thought` in `src/Rules/Builder.Thoughts.cs`), and that is how it was measured: the same matches with and without.
 
 ## The twenty most stupid moments
 
@@ -8,19 +19,19 @@ From 50 matches of Admiral against Admiral on Wadden Sea (22), Nile Delta (18), 
 
 | Nr. | What it did | Where one sees it | What became of it |
 | --- | --- | --- | --- |
-| 1 | Marched whole armies that cannot shoot upwards under aircraft: 23 Refractors and 17 Cuirassiers gone for next to nothing. In four matches on Storm Coast 37 % of all losses fell to something that they could not hit, about four fifths of that to Zeppelins, Hammerheads and Storm Gliders | Storm Coast 2, minute 33 | Tried (Answers), and went out again |
+| 1 | Marched whole armies that cannot shoot upwards under aircraft: 23 Refractors and 17 Cuirassiers gone for next to nothing. In four matches on Storm Coast 37 % of all losses fell to something that they could not hit, about four fifths of that to Zeppelins, Hammerheads and Storm Gliders | Storm Coast 2, minute 33 | Repaired in 0.23 (Skies) |
 | 2 | The same with one type only: 59 Thunderheads | Great Delta 3, minute 41 | The same |
-| 3 | Fought on alone among enemies until nobody was left: 7 to 12 % of all losses | Nile Delta 60, minute 11 | Tried (Lives), and went out again |
+| 3 | Fought on alone among enemies until nobody was left: 7 to 12 % of all losses | Nile Delta 60, minute 11 | Back in 0.23 (Lives) |
 | 4 | Sent every guard at home against the first intruder, also those who cannot hit him | reading the code | Tried (Guards), and went out again |
 | 5 | Had no power for a third of the match, and all its guns were silent | Storm Coast 5 and 6 | Tried (Lights), and went out again |
 | 6 | Lost 41,860 for 6,500, 9 Skyguards and 8 power plants among it, with an army standing near | Storm Coast 1, minute 32 | Not looked at by itself |
 | 7 | Let others stand idle while 10 Mules beside them fell | Storm Coast 3, minute 26 | Not looked at by itself |
-| 8 | Let a Lammergeier pick up its light vehicles one after the other and drop them: 85 in a match of four on Great Delta, 4 % of all losses. This list first said that the sea had caught 25 Thunderheads on the flats. That was wrong: the tool took vehicles hanging over water for stranded ones. The sea itself takes at most 0.1 % of all losses in seven matches on Great Delta, Salt Coast and Storm Coast | Great Delta 1, minute 28 | Open |
+| 8 | Let a Lammergeier pick up its light vehicles one after the other and drop them: 85 in a match of four on Great Delta, 4 % of all losses. This list first said that the sea had caught 25 Thunderheads on the flats. That was wrong: the tool took vehicles hanging over water for stranded ones. The sea itself takes at most 0.1 % of all losses in seven matches on Great Delta, Salt Coast and Storm Coast | Great Delta 1, minute 28 | It counts among what flies (Skies) |
 | 9 | Attacked twice in a row into the same defence: 24,800 lost for 6,080 | Nile Delta 29, minutes 16 and 18 | Weighing what waits there was tried, and went out again |
 | 10 | Went for the nearest building and not for the one that hurts | reading the code | Tried in four ways, and went out again |
 | 11 | Raided extractors, refineries and trucks only, never power | reading the code | Tried, and went out again: no result changed |
 | 12 | Let engineers stand in the fire: helpers at home are 1 to 8 % of all losses | Nile Delta 22, minute 10: 7 Sappers | Tried, and went out again: it lost |
-| 13 | Never drew the enemy away before it came | reading the code | A feint was tried in two ways, and went out again: no gain |
+| 13 | Never drew the enemy away before it came | reading the code | Back in 0.23 (Feints) |
 | 14 | Lost extractors far out: 4 to 10 % of all losses | Nile Delta 61, minute 15: 4 at once | Open |
 | 15 | Two Colossi alone among enemies, for 11,200 | Wadden Sea 9, minute 20 | Open |
 | 16 | 44 Fledglings and 5 Simurghs for 1,500 | Storm Coast 6, minute 37 | Open |
@@ -50,11 +61,76 @@ One against one, each match played twice with the sides changed, 200 matches for
 | Hard against the Hard of before | **54.0 %** ± 2.8 | **58.8 %** ± 3.0 |
 
 - **The levels stay in order** (Wadden Sea, 100 each): Admiral beats Hard in 95, Hard beats Medium in 100.
-- **No gain on the big coast and in teams:** Storm Coast 49.4 % ± 3.5 (80 matches, 75 of them not over after 32 minutes and given to whoever owned three fifths of everything), 2 against 2 on Salt Coast 48.8 % ± 5.3 (40).
-- **Unlimited money:** 47.9 % ± 5.4 in 48 matches, so no gain there.
 - **The ten characters stay ten:** after ten minutes against Admiral a stranger names the right commander in 68 % of 200 matches, and in 72 % of the same matches before. The difference is within chance.
 - **How much is right?** With 40 % instead of 15 % it won 52.5 % and 60.8 %, with 4 % 66.2 % and 58.3 %, with 15 % 65.8 % and 62.5 % in the same 120 matches each.
 - **Not measured:** more than two sides, other speeds of the sea, survival, and whether a person finds it clever.
+
+## What one sees: the water, the retreat, the feint
+
+They win neither more nor less, and that is enough: they are there because a person sees them. On Wadden Sea and Nile Delta, Admiral with all three against Admiral without any of them, 200 new matches each: **50.5 %** ± 2.5 and **51.5 %** ± 2.3. In a match of 20 minutes a computer springs a trap about once (0.8), turns round with a group three times and feints every second time, the bold ones about once.
+
+**The water behind you.** For two minutes before tanks have to be off the flats it looks for an army of yours on its own side that has no dry way home. When it is clearly stronger there, everybody at home goes for that army. *Go home in time, or stay out of its reach.*
+
+![](../design/shots/clever-trap.jpg)
+
+*Americans in red have come over the flats at low water. The Egyptians strike them there, and then the sea closes the way.*
+
+**The retreat.** It counts what both sides can do to each other within 75 m, and with less than about half the strength the whole group drives home at the same moment, is repaired, and comes again. A few who are apart fall back to the others instead, and the longer the way home, the more has to be lost before they go. How early follows from the character: France below 55 %, Germany 50 %, the United States and Ukraine 45 %, most others 40 %. Russia never turns round. *Do not let it go: whoever follows gets it with its back turned.*
+
+![](../design/shots/clever-retreat.jpg)
+
+*Seventeen Germans under the kites of China. They leave the island together, and are half way home half a minute later.*
+
+**The feint.** Before a larger attack its quickest go to another place of yours, and the army comes when they are about to be seen. Only the bold ones do it: not France and Germany, who are careful, and not Russia, who comes on one road. One time in four it leaves it out, the wait is another each time, and the few either fight there or run as soon as as many come for them. *Do not send everybody against two wagons.*
+
+![](../design/shots/clever-feint.jpg)
+
+*Two Egyptian wagons drive over the water and show themselves before the American base. The army lands somewhere else.*
+
+## What flies
+
+A third of all that was lost on the large coasts fell to Zeppelins, Hammerheads and Storm Gliders. The computer asked which unit is good for its money, and a tank is that also when ten airships are above it. Now it keeps an account for each kind of aircraft that it has seen: how much of it is there, and how much of that its own can answer. As long as much of it is open, whatever can hit it comes first: batteries, flak vehicles, fighters. Which these are follows from the guns alone (`src/Rules/Builder.Skies.cs`), and the aircraft are as strong as before.
+
+| Admiral, with it against without it | |
+| --- | --- |
+| Storm Coast, 100 matches | **60.5 %** ± 3.5 |
+| Nile Delta, 200 matches | 49.8 % ± 1.0 |
+
+## Unlimited money
+
+Ten matches were looked at first. One mistake was larger than all others: **finished buildings waited for their ground.** The computer places one at a time and began to look in the middle of its base each time. In a full base that takes long, and everything behind it waits too. In one match five flak buildings stood against 120 attack aircraft, and four more were ready and waited.
+
+| How long a finished building waits, on average | Without unlimited money | With it |
+| --- | --- | --- |
+| Easy | 10 to 13 s | 10 to 12 s |
+| Medium | 6 to 18 s | 18 to 23 s |
+| Admiral before | 3 to 16 s | 31 to 34 s |
+| Admiral now | the same | **6 to 11 s** |
+
+(Two or three matches each on Wadden Sea. So without unlimited money it is no fault worth a repair, and Medium was left as it is.)
+
+Now it looks for ground for all of them at once and remembers where it has looked (`src/Rules/Builder.Hands.cs`). Every second battery stands in the middle of the base and not at its front, up to four are built at the same time, and power plants come first: with so many batteries the power was gone for up to 49 % of the time, and now it is hardly ever. After seven minutes 71 to 87 buildings stand and not 27 to 30.
+
+| With unlimited money, Admiral with everything new against Admiral of 0.22, 48 matches each | |
+| --- | --- |
+| Wadden Sea | **77.1 %** ± 3.3 (other matches: 77.1 % and 79.2 %) |
+| Nile Delta | **79.2 %** ± 4.9 |
+| Salt Coast, 2 against 2, 20 matches | 52.5 % ± 6.9, so nothing shown |
+
+These matches were stopped after 14 minutes (12 on Salt Coast), and whoever owned three fifths of everything then had won: about half of them ended so. Two that answer each other's aircraft need longer.
+
+**Ticks:** eight Admirals with unlimited money, six minutes: the worst half minute takes 4.8 ms a tick on average, and 5.1 ms before.
+
+## All of it together
+
+Everything new against 0.22, matches that chose nothing:
+
+| | Wadden Sea | Nile Delta | Storm Coast |
+| --- | --- | --- | --- |
+| Admiral | 55.0 % ± 2.6 (200) | 49.5 % ± 2.1 (200) | 52.0 % ± 3.8 (100) |
+| Hard | 49.0 % ± 2.0 (200) | 49.0 % ± 1.9 (200) | |
+
+Admiral still beats Hard in 95 of 100 (60 matches, Wadden Sea).
 
 ## Tried, and out again
 
@@ -62,13 +138,10 @@ One against one, each match played twice with the sides changed, 200 matches for
 
 | Idea | Result |
 | --- | --- |
-| **Lives:** a group that is losing its fight goes home together | left out by itself: 52.5 % and 49.5 %, Hard 53.0 % and 49.5 % |
 | **Guards:** only as many against an intruder as he needs | left out by itself: 45.5 % and 54.0 %, Hard 56.5 % and 50.5 % |
-| Both of them against neither, 1,200 matches | 51.0 % ± 1.2 |
-| **Answers:** what its whole army cannot hit counts for more | Storm Coast 54.2 % and 55.0 % at first; beside the thought that stays 48.8 % ± 2.2 |
+| **Answers:** what its whole army cannot hit counts for more, by whether it flies, swims or stands on the ground. Counted for each kind of aircraft it stays: see above | 48.8 % ± 2.2 |
 | **Lights:** a power plant before everything else when power is short | 50.0 % and 50.8 %, Storm Coast 50.6 % ± 2.4 |
 | Go for what the enemy misses most | 56.7 % and 46.7 %; in new matches the whole was as good or better without it |
-| A feint before the attack | 49.6 % and 54.2 %; nothing got worse without it |
 | Engineers leave the fire | 46.7 % (Wadden Sea) |
 | Raids on power plants | 50.0 % (Wadden Sea), no result changed |
 | Do not attack what is stronger | 49.2 % and 45.0 % |
@@ -77,8 +150,7 @@ One against one, each match played twice with the sides changed, 200 matches for
 | Nobody follows an army alone | 46.7 % and 50.8 % |
 | Do not come back at once after a lost attack | 47.5 % and 50.0 % |
 
-- **Lives and Guards** are what one would like to see most. The repaired version is in commit 98870b9d. A computer does not feint and does not chase as a person does, so against a person they may be worth more than against itself. Nobody has tried.
-- **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. What stayed was as good in three sets of new ones.
+- **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
 
 ## To measure again
 
@@ -87,4 +159,6 @@ dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story m
 dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
 ```
 
-`with=` and `without=` are the numbers in `Thought`. `level=`, `against=`, `teams=2v2` and `rich` work too. `matches=100` plays 200.
+With `story` it also tells when and where a trick is played, for `tools/look.sh`: `countries=egypt,usa from=3` is the same match as `--teams=1v1 --countries=egypt,usa` there.
+
+`with=` and `without=` are the numbers in `Thought`, added up. `minutes=14` ends a match earlier, for unlimited money. `level=`, `against=`, `teams=2v2` and `rich` work too. `matches=100` plays 200.

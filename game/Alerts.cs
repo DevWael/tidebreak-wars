@@ -70,6 +70,22 @@ public sealed class Alerts(Battle battle)
 
     public bool Has(AlertKind kind, Vector3 place) => _all.Any(a => a.Kind == kind && Clock - a.Last < MergeTime && Flat(a.Place - place).Length() < MergeReach);
 
+    /// <summary>What was hit, lost or entered last in the own base, until a few seconds after the last hit. The clock shows its picture, the small map its place, and Space goes there.</summary>
+    public Alert? BaseHit
+    {
+        get
+        {
+            Alert? found = null;
+            foreach (Alert alert in Newest)
+                if (!alert.Good && alert.Kind is AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing && Clock - alert.Last < HitLasts && (found == null || IsGrave(alert) && !IsGrave(found))) found = alert;
+            return found;
+        }
+    }
+    private const double HitLasts = 5;
+
+    /// <summary>What costs most: the main building is hit, or a building is lost.</summary>
+    public bool IsGrave(Alert hit) => hit.Kind == AlertKind.BuildingLost || battle.Base is { } own && hit.Types.ContainsKey(own.Command);
+
     /// <summary>A building that was ready has its place now.</summary>
     public void Settle(int type) => _all.RemoveAll(a => a.Kind == AlertKind.Ready && a.Types.ContainsKey(type));
 

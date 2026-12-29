@@ -164,7 +164,7 @@ internal sealed partial class OwnPaper : Control
     {
         _look = Drawing;
         (string sand, string grass, string stone, string wood) = OwnInk.Of(Drawing.Climate);
-        foreach ((string name, string code) in (ReadOnlySpan<(string, string)>)[("sand", sand), ("grass", grass), ("stone", stone), ("wood", wood)]) _ink.SetShaderParameter(name, new Color(code)); // no text
+        foreach ((string name, string code) in (ReadOnlySpan<(string, string)>)[("sand", sand), ("grass", grass), ("stone", stone), ("wood", wood)]) _ink.SetShaderParameter(name, Hdr.Numbers(new Color(code))); // no text
         _ink.SetShaderParameter("size", new Vector2(Drawing.WideM, Drawing.HighM));
     }
 
