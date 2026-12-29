@@ -5,11 +5,12 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-/// <summary>Your record: what all finished matches come to, a table by country, level, map and kind of match, and the last matches. Its second page shows the medals.</summary>
-/// <param name="medals">It begins with the medals.</param>
+/// <summary>Your record: what all finished matches come to, a table by country, level, map and kind of match, and the last matches. Or the medals.</summary>
+/// <param name="medals">It shows the medals.</param>
 public sealed partial class RecordScreen(bool medals = false) : Control
 {
     public event Action? Closed, Play;
+    public event Action<Kept>? Page;
 
     /// <summary>More are saved, but nobody reads further back, and each one costs time to show.</summary>
     private const int MostShown = 50;
@@ -22,7 +23,6 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     // Everything must fit when text and panels are at their largest: 1600 x 900 of these units.
     private bool _tight;
     private int _group;
-    private bool _medals = medals;
     private Control? _question;
     private VBoxContainer _table = null!;
     private Action _fit = () => { };
@@ -45,10 +45,10 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         RecordBook book = Records.Book;
         Tally tally = book.Tally;
         bool empty = tally.All.Matches == 0;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your record"), dark: 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your matches"), dark: 0.58f);
         AddChild(root);
-        AddPages(body.GetChild<HBoxContainer>(0), book);
-        if (_medals) AddMedals(body, book);
+        KeptPages.Keys(body, medals ? Kept.Medals : Kept.Record, page => Page?.Invoke(page));
+        if (medals) AddMedals(body, book);
         else if (empty) AddNothing(body);
         else
         {
@@ -60,7 +60,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         }
         HBoxContainer foot = Menu.Row(body, 18);
         Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
-        if (_medals) { AddMedalNotes(foot, book); return; }
+        if (medals) { AddMedalNotes(foot, book); return; }
         // What went wrong with the file, or that nothing is saved.
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
         HBoxContainer line = Menu.Row(foot, 12);
@@ -79,24 +79,6 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         key.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         key.OffsetRight = -18;
         if (asked) Ask();
-    }
-
-    private void AddPages(HBoxContainer head, RecordBook book)
-    {
-        Menu.Gap(head);
-        VBoxContainer right = Menu.Column(head, 0);
-        right.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Button[] pages = Menu.Choice(right, [T("Matches"), T("Medals")], _medals ? 1 : 0, page => { if (_medals == (page == 1)) return; _medals = page == 1; Callable.From(Build).CallDeferred(); }, 250, 50, 22);
-        pages[0].GetParent().SetMeta(PadMenus.Tabs, true);
-        string[] says = [$"{book.Matches.Count:N0}", T($"{book.Medals.Count(m => m.Won != null)} of {book.Medals.Count}")];
-        for (int n = 0; n < 2; n++)
-        {
-            pages[n].Alignment = HorizontalAlignment.Left;
-            Label count = Menu.Words(pages[n], says[n], 19, (n == 1) == _medals ? Menu.Ink : Soft, Look.Strong);
-            count.HorizontalAlignment = HorizontalAlignment.Right;
-            count.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            count.OffsetRight = -18;
-        }
     }
 
     // ---- The medals ----
@@ -527,11 +509,11 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     /// <summary>Nothing is deleted without this question.</summary>
     public void Ask()
     {
-        if (_question != null || _medals || Records.Book.Matches.Count == 0) return;
+        if (_question != null || medals || Records.Book.Matches.Count == 0) return;
         Sum all = Records.Book.Tally.All;
-        int medals = Records.Book.Medals.Count(m => m.Won != null);
+        int won = Records.Book.Medals.Count(m => m.Won != null);
         (_question, VBoxContainer body) = Menu.Question(this, T("Delete the record?"), 760, Keep);
-        string gone = Menu.Facts(P(all.Matches, $"{all.Matches:N0} match", $"{all.Matches:N0} matches"), P(all.Won, $"{all.Won:N0} win", $"{all.Won:N0} wins"), medals == 0 ? "" : P(medals, $"{medals:N0} medal", $"{medals:N0} medals"));
+        string gone = Menu.Facts(P(all.Matches, $"{all.Matches:N0} match", $"{all.Matches:N0} matches"), P(all.Won, $"{all.Won:N0} win", $"{all.Won:N0} wins"), won == 0 ? "" : P(won, $"{won:N0} medal", $"{won:N0} medals"));
         Menu.Words(body, T($"{gone} and all best times will be gone for ever."), 21, wrap: Language.IsEnglish ? 0 : 690);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);

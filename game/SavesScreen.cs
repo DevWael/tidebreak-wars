@@ -10,6 +10,7 @@ namespace TidebreakWars.Game;
 public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
 {
     public event Action? Closed;
+    public event Action<Kept>? Page;
     /// <summary>The name of a file.</summary>
     public event Action<string>? Load;
     /// <summary>The name that the player gives.</summary>
@@ -80,8 +81,9 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _tight = Menu.Tight;
         _saves = Saves.Shelf.List();
         if (Chosen == null) _chosen = _saves.FirstOrDefault()?.File;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Saved matches"), battle != null, battle != null ? Menu.OverBattle : 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", battle != null ? T("Saved matches") : T("Your matches"), battle != null, battle != null ? Menu.OverBattle : 0.58f);
         AddChild(root);
+        if (battle == null) KeptPages.Keys(body, Kept.Saves, page => Page?.Invoke(page));
         HBoxContainer both = Menu.Row(body, _tight ? 12 : 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, _tight ? 8 : 12, 0, true, 24, _tight ? 16 : 22);

@@ -1534,9 +1534,7 @@
    "many": "{0} لاعبًا",
    "other": "{0} لاعب"
   },
-  "SAVED MATCHES": "المباريات المحفوظة",
   "HOW TO PLAY": "طريقة اللعب",
-  "YOUR RECORD": "سجلّك",
   "No matches yet": "لم تلعب أي مباراة بعد",
   "{0} won, {1} lost": "الفوز {0}، الخسارة {1}",
   "{0} medals": {
@@ -3806,7 +3804,6 @@
   "\"{0}\", {1}, {2}.\nIt cannot be brought back.": "\"{0}\"، {1}، {2}.\nلن تستطيع استعادته.",
   "\"{0}\".\nIt cannot be brought back.": "\"{0}\".\nلن تستطيع استعادته.",
   "Could not delete it. Try again.": "تعذّر الحذف. حاول مجددًا.",
-  "REPLAYS": "إعادة المباريات",
   "Replays": "إعادة المباريات",
   "Not finished": "لم تكتمل",
   "Result": "النتيجة",
@@ -3853,7 +3850,8 @@
   "September#alone": "سبتمبر",
   "October#alone": "أكتوبر",
   "November#alone": "نوفمبر",
-  "December#alone": "ديسمبر"
+  "December#alone": "ديسمبر",
+  "Your matches": "مبارياتك"
  },
  "king of the harbour": {
   "King of the harbour": "ملك الميناء",

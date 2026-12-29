@@ -1451,9 +1451,7 @@
    "one": "{0} Spieler",
    "other": "{0} Spieler"
   },
-  "SAVED MATCHES": "SPIELSTÄNDE",
   "HOW TO PLAY": "SPIELHILFE",
-  "YOUR RECORD": "DEINE BILANZ",
   "No matches yet": "Noch keine Partie",
   "{0} won, {1} lost": "{0} Siege, {1} Niederlagen",
   "{0} medals": {
@@ -3449,7 +3447,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "„{0}“, {1}, {2}, gespeichert am {3}.",
   "Won#match": "Gewonnen",
   "Lost#match": "Verloren",
-  "REPLAYS": "WIEDERHOLUNGEN",
   "Replays": "Wiederholungen",
   "Not finished": "Nicht beendet",
   "Result": "Ergebnis",

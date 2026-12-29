@@ -1440,9 +1440,7 @@
   "{0} players": {
    "other": "{0}名玩家"
   },
-  "SAVED MATCHES": "读取存档",
   "HOW TO PLAY": "玩法说明",
-  "YOUR RECORD": "我的战绩",
   "No matches yet": "还没有对局",
   "{0} won, {1} lost": "{0}胜{1}负",
   "{0} medals": {
@@ -3368,7 +3366,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "“{0}”，{1}，{2}，保存于{3}。",
   "Won#match": "胜",
   "Lost#match": "负",
-  "REPLAYS": "对局回放",
   "Replays": "对局回放",
   "Not finished": "未打完",
   "Result": "结果",

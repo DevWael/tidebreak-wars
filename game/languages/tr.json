@@ -1451,9 +1451,7 @@
    "one": "{0} oyuncu",
    "other": "{0} oyuncu"
   },
-  "SAVED MATCHES": "KAYITLI MAÇLAR",
   "HOW TO PLAY": "NASIL OYNANIR",
-  "YOUR RECORD": "KARNENİZ",
   "No matches yet": "Henüz maç yok",
   "{0} won, {1} lost": "{0} galibiyet, {1} yenilgi",
   "{0} medals": {
@@ -3449,7 +3447,6 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, kayıt tarihi {3}.",
   "Won#match": "Galibiyet",
   "Lost#match": "Yenilgi",
-  "REPLAYS": "MAÇ TEKRARLARI",
   "Replays": "Maç tekrarları",
   "Not finished": "Bitmedi",
   "Result": "Sonuç",

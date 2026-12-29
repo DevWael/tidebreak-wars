@@ -8,6 +8,7 @@ namespace TidebreakWars.Game;
 public sealed partial class ReplaysScreen(string? first = null) : Control
 {
     public event Action? Closed;
+    public event Action<Kept>? Page;
     /// <summary>The name of a file.</summary>
     public event Action<string>? Watch, Film, Story;
 
@@ -51,8 +52,9 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         _tight = Menu.Tight;
         _all = Replays.Shelf.List();
         if (Chosen == null) _chosen = _all.FirstOrDefault()?.File;
-        (Control root, VBoxContainer body) = Menu.Screen("above", T("Replays"), false, 0.58f);
+        (Control root, VBoxContainer body) = Menu.Screen("above", T("Your matches"), false, 0.58f);
         AddChild(root);
+        KeptPages.Keys(body, Kept.Replays, page => Page?.Invoke(page));
         HBoxContainer both = Menu.Row(body, _tight ? 12 : 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
         VBoxContainer panel = Menu.Panel(both, _tight ? 8 : 12, 0, true, 24, _tight ? 16 : 22);

@@ -424,7 +424,9 @@ public partial class SelfTest
         main.ShowHome();
         await Frames(6);
         await Replays.Written;
-        bool found = await PadToButton(b => b.Text == "REPLAYS");
+        bool found = await PadToButton(b => b.Text == "YOUR MATCHES");
+        await PadTap(JoyButton.A, 10);
+        found &= await PadToButton(b => b.Text == "Replays");
         await PadTap(JoyButton.A, 10);
         found &= await PadToButton(b => b.Text.Equals("Watch", StringComparison.OrdinalIgnoreCase));
         await PadTap(JoyButton.A, 4);
