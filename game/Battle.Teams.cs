@@ -105,6 +105,8 @@ public partial class Battle
     /// <summary>From now on the player sees everything and can only look on. The keys for the speed still work.</summary>
     public void Watch()
     {
+        // In a match with friends nobody sees the whole coast, or he could tell it: docs/evening.md.
+        if (Together != null) { LookOn(); if (Eyes is { Length: > 0 } eyes && !eyes.Contains(Player)) LookThrough(eyes[0]); return; }
         Watching = true;
         Now.Open = _before.Open = _spare.Open = true;
         StopPlacing();

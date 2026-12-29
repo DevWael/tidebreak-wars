@@ -185,6 +185,9 @@ public sealed partial class SetupScreen
     /// <param name="called">What the map and the notes call it, where there are several.</param>
     internal sealed partial class CountryKey(Nation? nation, string? called) : Tile
     {
+        /// <summary>He has won the last evening with these friends.</summary>
+        public Func<bool>? Best { get; init; }
+
         protected override void Paint()
         {
             var frame = new Rect2(6, 5, (Size.Y - 10) * 1.6f, Size.Y - 10);
@@ -192,7 +195,9 @@ public sealed partial class SetupScreen
             else DrawFlag(this, nation.Flag, frame);
             // Where there is little room the arrow goes first, so that the name stays whole.
             bool narrow = Size.X < 200;
-            float room = Size.X - (narrow ? 6 : 30) - frame.End.X - 9;
+            bool best = Best?.Invoke() == true;
+            float room = Size.X - (narrow ? 6 : 30) - (best ? 28 : 0) - frame.End.X - 9;
+            if (best) Cups.Draw(this, new Vector2(Size.X - (narrow ? 18 : 42), Size.Y / 2), 24, Menu.Gold);
             string whole = Shown(called ?? nation?.Name ?? T("Surprise"));
             string[] lines = Look.Wide(whole, Look.Least, Look.Strong) > room ? InTwo(whole, room) : [whole];
             for (int n = 0; n < lines.Length && lines.Length > 1; n++) Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 - 3 + n * 15), lines[n], Look.Least, Menu.Ink, font: Look.Strong);
