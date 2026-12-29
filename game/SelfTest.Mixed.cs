@@ -53,7 +53,7 @@ public partial class SelfTest
     private async Task CheckKindsAtTheStart()
     {
         string[] kinds = ["KindBases", "KindHarbour", "Survival", "KindIsle", "KindVents"];
-        async Task Hit(string name) => await HitIn("Kinds", name);
+        async Task Hit(string name) => await HitKind(name);
         var known = new Dictionary<string, (string Setup, string[] Keys)>();
         var wrong = new List<string>();
         MatchChoice.SetBases(true);
@@ -97,14 +97,14 @@ public partial class SelfTest
         var friend = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
         AddChild(friend);
         friend.Session.Lands = CoastWork.PrintOf;
-        await SoonIt(() => friend.Session.Stage == Phase.Table && Seen("Kinds") != null);
+        await SoonIt(() => friend.Session.Stage == Phase.Table && Seen("Rules") != null);
         await Frames(10);
         string Lies() => $"{JsonSerializer.Serialize(host.Table!.Frame)},{JsonSerializer.Serialize(host.Table.Chairs.Select(c => c.Kind == ChairKind.Closed ? null : c with { Ready = false }))},{host.Table.Waves},{host.Table.Story},{host.Table.Race}";
         async Task Hit(string name)
         {
-            await SoonIt(() => Seen("Kinds") is { Disabled: false });
-            await HitIn("Kinds", name);
-            await SoonIt(() => Seen(name) == null && Seen("Kinds") != null && Seen("Go") != null);
+            await SoonIt(() => Seen("Rules") is { Disabled: false });
+            await HitKind(name);
+            await SoonIt(() => Seen(name) == null && Seen("Rules") != null && Seen("Go") != null);
             await Frames(8);
         }
         var known = new Dictionary<string, (string Table, string[] Keys)>();
@@ -269,9 +269,9 @@ public partial class SelfTest
             mate = new Mate(Session.Join(new UdpCarrier(), new IPEndPoint(IPAddress.Loopback, host.Port), Passport.New("Sami", "russia"), version: Main.Version));
             AddChild(mate);
             mate.Session.Lands = CoastWork.PrintOf;
-            await SoonIt(() => mate.Session.Stage == Phase.Table && Seen("Kinds") != null);
+            await SoonIt(() => mate.Session.Stage == Phase.Table && Seen("Rules") != null);
             await Frames(8);
-            await HitIn("Kinds", kind);
+            await HitKind(kind);
             await SoonIt(() => Seen(kind) == null && Seen("Go") is { Disabled: false });
             await Frames(8);
             await Click(Seen("Go")!.GetGlobalRect().GetCenter(), MouseButton.Left);

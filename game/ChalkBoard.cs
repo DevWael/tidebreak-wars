@@ -150,6 +150,7 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
         _clock += delta;
         if (map() == "") return; // nobody sits at this table yet, or no more
         bool may = can();
+        if (may && !_could) Cursors.TakeChalk(); // the only word about it: over the coast the pointer is a piece of chalk
         if (EarlyPlan.For(map()) || may != _could) { (_could, _pen) = (may, false); _strokes.Clear(); QueueRedraw(); }
         if ((company?.Invoke() ?? "") is var now && now != _company) // no text
         {
@@ -195,10 +196,6 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
         }
         foreach ((int who, List<List<Vector2>> hand) in _hands) foreach (List<Vector2> line in hand) if (line.Count > 1) ChalkMap.Paint(this, [.. line.Select(On)], null, colour(who), 1, 1, 6);
         foreach (List<Vector2> line in _strokes) if (line.Count > 1) ChalkMap.Paint(this, [.. line.Select(On)], null, colour(me()), 1, 1, 6);
-        // The only word about it: a piece of chalk in the corner.
-        var corner = new Vector2(26, Size.Y - 26);
-        DrawCircle(corner, 18, new Color(Menu.Dark, 0.8f), true, -1, true);
-        Look.Icon(this, "chalk", corner, 23, colour(me()).Lerp(Colors.White, 0.25f));
     }
 }
 

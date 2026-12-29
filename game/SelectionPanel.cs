@@ -99,7 +99,11 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         DrawRect(frame, Hovers(frame) ? Ink : Kit.Corner, false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
-        Button(frame, press => { if (press.DoubleClick) Battle.LookAtChosen(); else Battle.Do(more ? Act.NextType : Act.SameType); }, more ? new Tip($"{type.Name}", T("Click: next type."), Act.NextType, Profile(type)) : new Tip(type.IsBuilding ? Keys.Of(Act.SameType).Name : $"{type.Name}", type.IsBuilding ? "" : T("Click: all of this type."), Act.SameType, type.IsBuilding ? null : Profile(type)));
+        // The way back to them. The other button does what the key does: the next type leads, or all of this one are chosen.
+        Button(frame, press =>
+        {
+            if (press.ButtonIndex == MouseButton.Right) Battle.Do(more ? Act.NextType : Act.SameType); else Battle.LookAtSelected();
+        }, new Tip(type.Name, T("Click to look there."), more ? Act.NextType : Act.SameType, type.IsBuilding ? null : Profile(type)));
         PictureBox = frame;
     }
 

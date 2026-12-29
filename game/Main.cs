@@ -515,7 +515,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-empty", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "view", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-empty", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "together-sharp", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -588,7 +588,7 @@ public partial class Main : Node
                 break;
             case "pause": ShowPause(); break;
             case "armoury": ShowArmoury(); break;
-            case "graphics" or "video" or "sound" or "gameplay" or "controls" or "language": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
+            case "graphics" or "video" or "sound" or "gameplay" or "view" or "controls" or "language": ShowSettings(_battle != null ? ShowPause : ShowHome); ((SettingsScreen)_screen!).Open(Enum.Parse<SettingsScreen.Tab>(name, true)); break;
             default: ShowHome(); break;
         }
     }
@@ -763,14 +763,16 @@ public partial class Main : Node
             if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowTable, seconds);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else if (rival != null) LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country, battle.Level)); else LoadMatch(); };
             result.Elsewhere += () => { MatchChoice.DrawCoast(); LoadMatch(); };
-            result.Harder += () =>
+            result.Harder += () => OnLevel(1);
+            result.Easier += () => OnLevel(-1);
+            void OnLevel(int by)
             {
-                if (rival != null) { MatchChoice.SetRivalLevel(battle.Level + 1); LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country)); return; }
-                if (!teams) { MatchChoice.SetLevel(battle.Level + 1); LoadMatch(); return; }
-                if (MatchChoice.Many) MatchChoice.Raise();
-                if (battle.Match.Setup.AgainstOne) MatchChoice.SetLevel(battle.Level + 1);
-                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is < BotLevel.Admiral and var level ? p with { Computer = level + 1 } : p)] });
-            };
+                if (rival != null) { MatchChoice.SetRivalLevel(battle.Level + by); LoadMatch(MatchChoice.Rival(rival, NewSeed(), battle.Match.Setup.Players[Battle.Player].Country)); return; }
+                if (!teams) { MatchChoice.SetLevel(battle.Level + by); LoadMatch(); return; }
+                if (MatchChoice.Many) MatchChoice.Raise(by);
+                if (battle.Match.Setup.AgainstOne) MatchChoice.SetLevel(battle.Level + by);
+                LoadMatch(battle.Match.Setup with { Seed = NewSeed(), Players = [.. battle.Match.Setup.Players.Select(p => p.Side != battle.Side && p.Computer is { } level ? p with { Computer = MatchChoice.Beside(level, by) } : p)] });
+            }
             result.Home += ShowHome;
             result.Onward += () => ShowCoast();
             result.Change += ShowStart;

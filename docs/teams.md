@@ -9,7 +9,7 @@ How two to eight teams are told apart. The rules of such matches are in [rules.m
 - Where something belongs to a whole team (a vent, points, a line in the chart) it has the colour of its first player. For your own team that is you.
 - A team of one player has the name of his country, a team of several is "Team Star" and so on. When a country plays for two teams the sign stands behind its name.
 - **Friend or enemy** never depends on the colour. Enemies have dark slanting bars on hulls and walls, red health bars, diamonds over squads and a dark bar across the roof on the small map. You and your allies have plain marks and green health bars. Every health bar stands on a thin line in the colour of its player.
-- **"Me blue, allies green, enemies red"** in Settings, page Gameplay, puts these three in place of the chosen colours. It is off at first and works at once, also in the middle of a match. The signs stay. `Sides` asks for it whenever it gives a colour, so nothing has to be told of a change.
+- **"Me blue, allies green, enemies red"** in Settings, page View, puts these three in place of the chosen colours. It is off at first and works at once, also in the middle of a match. The signs stay. `Sides` asks for it whenever it gives a colour, so nothing has to be told of a change.
 
 ## The colours
 
@@ -24,7 +24,7 @@ How two to eight teams are told apart. The rules of such matches are in [rules.m
 | Pink | Hexagon | `cc2979` | `ff75f3` | `e695cf` |
 | Brown | Bars | `956709` | `b38221` | `8c3300` |
 
-Colour and sign were one thing once, so the tables below name the colours by the sign in their row. A match that is started without a choice of colours, as tests do, gives them out in this order: you, one player of each enemy team, then the others.
+Colour and sign were one thing once, so the tables below name the colours by the sign in their row. A match that is started without a choice of colours, as tests do, gives them out in this order: you, one player of each enemy team, then the others. Your side gets the cool ones first (blue, mint, green, purple), the others the warm ones (red, yellow, pink, brown): a friend in amber and an enemy in yellow were taken for each other on the small map.
 
 The green for allies of the switch is `6fe08a`, paint `4fd84a`, light `30ff50`. Against the blue and the red beside it the smallest difference for any of the four kinds of eyes is 12, 28 and 18.
 
