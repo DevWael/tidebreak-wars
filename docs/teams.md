@@ -24,7 +24,7 @@ How two to eight teams are told apart. The rules of such matches are in [rules.m
 | Pink | Hexagon | `cc2979` | `ff75f3` | `e695cf` |
 | Brown | Bars | `956709` | `b38221` | `8c3300` |
 
-Colour and sign were one thing once, so the tables below name the colours by the sign in their row. A match that is started without a choice of colours, as tests do, gives them out in this order: you, one player of each enemy team, then the others.
+Colour and sign were one thing once, so the tables below name the colours by the sign in their row. A match that is started without a choice of colours, as tests do, gives them out in this order: you, one player of each enemy team, then the others. Your side gets the cool ones first (blue, mint, green, purple), the others the warm ones (red, yellow, pink, brown): a friend in amber and an enemy in yellow were taken for each other on the small map.
 
 The green for allies of the switch is `6fe08a`, paint `4fd84a`, light `30ff50`. Against the blue and the red beside it the smallest difference for any of the four kinds of eyes is 12, 28 and 18.
 
