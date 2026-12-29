@@ -67,6 +67,8 @@ public static class IslePlan
     /// <summary>So many parts have to be gone until its rock breaks off, and until its heart lies open.</summary>
     public const int Breaks = 5, Opens = 9;
 
+    /// <summary>From its last hit until it lies in the sea, and until the match is over.</summary>
+    public const int DropsAfter = 168, FallsFor = 17 * Tide.TicksPerSecond;
     public const int RisesFor = 14 * Tide.TicksPerSecond, KneelsFor = 10 * Tide.TicksPerSecond, ShakesFor = 12 * Tide.TicksPerSecond;
 
     /// <summary>How far a place is from the middle in the measure of the oval, in 1/1000: 1000 is the rim.</summary>
