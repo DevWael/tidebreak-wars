@@ -1,70 +1,86 @@
 # The shots of the trailer: game/Trailer.cs says what the words mean, tools/trailer.sh which matches the tapes are.
+# The light tells one day, one night and the next morning.
 
 # ---- The sea leaves ----
 shot open tape=wadden1 tick=7760 seconds=7.5 pace=12.5 hour=6.75 ease=both hand=0
 key 0 at=292,392,20 to=340,262,0 lens=42
 key 7.5 at=300,378,13 to=342,262,0 lens=40
-shot stranded tape=delta1 tick=9700 seconds=4 hour=6.3 hand=0.05
-key 0 of=moray@877,1573 from=30 far=45 high=2 up=4 lens=32
-key 4 of=moray@877,1573 from=26 far=42 high=2 up=4 lens=32
+shot stranded tape=storm1 tick=12500 seconds=3.5 hour=6.3 hand=0.05
+key 0 of=lenj-boat@400,1052 from=205 far=50 high=2 up=4.5 lens=34
+key 3.5 of=lenj-boat@400,1052 from=199 far=46 high=1.8 up=4.5 lens=34
 
 # ---- They walk in ----
-shot march tape=wadden1 tick=10330 seconds=6 hour=6.9
+shot march tape=wadden1 tick=10330 seconds=3.8 hour=6.9
 key 0 of=riflemen@324,300 from=88 far=22 high=1.8 up=2.2 aside=-1 lens=30
-key 6 of=riflemen@324,300 from=74 far=19 high=1.6 up=2.2 aside=-1 lens=30
-shot boots tape=wadden1 tick=10300 seconds=3.5 hour=6.9 soft=0.5
+key 3.8 of=riflemen@324,300 from=79 far=20 high=1.6 up=2.2 aside=-1 lens=30
+shot walkers tape=fjord1 tick=19400 seconds=2.8 hour=8.5
+key 0 of=refractor@670,1167 from=270 far=30 high=3 up=3 lens=34
+key 2.8 of=refractor@670,1167 from=274 far=30 high=3 up=3 lens=34
+shot boots tape=wadden1 tick=10300 seconds=1.5 hour=6.9 soft=0.5
 key 0 of=riflemen@324,300 from=60 far=11 high=0.7 up=0.9 lens=26
-key 3.5 of=riflemen@324,300 from=60 far=11 high=0.7 up=0.9 lens=26
-shot storm tape=wadden1 tick=10650 seconds=4 hour=7.0
+key 1.5 of=riflemen@324,300 from=60 far=11 high=0.7 up=0.9 lens=26
+shot storm tape=wadden1 tick=10650 seconds=2.8 hour=7.0
 key 0 at=328,312,3.6 to=365,268,2.5 lens=36
-key 4 at=335,304,3.2 to=365,266,2.5 lens=36
-shot face tape=wadden1 tick=10690 seconds=4 hour=7.0
-key 0 at=386,250,2.4 to=350,282,2 lens=30
-key 4 at=384,248,2.4 to=350,282,2 lens=30
-shot side tape=wadden1 tick=10720 seconds=4 hour=7.0
-key 0 at=354,248,2 to=361,272,2 lens=34
-key 4 at=358,248,2 to=365,272,2 lens=34
-shot birds tape=estuary1 tick=28440 seconds=3.5 hour=17.4
+key 2.8 at=333,306,3.3 to=365,266,2.5 lens=36
+shot face tape=wadden1 tick=10698 seconds=1.5 hour=7.0
+key 0 at=386,250,2.4 to=350,282,2 lens=28
+key 1.5 at=385,249,2.4 to=350,282,2 lens=28
+shot side tape=wadden1 tick=10752 seconds=1.5 hour=7.0
+key 0 at=356,249,2 to=363,272,2 lens=32
+key 1.5 at=358,249,2 to=365,272,2 lens=32
+shot birds tape=estuary1 tick=28440 seconds=2.8 hour=17.4
 key 0 of=simurgh@758,763 from=0 far=50 high=-8 up=0 lens=48
-key 3.5 of=simurgh@758,763 from=4 far=50 high=-9 up=0 lens=48
-shot duel tape=ember1 tick=19950 seconds=6 hour=18.7
+key 2.8 of=simurgh@758,763 from=4 far=50 high=-9 up=0 lens=48
+shot duel tape=ember1 tick=19950 seconds=2.8 hour=18.7
 key 0 of=longlight@1319,1341 from=203 far=160 high=10 up=30 lens=28
-key 6 of=longlight@1319,1341 from=196 far=145 high=10 up=30 lens=28
+key 2.8 of=longlight@1319,1341 from=200 far=152 high=10 up=30 lens=28
+shot lamp tape=ember1 tick=19997 seconds=3.5 hour=18.7
+key 0 of=longlight@1319,1341 from=200 far=155 high=10 up=46 lens=14.5
+key 3.5 of=longlight@1319,1341 from=200 far=152 high=10 up=45 lens=14
 
 # ---- It comes back ----
-shot rise tape=wadden1 tick=12720 seconds=6 pace=4.5 hour=7.6 hand=0
+shot rise tape=wadden1 tick=12720 seconds=5.3 pace=5 hour=19.0 hand=0
 key 0 at=338,303,1.3 to=366,268,1 lens=34
-key 6 at=338,303,2.0 to=366,268,1 lens=34
+key 5.3 at=338,303,2.0 to=366,268,1 lens=34
 
-# ---- The flood ----
-shot broadside tape=storm1 tick=25780 seconds=4 hour=17.2
-key 0 at=560,1238,6 to=467,1230,5 lens=40
-key 4 at=558,1230,6 to=467,1230,5 lens=40
-shot fleet tape=fjord1 tick=23560 seconds=4 hour=7.0
-key 0 of=black-ice@1076,500 from=2 far=66 high=3.5 up=5 lens=34
-key 4 of=black-ice@1076,500 from=16 far=66 high=3.5 up=5 lens=34
-shot mountain tape=fjord1 tick=19200 seconds=4 hour=17.6
-key 0 at=1560,1030,7 to=1524,948,12 lens=36
-key 4 at=1560,1026,7 to=1526,948,14 lens=36
-shot sunset tape=storm1 tick=20990 seconds=5 hour=18.9
-key 0 of=domna@591,1338 from=196 far=146 high=3 up=26 lens=30
-key 5 of=domna@591,1338 from=188 far=133 high=3 up=26 lens=30
-shot whirl tape=coral1 tick=18320 seconds=4 hour=20.0
-key 0 at=1390,1030,4 to=1388,915,34 lens=50
-key 4 at=1390,1020,4 to=1392,900,34 lens=50
-shot ghost tape=storm1 tick=20380 seconds=4 hour=21.2
-key 0 at=1520,60,5 to=1430,85,12 lens=34
-key 4 at=1520,60,5 to=1458,102,12 lens=36
-shot volcano tape=ember1 tick=17460 seconds=5 hour=21.3
-key 0 at=1008,190,6 to=915,312,24 lens=30
-key 5 at=1000,190,6 to=915,312,24 lens=30
-shot fall tape=coral1 tick=23186 seconds=11 hour=5.9
-key 0 of=domna@864,832 from=2 far=128 high=5 up=26 lens=36
-key 8 of=domna@864,832 from=8 far=118 high=5 up=20 lens=36
-key 11 of=domna@864,832 from=8 far=118 high=6 up=14 lens=36
+# ---- The flood, by night ----
+shot broadside tape=storm1 tick=25786 seconds=2.8 hour=20.3
+key 0 at=560,1238,6 to=467,1230,5 lens=32
+key 2.8 at=558,1236,6 to=467,1230,5 lens=31
+shot fleet tape=fjord1 tick=23570 seconds=1.5 hour=20.0
+key 0 of=black-ice@1076,500 from=20 far=95 high=3 up=6 lens=18
+key 1.5 of=black-ice@1076,500 from=21 far=95 high=3 up=6 lens=18
+shot gold tape=storm1 tick=25822 seconds=1.5 hour=20.3
+key 0 at=535,1222,3 to=478,1232,5 lens=30
+key 1.5 at=534,1222,3 to=478,1232,5 lens=30
+shot whirl tape=coral1 tick=18320 seconds=2.8 hour=19.9
+key 0 at=1440,1010,48 to=1390,905,14 lens=44
+key 2.8 at=1437,1004,46 to=1392,902,15 lens=44
+shot ghost tape=storm1 tick=20444 seconds=2.8 hour=20.3
+key 0 at=1490,60,3 to=1448,92,14 lens=40
+key 2.8 at=1490,60,3 to=1451,93,14 lens=42
+shot volcano tape=ember1 tick=17486 seconds=2.8 hour=20.6
+key 0 at=1006,190,5 to=934,298,19 lens=23
+key 2.8 at=1003,190,5 to=934,298,19 lens=23
 
-# ---- After it ----
+# ---- The next morning ----
+shot mountain tape=fjord1 tick=19206 seconds=2.8 hour=6.2
+key 0 at=1560,1030,7 to=1524,948,12 lens=35
+key 2.8 at=1560,1027,7 to=1526,948,14 lens=35
+shot giant tape=storm1 tick=21000 seconds=2.8 hour=5.8
+key 0 of=domna@591,1338 from=60 far=140 high=5 up=26 lens=30
+key 2.8 of=domna@591,1338 from=62 far=134 high=5 up=26 lens=30
+shot locked tape=coral1 tick=23186 seconds=2.8 hour=5.9
+key 0 of=domna@864,832 from=2 far=128 high=5 up=26 aside=12 lens=42
+key 2.8 of=domna@864,832 from=4 far=125 high=5 up=25 aside=12 lens=42
+shot eyes tape=coral1 tick=23240 seconds=2.8 hour=5.9
+key 0 of=domna@864,832 from=4 far=128 high=8 up=30 lens=15
+key 2.8 of=domna@864,832 from=4 far=126 high=8 up=29 lens=15
+# It hits the water after 2.71 s: on the last chord.
+shot fall tape=coral1 tick=23295 seconds=5.4 hour=5.9 shake=0.9
+key 0 of=domna@864,832 from=12 far=78 high=2 up=16 lens=40
+key 5.4 of=domna@864,832 from=12 far=80 high=2.5 up=15 lens=40
 # The place where they fought, as at the end of "rise": now only the sea is there.
-shot calm tape=wadden1 tick=16200 seconds=9 hour=6.1 hand=0
-key 0 at=338,303,1.5 to=364,268,3 lens=34
-key 9 at=336,306,2.4 to=363,268,3.4 lens=34
+shot calm tape=wadden1 tick=16200 seconds=8.2 hour=6.1 hand=0
+key 0 at=338,303,1.5 to=361,268,5 lens=34
+key 8.2 at=336,306,2.4 to=360,268,5.4 lens=34
