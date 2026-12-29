@@ -61,16 +61,17 @@ public partial class Battle
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
-    public void CancelJob(int type)
+    /// <param name="count">So many of them, the newest first.</param>
+    public void CancelJob(int type, int count = 1)
     {
         if (Base == null) return;
-        int waits = _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type);
-        if (waits >= 0) { _orders.RemoveAt(waits); _sounds.Play("deny"); _sounds.Voices.Announce("job_cancelled"); return; }
-        JobView job = Base.Jobs.LastOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
-        if (job.Type < 0 || job.Maker < 0) return;
-        _orders.Add(new Command(Player, OrderKind.Cancel, -1, -1, [job.Maker], Type: type));
-        if (Placing == type) StopPlacing();
-        Count();
+        int taken = 0; // orders that have not even left yet
+        for (; taken < count && _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type) is >= 0 and var waits; taken++) _orders.RemoveAt(waits);
+        int[] makers = [.. Base.Jobs.Where(j => j.Type == type && j.Maker >= 0).Reverse().Take(count - taken).Select(j => j.Maker)];
+        if (taken + makers.Length == 0) return;
+        foreach (int maker in makers) _orders.Add(new Command(Player, OrderKind.Cancel, -1, -1, [maker], Type: type));
+        if (makers.Length > 0 && Placing == type) StopPlacing();
+        if (makers.Length > 0) Count();
         _sounds.Play("deny");
         _sounds.Voices.Announce("job_cancelled");
     }

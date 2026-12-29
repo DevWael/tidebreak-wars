@@ -11,7 +11,7 @@ public sealed partial class World
 
     private readonly int[] _lane;                   // mm beside the way, to its right above zero
 
-    /// <summary>Deals out the lanes for a way to a place: who stands on the left goes on the left, so nobody has to cross.</summary>
+    /// <summary>Deals out the lanes for a way to a place: whose place there is on the left goes on the left, so nobody has to cross at the end, where it is narrow.</summary>
     private void Spread(int[] units, int target)
     {
         if (!Settings.Combat || target < 0) return; // the crowd test stays as it is
@@ -22,7 +22,8 @@ public sealed partial class World
         foreach (int i in all) { x += X[i]; y += Y[i]; }
         long dx = Map.CentreX(target) - x / all.Length, dy = Map.CentreY(target) - y / all.Length, far = Numbers.Sqrt(dx * dx + dy * dy);
         if (far < 15_000) return;
-        long Beside(int i) => (Y[i] * dx - X[i] * dy) / far;
+        long Beside(int i) => _plan[i].Count > 0 ? At(i, _plan[i][^1].Cell) : At(i, _goal[i]);
+        long At(int i, int place) => place < 0 ? (Y[i] * dx - X[i] * dy) / far : (Map.CentreY(place) * dx - Map.CentreX(place) * dy) / far;
         int[] row = [.. all.OrderBy(Beside).ThenBy(IdOf)];
         int lanes = Math.Min(7, Numbers.Sqrt(row.Length * 2)), gap = Math.Max(Narrow, row.Max(i => TypeOf(i).Reach) * 2);
         gap = Math.Min(gap, Broadest / (lanes - 1));
