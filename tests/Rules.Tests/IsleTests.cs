@@ -196,4 +196,19 @@ public class IsleTests
         Assert.InRange(match.Players[1].Money, his + 500, his + 600);
         Assert.Equal(1, match.World.Player[unit]);
     }
+
+    /// <summary>Whoever of its crews somebody has taken over is his: he does not vanish because he stands still.</summary>
+    [Fact]
+    public void Who_was_taken_over_from_it_stays()
+    {
+        Match match = Begin();
+        World world = match.World;
+        Until(match, () => match.Isle!.State == IsleState.Walks, 200);
+        int home = world.Map.Front(world.StartOf(0)), i = world.Add(world.Types.Find("halberd"), 1, home), id = world.IdOf(i);
+        match.IsleCrews.Add(new IsleRaider(id, -1, world.X[i], world.Y[i], world.Tick));
+        world.Join(i, 0);
+        match.Give(new Command(0, OrderKind.SetStance, (int)Stance.HoldFire, -1, [id]));
+        for (int t = 0; t < 70 * Second; t++) { match.Isle.Marks.Clear(); match.Step(); }
+        Assert.True(world.SlotOf(id) >= 0, "he is gone");
+    }
 }
