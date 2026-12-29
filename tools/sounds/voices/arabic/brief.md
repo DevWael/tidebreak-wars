@@ -29,9 +29,9 @@ Five more rules:
 Read it before each person and after every 50 lines.
 
 1. **Egyptian.** ج is g (gamal). ق is a stop of the breath ('alb). No "th". ها-, بي-, ما...ش as in Cairo.
-2. **Who is it?** Read the row of this person again: age, temper, breath.
+2. **Who is it?** Read the row and the **card** of this person again: age, temper, breath, what he wants, what he fears, how he laughs.
 3. **What has just happened, and what does he mean?** Read `moment` and `to`. Meaning first, then the words.
-4. **How strong?** `feeling` 1 to 5. One word is hit, the melody goes somewhere.
+4. **How strong?** `feeling` 1 to 5. One word is hit, the melody goes somewhere. **`play` tells you for every word what the voice does on it.** No word is only said.
 5. **Different from the line before.** Another start, another height, another speed.
 6. **Refuse a take** that is flat; too clean; too slow; has a sound of Standard Arabic; has the same melody as the line before; sounds like an announcement.
 7. **After every 50 lines stop.** Take five of them by chance and ask of each: *Is this an Egyptian who feels it, or somebody who reads?* What fails is made again, and its neighbours are tested too, before you go on. Write the result into `progress.csv`.
@@ -72,6 +72,20 @@ Look for a **person**, not for a beautiful voice. "Hz" is the usual middle of th
 @@PEOPLE@@
 ```
 
+### Who they are inside
+
+A voice alone is not a person. Read the card before you cast, before you begin with somebody, and whenever a take sounds like anybody. **Wants** is what drives each line of this person, also the smallest. **Fears** is what one hears under a warning. The rest is how joy, anger, fear and laughter sound with *him* and with nobody else.
+
+```cards
+@@CARDS@@
+```
+
+**Three things make them real, more than any effect:**
+
+1. **They want something from somebody, now.** Nobody informs. A mother does not report that the water comes: she gets her children off the beach.
+2. **They have a body.** One hears that somebody stands up, carries a tray, has a stiff back, turns away, swallows. Breath in before a big word, breath out after bad news. Small things: at most two in a line.
+3. **They change inside a line.** A thought comes, and the voice turns with it. Whoever ends as he began has read.
+
 **How to cast.** Only voices from Egypt: the locale `ar-EG` where the program has one, or a voice that passes the four sentences of part 4. **A voice that is not Egyptian is not used, whatever its quality.** 
 
 **Not enough Egyptian voices?** Then in this order: (a) design one, "native of Cairo, Cairene dialect", with the age and the temper of the person; (b) a voice without a country that is told to speak Cairene and passes the four sentences of part 4 and one warning; (c) one voice for two people of different groups, clearly different in height, speed and temper. Never two announcers with one voice. Write it into `notes.txt`.
@@ -103,9 +117,9 @@ A living line has **one word that is hit**, a melody that goes somewhere, a chan
 
 ### How each line is written
 
-The list in part 7 has one row for each file, with eleven parts between ` | `:
+The list in part 7 has one row for each file, with twelve parts between ` | `:
 
-`file | words | say | moment | feeling | to | loud | speed | hit | breath | longest`
+`file | words | say | moment | feeling | to | loud | speed | hit | breath | longest | play`
 
 | Part | What it is |
 |---|---|
@@ -119,6 +133,18 @@ The list in part 7 has one row for each file, with eleven parts between ` | `:
 | hit | The word that gets the weight. Higher, longer and stronger than the others |
 | breath | Where the breath, the stop, the smile or the laugh is; "-" when there is none |
 | longest | Seconds, never more. Shorter is nearly always better |
+| play | **The acting, word by word.** The words of `say`, cut into small pieces, and before each piece in square brackets what the voice, the breath or the body does on it |
+
+### How to use `play`
+
+`[grabs your arm, top speed] المية جاية [voice flies over the beach] يا ولاد! [pushes them uphill] اطلعوا ع [highest and longest, open throat] العالي! [hard, two hammer blows] عشر سواني!`
+
+1. **Read it as a score, before the first take.** Say the line in your head with it: where does it start, where is the summit, where does it turn, how does it end? Then read `moment` once more. The directions belong to one single movement; they are not beads on a string.
+2. **Does the tool hide directions in brackets** (ElevenLabs v4 and v3, test it with one line and speech recognition)? Then make the takes in different ways: take 1 with `say` and one tag for the whole line; take 2 with the **two most important** directions of `play` in their places, in the words the tool knows (`[whispers]`, `[sighs]`, `[laughs softly]`, `[shouting]`, or short ones of your own); take 3 with all of them. Many tags make some voices restless: keep what lives and is not broken.
+3. **Does it have a field for style?** Make one sentence of the whole path: "starts at top speed, flies up to العالي, ends with two hard blows".
+4. **Does it have neither?** Shape the text: "..." where the voice turns, "!" on the summit, a stretched vowel in the hit word, speed and stability changed. Or make two halves in one scene and choose the take in which they are one.
+5. **Check it against the take.** Go through the pieces one by one: does the voice *do* something on this word? At least two of three must be heard. If each word gets the same weight, it is a reading, whatever the numbers of `check.py` say.
+6. **Never let a direction be spoken.** Nothing in brackets is ever heard.
 
 ### What the feelings mean in the voice
 
@@ -205,7 +231,7 @@ Nobody can tell you today which program is best when you read this. What it need
 | Program | Begin with |
 |---|---|
 | ElevenLabs v4, then v3 | A voice from Egypt in the library. Stability low, 0.3 to 0.5; similarity 0.75 to 0.8. One or two tags before the words: `[shouting]`, `[whispers]`, `[sighs]`, `[laughs softly]`, `[excited]`. v4: the line before it as context (`previous_text`), in Egyptian. v3: the mode Creative or Natural instead of a number, never Robust, and no context field: put two or three lines of the person into one text and cut |
-| Google Gemini speech | Egyptian Arabic. The direction in the field for style: short, 2 to 12 words, from the parts moment, loud and speed. Without such a field: the direction before the text, and test that it is not spoken |
+| Google Gemini speech | Egyptian Arabic. The direction in the field for style: short, 2 to 12 words, from the parts moment, loud and speed. The path of `play` in one sentence. Without such a field: the direction before the text, and test that it is not spoken |
 | Fish Audio S-series | A voice that sounds Egyptian, feeling in brackets at the start |
 | Hamsa | dialect `egy`, a feeling for each line, casual |
 | Azure `ar-EG` | Only for calm lines: these voices list no styles |
@@ -226,7 +252,7 @@ Programs change every month: **read the maker's page of today first,** it stands
 | 2 | Choose the tool with the test sentences | It passes for a man and a woman |
 | 3 | Cast all people, part 2 | `cast.json` is complete |
 | 4 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading |
-| 5 | Everything, person by person, in packs of at most 50 lines: make the takes (**3 for each line, 5 for feeling 4, 8 for feeling 5**; change the direction, the stability or the speed between them, not only the seed), `check.py takes FOLDER PERSON`, choose (below), finish the files, part 0, five lines tested, a row in `progress.csv` | `todo` shows nothing |
+| 5 | Everything, person by person, in packs of at most 50 lines: read the card, read `play`, make the takes (**3 for each line, 5 for feeling 4, 8 for feeling 5**; change the direction, the stability or the speed between them, not only the seed), `check.py takes FOLDER PERSON`, choose (below), finish the files, part 0, five lines tested, a row in `progress.csv` | `todo` shows nothing |
 | 6 | After each person `check.py alive FOLDER PERSON`; make again what is FLAT | Aim for none. At most 5 of 100 may stay, named in `notes.txt` |
 | 7 | `check.py check` for everything, repair, write `notes.txt`, `check.py pack` | The zip is there |
 
@@ -240,7 +266,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 1. Throw away takes with wrong, missing or added words (speech recognition set to Arabic; a different spelling of the same sound is right). It does not notice a wrong dialect, so look for "j" and "q" as well.
 2. `python3 check.py takes FOLDER PERSON` puts the rest in order of movement. FLAT ones are out. WILD ones are often broken. Look at the two best of the others: the widest is not always the best.
-3. If a model that understands sound is there, ask it about each: "What does this person feel? Which word is most important? Is it read or lived?" Take the one whose answer is nearest to `moment` and `hit`.
+3. If a model that understands sound is there, ask it about each: "What does this person feel? Which word is most important? Is it read or lived?" Take the one whose answer is nearest to `moment` and `hit`. Then go through `play` with it, piece by piece: "What does the voice do on this word?"
 4. When in doubt, take the bolder one. But a take that jumps wildly in pitch without a reason is broken and not alive.
 5. Hear or measure all lines of one action one after the other. Two with the same melody: make one again.
 
@@ -260,7 +286,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 **Before you begin, and after every 50 lines: part 0.** Rule one: born Egyptians, Cairo today. Rule two: nobody reads. Each person has a reminder at the head and every 15 rows, `#` begins it. It is not spoken.
 
-`@` begins a person. A row has the eleven parts of part 3.
+`@` begins a person. A row has the twelve parts of part 3; the last one, `play`, is the acting word by word.
 
 ```lines
 @@LINES@@

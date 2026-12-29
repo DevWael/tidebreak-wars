@@ -1,0 +1,200 @@
+a_france_welcome0 | [lifts the silver lid, smiling] نوّرْت [small bow, light] يا فندم! [pulls out the chair, savours it] ترابيزتك [in passing, one crumb flicked] ع البحر [last vowel curls up] جاهزة.
+a_france_winning0 | [quick, balancing plates overhead] قرّبنا نكسب! [snatches air, blocks the door] فاضل [sings it out, longest vowel] الحلو [clipped, finger up] بس!
+a_france_losing0 | [low start, smile wiped off] العَدوّ [climbs fast, pulls him upright] هيكسب! [sharp breath, slaps the bill down] الحساب [hard stop on the table] علينا!
+a_france_flood_soon0 | [runs, throat open] المَيّة داخلة! [highest, thrown up the hill] ع العالي [shoves from behind] فورًا! [snaps air, two blows] عَشَر سواني!
+a_france_ebb_soon0 | [claps the words along, shouting] البحر هيفضى! [same breath, faster] عَشَر سواني! [chases with both arms] مراكبك [flung far out, long vowel] للغويط!
+a_france_flood0 | [unhurried, white glove opens] البحر اتملى [half nod, light] يا فندم. [glides sideways, making room] المراكب [eyebrow up, silky and slow] تتفضّل.
+a_france_ebb0 | [exhales down with the water] المَيّة نِزلِت. [light breath, points low] القاع [strokes it flat like linen] مفروش [tosses it off, inviting] للدبابات.
+a_france_tide_risk0 | [no hello, bursts out] الدبابات [cracks upward, napkin falls] هتغرق! [gasps, both hands lifting] طلّعها فوق، [barks it, no melody] بسرعة!
+a_france_ship_risk0 | [rapid, eyes on the water] المراكب هتقعد [scrapes the r, digs in] ع الرمل! [snatches breath, shoos outward] للغويط!
+a_france_ship_aground0 | [gossips behind the hand] مَركِب قعدت [drops heavily into the chair] ع الرمل... [puffs through the nose, tugs] ومش راضية [pulls in vain, pitch strains] تقوم!
+a_france_tank_drowned0 | [low, straightens an empty place] البحر بلع [sets it down, then stops] دبابة... [lower still, dry] من غير ما [each syllable ironed, one eyebrow] يستأزن.
+a_france_sea_stopped0 | [discreet, leaning to his ear] المبنى وِقِف [apologetic dip] يا فندم... [soft breath, glances at the door] البحر [hangs the little sign, amused] حاجزه [shrugs it away] شوية.
+a_france_ice_risk0 | [freezes, listening hard] التلج [splinters the word, sharp] بيتشقّ! [sucks air, drives them off] الدبابات [lands with both feet] ع البَرّ!
+a_france_ice_ship_risk0 | [calls over the shoulder, hurried] المينا [teeth tight, rising] بتتجمّد! [cold gulp, foot in the door] طَلّع [waves them through, wide] المراكب!
+a_france_ice_broken0 | [low, looking into the hole] دبابة وِقعِت [voice sinks with it] في التلج... [half to himself] كان شكله [knocks on it, doubting] متين.
+a_france_vent_taken0 | [presents it on the palm] النبع لينا. [drawer slides open, light] الخزنة [purrs, last vowel curls] بتشكرك.
+a_france_vent_taken1 | [sets a dish down] نبع [winks, lifts it high] كمان [quick, already retreating] لينا... [nose laugh, generous sweep] على حساب المحل!
+a_france_vent_lost0 | [stares into the drawer, scandalised] سرقوا النبع! [offended puff, protective] الخزنة [shuts it with one finger] زِعلِت!
+a_france_vent_lost1 | [quick, looking after them] نبع تاني [flicks it out the door] راح! [eyebrow first, then icy polite] ومادفعوش!
+a_france_vent_threat0 | [hears boots, fast and tight] العَدوّ [points at the mat] على باب النبع! [throws his shoulder in] اقفله [slams it, short] في وشّه!
+a_france_attacked0 | [ducks, plates rattling] بيضربوا علينا! [snorts, finger stabbing] دُول مش [checks the list, outraged] معزومين!
+a_france_base_attacked0 | [shouts from behind the bar] القاعدة بتتضرب! [flinches, voice jumps up] الإزاز [comes crashing down] وِقِع!
+a_france_hq_danger0 | [one torn breath, racing] المبنى الرئيسي [falls apart in the mouth] بينهار! [fresh gulp, bellows it raw] صلّحه!
+a_france_building_lost0 | [quiet, folding a card] مبنى راح [barely touched] يا فندم... [eyes down, honestly bare] آسف، [small bow, manners return] على حساب المحل.
+a_france_command_lost0 | [slow, dust in the throat] المبنى الرئيسي [lets it go flat] راح... [swallows dry, looks around] وبقينا [sits down on it, half smile] ع الرصيف.
+a_france_unit_lost0 | [low, counting the chairs] واحد مننا [thins out, looks away] مارجعش... [turns the glass over] كرسيه [lays a hand on it] محجوز.
+a_france_ship_lost0 | [murmurs towards the water] مَركِب [sinks a full step] غِرقِت... [follows the loose rope] رصيفها [no breath left behind it] فاضي.
+a_france_air_lost0 | [looks up, then down] طيارة وِقعِت... [tiny sigh, brushes the sleeve] كانت [finest word, held like crystal] شيك.
+a_france_air_raid0 | [grabs shoulders, quick] طيارات العَدوّ [pulls away from the glass] جاية [tumbles on, breathless] من غير [spits it out, clipped] حجز!
+a_france_submarine0 | [whispers, hand goes up] فيه غوّاصة [points to the floor] تحتنا... [finger on lips, threading breath] ماحدش يخبّط [tiptoes round every consonant] بالأطباق.
+a_france_bridge_down0 | [closes a door politely] الكوبري وِقِع. [takes your elbow, turning] نلفّ من [walks on, light] باب [confides it, amused curl] المطبخ.
+a_france_capturing0 | [sees it, voice shoots up] المبنى بيتاخد! [gasps the word] العَدوّ [calls the bouncer, indignant] في المطبخ!
+a_france_captured0 | [casual, turning the key] خدنا المبنى... [nose breath, announces grandly] تحت إدارة [polishes it till it shines] جديدة [bows out softly] يا فندم.
+a_france_hacked0 | [quick, bumps in the dark] العَدوّ [blows out the candle] طَفّى [grumbles aside] لنا مبنى! [match lit, calmer] شوية ويرجع.
+a_france_ready0 | [carries it in level] المبنى جاهز. [bends down, confidential] نقدّمه [lifts, waits with pencil] فين؟
+a_france_special_ready0 | [fingers on the cover, slow] وحدتنا الخاصة [holds back the steam] جاهزة... [steps aside, hushed] ده طبق [reveals it, chest out] الشيف!
+a_france_no_money0 | [shakes the box, listens] الفلوس خِلصِت... [it dawns, drawn out] كُلّه [slides down, stunned] كان على [dry, buttons the empty wallet] حساب المحل.
+a_france_low_power0 | [looks up, dimming too] الكهربا قليلة... [breath in, leans closer] هات [velvet, as for lovers] شَمع.
+a_france_bad_place0 | [hand on the shoulder, gentle] المكان ده [regrets it, light] محجوز يا فندم. [steers him round] جنبه [tempting, smile widens] أحلى.
+a_france_job_cancelled0 | [under his breath, understanding] الطلب [tears along the dotted line] اتلغى... [waves the coins back] المشاريب [no argument, trailing off] على حساب المحل.
+a_france_sold0 | [low, envelope across the table] المبنى اتْباع... [satisfied breath, checks inside] بسعر [pats the pocket, purring] محترم.
+a_france_repair_start0 | [ties the apron, brisk] التصليح بدأ... [breathes on the spoon] هيرجع [rubs it bright, smiling] بيلمع.
+a_france_enemy_power0 | [grips your arm, urgent] العَدوّ بنى سلاح [scrapes the table clean] يمسحنا! [cold breath, right in your face] ماتسيبوش [cuts between syllables] يكمّل!
+a_france_enemy_ready0 | [spits it past the teeth] سلاحهم [hits, air chopped off] جاهز! [shoves tables apart] ماتقفوش [breathless, arms spread wide] جنب بعض!
+a_france_strike0 | [looks up, yells down] الضربة نازلة! [rips air, sweeps everyone out] فَضّي [stabs at the circle] الأحمر [kicks the last one through] فورًا!
+a_france_strike_stopped0 | [barely trusts it, low] ضربتهم مش جاية... [all air out, smile trembles back] العَشا [tears the bill, steadier] على حساب المحل.
+a_france_power_ready0 | [empty hands, very still] سلاحنا جاهز [no ornament at all] يا فندم... [eyebrow comes down] ودي مافيهاش [closes the subject, bottom note] هزار.
+a_france_choose_target0 | [low, opens the book] نحجز للضربة [pencil hovers, no smile] فين؟ [breath, turns the map round] شاور [soft, looks elsewhere] ع الخريطة.
+a_france_launched0 | [slow, eyes climbing after it] سلاحنا طار... [long exhale, turns back] والطلب ده [lets it sink, finished] مابيرجعش.
+a_france_our_strike_stopped0 | [follows it, hope drops] ضربتنا ماوصلتش... [sighs, looks at the shards] وِقعِت من [mouth corner twitches, wry] الصينية.
+a_france_victory0 | [leaps on the chair, roaring] كِسِبنا [arms open to him] يا فندم! [nose laugh bursts, spins round] المينا كُلّها [throws the doors wide] معزومة... [holds breath, then lets fly] على حساب المحل!
+a_france_defeat0 | [slow, last lamp out] خِسِرنا [holds the coat for him] يا فندم... [slips a card across] بس ترابيزتك [presses it into the pocket] محجوزة [warm, tiny lift] لبُكرة.
+a_china_welcome0 | [closes the door, clears throat] الحصة بدأت [over the glasses, fond] يا أستاز. [pencil taps once] افتح [hangs it on the wall] الخريطة.
+a_china_winning0 | [bends close, voice climbing] قرّبنا نكسب! [counts tightly, racing] تسعة ونُصّ [presses on the paper] من عشرة، [claps, one hard note] ركّز!
+a_china_losing0 | [points across the classroom] العَدوّ هيكسب! [one finger up, faster] فاضله سؤال! [claps by the ear, cracks up] انتبه!
+a_china_flood_soon0 | [throws the door open, shouting] المَيّة هتعلى [stopwatch voice, no breath] بعد عَشَر سواني! [double clap, thrown upstairs] ع العالي!
+a_china_ebb_soon0 | [thumb on the stopwatch, yells] البحر هينزل [gallops through the number] بعد عَشَر سواني! [sharp breath, long stick thrust] للغويط!
+a_china_flood0 | [satisfied, nods at the table] البحر [fills it to the brim] على آخره. [chalk wanders sideways] المراكب تروح [gives it away freely] أي مكان.
+a_china_ebb0 | [matter of fact, wipes the board] البحر نِزِل. [draws a line, slowing] سِكّة [underlines it, rising] جديدة [drops the hint casually] للدبابات، [waits, one eye on him] اِلحَقها.
+a_china_tide_risk0 | [chalk strikes, voice high] الدبابات هتغرق! [taps the square] مكانها [red cross, two slashes] غَلَط! [claps, sends it up] فوق!
+a_china_ship_risk0 | [measures it, alarm rising] المراكب هتشحط! [gulps air, pushes the ruler] انقلها [follows through, longer] للغويط!
+a_china_ship_aground0 | [told you so, quick] مَركِب شحطت! [glasses off] بُصّ [bores the finger into it] ع العمق... [pencil up, quieter, meaningful] هتيجي في الامتحان.
+a_china_tank_drowned0 | [low, page not turned] دبابة غِرقِت... [pencil goes down] الدرس ده [closes the book on it] غالي.
+a_china_sea_stopped0 | [peers in, shoes wet] المَيّة وقّفت المبنى... [gives in, shoulders drop] اعتبرها [rings the bell, smile escapes] فسحة.
+a_china_ice_risk0 | [reads the sum, speeding up] التلج مش [groans under the weight] هيشيل! [claps the row up] الدبابات [ruler points, short] ع البَرّ!
+a_china_ice_ship_risk0 | [sees the gate, hoarse] التلج [strains with his whole foot] بيقفل! [breath cut, arm circling] طَلّع المراكب [chops it off] فورًا!
+a_china_ice_broken0 | [slow, listening to the crack] التلج اتكسر [goes under, almost silent] تحت دبابة... [taps his own chest] حسبناها [red pen on himself, falling] غَلَط.
+a_china_vent_taken0 | [reads the answer aloud, even] النبع لينا. [pencil strokes down] علامة [flicks up with the tick] صَحّ.
+a_china_vent_taken1 | [caught smiling, lifts] نبع كمان! [turns to the class, proud] الحركة دي [dictates with raised pencil] هتيجي في الامتحان!
+a_china_vent_lost0 | [glances up, frowning] خَدوا نبع مننا! [clicks the tongue, stern] ناقص [scribbles it in the margin] دَرَجة.
+a_china_vent_lost1 | [slaps the ruler down] نبع تاني ضاع! [nose breath, turns the card] مجموعك [slides down, lets him read] نِزِل.
+a_china_vent_threat0 | [spots the trick, fast] العَدوّ هياخد [finger already on it] النبع! [claps, leans over the board] اسبقه [pushes the piece forward] بحركة!
+a_china_attacked0 | [chalk snaps, head whips round] بيضربوا علينا! [stops, thrusts the chalk out] دورك [steps back, clipped] تِرُدّ.
+a_china_base_attacked0 | [shakes with the wall] القاعدة بتتضرب! [startled gulp, snatches it] سيب القلم [sends him running, open vowel] وارجع!
+a_china_hq_danger0 | [voice tears, very fast] المبنى الرئيسي [wobbles, tips over] هيقع! [gulps, warns like a knife] كِشّ مَلِك... [claps, full lungs] صلّحه!
+a_china_building_lost0 | [low, shakes his head once] خِسِرنا مبنى. [draws one straight line] اشطبه [page turns, chin up] وكمّل.
+a_china_command_lost0 | [coughs it out, stunned] المبنى الرئيسي وِقِع! [blows dust off, stubborn] الدور [firm, piece set upright] ماخلصش... [nudges his elbow, rising] كمّل!
+a_china_unit_lost0 | [finger down the register] خِسِرنا واحد... [breathes the word out softly] يا [pencil lies still, voice sinks] خسارته.
+a_china_ship_lost0 | [slow, looks for her] مَركِب غِرقِت... [small breath, opens the drawer] كانت [gives the star, hoarse] شاطرة.
+a_china_air_lost0 | [reads the number, listens] طيارة وِقعِت... [swallows, takes the pencil] اكتبها [dry, one stroke, closed] غياب.
+a_china_air_raid0 | [back from the window, quick] طيارات جاية! [asks and hurries, rising] الإجابة: [claps, answers himself hard] المدافع!
+a_china_submarine0 | [whispers, soles on the floor] فيه غوّاصة تحت... [chalk raised, pressed through teeth] سكوت [glance sweeps the benches] يا فَصل.
+a_china_bridge_down0 | [unbothered, one wipe] الكوبري وِقِع. [eager breath, holds out chalk] هات [curious, tilts upwards] الحل التاني.
+a_china_capturing0 | [jumps up, chair scrapes] المبنى بيتاخد! [outraged gasp, caught them] بيغشّوا، [pulls them by the ear] طلّعهم!
+a_china_captured0 | [holds the paper high] خدنا المبنى! [stops, fights the pride] إجابة [loses, every syllable shines] نموزجية!
+a_china_hacked0 | [jerks, tries the handle] قفلوا لنا مبنى! [palm on the desk, slower] اهدى... [counts along with the pencil] سواني [settles down, sure of it] ويرجع.
+a_china_ready0 | [flat, back still turned] المبنى جاهز. [half turn, chalk squeaks up] فين [thrown away, writing again] مكانه؟
+a_china_special_ready0 | [slaps the textbook shut] وحدتنا الخاصة جاهزة! [glances at the door, gleeful] دي مش [boy's grin breaks through] في المنهج!
+a_china_no_money0 | [reads down the column] الفلوس [stops, draws the perfect circle] صفر. [hands the page back] راجع الحساب.
+a_china_low_power0 | [squints at the fading lamp] الكهربا ضعيفة... [helps him along, lifting] عايزة [underlines twice, clear] محطة [adds it lightly] كمان.
+a_china_bad_place0 | [shakes the pencil, kind] مش هِنا... [brightens, thumb and finger close] قرّبْت. [green circle, coaxing] جرّب [lets him find it] اللي جنبه.
+a_china_job_cancelled0 | [one wet wipe, low] لغيناه... [generous, waves it off] مش هييجي [winks it away, sinking] في الامتحان.
+a_china_sold0 | [pockets it, already adding] بعناه، [runs down his cuff] والحساب [clicks shut, content] مظبوط.
+a_china_repair_start0 | [sleeves up, plain] بنصلّحه. [patient breath, fresh page] من أول [smooths the paper, slow] السطر.
+a_china_enemy_power0 | [reads it aloud, pace doubling] العَدوّ بنى سلاح [sponge swipes, harsh] يمسحنا! [breath, chalk breaks] هِدّه [bangs the desk, longest] الأول!
+a_china_enemy_ready0 | [stands, voice hard] سلاحهم جاهز! [glass is empty, quick] الوقت [tolls once like a bell] خِلِص... [claps, pulls him under] استعد!
+a_china_strike0 | [claps, runs, shouting] الضربة نازلة! [claps, yanks a sleeve] سيب الأحمر! [last clap, voice breaks loose] اجري!
+a_china_strike_stopped0 | [lets go of the desk] ضربتهم فِشلِت... [dry again, uncaps the pen] يعيدوا [writes a shaky zero, amused] السنة.
+a_china_power_ready0 | [lays the envelope down, low] سلاحنا الكبير جاهز... [takes the glasses off] فكّر [palm stays on it] قبل ما [slow, straight into his eyes] تجاوب.
+a_china_choose_target0 | [does not want to ask] السؤال الأخير... [forces it out, quiet] نضرب [stays down, no question mark] فين؟
+a_china_launched0 | [watches the window, slow] ضربتنا طِلعِت. [breath out, takes the sheet] الورقة اتسلّمت [drawer locks, bare voice] خلاص.
+a_china_our_strike_stopped0 | [checks it once more] ضربتنا [air leaks out, shoulders fall] ماوصلتش... [pencil scratches, starts teaching] هتيجي [adds a star, softer] في الامتحان.
+a_china_victory0 | [papers fly, yelling] كِسِبنا! [one dry laugh, then belts] عشرة [pumps his hand] من عشرة [roars the title] يا أستاز، [tries to stay formal] مع مرتبة [cracks in two, proud] الشرف!
+a_china_defeat0 | [sinks onto the small chair] خِسِرنا يا أستاز... [wipes the glasses, breath] بس إجابتك [hands it over like a medal] مشرّفة. [stands up slowly] ولسه فيه [opens the door a crack] دور تاني.
+m_nine1_wakes3 | [chime, level and spotless] صباح [rises like a gong] الخير. [reads her own sign, even] هنا المحطة التاسعة. [same tone, slightly longer] المحطة [opens the eyes, lingers] صِحيِت... [stop too long, unchanged courtesy] وحضراتكم [points to the roof, mild] واقفين عليها.
+m_nine1_closed1 | [glides in, routine] البحر [turns the sign over] مقفول. [breath, worn smooth by years] على السادة الركاب [holds the door for them] العودة [lullaby fall, all even] إلى منازلهم.
+m_nine1_down2 | [flat pinprick, no vowel swell] آي. [stops, dusts the voice off] المحطة [notes it on the form] عطلانة. [flawless smile, falling gently] ونأسف للإزعاج.
+m_nine1_eight0 | [helpful, leafing through the list] باقي الصواري، [by the way, light] وعددهم [lifts it, house pride] تمانية، [assures you, steady] شغالين في خدمتكم. [stamps the ticket, smiling] رحلة سعيدة.
+m_nine2_hello0 | [counter smile, bright] أهلًا بحضراتكم [recites from the plate] في محطة الرسوم [ticks the number] رقم اتنين. [slides the tray forward] برجاء تجهيز [taps it like a coin] الفَكّة.
+m_nine2_tax0 | [soothing palm, very even] لا داعي للانزعاج. [opens the ledger, light] دي مراجعة [stretches it kindly] بسيطة [turns a page] للدفاتر، [rattles off the fine print] ضمن إجراءات التحصيل.
+m_nine2_pays2 | [sincere, coins drop] شكرًا، المبلغ [warm stamp, held] وِصِل. [licks a finger, reads] ده حساب [one pencil tap] فَرد واحد... [looks up, still friendly] وحضراتكم [counts heads, a tap each] تلاتة.
+m_nine2_asks1 | [brisk, paper unrolls] الباقي بالغرامة: [tram ticket tone, no weight] تسعمية تسعة وتسعين [same breath, same tune] ألف وتسعمية [rolls to the end, level] تسعة وتسعين. [bell bright, looks past you] اللي بعده!
+m_nine2_last-word0 | [takes the glasses off, slow] صبر المحطة [shutter falls, quiet and cold] خِلِص. [dead stop, word by word] على السادة الركاب [frost on each consonant] إخلاء الساحل. [ice, perfectly pronounced] وشكرًا.
+m_nine2_taken2 | [resigned breath, stays upright] محطة الرسوم دي [turns the key twice] قَفَلِت. [squares the papers, tidy] برجاء التوجّه [points along the hall] للشِبّاك [almost cheerful, lifts] اللي بعده.
+m_nine3_road0 | [leans out, sorry for you] الطريق ده [draws the barrier down] مقفول [frosty breath on the word] في الشتا. [patient, reading the timetable] على السادة المسافرين [offers a bench] الانتظار [hands over a deckchair, rising] لِحَدّ الصيف.
+m_nine3_arrives1 | [polish slips, almost no voice] جواب؟ [trembling step up, hand on chest] ليا أنا؟ [breathes it, turning it over] ده أول جواب [touches her own name] ييجيلي [counts back, wonder growing] من سنة [the year slips out, tiny] واحد وستين!
+m_nine3_stamp0 | [still smiling, then not] لحظة [holds the breath behind it] من فضلك... [thumb slides along the edge] الجواب مالوش [sinks, as if guilty] طابع.
+m_nine3_refused2 | [swallows, then too firm] مرفوض. [hurries, eyes on the rule] الجواب [cannot help holding it] من غير طابع [pushes it back, clipped] مابيتقبلش. [hides behind the formula] برجاء إخلاء [steady again, one beat late] الشِبّاك.
+m_nine3_swim0 | [clears throat with a breath] للعلم بس: [neat and small, factual] المَكَن بتاعنا [strokes it, tiny swell] بيعوم.
+m_nine3_docks2 | [bends over the lens] الطابع مرسوم عليه [tastes it, puzzled] جَمَل. [uniform straight, procedure] جاري فحص [says it again, enchanted] الجَمَل... [all day long, unruffled] برجاء الانتظار.
+m_nine3_good2 | [stamps it, deep satisfaction] الطابع سليم. [glasses on, breath flutters] هقرا [holds it with both hands] الجواب دلوقتي. [hushes gently, finger raised] برجاء الهدوء [lowers the whole hall] في الصالة.
+m_nine3_reads0 | [finger under the line] مكتوب: [falters, reads it twice inside] شاطرة يا تاسعة، [nearly breaks, air only] ارتاحي... [long stop, folds it, shy] بس لازم أسمعها [looks for a face] من حَدّ، [small, insisting, chin up] بصوت عالي.
+m_nine3_both0 | [clerk again, letter in pocket] مطلوب حضور القائدين، [ticks two boxes] الاتنين، [a wish leaks in, longer] شخصيًا. [closes the file, soft click] في المحطة الرئيسية.
+m_nine4_closed0 | [curtain aside, sleepy crack] المحطة [slightly hoarse, still smiling] قافلة. [well-worn sentence, half yawned] على السادة الزوار [waves them down the railing] المرور علينا [kind nod, promises it] الصبح.
+m_nine4_hired2 | [checks the clock, puzzled] وردية الليل؟ [strict, each syllable stamped] حضراتكم متأخرين [the sum weighs, slowing] خمسة وستين سنة! [sighs all the years out] على العموم... [gives up scolding] كويس إنكم [laid down like a warm hand] جيتوا.
+m_nine4_duty1 | [jingles keys across, brisk] الحرس تحت [pins the badge on] أمرك. [one finger up, clear] ممنوع وردية النهار [recites without looking] تدخل الميدان، [bends closer, colleague's voice] لِحَدّ ما ورديتك [lets it rest, friendly] تِخلَص.
+m_nine4_coffee0 | [proud, first line of the contract] فنجان قهوة [adds the terms precisely] كُلّ سنة. [counts silently, then gently] يبقى ليكم عندنا [carries the cake in, rising] خمسة وستين فنجان.
+m_nine4_manager1 | [polish gone, shrieks in a whisper] المدير [trips over herself, pitch flying] جاي من الجنوب [gulps on the word] بنفسه! [shoves them into line] اسبَتوا في الميدان، [knitting under the desk, frantic] واعملوا نفسكم [smile glued on, squeezed] بتشتغلوا!
+m_nine4_ends2 | [bell rings, breath released] الوردية خِلصِت. [truly means it, bows] كتّر خيركم [closes the evening, soft] لِحَدّ كده. [opens the inner door] القائدين [steps aside, one hand low] يتفضلوا.
+m_nine4_enter2 | [looks up, reads out] القائدة: [one tick] موجودة. [next line, same height] القائد: [second tick, identical] موجود. [no blink, a hair longer] القميص: [third tick, wholly serious] موجود. [cap off, tiny bow] اتفضلوا.
+m_nine4_door0 | [mild loudspeaker, no hurry] الباب هَيقفل [helps with the clock] بعد عَشَر سواني. [discreetly to no one] على السادة [waits, then with great tact] المترددين [nudges the door wider] الدخول.
+m_nine5_briefing0 | [cap off, no smile left] أنا نِفسي [bare, sinks into it] أرتاح. [tired breath, looks at them] بس دراعاتي الأربعة [complains softly, a mother] مش راضيين، [shakes her head, slower] ومابيسمعوش غير [hands it to you, low] كلام القادة.
+m_nine5_hands0 | [school gate chat, lightly] دراعاتي شغلهم [polishes it, proud] ممتاز. [sighs through the nose] بس دماغهم [knocks on it, fond] ناشفة، [warns you with a smile] وهَيتعبوك [apologetic little fall] شوية.
+m_nine5_you0 | [bare, no counter between you] حضراتكم. [long stop, turning far away] الاتحادين بنوني سَوا، [sun on the face, slow] في صيف واحد. [hums into it, sways] والمزّيكا [lets the record run out] شغالة.
+m_nine5_closing0 | [head droops, still correct] معزرة. [air drags before it] أنا تِعِبت أوي، [holds the railing, dutiful] ومضطرة أقفِل [pulls down with both hands] البحر تاني. [formula, fraying at the edge] برجاء سرعة [fades before the end] الحضور.
+m_nine5_one-says1 | [sickbed quiet, ear close] بيقول: [exhales with him, long, envious] أخيرًا. [collects herself, turns the page] الدراع التاني، [shows the way, still hushed] في الشَمال.
+m_nine5_two-says1 | [soft, truth slips out] بيعيّط. [stops, straightens the uniform] لأ... [firm, corrects the record] ده زيت بيسرّب. [brisk pencil, new line] الدراع التالت، [wobbles once, then holds] جنوب شرق.
+m_nine5_cake0 | [settles back, storyteller's low] يوم ما خَلّصوا [pats her own wall] البُنا [eyes light up, hushed] عملوا حفلة [tastes the sugar, very long] وتورتة. [leans in with the secret] وعلى التورتة [tiny proud wait before it] عَلَم الاتحادين.
+m_nine5_ate20 | [left scale, exactly level] هما أكلوا [sets the weight down] عَلَمكم، [right scale, same tune] وحضراتكم أكلتوا [equal, one crumb of smile] عَلَمهم.
+m_nine5_three-says1 | [holds back the surprise] باعِت لحضراتكم [delighted lift, waves it] كارت. [wags a fond finger] اتعلّمها منكم! [smile fades while counting] فاضل الدراع [shadow, says it slower] الرابع، [folds the map over] في الشَمال.
+m_nine5_four-says1 | [thin, counting sleeping heads] ناموا كُلّهم. [looks along the empty hall] مافاضلش [falls small, echoless] غيري... [gives directions, almost steady] في النُصّ، [last request, laid down] في قلعة اللؤلؤ.
+m_nine5_sorry2 | [sucks air in, mortified] معزرة. [explains fast, pulling the leash] آخر حَرَس عندي [excuses them, hands fluttering] لسه ماوصلهمش [the crucial bit, raised] الخبر، [cannot look up, trails down] فهَيضربوا عليك.
+m_nine5_witness3 | [leafs through, dry] القائدين موجودين. [pen halts over the line] ناقص [hangs it in the air] شاهد. [looks up slowly, over glasses] حَدّ تالت، [knows already, keeps it warm] كان شايف [rests her eyes on you] كُلّ حاجة.
+m_nine5_signed0 | [loudspeaker off, close by] وحضرتك كنت معانا [gives him the years back] من الأول. [confesses it, barely voiced] أنا كنت واخدة [warmest note, holds his look] بالي... [turns the paper round] اتفضل، إمضتك [fingertip on the line] هِنا.
+m_nine5_stand0 | [upright, like the first day] وأنا [clear, salutes, then holds] سلّمت... [a life passes, lets go] الوردية.
+m_nine5_thanks0 | [whispers, smile in the dark] شكرًا لحضراتكم. [lamp after lamp, fading] كانت وردية [lengthens until only breath remains] طويلة.
+m_ten4_snores0 | [real soft snore, slack jaw] خخخ... [swims up, perfectly polite] برجاء تجهيز [asleep, still wants it exact] الفَكّة. [sinks back, slower snore] خخخ.
+m_ten5_department0 | [drowsy, mouth in the pillow] معزرة. [recites with closed eyes] أول وردية [slurs the duty, unbothered] لازم لها [stamps it in her dream] تفتيش. [introduces them, hand half lifted] دُول المفتشين، [nostalgic smile, spreads warm] زمايلي القُدام.
+m_ten5_low1 | [mumbles the tide report] المَيّة نِزلِت. [heels together, still asleep] سيادة المفتش [impressed, a sleepy lift] جاي بنفسه. [pats around in the dark] برجاء إحضار [tender, worried for his back] كرسي.
+m_ten5_passed0 | [eyes open, stamp comes down] نجحتي في الامتحان. [gives the praise away gladly] شاطرة [bows as an equal] يا زميلة. [moves over, yawn starting] واطفي النور وراكي... [already drifting, heavy tongue] أنا [gone, vowel dissolves] نايمة.
+v_drone_select0 | [straight, a seed between teeth] شايفاك. [dry, not looking up] ماتِفرحش [stretches it, yawn gives up] أوي.
+v_drone_select1 | [small, almost bright] موجودة... [silence, then rolls downstairs] للأسف.
+v_drone_select2 | [label-reading speed, low] ءاعدة [parks it, one finger up] مكاني، [tiny lift, waits] قول.
+v_drone_select3 | [yawns right through it] بتاوب [mouth closes, honest] بس. [sleepy gap, suddenly polite] نعم؟
+v_drone_select4 | [beeps it off the display] البطارية مِيّة [same machine, clipped] في المِيّة... [checks behind the ribs, slower] أنا [plug pulled, drops] لأ.
+v_drone_move0 | [dead level, stick forward] رايحة. [two fingers clap once] يا [mock parade tune, long] فَرحتي.
+v_drone_move1 | [barely opens the lips] شِمال [pinches it thin, tiny] سِنّة.
+v_drone_move2 | [slides down the cushion] من غير ما [secret smile, biscuit reached] أقوم.
+v_drone_move3 | [tour guide sing-song, bright] على اليمين [points at it, dutiful] سحابة... [same tune, already wilting] وعلى الشِمال [lets the melody die] زهق.
+v_drone_move4 | [one endless straight tone] خط مستقيم... [climbs in slow despair] برضه؟
+v_drone_attack0 | [taps the switch, low] دُوست. [looks, dusts it off] خلاص.
+v_drone_attack1 | [hard, clear, freezes him] اِسبَت [adjusts the chin, softer] مكانك. [office smile, gone at once] شكرًا.
+v_drone_attack2 | [full lips, plain noun] بوم. [form slides aside, quick] اللي [taps the desk, looks past] بعده.
+v_drone_attack3 | [reports it, shoulders still] ضربته... [turns the screen round, casual] وصوّرته [one size too long, pleased] كمان.
+v_drone_attack4 | [nature film whisper, zooming] مستخبي ورا شجرة... [leans back, slowly shakes head] يا سلام على [slow applause in every syllable] الزكاء.
+v_drone_ability0 | [jumps out, chair squeaks] لأ، [catches up, wide awake] دي طِلعِت [girl's voice, bright and high] حلوة!
+v_drone_ability1 | [patient, waits for quiet] دي فِكرتي [steps out, one notch taller] أنا.
+v_drone_ability2 | [newsreader, papers squared] لو حَدّ سأل... [face like a wall] أنا [hides a warm hum inside] مبسوطة [seals it, monotone] من جوّه.
+v_drone_retreat0 | [gasps, grips the armrest] لأ [higher, coffee spills] لأ [highest, breath stuck] لأ... [three heartbeats, utterly indifferent] تمام.
+v_drone_retreat1 | [tired, takes the wing] يلا [warm, wipes sand off] يا ماما [sighs all the way down] ع البيت.
+v_drone_retreat2 | [casual log entry] كانت هتقع... [too long silent, then hurried] مش إني [slips a tone higher] خُفت [covers it, very short] يعني.
+v_usa_select0 | [swallows, throws it wide] صباح [sings it, waves the bouquet] الفُلّ!
+v_usa_select1 | [cheek stuffed, thick] سانية... [gulps, comes out clear] بَبلَع!
+v_usa_select2 | [crumbs rustle in it] بُقّي [opens wide, far too innocent] فاضي، [chirps, hand behind the back] قول!
+v_usa_select3 | [lazy, big first vowel] سامعاك، [shoulder turns, low growl] بس ماتبصّش [hugs it, protective and loud] على السَّندوتش!
+v_usa_move0 | [grabs it mid-air] دي عندي [slaps the breastbone, booming] أنا!
+v_usa_move1 | [sniffs, spreads it wide] نِفسي [stomach rumbles along, rising] اِتفتَحِت، [licks the lips, engine on] يلا!
+v_usa_move2 | [honeyed, looking elsewhere] لو فيه [mouth waters on it] كُشك [gestures vaguely down the road] في السِّكّة، [shrinks it, batting eyes] هقف دقيقة!
+v_usa_attack0 | [long juicy vowel, spoon forward] دُوق [bites it off] دي!
+v_usa_attack1 | [ladles it, belly wide] بالهنا [smacks the lips, big smile] والشفا!
+v_usa_attack2 | [pot under the arm, cheerful] وعندي [piles it high, loudest] طَبَق تاني [leans down, coaxing] لو لسه [mouth-full laugh breaks out] جَعان!
+v_usa_retreat0 | [turns on her heel, singing] راجعة [open like a door, endless] ع العَشا!
+v_usa_retreat1 | [chin up, hat on] ماخسرناش... [rubs the tummy, sheepish drop] جُعنا [small shrug, licks a finger] بس!
+v_ukraine_select0 | [laughs already, skidding in] جيت [trips over it, catches it] قبل [out of breath, grinning] ما تنده!
+v_ukraine_select1 | [whispers nearly, ear to metal] السِّلك لسه [thrilled, knocks on wood] ماسك!
+v_ukraine_select2 | [bellows off key, cheerful] إيه؟ [hands cupped, over the engine] عَلّي [drags it out, ear first] صوتك!
+v_ukraine_select3 | [salesman's arm round you] لو سِمِعت [clicks the tongue on it] تكّة... [boot covers it, quick] دي [too sunny, too fast] طبيعية!
+v_ukraine_move0 | [gasps, keys in the air] اتحرّكت [runs after it, admiring] لِوَحدها!
+v_ukraine_move1 | [clutches the wheel, warning] امسك نَفسك، [whoops, voice leaves the ground] طِرنا!
+v_ukraine_move2 | [looks between his feet] الفرامل؟ [shrugs, foot on the gas] هنشوفها وإحنا [wind takes the last vowel] ماشيين!
+v_ukraine_attack0 | [neck back, calls way up] يا كِبير، [sling snaps, all the force] خُد [dusts his hands, cheeky] دي!
+v_ukraine_attack1 | [shouts through both hands] اِلحَقها [laughter shakes it, letting go] بقى!
+v_ukraine_attack2 | [bangs the metal, loving it] متربّط بِسِلك... [holds, eyes shining] وبيضرب [explodes, highest and proudest] برضه!
+v_ukraine_retreat0 | [magician's flourish, swift] فص مَلح [rubs it to nothing] وداب!
+v_ukraine_retreat1 | [silly innocent, head back] مين؟ [over the shoulder, gears crunching] أنا مِشيت [farther with every word] من زمان!
+e_france_greeting0 | [taps the watch, suspicious] جيت في ميعادك [finds no fault, slower] بالسانية؟ [first sip, eyes closed] يااه... [lowers the glass, almost tender] ده إعلان [finest word, curls at the end] حَرب.
+e_france_defeat0 | [teeth together, reluctant] لِعبك... [drops it like a splinter] حلو. [quick, wiping her fingers] أهي اِتقالِت، [cool again, one finger wags] بس ماتتعوّدش.
+e_france_victory0 | [murmurs, glove by glove] كِسِبت من غير [barely audible, proving it] ما أعلّي صوتي. [holds the jewel to light] الزّوق... [household tip, over the shoulder] بيوفّر [dry smile, buttons the glove] زَخيرة.
+m_bridge_briefing0 | [counts without haste, swirling glass] تلاتاشر دبابة [amused at their appetite] عايزين يعدّوا، [shows one empty hand] ومافيش غير [sets it down alone] كوبري واحد. [cold steel, no irony] امنعهم يا قائد... [eyes rest on the stone] والكوبري ده [kisses it, low and long] تُحفة.
+m_soldiers_briefing0 | [first pencil stroke, deadpan] فُرن ماشي، [draws it taller] قَدّ الفنار، [lights the match, short] ومولّع. [dry smile, one shoulder up] وإحنا اتناشر [plain, looks at each face] عسكري. [closes the gate, level] وممنوع يدخل [turns the key, very low] البلد.

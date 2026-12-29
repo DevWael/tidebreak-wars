@@ -269,7 +269,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten4_too0` | Henning Brinkwerth | through his field glasses | Its guards look for it as well. They bring tanks. | خد بالك، حرسها بيدوّر عليها هو كمان. ومعاه دبابات. |
 | `m_ten4_cold10` | Station Ten | giggles | Cold! | ساقع! ساقع! |
 | `m_ten4_warm10` | Station Ten | holds its breath | Warmer! | سخن... سخن! |
-| `m_ten4_radar10` | Henning Brinkwerth | whispers, ashamed | There! My radar has it. Do not tell it that we cheat. | باينة على الرادار، وأنا علّمتها لك على الخريطة. بس اوعى تعرف إني بغش! |
+| `m_ten4_radar10` | Henning Brinkwerth | whispers, ashamed | There! My radar has it. Do not tell it that we cheat. | باينة على الرادار، وأنا علّمت لك عليها ع الخريطة. بس اوعى تعرف إني بغش! |
 | `m_ten4_found12` | Station Ten | jumps out of the leaves | Found! You are good at this! | لقيتني! ده إنتَ لعّيب! |
 | `m_ten4_order0` | Gleb Zalivnov | it is the only way he knows | Come back. That is an order. | ارجعي. ده أمر. |
 | `m_ten4_exact1` | Station Ten | not angry, only exact | You said: go away. I do exactly what you say. | إنتَ قلت: امشي من هنا. وأنا بسمع الكلام بالحرف. |
@@ -396,7 +396,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xi3_south1` | Hatem Elgisrawy | wants to hug her, she is quicker | Ryu! You saved a light! | ريو! إنتِ أنقذتي الفنار! يلا على الجنوب! |
 | `m_xi3_error0` | Ryu Hae-sol | very quickly | Do not tell anybody. | ماتقولش لحد. |
 | `m_xi3_at-z4` | Ryu Hae-sol | knows the minute | Hold here. The sea comes, and then nobody walks behind you. | نثبت هنا لحد ما البحر ييجي. بعدها مش هيعرفوا يحصّلونا. |
-| `m_xi3_safe2` | Hatem Elgisrawy | soft, he does not tease this time | Just in time! Ryu, you wanted Eleven out. Now you light it lamps? | لحقناه على آخر لحظة. كنتِ عايزة تطفيه... ودلوقتي إنتِ اللي بتنوّري له السكة. |
+| `m_xi3_safe2` | Hatem Elgisrawy | soft, he does not tease this time | Just in time! Ryu, you wanted Eleven out. Now you light it lamps? | لحقناه في آخر لحظة. كنتِ عايزة تطفيه... ودلوقتي إنتِ اللي بتنوّري له السكة. |
 | `m_xi3_dark0` | Ryu Hae-sol | looks up at the light, and does not look away | I like the dark. It does not have to be so large. | أنا بحب الضلمة... بس مش للدرجة دي. |
 
 ## Return to Sender
