@@ -1535,7 +1535,6 @@
   "Your country": "你的国家",
   "Random": "随机",
   "Closed": "关闭",
-  "With you": "与你同队",
   "{0} starts very near to you": "{0}的起点离你很近",
   "{0} start very near to you": "{0}的起点离你很近",
   "Colour: {0}": "颜色：{0}",
@@ -2472,7 +2471,6 @@
   "Sides held": "守住方向",
   "Given": "支援",
   "Wave {0} destroyed your last base": "第{0}波摧毁了你们最后的基地",
-  "Waves": "波次",
   "{0} from the {1}, against {2}": "{1}敌军{0}，目标是{2}",
   "Take this side": "这边我来守",
   "Great wave": "大军来袭",
@@ -4640,7 +4638,6 @@
  },
  "the walking island": {
   "The walking island": "行走之岛",
-  "THE WALKING ISLAND": "行走之岛",
   "The walking island, {0}": "行走之岛，{0}",
   "IT FALLS": "它倒下了",
   "ITS HEART IS OPEN": "核心已暴露",

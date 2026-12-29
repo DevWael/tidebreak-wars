@@ -23,6 +23,7 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Green | ready, won, my side |
 | Red | the enemy, lost, it ends something |
 | White, quiet blue-grey | words, words that can wait |
+| Steel | corners, edges and lines that only hold something. Never gold |
 
 ## Parts
 
@@ -35,10 +36,14 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Stepper | A value between two arrows. A press on the value goes on |
 | Field with a list | Many values, or little room: only what is chosen stands there |
 | Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: golden edge and value |
-| Row of a person | One plate: face with flag, name, how he plays, disc, team sign. Arrows and the cross only under the mouse, the keys or the ring |
+| Row of a person | One plate: face with flag, name, how he plays, disc. Arrows, the key to another side and the cross only under the mouse, the keys or the ring. What a row does not have keeps its room, so all discs stand below each other |
+| Side | A small name above its rows, and a thin edge on each: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
+| Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
 | Disc | Colour and start place in one, as on the map. A die: left to chance |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
-| Panel | Steel with brass corners. Its heading is white |
+| Panel | Steel, also its corners: `Kit.Corner`, 5f7d8c. Its heading is white. Panels beside each other are equally high: with few rows the picture of the enemies fills the room, with many the rows do |
+| Map | Fills its room. Where it has another shape it goes on beyond its edge, darker and out of focus |
+| Kinds of match | One row with one size of letters. A language that has no room for it gets one field with a list |
 | Window | Name, a line, the parts, the foot. What is behind it is almost dark |
 
 ## The climb
@@ -83,5 +88,4 @@ English and Arabic are complete. The part after # says what the word is about.
 | With praise | مع التهنئة | game/Settings.cs:60 |
 | No praise | بلا تهنئة | game/Settings.cs:60 |
 | Rivals remember | الخصوم يتذكرون | game/SettingsScreen.cs:302 |
-| They know your last matches. | يعرفون مبارياتك السابقة. | game/SettingsScreen.cs:302 |
 | Mixed#levels | متفاوت | game/SetupScreen.Players.cs:76 |

@@ -1552,7 +1552,6 @@
   "Your country": "Dein Land",
   "Random": "Zufall",
   "Closed": "Gesperrt",
-  "With you": "Mit dir",
   "{0} starts very near to you": "{0} startet ganz in deiner Nähe",
   "{0} start very near to you": "{0} starten ganz in deiner Nähe",
   "Colour: {0}": "Farbe: {0}",
@@ -2520,7 +2519,6 @@
   "Sides held": "Seiten gehalten",
   "Given": "Hilfe",
   "Wave {0} destroyed your last base": "Welle {0} hat eure letzte Basis zerstört",
-  "Waves": "Wellen",
   "{0} from the {1}, against {2}": "{0} aus {1}, gegen {2}",
   "Take this side": "Ich nehme diese Seite",
   "Great wave": "Große Welle",
@@ -4722,7 +4720,6 @@
  },
  "the walking island": {
   "The walking island": "Die wandernde Insel",
-  "THE WALKING ISLAND": "DIE WANDERNDE INSEL",
   "The walking island, {0}": "Die wandernde Insel, {0}",
   "IT FALLS": "SIE FÄLLT",
   "ITS HEART IS OPEN": "IHR HERZ LIEGT OFFEN",

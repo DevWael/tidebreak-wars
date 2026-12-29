@@ -121,7 +121,7 @@ public abstract partial class ChoiceScreen : Control
 
         // Beyond its edges the map is mirrored, darker and out of focus: nothing ends there, and nobody takes it for a part of the map.
         private readonly ColorRect _around = new() { MouseFilter = MouseFilterEnum.Ignore };
-        private static readonly Shader _mirror = new() { Code = "shader_type canvas_item; uniform sampler2D map : filter_linear; uniform vec2 room; void fragment() { vec2 at = (UV - 0.5) * room + 0.5; vec2 out_ = max(-at, at - 1.0); float far = 0.004 + 0.2 * max(0.0, max(out_.x, out_.y)); vec3 c = vec3(0.0); for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) c += texture(map, 1.0 - abs(1.0 - abs(at + vec2(float(x), float(y)) * far))).rgb; COLOR = vec4(c / 49.0 * 0.55, 1.0); }" }; // no text
+        private static readonly Shader _mirror = new() { Code = "shader_type canvas_item; uniform sampler2D map : filter_linear; uniform vec2 room; void fragment() { vec2 at = (UV - 0.5) * room + 0.5; vec2 out_ = max(-at, at - 1.0); float far = 0.004 + 0.2 * max(0.0, max(out_.x, out_.y)); vec3 c = vec3(0.0); for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) c += texture(map, 1.0 - abs(1.0 - abs(at + vec2(float(x), float(y)) * far))).rgb; COLOR = vec4(c / 49.0 * 0.78, 1.0); }" }; // no text
     }
 
     /// <summary>The key below the rows for one more person or computer, the same on every page.</summary>

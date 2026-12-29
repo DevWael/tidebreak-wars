@@ -1552,7 +1552,6 @@
   "Your country": "Ülkeniz",
   "Random": "Rastgele",
   "Closed": "Kapalı",
-  "With you": "Sizinle",
   "{0} starts very near to you": "Çok yakınınızda başlıyor: {0}",
   "{0} start very near to you": "Çok yakınınızda başlıyor: {0}",
   "Colour: {0}": "Renk: {0}",
@@ -2520,7 +2519,6 @@
   "Sides held": "Tutulan yön",
   "Given": "Yardım",
   "Wave {0} destroyed your last base": "{0}. dalga son üssünüzü de yok etti",
-  "Waves": "Dalgalar",
   "{0} from the {1}, against {2}": "{0}, yön: {1}, hedef: {2}",
   "Take this side": "Bu yön bende",
   "Great wave": "Büyük dalga",
@@ -4722,7 +4720,6 @@
  },
  "the walking island": {
   "The walking island": "Yürüyen ada",
-  "THE WALKING ISLAND": "YÜRÜYEN ADA",
   "The walking island, {0}": "Yürüyen ada, {0}",
   "IT FALLS": "DÜŞÜYOR",
   "ITS HEART IS OPEN": "KALBİ AÇIK",

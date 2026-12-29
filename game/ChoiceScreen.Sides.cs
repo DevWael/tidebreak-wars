@@ -117,7 +117,7 @@ public abstract partial class ChoiceScreen
         public override void _Draw()
         {
             Vector2 size = _picture.GetSize(), part = Size / Math.Max(Size.X / size.X, Size.Y / size.Y);
-            Look.Unmirrored(this, _picture, new Rect2(Vector2.Zero, Size), Colors.White, new Rect2((size - part) * new Vector2(0.5f, 0.15f), part));
+            Look.Unmirrored(this, _picture, new Rect2(Vector2.Zero, Size), Colors.White, new Rect2((size - part) * new Vector2(0.5f, 0.2f), part));
             DrawRect(new Rect2(Vector2.Zero, Size).Grow(-0.75f), Kit.Corner, false, 1.5f);
         }
     }

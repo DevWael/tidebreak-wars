@@ -1552,7 +1552,6 @@
   "Your country": "کشور شما",
   "Random": "تصادفی",
   "Closed": "بسته",
-  "With you": "با شما",
   "{0} starts very near to you": "{0}: شروع خیلی نزدیک به شما",
   "{0} start very near to you": "{0}: شروع خیلی نزدیک به شما",
   "Colour: {0}": "رنگ: {0}",
@@ -2520,7 +2519,6 @@
   "Sides held": "سمت‌های حفظ‌شده",
   "Given": "کمک",
   "Wave {0} destroyed your last base": "موج {0} آخرین پایگاه شما را نابود کرد",
-  "Waves": "موج‌ها",
   "{0} from the {1}, against {2}": "{0} از {1}، علیه {2}",
   "Take this side": "این سمت با من",
   "Great wave": "موج بزرگ",
@@ -4722,7 +4720,6 @@
  },
  "the walking island": {
   "The walking island": "جزیرهٔ رونده",
-  "THE WALKING ISLAND": "جزیرهٔ رونده",
   "The walking island, {0}": "جزیرهٔ رونده، {0}",
   "IT FALLS": "فرو می‌ریزد",
   "ITS HEART IS OPEN": "قلبش باز است",
