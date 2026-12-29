@@ -3019,14 +3019,6 @@
   "Everything else needs its power.": "كل شيء آخر يحتاج إلى طاقتها.",
   "Ally": "حليف",
   "NEW BEST": "رقم قياسي",
-  "A tide in {0} minutes": {
-   "zero": "مدّ وجَزْر بلا توقف",
-   "one": "مدّ وجَزْر كل دقيقة",
-   "two": "مدّ وجَزْر كل دقيقتين",
-   "few": "مدّ وجَزْر كل {0} دقائق",
-   "many": "مدّ وجَزْر كل {0} دقيقة",
-   "other": "مدّ وجَزْر كل {0} دقيقة"
-  },
   "PAUSED": "توقف مؤقت",
   "Tank. Crosses at low water.": "دبابة. تعبر في الجَزْر.",
   "Smooth": "سلس",
@@ -3226,7 +3218,9 @@
   "Swap the sticks": "تبديل العصوين",
   "Vibration": "الاهتزاز",
   "Buttons": "الأزرار",
-  "Press a button": "اضغط زرًّا"
+  "Press a button": "اضغط زرًّا",
+  "Rivals remember": "الخصوم يتذكرون",
+  "They know your last matches.": "يعرفون مبارياتك السابقة."
  },
  "help": {
   "How to play": "طريقة اللعب",

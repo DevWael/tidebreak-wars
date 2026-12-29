@@ -122,7 +122,6 @@ public sealed partial class Demo : Control
             else if (demo._what.StartsWith("pad")) { Ground(); PadPicture.Paint(this, new Rect2(Vector2.Zero, Size).Grow(-24), Enum.TryParse(demo._what[3..], out PadKey pad) ? Pad.Get(pad) : -1); }
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
-            else if (demo._what == "GameSpeed") Fast();
             else if (demo._what == "Sea") Tides(); // no text
             else if (demo._what == "AtOnce") Yard();
             else if (demo._what == "Tilt") Lookout(); // no text
@@ -250,23 +249,6 @@ public sealed partial class Demo : Control
                 Line line = Commander.Lines.First(l => l.Country == nation.Id && l.On == Occasion.Greeting);
                 CommanderCard.Show(this, new Rect2(24, 24, CommanderCard.WideCard, CommanderCard.HighOf(CommanderCard.Words(line))), new Battle.Speech(1, nation, commander, line, 0, 0), Look.TeamColour[1], 1, talk == CommanderTalk.Voice ? (float)demo._clock : null);
             }
-        }
-
-        /// <summary>The clock of a match, as fast as it will run.</summary>
-        private void Fast()
-        {
-            var plate = new Rect2(24, 24, 330, 132);
-            Look.Part(this, plate, new Color("0b1d28", 0.94f), Look.Brass, 2);
-            var middle = new Vector2(plate.Position.X + 66, plate.GetCenter().Y);
-            float r = 42, turn = (float)(demo._clock * Settings.GameSpeed * 0.25 % 1) * Mathf.Tau - Mathf.Pi / 2;
-            DrawCircle(middle, r + 5, Look.Brass, true, -1, true);
-            DrawCircle(middle, r, new Color("0e2b3b"), true, -1, true);
-            for (int n = 0; n < 12; n++) { Vector2 way = Vector2.FromAngle(n * Mathf.Tau / 12); DrawLine(middle + way * r * 0.84f, middle + way * r * 0.95f, Menu.Ink, 2, true); }
-            DrawLine(middle, middle + Vector2.FromAngle(turn) * r * 0.76f, Menu.Gold, 4, true);
-            DrawCircle(middle, 5, Menu.Gold, true, -1, true);
-            float x = middle.X + r + 26;
-            Look.Plain(this, new Vector2(x, middle.Y + 8), $"{Settings.GameSpeed:0.##}x", 52, Menu.Gold, font: Look.Title);
-            Look.Plain(this, new Vector2(x, middle.Y + 38), new SeaClock(MatchChoice.Sea) is { Still: false } sea && sea.Cycle / Rules.Tide.TicksPerSecond / Settings.GameSpeed / 60 is var minutes ? P((int)Math.Ceiling(minutes), $"A tide in {minutes:0.#} minutes", $"A tide in {minutes:0.#} minutes") : T("The sea stands still"), 19, new Color("d3e2ea"));
         }
 
         /// <summary>How high the sea stands in the first half hour of a match.</summary>
