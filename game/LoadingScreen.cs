@@ -30,7 +30,9 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
     private static readonly int[] AboutTheMouse = [5, 8]; // of no use with a controller
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
     private static int _tip = -1;
-    private bool _chalks; // there is a coast to draw on
+    private ChalkBoard? _board; // there is a coast to draw on
+    /// <summary>The last line counts too.</summary>
+    internal void EndPlan() => _board?.End();
     /// <summary>In the order of <see cref="Game.Sign"/>.</summary>
     private static readonly string[] SignNames = [N("Circle"), N("Diamond"), N("Triangle"), N("Star"), N("Cross"), N("Square"), N("Hexagon"), N("Bars")];
 
@@ -58,7 +60,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         else if (setup.Players.Length > 2)
         {
             // Whoever has friends plans with them while the world is built.
-            if (plans && setup.Mode == MatchMode.Bases && !setup.Isle && setup.Players.Where((p, n) => n != Battle.Player && p.Side == setup.Players[Battle.Player].Side).Any())
+            if (plans && setup.Mode == MatchMode.Bases && setup.Players.Where((p, n) => n != Battle.Player && p.Side == setup.Players[Battle.Player].Side).Any())
             {
                 HBoxContainer both = Menu.Row(all, 16);
                 AddTeams(Menu.Column(both, 0, true), 1);
@@ -83,7 +85,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Heading(tip, T("Tip"), Kit.Text);
-        if (_chalks && !Pad.InUse) { Menu.Words(tip, T("Draw your plan on the map. In the match, hold:"), Kit.Text, font: Look.Letters); tip.AddChild(new ChalkKey()); low.AddChild(_bar); return; }
+        if (_board != null && !Pad.InUse) { Menu.Words(tip, T("Draw your plan on the map. In the match, hold:"), Kit.Text, font: Look.Letters); tip.AddChild(new ChalkKey()); low.AddChild(_bar); return; }
         while (Pad.InUse && AboutTheMouse.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Words(tip, Tips[_tip](), Kit.Text, font: Look.Letters);
         low.AddChild(_bar);
@@ -132,7 +134,6 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
     /// <summary>The coast to draw the plan on. What is drawn lies on the ground when the match begins.</summary>
     private void AddCoast(HBoxContainer into)
     {
-        _chalks = true;
         VBoxContainer panel = Menu.Panel(into, 0, sides: 12, above: 12);
         MapPlan plan = MapFile.Plan(setup.Map);
         var picture = new ImageTexture();
@@ -141,7 +142,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         float high = Menu.Tight ? 430 : 520;
         var map = new TextureRect { Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = size * high / Math.Max(size.X, size.Y) };
         panel.AddChild(map);
-        map.AddChild(new ChalkBoard(() => setup.Map, () => size * (plan.Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => true, () => Battle.Player, Sides.ColourOf, session) { Name = "Chalk" }); // no text
+        map.AddChild(_board = new ChalkBoard(() => setup.Map, () => size * (plan.Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => true, () => Battle.Player, Sides.ColourOf, session) { Name = "Chalk" }); // no text
         map.AddChild(new StartSigns(setup, plan, size));
     }
 

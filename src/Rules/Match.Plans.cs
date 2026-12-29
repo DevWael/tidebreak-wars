@@ -36,6 +36,7 @@ public sealed partial class Match
     public const int PlanFades = 4 * Tide.TicksPerSecond;
     private const int GoLasts = 3 * 60 * Tide.TicksPerSecond, HoldLasts = 8 * 60 * Tide.TicksPerSecond, LooksAgain = 12 * Tide.TicksPerSecond;
     private const int Marches = 325 * 4 / 5;        // mm a tick along the arrow: a tank, with some time for the turns
+    private const long MostLength = 12_000_000;     // mm. Longer than any way on the largest map; what is longer says nothing, and would cost much
     private const long AtTip = 60_000L * 60_000;
 
     private readonly List<WarPlan> _plans = [];
@@ -59,7 +60,13 @@ public sealed partial class Match
 
     private void RunPlans()
     {
-        foreach (Command order in _drawn) TakeDrawing(order);
+        // Of what one player draws in one tick only the last ones can stay, so only these are worked out.
+        for (int n = 0; n < _drawn.Count; n++)
+        {
+            int later = 0;
+            for (int m = n + 1; m < _drawn.Count; m++) if (_drawn[m].Player == _drawn[n].Player && _drawn[m].Units.Length > 0) later++;
+            if (_drawn[n].Units.Length == 0 || later < MostPlans) TakeDrawing(_drawn[n]);
+        }
         _drawn.Clear();
         if (_plans.Count == 0) return;
         for (int n = _plans.Count - 1; n >= 0; n--) if (World.Tick >= _plans[n].Until || Players[_plans[n].Player].Out) _plans.RemoveAt(n);
@@ -68,8 +75,9 @@ public sealed partial class Match
         {
             if (plan.Kind != PlanKind.Go) continue;
             // Somebody may hold the sea meanwhile.
+            if (plan.Until <= World.Tick + PlanFades) continue; // it goes already, or was taken back
             if (plan.Tidal && World.Tick < plan.Due) { plan.Due = Map.WhenDry(plan.Cells, World.Tick, Marches); plan.Until = plan.Due + GoLasts; }
-            else if (World.Tick >= plan.Due + LooksAgain && plan.Until > World.Tick + PlanFades && IsDone(plan)) plan.Until = World.Tick + PlanFades;
+            else if (World.Tick >= plan.Due + LooksAgain && IsDone(plan)) plan.Until = World.Tick + PlanFades;
         }
     }
 
@@ -82,6 +90,8 @@ public sealed partial class Match
         int count = order.Units.Length;
         if (kind == PlanKind.Go && count < 2 || kind == PlanKind.Hold && count < 3 || kind == PlanKind.Avoid && count != 4) return;
         foreach (int cell in order.Units) if (!Map.InGrid(cell) || !Map.Has(cell)) return;
+        long length = 0;
+        for (int n = 1; n < count; n++) if ((length += Numbers.Sqrt(Map.Between(order.Units[n - 1], order.Units[n]))) > MostLength) return;
         var plan = new WarPlan(++_plansMade, order.Player, kind, [.. order.Units], World.Tick);
         if (kind == PlanKind.Go)
         {

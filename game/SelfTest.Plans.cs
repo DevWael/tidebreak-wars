@@ -139,6 +139,26 @@ public partial class SelfTest
         string[] forgotten = Battle.Forgotten();
         Check("the saves know of every field", forgotten.Length == 0, string.Join(", ", forgotten));
 
+        // While the match waits a drawing has no number yet, and can be taken back all the same.
+        await Tap(Key.P);
+        await Until(() => battle.Frozen, 60);
+        int[] numbers = [.. match.Plans.Select(p => p.Number)];
+        Hold(Key.Quoteleft, true);
+        await Frames(2);
+        await Stroke(middle + new Vector2(-300, -200), middle + new Vector2(-100, -180));
+        await Frames(30);
+        Check("in a pause a line can be drawn", battle.Sketches.Any(s => s.Number < 0 && s.Kind == PlanKind.Go));
+        await Click(middle + new Vector2(-200, -190), MouseButton.Right);
+        Hold(Key.Quoteleft, false);
+        await Tap(Key.P);
+        await Until(() => !battle.Frozen, 60);
+        await Frames(60);
+        Check("and the right button takes back that one and no other", match.Plans.Select(p => p.Number).SequenceEqual(numbers), $"{string.Join(", ", numbers)}; {string.Join(", ", match.Plans.Select(p => p.Number))}");
+        await Click(main.Hud.Part<AllyPanel>().Keys[AllyPanel.Chalk].GetCenter(), MouseButton.Left);
+        await Click(middle + new Vector2(-300, -250), MouseButton.Right);
+        await Frames(20);
+        Check("with the chalk of the button the right button on empty ground only puts it away", !battle.Draws && match.Plans.Count == numbers.Length, $"{battle.Draws}, {match.Plans.Count}");
+
         // Alone against one there is nobody to plan with.
         battle = main.StartMatch(MatchSetup.Bases(Seed));
         await Frames(6);
@@ -171,6 +191,14 @@ public partial class SelfTest
         friend.Session.ShowHand(HandAct.Lay, PlanKind.Go, [(3000, 3000), (5000, 4000)]);
         Check("and I see hers", await SoonIs(() => EarlyPlan.Theirs.Count == 1, 10));
         Shoot("plans-table");
+        // She goes to the other side: what was hers is gone here, and she hears no more of mine.
+        Chair hers = friend.Session.Table!.Chairs[1];
+        friend.Session.Wish(hers with { Team = 1, Ready = false });
+        Check("when she changes sides her drawing goes", await SoonIs(() => EarlyPlan.Theirs.Count == 0, 10) && EarlyPlan.Mine.Count == 1, $"{EarlyPlan.Theirs.Count}, {EarlyPlan.Mine.Count}");
+        Listen();
+        heard.Clear();
+        friend.Session.Wish(hers with { Team = 0 });
+        Check("when she comes back she gets mine again", await SoonIs(() => { Listen(); return heard.Any(n => n is { Act: HandAct.Lay, AtTable: true }); }, 10));
         if (friend.Session.Table!.Chairs[1] is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });
         await SoonIs(() => !SeenKey("Go")!.Disabled);
         await Frames(6);

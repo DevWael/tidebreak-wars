@@ -51,7 +51,20 @@ public sealed partial class Session
     }
 
     /// <summary>The next piece of a line of somebody on my side, once.</summary>
-    public HandNote? NextHand() { lock (_door) return _hands.TryDequeue(out HandNote? note) ? note : null; }
+    /// <param name="atTable">Only those from the table, or only those from after it. What is left from the table is gone then, and what comes from after it waits.</param>
+    public HandNote? NextHand(bool? atTable = null)
+    {
+        lock (_door)
+        {
+            while (_hands.TryPeek(out HandNote? note))
+            {
+                if (atTable == true && !note.AtTable) return null;
+                _hands.Dequeue();
+                if (atTable != false || !note.AtTable) return note;
+            }
+            return null;
+        }
+    }
 
     private void HearHand(ref Unpacking from)
     {

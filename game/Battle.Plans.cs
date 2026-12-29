@@ -12,6 +12,7 @@ public partial class Battle
     internal sealed class Sketch
     {
         public int Player, Number = -1, Seed;
+        public bool Unwanted;                       // taken back before the match had it
         public bool Hand;                           // the line under the hand of a friend
         public PlanKind? Kind;
         public Vector2[] Points = [];               // m
@@ -56,7 +57,7 @@ public partial class Battle
             _strokes.Add([place]);
             _pen = true;
         }
-        else if (_pen && _strokes[^1] is var line && line[^1].DistanceTo(place) > Math.Max(0.6f, _zoom * 0.006f)) { line.Add(place); if (_time - _scratched > 0.17) { _sounds.Play("chalk"); _scratched = _time; } } else return; // no text
+        else if (_pen && _strokes[^1] is { Count: < 2000 } line && line[^1].DistanceTo(place) > Math.Max(0.6f, _zoom * 0.006f)) { line.Add(place); if (_time - _scratched > 0.17) { _sounds.Play("chalk"); _scratched = _time; } } else return; // no text
         SketchHand();
         TellHand();
     }
@@ -79,13 +80,17 @@ public partial class Battle
         Sketch? best = null;
         float least = near;
         foreach (Sketch s in _sketches)
-            if (s.Player == Player && s.Number >= 0 && s.Gone == null && place is { } at && FarFrom(s, at) is var far && far < least) (best, least) = (s, far);
-        best ??= _sketches.LastOrDefault(s => s.Player == Player && s.Number >= 0 && s.Gone == null);
+            if (Mine(s) && place is { } at && FarFrom(s, at) is var far && far < least) (best, least) = (s, far);
+        if (best == null && _byButton) { _byButton = false; return; } // he has thought better of it, as with every other button
+        best ??= _sketches.LastOrDefault(Mine);
         if (best == null) return;
         best.Gone = _time;
-        _orders.Add(Match.Wipe(Player, best.Number));
+        if (best.Number >= 0) _orders.Add(Match.Wipe(Player, best.Number));
+        else if (_orders.RemoveAll(o => o.Kind == OrderKind.Draw && ReferenceEquals(o.Units, best.Cells)) == 0) best.Unwanted = true; // it is on its way
         _sounds.Play("chalkoff"); // no text
     }
+
+    private static bool Mine(Sketch s) => s.Player == Player && s.Kind != null && !s.Hand && s.Gone == null;
 
     private static float FarFrom(Sketch s, Vector2 at)
     {
@@ -164,13 +169,15 @@ public partial class Battle
             Sketch? sketch = _sketches.Find(s => s.Number == plan.Number) ?? _sketches.Find(s => !s.Hand && s.Number < 0 && s.Player == plan.Player && s.Kind == plan.Kind && s.Cells.AsSpan().SequenceEqual(plan.Cells));
             if (sketch == null) _sketches.Add(sketch = new Sketch { Player = plan.Player, Kind = plan.Kind, Cells = plan.Cells, Points = PointsOf(plan.Cells), Born = Now.Tick - plan.Since > 40 || _sketches.Exists(h => h.Hand && h.Player == plan.Player) ? _time - 9 : _time, Seed = ++_sketched, Changed = true });
             (sketch.Number, sketch.View) = (plan.Number, plan);
+            if (sketch.Unwanted) { sketch.Unwanted = false; _orders.Add(Match.Wipe(Player, plan.Number)); }
         }
         float wide = Math.Max(0.9f, _zoom * 0.0115f);
         for (int n = _sketches.Count - 1; n >= 0; n--)
         {
             Sketch s = _sketches[n];
+            if (s.Number < 0 && s.Kind != null && (Paused || Frozen)) s.Born = _time - 9; // the match has not come to it yet
             if (s.Kind != null && s.Gone == null && (s.Number >= 0 ? !Now.Plans.Exists(p => p.Number == s.Number) : _time - s.Born - 9 > WaitsForMatch && !Frozen)) s.Gone = _time;
-            if (s.Gone is { } since && _time - since > FadesIn) { Forget(s); continue; }
+            if (s.Gone is { } since && _time - since > (s.Unwanted ? WaitsForMatch : FadesIn)) { Forget(s); continue; }
             if (s.Changed)
             {
                 s.Changed = false;

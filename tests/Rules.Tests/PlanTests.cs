@@ -179,4 +179,52 @@ public class PlanTests
         foreach (Match m in (Match[])[match, later]) Run(m, 60);
         Assert.Equal(match.Fingerprint(), later.Fingerprint());
     }
+
+    [Fact]
+    public void What_an_ally_cannot_do_keeps_him_from_nothing_else()
+    {
+        Match match = Start();
+        Map map = match.World.Map;
+        Army(match, 1, 9, Home(match, 1) + 20 * map.Width);
+        // Tanks cannot stand anywhere near this ring.
+        int sea = Enumerable.Range(0, map.High / 20 * (map.Wide / 20)).Select(n => (n / (map.Wide / 20) * 20 + 10) * map.Width + n % (map.Wide / 20) * 20 + 10)
+            .First(c => map.Has(c) && Enumerable.Range(0, 25 * 25).All(n => c + (n % 25 - 12) * 5 + (n / 25 - 12) * 5 * map.Width is var at && (!map.InGrid(at) || !map.EverOpen(Mover.Land, at))));
+        match.Give(Match.Draw(0, PlanKind.Hold, [sea, sea + 8, sea + 8 * map.Width]));
+        Run(match, 2);
+        match.Give(Match.Draw(0, PlanKind.Go, [Home(match, 1), Place(match, 1, 350)]));
+        Run(match, 12);
+        Assert.Contains(Seen(match, match.Setup.Players[0].Side), p => p.Kind == PlanKind.Go && p.Coming == 2);
+    }
+
+    [Fact]
+    public void An_arrow_that_waits_can_be_taken_back_in_every_tick()
+    {
+        Match match = Start(SeaSpeed.Normal);
+        Map map = match.World.Map;
+        Run(match, 185);
+        int home = Home(match, 0), over = match.Camps.Where(c => map.CrossesFlatsFrom(home, c)).OrderBy(c => map.Between(c, home)).First();
+        for (int phase = 0; phase < 20; phase++)
+        {
+            match.Give(Match.Draw(0, PlanKind.Go, [home, over]));
+            for (int t = 0; t < 3 + phase; t++) match.Step();
+            WarPlan plan = match.Plans.Last();
+            Assert.True(plan.Tidal);
+            match.Give(Match.Wipe(0, plan.Number));
+            for (int t = 0; t < 9; t++) match.Step();
+            Assert.Empty(match.Plans);
+        }
+    }
+
+    [Fact]
+    public void A_line_longer_than_any_way_says_nothing()
+    {
+        Match match = Start();
+        Map map = match.World.Map;
+        int one = Home(match, 0), other = Home(match, 3);
+        match.Give(Match.Draw(0, PlanKind.Go, [.. Enumerable.Range(0, Chalk.MostPoints).Select(n => n % 2 == 0 ? one : other)]));
+        for (int n = 0; n < 60; n++) match.Give(Match.Draw(0, PlanKind.Hold, Ring(map, one, 60)));
+        Run(match, 1);
+        Assert.Equal(Match.MostPlans, match.Plans.Count);
+        Assert.All(match.Plans, p => Assert.Equal(PlanKind.Hold, p.Kind));
+    }
 }
