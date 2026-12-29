@@ -26,9 +26,7 @@ public sealed partial class Take
         if (_isleAt.Count == 0 || _isleAt[(int)Math.Clamp(StepOf(tick), 0, _isleAt.Count - 1)] is not { } isle) return false;
         float x = place.X - isle.Belly.X, z = place.Z - isle.Belly.Z, high = place.Y - isle.Belly.Y;
         float side = x * isle.Ahead.Y - z * isle.Ahead.X, ahead = x * isle.Ahead.X + z * isle.Ahead.Y;
-        float Oval(float wide, float deep, float from) => new Vector2(side / (wide + room), (ahead - from) / (deep + room)).Length();
-        if (high < IslePlan.Deck / 1000f + 1.5f + room * 0.3f) return Oval(IslePlan.Wide / 1000f, IslePlan.Long / 1000f, 0) < 1;
-        return high < 70 && Oval(IslePlan.PeakWide / 1000f, IslePlan.PeakLong / 1000f, IslePlan.PeakAhead / 1000f) < 1 - high / 160;
+        return IsleView.IsRock(side, high, ahead, room);
     }
 
     /// <summary>Whether it stands between a camera and what it looks at.</summary>
