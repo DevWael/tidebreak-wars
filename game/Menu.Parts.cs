@@ -64,7 +64,7 @@ public static partial class Menu
         {
             bool changed = open && now != usual;
             view.Texture = picture(now);
-            view.Modulate = !open || flips && now == 0 ? new Color(0.34f, 0.38f, 0.42f) : Colors.White;
+            view.Modulate = !open || flips && now == 0 ? new Color(0.45f, 0.48f, 0.52f) : Colors.White;
             style.BorderColor = changed ? Kit.Changed : new Color(0.55f, 0.75f, 0.84f, 0.16f);
             style.SetBorderWidthAll(changed ? 2 : 1);
             if (value == null) return;
