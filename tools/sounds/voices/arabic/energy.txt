@@ -42,3 +42,4 @@ commander-north-korea | Energy: controlled; the comedy is that nothing moves in 
 commander-iran | Energy: silky and near, a story at night.
 machine-nine | Energy: friendly and even, with stops that are a moment too long. Polite Egyptian of an old railway station.
 machine-ten | Energy: very high, a proud child.
+machine-eleven | Energy: almost nothing, and all of it in one vowel.

@@ -19,7 +19,7 @@ Five more rules:
 1. **Do not stop and do not ask.** When something is unclear, take the best way and write it into `notes.txt`.
 2. **Say the words exactly as they are written.** Never "correct" Egyptian into Standard Arabic. Add no words. A breath, a short laugh or a sigh is allowed only where the line asks for it.
 3. **Never invent lines and never change file names.**
-4. **There is always a zip at the end.** Files that are really impossible go into `missing.csv` with the reason. @@NINETY@@ good files are a success. No zip is a failure.
+4. **There is always a zip at the end** (`pack FOLDER --anyway` when nothing else helps). Files that are really impossible go into `missing.csv` with the reason. @@NINETY@@ good files are a success. No zip is a failure.
 5. **Do not print the whole table.** @@COUNT@@ rows fill your memory. Work person by person, in packs of 50, and **after each pack read part 0 again.**
 
 ---
@@ -130,7 +130,7 @@ The list in part 7 has one row for each file, with eleven parts between ` | `:
 | 4 | at least 8.5 | Alarm, triumph, real annoyance |
 | 5 | at least 10 | The peak of the evening: victory, the strike, the sea at the door |
 
-These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the drone, the old tank, the night boat, Station Nine) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
+These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
 
 ### Kinds of lines
 
@@ -169,7 +169,7 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 | Write | Say | Watch out |
 |---|---|---|
 | ج | g: جاهز = GAA-hiz, الجزمة = eg-GAZ-ma | never j |
-| ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo', القاع = el-'aa' | stays q in القاعدة (the base), القيادة, القاهرة, انطلق, القافية, قائد. But قاعد, قاعدة = "sitting" has the catch: 'AA-'id, 'A'-da |
+| ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo', القاع = el-'aa' | stays q in القاعدة (the base), القيادة, القاهرة, انطلق, القافية, قائد and قادة, رقم, القارئ, قوات, القرار, مستقيم, اخترق, الموسيقى and other learned words: there both are right, never refuse a take for it. But قاعد, قاعدة = "sitting" has the catch: 'AA-'id, 'A'-da |
 | ث, ذ | t or s, d or z. In `say` they are already written so: سواني, تلاتة, زوق, دي. The column `words` keeps the usual spelling | never "th" |
 | هـ before a verb | the future: هنكسب = ha-NIK-sab, هتغرق = ha-TIGH-ra' | the h is heard |
 | بـ before a verb | now: بيضربوا = bi-yid-RA-boo | not "bay" |
@@ -233,7 +233,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 **Short lines** lose their life when they are made alone. Make them inside a little scene of the same person: the line before, this line, the line after, then cut it out. Never cut a sound.
 
-**Refused at once:** flat; too clean, like an advertisement; too slow; one sound of Standard Arabic (j, q, th, an ending -un or -in); the same melody as the line before.
+**Refused at once:** flat; too clean, like an advertisement; too slow; one sound of Standard Arabic (j, th, an ending -un or -in, a q in everyday words such as قال, قلب, فوق, دلوقتي, دقيقة; the learned words of part 4 keep it); the same melody as the line before.
 
 **Choosing the liveliest take, not the cleanest:**
 
@@ -249,7 +249,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 **Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS for the whole file, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio: they iron the life out. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
-**Limits that the script tests:** each line by its feeling (table in part 3); each person 9 half tones (dry and whispering people 7.5) and 20.5 dB of energy on average; the lines of one person differ by at least 0.9 half tones in height, and 1.8 is much better, so a calm line lies lower than a warning; everything together 10.5. At most 5 of 100 lines may stay under their limit. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
+**Limits that the script tests:** each line by its feeling (table in part 3); each person 9 half tones (dry and whispering people 7.5) and 20.5 dB of energy on average; the lines of one person differ by at least 0.9 half tones in height, and 1.8 is much better, so a calm line lies lower than a warning; everything together 10.5. At most 5 of 100 lines may stay under their limit, **and no person: `pack` refuses while a whole person is flat.** When every line only just passes, the person is still too flat, so aim high. The last way, after six more takes and with the names in `notes.txt`: `pack FOLDER --anyway`. It is also the only way to pack with more than 40 files in `missing.csv`. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
 **`notes.txt`:** the tools, what was hard, which lines you are not happy with, and the best line of each person.
 
@@ -282,7 +282,7 @@ Save it as `check.py` beside this file.
 - [ ] Twenty lines, chosen by chance, tested again with other eyes: would somebody in Cairo laugh, jump up or feel warm?
 - [ ] No two people can be mistaken for each other.
 - [ ] Every single voice is Egyptian, also the commanders.
-- [ ] No "j" and no "q" where Egyptian has g and a catch in the throat.
+- [ ] No "j" where Egyptian has g, and no "q" in everyday words (the learned words of part 4 keep it).
 - [ ] The two sea warnings of each announcer cannot be mixed up.
 - [ ] `python3 check.py check FOLDER` has no faults, and at most 5 of 100 flat lines, named in `notes.txt`.
 - [ ] `notes.txt` is written, and `python3 check.py pack FOLDER` has made `tidebreak-voices-arabic.zip`.
