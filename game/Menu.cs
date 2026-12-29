@@ -248,15 +248,15 @@ public static partial class Menu
         return words;
     }
 
-    /// <summary>A key as it looks on the keyboard.</summary>
-    public static Control Cap(Container into, string text, int size = 16, bool lit = true)
+    /// <summary>A key as it looks on the keyboard: the same sign as in a battle, see Look.Cap.</summary>
+    public static Control Cap(Container into, string text, int size = Kit.Small)
     {
         var cap = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        var style = new StyleBoxFlat { BgColor = new Color(lit ? "3a2c0c" : "1d303b"), BorderColor = new Color(lit ? "f5b041" : "6f8b9a"), ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 1, ContentMarginBottom = 2, BorderWidthBottom = 3, BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1 };
+        var style = new StyleBoxFlat { BgColor = new Color(Dark, 0.85f), BorderColor = new Color(Quiet, 0.65f), ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 1, ContentMarginBottom = 2, BorderWidthBottom = 3, BorderWidthLeft = 1, BorderWidthRight = 1, BorderWidthTop = 1 };
         style.SetCornerRadiusAll(4);
         cap.AddThemeStyleboxOverride("panel", style);
         into.AddChild(cap);
-        Words(cap, text, size, lit ? Gold : Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
+        Words(cap, text, size, Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
         cap.CustomMinimumSize = new Vector2(30, 0);
         return cap;
     }

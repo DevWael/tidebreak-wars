@@ -85,9 +85,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             PaintPicture(now, own, offers[first + n], Place(n), first + n);
             if (held && NumberOf(first + n) is { } number)
             {
-                var plate = new Rect2(Place(n).GetCenter() - new Vector2(17, 24), new Vector2(34, 32));
-                Part(this, plate, new Color(Dark, 0.92f), Sea);
-                Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 7), number, number.Length > 1 ? Kit.Small : Kit.Title, Ink, HorizontalAlignment.Center, Strong);
+                Look.Cap(this, Place(n).GetCenter() - new Vector2(CapWide(number, Kit.Title) / 2, 26), number, Kit.Title);
             }
         }
         if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), T("Not in this match"), Kit.Small, Quiet, HorizontalAlignment.Center);
@@ -155,11 +153,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
         bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
-        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 8);
+        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 10);
         // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
         // How many stands at the upper left. The progress is a thin bar below all of it.
-        const float lineHigh = 24, nameHigh = 18;
-        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh + (Language.Rtl ? 7 : 2); // Arabic letters go further down
+        const float lineHigh = 24, nameHigh = 19;
+        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh + (Language.Rtl ? 7 : 3); // Arabic letters go further down
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - strip);
         var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
@@ -191,8 +189,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
+        // As large as the card lets them be, both lines of one name alike. Two lines of Arabic would touch each other.
+        int letters = Language.Rtl && called.Length > 1 ? Kit.Small : Kit.Text;
+        foreach (string part in called) letters = Menu.Letters(part, letters, box.Size.X - 10, Title, true);
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 2 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
+            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], letters, words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
@@ -222,12 +223,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private static bool IsStuck(JobView job) => job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
 
-    /// <summary>A long name stands in two lines, so that its letters stay as large as those of its neighbours. Chinese and Japanese may break anywhere.</summary>
+    /// <summary>A name in one line when that leaves its letters large, else in two. Chinese and Japanese may break anywhere.</summary>
     private static string[] InLines(string name, float room)
     {
-        if (Wide(name, Kit.Small, Title) <= room) return [name];
+        if (Wide(name, Kit.Text - 2, Title) <= room) return [name];
         string[][] ways = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ' || name[n - 1] == '-' || name[n] is >= '\u3040' and < '\uac00' && name[n] != 'ー').Select(n => new[] { name[..n], name[n..].TrimStart() })];
-        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, Kit.Small, Title)))!;
+        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, Kit.Text, Title)))!;
     }
 
     private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };

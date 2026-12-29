@@ -385,7 +385,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         void Line(string keys, string text)
         {
             HBoxContainer row = Row(text, "", "fixed");
-            Menu.Cap(row, keys, Kit.Small, false);
+            Menu.Cap(row, keys);
         }
     }
 

@@ -134,7 +134,7 @@ public static class Look
     {
         var cap = new Rect2(place, CapWide(key, size, most), size + 9);
         (key, int letters) = Fit(most - CapSide, size, key);
-        Part(on, cap, new Color(Dark, 0.7f * strength), new Color(Quiet, 0.65f * strength));
+        Part(on, cap, new Color(Dark, 0.85f * strength), new Color(Quiet, 0.65f * strength));
         on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Quiet, 0.35f * strength));
         Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, new Color(Ink, strength), HorizontalAlignment.Center, Strong);
         return cap.Size.X;
