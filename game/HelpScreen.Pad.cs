@@ -38,15 +38,15 @@ public sealed partial class HelpScreen
             return side;
         }
 
-        static void Head2(VBoxContainer into, string name) => Menu.Heading(into, name, 24, Menu.Gold).CustomMinimumSize = new Vector2(0, 40);
+        static void Head2(VBoxContainer into, string name) => Menu.Heading(into, name, Kit.Title).CustomMinimumSize = new Vector2(0, 40);
 
         static void Line(VBoxContainer into, string signs, string text)
         {
             HBoxContainer line = Menu.Row(Menu.Field(into, 14, Menu.Tight ? 2 : 6), 14);
             line.CustomMinimumSize = new Vector2(0, Menu.Tight ? 44 : 52);
-            Label sign = Menu.Words(line, signs, 34, Menu.Gold, Look.Strong);
+            Label sign = Menu.Words(line, signs, Kit.Page, Kit.Rest, Look.Strong);
             (sign.CustomMinimumSize, sign.HorizontalAlignment) = (new Vector2(96, 0), HorizontalAlignment.Center);
-            Label words = Menu.Words(line, text, Menu.Letters(text, 20, 560, Look.Strong), font: Look.Strong);
+            Label words = Menu.Words(line, text, Menu.Letters(text, Kit.Text, 560, Look.Strong), font: Look.Strong);
             (words.SizeFlagsHorizontal, words.AutowrapMode, words.CustomMinimumSize) = (SizeFlags.ExpandFill, TextServer.AutowrapMode.WordSmart, new Vector2(200, 0));
         }
     }
