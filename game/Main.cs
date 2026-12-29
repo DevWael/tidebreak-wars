@@ -337,7 +337,7 @@ public partial class Main : Node
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place)? whatIf = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place, Sunk[] Sunken)? whatIf = null)
     {
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
@@ -369,6 +369,7 @@ public partial class Main : Node
         long pictures = LoadClock.Mark;
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(whatIf != null);
+        if (whatIf != null) battle.KnowSunken(whatIf.Value.Sunken);
         if (whatIf is { Place.X: >= 0 } there) battle.LookAt(there.Place);
         if (whatIf != null) foreach (Highlight gone in chronicle!.Highlights.Where(h => h.Kind == HighlightKind.TeamOut)) battle.Course.FellAt[gone.Player] = gone.Tick; // the table at the end names who fell before that
         battle.Paused = true;
@@ -509,7 +510,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "start-isle", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {

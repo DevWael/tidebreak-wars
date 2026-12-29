@@ -45,6 +45,8 @@ export_for macOS "TidebreakWars-$version-mac.zip"
 export_for Windows windows/TidebreakWars.exe
 export_for Linux linux/TidebreakWars.x86_64
 step "packing"
+# A first start that was broken off would keep the game from starting ever again.
+for program in "$out/windows/TidebreakWars.exe" "$out/linux/TidebreakWars.x86_64"; do python3 tools/note_last.py "$program" || fail "the list of files in $program could not be put in order"; done
 zip -q -9 -j "$out/TidebreakWars-$version-windows.zip" "$out/windows/TidebreakWars.exe"
 zip -q -9 -j "$out/TidebreakWars-$version-linux.zip" "$out/linux/TidebreakWars.x86_64"
 rm -r "$out/windows" "$out/linux"

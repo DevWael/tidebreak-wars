@@ -72,7 +72,7 @@ public sealed partial class GoodbyeScreen(Evening evening, ulong me, bool canWat
                 if (best) for (int ring = 4; ring > 0; ring--) DrawRect(box.Grow(ring * 5), new Color(Menu.Gold, 0.07f), true);
                 if (Nation.Find(one.Country) is { } nation) CommanderFace.Draw(this, nation, box, look: new FaceLook(best ? FaceMood.Content : FaceMood.Calm, best ? 1 : 0));
                 else DrawRect(box, new Color("0f2733"));
-                DrawRect(box, best ? Menu.Gold : new Color(Look.Brass, 0.8f), false, best ? 4 : 2);
+                DrawRect(box, best ? Menu.Gold : Kit.Corner, false, best ? 4 : 2);
                 DrawRect(new Rect2(box.Position.X, box.End.Y, box.Size.X, 8), colour);
                 var plate = new Rect2(box.Position.X, box.End.Y + 8, box.Size.X, foot - 14);
                 DrawRect(plate, new Color(Menu.Dark, 0.82f));
@@ -132,7 +132,7 @@ public sealed partial class GoodbyeScreen(Evening evening, ulong me, bool canWat
             DrawCircle(at, 31, Menu.Dark, true, -1, true);
             DrawArc(at, 30, 0, Mathf.Tau, 48, Menu.Gold, 3, true);
             Look.Icon(this, SignOf(peak.Kind), at, 36, Menu.Gold);
-            DrawRect(box, new Color(Look.Brass, 0.8f), false, 2);
+            DrawRect(box, Kit.Corner, false, 2);
             // Whose moment it was, and when.
             float y = box.End.Y + 36, x = 4;
             if (evening.Find(peak.By) is { } by)

@@ -43,10 +43,18 @@ public static partial class Menu
 
     private static string Number(float value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The frame of the battle screen as the ground of a panel.</summary>
+    private static Texture2D? _frame;
+
+    /// <summary>The ground of a panel: dark glass in a steel edge with cut corners, and a plate that holds each of them.</summary>
     public static StyleBox Frame(float sides = 28, float above = 22)
     {
-        var frame = new Plate(Look.Frame, Look.FrameSide, Look.Corner);
+        string plate = $"<path d='M9.300 1.800H20L16.500 6H11.200L6 11.200V16.500L1.800 20V9.300z' fill='#{Kit.Corner.ToHtml(false)}' stroke='#03080b' stroke-width='.8'";
+        _frame ??= Look.Drawn(Look.FrameSide,
+            "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a303d'/><stop offset='.35' stop-color='#0b1a23'/><stop offset='1' stop-color='#050d13'/></linearGradient></defs>" +
+            "<path d='M9 1.500H63L70.500 9V63L63 70.500H9L1.500 63V9z' fill='url(#g)' fill-opacity='.97' stroke='#03080b' stroke-width='3'/>" +
+            "<path d='M9.500 2.500H62.500L69.500 9.500V62.500L62.500 69.500H9.500L2.500 62.500V9.500z' fill='none' stroke='#4d6472' stroke-width='1.600'/>" +
+            $"{plate}/>{plate} transform='matrix(-1 0 0 1 72 0)'/>{plate} transform='matrix(1 0 0 -1 0 72)'/>{plate} transform='matrix(-1 0 0 -1 72 72)'/>");
+        var frame = new Plate(_frame, Look.FrameSide, Look.Corner);
         (frame.ContentMarginLeft, frame.ContentMarginRight, frame.ContentMarginTop, frame.ContentMarginBottom) = (sides, sides, above, above);
         return frame;
     }
@@ -178,7 +186,7 @@ public static partial class Menu
     public static Button Link(Container into, string text, Action press, int size = 18)
     {
         var button = new Button { Text = Shown(text), FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
-        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0.55f : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0 : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
         button.AddThemeColorOverride("font_color", Quiet);
         button.AddThemeColorOverride("font_hover_color", Ink);
         button.AddThemeFontOverride("font", Look.Strong);
@@ -370,7 +378,7 @@ public static partial class Menu
         public override void _Draw()
         {
             DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.012f, 0.035f, 0.055f, 0.80f));
-            DrawRect(new Rect2(0, Size.Y - 2, Size.X, 1), new Color(Look.Brass, 0.65f));
+            DrawRect(new Rect2(0, Size.Y - 2, Size.X, 1), Kit.Corner);
             DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), new Color(0, 0, 0, 0.8f));
         }
     }
