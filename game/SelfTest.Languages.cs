@@ -568,7 +568,7 @@ public partial class SelfTest
         {
             Video.Set(Setting.InterfaceSize, size);
             string large = size == 4 ? "-large" : "";
-            foreach (string page in (string[])["coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-fallen", "coast-end"])
+            foreach (string page in (string[])["coast-new", "coast", "coast-attack", "coast-left", "coast-defend", "coast-continue", "coast-fallen", "coast-end"])
             {
                 main.Preview(page);
                 await Frames(page == "coast-fallen" ? 12 : 5);
