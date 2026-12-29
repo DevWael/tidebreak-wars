@@ -82,5 +82,9 @@ key 0 of=domna@864,832 from=12 far=78 high=2 up=16 lens=40
 key 5.4 of=domna@864,832 from=12 far=80 high=2.5 up=15 lens=40
 # The place where they fought, as at the end of "rise": now only the sea is there.
 shot calm tape=wadden1 tick=16200 seconds=8.2 hour=6.1 hand=0
-key 0 at=338,303,1.5 to=361,268,5 lens=34
-key 8.2 at=336,306,2.4 to=360,268,5.4 lens=34
+key 0 at=338,303,1.5 to=321,268,5 lens=34
+key 8.2 at=337,300,2.2 to=321,268,5.6 lens=34
+
+# ---- The picture for the start: SIZE=1920x1080 ----
+shot still tape=storm1 tick=21027 seconds=0.1 hour=5.8 hand=0
+key 0 of=domna@591,1338 from=61 far=150 high=5 up=12 lens=34
