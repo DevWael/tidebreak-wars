@@ -152,7 +152,7 @@ public partial class Terrain : Node3D
         _sunNow = _sun.LightColor;
         _sun.ShadowOpacity = 1 - 0.75f * share;
         _air.AmbientLightEnergy = (simple ? 1.5f : Fill) * PhotoFill * (Hour.Sky * (1 + 0.12f * share) + 0.7f * flash);
-        _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour;
+        _air.AdjustmentSaturation = Land.Air.Saturation * Hour.Saturation * colour * _tint;
         DressSky(); // only for a photo
     }
 
