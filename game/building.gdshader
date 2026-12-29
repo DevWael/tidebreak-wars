@@ -139,6 +139,6 @@ void fragment() {
 		// Warm windows in rows, some of them dark. Fine models have windows of their own, which glow.
 		vec2 wall = vec2(dot(body.xz, normalize(vec2(-facing.z, facing.x) + 0.0001)), body.y), cell = floor(wall / vec2(1.7, 2.3)), pane = abs(fract(wall / vec2(1.7, 2.3)) - 0.5);
 		float window = smoothstep(0.32, 0.27, pane.x) * smoothstep(0.22, 0.17, pane.y) * step(0.34, night_luck(cell + floor(MODEL_MATRIX[3].xz))) * step(1.0, body.y) * pale * (1.0 - trim) * (1.0 - fine);
-		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx)) * (1.0 + over_white);
+		EMISSION += vec3(1.0, 0.50, 0.15) * window * side * night.x * works * (0.75 + 0.9 * night_luck(cell.yx)) * (1.0 + 1.7 * over_white); // enough to pass what holds paint back: PaperWhite.cs
 	}
 }

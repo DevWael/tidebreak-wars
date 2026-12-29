@@ -20,6 +20,9 @@ public sealed partial class PaperWhite : CompositorEffect
         RenderingServer.CallOnRenderThread(Callable.From(Prepare));
     }
 
+    /// <summary>How dark it is, 0 to 1. White and mint paint in the full sun has up to 3.2 times the light of white, and fire, whose heart gets more with HDR, 5 and more. At night no paint has much, but windows and lamps are weaker too.</summary>
+    public static float Dark { get; set; }
+
     /// <param name="limit">See Hdr.LimitOf.</param>
     public void Set(bool works, float exposure, float limit) => (_exposure, _limit, Enabled) = (exposure, limit, works);
 
@@ -46,10 +49,9 @@ public sealed partial class PaperWhite : CompositorEffect
             place.AddId(picture);
             (_picture, _set) = (picture, card.UniformSetCreate([place], _shader, 0)); // it goes with the picture
         }
-        BitConverter.TryWriteBytes(_given, size.X);
-        BitConverter.TryWriteBytes(_given.AsSpan(4), size.Y);
-        BitConverter.TryWriteBytes(_given.AsSpan(8), _exposure);
-        BitConverter.TryWriteBytes(_given.AsSpan(12), _limit);
+        BitConverter.TryWriteBytes(_given, _exposure);
+        BitConverter.TryWriteBytes(_given.AsSpan(4), _limit);
+        BitConverter.TryWriteBytes(_given.AsSpan(8), Mathf.Lerp(3.2f, 1.3f, Dark));
         long list = card.ComputeListBegin();
         card.ComputeListBindComputePipeline(list, _pipeline);
         card.ComputeListBindUniformSet(list, _set, 0);
