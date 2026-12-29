@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[3]
 NEXT, GAME, SOUNDS = HERE / "next.json", ROOT / "game/languages/voices/ar.json", ROOT / "game/sounds/ar"
-FIRST = ["a_egypt_flood_soon0", "a_russia_ebb_soon0", "a_france_welcome0", "a_north-korea_victory0", "v_tank_select1", "v_hover_move2", "v_sub_move4", "v_drone_select3", "v_infantry_attack0", "e_egypt_greeting0", "e_russia_greeting0", "m_nine1_nothing0"]
+FIRST = ["a_egypt_flood_soon0", "a_russia_ebb_soon0", "a_france_welcome0", "a_north-korea_victory0", "v_tank_select1", "v_hover_move2", "v_sub_move4", "v_drone_select3", "v_infantry_attack0", "e_egypt_greeting0", "e_russia_greeting0", "v_redboat_attack0"]
 LOUD, SPEED = {"whisper", "low", "normal", "loud", "shout"}, {"slow", "normal", "quick", "rush"}
 
 def missions():
