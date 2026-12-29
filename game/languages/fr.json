@@ -1624,7 +1624,10 @@
   "Day and night": "Jour et nuit",
   "-{0}%, but not for buildings with power": "-{0} %, sauf les bâtiments alimentés",
   "-{0}% distance to find them": "Distance de détection : -{0} %",
-  "-{0}% when the target has no light": "-{0} % si la cible est dans le noir"
+  "-{0}% when the target has no light": "-{0} % si la cible est dans le noir",
+  "Back to normal": "Rétablir",
+  "Fewer orders": "Moins d'ordres",
+  "All orders": "Tous les ordres"
  },
  "battle: orders and units": {
   "Base folds up": "La base se replie",
@@ -2225,7 +2228,9 @@
   "{0} · {1} m": "{0} · {1} m",
   "No room for a gate": "Pas de place pour une porte",
   "Unused money": "Argent inutilisé",
-  "Unit of the match": "L'unité de la partie"
+  "Unit of the match": "L'unité de la partie",
+  "BUILT": "CONSTRUIT",
+  "Enough money in {0}": "Assez d'argent dans {0}"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Gel dans {1} : {0}",
@@ -2956,7 +2961,9 @@
   "Swap the sticks": "Inverser les sticks",
   "Vibration": "Vibrations",
   "Buttons": "Boutons",
-  "Press a button": "Appuyez"
+  "Press a button": "Appuyez",
+  "Rivals remember": "Les rivaux se souviennent",
+  "They know your last matches.": "Ils connaissent vos dernières parties."
  },
  "help": {
   "How to play": "Comment jouer",
@@ -3434,7 +3441,20 @@
   "October#alone": "octobre",
   "November#alone": "novembre",
   "December#alone": "décembre",
-  "Play from here": "Jouer à partir d'ici"
+  "Play from here": "Jouer à partir d'ici",
+  "Your matches": "Vos parties",
+  "{0} allies": {
+   "one": "{0} allié",
+   "other": "{0} alliés"
+  },
+  "{0} enemies": {
+   "one": "{0} ennemi",
+   "other": "{0} ennemis"
+  },
+  "Coast": "Côte",
+  "Wins in a row": "Victoires d'affilée",
+  "With praise": "Avec éloges",
+  "No praise": "Sans éloges"
  },
  "upgrades": {
   "Arc Rounds": "Arc électrique",
@@ -4064,7 +4084,8 @@
   "{0} regions": {
    "one": "{0} région",
    "other": "{0} régions"
-  }
+  },
+  "Mixed#levels": "Mixte"
  },
  "game/MatchScreens.cs": {
   "To the map": "Vers la carte"
@@ -4729,8 +4750,8 @@
   "THE WALKING ISLAND": "L'ÎLE QUI MARCHE",
   "The walking island, {0}": "L'île qui marche, {0}",
   "IT FALLS": "ELLE TOMBE",
-  "ITS HEART IS OPEN": "SON CŒUR EST OUVERT",
-  "IT IS ASHORE": "ELLE EST À TERRE",
+  "ITS HEART IS OPEN": "SON CŒUR EST À NU",
+  "IT IS ASHORE": "ELLE TOUCHE TERRE",
   "IT WAKES": "ELLE S'ÉVEILLE",
   "IT STANDS UP": "ELLE SE LÈVE",
   "IT KNEELS DOWN": "ELLE S'AGENOUILLE",
@@ -4739,7 +4760,7 @@
   "{0}, the walking island, speed of the sea: {1}.": "{0}, l'île qui marche, vitesse de la mer : {1}.",
   "Terrace Gun": "Canon de terrasse",
   "Island Hangar": "Hangar de l'île",
-  "Island Yard": "Chantier de l'île",
+  "Island Yard": "Usine de l'île",
   "Island Shield": "Bouclier de l'île",
   "Island Leg": "Patte de l'île",
   "Heart of the Island": "Cœur de l'île",
