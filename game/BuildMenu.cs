@@ -154,8 +154,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 8);
         // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
         // How many stands at the upper left. The progress is a thin bar below all of it.
-        const float lineHigh = 23, nameHigh = 18;
-        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh;
+        const float lineHigh = 24, nameHigh = 18;
+        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh + (Language.Rtl ? 7 : 2); // Arabic letters go further down
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - strip);
         var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
@@ -188,14 +188,14 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 1 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
+            Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 2 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
         bool opened = sign == "lock" && own.Wanted(index) >= 0;
         if (sign != "") Icon(this, sign, new Vector2(says == "" && !opened ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         // What opens it: a small bright picture of the building that is missing. Its name is in the card under the mouse.
         if (opened)
         {
-            var small = new Rect2(line.End - new Vector2(49, 27), 46, 24);
+            var small = new Rect2(line.End - new Vector2(46, 24), 44, 22);
             Photo(this, Battle.Match.World.Types[own.Wanted(index)], small, Colors.White);
             DrawRect(small, Kit.Corner, false, 1.5f);
         }
