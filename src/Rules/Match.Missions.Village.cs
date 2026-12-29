@@ -11,6 +11,9 @@ public sealed partial class Match
 
     private int ChairsOf(string? of) => MissionPlan!.Things is { } things ? things.Where((t, n) => t.Type == MissionThing.Chair && ChairOf(n) == (of == "own" ? 1 : 2)).Count() : 0;
 
+    /// <summary>Whether a door of the mission has been opened.</summary>
+    public bool IsOpenNow(MissionThing door) => door.Then is { } then && HasHappened(then);
+
     /// <summary>The nearest place without a chair of the player's, or -1.</summary>
     private int NextChair()
     {

@@ -21,9 +21,16 @@ public sealed partial class CommanderFace(Nation nation) : Control
     public override void _Process(double delta) => QueueRedraw(); // he breathes
 
     /// <summary>Draws it into a box of any shape. What calls it should use TextureFilter LinearWithMipmaps, so that small flags stay smooth.</summary>
+    /// <param name="who">His id, for people without a country.</param>
     /// <param name="strength">0 is nothing, 1 is all of it: for a card that comes and goes.</param>
-    public static new void Draw(CanvasItem on, Nation? nation, Rect2 box, float strength = 1, bool flag = true, bool young = false, FaceLook look = default, bool light = false)
+    public static new void Draw(CanvasItem on, Nation? nation, Rect2 box, float strength = 1, bool flag = true, bool young = false, FaceLook look = default, bool light = false, string? who = null)
     {
+        if (Machines.IsPerson(who) && FaceArt.Of(who!) is { } person)
+        {
+            person.Draw(on, box, strength, look);
+            on.DrawRect(box.Grow(-0.75f), new Color(new Color("8c7440"), strength), false, 1.5f);
+            return;
+        }
         if (light) { LightFace.Draw(on, box, strength); return; }
         var see = new Color(1, 1, 1, strength);
         if (nation == null) DrawMachine(on, box, strength, young, look);
