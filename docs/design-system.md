@@ -54,18 +54,18 @@ On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same pages and know no earlier score.
 
-| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 | Round 6 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 | 84, 76 |
-| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 | 80, 78 |
-| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 | 82, 73 |
-| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 | 80, 72 |
-| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 | 81, 79 |
-| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 | 80, 74 |
-| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 | 84, 82 |
-| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 | 83, 78 |
-| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 | 87, 84 |
-| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** | **82.0, 76.6** |
+| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 | Round 6 | Round 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 | 84, 76 | 83, 80 |
+| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 | 80, 78 | 82, 79 |
+| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 | 82, 73 | 81, 76 |
+| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 | 80, 72 | 76, 75 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 | 81, 79 | 80, 78 |
+| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 | 80, 74 | 79, 77 |
+| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 | 84, 82 | 84, 83 |
+| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 | 83, 78 | 80, 80 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 | 87, 84 | 86, 84 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** | **82.0, 76.6** | **81.0, 78.6** |
 
 **Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
 
@@ -173,3 +173,28 @@ What both judges still name, the heaviest first:
 5. Settings: twenty rows of one weight, and each heading sticks to its first row.
 6. End of a match: medal, record and curve weigh the same.
 7. Too many forms for choosing one of several.
+
+## Round 7: what both judges had named
+
+Repaired (design/shots/round-7-0.23.jpg): locked cards are picture, name and lock; the small map has one mark for units that stand together; the chosen army is white there, has clear rings in the field, and a press on its picture leads to it; the kind of match is in RULES; one block for a player at every size of the teams; one frame for the coast; settings on two shorter pages; the medal is the one large thing at the end. Also from people who played: START works with a list open, friends get cool colours and enemies warm ones, a match one level lower after a defeat. Two fresh judges, the same pages and measures: 79.8.
+
+| Page | Round 6 | Round 7 |
+| --- | --- | --- |
+| First screen, with a picture of its film | 88, 86 | 86, 84 |
+| Rules | 87, 84 | 84, 82 |
+| Set-up for eight | 85, 82 | 84, 83 |
+| Settings, gameplay | 81, 78 | 81, 78 |
+| Set-up | 83, 80 | 80, 80 |
+| Placing a building | 82, 77 | 80, 79 |
+| End of a match | 83, 80 | 81, 81 |
+| Play together | 82, 79 | 84, 81 |
+| Busy battle | 76, 68 | 74, 69 |
+| Busy battle, the chosen army in view (not counted) | - | 77, 74 |
+
+**The measure has come to its end.** Three rounds gave 79.7, 79.3 and 79.8. Pages that nobody touched, as the first screen, went up by two and down by two: that much is chance. What was named is gone each time, and other things are named instead. What is left is mostly a choice between two wishes, and no fault:
+1. All units of a page one click away with their name, or a calm panel. Both judges want fewer cards.
+2. No lines that explain, or signs that a stranger understands. Both judges want a word beside the star, the rocket clock and the "+".
+3. QUICK MATCH and PLAY, or one way to begin.
+4. A locked card with the name of what is missing (round 7), or without it (round 6).
+
+So the next step is not one more round of the same, but people who play (docs/player.md): what costs a player the match counts more than what looks untidy.
