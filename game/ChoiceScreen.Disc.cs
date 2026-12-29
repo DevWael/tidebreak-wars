@@ -32,7 +32,7 @@ public abstract partial class ChoiceScreen
         {
             Line[] shades = [.. random ? [new Line("PickRandom", T("Random"), "", true, colour == null, (on, room) => PaintDisc(on, room, null, null), () => Take(setColour, null))] : Array.Empty<Line>(), // no text
                 .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Has: colours(c))).Select(o => new Line($"Pick{o.c}", Sides.ColourNames[o.c], o.Has.Who, o.Has.On, colour == o.c, (on, room) => PaintDisc(on, room, o.c, null, false), () => Take(setColour, o.c)))]; // no text
-            Line[] spots = places == 0 ? [] : [new Line("SpotRandom", T("Random"), "", true, start == null, (on, room) => PaintDisc(on, room, null, null), () => Take(setStart, null)), // no text
+            Line[] spots = places == 0 ? [] : [new Line("SpotRandom", T("Random"), "", true, start == null, (on, room) => PaintDisc(on, room, colour, null), () => Take(setStart, null)), // no text
                 .. Enumerable.Range(0, places).Select(p => (p, Has: starts(p))).Select(o => new Line($"Spot{o.p + 1}", T($"Place {o.p + 1}"), o.Has.Who, o.Has.On, start == o.p, (on, room) => PaintDisc(on, room, start == o.p ? colour : o.Has.Colour, o.p), () => Take(setStart, o.p)))]; // no text
             OpenParts(under, (T($"Colour: {whose}"), 3, shades), (T("Start place"), 3, spots));
         });

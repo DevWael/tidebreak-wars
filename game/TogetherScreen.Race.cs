@@ -37,33 +37,7 @@ public sealed partial class TogetherScreen
         return false;
     }
 
-    // ---- The keys of the host ----
-
-    /// <summary>The key for it beside the other kinds of a match. A second press makes it a match of bases again.</summary>
-    private void AddRaceKey(HBoxContainer row)
-    {
-        bool on = _shown!.Race != null;
-        Button key = Menu.Key(row, T("Sharp battle"), () => { TakeMap(() => MatchChoice.SetBases(true)); if (!on) TakeSharp(_lastSharp ?? Campaign.NextSharp.Id); }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: "clock", option: true);
-        (key.Name, key.SizeFlagsHorizontal) = ("KindSharp", SizeFlags.ExpandFill); // no text
-        key.SetPressedNoSignal(on);
-    }
-
     private void TakeSharp(string battle) { _lastSharp = battle; _session?.SetRace(battle); }
-
-    // The other keys do not know of it: none of them is chosen now, and each of them ends it.
-    private void MarkKinds()
-    {
-        foreach (Button key in _rows!.FindChildren("*", "Button", true, false).OfType<Button>()) // no text
-        {
-            string name = key.Name;
-            bool usual = name.StartsWith("Usual"); // no text
-            if (!usual && !name.StartsWith("Kind")) continue; // no text
-            if (name != "KindSharp") key.SetPressedNoSignal(false); // no text
-            if (name is "UsualApart" or "UsualSide" or "UsualHalves") key.Pressed += () => TakeMap(() => { }); // no text
-            key.Disabled |= RaceGoes;
-        }
-        if (_rows.FindChild("AddComputer", true, false) is Button computer) computer.Visible = false; // no text; it would only look on
-    }
 
     // ---- Who plays ----
 
@@ -138,8 +112,6 @@ public sealed partial class TogetherScreen
         if (plan == null) return;
         foreach (Control part in _coast) part.Visible = false;
         if (FindChild("Rules", true, false) is Button rules) rules.Visible = false; // no text
-        foreach (Button next in _next) next.Visible = false;
-        if (IsHost) MarkKinds();
         Ahead.Want(plan.Map, plan.Sea);
         string told = $"{plan.Id} {RaceGoes}"; // no text
         if (_sharpTold != told) { _sharpTold = told; FillSharp(plan); }
