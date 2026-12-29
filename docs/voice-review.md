@@ -35,19 +35,23 @@ Sources: `src/Commanders/Narrator.cs` (matter, pauses), `game/Voices.cs`, `src/C
 
 | Area | Lines | Before | After the repair | Round 1: director, player | Round 2: director, player |
 |---|---|---|---|---|---|
-| 1 Sea and strikes | 70 | 84.8 | 93.0 | 89.4, 88.2 | @1 |
-| 2 How it stands | 130 | 88.2 | 91.7 | 89.7, 91.5 | @2 |
-| 3 Attacks | 80 | 79.9 | 93.2 | 91.7, 90.9 | @3 |
-| 4 Losses | 80 | 86.3 | 91.9 | 90.9, 90.0 | @4 |
-| 5 Building, money, power | 110 | 83.1 | 90 | 91.2, 90.7 | @5 |
-| 6 Start and end | 50 | 89.7 | 92 | 93.3, 93.2 | @6 |
-| 7 Crews: choose, move | 190 | 81.7 | 90.4 | 91.9, 93.0 | @7 |
-| 8 Crews: attack, ability, retreat | 182 | 82.0 | 90.4 | 90.6, 91.1 | @8 |
-| 9 Rivals | 30 | 92.4 | 94 | 91.8, 93.7 | @9 |
-| 10 Missions: calm | 201 | 90.1 | 93.0 | 92.0, 92.9 | @10 |
-| 11 Missions: action | 154 | 86.1 | 92.7 | 90.0, 92.2 | @11 |
-| 12 Missions: summits | 119 | 89.4 | 93.8 | 93.6, 94.1 | @12 |
-| All | 1,396 | | | 91.4, 91.7 | @all |
+| 1 Sea and strikes | 70 | 84.8 | 93.0 | 89.4, 88.2 | 91.0, 91.1 |
+| 2 How it stands | 130 | 88.2 | 91.7 | 89.7, 91.5 | 92.6, 91.5 |
+| 3 Attacks | 80 | 79.9 | 93.2 | 91.7, 90.9 | 92.2, 91.2 |
+| 4 Losses | 80 | 86.3 | 91.9 | 90.9, 90.0 | 94.2, 92.9 |
+| 5 Building, money, power | 110 | 83.1 | 90 | 91.2, 90.7 | 91.9, 90.3 |
+| 6 Start and end | 50 | 89.7 | 92 | 93.3, 93.2 | 92.6, 92.8 |
+| 7 Crews: choose, move | 190 | 81.7 | 90.4 | 91.9, 93.0 | 91.3, 92.5 |
+| 8 Crews: attack, ability, retreat | 182 | 82.0 | 90.4 | 90.6, 91.1 | 93.6, 93.4 |
+| 9 Rivals | 30 | 92.4 | 94 | 91.8, 93.7 | 93.8, 93.7 |
+| 10 Missions: calm | 201 | 90.1 | 93.0 | 92.0, 92.9 | 94.0, 93.1 |
+| 11 Missions: action | 154 | 86.1 | 92.7 | 90.0, 92.2 | 90.4, 90.5 |
+| 12 Missions: summits | 119 | 89.4 | 93.8 | 93.6, 94.1 | 92.9, 92.5 |
+| All | 1,396 | | | 91.4, 91.7 | **92.6, 92.1** |
+
+**95 was the aim and was not reached.** Lines under 90: 24 and 19 of 120 in the first round, 20 and 13 in the second. Under 80: 4 and 1, then none. The second round brought one point, so there was no third: what the judges still found was in single lines, mostly a missing sign or a word that is not quite Cairo. All 33 of those mentions were looked at and repaired, and their classes searched for in the whole file. After that nobody judged again. By the numbers about one line in eight still has a small wish.
+
+The brief itself, second round: clear 91, free of contradictions 80 and 83, short enough 76 and 79. The contradictions they named are repaired; it is still long.
 
 ## What changed
 
@@ -60,4 +64,18 @@ Sources: `src/Commanders/Narrator.cs` (matter, pauses), `game/Voices.cs`, `src/C
 7. **Signs where a machine would speak Standard Arabic** (شَحَطِت, طِفي, رُبعُمِيّة), the same in the whole file. The agent tests once for each voice whether signs help.
 8. **The brief** hands out the lines in packs (`check.py show PERSON`), with the line that a line of the story answers. It says when each kind is heard. Wrong before: twelve seconds for each strike (it is 11 to 30), crews "hundreds of times" (once in ten seconds at most), the stress of قدّامكم and ماتخافش, and 1,354 good files as a success where the script asked for 1,356.
 
+In numbers: 1,304 of 1,396 rows changed, 1,207 of them in more than vowel signs, 78 with other spoken words. No line, file name or person was added or removed.
+
 The words before the review are in [arabic-lines](arabic-lines/); those that count are in `next.json` and `game/languages/ar.json`.
+
+## What nobody can know before the voices exist
+
+- Whether the program has a true voice from Cairo at all. Both judges call this the greatest danger, and `check.py` does not hear a wrong dialect.
+- Whether signs help or make the voice stiff. The agent tests five lines both ways.
+- Whether it hides directions in brackets, and whether it makes gaps there.
+- Whether slow people can say their short lines alive in 1.6 s (`unit-redtank`, `unit-iran`).
+- Whether a tool can do the small cracked voice of the summits (`m_xii4_empty0`, `m_xii4_me0`, `m_xi5_word0`).
+- Whether ten people who say القاعدة بتتضرب sound like ten people. The words are nearly the same; only the voice makes the difference.
+- What the owner feels. All judges here are programs, and none of them has heard anything.
+
+Left as it is: every announcer has one line for each event, so "base attacked" comes back about six times in a match with the same words. A second line would help more than any direction.

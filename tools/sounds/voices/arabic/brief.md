@@ -148,13 +148,14 @@ The list in part 7 has one row for each file, with twelve parts between ` | `:
 
 `[grabs your arm, top speed] المية جاية [voice flies over the beach] يا ولاد! [pushes them uphill] اطلعوا [highest and longest, open throat] ع العالي! [hard, two hammer blows] عشر سواني!`
 
-1. **Read it as a score, before the first take.** Say the line in your head with it: where does it start, where is the summit, where does it turn, how does it end? Then read `moment` once more. The directions belong to one single movement; they are not beads on a string.
-2. **Does the tool hide directions in brackets** (ElevenLabs v4 and v3, test it with one line and speech recognition)? Then make the takes in different ways: take 1 with `say` and one tag for the whole line; take 2 with the **two most important** directions of `play` in their places, in the words the tool knows (`[whispers]`, `[sighs]`, `[laughs softly]`, `[shouting]`, or short ones of your own); take 3 with all of them (only for lines over three seconds). Many tags make some voices restless: keep what lives and is not broken.
-3. **Does it have a field for style?** Make one sentence of the whole path: "starts at top speed, flies up to العالي, ends with two hard blows".
-4. **Does it have neither?** Shape the text: "..." where the voice turns, "!" on the summit, a stretched vowel in the hit word, speed and stability changed. Or make two halves in one scene and choose the take in which they are one.
-5. **A bracket is never a pause.** Only "..." is one. In a line under three seconds take one or two directions at most and let the voice run through: a warning in four little pieces is worse than one that is only shouted.
-6. **Check it against the take.** Go through the pieces one by one: does the voice *do* something on this word? The summit and the turn must be heard, however many tags you gave to the tool; the rest is colour. If each word gets the same weight, it is a reading, whatever the numbers of `check.py` say.
-7. **Never let a direction be spoken.** Nothing in brackets is ever heard.
+1. **Noises of things are never made:** no chair, no tray, no paper. They only tell you the mood. What counts is height, length, loudness, speed, breath.
+2. **Read it as a score, before the first take.** Say the line in your head with it: where does it start, where is the summit, where does it turn, how does it end? Then read `moment` once more. The directions belong to one single movement; they are not beads on a string.
+3. **Does the tool hide directions in brackets** (ElevenLabs v4 and v3, test it with one line and speech recognition)? Then make the takes in different ways: take 1 with `say` and one tag for the whole line; take 2 with the **two most important** directions of `play` in their places, in the words the tool knows (`[whispers]`, `[sighs]`, `[laughs softly]`, `[shouting]`, or short ones of your own); take 3 with all of them (only for lines over three seconds). Many tags make some voices restless: keep what lives and is not broken.
+4. **Does it have a field for style?** Make one sentence of the whole path: "starts at top speed, flies up to العالي, ends with two hard blows".
+5. **Does it have neither?** Shape the text: "..." where the voice turns, "!" on the summit, a stretched vowel in the hit word, speed and stability changed. Or make two halves in one scene and choose the take in which they are one.
+6. **A bracket is never a pause.** Only "..." is one. In a line under three seconds take one or two directions at most and let the voice run through: a warning in four little pieces is worse than one that is only shouted.
+7. **Check it against the take.** Go through the pieces one by one: does the voice *do* something on this word? The summit and the turn must be heard, however many tags you gave to the tool; the rest is colour. If each word gets the same weight, it is a reading, whatever the numbers of `check.py` say.
+8. **Never let a direction be spoken.** Nothing in brackets is ever heard.
 
 ### What the feelings mean in the voice
 
@@ -165,6 +166,7 @@ The list in part 7 has one row for each file, with twelve parts between ` | `:
 | 3 | at least 7 | He leans forward. It matters |
 | 4 | at least 8.5 | Alarm, triumph, real annoyance |
 | 5 | at least 10 | The peak of the evening: victory, the strike, the sea at the door |
+| Dry people, all feelings | never more than 7.5 needed | Longer and closer, not higher |
 
 These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: also with feeling 4 and 5: there it means a longer stop, a longer word, a breath that catches, not a higher voice. Do not make them act.
 
@@ -219,7 +221,7 @@ This is taken from the code of the game. `longest` already knows it.
 | Write | Say | Watch out |
 |---|---|---|
 | ج | g: جاهز = GAA-hiz, الجزمة = eg-GAZ-ma | never j |
-| ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo' | stays q in القاعدة (the base), القيادة, القاهرة, انطلق, القافية, القاع (the seabed), قائد and قادة, رقم, القارئ, قوات, القرار, مستقيم, اخترق, الموسيقى and other learned words: there both are right, never refuse a take for it. But قاعد, قاعدة = "sitting" has the catch: 'AA-'id, 'A'-da |
+| ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo', القلعة = el-'AL-'a, على رواقة = ra-WAA-'a, القميص = el-'a-MEES, قايلة = 'AY-la | stays q in القاعدة (the base), القيادة, القاهرة, انطلق, القافية, القاع (the seabed), قائد and قادة, رقم, القارئ, قوات, القرار, مستقيم, اخترق, الموسيقى and other learned words: there both are right, never refuse a take for it. But قاعد, قاعدة = "sitting" has the catch: 'AA-'id, 'A'-da |
 | ث, ذ | t or s, d or z. In `say` they are already written so: سواني, تلاتة, زوق, دي. The column `words` keeps the usual spelling | never "th" |
 | هـ before a verb | the future: هنكسب = ha-NIK-sab, هتغرق = ha-TIGH-ra' | the h is heard |
 | بـ before a verb | now: بيضربوا = bi-yid-RA-boo | not "bay" |
@@ -236,7 +238,7 @@ This is taken from the code of the game. `longest` already knows it.
 | بقى, دلوقتي, أوي | BA-'a, dil-WA'-ti, 'A-wi | |
 
 - **Signs or no signs? Test it once for each voice.** The column `say` has signs, `words` has none. Some programs need them, others stumble and get stiff. Make these five both ways: `a_usa_base_attacked0`, `a_germany_ship_aground0`, `a_pakistan_ship_lost0`, `v_ukraine_move0`, `m_nine2_asks1`. Take for the whole person what sounds more like Cairo, and with `words` keep only the signs of a word that goes wrong. Write the choice into `cast.json`. (Numbers written as digits always come from `say`.)
-- **Do not add vowel signs yourself** and do not run the text through a program that adds them: it makes Standard Arabic out of Egyptian. The column `say` has the signs that are needed.
+- **Do not add vowel signs yourself** and do not run the text through a program that adds them: it makes Standard Arabic out of Egyptian. The column `say` has the signs that are needed. When one word still comes out wrong, one more sign on this word is allowed; write it into `spelling.csv`.
 - **When a word stays wrong,** respell only this word for the tool (قال as ءال), and note it in `spelling.csv`. The spoken word must stay the same.
 - Numbers are written out in the column `say`.
 
