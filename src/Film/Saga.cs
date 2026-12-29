@@ -40,21 +40,24 @@ public sealed class Saga
         {
             Chart = chart, Ticks = chart.Ticks, Winner = winner, Strength = strength, Houses = chart.Houses, Losses = losses, Fights = fights,
             Pushes = chart.Pushes(fights), Blows = blows, Vents = chart.Vents, Places = points.Length > 0 ? places : [], Turned = turned, Clock = new StoryClock(chart.Ticks, losses, turned),
-            Signs = Few(story, turned, chart), Lessons = Lesson.Of(chart, story, strength, losses, sides, own),
+            Signs = Few(story, turned, chart, own), Lessons = Lesson.Of(chart, story, strength, losses, sides, own),
         };
     }
 
     private const int Others = 2; // signs beside the turning point and the end
 
-    private static Turn[] Few(Story story, Tipping.Point? turned, Chart chart)
+    private static Turn[] Few(Story story, Tipping.Point? turned, Chart chart, int own)
     {
         if (chart.Eyes >= 0) return [];
         Turn[] all = story.Turns();
         var signs = new List<Turn>(all.Where(t => t.Kind == TurnKind.End));
         if (turned is { } point) signs.Add(new Turn(point.Tick, point.Kind, point.Side, point.X, point.Y, long.MaxValue));
+        // For whoever fell before the end, that is the moment he looks for. A side that is out has its sign in its own colour.
+        Turn[] outs = story.Outs;
+        signs.AddRange(outs.Where(t => t.Side == own));
         int apart = chart.Ticks / 14;
         foreach (Turn turn in all.Where(t => t.Kind is TurnKind.Strike or TurnKind.GiantFalls or TurnKind.MainLost or TurnKind.Out).OrderByDescending(t => t.Worth).ThenBy(t => t.Tick))
-            if (signs.Count < Others + 2 && signs.All(s => Math.Abs(s.Tick - turn.Tick) >= apart)) signs.Add(turn);
+            if (signs.Count < Others + 2 && signs.All(s => Math.Abs(s.Tick - turn.Tick) >= apart)) signs.Add(turn.Kind == TurnKind.Out ? outs.First(o => o.Tick == turn.Tick) : turn);
         return [.. signs.OrderBy(s => s.Tick)];
     }
 

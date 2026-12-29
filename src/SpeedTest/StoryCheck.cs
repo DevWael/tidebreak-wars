@@ -15,7 +15,7 @@ internal static class StoryCheck
         string[] files = [.. Directory.GetFiles(folder, "*.tidereplay").Order()];
         Parallel.ForEach(files, parallel, file =>
         {
-            (SaveTrouble trouble, ReplayHead? head, Tape? tape) = ReplayFile.Open(File.ReadAllBytes(file), ReplayFile.Build);
+            (SaveTrouble trouble, ReplayHead? head, Tape? tape) = ReplayFile.Open(File.ReadAllBytes(file), ReplayFile.Front(new MemoryStream(File.ReadAllBytes(file))).Head?.Build ?? "");
             if (tape == null) { Console.WriteLine($"{file}: {trouble}"); return; }
             (Match match, Story story, Chart chart, double took, double noted) = Watch(tape);
             Chart.Fight[] fights = chart.Fights();
