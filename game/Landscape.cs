@@ -1,5 +1,3 @@
-using System.Buffers.Binary;
-using System.IO.Compression;
 using Godot;
 using TidebreakWars.Rules;
 
@@ -110,37 +108,14 @@ public sealed partial class Landscape
             return;
         }
         byte[] file = Godot.FileAccess.GetFileAsBytes(path);
-        if (file.Length < 16 || !file.AsSpan(0, 4).SequenceEqual("VIEW"u8)) throw new FormatException($"maps/{id}.view is no picture of a map");
-        (Wide, High) = (BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(4)), BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6)));
-        (MapWide, MapHigh, _packed) = (Wide - 2 * Beyond, High - 2 * Beyond, true);
+        ViewFile drawn = ViewFile.Read(file, $"maps/{id}.view");
+        (Wide, High, _colour, _share, Palette, Ice, _packed) = (drawn.Wide, drawn.High, drawn.Colour, drawn.Shares, drawn.Palette, drawn.Ice, true);
+        (MapWide, MapHigh) = (Wide - 2 * Beyond, High - 2 * Beyond);
         if (MapWide < 128 || MapHigh < 128) throw new FormatException($"maps/{id}.view is too small");
         (_height, Shape, _form) = (new float[Wide * High], new Half[Wide * High * 2], new Half[Wide * High * 4]);
-        Palette = file[8..16];
-        int at = 16;
-        byte[] Next()
-        {
-            int length = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(at));
-            at += 4 + length;
-            return file[(at - length)..at];
-        }
-        byte[] heights = Unpack(Next(), Wide * High * 2);
-        _colour = Next();
-        _share = [Unpack(Next(), Wide * High * 4), Unpack(Next(), Wide * High * 4)];
-        Things = ReadThings(Unpack(Next()));
-        Air = at < file.Length ? System.Text.Json.JsonSerializer.Deserialize<Air>(Next(), Air.Names)! : new Air();
-        byte[] ice = at < file.Length ? Next() : [];
-        if (ice.Length > 0)
-        {
-            Ice = Unpack(ice, Wide * High);
-            for (int row = 0; row < High; row++) for (int n = row * Wide + 1; n < (row + 1) * Wide; n++) Ice[n] += Ice[n - 1];
-        }
-        Parallel.For(0, High, row =>
-        {
-            // Every number is the difference to the one on its left.
-            short so = 0;
-            for (int column = 0, n = row * Wide; column < Wide; column++, n++) _height[n] = (so += BinaryPrimitives.ReadInt16LittleEndian(heights.AsSpan(n * 2))) / 100f;
-        });
-        _share = [Woven(_share[0]), Woven(_share[1])];
+        Things = ReadThings(drawn.Things);
+        Air = drawn.Look.Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<Air>(drawn.Look, Air.Names)! : new Air();
+        Parallel.For(0, High, row => { for (int n = row * Wide; n < (row + 1) * Wide; n++) _height[n] = drawn.Heights[n] / 100f; });
         LeanAll();
     }
 
@@ -252,32 +227,6 @@ public sealed partial class Landscape
                 (_form![n * 4], _form[n * 4 + 1], _form[n * 4 + 2], _form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
             }
         });
-    }
-
-    private static byte[] Unpack(byte[] packed, int length = 0)
-    {
-        using var stream = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
-        if (length > 0)
-        {
-            var known = GC.AllocateUninitializedArray<byte>(length); // nothing is copied a second time
-            stream.ReadExactly(known);
-            return known;
-        }
-        using var all = new MemoryStream();
-        stream.CopyTo(all);
-        return all.ToArray();
-    }
-
-    // Each row of the picture is four rows in the file, one for each material, as differences.
-    private byte[] Woven(byte[] rows)
-    {
-        var picture = new byte[Wide * High * 4];
-        Parallel.For(0, High * 4, line =>
-        {
-            byte so = 0;
-            for (int column = 0, to = line / 4 * Wide * 4 + line % 4; column < Wide; column++, to += 4) picture[to] = so += rows[line * Wide + column];
-        });
-        return picture;
     }
 
     private static Thing[] ReadThings(byte[] data)
