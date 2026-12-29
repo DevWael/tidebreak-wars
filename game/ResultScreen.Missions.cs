@@ -23,11 +23,10 @@ public sealed partial class ResultScreen
         if (battle.Together != null)
         {
             // All go back to the table. After a victory the next mission lies there.
-            Next(onward ? T("Next mission") : won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 350, onward ? "play" : "again", "Again", true); // no text
+            Next(onward ? T("Next mission") : T("Play again"), () => Again?.Invoke(), 350, onward ? "play" : "again", "Again", true); // no text
             return;
         }
-        string again = won ? T("Play again") : T("Try again");
-        Next(battle.CanRetry ? AsIs($"{again}  [{Keys.Short(Act.Support)}]") : again, () => Again?.Invoke(), 310, "again", "Again", !onward); // no text
+        Next(T("Play again"), () => Again?.Invoke(), 310, "again", "Again", !onward); // no text
         if (onward) Next(mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true); // no text
 
         void Next(string name, Action press, float width, string icon, string node, bool main = false) => Menu.Key(row, name, press, width, 60, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon).Name = node;

@@ -144,20 +144,20 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             int size = Shrunk(text, box.Size.X < 90 ? 15 : 18, picture.Size.X - 12, Title);
             var plate = new Rect2(picture.GetCenter().X - Wide(text, size, Title) / 2 - 8, picture.GetCenter().Y - 10, Wide(text, size, Title) + 16, 30);
             // While all goes well the bar is enough. The time stands in the list above.
-            if (!IsTime(job))
+            if (!IsTime(job) && job.State != JobState.NoMoney) // that the money says once, in red
             {
                 Part(this, plate, new Color(Dark, 0.80f));
                 Plain(this, new Vector2(plate.GetCenter().X, plate.End.Y - 6), text, size, colour, HorizontalAlignment.Center, Title);
             }
         }
         else if (job.Type < 0 && ready == 0 && count > 0) Text(this, picture.GetCenter() + new Vector2(0, 14), T("ORDERED"), Shrunk(T("ORDERED"), 18, picture.Size.X - 6, Title), Ink, HorizontalAlignment.Center, Title);
-        if (ready > 0)
+        if (ready > 0 && !placing)
         {
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
             DrawRect(picture, new Color(Good, 0.10f + 0.12f * beat));
             var strip = new Rect2(picture.Position.X, picture.End.Y - 26, picture.Size.X, 26);
             DrawRect(strip, Good.Darkened(0.12f));
-            string call = placing ? T("PLACE IT") : T("READY");
+            string call = T("READY");
             Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 7), call, Shrunk(call, box.Size.X < 90 ? 16 : 19, strip.Size.X - 6, Title), Dark, HorizontalAlignment.Center, Title);
         }
         if (!can)
@@ -276,7 +276,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         bool ready = job.State == JobState.Ready, stuck = job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
         Part(this, box, new Color("12252f"), ready ? Good : Hovers(box) ? Ink : new Color(Line, 0.5f), ready ? 2 : 1.2f);
         var photo = new Rect2(box.Position + new Vector2(2, 2), ready || stuck ? box.Size.X - 4 : 46, box.Size.Y - 4);
-        Photo(this, type, photo, Colors.White, 0.42f, 1.3f);
+        bool poor = job.State == JobState.NoMoney; // the money says it, in red: here the picture only goes grey
+        Photo(this, type, photo, poor ? new Color(0.58f, 0.58f, 0.62f) : Colors.White, 0.42f, 1.3f, grey: poor ? 0.8f : 0);
         string says = ShortState(job, stuck);
         if (ready)
         {
@@ -285,13 +286,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             Icon(this, "check", tick.GetCenter(), 23, Dark);
             DrawRect(box.Grow(-1), Good, false, 3);
         }
-        else if (stuck)
+        else if (stuck && !poor)
         {
             var strip = new Rect2(box.Position.X + 2, box.End.Y - 22, box.Size.X - 4, 20);
             DrawRect(strip, new Color(Dark, 0.88f));
             Plain(this, new Vector2(strip.GetCenter().X, strip.End.Y - 4), says, Shrunk(says, 18, strip.Size.X - 6, Title), Gold, HorizontalAlignment.Center, Title);
         }
-        else
+        else if (!stuck)
         {
             float left = photo.End.X + 5, wide = box.End.X - left - 5;
             Plain(this, new Vector2(left + wide / 2, box.Position.Y + 25), says, Shrunk(says, 21, wide, Title), Ink, HorizontalAlignment.Center, Title);
@@ -395,6 +396,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string why = why0;
         (string state, Color colour) = why != "" ? (why, new Color("ffc46b")) : own.LacksCommand && type.Index == own.Command ? (T("Click to build it"), Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasGold ? T("Not enough money") : T("You need a vent for money"), Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : T($"Shift-click: order {WithShift}.  {Keys.AltName}: more"), drowns);
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns);
     }
 }
