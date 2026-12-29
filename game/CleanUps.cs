@@ -60,7 +60,7 @@ internal sealed class CleanUps
     }
 
     /// <summary>After how many MB C# cleans up, or 0 when it decides that by itself: see the project of the game.</summary>
-    public static double Piece => AppContext.GetData("System.GC.Gen0MaxBudget") is string text && long.TryParse(text, out long bytes) ? bytes / 1048576.0 : 0;
+    public static double Piece => AppContext.GetData("System.GC.Gen0MaxBudget") is string text && long.TryParse(text, out long bytes) ? bytes / 1048576.0 : 0; // no text
 
     /// <summary>For development: how much each kind kept on average, and how many things waited for their last words.</summary>
     public string Kept => string.Join(" · ", _all.Zip(Names).Where(k => k.First.Count > 0).Select(k => $"{k.Second}: {k.First.Kept / 1024 / k.First.Count} KB kept, {k.First.Last / k.First.Count} wait")); // no text
