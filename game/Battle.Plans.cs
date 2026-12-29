@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Together;
 
 namespace TidebreakWars.Game;
 
@@ -11,6 +12,7 @@ public partial class Battle
     internal sealed class Sketch
     {
         public int Player, Number = -1, Seed;
+        public bool Hand;                           // the line under the hand of a friend
         public PlanKind? Kind;
         public Vector2[] Points = [];               // m
         public double Born;
@@ -31,7 +33,7 @@ public partial class Battle
     private readonly List<List<Vector2>> _strokes = [];             // of the hand: at most the two that can become a cross
     private readonly List<Sketch> _underHand = [];
     private bool _pen, _byButton;
-    private double _lifted;
+    private double _lifted, _scratched;
     private int _sketched;
     private Node3D? _chalk;
 
@@ -54,7 +56,7 @@ public partial class Battle
             _strokes.Add([place]);
             _pen = true;
         }
-        else if (_pen && _strokes[^1] is var line && line[^1].DistanceTo(place) > Math.Max(0.6f, _zoom * 0.006f)) line.Add(place); else return;
+        else if (_pen && _strokes[^1] is var line && line[^1].DistanceTo(place) > Math.Max(0.6f, _zoom * 0.006f)) { line.Add(place); if (_time - _scratched > 0.17) { _sounds.Play("chalk"); _scratched = _time; } } else return; // no text
         SketchHand();
         TellHand();
     }
@@ -81,7 +83,7 @@ public partial class Battle
         if (best == null) return;
         best.Gone = _time;
         _orders.Add(Match.Wipe(Player, best.Number));
-        _sounds.Play("chalk-off"); // no text
+        _sounds.Play("chalkoff"); // no text
     }
 
     private static float FarFrom(Sketch s, Vector2 at)
@@ -97,20 +99,21 @@ public partial class Battle
 
     private void FinishDrawing()
     {
-        if (Reads() is { } said) LayPlan(said.Kind, [.. said.Points.Select(p => CellAt(new Vector3(p.X / 1000f, 0, p.Y / 1000f)))]);
+        if (Reads() is { } said) LayPlan(said.Kind, [.. said.Points.Select(p => CellUnder(new Vector2(p.X, p.Y) / 1000))]);
         DropHand();
         _byButton = false;
     }
 
     /// <summary>The drawing is an order from here on. Until the match has it, the screen shows it as if it had.</summary>
-    internal void LayPlan(PlanKind kind, int[] cells)
+    internal void LayPlan(PlanKind kind, int[] cells, bool quiet = false)
     {
         if (!CanDraw) return;
         _orders.Add(Match.Draw(Player, kind, cells));
         _sketches.Add(new Sketch { Player = Player, Kind = kind, Cells = cells, Points = PointsOf(cells), Born = _time - 9, Seed = ++_sketched, Changed = true });
-        _sounds.Play(kind == PlanKind.Avoid ? "chalk-cross" : "chalk"); // no text
+        if (!quiet) _sounds.Play("chalk"); // no text
     }
 
+    internal int CellUnder(Vector2 place) => Map.CellAt(Math.Clamp((int)(place.X * 1000), 0, Map.Wide * Map.CellSize - 1), Math.Clamp((int)(place.Y * 1000), 0, Map.High * Map.CellSize - 1));
     private Vector2[] PointsOf(int[] cells) => [.. cells.Select(c => new Vector2(Map.CentreX(c), Map.CentreY(c)) / 1000)];
 
     private void DropHand()
@@ -143,8 +146,8 @@ public partial class Battle
         if (_sketches.Count == 0 && Now.Plans.Count == 0) return;
         foreach (PlanView plan in Now.Plans)
         {
-            Sketch? sketch = _sketches.Find(s => s.Number == plan.Number) ?? _sketches.Find(s => s.Number < 0 && s.Player == plan.Player && s.Kind == plan.Kind && s.Cells.AsSpan().SequenceEqual(plan.Cells));
-            if (sketch == null) _sketches.Add(sketch = new Sketch { Player = plan.Player, Kind = plan.Kind, Cells = plan.Cells, Points = PointsOf(plan.Cells), Born = Now.Tick - plan.Since > 40 ? _time - 9 : _time, Seed = ++_sketched, Changed = true });
+            Sketch? sketch = _sketches.Find(s => s.Number == plan.Number) ?? _sketches.Find(s => !s.Hand && s.Number < 0 && s.Player == plan.Player && s.Kind == plan.Kind && s.Cells.AsSpan().SequenceEqual(plan.Cells));
+            if (sketch == null) _sketches.Add(sketch = new Sketch { Player = plan.Player, Kind = plan.Kind, Cells = plan.Cells, Points = PointsOf(plan.Cells), Born = Now.Tick - plan.Since > 40 || _sketches.Exists(h => h.Hand && h.Player == plan.Player) ? _time - 9 : _time, Seed = ++_sketched, Changed = true });
             (sketch.Number, sketch.View) = (plan.Number, plan);
         }
         float wide = Math.Max(0.9f, _zoom * 0.0115f);
@@ -165,7 +168,7 @@ public partial class Battle
     }
 
     /// <summary>The colour of a player as chalk: light enough for dark water, and never white.</summary>
-    internal static Color ChalkOf(int player) => AllyMarks.ColourOf(player);
+    internal static Color ChalkOf(int player) => Sides.ColourOf(player) is var colour && colour.Luminance < 0.42f ? colour.Lightened(0.30f) : colour;
 
     internal float StrengthOf(Sketch s)
     {
@@ -181,6 +184,39 @@ public partial class Battle
 
     // ---- What friends see while the hand still draws ----
 
-    private void TellHand() { }
-    private void HearChalk() { }
+    private double _handTold;
+    private int _handPoints, _handStrokes;
+
+    private void TellHand()
+    {
+        if (Together is not { HasFriend: true }) return;
+        if (_strokes.Count == 0) { if (_handStrokes > 0) Together.ShowHand(HandAct.Lift, PlanKind.Go, []); (_handStrokes, _handPoints) = (0, 0); return; }
+        List<Vector2> line = _strokes[^1];
+        if (_strokes.Count != _handStrokes) (_handStrokes, _handPoints) = (_strokes.Count, 0);
+        else if (_time - _handTold < 0.07 && _pen) return;
+        if (line.Count <= _handPoints) return;
+        Together.ShowHand(_handPoints == 0 ? HandAct.Begin : HandAct.More, PlanKind.Go, [.. line.Skip(_handPoints).Select(p => ((int)(p.X * 10), (int)(p.Y * 10)))]);
+        (_handPoints, _handTold) = (line.Count, _time);
+    }
+
+    private void HearChalk()
+    {
+        while (Together?.NextHand() is { } note)
+        {
+            if (note.AtTable || note.Act is HandAct.Lay or HandAct.Clear) continue; // from before the match: these come as orders
+            List<Sketch> hand = _sketches.FindAll(s => s.Hand && s.Player == note.Who);
+            Vector2[] points = [.. note.Points.Select(p => new Vector2(p.X, p.Y) / 10)];
+            switch (note.Act)
+            {
+                case HandAct.Begin:
+                    if (hand.Count > 1) Forget(hand[0]);
+                    _sketches.Add(new Sketch { Player = note.Who, Hand = true, Points = points, Born = _time - 9, Seed = ++_sketched, Changed = true });
+                    break;
+                case HandAct.More when hand.Count > 0 && hand[^1].Points.Length < 3000: (hand[^1].Points, hand[^1].Changed, hand[^1].Born) = ([.. hand[^1].Points, .. points], true, _time - 9); break;
+                case HandAct.Lift: foreach (Sketch s in hand) s.Gone ??= _time; break;
+            }
+        }
+        // A friend whose last word was lost, or who is gone.
+        foreach (Sketch s in _sketches) if (s.Hand && s.Gone == null && _time - s.Born > 9 + WaitsForMatch) s.Gone = _time;
+    }
 }

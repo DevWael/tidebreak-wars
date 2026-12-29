@@ -218,6 +218,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         panel.AddChild(room);
         _map = room.Map;
         _map.AddChild(_drawing = new CoastSign { Visible = false });
+        if (!_short) _map.AddChild(new ChalkBoard(() => MatchChoice.Map, () => _mapPicture.GetSize() * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => !_drawing!.Visible && MatchChoice.HasAlly, () => 0, _ => ShadeOf(0)) { Name = "Chalk" }); // no text
         if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
         // Two rows, and so high that a square map fills the room above them from edge to edge.
         const float high = 92;

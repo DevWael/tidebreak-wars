@@ -86,7 +86,7 @@ public sealed partial class PlanPen(Hud hud) : HudPart(hud)
             {
                 Vector2 at = a.Lerp(b, far / piece);
                 float off = Math.Abs(gone + far - sketch.Length / 2);
-                if (off < least && Battle.SignAt(Battle.OnLand(at.X, at.Y)) is { } point && new Rect2(80, 110, Size.X - 160, Size.Y - 380).HasPoint(point)) (best, least) = (point, off);
+                if (off < least && Battle.SignAt(Battle.OnLand(at.X, at.Y)) is { } point && new Rect2(Vector2.Zero, Size).HasPoint(point) && !Hud.IsUnderPanel(new Rect2(point - new Vector2(64, 24), new Vector2(128, 48)))) (best, least) = (point, off);
             }
             gone += piece;
         }
@@ -96,7 +96,7 @@ public sealed partial class PlanPen(Hud hud) : HudPart(hud)
     private Vector2? Foot(Battle.Sketch sketch)
     {
         Vector2 at = sketch.Kind == PlanKind.Go ? sketch.Points[^1] : sketch.Points.MaxBy(p => p.Y);
-        return Battle.SignAt(Battle.OnLand(at.X, at.Y)) is { } point && new Rect2(Vector2.Zero, Size).Grow(60).HasPoint(point) ? point + new Vector2(0, sketch.Kind == PlanKind.Go ? -34 : 20) : null;
+        return Battle.SignAt(Battle.OnLand(at.X, at.Y)) is { } point && point + new Vector2(0, sketch.Kind == PlanKind.Go ? -34 : 20) is var place && new Rect2(Vector2.Zero, Size).HasPoint(place) && !Hud.IsUnderPanel(new Rect2(place - new Vector2(40, 20), new Vector2(80, 40))) ? place : null;
     }
 
     /// <summary>The sign for waiting for the sea, and how long.</summary>
@@ -135,7 +135,7 @@ public sealed partial class PlanPen(Hud hud) : HudPart(hud)
         for (int k = 0; k < 2; k++)
         {
             float x = (k * 7 - 7) * part;
-            on.DrawPolyline([at + new Vector2(x, -6 * part), at + new Vector2(x + 6 * part, 0), at + new Vector2(x, 6 * part)], colour with { A = colour.A * (0.55f + 0.45f * Mathf.Sin(clock * 5 - k)) }, 2.8f * part, true);
+            on.DrawPolyline([at + new Vector2(x, -6 * part), at + new Vector2(x + 6 * part, 0), at + new Vector2(x, 6 * part)], colour with { A = colour.A * (0.72f + 0.28f * Mathf.Sin(clock * 6 - k * 1.5f)) }, 2.8f * part, true);
         }
     }
 

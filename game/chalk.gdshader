@@ -73,7 +73,7 @@ void fragment() {
 		float side = at.y + 0.9 * slow.x, end = min(at.x, whole - at.x) / size;
 		float off = length(vec2(side, max(0.0, 0.9 - end))) / (0.92 + 0.7 * slow.y) + 0.34 * soft;
 		float press = 1.0 - smoothstep(0.50, 1.0, off + 0.42 * (fine - 0.5));
-		float body = smoothstep(0.62, 0.80, press * 0.62 + grain * 0.62);
+		float body = smoothstep(0.62, 0.84, press * 0.58 + grain * 0.64);
 		float rail = smoothstep(0.52, 0.68, grain + 0.45 * (smoothstep(0.38, 0.62, off) - smoothstep(0.78, 1.0, off)) - 0.12);
 		rail *= smoothstep(0.30, 0.55, off) * smoothstep(1.05, 0.85, off);
 		cover = mix(max(rail * 0.9, body * 0.16), body, mix(1.0, full, waits));
@@ -81,7 +81,7 @@ void fragment() {
 		dust = smoothstep(1.30, 0.70, off) * mix(0.30, 0.42, full);
 	}
 	float drawn = smoothstep(grown + 0.002, grown - 0.004, kind > 0.5 && kind < 1.5 ? 0.995 : at.x / whole);
-	vec3 chalk = mix(colour, vec3(1.0), 0.10 + 0.34 * fine) * (0.80 + 0.40 * grit);
+	vec3 chalk = mix(colour, vec3(1.0), 0.04 + 0.26 * fine * fine) * (0.78 + 0.40 * grit);
 	chalk = mix(chalk, vec3(1.0), beat * 0.6);
 	chalk *= mix(1.0, 0.62, night.x);
 	float under = dust * (1.0 - cover);
