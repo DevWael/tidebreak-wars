@@ -5,9 +5,9 @@ namespace TidebreakWars.Game;
 public enum Quality { Low, Medium, High, Ultra }
 
 /// <summary>
-/// Turns the picture settings of the player into work for the graphics card. If the computer cannot keep up, it goes
-/// down, a little before one feels it and by what nobody misses, or at once to what it can draw when it is far too slow: see
-/// Easing. It never goes up again by itself, so it cannot swing.
+/// Turns the picture settings of the player into work for the graphics card. What a player chose stays: when a battle is too
+/// slow it only loses a little that nobody misses, and gets it back. Where nobody ever chose anything, the game looks for the
+/// right level by itself (see Easing), and changes it while nothing fights, because a change can hold up the picture.
 /// </summary>
 public partial class Graphics : Node
 {
@@ -18,7 +18,9 @@ public partial class Graphics : Node
     /// <summary>Tests and pictures choose their own window.</summary>
     public static bool OwnsWindow { get; set; } = true;
     /// <summary>True while the player is choosing settings: nothing changes by itself then.</summary>
-    public static bool Holds { get; set; }
+    public static bool Holds { get; set { field = value; if (value) Video.GiveBack(); } }
+    /// <summary>A battle goes on: a change that holds up the picture has to wait.</summary>
+    public static bool Fights { get; set; }
     /// <summary>How many of the pixels of the window the 3D picture has, along each side. The panels are always sharp.</summary>
     public static float Scale { get; private set; } = 1;
     /// <summary>False leaves out the smoothing of edges. Development only.</summary>
@@ -27,15 +29,18 @@ public partial class Graphics : Node
     public static event Action<string>? Lowered;
 
     private const double Measure = 1.5;         // seconds
+    // Pictures a second that a computer should reach where nobody chose anything. The owner calls 35 playable, and beauty counts too.
+    private const double Aim = 40, Unplayable = 20; // below that a change in the middle of a battle is the smaller evil
     private const float Step = 0.85f;           // one step down in resolution
-    private static bool _keep;
     private static float? _fixed;               // the scale from --scale, for every level
     private static readonly Setting[] _window = [Setting.Mode, Setting.WindowSize, Setting.Monitor];
     private static int[] _shown = [];           // the window as it was last set; the same for every scene
     private int _change;
 
     private readonly double[] _frames = new double[1000], _cards = new double[1000], _processors = new double[1000];
-    private int _count, _slow, _waits, _puzzles;
+    private int _count, _slow, _waits;
+    private Need? _due;                         // what a battle asked for, until it pauses or ends
+    private static RenderingServer.ShadowQuality? _soft;
     private Strain? _strain;
     private ulong _compiled;
     private double _time, _waited, _rest = LoadingTime;
@@ -64,25 +69,18 @@ public partial class Graphics : Node
         Video.SetPreset((int)level, save: false);
     }
 
-    // Setting it back up after the game went down means "leave it like this", at least until the next start.
-    private static void Listen(Setting? setting, bool wasLowered)
-    {
-        if (setting == Setting.KeepSmooth) _keep = false; else _keep |= wasLowered;
-    }
-
     public override void _EnterTree()
     {
         Video.Changed += Apply;
-        Video.Chose += Listen;
         GetViewport().SizeChanged += FitScreen;
         if (Adapts && DisplayServer.GetName() != "headless") _strain = new Strain(GetTree(), GetViewport()); // no text
+        Video.GiveBack(); // of the battle before
         Apply();
     }
 
     public override void _ExitTree()
     {
         Video.Changed -= Apply;
-        Video.Chose -= Listen;
         GetViewport().SizeChanged -= FitScreen;
         _strain?.Stop();
     }
@@ -101,15 +99,17 @@ public partial class Graphics : Node
         FitScreen();
         int shadows = Video.Get(Setting.Shadows);
         RenderingServer.DirectionalShadowAtlasSetSize(shadows switch { <= 1 => 2048, 4 => 8192, _ => 4096 }, true);
-        RenderingServer.DirectionalSoftShadowFilterSetQuality(!Smooth || shadows < 3 ? RenderingServer.ShadowQuality.SoftVeryLow
-            : shadows == 3 ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftHigh);
+        // Even the same value throws away all finished programs of all 3D shaders, and the next picture waits until they are made again.
+        RenderingServer.ShadowQuality soft = !Smooth || shadows < 3 ? RenderingServer.ShadowQuality.SoftVeryLow : shadows == 3 ? RenderingServer.ShadowQuality.SoftLow : RenderingServer.ShadowQuality.SoftHigh;
+        if (soft != _soft) RenderingServer.DirectionalSoftShadowFilterSetQuality(soft);
+        _soft = soft;
         view.AnisotropicFilteringLevel = !Smooth ? Viewport.AnisotropicFiltering.Disabled : Video.Get(Setting.Filtering) switch
             { 0 => Viewport.AnisotropicFiltering.Anisotropy2X, 1 => Viewport.AnisotropicFiltering.Anisotropy4X, 2 => Viewport.AnisotropicFiltering.Anisotropy8X, _ => Viewport.AnisotropicFiltering.Anisotropy16X };
         bool fine = Video.Get(Setting.Shade) == 2;
         RenderingServer.EnvironmentSetSsaoQuality(fine ? RenderingServer.EnvironmentSsaoQuality.High : RenderingServer.EnvironmentSsaoQuality.Medium, !fine, 0.5f, 2, 50, 300);
 
         if (Engine.MaxFps != Video.FrameLimit) Engine.MaxFps = Video.FrameLimit;
-        GetWindow().ContentScaleFactor = Video.InterfaceScale;
+        if (!Mathf.IsEqualApprox(GetWindow().ContentScaleFactor, Video.InterfaceScale)) GetWindow().ContentScaleFactor = Video.InterfaceScale;
         // Even the same value makes all pictures of the window anew, which holds up the battle.
         DisplayServer.VSyncMode waits = Video.Has(Setting.VSync) ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
         if (DisplayServer.WindowGetVsyncMode() != waits) DisplayServer.WindowSetVsyncMode(waits);
@@ -168,8 +168,9 @@ public partial class Graphics : Node
     public override void _Process(double delta)
     {
         Easing.Follow((float)delta);
-        if (!Adapts || _keep || !Video.Has(Setting.KeepSmooth)) return;
-        if (Holds || GetViewport().GetCamera3D() == null) { Rest(LoadingTime); _slow = 0; return; } // choosing settings, or a menu without a battle
+        if (!Adapts || !Video.Has(Setting.KeepSmooth)) return;
+        if (!Holds && !Fights && _due is { } due) { _due = null; if (!Video.Picked) GoDown(due); return; }
+        if (Holds || GetViewport().GetCamera3D() == null) { Rest(LoadingTime); _slow = 0; if (!Holds) Video.GiveBack(); return; } // choosing settings, or a menu without a battle
         if (!GetWindow().HasFocus()) { Rest(2); _slow = 0; return; } // the system slows a game down in the background
         if (_rest > 0) { _rest -= Math.Min(delta, 0.1); return; }
         if (_count == 0) _compiled = Compiled();
@@ -196,15 +197,22 @@ public partial class Graphics : Node
         bool far = Math.Max(rate, middle) < 0.7 * wanted, late = counted > 0 && rate < wanted;
         (Slow who, float able, float ready) = Easing.Judge(late, (float)Turn(), (float)(1000 / rate), card, processor);
         _slow = late && !waits || who != 0 ? _slow + 1 : 0;
-        if (!late || who != 0) _puzzles = 0;
         if (_slow == 0 || _slow < 2 && !far) return;
         _slow = 0;
-        // Late, but nobody is busy: another program, or a moment that is not measured. Only when it stays like that the points have to go.
-        if (who == Slow.Nothing) _puzzles++;
+        // Late, but nobody is busy: it waits for the screen or another program. A plainer picture does not help there.
+        if (who == Slow.Nothing) return;
+        if (Video.Picked)
+        {
+            if (late) Video.LowerTo(Easing.Quieter(new Easing.Look(Video.Values, Video.DrawnLines)));
+            return;
+        }
         // When a computer waits for the screen, a picture that is a little late is shown only at the next turn. Then it looks
         // twice as slow as it is. Who was measured is known better.
         if (card <= 0 && Video.Has(Setting.VSync) && able > 0.45f) able = Math.Max(able, 0.75f);
-        GoDown(able, ready, who, late, _puzzles > 2);
+        var need = new Need(able, ready, who, late);
+        if (Fights && rate >= Unplayable) { if (_due is not { } known || need.Worse(known)) _due = need; return; }
+        _due = null;
+        GoDown(need);
         Rest(2); // the change itself takes a moment
     }
 
@@ -214,11 +222,11 @@ public partial class Graphics : Node
         return (float)values[_count / 2];
     }
 
-    /// <summary>ms for one picture, so that 60 are shown in a second, or as many as the screen or the player allows.</summary>
+    /// <summary>ms for one picture, so that as many as it aims at are shown in a second, or as many as the screen or the player allows.</summary>
     private static double Turn()
     {
         float screen = DisplayServer.ScreenGetRefreshRate();
-        double most = Math.Min(60, screen > 0 ? screen : 60);
+        double most = Math.Min(Aim, screen > 0 ? screen : 60);
         return 1000 / (Video.FrameLimit > 0 ? Math.Min(most, Video.FrameLimit) : most);
     }
 
@@ -228,11 +236,11 @@ public partial class Graphics : Node
         _time = _waited = _count = 0;
     }
 
-    /// <summary>58 frames a second, but never more than the screen shows: at 60 Hz the game cannot be faster than 60.</summary>
+    /// <summary>As many pictures a second as it aims at, but never more than the screen shows.</summary>
     private static double Wanted()
     {
         float screen = DisplayServer.ScreenGetRefreshRate();
-        double wanted = Math.Min(58, 0.87 * (screen > 0 ? screen : 60));
+        double wanted = Math.Min(Aim, 0.87 * (screen > 0 ? screen : 60));
         return Video.FrameLimit > 0 ? Math.Min(wanted, 0.87 * Video.FrameLimit) : wanted;
     }
 
@@ -252,17 +260,24 @@ public partial class Graphics : Node
         return (0, Math.Min(lines, Video.FewestLines));
     }
 
-    /// <summary>Takes something away from the one who is too slow. Before it is late only what nobody misses.</summary>
-    /// <param name="share">How much of its work the graphics card can do in time. Ready: the same of the processor.</param>
-    private static void GoDown(float share, float ready, Slow who, bool late, bool puzzled)
+    /// <summary>What a measurement says is too slow.</summary>
+    /// <param name="Share">How much of its work the graphics card can do in time. Ready: the same of the processor.</param>
+    private readonly record struct Need(float Share, float Ready, Slow Who, bool Late)
     {
+        public bool Worse(Need other) => (Late, -Math.Min(Share, Ready)).CompareTo((other.Late, -Math.Min(other.Share, other.Ready))) > 0;
+    }
+
+    /// <summary>Takes something away from the one who is too slow. Before it is late only what nobody misses.</summary>
+    private static void GoDown(Need need)
+    {
+        (float share, float ready, Slow who, bool late) = need;
         bool told = false;
-        if (late && share < 0.7f && (who.HasFlag(Slow.Card) || puzzled))
+        if (late && share < 0.7f && who.HasFlag(Slow.Card))
         {
             (int level, float fewer) = Easier(Video.Nearest, Video.DrawnLines, share);
             told = Video.LowerTo(level, fewer) == Video.Lowering.Settings;
         }
-        else if (who.HasFlag(Slow.Card) || who == Slow.Nothing) told = Take(false, share, late && (who != 0 || puzzled));
+        else if (who.HasFlag(Slow.Card)) told = Take(false, share, late);
         if (who.HasFlag(Slow.Processor)) told |= Take(true, ready, late);
         if (!told) return;
         Lowered?.Invoke(Video.Preset is >= 0 and var now ? T($"Graphics lowered to {Video.NameOf(Video.Presets[now])}") : T("Graphics lowered"));

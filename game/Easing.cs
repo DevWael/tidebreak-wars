@@ -31,6 +31,18 @@ public static class Easing
         new(Miss.Seen, Setting.UnitDetail, 0), new(Miss.Seen, Setting.Filtering, 0), new(Miss.Seen, Setting.Effects, 0), new(Miss.Seen, Setting.Scenery, 0), new(Miss.Seen, null, 0), new(Miss.Seen, Setting.Shadows, 0),
     ];
 
+    /// <summary>All that may go while somebody plays with what he chose. Nothing of it makes a picture or a program of the graphics card anew.</summary>
+    public static readonly Rung[] ForChosen = [new(Miss.Nobody, Setting.Effects, 1), new(Miss.Nobody, Setting.Scenery, 1)];
+
+    /// <summary>The next of these, or the same again when all of them are gone.</summary>
+    public static Look Quieter(Look now)
+    {
+        if (Array.Find(ForChosen, r => now.Values[(int)r.Setting!] > r.To) is not { Setting: { } setting } rung) return now;
+        int[] next = [.. now.Values];
+        next[(int)setting] = (int)rung.To;
+        return now with { Values = next };
+    }
+
     // Contact shading makes the engine go through everything twice, and so do the shadows.
     public static readonly Rung[] ForProcessor =
     [

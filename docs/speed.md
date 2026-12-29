@@ -43,15 +43,20 @@ For development: `--speedtest --quick --quit` measures one or two pictures of ev
 
 ## What a slow computer loses
 
-`Graphics` looks at the pictures of 1.5 s at a time, and Godot tells how long the graphics card and the processor worked at each. `Easing` decides (`game/Easing.cs`):
+**What a player chose stays** (the owner, December 29, 2026: "the game switches the quality on its own, I was setting it to High, and it was playable!"). Once somebody has chosen a preset or any setting of the graphics (`Video.Picked`, also in the file), the game never takes lines or another preset from him. While a battle has fewer than 40 pictures a second it may take Effects to Medium and Scenery to Some (`Easing.ForChosen`): nobody misses them, and nothing is made anew for it. Both come back when the battle is over or the settings are opened, and the settings never show it. A file of a version before 0.20 counts as chosen, and what the game had lowered there is forgotten.
 
-- **Early.** When one of them needs more than 93% of the time for a picture twice in a row, something goes before the game stutters. That is only what nobody misses.
+**Where nobody ever chose anything** the game looks for the right level. `Graphics` looks at the pictures of 1.5 s at a time, and Godot tells how long the graphics card and the processor worked at each. `Easing` decides (`game/Easing.cs`):
+
+- **It aims at 40 pictures a second** (`Graphics.Aim`), not at 58 as before: High with 1440 lines takes 28 ms on the Mac of the owner, and he calls it playable.
+- **Not in a battle.** What a battle asks for waits until it pauses or ends (`Graphics.Fights`). In the first 20 s of a match nobody fights, so it may happen there. Only under 20 pictures a second it happens at once.
 - **From the one who is slow.** Fewer points do nothing for a processor.
-- **Little by little.** No more goes than is needed. The player is only told when one can see it.
+- **Little by little.** No more goes than is needed. The player is only told when one can see it. Before it is late only what nobody misses goes.
 - **Far too slow** (less than 70% of the wanted rate, and the graphics card is the reason): at once to a preset and a number of points that fit, `Graphics.Easier`.
-- **Pictures are late, but nobody is busy:** then it is another program. Only what nobody misses goes. When it stays like that three times, it counts as the graphics card.
+- **Pictures are late, but nobody is busy:** then they wait for the screen or for another program, and a plainer picture does not help. Nothing goes. Before, the third time counted as the graphics card. That took the game down to 743 lines without need.
 - **At a high speed of the game** the pictures can wait for the rules. No setting helps there, so nothing is lowered for it (`Strain.Wait`).
 - It never goes up again by itself, so it cannot swing.
+
+**Every step was a freeze.** `DirectionalSoftShadowFilterSetQuality` throws away all finished programs of all 3D shaders, also when the value is the same (Godot 4.8: `renderer_scene_render_rd.cpp`, `scene_shader_forward_clustered.cpp`, `set_default_specialization`). The next picture waits until each shader has its large program again. `Graphics.Apply` called it at every change of any setting, at each step down and at the start of each match. Now only when the value is another one.
 
 | Order | For the graphics card | For the processor |
 | --- | --- | --- |
