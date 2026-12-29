@@ -68,7 +68,8 @@ public sealed partial class Builder
         return all < Bearable ? 0 : (int)(good / all);
     }
 
-    internal string Sky => $"open {_bare.Sum()}, power {Me.PowerMade - Me.PowerUsed}, to come {PowerToCome}, defences in work {string.Join(" ", Me.Queue.Where(j => _world.Types[j.Type].Tab == Tab.Defences).Select(j => _world.Types[j.Type].Id + ":" + j.State + (j.Ready ? "!" : "")))}, no place {string.Join(" ", _noPlace.Select(t => _world.Types[t].Id))}, pads {_world.FreePads(_player)}, building {string.Join(" ", Me.Queue.Where(j => _world.Types[j.Type].Tab == Tab.Structures).Select(j => _world.Types[j.Type].Id + ":" + j.State))}";
+    /// <summary>For the match tool: what of the enemy's aircraft is not answered, and what waits for ground.</summary>
+    internal string Sky => $"open {_bare.Sum()}, power {Me.PowerMade - Me.PowerUsed}, pads {_world.FreePads(_player)}, waits for ground: {string.Join(" ", Me.Queue.Where(j => j.Ready).Select(j => _world.Types[j.Type].Id))}";
 
     /// <summary>Whether one more battery is wanted at home.</summary>
     private bool WantsFlak => _bare.Sum() > Bearable;
