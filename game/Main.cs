@@ -184,7 +184,7 @@ public partial class Main : Node
         LookRace();
         if (_battle == null && !_loading)
         {
-            Ahead.Ready = !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this);
+            Ahead.Go(this);
             if (Ahead.Ready && !SelfTest.Started) Rehearsal.Begin();
         }
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
@@ -336,7 +336,7 @@ public partial class Main : Node
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place)? whatIf = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place, Sunk[] Sunken)? whatIf = null)
     {
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
@@ -368,6 +368,7 @@ public partial class Main : Node
         long pictures = LoadClock.Mark;
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(whatIf != null);
+        if (whatIf != null) battle.KnowSunken(whatIf.Value.Sunken);
         if (whatIf is { Place.X: >= 0 } there) battle.LookAt(there.Place);
         if (whatIf != null) foreach (Highlight gone in chronicle!.Highlights.Where(h => h.Kind == HighlightKind.TeamOut)) battle.Course.FellAt[gone.Player] = gone.Tick; // the table at the end names who fell before that
         battle.Paused = true;

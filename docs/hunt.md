@@ -75,12 +75,15 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 22 | Somebody comes back into a match with a new program, then the host goes: the score of the evening and the tournament are gone. Whoever comes late into a match of a tournament has one column too many in his score | He was told about the evening only at the table, and about the tournament never | the same |
 | 23 | The host has played against a computer while a friend watched. He presses PLAY FROM HERE in the story, and the friend is thrown out | The new match took the place of the one with friends. The key is not there as long as friends sit with him | reading the code; the part `story` |
 | 24 | A friend's program ends at the table and he is back within ten seconds. Later the host goes, and the evening falls into two | His program has another address then, and nobody told it to the others. They looked for him at the old one, as he was the next host | the same |
+| 25 | Somebody plays on from a moment of the story, and all ships that had gone down before it are gone from the sea | A match that goes on from there was built without them. It gets those that his side had seen go down | reading the code; the part `story` |
 
 **Wild evenings.** `tests/Rules.Tests/WildEveningTests.cs` plays evenings in which friends come late, crash, go, come back, ask for armies, play tournaments and change the coast at any moment, over a bad network. The match is only a number that every turn changes, so an evening takes a second and two who do not agree are found at once. At the end all have to sit at one table with one score. It found repairs 19 to 22 and 24. More of them: `WILD=1000 dotnet test --filter Wild_evenings` in that folder.
 
 **The fresh reader.** At the end somebody read the repairs who had not made them, and found faults in repairs 11, 13 and 17: a tank that had run from the sea kept its ship from letting the others out, went to the ship against a newer order, and a planned ship could wait for ever for somebody on his way. Each has a test in `TransportTests.cs` now that failed before. A computer that finds no place for a building builds something else for four minutes, instead of ordering the same again at once.
 
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
+
+**Somebody in a hurry.** `-- --selftest --only=hurry --seconds=900 --from=7` begins matches of all kinds, leaves them at any picture, begins the next one at once, saves, loads and presses Esc while something loads. Every ten matches it says how much memory is left in use. 450 matches without a fault and without growth, and 57 under a clean-up that runs all the time (December 29, 2026).
 
 ## Lost in the middle of a call
 

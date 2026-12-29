@@ -14,6 +14,9 @@ public partial class Battle
     /// <summary>For tests.</summary>
     internal IReadOnlyList<Sunk> SunkShips => _sunken;
 
+    /// <summary>These lay there before this battle began: for a match that goes on from a moment of its story. To be told before the first picture.</summary>
+    internal void KnowSunken(IEnumerable<Sunk> before) => _sunken.AddRange(before);
+
     /// <summary>A ship has gone down before the eyes of the player.</summary>
     private void Remember(int unit, UnitType type, Vector3 spot, int seed)
     {
