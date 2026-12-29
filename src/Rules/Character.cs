@@ -39,7 +39,7 @@ public sealed record Character(string Country, int Heavy = 100, int Light = 100,
     public static readonly IReadOnlyList<Character> All = Read(Catalogue.BuiltIn("characters.csv"));
 
     /// <param name="table">The text of characters.csv. Experiments pass their own.</param>
-    public static Character[] Read(string table) => [.. Row.Read(table).Select(row => new Character(row.Text("country"), row.Number("heavy", 1), row.Number("light", 1), row.Number("foot", 1), row.Number("ships", 1), row.Number("float", 1),
+    public static Character[] Read(string table) => [.. Row.Read(table).Select(row => new Character(row.Text("country"), row.Number("heavy", 1), row.Number("light", 1), row.Number("foot", 1), row.Number("ships", 1), row.Number("hover", 1),
         row.Number("air", 1), row.Number("far", 1), [.. row.Text("first").Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(part => Place(row, part))], row.Number("army", 1), row.Number("grows", 1), row.Number("guards"), row.Number("vents"), row.Number("guns"),
         row.Choice<Moment>("moment"), row.Number("fronts"), row.Number("aims", 1), row.Number("home"), row.Number("fit"), row.Number("leaves") > 0, row.Number("stays"), row.Number("looks"), row.Number("scouts"), row.Number("raid"), row.Number("packs"), row.Number("tides") > 0, row.Number("landings", 1), row.Number("late"), row.Text("level") == "" ? null : row.Choice<BotLevel>("level")))];
 
