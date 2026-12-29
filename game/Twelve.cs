@@ -77,6 +77,7 @@ public sealed partial class Twelve(Main main, string folder) : Node
         Tell("the moment is there");
         RenderingServer.RenderLoopEnabled = true;
         for (int n = 0; n < (OS.GetCmdlineUserArgs().Contains("--times") ? 9 : 3); n++) { await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); Tell($"picture {n}"); }
+        if (Option("frames") is { } many) await Move(battle, shot[0], middle, Number("zoom", 205), many.ToInt());
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         Image image = GetViewport().GetTexture().GetImage();
         if (Hdr.HasLight(image)) File.WriteAllBytes($"{folder}/{shot[0]}.half", image.GetData()); // the light itself, for tools/light.py
@@ -95,6 +96,21 @@ public sealed partial class Twelve(Main main, string folder) : Node
         RenderingServer.RenderLoopEnabled = false;
         main.EndForPhotos();
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    /// <summary>--frames=40 lets the match go on for so many pictures at 60 in a second, --pan=150 moves the camera by so many metres in a second, --vectors shows how the engine believes that each point moved. The last four pictures are kept: docs/light.md</summary>
+    private async Task Move(Battle battle, string name, Vector2 middle, float zoom, int frames)
+    {
+        float pan = Option("pan")?.ToFloat() ?? 0;
+        if (OS.GetCmdlineUserArgs().Contains("--vectors")) GetViewport().DebugDraw = Viewport.DebugDrawEnum.MotionVectors;
+        for (int n = 1; n <= frames; n++)
+        {
+            battle.RunTo(battle.TickNow + Tide.TicksPerSecond / 60.0, 1);
+            battle.LookFrom(middle + new Vector2(pan * (n - frames) / 60, 0), zoom, 0); // the last one always stands at the same place
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (n > frames - 4) using (Image image = Hdr.Plain(GetViewport().GetTexture().GetImage())) image.SavePng($"{Option("twelve")}/{name}-{n - frames + 4}.png");
+        }
+        GetViewport().DebugDraw = Viewport.DebugDrawEnum.Disabled;
     }
 
     // A hundred units of one side in a column, a few tanks wide, soldiers behind them.
