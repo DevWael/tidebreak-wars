@@ -140,7 +140,7 @@ internal sealed partial class Referee
         {
             Member member = _members.First(m => m.Chair == n);
             if (chair.Kind != ChairKind.Person) { if (n == 0) return; _sentAway.Add(member.Print); SendAway(member, Refusal.SentAway); Table.Chairs[n] = chair with { Name = "", Ready = false }; TellTable(); return; }
-            chair = n == 0 ? chair with { Name = old.Name, Ready = true } : old with { Team = chair.Team };
+            chair = old with { Team = chair.Team, Ready = n == 0 || old.Ready }; // country, colour and place are his own wish: the page may still show those of a mission
         }
         else if (chair.Kind == ChairKind.Person) return;
         else chair = chair with { Name = "", Ready = false };
