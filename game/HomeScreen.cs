@@ -47,7 +47,7 @@ public sealed partial class HomeScreen : Control
         foreach (Label one in (Label[])[tidebreak, wars])
         {
             (one.SizeFlagsHorizontal, one.HorizontalAlignment) = (SizeFlags.ShrinkBegin, HorizontalAlignment.Left);
-            one.AddChild(new HomeGlow(one, one.Text, 56));
+            one.AddChild(new HomeGlow(one, one.Text, 14));
         }
         Menu.Gap(top);
         VBoxContainer corner = Menu.Column(top, 4);
@@ -59,13 +59,12 @@ public sealed partial class HomeScreen : Control
         Slab.Bare(Menu.Key(keys, T("QUIT"), () => Quit?.Invoke(), 0, Kit.Low, size: Kit.Text, icon: "door"), 12);
         HBoxContainer quiet = Menu.Row(corner, 4);
         quiet.Alignment = BoxContainer.AlignmentMode.End;
-        if (!isNew) Menu.Link(quiet, T("CREDITS"), () => Credits?.Invoke());
-        Label version = Menu.Words(quiet, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
+        if (!isNew) Menu.Link(quiet, T("CREDITS"), () => Credits?.Invoke()).AddThemeColorOverride("font_color", Kit.Rest);
+        Label version = Menu.Words(quiet, T($"Version {Main.Version}"), Kit.Small, Kit.Rest);
         quiet.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
-        foreach (Button one in keys.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 24));
-        foreach (Button one in quiet.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 16));
-        version.AddChild(new HomeGlow(version, version.Text, 16));
-        shade.Under(corner, 0.4f, 140);
+        foreach (Button one in keys.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 10));
+        foreach (Button one in quiet.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 10));
+        version.AddChild(new HomeGlow(version, version.Text, 10));
 
         // ---- Who has never played: a match that begins at once, and one with a base ----
         if (isNew)
@@ -126,7 +125,7 @@ public sealed partial class HomeScreen : Control
         HomeWay[] ways = [.. left.GetChildren().OfType<HomeWay>()];
         float reach = ways.Max(w => w.Reach), bar = Math.Max(reach, ways.Max(w => w.Second)) + HomeWay.Fade;
         foreach (HomeWay way in ways) way.Widen(bar);
-        shade.Under(left, 0.7f, 190, reach);
+        shade.Reach = reach + 48;
 
         void Way(string called, string about, Action press, Action<CanvasItem, Vector2>? mark = null) => left.AddChild(new HomeWay(called, about, press, mark, tight));
     }
@@ -240,71 +239,46 @@ public sealed partial class HomeGlow(Control of, string text, int most) : Contro
         // Beside a sign the words stand at the end of a key.
         float x = of is Button key ? Game.Language.Rtl ? key.GetThemeStylebox("normal").ContentMarginLeft : Size.X - key.GetThemeStylebox("normal").ContentMarginRight - font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X : 0; // no text
         var at = new Vector2(x, (Size.Y - font.GetHeight(size)) / 2 + font.GetAscent(size));
-        for (int wide = most; wide > 0; wide -= most / 8) DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, wide, new Color(HomeShade.Dark, 0.2f));
+        for (int wide = most; wide > 0; wide -= 2) DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, wide, new Color(HomeShade.Dark, 2.4f / most));
     }
 }
 
 /// <summary>
-/// The dark ground behind the words of the first screen, whatever picture or film runs behind it. It follows the words, so it fits every language. It is
-/// worked out only when they move, on a small picture that is stretched.
+/// The dark ground behind the words of the first screen, whatever picture or film runs behind it: one long fade from the edge where the words stand, and a
+/// light one from the top. It has no edge that anybody could see, and leaves the picture alone from its middle on.
 /// </summary>
 public sealed partial class HomeShade : Control
 {
     internal static readonly Color Dark = new(4 / 255f, 13 / 255f, 20 / 255f);
-    private const int Across = 240, Down = 135;
-    private readonly List<(Control Words, float Deep, float Fade, float Wide)> _under = [];
-    private ImageTexture? _picture;
+    private const float Deep = 0.86f, Top = 0.49f, TopHigh = 260;
+    private const int Steps = 48;
+    private float _reach = 420;
+
+    /// <summary>How far the words of the list reach, from the edge of the screen.</summary>
+    public float Reach { set { _reach = value; QueueRedraw(); } }
 
     public override void _Ready()
     {
-        (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.Linear);
+        MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Resized += Forget;
-    }
-
-    /// <param name="deep">How dark it is behind them, from 0 to 1: enough also on white.</param>
-    /// <param name="fade">How far beyond the words it ends.</param>
-    /// <param name="wide">Of a list: so far its words mostly reach. It is dark from the edge of the screen to there, and from its top to its foot.</param>
-    public void Under(Control words, float deep, float fade, float wide = 0)
-    {
-        _under.Add((words, deep, fade, wide));
-        words.ItemRectChanged += Forget;
-    }
-
-    private void Forget() { _picture = null; QueueRedraw(); }
-
-    /// <summary>How dark it is at a place, from 0 to 1.</summary>
-    private float At(Vector2 place)
-    {
-        float light = 1;
-        foreach ((Control words, float deep, float fade, float wide) in _under)
-        {
-            Rect2 box = words.GetGlobalRect();
-            if (wide > 0) box = Game.Language.Rtl ? new Rect2(box.End.X - wide, 0, wide, Size.Y) : new Rect2(box.Position.X, 0, wide, Size.Y);
-            Vector2 from = box.Position, to = box.End;
-            // On to the edges of the screen that are near.
-            if (from.X < 60) from.X = 0;
-            if (to.X > Size.X - 60) to.X = Size.X;
-            if (from.Y < 60) from.Y = 0;
-            if (wide > 0) (from.X, to.X) = Game.Language.Rtl ? (from.X, Size.X) : (0, to.X);
-            light *= 1 - deep * (1 - Mathf.SmoothStep(0, 1, place.DistanceTo(place.Clamp(from, to)) / fade));
-        }
-        return 1 - light;
+        Resized += QueueRedraw;
     }
 
     public override void _Draw()
     {
-        if (_picture == null)
+        float wide = Math.Min(Size.X * 0.5f, Math.Max(760, _reach * 1.8f));
+        // Strips with a colour at both ends: fine enough that nobody sees them.
+        for (int n = 0; n < Steps; n++)
         {
-            var points = new byte[Across * Down * 4];
-            for (int n = 0; n < Across * Down; n++)
-            {
-                (points[n * 4], points[n * 4 + 1], points[n * 4 + 2]) = ((byte)Dark.R8, (byte)Dark.G8, (byte)Dark.B8);
-                points[n * 4 + 3] = (byte)(255 * At(new Vector2((n % Across + 0.5f) / Across, (n / Across + 0.5f) / Down) * Size) + 0.5f);
-            }
-            using var image = Image.CreateFromData(Across, Down, false, Image.Format.Rgba8, points);
-            _picture = Handed.Texture(image);
+            (float near, float far) = (n / (float)Steps, (n + 1) / (float)Steps);
+            Color a = Of(Deep, near), b = Of(Deep, far);
+            (float from, float to) = Game.Language.Rtl ? (Size.X - wide * near, Size.X - wide * far) : (wide * near, wide * far);
+            DrawPolygon([new(from, 0), new(to, 0), new(to, Size.Y), new(from, Size.Y)], [a, b, b, a]);
+            (a, b) = (Of(Top, near), Of(Top, far));
+            DrawPolygon([new(0, TopHigh * near), new(Size.X, TopHigh * near), new(Size.X, TopHigh * far), new(0, TopHigh * far)], [a, a, b, b]);
         }
-        DrawTextureRect(_picture, new Rect2(Vector2.Zero, Size), false);
     }
+
+    // It begins and ends without a bend.
+    private static Color Of(float deep, float far) => new(Dark, deep * (1 - Mathf.SmoothStep(0, 1, far)));
 }
