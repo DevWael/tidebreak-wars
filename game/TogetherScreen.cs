@@ -90,7 +90,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Build();
-        Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };
+        Resized += () => { if (_tight != Menu.Tight && _draws == null) Callable.From(Build).CallDeferred(); };
     }
 
     public override void _ExitTree()
