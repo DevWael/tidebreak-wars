@@ -1534,9 +1534,7 @@
    "many": "{0} لاعبًا",
    "other": "{0} لاعب"
   },
-  "SAVED MATCHES": "المباريات المحفوظة",
   "HOW TO PLAY": "طريقة اللعب",
-  "YOUR RECORD": "سجلّك",
   "No matches yet": "لم تلعب أي مباراة بعد",
   "{0} won, {1} lost": "الفوز {0}، الخسارة {1}",
   "{0} medals": {
@@ -3764,12 +3762,7 @@
   "Saved matches": "المباريات المحفوظة",
   "Name": "الاسم",
   "Nothing saved yet": "لا شيء محفوظ بعد",
-  "Cannot be loaded": "لا يمكن تحميله",
-  "Other version": "إصدار آخر",
-  "Damaged": "تالف",
   "Played to its end": "اكتملت",
-  "Quick": "سريع",
-  "Auto": "تلقائي",
   "{0} and {1} allies": {
    "zero": "{0} بلا حلفاء",
    "one": "{0} وحليف",
@@ -3797,20 +3790,15 @@
   },
   "Enemies": "الأعداء",
   "Record": "السجلّ",
-  "Played to its end. It does not count again": "اكتملت هذه المباراة، ولن تُحسب مرة أخرى",
   "File": "الملف",
-  "Saved#date": "تاريخ الحفظ",
   "Replace the save?": "استبدال الحفظ؟",
   "Replace": "استبدال",
   "Delete this save?": "حذف هذا الحفظ؟",
   "\"{0}\", {1}, {2}.\nIt cannot be brought back.": "\"{0}\"، {1}، {2}.\nلن تستطيع استعادته.",
   "\"{0}\".\nIt cannot be brought back.": "\"{0}\".\nلن تستطيع استعادته.",
   "Could not delete it. Try again.": "تعذّر الحذف. حاول مجددًا.",
-  "REPLAYS": "إعادة المباريات",
   "Replays": "إعادة المباريات",
   "Not finished": "لم تكتمل",
-  "Result": "النتيجة",
-  "Date": "التاريخ",
   "Lock": "قفل",
   "Unlock": "فتح القفل",
   "That did not work. Try again.": "لم ينجح ذلك. حاول مجددًا.",
@@ -3853,7 +3841,8 @@
   "September#alone": "سبتمبر",
   "October#alone": "أكتوبر",
   "November#alone": "نوفمبر",
-  "December#alone": "ديسمبر"
+  "December#alone": "ديسمبر",
+  "Your matches": "مبارياتك"
  },
  "king of the harbour": {
   "King of the harbour": "ملك الميناء",

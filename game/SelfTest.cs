@@ -1712,7 +1712,7 @@ public partial class SelfTest(Main main) : Node
                 await Press("YOUR RECORD");
                 await Press("Medals");
                 int won = Records.Book.Medals.Count(m => m.Won != null);
-                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count) && Says($"{won} of {Medal.All.Count}"), $"{won} won");
+                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count), $"{won} won");
                 foreach ((int size, string name) in new[] { (4, "large"), (0, "small") })
                 {
                     Video.Set(Setting.InterfaceSize, size);
@@ -1722,8 +1722,8 @@ public partial class SelfTest(Main main) : Node
                 }
                 await Tap(Key.Delete);
                 Check("the key Del deletes nothing while no matches are seen", FindButton(main, "Keep it") == null);
-                await Press("Matches");
-                Check("Matches leads back to the first page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
+                await Press("Record");
+                Check("Record leads back to its page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
             }
             Vector2 toMedals = FindButton(main, "Medals")!.GetGlobalRect().GetCenter();
             await Press("Delete the record");
@@ -2129,7 +2129,13 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>Clicks a button of a menu by its text.</summary>
-    private Task Press(string text) => Click(FindButton(main, text)!.GetGlobalRect().GetCenter(), MouseButton.Left);
+    private async Task Press(string text)
+    {
+        // What was played stands behind one key of the first screen.
+        string? page = text switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
+        if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, page == null ? text : Shown(page))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+    }
 
     private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false)
     {

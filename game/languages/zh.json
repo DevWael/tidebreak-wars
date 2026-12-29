@@ -1440,9 +1440,7 @@
   "{0} players": {
    "other": "{0}名玩家"
   },
-  "SAVED MATCHES": "读取存档",
   "HOW TO PLAY": "玩法说明",
-  "YOUR RECORD": "我的战绩",
   "No matches yet": "还没有对局",
   "{0} won, {1} lost": "{0}胜{1}负",
   "{0} medals": {
@@ -3335,12 +3333,7 @@
   "Saved matches": "存档",
   "Name": "名称",
   "Nothing saved yet": "还没有存档",
-  "Cannot be loaded": "无法读取",
-  "Other version": "版本不符",
-  "Damaged": "已损坏",
   "Played to its end": "已打完",
-  "Quick": "快速",
-  "Auto": "自动",
   "{0} and {1} allies": {
    "other": "{0}和{1}名盟友"
   },
@@ -3353,9 +3346,7 @@
   },
   "Enemies": "敌人",
   "Record": "战绩",
-  "Played to its end. It does not count again": "已打完，不会重复计入",
   "File": "文件",
-  "Saved#date": "保存时间",
   "Replace the save?": "覆盖存档？",
   "Replace": "覆盖",
   "Delete this save?": "删除这个存档？",
@@ -3368,11 +3359,8 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "“{0}”，{1}，{2}，保存于{3}。",
   "Won#match": "胜",
   "Lost#match": "负",
-  "REPLAYS": "对局回放",
   "Replays": "对局回放",
   "Not finished": "未打完",
-  "Result": "结果",
-  "Date": "日期",
   "Lock": "锁定",
   "Unlock": "解锁",
   "That did not work. Try again.": "操作失败，请重试。",
