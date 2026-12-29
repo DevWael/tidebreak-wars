@@ -9,8 +9,7 @@ public sealed partial class TogetherScreen
 {
     private bool _wasHost, _starts;                         // _starts: the next match begins as soon as all can
     private double _startsUntil;
-    private Button? _sides;
-    private (ulong Id, int Games) _evening;                 // what the rows show
+    private (ulong Id, int Games) _evening;                 // what the bands show
 
     /// <summary>What stands on the key when the same match comes once more.</summary>
     private string Again => _session!.Last is { } last && last.Persons.Select(p => last.Setup.Players[p.Player].Side).Distinct().Count() > 1 ? T("REVENGE") : T("PLAY AGAIN");
@@ -24,9 +23,18 @@ public sealed partial class TogetherScreen
         return _session.Evening is { IsEmpty: false } evening ? (true, evening.CupsOf(person.Key)) : (_lastBest.Contains(person.Key), null);
     }
 
+    /// <summary>The cups stand in the bands. Which match gave them is behind this key.</summary>
+    private void Cups(HBoxContainer head)
+    {
+        if (_session!.Evening is not { IsEmpty: false }) return;
+        Button key = Menu.Key(head, T("Last matches"), OpenCups, Math.Min(220, Room - 84 - Look.Wide(head.GetChild<Label>(0).Text, Kit.Title, Look.Title)), Kit.Low, size: Kit.Small, icon: "best");
+        (key.Name, key.SizeFlagsVertical) = ("Cups", SizeFlags.ShrinkCenter); // no text
+    }
+
     private void OpenCups()
     {
         if (_session?.Evening is not { IsEmpty: false } evening) return;
+        Shut();
         Control root = null!;
         (root, VBoxContainer body) = Menu.Window(this, T("Last matches"), 1180, () => root.QueueFree());
         root.Name = "CupsWindow"; // no text
@@ -35,11 +43,11 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>Who has played tonight and is not at the table now, with his cups.</summary>
-    private void AddAway(VBoxContainer list)
+    private void AddAway()
     {
         if (_session!.Evening is not { IsEmpty: false } evening || _session.Persons.Count == 0) return; // back from a match nobody is counted yet
         (string, int)[] away = [.. evening.Friends.Where(f => _session.Persons.All(p => p.Key != f.Key)).Select(f => (f.Name, evening.CupsOf(f.Key)))];
-        if (away.Length > 0) list.AddChild(new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
+        if (away.Length > 0) Under(true, new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
     }
 
     private sealed partial class Away((string Name, int Cups)[] all) : Control
@@ -55,7 +63,7 @@ public sealed partial class TogetherScreen
                 int letters = Menu.Letters(name, Kit.Small, room - 70, Look.Strong, true);
                 Look.Plain(this, new Vector2(x, Size.Y / 2 + 7), name, letters, Menu.Quiet, font: Look.Strong);
                 x += Look.Wide(name, letters, Look.Strong) + 16;
-                Cups.Draw(this, new Vector2(x, Size.Y / 2), 18, cups > 0 ? Menu.Gold.Darkened(0.2f) : new Color("5c6b74"));
+                Game.Cups.Draw(this, new Vector2(x, Size.Y / 2), 18, cups > 0 ? Menu.Gold.Darkened(0.2f) : new Color("5c6b74"));
                 Look.Plain(this, new Vector2(x + 14, Size.Y / 2 + 7), $"{cups}", Kit.Text, Kit.Quiet, font: Look.Title);
                 x += 54;
             }
@@ -74,17 +82,17 @@ public sealed partial class TogetherScreen
         foreach (Person person in session.Persons) here = HashCode.Combine(here, person.Key, person.Player);
         if (here == _lastHere) return;
         (_lastHere, _lastBest) = (here, Evenings.LastWinners([.. session.Persons.Select(p => p.Key)], session.Evening));
-        _rows?.PropagateCall(CanvasItem.MethodName.QueueRedraw);
     }
 
     /// <summary>A match that runs can be watched. A round of the war has no room for guests.</summary>
     private static bool CanWatch(Invitation match) => match.Runs && !match.Map.StartsWith(HouseCall.Coast);
 
-    private void AddNext(HBoxContainer foot)
+    private bool CanChangeSides => IsHost && _shown is { Running: null, Waves: null, Story: null, Race: null } && _session!.IsRevenge && _shown.Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() > 1 && MapFile.PlacesOf(_shown.Frame.Map) > 2;
+
+    private void AddNextSides()
     {
-        _wasHost = IsHost;
-        _sides = Menu.Key(foot, T("Change sides"), ChangeSides, 0, Kit.High, size: Kit.Text);
-        (_sides.Name, _sides.SizeFlagsVertical) = ("NextSides", SizeFlags.ShrinkCenter); // no text
+        string words = Shown(T("Change sides")).Caps();
+        Menu.Key(_fields, T("Change sides"), ChangeSides, Math.Min(Look.Wide(words, Kit.Text, Look.Title) + 36, (Size.X - 2 * (Room + Slant) - 60) / 2), Kit.High, size: Kit.Text).Name = "NextSides"; // no text
     }
 
     private void ShowEvening()
@@ -94,7 +102,7 @@ public sealed partial class TogetherScreen
             _evening = (evening.Id, evening.Games.Length);
             Evenings.Keep(evening); // what the host has counted is what counts
         }
-        _sides!.Visible = IsHost && _shown is { Running: null, Waves: null, Story: null, Race: null } && _session!.IsRevenge && _shown.Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() > 1 && MapFile.PlacesOf(_shown.Frame.Map) > 2;
+        if (_session?.Evening is { IsEmpty: false } last && last.Games[^1].Way == Way.Sharp) Evenings.Keep(last);
     }
 
     // ---- Matches about a place, and short ones ----
@@ -117,14 +125,14 @@ public sealed partial class TogetherScreen
         { Frame.Harbour: true } => Sort.Harbour, { Frame.Mode: MatchMode.Vents } => Sort.Vents, _ => Sort.Bases,
     };
 
-    /// <summary>The kinds stand in the head like the pages of every screen. What the people at the table cannot play is not there, and a guest sees the one that is chosen.</summary>
+    /// <summary>What the people at the table cannot play is not there, and a guest only reads the one that is chosen.</summary>
     private void AddKinds()
     {
         Sort now = SortNow;
         int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
         (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Isle, T("The walking island"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
             (Sort.Story, T("Mission"), people <= 2 && MissionPlan.Two.Length > 0), (Sort.Tourney, T("Tournament"), people >= Tourney.Least), (Sort.Sharp, T("Sharp battle"), true)];
-        FillKinds(_kinds!, T("Play together"), [.. all.Where(k => k.Kind == now || IsHost && k.On).Select(k => new Kind($"Kind{k.Kind}", k.Name, k.Kind == now, () => { if (k.Kind != now) TakeSort(k.Kind); }))], IsHost && !RaceGoes); // no text
+        AddKind([.. all.Where(k => k.Kind == now || IsHost && k.On).Select(k => new Kind($"Kind{k.Kind}", k.Name, k.Kind == now, () => TakeSort(k.Kind)))], IsHost && !RaceGoes); // no text
     }
 
     private void TakeSort(Sort kind)
@@ -142,18 +150,16 @@ public sealed partial class TogetherScreen
 
     // ---- A tournament ----
 
-    /// <summary>What is played in each match of it.</summary>
-    private void AddDuels()
-    {
-        MatchSetup frame = _shown!.Frame;
-        Button[] keys = Menu.Choice(_rows!, [T("With bases"), T("King of the harbour"), T("Vents only")], frame.Harbour ? 1 : frame.Mode == MatchMode.Vents ? 2 : 0,
-            n => TakeMap(n == 1 ? MatchChoice.SetHarbour : () => MatchChoice.SetBases(n == 0)), high: _tight ? 38 : 42, size: _tight ? 17 : 18);
-        for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Duel{(n == 0 ? Sort.Bases : n == 1 ? Sort.Harbour : Sort.Vents)}"; // no text
-    }
-
+    /// <summary>Its plan, and above the coast what is played in each match of it.</summary>
     private void AddPlan()
     {
-        if (_shown is { Race: null, Tourney: { } tourney }) _rows!.AddChild(new TourneyPlan(tourney, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 150) }); // no text
+        Heading(false, T("Tournament"), true);
+        TourneyPlan plan = Under(false, new TourneyPlan(_shown!.Tourney!, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill }); // no text
+        if (_shown.Running == null) return;
+        MatchSetup frame = _shown.Frame;
+        (string Id, string Name, bool Now, Action Take)[] all = [("DuelBases", T("With bases"), frame is { Harbour: false, Mode: MatchMode.Bases }, () => MatchChoice.SetBases(true)), ("DuelHarbour", T("King of the harbour"), frame.Harbour, MatchChoice.SetHarbour), ("DuelVents", T("Vents only"), frame.Mode == MatchMode.Vents, () => MatchChoice.SetBases(false))]; // no text
+        SetField("Duels", "", all.First(d => d.Now).Name, [.. all.Select(d => d.Name)], under => OpenList(under, T("Match"), 1, // no text
+            [.. all.Select(d => (d.Id, d.Name, "", true, d.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); TakeMap(d.Take); })))]), IsHost);
     }
 
     private (string Name, string Country, int Colour) Who(ulong key)
@@ -177,8 +183,8 @@ public sealed partial class TogetherScreen
     {
         Table table = _session!.Table!;
         int needs = table.Chairs.Count(c => c.Plays) + (table.Waves != null ? 1 : 0);
-        string[] fresh = MatchChoice.OnCoast ? [] : [.. MatchChoice.Open.Select(m => m.Title).Where(m => m != table.Frame.Map && MapFile.PlacesOf(m) >= needs && _session.Evening!.Games.All(g => g.Map != m))];
-        TakeMap(() => { if (fresh.Length > 0) MatchChoice.SetMap(fresh[(int)(GD.Randi() % fresh.Length)]); else MatchChoice.DrawCoast(Teams); });
+        string[] fresh = MatchChoice.OnCoast ? [] : [.. MatchChoice.Open.Select(m => m.Title).Where(m => m != table.Frame.Map && MapFile.PlacesOf(m) >= needs && _session.Evening?.Games.All(g => g.Map != m) != false)];
+        if (fresh.Length > 0) MatchChoice.SetMap(fresh[(int)(GD.Randi() % fresh.Length)]); else MatchChoice.DrawCoast(Teams);
     }
 
     private void MixTeams()
@@ -198,8 +204,8 @@ public sealed partial class TogetherScreen
     {
         if (_session is not { } session || _shown == null) return;
         FollowLastEvening(session);
-        if (_rows != null && session.Evening is { IsEmpty: false } evening && _evening != (evening.Id, evening.Games.Length)) { _evening = (evening.Id, evening.Games.Length); if (_window != null || _list != null) _late = true; else Callable.From(ShowTable).CallDeferred(); }
-        if (_wasHost != session.IsHost && _rows != null) { _rows = null; TakeKind(); TakeTable(); Callable.From(Build).CallDeferred(); return; } // the old host has left, and I am the next one
+        if (_stands && session.Evening is { IsEmpty: false } evening && _evening != (evening.Id, evening.Games.Length)) { _evening = (evening.Id, evening.Games.Length); _late = true; }
+        if (_wasHost != session.IsHost && _stands) { _stands = false; TakeKind(); TakeTable(); Callable.From(Rebuild).CallDeferred(); return; } // the old host has left, and I am the next one
         if (!_starts || !session.IsHost) return;
         if (Time.GetTicksMsec() / 1000.0 > _startsUntil || _window != null) { _starts = false; return; }
         if (session.TableOfHost?.Missing is "ready") { _starts = false; return; } // somebody wants a break. It says who
