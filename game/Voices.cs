@@ -15,7 +15,7 @@ public partial class Voices : Node
     // The special unit of each country has a crew of its own. For its ability it says what the others say.
     private static readonly string[] CountryActions = ["select", "move", "attack", "retreat"]; // no text
     private readonly Dictionary<string, string[]> _lines = [];
-    private readonly Dictionary<string, int> _lastPick = [];
+    private readonly Answers _answers = new(n => GD.RandRange(0, n - 1));
     private readonly AudioStreamPlayer _crew = new() { Bus = "Voices", VolumeDb = -3 }, _control = new() { Bus = "Voices", VolumeDb = -3 }; // no text
     private double _clock, _crewStarted = -BetweenCrews;
 
@@ -168,9 +168,8 @@ public partial class Voices : Node
     private (string File, AudioStream Sound) Pick(string name)
     {
         string[] lines = _lines[name];
-        int pick = GD.RandRange(0, lines.Length - 1);
-        if (_lastPick.TryGetValue(name, out int last) && pick == last) pick = (pick + 1) % lines.Length;
-        _lastPick[name] = pick;
-        return (lines[pick], Sounds.Load(lines[pick]));
+        AudioStream[] sounds = [.. lines.Select(Sounds.Load)];
+        int pick = _answers.Next(name, [.. sounds.Select(s => s.GetLength())]);
+        return (lines[pick], sounds[pick]);
     }
 }
