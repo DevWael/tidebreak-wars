@@ -21,5 +21,5 @@ void fragment() {
 	vec3 paint = mix(free_colour, colour, mine);
 	paint = mix(paint, vec3(1.0, 0.72, 0.15), pulse);
 	ALBEDO = paint;
-	ALPHA = max(line * mix(mix(0.40, 0.75, pulse) * dash, mix(0.50, 1.0, pulse), mine), shine * mix(0.04, 0.11, mine) * (1.0 + 2.0 * pulse)); // loud only while they fight for it
+	ALPHA = max(line * mix(mix(0.40, 0.75, pulse) * dash, mix(0.70, 1.0, pulse), mine), shine * mix(0.04, 0.11, mine) * (1.0 + 2.0 * pulse)); // loud only while they fight for it
 }

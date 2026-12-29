@@ -27,6 +27,7 @@ public sealed class Trails
     private readonly Landscape _land;
     private readonly int _wide, _high; // of the whole, in points
     private readonly byte[]?[] _marks;  // for each square: tracks, foam
+    private readonly byte[]?[] _worn;   // and what of the tracks never goes, because somebody has built there
     private readonly byte[]?[] _depth;  // height of the ground above -10 m, in 1/10 m
     private readonly bool[] _alive, _changed; // it has marks that fade; it has to be sent to the graphics card
     private readonly Vector3[] _last = new Vector3[Snapshot.Capacity * 2];
@@ -38,7 +39,7 @@ public sealed class Trails
         (_wide, _high) = (land.MapWide * Fine, land.MapHigh * Fine);
         Across = (_wide + Inner - 1) / Inner;
         int all = Across * ((_high + Inner - 1) / Inner);
-        (_marks, _depth, _alive, _changed) = (new byte[]?[all], new byte[]?[all], new bool[all], new bool[all]);
+        (_marks, _worn, _depth, _alive, _changed) = (new byte[]?[all], new byte[]?[all], new byte[]?[all], new bool[all], new bool[all]);
         Image empty = Image.CreateEmpty(Side, Side, false, Image.Format.Rg8);
         Texture = new Texture2DArray();
         Texture.CreateFromImages([.. Enumerable.Repeat(empty, all)]);
@@ -50,6 +51,8 @@ public sealed class Trails
         Finish();
         _said.Clear();
         for (int n = 0; n < _marks.Length; n++) if (_marks[n] is { } marks) { Array.Clear(marks); _changed[n] = true; }
+        Array.Clear(_worn);
+        Array.Clear(_built);
         Array.Clear(_last);
     }
 
@@ -72,7 +75,7 @@ public sealed class Trails
     }
 
     /// <summary>Leaves a mark at a point where there is no stronger one, also in the borders of the squares beside it.</summary>
-    private void Mark(int column, int row, int channel, int mark)
+    private void Mark(int column, int row, int channel, int mark, bool stays = false)
     {
         if (mark <= 0) return;
         int x = column / Inner, y = row / Inner, inX = column % Inner + 1, inY = row % Inner + 1;
@@ -80,6 +83,7 @@ public sealed class Trails
         {
             int square = y * Across + x, at = (inY * Side + inX) * 2 + channel;
             byte[] marks = _marks[square] ?? Marks(square);
+            if (stays) Stay(square, at / 2);
             if (mark <= marks[at]) return;
             (marks[at], _alive[square]) = ((byte)mark, true);
             Volatile.Write(ref _changed[square], true);
@@ -102,11 +106,41 @@ public sealed class Trails
         {
             int square = squareY * Across + squareX, at = (py * Side + px) * 2 + channel;
             byte[] marks = Marks(square);
+            if (stays) Stay(square, at / 2);
             if (mark <= marks[at]) return;
             marks[at] = (byte)mark;
             _alive[square] = true;
             Volatile.Write(ref _changed[square], true);
         }
+
+        void Stay(int square, int point)
+        {
+            byte[] worn = _worn[square] ??= new byte[Side * Side];
+            worn[point] = Math.Max(worn[point], (byte)mark);
+        }
+    }
+
+    private readonly Vector3[] _built = new Vector3[Snapshot.Capacity * 2];
+
+    /// <summary>The ground around a building is trodden bare. It is painted once and stays, so it costs nothing afterwards. Call it for each building after a tick.</summary>
+    /// <param name="wide">In m, as it stands.</param>
+    public void Wear(int unit, Vector3 place, float wide, float deep)
+    {
+        if (_built[unit] == place) return;
+        _built[unit] = place;
+        _said.Add(new Work(What.Wear, new(place.X, place.Z), new(wide / 2, deep / 2), 7 + 0.28f * Math.Min(wide, deep), 0, 255));
+    }
+
+    private void PaintWear(Vector2 place, Vector2 half, float reach, int strength)
+    {
+        float most = reach * 1.7f;
+        for (int row = Math.Max(0, (int)((place.Y - half.Y - most) * Fine)); row <= Math.Min(_high - 1, (int)((place.Y + half.Y + most) * Fine)); row++)
+            for (int column = Math.Max(0, (int)((place.X - half.X - most) * Fine)); column <= Math.Min(_wide - 1, (int)((place.X + half.X + most) * Fine)); column++)
+            {
+                float x = (column + 0.5f) / Fine - place.X, y = (row + 0.5f) / Fine - place.Y, offX = Math.Max(0, Math.Abs(x) - half.X), offY = Math.Max(0, Math.Abs(y) - half.Y), angle = Mathf.Atan2(y, x);
+                float ragged = reach * (1 + 0.28f * Mathf.Sin(angle * 3 + place.X) + 0.22f * Mathf.Sin(angle * 5 + place.Y) + 0.14f * Mathf.Sin(angle * 11 + place.X)); // people go where the doors are
+                Mark(column, row, 0, (int)(strength * Mathf.SmoothStep(1.05f, 0.1f, Mathf.Sqrt(offX * offX + offY * offY) / ragged)), stays: true);
+            }
     }
 
     /// <summary>Call for each living unit after a tick, then Fade once.</summary>
@@ -197,20 +231,21 @@ public sealed class Trails
         {
             if (!_alive[square] || Volatile.Read(ref _depth[square]) is not { } depth) return;
             byte[] marks = _marks[square]!;
+            byte[]? worn = _worn[square];
             bool left = false;
             for (int at = 0; at < depth.Length; at++)
             {
-                int track = marks[at * 2], foam = marks[at * 2 + 1];
-                if (track > 0) marks[at * 2] = (byte)Math.Max(0, track - (depth[at] < water ? 14 : 1));
+                int track = marks[at * 2], foam = marks[at * 2 + 1], rest = worn?[at] ?? 0;
+                if (track > rest) marks[at * 2] = (byte)Math.Max(rest, track - (depth[at] < water ? 14 : 1));
                 if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
-                left |= marks[at * 2] > 0 || marks[at * 2 + 1] > 0;
+                left |= marks[at * 2] > rest || marks[at * 2 + 1] > 0;
             }
             _alive[square] = left;
             Volatile.Write(ref _changed[square], true);
         }
     }
 
-    private enum What : byte { Line, Stain, Fade }
+    private enum What : byte { Line, Stain, Fade, Wear }
     private readonly record struct Work(What What, Vector2 From, Vector2 To, float Radius, int Channel, int Strength);
 
     private const int MostSaid = 20_000;
@@ -229,6 +264,7 @@ public sealed class Trails
         {
             foreach (Work one in all)
                 if (one.What == What.Line) PaintLine(one.From, one.To, one.Radius, one.Channel, one.Strength);
+                else if (one.What == What.Wear) PaintWear(one.From, one.To, one.Radius, one.Strength);
                 else if (one.What == What.Stain) PaintStain(one.From, one.Radius, one.Channel == 1, one.Strength);
                 else PaintFade(one.Channel, one.Strength);
         });

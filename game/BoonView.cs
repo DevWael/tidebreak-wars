@@ -163,10 +163,10 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
             cloud.Visible = grown > 0;
             cloud.Show(camera.GlobalPosition, age * 0.5f, puff =>
             {
-                float round = puff.A * Mathf.Tau + age * 0.05f * (puff.D - 0.5f), far = reach * Mathf.Sqrt(puff.B) * (0.35f + 0.65f * grown);
+                float round = puff.A * Mathf.Tau + age * 0.05f * (puff.D - 0.5f), far = reach * Mathf.Pow(puff.B, 0.36f) * (0.35f + 0.65f * grown);
                 Vector3 at = place + new Vector3(Mathf.Sin(round) * far + Math.Max(0, 1.5f - left) * 1.6f, 1 + puff.C * 8 * grown + Math.Max(0, 1.5f - left) * 0.8f, Mathf.Cos(round) * far);
                 float light = 0.30f + 0.30f * puff.C + 0.1f * puff.D;
-                return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * 0.9f));
+                return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * (0.38f + 0.52f * puff.B)));
             });
         }
         // It is there from the click on, pale until it works, and goes in half a second. Full speed goes with the units, so its circle does not stay.
