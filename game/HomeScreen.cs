@@ -109,7 +109,9 @@ public sealed partial class HomeScreen : Control
 
         Records.Book.Retry();
         MissionPlan next = Campaign.Next;
-        Way(T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title)) : "", () => Missions?.Invoke());
+        // The sharp battles are the first page there: their name stands here too.
+        string sharp = Menu.Facts(Campaign.NameOf("sharp"), AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}")); // no text
+        Way(T("MISSIONS"), Campaign.Won(next) == null ? Menu.Facts(Campaign.NameOf(next.Campaign), T(next.Title), sharp) : sharp, () => Missions?.Invoke());
         War? war = Conquests.Current;
         Way(T("CONQUEST"), war is { Over: false } ? Menu.Facts(T($"Round {war.Round}"), T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions")) : P(Coast.Regions.Length, $"{Coast.Regions.Length} regions", $"{Coast.Regions.Length} regions"), () => Conquest?.Invoke());
         // Who waits for a revenge looks out beside the word.
