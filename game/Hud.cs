@@ -89,7 +89,7 @@ public sealed partial class Hud : Control
     public override void _Input(InputEvent input)
     {
         if (input is InputEventKey { Echo: false } or InputEventMouseButton or InputEventJoypadButton) _stirred = 3; // now, and when the match has taken it over
-        if (Battle.Paused || Battle.HudHidden || Battle.Now.Winner >= 0 || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press) return;
+        if (!IsVisibleInTree() || Battle.Paused || Battle.HudHidden || Battle.Now.Winner >= 0 || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press) return;
         for (int n = _parts.Count - 1; n >= 0; n--)
         {
             if (!_parts[n].Covers(press.Position)) continue;
@@ -135,8 +135,11 @@ public abstract partial class HudPart(Hud hud) : Control
         QueueRedraw();
     }
 
-    /// <summary>The letters of the shortcuts stand on the keys only while the mouse is on this panel. The card under the mouse always has them.</summary>
-    protected bool ShowsKeys => _pointed || Look.AllKeys;
+    /// <summary>The letters of the shortcuts stand on the keys, but dim. With a controller in the hand there are none.</summary>
+    protected static bool ShowsKeys => !Pad.InUse || Look.AllKeys;
+    /// <summary>How bright the letter of a key is: under the mouse it can be read at once, and all of them while Alt is held.</summary>
+    protected float KeyLight(Rect2 key) => Look.AllKeys || Input.IsKeyPressed(Key.Alt) || Hovers(key) ? 1 : 0.5f;
+    protected Color KeyInk(Rect2 key) => KeyLight(key) == 1 ? Look.Ink : new Color(Look.Quiet, KeyLight(key));
 
     public override void _Draw()
     {

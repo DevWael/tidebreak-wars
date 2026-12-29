@@ -39,7 +39,7 @@ The two judges of the menus did not know of each other and named nearly the same
 
 **The first screen:** 16 keys are 14, and four of them are pictures. Rivals is the fourth door with a picture, and the one who wants a revenge stands on it. Saved matches, replays, record and medals are four pages of one screen, YOUR MATCHES. How to play stands beside the credits. The globe has no words for whoever has played before. QUICK MATCH stays: it is one press less for the owner, who plays the same match often.
 
-**The set-up:** the own country is a picture that opens the ten countries, as on the short page. A single enemy is the same on the other side. The colours have no row of their own any more. The vents, the names and the lines between near places come when the mouse is on the map; an enemy at the door is always marked. Who is left to chance is a die, and not the face of somebody who may not come.
+**The set-up:** the own country is a picture, and all ten countries stand below it with flag and name. Who plays stands in rows below the names of the sides. The colours have no row of their own any more. The vents, the names and the lines between near places come when the mouse is on the map; an enemy at the door is always marked. Who is left to chance is a die, and not the face of somebody who may not come.
 
 **Rivals:** only the one who lost last wants a revenge, all others have one quiet frame. The highest level that was beaten and the day come under the mouse. "Rivals remember" is in the settings.
 
@@ -55,3 +55,9 @@ The two judges of the menus did not know of each other and named nearly the same
 **The pause:** All keys is a page of How to play, so it has no key of its own. The goal comes first, the vents are blocks without a sentence, and the sea is one line.
 
 **The end of a match:** medals, records and the story are one table. At the left MAIN MENU, then in quiet letters what few people need (set-up, film, feedback), at the right the next match. A mission has the same row.
+
+## After
+
+Two fresh judges with the same measures saw the menus after the second repair: **70.0** and **73.1** (before 67.4 and 65.9). Then the design system came first, with measures of its own: from 66.4 and 67.3 to 76.1 and 76.7 in three rounds. The table, and what is still missing, stand in design-system.md.
+
+90 was not reached on any scale. The battle in its busiest moment holds everything down; the first screen is the best page.

@@ -245,7 +245,7 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         var picture = new TextureRect { Texture = shot ?? GD.Load<Texture2D>("res://assets/menu/loading.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" };
         if (shot == null) picture.Modulate = new Color(1, 1, 1, 0.35f);
         frame.AddChild(picture);
-        var edge = new ReferenceRect { EditorOnly = false, BorderColor = Look.Brass, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
+        var edge = new ReferenceRect { EditorOnly = false, BorderColor = Kit.Corner, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
         if (Chosen is not { } save) return;

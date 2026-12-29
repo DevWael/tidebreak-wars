@@ -275,9 +275,9 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("GameSpeed", T("Speed at the start"), T($"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it."),
             [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]));
         // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
-        Choice("Sea", overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), overBattle ? T("For the next match.") : T("How fast the sea comes and goes."), // no text
+        Choice("Sea", overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), "", // no text
             [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.OwnSea, n => MatchChoice.SetSea((SeaSpeed)n));
-        Choice("AtOnce", T("Build queue"), T("How many a building makes at once."),
+        Choice("AtOnce", T("Build queue"), "",
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count));
         Choice("NewStance", T("Stance of new units"), T("Guard: fight near. Aggressive: chase. Hold ground: never move."),
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance));
@@ -286,7 +286,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         string back = T($"{Keys.Name(Act.ResetView)} brings this view back in a match.");
         Choice("Zoom", T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], // no text
             () => Array.FindIndex(Settings.Zooms, z => z.Value == Settings.Zoom), n => Settings.SetZoom(Settings.Zooms[n].Value));
-        Choice("Tilt", T("Angle"), T("How steep the camera looks down."), // no text
+        Choice("Tilt", T("Angle"), "", // no text
             [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value));
         Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value));
@@ -299,7 +299,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Choice("Commanders", T("Enemy commanders"), T("At the start and the end of a match."), // no text
             [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk));
-        AddSwitch(Row(T("Rivals remember"), T("They know your last matches."), ""), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
+        AddSwitch(Row(T("Rivals remember"), "", ""), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
     }
 
     /// <summary>A setting with a few values. Past the last one it starts again.</summary>
@@ -440,7 +440,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private HBoxContainer Row(string name, string note, string picture)
     {
         HBoxContainer row = Line(name, out PanelContainer back);
-        back.MouseEntered += () => { if (_asks == null && note != "") Explain(name, note, picture); };
+        back.MouseEntered += () => { if (_asks == null && (note != "" || _title == null)) Explain(name, note, picture); }; // a name that says it all takes the words of the last one away
         return row;
     }
 
