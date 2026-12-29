@@ -12,7 +12,6 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     /// <summary>The name of a file.</summary>
     public event Action<string>? Watch, Film, Story;
 
-    private static readonly Color Soft = new("d3e2ea"), Bad = new("ffb3a3");
     private ReplayEntry[] _all = [];
     private string? _chosen = first;
     private readonly Dictionary<string, string> _refused = [];
@@ -63,16 +62,16 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         _about = Menu.Panel(both, _tight ? 10 : 14, _tight ? 600 : 700, false, 26, _tight ? 18 : 26);
         _about.GetParent<Control>().Visible = _all.Length > 0;
         HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        _foot = RecordScreen.Cut(Menu.Words(foot, _said, 18, Bad));
-        _watch = _all.Length == 0 ? null : Menu.Key(foot, T("Watch"), WatchChosen, 330, 64, Menu.Kind.Main, 36);
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _foot = RecordScreen.Cut(Menu.Words(foot, _said, Kit.Small, Kit.Warning));
+        _watch = _all.Length == 0 ? null : Menu.Key(foot, T("Watch"), WatchChosen, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
         ShowChosen();
     }
 
     private static void AddNothing(VBoxContainer into)
     {
         Menu.Gap(into);
-        Menu.Heading(into, T("No matches yet"), 40).HorizontalAlignment = HorizontalAlignment.Center;
+        Menu.Heading(into, T("No matches yet"), Kit.Page).HorizontalAlignment = HorizontalAlignment.Center;
         Menu.Gap(into);
     }
 
@@ -96,7 +95,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     /// <summary>The same facts as a save has, for what both pages write in the same way.</summary>
     private static SaveHead Facts(ReplayHead head) => new() { Map = head.Map, Mode = head.Mode, Mission = head.Mission, Me = head.Me, Players = head.Players, Tick = head.Ticks };
 
-    // Both flags, who played where, how it ended, and at the right how long it was and when.
+    // Both flags, the coast, how it ended, and at the right how long it was and when.
     private void Fill(Button into, ReplayEntry one)
     {
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -106,38 +105,19 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         HBoxContainer row = Menu.Row(edges, _tight ? 10 : 14);
         string wrong = WrongWith(one);
         if (wrong != "") row.Modulate = new Color(1, 1, 1, KeptPages.Faint);
-        Vector2 flag = _tight ? new(50, 32) : new(60, 39);
-        VBoxContainer words;
-        if (one.Head is { } head)
-        {
-            SaveHead facts = Facts(head);
-            SavesScreen.Flag(row, facts.Players[facts.Me].Country, flag);
-            SavesScreen.Flag(row, SavesScreen.Enemy(facts)?.Country, flag);
-            words = Words();
-            RecordScreen.Cut(Menu.Words(words, SavesScreen.Sides(facts), 21, Menu.Ink, Look.Strong));
-            if (wrong == "") RecordScreen.Cut(Menu.Words(words, MapName.Full(head.Map), 18, Soft)); else KeptPages.Reason(words, wrong);
-        }
-        else
-        {
-            var room = new CenterContainer { CustomMinimumSize = new Vector2(flag.X * 2 + (_tight ? 10 : 14), 0), MouseFilter = MouseFilterEnum.Ignore };
-            row.AddChild(room);
-            Menu.Sign(room, "warning", 32, Bad);
-            words = Words();
-            KeptPages.Reason(words, wrong);
-        }
-        if (one.Locked) Menu.Sign(row, "lock", 24, Menu.Gold);
-        if (wrong == "") Menu.Tag(row, Replays.ResultOf(one.Head!.Result), Replays.ColourOf(one.Head.Result), 18);
+        SaveHead? facts = one.Head is { } head ? Facts(head) : null;
+        KeptPages.Flags(row, facts);
+        VBoxContainer words = Menu.Column(row, 0, true);
+        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        if (facts != null) RecordScreen.Cut(Menu.Words(words, MapName.Full(facts.Map), Kit.Text, Kit.Rest, Look.Strong));
+        if (wrong != "") KeptPages.Reason(words, wrong);
+        else if (KeptPages.Beside(facts!) is not "" and var beside) RecordScreen.Cut(Menu.Words(words, beside, Kit.Small, Kit.Quiet));
+        if (one.Locked) Menu.Sign(row, "lock", 24, Kit.Quiet);
+        if (wrong == "") Menu.Tag(row, Replays.ResultOf(one.Head!.Result), Replays.ColourOf(one.Head.Result), Kit.Text);
         VBoxContainer when = Menu.Column(row, 0);
         when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        RecordScreen.Right(Menu.Words(when, one.Head is { } played ? Replays.TimeOf(played.Ticks) : "", 21, Menu.Gold, Look.Strong), 126);
-        RecordScreen.Right(Menu.Words(when, Records.Moment(one.Head?.Played ?? one.Changed), 18, Soft), 126);
-
-        VBoxContainer Words()
-        {
-            VBoxContainer column = Menu.Column(row, 0, true);
-            column.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            return column;
-        }
+        RecordScreen.Right(Menu.Words(when, one.Head is { } played ? Replays.TimeOf(played.Ticks) : "", Kit.Text, Kit.Rest, Look.Strong), 126);
+        RecordScreen.Right(Menu.Words(when, Records.Moment(one.Head?.Played ?? one.Changed), Kit.Small, Kit.Quiet), 126);
     }
 
     private string WrongWith(ReplayEntry one) => _refused.TryGetValue(one.File, out string? said) ? said : Replays.Say(one.Trouble, one.Head);
@@ -168,14 +148,14 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
         into.AddChild(picture);
         string wrong = WrongWith(one);
         if (wrong == "" && one.Head != null) picture.AddChild(new StoryDoor(() => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Story?.Invoke(two.File); }));
-        if (one.Head is { } head) KeptPages.Facts(into, Facts(head));
+        if (one.Head is { } head) KeptPages.Facts(into, Facts(head), false);
         else KeptPages.Fact(into, "folder", T("File"), one.File); // no text
         if (_watch != null) _watch.Disabled = wrong != "";
         HBoxContainer keys = Menu.Row(into, 14);
-        Button film = Menu.Key(keys, T("Film"), () => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Film?.Invoke(two.File); }, 0, 52, size: 22, icon: "film");
+        Button film = Menu.Key(keys, T("Film"), () => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Film?.Invoke(two.File); }, 0, Kit.High, size: Kit.Text, icon: "film");
         (film.Name, film.SizeFlagsHorizontal, film.Disabled) = ("Film", SizeFlags.ExpandFill, wrong != ""); // no text
-        Button hold = Menu.Key(keys, one.Locked ? T("Unlock") : T("Lock"), SwitchLock, 0, 52, size: 22, icon: "lock");
-        Button delete = Menu.Key(keys, T("Delete"), AskToDelete, 0, 52, Menu.Kind.Danger, 22);
+        Button hold = Menu.Key(keys, one.Locked ? T("Unlock") : T("Lock"), SwitchLock, 0, Kit.High, size: Kit.Text, icon: "lock");
+        Button delete = Menu.Key(keys, T("Delete"), AskToDelete, 0, Kit.High, Menu.Kind.Danger, Kit.Text);
         hold.SizeFlagsHorizontal = delete.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     }
 
@@ -195,12 +175,12 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     {
         if (_question != null || Chosen is not { } one) return;
         (_question, VBoxContainer body) = Menu.Question(this, T("Delete this replay?"), 760, Keep);
-        if (one.Head is { } head) Menu.Words(body, Menu.Facts(SavesScreen.Sides(Facts(head)), Replays.TimeOf(head.Ticks), Records.Moment(head.Played)), 21, wrap: 690);
+        if (one.Head is { } head) Menu.Words(body, Menu.Facts(SavesScreen.Sides(Facts(head)), Replays.TimeOf(head.Ticks), Records.Moment(head.Played)), Kit.Text, wrap: 690);
         Menu.Line(body);
         HBoxContainer row = Menu.Row(body, 14);
-        Menu.Key(row, T("Delete"), () => { Keep(); Delete(one.File); }, 280, 58, Menu.Kind.Danger, 24);
+        Menu.Key(row, T("Delete"), () => { Keep(); Delete(one.File); }, 280, Kit.High, Menu.Kind.Danger, Kit.Text);
         Menu.Gap(row);
-        Menu.Key(row, T("Keep it"), Keep, 280, 58, Menu.Kind.Main, 24, "check");
+        Menu.Key(row, T("Keep it"), Keep, 280, Kit.High, Menu.Kind.Main, Kit.Title);
     }
 
     private void Keep()
@@ -251,8 +231,8 @@ public sealed partial class StoryDoor(Action open) : Button
     public override void _Draw()
     {
         if (!IsHovered()) return;
-        DrawRect(new Rect2(Vector2.Zero, Size), Menu.Gold, false, 3);
+        DrawRect(new Rect2(Vector2.Zero, Size), Kit.Chosen, false, 3);
         Look.Disc(this, Size / 2, 32, new Color(0, 0, 0, 0.6f));
-        Look.Icon(this, "play", Size / 2 + new Vector2(2, 0), 36, Menu.Gold);
+        Look.Icon(this, "play", Size / 2 + new Vector2(2, 0), 36, Kit.Rest);
     }
 }

@@ -21,8 +21,8 @@ Settings, Gameplay has the line "Your record". It also works in the middle of a 
 
 | Choice | What it does |
 | --- | --- |
-| On | Every finished match is saved, and the result says what is a new best and which medals are new. So it is at first |
-| On, no praise | It is saved, and medals are won, but the result says nothing about it |
+| With praise | Every finished match is saved, and the result says what is a new best and which medals are new. So it is at first |
+| No praise | It is saved, and medals are won, but the result says nothing about it |
 | Off | New matches are not saved, so no medals are won. Those that are there stay, and the page says that it is off |
 
 Deleting stays on the page, where you see what you delete. It also deletes what the rivals remember and the score against them: they are counted from the same file ([rivals.md](rivals.md)).
