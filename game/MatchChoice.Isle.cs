@@ -8,9 +8,6 @@ public static partial class MatchChoice
     /// <summary>The next match is the one against the walking island. It always has bases, and its own coast.</summary>
     public static bool Isle { get; private set; }
 
-    /// <summary>The name of its coast for the tables of the languages: SkerryBay.Title.</summary>
-    internal static string Shore => N("Skerry Bay");
-
     public static void SetIsle() { (_bases, Survival, Harbour, Isle) = (true, false, false, true); Save(); }
 
     private static MatchSetup Island(ulong seed)

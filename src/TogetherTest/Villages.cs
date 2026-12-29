@@ -14,6 +14,8 @@ internal static class Villages
 
     /// <summary>The level of the waves, when all play survival together.</summary>
     public static BotLevel? Waves { get; set; }
+    /// <summary>What they play against is the walking island, and not the waves.</summary>
+    public static bool Isle { get; set; }
     /// <summary>The persons do not wait for the next wave when this is on.</summary>
     public static bool Hurry { get; set; }
     /// <summary>The mission that two play, or null: --mission=nine4two --level=Hard [--turned].</summary>
@@ -23,6 +25,7 @@ internal static class Villages
     {
         if ((mission ?? Story) is { } played) return played.Table();
         var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
+        if (Isle) frame = frame with { Survival = false, Isle = true, Map = NewCoast.SkerryBay.Title, Sea = SeaSpeed.Normal };
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, Waves != null ? 0 : n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);
     }

@@ -45,7 +45,7 @@ public sealed record PlayedMatch
     public const string NewCoast = "New Coast";
     /// <summary>And so do all that somebody has drawn: with each stroke it is another one.</summary>
     public const string OwnCoast = "Own Coast";
-    public static string MapKey(string map) => TidebreakWars.NewCoast.Coast.IsTitle(map) ? NewCoast : TidebreakWars.NewCoast.OwnCoast.IsTitle(map) ? OwnCoast : map;
+    public static string MapKey(string map) => map == TidebreakWars.NewCoast.SkerryBay.Title ? "Skerry Bay" : TidebreakWars.NewCoast.Coast.IsTitle(map) ? NewCoast : TidebreakWars.NewCoast.OwnCoast.IsTitle(map) ? OwnCoast : map;
     /// <summary>The map as the record counts it.</summary>
     [JsonIgnore] public string CountedMap => MapKey(Map);
     /// <summary><see cref="Win"/> or <see cref="Loss"/>. Anything else counts as played, but neither as won nor as lost.</summary>
