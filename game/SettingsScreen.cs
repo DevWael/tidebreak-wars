@@ -281,7 +281,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer[] columns = Columns(_page);
         Head(T("The match"));
         Choice("GameSpeed", T("Speed at the start"), T($"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it."),
-            [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]), Array.IndexOf(Battle.Speeds, 1));
+            [.. Battle.Speeds.Select(s => $"×{s:0.##}")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]), Array.IndexOf(Battle.Speeds, 1));
         // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
         Choice("Sea", overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), "", // no text
             [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.OwnSea, n => MatchChoice.SetSea((SeaSpeed)n), (int)MatchChoice.UsualSea);
