@@ -73,10 +73,11 @@ public partial class VehicleModels : Node3D
     /// <param name="left">What is left of it, from 1 to 0. In the last quarter it gets smaller and darker, so that everybody sees that it will not last.</param>
     public void Road(Vector3 place, float left, float swell)
     {
-        float thin = Math.Clamp(left * 4, 0, 1), seed = place.X * 0.73f + place.Z * 1.31f, size = Map.CellSize / 1000f * (0.42f + 0.26f * thin);
+        float thin = Math.Clamp(left * 4, 0, 1), seed = place.X * 0.73f + place.Z * 1.31f, luck = 0.5f + 0.5f * Mathf.Sin(seed * 12.9f), size = Map.CellSize / 1000f * (0.42f + 0.26f * thin) * (0.85f + 0.5f * luck), off = Map.CellSize / 1000f * 0.24f;
+        place += new Vector3(Mathf.Sin(seed * 7.7f), 0, Mathf.Cos(seed * 9.1f)) * off; // floes, not a pattern of tiles
         Crowds.MakeRoom(_floes, _nextFloe);
-        _floes.SetInstanceTransform(_nextFloe, new Transform3D(new Basis(Vector3.Up, seed) * Basis.FromScale(new Vector3(size, 0.12f, size)), place + Vector3.Up * (0.10f + 0.03f * Mathf.Sin(swell + seed))));
-        float light = 0.80f + 0.14f * Mathf.Sin(seed * 5);
+        _floes.SetInstanceTransform(_nextFloe, new Transform3D(new Basis(Vector3.Up, seed) * Basis.FromScale(new Vector3(size, 0.12f, size)), place + Vector3.Up * (0.07f + 0.06f * luck + 0.03f * Mathf.Sin(swell + seed))));
+        float light = 0.70f + 0.13f * Mathf.Sin(seed * 5);
         _floes.SetInstanceColor(_nextFloe++, new Color(light * (0.45f + 0.25f * thin), light * (0.68f + 0.16f * thin), light * 0.95f));
     }
 
