@@ -71,7 +71,7 @@ public sealed partial class SetupScreen
 
         // ---- A row for each computer ----
         VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 6);
-        for (int n = 0; n < seats.Length && many && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n], _tight ? 47 : seats.Count(s => s.Level != null) > 5 ? 71 : 84);
+        for (int n = 0; n < seats.Length && many && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n], _tight ? seats.Count(s => s.Level != null) > 5 ? 58 : 64 : seats.Count(s => s.Level != null) > 5 ? 71 : 84);
         if (many && !_short) AddMore(rows);
 
         int[] door = MatchChoice.AtTheDoor();
@@ -83,7 +83,7 @@ public sealed partial class SetupScreen
         // Several have their faces in their rows. One is worth a large picture, which is his key.
         if (many && !_short) return;
         if (!_short) AddSingle(Array.FindIndex(seats, s => s.Level != null), seats);
-        else _players.AddChild(new Rivals([.. open.Select(s => (Nation.Find(s.Country), ShadeOf(Array.IndexOf(seats, s) + 1)))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        else if (open.Any(s => Nation.Find(s.Country) != null)) _players.AddChild(new Rivals([.. open.Where(s => Nation.Find(s.Country) != null).Select(s => (Nation.Find(s.Country)!, ShadeOf(Array.IndexOf(seats, s) + 1)))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 
     /// <summary>The key for one more computer.</summary>
@@ -99,13 +99,20 @@ public sealed partial class SetupScreen
     private void AddSingle(int at, Seat[] seats)
     {
         Seat seat = seats[at];
-        var key = new Button { Name = $"Country{at + 1}", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand }; // no text
-        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) key.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
+        Nation? nation = Nation.Find(seat.Country);
+        // Left to chance he is a die and a word, as in the rows of several.
+        Button key = nation == null ? new FaceKey(null, null) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 84) }
+            : new Button { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand }; // no text
+        key.Name = $"Country{at + 1}"; // no text
         key.Pressed += () => { Main.Click(); _row = key.Name; PickCountry(T("Who plays against you?"), true, seat.Country, id => { MatchChoice.SetSeat(at, MatchChoice.Seats[at] with { Country = id }); Close(); }); };
         _players.AddChild(key);
-        var picture = new Rivals([(Nation.Find(seat.Country), ShadeOf(at + 1))]) { Key = key };
-        key.AddChild(picture);
-        picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        if (nation != null)
+        {
+            foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) key.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
+            var picture = new Rivals([(nation, ShadeOf(at + 1))]) { Key = key };
+            key.AddChild(picture);
+            picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        }
         HBoxContainer row = Menu.Row(_players, 12);
         AddMore(row);
         Menu.Gap(row);
@@ -146,16 +153,8 @@ public sealed partial class SetupScreen
         void Start(int? to) => Change(() => MatchChoice.SetStart(player, to));
     }
 
-    /// <summary>A start place looks as on the map, so that nobody takes it for a team.</summary>
-    internal static void PaintPlace(CanvasItem on, Rect2 room, int? start)
-    {
-        if (start is not { } n) { Look.Icon(on, "flag", room.GetCenter(), 22, new Color(Open, 0.75f)); return; }
-        on.DrawCircle(room.GetCenter(), 14, Menu.Ink, true, -1, true);
-        Look.Plain(on, room.GetCenter() + new Vector2(0, 7), $"{n + 1}", 19, Menu.Dark, HorizontalAlignment.Center, Look.Strong);
-    }
-
-    /// <summary>The commanders of all computers beside each other. Who is left to chance is a die.</summary>
-    private sealed partial class Rivals((Nation? Nation, Color Colour)[] all) : Control
+    /// <summary>The commanders of all computers beside each other.</summary>
+    private sealed partial class Rivals((Nation Nation, Color Colour)[] all) : Control
     {
         /// <summary>The key that it lies on, or nothing.</summary>
         public Button? Key { get; init; }
@@ -170,27 +169,11 @@ public sealed partial class SetupScreen
             if (high < 70) return;
             Look.Turn(this);
             float x = (Size.X - wide * all.Length - gap * (all.Length - 1)) / 2;
-            foreach ((Nation? nation, Color colour) in all)
+            foreach ((Nation nation, Color colour) in all)
             {
                 var box = new Rect2(x, Size.Y - high, wide, high);
-                if (nation != null)
-                {
-                    CommanderFace.Draw(this, nation, box);
-                    if (all.Length == 1) Named(nation, box);
-                }
-                else if (all.Length == 1)
-                {
-                    DrawRect(box, new Color("0f2733"));
-                    Look.Icon(this, "chance", box.GetCenter() - new Vector2(0, 14), wide * 0.46f, new Color("7fa3b5"));
-                    Look.Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 34), T("Surprise").Caps(), 30, Menu.Ink, HorizontalAlignment.Center, Look.Title);
-                    DrawRect(box.Grow(-0.75f), new Color("8c7440"), false, 1.5f);
-                }
-                else
-                {
-                    DrawRect(box, new Color("0f2733"));
-                    Look.Icon(this, "chance", box.GetCenter(), Math.Min(wide, high) * 0.5f, new Color("7fa3b5"));
-                    DrawRect(box.Grow(-0.75f), new Color("8c7440"), false, 1.5f);
-                }
+                CommanderFace.Draw(this, nation, box);
+                if (all.Length == 1) Named(nation, box);
                 DrawRect(new Rect2(box.Position.X, box.End.Y - 6, wide, 6), colour);
                 if (Key != null)
                 {
