@@ -46,8 +46,7 @@ public sealed partial class Screens
         _battle.OpenPage(Tab.Vehicles);
         foreach (string id in (string[])["bulwark", "mule", "bulwark"]) _battle.Build(Type(id));
         await Pass(2);
-        own = _battle.Base!;
-        player.Money = 900;
+        player.Money = 1500;
         await Pass(1);
         own = _battle.Base!;
         bool Rests(int i) => own.Lack[i] == Lack.None && !own.Jobs.Any(j => j.Type == i);
