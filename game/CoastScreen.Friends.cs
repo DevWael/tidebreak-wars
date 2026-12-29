@@ -49,7 +49,7 @@ public sealed partial class CoastScreen
             plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             HBoxContainer inside = Menu.Row(plate, 12);
             Menu.Tag(inside, T("Address"), size: 18);
-            Menu.Words(inside, address, 22, Menu.Gold, Look.Strong).TextDirection = TextDirection.Ltr;
+            Menu.Words(inside, address, Kit.Text, Kit.Rest, Look.Strong).TextDirection = TextDirection.Ltr;
             _address = plate;
         }
         ShowAddress();

@@ -88,22 +88,23 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         Menu.Gap(top);
         if (hall) AddBays(top); else if (!view.OnRange) AddCoats(top, view.Chosen!);
         var steel = SlabFoot.On(_panels, Back);
-        HBoxContainer foot = steel.Keys;
-        Menu.Gap(foot);
-        if (view.OnRange) AddRange(foot); else if (view.Chosen is { } one) AddShow(foot, one); else foreach ((ArmouryKind kind, string name, string icon) in Kinds) Sign(foot, icon, T(name), () => view.GoTo(kind));
-        Menu.Gap(foot);
+        Menu.Gap(steel.Keys);
+        if (view.OnRange) AddRange(steel); else if (view.Chosen is { } one) AddShow(steel, one); else foreach ((ArmouryKind kind, string name, string icon) in Kinds) Foot(steel, icon, T(name), () => view.GoTo(kind));
+        Menu.Gap(steel.Keys);
         if (!view.OnRange)
             foreach ((float hour, string icon, string name) in new[] { (ArmouryView.Day, "sun", T("Day", "time of day")), (ArmouryView.Dusk, "dusk", T("Dusk")), (ArmouryView.Night, "moon", T("Night")) })
-                Sign(foot, icon, name, () => { view.SetHour(hour); Build(); }, view.Hour == hour);
+                Foot(steel, icon, name, () => { view.SetHour(hour); Build(); }, view.Hour == hour);
         if (view.Chosen != null && !view.OnRange) steel.Begin(T("TRY IT"), () => Try());
     }
 
-    private static Button Sign(Container into, string icon, string name, Action press, bool on = false, Color? tint = null)
+    /// <summary>A key of the foot. Where the words have no room its sign stands alone, and the word comes under the mouse.</summary>
+    private static void Foot(SlabFoot steel, string icon, string name, Action press, bool on = false, bool alone = false) => Says(SlabFoot.ShrinksToSign(steel.Small(alone ? "" : name, icon, press, on)), name);
+
+    private static Button Sign(Container into, string icon, string name, Action press, bool on = false)
     {
         Button key = Menu.Key(into, "", press, 60, 56, icon: icon, option: true);
         (key.ToggleMode, key.ButtonPressed) = (on, on);
         Says(key, name);
-        if (tint is { } colour) key.Modulate = colour;
         return key;
     }
 
@@ -114,7 +115,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
         key.SetMeta(Said, name);
         key.Draw += () =>
         {
-            if (!key.IsHovered()) return;
+            if (!key.IsHovered() || key.Text != "") return;
             float wide = Look.Wide(name, 20, Look.Strong) + 22, x = (key.Size.X - wide) / 2, left = key.GlobalPosition.X + x, right = left + wide - key.GetViewportRect().Size.X;
             x += Math.Max(0, 8 - left) - Math.Max(0, right + 8);
             var box = new Rect2(x, key.GlobalPosition.Y > 300 ? -38 : key.Size.Y + 6, wide, 31);
@@ -184,29 +185,29 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
             Flag(top, nation, () => { piece.Coat = nation.Id; Build(); }, 66, piece.Coat == nation.Id);
     }
 
-    private void AddShow(Container foot, ArmouryPiece piece)
+    private void AddShow(SlabFoot steel, ArmouryPiece piece)
     {
         int way = IsLayoutRtl() ? -1 : 1; // the hall is not mirrored: a key that points right goes right
-        Sign(foot, "left", way > 0 ? T("Back") : T("Next"), () => Choose(view.Next(-way)));
-        if (view.CanMove) Sign(foot, piece.Kind switch { ArmouryKind.Aircraft => "plane", ArmouryKind.Ships => "ship", ArmouryKind.Soldiers => "person", _ => "tank" }, piece.Kind == ArmouryKind.Aircraft ? T("Fly") : T("Drive"), view.Move);
-        if (view.CanOpen) Sign(foot, "door", T("Open"), view.Open);
-        if (view.CanShoot) Sign(foot, "attack", T("Shoot"), view.Shoot);
-        if (!piece.Type.IsBuilding && !piece.Type.IsGiant) Sign(foot, "star", T("Stars"), () => { piece.Rank = (piece.Rank + 1) % (World.Ranks + 1); Build(); }, piece.Rank > 0);
-        Sign(foot, "repair", T("Damage"), () => { view.Hurt(); Build(); }, piece.Hurt > 0);
-        Sign(foot, "right", way > 0 ? T("Next") : T("Back"), () => Choose(view.Next(way)));
+        Foot(steel, "left", way > 0 ? T("Back") : T("Next"), () => Choose(view.Next(-way)), alone: true);
+        if (view.CanMove) Foot(steel, piece.Kind switch { ArmouryKind.Aircraft => "plane", ArmouryKind.Ships => "ship", ArmouryKind.Soldiers => "person", _ => "tank" }, piece.Kind == ArmouryKind.Aircraft ? T("Fly") : T("Drive"), view.Move);
+        if (view.CanOpen) Foot(steel, "door", T("Open"), view.Open);
+        if (view.CanShoot) Foot(steel, "attack", T("Shoot"), view.Shoot);
+        if (!piece.Type.IsBuilding && !piece.Type.IsGiant) Foot(steel, "star", T("Stars"), () => { piece.Rank = (piece.Rank + 1) % (World.Ranks + 1); Build(); }, piece.Rank > 0);
+        Foot(steel, "repair", T("Damage"), () => { view.Hurt(); Build(); }, piece.Hurt > 0);
+        Foot(steel, "right", way > 0 ? T("Next") : T("Back"), () => Choose(view.Next(way)), alone: true);
     }
 
-    private void AddRange(Container foot)
+    private void AddRange(SlabFoot steel)
     {
-        for (int n = 1; n <= 3; n++) { int count = n; Button key = Menu.Key(foot, $"{n}", () => { view.SetCount(count); Build(); }, 52, 56, size: 24, option: true); (key.ToggleMode, key.ButtonPressed) = (view.Count == n, view.Count == n); }
-        foot.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
-        Sign(foot, "fall", T("Low water"), () => { view.SetBelow(false); view.ChooseSea(false); Build(); }, !view.High, Menu.Sea);
-        if (view.CanGoBelow) Sign(foot, "dive", T("Under water"), () => { view.SetBelow(!view.Below); Build(); }, view.Below, Menu.Sea);
-        Sign(foot, "rise", T("High water"), () => { view.ChooseSea(true); Build(); }, view.High, Menu.Sea);
-        foot.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
-        if (view.HasAbility) Sign(foot, "ability", T(view.TriedType!.Ability.Name), view.UseAbility, tint: Menu.Gold);
-        Sign(foot, "again", T("Try again"), () => { view.SetCount(view.Count); Build(); });
-        if (view.Foe != null) Sign(foot, "attack", T("Targets"), () => Try());
+        for (int n = 1; n <= 3; n++) { int count = n; steel.Small($"{n}", "", () => { view.SetCount(count); Build(); }, view.Count == n); }
+        steel.Keys.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0), MouseFilter = MouseFilterEnum.Ignore });
+        Foot(steel, "fall", T("Low water"), () => { view.SetBelow(false); view.ChooseSea(false); Build(); }, !view.High);
+        if (view.CanGoBelow) Foot(steel, "dive", T("Under water"), () => { view.SetBelow(!view.Below); Build(); }, view.Below);
+        Foot(steel, "rise", T("High water"), () => { view.ChooseSea(true); Build(); }, view.High);
+        steel.Keys.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0), MouseFilter = MouseFilterEnum.Ignore });
+        if (view.HasAbility) Foot(steel, "ability", T(view.TriedType!.Ability.Name), view.UseAbility);
+        Foot(steel, "again", T("Try again"), () => { view.SetCount(view.Count); Build(); });
+        if (view.Foe != null) Foot(steel, "attack", T("Targets"), () => Try());
     }
 
     // ---- Mouse, wheel and keys ----

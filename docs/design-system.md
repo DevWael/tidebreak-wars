@@ -1,6 +1,6 @@
 # The design system
 
-Every page is built from a few parts, and every part is made once: `game/Kit.cs` has the steps and the colours, `game/Menu.cs` and `game/Menu.Parts.cs` the parts. `--preview=parts` shows all of them in all states in one picture. No page has a size, a gap or a colour of its own.
+Every page is built from a few parts, and every part is made once: `game/Kit.cs` has the steps and the colours, `game/Menu.cs` and `game/Menu.Parts.cs` the parts. `--preview=parts` shows all of them in all states in one picture, and `PARTS=parts-battle tools/screens.sh FOLDER` those of the battle, cut out of a real match. No page has a size, a gap or a colour of its own.
 
 ## Steps
 
@@ -30,15 +30,16 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 | Part | Rule |
 | --- | --- |
-| Golden key | One on a page, at the lower right of the foot, also in a window. While it cannot be pressed it is dark and says why |
+| Pointed at | A white line around it: the edge of the key for the mouse, a line around it for the controller. Never blue, that is chosen |
+| Golden key | One on a page, at the lower right of the foot, also in a window. Its letters keep room at both sides. While it cannot be pressed it is dark and says why |
 | Key | Capitals: it does something |
 | Choice, tab | Normal letters: one of them is lit |
 | Switch | Everything that is on or off. Never two keys, never arrows |
 | Stepper | A value between two arrows. A press on the value goes on. The dots below it say how many there are |
 | Field with a list | Many values, or little room: only what is chosen stands there |
 | Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: a dot before the name |
-| Setting | A name and its control in one line, thin lines between them, no frames. Not as usual: a dot before the name |
-| Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys. Only where the page has a main key does the steel rise at the lower right |
+| Setting | A name and its control in one line, thin lines between them, no frames. A group has more room above its name than below it. Not as usual: a dot before the name |
+| Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys, all in one form (`SlabFoot.Small`): sign, then word, no frame, a thin line between them. What ends something has red words. Only where the page has a main key does the steel rise at the lower right |
 | Band of a player | Face, flag with name, below them disc and level. The whole band is one key and opens one panel with all that can be chosen (`SidesScreen.Panel.cs`). At rest it has no arrow and no cross; under the mouse and while its panel is open an edge goes around all of it |
 | Side | A name above its bands: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
