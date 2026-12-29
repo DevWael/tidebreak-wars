@@ -24,7 +24,10 @@ const vec3 LEFT = vec3(0.72, 0.84, 1.05); // the simple renderer shows them much
 const vec3 LEFT = vec3(0.26, 0.33, 0.47);
 #endif
 // The lamps on a hull in the colour of its side: all sides equally bright, the dark ones lifted and the pale ones held back.
-vec3 lamp_of(vec3 side) { return side * clamp(0.22 / max(dot(side, vec3(0.3, 0.6, 0.1)), 0.01), 0.4, 2.4); }
+vec3 lamp_of(vec3 side) {
+	float pale = dot(side, vec3(0.3, 0.6, 0.1));
+	return side * clamp(0.22 / max(pale, 0.01), 0.1, 2.4) * mix(1.0, 0.45, smoothstep(0.22, 0.55, pale)); // pale paint shines enough by itself
+}
 
 vec3 dusked(vec3 colour) { return colour * mix(vec3(1.0), LEFT, night.x) * mix(vec3(1.0), vec3(1.10, 0.84, 0.76), night.y); }
 
