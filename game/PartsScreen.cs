@@ -39,9 +39,7 @@ public sealed partial class PartsScreen : Control
         Menu.Line(keys);
         foreach ((string country, bool on) in new[] { ("france", true), ("", true), ("egypt", false) }) // no text
         {
-            HBoxContainer row = Menu.Row(keys, 8);
-            row.AddChild(new ChoiceScreen.FaceKey(Nation.Find(country), null) { CustomMinimumSize = new Vector2(200, 71), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = !on });
-            row.AddChild(new Disc(country == "" ? null : country == "france" ? 1 : 0, country == "france" ? 2 : null) { CustomMinimumSize = new Vector2(71, 71) }); // no text
+            keys.AddChild(new SidesScreen.Band { Nation = Nation.Find(country), Called = Nation.Find(country) is { } nation ? Shown(nation.Name) : T("Surprise"), Says = [(T("Medium"), Kit.Rest)], HasDisc = true, Colour = country == "" ? null : country == "france" ? 1 : 0, Start = country == "france" ? 2 : null, CustomMinimumSize = new Vector2(0, 84), Disabled = !on }.Alone()); // no text
         }
 
         // ---- Rules: as usual, changed, locked, off ----
@@ -77,10 +75,5 @@ public sealed partial class PartsScreen : Control
         foot.Small(T("Back"), "back", () => { });
         foot.Small(T("SETTINGS"), "gear", () => { });
         foot.Begin(T("Start"), () => { });
-    }
-
-    private sealed partial class Disc(int? colour, int? start) : Control
-    {
-        public override void _Draw() => ChoiceScreen.PaintDisc(this, new Rect2(Vector2.Zero, Size), colour, start);
     }
 }

@@ -1,0 +1,239 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// One who plays, opened: a press on his band shows all that can be chosen for him in one panel beside it. Each choice is one press, and the panel stays until somebody presses elsewhere.
+public abstract partial class SidesScreen
+{
+    private protected string _about = ""; // the band whose panel is open
+
+    private protected readonly record struct Choice(string Id, string Name, bool Now, Action Take);
+
+    /// <summary>What can be chosen for one of them. What is not there cannot be chosen.</summary>
+    private protected sealed record About
+    {
+        /// <summary>The country, whether chance may pick it, and what a press does.</summary>
+        public (string Now, bool Chance, Action<string> Take)? Country { get; init; }
+        /// <summary>What makes each country special stands below them.</summary>
+        public bool Facts { get; init; }
+        public Choice[] Levels { get; init; } = [];
+        public (int? Now, bool Random, Func<int, (string Who, bool On)> Has, Action<int?> Take)? Colour { get; init; }
+        public (int? Now, Func<int, (string Who, bool On, int? Colour)> Has, Action<int?> Take)? Place { get; init; }
+        public Choice[] Sides { get; init; } = [];
+        public (string Name, Action Do)? Away { get; init; }
+    }
+
+    /// <summary>For the band of this name, or nothing when there is nothing to choose.</summary>
+    private protected abstract About? AboutOf(string band);
+
+    private protected void Press(string band)
+    {
+        _about = _about == band ? "" : band;
+        ShowPanel();
+        Reach((Control?)_panel ?? this);
+        if (_byKeys && _panel == null) FocusOn(band);
+    }
+
+    /// <returns>Whether one was open.</returns>
+    private protected bool Shut()
+    {
+        if (_about == "") return false;
+        Press(_about);
+        return true;
+    }
+
+    private protected override bool LeaveField() => _head is { } head && IsInstanceValid(head) && head.LeaveField() || Shut();
+
+    /// <summary>The panel as it has to be now: open, anew, or gone.</summary>
+    private void ShowPanel()
+    {
+        string focused = _panel != null ? Focused : "";
+        if (_panel != null) { RemoveChild(_panel); _panel.QueueFree(); _panel = null; }
+        Band? band = _about == "" ? null : FindChildren(_about, "Button", true, false).OfType<Band>().FirstOrDefault(); // no text
+        About? about = band == null || band.Disabled ? null : AboutOf(_about);
+        if (about == null) _about = "";
+        foreach (Band one in FindChildren("*", "Button", true, false).OfType<Band>()) one.Open = one == band && about != null; // no text
+        if (band == null || about == null) return;
+
+        // A press beside it closes it, and counts for the band or the place that it meets.
+        AddChild(_panel = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Stop });
+        _panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _panel.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true } press) Callable.From(() => Elsewhere(press.GlobalPosition)).CallDeferred(); };
+        // The frame lets a little through, and below it are words.
+        var ground = new PanelContainer();
+        ground.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Menu.Dark }); // no text
+        _panel.AddChild(ground);
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", Menu.Frame(20, 16)); // no text
+        ground.AddChild(frame);
+        VBoxContainer body = Menu.Column(frame, _tight ? 8 : 12);
+        float wide = _tight ? 560 : 640;
+        body.CustomMinimumSize = new Vector2(wide, 0);
+        if (about.Country is { } country) AddCountries(body, country, about.Facts, wide);
+        if (about.Levels.Length > 0) AddChoices(body, T("Level"), about.Levels, about.Levels.Length > 4 ? 3 : 4, wide);
+        if (about.Colour is { } colour)
+        {
+            // Every colour and every place has a disc of one size. Under the mouse stands its name, and who has it.
+            Action<int?, string> say = Discs(body, colour.Now, colour.Random ? "PickRandom" : "", n => $"Pick{n}", Sides.Colours, c => T($"Colour: {(c is { } n ? Sides.ColourNames[n] : T("Random"))}"), // no text
+                colour.Has, (n, on, room) => PaintDisc(on, room, n, null, most: 20), colour.Take);
+            say(colour.Now, "");
+        }
+        if (about.Place is { } place)
+        {
+            string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random")}"; // no text
+            Action<int?, string> say = Discs(body, place.Now, "SpotRandom", n => $"Spot{n + 1}", MapFile.PlacesOf(MapNow), Called, p => (place.Has(p).Who, place.Has(p).On), // no text
+                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20), place.Take);
+            say(place.Now, "");
+        }
+        if (about.Sides.Length > 0) AddChoices(body, T("Team"), about.Sides, about.Sides.Length > 4 ? 4 : about.Sides.Length == 3 ? 3 : 2, wide);
+        if (about.Away is { } away)
+        {
+            Button key = Menu.Key(body, away.Name, () => { away.Do(); }, 0, Kit.Low, Menu.Kind.Danger, Kit.Small, "lost");
+            (key.Name, key.SizeFlagsHorizontal) = ("Away", SizeFlags.ShrinkEnd); // no text
+        }
+
+        // Beside the band, over the coast.
+        Vector2 size = ground.GetCombinedMinimumSize();
+        ground.Size = size; // first: from right to left it would grow to the other side
+        Rect2 of = new(band.GlobalPosition - GlobalPosition, band.Size);
+        bool left = of.GetCenter().X < Size.X / 2;
+        float inner = Room + Slant * (1 - Math.Clamp(of.GetCenter().Y / FootTop, 0, 1)) + 10;
+        ground.Position = new Vector2(left ? inner : Size.X - inner - size.X, Math.Clamp(of.GetCenter().Y - size.Y / 2, 12, Math.Max(12, FootTop - size.Y - 8)));
+        Reach(_panel);
+        if (_byKeys) FocusOn(focused != "" ? focused : _panel.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.FocusMode == FocusModeEnum.All)?.Name ?? ""); // no text
+    }
+
+    private void Elsewhere(Vector2 at)
+    {
+        string was = _about;
+        Shut();
+        Button? met = FindChildren("*", "Button", true, false).OfType<Button>().LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b is Band ? b._HasPoint(at - b.GlobalPosition) : b.GetParent() is MapMarks && b.GetGlobalRect().HasPoint(at))); // no text
+        if (met != null && met.Name != was) met.EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private static Label Says(VBoxContainer body, string words)
+    {
+        Label line = Menu.Words(body, words, Kit.Text, Kit.Rest, Look.Strong);
+        line.ClipText = true;
+        return line;
+    }
+
+    // ---- Its parts ----
+
+    /// <summary>Ten flags, a row for each union, and chance at their end. The name of the one that is meant stands above them.</summary>
+    private void AddCountries(VBoxContainer body, (string Now, bool Chance, Action<string> Take) country, bool tells, float wide)
+    {
+        _other.Clear();
+        VBoxContainer? facts = null;
+        Label name = Menu.Heading(body, "", Kit.Title);
+        HBoxContainer all = Menu.Row(body, 8);
+        var flags = new GridContainer { Columns = 5 };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) flags.AddThemeConstantOverride(gap, 8); // no text
+        all.AddChild(flags);
+        float each = (wide - (country.Chance ? 5 : 4) * 8) / (country.Chance ? 6 : 5), high = _tight ? 60 : 68;
+        foreach (Union union in Enum.GetValues<Union>()) foreach (Nation nation in Nation.All.Where(n => n.Union == union)) Key(flags, nation.Id, new Vector2(each, high));
+        if (country.Chance) Key(all, MatchChoice.Any, new Vector2(each, 2 * high + 8));
+        if (tells)
+        {
+            facts = Menu.Column(body, 4);
+            facts.CustomMinimumSize = new Vector2(0, _tight ? 96 : 104); // so that nothing jumps from country to country
+        }
+        Show(country.Now);
+
+        void Key(Container into, string id, Vector2 size)
+        {
+            var key = _other[id] = new SetupScreen.FlagKey(Nation.Find(id), true) { Name = $"Flag-{id}", CustomMinimumSize = size }; // no text
+            key.Pressed += () => { Main.Click(); country.Take(id); };
+            key.Mark(id == country.Now);
+            key.MouseEntered += () => Show(id);
+            key.FocusEntered += () => Show(id);
+            key.MouseExited += () => Show(country.Now);
+            into.AddChild(key);
+        }
+
+        void Show(string id)
+        {
+            Nation? nation = Nation.Find(id);
+            name.Text = Shown(nation?.Name ?? T("Surprise")).Caps();
+            if (facts == null || nation == null) return;
+            foreach (Node old in facts.GetChildren()) { facts.RemoveChild(old); old.QueueFree(); }
+            if (Frame is { Mode: MatchMode.Bases, Weapons: not MassWeapons.None } && nation.Armed) Fact("nuclear", T("Weapon"), nation.Weapon); // no text
+            Fact("wave", T("Strong at"), nation.Strong); // no text
+            Fact("warning", T("Weak at"), nation.Weak); // no text
+        }
+
+        void Fact(string icon, string what, string text)
+        {
+            HBoxContainer line = Menu.Row(facts!, 8);
+            Menu.Sign(line, icon, 22, Kit.Chosen).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            Label tag = Menu.Words(line, what, Kit.Small, Kit.Quiet, Look.Strong);
+            (tag.CustomMinimumSize, tag.SizeFlagsVertical) = (new Vector2(92, 0), SizeFlags.ShrinkBegin);
+            text = Shown(text);
+            Menu.Words(line, text[..1].Caps() + text[1..], Kit.Small, font: Look.Strong, wrap: 300).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        }
+    }
+
+    private static void AddChoices(VBoxContainer body, string title, Choice[] all, int across, float wide)
+    {
+        Says(body, title).AddThemeColorOverride("font_color", Kit.Quiet); // no text
+        var grid = new GridContainer { Columns = Math.Min(across, all.Length) };
+        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) grid.AddThemeConstantOverride(gap, 8); // no text
+        body.AddChild(grid);
+        float each = (wide - 8 * (grid.Columns - 1)) / grid.Columns;
+        int size = all.Min(c => Menu.Letters(c.Name, Kit.Text, each - 32, Look.Strong));
+        var group = new ButtonGroup();
+        foreach (Choice one in all)
+        {
+            Button key = Menu.Key(grid, one.Name, one.Take, each, Kit.Low, size: size, option: true);
+            (key.Name, key.ButtonGroup) = (one.Id, group);
+            key.SetPressedNoSignal(one.Now);
+        }
+    }
+
+    /// <summary>A line of discs of which one is chosen.</summary>
+    /// <returns>What says above them which one is meant, and who has it.</returns>
+    private static Action<int?, string> Discs(VBoxContainer body, int? now, string random, Func<int, string> id, int count, Func<int?, string> called, Func<int, (string Who, bool On)> has, Action<int?, CanvasItem, Rect2> paint, Action<int?> take)
+    {
+        Label title = Says(body, "");
+        HBoxContainer row = Menu.Row(body, 4);
+        if (random != "") Add(null, random, "", true);
+        for (int n = 0; n < count; n++) { (string who, bool on) = has(n); Add(n, id(n), who, on); }
+        return Say;
+
+        void Say(int? n, string who) => title.Text = who == "" ? called(n) : Menu.Facts(called(n), who);
+
+        void Add(int? n, string name, string who, bool on)
+        {
+            var key = new DiscKey((disc, room) => paint(n, disc, room), n == now) { Name = name, CustomMinimumSize = new Vector2(0, 52), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = !on };
+            key.Pressed += () => { Main.Click(); take(n); };
+            key.MouseEntered += () => Say(n, who);
+            key.FocusEntered += () => Say(n, who);
+            key.MouseExited += () => Say(now, "");
+            row.AddChild(key);
+        }
+    }
+
+    private sealed partial class DiscKey : SetupScreen.Tile
+    {
+        private readonly Action<CanvasItem, Rect2> _paint;
+        public DiscKey(Action<CanvasItem, Rect2> paint, bool chosen) => (_paint, Chosen) = (paint, chosen);
+
+        protected override void Paint()
+        {
+            _paint(this, new Rect2(Vector2.Zero, Size));
+            if (Disabled) DrawRect(new Rect2(Vector2.One, Size - 2 * Vector2.One), new Color("0b1a23", 0.72f)); // somebody else has it
+        }
+    }
+
+    /// <summary>The sides that are there, and one more if the map has room for it.</summary>
+    private protected static Choice[] SidesOf(int team, int own, int[] used, int teams, Action<int> take)
+    {
+        int[] there = [own, .. used.Distinct().Where(t => t != own).Order()];
+        int[] more = there.Length < teams && !(there.Length > 1 && team != own && used.Count(t => t == team) == 1) ? [Enumerable.Range(0, teams).First(t => !there.Contains(t))] : [];
+        string Called(int t) => t == own ? T("Your team") : there.Length + more.Length == 2 || there.Length == 2 && there.Contains(t) ? T("Enemies") : T($"Team {t + 1}");
+        return [.. there.Concat(more).Select(t => new Choice($"Team{t + 1}", Called(t), t == team, () => { if (t != team) take(t); }))]; // no text
+    }
+
+    private protected static Choice[] LevelsOf(BotLevel? now, Action<BotLevel> take) => [.. Enum.GetValues<BotLevel>().Select(l => new Choice($"Level{l}", T(MatchChoice.NameOf(l)), l == now, () => take(l)))]; // no text
+}
