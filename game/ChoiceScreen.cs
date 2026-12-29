@@ -73,8 +73,18 @@ public abstract partial class ChoiceScreen : Control
         return key;
     }
 
-    /// <summary>Opens a list below a field. A click beside it and Esc close it.</summary>
+    /// <summary>One line of a list that opens below a field.</summary>
+    private protected readonly record struct Line(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2> Paint, Action Choose);
+
     private protected void OpenList(Control under, string title, int across, params ReadOnlySpan<(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2> Paint, Action Choose)> options)
+    {
+        var lines = new List<Line>();
+        foreach (var o in options) lines.Add(new Line(o.Id, o.Name, o.Who, o.On, o.Chosen, o.Paint, o.Choose));
+        OpenParts(under, (title, across, [.. lines]));
+    }
+
+    /// <summary>Opens a list below a field, in one or more parts with a name above each. A click beside it and Esc close it.</summary>
+    private protected void OpenParts(Control under, params (string Title, int Across, Line[] Lines)[] parts)
     {
         CloseList();
         _under = under;
@@ -90,19 +100,22 @@ public abstract partial class ChoiceScreen : Control
         frame.AddThemeStyleboxOverride("panel", Menu.Frame(18, 14));
         panel.AddChild(frame);
         VBoxContainer body = Menu.Column(frame, 8);
-        Menu.Tag(body, title);
-        var grid = new GridContainer { Columns = across };
-        grid.AddThemeConstantOverride("h_separation", 6);
-        grid.AddThemeConstantOverride("v_separation", 6);
-        body.AddChild(grid);
         Button? now = null;
-        foreach (var option in options)
+        foreach ((string title, int across, Line[] lines) in parts)
         {
-            Action choose = option.Choose;
-            var key = new ListKey(option.Name, option.Who, option.Paint, option.Chosen) { Name = option.Id, CustomMinimumSize = new Vector2(164, 50), Disabled = !option.On };
-            key.Pressed += () => { Main.Click(); choose(); };
-            grid.AddChild(key);
-            if (option.Chosen) now = key;
+            if (lines.Length == 0) continue;
+            Menu.Tag(body, title);
+            var grid = new GridContainer { Columns = across };
+            grid.AddThemeConstantOverride("h_separation", 6);
+            grid.AddThemeConstantOverride("v_separation", 6);
+            body.AddChild(grid);
+            foreach (Line line in lines)
+            {
+                var key = new ListKey(line.Name, line.Who, line.Paint, line.Chosen) { Name = line.Id, CustomMinimumSize = new Vector2(164, 50), Disabled = !line.On };
+                key.Pressed += () => { Main.Click(); line.Choose(); };
+                grid.AddChild(key);
+                if (line.Chosen) now ??= key;
+            }
         }
         Vector2 size = panel.GetCombinedMinimumSize(), room = Size;
         Rect2 field = new(under.GlobalPosition - GlobalPosition, under.Size);
