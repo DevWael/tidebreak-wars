@@ -15,7 +15,7 @@ public sealed partial class Hud : Control
     public Rect2 MapRoom => _minimap.Room;
     public Rect2 MapFrame => _minimap.Frame;
     /// <summary>Where the panels at the upper left end.</summary>
-    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Math.Max(Part<ScorePanel>().Bottom, Math.Max(Part<WavePanel>().Bottom, Part<GoalPanel>().Bottom)));
+    public float LeftBottom => Math.Max(Part<Guide>().Bottom, Math.Max(Part<ScorePanel>().Bottom, Math.Max(Math.Max(Part<WavePanel>().Bottom, Part<IslePanel>().Bottom), Part<GoalPanel>().Bottom)));
 
     /// <summary>What the mouse rests on, and for how long.</summary>
     public (Rect2 Panel, Rect2 Box, Tip Tip)? TipShown { get; private set; }
@@ -41,7 +41,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);

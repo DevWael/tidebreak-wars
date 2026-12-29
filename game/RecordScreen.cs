@@ -461,7 +461,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         0 => [.. Nation.All.Select(n => n.Id)],
         1 => Enum.GetNames<BotLevel>(),
         2 => [PlayedMatch.NewCoast, PlayedMatch.OwnCoast, .. MatchChoice.Maps.Select(m => m.Title)],
-        _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival],
+        _ => [nameof(MatchMode.Bases), PlayedMatch.Harbour, nameof(MatchMode.Vents), PlayedMatch.Survival, PlayedMatch.Isle],
     };
 
     /// <summary>The name of a country, level, map or kind of match. What this version does not know is named as it is saved.</summary>
@@ -478,6 +478,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         (3, "Mission") => T("Mission"), // no text
         (3, PlayedMatch.Harbour) => T("King of the harbour"),
         (3, PlayedMatch.Survival) => T("Survival"),
+        (3, PlayedMatch.Isle) => T("The walking island"),
         _ => key,
     };
 

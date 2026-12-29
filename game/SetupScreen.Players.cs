@@ -16,7 +16,7 @@ public sealed partial class SetupScreen
         _row = "";
         foreach (Node old in _players.GetChildren()) { _players.RemoveChild(old); old.QueueFree(); }
         Sides.Choose(MatchChoice.Setup(1)); // the signs are those of the match
-        if (MatchChoice.Survival) FillWaves(); else FillComputers();
+        if (MatchChoice.Survival) FillWaves(); else if (MatchChoice.Isle) FillIsle(); else FillComputers();
         Reach(this);
         // Who sent a computer away, or filled the last place, goes on at the key for one more, or at the last row.
         if (focused != "" && FindChild(focused, true, false) == null) focused = FindChild("Add", true, false)?.Name ?? $"Country{Array.FindLastIndex(MatchChoice.Seats, s => s.Level != null) + 1}"; // no text

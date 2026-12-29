@@ -343,6 +343,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.9f), 1.8f, true);
             }
         if (now.Harbour is { } harbour) PaintHarbour(harbour, box.Position, scale);
+        if (now.Isle is { } isle) PaintIsle(isle, box.Position, scale);
         PaintAllies(now, box, scale);
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         if (now.Sight is { } sight) GoalPanel.Mark(this, box.Position + new Vector2(sight.X, sight.Z) * scale, 12, Clock * 2);

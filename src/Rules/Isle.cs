@@ -27,8 +27,8 @@ public readonly record struct IsleLevel(int Speed, int Tough, int Money, int Gun
     {
         BotLevel.Easy => new(58, 28, 700, 30 * Tide.TicksPerSecond, 45),
         BotLevel.Medium => new(68, 75, 2600, 18 * Tide.TicksPerSecond, 85),
-        BotLevel.Hard => new(72, 150, 4600, 15 * Tide.TicksPerSecond, 100),
-        _ => new(76, 250, 9000, 12 * Tide.TicksPerSecond, 120),
+        BotLevel.Hard => new(72, 195, 5200, 15 * Tide.TicksPerSecond, 100),
+        _ => new(76, 310, 9500, 12 * Tide.TicksPerSecond, 120),
     };
 }
 

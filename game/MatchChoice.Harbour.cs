@@ -8,8 +8,8 @@ public static partial class MatchChoice
     /// <summary>The next match is about the harbour.</summary>
     public static bool Harbour { get; private set; }
 
-    public static void SetHarbour() { (_bases, Survival, Harbour) = (true, false, true); Save(); }
+    public static void SetHarbour() { (_bases, Survival, Harbour, Isle) = (true, false, true, false); Save(); }
 
     /// <summary>What kind of match a set-up is, for the screens.</summary>
-    public static string KindOf(MatchSetup setup) => setup.War != 0 ? T("Conquest") : setup.Day != 0 ? T("Daily challenge") : setup.Survival ? T("Survival") : setup.Harbour ? T("King of the harbour") : setup.Mode == MatchMode.Bases ? T("With bases") : T("Vents only");
+    public static string KindOf(MatchSetup setup) => setup.War != 0 ? T("Conquest") : setup.Day != 0 ? T("Daily challenge") : setup.Survival ? T("Survival") : setup.Isle ? T("The walking island") : setup.Harbour ? T("King of the harbour") : setup.Mode == MatchMode.Bases ? T("With bases") : T("Vents only");
 }

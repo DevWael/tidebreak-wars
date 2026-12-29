@@ -143,6 +143,20 @@ public sealed partial class Match
         if (tick % LookEvery == 0) LeadCrews(isle);
     }
 
+    /// <summary>Ticks until it kneels or stands up again, or -1: it comes and stops no more.</summary>
+    public int IsleNext()
+    {
+        if (World.Isle is not { FellAt: 0, Act: < 3 } isle || isle.State == IsleState.Tramples || isle.Ashore && isle.State == IsleState.Walks) return -1;
+        int tick = World.Tick, up = (int)(Map.Clock.TicksUntil(TidePhase.Rising, tick) is var left && Phase == TidePhase.Rising ? 0 : left) + RisesAfter;
+        return isle.State switch
+        {
+            IsleState.Sleeps => Map.Clock.TicksUntil(TidePhase.Rising, tick),
+            IsleState.Sits => Phase == TidePhase.Rising ? Math.Max(0, Map.Clock.TicksToNextPhase(tick) - (Tide.FloodAt - Tide.RisingAt - RisesAfter) * Map.Clock.Slower) : Phase == TidePhase.Flood ? 0 : up,
+            IsleState.Shakes or IsleState.Rises => 0,
+            _ => Math.Max(0, Map.Clock.TicksUntil(TidePhase.Ebb, tick) - 6 * Tide.TicksPerSecond),
+        };
+    }
+
     private TidePhase Phase => Map.Clock.Phase(World.Tick);
 
     private void Enter(Isle isle, IsleState state)
@@ -486,7 +500,7 @@ public sealed partial class Match
     private void StartWave(Isle isle, IsleState state)
     {
         if (state == IsleState.Walks && isle.Act < 3 && _isleWave > 0 && World.Tick - _isleNext < 30 * Tide.TicksPerSecond) return;
-        long worth = isle.Level.Money * (10L + 4 * _isleWave) / 10 * (9 * isle.Defenders - 1) / 8;
+        long worth = isle.Level.Money * (4L + 6 * _isleWave) / 10 * (9 * isle.Defenders - 1) / 8;
         if (Setup.UnlimitedMoney) worth *= 2;
         _isleWave++;
         _isleNext = World.Tick;

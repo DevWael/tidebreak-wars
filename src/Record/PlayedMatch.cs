@@ -22,11 +22,11 @@ public sealed record PlayedMatch
 {
     public const string Win = "won", Loss = "lost";
     /// <summary>The kind of a match against waves.</summary>
-    public const string Survival = "Survival";
+    public const string Survival = "Survival", Isle = "Isle";
     /// <summary>The kind of a match about the harbour.</summary>
     public const string Harbour = "Harbour";
     /// <summary>The kind of a match, as the record, saves and replays name it.</summary>
-    public static string KindOf(MatchSetup setup) => setup.Survival ? Survival : setup.Harbour ? Harbour : setup.Mode.ToString();
+    public static string KindOf(MatchSetup setup) => setup.Survival ? Survival : setup.Isle ? Isle : setup.Harbour ? Harbour : setup.Mode.ToString();
 
     /// <summary>In universal time.</summary>
     public DateTime Ended { get; init; }

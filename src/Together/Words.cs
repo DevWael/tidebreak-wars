@@ -119,6 +119,14 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
             all[n] = new PlayerSetup((byte)Array.IndexOf(teams, chair.Team), chair.Kind == ChairKind.Computer ? chair.Level : null, Country: country, Start: chair.Start < 0 ? null : chair.Start, Colour: colour);
         }
         if (Waves == null) return Frame with { Seed = seed, Players = all };
+        if (Frame.Isle)
+        {
+            // Its shore has places for so many beside each other, and the island has a rock of its own.
+            int[] seats = MatchSetup.IsleSeats(all.Length);
+            string its = countries.Count > 0 ? countries[dice.Next(countries.Count)] : Country.All[dice.Next(Country.All.Count)].Id;
+            int dark = Enumerable.Range(1, Colours - 1).Append(0).First(c => all.All(p => p.Colour != c));
+            return Frame with { Seed = seed, Players = [.. all.Select((p, n) => p with { Side = 0, Start = seats[n] }), new PlayerSetup(1, Waves.Level, Country: its, Start: seats[^1], Colour: dark)] };
+        }
         // The waves are the last player. They are red when nobody else is.
         string theirs = Waves.Country;
         if (theirs == Any) theirs = countries.Count > 0 ? countries[dice.Next(countries.Count)] : Country.All[dice.Next(Country.All.Count)].Id;
@@ -206,7 +214,7 @@ public static partial class Post
         to.Text(setup.Mission ?? "");
         if (setup.Mission != null) return to.Byte((byte)(setup.Players.FirstOrDefault(p => p.Side != 0)?.Computer ?? BotLevel.Medium));
         to.Long(setup.Seed).Text(NewCoast.OwnCoast.Card(setup.Map)).Byte((byte)setup.Mode).Num(setup.PointsToWin).Num(setup.StartMoney).Yes(setup.MapKnown).Byte((byte)setup.Weapons).Yes(setup.UnlimitedMoney).Byte((byte)setup.Sea).Yes(setup.Landmarks)
-            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Shared).Num(setup.Players.Length);
+            .Byte((byte)setup.Weather).Yes(setup.Boons).Yes(setup.Harbour).Byte((byte)setup.Hour).Yes(setup.Giants).Yes(setup.Wild).Yes(setup.Survival).Yes(setup.Isle).Yes(setup.Shared).Num(setup.Players.Length);
         foreach (PlayerSetup player in setup.Players) to.Byte(player.Side).Num(player.Computer is { } level ? (int)level : -1).Text(player.Country ?? "").Num(player.Start ?? -1).Num(player.Colour ?? -1);
         return to.PutWar(setup);
     }
@@ -243,8 +251,8 @@ public static partial class Post
         var weather = from.One<WeatherChoice>();
         bool boons = from.Yes(), harbour = from.Yes();
         var hour = from.One<DayChoice>();
-        bool giants = from.Yes(), wild = from.Yes(), survival = from.Yes(), shared = from.Yes();
-        if (survival && (harbour || mode != MatchMode.Bases) || shared && !survival) throw new BadParcelException("Such a match does not exist");
+        bool giants = from.Yes(), wild = from.Yes(), survival = from.Yes(), isle = from.Yes(), shared = from.Yes();
+        if (survival && (harbour || mode != MatchMode.Bases) || shared && !survival || isle && (survival || harbour || mode != MatchMode.Bases || title != NewCoast.SkerryBay.Title)) throw new BadParcelException("Such a match does not exist");
         int room = starts == 2 ? 4 : starts;
         var all = new PlayerSetup[from.Num(players ? 2 : 0, players ? room : 0)];
         for (int n = 0; n < all.Length; n++)
@@ -258,9 +266,9 @@ public static partial class Post
         }
         // Sides are numbered in the order in which they come, without a gap.
         if (players) for (int n = 0, most = -1; n < all.Length; n++) { if (all[n].Side > most + 1) throw new BadParcelException("A side is missing"); most = Math.Max(most, all[n].Side); if (n == all.Length - 1 && most < 1) throw new BadParcelException("Nobody is against them"); }
-        if (players && survival && (all[^1] is not { Side: 1, Computer: not null } || all.SkipLast(1).Any(p => p.Side != 0))) throw new BadParcelException("The waves are the last player");
+        if (players && (survival || isle) && (all[^1] is not { Side: 1, Computer: not null } || all.SkipLast(1).Any(p => p.Side != 0))) throw new BadParcelException("The waves are the last player");
         int war = ReadWar(ref from, all);
-        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Survival: survival, Shared: shared, War: war);
+        return new MatchSetup(seed, all, points, money, known, title, mode, Weapons: weapons, UnlimitedMoney: unlimited, Sea: sea, Landmarks: landmarks, Weather: weather, Boons: boons, Harbour: harbour, Hour: hour, Giants: giants, Wild: wild, Isle: isle, Survival: survival, Shared: shared, War: war);
     }
 
     private static MissionPlan StoryOf(string id) => MissionPlan.Two.FirstOrDefault(m => m.Id == id) ?? throw new BadParcelException("There is no such mission for two");
@@ -294,7 +302,7 @@ public static partial class Post
             var story = new StorySide(mission, from.One<BotLevel>(), from.Yes());
             return new Table(story.Frame, chairs, null, story);
         }
-        Table table = from.Yes() == frame.Survival ? new Table(frame, chairs, frame.Survival ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
+        Table table = from.Yes() == frame.AgainstOne ? new Table(frame, chairs, frame.AgainstOne ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
         return !from.Yes() ? table : table with { War = war ?? throw new BadParcelException("The war of this table did not come") };
     }
 

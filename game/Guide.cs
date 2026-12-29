@@ -34,7 +34,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
     public string Said => _hint == null ? "" : $"{_hint.Title}: {_hint.Text}";
 
     /// <summary>It begins below the panel of the teams, or that of the waves.</summary>
-    private float Above => Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : Math.Max(Hud.Part<WavePanel>().Bottom, Hud.Part<GoalPanel>().Bottom) is > 0 and var waves ? waves + 6 : 12;
+    private float Above => Sides.Many ? Hud.Part<ScorePanel>().Bottom + 6 : Math.Max(Math.Max(Hud.Part<WavePanel>().Bottom, Hud.Part<IslePanel>().Bottom), Hud.Part<GoalPanel>().Bottom) is > 0 and var waves ? waves + 6 : 12;
 
     protected override void Paint(Snapshot now)
     {

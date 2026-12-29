@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 public static partial class MatchChoice
 {
     /// <summary>The next match is on a coast that somebody has drawn.</summary>
-    public static bool OnOwn => OwnCoast.IsTitle(Map);
+    public static bool OnOwn => !Isle && OwnCoast.IsTitle(Map);
     private static string _own = "";
 
     /// <summary>The title of the own coast that was chosen last, else that of the newest one, or nothing when there is none.</summary>

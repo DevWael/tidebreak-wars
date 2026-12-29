@@ -15,7 +15,7 @@ public static partial class MatchChoice
     public static int Colour { get; private set; }
 
     /// <summary>On a map with two start places each side has its own, so there is nothing to choose.</summary>
-    public static bool CanPlace => Plan.Starts.Length > 2;
+    public static bool CanPlace => !Isle && Plan.Starts.Length > 2;
 
     // Players are counted as in a match: 0 is the person, and then the computers with their places in Seats.
     public static int? StartOf(int player) => player == 0 ? Start : Seats[player - 1].Start;
@@ -24,7 +24,7 @@ public static partial class MatchChoice
     public static int HolderOfStart(int start) => Holder(s => s.Start == start, Start == start);
     /// <summary>Who has chosen this colour, or -1.</summary>
     public static int HolderOfColour(int colour) => Holder(s => s.Colour == colour, Colour == colour);
-    private static int Holder(Predicate<Seat> has, bool own) => own ? 0 : Survival || Array.FindIndex(Seats, s => s.Level != null && has(s)) is var n && n < 0 ? -1 : n + 1;
+    private static int Holder(Predicate<Seat> has, bool own) => own ? 0 : Survival || Isle || Array.FindIndex(Seats, s => s.Level != null && has(s)) is var n && n < 0 ? -1 : n + 1;
 
     /// <summary>How the set-up calls a player: by the country, as in its row, and one that is left to chance by the number. Two of the same country have a number too.</summary>
     public static string NameOf(int player)
@@ -92,7 +92,7 @@ public static partial class MatchChoice
     /// <summary>The computers whose chosen place is near that of the player and who play against him.</summary>
     public static int[] AtTheDoor()
     {
-        if (Survival || Start is not { } own) return [];
+        if (Survival || Isle || Start is not { } own) return [];
         Seat[] seats = Seats;
         return [.. Enumerable.Range(1, seats.Length).Where(p => seats[p - 1] is { Level: not null, Start: { } start, Team: not 0 } && AreNear(Plan, own, start))];
     }
@@ -100,12 +100,12 @@ public static partial class MatchChoice
     /// <summary>The chosen places and colours. A colour that is left to chance is one that nobody has.</summary>
     private static MatchSetup Wished(MatchSetup match)
     {
-        Seat[] seats = Survival ? [] : [.. Seats.Where(s => s.Level != null)];
+        Seat[] seats = Survival || Isle ? [] : [.. Seats.Where(s => s.Level != null)];
         PlayerSetup[] players = [.. match.Players];
         players[0] = players[0] with { Start = Start ?? players[0].Start, Colour = Colour };
         for (int n = 0; n < seats.Length; n++) players[n + 1] = players[n + 1] with { Start = seats[n].Start, Colour = seats[n].Colour };
         // The waves are red, and blue when the player is red. A friend gets something else.
-        if (Survival) players[^1] = players[^1] with { Colour = Colour == 1 ? 0 : 1 };
+        if (Survival || Isle) players[^1] = players[^1] with { Colour = Colour == 1 ? 0 : 1 };
         ulong dice = match.Seed * 0x9E3779B97F4A7C15UL + 3208;
         var free = new Queue<int>(Enumerable.Range(0, Sides.Colours).Where(c => players.All(p => p.Colour != c)).OrderBy(c => Mixed(dice + (ulong)c)));
         for (int p = 0; p < players.Length; p++) if (players[p].Colour == null) players[p] = players[p] with { Colour = free.Dequeue() };
