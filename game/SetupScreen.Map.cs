@@ -23,7 +23,7 @@ public sealed partial class SetupScreen
     {
         private readonly List<Button> _keys = [];
         private bool _near; // the mouse is on the map: then it shows more than the places
-        private const float Reach = 20;
+        public const float Reach = 24;
 
         public override void _Ready()
         {
@@ -65,13 +65,8 @@ public sealed partial class SetupScreen
             Arrange();
         }
 
-        /// <summary>Where a place of the map file lies on the picture, which keeps its proportions in the middle of its room.</summary>
-        private Vector2 On(int[] place)
-        {
-            Vector2 cells = picture.GetSize();
-            float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y), point = Map.CellSize * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1); // mm for each point of the picture
-            return (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / point * scale;
-        }
+        /// <summary>Where a place of the map file lies on it.</summary>
+        public Vector2 On(int[] place) => ShareOf(picture, place) * Size;
 
         public void Arrange()
         {

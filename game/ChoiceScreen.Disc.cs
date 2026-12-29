@@ -8,10 +8,10 @@ public abstract partial class ChoiceScreen
 {
     /// <summary>A disc as on the map: the colour, and in it the number of the place. A die in it: the place is left to chance, or both when the disc has no colour.</summary>
     /// <param name="die">Whether a place can be chosen, so that none means chance.</param>
-    internal static void PaintDisc(CanvasItem on, Rect2 room, int? colour, int? start, bool mine = false, bool die = false)
+    internal static void PaintDisc(CanvasItem on, Rect2 room, int? colour, int? start, bool mine = false, bool die = false, float most = 21)
     {
         Vector2 middle = room.GetCenter();
-        float reach = Math.Clamp(room.Size.Y * 0.40f, 14, 21);
+        float reach = Math.Clamp(room.Size.Y * 0.40f, 14, most);
         Color shade = colour is { } c ? Sides.Shade(c) : Open, ink = shade.Luminance > 0.42f ? Menu.Dark : Colors.White;
         on.DrawCircle(middle, reach, mine ? Colors.White : Menu.Dark, true, -1, true);
         on.DrawCircle(middle, reach - 2.5f, shade, true, -1, true);
@@ -25,9 +25,9 @@ public abstract partial class ChoiceScreen
     /// <param name="random">Whether the colour may be left to chance.</param>
     /// <param name="colours">Who has a colour, and whether it can be taken.</param>
     /// <param name="starts">The same for a start place, and the colour of who has it.</param>
-    private protected Button DiscField(HBoxContainer row, string name, float wide, bool on, string whose, int? colour, int? start, int places, bool random,
-        Func<int, (string Who, bool On)> colours, Func<int, (string Who, bool On, int? Colour)> starts, Action<int?> setColour, Action<int?> setStart, bool mine = false) =>
-        Field(row, name, wide, on, (on, room) => PaintDisc(on, room, colour, start, mine, places > 0), under =>
+    private protected Button DiscField(Control row, string name, float wide, bool on, string whose, int? colour, int? start, int places, bool random,
+        Func<int, (string Who, bool On)> colours, Func<int, (string Who, bool On, int? Colour)> starts, Action<int?> setColour, Action<int?> setStart, bool mine = false, float most = 21) =>
+        Field(row, name, wide, on, (on, room) => PaintDisc(on, room, colour, start, mine, places > 0, most), under =>
         {
             Line[] shades = [.. random ? [new Line("PickRandom", T("Random"), "", true, colour == null, (on, room) => PaintDisc(on, room, null, null), () => Take(setColour, null))] : Array.Empty<Line>(), // no text
                 .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Has: colours(c))).Select(o => new Line($"Pick{o.c}", Sides.ColourNames[o.c], o.Has.Who, o.Has.On, colour == o.c, (on, room) => PaintDisc(on, room, o.c, null), () => Take(setColour, o.c)))]; // no text
