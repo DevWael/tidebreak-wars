@@ -66,6 +66,9 @@ public static class Newcomer
         int First(int player, Mover kind) => Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] == kind && world.TypeOf(i).Damage > 0, -1);
     }
 
+    /// <summary>The set-up page shows him only what most matches need, until he opens the rest.</summary>
+    internal static bool HasShortSetup => !MatchChoice.Whole && (Pretends ?? Records.IsOwn);
+
     /// <summary>Whether a match is such a first one. It can be read from the match itself, so a saved one still knows it.</summary>
     public static bool IsEased(MatchSetup match) => match is { War: 0, Mission: "" or null } && match.Players[0].Aids != null;
 }
