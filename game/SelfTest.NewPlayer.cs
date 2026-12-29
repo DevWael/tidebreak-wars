@@ -34,7 +34,7 @@ public partial class SelfTest
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
         Check("nothing calls while nobody shoots", call.Hit == null);
-        void Hit() => battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command);
+        void Hit() => battle.Alerts.Own(battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command), battle.Base!.Command, base_);
         Hit();
         await Frames(6);
         Check("the base is attacked elsewhere: what is hit stands in the clock", call.Hit is { } box && new Rect2(Vector2.Zero, main.Hud.Size).Encloses(box), $"{call.Hit}");
@@ -51,7 +51,12 @@ public partial class SelfTest
         Check("and so does the key of the last event", battle.OnScreen(base_));
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
-        battle.Alerts.Add(AlertKind.BuildingLost, base_, type: world.Types.Find("fusion-plant"));
+        int lost = world.Types.Find("fusion-plant");
+        await Until(() => battle.Alerts.BaseHit == null, 200);
+        battle.Alerts.Add(AlertKind.BaseAttacked, far, type: lost);
+        await Frames(10);
+        Check("the building of an ally does not call as if it were the own", call.Hit == null && battle.Alerts.BaseHit == null);
+        battle.Alerts.Own(battle.Alerts.Add(AlertKind.BuildingLost, base_, type: lost), lost, base_);
         await Frames(10);
         Check("what is lost stands there too", call.Hit != null);
         Shoot("newplayer-lost");
