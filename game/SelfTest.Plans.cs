@@ -271,9 +271,9 @@ public partial class SelfTest
         Check("when she changes sides her drawing goes", await SoonIs(() => EarlyPlan.Theirs.Count == 0, 10) && EarlyPlan.Mine.Count == 1, $"{EarlyPlan.Theirs.Count}, {EarlyPlan.Mine.Count}");
         Listen();
         heard.Clear();
-        friend.Session.Wish(hers with { Team = 0 });
+        friend.Session.Wish(friend.Session.Mine with { Team = 0 });
         Check("when she comes back she gets mine again", await SoonIs(() => { Listen(); return heard.Any(n => n is { Act: HandAct.Lay, AtTable: true }); }, 10));
-        if (friend.Session.Table!.Chairs[1] is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });
+        if (friend.Session.Mine is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });
         await SoonIs(() => !SeenKey("Go")!.Disabled);
         await Frames(6);
         await HitKey("Go");
