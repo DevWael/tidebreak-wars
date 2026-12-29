@@ -11,6 +11,7 @@ namespace TidebreakWars.Saves;
 /// </summary>
 internal static class LeftOut
 {
+    private const string Neighbours = "who stands beside whom: filled anew in each tick, before anybody asks";
     private const string SearchOnly = "large, and full of old searches. SearchPart saves what belongs to the search that is under way";
 
     /// <summary>Static fields of the rules that can change, and why no match depends on them.</summary>
@@ -30,6 +31,11 @@ internal static class LeftOut
     public static readonly Dictionary<(Type Owner, string Field), string> Fields = new()
     {
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
+        [(typeof(TeamView), "_foundBy")] = "who is asked first. The answer is the same", [(typeof(TeamView), "_overheadOf")] = "the same",
+        [(typeof(Sightlines), "_highest")] = "found again when it is first asked for", [(typeof(Sightlines), "_highestIsKnown")] = "false after loading, so it is",
+        [(typeof(TeamView), "_hiders")] = "found again when somebody asks", [(typeof(TeamView), "_hidersAreKnown")] = "false after loading, so they are found again", [(typeof(TeamView), "_hidersHaveGifts")] = "goes with it",
+        [(typeof(World), "_flyers")] = Neighbours, [(typeof(Match), "_byVent")] = "follows from the map", [(typeof(Match), "_ventParts")] = "the same",
+        [(typeof(World), "_bucketOf")] = Neighbours, [(typeof(World), "_crowd")] = Neighbours, [(typeof(World), "_crowdFrom")] = Neighbours, [(typeof(World), "_crowdTo")] = Neighbours,
         [(typeof(Map), "_known")] = "what follows from the untouched land, for all matches on it: worked out again when it is not there", [(typeof(Map), "_knownAtEverySpeed")] = "the same",
         [(typeof(PathFinder), "_measured")] = "only says which rows of _field have to be wiped. Without it all of them are",
         [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_joined")] = "follows from the blocks, and is found again when somebody asks",
