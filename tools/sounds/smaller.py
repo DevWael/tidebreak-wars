@@ -30,7 +30,7 @@ SURF = 0.4      # the sea is never softer than this in a match: Sounds.Follow
 
 # The limits. All but the length are in dB. "noise" is what the packing adds, "mask" the loudest noise that the sound itself hides (nmr below).
 NOISE, MIDDLE, OFT, MOMENT, LOUD = -10, -8.5, 10, 3, 0.1
-WITH_SEA = -8   # a shot may have this much without the sea when it keeps the limits with it
+WITH_SEA, OFT_WITH_SEA = -8, 25   # a shot may have this much without the sea when it keeps the limits with it
 LIMITS = f"noise {NOISE} dB under the mask, {MIDDLE} dB from 2 to 8 kHz, at most {OFT} % of the moments with a band over it, no moment of 12 ms more than {MOMENT} dB over it, loudness within {LOUD} LU"
 
 
@@ -132,7 +132,7 @@ def right(before, after, often):
     """The measure, and what is outside of the limits. A shot is judged with the quietest second of the sea too."""
     m = measure(before, after)
     bad = faults(m)
-    if bad and often and not {"length", "clips", "loudness"} & set(bad) and m["noise"] <= WITH_SEA: bad = faults(measure(before, after, sea()))
+    if bad and often and not {"length", "clips", "loudness"} & set(bad) and m["noise"] <= WITH_SEA and m["oft"] <= OFT_WITH_SEA: bad = faults(measure(before, after, sea()))
     return m, bad
 
 
