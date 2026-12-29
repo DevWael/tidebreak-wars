@@ -202,6 +202,7 @@ public sealed partial class World
         Map = map ?? new Map();
         (BucketsX, BucketsY) = (Map.Width * Map.CellSize / BucketSize + 1, Map.Height * Map.CellSize / BucketSize + 1);
         _bucketHead = new int[BucketsX * BucketsY];
+        (_bucketOf, _crowdFrom, _crowdTo) = (new int[capacity], new int[_bucketHead.Length], new int[_bucketHead.Length]);
         Types = types ?? Catalogue.Standard;
         Settings = settings;
         _seed = seed;
