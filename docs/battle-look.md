@@ -90,14 +90,16 @@ Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and G
 
 | | Before | Now |
 | --- | --- | --- |
-| Aircraft over each other, on the way with an attack-move | 52% | 3% |
+| Aircraft over each other, on the way with an attack-move | 52% | 2% |
 | Aircraft over each other, at the goal | 91% | 0% |
-| Vehicles over each other, on the way: move, attack-move | 11.5%, 10.1% | 7.6%, 8.6% |
-| Vehicles over each other, at the goal: move, attack-move | 28%, 23% | 5%, 3% |
+| Vehicles over each other, on the way: move, attack-move | 11.5%, 10.1% | 7.9%, 8.5% |
+| Vehicles over each other, at the goal: move, attack-move | 28%, 23% | 5%, 4% |
 | Move: half are there after, nine of ten after | 101 s, 149 s | 100 s, 149 s |
-| Attack-move: the same | 129 s, 167 s | 126 s, 166 s |
+| Attack-move: the same | 129 s, 167 s | 126 s, 165 s |
 
-**Nobody wins more for it.** 48 whole matches of two equal computers, one side with it and one without, places changed: 23 to 22, 3 open (Salt Coast 12 to 10, Storm Coast 11 to 12). Both start places are as equal as before: of 96 mirrored matches 5 differ, without it 7.
+**Nobody wins more for it.** 72 whole matches of two equal computers, one side with it and one without, places changed: 32 to 39, 1 open (Salt Coast 10 to 13, Storm Coast 10 to 14, Wadden Sea 12 to 12), which is luck: an earlier version won 23 to 22. Both start places are as equal as before: of 96 mirrored matches 5 differ, without it 7.
+
+**Where it is left out.** Ships, soldiers, giants, jets and whoever escorts. On bridges and ice, and wherever the sea comes earlier than where one stands. And in missions, sharp battles too: those are laid out by hand, and with it the pilots of the tests won two of them 20 of 40 times, 28 before. There the lost still make room sooner, and nothing else changes.
 
 TICKS
 

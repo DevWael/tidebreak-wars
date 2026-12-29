@@ -21,10 +21,8 @@ public enum Wit
     StepsOut = 256,
     /// <summary>It takes a place only when that is clearly better, and does not count on friends to draw the fire.</summary>
     Careful = 64,
-    /// <summary>Aircraft do not hang over each other.</summary>
+    /// <summary>Aircraft do not hang over each other, and vehicles of one side leave some space between their hulls.</summary>
     Room = 512,
-    /// <summary>Vehicles of one side leave some space between their hulls.</summary>
-    Parks = 1024,
     All = ~0,
 }
 
