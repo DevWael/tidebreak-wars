@@ -92,8 +92,8 @@ public sealed partial class TogetherScreen
         right.AddChild(place);
         TextureRect map = place.Map;
         map.AddChild(_drawing = new CoastSign { Visible = false });
-        map.AddChild(new ChalkBoard(() => _shown!.Frame.Map, () => _mapPicture.GetSize() * (MatchChoice.PlanOf(_shown!.Frame.Map).Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => _marks is { Visible: true } && _shown!.Story == null && HasPartner(_shown, _session!.Chair),
-            () => _session!.Chair, chair => chair < _shown!.Chairs.Length ? ShadeOf(_shown.Chairs[chair]) : Open, _session) { Name = "Chalk" }); // no text
+        map.AddChild(new ChalkBoard(() => _shown?.Frame.Map ?? "", () => _mapPicture.GetSize() * (MatchChoice.PlanOf(_shown!.Frame.Map).Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => _marks is { Visible: true } && _session is { } at && _shown is { Story: null } table && HasPartner(table, at.Chair),
+            () => _session?.Chair ?? 0, chair => _shown is { } sits && chair < sits.Chairs.Length ? ShadeOf(sits.Chairs[chair]) : Open, _session) { Name = "Chalk" }); // no text
         map.AddChild(_marks = new PlaceMarks(_mapPicture, start => Wish(Mine with { Start = Mine.Start == start ? -1 : start })));
         HBoxContainer below = Menu.Row(right, 12);
         _tableFacts = Menu.Column(below, 4, true);

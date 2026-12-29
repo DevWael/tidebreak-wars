@@ -138,6 +138,7 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
     public override void _Process(double delta)
     {
         _clock += delta;
+        if (map() == "") return; // nobody sits at this table yet, or no more
         bool may = can();
         if (EarlyPlan.For(map()) || may != _could) { (_could, _pen) = (may, false); _strokes.Clear(); QueueRedraw(); }
         MouseDefaultCursorShape = may ? CursorShape.Cross : CursorShape.Arrow;
