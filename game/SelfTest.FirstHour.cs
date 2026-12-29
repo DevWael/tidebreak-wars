@@ -76,6 +76,9 @@ public partial class SelfTest
         await Click(Page().KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("one key opens the countries", MatchChoice.Country == "germany" && Has("OwnCountry"));
+        await Click(Find<SetupScreen.OwnPicture>(main).Single().PlaceOf("iran"), MouseButton.Left);
+        Check("a small flag on the picture takes that country at once", MatchChoice.Country == "iran" && !Has("PickCountry"));
+        await Click(Find<SetupScreen.OwnPicture>(main).Single().PlaceOf("germany"), MouseButton.Left);
         MatchChoice.SetCountry(usual.Players[0].Country!);
         await Click(Find<Button>(main).Single(b => b.Name == "AllHard").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(6);

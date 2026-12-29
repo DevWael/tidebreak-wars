@@ -89,7 +89,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         // The picture is the key: the countries are behind it.
         var country = new Button { Name = "OwnCountry", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand }; // no text
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) country.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
-        country.Pressed += () => { Main.Click(); PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); }); };
+        country.Pressed += () => { Main.Click(); PickOwn(); };
         panel.AddChild(country);
         country.AddChild(_picture = new OwnPicture { Key = country });
         _picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -134,6 +134,13 @@ public sealed partial class SetupScreen : ChoiceScreen
         Refresh();
         FillPlayers();
         FocusOn(_opener);
+    }
+
+    /// <summary>A press on one of the small flags takes that country at once. Everywhere else the picture opens the page with all ten.</summary>
+    private void PickOwn()
+    {
+        if (_picture.UnderMouse is { } nation) { MatchChoice.SetCountry(nation.Id); Refresh(); FillPlayers(); }
+        else PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); });
     }
 
     // ---- The rules of the match ----
@@ -503,6 +510,50 @@ public sealed partial class SetupScreen : ChoiceScreen
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // the commander breathes
 
+        // ---- The ten small flags at the lower edge ----
+
+        private const float Row = 46;
+
+        private Rect2 FlagAt(int n)
+        {
+            float step = (Size.X - 16) / Nation.All.Length, wide = Math.Min(step - 6, 48);
+            return new Rect2(8 + step * n + (step - wide) / 2, Size.Y - Row / 2 - wide / 3, wide, wide / 1.5f);
+        }
+
+        /// <summary>The small flag that the mouse is on.</summary>
+        public Nation? UnderMouse
+        {
+            get
+            {
+                if (Key?.IsHovered() != true) return null;
+                Vector2 at = GetLocalMousePosition();
+                if (Language.Rtl) at.X = Size.X - at.X;
+                int n = Array.FindIndex([.. Enumerable.Range(0, Nation.All.Length)], n => FlagAt(n).Grow(4).HasPoint(at));
+                return n < 0 ? null : Nation.All[n];
+            }
+        }
+
+        /// <summary>For the self-test: where the flag of a country is on the screen.</summary>
+        public Vector2 PlaceOf(string country)
+        {
+            Vector2 at = FlagAt(Array.FindIndex(Nation.All, n => n.Id == country)).GetCenter();
+            return GetGlobalRect().Position + (Language.Rtl ? new Vector2(Size.X - at.X, at.Y) : at);
+        }
+
+        private void DrawFlags()
+        {
+            DrawRect(new Rect2(0, Size.Y - Row, Size.X, Row), new Color(Menu.Dark, 0.92f));
+            Nation? near = UnderMouse;
+            for (int n = 0; n < Nation.All.Length; n++)
+            {
+                Nation one = Nation.All[n];
+                Rect2 at = FlagAt(n);
+                bool own = one == _nation;
+                Look.Unmirrored(this, one.Flag, at, own || one == near ? Colors.White : new Color(0.72f, 0.76f, 0.8f));
+                if (own || one == near) DrawRect(at.Grow(2.5f), own ? Menu.Gold : Colors.White, false, 2.5f);
+            }
+        }
+
         public void Show(Nation nation, bool gifts)
         {
             _nation = nation;
@@ -520,14 +571,16 @@ public sealed partial class SetupScreen : ChoiceScreen
                 Vector2 size = _unit.GetSize(), part = Size / Math.Max(Size.X / size.X, Size.Y / size.Y);
                 Look.Unmirrored(this, _unit, box, Colors.White, new Rect2((size - part) * new Vector2(0.5f, 0.6f), part));
             }
+            float foot = Key == null ? Size.Y : Size.Y - Row;
             Color deep = new(Menu.Dark, 0.92f), clear = new(Menu.Dark, 0);
-            DrawPolygon([new(0, Size.Y - 120), new(Size.X, Size.Y - 120), Size, new(0, Size.Y)], [clear, clear, deep, deep]);
-            float high = Math.Min(150, Size.Y * 0.62f), wide = high * 0.86f;
-            CommanderFace.Draw(this, nation, new Rect2(Size.X - wide - 10, Size.Y - high - 10, wide, high));
+            DrawPolygon([new(0, foot - 120), new(Size.X, foot - 120), new(Size.X, foot), new(0, foot)], [clear, clear, deep, deep]);
+            float high = Math.Min(150, foot * 0.62f), wide = high * 0.86f;
+            CommanderFace.Draw(this, nation, new Rect2(Size.X - wide - 10, foot - high - 10, wide, high));
             float room = Size.X - wide - 34;
-            DrawFlag(this, nation.Flag, new Rect2(14, Size.Y - 58, 70, 44));
-            Look.Plain(this, new Vector2(96, Size.Y - 39), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), 34, room - 86, Look.Title), Menu.Ink, font: Look.Title);
-            Look.Plain(this, new Vector2(96, Size.Y - 13), nation.Specialty, Menu.Letters(nation.Specialty, 19, room - 86, Look.Strong), Menu.Gold, font: Look.Strong);
+            DrawFlag(this, nation.Flag, new Rect2(14, foot - 58, 70, 44));
+            Look.Plain(this, new Vector2(96, foot - 39), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), 34, room - 86, Look.Title), Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(96, foot - 13), nation.Specialty, Menu.Letters(nation.Specialty, 19, room - 86, Look.Strong), Menu.Gold, font: Look.Strong);
+            if (Key != null) DrawFlags();
             if (_name != "") Look.Text(this, new Vector2(14, 30), _name, 19, Menu.Ink, font: Look.Strong);
             bool hot = Key?.IsHovered() == true || Key?.HasFocus() == true;
             DrawRect(box, hot ? Menu.Gold : new Color(Look.Brass, 0.8f), false, hot ? 4 : 2);

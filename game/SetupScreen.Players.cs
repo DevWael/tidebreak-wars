@@ -71,7 +71,7 @@ public sealed partial class SetupScreen
 
         // ---- A row for each computer ----
         VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 6);
-        for (int n = 0; n < seats.Length && many && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n]);
+        for (int n = 0; n < seats.Length && many && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n], _tight ? 47 : seats.Count(s => s.Level != null) > 5 ? 71 : 84);
         if (many && !_short) AddMore(rows);
 
         int[] door = MatchChoice.AtTheDoor();
@@ -112,12 +112,12 @@ public sealed partial class SetupScreen
         Wishes(row, at + 1, _tight ? 84 : 96);
     }
 
-    private void AddComputer(VBoxContainer rows, int at, Seat seat)
+    private void AddComputer(VBoxContainer rows, int at, Seat seat, float high)
     {
         const int gap = 6;
-        float field = _tight ? 66 : 74, high = _tight ? 47 : 56;
+        float field = _tight ? 66 : 80;
         HBoxContainer row = Menu.Row(rows, gap);
-        var key = new FaceKey(Nation.Find(seat.Country), MatchChoice.NameOf(at + 1)) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, high), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+        var key = new FaceKey(Nation.Find(seat.Country), seat.Country == null || Nation.Find(seat.Country) == null ? null : MatchChoice.NameOf(at + 1)) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, high), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
         key.Pressed += () =>
         {
             Main.Click();
