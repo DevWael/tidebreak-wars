@@ -2780,10 +2780,6 @@
   "Everything else needs its power.": "Diğer her şey onun elektriğiyle çalışır.",
   "Ally": "Müttefik",
   "NEW BEST": "YENİ REKOR",
-  "A tide in {0} minutes": {
-   "one": "{0} dakikada bir gelgit",
-   "other": "{0} dakikada bir gelgit"
-  },
   "PAUSED": "DURAKLATILDI",
   "Tank. Crosses at low water.": "Tank. Sular çekilince geçer.",
   "Smooth": "Akıcı",
