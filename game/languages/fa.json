@@ -2967,7 +2967,9 @@
   "Draw a plan": "کشیدن طرح",
   "Draw a plan (hold)": "کشیدن طرح (نگه دارید)",
   "Line: go. Ring: hold. Cross: not here": "خط: بروید. حلقه: بمانید. ضربدر: اینجا نه",
-  "Draw your plan on the map. In the match, hold:": "طرحتان را روی نقشه بکشید. در بازی این کلید را نگه دارید:"
+  "Draw your plan on the map. In the match, hold:": "طرحتان را روی نقشه بکشید. در بازی این کلید را نگه دارید:",
+  "HDR": "HDR",
+  "Not on this screen": "این نمایشگر ندارد"
  },
  "help": {
   "How to play": "راهنمای بازی",

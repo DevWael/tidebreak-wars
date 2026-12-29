@@ -3061,7 +3061,9 @@
   "Draw a plan": "Намалювати план",
   "Draw a plan (hold)": "Намалювати план (тримати)",
   "Line: go. Ring: hold. Cross: not here": "Лінія: іти. Коло: тримати. Хрест: не сюди",
-  "Draw your plan on the map. In the match, hold:": "Намалюйте план на мапі. У матчі тримайте:"
+  "Draw your plan on the map. In the match, hold:": "Намалюйте план на мапі. У матчі тримайте:",
+  "HDR": "HDR",
+  "Not on this screen": "Не на цьому екрані"
  },
  "help": {
   "How to play": "Як грати",
