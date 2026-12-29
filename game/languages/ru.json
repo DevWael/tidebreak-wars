@@ -2455,7 +2455,7 @@
    "many": "{0}: до победы всего {1} очков",
    "other": "{0}: до победы всего {1} очка"
   },
-  "Game speed {0}x": "Скорость игры: {0}x",
+  "Game speed ×{0}": "Скорость игры: ×{0}",
   "You are watching. Esc: menu": "Вы наблюдаете. Esc: меню",
   "PLANNING   {0}: start": "ПЛАН   {0}: начать",
   "Blue: floods later.   Yellow: dries later": "Синее: затопит.   Жёлтое: высохнет",
@@ -3061,7 +3061,9 @@
   "Draw a plan": "Нарисовать план",
   "Draw a plan (hold)": "Нарисовать план (удерживать)",
   "Line: go. Ring: hold. Cross: not here": "Линия: идти. Круг: держать. Крест: не сюда",
-  "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:"
+  "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:",
+  "HDR": "HDR",
+  "Not on this screen": "Не на этом мониторе"
  },
  "help": {
   "How to play": "Как играть",
