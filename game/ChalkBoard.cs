@@ -103,7 +103,15 @@ internal sealed partial class ChalkBoard(Func<string> map, Func<Vector2> metres,
     private void Lift()
     {
         (_pen, _lifted) = (false, _clock);
-        if (Read() is { } said && (_strokes.Count == 2 || said.Kind != PlanKind.Go)) Finish();
+        if (_strokes.Count == 2 && Read() is not { Kind: PlanKind.Avoid })
+        {
+            // No cross: two drawings, however quickly one came after the other.
+            List<Vector2> second = _strokes[1];
+            _strokes.RemoveAt(1);
+            Finish();
+            _strokes.Add(second);
+        }
+        if (Read() is { Kind: not PlanKind.Go }) Finish();
     }
 
     private (PlanKind Kind, (int X, int Y)[] Points)? Read() => Chalk.Read([.. _strokes.Select(s => (IReadOnlyList<(int, int)>)[.. s.Select(p => ((int)(p.X * 1000), (int)(p.Y * 1000)))])]);
