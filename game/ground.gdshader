@@ -167,11 +167,11 @@ void fragment() {
 
 	vec2 on_map = clamp(place.xz, vec2(0.0), map_size - 0.01);
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
-	float track = trail_at(on_map).r * inside, yard = smoothstep(0.78, 1.02, track + 0.24 * specks); // Pressed in Trails.cs
+	float track = trail_at(on_map).r * inside, yard = smoothstep(0.78, 1.02, track + 0.42 * specks); // Pressed in Trails.cs
 	track = min(track * 1.31, 1.0) * (1.0 - 0.75 * yard);
 	track *= mix(clamp(0.55 + 2.2 * specks + 0.35 * track, 0.25, 1.0), 1.0, close); // pressed into the ground here more, there less
-	colour *= 1.0 - mix(0.38, 0.50, close) * track * (1.0 - 0.25 * smoothstep(0.45, 0.8, close) * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
-	colour = mix(colour, (0.62 * dot(colour, vec3(0.3, 0.6, 0.1)) + 0.075) * vec3(1.12, 1.0, 0.82), 0.60 * yard);
+	colour *= 1.0 - mix(0.38, 0.50, close) * track * (1.0 - 0.12 * smoothstep(0.45, 0.8, close) * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
+	colour = mix(colour, (0.62 * dot(colour, vec3(0.3, 0.6, 0.1)) + 0.058) * vec3(1.12, 1.0, 0.82), 0.60 * yard);
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
 	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0;

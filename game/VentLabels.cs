@@ -39,7 +39,7 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
                 var small = new Rect2(at.X - 14, at.Y - 26, 28, 26);
                 if (Hud.IsUnderPanel(small)) continue;
                 _boxes.Add(small);
-                DrawLine(new Vector2(at.X, small.End.Y), ground, new Color(Dark, 0.45f), 1.5f, true);
+                DrawLine(new Vector2(at.X, small.End.Y), ground, new Color(colour, 0.26f), 1.5f, true);
                 Part(this, small, new Color(Dark, 0.62f), new Color(colour, 0.6f), 1.2f);
                 Icon(this, "vent", small.GetCenter(), 19, owner < 0 ? new Color(Ink, 0.55f) : colour);
                 continue;
