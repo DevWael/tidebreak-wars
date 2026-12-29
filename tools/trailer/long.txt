@@ -1,0 +1,26 @@
+# The trailer of 77 seconds. One bar of the music is 2.7098 s.
+black 1.5
+shot open 7 from=0.4 gain=off fade=1.2,0
+shot stranded 3.6 gain=off
+card 2.3 The sea leaves
+music music_fight2 at=+0 from=27.098 long=20.95 fade=0.005,0.03 gain=-1
+shot march 5.42 gain=-9
+shot boots 2.71 gain=-8
+shot storm 2.71 gain=-6
+shot face 1.355 from=0.4 gain=-6
+shot side 1.355 from=1.6 gain=-6
+shot birds 2.71 gain=-7
+shot duel 4.70 from=0.6 gain=-4
+shot rise 5.2 gain=-14
+card 2.0 It comes back
+music music_fight2 at=+0 from=97.553 long=29.6 fade=0.005,0.4
+shot fleet 2.71 gain=-6
+shot broadside 2.71 gain=-6
+shot mountain 2.71 from=0.3 gain=-5
+shot sunset 2.71 from=1.2 gain=-6
+shot whirl 2.71 gain=-6
+shot ghost 2.71 from=1 gain=-6
+shot volcano 2.71 from=1.4 gain=-6
+shot fall 10.3 gain=-4
+shot calm 3 gain=off fade=0.6,0
+name 5 over=calm from=3

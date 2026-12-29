@@ -5,7 +5,7 @@ LIST has a line for each piece, in order:
   shot NAME SECONDS [from=SECOND] [gain=DB] [fade=in,out in s] [flip] [every=N]       pictures of tools/trailer/shots.txt
   black SECONDS
   card SECONDS words...                                       words on black, | begins a new line
-  name SECONDS                                                 the name of the game, at the end
+  name SECONDS over=SHOT [from=SECOND]                         the name of the game, over the pictures of a shot
 and lines that lie under them, with their time in s, or +N for that long after the piece before:
   music FILE at=TIME from=SECOND long=SECONDS [gain=DB] [fade=in,out] [low=HZ]
   sound FILE at=TIME [from=SECOND] [long=SECONDS] [gain=DB] [fade=in,out] [speed=N] [low=HZ]
@@ -55,17 +55,31 @@ def words_on_black(text, high=58):
     picture = Image.new('RGB', (W, H)); draw = ImageDraw.Draw(picture); lines = text.split('|')
     for n, one in enumerate(lines): spaced(draw, (W / 2, H / 2 + (n - (len(lines) - 1) / 2) * high * 1.6 * H / 1080 + high * 0.36 * H / 1080), one.strip().upper(), font('Barlow-SemiBold.ttf', high), high * 0.26 * H / 1080, (226, 232, 236))
     return picture
-def name_picture(base=None):
-    picture = base or Image.new('RGB', (W, H)); draw = ImageDraw.Draw(picture)
-    spaced(draw, (W / 2, H * 0.53), 'TIDEBREAK WARS', font('Barlow-Bold.ttf', 132), 24 * H / 1080, (240, 244, 246))
-    small = font('Barlow-Medium.ttf', 20)
-    draw.text((W / 2, H * 0.955), 'Music: Kevin MacLeod (incompetech.com), CC BY 4.0, changed', font=small, fill=(120, 128, 134), anchor='ms')
-    return picture
+def name_picture():
+    """The name as it stands on the first screen of the game, larger."""
+    big = 3; picture = Image.new('RGB', (W * big, H * big)); draw = ImageDraw.Draw(picture); u = H * big / 1080
+    face, small = ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(230 * u)), ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(96 * u))
+    wide = draw.textlength('TIDEBREAK', font=face); left = (W * big - wide) / 2
+    draw.text((left, 560 * u), 'TIDEBREAK', font=face, fill=(240, 244, 246), anchor='ls')
+    gap = (wide - 4 * u - sum(draw.textlength(c, font=small) for c in 'WARS')) / 3; x = left + 4 * u
+    for c in 'WARS': draw.text((x, 672 * u), c, font=small, fill=(245, 166, 52), anchor='ls'); x += draw.textlength(c, font=small) + gap
+    draw.text((W * big / 2, 1040 * u), 'Music: Kevin MacLeod (incompetech.com), CC BY 4.0, shortened', font=ImageFont.truetype(str(HERE / 'game/fonts/Barlow-Medium.ttf'), round(19 * u)), fill=(112, 120, 126), anchor='ms')
+    return picture.resize((W, H), Image.Resampling.LANCZOS)
 
 def pictures_of(piece):
     many = piece['last'] - piece['first']
+    if piece['kind'] == 'name':
+        # The picture gets darker while the name comes, so that nothing fights with it. In the last second all of it goes.
+        name = name_picture(); clear = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        below = pictures_of(dict(piece, kind='shot', name=piece['words']['over'], plain=[]))
+        for n, (picture, _) in enumerate(below):
+            there = min(1, n / RATE / 0.9); there = there * there * (3 - 2 * there)
+            dark = Image.eval(picture, lambda v: int(v * (1 - 0.45 * there)))
+            dark.paste(name.convert('RGB'), (0, 0), Image.eval(name.getchannel('A'), lambda v: int(v * there)))
+            yield dark, min(1, (many - n - 1) / RATE / 1.0)
+        return
     if piece['kind'] != 'shot':
-        whole = Image.new('RGB', (W, H)) if piece['kind'] == 'black' else name_picture() if piece['kind'] == 'name' else words_on_black(' '.join(piece['plain'][1:]))
+        whole = Image.new('RGB', (W, H)) if piece['kind'] == 'black' else words_on_black(' '.join(piece['plain'][1:]))
         ins, outs = [float(v) for v in piece['words'].get('fade', '0,0').split(',')]
         for n in range(many): yield whole, min(1, (n + 1) / RATE / ins if ins else 1, (many - n) / RATE / outs if outs else 1)
         return
