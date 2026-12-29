@@ -351,4 +351,32 @@ public static partial class Post
         for (int n = from.Num(0, from.Left / 6); n > 0; n--) chronicle.Highlights.Add(new Highlight(from.Num(0), from.One<HighlightKind>(), from.Num(-1, World.MostPlayers), from.Num(-1), from.Num(), from.Num()));
         return chronicle;
     }
+
+    /// <summary>What the state of a match no longer tells: Past.cs.</summary>
+    public static Parcel Put(this Parcel to, Past past)
+    {
+        to.Num(past.Sunken.Length);
+        foreach (Sunk s in past.Sunken) to.Num(s.Type).Byte(s.Team).Byte(s.Player).Num(s.X).Num(s.Y).Num(s.FaceX).Num(s.FaceY).Num(s.Seed).Num(s.Unit).Num(s.Tick).Long((ulong)s.Known);
+        to.Num(past.FellAt.Length);
+        foreach (int fell in past.FellAt) to.Num(fell);
+        to.Num(past.Course.Length);
+        foreach (int[] moment in past.Course) foreach (int one in moment) to.Num(one);
+        return to;
+    }
+
+    public static Past ReadPast(ref Unpacking from)
+    {
+        var sunken = new Sunk[from.Num(0, from.Left / 17)];
+        for (int n = 0; n < sunken.Length; n++) sunken[n] = new Sunk(from.Num(0), from.Byte(), from.Byte(), from.Num(), from.Num(), from.Num(), from.Num(), from.Num(), from.Num(0), from.Num(0), (long)from.Long());
+        var fell = new int[from.Num(0, World.MostPlayers)];
+        for (int n = 0; n < fell.Length; n++) fell[n] = from.Num(-1);
+        int wide = 1 + 2 * fell.Length;
+        var course = new int[from.Num(0, from.Left / wide)][];
+        for (int m = 0; m < course.Length; m++)
+        {
+            course[m] = new int[wide];
+            for (int n = 0; n < wide; n++) course[m][n] = from.Num();
+        }
+        return new Past(sunken, course, fell);
+    }
 }
