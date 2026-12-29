@@ -70,17 +70,18 @@ Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades an
 
 - **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
 - **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
-- **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea.
+- **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea. A short wait, and a place that floods much later, are only told with Shift.
 - **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
 - **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Green is only for a building that is ready to be placed, gold for the one main thing or a warning.
-- **The row of work** has what is ready to be placed, in a thick green frame, and up to three jobs of the other pages, each a picture and its time. The open page says it on its own pictures.
-- **A picture in the build menu** has its name and one band. The band is the price; while it is made, how many, how far and how long; what stops it; a lock and the name of the building that is missing; BUILT for a giant that stands and DONE for an upgrade. All names of a page have one size, a long one takes two lines. When the money for it will be there stands in the card under the mouse.
+- **The row of work** has only what the pictures on show do not say: what is ready to be placed on another page, in a thick green frame, and up to three jobs of the other pages, each a picture and its time.
+- **A picture in the build menu** stands on a solid strip with its name and its price. Each number has one place: the price at the foot, how many at the upper left, the time at the upper right. While it is made the foot is its progress. Locked: a dim picture and a lock; what is missing stands in the card under the mouse. A giant that stands says BUILT, an upgrade DONE. All names of a page have one size.
 - **The upgrades of a page** leave it together, with the last one. Until then each keeps its place and says DONE, and no other picture ever moves for it.
-- **Orders:** attack-move, stop, retreat and the stance, each with its name. The last key brings all of them, small and without names, and that is remembered.
-- **Pages and tools** have a sign and their key. The name is in the card under the mouse. The name of the open page stands above its pictures.
-- **Powers** that wait show the time until they can be used, and no price.
-- **The unit card** has up to nine kinds of units, and a key for the next ones. Each has one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
+- **Orders:** attack-move, stop, retreat and the stance, each with its name. The key "+" opens all others right above it, beside the mouse, and that is remembered. The keyboard has every order all the time.
+- **The letters of the shortcuts** are only seen while the mouse is on that panel. The card under the mouse always has them.
+- **Pages and tools** have a sign. The name is in the card under the mouse. The name of the open page and the tools stand above its pictures.
+- **Powers** that can be used now are large pictures and stand first. The others are small signs with their time, or their price.
+- **The unit card** has up to nine kinds of units, and a key for the next ones. Once somebody is hurt there is one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
 - **Up to fifteen pictures** stand in three wide columns, so that their names are large. Only a longer page or a low screen gets four.
 - **Health** is green, yellow, and deep orange for who is hardly alive. Red bars are the enemy.
 - **The countdown of a silo** stands beside the tide clock while there is room for it, so that nothing lies on the head of a giant.

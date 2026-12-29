@@ -122,7 +122,8 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         }
         foreach ((int player, Vector2 at) in tops.OrderBy(t => t.Key))
         {
-            string text = player == Battle.Player ? T("BUILD RANGE") : Sides.NationOf(player) is { } nation ? T($"WITH {T(nation.Name).Caps()}") : T("WITH YOUR ALLY");
+            if (player == Battle.Player) continue; // the line says it
+            string text = Sides.NationOf(player) is { } nation ? T($"WITH {T(nation.Name).Caps()}") : T("WITH YOUR ALLY");
             Plate(this, at - new Vector2(Wide(text, Kit.Mark, Strong) / 2, -5), text, Kit.Mark, Light(player));
         }
 
@@ -185,7 +186,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         if (Battle.Tool != Tool.Wall)
         {
             if (Battle.WallWorth is not { } worth) return;
-            if (Battle.Tool == Tool.Sell) SayAt(ref at, $"+{worth.Sells:N0}", Gold, 20);
+            if (Battle.Tool == Tool.Sell) SayAt(ref at, $"+{worth.Sells:N0}", Gold, Kit.Text);
             else if (worth.Mends < 0) SayAt(ref at, T("Wait until nobody shoots at it"), Ink);
             else if (worth.Mends == 0) SayAt(ref at, T("Nothing to repair here"), Ink);
             else SayAt(ref at, T($"Repair: {worth.Mends:N0}"), Battle.Base!.Money < worth.Mends ? Bad : Good, 20);
@@ -194,7 +195,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         if (Battle.GateHere is { } gate) SayAt(ref at, gate.Length == 0 ? T("No gate at a corner") : Battle.HoverWall >= 0 && Battle.Now.WallAt(Battle.HoverWall) is { Gate: true } ? T("Make it a wall") : T($"Gate: {Wall.GatePrice}"), gate.Length == 0 ? Bad : Gold, 20);
         else if (Battle.WallLine is not { } line) return;
         else if (line.Problem != Site.Fine) SayAt(ref at, WhyNoWall(line.Problem, Battle), Bad);
-        else SayAt(ref at, T($"{line.Price:N0} · {line.Metres} m"), Gold, 20);
+        else SayAt(ref at, T($"{line.Price:N0} · {line.Metres} m"), Gold, Kit.Text);
     }
 
     /// <summary>The reasons are those of buildings. Only two mean something else for a wall.</summary>
