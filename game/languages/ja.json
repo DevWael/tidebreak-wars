@@ -3464,7 +3464,6 @@
   "MISSIONS": "ミッション",
   "Missions": "ミッション",
   "Mission": "ミッション",
-  "Start mission": "ミッション開始",
   "Restart mission": "ミッションをやり直す",
   "Next mission": "次のミッション",
   "Try again": "再挑戦",
@@ -4200,7 +4199,6 @@
  },
  "sharp battles": {
   "Sharp battles": "知略の戦い",
-  "Start battle": "戦闘開始",
   "Next battle": "次の戦闘",
   "Start again": "最初からやり直す",
   "Six Trucks": "六台のトラック",
@@ -4315,7 +4313,6 @@
   "Your own coast": "あなたの海岸",
   "Undo": "元に戻す",
   "Redo": "やり直す",
-  "PLAY HERE": "ここで対戦",
   "Deep sea": "深い海",
   "Low ground": "低地",
   "Cliff": "崖",

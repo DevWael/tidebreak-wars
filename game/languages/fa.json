@@ -3547,7 +3547,6 @@
   "MISSIONS": "مأموریت‌ها",
   "Missions": "مأموریت‌ها",
   "Mission": "مأموریت",
-  "Start mission": "شروع مأموریت",
   "Restart mission": "شروع دوباره‌ی مأموریت",
   "Next mission": "مأموریت بعدی",
   "Try again": "تلاش دوباره",
@@ -4286,7 +4285,6 @@
  },
  "sharp battles": {
   "Sharp battles": "نبردهای زیرکانه",
-  "Start battle": "شروع نبرد",
   "Next battle": "نبرد بعدی",
   "Start again": "شروع دوباره",
   "Six Trucks": "شش کامیون",
@@ -4401,7 +4399,6 @@
   "Your own coast": "ساحل خودتان",
   "Undo": "واگرد",
   "Redo": "ازنو",
-  "PLAY HERE": "بازی در اینجا",
   "Deep sea": "دریای عمیق",
   "Low ground": "زمین پست",
   "Cliff": "صخره",

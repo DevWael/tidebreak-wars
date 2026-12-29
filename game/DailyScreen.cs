@@ -42,24 +42,13 @@ internal static class DailyFace
             if (side.Key > 0) Menu.Heading(sides, side.Key == 1 ? T("vs") : "+", 22, Menu.Gold); // no text
             foreach (PlayerSetup player in side) sides.AddChild(new PauseScreen.FlagFrame(Nation.Find(player.Country)!) { CustomMinimumSize = new Vector2(62, 40) });
         }
-        PlayerSetup[] all = day.Setup.Players;
-        Menu.Words(right, all.Length == 2 ? Menu.Facts(T($"{Nation.Find(all[0].Country)!.Name} against {Nation.Find(all[1].Country)!.Name}"), MatchChoice.NameOf(day.Level)) : Menu.Facts(Nation.Find(all[0].Country)!.Name, MatchChoice.NameOf(day.Level)), 20);
+        Menu.Words(right, MatchChoice.NameOf(day.Level), 21, Menu.Ink, Look.Strong);
         foreach (Twist twist in day.Twists)
         {
             HBoxContainer line = Menu.Row(right, 10);
             Menu.Sign(line, IconOf(twist), 24, Menu.Sea);
             Menu.Words(line, NameOf(twist), 21, Menu.Gold, Look.Strong);
         }
-    }
-
-    /// <summary>A tick and the best time of a day that is won, or that it is not. Nothing when nobody has played it.</summary>
-    public static void AddResult(Container into, DayResult? result, int size)
-    {
-        if (result == null) return;
-        HBoxContainer line = Menu.Row(into, 8);
-        Menu.Sign(line, result.Won ? "check" : "lost", size + 4, result.Won ? Menu.Gold : DailyScreen.Lost);
-        if (!result.Won) Menu.Words(line, T("Lost", "match"), size, DailyScreen.Lost, Look.Strong);
-        else if (result.Seconds is { } seconds) Menu.Words(line, Records.Time(seconds), size, Menu.Gold, Look.Strong);
     }
 
     public static void AddRow(Container into, int row)
@@ -105,15 +94,15 @@ public sealed partial class DailyScreen(DateOnly chosen) : Control
         AddMonth(both, days, today);
 
         VBoxContainer side = Menu.Panel(both, 16, 620, sides: 28, above: 22);
-        HBoxContainer name = Menu.Row(side, 14);
-        Menu.Heading(name, Records.Day(_chosen.ToDateTime(new TimeOnly(12, 0), DateTimeKind.Local)), 32, Menu.Gold).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        DailyFace.AddResult(name, days.GetValueOrDefault(Daily.NumberOf(_chosen)), 26);
+        // The calendar shows the day, except while another month is open.
+        if (_chosen.Month != _month.Month || _chosen.Year != _month.Year) Menu.Heading(side, Records.Day(_chosen.ToDateTime(new TimeOnly(12, 0), DateTimeKind.Local)), 32, Menu.Gold);
         Daily day = Daily.Of(_chosen);
         DailyFace.Add(side, day, 560, true);
-        side.AddChild(new Control { CustomMinimumSize = new Vector2(0, 6), MouseFilter = MouseFilterEnum.Ignore });
-        Menu.Key(side, T("Play"), () => Play?.Invoke(day), 0, 76, Menu.Kind.Main, 34, "play");
 
-        Menu.Key(Menu.Row(body, 18), T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        HBoxContainer foot = Menu.Row(body, 18);
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Gap(foot);
+        Menu.Key(foot, T("START"), () => Play?.Invoke(day), 330, 64, Menu.Kind.Main, 36);
     }
 
     private void AddMonth(HBoxContainer into, Dictionary<int, DayResult> days, DateOnly today)
