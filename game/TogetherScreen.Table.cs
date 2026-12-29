@@ -281,23 +281,32 @@ public sealed partial class TogetherScreen
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
         string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
-        _go!.Text = IsHost ? _shown.Running != null ? T("NEXT MATCH") : _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
-        _go.Disabled = IsHost && _shown.Missing != null;
-        DressGo(IsHost || !Mine.Ready);
-        _why!.Text = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
+        Reason = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
+        DressGo(IsHost ? _shown.Running != null ? T("NEXT MATCH") : _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person"), IsHost || !Mine.Ready, IsHost && _shown.Missing != null, Reason);
     }
 
-    /// <summary>The golden key stays the strongest thing of the page. While it has to wait it is darker, and beside it stands why.</summary>
-    private void DressGo(bool main)
+    /// <summary>What everybody waits for, or nothing.</summary>
+    private string Reason { get; set; } = "";
+
+    /// <summary>The large key. One that cannot be pressed says in itself why. A guest, who can press his, has it beside the key.</summary>
+    private void DressGo(string says, bool main, bool locked, string why)
     {
-        Menu.Dress(_go!, main ? Menu.Kind.Main : Menu.Kind.Plain, Kit.Page);
-        bool rests = main && _go!.Disabled;
-        if (rests)
+        bool tells = locked && why != "";
+        (_go!.Disabled, _go.Text) = (locked, tells ? why : says);
+        Menu.Dress(_go, main ? Menu.Kind.Main : Menu.Kind.Plain, Kit.Page);
+        _go.AutowrapMode = tells ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+        _go.ClipText = tells;
+        if (tells)
         {
-            _go!.AddThemeStyleboxOverride("disabled", _go.GetThemeStylebox("normal")); // no text
-            _go.AddThemeColorOverride("font_disabled_color", Kit.Ground); // no text
+            // In two lines at most.
+            const float room = 330 - 40;
+            bool two = Look.Wide(why, Kit.Text, Look.Strong) > room;
+            _go.AddThemeFontOverride("font", Look.Strong); // no text
+            _go.AddThemeFontSizeOverride("font_size", two ? Menu.Letters(why, Kit.Small, room * 1.75f, Look.Strong, true) : Kit.Text); // no text
+            _go.AddThemeConstantOverride("line_spacing", 0); // no text
+            _go.AddThemeColorOverride("font_disabled_color", Kit.Quiet); // no text
         }
-        _go!.SelfModulate = rests ? new Color(0.62f, 0.62f, 0.62f) : Colors.White;
+        _why!.Text = locked ? "" : why;
     }
 
     /// <summary>What is not as usual in the rules of this match. The guests see here what the host has chosen.</summary>
@@ -359,7 +368,7 @@ public sealed partial class TogetherScreen
         private readonly List<Button> _keys = [];
         private Chair[] _chairs = [];
         private MapPlan? _plan;
-        private static float Reach => Menu.Tight ? 17 : 21;
+        private const float Reach = 21;
 
         public override void _Ready()
         {
@@ -388,7 +397,6 @@ public sealed partial class TogetherScreen
                 int start = _keys.Count;
                 var key = new Button { Name = $"Start{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None }; // no text
                 key.AddThemeFontOverride("font", Look.Strong);
-                key.AddThemeFontSizeOverride("font_size", (int)(Reach * 1.15f));
                 key.Pressed += () => { Main.Click(); choose(start); };
                 _keys.Add(key);
                 AddChild(key);
@@ -396,18 +404,9 @@ public sealed partial class TogetherScreen
             for (int n = 0; n < places; n++)
             {
                 int holder = HolderOf(n);
-                Color colour = holder < 0 ? Open : ShadeOf(_chairs[holder]), edge = holder < 0 ? Menu.Dark : holder == me ? Colors.White : Menu.Dark;
                 // Nobody takes the place of another person.
                 _keys[n].Disabled = holder >= 0 && holder != me && _chairs[holder].Kind == ChairKind.Person;
-                foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f), ("disabled", 0)])
-                {
-                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = edge };
-                    round.SetCornerRadiusAll((int)Reach);
-                    round.SetBorderWidthAll(holder == me ? 4 : 2);
-                    _keys[n].AddThemeStyleboxOverride(state, round);
-                }
-                Color ink = colour.Luminance > 0.42f ? Menu.Dark : Colors.White;
-                foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]) _keys[n].AddThemeColorOverride(state, ink);
+                DressPlace(_keys[n], Reach, holder < 0 ? null : ShadeOf(_chairs[holder]), holder == me ? Colors.White : Kit.Ground, holder == me ? 4 : 2);
             }
             Arrange();
         }

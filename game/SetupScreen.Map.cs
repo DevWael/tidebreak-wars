@@ -23,7 +23,7 @@ public sealed partial class SetupScreen
     {
         private readonly List<Button> _keys = [];
         private bool _near; // the mouse is on the map: then it shows more than the places
-        private float Reach => Menu.Tight ? 16 : 19;
+        private const float Reach = 20;
 
         public override void _Ready()
         {
@@ -52,7 +52,6 @@ public sealed partial class SetupScreen
                 int start = _keys.Count;
                 var key = new Button { Name = $"Start{start + 1}", Text = $"{start + 1}", MouseDefaultCursorShape = CursorShape.PointingHand, FocusMode = FocusModeEnum.None }; // no text
                 key.AddThemeFontOverride("font", Look.Strong);
-                key.AddThemeFontSizeOverride("font_size", (int)(Reach * 1.15f));
                 key.Pressed += () => { Main.Click(); choose(start); };
                 _keys.Add(key);
                 AddChild(key);
@@ -60,16 +59,8 @@ public sealed partial class SetupScreen
             for (int n = 0; n < places; n++)
             {
                 int holder = MatchChoice.HolderOfStart(n);
-                Color colour = holder < 0 ? Open : ShadeOf(holder);
-                foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f)])
-                {
-                    var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = holder == 0 ? Colors.White : holder > 0 && MatchChoice.Many ? MatchChoice.Seats[holder - 1].Team == 0 ? Look.Good : Look.Danger : Menu.Dark, AntiAliasingSize = 0.8f };
-                    round.SetCornerRadiusAll((int)Reach);
-                    round.SetBorderWidthAll(holder == 0 || holder > 0 && MatchChoice.Many ? 4 : 2);
-                    _keys[n].AddThemeStyleboxOverride(state, round);
-                }
-                Color ink = colour.Luminance > 0.42f ? Menu.Dark : Colors.White;
-                foreach (string state in (ReadOnlySpan<string>)["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]) _keys[n].AddThemeColorOverride(state, ink);
+                bool many = MatchChoice.Many;
+                DressPlace(_keys[n], Reach, holder < 0 ? null : ShadeOf(holder), holder == 0 ? Colors.White : many && holder > 0 ? MatchChoice.Seats[holder - 1].Team == 0 ? Kit.Ally : Look.Danger : Kit.Ground, holder == 0 || many ? 4 : 2);
             }
             Arrange();
         }

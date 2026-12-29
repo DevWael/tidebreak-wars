@@ -28,8 +28,8 @@ public abstract partial class ChoiceScreen : Control
         protected override void Paint()
         {
             Color ink = IsHovered() ? Colors.White : Kit.Chosen;
-            paint(this, new Rect2(4, 4, Size.X - (Disabled ? 8 : 26), Size.Y - 8));
-            if (Disabled) return; // it only shows what somebody else has chosen
+            paint(this, new Rect2(4, 4, Size.X - (Disabled && Plate == null ? 8 : 26), Size.Y - 8));
+            if (Disabled || Rests) return; // it only shows what somebody else has chosen
             Vector2 at = new(Size.X - 15, Size.Y / 2 + 1);
             DrawPolyline([at + new Vector2(-5, -3), at + new Vector2(0, 3), at + new Vector2(5, -3)], ink, 2.2f, true);
         }
@@ -69,12 +69,6 @@ public abstract partial class ChoiceScreen : Control
         on.DrawRect(plate, new Color(1, 1, 1, 0.55f), false, 1.2f);
     }
 
-    private protected static void PaintNumber(CanvasItem on, Rect2 room, int? number, Color? ink = null)
-    {
-        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", Kit.Text, ink ?? Kit.Rest, HorizontalAlignment.Center, Look.Strong);
-        else Look.Icon(on, "chance", room.GetCenter(), 24, Open);
-    }
-
     private protected Button Field(HBoxContainer row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open)
     {
         var key = new FieldKey(paint) { Name = name, CustomMinimumSize = new Vector2(wide, Kit.Low), Disabled = !on };
@@ -84,8 +78,16 @@ public abstract partial class ChoiceScreen : Control
     }
 
     /// <summary>A field with a word in it.</summary>
-    private protected Button WordField(HBoxContainer row, string name, float wide, bool on, string word, Action<Control> open, int size = Kit.Small) =>
-        Field(row, name, wide, on, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 8, room.GetCenter().Y + size * 0.36f), Shown(word), Menu.Letters(word, size, room.Size.X - 10, Look.Strong, true), Kit.Rest, font: Look.Strong), open);
+    private protected Button WordField(HBoxContainer row, string name, float wide, bool on, string word, Action<Control> open, string icon = "") =>
+        Field(row, name, wide, on, (on, room) => PaintWord(on, room, icon, word, Kit.Rest), open);
+
+    /// <summary>A word with its sign before it, or alone: how somebody plays, or whether he is ready.</summary>
+    private protected static void PaintWord(CanvasItem on, Rect2 room, string icon, string word, Color colour)
+    {
+        float left = room.Position.X + (icon == "" ? 8 : 32);
+        if (icon != "") Look.Icon(on, icon, new Vector2(room.Position.X + 15, room.GetCenter().Y), 22, colour);
+        Look.Plain(on, new Vector2(left, room.GetCenter().Y + Kit.Text * 0.36f), Shown(word), Menu.Letters(word, Kit.Text, room.End.X - left - 2, Look.Strong, true), colour, font: Look.Strong);
+    }
 
     /// <summary>The room for the picture of the map. The picture begins at its upper edge, whatever shape the map has.</summary>
     private protected sealed partial class MapRoom : Control
@@ -120,10 +122,69 @@ public abstract partial class ChoiceScreen : Control
     }
 
     /// <summary>The key at the end of a row that takes somebody away.</summary>
-    private protected static void AwayKey(Container row, string id, float high, Action press)
+    private protected static void AwayKey(Container row, string id, Action press)
     {
-        Button key = Menu.Key(row, "", press, high: high, icon: "lost");
-        (key.Name, key.CustomMinimumSize) = (id, new Vector2(Kit.Low, high));
+        var key = new CrossKey { Name = id, CustomMinimumSize = new Vector2(Cross, 0) };
+        key.Pressed += () => { Main.Click(); press(); };
+        row.AddChild(key);
+    }
+
+    private sealed partial class CrossKey : SetupScreen.Tile
+    {
+        protected override void Paint() { if (!Rests) Look.Icon(this, "lost", Size / 2, 22, IsHovered() ? Colors.White : Kit.Quiet); }
+    }
+
+    /// <summary>The room of a part that this row does not have.</summary>
+    private protected static void Blank(Container row, float wide) => row.AddChild(new Control { CustomMinimumSize = new Vector2(wide, 0), MouseFilter = MouseFilterEnum.Ignore });
+
+    // How wide the parts of a row are, the same on every page.
+    private protected const float Spot = 70, Team = 52, Cross = 40;
+
+    /// <summary>One person or computer: a plate on which all of it stands. Its arrows and its cross come with the mouse, the keys or the controller, and their room is always there.</summary>
+    /// <param name="also">What the row belongs to besides: the field whose list is open, or the key with the focus.</param>
+    internal sealed partial class RowPlate(Func<Control?> also) : HBoxContainer
+    {
+        public bool Hot { get; private set; }
+
+        public override void _Ready() { MouseFilter = MouseFilterEnum.Pass; AddThemeConstantOverride("separation", 0); } // no text
+
+        public override void _Process(double delta)
+        {
+            bool hot = Has(GetViewport().GuiGetHoveredControl()) || Has(also());
+            if (hot == Hot) return;
+            Hot = hot;
+            QueueRedraw();
+            foreach (Node child in GetChildren()) (child as CanvasItem)?.QueueRedraw();
+        }
+
+        private bool Has(Control? part) => part != null && IsInstanceValid(part) && (part == this || IsAncestorOf(part));
+
+        public override void _Draw() => Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(0.55f, 0.78f, 0.90f, Hot ? 0.12f : 0.07f), new Color(0.55f, 0.75f, 0.84f, Hot ? 0.5f : 0.18f));
+    }
+
+    private protected RowPlate Plate(Container into, float high)
+    {
+        var plate = new RowPlate(() => IsInstanceValid(_under) ? _under : _byKeys ? GetViewport().GuiGetFocusOwner() : null) { CustomMinimumSize = new Vector2(0, high) };
+        into.AddChild(plate);
+        return plate;
+    }
+
+    /// <summary>A start place on a map: large in the colour of who has it, small and quiet while it is free.</summary>
+    private protected static void DressPlace(Button key, float reach, Color? holder, Color edge, int wide)
+    {
+        foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f), ("disabled", 0)])
+        {
+            bool quiet = holder == null && state is "normal" or "disabled" && holder == null; // no text
+            var round = new StyleBoxFlat { BgColor = quiet ? new Color(Kit.Ground, 0.62f) : (holder ?? Open).Lightened(lighter), BorderColor = quiet ? new Color(Kit.Quiet, 0.75f) : edge, AntiAliasingSize = 0.8f };
+            round.SetCornerRadiusAll((int)reach);
+            round.SetBorderWidthAll(quiet ? 1 : wide);
+            if (quiet) round.SetExpandMarginAll(-reach * 0.34f);
+            key.AddThemeStyleboxOverride(state, round);
+        }
+        Color ink = holder is { } shade ? shade.Luminance > 0.42f ? Kit.Ground : Colors.White : Kit.Rest, over = holder == null ? Kit.Ground : ink;
+        foreach (string state in (ReadOnlySpan<string>)["font_color", "font_focus_color", "font_disabled_color"]) key.AddThemeColorOverride(state, ink);
+        foreach (string state in (ReadOnlySpan<string>)["font_hover_color", "font_pressed_color"]) key.AddThemeColorOverride(state, over);
+        key.AddThemeFontSizeOverride("font_size", holder == null ? Kit.Small : Kit.Text); // no text
     }
 
     /// <summary>One line of a list that opens below a field.</summary>
