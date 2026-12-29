@@ -93,8 +93,13 @@ public partial class SelfTest
         Check("then it rests", battle.BoonAim == null);
         await Tap(Key.O, alt: true);
         await Frames(2);
-        Check("in the closed column stands what is ready and what rests", !battle.PowersOpen && bar.Pictures.Keys.ToHashSet().SetEquals(battle.Now.Boons!.Own.Where(o => o.Wait > 0 || o.Lack == BoonLack.None).Select(o => o.Kind)) && bar.Pictures.ContainsKey(BoonKind.Smoke), string.Join(" ", bar.Pictures.Keys));
+        bool closed = !battle.PowersOpen && bar.Pictures.Count == 0 && bar.Star.Size.X > 40;
+        await Click(bar.Star.GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("the closed column is only the star, and one press brings what is ready and what rests", closed && battle.Now.Boons!.Own.Where(o => o.Wait > 0 || o.Lack == BoonLack.None).All(o => bar.Pictures.ContainsKey(o.Kind)) && bar.Pictures.ContainsKey(BoonKind.Smoke), string.Join(" ", bar.Pictures.Keys));
         Shoot("boons-rest");
+        await Click(bar.Star.GetCenter(), MouseButton.Left);
+        await Frames(2);
         // While the key is held a number takes a power.
         foreach (Key held in (Key[])[Key.Alt, Key.O]) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = held, Keycode = held, AltPressed = true, Pressed = true });
         await Frames(3);
