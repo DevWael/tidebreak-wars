@@ -160,7 +160,7 @@ public partial class Main : Node
         TellOfFiles();
         CountToSave(delta);
         LookTogether();
-        if (_battle == null && !_loading && !Ahead.LoadMore(2) && !Ahead.MakeMore() && !SelfTest.Started) Rehearsal.Begin();
+        if (_battle == null && !_loading && !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this) && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
@@ -333,7 +333,7 @@ public partial class Main : Node
         Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
-        LoadClock.Since("the first pictures", pictures); // no text
+        LoadClock.Since($"the first pictures, {Ahead.Shaders} shaders", pictures); // no text
         battle.HurryOverture();
         long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;

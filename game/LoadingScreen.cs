@@ -9,6 +9,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
 {
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
     private Label _step = null!;
+    public const string Picture = "res://assets/menu/loading.webp";
 
     private static readonly Func<string>[] Tips =
     [

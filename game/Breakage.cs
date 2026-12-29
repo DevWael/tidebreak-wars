@@ -170,11 +170,11 @@ public sealed partial class Breakage : Node3D
     /// The same paint for a model in pieces. It is the shader of the whole model with a few lines more at its beginning and
     /// at its end, so whatever somebody changes in the paint of units and buildings also holds for their ruins.
     /// </summary>
-    private ShaderMaterial Broke(ShaderMaterial whole, CutModel.Manner manner)
+    internal static Shader TornOf(Shader whole)
     {
-        if (!Torn.TryGetValue(whole.Shader, out Shader? torn))
+        if (!Torn.TryGetValue(whole, out Shader? torn))
         {
-            string code = whole.Shader.Code;
+            string code = whole.Code;
             code = Regex.Replace(code, @"render_mode[^;]*;", "");
             code = code.Replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;");
             (int from, int to) = Body(code, "void vertex()"); // no text
@@ -184,15 +184,9 @@ public sealed partial class Breakage : Node3D
             (_, to) = Body(code, "void fragment()"); // no text
             code = code[..to] + Seen.Replace("BURNT", code.Contains("varying flat float burnt;") ? "burnt" : "0.3") + code[to..]; // no text
             code = code.Insert(code.IndexOf("void vertex()", StringComparison.Ordinal), Above).Replace("ROWS", $"{Collapse.Rows - 1}").Replace("KEYS", $"{Collapse.Keys - 1}.0"); // no text
-            Torn[whole.Shader] = torn = new Shader { Code = code };
+            Torn[whole] = torn = new Shader { Code = code };
         }
-        var paint = new ShaderMaterial { Shader = torn };
-        if (!Knobs.TryGetValue(whole.Shader, out StringName[]? knobs)) Knobs[whole.Shader] = knobs = [.. whole.Shader.GetShaderUniformList().Select(one => one.AsGodotDictionary()["name"].AsStringName())];
-        foreach (StringName name in knobs)
-            if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
-        paint.SetShaderParameter("broken_poses", _poses);
-        if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
-        return paint;
+        return torn;
 
         // From the first letter inside of a function to its last bracket.
         static (int From, int To) Body(string code, string head)
@@ -201,6 +195,17 @@ public sealed partial class Breakage : Node3D
             for (int deep = 1; deep > 0; to++) deep += code[to] == '{' ? 1 : code[to] == '}' ? -1 : 0;
             return (from, to - 1);
         }
+    }
+
+    private ShaderMaterial Broke(ShaderMaterial whole, CutModel.Manner manner)
+    {
+        var paint = new ShaderMaterial { Shader = TornOf(whole.Shader) };
+        if (!Knobs.TryGetValue(whole.Shader, out StringName[]? knobs)) Knobs[whole.Shader] = knobs = [.. whole.Shader.GetShaderUniformList().Select(one => one.AsGodotDictionary()["name"].AsStringName())];
+        foreach (StringName name in knobs)
+            if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
+        paint.SetShaderParameter("broken_poses", _poses);
+        if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
+        return paint;
     }
 
     // ---- Breaking ----

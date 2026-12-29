@@ -133,7 +133,8 @@ public static partial class Ahead
         // And what the menu has asked for, for a country that the player did not take in the end.
         foreach (string file in _asked.Where(f => !_kept.ContainsKey(f) && Cast.ModelIn(f) is { } model && !models.Contains(model) && ResourceLoader.LoadThreadedGetStatus(f) == ResourceLoader.ThreadLoadStatus.Loaded).ToArray()) { ResourceLoader.LoadThreadedGet(file)?.Dispose(); _asked.Remove(file); }
         UnitModels.KeepOnly(models);
-        (_next, _shapes) = (null, null);
+        (_next, _shapes, _picture) = (null, null, null);
+        Leave();
     }
 
     /// <summary>These files will be needed soon: they come from the disk beside the drawing.</summary>

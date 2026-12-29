@@ -146,7 +146,7 @@ public partial class Sounds : Node3D
     {
         if (name.StartsWith("a_") || name.StartsWith("v_")) return Language.LoadVoice(name);
         string path = $"res://sounds/{name}.wav";
-        return ResourceLoader.Exists(path) ? Ahead.Load<AudioStream>(path) : GD.Load<AudioStream>($"res://sounds/{name}.ogg");
+        return ResourceLoader.Exists(path) ? Ahead.Load<AudioStream>(path) : LoopNames.Contains(name) ? Ahead.Load<AudioStream>($"res://sounds/{name}.ogg") : GD.Load<AudioStream>($"res://sounds/{name}.ogg");
     }
 
     /// <summary>The short sounds, which every match needs from its beginning: the menu loads them beside the drawing.</summary>

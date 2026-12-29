@@ -77,6 +77,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
                     }
                     continue;
                 }
+                GD.Print($"     {Ahead.Shaders} shaders are ready before START"); // no text
                 bool saved = maps[n].StartsWith("save"); // no text
                 (double all, double longest, double file) = (0, 0, 0);
                 if (saved) (all, longest, file) = await main.TimeLoadingSave((int)((maps[n].Split(' ') is [_, var minutes] ? minutes.ToFloat() : 1) * 60 * Tide.TicksPerSecond));

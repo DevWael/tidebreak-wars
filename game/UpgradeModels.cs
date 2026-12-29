@@ -29,11 +29,13 @@ public partial class UpgradeModels : Node3D
         var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>("res://parts.gdshader") };
         paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>(File + "_colour.webp"));
         paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>(File + "_detail.webp"));
-        var light = new ShaderMaterial { Shader = new Shader { Code = Glow } };
+        var light = new ShaderMaterial { Shader = _glow ??= new Shader { Code = Glow } };
         Aabb field = land != null ? Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) : new Aabb(Vector3.One * -60, Vector3.One * 120);
         _groups = new Throng[Parts * 2 + 1];
         for (int n = 0; n < _groups.Length; n++) _groups[n] = Throng.Under(this, n < Parts * 2 ? Shapes[n] : Ball, n < Parts * 2 ? paint : light, field, GeometryInstance3D.ShadowCastingSetting.Off, more: false);
     }
+
+    private static Shader? _glow; // one for all matches, or the graphics card would get it ready for each
 
     /// <summary>In the menu: see Ahead.</summary>
     public static void Prepare() => _ = Shapes;

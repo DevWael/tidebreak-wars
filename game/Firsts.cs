@@ -21,7 +21,7 @@ public partial class Firsts(Main main, string parts) : Node
     private readonly List<double> _all = [];
     private Battle _battle = null!;
     private string _part = "", _what = "";
-    private bool _counts;
+    private bool _counts, _sets;
     private long _from;
     private double _translated, _collected;
     private int _pieces;
@@ -37,12 +37,20 @@ public partial class Firsts(Main main, string parts) : Node
         while (Rehearsal.Done.Methods == 0) await Frames(1); // as for somebody who has been in the menu for some seconds
         Spent.Switch(true);
         GetTree().ProcessFrame += Begin;
-        RenderingServer.FramePostDraw += End;
+        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
+        bool drawn = DisplayServer.GetName() != "headless"; // no text
+        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = End, ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
         try { foreach (string part in parts.Split(',')) await Play(_part = part); }
         catch (Exception problem) { GD.PrintErr(problem); }
         GetTree().ProcessFrame -= Begin;
-        RenderingServer.FramePostDraw -= End;
+        if (drawn) RenderingServer.FramePostDraw -= End;
         Beside.Quit(GetTree());
+    }
+
+    private partial class Last : Node
+    {
+        public Action Over { get; init; } = () => { };
+        public override void _Process(double delta) => Over();
     }
 
     // One picture is from here to the moment in which the engine has drawn it. What it rests after that does not count.
@@ -58,6 +66,7 @@ public partial class Firsts(Main main, string parts) : Node
     private void End()
     {
         double took = Stopwatch.GetElapsedTime(_from).TotalMilliseconds;
+        if (_sets) { _sets = false; return; } // the work of this test itself
         if (!_counts || _from == 0) return;
         _all.Add(took);
         ulong shaders = Graphics.Compiled() - _shaders;
@@ -80,6 +89,7 @@ public partial class Firsts(Main main, string parts) : Node
         _all.Clear();
         string map = Main.WantedMap ?? MatchChoice.FirstMap;
         MatchSetup setup = (Main.WantedTeams(3, false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
+        if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
@@ -93,7 +103,7 @@ public partial class Firsts(Main main, string parts) : Node
         }
         _counts = false;
         double[] order = [.. _all.Order()];
-        if (order.Length == 0) return;
+        if (order.Length == 0) { GD.Print($"FIRSTS {part}: no pictures"); return; }
         GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
         foreach (Slow s in _slow.OrderByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
             GD.Print($"  {s.Took,6:F1} ms at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
@@ -123,13 +133,14 @@ public partial class Firsts(Main main, string parts) : Node
             Look(at);
             _what = $"looks at the place of {type.Id}"; // no text
             await Wait(0.3);
-            _counts = true;
+            _counts = _sets = true;
             _what = $"{type.Id} comes"; // no text
             _battle.SkipTo(world.Tick);
             int one = world.IdOf(world.Add(type.Index, 0, cell));
             await Wait(0.35);
             if (type.Guns.Length > 0)
             {
+                _sets = true;
                 _battle.SkipTo(world.Tick);
                 int prey = world.Types.Find(type.Guns[0].Prefers[(int)Armour.Heavy] == 0 && type.Guns[0].Prefers[(int)Armour.Air] > 0 ? "boar" : "panther"); // no text
                 int near = Enumerable.Range(0, map.Cells).Where(c => map.CanPark(world.Types[prey].Mover, c)).MinBy(c => Math.Abs(Middle(map, c).DistanceTo(at) - Math.Min(30, type.Guns[0].Range / 1500f)));
@@ -137,6 +148,7 @@ public partial class Firsts(Main main, string parts) : Node
                 _what = $"{type.Id} fires"; // no text
                 await Wait(1.2);
             }
+            _sets = true;
             _what = $"{type.Id} falls"; // no text
             _battle.SkipTo(world.Tick);
             foreach (int i in Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && (world.IdOf(i) == one || world.IdOf(i) == target)).ToArray()) world.Health[i] = 0;
@@ -151,7 +163,7 @@ public partial class Firsts(Main main, string parts) : Node
         Map map = world.Map;
         var ready = new List<(int Player, Power Power)>();
         _counts = false;
-        _battle.SkipTo(Power.FirstCharge - 200);
+        _battle.SkipTo(20);
         for (int player = 0; player < match.Setup.Players.Length; player++)
         {
             Power power = Power.All.FirstOrDefault(p => p.Country == match.Setup.Players[player].Country && ready.All(r => r.Power != p)) ?? Power.All.First(p => p.Nuclear);
@@ -163,11 +175,11 @@ public partial class Firsts(Main main, string parts) : Node
             }
             ready.Add((player, power));
         }
-        _battle.SkipTo(world.Tick + 400);
+        _battle.SkipTo(world.Tick + Power.FirstCharge + 60);
         foreach ((int player, Power power) in ready)
         {
-            int there = map.Home(world.StartOf((byte)((player + 1) % match.Setup.Players.Length)), Mover.Land), type = world.Types.Find(power.Id);
-            if (match.Countdown(player) > 0) { GD.Print($"  {power.Id} is not ready: {match.Countdown(player)} ticks"); continue; }
+            int there = map.CellAt((int)((_battle.StartView.X + 45) * 1000), (int)((_battle.StartView.Z + 45) * 1000)), type = world.Types.Find(power.Id); // where the first player sees it
+            if (match.Countdown(player) != 0) { GD.Print($"  {power.Id} is not ready: {match.Countdown(player)} ticks"); continue; }
             Look(Middle(map, there));
             await Wait(1);
             _counts = true;
