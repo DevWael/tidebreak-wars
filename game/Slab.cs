@@ -19,14 +19,14 @@ public static class Slab
         on.DrawPolyline(round, new Color(Kit.Corner, strength), 3, true);
     }
 
-    /// <summary>Takes the plate from a key that stands on steel or on the dark ground of a picture. Pointed at it gets the white edge that every key has, chosen the blue ground and a line at its foot.</summary>
+    /// <summary>Takes the plate from a key that stands on steel or on the dark ground of a picture. Pointed at it gets a lighter ground, chosen the blue ground and a line at its foot.</summary>
     public static void Bare(Button key, float side = 16)
     {
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) // no text
         {
             bool lit = state is "pressed" or "hover_pressed"; // no text
-            var ground = new StyleBoxFlat { BgColor = lit ? new Color(Kit.Lit, 0.75f) : new Color(Kit.Rest, state == "hover" ? 0.10f : 0), BorderColor = lit ? Kit.Chosen : Colors.White, BorderWidthBottom = lit ? 3 : 0, ContentMarginLeft = side, ContentMarginRight = side }; // no text
-            if (state == "hover") { ground.SetBorderWidthAll(2); ground.SetCornerRadiusAll(4); } // no text
+            var ground = new StyleBoxFlat { BgColor = lit ? new Color(Kit.Lit, 0.75f) : new Color(Kit.Rest, state == "hover" ? 0.16f : 0), BorderColor = Kit.Chosen, BorderWidthBottom = lit ? 3 : 0, ContentMarginLeft = side, ContentMarginRight = side }; // no text
+            if (state == "hover") ground.SetCornerRadiusAll(4); // no text
             key.AddThemeStyleboxOverride(state, ground);
         }
     }

@@ -239,7 +239,7 @@ public abstract partial class SidesScreen
             if (_form.Room <= 0) return;
             Look.Turn(this);
             bool narrow = false, large = Large, hot = !Disabled && (IsHovered() || HasFocus()) || Open, bright = Mine || hot;
-            Color ground = hot ? _ground.Lerp(Kit.Lit, Open ? 0.8f : 0.4f) : _ground;
+            Color ground = Open ? _ground.Lerp(Kit.Lit, 0.8f) : hot ? _ground.Lerp(Kit.Rest, 0.16f) : _ground;
             float lean = (_form.Wide - _form.Room - 16) / 2, middle = Middle(large);
             // Beside the words the face goes a little below them and fades there.
             const float fade = 40;
@@ -284,12 +284,12 @@ public abstract partial class SidesScreen
             }
             Words(large, middle, hot);
             Slab.Line(this, new Vector2(0, Size.Y - 1), new Vector2(Size.X, Size.Y - 1));
-            if (hot)
+            if (Open || HasFocus())
             {
                 // The whole band is the key, so its edge goes around all of it.
                 Vector2[] round = [new(2, 2), new(Edge(2) - 8, 2), new(Edge(Size.Y - 2) - 8, Size.Y - 2), new(2, Size.Y - 2), new(2, 2)];
                 if (_form.Foes) for (int n = 0; n < round.Length; n++) round[n].X = Size.X - round[n].X;
-                DrawPolyline(round, HasFocus() ? Menu.Gold : new Color(Kit.Chosen, Open ? 1 : 0.7f), Open || HasFocus() ? 4 : 2, true);
+                DrawPolyline(round, HasFocus() ? Menu.Gold : Kit.Chosen, 4, true);
             }
             Look.Straight(this);
         }
