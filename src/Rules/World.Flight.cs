@@ -126,7 +126,7 @@ public sealed partial class World
         long roams = Stances[i] switch { Stance.HoldGround => TypeOf(i).Circles, Stance.Aggressive => RoamsFar, _ => Roams }, most = 0;
         for (int enemy = 0; enemy < Count; enemy++)
         {
-            if (!Alive[enemy] || Team[enemy] == Team[i] || !Shows(i, enemy) || Blow(i, enemy) == 0 || Beyond(post, X[enemy], Y[enemy], roams)) continue;
+            if (!Alive[enemy] || Team[enemy] == Team[i] || Beyond(post, X[enemy], Y[enemy], roams) || !Shows(i, enemy) || Blow(i, enemy) == 0) continue;
             long worth = Prize(i, enemy) * TypeOf(i).Prefers[(int)Types[Body(enemy)].Armour] * 10 / (40 + Numbers.Sqrt(DistanceBetween(i, enemy)) / 1000);
             if (_work[i] == enemy + 1) worth = worth * 3 / 2;
             if (worth > most) (most, best) = (worth, enemy);

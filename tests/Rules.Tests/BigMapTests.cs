@@ -153,16 +153,24 @@ public class BigMapTests(ITestOutputHelper output)
     [InlineData("lamplighter", 600)]
     public void A_group_sets_off_soon_and_crosses_the_map(string id, int tick)
     {
-        World world = Group(id, tick, 30, out int goal);
-        int set = 0;
-        while (set < 300 && Enumerable.Range(0, 30).Any(i => !world.IsMoving(i))) { world.Step(); set++; }
-        int most = world.Tick + 18_000;
-        while (world.Tick < most && world.Tick % 20 != 0 || world.Tick < most && Enumerable.Range(0, 30).Any(i => world.Order[i] != OrderKind.None)) world.Step();
-        int there = Enumerable.Range(0, 30).Count(i => world.Alive[i] && world.Map.Between(world.CellOf(i), goal) < 100_000L * 100_000);
-        output.WriteLine($"all on the way after {set / 20.0:F1} s, {there} there after {(world.Tick - tick) / 20} s");
-        Assert.True(set < 160, $"it took {set / 20} s until all were on their way");
+        // How many of one group jam at a ford is luck: of 16 that each set off at another moment, 23 to 30 got there. So five groups count together.
+        const int groups = 5;
+        int all = 0, drowned = 0;
+        for (int late = 0; late < groups; late++)
+        {
+            World world = Group(id, tick + late * 13, 30, out int goal);
+            int set = 0;
+            while (set < 300 && Enumerable.Range(0, 30).Any(i => !world.IsMoving(i))) { world.Step(); set++; }
+            int most = world.Tick + 18_000;
+            while (world.Tick < most && world.Tick % 20 != 0 || world.Tick < most && Enumerable.Range(0, 30).Any(i => world.Order[i] != OrderKind.None)) world.Step();
+            int there = Enumerable.Range(0, 30).Count(i => world.Alive[i] && world.Map.Between(world.CellOf(i), goal) < 100_000L * 100_000);
+            output.WriteLine($"all on the way after {set / 20.0:F1} s, {there} there after {(world.Tick - tick) / 20} s");
+            Assert.True(set < 160, $"it took {set / 20} s until all were on their way");
+            Assert.True(there >= 20, $"{there} of 30 got there, {world.LostToWater[0]} drowned");
+            (all, drowned) = (all + there, drowned + world.LostToWater[0]);
+        }
         // One or two tanks of 30 are lost to the sea when the group jams at a ford. Nobody has looked yet whether that can be better.
-        Assert.True(there >= 27, $"{there} of 30 got there, {world.LostToWater[0]} drowned");
+        Assert.True(all >= 27 * groups, $"{all} of {30 * groups} got there, {drowned} drowned");
     }
 
     [Fact]

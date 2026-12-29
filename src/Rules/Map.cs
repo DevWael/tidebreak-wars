@@ -93,6 +93,7 @@ public sealed partial class Map
         MapFile.CheckPlaces(Plan, Wide, High);
         (Width, Height) = (Math.Max(LeastWidth, Wide), Math.Max(LeastHeight, High));
         Cells = Width * Height;
+        _oneRow = (1L << 40) / Width + 1;
         (Ground, Floor, Kind) = (new int[Cells], new int[Cells], new byte[Cells]);
         (_closedFrom, _closedTo) = ([new int[Cells], new int[Cells], new int[Cells], new int[Cells]], [new int[Cells], new int[Cells], new int[Cells], new int[Cells]]);
         (_blocked, _tight, _ramp, _ice, _quick, _deck, _reached, _road, _wall) = (new bool[Cells], new byte[Cells], new bool[Cells], new bool[Cells], new bool[Cells], new byte[Cells], new int[Cells], new int[Cells], new int[Cells]);
@@ -249,8 +250,13 @@ public sealed partial class Map
     public int CellAt(int x, int y) =>
         Math.Clamp(y / CellSize, 0, Height - 1) * Width + Math.Clamp(x / CellSize, 0, Width - 1);
 
-    public int CentreX(int cell) => cell % Width * CellSize + CellSize / 2;
-    public int CentreY(int cell) => cell / Width * CellSize + CellSize / 2;
+    public int CentreX(int cell) => (cell - RowOf(cell) * Width) * CellSize + CellSize / 2;
+    public int CentreY(int cell) => RowOf(cell) * CellSize + CellSize / 2;
+
+    // cell / Width without dividing: it is asked for some hundred thousand times in a tick, and a division takes as long as ten other steps.
+    private readonly long _oneRow;
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private int RowOf(int cell) => cell >= 0 ? (int)(cell * _oneRow >> 40) : cell / Width;
 
     /// <summary>The square of the distance between two cells, in mm.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]

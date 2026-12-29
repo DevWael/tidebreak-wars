@@ -51,7 +51,7 @@ public sealed partial class StoryMap : Control
         MiniGround mini = _land.Mini;
         using (Image ground = Image.CreateFromData(mini.Wide, mini.High, false, Image.Format.Rgb8, mini.Ground)) _paint.SetShaderParameter("ground", Handed.Texture(ground));
         _paint.SetShaderParameter("height", Heights(mini));
-        _paint.SetShaderParameter("colours", Enumerable.Range(0, 8).Select(Sides.Colour).ToArray());
+        _paint.SetShaderParameter("colours", Enumerable.Range(0, 8).Select(n => Hdr.Numbers(Sides.Colour(n))).ToArray());
         _paint.SetShaderParameter("many", _fields.Length > 4);
         _paint.SetShaderParameter("wide", _size.X);
         _over = new Over(this) { MouseFilter = MouseFilterEnum.Ignore };
