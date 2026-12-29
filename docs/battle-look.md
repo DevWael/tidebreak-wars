@@ -104,6 +104,7 @@ Low, Medium and the Compatibility renderer, a base from near (75 m), and two mom
 ## Not reached, not proven
 
 - Crowds stay tangles, above all aircraft at the shore and at night. By the rules they may overlap; no paint cures that. More room between them is a matter of the rules.
+- The border of what is in sight is still a rather hard circle. Fraying it for nothing in the shader was tried and could hardly be seen, so it went out. Making it really wider needs a second, blurred picture of what is in sight, worked out in `game/Fog.cs` whenever units move: that costs time on the thread that draws.
 - No picture got a 9. The best measures are at 7, light and water, where this work moved nothing.
 - Nobody has seen it on a real graphics card, nor on the owner's MacBook.
 - The film of the first screen was taken before this. Its six shots still work, but it shows the land in the old colours until somebody takes it again.
