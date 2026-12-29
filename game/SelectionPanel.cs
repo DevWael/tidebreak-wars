@@ -542,12 +542,16 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         JobState.Ready => T("Ready. Click to find a place."), JobState.NoMoney => T("Waits for money."), JobState.MapFull => T("Unit limit reached."), JobState.NoPad => T("No room for more aircraft."), JobState.WaitsForEbb => T("Waits for low water."), JobState.NeedsBuilding => T($"Needs {Battle.Match.World.Types[own.Missing[job.Type] is >= 0 and var need ? need : job.Type].Name}."), _ => T($"Ready in {Minutes(job.TicksLeft)}. A right-click cancels."),
     };
 
+    /// <summary>The strip with keys at the bottom, while it is there.</summary>
+    public Rect2? Strip { get; private set; }
+
     /// <summary>
     /// A strip with keys at the bottom. While an order waits for a place it says what the mouse does then. Together with the
     /// hints for the first match it shows the first keys to know, and it goes with them.
     /// </summary>
     private void PaintHelp(Snapshot now)
     {
+        Strip = null;
         string esc = Game.Pad.Or(PadKey.Order, T("Right-click")), click = Game.Pad.Or(PadKey.Choose, T("Left-click")), drag = Game.Pad.Or(PadKey.Choose, T("Drag")), behind = Game.Pad.InUse ? Game.Pad.Sign(PadKey.Orders) + Game.Pad.Sign(PadKey.Order) : T("Shift"), leave = Game.Pad.Or(PadKey.Back, T("Esc")), cancel = T("cancel"), title = "";
         IReadOnlyList<(string Text, Color Colour)> about = Battle.Aiming >= 0 ? Hud.Part<PowerPanel>().About : [];
         (string Key, string Text)[] keys;
@@ -578,6 +582,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         float y = Battle.Selected.Count > 0 ? Card.Position.Y - Math.Max(GroupBar.High, Above) - 64 : Size.Y - 58;
         y -= more;
         var box = new Rect2(Mathf.Clamp(Size.X / 2 - wide / 2, 16, Math.Max(16, right - wide)), y, wide, 46 + more);
+        Strip = box;
         Box(this, box);
         Area(box);
         float x = box.GetCenter().X - told / 2 + 17;

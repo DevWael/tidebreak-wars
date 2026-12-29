@@ -51,11 +51,11 @@ public sealed partial class TogetherScreen
         AddChild(_warMap = CoastScreen.Of(_session, OwnAddress()));
         _warMap.Closed += Leave;
         _warMap.Triumph += () => Triumph?.Invoke();
-        _warMap.CountryWanted += _ => PickCountry(T("Your country"), false, Mine.Country, id => { Wish(Mine with { Country = id }); MatchChoice.SetCountry(id); Close(); }, _onMap!.IsEnemy);
+        _warMap.CountryWanted += _ => PickCountry(T("Your country"), false, Mine.Country, id => { Wish(_session!.Mine with { Country = id }); MatchChoice.SetCountry(id); Close(); }, _onMap!.IsEnemy);
         _warMap.ColourWanted += under => OpenList(under, T("Your colour"), 3,
         [
             .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Holder: Array.Find(_shown!.Chairs, o => o.Plays && o.Colour == c), Power: _onMap!.IsTaken(c))).Select(o => ($"Pick{o.c}", Sides.ColourNames[o.c], o.Holder != null && o.Holder != Mine ? o.Holder.Name : o.Power ? T("Enemy") : "", !o.Power && (o.Holder == null || o.Holder == Mine), Mine.Colour == o.c, // no text
-                (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => { CloseList(); Wish(Mine with { Colour = o.c }); }))),
+                (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => { CloseList(); Wish(_session!.Mine with { Colour = o.c }); }))),
         ]);
         _warMap.WarWanted += (id, level) =>
         {

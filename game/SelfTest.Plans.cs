@@ -33,6 +33,7 @@ public partial class SelfTest
     {
         // Before the match: on the picture of the coast.
         MatchChoice.SetBases(true);
+        await CheckPlansOnTheSetUp();
         MatchSetup setup = (MatchSetup.Teams(Seed, "Great Delta", "3v3", BotLevel.Hard, true) with { StartMoney = 0, MapKnown = true, Sea = SeaSpeed.LowWater }).With("germany", "usa", "france", "russia", "china", "iran");
         var loading = new LoadingScreen(setup, plans: true);
         main.Show(loading);
@@ -223,6 +224,32 @@ public partial class SelfTest
         await PadTap(JoyButton.B, 4);
     }
 
+    /// <summary>On the set-up with a friend: a line on the coast between the two sides, and a start place under it can still be pressed.</summary>
+    private async Task CheckPlansOnTheSetUp()
+    {
+        MatchChoice.SetMap("Great Delta"); // no text
+        MatchChoice.Arrange(0, 1, 1);
+        main.ShowStart();
+        await Done(() => CoastWork.IsReady(MatchChoice.Map));
+        await Frames(6);
+        ChalkBoard board = Find<ChalkBoard>(main).Single(b => b.IsVisibleInTree());
+        Rect2 all = board.GetGlobalRect();
+        using Image before = GetViewport().GetTexture().GetImage();
+        await Stroke(all.Position + all.Size * new Vector2(0.4f, 0.45f), all.Position + all.Size * new Vector2(0.6f, 0.6f));
+        await Until(() => EarlyPlan.Mine.Count == 1, 120);
+        await Frames(4);
+        Shoot("plans-setup");
+        using Image after = GetViewport().GetTexture().GetImage();
+        Vector2I middle = (Vector2I)Window(all.Position + all.Size * new Vector2(0.5f, 0.525f));
+        bool seen = Enumerable.Range(-3, 7).Any(y => before.GetPixelv(middle + new Vector2I(0, y)) is var a && after.GetPixelv(middle + new Vector2I(0, y)) is var b && Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) > 0.25f);
+        Check("on the set-up one draws on the coast and sees it", EarlyPlan.Mine is [{ Kind: PlanKind.Go }] && seen, $"{EarlyPlan.Mine.Count} {seen}");
+        await Click(SeenKey("Start3")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(6);
+        Check("a start place there can still be pressed, and the drawing stays", MatchChoice.Start == 2 && EarlyPlan.Mine.Count == 1, $"{MatchChoice.Start} {EarlyPlan.Mine.Count}");
+        MatchChoice.SetStart(0, null);
+        EarlyPlan.Forget();
+    }
+
     private async Task CheckPlansTogether()
     {
         (Session host, Mate friend) = await SitWithFriend("Lena", "france");
@@ -244,9 +271,9 @@ public partial class SelfTest
         Check("when she changes sides her drawing goes", await SoonIs(() => EarlyPlan.Theirs.Count == 0, 10) && EarlyPlan.Mine.Count == 1, $"{EarlyPlan.Theirs.Count}, {EarlyPlan.Mine.Count}");
         Listen();
         heard.Clear();
-        friend.Session.Wish(hers with { Team = 0 });
+        friend.Session.Wish(friend.Session.Mine with { Team = 0 });
         Check("when she comes back she gets mine again", await SoonIs(() => { Listen(); return heard.Any(n => n is { Act: HandAct.Lay, AtTable: true }); }, 10));
-        if (friend.Session.Table!.Chairs[1] is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });
+        if (friend.Session.Mine is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });
         await SoonIs(() => !SeenKey("Go")!.Disabled);
         await Frames(6);
         await HitKey("Go");

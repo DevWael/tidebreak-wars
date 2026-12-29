@@ -303,6 +303,31 @@ public class TogetherTests
     }
 
     [Fact]
+    public void Who_changes_sides_and_is_ready_at_once_stays_there()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        Session host = Session.Host(house, Passport.New("P0"), Villages.Table(2, 1, "Storm Coast"), clock: () => now, rules: 1);
+        Session guest = Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now, rules: 1);
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; host.Look(); guest.Look(); } }
+        Wait(1000);
+        int other = 1 - guest.Table!.Chairs[1].Team;
+        guest.Wish(guest.Mine with { Team = other });
+        guest.Wish(guest.Mine with { Ready = true });   // before the table has come back
+        Wait(500);
+        Assert.Equal((other, true), (host.Table!.Chairs[1].Team, host.Table.Chairs[1].Ready));
+        Assert.Equal((other, true), (guest.Table.Chairs[1].Team, guest.Mine.Ready));
+        // What the host does not take is forgotten after a moment.
+        host.Wish(host.Mine with { Colour = 3 });
+        Wait(500);
+        int had = guest.Table.Chairs[1].Colour;
+        guest.Wish(guest.Mine with { Colour = 3 });
+        Wait(2000);
+        Assert.Equal((had, had), (guest.Table.Chairs[1].Colour, guest.Mine.Colour));
+    }
+
+    [Fact]
     public void What_the_screens_know_of_the_past_goes_over_the_network()
     {
         var past = new Past([new Sunk(3, 1, 2, 4_000_000, -5, -700, 714, int.MinValue, 77, 1234, -1), new Sunk(4, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1)], [[100, 5, 6, 1, 0], [200, 7, 8, 0, 1]], [-1, 150]);
