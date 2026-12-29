@@ -82,7 +82,7 @@ public sealed partial class TogetherScreen : SidesScreen
     public TogetherScreen(string said = "", Session? session = null) => (_said, _session) = (said, session);
 
     /// <summary>For pictures: these matches stand in the list, and nobody is looked for.</summary>
-    internal void Pretend(params Invitation[] all) { _pretended = all; if (IsInsideTree()) ShowHouses(all); }
+    internal void Pretend(params Invitation[]? all) { _pretended = all; if (IsInsideTree()) ShowHouses(Houses); }
 
     public override void _Ready()
     {

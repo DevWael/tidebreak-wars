@@ -89,9 +89,16 @@ public sealed class Collapse
             Ruin.Fold or Ruin.Burst => Fold(), Ruin.Topple => Topple(), Ruin.Wound => Wound(), Ruin.Vehicle => Vehicle(), Ruin.Ship => Ship(), _ => Crash(),
         };
         int steps = Math.Min(900, (int)(most / Step));
-        _places = [.. _bodies.Select(_ => new Vector3[steps])];
-        _turns = [.. _bodies.Select(_ => new Quaternion[steps])];
+        // It is not known how long everything takes. So it is written down in arrays that are used again, and only what was needed is kept.
+        _places = [.. _bodies.Select(_ => System.Buffers.ArrayPool<Vector3>.Shared.Rent(steps))];
+        _turns = [.. _bodies.Select(_ => System.Buffers.ArrayPool<Quaternion>.Shared.Rent(steps))];
         Run(most, steps);
+        for (int n = 0; n < _places.Length; n++)
+        {
+            Vector3[] whole = _places[n];
+            _places[n] = whole[.._steps];
+            System.Buffers.ArrayPool<Vector3>.Shared.Return(whole);
+        }
     }
 
     // ---- Buildings ----
@@ -597,7 +604,7 @@ public sealed class Collapse
     {
         if (_scene.How == Ruin.Vehicle && Array.FindIndex(_model.Pieces, p => p.Kind == Piece.Hull) is > 0 and var hull)
             (_bodies[0], _bodies[hull], _places[0], _places[hull], _turns[0], _turns[hull]) = (_bodies[hull], _bodies[0], _places[hull], _places[0], _turns[hull], _turns[0]);
-        var picture = new Half[Keys * Rows * 4];
+        var bytes = new byte[Keys * Rows * 4 * 2];
         Transform3D back = _scene.Stands.AffineInverse();
         Quaternion stands = _scene.Stands.Basis.GetRotationQuaternion(), undo = stands.Inverse();
         for (int n = 0; n < _bodies.Length; n++)
@@ -621,11 +628,13 @@ public sealed class Collapse
         }
         Put(0, Rows - 1, _scene.Pose.R, _scene.Pose.G, _scene.Pose.B, _scene.Pose.A);
         Put(1, Rows - 1, Lasts, 0, 0, 0);
+        foreach (Quaternion[] turns in _turns) System.Buffers.ArrayPool<Quaternion>.Shared.Return(turns);
         _turns = []; // only the picture needs them
-        return System.Runtime.InteropServices.MemoryMarshal.AsBytes(picture.AsSpan()).ToArray();
+        return bytes;
 
         void Put(int column, int row, float a, float b, float c, float d)
         {
+            Span<Half> picture = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(bytes.AsSpan());
             int at = (row * Keys + column) * 4;
             (picture[at], picture[at + 1], picture[at + 2], picture[at + 3]) = ((Half)a, (Half)b, (Half)c, (Half)d);
         }

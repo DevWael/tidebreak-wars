@@ -41,6 +41,9 @@ public partial class Battle
 
     private GiantView? GiantOf(int slot) => Now.Giants.Find(g => g.Slot == slot);
 
+    // For itself, because a small function that remembers a unit is made anew for each unit of the loop around it.
+    private UnitType GrowsIn(int dock) => Match.World.Types.All.First(t => t.IsGiant && t.MadeBy.Contains(dock));
+
     private void DrawGiants(float tick, float level, float delta)
     {
         _shock = Mathf.MoveToward(_shock * Mathf.Exp(-3.2f * delta), 0, 0.02f * delta);
@@ -58,12 +61,12 @@ public partial class Battle
             float? aim = target >= 0 && target < Now.Count && Now.Alive[target] ? Mathf.Atan2(Now.Place[target].X - place.X, Now.Place[target].Z - place.Z) : null;
             Giants.Draw(giant, type, Now.Team[i], Now.Player[i], place, heading, level, tick, aim, BedAt, Sleeps(giant), ShineOf(type), Mission != null && Now.Called.ContainsKey(i) && type.Army == "nato" ? RedBands : null);
             Breathe(giant, type, place, level, tick, delta);
-            if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 1, place.Z), Vector3.Up, 24, 0.4f, new Color(0.62f, 1f, 0.58f, 0.95f));
+            if (Selected.Contains(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 1, place.Z), Vector3.Up, 24, ChosenLine, new Color(0.55f, 1f, 0.45f, 1f));
         }
         for (int i = 0; i < Now.Count; i++)
         {
-            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Now.Grows[i] <= 0 || Match.World.Types[Now.Type[i]] is not { Role: Role.GiantDock } dock) continue;
-            UnitType grows = Match.World.Types.All.First(t => t.IsGiant && t.MadeBy.Contains(dock.Index));
+            if (!Now.Alive[i] || Now.Kind[i] != Mover.Fixed || Now.Grows[i] <= 0 || Match.World.Types[Now.Type[i]] is not { Role: Role.GiantDock }) continue;
+            UnitType grows = GrowsIn(Now.Type[i]);
             Vector3 weld = Giants.DrawGrowing(grows, Now.Team[i], Now.Player[i], PlaceOf(i), Now.Heading[i], Now.Grows[i], BedAt);
             for (int n = 0; n < 2; n++) _effects.Weld(weld, 13, delta * 1.4f);
             _effects.Vent(weld + Vector3.Down * 6, Vector3.Up * 3, 1.6f, 3, delta);
@@ -175,7 +178,7 @@ public partial class Battle
         bool any = !_stilled; // the battle before this one, or before a jump in a replay, may have ended in the middle of a step
         _stilled = true;
         for (int n = 0; n < _treads.Length; n++) { any |= _treads[n].Z > 0; _treads[n].Z = Math.Max(0, _treads[n].Z - delta * 0.55f); }
-        if (any) RenderingServer.GlobalShaderParameterSet("treads", new Projection(_treads[0], _treads[1], _treads[2], _treads[3]));
+        if (any) RenderingServer.GlobalShaderParameterSet(Telling.Name("treads"), new Projection(_treads[0], _treads[1], _treads[2], _treads[3]));
     }
 
     private void Tread(Vector3 place, float force, float wide)

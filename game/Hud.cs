@@ -26,12 +26,30 @@ public sealed partial class Hud : Control
     public Alarms Alarms { get; }
     private readonly Minimap _minimap;
     private readonly List<HudPart> _parts = [];
+    /// <summary>Whether a point lies on a panel. A press asks this: <see cref="Battle.PointerOnScreen"/> is where the mouse was in the last picture, and a slow picture can be long ago.</summary>
+    public bool Covers(Vector2 point) { foreach (HudPart part in _parts) if (part.Covers(point)) return true; return false; }
     /// <summary>Whether a panel of the last frame lies there, so that labels of the battlefield can keep out of its way.</summary>
     public bool IsUnderPanel(Rect2 box)
     {
         // Asked for each bar in each picture: with Any and a small function for each part this was a third of all that a battle left for the collector.
         foreach (HudPart part in _parts) if (part.Touches(box)) return true;
         return false;
+    }
+
+    /// <summary>For a place beyond the picture: where at its edge an arrow has to stand, free of the panels, and which way it points.</summary>
+    /// <param name="room">Half of the room that it needs there.</param>
+    public (Vector2 At, Vector2 Way)? EdgeTo(Vector3 place, float room = 20)
+    {
+        Rect2 seen = new Rect2(Vector2.Zero, Size).Grow(-60);
+        Vector3 to = Battle.Camera.GlobalBasis.Inverse() * (place - Battle.Camera.GlobalPosition);
+        var side = new Vector2(to.X, to.Z < 0 ? -to.Y : Math.Abs(to.Z));
+        if (side.LengthSquared() < 0.01f) return null;
+        side = side.Normalized();
+        Vector2 half = seen.Size / 2, edge = seen.GetCenter() + side * Math.Min(half.X / Math.Max(0.001f, Math.Abs(side.X)), half.Y / Math.Max(0.001f, Math.Abs(side.Y)));
+        // What lies straight behind the clock of the sea must not be without an arrow: it comes in as far as it has to.
+        for (int step = 0; step < 16; step++, edge -= side * 24)
+            if (!IsUnderPanel(new Rect2(edge - Vector2.One * room, Vector2.One * room * 2))) return (edge, side);
+        return null;
     }
 
     /// <summary>How much of the screen all panels cover.</summary>
@@ -68,7 +86,7 @@ public sealed partial class Hud : Control
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
         else if (_stirred > 0) _stirred--;
         (MouseMoves, Mouse) = (mouse != Mouse, mouse);
-        if (MouseMoves || Battle.HoverUnit != _over) (_over, _pointedAt) = (Battle.HoverUnit, Clock);
+        if (MouseMoves || Stirs || Battle.Focus != _view) (_view, _pointedAt) = (Battle.Focus, Clock); // a controller moves the view instead. But not a unit that walks under a mouse at rest
         // It still lies where START was, and there the build menu is now: no card before it is moved.
         _rested ??= mouse;
         if (mouse != _rested) _touched = true;
@@ -92,7 +110,7 @@ public sealed partial class Hud : Control
     /// <summary>For the pictures: the mouse has lain still for long.</summary>
     public void LieStill() => _pointedAt = Clock - 60;
     private double _pointedAt;
-    private int _over = -1;
+    private Vector3 _view;
     private Vector2? _rested;
     private bool _touched;
     private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere

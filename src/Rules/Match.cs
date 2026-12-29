@@ -117,18 +117,24 @@ public sealed partial class Match
     {
         if (Winner >= 0) return;
         // They look at the same moment and take turns in giving orders first, so no side has the edge.
+        Steps.To("computers"); // no text
         for (int n = 0; n < _bots.Count; n++) _bots[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _bots.Count].Think();
         for (int n = 0; n < _builders.Count; n++) _builders[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _builders.Count].Think();
         for (int n = 0; n < _pilots.Count; n++) _pilots[n].Think();
+        Steps.To("big weapons of computers"); // no text
         for (int n = 0; n < _minds.Count; n++) _minds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _minds.Count].Think();
+        Steps.To("supplies of computers"); // no text
         for (int n = 0; n < _boonMinds.Count; n++) _boonMinds[(n + _first + World.Tick / Tide.TicksPerSecond / 6) % _boonMinds.Count].Think();
+        Steps.To("bases"); // no text
         RunBases();
         RunSurvival();
         RunIsle();
         RunMission();
+        Steps.To("big weapons"); // no text
         RunPowers();
         RunWild();
         World.Step();
+        Steps.To("the match"); // no text
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
         PayForMines();

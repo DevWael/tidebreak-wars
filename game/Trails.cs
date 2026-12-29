@@ -57,9 +57,11 @@ public sealed class Trails
     }
 
     /// <summary>The marks of a square. The first mark on it makes them.</summary>
-    private byte[] Marks(int square)
+    private byte[] Marks(int square) => _marks[square] ?? NewMarks(square);
+
+    // For itself: the function in it makes something at the start, also where it is not needed.
+    private byte[] NewMarks(int square)
     {
-        if (_marks[square] is { } known) return known;
         // How deep it is there decides only how fast a mark fades: that can come a moment later, and the picture does not wait.
         Beside.Run(() =>
         {

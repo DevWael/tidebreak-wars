@@ -21,6 +21,8 @@ internal sealed class Origin
     /// <summary>What all matches share and never change: units, weapons, countries, the plan of the map.</summary>
     public readonly Dictionary<object, int> Tables = new(ReferenceEqualityComparer.Instance);
     private readonly List<object> _tables = [];
+    /// <summary>The bytes of all large lists together.</summary>
+    public long Size { get; private set; }
     private readonly HashSet<int> _claimed = [];
     private bool _inTables;
 
@@ -55,6 +57,7 @@ internal sealed class Origin
     public void Note(object list, ReadOnlySpan<byte> bytes)
     {
         if (_inTables || bytes.Length < Large) return;
+        Size += bytes.Length;
         var prints = new ulong[(bytes.Length + PieceSize - 1) / PieceSize];
         for (int n = 0; n < prints.Length; n++) Total = (Total ^ (prints[n] = Print(Piece(bytes, n)))) * 1099511628211UL;
         Prints.Add(list, prints);
@@ -69,6 +72,7 @@ internal sealed class Origin
     private static ReadOnlySpan<byte> Piece(ReadOnlySpan<byte> bytes, int n) => bytes.Slice(n * PieceSize, Math.Min(PieceSize, bytes.Length - n * PieceSize));
 
     /// <summary>Four sums side by side, because this looks at the whole map each time.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
     public static ulong Print(ReadOnlySpan<byte> bytes)
     {
         ulong a = 1, b = 2, c = 3, d = 4;

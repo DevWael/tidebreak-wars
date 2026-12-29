@@ -32,7 +32,9 @@ public partial class Stalls : Node
 
     private static long _saved, _changed;
     /// <summary>A save has held up the rules, for as many ticks of the clock.</summary>
-    public static void Saved(long took) => Interlocked.Add(ref _saved, took);
+    public static void Saved(long took) { Interlocked.Add(ref _saved, took); LastSave = took * 1000.0 / Stopwatch.Frequency; }
+    /// <summary>How long the last one took, in ms.</summary>
+    public static double LastSave { get; private set; }
     private static void Changed() => _changed = Stopwatch.GetTimestamp();
 
     // ---- Each picture ----
@@ -48,6 +50,14 @@ public partial class Stalls : Node
     private bool _long;                             // a long picture since then: it is the reason, and is noted by itself
     private readonly List<Stall> _open = [];
     private double _minutes;
+    private CleanUps _cleaned = new();              // of this match
+    private double _played;                         // minutes of this match
+    private int _ticks, _slowTicks, _saves;          // of this match, and how many ticks took over 50 ms, the time that each of them has
+    private (double Took, string Of) _slowest;
+    private double _longestSave;
+    private const int Near = 5;
+    private readonly List<Stall> _near = [];         // the longest pictures of this match that were too short to be noted at once
+    private int _pictures, _over, _overBy, _far, _farBy; // pictures of this match, those over 16 and over 33 ms, and for how many of them a clean-up was the reason
     private bool _rests = true;
 
     private sealed class Stall
@@ -74,7 +84,8 @@ public partial class Stalls : Node
         GetTree().ProcessFrame -= Begin;
         RenderingServer.FramePreDraw -= Ready;
         RenderingServer.FramePostDraw -= Drawn;
-        foreach (Stall stall in _open) Add(stall);
+        foreach (Stall stall in _open) if (stall.Kind == "world" || stall.Took > _picture) Add(stall); // no text
+        if (_battle != null) MatchIsOver();
         Write();
     }
 
@@ -102,17 +113,31 @@ public partial class Stalls : Node
 
         // The first picture after a pause, or in a new match, still belongs to what was before.
         bool fair = goes && !_rests && battle == _battle;
+        if (battle != _battle && _battle != null) MatchIsOver();
+        double stop = _cleaned.Look(fair);
+        if (fair)
+        {
+            _pictures++;
+            _played += took / 60_000;
+            if (took > 16.7) { _over++; if (took - stop < 16.7) _overBy++; }
+            if (took > 33.4) { _far++; if (took - stop < 33.4) _farBy++; }
+        }
+        // The first ten seconds are another matter: much happens for the first time then, and it would push out what comes later.
+        if (fair && _played > 1 / 6.0 && took > _picture / 2 && took <= _picture && (_near.Count < Near || took > _near.Min(s => s.Took)))
+            _open.Add(Picture(took, from, now, paused, translated, small, middle, large, fetched - _fetched, pushed - _pushed));
         if (fair && took > _picture) { _open.Add(Picture(took, from, now, paused, translated, small, middle, large, fetched - _fetched, pushed - _pushed)); _long = true; }
         if (!fair || battle!.Now.Tick != _tick)
         {
             double usual = goes ? 1000.0 / Tide.TicksPerSecond / Math.Max(0.01, battle!.Speed) : 0, stood = Ms(_shown, now);
-            double tick = Spent.TakeLongest();
+            var tick = Spent.TakeLongest();
+            if (fair) { _ticks++; if (tick.Took > 50) _slowTicks++; if (tick.Took > _slowest.Took) _slowest = tick; }
             double saving = Interlocked.Exchange(ref _saved, 0) * 1000.0 / Stopwatch.Frequency;
+            if (saving > 0) { _saves++; _longestSave = Math.Max(_longestSave, saving); }
             if (fair && !_long && stood > Math.Max(_stand, 3 * usual)) _open.Add(Stand(stood, tick, saving, paused - _paused));
             (_shown, _long, _tick) = (now, false, battle?.Now.Tick ?? 0);
         }
         // Asking the engine costs a little more, so not for each picture.
-        if (took > _picture || Engine.GetProcessFrames() % 30 == 0) _shaders = Shaders;
+        if (took > _picture / 2 || Engine.GetProcessFrames() % 30 == 0) _shaders = Shaders;
         (_battle, _rests, _paused, _translated, _small, _middle, _large) = (battle, !goes, paused, translated, small, middle, large);
         (_fetched, _pushed) = (fetched, pushed);
         Spent.Sum(_before);
@@ -156,24 +181,23 @@ public partial class Stalls : Node
         string parts = string.Join(", ", Enumerable.Range(0, _spent.Length).Where(n => _spent[n] > 2).OrderByDescending(n => _spent[n]).Take(3).Select(n => $"{Spent.Names[n]} {N1(_spent[n])}"));
         if (parts != "") more.Append($" ({parts})");
         more.Append($" + drawing {N1(drawing)} + after it {N1(after)}"); // no text
-        if (clean > 1 || large > _large) more.Append($" · clean-up {N1(clean)} ms, {small - _small - (middle - _middle)} small, {middle - _middle - (large - _large)} middle, {large - _large} large"); // no text
-        if (shaders > 0) more.Append($" · {shaders} new shaders"); // no text
+        more.Append($" · longest tick beside it {Tick(Spent.Longest())} · save {N1(saving)} · {shaders} new shaders · clean-up {N1(clean)}"); // no text
+        if (clean > 1 || large > _large) more.Append($" of {small - _small - (middle - _middle)} small, {middle - _middle - (large - _large)} middle, {large - _large} large"); // no text
         if (translated - _translated > 3) more.Append($" · translated {N1(translated - _translated)} ms"); // no text
-        if (saving > 1) more.Append($" · saving {N1(saving)} ms beside it"); // no text
         if (fetched > 0) more.Append($" · {fetched} pages came back from the disk"); // no text
         if (pushed > 20) more.Append($" · {pushed} times another program came first"); // no text
         if (_changed > 0 && changed < 5000) more.Append($" · graphics changed {N1(changed / 1000)} s before"); // no text
         return new Stall { Kind = "picture", Match = Where(), At = DateTime.Now, Took = took, Why = why, More = more.ToString() }; // no text
     }
 
-    private Stall Stand(double stood, double tick, double saving, double clean)
+    private Stall Stand(double stood, (double Took, string Of) tick, double saving, double clean)
     {
-        string why = _battle!.Together != null ? "waits for the others" : saving > stood * 0.4 ? "saving" : tick > stood * 0.4 ? "a long tick of the rules" : clean > stood * 0.4 ? "clean-up of the memory" : "nothing known"; // no text
-        var more = new StringBuilder($"longest tick {N1(tick)} ms"); // no text
-        if (saving > 1) more.Append($" · saving {N1(saving)} ms"); // no text
-        if (clean > 1) more.Append($" · clean-up {N1(clean)} ms"); // no text
+        string why = _battle!.Together != null ? "waits for the others" : saving > stood * 0.4 ? "saving" : tick.Took > stood * 0.4 ? "a long tick of the rules" : clean > stood * 0.4 ? "clean-up of the memory" : "nothing known"; // no text
+        var more = new StringBuilder($"longest tick {Tick(tick)} · save {N1(saving)} · clean-up {N1(clean)}"); // no text
         return new Stall { Kind = "world", Match = Where(), At = DateTime.Now, Took = stood, Why = why, More = more.ToString() }; // no text
     }
+
+    private static string Tick((double Took, string Of) tick) => N1(tick.Took) + (tick.Of == "" ? "" : $" ({tick.Of})");
 
     private string Where()
     {
@@ -190,7 +214,21 @@ public partial class Stalls : Node
         Rid view = GetViewport().GetViewportRid();
         if (stall.Kind == "picture") stall.More += $" · lately setup {N1(Strain.Setup)}, lists {N1(RenderingServer.ViewportGetMeasuredRenderTimeCpu(view))}, graphics card {N1(RenderingServer.ViewportGetMeasuredRenderTimeGpu(view))}"; // no text
         stall.More += $" · {Video.DrawnLines:F0} lines · memory {System.Environment.WorkingSet >> 20} MB, C# {GC.GetTotalMemory(false) >> 20}, pictures {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed) >> 20}"; // no text
-        Add(stall);
+        if (stall.Kind == "world" || stall.Took > _picture) { Add(stall); return; } // no text
+        _near.Add(stall);
+        if (_near.Count > Near) _near.Remove(_near.MinBy(s => s.Took)!);
+    }
+
+    private const string Cleaned = "clean-ups"; // no text
+
+    // One line for each match of more than a minute: the clean-ups of C# in it, also where none of them was long enough to be noted.
+    private void MatchIsOver()
+    {
+        if (_played > 1) Add(string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {Cleaned} in {_played:F1} min · {_pictures} pictures, over 16.7 ms {_over} ({_overBy} by a clean-up), over 33.4 ms {_far} ({_farBy}) · {_ticks} ticks, over 50 ms {_slowTicks}, longest {Tick(_slowest)} · {_saves} saves, longest {N1(_longestSave)} ms · {_cleaned.Told}")); // no text
+        foreach (Stall stall in _near.OrderByDescending(s => s.Took)) if (_played > 1) Add(stall);
+        _near.Clear();
+        (_ticks, _slowTicks, _saves, _slowest, _longestSave) = (0, 0, 0, default, 0);
+        (_cleaned, _played, _pictures, _over, _overBy, _far, _farBy) = (new(), 0, 0, 0, 0, 0, 0);
     }
 
     // ---- The file ----
@@ -200,10 +238,12 @@ public partial class Stalls : Node
     private bool _fresh;
     private long _wrote;
 
-    private void Add(Stall stall)
+    private void Add(Stall stall) => Add($"{stall.At:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {stall.Kind} {stall.Took:F0} ms · {stall.Why} · {stall.Match} · {stall.More}"); // no text
+
+    private void Add(string line)
     {
         if (_lines == null) (_early, _lines) = Read();
-        _lines.Add($"{stall.At:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {stall.Kind} {stall.Took:F0} ms · {stall.Why} · {stall.Match} · {stall.More}"); // no text
+        _lines.Add(line);
         if (_lines.Count > Most) _lines.RemoveRange(0, _lines.Count - Most);
         _fresh = true;
     }
@@ -244,6 +284,10 @@ public partial class Stalls : Node
     public static IEnumerable<string> Told(int newest = 60)
     {
         (double minutes, List<string> lines) = Read();
+        string[] cleaned = [.. lines.Where(l => l.Contains($" · {Cleaned} in "))];
+        lines.RemoveAll(cleaned.Contains);
+        if (cleaned.Length > 0) yield return $"Clean-ups of C# in the newest {Math.Min(20, cleaned.Length)} matches:"; // no text
+        foreach (string line in cleaned.TakeLast(20)) yield return "  " + line;
         if (lines.Count == 0) { yield return minutes < 1 ? "Stops in matches: nothing was played yet with a version that notes them." : $"Stops in matches: none in {minutes:F0} minutes."; yield break; } // no text
         yield return $"Stops in matches, the newest {lines.Count} in at most {minutes:F0} minutes (pictures over {LongPicture:F0} ms, a world that stands over {LongStand:F0} ms):"; // no text
         foreach (var why in lines.Select(l => l.Split(" · ")).Where(p => p.Length > 3).GroupBy(p => $"{p[2].Split(' ')[0]}: {p[3]}").OrderByDescending(g => g.Count()))

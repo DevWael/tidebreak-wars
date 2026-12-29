@@ -29,6 +29,14 @@ public static class Cursors
         Input.SetCustomMouseCursor(picture, Input.CursorShape.Arrow, shape == Shape.Arrow ? new Vector2(2, 2) * points / 24 : Vector2.One * points / 2);
     }
 
+    /// <summary>Where a menu can be drawn on, and has the pointer of a cross, that is a piece of chalk from now on.</summary>
+    public static void TakeChalk()
+    {
+        if (DisplayServer.GetName() == "headless") return;
+        int points = OS.GetName() == "macOS" ? 32 : Math.Clamp((int)(32 * DisplayServer.WindowGetSize().Y / 1080f) / 4 * 4, 24, 96); // no text
+        Input.SetCustomMouseCursor(Handed.Texture(Icons.Drawn(Drawing(Shape.Chalk, false), points)), Input.CursorShape.Cross, Vector2.One * points / 2);
+    }
+
     /// <summary>Gives the normal pointer of the computer back.</summary>
     public static void Leave()
     {

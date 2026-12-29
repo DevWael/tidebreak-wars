@@ -438,14 +438,18 @@ public sealed partial class World
     public void Step()
     {
         Searches = CellsSearched = 0;
+        Steps.To("orders"); // no text
         FeelWeather();
         FeelNight();
         foreach (Command command in _commands) Obey(command);
         _commands.Clear();
         FillBuckets();
+        Steps.To("walls and marches"); // no text
         if (Map.HasWalls) RunWalls();
         March();
+        Steps.To("fields, houses and transports"); // no text
         if (Settings.Combat) { FadeCopies(); RunStorms(); RunFields(); Suffer(); if (Houses.Length > 0) RunHouses(); RunDefences(); RunCharms(); RunBroods(); RunLandings(); RunLifts(); RunTransports(); if (Smokes.Count > 0) RunSmokes(); if (Giants.Count > 0) RunGiants(); FindJammers(); CountPending(); FindAlarms(); }
+        Steps.To("aiming and shooting"); // no text
         for (int n = 0; n < Count; n++)
         {
             int i = Tick % 2 == 0 ? n : Count - 1 - n; // nobody is always first
@@ -467,12 +471,16 @@ public sealed partial class World
             else if (moves && !giant && (Tick + _beat[i]) % MindEvery == 0) Mind(i);
             if (IsStopped(i) || NoPower[i] || Tick < _blindUntil[i] || _within[i] != 0 && IsStormed(_within[i] - 1)) Aim[i] = -1; else Fight(i);
         }
+        Steps.To("mines, abilities and hits"); // no text
         if (Settings.Combat) { RunMines(); Land(); RunAbilities(); Resolve(); SpendDrones(); SinkDrones(); HoldLinks(); }
+        Steps.To("searching ways"); // no text
         FindPaths();
+        Steps.To("moving"); // no text
         Move();
         if (Settings.Combat) Crush();
         if (Settings.Combat) { Weather(); Surface(); }
         Tick++;
+        Steps.To("sight"); // no text
         foreach (TeamView view in Views) view.Look();
     }
 
@@ -601,7 +609,8 @@ public sealed partial class World
     public bool WaitsForTide(int i) => _later[i] >= 0;
 
     /// <summary>The orders that wait behind the present one. The target is a slot, or -1 when it is gone.</summary>
-    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
+    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : FullPlanOf(i);
+    private (OrderKind Kind, int Cell, int Target)[] FullPlanOf(int i) => [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 

@@ -112,6 +112,14 @@ public partial class SelfTest
         HideWorld(battle);
         await End(1);
         Check("a defeat counts for the rival", RivalScore.Of(Find<LastWordCard>(main).Single().Rival!.Value.Rivalry) == "2 : 3");
+        Check("after a defeat the same match again is the golden key, and one level less a quiet one", FindButton(main, "Play again") is { } same && same.HasMeta(PadMenus.Main) && FindButton(main, "Play on Hard") is { } less && !less.HasMeta(PadMenus.Main));
+        await Press("Play on Hard");
+        await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
+        Check("easier is the same rival, one level down", Running()!.Match.Setup is var fourth && RivalMatch.Of("iran")!.Is(fourth) && fourth.Players[1].Computer == BotLevel.Hard && MatchChoice.RivalLevel == BotLevel.Hard);
+        MatchChoice.SetRivalLevel(BotLevel.Admiral); // as it was: the controller goes on from it below
+        battle = Running()!;
+        HideWorld(battle);
+        await End(1);
         // The most that can stand there: five medals and two pieces of news, in the largest letters.
         foreach (int size in (int[])[4, 2])
         {
@@ -172,7 +180,7 @@ public partial class SelfTest
         Records.Reload();
         main.ShowRivals();
         await Frames(6);
-        Check("a broken line harms nothing", Card("egypt").Score == "2 : 1" && Card("iran").Score == "2 : 3");
+        Check("a broken line harms nothing", Card("egypt").Score == "2 : 1" && Card("iran").Score == "2 : 4");
         await Tap(Key.Escape);
         await Frames(4);
         Check("Esc leads back to the first screen", FindButton(main, "Quick match") != null);

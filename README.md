@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.22. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.23. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -116,7 +116,7 @@ There are two kinds of match:
 
 ![A base with the build menu, and a Foundry making a Thunderhead](design/shots/base.jpg)
 
-The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, Gameplay.
+The first match with a base shows hints from the first power plant to the first tank. They switch themselves off after it, and come back in Settings, View.
 
 **The build menu** sits under the minimap: E structures, R defences, Y vehicles, I ships. Click a picture to order, Shift-click for ten units, right-click to take one back. Rest the mouse on a picture for its price, time, strong and weak sides. What is missing for a locked one stands on its picture. The tab of a page shows with a thin bar what is being made there, and is green when a building is ready. That one waits until you find a place for it: green ground stays dry, amber floods, blue is always deep, and red says why not. F puts it on sea legs. Every unit says whether it will be ready in time for the tide. Z sells, C repairs, and a right-click with a factory selected sets where its new units go.
 
@@ -124,7 +124,7 @@ The first match with a base shows hints from the first power plant to the first 
 
 **What happens elsewhere** is told by the narrator and by a ring on the small map. The Space key goes there, again: to the event before.
 
-**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, the speed of the sea, how many things each of your buildings makes at the same time, the distance, the angle and the rotation of the camera, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, health bars, hints, bright flashes, a pause when another window is in front, and whether your matches are saved in your record. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
+**Settings** are in the first menu and on the pause screen (Esc): graphics, video, sound, gameplay, view and controls. Every change works at once, and a panel beside the list says what the setting does. **Gameplay** has the speed at which a match starts, the speed of the sea, how many things each of your buildings makes at the same time, what new units do without orders (guard, aggressive or hold ground), whether they use every ability by themselves, a pause when another window is in front, and whether your matches are saved in your record. **View** has health bars, hints, bright flashes and the like, and the distance, the angle and the rotation of the camera. "Find the best for me" measures the computer and chooses the graphics preset. The **speed test** is beside it; both are only there when no match is running.
 
 **The speed of the sea** is in Settings, Gameplay, and in the rules of the match set-up. Both change the same choice, and it holds for the next match that starts, for you and for the computer. A whole tide takes 8 minutes (Normal), 16 (Slow, which the game chooses until you change it) or 32 (Very slow). Or switch it off: at low water tanks go everywhere and ships only in deep channels, at high water ships and hovercraft go everywhere and tanks stay on high ground.
 

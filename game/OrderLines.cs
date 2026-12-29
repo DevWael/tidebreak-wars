@@ -49,7 +49,8 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
     }
 
     /// <summary>The signs say what, their colour how it stands. The words are there for all with the key for plans, else only for the sign under the mouse.</summary>
-    private bool Speaks(Vector2 sign) => Battle.ShowsPlans || !Battle.PointerOnScreen && sign.DistanceTo(Hud.Mouse) < 40;
+    // Beside the mouse stands what a click would do: two at one place cannot be read.
+    private bool Speaks(Vector2 sign) => Battle.ShowsPlans || Hud.Part<PointerAdvice>().Said == "" && !Battle.PointerOnScreen && sign.DistanceTo(Hud.Mouse) < 40;
 
     private Vector2? OnScreen(Vector3 place) => Battle.SignAt(place);
 
