@@ -71,7 +71,7 @@ public partial class Battle
             if (field.Helps)
             {
                 _domes.Crate(place, (float)_clock * 0.4f);
-                Dots(place, level, field.Radius, field.Ours ? new Color(1f, 0.82f, 0.35f, 0.85f * strong) : new Color(1f, 0.42f, 0.25f, 0.8f * strong));
+                if (!field.Ours || PointsAt(place, field.Radius)) Dots(place, level, field.Radius, field.Ours ? new Color(1f, 0.82f, 0.35f, 0.85f * strong) : new Color(1f, 0.42f, 0.25f, 0.8f * strong));
                 _effects.Supplies(place, field.Radius, delta);
                 continue;
             }

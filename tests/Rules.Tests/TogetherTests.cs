@@ -242,6 +242,22 @@ public class TogetherTests
         Assert.Equal(1500, match.World.Tick + (match.Winner >= 0 ? 1500 - match.World.Tick : 0));
     }
 
+    /// <summary>Numbers that he had sent before he got the right state come in while he is building it: they say nothing about the new one.</summary>
+    [Fact]
+    public void Who_got_the_right_state_is_not_repaired_again_for_what_he_said_before()
+    {
+        string told = Villages.Play(3, 0, 900, 5, "Storm Coast", new Weather(120, 60, 0, 0), 16, "300:cheat=1");
+        Assert.True(told.StartsWith("ok"), told);
+    }
+
+    /// <summary>The host crashes, and somebody has got more turns of him than the new host. He says so once, and is not taken for somebody who stands still.</summary>
+    [Theory, InlineData(1), InlineData(4)]
+    public void Who_is_ahead_of_the_new_host_holds_nobody_up(int seed)
+    {
+        string told = Villages.Play(4, 0, 900, seed, "Storm Coast", new Weather(120, 60, 10, 3), 16, "300:crash=0");
+        Assert.True(told.StartsWith("ok"), told);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("300:cheat=1;900:leave=2;1300:back=2")]

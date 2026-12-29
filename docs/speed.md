@@ -217,9 +217,9 @@ The time before is the sum of two runs on the same machine: the first ended afte
 
 | What | Limit | Now | If it fails |
 | --- | --- | --- | --- |
-| Looks into pictures for one point of the ground, every branch taken | 45 | 44 | Put two pictures into the channels of one, or look only where it can be seen |
-| The same for the sea | 32 | 30 | |
-| Units and buildings | 9 | 5 | |
+| Looks into pictures for one point of the ground, every branch taken | 45 | 45 | Put two pictures into the channels of one, or look only where it can be seen |
+| The same for the sea | 32 | 32 | |
+| Units and buildings | 9 | 8 | |
 | Any other shader | 12 | | |
 | Lists in a shader, `textureGrad` | none | none | Use single variables; `textureLod` with the size worked out once |
 | Triangles of the ground of a map. On a map larger than 640 m the ground may be up to 6 times less exact to get there, see `GroundShape.Fit` | 330,000 | up to 298,000 | Smooth away small bumps in the map file, or allow more error in `GroundShape.Allowed` where nobody sees it |

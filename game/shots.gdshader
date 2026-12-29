@@ -26,6 +26,7 @@ void vertex() {
 	float slow = (1.0 - exp(-brake * age)) / brake, size = max(0.0, size_of.x + size_of.y * slow), fly = MODEL_MATRIX[2].z;
 	puff = vec4(MODEL_MATRIX[2].y, age / life, seed, seed * 6.28 + age * (seed - 0.5));
 	paint = COLOR;
+	if (is(SMOKE)) paint.a *= mix(1.0, 0.55, smoothstep(3.5, 10.0, size)); // a great cloud is thin, or it would hide who fights
 	more = vec2(INSTANCE_CUSTOM.w, fly); // of a glare: how it is turned, and its form
 	lit_by = vec3(0.0);
 	light_way = vec2(0.0);

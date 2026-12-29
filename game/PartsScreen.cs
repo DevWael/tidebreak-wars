@@ -51,7 +51,6 @@ public sealed partial class PartsScreen : Control
         Menu.Rule(rules, "Part3", T("Giants"), ["", ""], 1, 1, _ => View("giants"), _ => { });
         Menu.Rule(rules, "Part4", T("Powers"), ["", ""], 0, 1, _ => BoonArt.Of(BoonKind.Drop), _ => { });
         Menu.Rule(rules, "Part5", T("Wild land"), ["", ""], 1, 1, _ => View("wild"), _ => { }, T("Not on this map"));
-        Menu.Gap(rules);
         HBoxContainer colours = Menu.Row(rules, 8);
         foreach (Color colour in (Color[])[Kit.Rest, Kit.Quiet, Kit.Chosen, Kit.Changed, Kit.Ally, Kit.Enemy, Kit.Warning, Kit.Corner]) colours.AddChild(new ColorRect { Color = colour, CustomMinimumSize = new Vector2(0, Kit.Low), SizeFlagsHorizontal = SizeFlags.ExpandFill });
 
@@ -72,10 +71,12 @@ public sealed partial class PartsScreen : Control
         Menu.Quietly(Menu.Row(rest), "192.168.1.20", () => { }, "copy"); // no text
         Menu.Gap(rest);
 
-        HBoxContainer foot = Menu.Row(body, 16);
-        Menu.Key(foot, T("Back"), () => { }, 170, Kit.High, size: Kit.Text, icon: "back");
-        Menu.Gap(foot);
-        Menu.Key(foot, T("Start"), () => { }, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
+        // ---- The foot of the first screen and the set-up ----
+        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, SlabFoot.High - 24), MouseFilter = MouseFilterEnum.Ignore });
+        SlabFoot foot = SlabFoot.On(this);
+        foot.Small(T("Back"), "back", () => { });
+        foot.Small(T("SETTINGS"), "gear", () => { });
+        foot.Begin(T("Start"), () => { });
     }
 
     private sealed partial class Disc(int? colour, int? start) : Control

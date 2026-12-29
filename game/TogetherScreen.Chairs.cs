@@ -33,10 +33,16 @@ public sealed partial class TogetherScreen
         _high = plan ? _tight ? Kit.Low : Kit.High : _shown.Story != null ? Kit.Tall : RowHigh(shown.Length);
         _grouped = _shown.Race == null && _shown.Story == null && !plan;
         int[] used = [.. shown.Select(n => chairs[n].Team)];
+        // When nobody knows any of the computers the word stands once, beside the name of a side.
+        Chair[] computers = [.. shown.Select(n => chairs[n]).Where(c => c.Kind == ChairKind.Computer)];
+        _nobody = _grouped && computers.Length > 1 && computers.All(c => Nation.Find(c.Country) == null);
+        bool told = !_nobody;
         if (_grouped)
             foreach (Group group in GroupsOf(used, Mine.Team))
             {
-                SideHead(list, group.Name, group.Own);
+                bool tells = !told && computers.Any(c => group.Teams.Contains(c.Team));
+                told |= tells;
+                SideHead(list, group.Name, group.Own, tells ? T("Surprise") : "");
                 foreach (int n in shown) if (group.Teams.Contains(chairs[n].Team)) AddChair(list, n, chairs[n]);
             }
         else foreach (int n in shown) AddChair(list, n, chairs[n]);
@@ -57,6 +63,7 @@ public sealed partial class TogetherScreen
     }
 
     private float _high; // of a row
+    private bool _nobody; // of the computers is known
     private bool _grouped; // the rows stand below the names of the sides
 
     /// <summary>What is seen below few rows: who comes for all of them, the enemies, the others in a race, or while nobody is there yet the own army.</summary>
@@ -121,7 +128,8 @@ public sealed partial class TogetherScreen
         Chair[] chairs = _shown!.Chairs;
         int[] people = Seats(chairs);
         BotLevel level = LevelNow(chairs);
-        if (_shown.Waves != null || _shown.Story != null)
+        bool story = _shown.Story != null;
+        if (_shown.Waves != null || story)
         {
             // There are more places again. The new table comes only with the next letter, so they are counted here.
             TakeMap(kind ?? (() => MatchChoice.SetBases(true)));
@@ -129,7 +137,7 @@ public sealed partial class TogetherScreen
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, Math.Max(0, room - chairs.Length)).Select(n => new Chair(ChairKind.Closed, n))];
         }
         for (int n = 0, person = 0; n < chairs.Length; n++)
-            if (people.Contains(n)) _session!.SetChair(n, chairs[n] with { Team = team(person++) });
+            if (people.Contains(n)) _session!.SetChair(n, (story && chairs[n].Kind == ChairKind.Open ? new Chair(ChairKind.Open, 0) : chairs[n]) with { Team = team(person++) }); // nobody waits for the country of a mission any more
             else _session!.SetChair(n, against-- > 0 ? new Chair(ChairKind.Computer, 1, chairs[n].Kind == ChairKind.Computer ? chairs[n].Country : Table.Any, Level: level) : new Chair(ChairKind.Closed, n));
     }
 
@@ -159,7 +167,7 @@ public sealed partial class TogetherScreen
     {
         bool me = at == _session!.Chair, person = chair.Kind == ChairKind.Person, open = chair.Kind == ChairKind.Open, story = _shown!.Story != null, mayDress = !story && (me || IsHost && chair.Kind == ChairKind.Computer), mayTeam = me || IsHost;
         RowPlate row = Plate(into, _high, !_grouped ? null : chair.Team == Mine.Team ? Kit.Ally : Kit.Enemy);
-        var key = open ? (Button)new OpenKey() : new FaceKey(Nation.Find(chair.Country), person ? chair.Name : null) { Mine = me, Won = () => person ? CupsOf(at) : default };
+        var key = open ? (Button)new OpenKey() : new FaceKey(Nation.Find(chair.Country), person ? chair.Name : _nobody && chair.Kind == ChairKind.Computer ? "" : null) { Which = at, Mine = me, Won = () => person ? CupsOf(at) : default };
         (key.Name, key.CustomMinimumSize, key.SizeFlagsHorizontal, key.Disabled) = ($"Country{at}", new Vector2(150, 0), SizeFlags.ExpandFill, !mayDress || open); // no text
         key.Pressed += () =>
         {

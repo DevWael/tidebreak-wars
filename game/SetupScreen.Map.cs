@@ -23,7 +23,9 @@ public sealed partial class SetupScreen
     {
         private readonly List<Button> _keys = [];
         private bool _near; // the mouse is on the map: then it shows more than the places
-        private const float Reach = 20;
+        public const float Reach = 24;
+        /// <summary>Whether a point of the map lies between the two edges.</summary>
+        public Predicate<Vector2>? Seen { get; init; }
 
         public override void _Ready()
         {
@@ -65,13 +67,8 @@ public sealed partial class SetupScreen
             Arrange();
         }
 
-        /// <summary>Where a place of the map file lies on the picture, which keeps its proportions in the middle of its room.</summary>
-        private Vector2 On(int[] place)
-        {
-            Vector2 cells = picture.GetSize();
-            float scale = Math.Min(Size.X / cells.X, Size.Y / cells.Y), point = Map.CellSize * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1); // mm for each point of the picture
-            return (Size - cells * scale) / 2 + new Vector2(place[0], place[1]) / point * scale;
-        }
+        /// <summary>Where a place of the map file lies on it.</summary>
+        public Vector2 On(int[] place) => ShareOf(picture, place) * Size;
 
         public void Arrange()
         {
@@ -85,7 +82,7 @@ public sealed partial class SetupScreen
             MapPlan plan = MatchChoice.Plan;
             if (picture.GetSize().X <= 0) return;
             // In a match for the vents their places are new each time.
-            if (MatchChoice.Bases && _near) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 0.75f);
+            if (MatchChoice.Bases && _near) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) if (Seen?.Invoke(On(place)) != false) Dot(this, On(place), "", Menu.Gold, 0.75f);
             if (!MatchChoice.CanPlace)
             {
                 // The island has a place too: the rock far out on which it sleeps.

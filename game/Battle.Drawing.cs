@@ -26,6 +26,8 @@ public partial class Battle
     private void LeaveTrails()
     {
         for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(Match.World.Types[Now.Type[i]]) : default);
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel) _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -236,7 +238,7 @@ public partial class Battle
         _sounds.PlayAt("sonar", place);
     }
 
-    /// <summary>The salvage on the seabed. A thin golden ring says that it lies dry and can be collected.</summary>
+    /// <summary>The salvage on the seabed. Under the mouse a thin golden ring says that it lies dry and can be collected.</summary>
     private void ShowSalvage(float level)
     {
         if (_salvage == null) return;
@@ -244,12 +246,13 @@ public partial class Battle
         {
             if (Now.Fields[f] >= 0) _fieldSeen[f] = Now.Fields[f];
             Vector3 place = _salvage.PlaceOf(f);
-            if (_fieldSeen[f] > 0 && (Tides.Speed == SeaSpeed.HighWater || level - place.Y < Map.WadeDepth / 1000f) && Now.Knows(place)) Ring(place with { Y = Math.Max(place.Y, Tides.Still ? level : place.Y) + 0.7f }, Vector3.Up, Match.SalvageRadius / 1000f, 0.25f, Gold with { A = 0.55f });
+            if (_fieldSeen[f] > 0 && (Tides.Speed == SeaSpeed.HighWater || level - place.Y < Map.WadeDepth / 1000f) && Now.Knows(place) && PointsAt(place, Match.SalvageRadius / 1000f + 3)) Ring(place with { Y = Math.Max(place.Y, Tides.Still ? level : place.Y) + 0.7f }, Vector3.Up, Match.SalvageRadius / 1000f, 0.25f, Gold with { A = 0.55f });
         }
         foreach (Vector3 wreck in Now.Wrecks)
         {
+            if (!PointsAt(wreck, 8)) continue;
             float ground = _terrain.Land.HeightAt(wreck.X, wreck.Z);
-            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.2f, Gold with { A = 0.5f });
+            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.16f, Gold with { A = 0.22f });
         }
         _salvage.Show(Camera, _fieldSeen, Now.Wrecks);
     }
@@ -345,8 +348,8 @@ public partial class Battle
             if (Now.Depths[i] == Depth.Under) Outline(i, place, level, heading, type);
             // How far it hears submarines. Only for one alone, whose card says so too: around a fleet it is noise.
             if (Selected.Count == 1 && Selected.Contains(i) && type.Sonar > 0) Dots(place, level, type.Sonar / 1000f, new Color(0.35f, 1f, 0.85f, 0.75f));
-            // How far a laser or a jammer protects its friends.
-            if (Selected.Contains(i) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
+            // How far a laser or a jammer protects its friends. In a large army only for the one under the mouse.
+            if ((HoverUnit == i || Selected.Contains(i) && Selected.Count <= 8) && Math.Max(type.Guards, Now.Active[i] ? type.Jams * type.Ability.Range / 100 : type.Jams) is > 0 and var covers) Ring(new Vector3(place.X, Math.Max(_terrain.Land.HeightAt(place.X, place.Z), level) + 1, place.Z), Vector3.Up, covers / 1000f, 0.25f, new Color(0.45f, 0.85f, 1f, 0.5f));
             if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level) - (kind == Mover.Air ? 1.5f : 0), place.Z), _up[i], UnitModels.CircleOf(type), heading, kind == Mover.Ship ? 0.46f : kind == Mover.Tank ? 0.86f : 1);
         }
         DrawCarrier(delta);
@@ -408,7 +411,7 @@ public partial class Battle
             // All are drawn once behind the loading screen, so that finding one does not hold up a frame.
             bool shown = _vents[v].Visible = Fog == null || _clock == 0 || Fog.FoundAt(VentPlace(v)) > 0.6f;
             if (!shown) continue;
-            _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock);
+            _vents[v].Show(Now.Owner[v], Now.Taker[v], Now.Capture[v], Now.Contested[v], level, _clock, _clock < 1 || Now.Contested[v] || Now.Capture[v] is > 0 and < 1 || Placing >= 0 && Match.World.Types[Placing].OnVent || PointsAt(VentPlace(v), Match.VentRadius / 1000f));
             _effects.Smoulder(VentPlace(v) + Vector3.Up * Math.Max(3.4f, level - VentPlace(v).Y + 0.5f), delta);
         }
         Spent.To(Spent.Part.Buildings);
