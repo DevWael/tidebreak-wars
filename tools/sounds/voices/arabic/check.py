@@ -17,7 +17,7 @@ HEAD = ["file", "person", "words", "say", "moment", "feeling", "to", "loud", "sp
 FLOOR = {1: 5.0, 2: 6.0, 3: 7.0, 4: 8.5, 5: 10.0}
 PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 0.9
 # Dry or whispering people may move less, but never less than this. Their life is in the breath and in the stops.
-DRY, DRY_PITCH = {"announcer-russia", "unit-russia", "commander-russia", "unit-drone", "unit-redboat", "unit-redtank", "machine-nine", "machine-eleven"}, 7.5
+DRY, DRY_PITCH = {"announcer-russia", "unit-russia", "commander-russia", "unit-drone", "unit-redboat", "unit-redtank", "machine-nine", "machine-eleven", "commander-north-korea"}, 7.5
 
 def block(name):
     found = re.search(rf"^```{name}\n(.*?)^```", TEXT, re.S | re.M) or sys.exit(f"The block '{name}' is not in the file")
@@ -109,7 +109,7 @@ def made(top, name):
 def without(top):
     """Files that cannot be made, from missing.csv: file, reason. A row without a reason does not count."""
     gaps = top / "missing.csv"
-    return {r[0].strip().removesuffix(".ogg") + ".ogg" for r in csv.reader(open(gaps, encoding="utf-8-sig")) if len(r) > 1 and r[1].strip()} if gaps.is_file() else set()
+    return {r[0].strip().removesuffix(".ogg") + ".ogg" for r in csv.reader(open(gaps, encoding="utf-8-sig")) if len(r) > 1 and r[1].strip() and r[0].strip() != "file"} if gaps.is_file() else set()
 
 def check(top, wanted):
     every = {r["file"] for r in rows()}
@@ -144,7 +144,8 @@ if __name__ == "__main__":
     if order == "alive": print("\n".join(test_alive(top, wanted)))
     if order == "takes":
         groups = {}
-        for f in sorted((top / "takes").glob("*-*.wav")): groups.setdefault(f.stem.rsplit("-", 1)[0], []).append(f)
+        for f in sorted((top / "takes").glob("*-*.*")): groups.setdefault(f.stem.rsplit("-", 1)[0], []).append(f)
+        if not any(name + ".ogg" in wanted for name in groups): print(f"No takes found in {top / 'takes'}" + (f" for {person}" if person else "") + ": they are called FILE-1.wav, FILE-2.wav (mp3 is fine too)")
         for name, files in groups.items():
             if name + ".ogg" not in wanted: continue
             got = [(f.name, alive(sound(f))) for f in files]; got = sorted(((n, m) for n, m in got if m), key=lambda x: -((0 if wanted[name + ".ogg"]["loud"] == "whisper" else x[1]["pitch_range"]) + x[1]["energy_range"] / 3))
@@ -155,12 +156,12 @@ if __name__ == "__main__":
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
         good, dead, given_up, people = check(top, wanted)
-        if not good: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
+        if not good and not anyway: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
         if not anyway and people: sys.exit(f"Not packed: {people} people (or everything together) are flat, see faults.txt. This is the old complaint. Make their flattest lines again (part 6). Only when six more takes did not help: name them in notes.txt and use pack FOLDER --anyway")
         if not anyway and len(given_up) > 40: sys.exit(f"Not packed: {len(given_up)} files are given up, at most 40 may be. Try another tool, or as the last way: pack FOLDER --anyway")
         if not anyway and dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 6), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-arabic.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:
-            for n in ["list.csv", "alive.csv", "notes.txt", *(["missing.csv"] if given_up else []), *(f"sounds/{n}" for n in sorted(wanted) if (top / "sounds" / n).is_file())]: z.write(top / n, n)
+            for n in ["list.csv", "alive.csv", "faults.txt", "notes.txt", *(["missing.csv"] if given_up else []), *(f"sounds/{n}" for n in sorted(wanted) if made(top, n))]: z.write(top / n, n)
         print(f"{target} is ready: {target.stat().st_size / 1e6:.1f} MB")

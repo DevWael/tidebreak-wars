@@ -76,7 +76,7 @@ Look for a **person**, not for a beautiful voice. "Hz" is the usual middle of th
 
 **Not enough Egyptian voices?** Then in this order: (a) design one, "native of Cairo, Cairene dialect", with the age and the temper of the person; (b) a voice without a country that is told to speak Cairene and passes the four sentences of part 4 and one warning; (c) one voice for two people of different groups, clearly different in height, speed and temper. Never two announcers with one voice. Write it into `notes.txt`.
 
-For each person make three candidates. Each says one calm line, one warning or attack and one funny line of that person. Refuse a candidate that
+For each person make three candidates (Station Eleven: three with its one word). Each says one calm line, one warning or attack and one funny line of that person. Refuse a candidate that
 
 - says **ج** as "j" in Egyptian (it is g as in "go") or **ق** as "q" in قال, قلب, دلوقتي;
 - sounds like a newsreader, a teacher of grammar, a telephone menu or an advertisement;
@@ -130,7 +130,7 @@ The list in part 7 has one row for each file, with eleven parts between ` | `:
 | 4 | at least 8.5 | Alarm, triumph, real annoyance |
 | 5 | at least 10 | The peak of the evening: victory, the strike, the sea at the door |
 
-These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
+These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
 
 ### Kinds of lines
 
@@ -229,7 +229,7 @@ Programs change every month: **read the maker's page of today first,** it stands
 | 6 | After each person `check.py alive FOLDER PERSON`; make again what is FLAT | Aim for none. At most 5 of 100 may stay, named in `notes.txt` |
 | 7 | `check.py check` for everything, repair, write `notes.txt`, `check.py pack` | The zip is there |
 
-Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `FOLDER/sounds/FILE.ogg`. `progress.csv` has the columns `person,lines_done,five_tested,failed,made_again,next_file`. `missing.csv` has `file,reason`. After an interruption run `todo` and go on. Files that are there and good are not made again.
+Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `FOLDER/sounds/FILE.ogg`. `progress.csv` has the columns `person,lines_done,five_tested,failed,made_again,next_file`. `missing.csv` has `file,reason`; delete a bad file from `sounds` before you name it there. After an interruption run `todo` and go on. Files that are there and good are not made again.
 
 **Short lines** lose their life when they are made alone. Make them inside a little scene of the same person: the line before, this line, the line after, then cut it out. Never cut a sound.
 
@@ -249,7 +249,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 **Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS for the whole file, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio: they iron the life out. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
-**Limits that the script tests:** each line by its feeling (table in part 3); each person 9 half tones (dry and whispering people 7.5) and 20.5 dB of energy on average; the lines of one person differ by at least 0.9 half tones in height, and 1.8 is much better, so a calm line lies lower than a warning; everything together 10.5. At most 5 of 100 lines may stay under their limit, **and no person: `pack` refuses while a whole person is flat.** When every line only just passes, the person is still too flat, so aim high. The last way, after six more takes and with the names in `notes.txt`: `pack FOLDER --anyway`. It is also the only way to pack with more than 40 files in `missing.csv`. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
+**Limits that the script tests:** each line by its feeling (table in part 3); each person 9 half tones (dry and whispering people 7.5) and 20.5 dB of energy on average; the lines of one person differ by at least 0.9 half tones in height, and 1.8 is much better, so a calm line lies lower than a warning; everything together 10.5. At most 5 of 100 lines may stay under their limit, **and no person: `pack` refuses while a whole person is flat.** When every line only just passes, the person is still too flat, so aim high. The last way, after six more takes and with the names in `notes.txt`: `pack FOLDER --anyway`. It packs whatever is there, together with `faults.txt`, and it is also the only way to pack with more than 40 files in `missing.csv`. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
 **`notes.txt`:** the tools, what was hard, which lines you are not happy with, and the best line of each person.
 
