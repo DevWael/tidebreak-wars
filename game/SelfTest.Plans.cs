@@ -115,6 +115,13 @@ public partial class SelfTest
         await Frames(20);
         Shoot("plans-all");
 
+        // A line under the hand is made anew whenever the hand moves: the longest one, across the whole coast, in no time that anybody feels.
+        ChalkLine line = battle.Sketches[0].Line!;
+        Vector2[] longest = [.. Enumerable.Range(0, 900).Select(n => new Vector2(100 + n * (map.Wide * 2f - 200) / 900, map.High + 150 * Mathf.Sin(n * 0.02f)))];
+        double[] took = [.. Enumerable.Range(0, 20).Select(_ => { long from = System.Diagnostics.Stopwatch.GetTimestamp(); line.Shape(longest, null); return System.Diagnostics.Stopwatch.GetElapsedTime(from).TotalMilliseconds; }).Order()];
+        GD.Print($"the longest line: {took[10]:F1} ms, slowest {took[^1]:F1} ms");
+        Check("the longest line is made in less than 6 ms", took[10] < 6, $"{took[10]:F1} ms, slowest {took[^1]:F1} ms");
+
         // The button on the screen, and Esc.
         await Click(main.Hud.Part<AllyPanel>().Keys[AllyPanel.Chalk].GetCenter(), MouseButton.Left);
         Check("the button gives the chalk without the key", battle.Draws);
