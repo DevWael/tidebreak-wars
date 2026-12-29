@@ -496,6 +496,8 @@ public sealed class Catalogue
         string[] armour = [.. Enum.GetNames<Armour>().Select(a => a.ToLowerInvariant())];
         int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100 * (b.Dives > 0 ? gun.Hunts : 100) / 100;
         _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
+        _widest = _types.Max(t => t.Reach + t.Radius);
+        _widestUsual = _types.Where(t => !t.IsGiant && !t.IsOfIsle).Max(t => t.Reach + t.Radius);
         (_against, _blow, _gun) = (new int[_types.Length * _types.Length], new int[_types.Length * _types.Length], new Weapon?[_types.Length * _types.Length]);
         foreach (UnitType a in _types)
             foreach (UnitType b in _types)
@@ -538,6 +540,11 @@ public sealed class Catalogue
     public int Find(string army, Role role) => Array.FindIndex(_types, t => t.Army == army && t.Role == role);
 
     /// <summary>The weapon that a type uses against another, or null when none of them can hit it.</summary>
+    /// <summary>The most that the size of an enemy can add to a range, without giants and what belongs to the walking island, and with them. In mm.</summary>
+    public int WidestUsual => _widestUsual;
+    public int Widest => _widest;
+    private readonly int _widestUsual, _widest;
+
     public Weapon? GunFor(int type, int enemy) => _gun[type * _types.Length + enemy];
 
     /// <summary>What one shot of a weapon does to a type, in 1/100 of a hit point. 0: it cannot hit it.</summary>
