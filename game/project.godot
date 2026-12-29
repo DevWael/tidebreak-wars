@@ -96,6 +96,10 @@ night={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+over_white={
+"type": "float",
+"value": 0.0
+}
 night_area={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

@@ -38,14 +38,45 @@ public static class Hdr
         window.UseHdr2D = on;
         if (Forced == null) window.HdrOutputRequested = on;
         Room = on ? Math.Max(1, window.GetOutputMaxLinearValue()) : 1;
+        Shine();
+        Panels(window);
         Changed?.Invoke();
     }
+
+    private static ShaderMaterial? _paint;
+
+    // All panels, words and faces of the window get one paint that keeps them as they are: panel_light.gdshader. What has a paint of its own keeps it.
+    private static void Panels(Window window)
+    {
+        SceneTree tree = window.GetTree();
+        if (On)
+        {
+            _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://panel_light.gdshader") };
+            tree.NodeAdded += Cover;
+        }
+        else tree.NodeAdded -= Cover;
+        var left = new Stack<Node>([window]);
+        while (left.TryPop(out Node? node))
+        {
+            if (On) Cover(node); else if (node is CanvasItem { Material: { } paint } item && paint == _paint) item.Material = null;
+            foreach (Node child in node.GetChildren(true)) if (child is not SubViewport) left.Push(child);
+        }
+    }
+
+    private static void Cover(Node node)
+    {
+        if (node is CanvasItem { Material: null, UseParentMaterial: false } item && item.GetViewport() == _window) item.Material = _paint;
+    }
+
+    // The hottest part of fire, lamps and beams, and the sun on the waves: as much more as the screen has room for. See bright.gdshaderinc.
+    private static void Shine() => RenderingServer.GlobalShaderParameterSet(Telling.Name("over_white"), Forced == "--hdr=raw" ? 0 : 1.6f * Mathf.Clamp(Mathf.Log(Room) / Mathf.Log(4), 0, 1)); // no text
 
     private static void Measure(double most)
     {
         float room = On ? Math.Max(1, (float)most) : 1;
         if (Math.Abs(room - Room) < 0.02f) return; // while somebody turns the brightness it comes with every picture
         Room = room;
+        Shine();
         Changed?.Invoke();
     }
 
@@ -58,11 +89,11 @@ public static class Hdr
     {
         if (!On || plain)
         {
-            (air.TonemapMode, air.TonemapExposure, air.TonemapWhite) = (Godot.Environment.ToneMapper.Aces, exposure, 6);
+            (air.TonemapMode, air.TonemapExposure, air.TonemapWhite, air.GlowHdrLuminanceCap) = (Godot.Environment.ToneMapper.Aces, exposure, 6, 12);
             return;
         }
         (float more, float contrast) = CurveOf(Room);
-        (air.TonemapMode, air.TonemapExposure, air.TonemapAgxContrast, air.TonemapAgxWhite) = (Godot.Environment.ToneMapper.Agx, exposure * more, contrast, 16);
+        (air.TonemapMode, air.TonemapExposure, air.TonemapAgxContrast, air.TonemapAgxWhite, air.GlowHdrLuminanceCap) = (Godot.Environment.ToneMapper.Agx, exposure * more, contrast, 10, 3); // what is hotter now gets no wider glow
         if (Forced == "--hdr=raw") (air.TonemapMode, air.TonemapExposure, air.AdjustmentEnabled) = (Godot.Environment.ToneMapper.Linear, exposure, false); // no text
     }
 
@@ -90,20 +121,23 @@ public static class Hdr
     /// <summary>A picture of the screen for a file or for a plain texture: 8 bits, and what shines is white. With HDR the engine hands over numbers of light instead.</summary>
     public static Image Plain(Image picture)
     {
-        if (picture.IsEmpty() || picture.GetFormat() != Image.Format.Rgbah) return picture;
+        if (picture.IsEmpty() || !HasLight(picture)) return picture;
         (int wide, int high) = (picture.GetWidth(), picture.GetHeight());
-        byte[] from = picture.GetData(), to = new byte[wide * high * 4];
+        picture.Convert(Image.Format.Rgbh);
+        byte[] from = picture.GetData(), to = new byte[wide * high * 3];
         Parallel.For(0, high, y =>
         {
-            ReadOnlySpan<Half> line = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(from.AsSpan(y * wide * 8, wide * 8));
+            ReadOnlySpan<Half> line = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Half>(from.AsSpan(y * wide * 6, wide * 6));
             for (int n = 0; n < line.Length; n++)
             {
-                float light = (float)line[n];
-                float shown = n % 4 == 3 ? light : light <= 0.0031308f ? light * 12.92f : 1.055f * MathF.Pow(Math.Min(light, 1), 1 / 2.4f) - 0.055f;
-                to[y * wide * 4 + n] = (byte)(Math.Clamp(shown, 0, 1) * 255 + 0.5f);
+                float light = Math.Clamp((float)line[n], 0, 1);
+                to[y * wide * 3 + n] = (byte)((light <= 0.0031308f ? light * 12.92f : 1.055f * MathF.Pow(light, 1 / 2.4f) - 0.055f) * 255 + 0.5f);
             }
         });
         picture.Dispose();
-        return Image.CreateFromData(wide, high, false, Image.Format.Rgba8, to);
+        return Image.CreateFromData(wide, high, false, Image.Format.Rgb8, to);
     }
+
+    /// <summary>The numbers of the picture are light and may be above 1.</summary>
+    public static bool HasLight(Image picture) => picture.GetFormat() is Image.Format.Rgbh or Image.Format.Rgbah;
 }
