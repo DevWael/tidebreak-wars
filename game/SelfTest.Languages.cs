@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "home-rivals", "rivals", "loading-rival", "loading-rivals", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
     private async Task CheckLanguages(int quarter)
@@ -606,7 +606,7 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list"])
+            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye"])
             {
                 main.Preview(page);
                 await Frames(6);
