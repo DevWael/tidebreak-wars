@@ -105,7 +105,7 @@ Nothing of this was deleted or changed.
 | `assets/scenery/pontoon` | about 2 | `Pontoons.cs` draws boxes; no code and no map names the model |
 | `ash-bank coral-bank desert-bank north-bank yard-bank` in `assets/scenery` | under 1 | No code and no map names them |
 | Sounds `surge` and `drown0` to `drown2` | 0.3 | [Nothing plays them](download-sound.md#sounds-that-nothing-plays) |
-| Two processors in one Mac app | 80 | Two Mac packages, one for Apple and one for Intel processors, would each be some 65 to 80 MB smaller. But a friend has to know which Mac it is. An estimate, not tried |
+| Two processors in one Mac app | 120 | Two Mac packages, one for Apple and one for Intel processors, would each be some 60 MB smaller. But a friend has to know which Mac it is. An estimate, not tried |
 | Speech in five other languages | 85 | It could come as an own download. Then a player has to fetch it |
 
 **In the repository** (956 MB in `.git`; the history is not touched)
