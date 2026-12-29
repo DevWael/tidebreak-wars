@@ -26,14 +26,14 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
 
     public override void _Ready() => (MouseFilter, TextureFilter, CustomMinimumSize) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, new Vector2(Wide, High));
 
-    public override void _Process(double delta) { if (_time < 1.2) { _time += delta; QueueRedraw(); } }
+    public override void _Process(double delta) { if (_time < 1.2 || fresh != null) { _time += delta; QueueRedraw(); } }
 
     public override void _Draw()
     {
         Look.Turn(this);
         IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
         int beaten = all.Count(r => IsBeaten(r, level));
-        float each = (Size.X - 96) / all.Count, middle = Size.Y / 2;
+        float each = (Size.X - 116) / all.Count, middle = Size.Y / 2;
         for (int n = 0; n < all.Count; n++)
         {
             bool won = IsBeaten(all[n], level);
@@ -43,12 +43,14 @@ public sealed partial class RivalCup(BotLevel level, string? fresh = null) : Con
             Vector2 size = nation.Flag.GetSize();
             size *= Math.Min((each - 10) / size.X, 30 / size.Y) * grown;
             var place = new Rect2(new Vector2((n + 0.5f) * each, middle) - size / 2, size);
+            // And it goes on shining: this one is new.
+            if (all[n].Country == fresh && won) DrawRect(place.Grow(6), new Color(Kit.Changed, 0.35f + 0.25f * Mathf.Sin((float)_time * 4)));
             DrawRect(place.Grow(2), won ? Kit.Changed : new Color(Menu.Dark, 0.8f));
-            Look.Unmirrored(this, nation.Flag, place, won ? Colors.White : new Color(0.45f, 0.5f, 0.55f, 0.55f));
+            Look.Unmirrored(this, nation.Flag, place, won ? Colors.White : new Color(0.62f, 0.66f, 0.70f, 0.75f));
         }
         bool full = beaten == all.Count;
-        Cups.Draw(this, new Vector2(Size.X - 70, middle), full ? Size.Y : Size.Y * 0.8f, full ? Kit.Changed : new Color("5d6b75"));
-        Look.Plain(this, new Vector2(Size.X, middle + 9), $"{beaten}/{all.Count}", Kit.Text, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong); // no text
+        Cups.Draw(this, new Vector2(Size.X - 88, middle), full ? Size.Y : Size.Y * 0.8f, full ? Kit.Changed : new Color("5d6b75"));
+        Look.Plain(this, new Vector2(Size.X, middle + 9), $"{beaten}/{all.Count}", Kit.Title, full ? Kit.Changed : Kit.Quiet, HorizontalAlignment.Right, Look.Strong); // no text
     }
 }
 
@@ -60,7 +62,10 @@ public sealed partial class ResultScreen
     private void AddCup(VBoxContainer into)
     {
         if (battle.Replay != null || battle.Together != null || battle.Match.Setup is { War: not 0 } or { Day: not 0 } || RivalMatch.Of(battle.Match.Setup) is not { } rival) return;
-        into.AddChild(new RivalCup(battle.Level, battle.Won ? rival.Country : null) { Name = "Cup", SizeFlagsHorizontal = SizeFlags.ShrinkCenter }); // no text
+        HBoxContainer row = Menu.Row(into, 18);
+        row.Alignment = BoxContainer.AlignmentMode.Center;
+        Menu.Tag(row, T("Rivals"), Kit.Quiet, Kit.Title);
+        row.AddChild(new RivalCup(battle.Level, battle.Won ? rival.Country : null) { Name = "Cup" }); // no text
     }
 
     /// <summary>After a win the golden key leads on to the next one. With the cup in hand it is the next level again.</summary>

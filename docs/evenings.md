@@ -57,6 +57,16 @@ They last 16 to 19 minutes. Two to one is the most uneven of them, and which pla
 
 A number means another coast when `Coast.Version` goes up. Then these have to be measured again: `dotnet run -c Release --project src/SpeedTest -- pairs 24 Medium places only=1-2 map="New Coast 1.28" sea=Slow from=5000`.
 
+## What a fresh judge said
+
+Somebody who knew nothing of the game saw both versions without being told which one is new. The new one won on the first screen, the page of the rivals, the page after a rival, the page after a battle of the war, and the end of twenty waves. On the card of the war neither won: "Not defended, Holds" was not understood. It says "Attacked meanwhile" now, the flags that wait are brighter, the one just won shines on, and the parts of the great waves are gold like the others. The judge has not seen these last changes. "Sharp battles" as a name told the judge nothing.
+
+![The map says what is attacked meanwhile](../design/shots/evenings-war.jpg)
+
+![Ten rivals and the cup](../design/shots/evenings-rivals.jpg)
+
+![A beaten wave](../design/shots/evenings-wave.jpg)
+
 ## How it was played
 
 By looking at pictures of the window and pressing keys, with `tools/hand.py`, on a computer without a graphics card. Two players, about two and a half hours.
