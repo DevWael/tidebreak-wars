@@ -86,7 +86,10 @@ public partial class SelfTest
             Shoot($"players-size-{size}");
             Check($"the places fit, size {size}", Fits() && Inside() && Find<Button>(main).Count(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")) == 6);
             Check($"and so does the set-up, size {size}", Fits() && Inside() && Find<SetupScreen>(main).Single().OpponentAbout == "4 against 2 against 1");
-            Check($"every map can be read in the row of maps, size {size}", Find<SetupScreen>(main).Single().MapNamesFit);
+            await Hit("Coast");
+            Check($"every map can be read in the window of the maps, size {size}", Find<SetupScreen>(main).Single().MapNamesFit && Fits() && Inside());
+            await Tap(Key.Escape);
+            await Frames(3);
             // Everything in the rules changed: START stays where it is.
             Rect2 go = Find<Button>(main).Single(b => b.Name == "Go" && b.IsVisibleInTree()).GetGlobalRect();
             (SeaSpeed sea, WeatherChoice weather, DayChoice day) = (MatchChoice.Sea, MatchChoice.Weather, MatchChoice.Day);

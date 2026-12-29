@@ -75,6 +75,7 @@ public partial class SelfTest
         main.ShowStart();
         await Frames(3);
         await Done(() => Ahead.IsIdle); // what the set-up makes ready for a match is not measured here
+        await Hit("Coast");
         await Hit("OwnCoast");
         await Frames(3);
         Check("without a coast of his own the tile leads to an empty paper", Find<OwnScreen>(main).Any() && Paper().IsEmpty && Named("PlayHere").Disabled && Named("CopyCode").Disabled && Named("Undo").Disabled && Fits() && Inside());
@@ -292,6 +293,7 @@ public partial class SelfTest
         Check("the page gives every coast back that it has made", made.Count >= 5 && made.All(m => !m.IsAlive), $"{made.Count(m => m.IsAlive)} of {made.Count} are still there");
         OwnShelf.Again();
         MatchChoice.LoadAgain();
+        await Hit("Coast");
         await Hit("OwnCoast");
         await Hit("OwnAll");
         OwnShelf.Entry mine = OwnShelf.All.First(e => e.Drawing.Name == "Zoe");
@@ -307,10 +309,12 @@ public partial class SelfTest
         MatchChoice.LoadAgain();
         main.ShowStart();
         await Frames(3);
+        await Hit("Coast");
         await Hit("OwnCoast");
         Check("another map keeps it for later", MatchChoice.Map == mine.Title);
         main.ShowStart();
         await Frames(3);
+        await Hit("Coast");
         await Hit("OwnDraw");
         await Frames(3);
         Check("DRAW opens it again, and the first step is not to undo", Code.Write(Paper().Drawing) == code && !Paper().CanUndo);
@@ -367,6 +371,7 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         main.ShowStart();
         await Frames(3);
+        await Hit("Coast");
         await Hit("OwnCoast");
         await Hit("OwnDraw");
         await Done(() => Find<OwnPaper>(main).Single().IsReal);
@@ -401,6 +406,7 @@ public partial class SelfTest
 
         main.ShowStart();
         await Frames(3);
+        await Hit("Coast");
         await Hit("OwnAll");
         await Hit($"Delete-{mine.Id}");
         await Frames(2);

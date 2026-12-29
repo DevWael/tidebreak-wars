@@ -22,7 +22,7 @@ public sealed partial class SelfTest
                     if (label.GetThemeFontSize("font_size") is var had && had < 60 && !letters.Contains(had)) wrong.Add($"{name}: letters {had}: {label.Text}"); // no text
                 foreach (Button key in Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Text != "" && !b.Flat))
                 {
-                    if (key.GetThemeFontSize("font_size") is var had && !letters.Contains(had)) wrong.Add($"{name}: letters {had}: {key.Text}"); // no text
+                    if (key.GetThemeFontSize("font_size") is var had && !letters.Contains(had) && !(had == Kit.Vast && key.HasMeta(PadMenus.Main))) wrong.Add($"{name}: letters {had}: {key.Text}"); // no text
                     if (key.CustomMinimumSize.Y is > 0 and < 80 and var high && high is not (Kit.Low or Kit.High or Kit.Tall)) wrong.Add($"{name}: a key {high} high: {key.Text}"); // no text
                 }
                 foreach (BoxContainer box in Find<BoxContainer>(main).Where(b => b.IsVisibleInTree()))

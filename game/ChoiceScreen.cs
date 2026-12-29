@@ -62,8 +62,8 @@ public abstract partial class ChoiceScreen : Control
         }
     }
 
-    /// <summary>For the self-test: what a line of a list says, and all that the list of a field can say.</summary>
-    internal const string Says = "says", Lists = "lists"; // no text
+    /// <summary>For the self-test: what a line of a list says, all that the list of a field can say, and what stands in it.</summary>
+    internal const string Says = "says", Lists = "lists", Stands = "stands"; // no text
 
     private protected static void PaintColour(CanvasItem on, Rect2 room, int? colour)
     {
