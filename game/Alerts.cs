@@ -24,6 +24,10 @@ public sealed class Alert(AlertKind kind, Vector3 place, double born)
     /// <summary>It happened in several places, so the text names none.</summary>
     public bool Spread { get; set; }
     public string Text { get; set; } = "";
+    /// <summary>The own building that was hit last, and when: the news can also be about those of an ally.</summary>
+    public double OwnAt { get; set; } = -1000;
+    public int OwnType { get; set; } = -1;
+    public Vector3 OwnPlace { get; set; }
     public int Count => Types.Values.Sum();
     public bool Good => Kind >= AlertKind.VentTaken;
     public Color Colour => Kind switch { AlertKind.TideRisk or AlertKind.Drowned or AlertKind.Stopped or AlertKind.BridgeLost => Look.Sea, AlertKind.TruckHit or AlertKind.VentThreat or AlertKind.PlaceThreat or AlertKind.PlaceLost or AlertKind.Harbour or AlertKind.Score or AlertKind.NoPower or AlertKind.NoMoney => Look.Gold, AlertKind.VentTaken or AlertKind.PlaceTaken or AlertKind.SideOut or >= AlertKind.Ready => Look.Good, AlertKind.VentFound => new Color("ffd98a"), _ => Look.Danger };
@@ -77,14 +81,17 @@ public sealed class Alerts(Battle battle)
         {
             Alert? found = null;
             foreach (Alert alert in Newest)
-                if (!alert.Good && alert.Kind is AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing && Clock - alert.Last < HitLasts && (found == null || IsGrave(alert) && !IsGrave(found))) found = alert;
+                if (!alert.Good && alert.Kind is AlertKind.BaseAttacked or AlertKind.BuildingLost or AlertKind.Capturing && Clock - alert.OwnAt < HitLasts && (found == null || IsGrave(alert) && !IsGrave(found))) found = alert;
             return found;
         }
     }
     private const double HitLasts = 5;
 
+    /// <summary>It is an own building.</summary>
+    public void Own(Alert alert, int type, Vector3 place) => (alert.OwnAt, alert.OwnType, alert.OwnPlace) = (Clock, type, place);
+
     /// <summary>What costs most: the main building is hit, or a building is lost.</summary>
-    public bool IsGrave(Alert hit) => hit.Kind == AlertKind.BuildingLost || battle.Base is { } own && hit.Types.ContainsKey(own.Command);
+    public bool IsGrave(Alert hit) => hit.Kind == AlertKind.BuildingLost || battle.Base is { } own && hit.OwnType == own.Command;
 
     /// <summary>A building that was ready has its place now.</summary>
     public void Settle(int type) => _all.RemoveAll(a => a.Kind == AlertKind.Ready && a.Types.ContainsKey(type));
