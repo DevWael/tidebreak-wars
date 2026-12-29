@@ -31,8 +31,9 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
         {
             _keys[Chalk] = key;
             KeyBox(this, key, Hovers(key), Battle.Draws);
-            Icon(this, "chalk", key.GetCenter() - new Vector2(4, 0), 27, Ink);
-            KeyName(this, Act.Draw, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, Battle.Draws ? Ink : Quiet, HorizontalAlignment.Right, Kit.Small);
+            // Its letter is a dot on many keyboards: like all others it is only there when the mouse is.
+            Icon(this, "chalk", key.GetCenter(), 36, Ink);
+            if (ShowsKeys) KeyName(this, Act.Draw, key, new Vector2(key.End.X - 3, key.Position.Y + 16), 24, Battle.Draws ? Ink : Quiet, HorizontalAlignment.Right, Kit.Small);
             Button(key, _ => Battle.TakeChalk(), new Tip(T("Draw a plan"), T("Line: go. Ring: hold. Cross: not here"), Act.Draw));
             key.Position += new Vector2(0, Side + Gap);
         }
@@ -40,8 +41,8 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
         _keys[Battle.Everybody] = key;
         bool all = Battle.Asking == Battle.Everybody;
         KeyBox(this, key, Hovers(key), all);
-        Icon(this, "call", key.GetCenter() - new Vector2(4, 0), 27, Ink);
-        KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, all ? Ink : Quiet, HorizontalAlignment.Right, Kit.Small);
+        Icon(this, "call", key.GetCenter(), 36, Ink);
+        if (ShowsKeys) KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 3, key.Position.Y + 16), 24, all ? Ink : Quiet, HorizontalAlignment.Right, Kit.Small);
         Button(key, _ => Battle.AskAlly(Battle.Everybody), new Tip(T("Ask for help"), T("Then click an enemy or a place. Again: take it back."), Act.AskAllies));
         foreach (int p in allies)
         {
