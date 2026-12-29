@@ -12,6 +12,7 @@ public partial class SelfTest
 
     private async Task CheckCleanUp()
     {
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--whole=")) is { } whole) { await PlayWhole(int.Parse(whole[8..])); return; }
         int seconds = int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--seconds="))?[10..] ?? "60"), shown = 0, matches = 0;
         bool ends = false;
         Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { for (int k = 1; !Volatile.Read(ref ends); k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }))];
@@ -72,6 +73,34 @@ public partial class SelfTest
         Check($"{shown} pages and {matches} matches came and went under a clean-up without a pause", shown > 10);
 
         async Task Show(string page, int frames) { if (Time.GetTicksMsec() > stop) return; main.Preview(page); await Frames(frames); shown++; }
+    }
+
+    /// <summary>--whole=3: whole matches of two computers, drawn, one after the other, and somebody who looks around in them. With --sweep, or with the clean-up as it comes: then it says how often a player would meet a fault.</summary>
+    private async Task PlayWhole(int matches)
+    {
+        double minutes = 0;
+        for (int n = 0; n < matches; n++)
+        {
+            string map = MatchChoice.Maps[n % MatchChoice.Maps.Length].Title;
+            Battle battle = main.StartMatch(MatchSetup.Teams(Seed + (ulong)n, map, "1v1", BotLevel.Hard, false));
+            await Until(() => !Find<LoadingScreen>(main).Any(), 3000);
+            while (battle.Speed < 16) await Tap(Key.Period);
+            for (int look = 0; battle.Match.Winner < 0 && battle.Match.World.Tick < 60 * 60 * Tide.TicksPerSecond; look++)
+            {
+                // To a unit somewhere, near and far.
+                World world = battle.Match.World;
+                int[] alive = [.. Enumerable.Range(0, Math.Min(world.Count, battle.Now.Count)).Where(i => battle.Now.Alive[i])];
+                if (alive.Length > 0) battle.LookAt(Flat(battle.Now.Place[alive[look * 37 % alive.Length]]));
+                await Frames(60);
+            }
+            minutes += battle.Match.World.Tick / 1200.0;
+            GD.Print($"     match {n + 1} on {map}: {battle.Match.World.Tick / 1200.0:F1} minutes, side {battle.Match.Winner} wins, {minutes:F0} minutes in all, after {Time.GetTicksMsec() / 60_000.0:F0} minutes, {GC.CollectionCount(0)} clean-ups, {GC.CollectionCount(2)} of all");
+            await Until(() => main.HasScreen, 600);
+            await Frames(60);
+            main.ShowHome();
+            await Frames(10);
+        }
+        Check($"{matches} whole matches, {minutes:F0} minutes, were drawn to their end", minutes > 0);
     }
 
     /// <summary>With --sweep, for any part.</summary>
