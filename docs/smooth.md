@@ -119,6 +119,32 @@ At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to
 
 For development: `--firsts=late --from=10 --minutes=5` looks at a late part of a match, `--stall=0.4` notes shorter stops too, and `--firsts=heap` tells what the memory of C# is full of.
 
+## The usual tick
+
+The aim is half the time of a usual tick with 1,000 units. Minute 10 to 15 of three matches, rules alone, four processors, December 29, 2026. Rich 4v4 is the match of the owner on New Coast 1.81025, the others are on Storm Coast with computers on Hard.
+
+| | Rich 4v4 | 2v2 | Survival with a friend |
+| --- | --- | --- | --- |
+| Units and buildings | 1,251 | 296 | 229 |
+| Mean tick at the beginning | 10.2 ms | 1.7 ms | 1.2 ms |
+| Garbage a tick | 90 KB | 39 KB | 43 KB |
+
+Where it goes, in percent of the tick, by samples of what runs (so to about two percent):
+
+| Part | Rich 4v4 | 2v2 | Survival |
+| --- | --- | --- | --- |
+| What each side sees (`TeamView.Look`) | 21 | 24 | 19 |
+| Moving (`World.Move`), pushing each other included | 19 | 9 | 12 |
+| Finding ways (`World.FindPaths`) | 15 | 27 | 31 |
+| Shooting and choosing a target (`World.Fight`) | 11 | 3 | 2 |
+| The computers (`Builder.Think`) | 8 | 9 | 4 |
+| Looking around and answering (`World.Mind`) | 6 | 2 | 2 |
+| Is my way still open (`World.Think`) | 4 | 4 | 3 |
+| Waves of survival | | | 11 |
+| Everything else, in many small parts | 16 | 22 | 16 |
+
+The order: first what gives the same match (`prints` before and after), then finding ways, where matches may change. Several processors only where each one writes what belongs to it alone and reads what nobody writes meanwhile.
+
 ## Memory
 
 - Only the models of the unions and countries that play are loaded (`Cast.cs`); another one comes when somebody sees it.
