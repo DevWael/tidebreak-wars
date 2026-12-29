@@ -1751,7 +1751,7 @@ MODELS = {f.__name__.replace("_", "-"): f for f in (north_wall, north_bastion, n
 
 # ---------------------------------------------------------------- the old shipyard
 
-def lattice(m, a, b, wide, panel, steps, l="01", thick=0.16):
+def girder(m, a, b, wide, panel, steps, l="01", thick=0.16):
     """A beam of four rails with slanting bars between them, from a to b. From far away it is one bar for each rail."""
     a, b = np.array(a, float), np.array(b, float)
     ahead = (b - a) / np.linalg.norm(b - a)
@@ -1789,10 +1789,10 @@ def yard_crane():
             m.bar((ax, y1, az), (bx, y1, bz), 0.24, "rust", "01", 3)
     m.turned([(2.3, 17.0), (2.3, 17.8)], 10, "tin", "0123"), m.lid(2.3, 17.8, 10, "tin", "0123")
     m.box(-1.6, 1.6, 17.8, 20.6, -2.2, 1.6, "hut", "tin", l="0123")
-    lattice(m, (0, 20.0, 1.4), (0, 23.5, 19.0), 1.5, "rust", 9)
-    lattice(m, (0, 20.0, -2.0), (0, 20.6, -8.0), 1.7, "rust", 3)
+    girder(m, (0, 20.0, 1.4), (0, 23.5, 19.0), 1.5, "rust", 9)
+    girder(m, (0, 20.0, -2.0), (0, 20.6, -8.0), 1.7, "rust", 3)
     m.box(-1.5, 1.5, 18.6, 21.0, -9.4, -6.8, "weight", l="0123", without="")
-    lattice(m, (0, 20.6, -0.4), (0, 25.4, -0.4), 1.2, "rust", 2)
+    girder(m, (0, 20.6, -0.4), (0, 25.4, -0.4), 1.2, "rust", 2)
     for x in (-0.6, 0.6):
         m.bar((x, 25.4, -0.4), (x, 24.2, 18.6), 0.10, "rust", "012", 2), m.bar((x, 25.4, -0.4), (x, 21.3, -8.0), 0.10, "rust", "012", 2)
     m.bar((0, 23.0, 18.2), (0, 9.0, 18.2), 0.10, "rust", "012", 2), m.box(-0.4, 0.4, 8.0, 9.0, 17.8, 18.6, "tin", l="012", without="")

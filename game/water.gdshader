@@ -16,6 +16,7 @@ uniform vec2 map_size;
 uniform float level;
 uniform float preview;
 uniform bool full = true; // the Water setting: false leaves out the small waves, the lace and the sparkle
+global uniform float close_look;  // 1 in a film that is looked at in full size: small waves that nobody could see from the height of a player
 uniform vec3 tint = vec3(1.0);
 uniform bool freezes = false;   // this map has sea ice
 uniform sampler2D ice_map : filter_linear, repeat_disable;   // where the sea freezes
@@ -66,6 +67,13 @@ void fragment() {
 
 	vec3 big = wave(uv / 46.0, 2.0), small = full && VERTEX.z > -520.0 ? wave(vec2(-uv.y, uv.x) / 17.0 + 0.37, 2.6) : vec3(0.5);
 	vec2 lean = ((big.rg - 0.5) * 0.9 + (small.rg - 0.5) * 0.8) * mix(0.3, 1.0, calm) * (0.55 + 0.6 * smoothstep(0.0, 0.6, swell.y) + 0.7 * weather.w);
+	if (close_look > 0.0) {
+		float away = -VERTEX.z;
+		vec2 breeze = uv * mat2(vec2(0.83, 0.56), vec2(-0.56, 0.83));
+		vec2 ripple = (wave(breeze / 6.1, 3.1).rg - 0.5) * smoothstep(420.0, 120.0, away) * 0.75 + (wave(vec2(breeze.y, -breeze.x) / 2.3 + 0.21, 4.3).rg - 0.5) * smoothstep(190.0, 50.0, away) * 0.62;
+		lean += ripple * close_look * mix(0.35, 1.0, calm);
+		slope *= mix(1.0, smoothstep(0.0, 0.07, tongue.y) * smoothstep(1.0, 0.90, tongue.y), close_look); // no edge like a cut where one wave ends and the next begins
+	}
 	lean += runs * slope * strong * mix(0.10, 0.34, steep) * smoothstep(0.05, 0.6, depth);
 	vec3 ridge = vec3(0.0); // of the shock of a blast
 	if (shock_one_sea.z + shock_two_sea.z > 0.0) {
@@ -156,8 +164,11 @@ void fragment() {
 	// The sky lies on the water as in a mirror, most of it far away and where a wave leans back. Made here, because a real reflection turns
 	// calm water white. Clouds are in it too, and the sun, broken into sparks.
 	vec3 way = normalize(place - CAMERA_POSITION_WORLD), up = normalize(vec3(lean.x * 0.62, 1.0, lean.y * 0.62));
-	float flat_look = 1.0 - clamp(dot(up, -way), 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
+	float faces = dot(up, -way);
+	if (close_look > 0.0) faces = mix(faces, sqrt(faces * faces + 0.012) + 0.02, close_look); // a wave that leans away hides behind the one before it: no flat patches
+	float flat_look = 1.0 - clamp(faces, 0.0, 1.0), mirror = (0.022 + 0.42 * flat_look * flat_look * flat_look) * (1.0 - 0.6 * weather_falls.x);
 	vec3 sky = sky_in(way, up);
+	if (close_look > 0.0) sky = mix(sky, mix(sky_far, sky_top, sqrt(min(1.0, abs(reflect(way, up).y) + 0.03))), close_look); // the same: what leans away mirrors the wave behind it
 	float sun = cloud_shadow(uv);
 	float above = 0.4;
 	if (full && cloud_shade.w > 0.0) {
