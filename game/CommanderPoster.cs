@@ -48,7 +48,7 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander, 
         if (Rivalry != null) { Look.Turn(this); RivalScore.Draw(this, new Vector2(Size.X, 0), Size.Y / 414, Rivalry); Look.Straight(this); }
         // The name on a dark foot.
         DrawRect(new Rect2(0, Size.Y - Foot, Size.X, Foot), new Color(Kit.Ground, 0.86f));
-        DrawRect(box, Look.Brass, false, 2);
+        DrawRect(box, Kit.Corner, false, 2);
         Shown = T(commander.Name);
         Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 12), Shown, Menu.Letters(Shown, Kit.Text, Size.X - 16, Look.Strong, true), Kit.Rest, HorizontalAlignment.Center, Look.Strong);
     }

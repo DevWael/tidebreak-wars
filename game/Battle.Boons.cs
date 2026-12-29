@@ -45,6 +45,24 @@ public partial class Battle
 
     public void DropBoon() => BoonAim = null;
 
+    /// <summary>The column with all powers is open. It stays as the player left it.</summary>
+    public bool PowersOpen { get; private set; }
+
+    public void OpenPowers()
+    {
+        if (Now.Boons == null) { _sounds.Play("deny"); return; }
+        PowersOpen = !PowersOpen;
+        _sounds.Play("click");
+    }
+
+    /// <summary>A number while the key of the powers is held: the pictures from the top.</summary>
+    private void PickPower(BoonsView own, long place)
+    {
+        BoonKind[] all = own.InOrder;
+        if (place >= all.Length) return;
+        if (own.Offers.Contains(all[place])) ChooseBoon(all[place]); else TakeBoon(all[place]);
+    }
+
     /// <summary>Why it does not work. In the words of a refused order.</summary>
     public static string WordsFor(BoonLack lack) => lack switch
     {

@@ -88,7 +88,9 @@ public sealed partial class SetupScreen
             if (MatchChoice.Bases && _near) foreach (int[] place in plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) Dot(this, On(place), "", Menu.Gold, 0.75f);
             if (!MatchChoice.CanPlace)
             {
-                for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[side].Land), side == 0 ? "home" : "attack", side == 0 ? ShadeOf(0) : Look.TeamColour[1], 1);
+                // The island has a place too: the rock far out on which it sleeps.
+                int[] seats = MatchChoice.Isle ? MatchSetup.IsleSeats(1) : [0, 1];
+                for (int side = 0; side < 2; side++) Dot(this, On(plan.Starts[seats[side]].Land), side == 0 ? "home" : "attack", side == 0 ? ShadeOf(0) : Look.TeamColour[1], 1);
                 return;
             }
             int[] door = MatchChoice.AtTheDoor();

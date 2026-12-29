@@ -87,7 +87,7 @@ public partial class HomeCard(string name, string about, Texture2D? picture, flo
             var box = new Rect2(Vector2.Zero, Size);
             DrawRect(box.Grow(-1.5f), new Color(Kit.Ground, 0.95f), false, 3);
             DrawRect(box.Grow(-2.5f), new Color(Kit.Chosen, 0.45f).Lerp(Kit.Chosen, card._near), false, 1.6f);
-            Look.Corners(this, box.Grow(-2), 1, 16);
+            Menu.Corners(this, box.Grow(-2));
         }
     }
 }
