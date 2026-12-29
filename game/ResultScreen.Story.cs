@@ -40,7 +40,7 @@ public sealed partial class ResultScreen
     {
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", Above), ("bottom", tight ? 12 : 16)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", Above), ("bottom", tight ? 16 : 24)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         root.AddChild(edges);
         var centre = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         edges.AddChild(centre);
@@ -327,12 +327,12 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             if (grows <= 0) continue;
             var place = new Vector2(x, y);
             _signs.Add((Language.Rtl ? new Vector2(Size.X - x, y) : place, turn));
-            Color colour = turn.Kind == TurnKind.End ? Menu.Gold : turn.Side >= 0 ? Sides.Colour(turn.Side) : Menu.Ink;
+            Color colour = turn.Kind == TurnKind.End ? Kit.Rest : turn.Side >= 0 ? Sides.Colour(turn.Side) : Menu.Ink;
             DrawCircle(place, size + 3, new Color(0, 0, 0, 0.55f), true, -1, true);
             bool turned = turn.Tick == _turned, under = hot?.Tick == turn.Tick;
-            DrawCircle(place, size, turned ? Menu.Gold : Menu.Dark, true, -1, true);
+            DrawCircle(place, size, turned ? Kit.Rest : Kit.Ground, true, -1, true);
             DrawArc(place, size, 0, Mathf.Tau, 40, turned ? Colors.White : colour, 2.6f, true);
-            Look.Icon(this, under ? "play" : SignOf(turn.Kind), place, size * 1.2f, turned ? Menu.Dark : under ? Menu.Gold : Menu.Ink);
+            Look.Icon(this, under ? "play" : SignOf(turn.Kind), place, size * 1.2f, turned ? Menu.Dark : Kit.Rest);
             string time = Look.Minutes(turn.Tick);
             Look.Plain(this, new Vector2(Math.Clamp(x, 26, Size.X - 26), Size.Y - 5), time, Kit.Small, hot?.Tick == turn.Tick ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
         }

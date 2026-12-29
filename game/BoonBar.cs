@@ -10,7 +10,7 @@ namespace TidebreakWars.Game;
 /// </summary>
 public sealed partial class BoonBar(Hud hud) : HudPart(hud)
 {
-    private const float Side = 84, High = 82, Gap = 6, Head = 50;
+    private const float Side = 84, High = 82, Gap = 6, Head = 50, Low = 32;
 
     /// <summary>The pictures as they are drawn now, for the self-test: what can be used, and what can be chosen.</summary>
     public IReadOnlyDictionary<BoonKind, Rect2> Pictures => _pictures;
@@ -24,18 +24,20 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         if (now.Boons is not { } own || Battle.Watching || Battle.Base == null) return;
         Rect2 beside = Hud.Part<ResourcePanel>().Frame;
         // Before the first choice there is only the head: how far it is.
-        float tall = Head + own.Own.Length * (High + Gap) + (own.Offers.Length > 0 ? 24 + own.Offers.Length * (High + Gap) : 0) + 6;
+        float tall = Head + own.Own.Sum(o => HighOf(o.Kind, o.Lack)) + (own.Offers.Length > 0 ? 24 + own.Offers.Length * (High + Gap) : 0) + 6;
         var box = new Rect2(beside.Position.X - Side - 14, beside.Position.Y, Side + 8, tall);
         Box(this, box);
         Area(box);
         PaintPoints(own, new Rect2(box.Position + new Vector2(4, 4), Side, Head - 8));
         float y = box.Position.Y + Head;
-        foreach ((BoonKind kind, BoonLack lack, int rest) in own.Own)
+        // What can be used now stands first and large. The others are only a small sign with their time, or their price.
+        foreach ((BoonKind kind, BoonLack lack, int rest) in own.Own.OrderBy(o => IsLarge(o.Kind, o.Lack) ? 0 : 1))
         {
-            var place = new Rect2(box.Position.X + 4, y, Side, High);
-            PaintOwn(own, kind, lack, rest, place);
+            bool large = IsLarge(kind, lack);
+            var place = new Rect2(box.Position.X + 4, y, Side, large ? High : Low);
+            if (large) PaintOwn(own, kind, lack, place); else PaintSmall(kind, lack, rest, place);
             _pictures[kind] = place;
-            y += High + Gap;
+            y += HighOf(kind, lack);
         }
         if (own.Offers.Length == 0) return;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 5);
@@ -64,29 +66,39 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         Button(box, _ => { }, new Tip(T("Points"), about));
     }
 
-    private void PaintOwn(BoonsView own, BoonKind kind, BoonLack lack, int rest, Rect2 box)
-    {
-        Boon boon = Boon.Of(kind);
-        bool can = lack == BoonLack.None, aims = Battle.BoonAim == kind, hot = Hovers(box);
-        PaintPicture(kind, box, can ? 1 : 0.35f, Letters(own));
-        if (rest <= 0) PaintPrice();
-        if (rest > 0)
-        {
-            // As a time, so that nobody takes it for a stock. The price does not matter until then.
-            Text(this, box.GetCenter() + new Vector2(0, 3), Minutes(rest + Tide.TicksPerSecond - 1), Kit.Title, Ink, HorizontalAlignment.Center, Title);
-        }
-        DrawRect(box, aims ? Sea : can ? hot ? Colors.White : Sea : new Color(Line, 0.25f), false, aims ? 3 : hot && can ? 2.5f : 1.6f);
-        Button(box, press => { if (press.ButtonIndex == MouseButton.Left) Battle.TakeBoon(kind); else Battle.DropBoon(); }, new Tip(BoonArt.NameOf(kind), BoonArt.AboutOf(kind), null, CardOf(kind, lack)));
+    private bool IsLarge(BoonKind kind, BoonLack lack) => lack == BoonLack.None || Battle.BoonAim == kind;
+    private float HighOf(BoonKind kind, BoonLack lack) => IsLarge(kind, lack) ? High + Gap : Low + 2;
 
-        void PaintPrice()
-        {
-            string price = $"{boon.Price}";
-            var tag = new Rect2(box.Position + new Vector2(3, 3), Wide(price, Kit.Small, Strong) + 25, 22);
-            Part(this, tag, new Color(Dark, 0.85f));
-            Icon(this, "best", tag.Position + new Vector2(11, 11), 14, Gold);
-            Plain(this, tag.Position + new Vector2(20, 17), price, Kit.Small, own.Points >= boon.Price ? Ink : Bad, font: Strong);
-        }
+    private void PaintOwn(BoonsView own, BoonKind kind, BoonLack lack, Rect2 box)
+    {
+        bool aims = Battle.BoonAim == kind, hot = Hovers(box);
+        PaintPicture(kind, box, 1, Letters(own));
+        string price = $"{Boon.Of(kind).Price}";
+        var tag = new Rect2(box.Position, Wide(price, Kit.Small, Strong) + 28, 24);
+        DrawRect(tag, Kit.Steel);
+        PaintPrice(tag.Position + new Vector2(12, 12), price);
+        DrawRect(box, aims ? Sea : hot ? Ink : new Color(Line, 0.75f), false, aims ? 3 : hot ? 2 : 1.2f);
+        Press(kind, lack, box);
     }
+
+    private void PaintSmall(BoonKind kind, BoonLack lack, int rest, Rect2 box)
+    {
+        if (Hovers(box)) DrawRect(box, new Color(Ink, 0.12f));
+        float light = 0.6f;
+        Unmirrored(this, BoonArt.Of(kind), new Rect2(box.Position + new Vector2(2, 3), 36, Low - 6), new Color(light, light, light));
+        if (rest > 0) Plain(this, new Vector2(box.End.X - 3, box.GetCenter().Y + 7), Minutes(rest + Tide.TicksPerSecond - 1), Kit.Small, Quiet, HorizontalAlignment.Right, Strong);
+        else PaintPrice(new Vector2(box.Position.X + 48, box.GetCenter().Y), $"{Boon.Of(kind).Price}");
+        Press(kind, lack, box);
+    }
+
+    private void PaintPrice(Vector2 at, string price)
+    {
+        Icon(this, "best", at, 14, Quiet);
+        Plain(this, at + new Vector2(10, 6), price, Kit.Small, Quiet, font: Strong);
+    }
+
+    private void Press(BoonKind kind, BoonLack lack, Rect2 box) =>
+        Button(box, press => { if (press.ButtonIndex == MouseButton.Left) Battle.TakeBoon(kind); else Battle.DropBoon(); }, new Tip(BoonArt.NameOf(kind), BoonArt.AboutOf(kind), null, CardOf(kind, lack)));
 
     /// <summary>All names have one size: that in which the longest of them fits.</summary>
     private static int Letters(BoonsView own)

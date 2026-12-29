@@ -37,6 +37,10 @@ public static partial class Menu
     /// <summary>The ground of a plain key, for a tile that draws one on itself.</summary>
     public static StyleBox Plain(bool hot) => hot ? Steel("#38596b", "#1b3240", "#b5d6e6") : Steel("#27414f", "#12222c", "#587382");
 
+    /// <summary>The same for what is chosen, and for what does not work now.</summary>
+    public static StyleBox Lit() => Steel("#2b7fae", "#174a6b", "#8fdcf5", chosen: true);
+    public static StyleBox Idle() => Steel("#15242d", "#0c171e", "#2a3b46");
+
     private static string Number(float value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>The frame of the battle screen as the ground of a panel.</summary>

@@ -319,20 +319,15 @@ public static class Look
                 put(new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]), new Rect2(from[column] * finer, from[row] * finer, (from[column + 1] - from[column]) * finer, (from[row + 1] - from[row]) * finer));
     }
 
-    private static ImageTexture? _key, _hotKey, _litKey;
+    private static StyleBox? _key, _hotKey, _litKey, _idleKey;
 
-    /// <summary>A small button in the colours of the panels.</summary>
-    /// <param name="lit">It is chosen: blue, as in the menus.</param>
-    public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true)
-    {
-        ImageTexture key = lit ? _litKey ??= Key("#2b7fae", "#174a6b", "#8fdcf5", "<path d='M7 36.400H33' stroke='#8fdcf5' stroke-width='2'/>") : hot && works ? _hotKey ??= Key("#4a7086", "#1f3a4a", "#d3e8f2") : _key ??= Key("#2c4958", "#101f28", "#6d8a9a");
-        Pieces(box, 40, 9, Finer, (place, from) => on.DrawTextureRectRegion(key, place, from, new Color(1, 1, 1, works ? 1 : 0.4f)));
+    /// <summary>A key of the battle screen: the same steel plate as that of the menus.</summary>
+    /// <param name="lit">It is chosen: blue.</param>
+    public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true) =>
+        on.DrawStyleBox(lit ? _litKey ??= Menu.Lit() : !works ? _idleKey ??= Menu.Idle() : hot ? _hotKey ??= Menu.Plain(true) : _key ??= Menu.Plain(false), box);
 
-        // A key of metal with cut corners and a light upper edge.
-        static ImageTexture Key(string top, string foot, string edge, string light = "") => Drawn(40,
-            $"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{foot}'/></linearGradient></defs>" +
-            $"<path d='M5.500 1H34.500L39 5.500V34.500L34.500 39H5.500L1 34.500V5.500z' fill='url(#g)' stroke='#02070a' stroke-width='2'/><path d='M6 2.100H34L37.900 6V34L34 37.900H6L2.100 34V6z' fill='none' stroke='{edge}' stroke-opacity='.75' stroke-width='1.100'/><path d='M6.500 3.500H33.500' stroke='#fff' stroke-opacity='.28'/>" + light);
-    }
+    /// <summary>For the self-test: the letters of all shortcuts are seen, wherever the mouse is.</summary>
+    public static bool AllKeys { get; set; }
 
     private static readonly Dictionary<string, Texture2D?> _portraits = [];
 
