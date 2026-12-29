@@ -1,0 +1,66 @@
+# Three evenings with the long modes
+
+Somebody who has bought the game plays the modes that are not the usual match: CONQUEST, RIVALS, Survival, the daily challenge, the sharp battles and the missions. This page says what was found, what was changed, and what is not known.
+
+## The twenty worst, and what became of them
+
+| | Where | What was wrong | Now |
+| --- | --- | --- | --- |
+| 1 | Conquest | The first three or four battles were all on Storm Coast: 18 regions shared 5 maps | Each region has land of its own |
+| 2 | Conquest | Nothing said what a choice costs. A region was gone without a word | The card says what stays undefended and whether it holds, or what a defeat costs. The page after the battle names what was won and lost |
+| 3 | Rivals | No goal, no order, no count. The golden key offered the same rival on the same coast again | A cup for each level: ten flags light up. After a win the key leads to the next rival |
+| 4 | Survival | Twenty waves gave a small dark box, a beaten wave one line | A beaten wave has a moment over the field, a great one a larger one with horns. The twentieth is a victory, with the whole way below it |
+| 5 | First screen | Survival was four presses deep, the sharp battles the fifth tab of the missions | Both are on the first screen |
+| 6 | Six Trucks | Three dead minutes after the trucks were home | It ends when no own fighter is left to change anything |
+| 7 | Sharp battles | Victory among living enemy tanks | They turn round and leave. The film of the battle still shows them |
+| 8 | Daily, Conquest | About 14 minutes without a sign of the enemy | In Conquest the coasts are smaller: 1.0 to 1.5 km and not 2. The daily challenge is as it was |
+| 9 | Conquest | The goal was not on the map | The bar of the player has all 18 parts |
+| 10 | Survival | One straggler kept everybody waiting | The last three show on the small map, and a press on their number leads to them |
+| 11 | Saves | A battle of the war looked like any match | CONTINUE and the page of the saves say Conquest |
+| 12 | Sharp battles | "2 / 2" did not say whether the star was still there | The last one that may be lost is a warning colour, a lost star is crossed out, and each step shines |
+| 13 | Give and Take | The name of the mortar lay under its health bar | Told to the thread one-game |
+| 14 | Conquest | The fall of the enemy's main building had no moment | Open |
+| 15 | Daily | No word on what a win brings, or that old days can be played | Open |
+| 16 | Survival | "A victory needs 20" stood there after the victory | Gone |
+| 17 | Survival | After START NOW a wave can come from another side than the one that was named | Open. It is the rule that nothing starts in sight |
+| 18 | Conquest | The gifts of the regions are not recognised | Open |
+| 19 | Survival with friends | The card is a row of riddles | Open |
+| 20 | Rivals | Loading and pause said "With bases" | They say Rivals |
+
+Found later and changed too: NEXT BATTLE of the sharp battles skipped the page with the only hint, and two counts lay over their words. The first mission let the army wait for four minutes until high water; now it is about two and a half.
+
+Found later and open: mission 2.1 asks for a hold of nine minutes. "Open the crates" does not count. The record says "No matches yet" after won missions, which [record.md](record.md) means so. A loaded battle runs at once.
+
+## A coast for each region
+
+Five regions keep a hand-made map, the other thirteen have a coast that the game draws from a number ([new-coast.md](new-coast.md)). With friends the five large maps stay, because they need up to eight places. `own` in `data/conquest/coast.json` is the number, `seats` the two start places.
+
+The first thirteen were chosen by their looks, and that was wrong: on one of them a start place lost 23 of 24 matches. So more than thirty coasts were measured, Medium against Medium, twelve matches for each pair of neighbours. The best pairs then played 24 new matches, because the best of many small samples always looks better than it is.
+
+| Region | Coast | Start places | 24 new matches |
+| --- | --- | --- | --- |
+| Sealhaven | 60 | 1 and 4 | 8:16 |
+| Ice Gate | 28 | 1 and 4 | 10:14 |
+| Northlight | 44 | 1 and 2 | 11:13 |
+| Gull Rocks | 26 | 3 and 4 | 11:13 |
+| Windmoor | 82 | 3 and 4 | 12:12 |
+| Old Harbour | 68 | 1 and 2 | 16:8 |
+| Stone Ford | 10 | 2 and 3 | 15:9 |
+| Lotus Fields | 104 | 1 and 4 | 11:13 |
+| Heron Town | 70 | 3 and 4 | 8:16 |
+| Salt Pans | 88 | 1 and 2 | 8:16 |
+| Amber Dunes | 24 | 1 and 2 | 10:14 |
+| Clove Island | 100 | 1 and 2 | 16:8 |
+| Lantern Island | 22 | 1 and 2 | 11:13 |
+
+They last 16 to 19 minutes. Two to one is the most uneven of them, and which place the player gets changes with the war and the round. Somebody who sits on the weaker side of such a coast has it harder than the level says.
+
+A number means another coast when `Coast.Version` goes up. Then these have to be measured again: `dotnet run -c Release --project src/SpeedTest -- pairs 24 Medium places only=1-2 map="New Coast 1.28" sea=Slow from=5000`.
+
+## How it was played
+
+By looking at pictures of the window and pressing keys, with `tools/hand.py`, on a computer without a graphics card. Two players, about two and a half hours.
+
+- **Really played:** the first battle of a war (21 minutes, nearly lost, given up), the second one to minute 23, two waves of survival, three sharp battles, the first mission, 15 minutes of the daily challenge, a coast of our own, a loaded battle, a replay with its film.
+- **Won with a cheat that is not in the game:** two and a half battles of the war, both matches against rivals, waves 2 to 20. There only the pages and the course can be judged, not how hard it is.
+- **Not reached:** the cup of a tournament in PLAY TOGETHER, a whole match of survival with a friend, the end of the daily challenge, missions of the third campaign.

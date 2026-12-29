@@ -46,6 +46,7 @@ public sealed class WarTests
             Assert.DoesNotContain(region.Number, region.Beside);
             Assert.All(region.Beside, b => Assert.Contains(region.Number, Regions[b].Beside));
             Assert.Contains(MapFile.All, m => m.Title == region.Map);
+            if (region.Own > 0) Assert.True(region.Seats is [var one, var other] && one != other && one > 0 && Math.Max(one, other) <= MapFile.PlacesOf(region.Ground), region.Name);
             Assert.True(region.X > 0 && region.X < Coast.Wide && region.Y > 0 && region.Y < Coast.High);
         }
         var reached = new HashSet<int> { 0 };
@@ -156,6 +157,7 @@ public sealed class WarTests
                 if (maps.Add(setup.Map) && maps.Count == 1) Assert.True(new Match(setup).Winner < 0);
             });
         Assert.Equal(Regions.Select(r => r.Ground).Distinct().Count(), maps.Count);
+        Assert.Equal(Regions.Length, maps.Count); // no two regions look alike
     }
 
     [Fact]
