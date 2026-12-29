@@ -2967,7 +2967,9 @@
   "Draw a plan": "Plan zeichnen",
   "Draw a plan (hold)": "Plan zeichnen (halten)",
   "Line: go. Ring: hold. Cross: not here": "Linie: hin. Kreis: halten. Kreuz: hier nicht",
-  "Draw your plan on the map. In the match, hold:": "Zeichne deinen Plan auf die Karte. Im Spiel halten:"
+  "Draw your plan on the map. In the match, hold:": "Zeichne deinen Plan auf die Karte. Im Spiel halten:",
+  "HDR": "HDR",
+  "Not on this screen": "Nicht auf diesem Bildschirm"
  },
  "help": {
   "How to play": "Spielhilfe",
