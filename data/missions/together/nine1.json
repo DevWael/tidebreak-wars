@@ -1,6 +1,7 @@
 {
   "of": "nine1", "id": "nine1two", "friend": 1,
   "lasts": [15, 15, 16, 17],
+  "seaFrom": 0, "look": null,
   "parts": ["Soldiers and the Mount", "The road, then the ships"],
   "places": {
     "south-camp": [264, 392, 14], "road-block": [438, 296, 30], "east": [560, 285, 28], "road": [470, 290, 18],
