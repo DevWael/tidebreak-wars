@@ -98,6 +98,10 @@ Counted in a match of eight on New Coast 1.81025 with about 1,000 units, middle 
 
 In the menu, work that cannot be divided (shaders, questions to the graphics card) waits until the player has done nothing for a second (`Ahead.Rest.cs`).
 
+### At high speeds
+
+At 16x a tick may take 3.1 ms. With 1,000 units and eight players it takes 10 to 18 ms here, so the game reaches about 2.7 to 3x, whether 4x, 8x or 16x is chosen, and a picture takes about 24 ms and not 16, because it waits up to 14 ms for the rules (`Battle.MostWork`). Together the slowest computer sets the speed for all. In the simulated network it was not the way of the letters. `--firsts=owner --from=2,8,14 --paces=4,8,16` measures it.
+
 ### The game notes its own stops
 
 `Stalls.cs` looks at every match, on every computer. A picture of more than 100 ms, or a world that stands for more than 150 ms although it should go on, goes into `stalls.txt` in the folder of the game: when, how long, why, on which map, and with how many units. It keeps the newest 200, and the report of the speed test shows them, counted by their reason. Loading, pauses, scenes and a window in the background do not count. What the words mean:
