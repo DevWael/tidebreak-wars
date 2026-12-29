@@ -28,14 +28,14 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 | Part | Rule |
 | --- | --- |
-| Golden key | One on a page, at the lower right of the foot, also in a window |
+| Golden key | One on a page, at the lower right of the foot, also in a window. While it cannot be pressed it is dark and says why |
 | Key | Capitals: it does something |
 | Choice, tab | Normal letters: one of them is lit |
 | Switch | Everything that is on or off. Never two keys, never arrows |
 | Stepper | A value between two arrows. A press on the value goes on |
 | Field with a list | Many values, or little room: only what is chosen stands there |
 | Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: golden edge and value |
-| Row of a person | Face with flag, name, then fields |
+| Row of a person | One plate: face with flag, name, how he plays, disc, team sign. Arrows and the cross only under the mouse, the keys or the ring |
 | Disc | Colour and start place in one, as on the map. A die: left to chance |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
 | Panel | Steel with brass corners. Its heading is white |

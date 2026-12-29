@@ -141,7 +141,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         VBoxContainer right = Menu.Panel(two, 12, _tight ? 480 : 560, sides: 24, above: 20);
         var picture = new SetupScreen.OwnPicture { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 200) };
         right.AddChild(picture);
-        picture.Show(Nation.Find(MatchChoice.Country)!, true);
+        picture.Show(Nation.Find(MatchChoice.Country)!);
         Menu.Heading(right, T("Your name"), 30);
         LineEdit name = Letters(right, "NameField", Identity.IsNew ? "" : Identity.Name, Post.MostName, Identity.Name);
         name.TextChanged += Identity.SetName;
