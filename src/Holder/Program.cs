@@ -7,6 +7,7 @@ using Mono.Cecil.Rocks;
 // still at work with it, and the program ends. See docs/hunt.md, "Lost in the middle of a call".
 //   dotnet TidebreakWars.Holder.dll TidebreakWars.dll FILE_WITH_THE_REFERENCES
 if (args is ["--library", var shipped, var repaired]) return Library.Repair(shipped, repaired);
+if (args is ["--shipped", var players, ..]) return Shipped.Check(players, args.Contains("--list"));
 const string Mark = "HeldForTheEngine";
 string file = args[0], pdb = Path.ChangeExtension(file, ".pdb");
 var resolver = new DefaultAssemblyResolver();
