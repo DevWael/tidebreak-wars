@@ -11,7 +11,7 @@ A match can be saved at any moment and goes on later exactly as if nothing had h
 | With a name | Esc, Save. The same name asks before it replaces the old one |
 | By itself | Every three minutes of play, when you leave a match, load another one or close the game. The last five are kept, in turn, and the newest one of a match that you left stays as long as it can |
 | Go on | CONTINUE on the first screen: the newest save whose match is not over |
-| See, load, delete | SAVED MATCHES on the first screen, or Esc, Load |
+| See, load, delete | YOUR MATCHES on the first screen, Saved matches, or Esc, Load |
 
 - A loaded match goes on at once, also when it was saved in a pause: units that drove drive on, and what was being built is built on.
 - When you have lost everything while other teams fight on, the match is decided for you. It counts, and it cannot be saved any more.

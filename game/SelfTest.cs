@@ -250,10 +250,13 @@ public partial class SelfTest(Main main) : Node
         await Click(Find<Button>(main).Single(b => b.Name == "Country1").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
         Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
-        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
-        await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("all ten countries can be chosen for the enemy", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
+        await Click(setup.KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
-        await Click(setup.KeyOf("north-korea", false).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("the own country too, by the picture of it", Nation.All.All(n => setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
+        await Click(setup.KeyOf("north-korea").GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
         Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("north-korea", "germany") && kept.GetValue("match", "country").AsString() == "north-korea" && kept.GetValue("match", "enemy").AsString() == "germany");
@@ -687,6 +690,10 @@ public partial class SelfTest(Main main) : Node
         // The unit card does with the mouse what the keys do.
         SelectionPanel card = main.Hud!.Part<SelectionPanel>();
         await Frames(2);
+        Check("three orders and the stance are there at first, with their names", !Settings.AllOrders && card.Buttons.ContainsKey(Act.Retreat) && !card.Buttons.ContainsKey(Act.Patrol) && !card.Buttons.ContainsKey(Act.HoldGround));
+        await Click(card.MoreOrders.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("one key brings all of them, and they stay", Settings.AllOrders && card.Buttons.ContainsKey(Act.Patrol) && card.Buttons.ContainsKey(Act.HoldGround) && card.Buttons.ContainsKey(Act.GoHome));
         await Click(card.Buttons[Act.AttackMove].GetCenter(), MouseButton.Left);
         bool waits = battle.Pending == OrderKind.AttackMove;
         await Click(card.Buttons[Act.HoldGround].GetCenter(), MouseButton.Left);
@@ -1435,6 +1442,7 @@ public partial class SelfTest(Main main) : Node
         await Choose("AtOnceMore");
         await Choose("RecordLess");
         await Choose("CommandersMore");
+        await Choose("RivalsSwitch");
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
@@ -1446,7 +1454,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool() && !kept.GetValue("controls", "camera_shake").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && !Settings.RivalsRemember && !kept.GetValue("gameplay", "rivals_remember").AsBool() && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool() && !kept.GetValue("controls", "camera_shake").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1564,7 +1572,7 @@ public partial class SelfTest(Main main) : Node
                 await Press(group);
                 await Frames(3);
                 Shoot($"record-{group.ToLower().Replace(' ', '-')}-{name}");
-                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says("1,000") && Says(first) && Says(strange) && Fits() && Inside());
+                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says($"{Records.Book.Tally.All.Won:N0} won") && Says(first) && Says(strange) && Fits() && Inside());
             }
             Check("a table of few rows needs no scroll bar", !Find<ScrollContainer>(main).First().GetVScrollBar().Visible);
             Check("only the newest matches are listed", Find<Label>(main).Count() < 700, $"{Find<Label>(main).Count()} labels");
@@ -1689,10 +1697,10 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
-        Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
-        Node? Medals() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "Medals");
-        // Godot numbers equal names, so the cards are known by their picture. The headings have one too.
-        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is PanelContainer)];
+        Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
+        Node? Medals() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "Medals");
+        // Godot numbers equal names, so the cards are known by their picture.
+        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is Button)];
 
         // The page of the medals: from the page of the matches, with nothing, with some and with all, at the smallest and the largest text.
         async Task CheckMedals()
@@ -1705,18 +1713,28 @@ public partial class SelfTest(Main main) : Node
                 await Press("YOUR RECORD");
                 await Press("Medals");
                 int won = Records.Book.Medals.Count(m => m.Won != null);
-                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count) && Says($"{won} of {Medal.All.Count}"), $"{won} won");
+                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count), $"{won} won");
                 foreach ((int size, string name) in new[] { (4, "large"), (0, "small") })
                 {
                     Video.Set(Setting.InterfaceSize, size);
                     await Frames(4);
                     Shoot($"medals-{what}-{name}");
-                    Check($"all medals are there with their names and conditions, and fit at the {name} size", Cards().Length == Medal.All.Count && Medal.All.All(m => Says(m.Name) && Says(m.About)) && Fits() && Inside() && Whole());
+                    MedalPicture[] cards = Cards();
+                    bool tells = true, fits = true;
+                    foreach (Medal medal in Medal.All)
+                    {
+                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => l.Text == medal.Name)).GetGlobalRect().GetCenter());
+                        Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
+                        await Frames(2);
+                        tells &= Says(medal.About);
+                        fits &= Fits() && Inside();
+                    }
+                    Check($"all medals are there with their names, the one under the mouse says what it is for, and all fits at the {name} size", cards.Length == Medal.All.Count && tells && fits && Whole(), $"{tells} {fits}");
                 }
                 await Tap(Key.Delete);
                 Check("the key Del deletes nothing while no matches are seen", FindButton(main, "Keep it") == null);
-                await Press("Matches");
-                Check("Matches leads back to the first page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
+                await Press("Record");
+                Check("Record leads back to its page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
             }
             Vector2 toMedals = FindButton(main, "Medals")!.GetGlobalRect().GetCenter();
             await Press("Delete the record");
@@ -1729,11 +1747,7 @@ public partial class SelfTest(Main main) : Node
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);
             await Frames(4);
-            VScrollBar bar = Find<ScrollContainer>(main).Single().GetVScrollBar();
-            Button(Window(Cards()[0].GetGlobalRect().GetCenter()), MouseButton.WheelDown, true);
-            await Frames(3);
-            Shoot("medals-all-large-end");
-            Check("one turn of the wheel moves the medals by one whole row", !bar.Visible || Mathf.IsEqualApprox((float)bar.Value, (float)bar.Step) && Whole(), $"at {bar.Value} of {bar.MaxValue - bar.Page}, a row is {bar.Step}");
+            Check("the medals need no list that scrolls", !Find<ScrollContainer>(main).Any() && Whole());
             System.IO.File.AppendAllText(ProjectSettings.GlobalizePath(SampleRecord.Path), "broken\n");
             Records.Reload();
             await Tap(Key.Escape);
@@ -1752,22 +1766,8 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
 
-        // What a card says is inside it. Only one row may be cut, to show that the list goes on.
-        bool Whole()
-        {
-            ScrollContainer list = Find<ScrollContainer>(main).Single();
-            Rect2 room = list.GetGlobalRect().Grow(1);
-            int cut = 0;
-            foreach (Control card in Cards().Select(c => c.GetParent().GetParent<Control>()))
-            {
-                Rect2 edge = card.GetGlobalRect();
-                if (edge.Intersects(room.Grow(-3)) && !room.Encloses(edge)) cut++;
-                foreach (Label label in Find<Label>(card)) if (!edge.Encloses(label.GetGlobalRect())) { GD.Print($"     '{label.Text}' leaves its medal"); return false; }
-            }
-            if (cut <= (list.GetVScrollBar().Visible ? Enum.GetValues<MedalRank>().Length : 0)) return true;
-            GD.Print($"     {cut} medals are cut");
-            return false;
-        }
+        // Each medal is on the screen, and its name is inside its card.
+        bool Whole() => Cards().Select(c => c.GetParent().GetParent<Control>()).All(card => GetViewport().GetVisibleRect().Encloses(card.GetGlobalRect()) && Find<Label>(card).All(l => card.GetGlobalRect().Encloses(l.GetGlobalRect())));
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()
         {
@@ -1878,6 +1878,7 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://settings.cfg");
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
+        await Click(FindButton(main, "How to play")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
         await Tap(Key.Escape);
@@ -2121,7 +2122,13 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>Clicks a button of a menu by its text.</summary>
-    private Task Press(string text) => Click(FindButton(main, text)!.GetGlobalRect().GetCenter(), MouseButton.Left);
+    private async Task Press(string text)
+    {
+        // What was played stands behind one key of the first screen.
+        string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
+        if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(FindButton(main, page == null ? text : Shown(page))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+    }
 
     private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false)
     {

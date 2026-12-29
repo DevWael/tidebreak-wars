@@ -77,7 +77,7 @@ public static partial class LanguageWindow
     }
 
     /// <summary>Esc closes the window and not the screen behind it.</summary>
-    private sealed partial class OnEsc(Action close) : Node
+    internal sealed partial class OnEsc(Action close) : Node
     {
         public override void _Input(InputEvent input)
         {

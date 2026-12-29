@@ -283,6 +283,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording));
         Choice("Commanders", T("Enemy commanders"), T("At the start and the end of a match."), // no text
             [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk));
+        AddSwitch(Row(T("Rivals remember"), T("They know your last matches."), "Commanders"), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
         Head(T("Camera at the start"));
         string back = T($"{Keys.Name(Act.ResetView)} brings this view back in a match.");
         Choice("Zoom", T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], // no text

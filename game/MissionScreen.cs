@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// The page of the missions, and the briefing in one: the campaigns in the head, their missions at the left, and for the chosen one a picture, a map on
-/// which the sea comes and goes, three sentences, the level and the button to begin.
+/// which the sea comes and goes, three sentences and the level.
 /// </summary>
 public sealed partial class MissionScreen(string? wanted = null) : Control
 {
@@ -37,7 +37,12 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         _tiles = SharpList(both);
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
-        Menu.Key(Menu.Row(body, 14), T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").Name = "Back"; // no text
+        HBoxContainer foot = Menu.Row(body, 18);
+        Button back = Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        (back.Name, back.SizeFlagsVertical) = ("Back", SizeFlags.ShrinkCenter); // no text
+        Total(foot);
+        Menu.Gap(foot);
+        Menu.Key(foot, T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level), 330, 64, Menu.Kind.Main, 36).Name = "Start"; // no text
         Show(Chosen);
     }
 
@@ -123,20 +128,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         if (mission.IsSharp) { ShowSharp(mission); return; }
         bool tight = Menu.Tight;
 
-        HBoxContainer head = Menu.Row(_briefing, 16);
-        Menu.Heading(head, mission.Title, tight ? 40 : 46).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(head, T(mission.Map), 23, Menu.Ink, Look.Strong);
-        HBoxContainer lasts = Menu.Row(head, 7);
-        Menu.Sign(lasts, "clock", 25, Menu.Gold);
-        Menu.Words(lasts, T($"About {mission.Minutes} minutes"), 23, Menu.Gold, Look.Strong);
-
-        HBoxContainer pictures = Menu.Row(_briefing, 16);
-        pictures.SizeFlagsVertical = SizeFlags.ExpandFill;
-        TextureRect picture = Menu.Picture(pictures, GD.Load<Texture2D>($"res://assets/menu/{PictureOf(mission)}.webp"), 0, 0, true);
-        (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical, picture.SizeFlagsStretchRatio) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill, 1.12f); // so the map beside it is about as high
-        Edge(picture);
-        var map = new MissionMap(mission) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-        pictures.AddChild(map);
+        Scene(mission);
 
         int between = tight ? 6 : 8;
         VBoxContainer said = Menu.Column(_briefing, between);
@@ -156,9 +148,24 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         BotLevel[] levels = Enum.GetValues<BotLevel>();
         Button[] choice = Menu.Choice(foot, [.. levels.Select(MatchChoice.NameOf)], (int)Campaign.Level, n => Campaign.Level = levels[n], 132, 58, 21);
         for (int n = 0; n < choice.Length; n++) choice[n].Name = $"Level{n}"; // no text
-        Menu.Gap(foot);
-        Button start = Menu.Key(foot, T("Start mission"), () => Start?.Invoke(Chosen, Campaign.Level), tight ? 330 : 380, 62, Menu.Kind.Main, 27, "play");
-        start.Name = "Start";
+    }
+
+    /// <summary>Its name, the place and how long it takes, and below them its picture beside the map.</summary>
+    private void Scene(MissionPlan mission)
+    {
+        HBoxContainer head = Menu.Row(_briefing, 16);
+        Menu.Heading(head, mission.Title, Menu.Tight ? 40 : 46).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(head, T(mission.Map), 23, Menu.Ink, Look.Strong);
+        HBoxContainer lasts = Menu.Row(head, 7);
+        Menu.Sign(lasts, "clock", 25, Menu.Gold); // no text
+        Menu.Words(lasts, mission.IsSharp && Campaign.Won(mission) is { } won ? Records.Time(won.Seconds) : AsIs($"≈ {mission.Minutes}:00"), 23, Menu.Gold, Look.Strong);
+
+        HBoxContainer pictures = Menu.Row(_briefing, 16);
+        pictures.SizeFlagsVertical = SizeFlags.ExpandFill;
+        TextureRect picture = Menu.Picture(pictures, GD.Load<Texture2D>($"res://assets/menu/{PictureOf(mission)}.webp"), 0, 0, true);
+        (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical, picture.SizeFlagsStretchRatio) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill, 1.12f); // so the map beside it is about as high
+        Edge(picture);
+        pictures.AddChild(new MissionMap(mission) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 
     /// <summary>The name of its picture in assets/menu. tools/menu_art.sh makes them.</summary>

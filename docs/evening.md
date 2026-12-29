@@ -7,13 +7,13 @@ Two to eight friends sit in the same house, each at his own computer. They play 
 1. **Nour opens a match.** PLAY TOGETHER, OPEN A MATCH. Sami finds it in the list and sits down. Beside Sami's name stands a small cup: he won the last evening of these friends.
 2. **The first match.** Nour against Sami on Storm Coast. Sami wins. Everybody sees the end, then the result.
 3. **Lena comes late.** The match runs, but it stands in her list with the word WATCH. She presses it, and half a minute later she sees the coast through the eyes of one side, with its fog. Had a computer played along, she could ask for its army: a card with her name comes up for the others, each presses one key, and the army is hers.
-4. **Back at the table with one press.** All three sit there, each on his place with his country and colour. Lena has a chair now. On top stands the evening: a column for the match, the coast as a small picture, a gold cup in Sami's row.
-5. **The next match with one press.** Four keys stand below it: **Revenge**, **Change sides**, **Another coast**, **Mix the teams**. Nobody has to say READY again. Whoever wants a break presses NOT READY, and the match waits for him.
+4. **Back at the table with one press.** All three sit there, each on his place with his country and colour. Lena has a chair now. In each row stands a cup with a number: how many matches he has won tonight. Whoever has gone home stands with his cups in one line below the rows.
+5. **The next match with one press.** **Revenge** begins it, and so does **Change sides**. **Another coast** stands over the map and **Mix the teams** in the row of the teams: they only change the table, and START begins. Nobody has to say READY again. Whoever wants a break presses NOT READY, and the match waits for him.
 6. **A tournament.** Three people, so everybody plays everybody, in a short race for vents. Who waits sees the match that runs. The plan of the tournament stands at the table, and the winner gets one cup for it.
 7. **A sharp battle for all.** Everybody plays The Last Bridge at the same time, each on his own computer, eight minutes by the clock. A small list says who has how many stars, and how fast. `R` begins anew. The best try counts.
 8. **In the match** Sami puts a mark on the ground for Lena: *help*. She answers with *thanks*. Nobody writes a word.
 9. **Nour has to go.** She presses Back at the table. The evening does not end: Sami is the host now, and the table stands as it was.
-10. **Goodbye.** Whoever leaves an evening sees its end: the winner on top, the cups of all, and the greatest moment of the evening, on its coast. One press shows it again.
+10. **Goodbye.** Whoever leaves an evening sees its end: the winner on top, the cups of all, a card for each match, and the greatest moment of the evening, on its coast. One press shows it again.
 11. **Next week** Nour opens a match. When the same friends sit down, the small cup is beside the name of the one who won.
 
 ## Decisions

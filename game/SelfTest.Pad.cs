@@ -424,7 +424,9 @@ public partial class SelfTest
         main.ShowHome();
         await Frames(6);
         await Replays.Written;
-        bool found = await PadToButton(b => b.Text == "REPLAYS");
+        bool found = await PadToButton(b => b.Text == "YOUR MATCHES");
+        await PadTap(JoyButton.A, 10);
+        found &= await PadToButton(b => b.Text == "Replays");
         await PadTap(JoyButton.A, 10);
         found &= await PadToButton(b => b.Text.Equals("Watch", StringComparison.OrdinalIgnoreCase));
         await PadTap(JoyButton.A, 4);
@@ -743,7 +745,7 @@ public partial class SelfTest
         Check("B closes the list and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
         main.Preview("opponent");
         await Seconds(0.2);
-        Button china = Find<SetupScreen>(main).Single().KeyOf("china", true);
+        Button china = Find<SetupScreen>(main).Single().KeyOf("china");
         bool there = await PadToButton(b => b == china);
         await PadTap(JoyButton.A, 6);
         Check("a country is chosen with the cross", there && MatchChoice.Enemy == "china", $"{there} {MatchChoice.Enemy}");

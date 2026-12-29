@@ -19,9 +19,10 @@ public sealed record GoalView(int Number, string Text, Vector3? Place, float Rea
         (Vector3? place, float reach) = (null, 0);
         if (goal.At is { } at && !match.IsHidden(goal) && match.SpotOfGoal(at) is >= 0 and var cell)
             (place, reach) = (Snapshot.OnGround(match.World.Map, cell), plan.Places.TryGetValue(at, out int[]? spot) ? spot[2] : 16);
-        return new(number, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) ? 0 : match.TicksOfGoal(goal), player == plan.Friend && plan.IsTwo ? mission.SecondSince : mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal));
+        return new(number, goal.Text, place, reach, goal.Money?.At(match.MissionLevel) ?? 0, match.Players[Battle.Player].Money, IsOpen(match, goal) || plan.IsSharp && goal.Until != null ? 0 : match.TicksOfGoal(goal), player == plan.Friend && plan.IsTwo ? mission.SecondSince : mission.GoalSince, goal.Need?.At(match.MissionLevel) ?? 0, match.CountOfGoal(goal));
     }
 
+    // In a sharp battle the clock of the sea stands above it: one number for the sea and not two.
     // The sea stands still until somebody moves it: then no number says anything.
     private static bool IsOpen(Match match, MissionGoal goal) => goal.Until != null && match.World.Map.Clock.HoldLeft(match.World.Tick) > TideClock.Open;
 }

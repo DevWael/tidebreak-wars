@@ -50,8 +50,8 @@ public static partial class MatchChoice
         (SeaSpeed.Normal, N("Normal"), N("8 minutes")),
         (SeaSpeed.Slow, N("Slow"), N("16 minutes")),
         (SeaSpeed.VerySlow, N("Very slow"), N("32 minutes")),
-        (SeaSpeed.LowWater, N("Off, low water"), ""),
-        (SeaSpeed.HighWater, N("Off, high water"), ""),
+        (SeaSpeed.LowWater, N("Low water, no tide"), ""),
+        (SeaSpeed.HighWater, N("High water, no tide"), ""),
     ];
     /// <summary>How often fog, rain, snow or sand come. Which of them depends on the map.</summary>
     public static WeatherChoice Weather { get; private set; } = WeatherChoice.Sometimes;

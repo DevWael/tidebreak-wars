@@ -45,6 +45,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (Clock - _asked > 0.25) { _asked = Clock; _hint = Think(now, own); }
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         if (_sent && hint.Place is { } goal) { Light(goal); return; } // he is on his way: the sign is enough
+        if (Battle.Placing >= 0) { if (hint.Place is { } near) Light(near); return; } // the strip at the foot says what the mouse does now
         float high = Tall(hint.Text, WideCard - 44, 18) + 54;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
