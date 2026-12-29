@@ -154,6 +154,7 @@ public sealed partial class SlabFoot : Control
     public Button Begin(string name, Action press, string about = "")
     {
         Button key = Menu.Key(Main, name, press, Wide, High - 40, Menu.Kind.Main, Kit.Vast);
+        if (Look.Wide(key.Text, Kit.Vast, Look.Title) > Wide - 40) key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Vast, Wide - 40, Look.Title, true)); // no text
         key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _rises = true;
         MakeRoom();
