@@ -8,6 +8,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 // once); each one asks the swell when its crest comes, and bursts at that moment. So the spray fits the waves, and nobody has to reckon it in every picture.
 // COLOR: how squarely the swell hits this shore, a number of its own, the way from the land to the sea (x and z, 0.5 is none).
 uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
+global uniform float close_look; // 1 in a film that is looked at in full size
 uniform vec4 world;
 uniform float level;
 uniform vec3 light = vec3(1.0);
@@ -42,4 +43,10 @@ void fragment() {
 	float drops = texture(foam_map, UV * 0.70 + luck * vec2(7.0, 3.0)).r, gone = age / 1.7;
 	ALBEDO = vec3(0.86, 0.91, 0.92) * light;
 	ALPHA = strong * smoothstep(1.0, 0.15, length(p) + 0.35 * (0.5 - drops)) * smoothstep(0.0, 0.10, age) * (1.0 - gone * gone) * smoothstep(gone * 0.7, gone * 0.7 + 0.5, drops + 0.5) * 0.9;
+	if (close_look > 0.0) {
+		// From near it is fine drops and not one piece of lace.
+		float fine = texture(foam_map, UV * 2.3 + luck * vec2(3.0, 5.0)).r, finest = texture(foam_map, UV.yx * 5.1 + luck * vec2(9.0, 2.0)).r;
+		float mist = 0.30 * (1.0 - drops) + 0.35 * (1.0 - fine) + 0.35 * finest, far = length(p);
+		ALPHA = strong * smoothstep(0.95, 0.0, far + 0.5 * (0.5 - mist)) * smoothstep(0.0, 0.12, age) * (1.0 - gone) * smoothstep(0.30 + 0.35 * gone, 0.75 + 0.2 * gone, mist) * 0.6;
+	}
 }
