@@ -7,13 +7,17 @@ public static partial class Menu
 {
     /// <summary>A value between two arrows. A press on the value itself goes on to the next one.</summary>
     /// <param name="step">Minus one or one.</param>
-    public static Label Stepper(Container into, string id, float wide, Action<int> step, out Button[] keys)
+    public static StepValue Stepper(Container into, string id, float wide, Action<int> step, out Button[] keys)
     {
         HBoxContainer place = Row(into, 4);
         place.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         Button less = Arrow("Less", "left", -1); // no text
-        Label value = Words(place, "", Kit.Text, font: Look.Strong);
-        (value.HorizontalAlignment, value.CustomMinimumSize, value.MouseFilter) = (HorizontalAlignment.Center, new Vector2(wide, 0), Control.MouseFilterEnum.Pass);
+        var value = new StepValue { VerticalAlignment = VerticalAlignment.Center };
+        value.AddThemeFontSizeOverride("font_size", Kit.Text); // no text
+        value.AddThemeColorOverride("font_color", Kit.Rest); // no text
+        value.AddThemeFontOverride("font", Look.Strong); // no text
+        place.AddChild(value);
+        (value.HorizontalAlignment, value.CustomMinimumSize, value.MouseFilter) = (HorizontalAlignment.Center, new Vector2(wide, Kit.Low), Control.MouseFilterEnum.Pass);
         value.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && !less.Disabled) { Main.Click(); step(1); } };
         keys = [less, Arrow("More", "right", 1)]; // no text
         return value;
@@ -42,7 +46,7 @@ public static partial class Menu
         bool open = locked == "", flips = values.All(v => v == "");
         Label called = Words(row, name, Kit.Text, open ? Kit.Rest : Kit.Quiet, Look.Strong);
         (called.SizeFlagsHorizontal, called.AutowrapMode, called.CustomMinimumSize) = (Control.SizeFlags.ExpandFill, TextServer.AutowrapMode.WordSmart, new Vector2(120, 0));
-        Label? value = null;
+        StepValue? value = null;
         CheckButton? turn = null;
         if (!open)
         {
@@ -64,19 +68,40 @@ public static partial class Menu
         {
             bool changed = open && now != usual;
             view.Texture = picture(now);
-            view.Modulate = !open || flips && now == 0 ? new Color(0.45f, 0.48f, 0.52f) : Colors.White;
+            // What is off is still to be seen, only without its colours.
+            view.Material = !open || changed && now == values.Length - 1 && id == "RuleWeapons" || flips && now == 0 && id != "RuleMap" ? Grey : null; // no text
+            view.Modulate = open ? Colors.White : new Color(1, 1, 1, 0.45f);
             style.BorderColor = changed ? Kit.Changed : new Color(0.55f, 0.75f, 0.84f, 0.16f);
             style.SetBorderWidthAll(changed ? 2 : 1);
             if (value == null) return;
-            value.Text = Shown(values[now]);
+            (value.Text, value.Steps) = (Shown(values[now]), (now, values.Length));
             value.AddThemeFontSizeOverride("font_size", Letters(values[now], Kit.Text, value.CustomMinimumSize.X, Look.Strong, true));
             value.AddThemeColorOverride("font_color", changed ? Kit.Changed : Kit.Rest);
         }
     }
+
+    private static ShaderMaterial? _grey;
+    private static ShaderMaterial Grey => _grey ??= new ShaderMaterial { Shader = new Shader { Code = "shader_type canvas_item; void fragment() { COLOR = texture(TEXTURE, UV) * COLOR; COLOR.rgb = vec3(dot(COLOR.rgb, vec3(0.3, 0.55, 0.15))) * 0.72; }" } }; // no text
 
     /// <summary>A press on this turns what is not as usual back.</summary>
     public static void BackToNormal(Container foot, Action back) => Key(foot, T("Back to normal"), back, 0, Kit.High, size: Kit.Text, icon: "again").Name = "Normal"; // no text
 
     /// <summary>The foot of a window: its keys, and at the end the golden one.</summary>
     public static HBoxContainer Foot(VBoxContainer body) => body.GetParent().GetNode<HBoxContainer>("Foot");
+}
+
+/// <summary>The value of a stepper. Dots below it say how many there are, and which one this is.</summary>
+public sealed partial class StepValue : Label
+{
+    private (int Now, int Count) _steps;
+    public (int Now, int Count) Steps { get => _steps; set { _steps = value; QueueRedraw(); } }
+
+    public override void _Draw()
+    {
+        for (int n = 0; n < Steps.Count; n++)
+        {
+            int place = Language.Rtl ? Steps.Count - 1 - n : n;
+            DrawCircle(new Vector2(Size.X / 2 + (place - (Steps.Count - 1) / 2f) * 12, Size.Y - 3), n == Steps.Now ? 3.2f : 2.2f, n == Steps.Now ? Kit.Chosen : new Color(Kit.Quiet, 0.45f), true, -1, true);
+        }
+    }
 }
