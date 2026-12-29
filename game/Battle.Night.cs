@@ -53,6 +53,7 @@ public partial class Battle
                 else if (IsGiant(type)) LightGiant(night, i, type, place, level);
                 else if (night.Shows(place, 40)) LightUnit(night, i, type, place, now);
             }
+            LightIsle(night, level);
             foreach ((Vector3 place, float reach, bool beacon, int house) in _homes)
             {
                 if (house >= 0 && house < _houseFell.Length && _houseFell[house] || !beacon && _life?.IsDarkAt(place) == true) continue;

@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.20. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
+**Status:** version 0.20. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -47,6 +47,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Weight](docs/weight.md) | How vehicles, ships, aircraft and buildings lean, rock and roll, how the shader is told, and what it costs |
 | [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
+| [Smaller parts of the download](docs/download-parts.md) | How maps, .NET and models are packed, what to run after a change, and the check |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |
 | [Sharp battles](docs/sharp-battles.md) | Twelve small battles with stars, their tricks, what was decided and measured |
@@ -57,6 +58,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [King of the harbour](docs/harbour.md) | One place to hold for ten minutes: the rules, where the harbours lie, and what was measured |
 | [Daily challenge](docs/daily.md) | How a day is made from its date, its special rules, and why every day can be won |
 | [Survival](docs/survival.md) | The waves: what comes and when, what ends them, the levels, and what was measured |
+| [The walking island](docs/walking-island.md) | An island that stands up and walks to your shore: its acts, its parts, how it is made, and what was measured |
 | [Powers of the commander](docs/powers.md) | Points from battle, two choices in a match, what each power does, how it is measured |
 | [Teams on the screen](docs/teams.md) | The choice of up to eight players, the colours and signs of the teams, and what happens when one falls |
 | [How the screens are judged](docs/ui-review.md) | What good menus and a good battle screen are, and how they scored |
@@ -237,7 +239,7 @@ The 3D picture has a fixed number of points, whatever the screen has, and is enl
 
 Each part can also be set on its own in Settings. `game/Video.cs` lists all settings, their texts and presets.
 
-The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. When the graphics card or the processor is nearly too slow, the game takes away a little of what nobody misses, and only what helps the slow one. If the frame rate still stays under 58 (or under 87% of a slower screen), more goes, and the game says so when one can see it: [the order](docs/speed.md#what-a-slow-computer-loses). When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. What a player chose stays: a battle under 40 pictures a second may take a little smoke and some plants for a moment, and gives them back. Where nobody ever chose anything, the game looks for the right level by itself, not while a battle goes on, and says so when one can see it: [the order](docs/speed.md#what-a-slow-computer-loses). "Keep the game smooth" switches both off.
 
 "Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, looks at every picture of a battle, and measures what each part of the picture costs. It takes one minute, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
 
@@ -278,6 +280,8 @@ tools/release.sh --build    # builds and packs only, into build/release-VERSION
 It needs the export templates of Godot, and `gh` for the last step. The version stands in `game/project.godot` and `game/export_presets.cfg`; the text of the release is `docs/releases/VERSION.md`, its first line is the title. One system alone: `godot --headless --path game --export-release macOS ../build/TidebreakWars-mac.zip`.
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
+
+The build also makes the pictures smaller for the download and says when a package has grown by more than 5 %: [docs/download.md](docs/download.md). The first time this takes about six minutes more on four processors; it was not measured on a Mac.
 
 The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 

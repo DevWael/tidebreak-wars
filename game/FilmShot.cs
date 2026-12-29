@@ -23,9 +23,9 @@ public readonly record struct Eye(Vector3 Place, Vector3 Target, float Fov, floa
 /// The kinds of shots. Fly: slowly over a base or a fleet. Beside: along with somebody at the height of its driver. Chase: behind him. Front: it comes
 /// towards us. Shoulder: past the one who shoots to the one who is hit. Orbit: around what falls. Long: a long lens from far away, over the water.
 /// Still: the camera lies on the shore and they go past. Crane: it begins low and rises. Down: from above. Missile: behind one. Rise: a weapon is
-/// launched. Blast: the hit of a great weapon from far away. Away: the last look back.
+/// launched. Below: from under the sea, up to a ship that sinks. Blast: the hit of a great weapon from far away. Away: the last look back.
 /// </summary>
-public enum ShotKind { Fly, Beside, Chase, Front, Shoulder, Orbit, Long, Still, Crane, Down, Missile, Rise, Blast, Away }
+public enum ShotKind { Fly, Beside, Chase, Front, Shoulder, Orbit, Long, Still, Crane, Down, Missile, Rise, Blast, Away, Below }
 
 /// <summary>One shot: a way for the camera around something that moves, and how fast the time goes.</summary>
 public sealed class FilmShot
@@ -56,6 +56,11 @@ public sealed class FilmShot
         Kind = Kind, Seconds = seconds, Pace = [(seconds, pace)], Tick = Tick, Anchor = Anchor, Target = Target, About = About, Round = Round, Up = Up, Far = Far, Fov = Fov, Hand = Hand, Rides = Rides,
     };
 
+    /// <summary>The same time of the match, but the camera goes straight from one place to another.</summary>
+    internal FilmShot From(Eye first, Eye last) => Longer(Seconds, Pace[0].Speed).Along((first, last));
+    private (Eye First, Eye Last)? _along;
+    private FilmShot Along((Eye, Eye) way) { _along = way; return this; }
+
     /// <summary>The tick at a moment of the shot.</summary>
     public double TickAt(double seconds)
     {
@@ -81,6 +86,7 @@ public sealed class FilmShot
     {
         float part = (float)Math.Clamp(seconds / Seconds, 0, 1.6), eased = Kind switch { ShotKind.Crane => Mathf.SmoothStep(0, 1, part), ShotKind.Away => Mathf.Lerp(part, Mathf.SmoothStep(0, 1, part), 0.5f), _ => part }; // the last picture never stands still
         double tick = TickAt(seconds);
+        if (_along is var (first, last)) return new Eye(first.Place.Lerp(last.Place, part), first.Target.Lerp(last.Target, part), Mathf.Lerp(first.Fov, last.Fov, part), 1000);
         Vector3 target = Target(tick), place;
         float fov = Mathf.Lerp(Fov.From, Fov.To, eased);
         if (Rides != null) place = Rides(tick);

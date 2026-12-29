@@ -2911,6 +2911,13 @@
   "Some": "Biraz",
   "Effects": "Efektler",
   "How much smoke, fire and spray there is.": "Duman, ateş ve serpintinin miktarı.",
+  "Sharpest text": "En net yazı",
+  "Slower on this large screen. From the next start.": "Bu büyük ekranda daha yavaş. Sonraki açılıştan itibaren.",
+  "Looking for what stops the pictures ...": "Görüntüyü durduran şey aranıyor ...",
+  "The game begins again by itself for the next part.": "Oyun sonraki bölüm için kendiliğinden yeniden başlar.",
+  "All points of the screen cost nothing here. Now they are used.": "Ekranın tüm noktaları burada yük olmuyor. Artık kullanılıyor.",
+  "Fewer points are faster here. Now they are used.": "Daha az nokta burada daha hızlı. Artık kullanılıyor.",
+  "Without V-Sync the pictures stop less often.": "V-Sync olmadan görüntü daha az takılıyor.",
   "Keep the game smooth": "Oyunu akıcı tut",
   "Lowers the quality when the game is slow.": "Oyun yavaşlayınca kaliteyi düşürür.",
   "Medium#quality": "Orta",
@@ -4716,5 +4723,30 @@
   "My birds looked at the wrong tree.": "Kuşlarım yanlış ağaca bakıyordu.",
   "A little bird told me. Several, in fact.": "Bana kuşlar söyledi. Hem de bir sürüsü.",
   "They told me everything. I needed more of them.": "Bana her şeyi anlattılar. Daha çok kuş lazımmış."
+ },
+ "the walking island": {
+  "The walking island": "Yürüyen ada",
+  "THE WALKING ISLAND": "YÜRÜYEN ADA",
+  "The walking island, {0}": "Yürüyen ada, {0}",
+  "IT FALLS": "DÜŞÜYOR",
+  "ITS HEART IS OPEN": "KALBİ AÇIK",
+  "IT IS ASHORE": "KIYIYA ÇIKTI",
+  "IT WAKES": "UYANIYOR",
+  "IT STANDS UP": "AYAĞA KALKIYOR",
+  "IT KNEELS DOWN": "DİZ ÇÖKÜYOR",
+  "The island lies in the sea": "Ada denizde yatıyor",
+  "Best time: {0}": "En iyi süre: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, yürüyen ada, denizin hızı: {1}.",
+  "Terrace Gun": "Teras Topu",
+  "Island Hangar": "Ada Hangarı",
+  "Island Yard": "Ada Tersanesi",
+  "Island Shield": "Ada Kalkanı",
+  "Island Leg": "Ada Bacağı",
+  "Heart of the Island": "Adanın Kalbi",
+  "Skerry Bay": "Kayalıklar Koyu",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Üslerinizin üzerinden geçti. {0} parça yok edildi",
+   "other": "Üslerinizin üzerinden geçti. {0} parça yok edildi"
+  }
  }
 }

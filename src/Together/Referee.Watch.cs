@@ -105,7 +105,7 @@ internal sealed partial class Referee
     }
 
     /// <summary>The army is led by a computer, and nobody will come back for it.</summary>
-    private bool IsFree(int player) => Setup is { Mission: null } setup && Table.Running == null && player < setup.Players.Length && !(setup.Survival && player == setup.Players.Length - 1)
+    private bool IsFree(int player) => Setup is { Mission: null } setup && Table.Running == null && player < setup.Players.Length && !(setup.AgainstOne && player == setup.Players.Length - 1)
         && (_members.Find(m => m.Player == player) is { } member ? member.Presence == Presence.Led && (member.Left || member.Pipe == null) : setup.Players[player].Computer != null);
 
     private void HearAnswer(Member member, int player, bool yes)
@@ -154,9 +154,10 @@ internal sealed partial class Referee
             Chair[] chairs = Table.Chairs;
             int chair = new[] { ChairKind.Open, ChairKind.Closed, ChairKind.Computer }.Select(kind => Array.FindIndex(chairs, c => c.Kind == kind)).FirstOrDefault(n => n >= 0, -1);
             if (chair < 0) { member.Pipe!.Send(new Parcel(Word.No).Byte((byte)Refusal.Full)); continue; }
-            chairs[chair] = new Chair(ChairKind.Person, chairs[chair].Team, member.Country, Name: member.Name);
+            chairs[chair] = new Chair(ChairKind.Person, TeamFor(chair), member.Country, Name: member.Name);
             if (Table.Story is { } story) chairs[chair] = story.Dress(chair, chairs[chair]);
             (member.Chair, member.Did, member.Sent, member.Loaded, member.NeedsState) = (chair, 0, 0, false, false);
+            member.Prints.Clear(); // those of the match that he has watched: the next one would seem to be another one on his computer
             _members.Add(member);
         }
         _watchers.Clear();

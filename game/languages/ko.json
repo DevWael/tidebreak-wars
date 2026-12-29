@@ -2862,6 +2862,13 @@
   "Some": "조금",
   "Effects": "효과",
   "How much smoke, fire and spray there is.": "연기, 불, 물보라의 양.",
+  "Sharpest text": "가장 선명한 글자",
+  "Slower on this large screen. From the next start.": "이 큰 화면에서는 더 느립니다. 다음 실행부터 적용.",
+  "Looking for what stops the pictures ...": "화면이 멈추는 원인을 찾는 중 ...",
+  "The game begins again by itself for the next part.": "다음 부분을 위해 게임이 저절로 다시 시작됩니다.",
+  "All points of the screen cost nothing here. Now they are used.": "여기서는 화면의 모든 점을 써도 느려지지 않습니다. 이제 사용합니다.",
+  "Fewer points are faster here. Now they are used.": "여기서는 점이 적을수록 빠릅니다. 이제 사용합니다.",
+  "Without V-Sync the pictures stop less often.": "V-Sync 없이 화면이 덜 멈춥니다.",
   "Keep the game smooth": "게임을 부드럽게 유지",
   "Lowers the quality when the game is slow.": "게임이 느려지면 품질을 낮춥니다.",
   "Medium#quality": "중간",
@@ -4634,5 +4641,29 @@
   "My birds looked at the wrong tree.": "새들이 엉뚱한 나무를 봤네요.",
   "A little bird told me. Several, in fact.": "작은 새가 알려 줬어요. 사실은 여러 마리가요.",
   "They told me everything. I needed more of them.": "새들이 다 알려 줬어요. 더 많아야 했네요."
+ },
+ "the walking island": {
+  "The walking island": "걷는 섬",
+  "THE WALKING ISLAND": "걷는 섬",
+  "The walking island, {0}": "걷는 섬, {0}",
+  "IT FALLS": "무너진다",
+  "ITS HEART IS OPEN": "심장이 열렸다",
+  "IT IS ASHORE": "해안에 올랐다",
+  "IT WAKES": "깨어난다",
+  "IT STANDS UP": "일어선다",
+  "IT KNEELS DOWN": "주저앉는다",
+  "The island lies in the sea": "섬이 바다에 쓰러졌습니다",
+  "Best time: {0}": "최고 시간: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, 걷는 섬, 조수 속도: {1}.",
+  "Terrace Gun": "섬 포대",
+  "Island Hangar": "섬 격납고",
+  "Island Yard": "섬 조선소",
+  "Island Shield": "섬 보호막",
+  "Island Leg": "섬의 다리",
+  "Heart of the Island": "섬의 심장",
+  "Skerry Bay": "암초만",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "섬이 기지를 짓밟았습니다. 파괴한 부위 {0}개"
+  }
  }
 }

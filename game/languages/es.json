@@ -2911,6 +2911,13 @@
   "Some": "Algo",
   "Effects": "Efectos",
   "How much smoke, fire and spray there is.": "Cuánto humo, fuego y espuma hay.",
+  "Sharpest text": "Texto más nítido",
+  "Slower on this large screen. From the next start.": "Más lento en esta pantalla grande. Desde el próximo inicio.",
+  "Looking for what stops the pictures ...": "Buscando qué detiene las imágenes ...",
+  "The game begins again by itself for the next part.": "El juego se reinicia solo para la siguiente parte.",
+  "All points of the screen cost nothing here. Now they are used.": "Todos los puntos de la pantalla no cuestan nada aquí. Ahora se usan.",
+  "Fewer points are faster here. Now they are used.": "Menos puntos es más rápido aquí. Ahora se usan.",
+  "Without V-Sync the pictures stop less often.": "Sin V-Sync las imágenes se detienen menos.",
   "Keep the game smooth": "Mantener el juego fluido",
   "Lowers the quality when the game is slow.": "Baja la calidad cuando el juego va lento.",
   "Medium#quality": "Medio",
@@ -4716,5 +4723,30 @@
   "My birds looked at the wrong tree.": "Mis aves miraban el árbol equivocado.",
   "A little bird told me. Several, in fact.": "Me lo contó un pajarito. Varios, en realidad.",
   "They told me everything. I needed more of them.": "Me lo contaron todo. Me faltaron aves."
+ },
+ "the walking island": {
+  "The walking island": "La isla andante",
+  "THE WALKING ISLAND": "LA ISLA ANDANTE",
+  "The walking island, {0}": "La isla andante, {0}",
+  "IT FALLS": "SE DERRUMBA",
+  "ITS HEART IS OPEN": "SU CORAZÓN ESTÁ ABIERTO",
+  "IT IS ASHORE": "HA LLEGADO A TIERRA",
+  "IT WAKES": "DESPIERTA",
+  "IT STANDS UP": "SE LEVANTA",
+  "IT KNEELS DOWN": "SE ARRODILLA",
+  "The island lies in the sea": "La isla yace en el mar",
+  "Best time: {0}": "Mejor tiempo: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, la isla andante, velocidad del mar: {1}.",
+  "Terrace Gun": "Cañón de terraza",
+  "Island Hangar": "Hangar de la isla",
+  "Island Yard": "Astillero de la isla",
+  "Island Shield": "Escudo de la isla",
+  "Island Leg": "Pata de la isla",
+  "Heart of the Island": "Corazón de la isla",
+  "Skerry Bay": "Bahía de los Escollos",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Pasó por encima de tus bases. {0} parte destruida",
+   "other": "Pasó por encima de tus bases. {0} partes destruidas"
+  }
  }
 }

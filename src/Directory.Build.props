@@ -1,0 +1,6 @@
+<Project>
+  <!-- Quick code for everybody. Without this line .NET makes it only for a build that is called "Release": an export for players is called ExportRelease,
+       and who starts the game from the repository gets Debug. Both ran like under a debugger, and a tick of 1,200 units at war took 28 ms instead of 7.
+       To look for a fault step by step: dotnet build -p:Optimize=false. The part "budget" of the self-test looks. -->
+  <PropertyGroup Condition="'$(Optimize)' == ''"><Optimize>true</Optimize></PropertyGroup>
+</Project>

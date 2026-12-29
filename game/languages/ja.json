@@ -2862,6 +2862,13 @@
   "Some": "中くらい",
   "Effects": "エフェクト",
   "How much smoke, fire and spray there is.": "煙、炎、しぶきの量。",
+  "Sharpest text": "最もくっきりした文字",
+  "Slower on this large screen. From the next start.": "この大きな画面では遅くなります。次回の起動から。",
+  "Looking for what stops the pictures ...": "画面が止まる原因を調べています ...",
+  "The game begins again by itself for the next part.": "次の部分のためにゲームは自動で再起動します。",
+  "All points of the screen cost nothing here. Now they are used.": "この画面ではすべての点を使っても遅くなりません。今から使います。",
+  "Fewer points are faster here. Now they are used.": "この画面では点が少ない方が速いです。今から使います。",
+  "Without V-Sync the pictures stop less often.": "V-Sync なしの方が画面が止まりにくいです。",
   "Keep the game smooth": "なめらかさを保つ",
   "Lowers the quality when the game is slow.": "重くなると、画質を下げます。",
   "Medium#quality": "中",
@@ -4634,5 +4641,29 @@
   "My birds looked at the wrong tree.": "鳥たちは、違う木を見ていました。",
   "A little bird told me. Several, in fact.": "小鳥が教えてくれました。実は、何羽も。",
   "They told me everything. I needed more of them.": "鳥たちは、すべて教えてくれました。数が足りませんでした。"
+ },
+ "the walking island": {
+  "The walking island": "歩く島",
+  "THE WALKING ISLAND": "歩く島",
+  "The walking island, {0}": "歩く島、{0}",
+  "IT FALLS": "崩れ落ちる",
+  "ITS HEART IS OPEN": "コアがむき出し",
+  "IT IS ASHORE": "上陸した",
+  "IT WAKES": "目覚める",
+  "IT STANDS UP": "立ち上がる",
+  "IT KNEELS DOWN": "ひざをつく",
+  "The island lies in the sea": "島は海に沈みました",
+  "Best time: {0}": "最短時間：{0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}、歩く島、潮の速さ：{1}。",
+  "Terrace Gun": "テラス砲",
+  "Island Hangar": "島の格納庫",
+  "Island Yard": "島の工場",
+  "Island Shield": "島のシールド",
+  "Island Leg": "島の脚",
+  "Heart of the Island": "島のコア",
+  "Skerry Bay": "岩礁湾",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "基地を踏みつぶされました。破壊した部位：{0}"
+  }
  }
 }

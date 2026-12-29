@@ -103,7 +103,7 @@ public sealed partial class TogetherScreen
         {
             // There are more places again. The new table comes only with the next letter, so they are counted here.
             TakeMap(kind ?? (() => MatchChoice.SetBases(true)));
-            int room = MapFile.PlacesOf(_shown.Frame.Map) is var starts && starts == 2 ? 4 : starts;
+            int room = MapFile.PlacesOf(MatchChoice.Map) is var starts && starts == 2 ? 4 : starts;
             chairs = [.. chairs, .. Enumerable.Range(chairs.Length, Math.Max(0, room - chairs.Length)).Select(n => new Chair(ChairKind.Closed, n))];
         }
         for (int n = 0, person = 0; n < chairs.Length; n++)
@@ -126,11 +126,11 @@ public sealed partial class TogetherScreen
     private void AddWaves(WaveSide waves)
     {
         HBoxContainer row = Menu.Row(_rows!, 8);
-        Menu.Tag(row, T("Waves"), size: 20);
+        Menu.Tag(row, _shown!.Frame.Isle ? T("The walking island") : T("Waves"), size: 20);
         BotLevel[] all = Enum.GetValues<BotLevel>();
         Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)waves.Level, n => _session!.SetFrame(_session.Table!.Frame, waves with { Level = all[n] }), high: Kit.Low);
         for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Waves{all[n]}"; // no text
-        if (SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), Kit.Small, Kit.Quiet, Look.Strong);
+        if (!_shown.Frame.Isle && SharedBest.Of(_shown.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), Kit.Small, Kit.Quiet, Look.Strong);
     }
 
     private void AddChair(VBoxContainer into, int at, Chair chair)
@@ -167,7 +167,7 @@ public sealed partial class TogetherScreen
         int places = MapFile.PlacesOf(_shown!.Frame.Map);
         string whose = open ? T("Person") : NameOf(_shown.Chairs, at);
         if (open) Blank(row, Spot);
-        else DiscField(row, $"Colour{at}", Spot, mayDress, whose, chair.Colour < 0 ? null : chair.Colour, chair.Start < 0 ? null : chair.Start, places > 2 ? places : 0, !me, // no text
+        else DiscField(row, $"Colour{at}", Spot, mayDress, whose, chair.Colour < 0 ? null : chair.Colour, chair.Start < 0 ? null : chair.Start, places > 2 && !_shown.Frame.Isle ? places : 0, !me, // no text
             c => Holder(o => o.Colour == c) is >= 0 and var has && has != at ? (NameOf(_shown.Chairs, has), false) : ("", true),
             p => Holder(o => o.Start == p) is >= 0 and var has && has != at ? (NameOf(_shown.Chairs, has), _shown.Chairs[has].Kind == ChairKind.Computer, _shown.Chairs[has].Colour is >= 0 and var shade ? shade : null) : ("", true, null),
             c => Put(at, Now(at) with { Colour = c ?? -1 }), p => Put(at, Now(at) with { Start = p ?? -1 }), me);

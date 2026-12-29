@@ -26,15 +26,22 @@ public sealed partial class Plumes : Node3D
     private double _clock;
     private float _level;
 
+    private static Shader? _look; // one for all matches, or the graphics card would get it ready for each
+
+    private static Shader LookOf(Shader puff)
+    {
+        // The look of a puff is that of all others. Only how it moves is new.
+        string code = puff.Code, own = Godot.FileAccess.GetFileAsString("res://plume.gdshaderinc");
+        int from = code.IndexOf("void vertex()", StringComparison.Ordinal), to = code.IndexOf("void fragment()", StringComparison.Ordinal); // no text
+        code = (code[..from] + own + "\n" + code[to..]).Replace("#include \"res://night.gdshaderinc\"", "#include \"res://night.gdshaderinc\"\nglobal uniform sampler2D fog_map : filter_linear, repeat_disable;\nglobal uniform float fog_on;\nglobal uniform vec2 fog_size;");
+        return new Shader { Code = code };
+    }
+
     public Plumes(Landscape land)
     {
         _land = land;
         _paint = Effects.PuffPaint();
-        // The look of a puff is that of all others. Only how it moves is new.
-        string code = _paint.Shader.Code, own = Godot.FileAccess.GetFileAsString("res://plume.gdshaderinc");
-        int from = code.IndexOf("void vertex()", StringComparison.Ordinal), to = code.IndexOf("void fragment()", StringComparison.Ordinal); // no text
-        code = (code[..from] + own + "\n" + code[to..]).Replace("#include \"res://night.gdshaderinc\"", "#include \"res://night.gdshaderinc\"\nglobal uniform sampler2D fog_map : filter_linear, repeat_disable;\nglobal uniform float fog_on;\nglobal uniform vec2 fog_size;");
-        _paint.Shader = new Shader { Code = code };
+        _paint.Shader = _look ??= LookOf(_paint.Shader);
         _paint.Tell("plume_wind", new Vector3(1.9f, 0, 0.7f));
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
         _puffs = Fill(new QuadMesh { Size = new Vector2(2, 2), Material = _paint }, MostPuffs);
@@ -74,6 +81,13 @@ public sealed partial class Plumes : Node3D
 
     /// <summary>Whether something that does not matter much is left out, by the setting Effects.</summary>
     private bool Skips => _none || _dice.NextSingle() > Share[Video.Get(Setting.Effects)];
+
+    /// <summary>For pictures after a jump in time: no smoke of before is left.</summary>
+    public void Forget()
+    {
+        for (int n = 0; n < _puffs.InstanceCount; n++) _puffs.SetInstanceTransform(n, new Transform3D(Basis.FromScale(Vector3.One * 0.001f), Vector3.Down * 999));
+        _fires.Clear();
+    }
 
     /// <param name="wait">It is born so many seconds from now.</param>
     /// <param name="burns">It comes again and again for so long, in s.</param>

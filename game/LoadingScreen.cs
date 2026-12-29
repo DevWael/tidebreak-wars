@@ -11,6 +11,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
 {
     private readonly (int Player, Rivalry Rivalry, string Says)? _rival = begins ? RivalTalk.Speaker(setup) : null;
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
+    public const string Picture = "res://assets/menu/loading.webp";
 
     private static readonly Func<string>[] Tips =
     [
@@ -62,7 +63,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
             string level = other.Computer is { } plays ? MatchChoice.NameOf(plays) : "";
-            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
+            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : setup.Isle ? T($"The walking island, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         if (Newcomer.IsEased(setup) || setup.Mission == Newcomer.First && Campaign.Won(MissionPlan.Find(Newcomer.First)!) == null) { low.AddChild(_bar); return; } // nothing to read before one has seen anything
@@ -134,7 +135,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
         Menu.Fitted(Menu.Heading(country, nation.Name, Kit.Great), Kit.Great, Look.Title);
         if (Newcomer.IsEased(setup) || setup.Mode != MatchMode.Bases) return;
         Menu.Line(words);
-        if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Fact("nuclear", T("Weapon"), nation.Weapon); // no text
+        if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.AgainstOne)) Fact("nuclear", T("Weapon"), nation.Weapon); // no text
         Fact("shield", T("Strength"), nation.Gift); // no text
 
         void Fact(string icon, string name, string text)
