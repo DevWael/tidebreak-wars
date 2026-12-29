@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Godot;
 using TidebreakWars.Rules;
 
@@ -169,7 +170,8 @@ public sealed class MapMarks
     /// <summary>Draws what was added since the last time.</summary>
     public void Draw(Control on)
     {
-        if (_corners.Count > 0) RenderingServer.CanvasItemAddTriangleArray(on.GetCanvasItem(), _corners.ToArray(), _points.ToArray(), _colours.ToArray());
+        // Straight from the lists: with a thousand units a copy is nearly 1 MB at each paint, and only the large clean-ups of C# take such pieces away. Those stop the battle.
+        if (_corners.Count > 0) RenderingServer.CanvasItemAddTriangleArray(on.GetCanvasItem(), CollectionsMarshal.AsSpan(_corners), CollectionsMarshal.AsSpan(_points), CollectionsMarshal.AsSpan(_colours), [], [], [], new Rid(), -1);
         _points.Clear();
         _colours.Clear();
         _corners.Clear();
