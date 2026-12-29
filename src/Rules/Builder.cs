@@ -943,9 +943,8 @@ public sealed partial class Builder
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
             // A crew that has learned something is worth more than a new one, so it goes home earlier.
-            if (_world.Health[i] < _world.TypeOf(i).Health * EnoughFor(i) && !(Has(Thought.Spares) && IsWinning(i, away)) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
+            if (_world.Health[i] < _world.TypeOf(i).Health * (_character.Home + 6 * _world.Rank[i]) || _world.Order[i] == OrderKind.Retreat) _role[i] = Post.Army;
         CallHome(away);
-        if (Has(Thought.Storms)) Storm(away);
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0)];
         // They wait a moment for each other. One by one they would only be shot one by one.
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
@@ -996,6 +995,7 @@ public sealed partial class Builder
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
+        if (land && !IsGroup(Strength(ready), needed)) return;
         int target = Target(Base, sea, size >= StrongNow);
         if (target < 0 || !sea && (!IsFit(ready) || !HasLooked(target))) return;
         if (size > MostSent)
