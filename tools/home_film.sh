@@ -105,6 +105,7 @@ join)
     ffmpeg -v error -y -i "$list/${all%% *}.mkv" -vf "select=eq(n\,$((count / 2))),scale=in_color_matrix=bt601:in_range=tv:flags=accurate_rnd+full_chroma_int+bicubic,format=rgb24" -frames:v 1 "$still"
     python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save('game/assets/film/home.webp', quality=96, method=6)" "$still"
     cp "$folder/home.ogv" game/assets/film/
+    python3 tools/film_light.py # the self-test lays the lightest places of the film behind the words of the first screen
     ls -l game/assets/film ;;
 esac; done
 exit ${bad:-0}
