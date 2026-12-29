@@ -66,6 +66,7 @@ public partial class Firsts(Main main, string parts) : Node
     private void End()
     {
         double took = Stopwatch.GetElapsedTime(_from).TotalMilliseconds;
+        Spent.Rest();
         if (_sets) { _sets = false; return; } // the work of this test itself
         if (!_counts || _from == 0) return;
         _all.Add(took);
@@ -91,6 +92,7 @@ public partial class Firsts(Main main, string parts) : Node
         MatchSetup setup = (Main.WantedTeams(3, false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
+        if (part == "owner") setup = Owned(setup); // no text
         if (part == "steps") Graphics.Adapts = true; // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
@@ -106,6 +108,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "lower": await Lower(); break;
             case "settings": await Settings(); break;
             case "steps": await Steps(); break;
+            case "owner": await Owner(); break;
             default: GD.Print($"no part {part}"); break;
         }
         _counts = false;
@@ -233,6 +236,63 @@ public partial class Firsts(Main main, string parts) : Node
             GD.Print($"STEP {_battle.Now.Tick / (double)Tide.TicksPerSecond:F0} s, {lines:F0} to {Video.DrawnLines:F0} lines, before it {Shaders - shaders} shaders since the last one"); // no text
             (lines, shaders) = (Video.DrawnLines, Shaders);
         }
+    }
+
+    // The match in which the game stopped again and again on the Mac of the owner: low water, everything seen, money without end, no big weapons. With --teams=4v4 "--map=New Coast 1.81025".
+    private static MatchSetup Owned(MatchSetup setup)
+    {
+        BotLevel[] levels = [BotLevel.Hard, BotLevel.Admiral, BotLevel.Admiral, BotLevel.Hard, BotLevel.Hard, BotLevel.Hard, BotLevel.Hard, BotLevel.Hard];
+        return setup with { Sea = SeaSpeed.LowWater, MapKnown = true, UnlimitedMoney = true, Weapons = MassWeapons.None, Players = [.. setup.Players.Select((p, n) => p with { Computer = levels[n % levels.Length] })] };
+    }
+
+    // The camera stays over the place with the most units: normal and furthest height, at the usual and at twice the speed. What each part of the program takes for a picture, on average and at most.
+    private async Task Owner()
+    {
+        double minutes = Option("minutes", "1").ToFloat(); // no text
+        foreach (string from in Option("from", "10,18").Split(',')) // no text
+        {
+            _counts = false;
+            _battle.SkipTo((int)(from.ToFloat() * 60 * Tide.TicksPerSecond));
+            foreach ((float zoom, double speed) in new[] { (Battle.NormalZoom, 1.0), (330f, 1.0), (330f, 2.0) })
+            {
+                _battle.ChangeSpeed(Array.IndexOf(Battle.Speeds, speed) - _battle.SpeedStep);
+                _battle.LookFrom(Thickest(), zoom, 0);
+                await Wait(4);
+                double[] sums = new double[Spent.Names.Length], most = new double[sums.Length], before = new double[sums.Length], now = new double[sums.Length];
+                int pictures = 0, first = _all.Count, ticks = _battle.Now.Tick;
+                long asked = GC.GetAllocatedBytesForCurrentThread(), began = Stopwatch.GetTimestamp();
+                (int small, int middle, int large, double paused) = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2), GC.GetTotalPauseDuration().TotalMilliseconds);
+                Spent.TakeLongest();
+                Spent.Weighs = true;
+                Array.Clear(Spent.Asked);
+                _counts = true;
+                while (Stopwatch.GetElapsedTime(began).TotalMinutes < minutes && _battle.Match.Winner < 0)
+                {
+                    Spent.Sum(before);
+                    await Frames(1);
+                    Spent.Sum(now);
+                    for (int n = 0; n < sums.Length; n++) { sums[n] += now[n] - before[n]; most[n] = Math.Max(most[n], now[n] - before[n]); }
+                    if (++pictures % 120 == 0) _battle.LookFrom(Thickest(), zoom, 0);
+                }
+                _counts = false;
+                double[] order = [.. _all.Skip(first).Order()];
+                if (order.Length == 0) { GD.Print($"OWNER the match has ended at minute {_battle.Now.Tick / 1200}"); return; }
+                double seconds = Stopwatch.GetElapsedTime(began).TotalSeconds;
+                int units = Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed);
+                GD.Print($"OWNER minute {_battle.Now.Tick / 1200}, height {zoom:F0}, {speed:F0}x, {units} units: {pictures} pictures, {(_battle.Now.Tick - ticks) / seconds / Tide.TicksPerSecond:F2}x reached, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}; longest tick {Spent.TakeLongest():F0} ms");
+                GD.Print($"      {string.Join(", ", Enumerable.Range(0, sums.Length).OrderByDescending(n => sums[n]).Select(n => $"{Spent.Names[n]} {sums[n] / pictures:F2} ({most[n]:F0}) {Spent.Asked[n] / 1024 / pictures} KB"))}; {(GC.GetAllocatedBytesForCurrentThread() - asked) / 1024 / pictures} KB a picture, clean-ups {GC.CollectionCount(0) - small}/{GC.CollectionCount(1) - middle}/{GC.CollectionCount(2) - large} in {GC.GetTotalPauseDuration().TotalMilliseconds - paused:F0} ms, C# {GC.GetTotalMemory(false) >> 20} MB");
+            }
+        }
+    }
+
+    // The middle of the square of 60 m with the most units.
+    private Vector2 Thickest()
+    {
+        var squares = new Dictionary<(int, int), int>();
+        for (int i = 0; i < _battle.Now.Alive.Length; i++)
+            if (_battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed && _battle.Now.Place[i] is var at && ((int)at.X / 60, (int)at.Z / 60) is var square) squares[square] = squares.GetValueOrDefault(square) + 1;
+        ((int x, int y), _) = squares.OrderByDescending(s => s.Value).ThenBy(s => s.Key).First();
+        return new Vector2(x * 60 + 30, y * 60 + 30);
     }
 
     // Which of the picture settings makes new shaders when it goes from High to Low, and which only new buffers.

@@ -81,6 +81,7 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **A computer that chose a target for its big weapon held up the rules for 0.8 s.** It weighed thousands of places against everything on the map (`PowerMind.Worth`), and for a wave it looked for the nearest sea from each of them (`Match.CountDeep`). It chooses the same places as before.
 - **What a computer asks many times while it thinks once is worked out once**: `Builder.Once.cs`. It decides the same.
 - **When lava becomes ground, or a bridge falls, the map finds out anew what hangs together.** On a new coast for eight that took 0.24 s. Now it is one sweep over the map (`Map.FindRegions`), with the same numbers as before: 0.05 to 0.08 s.
+- **The small map asked for nearly 1 MB at each paint** with a thousand units, 16 times a second: three lists were copied for the engine. Only the large clean-ups of C# take pieces of that size away. Now it reads the lists themselves (`MapMarks.Draw`), and a picture asks for 200 KB and not 430. `--firsts=owner` plays that match and tells what each part takes and asks for.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
 
 ### The game notes its own stops
