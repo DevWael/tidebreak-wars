@@ -74,7 +74,7 @@ It brought half a point (75.9 to 76.4), so the climb ends here. The picture of t
 After the judges, and not judged: quiet arrows in a row show what can be pressed and fill the empty strip at its end; one bar of health for each type, its parts under the mouse; a green or red edge around the discs at the friends' table too.
 
 **What is missing.** 88 was not reached, and 95 is further away. Named by both judges of round 3, the heaviest first:
-- The busy battle: too many alarms at once. One red thing at a time, the clock of the enemy weapon inside the sea bar, the small pictures of powers behind the star, rings on the field only for whom the mouse points at.
+- (Built in 0.22: [interface.md](interface.md#one-alarm-at-a-time).) The busy battle: too many alarms at once. One red thing at a time, the clock of the enemy weapon inside the sea bar, the small pictures of powers behind the star, rings on the field only for whom the mouse points at.
 - The letters of the shortcuts were too dim to read. Decided after the round: none at rest, all of a panel while the mouse is on it.
 - The set-up has three full panels of one weight. Large only what is chosen, the flags and coasts behind a press. That is one press more, so it needs a decision.
 - Small narrow letters on the build cards. Larger ones need a wider menu.
