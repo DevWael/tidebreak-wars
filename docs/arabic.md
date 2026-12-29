@@ -6,6 +6,7 @@ The owner's words: the Arabic voice "is like just saying the words without feeli
 
 - **Whoever is a person speaks Egyptian,** spoken or only written: announcers, crews, commanders, rivals, the people and machines of the story. **The voice of the game itself** (buttons, help, goals, news) is simple Standard Arabic. Each person keeps the same manner everywhere. The first plan had Standard Arabic for the commanders; the owner decided against it.
 - A line is written from the moment (who speaks, to whom, what has just happened). The writers and the blind judges never see the English.
+- The 90 lines of the commanders for the middle of a skirmish (group "commanders" in `game/languages/ar.json`, `Talk.Used`) are never shown today and are still Standard Arabic. Whoever switches them on makes them Egyptian first.
 - Nothing vulgar, religious or about nations, no oaths. Expressions are taken from daily speech, never whole lines from a film or song.
 - New spoken lines wait outside the game until their recordings are there: text and voice must agree. Lines without any recording, such as the story, are in the game at once.
 
@@ -59,4 +60,4 @@ Each person by the limits that the new recordings have to keep (`check.py` in th
 
 ## From the words to the game
 
-New spoken lines are in `tools/sounds/voices/arabic/next.json`. `python3 build.py` in that folder makes the one file for the sound agent. When the recordings are back, `python3 build.py put ZIP` puts them and their words into the game together; a file that is missing in the zip keeps its old words and its old voice.
+New spoken lines are in `tools/sounds/voices/arabic/next.json`. `python3 build.py` in that folder makes the one file for the sound agent, `Tidebreak-Voices-Arabic.md` beside it (about half a million letters; never change it by hand). When the recordings are back, `python3 build.py put ZIP` puts them and their words into the game together; a file that is missing in the zip keeps its old words and its old voice.

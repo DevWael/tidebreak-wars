@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes out/Tidebreak-Voices-Arabic.md, the one file for the sound agent, and puts new recordings into the game.
+"""Makes Tidebreak-Voices-Arabic.md, the one file for the sound agent, and puts new recordings into the game.
 
   python3 build.py            writes the file from brief.md, people.txt, energy.txt, range.txt, next.json, directions/*.txt, check.py and the missions
   python3 build.py sofar      the same with only the lines that have a direction already
@@ -76,7 +76,7 @@ def build(so_far=False):
     first = ", ".join(f"`{n}`" for n in FIRST if n in words)
     for k, v in {"PEOPLE": people, "LINES": "\n".join(rows), "SCRIPT": (HERE / "check.py").read_text(encoding="utf-8").rstrip(), "COUNT": str(len(words)), "MISSIONS": str(len(story)), "NINETY": str(len(words) * 97 // 100), "FIRST": first}.items(): text = text.replace(f"@@{k}@@", v)
     assert "@@" not in text
-    (HERE / "out").mkdir(exist_ok=True); out = HERE / "out/Tidebreak-Voices-Arabic.md"; out.write_text(text, encoding="utf-8"); print(f"{out}: {len(words)} lines, {len(text) // 1000} thousand signs")
+    out = HERE / "Tidebreak-Voices-Arabic.md"; out.write_text(text, encoding="utf-8"); print(f"{out}: {len(words)} lines, {len(text) // 1000} thousand signs")
 
 def put(package):
     words, _, _, story = gather(); game = json.loads(GAME.read_text(encoding="utf-8")); new = []
