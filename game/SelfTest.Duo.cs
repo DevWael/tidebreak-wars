@@ -38,7 +38,7 @@ public partial class SelfTest
         await Hit("OpenMatch");
         await Soon(() => Seen("Go") != null);
         Session host = Find<TogetherScreen>(main).Single(p => !p.IsQueuedForDeletion()).Session!;
-        await HitIn("Kinds", "KindStory");
+        await HitKind("KindStory");
         Check("a mission is chosen with one press: two chairs", await Soon(() => host.Table is { Story: not null, Chairs.Length: 2 }));
         await Soon(() => Seen("Swap") != null);
         await Hit("Coast");
@@ -67,9 +67,9 @@ public partial class SelfTest
             await Frames(4);
             Shoot($"duo-table-{size}");
         }
-        await HitIn("Kinds", "KindSurvival");
+        await HitKind("KindSurvival");
         Check("another kind of match takes the mission away", await Soon(() => friend.Session.Table is { Story: null, Waves: not null }));
-        await HitIn("Kinds", "KindStory");
+        await HitKind("KindStory");
         Check("and it comes back as it was", await Soon(() => friend.Session.Table!.Story == new StorySide(plan.Id, BotLevel.Easy)));
         if (friend.Session.Table!.Chairs[1] is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });
         await Soon(() => !Seen("Go")!.Disabled);

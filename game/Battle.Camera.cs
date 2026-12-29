@@ -44,6 +44,13 @@ public partial class Battle
     public void HideHud() => HudHidden = true;
     public void HideRings() => _ringDraw.Visible = false;
 
+    /// <summary>The main building of an ally, or any other that he has.</summary>
+    public void LookAtAlly(int player)
+    {
+        int home = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Player[i] == player && Now.Kind[i] == Mover.Fixed).OrderBy(i => Match.World.Types[Now.Type[i]].Role == Role.Command ? 0 : 1).FirstOrDefault(-1);
+        if (home >= 0) LookAt(new Vector2(Now.Place[home].X, Now.Place[home].Z));
+    }
+
     public void LookAt(Vector2 place) { _focus = new Vector3(place.X, 0, place.Y); _zoomTo = null; }
 
     private void MoveCamera(float delta)
@@ -101,5 +108,5 @@ public partial class Battle
     }
 
     private bool OnScreen(int i) => OnScreen(PlaceOf(i));
-    private bool OnScreen(Vector3 place) => !Camera.IsPositionBehind(place) && GetViewport().GetVisibleRect().HasPoint(Camera.UnprojectPosition(place));
+    internal bool OnScreen(Vector3 place) => !Camera.IsPositionBehind(place) && GetViewport().GetVisibleRect().HasPoint(Camera.UnprojectPosition(place));
 }

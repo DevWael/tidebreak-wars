@@ -29,12 +29,25 @@ public partial class Battle
     {
         if (_groups[number] is not { Count: > 0 } group) return;
         Choose(i => group.Contains(i) || Now.Cargo[i] > 0 && group.Any(g => Now.Aboard[g] && Now.Ferry[g] == i), add); // for who is inside, his transport
-        if (jump && GroupMembers(number) is { Length: > 0 } there && Middle(there) is var middle) LookAt(new Vector2(middle.X, middle.Z));
+        if (jump && GroupMembers(number) is { Length: > 0 } there) LookAt(there);
+    }
+
+    /// <summary>The way back to the chosen army.</summary>
+    public void LookAtSelected() => LookAt([.. Selected.Where(i => Now.Alive[i]).Order()]);
+
+    /// <summary>To the one who stands nearest to the middle: between two halves of an army there would be nobody.</summary>
+    private void LookAt(int[] units)
+    {
+        if (units.Length == 0) return;
+        Vector3 middle = Middle(units), at = Now.Place[units.MinBy(i => new Vector2(Now.Place[i].X - middle.X, Now.Place[i].Z - middle.Z).LengthSquared())];
+        LookAt(new Vector2(at.X, at.Z));
     }
 
     /// <summary>Goes to the last event and says what it was, and to older ones when it is called again soon.</summary>
     private void LookBack()
     {
+        // What burns now comes before what happened last.
+        if (Alerts.BaseHit is { } hit && !OnScreen(hit.OwnPlace)) { LookAt(new Vector2(hit.OwnPlace.X, hit.OwnPlace.Z)); return; }
         if (Alerts.StepBack(_time) is not { } alert) { Say(T("Nothing has happened yet")); return; }
         LookAt(new Vector2(alert.Place.X, alert.Place.Z));
         Say(alert.Text);

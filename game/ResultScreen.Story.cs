@@ -114,7 +114,7 @@ public sealed partial class ResultScreen
 
         void Number(string text, HorizontalAlignment to)
         {
-            Label number = Menu.Words(row, text, Kit.Great, font: Look.Title);
+            Label number = Menu.Words(row, text, Kit.Page, font: Look.Title);
             (number.HorizontalAlignment, number.CustomMinimumSize) = (to, new Vector2(150, 0)); // so that what is called stands between them
         }
 
@@ -264,7 +264,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
     private const float Foot = 28, Sign = 17;
     /// <summary>In a match for points the numbers at the end of the lines would be those above them.</summary>
     private readonly bool _isPoints = battle.Base == null && battle.Now is { Harbour: null, Wave: null, Isle: null };
-    private float End => _isPoints ? 28 : 76;
+    private float End => _isPoints ? 0 : 76;
 
     /// <summary>For the self-test: where the signs are, on the screen.</summary>
     public IReadOnlyList<(Vector2 Place, Turn Turn)> Signs => [.. _signs.Select(s => (GlobalPosition + s.Place, s.Turn))];
@@ -333,21 +333,21 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             var line = new List<Vector2>();
             for (int p = 0; p <= points && box.Size.X * p / points <= right + 0.5f; p++) line.Add(At(p / (float)points, side));
             if (line.Count < 2) continue;
-            DrawPolyline([.. line], new Color(Kit.Ground, 0.8f), side == Sides.Own ? 8 : 7, true);
-            DrawPolyline([.. line], Sides.Colour(side), side == Sides.Own ? 4 : 3, true);
+            DrawPolyline([.. line], new Color(Kit.Ground, 0.8f), side == Sides.Own ? 6 : 5, true);
+            DrawPolyline([.. line], new Color(Sides.Colour(side), 0.75f), side == Sides.Own ? 3 : 2, true); // it is quieter than what is new
         }
         // At both ends the time, and behind the last one what each side has then. In between a time stands only where it has room.
         const float room = 60;
         var times = new List<float> { 0, box.Size.X };
         Look.Plain(this, new Vector2(0, Size.Y - 5), Look.Minutes(0), Kit.Small, Kit.Quiet, font: Look.Strong);
-        Look.Plain(this, new Vector2(box.Size.X, Size.Y - 5), Look.Minutes(ends), Kit.Small, Kit.Rest, HorizontalAlignment.Center, Look.Strong);
+        Look.Plain(this, new Vector2(box.Size.X, Size.Y - 5), Look.Minutes(ends), Kit.Small, Kit.Quiet, _isPoints ? HorizontalAlignment.Right : HorizontalAlignment.Center, Look.Strong);
         if (sides <= 4 && _age > 1.1 && !_isPoints)
         {
             int[] order = [.. Enumerable.Range(0, sides).OrderByDescending(n => heights[n][points])];
             float[] rows = new float[sides];
             for (int n = 0; n < sides; n++) rows[n] = Math.Max(At(1, order[n]).Y + 6, n == 0 ? 16 : rows[n - 1] + 21);
             for (int n = sides - 1; n >= 0; n--) rows[n] = Math.Min(rows[n], n == sides - 1 ? box.End.Y : rows[n + 1] - 21); // lines that end together: the numbers stand below each other
-            for (int n = 0; n < sides; n++) Look.Plain(this, new Vector2(box.Size.X + 10, rows[n]), $"{_strength[^1][order[n]]:N0}", Kit.Small, Sides.Ink(Sides.Colour(order[n])), font: Look.Strong); // no text
+            for (int n = 0; n < sides; n++) Look.Plain(this, new Vector2(Size.X, rows[n]), $"{_strength[^1][order[n]]:N0}", Kit.Small, Sides.Ink(Sides.Colour(order[n])), HorizontalAlignment.Right, Look.Strong); // no text
         }
         foreach (Turn turn in _turns.OrderBy(t => t.Tick == hot?.Tick ? 0 : 1))
         {

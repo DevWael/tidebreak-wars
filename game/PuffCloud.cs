@@ -17,7 +17,9 @@ public sealed partial class PuffCloud : MultiMeshInstance3D
         var random = new Random(seed);
         _puffs = [.. Enumerable.Range(0, count).Select(_ => new Puff(random.NextSingle(), random.NextSingle(), random.NextSingle(), random.NextSingle()))];
         _drawn = new(count);
-        Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = Effects.PuffPaint() }, InstanceCount = count, VisibleInstanceCount = 0 };
+        ShaderMaterial paint = Effects.PuffPaint();
+        paint.SetShaderParameter("clears", true);
+        Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, UseCustomData = true, Mesh = new QuadMesh { Size = new Vector2(2, 2), Material = paint }, InstanceCount = count, VisibleInstanceCount = 0 };
         CastShadow = ShadowCastingSetting.Off;
         CustomAabb = Landscape.Field(land, new Vector3(-300, -50, -300), new Vector3(1400, 400, 1400));
     }

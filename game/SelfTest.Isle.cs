@@ -31,15 +31,15 @@ public partial class SelfTest
         MatchSetup usual = MatchChoice.Setup(7);
         main.ShowStart();
         await Frames(4);
-        await Press("The walking island");
+        await HitKind("KindIsle");
         await Frames(4);
-        await Click(FindButton(main, "Hard")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await HitIn("LevelOfAll", "AllHard");
         await Frames(3);
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            Check($"the foot has room for the kind of match, size {size}", Find<Button>(main).Any(b => b.Name == "Kinds" && b.IsVisibleInTree() && b.GetMeta(ChoiceScreen.Stands).AsString() == "The walking island") && Fits() && Inside());
+            Check($"the foot has room for the kind of match, size {size}", Find<Button>(main).Any(b => b.Name == "Rules" && b.IsVisibleInTree() && b.GetMeta(ChoiceScreen.Stands).AsString() == "The walking island") && Fits() && Inside());
             Shoot($"isle-start-{size}");
         }
         MatchSetup chosen = MatchChoice.Setup(7);

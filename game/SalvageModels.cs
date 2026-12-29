@@ -23,7 +23,7 @@ public partial class SalvageModels : Node3D
         _places = [.. map.Salvage.Select(cell => Snapshot.OnGround(map, cell))];
         Mesh[] levels = UnitModels.LoadLevels("res://assets/scenery/salvage.glb");
         ShaderMaterial paint = Scenery.Paint("salvage");
-        paint.SetShaderParameter("tint", new Vector3(1.35f, 1.15f, 0.85f)); // rust and brass, to stand out from the sand
+        paint.Tell("tint", new Vector3(1.35f, 1.15f, 0.85f)); // rust and brass, to stand out from the sand
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600));
         _near = Throng.Under(this, levels[2], paint, field, GeometryInstance3D.ShadowCastingSetting.Off, more: false);
         _far = Throng.Under(this, levels[3], paint, field, GeometryInstance3D.ShadowCastingSetting.Off, more: false);

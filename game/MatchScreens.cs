@@ -171,7 +171,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Elsewhere, Again, Harder, Home, Change, Rivals, Calendar, Notes, Film;
+    public event Action? Elsewhere, Again, Harder, Easier, Home, Change, Rivals, Calendar, Notes, Film;
     /// <summary>For pictures.</summary>
     internal void PressAgain() => Again?.Invoke();
 
@@ -223,6 +223,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Menu.Gap(steel.Keys);
         bool again = !harder && !(first && won);
         string anew = battle.Together != null ? T("To the table") : T("Play again");
+        // Who has lost can take one level less. That is quiet: the same match again is what counts.
+        if (!won && !first && !daily && battle.Together == null && !mixed && battle.Level > BotLevel.Easy) steel.Small(T($"Play on {MatchChoice.NameOf(battle.Level - 1)}"), "play", () => Easier?.Invoke()).Name = "Easier"; // no text
         if (again) steel.Begin(anew, () => Again?.Invoke()); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
         if (first && won) steel.Begin(T("New coast"), () => Elsewhere?.Invoke());
         if (Follows is { } next && Commanders.Commander.Of(next.Country) is { } who) steel.Begin(T($"Next: {who.Name}"), () => NextRival?.Invoke(next));
@@ -258,23 +260,11 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { Rival = RivalTalk.After(battle, word.Player) });
     }
 
-    /// <summary>The medals and the records of this match. One medal and the records are two equal tiles beside each other.</summary>
+    /// <summary>What this match has brought: the medal is the one large thing of the table, and the record one line below it.</summary>
     private void AddNew(VBoxContainer panel, bool tight)
     {
-        const float wide = WideTable - 2 * Edge, inside = 20;
-        if (medals.Length + news.Length == 0) return;
-        bool pair = medals.Length == 1 && news.Length > 0;
-        BoxContainer into = pair ? Menu.Row(panel, 12) : Menu.Column(panel, tight ? 8 : 12);
-        float each = (pair ? (wide - 12) / 2 : wide) - 2 * inside;
-        if (medals.Length > 0) AddMedals(Tile(), each, tight);
-        if (news.Length > 0) AddNews(Tile(), pair ? each : 0);
-
-        VBoxContainer Tile()
-        {
-            PanelContainer tile = Menu.Field(into, inside, tight ? 8 : 12);
-            tile.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            return Menu.Column(tile, 4);
-        }
+        if (medals.Length > 0) AddMedals(panel, WideTable - 2 * Edge, tight);
+        if (news.Length > 0) AddNews(panel);
     }
 
     internal static string Place(int rank) => Shown(Places[rank]);
@@ -310,20 +300,23 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         }
     }
 
-    /// <summary>At most two pieces of news, in one line or below each other.</summary>
-    /// <param name="wide">The room beside a medal, or 0 for a line of its own.</param>
-    private void AddNews(BoxContainer into, float wide = 0)
+    /// <summary>At most two pieces of news, in one line.</summary>
+    private void AddNews(BoxContainer into)
     {
-        HBoxContainer line = Menu.Row(into, 12);
+        HBoxContainer line = Menu.Row(into, 16);
         line.Name = "News"; // no text
-        VBoxContainer all = Menu.Column(line, 4);
-        Menu.Heading(all, T("New record"), Kit.Title);
-        if (wide > 0) { foreach (Best best in news.Take(2)) Menu.Words(all, InWords(best), Kit.Text, font: Look.Strong, wrap: wide); return; }
-        HBoxContainer facts = Menu.Row(all, 16);
-        foreach (Best best in news.Take(2))
+        Label head = Menu.Heading(line, T("New record"), Kit.Text, Kit.Quiet);
+        string[] all = [.. news.Take(2).Select(InWords)];
+        // Both have letters of one size, the largest that lets them stand beside each other.
+        float room = WideTable - 2 * Edge - Look.Wide(head.Text, Kit.Text, Look.Title) - 16 - (all.Length - 1) * 34;
+        int size = Kit.Text;
+        while (size > Kit.Small && all.Sum(w => Look.Wide(w, size, Look.Strong)) > room) size--;
+        for (int n = 0; n < all.Length; n++)
         {
-            if (facts.GetChildCount() > 0) facts.AddChild(Rule());
-            Menu.Words(facts, InWords(best), Kit.Text, font: Look.Strong);
+            if (n > 0) line.AddChild(Rule());
+            Label words = Menu.Words(line, all[n], Kit.Text, font: Look.Strong);
+            words.AddThemeFontSizeOverride("font_size", size); // no text
+            words.SetMeta("fitted", true); // no text
         }
     }
 
@@ -333,14 +326,16 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         const int gap = 16;
         Medal[] shown = [.. medals.OrderByDescending(m => m.Rank).Take(medals.Length > 5 ? 4 : 5)];
         int more = medals.Length - shown.Length;
-        float side = tight ? 72 : 84, rest = more > 0 ? 92 : 0;
+        bool alone = shown.Length == 1;
+        float side = alone ? tight ? 116 : 144 : tight ? 72 : 84, rest = more > 0 ? 92 : 0;
         // As wide as the words need, but all together never wider than the panel.
         float room = Mathf.Min((wide - (more > 0 ? rest + 2 * gap : 0)) / shown.Length - 2 * gap - 2, side + gap + 540) - side - gap;
         bool about = shown.Length <= 3;
         HBoxContainer line = Menu.Row(into, gap);
         line.Name = "Medals"; // no text
         VBoxContainer all = Menu.Column(line, 4);
-        Menu.Heading(all, P(medals.Length, $"New\nmedal", $"{medals.Length} new\nmedals").Replace('\n', ' '), Kit.Title);
+        string called = P(medals.Length, $"New\nmedal", $"{medals.Length} new\nmedals").Replace('\n', ' ');
+        if (!alone) Menu.Heading(all, called, Kit.Title);
         HBoxContainer row = Menu.Row(all, gap);
         foreach (Medal medal in shown)
         {
@@ -349,12 +344,14 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             one.AddChild(new MedalPicture(medal, true) { CustomMinimumSize = new Vector2(side, side) });
             VBoxContainer words = Menu.Column(one, 0);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            Label name = Menu.Heading(words, medal.Name, shown.Length == 1 ? Kit.Title : Kit.Text);
+            // A single one says in one line that it is new, and of what it is made.
+            if (alone) Menu.Tag(words, Menu.Facts(called, RecordScreen.RankNames[(int)medal.Rank]), Kit.Quiet, Kit.Text);
+            Label name = Menu.Heading(words, medal.Name, alone ? Kit.Great : Kit.Text);
             // A name of several words may take two lines when there is little room.
             (name.AutowrapMode, name.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(room, 0));
             name.AddThemeConstantOverride("line_spacing", -4);
-            Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], Kit.Quiet, Kit.Text);
-            if (about) Menu.Words(words, medal.About, shown.Length == 1 ? Kit.Text : Kit.Small, Kit.Rest, wrap: room).AddThemeConstantOverride("line_spacing", -1);
+            if (!alone) Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], Kit.Quiet, Kit.Text);
+            if (about) Menu.Words(words, medal.About, alone ? Kit.Text : Kit.Small, Kit.Rest, wrap: room).AddThemeConstantOverride("line_spacing", -1);
         }
         if (more == 0) return;
         row.AddChild(Rule());

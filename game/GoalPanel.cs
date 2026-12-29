@@ -55,7 +55,17 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         Straight(this);
         PaintStars(now, new Vector2(box.Position.X, box.End.Y + 6));
         if (Shared(now) is { } other) PaintFriend(other, box.End.Y + 5);
-        if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
+        // Somebody has to be brought there. Until he is on his way the mark stands over him, and a click takes him.
+        if (Waits(now, goal)) { PaintWard(now.Place[goal.Ward]); Button(box, _ => { Battle.SelectOnly(goal.Ward); Battle.LookAtSelected(); }); }
+        else if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);
+    }
+
+    private bool Waits(Snapshot now, GoalView goal) => goal.Ward >= 0 && now.Alive[goal.Ward] && !now.Moving[goal.Ward] && !Battle.Selected.Contains(goal.Ward);
+
+    private void PaintWard(Vector3 place)
+    {
+        if (Battle.SignAt(place + Vector3.Up * 5) is { } above && new Rect2(Vector2.Zero, Size).Grow(-60).HasPoint(above)) Arrow(this, above + Vector2.Up * (10 + 9 * Mathf.Abs(Mathf.Sin((float)Clock * 2.6f))), Vector2.Down, 22);
+        else if (Hud.EdgeTo(place) is { } edge) Arrow(this, edge.At, edge.Way, 20);
     }
 
     private const float Lower = 34;
@@ -112,23 +122,16 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
             Arrow(this, above + Vector2.Up * (10 + 9 * Mathf.Abs(Mathf.Sin((float)Clock * 2.6f))), Vector2.Down, 17);
             return;
         }
-        Vector3 to = Battle.Camera.GlobalBasis.Inverse() * (place - Battle.Camera.GlobalPosition);
-        var side = new Vector2(to.X, to.Z < 0 ? -to.Y : Math.Abs(to.Z));
-        if (side.LengthSquared() < 0.01f) return;
-        side = side.Normalized();
-        Vector2 half = seen.Size / 2, edge = seen.GetCenter() + side * Math.Min(half.X / Math.Max(0.001f, Math.Abs(side.X)), half.Y / Math.Max(0.001f, Math.Abs(side.Y)));
-        // What lies straight behind the clock of the sea must not be without an arrow: it comes in as far as it has to.
-        for (int step = 0; step < 12; step++, edge -= side * 24)
-            if (!Hud.IsUnderPanel(new Rect2(edge - new Vector2(20, 20), new Vector2(40, 40)))) { Arrow(this, edge, side, 15); return; }
+        if (Hud.EdgeTo(place) is { } edge) Arrow(this, edge.At, edge.Way, 15);
     }
 
-    private static void Arrow(CanvasItem on, Vector2 tip, Vector2 way, float size)
+    internal static void Arrow(CanvasItem on, Vector2 tip, Vector2 way, float size, Color? colour = null)
     {
         Vector2 across = way.Orthogonal() * size * 0.85f, back = tip - way * size * 1.4f;
         Vector2[] corners = [tip, back + across, tip - way * size * 0.95f, back - across];
         on.DrawPolyline([.. corners, corners[0], corners[1]], new Color(Dark, 0.85f), 6, true);
-        on.DrawColoredPolygon([corners[0], corners[1], corners[2]], Gold);
-        on.DrawColoredPolygon([corners[0], corners[2], corners[3]], Gold.Darkened(0.18f));
+        on.DrawColoredPolygon([corners[0], corners[1], corners[2]], colour ?? Gold);
+        on.DrawColoredPolygon([corners[0], corners[2], corners[3]], (colour ?? Gold).Darkened(0.18f));
     }
 
     /// <summary>The same mark for a map.</summary>

@@ -353,7 +353,7 @@ public partial class Battle
         Camera.LookAtFromPosition(eye.Place, eye.Target);
         Camera.Position += Shaking * Math.Min(1, away / 160);
         _terrain.Curtain(1, end.Won ? !end.Raised ? 0.35f : 1 : 0, end.Dawns && end.Raised ? Mathf.SmoothStep(1.5f, (float)Glories, (float)(end.Now - end.Began)) : 0);
-        if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
+        if (Fog != null) RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_on"), 0f);
     }
 
     // ---- What is drawn on top ----
