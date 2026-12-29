@@ -44,6 +44,7 @@ public partial class Main
         if (_loading) return;
         if (session.TakeArrival() is { } arrival) { BuildTogether(session, arrival); return; }
         if (session.Stage == Now.Table) { SitDownAgain(session); return; }
+        FollowWatching(session);
         while (session.NextNews() is { } news) if (_battle != null && Hud != null) Hud.Part<FriendsPanel>().Add(news);
     }
 
@@ -56,8 +57,9 @@ public partial class Main
             if (arrival.Repairs && before != null) WriteReport(session, arrival, before.Kept);
             Sides.Persons = session.Persons.ToDictionary(p => p.Player, p => p.Name);
             var names = Sides.Persons;
-            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
+            await Build(arrival.Setup, () => arrival.State == null ? Fresh(arrival.Setup) : MatchState.Load(arrival.State), together: session, player: arrival.Player < 0 ? FirstEyes(session) : arrival.Player, chronicle: arrival.State == null ? null : arrival.Chronicle, persons: names);
             if (!IsInstanceValid(this) || !IsInsideTree() || Friends != session) return;
+            if (arrival.Player >= 0) _battle?.LeadsOn();
             if (before != null && arrival.Repairs && _battle != null) _battle.LookAs(before);
             session.Loaded();
         }
@@ -96,21 +98,23 @@ public partial class Main
         // Everybody counts the round for himself, before the host can go on.
         if (battle.Together!.FinishRound(battle.Match, battle.Now.Winner == battle.Side)) Wars.Keep(battle.Together.War!);
         battle.Together.IsOver();
-        if (battle.Mission is { } mission)
+        if (battle.Mission is { } mission && !battle.Together.Watches)
         {
             Campaign.Keep(battle);
             TogetherScreen.GoOn(battle.Now.Winner == battle.Side ? mission.Next ?? mission : mission, battle.Match.MissionLevel, Battle.Player != 0);
         }
+        CountTonight(battle);
         PlayEnd(battle, ShowIt);
 
         void ShowIt()
         {
-            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold };
+            var result = new ResultScreen(battle, [], []) { Still = _still, Story = _story, Told = StoryTold, Saga = SagaNow };
             result.Replayed += moment => WatchMoment(moment, ShowIt);
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowIt);
+            if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowIt, seconds);
             result.Again += () => Friends?.Again();
             result.Onward += () => Friends?.Again(); // back to the map of the war
-            result.Home += ShowHome;
+            result.Home += () => { Evening? evening = Friends?.Evening; if (evening is { IsEmpty: false }) ShowGoodbye(evening); else ShowHome(); };
             result.Notes += () =>
             {
                 var notes = new NotesScreen(facts, _matches);

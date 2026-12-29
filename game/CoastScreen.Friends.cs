@@ -270,7 +270,7 @@ public sealed partial class CoastScreen
             Button go = Menu.Key(foot, T("New war"), () => WarWanted?.Invoke(0, MatchChoice.Level), 0, 70, Menu.Kind.Main, 32, "again");
             (go.Name, go.SizeFlagsHorizontal) = ("New", SizeFlags.ExpandFill); // no text
         }
-        _view.Look(null, Language.Rtl ? -0.27f : 0.27f);
+        _view.Look(null, Language.Rtl ? -0.30f : 0.30f); // the flags beside the last region too
     }
 }
 

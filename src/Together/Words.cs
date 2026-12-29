@@ -5,13 +5,13 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>The kinds of messages. First what a person says to the referee, then what the referee says to all.</summary>
-public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing, War, Mark }
+public enum Word : byte { Me, Wish, Loaded, Order, Did, Print, SetPace, Bye, Give, Table, Begin, State, Turns, Pace, Folk, Peers, No, Differs, Again, Resume, Land, Drawing, War, Mark, Evening, Watch, Ask, Answer, Tourney, Sign, Race, Try }
 
 /// <summary>Why somebody is not let in.</summary>
 public enum Refusal : byte { None, OtherVersion, Full, Running, SentAway, NoAnswer, NotTheHost }
 
 /// <summary>What happens to an army between two orders.</summary>
-public enum ChangeKind : byte { ComputerTakes, PersonIsBack }
+public enum ChangeKind : byte { ComputerTakes, PersonIsBack, PersonTakes }
 public readonly record struct Change(ChangeKind Kind, byte Player, BotLevel Level = BotLevel.Medium);
 
 /// <summary>All that comes into the match in one tick. Every computer gets the same turns in the same order.</summary>
@@ -83,7 +83,7 @@ public sealed partial record Table(MatchSetup Frame, Chair[] Chairs, WaveSide? W
     public const int Colours = 8;
 
     /// <summary>Why the match cannot begin, or null.</summary>
-    public string? Missing => War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
+    public string? Missing => Race != null ? MissingInRace : Running != null ? MissingInTourney : War != null ? Chairs.Any(c => c.Plays) ? null : "enemy" : (Waves != null || Story != null ? Chairs.Count(c => c.Plays) : Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count()) < 2 ? "enemy" : Chairs.Any(c => c is { Kind: ChairKind.Person, Ready: false }) ? "ready" : Chairs.Any(c => c.Kind == ChairKind.Person && c.Land != LandState.Same) ? "land" : null;
 
     /// <summary>The match as the rules want it. Chance decides now what was left to it.</summary>
     /// <param name="players">The number in the match of each chair, or -1.</param>
@@ -288,7 +288,10 @@ public static partial class Post
         to.Yes(table.Waves != null);
         if (table.Waves is { } waves) to.Byte((byte)waves.Level).Text(waves.Country);
         if (table.Story is { } story) to.Byte((byte)story.Level).Yes(story.Turned); // which one the frame says
-        return table.Story != null ? to : to.Yes(table.War != null);
+        if (table.Story != null) return to;
+        to.Yes(table.War != null).Yes(table.Tourney != null);
+        if (table.Tourney != null) to.Put(table.Tourney);
+        return to.PutRace(table);
     }
 
     public static Table ReadTable(ref Unpacking from, string? drawing = null, Conquest.Alliance? war = null)
@@ -303,7 +306,9 @@ public static partial class Post
             return new Table(story.Frame, chairs, null, story);
         }
         Table table = from.Yes() == frame.AgainstOne ? new Table(frame, chairs, frame.AgainstOne ? new WaveSide(from.One<BotLevel>(), CountryOf(from.Text(20))) : null) : throw new BadParcelException("Waves without survival");
-        return !from.Yes() ? table : table with { War = war ?? throw new BadParcelException("The war of this table did not come") };
+        if (from.Yes()) table = table with { War = war ?? throw new BadParcelException("The war of this table did not come") };
+        if (from.Yes()) table = table with { Tourney = ReadTourney(ref from) };
+        return ReadRaceOf(ref from, table);
     }
 
     public static Parcel Put(this Parcel to, IReadOnlyList<Person> persons)

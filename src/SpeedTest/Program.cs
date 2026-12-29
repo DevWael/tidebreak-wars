@@ -37,8 +37,12 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
-//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places] [harbour]   matches of several teams on "Practice for eight" or another large map;
+//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places] [harbour] [countries]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
+//   dotnet run -c Release --project src/SpeedTest -- characters [matches] [level] [from=0] [war] [only=usa,iran] [half=without,with] [until=10,60] [minutes=60] [rich] [places] [teams=1v1] [threads=4] [table=FILE] [counters=FILE] [to=FILE] map="Storm Coast"     each country with and
+//                       without the character of its commander in the same matches: a row for each, with who won and what the enemy saw. tools/characters.py reads them
+//   dotnet run -c Release --project src/SpeedTest -- rivals [pairs=40] [level] [habit=air,rush,sea,walls,none] [brings=air] [sure=100] [row=10] [player=Hard] [gift=15] [only=usa,iran] [rich] [alone] [from=0] [threads=4]     what the memory of a rival is worth
+//                       against somebody with a fixed habit, each match with and without it. brings: it expects something else. row: matches in a row, in which it learns. own: the own match of each rival, how long it is. See docs/rivals.md
 //   dotnet run -c Release --project src/SpeedTest -- mines 1v1 [matches] [level] [minutes=45] [who=half|other|all|none] [from=1] [threads=3] [story]     what computers do with mines, and whether they win with them
 //   dotnet run -c Release --project src/SpeedTest -- pairs [matches] [level] [from=1000] [known] [places] [vents] [why] [only=1-2,3-4] map="Storm Coast"     every start place against every other: is one of them too strong? why also tells what both have every three minutes
 //   dotnet run -c Release --project src/SpeedTest -- rows [matches] [level] [from=1] [places] [only=1,3] map="Storm Coast"     two against two on four start places in a row, from every start place on
@@ -50,7 +54,7 @@ using TidebreakWars.Rules;
 //                       each match twice with the sides changed: who wins, what they earn, and how often each power is used. off: a match without powers, both and nobody: to compare the time of a tick
 //   dotnet run -c Release --project src/SpeedTest -- aids [matches] [level] [from=1] [only=Ship,All] [times=1] [set=Ship,Money] [against=Walls] [threads=3] [countries] [why] [story] [where]     the aids of the conquest: equal neighbours on the big maps, one side with an aid.
 //                       from: another part of the same row of matches. times: so many of one kind. set: these together, against others or nothing. countries: both have the same one, each in turn. why: how both grow. where: only shows what stands where with three of each
-//   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
+//   dotnet run -c Release --project src/SpeedTest -- asked 3v3 [matches] [level] [threads=1] [story] [countries=usa,iran,...] map="Great Delta"     a person who only asks for help: how often his allies come, how soon and with how much
 //   dotnet run -c Release --project src/SpeedTest -- medals [matches] [level] [from=1] [kind=bases]   can the medals be won? A computer on that level plays for the player
 //   dotnet run -c Release --project src/SpeedTest -- seas        what the sea of each map is worth to a fleet: yards, width of the lanes, what guns reach from the water
 //   dotnet run -c Release --project src/SpeedTest -- fleets 1v1v1v1 [matches] [level] [minutes=45] [from=1] [countries=usa,iran] [threads=3] map="Storm Coast"     what computers of both unions do at sea: yards, ships, and what those destroy
@@ -67,6 +71,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- waves [matches] [level of the waves] [level of the player] [friend=Medium] [people=3] [rich] [places] [story] [most=20] [from=1] map="Storm Coast"     survival with a computer in the place of the player
 //   dotnet run -c Release --project src/SpeedTest -- upgrades [count=20] [worth=8000] [only=arc-rounds,fire-shells] [threads=3] [from=1]     an army with an upgrade against one with more units for the same money
 //   dotnet run -c Release --project src/SpeedTest -- upgrades matches [count=20] [level=Medium] [only=usa,iran] [threads=3] [from=1]     whole matches of two equal computers, of which one buys upgrades: who wins, what is bought and when
+//   dotnet run -c Release --project src/SpeedTest -- story FOLDER     what the story says about each tape of a folder: when it turned, the fights, the attacks. For tools/story_sheet.py
 //   dotnet run -c Release --project src/SpeedTest -- music [1v1] [level] [minutes=45] [from=1] [bars] [vents|survival|harbour] [giants] [speed=1] [line=FILE] map="Storm Coast"     the line of the music over a match: what plays when, and why. See docs/battle-music.md
 // Add map="White Sea" to play on another map than Wadden Sea, and sea=Slow, VerySlow, LowWater or HighWater for another tide (medals, talk, bots, bases, sides, scripts, countries, check, teams).
 // weather=Often or Sometimes brings fog, rain, snow and sand (teams, bases, countries, bots, ladder). skyless=half lets half of the computers not look at it, skyless=other the other half of
@@ -80,7 +85,10 @@ WeatherChoice weather = Enum.Parse<WeatherChoice>(args.FirstOrDefault(a => a.Sta
 // Half of the computers do not look at the sky: skyless=half, and skyless=other for the same matches with the sides changed.
 string? skyless = args.FirstOrDefault(a => a.StartsWith("skyless="))?[8..];
 if (skyless != null) Builder.Skyless = (match, player) => skyless == "all" || IsSkyless(match.Setup, match.Setup.Players[player].Side);
-args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("sea=") && !a.StartsWith("weather=") && !a.StartsWith("day=") && !a.StartsWith("skyless="))];
+// characters=none: every computer fights as before there were characters. characters=FILE: another table than that of the game. In all modes but "characters", which has table=.
+string? characters = args.FirstOrDefault(a => a.StartsWith("characters="))?[11..];
+if (characters != null && (characters == "none" ? [] : Character.Read(File.ReadAllText(characters))) is var others) Builder.CharacterFor = (match, player) => Character.In(others, match.Setup.Players[player]);
+args = [.. args.Where(a => !a.StartsWith("map=") && !a.StartsWith("characters=") && !a.StartsWith("sea=") && !a.StartsWith("weather=") && !a.StartsWith("day=") && !a.StartsWith("skyless="))];
 string mode = args.Length > 0 ? args[0] : "crowd";
 int Number(int index, int normal) => args.Length > index ? int.Parse(args[index]) : normal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? $"{Math.Max(1, Environment.ProcessorCount - 1)}") };
@@ -90,6 +98,7 @@ if (mode == "own") return OwnCheck.Run([.. args.Skip(1)]);
 if (mode == "check") return MapCheck.All(args.Skip(1).FirstOrDefault(a => !a.StartsWith("matches=")), int.Parse(args.FirstOrDefault(a => a.StartsWith("matches="))?[8..] ?? "0"), sea);
 if (mode == "replays") return ReplayCheck.Run(args.Length > 1 ? args[1] : "1v1", map, int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "30"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"));
 if (mode == "film") return FilmCheck.Run(args.Length > 1 ? args[1] : "1v1", named ?? "Storm Coast", int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "45"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), sea, args);
+if (mode == "story") return StoryCheck.Run(args[1], parallel, args.Contains("back"));
 if (mode == "music") return MusicCheck.Run(args.Length > 1 ? args[1] : "1v1", named ?? "Storm Coast", int.Parse(args.FirstOrDefault(a => a.StartsWith("minutes="))?[8..] ?? "45"), Level(2), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), sea, day, args);
 if (mode == "harbours") return HarbourCheck.Show(named, Number(1, 6), ulong.Parse(args.FirstOrDefault(a => a.StartsWith("from="))?[5..] ?? "1"), args.Contains("story"), Environment.GetCommandLineArgs().Any(a => a.StartsWith("sea=")) ? sea : null);
 if (mode == "prints") return Prints.Show(args[1..]);
@@ -133,6 +142,8 @@ if (mode == "upgrades")
 }
 if (mode == "asked") return Allies.Asked(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
 if (mode == "allies") return Allies.Show(named ?? "Great Delta", args.Length > 1 ? args[1] : "2v2", Number(2, 4), Level(3), args);
+if (mode == "rivals") return Rivals.Show(map, Number(1, 40), Level(2), sea, args);
+if (mode == "characters") return Characters.Show(map, Level(2), Number(1, 20), sea, args);
 if (mode == "fleets")
 {
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];

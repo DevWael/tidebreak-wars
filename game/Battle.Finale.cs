@@ -51,7 +51,7 @@ public partial class Battle
     internal double EndedFor => _finale?.Now ?? 0;
     /// <summary>Whether soldiers raise their arms.</summary>
     internal bool Cheers => HasWon && _finale is not { Hushed: true };
-    internal bool HasWon => _finale?.Won ?? Now.Winner == Side;
+    internal bool HasWon => _finale?.Won ?? Won;
     /// <summary>For pictures and tests, in words.</summary>
     internal string Finality => _finale is not { } end ? "" : $"{(end.Falls ? $"fell at {end.Fell}" : "nothing fell")}, blow {(end.Blow != null ? "from its place" : "as it is seen")}, flag at {end.Place} {(end.Glory != null ? "from its place" : "somehow")}, {end.Guns.Length} guns, {end.Hulls.Length} {(end.Horn == "horn" ? "ships" : "trucks")}{(end.Ring is { } ring ? $", {ring.Ships.Length} in a ring of {ring.Reach:F0} m, {Mathf.RadToDeg(ring.Turn):F0} degrees" : "")}{(end.Dawns ? $", {end.Leavers.Length} leave, dark {_night?.Dark:F2}" : "")}"; // no text
     /// <summary>The time has come for the table.</summary>
@@ -79,7 +79,7 @@ public partial class Battle
         if (building != null && place == fell) place = BesideRuin(fell, Math.Max(reach, 0.8f * FilmSet.HeightOf(building)) + (winner == Side ? 0 : 8), by); // a chimney falls further than its walls
         _finale = new Finale
         {
-            Won = winner == Side, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
+            Won = Won, Falls = last >= 0, Hushed = Now.Strikes.Any(s => s.Power.Nuclear && Now.Tick >= s.Start + s.Power.Warning), Fell = fell, Place = place, Reach = reach, High = building != null ? FilmSet.HeightOf(building) : 6, By = by, Side = winner, Flag = Sides.NationsOf(winner).FirstOrDefault(),
             Drift = [.. Enumerable.Range(0, Now.Count).Select(i => Now.Alive[i] && Now.Moving[i] && i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] && _before.Place[i].DistanceTo(Now.Place[i]) < 4 ? (Now.Place[i] - _before.Place[i]) * Tide.TicksPerSecond : default)],
         };
         if (_finale is { Won: true, Hushed: false } glad)

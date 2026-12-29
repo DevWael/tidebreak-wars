@@ -12,6 +12,8 @@ public sealed partial class SetupScreen : ChoiceScreen
 {
     public event Action? Start, Back;
 
+    private bool _short; // only what most matches need: see Newcomer
+
     private int PanelEdge => _tight ? 14 : 20;
 
     private readonly Dictionary<string, FlagKey> _own = [];
@@ -34,12 +36,15 @@ public sealed partial class SetupScreen : ChoiceScreen
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
         (_window, _leave, _list, _note) = (null, null, null, "");
         _tight = Menu.Tight;
+        (_short, _marks) = (Newcomer.HasShortSetup, null);
         _own.Clear();
+        _colours.Clear();
         _shores.Clear();
         _sea = -1;
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), dark: 0.52f);
         AddChild(root);
-        AddKinds(Menu.Head(body));
+        HBoxContainer head = Menu.Head(body);
+        if (!_short) AddKinds(head);
         HBoxContainer three = Menu.Row(body, _tight ? 12 : 16);
         three.SizeFlagsVertical = SizeFlags.ExpandFill;
         AddCountry(three);
@@ -48,8 +53,8 @@ public sealed partial class SetupScreen : ChoiceScreen
 
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Button rules = Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
-        (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
+        Button rules = _short ? Menu.Key(foot, T("More"), () => { Newcomer.OpenSetup(); Callable.From(Build).CallDeferred(); }, 170, 56, size: 22, icon: "plus") : Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
+        (rules.Name, rules.SizeFlagsVertical) = (_short ? "More" : "Rules", SizeFlags.ShrinkCenter); // no text
         // In a room of its own, so that many words never push START aside.
         var room = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         foot.AddChild(room);
@@ -84,6 +89,13 @@ public sealed partial class SetupScreen : ChoiceScreen
     {
         VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 11, _tight ? 430 : 520, sides: PanelEdge, above: PanelEdge);
         panel.AddChild(_picture = new OwnPicture { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130) });
+        if (_short)
+        {
+            _facts = Menu.Column(panel, 2);
+            Button key = Menu.Key(panel, T("Your country"), () => PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); }), 120, 58, size: 21, icon: "flag");
+            key.Name = "OwnCountry"; // no text
+            return;
+        }
         AddColours(panel);
         AddFlags(panel, _own, id => { MatchChoice.SetCountry(id); Refresh(); }, _tight ? 58 : 70, 6);
         Menu.Line(panel);
@@ -163,6 +175,9 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     // ---- The rules of the match ----
 
+    /// <summary>A sea that is not as usual.</summary>
+    internal static string WordOf(SeaSpeed sea) => sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") };
+
     private static string WordOf(WeatherChoice weather) => weather switch { WeatherChoice.None => T("None", "weather"), WeatherChoice.Sometimes => T("Sometimes", "weather"), _ => T("Often", "weather") };
 
     public void OpenRules()
@@ -240,7 +255,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     // ---- The map ----
 
     private TextureRect _map = null!;
-    private MapMarks _marks = null!;
+    private MapMarks? _marks; // not on the short page
     private readonly ImageTexture _mapPicture = new();
     private readonly List<ShoreKey> _shores = [];
     private GridContainer _shoreKeys = null!;
@@ -257,7 +272,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         _map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
         panel.AddChild(_map);
         _map.AddChild(_drawing = new CoastSign { Visible = false });
-        _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
+        if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
         // Large letters, or more than seven maps, need two rows, or the names would not fit below their pictures.
         int maps = MatchChoice.Open.Length + 2;
         bool twice = _tight || maps > 7;
@@ -299,7 +314,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         _sea = sea;
         Vector2 before = _mapPicture.GetSize();
         Handed.Over(_mapPicture, MapCard.Paint(MatchChoice.Plan.Id, sea));
-        if (_mapPicture.GetSize() != before) _marks.Arrange();
+        if (_mapPicture.GetSize() != before) _marks?.Arrange();
     }
 
     // ---- What changes ----
@@ -316,7 +331,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         ShowCoast();
         _shoreKeys.Visible = !MatchChoice.Isle; // it has a coast of its own
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
-        _marks.Show();
+        _marks?.Show();
         ShowChanged();
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
     }
@@ -325,6 +340,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     private void ShowFacts(Nation nation)
     {
         foreach (Node old in _facts.GetChildren()) { _facts.RemoveChild(old); old.QueueFree(); }
+        if (_short) { Line("wave", T("Strong at"), nation.Strong); return; }
         if (MatchChoice.Bases) Line("shield", T("Strength"), nation.Gift);
         if (MatchChoice.Bases && MatchChoice.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", T("Weapon"), nation.Weapon);
         Line("wave", T("Strong at"), nation.Strong);
@@ -347,7 +363,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     private void ShowChanged()
     {
         foreach (Node old in _changed.GetChildren()) { _changed.RemoveChild(old); old.QueueFree(); }
-        if (MatchChoice.Sea != MatchChoice.UsualSea && !MatchChoice.Isle) Say("wave", MatchChoice.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
+        if (MatchChoice.Sea != MatchChoice.UsualSea && !MatchChoice.Isle) Say("wave", WordOf(MatchChoice.Sea));
         if (MatchChoice.Weather != WeatherChoice.Sometimes) Say("w-rain", MatchChoice.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (MatchChoice.Day != DayChoice.Day) Say("moon", DaySign.NameOf(MatchChoice.Day));
         if (MatchChoice.MapKnown) Say("eye", T("Map open"));

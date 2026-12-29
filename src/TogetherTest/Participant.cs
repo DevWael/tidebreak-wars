@@ -110,6 +110,7 @@ internal sealed class Participant : IDisposable
         if (_untold is { } last) { Session.Took(last.Tick); Session.Did(last.Tick + 1, () => last.Print); _untold = null; }
         if (turn.Keep) { (_kept, _keptAt) = (_state!.Save(), tick); Session.Offer(tick, _kept, Chronicle); }
         turn.Into(match);
+        foreach (Change change in turn.Changes) if (change.Kind == ChangeKind.PersonTakes) _robots[change.Player] = new Robot(match, change.Player, _level); // on every machine in the same tick
         Heard += turn.Orders.Count(o => Session.IsMine(o, tick));
         WasLed |= Session.PersonOf(Session.Player)?.Presence == Presence.Led;
         _thinks = this;
