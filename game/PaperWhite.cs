@@ -39,7 +39,7 @@ public sealed partial class PaperWhite : CompositorEffect
         if (_card is not { } card || data.GetRenderSceneBuffers() is not RenderSceneBuffersRD buffers) return;
         Vector2I size = buffers.GetInternalSize();
         if (size.X == 0 || size.Y == 0) return;
-        Rid picture = buffers.GetColorLayer(0);
+        Rid picture = buffers.GetColorLayer(0, false); // the one without "false" gives the picture before its edges are smoothed
         if (picture != _picture || !card.UniformSetIsValid(_set))
         {
             using var place = new RDUniform { UniformType = RenderingDevice.UniformType.Image, Binding = 0 };
