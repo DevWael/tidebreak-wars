@@ -12,7 +12,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 TEXT = (HERE / "Tidebreak-Voices-Arabic.md").read_text(encoding="utf-8")
-HEAD = ["file", "person", "words", "say", "moment", "feeling", "to", "loud", "speed", "hit", "breath", "longest", "who"]
+HEAD = ["file", "person", "words", "say", "moment", "feeling", "to", "loud", "speed", "hit", "breath", "longest", "play", "who"]
 # Range of the pitch (half tones, 5% to 95%) that a line needs, by its feeling 1 to 5. Under it the line is flat.
 FLOOR = {1: 5.0, 2: 6.0, 3: 7.0, 4: 8.5, 5: 10.0}
 PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 0.9
@@ -28,7 +28,7 @@ def rows():
     for r in block("lines"):
         if r[0].startswith("#"): who = who or " | ".join(r)[2:]; continue
         if r[0].startswith("@"): person, who = r[0][1:], None; continue
-        if len(r) != 11: sys.exit(f"The file is damaged at {r[0]}: {len(r)} parts instead of 11")
+        if len(r) != 12: sys.exit(f"The file is damaged at {r[0]}: {len(r)} parts instead of 12")
         out.append(dict(zip(HEAD, [r[0] + ".ogg", person, *r[1:], who])))
     return out
 
