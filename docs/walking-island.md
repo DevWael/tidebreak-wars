@@ -6,6 +6,8 @@ One enemy as large as a coast, for one to four people together. A match of its o
 
 **In one line:** the quiet island before your shore stands up and walks to you. At high water it walks. At low water it kneels in the mud, and you can go up on it.
 
+![It stands up for the first time](../design/shots/isle-rises.jpg)
+
 ## Three acts
 
 1. **It comes.** An island lies in the sea, with a wood, a village and a lighthouse. When the sea rises for the first time two lights open under its cliff, and it stands up. Water runs off it for a long time. It walks with the high water, a tide at a time.
@@ -77,11 +79,15 @@ The map is Skerry Bay (`src/NewCoast/Own/SkerryBay.cs`), a bay with skerries tha
 - **It keeps 310 m away** from the nearest base until it goes ashore, so its first shells hit outposts and ships, not the command.
 - **Money, units, powers and giants** are those of the usual match. The sea always goes at the normal pace, because everything here hangs on it.
 
+![It kneels: ramps on the mud, and the sign at the upper left](../design/shots/isle-kneels.jpg)
+
 ## The rules
 
 - `src/Rules/Isle.cs` has its plan and the table of the levels, `Match.Isle.cs` what it does, `World.Isle.cs` how it is hurt, `Map.Isle.cs` the ground on it, `Builder.Isle.cs` how computers fight it. `Match.Isle` and `World.Isle` are null in every other match, and those stay exactly as they were.
 - Its parts are units without a drive that the island carries. So every gun, order and picture knows them already.
 - All in whole numbers, and the same on every computer. A save in the middle goes on exactly alike (`IsleTests`).
+- **When its heart opens while it kneels** it stays down for 12 seconds more and shakes for another 12. Who stands on it can use that moment for the heart. Then his units get off by themselves.
+- **Friends can give each other** money and units, and who has lost his base stays in the match, as in [survival](survival.md#with-friends).
 - When the heart is out the match goes on for 17 seconds (`IslePlan.FallsFor`), so that everybody sees it fall, and only then it is won.
 
 | Level | mm a tick | Parts take | Money of the first tide | Between two salvos | Harm |
@@ -91,7 +97,12 @@ The map is Skerry Bay (`src/NewCoast/Own/SkerryBay.cs`), a bay with skerries tha
 | Hard | 72 | 195% | 5,200 | 15 s | 100% |
 | Admiral | 76 | 310% | 9,500 | 12 s | 120% |
 
-With each friend its parts take 55% more and it has 50% more money. That is less than he brings, so whoever comes along is a help.
+| Players | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Its parts take | 100% | 200% | 220% | 250% |
+| Its money | 100% | 185% | 190% | 210% |
+
+The second player counts most, because two can do two things at once. **From the fourth high water on** (after 26:30) it walks half as fast again, so a long match comes to its end.
 
 ## How it is made
 
@@ -102,9 +113,25 @@ With each friend its parts take 55% more and it has 50% more money. That is less
 - **Music:** it stands up and breaks with the piece of the giants, and with an open heart the last piece plays. When it is won the night is over.
 - **The film** of a match has three scenes of its own: it stands up, it breaks, it falls. No camera stands in its rock.
 
+![Six pictures from the film of a match that was really played](../design/shots/isle-film.jpg)
+
 ## Measured
 
-@@MEASURED@@
+Computers in place of the players, each of the same level as the island, 12 matches for each cell, seeds 1 to 12 (December 29, 2026). Won matches of 12, and the minutes on average with the shortest and the longest:
+
+| Level | 1 player | 2 players | 3 players | 4 players |
+| --- | --- | --- | --- | --- |
+| Easy | 6, 19 (14 to 25) | 12, 24 (19 to 27) | 12, 21 (20 to 25) | 12, 22 (19 to 27) |
+| Medium | 10, 21 (17 to 24) | 12, 21 (18 to 24) | 12, 23 (20 to 29) | 12, 25 (21 to 31) |
+| Hard | 7, 23 (19 to 27) | 11, 25 (21 to 28) | 12, 26 (24 to 32) | 12, 28 (25 to 37) |
+| Admiral | 8, 24 (18 to 26) | 5, 28 (23 to 32) | 6, 29 (25 to 36) | 6, 33 (28 to 40) |
+
+- **What it says:** every level can be won with every number of players, and the island can win too. Below Admiral friends make it much easier.
+- **What it does not say:** 12 matches are few. 6 of 12 can be a chance of a fourth or of three fourths. An Easy computer also plays badly by itself, so 6 of 12 there says little about a person.
+- **Longer than planned:** the plan was 15 to 25 minutes. Alone that is so. Three or four on Hard and Admiral need 25 to 40, because the island goes from base to base.
+- **Who does nothing** loses on Easy after 8 to 32 minutes (`IsleTests`).
+- **Time of the rules:** 0.1 to 0.9 ms a tick on average with four matches at once. The longest single tick was about 160 ms, also with four at once.
+- **A bad network:** three programs with a fourth player led by a computer, 120 ms one way, up to 60 ms more, 10% lost; and two programs of which one crashes, comes back, and is then made to differ. Both ended alike on every machine (`TogetherTest village --isle=Medium`).
 
 ## Not proven
 
