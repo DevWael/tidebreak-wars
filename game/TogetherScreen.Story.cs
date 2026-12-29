@@ -53,8 +53,8 @@ public sealed partial class TogetherScreen
         Label title = Menu.Heading(head, plan.Title, _tight ? 34 : 40);
         (title.SizeFlagsHorizontal, title.ClipText) = (SizeFlags.ExpandFill, true);
         HBoxContainer lasts = Menu.Row(head, 7);
-        Menu.Sign(lasts, "clock", 23, Menu.Gold);
-        Menu.Words(lasts, T($"About {plan.MinutesAt(story.Level)} minutes"), 21, Menu.Gold, Look.Strong);
+        Menu.Sign(lasts, "clock", 24, Kit.Rest);
+        Menu.Words(lasts, T($"About {plan.MinutesAt(story.Level)} minutes"), Kit.Text, Kit.Rest, Look.Strong);
 
         // The host has a picture of every mission below, his guest that of the chosen one.
         if (!IsHost)
@@ -69,7 +69,7 @@ public sealed partial class TogetherScreen
             HBoxContainer row = Menu.Row(_tale, 6);
             foreach (MissionPlan mission in campaign)
             {
-                var key = new TaleKey(mission, mission.Id == plan.Id) { Name = $"Tale-{mission.Of}", Disabled = !Campaign.IsOpenForTwo(mission), CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+                var key = new TaleKey(mission, mission.Id == plan.Id) { Name = $"Tale-{mission.Of}", Disabled = !Campaign.IsOpenForTwo(mission), CustomMinimumSize = new Vector2(0, _tight ? 84 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
                 key.Pressed += () => { Main.Click(); TakeStory(_shown!.Story! with { Mission = mission.Id }); };
                 row.AddChild(key);
             }
@@ -81,10 +81,10 @@ public sealed partial class TogetherScreen
     {
         HBoxContainer row = Menu.Row(_rows!, 8);
         BotLevel[] all = Enum.GetValues<BotLevel>();
-        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)story.Level, n => TakeStory(_session!.Table!.Story! with { Level = all[n] }), high: _tight ? 40 : 44);
+        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)story.Level, n => TakeStory(_session!.Table!.Story! with { Level = all[n] }), high: Kit.Low);
         for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Level{all[n]}"; // no text
         Menu.Gap(row);
-        Menu.Key(row, T("Swap"), () => TakeStory(_session!.Table!.Story! with { Turned = !_session.Table.Story!.Turned }), 0, _tight ? 40 : 44, size: 19, icon: "again").Name = "Swap"; // no text
+        Menu.Key(row, T("Swap"), () => TakeStory(_session!.Table!.Story! with { Turned = !_session.Table.Story!.Turned }), 0, Kit.Low, size: Kit.Small, icon: "again").Name = "Swap"; // no text
     }
 
     /// <summary>The three sentences of the story, under those who play.</summary>
@@ -100,9 +100,9 @@ public sealed partial class TogetherScreen
     {
         StorySide story = _shown!.Story!;
         string part = T(story.Plan.Parts![story.PlayerOf(at) == 0 ? 0 : 1]);
-        Label words = Menu.Words(row, part, 20, Menu.Gold, Look.Strong);
+        Label words = Menu.Words(row, part, Kit.Text, Kit.Quiet, Look.Strong);
         (words.CustomMinimumSize, words.VerticalAlignment, words.SizeFlagsHorizontal, words.SizeFlagsStretchRatio, words.ClipText) = (new Vector2(0, high), VerticalAlignment.Center, SizeFlags.ExpandFill, 1.5f, true);
-        words.Resized += () => words.AddThemeFontSizeOverride("font_size", Menu.Letters(part, 20, words.Size.X - 4, Look.Strong));
+        words.Resized += () => words.AddThemeFontSizeOverride("font_size", Menu.Letters(part, Kit.Text, words.Size.X - 4, Look.Strong, true));
     }
 
     /// <summary>A mission as its picture, with its name. One that is not open has a lock.</summary>
@@ -117,25 +117,15 @@ public sealed partial class TogetherScreen
 
         protected override void Paint()
         {
-            var room = new Rect2(4, 4, Size.X - 8, Size.Y - 8);
-            Vector2 size = _picture.GetSize(), part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-            Look.Unmirrored(this, _picture, room, Disabled ? new Color(0.35f, 0.4f, 0.45f) : Chosen || IsHovered() ? Colors.White : new Color(0.75f, 0.78f, 0.82f), new Rect2((size - part) / 2, part));
             // A name that is too long for its tile stands in two lines.
             string name = T(_plan.Title);
-            float wide = room.Size.X - 6;
-            int letters = Menu.Letters(name, 17, wide, Look.Strong, true);
-            string[] lines = [name];
-            if (Look.Wide(name, letters, Look.Strong) > wide && name.Contains(' '))
-            {
-                int cut = Enumerable.Range(0, name.Length).Where(n => name[n] == ' ').MinBy(n => Math.Abs(n - name.Length / 2));
-                lines = [name[..cut], name[(cut + 1)..]];
-                letters = lines.Min(l => Menu.Letters(l, 17, wide, Look.Strong, true));
-            }
+            float wide = Size.X - 14;
+            string[] lines = Look.Wide(name, Kit.Small, Look.Strong) > wide ? InTwo(name, wide) : [name];
+            int letters = lines.Min(l => Menu.Letters(l, Kit.Small, wide, Look.Strong, true));
             Whole = lines.All(l => Look.Wide(l, letters, Look.Strong) <= wide);
-            float line = letters + 2, band = lines.Length * line + 6;
-            DrawRect(new Rect2(room.Position.X, room.End.Y - band, room.Size.X, band), new Color(Menu.Dark, 0.82f));
-            for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, room.End.Y - 7 - (lines.Length - 1 - n) * line), lines[n], letters, Disabled ? Menu.Quiet : Menu.Ink, HorizontalAlignment.Center, Look.Strong);
-            if (Disabled) Look.Icon(this, "lock", new Vector2(Size.X / 2, (room.Size.Y - band) / 2 + 4), Math.Min(24, room.Size.Y - band - 2), Menu.Quiet);
+            SetupScreen.ShoreKey.PaintPicture(this, new Rect2(Vector2.Zero, Size), _picture, "", lines, letters, Chosen);
+            float above = Size.Y - lines.Length * (letters + 2) - 10;
+            if (Disabled) Look.Icon(this, "lock", new Vector2(Size.X / 2, above / 2 + 2), Math.Min(24, above - 2), Kit.Quiet);
             else if (Campaign.WonTogether(_plan) != null) Look.Icon(this, "best", new Vector2(18, 18), 18, Menu.Gold);
         }
     }

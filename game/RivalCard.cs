@@ -7,13 +7,13 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// One rival as large as a poster. Without a match against him there is no score. The face shows how the last match went, the
-/// numbers who leads, and the one who wants a revenge most glows.
+/// numbers who leads, and a ribbon who wants a revenge most.
 /// </summary>
 public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander who, RivalMatch match, bool angry = false) : BaseButton
 {
     /// <summary>All sizes are for a card of this height.</summary>
     private const float Usual = 414, Cut = 24;
-    public static readonly Color Fire = new("ff8a1f"), Hot = new("ffd27a");
+    public static readonly Color Fire = new("ff8a1f");
 
     public Rivalry Rivalry => rivalry;
     public RivalMatch Match => match;
@@ -32,7 +32,6 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
     private RevengeStamp? _stamp;
     private SpeechBubble _bubble = null!;
     private float _near, _voice; // how close he is, and for how long he still speaks
-    private double _clock;
 
     /// <summary>Everything is drawn for the usual size.</summary>
     private float Part => Size.Y / Usual;
@@ -77,7 +76,6 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
 
     public override void _Process(double delta)
     {
-        _clock += delta;
         _near = Mathf.MoveToward(_near, IsHovered() || Held ? 1 : 0, (float)delta * 6);
         _voice = Math.Max(0, _voice - (float)delta);
         float near = Mathf.SmoothStep(0, 1, _near), grown = 1 + 0.055f * near;
@@ -111,14 +109,11 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             float part = card.Part, near = card._near;
             Vector2[] shade = Shape(Size, Cut * part, 5 * part);
             DrawColoredPolygon(shade, new Color(0.004f, 0.016f, 0.026f, 0.9f));
-            bool angry = card.Angry;
-            if (!angry && near <= 0) return;
-            float beat = angry ? 0.72f + 0.28f * Mathf.Sin((float)card._clock * 4) : near;
-            Color light = angry ? Fire : Menu.Sea;
+            if (near <= 0) return;
             for (int n = 9; n > 0; n--)
             {
                 Vector2[] line = Shape(Size, Cut * part, n * 2.6f * part);
-                DrawPolyline([.. line, line[0]], new Color(light, beat * (angry ? 0.36f : 0.24f) * (1 - n / 10f)), 5.5f * part, true);
+                DrawPolyline([.. line, line[0]], new Color(Kit.Chosen, near * 0.24f * (1 - n / 10f)), 5.5f * part, true);
             }
         }
     }
@@ -135,8 +130,6 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             int Big(float size) => Math.Max(1, (int)MathF.Round(size * part));
             Look.Turn(this);
 
-            if (card.Angry) Embers(part); // behind the words
-
             // The name on a dark foot.
             Color deep = new(0.008f, 0.028f, 0.045f, 0.95f), none = new(deep, 0);
             float foot = high - 84 * part, from = foot - 62 * part, cut = Cut * part;
@@ -148,16 +141,16 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             Look.Unmirrored(this, nation(card).Flag, new Rect2(flag.GetCenter() - cloth / 2, cloth), Colors.White);
             float left = 80 * part, room = wide - left - 14 * part;
             string name = T(card.Who.Name).Caps(), facts = FactsOf(card.Match);
-            Look.Plain(this, new Vector2(left, high - 43 * part), name, Fitting(name, Big(31), room, Look.Title), Menu.Ink, font: Look.Title);
-            Look.Plain(this, new Vector2(left, high - 17 * part), facts, Fitting(facts, Big(18.5f), room - 8 * part, Look.Strong), new Color("d9e6ec"), font: Look.Strong);
+            Look.Plain(this, new Vector2(left, high - 43 * part), name, Fitting(name, Big(Kit.Title), room, Look.Title), Kit.Rest, font: Look.Title);
+            Look.Plain(this, new Vector2(left, high - 17 * part), facts, Fitting(facts, Big(Kit.Small), room - 8 * part, Look.Strong), Kit.Quiet, font: Look.Strong);
 
             RivalScore.Draw(this, new Vector2(wide, 0), part, rivalry, card.Near);
             Look.Straight(this);
 
-            // One edge for all; it burns when this one wants a revenge.
-            Color edge = card.Angry ? Hot : new("6f93a5");
+            // One edge for all.
+            Color edge = new(Kit.Chosen, 0.55f);
             Vector2[] shape = Shape(Size, cut, -1.5f * part);
-            DrawPolyline([.. shape, shape[0]], edge.Lerp(Colors.White, card._near * 0.55f), (card.Angry ? 4 : 3) * part, true);
+            DrawPolyline([.. shape, shape[0]], edge.Lerp(Colors.White, card._near * 0.55f), 3 * part, true);
 
             static Nation nation(RivalCard card) => card.Nation;
         }
@@ -167,22 +160,8 @@ public sealed partial class RivalCard(Rivalry rivalry, Nation nation, Commander 
             while (size > 9 && Look.Wide(text, size, font) > room) size--;
             return size;
         }
-
-        /// <summary>Sparks that rise from the lower edge.</summary>
-        private void Embers(float part)
-        {
-            for (int n = 0; n < 26; n++)
-            {
-                float own = Mathf.PosMod(n * 0.618f, 1), life = Mathf.PosMod((float)card._clock * (0.16f + own * 0.14f) + n * 0.37f, 1);
-                float x = Mathf.PosMod(n * 0.7548f, 1) * Size.X + Mathf.Sin(life * 7 + n) * 9 * part, y = Size.Y * (0.86f - life * 0.66f);
-                float bright = Mathf.Sin(life * Mathf.Pi) * (0.55f + 0.45f * Mathf.Sin((float)card._clock * 9 + n * 2));
-                DrawCircle(new Vector2(x, y), (1.2f + own * 1.8f) * part * 2.2f, new Color(Fire, 0.16f * bright));
-                DrawCircle(new Vector2(x, y), (1.2f + own * 1.8f) * part, new Color(Hot, 0.95f * bright), true, -1, true);
-            }
-        }
     }
 
-    internal bool Angry => angry;
     /// <summary>From 0 to 1, how close he has come under the mouse.</summary>
     internal float Near => _near;
     internal Nation Nation => nation;

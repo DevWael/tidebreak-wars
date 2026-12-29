@@ -22,7 +22,7 @@ public sealed partial class SetupScreen
         var group = new ButtonGroup();
         foreach (BotLevel level in Enum.GetValues<BotLevel>()) Menu.Option(levels, MatchChoice.NameOf(level), WavesAt(level), MatchChoice.Level == level, group, () => Change(() => { MatchChoice.SetLevel(level); return ""; }), 66).Name = $"Waves{level}"; // no text
 
-        var enemy = new FaceKey(Nation.Find(MatchChoice.Enemy), null) { Name = "Country1", CustomMinimumSize = new Vector2(0, 58) };
+        var enemy = new FaceKey(Nation.Find(MatchChoice.Enemy), null) { Name = "Country1", CustomMinimumSize = new Vector2(0, Kit.Tall) };
         enemy.Pressed += () => { Main.Click(); _row = "Country1"; PickCountry(T("Who plays against you?"), true, MatchChoice.Enemy, id => { MatchChoice.SetEnemy(id); Close(); }); };
         _players.AddChild(enemy);
 

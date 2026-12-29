@@ -112,9 +112,11 @@ public partial class SelfTest
         await Hit("TeamOf2");
         await Hit("Team1");
         Check("colour and team are chosen in its row", await Soon(() => friend.Table!.Chairs[2] is { Colour: 5, Team: 0 }));
+        await Hit("TeamForm");
         await Hit("UsualSide");
         Check("side by side against computers with one press", await Soon(() => friend.Table!.Chairs is var c && c[0].Team == c[1].Team && c.Count(x => x.Kind == ChairKind.Computer) == 2 && c.Where(x => x.Kind == ChairKind.Computer).All(x => x.Team != c[0].Team)));
         Shoot("together-table");
+        await Hit("TeamForm");
         await Hit("UsualApart");
         Check("and against each other with another one", await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer)));
         await Hit("KindSurvival");

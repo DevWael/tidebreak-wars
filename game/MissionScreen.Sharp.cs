@@ -3,45 +3,18 @@ using TidebreakWars.Rules;
 
 namespace TidebreakWars.Game;
 
-// The page of the sharp battles, beside the campaigns: twelve pictures with their stars, and for the chosen one the picture, the place,
+// The page of the sharp battles, beside the campaigns: twelve names with their stars, and for the chosen one the picture, the place,
 // one sentence, the aim as a sign with a number, and what the three stars are for.
 public sealed partial class MissionScreen
 {
-    private Control _tiles = null!;
-    private Control _total = null!;
+    private Control? _total;
 
     private void SharpKey(HBoxContainer head, ButtonGroup group)
     {
         if (MissionPlan.Sharp.Length == 0) return;
-        Button key = Menu.Key(head, Campaign.NameOf("sharp"), () => Show(Campaign.NextSharp), 208, 56, size: 23, option: true);
+        Button key = Menu.Key(head, Campaign.NameOf("sharp"), () => { Show(Campaign.NextSharp); List(); }, 208, Kit.Low, size: Kit.Text, option: true);
         (key.Name, key.ButtonGroup) = ("Campaign sharp", group); // no text
         key.SetPressedNoSignal(Chosen.IsSharp);
-    }
-
-    /// <summary>One of the two lists is seen: that of a campaign, or the twelve.</summary>
-    private void Turn(bool sharp)
-    {
-        _tiles.Visible = _total.Visible = sharp;
-        _list.GetParentOrNull<Control>()!.Visible = !sharp;
-        if (!sharp) return;
-        foreach (Tile tile in _tiles.FindChildren("*", owned: false).OfType<Tile>()) if (tile.Battle == Chosen) tile.SetPressedNoSignal(true); // no text
-    }
-
-    private Control SharpList(HBoxContainer into)
-    {
-        VBoxContainer panel = Menu.Panel(into, 10, 700, sides: 16, above: 14);
-        var grid = new GridContainer { Columns = 3, SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
-        grid.AddThemeConstantOverride("h_separation", 10);
-        grid.AddThemeConstantOverride("v_separation", 10);
-        panel.AddChild(grid);
-        var group = new ButtonGroup();
-        foreach (MissionPlan battle in MissionPlan.Sharp)
-        {
-            var tile = new Tile(battle) { ButtonGroup = group, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, Name = $"Sharp{battle.Number}" }; // no text
-            tile.Pressed += () => Show(battle);
-            grid.AddChild(tile);
-        }
-        return panel.GetParent<Control>();
     }
 
     private void ShowSharp(MissionPlan battle)
@@ -61,43 +34,20 @@ public sealed partial class MissionScreen
     private void Total(HBoxContainer foot)
     {
         HBoxContainer row = Menu.Row(foot, 8);
-        _total = row;
-        Menu.Sign(row, "star", 30, Menu.Gold); // no text
-        Menu.Words(row, AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}"), 25, Menu.Gold, Look.Strong).Name = "Stars"; // no text
+        (_total, row.Visible) = (row, Chosen.IsSharp);
+        Menu.Sign(row, "star", 30, Kit.Changed); // no text
+        Menu.Words(row, AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}"), Kit.Title, Kit.Rest, Look.Strong).Name = "Stars"; // no text
     }
 
-    /// <summary>One battle in the list: its picture, its name and its stars.</summary>
-    public sealed partial class Tile(MissionPlan battle) : Button
+    /// <summary>The three stars of a battle in the list.</summary>
+    private sealed partial class Stars(MissionPlan battle) : Control
     {
-        public MissionPlan Battle => battle;
-        private readonly Texture2D _picture = GD.Load<Texture2D>($"res://assets/menu/{PictureOf(battle)}.webp");
-
-        public override void _Ready()
-        {
-            (ToggleMode, ClipContents, TextureFilter, FocusMode) = (true, true, TextureFilterEnum.LinearWithMipmaps, FocusModeEnum.All);
-            CustomMinimumSize = new Vector2(0, 110);
-            foreach (string part in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]) AddThemeStyleboxOverride(part, new StyleBoxEmpty()); // no text
-            foreach (StringName signal in (ReadOnlySpan<StringName>)[SignalName.MouseEntered, SignalName.MouseExited, SignalName.FocusEntered, SignalName.FocusExited]) Connect(signal, Callable.From(QueueRedraw));
-            Toggled += _ => QueueRedraw();
-        }
+        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
         public override void _Draw()
         {
-            bool near = IsHovered() || HasFocus();
-            var box = new Rect2(Vector2.Zero, Size);
-            Vector2 size = _picture.GetSize();
-            float scale = Math.Max(box.Size.X / size.X, box.Size.Y / size.Y);
-            Vector2 part = box.Size / scale;
-            DrawTextureRectRegion(_picture, box, new Rect2((size - part) / 2, part), ButtonPressed || near ? Colors.White : new Color(0.70f, 0.73f, 0.78f));
-            var foot = new Rect2(0, Size.Y - 36, Size.X, 36);
-            DrawRect(foot, ButtonPressed ? new Color("1f6c9c") : new Color(0.012f, 0.035f, 0.055f, 0.82f));
             Look.Turn(this);
-            string name = AsIs($"{battle.Number}   {T(battle.Title)}");
-            Look.Plain(this, new Vector2(10, Size.Y - 11), name, Menu.Letters(name, 21, Size.X - 20, Look.Strong), Menu.Ink, font: Look.Strong);
-            DrawRect(new Rect2(Size.X - 92, 0, 92, 34), new Color(0.012f, 0.035f, 0.055f, 0.72f));
-            SharpStars.Row(this, new Vector2(Size.X - 16, 17), Campaign.StarsOf(battle), 23);
-            Look.Straight(this);
-            DrawRect(box.Grow(-1), ButtonPressed ? Look.Sea : near ? Menu.Gold : new Color("3c5563"), false, ButtonPressed || near ? 3 : 2);
+            SharpStars.Row(this, new Vector2(Size.X - 12, Size.Y / 2), Campaign.StarsOf(battle), 23);
         }
     }
 

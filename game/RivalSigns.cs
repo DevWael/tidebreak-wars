@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 public static class RivalScore
 {
     public const float Wide = 112, High = 104;
-    public static readonly Color Yours = new("7cc9ff"), Theirs = new("ff6a50");
+    public static readonly Color Yours = Look.Sea, Theirs = Kit.Enemy;
 
     /// <summary>As it is drawn, for the self-test.</summary>
     public static string Of(Rivalry rivalry) => rivalry.Standing == Standing.Unmet ? "" : $"{rivalry.Won} : {rivalry.Lost}"; // no text
@@ -31,7 +31,7 @@ public static class RivalScore
         }
         // Yours stands first. Who leads has the large number.
         float middle = right - 48 * part, line = top + 50 * part;
-        Look.Plain(on, new Vector2(middle, line - 4 * part), ":", Big(38), Menu.Quiet, HorizontalAlignment.Center, Look.Title); // no text
+        Look.Plain(on, new Vector2(middle, line - 4 * part), ":", Big(38), Kit.Quiet, HorizontalAlignment.Center, Look.Title); // no text
         Number(rivalry.Won, middle - 9 * part, HorizontalAlignment.Right, Yours, ahead, behind);
         Number(rivalry.Lost, middle + 9 * part, HorizontalAlignment.Left, Theirs, behind, ahead);
         void Number(int count, float x, HorizontalAlignment side, Color colour, bool leads, bool follows) =>
@@ -39,8 +39,8 @@ public static class RivalScore
         if (near < 0.9f) return;
         // The highest level at which the player has won.
         int best = rivalry.Best is { } level ? (int)level + 1 : 0;
-        for (int n = 0; n < 4; n++) Look.Icon(on, "best", new Vector2(right - (80 - n * 21) * part, top + 68 * part), 19 * part, n < best ? Menu.Gold : new Color(1, 1, 1, 0.20f)); // no text
-        Look.Plain(on, new Vector2(right - 49 * part, top + 94 * part), Records.ShortestDay(rivalry.Last!.Match.Ended), Big(16), Menu.Quiet, HorizontalAlignment.Center, Look.Strong);
+        for (int n = 0; n < 4; n++) Look.Icon(on, "best", new Vector2(right - (80 - n * 21) * part, top + 68 * part), 19 * part, n < best ? Kit.Rest : new Color(1, 1, 1, 0.20f)); // no text
+        Look.Plain(on, new Vector2(right - 49 * part, top + 94 * part), Records.ShortestDay(rivalry.Last!.Match.Ended), Big(Kit.Small), Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
     }
 }
 
@@ -48,7 +48,7 @@ public static class RivalScore
 public sealed partial class RevengeStamp : Control
 {
     private readonly string _text = T("Revenge!").Caps();
-    private const int Letters = 33;
+    private const int Letters = Kit.Page;
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
@@ -68,10 +68,18 @@ public sealed partial class RevengeStamp : Control
         DrawColoredPolygon([new(4, 6), new(w + 6, 6), new(w - 5, h + 6), new(-7, h + 6)], new Color(0, 0, 0, 0.45f));
         Color top = new("ff9d2e"), low = new("d8290f");
         DrawPolygon([new(9, 0), new(w + 2, 0), new(w - 9, h), new(-2, h)], [top, top, low, low]);
-        DrawPolyline([new(9, 0), new(w + 2, 0), new(w - 9, h), new(-2, h), new(9, 0)], new Color("ffe6b0"), 2, true);
-        Look.Plain(this, new Vector2(w / 2 + 2, h - 10), _text, Letters, new Color("3a0a02", 0.75f), HorizontalAlignment.Center, Look.Title);
+        DrawPolyline([new(9, 0), new(w + 2, 0), new(w - 9, h), new(-2, h), new(9, 0)], Kit.Rest, 2, true);
+        Look.Plain(this, new Vector2(w / 2 + 2, h - 10), _text, Letters, new Color(Kit.Ground, 0.6f), HorizontalAlignment.Center, Look.Title);
         Look.Plain(this, new Vector2(w / 2, h - 12), _text, Letters, Colors.White, HorizontalAlignment.Center, Look.Title);
     }
+}
+
+/// <summary>In a list: a speech bubble that takes its room below the line of who speaks.</summary>
+public sealed partial class SpokenLine(string says, float mouth) : Control
+{
+    private readonly SpeechBubble _bubble = new();
+    public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; AddChild(_bubble); _bubble.Say(says); }
+    public override void _Process(double delta) { _bubble.Under(Size.X, mouth); CustomMinimumSize = new Vector2(0, _bubble.Size.Y + 16); }
 }
 
 /// <summary>What somebody says, written while he speaks, with the tail at his mouth.</summary>
@@ -80,7 +88,6 @@ public sealed partial class SpeechBubble : Control
     private readonly Label _words = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore, Name = "Says" }; // no text
     private float _seen, _written, _part = 1;
     private Vector2 _tail;
-    private bool _beside;
 
     public string Text => _words.Text;
 
@@ -88,7 +95,7 @@ public sealed partial class SpeechBubble : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        _words.AddThemeColorOverride("font_color", new Color("0b1e2a")); // no text
+        _words.AddThemeColorOverride("font_color", Kit.Ground); // no text
         _words.AddThemeFontOverride("font", Look.Strong); // no text
         _words.AddThemeConstantOverride("line_spacing", 0); // no text
         AddChild(_words);
@@ -102,19 +109,26 @@ public sealed partial class SpeechBubble : Control
     {
         if (!Follow(on, part, 26, picture.X - 18 * part, picture.X * 0.72f)) return;
         Position = new Vector2((picture.X - Size.X) / 2, picture.Y - foot - Size.Y);
-        (_beside, _tail) = (false, new Vector2((FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * picture.X - Position.X, -20 * part));
+        _tail = new Vector2((FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * picture.X - Position.X, -20 * part);
         PivotOffset = new Vector2(_tail.X, 0);
     }
 
-    /// <summary>Beside a picture, on the side where the page is free.</summary>
-    /// <param name="mouth">Where the tail points to.</param>
-    public void Beside(Vector2 mouth, float edge, float room, bool on)
+    /// <summary>Above a picture that stands in a panel, with the tail on the head. It reaches to the side where the page is free.</summary>
+    public void Above(Vector2 corner, Vector2 picture, float head, bool right)
     {
-        if (!Follow(on, 1, 34, room - 60, 160)) return;
-        bool left = mouth.X > edge; // the bubble is left of the picture
-        Position = new Vector2(left ? edge - 26 - Size.X : edge + 26, mouth.Y - Size.Y * 0.62f);
-        (_beside, _tail) = (true, new Vector2(left ? Size.X + 40 : -40, Size.Y * 0.62f + 6));
-        PivotOffset = new Vector2(left ? Size.X : 0, _tail.Y);
+        if (!Follow(true, 1, Kit.Title, 560, 160)) return;
+        float left = right ? 0 : picture.X - Size.X;
+        Position = corner + new Vector2(left, -Size.Y - 40);
+        _tail = new Vector2(head - left, Size.Y + 48);
+        PivotOffset = new Vector2(_tail.X, Size.Y);
+    }
+
+    /// <summary>Below a small picture in a list. It has the whole width.</summary>
+    public void Under(float room, float mouth)
+    {
+        if (!Follow(true, 1, Kit.Text, room - 40, room)) return;
+        (Position, _tail) = (new Vector2(0, 12), new Vector2(Language.Rtl ? room - mouth : mouth, -12));
+        PivotOffset = new Vector2(_tail.X, 0);
     }
 
     private bool Follow(bool on, float part, float letters, float room, float least)
@@ -144,12 +158,11 @@ public sealed partial class SpeechBubble : Control
 
     public override void _Draw()
     {
-        float p = _part, w = Size.X, h = Size.Y, c = 11 * p, y = Math.Clamp(_tail.Y - 10, c + 12, h - c - 12);
-        Vector2[] shape = !_beside ? [new(c, 0), new(_tail.X - 13 * p, 0), new(_tail.X + 2 * p, _tail.Y), new(_tail.X + 13 * p, 0), new(w - c, 0), new(w, c), new(w, h - c), new(w - c, h), new(c, h), new(0, h - c), new(0, c)]
-            : _tail.X > 0 ? [new(c, 0), new(w - c, 0), new(w, c), new(w, y - 13), _tail, new(w, y + 13), new(w, h - c), new(w - c, h), new(c, h), new(0, h - c), new(0, c)]
-            : [new(c, 0), new(w - c, 0), new(w, c), new(w, h - c), new(w - c, h), new(c, h), new(0, h - c), new(0, y + 13), _tail, new(0, y - 13), new(0, c)];
+        float p = _part, w = Size.X, h = Size.Y, c = 11 * p, x = Math.Clamp(_tail.X, c + 14 * p, w - c - 14 * p);
+        Vector2[] shape = _tail.Y > 0 ? [new(c, 0), new(w - c, 0), new(w, c), new(w, h - c), new(w - c, h), new(x + 13 * p, h), _tail, new(x - 13 * p, h), new(c, h), new(0, h - c), new(0, c)]
+            : [new(c, 0), new(x - 13 * p, 0), new(_tail.X + 2 * p, _tail.Y), new(x + 13 * p, 0), new(w - c, 0), new(w, c), new(w, h - c), new(w - c, h), new(c, h), new(0, h - c), new(0, c)];
         DrawColoredPolygon([.. shape.Select(s => s + new Vector2(3, 5) * p)], new Color(0, 0, 0, 0.40f));
-        DrawColoredPolygon(shape, new Color("eef6fa"));
-        DrawPolyline([.. shape, shape[0]], new Color("16394b"), 2.5f * p, true);
+        DrawColoredPolygon(shape, Kit.Rest);
+        DrawPolyline([.. shape, shape[0]], Kit.Ground, 2.5f * p, true);
     }
 }

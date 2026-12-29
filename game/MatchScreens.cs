@@ -103,6 +103,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
     /// <summary>A flag in a frame that has the same size for every country.</summary>
     internal sealed partial class FlagFrame(Nation nation) : Control
     {
+        public Nation Nation => nation;
         public override void _Ready() => (MouseFilter, TextureFilter, SizeFlagsVertical) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, SizeFlags.ShrinkCenter);
         public override void _Draw() => SetupScreen.DrawFlag(this, nation.Flag, new Rect2(Vector2.Zero, Size));
     }
@@ -432,13 +433,13 @@ public sealed partial class CreditsScreen : Control
         Menu.Gap(left);
         left.AddChild(new Emblem { CustomMinimumSize = new Vector2(190, 190), SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
         Middle(Menu.Heading(left, T("Tidebreak"), 78));
-        Middle(Menu.Heading(left, T("W A R S"), 38, Menu.Gold));
+        Middle(Menu.Heading(left, T("W A R S"), Kit.Page, Menu.Gold));
         Middle(Menu.Words(left, T($"Version {Main.Version}"), 20, Kit.Quiet));
         Middle(Menu.Words(left, "github.com/DevWael/tidebreak-wars", 20, Kit.Quiet));
         Menu.Gap(left);
         Menu.Line(left);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
-        Middle(Menu.Tag(left, T("Made with"), Menu.Gold, 20));
+        Middle(Menu.Tag(left, T("Made with"), Kit.Quiet));
         Middle(Menu.Heading(left, "Godot Engine", 30)); // no text
         Middle(Menu.Words(left, "godotengine.org", 18, Kit.Quiet));
 
@@ -452,7 +453,7 @@ public sealed partial class CreditsScreen : Control
             tracks.AddThemeConstantOverride("h_separation", 20);
             tracks.AddThemeConstantOverride("v_separation", Menu.Tight ? 2 : 8);
             Inset(Menu.Tight ? 6 : 12).AddChild(tracks);
-            foreach (string track in line.Split("\", \"").Select(t => t.Trim('"'))) Menu.Words(tracks, track, 22, Menu.Ink, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            foreach (string track in line.Split("\", \"").Select(t => t.Trim('"'))) Menu.Words(tracks, track, 22, Kit.Rest, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         }
         (string Icon, string Part, string Name)[] parts = [("attack", T("Sound effects"), "OpenAI, Sonniss"), ("person", T("Voices"), "OpenAI, Kokoro-82M")]; // no text
         for (int n = 1; n < texts.Length; n++)
@@ -468,7 +469,7 @@ public sealed partial class CreditsScreen : Control
         Part("flag", T("Flags"), "Wikimedia Commons"); // no text
         Text(T("Drawings in the public domain."));
         HBoxContainer foot = Menu.Row(body);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
 
         static void Middle(Label label) => label.HorizontalAlignment = HorizontalAlignment.Center;
 
@@ -478,8 +479,8 @@ public sealed partial class CreditsScreen : Control
         void Part(string icon, string part, string name)
         {
             HBoxContainer row = Menu.Row(right, 16);
-            Menu.Sign(row, icon, 30, Menu.Sea);
-            Label tag = Menu.Tag(row, part, Menu.Gold, 21);
+            Menu.Sign(row, icon, 30, Kit.Quiet);
+            Label tag = Menu.Tag(row, part, Kit.Quiet);
             tag.CustomMinimumSize = new Vector2(150, 0);
             Menu.Heading(row, name, Menu.Tight && !Language.IsEnglish ? 23 : 30);
         }

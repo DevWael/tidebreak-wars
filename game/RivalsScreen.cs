@@ -43,9 +43,7 @@ public sealed partial class RivalsScreen : Control
         IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
 
         // The small choices stand at the edge: how good they are, and who the player is.
-        HBoxContainer head = Menu.Head(body);
-        Button[] levels = Menu.Choice(head, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => MatchChoice.SetRivalLevel((BotLevel)n), _tight ? 118 : 132, 48, 21);
-        levels[0].GetParent().SetMeta(PadMenus.Tabs, true);
+        Menu.Tabs(body, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => MatchChoice.SetRivalLevel((BotLevel)n), 132);
 
         // Whoever lost last speaks first, before anybody is asked.
         Rivalry? angry = MostAngry(all);
@@ -71,15 +69,15 @@ public sealed partial class RivalsScreen : Control
         Speak(_first);
 
         HBoxContainer foot = Menu.Row(body, _tight ? 12 : 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
         Menu.Gap(foot);
         HBoxContainer flags = Menu.Row(foot, 5);
         flags.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Tag(flags, T("You"), size: 20);
+        Menu.Tag(flags, T("You"), Kit.Rest, Kit.Text);
         var group = new ButtonGroup();
         foreach (Nation nation in Nation.All)
         {
-            Button key = Menu.Key(flags, "", () => MatchChoice.SetCountry(nation.Id), 66, 46, option: true);
+            Button key = Menu.Key(flags, "", () => MatchChoice.SetCountry(nation.Id), 66, Kit.Low, option: true);
             (key.ButtonGroup, key.TooltipText, key.Name) = (group, Shown(nation.Name), "Own-" + nation.Id); // no text
             key.SetPressedNoSignal(nation.Id == MatchChoice.Country);
             key.AddChild(new Flag(key, nation));
@@ -106,8 +104,9 @@ public sealed partial class RivalsScreen : Control
         public override void _Draw()
         {
             Vector2 size = nation.Flag.GetSize();
-            size *= Math.Min(48 / size.X, 30 / size.Y);
-            DrawTextureRect(nation.Flag, new Rect2((Size - size) / 2, size), false, key.ButtonPressed ? Colors.White : new Color(1, 1, 1, 0.62f));
+            size *= Math.Min(52 / size.X, 32 / size.Y);
+            DrawTextureRect(nation.Flag, new Rect2((Size - size) / 2, size), false);
+            if (key.ButtonPressed) DrawRect(new Rect2(Vector2.Zero, Size).Grow(-1.5f), Kit.Chosen, false, 3);
         }
     }
 }
