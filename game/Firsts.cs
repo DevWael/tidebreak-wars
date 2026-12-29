@@ -92,10 +92,10 @@ public partial class Firsts(Main main, string parts) : Node
         _slow.Clear();
         _all.Clear();
         string map = Main.WantedMap ?? MatchChoice.FirstMap;
-        MatchSetup setup = (Main.WantedTeams(3, false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
+        MatchSetup setup = (Main.WantedTeams(ulong.Parse(Option("seed", "3")), false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
-        if (part == "owner") setup = Owned(setup); // no text
+        if (part is "owner" or "memory") setup = Owned(setup); // no text
         int ends = 0;
         if (part == "end") // no text
         {
@@ -125,6 +125,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "settings": await Settings(); break;
             case "steps": await Steps(); break;
             case "owner": await Owner(); break;
+            case "memory": await Memory(); break; // no text
             case "end":
                 _counts = false;
                 _battle.SkipTo(ends - 60);
@@ -308,6 +309,48 @@ public partial class Firsts(Main main, string parts) : Node
                 GD.Print($"OWNER minute {_battle.Now.Tick / 1200}, height {zoom:F0}, {speed:F0}x, {units} units: {pictures} pictures, {(_battle.Now.Tick - ticks) / seconds / Tide.TicksPerSecond:F2}x reached, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}; longest tick {Spent.TakeLongest():F0} ms");
                 GD.Print($"      {string.Join(", ", Enumerable.Range(0, sums.Length).OrderByDescending(n => sums[n]).Select(n => $"{Spent.Names[n]} {sums[n] / pictures:F2} ({most[n]:F0}) {Spent.Asked[n] / 1024 / pictures} KB"))}; {(GC.GetAllocatedBytesForCurrentThread() - asked) / 1024 / pictures} KB a picture, clean-ups {GC.CollectionCount(0) - small}/{GC.CollectionCount(1) - middle}/{GC.CollectionCount(2) - large} in {GC.GetTotalPauseDuration().TotalMilliseconds - paused:F0} ms, C# {GC.GetTotalMemory(false) >> 20} MB");
             }
+        }
+    }
+
+    // The match of the owner late, with 60 pictures a second: every time that C# cleans up its memory, and what it does to the pictures. Without a renderer a picture is what the scripts do.
+    private async Task Memory()
+    {
+        _counts = false;
+        _battle.SkipTo((int)(Option("from", "10").ToFloat() * 60 * Tide.TicksPerSecond)); // no text
+        if (Option("latency", "") is not "" and var latency) System.Runtime.GCSettings.LatencyMode = Enum.Parse<System.Runtime.GCLatencyMode>(latency); // no text
+        Engine.MaxFps = 60;
+        _battle.LookFrom(Thickest(), 330, 0);
+        await Wait(4);
+        var clean = new CleanUps();
+        int pictures = 0, over16 = 0, over33 = 0, by16 = 0, by33 = 0;
+        long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
+        double minutes = Option("minutes", "20").ToFloat(), told = 1; // no text
+        _counts = true;
+        while (Stopwatch.GetElapsedTime(began).TotalMinutes < minutes && _battle.Match.Winner < 0)
+        {
+            int before = _all.Count;
+            double paused = GC.GetTotalPauseDuration().TotalMilliseconds;
+            await Frames(1);
+            clean.Look();
+            paused = GC.GetTotalPauseDuration().TotalMilliseconds - paused;
+            if (_all.Count == before) continue;
+            double took = _all[^1];
+            pictures++;
+            if (took > 16.7) { over16++; if (took - paused <= 16.7) by16++; }
+            if (took > 33.4) { over33++; if (took - paused <= 33.4) by33++; }
+            if (pictures % 600 == 0) _battle.LookFrom(Thickest(), 330, 0);
+            if (Stopwatch.GetElapsedTime(began).TotalMinutes >= told) { Tell($"after {told} min"); told += told < 4 ? 1 : 4; } // no text
+        }
+        _counts = false;
+        Tell("END"); // no text
+
+        void Tell(string when)
+        {
+            double seconds = Stopwatch.GetElapsedTime(began).TotalSeconds;
+            GCMemoryInfo info = GC.GetGCMemoryInfo();
+            GD.Print($"MEMORY {when}, minute {_battle.Now.Tick / 1200}, {Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed)} units, {(GC.GetTotalAllocatedBytes() - asked) / 1048576 / seconds:F1} MB a second, C# {GC.GetTotalMemory(false) >> 20} MB of {info.TotalCommittedBytes >> 20}, program {System.Environment.WorkingSet >> 20} MB: {pictures} pictures, over 16 ms {over16} ({by16} by cleaning up), over 33 ms {over33} ({by33})");
+            GD.Print($"   {clean.Told}");
+            GD.Print($"   {clean.Kept}");
         }
     }
 
