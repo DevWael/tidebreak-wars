@@ -8,13 +8,16 @@ MB as they are packed in the .zip:
 
 | What | Before | Now | How |
 | --- | ---: | ---: | --- |
-| Maps for the eye, `game/maps` | 63.9 | 40.3 | [A better guess](#maps) |
-| Maps for the rules, in `TidebreakWars.Rules.dll` | 9.6 | 5.8 | The same |
+| Maps for the eye, `game/maps` | 63.9 | 40.5 | [A better guess](#maps) |
+| Code of the game, for each processor. The maps for the rules are in it: 9.6 before, 5.9 now | 17.6 | 13.7 | The same |
 | .NET, for each processor | 35.8 | 19.2 | [Files that nobody asks for stay out](#net) |
 | Models, with plants and the small ones of the armoury | 51.5 | 32.6 | [Nothing twice, and one block instead of thousands](#models) |
 | Fonts | 3.3 | 2.6 | One block |
+| **The whole .zip:** Mac | 1,051.5 | 968.6 | |
+| Windows | 978.9 | 914.4 | |
+| Linux | 971.7 | 908.5 | |
 
-The Mac has .NET and the code twice, once for each processor.
+The numbers for .NET are those of Linux. The Mac has .NET and the code twice, once for each processor.
 
 ## Maps
 
@@ -78,7 +81,7 @@ Found on the way: in every export so far, the rules, the saves, the films, the w
 
 ## Limits, and what is left
 
-- **The maps for the rules are there twice on the Mac** (5.8 MB), like all of our own libraries (9.5 MB together with GodotSharp). Links inside the app could save that. But the app is sealed when it is exported, so it would have to be sealed again after that, and only a Mac can try whether it still starts. A better way for the maps: as files in the package of the game instead of in the library.
-- **The finest level of the scenery is hardly ever drawn**: `Scenery` shows the levels 1 to 3 and asks the finest only for its size. 4.3 MB before packing, about 1.4 after. It was left, because pieces that break may be cut from it.
+- **The maps for the rules are there twice on the Mac** (5.9 MB), like all of our own libraries (9.5 MB together with GodotSharp). Links inside the app could save that. But the app is sealed when it is exported, so it would have to be sealed again after that, and only a Mac can try whether it still starts. A better way for the maps: as files in the package of the game instead of in the library.
+- **The finest level of the scenery is hardly ever drawn**: `Scenery` shows the levels 1 to 3 and asks the finest only for its size. 4.3 MB before packing, perhaps 1.5 after. It was left, because pieces that break may be cut from it.
 - **The conquest** has its heights in the new form too. Its colours are WebP.
 - Mac and Windows were exported and looked through with the check, but not started: there was only Linux here.
