@@ -43,7 +43,7 @@
 
     {"id": "comes", "when": [{"after": "start", "seconds": [430, 410, 395, 390]}], "do": [
       {"done": "army"}, {"send": {"type": "domna", "player": 2, "at": "stove-camp", "tag": "stove", "name": "The Stove", "least": 60, "order": "Move", "to": "light"}},
-      {"send": {"type": "sun-chariot", "player": 0, "count": [7, 4, 0, 0], "at": "home"}},
+      {"send": {"type": "sun-chariot", "player": 0, "count": [7, 4, 0, 4], "at": "home"}},
       {"send": {"type": "bulwark", "player": 2, "count": [2, 3, 3, 4], "at": "stove-camp", "order": "Attack", "to": "crater"}},
       {"look": "stove-camp", "seconds": 14}, {"say": "north-korea", "text": "The stove is warm. Please do not stand in front of it.", "mood": "a sincere safety notice"}]},
     {"id": "stop", "when": [{"after": "comes", "seconds": 10}], "do": [{"done": "climb"}, {"goal": "slow", "for": 0}, {"goal": "switch-goal", "for": 1}, {"say": "egypt", "text": "It stops when I stand in its way. You keep them from the switch!", "mood": "quick, with a plan"}]},
