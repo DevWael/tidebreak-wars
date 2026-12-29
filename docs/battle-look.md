@@ -144,7 +144,19 @@ Both judges of the crowds still named the smoke in the middle of the fight and t
 
 ![Before on the left, now on the right](../design/shots/look-smoke-night.jpg)
 
-(The judges of this part are still looking.)
+**Four fresh judges**, two in each of two rounds, saw eleven moments of the same matches before and after, without knowing which is which. All four chose the new ones. In the second round, after the embers and the lamps on top:
+
+| | Judge 1, before → now | Judge 2, before → now |
+| --- | --- | --- |
+| Does one see through the smoke who fights? | 5 → 6.5 | 5 → 6.5 |
+| Can one count at night, and tell whose each is? | 6 → 7.5 | 5.5 → 7 |
+| All nine measures | 6.3 → 6.7 | 6.0 → 6.5 |
+
+A part of the gain at night is the white blob that is gone: one judge gives half a point to a point for it. Two things that they named were changed after the last round, so no judge has seen them: mint shone a little too much and shines less now, and the road of ice that a vehicle lays over water looked like tiles and lies in floes now.
+
+**What it costs.** Where the living stand: 0.12 ms after each tick in a slow Debug build. No new look into a picture for a point of the screen, no new layer. One picture in the software renderer, 1600 x 900, the middle of 21 in turns: a base that falls 4.96 → 4.59 s, the fight at night 4.09 → 3.90 s. That is within what one run differs from the next.
+
+**Still named.** A dozen aircraft in one place over wrecks are a knot also without smoke: their number cannot be read, and who shoots at whom only by the few bright shots.
 
 ## What it costs
 
