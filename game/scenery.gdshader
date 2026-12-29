@@ -13,6 +13,8 @@ global uniform float snow_cover;
 uniform float glow = 2.2;
 uniform float windows;     // 1: people live here, and at night there is light behind the glass
 global uniform vec2 sea_line; // the height of the sea, and up to where things are still wet from it
+global uniform float close_look; // 1 in a film that is looked at in full size
+uniform float plain;       // 1: a small stone without a picture of its own
 uniform float coast;       // 1: rock, which has the colour of the land around it and a belt of weed where the tide reaches
 uniform sampler2D land_colour : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 world;
@@ -51,6 +53,13 @@ void vertex() {
 void fragment() {
 	vec4 colour = texture(colour_map, UV), detail = texture(detail_map, UV);
 	vec3 skin = colour.rgb * tint * shade;
+	if (plain * close_look > 0.0) {
+		vec3 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec2 flat_on = on.xz + on.y * vec2(0.7, -0.6);
+		vec2 grit = texture(paper_map, flat_on / 5.0).rg, next = texture(paper_map, flat_on / 5.0 + vec2(0.004, 0.0)).rg, below = texture(paper_map, flat_on / 5.0 + vec2(0.0, 0.004)).rg;
+		skin *= 0.45 + 0.75 * grit.g + 0.45 * grit.r;
+		detail.rg = clamp(0.5 + 0.9 * vec2(grit.g - next.g, grit.g - below.g), 0.1, 0.9);
+	}
 	if (coast > 0.0) {
 		vec3 on = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float light = dot(skin, vec3(0.3, 0.55, 0.15));
