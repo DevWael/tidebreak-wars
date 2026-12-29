@@ -4,7 +4,7 @@ What one looks at for an hour: the ground, the sea, the units and the smoke, fro
 
 ![Before on the left, now on the right](../design/shots/look-before-now.jpg)
 
-![The twelve moments now](../design/shots/look-now.jpg)
+![The twelve moments at the end of the climb](../design/shots/look-now.jpg)
 
 ## The twelve moments
 
@@ -155,6 +155,8 @@ Both judges of the crowds still named the smoke in the middle of the fight and t
 A part of the gain at night is the white blob that is gone: one judge gives half a point to a point for it. Two things that they named were changed after the last round, so no judge has seen them: mint shone a little too much and shines less now, and the road of ice that a vehicle lays over water looked like tiles and lies in floes now.
 
 **What it costs.** Where the living stand: 0.12 ms after each tick in a slow Debug build. No new look into a picture for a point of the screen, no new layer. One picture in the software renderer, 1600 x 900, the middle of 21 in turns: a base that falls 4.96 → 4.59 s, the fight at night 4.09 → 3.90 s. That is within what one run differs from the next.
+
+**With HDR**, on the copy of the engine that believes in a screen with four times white: 0.10 % of the falling base, 0.12 % and 0.32 % of two fights at night are above white. The lamps on the hulls look the same as without it; middle tones are 2 to 3 of 255 away.
 
 **Still named.** A dozen aircraft in one place over wrecks are a knot also without smoke: their number cannot be read, and who shoots at whom only by the few bright shots.
 
