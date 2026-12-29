@@ -192,7 +192,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         public override void _Draw()
         {
             Look.Turn(this);
-            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven"); // no text
+            if (run > 0) CommanderFace.Draw(this, Nation.Find(line.Who), Above ? new Rect2(0, 0, 59, 62) : new Rect2(0, 0, WideOf(run, between), HighOf(run, between)), young: line.Who == "ten", look: new(_mood, _much, Speaking), light: line.Who == "eleven", who: line.Who); // no text
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             if (Above)
             {

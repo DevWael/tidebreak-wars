@@ -35,7 +35,7 @@ public partial class Battle
     private void DrawUnder(float level, float tick, float delta)
     {
         _wet = tick / Tide.TicksPerSecond;
-        bool allowed = CanDive && (Photo != null || Filmed || InScene);
+        bool allowed = CanDive && (Photo != null || Filmed || InScene || InDive);
         if (allowed && _dive == null && Camera.GlobalPosition.Y < level + 0.9f) AddChild(_dive = new DiveView(_terrain, Camera.Far));
         bool was = _dive is { Near: true };
         _dive?.Show(Camera, level, allowed, _wet);

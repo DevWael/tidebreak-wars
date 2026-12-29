@@ -80,6 +80,7 @@ public sealed partial class Match
         if (setup.Survival) StartSurvival();
         if (setup.Isle) StartIsle();
         if (setup.Mission != null) BeginMission();
+        if (MissionPlan?.Isle != null) StartIsle();
         StartBoons();
         if (HasBases) { StartBases(); StartAids(); }
         else for (int kind = 0; kind < Start.Length; kind++)
@@ -138,7 +139,7 @@ public sealed partial class Match
         RunPlans();
         RunBoons();
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
-        else if (Isle != null) { LeaveWrecks(); ForgetTrucks(); EndOfIsle(); }
+        else if (Isle != null && Mission == null) { LeaveWrecks(); ForgetTrucks(); EndOfIsle(); }
         else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
         else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) FindWinner(); RunHarbour(); ShowLastBuildings(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }

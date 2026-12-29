@@ -32,7 +32,7 @@ public sealed class SeaFloor
 
     public static SeaClimate ClimateOf(string map) => Rules.MapFile.Alike(map) switch
     {
-        "coral" or "malacca" => SeaClimate.Reef, "salt-coast" => SeaClimate.Desert, "fjords" or "white-sea" => SeaClimate.Cold, "great-delta" or "nile-delta" => SeaClimate.Delta, "ember" => SeaClimate.Fire, _ => SeaClimate.Temperate,
+        "coral" or "malacca" => SeaClimate.Reef, "salt-coast" => SeaClimate.Desert, "fjords" or "white-sea" => SeaClimate.Cold, "great-delta" or "nile-delta" or "sunken" => SeaClimate.Delta, "ember" => SeaClimate.Fire, _ => SeaClimate.Temperate,
     };
 
     private enum Bed : byte { None, Reef, Flat, Kelp, Wrack, Meadow, Mussels, Columns, Springs, Stones, Lost, Drift, Few }
