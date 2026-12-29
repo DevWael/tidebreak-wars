@@ -24,6 +24,7 @@ def block(name):
 def rows():
     out = []; person = None
     for r in block("lines"):
+        if r[0].startswith("#"): continue
         if r[0].startswith("@"): person = r[0][1:]; continue
         if len(r) != 11: sys.exit(f"The file is damaged at {r[0]}: {len(r)} parts instead of 11")
         out.append(dict(zip(HEAD, [r[0] + ".ogg", person, *r[1:]])))

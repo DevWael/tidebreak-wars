@@ -1,0 +1,44 @@
+announcer-usa | Energy: middle, deep and easy; alarm goes down in pitch and up in weight.
+announcer-france | Energy: light and dancing; alarm is sudden and sharp.
+announcer-germany | Energy: small and exact; one word in each line gets a tap.
+announcer-pakistan | Energy: soft waves; alarm is fast and still polite.
+announcer-ukraine | Energy: high, always; quiet only when somebody is lost.
+announcer-russia | Energy: low and heavy; feeling is in length and breath, never in volume.
+announcer-china | Energy: calm with sudden claps; stops before the word that counts.
+announcer-egypt | Energy: high and wide, the melody swings most of all; from scolding to hugging in one line. The most Egyptian of all, a breath of Alexandria.
+announcer-north-korea | Energy: tight like a string; then it slips for one word.
+announcer-iran | Energy: low and near; small melody inside one breath, and short hard steps in danger.
+unit-tank | Energy: low, grumbling, then a sudden punch in the attack.
+unit-hover | Energy: the highest of all, breathless, laughing.
+unit-ship | Energy: low and elegant; the politeness is the punch line.
+unit-infantry | Energy: high, rough, outdoors, clapping.
+unit-engineer | Energy: middle; sighs down, scolds up.
+unit-pilot | Energy: low and smooth, needle-sharp in the attack.
+unit-drone | Energy: lowest on purpose, but every line has one word that is longer or higher. Dry is not dead.
+unit-sub | Energy: whispered; tension in the held breath, humour in the stretched words.
+unit-redfoot | Energy: high, wide, open arms.
+unit-redtank | Energy: heavy and slow; each word lands.
+unit-redboat | Energy: low, soft, dangerous.
+unit-redpilot | Energy: high, proud, quick.
+unit-usa | Energy: high and lazy at once, loud vowels.
+unit-france | Energy: light, falling ends.
+unit-germany | Energy: tight and quick, one flash of joy.
+unit-pakistan | Energy: high, like a football comment.
+unit-ukraine | Energy: high, running.
+unit-russia | Energy: low, dry, long silences.
+unit-china | Energy: calm, a smile at the end.
+unit-egypt | Energy: high, half singing.
+unit-north-korea | Energy: tight; whisper or drill, nothing between.
+unit-iran | Energy: evening-soft, with one sting.
+commander-usa | Energy: calm on top, amused below. Time before the last word.
+commander-france | Energy: cool, tasting; irony goes up at the end.
+commander-germany | Energy: tight, dry, suffers beautifully.
+commander-pakistan | Energy: warm and slow, a host at the door.
+commander-ukraine | Energy: very high, laughing, stumbling with joy.
+commander-russia | Energy: low, breath and silence; every stop is heavy.
+commander-china | Energy: quiet; the calm is the threat.
+commander-egypt | Energy: very high and warm, fills the room, big swings.
+commander-north-korea | Energy: controlled; the comedy is that nothing moves in the face. The voice still has edges.
+commander-iran | Energy: silky and near, a story at night.
+machine-nine | Energy: friendly and even, with stops that are a moment too long. Polite Egyptian of an old railway station.
+machine-ten | Energy: very high, a proud child.

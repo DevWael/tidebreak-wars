@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes out/Tidebreak-Voices-Arabic.md, the one file for the sound agent, and puts new recordings into the game.
 
-  python3 build.py            writes the file from brief.md, people.txt, next.json, directions/*.txt, check.py and the missions
+  python3 build.py            writes the file from brief.md, people.txt, energy.txt, next.json, directions/*.txt, check.py and the missions
   python3 build.py missing    which lines have no direction yet, or one for other words
   python3 build.py put ZIP    puts the recordings of the agent into game/sounds/ar and, for the same files only, the new words into
                               game/languages/voices/ar.json. What the zip lacks keeps its old words with its old recording.
@@ -45,8 +45,9 @@ def build():
     words, said, wrong, story = gather()
     if wrong: sys.exit("\n".join(wrong[:40]) + f"\n{len(wrong)} problems")
     people = (HERE / "people.txt").read_text(encoding="utf-8").strip(); order = [p.split(" | ")[0] for p in people.splitlines()]; rows = []
+    told = dict(p.split(" | ", 1) for p in people.splitlines()); energy = dict(l.split(" | ", 1) for l in (HERE / "energy.txt").read_text(encoding="utf-8").splitlines() if l.strip())
     for p in order:
-        rows.append("@" + p); rows += [" | ".join([n, words[n], *said[n]]) for n in words if person(n, story) == p]
+        rows += ["@" + p, f"# Born Egyptian, speaks as Cairo speaks today, feels it and does not read. {told[p]} {energy.get(p, '')}".strip()]; rows += [" | ".join([n, words[n], *said[n]]) for n in words if person(n, story) == p]
     text = (HERE / "brief.md").read_text(encoding="utf-8")
     first = ", ".join(f"`{n}`" for n in FIRST if n in words)
     for k, v in {"PEOPLE": people, "LINES": "\n".join(rows), "SCRIPT": (HERE / "check.py").read_text(encoding="utf-8").rstrip(), "COUNT": str(len(words)), "MISSIONS": str(len(story)), "NINETY": str(len(words) * 97 // 100), "FIRST": first}.items(): text = text.replace(f"@@{k}@@", v)

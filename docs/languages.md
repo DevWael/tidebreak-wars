@@ -98,7 +98,13 @@ Keys count by their place, not by the letter that they write, so everything work
 | medals | أوسمة | ميداليات |
 | the four stances | مطاردة، حراسة، ثبات، وقف النار | |
 | graphics | الرسومات | الرسوم, which are fees |
-| vents of a map | "نبع" and one or two words of the place, at most 22 letters | |
+| vents of a map | "نبع" and one or two words of the place, at most 22 letters. In the sea: "نبع الغراب البحري" | نبع بحر الغراب |
+| replay | تسجيل، التسجيلات | إعادة, which is a restart |
+| lighthouse | المنارة, the place to capture. الفنار, the unit Pharos and Station Eleven | |
+| unfold, fold up (a base) | نشر، طيّ | فتح |
+| under your control (a unit) | تحت أمرك | |
+| hold (a button) | ضغط مطوّل: ... | مطوّلًا |
+| within, range (metres) | ضمن {0} م، المدى {0} م | حتى {0} م |
 
 **Style**
 
