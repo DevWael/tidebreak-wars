@@ -64,6 +64,7 @@ internal static class Characters
             MatchSetup setup = MatchSetup.Teams((ulong)seed, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Landmarks = args.Contains("places") };
             int next = 0;
             setup = setup with { Players = [.. setup.Players.Select((p, n) => p with { Country = n == own ? id : others[(turn + next++) % others.Length].Id })] };
+            if (args.Contains("war")) (setup, own) = (Battle(m, id, level), 1);
             if (half == "with") players.Add(setup, new(own, Character.In(table, setup.Players[own]), Character.In(counters, setup.Players[own])));
             var match = new Match(setup);
             World world = match.World;
@@ -84,6 +85,24 @@ internal static class Characters
             if (paths != null) File.WriteAllLines($"{Said("paths")}/{id}-{half}-{m}.txt", paths);
             string won = match.Winner < 0 && !match.IsOut(setup.Players[own].Side) ? "0.5" : match.Winner == setup.Players[own].Side ? "1" : "0";
             return string.Join(',', [map, level.ToString(), args.Contains("rich") ? "1" : "0", id, half, m.ToString(), won, (world.Tick / 60.0 / Second).ToString("F1", CultureInfo.InvariantCulture), .. cells]);
+        }
+    }
+
+    /// <summary>war: a battle of the war for the coast after some rounds, in which this commander is the enemy, against a computer in place of the player.</summary>
+    private static MatchSetup Battle(int m, string id, BotLevel level)
+    {
+        for (ulong seed = (ulong)m * 1000 + 1; ; seed++)
+        {
+            var war = TidebreakWars.Conquest.War.Begin(seed, Country.All.First(c => c.Union != Country.Find(id)!.Union).Id, level);
+            for (int round = 0; round < 4 && !war.Over; round++)
+                foreach (int region in TidebreakWars.Conquest.Coast.Regions.Select(r => r.Number))
+                {
+                    if (!war.Choose(region)) continue;
+                    MatchSetup setup = war.Setup();
+                    if (setup.Players[1].Country == id && setup.Players[1].Computer == level) return setup with { Players = [setup.Players[0] with { Computer = level }, setup.Players[1]] };
+                    war.Finish(round % 3 != 1);
+                    break;
+                }
         }
     }
 

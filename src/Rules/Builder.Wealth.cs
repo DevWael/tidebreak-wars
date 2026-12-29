@@ -101,7 +101,7 @@ public sealed partial class Builder
     }
 
     /// <summary>Sends an army, or the quicker third of a very large one to another place at the same time, so that whoever defends has to be in two places.</summary>
-    private void Send(int[] ready, int target, bool land)
+    private void Send(int[] ready, int target, bool land, bool sea)
     {
         if (land && _character.Fronts > 1) ready = Fan(ready, target);
         else if (_grows && land && _character.Fronts > 0 && Strength(ready) >= 2 * Strong && SecondFront(target) is >= 0 and var second)
@@ -113,7 +113,7 @@ public sealed partial class Builder
                 ready = [.. ready.Except(quick)];
             }
         }
-        if (!land) ready = OverWater(ready);
+        if (sea) ready = OverWater(ready);
         ready = ThroughTunnel(ready, target);
         if (ready.Length > 0) Give(OrderKind.AttackMove, target, ready, cautious: true);
     }
