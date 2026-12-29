@@ -14,6 +14,8 @@ public sealed partial class Builder
     // ---- Armies that live ----
 
     private const long OfFight = 75_000L * 75_000;  // square mm: who is this near takes part
+    private const int ShortWay = 350;               // m: up to here the way home does not count
+    private const int AFew = 4;                     // a strength
     private const int RestsFor = 60 * Second;       // so long whoever has broken off is left alone at most, or until he is home
     private readonly int[] _restsUntil;                 // for each unit
 
@@ -69,7 +71,16 @@ public sealed partial class Builder
             if (!any) continue;
             own.Clear();
             foreach (int i in friends) if (Far(_world.CellOf(i), here) < OfFight) own[_world.Type[i]] += Left(i);
-            if (Force(own, foes) * 100 >= Force(foes, own) * Lost) continue;
+            // The further it is home, the more has to be lost: they are gone for minutes, and nobody comes in their place.
+            int far = Math.Max(ShortWay, Metres(here, Base));
+            if (Force(own, foes) * 100 * far >= Force(foes, own) * Lost * ShortWay) continue;
+            // A few who are apart from the others fall back to them and not to the base.
+            if (group.Sum(i => _world.TypeOf(i).Cost) < AFew * OneStrong && Others(group, here) is >= 0 and var others)
+            {
+                foreach (int i in group) _sentAt[i] = _world.Tick;
+                Give(OrderKind.Move, others, group, cautious: true);
+                continue;
+            }
             int goal = Map.Front(_start);
             // All of them or nobody: who stayed behind because the sea is in his way would fall alone.
             if (group.Any(i => _world.Kind[i] == Mover.Land && !CanCross(_world.CellOf(i), goal, [i]))) continue;
@@ -77,6 +88,20 @@ public sealed partial class Builder
             Give(OrderKind.Move, goal, group, cautious: true);
             Turned++;
             LastTrick = ("turns round", _world.Tick, here, goal, group);
+        }
+
+        // The middle of the nearest own group that is large enough and nearer than the base. Or -1.
+        int Others(int[] few, int here)
+        {
+            int best = -1;
+            long nearest = Far(here, Base);
+            foreach (int i in friends)
+            {
+                if (_world.Player[i] != _player || _role[i] != Post.Attacker || few.Contains(i) || _world.Kind[i] is Mover.Ship or Mover.Air || Far(_world.CellOf(i), here) is var far && (far < OfFight || far >= nearest)) continue;
+                if (friends.Where(o => _world.Player[o] == _player && _world.DistanceBetween(o, i) < OfFight).Sum(o => _world.TypeOf(o).Cost) < 2 * AFew * OneStrong || !CanCross(here, _world.CellOf(i), few)) continue;
+                (nearest, best) = (far, _world.CellOf(i));
+            }
+            return best;
         }
 
         int Left(int i) => _world.Team[i] == _side || View.CanSee(i) ? (int)(_world.TypeOf(i).Cost * (long)_world.Health[i] / (_world.TypeOf(i).Health * 100)) : _world.TypeOf(i).Cost;
