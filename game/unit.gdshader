@@ -235,10 +235,12 @@ void fragment() {
 	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) + mist_colour.rgb * mist;
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
-	EMISSION += (0.10 + 0.55 * team) * edge * edge * 0.62 * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud * (1.0 - 0.6 * night.x);
+	EMISSION += mix(0.10 + 0.55 * team, 0.60 * lamp_of(team), night.x) * edge * edge * 0.62 * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud * (1.0 + 0.7 * night.x);
 	if (night.x > 0.0) {
 		// In the dark a unit keeps a little light of its own, and its marks more, so that nobody has to look for it.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
 		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), trim)) * (1.0 - 0.7 * burnt);
+		// Its marks are lamps: they shine in the colour of the side, and the roofs have a breath of it. So one counts hulls, not a dark knot.
+		EMISSION += lamp_of(team) * night.x * (0.55 * trim + 0.08 * smoothstep(0.2, 0.9, facing.y)) * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25);
 	}
 }

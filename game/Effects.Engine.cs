@@ -74,12 +74,16 @@ public partial class Effects
     private Rect2 _view = new(-10000, -10000, 20000, 20000); // the ground in view, with a rim
     private float _far = 200;            // how far away the camera is
     private float _level;                // of the sea
+    /// <summary>Where the living stand.</summary>
+    internal Clearings Living { get; private set; } = null!;
+    internal Rect2 View => _view;
     /// <summary>How high the sea stands.</summary>
     public float Level { set => _level = value; }
 
     private void SetUpEngine(Landscape land)
     {
         _land = land;
+        Living = new Clearings(land);
         // Drawn after the water, which would otherwise cover what floats above it.
         (_hazePaint, _glowPaint) = (Paint(3), Paint(4));
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 160, 600));
@@ -148,6 +152,8 @@ public partial class Effects
         if (kind is Kind.Star or Kind.Flash) (size, way) = (size * near, way * near);
         else if (kind == Kind.Tracer) (size, more) = (size * (size < 0.45f ? near * near : near), more * near); // a rifle needs it more than a lance
         else if (kind == Kind.Fire && life < 1.3f) (size, grow) = (size * (near + 1) / 2, grow * (near + 1) / 2);
+        // Over the living and in a great battle smoke goes sooner. Where something died it stays.
+        if (kind == Kind.Smoke) life *= (1 - 0.35f * Living.At(place)) * Mathf.Lerp(1, 0.7f, Mathf.SmoothStep(MostHaze * 0.15f, MostHaze * 0.6f, _haze.Alive));
         float seed = kind == Kind.Ribbon ? brake : _random.NextSingle();
         (covers ? _haze : _glow).Put(new Transform3D(way, new Vector3(size, grow, life), new Vector3((float)(_clock + wait), (int)kind, fly), place), colour, new Color(seed, low, brake, more), _clock, wait + life);
         if (_dark && _shining.Count < 700 && (kind is Kind.Fire or Kind.Beam or Kind.Bolt or Kind.Star || kind == Kind.Light && size >= 1.4f && way == Vector3.Zero)) _shining.Add(new Shining(kind, place, way, size, colour, _clock + wait, life));
