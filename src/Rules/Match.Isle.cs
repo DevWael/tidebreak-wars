@@ -14,7 +14,7 @@ public sealed partial class Match
     private const int SalvoReach = 15_000, LineReach = 9_000, LineLong = 130_000, LineFrom = 100_000;
     private const int LineEvery = 34 * Tide.TicksPerSecond;
     private const int KeepsAway = 310_000;          // mm: it never kneels where its guns would reach the heart of a base
-    private const int FootLift = 50, FootPause = 84; // ticks that three legs are in the air, and from one group to the next
+    private const int FootPause = 84; // ticks from one group of legs to the next
     private const int FootCrushes = 13_000;         // mm
     private const int IsleRest = 30 * Tide.TicksPerSecond; // whoever of its crews gets nowhere for so long goes for another building, and after twice as long he is gone
     private const int MostOfIsle = 150;             // so many of its crews are there at once
@@ -125,7 +125,8 @@ public sealed partial class Match
                 break;
             case IsleState.Sits:
                 bool sea = Phase == TidePhase.Rising && Map.Clock.TicksToNextPhase(tick) < (Tide.FloodAt - Tide.RisingAt - RisesAfter) * Map.Clock.Slower || Phase == TidePhase.Flood;
-                if (sea || isle.Act == 3) Enter(isle, IsleState.Shakes);
+                // Who has just opened its heart stands on it: he has a moment for it, and then to get off.
+                if (sea || isle.Act == 3 && tick - Math.Max(isle.Turned, isle.Since) >= HeartBeats) Enter(isle, IsleState.Shakes);
                 break;
             case IsleState.Shakes:
                 if (tick - isle.Since >= IslePlan.ShakesFor) Enter(isle, IsleState.Rises);
@@ -134,7 +135,7 @@ public sealed partial class Match
                 Trample(isle);
                 break;
         }
-        if (isle.State == IsleState.Kneels || isle.State == IsleState.Stands && Map.Clock.TicksUntil(TidePhase.Ebb, tick) < 16 * Tide.TicksPerSecond) KeepClear(isle);
+        if (isle.State is IsleState.Kneels or IsleState.Shakes || isle.State == IsleState.Stands && Map.Clock.TicksUntil(TidePhase.Ebb, tick) < 16 * Tide.TicksPerSecond) KeepClear(isle);
         SetFeet(isle);
         CarryParts(isle);
         Shoot(isle);
@@ -179,7 +180,7 @@ public sealed partial class Match
             if (n != IslePlan.Heart) continue;
             isle.FellAt = World.Tick;
             isle.Marks.Clear();
-            Tell(EventKind.IsleFalls, isle.FelledBy, 0, isle.X, isle.Y);
+            Tell(EventKind.IsleFalls, -1, 0, isle.X, isle.Y);
             // What is left of it shoots no more, and who came from it has nobody any more who leads him.
             foreach (int part in isle.Parts) if (World.SlotOf(part) is >= 0 and var i) World.TakeAway(i);
             foreach (IsleRaider crew in IsleCrews) if (World.SlotOf(crew.Id) is >= 0 and var i) { World.Give(new Command(isle.Player, OrderKind.SetStance, (int)Stance.HoldFire, -1, [crew.Id])); World.Give(new Command(isle.Player, OrderKind.Move, World.CellOf(i), -1, [crew.Id])); }
@@ -205,6 +206,7 @@ public sealed partial class Match
     private int SpeedOf(Isle isle)
     {
         int speed = isle.Level.Speed * (100 - 10 * isle.LegsGone) / 100;
+        if (World.Tick >= 3 * Tide.Cycle + Tide.RisingAt) speed = speed * 3 / 2; // from the fourth high water on: a long match comes to its end
         return isle.Act == 3 ? speed * 160 / 100 : isle.Act == 2 ? speed * 112 / 100 : speed;
     }
 
@@ -298,7 +300,7 @@ public sealed partial class Match
 
     private void SetFeet(Isle isle)
     {
-        int tick = World.Tick, pause = isle.Act == 3 ? FootPause * 2 / 3 : FootPause, lift = isle.Act == 3 ? FootLift * 2 / 3 : FootLift;
+        int tick = World.Tick, pause = isle.Act == 3 ? FootPause * 2 / 3 : FootPause, lift = IslePlan.LiftFor(isle.Act);
         for (int n = 0; n < 6; n++)
             if (isle.Lifted[n] > 0 && tick - isle.Lifted[n] >= lift)
             {
@@ -343,6 +345,7 @@ public sealed partial class Match
 
     // ---- It kneels, and stands up again ----
 
+    private const int HeartBeats = 12 * Tide.TicksPerSecond;
     private const int UnderIt = 1100;               // of its oval, in 1/1000
 
     private static bool IsUnder(Isle isle, int x, int y)
@@ -358,7 +361,7 @@ public sealed partial class Match
         foreach (int i in World.Below(Setup.Players[isle.Player].Side, (x, y) => IsUnder(isle, x, y)))
         {
             if (TypeAt(i).IsBuilding || IsHauling(i)) continue;
-            int Danger(int x, int y) { (int side, int ahead) = isle.Local(x, y); return (IslePlan.Oval(side, ahead) - UnderIt) * 80; }
+            int Danger(int x, int y) { (int side, int ahead) = isle.Local(x, y); return IslePlan.OnRamp(side, ahead, out _) >= 0 ? -1 : (IslePlan.Oval(side, ahead) - UnderIt) * 80; }
             if (Setup.Players[World.Player[i]].Computer == null) { if (World.MayStepOut(i) && WayOut(i, Danger, 3000) is >= 0 and var way) World.StepOut(i, way, World.Tick + 20 * Tide.TicksPerSecond); }
             else if (!World.IsMoving(i) && WayOut(i, Danger, 3000) is >= 0 and var away) World.Give(new Command(World.Player[i], OrderKind.Move, away, -1, [World.IdOf(i)]));
         }
@@ -499,7 +502,7 @@ public sealed partial class Match
     /// <summary>What it sends at once is worth more with every tide, and with every defender.</summary>
     private void StartWave(Isle isle, IsleState state)
     {
-        if (state == IsleState.Walks && isle.Act < 3 && _isleWave > 0 && World.Tick - _isleNext < 30 * Tide.TicksPerSecond) return;
+        if (state == IsleState.Walks && _isleWave > 0 && World.Tick - _isleNext < 30 * Tide.TicksPerSecond) return;
         long worth = isle.Level.Money * (4L + 6 * _isleWave) / 10 * IslePlan.MoneyFor(isle.Defenders) / 100;
         if (Setup.UnlimitedMoney) worth *= 2;
         _isleWave++;
@@ -617,6 +620,6 @@ public sealed partial class Match
     {
         if (World.Isle == null) return;
         foreach (int number in (ReadOnlySpan<int>)[_isleWave, _isleNext, _isleSend, _isleAir, IsleCrews.Count]) hash.Add(number);
-        foreach (IsleRaider crew in IsleCrews) { hash.Add((long)crew.Id << 32 | (uint)crew.Goal); hash.Add(crew.Since); }
+        foreach (IsleRaider crew in IsleCrews) { hash.Add((long)crew.Id << 32 | (uint)crew.Goal); hash.Add(crew.Since); hash.Add((long)crew.AtX << 32 | (uint)crew.AtY); }
     }
 }

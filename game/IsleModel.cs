@@ -96,7 +96,7 @@ public sealed partial class IsleModel : Node3D
         for (int n = 0; n < 6; n++)
         {
             (Vector3 to, Vector3 from, int lifted) = isle.Feet[n];
-            float part = lifted > 0 ? Mathf.Clamp((tick - lifted) / 50f, 0, 1) : 1;
+            float part = lifted > 0 ? Mathf.Clamp((tick - lifted) / IslePlan.LiftFor(isle.Act), 0, 1) : 1;
             Vector3 foot = from.Lerp(to, Mathf.SmoothStep(0.10f, 0.94f, part));
             foot.Y = Mathf.Lerp(from.Y, to.Y, part) + (part < 1 ? StepHigh * Mathf.Sin(Mathf.Pi * Mathf.Pow(part, 0.75f)) : 0) + Ankle;
             _feet[n] = foot;

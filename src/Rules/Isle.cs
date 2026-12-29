@@ -33,7 +33,7 @@ public readonly record struct IsleLevel(int Speed, int Tough, int Money, int Gun
 }
 
 /// <summary>
-/// How the walking island is built. All places are in mm from its middle: to its left side, and ahead. The model in tools/blender/models/isle.py and
+/// How the walking island is built. All places are in mm from its middle: to its left side, and ahead. The model in tools/blender/isle.py and
 /// game/IsleModel.cs have the same numbers.
 /// </summary>
 public static class IslePlan
@@ -63,6 +63,9 @@ public static class IslePlan
     public static readonly (int Side, int Ahead)[] Hips = [(80_000, 46_000), (-80_000, 46_000), (102_000, 0), (-102_000, 0), (80_000, -46_000), (-80_000, -46_000)];
     /// <summary>Three legs stand while the other three are lifted.</summary>
     public static readonly int[][] Groups = [[0, 3, 4], [1, 2, 5]];
+
+    /// <summary>Ticks that three legs are in the air. When it runs they are quicker.</summary>
+    public static int LiftFor(int act) => act == 3 ? 33 : 50;
 
     /// <summary>What its parts take and what it has to spend against so many players, in percent of what it has against one. The second player brings the most: two can do two things at once.</summary>
     public static int ToughFor(int players) => players switch { 1 => 100, 2 => 200, 3 => 220, _ => 250 };
@@ -133,9 +136,8 @@ public sealed class Isle
     /// <summary>1: it comes. 2: its rock has broken off. 3: its heart lies open and it runs. Turned: the tick in which that began.</summary>
     public int Act { get; internal set; } = 1;
     public int Turned { get; internal set; }
-    /// <summary>The tick in which its heart went out, or 0, and the player who did it, or -1.</summary>
+    /// <summary>The tick in which its heart went out, or 0.</summary>
     public int FellAt { get; internal set; }
-    public int FelledBy { get; internal set; } = -1;
 
     /// <summary>The tick in which it took its first step, or 0: until then it looked like an island.</summary>
     public int WalkedAt { get; internal set; }

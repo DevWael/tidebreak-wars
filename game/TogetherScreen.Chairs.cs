@@ -84,7 +84,7 @@ public sealed partial class TogetherScreen
             if (_shown.Waves != null || story) {
                 // There are more places again. The new table comes only with the next letter, so they are counted here.
                 TakeMap(() => MatchChoice.SetBases(true));
-                int room = MapFile.PlacesOf(_shown.Frame.Map) is var starts && starts == 2 ? 4 : starts;
+                int room = MapFile.PlacesOf(MatchChoice.Map) is var starts && starts == 2 ? 4 : starts;
                 if (against > 0 || computers) against = team(1) == 0 ? Math.Min(people.Length, room - people.Length) : 0;
                 chairs = [.. chairs, .. Enumerable.Range(chairs.Length, Math.Max(0, room - chairs.Length)).Select(n => new Chair(ChairKind.Closed, n))];
             }

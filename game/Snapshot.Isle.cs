@@ -6,10 +6,11 @@ namespace TidebreakWars.Game;
 /// <summary>The walking island as everybody sees it: nothing so large can hide. A copy, because the rules work beside the drawing. docs/walking-island.md.</summary>
 /// <param name="Health">What is left of each part, from 0 to 1. 0: it is gone.</param>
 /// <param name="Lost">The tick in which each part was lost, or 0, and LostAt where that was.</param>
+/// <param name="Homeless">Which of the players have no base any more.</param>
 /// <param name="Next">Ticks until it kneels or stands up again, or -1.</param>
 /// <param name="Broke">The tick in which its rock broke off, or 0, and where it was then.</param>
 public sealed record IsleView(int Player, int Team, IsleState State, int Since, int Act, int Turned, int FellAt, Vector2 Place, Vector2 Face, float[] Health, int[] Lost, Vector3[] LostAt,
-    (Vector3 To, Vector3 From, int Lifted)[] Feet, int Broke, Vector2 BrokeAt, Vector2 BrokeFace, float BrokeLift, IsleMark[] Marks, float Shield, Vector2 Goal, bool Ashore, bool Down, int[] Slots, int Walked, int Next)
+    (Vector3 To, Vector3 From, int Lifted)[] Feet, int Broke, Vector2 BrokeAt, Vector2 BrokeFace, float BrokeLift, IsleMark[] Marks, float Shield, Vector2 Goal, bool Ashore, bool Down, int[] Slots, int Walked, int Next, bool[] Homeless)
 {
     /// <summary>The peak and the deck are never lower than this under the highest sea, or it would drown while it sleeps.</summary>
     public const float Deepest = -8.5f;
@@ -38,11 +39,13 @@ public sealed record IsleView(int Player, int Team, IsleState State, int Since, 
             slots[n] = world.SlotOf(isle.Parts[n]);
             health[n] = slots[n] is >= 0 and var i ? Math.Max(0.001f, world.Health[i] / (world.TypeOf(i).Health * 100f)) : 0;
         }
+        bool[] homeless = [.. Enumerable.Repeat(true, isle.Player)];
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] < isle.Player && world.TypeOf(i).KeepsAlive) homeless[world.Player[i]] = false;
         var feet = new (Vector3, Vector3, int)[6];
         for (int n = 0; n < 6; n++) feet[n] = (Under(isle.FootX[n], isle.FootY[n]), Under(isle.FromX[n], isle.FromY[n]), isle.Lifted[n]);
         return new IsleView(isle.Player, world.SideOf(isle.Player), isle.State, isle.Since, isle.Act, isle.Turned, isle.FellAt, new Vector2(isle.X, isle.Y) / 1000f, new Vector2(isle.FaceX, isle.FaceY) / 1000f, health, [.. isle.Lost],
             [.. Enumerable.Range(0, count).Select(n => Under(isle.LostX[n], isle.LostY[n]))], feet, isle.BrokeAt, new Vector2(isle.BrokeX, isle.BrokeY) / 1000f, new Vector2(isle.BrokeFaceX, isle.BrokeFaceY) / 1000f, isle.BrokeLift / 1000f,
-            [.. isle.Marks], world.ShieldOfIsle / 1000f, new Vector2(isle.GoalX, isle.GoalY) / 1000f, isle.Ashore, isle.IsDown, slots, isle.WalkedAt, match.IsleNext());
+            [.. isle.Marks], world.ShieldOfIsle / 1000f, new Vector2(isle.GoalX, isle.GoalY) / 1000f, isle.Ashore, isle.IsDown, slots, isle.WalkedAt, match.IsleNext(), homeless);
     }
 
     /// <summary>How high it stands, from 0 to 1. It gets up with a heave: slowly out of the mud, and then all at once.</summary>
