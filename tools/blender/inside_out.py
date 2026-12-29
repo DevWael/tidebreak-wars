@@ -33,6 +33,11 @@ def levels(file):
             yield mesh.get("name"), read(part["attributes"]["POSITION"], 3)[read(part["indices"], 1).reshape(-1, 3)].astype(float)
 
 
+def two(found):
+    """The levels 0 and 2. One that is missing looks like the next coarser one."""
+    return [next(found[f"level{n}"] for n in range(first, 4) if f"level{n}" in found) for first in (0, 2)]
+
+
 def turned(faces, way, steps=56):
     way = way / np.linalg.norm(way)
     u = np.cross(way, [0, 0, 1.0] if abs(way[2]) < 0.9 else [0, 1.0, 0])
@@ -64,4 +69,4 @@ def turned(faces, way, steps=56):
 
 names = sys.argv[1:] or re.findall(r'"([a-z-]+)"', re.search(r"_fleet = (\[.*\])", (GAME / "UnitModels.cs").read_text())[1])
 for name in names:
-    print(f"{name:16}", "  |".join("".join(f"{turned(faces, way):4.0f}" for way in LOOKS) for level, faces in levels(next(GAME.glob(f"assets/*s/{name}.glb"))) if level in ("level0", "level2")), flush=True)
+    print(f"{name:16}", "  |".join("".join(f"{turned(faces, way):4.0f}" for way in LOOKS) for faces in two(dict(levels(next(GAME.glob(f"assets/*s/{name}.glb")))))), flush=True)
