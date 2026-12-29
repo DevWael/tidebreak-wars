@@ -153,14 +153,20 @@ class Plant:
         return place, normal, uv, np.clip(colour, 0, 1), foot, faces
 
 
+def sorted_(array):
+    """The first bytes of all rows, then all second ones, and so on: numbers that are nearly the same pack a fifth better this way."""
+    return np.frombuffer(array.tobytes(), "u1").reshape(len(array), -1).T.tobytes()
+
+
 def write(path, shapes):
     """shapes: a list of forms, each a list of levels, each what Plant.mesh gives."""
-    out = [struct.pack("<4sBB", b"PLNT", len(shapes), len(shapes[0]))]
+    out = [struct.pack("<4sBB", b"PLN2", len(shapes), len(shapes[0]))]
     for levels in shapes:
         for place, normal, uv, colour, foot, faces in levels:
             assert len(place) < 65536
             out.append(struct.pack("<ii", len(place), faces.size))
-            out += [place.astype("<f4").tobytes(), normal.astype("<f4").tobytes(), uv.astype("<f4").tobytes(), (colour * 255 + .5).astype("u1").tobytes(), foot.astype("<f2").tobytes(), faces.astype("<u2").tobytes()]
+            steps = np.diff(faces.reshape(-1).astype(int), prepend=0).astype("<i2")    # of the corners only how far each is from the one before: 0, -1, 1, -2 ...
+            out += [sorted_(place.astype("<f4")), sorted_(normal.astype("<f4")), sorted_(uv.astype("<f4")), sorted_((colour * 255 + .5).astype("u1")), sorted_(foot.astype("<f2")), sorted_((steps << 1 ^ steps >> 15).astype("<u2"))]
     data = b"".join(out)
     path.write_bytes(gzip.compress(data, 9, mtime=0))
     return len(data)
