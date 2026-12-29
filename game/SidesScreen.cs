@@ -84,7 +84,7 @@ public abstract partial class SidesScreen : ChoiceScreen
         FocusOn(_opener);
     }
 
-    // ---- The foot: the way back, the rules, and the kind of match ----
+    // ---- The foot: the way back and the rules ----
 
     private protected void ClearFoot()
     {
@@ -99,22 +99,6 @@ public abstract partial class SidesScreen : ChoiceScreen
         _rules = _foot.Small(T("Rules"), "gear", OpenRules); // no text
         (_rules.Name, _rules.Disabled) = ("Rules", !on); // no text
     }
-
-    private protected readonly record struct Kind(string Id, string Name, bool Now, Action Take);
-    private protected const string Kinds = "Kinds"; // no text
-
-    private protected void AddKind(Kind[] all, bool on = true)
-    {
-        Kind now = all.First(k => k.Now);
-        Button key = null!;
-        key = _foot.Small(now.Name, SignOf(now.Id), () => OpenList(key, T("Match"), 1,
-            [.. all.Select(k => (k.Id, k.Name, "", true, k.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!k.Now) k.Take(); })))]));
-        (key.Name, key.Disabled) = (Kinds, !on);
-        key.SetMeta(Lists, all.Select(k => k.Name).ToArray());
-        key.SetMeta(Stands, now.Name);
-    }
-
-    private static string SignOf(string kind) => kind switch { "KindHarbour" => "anchor", "Survival" or "KindSurvival" => "wave", "KindIsle" => "lighthouse", "KindVents" => "vent", "KindStory" => "book", "KindTourney" => "best", "KindSharp" => "star", _ => "base" }; // no text
 
     /// <summary>A firm field above the coast. Where its value does not say what it sets, a word stands before it.</summary>
     private protected Button SetField(string id, string sets, string word, Action<Control> open, bool on = true)
@@ -145,11 +129,38 @@ public abstract partial class SidesScreen : ChoiceScreen
         NoteOpener();
         (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1380 : 1440, RulesDone);
         _leave = RulesDone;
-        SetupScreen.FillRules(body);
+        _ruled = false;
+        FillRules(_rows = body);
         Reach(_window);
     }
 
     private protected virtual void RulesDone() { Close(); Callable.From(Rebuild).CallDeferred(); }
+
+    private VBoxContainer? _rows;    // those of the open window
+    private string _kindsThere = ""; // the kinds that it offers, and which one is chosen
+    private protected bool _ruled;   // one of the rules was changed in it
+
+    /// <summary>A kind of match: harbour, survival, a mission.</summary>
+    private protected readonly record struct Kind(string Id, string Name, bool Now, Action Take);
+    /// <summary>All that can be played here now. The first is the usual one.</summary>
+    private protected abstract Kind[] KindsNow { get; }
+    /// <summary>A mission and a sharp battle bring their own rules.</summary>
+    private protected virtual bool HasRules => true;
+    /// <summary>What was changed in the window counts before another kind of match is chosen.</summary>
+    private protected virtual void TakeRules() { }
+
+    /// <summary>Another kind of match has other rules. The window stays open and shows them.</summary>
+    private protected void RenewRules()
+    {
+        if (_window == null || _rows == null || !IsInstanceValid(_rows) || _rows.IsQueuedForDeletion() || string.Join(' ', KindsNow) == _kindsThere) return;
+        string focused = Focused;
+        CloseList();
+        FillRules(_rows);
+        Reach(_window);
+        FocusOn(focused);
+    }
+
+    private static string PictureOf(string kind) => kind switch { "KindHarbour" => "tide-flood", "Survival" or "KindSurvival" => "tide-rising", "KindIsle" => "isle", "KindVents" => "ebb", "KindStory" => "campaign-xi", "KindTourney" => "victory", "KindSharp" => "mission-bait", _ => "mission-ten2" }; // no text
 
     /// <summary>A sea that is not as usual.</summary>
     internal static string WordOf(SeaSpeed sea) => sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") };
@@ -172,24 +183,26 @@ public abstract partial class SidesScreen : ChoiceScreen
         return all;
     }
 
-    /// <summary>Below the name of the key of the rules stands what is not as usual, behind a small dot. What has no room there is counted.</summary>
+    /// <summary>Below the name of the key of the rules stands the kind of match, and behind a small dot what is not as usual. What has no room there is counted.</summary>
     private void ShowChanged()
     {
         if (_rules == null) return;
-        List<string> all = ChangedIn(Frame);
+        Kind now = KindsNow.First(k => k.Now);
+        List<string> all = HasRules ? ChangedIn(Frame) : [];
         float room = !_tight ? 340 : this is SetupScreen ? 270 : 200; // there also the address stands in the foot
         int said = all.Count;
-        while (said > 1 && Look.Wide(Words(), Kit.Small, Look.Strong) > room) said--;
-        string words = all.Count == 0 ? "" : Words();
-        _changed ??= Slab.Under(_rules, "", 16, 8, 0, Kit.Rest, Look.Strong);
+        while (said > 0 && Look.Wide(Words(), Kit.Small, Look.Strong) > room) said--;
+        string words = Words();
+        _changed ??= Slab.Under(_rules, "", 16, 8, 6, Kit.Rest, Look.Strong);
         _rules.Alignment = HorizontalAlignment.Left; // both lines begin at the sign
-        (_changed.Text, _changed.Visible) = (words, words != "");
+        _rules.SetMeta(Stands, now.Name);
+        _changed.Text = words;
         int size = Menu.Letters(words, Kit.Small, room, Look.Strong, true);
         _changed.AddThemeFontSizeOverride("font_size", size); // no text
         // The name stands in the upper part, so that there is room for the words below.
-        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) _rules.GetThemeStylebox(state).ContentMarginBottom = words == "" ? 0 : 26; // no text
-        _rules.CustomMinimumSize = new Vector2(words == "" ? 0 : Look.Wide(words, size, Look.Strong) + 28, _rules.CustomMinimumSize.Y);
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) _rules.GetThemeStylebox(state).ContentMarginBottom = 24; // no text
+        _rules.CustomMinimumSize = new Vector2(Look.Wide(words, size, Look.Strong) + 28, _rules.CustomMinimumSize.Y);
 
-        string Words() => "• " + Menu.Facts([.. all.Take(said)]) + (said < all.Count ? $"  +{all.Count - said}" : ""); // no text
+        string Words() => now.Name + (all.Count == 0 ? "" : "  • " + Menu.Facts([.. all.Take(said)]) + (said == 0 ? $"+{all.Count}" : said < all.Count ? $"  +{all.Count - said}" : "")); // no text
     }
 }

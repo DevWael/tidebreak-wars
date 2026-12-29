@@ -74,7 +74,7 @@ public partial class SelfTest
             await Hit(Lenas()!.Name);
             Check("a click sits down at its table", await Soon(() => { other.Look(); return Page().Session is { Stage: Phase.Table, IsHost: false } && Seen("Go") is { Text: "READY" }; }));
             await Soon(() => { other.Look(); return Page().Session!.Table!.Chairs[1].Colour >= 0; });
-            Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules")!.Disabled && Seen("Kinds")!.Disabled && Seen("Coast")!.Disabled && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled);
+            Check("a guest cannot change the map, the rules or the place of the host", Seen("Rules")!.Disabled && KindNow == "With bases" && Seen("Coast")!.Disabled && Seen("Country0")!.Disabled && !Seen("Country1")!.Disabled);
             await Hit("Go");
             Check("READY arrives at the host, and the key says the way back", await Soon(() => { other.Look(); return other.Table!.Chairs[1].Ready && Seen("Go")!.Text == "NOT READY"; }));
             Shoot("together-guest");
@@ -127,7 +127,7 @@ public partial class SelfTest
         await Hit("TeamForm");
         await Hit("UsualApart");
         Check("and against each other with another one", await Soon(() => friend.Table!.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer)));
-        await HitIn("Kinds", "KindSurvival");
+        await HitKind("KindSurvival");
         Check("survival with one press: all on one side, and room for four", await Soon(() => friend.Table! is { Waves: not null, Frame.Survival: true, Chairs.Length: 4 } t && t.Chairs.All(c => c.Team == 0)) && Seen("TeamForm") == null && Fits() && Inside());
         await HitIn("LevelOfAll", "AllHard");
         Check("the level of the waves comes to everybody", await Soon(() => friend.Table!.Waves!.Level == BotLevel.Hard) && Seen("LevelOfAll")!.GetMeta(ChoiceScreen.Stands).AsString() == "Hard");
@@ -137,7 +137,7 @@ public partial class SelfTest
         Check("the waves are the last player and have a colour of their own", dealt is { Survival: true, Shared: true, Players.Length: 3 } && dealt.Players[2] is { Side: 1, Computer: BotLevel.Hard } && dealt.Players.Select(p => p.Colour).Distinct().Count() == 3 && numbers[0] == 0);
         while (host.Table!.Chairs.Any(c => c.Kind == ChairKind.Closed)) { await Hit("AddComputer"); await Soon(() => friend.Table!.Chairs.SequenceEqual(host.Table!.Chairs)); }
         Shoot("together-survival");
-        await HitIn("Kinds", "KindBases");
+        await HitKind("KindBases");
         Check("and back to a match against each other", await Soon(() => friend.Table!.Waves == null && !friend.Table.Frame.Survival && friend.Table.Chairs is var c && c[0].Team != c[1].Team && c.All(x => x.Kind != ChairKind.Computer) && c.Length == 8) && !MatchChoice.Survival && Seen("TeamForm") != null, $"{friend.Table!.Chairs.Length}");
         await Coast("Coastsalt-coast");
         Check("another map comes to everybody, and nobody is ready any more", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && !friend.Table.Chairs[1].Ready && Seen("Go")!.Disabled), host.Table!.Frame.Map);
