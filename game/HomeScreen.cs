@@ -145,7 +145,9 @@ public sealed partial class HomeScreen : Control
         if (about == "") { _foot.Small(T("QUICK MATCH"), "play", () => Again?.Invoke()); return; }
         const float side = 16, sign = 40, from = side + sign + 12;
         Button key = Menu.Key(_foot.Keys, T("QUICK MATCH"), () => Again?.Invoke(), 0, SlabFoot.Low - 24, size: Kit.Title);
-        float wide = Math.Min(Size.X >= 1700 ? 420 : 330, from + Math.Max(Look.Wide(key.Text, Kit.Title, Look.Title), Look.Wide(about, Kit.Small, Look.Letters) + 4) + side);
+        Label second = Slab.Under(key, about, from, side, 10);
+        float needs = second.GetThemeFont("font").GetStringSize(second.Text, HorizontalAlignment.Left, -1, Kit.Small).X; // no text. Its own letters: Japanese and Korean ones are wider than ours
+        float wide = Math.Min(Size.X >= 1700 ? 420 : 330, from + Math.Max(Look.Wide(key.Text, Kit.Title, Look.Title), needs + 4) + side);
         (key.CustomMinimumSize, key.Alignment) = (new Vector2(wide, key.CustomMinimumSize.Y), HorizontalAlignment.Left);
         key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Title, wide - from - side, Look.Title, true));
         Slab.Bare(key);
@@ -158,7 +160,6 @@ public sealed partial class HomeScreen : Control
         key.AddChild(play);
         play.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
         (play.OffsetLeft, play.OffsetRight, play.OffsetTop, play.OffsetBottom) = (side, side + sign, -sign / 2, sign / 2);
-        Slab.Under(key, about, from, side, 10);
     }
 
     private static bool _more;
