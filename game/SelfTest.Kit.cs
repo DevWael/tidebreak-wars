@@ -67,7 +67,8 @@ public sealed partial class SelfTest
             using Image without = Picture();
             for (int n = 0; n < words.Length; n++)
             {
-                Rect2 box = GetViewport().GetScreenTransform() * words[n].GetGlobalRect();
+                // Only the word of a way: the face beside it breathes and blinks between the two pictures.
+                Rect2 box = GetViewport().GetScreenTransform() * (words[n] is HomeWay way ? way.GetGlobalTransform() * way.Word : words[n].GetGlobalRect());
                 var ground = new List<float>();
                 for (int y = Math.Max(1, (int)box.Position.Y); y < Math.Min(with.GetHeight() - 1, box.End.Y); y++)
                     for (int x = Math.Max(1, (int)box.Position.X); x < Math.Min(with.GetWidth() - 1, box.End.X); x++)
