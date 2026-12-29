@@ -37,7 +37,7 @@ public sealed partial class TogetherScreen
     /// <summary>Who has played tonight and is not at the table now, with his cups.</summary>
     private void AddAway(VBoxContainer list)
     {
-        if (_session!.Evening is not { IsEmpty: false } evening) return;
+        if (_session!.Evening is not { IsEmpty: false } evening || _session.Persons.Count == 0) return; // back from a match nobody is counted yet
         (string, int)[] away = [.. evening.Friends.Where(f => _session.Persons.All(p => p.Key != f.Key)).Select(f => (f.Name, evening.CupsOf(f.Key)))];
         if (away.Length > 0) list.AddChild(new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
     }
@@ -52,11 +52,11 @@ public sealed partial class TogetherScreen
             float room = Size.X / all.Length, x = 8;
             foreach ((string name, int cups) in all)
             {
-                int letters = Menu.Letters(name, 19, room - 70, Look.Strong, true);
+                int letters = Menu.Letters(name, Kit.Small, room - 70, Look.Strong, true);
                 Look.Plain(this, new Vector2(x, Size.Y / 2 + 7), name, letters, Menu.Quiet, font: Look.Strong);
                 x += Look.Wide(name, letters, Look.Strong) + 16;
                 Cups.Draw(this, new Vector2(x, Size.Y / 2), 18, cups > 0 ? Menu.Gold.Darkened(0.2f) : new Color("5c6b74"));
-                Look.Plain(this, new Vector2(x + 14, Size.Y / 2 + 7), $"{cups}", 20, Menu.Quiet, font: Look.Title);
+                Look.Plain(this, new Vector2(x + 14, Size.Y / 2 + 7), $"{cups}", Kit.Text, Kit.Quiet, font: Look.Title);
                 x += 54;
             }
             Look.Straight(this);
@@ -83,7 +83,7 @@ public sealed partial class TogetherScreen
     private void AddNext(HBoxContainer foot)
     {
         _wasHost = IsHost;
-        _sides = Menu.Key(foot, T("Change sides"), ChangeSides, 0, 56, size: 21);
+        _sides = Menu.Key(foot, T("Change sides"), ChangeSides, 0, Kit.High, size: Kit.Text);
         (_sides.Name, _sides.SizeFlagsVertical) = ("NextSides", SizeFlags.ShrinkCenter); // no text
     }
 

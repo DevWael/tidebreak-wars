@@ -152,7 +152,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         Button coast = Menu.Key(foot, war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), OpenWar, war == null ? 190 : 0, 56, size: 22);
         (coast.Name, coast.SizeFlagsVertical) = ("OpenWar", SizeFlags.ShrinkCenter); // no text
         _ways.Add(coast);
-        _foot = Menu.Words(foot, "", 22, font: Look.Strong);
+        _foot = Menu.Words(foot, "", Kit.Text, font: Look.Strong);
         (_foot.SizeFlagsHorizontal, _foot.HorizontalAlignment, _foot.ClipText, _foot.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
         Button open = Menu.Key(foot, T("OPEN A MATCH"), OpenMatch, 330, 64, Menu.Kind.Main, 36);
         open.Name = "OpenMatch"; // no text
@@ -172,7 +172,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         field.AddThemeStyleboxOverride("normal", ground);
         field.AddThemeStyleboxOverride("focus", lit);
         field.AddThemeFontOverride("font", Look.Strong);
-        field.AddThemeFontSizeOverride("font_size", 24);
+        field.AddThemeFontSizeOverride("font_size", Kit.Text);
         field.AddThemeColorOverride("font_color", Menu.Ink);
         field.AddThemeColorOverride("font_placeholder_color", new Color(Menu.Quiet, 0.45f));
         field.AddThemeColorOverride("caret_color", Menu.Gold);
@@ -220,12 +220,12 @@ public sealed partial class TogetherScreen : ChoiceScreen
             string state = match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
             const float side = 210;
             float x = photo.End.X + 22, room = Size.X - x - side - 20;
-            Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, 32, room, Look.Title), new Color(Menu.Ink, dim), font: Look.Title);
+            Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, Kit.Title, room, Look.Title, true), new Color(Kit.Rest, dim), font: Look.Title);
             string about = Menu.Facts(_round > 0 ? Menu.Facts(T("Conquest"), T($"Round {_round}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
-            Look.Plain(this, new Vector2(x, Size.Y / 2 + 28), about, Menu.Letters(about, 21, room, Look.Letters), new Color(Menu.Quiet, dim));
+            Look.Plain(this, new Vector2(x, Size.Y / 2 + 28), about, Menu.Letters(about, Kit.Text, room, Look.Letters, true), new Color(Kit.Quiet, dim));
             var door = new Rect2(Size.X - side - 14, Size.Y / 2 - 27, side, 54);
             if (!Disabled) DrawStyleBox(Menu.Plain(IsHovered()), door);
-            Look.Plain(this, door.GetCenter() + new Vector2(0, 9), state, Menu.Letters(state, 26, side - 16, Look.Title), Disabled ? Menu.Quiet : Menu.Ink, HorizontalAlignment.Center, Look.Title);
+            Look.Plain(this, door.GetCenter() + new Vector2(0, 9), state, Menu.Letters(state, Kit.Title, side - 16, Look.Title), Disabled ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Center, Look.Title);
         }
     }
 
@@ -246,7 +246,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             }
             DrawCircle(middle, 36, new Color(Menu.Dark, 0.9f), true, -1, true);
             Look.Icon(this, "lighthouse", middle, 48, Menu.Ink);
-            Look.Plain(this, new Vector2(middle.X, Size.Y - 26), T("Looking for matches"), 24, Menu.Quiet, HorizontalAlignment.Center, Look.Strong);
+            Look.Plain(this, new Vector2(middle.X, Size.Y - 26), T("Looking for matches"), Kit.Text, Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
         }
     }
 
@@ -256,7 +256,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
         if (_foot == null) return;
         _foot.Text = knocks || _finds ? T("Connecting") : _said;
-        _foot.AddThemeColorOverride("font_color", knocks || _finds ? Menu.Gold : new Color("ff9a86"));
+        _foot.AddThemeColorOverride("font_color", knocks || _finds ? Kit.Quiet : Kit.Warning);
     }
 
     // ---- In and out ----

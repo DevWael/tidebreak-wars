@@ -162,6 +162,7 @@ public partial class SelfTest
             Shoot($"signs-settings-{size}");
         }
         (Session host, Mate friend) = await SitWithFriend("Lena", "france");
+        await HitKey("TeamForm");
         await HitKey("UsualSide");
         await SoonIs(() => friend.Session.Table!.Chairs[1].Team == 0 && friend.Session.Table.Chairs.Any(c => c.Kind == ChairKind.Computer));
         if (friend.Session.Table!.Chairs[1] is { Ready: false } chair) friend.Session.Wish(chair with { Ready = true });

@@ -4088,8 +4088,7 @@
   "{0} regions": {
    "one": "{0} منطقه",
    "other": "{0} منطقه"
-  },
-  "One more": "یکی دیگر"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "به نقشه"

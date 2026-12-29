@@ -4088,8 +4088,7 @@
   "{0} regions": {
    "one": "{0} região",
    "other": "{0} regiões"
-  },
-  "One more": "Mais um"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "Ao mapa"

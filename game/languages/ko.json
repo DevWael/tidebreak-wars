@@ -4004,8 +4004,7 @@
   "{0} of {1} regions": "{1}개 지역 중 {0}",
   "{0} regions": {
    "other": "지역 {0}개"
-  },
-  "One more": "하나 더"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "지도로"

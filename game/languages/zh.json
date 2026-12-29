@@ -4004,8 +4004,7 @@
   "{0} of {1} regions": "{0}/{1}个地区",
   "{0} regions": {
    "other": "{0} 个地区"
-  },
-  "One more": "再加一个"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "返回地图"
