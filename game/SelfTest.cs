@@ -64,7 +64,7 @@ public partial class SelfTest(Main main) : Node
             return;
         }
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
-        Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
+        Check("all four levels can be chosen", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && Enum.GetNames<BotLevel>().All(b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains) && GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect())));
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
         MatchChoice.SetSea(SeaSpeed.Normal); // the rest of the test knows the moments of the normal tide
         Check("a new player starts on a big map", MatchChoice.Map == MatchChoice.FirstMap && MatchChoice.Open.Any(m => m.Title == MatchChoice.FirstMap));

@@ -169,7 +169,15 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
         float left = line.Position.X + 6, right = line.End.X - 6;
         if (called.Length > 0) Plain(this, new Vector2(left, line.Position.Y - 4), Fit(called[0], _letters, box.Size.X - 8), _letters, words, font: Title);
-        if (called.Length > 1) { Plain(this, new Vector2(left, line.End.Y - 6), Fit(called[1], _letters, box.Size.X - 8), _letters, ready > 0 ? Dark : words, font: Title); left += Wide(called[1], _letters, Title) + 6; }
+        if (called.Length > 1) 
+        {
+            // It shares its line with the price, and gives way to it.
+            int small = _letters;
+            float free = right - left - (says == "" ? 0 : Wide(says, Kit.Small, Title) + 6) - (sign == "" ? 0 : 18);
+            while (small > 10 && Wide(called[1], small, Title) > free) small--;
+            Plain(this, new Vector2(left, line.End.Y - 6), Fit(called[1], small, box.Size.X - 8), small, ready > 0 ? Dark : words, font: Title);
+            left += Wide(called[1], small, Title) + 6;
+        }
         if (says != "") Plain(this, new Vector2(right, line.End.Y - 6), says, Menu.Letters(says, Kit.Small, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(right - 7 - (says == "" ? 0 : Wide(says, Kit.Small, Title) + 5), line.GetCenter().Y), 16, sign == "rise" ? Sea : Quiet);
 

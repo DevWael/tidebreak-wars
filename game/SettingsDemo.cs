@@ -241,6 +241,7 @@ public sealed partial class Demo : Control
             int chosen = demo._what.Length > 5 ? demo._what[5] - '0' : -1;
             string[] icons = ["speaker", "note", "attack", "person", "wave", "flag"], names = [T("All", "sound"), T("Music"), T("Battle"), T("Voices"), T("Sea"), T("Enemy")];
             float each = (Size.X - 60) / names.Length, foot = Size.Y - 92, tall = foot - 36;
+            int letters = names.Min(n => Menu.Letters(n, Kit.Text, each - 8, Look.Strong));
             for (int n = 0; n < names.Length; n++)
             {
                 float loud = Settings.Volume(n) * (n == 0 ? 1 : Settings.Volume(0)), x = 30 + each * (n + 0.5f);
@@ -254,7 +255,7 @@ public sealed partial class Demo : Control
                     DrawRect(new Rect2(x - each * 0.22f, foot - tall * (step + 1) / steps, each * 0.44f, tall / steps - 4), share < now ? colour : new Color(1, 1, 1, 0.07f));
                 }
                 Look.Icon(this, icons[n], new Vector2(x, foot + 26), 30, on ? Kit.Rest : Kit.Quiet);
-                Look.Plain(this, new Vector2(x, foot + 64), names[n], Kit.Text, on ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
+                Look.Plain(this, new Vector2(x, foot + 64), names[n], letters, on ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
             }
         }
 
