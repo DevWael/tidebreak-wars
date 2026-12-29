@@ -234,6 +234,7 @@ public sealed partial class Builder
     /// <summary>Looks for a place around the middle of the base, a few each time, and goes on further out the next time.</summary>
     private void PlaceReady()
     {
+        if (HasManyHands) { PlaceAll(); return; }
         // A new command structure comes before everything else that waits.
         foreach (Job job in Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : 1).ToArray())
         {
@@ -244,11 +245,7 @@ public sealed partial class Builder
                 if (vent < 0) _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type)); // somebody has taken it
                 continue;
             }
-            // Turrets go to the side of the base that faces the enemy, yards into the harbour.
-            int middle = Turn(_world.Types[job.Type].Tab == Tab.Defences ? PlaceFor(_world.Types[job.Type]) : job.Type == _yard ? _world.Map.Harbour(_start) : job.Type == _command ? OldPlace : Base);
-            if (_match.HasGold && PlaceForEarner(job.Type) is >= 0 and var earns) middle = Turn(earns);
-            int other = job.Type == _yard || job.Type == _command || _world.Types[job.Type].OnWater ? -1 : Spreads ? BaseFor(_world.Types[job.Type]) : BranchFor(job.Type);
-            if (other >= 0 && other != Base) middle = Turn(other); else other = -1;
+            int middle = MiddleFor(job.Type, out int other);
             for (int n = 0; n < 70; n++)
             {
                 (int x, int y) = Around(_tried++);
@@ -281,6 +278,17 @@ public sealed partial class Builder
             _match.Give(new Command(_player, OrderKind.Cancel, -1, -1, [job.Maker], Type: job.Type));
             return;
         }
+    }
+
+    /// <summary>Around which place it looks for ground for a building: turrets go to the side of the base that faces the enemy, yards into the harbour.</summary>
+    /// <param name="other">Another base that it is for, or -1.</param>
+    private int MiddleFor(int type, out int other)
+    {
+        int middle = Turn(_world.Types[type].Tab == Tab.Defences ? PlaceFor(_world.Types[type]) : type == _yard ? _world.Map.Harbour(_start) : type == _command ? OldPlace : Base);
+        if (_match.HasGold && PlaceForEarner(type) is >= 0 and var earns) middle = Turn(earns);
+        other = type == _yard || type == _command || _world.Types[type].OnWater ? -1 : Spreads ? BaseFor(_world.Types[type]) : BranchFor(type);
+        if (other >= 0 && other != Base) middle = Turn(other); else other = -1;
+        return middle;
     }
 
     /// <summary>Where a new command structure goes: the high ground of the start, or beside what is left when that is too far away. From middle to middle: that is what a new one reaches.</summary>
@@ -502,6 +510,7 @@ public sealed partial class Builder
             if (Strikes(unit) || Rounds(unit)) score = score * 1000 / (1000 + flak * Daring(unit) / 100);
             if (!unit.Jet) score = score * (100 + (Math.Clamp(unit.Speed * 100 / Walk, 50, 260) - 100) * _habits.Quick / 100) / 100;
             if (Spreads) score = score * Dear(unit) / 100;
+            score = score * (100 + 2 * Answers(unit)) / 100; // who can also shoot at what flies, when nobody else does
             if (_presses && unit.Mover != Mover.Ship) score = score * Arrives(unit) / 100;
             // Of everything something: the more of the army is of this kind already, the less one more is worth.
             score = score * 100 / (100 + 120 * _have[type] / army);
