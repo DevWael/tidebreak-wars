@@ -454,7 +454,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         // The own base is hit: its place beats in red over all other marks, until nobody shoots any more.
         if (Battle.Alerts.BaseHit is { } hit)
         {
-            Vector2 at = box.Position + new Vector2(hit.Place.X, hit.Place.Z) * scale;
+            Vector2 at = box.Position + new Vector2(hit.OwnPlace.X, hit.OwnPlace.Z) * scale;
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7);
             DrawCircle(at, 15 + 8 * beat, new Color(Danger, 0.45f), true, -1, true);
             DrawCircle(at, 11, Danger.Lightened(0.35f * beat), true, -1, true);

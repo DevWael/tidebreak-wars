@@ -25,6 +25,7 @@ varying vec3 seen; // found, in sight, mist
 varying flat vec4 scar;
 varying flat vec4 state;
 varying flat vec2 middle;
+varying flat float quiet; // how much the embers shine: less from the usual height
 
 float ground_at(vec2 at) { return textureLod(shape_map, (at - world.xy) / world.zw, 0.0).r; }
 
@@ -38,6 +39,7 @@ void vertex() {
 	up = normalize(vec3(ground_at(place.xz - vec2(reach, 0.0)) - ground_at(place.xz + vec2(reach, 0.0)), 2.0 * reach, ground_at(place.xz - vec2(0.0, reach)) - ground_at(place.xz + vec2(0.0, reach))));
 	place.y = ground + 0.08 + (scar.x < 0.5 ? HIGH * scar.z * (1.0 - 0.8 * state.z) : 0.0);
 	seen = vec3(fog_of(place), mist_colour.a > 0.0 ? mist_over(place.xz, max(ground, level), 0.5) : 0.0);
+	quiet = mix(1.0, 0.22, smoothstep(60.0, 170.0, distance(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD)));
 	lamp_light = night.x > 0.0 ? lamps(place.xz) : vec3(0.0);
 	VERTEX.y = place.y;
 	// A little nearer to the eye, so that no coarse triangle of the ground cuts through it.
@@ -137,6 +139,7 @@ void fragment() {
 		float heat = edge * exp(-age / 3.2) + 0.85 * vein * exp(-max(0.0, age - 1.0 - 2.0 * body) / 3.0) + 0.5 * black * exp(-age / 0.8);
 		heat *= 0.86 + 0.14 * sin(now * 2.3 + clods * 17.0);
 		shine = mix(vec3(0.75, 0.05, 0.004), vec3(2.6, 0.80, 0.12), smoothstep(0.25, 0.95, heat)) * smoothstep(0.10, 0.75, heat) * 0.27;
+		shine *= quiet; // from the usual height its veins are only crumbs, as fine and bright as who flies over them
 		// Snow has melted a little further than the fire went.
 		float melted = clamp(snowy, 0.0, 1.0) * smoothstep(-0.38, -0.20, body) * 0.8;
 		cover = max(0.93 * black, melted);

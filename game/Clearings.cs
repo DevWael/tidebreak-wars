@@ -1,0 +1,80 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// A small picture of the ground in view with everybody who lives and is seen. Smoke in front of them is thin and goes sooner: living.gdshaderinc and Effects.Engine.cs.
+/// It costs the graphics card no look for a point of the screen, only one for each corner of a puff.
+/// </summary>
+public sealed class Clearings(Landscape land)
+{
+    private const int Wide = 192; // points
+    private readonly byte[] _points = new byte[Wide * Wide];
+    private readonly Image _image = Image.CreateEmpty(Wide, Wide, false, Image.Format.L8);
+    private ImageTexture? _picture;
+    private Rect2 _area;
+    private float _point = 1; // m
+    private int _tick = -1;
+    private Vector3 _eye;
+
+    // After a jump in a replay the new battle comes before the old one goes.
+    private static Clearings? _shown;
+
+    /// <summary>How near a living one is to a place, 0 to 1.</summary>
+    public float At(Vector3 place)
+    {
+        int x = (int)((place.X - _area.Position.X) / _point), z = (int)((place.Z - _area.Position.Y) / _point);
+        return x < 0 || z < 0 || x >= Wide || z >= Wide ? 0 : _points[z * Wide + x] / 255f;
+    }
+
+    /// <summary>Call it in every picture. It only works after a tick, or when the camera has left the picture.</summary>
+    /// <param name="view">The ground in view, with a rim.</param>
+    /// <param name="eye">The camera: who flies is marked where one sees him before the ground.</param>
+    public void Show(Snapshot now, Catalogue types, Rect2 view, Vector3 eye, float level)
+    {
+        if (now.Tick == _tick && _area.Encloses(view) && eye.DistanceSquaredTo(_eye) < 4) return;
+        (_tick, _eye) = (now.Tick, eye);
+        // The size goes in steps and the corner by whole points, or the clearings would swim while the camera moves.
+        float side = Mathf.Pow(1.25f, Mathf.Ceil(Mathf.Log(Math.Max(view.Size.X, view.Size.Y) * 1.1f) / Mathf.Log(1.25f)));
+        _point = side / Wide;
+        _area = new Rect2(((view.GetCenter() - Vector2.One * side / 2) / _point).Floor() * _point, Vector2.One * side);
+        Array.Clear(_points);
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || now.Remembered[i] || now.Within[i] >= 0 || now.Kind[i] == Mover.Fixed) continue;
+            Vector3 place = now.Place[i];
+            if (now.Kind[i] == Mover.Air && !now.Landed[i] && eye.Y > place.Y + 5) place = eye + (place - eye) * Math.Min(4, (eye.Y - Math.Max(level, land.HeightAt(place.X, place.Z)) - 1) / (eye.Y - place.Y));
+            float x = (place.X - _area.Position.X) / _point - 0.5f, z = (place.Z - _area.Position.Y) / _point - 0.5f;
+            if (x < 0 || z < 0 || x > Wide - 1 || z > Wide - 1) continue;
+            float reach = Math.Max(1.2f, (UnitModels.LengthOf(types[now.Type[i]]) * 0.55f + 2) / _point);
+            Mark(x, z, reach);
+        }
+        _image.SetData(Wide, Wide, false, Image.Format.L8, _points);
+        if (_picture == null) _picture = ImageTexture.CreateFromImage(_image); else _picture.Update(_image);
+        if (_shown != this) { _shown = this; RenderingServer.GlobalShaderParameterSet(Telling.Name("living_map"), _picture); }
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("living_area"), new Vector4(_area.Position.X, _area.Position.Y, 1 / side, 1));
+    }
+
+    private void Mark(float x, float z, float reach)
+    {
+        int left = Math.Max(0, (int)(x - reach)), right = Math.Min(Wide - 1, (int)(x + reach) + 1), low = Math.Min(Wide - 1, (int)(z + reach) + 1);
+        for (int row = Math.Max(0, (int)(z - reach)); row <= low; row++)
+            for (int n = left; n <= right; n++)
+            {
+                float far = ((n - x) * (n - x) + (row - z) * (row - z)) / (reach * reach);
+                if (far >= 1) continue;
+                byte there = (byte)(255 * Math.Min(1, 1.7f * (1 - far)));
+                if (_points[row * Wide + n] < there) _points[row * Wide + n] = there;
+            }
+    }
+
+    /// <summary>No battle: nobody looks into the picture.</summary>
+    public void Leave()
+    {
+        if (_shown != this) return;
+        _shown = null;
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("living_area"), new Vector4());
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("living_map"), default);
+    }
+}

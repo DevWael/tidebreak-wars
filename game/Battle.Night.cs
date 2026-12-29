@@ -121,6 +121,8 @@ public partial class Battle
     {
         // Who hides shows no lamp.
         if (type.Stealth > 0 || type.Dives > 0 || type.Still > 0 && Now.Lies[i] || type.Role == Role.Spy || Now.Jammed[i]) return;
+        // A small pool of light in the colour of its side, before which the hull stands out.
+        if (Now.Kind[i] is Mover.Land or Mover.Hover or Mover.Ship) night.Glow(place, UnitModels.LengthOf(type) * 0.75f + 2.5f, Sides.LightOf(Now.Player[i]) * 0.30f);
         float half = type.Reach / 1000f, heading = Now.Heading[i];
         var way = new Vector3(Mathf.Sin(heading), 0, Mathf.Cos(heading));
         switch (Now.Kind[i])

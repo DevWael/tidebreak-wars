@@ -5,7 +5,7 @@ config/name="Tidebreak Wars"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Tidebreak Wars Tide Test"
 config/custom_user_dir_name.linuxbsd="godot/app_userdata/Tidebreak Wars Tide Test"
-config/version="0.22"
+config/version="0.23"
 config/project_settings_override="user://window.cfg"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
@@ -103,6 +103,14 @@ in_light={
 over_white={
 "type": "float",
 "value": 0.0
+}
+living_area={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+living_map={
+"type": "sampler2D",
+"value": ""
 }
 night_area={
 "type": "vec4",
