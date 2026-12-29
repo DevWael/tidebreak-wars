@@ -71,6 +71,7 @@ Everything here is for somebody who has never played (`game/Newcomer.cs`). Whoev
 | **The sea** | The match begins as the sea leaves. The sea bed comes up while one builds, and the way to the enemy is dry as the first tank is ready | The first water came while the first army was on its way |
 | **After the first tank** | A sign at the edge of the screen: "Destroy the enemy base". A right-click on it sends the army there | The hints ended just there |
 | **The build menu** | Only what can be built, until the first tank. Units show their picture and their price, the name is on its card. The card goes when its picture is clicked | 125 words at the most |
+| **The set-up** | Country, coast, level, teams and START. MORE opens the whole page and it stays open | 56 keys. A fresh judge gave it 52 of 100 for somebody who sees it the first time, and the short one 80 |
 | **Loading** | A picture, who plays, and the bar | Nobody could read 85 words in three seconds |
 | **The end** | After a win: main menu, play again, and in gold a new coast | The golden key led to Medium, straight from the easiest match |
 

@@ -96,6 +96,7 @@ public sealed partial class HomeScreen : Control
     /// <remarks>He sees it until the program ends, wherever he comes back from.</remarks>
     private void Welcome(VBoxContainer all, bool tight)
     {
+        Newcomer.Meet();
         VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
         (left.CustomMinimumSize, left.SizeFlagsHorizontal, left.SizeFlagsVertical) = (new Vector2(Wide, 0), SizeFlags.ShrinkBegin, SizeFlags.ExpandFill);
         left.Alignment = BoxContainer.AlignmentMode.Center;
