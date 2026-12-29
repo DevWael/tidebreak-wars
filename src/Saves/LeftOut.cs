@@ -13,6 +13,8 @@ internal static class LeftOut
 {
     private const string SearchOnly = "large, and full of old searches. SearchPart saves what belongs to the search that is under way";
 
+    private const string Round = "worked out anew each time a computer thinks, and used only then: see Builder.Once.cs";
+
     /// <summary>Static fields of the rules that can change, and why no match depends on them.</summary>
     public static readonly Dictionary<string, string> Statics = new() { ["Builder.Plainly"] = "a switch of the match tool, to let the computer of today play against that of yesterday. In the game nobody sets it",
         ["Match.Diverted"] = "tests of matches over a network send the orders of a robot around with it. In the game nobody sets it",
@@ -37,6 +39,8 @@ internal static class LeftOut
         [(typeof(PathFinder), "_paces")] = "filled anew whenever a search begins or goes on",
         [(typeof(PathFinder), "_near")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
         [(typeof(PathFinder), "_field")] = "every search that needs it fills it anew. SearchPart saves it while such a search is under way",
+        [(typeof(Builder), "_base")] = Round, [(typeof(Builder), "_baseAt")] = Round, [(typeof(Builder), "_compared")] = Round, [(typeof(Builder), "_lacks")] = Round, [(typeof(Builder), "_circled")] = Round,
+        [(typeof(PowerMind), "_theirsByX")] = Round, [(typeof(PowerMind), "_ownByX")] = Round, [(typeof(PowerMind), "_halfOfLargest")] = Round,
         [(NotesPart.Notes, "_nodes")] = "NotesPart saves the pages that are in use. The rest is left from older searches",
     };
 }
