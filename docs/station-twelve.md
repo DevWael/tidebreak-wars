@@ -64,7 +64,9 @@ It was one reader for both languages. So the English was read by somebody who kn
 
 **Sunken Harbour** is made by `tools/maps/sunken.py`: 1600 x 1280 m, four bases, two on each arm of limestone. In low water tanks cross the bay between the old walls. In high water only the coast road through the fishing village joins the two sides. The stones of the old town close the ground for tanks and ships ("ruin" in `ground.csv`). There are two small forts, West Watch and East Watch.
 
-@@MAP@@
+As a map for normal matches it was not fair at first, and only matches showed it: the south won 29 of 32 against the north. The first hovercraft of the north went from vent to vent and passed no salvage, and the south had all the farmland. Now the home vents lie on the side of the bay and three fields of salvage beside each shore vent, and two vents of nobody lie at the northern ends. The numbers are in [maps.md](maps.md#which-start-places-a-small-match-gets).
+
+Also, both forts were so small that no gun had room in them. A test finds that now.
 
 ## The code
 
@@ -84,14 +86,14 @@ The pilot of the tests plays each mission on each level with six armies that dif
 | | Easy | Medium | Hard | Admiral |
 | --- | --- | --- | --- | --- |
 | This Seat Is Taken | 6 of 6, 11:03 to 12:47 | 6 of 6, 11:42 to 12:48 | 6 of 6, 12:29 to 14:24 | 5 of 6, 13:32 to 15:08 |
-| Hush! | 6 of 6, 12:40 to 13:05 | 6 of 6, 12:37 to 13:02 | 6 of 6, 11:45 to 14:34 | 6 of 6, 12:44 to 15:02 |
-| Tea Break | 6 of 6, 19:54 to 22:19 | 6 of 6, 20:26 to 22:09 | 6 of 6, 20:54 to 28:32 | 6 of 6, 20:56 to 29:40 |
-| Sit! | 6 of 6, 21:55 | 6 of 6, 21:45 | 5 of 6, 21:35 | 6 of 6, 21:25 |
+| Hush! | 6 of 6, 12:40 to 13:05 | 6 of 6, 12:37 to 13:02 | 6 of 6, 11:45 to 14:24 | 6 of 6, 12:44 to 15:02 |
+| Tea Break | 6 of 6, 19:54 to 24:05 | 6 of 6, 20:52 to 25:25 | 6 of 6, 21:31 to 22:54 | 6 of 6, 21:54 to 30:52 |
+| Sit! | 6 of 6, 21:55 to 29:55 | 5 of 6, 21:45 | 6 of 6, 21:35 | 6 of 6, 21:25 |
 | After You | 6 of 6, 11:37 to 12:01 | 6 of 6, 11:43 to 12:35 | 5 of 6, 11:12 to 12:06 | 6 of 6, 11:48 to 12:18 |
 
 117 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
 
-@@OLD@@
+**Nothing else changes.** The 44 matches of `SpeedTest -- prints` that both versions have, with all other missions among them, end with the same fingerprint as on the shared branch before the campaign. The list deals the maps out by turn, so with one map more seven of its matches are others.
 
 ## Tests
 
