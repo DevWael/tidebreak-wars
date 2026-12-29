@@ -1,0 +1,127 @@
+using System.Reflection;
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=alarms: four causes at once and only the first has colour, then the next one; how much ground is free; the leaves of a long page.
+public partial class SelfTest
+{
+    private async Task CheckAlarms()
+    {
+        SampleRecord.Use();
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed, red: BotLevel.Easy) with { Boons = true });
+        await Frames(6);
+        HideWorld(battle);
+        Settings.Set(Habit.Hints, false);
+        World world = battle.Match.World;
+        Map map = world.Map;
+        Alarms alarms = main.Hud!.Alarms;
+        MethodInfo remove = typeof(World).GetMethod("Remove", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int home = map.Home(0, Mover.Land), theirs = map.Home(1, Mover.Land);
+        int Type(string id) => world.Types.Find(id);
+        async Task Quietly(Action change)
+        {
+            battle.Paused = true;
+            await Frames(3);
+            battle.Rest().Wait(); // the last tick may still be on its way
+            change();
+            battle.Paused = false;
+            int tick = battle.Now.Tick;
+            await Until(() => battle.Now.Tick > tick + 2, 60);
+            await Frames(8);
+        }
+        int Build(string id, byte player, int near)
+        {
+            int type = Type(id), cell = Enumerable.Range(0, Map.Cells).Where(c => world.CanPlace(type, c)).MinBy(c => map.Between(c, near));
+            return world.Add(type, player, cell);
+        }
+        // What the parts of the screen painted with colour in the last pictures, and what they painted at all.
+        async Task<(Alarm[] Lit, Alarm[] Asked)> Seen()
+        {
+            await Frames(8);
+            alarms.Lit.Clear();
+            alarms.Asked.Clear();
+            await Frames(10);
+            return ([.. alarms.Lit], [.. alarms.Asked]);
+        }
+
+        // The weapon of the enemy will be ready 40 seconds after the sea has begun to come.
+        int then = Tide.Cycle + Tide.RisingAt + 5 * Tide.TicksPerSecond;
+        battle.SkipTo(Math.Max(battle.Now.Tick, then + 40 * Tide.TicksPerSecond - Power.FirstCharge));
+        int silo = -1, tank = -1;
+        await Quietly(() => { Build("fusion-plant", 1, theirs); Build("fusion-plant", 1, theirs); silo = Build("missile-silo", 1, theirs); });
+        battle.SkipTo(then);
+        int[] works = [];
+        await Quietly(() =>
+        {
+            int flat = Enumerable.Range(0, Map.Cells).Where(c => map.CanPark(Mover.Land, c) && !map.IsClosed(Mover.Land, c, world.Tick) && map.UntilClosed(Mover.Land, c, world.Tick) is > 300 and < 70 * Tide.TicksPerSecond).MinBy(c => map.Between(c, home));
+            tank = world.Add(Type("halberd"), 0, flat);
+            world.Stances[tank] = Stance.HoldFire;
+            works = [Build("war-hangar", 0, home), Build("war-hangar", 0, home), Build("war-hangar", 0, home)];
+        });
+        void Attacked() => battle.Alerts.Add(AlertKind.Attacked, battle.GroundOf(home), tank, Type("halberd"));
+        Attacked();
+        await Frames(4);
+        AlarmKind[] wanted = [AlarmKind.Weapon, AlarmKind.Sea, AlarmKind.Attack, AlarmKind.Power];
+        Check("four causes call at once, the gravest first", alarms.Calls.Select(c => c.Kind).SequenceEqual(wanted), string.Join(" ", alarms.Calls));
+        (Alarm[] lit, Alarm[] asked) = await Seen();
+        Check("only the first has colour, and all others stand on the screen in grey", lit.Length == 1 && lit[0].Kind == AlarmKind.Weapon && wanted.All(w => asked.Any(a => a.Kind == w)), $"lit {string.Join(" ", lit)}, all {string.Join(" ", asked)}");
+        Shoot("alarms-four");
+        bool told = main.Hud.Part<TideClock>().TipAt(main.Hud.Part<TideClock>().Box.Position + new Vector2(230, 24)) != null;
+        Check("the grey one can be pressed", told);
+        await CheckGround(battle);
+        foreach ((AlarmKind next, Action end) in new (AlarmKind, Action)[] { (AlarmKind.Sea, () => remove.Invoke(world, [silo, EventKind.Sold, -1])), (AlarmKind.Attack, () => { remove.Invoke(world, [tank, EventKind.Sold, -1]); foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); Attacked(); }), (AlarmKind.Power, () => { foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); }) })
+        {
+            await Quietly(end);
+            (lit, _) = await Seen();
+            Check($"when it is over the next one takes the colour: {next}", lit.Length == 1 && lit[0].Kind == next, $"lit {string.Join(" ", lit)}, calls {string.Join(" ", alarms.Calls)}");
+        }
+        await Quietly(() => { foreach (int work in works) remove.Invoke(world, [work, EventKind.Sold, -1]); });
+        (lit, _) = await Seen();
+        Check("and the power is the last of them", lit.All(l => l.Kind is AlarmKind.Turn or AlarmKind.Money), string.Join(" ", lit));
+
+        // A page that is longer than twelve cards.
+        BuildMenu menu = main.Hud.Part<BuildMenu>();
+        menu.Stuffed = [.. world.Types.All.Where(t => t.MadeBy.Length > 0).Take(14).Select(t => t.Index)];
+        await Frames(4);
+        int[] first = [.. menu.Pictures.Keys];
+        Vector2 on = menu.Pictures[first[0]].GetCenter();
+        float zoom = battle.Camera.Position.Y;
+        await Click(on, MouseButton.WheelDown);
+        await Frames(4);
+        int[] second = [.. menu.Pictures.Keys];
+        await Click(menu.LeafKey.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("the wheel over the menu turns the leaf and leaves the view alone, and the key turns it back", first.Length == BuildMenu.Most && second.Length == 2 && !first.Intersect(second).Any() && menu.Pictures.Keys.ToHashSet().SetEquals(first) && Math.Abs(battle.Camera.Position.Y - zoom) < 0.5f, $"{first.Length} {second.Length} {menu.Pictures.Count}");
+        menu.Stuffed = [.. menu.Stuffed.Take(8)];
+        await Frames(4);
+        Check("eight cards are large and in two columns", menu.LeafKey.Size == Vector2.Zero && menu.Pictures.Count == 8 && menu.Pictures.Values.All(p => p.Size.X > 150) && menu.Pictures.Values.Select(p => p.Position.X).Distinct().Count() == 2);
+        menu.Stuffed = null;
+    }
+
+    /// <summary>The fullest screen: an army of six types with a group, twelve cards, the powers, and a weapon beside the clock. Three quarters of it are open ground.</summary>
+    private async Task CheckGround(Battle battle)
+    {
+        World world = battle.Match.World;
+        int home = world.Map.Home(0, Mover.Land);
+        battle.Paused = true;
+        await Frames(3);
+        battle.Rest().Wait();
+        int[] army = [.. world.Types.All.Where(t => !t.IsBuilding && t.Upgrade == null && t.Mover == Mover.Land && t.Ability.Name != "" && !t.IsGiant).Take(6).Select(t => t.Index)];
+        foreach (int type in army) world.Add(type, 0, Enumerable.Range(0, Map.Cells).Where(c => world.Map.CanPark(Mover.Land, c)).MinBy(c => world.Map.Between(c, home)));
+        battle.Paused = false;
+        await Frames(8);
+        battle.SelectAll(null);
+        await Tap(Key.Key1, ctrl: true);
+        BuildMenu menu = main.Hud!.Part<BuildMenu>();
+        menu.Stuffed = [.. world.Types.All.Where(t => t.MadeBy.Length > 0).Take(12).Select(t => t.Index)];
+        Input.WarpMouse(Window(new Vector2(900, 500)));
+        await Frames(8);
+        float covered = main.Hud.Covered;
+        Check("three quarters of the screen are open ground", covered is > 0.15f and <= 0.25f && menu.Pictures.Count == 12 && main.Hud.Part<BoonBar>().Star.Size.X > 0 && main.Hud.Part<GroupBar>().Tabs.Count == 1, $"{covered:P1}, {menu.Pictures.Count} cards, {main.Hud.Part<SelectionPanel>().Card}");
+        Shoot("ground");
+        menu.Stuffed = null;
+        battle.Selected.Clear();
+    }
+}

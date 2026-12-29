@@ -42,7 +42,7 @@ public partial class SelfTest
         Check("the page for defences has those of the union and one of the country",
             battle.OpenTab == Tab.Defences && new[] { "lens-tower", "shield-dome", "harpoon-pier", "crystal-spire" }.All(id => offers.Contains(Type(id)) && menu.Pictures.ContainsKey(Type(id))) && !offers.Contains(Type("storm-coil")) && !offers.Contains(Type("vanishing-gun")));
         Rect2 screen = GetViewport().GetVisibleRect();
-        foreach (int count in (int[])[9, 10, 12, 13, 16, 17, 25])
+        foreach (int count in (int[])[6, 8, 9, 10, 12, 13, 16, 17, 25])
         {
             menu.Stuffed = [.. world.Types.All.Where(t => t.MadeBy.Length > 0).Take(count).Select(t => t.Index)];
             await Frames(3);
@@ -50,7 +50,12 @@ public partial class SelfTest
             Rect2[] boxes = [.. menu.Pictures.Values];
             bool fits = boxes.All(b => screen.Encloses(b.Grow(8))) && boxes.All(a => boxes.Count(b => a.Grow(-1).Intersects(b)) == 1);
             if (count is 12 or 16 or 17) Shoot($"page-{count}");
-            if (count > 16) { menu.NextLeaf(); await Frames(3); seen.UnionWith(menu.Pictures.Keys); }
+            for (int leaf = BuildMenu.Most; leaf < count; leaf += BuildMenu.Most)
+            {
+                menu.NextLeaf();
+                await Frames(3);
+                seen.UnionWith(menu.Pictures.Keys);
+            }
             Check($"a page with {count} pictures shows all of them, none on top of another", fits && seen.Count == count, $"{seen.Count} {boxes.LastOrDefault()} {screen}");
         }
         menu.Stuffed = null;
