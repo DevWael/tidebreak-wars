@@ -290,3 +290,16 @@ The fonts: Sofia Sans for Russian and Ukrainian, with its narrow letters in titl
 - Japanese: マイン for mines, because they lie on land and in water; ダウ母船 (Lenj), 兵馬俑ロボ (Clay Guard).
 - Korean: "본진" for the vents at home is speech of players; 물수제비 (Ricochet), 다우 모선 (Lenj).
 - Persian: "کف دریا" for low ground, also in fields; خدنگ (Mule), پارازیت (Static), چراغ خانه (Hearthlight).
+
+## Who has read it
+
+A judge is a fresh helper program that reads all texts of one language as a player of that country, without the English beside it. It gives points (100: a good native game writer, 90: the work of a big studio, 80: good, now and then one feels the translation, 70: understandable, 50: a machine) and names the 30 worst texts. They are repaired, it reads the repaired lines once more, and names some more. **It is no person:** nobody who grew up with one of these eleven languages has read all of it yet.
+
+| Language | As a player of | First points | After the repair | Day |
+| --- | --- | --- | --- | --- |
+| Spanish | Mexico | 84 | 88, and 16 more lines repaired after that | December 29, 2026 |
+| Portuguese | Brazil | 84 | 87, and 16 more lines repaired after that | December 29, 2026 |
+
+Not read by a judge yet: Chinese, Russian, German, French, Turkish, Japanese, Korean, Ukrainian, Persian.
+
+**What they found again and again:** the pages of the graphics test ("points of the screen" for pixels; now "resolution" in all languages), "table" for the room of an online match, one thing with two names, and jokes that lost their word (the submarine Clean Shirt is a shirt, so the word beside it is that of a shirt).
