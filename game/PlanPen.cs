@@ -198,7 +198,7 @@ internal static class ChalkMap
             if (Part(line, fill * grown) is { Length: > 1 } full) on.DrawPolyline(full, chalk, wide + 0.6f, true);
         }
         else on.DrawPolyline(seen, chalk, wide, true);
-        foreach (Vector2[] side in head) on.DrawPolyline(side, chalk with { A = fill < 1 ? 0.7f * colour.A : colour.A }, wide, true);
+        foreach (Vector2[] side in head) on.DrawPolyline(side, chalk with { A = colour.A }, wide, true);
 
         void Stroke(Vector2[] one) { on.DrawPolyline(one, dark, wide + 3.4f, true); on.DrawPolyline(one, chalk, wide + 0.4f, true); }
 

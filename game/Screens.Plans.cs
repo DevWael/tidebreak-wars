@@ -29,6 +29,7 @@ public partial class Screens
             SketchEarly("Great Delta"); // no text
             await Save("plan-setup");
         }
+        foreach (string map in (string[])["Northern Fjords", "Salt Coast"]) if (Wants(map == "Salt Coast" ? "plan-sand" : "plan-snow")) await PlanMany(map); // no text
         foreach (bool isle in (bool[])[false, true]) if (Wants(isle ? "plan-isle" : "plan-wave")) await PlanThreat(isle);
     }
 
@@ -41,6 +42,38 @@ public partial class Screens
         EarlyPlan.Add(new EarlyPlan.Drawn(0, PlanKind.Go, [new(1010, 1180), new(960, 900), new(760, 720)]), true);
         EarlyPlan.Add(new EarlyPlan.Drawn(0, PlanKind.Hold, [.. Enumerable.Range(0, 12).Select(n => new Vector2(620, 620) + Vector2.FromAngle(n * Mathf.Tau / 12) * 110)]), true);
         EarlyPlan.Add(new EarlyPlan.Drawn(0, PlanKind.Avoid, [new(1150, 500), new(1250, 610), new(1245, 500), new(1150, 605)]), true);
+    }
+
+    /// <summary>Five friends who all draw, on snow and on light sand.</summary>
+    private async Task PlanMany(string title)
+    {
+        GetViewport().Disable3D = true;
+        _battle = main.StartMatch(new MatchSetup(4, [.. ((string[])["germany", "usa", "france", "egypt", "ukraine", "russia"]).Select((c, n) => new PlayerSetup((byte)(n / 5), n == 0 ? null : BotLevel.Easy, Country: c, Colour: n))], Map: title, Mode: MatchMode.Bases, MapKnown: true)); // no text
+        await Settle();
+        Match match = _battle.Match;
+        Map map = match.World.Map;
+        int home = map.Home(match.World.StartOf(0), Mover.Land);
+        Vector2 a = new Vector2(map.CentreX(home), map.CentreY(home)) / 1000;
+        if (title != "Salt Coast") // the whitest ground of the coast: snow
+        {
+            Image coast = MapCard.Paint(MapFile.Plan(title).Id, 0);
+            float metres = map.Wide * Map.CellSize / 1000f / coast.GetWidth();
+            float White(int x, int y) { float sum = 0; for (int n = 0; n < 49; n++) { Color c = coast.GetPixel(x + (n % 7 - 3) * 5, y + (n / 7 - 3) * 5); sum += Math.Min(c.R, Math.Min(c.G, c.B)); } return sum; }
+            (int x, int y) = Enumerable.Range(0, coast.GetWidth() / 8 * (coast.GetHeight() / 8)).Select(n => (n % (coast.GetWidth() / 8) * 8, n / (coast.GetWidth() / 8) * 8)).Where(p => p.Item1 > 50 && p.Item2 > 50 && p.Item1 < coast.GetWidth() - 50 && p.Item2 < coast.GetHeight() - 50).MaxBy(p => White(p.Item1, p.Item2));
+            a = new Vector2(x, y) * metres;
+        }
+        int At(Vector2 p) => _battle.CellUnder(p);
+        for (int p = 0; p < 5; p++)
+        {
+            Vector2 way = Vector2.FromAngle(p * 1.25f + 0.3f), from = a + way * 25, to = a + way * 150;
+            match.Give(Match.Draw((byte)p, PlanKind.Go, [At(from), At(from.Lerp(to, 0.5f) + way.Orthogonal() * 22), At(to)]));
+            if (p % 2 == 0) match.Give(Match.Draw((byte)p, PlanKind.Hold, [.. Enumerable.Range(0, 12).Select(n => At(a + way.Rotated(0.6f) * 105 + Vector2.FromAngle(n * Mathf.Tau / 12) * 26))]));
+        }
+        _battle.SkipTo(match.World.Tick + 60);
+        await Frames(14);
+        _battle.LookFrom(a, 210, 0);
+        await Mouse(960, 1060);
+        await Save(title == "Salt Coast" ? "plan-sand" : "plan-snow"); // no text
     }
 
     /// <summary>Where the next wave comes from, and where the island walks.</summary>
@@ -111,5 +144,12 @@ public partial class Screens
             await Mouse(960, 1060);
             await Save($"{name}-{view}");
         }
+        // The moment in which the sea has gone.
+        _battle.Paused = false;
+        _battle.SkipTo(match.Plans[0].Due + 20);
+        await Frames(1);
+        _battle.Paused = true;
+        _battle.LookFrom(a.Lerp(b, 0.55f), 175, 0);
+        await Save($"{name}-moment");
     }
 }
