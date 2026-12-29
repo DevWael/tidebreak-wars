@@ -75,6 +75,7 @@ public sealed partial class Builder
         if (army.Sum(i => (long)_world.TypeOf(i).Cost) * 10 < most * 12L) return;
         _trapAgain = _world.Tick + 12 * Second;
         Sprung++;
+        LastTrick = ("trap", _world.Tick, Base, best);
         foreach (int i in army) _sentAt[i] = _world.Tick;
         Give(OrderKind.AttackMove, best, [.. army.Where(i => _world.Aim[i] < 0)], cautious: true);
 
