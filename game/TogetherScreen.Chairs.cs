@@ -23,9 +23,9 @@ public sealed partial class TogetherScreen
         AddKinds();
         Menu.Heading(_rows, T("Who plays"), 28);
         if (IsHost) AddQuiet(chairs);
-        VBoxContainer list = Menu.Column(_rows, _tight ? 5 : 7);
+        VBoxContainer list = Menu.Column(_rows, IsCrowded ? 3 : _tight ? 5 : 7);
         int[] shown = ChairsShown(chairs);
-        _high = _shown.Race == null && _shown.Tourney != null || shown.Length > 6 ? _tight ? 46 : 62 : shown.Length > 4 || _shown.Story != null ? _tight ? 54 : 74 : _tight ? 64 : 86;
+        _high = IsCrowded ? 38 : _shown.Race == null && _shown.Tourney != null || shown.Length > 6 ? _tight ? 46 : 62 : shown.Length > 4 || _shown.Story != null ? _tight ? 54 : 74 : _tight ? 64 : 86;
         foreach (int n in shown) AddChair(list, n, chairs[n]);
         AddAway(list);
         if (IsHost && Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is >= 0 and var free)
@@ -129,6 +129,9 @@ public sealed partial class TogetherScreen
         for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Waves{all[n]}"; // no text
         if (SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), 19, Menu.Quiet, Look.Strong);
     }
+
+    /// <summary>Seven or eight at a table with a score, and the largest letters: lower rows, or the keys below go off the screen.</summary>
+    private bool IsCrowded => _tight && _strip != null && ChairsShown(_shown!.Chairs).Count() > 6;
 
     private void AddChair(VBoxContainer into, int at, Chair chair)
     {
