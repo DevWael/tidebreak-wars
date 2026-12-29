@@ -1,12 +1,12 @@
 {
   "id": "xii2", "campaign": "xii", "number": 2,
-  "title": "Hush",
+  "title": "Hush!",
   "map": "Sunken Harbour",
   "minutes": 16, "sea": "Slow", "seaFrom": 240, "hour": "Night", "seed": 72,
   "briefing": [
     {"who": "awadein", "text": "The door has two handles. One is with us. One is with her.", "mood": "as if both were his fault and his merit"},
     {"who": "iran", "text": "I would never touch a thing that is not mine. Good night, Commander.", "mood": "far too warm, and far too early"},
-    {"who": "awadein", "text": "The village sleeps. And whoever wakes Teta Anisa, I have never met him.", "mood": "for the first time really afraid"}
+    {"who": "awadein", "text": "The village is asleep. If anybody wakes Teta Anisa, I have never met you.", "mood": "for the first time really afraid"}
   ],
   "players": [
     {"side": 0, "country": "egypt", "colour": 3},
@@ -37,13 +37,13 @@
     {"type": "grenadiers", "player": 2, "count": [1, 2, 2, 3], "at": "tent-c"}
   ],
   "goals": [
-    {"id": "sleep", "text": "Wait until the last lamp is out", "at": "camp", "seconds": 65},
+    {"id": "sleep", "text": "Wait until the lamps are out", "at": "camp", "seconds": 65},
     {"id": "round", "text": "Go around the village", "at": "south"},
     {"id": "search", "text": "Look into her three tents", "at": "parcels"},
     {"id": "bed", "text": "Make her bed again", "at": "tent-c", "seconds": [115, 120, 160, 165]},
-    {"id": "cart", "text": "Stand in the way of her cart", "at": "field"},
+    {"id": "cart", "text": "Block the way of her cart", "at": "field"},
     {"id": "back", "text": "Bring both handles to your camp", "at": "home", "carry": "thief"},
-    {"id": "keep", "text": "Keep both until the sun is up", "at": "home", "seconds": [170, 175, 225, 220]}
+    {"id": "keep", "text": "Keep both until sunrise", "at": "home", "seconds": [170, 175, 225, 220]}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "sleep"}]},
@@ -51,7 +51,7 @@
     {"id": "shouts", "when": [{"after": "nobody", "seconds": 7}], "do": [{"say": "simsim", "text": "Rayes Awadein. You are shouting.", "mood": "whispers, very kindly"}]},
     {"id": "out", "when": [{"after": "start", "seconds": 65}], "do": [{"done": "sleep"}, {"goal": "round"}]},
     {"id": "first-window", "when": [{"counts": "Windows", "least": 1}, {"not": "sun"}], "do": [{"say": "awadein", "text": "Hush! There is light in a window!", "mood": "a whisper that breaks glass"}]},
-    {"id": "awake", "when": [{"counts": "Windows", "least": 3}, {"not": "sun"}], "do": [{"say": "anisa", "text": "I am awake, children. I was all the time. Go on, go on.", "mood": "from behind a shutter, knitting"}]},
+    {"id": "awake", "when": [{"counts": "Windows", "least": 3}, {"not": "sun"}], "do": [{"say": "anisa", "text": "I am awake, children. I was the whole time. Go on, go on.", "mood": "from behind a shutter, knitting"}]},
     {"id": "passed", "when": [{"after": "out"}, {"near": "south", "least": 4}], "do": [{"done": "round"}, {"goal": "search"}]},
     {"id": "tent1", "when": [{"after": "passed"}, {"opened": 1}], "do": [{"say": "simsim", "text": "A backgammon board. She was winning. Against herself.", "mood": "impressed"}]},
     {"id": "tent2", "when": [{"after": "passed"}, {"opened": 2}], "do": [{"say": "awadein", "text": "Forty pairs of slippers, all in a line. That is an army!", "mood": "for once with real respect"}]},
@@ -60,7 +60,7 @@
       {"send": {"type": "mule", "player": 2, "count": [0, 1, 1, 1], "at": "boat", "order": "Attack", "to": "tent-a"}}]},
     {"id": "tent3", "when": [{"after": "passed", "seconds": 20}, {"opened": 3}], "wait": 4, "do": [{"done": "search"}, {"say": "simsim", "text": "The handle! Under the pillow. Of course under the pillow.", "mood": "holds it up like a fish"}]},
     {"id": "bed-again", "when": [{"after": "tent3", "seconds": 6}], "do": [{"goal": "bed"}, {"say": "awadein", "text": "Now make her bed again! Nobody must notice that we were here!", "mood": "says it between two explosions"}]},
-    {"id": "made", "when": [{"after": "bed-again", "seconds": [115, 120, 160, 165]}], "do": [{"done": "bed"}, {"say": "simsim", "text": "Made. And I left a tea beside it. So that she wakes up nicely.", "mood": "proud of the corners"}]},
+    {"id": "made", "when": [{"after": "bed-again", "seconds": [115, 120, 160, 165]}], "do": [{"done": "bed"}, {"say": "simsim", "text": "Done. And I left a tea beside it, so that she wakes up nicely.", "mood": "proud of the corners"}]},
     {"id": "elegant", "when": [{"after": "made", "seconds": 6}], "do": [{"goal": "cart"}, {"look": "camp", "seconds": 12},
       {"send": {"type": "gold-runner", "player": 2, "at": "camp", "tag": "thief", "name": "Golnar's cart", "calm": true, "least": 100, "order": "Stand"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 1, 2, 2], "at": "bend", "order": "Hold", "to": "bend"}},

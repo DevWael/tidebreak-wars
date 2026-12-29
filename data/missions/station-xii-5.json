@@ -5,8 +5,8 @@
   "minutes": 15, "sea": "Normal", "seaFrom": 350, "hour": "Dusk", "seed": 75,
   "briefing": [
     {"who": "anisa", "text": "Take the handles from the cabinet. Touch anything else, and I will know.", "mood": "she will know"},
-    {"who": "iran", "text": "One of us at each handle, Commander. Alone nobody opens it. How annoying.", "mood": "not annoyed at all"},
-    {"who": "awadein", "text": "In twenty minutes the water is back. This time really.", "mood": "has a new watch, and does not trust it"}
+    {"who": "iran", "text": "One of us at each handle, Commander. Nobody opens it alone. How annoying.", "mood": "not annoyed at all"},
+    {"who": "awadein", "text": "In twenty minutes the water is back. This time I mean it.", "mood": "has a new watch, and does not trust it"}
   ],
   "players": [
     {"side": 0, "country": "egypt", "colour": 3},
@@ -38,7 +38,7 @@
     {"id": "bring", "text": "Bring both handles to the door", "at": "door", "carry": "handles"},
     {"id": "pull", "text": "Guard the door while both pull", "at": "door", "seconds": [150, 165, 175, 185]},
     {"id": "enter", "text": "Go in", "at": "door"},
-    {"id": "glasses", "text": "Bring the glasses home before the sea", "at": "home", "carry": "tray", "until": "Flood", "counts": "Glasses", "of": "tray", "need": 12}
+    {"id": "glasses", "text": "Bring the glasses home in time", "at": "home", "carry": "tray", "until": "Flood", "counts": "Glasses", "of": "tray", "need": 12}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "wait"}]},
@@ -50,7 +50,7 @@
       {"send": {"type": "conscripts", "player": 3, "count": [1, 2, 2, 3], "at": "east", "order": "Attack", "to": "square"}},
       {"send": {"type": "bulwark", "player": 3, "count": [0, 0, 1, 1], "at": "north", "order": "Attack", "to": "square"}}]},
     {"id": "both-there", "when": [{"after": "gone"}, {"near": "door", "who": "handles", "least": 1}], "do": [{"done": "bring"}, {"goal": "pull"}, {"order": "handles", "task": "Stand"}, {"say": "awadein", "text": "One, two, pull! No. Together! One, two...", "mood": "helps by counting"}]},
-    {"id": "push", "when": [{"after": "both-there", "seconds": 40}], "do": [{"say": "iran", "text": "Commander? It says «push».", "mood": "has put her glasses on"}]},
+    {"id": "push", "when": [{"after": "both-there", "seconds": 40}], "do": [{"say": "iran", "text": "Commander? It says “push”.", "mood": "has put her glasses on"}]},
     {"id": "opens", "when": [{"after": "both-there", "seconds": [150, 165, 175, 185]}], "do": [{"done": "pull"}, {"goal": "enter"}, {"order": "theirs", "task": "Stand"}, {"holds": "theirs"}, {"look": "door", "seconds": 45}, {"say": "iran", "text": "After you, Commander.", "mood": "one step back, with a bow"}]},
     {"id": "never", "when": [{"after": "opens", "seconds": 5}], "do": [{"say": "awadein", "text": "Never! The guest goes first!", "mood": "blocks the way out of politeness"}]},
     {"id": "elder", "when": [{"after": "opens", "seconds": 9}], "do": [{"say": "iran", "text": "Impossible. The elder goes first.", "mood": "looks at Teta Anisa"}]},
@@ -60,13 +60,13 @@
       {"send": {"type": "gold-runner", "player": 1, "at": "square", "tag": "simsim", "name": "Sesame", "model": "tea-cart", "calm": true, "least": 100, "order": "Move", "to": "by-door"}},
       {"say": "simsim", "text": "Sorry! Mind your backs! It is getting cold!", "mood": "walks straight through two armies with a tray"}]},
     {"id": "cafe", "when": [{"after": "through", "seconds": 6}], "do": [{"done": "enter"}, {"say": "simsim", "text": "Everybody... it is a café!", "mood": "whispers, as other people do before a treasure"}]},
-    {"id": "names", "when": [{"after": "cafe", "seconds": 5}], "do": [{"say": "iran", "text": "Names on the wall. Two and two. Everybody who ever came here to fight.", "mood": "without any syrup, for the first time"}]},
-    {"id": "last-two", "when": [{"after": "names", "seconds": 7}], "do": [{"say": "awadein", "text": "The last two, 1962. «Station Twelve: not needed.»", "mood": "reads slowly"}]},
-    {"id": "lent", "when": [{"after": "last-two", "seconds": 7}], "do": [{"say": "anisa", "text": "I lent them twelve glasses. They said: tomorrow you have them back.", "mood": "has waited, and is not even angry"}]},
-    {"id": "twelve", "when": [{"after": "lent", "seconds": 7}], "do": [{"say": "iran", "text": "Twelve... glasses. That is the twelve?!", "mood": "sits down"}]},
+    {"id": "names", "when": [{"after": "cafe", "seconds": 5}], "do": [{"say": "iran", "text": "Names on the wall, two by two. Everybody who ever came here to fight.", "mood": "without any syrup, for the first time"}]},
+    {"id": "last-two", "when": [{"after": "names", "seconds": 7}], "do": [{"say": "awadein", "text": "The last two, 1962: “Station Twelve. Not needed.”", "mood": "reads slowly"}]},
+    {"id": "lent", "when": [{"after": "last-two", "seconds": 7}], "do": [{"say": "anisa", "text": "I lent them twelve glasses. They said I would have them back tomorrow.", "mood": "has waited, and is not even angry"}]},
+    {"id": "twelve", "when": [{"after": "lent", "seconds": 7}], "do": [{"say": "iran", "text": "Twelve... glasses. THAT is the twelve?!", "mood": "sits down"}]},
     {"id": "said", "when": [{"after": "twelve", "seconds": 5}], "do": [{"goal": "glasses"}, {"calm": 0}, {"fights": "theirs"}, {"order": "theirs", "task": "Hunt"}, {"gone": "simsim"},
       {"send": {"type": "gold-crawler", "player": 0, "at": "door", "tag": "tray", "name": "Twelve Glasses", "model": "tea-cart", "calm": true, "least": 17}},
-      {"say": "anisa", "text": "I said so from the first day. Glasses. And now they come home.", "mood": "claps her hands, and the war goes on"}]},
+      {"say": "anisa", "text": "I said so from the first day: glasses. And now they come home.", "mood": "claps her hands, and the war goes on"}]},
     {"id": "chase", "when": [{"after": "said", "seconds": 5}], "every": [44, 36, 32, 32], "times": 9, "until": "home-again", "do": [
       {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "west-beach", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 2, "count": [0, 1, 2, 3], "at": "west-beach", "order": "Hunt"}},

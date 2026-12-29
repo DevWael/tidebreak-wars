@@ -29,9 +29,9 @@
   ],
   "events": [
     {"id": "start", "do": [{"goal": "army"}, {"look": "berth", "seconds": 12}]},
-    {"id": "knows", "wait": 30, "do": [{"say": "awadein", "text": "Islands do not walk. I have been at sea for forty years. Islands do not stand up.", "mood": "a man of science"}]},
+    {"id": "knows", "wait": 30, "do": [{"say": "awadein", "text": "Forty years at sea, and I tell you: islands do not stand up.", "mood": "a man of science"}]},
     {"id": "rises", "when": [{"after": "knows"}, {"isle": "Rises"}], "wait": 7, "do": [{"done": "army"}, {"goal": "hold"}, {"look": "berth", "seconds": 14}, {"say": "awadein", "text": "It stood up.", "mood": "very quietly"}]},
-    {"id": "postpone", "when": [{"after": "rises", "seconds": 8}], "do": [{"say": "iran", "text": "Commander, shall we postpone our quarrel? I lend you tanks. Bring them back clean.", "mood": "business before pleasure"},
+    {"id": "postpone", "when": [{"after": "rises", "seconds": 8}], "do": [{"say": "iran", "text": "Commander, shall we postpone our quarrel? I will lend you tanks. Bring them back clean.", "mood": "business before pleasure"},
       {"send": {"type": "mirror-tank", "player": 0, "count": [4, 3, 3, 5], "at": "garage"}}]},
     {"id": "kneels", "when": [{"after": "postpone"}, {"isle": "Sits"}], "do": [{"done": "hold"}, {"goal": "shoot"}, {"look": "isle", "seconds": 14}, {"say": "simsim", "text": "It has windows. With curtains.", "mood": "a waiter sees such things"}]},
     {"id": "enough", "when": [{"after": "kneels"}, {"isle": "Rises"}], "wait": 6, "do": [{"done": "shoot"}, {"goal": "beach"},
@@ -51,7 +51,7 @@
       {"send": {"type": "halberd", "player": 3, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "isle"}},
       {"send": {"type": "skiff-lancer", "player": 3, "count": [1, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}},
       {"send": {"type": "missile-team", "player": 3, "count": [0, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}}]},
-    {"id": "kettle", "when": [{"after": "six", "seconds": 60}, {"tide": "Flood"}], "do": [{"done": "guard"}, {"peace": true}, {"look": "isle", "seconds": 20}, {"say": "karima", "text": "Come up, Anisa. The kettle is on. Since sixty-four years.", "mood": "as if it were nothing"}]},
+    {"id": "kettle", "when": [{"after": "six", "seconds": 60}, {"tide": "Flood"}], "do": [{"done": "guard"}, {"peace": true}, {"look": "isle", "seconds": 20}, {"say": "karima", "text": "Come up, Anisa. The kettle has been on for sixty-four years.", "mood": "as if it were nothing"}]},
     {"id": "sugar", "when": [{"after": "kettle", "seconds": 8}], "do": [{"say": "anisa", "text": "Then it should be hot by now.", "mood": "goes up, slowly, and does not take anybody's arm"}]},
     {"id": "won", "when": [{"after": "kettle", "seconds": 15}], "do": [{"end": "won"}]},
 

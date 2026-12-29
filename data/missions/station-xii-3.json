@@ -33,10 +33,10 @@
     {"id": "army", "text": "Build an army", "seconds": [330, 330, 330, 330]},
     {"id": "wait", "text": "Stand still here until Sesame comes", "at": "stand", "lures": "simsim"},
     {"id": "in", "text": "Follow his tray into East Watch", "at": "watch", "lures": "simsim"},
-    {"id": "lure", "text": "Stand still here, so that he leaves your gate", "at": "away"},
+    {"id": "lure", "text": "Stand still here to lure him", "at": "away"},
     {"id": "clear", "text": "Clear your gate", "at": "my-gate"},
     {"id": "crane", "text": "Bring the crane to the lighthouse", "at": "light", "carry": "crane"},
-    {"id": "lift", "text": "Hold the lighthouse while it is lifted", "at": "light", "seconds": [110, 120, 130, 140]}
+    {"id": "lift", "text": "Hold the lighthouse during the lift", "at": "light", "seconds": [110, 120, 130, 140]}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "army"}]},
@@ -46,7 +46,7 @@
       {"send": {"type": "mule", "player": 2, "count": [0, 1, 2, 2], "at": "hers", "order": "Attack", "to": "base"}},
       {"send": {"type": "mirror-tank", "player": 2, "count": [0, 0, 0, 1], "at": "hers", "order": "Attack", "to": "base"}}]},
     {"id": "go", "when": [{"after": "start", "seconds": 330}], "do": [{"done": "army"}, {"goal": "wait"}, {"look": "yard", "seconds": 14}, {"say": "awadein", "text": "Those guns see everything. But have you ever seen a gun without a tea break?", "mood": "wiser than he knows"}]},
-    {"id": "stands", "when": [{"after": "go", "seconds": 5}, {"near": "simsim", "reach": 40, "least": 4}, {"near": "stand", "least": 4}], "wait": 5, "do": [{"done": "wait"}, {"goal": "in"}, {"order": "simsim", "task": "Serves"}, {"say": "simsim", "text": "Drink. And then I go to the gentlemen with the cannons. They take five sugars.", "mood": "gossips"}]},
+    {"id": "stands", "when": [{"after": "go", "seconds": 5}, {"near": "simsim", "reach": 40, "least": 4}, {"near": "stand", "least": 4}], "wait": 5, "do": [{"done": "wait"}, {"goal": "in"}, {"order": "simsim", "task": "Serves"}, {"say": "simsim", "text": "Drink up. Next are the gentlemen with the cannons. They take five sugars.", "mood": "gossips"}]},
     {"id": "nudge", "when": [{"after": "go", "seconds": 60}, {"near": "stand", "least": 4}, {"not": "stands"}, {"not": "inside"}], "do": [{"order": "simsim", "task": "Move", "to": "stand"}]},
     {"id": "inside", "when": [{"after": "go", "seconds": 10}, {"near": "watch", "least": 4}], "wait": 3, "do": [{"done": "wait"}, {"done": "in"}, {"join": "guns"}, {"join": "guard"}, {"join": "crane"},
       {"say": "iran", "text": "You walked in behind a tea tray. I am annoyed. And a little in love.", "mood": "claps, slowly, with gloves"}]},
