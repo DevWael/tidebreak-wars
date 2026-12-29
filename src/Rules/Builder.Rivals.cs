@@ -269,7 +269,7 @@ public sealed partial class Builder
         if (goal < 0) return;
         // Slow ones stay at home when it is far: they would come one by one, or not at all.
         int far = Metres(Base, goal);
-        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && CrossesOver(_world.Kind[i]) && !_world.TypeOf(i).OnlySinks && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (GoesBySea(i) && sea ? !IsOfFleet(i) : land && _world.Kind[i] != Mover.Ship && (far < (_presses ? 800 : 450) || _world.SpeedOf(i) > 250)) && Far(_world.CellOf(i), Base) < 300_000L * 300_000)];
+        int[] ready = [.. _mine.Where(i => _role[i] == Post.Army && !Rests(i) && CrossesOver(_world.Kind[i]) && !_world.TypeOf(i).OnlySinks && _world.TypeOf(i).Damage > 0 && !_world.TypeOf(i).Jet && _world.Health[i] > _world.TypeOf(i).Health * 60 && (GoesBySea(i) && sea ? !IsOfFleet(i) : land && _world.Kind[i] != Mover.Ship && (far < (_presses ? 800 : 450) || _world.SpeedOf(i) > 250)) && Far(_world.CellOf(i), Base) < 300_000L * 300_000)];
         int keep = land ? NeededAtHome() * OneStrong : 0;
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
@@ -278,6 +278,7 @@ public sealed partial class Builder
         if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
         int target = Goal(Base, sea, size >= StrongNow || _presses && IsStronger(size));
         if (target < 0 || land && (!IsFit(ready) || !HasLooked(target))) return;
+        if (land && Feigns(ready, target)) return;
         if (land) AskForArmy(target, ready, expects, goes: true);
         int camp = _presses && land && _match.Players.Count(p => !p.Out) <= LastFew ? Assembly(target, ready) : -1;
         bool stops = land && !CanCross(Base, target, ready); // on the way, where it is dry

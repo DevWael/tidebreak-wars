@@ -9,6 +9,10 @@ internal enum Thought
     Believes = 1,
     /// <summary>It strikes an army before its base when the sea is about to close the way home behind it.</summary>
     Traps = 2,
+    /// <summary>A group that is losing its fight goes home together, as long as somebody is left.</summary>
+    Lives = 4,
+    /// <summary>A few quick ones show themselves somewhere else before its army comes.</summary>
+    Feints = 8,
     All = -1,
 }
 
