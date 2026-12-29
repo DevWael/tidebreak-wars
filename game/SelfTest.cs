@@ -1923,7 +1923,12 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>All buttons of the menu are inside the picture.</summary>
-    private bool Fits() => Find<Button>(main).Where(b => b.IsVisibleInTree()).All(b => GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+    private bool Fits()
+    {
+        Button? off = Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && !GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()));
+        if (off != null) GD.Print($"     the key '{off.Text}' {off.Name} {off.GetGlobalRect()} is not on the screen");
+        return off == null;
+    }
 
     /// <summary>Changes a key on the screen like a player, uses it in the match, and brings the standard keys back.</summary>
     private async Task CheckControls(Battle battle)
