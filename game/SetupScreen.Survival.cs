@@ -25,7 +25,7 @@ public sealed partial class SetupScreen
 
         Heading(false, T("Enemies"), true);
         Nation? enemy = Nation.Find(MatchChoice.Enemy);
-        AddBand(false, new Band { Name = "Country1", Nation = enemy, Called = enemy == null ? T("Surprise") : Shown(enemy.Name), Says = [(WavesAt(MatchChoice.Level), Kit.Rest)] }); // no text
+        AddBand(false, new Band { Name = "Country1", Nation = enemy, Called = enemy == null ? T("Surprise") : Shown(enemy.Name), Says = [(T($"First wave after {Records.Time(SurvivalLevel.Of(MatchChoice.Level).First)}"), Kit.Rest)] }); // no text
 
         static string Called(BotLevel? friend) => friend is { } plays ? T(MatchChoice.NameOf(plays)) : T("Alone");
     }

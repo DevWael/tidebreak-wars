@@ -64,7 +64,11 @@ public partial class SelfTest(Main main) : Node
             return;
         }
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
-        Check("all four levels can be chosen", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && Enum.GetNames<BotLevel>().All(b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains) && GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect())));
+        Check("with one enemy his level stands once, in his band", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "LevelOfAll") && Find<SidesScreen.Band>(main).Single(b => b.IsVisibleInTree() && b.Name == "Country1").Says.Any(s => s.Words == $"{MatchChoice.Level}"));
+        await HitKey("Country1");
+        Check("all four levels can be chosen", Enum.GetNames<BotLevel>().All(l => Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == $"Level{l}" && GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()))));
+        await Tap(Key.Escape);
+        await Frames(2);
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
         MatchChoice.SetSea(SeaSpeed.Normal); // the rest of the test knows the moments of the normal tide
         Check("a new player starts on a big map", MatchChoice.Map == MatchChoice.FirstMap && MatchChoice.Open.Any(m => m.Title == MatchChoice.FirstMap));
@@ -2278,6 +2282,18 @@ public partial class SelfTest(Main main) : Node
         string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
         if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Button? key = FindButton(main, page == null ? text : Shown(page));
+        // With one enemy his level is chosen in his own panel.
+        if (key == null && Enum.TryParse(text, out BotLevel _) && Find<SidesScreen.Band>(main).Where(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")).ToArray() is [var only])
+        {
+            await Click(only.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(2);
+            key = Find<Button>(main).First(b => b.IsVisibleInTree() && b.Name == $"Level{text}");
+            await Click(key.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
+            await Tap(Key.Escape);
+            await Frames(2);
+            return;
+        }
         // Not a key, but a line in the list of a field: the field first.
         if (key == null && Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(text)) is { } field)
         {
