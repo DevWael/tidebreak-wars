@@ -139,6 +139,7 @@ public abstract partial class HudPart(Hud hud) : Control
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
         if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
+        Look.Fresh(); // a tile of a page in Arabic may have been the last
         _areas.Clear();
         _buttons.Clear();
         hud.Sight.Refresh(Battle.Camera);

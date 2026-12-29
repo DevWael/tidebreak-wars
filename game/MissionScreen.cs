@@ -232,7 +232,7 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         // It fills its frame, which is the same for every mission. What does not fit is cut where nothing is marked.
         Vector2[] marks = [.. Marks().Select(m => m * scale)];
         Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
-        var box = new Rect2((Size / 2 - middle).Clamp(Size - size, Vector2.Zero), size);
+        var box = new Rect2((Size / 2 - middle).Clamp((Size - size).Min(Vector2.Zero), Vector2.Zero), size);
         DrawTextureRect(sea, box, false);
         DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Look.Brass, false, 2);
         Vector2 At(int[] place) => box.Position + new Vector2(place[0], place[1]) * scale;
