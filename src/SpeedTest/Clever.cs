@@ -88,6 +88,7 @@ internal static class Clever
         var losses = new List<Loss>();
         int players = match.Players.Length;
         int[] seaTold = new int[players];
+        int[,] flats = new int[players, Tide.Cycle / (30 * Second) + 1];
         long[] seaHeld = new long[players];
         long[] poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
         int[] type = new int[world.X.Length], x = new int[world.X.Length], y = new int[world.X.Length], player = new int[world.X.Length], hit = new int[world.X.Length], hurt = new int[world.X.Length];
@@ -127,6 +128,9 @@ internal static class Clever
                 if (world.Kind[i] == Mover.Land && world.IsCarried(i)) wasCarried[i] = world.Tick;
             }
             if (world.Tick % (5 * Second) != 0) continue;
+            // On the flats: at which second of the normal tide its fighting vehicles stand on ground that the sea will cover.
+            for (int i = 0; i < world.Count; i++)
+                if (lived[i] && !world.IsLifted(i) && world.Kind[i] == Mover.Land && world.TypeOf(i).Damage > 0 && world.CellOf(i) is var on && world.Map.EverOpen(Mover.Land, on) && !world.Map.NeverCloses(Mover.Land, on)) flats[player[i], world.Map.Clock.At(world.Tick) / (30 * Second)]++;
             // Five or more of one player in the water at once: who, with which order, and how long the sea is there already.
             for (int p = 0; p < players; p++)
             {
@@ -163,6 +167,7 @@ internal static class Clever
             foreach (var g in losses.GroupBy(l => (l.Player, Time: l.Tick / (45 * Second), l.X / 150, l.Y / 150)).OrderByDescending(g => g.Sum(l => l.Cost) - Others(g.First(), g.Key.Player, g.Key.Time)).Take(6))
                 text.AppendLine($"   minute {g.First().Tick / 1200.0:F1} {world.Map.Clock.Phase(g.First().Tick)}: {match.Setup.Players[g.Key.Player].Country} loses {g.Sum(l => l.Cost)} for {Others(g.First(), g.Key.Player, g.Key.Time)} at {g.First().X},{g.First().Y}: {string.Join(", ", g.GroupBy(l => l.Why + ": " + l.What).OrderByDescending(w => w.Sum(l => l.Cost)).Take(5).Select(w => $"{w.Count()} {w.Key}"))}");
         text.AppendLine($"   in the water: {string.Join("/", seaHeld.Select(v => v * 5))} unit seconds");
+        if (story) for (int p = 0; p < players; p++) text.AppendLine($"   on the flats, for each half minute of the tide from low water on: {match.Setup.Players[p].Country} {string.Join(" ", Enumerable.Range(0, flats.GetLength(1)).Select(n => flats[p, n]))}");
         if (story) foreach (var t in told) text.AppendLine(t.Text);
         text.AppendLine($"   attacks: {string.Join(", ", Enumerable.Range(0, players).Select(p => told.Where(t => t.Player == p) is var own ? $"{own.Count()} ({own.Count(t => t.Lost > t.Won * 3 / 2)} bad), lost {own.Sum(t => t.Lost)}, destroyed {own.Sum(t => t.Won)}" : ""))}");
         return (losses, text.ToString());
