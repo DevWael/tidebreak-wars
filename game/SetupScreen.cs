@@ -16,7 +16,6 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     private int PanelEdge => _tight ? 14 : 20;
 
-    private readonly Dictionary<string, FlagKey> _own = [];
     private OwnPicture _picture = null!;
     private VBoxContainer _facts = null!, _players = null!;
     private HBoxContainer _changed = null!;
@@ -37,8 +36,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         (_window, _leave, _list, _note) = (null, null, null, "");
         _tight = Menu.Tight;
         (_short, _marks) = (Newcomer.HasShortSetup, null);
-        _own.Clear();
-        _colours.Clear();
+        _wishes = null;
         _shores.Clear();
         _sea = -1;
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), dark: 0.52f);
@@ -87,56 +85,21 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     private void AddCountry(HBoxContainer into)
     {
-        VBoxContainer panel = Menu.Panel(into, _tight ? 7 : 11, _tight ? 430 : 520, sides: PanelEdge, above: PanelEdge);
-        panel.AddChild(_picture = new OwnPicture { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130) });
-        if (_short)
-        {
-            _facts = Menu.Column(panel, 2);
-            Button key = Menu.Key(panel, T("Your country"), () => PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); }), 120, 58, size: 21, icon: "flag");
-            key.Name = "OwnCountry"; // no text
-            return;
-        }
-        AddColours(panel);
-        AddFlags(panel, _own, id => { MatchChoice.SetCountry(id); Refresh(); }, _tight ? 58 : 70, 6);
-        Menu.Line(panel);
-        _facts = Menu.Column(panel, _tight ? 2 : 6);
-        _facts.CustomMinimumSize = new Vector2(0, _tight ? 176 : 196); // so that nothing jumps from country to country
+        VBoxContainer panel = Menu.Panel(into, _tight ? 9 : 14, _tight ? 430 : 520, sides: PanelEdge, above: PanelEdge);
+        // The picture is the key: the countries are behind it.
+        var country = new Button { Name = "OwnCountry", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand }; // no text
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) country.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
+        country.Pressed += () => { Main.Click(); PickCountry(T("Your country"), false, MatchChoice.Country, id => { MatchChoice.SetCountry(id); Close(); }); };
+        panel.AddChild(country);
+        country.AddChild(_picture = new OwnPicture { Key = country });
+        _picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _facts = Menu.Column(panel, _tight ? 3 : 7);
+        if (!_short) _facts.CustomMinimumSize = new Vector2(0, _tight ? 96 : 112); // so that nothing jumps from country to country
+        if (_short) return;
+        _wishes = Menu.Row(panel, 6);
     }
 
-    private readonly List<ColourKey> _colours = [];
-
-    /// <summary>The own colour with one press. What a computer has cannot be taken.</summary>
-    private void AddColours(VBoxContainer into)
-    {
-        _colours.Clear();
-        HBoxContainer row = Menu.Row(into, 6);
-        for (int n = 0; n < Sides.Colours; n++)
-        {
-            int colour = n;
-            var key = new ColourKey(n) { Name = $"Own{n}", CustomMinimumSize = new Vector2(30, 34), SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            key.Pressed += () => { Main.Click(); MatchChoice.SetColour(0, colour); _note = ""; Refresh(); Callable.From(FillPlayers).CallDeferred(); };
-            row.AddChild(key);
-            _colours.Add(key);
-        }
-    }
-
-    /// <summary>A colour to choose for yourself. A cross says that a computer has it. Nothing can be chosen while the settings give each side its fixed colour.</summary>
-    private sealed partial class ColourKey(int colour) : Tile
-    {
-        private bool Taken => MatchChoice.HolderOfColour(colour) > 0;
-        public void Mark() { (Chosen, Disabled) = (MatchChoice.Colour == colour && !Settings.Has(Habit.PlainSides), Taken || Settings.Has(Habit.PlainSides)); QueueRedraw(); }
-
-        public override void _Draw()
-        {
-            var box = new Rect2(3, 3, Size.X - 6, Size.Y - 6);
-            DrawRect(box.Grow(3), Chosen ? Colors.White : IsHovered() && !Disabled ? Menu.Sea : Menu.Dark);
-            if (Chosen) DrawRect(box.Grow(0.5f), Menu.Dark);
-            DrawRect(Chosen ? box.Grow(-1.5f) : box, new Color(Sides.Shade(colour), Disabled ? 0.35f : 1));
-            if (Taken) Look.Icon(this, "lost", box.GetCenter(), 20, Menu.Ink);
-        }
-
-        protected override void Paint() { }
-    }
+    private HBoxContainer? _wishes; // the own colour and place
 
     /// <summary>All ten countries in two rows, one for each union.</summary>
     internal static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
@@ -155,8 +118,8 @@ public sealed partial class SetupScreen : ChoiceScreen
         }
     }
 
-    /// <summary>The button of a country, for the self-test. Those of an opponent are only there while their window is open.</summary>
-    public Button KeyOf(string country, bool enemy) => (enemy ? _other : _own)[country];
+    /// <summary>The button of a country in the window that is open, for the self-test.</summary>
+    public Button KeyOf(string country) => _other[country];
 
     /// <summary>Who plays with whom, for the self-test.</summary>
     public string OpponentAbout => MatchChoice.Many ? MatchChoice.Line : "";
@@ -319,10 +282,8 @@ public sealed partial class SetupScreen : ChoiceScreen
 
     private void Refresh()
     {
-        foreach ((string id, FlagKey key) in _own) key.Mark(id == MatchChoice.Country);
         foreach (ShoreKey key in _shores) key.Mark();
         MarkOwn();
-        foreach (ColourKey key in _colours) key.Mark();
         Nation own = Nation.Find(MatchChoice.Country)!;
         _picture.Show(own, MatchChoice.Bases);
         ShowFacts(own);
@@ -338,7 +299,6 @@ public sealed partial class SetupScreen : ChoiceScreen
     {
         foreach (Node old in _facts.GetChildren()) { _facts.RemoveChild(old); old.QueueFree(); }
         if (_short) { Line("wave", T("Strong at"), nation.Strong); return; }
-        if (MatchChoice.Bases) Line("shield", T("Strength"), nation.Gift);
         if (MatchChoice.Bases && MatchChoice.Weapons != MassWeapons.None && nation.Armed) Line("nuclear", T("Weapon"), nation.Weapon);
         Line("wave", T("Strong at"), nation.Strong);
         Line("warning", T("Weak at"), nation.Weak);
@@ -525,6 +485,8 @@ public sealed partial class SetupScreen : ChoiceScreen
         private Nation? _nation;
         private Texture2D? _unit;
         private string _name = "";
+        /// <summary>The key that it lies on, or nothing.</summary>
+        public Button? Key { get; init; }
 
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // the commander breathes
@@ -555,7 +517,15 @@ public sealed partial class SetupScreen : ChoiceScreen
             Look.Plain(this, new Vector2(96, Size.Y - 39), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), 34, room - 86, Look.Title), Menu.Ink, font: Look.Title);
             Look.Plain(this, new Vector2(96, Size.Y - 13), nation.Specialty, Menu.Letters(nation.Specialty, 19, room - 86, Look.Strong), Menu.Gold, font: Look.Strong);
             if (_name != "") Look.Text(this, new Vector2(14, 30), _name, 19, Menu.Ink, font: Look.Strong);
-            DrawRect(box, new Color(Look.Brass, 0.8f), false, 2);
+            bool hot = Key?.IsHovered() == true || Key?.HasFocus() == true;
+            DrawRect(box, hot ? Menu.Gold : new Color(Look.Brass, 0.8f), false, hot ? 4 : 2);
+            if (Key != null)
+            {
+                // The same arrow as on the country of a computer.
+                var at = new Vector2(Size.X - 26, 26);
+                DrawCircle(at, 17, new Color(Menu.Dark, 0.8f), true, -1, true);
+                Look.Icon(this, "right", at, 20, hot ? Colors.White : Menu.Sea);
+            }
             Look.Straight(this);
         }
     }

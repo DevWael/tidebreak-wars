@@ -321,7 +321,7 @@ public partial class Main : Node
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
         if (persons != null) Sides.Persons = persons;
-        if (!await Step(T("Loading"), 0.35f)) return;
+        if (!await Step(0.35f)) return;
         // The last battle is gone now, but its pictures and lists lie in the memory until somebody tidies up: on another map that was one GB more.
         if (_matches > 0) LoadClock.Of("what the last match left", TidyUp);
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
@@ -335,10 +335,10 @@ public partial class Main : Node
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
-        if (!await Step(T("Loading"), 0.55f)) return;
+        if (!await Step(0.55f)) return;
         LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together, WhatIf = whatIf != null }));
         Battle battle = _battle!;
-        if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
+        if (!await Step(0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(whatIf != null);
@@ -347,7 +347,7 @@ public partial class Main : Node
         battle.Paused = true;
         // Beside the first pictures. A sharp battle has none: its R begins again in one second.
         Task<bool> start = saved == null && replay == null && together == null && whatIf == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
-        if (!await Step(T("Loading"), 1)) return;
+        if (!await Step(1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
         battle.HurryOverture();
         long waits = LoadClock.Mark;
@@ -377,10 +377,10 @@ public partial class Main : Node
             return IsInstanceValid(this) && IsInsideTree();
         }
 
-        // Two pictures, so that the words are on the screen before the work begins.
-        async Task<bool> Step(string text, float share)
+        // Two pictures, so that the bar is on the screen before the work begins.
+        async Task<bool> Step(float share)
         {
-            screen.Show(text, share);
+            screen.Show(share);
             return await Frame() && await Frame();
         }
     }
@@ -524,12 +524,12 @@ public partial class Main : Node
             case "medals-all": SampleRecord.Use(SampleRecord.AllMedals()); ShowRecord(true); break;
             case "medals-old": SampleRecord.Use([.. SampleRecord.Varied(37).Select(m => m with { Deeds = null })]); ShowRecord(true); break;
             case "medal-art": Show(new MedalSheet()); break;
-            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show(T("Loading"), 0.62f); break;
+            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show(0.62f); break;
             case "loading-teams" or "loading-eight":
                 string[] countries = ["egypt", "germany", "usa", "france", "pakistan", "ukraine", "russia", "iran"];
                 var many = new LoadingScreen(new MatchSetup(1, [.. countries.Take(name == "loading-teams" ? 4 : 8).Select((c, n) => new PlayerSetup((byte)n, n == 0 ? null : BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Bases));
                 Show(many);
-                many.Show(T("Loading"), 0.62f);
+                many.Show(0.62f);
                 break;
             case "pause": ShowPause(); break;
             case "armoury": ShowArmoury(); break;

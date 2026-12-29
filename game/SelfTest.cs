@@ -250,10 +250,10 @@ public partial class SelfTest(Main main) : Node
         await Click(Find<Button>(main).Single(b => b.Name == "Country1").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
         Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
-        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
-        await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id).IsVisibleInTree() && setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
+        await Click(setup.KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
-        await Click(setup.KeyOf("north-korea", false).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(setup.KeyOf("north-korea").GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
         Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("north-korea", "germany") && kept.GetValue("match", "country").AsString() == "north-korea" && kept.GetValue("match", "enemy").AsString() == "germany");
@@ -1689,7 +1689,7 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
-        Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
+        Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
         Node? Medals() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "Medals");
         // Godot numbers equal names, so the cards are known by their picture. The headings have one too.
         MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is PanelContainer)];

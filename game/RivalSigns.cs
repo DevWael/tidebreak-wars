@@ -14,11 +14,12 @@ public static class RivalScore
 
     /// <param name="corner">The upper right corner of the picture.</param>
     /// <param name="part">How large: 1 for a picture of 414 units.</param>
-    public static void Draw(CanvasItem on, Vector2 corner, float part, Rivalry rivalry)
+    /// <param name="near">From 0 to 1: under the mouse come the highest level that was beaten, and the day.</param>
+    public static void Draw(CanvasItem on, Vector2 corner, float part, Rivalry rivalry, float near = 0)
     {
         if (rivalry.Standing == Standing.Unmet) return;
         int Big(float size) => Math.Max(1, (int)MathF.Round(size * part));
-        float right = corner.X, top = corner.Y, plate = Wide * part, tall = High * part;
+        float right = corner.X, top = corner.Y, plate = Wide * part, tall = Mathf.Lerp(66, High, near) * part;
         bool ahead = rivalry.Standing == Standing.Ahead, behind = rivalry.Standing == Standing.Behind;
         Color low = new(0.008f, 0.028f, 0.045f, 0.90f), back = ahead ? new(0.03f, 0.19f, 0.34f, 0.94f) : behind ? new(0.36f, 0.06f, 0.05f, 0.94f) : low;
         on.DrawPolygon([new(right - plate, top), new(right, top), new(right, top + tall), new(right - plate + 18 * part, top + tall)], [back, back, low, low]);
@@ -35,6 +36,7 @@ public static class RivalScore
         Number(rivalry.Lost, middle + 9 * part, HorizontalAlignment.Left, Theirs, behind, ahead);
         void Number(int count, float x, HorizontalAlignment side, Color colour, bool leads, bool follows) =>
             Look.Plain(on, new Vector2(x, line), $"{count}", Big(count > 9 ? 36 : leads ? 56 : follows ? 38 : 42), follows ? new Color(colour, 0.85f) : colour, side, Look.Title);
+        if (near < 0.9f) return;
         // The highest level at which the player has won.
         int best = rivalry.Best is { } level ? (int)level + 1 : 0;
         for (int n = 0; n < 4; n++) Look.Icon(on, "best", new Vector2(right - (80 - n * 21) * part, top + 68 * part), 19 * part, n < best ? Menu.Gold : new Color(1, 1, 1, 0.20f)); // no text

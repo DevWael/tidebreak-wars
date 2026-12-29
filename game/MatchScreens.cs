@@ -203,9 +203,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
         if (medals.Length > 0) AddMedals(all, WideTable, tight);
-        if (news.Length > 0) AddNews(all);
         VBoxContainer panel = Menu.Panel(all, tight ? 8 : 12, WideTable, sides: 30, above: tight ? 14 : 20);
         ComeUp((Control)panel.GetParent(), 0);
+        if (news.Length > 0) AddNews(panel);
         AddStory(panel, now, tight);
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
@@ -214,22 +214,22 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
         bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0 && (battle.Together != null || Conquests.Current?.HasMark(battle.Match.Setup.War) == true), first = Newcomer.IsEased(battle.Match.Setup), harder = won && battle.CanBeHarder && !first && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        // At the left the way out, then in quiet letters what few people need, and at the right the next match.
         HBoxContainer row = Menu.Row(all, 14);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        bool film = Film != null && Opened == null; // else it is on the page of the story
-        if (coast && film) Next(T("Film"), () => Film!(), 190, "film");
-        if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
-        if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
-        else if (RivalMatch.Of(battle.Match.Setup) != null) Next(T("Rivals"), () => Rivals?.Invoke(), 230, "person");
-        else if (battle.Together == null && !first) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        if (Film != null && Opened == null) Quiet(T("Film"), () => Film!()); // else it is on the page of the story
+        if (coast) { Menu.Gap(row); Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
+        if (daily) Quiet(T("Calendar"), () => Calendar?.Invoke()); // a day is what it is
+        else if (RivalMatch.Of(battle.Match.Setup) != null) Quiet(T("Rivals"), () => Rivals?.Invoke());
+        else if (battle.Together == null && !first) Quiet(T("Change set-up"), () => Change?.Invoke());
+        if (!(first && won)) Quiet(T("Send feedback"), () => Notes?.Invoke()); // there the next match is what counts
+        Menu.Gap(row);
         Next(battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), 310, battle.Together != null ? "person" : "again", !harder && !(first && won));
         if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
-        if (first && won) return; // the next match is what counts now
-        if (film) Next(T("Film"), () => Film!(), 190, "film");
-        Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
+
+        void Quiet(string name, Action press) => Menu.Link(row, name, press, 21);
 
         void AddTrouble()
         {
@@ -281,7 +281,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     /// <summary>One line in gold with at most two pieces of news.</summary>
     private void AddNews(VBoxContainer into)
     {
-        HBoxContainer line = Menu.Row(Plate(into, "News"), 14); // no text
+        HBoxContainer line = Menu.Row(into, 14);
+        line.Name = "News"; // no text
         Menu.Sign(line, "best", 28, Menu.Gold);
         Menu.Heading(line, T("New record"), 28, Menu.Gold);
         foreach (Best best in news.Take(2))

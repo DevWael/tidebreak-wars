@@ -73,7 +73,7 @@ public partial class SelfTest
         Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("NewCoast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("KindBases") && !Has("Own0") && !Has("Country1"), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
         await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
-        await Click(Page().KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(Page().KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("one key opens the countries", MatchChoice.Country == "germany" && Has("OwnCountry"));
         MatchChoice.SetCountry(usual.Players[0].Country!);
