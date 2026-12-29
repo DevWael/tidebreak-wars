@@ -169,7 +169,7 @@ void fragment() {
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);
-	float spark = (0.050 * pow(path, 50.0) + 0.9 * pow(path, 1400.0) * smoothstep(0.35, 0.9, bubbles)) * glitter.w * sun;
+	float spark = (0.050 * pow(path, 50.0) + 0.45 * pow(path, 1400.0) * smoothstep(0.35, 0.9, bubbles)) * glitter.w * sun;
 
 	colour = mix(mix(colour, vec3(0.80, 0.84, 0.83), foam), ice, iced) * dim * sun;
 	foam = max(foam, iced);
