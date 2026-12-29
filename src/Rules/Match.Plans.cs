@@ -116,18 +116,18 @@ public sealed partial class Match
         return there;
     }
 
-    /// <summary>What a side sees of all that is drawn: only its own.</summary>
+    /// <summary>What a side sees of all that is drawn: only its own. Below 0: everything, for whoever watches a replay with all eyes.</summary>
     public void ReadPlans(int side, List<PlanView> into)
     {
         into.Clear();
         foreach (WarPlan plan in _plans)
         {
-            if (Setup.Players[plan.Player].Side != side) continue;
+            if (side >= 0 && Setup.Players[plan.Player].Side != side) continue;
             int coming = 0, there = 0;
             foreach (Builder builder in _builders) if (builder.Serves(plan.Number) is { } share) { coming |= 1 << builder.Who; if (share) there |= 1 << builder.Who; }
             into.Add(new PlanView(plan.Number, plan.Player, plan.Kind, plan.Cells, plan.Since, plan.Due, plan.Tidal, plan.Until, coming, there));
         }
-        if (into.Count > 0) AddPersons(side, into);
+        if (into.Count > 0 && side >= 0) AddPersons(side, into);
     }
 
     // A friend who sends his own units there comes along too, and he does not have to say so.

@@ -55,7 +55,7 @@ public sealed partial class Session
 
     private void HearHand(ref Unpacking from)
     {
-        int who = from.Num(0, World.MostPlayers - 1);
+        int who = from.Byte();
         HandNote note = Post.ReadHand(ref from, who, from.Yes());
         if (note.AtTable ? Setup != null || Table is not { } table || who >= table.Chairs.Length || who == Chair : Setup is not { } setup || Player < 0 || who >= setup.Players.Length || who == Player || setup.Players[who].Side != setup.Players[Player].Side) return;
         if (_hands.Count >= MostHands) _hands.Dequeue(); // nobody looks at them now

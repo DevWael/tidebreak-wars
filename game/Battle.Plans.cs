@@ -143,6 +143,7 @@ public partial class Battle
         if (_strokes.Count > 0 && !_pen && (_time - _lifted > (_byButton ? SecondByPad : SecondStroke) || !Draws)) FinishDrawing();
         else if (_pen && !Draws) PenUp();
         HearChalk();
+        if (Match.Survival != null || Match.Isle != null || _threats.Count > 0) DrawThreats(level);
         if (_sketches.Count == 0 && Now.Plans.Count == 0) return;
         foreach (PlanView plan in Now.Plans)
         {
