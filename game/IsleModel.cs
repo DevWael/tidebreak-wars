@@ -41,27 +41,27 @@ public sealed partial class IsleModel : Node3D
         scene.Free();
         for (int n = 0; n < Rocks; n++) { _rockHeart[n] = _meshes[$"rock{n}"].GetAabb().GetCenter(); Put($"rock{n}"); }
         for (int n = 0; n < Wedges; n++) Put($"peak{n}");
-        Put("core").SetShaderParameter("has_deck", true);
+        Put("core").Tell("has_deck", true);
         foreach (string name in (string[])["hangar", "yard", "crane", "shield", "ball", "cradle", "heart", "cage"]) Put(name); // no text
         for (int n = 0; n < 5; n++) { Put($"gunbase{n}", "gunbase"); Put($"guntop{n}", "guntop"); }
         for (int n = 0; n < 6; n++) { Put($"thigh{n}", "thigh"); Put($"shin{n}", "shin"); Put($"foot{n}", "foot"); }
         for (int n = 0; n < 4; n++) Put($"ramp{n}", "ramp");
-        for (int n = 0; n < 2; n++) { Put($"eye{n}", "eye").SetShaderParameter("eye", true); Put($"lid{n}", "lid"); }
+        for (int n = 0; n < 2; n++) { Put($"eye{n}", "eye").Tell("eye", true); Put($"lid{n}", "lid"); }
     }
 
     private ShaderMaterial Put(string name, string? shape = null)
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://isle.gdshader") };
-        paint.SetShaderParameter("colour_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
-        paint.SetShaderParameter("detail_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
-        paint.SetShaderParameter("deck_map", Ahead.Load<Texture2D>(DeckMap));
+        paint.Tell("colour_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_colour.webp"));
+        paint.Tell("detail_layers", Ahead.Load<CompressedTexture2DArray>("res://assets/terrain/ground_detail.webp"));
+        paint.Tell("deck_map", Ahead.Load<Texture2D>(DeckMap));
         var piece = new MeshInstance3D { Mesh = _meshes[shape ?? name], MaterialOverride = paint };
         AddChild(piece);
         (_pieces[name], _paints[name]) = (piece, paint);
         return paint;
     }
 
-    private void Tell(string piece, string what, float value) => _paints[piece].SetShaderParameter(what, value);
+    private void Tell(string piece, string what, float value) => _paints[piece].SetShaderParameter(Telling.Name(what), value);
     private void Hang(string piece, Transform3D where, bool seen = true)
     {
         MeshInstance3D it = _pieces[piece];
@@ -234,7 +234,7 @@ public sealed partial class IsleModel : Node3D
             Tell(piece, "broken", broken);
             Tell(piece, "wet", _wet);
             if (part >= 0) Tell(piece, "hurt", _hurt[part]);
-            _paints[piece].SetShaderParameter("team", new Vector3(team.R, team.G, team.B));
+            _paints[piece].Tell("team", new Vector3(team.R, team.G, team.B));
         }
         void Stand(IslePart kind, int part, string piece, Transform3D where)
         {

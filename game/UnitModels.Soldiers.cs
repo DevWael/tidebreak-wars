@@ -65,6 +65,9 @@ public partial class UnitModels
     /// <summary>Where the rope to a place on the ground begins: they all come out of the doors.</summary>
     private Vector3 RopeTo(int unit, Vector3 end) => _top[unit] + (end with { Y = 0 } - _top[unit] with { Y = 0 }).LimitLength(1.1f);
 
+    /// <summary>Whether a squad comes down on ropes. Asked for each soldier, so before the list is made.</summary>
+    public bool IsOnRopes(int unit) => _onRopes[unit];
+
     /// <summary>The ropes of a squad that comes down now: from where and to where.</summary>
     public IEnumerable<(Vector3 Top, Vector3 End)> RopesOf(int unit, UnitType type)
     {

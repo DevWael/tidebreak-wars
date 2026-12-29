@@ -601,7 +601,8 @@ public sealed partial class World
     public bool WaitsForTide(int i) => _later[i] >= 0;
 
     /// <summary>The orders that wait behind the present one. The target is a slot, or -1 when it is gone.</summary>
-    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
+    public (OrderKind Kind, int Cell, int Target)[] PlanOf(int i) => _plan[i].Count == 0 ? [] : FullPlanOf(i);
+    private (OrderKind Kind, int Cell, int Target)[] FullPlanOf(int i) => [.. _plan[i].Select(p => (p.Kind, p.Cell, KnownSlot(i, p.Target)))];
 
     public bool IsMoving(int i) => _next[i] < _path[i].Count;
 

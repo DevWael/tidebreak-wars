@@ -7,6 +7,9 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     /// <summary>Tells the drawing what a squad does now. Before it is drawn.</summary>
+    private bool HacksNow(int i) { foreach (HackView hack in Now.Hacks) if (hack.Hacker == i) return true; return false; }
+    private bool CharmsNow(int i) { foreach (CharmView charm in Now.Charms) if (charm.By == i) return true; return false; }
+
     private void SayDeed(int i, UnitType type, Vector3 place, int target)
     {
         if (_cameFrom[i] is >= 0 and var ferry && Now.Alive[ferry]) _units.Hang(i, PlaceOf(ferry) + Vector3.Up * 0.4f);
@@ -17,7 +20,7 @@ public partial class Battle
             : Now.Winner >= 0 && Now.Winner == Now.Team[i] && still && Cheers ? Deed.Cheers
             : type.Repairs ? still && (Now.Active[i] || work >= 0 || Match.World.Order[i] == OrderKind.LayMines) ? Deed.Works : Deed.None
             : Now.Locked[i] || Now.Lies[i] && type.Still > 0 ? Deed.LiesLow
-            : Now.Active[i] || type.Hacks > 0 && Now.Hacks.Any(h => h.Hacker == i) || type.Charms > 0 && Now.Charms.Any(c => c.By == i) ? Deed.Special
+            : Now.Active[i] || type.Hacks > 0 && HacksNow(i) || type.Charms > 0 && CharmsNow(i) ? Deed.Special
             : Deed.None;
         float rise = 0;
         if (target >= 0 && target < Now.Count && Now.Alive[target])
@@ -40,7 +43,7 @@ public partial class Battle
     /// <summary>The ropes of those who come down, and the sparks of those who work.</summary>
     private void DrawWork(int i, UnitType type, float delta)
     {
-        foreach ((Vector3 top, Vector3 end) in _units.RopesOf(i, type)) _domes.Cable(top, end, 0.05f);
+        if (_units.IsOnRopes(i)) foreach ((Vector3 top, Vector3 end) in _units.RopesOf(i, type)) _domes.Cable(top, end, 0.05f);
         if (type.Repairs && _zoom < 160 && _units.ToolOf(i, type) is { } tool) _effects.Spark(tool, delta);
     }
 }

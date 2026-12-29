@@ -67,7 +67,7 @@ public sealed record Nation(string Id, string Name, string Specialty, string Abo
     ];
 
     /// <summary>The nation with an id, or null for a player without a country.</summary>
-    public static Nation? Find(string? id) => All.FirstOrDefault(n => n.Id == id);
+    public static Nation? Find(string? id) { foreach (Nation nation in All) if (nation.Id == id) return nation; return null; }
 
     public static string NameOf(Union union) => union == Union.Nato ? T("NATO and partners") : T("Soviet Union and allies");
 }

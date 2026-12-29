@@ -71,7 +71,8 @@ public sealed partial class SeaFloorView : Node3D
 
     private void Gather(Camera3D camera, Vector3 eye, float level, float share, bool dives)
     {
-        Plane[] edges = [.. camera.GetFrustum()];
+        Span<Plane> edges = stackalloc Plane[6];
+        edges = edges[..Edges.Of(camera, edges)];
         const float half = SeaFloor.Cell / 2f;
         float reach = dives ? 130 : Last;
         int x0 = Math.Max(0, (int)((eye.X - reach) / SeaFloor.Cell)), x1 = Math.Min(_floor!.Across - 1, (int)((eye.X + reach) / SeaFloor.Cell)), z0 = Math.Max(0, (int)((eye.Z - reach) / SeaFloor.Cell)), z1 = Math.Min(_floor.Down - 1, (int)((eye.Z + reach) / SeaFloor.Cell));

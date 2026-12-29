@@ -111,14 +111,47 @@ public partial class Battle
         if (type.OnVent)
             for (int v = 0; v < Now.Found.Length; v++)
                 if (Now.Found[v] && VentPlace(v) is var vent && new Vector2(vent.X - at.X, vent.Z - at.Z).Length() < 22) PlaceCell = Match.World.Map.Vents[v].Cell;
-        if (PlaceCell == _checkedCell && PlaceOnLegs == _checkedLegs && Now.Tick - _checkedTick < 4) return;
+        int here = PlaceCell;
+        if (here == _checkedCell && PlaceOnLegs == _checkedLegs && Now.Tick - _checkedTick < 4 && !_seeks) { PlaceCell = _slipped; return; }
         // The rules may only be asked between two ticks. At the high speeds a tick is always under way, so wait for it.
-        if (!_step.IsCompleted) { if (Speed <= 2) return; _step.Wait(); }
-        PlaceGround = Match.GroundUnder(Placing, PlaceCell);
-        bool wants = Match.WantsLegs(Placing, PlaceCell);
-        if (!_legsChosen || !wants) PlaceOnLegs = wants && Base.Money >= Match.LegsCost(Player, Placing);
-        PlaceState = Now.Knows(PlaceCell) ? Unfolding >= 0 ? Match.CheckUnfold(Player, Unfolding, PlaceCell, PlaceOnLegs) : Match.CheckPlace(Player, Placing, PlaceCell, PlaceOnLegs) : Site.Unseen;
-        (_checkedCell, _checkedLegs, _checkedTick) = (PlaceCell, PlaceOnLegs, Now.Tick);
+        if (!_step.IsCompleted) { if (Speed <= 2) { PlaceCell = here == _checkedCell ? _slipped : here; return; } _step.Wait(); }
+        if (here != _checkedCell) _sought = 0; // once all around it were asked in vain, the same cell is not asked for again and again
+        PlaceState = AskPlace(here);
+        _seeks = false;
+        // Not here, but beside it: the building slips to the nearest place where it can stand, as an extractor does to its vent.
+        if (Unfolding < 0 && !type.OnVent && PlaceState is Site.Uneven or Site.Taken or Site.OnRamp or Site.NearVent or Site.NearPlace or Site.OnGold or Site.NeedsWater or Site.ShutsIn or Site.NeedsLand) Slip(here);
+        (_slipped, _checkedCell, _checkedLegs, _checkedTick) = (PlaceCell, here, PlaceOnLegs, Now.Tick);
+    }
+
+    private int _slipped = -1, _sought; // where it stands for the cell under the mouse, and how many places around that were asked already
+    private bool _seeks; // there are more to ask in the next picture
+
+    private Site AskPlace(int cell)
+    {
+        PlaceCell = cell;
+        PlaceGround = Match.GroundUnder(Placing, cell);
+        bool wants = Match.WantsLegs(Placing, cell);
+        if (!_legsChosen || !wants) PlaceOnLegs = wants && Base!.Money >= Match.LegsCost(Player, Placing);
+        return Now.Knows(cell) ? Unfolding >= 0 ? Match.CheckUnfold(Player, Unfolding, cell, PlaceOnLegs) : Match.CheckPlace(Player, Placing, cell, PlaceOnLegs) : Site.Unseen;
+    }
+
+    // As far as the ground around a vent is closed, and a little more: 26 m. The nearest come first.
+    private const int SlipCells = 13;
+    private static readonly (int X, int Y)[] _around = [.. from y in Enumerable.Range(-SlipCells, SlipCells * 2 + 1) from x in Enumerable.Range(-SlipCells, SlipCells * 2 + 1) where x * x + y * y is > 0 and <= SlipCells * SlipCells orderby x * x + y * y, y, x select (x, y)];
+
+    private void Slip(int here)
+    {
+        (Site why, Footing ground, bool legs) = (PlaceState, PlaceGround, PlaceOnLegs);
+        long until = System.Diagnostics.Stopwatch.GetTimestamp() + System.Diagnostics.Stopwatch.Frequency * 3 / 1000; // no picture may wait for it
+        for (; _sought < _around.Length; _sought++)
+        {
+            if (System.Diagnostics.Stopwatch.GetTimestamp() > until) { _seeks = true; break; }
+            (int x, int y) = (here % Map.Width + _around[_sought].X, here / Map.Width + _around[_sought].Y);
+            if (x < 0 || y < 0 || x >= Map.Width || y >= Map.Height || AskPlace(y * Map.Width + x) != Site.Fine) continue;
+            PlaceState = Site.Fine;
+            return;
+        }
+        (PlaceCell, PlaceState, PlaceGround, PlaceOnLegs) = (here, why, ground, legs);
     }
 
     /// <summary>The building as it would stand there, in the colour of the answer.</summary>
@@ -206,7 +239,7 @@ public partial class Battle
         if (Placing >= 0)
         {
             // Where the click was, not where the mouse was at the last picture.
-            Pointer = GroundUnder(button.Position);
+            (Pointer, PointerOnScreen) = (GroundUnder(button.Position), false); // no panel has taken it
             FindPlace();
             PutDown();
             return true;

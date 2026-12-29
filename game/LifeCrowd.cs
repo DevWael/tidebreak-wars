@@ -33,11 +33,11 @@ public sealed partial class LifeCrowd : Node3D
     public LifeCrowd(Landscape? land)
     {
         _land = land;
-        _things.SetShaderParameter("stays", 1f);
+        _things.Tell("stays", 1f);
     }
 
     /// <summary>What colours of skin the people of this land have: from 0, fair, to 1, deep brown.</summary>
-    public void Dress(Vector2 skins) => _living.SetShaderParameter("skins", skins);
+    public void Dress(Vector2 skins) => _living.Tell("skins", skins);
 
     /// <summary>From far away people, animals and cars are drawn a little larger, or nobody would notice them from the normal height.</summary>
     public float Grown { get; private set; } = 1;
@@ -47,7 +47,7 @@ public sealed partial class LifeCrowd : Node3D
         Grown = 1 + 0.4f * Mathf.SmoothStep(80, 200, zoom);
         foreach (Group? group in _groups) if (group != null) group.Count = 0;
         _sides = 0;
-        if (camera.IsInsideTree()) foreach (Plane edge in camera.GetFrustum()) if (_sides < 6) _edges[_sides++] = edge;
+        if (camera.IsInsideTree()) _sides = Edges.Of(camera, _edges);
         _eye = camera.GlobalPosition;
         _points = camera.GetWindow().Size.Y / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
         _drawn = _points * camera.GetViewport().Scaling3DScale;
