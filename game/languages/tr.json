@@ -4609,5 +4609,30 @@
   "Four! I have counted them with my feet!": "Dört! Ayaklarımla saydım!",
   "By land and by sea. You take the land. The sea is mine.": "Hem karadan hem denizden. Kara sizin. Deniz benim.",
   "I am the last boat. I always am. I see a light.": "Son tekne benim. Hep benim. Bir ışık görüyorum."
+ },
+ "the walking island": {
+  "The walking island": "Yürüyen ada",
+  "THE WALKING ISLAND": "YÜRÜYEN ADA",
+  "The walking island, {0}": "Yürüyen ada, {0}",
+  "IT FALLS": "DÜŞÜYOR",
+  "ITS HEART IS OPEN": "KALBİ AÇIK",
+  "IT IS ASHORE": "KIYIYA ÇIKTI",
+  "IT WAKES": "UYANIYOR",
+  "IT STANDS UP": "AYAĞA KALKIYOR",
+  "IT KNEELS DOWN": "DİZ ÇÖKÜYOR",
+  "The island lies in the sea": "Ada denizde yatıyor",
+  "Best time: {0}": "En iyi süre: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, yürüyen ada, denizin hızı: {1}.",
+  "Terrace Gun": "Teras Topu",
+  "Island Hangar": "Ada Hangarı",
+  "Island Yard": "Ada Tersanesi",
+  "Island Shield": "Ada Kalkanı",
+  "Island Leg": "Ada Bacağı",
+  "Heart of the Island": "Adanın Kalbi",
+  "Skerry Bay": "Kayalıklar Koyu",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Üslerinizin üzerinden geçti. {0} parça yok edildi",
+   "other": "Üslerinizin üzerinden geçti. {0} parça yok edildi"
+  }
  }
 }

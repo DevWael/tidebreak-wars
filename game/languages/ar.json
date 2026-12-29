@@ -4953,5 +4953,34 @@
   "Four! I have counted them with my feet!": "أربعة! عددتها بأقدامي!",
   "By land and by sea. You take the land. The sea is mine.": "برًّا وبحرًا. البرّ عليك. والبحر لي.",
   "I am the last boat. I always am. I see a light.": "أنا آخر قارب. دائمًا أنا. وأرى ضوءًا."
+ },
+ "the walking island": {
+  "The walking island": "الجزيرة الماشية",
+  "THE WALKING ISLAND": "الجزيرة الماشية",
+  "The walking island, {0}": "الجزيرة الماشية، {0}",
+  "IT FALLS": "إنها تسقط",
+  "ITS HEART IS OPEN": "قلبها مكشوف",
+  "IT IS ASHORE": "وصلت إلى الشاطئ",
+  "IT WAKES": "تستيقظ",
+  "IT STANDS UP": "تنهض",
+  "IT KNEELS DOWN": "تجثو",
+  "The island lies in the sea": "الجزيرة غارقة في البحر",
+  "Best time: {0}": "أفضل وقت: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}، الجزيرة الماشية، سرعة البحر: {1}.",
+  "Terrace Gun": "مدفع الشرفة",
+  "Island Hangar": "حظيرة الجزيرة",
+  "Island Yard": "حوض الجزيرة",
+  "Island Shield": "درع الجزيرة",
+  "Island Leg": "ساق الجزيرة",
+  "Heart of the Island": "قلب الجزيرة",
+  "Skerry Bay": "خليج الصخور",
+  "It walked over your bases. {0} parts destroyed": {
+   "zero": "داست قواعدك. لم يُدمَّر أي جزء",
+   "one": "داست قواعدك. دُمِّر جزء واحد",
+   "two": "داست قواعدك. دُمِّر جزءان",
+   "few": "داست قواعدك. دُمِّرت {0} أجزاء",
+   "many": "داست قواعدك. دُمِّر {0} جزءًا",
+   "other": "داست قواعدك. دُمِّر {0} جزء"
+  }
  }
 }

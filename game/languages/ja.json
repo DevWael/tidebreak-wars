@@ -4523,5 +4523,29 @@
   "Four! I have counted them with my feet!": "四隻！足で数えたよ！",
   "By land and by sea. You take the land. The sea is mine.": "陸からも、海からも来ます。陸はお任せします。海は、わたしのものです。",
   "I am the last boat. I always am. I see a light.": "最後の船は、わたしです。いつも、そうです。光が見えます。"
+ },
+ "the walking island": {
+  "The walking island": "歩く島",
+  "THE WALKING ISLAND": "歩く島",
+  "The walking island, {0}": "歩く島、{0}",
+  "IT FALLS": "崩れ落ちる",
+  "ITS HEART IS OPEN": "コアがむき出し",
+  "IT IS ASHORE": "上陸した",
+  "IT WAKES": "目覚める",
+  "IT STANDS UP": "立ち上がる",
+  "IT KNEELS DOWN": "ひざをつく",
+  "The island lies in the sea": "島は海に沈みました",
+  "Best time: {0}": "最短時間：{0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}、歩く島、潮の速さ：{1}。",
+  "Terrace Gun": "テラス砲",
+  "Island Hangar": "島の格納庫",
+  "Island Yard": "島の工場",
+  "Island Shield": "島のシールド",
+  "Island Leg": "島の脚",
+  "Heart of the Island": "島のコア",
+  "Skerry Bay": "岩礁湾",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "基地を踏みつぶされました。破壊した部位：{0}"
+  }
  }
 }
