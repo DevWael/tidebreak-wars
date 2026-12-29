@@ -2383,7 +2383,7 @@
    "one": "{0} : plus que {1} point",
    "other": "{0} : plus que {1} points"
   },
-  "Game speed {0}x": "Vitesse du jeu {0}x",
+  "Game speed ×{0}": "Vitesse du jeu ×{0}",
   "You are watching. Esc: menu": "Vous êtes spectateur. Esc : menu",
   "PLANNING   {0}: start": "PRÉPARATION   {0} : lancer",
   "Blue: floods later.   Yellow: dries later": "Bleu : inondé plus tard.   Jaune : à sec plus tard",

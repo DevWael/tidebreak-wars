@@ -98,8 +98,8 @@ public sealed partial class OrderLines
 
         void Explain(Vector2 at, RouteLeg? leg, bool blocked, bool dry)
         {
-            string text = blocked ? T("no way there") : dry ? T("skipped: water") : details && leg is { Blind: false } && leg.Arrive > now.Tick ? T($"in {Minutes(leg.Arrive - now.Tick)}") : "";
-            if (text != "") Plate(this, at + new Vector2(28, 6), text, blocked || dry ? 16 : 17, new Color(blocked ? Bad : dry ? Sea : Ink, strength));
+            string text = blocked ? T("no way there") : dry ? T("skipped: water") : leg is { Blind: false } && leg.Arrive > now.Tick ? T($"in {Minutes(leg.Arrive - now.Tick)}") : "";
+            if (text != "" && Speaks(at)) Plate(this, at + new Vector2(28, 6), text, Kit.Mark, new Color(blocked ? Bad : dry ? Sea : Ink, strength));
         }
     }
 
@@ -165,7 +165,7 @@ public sealed partial class OrderLines
             DrawCircle(corner, 9, new Color(colour, strength), true, -1, true);
             Plain(this, corner + new Vector2(0, 5.5f), $"{NumberOf(steps, n)}", Kit.Mark, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
         }
-        if (details) Plate(this, sign + new Vector2(30, 6), T($"stay with {type.Name}"), Kit.Mark, new Color(Ink, strength));
+        if (Speaks(sign)) Plate(this, sign + new Vector2(30, 6), T($"stay with {type.Name}"), Kit.Mark, new Color(Ink, strength));
         StepsShown++;
         StandingShown = StandingShown with { Friends = StandingShown.Friends + 1 };
     }

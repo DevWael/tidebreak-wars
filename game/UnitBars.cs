@@ -21,7 +21,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     {
         if (!Hud.Sight.See(place, out Vector2 at)) return;
         if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
-        float wide = Wide(text, Kit.Mark, Strong) + 34;
+        float wide = text == "" ? 28 : Wide(text, Kit.Mark, Strong) + 34;
         var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
         Part(this, box, new Color(Dark, 0.88f), steady || Clock % 0.6 < 0.35 ? colour : null);
         Icon(this, icon, box.Position + new Vector2(14, 12), 17, colour);
@@ -56,7 +56,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
     public IReadOnlyList<Rect2> Boxes => _boxes;
     /// <summary>The signs over the squads as they stand now, for the same reason.</summary>
-    public IEnumerable<Rect2> Signs => _squads.Select(s => new Rect2(s.At - new Vector2(18, 18), new Vector2(s.Count > 1 ? 54 : 36, 36)));
+    public IEnumerable<Rect2> Signs => _squads.Select(s => new Rect2(s.At - new Vector2(18, 18), new Vector2(s.Count > 1 ? 62 : 36, 36)));
     private readonly List<Rect2> _boxes = [], _taken = [], _giants = [];
     private readonly List<int> _walking = []; // all giants, so that nobody looks through the whole army for them
 
@@ -88,7 +88,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             Part(this, box, new Color(Dark, 0.90f), Good, 1.5f);
             DrawColoredPolygon([new(box.End.X, low - 8), new(box.End.X + 9, low), new(box.End.X, low + 8)], Good);
             Icon(this, Icons.Of(Battle.Match.World.Types[type]), box.Position + new Vector2(19, 13), 21, Ink);
-            Plain(this, box.Position + new Vector2(35, 20), $"x{count}", Kit.Mark, Ink, font: Title);
+            Plain(this, box.Position + new Vector2(35, 20), $"×{count}", Kit.Mark, Ink, font: Title);
             Bar(this, new Rect2(box.Position.X + 5, box.End.Y - 8, box.Size.X - 10, 4), health / count, OfHealth(health / count));
         }
     }
@@ -172,15 +172,25 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, Kit.Changed);
             }
             if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
-            if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
-            if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
+            // Where a click would make them stay with it, the line at the mouse has its name.
+            if (pointed && Hud.Points && !(chosen && Battle.Selected.Count == 1) && Battle.Intent().Kind != OrderKind.Escort) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
+            if (now.Exposed[i] && !now.Caught[i]) State("eye", T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
             if (now.Caught[i] && now.Team[i] == Sides.Own)
-                Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Hud.Alarms.Lights(AlarmKind.Sea) ? Bad : Ink);
+                State(now.Kind[i] == Mover.Ship ? "anchor" : "drowns", now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Hud.Alarms.Lights(AlarmKind.Sea) ? Bad : Ink);
+
+            // A sign at rest, the word for it under the mouse.
+            void State(string icon, string word, Color colour)
+            {
+                if (pointed) { Name(at + new Vector2(0, -34), word, colour); return; }
+                if (risks) return; // it has the sign of the alarm already
+                Disc(this, at - new Vector2(0, 17), 12, new Color(Dark, 0.85f));
+                Icon(this, icon, at - new Vector2(0, 17), 18, colour);
+            }
         }
 
         foreach ((Vector2 at, int player, string sign, float health, int count) in _squads)
-            if (!Hud.IsUnderPanel(new Rect2(at - new Vector2(18, 18), new Vector2(54, 36)))) MarkSquad(at, player, sign, health / count, count);
+            if (!Hud.IsUnderPanel(new Rect2(at - new Vector2(18, 18), new Vector2(62, 36)))) MarkSquad(at, player, sign, health / count, count);
         PointUnder(now);
 
         bool Under(int i)
@@ -240,7 +250,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);
             Icon(this, sign, at, team == Sides.Own ? 12.5f : 11, Colors.White);
             if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(12.5f, 11), 5.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));
-            if (count > 1) Plate(this, at + new Vector2(17, 5), $"{count}", Kit.Mark, Ink);
+            if (count > 1) Plate(this, at + new Vector2(17, 5), $"×{count}", Kit.Mark, Ink);
         }
 
         void Name(Vector2 at, string text, Color colour) => Plate(this, at - new Vector2(Wide(text, Kit.Mark, Strong) / 2, 0), text, Kit.Mark, colour);

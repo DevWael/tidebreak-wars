@@ -2383,7 +2383,7 @@
    "one": "{0} braucht nur noch {1} Punkt",
    "other": "{0} braucht nur noch {1} Punkte"
   },
-  "Game speed {0}x": "Spieltempo {0}x",
+  "Game speed ×{0}": "Spieltempo ×{0}",
   "You are watching. Esc: menu": "Du schaust zu. Esc: Menü",
   "PLANNING   {0}: start": "PLANUNG   {0}: los",
   "Blue: floods later.   Yellow: dries later": "Blau: später überflutet.   Gelb: später trocken",

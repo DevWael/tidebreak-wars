@@ -24,7 +24,7 @@ public partial class UnitBars
         };
         Banner(Battle.PlaceOf(charm.Unit) + Vector3.Up * (UnitModels.HeightOf(type) + 5), "link", SaidOfCharm, charm.Ours ? Good : Danger, charm.Done, charm.Part);
         // Over the one who does it, so that he is found among many soldiers.
-        if (!charm.Ours && charm.By >= 0) Banner(Battle.PlaceOf(charm.By) + Vector3.Up * 7, "attack", who, Danger, false, 0);
+        if (!charm.Ours && charm.By >= 0) Banner(Battle.PlaceOf(charm.By) + Vector3.Up * 7, "attack", charm.By == Battle.HoverUnit ? who : "", Danger, false, 0);
     }
 
     private void PaintStorm(StormView storm)
