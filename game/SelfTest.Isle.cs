@@ -31,9 +31,9 @@ public partial class SelfTest
         MatchSetup usual = MatchChoice.Setup(7);
         main.ShowStart();
         await Frames(4);
-        await Press("The walking island");
+        await HitKind("KindIsle");
         await Frames(4);
-        await Click(FindButton(main, "Hard")!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await HitIn("LevelOfAll", "AllHard");
         await Frames(3);
         foreach (int size in (int[])[4, 2])
         {

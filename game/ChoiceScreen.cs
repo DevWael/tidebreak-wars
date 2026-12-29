@@ -57,6 +57,7 @@ public abstract partial class ChoiceScreen : Control
     internal sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2>? paint, bool chosen) : SetupScreen.Tile
     {
         private readonly float _left = paint == null ? 14 : 50;
+        internal string Who => who;
 
         /// <summary>The room that it needs for its words.</summary>
         public float Wants => _left + Math.Max(Look.Wide(name, Kit.Text, Look.Strong) + 14, Look.Wide(who, Kit.Small, Look.Letters) + 14);

@@ -185,7 +185,9 @@ public partial class SelfTest
         MatchChoice.SetMap("Storm Coast");
         main.ShowStart();
         await Frames(4);
-        Check("the set-up shows the best wave of each level", MatchChoice.BestWave(BotLevel.Medium) == 0 && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("First wave after 4:00")));
+        await HitKey("LevelOfAll");
+        Check("the list of the levels shows the first and the best wave of each", MatchChoice.BestWave(BotLevel.Medium) == 0 && Enum.GetValues<BotLevel>().All(l => SeenKey($"All{l}") is ChoiceScreen.ListKey line && line.Who == SetupScreen.WavesAt(l)) && ((ChoiceScreen.ListKey)SeenKey("AllMedium")!).Who.StartsWith("First wave after 4:00") && Fits() && Inside());
+        await Tap(Key.Escape);
         MatchChoice.SetSurvival(false);
     }
 

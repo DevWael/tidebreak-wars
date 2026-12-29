@@ -40,7 +40,7 @@ public partial class SelfTest
         MatchSetup usual = MatchChoice.Setup(7);
         main.ShowStart();
         await Frames(4);
-        await Press("King of the harbour");
+        await HitKind("KindHarbour");
         await Frames(4);
         foreach (int size in (int[])[4, 2])
         {

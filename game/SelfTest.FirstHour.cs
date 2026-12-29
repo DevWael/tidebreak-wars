@@ -88,7 +88,7 @@ public partial class SelfTest
         await Frames(6);
         await Press("More");
         await Frames(6);
-        Check("MORE opens the whole page and keeps what was chosen", Keys() > few && Has("Rules") && KindNow == "With bases" && Find<SidesScreen.Band>(main).Any(b => b.IsVisibleInTree() && b.HasDisc) && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
+        Check("MORE opens the whole page and keeps what was chosen", !Has("AllHard") && Has("TeamForm") && Has("AddComputer") && Has("Rules") && KindNow == "With bases" && Find<SidesScreen.Band>(main).Any(b => b.IsVisibleInTree() && b.HasDisc) && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
         main.ShowHome();
         await Frames(4);
         main.ShowStart();
