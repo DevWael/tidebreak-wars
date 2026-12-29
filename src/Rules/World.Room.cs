@@ -10,7 +10,7 @@ public sealed partial class World
     private const int Sidle = 110;                  // mm a tick at most for one that stands on the ground
     private readonly int[] _roomX, _roomY;          // where to it makes room in this tick
 
-    private bool KeepsRoom(int i) => Kind[i] is not (Mover.Foot or Mover.Ship) && Order[i] != OrderKind.Escort && Has(i, Wit.Room);
+    private bool KeepsRoom(int i) => Kind[i] is not (Mover.Foot or Mover.Ship) && Order[i] != OrderKind.Escort && !Locked[i] && !_stunned[i] && Has(i, Wit.Room); // dug in or locked down means that it cannot move
 
     /// <summary>One friend near a unit: how far it should be, and how far it is.</summary>
     private void MakeRoom(int i, int other, bool moving, long dx, long dy, int far, int want, ref long roomX, ref long roomY)
@@ -61,6 +61,9 @@ public sealed partial class World
             if (Map.IsDeck(from) || Map.IsFrozen(from, Tick)) return; // over a bridge and over ice they go one behind the other
             // Nor to where the sea comes earlier: whoever waits on a safe place must not be moved off it.
             if (to != from && Map.Shore(Kind[i]) is var kind && !Map.NeverCloses(kind, to) && (Map.NeverCloses(kind, from) || Map.UntilClosed(kind, to, Tick) < Map.UntilClosed(kind, from, Tick))) return;
+            // Nor out of the wood that hides it, nor among mines that its side knows.
+            if (to != from && !IsMoving(i) && Map.Hides(from) && !Map.Hides(to)) return;
+            if (to != from && Map.MineCost(Team[i], Kind[i]) is { } mines && mines[to] >= Map.EnemyMine && mines[from] < Map.EnemyMine) return;
         }
         TryMove(i, from, _roomX[i], _roomY[i]);
     }
