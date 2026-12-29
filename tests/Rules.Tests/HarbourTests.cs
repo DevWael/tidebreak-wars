@@ -44,6 +44,33 @@ public class HarbourTests
         return data;
     }
 
+    /// <summary>What somebody draws can have no flats, no sea or no land. Before, START led back to the first screen without a word.</summary>
+    [Theory]
+    [InlineData("All land", SeaSpeed.Slow), InlineData("All land", SeaSpeed.HighWater), InlineData("All hills", SeaSpeed.HighWater), InlineData("Nothing", SeaSpeed.Slow), InlineData("Only islands", SeaSpeed.LowWater)]
+    [InlineData("Two shores", SeaSpeed.Slow), InlineData("Wall", SeaSpeed.Slow), InlineData("Six in a row", SeaSpeed.HighWater)]
+    public void Every_coast_that_is_drawn_has_two_harbours_too(string name, SeaSpeed sea)
+    {
+        string title = NewCoast.OwnCoast.TitleOf(OwnCoastTests.Sample(name));
+        int most = MapFile.Plan(title).Starts.Length;
+        foreach (int players in new[] { 2, most }.Distinct())
+        {
+            Match match = Start(string.Join('v', Enumerable.Repeat(1, players)), sea, title, seed: 3);
+            int[] places = match.Harbour!.Places;
+            Assert.Equal(2, places.Length);
+            Assert.True(match.World.Map.Between(places[0], places[1]) > 45_000L * 45_000);
+            foreach (int place in places) for (int start = 0; start < most; start++) Assert.False(match.World.Map.IsAtStart(start, place, 10), "a harbour in a base");
+        }
+    }
+
+    [Theory]
+    [InlineData("All land"), InlineData("Nothing"), InlineData("Two shores")]
+    public void Computers_go_to_a_harbour_on_a_drawn_coast(string name)
+    {
+        Match match = new(MatchSetup.Teams(5, NewCoast.OwnCoast.TitleOf(OwnCoastTests.Sample(name)), "1v1", BotLevel.Hard) with { Harbour = true });
+        while (match.World.Tick < 24_000 && match.Winner < 0 && match.Harbour!.Holder < 0) { match.World.Events.Clear(); match.Step(); }
+        Assert.True(match.Harbour!.Holder >= 0, "nobody took it in 20 minutes");
+    }
+
     [Theory, MemberData(nameof(Shores))]
     public void Every_big_map_has_two_harbours_that_everybody_reaches(string title, SeaSpeed sea)
     {
