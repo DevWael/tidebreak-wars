@@ -26,12 +26,30 @@ public sealed partial class Hud : Control
     public Alarms Alarms { get; }
     private readonly Minimap _minimap;
     private readonly List<HudPart> _parts = [];
+    /// <summary>Whether a point lies on a panel. A press asks this: <see cref="Battle.PointerOnScreen"/> is where the mouse was in the last picture, and a slow picture can be long ago.</summary>
+    public bool Covers(Vector2 point) { foreach (HudPart part in _parts) if (part.Covers(point)) return true; return false; }
     /// <summary>Whether a panel of the last frame lies there, so that labels of the battlefield can keep out of its way.</summary>
     public bool IsUnderPanel(Rect2 box)
     {
         // Asked for each bar in each picture: with Any and a small function for each part this was a third of all that a battle left for the collector.
         foreach (HudPart part in _parts) if (part.Touches(box)) return true;
         return false;
+    }
+
+    /// <summary>For a place beyond the picture: where at its edge an arrow has to stand, free of the panels, and which way it points.</summary>
+    /// <param name="room">Half of the room that it needs there.</param>
+    public (Vector2 At, Vector2 Way)? EdgeTo(Vector3 place, float room = 20)
+    {
+        Rect2 seen = new Rect2(Vector2.Zero, Size).Grow(-60);
+        Vector3 to = Battle.Camera.GlobalBasis.Inverse() * (place - Battle.Camera.GlobalPosition);
+        var side = new Vector2(to.X, to.Z < 0 ? -to.Y : Math.Abs(to.Z));
+        if (side.LengthSquared() < 0.01f) return null;
+        side = side.Normalized();
+        Vector2 half = seen.Size / 2, edge = seen.GetCenter() + side * Math.Min(half.X / Math.Max(0.001f, Math.Abs(side.X)), half.Y / Math.Max(0.001f, Math.Abs(side.Y)));
+        // What lies straight behind the clock of the sea must not be without an arrow: it comes in as far as it has to.
+        for (int step = 0; step < 16; step++, edge -= side * 24)
+            if (!IsUnderPanel(new Rect2(edge - Vector2.One * room, Vector2.One * room * 2))) return (edge, side);
+        return null;
     }
 
     /// <summary>How much of the screen all panels cover.</summary>
@@ -47,7 +65,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new BaseCall(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PlanPen(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);

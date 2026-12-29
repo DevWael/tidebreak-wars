@@ -15,6 +15,10 @@ public partial class Battle
     public bool HasHelpers => !Watching && !_demo && Now.Helpers.Contains(true);
 
     /// <summary>The next click says what is wanted. The same button again ends it.</summary>
+    /// <summary>The rings around what was asked for are seen while the player asks, and for a moment afterwards: so he knows that it was heard.</summary>
+    public bool ShowsWishes => Asking != Nobody || _clock - _asked < 6;
+    private double _asked = -100;
+
     public void AskAlly(int ally)
     {
         bool same = Asking == ally;
@@ -62,7 +66,7 @@ public partial class Battle
         // It is no order for units, so neither a plan nor a voice belongs to it.
         _orders.Add(new Command(Player, OrderKind.AskAllies, cell, target, [], Type: Asking));
         Mark(place, Sides.ColourOf(Player));
-        Asking = Nobody;
+        (Asking, _asked) = (Nobody, _clock);
     }
 
     /// <summary>A place on the ground as it is drawn.</summary>
