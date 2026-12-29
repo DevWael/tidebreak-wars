@@ -1737,12 +1737,6 @@
   "there in {0}, the ice breaks {1} later": "arrivée dans {0}, la glace cède {1} plus tard",
   "there in {0}, dries out {1} later": "arrivée dans {0}, à sec {1} plus tard",
   "there in {0}, floods {1} later": "arrivée dans {0}, inondé {1} plus tard",
-  "UNFOLD": "DÉPLOYER",
-  "Becomes a {0}.": "Devient : {0}.",
-  "Takes {0} seconds": {
-   "one": "Durée : {0} seconde",
-   "other": "Durée : {0} secondes"
-  },
   "Unfold": "Déployer",
   "Click a place. It drives there and becomes a base.": "Cliquez sur un lieu. Le véhicule s'y rend et devient une base.",
   "STAY HERE": "RESTER ICI",
@@ -1851,7 +1845,6 @@
   "Fighting": "Au combat",
   "Lies in wait": "Aux aguets",
   "Too shallow to hide": "Trop peu profond",
-  "Ready": "Prêt",
   "Click: only these. Right-click: remove these.": "Clic : seulement ceux-ci. Clic droit : les retirer.",
   "Damage": "Dégâts",
   "{0} a second": "{0} par seconde",
@@ -1896,7 +1889,6 @@
   "within {0} m": "à moins de {0} m",
   "Wait": "Attendre",
   "Chase": "Chasse",
-  "{0} of {1} ready": "{0} prêts sur {1}",
   "Let go": "Lâcher",
   "Automatic": "Automatique",
   "Automatic ability": "Capacité automatique",
