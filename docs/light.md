@@ -20,7 +20,7 @@ A MacBook with M1 Pro can show light that is several times brighter than white p
 | The curve | ACES ends at white, so with HDR it is AgX with exposure 1.3, contrast 1.65 and 0.9 of the colour. These three were found by laying both curves over the light of the twelve moments, for screens with 1 to 8 times white. One set fits all of them | `Hdr.Dress` |
 | What shines | Fire, lamps and beams get more light, and only their hottest part, so fire stays orange. A spark of the sun gets a hot heart and no larger size. How much depends on the room that the screen has above white now | `bright.gdshaderinc` |
 | Panels | With HDR the engine mixes light and not the numbers of the screen, so dark glass turned grey and see-through. One paint for all flat things works out another share for each point | `panel_light.gdshader`, `flat_light.gdshaderinc` |
-| Paint and sand | They end at white. After the picture is drawn and before the glow, one step on the graphics card holds everything back that has less than 3.2 times the light of white: a sunny roof, sand, snow. What has more is fire, a lamp or a mirror of the sun, and goes through | `PaperWhite.cs`, `paper_white.glsl` |
+| Paint and sand | They end at white. After the picture is drawn and before the glow, one step on the graphics card holds everything back that has less than 3.2 times the light of white: a sunny roof, sand, snow. At night, without sun, paint is dark and lamps are weak, so there it is 1.3. What has more is fire, a lamp or a mirror of the sun, and goes through | `PaperWhite.cs`, `paper_white.glsl` |
 | A plain screen | The setting rests: the curve is the old one again and nothing is held back, so the picture is the one of Off. On stays chosen, and the line says *Not on this screen* | `Hdr.Shines` |
 | Pictures for others | Photos, the small picture of a save and the picture of the screen (P) have the plain curve and no extra light, or are turned into 8 bits | `Hdr.PlainOf`, `Hdr.Plain` |
 | Tools | Everything that starts with words of its own (trailer, tests, pictures) draws without HDR, whatever the player chose | `Hdr.Apply` |
@@ -40,13 +40,16 @@ This machine has no such screen. `tools/bright_engine.py` makes a copy of Godot 
 | Hulls in the sun | 11.54 % | 0.04 % | 3.1 (a few edges of metal) |
 | White and mint roofs, sea | 15.57 % | 0.01 % | 1.05 |
 | Sun on the water | 1.81 % | 0.31 % | 3.0 |
-| Lightning | 4.35 % | 2.37 % | 4.0 |
+| Lightning, another stroke each time | 4.35 % | 1.6 to 2.4 % | 4.0 |
 | Beams at sea | 1.63 % | 0.47 % | 4.3 |
 | Fire and explosions | 10.2 % | 4.6 % | 3.7 |
 | Lamps of a giant | 2.49 % | 0.46 % | 3.1 |
-| A fight at night | 0.91 % | 0.14 % | 2.7 |
+| A fight at night | 0.91 % | 0.46 % | 3.5 |
+| Molten metal in a base at night | not measured | 7.5 % | 3.4 |
+| Lamps and windows of a base at night | not measured | 0.3 % | 3.3 |
+| Lit windows of a village at night | not measured | 0.3 % | 1.9 |
 
-A whole picture has 0.01 to 0.07 % above white (six of the twelve moments), before it was up to 3.43 %. Two kinds have no number of their own: lava is in none of the twelve moments, and lit windows at night are too small in them.
+A whole picture has 0.01 to 0.07 % above white (six of the twelve moments), before it was up to 3.43 %.
 
 **Other numbers**
 
@@ -60,7 +63,7 @@ A whole picture has 0.01 to 0.07 % above white (six of the twelve moments), befo
 | Moving to a plain screen and back | No new shader, 0 to 0.2 ms |
 | Turning the switch | 10 to 32 ms on this machine, once |
 
-**A fresh judge** saw seven pairs without knowing which is which. In desert, high and sea HDR was preferred, in winter Off, because the snow had more detail; the other three were equal. The judge also found white and mint paint that still shone. After that the limit for paint went from 2.0 to 3.2, and the table shows the numbers after it.
+**A fresh judge** saw seven pairs without knowing which is which. In desert, high and sea HDR was preferred, in winter Off, because the snow had more detail; the other three were equal. The judge also found white and mint paint that still shone. After that the limit for paint went from 2.0 to 3.2 by day and to 1.3 at night, and the table shows the numbers after it. The judge did not see the pictures again.
 
 ## Reflections: tried, and out again
 
@@ -97,5 +100,6 @@ Five minutes. Take the MacBook with its own screen and the HP Z32 beside it. Set
 - Moving between two screens was only played through in a test: the room above white went from 4 to 1 and back.
 - Streaming with HDR on was not tried. What a stream shows is then up to the streaming program and the system.
 - The switch itself takes longer than the 10 ms that were wanted: see the table.
+- Lava was not looked at. Its hottest part has 5 times the light of white, so it should shine like fire.
 - Pale columns of light over a base stay just below white; only their foot shines.
 
