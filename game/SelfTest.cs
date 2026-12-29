@@ -36,6 +36,7 @@ public partial class SelfTest(Main main) : Node
         Graphics.Smooth = false;
         Graphics.Set(Quality.Low, OS.GetCmdlineUserArgs().Contains("--world") ? 1 : 0.1f);
         _rests = !OS.GetCmdlineUserArgs().Contains("--every-picture");
+        if (OS.GetCmdlineUserArgs().Contains("--sweep")) SweepAlways(); // the clean-up of C# without a pause: what is lost in the middle of a call shows itself soon
         try { await Run(); }
         catch (Exception problem) { _failed++; GD.Print("FAIL " + problem); }
         GD.Print(_failed == 0 ? "SELFTEST PASS" : $"SELFTEST FAIL {_failed}");
@@ -272,12 +273,14 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         HideWorld(battle);
         World world = battle.Match.World;
+        battle.Rest().Wait();
         int tank = world.Add(battle.Match.Own(Battle.Player, Role.Tank), Battle.Player, world.Map.Home(0, Mover.Land)), plant = battle.Match.Own(Battle.Player, Role.Power);
         while (battle.Speed > 1) battle.ChangeSpeed(-1);
         while (battle.Speed < 1) battle.ChangeSpeed(1);
+        battle.Rest().Wait();
         world.Give(new Command(Battle.Player, OrderKind.Move, world.Map.Home(1, Mover.Land), -1, [world.IdOf(tank)]));
         battle.Build(plant);
-        long Built() => battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work);
+        long Built() { battle.Rest().Wait(); return battle.Match.Players[Battle.Player].Queue.Where(j => j.Type == plant).Sum(j => (long)j.Work); } // never while the rules work
         await Until(() => Built() > 0 && battle.Now.Tick > 80, 400);
         // The test gives the battle its time itself, 3 s of it at each speed, and waits for every tick. So it is the same on a busy computer.
         const double frame = 1.0 / 60;
@@ -285,6 +288,7 @@ public partial class SelfTest(Main main) : Node
         battle.ProcessMode = ProcessModeEnum.Disabled;
         for (int n = 0; n < 3; n++)
         {
+            battle.Rest().Wait();
             List<Job> jobs = battle.Match.Players[Battle.Player].Queue;
             for (int j = 0; j < jobs.Count; j++) if (jobs[j].Type == plant) jobs[j] = jobs[j] with { Work = 1, State = JobState.Working }; // or it is finished before the end
             await battle.PlayForTest(frame);
