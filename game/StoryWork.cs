@@ -19,15 +19,22 @@ public sealed class StoryWork(ReplayHead head, Tape tape, bool onlyOwn)
     /// <summary>All of it, when the tape has been played to its end. Until then null.</summary>
     public Saga? Saga => _saga;
 
-    internal void Note(Match match) { Story.Note(match); _chart.Note(match); (_winner, _vents) = (match.Winner, match.World.Map.Vents); }
+    internal void Note(Match match) { Story.Note(match); _chart.Note(match); (_winner, _map) = (match.Winner, match.World.Map); }
     private int _winner = -1;
-    private Vent[] _vents = [];
+    private Map? _map;
+    private volatile bool _failed;
+    /// <summary>There will be none.</summary>
+    public bool Failed => _failed;
 
     /// <summary>Only for the main thread, as often as one likes: once the tape is played, the last piece of work begins beside the drawing.</summary>
     internal void Finish(bool played)
     {
         if (_asked || !played || _chart.Ticks == 0) return;
         _asked = true;
-        Beside.Run(() => { _saga = TidebreakWars.Film.Saga.Of(_chart, Story, [.. tape.Setup.Players.Select(p => p.Side)], _winner, tape.Setup.Players[head.Me].Side, _vents); });
+        Beside.Run(() =>
+        {
+            try { _saga = TidebreakWars.Film.Saga.Of(_chart, Story, [.. tape.Setup.Players.Select(p => p.Side)], _winner, tape.Setup.Players[head.Me].Side, _map!); }
+            catch (Exception problem) { _failed = true; Godot.GD.PushWarning($"There is no story: {problem}"); }
+        });
     }
 }

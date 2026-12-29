@@ -41,7 +41,7 @@ public sealed partial class StoryLook(Main main, string folder) : Node
             chart.Note(match);
             match.World.Events.Clear();
         }
-        return (Saga.Of(chart, story, [.. tape.Setup.Players.Select(p => p.Side)], match.Winner, tape.Setup.Players[head!.Me].Side, match.World.Map.Vents), head!, tape);
+        return (Saga.Of(chart, story, [.. tape.Setup.Players.Select(p => p.Side)], match.Winner, tape.Setup.Players[head!.Me].Side, match.World.Map), head!, tape);
     }
 
     private async Task Run()
@@ -66,7 +66,7 @@ public sealed partial class StoryLook(Main main, string folder) : Node
             foreach (string wanted in (Curtain.Option("story-at") ?? "turn").Split(',')) { page.Hold(wanted == "turn" ? page.Map.Turned : wanted.ToFloat()); await Save($"page-{wanted.PadLeft(4, '0')}"); }
             return;
         }
-        var map = new StoryMap(saga, tape.Setup.Map, tape.Setup.Sea);
+        var map = new StoryMap(saga, tape.Setup.Map);
         layer.AddChild(map);
         map.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         foreach (string wanted in (Curtain.Option("story-at") ?? "3,6,9,12,15,18,20").Split(','))

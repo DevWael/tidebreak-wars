@@ -35,6 +35,8 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
     private Button _go = null!;
     private bool _runs;
     private double _seconds;
+    private double _over;   // for how long the end has been seen
+    private bool _rests;    // it has been seen to its end and rests where it turned
     private readonly List<Button> _cards = [];
 
     internal double Seconds => _seconds;
@@ -67,7 +69,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         // The map is as large as there is room, in its own proportions.
         Landscape land = Landscape.Of(setup.Map);
         float high = GetViewportRect().Size.Y - 36 - StripHigh - 12, wide = Math.Min(high * land.MapWide / land.MapHigh, GetViewportRect().Size.X * 0.60f);
-        _map = new StoryMap(saga, setup.Map, setup.Sea) { CustomMinimumSize = new Vector2(wide, 0), SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand };
+        _map = new StoryMap(saga, setup.Map) { CustomMinimumSize = new Vector2(wide, 0), SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand };
         _map.GuiInput += input => { if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) Toggle(); };
         both.AddChild(_map);
         VBoxContainer beside = Menu.Column(both, 12, true);
@@ -88,7 +90,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         if (Comeback == null) watch.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         else
         {
-            _play = Menu.Key(keys, T("Play from here"), () => { (int tick, Vector2 at) = Here(); if (tick <= Comeback.Proven) PlayFrom?.Invoke(tick, at); }, 0, 56, Menu.Kind.Main, 24, "attack");
+            _play = Menu.Key(keys, T("Play from here"), Play, 0, 56, Menu.Kind.Main, 24, "attack");
             _play.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             _play.AddChild(_advance = new Advance());
         }
@@ -100,6 +102,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
     }
 
     private const float StripHigh = 168;
+    private const double Ends = 1.6; // seconds that the end stays, before the page goes back to the moment that decided
     /// <summary>The picture on a card, wide enough that no unit loses its head.</summary>
     private float CardWide => saga.Lessons.Length > 2 ? 280 : 440;
 
@@ -108,7 +111,11 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         OfferPlay();
         if (!_runs) return;
         _seconds = Math.Min(StoryClock.Lasts, _seconds + delta);
-        if (_seconds >= StoryClock.Lasts) Stand();
+        if (_seconds >= StoryClock.Lasts && (_over += delta) > Ends)
+        {
+            Stand();
+            if (_map.Turned > 0) (_seconds, _rests) = (_map.Turned, true);
+        }
         Place();
         _strip.Follow(saga.Clock.TickAt(_seconds));
     }
@@ -119,18 +126,20 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         double tick = saga.Clock.TickAt(_seconds);
         if (!_runs) _strip.Follow(tick);
         _time.Text = Shown(Look.Minutes((int)tick));
-        _go.Icon = Icons.Get(_runs ? "pause" : _seconds >= StoryClock.Lasts ? "again" : "play", 48);
+        _go.Icon = Icons.Get(_runs ? "pause" : _rests || _seconds >= StoryClock.Lasts ? "again" : "play", 48);
     }
 
     /// <summary>For pictures and tests: it stands at this second.</summary>
     internal void Hold(double seconds) { Stand(); _seconds = seconds; Place(); }
 
-    private void Stand() => _runs = false;
+    private void Stand() => (_runs, _rests, _over) = (false, false, 0);
 
     internal void Toggle()
     {
-        if (!_runs && _seconds >= StoryClock.Lasts) _seconds = 0;
-        _runs = !_runs;
+        if (!_runs && (_rests || _seconds >= StoryClock.Lasts)) _seconds = 0;
+        bool runs = !_runs;
+        Stand();
+        _runs = runs;
         Place();
     }
 
@@ -159,6 +168,8 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         }
     }
 
+    private void Play() { (int tick, Vector2 at) = Here(); if (tick <= Comeback!.Proven) PlayFrom?.Invoke(tick, at); }
+
     private void Go()
     {
         (int tick, Vector2 at) = Here();
@@ -167,8 +178,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
 
     private (int Tick, Vector2 Place) Here()
     {
-        int tick = (int)saga.Clock.TickAt(_seconds);
-        if (tick >= saga.Ticks) tick = Math.Max(0, (saga.Turned?.Tick ?? saga.Ticks) - 5 * Tide.TicksPerSecond); // the end shows nothing any more
+        int tick = Math.Min((int)saga.Clock.TickAt(_seconds), Math.Max(0, saga.Ticks - 5 * Tide.TicksPerSecond)); // after the end there is nothing to see
         return (tick, saga.Focus(tick) is { } at ? new Vector2(at.X, at.Y) / 1000 : new Vector2(-1, -1));
     }
 
@@ -180,7 +190,8 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         {
             case Key.Escape: Closed?.Invoke(); break;
             case Key.Space: if (!key.Echo) Toggle(); break;
-            case Key.Enter or Key.KpEnter: if (!key.Echo) Go(); break;
+            case Key.Enter or Key.KpEnter: if (!key.Echo) { if (_play == null) Go(); else if (!_play.Disabled) Play(); } break; // the golden key
+            case Key.W: if (!key.Echo) Go(); break;
             case Key.Left: Move(-step); break;
             case Key.Right: Move(step); break;
             case Key.Home: Move(-StoryClock.Lasts); break;
@@ -196,7 +207,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
 
     private void AddLesson(VBoxContainer into, Lesson lesson)
     {
-        Button card = Menu.Key(into, "", () => { _seconds = saga.Clock.SecondsAt(lesson.From); _runs = true; Place(); }, 0, 138);
+        Button card = Menu.Key(into, "", () => { Stand(); _seconds = saga.Clock.SecondsAt(lesson.From); _runs = true; Place(); }, 0, 138);
         card.SizeFlagsVertical = SizeFlags.ExpandFill;
         _cards.Add(card);
         card.Name = $"Lesson{lesson.Kind}"; // no text
@@ -222,6 +233,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         row.AddChild(room);
         VBoxContainer words = Menu.Column(room, 2, true);
         words.SizeFlagsVertical = alone ? SizeFlags.ShrinkEnd : SizeFlags.ShrinkCenter;
+        if (lesson.Kind == LessonKind.Most) Menu.Tag(words, T("Unit of the match"), Menu.Quiet, 20);
         RecordScreen.Cut(Menu.Heading(words, type?.Name ?? T("Unused money"), 26, lesson.Kind == LessonKind.Nothing ? new Color("ffb3a3") : Menu.Gold));
         HBoxContainer deed = Menu.Row(words, 10);
         switch (lesson.Kind)

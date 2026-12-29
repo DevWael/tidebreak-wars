@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Film;
 using TidebreakWars.Rules;
 using TidebreakWars.Saves;
 
@@ -27,12 +28,16 @@ public sealed partial class SelfTest
 
             // ---- To play on ----
 
+            page.Hold(StoryClock.Lasts - 0.2);
+            page.Toggle();
+            await Until(() => !page.Runs, 400);
+            Check("after its end it rests where the match turned", !page.Runs && Math.Abs(page.Seconds - page.Map.Turned) < 0.05 && page.Map.Turned > 0, $"{page.Seconds:F1} for {page.Map.Turned:F1}");
             page.Hold(12);
             await Done(() => page.PlayKey is { Disabled: false });
             Check("one can play on from there", page.PlayKey is { Disabled: false } && Fits() && Inside());
             Shoot("story-play");
             int wanted = (int)page.Map.Tick;
-            await Click(page.PlayKey!.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Tap(Key.Enter); // the golden key
             await Done(() => Running() is { Replay: null } next && next != battle && !main.HasScreen);
             Battle again = Running()!;
             await Until(() => again.Frozen, 60);

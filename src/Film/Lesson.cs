@@ -22,7 +22,7 @@ public readonly record struct Lesson(LessonKind Kind, int From, int Until, int T
     {
         var found = new List<Lesson>();
         Hero[] mine = [.. story.Heroes.Where(h => h.Side == own)];
-        if (story.Best(own) is { Beaten: >= 2 } best) found.Add(new Lesson(LessonKind.Most, 0, best.FellAt < 0 ? chart.Ticks : best.FellAt, best.Type, best.Beaten, 0, best.Rank, 500));
+        if (story.Best(own) is { Beaten: >= 2 } best) found.Add(new Lesson(LessonKind.Most, Math.Max(0, best.Began - 10 * Second), best.FellAt < 0 ? chart.Ticks : best.FellAt, best.Type, best.Beaten, 0, best.Rank, 500));
 
         // Of the kinds of which at least four fell: the one that gave the least for what it cost.
         long all = losses.Where(l => l.Side == own && !l.Building).Sum(l => (long)l.Worth);
@@ -32,7 +32,7 @@ public readonly record struct Lesson(LessonKind Kind, int From, int Until, int T
             if (kind.Count() < 4 || cost < 2000 || cost * 8 < all || brought * 4 > cost) continue;
             found.Add(new Lesson(LessonKind.Nothing, kind.First().Tick, kind.Last().Tick, kind.Key, kind.Count(), mine.Where(h => h.Type == kind.Key).Sum(h => h.Beaten), 0, (int)(1000 * (cost - brought) / Math.Max(1, all))));
         }
-        if (Idle(chart, strength, sides, own) is { } idle) found.Add(idle);
+        if (!chart.IsMission && Idle(chart, strength, sides, own) is { } idle) found.Add(idle);
         // One of each kind, and the most different ones.
         return [.. found.OrderByDescending(l => l.Weight).DistinctBy(l => l.Kind).Take(Most)];
     }

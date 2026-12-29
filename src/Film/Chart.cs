@@ -48,6 +48,8 @@ public sealed class Chart(int eyes = -1)
     public int Ticks { get; private set; }
     public int Sides { get; private set; }
     public int Eyes => eyes;
+    /// <summary>In a mission nobody chooses how much to spend, so money that lies there says nothing.</summary>
+    public bool IsMission { get; private set; }
 
     /// <summary>After every tick, before its events are cleared.</summary>
     public void Note(Match match)
@@ -56,11 +58,12 @@ public sealed class Chart(int eyes = -1)
         TeamView? view = eyes < 0 ? null : world.Views[eyes];
         lock (_lock)
         {
-            (Ticks, Sides) = (world.Tick, world.Sides);
-            foreach (Event happened in world.Events) if (view == null || view.Notices(happened)) Note(match, happened);
+            (Ticks, Sides, IsMission) = (world.Tick, world.Sides, match.Setup.Mission != null);
+            int gone = Story.SideThatLeaves(match);
+            foreach (Event happened in world.Events) if ((view == null || view.Notices(happened)) && !IsSwept(world, happened, gone)) Note(match, happened);
             if (world.Tick % Second != 0) return;
             int second = world.Tick / Second;
-            Follow(world, second);
+            Follow(world, view, second);
             LookAtHouses(world, view);
             if (!match.HasBases && match.Survival == null) _points.Add([.. match.Points.Select(p => (long)p)]);
             if (view != null) _seen.Add(Known(world, view));
@@ -74,6 +77,17 @@ public sealed class Chart(int eyes = -1)
             for (int n = _marks.Count - 1; n >= 0; n--) if (n % 2 == 1) { _kept -= _marks[n].Length; _marks.RemoveAt(n); _money.RemoveAt(n); }
             Every *= 2;
         }
+    }
+
+    /// <summary>A copy that only pretends. Whoever looks with the eyes of one side does not learn which ones of the enemy were false.</summary>
+    private bool IsFalse(World world, int i) => world.IsCopy(i) && (eyes < 0 || world.Team[i] == eyes);
+
+    /// <summary>What still stood of a side that is out: it goes with it and did not fall in battle. Its buildings lie there all the same.</summary>
+    private bool IsSwept(World world, in Event happened, int gone)
+    {
+        if (gone < 0 || happened.Kind != EventKind.Destroyed || happened.Other >= 0 || world.Team[happened.Unit] != gone) return false;
+        if (_stands.Remove(happened.Unit, out House? house)) (house.Until, house.Fell) = (world.Tick, true);
+        return true;
     }
 
     private void Note(Match match, in Event happened)
@@ -92,7 +106,7 @@ public sealed class Chart(int eyes = -1)
             case EventKind.Destroyed or EventKind.Drowned:
                 UnitType type = world.TypeOf(unit);
                 if (_stands.Remove(unit, out House? house)) (house.Until, house.Fell) = (world.Tick, true);
-                if (type.IsSnare || type.IsOfPlace || world.IsCopy(unit)) break;
+                if (type.IsSnare || type.IsOfPlace || IsFalse(world, unit)) break;
                 _losses.Add(new Loss(world.Tick, world.X[unit], world.Y[unit], Math.Max(100, type.Cost), world.Team[unit], world.Type[unit], type.IsBuilding, happened.Kind == EventKind.Drowned));
                 break;
             case EventKind.VentTaken: _vents.Add((world.Tick, unit, happened.Other)); break;
@@ -110,33 +124,33 @@ public sealed class Chart(int eyes = -1)
 
     private static bool IsArmed(World world, int i) => world.Alive[i] && world.Kind[i] != Mover.Fixed && !world.TypeOf(i).IsOfPlace && !world.TypeOf(i).IsForNow && world.TypeOf(i).Guns.Length > 0;
 
-    private static Mark[] Look(World world, TeamView? view)
+    private Mark[] Look(World world, TeamView? view)
     {
         var now = new List<Mark>();
         for (int i = 0; i < world.Count; i++)
-            if (IsArmed(world, i) && !world.IsCopy(i) && !world.IsAboard(i) && (view == null || view.CanSee(i)))
+            if (IsArmed(world, i) && !IsFalse(world, i) && !world.IsAboard(i) && (view == null || view.CanSee(i)))
                 now.Add(new Mark((ushort)Math.Clamp(world.X[i] / Grain, 0, 65535), (ushort)Math.Clamp(world.Y[i] / Grain, 0, 65535), world.Team[i], (byte)Math.Clamp(world.TypeOf(i).Cost / 100, 1, 255)));
         return [.. now];
     }
 
     /// <summary>Of the enemy only what is in sight or was last seen where it stands: his real strength would be a cheat in a match that still goes on.</summary>
-    private static long[] Known(World world, TeamView view)
+    private long[] Known(World world, TeamView view)
     {
         var all = new long[world.Sides];
         for (int i = 0; i < world.Count; i++)
-            if (!world.TypeOf(i).IsOfPlace && !world.IsCopy(i) && (view.CanSee(i) || world.Kind[i] == Mover.Fixed && view.Remembers(i))) all[world.Team[i]] += Math.Max(100, world.TypeOf(i).Cost);
+            if (!world.TypeOf(i).IsOfPlace && !IsFalse(world, i) && (view.CanSee(i) || world.Kind[i] == Mover.Fixed && view.Remembers(i))) all[world.Team[i]] += Math.Max(100, world.TypeOf(i).Cost);
         return all;
     }
 
-    private void Follow(World world, int second)
+    private void Follow(World world, TeamView? view, int second)
     {
         ref (int Id, int X, int Y)[]? now = ref _trail[second % Back];
         if (now == null || now.Length < world.Count) now = new (int, int, int)[world.Count + 64];
         Array.Fill(now, (-1, 0, 0));
-        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Kind[i] != Mover.Fixed) now[i] = (world.IdOf(i), world.X[i], world.Y[i]);
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Kind[i] != Mover.Fixed && (view == null || view.CanSee(i))) now[i] = (world.IdOf(i), world.X[i], world.Y[i]);
     }
 
-    /// <summary>Where a unit was as long ago as is known.</summary>
+    /// <summary>Where a unit was as long ago as is known: for one side, where it saw it.</summary>
     private (int X, int Y) WayOf(int id, int slot, World world)
     {
         int second = world.Tick / Second;
@@ -150,7 +164,7 @@ public sealed class Chart(int eyes = -1)
         for (int i = 0; i < world.Count; i++)
         {
             if (world.Kind[i] != Mover.Fixed) continue;
-            bool there = world.Alive[i] && !world.TypeOf(i).IsOfPlace && !world.TypeOf(i).IsForNow && !world.IsCopy(i);
+            bool there = world.Alive[i] && !world.TypeOf(i).IsOfPlace && !world.TypeOf(i).IsForNow && !IsFalse(world, i);
             if (_stands.TryGetValue(i, out House? house))
             {
                 if (there && house.Side == world.Team[i] && house.Type == world.Type[i] && house.X == world.X[i] && house.Y == world.Y[i]) continue;
@@ -261,6 +275,24 @@ public sealed class Chart(int eyes = -1)
                 if (wayX * wayX + wayY * wayY < 70_000L * 70_000) continue; // it stood there already
                 pushes.Add(new Push(Math.Max(0, first - Back / 2 * Second), fight.Until, side, fromX, fromY, fight.X, fight.Y, worth));
             }
-        return [.. pushes.OrderBy(p => p.From)];
+        return Joined([.. pushes.OrderBy(p => p.From)]);
+    }
+
+    // One army that fights in several places near each other is one attack, or its arrows would hide everything.
+    private static Push[] Joined(Push[] all)
+    {
+        var joined = new List<Push>();
+        foreach (Push push in all)
+        {
+            int with = joined.FindIndex(p => p.Side == push.Side && p.From <= push.Until && push.From <= p.Until && IsNear(p.X - push.X, p.Y - push.Y, 100_000) && IsNear(p.FromX - push.FromX, p.FromY - push.FromY, 180_000));
+            if (with < 0) { joined.Add(push); continue; }
+            Push one = joined[with];
+            long sum = one.Worth + push.Worth;
+            int Between(int a, int b) => (int)((a * one.Worth + b * push.Worth) / sum);
+            joined[with] = new Push(one.From, Math.Max(one.Until, push.Until), one.Side, Between(one.FromX, push.FromX), Between(one.FromY, push.FromY), Between(one.X, push.X), Between(one.Y, push.Y), Math.Max(one.Worth, push.Worth) + Math.Min(one.Worth, push.Worth) / 2); // some fought in both
+        }
+        return [.. joined];
+
+        static bool IsNear(long x, long y, long far) => x * x + y * y < far * far; // mm
     }
 }

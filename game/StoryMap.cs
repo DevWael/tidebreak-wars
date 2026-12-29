@@ -39,10 +39,9 @@ public sealed partial class StoryMap : Control
     /// <summary>The second at which the match turned, or 0.</summary>
     public double Turned => _saga.Turned is { } point ? _saga.Clock.SecondsAt(point.Tick) : 0;
 
-    /// <param name="seaSpeed">Of the match.</param>
-    public StoryMap(Saga saga, string map, SeaSpeed seaSpeed)
+    public StoryMap(Saga saga, string map)
     {
-        (_saga, _land, _sea) = (saga, Landscape.Of(map), new SeaClock(seaSpeed));
+        (_saga, _land, _sea) = (saga, Landscape.Of(map), saga.Sea);
         _size = new Vector2(_land.MapWide, _land.MapHigh);
         float fine = Cells / Math.Max(_size.X, _size.Y);
         (_wide, _high) = ((int)(_size.X * fine), (int)(_size.Y * fine));
@@ -197,7 +196,7 @@ public sealed partial class StoryMap : Control
             on.DrawRect(new Rect2(at - new Vector2(half + line, half + line), new Vector2(half + line, half + line) * 2), new Color(0.01f, 0.03f, 0.05f, 0.85f));
             on.DrawRect(new Rect2(at - new Vector2(half, half), new Vector2(half, half) * 2), colour);
             float light = half - Math.Max(1, 1.1f * line); // pale inside, so that a base is seen also under its own army
-            on.DrawRect(new Rect2(at - new Vector2(light, light), new Vector2(light, light) * 2), colour.Lightened(house.Core ? 0.92f : 0.62f));
+            on.DrawRect(new Rect2(at - new Vector2(light, light), new Vector2(light, light) * 2), colour.Lightened(house.Core ? 0.78f : 0.55f));
         }
         foreach (Chart.Push push in _saga.Pushes) Arrow(on, push, tick, At, line);
         foreach (Chart.Loss loss in _saga.Losses)
@@ -254,7 +253,7 @@ public sealed partial class StoryMap : Control
         if (Geometry2D.TriangulatePolygon(shape).Length == 0) return;
         Color colour = Sides.Colour(push.Side);
         on.DrawPolyline([.. shape, shape[0]], new Color(0.01f, 0.03f, 0.05f, 0.75f * shown), 3.2f * line, true);
-        on.DrawColoredPolygon(shape, new Color(colour.Lightened(0.30f), 0.92f * shown));
+        on.DrawColoredPolygon(shape, new Color(colour.Lightened(0.30f), 0.80f * shown));
         on.DrawPolyline([.. shape, shape[0]], new Color(1, 1, 1, 0.65f * shown), 1.1f * line, true);
 
         Vector2 Point(float t) => from * (1 - t) * (1 - t) + bend * 2 * t * (1 - t) + to * t * t;

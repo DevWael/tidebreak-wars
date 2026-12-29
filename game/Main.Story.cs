@@ -24,21 +24,25 @@ public partial class Main
     /// <param name="stands">It does not run on from there by itself.</param>
     private void ShowStory(Action back, double from = 0, bool stands = false)
     {
-        if (SagaNow() is not { } saga || _telling is not { } telling) return;
+        if (SagaNow() is not { } saga || _telling is not { } telling) { back(); return; } // a film that failed takes the story with it
         KeepStill();
         var page = new StoryPage(telling, saga, IsInstanceValid(_battle) && _battle is { Ending: not null, Replay: null }) { From = from, Stands = stands, Still = _matchFilm != null ? _still : null };
-        page.Closed += back;
-        page.Film += () => { if (_filmWork is { } work) ShowFilm(work.Show.Head, work.Show.Tape, work.Show.OnlyOwn, () => ShowStory(back, page.Seconds, true)); };
-        page.Watch += (tick, place) => WatchFrom(tick, place, () => ShowStory(back, saga.Clock.SecondsAt(tick), true));
+        page.Closed += Leave;
+        page.Film += () => { Rest(); if (_filmWork is { } work) ShowFilm(work.Show.Head, work.Show.Tape, work.Show.OnlyOwn, () => ShowStory(back, page.Seconds, true)); };
+        page.Watch += (tick, place) => { Rest(); WatchFrom(tick, place, () => ShowStory(back, saga.Clock.SecondsAt(tick), true)); };
         // Only where one person played against computers, and nothing else hangs on how it ended.
         MatchSetup setup = telling.Tape.Setup;
         if (!telling.OnlyOwn && setup.Mission == null && setup.War == 0 && setup.Players.Where(p => p.Computer == null).Count() == 1 && setup.Players[telling.Head.Me].Computer == null)
         {
             _comeback ??= new Comeback(telling.Tape, setup.Players[telling.Head.Me].Side);
+            _comeback.Rests = false;
             page.Comeback = _comeback;
             page.PlayFrom += (tick, place) => PlayFrom(telling, tick, place);
         }
-        Show(page, back);
+        Show(page, Leave);
+
+        void Rest() { if (_comeback is { } work) work.Rests = true; }
+        void Leave() { _comeback?.Dispose(); _comeback = null; back(); }
     }
 
     /// <summary>The match goes on from a moment of it, and this time the player may do better. It is another match from there on, and counts nowhere.</summary>
@@ -48,7 +52,7 @@ public partial class Main
         _loading = true;
         _comeback = null; // the last battle takes the rest of the film with it, and this is still needed
         Tape tape = telling.Tape;
-        var chronicle = new Chronicle { Highlights = [.. tape.Chronicle.Highlights.Where(h => h.Tick <= tick)], Prints = [.. tape.Chronicle.Prints.Take(tick / Chronicle.Minute + 1)] };
+        var chronicle = tape.Chronicle.Until(tick);
         try { await Build(tape.Setup, () => comeback.At(tick), chronicle: chronicle, whatIf: (telling.Head.Me, place)); }
         catch (Exception problem)
         {
@@ -87,7 +91,7 @@ public partial class Main
         _telling = telling;
         while (SagaNow() == null)
         {
-            if (work.Show.Timeline is { Done: true, Reached: <= 0 }) break; // nothing of it can be played
+            if (work.Show.Timeline is { Done: true, Reached: <= 0 } || telling.Failed) break; // nothing of it can be played
             screen.Show(T("Loading"), 0.05f + 0.93f * Math.Max(0, work.Show.Timeline.Reached) / Math.Max(1, tape.Ticks));
             if (!await Goes()) return;
         }

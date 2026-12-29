@@ -24,6 +24,9 @@ public sealed class Comeback : IDisposable
     /// <summary>Up to this tick it is the same match, and one can play on from there. Before the first look -1.</summary>
     public int Proven => _proven;
     public bool Done => _done;
+    /// <summary>Nobody looks at the page now: the work stands still, and what is proven stays.</summary>
+    public bool Rests { get => _rests; set => _rests = value; }
+    private volatile bool _rests;
     /// <summary>Why it did not get to the end, for builders, or null.</summary>
     public string? Wrong { get; private set; }
     public long Memory { get { lock (_lock) return _used; } }
@@ -62,6 +65,7 @@ public sealed class Comeback : IDisposable
             int next = NextOf(0);
             while (!Stops)
             {
+                if (_rests) { Thread.Sleep(20); continue; }
                 int tick = match.World.Tick, minute = tick / Chronicle.Minute;
                 if (tick % Chronicle.Minute == 0 && minute < _tape.Chronicle.Prints.Count)
                 {

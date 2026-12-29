@@ -23,9 +23,9 @@ The table at the end had a line with up to six signs that all looked alike, a la
 | Watch | This moment as a replay. From there Esc leads back to the same moment |
 | Play from here | The match goes on from this moment, and this time one may do better |
 
-Any moment can be held: press or pull the line, the arrow keys, or the cross of a controller. Space or a press on the map lets it run on.
+Any moment can be held: press or pull the line, the arrow keys, or the cross of a controller. Space or a press on the map lets it run on. After its end it goes back to the moment where it turned and rests there. Enter is the golden key, W is Watch.
 
-A side that is out has a cross in its own colour on the line. Whoever fell before the end always sees his own.
+What a side still had when it was out vanishes with it and does not count as lost. A side that is out has a cross in its own colour on the line. Whoever fell before the end always sees his own.
 
 ## Play from here
 
@@ -43,7 +43,7 @@ A replay has only the orders, and nobody thinks in it. So `src/Saves/Comeback.cs
 - **Unused money:** at least 4,000 for a minute or longer, a sixth of what stands in the field, and clearly more than the enemy left lying.
 - What did not differ is not shown. There is no advice.
 
-**A match that can still be continued** shows only what the own side saw, and no turning point: the line has the enemies as far as they were known.
+**A match that can still be continued** shows only what the own side saw, and no turning point. An attack begins where the enemy was first seen, and a false unit looks like a real one: the line has the enemies as far as they were known.
 
 ## How it works
 
@@ -82,13 +82,13 @@ Measured on a computer with four processors and no graphics card.
 | The running match | nothing: it begins when the match is over |
 | Noting it, for a match of 14 minutes | 0.01 to 0.04 s of the 5 to 7 s that the film needs anyway, beside the drawing |
 | The map, for each picture | 0.2 ms of the processor with two sides, 0.6 ms with eight |
-| To be able to play on, for a match of 14 minutes | 6 to 8 s beside the drawing, only while the page is open, and 55 MB, never more than 120 |
+| To be able to play on, for a match of 14 minutes | 6 to 8 s beside the drawing, only while the page is open, and 55 MB, never more than 120. It is given back when the page is closed |
 | The way to a moment | about half a second behind the loading screen |
 
 ## Open
 
 - What the map costs a graphics card was not measured on a real one.
-- Missions have a result of their own and no story.
+- A mission has a result of its own, without the small map. From the page of replays it has a story like every match, and nobody can play on from there.
 
 ![A lost match from its beginning to its end, six moments of the twenty seconds](../design/shots/story-run.jpg)
 
