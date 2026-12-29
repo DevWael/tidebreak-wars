@@ -9,6 +9,8 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
     private const float Side = 46, Gap = 6;
+    /// <summary>The key of the chalk in <see cref="Keys"/>.</summary>
+    public const int Chalk = -3;
 
     /// <summary>Where the buttons are, for the self-test: the one for all under -1.</summary>
     public IReadOnlyDictionary<int, Rect2> Keys => _keys;
@@ -17,13 +19,25 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         _keys.Clear();
-        if (!Battle.HasHelpers || now.Winner >= 0) return;
+        bool asks = Battle.HasHelpers;
+        if (!asks && !Battle.CanDraw || now.Winner >= 0) return;
         int[] allies = [.. Enumerable.Range(0, now.Helpers.Length).Where(p => now.Helpers[p])];
         var at = new Vector2(Hud.MapFrame.Position.X - Side - 14, Hud.MapFrame.Position.Y);
-        var box = new Rect2(at, new Vector2(Side + 8, (allies.Length + 1) * (Side + Gap) + 2));
+        var box = new Rect2(at, new Vector2(Side + 8, (allies.Length + (asks ? 1 : 0) + (Battle.CanDraw ? 1 : 0)) * (Side + Gap) + 2));
         Box(this, box);
         Area(box);
-        Rect2 key = _keys[Battle.Everybody] = new Rect2(at + new Vector2(4, 4), new Vector2(Side, Side));
+        var key = new Rect2(at + new Vector2(4, 4), new Vector2(Side, Side));
+        if (Battle.CanDraw)
+        {
+            _keys[Chalk] = key;
+            KeyBox(this, key, Hovers(key), Battle.Draws);
+            Icon(this, "chalk", key.GetCenter() - new Vector2(4, 0), 27, Ink);
+            KeyName(this, Act.Draw, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, Battle.Draws ? Ink : Quiet, HorizontalAlignment.Right, Kit.Mark);
+            Button(key, _ => Battle.TakeChalk(), new Tip(T("Draw a plan"), T("Line: go. Ring: hold. Cross: not here"), Act.Draw));
+            key.Position += new Vector2(0, Side + Gap);
+        }
+        if (!asks) return;
+        _keys[Battle.Everybody] = key;
         bool all = Battle.Asking == Battle.Everybody;
         KeyBox(this, key, Hovers(key), all);
         Icon(this, "call", key.GetCenter() - new Vector2(4, 0), 27, Ink);
@@ -37,7 +51,8 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
             if (nation != null) CommanderFace.Draw(this, nation, key.Grow(-2)); else Icon(this, "person", key.GetCenter(), 28, colour);
             bool chosen = Battle.Asking == p;
             DrawRect(key, chosen ? Sea : Hovers(key) ? Ink : colour, false, chosen ? 4 : 3);
-            if (now.Marks.Exists(m => m.Player == p)) Sign(key, now.Marks.Find(m => m.Player == p).Kind, AllyMarks.ColourOf(p));
+            if (now.Plans.Exists(d => (d.Coming >> p & 1) != 0)) Sign(key, now.Plans.Exists(d => (d.There >> p & 1) != 0) ? MarkKind.There : MarkKind.Coming, AllyMarks.ColourOf(p));
+            else if (now.Marks.Exists(m => m.Player == p)) Sign(key, now.Marks.Find(m => m.Player == p).Kind, AllyMarks.ColourOf(p));
             Button(key, _ => Battle.AskAlly(p), new Tip(nation?.Name ?? T("Ally"), T("Asks only this ally.")));
         }
     }

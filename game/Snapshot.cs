@@ -385,6 +385,7 @@ public sealed partial class Snapshot
         ReadVehicles(world, view, all, water);
         ReadUpgrades(world);
         ReadAllies(match);
+        ReadPlans(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
         ReadIsle(match);
@@ -496,8 +497,8 @@ public sealed partial class Snapshot
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }
 
-    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike has places there.</summary>
-    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
+    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike and a drawing have places there.</summary>
+    public Command WithIds(Command order) => order.Kind is OrderKind.Strike or OrderKind.Draw ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Sees(Vector3 place) => SeesAt((int)(place.X * 1000), (int)(place.Z * 1000));

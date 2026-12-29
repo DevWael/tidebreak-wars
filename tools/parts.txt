@@ -22,6 +22,8 @@ evening 150 3000 1.4
 duo 60 2600 1.2
 race 60 2600 1.2
 signs 50 2600 1.2
+planstogether 50 2600 1.2
+plans 40 2700 1.1
 weather 48 3623 1.0
 wild 60 3000 1.0
 menus,settings 47 2104 1.0

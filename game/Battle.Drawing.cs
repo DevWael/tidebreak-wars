@@ -279,6 +279,7 @@ public partial class Battle
         _vehicles.Begin();
         _upgrades.Begin(Camera);
         _rings.Begin();
+        DrawPlans(level);
         DrawWounds();
         for (int i = 0; i < Now.Count; i++)
         {
