@@ -38,7 +38,7 @@ When one of several teams is out, its last building falls in its own way and its
 
 ## The table
 
-- **One column of one width:** the last word of the enemy commander and the score between him and the player, what is new (medal and record in one strip), the match, and below it the row of keys. The key that brings on is golden and stands at the end. "Send feedback" is a quiet link below the row.
+- **One column of one width:** how it stands in large numbers, the last word of the enemy commander and the score between him and the player, what is new (medal and record as two equal tiles), the match as one line with its time and numbers at the ends, and all keys in the steel foot. The key that brings on is golden and stands at the end. "Send feedback" is a quiet link below the row.
 - **A plain line for each side** over the whole match, in its colour: how strong it was, or its points. They fill the whole width.
 - **At most four signs**: where it turned (golden), up to two that decided much, and the end. A click shows that moment again, five seconds before it, as a replay. Back from there is the table.
 - **The living map:** the whole match runs by once on its coast. A press opens its page, with the unit of the match and the film: [story.md](story.md).

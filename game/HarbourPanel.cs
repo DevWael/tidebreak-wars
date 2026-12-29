@@ -26,7 +26,7 @@ public sealed partial class HarbourPanel(Hud hud) : HudPart(hud)
         if (now.Harbour is not { } harbour) return;
         int[] sides = [.. Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1)];
         Moves = harbour.Next >= 0 ? Minutes(harbour.MovesIn + Tide.TicksPerSecond - 1) : "";
-        float moves = Moves == "" ? 0 : 78, room = Hud.Part<TideClock>().Box.Size.X - Sign_ - moves - Edge, each = Math.Min(MostWide, room / sides.Length), wide = Sign_ + each * sides.Length + moves + Edge;
+        float moves = Moves == "" ? 0 : 78, room = Hud.Part<TideClock>().Main.Size.X - Sign_ - moves - Edge, each = Math.Min(MostWide, room / sides.Length), wide = Sign_ + each * sides.Length + moves + Edge;
         var box = Strip = new Rect2(Size.X / 2 - wide / 2, Hud.Part<TideClock>().Box.End.Y + 6, wide, High);
         Box(this, box);
         Turn(this, box);
