@@ -571,10 +571,11 @@ public partial class SelfTest
         await Seconds(0.6);
         bool row = await PadToButton(b => b.Name == "RuleDayField");
         await PadTap(JoyButton.A, 10);
+        string at = $"{row} {PadPlace()?.Name}";
         row &= PadPlace()?.Name == $"RuleDayField{(int)DayChoice.Day}"; // the list begins at what is chosen
         for (int n = 0; n < Math.Abs(DayChoice.Night - DayChoice.Day); n++) await PadTap(DayChoice.Night > DayChoice.Day ? JoyButton.DpadDown : JoyButton.DpadUp, 6);
         await PadTap(JoyButton.A, 10);
-        Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{row} {MatchChoice.Day}");
+        Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{at}, {row} {MatchChoice.Day}");
         MatchChoice.SetDay(DayChoice.Day);
 
         // From the first screen into the first mission. No other one is open yet.
