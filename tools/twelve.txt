@@ -1,0 +1,21 @@
+# The twelve moments of tools/twelve.sh. First the matches: "match NAME" and the words for the film mode of src/SpeedTest.
+match storm 2v2 Admiral from=11 map="Storm Coast" minutes=26 countries=france,russia,usa,china colours=0,1,2,3 powers
+match delta 2v2 Admiral from=12 map="Great Delta" minutes=18 countries=usa,egypt,germany,iran colours=0,4,5,1 hour=Night
+match coral 2v2 Admiral from=13 map="Coral Isles" minutes=22 countries=germany,north-korea,usa,pakistan colours=0,1,6,7
+match salt 2v2 Admiral from=14 map="Salt Coast" minutes=22 countries=egypt,iran,ukraine,russia colours=0,3,4,1
+match fjords 2v2 Admiral from=15 map="Northern Fjords" minutes=20 countries=ukraine,china,germany,russia colours=0,2,5,6 weather=Often
+match amber 2v2 Admiral from=16 map="Amber Estuary" minutes=20 countries=pakistan,russia,france,egypt colours=0,1,3,5
+match wadden 1v1 Admiral from=17 map="Wadden Sea" minutes=20 countries=germany,russia colours=0,1
+
+start of=coral tick=400 at=1660,1100
+high of=coral tick=24400 at=620,460
+base of=amber tick=15800 at=1580,1140
+giant of=amber tick=20200 at=1020,700
+march army=Storm_Coast countries=france,russia tick=6000 at=700,780 face=0
+land of=storm tick=24900 at=1620,1180
+shore of=storm tick=29200 at=700,1460
+sea of=salt tick=25700 at=420,220
+desert of=salt tick=25100 at=380,740
+wrecks of=wadden tick=10100 at=400,220
+night of=delta tick=18400 at=1300,220
+winter of=fjords tick=21100 at=1660,640
