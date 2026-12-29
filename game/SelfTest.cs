@@ -1122,7 +1122,7 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.PlaceState == Site.Fine && view.Said == "", 30);
         Check("a good place on dry ground needs no words", battle.PlaceState == Site.Fine && view.Said == "", $"{battle.PlaceState} {view.Said}");
         Shoot("placing");
-        Rect2 strip = Look.Seen(main.Hud!.Part<SelectionPanel>().Strip);
+        Rect2 strip = Look.Seen(main.Hud!.Part<SelectionPanel>().Strip ?? default);
         await Point(strip.GetCenter());
         Check("the strip that says what to do is in no way of the place", strip.Size.X > 0 && !main.Hud!.Covers(strip.GetCenter()), $"{strip}");
         await Point(At(plantAt));
