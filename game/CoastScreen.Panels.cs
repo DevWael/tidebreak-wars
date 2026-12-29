@@ -168,7 +168,7 @@ public sealed partial class CoastScreen
 
         // And what it costs: the region he defends, or the one that he leaves alone meanwhile.
         if (!fight.Attack && _war.Holds(War.Player) > 1) { Menu.Tag(body, _friends != null ? T("If we lose") : T("If you lose"), Look.Bad, 20); Cost(body, region, false); }
-        else if (_war.Undefended(region) is { } left) { Menu.Tag(body, T("Not defended"), left.Holds ? Menu.Quiet : Look.Bad, 20); Cost(body, left.Region, left.Holds); }
+        else if (_war.Undefended(region) is { } left) { Menu.Tag(body, T("Attacked meanwhile"), left.Holds ? Menu.Quiet : Look.Bad, 20); Cost(body, left.Region, left.Holds); }
 
         if (_friends is { IsHost: false }) AwaitHost(Menu.Row(body, 12));
         else

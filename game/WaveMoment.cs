@@ -64,7 +64,7 @@ public static class WaveBar
             var cell = new Rect2(box.Position.X + n * each, box.End.Y - high, each - 5, high);
             on.DrawRect(cell.Grow(2), new Color(Dark, 0.7f * strength));
             on.DrawRect(cell, new Color(1, 1, 1, 0.20f * strength));
-            if (part > 0) on.DrawRect(new Rect2(cell.Position, new Vector2(cell.Size.X * part, high)), new Color(great ? Kit.Warning : Kit.Changed, strength));
+            if (part > 0) on.DrawRect(new Rect2(cell.Position, new Vector2(cell.Size.X * part, high)), new Color(Kit.Changed, strength));
         }
     }
 }
