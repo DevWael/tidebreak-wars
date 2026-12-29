@@ -37,7 +37,7 @@ A map is a picture of numbers: heights, shares of the materials, kinds of ground
 
 **How it was proven:** every array of all 30 files was compared twice, by the tool, and by a script in Python that knows nothing of the tool and read the old files from git. `TightTests` packs level land, hills, cliffs and pure noise and looks whether everything comes back.
 
-**How long it takes** is the price. One processor alone needs about twice as long as with gzip (a big map: about 0.2 s and not 0.1). So the work is cut into 16 strips that are read side by side, and heights and shares at the same time. Before, one came after the other.
+**How long it takes** is the price. The processors work about 0.2 s for the largest map and not 0.12. So the work is cut into 16 strips that are read side by side, and heights and shares at the same time; before, one came after the other. And what comes next, how the ground leans, was made twice as quick in return, with the same numbers to the last bit (`Landscape.LeanAll`). Together the land is not later than before. The numbers are in [speed.md](speed.md#maps-that-are-half-as-large).
 
 ## .NET
 
