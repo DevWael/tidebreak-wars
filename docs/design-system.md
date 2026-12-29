@@ -54,18 +54,18 @@ On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same pages and know no earlier score.
 
-| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 |
-| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 |
-| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 |
-| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 |
-| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 |
-| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 |
-| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 |
-| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 |
-| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 |
-| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** |
+| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 | Round 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 | 84, 76 |
+| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 | 80, 78 |
+| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 | 82, 73 |
+| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 | 80, 72 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 | 81, 79 |
+| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 | 80, 74 |
+| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 | 84, 82 |
+| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 | 83, 78 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 | 87, 84 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** | **82.0, 76.6** |
 
 **Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
 
@@ -148,3 +148,28 @@ What both judges still name, the heaviest first:
 4. A locked card says that it is locked, but not what opens it.
 5. QUICK MATCH beside PLAY: it is not clear at once which one starts what.
 6. Discs without a number, and one size of free places here and another there.
+
+## Round 6: more of the same parts, and a quiet field
+
+All six were repaired (design/shots/round-6-0.23.jpg): one blue tab, a star that never moves, nothing written on the field at rest, one size of cards, what opens a locked card, one form of the quiet keys of the foot, each fact once at the end of a match, PLAY TOGETHER from the parts of the set-up, one sign for chance. Two fresh judges, the same pages and measures: 79.3 after 79.7. **As a whole that is no step forward**: the two judges lie 5.4 apart, more than any change between the rounds. Most single pages went up.
+
+| Page | Round 5 | Round 6 |
+| --- | --- | --- |
+| First screen, with a picture of its film | 87, 83 | 88, 86 |
+| Rules | 86, 82 | 87, 84 |
+| Set-up for eight | 84, 81 | 85, 82 |
+| Settings, gameplay | 83, 78 | 81, 78 |
+| Set-up | 81, 79 | 83, 80 |
+| Placing a building | 84, 76 | 82, 77 |
+| End of a match | 80, 77 | 83, 80 |
+| Play together | 79, 76 | 82, 79 |
+| Busy battle | 75, 68 | 76, 68 |
+
+What both judges still name, the heaviest first:
+1. The busy battle: the chosen army cannot be found in the field, and the marks on the small map lie on top of each other.
+2. The small second picture on a locked card is a riddle. It should be name and lock, and large at the mouse what opens it.
+3. WITH BASES looks like a key and is a rule: its place is RULES.
+4. The names of the players stand in other columns with one enemy than with four, and the level is said twice.
+5. Settings: twenty rows of one weight, and each heading sticks to its first row.
+6. End of a match: medal, record and curve weigh the same.
+7. Too many forms for choosing one of several.
