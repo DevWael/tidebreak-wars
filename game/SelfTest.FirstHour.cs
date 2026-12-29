@@ -70,7 +70,7 @@ public partial class SelfTest
             Shoot($"first-hour-setup-{size}");
         }
         int few = Keys();
-        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("Coast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("Kinds") && !Has("Colour0") && !Has("Country1"), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
+        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("Coast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("Kinds") && Find<SidesScreen.Band>(main).All(b => !b.IsVisibleInTree() || !b.HasDisc) && !Find<Button>(main).Any(b => b.Name == "Country1" && !b.Disabled), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
         await Click(Find<Button>(main).Single(b => b.Name == "Coast").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("the name of the coast opens all of them", Has("NewCoast") && Has("OwnCoast") && Page().MapNamesFit && Fits() && Inside());
@@ -81,12 +81,14 @@ public partial class SelfTest
         await Click(Page().KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("one key opens the countries", MatchChoice.Country == "germany" && Has("OwnCountry"));
+        await Tap(Key.Escape);
+        await Frames(4);
         MatchChoice.SetCountry(usual.Players[0].Country!);
         await Click(Find<Button>(main).Single(b => b.Name == "AllHard").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(6);
         await Press("More");
         await Frames(6);
-        Check("MORE opens the whole page and keeps what was chosen", Keys() > few && Has("Rules") && Has("Kinds") && Has("Colour0") && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
+        Check("MORE opens the whole page and keeps what was chosen", Keys() > few && Has("Rules") && Has("Kinds") && Find<SidesScreen.Band>(main).Any(b => b.IsVisibleInTree() && b.HasDisc) && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
         main.ShowHome();
         await Frames(4);
         main.ShowStart();

@@ -13,6 +13,7 @@ public sealed partial class TogetherScreen
     private protected override void DrawOwn(string? title)
     {
         if (_draws != null || !IsHost) return;
+        LeaveCoasts();
         _window?.QueueFree();
         // The coast that is chosen stays chosen when he has drawn on it, also when he only goes back.
         bool chosen = title != null && title == MatchChoice.Map;
@@ -29,8 +30,8 @@ public sealed partial class TogetherScreen
     }
 
     // One that he has drawn too small stays on the shelf: nobody is sent away by it.
-    private protected override void TakeOwn(string title) { if (OwnHasRoom(title)) TakeMap(() => MatchChoice.SetMap(title)); }
-    private protected override void OwnGone() => TakeMap(() => { });
+    private protected override void TakeOwn(string title) { if (OwnHasRoom(title)) { MatchChoice.SetMap(title); ShowMap(); } }
+    private protected override void OwnGone() => ShowMap();
 
     private protected override bool OwnHasRoom(string title)
     {
@@ -44,6 +45,6 @@ public sealed partial class TogetherScreen
         if (_draws == null) return;
         _draws = null;
         foreach (Control part in GetChildren().OfType<Control>()) part.Visible = true;
-        if (_tight != Menu.Tight) Callable.From(Build).CallDeferred();
+        if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred();
     }
 }

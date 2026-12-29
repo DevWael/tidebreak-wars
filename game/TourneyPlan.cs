@@ -9,48 +9,45 @@ public sealed partial class TourneyPlan(Tourney tourney, Func<ulong, (string Nam
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);
     public override void _Process(double delta) => QueueRedraw(); // the match that comes next breathes
 
-    private int RoundOf(int duel) => tourney.Duels[duel] is var d && d.FromA < 0 && d.FromB < 0 ? 0 : 1 + Math.Max(d.FromA < 0 ? 0 : RoundOf(d.FromA), d.FromB < 0 ? 0 : RoundOf(d.FromB));
+    // In the order from top to bottom: a match stands between the two that it comes from.
+    private void Lay(int duel, int depth, List<(int Duel, int Depth)> all)
+    {
+        Duel it = tourney.Duels[duel];
+        if (it.FromA >= 0) Lay(it.FromA, depth + 1, all);
+        all.Add((duel, depth));
+        if (it.FromB >= 0) Lay(it.FromB, depth + 1, all);
+    }
 
     public override void _Draw()
     {
         Look.Turn(this);
-        int count = tourney.Duels.Length, next = tourney.Next, rounds = tourney.IsRound ? 1 : 1 + RoundOf(count - 1);
-        int[] round = [.. Enumerable.Range(0, count).Select(n => tourney.IsRound ? 0 : rounds - 1 - Depth(n))];
-        float crown = 130, gap = tourney.IsRound ? 0 : 34, wide = Math.Min(340, (Size.X - crown - gap * rounds) / rounds), row = Math.Clamp(Size.Y / Math.Max(1, round.GroupBy(r => r).Max(g => g.Count())) - 12, 52, 84);
-        float left = (Size.X - crown - rounds * (wide + gap)) / 2; // it stands in the middle
-        var place = new Vector2[count];                      // the middle of the left edge
-        foreach (int n in Enumerable.Range(0, count).OrderBy(n => round[n]))
-        {
-            Duel duel = tourney.Duels[n];
-            int[] same = [.. Enumerable.Range(0, count).Where(m => round[m] == round[n])];
-            float y = (Array.IndexOf(same, n) + 0.5f) * Size.Y / same.Length;
-            // In the middle of those it comes from.
-            float[] from = [.. new[] { duel.FromA, duel.FromB }.Where(f => f >= 0).Select(f => place[f].Y)];
-            if (from.Length == 2) y = from.Average();
-            place[n] = new Vector2(left + round[n] * (wide + gap), y);
-        }
-        foreach (int n in Enumerable.Range(0, count))
+        int count = tourney.Duels.Length, next = tourney.Next;
+        var all = new List<(int Duel, int Depth)>();
+        if (tourney.IsRound) for (int n = 0; n < count; n++) all.Add((n, 0)); else Lay(count - 1, 0, all);
+        // The later a match, the further it stands to the end of the line, and below all of them the cup.
+        const float step = 36, foot = 72;
+        int most = all.Max(d => d.Depth);
+        float each = (Size.Y - foot) / count, row = Math.Clamp(each - 12, 44, 92), wide = Size.X - most * step;
+        var place = new Vector2[count]; // the middle of the left edge
+        for (int n = 0; n < count; n++) place[all[n].Duel] = new Vector2((most - all[n].Depth) * step, (n + 0.5f) * each);
+        for (int n = 0; n < count; n++)
             foreach (int from in (ReadOnlySpan<int>)[tourney.Duels[n].FromA, tourney.Duels[n].FromB])
             {
                 if (from < 0) continue;
-                Vector2 a = place[from] + new Vector2(wide, 0), b = place[n] + new Vector2(0, from == tourney.Duels[n].FromA ? -row / 4 : row / 4);
-                Color line = tourney.Duels[from].Won >= 0 ? Menu.Gold : new Color("4d6472");
-                float middle = b.X - gap / 2;
-                DrawPolyline([a, new(middle, a.Y), new(middle, b.Y), b], line, 2.5f, true);
+                Vector2 a = place[from] + new Vector2(step / 2, 0), b = place[n];
+                DrawPolyline([a, new(a.X, b.Y), b], tourney.Duels[from].Won >= 0 ? Menu.Gold : new Color("4d6472"), 2.5f, true); // no text
             }
         for (int n = 0; n < count; n++) Box(tourney.Duels[n], new Rect2(place[n] - new Vector2(0, row / 2), wide, row), n == next);
 
-        // The cup at the end, over the one who has won it.
-        float at = left + rounds * (wide + gap) + crown / 2;
-        var cup = new Vector2(at, tourney.IsRound ? Size.Y / 2 : place[count - 1].Y);
-        if (!tourney.IsRound) DrawLine(place[count - 1] + new Vector2(wide, 0), cup - new Vector2(44, 0), tourney.Champion >= 0 ? Menu.Gold : new Color("4d6472"), 2.5f, true);
-        Cups.Draw(this, cup - new Vector2(0, tourney.Champion >= 0 ? 14 : 0), 66, tourney.Champion >= 0 ? Menu.Gold : new Color("44525b"));
-        if (tourney.Champion >= 0 && who(tourney.People[tourney.Champion]) is var best) Look.Plain(this, cup + new Vector2(0, 46), best.Name, Menu.Letters(best.Name, 24, crown - 6, Look.Title), Menu.Gold, HorizontalAlignment.Center, Look.Title);
+        // The cup, and beside it the one who has won it.
+        bool won = tourney.Champion >= 0;
+        string best = won ? who(tourney.People[tourney.Champion]).Name : "";
+        int letters = Menu.Letters(best, Kit.Title, Size.X - 90, Look.Title);
+        float left = (Size.X - (won ? 58 + Look.Wide(best, letters, Look.Title) : 44)) / 2;
+        Cups.Draw(this, new Vector2(left + 22, Size.Y - foot / 2 + 4), 44, won ? Menu.Gold : new Color("44525b")); // no text
+        if (won) Look.Plain(this, new Vector2(left + 58, Size.Y - foot / 2 + 14), best, letters, Menu.Gold, font: Look.Title);
         Look.Straight(this);
     }
-
-    // How many matches lie between this one and the last.
-    private int Depth(int duel) => Array.FindIndex(tourney.Duels, d => d.FromA == duel || d.FromB == duel) is >= 0 and var after ? 1 + Depth(after) : 0;
 
     private void Box(Duel duel, Rect2 box, bool next)
     {

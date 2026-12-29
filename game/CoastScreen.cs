@@ -213,9 +213,9 @@ public sealed partial class CoastSigns(CoastScreen screen) : Control
 
     private void PlaceKeys()
     {
-        Rect2 room = new Rect2(0, 112, Size.X, Size.Y - 112).Grow(-34);
+        Rect2 room = new Rect2(0, Menu.HeadHigh, Size.X, Size.Y - Menu.HeadHigh - SlabFoot.High).Grow(-34);
         _skip.Visible = Pad.InUse && screen.Plays;
-        (_skip.Position, _skip.Size) = (new Vector2(Size.X / 2 - 200, Size.Y - 120), new Vector2(400, 80));
+        (_skip.Position, _skip.Size) = (new Vector2(Size.X / 2 - 200, Size.Y - SlabFoot.Low - 96), new Vector2(400, 80));
         for (int n = 0; n < _keys.Length; n++)
         {
             Vector2 at = screen.View.Camera.UnprojectPosition(screen.View.PlaceOf(n) + Above);

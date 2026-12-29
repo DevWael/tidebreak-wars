@@ -68,8 +68,7 @@ public sealed partial class RivalsScreen : Control
         _first?.SetMeta(PadMenus.Main, true);
         Speak(_first);
 
-        HBoxContainer foot = Menu.Row(body, _tight ? 12 : 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
+        HBoxContainer foot = SlabFoot.Under(body, () => Closed?.Invoke()).Keys;
         Menu.Gap(foot);
         HBoxContainer flags = Menu.Row(foot, 5);
         flags.SizeFlagsVertical = SizeFlags.ShrinkCenter;
