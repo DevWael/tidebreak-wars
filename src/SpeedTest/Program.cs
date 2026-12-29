@@ -36,7 +36,7 @@ using TidebreakWars.Rules;
 //   dotnet run -c Release --project src/SpeedTest -- powers [matches] [minute=14] [only=high-dam]   what each weapon of mass destruction destroys in a grown base
 //   dotnet run -c Release --project src/SpeedTest -- growth [matches]                    how both sides grow minute by minute: shows why one side of a map wins too often
 //   dotnet run -c Release --project src/SpeedTest -- ways [trips] [metres] [story] [from=0] map="Practice for eight"     the quick search for ways on a large map against one that looks everywhere
-//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places] [harbour]   matches of several teams on "Practice for eight" or another large map;
+//   dotnet run -c Release --project src/SpeedTest -- teams 1v1v1v1 [matches] [level] [minutes=45] [vents] [story] [from=1000] [threads=1] [first=Admiral] [rich] [places] [harbour] [countries]   matches of several teams on "Practice for eight" or another large map;
 //                       threads=1 is for measuring the time of a tick, more are for counting wins
 //   dotnet run -c Release --project src/SpeedTest -- characters [matches] [level] [from=0] [war] [only=usa,iran] [half=without,with] [until=10,60] [minutes=60] [rich] [places] [teams=1v1] [threads=4] [table=FILE] [counters=FILE] [to=FILE] map="Storm Coast"     each country with and
 //                       without the character of its commander in the same matches: a row for each, with who won and what the enemy saw. tools/characters.py reads them
