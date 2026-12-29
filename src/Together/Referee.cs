@@ -339,6 +339,7 @@ internal sealed partial class Referee
             case Word.War when Setup == null: TakeNewer(member, ref from); break;
             case Word.Try when Setup == null: TakeTry(member, ref from); break;
             case Word.Sign when Setup != null: TakeSign(member, ref from, now); break;
+            case Word.Hand: TakeHand(member, ref from, now); break;
             case Word.Loaded when Setup != null: member.Loaded = true; break;
             case Word.Order when Setup != null:
                 Command order = Post.Order(ref from);

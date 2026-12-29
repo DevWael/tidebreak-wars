@@ -69,6 +69,8 @@ public partial class Battle
                 lamp.Show(owner, delta);
                 continue;
             }
+            if (thing.Type == MissionThing.Chair) { DrawChair(n, owner, foot, delta); continue; }
+            if (thing.Type == MissionThing.Door) { DrawDoor(n, owner != 0, foot, delta); continue; }
             UnitType type = Match.World.Types[Match.World.Types.Find(thing.Type)];
             if (!_buildings.Has(type) || Fog != null && _clock != 0 && Fog.FoundAt(foot) <= 0.6f) continue;
             (float ground, float low) = Snapshot.BedOf(Map, type, (int)(foot.X * 1000), (int)(foot.Z * 1000));
@@ -127,7 +129,7 @@ public partial class Battle
     private static int Letters(Line line) => Math.Max(line.Text.Length, CommanderCard.Words(line).Length);
 
     /// <summary>The player who speaks: a machine is the one without a country.</summary>
-    internal static int SpeakerOf(MatchSetup setup, string who) => Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (Commander.Of(who) == null ? null : who)));
+    internal static int SpeakerOf(MatchSetup setup, string who) => Machines.IsPerson(who) ? Math.Max(0, Array.FindIndex(setup.Players, p => p.Side == 0 && p.Country == null)) : Math.Max(0, Array.FindIndex(setup.Players, p => p.Country == (Commander.Of(who) == null ? null : who)));
 
     /// <summary>Development only: plays a mission in the place of the player while <see cref="SkipTo"/> runs.</summary>
     internal Action? Pilot { get; set; }

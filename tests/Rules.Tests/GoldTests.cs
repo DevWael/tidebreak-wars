@@ -39,6 +39,7 @@ public class GoldTests
     [InlineData("Ember Island")]
     [InlineData("Great Delta")]
     [InlineData("Storm Coast")]
+    [InlineData("Sunken Harbour")]
     public void The_seed_deals_gold_out_and_everybody_has_his_share(string map)
     {
         GoldField[] first = new Match(People(map, 5)).Gold, again = new Match(People(map, 5)).Gold, other = new Match(People(map, 6)).Gold;

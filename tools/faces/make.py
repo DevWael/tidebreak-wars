@@ -34,6 +34,7 @@ def main():
         return pack(work)
     import machines  # noqa: F401
     import people
+    import village  # noqa: F401
     for name in words or list(people.ALL):
         for mood in ["calm"] if name in ("nine", "ten") else options.get("mood", ",".join(MOODS if "look" not in options else ("calm",))).split(","):
             t = time.time()
@@ -59,7 +60,10 @@ def pack(work):
     import json
     wide, high = 640, 800
     OUT.mkdir(parents=True, exist_ok=True)
-    rows = []
+    rows, old = {}, here.parent.parent / "game/FaceMap.cs"
+    for line in old.read_text().splitlines() if old.exists() else []:        # who is not in the folder stays as he is
+        if line.startswith('        "'):
+            rows[line.split('"')[1]] = line
     for calm in sorted(work.glob("*-calm.png")):
         name = calm.name[:-9]
         whole = Image.open(calm).convert("RGB").resize((wide, high), Image.LANCZOS)
@@ -84,8 +88,8 @@ def pack(work):
             keep(Image.fromarray(np.dstack([rgb, (m * 255).astype(np.uint8)])[y0:y1, x0:x1]), OUT / f"{name}-{mood}.webp")
             boxes.append(f"new({x0 / wide:.4f}f, {y0 / high:.4f}f, {(x1 - x0) / wide:.4f}f, {(y1 - y0) / high:.4f}f)")
         eye = (np.array(spots["left"]) + spots["right"]) / 2
-        rows.append(f'        "{name}" => new(new({eye[0]:.4f}f, {eye[1]:.4f}f), {spots["top"][1]:.4f}f, {spots["chin"][1]:.4f}f, {", ".join(boxes) if "screen" in spots else "[" + ", ".join(boxes) + "]"}),')
-    (here.parent.parent / "game/FaceMap.cs").write_text("""using Godot;
+        rows[name] = f'        "{name}" => new(new({eye[0]:.4f}f, {eye[1]:.4f}f), {spots["top"][1]:.4f}f, {spots["chin"][1]:.4f}f, {", ".join(boxes) if "screen" in spots else "[" + ", ".join(boxes) + "]"}),'
+    old.write_text("""using Godot;
 
 namespace TidebreakWars.Game;
 
@@ -94,7 +98,7 @@ public static class FaceMap
 {
     public static FaceSpots? Of(string who) => who switch
     {
-""" + "\n".join(rows) + """
+""" + "\n".join(rows[k] for k in sorted(rows)) + """
         _ => null,
     };
 }

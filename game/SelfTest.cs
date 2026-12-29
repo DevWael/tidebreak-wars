@@ -194,6 +194,8 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=houses")) { await CheckHouses(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=transports")) { await CheckTransports(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=plans")) { await CheckPlans(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=planstogether")) { await CheckPlansTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=allies")) { await CheckAllies(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=teams")) { await CheckTeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=shared")) { await CheckShared(); CheckErrors(); return; }
@@ -201,6 +203,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=conquest")) { await CheckConquest(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=missions")) { await CheckMissions(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=twelve")) { await CheckTwelve(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }

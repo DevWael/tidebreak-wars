@@ -106,12 +106,16 @@ public partial class Firsts(Main main, string parts) : Node
             GD.Print($"END at minute {ends / 1200.0:F1}"); // no text
         }
         if (part == "steps") Graphics.Adapts = true; // no text
+        if (part == "start") Main.Curtains = true; // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
         switch (part)
         {
             case "match": await Wait(Option("minutes", "2").ToFloat() * 60); break; // no text
+            case "start": // the way over the coast, until the player has the match
+                for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < 30;) { _what = $"{Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s, {(_battle.Opening ? "the way in" : "the match")}, beside it: {Beside.Names}"; await Frames(1); } // no text
+                break;
             case "kinds": await Kinds(); break;
             case "powers": await Powers(); break;
             case "wild": await Wild(); break;
@@ -272,7 +276,10 @@ public partial class Firsts(Main main, string parts) : Node
         {
             _counts = false;
             _battle.SkipTo((int)(from.ToFloat() * 60 * Tide.TicksPerSecond));
-            foreach ((float zoom, double speed) in new[] { (Battle.NormalZoom, 1.0), (330f, 1.0), (330f, 2.0) })
+            // --paces=1,16: at these speeds, with 60 pictures a second as on a screen.
+            string paces = Option("paces", ""); // no text
+            if (paces != "") Engine.MaxFps = 60; // no text
+            foreach ((float zoom, double speed) in paces == "" ? [(Battle.NormalZoom, 1.0), (330f, 1.0), (330f, 2.0)] : paces.Split(',').Select(p => (330f, (double)p.ToFloat())))
             {
                 _battle.ChangeSpeed(Array.IndexOf(Battle.Speeds, speed) - _battle.SpeedStep);
                 _battle.LookFrom(Thickest(), zoom, 0);

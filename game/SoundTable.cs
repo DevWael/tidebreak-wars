@@ -119,6 +119,8 @@ public static class SoundTable
         new("attack", Weight.Own, 0, -2, "order"),
         new("deny", Weight.Own, 0, -2),
         new("click", Weight.Small, 0, -2),
+        new("chalk", Weight.Small, 120, -15),       // while somebody draws the plan: never louder than this
+        new("chalkoff", Weight.Small, 120, -14),
     ];
 
     private static readonly Dictionary<string, SoundRow> _rows = Rows.ToDictionary(r => r.Name);

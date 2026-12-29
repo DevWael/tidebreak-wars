@@ -4,7 +4,7 @@ Speech, loops and music are levelled over their whole length instead. Peaks stay
 import sys,os,re,glob,numpy as np,soundfile as sf,pyloudnorm as pyln,warnings
 from scipy.ndimage import minimum_filter1d,uniform_filter1d
 warnings.filterwarnings('ignore'); W='--write' in sys.argv; A=[a for a in sys.argv[1:] if a!='--write']; D=A[0] if A else os.path.expanduser('~/sound-sources/out')
-LOOPS='surf wind rush gulls tanks hovers ships'.split(); UI='select order attack deny click'.split()
+LOOPS='surf wind rush gulls tanks hovers ships'.split(); UI='select order attack deny click chalk chalkoff'.split()
 def kind(n): return 'music' if n.startswith('music') else 'speech' if n[:2] in('v_','a_','e_') else 'loop' if n in LOOPS else 'button' if n in UI else 'effect'
 GOAL={'effect':-15,'button':-20,'speech':-16,'loop':-23,'music':-18}
 def kw(x,r):

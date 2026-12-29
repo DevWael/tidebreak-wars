@@ -61,7 +61,7 @@ Whoever goes home has lost what he has not played, also when a computer goes on 
 
 ### Signs
 
-Four, and no text: **look here**, **help**, **attack here**, **thanks**. Only people on the same side see them. A tap of the key under Esc gives *look here*, and holding it opens a wheel with all four; both work over the small map too. A pin and a ring lie on the ground and on the small map for eight seconds, in the colour of who made them. One for each person, and one a second. *Thanks* stands beside the last sign of the friend. The marks for computer allies stay what they are.
+Four, and no text: **look here**, **help**, **attack here**, **thanks**. Only people on the same side see them. A tap of the key under Esc gives *look here*, and Shift with it opens a wheel with all four (held alone it [draws a plan](war-plan.md)); both work over the small map too. A pin and a ring lie on the ground and on the small map for eight seconds, in the colour of who made them. One for each person, and one a second. *Thanks* stands beside the last sign of the friend. The marks for computer allies stay what they are.
 
 ### The sharp battle for all
 

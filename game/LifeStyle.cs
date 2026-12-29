@@ -46,7 +46,7 @@ public sealed record LifeStyle(LifeKind[] People, Color[] Cloth, (LifeKind With,
 
     public static LifeStyle Of(string map) => Rules.MapFile.Alike(map) switch
     {
-        "fjords" => Cold with { Ropeway = true, Deep = LifeKind.Whale }, "white-sea" => Cold with { Deep = LifeKind.Whale }, "great-delta" => Delta with { Weddings = true }, "nile-delta" => Delta with { Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey], Weddings = true }, "coral" or "malacca" => Tropic with { Weddings = true, Deep = LifeKind.Dolphin }, "salt-coast" => Desert with { Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon], Deep = LifeKind.Dolphin }, // salt
+        "fjords" => Cold with { Ropeway = true, Deep = LifeKind.Whale }, "white-sea" => Cold with { Deep = LifeKind.Whale }, "great-delta" => Delta with { Weddings = true }, "nile-delta" or "sunken" => Delta with { Animals = [LifeKind.Buffalo, LifeKind.Goat, LifeKind.Donkey], Weddings = true }, "coral" or "malacca" => Tropic with { Weddings = true, Deep = LifeKind.Dolphin }, "salt-coast" => Desert with { Wagons = [LifeKind.Wagon, LifeKind.Wagon, LifeKind.Wagon], Deep = LifeKind.Dolphin }, // salt
         "estuary" => Coast with { Wagons = [LifeKind.Coach, LifeKind.Wagon, LifeKind.Wagon] },
         "ember" => Cold with { People = [LifeKind.Winter, LifeKind.Man, LifeKind.Woman, LifeKind.Fisher], Animals = [LifeKind.Sheep, LifeKind.Goat, LifeKind.Goose], Deep = LifeKind.Whale },
         "wadden-sea" => Coast with { Shore = Haul },
