@@ -52,6 +52,19 @@ public partial class SelfTest
         await Press("One against one");
         Check("back to one computer it is the same match as before", !MatchChoice.Many && MatchChoice.Setup(7) is var again && again with { Players = duel.Players } == duel && again.Players.SequenceEqual(duel.Players));
 
+        // Every coast is seen as a whole, at every size of the letters.
+        foreach (string coast in (string[])[.. MatchChoice.Maps.Select(m => m.Title), "New Coast 1.24"])
+            foreach (int size in (int[])[4, 2])
+            {
+                Video.Set(Setting.InterfaceSize, size);
+                MatchChoice.SetMap(coast);
+                main.ShowStart();
+                await Done(() => CoastWork.IsReady(MatchChoice.Map));
+                await Frames(4);
+                Check($"{coast} is seen as a whole, size {size}", Find<SetupScreen>(main).Single().WholeCoast);
+                Shoot($"shore-{coast.Replace(' ', '-')}-{size}");
+            }
+
         // The map for eight.
         MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
         main.ShowStart();

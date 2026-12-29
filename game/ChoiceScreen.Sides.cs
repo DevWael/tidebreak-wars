@@ -19,7 +19,13 @@ public abstract partial class ChoiceScreen
         return all;
     }
 
-    private protected static void SideHead(Container rows, string name, bool own) => Menu.Tag(rows, name, own ? Kit.Ally : Kit.Enemy);
+    /// <param name="all">What holds for everybody below it, so that no row says it again.</param>
+    private protected static void SideHead(Container rows, string name, bool own, string all = "")
+    {
+        if (all != "") rows = Menu.Row(rows, 12);
+        Menu.Tag(rows, name, own ? Kit.Ally : Kit.Enemy);
+        if (all != "") Menu.Words(rows, all, Kit.Small, Kit.Quiet, Look.Strong);
+    }
 
     /// <summary>The key that takes somebody to another side. Its list: the sides that are there, and one more if the map has room for it.</summary>
     private protected void SideField(Control row, string name, string line, bool on, string whose, int team, int own, int[] used, int teams, Func<int, string> who, Action<int> take)
@@ -62,8 +68,6 @@ public abstract partial class ChoiceScreen
     /// <param name="all">Without a country: chance decides who it is.</param>
     private protected sealed partial class Rivals((Nation? Nation, Color? Colour)[] all) : Control
     {
-        private static readonly Nation[] Some = [.. Nation.All.Where((_, n) => n % 2 == 0)];
-
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // they breathe
 
@@ -77,21 +81,10 @@ public abstract partial class ChoiceScreen
             {
                 (Nation? nation, Color? colour) = all[n];
                 var box = new Rect2(n * (wide + gap), 0, wide, Size.Y);
-                if (nation == null) Unknown(box); else CommanderFace.Draw(this, nation, box);
+                if (nation == null) { Unknown.Draw(this, box, n); DrawRect(box.Grow(-0.75f), Kit.Corner, false, 1.5f); } else CommanderFace.Draw(this, nation, box);
                 if (colour is { } shade) DrawRect(new Rect2(box.Position.X, box.End.Y - 6, wide, 6), shade);
             }
             Look.Straight(this);
-        }
-
-        // Any of them can come: all are there, and none is to be made out.
-        private void Unknown(Rect2 box)
-        {
-            int count = Math.Clamp((int)(box.Size.X / 110), 1, Some.Length);
-            float wide = box.Size.X / count;
-            for (int n = 0; n < count; n++) CommanderFace.Draw(this, Some[n], new Rect2(box.Position + new Vector2(n * wide, 0), new Vector2(wide, box.Size.Y)));
-            DrawRect(box, new Color(Kit.Ground, 0.72f));
-            DrawRect(box.Grow(-0.75f), Kit.Corner, false, 1.5f);
-            Look.Icon(this, "chance", box.GetCenter(), Math.Min(96, box.Size.Y * 0.5f), Kit.Rest);
         }
     }
 
