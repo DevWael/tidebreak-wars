@@ -179,6 +179,9 @@ public sealed partial class Map
         yield return line[^1];
     }
 
+    /// <summary>For pictures: whether the straight line between two places goes over flats.</summary>
+    public bool CrossesFlatsFrom(int from, int to) => CrossesFlats([from, to]);
+
     /// <summary>Whether a line goes over ground that tanks can only use at low water, and not mainly over deep water where they never come.</summary>
     internal bool CrossesFlats(int[] line)
     {
