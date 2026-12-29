@@ -36,6 +36,7 @@ internal sealed partial class SavePicture : SubViewport
     private async Task<byte[]> Draw(Camera3D from)
     {
         (_camera.GlobalTransform, _camera.Fov, _camera.Near, _camera.Far, _camera.Current) = (from.GlobalTransform, from.Fov, from.Near, from.Far, true);
+        _camera.Environment = Hdr.PlainOf(from);
         // With the edges of the large picture, so that nothing has to be made ready for this one alone.
         (Msaa3D, ScreenSpaceAA) = (GetTree().Root.Msaa3D, GetTree().Root.ScreenSpaceAA);
         RenderTargetUpdateMode = UpdateMode.Once;

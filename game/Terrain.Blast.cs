@@ -10,6 +10,8 @@ public partial class Terrain
     {
         if (amount == _dazzle) return;
         _dazzle = amount;
-        _air.TonemapExposure = Land.Air.Exposure * (1 - 0.50f * amount);
+        SetTone();
     }
+
+    private void SetTone() => Hdr.Dress(_air, Land.Air.Exposure * (1 - 0.50f * _dazzle), plain: _undoPhoto != null); // a photographer sees what the file will have
 }

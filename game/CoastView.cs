@@ -74,7 +74,7 @@ public sealed partial class CoastView : Node3D
             Environment = _air = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("060a0e"), AmbientLightSource = Godot.Environment.AmbientSource.Color,
-                TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapWhite = 6, TonemapExposure = 1.05f, AdjustmentEnabled = true, AdjustmentSaturation = 1.18f, AdjustmentContrast = 1.05f,
+                AdjustmentEnabled = true, AdjustmentSaturation = 1.18f, AdjustmentContrast = 1.05f,
                 GlowIntensity = 0.55f, GlowBloom = 0.03f, GlowHdrThreshold = 1.05f, SsaoRadius = 5, SsaoIntensity = 2, SsaoPower = 1.3f,
             },
         });
@@ -97,6 +97,8 @@ public sealed partial class CoastView : Node3D
     public override void _EnterTree()
     {
         Video.Changed += SetQuality;
+        Hdr.Changed += SetTone;
+        SetTone();
         _shown = this;
         SetQuality();
         SetLight();
@@ -105,6 +107,7 @@ public sealed partial class CoastView : Node3D
     public override void _ExitTree()
     {
         Video.Changed -= SetQuality;
+        Hdr.Changed -= SetTone;
         if (_shown != this) return; // a new map comes before the old one goes
         _shown = null;
         Paint.Calm = false;
@@ -112,6 +115,8 @@ public sealed partial class CoastView : Node3D
         foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
         RenderingServer.GlobalShaderParameterSet("night_map", default);
     }
+
+    private void SetTone() => Hdr.Dress(_air, 1.05f);
 
     private void SetQuality()
     {
