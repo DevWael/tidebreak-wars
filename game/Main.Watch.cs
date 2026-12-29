@@ -29,6 +29,7 @@ public partial class Main
         if (_wantsEyes >= 0) return;
         MatchState state = old.State;
         Chronicle chronicle = old.Chronicle;
+        Past past = old.PastUntil(state.Match.World.Tick);
         IReadOnlyDictionary<int, string> persons = Sides.Persons;
         _staysTogether = _jumping = true; // the session and the names stay, and nothing is kept as a replay yet
         try
@@ -37,8 +38,9 @@ public partial class Main
             Battle.Player = (byte)player;
             Sides.Persons = persons;
             Begin(new Battle(state, chronicle: chronicle) { Together = session });
+            _battle!.Know(past);
             Enter();
-            _battle!.LookOn();
+            _battle.LookOn();
             _battle.LookFromWhere(old);
         }
         finally { _staysTogether = _jumping = false; }

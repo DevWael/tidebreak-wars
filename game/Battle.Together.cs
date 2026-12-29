@@ -13,7 +13,8 @@ public partial class Battle
     private Turn? _turn;                                            // what the rules are playing now
     private readonly Queue<(Command Order, Step? Step)> _sent = new(); // orders of mine that are on their way
     private ulong _print;
-    private (int Tick, byte[] State, Chronicle Chronicle)? _keptNow;
+    private (int Tick, byte[] State, Chronicle Chronicle, Past Past)? _keptNow;
+    private SunkList _wentDown = new();                              // with what every side knows of it: whoever comes later gets it from here
     /// <summary>The own state of the moment in which somebody did not agree, for the report.</summary>
     internal (int Tick, byte[] State)? Kept { get; private set; }
     private bool _led;
@@ -76,7 +77,7 @@ public partial class Battle
         if (Together == null) return;
         _turn = Together.TurnFor(Match.World.Tick)!;
         foreach (Command order in _turn.Orders) if (Together.IsMine(order, Match.World.Tick) && _sent.TryDequeue(out var mine)) mine.Step?.SentAt = Now.Tick;
-        if (_turn.Keep) _keptNow = (Match.World.Tick, [], new Chronicle { Prints = [.. Chronicle.Prints], Highlights = [.. Chronicle.Highlights] });
+        if (_turn.Keep) _keptNow = (Match.World.Tick, [], new Chronicle { Prints = [.. Chronicle.Prints], Highlights = [.. Chronicle.Highlights] }, PastUntil(Match.World.Tick));
     }
 
     // Beside the drawing.
@@ -85,6 +86,7 @@ public partial class Battle
         if (turn.Keep && _keptNow is { } kept) _keptNow = kept with { State = State.Save() };
         turn.Into(Match);
         Match.Step();
+        _wentDown.Note(Match);
         Chronicle.Print(Match);
         if (Session.WantsPrint(Match.World.Tick)) _print = Match.Fingerprint();
     }
@@ -98,8 +100,18 @@ public partial class Battle
         Together.Took(tick - 1);
         Together.Did(tick, () => _print);
         if (_keptNow is not { } kept) return;
-        Together.Offer(kept.Tick, kept.State, kept.Chronicle);
+        Together.Offer(kept.Tick, kept.State, kept.Chronicle, kept.Past);
         (Kept, _keptNow) = ((kept.Tick, kept.State), null);
+    }
+
+    internal Past PastUntil(int tick) => Course.Until(tick) is var course ? new Past(_wentDown.Until(tick), course.Course, course.FellAt) : Past.None;
+
+    /// <summary>What was before this battle was built, in the same match: he has come late, was away, or looks through other eyes now. To be told before the first picture.</summary>
+    internal void Know(Past past)
+    {
+        _wentDown = new SunkList(past.Sunken);
+        Course.Know(past.Course, past.FellAt);
+        KnowSunken(past.Sunken.Where(s => (s.Known >> Side & 1) != 0 && (uint)s.Type < (uint)Match.World.Types.Count && Match.World.Types[s.Type].Mover == Mover.Ship).TakeLast(MostSunken));
     }
 
     /// <summary>The view of the battle before, which showed the same match through other eyes.</summary>
