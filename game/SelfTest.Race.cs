@@ -147,6 +147,20 @@ public partial class SelfTest
 
     private async Task CheckSigns()
     {
+        string[] forgotten = Battle.Forgotten();
+        Check("the saves know of every field", forgotten.Length == 0, string.Join(", ", forgotten));
+        main.Preview("orders"); // no text
+        await Frames(5);
+        await SoonIs(() => Find<SettingsScreen>(main).Any());
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            await Frames(6);
+            Find<SettingsScreen>(main).Last().OpenKeys(Act.Signs);
+            await Frames(5);
+            Check($"the key can be changed in the settings, and its name fits, size {size}", Fits() && Inside() && Keys.Find(Key.Quoteleft) == Act.Signs);
+            Shoot($"signs-settings-{size}");
+        }
         (Session host, Mate friend) = await SitWithFriend("Lena", "france");
         await HitKey("UsualSide");
         await SoonIs(() => friend.Session.Table!.Chairs[1].Team == 0 && friend.Session.Table.Chairs.Any(c => c.Kind == ChairKind.Computer));

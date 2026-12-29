@@ -40,7 +40,7 @@ public sealed partial class SignMarks(Hud hud) : HudPart(hud)
                 break;
             case SignKind.Attack:
                 Ring(sign.Place, radius, colour);
-                for (int n = 0; n < 4; n++) Arrow(sign.Place, n * Mathf.Pi / 2 + Mathf.Pi / 4, radius * (1.25f + 0.25f * Mathf.Sin((float)age * 5)), radius * 0.42f, colour);
+                for (int n = 0; n < 4; n++) Arrow(sign.Place, n * Mathf.Pi / 2 + Mathf.Pi / 4, radius * (1.12f + 0.1f * Mathf.Sin((float)age * 5)), radius * 0.2f, colour);
                 break;
             case SignKind.Look:
                 Ring(sign.Place, radius, colour);
@@ -49,7 +49,7 @@ public sealed partial class SignMarks(Hud hud) : HudPart(hud)
         }
         // The pin falls in, and then it stands.
         float drop = Mathf.Clamp((float)age / 0.18f, 0, 1), high = 58 + 50 * (1 - drop) * (1 - drop);
-        if (sign.Sign.Kind == SignKind.Thanks) high += 46; // beside the pin that it answers
+        if (sign.Sign.Kind == SignKind.Thanks) { Pin(this, foot + new Vector2(32, -36 - high), 0, 18, sign.Sign.Kind, colour); return; } // at the shoulder of the pin that it answers
         Pin(this, foot, high, 23, sign.Sign.Kind, colour);
     }
 
@@ -230,7 +230,8 @@ public sealed partial class Minimap
             DrawArc(at, 4 + 22 * part, 0, Mathf.Tau, 32, new Color(Dark, 0.6f * colour.A * (1 - part)), 5, true);
             DrawArc(at, 4 + 22 * part, 0, Mathf.Tau, 32, new Color(colour, colour.A * Mathf.Sqrt(1 - part)), 2.4f, true);
             // At the upper edge the pin would leave the map.
-            float high = Math.Min(sign.Sign.Kind == SignKind.Thanks ? 38 : 20, at.Y - box.Position.Y - 10);
+            float high = Math.Min(20, at.Y - box.Position.Y - 10);
+            if (sign.Sign.Kind == SignKind.Thanks) { SignMarks.Pin(this, new Vector2(Math.Min(at.X + 15, box.End.X - 9), Math.Max(at.Y - 34, box.Position.Y + 9)), 0, 8, sign.Sign.Kind, colour); continue; }
             SignMarks.Pin(this, at, Math.Max(0, high), 10, sign.Sign.Kind, colour);
         }
     }

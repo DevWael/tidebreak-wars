@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// Development only: pictures of what friends do together, in one program. The friends are sessions without a screen, so it is much quicker than several windows.
-///   --friends-show=signs --shots=FOLDER [--at=5000]     the signs of three friends in a match against computers
+///   --friends-show=signs --shots=FOLDER [--at=60]     the signs of three friends in a match against computers
 ///   --friends-show=race --shots=FOLDER                  a sharp battle for all: the table, the battle, the result, and the table after it
 /// </summary>
 public sealed partial class FriendsShow(Main main, string what) : Node
@@ -69,13 +69,11 @@ public sealed partial class FriendsShow(Main main, string what) : Node
         Press("Go"); // no text
         await Until(() => main.BattleTogether is { Now.Tick: > 0 }, "the match runs"); // no text
         Battle battle = main.BattleTogether!;
-        _host.SetPace(1600, false);
-        int wanted = int.Parse(Option("at") ?? "5000"); // no text
+        int wanted = int.Parse(Option("at") ?? "60"); // no text
         await Until(() => battle.Now.Tick > wanted || battle.Now.Winner >= 0, "there is something to see"); // no text
-        _host.SetPace(100, false);
-        // The camera looks where most of the army of a friend stands.
+        // The camera looks at the base of a friend.
         Snapshot now = battle.Now;
-        Vector3 place = Enumerable.Range(0, now.Count).Where(i => now.Alive[i] && now.Player[i] < 3 && now.Kind[i] == Mover.Land).Select(i => now.Place[i]).MaxBy(p => Enumerable.Range(0, now.Count).Count(n => now.Alive[n] && now.Player[n] < 3 && now.Place[n].DistanceTo(p) < 40));
+        Vector3 place = now.Place[Enumerable.Range(0, now.Count).First(i => now.Alive[i] && now.Player[i] == 1 && now.Kind[i] == Mover.Fixed)];
         battle.LookFrom(new Vector2(place.X, place.Z), 95, 0);
         await Wait(1.5);
         Show(_friends[0], SignKind.Help, place + new Vector3(-28, 0, -8));
@@ -88,6 +86,18 @@ public sealed partial class FriendsShow(Main main, string what) : Node
         battle.ShowSign(SignKind.Thanks, null);
         await Wait(0.6);
         await Shoot("signs-thanks"); // no text
+        // The wheel, as long as the key is held.
+        Vector2 middle = GetViewport().GetVisibleRect().Size * new Vector2(0.42f, 0.55f);
+        Point(middle);
+        await Wait(0.3);
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Quoteleft, Pressed = true });
+        await Wait(0.4);
+        Point(middle + new Vector2(-70, 10));
+        await Wait(0.3);
+        await Shoot("signs-wheel"); // no text
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Quoteleft });
+
+        void Point(Vector2 to) { to = GetViewport().GetScreenTransform() * to; Input.WarpMouse(to); Input.ParseInputEvent(new InputEventMouseMotion { Position = to, GlobalPosition = to }); }
 
         static void Show(Session one, SignKind kind, Vector3 at) => one.Show(kind, (int)(at.X * 1000), (int)(at.Z * 1000));
     }
@@ -144,7 +154,7 @@ public sealed partial class FriendsShow(Main main, string what) : Node
     private async Task Wait(double seconds) { for (ulong until = Time.GetTicksMsec() + (ulong)(seconds * 1000); Time.GetTicksMsec() < until;) await Next(); }
     private async Task Until(Func<bool> done, string wanted)
     {
-        for (ulong last = Time.GetTicksMsec() + 240_000; !done(); await Next()) if (Time.GetTicksMsec() > last) throw new TimeoutException(wanted);
+        for (ulong last = Time.GetTicksMsec() + 240_000; !done(); await Next()) if (Time.GetTicksMsec() > last) throw new TimeoutException($"{wanted}, tick {main.BattleTogether?.Now.Tick}"); // no text
     }
 
     private async Task Shoot(string name)
