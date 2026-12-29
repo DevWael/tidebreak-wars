@@ -7,11 +7,14 @@ namespace TidebreakWars.Game;
 // lost in the middle of a call then, and the program ends or prints "Handle is not initialized". src/Holder keeps it from happening: see docs/hunt.md.
 public partial class SelfTest
 {
+    /// <summary>--hard: the clean-up never rests. Short tests of one kind of call find more so.</summary>
+    private static readonly bool Hard = OS.GetCmdlineUserArgs().Contains("--hard");
+
     private async Task CheckCleanUp()
     {
         int seconds = int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--seconds="))?[10..] ?? "60"), shown = 0, matches = 0;
         bool ends = false;
-        Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { while (!Volatile.Read(ref ends)) { GC.KeepAlive(new byte[2000]); GC.Collect(0); Thread.Yield(); } }))];
+        Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { for (int k = 1; !Volatile.Read(ref ends); k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }))];
         RenderingServer.RenderLoopEnabled = false;
         ulong stop = Time.GetTicksMsec() + (ulong)seconds * 1000;
         string map = MatchChoice.Plan.Title;
@@ -74,6 +77,7 @@ public partial class SelfTest
     /// <summary>With --sweep, for any part.</summary>
     private static void SweepAlways()
     {
-        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { while (!Beside.Ends) { GC.KeepAlive(new byte[2000]); GC.Collect(0); Thread.Yield(); } }); // no text
+        // A short rest now and then: without it they can take all the time of the game.
+        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { for (int k = 1; !Beside.Ends; k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }); // no text
     }
 }
