@@ -20,6 +20,7 @@ public partial class SelfTest
         string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
         await CheckMaps();
         // The words of a player stand in the same columns with one enemy and with seven, on a high band and on a low one.
+        string map = MatchChoice.Map;
         var columns = new HashSet<SidesScreen.Form>();
         foreach (string teams in (string[])["Usual1", "Usual011", "Usual0001111", "Usual1111111"])
         {
@@ -31,7 +32,7 @@ public partial class SelfTest
         }
         Check("flag, disc, name and level stand in the same columns at every size of the teams", columns.Count == 1, string.Join(", ", columns));
         MatchChoice.Arrange([1]);
-        MatchChoice.SetMap(MatchChoice.FirstMap);
+        MatchChoice.SetMap(map);
         main.ShowStart();
         await Frames(4);
         MatchSetup duel = MatchChoice.Setup(7);
@@ -72,6 +73,7 @@ public partial class SelfTest
         Check("back to one computer it is the same match as before", !MatchChoice.Many && MatchChoice.Setup(7) is var again && again with { Players = duel.Players } == duel && again.Players.SequenceEqual(duel.Players));
 
         // Every coast is seen as a whole, at every size of the letters.
+        var frames = new HashSet<(int, Rect2)>();
         foreach (string coast in (string[])[.. MatchChoice.Maps.Select(m => m.Title), "New Coast 1.24"])
             foreach (int size in (int[])[4, 2])
             {
@@ -81,8 +83,10 @@ public partial class SelfTest
                 await Done(() => CoastWork.IsReady(MatchChoice.Map));
                 await Frames(4);
                 Check($"{coast} is seen as a whole, size {size}", Find<SetupScreen>(main).Single().WholeCoast);
+                frames.Add((size, Find<SetupScreen>(main).Single().CoastFrame));
                 Shoot($"shore-{coast.Replace(' ', '-')}-{size}");
             }
+        Check("every coast has the same frame", frames.Count == 2, string.Join(", ", frames));
 
         // The map for eight.
         MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
