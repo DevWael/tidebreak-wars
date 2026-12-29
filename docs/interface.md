@@ -45,6 +45,10 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 - Gone: the window "Who plays, and where?", the window for the ally in survival, the line with seven rules, "8 teams" on every map, the sentence about the map, the legend.
 
+## The table of a match together
+
+`game/TogetherScreen*.cs`. The kinds of match stand in the head, with the words and the order of the set-up, then mission, tournament and sharp battle. A kind that the people at the table cannot play is not there, and a guest sees only the one that is chosen. Everybody stands there once: face with flag, name, cups of tonight, ready or level, one disc for colour and start place (`ChoiceScreen.Disc.cs`), team. The map has the discs without names. Beside START stands only what no row says.
+
 ## One hand
 
 - **Back** is always at the lower left, 170 x 56, and Esc does the same. The war for the coast has it there too now. The main key is golden and always at the lower right of what it belongs to.
