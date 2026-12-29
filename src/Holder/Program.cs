@@ -6,6 +6,7 @@ using Mono.Cecil.Rocks;
 // C# gives the engine only the address of an object. When nobody uses the object after the call, the clean-up of C# may take it while the engine is
 // still at work with it, and the program ends. See docs/hunt.md, "Lost in the middle of a call".
 //   dotnet TidebreakWars.Holder.dll TidebreakWars.dll FILE_WITH_THE_REFERENCES
+if (args is ["--library", var shipped, var repaired]) return Library.Repair(shipped, repaired);
 const string Mark = "HeldForTheEngine";
 string file = args[0], pdb = Path.ChangeExtension(file, ".pdb");
 var resolver = new DefaultAssemblyResolver();
