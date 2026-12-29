@@ -121,6 +121,14 @@ public class VehicleTests
         Assert.Equal(0, _world.JoinedOf(one));
     }
 
+    [Fact]
+    public void Friends_who_make_room_for_each_other_do_not_pull_a_ring_of_wagons_apart()
+    {
+        int[] ring = [Quiet(Put("wagon-fort", 0, 0)), Quiet(Put("wagon-fort", 0, 3)), Quiet(Put("wagon-fort", 0, 0, 3))];
+        Run(60 * Second);
+        Assert.Equal([2, 2, 2], ring.Select(_world.JoinedOf));
+    }
+
     private int Taken(int unit, Weapon gun) => (int)typeof(World).GetMethod("Taken", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(_world, [unit, 10_000, gun])!;
 
     // ---- Icebreaker ----
