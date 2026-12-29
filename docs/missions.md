@@ -106,10 +106,11 @@ A group with `"bold": true` follows its enemy also over ground that the sea will
 | `things`: `chair`, `door` | A place that belongs to whoever stood there last without the others. A door that opens with the event `then` |
 | `quiet` | A place that must not wake up: `shots` for each window, how many `windows` |
 | `truce` | `who` walks around with it, how far it goes (`reach`), and the event that ends it (`until`). Nobody shoots in it, and nobody in it is hit |
-| `isle` | Where the walking island begins, how much its guns do (`harm`), its `money`. The place `isle` is the foot of its ramp |
+| `isle` | The walking island comes. `at`: where it sleeps at the start, in deep sea. `harm`, `money`: in percent of a usual match against it. It is the last player, and the only one on side 1. The place `isle` is the foot of its right ramp, wherever it is |
+| `isle` in `when` | What the island does now: `Rises`, `Kneels`, `Sits` |
 | `model` in `units` | How a group looks: `tea-cart`, `granny-cart` |
 | goals: `counts`, `of`, `need`, `lures` | How many `Chairs` or `Glasses`, and who has to be led there |
-| `do`: `sits`, `dive` | The island sits down. The camera goes under water at the end |
+| `do`: `sits`, `dive` | The island sits down for good. The camera goes under the sea and looks at a place, only after `peace` |
 
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target. For giants there are two more: `Stand` goes on, but stands while two of yours are within 95 m, and `Lamps` goes to the last lamp of the file that burns.
 

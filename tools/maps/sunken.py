@@ -367,8 +367,11 @@ def ground(w, r):
     return h, kind
 
 
-BETWEEN = [("West Arm Vent", 3, 0, "any"), ("East Arm Vent", 1, 2, "any")]
-MIDDLE = [("Lighthouse Vent", (930, 640), "flats"), ("Column Street Vent", (560, 700), "flats"), ("Door Vent", (840, 540), "flats"), ("Palm Vent", (560, 1150), "field"), ("Well Vent", (1060, 1150), "field"), ("West Watch Vent", (186, 742), "yard"), ("East Watch Vent", (1446, 762), "yard"), ("Deep Vent", (800, 250), "sea"), ("Anchor Vent", (500, 260), "sea"), ("Net Vent", (1100, 260), "sea")]
+BETWEEN = [("West Arm Vent", 3, 0, "flats"), ("East Arm Vent", 1, 2, "flats")]
+MIDDLE = [("Lighthouse Vent", (930, 640), "flats"), ("Column Street Vent", (560, 700), "flats"), ("Door Vent", (840, 540), "flats"), ("Palm Vent", (290, 335), "field"), ("Well Vent", (1350, 350), "field"), ("West Watch Vent", (186, 742), "yard"), ("East Watch Vent", (1446, 762), "yard"), ("Deep Vent", (800, 250), "sea"), ("Anchor Vent", (500, 260), "sea"), ("Net Vent", (1100, 260), "sea")]
+
+
+BAY = [(400, 560), (1200, 560), (1215, 860), (430, 890)]           # where each start comes down to the bay
 
 
 def plan(w, r, h, kind):
@@ -377,14 +380,14 @@ def plan(w, r, h, kind):
            "forts": [{k: v for k, v in f.items() if k != "breaches"} | {"breaches": f["breaches"]} for f in r["forts"]],
            "lands": [["The old town", "Dry in low water. Its stones stop tanks and ships."], ["The bay", "In low water everybody crosses it. In high water only ships do."], ["Fishing village", "Soldiers go into the houses. The coast road stays dry."], ["Palm groves", "They hide units and slow them down."], ["Limestone", "Nobody climbs the edge of the tableland."]]}
     find = Finder(w, r, h, kind, out, STARTS)
-    find.vents("home", "Home", 9, 36)
+    find.vents("home", "Home", 9, 36, by=(BAY, 0, 165))          # on the side of the bay: the first hovercraft goes on from there, and has to see its own salvage
     find.vents("sea", "Sea", 16, 50, choices=2, lead=0.80)
     find.vents("field", "Garden", 24, 40, within=0.08)
     find.vents("flats", "Shore", 40, 42)
     find.between(BETWEEN)
     find.near(MIDDLE)
-    find.salvage((38, 46), ((700, 720), (900, 480), (620, 520), (1000, 700)))
-    return find.finish()
+    find.salvage((38, 44, 50), ((700, 720), (900, 480), (620, 520), (1000, 700)), beside=find.even_flats())
+    return find.finish(flats=False)
 
 
 def stuff(w, r, more):
