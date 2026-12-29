@@ -86,7 +86,7 @@ public sealed partial class Hud : Control
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
         else if (_stirred > 0) _stirred--;
         (MouseMoves, Mouse) = (mouse != Mouse, mouse);
-        if (MouseMoves || Battle.HoverUnit != _over) (_over, _pointedAt) = (Battle.HoverUnit, Clock);
+        if (MouseMoves || Stirs || Battle.Focus != _view) (_view, _pointedAt) = (Battle.Focus, Clock); // a controller moves the view instead. But not a unit that walks under a mouse at rest
         // It still lies where START was, and there the build menu is now: no card before it is moved.
         _rested ??= mouse;
         if (mouse != _rested) _touched = true;
@@ -110,7 +110,7 @@ public sealed partial class Hud : Control
     /// <summary>For the pictures: the mouse has lain still for long.</summary>
     public void LieStill() => _pointedAt = Clock - 60;
     private double _pointedAt;
-    private int _over = -1;
+    private Vector3 _view;
     private Vector2? _rested;
     private bool _touched;
     private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere
