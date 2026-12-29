@@ -298,8 +298,10 @@ A judge is a fresh helper program that reads all texts of one language as a play
 | Language | As a player of | First points | After the repair | Day |
 | --- | --- | --- | --- | --- |
 | Spanish | Mexico | 84 | 88, and 16 more lines repaired after that | December 29, 2026 |
-| Portuguese | Brazil | 84 | 87, and 16 more lines repaired after that | December 29, 2026 |
+| Portuguese | Brazil | 84 | 87, and about 18 more lines repaired after that | December 29, 2026 |
+| Chinese | mainland China | 84 | 87, and 20 more lines repaired after that | December 29, 2026 |
+| Russian | Russia | 83 | 87, and about 29 more lines repaired after that | December 29, 2026 |
 
-Not read by a judge yet: Chinese, Russian, German, French, Turkish, Japanese, Korean, Ukrainian, Persian.
+Not read by a judge yet: German, French, Turkish, Japanese, Korean, Ukrainian, Persian.
 
-**What they found again and again:** the pages of the graphics test ("points of the screen" for pixels; now "resolution" in all languages), "table" for the room of an online match, one thing with two names, and jokes that lost their word (the submarine Clean Shirt is a shirt, so the word beside it is that of a shirt).
+**What they found again and again:** the pages of the graphics test ("points of the screen" for pixels; now "resolution" in all languages), "table" for the room of an online match, one thing with two names, and jokes that lost their word (the submarine Clean Shirt is a shirt, so the word beside it is that of a shirt). In Russian the name Courvallon had a swear word in it: it is Кервалон now, in Ukrainian too. What keeps all four below 90, say the judges: short chopped sentences of the commanders, and rivals who often use the same frame ("my report says", "I shall remember").
