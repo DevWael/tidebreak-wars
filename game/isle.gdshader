@@ -16,6 +16,8 @@ uniform float cracks = 0.0;     // how much of it shows through the rock
 uniform float broken = 0.0;     // 1: shot to pieces
 uniform float wet = 0.0;        // just out of the sea
 uniform float hurt = 0.0;       // it was hit a moment ago
+uniform bool eye = false;       // this lens is one of its two eyes
+uniform float stares = 0.0;     // it is about to move or to burn
 global uniform vec2 sea_line;
 
 varying flat int what;
@@ -120,8 +122,19 @@ void fragment() {
 		colour = vec3(0.05, 0.03, 0.025);
 		light += mix(vec3(1.3, 0.22, 0.02), vec3(4.6, 2.5, 0.8), crust_) * heat;
 	} else if (what == 13) {
-		colour = vec3(0.35, 0.42, 0.45);
-		light += vec3(2.6, 2.7, 2.3) * glow * lamps_on * (1.0 - broken);
+		float lit = glow * lamps_on * (1.0 - broken);
+		if (eye) {
+			// A warm lamp in a bowl of brass, 3 m behind thick glass with rings: one can look into it. Only at night, and before it moves, it is bright.
+			vec3 sees = transpose(mat3(MODEL_MATRIX)) * mat3(INV_VIEW_MATRIX) * VIEW;
+			vec2 deep = at.xy - sees.xy / max(sees.z, 0.35) * 2.6;
+			float r = length(deep), rings = 0.5 + 0.5 * cos(length(at.xy) * 8.5), bowl = smoothstep(5.2, 0.6, r);
+			float bright = lit * mix(0.30, 1.0, max(night.x, stares));
+			colour = mix(vec3(0.018, 0.014, 0.012), vec3(0.20, 0.115, 0.040), bowl * (0.6 + 0.4 * rings));
+			light += (vec3(1.05, 0.42, 0.09) * bowl * bowl * (0.65 + 0.5 * rings) + vec3(3.4, 2.0, 0.85) * smoothstep(1.35, 0.5, r) + vec3(0.9, 0.45, 0.13) * exp(-r * 0.75)) * bright;
+		} else {
+			colour = vec3(0.35, 0.42, 0.45);
+			light += vec3(2.6, 2.7, 2.3) * lit;
+		}
 		rough = 0.15;
 	} else if (what == 14) { colour = vec3(0.025, 0.026, 0.028); rough = 0.7; }
 	else if (what == 15) { colour = vec3(0.50, 0.33, 0.12) * (0.6 + 0.6 * fine); rough = 0.35; metal = 0.7; }

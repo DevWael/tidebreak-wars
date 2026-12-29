@@ -10,6 +10,7 @@ public partial class Battle
     private readonly List<MeshInstance3D> _isleMarks = [], _isleFalls = [];
     private readonly (float Way, double Until)[] _isleAims = new (float, double)[5];
     private OmniLight3D? _isleGlow;
+    private LegWater? _legWater;
     private int _rockFell = -1, _isleBurst = -1;            // how many pieces of the rock have hit the sea, and the last burst of its end
     private float _isleTick = -1;
     private static readonly (float Side, float Wide)[] Falls = [(-1.98f, 7), (-0.72f, 5), (0.61f, 6), (1.22f, 9), (2.35f, 6), (-2.9f, 8)]; // around its rim, 0 is ahead
@@ -32,6 +33,7 @@ public partial class Battle
         _isle.Draw(isle, tick, level, blend, jumped ? null : _before.Isle, jumped ? 0 : delta, team, AimOfIsle);
 
         FlyIsleGulls(isle, tick, jumped ? 0 : delta);
+        _legWater!.Draw(isle, _isle, level, BedAt, jumped ? 0 : delta);
         DrawIsleMarks(isle, tick, level);
         DrawIsleFalls(isle, tick, level);
         _isleGlow!.Visible = isle.Act == 3 && isle.FellAt == 0 || isle.FellAt > 0 && tick - isle.FellAt < 160;
@@ -49,6 +51,7 @@ public partial class Battle
     private void AddIsle()
     {
         AddChild(_isle = new IsleModel(_terrain.Land));
+        AddChild(_legWater = new LegWater());
         AddChild(_isleGlow = new OmniLight3D { OmniRange = 95, LightColor = new Color(1, 0.55f, 0.2f), OmniAttenuation = 1.4f, Visible = false });
         var strip = new ArrayMesh();
         var tool = new SurfaceTool();
@@ -299,10 +302,13 @@ public partial class Battle
                 Vector3 foot = place with { Y = wet ? WaterLevel : BedAt(place.X, place.Z) };
                 if (wet)
                 {
+                    // The largest splash there is: a crown of water all around, a column that closes the hole, and a wave that runs away from it.
                     _effects.Wade(foot, 2.6f);
-                    WaterMarks.Ring(foot, 8);
-                    WaterMarks.Foam(foot, 21, 16);
-                    for (int n = 0; n < 7; n++) { float a = n * Mathf.Tau / 7; var way = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)); _plumes.Surge(foot + way * 13, Vector3.Up.Cross(way), 0.75f, 0.02f * n); }
+                    if (_isle != null) _legWater!.Land(_isle, foot);
+                    WaterMarks.Ring(foot, 9);
+                    WaterMarks.Foam(foot, 34, 20);
+                    for (int n = 0; n < 9; n++) { float a = n * Mathf.Tau / 9; var way = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)); _plumes.Surge(foot + way * 14, Vector3.Up.Cross(way), 1.55f, 0.015f * (n % 4)); }
+                    for (int n = 0; n < 3; n++) _plumes.Column(foot + new Vector3(3 * Mathf.Sin(n * 2.1f), 0, 3 * Mathf.Cos(n * 2.1f)), 6, 0.45f + 0.12f * n);
                 }
                 else
                 {

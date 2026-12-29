@@ -27,7 +27,7 @@ public sealed partial class IsleModel : Node3D
     private readonly float[] _turrets = new float[5], _hurt = new float[15], _before = new float[15];
     private readonly Vector3[] _feet = new Vector3[6], _knees = new Vector3[6];
     private readonly Vector3[] _rockHeart = new Vector3[Rocks];
-    private float _eyesAt, _sway, _swayed, _floor = float.NaN, _clock, _wet, _lids;
+    private float _eyesAt, _sway, _swayed, _floor = float.NaN, _clock, _wet, _lids, _stares;
     public Transform3D Body { get; private set; } = Transform3D.Identity;
     /// <summary>Where its eyes look, in the world, and how far they are open.</summary>
     public Vector3 Look { get; private set; }
@@ -46,7 +46,7 @@ public sealed partial class IsleModel : Node3D
         for (int n = 0; n < 5; n++) { Put($"gunbase{n}", "gunbase"); Put($"guntop{n}", "guntop"); }
         for (int n = 0; n < 6; n++) { Put($"thigh{n}", "thigh"); Put($"shin{n}", "shin"); Put($"foot{n}", "foot"); }
         for (int n = 0; n < 4; n++) Put($"ramp{n}", "ramp");
-        for (int n = 0; n < 2; n++) { Put($"eye{n}", "eye"); Put($"lid{n}", "lid"); }
+        for (int n = 0; n < 2; n++) { Put($"eye{n}", "eye").SetShaderParameter("eye", true); Put($"lid{n}", "lid"); }
     }
 
     private ShaderMaterial Put(string name, string? shape = null)
@@ -187,6 +187,9 @@ public sealed partial class IsleModel : Node3D
         // ---- Its eyes, under the sill of the hangar ----
         float awake = fell >= 0 ? lamps : isle.State is IsleState.Sleeps ? 0 : isle.Act == 1 ? wakes * 0.72f : 1;
         _lids = jumps ? awake : Mathf.MoveToward(_lids, awake, delta * 0.6f);
+        // They grow bright before it gets up, and before they burn a line.
+        bool moves = isle.State is IsleState.Shakes or IsleState.Rises || isle.Marks.Any(m => m.IsLine);
+        _stares = jumps ? moves ? 1 : 0 : Mathf.MoveToward(_stares, moves ? 1 : 0, delta * 0.7f);
         for (int n = 0; n < 2; n++)
         {
             float back = broke >= 0 ? -5.5f : 0;
@@ -195,7 +198,8 @@ public sealed partial class IsleModel : Node3D
             Hang($"eye{n}", Body * At(at) * new Transform3D(new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, pitch), Vector3.Zero));
             Hang($"lid{n}", Body * At(at + new Vector3(0, 10.5f * _lids, 2.6f - 3.5f * Mathf.SmoothStep(0.5f, 1, _lids))), _lids < 0.98f);
             Paint($"eye{n}", 0);
-            Tell($"eye{n}", "lamps_on", _lids * lamps * (isle.Act > 1 ? 1.5f : 0.8f));
+            Tell($"eye{n}", "lamps_on", _lids * lamps * (isle.Act > 1 ? 1.2f : 0.9f));
+            Tell($"eye{n}", "stares", _stares);
             Paint($"lid{n}", 0);
         }
 
