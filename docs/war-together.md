@@ -66,10 +66,28 @@ Two to four friends win the 18 regions of the coast together, over several eveni
 
 The shares are of the matches that came to an end, and each can be 10 to 13 points off, so no difference between the four was found. One army for each friend stays. The friends win more than half because they bring more gifts, about 6 to 3.6 for all together.
 
+**Does it stay a war?** (`together whole 3 friends=4 level=Hard`) Three whole wars of four computers on Hard in the place of the friends, from the first round to the last, every match played to its end. They fight where one win brings the most regions.
+
+| War | Rounds | Won | Regions of 18 after 5 and 10 rounds | Last lost round | Matches together |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 13 | 9 | 10, 15 | 10 | 5.5 hours |
+| 2 | 15 | 11 | 8, 13 | 14 | 7.2 hours |
+| 3 | 13 | 10 | 10, 16 | 12 | 6.3 hours |
+
+It stays one: after five rounds they had about half of the coast, and each war had a lost round among its last four. The enemy follows them: two wars began with two lost rounds, then he played on Medium until they had won some, and the friends who won all their first rounds met him on Admiral in the fifth. Against Medium they won all 12 matches, against Hard 18 of 25, and against Admiral none of 4. A lost round costs one region or none, so a war goes on until it is won; what is open is how long it takes.
+
+Without matches, by dice (`together whole 400 win=60`), half of the wars are over after:
+
+| Rounds won of 100 | 40 | 50 | 60 | 75 | 90 |
+| --- | --- | --- | --- | --- | --- |
+| Rounds | 33 | 23 | 18 | 13 | 10 |
+
+Only at 90 of 100 was a war ever over after five rounds, and fewer than one in a hundred; for friends who win nine of ten the coast is theirs after about ten.
+
 **On a bad network** (`tools/wars.sh`): 9 wars of 5 rounds, eight of them with letters that are late, lost or doubled. A friend leaves in a match or at the map and comes back, the host leaves or crashes, a program begins anew in the middle, all but one go. After every round all computers had the same war, and a war that was made another one on purpose was noticed. The matches there stop after 25 seconds and are decided by their number: this proves the war and the table, not whole matches. Those are proven in [together.md](together.md).
 
 ## Not proven
 
-- People. All strength was measured with computers in their place, on Medium only.
+- People. All strength was measured with computers in their place: single rounds on Medium, three whole wars of four on Hard.
 - Two real computers and a real network, as for all matches together.
-- How many evenings a war takes. The rules are those of the war for one, which needs about 12 to 14 matches.
+- How many evenings a war takes with people. Computers needed 13 to 15 matches of about half an hour.
