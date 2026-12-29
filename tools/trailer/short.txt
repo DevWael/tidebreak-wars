@@ -1,0 +1,17 @@
+# The trailer of 30 seconds.
+black 0.4
+shot open 3.4 from=2.6 gain=off fade=0.5,0
+card 1.5 The sea leaves
+music music_fight2 at=+0 from=40.647 long=7.40 fade=0.005,0.03 gain=-1
+shot march 2.71 from=1 gain=-8
+shot storm 1.355 from=0.5 gain=-6
+shot duel 3.35 from=1.95 gain=-4
+shot rise 2.3 from=0.6 gain=-14
+card 1.3 It comes back
+music music_fight2 at=+0 from=113.812 long=13.4 fade=0.005,0.5
+shot broadside 1.355 gain=-6
+shot sunset 1.355 from=1.6 gain=-6
+shot ghost 1.355 from=2 gain=-6
+shot volcano 1.355 from=2.4 gain=-6
+shot fall 7.1 from=2.71 gain=-4
+name 3.4 over=calm from=3

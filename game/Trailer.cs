@@ -55,7 +55,7 @@ public sealed partial class Trailer(Main main, string folder) : Node
     {
         string tape = Option("tape")!, id = Path.GetFileNameWithoutExtension(tape);
         (ReplayHead head, Tape match) = FilmStrip.Read(tape);
-        RenderingServer.RenderLoopEnabled = false;
+        GetViewport().Disable3D = true;
         if (Option("list") is { } list)
         {
             foreach (string one in list.Split(';'))
@@ -96,6 +96,7 @@ public sealed partial class Trailer(Main main, string folder) : Node
         var clock = System.Diagnostics.Stopwatch.StartNew();
         double rate = Option("rate")?.ToFloat() ?? 24, tick = shot.Number("tick", 0), seconds = shot.Number("seconds", 4);
         int every = Math.Max(1, Option("every")?.ToInt() ?? 1), many = (int)Math.Round(seconds * rate), first = Option("first")?.ToInt() ?? 0;
+        if (Option("stop")?.ToInt() is { } stop) many = Math.Min(many, stop); // only the first pictures, to see how long they take
         bool ears = Has("ears");
         float lead = shot.Number("lead", 6); // seconds of the match that are played before, for smoke and foam
         (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, (int)(tick - lead * Tide.TicksPerSecond)));
@@ -127,24 +128,32 @@ public sealed partial class Trailer(Main main, string folder) : Node
         if (!ears) DirAccess.MakeDirRecursiveAbsolute(to);
         System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(2, GCCollectionMode.Aggressive, true, true); // two of these programs have to fit beside each other
-        GD.Print($"{shot.Name}: ready after {clock.Elapsed.TotalSeconds:F0} s, {many} pictures from tick {start}, water {battle.WaterLevel:F2}");
+        GD.Print($"{shot.Name}: ready after {clock.Elapsed.TotalSeconds:F0} s, {many} pictures from tick {start}, water {battle.WaterLevel:F2}, {GC.GetTotalMemory(false) / 1e6:F0} MB of {GC.GetGCMemoryInfo().TotalCommittedBytes / 1e6:F0} in use");
+        // Only what the world itself sounds like: music, speech and signals belong to the player, and the trailer has its own.
+        if (ears) for (int bus = 1; bus < AudioServer.BusCount; bus++) if (!(AudioServer.GetBusName(bus) is "Effects" or "Sea" or "World" or "Ambience")) AudioServer.SetBusMute(bus, true);
         if (ears) GD.Print($"ears {shot.Name} {Engine.GetProcessFrames()} {many}"); // no text. The picture of the film with which its sound begins
+        double plays = 0;
         for (int n = 0; n < many; n++)
         {
             double at = n / rate;
+            long begun = System.Diagnostics.Stopwatch.GetTimestamp();
             battle.RunTo(TickAt(shot, at));
+            plays += System.Diagnostics.Stopwatch.GetElapsedTime(begun).TotalSeconds;
             Aim(at, (float)(1 / rate));
             bool wanted = !ears && n >= first && (n - first) % every == 0;
+            if (Has("times")) GD.Print($"  {n} {clock.Elapsed.TotalSeconds:F1}"); // no text
             if (wanted && File.Exists($"{to}/{n:D4}.jpg")) wanted = false; // a run that was stopped goes on where it was
-            RenderingServer.RenderLoopEnabled = wanted;
+            // What is not wanted is an empty picture. Without any picture the engine would gather all changes of the scene, and get slower and larger.
+            GetViewport().Disable3D = !wanted;
+            RenderingServer.RenderLoopEnabled = true;
             if (!wanted) { await Frame(); continue; }
             // The picture is drawn at the end of this frame, with what stands there now.
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             using Image picture = GetViewport().GetTexture().GetImage();
             picture.SaveJpg($"{to}/{n:D4}.jpg", 0.97f);
         }
-        RenderingServer.RenderLoopEnabled = false;
-        GD.Print($"{shot.Name}: done after {clock.Elapsed.TotalSeconds:F0} s");
+        GetViewport().Disable3D = true;
+        GD.Print($"{shot.Name}: done after {clock.Elapsed.TotalSeconds:F0} s, of which the match took {plays:F0} s");
         battle.EndPhoto();
         main.EndForPhotos();
         await Frame();
