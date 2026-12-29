@@ -69,13 +69,13 @@ public partial class SelfTest
         await Level(4, "Admiral");
         await Team(5, 5);
         await Hit("Country2");
-        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any, true).IsVisibleInTree());
-        await Click(Find<SetupScreen>(main).Single().KeyOf("china", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any).IsVisibleInTree());
+        await Click(Find<SetupScreen>(main).Single().KeyOf("china").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
         await Hit("Country3");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("Esc goes back from the countries to the players", FindButton(main, "4 against 4") != null && MatchChoice.Seats[3].Level == BotLevel.Admiral);
+        Check("Esc goes back from the countries to the players", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
         MatchSetup own = MatchChoice.Setup(7);
         Check("each place has what was chosen", own.Players.Length == 7 && own.Players[2].Country == "china" && own.Players[4].Computer == BotLevel.Admiral && Teams(own) == "0P 0E 0E 0E 1A 2E 1E", Teams(own));
         Shoot("players-mixed");

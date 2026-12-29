@@ -79,26 +79,26 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 `plain` lets each country play against its own union without a country. `why` also says how much of its army is its special unit. Few percent decide a lot: buildings for 8% less moved Egypt from 43% to 81%, because the beginning of a match is all buildings.
 
-**Where they stand.** Measured on December 28, 2026, Medium against Medium, no giants. On Wadden Sea each country played 200 matches against its own union without a country, without weapons of mass destruction: one result can be 4 points off. On Storm Coast, Great Delta, Salt Coast and Northern Fjords two armies with drawn countries and commander powers met: 441 finished matches, one against one, two against two and four against four, so a country is there 109 to 157 times and one result can be 5 points off. There a country also shares the luck of its friends and of its union.
+**Where they stand.** Measured on December 29, 2026, Medium against Medium, with the characters of the commanders. On Wadden Sea each country played 200 matches against its own union without a country and without a character, without weapons of mass destruction: one result can be 4 points off. On Storm Coast, Great Delta, Salt Coast and Northern Fjords two armies with drawn countries, commander powers and giants met, one against one and two against two: 870 finished matches, so a country is there 208 to 256 times and one result can be 4 points off. They come from three trials whose numbers were close to those of today, not from exactly these. There a country also shares the luck of its friends and of its union.
 
 | Country | Wadden Sea, own union | Big maps, other union |
 | --- | --- | --- |
-| United States | 56% | 59% |
-| France | 63% | 47% |
-| Germany | 52% | 54% |
-| Pakistan | 58% | 58% |
-| Ukraine | 47% | 45% |
-| Russia | 65% | 39% |
-| China | 52% | 54% |
-| Egypt | 59% | 39% |
-| North Korea | 51% | 54% |
-| Iran | 56% | 53% |
+| United States | 52% | 61% |
+| France | 55% | 48% |
+| Germany | 45% | 53% |
+| Pakistan | 55% | 63% |
+| Ukraine | 47% | 51% |
+| Russia | 65% | 41% |
+| China | 50% | 45% |
+| Egypt | 57% | 39% |
+| North Korea | 48% | 56% |
+| Iran | 62% | 46% |
 
-**The unions.** On Wadden Sea the Soviet Union won 413 of 770 (54%), before 58%. On the big maps NATO won 214 of 441 (49%), before about 61%: Storm Coast 60 of 117, Great Delta 45 of 107, Salt Coast 46 of 106, Northern Fjords 63 of 111. One against one NATO won 111 of 257, two against two 82 of 153, four against four 21 of 31.
+**The unions.** On the big maps NATO won 462 of 870 (53%), before these changes 178 of 295 (60%): Storm Coast 121 of 218, Great Delta 113 of 210, Salt Coast 130 of 221, Northern Fjords 98 of 221. One against one it is level, 296 of 591 for NATO. Two against two NATO won 166 of 279 (59%): that is still too much.
 
-**With giants,** which are on when a player starts, and with other draws: NATO won 153 of 288 matches on the four big maps (53%), the Soviet Union 102 of 200 on Wadden Sea without giants. A player who raised a giant won 43% of these matches, with the Domna as with the Longlight: it costs 9,000 with its dock, and matches in which one is built are long ones.
+**Not as wished.** The wish is 47% to 57% for each country. Russia and Iran win more than that on Wadden Sea; the United States and Pakistan win more on the big maps, and Egypt, Russia, China and Iran less. Four against four was not counted this time.
 
-**Not as wished.** The wish is 47% to 57% for each country. France, Russia, Egypt and Pakistan win more than that on Wadden Sea; the United States and Pakistan win more on the big maps, and Ukraine, Russia and Egypt less. Russia and Egypt are strong on Wadden Sea and weak on the big maps, so one number cannot repair both: it needs units that count only on one of them. Four against four has too few matches to say more than that NATO may be ahead there.
+**What moved them.** Egypt won 18% on the big maps (of about 60 matches), and its computers put a tenth of their money into the Sun Chariot, which destroyed 58 for each 100 that it lost; now it is about 88. The Wind Rider of Ukraine went from 33 to about 65. Dearer or weaker late units did not bring the United States down on the big maps, only on Wadden Sea. There the habits count: with one more drone at the start the United States win 41%, without it 52%. Iran wins 59% without her character and 72% with it, and no single habit is the reason.
 
 **What decides where.** Wadden Sea is decided in the opening: the price of the extractor, the Mule, the Skiff and the Hammerhead move it by 4 to 5 points each, and late units not at all. On the big maps both unions are equal for twelve minutes, and then the army that lasts longer grows. Upgrades come late, so they move only the big maps. `armies` of the match tool plays there, and `trace` shows where the two part.
 

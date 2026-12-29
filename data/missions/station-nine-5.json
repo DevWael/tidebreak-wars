@@ -74,12 +74,12 @@
       {"say": "egypt", "text": "We are fine! The sandwiches are not. Another car, please.", "mood": "wet, cheerful, a little sad about lunch"}]},
 
     {"id": "one", "when": [{"near": "arm1", "who": "car", "least": 1}], "wait": 3, "do": [
-      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard1"}, {"done": "first"}, {"say": "usa", "text": "Arm one, your work is done. You may rest.", "mood": "formal and kind"}]},
+      {"give": [5000, 5000, 4000, 5000], "player": 0}, {"join": "guard1"}, {"done": "first"}, {"say": "usa", "text": "Arm one, your work is done. You may rest.", "mood": "formal and kind"}]},
     {"id": "one-says", "when": [{"after": "one", "seconds": 6}], "do": [{"goal": "second"}, {"say": "nine", "text": "Arm one says: finally.", "mood": "passes it on, exactly"}]},
     {"id": "ask2", "when": [{"after": "one", "seconds": 15}], "do": [{"ask": true, "player": 2, "at": "post2"}, {"ask": true, "player": 1, "at": "post2"}]},
 
     {"id": "two", "when": [{"after": "one"}, {"near": "arm2", "who": "car", "least": 1}], "wait": 3, "do": [
-      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard2"}, {"done": "second"}, {"say": "egypt", "text": "Arm two, you may rest. Also: what a view.", "mood": "formal for four words"}]},
+      {"give": [5000, 5000, 4000, 5000], "player": 0}, {"join": "guard2"}, {"done": "second"}, {"say": "egypt", "text": "Arm two, you may rest. Also: what a view.", "mood": "formal for four words"}]},
     {"id": "two-says", "when": [{"after": "two", "seconds": 6}], "do": [{"goal": "third"}, {"say": "nine", "text": "Arm two is crying. It is only oil.", "mood": "a little ashamed of the arm"}]},
     {"id": "ask3", "when": [{"after": "two", "seconds": 15}], "do": [{"ask": true, "player": 1, "at": "post3"}, {"ask": true, "player": 2, "at": "post3"}]},
     {"id": "cake", "when": [{"after": "two", "seconds": 40}], "do": [{"say": "nine", "text": "On the last day there was a cake. Both flags were on it.", "mood": "the best memory it has"}]},
@@ -87,7 +87,7 @@
     {"id": "ate2", "when": [{"after": "ate", "seconds": 5}], "do": [{"say": "nine", "text": "The others. You ate theirs.", "mood": "just the facts"}]},
 
     {"id": "three", "when": [{"after": "two"}, {"near": "arm3", "who": "car", "least": 1}], "wait": 3, "do": [
-      {"give": [5000, 3000, 2000, 2000], "player": 0}, {"join": "guard3"}, {"done": "third"}, {"say": "usa", "text": "Arm three, thank you for everything. Good night.", "mood": "she means it"}]},
+      {"give": [5000, 5000, 4000, 5000], "player": 0}, {"join": "guard3"}, {"done": "third"}, {"say": "usa", "text": "Arm three, thank you for everything. Good night.", "mood": "she means it"}]},
     {"id": "three-says", "when": [{"after": "three", "seconds": 6}], "do": [{"goal": "fourth"}, {"say": "nine", "text": "Arm three sends a postcard. It has learnt that from you.", "mood": "proud"}]},
     {"id": "ask4", "when": [{"after": "three", "seconds": 15}], "do": [{"ask": true, "player": 1, "at": "post4"}, {"ask": true, "player": 2, "at": "post4"}]},
 

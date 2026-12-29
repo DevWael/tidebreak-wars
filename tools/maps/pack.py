@@ -4,6 +4,8 @@ Writes a map into the two files that the game reads. Both start with four letter
 data/maps/NAME.land     what the rules know, built into the rules: for each cell of 2 m its height in mm and its kind of ground.
 game/maps/NAME.view     what the player sees: for each metre of the world height, colour and materials.
 
+Run tools/maps/tight.sh when they are in their places: it packs both 40 % smaller, without losing anything. The game reads either form.
+
 The rules only ever see whole numbers, so a map is the same on every computer.
 """
 import gzip

@@ -157,7 +157,7 @@ public static partial class Ahead
         {
             if (_kept.ContainsKey(file) || !_asked.Add(file)) continue;
             if (ResourceLoader.LoadThreadedRequest(file) != Error.Ok) _asked.Remove(file);
-            if (!file.EndsWith(".wav")) count--; // a sound is small // no text
+            if (!file.StartsWith("res://sounds/")) count--; // a sound is small // no text
         }
         return _next.Count > 0;
     }

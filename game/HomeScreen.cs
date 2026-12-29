@@ -7,10 +7,10 @@ using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
+/// <summary>The first screen: at the left the way into a match, below four large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Rivals, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
+    public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     /// <summary>The map of the match that CONTINUE goes on with, or nothing.</summary>
@@ -39,16 +39,15 @@ public sealed partial class HomeScreen : Control
         VBoxContainer words = Menu.Column(top, -14);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T("Tidebreak"), 82);
-        Menu.Heading(words, T("W A R S"), 40, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
+        Menu.Heading(words, T("W A R S"), Kit.Page, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
-        LanguageWindow.Key(top, this, () => Changed?.Invoke());
         bool isNew = Newcomer.IsNew && !_more;
+        LanguageWindow.Key(top, this, () => Changed?.Invoke());
         if (!isNew) Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
-        if (!isNew) Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());
         foreach (Button key in top.GetChildren().OfType<Button>()) key.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, 46, size: 20, icon: icon);
+        void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, Kit.Low, size: Kit.Text, icon: icon);
 
         if (isNew) { Welcome(all, tight); return; }
 
@@ -61,7 +60,7 @@ public sealed partial class HomeScreen : Control
         SaveEntry? newest = saves.FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
         // With large letters and a match that waits there is no room to spare.
         int line = tight && newest != null ? 58 : 66, first = tight && newest != null ? 80 : 88;
-        if (tight && newest != null) left.AddThemeConstantOverride("separation", 7); // no text
+        if (tight && newest != null) left.AddThemeConstantOverride("separation", 8); // no text
         if (newest is { Head: { } head })
         {
             GoesOnAt = head.Map;
@@ -72,31 +71,26 @@ public sealed partial class HomeScreen : Control
         Nation own = Nation.Find(MatchChoice.Country)!;
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, line);
-        Button rivals = Entry(left, T("Rivals"), "", () => Rivals?.Invoke(), Menu.Kind.Plain, 28, line);
-        if (Rivalry.All(Records.Book.Matches).Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended) is { } angry && Nation.Find(angry.Country) is { } from && Commander.Of(angry.Country) is { } who) Wants(rivals, from, who.Woman ? T($"Revenge: {who.Name}", "woman") : T($"Revenge: {who.Name}"));
         Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, line);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 2 : 10) });
 
         // ---- What was played ----
         Records.Book.Retry();
-        HBoxContainer kept = Menu.Row(left, 8);
-        foreach ((string name, Action press) in (ReadOnlySpan<(string, Action)>)[(T("SAVED MATCHES"), () => Saves?.Invoke()), (T("REPLAYS"), () => Replays?.Invoke()), (T("YOUR RECORD"), () => Record?.Invoke())])
-        {
-            Button key = Menu.Key(kept, name, press, (Wide - 16) / 3, 46, size: 19);
-            key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        }
+        Entry(left, T("Your matches"), "", () => Kept?.Invoke(), Menu.Kind.Plain, 28, line);
 
-        // ---- The three great doors ----
-        HBoxContainer cards = Menu.Row(all, tight ? 14 : 18);
+        // ---- The four great doors ----
+        HBoxContainer cards = Menu.Row(all, tight ? 12 : 16);
         Daily today = Daily.Of(Daily.Today);
         Card(new MissionCard(Campaign.Next), () => Missions?.Invoke());
         Card(new CoastCard(Conquests.Current), () => Conquest?.Invoke());
+        Card(new RivalsDoor(Rivalry.All(Records.Book.Matches)), () => Rivals?.Invoke());
         Card(new DayCard(today, Days.Of(Records.Book.Matches).GetValueOrDefault(Daily.NumberOf(today.Date))), () => Calendar?.Invoke());
         void Card(HomeCard card, Action press) { card.CustomMinimumSize = new Vector2(0, tight ? 212 : 262); card.Pressed += press; cards.AddChild(card); }
 
         HBoxContainer foot = Menu.Row(all, 4);
-        Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
-        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 17);
+        Menu.Words(foot, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
+        Menu.Gap(foot);
+        Menu.Link(foot, T("HOW TO PLAY"), () => Help?.Invoke(), Kit.Text);
+        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), Kit.Text);
     }
 
     private static bool _more;
@@ -113,9 +107,9 @@ public sealed partial class HomeScreen : Control
         Entry(left, T("PLAY"), "", () => First?.Invoke(), Menu.Kind.Main, 44, 104);
         Entry(left, T("QUICK MATCH"), "", () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
         HBoxContainer foot = Menu.Row(all, 4);
-        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, 22);
+        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, Kit.Text);
         Menu.Gap(foot);
-        Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
+        Menu.Words(foot, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
     }
 
     /// <summary>A line of the menu: its name, and in small letters a fact about it: the match that waits, the choice of last time.</summary>
@@ -127,25 +121,12 @@ public sealed partial class HomeScreen : Control
         // A long name ends in dots before it runs into the words at the left.
         float begins = 34 + Look.Wide(name, size, Look.Title);
         Font letters = kind == Menu.Kind.Main ? Look.Strong : Look.Letters;
-        Label words = Menu.Words(key, about, Menu.Letters(about, 18, Wide - 18 - begins, letters), kind == Menu.Kind.Main ? new Color("3d2903") : new Color("d3e2ea"), kind == Menu.Kind.Main ? letters : null);
+        Label words = Menu.Words(key, about, Menu.Letters(about, Kit.Small, Wide - 18 - begins, letters), kind == Menu.Kind.Main ? new Color(Kit.Ground, 0.85f) : Kit.Quiet, kind == Menu.Kind.Main ? letters : null);
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -18;
         words.OffsetLeft = begins;
         (words.ClipText, words.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
         return key;
-    }
-
-    /// <summary>Somebody waits behind this line: his face and what he wants.</summary>
-    private static void Wants(Button key, Nation nation, string says)
-    {
-        var face = new CommanderFace(nation) { CustomMinimumSize = new Vector2(64, 56), Name = "Face" }; // no text
-        key.AddChild(face);
-        face.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
-        (face.OffsetLeft, face.OffsetRight, face.OffsetTop, face.OffsetBottom) = (-82, -14, 5, -5);
-        Label words = Menu.Words(key, says, Menu.Letters(says, 20, 270, Look.Strong), new Color("ffb27a"), Look.Strong);
-        words.HorizontalAlignment = HorizontalAlignment.Right;
-        words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (words.OffsetLeft, words.OffsetRight, words.ClipText, words.TextOverrunBehavior) = (150, -96, true, TextServer.OverrunBehavior.TrimEllipsis);
     }
 }

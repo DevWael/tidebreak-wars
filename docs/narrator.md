@@ -27,7 +27,7 @@ Harbour Control tells the player what happens. Every country has its own narrato
 
 - **Old news is wrong news.** What cannot be said soon is dropped. It still stands in the list of news on the screen.
 - **One event, one channel.** `Announce` returns at once whether he will say it. If not, the game plays a sound instead: `Battle.Hear(line, sound)`. There is no text for what he says, except for big weapons. See [wording.md](wording.md).
-- **Units keep silent** while he or a commander speaks, and stop when he begins. They answer once in ten seconds at most (`Voices.BetweenCrews`).
+- **Units keep silent** while he or a commander speaks, and stop when he begins. They answer once in ten seconds at most (`Voices.BetweenCrews`). Of the lines of one action the short ones do the work: a recording over 1.6 s comes at most every fourth time, and none twice in a row (`src/Commanders/Answers.cs`).
 - **Something that lasts is told once.** "Ship aground" comes when it begins, and again only after it was over.
 - **Different ways to say the same** follow each other in turn.
 - **An enemy commander and the narrator never speak at the same time.** A commander does not begin while the narrator speaks. While a commander speaks, news, small things and answers are dropped. For something grave he breaks off within half a second, and his words stay on the card.

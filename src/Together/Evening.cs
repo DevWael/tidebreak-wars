@@ -5,7 +5,7 @@ using TidebreakWars.Saves;
 namespace TidebreakWars.Together;
 
 /// <summary>What was played in a match of an evening.</summary>
-public enum Way : byte { Versus, Computers, Survival, Mission, Harbour, Vents, Tournament, Sharp }
+public enum Way : byte { Versus, Computers, Survival, Mission, Harbour, Vents, Tournament, Sharp, Isle }
 
 /// <summary>A person of an evening.</summary>
 /// <param name="Key">Not the key itself, but what follows from it: see <see cref="Passport.Print"/>.</param>
@@ -78,7 +78,7 @@ public sealed record Evening(ulong Id, long Last, Companion[] Friends, Played[] 
         Person[] here = [.. persons.Where(p => p.Presence != Presence.Led && p.Player < setup.Players.Length)];
         if (here.Length == 0) return null;
         bool Won(Person p) => match.Survival is { } waves ? waves.Won : setup.Players[p.Player].Side == match.Winner;
-        Way way = setup.Mission != null ? Way.Mission : setup.Survival ? Way.Survival : setup.Harbour ? Way.Harbour : setup.Mode == MatchMode.Vents ? Way.Vents
+        Way way = setup.Mission != null ? Way.Mission : setup.Survival ? Way.Survival : setup.Isle ? Way.Isle : setup.Harbour ? Way.Harbour : setup.Mode == MatchMode.Vents ? Way.Vents
             : here.Select(p => setup.Players[p.Player].Side).Distinct().Count() > 1 ? Way.Versus : Way.Computers;
         return (new Played(way, NewCoast.OwnCoast.Card(setup.Map), setup.Seed, match.World.Tick / Tide.TicksPerSecond, [.. here.Select(p => p.Key)], [.. here.Where(Won).Select(p => p.Key)]),
             [.. here.Select(p => new Companion(p.Key, p.Name, setup.Players[p.Player].Country ?? Table.Any, setup.Players[p.Player].Colour ?? -1))]);

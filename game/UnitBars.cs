@@ -21,11 +21,11 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
     {
         if (!Hud.Sight.See(place, out Vector2 at)) return;
         if (at.X < -80 || at.Y < -30 || at.X > Size.X + 80 || at.Y > Size.Y + 30) return;
-        float wide = Wide(text, 16, Strong) + 34;
+        float wide = Wide(text, Kit.Mark, Strong) + 34;
         var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, 27);
         Part(this, box, new Color(Dark, 0.88f), steady || Clock % 0.6 < 0.35 ? colour : null);
         Icon(this, icon, box.Position + new Vector2(14, 12), 17, colour);
-        Plain(this, box.Position + new Vector2(27, 18), text, 16, Ink, font: Strong);
+        Plain(this, box.Position + new Vector2(27, 18), text, Kit.Mark, Ink, font: Strong);
         DrawRect(new Rect2(box.Position.X + 3, box.End.Y - 5, (wide - 6) * Mathf.Clamp(part, 0, 1), 3), colour);
     }
 
@@ -37,7 +37,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             for (int n = 0; n < rank; n++)
             {
                 float y = middle.Y + step * ((rank - 1) / 2f - n) + 2 * scale;
-                on.DrawPolyline([new(middle.X - half, y), new(middle.X, y - 3.4f * scale), new(middle.X + half, y)], pass == 0 ? new Color(0, 0.02f, 0.03f, 0.9f) : new Color("ffd35c"), (pass == 0 ? 4.6f : 2.1f) * scale, true);
+                on.DrawPolyline([new(middle.X - half, y), new(middle.X, y - 3.4f * scale), new(middle.X + half, y)], pass == 0 ? new Color(0, 0.02f, 0.03f, 0.9f) : Kit.Changed, (pass == 0 ? 4.6f : 2.1f) * scale, true);
             }
     }
 
@@ -86,7 +86,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             Part(this, box, new Color(Dark, 0.90f), Good, 1.5f);
             DrawColoredPolygon([new(box.End.X, low - 8), new(box.End.X + 9, low), new(box.End.X, low + 8)], Good);
             Icon(this, Icons.Of(Battle.Match.World.Types[type]), box.Position + new Vector2(19, 13), 21, Ink);
-            Plain(this, box.Position + new Vector2(35, 20), $"x{count}", 17, Ink, font: Title);
+            Plain(this, box.Position + new Vector2(35, 20), $"x{count}", Kit.Mark, Ink, font: Title);
             Bar(this, new Rect2(box.Position.X + 5, box.End.Y - 8, box.Size.X - 10, 4), health / count, OfHealth(health / count));
         }
     }
@@ -151,8 +151,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 // The sea will take this one: the sign of the alarm stands over it.
                 var sign = new Vector2(at.X, at.Y - 20);
-                DrawCircle(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), new Color("a81f14"), true, -1, true);
-                DrawArc(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), 0, Mathf.Tau, 28, new Color("ffb3a6"), 2, true);
+                DrawCircle(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), Kit.Alarm, true, -1, true);
+                DrawArc(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), 0, Mathf.Tau, 28, Kit.Warning, 2, true);
                 Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
@@ -169,7 +169,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 var gold = new Rect2(bar.Position.X, bar.End.Y + 3, wide, 4);
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
-                DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, new Color("ffc93c"));
+                DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, Kit.Changed);
             }
             if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
@@ -239,9 +239,9 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);
             Icon(this, sign, at, 15, Colors.White);
             if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(15, 13), 6.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));
-            if (count > 1) Plate(this, at + new Vector2(20, 6), $"{count}", 16, Ink);
+            if (count > 1) Plate(this, at + new Vector2(20, 6), $"{count}", Kit.Mark, Ink);
         }
 
-        void Name(Vector2 at, string text, Color colour) => Plate(this, at - new Vector2(Wide(text, 16, Strong) / 2, 0), text, 16, colour);
+        void Name(Vector2 at, string text, Color colour) => Plate(this, at - new Vector2(Wide(text, Kit.Mark, Strong) / 2, 0), text, Kit.Mark, colour);
     }
 }

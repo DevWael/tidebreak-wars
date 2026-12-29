@@ -52,7 +52,7 @@ Keys count by their place, not by the letter that they write, so everything work
 
 ## Arabic
 
-**The mix**, decided by the owner: Standard Arabic on the screen, in short living sentences as good strategy games write them. When the player leads Egypt, the announcer, the crews and Commander Hatem Elgisrawy speak Egyptian, and their written lines are Egyptian too.
+**The mix**, decided by the owner: simple Standard Arabic on the screen, in short living sentences as good strategy games write them. Everything that is spoken (announcers, crews, commanders, story) is native Egyptian, and so are its written words. The new spoken lines come into the game together with their recordings; until then the old ones stand there. See [arabic.md](arabic.md).
 
 **The font** is Cairo (OFL). It was compared with IBM Plex Sans Arabic, Noto Kufi Arabic, Tajawal, Readex Pro, Almarai and Changa at the sizes of the game. It has strong headlines beside Barlow Condensed, and it stays clear at 13 points.
 
@@ -98,7 +98,14 @@ Keys count by their place, not by the letter that they write, so everything work
 | medals | أوسمة | ميداليات |
 | the four stances | مطاردة، حراسة، ثبات، وقف النار | |
 | graphics | الرسومات | الرسوم, which are fees |
-| vents of a map | "نبع" and one or two words of the place, at most 22 letters | |
+| vents of a map | "نبع" and one or two words of the place, at most 22 letters. In the sea: "نبع الغراب البحري" | نبع بحر الغراب |
+| replay | تسجيل، التسجيلات | إعادة, which is a restart |
+| lighthouse | الفنار, everywhere: the place to capture, the unit Pharos and Station Eleven | المنارة |
+| courier, stove, lamp (missions) | المندوب، الدفاية، اللمبة: the spoken words, one thing has one name | المراسل، المدفأة، الفانوس (stays in names of places) |
+| unfold, fold up (a base) | نشر، طيّ | فتح |
+| under your control (a unit) | تحت أمرك | |
+| hold (a button) | ضغط مطوّل: ... | مطوّلًا |
+| within, range (metres) | ضمن {0} م، المدى {0} م | حتى {0} م |
 
 **Style**
 
