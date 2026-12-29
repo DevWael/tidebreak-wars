@@ -450,7 +450,7 @@ public sealed partial class Builder
             seen += worth;
         }
         FindGaps(); // before it adds what it has not seen
-        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
+        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += (250 + seen / 40) * (Has(Thought.Believes) ? Dial[1] : 100) / 100;
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
@@ -995,7 +995,6 @@ public sealed partial class Builder
         if (DockToBreak(Base) >= 0) needed = needed * 6 / 10; // now or never
         needed = InCover(needed, EnemyHome(Base), ready);
         if (size < (sea ? Math.Min(6, needed) : needed) && (Spreads || Me.Supply < Math.Min(108, 324 / _match.Players.Length)) || ready.Length == 0) return;
-        if (land && !IsGroup(Strength(ready), needed)) return;
         int target = Target(Base, sea, size >= StrongNow);
         if (target < 0 || !sea && (!IsFit(ready) || !HasLooked(target))) return;
         if (size > MostSent)
