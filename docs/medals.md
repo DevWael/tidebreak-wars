@@ -11,7 +11,7 @@ There are 24 medals in four ranks: bronze, silver, gold and pearl. They stand on
 - With a partner, vents, destroyed enemies and losses to the sea are those of the whole team. Wrecks, ranks, taken and lost buildings are your own.
 - What was won stays won. Later defeats take nothing away.
 - Matches from before the medals count as far as their saved facts go. They do not know some things, such as wrecks or lost buildings, so they cannot win a medal that asks for these.
-- Settings, Gameplay, "Your record": with "On, no praise" medals are won, but the result says nothing about them. With "Off" no match is saved, so none are won.
+- Settings, Gameplay, "Your record": with "No praise" medals are won, but the result says nothing about them. With "Off" no match is saved, so none are won.
 
 ## The list
 

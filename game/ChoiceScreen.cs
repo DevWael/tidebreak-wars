@@ -27,8 +27,8 @@ public abstract partial class ChoiceScreen : Control
     {
         protected override void Paint()
         {
-            Color ink = IsHovered() ? Colors.White : Menu.Sea;
-            paint(this, new Rect2(4, 4, Size.X - (Disabled ? 8 : 28), Size.Y - 8));
+            Color ink = IsHovered() ? Colors.White : Kit.Chosen;
+            paint(this, new Rect2(4, 4, Size.X - (Disabled ? 8 : 26), Size.Y - 8));
             if (Disabled) return; // it only shows what somebody else has chosen
             Vector2 at = new(Size.X - 15, Size.Y / 2 + 1);
             DrawPolyline([at + new Vector2(-5, -3), at + new Vector2(0, 3), at + new Vector2(5, -3)], ink, 2.2f, true);
@@ -37,18 +37,28 @@ public abstract partial class ChoiceScreen : Control
 
     /// <summary>One line of a list.</summary>
     /// <param name="who">Who has it already, or nothing.</param>
-    private protected sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2> paint, bool chosen) : SetupScreen.Tile
+    /// <param name="paint">The sign before the name, or nothing.</param>
+    private protected sealed partial class ListKey(string name, string who, Action<CanvasItem, Rect2>? paint, bool chosen) : SetupScreen.Tile
     {
-        public override void _Ready() { base._Ready(); Chosen = chosen; }
+        private const float Tick = 34;
+        private readonly float _left = paint == null ? 14 : 50;
+
+        /// <summary>The room that it needs for its words.</summary>
+        public float Wants => _left + Math.Max(Look.Wide(name, Kit.Text, Look.Strong) + Tick, Look.Wide(who, Kit.Small, Look.Letters) + 14);
+
+        public override void _Ready() { base._Ready(); Chosen = chosen; SetMeta(Says, name); }
 
         protected override void Paint()
         {
-            Color ink = Disabled ? new Color(Menu.Quiet, 0.6f) : Menu.Ink;
-            paint(this, new Rect2(8, 0, 34, Size.Y));
-            Look.Plain(this, new Vector2(50, Size.Y / 2 + (who == "" ? 7 : -2)), name, Menu.Letters(name, 19, Size.X - 56, Look.Strong), ink, font: Look.Strong);
-            if (who != "") Look.Plain(this, new Vector2(50, Size.Y / 2 + 17), who, Menu.Letters(who, 17, Size.X - 56, Look.Letters), new Color(Menu.Quiet, Disabled ? 0.75f : 1));
+            Color ink = Disabled ? new Color(Kit.Quiet, 0.6f) : Kit.Rest;
+            paint?.Invoke(this, new Rect2(8, 0, 34, Size.Y));
+            Look.Plain(this, new Vector2(_left, Size.Y / 2 + (who == "" ? 8 : -3)), name, Menu.Letters(name, Kit.Text, Size.X - _left - (chosen ? Tick : 8), Look.Strong, true), ink, font: Look.Strong);
+            if (who != "") Look.Plain(this, new Vector2(_left, Size.Y / 2 + 19), who, Menu.Letters(who, Kit.Small, Size.X - _left - 8, Look.Letters, true), new Color(Kit.Quiet, Disabled ? 0.75f : 1));
         }
     }
+
+    /// <summary>For the self-test: what a line of a list says, and all that the list of a field can say.</summary>
+    internal const string Says = "says", Lists = "lists"; // no text
 
     private protected static void PaintColour(CanvasItem on, Rect2 room, int? colour)
     {
@@ -61,22 +71,65 @@ public abstract partial class ChoiceScreen : Control
 
     private protected static void PaintNumber(CanvasItem on, Rect2 room, int? number, Color? ink = null)
     {
-        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", 22, ink ?? Menu.Ink, HorizontalAlignment.Center, Look.Strong);
+        if (number is { } n) Look.Plain(on, room.GetCenter() + new Vector2(0, 8), $"{n}", Kit.Text, ink ?? Kit.Rest, HorizontalAlignment.Center, Look.Strong);
         else Look.Icon(on, "chance", room.GetCenter(), 24, Open);
     }
 
     private protected Button Field(HBoxContainer row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open)
     {
-        var key = new FieldKey(paint) { Name = name, CustomMinimumSize = new Vector2(wide, 42), Disabled = !on };
+        var key = new FieldKey(paint) { Name = name, CustomMinimumSize = new Vector2(wide, Kit.Low), Disabled = !on };
         key.Pressed += () => { Main.Click(); open(key); };
         row.AddChild(key);
         return key;
     }
 
-    /// <summary>One line of a list that opens below a field.</summary>
-    private protected readonly record struct Line(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2> Paint, Action Choose);
+    /// <summary>A field with a word in it.</summary>
+    private protected Button WordField(HBoxContainer row, string name, float wide, bool on, string word, Action<Control> open, int size = Kit.Small) =>
+        Field(row, name, wide, on, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 8, room.GetCenter().Y + size * 0.36f), Shown(word), Menu.Letters(word, size, room.Size.X - 10, Look.Strong, true), Kit.Rest, font: Look.Strong), open);
 
-    private protected void OpenList(Control under, string title, int across, params ReadOnlySpan<(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2> Paint, Action Choose)> options)
+    /// <summary>The room for the picture of the map. The picture begins at its upper edge, whatever shape the map has.</summary>
+    private protected sealed partial class MapRoom : Control
+    {
+        private readonly Texture2D _picture;
+        public TextureRect Map { get; }
+        private Vector2 _of;
+
+        public MapRoom(Texture2D picture)
+        {
+            (_picture, SizeFlagsVertical, MouseFilter) = (picture, SizeFlags.ExpandFill, MouseFilterEnum.Ignore);
+            AddChild(Map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, Texture = picture });
+            Resized += Fit;
+        }
+
+        public override void _Process(double delta) { if (_picture.GetSize() != _of) Fit(); }
+
+        private void Fit()
+        {
+            _of = _picture.GetSize();
+            Vector2 size = _of.X > 0 ? _of * Math.Min(Size.X / _of.X, Size.Y / _of.Y) : Size;
+            (Map.Size, Map.Position) = (size, new Vector2((Size.X - size.X) / 2, 0));
+        }
+    }
+
+    /// <summary>The key below the rows for one more person or computer, the same on every page.</summary>
+    private protected static Button MoreKey(Container into, string id, string name, Action press)
+    {
+        Button key = Menu.Key(into, name, press, 0, Kit.Low, size: Kit.Small, icon: "plus");
+        (key.Name, key.SizeFlagsHorizontal, key.SizeFlagsVertical) = (id, SizeFlags.ShrinkBegin, SizeFlags.ShrinkCenter);
+        return key;
+    }
+
+    /// <summary>The key at the end of a row that takes somebody away.</summary>
+    private protected static void AwayKey(Container row, string id, float high, Action press)
+    {
+        Button key = Menu.Key(row, "", press, high: high, icon: "lost");
+        (key.Name, key.CustomMinimumSize) = (id, new Vector2(Kit.Low, high));
+    }
+
+    /// <summary>One line of a list that opens below a field.</summary>
+    private protected readonly record struct Line(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2>? Paint, Action Choose);
+
+    private protected void OpenList(Control under, string title, int across, params ReadOnlySpan<(string Id, string Name, string Who, bool On, bool Chosen, Action<CanvasItem, Rect2>? Paint, Action Choose)> options)
     {
         var lines = new List<Line>();
         foreach (var o in options) lines.Add(new Line(o.Id, o.Name, o.Who, o.On, o.Chosen, o.Paint, o.Choose));
@@ -101,22 +154,27 @@ public abstract partial class ChoiceScreen : Control
         panel.AddChild(frame);
         VBoxContainer body = Menu.Column(frame, 8);
         Button? now = null;
+        var all = new List<(ListKey Key, int Across)>();
         foreach ((string title, int across, Line[] lines) in parts)
         {
             if (lines.Length == 0) continue;
             Menu.Tag(body, title);
             var grid = new GridContainer { Columns = across };
-            grid.AddThemeConstantOverride("h_separation", 6);
-            grid.AddThemeConstantOverride("v_separation", 6);
+            grid.AddThemeConstantOverride("h_separation", 8);
+            grid.AddThemeConstantOverride("v_separation", 4);
             body.AddChild(grid);
+            float high = lines.Any(l => l.Who != "") ? Kit.High : Kit.Low;
             foreach (Line line in lines)
             {
-                var key = new ListKey(line.Name, line.Who, line.Paint, line.Chosen) { Name = line.Id, CustomMinimumSize = new Vector2(164, 50), Disabled = !line.On };
+                var key = new ListKey(line.Name, line.Who, line.Paint, line.Chosen) { Name = line.Id, CustomMinimumSize = new Vector2(0, high), Disabled = !line.On };
                 key.Pressed += () => { Main.Click(); line.Choose(); };
                 grid.AddChild(key);
+                all.Add((key, across));
                 if (line.Chosen) now ??= key;
             }
         }
+        // As wide as the longest line, and a list of one column at least as wide as its field.
+        foreach ((ListKey key, int across) in all) key.CustomMinimumSize = new Vector2(Math.Min(all.Where(k => k.Across == across).Max(k => Math.Max(k.Key.Wants, across == 1 ? under.Size.X - 36 : 164)), (Size.X - 80) / across), key.CustomMinimumSize.Y);
         Vector2 size = panel.GetCombinedMinimumSize(), room = Size;
         Rect2 field = new(under.GlobalPosition - GlobalPosition, under.Size);
         float top = field.End.Y + 4 + size.Y <= room.Y - 8 ? field.End.Y + 4 : Math.Max(8, field.Position.Y - 4 - size.Y);

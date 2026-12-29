@@ -9,7 +9,7 @@ public sealed partial class PartsScreen : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (Control root, VBoxContainer body) = Menu.Screen("flood", "Parts");
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Parts"); // no text
         AddChild(root);
         Menu.Choice(Menu.Head(body), [T("With bases"), T("Survival"), T("Vents only")], 0, _ => { });
         HBoxContainer all = Menu.Row(body, 16);
@@ -35,7 +35,7 @@ public sealed partial class PartsScreen : Control
         HBoxContainer small = Menu.Row(keys, 12);
         Menu.Key(small, T("Rules"), () => { }, 0, Kit.High, size: Kit.Text, icon: "gear");
         Menu.Key(small, "", () => { }, Kit.High, Kit.High, icon: "lost");
-        Menu.Stepper(small, "Part", 140, _ => { }, out _).Text = T("Slow");
+        Menu.Stepper(small, "Part", 140, _ => { }, out _).Text = T("Slow"); // no text
         Menu.Line(keys);
         foreach ((string country, bool on) in new[] { ("france", true), ("", true), ("egypt", false) }) // no text
         {

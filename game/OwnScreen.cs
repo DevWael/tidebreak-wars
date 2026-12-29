@@ -4,8 +4,8 @@ using TidebreakWars.NewCoast;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// "Your own coast": a drawing table for maps. At the left what the hand can hold, in the middle the paper (<see cref="OwnPaper"/>), at the right the land, the sea, what is wrong, and the code
-/// to give away. Everything is kept by itself, and PLAY goes back to the set-up with this coast chosen. docs/own-coast.md.
+/// "Own coast": a drawing table for maps. At the left what the hand can hold, in the middle the paper (<see cref="OwnPaper"/>), at the right the land, the sea, what is wrong, and the code
+/// to give away. Everything is kept by itself, and DONE goes back to the set-up with this coast chosen. docs/own-coast.md.
 /// </summary>
 internal sealed partial class OwnScreen : Control
 {
@@ -57,11 +57,11 @@ internal sealed partial class OwnScreen : Control
         foreach (List<OwnTile> list in (List<OwnTile>[])[_tools, _sizes, _fair, _climates, _places]) list.Clear();
         _window = null;
         _tight = Menu.Tight;
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Your own coast"), dark: 0.62f);
+        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Own coast"), dark: 0.62f);
         AddChild(root);
         HBoxContainer head = Menu.Head(body);
-        _name = new LineEdit { Name = "CoastName", MaxLength = Drawing.MostName, Text = _paper.Drawing.Name, PlaceholderText = T("Name"), CustomMinimumSize = new Vector2(_tight ? 330 : 400, 50), CaretBlink = true, ContextMenuEnabled = false }; // no text
-        SavesScreen.Dress(_name, 23);
+        _name = new LineEdit { Name = "CoastName", MaxLength = Drawing.MostName, Text = _paper.Drawing.Name, PlaceholderText = T("Name"), CustomMinimumSize = new Vector2(_tight ? 330 : 400, Kit.Low), CaretBlink = true, ContextMenuEnabled = false }; // no text
+        SavesScreen.Dress(_name, Kit.Text);
         _name.TextChanged += text => { _paper.Rename(text.Trim()); _save = 0.8; };
         _name.TextSubmitted += _ => _name.ReleaseFocus();
         head.AddChild(_name);
@@ -73,14 +73,14 @@ internal sealed partial class OwnScreen : Control
         AddLand(three);
 
         HBoxContainer foot = Menu.Row(body, 14);
-        Menu.Key(foot, T("Back"), Leave, 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        (_undo = Menu.Key(foot, T("Undo"), _paper.Undo, 0, 56, size: 22, icon: "reverse")).Name = "Undo"; // no text
-        (_redo = Menu.Key(foot, T("Redo"), _paper.Redo, 0, 56, size: 22, icon: "again")).Name = "Redo"; // no text
-        Button new_ = Menu.Key(foot, T("New", "coast"), OpenNew, 0, 56, size: 22, icon: "plus");
+        Menu.Key(foot, T("Back"), Leave, 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        (_undo = Menu.Key(foot, T("Undo"), _paper.Undo, 0, Kit.High, size: Kit.Text, icon: "reverse")).Name = "Undo"; // no text
+        (_redo = Menu.Key(foot, T("Redo"), _paper.Redo, 0, Kit.High, size: Kit.Text, icon: "again")).Name = "Redo"; // no text
+        Button new_ = Menu.Key(foot, T("New", "coast"), OpenNew, 0, Kit.High, size: Kit.Text, icon: "plus");
         new_.Name = "NewPaper"; // no text
         foreach (Button key in (Button[])[_undo, _redo, new_]) key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Gap(foot);
-        _play = Menu.Key(foot, T("PLAY"), Play, 330, 64, Menu.Kind.Main, 36);
+        _play = Menu.Key(foot, T("Done"), Play, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
         _play.Name = "PlayHere"; // no text
         Refresh();
     }
@@ -96,7 +96,7 @@ internal sealed partial class OwnScreen : Control
         for (int n = 0; n < Drawing.Sizes.Length; n++)
         {
             int size = n;
-            OwnTile key = Tile(sizes, $"Size{n}", 44, (on, box, lit) => on.DrawCircle(box.GetCenter(), 3 + 2.6f * size, lit ? Colors.White : new Color("c3d5de"), true, -1, true), () => { _paper.BrushSize = size; if (_paper.Tool > OwnTool.Wood) _paper.Tool = OwnTool.Land; Refresh(); }); // no text
+            OwnTile key = Tile(sizes, $"Size{n}", 44, (on, box, lit) => on.DrawCircle(box.GetCenter(), 3 + 2.6f * size, lit ? Colors.White : Kit.Quiet, true, -1, true), () => { _paper.BrushSize = size; if (_paper.Tool > OwnTool.Wood) _paper.Tool = OwnTool.Land; Refresh(); }); // no text
             _sizes.Add(key);
         }
         Menu.Line(panel);
@@ -106,7 +106,7 @@ internal sealed partial class OwnScreen : Control
         HBoxContainer fair = Menu.Row(panel, 4);
         foreach (Fair way in Enum.GetValues<Fair>())
         {
-            OwnTile key = Tile(fair, $"Fair{way}", 48, (on, box, lit) => PaintFair(on, box.GetCenter(), way, lit ? Colors.White : new Color("c3d5de")), () => { _paper.Fair = way; Refresh(); }); // no text
+            OwnTile key = Tile(fair, $"Fair{way}", 48, (on, box, lit) => PaintFair(on, box.GetCenter(), way, lit ? Colors.White : Kit.Quiet), () => { _paper.Fair = way; Refresh(); }); // no text
             _fair.Add(key);
         }
     }
@@ -116,7 +116,7 @@ internal sealed partial class OwnScreen : Control
         {
             PaintTool(on, new Rect2(box.Position.X + 6, box.Position.Y + 5, high * 1.25f, box.Size.Y - 10), tool, _paper.Drawing.Climate);
             float left = 16 + high * 1.25f;
-            Look.Plain(on, new Vector2(left, box.GetCenter().Y + 7), name, Menu.Letters(name, 20, box.Size.X - left - 8, Look.Strong), lit ? Colors.White : new Color("e2edf3"), font: Look.Strong);
+            Look.Plain(on, new Vector2(left, box.GetCenter().Y + 7), name, Menu.Letters(name, Kit.Text, box.Size.X - left - 8, Look.Strong, true), lit ? Colors.White : Kit.Rest, font: Look.Strong);
         }, () => { _paper.Tool = tool; Refresh(); }));
 
     private OwnTile Tile(Container into, string id, float high, Action<CanvasItem, Rect2, bool> paint, Action press)
@@ -142,7 +142,7 @@ internal sealed partial class OwnScreen : Control
             case OwnTool.Land: on.DrawColoredPolygon([new(box.Position.X, box.End.Y), new(box.Position.X, m.Y + h * 0.12f), new(m.X - w * 0.1f, m.Y - h * 0.16f), new(box.End.X, m.Y + h * 0.14f), box.End], ground.Lightened(0.2f)); break;
             case OwnTool.Cliff: on.DrawColoredPolygon([new(box.Position.X + w * 0.08f, box.End.Y), new(m.X - w * 0.12f, box.Position.Y + h * 0.14f), new(m.X + w * 0.1f, m.Y), new(m.X + w * 0.22f, m.Y - h * 0.2f), new(box.End.X - w * 0.06f, box.End.Y)], ground.Lightened(0.3f)); on.DrawColoredPolygon([new(m.X - w * 0.12f, box.Position.Y + h * 0.14f), new(m.X + w * 0.1f, m.Y), new(m.X + w * 0.02f, box.End.Y), new(m.X - w * 0.1f, box.End.Y)], ground.Darkened(0.35f)); break;
             case OwnTool.Wood: for (int n = 0; n < 9; n++) { Vector2 at = new(box.Position.X + w * (0.12f + 0.19f * (n % 5)), box.Position.Y + h * (0.3f + 0.36f * (n / 5)) + n % 2 * 3); on.DrawCircle(at, h * 0.17f, ground.Lightened(0.10f + 0.05f * (n % 3)), true, -1, true); } break;
-            case OwnTool.Start: on.DrawCircle(m, h * 0.36f, new Color("eaf4f8"), true, -1, true); Look.Plain(on, m + new Vector2(0, h * 0.18f), "1", (int)(h * 0.52f), new Color("050d14"), HorizontalAlignment.Center, Look.Strong); break; // no text
+            case OwnTool.Start: on.DrawCircle(m, h * 0.36f, Kit.Rest, true, -1, true); Look.Plain(on, m + new Vector2(0, h * 0.18f), "1", (int)(h * 0.52f), Kit.Ground, HorizontalAlignment.Center, Look.Strong); break; // no text
             case OwnTool.Fortress or OwnTool.Fort: Look.Icon(on, "fortress", m, h * (tool == OwnTool.Fortress ? 0.86f : 0.56f), new Color("d7a8ff")); break;
             case OwnTool.Village: Look.Icon(on, "home", m, h * 0.7f, new Color("f0e2bd")); break;
         }
@@ -189,29 +189,29 @@ internal sealed partial class OwnScreen : Control
             _climates.Add(Tile(climates, $"Climate{n}", _tight ? 46 : 52, (on, box, _) => PaintClimate(on, box.Grow(-5), climate), () => { if (_paper.Drawing.Climate != climate) _paper.Do(_paper.Drawing with { Climate = climate }); })); // no text
         }
         // The last field: the same drawing with other bays, rocks and trees.
-        Tile(climates, "Chance", _tight ? 46 : 52, (on, box, _) => Look.Icon(on, "chance", box.GetCenter(), 28, new Color("dfe9ef")), () => _paper.Do(_paper.Drawing with { Luck = (_paper.Drawing.Luck + 1) % 10_000 })); // no text
+        Tile(climates, "Chance", _tight ? 46 : 52, (on, box, _) => Look.Icon(on, "chance", box.GetCenter(), 28, Kit.Rest), () => _paper.Do(_paper.Drawing with { Luck = (_paper.Drawing.Luck + 1) % 10_000 })); // no text
         Menu.Tag(panel, T("Players"));
         HBoxContainer places = Menu.Row(panel, 4);
         for (int n = 2; n <= 8; n++)
         {
             int count = n;
-            _places.Add(Tile(places, $"Places{n}", 42, (on, box, lit) => Look.Plain(on, box.GetCenter() + new Vector2(0, 7), $"{count}", 20, lit ? Colors.White : Menu.Ink, HorizontalAlignment.Center, Look.Strong), () => _paper.Do(_paper.Drawing with { Places = count, Starts = null, Vents = null }))); // no text
+            _places.Add(Tile(places, $"Places{n}", 42, (on, box, lit) => Look.Plain(on, box.GetCenter() + new Vector2(0, 7), $"{count}", Kit.Text, lit ? Colors.White : Kit.Rest, HorizontalAlignment.Center, Look.Strong), () => _paper.Do(_paper.Drawing with { Places = count, Starts = null, Vents = null }))); // no text
         }
         Menu.Line(panel);
         _sea = Tile(panel, "Tide", _tight ? 54 : 62, (on, box, _) => // no text
         {
             string name = _paper.Flooded ? T("High water") : T("Low water");
-            Look.Icon(on, _paper.Flooded ? "rise" : "fall", new Vector2(34, box.GetCenter().Y), 32, Menu.Sea);
-            Look.Plain(on, new Vector2(62, box.GetCenter().Y + 8), name, Menu.Letters(name, 22, box.Size.X - 72, Look.Strong), Menu.Ink, font: Look.Strong);
+            Look.Icon(on, _paper.Flooded ? "rise" : "fall", new Vector2(34, box.GetCenter().Y), 32, Kit.Quiet);
+            Look.Plain(on, new Vector2(62, box.GetCenter().Y + 8), name, Menu.Letters(name, Kit.Text, box.Size.X - 72, Look.Strong), Kit.Rest, font: Look.Strong);
         }, () => { _paper.Flooded = !_paper.Flooded; Refresh(); });
-        _repair = Menu.Key(panel, T("Repair"), _paper.Repair, 0, _tight ? 54 : 60, Menu.Kind.Plain, 24, "repair");
+        _repair = Menu.Key(panel, T("Repair"), _paper.Repair, 0, _tight ? 54 : 60, Menu.Kind.Plain, Kit.Text, "repair");
         _repair.Name = "RepairCoast"; // no text
-        foreach (string state in (ReadOnlySpan<string>)["icon_normal_color", "font_color"]) _repair.AddThemeColorOverride(state, new Color("ffb3a3"));
+        foreach (string state in (ReadOnlySpan<string>)["icon_normal_color", "font_color"]) _repair.AddThemeColorOverride(state, Kit.Warning);
         Menu.Gap(panel);
         Menu.Tag(panel, T("Share"));
-        _copy = Menu.Key(panel, T("Copy code"), Copy, 0, 48, size: 20, icon: "link");
+        _copy = Menu.Key(panel, T("Copy code"), Copy, 0, Kit.High, size: Kit.Text, icon: "link");
         _copy.Name = "CopyCode"; // no text
-        Menu.Key(panel, T("Paste code"), Paste, 0, 48, size: 20, icon: "folder").Name = "PasteCode"; // no text
+        Menu.Key(panel, T("Paste code"), Paste, 0, Kit.High, size: Kit.Text, icon: "folder").Name = "PasteCode"; // no text
     }
 
     private static void PaintClimate(CanvasItem on, Rect2 box, int climate)
@@ -271,7 +271,7 @@ internal sealed partial class OwnScreen : Control
         DisplayServer.ClipboardSet(code);
         // How long it is, because some messages take no more than 2000 letters.
         _copy.Text = T($"Copied: {code.Length:N0} letters").Caps();
-        _copy.AddThemeColorOverride("font_color", code.Length > 2000 ? Menu.Gold : Look.Good);
+        _copy.AddThemeColorOverride("font_color", code.Length > 2000 ? Kit.Warning : Kit.Ally);
         _copied = 4;
     }
 
@@ -294,7 +294,7 @@ internal sealed partial class OwnScreen : Control
     private void Say(string words)
     {
         _said?.QueueFree();
-        _said = Menu.Words(_paper, words, 24, new Color("ffb3a3"), Look.Strong);
+        _said = Menu.Words(_paper, words, Kit.Text, Kit.Warning, Look.Strong);
         _said.HorizontalAlignment = HorizontalAlignment.Center;
         _said.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
         _said.Position += new Vector2(0, 24);
@@ -350,7 +350,7 @@ internal sealed partial class OwnTile(Action<CanvasItem, Rect2, bool> paint) : S
         bool hot = IsHovered();
         var box = new Rect2(Vector2.Zero, Size);
         // As the other tiles, but without the tick: it would lie on the small pictures.
-        Look.Part(this, box, Chosen ? new Color("1f5f86") : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : 0.08f), Chosen ? Menu.Sea : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : 0.24f), Chosen ? 3 : 1);
+        Look.Part(this, box, Chosen ? new Color(Kit.Chosen, 0.30f) : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : 0.24f), Chosen ? 3 : 1);
         paint(this, box, Chosen);
     }
 
