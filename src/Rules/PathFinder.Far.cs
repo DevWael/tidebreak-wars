@@ -138,6 +138,7 @@ public sealed partial class PathFinder
     internal void Learn(PathFinder other, int tick)
     {
         (_lead, _leadUntil, _leadBreaks) = (other._lead, tick + LeadHolds, other._leadBreaks);
+        _mayJoin = _wayIsKnown = false; // who is on its way there now has begun beside another one
         _leadWay.Clear();
         _leadWay.AddRange(other._leadWay);
     }
@@ -145,6 +146,7 @@ public sealed partial class PathFinder
     private void Open(Look look)
     {
         _look = look;
+        _joined = false;
         _notes.Clear();
         _heapSize = 0;
         ref Node first = ref _notes[_task.Start];
@@ -211,6 +213,7 @@ public sealed partial class PathFinder
         Expected = _lead.Duration;
         _late = _lead.Duration + aside + _lead.Duration / 20 + 100;
         Open(Look.Follow);
+        _mayJoin = true;
         return true;
 
         void MarkCorner(int cell, int point, int leg)
@@ -492,6 +495,7 @@ public sealed partial class PathFinder
             {
                 if (cells-- <= 0) return null;
                 if (_look == Look.Strip && (_heap[0] >> 32) / Sub > _late + (_late >> 2)) { _cut = true; break; }
+                if (_joined && _heap[0] >> 32 > _detour) { Open(Look.Follow); continue; }
                 int state = Pop();
                 ref Node here = ref _notes[state];
                 if ((here.Parent & Done) != 0) continue;
@@ -512,6 +516,7 @@ public sealed partial class PathFinder
                     (_trail, _bestTrail) = (_bestTrail, _trail);
                     break;
                 }
+                if (_mayJoin && _look == Look.Follow && Join(state, time, shore, paces, mines, begins, straight)) continue;
                 bool caught = shore.IsClosed(cell, tick + now, moment);
                 if (caught && mover == Mover.Ship) continue;
                 int mustLeave = caught ? 0 : shore.UntilClosed(cell, tick + now, moment), steps = map.StepsFrom(mover, cell), y = cell / width, x = cell - y * width, level = map.Clock.Level(tick + now);
@@ -526,7 +531,8 @@ public sealed partial class PathFinder
                     {
                         int leg = _leg[PartOf(nextX, nextY)] - 1;
                         if (leg < 0) continue;
-                        long slow = _slow[leg];
+                        if (_joined) leg = _legs - 1;
+                        long slow = _joined ? straight : _slow[leg];
                         rest = (int)(Way(nextX - _pointX[leg + 1], nextY - _pointY[leg + 1]) * slow >> 20) + _after[leg + 1];
                         if (leg + 2 <= _legs) rest = Math.Min(rest, (int)(Way(nextX - _pointX[leg + 2], nextY - _pointY[leg + 2]) * slow >> 20) + _after[leg + 2]);
                         rest += rest * 10 >> 6; // better quickly than to the last second
@@ -582,6 +588,7 @@ public sealed partial class PathFinder
                 _leadUntil = tick + LeadHolds;
                 _leadBreaks = Breaks;
                 Leads = true;
+                _wayIsKnown = false;
                 _leadWay.Clear();
                 _leadWay.AddRange(_trail);
             }

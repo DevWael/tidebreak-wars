@@ -40,6 +40,7 @@ internal static class LeftOut
         [(typeof(PathFinder), "_measured")] = "only says which rows of _field have to be wiped. Without it all of them are",
         [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_joined")] = "follows from the blocks, and is found again when somebody asks",
         [(typeof(Map).Assembly.GetType("TidebreakWars.Rules.Blocks")!, "_measured")] = "the same",
+        [(typeof(PathFinder), "_wayAt")] = "follows from the way that it follows", [(typeof(PathFinder), "_wayIsKnown")] = "false after loading, so it is found again",
         [(typeof(PathFinder), "_paces")] = "filled anew whenever a search begins or goes on",
         [(typeof(PathFinder), "_near")] = SearchOnly, [(typeof(PathFinder), "_heap")] = SearchOnly,
         [(typeof(PathFinder), "_field")] = "every search that needs it fills it anew. SearchPart saves it while such a search is under way",
