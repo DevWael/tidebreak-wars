@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 // And how the view keeps above it, or whoever looks from near would be inside the rock.
 public partial class Battle
 {
-    private const int IsleGulls = 64;
+    private const int IsleGulls = 170;
     private MultiMesh? _isleGulls;
     private float _isleRound;                               // how far they have flown, so that they can fly faster and never jump
     private float _isleRaise;                               // how much higher the view is over it
@@ -24,7 +24,7 @@ public partial class Battle
         // Up and out within three seconds, and home again in a minute.
         float wild = stirred > 90 ? 0 : Mathf.SmoothStep(0, 3, stirred) * Mathf.SmoothStep(80, 18, stirred);
         _isleRound += delta * (1 + 1.4f * wild);
-        float size = 1.7f * Math.Clamp(_zoom / 110, 0.8f, 2.2f);
+        float size = 0.85f * Math.Clamp(_zoom / 140, 0.8f, 1.5f); // two m from tip to tip, and only a little more from far, or they would make it small
         Vector3 peak = _isle!.On(new Vector3(0, 0, -12));
         for (int n = 0; n < IsleGulls; n++)
         {
