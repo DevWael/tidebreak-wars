@@ -150,7 +150,7 @@ public sealed partial class TogetherShow(Main main, string how) : Node
             RenderingServer.RenderLoopEnabled = false;
         }
         GD.Print($"TOGETHER {how.Split(':')[0]} tick {battle.Now.Tick} player {Battle.Player} delay {_session.Delay:F0} ms loaded, {_session.Persons.Count} persons, orders {battle.Match.Log.Count}");
-        if (_done < _ticks.Length) return;
+        if (_done < _ticks.Length || follows) return;
         await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
         GD.Print($"TOGETHER END {string.Join(" | ", _session.Log.TakeLast(6))}");
         Beside.Quit(GetTree());
