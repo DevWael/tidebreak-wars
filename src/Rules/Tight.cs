@@ -319,6 +319,8 @@ public static class Tight
         return 2 * two - 1 + (size >> two - 1 & 1) & ~(two - 1 >> 31);
     }
 
+    // Translated well at once: it runs for a long time, but only a few times.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void NumberRows<T>(ref T coder, short[] all, int wide, int from, int to, int[] guess) where T : struct, IBits
     {
         T bits = coder; // in a place of its own it can stay in the registers of the processor
@@ -378,6 +380,7 @@ public static class Tight
     // ---- Shares of the materials ----
 
     // Eight numbers from 0 to 31 in the eight bytes of one long number, so that a point like its neighbour is found with one look.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void ShareRows<T>(ref T coder, byte[][] all, int wide, int from, int to) where T : struct, IBits
     {
         T bits = coder;
@@ -458,6 +461,7 @@ public static class Tight
 
     // ---- Kinds of ground ----
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void KindRows<T>(ref T coder, byte[] all, int wide, int from, int to) where T : struct, IBits
     {
         T bits = coder;
