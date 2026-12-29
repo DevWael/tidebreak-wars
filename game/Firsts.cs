@@ -326,6 +326,7 @@ public partial class Firsts(Main main, string parts) : Node
         var clean = new CleanUps();
         int pictures = 0, over16 = 0, over33 = 0, over50 = 0, by16 = 0, by33 = 0;
         var ticks = new List<double>();
+        var longest = (Took: 0.0, Of: "", At: 0);
         (long pieces, double translating) = (0, 0);
         Spent.TakeLongest();
         long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
@@ -342,7 +343,9 @@ public partial class Firsts(Main main, string parts) : Node
             double took = _all[^1];
             pictures++;
             if (took > 50) over50++;
-            if (Spent.TakeLongest().Took is > 0 and var tick) ticks.Add(tick); // a tick comes at most with every third picture
+            var ran = Spent.TakeLongest();
+            if (ran.Took > longest.Took) longest = (ran.Took, ran.Of, _battle.Now.Tick);
+            if (ran.Took is > 0 and var tick) ticks.Add(tick); // a tick comes at most with every third picture
             if (pieces == 0 && Stopwatch.GetElapsedTime(began).TotalMinutes >= 1) (pieces, translating) = (System.Runtime.JitInfo.GetCompiledMethodCount(), System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds);
             if (took > 16.7) { over16++; if (took - paused <= 16.7) by16++; }
             if (took > 33.4) { over33++; if (took - paused <= 33.4) by33++; }
@@ -366,6 +369,7 @@ public partial class Firsts(Main main, string parts) : Node
             GD.Print($"   pictures over 50 ms {over50}; {ticks.Count} ticks, over 16.7 ms {ticks.Count(t => t > 16.7)}, over 33 {ticks.Count(t => t > 33.4)}, over 50 {ticks.Count(t => t > 50)}, most {ticks.DefaultIfEmpty().Max():F0}, middle {ticks.Order().ElementAtOrDefault(ticks.Count / 2):F1}; translated after minute 1: {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompiledMethodCount() - pieces)} pieces in {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds - translating):F0} ms; before the menu was left {Rehearsal.Done.Methods} in {Rehearsal.Done.Seconds:F0} s"); // no text
             GD.Print($"   {clean.Told}");
             GD.Print($"   {clean.Kept}");
+            GD.Print($"   longest tick {longest.Took:F0} ms at tick {longest.At}: {longest.Of}"); // no text
         }
     }
 
