@@ -73,6 +73,6 @@ public sealed partial class Map
         FindStepsAround(bridge.Cells);
         Parallel.ForEach(_movers, FindRegions);
         FindRetreatTimes();
-        Blocks?.Renew(bridge.Cells.Min(c => c % Width) - 1, bridge.Cells.Min() / Width - 1, bridge.Cells.Max(c => c % Width) + 1, bridge.Cells.Max() / Width + 1);
+        Blocks?.Renew(bridge.Cells.Min(c => c % Width) - 1, bridge.Cells.Min() / Width - 1, bridge.Cells.Max(c => c % Width) + 1, bridge.Cells.Max() / Width + 1, _allSteps);
     }
 }
