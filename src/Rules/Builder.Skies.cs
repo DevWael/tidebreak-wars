@@ -56,11 +56,19 @@ public sealed partial class Builder
     /// <summary>How much a type is wanted because of what flies, from 0 to 900. It has to be made for that: who only can do it as well is judged like everybody.</summary>
     private int WantedInTheSky(UnitType unit)
     {
-        if (unit.Role is not (Role.Flak or Role.Fighter) && !(unit is { Jet: true, Damage: > 0 } && unit.Prefers[(int)Armour.Air] > 0) || Bare(unit) is var bare && bare < Bearable / 2) return 0;
+        if (unit.Role is not (Role.Flak or Role.Fighter) && !(unit is { Jet: true, Damage: > 0 } && unit.Prefers[(int)Armour.Air] > 0) || Bare(unit) < Bearable / 2) return 0;
+        return (500 + 4 * Answers(unit)) * (Spreads ? 2 : 1);
+    }
+
+    /// <summary>How well a type answers all that flies and is not answered yet, in percent.</summary>
+    private int Answers(UnitType unit)
+    {
         long good = 0, all = 0;
         foreach (UnitType enemy in _world.Types.All) if (_bare[enemy.Index] is > 0 and var open) { all += open; good += open * AnswerTo(unit, enemy); }
-        return (int)(500 + 4 * good / all);
+        return all < Bearable ? 0 : (int)(good / all);
     }
+
+    internal string Sky => $"open {_bare.Sum()}, power {Me.PowerMade - Me.PowerUsed}, to come {PowerToCome}, defences in work {string.Join(" ", Me.Queue.Where(j => _world.Types[j.Type].Tab == Tab.Defences).Select(j => _world.Types[j.Type].Id + ":" + j.State + (j.Ready ? "!" : "")))}, no place {string.Join(" ", _noPlace.Select(t => _world.Types[t].Id))}, pads {_world.FreePads(_player)}, building {string.Join(" ", Me.Queue.Where(j => _world.Types[j.Type].Tab == Tab.Structures).Select(j => _world.Types[j.Type].Id + ":" + j.State))}";
 
     /// <summary>Whether one more battery is wanted at home.</summary>
     private bool WantsFlak => _bare.Sum() > Bearable;

@@ -134,7 +134,7 @@ internal static class Clever
                 for (int p = 0; p < players; p++)
                 {
                     var own = Enumerable.Range(0, world.Count).Where(i => lived[i] && world.Player[i] == p && world.TypeOf(i) is { Damage: > 0 } or { Role: Role.Airfield }).GroupBy(i => world.Type[i]).Select(g => (Type: world.Types[g.Key], Count: g.Count())).OrderByDescending(g => g.Type.Cost * g.Count).ToArray();
-                    text.AppendLine($"   HAS minute {world.Tick / 1200} {match.Setup.Players[p].Country} for {own.Sum(o => o.Type.Cost * o.Count) / 1000}k: {string.Join(", ", own.Take(12).Select(o => $"{o.Count} {o.Type.Id}"))}; against aircraft: {string.Join(", ", own.Where(o => world.Types.GunFor(o.Type.Index, world.Types.Find("zeppelin")) != null).Select(o => $"{o.Count} {o.Type.Id}"))}");
+                    text.AppendLine($"   HAS minute {world.Tick / 1200} {match.Setup.Players[p].Country} for {own.Sum(o => o.Type.Cost * o.Count) / 1000}k: {string.Join(", ", own.Take(12).Select(o => $"{o.Count} {o.Type.Id}"))}; against aircraft: {string.Join(", ", own.Where(o => world.Types.GunFor(o.Type.Index, world.Types.Find("zeppelin")) != null).Select(o => $"{o.Count} {o.Type.Id}"))}; {match.BuilderOf(p)?.Sky}");
                 }
             // On the flats: at which second of the normal tide its fighting vehicles stand on ground that the sea will cover.
             for (int i = 0; i < world.Count; i++)

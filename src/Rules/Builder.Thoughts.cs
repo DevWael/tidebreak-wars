@@ -15,6 +15,8 @@ internal enum Thought
     Feints = 8,
     /// <summary>What flies against it and nobody can hit is answered before anything else.</summary>
     Skies = 16,
+    /// <summary>With money without end it places everything that is ready, and not one building at a time.</summary>
+    Hands = 32,
     All = -1,
 }
 
