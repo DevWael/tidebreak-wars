@@ -26,9 +26,13 @@ public partial class SelfTest
         ulong print = played.Fingerprint();
         await Replays.Written;
         int counted = Records.Book.Tally.All.Matches;
+        await Done(() => main.SagaNow() != null);
+        await Until(() => Find<Button>(main).Any(b => b.Name == "Story" && b.IsVisibleInTree()), 200);
+        await Click(Find<Button>(main).Single(b => b.Name == "Story" && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(3);
         string[] keys = Keys();
-        Check("the result has a film", FindButton(main, "Film") != null, string.Join(", ", keys));
-        Shoot("result-with-film");
+        Check("the story has the film", Find<StoryPage>(main).Any() && FindButton(main, "Film") != null, string.Join(", ", keys));
+        Shoot("story-with-film");
         main.FilmSteps = true;
 
         // ---- Every shot of it ----
@@ -84,7 +88,7 @@ public partial class SelfTest
         Shoot("film-end");
         await Until(() => main.Film == null, 3000);
         await Frames(3);
-        Check("it ends by itself and the result is there again", main.HasScreen && Running() == null && Keys().SequenceEqual(keys), string.Join(", ", Keys()));
+        Check("it ends by itself and the story is there again", main.HasScreen && Running() == null && Keys().SequenceEqual(keys), string.Join(", ", Keys()));
         Check("it gave no orders and changed nothing that is counted", still && played.Fingerprint() == print && Records.Book.Tally.All.Matches == counted && Replays.Shelf.List().Length == 1 && Saves.Shelf.List().Length == 0);
 
         // ---- Once more, and away with any key ----
@@ -120,6 +124,8 @@ public partial class SelfTest
 
         // ---- From the page, in Arabic, and away with a click ----
 
+        await Press("Back");
+        await Frames(3);
         await Press("Main menu");
         await Frames(3);
         Settings.SetLanguage(Language.Find("ar")!);

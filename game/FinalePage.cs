@@ -31,6 +31,6 @@ public sealed partial class FinalePage(Battle battle) : Control
         var box = new Rect2((Size.X - wide) / 2, ResultScreen.Above, wide, Headline.High(Menu.Tight));
         // It lands with a little weight for who has won, and is just there for who has not.
         if (battle.HasWon) DrawSetTransform(box.GetCenter() * (1 - grows), 0, new Vector2(grows, grows));
-        Headline.Write(this, box, battle.HasWon, _reason, Mathf.SmoothStep(0, battle.HasWon ? 0.35f : 1.4f, since));
+        Headline.Write(this, box, battle.HasWon, _reason, Mathf.SmoothStep(0, battle.HasWon ? 0.35f : 1.4f, since), battle.Verdict);
     }
 }

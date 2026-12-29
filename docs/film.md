@@ -1,6 +1,6 @@
 # The film of a match
 
-After a match the game shows a film of one or two minutes about that very match. The key **Film** is on the result screen and beside every replay. Any key, a click or a button of the controller ends it and leads back. How the match itself ends, and the table with its moments: [first-last.md](first-last.md).
+After a match the game shows a film of one or two minutes about that very match. The key **Film** is on the page of the story ([story.md](story.md)), which opens from the result, and beside every replay. Any key, a click or a button of the controller ends it and leads back. How the match itself ends, and the table with its moments: [first-last.md](first-last.md).
 
 It is made from the tape of the match (docs/replays.md) and never changes anything: no rule, no fingerprint, no record, no save. Nothing of it is kept, it is made anew each time, and the same tape always gives the same film.
 

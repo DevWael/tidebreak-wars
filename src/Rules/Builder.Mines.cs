@@ -112,7 +112,7 @@ public sealed partial class Builder
     /// <summary>Nobody has come by sea yet, but it knows of enemy ships: the water before its own harbour, towards them.</summary>
     private (int Cell, long Worth) HarbourMouth()
     {
-        int fleet = Afloat() - 1000, home = Map.Harbour(_start), from = EnemyHome(home);
+        int fleet = Afloat() - 1000 + Math.Min(1500, ShipsAhead), home = Map.Harbour(_start), from = EnemyHome(home);
         if (fleet < 1200 || Count(_yard) == 0) return (-1, 0);
         int way = Math.Max(1, Numbers.Sqrt(Far(home, from)) / Map.CellSize);
         for (int far = 28; far <= 64; far += 6)

@@ -77,7 +77,7 @@ public sealed partial class Session
         if (_finished != 0 && War?.Id == war.Id && war.War.Fight == null && war.War.Round == War.War.Round && war.Print() != _finished) { WarsApart++; Note($"the war of the host is another one: {war.Print():x16}"); }
         (War, _finished) = (war, 0);
         // I was there when the host was not.
-        if (war.War.Fight == null && _referee == null && KeptWar?.Invoke(war.Id) is { } mine && mine.War.Round > war.War.Round) _up?.Send(Post.Put(mine));
+        if (war.War.Fight == null && _referee == null && KeptWar?.Invoke(war.Id) is { } mine && mine.IsFurther(war)) _up?.Send(Post.Put(mine));
     }
 
     private void HearMarks(ref Unpacking from)

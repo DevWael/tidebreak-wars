@@ -39,10 +39,11 @@ public sealed partial class SetupScreen
 
         // One level for all. When they differ none of these is down.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
-        Button[] levels = Menu.Choice(_players, [.. MatchChoice.LevelNames.Select(n => T(n))], plays.Length == 1 ? (int)plays[0]! : -1, level => Change(() => { MatchChoice.SetLevel((BotLevel)level); return ""; }), high: _tight ? 44 : 50, size: 21);
+        Button[] levels = Menu.Choice(_players, [.. MatchChoice.LevelNames.Select(n => T(n))], plays.Length == 1 ? (int)plays[0]! : -1, level => Change(() => { MatchChoice.SetLevel((BotLevel)level); return ""; }), high: _short ? 62 : _tight ? 44 : 50, size: 21);
         for (int n = 0; n < levels.Length; n++) levels[n].Name = $"All{(BotLevel)n}"; // no text
 
         // ---- The usual matches ----
+        if (_short) _players.AddChild(new Control { CustomMinimumSize = new Vector2(0, 14) });
         var usual = new GridContainer { Columns = 3 };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) usual.AddThemeConstantOverride(gap, 6);
         _players.AddChild(usual);
@@ -60,7 +61,7 @@ public sealed partial class SetupScreen
 
         void Usual(string name, params int[] teams)
         {
-            Button key = Menu.Key(usual, name, () => Change(() => { MatchChoice.Arrange(teams); return ""; }), 0, _tight ? 38 : 42, size: _tight ? 17 : 18, option: true);
+            Button key = Menu.Key(usual, name, () => Change(() => { MatchChoice.Arrange(teams); return ""; }), 0, _short ? 58 : _tight ? 38 : 42, size: _tight ? 17 : _short ? 20 : 18, option: true);
             (key.Name, key.SizeFlagsHorizontal) = ($"Usual{string.Concat(teams)}", SizeFlags.ExpandFill); // no text
             Seat[] first = [.. seats.TakeWhile(s => s.Level != null)];
             bool pressed = first.Length == open.Length && first.Select(s => s.Team).SequenceEqual(teams);
@@ -70,8 +71,8 @@ public sealed partial class SetupScreen
 
         // ---- A row for each computer ----
         VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 6);
-        for (int n = 0; n < seats.Length; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n], many);
-        if (Array.FindIndex(seats, s => s.Level == null) is >= 0 and var free)
+        for (int n = 0; n < seats.Length && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n], many);
+        if (!_short && Array.FindIndex(seats, s => s.Level == null) is >= 0 and var free)
         {
             Button add = Menu.Key(rows, T("One more"), () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level })), 0, _tight ? 36 : 40, size: 18, icon: "plus", option: true);
             (add.ToggleMode, add.Name, add.SizeFlagsHorizontal) = (false, "Add", SizeFlags.ShrinkBegin); // no text
@@ -83,7 +84,7 @@ public sealed partial class SetupScreen
             : door.Length > 1 ? T($"{door.Select(n => MatchChoice.NameOf(n)).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you")
             : !named && many ? MatchChoice.Line : "";
         if (says != "") Menu.Words(_players, says, 18, _note != "" || door.Length > 0 ? new Color("ff9a86") : Menu.Gold, Look.Strong, wrap: 300);
-        _players.AddChild(new Rivals([.. open.Select(s => (Nation.Find(s.Country), ShadeOf(Array.IndexOf(seats, s) + 1)))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _players.AddChild(new Rivals([.. open.Select(s => (Nation.Find(s.Country), ShadeOf(Array.IndexOf(seats, s) + 1)))], _short) { SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 
     private void AddComputer(VBoxContainer rows, int at, Seat seat, bool many)
@@ -137,7 +138,7 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>The commanders of all computers beside each other. Who is left to chance is a die.</summary>
-    private sealed partial class Rivals((Nation? Nation, Color Colour)[] all) : Control
+    private sealed partial class Rivals((Nation? Nation, Color Colour)[] all, bool named = false) : Control
     {
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // they breathe
@@ -165,6 +166,7 @@ public sealed partial class SetupScreen
                     var corner = new Vector2(box.End.X - 44, box.End.Y - 50);
                     DrawCircle(corner, 32, new Color(Menu.Dark, 0.9f), true, -1, true);
                     Look.Icon(this, "chance", corner, 42, Menu.Ink);
+                    if (named) Look.Text(this, new Vector2(box.Position.X + 16, box.End.Y - 22), T("Surprise"), 24, Menu.Ink, font: Look.Strong);
                 }
                 else
                 {
@@ -183,6 +185,9 @@ public sealed partial class SetupScreen
     /// <param name="called">What the map and the notes call it, where there are several.</param>
     internal sealed partial class CountryKey(Nation? nation, string? called) : Tile
     {
+        /// <summary>He has won the last evening with these friends.</summary>
+        public Func<bool>? Best { get; init; }
+
         protected override void Paint()
         {
             var frame = new Rect2(6, 5, (Size.Y - 10) * 1.6f, Size.Y - 10);
@@ -190,7 +195,9 @@ public sealed partial class SetupScreen
             else DrawFlag(this, nation.Flag, frame);
             // Where there is little room the arrow goes first, so that the name stays whole.
             bool narrow = Size.X < 200;
-            float room = Size.X - (narrow ? 6 : 30) - frame.End.X - 9;
+            bool best = Best?.Invoke() == true;
+            float room = Size.X - (narrow ? 6 : 30) - (best ? 28 : 0) - frame.End.X - 9;
+            if (best) Cups.Draw(this, new Vector2(Size.X - (narrow ? 18 : 42), Size.Y / 2), 24, Menu.Gold);
             string whole = Shown(called ?? nation?.Name ?? T("Surprise"));
             string[] lines = Look.Wide(whole, Look.Least, Look.Strong) > room ? InTwo(whole, room) : [whole];
             for (int n = 0; n < lines.Length && lines.Length > 1; n++) Look.Plain(this, new Vector2(frame.End.X + 10, Size.Y / 2 - 3 + n * 15), lines[n], Look.Least, Menu.Ink, font: Look.Strong);

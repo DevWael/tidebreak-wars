@@ -303,13 +303,13 @@ public class BoonTests
     }
 
     [Theory]
-    [InlineData(BotLevel.Easy)]
-    [InlineData(BotLevel.Medium)]
-    [InlineData(BotLevel.Hard)]
-    [InlineData(BotLevel.Admiral)]
-    public void Computers_choose_and_use_them_and_the_match_can_be_played_again_and_saved(BotLevel level)
+    [InlineData(BotLevel.Easy, 9)]
+    [InlineData(BotLevel.Medium, 9)]
+    [InlineData(BotLevel.Hard, 9)]
+    [InlineData(BotLevel.Admiral, 6)] // most matches of two Admirals are over soon after the first use: this one is not
+    public void Computers_choose_and_use_them_and_the_match_can_be_played_again_and_saved(BotLevel level, ulong seed)
     {
-        Match match = new(Today.Bases(9, level, level) with { Boons = true });
+        Match match = new(Today.Bases(seed, level, level) with { Boons = true });
         MatchState state = MatchState.Begin(match);
         int uses = 0;
         match.World.KeepEvents = true;

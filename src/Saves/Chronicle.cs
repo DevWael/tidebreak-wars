@@ -25,6 +25,9 @@ public sealed class Chronicle
     public List<ulong> Prints = [];
     private bool _fought;
 
+    /// <summary>What it knew at a tick, for a match that goes on from there in another way.</summary>
+    public Chronicle Until(int tick) => new() { Highlights = [.. Highlights.Where(h => h.Tick <= tick)], Prints = [.. Prints.Take(tick / Minute + 1)], _fought = Highlights.Exists(h => h.Kind == HighlightKind.FirstFight && h.Tick <= tick) };
+
     /// <summary>To be called at the start and after every tick, before anybody gives an order for the next one: some orders change the match at once.</summary>
     public void Print(Match match)
     {

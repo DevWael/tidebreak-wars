@@ -55,7 +55,7 @@ public sealed partial class Builder
     /// <summary>How many more transports it wants of a type now: a ship only when there is a shore for it, and one more when somebody waits to be fetched.</summary>
     private int TransportsWanted(UnitType unit)
     {
-        if (!Lands || _world.Tick < OnLandings.From - Minute || _many && Ruined || Strength(_mine) < OnLandings.Army) return 0;
+        if (!Lands || _world.Tick < OnLandings.From * _character.Landings / 100 - Minute || _many && Ruined || Strength(_mine) < OnLandings.Army) return 0;
         int have = _mine.Count(i => _world.TypeOf(i).Seats > 0) + Me.Queue.Count(j => _world.Types[j.Type].Seats > 0) + _world.Types.All.Sum(t => _grows && t.Seats > 0 ? _ordered[t.Index] : 0);
         if (have >= (_stage == Landing.Back && !_ferries.Any(f => _world.SlotOf(f) >= 0) ? 1 : OnLandings.Transports)) return 0;
         // One of each kind first. By sea there are more places inside, by air it is quicker.
@@ -88,7 +88,7 @@ public sealed partial class Builder
         foreach (int id in _ferries) if (_world.SlotOf(id) is >= 0 and var i) { _role[i] = Post.Army; GoHome(i); }
         _party.Clear();
         _ferries.Clear();
-        _nextLanding = _world.Tick + OnLandings.Rest;
+        _nextLanding = _world.Tick + OnLandings.Rest * _character.Landings / 100;
         Enter(Landing.None);
     }
 
@@ -193,7 +193,7 @@ public sealed partial class Builder
     {
         LandingHabits habits = OnLandings;
         int tick = _world.Tick;
-        if (tick < habits.From || tick < _nextLanding || tick < _looksAt || _many && (_rival < 0 || Ruined) || _match.LacksCommand(_player)) return;
+        if (tick < habits.From * _character.Landings / 100 || tick < _nextLanding || tick < _looksAt || _many && (_rival < 0 || Ruined) || _match.LacksCommand(_player)) return;
         // First the own base.
         int all = Strength(_mine);
         if (Enemies().Where(e => _world.TypeOf(e.Unit) is { IsBuilding: false, Damage: > 0 } && View.CanSee(e.Unit) && IsAtBuilding(e.Cell, mine: true)).Sum(e => _world.TypeOf(e.Unit).Cost) * 3 > all * OneStrong) return;

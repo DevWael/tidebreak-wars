@@ -81,7 +81,11 @@ public partial class Main
     }
 
     /// <summary>A turning point once more, from a little before it, as in a replay. Back from there is the table.</summary>
-    private async void WatchMoment(Turn turn, Action table)
+    private void WatchMoment(Turn turn, Action table) => WatchFrom(turn.Tick - 5 * Rules.Tide.TicksPerSecond, new Vector2(turn.X, turn.Y) / 1000, table);
+
+    /// <param name="place">Where the camera looks, in m, or outside of the map for the own base.</param>
+    /// <param name="back">What comes when one has seen enough.</param>
+    private async void WatchFrom(int tick, Vector2 place, Action back)
     {
         if (_loading || _filmWork is not { } work) return;
         _loading = true;
@@ -92,7 +96,7 @@ public partial class Main
         var show = new Showing(work.Show);
         try
         {
-            (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, turn.Tick - 5 * Rules.Tide.TicksPerSecond));
+            (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, tick));
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
             screen.Show(T("Loading"), 0.9f);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -105,17 +109,17 @@ public partial class Main
                 Enter();
             }
             finally { _jumping = false; }
-            show.Wanted += tick => JumpTo(show, tick);
+            show.Wanted += other => JumpTo(show, other);
             show.Closed += LeaveReplay;
-            _afterMoment = table;
+            _afterMoment = back;
             _battle!.FollowSettings();
-            _battle.LookAt(new Vector2(turn.X, turn.Y) / 1000);
+            if (place.X >= 0) _battle.LookAt(place);
             Close();
         }
         catch (Exception problem) when (problem is OperationCanceledException or BrokenSaveException)
         {
             GD.PushWarning($"A moment could not be shown: {problem.Message}");
-            table();
+            back();
         }
         finally { _loading = false; }
     }

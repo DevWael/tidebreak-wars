@@ -506,7 +506,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         else if (Battle.Pending == OrderKind.Patrol) (title, keys) = (T("Patrol"), [(click, T("a point")), (behind, T("more points")), (T("Click the start"), T("a circle")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.Escort) (title, keys) = (T("Escort"), [(click, T("a friendly unit")), (leave, cancel)]);
         else if (Battle.Pending == OrderKind.LayMines) (title, keys) = (T("Lay mines"), [(drag, T("a line")), .. Game.Pad.InUse ? (ReadOnlySpan<(string, string)>)[] : [(T("Ctrl + drag"), T("an area")), (T("Click"), T("a few"))], (esc, cancel)]);
-        else if (!Settings.Has(Habit.Hints) || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
+        else if (!Settings.Has(Habit.Hints) || Battle.LooksOn || Battle.Selected.Count > 0 || now.Tick > HelpTicks || Battle.OrdersGiven > 8) return;
         else keys = [(drag, T("select")), (Keys.Short(Act.Army), T("whole army")), (esc, T("move, attack")), (Keys.Short(Act.AttackMove), T("attack-move")), (Keys.Short(Act.Retreat), T("retreat")), (Game.Pad.Or(PadKey.Menu, T("Esc")), T("menu"))];
 
         // Whoever has switched off the hints knows the mouse. What a strike would do, and sea legs, he sees all the same.

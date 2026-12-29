@@ -49,6 +49,10 @@ public sealed class Timeline : IDisposable
     private static bool _stops;
     /// <summary>How many second matches are being played now, all replays together.</summary>
     public static int Busy => Volatile.Read(ref _under);
+    /// <summary>For the other work of this kind: see <see cref="Comeback"/>.</summary>
+    internal static void Enter() => Interlocked.Increment(ref _under);
+    internal static void Leave() => Interlocked.Decrement(ref _under);
+    internal static bool Stopping => Volatile.Read(ref _stops);
     /// <summary>The program is about to end: every second match stops after its tick.</summary>
     public static void StopAll() => Volatile.Write(ref _stops, true);
 

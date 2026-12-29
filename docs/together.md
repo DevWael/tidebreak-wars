@@ -71,13 +71,15 @@ None of this has been tried on real computers yet: the words of the Mac are from
 | His program answers, but his match stands still for 20 s, less than a tick in a second | As if he were away: a computer plays until he has caught up |
 | The host leaves | The person with the lowest number goes on as the host. All know who that is, and where he is. An order that was on its way is said again, once. This also works while the others still build the world |
 | The host is silent | The same after 13 s. Longer than he waits for others: else a short break would make two matches out of one |
+| The host leaves the table between two matches | The person with the next chair is the host at once, and the table stands as it was. Before the first match the table closes |
+| Somebody comes while the match runs | He watches, through the eyes of one side, and can ask for the army of a computer: [evening.md](evening.md). The match never waits for him |
 | Nobody else can be found | He plays on alone, with computers in place of the others |
 | Two persons have the same name | The second becomes "Player 2". A key, not the name, says who somebody is |
 | Two computers do not agree | Both keep their state of the same tick. The one of the host counts. The other loads it, everybody waits for him, and `together-report.txt` in the user data folder says in which field they differed |
 
 While others still load, the short way in over the coast is flown, and it is cut when all are there. After the last tick everybody sees the end of the match, then his result: docs/first-last.md.
 
-After the match "Again" brings all who are still there back to the table. The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
+After the match "To the table" brings all who are still there back, and they are ready for the next one: [evening.md](evening.md). The match counts in no record and wins no medal. Only the most waves survived together are kept, in a file of their own. Everybody has the replay, the film and his own saves. A save is played on alone: computers lead the armies of the others.
 
 ## Safe
 
@@ -95,7 +97,7 @@ After the match "Again" brings all who are still there back to the table. The ma
 - **The computer that stands in plays Hard**, but its army keeps the values of a person.
 - **Survival** is one of the usual matches above the list. The waves have no chair: their level and country are in `Table.Waves`. With one person and computers it is the mode for one person, and with two and more it is `MatchSetup.Shared`.
 - **Missions** for two are the fourth kind of match at the table. The mission travels as its name, with its level and who is whom (`Table.Story`); both have the file. Nobody chooses a country, a colour or a place there: they belong to the story.
-- **Without bases** (a race for vents) is not played together in the first version. The war for the coast is: [war-together.md](war-together.md).
+- **King of the harbour, races for vents and tournaments** are played together too, and the war for the coast: [evening.md](evening.md), [war-together.md](war-together.md).
 - **No chat**, only the marks for allies.
 
 ## To try it

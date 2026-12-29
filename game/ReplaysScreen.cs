@@ -9,7 +9,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
 {
     public event Action? Closed;
     /// <summary>The name of a file.</summary>
-    public event Action<string>? Watch, Film;
+    public event Action<string>? Watch, Film, Story;
 
     private static readonly Color Soft = new("d3e2ea"), Bad = new("ffb3a3");
     private ReplayEntry[] _all = [];
@@ -163,6 +163,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             : new TextureRect { CustomMinimumSize = room, MouseFilter = MouseFilterEnum.Ignore, Name = "Shot" }; // no text
         into.AddChild(picture);
         string wrong = WrongWith(one);
+        if (wrong == "" && one.Head != null) picture.AddChild(new StoryDoor(() => { if (_question == null && Chosen is { } two && WrongWith(two) == "") Story?.Invoke(two.File); }));
         if (one.Head is { } head)
         {
             SaveHead facts = Facts(head);
@@ -254,5 +255,28 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
             default: return;
         }
         GetViewport()?.SetInputAsHandled();
+    }
+}
+
+/// <summary>Lies over the picture of a map: a press shows the story of the match on it.</summary>
+public sealed partial class StoryDoor(Action open) : Button
+{
+    public override void _Ready()
+    {
+        (Name, FocusMode, MouseDefaultCursorShape) = ("Story", FocusModeEnum.None, CursorShape.PointingHand); // no text
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
+        Pressed += Main.Click;
+        Pressed += open;
+        MouseEntered += QueueRedraw;
+        MouseExited += QueueRedraw;
+    }
+
+    public override void _Draw()
+    {
+        bool hot = IsHovered();
+        if (hot) DrawRect(new Rect2(Vector2.Zero, Size), Menu.Gold, false, 3);
+        Look.Disc(this, Size / 2, 32, new Color(0, 0, 0, 0.6f));
+        Look.Icon(this, "play", Size / 2 + new Vector2(2, 0), 36, hot ? Menu.Gold : Menu.Ink);
     }
 }

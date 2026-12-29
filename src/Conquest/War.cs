@@ -78,6 +78,8 @@ public sealed partial class War
     public List<Change> Story { get; set; } = [];
     /// <summary>What the player has not seen on the map yet.</summary>
     public List<Move> News { get; set; } = [];
+    /// <summary>So many changes of <see cref="Story"/> are older than the news. Their round does not tell it: what the others take belongs to the next one already.</summary>
+    public int Told => Math.Max(0, Story.Count - News.Count(m => m.Kind is MoveKind.Took or MoveKind.Follows));
 
     public const int Player = 0;
     private static Region[] Regions => Coast.Regions;

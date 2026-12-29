@@ -157,7 +157,7 @@ public sealed partial class CoastScreen
 
         // What is won.
         int[] along = _war.FallAlong(region);
-        Menu.Tag(body, T("If you win"), Menu.Gold, 20);
+        Menu.Tag(body, _friends != null ? T("If we win") : T("If you win"), Menu.Gold, 20);
         List<Aid> have = [.. Coast.Regions.Where(r => _war.Posts[r.Number].Owner == War.Player).Select(r => r.Aid)];
         if (_friends != null) Prizes(body, fight.Attack ? [region, .. along] : along);
         else foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);

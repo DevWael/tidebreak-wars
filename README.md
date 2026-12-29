@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.19. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
+**Status:** version 0.20. Matches of up to eight sides against the computer or together with friends, three campaigns, the war for the coast, survival and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -175,7 +175,7 @@ The first match with a base shows hints from the first power plant to the first 
 | `src/Rules` | All game rules. Whole numbers only, no Godot. `World` holds the units and buildings, `Match` the vents, points and what players own. `World.Mind.cs` is how a unit thinks for itself, `Bot` is the computer player and `Forecast` the future it imagines. `Vision` and `TeamView` say what one side sees and remembers |
 | `src/Saves` | Saves a match with everything in it, and the files and the folder of the saves. No Godot |
 | `src/Record` | What is saved about finished matches, and the totals counted from it. No Godot |
-| `src/Commanders` | What the commanders of the enemy say and when: see [docs/commanders.md](docs/commanders.md). No Godot |
+| `src/Commanders` | What the commanders of the enemy say and when: see [docs/commanders.md](docs/commanders.md). No Godot. How each of them fights: [docs/characters.md](docs/characters.md) |
 | `data/game` | One row for each type of unit (`units.csv`), and what each kind of damage does to each kind of armour. They are built into the rules, so change a number and build again |
 | `src/SpeedTest` | Runs matches without graphics: crowds for speed, bots for balance |
 | `game` | The Godot project: drawing, sound, mouse and keys, menus |
@@ -237,7 +237,7 @@ The 3D picture has a fixed number of points, whatever the screen has, and is enl
 
 Each part can also be set on its own in Settings. `game/Video.cs` lists all settings, their texts and presets.
 
-The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. When the graphics card or the processor is nearly too slow, the game takes away a little of what nobody misses, and only what helps the slow one. If the frame rate still stays under 58 (or under 87% of a slower screen), more goes, and the game says so when one can see it: [the order](docs/speed.md#what-a-slow-computer-loses). When a match is far too slow this happens after five seconds. It never goes up by itself, starts there the next time, and keeps the choice of the player apart. "Keep the game smooth" switches this off. If the player sets it back up, the game leaves it alone until the next start.
+The panels and texts are always drawn at full sharpness. The choice is kept in `graphics.cfg` in the user data folder. What a player chose stays: a battle under 40 pictures a second may take a little smoke and some plants for a moment, and gives them back. Where nobody ever chose anything, the game looks for the right level by itself, not while a battle goes on, and says so when one can see it: [the order](docs/speed.md#what-a-slow-computer-loses). "Keep the game smooth" switches both off.
 
 "Find the best for me" tries a battle with 300 units from High downwards, with fewer and fewer points, and keeps the first picture that is fast enough. The **speed test** beside it does the same without keeping it, looks at every picture of a battle, and measures what each part of the picture costs. It takes one minute, copies its report and saves it as `speed-test.txt`. It also proves that this computer plays exactly the same match as every other one. [How to read the report](docs/speed.md), and what a new shader or map may ask of the graphics card.
 
@@ -295,7 +295,7 @@ A player's order always wins. Ctrl + F lets selected tanks use Lock Down by them
 
 **Day and night:** "Time of day" in the match set-up: day, dusk, night, or day and night in turn. In the dark units see less far, submarines and spies are found later, and aircraft need light on their target. A base with power lights itself. The mouse on the sign beside the tide clock shows the numbers. For the rules in code see [docs/rules.md](docs/rules.md#day-and-night).
 
-**Known limits:** infantry and aircraft come later, so their pages of the build menu are empty. In a packed crowd of 300 units about 5% of unit time is spent stuck in traffic; in a normal match with bases it is below 1%.
+**Known limits:** in a packed crowd of 300 units about 5% of unit time is spent stuck in traffic; in a normal match with bases it is below 1%.
 
 ## Document tools
 
@@ -310,4 +310,4 @@ python3 tools/pacing.py         # estimate when each faction reaches each tier
 ## Known gaps
 
 - **Name:** another game called TIDEBREAK is already on Steam. Get a trademark check for Tidebreak Wars before anything goes public.
-- **Balance:** all numbers come from calculation. Nothing has been playtested by people.
+- **Balance:** the numbers come from thousands of matches of computers. Few people have played it so far.

@@ -25,6 +25,8 @@ public partial class SelfTest
 
         main.ShowHome();
         await Frames(4);
+        Newcomer.Forget();
+        Check("and the whole page of the set-up", !Newcomer.HasShortSetup);
         Check("who has played before has the first screen that he knows", !Newcomer.IsNew && FindButton(main, "PLAY") != null && Find<DayCard>(main).Any());
         MatchChoice.SetLevel(BotLevel.Easy);
         MatchChoice.UseMap(MatchChoice.FirstMap);
@@ -51,6 +53,41 @@ public partial class SelfTest
         await Press("PLAY");
         Battle mount = await Begun();
         Check("one click, and the first mission runs on Easy", mount.Match.Setup.Mission == Newcomer.First && mount.Match.Setup.Players[1].Computer == BotLevel.Easy, $"{mount.Match.Setup.Mission}");
+
+        // ---- The page of the set-up ----
+
+        SetupScreen Page() => Find<SetupScreen>(main).Single();
+        int Keys() => Find<Button>(main).Count(b => b.IsVisibleInTree());
+        bool Has(string name) => Find<Button>(main).Any(b => b.Name == name && b.IsVisibleInTree());
+        Newcomer.Forget();
+        Newcomer.Meet();
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size);
+            main.ShowStart();
+            await Frames(6);
+            Check($"the short page fits, size {size}", Fits() && Inside() && Page().MapNamesFit);
+            Shoot($"first-hour-setup-{size}");
+        }
+        int few = Keys();
+        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("NewCoast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("KindBases") && !Has("Own0") && !Has("Country1"), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
+        await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(4);
+        await Click(Page().KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("one key opens the countries", MatchChoice.Country == "germany" && Has("OwnCountry"));
+        MatchChoice.SetCountry(usual.Players[0].Country!);
+        await Click(Find<Button>(main).Single(b => b.Name == "AllHard").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(6);
+        await Press("More");
+        await Frames(6);
+        Check("MORE opens the whole page and keeps what was chosen", Keys() > 50 && Has("Rules") && Has("KindBases") && Has("Own0") && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{Keys()}");
+        main.ShowHome();
+        await Frames(4);
+        main.ShowStart();
+        await Frames(6);
+        Check("and it stays open", Has("Rules"));
+        MatchChoice.SetLevel(BotLevel.Easy);
 
         // ---- The first match with a base ----
 
@@ -88,6 +125,7 @@ public partial class SelfTest
         Check("the enemy base is no secret of the map", battle.Match.Setup.MapKnown && enemy.IsFinite() && world.Count > 0);
         Check("the sea leaves as it begins", battle.Match.Setup.SeaFrom > 0 && new Match(eased).World.Map.Clock.From > 0);
         Newcomer.Pretends = null;
+        Newcomer.Forget();
         main.ShowHome();
         await Frames(4);
         Check("afterwards the first screen is the usual one", Find<DayCard>(main).Any());

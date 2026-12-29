@@ -49,7 +49,9 @@ internal static class Allies
         var lines = new List<(bool Attack, bool Came, int After, int Way, string End, int Strong)>();
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(args.FirstOrDefault(a => a.StartsWith("threads="))?[8..] ?? "1") }, n =>
         {
-            var match = new Match(MatchSetup.Teams((ulong)n + 1, map, teams, level, person: true));
+            MatchSetup setup = MatchSetup.Teams((ulong)n + 1, map, teams, level, person: true);
+            if (args.FirstOrDefault(a => a.StartsWith("countries="))?[10..].Split(',') is { } countries) setup = setup.With([.. setup.Players.Select((_, i) => countries[i % countries.Length])]);
+            var match = new Match(setup);
             World world = match.World;
             int turn = 0;
             while (match.Winner < 0 && !match.Players[0].Out && world.Tick < 30 * 1200)

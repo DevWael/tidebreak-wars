@@ -172,6 +172,19 @@ public sealed partial class Alliance
         return (rounds, won, beaten, lost);
     }
 
+    /// <summary>
+    /// Two copies of one war have gone apart: some played on without the others. The one in which more was fought counts, a round
+    /// of three friends like three rounds of one: so nobody who goes on alone takes an evening away from the others.
+    /// </summary>
+    public bool IsFurther(Alliance than)
+    {
+        int here = Rounds.Sum(r => r.Deeds.Length), there = than.Rounds.Sum(r => r.Deeds.Length);
+        return here != there ? here > there : War.Round > than.War.Round;
+    }
+
+    /// <summary>So many changes of the map are the same in both copies, from the first one on.</summary>
+    public int Shared(Alliance other) => War.Story.Zip(other.War.Story).TakeWhile(both => both.First == both.Second).Count();
+
     /// <summary>The round in which a region was fought for last, or null.</summary>
     public PlayedRound? LastAt(int region) => Rounds.FindLast(r => r.Region == region);
 

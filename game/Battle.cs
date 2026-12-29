@@ -37,7 +37,7 @@ public partial class Battle : Node3D
     public event Action? Finished;
     public event Action<string, Color>? Announced;
 
-    private readonly bool _demo;
+    private bool _demo;
     private bool _started, _done, _follows, _greeted;
     private int _atOnce = 1; // what the rules know of Settings.AtOnce
     private Snapshot _before, _spare;
@@ -367,7 +367,7 @@ public partial class Battle : Node3D
         bool special = Nation?.Id is { } country && arrived.Any(t => !t.IsBuilding && t.Army == country) && _sounds.Voices.Announce("special_ready");
         if (arrived.Length > 0 && !special) _sounds.Play("arrive", rest: 5);
         if (Replay == null) HearCommanders();
-        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
+        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Won ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
         NoteTheGoal();
         if (Watching) _orders.Clear();
@@ -425,11 +425,14 @@ public partial class Battle : Node3D
     private bool _waits;
     /// <summary>So many ticks go by first: then the goal and the stars are on the screen.</summary>
     private const int ToldBy = 2;
-    /// <summary>A sharp battle stands still until the first order: there is time to look, and none is lost.</summary>
+    /// <summary>It was played on from a moment of a match that is over: see Main.Story.cs. It counts nowhere and cannot be saved.</summary>
+    public bool WhatIf { get; init; }
+
+    /// <summary>A sharp battle, and a match that is played on from a moment, stands still until the first order: there is time to look, and none is lost.</summary>
     /// <param name="again">It was begun anew, so nobody has to be welcomed.</param>
     public void AwaitFirstOrder(bool again)
     {
-        if (Mission?.IsSharp != true || Replay != null) return;
+        if (Mission?.IsSharp != true && !WhatIf || Replay != null) return;
         (_waits, _started) = (true, _started || again);
     }
 

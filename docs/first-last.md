@@ -39,8 +39,8 @@ When one of several teams is out, its last building falls in its own way and its
 ## The table
 
 - **One line** over the whole match: how much of all strength was whose. Own colour below, enemy above. With many teams they stand on each other.
-- **Up to five signs** where it turned, and the end. A click shows that moment again, five seconds before it, as a replay. Back from there is the table.
-- **The unit of the match:** picture, name, stars and how many it destroyed. Of the own side when there is one.
+- **At most four signs**: where it turned (golden), up to two that decided much, and the end. A click shows that moment again, five seconds before it, as a replay. Back from there is the table.
+- **The living map:** the whole match runs by once on its coast. A press opens its page, with the unit of the match and the film: [story.md](story.md).
 - **One number for each side:** what it lost, its points, its time in the harbour or its waves. More than two teams have their list.
 
 What turned a match (`src/Film/Story.cs`): the first shots, the largest battles, a big weapon, a giant that falls, a command post that is lost, a team that is out. A battle counts by what one side lost more than the other. Whole numbers and no chance: the same match always has the same story.

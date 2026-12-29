@@ -200,6 +200,7 @@ public partial class Battle
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
             case Act.AskAllies: AskAlly(Everybody); break;
+            case Act.Signs: WantSigns(); break;
             case Act.Wall: TakeTool(Tool.Wall); break;
         }
     }

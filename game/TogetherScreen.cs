@@ -59,6 +59,8 @@ internal static class Identity
 public sealed partial class TogetherScreen : ChoiceScreen
 {
     public event Action? Back;
+    /// <summary>Somebody goes home after an evening. The others play on.</summary>
+    public event Action<Evening>? Parts;
     /// <summary>The match begins: the session goes on with whoever builds its world.</summary>
     public event Action<Session>? Begins;
 
@@ -85,6 +87,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         MatchChoice.Load();
         TakeKind();
+        TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Build();
         Resized += () => { if (_tight != Menu.Tight) Callable.From(Build).CallDeferred(); };
@@ -191,7 +194,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 8);
         foreach (Invitation one in all)
         {
-            var key = new HouseKey(one) { Name = $"House{one.Id}", CustomMinimumSize = new Vector2(0, _tight ? 118 : 132), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine || !one.Runs && one.People >= one.Places || _session != null }; // no text
+            var key = new HouseKey(one) { Name = $"House{one.Id}", CustomMinimumSize = new Vector2(0, _tight ? 118 : 132), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
             list.AddChild(key);
         }
@@ -215,7 +218,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
                 Look.Unmirrored(this, _picture, photo, new Color(1, 1, 1, dim), new Rect2((size - part) / 2, part));
             }
             else CoastSign.Chart(this, photo, null); // nobody draws a coast only for this list
-            string state = match.Mine ? T("COME BACK") : match.Runs ? T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
+            string state = match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
             const float side = 210;
             float x = photo.End.X + 22, room = Size.X - x - side - 20;
             Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, 32, room, Look.Title), new Color(Menu.Ink, dim), font: Look.Title);
@@ -295,7 +298,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); }
+        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Build).CallDeferred();
     }
@@ -305,6 +308,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         _finds = false;
         if (_session == null) { Back?.Invoke(); return; }
+        if (_session.Evening is { IsEmpty: false } evening) { _session.Dispose(); Parts?.Invoke(evening); return; }
         LeaveTable("");
     }
 
@@ -343,6 +347,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
                     Begins?.Invoke(session);
                     return;
                 case Phase.Table:
+                    if (FollowRace(session)) return;
                     if (session.IsHost) (_door ??= new HouseDoor(session)).Look();
                     if (!ReferenceEquals(session.Table, _shown)) TableChanged();
                     _sat = true;
@@ -356,6 +361,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             if (_changed && !Input.IsMouseButtonPressed(MouseButton.Left)) { _changed = false; ShowHouses(_search.Found); }
         }
         _warMap?.FollowFriends(delta);
+        FollowEvening();
         MoveSea(delta);
     }
 }

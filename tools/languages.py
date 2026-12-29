@@ -162,6 +162,8 @@ def data_texts():
     for row in table("commanders/lines"):  # the lines with a voice stand in languages/voices
         if f"e_{row['country']}_{row['event']}{row['number']}" not in spoken:
             yield "data/commanders/lines.csv", row["line"]
+    for row in table("commanders/remarks"):  # never spoken
+        yield "data/commanders/remarks.csv", row["text"]
     for row in table("conquest/lines"):
         yield "data/conquest/lines.csv", row["line"]
     for region in json.loads((ROOT / "data/conquest/coast.json").read_text(encoding="utf8"))["regions"]:

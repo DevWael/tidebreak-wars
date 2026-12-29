@@ -25,6 +25,7 @@ public static partial class Records
     /// <summary>Saves a match that is over, or that the player's team has lost while others play on, unless the player has switched that off. It gives back what the result has to say: what is a new best, and which medals this match has brought. A match that the computer played for both sides does not count.</summary>
     public static (Best[] News, Medal[] Medals) Save(Battle battle)
     {
+        if (battle.WhatIf) return ([], []); // the match has counted already
         if (battle.Mission != null) return ([], []); // the page of the missions has its own
         if (battle.Replay != null || Settings.Recording == Recording.Off || battle.Match.Winner < 0 && !battle.Match.IsOut(battle.Side) && battle.Match.Survival is not { Won: true } || battle.Match.Setup.Players[Battle.Player].Computer != null) return ([], []);
         PlayedMatch match = PlayedMatch.Of(battle.Match, Battle.Player, [.. Enumerable.Range(0, battle.Match.World.Sides).Select(battle.Course.MostVents)], DateTime.UtcNow, Main.Version, battle.OrdersGiven, battle.Witness.Deeds, battle.Id, battle.WentBack);

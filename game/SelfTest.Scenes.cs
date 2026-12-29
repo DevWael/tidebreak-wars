@@ -101,7 +101,37 @@ public partial class SelfTest
             await Frames(6);
             await Tap(Key.Escape);
             await Until(() => Find<ResultScreen>(main).Any(), 120);
-            Check("and back there is the table", Find<ResultScreen>(main).Any() && FindButton(main, "Play again") != null && FindButton(main, "Film") != null && Fits());
+            Check("and back there is the table", Find<ResultScreen>(main).Any() && FindButton(main, "Play again") != null && Fits());
+
+            // ---- The living map, its page, and a moment out of it ----
+
+            await Until(() => Find<Button>(main).Any(b => b.Name == "Story" && b.IsVisibleInTree()), 200);
+            await Click(Find<Button>(main).Single(b => b.Name == "Story" && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
+            StoryPage page = Find<StoryPage>(main).Single();
+            Check("a press on the small map opens the story, and it runs", page.Runs && Fits() && Inside() && FindButton(main, "Film") != null);
+            await Frames(20);
+            double ran = page.Seconds;
+            Check("the match runs by", ran > 0.5);
+            Rect2 strip = page.Strip.GetGlobalRect();
+            await Click(new Vector2(Mathf.Lerp(strip.Position.X, strip.End.X, 0.6f), strip.GetCenter().Y + 20), MouseButton.Left);
+            await Frames(3);
+            Check("a click on the line holds the moment", !page.Runs && Math.Abs(page.Map.Tick / main.SagaNow()!.Ticks - 0.6) < 0.02, $"{page.Map.Tick:F0} of {main.SagaNow()!.Ticks}");
+            await Tap(Key.Right);
+            await Frames(2);
+            Shoot("story-page");
+            double held = page.Map.Tick;
+            await Tap(Key.W);
+            await Done(() => !main.HasScreen && Running() is { Replay: not null });
+            Check("one press is that moment as a replay", Math.Abs(Running()!.Now.Tick - held) <= 2 * Tide.TicksPerSecond, $"tick {Running()!.Now.Tick} for {held:F0}");
+            await Frames(6);
+            await Tap(Key.Escape);
+            await Until(() => Find<StoryPage>(main).Any(), 120);
+            page = Find<StoryPage>(main).Single();
+            Check("back there is the same moment of the story", !page.Runs && Math.Abs(page.Map.Tick - held) < Tide.TicksPerSecond, $"{page.Map.Tick:F0} for {held:F0}");
+            await Tap(Key.Escape);
+            await Frames(3);
+            Check("and then the table", Find<ResultScreen>(main).Any());
 
             // ---- Ends of their own ----
 

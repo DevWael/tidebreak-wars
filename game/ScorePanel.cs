@@ -27,16 +27,19 @@ public sealed partial class ScorePanel(Hud hud) : HudPart(hud)
         Box(this, box);
         Turn(this, box);
         Area(box);
-        string[] name = [T("YOU"), T("ENEMY")];
-        float x = box.Position.X + 20, right = box.End.X - 20, vents = x + Math.Max(74, name.Max(n => Wide(n, 23, Title)) + 14), army = vents + Math.Max(Dots(now) ? Math.Max(64, now.Owner.Length * 20) : 84, Wide(T("VENTS"), 17, Title)) + 12;
+        // Whoever watches a match of friends reads their names.
+        string[] name = Battle.LooksOn ? [Sides.FullName(0), Sides.FullName(1)] : [T("YOU"), T("ENEMY")];
+        int[] size = [.. name.Select(n => Menu.Letters(n, 23, 130, Title))];
+        float x = box.Position.X + 20, right = box.End.X - 20, vents = x + Math.Max(74, Enumerable.Range(0, 2).Max(n => Wide(name[n], size[n], Title)) + 14), army = vents + Math.Max(Dots(now) ? Math.Max(64, now.Owner.Length * 20) : 84, Wide(T("VENTS"), 17, Title)) + 12;
         Plain(this, new Vector2(vents, box.Position.Y + 26), T("VENTS"), 17, Quiet, font: Title);
         Plain(this, new Vector2(army, box.Position.Y + 26), T("ARMY"), 17, Quiet, font: Title);
         string points = T($"POINTS, {Battle.Match.PointsToWin:N0} WIN");
+        if (Wide(points, 17, Title) > right - army - Wide(T("ARMY"), 17, Title) - 12) points = T($"{Battle.Match.PointsToWin:N0} WIN");
         Plain(this, new Vector2(right, box.Position.Y + 26), points, Shrunk(points, 17, right - army - Wide(T("ARMY"), 17, Title) - 12, Title), Quiet, HorizontalAlignment.Right, Title);
         for (int team = 0; team < 2; team++)
         {
             float y = box.Position.Y + 54 + team * 42;
-            Plain(this, new Vector2(x, y), name[team], 23, Sides.Ink(Sides.Colour(team)), font: Title);
+            Plain(this, new Vector2(x, y), name[team], size[team], Sides.Ink(Sides.Colour(team)), font: Title);
             // A flame for each vent on the map, lit for those that this side holds.
             int held = now.Owner.Count(o => o == team);
             if (!Dots(now)) { Icon(this, "vent", new Vector2(vents + 8, y - 8), 20, Sides.Colour(team)); Plain(this, new Vector2(vents + 22, y), T($"{held} of {now.Owner.Length}"), 19, new Color("c9dae2"), font: Strong); }

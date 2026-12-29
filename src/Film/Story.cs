@@ -3,7 +3,7 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Film;
 
 /// <summary>What turned a match, in the order of how much it matters when two are at the same moment.</summary>
-public enum TurnKind : byte { FirstFight, Battle, Strike, GiantFalls, MainLost, Out, End }
+public enum TurnKind : byte { FirstFight, Battle, Strike, GiantFalls, MainLost, Out, End, Vent }
 
 /// <summary>A turning point.</summary>
 /// <param name="Side">Who gained by it, or -1.</param>
@@ -13,8 +13,9 @@ public readonly record struct Turn(int Tick, TurnKind Kind, int Side, int X, int
 /// <summary>What one unit did.</summary>
 /// <param name="Type">Its number in the catalogue.</param>
 /// <param name="Beaten">How many it destroyed, and what they were worth together.</param>
+/// <param name="Began">When it destroyed something for the first time.</param>
 /// <param name="FellAt">The tick in which it was lost, or -1.</param>
-public readonly record struct Hero(int Id, int Type, int Player, int Side, int Beaten, long Worth, int FellAt, int Rank);
+public readonly record struct Hero(int Id, int Type, int Player, int Side, int Beaten, long Worth, int FellAt, int Rank, int Began);
 
 /// <summary>
 /// The story of a match for the table at its end: how strong each side was from second to second, the few moments that turned it, and the
@@ -60,10 +61,18 @@ public sealed class Story
         lock (_lock) _strength.Add(all);
     }
 
+    /// <summary>The side that is out in this tick while others go on, or -1. What it still had vanishes with it.</summary>
+    internal static int SideThatLeaves(Match match)
+    {
+        foreach (Event happened in match.World.Events) if (happened.Kind == EventKind.SideOut) return happened.Unit;
+        return -1;
+    }
+
     private void Note(Match match, in Event happened)
     {
         World world = match.World;
         int unit = happened.Unit;
+        if (happened.Kind == EventKind.Destroyed && happened.Other < 0 && SideThatLeaves(match) is >= 0 and var leaves && world.Team[unit] == leaves) return; // it did not fall in battle
         switch (happened.Kind)
         {
             case EventKind.Shot or EventKind.Miss when happened.Other >= 0 && world.Team[unit] != world.Team[happened.Other]:
@@ -81,7 +90,7 @@ public sealed class Story
                 if (type.Role == Role.Command) _mains[world.Player[unit]] = lost;
                 if (_heroes.TryGetValue(world.IdOf(unit), out Hero gone)) _heroes[gone.Id] = gone with { FellAt = world.Tick };
                 if (!_hit.Remove(unit, out var hit) || world.Tick - hit.Tick > 6 * Second || happened.Kind == EventKind.Drowned || world.SlotOf(hit.Killer) is not (>= 0 and var by) || world.TypeOf(by).IsBuilding || world.Team[by] == world.Team[unit]) break;
-                Hero so = _heroes.GetValueOrDefault(hit.Killer, new Hero(hit.Killer, world.Type[by], world.Player[by], world.Team[by], 0, 0, -1, 0));
+                Hero so = _heroes.GetValueOrDefault(hit.Killer, new Hero(hit.Killer, world.Type[by], world.Player[by], world.Team[by], 0, 0, -1, 0, world.Tick));
                 _heroes[hit.Killer] = so with { Beaten = so.Beaten + 1, Worth = so.Worth + value, Rank = world.Rank[by] };
                 break;
             case EventKind.CommandLost:
@@ -100,7 +109,9 @@ public sealed class Story
             case EventKind.GiantDown: Find(new Turn(world.Tick, TurnKind.GiantFalls, Other(match, world.Team[unit]), happened.X, happened.Y, 12_000)); break;
             case EventKind.SideOut when match.Winner < 0:
                 int home = world.Map.Home(world.StartOf(Array.FindIndex(match.Setup.Players, p => p.Side == unit)), Mover.Land);
-                Find(new Turn(world.Tick, TurnKind.Out, -1, world.Map.CentreX(home), world.Map.CentreY(home), 10_000));
+                var over = new Turn(world.Tick, TurnKind.Out, -1, world.Map.CentreX(home), world.Map.CentreY(home), 10_000);
+                Find(over);
+                lock (_lock) _outs.Add(over with { Side = unit });
                 break;
         }
     }
@@ -119,6 +130,13 @@ public sealed class Story
     /// <summary>The unit of the match: the one of a side that destroyed the most by its worth.</summary>
     /// <param name="side">Whose, or -1 for anybody's.</param>
     public Hero? Best(int side) => _heroes.Values.Where(h => side < 0 || h.Side == side).OrderByDescending(h => h.Worth).ThenByDescending(h => h.Beaten).ThenBy(h => h.Id).Select(h => (Hero?)h).FirstOrDefault();
+
+    /// <summary>Where and when a side was out while others went on. Here <see cref="Turn.Side"/> is that side.</summary>
+    public Turn[] Outs { get { lock (_lock) return [.. _outs]; } }
+    private readonly List<Turn> _outs = [];
+
+    /// <summary>Everybody who destroyed something.</summary>
+    public Hero[] Heroes => [.. _heroes.Values];
 
     /// <summary>The moments that turned the match, in their order. Two are never nearer to each other than a twelfth of the match.</summary>
     public Turn[] Turns()

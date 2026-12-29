@@ -47,6 +47,21 @@ public partial class SelfTest
         await Replays.Written;
         Check("leaving the result does not keep it a second time", Replays.Shelf.List().Length == 1);
 
+        // --more=100: only in and out again, so many times. Together with --sweep.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--more=")) is { } often)
+        {
+            await Press("REPLAYS");
+            for (int n = 1; n <= int.Parse(often[7..]); n++)
+            {
+                await Press("Watch");
+                await Begun();
+                await Tap(Key.Escape);
+                await Until(() => Running() == null, 300);
+                if (n % 10 == 0) GD.Print($"     {n} times in and out");
+            }
+            return;
+        }
+
         // ---- Watching it to the end at 16x ----
 
         await Press("REPLAYS");
@@ -245,7 +260,6 @@ public partial class SelfTest
         Check("while it can still be played on, only the own team can be looked through", show.OnlyOwn && !battle.Now.Open && main.Hud!.Part<ReplayBar>().EyeBoxes.Keys.SequenceEqual([0]));
         await Tap(Key.Escape);
         await Until(() => Running() == null, 300);
-
         // ---- The page ----
 
         await Press("Lock");

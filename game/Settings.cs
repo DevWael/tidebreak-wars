@@ -66,6 +66,10 @@ public static class Settings
     public static CommanderTalk CommanderTalk { get; private set; }
     public static void SetCommanderTalk(CommanderTalk talk) { CommanderTalk = talk; Save(); }
 
+    /// <summary>Whether the enemy commanders bring to a match what they know of the player: see RivalsScreen.</summary>
+    public static bool RivalsRemember { get; private set; } = true;
+    public static void SetRivalsRemember(bool remember) { RivalsRemember = remember; Save(); }
+
     /// <summary>How much the announcer says: everything that is worth a word, or only what is grave.</summary>
     public static readonly string[] AnnouncerWords = [N("All"), N("Few")];
     public static bool AnnouncerSaysAll { get; private set; } = true;
@@ -93,6 +97,7 @@ public static class Settings
         for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
         MatchChoice.SetSea(MatchChoice.UsualSea);
         (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn, Recording, CommanderTalk) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0, Recording.On, CommanderTalk.Voice);
+        RivalsRemember = true;
         Save();
     }
 
@@ -146,6 +151,7 @@ public static class Settings
             if (file.GetValue("gameplay", "at_once", 1).AsInt32() is var count && Makes.Any(m => m.Count == count)) AtOnce = count;
             if (Enum.TryParse(file.GetValue("gameplay", "record", "").AsString(), out Recording recording) && Enum.IsDefined(recording)) Recording = recording;
             if (Enum.TryParse(file.GetValue("gameplay", "commanders", "").AsString(), out CommanderTalk talk) && Enum.IsDefined(talk)) CommanderTalk = talk;
+            RivalsRemember = file.GetValue("gameplay", "rivals_remember", true).AsBool();
             // Saved by name, so that a later version can still move them a little.
             (Zoom, Tilt, Turn) = (Named("zoom", Zooms, Zoom), Named("tilt", Tilts, Tilt), Named("turn", Turns, Turn));
             float Named(string key, (string Name, float Value)[] choices, float first) => Array.FindIndex(choices, c => c.Name == file.GetValue("gameplay", key, "").AsString()) is >= 0 and var n ? choices[n].Value : first;
@@ -201,6 +207,7 @@ public static class Settings
         file.SetValue("gameplay", "at_once", AtOnce);
         file.SetValue("gameplay", "record", Recording.ToString());
         file.SetValue("gameplay", "commanders", CommanderTalk.ToString());
+        file.SetValue("gameplay", "rivals_remember", RivalsRemember);
         file.SetValue("gameplay", "zoom", Zooms.First(z => z.Value == Zoom).Name);
         file.SetValue("gameplay", "tilt", Tilts.First(t => t.Value == Tilt).Name);
         file.SetValue("gameplay", "turn", Turns.First(t => t.Value == Turn).Name);

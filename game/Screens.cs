@@ -40,6 +40,7 @@ public partial class Screens(Main main, string folder) : Node
         await Patrol();
         await Strike();
         await Ends();
+        await Rivals();
         await NewMedals();
         await Sharp();
     }
@@ -367,6 +368,30 @@ public partial class Screens(Main main, string folder) : Node
             SampleRecord.Match(new DateTime(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc), 1, "egypt", "germany", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 521),
             SampleRecord.Match(new DateTime(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc), 2, "egypt", "france", Map.WaddenSea, nameof(BotLevel.Easy), nameof(MatchMode.Vents), true, 548));
         await End("victory-best", BotLevel.Medium, BotLevel.Easy, true);
+    }
+
+    /// <summary>The end of a match against somebody who remembers: won and lost.</summary>
+    private async Task Rivals()
+    {
+        foreach ((string name, string country, int winner) in ((string, string, int)[])[("rival-won", "egypt", 0), ("rival-lost", "north-korea", 1)])
+        {
+            if (!Wants(name)) continue;
+            SampleRecord.Use(SampleRecord.SomeRivals());
+            GetViewport().Disable3D = true;
+            // A computer plays for the player until the end, so that there is a match to look back at.
+            MatchSetup setup = Rivalry.Bring(MatchChoice.Rival(RivalMatch.Of(country)!, 7, "usa", BotLevel.Hard), Records.Book.Matches);
+            _battle = main.StartMatch(setup with { Players = [setup.Players[0] with { Computer = BotLevel.Hard }, setup.Players[1]] });
+            await Settle();
+            _battle.SkipTo(15000);
+            _battle.Match.Setup.Players[0] = setup.Players[0];
+            await Pass(1);
+            SampleRecord.Remember(_battle.Match, 1, won: winner == 0);
+            typeof(Match).GetProperty("Winner")!.SetValue(_battle.Match, winner);
+            for (int n = 0; n < 400 && !main.HasScreen; n++) await Frames(1);
+            await Mouse(1900, 1060);
+            await Frames(45); // the words come one after the other, and the world is only drawn for the picture
+            await Save(name);
+        }
     }
 
     /// <summary>A sharp battle at its beginning and later, and both ends. With --battle=ID.</summary>
