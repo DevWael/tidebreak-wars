@@ -74,6 +74,26 @@ public class ThoughtTests
         Assert.Equal(turns, builder.Turned > 0);
     }
 
+    /// <summary>With money without end airships over its base bring many batteries, and none of them waits long for its ground.</summary>
+    [Fact]
+    public void Airships_are_answered()
+    {
+        int with = Batteries(Thought.All), without = Batteries(Thought.Believes);
+        Assert.True(with >= 6 && with >= without * 2, $"{with} batteries with it and {without} without");
+    }
+
+    private static int Batteries(Thought thoughts)
+    {
+        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true, UnlimitedMoney = true });
+        World world = match.World;
+        Set(match.BuilderOf(0)!, "_thoughts", thoughts);
+        while (world.Tick < 150 * Tide.TicksPerSecond) match.Step();
+        Put(world, world.Types.Find("zeppelin"), 1, world.Map.Home(0, Mover.Land), 5);
+        int battery = world.Types.Find("skyguard"), most = 0;
+        for (int t = 0; t < 70 * Tide.TicksPerSecond && match.Winner < 0; t++) { match.Step(); if (t % 20 == 0) most = Math.Max(most, Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Type[i] == battery && world.Player[i] == 0)); }
+        return most;
+    }
+
     private static void Set(Builder builder, string field, object value) => typeof(Builder).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(builder, value);
 
     private static List<int> Put(World world, int type, byte player, int near, int count)
