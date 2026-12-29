@@ -7,6 +7,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 // Weed and mussels as one sees them from above: no leaves, but a soft uneven carpet, dense in the middle and in shreds at its edge. Carpets that lie
 // beside each other run into one, because their pattern belongs to the ground. See SeaFloorView.cs.
 global uniform vec2 sea_line;
+uniform vec3 tone = vec3(1.0); // of this coast: on black lava weed is nearly black too
 varying vec3 place;
 varying vec2 on;
 varying vec3 paint;
@@ -32,7 +33,7 @@ void fragment() {
 	float body = 1.0 - length(on) + 0.9 * (lumps - 0.5) + 0.7 * (shreds - 0.5) + 0.35 * (fine - 0.5);
 	float cover = smoothstep(0.22, 0.62, body);
 	float under = smoothstep(0.0, 0.25, sea_line.x - place.y), wet = smoothstep(sea_line.y + 0.35, sea_line.y - 0.05, place.y);
-	vec3 skin = paint * (0.55 + 0.75 * fine + 0.55 * shreds) * mix(vec3(1.15, 1.08, 0.88), vec3(0.72, 0.92, 0.78), smoothstep(0.35, 0.65, shreds)) * (0.85 + 0.3 * luck);
+	vec3 skin = tone * paint * (0.55 + 0.75 * fine + 0.55 * shreds) * mix(vec3(1.15, 1.08, 0.88), vec3(0.72, 0.92, 0.78), smoothstep(0.35, 0.65, shreds)) * (0.85 + 0.3 * luck);
 	skin = mix(skin * vec3(1.0, 0.92, 0.80), skin * vec3(0.85, 1.12, 0.95), under);
 	if (weather.y > 0.0) skin = mix(skin, SNOW, weather.y * 0.7 * (1.0 - wet) * (1.0 - under));
 	ALBEDO = remembered(skin, fog.y) * sun;

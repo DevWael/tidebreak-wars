@@ -55,8 +55,8 @@ public sealed partial class Breakage : Node3D
         public float Sinks = 5;
         /// <summary>A sunken ship: it stays to the end of the match, and the sea begins to live on it.</summary>
         public bool Keeps { get; internal init; }
-        /// <summary>How long it lies there already, in s. More than its age here when the match was loaded.</summary>
-        public float Lay { get; set; }
+        /// <summary>The tick of the match in which it went down. The sea works on it in the time of the match, also through a jump in a replay.</summary>
+        public int Sank { get; set; }
     }
 
     private readonly Dictionary<string, Look> _looks = [];
@@ -168,7 +168,7 @@ public sealed partial class Breakage : Node3D
         		// It lies on the floor of the sea: rust, silt on what looks up, and weed.
         		vec3 broken_at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
         		float broken_up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, broken_patch = textureLod(paper_map, broken_at.xz * 0.11 + broken_at.y * vec2(0.09, 0.14), 0.0).r, broken_fine = textureLod(paper_map, broken_at.zx * 0.47 + broken_at.y * 0.31, 0.0).r;
-        		vec3 grown = mix(ALBEDO * 0.8 + vec3(0.02, 0.012, 0.006), vec3(0.105, 0.045, 0.018) * (0.5 + broken_fine), 0.75 * smoothstep(0.42, 0.62, broken_patch));
+        		vec3 grown = mix(mix(vec3(dot(ALBEDO, vec3(0.3, 0.55, 0.15))), ALBEDO, 0.30) * 0.6 + vec3(0.02, 0.012, 0.006), vec3(0.105, 0.045, 0.018) * (0.5 + broken_fine), 0.75 * smoothstep(0.42, 0.62, broken_patch));
         		grown = mix(grown, vec3(0.16, 0.15, 0.115) * (0.6 + 0.8 * broken_fine), 0.8 * smoothstep(0.25, 0.85, broken_up + 0.5 * (broken_patch - 0.5)));
         		grown = mix(grown, vec3(0.045, 0.060, 0.016) * (0.4 + 1.4 * broken_fine), 0.85 * smoothstep(0.50, 0.66, broken_fine * 0.6 + broken_patch * 0.5));
         		ALBEDO = mix(ALBEDO, grown * mix(0.45, 1.0, max(sight, 0.25)), smoothstep(0.0, 0.55, broken_weed));
@@ -229,7 +229,7 @@ public sealed partial class Breakage : Node3D
         if (slot < 0 && keeps)
         {
             // The oldest wreck makes place.
-            if (_all.Where(b => b.Keeps).MinBy(b => b.Born - b.Lay) is not { } first) return null;
+            if (_all.Where(b => b.Keeps).MinBy(b => b.Sank) is not { } first) return null;
             slot = first.Slot;
             Free(first);
         }
@@ -307,7 +307,7 @@ public sealed partial class Breakage : Node3D
             if (broken.Keeps && !Dived && age > broken.Way.Lasts && Level - broken.Way.Top > 3.4f) continue;
             if (out_) continue;
             Transform3D where = broken.Where;
-            if (broken.Keeps) where.Origin += Vector3.Down * Settles(broken, age);
+            if (broken.Keeps) where.Origin += Vector3.Down * Settles(broken);
             if (gone > 0) where.Origin += Vector3.Down * gone * gone * (1 + broken.Look.Cut.Box.Size.Y * where.Basis.Scale.Y * (broken.Way.Lies ? 0.45f : 1));
             float part = Mathf.Clamp(age / broken.Way.Lasts, 0, 1);
             Color colour = broken.Colour, pose;
@@ -316,7 +316,7 @@ public sealed partial class Breakage : Node3D
                 colour.A += 32 * Mathf.Floor(Mathf.Clamp(broken.Pose.B, 0, 0.96f) * 32);
                 pose = new Color(broken.Pose.R, broken.Pose.G + 10 * broken.Pose.A, part, broken.Slot);
             }
-            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.42f }, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), broken.Keeps && age > 25 ? -Overgrown(age + broken.Lay) : Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
+            else pose = new Color(Math.Min(broken.Look.Manner switch { { Whole: true } => 0.93f, { Along: > 0 } => 0.45f, _ => 0.42f }, 0.18f + age * (broken.Look.Manner.Whole ? 0.5f : 0.13f)), broken.Keeps && LiesFor(broken) > 12 ? -Overgrown(LiesFor(broken)) : Mathf.Exp(-age / 5.5f) * (0.8f + 0.2f * Mathf.Sin(age * 1.7f)), part, broken.Slot);
             broken.Look.Group!.SetInstanceTransform(broken.Look.Next, where);
             broken.Look.Group.SetInstanceColor(broken.Look.Next, colour);
             broken.Look.Group.SetInstanceCustomData(broken.Look.Next++, pose);
@@ -333,15 +333,18 @@ public sealed partial class Breakage : Node3D
     /// <summary>The height of the sea, and whether a camera is under it.</summary>
     public float Level { get; set; }
     public bool Dived { get; set; }
+    /// <summary>The tick of the match that is shown.</summary>
+    public int Tick { get; set; }
+    private float LiesFor(Broken broken) => Math.Max(0, (Tick - broken.Sank) / (float)Rules.Tide.TicksPerSecond);
 
     /// <summary>How much weed and silt lies on a wreck, 0 to 1: after some minutes it looks as if it had always been there.</summary>
-    private static float Overgrown(float lay) => Mathf.Clamp((lay - 25) / 420, 0, 1);
+    private static float Overgrown(float lay) => Mathf.Clamp((lay - 12) / 170, 0, 1);
 
     /// <summary>Where the sea falls dry the sand takes most of a wreck, so that it stands in nobody's way and hides nobody.</summary>
-    private float Settles(Broken broken, float age)
+    private float Settles(Broken broken)
     {
         float ground = _land.HeightAt(broken.Where.Origin.X, broken.Where.Origin.Z), over = broken.Way!.Top - ground;
-        return ground < -1.35f || over < 1.5f ? 0 : (over - 1.5f) * Mathf.SmoothStep(20, 80, age + broken.Lay);
+        return ground < -1.35f || over < 1.5f ? 0 : (over - 1.5f) * Mathf.SmoothStep(20, 80, LiesFor(broken));
     }
 
     /// <summary>For tests and pictures: waits for everything that is worked out beside the game.</summary>

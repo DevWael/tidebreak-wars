@@ -25,7 +25,7 @@ public partial class Battle
     /// <summary>One wreck in each picture, when its model is cut: nothing waits for it.</summary>
     private void LaySunken(float level)
     {
-        (_breakage.Level, _breakage.Dived) = (level, _dive is { Near: true });
+        (_breakage.Level, _breakage.Dived, _breakage.Tick) = (level, _dive is { Near: true }, Now.Tick);
         if (_toLay == null)
         {
             IEnumerable<Sunk> all = Replay is { } show ? show.Sunken.Until(Now.Tick).Where(s => show.Eyes < 0 || (s.Known >> show.Eyes & 1) != 0) : _sunken;
@@ -43,6 +43,6 @@ public partial class Battle
         Landscape land = _terrain.Land;
         var scene = new Collapse.Scene(Ruin.Ship, new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(next.FaceX, next.FaceY)), spot), default, (part, at) => UnitModels.Moved(type, default, part, at), land.HeightAt, sea, spot, next.Seed,
             Quiet: type.Role is Role.GoldTruck or Role.Transport, End: next.Unit % 3);
-        if (_breakage.Break(look, scene, Paint.Of(next.Team, next.Player), float.MaxValue, 3, tag: new Remains(type, scene, true) { Banged = true }, old: true, keeps: true) is { } wreck) wreck.Lay = Math.Max(0, (Now.Tick - next.Tick) / (float)Tide.TicksPerSecond - 99);
+        if (_breakage.Break(look, scene, Paint.Of(next.Team, next.Player), float.MaxValue, 3, tag: new Remains(type, scene, true) { Banged = true }, old: true, keeps: true) is { } wreck) wreck.Sank = next.Tick;
     }
 }

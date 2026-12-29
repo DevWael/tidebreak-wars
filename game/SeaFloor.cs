@@ -58,10 +58,10 @@ public sealed class SeaFloor
     private static (Bed[] Dry, Bed[] Shallow, Bed[] Deep) BedsOf(SeaClimate climate) => climate switch
     {
         SeaClimate.Reef => ([Bed.Flat, Bed.Flat, Bed.Meadow, Bed.None], [Bed.Reef, Bed.Reef, Bed.Reef, Bed.Meadow, Bed.None], [Bed.Reef, Bed.Reef, Bed.Reef, Bed.Meadow, Bed.Meadow, Bed.Lost, Bed.Few]),
-        SeaClimate.Desert => ([Bed.Flat, Bed.Meadow, Bed.None, Bed.None], [Bed.Reef, Bed.Reef, Bed.Meadow, Bed.None], [Bed.Reef, Bed.Lost, Bed.Meadow, Bed.Few]),
+        SeaClimate.Desert => ([Bed.Meadow, Bed.Meadow, Bed.Flat, Bed.None], [Bed.Reef, Bed.Meadow, Bed.Meadow], [Bed.Reef, Bed.Lost, Bed.Meadow, Bed.Few]),
         SeaClimate.Cold => ([Bed.Wrack, Bed.Wrack, Bed.Wrack, Bed.Mussels, Bed.None], [Bed.Kelp, Bed.Kelp, Bed.Stones, Bed.None], [Bed.Kelp, Bed.Stones, Bed.Lost, Bed.Few]),
         SeaClimate.Fire => ([Bed.Wrack, Bed.Wrack, Bed.Mussels, Bed.None], [Bed.Columns, Bed.Kelp, Bed.Stones, Bed.None], [Bed.Columns, Bed.Springs, Bed.Kelp, Bed.Lost, Bed.Few]),
-        SeaClimate.Delta => ([Bed.Meadow, Bed.Mussels, Bed.None, Bed.None], [Bed.Meadow, Bed.Meadow, Bed.Drift, Bed.None], [Bed.Drift, Bed.Meadow, Bed.Lost, Bed.Few]),
+        SeaClimate.Delta => ([Bed.Meadow, Bed.Meadow, Bed.Mussels, Bed.None], [Bed.Meadow, Bed.Meadow, Bed.Drift], [Bed.Drift, Bed.Meadow, Bed.Lost, Bed.Few]),
         _ => ([Bed.Wrack, Bed.Mussels, Bed.Meadow, Bed.None], [Bed.Kelp, Bed.Meadow, Bed.Stones, Bed.None], [Bed.Kelp, Bed.Stones, Bed.Lost, Bed.Few]),
     };
 
@@ -106,7 +106,7 @@ public sealed class SeaFloor
             if (middle.X >= land.MapWide - 2 || middle.Y >= land.MapHigh - 2) return;
             float high = land.HeightAt(middle.X, middle.Y);
             if (high > Highest || again > 0 && high < Wade) return; // the second time only what falls dry
-            if (high > -3.4f && dice.NextSingle() < (Climate is SeaClimate.Cold or SeaClimate.Fire or SeaClimate.Temperate && high > Wade ? 0.05f : 0.32f)) return; // what is seen in a battle is a third thinner than what only a diver sees
+            if (high > -3.4f && dice.NextSingle() < (Climate is SeaClimate.Cold or SeaClimate.Fire or SeaClimate.Temperate && high > Wade ? 0.05f : Climate is SeaClimate.Desert or SeaClimate.Delta ? 0.08f : 0.32f)) return; // what is seen in a battle is a third thinner than what only a diver sees
             Bed[] beds = high > Wade ? dry : high > -3.4f ? shallow : deep;
             Bed bed = beds[dice.Next(beds.Length)];
             if (bed == Bed.None) return;

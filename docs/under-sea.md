@@ -22,3 +22,30 @@ Five maps from the usual height and from near, at Ebb and at Flood (December 28,
 | 4 | **One scene for a friend:** a submarine attack from below, on the range of the armoury | Nothing |
 
 Coral Isles first, from the floor to the surface, then the others.
+
+
+![The first attack of a submarine on the range of the armoury](../design/shots/under-sea-attack.jpg)
+
+## Decisions
+
+- **It is only decoration, and looks like it.** Where tanks can ever drive only low things lie (up to half a metre). What is taller ends below the hulls at the lowest water. Vents, salvage and buildings stay free (`Battle.KeepFree`).
+- **From above weed is a colour of the ground, not a thing.** Single leaves flickered, and mats with a hard edge looked like mines. So from 34 m on it is a soft carpet (`weed_carpet.gdshader`), in the tone of its coast.
+- **In a running battle the camera never dives.** One would lose the overview, and the photo mode is one key away. It may go down there, in films, in the scenes at the end and in the armoury.
+- **Below one sees nothing that one may not know.** What nobody has seen yet lies in black water, and only units that the picture knows are drawn. Fish flee only from ships that the player sees.
+- **The scene is in the armoury**, not on the first screen: there a friend has just chosen a submarine himself. It comes once for each kind of submarine in a visit. A click or a pull ends it, and the key with the boat under the waves leads up and down.
+- **The water of the armoury is bluer** than its coast would have it: it is a stage.
+
+## How it works
+
+| Part | Files |
+| --- | --- |
+| What grows where, from the heights of the map alone | `SeaFloor.cs`, `SeaShapes.cs` (all shapes are made in code) |
+| Drawing it: only what is in view, made anew when the camera moves | `SeaFloorView.cs`, `seabed.gdshader`, `weed_carpet.gdshader` |
+| Fish | `Shoals.cs`, `fish.gdshader` |
+| Sunken ships | `Battle.Sunken.cs`, `src/Saves/Sunk.cs`, `Breakage.cs`, `Collapse.cs` |
+| The water around the camera: one sheet takes light away, one adds it; the lower side of the waves; flakes | `DiveView.cs`, `dive_dim`, `dive_light`, `under_sea`, `drift`, `lens` |
+| Bubbles, explosions, screws, torpedoes | `Bubbles.cs`, `SeaMachines.cs`, `Battle.Under.cs` |
+| The scene in the armoury | `ArmouryView.Under.cs` |
+| A ship that sinks, in a film | `FilmDirector.Under.cs` |
+
+`tools/under.sh` takes pictures from under water, `--only=under` is the part of the self-test, and `--no-floor` leaves the floor out, to compare.
