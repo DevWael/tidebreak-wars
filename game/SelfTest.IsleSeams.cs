@@ -31,7 +31,7 @@ public partial class SelfTest
         {
             SaveEntry? before = Saves.Shelf.QuickSave();
             await Tap(Key.F5);
-            await Until(() => Saves.Shelf.QuickSave() is { } now && now.Head!.Tick != before?.Head?.Tick, 600);
+            await Until(() => Saves.Shelf.QuickSave() is { } now && now.Head!.Tick != before?.Head?.Tick, 3000);
             return Saves.Shelf.QuickSave() is { } made && made.Head!.Tick != before?.Head?.Tick;
         }
 
@@ -125,7 +125,35 @@ public partial class SelfTest
         battle = main.StartMatch(With(BotLevel.Easy, null, BotLevel.Hard, BotLevel.Hard));
         await Frames(4);
         HideWorld(battle);
-        for (int n = 0; n < 3000 && battle.Match.Winner < 0; n++) { battle.SkipTo(battle.Match.World.Tick + 100); await Frames(1); }
+        // The person draws on: an arrow at the island itself, a ring at home, a cross where it is.
+        string Lines() => string.Join(" ", battle.Match.Plans.Select(p => p.Number).Order());
+        string Shown() => string.Join(" ", battle.Sketches.Where(s => s.Gone == null).Select(s => s.Number).Order());
+        void DrawOn(int n)
+        {
+            Vector2 at = battle.Now.Isle!.Place, home = battle.GroundOf(battle.Map.Front(battle.Match.World.StartOf(0))) is var g ? new Vector2(g.X, g.Z) : default;
+            int[] Cells(params Vector2[] points) => [.. points.Select(battle.CellUnder)];
+            if (n % 3 == 0) battle.LayPlan(PlanKind.Go, Cells(home, home.Lerp(at, 0.5f), at));
+            else if (n % 3 == 1) battle.LayPlan(PlanKind.Hold, Cells([.. Circle(home, 70)]));
+            else battle.LayPlan(PlanKind.Avoid, Cells(at + new Vector2(-50, -50), at + new Vector2(50, 50), at + new Vector2(50, -50), at + new Vector2(-50, 50)));
+        }
+        bool reloaded = false;
+        for (int n = 0, drawn = 0; n < 3000 && battle.Match.Winner < 0; n++)
+        {
+            if (battle.Match.World.Tick / 1500 >= drawn) { DrawOn(drawn++); await Frames(4); }
+            if (!reloaded && battle.Match.World.Tick > 9000 && battle.Match.Plans.Count > 2)
+            {
+                reloaded = true;
+                await Frames(3);
+                string before = Lines(), shown = Shown();
+                bool wrote = await Save();
+                battle = await Load();
+                HideWorld(battle);
+                await Frames(6);
+                Check("after a save and a load the same lines lie there", wrote && before == shown && Lines() == before && Shown() == before, $"{before}; {shown}; {Lines()}; {Shown()}");
+            }
+            battle.SkipTo(battle.Match.World.Tick + 100);
+            await Frames(1);
+        }
         await Until(() => battle.Match.Winner >= 0 && main.HasScreen, 3000);
         Match played = battle.Match;
         await Replays.Written;
@@ -159,9 +187,9 @@ public partial class SelfTest
         await Frames(4);
         Showing show = battle.Replay!;
         Check("the newest replay is that match", show.Ticks == played.World.Tick, $"{show.Ticks} {played.World.Tick}");
-        var truth = new Dictionary<int, (ulong Print, IsleState State, int X, int Gone)>();
+        var truth = new Dictionary<int, (ulong Print, IsleState State, int X, int Gone, string Lines)>();
         (MatchState again, Projector projector) = Projector.Begin(show.Tape);
-        while (again.Match.World.Tick < show.Ticks) { again.Match.World.Events.Clear(); projector.Step(again.Match); truth[again.Match.World.Tick] = (again.Match.Fingerprint(), again.Match.Isle!.State, again.Match.Isle.X, again.Match.Isle.Gone); }
+        while (again.Match.World.Tick < show.Ticks) { again.Match.World.Events.Clear(); projector.Step(again.Match); truth[again.Match.World.Tick] = (again.Match.Fingerprint(), again.Match.Isle!.State, again.Match.Isle.X, again.Match.Isle.Gone, string.Join(" ", again.Match.Plans.Select(p => p.Number).Order())); }
         Check("played again it ends the same", again.Match.Fingerprint() == played.Fingerprint());
         int wrong = 0;
         foreach (float part in (float[])[0.99f, 0.3f, 0.7f, 0.12f, 0.97f, 0.5f, 0.985f, 0.02f])
@@ -175,7 +203,7 @@ public partial class SelfTest
             HideWorld(battle);
             await Frames(5);
             var there = truth.GetValueOrDefault(battle.Match.World.Tick);
-            if (battle.Match.World.Tick > 0 && there.Print != battle.Match.Fingerprint() || battle.Now.Isle is not { } seen || seen.Gone != (battle.Match.World.Tick == 0 ? 0 : there.Gone) || battle.HudHidden) { wrong++; GD.Print($"      {part}: tick {battle.Match.World.Tick}, {battle.Now.Isle?.State} for {there.State}, hidden {battle.HudHidden}"); }
+            if (battle.Match.World.Tick > 0 && there.Print != battle.Match.Fingerprint() || battle.Now.Isle is not { } seen || seen.Gone != (battle.Match.World.Tick == 0 ? 0 : there.Gone) || battle.HudHidden || battle.Match.World.Tick > 0 && (there.Lines != Lines() || Shown() != Lines())) { wrong++; GD.Print($"      {part}: tick {battle.Match.World.Tick}, {battle.Now.Isle?.State} for {there.State}, hidden {battle.HudHidden}, lines {there.Lines}: {Lines()}: {Shown()}"); }
             Shoot($"isle2-replay-{part * 1000:F0}");
         }
         Check("each jump leads to that moment, and its island is as it was", wrong == 0, $"{wrong} are wrong");

@@ -10,7 +10,7 @@ public enum Stage : byte { Knocking, Table, Loading, Playing, Refused, Ended }
 /// <summary>A match in the making or under way that somebody can come back into.</summary>
 /// <param name="State">The packed state, or null when the match begins at its start.</param>
 /// <param name="Repairs">This computer did not agree with that of the host. The state is the right one.</param>
-public sealed record Arrival(MatchSetup Setup, int Player, byte[]? State, int Tick, Chronicle Chronicle, bool Repairs);
+public sealed record Arrival(MatchSetup Setup, int Player, byte[]? State, int Tick, Chronicle Chronicle, bool Repairs) { public Past Past { get; init; } = Past.None; }
 
 /// <summary>Something that a person should see, once.</summary>
 public enum NewsKind : byte { ComputerPlays, Back, NewHost, Alone, HostLeft }
@@ -187,7 +187,7 @@ public sealed partial class Session : IDisposable
     }
 
     /// <summary>The state before a turn that says Keep. Only the one of the host is sent around.</summary>
-    public void Offer(int tick, byte[] state, Chronicle chronicle) { lock (_door) _referee?.Offer(tick, state, chronicle); }
+    public void Offer(int tick, byte[] state, Chronicle chronicle, Past? past = null) { lock (_door) _referee?.Offer(tick, state, chronicle, past ?? Past.None); }
 
     public News? NextNews() { lock (_door) return _news.TryDequeue(out News next) ? next : null; }
 
@@ -385,11 +385,11 @@ public sealed partial class Session : IDisposable
             case Word.Begin: Begin(ref from, now); break;
             case Word.State when _wantsState:
                 int tick = from.Num(0);
-                Chronicle chronicle = ReadRest(from.Bytes(1 << 24));
+                (Chronicle chronicle, Past past) = ReadRest(from.Bytes(1 << 24));
                 byte[] state = Pack.Large(from.Bytes(Post.MostState));
                 _turns.Clear();
                 (_first, _done, _wantsState) = (tick, tick, false);
-                _arrival = new Arrival(Setup!, Player, state, tick, chronicle, _repairs);
+                _arrival = new Arrival(Setup!, Player, state, tick, chronicle, _repairs) { Past = past };
                 (_repairs, Stage) = (false, Stage.Loading);
                 break;
             case Word.Turns when Setup != null:
@@ -440,7 +440,7 @@ public sealed partial class Session : IDisposable
         }
         from.End();
 
-        static Chronicle ReadRest(ReadOnlySpan<byte> bytes) { var rest = new Unpacking(bytes); Chronicle all = Post.ReadChronicle(ref rest); rest.End(); return all; }
+        static (Chronicle, Past) ReadRest(ReadOnlySpan<byte> bytes) { var rest = new Unpacking(bytes); Chronicle all = Post.ReadChronicle(ref rest); Past past = Post.ReadPast(ref rest); rest.End(); return (all, past); }
     }
 
     private string? _drawing;                                       // the title of the last coast that a host has drawn himself

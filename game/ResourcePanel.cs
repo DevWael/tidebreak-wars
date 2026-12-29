@@ -36,14 +36,14 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         bool lit = poor && Hud.Alarms.Lights(AlarmKind.Money);
         if (own.Unlimited) Part(0, power, "vent", T("Unlimited"), Kit.Text, Ink, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
         else Part(0, power, "vent", $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, lit ? alarm : Ink, poor ? T("Work stopped") : $"+{own.Income:N0}", lit ? Bad : poor ? Ink : Quiet,
-            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasGold ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
+            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
 
-        // One number: what is left, or what is missing. The bar below it says how much of what the plants make is used, and a line how far the power goes when it is not enough.
+        // One number: what is left, or in red what is missing: that is a state, and only as an alarm it moves. The bar below it says how much of what the plants make is used, and a line how far the power goes when it is not enough.
         lit = low && Hud.Alarms.Lights(AlarmKind.Power);
         int spare = own.PowerMade - own.PowerUsed;
         string rest = $"{(spare < 0 ? "−" : "+")}{Math.Abs(spare)}"; // no text
-        Color colour = lit ? alarm : low ? Ink : Quiet;
-        Part(power, army - power, "ability", rest, Kit.Text, lit ? alarm : Ink, "", Quiet, new Tip(low ? T("Too little power") : T("Power"),
+        Color colour = lit ? alarm : Quiet;
+        Part(power, army - power, "ability", rest, Kit.Text, lit ? alarm : low ? Bad : Ink, "", Quiet, new Tip(low ? T("Too little power") : T("Power"),
             low ? T($"{-spare} too little. Half speed, turrets off. Build a power plant.") : T($"{own.PowerUsed} of {own.PowerMade} used.")), 24);
         PowerBar = new Rect2(box.Position + new Vector2(power + 10, 36), army - power - 20, 8);
         float most = Math.Max(1, Math.Max(own.PowerMade, own.PowerUsed));
@@ -61,7 +61,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
             float room = wide - 38;
             while (size > Kit.Small && Wide(value, size, Title) > room) size--;
             Plain(this, at + new Vector2(27, line), value, size, ink, font: Title);
-            if (about != "") Plain(this, at + new Vector2(27, 45), about, Menu.Letters(about, Kit.Small, room, Strong, true), quiet, font: Strong);
+            if (about != "") Plain(this, at + new Vector2(27, 47), about, Menu.Letters(about, Kit.Text, room, Strong, true), quiet, font: Strong);
             Button(new Rect2(box.Position.X + left, box.Position.Y, wide, High), _ => { }, tip);
         }
     }

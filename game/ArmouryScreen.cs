@@ -65,25 +65,37 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     internal void Build()
     {
         foreach (Node old in _panels.GetChildren()) { _panels.RemoveChild(old); old.QueueFree(); }
+        bool hall = view.Chosen == null;
+        if (hall)
+        {
+            var band = new CoastHead { MouseFilter = MouseFilterEnum.Ignore };
+            band.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+            band.OffsetBottom = Menu.HeadHigh;
+            _panels.AddChild(band);
+        }
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 36), ("right", 36), ("top", 26), ("bottom", 24)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", hall ? 60 : 32), ("right", hall ? 60 : 32), ("top", hall ? 6 : 24)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         _panels.AddChild(edges);
-        VBoxContainer all = Menu.Column(edges, 12);
-        HBoxContainer top = Menu.Row(all, 8);
-        if (view.Chosen is { } piece) Tell(top, piece); else Menu.Heading(top, T("Armoury"), 44).SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        HBoxContainer top = Menu.Row(edges, 8);
+        if (view.Chosen is { } piece) Tell(top, piece);
+        else
+        {
+            top.CustomMinimumSize = new Vector2(0, Menu.HeadHigh - 12);
+            top.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
+            Menu.Heading(top, T("Armoury"), Menu.Tight ? 38 : 44);
+        }
         Menu.Gap(top);
-        if (view.Chosen == null) AddBays(top); else if (!view.OnRange) AddCoats(top, view.Chosen);
-        Menu.Gap(all);
-        HBoxContainer foot = Menu.Row(all, 10);
-        Menu.Key(foot, T("Back"), Back, 170, 56, size: 22, icon: "back");
+        if (hall) AddBays(top); else if (!view.OnRange) AddCoats(top, view.Chosen!);
+        var steel = SlabFoot.On(_panels, Back);
+        HBoxContainer foot = steel.Keys;
         Menu.Gap(foot);
         if (view.OnRange) AddRange(foot); else if (view.Chosen is { } one) AddShow(foot, one); else foreach ((ArmouryKind kind, string name, string icon) in Kinds) Sign(foot, icon, T(name), () => view.GoTo(kind));
         Menu.Gap(foot);
         if (!view.OnRange)
             foreach ((float hour, string icon, string name) in new[] { (ArmouryView.Day, "sun", T("Day", "time of day")), (ArmouryView.Dusk, "dusk", T("Dusk")), (ArmouryView.Night, "moon", T("Night")) })
                 Sign(foot, icon, name, () => { view.SetHour(hour); Build(); }, view.Hour == hour);
-        if (view.Chosen != null && !view.OnRange) Menu.Key(foot, T("TRY IT"), () => Try(), 190, 64, Menu.Kind.Main, 28, "attack").SetMeta(PadMenus.Main, true);
+        if (view.Chosen != null && !view.OnRange) steel.Begin(T("TRY IT"), () => Try());
     }
 
     private static Button Sign(Container into, string icon, string name, Action press, bool on = false, Color? tint = null)
@@ -115,8 +127,8 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     {
         foreach (string bay in ArmouryPlan.Bays)
         {
-            if (Nation.Find(bay) is not { } nation) { Menu.Key(top, bay == "nato" ? T("NATO") : T("Soviet Union"), () => Go(bay), 0, 44, size: 18, option: true).SizeFlagsVertical = SizeFlags.ShrinkBegin; continue; }
-            Flag(top, nation, () => Go(bay), 66);
+            if (Nation.Find(bay) is not { } nation) { Menu.Key(top, bay == "nato" ? T("NATO") : T("Soviet Union"), () => Go(bay), 0, 44, size: 18, option: true).SizeFlagsVertical = SizeFlags.ShrinkCenter; continue; }
+            Flag(top, nation, () => Go(bay), 66).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
         void Go(string bay) { view.GoTo(bay); _bay = bay; }
     }

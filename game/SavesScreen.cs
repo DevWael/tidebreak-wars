@@ -91,12 +91,12 @@ public sealed partial class SavesScreen(Battle? battle, bool naming) : Control
         _about = Menu.Panel(both, _tight ? 10 : 14, Aside, false, 26, _tight ? 18 : 26);
         _about.GetParent<Control>().Visible = _saves.Length > 0;
 
-        HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
+        HBoxContainer foot = steel.Keys;
         _foot = RecordScreen.Cut(Menu.Words(foot, "", Kit.Small));
         // What he came for is the golden key. The other one stands small beside what it belongs to.
-        if (naming) _save = Menu.Key(foot, T("Save"), AskToSave, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
-        else if (_saves.Length > 0) _load = Menu.Key(foot, T("Load"), LoadChosen, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
+        if (naming) _save = steel.Begin(T("Save"), AskToSave);
+        else if (_saves.Length > 0) _load = steel.Begin(T("Load"), LoadChosen);
         if (_save != null) _save.Disabled = SaveShelf.Clean(_name) == "";
         ShowChosen();
         ShowFoot();

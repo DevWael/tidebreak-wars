@@ -60,7 +60,8 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         foreach (string side in (ReadOnlySpan<string>)["left", "right"]) edges.AddThemeConstantOverride("margin_" + side, 40); // no text
-        foreach (string side in (ReadOnlySpan<string>)["top", "bottom"]) edges.AddThemeConstantOverride("margin_" + side, 18); // no text
+        edges.AddThemeConstantOverride("margin_top", 16);
+        edges.AddThemeConstantOverride("margin_bottom", Below);
         root.AddChild(edges);
         VBoxContainer all = Menu.Column(edges, 12);
         HBoxContainer both = Menu.Row(all, 26);
@@ -68,7 +69,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
 
         // The map is as large as there is room, in its own proportions.
         Landscape land = Landscape.Of(setup.Map);
-        float high = GetViewportRect().Size.Y - 36 - StripHigh - 12, wide = Math.Min(high * land.MapWide / land.MapHigh, GetViewportRect().Size.X * 0.60f);
+        float high = GetViewportRect().Size.Y - 16 - Below - StripHigh - 12, wide = Math.Min(high * land.MapWide / land.MapHigh, GetViewportRect().Size.X * 0.60f);
         _map = new StoryMap(saga, setup.Map) { CustomMinimumSize = new Vector2(wide, 0), SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand };
         _map.GuiInput += input => { if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) Toggle(); };
         both.AddChild(_map);
@@ -83,15 +84,13 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
             foreach (Nation nation in Sides.NationsOf(side)) clock.AddChild(new Coat(nation, side) { CustomMinimumSize = Sides.Count > 4 ? new Vector2(38, 32) : new Vector2(58, 46) });
         foreach (Lesson lesson in saga.Lessons) AddLesson(beside, lesson);
         if (saga.Lessons.Length == 0) Menu.Gap(beside);
-        HBoxContainer keys = Menu.Row(beside, 14);
-        Menu.Key(keys, T("Back"), () => Closed?.Invoke(), 150, 56, size: 22, icon: "back");
-        if (Film != null) Menu.Key(keys, T("Film"), () => Film(), 150, 56, size: 22, icon: "film").Name = "Film"; // no text
-        Button watch = Menu.Key(keys, T("Watch"), Go, Comeback == null ? 0 : 170, 56, Comeback == null ? Menu.Kind.Main : Menu.Kind.Plain, 22, "play");
-        if (Comeback == null) watch.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        SlabFoot steel = SlabFoot.On(root, () => Closed?.Invoke());
+        if (Film != null) Menu.Key(steel.Keys, T("Film"), () => Film(), 170, Kit.High, size: Kit.Text, icon: "film").Name = "Film"; // no text
+        if (Comeback == null) steel.Begin(T("Watch"), Go);
         else
         {
-            _play = Menu.Key(keys, T("Play from here"), Play, 0, 56, Menu.Kind.Main, 24, "attack");
-            _play.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            Menu.Key(steel.Keys, T("Watch"), Go, 170, Kit.High, size: Kit.Text, icon: "play");
+            _play = steel.Begin(T("Play from here"), Play);
             _play.AddChild(_advance = new Advance());
         }
         _strip = new StoryStrip(saga, own) { CustomMinimumSize = new Vector2(0, StripHigh), SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -102,6 +101,7 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
     }
 
     private const float StripHigh = 168;
+    private const int Below = (int)SlabFoot.High + 8;
     private const double Ends = 1.6; // seconds that the end stays, before the page goes back to the moment that decided
     /// <summary>The picture on a card, wide enough that no unit loses its head.</summary>
     private float CardWide => saga.Lessons.Length > 2 ? 280 : 440;

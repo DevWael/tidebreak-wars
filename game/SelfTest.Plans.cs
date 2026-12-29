@@ -274,9 +274,21 @@ public partial class SelfTest
         friend.Session.Give(Match.Draw(1, PlanKind.Go, [battle.CellUnder(new Vector2(a.X, a.Z)), battle.CellUnder(new Vector2(b.X, b.Z))]));
         friend.Session.ShowHand(HandAct.Lift, PlanKind.Go, []);
         Check("and stays as her arrow", await SoonIs(() => match.Plans.Any(p => p.Player == 1) && !battle.Sketches.Any(s => s.Hand) && battle.Sketches.Count(s => s.Player == 1) == 1, 10), string.Join(", ", battle.Sketches.Select(s => $"{s.Player} {s.Number} {s.Hand}")));
+        // Her computer hangs, and all wait for her. What I draw meanwhile stays on the ground until the match has it.
+        friend.Asleep = true;
+        HideWorld(battle);
+        await SoonIs(() => false, 2); // after ten seconds in all a computer leads her army
+        int stood = battle.Now.Tick;
+        int[] mine = [battle.CellUnder(new Vector2(a.X, a.Z)), battle.CellUnder(new Vector2(b.X, b.Z + 60))];
+        battle.LayPlan(PlanKind.Go, mine);
+        await Frames(135); // more than six seconds for the picture
+        bool waited = !match.Plans.Any(p => p.Cells.SequenceEqual(mine));
+        Check("while all wait for a friend my new line stays", waited && battle.Sketches.Any(s => s.Number < 0 && s.Gone == null && s.Cells == mine), $"waited {waited}: {stood} to {battle.Now.Tick}, {string.Join(", ", battle.Sketches.Select(s => $"{s.Player} {s.Number} {s.Gone}"))}");
+        friend.Asleep = false;
+        Check("and then it is a plan, once", await SoonIs(() => match.Plans.Any(p => p.Player == 0 && p.Cells.SequenceEqual(mine)) && battle.Sketches.Count(s => s.Cells.SequenceEqual(mine)) == 1 && battle.Sketches.All(s => s.Number > 0), 15), string.Join(", ", battle.Sketches.Select(s => $"{s.Player} {s.Number}")));
         friend.Session.Give(Match.Wipe(1, match.Plans.First(p => p.Player == 0).Number));
         await Frames(60);
-        Check("nobody takes back what another has drawn", match.Plans.Count(p => p.Player == 0) == 2);
+        Check("nobody takes back what another has drawn", match.Plans.Count(p => p.Player == 0) == 3);
         friend.QueueFree();
     }
 }

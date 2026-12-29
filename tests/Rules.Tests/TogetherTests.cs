@@ -276,6 +276,29 @@ public class TogetherTests
     }
 
     [Fact]
+    public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
+    {
+        // The second one comes back, then the host is gone, and what he knew is known all the same.
+        string told = Villages.Play(2, 2, 9500, 5, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
+        Assert.StartsWith("ok", told);
+        Assert.DoesNotContain(" 0 ships sank", told);
+    }
+
+    [Fact]
+    public void What_the_screens_know_of_the_past_goes_over_the_network()
+    {
+        var past = new Past([new Sunk(3, 1, 2, 4_000_000, -5, -700, 714, int.MinValue, 77, 1234, -1), new Sunk(4, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1)], [[100, 5, 6, 1, 0], [200, 7, 8, 0, 1]], [-1, 150]);
+        byte[] letter = new Parcel().Put(past).ToArray();
+        var from = new Unpacking(letter);
+        Past same = Post.ReadPast(ref from);
+        from.End();
+        Assert.Equal(past.Sunken, same.Sunken);
+        Assert.Equal(past.FellAt, same.FellAt);
+        Assert.Equal(past.Course, same.Course);
+        for (int cut = 0; cut < letter.Length; cut++) Assert.Throws<BadParcelException>(() => { var part = new Unpacking(letter.AsSpan(0, cut)); Post.ReadPast(ref part); part.End(); });
+    }
+
+    [Fact]
     public void Two_of_the_same_name_are_told_apart()
     {
         long now = 0;
