@@ -99,7 +99,7 @@ join)
     for n in $all ${all%% *}; do inputs+=(-i "$list/$n.mkv"); done
     for n in $(seq "$parts"); do chain+="$last[$n]xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
     trimmed="trim=start=$((seconds / 2)):duration=$((parts * step)),setpts=PTS-STARTPTS"
-    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,scale=3200:1800:flags=lanczos,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -q:v "${QUALITY:-5.4}" -g 48 "$folder/home.ogv"
+    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,scale=3200:1800:flags=lanczos,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -q:v "${QUALITY:-5.25}" -g 48 "$folder/home.ogv"
     # The still picture is the one with which the film begins, in full size.
     still=$folder/still.png
     ffmpeg -v error -y -i "$list/${all%% *}.mkv" -vf "select=eq(n\,$((count / 2))),scale=in_color_matrix=bt601:in_range=tv:flags=accurate_rnd+full_chroma_int+bicubic,format=rgb24" -frames:v 1 "$still"
