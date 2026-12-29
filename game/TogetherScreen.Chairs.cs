@@ -16,6 +16,7 @@ public sealed partial class TogetherScreen
         Chair[] chairs = _shown!.Chairs;
         int[] shown = [.. ChairsShown(chairs)];
         bool plan = _shown is { Race: null, Tourney: not null };
+        if (_shown.Race == null && !plan) shown = [.. shown.OrderBy(n => n != _session!.Chair)]; // the own face is the first of its side
         if (_shown.Race != null || plan)
         {
             // Everybody for himself: here all of them, there what is played.

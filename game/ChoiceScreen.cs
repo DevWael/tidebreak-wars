@@ -27,6 +27,7 @@ public abstract partial class ChoiceScreen : Control
         /// <summary>It stands on a picture, not on a panel.</summary>
         public bool Firm { get; init; }
         protected override bool Bare => Firm;
+        public override void _Ready() { base._Ready(); if (Firm) AddThemeStyleboxOverride("disabled", new StyleBoxEmpty()); } // no text
 
         protected override void Paint()
         {

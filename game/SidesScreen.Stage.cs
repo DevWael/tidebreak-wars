@@ -47,6 +47,7 @@ public abstract partial class SidesScreen
     private void AddStage(Control page)
     {
         _drawing.Clear();
+        _scene = null;
         page.AddChild(_stage = new ColorRect { MouseFilter = MouseFilterEnum.Ignore, Material = new ShaderMaterial { Shader = _cut } });
         page.AddChild(_map = new Control { MouseFilter = MouseFilterEnum.Ignore });
         AddSign(_map, false);

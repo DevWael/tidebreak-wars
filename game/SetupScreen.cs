@@ -13,7 +13,7 @@ public sealed partial class SetupScreen : SidesScreen
         MatchChoice.Load();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Rebuild();
-        Resized += () => { if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else Arrange(); };
+        Resized += () => { if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else { Arrange(); Callable.From(Fill).CallDeferred(); } };
     }
 
     public override void _Process(double delta) => MoveSea(delta);

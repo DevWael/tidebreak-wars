@@ -90,7 +90,7 @@ public sealed partial class TogetherScreen : SidesScreen
         TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Rebuild();
-        Resized += () => { if (_draws != null) return; if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else if (_stands) Arrange(); };
+        Resized += () => { if (_draws != null) return; if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else if (_stands) { Arrange(); _late = true; } };
     }
 
     public override void _ExitTree()
