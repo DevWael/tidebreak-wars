@@ -10,14 +10,15 @@ public sealed partial class ResultScreen
 
     private void BuildMission(MissionPlan mission, bool won, VBoxContainer into)
     {
-        if (mission.IsSharp) AddStars(mission, into, 1200);
+        if (mission.IsSharp) AddStars(mission, into, WideTable);
         if (battle.Race != null) into.AddChild(new RaceBoard(battle.Race) { SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
+        // The same order as after every match: out, in quiet letters what few people need, and at the right what comes next.
         HBoxContainer row = Menu.Row(into, 14);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0);
-        Next(battle.Race != null ? T("Back to the table") : T("Main menu"), () => Home?.Invoke(), 250, "back", "Home"); // no text
-        if (battle.Together == null && battle.Race == null) Next(T("Missions"), () => Missions?.Invoke(), 250, "flag", "Missions"); // no text
-        if (Film != null) Next(T("Film"), () => Film(), 210, "film", "Film"); // no text
+        Next(battle.Race != null ? T("Back to the table") : T("Main menu"), () => Home?.Invoke(), battle.Race != null ? 290 : 230, "back", "Home"); // no text
+        if (Film != null) Menu.Link(row, T("Film"), () => Film(), 21).Name = "Film"; // no text
+        if (battle.Together == null && battle.Race == null) Menu.Link(row, T("Missions"), () => Missions?.Invoke(), 21).Name = "Missions"; // no text
+        Menu.Gap(row);
         bool onward = won && mission.Next != null && battle.Race == null; // the last of a campaign has none
         if (battle.Together != null)
         {
@@ -25,11 +26,11 @@ public sealed partial class ResultScreen
             Next(onward ? T("Next mission") : won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 350, onward ? "play" : "again", "Again", true); // no text
             return;
         }
-        if (battle.CanRetry) Next(AsIs($"{(won ? T("Play again") : T("Try again"))}  [{Keys.Short(Act.Support)}]"), () => Again?.Invoke(), 330, "again", "Again", !onward); // no text
-        else Next(won ? T("Play again") : T("Try again"), () => Again?.Invoke(), 290, "again", "Again", !onward); // no text
+        string again = won ? T("Play again") : T("Try again");
+        Next(battle.CanRetry ? AsIs($"{again}  [{Keys.Short(Act.Support)}]") : again, () => Again?.Invoke(), 310, "again", "Again", !onward); // no text
         if (onward) Next(mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke(), 350, "play", "Onward", true); // no text
 
-        void Next(string name, Action press, float width, string icon, string node, bool main = false) => Menu.Key(row, name, press, width, 64, main ? Menu.Kind.Main : Menu.Kind.Plain, 25, icon).Name = node;
+        void Next(string name, Action press, float width, string icon, string node, bool main = false) => Menu.Key(row, name, press, width, 60, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon).Name = node;
     }
 
     /// <summary>The three stars, with what each is for. Those of this try are gold and the new ones come one after the other; one from an earlier try is only an edge.</summary>

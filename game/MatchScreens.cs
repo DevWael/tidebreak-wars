@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A match that stands still: what to do now, and how it stands.</summary>
 public sealed partial class PauseScreen(Battle battle) : Control
 {
-    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave, Finish, Photo, GiveUp;
+    public event Action? Resume, Save, Load, Restart, Options, Help, Leave, Finish, Photo, GiveUp;
 
     public override void _Ready()
     {
@@ -37,7 +37,6 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Together == null && battle.Race == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry(T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
-        Entry(T("All keys"), "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
         if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
@@ -59,16 +58,14 @@ public sealed partial class PauseScreen(Battle battle) : Control
             Side(sides, enemy, Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         Menu.Line(right);
-        Fact("clock", T("Time"), $"{Look.Minutes(now.Tick)}");
+        Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
         int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
         HBoxContainer vents = Fact("vent", T("Vents"), Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
         if (now.Owner.Length <= 9) foreach (int owner in now.Owner.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o)) // more have no room, and nobody counts them
             vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
-        if (battle.Base is { } mine) Fact("tank", T("Army"), $"{mine.Supply:N0}");
-        else Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
+        if (battle.Base == null) Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
         Fact("person", T("Enemy"), battle.Together != null ? battle.EnemyName : battle.Mission != null ? battle.Levels : now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
-        Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
         // The sea now, as it looks in this phase.
         SeaClock clock = battle.Tides;
         TidePhase phase = clock.Phase(now.Tick);

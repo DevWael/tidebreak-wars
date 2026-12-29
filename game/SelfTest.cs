@@ -250,9 +250,12 @@ public partial class SelfTest(Main main) : Node
         await Click(Find<Button>(main).Single(b => b.Name == "Country1").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
         Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
-        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id).IsVisibleInTree() && setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
+        Check("all ten countries can be chosen for the enemy", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
         await Click(setup.KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
+        await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("the own country too, by the picture of it", Nation.All.All(n => setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
         await Click(setup.KeyOf("north-korea").GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
@@ -1878,6 +1881,7 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://settings.cfg");
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
+        await Click(FindButton(main, "How to play")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
         await Tap(Key.Escape);

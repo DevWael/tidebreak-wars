@@ -36,7 +36,7 @@ public sealed partial class SetupScreen : ChoiceScreen
         (_window, _leave, _list, _note) = (null, null, null, "");
         _tight = Menu.Tight;
         (_short, _marks) = (Newcomer.HasShortSetup, null);
-        _wishes = null;
+        _own = null;
         _shores.Clear();
         _sea = -1;
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Match set-up"), dark: 0.52f);
@@ -96,10 +96,10 @@ public sealed partial class SetupScreen : ChoiceScreen
         _facts = Menu.Column(panel, _tight ? 3 : 7);
         if (!_short) _facts.CustomMinimumSize = new Vector2(0, _tight ? 96 : 112); // so that nothing jumps from country to country
         if (_short) return;
-        _wishes = Menu.Row(panel, 6);
+        _own = Menu.Row(panel, 12);
     }
 
-    private HBoxContainer? _wishes; // the own colour and place
+    private HBoxContainer? _own; // the own colour and start place
 
     /// <summary>All ten countries in two rows, one for each union.</summary>
     internal static void AddFlags(VBoxContainer into, Dictionary<string, FlagKey> keys, Action<string> choose, float high, int gap)
@@ -290,8 +290,20 @@ public sealed partial class SetupScreen : ChoiceScreen
         ShowCoast();
         Ahead.Want(MatchChoice.Map, MatchChoice.Sea, race: !MatchChoice.Bases);
         _marks?.Show();
+        ShowOwn();
         ShowChanged();
         if (_window == null) Reach(this); // a larger map has new buttons, and a colour can be free again
+    }
+
+    private void ShowOwn()
+    {
+        if (_own == null) return;
+        bool focused = Focused == "Colour0"; // no text
+        foreach (Node old in _own.GetChildren()) { _own.RemoveChild(old); old.QueueFree(); }
+        Menu.Heading(_own, T("You"), 26);
+        Menu.Gap(_own);
+        Wishes(_own, 0, _tight ? 84 : 96);
+        if (focused) Callable.From(() => FocusOn("Colour0")).CallDeferred(); // no text
     }
 
     /// <summary>What makes the own country special, each line with a name.</summary>
