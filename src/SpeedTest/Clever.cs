@@ -27,6 +27,7 @@ internal static class Clever
         {
             Country[] nato = [.. Country.All.Where(c => c.Union == Country.All[0].Union)], soviet = [.. Country.All.Where(c => c.Union != Country.All[0].Union)];
             MatchSetup setup = MatchSetup.Teams((ulong)n, map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich") };
+            if (Said("countries") is { } two) return setup.With(two.Split(',')); // the same match as in tools/look.sh with --teams and --countries, which has the seed 3
             // Each seed is another pair of countries, and both of them get every seat.
             return setup with { Players = [.. setup.Players.Select((p, i) => p with { Computer = p.Side == (swapped ? 1 : 0) ? level : other, Country = ((i + n) % 2 == 0 ? nato[(n / 2 + i) % nato.Length] : soviet[(n / 2 + n / 10 + i) % soviet.Length]).Id })] };
         }
@@ -35,6 +36,7 @@ internal static class Clever
         {
             var all = new List<Loss>[matches];
             var tells = new string[matches];
+            if (args.Contains("before")) Builder.ThinksOf = (_, _) => Thought.None;
             World.Harmed = (world, by, victim, _) => { if (_killers.TryGetValue(world, out string[]? who)) who[victim] = world.TypeOf(by).Id; };
             Parallel.For(0, matches, parallel, n => (all[n], tells[n]) = Look(new Match(Setup(from + n, false)), from + n, minutes, args.Contains("story")));
             World.Harmed = null;
@@ -54,6 +56,7 @@ internal static class Clever
             Builder.ThinksOf = (match, player) => news.TryGetValue(match.Setup, out object? s) && match.Setup.Players[player].Side == (int)s ? (Thought)with : (Thought)without;
             double[] won = new double[matches];
             long ticks = 0, open = 0;
+            int sprung = 0, turned = 0, feigned = 0;
             int first = 0;
             Parallel.For(0, matches * 2, parallel, n =>
             {
@@ -66,10 +69,10 @@ internal static class Clever
                 long mine = Worth(match, me), all = mine + Enumerable.Range(0, match.World.Sides).Where(s => s != me).Sum(s => Worth(match, s));
                 double score = match.Winner < 0 ? mine * 5 > all * 3 ? 1 : mine * 5 < all * 2 ? 0 : 0.5 : match.Winner == me ? 1 : 0;
                 if (args.Contains("each")) lock (won) Console.WriteLine($"{setup.Seed} new={me} winner={match.Winner} tick={match.World.Tick} {match.World.Fingerprint():x}");
-                lock (won) { won[n / 2] += score / 2; ticks += match.World.Tick; if (match.Winner < 0) open++; if (me == 0) first += (int)(score * 2); }
+                lock (won) { won[n / 2] += score / 2; ticks += match.World.Tick; for (int p = 0; p < match.Players.Length; p++) if (match.BuilderOf(p) is { } b) { sprung += b.Sprung; turned += b.Turned; feigned += b.Feigned; } if (match.Winner < 0) open++; if (me == 0) first += (int)(score * 2); }
             });
             double mean = won.Average(), error = Math.Sqrt(won.Sum(w => (w - mean) * (w - mean)) / Math.Max(1, matches - 1) / matches);
-            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}");
+            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}, traps {sprung}, retreats {turned}, feints {feigned}");
             return 0;
         }
     }
@@ -86,9 +89,14 @@ internal static class Clever
         const long near = 80_000L * 80_000;
         var losses = new List<Loss>();
         int players = match.Players.Length;
-        long[] poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
+        int[] seaTold = new int[players];
+        int[,] flats = new int[players, Tide.Cycle / (30 * Second) + 1];
+        long[] seaHeld = new long[players];
+        long[] waits = new long[players], placed = new long[players], poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
         int[] type = new int[world.X.Length], x = new int[world.X.Length], y = new int[world.X.Length], player = new int[world.X.Length], hit = new int[world.X.Length], hurt = new int[world.X.Length];
         var order = new OrderKind[world.X.Length];
+        int[] wasTaken = new int[world.X.Length];
+        int[] wasAboard = new int[world.X.Length], wasCarried = new int[world.X.Length];
         bool[] caught = new bool[world.X.Length], lived = new bool[world.X.Length];
         var text = new System.Text.StringBuilder();
         // Attacks: from when a group is away from home until it is gone or back. What it was, what it lost, what fell to it.
@@ -98,6 +106,15 @@ internal static class Clever
         while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
         {
             match.Step();
+            // What a person would see: where a trick is played, and where those who play it are some seconds later. For pictures with tools/look.sh.
+            if (story)
+                for (int p = 0; p < players; p++)
+                {
+                    if (match.BuilderOf(p)?.LastTrick is not { Tick: >= 0 } trick || (world.Tick - 1 - trick.Tick) is var ago && ago != 0 && ago != 12 * Second && ago != 24 * Second && ago != 36 * Second) continue;
+                    int[] who = [.. trick.Who.Where(i => world.Alive[i])];
+                    string there = who.Length == 0 ? "nobody left" : $"{who.Length} at {who.Sum(i => (long)world.X[i]) / who.Length / 1000},{who.Sum(i => (long)world.Y[i]) / who.Length / 1000}, spread {who.Max(i => Math.Abs(world.X[i] - who.Sum(o => (long)world.X[o]) / who.Length)) / 1000}";
+                    text.AppendLine(ago > 0 ? $"      tick {world.Tick}: {there}, for {who.Sum(i => world.TypeOf(i).Cost)}" : $"   TRICK tick {trick.Tick} {world.Map.Clock.Phase(trick.Tick)}: {match.Setup.Players[p].Country} {trick.What}, {world.Map.CentreX(trick.From) / 1000},{world.Map.CentreY(trick.From) / 1000} to {world.Map.CentreX(trick.To) / 1000},{world.Map.CentreY(trick.To) / 1000}: {there}, for {who.Sum(i => world.TypeOf(i).Cost)}");
+                }
             foreach (Event e in world.Events)
             {
                 int i = e.Unit;
@@ -114,15 +131,39 @@ internal static class Clever
             }
             for (int i = 0; i < world.Count; i++)
             {
+                if (world.Alive[i] && !lived[i] && world.TypeOf(i) is { IsBuilding: true, IsOfPlace: false } && world.Tick > 10) placed[world.Player[i]]++;
                 lived[i] = world.Alive[i];
                 if (!lived[i]) continue;
-                (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && world.IsCaught(i));
+                (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && !world.IsAboard(i) && world.IsCaught(i));
+                if (world.IsLifted(i) && !world.IsAboard(i) && world.LifterOf(i) is >= 0 and var by && world.Team[by] != world.Team[i]) wasTaken[i] = world.Tick;
+                if (world.IsAboard(i)) wasAboard[i] = world.Tick;
+                if (world.Kind[i] == Mover.Land && world.IsCarried(i)) wasCarried[i] = world.Tick;
             }
             if (world.Tick % (5 * Second) != 0) continue;
+            // What each of them has, and what of the enemy's nothing of it could hit.
+            if (story && world.Tick % (60 * Second) == 0)
+                for (int p = 0; p < players; p++)
+                {
+                    var own = Enumerable.Range(0, world.Count).Where(i => lived[i] && world.Player[i] == p && world.TypeOf(i) is { Damage: > 0 } or { Role: Role.Airfield }).GroupBy(i => world.Type[i]).Select(g => (Type: world.Types[g.Key], Count: g.Count())).OrderByDescending(g => g.Type.Cost * g.Count).ToArray();
+                    text.AppendLine($"   HAS minute {world.Tick / 1200} {match.Setup.Players[p].Country} for {own.Sum(o => o.Type.Cost * o.Count) / 1000}k: {string.Join(", ", own.Take(12).Select(o => $"{o.Count} {o.Type.Id}"))}; against aircraft: {string.Join(", ", own.Where(o => world.Types.GunFor(o.Type.Index, world.Types.Find("zeppelin")) != null).Select(o => $"{o.Count} {o.Type.Id}"))}; {match.BuilderOf(p)?.Sky}");
+                }
+            // On the flats: at which second of the normal tide its fighting vehicles stand on ground that the sea will cover.
+            for (int i = 0; i < world.Count; i++)
+                if (lived[i] && !world.IsLifted(i) && world.Kind[i] == Mover.Land && world.TypeOf(i).Damage > 0 && world.CellOf(i) is var on && world.Map.EverOpen(Mover.Land, on) && !world.Map.NeverCloses(Mover.Land, on)) flats[player[i], world.Map.Clock.At(world.Tick) / (30 * Second)]++;
+            // Five or more of one player in the water at once: who, with which order, and how long the sea is there already.
+            for (int p = 0; p < players; p++)
+            {
+                int[] held = [.. Enumerable.Range(0, world.Count).Where(i => lived[i] && caught[i] && world.Player[i] == p && world.TypeOf(i).Damage > 0)];
+                seaHeld[p] += held.Length;
+                if (held.Length < 5 || world.Tick < seaTold[p] + 60 * Second) continue;
+                seaTold[p] = world.Tick;
+                text.AppendLine($"   SEA minute {world.Tick / 1200.0:F1} {world.Map.Clock.Phase(world.Tick)}, {world.Map.Clock.TicksToNextPhase(world.Tick) / Second} s to the next: {match.Setup.Players[p].Country} has {held.Length} in the water at {world.X[held[0]] / 1000},{world.Y[held[0]] / 1000}: {string.Join(", ", held.GroupBy(i => $"{world.TypeOf(i).Id} {world.Order[i]}{(world.Aim[i] >= 0 ? " fighting" : "")}{(world.IsMoving(i) ? " moving" : " standing")}").OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Count()} {g.Key}"))}");
+            }
             for (int p = 0; p < players; p++)
             {
                 PlayerState state = match.Players[p];
                 if (state.LowPower) dark[p]++;
+                waits[p] += 5 * state.Queue.Count(j => j.Ready);
                 rich[p] += state.Money;
                 long away = 0;
                 for (int i = 0; i < world.Count; i++) if (lived[i] && world.Player[i] == p && world.TypeOf(i) is { IsBuilding: false, Damage: > 0, Jet: false, Mover: not Mover.Ship } u && !AtHome(p, world.X[i], world.Y[i])) away += u.Cost;
@@ -140,11 +181,13 @@ internal static class Clever
                 if (lived[i] && world.TypeOf(i) is { IsBuilding: false, Damage: > 0, Jet: false } t) { army[player[i]] += t.Cost; if (world.Order[i] == OrderKind.None && world.Aim[i] < 0) idle[player[i]] += t.Cost; }
         }
         long looks = Math.Max(1, world.Tick / (5 * Second));
-        text.AppendLine($"match {number}: {string.Join(" against ", match.Setup.Players.Select(p => $"{p.Country} {p.Computer}"))}, winner {match.Winner} after {world.Tick / 1200} min; idle army {string.Join("/", idle.Select((v, p) => v * 100 / Math.Max(1, army[p])))} %, money lying {string.Join("/", rich.Select(v => v / looks))}, low power {string.Join("/", dark.Select(v => v * 100 / looks))} %, waits for money {string.Join("/", poor.Select(v => v * 100 / looks))} %");
+        text.AppendLine($"match {number}: {string.Join(" against ", match.Setup.Players.Select(p => $"{p.Country} {p.Computer}"))}, winner {match.Winner} after {world.Tick / 1200} min; idle army {string.Join("/", idle.Select((v, p) => v * 100 / Math.Max(1, army[p])))} %, money lying {string.Join("/", rich.Select(v => v / looks))}, low power {string.Join("/", dark.Select(v => v * 100 / looks))} %, waits for money {string.Join("/", poor.Select(v => v * 100 / looks))} %, buildings {string.Join("/", placed)}, each waited {string.Join("/", waits.Select((v, p) => v / Math.Max(1, placed[p])))} s for its ground");
         // The most expensive half minutes: what one of them lost in one place, and what the other lost there.
         if (story)
             foreach (var g in losses.GroupBy(l => (l.Player, Time: l.Tick / (45 * Second), l.X / 150, l.Y / 150)).OrderByDescending(g => g.Sum(l => l.Cost) - Others(g.First(), g.Key.Player, g.Key.Time)).Take(6))
                 text.AppendLine($"   minute {g.First().Tick / 1200.0:F1} {world.Map.Clock.Phase(g.First().Tick)}: {match.Setup.Players[g.Key.Player].Country} loses {g.Sum(l => l.Cost)} for {Others(g.First(), g.Key.Player, g.Key.Time)} at {g.First().X},{g.First().Y}: {string.Join(", ", g.GroupBy(l => l.Why + ": " + l.What).OrderByDescending(w => w.Sum(l => l.Cost)).Take(5).Select(w => $"{w.Count()} {w.Key}"))}");
+        text.AppendLine($"   in the water: {string.Join("/", seaHeld.Select(v => v * 5))} unit seconds");
+        if (story) for (int p = 0; p < players; p++) text.AppendLine($"   on the flats, for each half minute of the tide from low water on: {match.Setup.Players[p].Country} {string.Join(" ", Enumerable.Range(0, flats.GetLength(1)).Select(n => flats[p, n]))}");
         if (story) foreach (var t in told) text.AppendLine(t.Text);
         text.AppendLine($"   attacks: {string.Join(", ", Enumerable.Range(0, players).Select(p => told.Where(t => t.Player == p) is var own ? $"{own.Count()} ({own.Count(t => t.Lost > t.Won * 3 / 2)} bad), lost {own.Sum(t => t.Lost)}, destroyed {own.Sum(t => t.Won)}" : ""))}");
         return (losses, text.ToString());
@@ -171,13 +214,16 @@ internal static class Clever
             }
             odds = (int)((friends + what.Cost) * 100 / Math.Max(1, foes));
             bool atHome = home < 110_000L * 110_000;
-            if (how == EventKind.Drowned) return "drowned";
+            if (wasAboard[i] > world.Tick - 5 * Second && wasAboard[i] > 0) return "lost with its transport";
+            if (wasTaken[i] > world.Tick - 10 * Second && wasTaken[i] > 0) return "picked up by an enemy aircraft and let fall";
+            if (wasCarried[i] > world.Tick - 20 * Second && wasCarried[i] > 0 && (caught[i] || how == EventKind.Drowned)) return "lost with the rig that carried it over the water";
+            if (how == EventKind.Drowned) return $"drowned, order {order[i]}, {(atHome ? "at home" : "away")}";
             if (what.Role == Role.GoldTruck) return "truck";
             if (what.IsBuilding) return what.OnVent ? "extractor" : idlers > 3000 ? "building, with an idle army near" : "building";
             if (what.Role == Role.Scout) return "scout";
             if (what.Jet) return "aircraft";
             if (what.Mover == Mover.Ship) return odds < 60 ? "ship, outnumbered" : "ship";
-            if (caught[i]) return "shot while the sea held it";
+            if (caught[i]) return $"shot while the sea held it, order {order[i]}, {(atHome ? "at home" : "away")}";
             string place = atHome ? "at home" : "away";
             if (what.Damage == 0) return "helper " + place;
             if (shooters * 2 > foes) return "helpless against its killers " + place;
