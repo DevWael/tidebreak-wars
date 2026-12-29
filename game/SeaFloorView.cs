@@ -30,6 +30,7 @@ public sealed partial class SeaFloorView : Node3D
     public SeaFloorView(Landscape land)
     {
         _land = land;
+        _carpet.Tell("tone", SeaFloor.ClimateOf(land.Id) switch { SeaClimate.Fire => new Vector3(0.36f, 0.42f, 0.42f), SeaClimate.Cold => new Vector3(0.80f, 0.82f, 0.85f), SeaClimate.Desert => new Vector3(1.45f, 1.30f, 1.05f), _ => new Vector3(0.85f, 0.9f, 0.85f) });
         int kinds = Enum.GetValues<SeaKind>().Length;
         Aabb field = new(new Vector3(-100, -50, -100), new Vector3(land.MapWide + 200, 120, land.MapHigh + 200));
         (_near, _far) = (new Throng[kinds], new Throng[kinds]);
