@@ -151,7 +151,7 @@ public class SpecialUnitTests
             int theirs = Today.Home(1, Mover.Land);
             foreach (int side in new[] { -1, 1 }) match.World.Add(Type("markhor"), 1, theirs + side * 16);
             for (int n = 0; n < 2; n++) match.World.Add(Type("fusion-plant"), 0, Home - 20 + (n * 14 - 7) * Grid.Width);
-            match.World.Add(Type("missile-silo"), 0, Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(Type("missile-silo"), c)).MinBy(c => Grid.Between(c, Home)));
+            match.World.Add(Type("missile-silo"), 0, Today.Nearest(match.World.Map, Home, 0, c => match.World.CanPlace(Type("missile-silo"), c)));
             Run(match, 5);
             match.Players[0].Charge = Power.FirstCharge;
             match.Give(new Command(0, OrderKind.Strike, theirs, -1, [], Type: Type("missile-silo")));

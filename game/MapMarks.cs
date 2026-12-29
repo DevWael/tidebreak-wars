@@ -83,8 +83,7 @@ public sealed class MapMarks
     public void Add(Shape shape, Vector2 at, float heading, float size, Color fill, Color edge, float line = 1.1f)
     {
         var turn = new Vector2(Mathf.Sin(heading), Mathf.Cos(heading));
-        Ring(shape.Corners.Length, n => (at + Turned(shape.Corners[n] * size, turn), Turned(shape.Out[n], turn)), at, fill, fill, edge, line);
-        static Vector2 Turned(Vector2 v, Vector2 to) => new(v.X * to.X - v.Y * to.Y, v.X * to.Y + v.Y * to.X);
+        Ring(shape, at, turn, size, at, fill, fill, edge, line);
     }
 
     // The signs of the teams, upright, in the order of Sign. The two bars are one shape drawn twice.
@@ -121,7 +120,7 @@ public sealed class MapMarks
         Vector2 middle = roof.GetCenter(), reach = roof.Size / 2;
         float thick = Math.Min(reach.X, reach.Y) * 0.24f;
         var bar = new Shape(new(middle.X + reach.X - 2 * thick, roof.Position.Y), new(roof.End.X, roof.Position.Y), new(middle.X - reach.X + 2 * thick, roof.End.Y), new(roof.Position.X, roof.End.Y));
-        Ring(4, n => (bar.Corners[n], bar.Out[n]), middle, Bar, Bar, new Color(Bar, 0), 0);
+        Ring(bar, Vector2.Zero, Straight, 1, middle, Bar, Bar, new Color(Bar, 0), 0);
     }
 
     /// <summary>A building as a part of a base: a flat ground without an edge, that runs into the next one.</summary>
@@ -138,17 +137,20 @@ public sealed class MapMarks
     {
         Vector2 a = box.Position, b = box.End;
         var shape = new Shape(new(a.X + cut, a.Y), new(b.X - cut, a.Y), new(b.X, a.Y + cut), new(b.X, b.Y - cut), new(b.X - cut, b.Y), new(a.X + cut, b.Y), new(a.X, b.Y - cut), new(a.X, a.Y + cut));
-        Ring(8, n => (shape.Corners[n], shape.Out[n]), box.GetCenter(), top, bottom, edge, line);
+        Ring(shape, Vector2.Zero, Straight, 1, box.GetCenter(), top, bottom, edge, line);
     }
 
-    /// <summary>The filling, its edge, and a soft end of both. Top and bottom are the colours of the upper and the lower corners.</summary>
-    private void Ring(int count, Func<int, (Vector2 At, Vector2 Out)> corner, Vector2 middle, Color top, Color bottom, Color edge, float line)
+    private static readonly Vector2 Straight = new(1, 0);
+    private static Vector2 Turned(Vector2 v, Vector2 to) => new(v.X * to.X - v.Y * to.Y, v.X * to.Y + v.Y * to.X);
+
+    /// <summary>The filling, its edge, and a soft end of both. Top and bottom are the colours of the upper and the lower corners. The shape is moved to a place, turned and made larger.</summary>
+    private void Ring(Shape shape, Vector2 to, Vector2 turn, float size, Vector2 middle, Color top, Color bottom, Color edge, float line)
     {
-        int first = _points.Count;
+        int first = _points.Count, count = shape.Corners.Length;
         Put(middle, top.Lerp(bottom, 0.5f));
         for (int n = 0; n < count; n++)
         {
-            (Vector2 at, Vector2 away) = corner(n);
+            (Vector2 at, Vector2 away) = (to + Turned(shape.Corners[n] * size, turn), Turned(shape.Out[n], turn));
             Put(at, at.Y <= middle.Y ? top : bottom);
             Put(at + away * Soft, edge);
             Put(at + away * (Soft + line), edge);
@@ -157,10 +159,11 @@ public sealed class MapMarks
         for (int n = 0; n < count; n++)
         {
             int a = first + 1 + n * 4, b = first + 1 + (n + 1) % count * 4;
-            _corners.AddRange([first, a, b]);
-            for (int k = 0; k < 3; k++) _corners.AddRange([a + k, a + k + 1, b + k, b + k, a + k + 1, b + k + 1]);
+            Three(first, a, b);
+            for (int k = 0; k < 3; k++) { Three(a + k, a + k + 1, b + k); Three(b + k, a + k + 1, b + k + 1); }
         }
         void Put(Vector2 at, Color colour) { _points.Add(at); _colours.Add(colour); }
+        void Three(int a, int b, int c) { _corners.Add(a); _corners.Add(b); _corners.Add(c); }
     }
 
     /// <summary>Draws what was added since the last time.</summary>
