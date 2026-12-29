@@ -3973,7 +3973,7 @@
   "Beaten by {0}": "격파: {0}",
   "Round {0}": "{0}라운드",
   "New war": "새 전쟁",
-  "The coast is ours": "우리 팀이 해안을 모두 차지했습니다"
+  "The coast is ours": "해안은 우리 것입니다"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "군함",
