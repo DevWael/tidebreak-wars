@@ -35,6 +35,7 @@ internal static class Clever
         {
             var all = new List<Loss>[matches];
             var tells = new string[matches];
+            if (args.Contains("before")) Builder.ThinksOf = (_, _) => Thought.None;
             World.Harmed = (world, by, victim, _) => { if (_killers.TryGetValue(world, out string[]? who)) who[victim] = world.TypeOf(by).Id; };
             Parallel.For(0, matches, parallel, n => (all[n], tells[n]) = Look(new Match(Setup(from + n, false)), from + n, minutes, args.Contains("story")));
             World.Harmed = null;
@@ -91,7 +92,7 @@ internal static class Clever
         long[] poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
         int[] type = new int[world.X.Length], x = new int[world.X.Length], y = new int[world.X.Length], player = new int[world.X.Length], hit = new int[world.X.Length], hurt = new int[world.X.Length];
         var order = new OrderKind[world.X.Length];
-        bool[] caught = new bool[world.X.Length], lived = new bool[world.X.Length];
+        bool[] aboard = new bool[world.X.Length], caught = new bool[world.X.Length], lived = new bool[world.X.Length];
         var text = new System.Text.StringBuilder();
         // Attacks: from when a group is away from home until it is gone or back. What it was, what it lost, what fell to it.
         var waves = new (int Begun, long Most, long Lost, long Won, int Cores)[players];
@@ -118,7 +119,8 @@ internal static class Clever
             {
                 lived[i] = world.Alive[i];
                 if (!lived[i]) continue;
-                (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && world.IsCaught(i));
+                (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && !world.IsAboard(i) && world.IsCaught(i));
+                aboard[i] = world.IsAboard(i);
             }
             if (world.Tick % (5 * Second) != 0) continue;
             // Five or more of one player in the water at once: who, with which order, and how long the sea is there already.
@@ -183,6 +185,7 @@ internal static class Clever
             }
             odds = (int)((friends + what.Cost) * 100 / Math.Max(1, foes));
             bool atHome = home < 110_000L * 110_000;
+            if (aboard[i]) return "lost with its transport";
             if (how == EventKind.Drowned) return $"drowned, order {order[i]}, {(atHome ? "at home" : "away")}";
             if (what.Role == Role.GoldTruck) return "truck";
             if (what.IsBuilding) return what.OnVent ? "extractor" : idlers > 3000 ? "building, with an idle army near" : "building";
