@@ -132,7 +132,7 @@ public partial class Battle
         {
             Vector3 point = from + way * t;
             if (point.Y > 90 && way.Y >= 0) break;
-            if (point.Y > (from.Y < level ? StandsAt(point.X, point.Z) : Math.Max(level, StandsAt(point.X, point.Z)))) continue;
+            if (!InIsle(point) && point.Y > (from.Y < level ? StandsAt(point.X, point.Z) : Math.Max(level, StandsAt(point.X, point.Z)))) continue;
             ground = t;
             break;
         }
@@ -223,6 +223,7 @@ public partial class Battle
     private bool IsFilled(Vector3 at)
     {
         const float air = 0.7f; // around the lens
+        if (InIsle(at, 2)) return true;
         ReadOnlySpan<Vector2> around = [new(0, 0), new(air, 0), new(-air, 0), new(0, air), new(0, -air)];
         foreach (Vector2 off in around)
         {

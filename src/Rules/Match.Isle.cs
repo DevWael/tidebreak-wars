@@ -589,6 +589,8 @@ public sealed partial class Match
             IsleRaider crew = IsleCrews[n];
             int i = World.SlotOf(crew.Id);
             if (i < 0) { IsleCrews.RemoveAt(n); continue; }
+            // Somebody else leads him now, for a while or for good: nobody takes him away from there.
+            if (World.Player[i] != Raider) { IsleCrews[n] = crew with { AtX = World.X[i], AtY = World.Y[i], Since = World.Tick }; continue; }
             if (World.IsFighting(i) || Square(World.X[i] - crew.AtX) + Square(World.Y[i] - crew.AtY) > 15_000L * 15_000) crew = crew with { AtX = World.X[i], AtY = World.Y[i], Since = World.Tick };
             int still = World.Tick - crew.Since;
             if (still > 2 * IsleRest) { World.Remove(i, World.IsSeenByEnemy(i) ? EventKind.Destroyed : EventKind.Withdrew); IsleCrews.RemoveAt(n); continue; }
@@ -619,9 +621,23 @@ public sealed partial class Match
     private void EndOfIsle()
     {
         if (Winner >= 0 || World.Isle is { FellAt: > 0 }) return;
-        for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { HandOver(); return; }
+        for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { TellWhoFell(World.Isle!); HandOver(); return; }
         for (int p = 0; p < Raider; p++) Players[p].Out = true;
         Winner = Setup.Players[Raider].Side;
+    }
+
+    /// <summary>As in survival: a person whose last base is gone gets back what he had paid for, and all hear of it. When a friend has given him a new one they hear that too.</summary>
+    private void TellWhoFell(Isle isle)
+    {
+        if (isle.Defenders < 2) return;
+        for (int p = 0; p < Raider; p++)
+        {
+            if (Setup.Players[p].Computer != null || Players[p].Out || HasCore(p) == ((isle.Down >> p & 1) == 0)) continue;
+            isle.Down ^= 1 << p;
+            bool fell = (isle.Down >> p & 1) != 0;
+            if (fell) while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
+            Tell(fell ? EventKind.PlayerDown : EventKind.PlayerUp, p, -1);
+        }
     }
 
     private void AddIsle(ref Hash hash)

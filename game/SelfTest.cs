@@ -187,6 +187,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { await CheckWild(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=wrecks")) { await CheckWrecks(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=under")) { await CheckUnderSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sea")) { await CheckSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
@@ -206,7 +207,10 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=isle2")) { await CheckIsleSeams(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hurry")) { await CheckHurry(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=kinds")) { await CheckKinds(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=mixed")) { await CheckMixed(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }

@@ -41,6 +41,9 @@ public partial class Battle
         if (delta > 0) StirIsle(isle, tick, level, delta);
     }
 
+    /// <summary>Whether a place is in the rock of the walking island as it is drawn, also while it leans. Below its belly one can go through between its legs.</summary>
+    private bool InIsle(Vector3 place, float room = 0) => _isle != null && _isle.Body.AffineInverse() * place is var at && at.Y > -room && IsleView.IsRock(at.X, at.Y, at.Z, room);
+
     private float? AimOfIsle(int gun)
     {
         if (_isleAims[gun].Until > _clock) return _isleAims[gun].Way;

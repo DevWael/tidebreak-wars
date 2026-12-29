@@ -39,9 +39,9 @@ public partial class Battle
         (_breakage.Level, _breakage.Dived, _breakage.Tick) = (level, _dive is { Near: true }, Now.Tick);
         if (_toLay == null)
         {
-            IEnumerable<Sunk> all = Replay is { } show ? show.Sunken.Until(Now.Tick).Where(s => show.Eyes < 0 || (s.Known >> show.Eyes & 1) != 0) : _sunken;
-            _toLay = [.. all.TakeLast(MostSunken)];
-            if (Replay != null) _sunken.AddRange(_toLay);
+            // One that goes down in this very picture breaks before the eyes of the player and is known already.
+            if (Replay is { } show) _sunken.InsertRange(0, show.Sunken.Until(Now.Tick).Where(s => (show.Eyes < 0 || (s.Known >> show.Eyes & 1) != 0) && !_sunken.Exists(k => k.Unit == s.Unit && Math.Abs(k.Tick - s.Tick) <= 2)).TakeLast(MostSunken));
+            _toLay = [.. _sunken.Where(s => !_breakage.All.Any(b => b.Keeps && b.Sank == s.Tick)).TakeLast(MostSunken)];
         }
         if (_toLay.Count == 0) return;
         Sunk next = _toLay[0];
