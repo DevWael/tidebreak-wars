@@ -104,7 +104,17 @@ public sealed class Edges
         if (!camera.IsInsideTree()) return;
         _eye = camera.GlobalPosition;
         _points = (Weigh.Lines > 0 ? Weigh.Lines : camera.GetWindow().Size.Y * camera.GetViewport().Scaling3DScale) / (2 * Mathf.Tan(Mathf.DegToRad(camera.Fov) / 2));
-        foreach (Plane side in camera.GetFrustum()) if (_count < 6) _sides[_count++] = side;
+        _count = Of(camera, _sides);
+    }
+
+    /// <summary>The sides of what a camera sees. The list of the engine is given back at once: what waits to be cleared away makes a clean-up longer.</summary>
+    public static int Of(Camera3D camera, Span<Plane> into)
+    {
+        Godot.Collections.Array<Plane> sides = camera.GetFrustum();
+        int count = 0;
+        foreach (Plane side in sides) if (count < into.Length) into[count++] = side;
+        ((Godot.Collections.Array)sides).Dispose();
+        return count;
     }
 
     /// <summary>How many points of the picture something of this size is long at a place.</summary>

@@ -56,10 +56,10 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         float run = Math.Clamp(since * power.Speed * Tide.TicksPerSecond / 1000f, 0, length);
         float high = Match.HeightOfWave(power, (int)(run * 1000)) / 1000f;
         high *= Mathf.SmoothStep(-Swells, -0.2f, since) * Mathf.SmoothStep(lasts + Drains, lasts - 1.5f, since);
-        _water!.SetShaderParameter("run", run);
-        _water.SetShaderParameter("level", at.Level);
-        _water.SetShaderParameter("height", high);
-        _water.SetShaderParameter("thin", Mathf.SmoothStep(lasts + Drains * 0.4f, lasts + Drains, since));
+        _water!.Tell("run", run);
+        _water.Tell("level", at.Level);
+        _water.Tell("height", high);
+        _water.Tell("thin", Mathf.SmoothStep(lasts + Drains * 0.4f, lasts + Drains, since));
         if (since > -1.5f && since < lasts) Break(from, way, side, power.Outer / 1000f, run, high, at);
         Vector3 front = from + way * run;
         Vector3 off = at.Focus - front;
@@ -92,12 +92,12 @@ public sealed partial class WaveStrike(Terrain terrain, Effects effects) : Strik
         }
         _water = new ShaderMaterial { Shader = GD.Load<Shader>("res://wave.gdshader"), RenderPriority = 1 };
         Terrain.Teach(_water);
-        _water.SetShaderParameter("stops", Handed.Texture(picture));
-        _water.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
-        _water.SetShaderParameter("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
-        _water.SetShaderParameter("start", from);
-        _water.SetShaderParameter("ahead", new Vector2(way.X, way.Z));
-        _water.SetShaderParameter("half_wide", power.Outer / 1000f);
+        _water.Tell("stops", Handed.Texture(picture));
+        _water.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        _water.Tell("waves", GD.Load<CompressedTexture2DArray>("res://assets/terrain/waves.webp"));
+        _water.Tell("start", from);
+        _water.Tell("ahead", new Vector2(way.X, way.Z));
+        _water.Tell("half_wide", power.Outer / 1000f);
         AddChild(_drift = new WaveDrift(Terrain, strike.Start, length, power.Outer / 1000f));
         AddChild(_wave = new MeshInstance3D { Mesh = _sheet, MaterialOverride = _water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-100, -20, -100), new Vector3(Terrain.Land.MapWide + 200, 60, Terrain.Land.MapHigh + 200)) });
     }

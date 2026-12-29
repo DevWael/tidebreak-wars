@@ -530,15 +530,19 @@ public sealed class Catalogue
 
     public int Find(string id)
     {
-        int type = Array.FindIndex(_types, t => t.Id == id);
-        return type >= 0 ? type : throw new KeyNotFoundException($"There is no unit '{id}' in units.csv");
+        for (int t = 0; t < _types.Length; t++) if (_types[t].Id == id) return t;
+        throw new KeyNotFoundException($"There is no unit '{id}' in units.csv");
     }
 
     /// <summary>Percent of its damage that one type does to another. 0 when it cannot shoot at it.</summary>
     public int Against(int type, int enemy) => _against[type * _types.Length + enemy];
 
     /// <summary>The type with this role in a union, or -1: see UnitType.Role.</summary>
-    public int Find(string army, Role role) => Array.FindIndex(_types, t => t.Army == army && t.Role == role);
+    public int Find(string army, Role role)
+    {
+        for (int t = 0; t < _types.Length; t++) if (_types[t].Role == role && _types[t].Army == army) return t;
+        return -1;
+    }
 
     /// <summary>The weapon that a type uses against another, or null when none of them can hit it.</summary>
     /// <summary>The most that the size of an enemy can add to a range, without giants and what belongs to the walking island, and with them. In mm.</summary>
