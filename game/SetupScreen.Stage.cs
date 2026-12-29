@@ -86,30 +86,26 @@ public sealed partial class SetupScreen
         PlaceNotices();
     }
 
-    /// <summary>The square of the map on the stage: the largest one in which every start place lies well inside, away from the edges and from what stands above and below.</summary>
+    /// <summary>For the self-test: the picture of the coast is there, in its own shape, and every corner of it lies between the edges.</summary>
+    internal bool WholeCoast
+    {
+        get
+        {
+            Rect2 map = _map.GetRect();
+            Vector2 picture = _mapPicture.GetSize();
+            bool Between(float x, float y) => Math.Min(x, Size.X - x) >= Room + Slant * (1 - y / FootTop) && y >= 16 + Kit.High && y <= FootTop;
+            return picture.X > 0 && Math.Abs(map.Size.X / map.Size.Y - picture.X / picture.Y) < 0.01f && Between(map.Position.X, map.Position.Y) && Between(map.End.X, map.Position.Y) && Between(map.Position.X, map.End.Y) && Between(map.End.X, map.End.Y);
+        }
+    }
+
+    /// <summary>The map on the stage: all of the coast is seen between the two edges, below the fields and above the name.</summary>
     private Rect2 Fit(bool ready)
     {
-        Vector2 room = _stage.Size;
-        float most = Math.Max(room.X, room.Y), away = MapMarks.Reach + 14;
-        if (!ready)
-        {
-            float calm = Math.Min(room.X - 2 * Slant, room.Y - Above - Below);
-            return new Rect2(new Vector2((room.X - calm) / 2, Above), Vector2.One * calm);
-        }
-        Vector2[] places = [.. MatchChoice.Plan.Starts.Select(s => ShareOf(_mapPicture, s.Land))];
-        for (float side = most; side > 200; side *= 0.98f)
-        {
-            float low = places.Max(p => Above + away - p.Y * side), high = places.Min(p => room.Y - Below - away - p.Y * side);
-            if (low > high) continue;
-            float top = Math.Clamp((room.Y - side) / 2, low, high), from = float.MinValue, to = float.MaxValue;
-            foreach (Vector2 place in places)
-            {
-                float inset = Slant * (1 - (top + place.Y * side) / room.Y) + away + 8;
-                (from, to) = (Math.Max(from, inset - place.X * side), Math.Min(to, room.X - inset - place.X * side));
-            }
-            if (from <= to) return new Rect2(Math.Clamp((room.X - side) / 2, from, to), top, side, side);
-        }
-        return new Rect2((room - Vector2.One * room.Y) / 2, Vector2.One * room.Y);
+        Vector2 room = _stage.Size, picture = ready ? _mapPicture.GetSize() : Vector2.One;
+        float shape = picture.X / picture.Y, above = 16 + Kit.High + 6, foot = room.Y - Below + 8, lean = 2 * Slant / room.Y;
+        // As low as it can stand: there is the most room between the edges.
+        float high = Math.Min(foot - above, (room.X - 16 - lean * (room.Y - foot)) / (shape + lean));
+        return new Rect2((room.X - high * shape) / 2, foot - high, high * shape, high);
     }
 
     private bool OnStage(Vector2 at) => at.Y > Above && at.Y < FootTop - Below && Math.Min(at.X, Size.X - at.X) > Room + Slant * (1 - at.Y / FootTop) + 10;
@@ -250,7 +246,7 @@ public sealed partial class SetupScreen
             }
             c = mix(vec3(0.043, 0.165, 0.251), c, there);
             float from_top = UV.y * size.y, from_foot = size.y - from_top;
-            float shade = max(0.75 * (1.0 - smoothstep(20.0, 110.0, from_top)), 0.86 * (1.0 - smoothstep(40.0, 190.0, from_foot)));
+            float shade = max(0.75 * (1.0 - smoothstep(20.0, 110.0, from_top)), 0.86 * (1.0 - smoothstep(60.0, 135.0, from_foot)));
             COLOR = vec4(mix(c, vec3(0.02, 0.05, 0.08), shade), clamp(edge, 0.0, 1.0));
         }
         """ }; // no text

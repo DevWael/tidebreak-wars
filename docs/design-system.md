@@ -39,7 +39,7 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Row of a person | One plate: face with flag, name, how he plays, disc. What can be pressed has a quiet arrow, bright under the mouse, the keys or the ring. The cross comes only then. What a row does not have keeps its room, so all discs stand below each other |
 | Side | A small name above its rows, and a thin edge on each: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
-| Disc | Colour and start place in one, as on the map. A die: left to chance |
+| Disc | Colour and start place in one, as on the map. Without a number the place is left to chance, a pale ring the colour too |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
 | Panel | Plain steel without a pattern, also its corners: `Kit.Corner`, 5f7d8c. Its heading is white. Panels beside each other are equally high: with few rows the picture of the enemies fills the room, with many the rows do |
 | Map | Fills its room. Where it has another shape it goes on beyond its edge, darker and out of focus |

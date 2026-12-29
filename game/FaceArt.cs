@@ -63,27 +63,28 @@ public sealed class FaceArt
         return new Rect2(new Vector2(Mathf.Clamp(at.X, 0, 1 - wide), Mathf.Clamp(at.Y, 0, 1 - high)), wide, high);
     }
 
-    private float Ratio => _calm.GetWidth() / (float)_calm.GetHeight();
-    private float Head => Math.Max(0, _spots.Top - 0.125f); // with its hat
 
     /// <summary>The head and the shoulders in a small box, with nothing of the head cut off.</summary>
-    public Rect2 Near(Vector2 box)
+    public Rect2 Near(Vector2 box) => Near(_spots, _calm.GetWidth() / (float)_calm.GetHeight(), box);
+    internal static Rect2 Near(FaceSpots spots, float ratio, Vector2 box)
     {
-        float high = 0.64f, wide = high * box.X / box.Y / Ratio;
-        if (wide < 0.54f) (wide, high) = (0.54f, 0.54f * Ratio * box.Y / box.X);
-        if (wide > 1) (wide, high) = (1, Ratio * box.Y / box.X);
+        float high = 0.64f, wide = high * box.X / box.Y / ratio;
+        if (wide < 0.54f) (wide, high) = (0.54f, 0.54f * ratio * box.Y / box.X);
+        if (wide > 1) (wide, high) = (1, ratio * box.Y / box.X);
         if (high > 1) (wide, high) = (wide / high, 1);
-        return new Rect2(Mathf.Clamp(_spots.Eyes.X - wide / 2, 0, 1 - wide), Mathf.Clamp(Mathf.Lerp(_spots.Top, _spots.Chin, 0.52f) - high * 0.52f, 0, 1 - high), wide, high);
+        return new Rect2(Mathf.Clamp(spots.Eyes.X - wide / 2, 0, 1 - wide), Mathf.Clamp(Mathf.Lerp(spots.Top, spots.Chin, 0.52f) - high * 0.52f, 0, 1 - high), wide, high);
     }
 
     /// <summary>The person in a large box with words at its foot: the whole head stands above them. In a flat box the picture is less wide than its box.</summary>
     /// <param name="above">How high the room above the words is.</param>
-    public (float Wide, Rect2 View) Over(Vector2 box, float above)
+    public (float Wide, Rect2 View) Over(Vector2 box, float above) => Over(_spots, _calm.GetWidth() / (float)_calm.GetHeight(), box, above);
+    internal static (float Wide, Rect2 View) Over(FaceSpots spots, float ratio, Vector2 box, float above)
     {
-        float most = above / (_spots.Chin + 0.02f - Head), whole = Math.Min(Math.Max(box.X / Ratio, box.Y) * 1.05f, most);
-        float high = Math.Min(1, box.Y / whole), seen = Math.Min(box.X, Ratio * whole), wide = seen / (Ratio * whole);
-        float top = (Math.Max(0, _spots.Chin + 0.02f - above / whole) + Head) / 2;
-        return (seen, new Rect2(Mathf.Clamp(_spots.Eyes.X - wide / 2, 0, 1 - wide), Mathf.Clamp(top, 0, 1 - high), wide, high));
+        float head = Math.Max(0, spots.Top - 0.125f); // with its hat
+        float most = above / (spots.Chin + 0.02f - head), whole = Math.Min(Math.Max(box.X / ratio, box.Y) * 1.05f, most);
+        float high = Math.Min(1, box.Y / whole), seen = Math.Min(box.X, ratio * whole), wide = seen / (ratio * whole);
+        float top = (Math.Max(0, spots.Chin + 0.02f - above / whole) + head) / 2;
+        return (seen, new Rect2(Mathf.Clamp(spots.Eyes.X - wide / 2, 0, 1 - wide), Mathf.Clamp(top, 0, 1 - high), wide, high));
     }
 
     /// <summary>The middle of the screen of a machine in a box, and how far it reaches.</summary>

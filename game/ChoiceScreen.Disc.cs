@@ -6,18 +6,18 @@ namespace TidebreakWars.Game;
 // What the rows of the set-up and of the table together share: a face with its flag and name, and one disc for the colour and the start place.
 public abstract partial class ChoiceScreen
 {
-    /// <summary>A disc as on the map: the colour, and in it the number of the place. A die in it: the place is left to chance, or both when the disc has no colour.</summary>
-    /// <param name="die">Whether a place can be chosen, so that none means chance.</param>
-    internal static void PaintDisc(CanvasItem on, Rect2 room, int? colour, int? start, bool mine = false, bool die = false, float most = 21)
+    /// <summary>A disc as on the map: the colour, and in it the number of the place. Without a number the place is left to chance, and a pale ring without a colour both.</summary>
+    internal static void PaintDisc(CanvasItem on, Rect2 room, int? colour, int? start, bool mine = false, float most = 21)
     {
         Vector2 middle = room.GetCenter();
         float reach = Math.Clamp(room.Size.Y * 0.40f, 14, most);
         Color shade = colour is { } c ? Sides.Shade(c) : Open, ink = shade.Luminance > 0.42f ? Menu.Dark : Colors.White;
         on.DrawCircle(middle, reach, mine ? Colors.White : Menu.Dark, true, -1, true);
         on.DrawCircle(middle, reach - 2.5f, shade, true, -1, true);
+        if (colour == null) on.DrawCircle(middle, reach - 6, Kit.Steel, true, -1, true);
         int size = (int)(reach * 1.2f);
+        if (colour == null) ink = Colors.White;
         if (start is { } n) Look.Plain(on, middle + new Vector2(0, size * 0.36f), $"{n + 1}", size, ink, HorizontalAlignment.Center, Look.Strong);
-        else if (colour == null || die) Look.Icon(on, "chance", middle, reach * 1.45f, ink);
     }
 
     /// <summary>The field of a row for the colour and the start place. A press opens one list with both: Pick0 to Pick7 and PickRandom, Spot1 to Spot8 and SpotRandom.</summary>
@@ -27,11 +27,11 @@ public abstract partial class ChoiceScreen
     /// <param name="starts">The same for a start place, and the colour of who has it.</param>
     private protected Button DiscField(Control row, string name, float wide, bool on, string whose, int? colour, int? start, int places, bool random,
         Func<int, (string Who, bool On)> colours, Func<int, (string Who, bool On, int? Colour)> starts, Action<int?> setColour, Action<int?> setStart, bool mine = false, float most = 21) =>
-        Field(row, name, wide, on, (on, room) => PaintDisc(on, room, colour, start, mine, places > 0, most), under =>
+        Field(row, name, wide, on, (on, room) => PaintDisc(on, room, colour, start, mine, most), under =>
         {
             Line[] shades = [.. random ? [new Line("PickRandom", T("Random"), "", true, colour == null, (on, room) => PaintDisc(on, room, null, null), () => Take(setColour, null))] : Array.Empty<Line>(), // no text
                 .. Enumerable.Range(0, Sides.Colours).Select(c => (c, Has: colours(c))).Select(o => new Line($"Pick{o.c}", Sides.ColourNames[o.c], o.Has.Who, o.Has.On, colour == o.c, (on, room) => PaintDisc(on, room, o.c, null), () => Take(setColour, o.c)))]; // no text
-            Line[] spots = places == 0 ? [] : [new Line("SpotRandom", T("Random"), "", true, start == null, (on, room) => PaintDisc(on, room, null, null), () => Take(setStart, null)), // no text
+            Line[] spots = places == 0 ? [] : [new Line("SpotRandom", T("Random"), "", true, start == null, (_, _) => { }, () => Take(setStart, null)), // no text
                 .. Enumerable.Range(0, places).Select(p => (p, Has: starts(p))).Select(o => new Line($"Spot{o.p + 1}", T($"Place {o.p + 1}"), o.Has.Who, o.Has.On, start == o.p, (on, room) => PaintDisc(on, room, start == o.p ? colour : o.Has.Colour, o.p), () => Take(setStart, o.p)))]; // no text
             OpenParts(under, (T($"Colour: {whose}"), 3, shades), (T("Start place"), 3, spots));
         });
@@ -44,6 +44,8 @@ public abstract partial class ChoiceScreen
     {
         /// <summary>The cups of tonight, or nothing. Without a number the cup alone: he has won the last evening.</summary>
         public Func<(bool Cup, int? Number)>? Won { get; init; }
+        /// <summary>Which outline he has while nobody knows him.</summary>
+        public int Which { get; init; }
         /// <summary>This is the player at this computer.</summary>
         public bool Mine { get; init; }
 
@@ -55,7 +57,7 @@ public abstract partial class ChoiceScreen
         protected override void Paint()
         {
             var face = new Rect2(3, 3, (Size.Y - 6) * 1.05f, Size.Y - 6);
-            if (nation == null) Look.Icon(this, "chance", face.GetCenter(), face.Size.Y * 0.8f, Menu.Ink);
+            if (nation == null) Unknown.Draw(this, face, Which, lit: IsHovered());
             else
             {
                 CommanderFace.Draw(this, nation, face);

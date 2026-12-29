@@ -262,14 +262,14 @@ public sealed partial class SetupScreen : ChoiceScreen
             _changed = Menu.Words(_rules, "", Kit.Small, Kit.Changed, Look.Strong);
             _changed.HorizontalAlignment = HorizontalAlignment.Center;
             _changed.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-            (_changed.OffsetTop, _changed.OffsetBottom, _changed.OffsetLeft, _changed.OffsetRight) = (-31, -6, 14, -14);
+            (_changed.OffsetTop, _changed.OffsetBottom, _changed.OffsetLeft, _changed.OffsetRight) = (-26, -3, 14, -14);
         }
         (_changed.Text, _changed.Visible) = (words, words != "");
         int size = Menu.Letters(words, Kit.Small, room, Look.Strong, true);
         _changed.AddThemeFontSizeOverride("font_size", size); // no text
         // The name stands in the upper part, so that there is room for the words below.
-        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) _rules.GetThemeStylebox(state).ContentMarginBottom = words == "" ? 4 : 28; // no text
-        _rules.CustomMinimumSize = new Vector2(Math.Max(170, words == "" ? 0 : Look.Wide(words, size, Look.Strong) + 32), words == "" ? Kit.High : Kit.Tall);
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "disabled"]) _rules.GetThemeStylebox(state).ContentMarginBottom = words == "" ? 4 : 23; // no text
+        _rules.CustomMinimumSize = new Vector2(Math.Max(170, words == "" ? 0 : Look.Wide(words, size, Look.Strong) + 32), Kit.High);
 
         string Words() => Menu.Facts([.. all.Take(said)]) + (said < all.Count ? $"  +{all.Count - said}" : "");
     }
@@ -346,7 +346,7 @@ public sealed partial class SetupScreen : ChoiceScreen
                 for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(Size.X / 2, Size.Y - 9 - (lines.Length - 1 - n) * Kit.Small), lines[n], Menu.Letters(lines[n], Kit.Small, Size.X - 12, Look.Strong, true), Kit.Rest, HorizontalAlignment.Center, Look.Strong);
                 return;
             }
-            Look.Icon(this, "chance", new Vector2(48, Size.Y / 2), 52, Kit.Rest);
+            Unknown.Draw(this, new Rect2(4, 4, 76, Size.Y - 8), 2, lit: true);
             Look.Plain(this, new Vector2(92, Size.Y / 2 + 10), T("SURPRISE ME"), Kit.Title, Kit.Rest, font: Look.Title);
         }
     }
@@ -406,7 +406,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             for (int n = 0; n < lines.Length; n++) Look.Plain(on, new Vector2(box.GetCenter().X, box.End.Y - 9 - (lines.Length - 1 - n) * line), lines[n], letters, locked ? Kit.Quiet : Kit.Rest, HorizontalAlignment.Center, Look.Strong);
         }
 
-        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "chance", CalledOf(plan), Chosen);
+        protected override void Paint() => PaintCoast(this, new Rect2(Vector2.Zero, Size), _picture, "", CalledOf(plan), Chosen);
     }
 
     /// <summary>Draws a flag as large as fits, in its own proportions, on a dark ground of one size: flags have many shapes, their frames have one.</summary>
@@ -440,7 +440,7 @@ public sealed partial class SetupScreen : ChoiceScreen
             if (_nation is not { } nation)
             {
                 Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(0.55f, 0.78f, 0.90f, 0.05f));
-                Look.Icon(this, "chance", Size / 2, Size.Y * 0.4f, new Color(Kit.Quiet, 0.4f)); // no text
+                Unknown.Draw(this, new Rect2(Size.X / 2 - Size.Y * 0.45f, 0, Size.Y * 0.9f, Size.Y), 2);
                 return;
             }
             float foot = Size.Y;
