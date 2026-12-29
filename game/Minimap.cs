@@ -92,6 +92,11 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
                 return;
+            // A key of an order was pressed and now the place follows, as on the ground.
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } order when inside && Battle.Pending != null && Battle.Selected.Count > 0:
+                Battle.OrderToPlace(new Vector3(OnMap(point).X, 0, OnMap(point).Y), order.AltPressed || order.ShiftPressed);
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && ArrowAt(point) is >= 0 and var arrow:
                 Battle.TakeSide(arrow);
                 GetViewport().SetInputAsHandled();
@@ -329,6 +334,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawRect(plate, place.Taker >= 0 ? Gold : side, false, 1.5f);
             Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? Kit.Ground : side);
         }
+        PaintStarts(now, box.Position, scale);
         PaintWalls(now, box.Position, scale);
         PaintBuildings(now, box.Position, scale);
         PaintMines(now, box.Position, scale);
