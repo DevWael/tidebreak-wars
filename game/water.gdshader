@@ -174,7 +174,7 @@ void fragment() {
 	if (full && cloud_shade.w > 0.0) {
 		vec3 back = reflect(way, normalize(vec3((big.r - 0.5) * 0.05, 1.0, (big.g - 0.5) * 0.05)));
 		above = textureLod(cloud_map, (uv + cloud_shade.xy + back.xz / max(back.y, 0.25) * 260.0) * cloud_shade.w, 4.0).g;
-		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z));
+		sky = mix(sky, vec3(dot(sky_far, vec3(0.4))) * vec3(0.96, 1.0, 1.06), 0.6 * smoothstep(0.30, 0.85, above) * step(0.001, cloud_shade.z) * (1.0 - close_look)); // so rough a picture has corners that one sees from near
 	}
 	vec3 half_way = normalize(glitter.xyz - way);
 	float path = max(dot(normalize(vec3(lean.x * 0.75, 1.0, lean.y * 0.75)), half_way), 0.0);

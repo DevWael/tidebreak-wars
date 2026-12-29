@@ -14,6 +14,8 @@ public partial class Battle : Node3D
 {
     private const double TickLength = 1.0 / Tide.TicksPerSecond;
     private static readonly TimeSpan MostWork = TimeSpan.FromMilliseconds(14); // for the ticks of one frame
+    /// <summary>Development only: every picture waits for its tick, however long that takes, so that a film is the same on every computer.</summary>
+    internal static bool WaitsForTicks { get; set; }
     /// <summary>The number in the match of the person at this screen. It is 0, but in a match together everybody has his own. Main sets it before anything of the match is made.</summary>
     public static byte Player { get; internal set; }
 
@@ -294,6 +296,7 @@ public partial class Battle : Node3D
         long start = Stopwatch.GetTimestamp();
         while (_sinceTick >= TickLength && !_done)
         {
+            if (WaitsForTicks) _step.Wait();
             if (!_step.IsCompleted)
             {
                 TimeSpan rest = MostWork - Stopwatch.GetElapsedTime(start);
@@ -301,7 +304,7 @@ public partial class Battle : Node3D
             }
             if (!TurnIsThere()) { _sinceTick = TickLength; break; }
             NextTick();
-            if (Stopwatch.GetElapsedTime(start) > MostWork) break;
+            if (!WaitsForTicks && Stopwatch.GetElapsedTime(start) > MostWork) break;
         }
         _sinceTick = Math.Min(_sinceTick, 2 * TickLength); // what is missed by more than this is not caught up
     }

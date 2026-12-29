@@ -91,6 +91,7 @@ public sealed partial class FilmStrip(Main main) : Node
         Viewport view = GetViewport();
         view.Disable3D = true; // the switch of the render loop alone does not keep a battle from being drawn
         SameLuck(1);
+        Battle.WaitsForTicks = true;
         film.SkipTo(stage.Begins + stage.Shots[..(int)wanted[1]].Sum(s => s.Seconds) + 0.05);
         do await Frame(); while (film.Stage != (int)wanted[0]);
         for (int n = 0; n < 10; n++) await Frame();
