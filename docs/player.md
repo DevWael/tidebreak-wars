@@ -40,6 +40,8 @@ Times are those of the match clock. Sound was off, so what only a voice says was
 | 19 | 2, 12:42 and 1, 11:00 | Two or three signs lie over each other at the target, and one says "the sea is there first" while the other says they would wait. | not read |
 | 20 | 4, 0:30 | The keys of DRAW A PLAN and ASK FOR HELP both look like an empty box with a dot. | not used |
 
+**Four of these twenty were not, or not wholly, the fault of the game.** The machine drew two to four pictures a second, and the game asks once per picture whether the mouse is over a panel; a quick press could therefore go to the wrong one. Played again slowly on the unchanged game: number 5 (the pencil) draws at once. Number 6 does say its reason, "Needs a vent that you hold". Number 9 is partly my own double presses. Number 15 came from killing the program: whoever leaves by the menu finds CONTINUE. The presses are now asked about at the moment they come, so a slow computer no longer does this to anybody.
+
 Also seen: "F without legs" while placing (what legs?). The guide is gone in the second match. A second Harbour Command for 3,500 ordered by mistake. After it fell the picture says "Click to build it" and the card "You need more money". "Put up three chairs" does not say how. After "Look at the door" there is no goal for a minute. A full queue gives every other vehicle a lock. "Buildings cost 1% less" as the strength of a country.
 
 ![The base falls and the picture shows nothing of it](../design/shots/player-base-falls.jpg)
@@ -49,3 +51,27 @@ Also seen: "F without legs" while placing (what legs?). The guide is gone in the
 - The end of a match on Medium shows that the enemy's army was four times mine, and offers PLAY AGAIN on the same level.
 - PLAY TOGETHER: both players are called "Player" until somebody types a name.
 - A friend who leaves turns grey with a small gear in the corner. Whether the match goes on, and against whom, is not said.
+
+## What was repaired
+
+Small things, from the top. No text was added that explains anything: a picture, a better place or a shorter way.
+
+| Moment | Now |
+| --- | --- |
+| 1, 2 | The own base is hit out of sight: the building that is hit stands at the edge of the picture with an arrow to it, red as the alarms are, one at a time. A press goes there. `game/BaseCall.cs` |
+| 3 | Every start place that was not seen yet is a "?" on the small map, as the page before the match shows them. It goes as soon as its ground was seen, whether somebody is there or not. `game/Minimap.Starts.cs` |
+| 4 | An arrow stands over whoever has to be brought to the goal until he is on his way or selected, and a press on the goal takes him and looks there. `game/GoalPanel.cs` |
+| 5, 6 | A press asks what is under the mouse now, and not at the last picture. |
+| 7, 8 | A building that does not fit by a few metres slips to the nearest place where it does, up to 26 m, as an extractor does to its vent. What is too far or not explored is refused with its reason as before. `Battle.FindPlace` |
+| 11 | With an order waiting for its place (attack-move, patrol, guard) a press on the small map gives it there. |
+| 12 | What was asked for keeps its ring for six seconds, on the ground and on the small map. |
+| 13 | START starts, also with the list of countries open. |
+| 15 | A first mission that was broken off is offered again until it was won. |
+| 17, 18 | A double press on the face of a friend looks at his base, one on the picture of a unit looks at that unit. Home is a second key for the own base. |
+| 19 | The sign of the target is silent while the sign at the mouse speaks. |
+| 20 | The two keys with a stroke on them are drawn twice as large. |
+| "without legs" | "without sea legs" |
+
+Left as they are, on purpose: 10 (a finished building holds up what stands behind it: that is a rule), 14 (the pace of the first mission belongs to its story) and 16 (the sign of the enemy's weapon belongs to the panels of the thread one-game).
+
+Proof: `--only=newplayer` in the self-test plays 1, 3, 4, 7 and 11.

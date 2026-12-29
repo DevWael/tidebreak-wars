@@ -87,7 +87,7 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 | 1 | A big weapon is on its way | the strip below the clock | It can end the match in seconds |
 | 2 | An enemy weapon is ready | red in the clock, with sign, name and time | It can end the match at any moment |
 | 3 | An enemy has nearly held the harbour long enough | the strip of the harbour | It ends the match |
-| 4 | The own base is attacked, taken or hacked | ring on the small map, tabs of the groups | Without a base the match is lost |
+| 4 | The own base is attacked, taken or hacked | at the edge of the picture what is hit (`BaseCall`), ring on the small map, tabs of the groups | Without a base the match is lost |
 | 5 | An enemy weapon is ready in less than a minute | as 2 | There is still time to act |
 | 6 | The sea takes vehicles or leaves ships dry | the clock, with sign, number and words | Units are lost for certain |
 | 7 | Rockfall, volcano and so on begin soon | the sign beside the clock | One can still leave |
@@ -119,7 +119,7 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 - **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
 - **Over the units** one thin bar, for friend and enemy, and only for who is chosen, under the mouse, or was hit in the last four seconds; then it fades. In a chosen army of more than eight only the hurt ones have one. The setting "Health bars on all units" and its key show all. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
 - **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea. A short wait, and a place that floods much later, are only told with Shift.
-- **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
+- **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger. A start place that was not seen yet is a "?" (`Minimap.Starts.cs`): whoever has an army knows where to look.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar below it says how much is used.
 - **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Ready is the green word with a green edge. A tick is only in switches. Gold is for the one main thing or a warning.
 - **Something is ready:** one small green dot, on the tab, on the key of the other leaf, or at the star, and nothing else. One press on a tab with a dot opens the page and takes the building up. Exactly one tab is blue, the open one. What is made, how many and how far, stands on the cards. A right-click on a picture cancels.
