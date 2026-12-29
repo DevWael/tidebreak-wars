@@ -303,8 +303,8 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             int[] from = bridges[n].Plan.From, to = bridges[n].Plan.To;
             if (!now.Knows(Map.CellAt((from[0] + to[0]) / 2, (from[1] + to[1]) / 2))) continue;
             Vector2 a = box.Position + new Vector2(from[0], from[1]) / 1000 * scale, b = box.Position + new Vector2(to[0], to[1]) / 1000 * scale;
-            DrawLine(a, b, new Color(0, 0, 0, 0.6f), 4.6f);
-            if (now.BridgeStands[n]) DrawLine(a, b, new Color("b3a888"), 2.6f);
+            DrawLine(a, b, new Color(0, 0, 0, 0.7f), 7);
+            if (now.BridgeStands[n]) DrawLine(a, b, new Color("f2e6c8"), 4);
             else { DrawLine(a, a.Lerp(b, 0.28f), Look.Danger, 4); DrawLine(b, b.Lerp(a, 0.28f), Look.Danger, 4); }
         }
         for (int f = 0; f < now.Gold.Length; f++)
@@ -313,13 +313,13 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             if (field.Asleep || !now.Knows(field.Cell)) continue;
             // Three grains, and fewer when less is left. An empty one is a dark patch.
             Vector2 middle = box.Position + new Vector2(field.X, field.Y) / 1000 * scale;
-            float grain = field.Size switch { GoldSize.Small => 1, GoldSize.Large => 1.3f, _ => 1.7f };
+            float grain = field.Size switch { GoldSize.Small => 1.4f, GoldSize.Large => 1.9f, _ => 2.4f };
             int grains = now.Gold[f] > 0.6f ? 3 : now.Gold[f] > 0.25f ? 2 : now.Gold[f] > 0.02f ? 1 : 0;
             for (int n = 0; n < 3; n++)
             {
                 Vector2 spot = middle + Vector2.FromAngle(n * Mathf.Tau / 3 - Mathf.Pi / 2) * grain * 1.25f;
                 Disc(this, spot, grain + 0.8f, new Color(Edge, 0.75f));
-                Disc(this, spot, grain, n < grains ? new Color("94793f") : new Color("5a4c2c"));
+                Disc(this, spot, grain, n < grains ? new Color("b8954a") : new Color("5a4c2c"));
             }
         }
         for (int v = 0; v < now.Owner.Length; v++)
@@ -360,7 +360,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             {
                 if (route.Lines[n].Length < 2) continue;
                 Color colour = route.Legs[n].Risk == Risk.None ? Of(route.Legs[n].Kind) : Danger;
-                DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.6f), 1.3f, true);
+                DrawPolyline([.. route.Lines[n].Where((_, k) => k % 6 == 0 || k == route.Lines[n].Length - 1).Select(p => box.Position + new Vector2(p.X, p.Z) * scale)], new Color(colour, 0.9f), 1.8f, true);
             }
         if (now.Harbour is { } harbour) PaintHarbour(harbour, box.Position, scale);
         if (now.Isle is { } isle) PaintIsle(isle, box.Position, scale);
