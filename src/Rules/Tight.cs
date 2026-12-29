@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace TidebreakWars.Rules;
 
@@ -105,7 +106,7 @@ public static class Tight
         BinaryPrimitives.WriteUInt16LittleEndian(head.AsSpan(4), (ushort)high);
         BinaryPrimitives.WriteInt32LittleEndian(head.AsSpan(16), tables.Length);
         for (int n = 0; n < count; n++) BinaryPrimitives.WriteInt32LittleEndian(head.AsSpan(Head + n * 4), strips[n].Length);
-        byte[] block = [.. head, .. tables, .. strips.SelectMany(s => s)];
+        byte[] block = [.. head, .. tables, .. strips.SelectMany(s => s), 0, 0]; // two bytes that a reader may look at behind the end
         BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(20), SumOf(block));
         return block;
     }
@@ -273,16 +274,16 @@ public static class Tight
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Fill()
         {
-            if (_state >= 1 << 16) return;
-            int at = _at;
-            _state = _state << 16 | _from[at] | (uint)_from[at + 1] << 8;
-            _at = at + 2;
+            // Without a branch: whether it is time for two more bytes cannot be guessed, and a wrong guess costs more than reading them for nothing.
+            uint state = _state, more = state << 16 | Unsafe.ReadUnaligned<ushort>(ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_from), _at));
+            _at += state < 1 << 16 ? 2 : 0;
+            _state = state < 1 << 16 ? more : state;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Flag(int place, bool is_)
         {
-            uint often = _table[(Places << OfSign) + place], rest = _state & (1 << OfFlag) - 1, whole = _state >> OfFlag;
+            uint often = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_table), (Places << OfSign) + place), rest = _state & (1 << OfFlag) - 1, whole = _state >> OfFlag;
             is_ = rest < often;
             _state = is_ ? often * whole + rest : _state - often * whole - often;
             Fill();
@@ -292,7 +293,7 @@ public static class Tight
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Sign(int place, int is_)
         {
-            uint found = _table[place << OfSign | (int)(_state & (1 << OfSign) - 1)];
+            uint found = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_table), place << OfSign | (int)(_state & (1 << OfSign) - 1));
             _state = (found >> 8 & 0xFFF) * (_state >> OfSign) + (found >> 20);
             Fill();
             return (int)(found & 255);
@@ -328,15 +329,16 @@ public static class Tight
         {
             (higher, above, row) = (above, row, higher);
             (wrongAbove, wrong) = (wrong, wrongAbove);
-            int left = y == from ? 0 : above[1], second = left, off = 0, upLeft = above[0], up = above[1], offUpLeft = wrongAbove[0], offUp = wrongAbove[1];
+            int left = y == from ? 0 : above[1], second = left, off = 0, before = 0, upLeft = above[0], up = above[1], offUpLeft = wrongAbove[0], offUp = wrongAbove[1];
             Span<short> line = all.AsSpan(y * wide, wide);
             Span<int> next = above.AsSpan(2, wide), over = higher.AsSpan(1, wide), offNext = wrongAbove.AsSpan(2, wide), made = row.AsSpan(1, wide), madeOff = wrong.AsSpan(1, wide);
             for (int x = 0; x < line.Length; x++)
             {
                 int upRight = next[x], offUpRight = offNext[x];
                 int guessed = left + ((up - left) * g0 + (upLeft - left) * g1 + (upRight - left) * g2 + (second - left) * g3 + (over[x] - left) * g4 + 2048 >> 12);
-                int place = Math.Min(Step(2 * (off + offUp) + offUpLeft + offUpRight), Places - 1);
+                int place = Math.Min(Step(2 * (before + offUp) + offUpLeft + offUpRight), Places - 1);
                 int number = Number(ref bits, place, line[x] - guessed);
+                before = off;
                 off = Math.Abs(number);
                 second = left;
                 left = guessed + number;
@@ -385,7 +387,7 @@ public static class Tight
         {
             (higher, above, row) = (above, row, higher);
             ulong left = above[0], corner = left, up = left, next = above[1];
-            Span<uint> first = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(all[0].AsSpan(y * wide * 4, wide * 4)), second = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(all[1].AsSpan(y * wide * 4, wide * 4));
+            Span<uint> first = MemoryMarshal.Cast<byte, uint>(all[0].AsSpan(y * wide * 4, wide * 4)), second = MemoryMarshal.Cast<byte, uint>(all[1].AsSpan(y * wide * 4, wide * 4));
             Span<ulong> made = row.AsSpan(0, wide), fars = above.AsSpan(2, wide), overs = higher.AsSpan(0, wide);
             for (int x = 0; x < made.Length; x++)
             {

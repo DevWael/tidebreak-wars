@@ -7,7 +7,7 @@ using TidebreakWars.Rules;
 //   pack FILE ...            each .view and .land in its place. Every array is read again and compared before the file is written
 //   plain FILE FOLDER        writes the old form into a folder, for scripts
 //   same FOLDER FILE ...     whether each file says exactly the same as the one with its name in the folder
-//   time FILE ...            how long it takes to read them all, seven times; the middle one counts
+//   time FILE ...            how long it takes to read them all, and how long the processors worked, seven times; the middle one counts
 string[] files = [.. args.Skip(args.Length > 0 && args[0] is "same" ? 2 : 1)];
 switch (args.FirstOrDefault())
 {
@@ -43,8 +43,16 @@ switch (args.FirstOrDefault())
         return bad ? 1 : 0;
     case "time":
         byte[][] all = [.. files.Select(File.ReadAllBytes)];
-        double[] times = [.. Enumerable.Range(0, 7).Select(_ => { var clock = Stopwatch.StartNew(); for (int n = 0; n < all.Length; n++) Layers.Read(all[n], files[n]); return clock.Elapsed.TotalMilliseconds; }).Order()];
-        Console.WriteLine($"{files.Length} files, {all.Sum(f => (long)f.Length):N0} bytes: {times[3]:f0} ms, from {times[0]:f0} to {times[^1]:f0}");
+        (double Wall, double Work) Once()
+        {
+            var clock = Stopwatch.StartNew();
+            double worked = Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds;
+            for (int n = 0; n < all.Length; n++) Layers.Read(all[n], files[n]);
+            return (clock.Elapsed.TotalMilliseconds, Process.GetCurrentProcess().TotalProcessorTime.TotalMilliseconds - worked);
+        }
+        var times = Enumerable.Range(0, 7).Select(_ => Once()).ToArray();
+        double[] wall = [.. times.Select(t => t.Wall).Order()], work = [.. times.Select(t => t.Work).Order()];
+        Console.WriteLine($"{files.Length} files, {all.Sum(f => (long)f.Length):N0} bytes: {wall[3]:f0} ms, from {wall[0]:f0} to {wall[^1]:f0}; all processors together worked {work[3]:f0} ms, from {work[0]:f0}");
         return 0;
     default:
         Console.WriteLine("pack FILE ... | plain FILE FOLDER | same FOLDER FILE ... | time FILE ...");
