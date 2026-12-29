@@ -26,6 +26,7 @@ for line in open(f'{here}/tools/parts.txt'):
 others = {
     'rules': (['tools/rules_test.sh'], r'^Passed!', {'LINES_SHOWN': '100000'}),
     'sound': ([godot, '--headless', '--path', 'game', '--', '--soundtest'], r'^SOUNDTEST PASS', {}),
+    'music': ([godot, '--headless', '--path', 'game', '--', '--soundtest', '--music'], r'^SOUNDTEST PASS', {}),
     'budget': ([godot, '--headless', '--path', 'game', '--', '--budget'], r'^BUDGET PASS', {}),
 }
 wanted = sys.argv[2:] or list(others) + listed + os.environ.get('MORE', '').split()

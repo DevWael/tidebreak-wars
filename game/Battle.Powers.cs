@@ -122,7 +122,7 @@ public partial class Battle
     }
 
     /// <summary>A strike, the steps and the fall of a giant, and ordinary explosions. The strongest one is felt: added up, a giant in a battle would shake the view all the time.</summary>
-    private Vector3 Shaking => Sway(new Vector3(Strikes.Shake, _shock, _jolt).Length());
+    private Vector3 Shaking => Sway(new Vector3(Math.Max(Strikes.Shake, _wild?.Shake ?? 0), _shock, _jolt).Length());
 
     private string NameOf(int type) => Match.World.Types[type].Name;
 

@@ -68,5 +68,17 @@ All taken with the mode itself out of replays: [the giant at sunset](../design/s
 
 - The spruces are smooth cones, one on the other.
 - Vehicles on a steep slope can have wheels in the air.
-- Dishes and domes of some vehicles have corners.
+- The units and parts in this list. It is what was seen in some thirty pictures, not a search through all units, so there are fewer than ten and others may be plainer:
+
+| What | What is plain | Seen |
+| --- | --- | --- |
+| Upgrade Sun Dishes, on every armed vehicle of Egypt | A flat disc of one colour with corners at its rim. It is no part of a vehicle: `game/UpgradeModels.cs` makes it, so one better dish repairs all | from 17 to 60 m |
+| Other parts of upgrades: balls, cones, tubes | Made of the same few simple shapes, with corners and without a picture on them | 20 m |
+| `bulwark` | The front of the hull is one smooth plate in the colour of the side | 18 m, in snow |
+| `thunderhead` | The cab and the box behind it are plain blue surfaces | 24 m |
+| `storm-glider` | From below one brown surface | 18 m |
+| `zeppelin` | The box under the cabin has nothing on it; the hull is good | 34 and 62 m |
+| `splinter` | The sides of the hulls are flat, with stripes only | 20 m |
+| `colossus` | A brown patch with corners on the front of the turret | 34 m |
+
 - The first step back in time makes the ground anew, so the picture stands still for a moment.

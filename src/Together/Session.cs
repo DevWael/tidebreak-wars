@@ -21,7 +21,7 @@ public readonly record struct News(NewsKind Kind, int Player);
 /// shows what it says about the others. On the computer of the host the referee sits inside, and the host talks with him in
 /// the same way as all others do. The game uses it from one thread and calls <see cref="Look"/> in every picture. See <see cref="Breathe"/> for the rest.
 /// </summary>
-public sealed class Session : IDisposable
+public sealed partial class Session : IDisposable
 {
     private readonly ICarrier _carrier;
     private readonly Lock _door = new();
@@ -65,6 +65,7 @@ public sealed class Session : IDisposable
     public Person? PersonOf(int player) => Persons.FirstOrDefault(p => p.Player == player);
     /// <summary>In percent of the usual speed.</summary>
     public int Percent { get; private set; } = 100;
+    private int _real = 100;                                        // what the slowest computer allows of it
     /// <summary>Who has stopped the match, or -1.</summary>
     public int PausedBy { get; private set; } = -1;
     /// <summary>For whom everybody waits, or an empty list.</summary>
@@ -117,7 +118,9 @@ public sealed class Session : IDisposable
 
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
     public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
-    public void SetFrame(MatchSetup frame) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame); }
+    public void SetFrame(MatchSetup frame, WaveSide? waves = null) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame, waves); }
+    /// <summary>The host chooses a mission. Any frame ends it.</summary>
+    public void SetStory(StorySide story) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(story.Frame, null, story); }
     public void SetChair(int n, Chair chair) { lock (_door) if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
     public bool Start(ulong seed) { lock (_door) return Stage == Stage.Table && _referee?.Start(seed, _clock()) == true; }
 
@@ -154,11 +157,19 @@ public sealed class Session : IDisposable
     /// <summary>The turn was brought into the match.</summary>
     public void Took(int tick)
     {
-        _done = tick + 1;
+        (_done, _tookAt) = (tick + 1, _clock());
         foreach (Command order in _turns[tick - _first].Orders)
-            if (order.Player == Player && _mine.TryDequeue(out _) && _asked.TryDequeue(out var asked)) Delay = Delay == 0 ? _clock() - asked.Item2 : Delay * 0.9 + (_clock() - asked.Item2) * 0.1;
+            if (IsMine(order, tick) && _mine.TryDequeue(out _) && _asked.TryDequeue(out var asked)) Delay = Delay == 0 ? _clock() - asked.Item2 : Delay * 0.9 + (_clock() - asked.Item2) * 0.1;
         if (_done - _first > Remembers + 500) { _turns.RemoveRange(0, 500); _first += 500; }
     }
+
+    /// <summary>Whether this order in a turn is one that I have given here. In the turns from before I came back are those of my last program.</summary>
+    public bool IsMine(Command order, int tick) => order.Player == Player && tick >= _ownFrom;
+    private int _ownFrom;
+    private long _tookAt;                                           // when the last turn was played
+
+    /// <summary>Grows whenever a computer has taken over and my orders on their way count no more, even when I was back before anybody saw it.</summary>
+    public int Forgot { get; private set; }
 
     /// <summary>Orders of my own that have not come back in a turn yet.</summary>
     internal int Links => _links.Count;
@@ -190,7 +201,7 @@ public sealed class Session : IDisposable
     private void NoteArrival(int newest, long now)
     {
         // How late the turn is, compared with the one that was the quickest of the last seconds.
-        double length = Referee.TickLength * 100.0 / Percent, late = now - newest * length;
+        double length = Referee.TickLength * 100.0 / _real, late = now - newest * length;
         if (_windowSince < 0 || now - _windowSince > 4000 || late < _least - 2000 || late > _least + 4000)
         {
             if (_windowSince >= 0 && now - _windowSince is > 1500 and < 8000) { double wish = Math.Clamp(1.2 + _worst / length, 1.5, 12); _target += Math.Clamp(wish - _target, -1, 4); }
@@ -205,9 +216,13 @@ public sealed class Session : IDisposable
     {
         get
         {
-            double more = Waiting - _target;
+            // In hand are never more turns than fill 600 milliseconds: in a slow match a few of them are a long time.
+            double more = Waiting - Math.Min(_target, Math.Max(1.5, 600 * _real / 100.0 / Referee.TickLength));
             double correction = more > 40 ? 8 : more > 12 ? 2 + (more - 12) / 5 : more > 1 ? 1 + Math.Min(0.6, (more - 1) * 0.07) : more < -1 ? 0.93 : 1;
-            return Percent / 100.0 * correction;
+            // The slowed speed is for those who have to wait for turns. Whoever has some waiting plays them as quickly as he can, or he would stay behind for ever.
+            // All wait for him then, so a turn that lies here for more than a second is played at once.
+            double free = Waiting > 0 && _clock() - _tookAt > 1000 ? 1 : Math.Clamp((more - 1) / 3, 0, 1);
+            return (_real + (Percent - _real) * free) / 100.0 * correction;
         }
     }
 
@@ -259,6 +274,7 @@ public sealed class Session : IDisposable
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
+        SendMark(now);
         Flush(now);
         if (_referee != null) Tidy(now);
     }
@@ -268,7 +284,7 @@ public sealed class Session : IDisposable
     {
         if (_toldLand.Map == map && now - _toldLand.At < 3000 || Lands?.Invoke(map) is not { } print) return;
         _toldLand = (map, now);
-        _up?.Send(new Parcel(Word.Land).Text(map).Long(print));
+        _up?.Send(new Parcel(Word.Land).Text(NewCoast.OwnCoast.Card(map)).Long(print));
     }
 
     // Links that nobody reads any more go, but only when a last word on them has had the time to arrive.
@@ -343,10 +359,13 @@ public sealed class Session : IDisposable
         var from = new Unpacking(message);
         switch ((Word)from.Byte())
         {
+            case Word.War: HearWar(ref from); break;
+            case Word.Mark: HearMarks(ref from); break;
+            case Word.Drawing: _drawing = Post.ReadDrawing(ref from); break;
             case Word.Table:
                 if (Setup != null) ForgetMatch(); // the host wants one more
                 int chair = from.Num(0, World.MostPlayers - 1);
-                Table table = Post.ReadTable(ref from);
+                Table table = Post.ReadTable(ref from, _drawing, War);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
                 break;
             case Word.No:
@@ -382,8 +401,8 @@ public sealed class Session : IDisposable
                 Note($"this computer did not agree at tick {from.Num(0)}");
                 (_wantsState, _repairs) = (true, true);
                 break;
-            case Word.Resume: _resume = from.Num(0); SayAgain(); break;
-            case Word.Pace: (Percent, PausedBy) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1)); _windowSince = -1; break;
+            case Word.Resume: _resume = from.Num(0); if (!_holds) _ownFrom = _resume; SayAgain(); break;
+            case Word.Pace: (Percent, PausedBy, int before, _real) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1), _real, from.Num(1, 1600)); if (before != _real) _windowSince = -1; break;
             case Word.Folk: Meet(Post.ReadPersons(ref from)); break;
             case Word.Peers:
                 Dictionary<int, IPEndPoint> peers = [];
@@ -416,6 +435,7 @@ public sealed class Session : IDisposable
         static Chronicle ReadRest(ReadOnlySpan<byte> bytes) { var rest = new Unpacking(bytes); Chronicle all = Post.ReadChronicle(ref rest); rest.End(); return all; }
     }
 
+    private string? _drawing;                                       // the title of the last coast that a host has drawn himself
     private bool _repairs;
     private bool _holds;                                            // the host is gone: my orders wait until the new one has all turns of the old one
     private int _resume = -1;                                       // from this turn on the new one gives them out
@@ -428,7 +448,7 @@ public sealed class Session : IDisposable
     {
         if (_resume < 0 || !Has(_resume - 1)) return;
         int heard = 0;
-        for (int tick = Math.Max(_done, _first); tick < _resume; tick++) heard += _turns[tick - _first].Orders.Count(o => o.Player == Player);
+        for (int tick = Math.Max(_done, _first); tick < _resume; tick++) heard += _turns[tick - _first].Orders.Count(o => IsMine(o, tick));
         foreach (Command order in _mine.Skip(heard)) _up?.Send(new Parcel(Word.Order).Put(order).Num(_done));
         (_holds, _resume) = (false, -1);
     }
@@ -439,12 +459,12 @@ public sealed class Session : IDisposable
     {
         bool state = from.Yes();
         int player = from.Num(0, World.MostPlayers - 1);
-        MatchSetup setup = Post.Setup(ref from, true);
+        MatchSetup setup = Post.Setup(ref from, true, _drawing);
         Person[] persons = Post.ReadPersons(ref from);
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
         if (player >= setup.Players.Length || persons.All(p => p.Player != player) || persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("My number is missing");
         bool goesOn = Setup != null && CanGoOn && _lost >= 0 && !state;
-        (Setup, Player, Percent, PausedBy, _windowSince) = (setup, player, percent, paused, -1);
+        (Setup, Player, Percent, _real, PausedBy, _windowSince) = (setup, player, percent, percent, paused, -1);
         Persons = persons;
         int host = _referee != null ? player : _heir >= 0 ? _heir : HostNumber;
         HostNumber = host;
@@ -464,6 +484,7 @@ public sealed class Session : IDisposable
             _turns.Clear();
             _mine.Clear();
             _asked.Clear();
+            _ownFrom = 0;
             (_first, _done, _wantsState, _repairs, _holds, _resume, Stage) = (0, 0, state, false, false, -1, Stage.Loading);
             if (!state) _arrival = new Arrival(setup, player, null, 0, new Chronicle(), false);
         }
@@ -483,7 +504,7 @@ public sealed class Session : IDisposable
             if (before == Presence.Led && person.Presence == Presence.Here) _news.Enqueue(new News(NewsKind.Back, person.Player));
         }
         Persons = persons;
-        if (PersonOf(Player)?.Presence == Presence.Led) { _mine.Clear(); _asked.Clear(); }
+        if (PersonOf(Player)?.Presence == Presence.Led) { _mine.Clear(); _asked.Clear(); Forgot++; }
     }
 
     // --- When the host is gone ---
@@ -530,6 +551,7 @@ public sealed class Session : IDisposable
         Note("I am the host now");
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
+        _referee.WarNow = War;
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;

@@ -87,6 +87,7 @@ void fragment() {
 	colour = mix(colour, vec3(0.018, 0.015, 0.013) + 0.06 * colour.r, min(1.0, burnt * 1.3));
 	float snow = min(1.0, snow_cover * (0.8 + 2.0 * snow_cover) * thing.w) * smoothstep(0.25, 0.80, up);
 	if (snow > 0.0) colour = mix(colour, vec3(0.74, 0.79, 0.84), snow);
+	if (ash_fall.w > 0.0) colour = mix(colour, ASH, 0.62 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.1, 0.8, up));
 	if (weather.x + weather.z > 0.0) colour = mix(colour * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, up));
 	ALBEDO = remembered(colour, state.x) * (1.0 - thing.y);
 	BACKLIGHT = colour * vec3(1.05, 1.0, 0.35) * thing.z * 0.9 * (1.0 - snow) * mix(0.3, 1.0, state.x);

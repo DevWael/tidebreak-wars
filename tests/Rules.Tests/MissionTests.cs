@@ -1,29 +1,18 @@
 using TidebreakWars.Rules;
-using TidebreakWars.Saves;
 using Xunit;
 
 namespace TidebreakWars.Rules.Tests;
 
-/// <summary>Missions: every file is whole, each can be won and lost at every level, and saves and replays go through the same.</summary>
+/// <summary>Missions: every file is whole, and what missions need touches no other match. Whole missions are played in MissionPlayTests.cs.</summary>
 public class MissionTests
 {
     public static TheoryData<string> All => [.. MissionPlan.All.Select(m => m.Id)];
 
-    private static Match Play(MissionPlan plan, BotLevel level, int skill, int minutes = 60, Action<Match>? each = null)
-    {
-        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
-        Go(match, new MissionPilot(match, skill), minutes * 60 * Tide.TicksPerSecond, each);
-        return match;
-    }
-
-    private static void Go(Match match, MissionPilot pilot, int until, Action<Match>? each = null)
-    {
-        while (match.Winner < 0 && match.World.Tick < until) { pilot.Think(); match.Step(); each?.Invoke(match); match.World.Events.Clear(); }
-    }
-
     [Fact]
     public void Every_campaign_is_counted_from_one_without_a_gap()
     {
+        // A new campaign needs a class of its own in MissionPlayTests.cs, or nobody plays it.
+        Assert.Equal(["nine", "ten", "xi"], MissionPlan.All.Select(m => m.Campaign).Distinct().Order());
         Assert.NotEmpty(MissionPlan.All);
         foreach (var campaign in MissionPlan.All.GroupBy(m => m.Campaign)) Assert.Equal(Enumerable.Range(1, campaign.Count()), campaign.Select(m => m.Number));
         Assert.Equal(MissionPlan.All.Length, MissionPlan.All.Select(m => m.Id).Distinct().Count());
@@ -71,75 +60,6 @@ public class MissionTests
         return map.Under(type, cell).All(c => !map.IsBlocked(c) && map.WallAt(c) < 0) && map.FootingOf(type, cell, rough: true) != Footing.Uneven;
     }
 
-    /// <summary>The way that is meant wins, on every level up to Hard at least, in the time that the page says.</summary>
-    [Theory, MemberData(nameof(All))]
-    public void It_can_be_won(string id)
-    {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Medium, BotLevel.Hard]) Wins(level, Play(plan, level, 100));
-        // In Cold Post on Admiral one lost truck decides, so one pilot says little: of three, two have to win.
-        int needed = id == "nine3" ? 2 : 1;
-        int won = 0;
-        List<string> all = [];
-        foreach (int skill in (ReadOnlySpan<int>)(id == "nine3" ? [100, 90, 80] : [100]))
-        {
-            if (won == needed) break;
-            Match match = Play(plan, BotLevel.Admiral, skill);
-            all.Add($"skill {skill}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
-            if (match.Winner != 0) continue;
-            won++;
-            Wins(BotLevel.Admiral, match);
-        }
-        Assert.True(won == needed, $"{plan.Title} on Admiral: {string.Join(", ", all)}");
-
-        void Wins(BotLevel level, Match match)
-        {
-            int minutes = match.World.Tick / (60 * Tide.TicksPerSecond);
-            Assert.True(match.Winner == 0, $"{plan.Title} on {level}: {match.Winner} after {minutes} minutes");
-            Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(match.Mission!.Done[g.n], g.g.Text));
-            Assert.InRange(minutes, 12, 32);
-        }
-    }
-
-    /// <summary>Who does nothing loses, and never waits for ever.</summary>
-    [Theory, MemberData(nameof(All))]
-    public void It_can_be_lost(string id)
-    {
-        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Admiral])
-        {
-            Match match = Play(MissionPlan.Find(id)!, level, 0, 75);
-            Assert.True(match.Winner == 1, $"{id} on {level}: {match.Winner} after {match.World.Tick / 1200} minutes");
-        }
-    }
-
-    [Theory, MemberData(nameof(All))]
-    public void A_saved_mission_goes_on_in_the_same_way(string id)
-    {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        MatchState state = MatchState.Begin(new Match(plan.Setup(BotLevel.Medium)));
-        // In the middle, with a goal that is reached, words that were said and units on their way.
-        Go(state.Match, new MissionPilot(state.Match), 9 * 60 * Tide.TicksPerSecond);
-        Match copy = MatchState.Load(state.Save()).Match;
-        Assert.Equal(state.Match.Fingerprint(), copy.Fingerprint());
-        foreach (Match match in (ReadOnlySpan<Match>)[state.Match, copy]) Go(match, new MissionPilot(match), 11 * 60 * Tide.TicksPerSecond);
-        Assert.Equal(state.Match.Fingerprint(), copy.Fingerprint());
-    }
-
-    /// <summary>The orders of the mission are not in the log, because the mission gives them again.</summary>
-    [Theory, MemberData(nameof(All))]
-    public void A_replay_shows_the_same(string id)
-    {
-        MissionPlan plan = MissionPlan.Find(id)!;
-        Match match = Play(plan, BotLevel.Medium, 100, 10), replay = new(match.Setup, replay: true);
-        int next = 0;
-        while (replay.World.Tick < match.World.Tick)
-        {
-            for (; next < match.Log.Count && match.Log[next].Tick == replay.World.Tick; next++) replay.Give(match.Log[next].Command);
-            replay.Step();
-        }
-        Assert.Equal(match.Fingerprint(), replay.Fingerprint());
-    }
-
     /// <summary>What missions need must not touch any other match: who stands there in the first tick.</summary>
     [Theory, InlineData(false), InlineData(true)]
     public void Other_matches_begin_as_before(bool survival)
@@ -167,7 +87,7 @@ public class MissionTests
     {
         var match = new Match(MissionPlan.Find("nine3")!.Setup(BotLevel.Medium));
         var pilot = new MissionPilot(match);
-        Go(match, pilot, 210 * Tide.TicksPerSecond);
+        MissionPlays.Go(match, pilot, 210 * Tide.TicksPerSecond);
         World world = match.World;
         Assert.Empty(match.Trucks);
         Assert.NotEmpty(world.Mines);
@@ -187,9 +107,9 @@ public class MissionTests
         var pilot = new MissionPilot(match);
         int wakes = Array.FindIndex(match.MissionPlan!.Events, e => e.Id == "wakes");
         while (match.Mission!.Happened[wakes] < 0) { pilot.Think(); match.Step(); }
-        Go(match, pilot, match.World.Tick + 4 * Tide.TicksPerSecond);
+        MissionPlays.Go(match, pilot, match.World.Tick + 4 * Tide.TicksPerSecond);
         match.World.TakeAway(Enumerable.Range(0, match.World.Count).First(i => match.World.Alive[i] && match.World.TypeOf(i).Id == "storm-coil"));
-        Go(match, pilot, match.World.Tick + 30 * Tide.TicksPerSecond);
+        MissionPlays.Go(match, pilot, match.World.Tick + 30 * Tide.TicksPerSecond);
         Assert.Equal(0, match.Winner);
         Assert.Equal(-1, match.Mission.Happened[Array.FindIndex(match.MissionPlan.Events, e => e.Id == "closed")]);
     }

@@ -23,6 +23,10 @@ public partial class Battle
     private PlaceMark[] _places = [];
     /// <summary>What a radio mast shows now, and since when. The small map has a ring around it.</summary>
     public List<(Vector3 Place, double Since)> Glimpses { get; } = [];
+    /// <summary>The last buildings of a side that cannot make units any more. The small map marks them once.</summary>
+    public List<(Vector3 Place, double Since)> LastShown { get; } = [];
+    /// <summary>How long that mark stays, in seconds.</summary>
+    public const float LastShownFor = 6;
 
     public Landmark[] Places => Match.Landmarks;
     public Vector3 SpotOf(int place) => Snapshot.OnGround(Map, Places[place].Cell);
@@ -85,7 +89,8 @@ public partial class Battle
     }
 
     /// <summary>What happened to the places since the last tick. Only what is about the own side is news.</summary>
-    private void ForgetGlimpses() => Glimpses.RemoveAll(g => _clock - g.Since > Match.ShowsFor / (double)Tide.TicksPerSecond);
+    private void ForgetGlimpses() { LastShown.RemoveAll(l => _clock - l.Since > LastShownFor); ForgetMasts(); }
+    private void ForgetMasts() => Glimpses.RemoveAll(g => _clock - g.Since > Match.ShowsFor / (double)Tide.TicksPerSecond);
 
     private void TellPlaces()
     {

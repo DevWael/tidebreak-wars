@@ -25,7 +25,13 @@ public sealed partial class Hud : Control
     private readonly Minimap _minimap;
     private readonly List<HudPart> _parts = [];
     /// <summary>Whether a panel of the last frame lies there, so that labels of the battlefield can keep out of its way.</summary>
-    public bool IsUnderPanel(Rect2 box) => _parts.Any(p => p.Touches(box));
+    public bool IsUnderPanel(Rect2 box)
+    {
+        // Asked for each bar in each picture: with Any and a small function for each part this was a third of all that a battle left for the collector.
+        foreach (HudPart part in _parts) if (part.Touches(box)) return true;
+        return false;
+    }
+
     public T Part<T>() where T : HudPart => _parts.OfType<T>().First();
 
     public Hud(Battle battle)
@@ -35,7 +41,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -43,6 +49,7 @@ public sealed partial class Hud : Control
         }
         battle.Announced += (text, colour) => messages.Add(text, colour);
         battle.Defeated += messages.Add;
+        battle.Received += Part<FriendsPanel>().Receive;
     }
 
     public override void _Ready() => SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -55,7 +62,11 @@ public sealed partial class Hud : Control
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
         else if (_stirred > 0) _stirred--;
         (MouseMoves, Mouse) = (mouse != Mouse, mouse);
-        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        // It still lies where START was, and there the build menu is now: no card before it is moved.
+        _rested ??= mouse;
+        if (mouse != _rested) _touched = true;
+        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden || !_touched ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        if (tip?.Box != _clicked) _clicked = null; else if (_clicked != null) tip = null;
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
@@ -68,6 +79,9 @@ public sealed partial class Hud : Control
     public bool Stirs => _stirred > 0;
     /// <summary>The mouse was somewhere else in the last picture.</summary>
     public bool MouseMoves { get; private set; }
+    private Vector2? _rested;
+    private bool _touched;
+    private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere
     private int _stirred = 3;
     private bool _wasHidden;
 
@@ -79,6 +93,7 @@ public sealed partial class Hud : Control
         for (int n = _parts.Count - 1; n >= 0; n--)
         {
             if (!_parts[n].Covers(press.Position)) continue;
+            if (Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
             _parts[n].Press(press);
             GetViewport().SetInputAsHandled();
             return;
@@ -136,12 +151,12 @@ public abstract partial class HudPart(Hud hud) : Control
     private readonly List<(Rect2 Box, Action<InputEventMouseButton> Click, Tip? Tip)> _buttons = [];
 
     /// <summary>Whether a point lies on a panel of this part, so that the battlefield behind it gets no click.</summary>
-    public bool Covers(Vector2 point) => _areas.Any(a => a.HasPoint(point));
+    public bool Covers(Vector2 point) { foreach (Rect2 area in _areas) if (area.HasPoint(point)) return true; return false; }
 
     /// <summary>The smallest panel or button around a place, for the self-test.</summary>
     public Rect2? AreaAt(Vector2 point) => _areas.Where(a => a.HasPoint(point)).OrderBy(a => a.Area).Select(a => (Rect2?)a).FirstOrDefault();
 
-    public bool Touches(Rect2 box) => _areas.Any(a => a.Intersects(box));
+    public bool Touches(Rect2 box) { foreach (Rect2 area in _areas) if (area.Intersects(box)) return true; return false; }
 
     /// <summary>A panel: clicks on it never reach the battlefield.</summary>
     protected void Area(Rect2 box) => _areas.Add(Look.Seen(box));

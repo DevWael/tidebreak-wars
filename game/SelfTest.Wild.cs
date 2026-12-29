@@ -1,0 +1,101 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=wild: the switch before the match, the sign beside the clock, the small map, and the new ground.
+public partial class SelfTest
+{
+    private async Task CheckWild()
+    {
+        const int second = Tide.TicksPerSecond;
+        MatchChoice.SetBases(true);
+        MatchChoice.SetMap("Ember Island");
+        Check("the land of a new player is wild, on a map that has something", MatchChoice.Wild && MatchChoice.Setup(1).Wild);
+        MatchChoice.SetMap("Wadden Sea");
+        Check("on other maps the match is as it was", !MatchChoice.HasWild && !MatchChoice.Setup(1).Wild);
+        MatchChoice.SetMap("Ember Island");
+        MatchChoice.SetSurvival(true);
+        Check("against waves the land lies still", !MatchChoice.Setup(1).Wild);
+        MatchChoice.SetSurvival(false);
+        MatchChoice.SetBases(true);
+        main.ShowStart();
+        await Frames(4);
+        await Press("Rules");
+        await Frames(3);
+        Check("the rules with the wild land fit the screen", Fits() && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Equals("Wild land", StringComparison.OrdinalIgnoreCase)));
+        Shoot("wild-rules");
+        MatchChoice.SetWild(false);
+        MatchChoice.LoadAgain();
+        Check("the switch is kept", !MatchChoice.Wild && !MatchChoice.Setup(1).Wild);
+        await Press("Done");
+        await Frames(3);
+        Check("what is not as usual stands on the set-up screen", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.StartsWith("Wild land")) && Fits());
+        Shoot("wild-off");
+        MatchChoice.SetWild(true);
+
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Ember Island", Weather = WeatherChoice.None });
+        WildSign sign = main.Hud!.Part<WildSign>();
+        await Frames(2);
+        battle.WakeLand(0, 100 * second);
+        Upheaval one = battle.Match.Wild.All[0];
+        battle.SkipTo(one.Told - 2 * second);
+        await Frames(3);
+        bool early = sign.Shown != null;
+        battle.SkipTo(one.Told + 2 * second);
+        await Until(() => sign.Shown != null, 30);
+        Check("the sign comes 75 seconds before, and not earlier", !early && sign.Shown is { Lasts: false, Time: "1:13" or "1:12" or "1:11" }, $"{early} {sign.Shown}");
+        foreach (int size in (int[])[4, 2])
+        {
+            Video.Set(Setting.InterfaceSize, size, save: false);
+            await Frames(3);
+            Check($"it stands between the clock and the map, size {size}", !sign.Box.Intersects(main.Hud!.Part<TideClock>().Box) && !sign.Box.Intersects(main.Hud!.MapFrame), $"{sign.Box} {main.Hud!.MapFrame}");
+            Shoot($"wild-sign-{size}");
+        }
+        await Click(sign.GetGlobalTransformWithCanvas() * sign.Box.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Vector3 seen = battle.Camera.GlobalPosition;
+        Check("a click on it looks there", new Vector2(seen.X, seen.Z).DistanceTo(new Vector2(890, 450)) < 260, $"{seen}");
+        battle.SkipTo(one.From + 70 * second);
+        await Until(() => sign.Shown is { Lasts: true }, 60);
+        Check("then it lasts, and the small map shows the lava", sign.Shown is { Lasts: true } && main.Hud!.Part<Minimap>().LavaShown > 0, $"{sign.Shown} {main.Hud!.Part<Minimap>().LavaShown}");
+        await Frames(4);
+        Shoot("wild-lava");
+        GoldField gift = battle.Match.Gold[^1];
+        float before = battle.Match.World.Map.Ground[gift.Cell];
+        battle.SkipTo(one.Until + 2 * second);
+        await Until(() => sign.Shown == null, 60);
+        await Frames(4);
+        float drawn = Landscape.Of(battle.Match.World.Map).HeightAt(gift.X / 1000f, gift.Y / 1000f);
+        Check("it is over: gold lies on ground that is drawn as high as it is", sign.Shown == null && gift.Left > 0 && Math.Abs(drawn * 1000 - battle.Match.World.Map.Ground[gift.Cell]) < 700, $"{drawn} {battle.Match.World.Map.Ground[gift.Cell]} {before}");
+        Shoot("wild-after");
+        main.ShowStart();
+        await Frames(4);
+        Battle next = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = "Ember Island" });
+        await Frames(4);
+        Check("the next match has the old land again", Landscape.Of(next.Match.World.Map).HeightAt(gift.X / 1000f, gift.Y / 1000f) < 3 && main.Hud!.Part<WildSign>().Shown == null);
+
+        // The other lands: each has a sign and a name of its own, it is there and it goes, and gold is left.
+        foreach ((string map, WildKind kind, int middle) in new[] { ("Northern Fjords", WildKind.Slide, 8), ("Coral Isles", WildKind.Whirl, 40), ("Salt Coast", WildKind.Sand, 42), ("Storm Coast", WildKind.Ship, 87), ("Amber Estuary", WildKind.Fire, 40) })
+        {
+            Battle other = main.StartMatch(MatchSetup.Bases(Seed).With("france", "russia") with { Map = map, MapKnown = true });
+            await Frames(2);
+            other.WakeLand(0, 100 * second);
+            Upheaval event_ = other.Match.Wild.All[0];
+            other.SkipTo(event_.Told + 2 * second);
+            await Until(() => main.Hud!.Part<WildSign>().Shown != null, 30);
+            bool told = main.Hud!.Part<WildSign>().Shown is { Lasts: false } shown && shown.Kind == kind;
+            other.LookAt(new Vector2(event_.X, event_.Y) / 1000);
+            other.SkipTo(event_.From + middle * second);
+            await Until(() => main.Hud!.Part<WildSign>().Shown is { Lasts: true }, 60);
+            await Frames(3);
+            Shoot($"wild-{kind}");
+            bool lasts = main.Hud!.Part<WildSign>().Shown is { Lasts: true };
+            other.SkipTo(event_.Until + second);
+            await Until(() => main.Hud!.Part<WildSign>().Shown == null, 60);
+            Check($"{kind}: told, there and over, and gold is left", told && lasts && main.Hud!.Part<WildSign>().Shown == null && other.Match.Gold[^1].Left > 0, $"{told} {lasts} {main.Hud!.Part<WildSign>().Shown} {other.Match.Gold[^1].Left}");
+            if (kind == WildKind.Fire) Check("the wood lies down", other.TreesDown > 60, $"{other.TreesDown}");
+            Check($"{kind}: it has a name", WildSign.NameOf(kind).Length > 3 && WildSign.NameOf(kind) != WildSign.NameOf(WildKind.Volcano));
+        }
+    }
+}

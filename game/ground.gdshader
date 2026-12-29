@@ -208,6 +208,13 @@ void fragment() {
 		rough = mix(rough, 0.85, lies);
 	}
 
+	if (ash_fall.w > 0.0) {
+		// Ash in drifts, thin where it is steep, where somebody drove and where the sea takes it.
+		float drift = ash_at(place.xz) * smoothstep(0.55, 0.92, up.y) * above * (1.0 - 0.8 * track);
+		drift = smoothstep(0.0, 0.55, drift * 1.35 - 0.62 + 0.75 * uneven + 0.9 * specks);
+		colour = mix(colour, ASH * (0.70 + 0.7 * specks), 0.72 * drift);
+	}
+
 	float below = level - height;
 	if (full && below > 0.0 && below < 3.0) {
 		// Light dances on the ground under shallow water.

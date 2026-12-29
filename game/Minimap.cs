@@ -92,6 +92,10 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
                 return;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && ArrowAt(point) is >= 0 and var arrow:
+                Battle.TakeSide(arrow);
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside: _onMap = true; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } when _onMap: _onMap = false; break;
             case InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } when inside:
@@ -222,13 +226,19 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
                 // Of those that stand as one crowd only a few have a mark: nobody can count them here, and the enemy among them must be seen.
-                if (ours) { float apart = layer == Mover.Foot ? 25 : 60; if (_dots.Exists(d => d.Kind == layer && d.At.DistanceSquaredTo(at) < apart)) continue; _dots.Add((layer, at)); }
+                if (ours) { float apart = layer == Mover.Foot ? 25 : 60; if (IsCrowded(layer, at, apart)) continue; _dots.Add((layer, at)); }
                 float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.15f : 1.5f);
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
                 _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
             }
         _marks.Draw(this);
+    }
+
+    private bool IsCrowded(Mover layer, Vector2 at, float apart)
+    {
+        foreach ((Mover kind, Vector2 other) in _dots) if (kind == layer && other.DistanceSquaredTo(at) < apart) return true;
+        return false;
     }
 
     /// <summary>What the map leaves of its room is under clouds, as all that nobody has seen: the edge of the clouds goes on there as in a mirror.</summary>
@@ -258,8 +268,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         Area(Frame);
         if (box != Room) PaintBeside(box);
         DrawTextureRect(_map, box, false);
-        if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Vector2 scale = box.Size / _size;
+        if (Battle.Match.HasWild) PaintFields(now, box.Position, scale);
+        if (Battle.Fog is { } fog) DrawTextureRect(fog.MapLayer, box, false);
         Bridge[] bridges = Map.Bridges;
         for (int n = 0; n < bridges.Length && n < now.BridgeStands.Length; n++)
         {
@@ -273,7 +284,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         for (int f = 0; f < now.Gold.Length; f++)
         {
             GoldField field = Battle.Match.Gold[f];
-            if (!now.Knows(field.Cell)) continue;
+            if (field.Asleep || !now.Knows(field.Cell)) continue;
             // Three grains, and fewer when less is left. An empty one is a dark patch.
             Vector2 middle = box.Position + new Vector2(field.X, field.Y) / 1000 * scale;
             float grain = field.Size switch { GoldSize.Small => 1.4f, GoldSize.Large => 1.9f, _ => 2.4f };
@@ -335,7 +346,14 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         PaintAllies(now, box, scale);
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         if (now.Sight is { } sight) GoalPanel.Mark(this, box.Position + new Vector2(sight.X, sight.Z) * scale, 12, Clock * 2);
+        if (now.FriendDuty is { Place: { } his } && now.FriendDuty.Number != now.Duty?.Number) // his goal is a ring in his colour, and does not beat
+        {
+            Vector2 at = box.Position + new Vector2(his.X, his.Z) * scale;
+            DrawCircle(at, 7, new Color(Dark, 0.9f), true, -1, true);
+            DrawArc(at, 5, 0, Mathf.Tau, 24, Sides.ColourOf(Battle.Match.FriendOf(Battle.Player)), 2.6f, true);
+        }
         if (now.Duty is { Place: { } goal }) GoalPanel.Mark(this, box.Position + new Vector2(goal.X, goal.Z) * scale, 9, Clock);
+        if (Battle.Match.HasWild) PaintWild(now, box.Position, scale);
         // Where a strike will hit, for everybody, and where fallout lies.
         foreach (StrikeState strike in now.Strikes)
         {
@@ -351,6 +369,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         {
             float beat = 0.6f + 0.4f * Mathf.Sin((float)(Battle.Alerts.Clock - since) * 6);
             Round(new Vector2(seen.X, seen.Z), Match.ListenReach / 1000f, Gold with { A = beat }, 0.14f, 2);
+        }
+        // The last buildings of a side that cannot make units any more: a ring closes around each, three times.
+        foreach ((Vector3 last, double since) in Battle.LastShown)
+        {
+            float gone = (float)(Battle.Alerts.Clock - since), part = gone / Battle.LastShownFor * 3 % 1;
+            if (gone < Battle.LastShownFor) Round(new Vector2(last.X, last.Z), Mathf.Lerp(90, 14, part), Danger with { A = Mathf.Min(1, part * 3) }, 0.12f, 2.5f);
         }
         // What the player aims at.
         if (Battle.AimPlaces is { } aimed && Power.Of(Battle.Match.World.Types[Battle.Aiming]) is { } chosen) AreaOf(chosen, [.. aimed.Select(p => new Vector2(p.X, p.Y) / 1000)], Gold, 0.25f);

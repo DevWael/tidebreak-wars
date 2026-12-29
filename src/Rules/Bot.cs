@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace TidebreakWars.Rules;
 
 public enum BotLevel { Easy, Medium, Hard, Admiral }
@@ -327,6 +329,13 @@ public sealed partial class Bot
 
     private void Plan()
     {
+        Choose();
+        _tried.Clear();
+        _triedAll.Clear();
+    }
+
+    private void Choose()
+    {
         int enemies = _known - _mine;
         _underWay.Clear();
         _underWay.AddRange(_plan);
@@ -414,6 +423,22 @@ public sealed partial class Bot
         _all.Clear();
         _all.AddRange(mine);
         _all.AddRange(theirs);
+        // Many a change is none, or was tried before. What comes of it is known then.
+        var hash = new Hash();
+        foreach (Duty duty in _all) hash.Add((long)duty.Index << 32 | (long)duty.Delay << 2 | (long)duty.Goal);
+        for (int n = 0; n < _tried.Count; n++) if (_tried[n].Print == hash.Value && CollectionsMarshal.AsSpan(_triedAll).Slice(n * _all.Count, _all.Count).SequenceEqual(CollectionsMarshal.AsSpan(_all))) return _tried[n].Score;
+        int score = Foresee();
+        _tried.Add((hash.Value, score));
+        _triedAll.AddRange(_all);
+        return score;
+    }
+
+    // All plans that were looked at since Plan began, with their scores. Empty when nobody plans.
+    private readonly List<(ulong Print, int Score)> _tried = [];
+    private readonly List<Duty> _triedAll = [];
+
+    private int Foresee()
+    {
         _forecast.Play(_groups, _all, _skill.Horizon, _skill.Tide);
         // Everybody else counts together where it is about armies, and the one who is ahead where it is about points.
         int me = _team, others = 0;

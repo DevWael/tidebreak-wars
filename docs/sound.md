@@ -16,10 +16,10 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 | `launch_ID`, `strike_ID` | a big weapon of `data/game/powers.csv` | `launch_tsar-bomb0.ogg` |
 
 - **A missing file** never stops the game: the next best sound is played, or none, and a warning is written.
-- **Loops** are .ogg: `surf wind rush gulls tanks hovers ships`, and `bomber sandstorm rain sunbeam`, which move with a strike.
+- **Loops** are .ogg: `surf wind rush gulls tanks hovers ships`, and `bomber sandstorm rain sunbeam`, which move with a strike.  `mountain` is the roll of a land that works ([wild.md](wild.md)); `eruption` is the blow when it opens, `foghorn` and `aground` belong to the ghost ship. All are made by `tools/sounds/wild.py`.
 - **The alarm** should rise within 6.5 s, stay even until 2.5 s before its end, and be longer than 10 s. The game lets it go on until the hit. A shorter file is repeated as a whole.
 - **Loudness:** all files are equally loud (`tools/sounds/level.py`), and `Level` in the table alone decides what stands out.
-- Speech is in `Voices.cs`: see [narrator.md](narrator.md). Music is in `Music.cs`. They have fixed names.
+- Speech is in `Voices.cs`: see [narrator.md](narrator.md). Music is in `Music.cs`, that of a match in `BattleMusic.cs`: see [battle-music.md](battle-music.md). They have fixed names.
 - **While the match is paused,** with Esc or with P, the music, the sea and the wind are silent: the player may want to think of something else. The music goes on where it stopped. When a slider for it is moved in the settings, it plays for three seconds.
 
 **The big arsenal** has its sounds from `python3 tools/sounds/arsenal.py FOLDER`: lightning, beams, flames, cold, harpoons, the mortar, fireworks and domes, all made out of nothing. Level them with `tools/sounds/level.py --write FOLDER` and copy them into `game/sounds`.
@@ -29,7 +29,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 **The vehicles** have theirs from `python3 tools/sounds/vehicles.py FOLDER`: a shot of its own for each, and what they do besides shooting (`charge magnet magnet_off mirror raise ambush`). `charge` rises for as long as the shot charges, so that whoever hears it knows how much time is left.
 
 **The ships** have theirs from `python3 tools/sounds/ships.py FOLDER`, in the same way: their weapons, the blow of a charge under water, the star shell, a ship that breaks, a boat that is let down, and a hull that sits down on the flats.
-**The horns of the ships** after a victory are from `python3 tools/sounds/horns.py`: two pipes that are not quite in tune, and their echo from the coast. No recording is used.
+**The horns of the ships** after a victory, and those of the vehicles where the sea is out, are from `python3 tools/sounds/horns.py`: two pipes that are not quite in tune, and their echo from the coast. No recording is used.
 **The aircraft** have theirs from `python3 tools/sounds/flyers.py FOLDER`: guns, lightning, the cold bomb, and the hook that lifts a vehicle.
 
 ## What gives way
@@ -84,3 +84,15 @@ The same battle before and after the change of December 2026:
 | Time in a picture | 0.036 ms | 0.035 to 0.046 ms |
 
 More is asked for now, because each shot of a volley and the warnings are counted; the hits of the rocket rain counted as near explosions before. Before, every sound that came too soon after an equal one anywhere on the map was thrown away; that is "not played" in the first column. Two runs differ by a few percent, since they are played in real time.
+
+## For the ear of the owner
+
+Two minutes and a quarter of the new music of the battle, `mix.ogg`, with the sea under it. All else is measured; these five things only an ear can decide:
+
+| In the mix | Question |
+| --- | --- |
+| 0:16 | A big weapon starts: a deep **blow**, and a long **low tone** after it. Large, or made? |
+| 0:49 | The music sinks, and there is **only the sea**. Too long, or right? |
+| 1:33 | Something comes: **only the low end** of the piece. Is it a threat, or a bad loudspeaker? |
+| 1:55 | The fight begins and everything opens. Does it **give you goose bumps**? |
+| 1:55 to the end | The **big drums** under the guitars. Do they push, or are they in the way? |

@@ -78,7 +78,7 @@ public class WeatherMindTests
         var match = new Match(Today.Bases(4, null, level));
         World world = match.World;
         world.Sky = sky;
-        int place = Enumerable.Range(0, world.Map.Cells).Where(c => world.CanPlace(Types.Find("airfield"), c)).MinBy(c => world.Map.Between(c, Today.Home(1, Mover.Land)));
+        int place = Today.Nearest(world.Map, Today.Home(1, Mover.Land), 0, c => world.CanPlace(Types.Find("airfield"), c));
         world.Add(Types.Find("airfield"), 1, place);
         int[] wing = [.. Enumerable.Range(0, 3).Select(_ => world.Add(Types.Find(id), 1, place))];
         int heart = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).IsBuilding);

@@ -34,7 +34,7 @@ public readonly record struct SurvivalLevel(int Money, int First, int Break)
 }
 
 /// <summary>Where a match of survival stands.</summary>
-public sealed class Survival
+public sealed partial class Survival
 {
     /// <summary>So many waves are a victory. Then the player may go on without end.</summary>
     public const int Goal = 20;
@@ -98,7 +98,7 @@ public sealed partial class Match
 
     private void StartSurvival()
     {
-        if (!HasBases || Players.Length < 2 || Setup.Players[Raider].Side == Setup.Players[0].Side || Setup.Players.SkipLast(1).Any(p => p.Side != Setup.Players[0].Side))
+        if (!HasBases || Players.Length < 2 || Setup.Players[Raider].Side == Setup.Players[0].Side || Setup.Players.SkipLast(1).Any(p => p.Side != Setup.Players[0].Side) || Setup.Shared && Setup.Players[Raider].Computer == null)
             throw new ArgumentException("Survival is one side with bases against the last player, who owns the waves", nameof(Setup));
         Survival = new Survival(World.X.Length, Setup.Seed);
         Survival.Until = LevelOfWaves.First * Tide.TicksPerSecond;
@@ -115,12 +115,15 @@ public sealed partial class Match
         // Money without end is worth more than one factory can spend, so the waves are clearly larger, and on
         // the higher levels they grow away from him: at wave 20 it is 2.3 times on Medium, 3.0 on Hard and 3.7 on Admiral.
         if (Setup.UnlimitedMoney) worth = worth * (51 + wave * (int)(Setup.Players[Raider].Computer ?? BotLevel.Medium)) / 30;
-        return (int)Math.Min(worth * (9 * Defenders - 1) / 8, 3_000_000);
+        return (int)Math.Min(worth * ForSoMany(Math.Max(1, Defenders)) / 8, 3_000_000);
     }
+
+    /// <summary>How large a wave is for so many defenders, in eighths of that for one. Two help each other, but with three and four the ways between them get long. Measured: docs/survival.md.</summary>
+    private int ForSoMany(int defenders) => IsShared && defenders > 2 ? 6 * defenders + 5 : 9 * defenders - 1;
 
     public static bool IsGreat(int wave) => wave % 5 == 0;
 
-    private int Defenders { get { int count = 0; for (int p = 0; p < Raider; p++) if (!Players[p].Out) count++; return count; } }
+    private int Defenders { get { int count = 0; for (int p = 0; p < Raider; p++) if (!Players[p].Out && !IsDown(p)) count++; return count; } }
 
     /// <summary>What the player gets when he calls the next wave now, in brine-fire: something for each second he gives away. With unlimited money: how many percent everything he has is repaired.</summary>
     public int RewardForCalling
@@ -129,6 +132,7 @@ public sealed partial class Match
         {
             if (Survival is not { Fights: false } waves) return 0;
             int seconds = Math.Max(0, waves.Until - World.Tick) / Tide.TicksPerSecond;
+            if (IsShared && waves.Wave > 1) seconds = Math.Min(seconds, LevelOfWaves.Break); // a break that waits for the water is not paid for
             return Setup.UnlimitedMoney ? Math.Min(50, seconds) : seconds * (6 + Math.Min(waves.Wave, 30));
         }
     }
@@ -137,9 +141,15 @@ public sealed partial class Match
     public static int RewardForWave(int wave) => 200 + 50 * Math.Min(wave, 40);
 
     /// <summary>The player does not want to wait.</summary>
-    private void CallWave(int player)
+    private void CallWave(Command order)
     {
-        if (Survival is not { Fights: false } waves || player != 0 || waves.Until <= World.Tick || waves.Groups.Count == 0) return;
+        if (IsShared) { CallShared(order); return; }
+        if (Survival is not { Fights: false } waves || order.Player != 0 || waves.Until <= World.Tick || waves.Groups.Count == 0) return;
+        PayAndCall(waves);
+    }
+
+    private void PayAndCall(Survival waves)
+    {
         int reward = RewardForCalling;
         for (int p = 0; p < Raider; p++)
         {
@@ -151,9 +161,10 @@ public sealed partial class Match
     }
 
     /// <summary>After the goal the player may stop whenever he likes, and has won.</summary>
-    private void EndSurvival(int player)
+    private void EndSurvival(Command order)
     {
-        if (Survival is { Won: true } && player == 0) Winner = Setup.Players[0].Side;
+        if (IsShared) StopShared(order);
+        else if (Survival is { Won: true } && order.Player == 0) Winner = Setup.Players[0].Side;
     }
 
     private void RunSurvival()
@@ -162,10 +173,12 @@ public sealed partial class Match
         int tick = World.Tick;
         if (!waves.Fights)
         {
-            if (waves.Groups.Count == 0) PlanWave(waves);
+            if (IsPlanning(waves)) PlanPart(waves);
+            else if (waves.Groups.Count == 0) PlanWave(waves);
             // He sees early when a part has to come from elsewhere, because he has built or looks there now.
-            else if (tick % LookAgain == 0 && waves.Until - tick > 25 * Tide.TicksPerSecond) Refit(waves);
-            if (tick >= waves.Until) Launch(waves);
+            else if (tick % (IsShared ? LookEvery : LookAgain) == 0 && waves.Until - tick > 25 * Tide.TicksPerSecond) Refit(waves);
+            if (IsShared) StartWhenAllWant(waves);
+            if (tick >= waves.Until && (!IsShared || IsLinedUp(waves))) Launch(waves);
         }
         if (waves.Fights && tick % 10 == 0) Release(waves);
         if (tick % LookEvery != 0) return;
@@ -175,6 +188,7 @@ public sealed partial class Match
         if (!beaten && tick < waves.Until) return;
         waves.Survived = waves.Wave;
         if (beaten && !Setup.UnlimitedMoney) for (int p = 0; p < Raider; p++) if (!Players[p].Out) Players[p].Earn(RewardForWave(waves.Wave), tick, Source.Waves);
+        if (beaten && IsShared) for (int g = 0; g < waves.Groups.Count; g++) for (int p = 0; p < Raider; p++) if ((waves.Taken[g] >> p & 1) != 0) waves.Held[p]++;
         Tell(EventKind.WaveOver, waves.Wave, beaten ? 1 : 0);
         waves.Wave++;
         waves.Fights = false;
@@ -182,6 +196,7 @@ public sealed partial class Match
         waves.Waiting = 0;
         waves.Groups.Clear();
         waves.Until = tick + LevelOfWaves.Break * Tide.TicksPerSecond;
+        if (TrialOf(waves.Wave) == WaveTrial.Landing) { if (HighWater(waves.Until) is >= 0 and var high) waves.Until = high; else waves.LandsAt = -waves.Wave; } // without water it is a wave like others
         PlanWave(waves);
     }
 
@@ -194,14 +209,11 @@ public sealed partial class Match
     {
         _measuredWays.Clear();
         waves.Groups.Clear();
+        if (IsShared) { PlanShared(waves); return; }
         int wave = waves.Wave, worth = WorthOfWave(wave);
         int[] targets = [.. Enumerable.Range(0, Raider).Where(p => !Players[p].Out)];
         if (targets.Length == 0) return;
-        // The sea decides who comes: tanks over the dry ground, boats over the high sea. While it moves, both.
-        TidePhase phase = Map.Clock.Phase(waves.Until + 40 * Tide.TicksPerSecond);
-        int sea = phase switch { TidePhase.Ebb => 0, TidePhase.Flood => 85, _ => 50 };
-        if (IsGreat(wave)) sea = Math.Clamp(sea, 30, 70);
-        int air = wave >= 5 && (wave % 3 == 0 || wave > 12 && wave % 3 == 1) ? 22 : 0;
+        int sea = SeaPart(waves, wave), air = AirPart(wave);
         int from = wave < 4 ? 1 : wave < 10 ? 2 : 3;
         if (targets.Length > 1) from = Math.Max(from, 2);
         // Every defender gets his share, and the sides change.
@@ -217,14 +229,27 @@ public sealed partial class Match
             for (int part = 0; part < seaParts; part++) if (!AddGroup(waves, WaveKind.Sea, boats / seaParts, target)) AddGroup(waves, WaveKind.Land, boats / seaParts, target);
             if (bombs > 0 && !AddGroup(waves, WaveKind.Air, bombs, target)) AddGroup(waves, WaveKind.Land, bombs, target);
         }
-        // Everything around him is in sight or built up. Then it comes from where he sees it, and at least through the air.
-        if (waves.Groups.Count == 0)
-        {
-            _anywhere = true;
-            if (!AddGroup(waves, WaveKind.Land, worth, targets[0]) && !AddGroup(waves, WaveKind.Sea, worth, targets[0])) AddGroup(waves, WaveKind.Air, worth, targets[0]);
-            _anywhere = false;
-        }
+        ComeInSight(waves);
         _measuredWays.Clear();
+    }
+
+    /// <summary>The sea decides who comes: tanks over the dry ground, boats over the high sea. While it moves, both. In percent.</summary>
+    private int SeaPart(Survival waves, int wave)
+    {
+        int sea = Map.Clock.Phase(waves.Until + 40 * Tide.TicksPerSecond) switch { TidePhase.Ebb => 0, TidePhase.Flood => 85, _ => 50 };
+        return IsGreat(wave) ? Math.Clamp(sea, 30, 70) : sea;
+    }
+
+    private static int AirPart(int wave) => wave >= 5 && (wave % 3 == 0 || wave > 12 && wave % 3 == 1) ? 22 : 0;
+
+    /// <summary>Everything around him is in sight or built up. Then it comes from where he sees it, and at least through the air.</summary>
+    private void ComeInSight(Survival waves)
+    {
+        if (waves.Groups.Count > 0) return;
+        int worth = WorthOfWave(waves.Wave), target = Enumerable.Range(0, Raider).FirstOrDefault(p => !Players[p].Out && HeartOf(p) >= 0, 0);
+        _anywhere = true;
+        if (!AddGroup(waves, WaveKind.Land, worth, target) && !AddGroup(waves, WaveKind.Sea, worth, target)) AddGroup(waves, WaveKind.Air, worth, target);
+        _anywhere = false;
     }
 
     // Only while a wave is planned: it may start in sight and near buildings.
@@ -299,7 +324,7 @@ public sealed partial class Match
         return slant ? y < 0 ? x > 0 ? 1 : 7 : x > 0 ? 3 : 5 : ay >= ax ? y < 0 ? 0 : 4 : x > 0 ? 2 : 6;
     }
 
-    /// <summary>The middle of what a player has: his command structure, or the oldest building that makes something.</summary>
+    /// <summary>The middle of what a player has: his command structure, or the oldest building that makes something. With nothing left but a base vehicle it is that one: nobody hides from the waves by folding up.</summary>
     private int HeartOf(int player)
     {
         int best = -1;
@@ -309,6 +334,7 @@ public sealed partial class Match
             bool command = TypeAt(i).Role == Role.Command, was = best >= 0 && TypeAt(best).Role == Role.Command;
             if (best < 0 || command && !was || command == was && World.Born[i] < World.Born[best]) best = i;
         }
+        for (int i = 0; best < 0 && i < World.Count; i++) if (Owns(player, i) && TypeAt(i).Role == Role.BaseVehicle && !World.IsAboard(i)) best = i;
         return best;
     }
 
@@ -389,7 +415,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++)
         {
             // Tanks go for the heart. Ships go where they can hit something that is not alone at sea.
-            if (!Owns(player, i) || World.Kind[i] != Mover.Fixed || mover != Mover.Ship && i != heart) continue;
+            if (!Owns(player, i) || World.Kind[i] != Mover.Fixed && i != heart || mover != Mover.Ship && i != heart) continue;
             foreach (int cell in Map.Under(TypeAt(i), World.CellOf(i), mover == Mover.Ship ? reach : 4))
                 if (Map.InGrid(cell) && (cell % Map.Width & 1) == 0 && (cell / Map.Width & 1) == 0 && steps[cell] == 0 && IsOpen(cell)) { steps[cell] = 1; queue.Add(cell); }
         }
@@ -418,29 +444,34 @@ public sealed partial class Match
     private void Refit(Survival waves)
     {
         List<int> walls = Walls();
-        for (int n = 0; n < waves.Groups.Count; n++)
-        {
-            WaveGroup group = waves.Groups[n];
-            bool fits = !Players[group.Against].Out && group.Units.All(u => World.Types[u.Type].Mover == Mover.Air ? IsFarFrom(walls, u.From, Away) : IsHidden(walls, u.From) && !IsWatched(u.From) && StillOpen(World.Types[u.Type], u.From, waves.Until));
-            if (fits) continue;
-            waves.Groups.RemoveAt(n--);
-            int worth = group.Units.Sum(u => World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? World.Types[squads.Type].Cost * squads.Count : 0);
-            int target = !Players[group.Against].Out ? group.Against : 0, before = waves.Groups.Count;
-            WaveKind other = group.Kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land;
-            // Nothing at all is hidden from him: then it comes from where it was planned.
-            if (!AddGroup(waves, group.Kind, worth, target) && !AddGroup(waves, other, worth, target)) waves.Groups.Add(group);
-            WaveGroup now = waves.Groups[^1];
-            waves.Groups.RemoveAt(waves.Groups.Count - 1);
-            waves.Groups.Insert(++n, now);
-        }
+        for (int n = 0; n < waves.Groups.Count; n++) if (RefitGroup(waves, n, walls) && IsShared) break; // the next one in two seconds: it is long work
         _measuredWays.Clear();
+    }
+
+    /// <summary>One part of the wave comes from elsewhere if its place does not fit any more.</summary>
+    private bool RefitGroup(Survival waves, int n, List<int> walls)
+    {
+        WaveGroup group = waves.Groups[n];
+        bool fits = !Players[group.Against].Out && (!IsShared || Stands(group.Against)) && group.Units.All(u => World.Types[u.Type].Mover == Mover.Air ? IsFarFrom(walls, u.From, Away) : IsHidden(walls, u.From) && !IsWatched(u.From) && StillOpen(World.Types[u.Type], u.From, waves.Until));
+        if (fits) return false;
+        waves.Groups.RemoveAt(n);
+        int worth = group.Units.Sum(u => World.Types[u.Type].Cost * u.Count) + (group.Squads is { } squads ? World.Types[squads.Type].Cost * squads.Count : 0);
+        int target = Players[group.Against].Out || IsShared && !Stands(group.Against) ? Another(group.Against) : group.Against;
+        WaveKind other = group.Kind == WaveKind.Land ? WaveKind.Sea : WaveKind.Land;
+        // Nothing at all is hidden from him: then it comes from where it was planned.
+        if (!AddGroup(waves, group.Kind, worth, target) && !AddGroup(waves, other, worth, target)) waves.Groups.Add(group);
+        WaveGroup now = waves.Groups[^1];
+        waves.Groups.RemoveAt(waves.Groups.Count - 1);
+        waves.Groups.Insert(n, now);
+        return true;
     }
 
     private void Launch(Survival waves)
     {
         // It was planned a while ago. The player may have built there meanwhile, or called it at another tide: then it starts elsewhere.
+        // With several people the parts have had their look one after the other, in the ticks before.
         waves.Until = World.Tick;
-        Refit(waves);
+        if (!IsShared) Refit(waves);
         waves.Coming.Clear();
         // One of each kind in turn, so that a part of the wave is never only slow or only quick ones.
         var left = waves.Groups.Select(g => g.Units.Select(u => u.Count).ToArray()).ToArray();
@@ -473,10 +504,13 @@ public sealed partial class Match
         return false;
     }
 
+    /// <summary>With several persons the units of a wave stand in several places, so there is room for more.</summary>
+    private int MostOfWaves => Survival.MostAtOnce + (IsShared ? 60 * Math.Max(0, Raider - 2) : 0);
+
     /// <summary>Some units of the wave start, twice a second, as long as there is room.</summary>
     private void Release(Survival waves)
     {
-        int room = Math.Min(Setup.UnlimitedMoney ? Math.Min(12, Survival.MostWhenRich - waves.Left) : Math.Min(6, Survival.MostAtOnce - waves.Left), World.FreeSlots - KeptForBuildings), done = 0;
+        int room = Math.Min(Setup.UnlimitedMoney ? Math.Min(12, Survival.MostWhenRich - waves.Left) : Math.Min(6, MostOfWaves - waves.Left), World.FreeSlots - KeptForBuildings), done = 0;
         for (; done < room && done < waves.Coming.Count; done++)
         {
             (int type, int from, int against, int squad) = waves.Coming[done];
@@ -509,7 +543,7 @@ public sealed partial class Match
         // Parts of a ship that broke, and boats that have lost their mother, go on for the wave.
         for (int i = 0; i < count; i++)
             if (World.Alive[i] && World.Player[i] == Raider && waves.Id[i] != World.IdOf(i) && TypeAt(i) is { IsFree: true, IsSnare: false } && World.NativeOf(i) == Raider && !World.IsCopy(i) && World.KeeperOf(i) < 0)
-                (waves.Id[i], waves.Against[i], waves.Squad[i], waves.AtX[i], waves.AtY[i], waves.Since[i], waves.Goals[i]) = (World.IdOf(i), 0, -1, World.X[i], World.Y[i], tick, -1);
+                (waves.Id[i], waves.Against[i], waves.Squad[i], waves.AtX[i], waves.AtY[i], waves.Since[i], waves.Goals[i]) = (World.IdOf(i), Another(0), -1, World.X[i], World.Y[i], tick, -1);
         for (int i = 0; i < count; i++)
         {
             if (!World.Alive[i] || World.Player[i] != Raider || waves.Id[i] != World.IdOf(i)) continue;
@@ -550,12 +584,22 @@ public sealed partial class Match
         World.Remove(i, World.IsSeenByEnemy(i) && !TypeAt(i).Jet ? EventKind.Destroyed : EventKind.Withdrew);
     }
 
+    /// <summary>Whom the units go for that were meant for somebody who has no base any more: the player, or with several persons whoever stands nearest to him.</summary>
+    private int Another(int fallen)
+    {
+        if (!IsShared) return 0;
+        int best = 0;
+        long least = long.MaxValue;
+        for (int p = 0; p < Raider; p++) if (HeartOf(p) is >= 0 and var heart && !Players[p].Out && Map.Between(Map.Home(World.StartOf(fallen), Mover.Land), World.CellOf(heart)) is var far && far < least) (least, best) = (far, p);
+        return best;
+    }
+
     /// <summary>Gives a unit the next building to go for: mostly the heart of the base, and what is near its way.</summary>
     /// <param name="other">It got nowhere: something else, wherever that is.</param>
     private void Send(Survival waves, int i, bool other)
     {
         int against = waves.Against[i];
-        if (Players[against].Out || HeartOf(against) < 0) waves.Against[i] = against = 0;
+        if (Players[against].Out || HeartOf(against) < 0) waves.Against[i] = against = Another(against);
         UnitType type = TypeAt(i);
         int before = World.SlotOf(waves.Goals[i]), best = -1;
         long least = long.MaxValue;
@@ -572,6 +616,7 @@ public sealed partial class Match
             if (worth >= least || type.Mover == Mover.Ship && WaterNear(i, b) < 0) continue;
             (least, best) = (worth, b);
         }
+        if (best < 0 && HeartOf(against) is >= 0 and var heart && World.Kind[heart] != Mover.Fixed && !(other && heart == before) && (type.Mover != Mover.Ship || WaterNear(i, heart) >= 0)) best = heart; // only his base vehicle is left
         if (best < 0) { waves.Goals[i] = -1; return; } // its time runs, and then it leaves
         waves.Goals[i] = World.IdOf(best);
         int cell = type.Mover == Mover.Ship ? WaterNear(i, best) : World.CellOf(best);
@@ -606,6 +651,7 @@ public sealed partial class Match
     /// <summary>The player has lost his last building that makes something: then it is over, whatever a friend still has. It is his match.</summary>
     private void EndOfSurvival()
     {
+        if (IsShared) { EndOfShared(Survival!); return; }
         if (HasCore(0)) return;
         Players[0].Out = true;
         Winner = Setup.Players[Survival!.Won ? 0 : Raider].Side;
@@ -614,6 +660,7 @@ public sealed partial class Match
     /// <summary>A friend who falls in a break makes the next wave smaller, so it is planned again.</summary>
     private void HandOverInSurvival()
     {
+        if (IsShared) return;
         int before = Defenders;
         HandOver();
         if (Defenders < before && !Survival!.Fights) PlanWave(Survival);
@@ -625,6 +672,7 @@ public sealed partial class Match
         foreach (int number in (ReadOnlySpan<int>)[waves.Wave, waves.Fights ? 1 : 0, waves.Until, waves.Survived, waves.Left, waves.LastSide, waves.Coming.Count, waves.Groups.Count]) hash.Add(number);
         hash.Add((long)waves.Dice.State);
         foreach (WaveGroup group in waves.Groups) { hash.Add(group.From); hash.Add(group.Count); }
+        AddShared(ref hash);
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Player[i] == Raider) { hash.Add(waves.Goals[i]); hash.Add(waves.Since[i]); hash.Add(waves.Squad[i]); }
     }
 }

@@ -68,8 +68,9 @@ public sealed class TeamView
     /// <summary>Whether this side sees or hears that something happened. Who takes a vent is told to everybody.</summary>
     public bool Notices(in Event happened) => happened.Kind switch
     {
-        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved or EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown => true,
+        EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.LandStirs or EventKind.LandWakes or EventKind.RockFell or EventKind.LandSettles or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved or EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown or EventKind.PlayerDown or EventKind.PlayerUp or EventKind.Gift => true,
         EventKind.PlaceShows => happened.Other == Team,
+        EventKind.LastShown => happened.Other != Team,
         EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone => Team == 0, // Unit is a number in the plan of the mission
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
@@ -232,19 +233,20 @@ public sealed class TeamView
     private bool IsNear(int unit, int near)
     {
         if (!_world.IsSilent(unit)) foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
-        for (int i = 0; i < _world.Count; i++)
-            if (_world.Alive[i] && _world.Team[i] == Team && !_world.IsAboard(i) && _world.FindsWithin(i, unit, near) is var reach && _world.DistanceBetween(i, unit) < (long)reach * reach) return true;
+        foreach (int i in _watch) if (_world.FindsWithin(i, unit, near) is var reach && _world.DistanceBetween(i, unit) < (long)reach * reach) return true;
         return false;
     }
+
+    private readonly List<int> _watch = []; // who of this side has his eyes open in this tick: Look finds them once and not anew for each aircraft of the others
 
     /// <summary>Aircraft show to everybody who is near enough. No hill or cliff hides them.</summary>
     private bool IsOverhead(int x, int y)
     {
-        for (int i = 0; i < _world.Count; i++)
+        foreach (int i in _watch)
         {
-            if (_world.Team[i] != Team || !_world.Alive[i] || _world.IsAboard(i)) continue;
-            long dx = _world.X[i] - x, dy = _world.Y[i] - y, sight = _world.InWeather(i, _world.TypeOf(i).Sight);
-            if (dx * dx + dy * dy < sight * sight) return true;
+            long dx = _world.X[i] - x, dy = _world.Y[i] - y, sight = _world.TypeOf(i).Sight;
+            // Weather and night only make it shorter.
+            if (dx * dx + dy * dy < sight * sight && _world.InWeather(i, (int)sight) is var now && dx * dx + dy * dy < (long)now * now) return true;
         }
         return false;
     }
@@ -254,11 +256,12 @@ public sealed class TeamView
     {
         World world = _world;
         int tick = world.Tick;
+        _watch.Clear();
         for (int i = 0; i < world.Count; i++)
         {
             if (_generation[i] != world.Generation[i]) Forget(i);
             if (world.Team[i] != Team) continue;
-            if (world.Alive[i] && !world.IsAboard(i)) Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.EyesOf(i));
+            if (world.Alive[i] && !world.IsAboard(i)) { _watch.Add(i); Vision.Look(i, world.X[i], world.Y[i], EyeOf(world, i), world.EyesOf(i)); }
             else Vision.Close(i);
         }
         for (int n = 0; n < _lights.Count; n++) if (_lights[n].Until <= tick) Vision.Close(world.X.Length + n);

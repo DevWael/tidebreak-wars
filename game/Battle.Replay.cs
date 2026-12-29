@@ -22,7 +22,7 @@ public partial class Battle
     {
         using Spent.Tick _ = Spent.OfRules();
         if (_turn != null) { PlayTurn(_turn); return; }
-        if (_projector == null) { Match.Step(); Chronicle.Print(Match); return; }
+        if (_projector == null) { if (Newcomer.Visit(Match) is { } visit) Match.Give(visit); Match.Step(); Chronicle.Print(Match); return; }
         if (Replay == null) { _projector.Step(Match); return; } // the end of a match for its pictures: see Curtain.cs
         if (_broken || Match.World.Tick >= Replay.Ticks) return;
         try
@@ -64,7 +64,7 @@ public partial class Battle
     /// <summary>The match up to now, or null when nobody will want to see it: another replay, or a match for pictures and tests.</summary>
     internal (ReplayHead Head, Tape Tape)? TakeReplay()
     {
-        if (_demo || Replay != null || _step.IsFaulted) return null;
+        if (_demo || Match.Trial || Replay != null || _step.IsFaulted) return null;
         try { _step.Wait(); } // a part of a tick at most
         catch (AggregateException) { return null; }
         if (_replayTaken == Match.World.Tick) return null;
