@@ -169,6 +169,18 @@ public partial class SelfTest
         await Frames(5);
         Check("alone there is one enemy", Reads("Enemy") && Fits() && Inside());
 
+        // ---- Two evenings later ----
+
+        // The others have played on without me, and one of them brings it.
+        Alliance on = Alliance.Read(host.War.Write())!;
+        for (int n = 0; n < 4; n++) CoastSample.Round(on, n);
+        int known = host.War.War.Round;
+        CoastScreen old = Coastal();
+        host.SetWar(on);
+        Check("who was away sees what he missed, and who fought there", await Soon(() => host.War!.War.Round == known + 4 && Coastal() != old && Coastal() is { Plays: true, Recalls: >= 2 }) && Wars.NewSince(host.War!) == known, $"{known} {Wars.NewSince(host.War!)} {Coastal().Recalls}");
+        Shoot("alliance-missed");
+        Check("and then the map as it is", await Soon(() => !Coastal().Plays, 60) && Coast.Regions.All(r => Coastal().View.OwnerOf(r.Number) == host.War!.War.Posts[r.Number].Owner));
+
         // ---- The end ----
 
         Alliance won = Alliance.Begin(7, "egypt", BotLevel.Medium);

@@ -172,6 +172,24 @@ public sealed partial class Alliance
         return (rounds, won, beaten, lost);
     }
 
+    /// <summary>
+    /// Two copies of one war have gone apart: some played on without the others. The one in which more was fought counts, a round
+    /// of three friends like three rounds of one: so nobody who goes on alone takes an evening away from the others.
+    /// </summary>
+    public bool IsFurther(Alliance than)
+    {
+        int here = Rounds.Sum(r => r.Deeds.Length), there = than.Rounds.Sum(r => r.Deeds.Length);
+        return here != there ? here > there : War.Round > than.War.Round;
+    }
+
+    /// <summary>The first round of this war that the other copy does not have.</summary>
+    public int NewSince(Alliance other)
+    {
+        int same = 0;
+        while (same < Rounds.Count && same < other.Rounds.Count && Rounds[same] is var one && other.Rounds[same] is var two && one with { Deeds = two.Deeds } == two && one.Deeds.SequenceEqual(two.Deeds)) same++;
+        return same < Rounds.Count ? Rounds[same].Round : War.Round;
+    }
+
     /// <summary>The round in which a region was fought for last, or null.</summary>
     public PlayedRound? LastAt(int region) => Rounds.FindLast(r => r.Region == region);
 
