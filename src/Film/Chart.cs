@@ -8,7 +8,7 @@ namespace TidebreakWars.Film;
 /// chance. The game draws it: StoryMap.cs. See docs/story.md.
 /// </summary>
 /// <param name="eyes">Only what this side saw, or -1 for everything.</param>
-public sealed class Chart(int eyes = -1)
+public sealed partial class Chart(int eyes = -1)
 {
     private const int Second = Tide.TicksPerSecond;
     /// <summary>One point of a place is so many mm.</summary>
@@ -64,6 +64,7 @@ public sealed class Chart(int eyes = -1)
             if (world.Tick % Second != 0) return;
             int second = world.Tick / Second;
             Follow(world, view, second);
+            Follow(match);
             LookAtHouses(world, view);
             if (!match.HasBases && match.Survival == null) _points.Add([.. match.Points.Select(p => (long)p)]);
             if (view != null) _seen.Add(Known(world, view));
