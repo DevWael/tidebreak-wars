@@ -78,8 +78,9 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         Color ink = lit || open ? Ink : Quiet;
         Icon(this, "best", new Vector2(box.GetCenter().X, box.Position.Y + 15), 21, ink);
         string points = $"{own.Points}";
-        Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 7), points, Menu.Letters(points, Kit.Small, box.Size.X - 6, Title, true), ink, HorizontalAlignment.Center, Title);
-        if (ShowsKeys) KeyName(this, Act.Powers, box, new Vector2(box.End.X - 3, box.Position.Y + 13), box.Size.X / 2 - 10, KeyInk(box), HorizontalAlignment.Right, Kit.Mark);
+        // The letters of the shortcut need the whole width, so they take the place of the points while they are asked for.
+        if (ShowsKeys) KeyName(this, Act.Powers, box, new Vector2(box.GetCenter().X, box.End.Y - 7), box.Size.X - 4, KeyInk(box), HorizontalAlignment.Center, Kit.Mark);
+        else Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 7), points, Menu.Letters(points, Kit.Small, box.Size.X - 6, Title, true), ink, HorizontalAlignment.Center, Title);
         // What there is to do stands before how one earns them.
         string about = (buys ? T("CHOOSE") + ". " : "") + (own.NextAt > own.Earned ? T($"You earn them in battle. Next choice at {own.NextAt}.") : T("You earn them in battle."));
         Button(box, _ => Battle.OpenPowers(), new Tip(T("Points"), about, Act.Powers));
