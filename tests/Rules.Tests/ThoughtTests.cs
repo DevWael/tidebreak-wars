@@ -88,9 +88,10 @@ public class ThoughtTests
         World world = match.World;
         Set(match.BuilderOf(0)!, "_thoughts", thoughts);
         while (world.Tick < 150 * Tide.TicksPerSecond) match.Step();
-        Put(world, world.Types.Find("zeppelin"), 1, world.Map.Home(0, Mover.Land), 5);
+        // They hang there and are seen, but drop nothing: else the base falls before it can show what it would have built.
+        List<int> airships = Put(world, world.Types.Find("zeppelin"), 1, world.Map.Home(0, Mover.Land), 5);
         int battery = world.Types.Find("skyguard"), most = 0;
-        for (int t = 0; t < 70 * Tide.TicksPerSecond && match.Winner < 0; t++) { match.Step(); if (t % 20 == 0) most = Math.Max(most, Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Type[i] == battery && world.Player[i] == 0)); }
+        for (int t = 0; t < 70 * Tide.TicksPerSecond && match.Winner < 0; t++) { foreach (int i in airships) (world.Stances[i], world.Order[i], world.Aim[i]) = (Stance.HoldFire, OrderKind.None, -1); match.Step(); if (t % 20 == 0) most = Math.Max(most, Enumerable.Range(0, world.Count).Count(i => world.Alive[i] && world.Type[i] == battery && world.Player[i] == 0)); }
         return most;
     }
 

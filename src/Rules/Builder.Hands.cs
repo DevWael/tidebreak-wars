@@ -15,6 +15,9 @@ public sealed partial class Builder
 
     private bool HasManyHands => Has(Thought.Hands) && Spreads;
 
+    /// <summary>Whether power is what keeps it from more batteries while aircraft are over it. Then a plant comes before one more factory.</summary>
+    private bool NeedsPowerForGuns => HasManyHands && WantsFlak && PowerToCome < PowerSpare / 2 && Queued(_plant) < 2 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
+
     private void PlaceAll()
     {
         // After a while it begins again: something may have fallen since.

@@ -352,6 +352,7 @@ public sealed partial class Builder
         int flyers = Enumerable.Range(0, _world.Count).Where(i => _world.Team[i] != _side && View.HasMet(i) && !View.SawFall(i) && _world.TypeOf(i) is { Mover: Mover.Air } and ({ Damage: > 0 } or { Seats: > 0 })).Sum(i => _world.TypeOf(i).Cost);
         if (TheirAids(Aid.Aircraft) > 0) flyers = Math.Max(flyers, 1); // one battery: more of them only make the match longer
         flyers = Foreseen(flyers);
+        if (NeedsPowerForGuns) Order(_plant);
         int hangars = Count(_hangar);
         if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
         _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
