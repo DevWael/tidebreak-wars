@@ -43,6 +43,8 @@ internal static class Shipped
                     if (LibraryIn(text) is { } said && !there.ContainsKey(said) && !NeverAsked.ContainsKey(said)) wrong.Add($"{said}.dll is missing, and {name} has its name as a text: \"{text}\". If the game never comes there, say so in src/Holder/Shipped.cs");
             }
         }
+        foreach ((string name, AssemblyDefinition assembly) in there)
+            if (name.StartsWith("TidebreakWars") && assembly.CustomAttributes.Any(a => a.AttributeType.Name == "DebuggableAttribute" && a.ConstructorArguments is [{ Value: int modes }] && (modes & 0x100) != 0)) wrong.Add($"{name}.dll was built for a debugger and is several times slower: see src/Directory.Build.props");
         // The program that starts .NET does not go on when a file of this list is missing.
         string deps = Path.Combine(folder, "TidebreakWars.deps.json");
         int listed = 0;
