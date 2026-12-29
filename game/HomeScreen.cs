@@ -71,11 +71,10 @@ public sealed partial class HomeScreen : Control
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, line);
         Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, line);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 2 : 10) });
 
         // ---- What was played ----
         Records.Book.Retry();
-        Entry(left, T("Your matches"), "", () => Kept?.Invoke(), Menu.Kind.Plain, 20, 46);
+        Entry(left, T("Your matches"), "", () => Kept?.Invoke(), Menu.Kind.Plain, 28, line);
 
         // ---- The four great doors ----
         HBoxContainer cards = Menu.Row(all, tight ? 12 : 16);
