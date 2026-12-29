@@ -82,6 +82,7 @@ public static partial class Menu
             button.AddThemeConstantOverride("h_separation", 10);
             if (text == "") button.IconAlignment = HorizontalAlignment.Center;
         }
+        button.MouseEntered += () => { if (!button.Disabled) Main.Point(); };
         button.Pressed += Main.Click;
         button.Pressed += press;
         if (kind == Kind.Main) button.SetMeta(PadMenus.Main, true);
@@ -163,6 +164,9 @@ public static partial class Menu
         var centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(centre);
+        // Every window comes in the same short way.
+        root.Modulate = new Color(1, 1, 1, 0);
+        root.CreateTween().TweenProperty(root, "modulate:a", 1f, 0.12f); // no text
         return (root, Panel(centre, Tight ? 10 : 14, wide, sides: 32, above: Tight ? 20 : 26));
     }
 
@@ -174,7 +178,7 @@ public static partial class Menu
         button.AddThemeColorOverride("font_color", Quiet);
         button.AddThemeColorOverride("font_hover_color", Ink);
         button.AddThemeFontOverride("font", Look.Strong);
-        button.AddThemeFontSizeOverride("font_size", size);
+        button.AddThemeFontSizeOverride("font_size", Kit.Letters(size));
         button.Pressed += Main.Click;
         button.Pressed += press;
         into.AddChild(button);
