@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Commanders;
 using TidebreakWars.Conquest;
 using TidebreakWars.Record;
 using TidebreakWars.Rules;
@@ -9,7 +10,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
+    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Rivals, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 520;
@@ -22,6 +23,7 @@ public sealed partial class HomeScreen : Control
         if (HomeFilm.IsThere) AddChild(new HomeFilm());
         AddChild(new Backdrop(HomeFilm.IsThere ? null : "home", 0, 470)); // no text
         bool tight = Menu.Tight;
+        Resized += () => { if (tight != Menu.Tight) Callable.From(() => { if (IsInstanceValid(this) && !IsQueuedForDeletion()) Changed?.Invoke(); }).CallDeferred(); }; // everything has to move closer together, or may stand further apart again
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -55,16 +57,21 @@ public sealed partial class HomeScreen : Control
         // Whoever has begun a match most likely wants to go on with it.
         SaveEntry[] saves = Game.Saves.Shelf.List();
         SaveEntry? newest = saves.FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
+        // With large letters and a match that waits there is no room to spare.
+        int line = tight && newest != null ? 58 : 66, first = tight && newest != null ? 80 : 88;
+        if (tight && newest != null) left.AddThemeConstantOverride("separation", 7); // no text
         if (newest is { Head: { } head })
         {
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
-            Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 38, 88);
+            Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 38, first);
         }
-        Entry(left, T("PLAY"), "", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 38 : 28, newest == null ? 88 : 66);
+        Entry(left, T("PLAY"), "", () => Play?.Invoke(), newest == null ? Menu.Kind.Main : Menu.Kind.Plain, newest == null ? 38 : 28, newest == null ? first : line);
         Nation own = Nation.Find(MatchChoice.Country)!;
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
-        Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
-        Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, 66);
+        Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, line);
+        Button rivals = Entry(left, T("Rivals"), "", () => Rivals?.Invoke(), Menu.Kind.Plain, 28, line);
+        if (Rivalry.All(Records.Book.Matches).Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended) is { } angry && Nation.Find(angry.Country) is { } from && Commander.Of(angry.Country) is { } who) Wants(rivals, from, who.Woman ? T($"Revenge: {who.Name}", "woman") : T($"Revenge: {who.Name}"));
+        Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, line);
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 2 : 10) });
 
         // ---- What was played ----
@@ -109,11 +116,11 @@ public sealed partial class HomeScreen : Control
     }
 
     /// <summary>A line of the menu: its name, and in small letters a fact about it: the match that waits, the choice of last time.</summary>
-    private static void Entry(Container into, string name, string about, Action press, Menu.Kind kind, int size, int high)
+    private static Button Entry(Container into, string name, string about, Action press, Menu.Kind kind, int size, int high)
     {
         Button key = Menu.Key(into, name, press, Wide, high, kind, size);
         key.Alignment = HorizontalAlignment.Left;
-        if (about == "") return;
+        if (about == "") return key;
         // A long name ends in dots before it runs into the words at the left.
         float begins = 34 + Look.Wide(name, size, Look.Title);
         Font letters = kind == Menu.Kind.Main ? Look.Strong : Look.Letters;
@@ -123,5 +130,19 @@ public sealed partial class HomeScreen : Control
         words.OffsetRight = -18;
         words.OffsetLeft = begins;
         (words.ClipText, words.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
+        return key;
+    }
+
+    /// <summary>Somebody waits behind this line: his face and what he wants.</summary>
+    private static void Wants(Button key, Nation nation, string says)
+    {
+        var face = new CommanderFace(nation) { CustomMinimumSize = new Vector2(64, 56), Name = "Face" }; // no text
+        key.AddChild(face);
+        face.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
+        (face.OffsetLeft, face.OffsetRight, face.OffsetTop, face.OffsetBottom) = (-82, -14, 5, -5);
+        Label words = Menu.Words(key, says, Menu.Letters(says, 20, 270, Look.Strong), new Color("ffb27a"), Look.Strong);
+        words.HorizontalAlignment = HorizontalAlignment.Right;
+        words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (words.OffsetLeft, words.OffsetRight, words.ClipText, words.TextOverrunBehavior) = (150, -96, true, TextServer.OverrunBehavior.TrimEllipsis);
     }
 }
