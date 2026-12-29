@@ -18,6 +18,8 @@ NEXT, GAME, SOUNDS = HERE / "next.json", ROOT / "game/languages/voices/ar.json",
 FIRST = ["a_egypt_flood_soon0", "a_russia_ebb_soon0", "a_france_welcome0", "a_north-korea_victory0", "v_tank_select1", "v_hover_move2", "v_sub_move4", "v_drone_select3", "v_infantry_attack0", "e_egypt_greeting0", "e_russia_greeting0", "v_redboat_attack0", "m_xii4_sit3", "m_xii1_early0", "m_xii4_empty0"]
 LOUD, SPEED = {"whisper", "low", "normal", "loud", "shout"}, {"slow", "normal", "quick", "rush"}
 
+RECORDED = HERE / "recorded.json"
+
 def missions():
     with open(HERE.parent / "later/missions.csv", encoding="utf-8-sig") as f: return {r["file"]: r for r in csv.DictReader(f) if r["arabic"]}  # Station Eleven only blinks, except for one word
 
@@ -33,7 +35,11 @@ def respell(t):
     """Egyptians say s and z where the spelling has th: a machine would lisp."""
     return t.replace("ث", "س").replace("ذ", "ز")
 
-bare = lambda t: re.sub(r"[^\w]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t)).replace("ءاعد", "قاعد").replace("ءافل", "قافل").replace("ءفل", "قافل")
+bare = lambda t: re.sub(r"[^\w]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t)).replace("الميه", "المية").replace("إنتي", "إنت").replace("ءاعد", "قاعد").replace("ءافل", "قافل").replace("ءفل", "قافل")
+
+def recorded():
+    """Lines that the agent has recorded with other words than ours: file -> what is said. put writes it."""
+    return json.loads(RECORDED.read_text(encoding="utf-8")) if RECORDED.exists() else {}
 
 def gather():
     story = missions(); words = json.loads(NEXT.read_text(encoding="utf-8")) | {n: r["arabic"] for n, r in story.items()}
@@ -44,6 +50,8 @@ def gather():
             r = [p.strip() for p in row.split("|")]
             if len(r) != 10 or r[0] not in words: wrong.append(f"{f.name}: {row[:70]}"); continue
             said[r[0]] = r[1:]
+    for n, line in recorded().items():
+        if n in said: words[n], said[n][0] = shown(line), line
     for n, w in words.items():
         if n not in said: wrong.append(f"{n}: no direction"); continue
         say, _, feeling, _, loud, speed, *_, longest = said[n]
@@ -55,12 +63,13 @@ def gather():
 
 def acting(said):
     """The acting word by word: file -> text, and what is wrong with it."""
-    played, wrong, flat = {}, [], lambda t: " ".join(t.split())
+    played, wrong, flat, done = {}, [], lambda t: " ".join(t.split()), recorded()
     for f in sorted((HERE / "play").glob("*.txt")):
         for row in f.read_text(encoding="utf-8").splitlines():
             if not row.strip(): continue
             name, _, text = row.partition(" | ")
             if name not in said: wrong.append(f"{f.name}: {row[:70]}"); continue
+            if name in done: played[name] = "[recorded already, with these words] " + respell(done[name]); continue
             if flat(re.sub(r"\[[^\]]*\]", " ", text)) != flat(respell(said[name][0])): wrong.append(f"{name}: play has other words than say")
             if any(len(re.findall(r"[\w\u064b-\u0652]+", w)) > 3 for w in re.split(r"\[[^\]]*\]", text)) or not text.startswith("["): wrong.append(f"{name}: a word without a direction of its own")
             played[name] = flat(text)
@@ -98,21 +107,43 @@ def build(so_far=False):
     assert "@@" not in text
     out = HERE / "Tidebreak-Voices-Arabic.md"; out.write_text(text, encoding="utf-8"); print(f"{out}: {len(words)} lines, {len(text) // 1000} thousand signs")
 
+SCREEN = ROOT / "game/languages/ar.json"
+
+def shown(text):
+    """The words of the agent as the game writes them: without the signs for the voice, and with our spelling."""
+    # North and left are one word without these signs.
+    text = re.sub("الش[\u064e\u0651]+مال", "\ue001", text); text = re.sub("ش\u0650مال", "\ue002", text)
+    text = re.sub("[\u064c-\u0652\u0670\u0640]", "", text).replace("…", "...").replace("الميه", "المية").replace("إنتي", "إنتِ")
+    return re.sub(r"\s+", " ", text.replace("\ue001", "الشَمال").replace("\ue002", "شِمال")).strip()
+
 def put(package):
-    words, _, _, story = gather(); game = json.loads(GAME.read_text(encoding="utf-8")); new = []
+    """What is in the folder sounds of the package goes into the game, and what stands on the screen follows what is said."""
+    words, said, _, story = gather(); game = json.loads(GAME.read_text(encoding="utf-8")); new, other, lines = [], {}, recorded()
     with zipfile.ZipFile(package) as z:
+        if "dialogue.csv" in z.namelist():
+            for r in csv.DictReader(z.read("dialogue.csv").decode("utf-8-sig").splitlines()):
+                n = Path(r["file"]).stem
+                if n in said and bare(respell(r["dialogue"])) != bare(respell(said[n][0])): other[n], lines[n] = shown(r["dialogue"]), r["dialogue"]
         for entry in z.infolist():
             path = Path(entry.filename)
-            if path.suffix != ".ogg" or path.stem not in words: continue
+            if path.suffix != ".ogg" or path.stem not in words or "optional" in path.parts: continue
             data = z.read(entry)
             if data[:4] != b"OggS": sys.exit(f"{path.name} is no OGG file; nothing more was changed")
             (SOUNDS / path.name).write_bytes(data); new.append(path.stem)
     for n in new:
-        if n in game: game[n] = words[n]
+        if n in game: game[n] = other.get(n, words[n])
     GAME.write_text(json.dumps(game, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    changed = {story[n]["english"]: (story[n]["arabic"], other[n]) for n in new if n in story and n in other}
+    screen = SCREEN.read_text(encoding="utf-8"); quote = lambda t: json.dumps(t, ensure_ascii=False)
+    for english, (old, now) in changed.items():
+        row = f"{quote(english)}: {quote(old)}"
+        if row not in screen: print(f"Not on the screen as we wrote it: {english}"); continue
+        screen = screen.replace(row, f"{quote(english)}: {quote(now)}")
+    SCREEN.write_text(screen, encoding="utf-8")
+    RECORDED.write_text(json.dumps({n: l for n, l in lines.items() if n in new or n in recorded()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     left = [n for n in words if n not in new]
-    print(f"{len(new)} recordings and their words are in the game. {len(left)} were not in the package" + (": " + ", ".join(left[:20]) if left else ""))
-    print("Now: godot --headless --path game --import, then commit the files together with their .import")
+    print(f"{len(new)} recordings and their words are in the game; {len([n for n in new if n in other])} say other words than we wrote. {len(left)} were not in the package" + (": " + ", ".join(left[:20]) if left else ""))
+    print("Now: tools/sounds/smaller.py, godot --headless --path game --import, then commit the files together with their .import")
 
 if __name__ == "__main__":
     order = sys.argv[1] if len(sys.argv) > 1 else ""
