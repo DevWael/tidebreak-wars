@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only, --soundtest: nobody has to hear anything. It plays a battle of 300 units with every weapon and two
 /// strikes, listens to what comes out of the game, and counts what was asked for, played, joined and cut off.
-/// Options: --soundfile=FILE.wav keeps what was heard, --music looks at the music of the battle and nothing else. It runs without a picture: godot --headless --path game -- --soundtest
+/// Options: --soundfile=FILE.wav keeps what was heard, --before=FOLDER compares the short sounds with the plain files in it, --music looks at the music of the battle and nothing else. It runs without a picture: godot --headless --path game -- --soundtest
 /// </summary>
 public partial class SoundTest(Main main) : Node
 {

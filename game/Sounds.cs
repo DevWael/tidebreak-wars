@@ -50,7 +50,7 @@ public partial class Sounds : Node3D
     {
         SetUpChannels();
         Read();
-        // Now, and not in the first battle; beside the drawing, because it goes through 58 MB the first time. Who is asked for before that is heard at once.
+        // Now, and not in the first battle; beside the drawing, because it goes through some MB the first time. Who is asked for before that is heard at once.
         AudioStream[] all = [.. _sounds.Values.SelectMany(c => c.Clips).Distinct()];
         Beside.Run(() => { foreach (AudioStream clip in all) if (!Beside.Ends) Mixer.HeardFor(clip); });
         AddChild(Voices);
@@ -141,16 +141,18 @@ public partial class Sounds : Node3D
         }),
     };
 
-    /// <summary>Loads a sound by name. Short effects are .wav files; loops, speech and music are .ogg files.</summary>
+    /// <summary>Loads a sound by name. Short effects are .wav files, and some of them .ogg; loops, speech and music are .ogg files.</summary>
     public static AudioStream Load(string name)
     {
         if (name.StartsWith("a_") || name.StartsWith("v_")) return Language.LoadVoice(name);
         string path = $"res://sounds/{name}.wav";
-        return ResourceLoader.Exists(path) ? Ahead.Load<AudioStream>(path) : GD.Load<AudioStream>($"res://sounds/{name}.ogg");
+        if (ResourceLoader.Exists(path)) return Ahead.Load<AudioStream>(path);
+        path = $"res://sounds/{name}.ogg";
+        return Mixer.IsWritten(name) ? Ahead.Load<AudioStream>(path) : GD.Load<AudioStream>(path);
     }
 
     /// <summary>The short sounds, which every match needs from its beginning: the menu loads them beside the drawing.</summary>
-    public static IEnumerable<string> ShortOnes => ResourceLoader.ListDirectory("res://sounds").Where(f => f.EndsWith(".wav")).Select(f => $"res://sounds/{f}"); // no text
+    public static IEnumerable<string> ShortOnes => ResourceLoader.ListDirectory("res://sounds").Where(f => f.EndsWith(".wav") || f.EndsWith(".ogg") && Mixer.IsWritten(f[..^4])).Select(f => $"res://sounds/{f}"); // no text
 
     public static void SetUpChannels()
     {

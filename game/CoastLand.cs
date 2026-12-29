@@ -26,12 +26,10 @@ public sealed class CoastLand
         int at = 0;
         byte[] Part() { int size = BitConverter.ToInt32(file, at); at += 4 + size; return file[(at - size)..at]; }
         static Image Read(byte[] webp) { var image = new Image(); image.LoadWebpFromBuffer(webp); image.Convert(Image.Format.Rgb8); return image; }
-        using Image form = Read(Part()), colour = Read(Part()), marks = Read(Part());
+        (Wide, High, short[] land, _region) = Rules.MapFile.Read(Part(), "conquest");
+        using Image colour = Read(Part()), marks = Read(Part());
         Things = JsonSerializer.Deserialize<Dictionary<string, float[][]>>(Part())!;
-        (Wide, High) = (form.GetWidth(), form.GetHeight());
-        byte[] pixels = form.GetData();
-        (_height, _region) = (new float[Wide * High], new byte[Wide * High]);
-        for (int n = 0; n < _height.Length; n++) (_height[n], _region[n]) = (Low + Span * (pixels[n * 3] * 256 + pixels[n * 3 + 1]) / 65535f, pixels[n * 3 + 2]);
+        _height = Array.ConvertAll(land, h => Low + Span * (h + 32768) / 65535f);
         Heights = Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.Rf, System.Runtime.InteropServices.MemoryMarshal.AsBytes(_height.AsSpan())));
         Regions = Handed.Texture(Image.CreateFromData(Wide, High, false, Image.Format.R8, _region));
         colour.GenerateMipmaps();

@@ -103,13 +103,26 @@ public static partial class MapFile
     public static (int Wide, int High, short[] Ground, byte[] Kind) Read(string id)
     {
         if (ReadCoast(id) is { } coast) return coast;
-        using Stream file = typeof(MapFile).Assembly.GetManifestResourceStream($"maps/{id}.land")!;
-        var head = new byte[8];
-        file.ReadExactly(head);
-        int wide = BinaryPrimitives.ReadUInt16LittleEndian(head.AsSpan(4)), high = BinaryPrimitives.ReadUInt16LittleEndian(head.AsSpan(6));
-        if (!head.AsSpan(0, 4).SequenceEqual("LAND"u8) || wide is < 64 or > Map.MostWide || high is < 64 or > Map.MostHigh || (wide | high) % 2 != 0) throw new FormatException($"{id}.land is no map, or its size is not an even number from 64 to {Map.MostWide}");
+        using Stream stream = typeof(MapFile).Assembly.GetManifestResourceStream($"maps/{id}.land")!;
+        var file = new byte[stream.Length];
+        stream.ReadExactly(file);
+        var land = Read(file, id);
+        return land.Wide is >= 64 and <= Map.MostWide && land.High is >= 64 and <= Map.MostHigh && (land.Wide | land.High) % 2 == 0 ? land : throw new FormatException($"The size of {id}.land is not an even number from 64 to {Map.MostWide}");
+    }
+
+    /// <summary>The contents of a NAME.land, or the land of the conquest, which has the same form. There are two forms: packed with gzip, as tools/maps writes it, and half as large as Tight has it, for the game.</summary>
+    public static (int Wide, int High, short[] Ground, byte[] Kind) Read(byte[] file, string id)
+    {
+        if (file.Length < 32 || !file.AsSpan(0, 4).SequenceEqual("LAND"u8)) throw new FormatException($"{id}.land is no map");
+        int wide = BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(4)), high = BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6));
+        int first = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(8));
+        if (first > 0 && first < file.Length - 12 && Tight.Is(file.AsSpan(12)))
+        {
+            Task<byte[]> kinds = Task.Run(() => Tight.ReadKinds(file[(12 + first)..], wide, high));
+            return (wide, high, Tight.ReadNumbers(file[12..(12 + first)], wide, high), kinds.GetAwaiter().GetResult());
+        }
         var body = new byte[wide * high * 3];
-        using (var packed = new GZipStream(file, CompressionMode.Decompress)) packed.ReadExactly(body);
+        using (var packed = new GZipStream(new MemoryStream(file, 8, file.Length - 8), CompressionMode.Decompress)) packed.ReadExactly(body);
         var ground = new short[wide * high];
         for (int cell = 0; cell < ground.Length; cell++)
         {
