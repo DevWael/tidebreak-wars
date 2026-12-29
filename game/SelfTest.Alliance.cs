@@ -191,7 +191,7 @@ public partial class SelfTest
         Coastal().Hurry();
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
-        Check("the end tells what each friend did in the whole war", Seen("New") != null && Reads("Beaten by us") && Reads("Lena") && Fits() && Inside());
+        Check("the end tells what each friend did in the whole war", Seen("New") != null && Reads("The coast is ours") && Reads("Beaten by us") && Reads("Lena") && Fits() && Inside());
         Shoot("alliance-end");
         await Hit("New");
         Check("and another one can begin", await Soon(() => Seen("Begin") != null && host.War!.War.Round == 1));
