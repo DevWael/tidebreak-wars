@@ -41,7 +41,7 @@ public sealed partial class FacesPage(bool cards) : Control
         {
             string who = Everybody[n];
             Line line = Commander.Lines.FirstOrDefault(l => l.Country == who && l.On == (n % 2 == 0 ? Occasion.Defeat : Occasion.Victory)) ?? new(who, Occasion.Free, 0, [], "I have no feet. I would like to see the beach."); // no text
-            var speech = new Battle.Speech(1, Nation.Find(who), Commander.Of(who) ?? Machines.Of(who), line, 0, 0, n >= 10 ? (FaceMood)(1 + (n - 10) % 3) : FaceArt.MoodOf(line.On));
+            var speech = new Battle.Speech(1, Nation.Find(who), Commander.Of(who) ?? Machines.Of(who), line, 0, 0, n >= 10 ? (FaceMood)(1 + n % 2) : FaceArt.MoodOf(line.On));
             float high = CommanderCard.HighOf(CommanderCard.Words(line));
             CommanderCard.Show(this, new Rect2(10 + n % 3 * (CommanderCard.WideCard + 12), y, CommanderCard.WideCard, high), speech, Look.TeamColour[n % 2], voice: 1);
             if (n % 3 == 2) y += Enumerable.Range(n - 2, 3).Max(k => CommanderCard.HighOf(CommanderCard.Words(Commander.Lines.FirstOrDefault(l => l.Country == Everybody[k] && l.On == (k % 2 == 0 ? Occasion.Defeat : Occasion.Victory)) ?? line))) + 10;
