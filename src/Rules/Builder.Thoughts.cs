@@ -38,7 +38,7 @@ public sealed partial class Builder
 
     // ---- The water behind them ----
 
-    private const int TrapFrom = 70 * Second;       // so long before tanks have to be off the flats it begins
+    private const int TrapFrom = 130 * Second;       // so long before tanks have to be off the flats it begins
     private const int TrapReach = 260_000;          // mm: so far from its base it looks for them
     private int _trapAgain;
 
@@ -62,9 +62,9 @@ public sealed partial class Builder
             foreach ((int other, int cell) in Enemies()) if (IsStranded(other, cell) && Far(cell, at) < 60_000L * 60_000) size += _world.TypeOf(other).Cost;
             if (size > most) (most, best) = (size, at);
         }
-        if (best < 0 || most < 3 * OneStrong) return;
+        if (best < 0 || most < 2 * OneStrong) return;
         int[] army = [.. _mine.Where(i => _role[i] == Post.Army && _world.TypeOf(i) is { Damage: > 0, Jet: false, OnlySinks: false } && _world.Kind[i] != Mover.Ship && _world.Health[i] > _world.TypeOf(i).Health * 50 && MayGo(i, best))];
-        if (army.Sum(i => (long)_world.TypeOf(i).Cost) * 2 < most * 3L) return;
+        if (army.Sum(i => (long)_world.TypeOf(i).Cost) * 10 < most * 12L) return;
         _trapAgain = _world.Tick + 12 * Second;
         Sprung++;
         foreach (int i in army) _sentAt[i] = _world.Tick;
