@@ -102,6 +102,7 @@ public partial class Main : Node
         else if (arguments.Contains("--selftest") && !SelfTest.Started) AddChild(new SelfTest(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--narrator=")) is { } narrated) AddChild(new NarratorCheck(this, narrated[11..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--loads=")) is { } loads) { ShowHome(); AddChild(new LoadTest(this, loads[8..].Split(';'))); }
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--firsts=")) is { } firsts) { ShowHome(); AddChild(new Firsts(this, firsts[9..])); }
         else if (arguments.FirstOrDefault(a => a.StartsWith("--together=")) is { } friends) AddChild(new TogetherShow(this, friends[11..]));
         else if (arguments.Contains("--soundtest")) AddChild(new SoundTest(this));
         else if (arguments.Contains("--skirmish")) // straight into a match, for example with --map=practice-eight
@@ -159,7 +160,7 @@ public partial class Main : Node
         TellOfFiles();
         CountToSave(delta);
         LookTogether();
-        if (_battle == null && !_loading && !Ahead.LoadMore(2) && !SelfTest.Started) Rehearsal.Begin();
+        if (_battle == null && !_loading && !Ahead.LoadMore(2) && !Ahead.MakeMore() && !SelfTest.Started) Rehearsal.Begin();
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
         if (Filming) return; // it has its own music
@@ -263,7 +264,7 @@ public partial class Main : Node
         AddChild(_battle);
         var layer = new CanvasLayer { Layer = 1 };
         _battle!.AddChild(layer);
-        layer.AddChild(Hud = new Hud(_battle));
+        LoadClock.Of("the panels", () => layer.AddChild(Hud = new Hud(_battle)));
         _battle.Finished += ShowResult;
         _battle.SaveWanted += SaveOrLoadQuickly;
         _battle.PhotoWanted += () => BeginPhoto();
@@ -301,7 +302,7 @@ public partial class Main : Node
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? 0);
         byte me = Battle.Player;
         var screen = new LoadingScreen(setup);
-        Show(screen);
+        LoadClock.Of("the loading screen", () => Show(screen));
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
         if (persons != null) Sides.Persons = persons;
@@ -324,6 +325,7 @@ public partial class Main : Node
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
+        long pictures = LoadClock.Mark;
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(false);
         battle.Paused = true;
@@ -331,6 +333,7 @@ public partial class Main : Node
         Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
+        LoadClock.Since("the first pictures", pictures); // no text
         battle.HurryOverture();
         long waits = LoadClock.Mark;
         while (!start.IsCompleted) if (!await Frame()) return;
@@ -382,10 +385,17 @@ public partial class Main : Node
     }
 
     /// <summary>For --loads: starts a match as the button START does, and waits for its first picture. Tells the ms, and the longest time in which nothing moved.</summary>
-    internal async Task<(double All, double Longest)> TimeLoading(string map)
+    internal async Task<(double All, double Longest)> TimeLoading(string map, MatchSetup? setup = null)
     {
         MatchChoice.UseMap(map);
-        LoadMatch(MatchChoice.Setup(1));
+        LoadMatch(setup ?? (WantedTeams(1, true) is { } teams ? teams with { Map = map } : MatchChoice.Setup(1)));
+        return await UntilLoaded();
+    }
+
+    internal Battle? Running => _battle;
+
+    private async Task<(double All, double Longest)> UntilLoaded()
+    {
         double last = LoadClock.Now, longest = 0;
         do
         {

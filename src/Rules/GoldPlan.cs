@@ -35,7 +35,8 @@ internal sealed class GoldPlan
         (_wide, _high) = (map.Width / Step, map.High / Step);
         _dice = new Random64((seed + 811) * 0x9E3779B97F4A7C15UL + 31);
         for (int n = 0; n < 8; n++) _dice.Next(2);
-        _way = [.. Enumerable.Range(0, map.Plan.Starts.Length).Select(start => map.Once(("the ways of trucks", start), () => Ways(start), atEverySpeed: true))];
+        _way = new int[map.Plan.Starts.Length][];
+        Parallel.For(0, _way.Length, start => _way[start] = map.Once(("the ways of trucks", start), () => Ways(start), atEverySpeed: true)); // each looks only at the land
     }
 
     private int Point(int cell) => cell / _map.Width / Step * _wide + cell % _map.Width / Step;
