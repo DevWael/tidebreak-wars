@@ -79,6 +79,11 @@ public partial class Screens(Main main, string folder) : Node
             Vector2 at = _battle.Camera.UnprojectPosition(new Vector3(home.X + 30, 4, home.Y - 24));
             await Mouse(at.X, at.Y);
             await Save("place");
+            // What opens a locked card.
+            Rect2 locked = main.Hud!.Part<BuildMenu>().Pictures[Type("foundry")];
+            await Mouse(locked.GetCenter().X, locked.GetCenter().Y);
+            await Pass(1);
+            await Save("place-locked");
         }
     }
 
