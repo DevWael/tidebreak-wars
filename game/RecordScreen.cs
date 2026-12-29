@@ -59,7 +59,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             AddLast(both, book.Matches);
         }
         HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (medals) { AddMedalNotes(foot, book); return; }
         // What went wrong with the file, or that nothing is saved.
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
@@ -71,13 +71,8 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             Label words = Menu.Words(line, trouble ? Records.Trouble : off ? NotSaved : "", 18, trouble ? new Color("ffdf9e") : Soft, wrap: 200);
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center); // no text
         }
-        if (empty) return;
-        Button delete = Menu.Key(foot, T("Delete the record"), Ask, 300, 56, Menu.Kind.Plain, 20);
-        delete.Alignment = HorizontalAlignment.Left;
-        Label key = Menu.Words(delete, T("Del"), 18, new Color("f0c3b9"), Look.Strong);
-        key.HorizontalAlignment = HorizontalAlignment.Right;
-        key.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        key.OffsetRight = -18;
+        if (empty) { Menu.Key(foot, T("Play"), () => Play?.Invoke(), 330, 64, Menu.Kind.Main, 36); return; }
+        Menu.Key(foot, T("Delete the record"), Ask, 230, 52, Menu.Kind.Danger, 22).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (asked) Ask();
     }
 
@@ -281,8 +276,6 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         Menu.Heading(words, unread ? T("Not readable now") : T("No matches yet"), 46);
         string why = unread ? T("Your matches are still in the file. Close other programs that use it.") : Settings.Recording == Recording.Off ? NotSaved : "";
         if (why != "") Menu.Words(words, why, 20, Menu.Gold, Look.Strong);
-        Menu.Line(panel);
-        Menu.Key(panel, T("Play"), () => Play?.Invoke(), 330, 64, Menu.Kind.Main, 34).SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
     }
 
     // ---- The large numbers ----
@@ -292,59 +285,37 @@ public sealed partial class RecordScreen(bool medals = false) : Control
     private void AddTiles(VBoxContainer into, Tally tally)
     {
         VBoxContainer panel = Menu.Panel(into, 0, 0, false, 24, _tight ? 12 : 18);
-        HBoxContainer row = Menu.Row(panel, _tight ? 14 : 20);
+        HBoxContainer row = Menu.Row(panel, _tight ? 20 : 32);
         Sum all = tally.All;
         int neither = all.Matches - all.Won - all.Lost;
-        VBoxContainer tile = Tile("flag", T("Matches"), $"{all.Matches:N0}");
+        VBoxContainer tile = Tile("best", T("Share of wins"), all.Won + all.Lost == 0 ? "–" : $"{all.Percent}%");
         tile.AddChild(new Share(all) { CustomMinimumSize = new Vector2(0, 18) });
         HBoxContainer results = Menu.Row(tile, 8);
         Menu.Words(results, P(all.Won, $"{all.Won:N0} won", $"{all.Won:N0} won"), 18, Won, Look.Strong).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         if (neither > 0) Menu.Words(results, P(neither, $"{neither:N0} other", $"{neither:N0} other"), 18, Soft).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(results, P(all.Lost, $"{all.Lost:N0} lost", $"{all.Lost:N0} lost", "matches"), 18, Lost, Look.Strong);
 
-        tile = Tile("best", T("Share of wins"), all.Won + all.Lost == 0 ? "–" : $"{all.Percent}%");
-        Line(tile, T($"Wins in a row now: {tally.Row:N0}"));
+        tile = Tile("faster", T("Wins in a row"), $"{tally.Row:N0}");
         Line(tile, T($"Most in a row: {tally.LongestRow:N0}"));
-
-        tile = Tile("faster", T("Fastest win"), all.Fastest == null ? "–" : Records.Time(all.Fastest.Seconds));
-        Where(tile, all.Fastest);
-
-        tile = Tile("clock", T("Longest match"), Records.Time(all.Longest!.Seconds));
-        Where(tile, all.Longest);
 
         tile = Tile("drowns", T("Lost to the sea"), $"{all.LostToSea:N0}");
         Line(tile, T($"Enemies: {all.TheirsToSea:N0}"));
 
-        Sum? most = tally.Favourite == null ? null : tally.Countries[tally.Favourite];
-        tile = Tile("flag", T("Favourite country"), "");
-        HBoxContainer flag = Menu.Row(tile, 12);
-        flag.CustomMinimumSize = new Vector2(0, NumberHigh);
-        flag.AddChild(new Sign(0, tally.Favourite ?? "") { CustomMinimumSize = new Vector2(66, 42) });
-        Label name = Cut(Menu.Heading(flag, NameOf(0, tally.Favourite ?? ""), 26));
-        name.VerticalAlignment = VerticalAlignment.Center;
-        Line(tile, most == null ? "" : Menu.Facts(P(most.Matches, $"{most.Matches:N0} match", $"{most.Matches:N0} matches"), P(most.Won, $"{most.Won:N0} won", $"{most.Won:N0} won")));
-        Line(tile, most == null ? "" : T($"Last played {Records.ShortDay(most.Last!.Ended)}"));
+        Tile("clock", T("Time"), Records.Time(all.Seconds));
 
         VBoxContainer Tile(string icon, string name, string number)
         {
             if (row.GetChildCount() > 0) row.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.16f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
             VBoxContainer tile = Menu.Column(row, 0, true);
-            tile.CustomMinimumSize = new Vector2(100, 0); // all six are equally wide, whatever they say
+            tile.CustomMinimumSize = new Vector2(100, 0); // all are equally wide, whatever they say
             HBoxContainer head = Menu.Row(tile, 8);
             Menu.Sign(head, icon, 20, Menu.Sea);
             Cut(Menu.Tag(head, name, Menu.Gold, 19));
-            if (number != "") Cut(Menu.Words(tile, number, 44, Menu.Ink, Look.Title)).CustomMinimumSize = new Vector2(0, NumberHigh);
+            Cut(Menu.Words(tile, number, 44, Menu.Ink, Look.Title)).CustomMinimumSize = new Vector2(0, NumberHigh);
             return tile;
         }
 
         static void Line(VBoxContainer into, string text) => Cut(Menu.Words(into, text, 18, Soft)).CustomMinimumSize = new Vector2(0, 23);
-
-        static void Where(VBoxContainer into, PlayedMatch? match)
-        {
-            if (match == null) return;
-            Line(into, MapName.Full(match.Map));
-            Line(into, Menu.Facts(NameOf(1, match.Level), Shown(NameOf(3, match.Kind)).Lower()));
-        }
     }
 
     // ---- The table ----
@@ -372,9 +343,9 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             HBoxContainer head = Menu.Row(edge, Gap);
             Label first = Menu.Tag(head, _group switch { 0 => T("Country"), 1 => T("Level"), 2 => T("Map"), _ => T("Kind") }, size: 18);
             first.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            foreach ((string name, int wide) in (ReadOnlySpan<(string, int)>)[(T("Played"), Small), (T("Won"), Small), (T("Lost"), Small), (T("Share of wins"), Before + Bar + 2 * Gap + Part), (T("Fastest win"), Long), (T("Longest"), Long)])
+            foreach ((string name, int wide) in (ReadOnlySpan<(string, int)>)[(T("Played"), Small), (T("Share of wins"), Before + Bar + 2 * Gap + Part), (T("Fastest win"), Long), (T("Longest"), Long)])
                 Right(Menu.Tag(head, name, size: 18), wide);
-            var pictures = new List<(Control Row, Sign Picture, Label? About)>();
+            var pictures = new List<(Control Row, Sign Picture)>();
             (ScrollContainer scroll, VBoxContainer list) = Scroll(_table, 5);
             foreach (string key in keys) pictures.Add(AddRow(list, key, sums.GetValueOrDefault(key)));
             var course = new Balance(Records.Book.Matches) { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -393,12 +364,11 @@ public sealed partial class RecordScreen(bool medals = false) : Control
                 // Only whole rows are seen, also when there are more than fit.
                 float shown = Mathf.Min(keys.Length, Mathf.Max(1, Mathf.Floor((room + 5) / (_tight ? 43 : 49))));
                 float high = course.Visible ? usual : Mathf.Min(140, Mathf.Floor((room + 5) / shown) - 5);
-                foreach ((Control row, Sign picture, Label? about) in pictures)
+                foreach ((Control row, Sign picture) in pictures)
                 {
                     row.CustomMinimumSize = new Vector2(0, high);
                     float side = Mathf.Min(high - 12, 84);
                     picture.CustomMinimumSize = new Vector2(Mathf.Min(Mathf.Round(side * 1.6f), _tight ? 74 : 118), side);
-                    if (about != null) about.Visible = high >= 62;
                 }
             }
         }
@@ -406,36 +376,31 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
     // The widths of the columns. The name takes the rest.
     private int Gap => _tight ? 8 : 12;
-    private int Small => _tight ? 60 : 68;
-    private int Bar => _tight ? 72 : 146;
+    private int Small => _tight ? 76 : 90;
+    private int Bar => _tight ? 150 : 250;
     private int Part => 52;
-    private int Before => _tight ? 6 : 14; // so that the bar does not touch the number
+    private int Before => _tight ? 14 : 24; // so that the bar does not touch the number
     private int Long => _tight ? 98 : 112;
 
-    private (Control Row, Sign Picture, Label? About) AddRow(VBoxContainer into, string key, Sum? sum)
+    private (Control Row, Sign Picture) AddRow(VBoxContainer into, string key, Sum? sum)
     {
         PanelContainer field = Menu.Field(into, 11, 2);
         HBoxContainer row = Menu.Row(field, Gap);
         var picture = new Sign(_group, key);
         row.AddChild(picture);
-        VBoxContainer words = Menu.Column(row, 0, true);
-        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Cut(Menu.Words(words, NameOf(_group, key), 20, sum == null ? new Color(Menu.Quiet, 0.75f) : Menu.Ink, Look.Strong));
+        Cut(Menu.Words(row, NameOf(_group, key), 20, sum == null ? new Color(Menu.Quiet, 0.75f) : Menu.Ink, Look.Strong));
         if (sum == null)
         {
             picture.Modulate = new Color(1, 1, 1, 0.45f);
-            return (field, picture, null);
+            return (field, picture);
         }
-        Label about = Cut(Menu.Words(words, T($"Last {Records.ShortDay(sum.Last!.Ended)}"), 18, Soft));
         Right(Menu.Words(row, $"{sum.Matches:N0}", 20), Small);
-        Right(Menu.Words(row, $"{sum.Won:N0}", 20, sum.Won > 0 ? Won : Menu.Quiet), Small);
-        Right(Menu.Words(row, $"{sum.Lost:N0}", 20, sum.Lost > 0 ? Lost : Menu.Quiet), Small);
         row.AddChild(new Control { CustomMinimumSize = new Vector2(Before, 0), MouseFilter = MouseFilterEnum.Ignore });
         row.AddChild(new Share(sum) { CustomMinimumSize = new Vector2(Bar, 12) });
         Right(Menu.Words(row, sum.Won + sum.Lost == 0 ? "–" : $"{sum.Percent}%", 20, Menu.Ink, Look.Strong), Part);
         Right(Menu.Words(row, sum.Fastest == null ? "–" : Records.Time(sum.Fastest.Seconds), 20, sum.Fastest == null ? Menu.Quiet : Menu.Gold, Look.Strong), Long);
         Right(Menu.Words(row, Records.Time(sum.Longest!.Seconds), 20), Long);
-        return (field, picture, about);
+        return (field, picture);
     }
 
     private static string[] KeysOf(int group) => group switch
@@ -491,10 +456,13 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             VBoxContainer words = Menu.Column(row, 0, true);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             int friends = match.Players.Length - match.Enemies.Count() - 1, others = match.Enemies.Count() - 1;
-            Cut(Menu.Words(words, enemy == null ? Side(match.Own, friends) : Language.IsEnglish ? T($"{Side(match.Own, friends)} vs {Side(enemy, others)}") : T($"Against {Side(enemy, others)}"), 19, Menu.Ink, Look.Strong));
-            string kind = Menu.Facts(match.Kind == PlayedMatch.Survival ? P(match.Waves ?? 0, $"{match.Waves} wave", $"{match.Waves} waves") : match.Players.Length > 2 ? match.Sides : "", NameOf(2, match.Map)), all = Menu.Facts(kind, NameOf(1, match.Level));
+            // Two flags say who they were. The names are for what has no flag.
+            bool flags = Nation.Find(match.Own.Country) != null && Nation.Find(enemy?.Country) != null;
+            string place = NameOf(2, match.Map);
+            Cut(Menu.Words(words, flags ? place : enemy == null ? Side(match.Own, friends) : Language.IsEnglish ? T($"{Side(match.Own, friends)} vs {Side(enemy, others)}") : T($"Against {Side(enemy, others)}"), 19, Menu.Ink, Look.Strong));
+            string kind = Menu.Facts(match.Kind == PlayedMatch.Survival ? P(match.Waves ?? 0, $"{match.Waves} wave", $"{match.Waves} waves") : match.Players.Length > 2 ? match.Sides : "", flags ? "" : place), all = Menu.Facts(kind, NameOf(1, match.Level));
             // With the largest letters there is no room for the level beside a long name.
-            Cut(Menu.Words(words, _tight && Look.Wide(all, 18) > 138 ? kind : all, !_tight && Look.Wide(all, 18) > 188 ? 17 : 18, Soft));
+            if (all != "") Cut(Menu.Words(words, _tight && Look.Wide(all, 18) > 138 ? kind : all, !_tight && Look.Wide(all, 18) > 188 ? 17 : 18, Soft));
             VBoxContainer when = Menu.Column(row, 0);
             when.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             Right(Menu.Words(when, Records.Time(match.Seconds), 19, Menu.Ink, Look.Strong), 104);

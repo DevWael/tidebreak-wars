@@ -1564,7 +1564,7 @@ public partial class SelfTest(Main main) : Node
                 await Press(group);
                 await Frames(3);
                 Shoot($"record-{group.ToLower().Replace(' ', '-')}-{name}");
-                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says("1,000") && Says(first) && Says(strange) && Fits() && Inside());
+                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says($"{Records.Book.Tally.All.Won:N0} won") && Says(first) && Says(strange) && Fits() && Inside());
             }
             Check("a table of few rows needs no scroll bar", !Find<ScrollContainer>(main).First().GetVScrollBar().Visible);
             Check("only the newest matches are listed", Find<Label>(main).Count() < 700, $"{Find<Label>(main).Count()} labels");
