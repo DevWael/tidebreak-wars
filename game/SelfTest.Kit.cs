@@ -34,13 +34,13 @@ public sealed partial class SelfTest
             Check($"{pages} pages have only the sizes and gaps of the system, and one golden key, size {size}", wrong.Count == 0, $"{wrong.Distinct().Count()}");
         }
         Video.Set(Setting.InterfaceSize, 2);
-        await CheckHomeOnWhite();
+        await CheckHomeOnBright();
         main.ShowHome();
         await Frames(3);
     }
 
-    /// <summary>Any film may run behind the first screen. So here it is white, and the picture itself says how far each word stands out from what is around its letters.</summary>
-    private async Task CheckHomeOnWhite()
+    /// <summary>Any film may run behind the first screen. So here it is one even ground, as light as the lightest place that its picture and six shots of its film have there: in the sky at the top, and below it. And the picture itself says how far each word stands out from what is around its letters.</summary>
+    private async Task CheckHomeOnBright()
     {
         Language.Tongue before = Language.Now;
         var wrong = new List<string>();
@@ -52,10 +52,14 @@ public sealed partial class SelfTest
             main.Preview(name);
             await Frames(4);
             HomeShade shade = Find<HomeShade>(main).Single();
-            var white = new ColorRect { Color = Colors.White, MouseFilter = Control.MouseFilterEnum.Ignore };
-            shade.GetParent().AddChild(white);
-            shade.GetParent().MoveChild(white, shade.GetIndex());
-            white.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            var cloud = new ColorRect { Color = new Color("e3c6a6"), MouseFilter = Control.MouseFilterEnum.Ignore };
+            shade.GetParent().AddChild(cloud);
+            shade.GetParent().MoveChild(cloud, shade.GetIndex());
+            cloud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            var sky = new ColorRect { Color = new Color("e8a18b"), MouseFilter = Control.MouseFilterEnum.Ignore };
+            cloud.AddChild(sky);
+            sky.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+            sky.OffsetBottom = cloud.Size.Y * 0.23f;
             await Frames(3);
             using Image with = Picture();
             Control[] words = [.. Find<Control>(main).Where(c => c.IsVisibleInTree() && c is Label { Text: not "" } or BaseButton && !Find<SlabFoot>(main).Single().IsAncestorOf(c))];
@@ -69,8 +73,9 @@ public sealed partial class SelfTest
                 var ground = new List<float>();
                 for (int y = Math.Max(1, (int)box.Position.Y); y < Math.Min(with.GetHeight() - 1, box.End.Y); y++)
                     for (int x = Math.Max(1, (int)box.Position.X); x < Math.Min(with.GetWidth() - 1, box.End.X); x++)
-                        if (Math.Abs(with.GetPixel(x, y).Luminance - without.GetPixel(x, y).Luminance) > 0.1f)
-                            foreach ((int right, int down) in (ReadOnlySpan<(int, int)>)[(-1, 0), (1, 0), (0, -1), (0, 1)]) ground.Add(Bright(without.GetPixel(x + right, y + down)));
+                        if (Letter(x, y) > 0.1f)
+                            foreach ((int right, int down) in (ReadOnlySpan<(int, int)>)[(-1, 0), (1, 0), (0, -1), (0, 1)]) if (Letter(x + right, y + down) < 0.1f) ground.Add(Bright(without.GetPixel(x + right, y + down)));
+                float Letter(int x, int y) => Math.Abs(with.GetPixel(x, y).Luminance - without.GetPixel(x, y).Luminance); // the inside of a wide letter is not around it
                 string says = $"{tongue} {name}: {(words[n] as Button)?.Text}{(words[n] as Label)?.Text}"; // no text
                 if (ground.Count < 20) { wrong.Add($"{says} is not to be seen"); continue; } // no text
                 ground.Sort();
@@ -83,7 +88,7 @@ public sealed partial class SelfTest
         }
         Settings.SetLanguage(before);
         foreach (string one in wrong) GD.Print($"      {one}");
-        Check("every word of the first screen is easy to read on white", wrong.Count == 0 && count > 80, $"{count} words, the least {least:F1}: {which}");
+        Check("every word of the first screen is easy to read on the lightest cloud", wrong.Count == 0 && count > 80, $"{count} words, the least {least:F1}: {which}");
 
         Image Picture() { RenderingServer.ForceDraw(); return GetViewport().GetTexture().GetImage(); } // the drawing rests during a test
         static float Bright(Color c) => c.SrgbToLinear().Luminance;
