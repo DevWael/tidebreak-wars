@@ -10,7 +10,7 @@ public sealed partial class World
     private const int Sidle = 110;                  // mm a tick at most for one that stands on the ground
     private readonly int[] _roomX, _roomY;          // where to it makes room in this tick
 
-    private bool KeepsRoom(int i) => Kind[i] is not (Mover.Foot or Mover.Ship) && Order[i] != OrderKind.Escort && Has(i, Kind[i] == Mover.Air ? Wit.Room : Wit.Parks);
+    private bool KeepsRoom(int i) => Kind[i] is not (Mover.Foot or Mover.Ship) && Order[i] != OrderKind.Escort && Has(i, Wit.Room);
 
     /// <summary>One friend near a unit: how far it should be, and how far it is.</summary>
     private void MakeRoom(int i, int other, bool moving, long dx, long dy, int far, int want, ref long roomX, ref long roomY)
