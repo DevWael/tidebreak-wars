@@ -89,6 +89,6 @@ A fresh helper who knew nothing plays the same six games. Four are played, games
 | 1 | won at 12:15 | won at 12:12 |
 | 2 | Germany, lost at about 16:30 | USA, lost at 16:51 |
 | 3 | lost at 14:06, Grandma not brought home in time | won at 14:04; "arrow now marks Grandma", click and right-click on the small map worked at once |
-| 4 | left at 8:46 | left at about 11:00, all but beaten; the plan was understood at once and the friend followed it |
+| 4 | left at 8:46 | left at about 11:15, all but beaten; the plan was understood at once and the friend followed it |
 
-The naval yard under fire out of sight cost 28 seconds in round one. In round two it stood in the clock at 10:28, and at 10:34 the helper looked at the base; the yard was lost all the same.
+The naval yard under fire out of sight cost 28 seconds in round one. In round two it stood in the clock at 10:28, and at 10:34 the helper looked at the base; the yard was lost all the same. Asked later, the helper called the sign "the likely reason, not proven": there was no note about it.
