@@ -136,7 +136,7 @@ public sealed partial class CoastScreen
 
         // Where: the map, the hour, the sea and the weather.
         HBoxContainer where = Menu.Row(body, 16);
-        string land = _friends != null ? place.Map : place.Ground;
+        string land = _friends != null ? place.Map : _war.GroundOf(region);
         where.AddChild(new MapPicture(land, CoastWork.Page.Day, 1.2f) { CustomMinimumSize = new Vector2(150, 108), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, SizeFlagsVertical = SizeFlags.ShrinkCenter, Name = "Land" }); // no text
         if (_friends == null) Ahead.Want(land, place.Sea);
         VBoxContainer facts = Menu.Column(where, 5, true);

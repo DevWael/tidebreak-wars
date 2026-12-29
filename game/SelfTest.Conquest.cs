@@ -113,7 +113,7 @@ public partial class SelfTest
         GetViewport().Disable3D = false;
         Battle battle = await Begun();
         MatchSetup setup = battle.Match.Setup;
-        Check("it is the match of the region", setup.War == war.Mark && setup.Map == Coast.Regions[goal].Ground && setup.Players[0].Aids!.SequenceEqual(war.AidsOf(0, goal)) && setup.Players[0].Country == "germany" && war.Fight?.Region == goal);
+        Check("it is the match of the region", setup.War == war.Mark && setup.Map == war.GroundOf(goal) && setup.Players[0].Aids!.SequenceEqual(war.AidsOf(0, goal)) && setup.Players[0].Country == "germany" && war.Fight?.Region == goal);
         battle.SkipTo(100 * Tide.TicksPerSecond);
         await Frames(10);
         await Tap(Key.Escape);

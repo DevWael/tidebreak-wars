@@ -7,10 +7,10 @@ Somebody who has bought the game plays the modes that are not the usual match: C
 | | Where | What was wrong | Now |
 | --- | --- | --- | --- |
 | 1 | Conquest | The first three or four battles were all on Storm Coast: 18 regions shared 5 maps | Each region has land of its own |
-| 2 | Conquest | Nothing said what a choice costs. A region was gone without a word | The card says what stays undefended and whether it holds, or what a defeat costs. The page after the battle names what was won and lost |
-| 3 | Rivals | No goal, no order, no count. The golden key offered the same rival on the same coast again | A cup for each level: ten flags light up. After a win the key leads to the next rival |
+| 2 | Conquest | Nothing said what a choice costs. A region was gone without a word | The card says what stays undefended and whether it holds, or what a defeat costs. The page after the battle names what was won and lost, and on the map a lost region burns before any key can skip it |
+| 3 | Rivals | No goal, no order, no count. The golden key offered the same rival on the same coast again | A cup for each level: ten flags light up. After a win the key leads to the next rival, and after the tenth the cup stands in the middle of the page |
 | 4 | Survival | Twenty waves gave a small dark box, a beaten wave one line | A beaten wave has a moment over the field, a great one a larger one with horns. The twentieth is a victory, with the whole way below it |
-| 5 | First screen | Survival was four presses deep, the sharp battles the fifth tab of the missions | Both are on the first screen |
+| 5 | First screen | Survival was four presses deep, the sharp battles the fifth tab of the missions | Agreed with the thread one-game: Survival goes into the first list of the set-up page and the sharp battles become the first card of the missions. That thread builds it |
 | 6 | Six Trucks | Three dead minutes after the trucks were home | It ends when no own fighter is left to change anything |
 | 7 | Sharp battles | Victory among living enemy tanks | They turn round and leave. The film of the battle still shows them |
 | 8 | Daily, Conquest | About 14 minutes without a sign of the enemy | In Conquest the coasts are smaller: 1.0 to 1.5 km and not 2. The daily challenge is as it was |
@@ -33,7 +33,7 @@ Found later and open: mission 2.1 asks for a hold of nine minutes. "Open the cra
 
 ## A coast for each region
 
-Five regions keep a hand-made map, the other thirteen have a coast that the game draws from a number ([new-coast.md](new-coast.md)). With friends the five large maps stay, because they need up to eight places. `own` in `data/conquest/coast.json` is the number, `seats` the two start places.
+Five regions keep a hand-made map, the other thirteen have a coast that the game draws from a number ([new-coast.md](new-coast.md)). A war that was begun before keeps the maps it began with. With friends the five large maps stay, because they need up to eight places. `own` in `data/conquest/coast.json` is the number, `seats` the two start places.
 
 The first thirteen were chosen by their looks, and that was wrong: on one of them a start place lost 23 of 24 matches. So more than thirty coasts were measured, Medium against Medium, twelve matches for each pair of neighbours. The best pairs then played 24 new matches, because the best of many small samples always looks better than it is.
 
@@ -59,7 +59,7 @@ A number means another coast when `Coast.Version` goes up. Then these have to be
 
 ## What a fresh judge said
 
-Somebody who knew nothing of the game saw both versions without being told which one is new. The new one won on the first screen, the page of the rivals, the page after a rival, the page after a battle of the war, and the end of twenty waves. On the card of the war neither won: "Not defended, Holds" was not understood. It says "Attacked meanwhile" now, the flags that wait are brighter, the one just won shines on, and the parts of the great waves are gold like the others. The judge has not seen these last changes. "Sharp battles" as a name told the judge nothing.
+Somebody who knew nothing of the game saw both versions without being told which one is new. The new one won on the first screen (which had Survival and the sharp battles then), the page of the rivals, the page after a rival, the page after a battle of the war, and the end of twenty waves. On the card of the war neither won: "Not defended, Holds" was not understood. It says "Attacked meanwhile" now, the flags that wait are brighter, the one just won shines on, and the parts of the great waves are gold like the others. The judge has not seen these last changes. "Sharp battles" as a name told the judge nothing.
 
 ![The map says what is attacked meanwhile](../design/shots/evenings-war.jpg)
 
@@ -73,5 +73,5 @@ By looking at pictures of the window and pressing keys, with `tools/hand.py`, on
 
 - **Really played:** the first battle of a war (21 minutes, nearly lost, given up), the second one to minute 23, two waves of survival, three sharp battles, the first mission, 15 minutes of the daily challenge, a coast of our own, a loaded battle, a replay with its film.
 - **Won with a cheat that is not in the game:** two and a half battles of the war, both matches against rivals, waves 2 to 20. There only the pages and the course can be judged, not how hard it is.
-- **Looked at again after the changes:** the new first screen, a new war, the first seconds of a battle on the coast of Windmoor, and one beaten wave. There the word for the wave did not show, because one slow picture used up its time; it does now. The other changes were seen in pictures and tests, and nobody has played a whole evening with them.
+- **Looked at again after the changes:** a first screen that is gone again, a new war, the first seconds of a battle on the coast of Windmoor, and one beaten wave. There the word for the wave did not show, because one slow picture used up its time; it does now. The other changes were seen in pictures and tests, and nobody has played a whole evening with them.
 - **Not reached:** the cup of a tournament in PLAY TOGETHER, a whole match of survival with a friend, the end of the daily challenge, missions of the third campaign.

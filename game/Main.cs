@@ -481,9 +481,7 @@ public partial class Main : Node
         var home = new HomeScreen();
         home.Changed += ShowHome;
         home.First += () => { Campaign.Level = BotLevel.Easy; LoadMatch(MissionPlan.Find(Newcomer.First)!.Setup(BotLevel.Easy)); };
-        home.Play += () => { if (MatchChoice.Survival) MatchChoice.SetBases(true); ShowStart(); }; // survival has a way of its own
-        home.Survive += () => { MatchChoice.SetSurvival(true); ShowStart(); };
-        home.Sharp += () => ShowMissions(Campaign.NextSharp.Id);
+        home.Play += ShowStart;
         home.Missions += () => ShowMissions();
         home.Conquest += () => ShowCoast();
         home.Rivals += ShowRivals;

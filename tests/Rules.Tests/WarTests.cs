@@ -161,6 +161,19 @@ public sealed class WarTests
     }
 
     [Fact]
+    public void A_war_from_before_keeps_its_maps()
+    {
+        CoastWar war = CoastWar.Begin(5, "egypt", BotLevel.Medium);
+        var file = System.Text.Json.Nodes.JsonNode.Parse(war.Write())!.AsObject();
+        Assert.True(file.Remove(nameof(CoastWar.OwnLands)));
+        CoastWar old = CoastWar.Read(file.ToJsonString())!;
+        int to = Regions.First(r => r.Own > 0 && old.FightFor(r.Number) != null).Number;
+        Assert.True(old.Choose(to) && war.Choose(to));
+        Assert.Equal((Regions[to].Map, null), (old.Setup().Map, old.Setup().Players[0].Start));
+        Assert.Equal(Regions[to].Ground, CoastWar.Read(war.Write())!.Setup().Map);
+    }
+
+    [Fact]
     public void What_is_left_undefended_is_said_before_the_fight()
     {
         int seen = 0, lost = 0;
