@@ -1,7 +1,7 @@
 namespace TidebreakWars.NewCoast;
 
 /// <summary>The kinds of ground, as they stand in data/game/ground.csv. A test compares the two.</summary>
-public enum Soil : byte { Plain, Sand, Mud, Meadow, Field, Grass, Road, Dune, Rock, Snow, Packed, Ice, Gravel, Forest, Reef, Mangrove, Jungle, Block, Farm, Desert, Reeds, Grove, House, Quicksand, Hedge, Wall }
+public enum Soil : byte { Plain, Sand, Mud, Meadow, Field, Grass, Road, Dune, Rock, Snow, Packed, Ice, Gravel, Forest, Reef, Mangrove, Jungle, Block, Farm, Desert, Reeds, Grove, House, Quicksand, Hedge, Wall, Ruin }
 
 /// <summary>What the ground is painted with: the sixteen pictures of game/assets/terrain, in their order.</summary>
 public enum Paint : byte { Sand, Grass, Rock, Wet, Mud, Ripples, Soil, Meadow, Snow, Ice, Forest, Paving, Desert, Gravel, Salt, Jungle }
