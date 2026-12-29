@@ -45,7 +45,7 @@ public class ThoughtTests
     public void A_small_intruder_does_not_call_the_whole_army()
     {
         int clever = Called(BotLevel.Admiral), before = Called(BotLevel.Medium);
-        Assert.True(clever is >= 1 and <= 6 && before >= 12, $"{clever} of Admiral and {before} of Medium went");
+        Assert.True(clever is >= 1 and <= 4 && before >= 12, $"{clever} of Admiral and {before} of Medium went");
 
         static int Called(BotLevel level)
         {
