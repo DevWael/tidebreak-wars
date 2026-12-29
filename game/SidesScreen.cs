@@ -184,8 +184,8 @@ public abstract partial class SidesScreen : ChoiceScreen
         int said = all.Count;
         while (said > 1 && Look.Wide(Words(), Kit.Small, Look.Strong) > room) said--;
         string words = all.Count == 0 ? "" : Words();
-        _changed ??= Slab.Under(_rules, "", 12, 12, 0, Kit.Rest, Look.Strong);
-        _changed.HorizontalAlignment = HorizontalAlignment.Center;
+        _changed ??= Slab.Under(_rules, "", 16, 8, 0, Kit.Rest, Look.Strong);
+        _rules.Alignment = HorizontalAlignment.Left; // both lines begin at the sign
         (_changed.Text, _changed.Visible) = (words, words != "");
         int size = Menu.Letters(words, Kit.Small, room, Look.Strong, true);
         _changed.AddThemeFontSizeOverride("font_size", size); // no text
