@@ -16,9 +16,10 @@ internal static class LeftOut
 
     /// <summary>Static fields of the rules that can change, and why no match depends on them.</summary>
     public static readonly Dictionary<string, string> Statics = new() { ["Builder.ThinksOf"] = "a switch of the match tool, to see what a thought of the computer is worth: null in the game", ["Builder.Plainly"] = "a switch of the match tool, to let the computer of today play against that of yesterday. In the game nobody sets it",
+        ["Steps._listens"] = "who measures what a tick is made of; it changes nothing in a match",
         ["Match.Diverted"] = "tests of matches over a network send the orders of a robot around with it. In the game nobody sets it",
         ["World.Harmed"] = "the match tool counts with it what each type destroys. In the game nobody sets it",
-        ["Steps._listens"] = "who measures what a tick is made of; it changes nothing in a match", ["Builder.Unimproved"] = "the same, for a computer that buys no upgrades", ["Builder.WithoutMines"] = "the same, for a computer that lays no mines", ["Builder.WithoutWalls"] = "the same, for one that builds no walls", ["Builder.Homeless"] = "the same: who leaves the houses alone",
+        ["Builder.Unimproved"] = "the same, for a computer that buys no upgrades", ["Builder.WithoutMines"] = "the same, for a computer that lays no mines", ["Builder.WithoutWalls"] = "the same, for one that builds no walls", ["Builder.Homeless"] = "the same: who leaves the houses alone",
         ["Builder.Landless"] = "the same: who lands nowhere", ["Builder.Skyless"] = "the same, for a computer that does not look at the weather and the hour",
         ["BoonMind.Only"] = "the same, for a computer that may choose only some powers or none",
         ["Known._last"] = "the lists of the last matches that stay in memory in the tests: see Known in Map.Land.cs", ["Known._small"] = "the same", ["Map.Keep"] = "how many of them stay, for tests on many maps", ["Map._kept"] = "the land of a map before any match, which nobody changes: every match gets a copy, see Map.Land.cs", ["Map._lands"] = "the same", ["Map._door"] = "the lock before them", ["Map._made"] = "only counts how often a land was worked out",
