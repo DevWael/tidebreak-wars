@@ -63,3 +63,25 @@ Measures and weights were written before anything was changed. Judges are fresh 
 **Round 2** changed: one plate for each row, with its arrows only under the mouse; the player as the first row; shields and shapes for the teams and no numbers; ten flags with names; a locked START that says why; in the battle small signs for powers that wait, letters of the shortcuts only under the mouse, one fixed place for price, count and time, locked cards with their own name; one switch for all.
 
 Named by both judges, for round 3: the powers column and the queue of the busy battle; the bar of a card behind its name; what a shield means (rows in two groups with a heading instead); gold on the corners of all panels; the pattern and ticks on the panels of the battle; panels of unequal length on one page; the small signs for wall, repair and sell; the pencil at the end.
+
+## Texts that eleven languages still need
+
+English and Arabic are complete. The part after # says what the word is about.
+
+| Text | Arabic | Where |
+| --- | --- | --- |
+| BUILT | مبني | game/BuildMenu.cs:163 |
+| Enough money in {0} | يكفي المال بعد {0} | game/BuildMenu.cs:325 |
+| Your matches | مبارياتك | game/HomeScreen.cs:75 |
+| {0} allies | {"zero": "بلا حلفاء", "one": "حليف واحد", "two": "حليفان", "few": "{0} حلفاء", "many": "{0} حليفًا", "other": "{0} حليف"} | game/KeptPages.cs:39 |
+| {0} enemies | {"zero": "بلا أعداء", "one": "عدو واحد", "two": "عدوّان", "few": "{0} أعداء", "many": "{0} عدوًّا", "other": "{0} عدو"} | game/KeptPages.cs:39 |
+| Coast | الساحل | game/KeptPages.cs:45 |
+| Back to normal | إعادة إلى المعتاد | game/Menu.Parts.cs:105 |
+| Wins in a row | انتصارات متتالية | game/RecordScreen.cs:232 |
+| Fewer orders | أوامر أقل | game/SelectionPanel.cs:359 |
+| All orders | كل الأوامر | game/SelectionPanel.cs:359 |
+| With praise | مع التهنئة | game/Settings.cs:60 |
+| No praise | بلا تهنئة | game/Settings.cs:60 |
+| Rivals remember | الخصوم يتذكرون | game/SettingsScreen.cs:302 |
+| They know your last matches. | يعرفون مبارياتك السابقة. | game/SettingsScreen.cs:302 |
+| Mixed#levels | متفاوت | game/SetupScreen.Players.cs:76 |
