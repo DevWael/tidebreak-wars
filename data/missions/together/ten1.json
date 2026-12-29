@@ -8,7 +8,7 @@
     "fort-wide": [1010, 900, 125], "islet": [1080, 788, 8], "islet-back": [1086, 773, 6], "look-out": [1088, 864, 16], "wall-east": [1062, 872, 16], "landing": [905, 906, 26]
   },
   "units": [
-    {"type": "bulwark", "player": 0, "count": [3, 2, 3, 4], "at": "camp"},
+    {"type": "bulwark", "player": 0, "count": [3, 2, 3, 5], "at": "camp"},
     {"type": "clay-guard", "player": 0, "count": [2, 2, 2, 3], "at": "road"},
     {"type": "grenadiers", "player": 0, "count": 3, "at": "camp"},
     {"type": "conscripts", "player": 0, "count": 4, "at": "camp"},

@@ -610,7 +610,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Buildings, turrets.
   - Weak against: Units that move, many anti-air turrets.
 - **Beeline.** Heavy ship with a line gun. The shot goes through everything in its way. It must charge first.
-  - Line gun: 370 ap every 8 s, 124 m, 4 m blast. Damage a second: 12 to infantry, 46 to light vehicles, 46 to tanks, 46 to ships.
+  - Line gun: 270 ap every 8 s, 124 m, 4 m blast. Damage a second: 8 to infantry, 34 to light vehicles, 34 to tanks, 34 to ships.
   - Strong against: Tanks, ships, turrets.
   - Weak against: Splinter, submarines, bombers.
   - Sea: Stay in deep water. It can shoot from there at any time.
@@ -619,11 +619,11 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Gun Truck** | 950 | 18 s | 620 light | 9.5 m/s | 80 m | War Hangar | Radar Uplink |
-| **Vanishing Gun** | 1,500 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
-| **Blade Dancer** | 500 | 12 s | 600 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
+| **Gun Truck** | 1,100 | 18 s | 620 light | 9.5 m/s | 80 m | War Hangar | Radar Uplink |
+| **Vanishing Gun** | 1,800 | 19 s | 1,700 heavy | — | 80 m | Harbour Command | War Hangar |
+| **Blade Dancer** | 500 | 12 s | 760 infantry | 5.4 m/s | 75 m | Barracks | Radar Uplink |
 | **Cuirassier** | 950 | 15 s | 1,000 light | 10.5 m/s | 95 m | War Hangar | Radar Uplink |
-| **Swallow** | 1,250 | 22 s | 500 air | 42 m/s | 100 m | Airfield | — |
+| **Swallow** | 1,350 | 22 s | 500 air | 42 m/s | 100 m | Airfield | — |
 | **Ricochet** | 850 | 16 s | 1,000 hull | 15 m/s | 100 m | Naval Yard | Radar Uplink |
 
 - **Gun Truck.** Artillery that shoots 100 m far. It must stop to shoot, and another unit has to see the target.
@@ -663,13 +663,13 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Panther** | 1,400 | 21 s | 1,300 heavy | 6.5 m/s | 90 m | War Hangar | Radar Uplink |
+| **Panther** | 1,260 | 21 s | 1,300 heavy | 6.5 m/s | 90 m | War Hangar | Radar Uplink |
 | **Iron Watch** | 1,850 | 24 s | 2,500 heavy | — | 85 m | Harbour Command | Radar Uplink |
 | **Shield Bearer** | 440 | 11 s | 620 infantry | 3.6 m/s | 65 m | Barracks | — |
 | **Workshop Walker** | 1,000 | 17 s | 850 light | 6 m/s | 75 m | War Hangar | Radar Uplink |
 | **Field Turret** | 250 | 0 s | 420 light | — | 70 m |  | — |
 | **Night Owl** | 1,650 | 26 s | 600 air | 33 m/s | 90 m | Airfield | — |
-| **Seawall** | 1,700 | 24 s | 2,000 hull | 6.4 m/s | 85 m | Naval Yard | Radar Uplink |
+| **Seawall** | 1,500 | 24 s | 2,000 hull | 6.4 m/s | 85 m | Naval Yard | Radar Uplink |
 
 - **Panther.** The best tank in a one-to-one fight, but expensive. It shoots down one missile every 9 seconds.
   - 130 mm cannon: 168 ap every 2.6 s, 58 m. Damage a second: 16 to infantry, 65 to light vehicles, 65 to tanks, 65 to ships.
@@ -709,12 +709,12 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Markhor** | 1,200 | 17 s | 620 light | 8.5 m/s | 110 m | War Hangar | Radar Uplink |
+| **Markhor** | 1,260 | 17 s | 620 light | 8.5 m/s | 110 m | War Hangar | Radar Uplink |
 | **Crystal Spire** | 650 | 13 s | 2,300 heavy | — | 50 m | Harbour Command | Barracks |
 | **Summit Guard** | 400 | 10 s | 320 infantry | 4 m/s | 85 m | Barracks | — |
 | **Indus** | 1,400 | 20 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar or Naval Yard | Radar Uplink |
 | **Lammergeier** | 1,350 | 21 s | 640 air | 27 m/s | 105 m | Airfield | — |
-| **Saltkeep** | 2,200 | 26 s | 3,200 hull | 4.4 m/s | 85 m | Naval Yard | Radar Uplink |
+| **Saltkeep** | 2,700 | 26 s | 3,200 hull | 4.4 m/s | 85 m | Naval Yard | Radar Uplink |
 
 - **Markhor.** Anti-air truck that protects your army. It shoots down aircraft, and it can stop missiles and rockets near it.
   - Shield missiles: 62 x 4 ap every 3 s, 65 m. Damage a second: 83 to aircraft.
@@ -751,7 +751,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
-| **Wind Rider** | 400 | 10 s | 460 infantry | 9.5 m/s | 90 m | Barracks | — |
+| **Wind Rider** | 400 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
 | **Wagon Fort** | 650 | 12 s | 860 light | 7.6 m/s | 80 m | War Hangar | — |
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
@@ -767,7 +767,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Groups of vehicles, groups of tanks.
   - Weak against: Artillery.
 - **Wind Rider.** Two soldiers on fast electric bikes. They throw bombs while they drive.
-  - Thrown charge: 150 he every 2.6 s, 26 m, 3.5 m blast. Damage a second: 58 to infantry, 43 to light vehicles, 29 to tanks, 43 to ships.
+  - Thrown charge: 195 he every 2.6 s, 26 m, 3.5 m blast. Damage a second: 75 to infantry, 56 to light vehicles, 38 to tanks, 56 to ships.
   - Strong against: Soldiers, vehicles.
   - Weak against: Turrets, tanks.
   - Sea: Very slow in the water.
@@ -789,11 +789,11 @@ What a country has besides that of its union, or instead of it. Where a building
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Furnace** | 1,200 | 20 s | 1,250 heavy | 6 m/s | 75 m | War Hangar | Radar Uplink |
-| **Winter Tower** | 850 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
-| **Frost Walker** | 500 | 12 s | 600 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
+| **Winter Tower** | 1,100 | 16 s | 1,800 heavy | — | 70 m | Command Bastion | Drill Hall |
+| **Frost Walker** | 500 | 12 s | 720 infantry | 3.8 m/s | 65 m | Barracks | Radar Uplink |
 | **Icebreaker** | 1,150 | 20 s | 1,650 heavy | 5.6 m/s | 80 m | War Hangar | Radar Uplink |
 | **Blizzard** | 1,550 | 26 s | 800 air | 31 m/s | 90 m | Airfield | — |
-| **Black Ice** | 1,200 | 23 s | 2,700 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
+| **Black Ice** | 1,050 | 23 s | 3,400 hull | 6 m/s | 90 m | Naval Yard | Radar Uplink |
 
 - **Furnace.** Fires 8 fire rockets at short range. It must stop to shoot.
   - Furnace rockets: 98 x 8 fire every 7 s, 12 to 50 m, 8 m blast. Damage a second: 168 to infantry, 84 to light vehicles, 39 to tanks, 45 to ships.
@@ -815,12 +815,12 @@ What a country has besides that of its union, or instead of it. Where a building
   - Weak against: Fire.
   - Sea: Drives on land and on water.
 - **Blizzard.** Bomber with 2 cold bombs. They leave a field of ice for 18 seconds. Enemies on it get slow and then freeze.
-  - Frost bombs: 250 he every 0.9 s, 46 m, 8 m blast. Damage a second: 278 to infantry, 208 to light vehicles, 139 to tanks, 208 to ships.
+  - Frost bombs: 310 he every 0.9 s, 46 m, 8 m blast. Damage a second: 344 to infantry, 258 to light vehicles, 172 to tanks, 258 to ships.
   - F, Low Pass: Next bombs +50% damage. Takes more damage.
   - Strong against: Groups of units, turrets.
   - Weak against: Fighters, anti-air.
 - **Black Ice.** Ice grows on enemy ships near it until they cannot move. Keep it close to them.
-  - Ice lance: 205 energy every 2.6 s, 62 m. Damage a second: 59 to infantry, 79 to light vehicles, 99 to tanks, 79 to ships.
+  - Ice lance: 280 energy every 2.6 s, 62 m. Damage a second: 81 to infantry, 108 to light vehicles, 135 to tanks, 108 to ships.
   - Strong against: Splinter, Coxswain, hovercraft.
   - Weak against: Groundswell, bombers, tanks.
   - Sea: Stops when the water is gone.
@@ -875,11 +875,11 @@ What a country has besides that of its union, or instead of it. Where a building
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Crossing Rig** | 750 | 16 s | 800 light | 8 m/s | 80 m | War Hangar or Naval Yard | — |
-| **Pharos** | 1,500 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
+| **Pharos** | 1,750 | 22 s | 1,800 heavy | — | 170 m | Command Bastion | Tech Works |
 | **Sand Conjurer** | 500 | 12 s | 240 infantry | 3.8 m/s | 75 m | Barracks | Radar Uplink |
-| **Sun Chariot** | 750 | 12 s | 500 light | 16 m/s | 100 m | War Hangar | — |
+| **Sun Chariot** | 750 | 12 s | 660 light | 16 m/s | 100 m | War Hangar | — |
 | **Solar Ibis** | 1,100 | 20 s | 360 air | 14 m/s | 185 m | Airfield | — |
-| **Noonday** | 1,820 | 25 s | 2,050 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
+| **Noonday** | 1,650 | 25 s | 2,050 hull | 5.2 m/s | 95 m | Naval Yard | Radar Uplink |
 
 - **Crossing Rig.** Repairs buildings, vehicles and ships, and takes enemy buildings that are badly damaged. Tanks beside it do not drown while it stands still. No weapon.
   - F, Field Workshop: Repairs all nearby for 8 seconds.
@@ -902,7 +902,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Hidden units.
   - Weak against: Fighters, anti-air missiles.
 - **Noonday.** Burns one target with a mirror. The longer it burns the same target, the more it hurts.
-  - Noon mirror: 32 energy every 0.5 s, 82 m. Damage a second: 48 to infantry, 64 to light vehicles, 80 to tanks, 64 to ships.
+  - Noon mirror: 46 energy every 0.5 s, 82 m. Damage a second: 69 to infantry, 92 to light vehicles, 115 to tanks, 92 to ships.
   - Strong against: Ships, tanks, turrets.
   - Weak against: Splinter, drones, bombers.
   - Sea: Stops when the water is gone.
@@ -911,7 +911,7 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Sea Tigers** | 730 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
+| **Sea Tigers** | 740 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Mole** | 500 | 12 s | 520 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 | **Turtle** | 1,400 | 19 s | 1,900 heavy | 5 m/s | 65 m | War Hangar or Naval Yard | Radar Uplink |
@@ -960,9 +960,9 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Drone Truck** | 850 | 14 s | 460 light | 10.5 m/s | 85 m | War Hangar | Radar Uplink |
 | **Falcon Loft** | 1,200 | 18 s | 1,300 heavy | — | 95 m | Command Bastion | Foundry |
-| **Falconer** | 600 | 12 s | 280 infantry | 3.8 m/s | 120 m | Barracks | Radar Uplink |
-| **Mirror Tank** | 1,250 | 17 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar | Radar Uplink |
-| **Simurgh** | 3,350 | 32 s | 1,300 air | 9.5 m/s | 115 m | Airfield | — |
+| **Falconer** | 660 | 12 s | 280 infantry | 3.8 m/s | 120 m | Barracks | Radar Uplink |
+| **Mirror Tank** | 1,180 | 17 s | 1,250 heavy | 6.2 m/s | 85 m | War Hangar | Radar Uplink |
+| **Simurgh** | 3,900 | 32 s | 1,300 air | 9.5 m/s | 115 m | Airfield | — |
 | **Lenj** | 1,700 | 23 s | 1,700 hull | 6.6 m/s | 95 m | Naval Yard | Radar Uplink |
 | **Lenj boat** | 60 | 0 s | 150 hull | 14 m/s | 80 m |  | — |
 
@@ -990,7 +990,7 @@ What a country has besides that of its union, or instead of it. Where a building
   - Strong against: Soldiers, vehicles, buildings.
   - Weak against: Fighters, jammers, many soldiers with rifles.
 - **Lenj.** Mother ship. She makes small rocket boats, up to 4, and they fight beside her.
-  - Deck rockets: 46 x 4 he every 5 s, 66 m, 2.5 m blast. Damage a second: 37 to infantry, 28 to light vehicles, 18 to tanks, 28 to ships.
+  - Deck rockets: 62 x 4 he every 5 s, 66 m, 2.5 m blast. Damage a second: 50 to infantry, 37 to light vehicles, 25 to tanks, 37 to ships.
   - Strong against: Ships, vehicles, turrets.
   - Weak against: Submarines, bombers, Bristler.
   - Sea: Stops when the water is gone.
