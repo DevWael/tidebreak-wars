@@ -459,8 +459,8 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_xii1_briefing0` | Rayes Awadein | chin up, offended in advance | Today the sea goes out further than ever. I said so yesterday. Nobody wrote it down. | البحر هيرجع لورا النهارده أكتر من أي مرة. أنا قلت كده امبارح. ما حدش بيسمع. |
-| `m_xii1_briefing1` | Golnar Karvandi | exquisitely polite, one boot already wet | A whole town under the water! I am in no hurry, Commander. I came at dawn. | مدينة كاملة تحت المية! أنا مش مستعجلة خالص يا قائد. أنا بس واقفة هنا من الفجر. |
+| `m_xii1_briefing0` | Rayes Awadein | chin up, offended in advance | Today the sea goes out further than ever. I said so yesterday. Nobody listened. | البحر هيرجع لورا النهارده أكتر من أي مرة. أنا قلت كده امبارح. ما حدش بيسمع. |
+| `m_xii1_briefing1` | Golnar Karvandi | exquisitely polite, one boot already wet | A whole town under water! I am in no hurry, Commander. I came at dawn. | مدينة كاملة تحت المية! أنا مش مستعجلة خالص يا قائد. أنا بس واقفة هنا من الفجر. |
 | `m_xii1_briefing2` | Rayes Awadein | as if he had written it | The law here is simple. Where your chair stands, that is yours. | القانون عندنا بسيط: اللي حط كرسي، المكان بتاعه. |
 | `m_xii1_sells0` | Sesame | appears from nowhere with a tray | Tea while we wait? The sea takes its time. Tea does not. | شاي وإحنا مستنيين؟ البحر ما بيستعجلش. إنما الشاي بيبرد. |
 | `m_xii1_posts0` | Rayes Awadein | forgets for a second to be right | I have moored at those posts for forty years. There is a town under them! | شايف العواميد دي؟ بربط فيها مركبي من أربعين سنة. طلع تحتها بلد! |
@@ -528,7 +528,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_xii4_briefing0` | Rayes Awadein | this time he would rather be wrong | There is an island in front of us. Yesterday it was not there. I know this sea. | فيه جزيرة قدامنا. امبارح ما كانتش هنا. أنا أعرف البحر ده. |
+| `m_xii4_briefing0` | Rayes Awadein | this time he would rather be wrong | There is an island out there. Yesterday there was not. I know this sea. | فيه جزيرة قدامنا. امبارح ما كانتش هنا. أنا أعرف البحر ده. |
 | `m_xii4_briefing1` | Golnar Karvandi | a hand on her heart | It is not mine, Commander. And I would be the first to apologise. | دي مش بتاعتي يا قائد. لو بتاعتي كنت اعتذرت من بدري. |
 | `m_xii4_briefing2` | Teta Anisa | looks into her glass | I know it. And I know why it comes. | أنا عارفاها. وعارفة جاية ليه. |
 | `m_xii4_knows0` | Rayes Awadein | a man of science | Forty years at sea, and I tell you: islands do not stand up. | أربعين سنة في البحر، واسمعوها مني: الجزر ما بتقومش تقف! |

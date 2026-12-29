@@ -46,7 +46,7 @@ public partial class Battle
             AddChild(_dressed[clothes[at].Id] = body = new MeshInstance3D { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{clothes[at].Model}.glb")[1], MaterialOverride = Scenery.Paint(clothes[at].Model) });
         // The wheels are old, and so is the road.
         float shakes = Now.Moving[i] ? 0.05f * Mathf.Sin((float)_clock * 13 + i) : 0;
-        body.Transform = new Transform3D(turn * new Basis(Vector3.Back, shakes * 0.5f) * Basis.FromScale(Vector3.One * 1.25f), place + Vector3.Up * Mathf.Abs(shakes));
+        body.Transform = new Transform3D(turn * new Basis(Vector3.Back, shakes * 0.5f) * Basis.FromScale(Vector3.One * 1.75f), place + Vector3.Up * Mathf.Abs(shakes));
         body.Visible = true;
         _dressedNow.Add(clothes[at].Id);
         if (i == village.Host)
@@ -54,7 +54,7 @@ public partial class Battle
             float beat = 0.5f + 0.5f * Mathf.Sin((float)_clock * 1.7f);
             Ring(place + Vector3.Up * 1.2f, Vector3.Up, village.Reach, 0.9f, new Color(1f, 0.83f, 0.45f, 0.62f + 0.18f * beat));
             Ring(place + Vector3.Up * 1.2f, Vector3.Up, village.Reach * (0.25f + 0.72f * (float)(_clock * 0.22 % 1)), 0.3f, new Color(1f, 0.83f, 0.45f, 0.34f * (1 - (float)(_clock * 0.22 % 1))));
-            if (!Now.Moving[i]) _effects.Vent(place + turn * new Vector3(0.4f, 3.6f, 0.6f), Vector3.Up * 1.6f, 0.5f, 3, delta);
+            if (!Now.Moving[i]) _effects.Vent(place + turn * new Vector3(0.6f, 5.0f, 0.9f), Vector3.Up * 1.6f, 0.5f, 3, delta);
         }
         if (Now.Health[i] < 0.6f) _effects.Burn(place + Vector3.Up * 2, 0.7f - Now.Health[i], delta);
         return true;

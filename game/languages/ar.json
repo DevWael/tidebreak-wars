@@ -5169,7 +5169,6 @@
   "Bring the crane to the lighthouse": "أوصِل الرافعة إلى الفنار",
   "Hold the lighthouse during the lift": "احمِ الفنار أثناء رفعه",
   "Hold your base until low water": "احمِ قاعدتك حتى الجزر",
-  "Shoot at its guns while it sits": "اضرب مدافعها وهي جالسة",
   "Drive Grandma to the beach": "أوصِل الجدة إلى الشاطئ",
   "Drive Grandma to its ramp": "أوصِل الجدة إلى منحدرها",
   "Guard the ramp until high water": "احرس المنحدر حتى المد",
@@ -5177,8 +5176,6 @@
   "Guard the door while both pull": "احرس الباب وهما يشدّان",
   "Go in": "ادخل",
   "Bring the glasses home in time": "أعِد الأكواب قبل عودة البحر",
-  "Today the sea goes out further than ever. I said so yesterday. Nobody wrote it down.": "البحر هيرجع لورا النهارده أكتر من أي مرة. أنا قلت كده امبارح. ما حدش بيسمع.",
-  "A whole town under the water! I am in no hurry, Commander. I came at dawn.": "مدينة كاملة تحت المية! أنا مش مستعجلة خالص يا قائد. أنا بس واقفة هنا من الفجر.",
   "The law here is simple. Where your chair stands, that is yours.": "القانون عندنا بسيط: اللي حط كرسي، المكان بتاعه.",
   "Tea while we wait? The sea takes its time. Tea does not.": "شاي وإحنا مستنيين؟ البحر ما بيستعجلش. إنما الشاي بيبرد.",
   "I have moored at those posts for forty years. There is a town under them!": "شايف العواميد دي؟ بربط فيها مركبي من أربعين سنة. طلع تحتها بلد!",
@@ -5238,7 +5235,6 @@
   "The bill: four hundred and thirty teas. On the tab?": "الحساب: أربعمية وتلاتين شاي. ع النوتة؟",
   "Put it on the Commander.": "اكتب على القائد.",
   "She lifted the lighthouse herself. She has sent you a photograph.": "رفعت الفنار بنفسها، وأرسلت إليك صورة تذكارية.",
-  "There is an island in front of us. Yesterday it was not there. I know this sea.": "فيه جزيرة قدامنا. امبارح ما كانتش هنا. أنا أعرف البحر ده.",
   "It is not mine, Commander. And I would be the first to apologise.": "دي مش بتاعتي يا قائد. لو بتاعتي كنت اعتذرت من بدري.",
   "I know it. And I know why it comes.": "أنا عارفاها. وعارفة جاية ليه.",
   "Forty years at sea, and I tell you: islands do not stand up.": "أربعين سنة في البحر، واسمعوها مني: الجزر ما بتقومش تقف!",
@@ -5289,6 +5285,11 @@
   "The Head Offices have the door. They are still reading the sign.": "الباب مع الإدارتين العامتين. وما زالتا تقرآن اللافتة.",
   "The glasses are back in the sea. For another sixty-four years.": "عادت الأكواب إلى البحر، أربعًا وستين سنة أخرى.",
   "The sea is back, and the door is still shut.": "عاد البحر، والباب ما زال مغلقًا.",
-  "Hush!": "هُسّ!"
+  "Hush!": "هُسّ!",
+  "Today the sea goes out further than ever. I said so yesterday. Nobody listened.": "البحر هيرجع لورا النهارده أكتر من أي مرة. أنا قلت كده امبارح. ما حدش بيسمع.",
+  "A whole town under water! I am in no hurry, Commander. I came at dawn.": "مدينة كاملة تحت المية! أنا مش مستعجلة خالص يا قائد. أنا بس واقفة هنا من الفجر.",
+  "There is an island out there. Yesterday there was not. I know this sea.": "فيه جزيرة قدامنا. امبارح ما كانتش هنا. أنا أعرف البحر ده.",
+  "Shoot its guns while it sits": "اضرب مدافعها وهي جالسة",
+  "Keep three chairs": "احتفظ بثلاثة كراسٍ"
  }
 }
