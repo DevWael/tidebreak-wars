@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 mkdir -p "$1"; folder=$(cd "$1" && pwd); shift
 seconds=8 fade=1 rate=24 pack=48 all="1 2 3 4 5 6"
 count=$((seconds * rate))
-painted="delta- fort-"
+painted="delta- fort- storm- desert- rampart tower gatehouse keep"
 
 prepare() {
     state=$(git rev-parse HEAD)$(git status --porcelain game src data tools | cksum | cut -d' ' -f1)
@@ -65,11 +65,11 @@ part() { # NUMBER KIND,TICK,X,Z SPEED ASIDE EYE and the match, as the speed test
 
 for one in "$@"; do case $one in
 1) part 1 Opening,5120,1388,475 1 0.35 -     2v2 Hard from=2006 map="Great Delta" minutes=5 hour=Dusk countries=egypt,usa,russia,china ;;    # a red fortress in the river
-2) part 2 Opening,5120,478,1114 1 0.2 -      1v1 Admiral from=2004 map="Coral Isles" minutes=5 hour=Dusk countries=germany,iran ;;           # a village before the first shot
-3) part 3 Hero,22400,620,320 0.85 0.3 -      1v1 Admiral from=5012 map="Storm Coast" minutes=22 hour=Dusk countries=usa,russia ;;            # a giant with a searchlight before a fortress
-4) part 4 Hero,24950,250,950 0.9 0.2 -       1v1 Admiral from=5012 map="Storm Coast" minutes=22 hour=Dusk countries=usa,russia ;;            # a fleet
-5) part 5 Hero,29500,340,660 0.85 0.3 -      1v1 Admiral from=5013 map="Coral Isles" minutes=26 hour=Dusk countries=germany,usa ;;           # the giant of the other side
-6) part 6 Hero,25880,420,700 0.9 0.2 -       1v1 Admiral from=5009 map="Storm Coast" minutes=23 hour=Dusk countries=germany,usa ;;           # soldiers slide down ropes
+2) part 2 Hero,22400,620,320 0.85 0.3 -      1v1 Admiral from=5012 map="Storm Coast" minutes=22 hour=Dusk countries=usa,russia ;;            # a giant with a searchlight before a fortress
+3) part 3 Opening,5120,478,1114 1 0.2 -      1v1 Admiral from=2004 map="Coral Isles" minutes=5 hour=Dusk countries=germany,iran ;;           # a village in the evening sun
+4) part 4 Opening,5120,897,1667 1 0.3 -      1v1 Admiral from=3001 map="Storm Coast" minutes=5 hour=Dusk countries=germany,iran ;;           # a grey keep by the sea
+5) part 5 Hero,16800,550,1150 0.9 0.2 -      1v1 Admiral from=5009 map="Storm Coast" minutes=23 hour=Dusk countries=germany,usa ;;           # a fleet passes a lighthouse
+6) part 6 Opening,5120,715,431 1 0.3 -       1v1 Admiral from=3002 map="Salt Coast" minutes=5 hour=Dusk countries=germany,iran ;;            # a desert fort in the water
 join)
     list=$folder/join; mkdir -p "$list"
     for n in $all; do
