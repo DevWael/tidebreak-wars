@@ -49,12 +49,14 @@ public partial class SelfTest
             Check($"the set-up fits, size {size}", Fits() && Inside());
             Shoot($"survival-setup-{size}");
         }
+        await Hit("Friend");
         await Hit("FriendMedium");
         await Frames(3);
         MatchSetup both = MatchChoice.Setup(7);
-        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && Find<Button>(main).Single(b => b.Name == "FriendMedium").ButtonPressed);
+        Check("a friend of the own union plays beside you", both.Players.Length == 3 && both.Players[1] is { Side: 0, Computer: BotLevel.Medium } && both.Players[1].Union == both.Players[0].Union && both.Players[1].Country != both.Players[0].Country && Find<Button>(main).Single(b => b.Name == "Friend").GetMeta(ChoiceScreen.Stands).AsString() == "Medium");
         MatchChoice.LoadAgain();
         Check("the choice is remembered", MatchChoice.Survival && MatchChoice.Friend == BotLevel.Medium);
+        await Hit("Friend");
         await Hit("FriendAlone");
         await Frames(3);
         await Hit("Rules");
@@ -75,7 +77,8 @@ public partial class SelfTest
         await Frames(4);
         await Hit("Kinds");
         await Hit("Survival");
-        await Hit("WavesMedium");
+        await Hit("LevelOfAll");
+        await Hit("AllMedium");
         await Press("START");
         await Frames(2);
         Shoot("survival-loading");

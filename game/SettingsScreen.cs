@@ -13,7 +13,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("Controls")];
 
-    private const int KeyWide = 146, ValueWide = 176;
+    private const int KeyWide = 146, ValueWide = 272;
     /// <summary>The pages of keys have lower lines: they are lists of sixteen. The others are as high as the longest of them allows.</summary>
     private static float RowHigh => Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
         : Kit.High + (Menu.Tight ? 0 : (int)Math.Clamp(12 + (((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y - 1080) / 10, 4, 12));
@@ -28,7 +28,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>A sound slider moved: let the player hear that channel.</summary>
     public event Action<string>? Sample;
 
-    private readonly Dictionary<Setting, StepValue> _values = [];
+    private readonly Dictionary<Setting, Button> _values = [];
     private readonly Dictionary<Setting, CheckButton> _switches = [];
     private readonly List<Button> _presets = [], _tabs = [];
     private readonly Dictionary<Setting, HSlider> _sliders = [];
@@ -40,7 +40,6 @@ public partial class SettingsScreen(bool overBattle) : Control
     private Button? _help;
     private Label? _noHdr;
     private Label? _own;
-    private Button[] _sizeKeys = [];
     private SlabFoot _foot = null!;
     private Demo? _demo;
     private Facts? _facts;
@@ -90,7 +89,6 @@ public partial class SettingsScreen(bool overBattle) : Control
         _presets.Clear();
         _own = null;
         _sliders.Clear();
-        _sizeKeys = [];
         for (int n = 0; n < _tabs.Count; n++) _tabs[n].SetPressedNoSignal(n == (int)tab);
         AddFoot(tab);
         if (beside) AddPicture(tab);
@@ -310,21 +308,10 @@ public partial class SettingsScreen(bool overBattle) : Control
         AddSwitch(Row(T("Rivals remember"), "", "", () => !Settings.RivalsRemember), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
     }
 
-    /// <summary>A setting with a few values. Past the last one it starts again.</summary>
+    /// <summary>A setting with a few values.</summary>
     /// <param name="usual">Which one it is when nobody touched it.</param>
-    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose, int usual, string? shows = null)
-    {
-        StepValue value = null!;
-        value = Menu.Stepper(Row(name, note, shows ?? id, () => now() != usual), id, ValueWide, step => { choose((now() + step + values.Length) % values.Length); Tell(); }, out _);
-        Tell();
-        void Tell() => Fit(value, values[now()], (now(), values.Length));
-    }
-
-    private static void Fit(StepValue value, string says, (int Now, int Count) steps)
-    {
-        (value.Text, value.Steps) = (Shown(says), steps);
-        value.AddThemeFontSizeOverride("font_size", Menu.Letters(says, Kit.Text, value.CustomMinimumSize.X, Look.Strong, true));
-    }
+    private void Choice(string id, string name, string note, string[] values, Func<int> now, Action<int> choose, int usual, string? shows = null) =>
+        Menu.Pick(Row(name, note, shows ?? id, () => now() != usual), id, ValueWide, values, now, choose);
 
     // ---- Controls and keys ----
 
@@ -578,20 +565,10 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
         else
         {
-            _values[setting] = Menu.Stepper(row, setting.ToString(), Current == Tab.Graphics ? 150 : ValueWide, step => Step(setting, step), out Button[] keys);
-            if (setting == Setting.WindowSize) _sizeKeys = keys;
+            _values[setting] = Menu.Pick(row, setting.ToString(), Current == Tab.Graphics ? 246 : ValueWide, [.. info.Values.Take(setting == Setting.Monitor ? DisplayServer.GetScreenCount() : info.Values.Length).Select(Video.NameOf)], // the number of screens differs from computer to computer
+                () => Video.Get(setting), n => { Video.Set(setting, n); Explain(setting); });
         }
         back.MouseEntered += () => Explain(setting);
-    }
-
-    // The number of screens differs from computer to computer.
-    private static int CountOf(Setting setting) => setting == Setting.Monitor ? Math.Min(DisplayServer.GetScreenCount(), Video.Of(setting).Values.Length) : Video.Of(setting).Values.Length;
-
-    private void Step(Setting setting, int step)
-    {
-        int count = CountOf(setting); // past the last value it starts again
-        Video.Set(setting, (Video.Get(setting) + step + count) % count);
-        Explain(setting);
     }
 
     // ---- What a setting does ----
@@ -660,7 +637,7 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void Refresh()
     {
-        foreach ((Setting setting, StepValue value) in _values) Fit(value, Video.NameOf(Video.Of(setting).Values[Video.Get(setting)]), (Video.Get(setting), CountOf(setting)));
+        foreach (Button value in _values.Values) value.QueueRedraw();
         if (_noHdr != null && IsInstanceValid(_noHdr)) _noHdr.Visible = !Hdr.Fits;
         foreach ((Setting setting, CheckButton turn) in _switches) turn.SetPressedNoSignal(Video.Has(setting));
         foreach ((Setting setting, HSlider slider) in _sliders)
@@ -670,12 +647,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         }
         _demo?.QueueRedraw();
         // The size of a window means nothing on a full screen.
-        if (_values.TryGetValue(Setting.WindowSize, out StepValue? size))
-        {
-            bool window = Video.Get(Setting.Mode) == 2;
-            size.Modulate = new Color(1, 1, 1, window ? 1 : 0.45f);
-            foreach (Button key in _sizeKeys) key.Disabled = !window;
-        }
+        if (_values.TryGetValue(Setting.WindowSize, out Button? size)) size.Disabled = Video.Get(Setting.Mode) != 2;
         int preset = Video.Preset;
         for (int level = 0; level < _presets.Count; level++) _presets[level].SetPressedNoSignal(level == preset);
         if (_own != null) _own.Text = preset < 0 ? T("Own mix") : "";

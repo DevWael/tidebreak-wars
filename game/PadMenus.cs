@@ -12,6 +12,8 @@ public static class PadMenus
     public const string Tabs = "pages";
     /// <summary>The one thing to do on a screen gets this note. The way begins there.</summary>
     public const string Main = "main";
+    /// <summary>What is chosen in an open list. The way begins there.</summary>
+    public const string Now = "now";
 
     public readonly record struct Place(Control On, Rect2 Box, ScrollContainer? List);
 
@@ -81,6 +83,7 @@ public static class PadMenus
 
     /// <summary>Where a person looks first: the main button, or the first one of the page.</summary>
     public static Place? First(List<Place> places) => places.Count == 0 ? null
+        : places.FirstOrDefault(p => p.On.HasMeta(Now)) is { On: not null } now ? now
         : places.FirstOrDefault(p => p.On.HasMeta(Main)) is { On: not null } main ? main
         : places.FirstOrDefault(p => p.On.GetParent()?.HasMeta(Tabs) != true) is { On: not null } first ? first : places[0];
 
