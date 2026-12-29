@@ -96,7 +96,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         bool waits = ordered && !ready;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
         Color edge = ready ? Good : poor ? Gold : waits ? Sea : Gold;
-        Part(this, key, waits ? Kit.Steel : Dark.Lerp(edge, 0.22f + 0.10f * beat), Hovers(key) ? Ink : edge, waits ? 1.2f : 2);
+        Color ground = waits ? Kit.Steel : Dark.Lerp(edge, 0.22f + 0.10f * beat);
+        Part(this, key, Hovers(key) ? ground.Lerp(Ink, 0.16f) : ground, edge, waits ? 1.2f : 2);
         Photo(this, command, new Rect2(key.Position + new Vector2(4, 4), 76, 52), Colors.White);
         float x = key.Position.X + 92;
         string call = placing ? T("FIND A PLACE") : ready ? T("PLACE IT") : waits ? T("BEING BUILT") : T("BUILD A NEW ONE"), state = !waits ? "" : job.Type < 0 ? T("ORDERED") : BuildMenu.StateOf(job);

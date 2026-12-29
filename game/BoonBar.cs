@@ -61,9 +61,9 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
 
     private void PaintOffer(BoonsView own, BoonKind kind, Rect2 place)
     {
-        bool hot = Hovers(place);
         PaintPicture(kind, place, 1, Letters(own));
-        DrawRect(place, hot ? Ink : Sea, false, hot ? 3 : 2);
+        if (Hovers(place)) DrawRect(place, Pointed);
+        DrawRect(place, Sea, false, 2);
         Button(place, press => { if (press.ButtonIndex == MouseButton.Left) Battle.ChooseBoon(kind); }, new Tip(BoonArt.NameOf(kind), BoonArt.AboutOf(kind), null, CardOf(kind)));
         _offers[kind] = place;
     }
@@ -91,19 +91,20 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
 
     private void PaintOwn(BoonsView own, BoonKind kind, BoonLack lack, Rect2 box)
     {
-        bool aims = Battle.BoonAim == kind, hot = Hovers(box);
+        bool aims = Battle.BoonAim == kind;
         PaintPicture(kind, box, 1, Letters(own));
+        if (Hovers(box)) DrawRect(box, Pointed);
         string price = $"{Boon.Of(kind).Price}";
         var tag = new Rect2(box.Position, Wide(price, Kit.Small, Strong) + 28, 24);
         DrawRect(tag, Kit.Steel);
         PaintPrice(tag.Position + new Vector2(12, 12), price);
-        DrawRect(box, aims ? Sea : hot ? Ink : new Color(Line, 0.75f), false, aims ? 3 : hot ? 2 : 1.2f);
+        DrawRect(box, aims ? Sea : new Color(Line, 0.75f), false, aims ? 3 : 1.2f);
         Press(kind, lack, box);
     }
 
     private void PaintSmall(BoonKind kind, BoonLack lack, int rest, Rect2 box)
     {
-        if (Hovers(box)) DrawRect(box, new Color(Ink, 0.12f));
+        if (Hovers(box)) DrawRect(box, Pointed);
         bool ready = lack == BoonLack.None, aims = Battle.BoonAim == kind;
         float light = ready ? 1 : 0.55f;
         Unmirrored(this, BoonArt.Of(kind), new Rect2(box.Position + new Vector2(2, 3), 36, Low - 6), new Color(light, light, light));
