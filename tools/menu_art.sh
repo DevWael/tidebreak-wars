@@ -102,7 +102,7 @@ eleven) # The third campaign: the light that walks, the stove before the crater,
     save light-on light-off ;;
 twelve) # The fourth campaign: a reserved table between two armies, the village asleep, tea before the guns, a cart before an island, the open door, and for the campaign the door from far with one table before it.
     evening=--sun=15,60,ffc890,3.8,3a5a90,f0b48c
-    shoot "bulwark,0,593,664,1,100,0,60;conscripts,0,597,672,1,100,0,60;mirror-tank,2,632,660,1,100,0,-70;conscripts,2,628,670,1,100,0,-70" \
+    shoot "bulwark,0,593,664,1,100,0,60;mirror-tank,2,632,660,1,100,0,-70" \
         "0.5,612,664,36,mission-xii1,0.1,5,46" 1328x914 --mission=xii1 --nomines --tide=20 --level=0 --aim=2.5 --sun=24,50,ffdca8,2.6,2d6a9c,d8dcc8 "--tables=612,668,0;600,648,0;624,648,2"
     shoot "conscripts,0,769,1070,1,100,0,60;sun-chariot,0,760,1062,1,100,0,60" \
         "0.5,780,1060,34,mission-xii2,0.15,6,46" 1328x914 --mission=xii2 --nomines --tide=20 --day=Night --aim=6 --sun=30,40,b8ccf8,1.7,0a1838,34507c "--props=granny-cart,784,1066,0.6,1.8"
@@ -110,7 +110,7 @@ twelve) # The fourth campaign: a reserved table between two armies, the village 
         "0.5,1342,886,34,mission-xii3,0.2,8,42" 1328x914 --mission=xii3 --nomines --tide=20 --level=0 --aim=9 --sun=36,50,ffe8c0,3.6,2d6a9c,d8dcc8 "--props=tea-cart,1342,887,0.7,1.75"
     shoot "bulwark,0,690,820,1,100,0,-90" \
         "0.5,930,340,150,mission-xii4,0,10,36" 1328x914 --mission=xii4 --nomines --tide=20 --level=0 --aim=13 $evening "--props=granny-cart,929,401,3.5,2.2;tea-cart,908,405,2.7,1.5"
-    shoot "bulwark,0,752,530,1,100,0,-40;mirror-tank,1,784,524,1,100,0,-140;conscripts,0,756,522,1,100,0,-60;conscripts,1,777,522,1,100,0,-120" \
+    shoot "bulwark,0,752,530,1,100,0,-40;mirror-tank,1,784,524,1,100,0,-140" \
         "0.5,766,508,40,mission-xii5,0.12,6,46" 1328x914 --mission=xii5 --nomines --tide=20 --level=0 --aim=5.5 --sun=10,-60,c8b0e8,1.7,1c2a58,8a6a90 --door "--props=tea-cart,766,522,3.1,1.5"
     shoot "bulwark,0,690,520,1,100,0,0" \
         "0.5,766,520,62,campaign-xii,0.45,7,50" 1328x914 --mission=xii5 --nomines --tide=20 --level=0 --aim=9 $evening --door "--tables=752,524,0;784,528,2"

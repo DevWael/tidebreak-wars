@@ -14,7 +14,7 @@ You reserve places with chairs. You steal her door handle at night, while she st
 
 Behind it is a café. On its wall stand names, two by two: everybody who ever came here to fight. The last two came in 1962, one engineer of each union. They wrote under it: "Station Twelve. Not needed." And they borrowed twelve glasses, until tomorrow.
 
-You bring the glasses home before the sea. One goes back. "Whoever still has a glass of yours has to come back." And whoever drank, washes up.
+You bring the glasses home before the sea. One goes back. "Leave a glass behind, and you have to come back." And whoever drank, washes up.
 
 The first campaign is about somebody old who may stop, the second about somebody young, the third about a light that is left on. This one is about people who came to fight, and were asked to sit down. Nobody is the villain.
 

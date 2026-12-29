@@ -472,11 +472,11 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii1_yes0` | Sesame | his name is Sesame, he puts his tray down | Yes? Open what? I only do the tea. | أيوه يا فندم! أفتح إيه؟ أنا بتاع الشاي. |
 | `m_xii1_shove0` | Teta Anisa | gently, and two armies move over | Move over, children. I have brought my own chair. | وسّعوا يا ولاد. أنا جايبة الكرسي معايا. |
 | `m_xii1_settled2` | Teta Anisa | says the whole secret, and nobody hears it | There are glasses behind that door. First I drink my tea. Then I go home. | الباب ده وراه كوبايات. هشرب شايي الأول، وبعدين أروّح. |
-| `m_xii1_code0` | Golnar Karvandi | whispers to forty people | Glasses? Write that down, everybody. That is surely a code word. | كوبايات؟ اكتبوا: كو-با-يات. ده أكيد اسم كودي. |
+| `m_xii1_code0` | Golnar Karvandi | whispers to forty people | Glasses? Write that down. Surely the code word for Station Twelve. | كوبايات؟ اكتبوا: كو-با-يات. ده أكيد الاسم الحركي للمحطة الاتناشر! |
 | `m_xii1_drunk3` | Teta Anisa | hands the glass to a general | Finished. Now somebody drives me home. And wipe your boots at my door. | خلاص شربت. حد يوصّلني. والجزمة تتمسح قبل العتبة. |
 | `m_xii1_early0` | Rayes Awadein | right again | The sea is back! Twenty minutes, from when I began to talk! | البحر راجع! عشرين دقيقة، من ساعة ما بدأت أتكلم! |
-| `m_xii1_arrived3` | Golnar Karvandi | watches them go, one by one | Commander. My chairs are swimming. | يا قائد... كراسيّا بتعوم. |
-| `m_xii1_cafe0` | Sesame | the happiest man on the coast | Twenty-two chairs on the beach, and nobody's. Then I own a café! | اتنين وعشرين كرسي على الشط، ومن غير صاحب... أنا كده عندي قهوة! |
+| `m_xii1_arrived3` | Golnar Karvandi | watches them go, one by one | Commander. My chairs are floating away. | يا قائد... كراسيّا بتعوم. |
+| `m_xii1_cafe0` | Sesame | the happiest man on the coast | Twenty-two chairs on the beach, and no owner. So I have a café! | اتنين وعشرين كرسي على الشط، ومن غير صاحب... أنا كده عندي قهوة! |
 
 ## Hush!
 
@@ -492,7 +492,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii2_tent10` | Sesame | impressed | A backgammon board. She was winning. Against herself. | طاولة! كانت بتلاعب نفسها... وكسبانة. |
 | `m_xii2_tent20` | Rayes Awadein | for once with real respect | Forty pairs of slippers, all in a line. That is an army! | أربعين شبشب، صف واحد! أهو ده الجيش ولا بلاش! |
 | `m_xii2_tent31` | Sesame | holds it up like a fish | The handle! Under the pillow. Of course under the pillow. | الأوكرة! تحت المخدة. طبعًا تحت المخدة. |
-| `m_xii2_bed-again1` | Rayes Awadein | says it between two explosions | Now make her bed again! Nobody must notice that we were here! | رتّبوا لها السرير بقى! ما حدش لازم يحس إننا كنا هنا! |
+| `m_xii2_bed-again1` | Rayes Awadein | says it between two explosions | Now make her bed again! Nobody must notice that we were here! | رتّبوا لها السرير بقى! مش لازم حد يحس إننا كنا هنا! |
 | `m_xii2_made1` | Sesame | proud of the corners | Done. And I left a tea beside it, so that she wakes up nicely. | خلصنا. وسيبت لها كوباية شاي جنب السرير، تصحى عليها. |
 | `m_xii2_elegant4` | Golnar Karvandi | calls from the wrong side of the village | What a charming camp you have, Commander. Yours was under the pillow too. | معسكركم شيك أوي يا قائد. وأوكرتكم كمان كانت تحت المخدة. |
 | `m_xii2_swapped0` | Rayes Awadein | counts it on his fingers, twice | We stole hers, and she stole ours? Then everybody still has one! | إحنا سرقناها، وهي سرقتنا؟ يعني كل واحد لسه معاه واحدة! |
@@ -510,12 +510,12 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii3_briefing0` | Rayes Awadein | as if he had warned the lighthouse | The lighthouse has slept against that door for a thousand years. It needs a crane. | الفنار نايم على الباب من ألف سنة. ده عايز ونش. |
 | `m_xii3_briefing1` | Golnar Karvandi | full of sympathy | I have a crane. Sadly I also have cannons. | عندي ونش. للأسف... عندي مدافع كمان. |
 | `m_xii3_briefing2` | Sesame | the one thing he is strict about | Where I pour tea, nobody shoots. That is only manners. | مكان ما أصبّ الشاي، ما فيش ضرب نار. دي أصول. |
-| `m_xii3_comes0` | Sesame | explains the whole of trade | I go to my customers. You stand still? I come. You walk? Good-bye. | أنا بروح للزباين. واقفين؟ أجيلكم. ماشيين؟ مع السلامة. |
-| `m_xii3_go3` | Rayes Awadein | wiser than he knows | Those guns see everything. But have you ever seen a gun without a tea break? | المدافع دي شايفة كل حاجة. بس عمرك شفت مدفع ما بيشربش شاي؟ |
+| `m_xii3_comes0` | Sesame | explains the whole of trade | I go to my customers. Stand still, and I come. Walk, and it gets cold. | أنا بروح للزباين. واقفين؟ أجيلكم. ماشيين؟ مع السلامة. |
+| `m_xii3_go3` | Rayes Awadein | wiser than he knows | Those guns see everything. Except at tea time. | المدافع دي شايفة كل حاجة. بس ساعة الشاي، ما حدش بيشوف! |
 | `m_xii3_stands3` | Sesame | gossips | Drink up. Next are the gentlemen with the cannons. They take five sugars. | اشربوا بسرعة. ورايا البهوات بتوع المدافع. خمس معالق سكر، كل واحد! |
 | `m_xii3_inside5` | Golnar Karvandi | claps, slowly, with gloves | You walked in behind a tea tray. I am annoyed. And a little in love. | دخلتوا الحصن ورا صينية شاي! أنا متضايقة جدًا... ومعجبة جدًا. |
 | `m_xii3_order1` | Golnar Karvandi | snaps her fingers, very politely | Sesame! Twenty-five glasses, please. At the Commander's gate. | يا سمسم! خمسة وعشرين كوباية، لو سمحت. عند باب القائد. |
-| `m_xii3_guests3` | Rayes Awadein | his world has no order any more | They drink tea at our gate! And we may not even hit them! | دول بيشربوا شاي على بابنا! وما ينفعش حتى نضربهم! |
+| `m_xii3_guests3` | Rayes Awadein | his world has no order any more | They drink tea at our gate! And we are not allowed to hit them! | دول بيشربوا شاي على بابنا! وما ينفعش حتى نضربهم! |
 | `m_xii3_customer0` | Sesame | pours the eleventh | A customer, Rayes! What shall I do? Throw them out? | زبون يا ريّس! أعمل إيه؟ أطرده؟ |
 | `m_xii3_lured4` | Golnar Karvandi | for the first time a little loud | Where are you going? I have not had my sugar! | رايح فين؟! أنا لسه ما أخدتش السكر! |
 | `m_xii3_own-again3` | Rayes Awadein | wets one finger and holds it up | The crane! But only when the sea is out. I say when. | الونش! بس لما البحر يمشي. أنا اللي أقول إمتى. |
@@ -529,7 +529,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
 | `m_xii4_briefing0` | Rayes Awadein | this time he would rather be wrong | There is an island out there. Yesterday there was not. I know this sea. | فيه جزيرة قدامنا. امبارح ما كانتش هنا. أنا أعرف البحر ده. |
-| `m_xii4_briefing1` | Golnar Karvandi | a hand on her heart | It is not mine, Commander. And I would be the first to apologise. | دي مش بتاعتي يا قائد. لو بتاعتي كنت اعتذرت من بدري. |
+| `m_xii4_briefing1` | Golnar Karvandi | a hand on her heart | Not mine, Commander. If it were, I would have apologised by now. | دي مش بتاعتي يا قائد. لو بتاعتي كنت اعتذرت من بدري. |
 | `m_xii4_briefing2` | Teta Anisa | looks into her glass | I know it. And I know why it comes. | أنا عارفاها. وعارفة جاية ليه. |
 | `m_xii4_knows0` | Rayes Awadein | a man of science | Forty years at sea, and I tell you: islands do not stand up. | أربعين سنة في البحر، واسمعوها مني: الجزر ما بتقومش تقف! |
 | `m_xii4_rises3` | Rayes Awadein | very quietly | It stood up. | ... قامت. |
@@ -540,11 +540,11 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii4_anyway1` | Rayes Awadein | has sat down himself | It was going to sit anyway. Low water. I said so. | كانت هتقعد لوحدها على فكرة. جَزر. أنا قلت. |
 | `m_xii4_who4` | Teta Karima | a window opens, high up | Who is shouting down there? | مين اللي بيزعّق تحت؟ |
 | `m_xii4_me0` | Teta Anisa | looks at her shoes | Me. | أنا. |
-| `m_xii4_empty0` | Teta Karima | wounded, and overjoyed, and hides only one of them | Anisa? Sixty-four years, and you come with empty hands? | أنيسة؟ أربعة وستين سنة، وجاية إيدك فاضية؟ |
+| `m_xii4_empty0` | Teta Karima | wounded, and overjoyed, and hides only one of them | Anisa? Sixty-four years, and you come with empty hands? | أنيسة؟ أربعة وستين سنة، وجاية وإيدك فاضية؟ |
 | `m_xii4_left0` | Teta Anisa | sixty-four years of answer | You were the one who left! With the whole island! | إنتِ اللي زعلتِ ومشيتِ! بالجزيرة كلها! |
 | `m_xii4_six1` | Teta Karima | swears by six fingers | Because of the glasses! Six of them are mine. Mother said so. | عشان الكوبايات! ستة منهم بتوعي. أمّنا قالت. |
 | `m_xii4_code0` | Golnar Karvandi | pale, writes it down | Glasses again. It must be a terrible weapon. | كوبايات تاني! ده لازم سلاح رهيب. |
-| `m_xii4_receipt0` | Sesame | has read it, twice | The Head Office has sent people for the island. They brought a receipt. | الإدارة العامة بعتت ناس تستلم الجزيرة. ومعاهم إيصال. |
+| `m_xii4_receipt0` | Sesame | has read it, twice | The Head Office wants the island. It has sent people, with a receipt. | الإدارة العامة عايزة الجزيرة. وبعتت ناس، ومعاهم إيصال. |
 | `m_xii4_kettle3` | Teta Karima | as if it were nothing | Come up, Anisa. The kettle has been on for sixty-four years. | اطلعي يا أنيسة. الشاي على النار... من أربعة وستين سنة. |
 | `m_xii4_sugar0` | Teta Anisa | goes up, slowly, and does not take anybody's arm | Then it should be hot by now. | يبقى زمانه غلي. |
 
@@ -553,7 +553,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
 | `m_xii5_briefing0` | Teta Anisa | she will know | Take the handles from the cabinet. Touch anything else, and I will know. | خدوا الأوكرتين من النيش. حد يلمس حاجة تانية... هعرف. |
-| `m_xii5_briefing1` | Golnar Karvandi | not annoyed at all | One of us at each handle, Commander. Nobody opens it alone. How annoying. | كل واحد مننا على أوكرة يا قائد. ما حدش يعرف يفتحه لوحده. حاجة تضايق! |
+| `m_xii5_briefing1` | Golnar Karvandi | not annoyed at all | One of us at each handle, Commander. Nobody opens it alone. How annoying. | كل واحد مننا على أوكرة يا قائد. ما حدش يعرف يفتحه لوحده. حاجة تغيظ! |
 | `m_xii5_briefing2` | Rayes Awadein | has a new watch, and does not trust it | In twenty minutes the water is back. This time I mean it. | المية راجعة بعد عشرين دقيقة. المرة دي بجد. |
 | `m_xii5_offices0` | Sesame | has already asked them about sugar | Both Head Offices are here. They think Station Twelve is behind that door. | الإدارتين العامتين وصلوا! فاكرين إن ورا الباب المحطة الاتناشر. |
 | `m_xii5_both-there3` | Rayes Awadein | helps by counting | One, two, pull! No. Together! One, two... | واحد، اتنين، شدّ! لأ، مع بعض! واحد، اتنين... |
@@ -565,20 +565,20 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii5_two0` | Teta Karima | from very far away, and still loud | Two years! | سنتين بس! |
 | `m_xii5_through1` | Sesame | walks straight through two armies with a tray | Sorry! Mind your backs! It is getting cold! | معلش! سكة! الشاي هيبرد! |
 | `m_xii5_cafe1` | Sesame | whispers, as other people do before a treasure | Everybody... it is a café! | يا جماعة... دي قهوة! |
-| `m_xii5_names0` | Golnar Karvandi | without any syrup, for the first time | Names on the wall, two by two. Everybody who ever came here to fight. | أسامي على الحيطة، كل اتنين جنب بعض. كل اللي جم هنا يتخانقوا. |
+| `m_xii5_names0` | Golnar Karvandi | without any syrup, for the first time | Names on the wall, two by two. They came to fight, and stayed for tea. | أسامي على الحيطة، كل اتنين جنب بعض. جم يتخانقوا، وقعدوا يشربوا شاي. |
 | `m_xii5_last-two0` | Rayes Awadein | reads slowly | The last two, 1962: “Station Twelve. Not needed.” | آخر اتنين، سنة اتنين وستين: «المحطة الاتناشر. مش محتاجينها.» |
 | `m_xii5_lent0` | Teta Anisa | has waited, and is not even angry | I lent them twelve glasses. They said I would have them back tomorrow. | سلّفتهم دستة كوبايات. قالوا لي: بكرة نرجّعها. |
 | `m_xii5_twelve0` | Golnar Karvandi | sits down | Twelve... glasses. THAT is the twelve?! | اتناشر... كوباية. هي دي الاتناشر؟! |
 | `m_xii5_said6` | Teta Anisa | claps her hands, and the war goes on | I said so from the first day: glasses. And now they come home. | ما أنا قلت من أول يوم: كوبايات. يلا، على البيت. |
 | `m_xii5_broke0` | Teta Anisa | from the other end of the bay | I heard something break. | سمعت حاجة اتكسرت. |
 | `m_xii5_sea0` | Rayes Awadein | the best day of his life | The sea is back! And on time! Write that down! | البحر راجع! وفي ميعاده! اكتبوا دي! |
-| `m_xii5_all0` | Teta Anisa | holds one against the light | Twelve. Good. This one goes back. | اتناشر. تمام. دي بقى ترجع مكانها. |
-| `m_xii5_some0` | Teta Anisa | holds one against the light | What is broken is broken. This one goes back. | اللي اتكسر اتكسر. دي بقى ترجع مكانها. |
+| `m_xii5_all0` | Teta Anisa | holds one against the light | Twelve. Good. This one goes back behind the door. | اتناشر. تمام. الواحدة دي بقى ترجع ورا الباب. |
+| `m_xii5_some0` | Teta Anisa | holds one against the light | What is broken is broken. This one goes back behind the door. | اللي اتكسر اتكسر. الواحدة دي بقى ترجع ورا الباب. |
 | `m_xii5_six0` | Teta Karima | still | Six of them are mine. | ستة منهم بتوعي. |
 | `m_xii5_why0` | Sesame | had already counted on twelve | Back? But why, Teta? | ترجع؟ ليه يا ستّي؟ |
-| `m_xii5_because0` | Teta Anisa | the simplest thing in the world | Whoever still has a glass of yours has to come back. | اللي له عندك كوباية... لازم ييجي تاني. |
+| `m_xii5_because0` | Teta Anisa | the simplest thing in the world | Leave a glass behind, and you have to come back. | اللي يسيب كوبايته عند حد... لازم ييجي تاني. |
 | `m_xii5_wash0` | Teta Anisa | looks at two generals | And whoever drank, washes up. | واللي شرب، يغسل. |
-| `m_xii5_me0` | Golnar Karvandi | takes her gloves off, finger by finger | I? ... Where is the sponge? | أنا؟! ... فين الليفة؟ |
+| `m_xii5_me0` | Golnar Karvandi | takes her gloves off, finger by finger | Me? ... Where is the sponge? | أنا؟! ... فين الليفة؟ |
 | `m_xii5_night0` | Teta Anisa | and puts out the light | Good night, children. | تصبحوا على خير يا ولاد. |
 
 ## Six Trucks
