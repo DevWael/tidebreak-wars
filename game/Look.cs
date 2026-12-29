@@ -221,6 +221,9 @@ public static class Look
         on.DrawSetTransformMatrix(Transform2D.Identity);
     }
 
+    /// <summary>Before a new picture is painted: whatever was turned before and never set straight does not count any more.</summary>
+    public static void Fresh() => _turned = null;
+
     /// <summary>Where a box is seen that is drawn now.</summary>
     public static Rect2 Seen(Rect2 box) => _turned is { } turned ? box with { Position = new Vector2(turned.Axis - box.End.X, box.Position.Y) } : box;
 
