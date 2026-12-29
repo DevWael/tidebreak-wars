@@ -4085,7 +4085,8 @@
   "Beaten by you": "Yenen: siz",
   "Beaten by {0}": "Yenen: {0}",
   "Round {0}": "Tur {0}",
-  "New war": "Yeni savaş"
+  "New war": "Yeni savaş",
+  "The coast is ours": "Kıyı bizim"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "Savaş gemisi",
@@ -4105,7 +4106,8 @@
   "Battles": "Savaş",
   "Beaten by us": "Yenen: biz",
   "Us": "Biz",
-  "Your colour": "Renginiz"
+  "Your colour": "Renginiz",
+  "If we win": "Kazanırsak"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "FETİH",
