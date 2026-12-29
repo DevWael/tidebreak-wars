@@ -5,7 +5,9 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 // --only=ways: every way through the first screen and the set-up. On each page every key is pressed once, and the page behind it is looked at: with the mouse,
-// and with a controller, whose ring has to stand somewhere good afterwards. Then a wanderer who presses whatever is there. --tongues=de,ar, --sizes=2,4, --walk=200, --from=1
+// and with a controller, whose ring has to stand somewhere good afterwards. --only=wander: somebody who presses whatever is there. --only=homeways: the first screen.
+// Without an option each looks at a small part of it in less than two minutes. --all: everything, that takes an hour. Or --hand=mouse|pad, --tongues=de,ar, --sizes=2,4,
+// --pages=duel,isle, and for the wanderer --walks=4 --walk=60 --from=1
 public partial class SelfTest
 {
     private readonly List<string> _wrongWays = [];
@@ -83,6 +85,7 @@ public partial class SelfTest
     }
 
     private string _at = "";
+    private static bool AllWays => OS.GetCmdlineUserArgs().Any(a => a == "--all" || a.StartsWith("--hand=") || a.StartsWith("--tongues=") || a.StartsWith("--sizes=") || a.StartsWith("--pages="));
 
     private async Task CheckWays()
     {
@@ -101,10 +104,11 @@ public partial class SelfTest
             foreach (string tongue in tongues)
                 foreach (int size in sizes)
                 {
+                    if (!AllWays && (pad, tongue, size) is not ((false, "ar", 4) or (true, "de", 2))) continue; // no text
                     Language.Use(Language.Find(tongue)!);
                     Video.Set(Setting.InterfaceSize, size);
                     PadQuick();
-                    foreach ((string name, Action set) in _pages.Where(p => pages.Contains(p.Name)))
+                    foreach ((string name, Action set) in _pages.Where(p => AllWays ? pages.Contains(p.Name) : p.Name == (pad ? "isle" : "survival")))
                     {
                         set();
                         byte[] as_was = File.ReadAllBytes(file);
@@ -185,7 +189,7 @@ public partial class SelfTest
         SampleRecord.Use();
         SampleSaves.Use(0);
         Language.Tongue english = Language.Now;
-        int from = int.Parse(Option("from") ?? "1"), walks = int.Parse(Option("walks") ?? "4"), steps = int.Parse(Option("walk") ?? "60");
+        int from = int.Parse(Option("from") ?? "1"), walks = int.Parse(Option("walks") ?? "2"), steps = int.Parse(Option("walk") ?? "40");
         for (int walk = from; walk < from + walks; walk++)
         {
             var dice = new Random(walk);
@@ -253,6 +257,7 @@ public partial class SelfTest
                 foreach (int size in (int[])[2, 4])
                     foreach (int saves in (int[])[0, 3])
                     {
+                        if (!AllWays && (pad, tongue, size, saves) is not ((false, "ar", 4, 3) or (true, "de", 2, 0))) continue; // no text
                         int before = _wrongWays.Count;
                         if (pad) await PadTap(JoyButton.DpadDown); else await MouseTo(new Vector2(900, 500));
                         SampleSaves.Use(saves);
