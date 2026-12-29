@@ -56,6 +56,11 @@ public sealed class FilmShot
         Kind = Kind, Seconds = seconds, Pace = [(seconds, pace)], Tick = Tick, Anchor = Anchor, Target = Target, About = About, Round = Round, Up = Up, Far = Far, Fov = Fov, Hand = Hand, Rides = Rides,
     };
 
+    /// <summary>The same time of the match, but the camera goes straight from one place to another.</summary>
+    internal FilmShot From(Eye first, Eye last) => Longer(Seconds, Pace[0].Speed).Along((first, last));
+    private (Eye First, Eye Last)? _along;
+    private FilmShot Along((Eye, Eye) way) { _along = way; return this; }
+
     /// <summary>The tick at a moment of the shot.</summary>
     public double TickAt(double seconds)
     {
@@ -81,6 +86,7 @@ public sealed class FilmShot
     {
         float part = (float)Math.Clamp(seconds / Seconds, 0, 1.6), eased = Kind switch { ShotKind.Crane => Mathf.SmoothStep(0, 1, part), ShotKind.Away => Mathf.Lerp(part, Mathf.SmoothStep(0, 1, part), 0.5f), _ => part }; // the last picture never stands still
         double tick = TickAt(seconds);
+        if (_along is var (first, last)) return new Eye(first.Place.Lerp(last.Place, part), first.Target.Lerp(last.Target, part), Mathf.Lerp(first.Fov, last.Fov, part), 1000);
         Vector3 target = Target(tick), place;
         float fov = Mathf.Lerp(Fov.From, Fov.To, eased);
         if (Rides != null) place = Rides(tick);

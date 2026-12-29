@@ -6,7 +6,8 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: the film of a replay without the menus. --match-film=FILE shows it, for example with --write-movie. With --strip=FOLDER it saves
 /// pictures instead: --each=N of every shot (one is usual), the title and the end. --only=2,5 takes only these stages, --plan says only what it would be.
-/// --shot=... saves every picture of one shot, for the film behind the first screen: see Whole.
+/// --shot=... saves every picture of one shot, for the film behind the first screen: see Whole. --eye=X,Y,Z,X,Y,Z,FOV;X,Y,Z,X,Y,Z,FOV puts its camera there by hand: where it stands and what
+/// it looks at, at the beginning and at the end. --pick=0-47 or --pick=30 saves only these pictures. --png keeps every point as it was drawn.
 /// Start it with --fixed-fps 20: then a film takes as long as its pictures need, and is the same each time. See tools/film.sh.
 /// </summary>
 public sealed partial class FilmStrip(Main main) : Node
@@ -87,25 +88,41 @@ public sealed partial class FilmStrip(Main main) : Node
     {
         FilmStage stage = work.Stages[(int)wanted[0]];
         FilmShow film = main.Film!;
+        Viewport view = GetViewport();
+        view.Disable3D = true; // the switch of the render loop alone does not keep a battle from being drawn
         film.SkipTo(stage.Begins + stage.Shots[..(int)wanted[1]].Sum(s => s.Seconds) + 0.05);
         do await Frame(); while (film.Stage != (int)wanted[0]);
         for (int n = 0; n < 10; n++) await Frame();
-        film.Hold(stage.Shots[(int)wanted[1]].Longer(wanted[2], wanted[3]), wanted[4]);
+        FilmShot shot = stage.Shots[(int)wanted[1]].Longer(wanted[2], wanted[3]);
+        if (Option("eye")?.Split(';').Select(e => e.Split(',').Select(o => o.ToFloat()).ToArray()).ToArray() is { } eyes) shot = shot.From(PlaceOf(eyes[0]), PlaceOf(eyes[^1]));
+        film.Hold(shot, wanted[4]);
         for (int n = 0; n < 12; n++) await Frame();
-        RenderingServer.RenderLoopEnabled = true;
         int every = Math.Max(1, Option("every")?.ToInt() ?? 1);
+        int[] pick = Option("pick")?.Split('-').Select(o => o.ToInt()).ToArray() ?? [0, int.MaxValue];
+        bool exact = OS.GetCmdlineUserArgs().Contains("--png");
+        view.UseDebanding = true; // the evening sky is one long soft change of colour
+        view.Scaling3DScale = 1;  // as many points as the window has, also when that is more than the settings allow
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         double ends = film.InShot + wanted[2]; // it has already moved for a moment, so that nothing jumps in the first picture
-        for (int n = 0; film.InShot < ends - 0.001; n++)
+        Eye eye = main.FilmWork!.Show.Eye!.Value;
+        GD.Print($"camera at {eye.Place} looks at {eye.Target}, fov {eye.Fov:F1}, sharp {eye.Sharp:F0}");
+        for (int n = 0; film.InShot < ends - 0.001 && n <= pick[^1]; n++)
         {
-            // For a preview only the last ones before a picture are drawn: the smoothing over time needs them.
-            RenderingServer.RenderLoopEnabled = every - n % every <= 7 || n % every == 0;
-            if (!RenderingServer.RenderLoopEnabled) { await Frame(); continue; }
+            // Of a preview only what lies just before a picture is drawn: the shadows and the smoothing need a moment.
+            RenderingServer.RenderLoopEnabled = n >= pick[0] - 2 && (every - n % every <= 2 || n % every == 0);
+            view.Disable3D = !RenderingServer.RenderLoopEnabled;
+            if (view.Disable3D) { await Frame(); continue; }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (n % every != 0) continue;
-            using Image picture = GetViewport().GetTexture().GetImage();
-            picture.SaveJpg($"{folder}/{n:D4}.jpg", 0.96f);
+            if (n % every != 0 || n < pick[0]) continue;
+            using Image picture = view.GetTexture().GetImage();
+            if (exact) picture.SavePng($"{folder}/{n:D4}.png"); else picture.SaveJpg($"{folder}/{n:D4}.jpg", 0.96f);
+            GD.Print($"{n:D4} after {clock.Elapsed.TotalSeconds:F1} s");
         }
+        eye = main.FilmWork.Show.Eye!.Value;
+        GD.Print($"camera at {eye.Place} looks at {eye.Target}, fov {eye.Fov:F1}, sharp {eye.Sharp:F0}");
     }
+
+    private static Eye PlaceOf(float[] o) => new(new Vector3(o[0], o[1], o[2]), new Vector3(o[3], o[4], o[5]), o[6], 0);
 
     private static void Say(FilmWork work)
     {
