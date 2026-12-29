@@ -1586,7 +1586,6 @@
   "Your country": "Ваша країна",
   "Random": "Випадково",
   "Closed": "Закрито",
-  "With you": "З вами",
   "{0} starts very near to you": "Старт зовсім поруч із вами: {0}",
   "{0} start very near to you": "Старт зовсім поруч із вами: {0}",
   "Colour: {0}": "Колір: {0}",
@@ -2616,7 +2615,6 @@
   "Sides held": "Втримано сторін",
   "Given": "Допомога",
   "Wave {0} destroyed your last base": "Хвиля {0} знищила вашу останню базу",
-  "Waves": "Хвилі",
   "{0} from the {1}, against {2}": "{0} {1}, ціль: {2}",
   "Take this side": "Беру цю сторону",
   "Great wave": "Велика хвиля",
@@ -4886,7 +4884,6 @@
  },
  "the walking island": {
   "The walking island": "Крокуючий острів",
-  "THE WALKING ISLAND": "КРОКУЮЧИЙ ОСТРІВ",
   "The walking island, {0}": "Крокуючий острів, {0}",
   "IT FALLS": "ВІН ПАДАЄ",
   "ITS HEART IS OPEN": "СЕРЦЕ ВІДКРИТЕ",

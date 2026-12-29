@@ -1535,7 +1535,6 @@
   "Your country": "내 국가",
   "Random": "무작위",
   "Closed": "닫힘",
-  "With you": "우리 편",
   "{0} starts very near to you": "바로 옆에서 시작: {0}",
   "{0} start very near to you": "바로 옆에서 시작: {0}",
   "Colour: {0}": "색상: {0}",
@@ -2472,7 +2471,6 @@
   "Sides held": "지킨 방면",
   "Given": "지원",
   "Wave {0} destroyed your last base": "{0}웨이브에 마지막 기지가 무너졌습니다",
-  "Waves": "웨이브",
   "{0} from the {1}, against {2}": "{1} {0}, 목표: {2}",
   "Take this side": "이쪽은 내가 맡음",
   "Great wave": "대형 웨이브",
@@ -4640,7 +4638,6 @@
  },
  "the walking island": {
   "The walking island": "걷는 섬",
-  "THE WALKING ISLAND": "걷는 섬",
   "The walking island, {0}": "걷는 섬, {0}",
   "IT FALLS": "무너진다",
   "ITS HEART IS OPEN": "심장이 열렸다",

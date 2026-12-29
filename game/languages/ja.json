@@ -1535,7 +1535,6 @@
   "Your country": "あなたの国",
   "Random": "ランダム",
   "Closed": "なし",
-  "With you": "味方",
   "{0} starts very near to you": "{0}の開始地点がすぐ近くです",
   "{0} start very near to you": "{0}の開始地点がすぐ近くです",
   "Colour: {0}": "色：{0}",
@@ -2472,7 +2471,6 @@
   "Sides held": "守った方面",
   "Given": "支援",
   "Wave {0} destroyed your last base": "第{0}波で最後の基地が破壊されました",
-  "Waves": "敵の波",
   "{0} from the {1}, against {2}": "{1}から{0}、狙いは{2}",
   "Take this side": "ここは引き受けた",
   "Great wave": "大攻勢",
@@ -4640,7 +4638,6 @@
  },
  "the walking island": {
   "The walking island": "歩く島",
-  "THE WALKING ISLAND": "歩く島",
   "The walking island, {0}": "歩く島、{0}",
   "IT FALLS": "崩れ落ちる",
   "ITS HEART IS OPEN": "コアがむき出し",

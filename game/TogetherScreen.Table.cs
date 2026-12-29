@@ -265,7 +265,7 @@ public sealed partial class TogetherScreen
         _head!.Visible = _shown.Story == null && !named;
         if (_another != null) _another.Visible = named && evening;
         _head.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast, evening);
-        if (_shoreKeys != null) _shoreKeys.Visible = !_shown.Frame.Isle; // the island has a coast of its own
+        if (_shoreKeys != null) _shoreKeys.Visible = !_shown.Frame.Isle && _shown.Story == null; // the island has a coast of its own
         foreach (SetupScreen.ShoreKey key in _shores)
         {
             key.Mark();

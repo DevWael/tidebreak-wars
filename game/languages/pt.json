@@ -1552,7 +1552,6 @@
   "Your country": "Seu país",
   "Random": "Sorteio",
   "Closed": "Fechado",
-  "With you": "Com você",
   "{0} starts very near to you": "{0} começa bem perto de você",
   "{0} start very near to you": "{0} começam bem perto de você",
   "Colour: {0}": "Cor: {0}",
@@ -2520,7 +2519,6 @@
   "Sides held": "Lados defendidos",
   "Given": "Ajuda",
   "Wave {0} destroyed your last base": "A onda {0} destruiu a última base",
-  "Waves": "Ondas",
   "{0} from the {1}, against {2}": "{0} vindo do {1}, contra {2}",
   "Take this side": "Este lado é meu",
   "Great wave": "Grande onda",
@@ -4722,7 +4720,6 @@
  },
  "the walking island": {
   "The walking island": "A ilha que anda",
-  "THE WALKING ISLAND": "A ILHA QUE ANDA",
   "The walking island, {0}": "A ilha que anda, {0}",
   "IT FALLS": "ELA CAI",
   "ITS HEART IS OPEN": "O CORAÇÃO ESTÁ ABERTO",

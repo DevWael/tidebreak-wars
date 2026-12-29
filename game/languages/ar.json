@@ -1659,7 +1659,6 @@
   "Your country": "دولتك",
   "Random": "عشوائي",
   "Closed": "مغلق",
-  "With you": "معك",
   "{0} starts very near to you": "{0}: بداية قريبة جدًا منك",
   "{0} start very near to you": "{0}: بداية قريبة جدًا منك",
   "Colour: {0}": "اللون: {0}",
@@ -2564,7 +2563,6 @@
   "Sides held": "جهات صدّها",
   "Given": "أعطى",
   "Wave {0} destroyed your last base": "دمّرت الموجة {0} آخر قواعدكم",
-  "Waves": "الموجات",
   "{0} from the {1}, against {2}": "{0} من {1}، على {2}",
   "AT HIGH WATER": "عند المدّ",
   "Take this side": "هذه الجهة لي",
@@ -5078,7 +5076,6 @@
  },
  "the walking island": {
   "The walking island": "الجزيرة الماشية",
-  "THE WALKING ISLAND": "الجزيرة الماشية",
   "The walking island, {0}": "الجزيرة الماشية، {0}",
   "IT FALLS": "إنها تسقط",
   "ITS HEART IS OPEN": "قلبها مكشوف",
