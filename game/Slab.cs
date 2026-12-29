@@ -52,6 +52,33 @@ public sealed partial class SlabFoot : Control
     public HBoxContainer Keys { get; private set; } = null!;
     public HBoxContainer Main { get; private set; } = null!;
 
+    /// <summary>Without a golden key the steel stays low from edge to edge.</summary>
+    private bool _rises;
+    private MarginContainer? _above;
+
+    /// <summary>The foot of every page that was made by <see cref="Menu.Screen"/>: the way back stands first. The golden key, where a page has one, comes with <see cref="Begin"/>.</summary>
+    /// <param name="body">What Menu.Screen has given.</param>
+    public static SlabFoot Under(VBoxContainer body, Action back)
+    {
+        var above = body.GetParent<MarginContainer>();
+        SlabFoot foot = On(above.GetParent<Control>(), back);
+        foot._above = above;
+        foot.MakeRoom();
+        return foot;
+    }
+
+    /// <summary>The same for a page that has no such body.</summary>
+    public static SlabFoot On(Control page, Action back)
+    {
+        SlabFoot foot = On(page);
+        foot.Keys.AddThemeConstantOverride("separation", Menu.Tight ? 8 : 12); // no text
+        foot.Keys.ChildEnteredTree += child => { if (child is Button key) key.SizeFlagsVertical = SizeFlags.ShrinkCenter; };
+        Menu.Key(foot.Keys, T("Back"), back, 170, Kit.High, size: Kit.Text, icon: "back").Name = "Back"; // no text
+        return foot;
+    }
+
+    private void MakeRoom() => _above?.AddThemeConstantOverride("margin_bottom", (int)(_rises ? High : Low) + (Menu.Tight ? 8 : 12)); // no text
+
     /// <summary>Puts it at the foot of a page.</summary>
     public static SlabFoot On(Control page)
     {
@@ -70,7 +97,7 @@ public sealed partial class SlabFoot : Control
     private void Arrange()
     {
         bool rtl = Game.Language.Rtl;
-        float main = rtl ? 24 : Size.X - Wide - 24, keys = rtl ? Wide + 24 + 2 * Slab.Cut + 16 : 32;
+        float main = rtl ? 24 : Size.X - Wide - 24, keys = rtl && _rises ? Wide + 24 + 2 * Slab.Cut + 16 : 32;
         Fit();
         // First the size: from right to left a box grows to the left, away from its place.
         (Main.Size, Main.Position) = (new Vector2(Wide, High - 40), new Vector2(main, 20));
@@ -81,7 +108,7 @@ public sealed partial class SlabFoot : Control
     public override void _Draw()
     {
         float step = High - Low, turn = Size.X - Wide - 48;
-        Vector2[] all = [new(-8, step), new(turn - step, step), new(turn, 0), new(Size.X + 8, 0), new(Size.X + 8, High + 8), new(-8, High + 8)];
+        Vector2[] all = !_rises ? [new(-8, step), new(Size.X + 8, step), new(Size.X + 8, High + 8), new(-8, High + 8)] : [new(-8, step), new(turn - step, step), new(turn, 0), new(Size.X + 8, 0), new(Size.X + 8, High + 8), new(-8, High + 8)];
         if (Game.Language.Rtl) for (int n = 0; n < all.Length; n++) all[n].X = Size.X - all[n].X;
         Slab.Paint(this, all);
     }
@@ -115,7 +142,7 @@ public sealed partial class SlabFoot : Control
         }
     }
 
-    private float Room => Size.X - Wide - 24 - 2 * Slab.Cut - 48;
+    private float Room => _rises ? Size.X - Wide - 24 - 2 * Slab.Cut - 48 : Size.X - 64;
 
     private sealed partial class Groove : Control
     {
@@ -128,9 +155,21 @@ public sealed partial class SlabFoot : Control
     {
         Button key = Menu.Key(Main, name, press, Wide, High - 40, Menu.Kind.Main, Kit.Vast);
         key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _rises = true;
+        MakeRoom();
+        Arrange();
         if (about == "") return key;
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) if (key.GetThemeStylebox(state) is var plate) (plate.ContentMarginTop, plate.ContentMarginBottom) = (0, 24); // no text
         Slab.Under(key, about, 16, 16, 10, new Color(Kit.Ground, 0.9f), Look.Strong).HorizontalAlignment = HorizontalAlignment.Center;
         return key;
+    }
+
+    /// <summary>The golden key goes, and the steel is low again. For a page that asks for something only now and then.</summary>
+    public void Rest()
+    {
+        foreach (Node key in Main.GetChildren()) { Main.RemoveChild(key); key.QueueFree(); }
+        _rises = false;
+        MakeRoom();
+        Arrange();
     }
 }
