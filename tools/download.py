@@ -125,6 +125,7 @@ def weigh(path):
 
 
 def check(folder):
+    if not os.path.exists(KNOWN): sys.exit("DOWNLOAD FAIL: docs/download.json is missing, so nothing can be compared")
     known, bad = json.load(open(KNOWN)), False
     for system, path in boxes(folder).items():
         now, before = weigh(path), known.get(system)
@@ -140,7 +141,7 @@ def check(folder):
         files = {k: v - before["files"].get(k, 0) for k, v in now["files"].items()}
         for key in sorted(files, key=lambda k: -files[k])[:8]:
             if files[key] > 3e5: print(f"       {files[key] / 1e6:+7.1f} MB  {key}")
-    if bad: sys.exit("DOWNLOAD FAIL: more than 5 % larger. If that is wanted, say why in docs/download.md and run tools/download.py keep FOLDER")
+    if bad: print("DOWNLOAD FAIL: more than 5 % larger. If that is wanted, say why in docs/download.md and run tools/download.py keep FOLDER"); sys.exit(1)
     print("DOWNLOAD PASS")
 
 

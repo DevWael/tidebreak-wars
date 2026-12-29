@@ -71,7 +71,7 @@ They have the form that the graphics card reads by itself (BPTC, 16 bytes for 4 
 - Buildings pay half, scenery a third, pictures of 512 points a third and of 256 a tenth: they have few points for a metre, so each stands large on the screen. Without this a window frame of a small house had teeth, and planks had square stains.
 - Ground, foam and portraits pay little. The four pictures in layers (ground, waves) are not touched.
 
-**Godot does not undo it.** The program tells Godot the new sum of the file, and keeps its own list in `game/.godot/pictures.json`. A picture that is done is not done again. The first time takes 20 minutes on two busy processors of the cloud, after that some seconds. After a change of a price it throws the pictures away and Godot imports them once more; `tools/release.sh` does that by itself.
+**Godot does not undo it.** The program tells Godot the new sum of the file, and keeps its own list in `game/.godot/pictures.json`. A picture that is done is not done again, also when a run was broken off, and only one run at a time works in a folder. The first time takes 20 minutes on two busy processors of the cloud, after that some seconds. On a Mac it was not measured. After a change of a price it throws the pictures away and Godot imports them once more; `tools/release.sh` does that by itself.
 
 **The proof.** `tools/pictures/near.sh` shows each model from 3.2 m, as near as the wheel goes in the photo mode: three places of it and all of it, before and now, with the light and the paint of the game. The numbers are for 1280 pictures of 320 models:
 

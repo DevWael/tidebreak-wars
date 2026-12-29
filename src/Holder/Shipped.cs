@@ -2,7 +2,7 @@ using System.Text.Json;
 using Mono.Cecil;
 
 /// <summary>
-/// Looks whether a game for players has all that its code can ask for. game/not-shipped.txt names files of .NET that are left out; when the code begins to
+/// Looks whether a game for players has all that its code can ask for. src/Holder/not-shipped.txt names files of .NET that are left out; when the code begins to
 /// need one of them, the game would start and stop with an error in the middle of something. So this follows every reference from our code on, through .NET
 /// too, and every name of a library that stands in the code as a text. tools/publish_check.sh runs it. See docs/download-parts.md.
 ///   dotnet TidebreakWars.Holder.dll --shipped FOLDER [--list]     the folder with TidebreakWars.dll and TidebreakWars.deps.json
@@ -27,6 +27,7 @@ internal static class Shipped
         var there = new Dictionary<string, AssemblyDefinition>(StringComparer.OrdinalIgnoreCase);
         foreach (string file in Directory.GetFiles(folder, "*.dll")) try { there[Path.GetFileNameWithoutExtension(file)] = AssemblyDefinition.ReadAssembly(file); } catch (BadImageFormatException) { } // a library of Windows
         var native = Directory.GetFiles(folder).Select(f => Bare(Path.GetFileName(f))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        bool windows = File.Exists(Path.Combine(folder, "coreclr.dll"));
         var why = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var open = new Queue<string>();
         var wrong = new List<string>();
@@ -38,7 +39,7 @@ internal static class Shipped
             foreach (ModuleDefinition module in assembly.Modules)
             {
                 foreach (AssemblyNameReference next in module.AssemblyReferences) Ask(next.Name, name);
-                foreach (ModuleReference next in module.ModuleReferences) if (IsOfNet(next.Name, there) && !native.Contains(Bare(next.Name))) wrong.Add($"the library {next.Name} is missing, and {name} calls it");
+                foreach (ModuleReference next in module.ModuleReferences) if (IsOfNet(next.Name, windows) && !native.Contains(Bare(next.Name))) wrong.Add($"the library {next.Name} is missing, and {name} calls it");
                 foreach (string text in TextsOf(module))
                     if (LibraryIn(text) is { } said && !there.ContainsKey(said) && !NeverAsked.ContainsKey(said)) wrong.Add($"{said}.dll is missing, and {name} has its name as a text: \"{text}\". If the game never comes there, say so in src/Holder/Shipped.cs");
             }
@@ -60,7 +61,7 @@ internal static class Shipped
     }
 
     // Windows has its own library for languages, and .NET brings none there.
-    private static bool IsOfNet(string library, Dictionary<string, AssemblyDefinition> there) => Bare(library) is var name && name.StartsWith("System.", StringComparison.Ordinal) && name.EndsWith(".Native", StringComparison.Ordinal) | name.Contains(".Native.") && (name != "System.Globalization.Native" || !there.ContainsKey("System.Threading.Overlapped"));
+    private static bool IsOfNet(string library, bool windows) => Bare(library) is var name && name.StartsWith("System.", StringComparison.Ordinal) && name.EndsWith(".Native", StringComparison.Ordinal) | name.Contains(".Native.") && (name != "System.Globalization.Native" || !windows);
 
     private static string Bare(string file)
     {

@@ -256,6 +256,8 @@ def short_one(job):
 def workers(): return concurrent.futures.ProcessPoolExecutor(2)
 
 def work():
+    new = [f.name for f in SOUNDS.glob("*.wav") if not Path(f"{f}.import").exists()]
+    if new: sys.exit(f"Import first (godot --headless --path game --import), because Godot does not know these yet: {', '.join(sorted(new))}")
     os.nice(10)
     files = sorted(f for f in SOUNDS.rglob("*.ogg") if SPEECH.match(f.name))
     count, sizes = {}, [0, 0]

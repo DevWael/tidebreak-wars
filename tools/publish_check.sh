@@ -9,8 +9,9 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 [ $# -gt 0 ] || set -- osx-arm64 osx-x64 win-x64 linux-x64
 for runtime in "$@"; do
+    case $runtime in osx-*) system=macos ;; win-*) system=windows ;; *) system=linuxbsd ;; esac
     # As Godot's own export asks for it: ExportRelease, --self-contained and GodotTargetPlatform.
-    dotnet publish "$here/game/TidebreakWars.csproj" -c ExportRelease -r "$runtime" --self-contained true -p:GodotTargetPlatform="$(case $runtime in osx-*) echo macos ;; win-*) echo windows ;; *) echo linuxbsd ;; esac)" -o "$out/$runtime" -v quiet -nologo > "$out/$runtime.txt" 2>&1 ||
+    dotnet publish "$here/game/TidebreakWars.csproj" -c ExportRelease -r "$runtime" --self-contained true -p:GodotTargetPlatform=$system -o "$out/$runtime" -v quiet -nologo > "$out/$runtime.txt" 2>&1 ||
         { echo "FAIL $runtime does not build"; grep -E "error|Unhandled" "$out/$runtime.txt" | sort -u | head -5; bad=1; continue; }
     code="$out/$runtime/TidebreakWars.dll"
     if [ ! -s "$code" ]; then echo "FAIL $runtime has no code of the game"; bad=1
