@@ -114,26 +114,26 @@ public static class Tight
     /// <summary>How much the five points around a point say about it, in 4096ths, for this map. Level ground counts most, because it can be guessed best.</summary>
     private static int[] Fit(short[] from, int wide, int high)
     {
-        var sum = new double[5, 6];
-        var near = new double[6];
+        // The least squares, in whole numbers as everything in the rules.
+        var sum = new long[5, 6];
+        var near = new int[6];
         for (int y = 2; y < high; y++)
             for (int x = 2; x < wide - 1; x++)
             {
                 int n = y * wide + x, left = from[n - 1];
                 (near[0], near[1], near[2], near[3], near[4], near[5]) = (from[n - wide] - left, from[n - wide - 1] - left, from[n - wide + 1] - left, from[n - 2] - left, from[n - 2 * wide] - left, from[n] - left);
-                double rough = 1 + Math.Abs(near[0]) + Math.Abs(near[1]) + Math.Abs(near[2]) + Math.Abs(near[3]) + Math.Abs(near[4]), weight = 1 / (rough * rough);
+                long rough = 1 + Math.Abs(near[0]) + Math.Abs(near[1]) + Math.Abs(near[2]) + Math.Abs(near[3]) + Math.Abs(near[4]), weight = (1 << 24) / (rough * rough);
                 for (int i = 0; i < 5; i++) for (int j = 0; j < 6; j++) sum[i, j] += weight * near[i] * near[j];
             }
+        var row = new BigInteger[5, 6];
+        for (int i = 0; i < 5; i++) for (int j = 0; j < 6; j++) row[i, j] = sum[i, j] + (i == j ? 1 : 0);
         for (int i = 0; i < 5; i++)
-        {
-            sum[i, i] += 1e-6;
             for (int j = 0; j < 5; j++)
             {
-                double times = sum[j, i] / sum[i, i];
-                if (j != i) for (int k = 0; k < 6; k++) sum[j, k] -= times * sum[i, k];
+                BigInteger times = row[j, i];
+                if (j != i) for (int k = 0; k < 6; k++) row[j, k] = row[j, k] * row[i, i] - times * row[i, k];
             }
-        }
-        return [.. Enumerable.Range(0, 5).Select(i => (int)Math.Clamp(Math.Round(sum[i, 5] / sum[i, i] * 4096), -32000, 32000))];
+        return [.. Enumerable.Range(0, 5).Select(i => row[i, i].IsZero ? 0 : (int)BigInteger.Clamp(row[i, 5] * 4096 / row[i, i], -32000, 32000))];
     }
 
     // ---- Signs of few bits: "range asymmetric numeral systems" by Jarek Duda, with 32 bits and two bytes at a time ----
@@ -167,12 +167,12 @@ public static class Tight
                 while (given != 1 << OfSign)
                 {
                     int step = given < 1 << OfSign ? 1 : -1, best = -1;
-                    double least = double.MaxValue;
+                    long least = long.MaxValue;
                     for (int s = 0; s < Signs; s++)
                     {
                         int often = usual.Often[place * Signs + s];
                         if (found[s] == 0 || often + step < 1) continue;
-                        double costs = found[s] * Math.Log2((double)often / (often + step));
+                        long costs = -step * (found[s] << 20) / (often + Math.Min(step, 0));
                         if (costs < least) (least, best) = (costs, s);
                     }
                     usual.Often[place * Signs + best] = (ushort)(usual.Often[place * Signs + best] + step);
