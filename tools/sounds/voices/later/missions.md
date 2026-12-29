@@ -33,7 +33,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine1_wakes3` | Station Nine | a very old, very polite machine | Station Nine. Good morning. Somebody is standing on me. | صباح الخير. هنا المحطة التاسعة. المحطة صحيت... وحضراتكم واقفين عليها. |
 | `m_nine1_closed1` | Station Nine | polite, no feeling at all | The sea is closed. Please go home. | البحر مقفول. على السادة الركاب العودة إلى منازلهم. |
 | `m_nine1_guests3` | Hatem Elgisrawy | suddenly serious, then small and polite | That thing is not ours. My men are wet, Commander. May we come in? | المكنة دي مش تبعي! رجالتي غرقانين لحد ودانهم. تاخدونا معاكم؟ إحنا في صفكم من دلوقتي. |
-| `m_nine1_fleet1` | Loretta Tarbrook | disbelief, amused | Hatem, on our side? I am sending ships. Mostly to see that. | حاتم معانا؟! ده الأسطول كله لازم ييجي يتفرج! اصمدوا لحد ما المية تنزل. |
+| `m_nine1_fleet1` | Loretta Tarbrook | disbelief, amused | Hatem, on our side? I am sending ships. Mostly to see that. | اصمدوا لحد ما المية تنزل! وحاتم معانا؟! ده الأسطول كله جاي يتفرج! |
 | `m_nine1_leaves5` | Hatem Elgisrawy | eager, rubbing his hands | The sea leaves. My favourite hour! After you, Commander. | المية نزلت، يا حلاوة! الصاري في الشَمال، اكسره قبل ما تعلى تاني. اتفضل إنتَ الأول. |
 | `m_nine1_down2` | Station Nine | as polite as ever | Ouch. This station is now closed for repairs. | آي. المحطة عطلانة. ونأسف للإزعاج. |
 | `m_nine1_eight0` | Station Nine | as polite as ever | Eight masts are open. Have a pleasant day. | باقي الصواري، وعددهم تمانية، شغالين في خدمتكم. رحلة سعيدة. |
@@ -57,7 +57,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine2_idea0` | Hatem Elgisrawy | quiet, dangerous, happy | Commander, I have a better idea. It has tracks. | مش هندفع تاني. أنا جاتلي فكرة... وماشية على جنزير. |
 | `m_nine2_storm2` | Loretta Tarbrook | caught, hands over money | The wall is open in the west at low water. Here, my last money. | ابني جيش. لما المية تنزل، السور الغربي بيفتح. وخد آخر فلوسي... طلعت في الشنطة بالصدفة. |
 | `m_nine2_last-word0` | Station Nine | polite, for the last time | Your visit is over. Please leave the coast. | صبر المحطة خلص. على السادة الركاب إخلاء الساحل. وشكرًا. |
-| `m_nine2_ribbon0` | Hatem Elgisrawy | generous host | The door is open, Commander. We kept the ribbon for you. | القلعة اتفتحت! دخّل عساكرك إنتَ، الشريط ده مايقصّوش غيرك! |
+| `m_nine2_ribbon0` | Hatem Elgisrawy | generous host | The door is open, Commander. We kept the ribbon for you. | الحصن اتفتح! دخّل عساكرك إنتَ، الشريط ده مايقصّوش غيرك! |
 | `m_nine2_taken2` | Station Nine | as polite as ever | This toll station is closed. Please use the next one. | محطة الرسوم دي قفلت. برجاء التوجه للشباك اللي بعده. |
 | `m_nine2_who0` | Loretta Tarbrook | friendly trap | So, Hatem. How much did you really pay? | إلا قولّي يا حاتم، إنتَ دفعت كام بالظبط؟ |
 | `m_nine2_nothing0` | Hatem Elgisrawy | small voice | Nothing. You? | ولا مليم. وإنتِ؟ |
@@ -80,10 +80,10 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine3_stamp0` | Station Nine | the happiness is gone | One moment. This letter has no stamp. | لحظة من فضلك... الجواب مالوش طابع. |
 | `m_nine3_refused2` | Station Nine | polite, final | Letters without a stamp are refused. Please leave the counter. | مرفوض. الجواب من غير طابع مابيتقبلش. برجاء إخلاء الشباك. |
 | `m_nine3_stamps0` | Hatem Elgisrawy | suddenly shy | A stamp? I have stamps. Do not ask me why. | طوابع؟ عندي طوابع. عندي وخلاص! ومن غير أسئلة! |
-| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | التلج اتكسر، مافيش رجوع. بس هما برضه مش هيعرفوا يحصّلونا! امسك القلعة. |
+| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | امسك القلعة! التلج اتكسر، ومافيش رجوع... بس هما برضه مش هيعرفوا يحصّلونا. |
 | `m_nine3_swim0` | Station Nine | helpful | My staff can swim. | للعلم بس: المكن بتاعنا بيعوم. |
 | `m_nine3_sails9` | Hatem Elgisrawy | proud of the idea | The road is a sea now. So my ship brings the stamps! | مركب الطوابع جاية من الجنوب الغربي! وصّلها القلعة قبل ما المية تنزل. دي فكرتي أنا! |
-| `m_nine3_drones0` | Loretta Tarbrook | tired of mines, still friendly | Mines again, in the water. Let the drones fly ahead. | يووه! المية فيها ألغام هي كمان! طيّر الدرونز قدام المركب تكشفها. |
+| `m_nine3_drones0` | Loretta Tarbrook | tired of mines, still friendly | Mines again, in the water. Let the drones fly ahead. | طيّر الدرونز قدام المركب! يووه، المية فيها ألغام هي كمان! |
 | `m_nine3_sunk2` | Hatem Elgisrawy | comforts, hides that he is worried | Do not cry, Commander. I have more stamps. | المركب غرقت؟ ولا يهمك، ماتزعلش! عندي طوابع تانية، ومركب تانية جاية. |
 | `m_nine3_docks2` | Station Nine | polite, very slow | A stamp with a camel. Please wait while it is checked. | الطابع مرسوم عليه جمل. جاري فحص الجمل... برجاء الانتظار. |
 | `m_nine3_card0` | Loretta Tarbrook | slowly understands | Hatem, this stamp is on a postcard. The postcard is to me. | حاتم... الطابع ده ملزوق على كارت. والكارت ده مكتوب عليه اسمي. |

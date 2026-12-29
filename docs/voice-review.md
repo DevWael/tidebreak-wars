@@ -5,7 +5,7 @@ A review of `tools/sounds/voices/arabic/Tidebreak-Voices-Arabic.md` (1,396 lines
 ## What the code does with a voice
 
 - **One mouth at a time.** The announcer cuts off every crew. A commander is never talked over: news, small things and answers are dropped while he speaks, and for something grave he breaks off within half a second (`Voices.Announce`, `Battle.FollowCommanders`). So no line may keep its sense for the last word when that sense is needed.
-- **Crews speak once in 10 seconds at most** (`Voices.BetweenCrews`): in 30 minutes 180 answers at the very most, for all crews together, and rather 60 to 100. A recording over **1.6 s** comes at most every fourth time (`Answers.Long`). An action needs at least two lines under 1.6 s, or the long ones come again and again.
+- **Crews speak once in 10 seconds at most** (`Voices.BetweenCrews`): in 30 minutes 180 answers at the very most, for all crews together, and rather 60 to 100. A recording over **1.6 s** comes at most every fourth time (`Answers.Long`). So an action needs three such short lines of five, two of three or four, or one of two (then the two take turns, which is right for the rare retreat); else the long ones, or the same short one, come again and again.
 - **Warnings of the sea come with the siren,** which goes on under them. They cut off all but a strike and wait 4 s at most.
 - **News** comes once in 60 s and only after 20 s of silence, **small things** once in 120 s, **answers of the announcer** once in 4 s. What cannot be said soon is dropped.
 - In a match of 28 minutes against a computer the announcer says 1.6 lines in a minute, 46 in all (`docs/narrator.md`). Every announcer has one line for each event (two for the vents), so **the same words come back unchanged.**
