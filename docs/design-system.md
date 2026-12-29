@@ -38,7 +38,7 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Row of a person | One plate: face with flag, name, how he plays, disc, team sign. Arrows and the cross only under the mouse, the keys or the ring |
 | Disc | Colour and start place in one, as on the map. A die: left to chance |
 | Tile with a picture | The name lies on the picture. One size of letters for all of them |
-| Panel | Steel with brass corners. Its heading is white |
+| Panel | Plain steel, no pattern, and steel corners (`Kit.Corner`). Its heading is white |
 | Window | Name, a line, the parts, the foot. What is behind it is almost dark |
 
 ## The climb

@@ -195,11 +195,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             int small = _letters;
             float free = right - left - (says == "" ? 0 : Wide(says, Kit.Small, Title) + 6) - (sign == "" ? 0 : 18);
             while (small > 10 && Wide(called[1], small, Title) > free) small--;
-            Plain(this, new Vector2(left, line.End.Y - 7), Fit(called[1], small, box.Size.X - 8), small, words, font: Title);
+            Plain(this, new Vector2(left, line.End.Y - 10), Fit(called[1], small, box.Size.X - 8), small, words, font: Title);
             left += Wide(called[1], small, Title) + 6;
         }
-        if (says != "") Plain(this, new Vector2(right, line.End.Y - 7), says, Menu.Letters(says, Kit.Small, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
-        if (sign != "") Icon(this, sign, new Vector2(right - 7 - (says == "" ? 0 : Wide(says, Kit.Small, Title) + 5), line.GetCenter().Y), 16, sign == "rise" ? Sea : Quiet);
+        if (says != "") Plain(this, new Vector2(right, line.End.Y - 10), says, Menu.Letters(says, Kit.Small, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
+        if (sign != "") Icon(this, sign, new Vector2(right - 7 - (says == "" ? 0 : Wide(says, Kit.Small, Title) + 5), line.GetCenter().Y - 2), 16, sign == "rise" ? Sea : Quiet);
 
         if (count > 1 || count == 1 && says == "")
         {
@@ -215,7 +215,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
             DrawRect(line, Gold.Darkened(0.05f));
-            Plain(this, new Vector2(line.GetCenter().X, line.End.Y - 7), T("BUILD THIS"), Menu.Letters(T("BUILD THIS"), Kit.Small, line.Size.X - 8, Title, true), Dark, HorizontalAlignment.Center, Title);
+            Plain(this, new Vector2(line.GetCenter().X, line.End.Y - 10), T("BUILD THIS"), Menu.Letters(T("BUILD THIS"), Kit.Small, line.Size.X - 8, Title, true), Dark, HorizontalAlignment.Center, Title);
             DrawRect(box.Grow(1), new Color(Gold, 0.5f + 0.5f * beat), false, 3);
         }
         DrawRect(box, placing ? Sea : ready > 0 ? Good : hot ? Ink : new Color(Line, 0.3f), false, placing ? 3 : ready > 0 || hot ? 2 : 1);
@@ -227,7 +227,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _pictures[index] = box;
     }
 
-    private const float LineHigh = 23;
+    private const float LineHigh = 25;
     private int _letters = Kit.Small;
 
     /// <summary>All names of a page have one size: that in which the longest of them fits, in one line or two.</summary>
