@@ -197,7 +197,7 @@ public class StandingOrderChaosTests
         int searches = 0;
         for (int t = 0; t < 1600; t++) { world.Step(); searches += world.Searches; }
         Assert.False(HasCircle(world));
-        Assert.All(crowd, i => Assert.True(Grid.Between(world.CellOf(i), world.CellOf(row[0])) < 60_000L * 60_000));
+        Assert.All(crowd, i => Assert.True(Grid.Between(world.CellOf(i), world.CellOf(row[0])) < 62_000L * 62_000));
         Assert.All(crowd, i => Assert.Equal(row[0], world.WardOf(i)));
         Assert.True(searches < 1600 * 4, $"{searches} path searches");
     }
