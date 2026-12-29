@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>A match that stands still: what to do now, and how it stands.</summary>
 public sealed partial class PauseScreen(Battle battle) : Control
 {
-    public event Action? Resume, Save, Load, Restart, Options, Help, Keys, Leave, Finish, Photo, GiveUp;
+    public event Action? Resume, Save, Load, Restart, Options, Help, Leave, Finish, Photo, GiveUp;
 
     public override void _Ready()
     {
@@ -37,15 +37,15 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Together == null && battle.Race == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry(T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
-        Entry(T("All keys"), "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
         Menu.Gap(left);
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
-        if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), battle.CanRetry ? Game.Keys.Short(Act.Support) : "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
         Entry(battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
-        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
+        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 12 : 16, 620, sides: 34, above: 28);
+        right.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkBegin; // only as high as what it says
         HBoxContainer title = Menu.Row(right, 16);
         Menu.Heading(title, battle.Mission?.Title ?? battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Menu.Words(title, battle.Mission != null ? T("Mission") : MatchChoice.KindOf(battle.Match.Setup), 20, Menu.Gold);
@@ -59,23 +59,19 @@ public sealed partial class PauseScreen(Battle battle) : Control
             Side(sides, enemy, Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         Menu.Line(right);
-        Fact("clock", T("Time"), $"{Look.Minutes(now.Tick)}");
-        int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
-        HBoxContainer vents = Fact("vent", T("Vents"), Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
-        if (now.Owner.Length <= 9) foreach (int owner in now.Owner.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o)) // more have no room, and nobody counts them
-            vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(11, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
-        int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
-        if (battle.Base is { } mine) Fact("tank", T("Army"), $"{mine.Supply:N0}");
-        else Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
-        Fact("person", T("Enemy"), battle.Together != null ? battle.EnemyName : battle.Mission != null ? battle.Levels : now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
         Fact("attack", T("Your goal"), battle.Mission != null ? now.Duty is { } goal ? T(goal.Text) : "–" : now.Wave != null ? now.Wave.Won ? T("Hold out as long as you can") : P(Survival.Goal, $"Hold out against {Survival.Goal} waves", $"Hold out against {Survival.Goal} waves") : now.Harbour != null ? T("Hold the harbour for 10 minutes") : battle.Base != null ? Sides.Many ? T("Destroy all other teams") : T("Destroy the enemy base") : P(battle.Match.PointsToWin, $"Hold vents: {battle.Match.PointsToWin:N0} points win", $"Hold vents: {battle.Match.PointsToWin:N0} points win"));
-        // The sea now, as it looks in this phase.
+        int ours = now.Owner.Count(o => o == Sides.Own), free = now.Owner.Count(o => o < 0), theirs = now.Owner.Length - ours - free;
+        // Up to nine are one block each, in the colours of who has them. More are counted.
+        HBoxContainer vents = Fact("vent", T("Vents"), now.Owner.Length <= 9 ? "" : Sides.Many ? T($"{ours} yours, {theirs} of the others, {free} free") : T($"{ours} yours, {theirs} the enemy's, {free} free"));
+        if (now.Owner.Length <= 9) foreach (int owner in now.Owner.OrderBy(o => o == Sides.Own ? 0 : o < 0 ? 1 : 2 + o))
+            vents.AddChild(new ColorRect { Color = owner >= 0 ? Sides.Colour(owner) : new Color(1, 1, 1, 0.25f), CustomMinimumSize = new Vector2(16, 20), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+        int best = Enumerable.Range(0, now.Score.Length).Where(side => side != Sides.Own).MaxBy(side => now.Score[side]), others = now.Out.Where((o, side) => !o && side != Sides.Own).Count();
+        if (battle.Base == null) Fact("flag", T("Points"), T($"You {now.Score[Sides.Own]:N0}, {Sides.TheEnemy(best)} {now.Score[best]:N0}"));
+        Fact("person", T("Enemy"), battle.Together != null ? battle.EnemyName : battle.Mission != null ? battle.Levels : now.Wave is { } wave ? T($"Wave {wave.Wave}, {wave.Survived} survived, {battle.Levels}") : Sides.Many ? P(others, $"{others} teams, the computer, {battle.Levels}", $"{others} teams, the computer, {battle.Levels}") : T($"The computer, {battle.Levels}"));
         SeaClock clock = battle.Tides;
         TidePhase phase = clock.Phase(now.Tick);
         string left2 = Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1);
-        TextureRect sea = Menu.Picture(right, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"), 0, Menu.Tight ? 150 : 190, true);
-        sea.SizeFlagsVertical = SizeFlags.ExpandFill;
-        sea.AddChild(clock.Still ? new SeaNow(TideClock.NameOf(phase), T("No tide in this match")) : new SeaNow(TideClock.NameOf(phase), phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") }));
+        Fact("wave", T("Sea"), clock.Still ? T("No tide in this match") : phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") });
 
         Button Entry(string name, string about, Action press, Menu.Kind kind, string icon)
         {
@@ -95,25 +91,9 @@ public sealed partial class PauseScreen(Battle battle) : Control
             HBoxContainer line = Menu.Row(right, 12);
             Menu.Sign(line, icon, 22, Menu.Sea);
             Label label = Menu.Tag(line, name);
-            label.CustomMinimumSize = new Vector2(92, 0);
-            Menu.Words(line, text, 20).CustomMinimumSize = new Vector2(24, 0); // as wide as two digits, also for a 0
+            label.CustomMinimumSize = new Vector2(110, 0);
+            if (text != "") Menu.Words(line, text, 22);
             return line;
-        }
-    }
-
-    /// <summary>The words over the picture of the sea.</summary>
-    private sealed partial class SeaNow(string phase, string next) : Control
-    {
-        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
-
-        public override void _Draw()
-        {
-            Look.Turn(this);
-            DrawRect(new Rect2(0, 0, Size.X, 40), new Color(Menu.Dark, 0.72f));
-            string name = Shown(phase).Caps();
-            Look.Plain(this, new Vector2(16, 28), name, 26, Menu.Sea, font: Look.Title);
-            Look.Plain(this, new Vector2(Size.X - 16, 27), next, Menu.Letters(next, 20, Size.X - 48 - Look.Wide(name, 26, Look.Title), Look.Strong), Menu.Ink, HorizontalAlignment.Right, Look.Strong);
-            DrawRect(new Rect2(Vector2.Zero, Size), new Color(Look.Brass, 0.8f), false, 2);
         }
     }
 
@@ -202,10 +182,12 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         all.AddChild(new Headline(won, Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
-        if (medals.Length > 0) AddMedals(all, WideTable, tight);
-        if (news.Length > 0) AddNews(all);
         VBoxContainer panel = Menu.Panel(all, tight ? 8 : 12, WideTable, sides: 30, above: tight ? 14 : 20);
         ComeUp((Control)panel.GetParent(), 0);
+        // One table for all of it: what is new, and below it the match.
+        if (medals.Length > 0) AddMedals(panel, WideTable - 60, tight);
+        if (news.Length > 0) AddNews(panel);
+        if (medals.Length + news.Length > 0) Menu.Line(panel);
         AddStory(panel, now, tight);
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
@@ -214,22 +196,22 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
         bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0 && (battle.Together != null || Conquests.Current?.HasMark(battle.Match.Setup.War) == true), first = Newcomer.IsEased(battle.Match.Setup), harder = won && battle.CanBeHarder && !first && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
+        // At the left the way out, then in quiet letters what few people need, and at the right the next match.
         HBoxContainer row = Menu.Row(all, 14);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
         ComeUp(row, 0.25f);
         Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        bool film = Film != null && Opened == null; // else it is on the page of the story
-        if (coast && film) Next(T("Film"), () => Film!(), 190, "film");
-        if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
-        if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
-        else if (RivalMatch.Of(battle.Match.Setup) != null) Next(T("Rivals"), () => Rivals?.Invoke(), 230, "person");
-        else if (battle.Together == null && !first) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
+        if (Film != null && Opened == null) Quiet(T("Film"), () => Film!()); // else it is on the page of the story
+        if (coast) { Menu.Gap(row); Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
+        if (daily) Quiet(T("Calendar"), () => Calendar?.Invoke()); // a day is what it is
+        else if (RivalMatch.Of(battle.Match.Setup) != null) Quiet(T("Rivals"), () => Rivals?.Invoke());
+        else if (battle.Together == null && !first) Quiet(T("Change set-up"), () => Change?.Invoke());
+        if (!(first && won)) Quiet(T("Send feedback"), () => Notes?.Invoke()); // there the next match is what counts
+        Menu.Gap(row);
         Next(battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), 310, battle.Together != null ? "person" : "again", !harder && !(first && won));
         if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
-        if (first && won) return; // the next match is what counts now
-        if (film) Next(T("Film"), () => Film!(), 190, "film");
-        Next(T("Send feedback"), () => Notes?.Invoke(), 250, "person");
+
+        void Quiet(string name, Action press) => Menu.Link(row, name, press, 21);
 
         void AddTrouble()
         {
@@ -281,7 +263,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     /// <summary>One line in gold with at most two pieces of news.</summary>
     private void AddNews(VBoxContainer into)
     {
-        HBoxContainer line = Menu.Row(Plate(into, "News"), 14); // no text
+        HBoxContainer line = Menu.Row(into, 14);
+        line.Name = "News"; // no text
         Menu.Sign(line, "best", 28, Menu.Gold);
         Menu.Heading(line, T("New record"), 28, Menu.Gold);
         foreach (Best best in news.Take(2))
@@ -289,17 +272,6 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
             Menu.Words(line, InWords(best), 21, Menu.Ink, Look.Strong);
         }
-    }
-
-    private static PanelContainer Plate(VBoxContainer into, string name)
-    {
-        var plate = new PanelContainer { Name = name, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-        var style = new StyleBoxFlat { BgColor = new Color("2b1f07", 0.94f), BorderColor = Menu.Gold, ContentMarginLeft = 22, ContentMarginRight = 24, ContentMarginTop = 6, ContentMarginBottom = 7 };
-        style.SetCornerRadiusAll(4);
-        style.SetBorderWidthAll(2);
-        plate.AddThemeStyleboxOverride("panel", style);
-        into.AddChild(plate);
-        return plate;
     }
 
     /// <summary>The medals that this match has brought, the hardest first. Up to three say what they were given for.</summary>
@@ -310,9 +282,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         int more = medals.Length - shown.Length;
         float side = tight ? 88 : shown.Length > 3 ? 96 : 108, head = 118, rest = more > 0 ? 92 : 0;
         // As wide as the words need, but all together never wider than the panel below.
-        float room = Mathf.Min((wide - 46 - head - gap - (more > 0 ? rest + gap : 0)) / shown.Length - gap - 2 - gap, side + 14 + 420) - side - 14;
+        float room = Mathf.Min((wide - head - gap - (more > 0 ? rest + gap : 0)) / shown.Length - gap - 2 - gap, side + 14 + 420) - side - 14;
         bool about = shown.Length <= 3;
-        HBoxContainer line = Menu.Row(Plate(into, "Medals"), gap); // no text
+        HBoxContainer line = Menu.Row(into, gap);
+        line.Name = "Medals"; // no text
         Label title = Menu.Heading(line, P(medals.Length, $"New\nmedal", $"{medals.Length} new\nmedals"), 34, Menu.Gold);
         title.AddThemeConstantOverride("line_spacing", -6);
         title.CustomMinimumSize = new Vector2(head, 0);

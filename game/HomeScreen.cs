@@ -7,10 +7,10 @@ using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
-/// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
+/// <summary>The first screen: at the left the way into a match, below four large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Rivals, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
+    public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 520;
@@ -39,10 +39,9 @@ public sealed partial class HomeScreen : Control
         Menu.Heading(words, T("Tidebreak"), 82);
         Menu.Heading(words, T("W A R S"), 40, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
-        LanguageWindow.Key(top, this, () => Changed?.Invoke());
         bool isNew = Newcomer.IsNew && !_more;
+        LanguageWindow.Key(top, this, () => Changed?.Invoke());
         if (!isNew) Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
-        if (!isNew) Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());
         foreach (Button key in top.GetChildren().OfType<Button>()) key.SizeFlagsVertical = SizeFlags.ShrinkBegin;
@@ -69,31 +68,26 @@ public sealed partial class HomeScreen : Control
         Nation own = Nation.Find(MatchChoice.Country)!;
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
         Entry(left, T("QUICK MATCH"), Menu.Facts(own.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)), () => Again?.Invoke(), Menu.Kind.Plain, 28, line);
-        Button rivals = Entry(left, T("Rivals"), "", () => Rivals?.Invoke(), Menu.Kind.Plain, 28, line);
-        if (Rivalry.All(Records.Book.Matches).Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended) is { } angry && Nation.Find(angry.Country) is { } from && Commander.Of(angry.Country) is { } who) Wants(rivals, from, who.Woman ? T($"Revenge: {who.Name}", "woman") : T($"Revenge: {who.Name}"));
         Entry(left, T("PLAY TOGETHER"), "", () => Together?.Invoke(), Menu.Kind.Plain, 28, line);
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, tight ? 2 : 10) });
 
         // ---- What was played ----
         Records.Book.Retry();
-        HBoxContainer kept = Menu.Row(left, 8);
-        foreach ((string name, Action press) in (ReadOnlySpan<(string, Action)>)[(T("SAVED MATCHES"), () => Saves?.Invoke()), (T("REPLAYS"), () => Replays?.Invoke()), (T("YOUR RECORD"), () => Record?.Invoke())])
-        {
-            Button key = Menu.Key(kept, name, press, (Wide - 16) / 3, 46, size: 19);
-            key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        }
+        Entry(left, T("Your matches"), "", () => Kept?.Invoke(), Menu.Kind.Plain, 28, line);
 
-        // ---- The three great doors ----
-        HBoxContainer cards = Menu.Row(all, tight ? 14 : 18);
+        // ---- The four great doors ----
+        HBoxContainer cards = Menu.Row(all, tight ? 12 : 16);
         Daily today = Daily.Of(Daily.Today);
         Card(new MissionCard(Campaign.Next), () => Missions?.Invoke());
         Card(new CoastCard(Conquests.Current), () => Conquest?.Invoke());
+        Card(new RivalsDoor(Rivalry.All(Records.Book.Matches)), () => Rivals?.Invoke());
         Card(new DayCard(today, Days.Of(Records.Book.Matches).GetValueOrDefault(Daily.NumberOf(today.Date))), () => Calendar?.Invoke());
         void Card(HomeCard card, Action press) { card.CustomMinimumSize = new Vector2(0, tight ? 212 : 262); card.Pressed += press; cards.AddChild(card); }
 
         HBoxContainer foot = Menu.Row(all, 4);
         Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
-        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 17);
+        Menu.Gap(foot);
+        Menu.Link(foot, T("HOW TO PLAY"), () => Help?.Invoke(), 20);
+        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 20);
     }
 
     private static bool _more;
@@ -131,18 +125,5 @@ public sealed partial class HomeScreen : Control
         words.OffsetLeft = begins;
         (words.ClipText, words.TextOverrunBehavior) = (true, TextServer.OverrunBehavior.TrimEllipsis);
         return key;
-    }
-
-    /// <summary>Somebody waits behind this line: his face and what he wants.</summary>
-    private static void Wants(Button key, Nation nation, string says)
-    {
-        var face = new CommanderFace(nation) { CustomMinimumSize = new Vector2(64, 56), Name = "Face" }; // no text
-        key.AddChild(face);
-        face.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
-        (face.OffsetLeft, face.OffsetRight, face.OffsetTop, face.OffsetBottom) = (-82, -14, 5, -5);
-        Label words = Menu.Words(key, says, Menu.Letters(says, 20, 270, Look.Strong), new Color("ffb27a"), Look.Strong);
-        words.HorizontalAlignment = HorizontalAlignment.Right;
-        words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (words.OffsetLeft, words.OffsetRight, words.ClipText, words.TextOverrunBehavior) = (150, -96, true, TextServer.OverrunBehavior.TrimEllipsis);
     }
 }

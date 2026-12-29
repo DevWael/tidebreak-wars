@@ -61,7 +61,7 @@ public partial class SelfTest
             Check($"every battle can be read, size {size}", Find<TogetherScreen.TaleKey>(main).Where(k => k.IsVisibleInTree()).All(k => k.Whole));
             Shoot($"race-table-{size}");
         }
-        await HitKey("UsualApart");
+        await HitKey("KindBases");
         Check("another kind of match ends the choice", await SoonIs(() => his.Table!.Race == null && SeenKey("TeamOf0") != null));
         await HitKey("KindSharp");
         Check("and it comes back as it was", await SoonIs(() => his.Table!.Race == plan.Id));
@@ -121,7 +121,7 @@ public partial class SelfTest
         await Frames(4);
         await Press("BACK TO THE TABLE");
         Check("nobody plays any more, so it is over, and the first has a cup", await SoonIs(() => host.Race is { Over: true } && his.Evening is { Games.Length: 1 } evening && evening.Games[0].Won.Length == 1 && evening.Games[0].Way == Way.Sharp), $"{host.Race?.Over}, {his.Evening?.Games.Length}");
-        await SoonIs(() => Find<EveningStrip>(main).Any());
+        await SoonIs(() => Find<ChoiceScreen.FaceKey>(main).Any(k => !k.IsQueuedForDeletion() && k.Won?.Invoke().Number == 1));
         await Frames(50);
         Check("the evening is kept, and all are ready for the next match", Evenings.All.FirstOrDefault()?.Id == host.Evening!.Id && host.Table!.Missing == null && SeenKey("Go") is { Text: "START", Disabled: false } && Fits() && Inside());
         Shoot("race-over");

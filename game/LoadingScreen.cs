@@ -11,7 +11,6 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
 {
     private readonly (int Player, Rivalry Rivalry, string Says)? _rival = begins ? RivalTalk.Speaker(setup) : null;
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
-    private Label? _step;
 
     private static readonly Func<string>[] Tips =
     [
@@ -73,8 +72,6 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
         Menu.Heading(tip, T("Tip"), 22, Menu.Gold);
         while (Pad.InUse && AboutTheMouse.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
         Menu.Words(tip, Tips[_tip](), 19, font: Look.Letters);
-        Menu.Gap(tip);
-        _step = Menu.Words(tip, "", 18, Menu.Sea);
         low.AddChild(_bar);
     }
 
@@ -151,6 +148,12 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
             var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
             edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             picture.AddChild(edge);
+            // The picture has the name on it, so no line below has to say it.
+            Label called = Menu.Words(picture, nation.OwnUnit, Menu.Letters(nation.OwnUnit, 17, 190, Look.Strong), Menu.Ink, Look.Strong);
+            called.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+            (called.OffsetTop, called.OffsetBottom, called.OffsetLeft) = (-28, -3, 9);
+            called.AddThemeColorOverride("font_outline_color", Menu.Dark);
+            called.AddThemeConstantOverride("outline_size", 6);
         }
         if (Newcomer.IsEased(setup)) return;
         Menu.Line(panel);
@@ -158,8 +161,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
         if (bases)
         {
             Line("shield", T("Strength"), nation.Gift);
-            if (nation.OwnUnit != "") Line("tank", T("Own unit"), nation.OwnUnit);
-            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? T("Beware of") : T("Weapon"), nation.Weapon);
+            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", T("Weapon"), nation.Weapon);
         }
         Line("wave", T("Strong at"), nation.Strong);
         Line("warning", T("Weak at"), nation.Weak);
@@ -176,11 +178,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
     }
 
     /// <param name="share">How much is done when this step is over, 0 to 1.</param>
-    public void Show(string step, float share)
-    {
-        if (_step != null) _step.Text = $"{step} ...";
-        _bar.Aim(share);
-    }
+    public void Show(float share) => _bar.Aim(share);
 }
 
 /// <summary>How far something is, as water that rises along a gauge. It keeps moving a little, so that nobody thinks the game stands still.</summary>

@@ -5,7 +5,7 @@ namespace TidebreakWars.Game;
 
 /// <summary>
 /// "Your own coast": a drawing table for maps. At the left what the hand can hold, in the middle the paper (<see cref="OwnPaper"/>), at the right the land, the sea, what is wrong, and the code
-/// to give away. Everything is kept by itself, and PLAY HERE goes back to the set-up with this coast chosen. docs/own-coast.md.
+/// to give away. Everything is kept by itself, and PLAY goes back to the set-up with this coast chosen. docs/own-coast.md.
 /// </summary>
 internal sealed partial class OwnScreen : Control
 {
@@ -80,7 +80,7 @@ internal sealed partial class OwnScreen : Control
         new_.Name = "NewPaper"; // no text
         foreach (Button key in (Button[])[_undo, _redo, new_]) key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Gap(foot);
-        _play = Menu.Key(foot, T("PLAY HERE"), Play, 330, 64, Menu.Kind.Main, 34);
+        _play = Menu.Key(foot, T("PLAY"), Play, 330, 64, Menu.Kind.Main, 36);
         _play.Name = "PlayHere"; // no text
         Refresh();
     }

@@ -10,6 +10,7 @@ public sealed partial class TogetherScreen
 {
     private Table? _shown;
     private VBoxContainer? _rows, _tableFacts;
+    private HBoxContainer? _kinds;
     private Label? _why;
     private MapHead? _head;
     private CoastSign? _drawing;
@@ -77,8 +78,7 @@ public sealed partial class TogetherScreen
         _shown = _session!.Table;
         _shores.Clear();
         _sea = ("", -1);
-        if (IsHost) AddAddress(Menu.Head(body));
-        AddEvening(body);
+        _kinds = Menu.Head(body);
 
         HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
         two.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -86,7 +86,7 @@ public sealed partial class TogetherScreen
         _rows.GetParent<Control>().SizeFlagsStretchRatio = 1.12f; // the panel around it
 
         VBoxContainer right = Menu.Panel(two, _tight ? 7 : 11, _tight ? 640 : 800, sides: 20, above: 18);
-        right.AddChild(_head = IsHost ? new MapHead(_tight, number => TakeMap(() => TypeCoast(number)), () => TakeMap(() => MatchChoice.DrawCoast(Teams))) : new MapHead(_tight));
+        right.AddChild(_head = IsHost ? new MapHead(_tight, number => TakeMap(() => TypeCoast(number)), AnotherCoast) : new MapHead(_tight));
         var map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
         right.AddChild(map);
         map.AddChild(_drawing = new CoastSign { Visible = false });
@@ -119,6 +119,7 @@ public sealed partial class TogetherScreen
         {
             Button rules = Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
             (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
+            AddAddress(foot);
         }
         _why = Menu.Words(foot, "", 22, Menu.Gold, Look.Strong);
         (_why.SizeFlagsHorizontal, _why.HorizontalAlignment, _why.ClipText, _why.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
@@ -158,17 +159,18 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>What a friend has to type when he is not in the same house, or is not found by himself.</summary>
-    private void AddAddress(HBoxContainer head)
+    private void AddAddress(HBoxContainer foot)
     {
         string address = OwnAddress();
         if (address == "") return;
-        PanelContainer plate = Menu.Field(head, 18, 6);
-        HBoxContainer row = Menu.Row(plate, 14);
-        Menu.Tag(row, T("Address"), size: 20);
-        Label shown = Menu.Words(row, address, 26, Menu.Gold, Look.Strong);
+        PanelContainer plate = Menu.Field(foot, 12, 5);
+        plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        HBoxContainer row = Menu.Row(plate, 12);
+        Menu.Tag(row, T("Address"));
+        Label shown = Menu.Words(row, address, 21, Menu.Ink, Look.Strong);
         shown.TextDirection = TextDirection.Ltr;
         Button copy = null!;
-        copy = Menu.Key(row, T("Copy"), () => { DisplayServer.ClipboardSet(address); copy.Text = T("Copied"); }, 130, 44, size: 20);
+        copy = Menu.Key(row, T("Copy"), () => { DisplayServer.ClipboardSet(address); copy.Text = T("Copied"); }, 110, 44, size: 19);
         copy.Name = "Copy"; // no text
     }
 
@@ -244,7 +246,7 @@ public sealed partial class TogetherScreen
         ShowStory();
         string map = _shown.Frame.Map;
         int? coast = NewCoast.Coast.NumberOf(map);
-        _head!.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast);
+        _head!.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast, IsHost && _shown.Running == null && _session.Evening is { IsEmpty: false });
         foreach (SetupScreen.ShoreKey key in _shores)
         {
             key.Mark();
@@ -263,14 +265,13 @@ public sealed partial class TogetherScreen
     private void ShowGo()
     {
         Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
-        string? late = all.FirstOrDefault(c => c is { Kind: ChairKind.Person, Ready: false } && c != Mine)?.Name;
         // Everybody's computer draws the coast for itself, and compares it with that of the host.
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
         string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
         _go!.Text = IsHost ? _shown.Running != null ? T("NEXT MATCH") : _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
         _go.Disabled = IsHost && _shown.Missing != null;
         Menu.Dress(_go, IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
-        _why!.Text = enemy != "" ? enemy : late != null ? T($"{late} is not ready") : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost || !Mine.Ready ? "" : T($"{_shown.Chairs[0].Name} can start now");
+        _why!.Text = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
     }
 
     /// <summary>What is not as usual in the rules of this match. The guests see here what the host has chosen.</summary>
@@ -326,7 +327,7 @@ public sealed partial class TogetherScreen
         if (_mapPicture.GetSize() != before) _marks.Arrange();
     }
 
-    /// <summary>The start places on the map, each with the name of who has taken it. A click takes one, a second click leaves it to chance.</summary>
+    /// <summary>The start places on the map in the colours of who has taken them. A click takes one, a second click leaves it to chance.</summary>
     private sealed partial class PlaceMarks(Texture2D picture, Action<int> choose) : Control
     {
         private readonly List<Button> _keys = [];
@@ -359,14 +360,14 @@ public sealed partial class TogetherScreen
             for (int n = 0; n < places; n++)
             {
                 int holder = HolderOf(n);
-                Color colour = holder < 0 ? Open : ShadeOf(_chairs[holder]), edge = holder < 0 ? Menu.Dark : holder == me ? Colors.White : _chairs[holder].Team == _chairs[me].Team ? Look.Good : Look.Danger;
+                Color colour = holder < 0 ? Open : ShadeOf(_chairs[holder]), edge = holder < 0 ? Menu.Dark : holder == me ? Colors.White : Menu.Dark;
                 // Nobody takes the place of another person.
                 _keys[n].Disabled = holder >= 0 && holder != me && _chairs[holder].Kind == ChairKind.Person;
                 foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f), ("disabled", 0)])
                 {
                     var round = new StyleBoxFlat { BgColor = colour.Lightened(lighter), BorderColor = edge };
                     round.SetCornerRadiusAll((int)Reach);
-                    round.SetBorderWidthAll(holder < 0 ? 2 : 4);
+                    round.SetBorderWidthAll(holder == me ? 4 : 2);
                     _keys[n].AddThemeStyleboxOverride(state, round);
                 }
                 Color ink = colour.Luminance > 0.42f ? Menu.Dark : Colors.White;
@@ -395,17 +396,6 @@ public sealed partial class TogetherScreen
         {
             if (_plan == null || picture.GetSize().X <= 0) return;
             foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) SetupScreen.Dot(this, On(place), "", Menu.Gold, 0.75f);
-            for (int n = 0; n < _keys.Count; n++)
-            {
-                if (HolderOf(n) is not (>= 0 and var holder)) continue;
-                string name = NameOf(_chairs, holder);
-                float wide = Look.Wide(name, 18, Look.Strong) + 12;
-                Vector2 at = On(_plan.Starts[n].Land) + new Vector2(0, Reach + 14);
-                if (at.Y + 13 > Size.Y) at.Y -= 2 * Reach + 28;
-                var plate = new Rect2(Math.Clamp(at.X - wide / 2, 0, Math.Max(0, Size.X - wide)), at.Y - 12, wide, 24);
-                DrawRect(plate, new Color(Menu.Dark, 0.88f));
-                Look.Plain(this, plate.Position + new Vector2(6, 18), name, 18, Colors.White, font: Look.Strong);
-            }
         }
     }
 }

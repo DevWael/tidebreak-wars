@@ -9,21 +9,29 @@ How the menus and the battle screen hang together, what was decided for it, and 
 | The match that was left | 1: CONTINUE |
 | The same choice as last time | 1: QUICK MATCH |
 | A match of one's own | 2: PLAY, START. Each change in the set-up is one more |
-| A mission | 2: the card, START MISSION |
+| A mission | 2: the card, START |
 | The war for the coast | 1 to the map |
-| The challenge of the day | 2: the card, PLAY |
+| The challenge of the day | 2: the card, START |
 
 ## The first screen
 
 `game/HomeScreen.cs`, the cards in `game/HomeCards.cs`.
 
-- **At the left the way into a match,** and nothing else is golden there. Below it, small, what was played: saved matches, replays, the record.
-- **Below three large doors with pictures:** the next mission with the face of who gives it, the map of the war for the coast, the map of the day. They make curious without a word. Each opens its page. The card of the war has a line of the colours of all powers once a war is going on.
-- **Above at the right what is not play:** language, help, settings, quit. The credits stand beside the version.
+- **At the left the way into a match,** and nothing else is golden there. Below it, small, YOUR MATCHES: saved matches, replays, record and medals are four pages of one screen.
+- **Below four large doors with pictures:** the next mission with the face of who gives it, the map of the war for the coast, the rivals with the one who wants a revenge, the map of the day. They make curious without a word. Each opens its page. The card of the war has a line of the colours of all powers once a war is going on.
+- **Above at the right what is not play:** the globe of the languages, the armoury, settings, quit. How to play and the credits stand at the foot.
 - **Who has never played** has only PLAY, QUICK MATCH and MORE. PLAY begins The Mount at once, MORE brings all of this page. After the first match it is as above: [first-hour.md](first-hour.md).
 - **The middle stays free** for the picture, and for the film when it is drawn.
-- Gone: the strip with the four phases of the sea. It only explained. The key "Play today", which started a match straight from the first screen: all three doors do the same now, they open a page.
+- Gone: the strip with the four phases of the sea. It only explained. The key "Play today", which started a match straight from the first screen: all doors do the same now, they open a page.
 - `assets/menu/coast.webp` is a picture of the real map: `--coast=FOLDER --coast-at=day,0`, cut to 1360 x 660 from (330, 125). Make it again when the coast changes.
+
+## Your matches
+
+`game/KeptPages.cs`. Saved matches, replays, the record and the medals are four pages of one screen: `SavesScreen`, `ReplaysScreen` and `RecordScreen` share the row of keys in the head, and `Main.ShowKept` shows the other one. The key on the first screen opens the page that was open last. From the pause of a match the row is not there.
+
+- The panel beside a list says only what the lit row does not: the picture, the kind of match, the enemy. Why a file cannot be opened stands in its row, and only there.
+- The record keeps four large facts. All else is in the table.
+- A medal is its picture and its name. What it is for stands below, for the one under the mouse or the one that is chosen.
 
 ## The set-up
 
@@ -31,12 +39,12 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 - **Who is new has a short page:** the own country, the coasts, the level, the usual teams, START. MORE turns it into the page described here, for good, and keeps what was chosen. Who began before there was a short page never sees it. It is kept in `setup.cfg`, not beside the choice of match, because a saved choice ends the easier first match. 56 keys are 23, 78 words are 40.
 - **The kind of match** stands in the head: with bases, king of the harbour, survival, vents only. It was in two places before.
-- **You:** the unit that only this country has, the commander, colour, country, what it is good and bad at.
-- **The map** is as large as there is room. A click on a number takes that place, a second click gives it back to chance. The names of the countries stand at their places.
+- **You:** one picture with the unit that only this country has, the commander and the flag. A press opens the ten countries. Below it the weapon, what it is good and bad at, and a disc for the colour and the start place.
+- **The map** is as large as there is room. A click on a number takes that place, a second click gives it back to chance. The places have the colours of who has them. The names, the vents and the lines between near places come when the mouse is on the map; an enemy at the door is always marked.
 - **Own coast** stands beside it: what the player has drawn himself, [own-coast.md](own-coast.md). COASTS and DRAW lie on the picture of the map, and only while such a coast is chosen.
 - **New coast** is the first of the maps: [new-coast.md](new-coast.md). Its number and the key for another one stand in the line of its name, and only there. While it is drawn a line goes over an empty chart, without a word, and everything else can be chosen meanwhile.
-- **Who plays:** one level for all, the usual matches, and a row for each computer: country, level, colour, place, team, and a cross to take it out. With one computer the row has no level and no team, because the row above says it. "One more" adds one.
-- **Below** the faces of the commanders one will meet. A single enemy left to chance is one of five.
+- **Who plays:** one level for all, the usual matches, and a row for each computer: face with flag, level, one disc for colour and place, team, and a cross to take it out. A single enemy is one large picture, like the own country at the other side. "One more" adds one.
+- Who is left to chance is a die, never the face of somebody who may not come.
 - **Rules** has the rest behind one key. Beside the key stands only what is not as usual. When that is too much for the line, only the signs stay, and START never moves.
 - A computer is called by its country everywhere on this screen. One left to chance is "Computer 3" in its row, on the map and in every note, and two of the same country have their number too. A single one left to chance is "Surprise".
 - While the settings give every side a fixed colour, the own colour cannot be pressed.
@@ -44,6 +52,10 @@ How the menus and the battle screen hang together, what was decided for it, and 
 ![](../design/shots/set-up-short-en.jpg)
 
 - Gone: the window "Who plays, and where?", the window for the ally in survival, the line with seven rules, "8 teams" on every map, the sentence about the map, the legend.
+
+## The table of a match together
+
+`game/TogetherScreen*.cs`. The kinds of match stand in the head, with the words and the order of the set-up, then mission, tournament and sharp battle. A kind that the people at the table cannot play is not there, and a guest sees only the one that is chosen. Everybody stands there once: face with flag, name, cups of tonight, ready or level, one disc for colour and start place (`ChoiceScreen.Disc.cs`), team. The map has the discs without names. Beside START stands only what no row says.
 
 ## One hand
 
@@ -64,7 +76,8 @@ Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades an
 - **The row of work** has three jobs, each a picture and its time, and how many more there are. What is ready comes first, with its whole picture in a thick green frame; else they stand in the order in which they were ordered.
 - **A picture in the build menu** has a bar while it is made, the small picture of the building that is missing, or a tick when there can be only one and it is there. No words over it. The name of a missing building is in the card under the mouse.
 - **The upgrades of a page** leave it together, with the last one. Until then each keeps its place with a tick, and no other picture ever moves for it.
-- **Pages, tools, orders and stances** have a sign and their key. The name is in the card under the mouse. The name of the open page stands above its pictures.
+- **Orders:** attack-move, stop, retreat and the stance, each with its name. The last key brings all of them, small and without names, and that is remembered.
+- **Pages and tools** have a sign and their key. The name is in the card under the mouse. The name of the open page stands above its pictures.
 - **Powers** that wait show the time until they can be used, and no price.
 - **The unit card** has up to nine kinds of units, and a key for the next ones. Each has one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
 - **Up to fifteen pictures** stand in three wide columns, so that their names are large. Only a longer page or a low screen gets four.

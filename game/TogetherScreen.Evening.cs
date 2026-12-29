@@ -7,31 +7,66 @@ namespace TidebreakWars.Game;
 // The table between two matches of an evening: the score of tonight, and the next match with one press. docs/evening.md
 public sealed partial class TogetherScreen
 {
-    private EveningStrip? _strip;
     private bool _wasHost, _starts;                         // _starts: the next match begins as soon as all can
     private double _startsUntil;
-    private readonly List<Button> _next = [];
-    private static readonly Dictionary<ulong, int> _seen = [];  // how many matches of an evening were shown already
+    private Button? _sides;
+    private (ulong Id, int Games) _evening;                 // what the rows show
 
     /// <summary>What stands on the key when the same match comes once more.</summary>
     private string Again => _session!.Last is { } last && last.Persons.Select(p => last.Setup.Players[p.Player].Side).Distinct().Count() > 1 ? T("REVENGE") : T("PLAY AGAIN");
 
-    private void AddEvening(VBoxContainer body)
+    // ---- The cups ----
+
+    /// <summary>The cups of tonight. Before the first match a cup alone marks who has won the last evening of these friends.</summary>
+    private (bool Cup, int? Number) CupsOf(int chair)
     {
-        (_strip, _wasHost) = (null, IsHost);
+        if (_session?.Persons.FirstOrDefault(p => p.Player == chair) is not { } person) return default;
+        return _session.Evening is { IsEmpty: false } evening ? (true, evening.CupsOf(person.Key)) : (_lastBest.Contains(person.Key), null);
+    }
+
+    private void OpenCups()
+    {
+        if (_session?.Evening is not { IsEmpty: false } evening) return;
+        Control root = null!;
+        (root, VBoxContainer body) = Menu.Window(this, T("Last matches"), 1180, () => root.QueueFree());
+        root.Name = "CupsWindow"; // no text
+        root.AddChild(new LanguageWindow.OnEsc(() => root.QueueFree()));
+        body.AddChild(new EveningStrip(evening, _session.Persons.FirstOrDefault(p => p.Player == _session.Chair)?.Key ?? 0) { CustomMinimumSize = new Vector2(0, 200), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+    }
+
+    /// <summary>Who has played tonight and is not at the table now, with his cups.</summary>
+    private void AddAway(VBoxContainer list)
+    {
         if (_session!.Evening is not { IsEmpty: false } evening) return;
-        int seen = _seen.GetValueOrDefault(evening.Id);
-        _seen[evening.Id] = evening.Games.Length;
-        body.AddChild(_strip = new EveningStrip(evening, Identity.Passport.Print, seen < evening.Games.Length ? 1 : 0) { Name = "Evening", CustomMinimumSize = new Vector2(0, _tight ? 92 : evening.Friends.Length <= 4 ? 144 : 112) }); // no text
+        (string, int)[] away = [.. evening.Friends.Where(f => _session.Persons.All(p => p.Key != f.Key)).Select(f => (f.Name, evening.CupsOf(f.Key)))];
+        if (away.Length > 0) list.AddChild(new Away(away) { Name = "Away", CustomMinimumSize = new Vector2(0, 30) }); // no text
+    }
+
+    private sealed partial class Away((string Name, int Cups)[] all) : Control
+    {
+        public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
+
+        public override void _Draw()
+        {
+            Look.Turn(this);
+            float room = Size.X / all.Length, x = 8;
+            foreach ((string name, int cups) in all)
+            {
+                int letters = Menu.Letters(name, 19, room - 70, Look.Strong, true);
+                Look.Plain(this, new Vector2(x, Size.Y / 2 + 7), name, letters, Menu.Quiet, font: Look.Strong);
+                x += Look.Wide(name, letters, Look.Strong) + 16;
+                Cups.Draw(this, new Vector2(x, Size.Y / 2), 18, cups > 0 ? Menu.Gold.Darkened(0.2f) : new Color("5c6b74"));
+                Look.Plain(this, new Vector2(x + 14, Size.Y / 2 + 7), $"{cups}", 20, Menu.Quiet, font: Look.Title);
+                x += 54;
+            }
+            Look.Straight(this);
+        }
     }
 
     // ---- The evening before ----
 
     private ulong[] _lastBest = [];
     private int _lastHere = -1;
-
-    /// <summary>A small cup beside the name of who has won the last evening of these friends.</summary>
-    private bool WonLast(int chair) => _session?.Persons.FirstOrDefault(p => p.Player == chair) is { } person && _lastBest.Contains(person.Key);
 
     private void FollowLastEvening(Session session)
     {
@@ -47,35 +82,19 @@ public sealed partial class TogetherScreen
 
     private void AddNext(HBoxContainer foot)
     {
-        _next.Clear();
-        if (!IsHost || _session!.Evening is not { IsEmpty: false } || _shown!.Story != null) return;
-        Next("NextSides", T("Change sides"), "again", ChangeSides); // no text
-        Next("NextCoast", T("Another coast"), "globe", AnotherCoast); // no text
-        Next("NextTeams", T("Mix the teams"), "chance", MixTeams); // no text
-
-        void Next(string name, string text, string icon, Action press)
-        {
-            Button key = Menu.Key(foot, text, press, _tight ? 200 : 230, 56, size: 21, icon: icon);
-            (key.Name, key.SizeFlagsVertical) = (name, SizeFlags.ShrinkCenter);
-            _next.Add(key);
-        }
+        _wasHost = IsHost;
+        _sides = Menu.Key(foot, T("Change sides"), ChangeSides, 0, 56, size: 21);
+        (_sides.Name, _sides.SizeFlagsVertical) = ("NextSides", SizeFlags.ShrinkCenter); // no text
     }
 
     private void ShowEvening()
     {
         if (_session?.Evening is { IsEmpty: false } evening)
         {
-            if (_strip == null) { Callable.From(Build).CallDeferred(); return; } // it is another table now
-            _strip.Show(evening);
+            _evening = (evening.Id, evening.Games.Length);
             Evenings.Keep(evening); // what the host has counted is what counts
         }
-        if (_next.Count == 0) return;
-        if (_shown!.Running != null) { foreach (Button key in _next) key.Visible = false; return; }
-        foreach (Button key in _next) key.Visible = true;
-        Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
-        bool against = _shown.Waves == null && _shown.Story == null && all.Select(c => c.Team).Distinct().Count() > 1;
-        _next[0].Visible = against && MapFile.PlacesOf(_shown.Frame.Map) > 2 && _session!.IsRevenge;
-        _next[2].Visible = against && all.Count(c => c.Kind == ChairKind.Person) > 2;
+        _sides!.Visible = IsHost && _shown is { Running: null, Waves: null, Story: null, Race: null } && _session!.IsRevenge && _shown.Chairs.Where(c => c.Plays).Select(c => c.Team).Distinct().Count() > 1 && MapFile.PlacesOf(_shown.Frame.Map) > 2;
     }
 
     // ---- Matches about a place, and short ones ----
@@ -88,48 +107,67 @@ public sealed partial class TogetherScreen
         return true;
     }
 
-    /// <summary>What a match against each other is about. A second press makes it a match of bases again.</summary>
+    // ---- The kind of match ----
+
+    private enum Sort { Bases, Harbour, Survival, Vents, Story, Tourney, Sharp }
+
+    private Sort SortNow => _shown switch
+    {
+        { Running: not null } => Sort.Tourney, { Race: not null } => Sort.Sharp, { Story: not null } => Sort.Story, { Waves: not null } => Sort.Survival,
+        { Frame.Harbour: true } => Sort.Harbour, { Frame.Mode: MatchMode.Vents } => Sort.Vents, _ => Sort.Bases,
+    };
+
+    /// <summary>The kinds stand in the head like the pages of every screen. What the people at the table cannot play is not there, and a guest sees the one that is chosen.</summary>
     private void AddKinds()
     {
-        if (_shown!.Waves != null || _shown.Story != null) return;
-        bool harbour = _shown.Frame.Harbour, vents = _shown.Frame.Mode == MatchMode.Vents;
-        HBoxContainer row = Menu.Row(_rows!, 8);
-        Kind("KindHarbour", T("King of the harbour"), "anchor", harbour, MatchChoice.SetHarbour); // no text
-        Kind("KindVents", T("Vents only"), "vent", vents, () => MatchChoice.SetBases(false)); // no text
-        AddTourney(row);
-        AddRaceKey(row);
-
-        void Kind(string id, string name, string icon, bool on, Action choose)
+        foreach (Node old in _kinds!.GetChildren()) { _kinds.RemoveChild(old); old.QueueFree(); }
+        Sort now = SortNow;
+        int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
+        (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
+            (Sort.Story, T("Mission"), people <= 2 && MissionPlan.Two.Length > 0), (Sort.Tourney, T("Tournament"), people >= Tourney.Least), (Sort.Sharp, T("Sharp battle"), true)];
+        all = [.. all.Where(k => k.Kind == now || IsHost && k.On)];
+        // One line beside the name of the screen, in every language.
+        int letters = _tight ? 19 : 21;
+        float room = GetViewportRect().Size.X - 230 - Look.Wide(Shown(T("Play together")).Caps(), _tight ? 38 : 44, Look.Title);
+        while (letters > Look.Least && all.Sum(k => Look.Wide(k.Name, letters, Look.Strong) + 38) > room) letters--;
+        var group = new ButtonGroup();
+        foreach ((Sort kind, string name, _) in all)
         {
-            Button key = Menu.Key(row, name, () => TakeMap(() => { if (on) MatchChoice.SetBases(true); else choose(); }), 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: icon, option: true);
-            (key.Name, key.SizeFlagsHorizontal) = (id, SizeFlags.ExpandFill);
-            key.SetPressedNoSignal(on);
+            Button key = Menu.Key(_kinds, name, () => { if (kind != now) TakeSort(kind); }, 0, 48, size: letters, option: true);
+            (key.Name, key.ButtonGroup, key.Disabled) = ($"Kind{kind}", group, !IsHost || RaceGoes); // no text
+            key.SetPressedNoSignal(kind == now);
+            if (kind != now || !key.Disabled) continue;
+            key.AddThemeStyleboxOverride("disabled", key.GetThemeStylebox("pressed")); // no text
+            key.AddThemeColorOverride("font_disabled_color", Menu.Ink); // no text
         }
+    }
+
+    private void TakeSort(Sort kind)
+    {
+        if (_shown!.Running != null) _session!.SetTourney(false);
+        Action frame = kind switch { Sort.Harbour => MatchChoice.SetHarbour, Sort.Vents or Sort.Tourney => () => MatchChoice.SetBases(false), _ => () => MatchChoice.SetBases(true) };
+        if (kind == Sort.Survival) { TakeSurvival(Seats(_shown.Chairs).Length); return; }
+        if (kind == Sort.Story) { TakeStory(StoryNow()); return; }
+        if (_shown.Waves != null || _shown.Story != null) Arrange(n => n, 0, frame);
+        else if (kind != Sort.Tourney || !_shown.Frame.Harbour) TakeMap(frame); // a tournament has short matches, for who waits has to wait for them
+        if (kind == Sort.Tourney) _session!.SetTourney(true);
+        if (kind == Sort.Sharp) TakeSharp(_lastSharp ?? Campaign.NextSharp.Id);
     }
 
     // ---- A tournament ----
 
-    private void AddTourney(HBoxContainer row)
+    /// <summary>What is played in each match of it.</summary>
+    private void AddDuels()
     {
-        int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
-        bool on = _shown.Running != null;
-        if (people < Tourney.Least && !on) return;
-        Button key = Menu.Key(row, T("Tournament"), () =>
-        {
-            // Short matches: who waits has to wait for them.
-            if (!on && _session!.Table!.Frame is { Mode: MatchMode.Bases, Harbour: false }) TakeMap(() => MatchChoice.SetBases(false));
-            _session!.SetTourney(!on);
-        }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: "best", option: true);
-        (key.Name, key.SizeFlagsHorizontal) = ("KindTourney", SizeFlags.ExpandFill); // no text
-        key.SetPressedNoSignal(on);
+        MatchSetup frame = _shown!.Frame;
+        Button[] keys = Menu.Choice(_rows!, [T("With bases"), T("King of the harbour"), T("Vents only")], frame.Harbour ? 1 : frame.Mode == MatchMode.Vents ? 2 : 0,
+            n => TakeMap(n == 1 ? MatchChoice.SetHarbour : () => MatchChoice.SetBases(n == 0)), high: _tight ? 38 : 42, size: _tight ? 17 : 18);
+        for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Duel{(n == 0 ? Sort.Bases : n == 1 ? Sort.Harbour : Sort.Vents)}"; // no text
     }
 
-    /// <summary>The plan of the tournament in the place of the faces.</summary>
-    private bool AddPlan()
+    private void AddPlan()
     {
-        if (_shown is not { Race: null, Tourney: { } tourney }) return false;
-        _rows!.AddChild(new TourneyPlan(tourney, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 150) }); // no text
-        return true;
+        if (_shown is { Race: null, Tourney: { } tourney }) _rows!.AddChild(new TourneyPlan(tourney, Who) { Name = "Plan", SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 150) }); // no text
     }
 
     private (string Name, string Country, int Colour) Who(ulong key)
@@ -148,14 +186,13 @@ public sealed partial class TogetherScreen
         BeginSoon();
     }
 
-    /// <summary>A coast on which nobody has been tonight. When all were played the game draws a new one.</summary>
+    /// <summary>In an evening one on which nobody has been tonight. The game draws a new one when it has drawn this one, or when all were played.</summary>
     private void AnotherCoast()
     {
         Table table = _session!.Table!;
         int needs = table.Chairs.Count(c => c.Plays) + (table.Waves != null ? 1 : 0);
-        string[] fresh = [.. MatchChoice.Open.Select(m => m.Title).Where(m => m != table.Frame.Map && MapFile.PlacesOf(m) >= needs && _session.Evening!.Games.All(g => g.Map != m))];
+        string[] fresh = MatchChoice.OnCoast ? [] : [.. MatchChoice.Open.Select(m => m.Title).Where(m => m != table.Frame.Map && MapFile.PlacesOf(m) >= needs && _session.Evening!.Games.All(g => g.Map != m))];
         TakeMap(() => { if (fresh.Length > 0) MatchChoice.SetMap(fresh[(int)(GD.Randi() % fresh.Length)]); else MatchChoice.DrawCoast(Teams); });
-        BeginSoon();
     }
 
     private void MixTeams()
@@ -165,7 +202,6 @@ public sealed partial class TogetherScreen
         if (chairs.Count(c => c.Plays) % 2 == 1 && Array.FindIndex(chairs, c => !c.Plays) is >= 0 and var free) { _session.SetChair(free, new Chair(ChairKind.Computer, 0, Level: LevelNow(chairs))); chairs = _session.TableOfHost!.Chairs; }
         int[] at = [.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Plays)], teams = NextMatch.OtherTeams([.. at.Select(n => chairs[n].Team)]);
         _session.Arrange([.. chairs.Select((c, n) => (Array.IndexOf(at, n) is >= 0 and var seat ? teams[seat] : c.Team, -1))]);
-        BeginSoon();
     }
 
     // The new table is only on its way, and a coast that the game draws takes its time.
@@ -176,6 +212,7 @@ public sealed partial class TogetherScreen
     {
         if (_session is not { } session || _shown == null) return;
         FollowLastEvening(session);
+        if (_rows != null && session.Evening is { IsEmpty: false } evening && _evening != (evening.Id, evening.Games.Length)) { _evening = (evening.Id, evening.Games.Length); if (_window != null || _list != null) _late = true; else Callable.From(ShowTable).CallDeferred(); }
         if (_wasHost != session.IsHost && _rows != null) { _rows = null; TakeKind(); TakeTable(); Callable.From(Build).CallDeferred(); return; } // the old host has left, and I am the next one
         if (!_starts || !session.IsHost) return;
         if (Time.GetTicksMsec() / 1000.0 > _startsUntil || _window != null) { _starts = false; return; }

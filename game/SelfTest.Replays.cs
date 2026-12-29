@@ -66,7 +66,7 @@ public partial class SelfTest
 
         await Press("REPLAYS");
         await Frames(3);
-        Check("the page tells the map, the countries, the result, the length and the date", Says(played.Setup.Map) && Says("Egypt vs Germany") && Says(played.Winner == 0 ? "Won" : "Lost") && Says(Replays.TimeOf(played.World.Tick)) && Says(Records.DayAndTime(list[0].Head!.Played)));
+        Check("the page tells the map, the countries, the result, the length and the date", Says(played.Setup.Map) && Says("Egypt vs Germany") && Says(played.Winner == 0 ? "Won" : "Lost") && Says(Replays.TimeOf(played.World.Tick)) && Says(Records.Moment(list[0].Head!.Played)));
         Shoot("replays");
         await Press("Watch");
         battle = await Begun();

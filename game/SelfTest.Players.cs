@@ -69,8 +69,8 @@ public partial class SelfTest
         await Level(4, "Admiral");
         await Team(5, 5);
         await Hit("Country2");
-        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any, true).IsVisibleInTree());
-        await Click(Find<SetupScreen>(main).Single().KeyOf("china", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any).IsVisibleInTree());
+        await Click(Find<SetupScreen>(main).Single().KeyOf("china").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
         await Hit("Country3");
         await Tap(Key.Escape);

@@ -376,7 +376,7 @@ public partial class SelfTest
 
         await Hit("PlayHere");
         await Frames(3);
-        Check("PLAY HERE goes to the set-up with this coast, and nothing is there twice", Find<SetupScreen>(main).Any() && MatchChoice.Map == mine.Title && OwnShelf.All.Count == 1);
+        Check("PLAY goes to the set-up with this coast, and nothing is there twice", Find<SetupScreen>(main).Any() && MatchChoice.Map == mine.Title && OwnShelf.All.Count == 1);
         MatchChoice.SetLevel(BotLevel.Easy);
         await Press("START");
         await Done(() => Running() is { Paused: false } && !main.HasScreen);
