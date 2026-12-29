@@ -73,9 +73,10 @@ Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades an
 - **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea.
 - **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
-- **The row of work** has three jobs, each a picture and its time, and how many more there are. What is ready comes first, with its whole picture in a thick green frame; else they stand in the order in which they were ordered.
-- **A picture in the build menu** has a bar while it is made, the small picture of the building that is missing, or a tick when there can be only one and it is there. No words over it. The name of a missing building is in the card under the mouse.
-- **The upgrades of a page** leave it together, with the last one. Until then each keeps its place with a tick, and no other picture ever moves for it.
+- **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Green is only for a building that is ready to be placed, gold for the one main thing or a warning.
+- **The row of work** has what is ready to be placed, in a thick green frame, and up to three jobs of the other pages, each a picture and its time. The open page says it on its own pictures.
+- **A picture in the build menu** has its name and one band. The band is the price; while it is made, how many, how far and how long; what stops it; a lock and the name of the building that is missing; BUILT for a giant that stands and DONE for an upgrade. All names of a page have one size, a long one takes two lines. When the money for it will be there stands in the card under the mouse.
+- **The upgrades of a page** leave it together, with the last one. Until then each keeps its place and says DONE, and no other picture ever moves for it.
 - **Orders:** attack-move, stop, retreat and the stance, each with its name. The last key brings all of them, small and without names, and that is remembered.
 - **Pages and tools** have a sign and their key. The name is in the card under the mouse. The name of the open page stands above its pictures.
 - **Powers** that wait show the time until they can be used, and no price.
