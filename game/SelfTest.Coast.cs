@@ -190,7 +190,7 @@ public partial class SelfTest
         SavesScreen page = Find<SavesScreen>(main).Single();
         page.Choose(Array.FindIndex(Saves.Shelf.List(), s => s.Head?.Name == "Old"));
         await Frames(3);
-        Check("a save on a coast of another version says so and cannot be loaded", page.Chosen is { Trouble: SaveTrouble.OtherVersion } && FindButton(page, "Load") is { Disabled: true } && Says($"{CoastName.Of(34)} 34"), $"{page.Chosen?.Trouble}");
+        Check("a save on a coast of another version says so and cannot be loaded", page.Chosen is { Trouble: SaveTrouble.OtherVersion } && FindButton(page, "Load") is { Disabled: true } && Says($"{CoastName.Of(34)} 34"), $"{page.Chosen?.Trouble}, Load off: {FindButton(page, "Load")?.Disabled}, names the coast: {Says($"{CoastName.Of(34)} 34")}");
         Shoot("coast-saves");
         await Tap(Key.Escape);
         await Frames(2);
@@ -220,7 +220,7 @@ public partial class SelfTest
         Check("in the record all coasts are one map", Records.Book.Tally.Maps.Count == 2 && Records.Book.Tally.Maps[PlayedMatch.NewCoast].Matches == 3);
         main.ShowRecord();
         await Frames(3);
-        await Press("Maps");
+        await Press("Coasts");
         await Frames(4);
         Check("its page says so", Says("New coast") && !Find<Label>(main).Any(l => l.Text.Contains("New Coast 1")));
         Shoot("coast-record");

@@ -83,6 +83,23 @@ public static partial class Menu
     private static ShaderMaterial? _grey;
     private static ShaderMaterial Grey => _grey ??= new ShaderMaterial { Shader = new Shader { Code = "shader_type canvas_item; void fragment() { COLOR = texture(TEXTURE, UV) * COLOR; COLOR.rgb = vec3(dot(COLOR.rgb, vec3(0.3, 0.55, 0.15))) * 0.72; }" } }; // no text
 
+    /// <summary>The pages of a screen, in its head: one height and one size of letters everywhere.</summary>
+    /// <param name="wide">Of each key, or 0 when each is as wide as its name.</param>
+    public static Button[] Tabs(VBoxContainer body, string[] names, int now, Action<int> open, float wide = 0)
+    {
+        Button[] keys = Choice(Head(body), names, now, open, wide, Kit.Low, Kit.Text);
+        keys[0].GetParent().SetMeta(PadMenus.Tabs, true);
+        return keys;
+    }
+
+    /// <summary>Its letters get smaller before anything is cut, also in English.</summary>
+    public static Label Fitted(Label label, int size, Font? font = null)
+    {
+        (label.SizeFlagsHorizontal, label.ClipText) = (Control.SizeFlags.ExpandFill, true);
+        label.Resized += () => label.AddThemeFontSizeOverride("font_size", Letters(label.Text, size, label.Size.X, font ?? Look.Letters, true)); // no text
+        return label;
+    }
+
     /// <summary>A press on this turns what is not as usual back.</summary>
     public static void BackToNormal(Container foot, Action back) => Key(foot, T("Back to normal"), back, 0, Kit.High, size: Kit.Text, icon: "again").Name = "Normal"; // no text
 

@@ -51,7 +51,7 @@ public partial class SelfTest
 
         await Press("REPLAYS");
         await Frames(3);
-        Check("the page tells the map, the countries, the result, the length and the date", Says(played.Setup.Map) && Says("Egypt vs Germany") && Says(played.Winner == 0 ? "Won" : "Lost") && Says(Replays.TimeOf(played.World.Tick)) && Says(Records.Moment(list[0].Head!.Played)));
+        Check("the page tells the map, the countries, the result, the length and the date", Says(played.Setup.Map) && Flags().SequenceEqual(["egypt", "germany"]) && Says(played.Winner == 0 ? "Won" : "Lost") && Says(Replays.TimeOf(played.World.Tick)) && Says(Records.Moment(list[0].Head!.Played)));
         Shoot("replays");
         await Press("Watch");
         battle = await Begun();
@@ -281,6 +281,7 @@ public partial class SelfTest
 
         int Mine(Role role) => Enumerable.Range(0, battle.Match.World.Count).FirstOrDefault(i => battle.Match.World.Alive[i] && battle.Match.World.Player[i] == Battle.Player && battle.Match.World.TypeOf(i).Role == role, -1);
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
+        IEnumerable<string> Flags() => Find<PauseScreen.FlagFrame>(main).Where(f => f.IsVisibleInTree()).Select(f => f.Nation.Id);
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && string.Equals(l.Text, text, StringComparison.OrdinalIgnoreCase));
         ulong Settled() { battle.SkipTo(0); return battle.Match.Fingerprint(); }
 
