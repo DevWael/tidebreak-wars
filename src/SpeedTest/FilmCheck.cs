@@ -57,22 +57,42 @@ internal static class FilmCheck
     }
 
     private static readonly Dictionary<(string What, int Time, int X, int Y), int> _sights = [];
+    private static readonly List<(int Tick, int X, int Y)> _shots = [];
+    private static readonly List<(int Tick, int Slot, string Name, int X, int Y)> _sails = [];
 
-    /// <summary>What is worth a calm look: soldiers on ropes, ships that fire together, giants that walk. For tools/home_film.sh.</summary>
+    /// <summary>What is worth a calm look: soldiers on ropes, ships that fire together or sail in peace, giants that walk. For tools/home_film.sh.</summary>
     private static void Look(Match match)
     {
         World world = match.World;
         void Count(string what, int unit, int size) { var key = (what, world.Tick / 100, world.X[unit] / 1000 / size, world.Y[unit] / 1000 / size); _sights[key] = _sights.GetValueOrDefault(key) + 1; }
         foreach (Event one in world.Events)
         {
+            if (one.Kind is EventKind.Shot or EventKind.Miss or EventKind.GroundShot && one.Unit >= 0 && one.Unit < world.X.Length) _shots.Add((world.Tick, world.X[one.Unit] / 1000, world.Y[one.Unit] / 1000));
             if (one.Kind == EventKind.WentOut && one.Other >= 0 && world.Kind[one.Other] == Mover.Air && world.TypeOf(one.Unit).Mover == Mover.Foot) Count("ropes", one.Unit, 40);
             if (one.Kind == EventKind.Shot && world.Kind[one.Unit] == Mover.Ship) Count("fleet", one.Unit, 100);
         }
+        if (world.Tick % 20 == 0) for (int n = 0; n < world.Count; n++) if (world.Alive[n] && world.Kind[n] == Mover.Ship && world.IsMoving(n)) _sails.Add((world.Tick, n, world.TypeOf(n).Name, world.X[n] / 1000, world.Y[n] / 1000));
         if (world.Tick % 100 == 0) foreach (Giant giant in world.Giants) if (!giant.Falls && world.SlotOf(giant.Unit) is >= 0 and var slot && world.IsMoving(slot)) Count("giant", slot, 40);
     }
 
     private static void PrintSights(Map map)
     {
+        // Ships that sail for 10 seconds while nobody shoots within 350 m of them.
+        var peace = new List<(int Tick, string Name, int X, int Y, int ToX, int ToY, int Company)>();
+        foreach (var way in _sails.GroupBy(s => s.Slot))
+        {
+            var at = way.GroupBy(s => s.Tick).ToDictionary(g => g.Key, g => g.First());
+            int until = 0;
+            foreach (int tick in at.Keys.Order())
+            {
+                if (tick < until || !Enumerable.Range(0, 11).All(n => at.ContainsKey(tick + n * 20))) continue;
+                var (from, to) = (at[tick], at[tick + 200]);
+                if (_shots.Any(s => s.Tick > tick - 80 && s.Tick < tick + 220 && Math.Abs(s.X - from.X) < 350 && Math.Abs(s.Y - from.Y) < 350)) continue;
+                peace.Add((tick, from.Name, from.X, from.Y, to.X, to.Y, _sails.Count(s => s.Tick == tick && Math.Abs(s.X - from.X) < 120 && Math.Abs(s.Y - from.Y) < 120)));
+                until = tick + 300;
+            }
+        }
+        foreach (var one in peace.OrderByDescending(p => p.Company).ThenBy(p => p.Tick).Take(40)) Console.WriteLine($"    sails in peace: {one.Name}, {one.Company} together, tick {one.Tick}, from {one.X},{one.Y} to {one.ToX},{one.ToY}");
         // Villages: how many houses, and how much sea there is around them at high water.
         foreach (var village in map.Houses.Where(h => !h.IsWall).GroupBy(h => (h.X / 90_000, h.Y / 90_000)).OrderByDescending(v => v.Count()).Take(14))
         {
