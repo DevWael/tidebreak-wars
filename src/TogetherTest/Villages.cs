@@ -92,6 +92,7 @@ internal static class Villages
             if (end[0].FromState || other.FromState) { if (end[0].Match!.Fingerprint() != other.Match!.Fingerprint()) bad.Add($"{other.Name} at the end"); }
             else if (MatchState.Difference(end[0].Match!, other.Match!) is { } way) bad.Add($"{other.Name} at the end: {way}");
         }
+        foreach (Participant other in end.Skip(1)) if (!end[0].Sunken.Until(int.MaxValue).SequenceEqual(other.Sunken.Until(int.MaxValue))) bad.Add($"{other.Name} knows of {other.Sunken.Until(int.MaxValue).Length} sunken ships and not of {end[0].Sunken.Until(int.MaxValue).Length}");
         // No order is lost and none is done twice, whoever is the host.
         foreach (Participant one in end) if (!one.WasLed && one.Loads == 1 && one.Given != one.Heard + one.Session.Unheard) bad.Add($"{one.Name} gave {one.Given} orders, {one.Heard} came back and {one.Session.Unheard} are on their way");
         string? wrong = plan.Wrong();
@@ -103,7 +104,7 @@ internal static class Villages
         while (state.Match.World.Tick < match.World.Tick) { projector.Step(state.Match); state.Match.World.Events.Clear(); }
         if (state.Match.Fingerprint() != match.Fingerprint()) bad.Add("the replay is another match");
         double seconds = match.World.Tick / 20.0;
-        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(Enumerable.Range(0, match.World.Sides).Any(match.ShowsLast) ? "last buildings shown, " : "")}{(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {match.Log.Count(l => l.Command.Kind == OrderKind.Draw)} drawings, {string.Join(" ", end.Select(p => p.Hands))} hands seen, {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
+        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(Enumerable.Range(0, match.World.Sides).Any(match.ShowsLast) ? "last buildings shown, " : "")}{(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {match.Log.Count(l => l.Command.Kind == OrderKind.Draw)} drawings, {end[0].Sunken.Until(int.MaxValue).Length} ships sank, {string.Join(" ", end.Select(p => p.Hands))} hands seen, {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
         foreach (Participant one in all) one.Dispose();
         return bad.Count == 0 ? "ok, " + facts : $"FAIL {string.Join("; ", bad)}, {facts}\n{string.Join("\n", all.SelectMany(p => p.Session.Log.TakeLast(15).Select(l => p.Name + " " + l)))}";
     }

@@ -39,6 +39,7 @@ public sealed class Chronicle
     {
         World world = match.World;
         if (Highlights.Count > 0 && Highlights[^1].Tick == world.Tick) return; // seen already
+        _fought |= Highlights.Exists(h => h.Kind == HighlightKind.FirstFight); // it came over the network, and that brings only the lists
         foreach (Event happened in world.Events)
             switch (happened.Kind)
             {

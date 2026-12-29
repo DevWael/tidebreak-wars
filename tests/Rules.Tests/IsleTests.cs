@@ -73,6 +73,32 @@ public class IsleTests
     }
 
     [Fact]
+    public void Walls_below_it_and_on_it_are_gone()
+    {
+        Match match = Begin(people: 2, who: BotLevel.Hard);
+        Isle isle = match.Isle!;
+        World world = match.World;
+        Map map = world.Map;
+        int Standing() => world.Walls.Count(w => !w.Gone && isle.Local(world.MiddleOf(w).X, world.MiddleOf(w).Y) is var (s, a) && IslePlan.HeightAt(s, a) >= 0);
+        void Lay()
+        {
+            // A line across its whole middle, and one more that ends beside it.
+            for (int side = -160_000; side <= 160_000; side += 8000)
+                if (isle.Place(side, 20_000) is var (x, y) && map.CellAt(x, y) is var cell && map.WallGround(cell) == Site.Fine && map.WallAt(cell) < 0) world.RaiseWall(cell, 0, 1, false, 0);
+        }
+        Until(match, () => isle.State == IsleState.Kneels, 560);
+        Lay();
+        Assert.True(Standing() > 10, $"{Standing()} pieces");
+        Until(match, () => isle.Walled, 60);
+        Assert.Equal(0, Standing());
+        Assert.Contains(world.Walls, w => !w.Gone);  // what stands beside it stays
+        Lay();                                      // on its deck
+        Assert.True(Standing() > 3, $"{Standing()} pieces on it");
+        Until(match, () => !isle.Walled, 260);
+        Assert.Equal(0, Standing());
+    }
+
+    [Fact]
     public void Everybody_sees_where_it_will_hit_before_it_does()
     {
         Match match = Begin(who: BotLevel.Hard);

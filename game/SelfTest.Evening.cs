@@ -109,10 +109,16 @@ public partial class SelfTest
         battle.Give(OrderKind.Move, battle.Match.World.Map.Front(0), -1);
         await Frames(20);
         Check("he gives no orders", battle.Match.Log.Count == orders);
+        // A ship of the other side goes down: whoever looks through its eyes finds the wreck, and the course of the match stays.
+        World sea = battle.Match.World;
+        int ship = sea.Add(sea.Types.Find("groundswell"), (byte)(1 - looked), Enumerable.Range(0, sea.Map.Cells).First(c => sea.Map.NeverCloses(Mover.Ship, c)), quietly: true); // no text
+        battle.Wreck(ship);
+        int written = battle.Course.Moments.Count;
         await Click(watch.Pressed[$"eyes{1 - looked}"].GetCenter(), MouseButton.Left);
         Check("and looks through the eyes of the other one with one press", await Soon(() => Battle.Player == 1 - looked && main.BattleTogether != battle && main.BattleTogether!.Now.Tick > 0));
         battle = main.BattleTogether!;
         HideWorld(battle);
+        Check("what has sunk and how it went so far comes along", battle.SunkShips.Count == 1 && battle.Course.Moments.Count >= written && battle.Course.Moments[0].Tick < 100, $"{battle.SunkShips.Count} ships, {battle.Course.Moments.Count} moments of {written}");
         int then = battle.Now.Tick;
         Check("while the match goes on", await Soon(() => battle.Now.Tick > then + 20) && battle.LooksOn && Sides.PersonOf(0) != null);
         await Wins(battle, 0);
@@ -137,8 +143,12 @@ public partial class SelfTest
         await Frames(4);
         await Hit("Go");
         battle = await Begins();
+        sea = battle.Match.World;
+        battle.Wreck(sea.Add(sea.Types.Find("groundswell"), 0, Enumerable.Range(0, sea.Map.Cells).First(c => sea.Map.NeverCloses(Mover.Ship, c)), quietly: true)); // no text
+        await Soon(() => battle.Now.Tick > 220, 60); // before that she would get the match from its start
         lena = Sit("Lena", "france", host.Port);
         await Soon(() => lena.Session is { Watches: true, Stage: Phase.Playing });
+        Check("who comes late hears of what has sunk, and how it went so far", await Soon(() => lena.CameWith != null) && lena.CameWith!.Past is { Sunken.Length: 1, Course.Length: > 0, FellAt.Length: 2 or 3 }, $"{lena.CameWith?.Past.Sunken.Length} {lena.CameWith?.Past.Course.Length}");
         lena.Session.Ask(2);
         watch = main.Hud!.Part<WatchPanel>();
         Check("somebody asks for the army of the computer, and everybody has a key for it", await Soon(() => watch.Pressed.ContainsKey("yes")) && host.Asking is { Player: 2, Name: "Lena" });
