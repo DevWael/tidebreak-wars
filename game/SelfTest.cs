@@ -203,6 +203,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=hurry")) { await CheckHurry(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }

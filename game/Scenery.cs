@@ -103,9 +103,11 @@ public partial class Scenery : Node3D
                 // The coarse shapes are for objects that are small on the screen. Pebbles never need more.
                 if (group.Key.Small) { AddGroup(group.Value, levels[3], paint, 0, 0, false, true); continue; }
                 (float middle, float far) = Ranges(name, size);
-                AddGroup(group.Value, levels[1], paint, 0, middle, true, false);
-                AddGroup(group.Value, levels[2], paint, middle, far, true, false);
-                AddGroup(group.Value, levels[3], paint, far, 0, true, false);
+                // The engine measures the distance to the middle of the box. The coarser shapes are not quite as large, so each with its own box would leave a gap in which none is drawn.
+                Aabb whole = levels[1].GetAabb().Merge(levels[2].GetAabb()).Merge(levels[3].GetAabb());
+                AddGroup(group.Value, levels[1], paint, 0, middle, true, false, whole);
+                AddGroup(group.Value, levels[2], paint, middle, far, true, false, whole);
+                AddGroup(group.Value, levels[3], paint, far, 0, true, false, whole);
             }
         }
     }
@@ -201,7 +203,7 @@ public partial class Scenery : Node3D
         return paint;
     }
 
-    private void AddGroup(List<(Transform3D Where, float Shade)> objects, Mesh mesh, Material paint, float from, float to, bool shadow, bool thin)
+    private void AddGroup(List<(Transform3D Where, float Shade)> objects, Mesh mesh, Material paint, float from, float to, bool shadow, bool thin, Aabb? whole = null)
     {
         // The group stands in the middle of its objects, because its distance decides which level is drawn.
         Vector3 middle = objects.Aggregate(Vector3.Zero, (sum, o) => sum + o.Where.Origin) / objects.Count;
@@ -213,6 +215,7 @@ public partial class Scenery : Node3D
             group.SetInstanceColor(n, new Color(objects[n].Shade, 0, 0));
             if (!thin) _solid.Add((group, n, objects[n].Where, middle));
         }
-        AddChild(new MultiMeshInstance3D { Multimesh = group, MaterialOverride = paint, Position = middle, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
+        Aabb box = whole is not { } one ? default : objects.Select(o => (o.Where with { Origin = o.Where.Origin - middle }) * one).Aggregate((a, b) => a.Merge(b));
+        AddChild(new MultiMeshInstance3D { Multimesh = group, CustomAabb = box, MaterialOverride = paint, Position = middle, VisibilityRangeBegin = from, VisibilityRangeEnd = to, CastShadow = shadow ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
     }
 }

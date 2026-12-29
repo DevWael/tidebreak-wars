@@ -78,7 +78,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
 
     public override void _Input(InputEvent input)
     {
-        if (!IsVisibleInTree() || Battle.Paused || Battle.Now.Winner >= 0) return;
+        if (!IsVisibleInTree() || Battle.Paused || Battle.Now.Winner >= 0) return; // a page of the menu may lie over the battle
         Vector2? at = input switch { InputEventMouseButton b => b.Position, InputEventMouseMotion m => m.Position, _ => null };
         if (at is not { } point) return;
         bool inside = MapBox.HasPoint(point) && !Battle.HudHidden;

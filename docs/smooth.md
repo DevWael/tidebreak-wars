@@ -81,7 +81,22 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **A computer that chose a target for its big weapon held up the rules for 0.8 s.** It weighed thousands of places against everything on the map (`PowerMind.Worth`), and for a wave it looked for the nearest sea from each of them (`Match.CountDeep`). It chooses the same places as before.
 - **What a computer asks many times while it thinks once is worked out once**: `Builder.Once.cs`. It decides the same.
 - **When lava becomes ground, or a bridge falls, the map finds out anew what hangs together.** On a new coast for eight that took 0.24 s. Now it is one sweep over the map (`Map.FindRegions`), with the same numbers as before: 0.05 to 0.08 s.
+- **The small map asked for nearly 1 MB at each paint** with a thousand units, 16 times a second: three lists were copied for the engine. Only the large clean-ups of C# take pieces of that size away. Now it reads the lists themselves (`MapMarks.Draw`), and a picture asks for 200 KB and not 430. `--firsts=owner` plays that match and tells what each part takes and asks for.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
+
+### What the picture does after each tick
+
+Counted in a match of eight on New Coast 1.81025 with about 1,000 units, middle of all ticks, without a graphics card.
+
+| Part | Before | Now | Why |
+| --- | --- | --- | --- |
+| Reading the units (`Snapshot.Read`) | about 3.5 ms | 2.6 ms | Rigs are listed once. The ground under a building, 26 points, is looked for once and again only when the ground changes |
+| Tracks and foam (`Trails`) | 2.1 ms | 0.2 ms | A tick only writes down what is to be painted. The list is handed over whole and painted beside the drawing, in the same order |
+| What can be built (`BaseView`) | 0.6 ms, 97 KB | 0.4 ms, 53 KB | Types of other countries are not looked for in the whole army |
+
+`Snapshot.Read` stays with the drawing: what is left is short and spread over about 80 lists, and a second owner of a snapshot would be a risk for little. The self-test compares: floors with the ground (`wild`), and tracks painted late with tracks painted at once (`wild`).
+
+In the menu, work that cannot be divided (shaders, questions to the graphics card) waits until the player has done nothing for a second (`Ahead.Rest.cs`).
 
 ### The game notes its own stops
 

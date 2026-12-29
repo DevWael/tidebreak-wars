@@ -1623,7 +1623,10 @@
   "Day and night": "Gece gündüz",
   "-{0}%, but not for buildings with power": "-{0}%, elektrikli binalar hariç",
   "-{0}% distance to find them": "Fark edilme mesafesi: -{0}%",
-  "-{0}% when the target has no light": "-{0}%, hedef karanlıktaysa"
+  "-{0}% when the target has no light": "-{0}%, hedef karanlıktaysa",
+  "Back to normal": "Normale dön",
+  "Fewer orders": "Daha az emir",
+  "All orders": "Tüm emirler"
  },
  "battle: orders and units": {
   "Base folds up": "Üs toplanıyor",
@@ -2221,7 +2224,9 @@
   "{0} · {1} m": "{0} · {1} m",
   "No room for a gate": "Kapıya yer yok",
   "Unused money": "Harcanmamış para",
-  "Unit of the match": "Maçın birliği"
+  "Unit of the match": "Maçın birliği",
+  "BUILT": "HAZIR",
+  "Enough money in {0}": "Para {0} sonra yeter"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0} {1} sonra buzda kalacak",
@@ -2904,11 +2909,11 @@
   "How much smoke, fire and spray there is.": "Duman, ateş ve serpintinin miktarı.",
   "Sharpest text": "En net yazı",
   "Slower on this large screen. From the next start.": "Bu büyük ekranda daha yavaş. Sonraki açılıştan itibaren.",
-  "Looking for what stops the pictures ...": "Görüntüyü durduran şey aranıyor ...",
+  "Looking for what stops the pictures ...": "Takılmaların nedeni aranıyor ...",
   "The game begins again by itself for the next part.": "Oyun sonraki bölüm için kendiliğinden yeniden başlar.",
-  "All points of the screen cost nothing here. Now they are used.": "Ekranın tüm noktaları burada yük olmuyor. Artık kullanılıyor.",
-  "Fewer points are faster here. Now they are used.": "Daha az nokta burada daha hızlı. Artık kullanılıyor.",
-  "Without V-Sync the pictures stop less often.": "V-Sync olmadan görüntü daha az takılıyor.",
+  "All points of the screen cost nothing here. Now they are used.": "Tam çözünürlük burada yük olmuyor. Açıldı.",
+  "Fewer points are faster here. Now they are used.": "Düşük çözünürlük burada daha hızlı. Açıldı.",
+  "Without V-Sync the pictures stop less often.": "V-Sync kapalıyken oyun daha az takılıyor.",
   "Keep the game smooth": "Oyunu akıcı tut",
   "Lowers the quality when the game is slow.": "Oyun yavaşlayınca kaliteyi düşürür.",
   "Medium#quality": "Orta",
@@ -2947,7 +2952,9 @@
   "Swap the sticks": "Çubukları değiştir",
   "Vibration": "Titreşim",
   "Buttons": "Tuşlar",
-  "Press a button": "Bir tuşa basın"
+  "Press a button": "Bir tuşa basın",
+  "Rivals remember": "Rakipler unutmaz",
+  "They know your last matches.": "Son maçlarınızı bilirler."
  },
  "help": {
   "How to play": "Nasıl oynanır",
@@ -3425,7 +3432,20 @@
   "October#alone": "Ekim",
   "November#alone": "Kasım",
   "December#alone": "Aralık",
-  "Play from here": "Buradan oyna"
+  "Play from here": "Buradan oyna",
+  "Your matches": "Maçlarınız",
+  "{0} allies": {
+   "one": "{0} müttefik",
+   "other": "{0} müttefik"
+  },
+  "{0} enemies": {
+   "one": "{0} düşman",
+   "other": "{0} düşman"
+  },
+  "Coast": "Sahil",
+  "Wins in a row": "Üst üste galibiyet",
+  "With praise": "Övgüyle",
+  "No praise": "Övgüsüz"
  },
  "upgrades": {
   "Arc Rounds": "Kıvılcım",
@@ -3556,7 +3576,7 @@
   "I have paid my share. Have you, Hatem?": "Ben payımı ödedim. Ya sen, Hatem?",
   "Long ago! I paid mine first.": "Çoktan! İlk ben ödedim.",
   "Thank you. That was the toll for one. You are three.": "Teşekkür ederiz. Bu, bir kişilik ücretti. Siz üç kişisiniz.",
-  "With interest since 1961: 999,999. Next, please.": "1961'den beri faiziyle: 999,999. Sıradaki, lütfen.",
+  "With interest since 1961: 999,999. Next, please.": "1961'den beri faiziyle: 999.999. Sıradaki, lütfen.",
   "Commander, I have a better idea. It has tracks.": "Komutan, daha iyi bir fikrim var. Paletli bir fikir.",
   "The wall is open in the west at low water. Here, my last money.": "Sular çekilince sur batıdan açık. Alın, son param.",
   "Your visit is over. Please leave the coast.": "Ziyaretiniz sona ermiştir. Lütfen kıyıyı terk ediniz.",
@@ -4055,7 +4075,8 @@
   "{0} regions": {
    "one": "{0} bölge",
    "other": "{0} bölge"
-  }
+  },
+  "Mixed#levels": "Karışık"
  },
  "game/MatchScreens.cs": {
   "To the map": "Haritaya"
@@ -4719,7 +4740,7 @@
   "The walking island": "Yürüyen ada",
   "The walking island, {0}": "Yürüyen ada, {0}",
   "IT FALLS": "DÜŞÜYOR",
-  "ITS HEART IS OPEN": "KALBİ AÇIK",
+  "ITS HEART IS OPEN": "KALBİ AÇIKTA",
   "IT IS ASHORE": "KIYIYA ÇIKTI",
   "IT WAKES": "UYANIYOR",
   "IT STANDS UP": "AYAĞA KALKIYOR",
@@ -4729,7 +4750,7 @@
   "{0}, the walking island, speed of the sea: {1}.": "{0}, yürüyen ada, denizin hızı: {1}.",
   "Terrace Gun": "Teras Topu",
   "Island Hangar": "Ada Hangarı",
-  "Island Yard": "Ada Tersanesi",
+  "Island Yard": "Ada Fabrikası",
   "Island Shield": "Ada Kalkanı",
   "Island Leg": "Ada Bacağı",
   "Heart of the Island": "Adanın Kalbi",

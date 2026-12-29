@@ -12,7 +12,8 @@ public static class ShipModel
         Mesh[] levels = UnitModels.LoadLevels("res://assets/scenery/ghost-ship.glb");
         ShaderMaterial paint = Scenery.Paint("ghost-ship");
         paint.SetShaderParameter("glow", 3f);
+        Aabb box = levels[1].GetAabb().Merge(levels[2].GetAabb()); // the same for both, so that there is no distance at which neither is drawn
         foreach ((Mesh mesh, float from, float to) in ((Mesh, float, float)[])[(levels[1], 0, Finer), (levels[2], Finer, 0)])
-            under.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint, Scale = Vector3.One * Larger, VisibilityRangeBegin = from, VisibilityRangeEnd = to });
+            under.AddChild(new MeshInstance3D { Mesh = mesh, CustomAabb = box, MaterialOverride = paint, Scale = Vector3.One * Larger, VisibilityRangeBegin = from, VisibilityRangeEnd = to });
     }
 }

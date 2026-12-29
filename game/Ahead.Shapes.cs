@@ -11,7 +11,11 @@ namespace TidebreakWars.Game;
 public static partial class Ahead
 {
     private const double MostOfAPicture = 3; // ms
-    private static Queue<(string File, Action Make)>? _shapes;
+    /// <summary>Everything that the menu makes between its pictures is there. Some of it takes longer than a picture, so what moves in the menu waits for this: see HomeFilm.</summary>
+    public static bool Ready { get; private set; }
+    /// <summary>Development only: what the menu made last. See Firsts.</summary>
+    internal static string Doing { get; private set; } = "";
+    private static Queue<(string File, Action Make, bool Long)>? _shapes; // the long ones, which ask the graphics card, last
     private static string _players = "";
     private static Texture2D? _picture; // held until the match begins
 
@@ -19,34 +23,35 @@ public static partial class Ahead
     private static string PlayersNow() => $"{MatchChoice.Country} {string.Join(' ', MatchChoice.Seats.Where(s => s.Level != null).Select(s => s.Country))}";
 
     /// <returns>Whether there is more.</returns>
-    public static bool MakeMore()
+    private static bool MakeMore(bool rests)
     {
-        _shapes ??= new Queue<(string, Action)>(Work());
+        _shapes ??= new Queue<(string, Action, bool)>(Work().OrderBy(w => w.Item3));
         for (long began = System.Diagnostics.Stopwatch.GetTimestamp(); _shapes.TryPeek(out var one) && System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds < MostOfAPicture;)
         {
-            if (one.File != "" && !Has([one.File])) return true; // still on its way
+            if (one.File != "" && !Has([one.File]) || one.Long && !rests) return true; // still on its way, or the player is at work
             _shapes.Dequeue();
+            Doing = one.File != "" ? one.File : $"the last things, {_shapes.Count} left"; // no text
             try { one.Make(); }
             catch (Exception problem) { GD.PushWarning($"{one.File} could not be made ahead: {problem.Message}"); } // no text; the match will say what is wrong
         }
         return _shapes.Count > 0;
 
-        static IEnumerable<(string, Action)> Work()
+        static IEnumerable<(string, Action, bool)> Work()
         {
             HashSet<string> expected = Cast.Expected(Catalogue.Standard);
             foreach (UnitType type in Catalogue.Standard.All.Where(t => expected.Contains(t.Model)).DistinctBy(t => t.Model))
             {
                 string file = $"res://assets/{(type.IsBuilding ? "buildings" : "units")}/{type.Model}.glb"; // no text
                 if (!_asked.Contains(file) && !_kept.ContainsKey(file)) continue; // a giant, or it has no model of its own
-                yield return (file, () => UnitModels.LoadLevels(file));
-                if (Battle.Breaks(type)) yield return (file, () => Breakage.Read(type.Model, UnitModels.LoadLevels(file), Battle.MannerOf(type).Triangles));
+                yield return (file, () => UnitModels.LoadLevels(file), false);
+                if (Battle.Breaks(type)) yield return (file, () => Breakage.Read(type.Model, UnitModels.LoadLevels(file), Battle.MannerOf(type).Triangles), true);
             }
             // The loading screen: it is the answer to START, so it comes at once.
-            yield return ("", () => _picture = GD.Load<Texture2D>(LoadingScreen.Picture));
-            foreach (string id in _players.Split(' ').Where(p => p != MatchChoice.Any).Distinct()) yield return ("", () => FaceArt.Of(id));
-            foreach (string loop in Sounds.LoopNames) yield return ("", () => Sounds.Load(loop));
-            foreach (string style in UnitModels.Styles) yield return ("", () => SoldierMoves.Of(style));
-            yield return ("", UpgradeModels.Prepare);
+            yield return ("", () => _picture = GD.Load<Texture2D>(LoadingScreen.Picture), false);
+            foreach (string id in _players.Split(' ').Where(p => p != MatchChoice.Any).Distinct()) yield return ("", () => FaceArt.Of(id), false);
+            foreach (string loop in Sounds.LoopNames) yield return ("", () => Sounds.Load(loop), false);
+            foreach (string style in UnitModels.Styles) yield return ("", () => SoldierMoves.Of(style), false);
+            yield return ("", UpgradeModels.Prepare, true);
         }
     }
 }

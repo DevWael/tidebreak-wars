@@ -4,13 +4,13 @@ What a package of the game weighs, what was made smaller, how it was proven, and
 
 ## The result
 
-| MB | Before (0.19) | Now (0.20) | |
+| MB | Before (0.19) | Now (0.21) | |
 | --- | ---: | ---: | ---: |
 | **Mac** | 1,052 | 693 | -34 % |
 | **Windows** | 979 | 638 | -35 % |
 | **Linux** | 972 | 632 | -35 % |
 
-What is in the Mac package, each file packed alone, so the sum is a little more than the package. Version 0.20 also brought new things, so what was won is a little more than this table says.
+What is in the Mac package, each file packed alone, so the sum is a little more than the package. Versions 0.20 and 0.21 also brought new things, so what was won is a little more than this table says.
 
 | MB | Before | Now |
 | --- | ---: | ---: |
