@@ -632,7 +632,10 @@ public partial class SelfTest(Main main) : Node
             Check($"the mouse says \"{words}\"", main.Hud!.Part<PointerAdvice>().Said.Contains(words) && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
         }
         if (!battle.Now.Found[1]) await Point(vent, "not explored");
+        // That it floods much later is only told with Shift.
+        Hold(Key.Shift, true);
         await Point(battle.GroundOf(Flats(battle, true)), "floods");
+        Hold(Key.Shift, false);
         // Using an ability ends no order by itself: a tank that locks down gives up its way, and only then the list is empty.
         await Tap(Key.Z, ctrl: true);
         await Click(at(vent), MouseButton.Right);
@@ -692,8 +695,38 @@ public partial class SelfTest(Main main) : Node
         SelectionPanel card = main.Hud!.Part<SelectionPanel>();
         await Frames(2);
         Check("three orders and the stance are there at first, with their names", !Settings.AllOrders && card.Buttons.ContainsKey(Act.Retreat) && !card.Buttons.ContainsKey(Act.Patrol) && !card.Buttons.ContainsKey(Act.HoldGround));
-        await Click(card.MoreOrders.GetCenter(), MouseButton.Left);
+        // Every key of the keyboard gives its order while only the few are shown.
+        var deaf = new List<string>();
+        foreach ((Act act, OrderKind kind) in new[] { (Act.AttackMove, OrderKind.AttackMove), (Act.Patrol, OrderKind.Patrol), (Act.Escort, OrderKind.Escort), (Act.ReverseMove, OrderKind.Reverse) })
+        {
+            await Strike(act);
+            if (battle.Pending != kind) deaf.Add($"{act}: {battle.Pending}");
+            await Tap(Key.Escape);
+        }
+        foreach ((Act act, Stance stance) in new[] { (Act.Aggressive, Stance.Aggressive), (Act.HoldGround, Stance.HoldGround), (Act.HoldFire, Stance.HoldFire), (Act.Guard, Stance.Guard) })
+        {
+            await Strike(act);
+            await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == stance), 60);
+            if (!battle.Selected.All(i => battle.Now.Stances[i] == stance)) deaf.Add($"{act}");
+        }
+        foreach ((Act act, OrderKind kind) in new[] { (Act.Scatter, OrderKind.Move), (Act.Retreat, OrderKind.Retreat), (Act.Stop, OrderKind.None), (Act.AwaitTide, OrderKind.AwaitTide), (Act.Stop, OrderKind.None) }) // waiting is added behind what they do
+        {
+            await Strike(act);
+            bool Heard() => battle.LastOrder?.Kind == kind || battle.Selected.Any(i => battle.Now.Order[i] == kind); // who is safe already stays, and who has nothing to wait for goes on
+            await Until(Heard, 60);
+            if (!Heard()) deaf.Add($"{act}: {string.Join(" ", battle.Selected.Select(i => battle.Now.Order[i]).Distinct())}");
+        }
+        await Strike(Act.GoHome);
+        await Until(() => battle.Selected.All(i => battle.Now.Cares[i]), 60);
+        if (!battle.Selected.All(i => battle.Now.Cares[i])) deaf.Add("GoHome");
+        await Strike(Act.GoHome);
+        await Until(() => battle.Selected.All(i => !battle.Now.Cares[i]), 60);
+        Check("while only the few are shown every key still gives its order", !Settings.AllOrders && deaf.Count == 0, string.Join(", ", deaf));
+        Rect2 plus = card.MoreOrders, first = card.Buttons[Act.AttackMove];
+        await Click(plus.GetCenter(), MouseButton.Left);
         await Frames(4);
+        Check("the rest opens beside the mouse, and nothing else moves", card.MoreOrders == plus && card.Buttons[Act.AttackMove] == first && new[] { Act.Patrol, Act.Escort, Act.ReverseMove, Act.Scatter, Act.AwaitTide, Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire, Act.GoHome }.All(a => card.Buttons[a].GetCenter().DistanceTo(plus.GetCenter()) < 420 && GetViewport().GetVisibleRect().Encloses(card.Buttons[a])));
+        async Task Strike(Act act) { Combo key = Keys.Get(act); await Tap(key.Code, key.Ctrl, key.Alt, key.Shift); await Frames(2); }
         Check("one key brings all of them, and they stay", Settings.AllOrders && card.Buttons.ContainsKey(Act.Patrol) && card.Buttons.ContainsKey(Act.HoldGround) && card.Buttons.ContainsKey(Act.GoHome));
         await Click(card.Buttons[Act.AttackMove].GetCenter(), MouseButton.Left);
         bool waits = battle.Pending == OrderKind.AttackMove;
@@ -772,7 +805,7 @@ public partial class SelfTest(Main main) : Node
     {
         string[] all = [.. wanted];
         bool mac = Keys.IsMac;
-        Keys.IsMac = true;
+        Keys.IsMac = Look.AllKeys = true;
         foreach (bool longest in (bool[])[false, true])
         {
             if (longest) LongestKeys();
@@ -791,7 +824,7 @@ public partial class SelfTest(Main main) : Node
             }
         }
         Keys.Reset();
-        Keys.IsMac = mac;
+        (Keys.IsMac, Look.AllKeys) = (mac, false);
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(3);
     }
@@ -1024,7 +1057,9 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
 
         battle.SelectAll(null);
+        Settings.SetAllOrders(true); // the few have no key for each stance
         await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair, Act.Wall }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        Settings.SetAllOrders(false);
         battle.Selected.Clear();
 
         // Power: order it, wait, find a place.
@@ -2144,6 +2179,7 @@ public partial class SelfTest(Main main) : Node
     private async Task Press(string text)
     {
         // What was played stands behind one key of the first screen.
+        if (text == "Send feedback" && Find<Button>(main).FirstOrDefault(b => b.Name == "Feedback" && b.IsVisibleInTree()) is { } notes) { await Click(notes.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(3); return; } // a sign without words
         string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
         if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Button? key = FindButton(main, page == null ? text : Shown(page));

@@ -165,6 +165,8 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
         return Alerts.Several(units.Length, Battle.Match.World.Types[now.Type[units[0]]].Name);
     }
 
+    private const int LongWait = 15 * Tide.TicksPerSecond;
+
     private (string, Color) Advice(PointerRoute route, Snapshot now, bool details)
     {
         RouteLeg leg = route.Leg;
@@ -182,16 +184,19 @@ public sealed partial class PointerAdvice(Hud hud) : HudPart(hud)
             for (int later = 0; later < (Battle.Tides.Still ? 0 : Battle.Tides.Cycle); later += Tide.TicksPerSecond) if (!world.IsDeep(end, leg.Arrive + later)) return (T($"there in {time}, hides there for {Minutes(later)}"), Ink);
             return (Battle.Tides.Still ? T($"there in {time}, hides there") : T($"there in {time}, hides there at every tide"), Good);
         }
-        if (map.NeverCloses(mover, end)) return leg.Wait > 0 ? (time, Gold) : (details ? T($"there in {time}") : "", Ink);
+        if (map.NeverCloses(mover, end)) return leg.Wait > (details ? 0 : LongWait) ? (time, Gold) : (details ? T($"there in {time}") : "", Ink);
         bool ice = map.IsIce(end), ship = mover == Mover.Ship;
         string who = Who(now, mover), after = Minutes(map.UntilClosed(mover, end, leg.Arrive));
+        // That the sea takes the place much later is no news. With Shift, or among the plans, it is told all the same.
+        bool soon = map.UntilClosed(mover, end, leg.Arrive) < 60 * Tide.TicksPerSecond;
+        if (leg.Risk is not (Risk.SeaFirst or Risk.NoWayBack) && !soon && !details) return ("", Ink);
         return leg.Risk switch
         {
             Risk.SeaFirst when leg.Wait > 0 => (ice ? ship ? T($"{who} would wait for open water, there in {time}") : T($"{who} would wait for firm ice, there in {time}")
                 : ship ? T($"{who} would wait for deep water, there in {time}") : T($"{who} would wait for dry ground, there in {time}"), Gold), // nobody is lost: red is for losses
             Risk.SeaFirst => (T($"{who}: too late"), Bad),
             Risk.NoWayBack => (ship ? T($"{who} would run aground here") : T($"{who} would drown here"), Bad),
-            _ => (ice ? ship ? T($"there in {time}, freezes {after} later") : T($"there in {time}, the ice breaks {after} later") : ship ? T($"there in {time}, dries out {after} later") : T($"there in {time}, floods {after} later"), Ink),
+            _ => (ice ? ship ? T($"there in {time}, freezes {after} later") : T($"there in {time}, the ice breaks {after} later") : ship ? T($"there in {time}, dries out {after} later") : T($"there in {time}, floods {after} later"), soon ? Gold : Ink),
         };
     }
 }

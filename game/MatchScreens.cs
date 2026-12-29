@@ -208,15 +208,16 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (daily) Next(row, T("Calendar"), () => Calendar?.Invoke(), "clock"); // a day is what it is
         else if (RivalMatch.Of(battle.Match.Setup) != null) Next(row, T("Rivals"), () => Rivals?.Invoke(), "person");
         else if (battle.Together == null && !first) Next(row, T("Change set-up"), () => Change?.Invoke(), "gear");
+        if (!(first && won)) // there the next match is what counts
+        {
+            Button notes = Menu.Key(row, "", () => Notes?.Invoke(), Kit.High, Kit.High, icon: "pen");
+            (notes.Name, notes.TooltipText, notes.SizeFlagsVertical) = ("Feedback", T("Send feedback"), SizeFlags.ShrinkCenter); // no text
+        }
         Menu.Gap(row);
         bool again = !harder && !(first && won);
         Next(row, battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), again ? "" : battle.Together != null ? "person" : "again", again);
         if (first && won) Next(row, T("New coast"), () => Elsewhere?.Invoke(), "", true);
         if (harder) Next(row, mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), "", true);
-        if (first && won) return; // there the next match is what counts
-        Button feedback = Menu.Link(all, T("Send feedback"), () => Notes?.Invoke(), Kit.Small);
-        feedback.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        ComeUp(feedback, 0.25f);
 
         void AddTrouble()
         {
@@ -234,6 +235,9 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         return key;
     }
+
+    /// <summary>A quiet line between two blocks of one strip.</summary>
+    private static ColorRect Rule() => new() { Color = Look.Line, CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore };
 
     /// <summary>The panel of the column.</summary>
     private static VBoxContainer Table(Container into) => Menu.Panel(into, Menu.Tight ? 8 : 12, WideTable, sides: Edge, above: Menu.Tight ? 16 : 20);
@@ -254,7 +258,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             HBoxContainer strip = Menu.Row(panel, 24);
             AddMedals(strip, wide - records - 49, tight);
             Menu.Gap(strip);
-            strip.AddChild(new ColorRect { Color = new Color(Kit.Changed, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+            strip.AddChild(Rule());
             AddNews(strip, records);
         }
         else
@@ -287,14 +291,14 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         foreach (int side in battle.Course.Ranking(battle.Match))
         {
             Color ink = side == Sides.Own ? Menu.Ink : Kit.Quiet;
-            Menu.Words(grid, Place(rank++), 20, rank == 1 ? Menu.Gold : ink, Look.Title);
+            Menu.Words(grid, Place(rank++), 20, rank == 1 ? Kit.Rest : ink, Look.Title);
             grid.AddChild(new SignMark(side, 8));
             Label name = Menu.Words(grid, Sides.Name(side), 20, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.35f), Look.Strong);
             (name.ClipText, name.TextOverrunBehavior, name.CustomMinimumSize) = (true, TextServer.OverrunBehavior.TrimEllipsis, new Vector2(176, 27));
             foreach (int value in (ReadOnlySpan<int>)[Course.WorthOf(battle.Match, side), now.VentsTaken[side], battle.Course.MostVents(side), now.LostInBattle[side], now.LostToWater[side]])
                 Menu.Words(grid, $"{value:N0}", 20, ink, Look.Title).HorizontalAlignment = HorizontalAlignment.Right;
             int fell = battle.Course.FellAt[side];
-            Menu.Words(grid, !bases ? "" : side == now.Winner ? T("won") : Look.Minutes(fell < 0 ? now.Tick : fell), 20, side == now.Winner ? Menu.Gold : ink, Look.Title).HorizontalAlignment = HorizontalAlignment.Right;
+            Menu.Words(grid, !bases ? "" : side == now.Winner ? T("won") : Look.Minutes(fell < 0 ? now.Tick : fell), 20, side == now.Winner ? Kit.Rest : ink, Look.Title).HorizontalAlignment = HorizontalAlignment.Right;
         }
     }
 
@@ -304,59 +308,49 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     {
         HBoxContainer line = Menu.Row(into, 12);
         line.Name = "News"; // no text
-        if (wide > 0)
-        {
-            VBoxContainer all = Menu.Column(line, 4);
-            all.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            HBoxContainer head = Menu.Row(all, 12);
-            Menu.Sign(head, "best", 28, Kit.Changed);
-            Menu.Heading(head, T("New record"), Kit.Title, Kit.Changed);
-            foreach (Best best in news.Take(2)) Menu.Words(all, InWords(best), Kit.Text, font: Look.Strong, wrap: wide);
-            return;
-        }
-        Menu.Sign(line, "best", 28, Kit.Changed);
-        Menu.Heading(line, T("New record"), Kit.Title, Kit.Changed);
+        VBoxContainer all = Menu.Column(line, 4);
+        Menu.Heading(all, T("New record"), Kit.Title);
+        if (wide > 0) { foreach (Best best in news.Take(2)) Menu.Words(all, InWords(best), Kit.Text, font: Look.Strong, wrap: wide); return; }
+        HBoxContainer facts = Menu.Row(all, 16);
         foreach (Best best in news.Take(2))
         {
-            line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
-            Menu.Words(line, InWords(best), Kit.Text, font: Look.Strong);
+            if (facts.GetChildCount() > 0) facts.AddChild(Rule());
+            Menu.Words(facts, InWords(best), Kit.Text, font: Look.Strong);
         }
     }
 
     /// <summary>The medals that this match has brought, the hardest first. Up to three say what they were given for.</summary>
     private void AddMedals(BoxContainer into, float wide, bool tight)
     {
-        const int gap = 18;
+        const int gap = 16;
         Medal[] shown = [.. medals.OrderByDescending(m => m.Rank).Take(medals.Length > 5 ? 4 : 5)];
         int more = medals.Length - shown.Length;
-        float side = tight ? 88 : shown.Length > 3 ? 96 : 108, head = 118, rest = more > 0 ? 92 : 0;
-        // As wide as the words need, but all together never wider than the panel below.
-        float room = Mathf.Min((wide - head - gap - (more > 0 ? rest + gap : 0)) / shown.Length - gap - 2 - gap, side + 14 + 420) - side - 14;
+        float side = tight ? 72 : shown.Length > 3 ? 84 : 96, rest = more > 0 ? 92 : 0;
+        // As wide as the words need, but all together never wider than the panel.
+        float room = Mathf.Min((wide - (more > 0 ? rest + 2 * gap : 0)) / shown.Length - 2 * gap - 2, side + gap + 460) - side - gap;
         bool about = shown.Length <= 3;
         HBoxContainer line = Menu.Row(into, gap);
         line.Name = "Medals"; // no text
-        Label title = Menu.Heading(line, P(medals.Length, $"New\nmedal", $"{medals.Length} new\nmedals"), 34, Menu.Gold);
-        title.AddThemeConstantOverride("line_spacing", -6);
-        title.CustomMinimumSize = new Vector2(head, 0);
+        VBoxContainer all = Menu.Column(line, 4);
+        Menu.Heading(all, P(medals.Length, $"New\nmedal", $"{medals.Length} new\nmedals").Replace('\n', ' '), Kit.Title);
+        HBoxContainer row = Menu.Row(all, gap);
         foreach (Medal medal in shown)
         {
-            line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
-            HBoxContainer one = Menu.Row(line, 14);
+            if (row.GetChildCount() > 0) row.AddChild(Rule());
+            HBoxContainer one = Menu.Row(row, gap);
             one.AddChild(new MedalPicture(medal, true) { CustomMinimumSize = new Vector2(side, side) });
             VBoxContainer words = Menu.Column(one, 0);
             words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            Label name = Menu.Heading(words, medal.Name, about ? 28 : 23);
+            Label name = Menu.Heading(words, medal.Name, Kit.Text);
             // A name of several words may take two lines when there is little room.
             (name.AutowrapMode, name.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(room, 0));
             name.AddThemeConstantOverride("line_spacing", -4);
-            Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], MedalArt.Light(medal.Rank), 18);
-            if (!about) continue;
-            Label what = Menu.Words(words, medal.About, 18, Kit.Quiet, wrap: room);
-            what.AddThemeConstantOverride("line_spacing", -1);
+            Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], Kit.Quiet);
+            if (about) Menu.Words(words, medal.About, Kit.Small, Kit.Rest, wrap: room).AddThemeConstantOverride("line_spacing", -1);
         }
         if (more == 0) return;
-        line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
-        Label others = Menu.Heading(line, P(more, $"and {more}\nmore", $"and {more}\nmore"), 26, Menu.Gold);
+        row.AddChild(Rule());
+        Label others = Menu.Heading(row, P(more, $"and {more}\nmore", $"and {more}\nmore"), Kit.Title);
         others.AddThemeConstantOverride("line_spacing", -4);
         (others.HorizontalAlignment, others.CustomMinimumSize) = (HorizontalAlignment.Center, new Vector2(rest, 0));
     }

@@ -11,7 +11,7 @@ public sealed partial class ResultScreen
         HBoxContainer row = Menu.Row(into, 14);
         row.Name = "Waves";
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        Menu.Heading(row, $"{wave.Survived}", Kit.Great, Menu.Gold);
+        Menu.Heading(row, $"{wave.Survived}", Kit.Great);
         VBoxContainer words = Menu.Column(row, 0);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, P(wave.Survived, $"wave survived", $"waves survived"), Kit.Title);

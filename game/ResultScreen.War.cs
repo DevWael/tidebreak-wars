@@ -21,7 +21,7 @@ public sealed partial class ResultScreen
             if (Sides.NationOf(p) is { } nation) table.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(36, 24), SizeFlagsVertical = SizeFlags.ShrinkCenter }); else table.AddChild(new Control());
             Menu.Heading(table, Sides.PlayerName(p), Kit.Text, Sides.Ink(Sides.ColourOf(p))).CustomMinimumSize = new Vector2(150, 0);
             int beaten = battle.Match.World.Beaten[p];
-            Menu.Words(table, $"{beaten:N0}", Kit.Text, beaten == most && most > 0 && ours.Length > 1 ? Menu.Gold : Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
+            Menu.Words(table, $"{beaten:N0}", Kit.Text, beaten == most && most > 0 && ours.Length > 1 ? Kit.Rest : Kit.Quiet, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
             Menu.Words(table, $"{battle.Match.World.Losses[p]:N0}", Kit.Text, Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
         }
     }
