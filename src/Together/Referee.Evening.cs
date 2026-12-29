@@ -33,7 +33,12 @@ internal sealed partial class Referee
         Tourney? running = Setup != null && Tourney is { Champion: < 0 } ? Tourney : null;
         if (Evening == null || member.Pipe == null || member.Evening == (member.Pipe, Evening, running)) return;
         Parcel parcel = Post.Put(Evening).Yes(running != null);
-        member.Pipe.Send(running != null ? parcel.Put(running) : parcel);
+        if (running != null)
+        {
+            parcel.Put(running);
+            foreach (ulong key in running.People) parcel.Text(Everybody.FirstOrDefault(m => m.Print == key)?.Name ?? ""); // who only watches stands in no other list
+        }
+        member.Pipe.Send(parcel);
         member.Evening = (member.Pipe, Evening, running);
     }
 

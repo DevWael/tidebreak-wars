@@ -23,9 +23,15 @@ public sealed partial class Session
         Note($"match {next} of the tournament goes to {winner.Name}");
         if (_tourney.Champion is not (>= 0 and var champion)) return null;
         ulong best = _tourney.People[champion];
-        var there = _tourney.People.Select(k => (Key: k, Chair: SeatOf(k))).Where(p => p.Chair != null).Select(p => new Companion(p.Key, p.Chair!.Name, p.Chair.Country, p.Chair.Colour));
+        var there = _tourney.People.Select(k => FriendOf(k, match.Setup)).OfType<Companion>();
         return (new Played(Way.Tournament, NewCoast.OwnCoast.Card(match.Setup.Map), match.Setup.Seed, _tourney.Duels.Sum(d => d.Seconds < 100_000 ? d.Seconds : 0), [.. _tourney.People], [best]), [.. there]);
     }
+
+    // Whoever came into the middle of the last match with a new program has never seen the table. He knows the two who play, and of the others the name.
+    private Companion? FriendOf(ulong key, MatchSetup setup) =>
+        SeatOf(key) is { } chair ? new Companion(key, chair.Name, chair.Country, chair.Colour)
+        : Persons.FirstOrDefault(p => p.Key == key && p.Player < setup.Players.Length) is { } person ? new Companion(key, person.Name, setup.Players[person.Player].Country ?? Table.Any, setup.Players[person.Player].Colour ?? -1)
+        : Evening?.Find(key) ?? (_names.TryGetValue(key, out string? name) ? new Companion(key, name) : null);
 
     private readonly Dictionary<ulong, string> _names = [];         // of all who have sat here tonight
 
