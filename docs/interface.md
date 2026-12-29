@@ -68,11 +68,46 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades and a giant, by day and at night (`PARTS="late-base,late-army,late-giant" tools/screens.sh FOLDER 1728x1117`, and the same names with `-night`). Fewer and larger things:
 
+### One alarm at a time
+
+All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has colour and moves.** The others stand still and grey: they can be read and pressed, voices and sounds are as they were, and the next one takes the colour when the first is over. A new part that wants to warn asks `Hud.Alarms.Lights(kind)` and has no red of its own.
+
+| Rank | What | Where | Why there |
+| --- | --- | --- | --- |
+| 1 | A big weapon is on its way | the strip below the clock | It can end the match in seconds |
+| 2 | An enemy weapon is ready | the plate at the end of the clock | It can end the match at any moment |
+| 3 | An enemy has nearly held the harbour long enough | the strip of the harbour | It ends the match |
+| 4 | The own base is attacked, taken or hacked | ring on the small map, tabs of the groups | Without a base the match is lost |
+| 5 | An enemy weapon is ready in less than a minute | as 2 | There is still time to act |
+| 6 | The sea takes vehicles or leaves ships dry | the clock, with sign, number and words | Units are lost for certain |
+| 7 | Rockfall, volcano and so on begin soon | the sign beside the clock | One can still leave |
+| 8 | Units, trucks, vents or places are attacked | as 4 | Units may be lost |
+| 9 | The sea turns in half a minute | the time in the clock | Nobody is in danger yet |
+| 10 | Too little power | the number and the bar | It slows down, and it can last long |
+| 11 | No money, work stands still | the number and the words | as 10 |
+| 12 | Bad weather in ten seconds | the sign beside the clock | It costs nothing |
+
+- **An attack is news for 7 seconds.** When it goes on, its ring stays on the small map, grey, and the next alarm has its turn. Else a long fight would hide the sea.
+- What is no alarm does not move either: a building that is ready, a choice of powers, a vent that is fought for.
+- `--only=alarms` makes four of them at once and ends them one by one.
+
+### What stands where
+
+- **At the right one piece of steel** (`SteelConsole`): time and speed, the small map, money, power and army, the pages, the tools, the cards. It ends below the last card. The star of the powers stands on its ear.
+- **Cards:** up to eight in two columns, large; nine to twelve in three, all seen at once with their whole names. Only a page with more than twelve has leaves: a key "1/2" beside its name, or the wheel over the menu. What is made on the other leaf shows at that key.
+- **At the top the clock:** the phase, what comes next and when, and the height of the water with a disc on it. A press on the warning shows the first of those in danger. At its end, as high as it, the face of whoever has a big weapon, its sign and the time.
+- **At the lower left the units**, only as wide as what they have to say.
+- **Circles on the ground** are only there for what is chosen or under the mouse: ranges, shields, heaps of wrecks, the borders of vents and places, the badges of the own soldiers. A shield also shows itself when it is hit, and a border while somebody takes the vent. The rings of enemy traps, cold and mines stay: they warn of a loss.
+- **Names of vents and places** come under the mouse and with Alt, and for five seconds when the owner changes.
+- **Three quarters of the screen are open ground** at 1600 x 900 in the busiest moment: `Hud.Covered`, checked by `--only=alarms`. `PARTS=late-army tools/screens.sh` prints it.
+
+### The parts
+
 - **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
 - **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
 - **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea. A short wait, and a place that floods much later, are only told with Shift.
 - **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
-- **Money, power, army:** one number for the power, what is left or what is missing. The bar says the rest.
+- **Money, power, army:** one number for the power, what is left or what is missing. The bar below it says how much is used.
 - **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Green is only for a building that is ready to be placed, gold for the one main thing or a warning.
 - **What is made on other pages** is on their tabs: a thin bar at the foot, and how many when there are more than one. A tab with a building that is ready is green with a tick, and one press on it opens the page and takes the building up. A right-click on a picture cancels.
 - **A picture in the build menu** stands on a solid strip with its name. Each number has one place: at the lower right the price, or the time while it is made; at the upper left how many. The progress is a thin bar at the very edge below. Locked: a dim picture and a lock; what is missing stands in the card under the mouse. A giant that stands says BUILT, an upgrade DONE. All names of a page have one size.
@@ -80,11 +115,9 @@ Looked at in a late match: a base of 40 buildings, 60 units, powers, upgrades an
 - **Orders:** attack-move, stop, retreat and the stance, each with its name. The key "+" opens all others right above it, beside the mouse, and that is remembered. The keyboard has every order all the time.
 - **The letters of the shortcuts** are away at rest. All of a panel are there while the mouse is on it, the one under the mouse brightest, and all on the screen while Alt is held. With a controller in the hand there are none.
 - **Pages** have a sign, and the name of the open one stands above its pictures. **Wall, repair and sell** are keys with a sign and a word below the tabs.
-- **Powers:** at rest one key with a star and the points. It is blue when a power can be used, and says CHOOSE when one can be taken. Below it are only small pictures of what is ready or rests. A press, or Alt + O, opens the column with all of them, and it stays as it was left. While Alt + O is held, the numbers choose.
-- **The unit card** has up to nine kinds of units, and a key for the next ones. Once somebody is hurt there is one bar for all of its kind, or a part for each when there are one or two. What they have been given stands in the card under the mouse.
-- **Up to fifteen pictures** stand in three wide columns, so that their names are large. Only a longer page or a low screen gets four.
+- **Powers:** at rest one key with a star and the points. It is blue when a power can be used, and says CHOOSE when one can be taken. A press, or Alt + O, opens the column with all of them, and it stays as it was left. While Alt + O is held, the numbers choose.
+- **The unit card** has up to nine kinds of units, and a key for the next ones. Once somebody is hurt there is one bar for all of its kind; under the mouse a part for each. What they have been given stands in the card under the mouse, and so do the facts of a single unit that have no room in letters of 18.
 - **Health** is green, yellow, and deep orange for who is hardly alive. Red bars are the enemy.
-- **The countdown of a silo** stands beside the tide clock while there is room for it, so that nothing lies on the head of a giant.
 - **Fields on the ground** are only a thin edge, and not green: green is for what is selected.
 - The tide clock says the phase once. The card of an ability has its name, whether it is ready, and the switch.
 - The strip "Left-click: build here" goes with the hints of the first match, when somebody switches them off. What a strike would hit, and sea legs, stay.
