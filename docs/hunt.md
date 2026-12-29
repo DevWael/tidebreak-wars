@@ -76,6 +76,8 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 | 23 | The host has played against a computer while a friend watched. He presses PLAY FROM HERE in the story, and the friend is thrown out | The new match took the place of the one with friends. The key is not there as long as friends sit with him | reading the code; the part `story` |
 | 24 | A friend's program ends at the table and he is back within ten seconds. Later the host goes, and the evening falls into two | His program has another address then, and nobody told it to the others. They looked for him at the old one, as he was the next host | the same |
 | 25 | Somebody plays on from a moment of the story, and all ships that had gone down before it are gone from the sea | A match that goes on from there was built without them. It gets those that his side had seen go down | reading the code; the part `story` |
+| 26 | On a Turkish computer the English game writes SKİFF LANCER, on a German one 3.500 and 0,5x. On a Linux without the library ICU the game ends before its first picture | Capitals and numbers followed the computer, and Language.cs expects them in the English form. `Culture.cs` | the exported game under LANG=tr_TR.UTF-8; the part `languages` |
+| 27 | The first start is broken off while .NET is unpacked (full disk, impatience), and the game never starts again | The engine writes first the note that says all is there, and then the libraries. `tools/note_last.py` puts the note last | the exported game with a folder that was left in the middle |
 
 **Wild evenings.** `tests/Rules.Tests/WildEveningTests.cs` plays evenings in which friends come late, crash, go, come back, ask for armies, play tournaments and change the coast at any moment, over a bad network. The match is only a number that every turn changes, so an evening takes a second and two who do not agree are found at once. At the end all have to sit at one table with one score. It found repairs 19 to 22 and 24. More of them: `WILD=1000 dotnet test --filter Wild_evenings` in that folder.
 
@@ -84,6 +86,15 @@ It looks at three things: no error is printed, Esc or a key leads out of every s
 All repairs but the sixth have a test that failed before. For repair 6 no small test did: the jam needs the exact places of a grown base. It was tried in the match itself, with the new rule from the tick of the jam on: without it the two stood there to the end, with it both drove on after 30 seconds. A march of 50 units (`march 50 8` on Storm Coast and Great Delta) takes exactly as long as before.
 
 **Somebody in a hurry.** `-- --selftest --only=hurry --seconds=900 --from=7` begins matches of all kinds, leaves them at any picture, begins the next one at once, saves, loads and presses Esc while something loads. Every ten matches it says how much memory is left in use. 450 matches without a fault and without growth, and 57 under a clean-up that runs all the time (December 29, 2026).
+
+**The exported game** (0.21 for Linux, December 29, 2026). `TidebreakWars.x86_64 -- --selftest --only=PART` works there too, with xvfb and a software renderer.
+
+- All parts of the self-test pass but `commanders`: it copies a raw sound file out of the project, and a package has none. The voices themselves are there and are played.
+- `signs` failed once beside three other games: the machine stood still for 26 seconds, and most likely a computer then led the army of whoever was away. Alone it passed twice in the package and twice from the project.
+- All 7,152 places to which the package leads are in it. Pictures, sounds, tables and maps are the same bytes as in the project. Mac, Windows and Linux have the same files of the game and the same rules, so they can play together. Only .NET itself differs, and a Mac has it beside the package instead of in it.
+- Two copies played together over 127.0.0.1. The game began again by itself for a very large screen and for the speed test. There each start of the test was tried alone: with 6 to 14 seconds for a picture more than the 120 seconds went by in which the next part has to begin.
+- **Open:** two starts within a moment, the first ones of a new version, unpack .NET into the same folder at the same time, and one of the two dies. It was met once by chance here and 2 times in 3 on purpose. The next start is well. Only the engine could do better, or a package with .NET beside the program.
+- Not tried: a real Mac or Windows, a graphics card, a sound that somebody hears, a controller in the hand.
 
 ## Lost in the middle of a call
 
