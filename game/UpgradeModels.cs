@@ -35,6 +35,9 @@ public partial class UpgradeModels : Node3D
         for (int n = 0; n < _groups.Length; n++) _groups[n] = Throng.Under(this, n < Parts * 2 ? Shapes[n] : Ball, n < Parts * 2 ? paint : light, field, GeometryInstance3D.ShadowCastingSetting.Off, more: false);
     }
 
+    /// <summary>In the menu: see Ahead.</summary>
+    public static void Prepare() => _ = Shapes;
+
     private static Mesh[] Shapes => field ??= Cut();
     private static Mesh Ball => field ??= new SphereMesh { Radius = 0.5f, Height = 1, RadialSegments = 14, Rings = 8 };
 

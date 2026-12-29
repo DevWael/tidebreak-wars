@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// is worked out and the models come from the disk. Nothing here is needed: whoever starts at once waits for what is under way
 /// and does the rest as before. See docs/quick.md.
 /// </summary>
-public static class Ahead
+public static partial class Ahead
 {
     private static readonly System.Threading.Lock _door = new();
     private static (string Map, SeaSpeed Sea, bool Race)? _wanted;
@@ -69,7 +69,8 @@ public static class Ahead
                 }
                 try
                 {
-                    Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); });
+                    Parallel.Invoke(() => Landscape.Of(next.map).Prepare(), () => Map.GetReady(next.map, next.sea), () => { if (next.race) Map.GetReady(next.map, SeaSpeed.Normal); },
+                        () => { if (WildPlan.IsThere(next.map)) WildPlan.Of(MapFile.Plan(next.map).Id); }); // what its land can do is looked for once
                     if (Counts()) Saves.WarmUp();
                     if (Counts()) done = (Map.GetReady(next.map, next.sea), Landscape.Of(next.map));
                 }
@@ -80,9 +81,23 @@ public static class Ahead
             }
             // The villages last, and a match does not wait for them: the way in passes them only when they are known (Battle.Overture.cs).
             if (done is not { } ready) continue;
+            if (!_tried) TryOne(ready.Map);
             try { LifeView.WorkOut(ready.Map, ready.Land); }
             catch (Exception problem) { GD.PushWarning($"{ready.Map.Title} has no life yet: {problem.Message}"); } // no text
         }
+    }
+
+    private static bool _tried;
+
+    /// <summary>
+    /// The first match of the program is slower to begin than all others: tables are read, and each piece of the program is used for the first time. So one begins
+    /// for nothing. A real one that begins meanwhile does not wait for it, and both share what follows from the land.
+    /// </summary>
+    private static void TryOne(Map map)
+    {
+        _tried = true;
+        try { _ = new Match(MatchSetup.Bases(1, BotLevel.Medium, BotLevel.Medium) with { Map = map.Title, Sea = map.Clock.Speed, Landmarks = true, Giants = true, Boons = true, Wild = true }); }
+        catch (Exception problem) { GD.PushWarning($"No match could begin on {map.Title}: {problem.Message}"); } // no text
     }
 
     // What a match has loaded stays: it is the same for every match, and most of it is needed again at once.
@@ -118,7 +133,7 @@ public static class Ahead
         // And what the menu has asked for, for a country that the player did not take in the end.
         foreach (string file in _asked.Where(f => !_kept.ContainsKey(f) && Cast.ModelIn(f) is { } model && !models.Contains(model) && ResourceLoader.LoadThreadedGetStatus(f) == ResourceLoader.ThreadLoadStatus.Loaded).ToArray()) { ResourceLoader.LoadThreadedGet(file)?.Dispose(); _asked.Remove(file); }
         UnitModels.KeepOnly(models);
-        _next = null;
+        (_next, _shapes) = (null, null);
     }
 
     /// <summary>These files will be needed soon: they come from the disk beside the drawing.</summary>
@@ -131,8 +146,9 @@ public static class Ahead
     /// <returns>Whether there is more.</returns>
     public static bool LoadMore(int count)
     {
-        if (_next == null)
+        if (_next == null || _next.Count == 0 && _players != PlayersNow())
         {
+            (_players, _shapes) = (PlayersNow(), null);
             HashSet<string> expected = Cast.Expected(Catalogue.Standard);
             _next = new Queue<string>(UnitModels.AllFiles.Concat(BuildingModels.AllFiles).Distinct().Where(f => expected.Contains(Cast.ModelIn(f)!)).Concat(Sounds.ShortOnes));
         }

@@ -81,6 +81,9 @@ public sealed partial class Breakage : Node3D
         _poses.CreateFromImages([.. Enumerable.Repeat(empty, Slots)]);
     }
 
+    /// <summary>Asks the graphics card for what will be cut, if that is not known yet.</summary>
+    public static void Read(string name, Mesh[] levels, int most) { if (!Cuts.ContainsKey(name) && !Raws.ContainsKey(name)) Raws[name] = CutModel.Read(levels, most); }
+
     /// <summary>Makes a model ready to break. The cutting goes on beside the game.</summary>
     /// <param name="read">Only what has to be asked of the graphics card: the cutting begins when it is asked for again.</param>
     public Look Prepare(string name, Func<(Mesh[] Levels, ShaderMaterial Paint)> skin, CutModel.Manner manner, int most, bool read = false)
@@ -88,7 +91,7 @@ public sealed partial class Breakage : Node3D
         if (!_looks.TryGetValue(name, out Look? look))
         {
             (Mesh[] levels, ShaderMaterial paint) = skin();
-            if (!Cuts.ContainsKey(name) && !Raws.ContainsKey(name)) Raws[name] = CutModel.Read(levels, most);
+            Read(name, levels, most);
             _looks[name] = look = new Look { Manner = manner, Paint = Broke(paint, manner) };
         }
         if (read || look.Cutting != null || look.Failed) return look;
