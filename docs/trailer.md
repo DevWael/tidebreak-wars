@@ -33,7 +33,7 @@ One tide, from one dawn to the next.
 | `cut` | `tools/trailer/cut.py` joins them after [long.txt](../tools/trailer/long.txt) and [short.txt](../tools/trailer/short.txt), with the music, the words and the name |
 
 - **A new shot** needs a moment and two places of the camera, see the top of `game/Trailer.cs`. `ONLY=name EVERY=20` shows it in a minute.
-- **The replays belong to the rules of 0dcdf2d5.** With other rules the same seed is another match. Then look for the moments again.
+- **The replays belong to the rules of 0dcdf2d5.** With other rules a replay does not open, and the same seed is another match. For exactly this film check out d96b4338 of the branch `trailer`. For a new one look for the moments again.
 - **Time:** the full size takes about six hours without a graphics card, and 6 GB of memory for a large map. With one it takes minutes.
 
 ## Decided

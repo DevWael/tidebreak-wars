@@ -35,8 +35,7 @@ public sealed partial class Trailer(Main main, string folder) : Node
         int code = 0;
         try { await Run(); }
         catch (Exception problem) { GD.PrintErr(problem); code = 1; }
-        if (Has("ears")) { Beside.Quit(GetTree(), code); return; } // the file of the sound is closed by the engine
-        System.Environment.Exit(code);
+        Beside.Quit(GetTree(), code); // and the engine closes the file of the sound
     }
 
     private static List<Shot> Read(string path)
