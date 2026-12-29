@@ -11,9 +11,7 @@ public sealed partial class TogetherScreen
     /// <summary>I go into the race: the session goes on with whoever builds the battle, and comes back.</summary>
     public event Action<Session>? Races;
 
-    private VBoxContainer? _sharp;
     private Label? _raceClock;
-    private string _sharpTold = "";
     private Race? _raceShown;
     private static string? _lastSharp;                      // what the host chose last, as long as the game runs
 
@@ -32,8 +30,8 @@ public sealed partial class TogetherScreen
             Races?.Invoke(session);
             return true;
         }
-        if (!ReferenceEquals(session.Race, _raceShown) && _rows != null) { _raceShown = session.Race; if (_window != null || _list != null) _late = true; else Callable.From(ShowTable).CallDeferred(); }
-        if (_raceClock != null && RaceHere is { Over: false } race) { _raceClock.Text = RaceList.Left(session.RaceLeft); _raceClock.AddThemeColorOverride("font_color", RaceList.ColourOf(race, session.RaceLeft)); }
+        if (!ReferenceEquals(session.Race, _raceShown) && _stands) { _raceShown = session.Race; _late = true; }
+        if (IsInstanceValid(_raceClock) && RaceHere is { Over: false } race) { _raceClock!.Text = RaceList.Left(session.RaceLeft); _raceClock.AddThemeColorOverride("font_color", RaceList.ColourOf(race, session.RaceLeft)); }
         return false;
     }
 
@@ -50,28 +48,22 @@ public sealed partial class TogetherScreen
         return [.. all.Where(n => chairs[n].Kind != ChairKind.Computer).OrderBy(n => chairs[n].Kind != ChairKind.Person ? 99 : order.IndexOf(chairs[n].Name) is >= 0 and var at ? at : 50)];
     }
 
-    /// <summary>In place of colour, start place and team: his stars, his time, and the cup of who was the first.</summary>
-    private void AddRacer(HBoxContainer row, int at, Chair chair)
+    /// <summary>After his words: his stars, his time, and the cup of who was the first.</summary>
+    private Func<CanvasItem, Vector2, float> RacerOf(Chair chair)
     {
-        // Before the first race there is nothing to tell.
-        if (chair.Kind == ChairKind.Person && RaceHere != null) row.AddChild(new RacerMark(RaceHere.List.FirstOrDefault(r => r.Name == chair.Name), RaceHere is { Over: true } over && over.Winners.Any(w => w.Name == chair.Name)) { CustomMinimumSize = new Vector2(_tight ? 230 : 250, 0) });
-        if (!IsHost) return;
-        if (at == 0) { Blank(row, Cross); return; }
-        AwayKey(row, $"Close{at}", () => { if (chair.Kind == ChairKind.Person) AskToSendAway(at, chair.Name); else _session!.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }); // no text
-    }
-
-    private sealed partial class RacerMark(Racer? racer, bool won) : Control
-    {
-        public override void _Draw()
+        Race race = RaceHere!;
+        Racer? racer = race.List.FirstOrDefault(r => r.Name == chair.Name);
+        bool won = race.Over && race.Winners.Any(w => w.Name == chair.Name);
+        return (on, at) =>
         {
-            Look.Turn(this);
-            float y = Size.Y / 2;
-            for (int n = 0; n < 3; n++) SharpStars.Star(this, new Vector2(20 + n * 31, y), 27, racer != null && n < racer.Stars);
-            if (racer is { Stars: > 0 }) Look.Plain(this, new Vector2(116, y + 10), RaceList.Left(racer.Seconds * 1000), Kit.Title, Kit.Rest, font: Look.Title);
-            if (won) Cups.Draw(this, new Vector2(Size.X - 30, y), 34, Menu.Gold);
-            else if (racer is { State: not RacerState.Sits }) Look.Icon(this, racer.State == RacerState.Loads ? "wait" : "play", new Vector2(Size.X - 30, y), 22, Menu.Gold); // no text
-            Look.Straight(this);
-        }
+            for (int n = 0; n < 3; n++) SharpStars.Star(on, at + new Vector2(11 + n * 24, 0), 22, racer != null && n < racer.Stars);
+            float x = 82;
+            if (racer is { Stars: > 0 }) { string time = RaceList.Left(racer.Seconds * 1000); Look.Plain(on, at + new Vector2(x, 8), time, Kit.Text, Kit.Rest, font: Look.Title); x += Look.Wide(time, Kit.Text, Look.Title) + 16; }
+            if (won) Game.Cups.Draw(on, at + new Vector2(x + 8, 0), 24, Menu.Gold);
+            else if (racer is { State: not RacerState.Sits }) Look.Icon(on, racer.State == RacerState.Loads ? "wait" : "play", at + new Vector2(x + 8, 0), 20, Kit.Quiet); // no text
+            else return x - 16;
+            return x + 20;
+        };
     }
 
     /// <summary>What a star is for, in half the width that the page of the sharp battles has: the signs above, the words below.</summary>
@@ -97,28 +89,17 @@ public sealed partial class TogetherScreen
 
     // ---- The battle ----
 
-    private void BuildRace(VBoxContainer right)
+    /// <summary>In place of enemies the picture of the battle and what each star is for, and above its map the clock.</summary>
+    private void AddBattle()
     {
-        _sharp = Menu.Column(right, _tight ? 7 : 10);
-        (_sharp.Name, _sharp.SizeFlagsVertical, _sharp.Visible, _sharpTold, _raceClock) = ("Sharp", SizeFlags.ExpandFill, false, "", null); // no text
-    }
-
-    /// <summary>The right half shows the battle in place of the coast. After everything else of the table.</summary>
-    private void ShowRace()
-    {
-        if (_session!.Evening is { IsEmpty: false } evening && evening.Games[^1].Way == Way.Sharp) Evenings.Keep(evening);
-        MissionPlan? plan = SharpNow;
-        _sharp!.Visible = plan != null;
-        if (plan == null) return;
-        foreach (Control part in _coast) part.Visible = false;
-        if (FindChild("Rules", true, false) is Button rules) rules.Visible = false; // no text
-        Ahead.Want(plan.Map, plan.Sea);
-        string told = $"{plan.Id} {RaceGoes}"; // no text
-        if (_sharpTold != told) { _sharpTold = told; FillSharp(plan); }
-
-        bool waits = !RaceGoes && IsHost && _shown!.Missing != null;
-        DressGo(RaceGoes ? T("JOIN") : IsHost ? T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person"), RaceGoes || IsHost || !Mine.Ready,
-            waits || RaceGoes && _session.RaceLeft <= 0, RaceGoes ? "" : _shown!.Missing == "enemy" ? T("Nobody else is here") : Reason); // no text
+        MissionPlan plan = SharpNow!;
+        Heading(false, T("Sharp battle"), true);
+        AddBand(false, new Band { Name = "Battle", Disabled = true, Picture = GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(plan)}.webp") }); // no text
+        VBoxContainer stars = Column(false);
+        for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78) });
+        Menu.Sign(_fields, "clock", 32, Kit.Rest); // no text
+        _raceClock = Menu.Words(_fields, RaceList.Left(RaceGoes ? _session!.RaceLeft : Race.Lasts), Kit.Great, Kit.Rest, Look.Title);
+        _raceClock.Name = "RaceClock"; // no text
     }
 
     /// <returns>Whether the large key has done something for the race.</returns>
@@ -129,34 +110,14 @@ public sealed partial class TogetherScreen
         return true;
     }
 
-    private void FillSharp(MissionPlan plan)
+    /// <summary>The twelve of them.</summary>
+    private void OpenBattles()
     {
-        foreach (Node old in _sharp!.GetChildren()) { _sharp.RemoveChild(old); old.QueueFree(); }
-        HBoxContainer head = Menu.Row(_sharp, 12);
-        Label title = Menu.Heading(head, plan.Title, _tight ? 36 : 42);
-        (title.SizeFlagsHorizontal, title.ClipText) = (SizeFlags.ExpandFill, true);
-        Menu.Sign(head, "clock", _tight ? 28 : 32, Menu.Gold); // no text
-        _raceClock = Menu.Words(head, RaceList.Left(RaceGoes ? _session!.RaceLeft : Race.Lasts), _tight ? 36 : 42, Menu.Gold, Look.Title);
-        _raceClock.Name = "RaceClock"; // no text
-
-        // The place lies in a corner of the picture, as on the page of the sharp battles.
-        TextureRect picture = Menu.Picture(_sharp, GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(plan)}.webp"), 0, 0, true);
-        (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill);
-        var map = new MissionMap(plan) { CustomMinimumSize = new Vector2(230, 190) };
-        picture.AddChild(map);
-        map.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 10);
-
-        HBoxContainer stars = Menu.Row(_sharp, 8);
-        for (int n = 0; n < 3; n++) stars.AddChild(new AimPlate(plan, n) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 78), SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        if (!IsHost || RaceGoes) return;
-        var keys = new GridContainer { Columns = 6 };
+        VBoxContainer body = OpenPictures(T("Sharp battles"));
+        var keys = new GridContainer { Columns = 4 };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) keys.AddThemeConstantOverride(gap, 8); // no text
-        _sharp.AddChild(keys);
-        foreach (MissionPlan battle in MissionPlan.Sharp)
-        {
-            var key = new TaleKey(battle, battle == plan) { Name = $"Sharp{battle.Number}", CustomMinimumSize = new Vector2(0, _tight ? 70 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
-            key.Pressed += () => { Main.Click(); TakeSharp(battle.Id); };
-            keys.AddChild(key);
-        }
+        body.AddChild(keys);
+        foreach (MissionPlan battle in MissionPlan.Sharp) AddPicture(keys, $"Sharp{battle.Number}", battle, battle == SharpNow, false, () => TakeSharp(battle.Id)); // no text
+        Reach(_window!);
     }
 }
