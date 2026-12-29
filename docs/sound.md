@@ -15,6 +15,7 @@ Put the files into `game/sounds` and start `godot --headless --path game --impor
 | `shot_ID`, `impact_ID` | a weapon of `data/game/weapons.csv` | `shot_hypersonic-missile0.wav` |
 | `launch_ID`, `strike_ID` | a big weapon of `data/game/powers.csv` | `launch_tsar-bomb0.ogg` |
 
+- **To make them small** run `python3 tools/sounds/smaller.py` once after new files, then import again: [download-sound.md](download-sound.md). A packed short sound has its length in `heard.json`. When you replace a packed `.wav`, delete its `.import` file first, so that the new one is judged anew.
 - **A missing file** never stops the game: the next best sound is played, or none, and a warning is written.
 - **Loops** are .ogg: `surf wind rush gulls tanks hovers ships`, and `bomber sandstorm rain sunbeam`, which move with a strike.  `mountain` is the roll of a land that works ([wild.md](wild.md)); `eruption` is the blow when it opens, `foghorn` and `aground` belong to the ghost ship. All are made by `tools/sounds/wild.py`.
 - **The alarm** should rise within 6.5 s, stay even until 2.5 s before its end, and be longer than 10 s. The game lets it go on until the hit. A shorter file is repeated as a whole.

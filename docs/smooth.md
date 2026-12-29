@@ -73,7 +73,7 @@ What was done:
 ## Decided on the way
 
 - **No ReadyToRun.** The game could be translated when it is built. The first picture came no sooner, and a tick of the rules took two to three times as long, because the finished code is made for every processor and is replaced late.
-- **The sounds stay as they are.** Packed they would take 12 MB and not 58, but the game reads them to know how long each is heard.
+- **The short sounds are packed now,** two of three of them, and the speech takes less room: [download-sound.md](download-sound.md). The game read them to know how long each is heard; a list says it now.
 - **The pictures of the ground stay as fine as they are.** Half as fine would save 40 MB of memory and could be seen.
 - The rules (`src/Rules`) were not touched by this. What was done there later is in [speed.md](speed.md#the-rules-december-28-2026). The match of the speed test ends with the same fingerprint with and without this work.
 - **When a computer is still too slow**, what one misses least goes first, early and a little at a time: [the order](speed.md#what-a-slow-computer-loses).
