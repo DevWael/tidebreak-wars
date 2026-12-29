@@ -203,7 +203,10 @@ public sealed partial class Match
     private void RunPowers()
     {
         if (!HasBases) return;
-        for (int p = 0; p < Players.Length; p++) Charge(p);
+        // One walk tells who has a silo, and not one for each player.
+        int have = 0;
+        for (int i = 0; i < World.Count; i++) if (World.Kind[i] == Mover.Fixed && World.Alive[i] && Power.Of(World.TypeOf(i)) != null) have |= 1 << World.Player[i];
+        for (int p = 0; p < Players.Length; p++) if ((have >> p & 1) != 0) Charge(p); else Players[p].Charge = 0;
         for (int n = Strikes.Count - 1; n >= 0; n--) if (!Run(Strikes[n])) Strikes.RemoveAt(n);
         TakeCare();
     }
