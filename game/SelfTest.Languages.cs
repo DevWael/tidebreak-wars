@@ -508,7 +508,7 @@ public partial class SelfTest
                 main.Preview("start");
                 await Frames(4);
                 string where = $"{map.Title}, size {size}";
-                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == Shown(map.Title).Caps())) wrong.Add($"does not say its name: {where}");
+                if (!Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == Shown(map.Title).Caps()) && !Find<SetupScreen.ShoreKey>(main).Any(k => k.IsVisibleInTree() && k.Told == Shown(map.Title))) wrong.Add($"does not say its name: {where}");
                 wrong.AddRange(Outside().Select(w => $"{where}: {w}"));
                 if (!Fits() || !Inside()) wrong.Add($"does not fit: {where}");
                 if (map.Title == MatchChoice.Maps[^1].Title || map.Title is "Amber Estuary" or "Ember Island") Shoot($"{tongue.Id}-map-{map.Title.Replace(' ', '-')}{(size == 4 ? "-large" : "")}");
