@@ -18,7 +18,9 @@ import json
 import math
 import os
 import struct
+import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -1179,6 +1181,10 @@ def read(name):
         data = np.load(f"{name}.rules.npz")
         return data["height"], data["kind"], json.loads(Path(f"{name}.plan.json").read_text(encoding="utf-8"))
     raw = Path(f"{name}.land").read_bytes()
+    if raw[8:10] != b"\x1f\x8b":                    # the form of the game: back into that of pack.py
+        with tempfile.TemporaryDirectory() as folder:
+            subprocess.run([Path(__file__).parent / "tight.sh", "plain", Path(f"{name}.land").resolve(), folder], check=True)
+            raw = (Path(folder) / Path(f"{name}.land").name).read_bytes()
     wide, high = struct.unpack("<HH", raw[4:8])
     body = gzip.decompress(raw[8:])
     height = np.cumsum(np.frombuffer(body[:wide * high * 2], "<i2").reshape(high, wide).astype(np.int32), axis=1) / 1000

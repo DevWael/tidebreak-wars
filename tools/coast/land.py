@@ -3,11 +3,12 @@
 
     pip install numpy pillow scipy
     python3 tools/coast/land.py [--look FOLDER]
+    tools/maps/tight.sh
 
 The shapes in the file say where the land of each region is. Noise bends their shores, rivers carve them (erode.c), and each
 kind of land gets its own ground: snow and bare rock, heath, fields, a delta, desert with canyons, coral isles. The land is
-invented; it is no real place. The file holds pictures one after the other, each with its length in front:
-  1 heights (two bytes in red and green) and the region of each point (blue), 2 the colours of the ground,
+invented; it is no real place. The file holds parts one after the other, each with its length in front:
+  1 heights and the region of each point, in the form of a data/maps/NAME.land (docs/maps.md), 2 the colours of the ground,
   3 lamps (red), ice (green), distance to the border of the region (blue), 4 what stands there, as JSON.
 """
 import ctypes
@@ -25,6 +26,8 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 from scipy.sparse import csr_matrix
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/maps"))
+import pack  # noqa: E402
 COAST = json.loads((ROOT / "data/conquest/coast.json").read_text())
 WIDE, HIGH, S = COAST["wide"], COAST["high"], 3          # S: points of the colours for each metre
 H = 2                                                    # and of the heights
@@ -390,7 +393,9 @@ def main():
     edge[:, 1:] |= big[:, 1:] != big[:, :-1]
     edge[1:] |= big[1:] != big[:-1]
     border = np.clip(distance_transform_edt(~edge) / S / 25 * 255, 0, 255)
-    parts = [picture(np.dstack([form >> 8, form & 255, m["region"]]).astype(np.uint8)), picture((rgb * 255).astype(np.uint8), 90),
+    # Heights and regions in the form of a NAME.land. tools/maps/tight.sh makes it half as large: run it afterwards.
+    ground = struct.pack("<4sHH", b"LAND", form.shape[1], form.shape[0]) + pack.squeeze(np.frombuffer(pack.steps((form.astype(np.int32) - 32768).astype("<i2")).tobytes() + m["region"].astype("u1").tobytes(), "u1"))
+    parts = [ground, picture((rgb * 255).astype(np.uint8), 90),
              picture(np.dstack([lamps * 255, ice * 255, border]).astype(np.uint8), 92), json.dumps(stands, separators=(",", ":")).encode()]
     file = ROOT / "game/maps/conquest.view"
     file.write_bytes(b"".join(struct.pack("<I", len(p)) + p for p in parts))
