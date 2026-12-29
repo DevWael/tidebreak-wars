@@ -67,15 +67,15 @@ public partial class SelfTest
         Check("4 against 4 gives you three friends", Teams(MatchChoice.Setup(7)).Count(c => c == '0') == 4 && MatchChoice.Line == "4 against 4");
         await Hit("Level7Closed");
         await Level(4, "Admiral");
-        await Team(5, 5);
+        await Team(5, 3); // the first that nobody has yet
         await Hit("Country2");
-        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any, true).IsVisibleInTree());
-        await Click(Find<SetupScreen>(main).Single().KeyOf("china", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("the countries have a window of their own", Fits() && Inside() && Find<SetupScreen>(main).Single().KeyOf(MatchChoice.Any).IsVisibleInTree());
+        await Click(Find<SetupScreen>(main).Single().KeyOf("china").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(3);
         await Hit("Country3");
         await Tap(Key.Escape);
         await Frames(3);
-        Check("Esc goes back from the countries to the players", FindButton(main, "4 against 4") != null && MatchChoice.Seats[3].Level == BotLevel.Admiral);
+        Check("Esc goes back from the countries to the players", Find<Button>(main).Any(b => b.Name == "TeamForm" && b.IsVisibleInTree()) && MatchChoice.Seats[3].Level == BotLevel.Admiral);
         MatchSetup own = MatchChoice.Setup(7);
         Check("each place has what was chosen", own.Players.Length == 7 && own.Players[2].Country == "china" && own.Players[4].Computer == BotLevel.Admiral && Teams(own) == "0P 0E 0E 0E 1A 2E 1E", Teams(own));
         Shoot("players-mixed");
@@ -114,7 +114,7 @@ public partial class SelfTest
 
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
-        Check("the places are remembered", kept.GetValue("match", "many").AsBool() && kept.GetValue("match", "players").AsString() == "Easy:germany:0,Easy:china:0,Easy:any:0,Admiral:any:1,Easy:any:4,Easy:any:1,Closed:any:1", kept.GetValue("match", "players").AsString());
+        Check("the places are remembered", kept.GetValue("match", "many").AsBool() && kept.GetValue("match", "players").AsString() == "Easy:germany:0,Easy:china:0,Easy:any:0,Admiral:any:1,Easy:any:2,Easy:any:1,Closed:any:1", kept.GetValue("match", "players").AsString());
         MatchChoice.SetMap(Map.WaddenSea);
         Check("a smaller map takes the first places", Teams(MatchChoice.Setup(7)) == "0P 0E 1E 1E", Teams(MatchChoice.Setup(7)));
         MatchChoice.SetMap(Map.PracticeEight);

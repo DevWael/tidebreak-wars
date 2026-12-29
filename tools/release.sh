@@ -26,6 +26,7 @@ step() { echo "$(date +%H:%M)  $1"; }
 export_for() { # NAME FILE
     step "$1"
     "$godot" --headless --path game --export-release "$1" "../$out/$2" > "$out/$1.log" 2>&1 || { tail -20 "$out/$1.log"; fail "the build for $1 did not work. All of it: $out/$1.log"; }
+    grep -q '^Tight: [1-9]' "$out/$1.log" || fail "the models of $1 were not packed: is the add-on game/addons/tight switched on? All of it: $out/$1.log"
     [ -s "$out/$2" ] || { tail -20 "$out/$1.log"; fail "the build for $1 left no file. Are the export templates there? All of it: $out/$1.log"; }
 }
 step "code"
@@ -34,16 +35,24 @@ dotnet build -v q game/TidebreakWars.csproj > "$out/code.log" 2>&1 || { grep -E 
 step "code for players"
 tools/publish_check.sh > "$out/publish.log" 2>&1 || { tail -8 "$out/publish.log"; fail "the code for players does not build. All of it: $out/publish.log"; }
 step "models and pictures (some minutes the first time)"
-"$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"
+import() { "$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"; }
+import
+# Pictures come out of Godot larger than they need to be: docs/download.md. 3: they were made in another way before, and have to come from Godot once more.
+step "pictures for the download (ten minutes or more the first time)"
+smaller() { dotnet run -c Release --project src/Pictures -- game > "$out/pictures.log" 2>&1; }
+smaller || { [ $? = 3 ] && import && smaller; } || { tail -8 "$out/pictures.log"; fail "the pictures could not be made smaller. All of it: $out/pictures.log"; }
 export_for macOS "TidebreakWars-$version-mac.zip"
 export_for Windows windows/TidebreakWars.exe
 export_for Linux linux/TidebreakWars.x86_64
 step "packing"
-zip -q -j "$out/TidebreakWars-$version-windows.zip" "$out/windows/TidebreakWars.exe"
-zip -q -j "$out/TidebreakWars-$version-linux.zip" "$out/linux/TidebreakWars.x86_64"
+# A first start that was broken off would keep the game from starting ever again.
+for program in "$out/windows/TidebreakWars.exe" "$out/linux/TidebreakWars.x86_64"; do python3 tools/note_last.py "$program" || fail "the list of files in $program could not be put in order"; done
+zip -q -9 -j "$out/TidebreakWars-$version-windows.zip" "$out/windows/TidebreakWars.exe"
+zip -q -9 -j "$out/TidebreakWars-$version-linux.zip" "$out/linux/TidebreakWars.x86_64"
 rm -r "$out/windows" "$out/linux"
 sed 1d "$text" > "$out/text.md"
 ls -lh "$out"/*.zip
+python3 tools/download.py check "$out" 2>&1 | tee "$out/download.log" || true
 [ "${1:-}" = --build ] && exit 0
 
 echo

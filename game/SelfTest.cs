@@ -64,7 +64,7 @@ public partial class SelfTest(Main main) : Node
             return;
         }
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
-        Check("all four levels can be chosen", Enum.GetValues<BotLevel>().All(level => FindButton(main, level.ToString()) is { } start && GetViewport().GetVisibleRect().Encloses(start.GetGlobalRect())));
+        Check("all four levels can be chosen", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && Enum.GetNames<BotLevel>().All(b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains) && GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect())));
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
         MatchChoice.SetSea(SeaSpeed.Normal); // the rest of the test knows the moments of the normal tide
         Check("a new player starts on a big map", MatchChoice.Map == MatchChoice.FirstMap && MatchChoice.Open.Any(m => m.Title == MatchChoice.FirstMap));
@@ -159,6 +159,7 @@ public partial class SelfTest(Main main) : Node
 
     private async Task RunPart()
     {
+        Battle.DivesForTest = true;
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firsthour")) { await CheckFirstHour(); CheckErrors(); return; }
@@ -167,6 +168,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=kit")) { await CheckKit(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weight")) { await CheckWeight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=nature")) { await CheckNature(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
@@ -185,6 +187,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=night")) { await CheckNight(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=weather")) { await CheckWeather(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wild")) { await CheckWild(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=under")) { await CheckUnderSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sea")) { await CheckSea(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=forts")) { await CheckForts(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=places")) { await CheckPlaces(); CheckErrors(); return; }
@@ -199,6 +202,8 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=eleven")) { await CheckEleven(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=sharp")) { await CheckSharp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=daily")) { await CheckDaily(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=isle")) { await CheckIsle(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=hurry")) { await CheckHurry(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=harbour")) { await CheckHarbour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=coast")) { await CheckCoast(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
@@ -250,10 +255,13 @@ public partial class SelfTest(Main main) : Node
         await Click(Find<Button>(main).Single(b => b.Name == "Country1").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
         Check("both unions fly their flags over their command buildings", new[] { "harbour-command", "bastion" }.All(b => Flags.FliesOn(Catalogue.Standard[Catalogue.Standard.Find(b)])));
-        Check("all ten countries can be chosen, for both sides", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id, false).IsVisibleInTree() && setup.KeyOf(n.Id, true).IsVisibleInTree()) && Fits());
-        await Click(setup.KeyOf("germany", true).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Check("all ten countries can be chosen for the enemy", Nation.All.Length == 10 && Nation.All.All(n => n.Flag != null && setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
+        await Click(setup.KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(2);
-        await Click(setup.KeyOf("north-korea", false).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("the own country too, by the picture of it", Nation.All.All(n => setup.KeyOf(n.Id).IsVisibleInTree()) && Fits());
+        await Click(setup.KeyOf("north-korea").GetGlobalRect().GetCenter(), MouseButton.Left);
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
         Check("the countries are remembered", (MatchChoice.Country, MatchChoice.Enemy) == ("north-korea", "germany") && kept.GetValue("match", "country").AsString() == "north-korea" && kept.GetValue("match", "enemy").AsString() == "germany");
@@ -628,7 +636,10 @@ public partial class SelfTest(Main main) : Node
             Check($"the mouse says \"{words}\"", main.Hud!.Part<PointerAdvice>().Said.Contains(words) && Cursors.Now == Cursors.Shape.Move, $"{main.Hud!.Part<PointerAdvice>().Said} {Cursors.Now}");
         }
         if (!battle.Now.Found[1]) await Point(vent, "not explored");
+        // That it floods much later is only told with Shift.
+        Hold(Key.Shift, true);
         await Point(battle.GroundOf(Flats(battle, true)), "floods");
+        Hold(Key.Shift, false);
         // Using an ability ends no order by itself: a tank that locks down gives up its way, and only then the list is empty.
         await Tap(Key.Z, ctrl: true);
         await Click(at(vent), MouseButton.Right);
@@ -687,6 +698,40 @@ public partial class SelfTest(Main main) : Node
         // The unit card does with the mouse what the keys do.
         SelectionPanel card = main.Hud!.Part<SelectionPanel>();
         await Frames(2);
+        Check("three orders and the stance are there at first, with their names", !Settings.AllOrders && card.Buttons.ContainsKey(Act.Retreat) && !card.Buttons.ContainsKey(Act.Patrol) && !card.Buttons.ContainsKey(Act.HoldGround));
+        // Every key of the keyboard gives its order while only the few are shown.
+        var deaf = new List<string>();
+        foreach ((Act act, OrderKind kind) in new[] { (Act.AttackMove, OrderKind.AttackMove), (Act.Patrol, OrderKind.Patrol), (Act.Escort, OrderKind.Escort), (Act.ReverseMove, OrderKind.Reverse) })
+        {
+            await Strike(act);
+            if (battle.Pending != kind) deaf.Add($"{act}: {battle.Pending}");
+            await Tap(Key.Escape);
+        }
+        foreach ((Act act, Stance stance) in new[] { (Act.Aggressive, Stance.Aggressive), (Act.HoldGround, Stance.HoldGround), (Act.HoldFire, Stance.HoldFire), (Act.Guard, Stance.Guard) })
+        {
+            await Strike(act);
+            await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == stance), 60);
+            if (!battle.Selected.All(i => battle.Now.Stances[i] == stance)) deaf.Add($"{act}");
+        }
+        foreach ((Act act, OrderKind kind) in new[] { (Act.Scatter, OrderKind.Move), (Act.Retreat, OrderKind.Retreat), (Act.Stop, OrderKind.None), (Act.AwaitTide, OrderKind.AwaitTide), (Act.Stop, OrderKind.None) }) // waiting is added behind what they do
+        {
+            await Strike(act);
+            bool Heard() => battle.LastOrder?.Kind == kind || battle.Selected.Any(i => battle.Now.Order[i] == kind); // who is safe already stays, and who has nothing to wait for goes on
+            await Until(Heard, 60);
+            if (!Heard()) deaf.Add($"{act}: {string.Join(" ", battle.Selected.Select(i => battle.Now.Order[i]).Distinct())}");
+        }
+        await Strike(Act.GoHome);
+        await Until(() => battle.Selected.All(i => battle.Now.Cares[i]), 60);
+        if (!battle.Selected.All(i => battle.Now.Cares[i])) deaf.Add("GoHome");
+        await Strike(Act.GoHome);
+        await Until(() => battle.Selected.All(i => !battle.Now.Cares[i]), 60);
+        Check("while only the few are shown every key still gives its order", !Settings.AllOrders && deaf.Count == 0, string.Join(", ", deaf));
+        Rect2 plus = card.MoreOrders, first = card.Buttons[Act.AttackMove];
+        await Click(plus.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("the rest opens beside the mouse, and nothing else moves", card.MoreOrders == plus && card.Buttons[Act.AttackMove] == first && new[] { Act.Patrol, Act.Escort, Act.ReverseMove, Act.Scatter, Act.AwaitTide, Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire, Act.GoHome }.All(a => card.Buttons[a].GetCenter().DistanceTo(plus.GetCenter()) < 420 && GetViewport().GetVisibleRect().Encloses(card.Buttons[a])));
+        async Task Strike(Act act) { Combo key = Keys.Get(act); await Tap(key.Code, key.Ctrl, key.Alt, key.Shift); await Frames(2); }
+        Check("one key brings all of them, and they stay", Settings.AllOrders && card.Buttons.ContainsKey(Act.Patrol) && card.Buttons.ContainsKey(Act.HoldGround) && card.Buttons.ContainsKey(Act.GoHome));
         await Click(card.Buttons[Act.AttackMove].GetCenter(), MouseButton.Left);
         bool waits = battle.Pending == OrderKind.AttackMove;
         await Click(card.Buttons[Act.HoldGround].GetCenter(), MouseButton.Left);
@@ -764,7 +809,7 @@ public partial class SelfTest(Main main) : Node
     {
         string[] all = [.. wanted];
         bool mac = Keys.IsMac;
-        Keys.IsMac = true;
+        Keys.IsMac = Look.AllKeys = true;
         foreach (bool longest in (bool[])[false, true])
         {
             if (longest) LongestKeys();
@@ -783,7 +828,7 @@ public partial class SelfTest(Main main) : Node
             }
         }
         Keys.Reset();
-        Keys.IsMac = mac;
+        (Keys.IsMac, Look.AllKeys) = (mac, false);
         Video.Set(Setting.InterfaceSize, 2);
         await Frames(3);
     }
@@ -869,9 +914,9 @@ public partial class SelfTest(Main main) : Node
     private async Task CheckPowers()
     {
         await Press("Easy");
-        await PressRule("None");
+        await Rule("RuleWeaponsLess");
         bool none = MatchChoice.Weapons == MassWeapons.None && new Match(MatchChoice.Setup(1)) is var without && without.IsForbidden(without.World.Types.Find("missile-silo"));
-        await PressRule("All");
+        await Rule("RuleWeaponsMore");
         Check("weapons of mass destruction can be forbidden before the match", none && MatchChoice.Weapons == MassWeapons.All);
         // Nobody plays the other side: the computer would hunt the silo.
         Battle battle = main.StartMatch(MatchSetup.Bases(Seed).With("egypt", "germany"));
@@ -1016,7 +1061,9 @@ public partial class SelfTest(Main main) : Node
         await Frames(3);
 
         battle.SelectAll(null);
+        Settings.SetAllOrders(true); // the few have no key for each stance
         await CheckKeyNames("base", battle, new[] { Act.Structures, Act.Support, Act.Infantry, Act.Vehicles, Act.Aircraft, Act.Ships, Act.Sell, Act.Repair, Act.Wall }.Select(a => $"BuildMenu {a}").Concat(new[] { Act.Aggressive, Act.Guard, Act.HoldGround, Act.HoldFire }.Select(a => $"SelectionPanel {a}")));
+        Settings.SetAllOrders(false);
         battle.Selected.Clear();
 
         // Power: order it, wait, find a place.
@@ -1035,6 +1082,11 @@ public partial class SelfTest(Main main) : Node
         bool placing = battle.Placing == plant;
         await Tap(Key.Escape);
         Check("Esc ends the search for a place and opens no menu", placing && battle.Placing < 0 && !main.HasScreen);
+        await Tap(Key.Y);
+        await Frames(2);
+        await Click(menu.PageBox(Tab.Structures).GetCenter(), MouseButton.Left);
+        Check("from another page one press on the green tab opens it and takes up what is ready", battle.OpenTab == Tab.Structures && battle.Placing == plant, $"{battle.OpenTab} {battle.Placing}");
+        await Tap(Key.Escape);
         await Tap(Key.E); // the open page again takes up what is ready
         int home = battle.Match.World.Map.Home(0, Mover.Land);
         await Point(At(home));
@@ -1264,10 +1316,10 @@ public partial class SelfTest(Main main) : Node
         await Press("Easy");
         await PressRule("Vents only");
         await Press("Rules");
-        bool closed = FindButton(main, "Unlimited money")!.Disabled;
+        bool closed = !Find<Button>(main).Any(b => b.Name == "RuleMoneySwitch");
         await Press("Done");
         await PressRule("With bases");
-        await PressRule("Unlimited money");
+        await Rule("RuleMoneySwitch");
         var kept = new ConfigFile();
         kept.Load("user://match.cfg");
         Check("unlimited money can be chosen for a match with bases, and is remembered", closed && MatchChoice.Setup(1).UnlimitedMoney && kept.GetValue("match", "unlimited_money").AsBool());
@@ -1375,7 +1427,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Rules");
         await Frames(2);
         Shoot("rules-sea");
-        Check("the rules of the match show what the settings chose", FindButton(main, "Off, low water") is { ButtonPressed: true } && Fits());
+        Check("the rules of the match show what the settings chose", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Low water, no tide") && Fits());
         Video.Set(Setting.InterfaceSize, 4);
         await Frames(4);
         Shoot("setup-sea-large");
@@ -1388,7 +1440,7 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         await Press("Rules");
         await Frames(3);
-        await Press("Off, high water");
+        await Turn("RuleSeaMore");
         await Press("Done");
         await Frames(3);
         Shoot("setup-sea");
@@ -1435,6 +1487,7 @@ public partial class SelfTest(Main main) : Node
         await Choose("AtOnceMore");
         await Choose("RecordLess");
         await Choose("CommandersMore");
+        await Choose("RivalsSwitch");
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
@@ -1446,7 +1499,7 @@ public partial class SelfTest(Main main) : Node
         Shoot("settings-Gameplay-changed");
         var kept = new ConfigFile();
         kept.Load("user://settings.cfg");
-        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool() && !kept.GetValue("controls", "camera_shake").AsBool());
+        Check("the page Gameplay starts with the usual match, and its changes are saved", first && Settings.Recording == Recording.Off && kept.GetValue("gameplay", "record").AsString() == "Off" && !Settings.RivalsRemember && !kept.GetValue("gameplay", "rivals_remember").AsBool() && Settings.CommanderTalk == CommanderTalk.Text && kept.GetValue("gameplay", "commanders").AsString() == "Text" && kept.GetValue("gameplay", "speed").AsDouble() == 4 && kept.GetValue("gameplay", "at_once").AsInt32() == 2 && kept.GetValue("gameplay", "stance").AsString() == "HoldGround" && kept.GetValue("controls", "all_abilities").AsBool() && kept.GetValue("controls", "pause_away").AsBool() && !kept.GetValue("controls", "camera_shake").AsBool());
         await Press("Back");
 
         await Press("PLAY");
@@ -1548,7 +1601,7 @@ public partial class SelfTest(Main main) : Node
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-one");
-        Check("the page shows the one match", Says("1") && Says("0 won") && Says("1 lost") && Says("0%") && Fits() && Inside());
+        Check("the page shows the one match", Says("1") && Says("0 of 1") && Says("0%") && Fits() && Inside());
         await Tap(Key.Escape);
         Check("Esc goes back to the first screen", Find<HomeScreen>(main).Any());
 
@@ -1559,14 +1612,18 @@ public partial class SelfTest(Main main) : Node
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(4);
-            foreach ((string group, string first, string strange) in new[] { ("Countries", "United States", "The United Islands Of The Southern Sea"), ("Levels", "Easy", "Grand Admiral of the Fleet"), ("Maps", MatchChoice.Maps[0].Title, "The long shore between the two old lighthouses"), ("Kinds of match", "With bases", "King of the harbour with eight teams") })
+            foreach ((string group, string first, string strange) in new[] { ("Countries", "United States", "The United Islands Of The Southern Sea"), ("Levels", "Easy", "Grand Admiral of the Fleet"), ("Coasts", MatchChoice.Maps[0].Title, "The long shore between the two old lighthouses"), ("Kinds of match", "With bases", "King of the harbour with eight teams") })
             {
                 await Press(group);
                 await Frames(3);
                 Shoot($"record-{group.ToLower().Replace(' ', '-')}-{name}");
-                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says("1,000") && Says(first) && Says(strange) && Fits() && Inside());
+                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says($"{Records.Book.Tally.All.Won:N0} of 1,000") && Says(first) && Says(strange) && Fits() && Inside());
             }
             Check("a table of few rows needs no scroll bar", !Find<ScrollContainer>(main).First().GetVScrollBar().Visible);
+            await Press("Last matches");
+            await Frames(3);
+            Shoot($"record-last-matches-{name}");
+            Check($"the last matches fit at the {name} size", Says("The newest 50 of 1,000") && Fits() && Inside());
             Check("only the newest matches are listed", Find<Label>(main).Count() < 700, $"{Find<Label>(main).Count()} labels");
             await Tap(Key.Delete);
             await Frames(2);
@@ -1689,10 +1746,10 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == text);
-        Node? News() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "News");
-        Node? Medals() => Find<PanelContainer>(main).FirstOrDefault(p => p.Name == "Medals");
-        // Godot numbers equal names, so the cards are known by their picture. The headings have one too.
-        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is PanelContainer)];
+        Node? News() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "News");
+        Node? Medals() => Find<HBoxContainer>(main).FirstOrDefault(p => p.Name == "Medals");
+        // Godot numbers equal names, so the cards are known by their picture.
+        MedalPicture[] Cards() => [.. Find<MedalPicture>(main).Where(p => p.GetParent()?.GetParent() is Button)];
 
         // The page of the medals: from the page of the matches, with nothing, with some and with all, at the smallest and the largest text.
         async Task CheckMedals()
@@ -1705,18 +1762,28 @@ public partial class SelfTest(Main main) : Node
                 await Press("YOUR RECORD");
                 await Press("Medals");
                 int won = Records.Book.Medals.Count(m => m.Won != null);
-                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count) && Says($"{won} of {Medal.All.Count}"), $"{won} won");
+                Check($"the page of the medals has {what} of them won", (what == "none" ? won == 0 : what == "all" ? won == Medal.All.Count : won > 5 && won < Medal.All.Count), $"{won} won");
                 foreach ((int size, string name) in new[] { (4, "large"), (0, "small") })
                 {
                     Video.Set(Setting.InterfaceSize, size);
                     await Frames(4);
                     Shoot($"medals-{what}-{name}");
-                    Check($"all medals are there with their names and conditions, and fit at the {name} size", Cards().Length == Medal.All.Count && Medal.All.All(m => Says(m.Name) && Says(m.About)) && Fits() && Inside() && Whole());
+                    MedalPicture[] cards = Cards();
+                    bool tells = true, fits = true;
+                    foreach (Medal medal in Medal.All)
+                    {
+                        Vector2 place = Window(cards.First(c => Find<Label>(c.GetParent()).Any(l => l.Text == medal.Name)).GetGlobalRect().GetCenter());
+                        Input.ParseInputEvent(new InputEventMouseMotion { Position = place, GlobalPosition = place });
+                        await Frames(2);
+                        tells &= Says(medal.About);
+                        fits &= Fits() && Inside();
+                    }
+                    Check($"all medals are there with their names, the one under the mouse says what it is for, and all fits at the {name} size", cards.Length == Medal.All.Count && tells && fits && Whole(), $"{tells} {fits}");
                 }
                 await Tap(Key.Delete);
                 Check("the key Del deletes nothing while no matches are seen", FindButton(main, "Keep it") == null);
-                await Press("Matches");
-                Check("Matches leads back to the first page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
+                await Press("Record");
+                Check("Record leads back to its page", (what == "none" ? Says("NO MATCHES YET") : FindButton(main, "Last matches") != null) && Cards().Length == 0);
             }
             Vector2 toMedals = FindButton(main, "Medals")!.GetGlobalRect().GetCenter();
             await Press("Delete the record");
@@ -1729,11 +1796,7 @@ public partial class SelfTest(Main main) : Node
             await Press("Medals");
             Video.Set(Setting.InterfaceSize, 4);
             await Frames(4);
-            VScrollBar bar = Find<ScrollContainer>(main).Single().GetVScrollBar();
-            Button(Window(Cards()[0].GetGlobalRect().GetCenter()), MouseButton.WheelDown, true);
-            await Frames(3);
-            Shoot("medals-all-large-end");
-            Check("one turn of the wheel moves the medals by one whole row", !bar.Visible || Mathf.IsEqualApprox((float)bar.Value, (float)bar.Step) && Whole(), $"at {bar.Value} of {bar.MaxValue - bar.Page}, a row is {bar.Step}");
+            Check("the medals need no list that scrolls", !Find<ScrollContainer>(main).Any() && Whole());
             System.IO.File.AppendAllText(ProjectSettings.GlobalizePath(SampleRecord.Path), "broken\n");
             Records.Reload();
             await Tap(Key.Escape);
@@ -1752,22 +1815,8 @@ public partial class SelfTest(Main main) : Node
             await Frames(3);
         }
 
-        // What a card says is inside it. Only one row may be cut, to show that the list goes on.
-        bool Whole()
-        {
-            ScrollContainer list = Find<ScrollContainer>(main).Single();
-            Rect2 room = list.GetGlobalRect().Grow(1);
-            int cut = 0;
-            foreach (Control card in Cards().Select(c => c.GetParent().GetParent<Control>()))
-            {
-                Rect2 edge = card.GetGlobalRect();
-                if (edge.Intersects(room.Grow(-3)) && !room.Encloses(edge)) cut++;
-                foreach (Label label in Find<Label>(card)) if (!edge.Encloses(label.GetGlobalRect())) { GD.Print($"     '{label.Text}' leaves its medal"); return false; }
-            }
-            if (cut <= (list.GetVScrollBar().Visible ? Enum.GetValues<MedalRank>().Length : 0)) return true;
-            GD.Print($"     {cut} medals are cut");
-            return false;
-        }
+        // Each medal is on the screen, and its name is inside its card.
+        bool Whole() => Cards().Select(c => c.GetParent().GetParent<Control>()).All(card => GetViewport().GetVisibleRect().Encloses(card.GetGlobalRect()) && Find<Label>(card).All(l => card.GetGlobalRect().Encloses(l.GetGlobalRect())));
         RecordBook Again() => new(ProjectSettings.GlobalizePath(SampleRecord.Path)); // reads the file once more
         async Task<Battle> Begun()
         {
@@ -1810,6 +1859,20 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>Changes a rule of the match in the window behind "Rules".</summary>
+    /// <summary>One press on the switch or an arrow of a rule, in the window that is open.</summary>
+    private Task Turn(string key) => Click(Find<Button>(main).Single(b => b.Name == key && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+
+    /// <summary>The same with the window opened before and closed after it.</summary>
+    private async Task Rule(string key)
+    {
+        await Press("Rules");
+        await Frames(2);
+        await Turn(key);
+        await Frames(2);
+        await Press("Done");
+        await Frames(3);
+    }
+
     private async Task PressRule(string rule)
     {
         if (FindButton(main, rule) == null) await Press("Rules");
@@ -1878,6 +1941,7 @@ public partial class SelfTest(Main main) : Node
         kept.Load("user://settings.cfg");
         Check("only the changed keys are saved", kept.GetSectionKeys("keys").Order().SequenceEqual(["Scatter", "Stop", "View2"]), string.Join(" ", kept.GetSectionKeys("keys")));
         await Tap(Key.Escape);
+        await Click(FindButton(main, "How to play")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         await Click(FindButton(main, "All keys")!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Check("the list of keys says what they do now", Find<HBoxContainer>(main).Any(row => row.Name == "KeyOfStop" && Find<Label>(row).Any(l => l.Text == "K") && !Find<Label>(row).Any(l => l.Text == "S")));
         await Tap(Key.Escape);
@@ -2159,7 +2223,20 @@ public partial class SelfTest(Main main) : Node
     }
 
     /// <summary>Clicks a button of a menu by its text.</summary>
-    private Task Press(string text) => Click(FindButton(main, text)!.GetGlobalRect().GetCenter(), MouseButton.Left);
+    private async Task Press(string text)
+    {
+        // What was played stands behind one key of the first screen.
+        string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
+        if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        Button? key = FindButton(main, page == null ? text : Shown(page));
+        // Not a key, but a line in the list of a field: the field first.
+        if (key == null && Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(text)) is { } field)
+        {
+            await Click(field.GetGlobalRect().GetCenter(), MouseButton.Left);
+            key = Find<Button>(main).First(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Says) && b.GetMeta(ChoiceScreen.Says).AsString() == text);
+        }
+        await Click(key!.GetGlobalRect().GetCenter(), MouseButton.Left);
+    }
 
     private async Task Click(Vector2 place, MouseButton button, bool ctrl = false, bool alt = false, bool shift = false, bool twice = false)
     {

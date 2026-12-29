@@ -186,7 +186,7 @@ public sealed partial class SignWheel(Hud hud) : HudPart(hud)
             float light = Works(n) ? 1 : 0.35f;
             Relief(this, SignMarks.All[n].Icon, place - new Vector2(0, 9), 36, n == at ? new Color(Gold, light) : new Color(Brass.Lightened(0.3f), light));
             string name = T(SignMarks.All[n].Name);
-            Plain(this, place + new Vector2(0, 25), name, Shrunk(name, 16, 92, Title), new Color(n == at ? Gold : Ink, light), HorizontalAlignment.Center, Title);
+            Plain(this, place + new Vector2(0, 25), name, Shrunk(name, Kit.Mark, 92, Title), new Color(n == at ? Gold : Ink, light), HorizontalAlignment.Center, Title);
         }
         DrawCircle(middle, Inner, new Color(Dark, 0.96f), true, -1, true);
         DrawArc(middle, Inner, 0, Mathf.Tau, 48, new Color(Brass, 0.7f), 1.5f, true);
@@ -202,7 +202,7 @@ public sealed partial class SignWheel(Hud hud) : HudPart(hud)
         var shape = new List<Vector2>();
         for (int n = 0; n <= 16; n++) shape.Add(middle + Vector2.FromAngle(at - wide / 2 + wide * n / 16) * Outer);
         for (int n = 16; n >= 0; n--) shape.Add(middle + Vector2.FromAngle(at - wide / 2 + wide * n / 16) * Inner);
-        DrawColoredPolygon([.. shape], new Color("24506f"));
+        DrawColoredPolygon([.. shape], Kit.Lit);
         DrawPolyline([.. shape, shape[0]], Gold, 2.5f, true);
     }
 }

@@ -78,7 +78,11 @@ public partial class Stalls : Node
         Write();
     }
 
-    private new void Ready() => _scripts = Stopwatch.GetTimestamp();
+    private new void Ready()
+    {
+        _scripts = Stopwatch.GetTimestamp();
+        Spent.Rest(); // or the last part would get all the time in which the engine draws
+    }
     private void Drawn() => _drawn = Stopwatch.GetTimestamp();
 
     private static double Ms(long from, long to) => (to - from) * 1000.0 / Stopwatch.Frequency;
@@ -115,7 +119,7 @@ public partial class Stalls : Node
         if (_fresh && Ms(_wrote, now) > 5000) Write();
     }
 
-    private static ulong Shaders => DisplayServer.GetName() == "headless" ? 0 : Graphics.Compiled();
+    private static ulong Shaders => DisplayServer.GetName() == "headless" ? 0 : Ahead.Shaders;
 
     private static string N1(double number) => number.ToString("0.#", CultureInfo.InvariantCulture); // no text
 

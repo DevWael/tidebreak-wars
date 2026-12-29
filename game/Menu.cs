@@ -34,12 +34,27 @@ public static partial class Menu
         return copy;
     }
 
+    /// <summary>The ground of a plain key, for a tile that draws one on itself.</summary>
+    public static StyleBox Plain(bool hot) => hot ? Steel("#38596b", "#1b3240", "#b5d6e6") : Steel("#27414f", "#12222c", "#587382");
+
+    /// <summary>The same for what is chosen, and for what does not work now.</summary>
+    public static StyleBox Lit() => Steel("#2b7fae", "#174a6b", "#8fdcf5", chosen: true);
+    public static StyleBox Idle() => Steel("#15242d", "#0c171e", "#2a3b46");
+
     private static string Number(float value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The frame of the battle screen as the ground of a panel.</summary>
+    private static Texture2D? _frame;
+
+    /// <summary>The ground of a panel: dark glass in a steel edge with cut corners, and a plate that holds each of them.</summary>
     public static StyleBox Frame(float sides = 28, float above = 22)
     {
-        var frame = new Plate(Look.Frame, Look.FrameSide, Look.Corner);
+        string plate = $"<path d='M9.300 1.800H20L16.500 6H11.200L6 11.200V16.500L1.800 20V9.300z' fill='#{Kit.Corner.ToHtml(false)}' stroke='#03080b' stroke-width='.8'";
+        _frame ??= Look.Drawn(Look.FrameSide,
+            "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a303d'/><stop offset='.35' stop-color='#0b1a23'/><stop offset='1' stop-color='#050d13'/></linearGradient></defs>" +
+            "<path d='M9 1.500H63L70.500 9V63L63 70.500H9L1.500 63V9z' fill='url(#g)' fill-opacity='.97' stroke='#03080b' stroke-width='3'/>" +
+            "<path d='M9.500 2.500H62.500L69.500 9.500V62.500L62.500 69.500H9.500L2.500 62.500V9.500z' fill='none' stroke='#4d6472' stroke-width='1.600'/>" +
+            $"{plate}/>{plate} transform='matrix(-1 0 0 1 72 0)'/>{plate} transform='matrix(1 0 0 -1 0 72)'/>{plate} transform='matrix(-1 0 0 -1 72 72)'/>");
+        var frame = new Plate(_frame, Look.FrameSide, Look.Corner);
         (frame.ContentMarginLeft, frame.ContentMarginRight, frame.ContentMarginTop, frame.ContentMarginBottom) = (sides, sides, above, above);
         return frame;
     }
@@ -68,7 +83,8 @@ public static partial class Menu
     /// <param name="option">A choice or the name of a page, not an action.</param>
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
-        if (wide > 0) size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
+        (size, high) = (Kit.Letters(size), Kit.Height(high));
+        if (wide > 0 && text != "") size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
         var button = new Button { Text = option ? Shown(text) : Shown(text).Caps(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
@@ -78,6 +94,7 @@ public static partial class Menu
             button.AddThemeConstantOverride("h_separation", 10);
             if (text == "") button.IconAlignment = HorizontalAlignment.Center;
         }
+        button.MouseEntered += () => { if (!button.Disabled) Main.Point(); };
         button.Pressed += Main.Click;
         button.Pressed += press;
         if (kind == Kind.Main) button.SetMeta(PadMenus.Main, true);
@@ -89,7 +106,7 @@ public static partial class Menu
     public static Button[] Choice(Container into, string[] options, int chosen, Action<int> choose, float wide = 0, float high = 40, int size = 18)
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
+        row.AddThemeConstantOverride("separation", 8);
         into.AddChild(row);
         var group = new ButtonGroup();
         var keys = new Button[options.Length];
@@ -126,11 +143,15 @@ public static partial class Menu
     public static (Control Root, VBoxContainer Body) Window(Control over, string title, float wide, Action close)
     {
         (Control root, VBoxContainer body) = Over(over, wide, close);
-        HBoxContainer head = Row(body, 18);
-        Heading(head, title, 34).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        Key(head, T("Done"), close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Heading(body, title, Kit.Page);
         Line(body);
-        return (root, body);
+        VBoxContainer inside = Column(body, 12);
+        // As on every page: what brings one on is golden and stands at the end of the foot.
+        HBoxContainer foot = Row(body, 12);
+        foot.Name = "Foot"; // no text
+        Gap(foot);
+        Key(foot, T("Done"), close, 220, Kit.High, Kind.Main, Kit.Title);
+        return (root, inside);
     }
 
     /// <summary>The same panel for a question about something that cannot be undone. Its answers go into the body. A click beside it means no.</summary>
@@ -145,16 +166,19 @@ public static partial class Menu
 
     private static (Control Root, VBoxContainer Body) Over(Control over, float wide, Action close)
     {
-        var root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
+        var root = new Control { Theme = Theme, MouseFilter = Control.MouseFilterEnum.Stop };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         over.AddChild(root);
-        var shade = new ColorRect { Color = new Color(0.005f, 0.02f, 0.032f, 0.78f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var shade = new ColorRect { Color = new Color(0.005f, 0.02f, 0.032f, 0.90f), MouseFilter = Control.MouseFilterEnum.Ignore };
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(shade);
         root.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) close(); };
         var centre = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         centre.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(centre);
+        // Every window comes in the same short way.
+        root.Modulate = new Color(1, 1, 1, 0);
+        root.CreateTween().TweenProperty(root, "modulate:a", 1f, 0.12f); // no text
         return (root, Panel(centre, Tight ? 10 : 14, wide, sides: 32, above: Tight ? 20 : 26));
     }
 
@@ -162,11 +186,11 @@ public static partial class Menu
     public static Button Link(Container into, string text, Action press, int size = 18)
     {
         var button = new Button { Text = Shown(text), FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
-        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0.55f : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed"]) button.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Dark, state == "normal" ? 0 : 0.8f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 3, ContentMarginBottom = 4 });
         button.AddThemeColorOverride("font_color", Quiet);
         button.AddThemeColorOverride("font_hover_color", Ink);
         button.AddThemeFontOverride("font", Look.Strong);
-        button.AddThemeFontSizeOverride("font_size", size);
+        button.AddThemeFontSizeOverride("font_size", Kit.Letters(size));
         button.Pressed += Main.Click;
         button.Pressed += press;
         into.AddChild(button);
@@ -196,7 +220,7 @@ public static partial class Menu
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {
         var label = new Label { Text = Shown(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeFontSizeOverride("font_size", Kit.Letters(size));
         label.AddThemeColorOverride("font_color", colour ?? Ink);
         label.AddThemeConstantOverride("line_spacing", 3);
         if (font != null) label.AddThemeFontOverride("font", font);
@@ -240,7 +264,7 @@ public static partial class Menu
     public static HBoxContainer Row(Container into, int gap = 12)
     {
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", gap);
+        row.AddThemeConstantOverride("separation", Kit.Gap(gap));
         into.AddChild(row);
         return row;
     }
@@ -249,7 +273,7 @@ public static partial class Menu
     {
         var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         if (fills) column.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        column.AddThemeConstantOverride("separation", gap);
+        column.AddThemeConstantOverride("separation", Kit.Gap(gap));
         into.AddChild(column);
         return column;
     }
@@ -354,7 +378,7 @@ public static partial class Menu
         public override void _Draw()
         {
             DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.012f, 0.035f, 0.055f, 0.80f));
-            DrawRect(new Rect2(0, Size.Y - 2, Size.X, 1), new Color(Look.Brass, 0.65f));
+            DrawRect(new Rect2(0, Size.Y - 2, Size.X, 1), Kit.Corner);
             DrawRect(new Rect2(0, Size.Y - 1, Size.X, 1), new Color(0, 0, 0, 0.8f));
         }
     }
@@ -379,7 +403,7 @@ public static partial class Menu
     /// <summary>For the parts that Godot draws by itself.</summary>
     public static Theme Theme => _theme ??= MakeTheme();
 
-    /// <summary>After another language was chosen: the switches have a word on them.</summary>
+    /// <summary>After another language was chosen: the switches turn round.</summary>
     internal static void ForgetTheme() => _theme = null;
 
     private static Theme MakeTheme()
@@ -407,17 +431,11 @@ public static partial class Menu
         theme.SetStylebox("slider", "HSlider", Bar("0a161d", "3c5563", 12));
         theme.SetStylebox("grabber_area", "HSlider", Bar("2f87b7", "8fdcf5", 12));
         theme.SetStylebox("grabber_area_highlight", "HSlider", Bar("3f9dd0", "c5eefc", 12));
-        // A switch says in words how it stands: colour alone is not enough.
+        // A tick or a cross says how it stands, the same in every language: colour alone is not enough. The knob goes the way of the writing.
         const string plate = "<path d='M7 1H71L77 7V25L71 31H7L1 25V7z' ";
-        Texture2D on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/><path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/><path fill='none' stroke='#fff' stroke-width='2.600' d='M19 10.500h3.500l2.500 2.500v6l-2.500 2.500h-3.500l-2.500-2.500v-6zM31 23V10.500L38.500 21.500V9'/>");
-        Texture2D off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/><path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.400' d='M39 10.500h3.500l2.500 2.500v6l-2.500 2.500h-3.500l-2.500-2.500v-6zM51 23V10.500h6.500M51 16.500h5.500M63 23V10.500h6.500M63 16.500h5.500'/>");
-        if (!Language.IsEnglish)
-        {
-            // Signs instead of the English words, and the knob goes the way of the writing.
-            string ways = Language.Rtl ? "<g transform='matrix(-1 0 0 1 78 0)'>" : "<g>";
-            on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/>" + ways + "<path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/></g><path fill='none' stroke='#fff' stroke-width='3' d='" + (Language.Rtl ? "M44 16.500l5 5L59 10.500" : "M19 16.500l5 5L34 10.500") + "'/>");
-            off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/>" + ways + "<path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.800' d='M46 10.500l11 11M57 10.500l-11 11'/></g>");
-        }
+        string ways = Language.Rtl ? "<g transform='matrix(-1 0 0 1 78 0)'>" : "<g>";
+        Texture2D on = Drawing(78, 32, plate + "fill='#1f6f9c' stroke='#8fdcf5' stroke-width='1.600'/>" + ways + "<path d='M54 5H69L73 9V23L69 27H54L50 23V9z' fill='#eaf4f8'/></g><path fill='none' stroke='#fff' stroke-width='3' d='" + (Language.Rtl ? "M44 16.500l5 5L59 10.500" : "M19 16.500l5 5L34 10.500") + "'/>");
+        Texture2D off = Drawing(78, 32, plate + "fill='#101c23' stroke='#5a7280' stroke-width='1.600'/>" + ways + "<path d='M9 5H24L28 9V23L24 27H9L5 23V9z' fill='#7d929d'/><path fill='none' stroke='#a9bfca' stroke-width='2.800' d='M46 10.500l11 11M57 10.500l-11 11'/></g>");
         foreach (string mirrored in (ReadOnlySpan<string>)["", "_mirrored"])
         {
             theme.SetIcon("checked" + mirrored, "CheckButton", on); theme.SetIcon("unchecked" + mirrored, "CheckButton", off);
@@ -429,7 +447,7 @@ public static partial class Menu
         return theme;
     }
 
-    /// <summary>A switch with "on" or "off" on it.</summary>
+    /// <summary>A switch with a tick or a cross on it.</summary>
     public static CheckButton Switch(Container into, bool on, Action<bool> turn)
     {
         var button = new CheckButton { ButtonPressed = on, FocusMode = Control.FocusModeEnum.None, MouseFilter = Control.MouseFilterEnum.Pass, MouseDefaultCursorShape = Control.CursorShape.PointingHand, CustomMinimumSize = new Vector2(82, 36) };

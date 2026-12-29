@@ -7,14 +7,32 @@ namespace TidebreakWars.Game;
 // lost in the middle of a call then, and the program ends or prints "Handle is not initialized". src/Holder keeps it from happening: see docs/hunt.md.
 public partial class SelfTest
 {
-    /// <summary>--hard: the clean-up never rests. Short tests of one kind of call find more so.</summary>
+    /// <summary>--hard: the clean-up never rests. Short tests of one kind of call find more so, and the game hardly gets on.</summary>
     private static readonly bool Hard = OS.GetCmdlineUserArgs().Contains("--hard");
+
+    private static readonly Lock Broom = new();
+
+    // The whole game stands still while the clean-up is at work. Two who sweep without a rest took turns, and left three hundredths of a processor to the
+    // game: this part needed four minutes instead of one and a half, or did not end. So the game has as long afterwards as the clean-up took.
+    private static void Sweep()
+    {
+        GC.KeepAlive(new byte[2000]);
+        if (Hard) { GC.Collect(0); Thread.Yield(); return; }
+        lock (Broom)
+        {
+            long from = System.Diagnostics.Stopwatch.GetTimestamp();
+            GC.Collect(0);
+            long until = 2 * System.Diagnostics.Stopwatch.GetTimestamp() - from;
+            while (System.Diagnostics.Stopwatch.GetTimestamp() < until) Thread.SpinWait(20);
+        }
+    }
 
     private async Task CheckCleanUp()
     {
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--whole=")) is { } whole) { await PlayWhole(int.Parse(whole[8..])); return; }
         int seconds = int.Parse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--seconds="))?[10..] ?? "60"), shown = 0, matches = 0;
         bool ends = false;
-        Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { for (int k = 1; !Volatile.Read(ref ends); k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }))];
+        Task[] sweepers = [.. Enumerable.Range(0, 2).Select(_ => Task.Run(() => { while (!Volatile.Read(ref ends)) Sweep(); }))];
         RenderingServer.RenderLoopEnabled = false;
         ulong stop = Time.GetTicksMsec() + (ulong)seconds * 1000;
         string map = MatchChoice.Plan.Title;
@@ -74,10 +92,37 @@ public partial class SelfTest
         async Task Show(string page, int frames) { if (Time.GetTicksMsec() > stop) return; main.Preview(page); await Frames(frames); shown++; }
     }
 
+    /// <summary>--whole=3: whole matches of two computers, drawn, one after the other, and somebody who looks around in them. With --sweep, or with the clean-up as it comes: then it says how often a player would meet a fault.</summary>
+    private async Task PlayWhole(int matches)
+    {
+        double minutes = 0;
+        for (int n = 0; n < matches; n++)
+        {
+            string map = MatchChoice.Maps[n % MatchChoice.Maps.Length].Title;
+            Battle battle = main.StartMatch(MatchSetup.Teams(Seed + (ulong)n, map, "1v1", BotLevel.Hard, false));
+            await Until(() => !Find<LoadingScreen>(main).Any(), 3000);
+            while (battle.Speed < 16) await Tap(Key.Period);
+            for (int look = 0; battle.Match.Winner < 0 && battle.Match.World.Tick < 60 * 60 * Tide.TicksPerSecond; look++)
+            {
+                // To a unit somewhere, near and far.
+                World world = battle.Match.World;
+                int[] alive = [.. Enumerable.Range(0, Math.Min(world.Count, battle.Now.Count)).Where(i => battle.Now.Alive[i])];
+                if (alive.Length > 0) battle.LookAt(Flat(battle.Now.Place[alive[look * 37 % alive.Length]]));
+                await Frames(60);
+            }
+            minutes += battle.Match.World.Tick / 1200.0;
+            GD.Print($"     match {n + 1} on {map}: {battle.Match.World.Tick / 1200.0:F1} minutes, side {battle.Match.Winner} wins, {minutes:F0} minutes in all, after {Time.GetTicksMsec() / 60_000.0:F0} minutes, {GC.CollectionCount(0)} clean-ups, {GC.CollectionCount(2)} of all");
+            await Until(() => main.HasScreen, 600);
+            await Frames(60);
+            main.ShowHome();
+            await Frames(10);
+        }
+        Check($"{matches} whole matches, {minutes:F0} minutes, were drawn to their end", minutes > 0);
+    }
+
     /// <summary>With --sweep, for any part.</summary>
     private static void SweepAlways()
     {
-        // A short rest now and then: without it they can take all the time of the game.
-        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { for (int k = 1; !Beside.Ends; k++) { GC.KeepAlive(new byte[2000]); GC.Collect(0); if (k % 20 == 0 && !Hard) Thread.Sleep(1); else Thread.Yield(); } }); // no text
+        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { while (!Beside.Ends) Sweep(); }); // no text
     }
 }

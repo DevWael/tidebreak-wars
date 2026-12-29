@@ -96,7 +96,7 @@ internal sealed partial class Referee
     public void SetFrame(MatchSetup frame, WaveSide? waves = null, StorySide? story = null)
     {
         if (RaceRuns || story != null && _members.Count > 2) return; // nobody is sent away by it
-        if (frame.Survival) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
+        if (frame.AgainstOne) waves ??= Table.Waves ?? new WaveSide(); else waves = null;
         int room = RoomOf(frame), teams = MapFile.PlacesOf(frame.Map);
         Chair[] chairs = Table.Chairs;
         Member[] stay = [.. _members.Where(m => StaysReady(m.Chair))]; // before anybody moves
@@ -123,7 +123,7 @@ internal sealed partial class Referee
         TellTable();
     }
 
-    internal static int RoomOf(MatchSetup frame) => frame.Mission != null ? 2 : MapFile.PlacesOf(frame.Map) is var starts && frame.Survival ? Math.Min(Together.Table.MostDefenders, Math.Max(2, starts - 1)) : starts == 2 ? 4 : starts;
+    internal static int RoomOf(MatchSetup frame) => frame.Mission != null ? 2 : MapFile.PlacesOf(frame.Map) is var starts && frame.AgainstOne ? Math.Min(Together.Table.MostDefenders, Math.Max(2, starts - 1)) : starts == 2 ? 4 : starts;
 
     /// <summary>The host changes a place: his own, that of a computer, or an open one. A place with a person he can only close, and then the person has to go; he can also put him into a team.</summary>
     public void SetChair(int n, Chair chair)
@@ -284,7 +284,7 @@ internal sealed partial class Referee
             ComeBack(known, pipe, has, builds, now);
             return;
         }
-        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; ShowTable(known); return; }
+        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } (known.Pipe, _peersChanged) = (pipe, true); ShowTable(known); return; } // the others have to know where he is now
         int chair = Array.FindIndex(Table.Chairs, c => c.Kind == ChairKind.Open);
         if (_members.Count > 0 && chair < 0 || Closed) { Refuse(Refusal.Full); return; }
         chair = _members.Count == 0 ? 0 : FindPlace(print, chair);
@@ -653,7 +653,7 @@ internal sealed partial class Referee
         {
             // I became the host in the middle of the match and have never seen the table.
             // The waves of survival are the last player and have no chair.
-            chairs = [.. (Setup.Survival ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
+            chairs = [.. (Setup.AgainstOne ? Setup.Players.SkipLast(1) : Setup.Players).Select(p => new Chair(p.Computer is null ? ChairKind.Open : ChairKind.Computer, p.Side, p.Country ?? Together.Table.Any, p.Colour ?? -1, p.Start ?? -1, p.Computer ?? BotLevel.Medium))];
             foreach (Member member in _members) member.Chair = member.Player;
             if (Setup.Mission is { } played) // only the two persons have a chair
             {
@@ -670,7 +670,7 @@ internal sealed partial class Referee
             else if (chairs[n].Kind == ChairKind.Person) chairs[n] = new Chair(ChairKind.Open, chairs[n].Team);
         StorySide? story = Setup.Mission is not { } mission ? null : new StorySide(mission, Setup.Players.First(p => p.Side != 0).Computer ?? BotLevel.Medium, here[0].Player != 0);
         if (story != null) for (int n = 0; n < chairs.Length; n++) chairs[n] = story.Dress(n, chairs[n]);
-        WaveSide? waves = !Setup.Survival ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
+        WaveSide? waves = !Setup.AgainstOne ? null : Table.Waves ?? new WaveSide(Setup.Players[^1].Computer ?? BotLevel.Medium, Setup.Players[^1].Country ?? Together.Table.Any);
         Table = new Table(Setup with { Players = [], Shared = false }, chairs, waves, story);
         ForgetMatch(here);
         SeatThoseWhoWatched();

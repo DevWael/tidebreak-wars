@@ -53,7 +53,10 @@ public partial class Main
         _comeback = null; // the last battle takes the rest of the film with it, and this is still needed
         Tape tape = telling.Tape;
         var chronicle = tape.Chronicle.Until(tick);
-        try { await Build(tape.Setup, () => comeback.At(tick), chronicle: chronicle, whatIf: (telling.Head.Me, place)); }
+        // The ships that he had seen go down lie there again. The list goes with the last battle, so it is taken before.
+        int side = tape.Setup.Players[telling.Head.Me].Side;
+        Sunk[] sunken = [.. (_filmWork?.Show.Sunken.Until(tick) ?? []).Where(s => (s.Known >> side & 1) != 0)];
+        try { await Build(tape.Setup, () => comeback.At(tick), chronicle: chronicle, whatIf: (telling.Head.Me, place, sunken)); }
         catch (Exception problem)
         {
             if (Beside.Ends) return;
@@ -71,7 +74,7 @@ public partial class Main
         _loading = true;
         var screen = new LoadingScreen(tape.Setup);
         Show(screen);
-        screen.Show(T("Loading"), 0.04f);
+        screen.Show(0.04f);
         DropFilm();
         byte player = Battle.Player;
         try { await Beside.Run(() => _ = Landscape.Of(tape.Setup.Map).Mini); }
@@ -92,7 +95,7 @@ public partial class Main
         while (SagaNow() == null)
         {
             if (work.Show.Timeline is { Done: true, Reached: <= 0 } || telling.Failed) break; // nothing of it can be played
-            screen.Show(T("Loading"), 0.05f + 0.93f * Math.Max(0, work.Show.Timeline.Reached) / Math.Max(1, tape.Ticks));
+            screen.Show(0.05f + 0.93f * Math.Max(0, work.Show.Timeline.Reached) / Math.Max(1, tape.Ticks));
             if (!await Goes()) return;
         }
         _loading = false;

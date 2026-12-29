@@ -12,7 +12,7 @@ namespace TidebreakWars.Game;
 public static class Budget
 {
     /// <summary>How often one point may look into a picture at most, with every branch taken. What is not named here may do it 12 times.</summary>
-    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
+    private static readonly Dictionary<string, int> Looks = new() { ["ground"] = 45, ["water"] = 32, ["dive_light"] = 17 /* only while a camera is in the water: 14 steps through the shafts of light */, ["wave"] = 18, ["unit"] = 9, ["building"] = 9, ["scenery"] = 3, ["effect"] = 2, ["own_paper"] = 50 /* a page of the menu, with no battle behind it */ };
     /// <summary>Triangles of the ground of a whole map, and of all plants, rocks and houses in the fullest view from the normal height.</summary>
     public const int Ground = 330_000, GroundShadow = 120_000, Scenery = 650_000;
     /// <summary>Triangles of one unit, squad member or building from near, and seen from far, when hundreds are on the screen.</summary>
@@ -51,7 +51,14 @@ public static class Budget
             if (ground > Ground) wrong.Add($"the ground of {plan.Title} has {ground:N0} triangles, {Ground:N0} are allowed");
             if (shadow > GroundShadow) wrong.Add($"the ground of {plan.Title} throws shadows with {shadow:N0} triangles, {GroundShadow:N0} are allowed");
             if (full > Scenery) wrong.Add($"plants, rocks and houses of {plan.Title} have {full:N0} triangles around {where.X:F0}, {where.Y:F0}, {Scenery:N0} are allowed");
+            var things = new Scenery(land, false);
+            wrong.AddRange(Gaps(things).Select(gap => $"{plan.Title}: {gap}"));
+            things.Free();
         }
+        var ship = new Node3D();
+        ShipModel.Put(ship);
+        wrong.AddRange(Gaps(ship).Select(gap => $"the ghost ship: {gap}"));
+        ship.Free();
         int near = 0, far = 0;
         foreach (string file in UnitModels.Files.Concat(BuildingModels.Files).Concat(GiantModels.All))
         {
@@ -69,6 +76,22 @@ public static class Budget
         GD.Print($"     life: up to {alive:N0} of {LifeNear:N0} triangles from near, {tiny} of {LifeFar} from far");
         GD.Print($"     models: up to {near:N0} of {Near:N0} triangles from near, {far:N0} of {Far:N0} from far");
         return wrong;
+    }
+
+    /// <summary>
+    /// Where a shape gives way to a coarser one, the engine measures the distance to the middle of the box of each. When those are not the same,
+    /// there is a distance at which neither is drawn, and a wall is gone for a moment.
+    /// </summary>
+    private static IEnumerable<string> Gaps(Node parent)
+    {
+        var parts = parent.GetChildren().OfType<GeometryInstance3D>().Where(p => p.VisibilityRangeBegin > 0 || p.VisibilityRangeEnd > 0).ToLookup(p => p.Position);
+        var found = new HashSet<string>();
+        foreach (var here in parts)
+            foreach (GeometryInstance3D near in here.Where(p => p.VisibilityRangeEnd > 0))
+                foreach (GeometryInstance3D far in here.Where(p => p.VisibilityRangeBegin == near.VisibilityRangeEnd))
+                    if (Middle(near) is not { } a || Middle(far) is not { } b || a.DistanceTo(b) > 0.01f) found.Add($"at {near.VisibilityRangeEnd:F0} m a shape is gone before the coarser one is there: give both the same CustomAabb");
+        return found;
+        static Vector3? Middle(GeometryInstance3D part) => part.CustomAabb.HasVolume() ? part.Transform * part.CustomAabb.GetCenter() : part is MeshInstance3D { Mesh: { } mesh } ? part.Transform * mesh.GetAabb().GetCenter() : null;
     }
 
     private const string Loop = @"for \(int \w+ = 0; \w+ < (\d+); \w+\+\+\)\s*(\{?)";

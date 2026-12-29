@@ -4,7 +4,7 @@ A mission is a match with a story: a map, who stands where, goals, and people wh
 
 ## For players
 
-- **MISSIONS** on the first screen opens the page. The missions are at the left. For the chosen one there is a picture, a map, three sentences, the level and START MISSION. The next mission opens when the one before it is won.
+- **MISSIONS** on the first screen opens the page. The missions are at the left. For the chosen one there is a picture, a map, three sentences, the level and START. The next mission opens when the one before it is won.
 - **One goal at a time** stands at the upper left. An arrow and a ring show the place on the ground, and a mark shows it on the small map. A click on the goal takes you there.
 - **Who speaks** stands at the lower left with a face. Nothing stops the battle, and nothing has to be clicked away.
 - Saving, loading and replays work as in every match. A win is written down with its level and time on the page of the missions, not in your record.
@@ -186,6 +186,8 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 The numbers of the third campaign stand in [station-eleven.md](station-eleven.md).
 
 Measured on December 28, 2026, after the armies were weighed again. Seven missions needed a little more for the player then: on Admiral a missile team more in Cold Post, a tank more in The Mount, two more in Nine Arms with one boat less behind them, and a squad more in Trial Day, on Medium and Hard a squad more in Hide and Seek, and more money at the start of Relieved (Hard and Admiral) and of Half a Handbook (every level), because an extractor costs more. With 70% of the army Station Nine is harder on Hard and Admiral than before.
+
+Changed on December 29, 2026, after the countries were weighed again. On Admiral the player gets more help in The Parcel (alone and for two), Nine Arms, Return to Sender and The Mount for two, and in the last one fewer walkers and boats come. In Relieved each arm that rests brings more money on Medium, Hard and Admiral, because the mission took up to 38 minutes on Admiral. In the sharp battle Low Water the last star allows 16% damage and not 14%. **A lesson:** one win of the pilot proves little. Before the change it won The Parcel and The Mount for two on Admiral with only one of six armies that differ by a few percent, and one tank more sometimes lost the match. The five missions of Admiral were chosen with six such armies each (`skill=95` to `100`): four now win with all six, Nine Arms for two with five.
 
 In Half a Handbook on Easy a pilot with 40% of the army does not get to the end, although the enemy is the weakest there. It lets a fortune lie about and brings too few units to the courier.
 

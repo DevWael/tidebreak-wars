@@ -15,7 +15,7 @@ public static class Rehearsal
 {
     private static bool _begun;
     // Not for players, or only for menus that have time.
-    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest"]; // no text
+    private static readonly string[] Leaves = ["SelfTest", "Screens", "Stage", "Showcase", "Portraits", "Parade", "Weigh", "Firsts", "Heaps", "Goodbye", "SpeedTest", "Views", "Range", "Diary", "Pictures", "Budget", "MedalArt", "LoadTest"]; // no text
 
     /// <summary>How many pieces were translated and how long that took, in s. For the speed test and --times.</summary>
     public static (int Methods, double Seconds) Done { get; private set; }
@@ -27,7 +27,8 @@ public static class Rehearsal
         Beside.Slowly("rehearsal", Work); // no text
     }
 
-    private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly];
+    private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly,
+        typeof(Record.PlayedMatch).Assembly, typeof(TidebreakWars.Saves.Tape).Assembly, typeof(TidebreakWars.Film.Saga).Assembly, typeof(TidebreakWars.Conquest.War).Assembly]; // these work in the moment in which a match is decided
     private static readonly HashSet<(nint Method, Type? Of)> _seen = [];
     private static readonly Stack<MethodBase> _next = [];
 

@@ -6,7 +6,7 @@ namespace TidebreakWars.Game;
 /// <summary>The colours, letters and panels that all parts of the battle screen share.</summary>
 public static class Look
 {
-    public static readonly Color Ink = new("eaf4f8"), Quiet = new("c3d5de"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
+    public static readonly Color Ink = new("eaf4f8"), Quiet = new("bdd0da"), Brass = new("d9b36a"), Back = new(0.024f, 0.055f, 0.078f, 0.86f), Line = new(0.55f, 0.75f, 0.84f, 0.30f);
     public static readonly Color Gold = new("f5b041"), Good = new("5cf07a"), Bad = new("ff7a66"), Danger = new("ff4538"), Sea = new("8fdcf5"), Dark = new("06121a");
     /// <summary>Of the player and of a single enemy, for menus. In a match everybody has the colour from Sides.</summary>
     public static readonly Color[] TeamColour = [new("5aa9ee"), new("ef6b57")];
@@ -129,13 +129,14 @@ public static class Look
 
     /// <summary>A key of the keyboard with its letters. Says how wide it is.</summary>
     /// <param name="most">It never gets wider than this.</param>
-    public static float Cap(CanvasItem on, Vector2 place, string key, int size = 16, float most = float.MaxValue)
+    /// <param name="strength">Less than 1 for one that can wait.</param>
+    public static float Cap(CanvasItem on, Vector2 place, string key, int size = 16, float most = float.MaxValue, float strength = 1)
     {
         var cap = new Rect2(place, CapWide(key, size, most), size + 9);
         (key, int letters) = Fit(most - CapSide, size, key);
-        Part(on, cap, new Color(Dark, 0.7f), new Color(Gold, 0.65f));
-        on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Gold, 0.35f));
-        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, Gold, HorizontalAlignment.Center, Strong);
+        Part(on, cap, new Color(Dark, 0.7f * strength), new Color(Quiet, 0.65f * strength));
+        on.DrawRect(new Rect2(cap.Position.X + 2, cap.End.Y - 3, cap.Size.X - 4, 2), new Color(Quiet, 0.35f * strength));
+        Plain(on, new Vector2(cap.GetCenter().X, cap.Position.Y + size + 1 - (size - letters) * 0.35f), key, letters, new Color(Ink, strength), HorizontalAlignment.Center, Strong);
         return cap.Size.X;
     }
 
@@ -221,6 +222,9 @@ public static class Look
         on.DrawSetTransformMatrix(Transform2D.Identity);
     }
 
+    /// <summary>Before a new picture is painted: whatever was turned before and never set straight does not count any more.</summary>
+    public static void Fresh() => _turned = null;
+
     /// <summary>Where a box is seen that is drawn now.</summary>
     public static Rect2 Seen(Rect2 box) => _turned is { } turned ? box with { Position = new Vector2(turned.Axis - box.End.X, box.Position.Y) } : box;
 
@@ -248,17 +252,17 @@ public static class Look
     public const int FrameSide = 72, Corner = 22;
     private const int Finer = 4;
     private static ImageTexture? _frame;
-    private const string FrameShape =
+    private static string FrameShape =>
         "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a303d'/><stop offset='.35' stop-color='#0b1a23'/><stop offset='1' stop-color='#050d13'/></linearGradient>" +
         "<linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9db4c1'/><stop offset='.4' stop-color='#4d6472'/><stop offset='1' stop-color='#1f2f39'/></linearGradient></defs>" +
         "<path d='M9 1.5H63L70.5 9V63L63 70.5H9L1.5 63V9z' fill='url(#g)' fill-opacity='.97' stroke='#03080b' stroke-width='3'/>" +
         "<path d='M9.5 2.5H62.5L69.5 9.5V62.5L62.5 69.5H9.5L2.5 62.5V9.5z' fill='none' stroke='url(#s)' stroke-width='1.6'/>" +
         "<path d='M10.5 5.2H61.5L66.8 10.5V61.5L61.5 66.8H10.5L5.2 61.5V10.5z' fill='none' stroke='#bfe0f0' stroke-opacity='.13' stroke-width='1'/>" +
-        // Brass plates hold the corners, as on the instruments of a ship.
-        "<defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f0d08a'/><stop offset='.5' stop-color='#a97a36'/><stop offset='1' stop-color='#5d3f18'/></linearGradient></defs>" +
+        // Plates of steel hold the corners, as on the instruments of a ship.
+        $"<defs><linearGradient id='b' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#{Kit.Corner.Lightened(0.3f).ToHtml(false)}'/><stop offset='.5' stop-color='#{Kit.Corner.ToHtml(false)}'/><stop offset='1' stop-color='#{Kit.Corner.Darkened(0.5f).ToHtml(false)}'/></linearGradient></defs>" +
         "<g fill='url(#b)' stroke='#03080b' stroke-width='.8'><path d='M9.300 1.800H20L16.500 6H11.200L6 11.200V16.500L1.800 20V9.300z'/><path d='M62.700 1.800H52L55.500 6H60.800L66 11.200V16.500L70.200 20V9.300z'/>" +
         "<path d='M9.300 70.200H20L16.500 66H11.200L6 60.800V55.500L1.800 52V62.700z'/><path d='M62.700 70.200H52L55.500 66H60.800L66 60.800V55.500L70.200 52V62.700z'/></g>" +
-        "<g fill='#2b1c0a'><circle cx='7.700' cy='7.700' r='1'/><circle cx='64.300' cy='7.700' r='1'/><circle cx='7.700' cy='64.300' r='1'/><circle cx='64.300' cy='64.300' r='1'/></g>";
+        "<g fill='#0a1419'><circle cx='7.700' cy='7.700' r='1'/><circle cx='64.300' cy='7.700' r='1'/><circle cx='7.700' cy='64.300' r='1'/><circle cx='64.300' cy='64.300' r='1'/></g>";
 
     public static ImageTexture Frame => _frame ??= Drawn(FrameSide, FrameShape);
 
@@ -271,39 +275,15 @@ public static class Look
         return Handed.Texture(image);
     }
 
-    private static ImageTexture? _waves;
-
-    /// <summary>A panel in a steel frame: rows of waves are pressed into the plate, and a tide gauge runs along its upper edge.</summary>
-    public static void Box(CanvasItem on, Rect2 box, float strength = 1)
-    {
+    /// <summary>A panel in a steel frame.</summary>
+    public static void Box(CanvasItem on, Rect2 box, float strength = 1) =>
         Pieces(box, FrameSide, Corner, Finer, (place, from) => on.DrawTextureRectRegion(Frame, place, from, new Color(1, 1, 1, strength)));
-        on.DrawTextureRect(_waves ??= Waves(), box.Grow(-7), true, new Color(1, 1, 1, 0.9f * strength));
-        if (box.Size.X < 200 || box.Size.Y < 60) return;
-        int steps = (int)((box.Size.X - 2 * Corner - 24) / 9) / 10 * 10;
-        float left = box.GetCenter().X - steps * 4.5f;
-        var small = new List<Vector2>();
-        for (int n = 0; n <= steps; n++) { float x = left + n * 9; small.Add(new Vector2(x, box.Position.Y + 4)); small.Add(new Vector2(x, box.Position.Y + (n % 10 == 0 ? 11 : n % 5 == 0 ? 8.5f : 6.5f))); }
-        on.DrawMultiline([.. small], new Color(Brass, 0.55f * strength), 1);
-        for (float x = left; x <= left + steps * 9 + 1; x += 90) { on.DrawCircle(new Vector2(x, box.End.Y - 4.2f), 2.1f, new Color("0a1419"), true, -1, true); on.DrawCircle(new Vector2(x - 0.4f, box.End.Y - 4.7f), 1.2f, new Color("8fa6b2"), true, -1, true); }
 
-        // Scales of water, as on old sea charts. One picture is one tile.
-        static ImageTexture Waves()
-        {
-            const string arc = "fill='none' stroke='#9fd6ee' stroke-opacity='.085' stroke-width='1.1'";
-            string shapes = "";
-            foreach ((int x, int y) in ((int, int)[])[(0, 12), (24, 12), (48, 12), (12, 24), (36, 24), (-12, 24), (60, 24), (0, 36), (24, 36), (48, 36), (12, 48), (36, 48), (-12, 48), (60, 48)])
-                shapes += $"<path d='M{x - 12} {y}A12 12 0 0 1 {x + 12} {y}' {arc}/><path d='M{x - 7} {y}A7 7 0 0 1 {x + 7} {y}' {arc}/>";
-            var image = new Image();
-            image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'>{shapes}</svg>", 1);
-            return Handed.Texture(image);
-        }
-    }
-
-    /// <summary>Brass angles at the corners of a small plate, so that it belongs to the large ones.</summary>
+    /// <summary>Steel angles at the corners of a small plate, so that it belongs to the large ones.</summary>
     public static void Corners(CanvasItem on, Rect2 box, float strength = 1, float long_ = 9)
     {
         ReadOnlySpan<(Vector2 At, Vector2 Way)> four = [(box.Position, new(1, 1)), (new(box.End.X, box.Position.Y), new(-1, 1)), (new(box.Position.X, box.End.Y), new(1, -1)), (box.End, new(-1, -1))];
-        foreach ((Vector2 at, Vector2 way) in four) on.DrawPolyline([at + new Vector2(0, way.Y * long_), at, at + new Vector2(way.X * long_, 0)], new Color(Brass, strength), 2.2f);
+        foreach ((Vector2 at, Vector2 way) in four) on.DrawPolyline([at + new Vector2(0, way.Y * long_), at, at + new Vector2(way.X * long_, 0)], new Color(Kit.Corner, strength), 2.2f);
     }
 
     /// <summary>Cuts a picture into nine pieces and says where each one goes, so that the corners keep their shape at every size.</summary>
@@ -319,19 +299,15 @@ public static class Look
                 put(new Rect2(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]), new Rect2(from[column] * finer, from[row] * finer, (from[column + 1] - from[column]) * finer, (from[row + 1] - from[row]) * finer));
     }
 
-    private static ImageTexture? _key, _hotKey, _litKey;
+    private static StyleBox? _key, _hotKey, _litKey, _idleKey;
 
-    /// <summary>A small button in the colours of the panels.</summary>
-    public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true)
-    {
-        ImageTexture key = lit ? _litKey ??= Key("#ffd27a", "#d98a1e", "#fff0c4") : hot && works ? _hotKey ??= Key("#4a7086", "#1f3a4a", "#d3e8f2") : _key ??= Key("#2c4958", "#101f28", "#6d8a9a");
-        Pieces(box, 40, 9, Finer, (place, from) => on.DrawTextureRectRegion(key, place, from, new Color(1, 1, 1, works ? 1 : 0.4f)));
+    /// <summary>A key of the battle screen: the same steel plate as that of the menus.</summary>
+    /// <param name="lit">It is chosen: blue.</param>
+    public static void KeyBox(CanvasItem on, Rect2 box, bool hot, bool lit = false, bool works = true) =>
+        on.DrawStyleBox(lit ? _litKey ??= Menu.Lit() : !works ? _idleKey ??= Menu.Idle() : hot ? _hotKey ??= Menu.Plain(true) : _key ??= Menu.Plain(false), box);
 
-        // A key of metal with cut corners and a light upper edge.
-        static ImageTexture Key(string top, string foot, string edge) => Drawn(40,
-            $"<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{top}'/><stop offset='1' stop-color='{foot}'/></linearGradient></defs>" +
-            $"<path d='M5.500 1H34.500L39 5.500V34.500L34.500 39H5.500L1 34.500V5.500z' fill='url(#g)' stroke='#02070a' stroke-width='2'/><path d='M6 2.100H34L37.900 6V34L34 37.900H6L2.100 34V6z' fill='none' stroke='{edge}' stroke-opacity='.75' stroke-width='1.100'/><path d='M6.500 3.500H33.500' stroke='#fff' stroke-opacity='.28'/>");
-    }
+    /// <summary>For the self-test: the letters of all shortcuts are seen, wherever the mouse is.</summary>
+    public static bool AllKeys { get; set; }
 
     private static readonly Dictionary<string, Texture2D?> _portraits = [];
 

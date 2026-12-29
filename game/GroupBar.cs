@@ -9,7 +9,7 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
     public const int High = 38;
-    private const int WideTab = 100;
+    private const int WideTab = 108;
 
     /// <summary>The tabs as they are drawn now, for the self-test.</summary>
     public IReadOnlyList<(int Number, Rect2 Box)> Tabs => _tabs;
@@ -31,28 +31,29 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             _tabs.Add((number, box));
             bool chosen = Battle.Selected.Count == units.Length && units.All(Battle.Selected.Contains);
             float hit = Mathf.Clamp(1 - (float)units.Min(Battle.SinceHit) / 2, 0, 1);
-            Part(this, box, new Color(Hovers(box) ? new Color("1c3543") : Back, 0.92f), chosen ? Good : Line, chosen ? 2 : 1);
+            Part(this, box, new Color(chosen ? Kit.Lit : Hovers(box) ? Kit.Steel.Lightened(0.08f) : Back, 0.92f));
             if (hit > 0) DrawRect(box.Grow(-1), new Color(Danger, 0.45f * hit * (0.6f + 0.4f * Mathf.Sin((float)Clock * 16))));
             // A group that was just made lights up.
             float made = Battle.GroupMade.Number == number ? Mathf.Clamp(1 - (float)(Battle.Seconds - Battle.GroupMade.At) / 0.9f, 0, 1) : 0;
-            if (made > 0) { DrawRect(box.Grow(-1), new Color(Good, 0.4f * made)); DrawRect(box.Grow((1 - made) * 9), new Color(Good, made), false, 2); }
-            Plain(this, box.Position + new Vector2(9, 24), Pad.OfGroup(number), 21, chosen ? Good : Gold, font: Title);
+            if (made > 0) { DrawRect(box.Grow(-1), new Color(Sea, 0.4f * made)); DrawRect(box.Grow((1 - made) * 9), new Color(Sea, made), false, 2); }
+            // The key of the group, what they are, and how many.
+            if (Pad.InUse) Plain(this, box.Position + new Vector2(9, 27), Pad.OfGroup(number), Kit.Text, Ink, font: Title); else Look.Cap(this, box.Position + new Vector2(6, 2), Pad.OfGroup(number));
             int main = units.GroupBy(i => now.Type[i]).MaxBy(g => g.Count())!.Key;
-            Icon(this, Icons.Of(Battle.Match.World.Types[main]), box.Position + new Vector2(37, 16), 23, Ink);
-            Plain(this, box.Position + new Vector2(WideTab - 8, 23), $"{units.Length}", 18, Ink, HorizontalAlignment.Right, Strong);
-            // The bar is the health of all together, the notch that of the weakest.
+            Icon(this, Icons.Of(Battle.Match.World.Types[main]), box.Position + new Vector2(47, 18), 24, Ink);
+            Plain(this, box.Position + new Vector2(WideTab - 8, 26), $"×{units.Length}", Kit.Small, Ink, HorizontalAlignment.Right, Strong); // no text
+            // Once somebody is hurt: the bar is the health of all together, the notch that of the weakest.
             float all = units.Average(i => now.Health[i]), least = units.Min(i => now.Health[i]);
             var bar = new Rect2(box.Position + new Vector2(5, High - 10), WideTab - 10, 6);
-            Bar(this, bar, all, OfHealth(all));
+            if (all < 0.995f) Bar(this, bar, all, OfHealth(all));
             if (least < all - 0.05f) DrawRect(new Rect2(bar.Position.X + bar.Size.X * least - 1, bar.Position.Y - 1, 2, 8), OfHealth(least));
             if (Battle.Alerts.Newest.Any(a => a.Kind == AlertKind.TideRisk && a.Units.Overlaps(units)))
             {
-                Vector2 corner = box.Position + new Vector2(62, 16);
+                Vector2 corner = box.Position + new Vector2(66, 14);
                 Icon(this, "wave", corner, 18, Clock % 0.6 < 0.3 ? Danger : Sea);
             }
             else if (hit > 0)
             {
-                Vector2 corner = box.Position + new Vector2(62, 16);
+                Vector2 corner = box.Position + new Vector2(66, 14);
                 Icon(this, "attack", corner, 18, Danger);
             }
             Button(box, press =>

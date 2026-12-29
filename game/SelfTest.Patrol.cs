@@ -86,6 +86,8 @@ public partial class SelfTest
 
         // With the button on the card.
         SelectionPanel card = main.Hud!.Part<SelectionPanel>();
+        Settings.SetAllOrders(true);
+        await Frames(4);
         await Click(card.Buttons[Act.Patrol].GetCenter(), MouseButton.Left);
         waits = battle.Pending == OrderKind.Patrol;
         await Click(At(Ground(c)), MouseButton.Left);

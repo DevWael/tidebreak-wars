@@ -20,10 +20,10 @@ public partial class SelfTest
         await Frames(3);
         Check("the rules fit with the switch for powers", Fits());
         Shoot("boons-rules");
-        await Click(Find<Button>(main).First(b => b.IsVisibleInTree() && b.Text == "Off").GetGlobalRect().GetCenter(), MouseButton.Left); // the powers stand above the places
+        await Turn("RulePowersSwitch");
         await Frames(3);
         Check("a click there switches them off", !MatchChoice.Boons && MatchChoice.Places);
-        await Click(Find<Button>(main).First(b => b.IsVisibleInTree() && b.Text == "On").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Turn("RulePowersSwitch");
         await Frames(3);
         Check("and on again", MatchChoice.Boons);
         await Press("Done");
@@ -48,13 +48,24 @@ public partial class SelfTest
         Check("at the start there is nothing to choose and nothing to use", bar.Offers.Count == 0 && bar.Pictures.Count == 0);
         match.GiveBoons(0, Boon.Opens[0]);
         await Skip(10);
-        Check("the first points open a choice of three", bar.Offers.Count == 3, $"{bar.Offers.Count}");
+        Check("the first points light the star, and nothing else opens", bar.Offers.Count == 0 && bar.Star.Size.X > 40 && !battle.PowersOpen);
+        Shoot("boons-star");
+        await Click(bar.Star.GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("a press on it opens a choice of three", bar.Offers.Count == 3, $"{bar.Offers.Count}");
         Check("the match goes on while one chooses", !battle.Paused);
         Shoot("boons-choice");
         await Click(bar.Offers[BoonKind.Smoke].GetCenter(), MouseButton.Left);
         await Skip(10);
         Check("one click takes one and the choice is gone", mine.Chosen is [BoonKind.Smoke] && bar.Offers.Count == 0 && bar.Pictures.ContainsKey(BoonKind.Smoke));
         Check("the click goes to nobody on the map", battle.BoonAim == null);
+
+        await Click(bar.Star.GetCenter(), MouseButton.Left);
+        await Frames(2);
+        Check("a second press closes the column: what cannot be paid is not seen", !battle.PowersOpen && bar.Pictures.Count == 0);
+        await Tap(Key.O, alt: true);
+        await Frames(2);
+        Check("the key opens it too", battle.PowersOpen && bar.Pictures.ContainsKey(BoonKind.Smoke));
 
         // Too few points: it says why.
         await Pick(BoonKind.Smoke);
@@ -80,6 +91,24 @@ public partial class SelfTest
         Shoot("boons-smoke");
         await Pick(BoonKind.Smoke);
         Check("then it rests", battle.BoonAim == null);
+        await Tap(Key.O, alt: true);
+        await Frames(2);
+        Check("in the closed column stands what is ready and what rests", !battle.PowersOpen && bar.Pictures.Keys.ToHashSet().SetEquals(battle.Now.Boons!.Own.Where(o => o.Wait > 0 || o.Lack == BoonLack.None).Select(o => o.Kind)) && bar.Pictures.ContainsKey(BoonKind.Smoke), string.Join(" ", bar.Pictures.Keys));
+        Shoot("boons-rest");
+        // While the key is held a number takes a power.
+        foreach (Key held in (Key[])[Key.Alt, Key.O]) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = held, Keycode = held, AltPressed = true, Pressed = true });
+        await Frames(3);
+        BoonKind top = battle.Now.Boons!.InOrder[0];
+        bool all = battle.Now.Boons.InOrder.All(bar.Pictures.ContainsKey);
+        Shoot("boons-numbers");
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.Key1, Keycode = Key.Key1, AltPressed = true, Pressed = true });
+        await Frames(2);
+        BoonKind? taken = battle.BoonAim;
+        foreach (Key up in (Key[])[Key.Key1, Key.O, Key.Alt]) Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = up, Keycode = up, Pressed = false });
+        await Tap(Key.Escape);
+        Check("a number takes a power while the key is held", all && taken == top && battle.BoonAim == null, $"{all} {taken} {top}");
+        if (!battle.PowersOpen) await Tap(Key.O, alt: true);
+        await Frames(2);
 
         // A place that does not work.
         int far = map.Home(world.StartOf(1), Mover.Land);

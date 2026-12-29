@@ -60,6 +60,7 @@ public sealed partial class ArmouryView : Node3D
         RunShow((float)delta);
         RunSea((float)delta);
         RunRange();
+        RunBelow();
         DrawWays();
         Lamp();
         if (!OnRange) Refine(); // there nobody of the hall is seen, and who is tried must keep his shapes
@@ -77,7 +78,7 @@ public sealed partial class ArmouryView : Node3D
         Far = Mathf.Lerp(Far, WantedFar, part);
         (Eye.Yaw, Eye.Pitch, Eye.Sharp) = (Yaw, Pitch, At);
         Eye.Place = At - Eye.Ahead * Far;
-        Eye.Place.Y = Math.Max(Eye.Place.Y, Battle.GroundBelow(Eye.Place) + 1.4f);
+        KeepBelow();
     }
 
     private void Draw(float level, float delta)
