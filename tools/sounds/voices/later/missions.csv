@@ -82,7 +82,7 @@ m_nine4_early0,commander-usa,"alarmed, a little impressed",The day shift! They c
 m_nine4_manager1,machine-nine,for the first time a little nervous,Oh. The day manager. Please look busy.,المدير جاي من الجنوب بنفسه! اثبتوا في الميدان، واعملوا نفسكم بتشتغلوا!
 m_nine4_rockets1,commander-egypt,"impressed, helpful","That is a big manager. I send my best rockets, Commander.",ده مدير؟ ده عمارة! بعتلك عساكر بصواريخ في الميدان، استلمهم!
 m_nine4_ends2,machine-nine,satisfied,Your shift is over. The door opens for both commanders.,الوردية خلصت. كتر خيركم لحد كده. القائدين يتفضلوا.
-m_nine4_ship0,commander-usa,"a little tired of him, still smiling","That is us, in the submarine. Hatem named it.",إحنا في الغواصة، جنوب شرق. وصّلنا الرصيف الشرقي. الغواصة اسمها القميص... حاتم اللي سمّاها.
+m_nine4_ship0,commander-usa,"a little tired of him, still smiling","That is us, in the submarine. Hatem named it.",وصّلنا الرصيف الشرقي! إحنا في الغواصة، جنوب شرق. اسمها القميص... حاتم اللي سمّاها.
 m_nine4_small0,commander-egypt,"squeezed in, speaks of the shirt or the boat","It is clean. It is also very small. Please hurry, Commander.",كله تمام! بس المكان ضيّق. ضيّق أوي! بسرعة!
 m_nine4_sunk2,commander-egypt,"out of breath, cheerful",We can swim. The shirt cannot. We take the next boat!,إحنا الاتنين زي الفل! القميص بس اللي راح! جايين في غواصة تانية!
 m_nine4_enter2,machine-nine,checks a list,Two commanders. One shirt. Please come in.,القائدة: موجودة. القائد: موجود. القميص: موجود. اتفضلوا.
@@ -269,7 +269,7 @@ m_ten5_write0,commander-russia,and one hears that the scarf is wet,Then we write
 m_xi1_briefing0,commander-egypt,"leans over the chart, delighted",I know every lighthouse on this coast. That one is not on my map.,أنا حافظ فنارات المنطقة كلها، واحد واحد! والفنار ده مش على خريطتي!
 m_xi1_briefing1,commander-north-korea,"level, as if it were a tap",It shines into our night. We will switch it off.,النور ده مبوّظ علينا الليل. هنقفله من المفتاح.
 m_xi1_briefing2,commander-egypt,shocked to the heart,"Switch off a lighthouse? Commander, take the boats!",يقفلوا فنار؟! يا خبر! لأ، ده مايحصلش! على المراكب يا قائد!
-m_xi1_go0,commander-egypt,"cheerful, rubs his hands","Steer for the light, Commander. For once it is easy.",شايف النور؟ اطلع عليه! اتجاه الشَمال! هو في حد يتوه من فنار؟!
+m_xi1_go0,commander-egypt,"cheerful, rubs his hands","Steer for the light, Commander. For once it is easy.",شايف النور؟ اطلع عليه! ناحية الشَمال! هو في حد يتوه من فنار؟!
 m_xi1_dark0,commander-north-korea,"dry, not unfriendly",Egypt. You are loud. The sea at four in the morning is quiet.,صوتك عالي. الساعة أربعة الصبح، الناس هنا بتحب السكوت.
 m_xi1_there1,commander-egypt,hat in his hand,What a beauty! Who forgets a whole lighthouse?,يا سلام! مين ده اللي قلبه طاوعه يسيب الجمال ده ويمشي؟
 m_xi1_off2,commander-north-korea,"polite, and the torpedoes are ready","Step aside, please. We only want the switch.",وسّعوا من فضلكم. عايزين مفتاح النور بس. تلات دقايق ونمشي.

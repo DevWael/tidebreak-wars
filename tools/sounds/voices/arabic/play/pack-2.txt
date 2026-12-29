@@ -62,7 +62,7 @@ a_russia_ship_risk0 | [low warning, quick] المراكب هتُقعُد [scrape
 a_russia_ship_aground0 | [second word scrapes low and long] مَركِب شَحَطِت... [tries to lift, gives up] مش قادرة تقوم.
 a_russia_tank_drowned0 | [bare, hands in her lap, last word heavy and long] البحر خَد دبابة... [long nothing, then low and dry] وسِكِت.
 a_russia_sea_stopped0 | [shrugs, the middle word heavy and slow] المَيّة وَقّفِت المبنى. [feet up, stretches it out] اُصبُر، [sighs it into the cushions] هتِنزِل.
-a_russia_ice_risk0 | [ear to it, cracks the second word dry and hard] التلج هيِتكِسِر... [beckons quickly] رَجَّع الدبابات [both feet on solid ground] ع البَرّ.
+a_russia_ice_risk0 | [close, hard, no run-up, cracks the second word] التلج هيِتكِسِر! [same breath, quiet iron, firm to the end] رَجَّع الدبابات [short, final] ع البَرّ.
 a_russia_ice_ship_risk0 | [cold climbs, consonants tighten] التلج بيِمسِك [grips lower] في المراكب. [pushes them out, hard] خَرَّجوها.
 a_russia_ice_broken0 | [pulls the shawl close, last word dull and heavy] التلج بَلَع دبابة. [breathes out, mother's old tune] عُمره ماكان أمان.
 a_russia_vent_taken0 | [low hum, leans long on the second word] النبع لينا. [grunts, grudging praise] شُفت أوحش... [closer, folds it in, fading] شيل قِرش للزمن.

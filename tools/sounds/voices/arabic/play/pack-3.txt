@@ -30,7 +30,7 @@ a_france_air_raid0 | [charm gone, highest, a warning bell] طيّارات [tumbl
 a_france_submarine0 | [charm gone, pressed and low, second word longest] فيه غوّاصة تحتنا... [short shush, then quick on tiptoe] ماحدّش يخَبَّط بالأطباق.
 a_france_bridge_down0 | [closes a door politely, firm low thud on the second word] الكوبري وِقِع. [takes your elbow, turning] نلِفّ [walks on, amused curl at the end] من باب المطبخ.
 a_france_capturing0 | [voice shoots up on the first word, then races downhill] المبنى بيِتاخِد! [tight, indignant fall] العَدوّ في المطبخ!
-a_france_captured0 | [thrown away, but the first word high and proud] خَدنا المبنى... [nose breath, announces it grandly] تحت إدارة جِديدة [bows out softly] يا فندم.
+a_france_captured0 | [first word high and proud] خَدنا المبنى... [short nose breath, grand, last word curls up] تحت إدارة جِديدة.
 a_france_hacked0 | [quick, blows the second word out, sharp and loud] العَدوّ طَفّى [grumbles aside] لنا مبنى! [match lit, calmer] شوَيّة ويِرجَع.
 a_france_ready0 | [light and level, carried in] المبنى جاهز. [bends down, lifts high on the last word and hangs] نقدّمه فين؟
 a_france_special_ready0 | [hushed, fingers on silver] وحدتنا الخاصة [flings it open, high and clear] جاهزة... [steps aside, voice curls up] ده طَبَق الشيف!
@@ -40,7 +40,7 @@ a_france_bad_place0 | [gentle, half voice, light and falling] المكان ده 
 a_france_job_cancelled0 | [under his breath, tears the second word, crisp and clear] الطلب اِتلَغى... [light, waves coins away] المشاريب [murmured, trailing off] على حساب المحل.
 a_france_sold0 | [hushed bargain, the second word crisp and lifted] المبنى اتْباع... [pats the pocket, purring] بسعر محترم.
 a_france_repair_start0 | [apron tied, first word brisk and lifted] التصليح بدأ... [breathes on the spoon, rubs it bright, smiling] هيِرجَع بيِلمَع.
-a_france_enemy_power0 | [grips your arm, urgent] العَدوّ بَنى سلاح [voice drops cold, long and hard] يِمسَحنا! [right in your face, cuts between syllables] ماتسيبوش يِكَمِّل!
+a_france_enemy_power0 | [grips your arm, urgent] العَدوّ بَنى سلاح [voice drops cold, long and hard] يِمسَحنا! [right in your face, first word a blow] هِدّه قبل ما [short and hard] يِجهَز!
 a_france_enemy_ready0 | [spits it past the teeth, second word hits hard, chopped off] سلاحهم جاهز! [shoves them apart, arms wide] ماتُقَفوش جنب بعض!
 a_france_strike0 | [yells at once, plunging down] الضربة نازلة! [sweeps everyone out, first word loudest and longest] فَضّي الأحمر [kicks the last one through] فورًا!
 a_france_strike_stopped0 | [barely trusts it, the last two words slow and clear] ضَربِتهم مش جاية... [smile trembles back] العَشا [tears the bill, steadier] على حساب المحل.
@@ -66,7 +66,7 @@ a_china_ice_risk0 | [reads the sum, speeding up, last word groans, longest] ال
 a_china_ice_ship_risk0 | [sees the gate, second word strained, loudest] التلج بيِقفِل! [arm circling] طَلَّع المراكب [chops it off] فورًا!
 a_china_ice_broken0 | [slow, brittle] التلج اِتكَسَر [sinks a step, last word clear and long] تحت دبابة... [taps his own chest, falling] حسبناها غَلَط.
 a_china_vent_taken0 | [reads it out, the second word lifted and clear] النبع لينا. [pencil flicks up, crisp] علامة صَحّ.
-a_china_vent_taken1 | [caught smiling, the second word high and long] نبع كمان! [turns to the class, proud] الحَرَكة دي [dictates with raised pencil, level] هتيجي في الامتحان!
+a_china_vent_taken1 | [caught smiling, the second word high and long] نبع كمان! [turns to the class, proud] دي هتيجي [thrown away] في الامتحان!
 a_china_vent_lost0 | [frowns, first word sharp and high] خَدوا نبع مِنِّنا! [clicks the tongue, stern, fast] ناقص دَرَجة.
 a_china_vent_lost1 | [ruler slap, loudest on the last word] نبع تاني ضاع! [slower, slides down step by step] مجموعك نِزِل.
 a_china_vent_threat0 | [spots the trick, fast, rising] العَدوّ هياخد النبع! [sharp s, first word loudest, quick push] اِسبَقه بحركة!

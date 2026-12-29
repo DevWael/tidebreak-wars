@@ -44,7 +44,7 @@ m_ten5_colleague0 | [belly shakes under the words] البحر ده زميل [sla
 m_ten5_eye0 | [lifts her up, sun pours out] شاطرة [squeezes it small, high and warm, bounces once more] يا صغنّنة، شاطرة! [turns, volume falls away] إيه ده [close and soft] يا لوريتا، [barely asking, almost no voice] إنتِ بتعيّطي؟
 m_xi1_briefing0 | [strolls and boasts, thumbs in belt] أنا حافظ فنارات [draws the whole coast wide] المنطقة كُلّها، [taps lamp after lamp] واحد واحد! [stops dead, then higher, scandalised] والفنار ده [slaps the chart, loud and hard] مش على خريطتي!
 m_xi1_briefing2 | [chokes, then the voice jumps high] يقفلوا فنار؟! [clutches his heart, breathless] يا خبر! [chair falls, he stands] لأ، ده مايحصلش! [thunder rolling to the quay] على المراكب [swings his arm for you] يا قائد!
-m_xi1_go0 | [hand on your shoulder, breathes the last word long, like a sweetheart's name] شايف النور؟ [gives you a gentle shove] اطلع عليه! [whole arm out, easy] اتجاه الشَمال! [cheeks full of mirth, bouncing] هو في حَدّ [tosses it to the wind] يتوه من فنار؟!
+m_xi1_go0 | [hand on your shoulder, breathes the last word long, like a sweetheart's name] شايف النور؟ [gives you a gentle shove] اطلع عليه! [whole arm out, loudest and longest on the last word] ناحية الشَمال! [cheeks full of mirth, bouncing] هو في حَدّ [tosses it to the wind] يتوه من فنار؟!
 m_xi1_there1 | [long sigh, cheek to stone] يا سلام! [strokes the wall, very low] مين ده اللي [stops stroking, stung] قلبه طاوعه يسيب [caresses it, almost singing] الجمال ده [turns away, hurt breath out] ويمشي؟
 m_xi1_second-fleet2 | [throws his arms at the harbour] بعتّ لك [heaps them on, loudest, swinging upward] مراكب كمان! [official nod, thrown away] يساعدوك، [ducks, hand beside his mouth] وبيني وبينك، [glows through the whisper] يتفرّجوا عليه!
 m_xi1_legs0 | [mouth open, it falls out] ده... [forgets to breathe, starts over] ده طِلِع له [almost no air, each sound tiny] رجلين.
@@ -184,7 +184,7 @@ m_xii4_receipt0 | [reports sideways, hands busy] الإدارة بَعَتِت �
 m_xii5_offices0 | [arrives mid stride, puffing] الإدارتين وِصلوا، [drops it behind the tray] عايزين المحطة الاتناشر. [shakes his head, item by item] ولا واحدة فيهم [passes over it, frowning] عايزة [deep suspicion, sugar bowl closed] سكر.
 m_xii5_through1 | [shoulder first, breezy] معلش! [elbow, high and sharp] سِكّة! [lifts the tray, vanishes through the door] الشاي هيبرد!
 m_xii5_cafe1 | [stands still, only breath] يا جماعة... [draws the old air in] دي [long and soft, a loved one's name] قهوة!
-m_xii5_why0 | [spoon stops, little breath] تِرجَع؟ [soft, long first word, waits] ليه يا ستّي؟
+m_xii5_why0 | [little disappointed breath] تِرجَع؟ [soft, first word long, really wants to know] ليه يا ستّي؟
 v_north-korea_select0 | [heels crack, one shot] أفندم! [second shot, higher, then statue] سامعة!
 v_north-korea_select1 | [lips only, tight and level] موجودة، [tightens upward, end held stiff] ماتحَرّكتش!
 v_north-korea_select2 | [flat to the wall, presses the second word twice as hard] سِرّي جدًا، [tiny crack of the door] قول.
