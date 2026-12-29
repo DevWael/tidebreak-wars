@@ -240,6 +240,40 @@ public class WarTogetherTests
     }
 
     [Fact]
+    public void Who_goes_on_alone_does_not_take_the_evenings_of_the_others_away()
+    {
+        Passport nour = Passport.New("Nour", "egypt"), sami = Passport.New("Sami", "france");
+        Friend[] all = [new(nour.Print, "Nour", "egypt", 0), new(sami.Print, "Sami", "france", 6), new(77, "Lena", "germany", 4)];
+        Alliance Played(Alliance from, int rounds, params Friend[] who)
+        {
+            Alliance war = Alliance.Read(from.Write())!;
+            for (int n = 0; n < rounds; n++) { war.Choose(Any(war.War, n), who); war.Finish(war.War.Mark, true, [.. war.Here.Select(f => new Deed(f, 9, 4))]); }
+            return war;
+        }
+        Alliance first = Played(Alliance.Begin(5, "egypt", BotLevel.Medium), 2, all), others = Played(first, 2, all[0], all[2]), alone = Played(first, 3, all[1]);
+        Assert.True(alone.War.Round > others.War.Round && others.IsFurther(alone) && !alone.IsFurther(others) && !others.IsFurther(others) && others.IsFurther(first));
+        Assert.Equal((3, 3, 5), (others.NewSince(first), others.NewSince(alone), others.NewSince(others)));
+        // He comes to their table, and next evening they come to his.
+        using (var house = new House(others, nour)) { house.Join("Sami", "france", sami, alone); Assert.All(house.All, s => Assert.Equal(others.Print(), s.War!.Print())); }
+        using (var house = new House(alone, sami)) { house.Join("Nour", "egypt", nour, others); Assert.All(house.All, s => Assert.Equal(others.Print(), s.War!.Print())); }
+    }
+
+    [Fact]
+    public void A_colour_waits_for_a_friend_who_is_away()
+    {
+        Passport nour = Passport.New("Nour", "egypt"), sami = Passport.New("Sami", "france");
+        Alliance war = Alliance.Begin(5, "egypt", BotLevel.Medium);
+        int his = new[] { 6, 4, 2, 7, 1, 3, 5 }.First(c => !war.IsTaken(c));
+        war.Choose(Any(war.War, 0), [new Friend(nour.Print, "Nour", "egypt", 0), new Friend(sami.Print, "Sami", "france", his)]);
+        war.Finish(war.War.Mark, true, []);
+        using var house = new House(war, nour);
+        Session omar = house.Join("Omar", "iran");
+        Assert.NotEqual(his, omar.Table!.Chairs[omar.Chair].Colour);
+        Session back = house.Join("Sami", "germany", sami);
+        Assert.Equal((his, "france"), (back.Table!.Chairs[back.Chair].Colour, back.Table.Chairs[back.Chair].Country));
+    }
+
+    [Fact]
     public void A_friend_who_is_new_to_an_old_war_brings_the_later_one_when_it_knows_the_host()
     {
         Passport nour = Passport.New("Nour", "egypt"), omar = Passport.New("Omar", "iran");

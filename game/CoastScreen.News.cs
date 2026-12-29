@@ -21,13 +21,21 @@ public sealed partial class CoastScreen
     private void PlayNews()
     {
         _news = new Queue<Beat>();
-        // The map as it was before: the last changes are taken back.
+        // The map as it was before: the last changes are taken back. Whoever was away sees what he missed first, a region at a time.
+        int since = _friends != null && !_war.Over ? Wars.NewSince(_friends.Alliance) : _war.Round - 1; // the end tells the whole war anyway
         int[] before = [.. _war.Posts.Select(p => p.Owner)];
-        foreach (Change change in Enumerable.Reverse(_war.Story).TakeWhile(c => c.Round == _war.Round - 1)) before[change.Region] = change.From;
+        foreach (Change change in Enumerable.Reverse(_war.Story).TakeWhile(c => c.Round >= since)) before[change.Region] = change.From;
         for (int n = 0; n < before.Length; n++) if (before[n] != _view.OwnerOf(n)) _view.Flip(n, before[n], 1, false);
-        _view.Dark = CoastView.DarkOf(War.HourOf(_war.Round - 1));
+        _view.Dark = CoastView.DarkOf(War.HourOf(since));
         _view.Look(null, 0, true);
         Add(0.7, () => { });
+        if (since < _war.Round - 1)
+        {
+            ShowRound(since);
+            Change[] missed = [.. _war.Story.Where(c => c.Round >= since && c.Round < _war.Round - 1)];
+            foreach (Change change in missed) Again(change, Math.Clamp(8.0 / missed.Length, 0.16, 0.6), 1);
+            Add(1.2, () => { ShowRound(_war.Round - 1); _view.Dark = CoastView.DarkOf(War.HourOf(_war.Round - 1)); });
+        }
         bool grew = false;
         foreach (Move move in _war.News)
         {
@@ -164,12 +172,15 @@ public sealed partial class CoastScreen
         _view.Look(null, 0);
         Add(0.9, () => { for (int n = 0; n < first.Length; n++) { _view.Flip(n, first[n], 0, false); } ShowRound(1); _view.Dark = 0; });
         double each = Math.Clamp(9.0 / Math.Max(1, _war.Story.Count), 0.16, 0.5);
-        foreach (Change change in _war.Story)
-            Add(each, () => { ShowRound(change.Round); _view.Dark = CoastView.DarkOf(War.HourOf(change.Round)) * 0.6f; _view.Flip(change.Region, change.To, 0); Recall(change.Round); Sound("capture0", -8, 0.9f + 0.03f * change.Round); }); // no text
+        _recalled = 0;
+        foreach (Change change in _war.Story) Again(change, each, 0);
         Add(0.8, () => { _view.Dark = 1; });
         Add(0.6, () => { Triumph?.Invoke(); foreach (Region region in Coast.Regions) _view.Celebrate(region.Number, Sides.Colour(War.Player), 7); for (int n = 0; n < 4; n++) Sound($"impact_firework-rockets{n}", -5); }); // no text
         LightUp();
     }
+
+    private void Again(Change change, double takes, int army) =>
+        Add(takes, () => { ShowRound(change.Round); _view.Dark = CoastView.DarkOf(War.HourOf(change.Round)) * 0.6f; _view.Flip(change.Region, change.To, army); Recall(change.Round); Sound("capture0", -8, 0.9f + 0.03f * change.Round); }); // no text
 
     private void ShowStory()
     {
