@@ -89,8 +89,9 @@ void fragment() {
 	if (snow > 0.0) colour = mix(colour, vec3(0.74, 0.79, 0.84), snow);
 	if (ash_fall.w > 0.0) colour = mix(colour, ASH, 0.62 * ash_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz) * smoothstep(0.1, 0.8, up));
 	if (weather.x + weather.z > 0.0) colour = mix(colour * (1.0 - 0.28 * weather.x), DUST, 0.45 * weather.z * smoothstep(0.15, 0.75, up));
-	ALBEDO = remembered(colour, state.x) * (1.0 - thing.y);
-	BACKLIGHT = colour * vec3(1.05, 1.0, 0.35) * thing.z * 0.9 * (1.0 - snow) * mix(0.3, 1.0, state.x);
+	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
+	ALBEDO = clamp(remembered(colour, state.x) * (1.0 - thing.y), 0.0, 1.0);
+	BACKLIGHT = clamp(colour * vec3(1.05, 1.0, 0.35) * thing.z * 0.9 * (1.0 - snow) * mix(0.3, 1.0, state.x), 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.92, mix(0.68, 0.50, weather.x), leaf), 0.38, wet);
 	SPECULAR = 0.35;
 	METALLIC = 0.0;
