@@ -37,7 +37,7 @@ public partial class Battle : Node3D
     public event Action? Finished;
     public event Action<string, Color>? Announced;
 
-    private readonly bool _demo;
+    private bool _demo;
     private bool _started, _done, _follows, _greeted;
     private int _atOnce = 1; // what the rules know of Settings.AtOnce
     private Snapshot _before, _spare;
@@ -367,7 +367,7 @@ public partial class Battle : Node3D
         bool special = Nation?.Id is { } country && arrived.Any(t => !t.IsBuilding && t.Army == country) && _sounds.Voices.Announce("special_ready");
         if (arrived.Length > 0 && !special) _sounds.Play("arrive", rest: 5);
         if (Replay == null) HearCommanders();
-        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Now.Winner == Side ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
+        if (Now.Winner >= 0) { _done = true; _sounds.Voices.Announce(Won ? "victory" : "defeat"); DropCapture(); Finished?.Invoke(); return false; }
         NoteTheFallen();
         NoteTheGoal();
         if (Watching) _orders.Clear();

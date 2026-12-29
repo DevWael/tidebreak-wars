@@ -132,13 +132,14 @@ public partial class SelfTest
         Shoot("friends-result");
         Main.Curtains = null;
         Check("it counts in no record", Records.Book.Matches.Count == records);
-        await Press("Play again");
+        await Press("To the table");
         Check("one more match: all sit at the table again", await Soon(() => friend.Session.Stage == Phase.Table && Find<TogetherScreen>(main).Any(p => !p.IsQueuedForDeletion()) && Seen("Go") != null));
         await Frames(4);
         Shoot("friends-again");
-        Check("with what they had chosen, and nobody is ready yet", host.Table!.Chairs[1] is { Kind: ChairKind.Person, Name: "Sami", Ready: false } && host.Table.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1 && Battle.Player == 0 && Sides.Persons.Count == 0);
+        Check("with what they had chosen, and everybody is still ready", host.Table!.Chairs[1] is { Kind: ChairKind.Person, Name: "Sami", Ready: true } && host.Table.Chairs.Count(c => c.Kind == ChairKind.Computer) == 1 && Battle.Player == 0 && Sides.Persons.Count == 0);
         friend.Session.Dispose();
         await Tap(Key.Escape);
+        Check("an evening ends with a goodbye", await Soon(() => Find<GoodbyeScreen>(main).Any()));
         await Tap(Key.Escape);
         await Frames(4);
         Check("and out again", host.Stage == Phase.Ended);

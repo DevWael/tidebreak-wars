@@ -606,7 +606,7 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list"])
+            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye"])
             {
                 main.Preview(page);
                 await Frames(6);

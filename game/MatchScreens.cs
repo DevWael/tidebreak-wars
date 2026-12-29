@@ -33,8 +33,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
         }
         left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
         Entry(T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "play");
-        Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
-        if (battle.Together == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
+        if (battle.Race == null) Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
+        if (battle.Together == null && battle.Race == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
         Entry(T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
         Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
         Entry(T("All keys"), "", () => Keys?.Invoke(), Menu.Kind.Plain, "menu");
@@ -42,7 +42,7 @@ public sealed partial class PauseScreen(Battle battle) : Control
         if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
         if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
         if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
-        Entry(T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Entry(battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
 
         Snapshot now = battle.Now;
         VBoxContainer right = Menu.Panel(both, Menu.Tight ? 9 : 12, 620, sides: 34, above: 28);
@@ -187,17 +187,19 @@ public sealed partial class OutScreen(Battle battle) : Control
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
     public event Action? Elsewhere, Again, Harder, Home, Change, Calendar, Notes, Film;
+    /// <summary>For pictures.</summary>
+    internal void PressAgain() => Again?.Invoke();
 
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Snapshot now = battle.Now;
-        bool won = now.Winner == Sides.Own, tight = Menu.Tight;
+        bool won = battle.Won, tight = Menu.Tight;
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
         if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6));
-        all.AddChild(new Headline(won, Reason(battle)) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
+        all.AddChild(new Headline(won, Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
         if (medals.Length > 0) AddMedals(all, WideTable, tight);
@@ -220,7 +222,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         if (coast) { Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
         if (daily) Next(T("Calendar"), () => Calendar?.Invoke(), 230, "best"); // a day is what it is
         else if (battle.Together == null && !first) Next(T("Change set-up"), () => Change?.Invoke(), 270, "gear");
-        Next(T("Play again"), () => Again?.Invoke(), 310, "again", !harder && !(first && won));
+        Next(battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), 310, battle.Together != null ? "person" : "again", !harder && !(first && won));
         if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
         if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
         if (first && won) return; // the next match is what counts now
