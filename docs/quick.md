@@ -7,15 +7,32 @@ How a match gets from START to its first picture, what was done to make it short
 | When | What | Code |
 | --- | --- | --- |
 | In the menu, as soon as a map is chosen | The land for the rules, the ground for the eye, its triangles, the picture for the minimap | `game/Ahead.cs`, `Want` |
+| In the menu, with the land | What the land can do by itself ([wild.md](wild.md)): on Storm Coast that search was a third of the wait | `WildPlan.Of` |
+| In the menu, once, after the first land | A match begins for nothing. The first one of the program is slower than all others, because tables are read and each piece of the program is used for the first time | `Ahead.TryOne` |
 | In the menu, after the land | Who lives on the map: the way in passes the villages ([first-last.md](first-last.md)) | `LifeView.WorkOut` |
 | In the menu, two files with each picture | The models and pictures of all units and buildings | `Ahead.LoadMore` |
+| In the menu, a little with each picture | What has to be done with a model besides reading it: levels of detail, the parts of upgrades, the moves of soldiers, what breaks. Also the picture and the faces of the loading screen, so that it is there at once | `game/Ahead.Shapes.cs` |
+| In the menu, once | The shaders: see below | `game/Ahead.Shaders.cs` |
 | In the menu, once | The first save, for nothing: later ones are quick then | `Saves.WarmUp` |
 | After START, beside the drawing | A copy of the land, the match on it | `Main.Build` |
 | After START, with the drawing | The nodes of the world, and what goes to the graphics card | `Battle`, `Terrain`, `Hud` |
 
+When the first button is CONTINUE, the menu prepares the map of that save. When the player takes another country, its models come too.
+
 A new coast has to be drawn before anything else of it can be made ready. `game/CoastWork.cs` does that beside the menu, at most two at a time: for the set-up, for a replay in the list, for the challenge of the day. Until it is ready a `CoastSign` moves in the place of the picture. `Ahead` waits for it, and START draws only what is not drawn yet.
 
 Nothing of what the menu does is needed. Who presses START at once waits for the step that is under way, and the rest is done then.
+
+## Shaders
+
+A graphics card wants every shader made ready for itself. The engine keeps what it has made in the folder of the player, but the first match after an installation has nothing of it, and a part is done each time the game starts. Behind the menu there is a picture of 16 x 16 points with a camera, a sun and a sky, and hidden in its world one thing after the other: a tank, a squad, a building, their broken pieces, and a small surface with each shader of the game. Nothing of it is drawn, but the engine makes its shaders ready on threads of its own. Then the little picture goes. `--cold` leaves it out.
+
+- **A new shader** needs its name in `Files` of `game/Ahead.Shaders.cs`, or it stops the picture when it is seen for the first time.
+- A shader whose text the program puts together (`new Shader { Code = ... }`) is made once and kept in a static field. A new one for each match is made ready for each match.
+- Tests and tools do not do it: only a player starts the program without words of his own.
+- When a match has begun the engine makes faster versions of its shaders for some seconds more. If the program ends just then, Godot 4.8 waits for ever. `Beside.Quit` therefore waits until that is done, behind a black picture.
+
+**For the releases:** Godot can translate the shaders while the game is built (export option "Shader Baker"), which is said to help most on a Mac. It does nothing with `--headless`, and `tools/release.sh` builds so. Shaders for a Mac can only be made on a Mac. Not tried yet.
 
 ## What stays, and what goes
 
@@ -28,6 +45,11 @@ A new field in `Map` needs a place in `Map(Map land)`. The test names it when it
 ## Measure it
 
 `godot --path game -- --loads="Salt Coast;Great Delta;Great Delta"` starts one match after the other from the first screen, goes back after each, and prints how long each part took, whether it went on beside the drawing, and the memory. Without `--wait` the map is chosen at the moment of START, which is the worst case; with `--wait=7` it was chosen 7 s before. Build with `--no-incremental -p:Optimize=true`, as players get it; without the first option nothing changes that is built already.
+
+- `"Storm Coast;save 10"` plays that match to minute 10, saves it and loads it. `"continue"` loads the newest save, as the first button does. `"quit"` ends the program from the menu.
+- `--eight` is with eight sides that are chosen in the menu.
+- `dotnet run -c Release --project src/SpeedTest -- begins` is the match alone, without the game.
+- The numbers of shaders are those that a picture has to wait for.
 
 Without a graphics card the first pictures take many seconds, because the processor makes the shaders and draws. That part says nothing about a real computer, so compare the line "the world of the battle".
 

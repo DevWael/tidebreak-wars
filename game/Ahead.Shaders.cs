@@ -37,8 +37,9 @@ public static partial class Ahead
         if (_warm) return false;
         if (_things == null)
         {
-            // Without a renderer, and with the simple one, there is nothing to be made.
-            if (DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || OS.GetCmdlineUserArgs().Contains("--cold")) { _warm = true; return false; }
+            // Without a renderer, and with the simple one, there is nothing to be made. Tests and tools have no time for it: only a player gives the program no words of his own.
+            string[] words = OS.GetCmdlineUserArgs();
+            if (words.Length > 0 && !words.Any(w => w.StartsWith("--loads=") || w.StartsWith("--firsts=")) || DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || words.Contains("--cold")) { _warm = true; return false; }
             main.AddChild(_view = View(main.GetViewport()));
             _view.AddChild(_hidden = new Node3D { Visible = false });
             _things = new(Things());
