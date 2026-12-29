@@ -97,7 +97,7 @@ public static partial class Menu
     {
         (label.SizeFlagsHorizontal, label.ClipText) = (Control.SizeFlags.ExpandFill, true);
         label.SetMeta("fitted", true); // no text
-        label.Resized += () => label.AddThemeFontSizeOverride("font_size", Letters(label.Text, size, label.Size.X, font ?? Look.Letters, true)); // no text
+        label.Resized += () => label.AddThemeFontSizeOverride("font_size", Letters(label.Text, size, label.Size.X, font ?? label.GetThemeFont("font"), true)); // no text
         return label;
     }
 
