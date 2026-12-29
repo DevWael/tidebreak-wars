@@ -513,7 +513,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
+    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "start-teams", "start-all", "start-seven", "start-friends", "start-nobody", "start-wadden", "start-survival", "start-harbour", "start-vents", "start-coasts", "start-country", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "start-isle", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -535,12 +535,23 @@ public partial class Main : Node
             case "start": ShowStart(); break;
             case "own" or "own-high" or "own-empty" or "own-new" or "own-faults" or "own-start" or "own-all": PreviewOwn(name); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
-            case "start-drawing" or "start-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
+            case "start-drawing" or "start-coast": MatchChoice.SetBases(true); MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "start-isle": MatchChoice.SetIsle(); ShowStart(); break;
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
+            case "start-teams": SampleSeats.Take(0, 0, 1, 1, 1, 2, 2); ShowStart(); break;
+            case "start-all": SampleSeats.Take(1, 2, 3, 4, 5, 6, 7); MatchChoice.SetDay(DayChoice.Night); MatchChoice.SetWeapons(MassWeapons.None); MatchChoice.SetUnlimitedMoney(true); MatchChoice.SetGiants(false); ShowStart(); break;
+            case "start-seven": MatchChoice.SetUsualRules(); SampleSeats.Take(1, 1, 1, 1, 1, 1, 1); ShowStart(); break;
+            case "start-nobody": MatchChoice.SetUsualRules(); SampleSeats.Take(0, 0, 1, 1, 1, 1, 1); for (int n = 0; n < 7; n++) MatchChoice.SetSeat(n, MatchChoice.Seats[n] with { Country = MatchChoice.Any }); ShowStart(); break;
+            case "start-wadden": SampleSeats.Take(1); MatchChoice.SetMap(Map.WaddenSea); ShowStart(); break;
+            case "start-friends": SampleSeats.Take(0, 0, 0, 0, 0, 0, 1); ShowStart(); break;
+            case "start-survival": MatchChoice.SetSurvival(true); ShowStart(); break;
+            case "start-harbour": MatchChoice.SetHarbour(); ShowStart(); break;
+            case "start-vents": MatchChoice.SetBases(false); ShowStart(); break;
+            case "start-coasts": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenCoasts(); break;
+            case "start-country": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).PressField("OwnCountry"); break;
             case "parts": Show(new PartsScreen()); break;
-            case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
+            case "rules": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;

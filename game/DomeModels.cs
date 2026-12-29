@@ -14,6 +14,9 @@ public partial class DomeModels : Node3D
     private double _clock;
     private float _delta;
 
+    /// <summary>Whether something hit it in the last seconds.</summary>
+    public bool WasHit(int unit, double seconds) => _clock - _hit[unit] < seconds;
+
     public DomeModels(Landscape land)
     {
         Aabb field = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600));
