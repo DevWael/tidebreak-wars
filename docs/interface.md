@@ -78,7 +78,7 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 | Rank | What | Where | Why there |
 | --- | --- | --- | --- |
 | 1 | A big weapon is on its way | the strip below the clock | It can end the match in seconds |
-| 2 | An enemy weapon is ready | the plate at the end of the clock | It can end the match at any moment |
+| 2 | An enemy weapon is ready | red in the clock, with sign, name and time | It can end the match at any moment |
 | 3 | An enemy has nearly held the harbour long enough | the strip of the harbour | It ends the match |
 | 4 | The own base is attacked, taken or hacked | ring on the small map, tabs of the groups | Without a base the match is lost |
 | 5 | An enemy weapon is ready in less than a minute | as 2 | There is still time to act |
@@ -91,14 +91,16 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 | 12 | Bad weather in ten seconds | the sign beside the clock | It costs nothing |
 
 - **An attack is news for 7 seconds.** When it goes on, its ring stays on the small map, grey, and the next alarm has its turn. Else a long fight would hide the sea.
+- **At most three things call:** the clock with its alarm, what is chosen, and what is ready. The self-test holds the match and looks which panels still move: only the clock may.
+- **A state is no alarm.** Too little power is a red number that stands still while something graver has the colour.
 - What is no alarm does not move either: a building that is ready, a choice of powers, a vent that is fought for.
 - `--only=alarms` makes four of them at once and ends them one by one.
 
 ### What stands where
 
-- **At the right one piece of steel** (`SteelConsole`): time and speed, the small map, money, power and army, the pages, the tools, the cards. It ends below the last card. The star of the powers stands on its ear.
+- **At the right one piece of steel** (`SteelConsole`): time and speed, the small map, money, power and army, the pages, the tools, the cards. It ends below the last card. The star of the powers is the seventh key in the row of the pages.
 - **Cards:** up to eight in two columns, large; nine to twelve in three, all seen at once with their whole names. Only a page with more than twelve has leaves: a key "1/2" beside its name, or the wheel over the menu. What is made on the other leaf shows at that key.
-- **At the top the clock:** the phase, what comes next and when, and the height of the water with a disc on it. A press on the warning shows the first of those in danger. At its end, as high as it, the face of whoever has a big weapon, its sign and the time.
+- **At the top the clock:** the phase, what comes next and when, and the height of the water with a disc on it. A press on the warning shows the first of those in danger. At its end a small grey sign with its time for each big weapon, whose it is stands in the card under the mouse. In its last minute that of an enemy takes the place of the alarm in the clock.
 - **At the lower left the units**, only as wide as what they have to say.
 - **Circles on the ground** are only there for what is chosen or under the mouse: ranges, shields, heaps of wrecks, the borders of vents and places, the badges of the own soldiers. A shield also shows itself when it is hit, and a border while somebody takes the vent. The rings of enemy traps, cold and mines stay: they warn of a loss.
 - **Names of vents and places** come under the mouse and with Alt, and for five seconds when the owner changes.
@@ -107,20 +109,20 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 ### The parts
 
 - **Red is for the enemy, for what is lost, and for a price that is too high.** What only waits is amber.
-- **Over the units** one bar on one dark ground, for friend and enemy. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
+- **Over the units** one thin bar, for friend and enemy, and only for who is chosen, under the mouse, or was hit in the last four seconds; then it fades. In a chosen army of more than eight only the hurt ones have one. The setting "Health bars on all units" and its key show all. No group number, and the rank only when up to eight units are selected or at the mouse. Who stands under or behind a giant has no bar over its body, and the bar of a giant never goes behind the panels at the top.
 - **At the mouse** losses each have their line. Of all others there is one for vehicles and one for ships: when the last is there, and beside a wave how long it stands before the sea. A short wait, and a place that floods much later, are only told with Shift.
 - **The small map** has a small disc for each vent that somebody holds. Only a free one is large. The own base is one quiet ground, own units in a crowd share a few marks, and the enemies lie on top and are larger.
 - **Money, power, army:** one number for the power, what is left or what is missing. The bar below it says how much is used.
-- **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Green is only for a building that is ready to be placed, gold for the one main thing or a warning.
-- **What is made on other pages** is on their tabs: a thin bar at the foot, and how many when there are more than one. A tab with a building that is ready is green with a tick, and one press on it opens the page and takes the building up. A right-click on a picture cancels.
-- **A picture in the build menu** stands on a solid strip with its name. Each number has one place: at the lower right the price, or the time while it is made; at the upper left how many. The progress is a thin bar at the very edge below. Locked: a dim picture and a lock; what is missing stands in the card under the mouse. A giant that stands says BUILT, an upgrade DONE. All names of a page have one size.
+- **Chosen is blue** everywhere: the page, the tool, the stance, the group, the leading unit. Ready is the green word with a green edge. A tick is only in switches. Gold is for the one main thing or a warning.
+- **What is made on other pages** is on their tabs: a thin bar at the foot, and how many when there are more than one. A tab with a building that is ready has a green sign and a green line at its foot, and one press on it opens the page and takes the building up. A right-click on a picture cancels.
+- **A picture in the build menu** stands on a solid strip with its name. Each number has one place: at the lower right the price, or the time while it is made; at the upper left how many. The progress is a thin bar at the very edge below. Locked: a dim picture, a bright name and a lock; what is missing stands in the card under the mouse. A giant that stands says BUILT, an upgrade DONE. All names of a page have one size.
 - **The upgrades of a page** leave it together, with the last one. Until then each keeps its place and says DONE, and no other picture ever moves for it.
-- **Orders:** attack-move, stop, retreat and the stance, each with its name. The key "+" opens all others right above it, beside the mouse, and that is remembered. The keyboard has every order all the time.
+- **Orders:** attack-move, stop, retreat, the stance and the ability, each with its name. While the ability rests its time stands in its key, and a right-click on it switches "Automatic", which also stands behind "+". The key "+" opens all others right above it, beside the mouse, and that is remembered. The keyboard has every order all the time.
 - **The letters of the shortcuts** are away at rest. All of a panel are there while the mouse is on it, the one under the mouse brightest, and all on the screen while Alt is held. With a controller in the hand there are none.
-- **Pages** have a sign, and the name of the open one stands above its pictures. **Wall, repair and sell** are keys with a sign and a word below the tabs.
-- **Powers:** at rest one key with a star and the points. It is blue when a power can be used, and says CHOOSE when one can be taken. A press, or Alt + O, opens the column with all of them, and it stays as it was left. While Alt + O is held, the numbers choose.
+- **Pages** have a sign, and the name of the open one stands above its pictures. **Wall, repair and sell** are keys with a sign and a word below the tabs, on the pages base and defences. Their shortcuts work on all.
+- **Powers:** at rest one key with a star and the points. It is blue only when a power can be used or taken now. A press, or Alt + O, opens the column with all of them, and it stays as it was left. While Alt + O is held, the numbers choose.
 - **The unit card** has up to nine kinds of units, and a key for the next ones. Once somebody is hurt there is one bar for all of its kind; under the mouse a part for each. What they have been given stands in the card under the mouse, and so do the facts of a single unit that have no room in letters of 18.
 - **Health** is green, yellow, and deep orange for who is hardly alive. Red bars are the enemy.
 - **Fields on the ground** are only a thin edge, and not green: green is for what is selected.
-- The tide clock says the phase once. The card of an ability has its name, whether it is ready, and the switch.
+- The tide clock says the phase once.
 - The strip "Left-click: build here" goes with the hints of the first match, when somebody switches them off. What a strike would hit, and sea legs, stay.
