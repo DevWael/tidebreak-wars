@@ -21,8 +21,8 @@ public sealed partial class World
     private int OnIsle(int i, long harm)
     {
         if (IsShut(i)) return 0;
-        // Two defenders are more than twice as strong as one, so the island takes more too.
-        long tough = Isle!.Level.Tough * (long)(100 + 125 * (Isle.Defenders - 1)) / 100;
+        // Each friend makes it stronger, but by less than he brings: whoever comes along is a help.
+        long tough = Isle!.Level.Tough * (long)(100 + 55 * (Isle.Defenders - 1)) / 100;
         return (int)Math.Min(int.MaxValue / 2, harm * 100 / Math.Max(1, tough));
     }
 
