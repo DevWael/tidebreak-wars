@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes the film behind the first screen anew, for example when the models have changed: game/assets/film/home.ogv and home.webp, 3840 x 2160.
+# Makes the film behind the first screen anew, for example when the models have changed: game/assets/film/home.webp, 3840 x 2160, and home.ogv, 3200 x 1800.
 #   tools/home_film.sh FOLDER PART...      draws these parts: 1 2 3 4 5 6. It can be stopped at any time; the same command goes on where it was
 #   tools/home_film.sh FOLDER join         puts the parts together. PARTS_FROM=origin takes those that other computers have pushed
 #   LOOK=1 tools/home_film.sh FOLDER PART  only one picture out of the middle of the part. Look at it in full size before anything long begins
@@ -92,12 +92,13 @@ join)
         [ "$there" = $count ] || { echo "Part $n has $there pictures and not $count"; exit 1; }
     done
     # Each part melts into the next, and the last one into the first, so that nobody sees where it begins again. From the middle of the first part, which is home.webp, to
-    # the same picture of its second showing. A little grain keeps the evening sky from falling into steps.
+    # the same picture of its second showing.
+    # 3200 x 1800 with as many bytes looks a little better than 3840 x 2160, and the player needs a third less time for it: see docs/film.md. QUALITY=5.5 before it makes the file smaller.
     step=$((seconds - fade)) inputs=() chain="" last="[0]" parts=$(wc -w <<< "$all")
     for n in $all 1; do inputs+=(-i "$list/$n.mkv"); done
     for n in $(seq "$parts"); do chain+="$last[$n]xfade=duration=$fade:offset=$((n * step))[v$n];"; last="[v$n]"; done
     trimmed="trim=start=$((seconds / 2)):duration=$((parts * step)),setpts=PTS-STARTPTS"
-    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,noise=alls=3:allf=t,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora ${RATE:--b:v 16500k} -g 48 "$folder/home.ogv"
+    ffmpeg -v error -y "${inputs[@]}" -filter_complex "$chain$last$trimmed,scale=3200:1800:flags=lanczos,format=yuv420p[out]" -map "[out]" -r $rate -c:v libtheora -q:v "${QUALITY:-6}" -g 48 "$folder/home.ogv"
     # The still picture is the one with which the film begins.
     if [ -s "$folder/1/$(printf %04d $((count / 2))).png" ]; then still=$folder/1/$(printf %04d $((count / 2))).png; else still=$folder/still.png; ffmpeg -v error -y -i "$list/1.mkv" -vf "select=eq(n\,$((count / 2))),scale=in_color_matrix=bt601:in_range=tv" -frames:v 1 "$still"; fi
     python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).convert('RGB').save('game/assets/film/home.webp', quality=96, method=6)" "$still"
