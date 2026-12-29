@@ -55,6 +55,7 @@ public sealed partial class NuclearBlast : Node3D
         float age = now - _born;
         if (age > Lasts) return false;
         float s = _size, high = Grow(4, 88, age, 4.2f) * s, foot = Math.Max(_place.Y, level);
+        float opens = Mathf.Lerp(1, 0.34f, Mathf.SmoothStep(8, 17, age)); // it has been seen, and under it the battle goes on
         Vector3 root = new(_place.X, foot, _place.Z), wind = new(1.5f * Math.Max(0, age - 4), 0, 0.55f * Math.Max(0, age - 4));
         float gone = Mathf.SmoothStep(24, Lasts, age), heat = Mathf.Exp(-age / 4.2f), glows = Mathf.Exp(-age / 14);
 
@@ -105,7 +106,7 @@ public sealed partial class NuclearBlast : Node3D
             float up = (p.Phase / Mathf.Tau + age * 0.075f) % 1, wide = (5.6f + 12 * Mathf.Pow(1 - up, 4) + 4 * up * up) * s * Mathf.Min(1, 0.4f + age * 0.5f), size = (4.4f + 3.2f * up) * s * p.Size * Grow(0.6f, 1.25f, age, 5);
             Vector3 at = root + new Vector3(Mathf.Cos(p.Angle + age * 0.25f) * wide * p.Far, up * high * 0.97f, Mathf.Sin(p.Angle + age * 0.25f) * wide * p.Far) + wind * up;
             Color smoke = new Color(0.17f, 0.135f, 0.110f).Lerp(new Color(1.7f, 0.62f, 0.16f), Math.Max(heat * (0.4f + 0.6f * up), 0.35f * glows * up * p.Seed));
-            Put(2, at, size, smoke with { A = 0.95f * (1 - gone) }, 0.16f + 0.7f * gone, p, age * 0.2f);
+            Put(2, at, size, smoke with { A = 0.95f * (1 - gone) * opens }, 0.16f + 0.7f * gone, p, age * 0.2f);
         }
         // The cap is a ring that rolls: out over the top, down, and back in below.
         for (int n = 0; n < Cap; n++)
@@ -121,7 +122,7 @@ public sealed partial class NuclearBlast : Node3D
             float hollow = glows * Mathf.SmoothStep(0.22f, 0.85f, inside) * Mathf.SmoothStep(0.45f, 0.80f, p.Seed) * (0.8f + 0.2f * Mathf.Sin(age * 0.8f + p.Seed * 30));
             float top = Mathf.SmoothStep(-0.5f, 0.95f, Mathf.Sin(roll)) * (0.75f + 0.5f * p.Seed); // the light of the sky lies on its top
             Color smoke = new Color(0.070f, 0.052f, 0.045f).Lerp(new Color(0.47f, 0.41f, 0.36f), top).Lerp(new Color(2.3f, 0.70f, 0.13f), Math.Max(hot * hot * (0.6f + 0.4f * hot), 1.0f * hollow));
-            Put(2, at, size, smoke with { A = 0.96f * (1 - gone) }, 0.14f + 0.72f * gone, p, age * 0.2f);
+            Put(2, at, size, smoke with { A = 0.96f * (1 - gone) * opens }, 0.14f + 0.72f * gone, p, age * 0.2f);
         }
         _drawn.Sort((a, b) => b.Far.CompareTo(a.Far));
         for (int n = 0; n < _drawn.Count; n++)

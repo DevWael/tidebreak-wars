@@ -167,7 +167,8 @@ void fragment() {
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
 	float track = trail_at(on_map).r * inside;
 	track *= mix(clamp(0.55 + 2.2 * specks + 0.35 * track, 0.25, 1.0), 1.0, close); // pressed into the ground here more, there less
-	colour *= 1.0 - mix(0.34, 0.50, close) * track * (1.0 - 0.25 * close * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
+	colour = mix(colour, dot(colour, vec3(0.3, 0.59, 0.11)) * vec3(1.16, 0.97, 0.70), 0.50 * track); // bare earth
+	colour *= 1.0 - mix(0.40, 0.50, close) * track * (1.0 - 0.25 * close * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
 	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0;
