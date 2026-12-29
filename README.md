@@ -280,6 +280,8 @@ It needs the export templates of Godot, and `gh` for the last step. The version 
 
 **The icon.** `design/icon/icon.png` is the picture, `icon-small.png` a version with fewer details for 16 and 32 pixels. `python3 tools/app_icon.py` makes the Mac icon with its round corners and the small picture for windows from them; the Windows icon `game/icon/icon.ico` comes ready from the artist. `project.godot` names all three.
 
+The build also makes the pictures smaller for the download and says when a package has grown by more than 5 %: [docs/download.md](docs/download.md). The first time this takes some minutes more.
+
 The Mac program works on Apple and Intel processors. It holds BPTC textures only, which both kinds of Mac can read; Godot adds ASTC textures only to a program for Apple processors alone.
 
 ## How the computer thinks

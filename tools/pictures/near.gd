@@ -18,7 +18,8 @@ void fragment() {
 	EMISSION = colour.rgb * colour.a * 2.2;
 }
 """
-const NEAR := 3.2 # metres from the face to the eye: Math.Max(0, far - 3.2f) in PhotoMode.cs
+# Metres from the face to the eye. 3.2: as far as the wheel goes in the photo mode. In the armoury 3.2 m are counted from the middle of a piece, so 1.6 for a small one.
+var near := float(OS.get_environment("NEAR")) if OS.has_environment("NEAR") else 3.2
 
 func picture(game: String, file: String) -> Texture2D:
 	var known := ConfigFile.new()
@@ -92,7 +93,7 @@ func _init() -> void:
 						middle = (a + points[corners[c + 1]] + points[corners[c + 2]]) / 3
 						out = cross.normalized()
 				var side := out.cross(Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT).normalized()
-				eye.position = middle + (out + side * 0.6).normalized() * NEAR
+				eye.position = middle + (out + side * 0.6).normalized() * near
 				eye.look_at(middle, Vector3.UP if absf(out.y) < 0.9 else side)
 				sun.look_at_from_position(Vector3.ZERO, -(out + side * -0.7 + Vector3.UP * 0.5), Vector3.RIGHT)
 			else: # all of it

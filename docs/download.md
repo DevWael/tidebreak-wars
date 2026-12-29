@@ -1,0 +1,122 @@
+# The download
+
+What a package of the game weighs, what was made smaller, how it was proven, and how to keep it so. MB are 1,000,000 bytes; Finder and GitHub count a little differently (1052 MB are 1003 MiB).
+
+## The result
+
+| MB | Before (0.19) | Now (0.20) | |
+| --- | ---: | ---: | ---: |
+| **Mac** | 1,052 | 692 | -34 % |
+| **Windows** | 979 | 637 | -35 % |
+| **Linux** | 972 | 632 | -35 % |
+
+What is in the Mac package, each file packed alone, so the sum is a little more than the package. Version 0.20 also brought new things, so what was won is a little more than this table says.
+
+| MB | Before | Now |
+| --- | ---: | ---: |
+| Pictures of units | 204 | 125 |
+| Pictures of buildings | 110 | 76 |
+| Pictures of scenery | 85 | 66 |
+| Pictures of the menus | 66 | 13 |
+| Portraits | 31 | 12 |
+| Ground, armoury, commanders and other pictures | 33 | 30 |
+| Speech, six languages | 143 | 102 |
+| Music, loops and long sounds | 39 | 41 |
+| Short sounds | 50 | 19 |
+| .NET, for two processors | 68 | 35 |
+| Maps | 64 | 41 |
+| Engine | 59 | 59 |
+| Models and plants | 52 | 33 |
+| Code of the game, twice, with the maps for the rules | 35 | 28 |
+| Film behind the first screen | 14 | 14 |
+| Fonts, tables, movement of soldiers, icon, rest | 15 | 13 |
+
+49 short sounds are counted with the long ones now, because they are `.ogg` files.
+
+Half was the aim. More was to be had only with changes that one can see or that a measure can hear, so it stops here.
+
+| Part | How | Page |
+| --- | --- | --- |
+| Pictures of the menus and portraits | They go along as they lie in git | [below](#pictures-as-they-are-in-git) |
+| Pictures of the models | Written so that a .zip packs them better | [below](#pictures-of-the-models) |
+| Speech and short sounds | Packed as far as a measure of the ear allows | [download-sound.md](download-sound.md) |
+| Maps, .NET, models, fonts | The same numbers, packed better; what nobody asks for stays out | [download-parts.md](download-parts.md) |
+
+## When a build grows
+
+`tools/release.sh` ends with `tools/download.py check`. It compares each package with `docs/download.json`. More than 5 % larger is a FAIL, and it says which parts and which files are to blame. The build is there all the same: a person decides.
+
+| To do | Command |
+| --- | --- |
+| See what is in a package | `tools/download.py table PACKAGE --files=20` |
+| Compare a build with the last known one | `tools/download.py check build/release-VERSION` |
+| The growth is wanted: take the new sizes as known | `tools/download.py keep build/release-VERSION`, and commit `docs/download.json` |
+
+After new maps run `tools/maps/tight.sh`, after new speech `tools/sounds/smaller.py`. Pictures need nothing: the release does them.
+
+## Pictures as they are in git
+
+Godot stores a picture for the screen again without any loss, also when it lies in git as WebP with loss. That makes it four times as large and not better. Now the file of git goes into the package. The engine itself says that all 252 pictures of the menus and portraits treated so have the same points as before. They also load quicker: 9.1 ms each in the menus, 12.4 before.
+
+Pictures with see-through places are left alone: Godot has its own way with these.
+
+## Pictures of the models
+
+They have the form that the graphics card reads by itself (BPTC, 16 bytes for 4 x 4 points). This form stays, so the memory of the graphics card and the time to load are the same. Only which bytes stand there is new. A .zip finds what stood in the last 32 KB. So `src/Pictures` goes through each picture, and where an earlier block says nearly the same, it is taken over: all of it, its two colours, or where the points lie between the colours. Each change has a price, and is made only when it saves enough for it.
+
+**What may cost how much** stands in `How` in `src/Pictures/Program.cs`. It was found by looking at the worst places enlarged:
+
+- Smooth places pay less than rough ones, shiny ones less than dull ones: there one sees a fault first.
+- A change of a normal counts three times as much as one of the roughness.
+- Buildings pay half, scenery a third, pictures of 512 points a third and of 256 a tenth: they have few points for a metre, so each stands large on the screen. Without this a window frame of a small house had teeth, and planks had square stains.
+- Ground, foam and portraits pay little. The four pictures in layers (ground, waves) are not touched.
+
+**Godot does not undo it.** The program tells Godot the new sum of the file, and keeps its own list in `game/.godot/pictures.json`. A picture that is done is not done again. The first time takes 20 minutes on two busy processors of the cloud, after that some seconds. After a change of a price it throws the pictures away and Godot imports them once more; `tools/release.sh` does that by itself.
+
+**The proof.** `tools/pictures/near.sh` shows each model from 3.2 m, as near as the wheel goes in the photo mode: three places of it and all of it, before and now, with the light and the paint of the game. The numbers are for 1280 pictures of 320 models:
+
+| | Off by, of 255, on average | The worst picture | Alike (SSIM), on average | The worst picture |
+| --- | ---: | ---: | ---: | ---: |
+| Units | 0.38 | 3.37 | 0.9985 | 0.9906 |
+| Buildings | 0.34 | 1.34 | 0.9989 | 0.9952 |
+| Scenery | 0.31 | 1.39 | 0.9991 | 0.9965 |
+
+The armoury comes nearer to a small unit, to about 1.6 m. Six of the most difficult ones were looked at from there: alike 0.9928 or more, no worse than from 3.2 m.
+
+![The worst places, before and now](../design/shots/download/pictures-near.jpg)
+
+The light is a copy of what the game does and not the game itself, and there was no graphics card, only a program that draws like one.
+
+**Tried and left out**
+
+- **Places that no triangle touches** are a third of each picture. They cost nearly nothing already, because they are smooth.
+- **A stronger packer for the .zip** (libdeflate, zopfli) brings 2 %.
+- **Half the size** for some pictures: from near no model has more points than one sees.
+- **Making the pictures ready on the computer of the player** would save much more. The first match would wait for it, and everything would lie on the disk twice.
+
+## Left for the owner
+
+Nothing of this was deleted or changed.
+
+**In the package**
+
+| What | MB in a package | Why it is a question |
+| --- | ---: | --- |
+| `assets/scenery/pontoon` | about 2 | `Pontoons.cs` draws boxes; no code and no map names the model |
+| `ash-bank coral-bank desert-bank north-bank yard-bank` in `assets/scenery` | under 1 | No code and no map names them |
+| Sounds `surge` and `drown0` to `drown2` | 0.3 | [Nothing plays them](download-sound.md#sounds-that-nothing-plays) |
+| Two processors in one Mac app | 80 | Two Mac packages, one for Apple and one for Intel processors, would each be some 65 to 80 MB smaller. But a friend has to know which Mac it is. An estimate, not tried |
+| Speech in five other languages | 85 | It could come as an own download. Then a player has to fetch it |
+
+**In the repository** (956 MB in `.git`; the history is not touched)
+
+| What | MB | |
+| --- | ---: | --- |
+| Files of today | 548 | |
+| Older versions of files, only in the history | 359 | Units 108, sounds 76, buildings 55, pictures in `design/shots` 31, armoury 19 |
+| Pictures in `design` and `docs` that no text names | 47 | 225 of 361. Some may be shown in pull requests on GitHub, which is why nothing was deleted |
+| New with this work: speech packed anew | about 100 | Once. The files from before stay in the history |
+
+**To listen to:** nobody has heard the new speech and the short sounds. [Which files are the worst](download-sound.md#what-an-ear-should-check).
+
+**To try:** the Mac and the Windows package were made in the cloud and only looked at from outside. Start each once before it is published.
