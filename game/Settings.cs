@@ -45,7 +45,7 @@ public static class Settings
     public static float Pace(int which) => _pace[which];
     public static void SetPace(int which, float pace) { _pace[which] = Math.Clamp(pace, 0.5f, 2); Save(); }
 
-    /// <summary>The first habit on the page Gameplay.</summary>
+    /// <summary>The first habit on the pages Gameplay and View.</summary>
     public const Habit FirstOfPlay = Habit.HealthBars;
     /// <summary>How fast a new match starts: one of <see cref="Battle.Speeds"/>.</summary>
     public static double GameSpeed { get; private set; } = 1;
@@ -95,11 +95,21 @@ public static class Settings
     public static void SetZoom(float zoom) { Zoom = zoom; Save(); }
     public static void SetTilt(float tilt) { Tilt = tilt; Save(); }
 
+    /// <summary>What stands on the page View, and not on the page Gameplay.</summary>
+    private static readonly Habit[] _looks = [Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes, Habit.CameraShake, Habit.Scenes];
+
+    public static void ResetView()
+    {
+        foreach (Habit habit in _looks) _habit[(int)habit] = Habits[(int)habit].First;
+        (Zoom, Tilt, Turn) = (Battle.NormalZoom, Battle.NormalTilt, 0);
+        Save();
+    }
+
     public static void ResetGameplay()
     {
-        for (int i = (int)FirstOfPlay; i < _habit.Length; i++) _habit[i] = Habits[i].First;
+        for (int i = (int)FirstOfPlay; i < _habit.Length; i++) if (!_looks.Contains((Habit)i)) _habit[i] = Habits[i].First;
         MatchChoice.SetSea(MatchChoice.UsualSea);
-        (GameSpeed, NewStance, AtOnce, Zoom, Tilt, Turn, Recording, CommanderTalk) = (1, Stance.Guard, 1, Battle.NormalZoom, Battle.NormalTilt, 0, Recording.On, CommanderTalk.Voice);
+        (GameSpeed, NewStance, AtOnce, Recording, CommanderTalk) = (1, Stance.Guard, 1, Recording.On, CommanderTalk.Voice);
         (RivalsRemember, AllOrders) = (true, false);
         Save();
     }

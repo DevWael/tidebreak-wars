@@ -47,8 +47,8 @@ public partial class SelfTest
         Mate sami = Sit(Guest("Sami", "germany", host.Port)), lena = Sit(Guest("Lena", "france", host.Port));
         await Soon(() => host.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) == 3 && !Seen("Go")!.Disabled);
         await Frames(6);
-        await Soon(() => Seen("Kinds") is { Disabled: false });
-        await HitIn("Kinds", "KindTourney");
+        await Soon(() => Seen("Rules") is { Disabled: false });
+        await HitKind("KindTourney");
         await Soon(() => host.Table!.Tourney != null && Seen("Go") is { Disabled: false });
         ulong me = Identity.Passport.Print;
         Battle? battle = null;
