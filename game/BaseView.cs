@@ -52,8 +52,6 @@ public sealed class BaseView(Match match)
 
     /// <summary>What the menu offers on each page, in the order of the table.</summary>
     private UnitType[] AllOf(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index))];
-    /// <summary>How many a page has with all its upgrades: its columns go by that, also when the upgrades are gone.</summary>
-    public int Breadth(Tab tab) => AllOf(tab).Length;
 
     /// <summary>What a page has. Its upgrades leave it together, when the last one is there: so nothing changes its place before.</summary>
     public int[] Offers(Tab tab)

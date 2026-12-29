@@ -22,6 +22,8 @@ public sealed partial class Hud : Control
     public double TipAge => Clock - _tipSince;
     private double _tipSince;
 
+    /// <summary>What calls the player, and which of it has colour.</summary>
+    public Alarms Alarms { get; }
     private readonly Minimap _minimap;
     private readonly List<HudPart> _parts = [];
     /// <summary>Whether a panel of the last frame lies there, so that labels of the battlefield can keep out of its way.</summary>
@@ -32,16 +34,20 @@ public sealed partial class Hud : Control
         return false;
     }
 
+    /// <summary>How much of the screen all panels cover.</summary>
+    public float Covered => HudPart.Covered(_parts, Size);
+
     public T Part<T>() where T : HudPart => _parts.OfType<T>().First();
 
     public Hud(Battle battle)
     {
         Battle = battle;
+        Alarms = new Alarms(this);
         MouseFilter = MouseFilterEnum.Ignore;
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new SteelConsole(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new IslePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -69,6 +75,7 @@ public sealed partial class Hud : Control
         if (tip?.Box != _clicked) _clicked = null; else if (_clicked != null) tip = null;
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
+        Alarms.Refresh(Battle.Now);
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
     }
 
@@ -89,10 +96,15 @@ public sealed partial class Hud : Control
     public override void _Input(InputEvent input)
     {
         if (input is InputEventKey { Echo: false } or InputEventMouseButton or InputEventJoypadButton) _stirred = 3; // now, and when the match has taken it over
-        if (!IsVisibleInTree() || Battle.Paused || Battle.HudHidden || Battle.Now.Winner >= 0 || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } press) return;
+        if (!IsVisibleInTree() || Battle.Paused || Battle.HudHidden || Battle.Now.Winner >= 0 || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right or MouseButton.WheelUp or MouseButton.WheelDown } press) return;
         for (int n = _parts.Count - 1; n >= 0; n--)
         {
             if (!_parts[n].Covers(press.Position)) continue;
+            if (press.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+            {
+                if (_parts[n].Wheel(press.ButtonIndex == MouseButton.WheelDown ? 1 : -1)) GetViewport().SetInputAsHandled();
+                return;
+            }
             if (Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
             _parts[n].Press(press);
             GetViewport().SetInputAsHandled();
@@ -193,6 +205,22 @@ public abstract partial class HudPart(Hud hud) : Control
         const int least = 10;
         if (!Language.IsEnglish) while (size > least && Look.Wide(text, size, font) > room) size--;
         return size;
+    }
+
+    /// <summary>The wheel over it. Whether it did something, or the view may come closer.</summary>
+    public virtual bool Wheel(int way) => false;
+
+    /// <summary>Steel that hangs from the upper edge, for the clock and the signs beside it.</summary>
+    protected void Hang(Rect2 box, float cut = 14) => Slab.Paint(this, [new(box.Position.X, -8), new(box.End.X, -8), new(box.End.X, box.End.Y - cut), new(box.End.X - cut, box.End.Y), new(box.Position.X + cut, box.End.Y), new(box.Position.X, box.End.Y - cut)]);
+
+    /// <summary>How much of the screen the panels cover, from 0 to 1, for the self-test.</summary>
+    public static float Covered(IEnumerable<HudPart> parts, Vector2 screen)
+    {
+        const int step = 4;
+        int wide = (int)screen.X / step, high = (int)screen.Y / step, count = 0;
+        Rect2[] all = [.. parts.Where(p => p.IsVisibleInTree()).SelectMany(p => p._areas)];
+        for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) if (all.Any(a => a.HasPoint(new Vector2(x + 0.5f, y + 0.5f) * step))) count++;
+        return count / (float)(wide * high);
     }
 
     protected abstract void Paint(Snapshot now);
