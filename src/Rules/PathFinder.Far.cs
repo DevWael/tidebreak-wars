@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace TidebreakWars.Rules;
 
 // The search on large maps. A way of two kilometres would open some hundred thousand cells. So it is looked for twice: first
@@ -31,9 +34,9 @@ public sealed partial class PathFinder
         {
             get
             {
-                int page = _page[state / Page];
+                int page = _page[(uint)state / Page];
                 if (page == 0) page = Open(state / Page);
-                return ref _nodes[(page - 1) * Page + state % Page];
+                return ref _nodes[(page - 1) * Page + (int)((uint)state % Page)];
             }
         }
 
@@ -52,7 +55,7 @@ public sealed partial class PathFinder
     private readonly int _farthest = (FarWindows - 1) * map.Clock.Cycle - 1;
 
     private readonly Notes _notes = new(map.Blocks == null ? 0 : map.Cells * FarWindows);
-    private readonly Dictionary<int, int> _entry = []; // only asked, never gone through: the cell in which the rough search came into a part
+    private readonly Notes _entry = new(map.Blocks == null ? 0 : map.Blocks.Count * Blocks.Most * FarWindows); // as Time: the cell in which the rough search came into a part
 
     // The way over the blocks. Leg n goes from point n to point n + 1.
     private readonly List<int> _point = [], _part = [], _at = [], _opens = [];
@@ -66,6 +69,7 @@ public sealed partial class PathFinder
 
     // How long it takes to the goal from each part, when no tide is in the way: from its last cell, and the pace up to there.
     private (int Left, int Last, int Slow)[] _field = [];
+    private List<int>? _measured; // which parts have a distance there. Null: nobody knows, as after loading
 
     private enum Look : byte { Follow, Strip, Careful, Stay, Field, Plain, Safety }
     private Look _look;
@@ -233,51 +237,69 @@ public sealed partial class PathFinder
         if (Hasty && _best < int.MaxValue) { Unsure = true; _look = Look.Plain; _heapSize = 0; return; }
         if (_best < int.MaxValue) { Again++; _limit = SecondLook; Open(Look.Plain); return; }
         Lost++;
-        bool any = Measure();
+        // Whether there is a way at all is known without measuring, and somebody in a hurry wants to know no more.
+        int from = PartAt(_task.Start), to = PartAt(_task.Goal);
+        int all = 0;
+        bool any = to >= 0 && map.Blocks!.Joins(_task.Mover, to, from, out all);
+        if (any && !Hasty) Measure(); else if (to >= 0) Opened += all * Rough;
         Open(Look.Field);
         if (any && Hasty) Unsure = true;
         if (!any || Hasty) _heapSize = 0; // nothing joins the two, or it is for somebody with more time
     }
 
     /// <summary>Works out for every part how far it is to the goal, from the goal outwards.</summary>
-    private bool Measure()
+    private void Measure()
     {
-        (_, _, _, int speed, int start, int goal, int tick, _, _) = _task;
-        int width = map.Width, to = PartAt(goal), from = PartAt(start), looked = 0, span = Math.Min(_best / 3, _cycle / 4);
-        if (_field.Length == 0) _field = new (int, int, int)[map.Blocks!.Count * Blocks.Most];
-        Array.Fill(_field, (int.MaxValue, 0, 0));
-        if (to < 0) return false;
+        (_, _, _, int speed, _, int goal, int tick, _, _) = _task;
+        int width = map.Width, to = PartAt(goal), looked = 0, span = Math.Min(_best / 3, _cycle / 4);
+        if (_field.Length == 0) (_field, _measured) = (new (int, int, int)[map.Blocks!.Count * Blocks.Most], null);
+        // The table has room for the most parts that every block can have, so it is some megabytes, and nearly all of it stays as it is.
+        if (_measured == null) { Array.Fill(_field, (int.MaxValue, 0, 0)); _measured = []; }
+        foreach (int part in _measured) _field[part] = (int.MaxValue, 0, 0);
+        _measured.Clear();
+        // A ship is as quick at every tide, so for the same goal nothing changes until somebody builds.
+        bool same = _task.Tread == Tread.Keel;
+        if (same && map.Blocks!.Known(goal, speed) is { } known)
+        {
+            foreach ((int part, int left, int last, int slow) in known.Rows) { _field[part] = (left, last, slow); _measured.Add(part); }
+            Opened += known.Rows.Length * Rough;
+            return;
+        }
+        var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
+        ReadOnlySpan<int> levels = [map.Clock.Level(tick), map.Clock.Level(tick + span), map.Clock.Level(tick + 2 * span), map.Clock.Level(tick + 3 * span)];
+        ref var field = ref MemoryMarshal.GetArrayDataReference(_field);
         _heapSize = 0;
-        _field[to] = (0, goal, Slow(to));
+        _field[to] = (0, goal, 0);
         Push(0, to, false);
         while (_heapSize > 0)
         {
             int cost = (int)(_heap[0] >> 32), part = Pop(false);
-            (int rest, int last, int slow) = _field[part];
-            if (cost != rest) continue;
+            ref var own = ref Unsafe.Add(ref field, part);
+            if (cost != own.Left) continue;
+            _measured.Add(part);
+            int lastY = own.Last / width, lastX = own.Last - lastY * width, number = part % Blocks.Most;
             looked++;
             Blocks.Block here = _blocks[part / Blocks.Most];
-            int number = part % Blocks.Most;
             if (number >= here.Parts.Length) continue;
-            for (int n = here.First[number]; n < here.First[number + 1]; n++)
+            // Asked for once, when its turn comes, and not for each way that leads to it.
+            long slow = own.Slow = Slow(here.Parts[number], paces, levels);
+            foreach (ref readonly Blocks.Link link in here.Links.AsSpan(here.First[number]..here.First[number + 1]))
             {
-                Blocks.Link link = here.Links[n];
-                int next = link.Block * Blocks.Most + link.To, far = rest + (int)(Way(link.Cell % width - last % width, link.Cell / width - last / width) * (long)slow >> 20);
-                if (far >= _field[next].Left || link.To >= _blocks[link.Block].Parts.Length) continue;
-                _field[next] = (far, link.Cell, Slow(next));
-                Push(far, next, false);
+                int other = link.Block * Blocks.Most + link.To, far = cost + (int)(Way(link.X - lastX, link.Y - lastY) * slow >> 20);
+                ref var next = ref Unsafe.Add(ref field, other);
+                if (far >= next.Left) continue;
+                (next.Left, next.Last) = (far, link.Cell);
+                Push(far, other, false);
             }
         }
         Opened += looked * Rough;
-        _heapSize = 0;
-        return from < 0 || _field[from].Left < int.MaxValue;
+        if (same) map.Blocks!.Keep(goal, speed, [.. _measured.Select(part => (part, _field[part].Left, _field[part].Last, _field[part].Slow))]);
 
         // The best pace while it is on its way, or in the whole tide.
-        int Slow(int part)
+        int Slow(Blocks.Part of, in Map.Paces paces, ReadOnlySpan<int> levels)
         {
-            Blocks.Part of = _blocks[part / Blocks.Most].Parts[part % Blocks.Most];
             int pace = 1;
-            for (int n = 0; n < 4; n++) pace = Math.Max(pace, PaceIn(of, tick + n * span));
+            for (int n = 0; n < levels.Length; n++) pace = Math.Max(pace, Math.Max(paces.Speed(of.One, of.Cell, tick + n * span, levels[n]), paces.Speed(of.Two, of.Longest, tick + n * span, levels[n])));
             return (int)(((long)Sub << 20) / (pace + pace / 16));
         }
     }
@@ -301,54 +323,51 @@ public sealed partial class PathFinder
         _heapSize = 0;
         ref Node first = ref _notes[from];
         (first.Time, first.Parent) = (0, from);
-        _entry[from] = start;
+        _entry[from].Time = start;
         Push(0, from, false);
         int found = -1;
+        var shore = new Map.Shores(map, mover);
+        var paces = new Map.Paces(map, _task.Tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
+        int begins = shore.Moment(tick);
         while (_heapSize > 0)
         {
             int state = Pop(false);
-            Node node = _notes[state];
+            ref Node node = ref _notes[state];
             if ((node.Parent & Done) != 0) continue;
-            _notes[state].Parent |= Done;
+            node.Parent |= Done;
             looked++;
-            int part = state % parts, block = part / Blocks.Most, number = part % Blocks.Most, time = node.Time, now = tick + time / Sub, entry = _entry[state], x = entry % width, y = entry / width;
+            int part = CellOf(state, parts), block = part / Blocks.Most, number = part % Blocks.Most, time = node.Time, now = tick + time / Sub, entry = _entry[state].Time, y = entry / width, x = entry - y * width, moment = shore.Moment(now);
             if (part == to) { found = state; break; }
             Blocks.Block here = _blocks[block];
             if (number >= here.Parts.Length) continue;
-            Blocks.Part me = here.Parts[number];
+            ref readonly Blocks.Part me = ref here.Parts[number];
             int speaker = careful ? me.Shortest : me.Longest;
-            bool caught = map.IsClosed(mover, speaker, now);
+            Map.Shut mine = careful ? me.Short : me.Long;
+            bool caught = shore.IsClosed(mine, speaker, now, moment);
             if (caught && mover == Mover.Ship) continue;
-            int mustLeave = caught ? 0 : map.UntilClosed(mover, speaker, now), pace = PaceIn(me, now);
+            int mustLeave = caught ? 0 : shore.UntilClosed(mine, speaker, now, moment), level = map.Clock.Level(now), pace = Math.Max(paces.Speed(me.One, me.Cell, now, level), paces.Speed(me.Two, me.Longest, now, level));
             if (!careful) pace += pace >> 5;
             for (int n = here.First[number]; n < here.First[number + 1]; n++)
             {
-                Blocks.Link link = here.Links[n];
-                Blocks.Block there = _blocks[link.Block];
-                if (link.To >= there.Parts.Length) continue;
-                int next = link.Block * Blocks.Most + link.To, cell = careful ? there.Parts[link.To].Shortest : there.Parts[link.To].Longest, linkX = link.Cell % width, linkY = link.Cell / width;
-                int arrive = time + Way(linkX - x, linkY - y) * Sub / pace, at = tick + arrive / Sub;
-                bool closed = map.IsClosed(mover, cell, at);
-                if (!closed && map.UntilClosed(mover, cell, at) >= margin || closed && crawl) Enter(arrive, 0);
-                if (map.NeverCloses(mover, cell)) continue;
-                int wait = map.UntilOpen(mover, cell, at) + 1;
-                if (mustLeave == int.MaxValue || mustLeave >= wait + margin) Enter(arrive + wait * Sub, Waited);
+                ref readonly Blocks.Link link = ref here.Links[n];
+                int next = link.Block * Blocks.Most + link.To, cell = careful ? link.Next.Shortest : link.Next.Longest, linkX = link.X, linkY = link.Y;
+                Map.Shut shut = careful ? link.Next.Short : link.Next.Long;
+                int arrive = time + Way(linkX - x, linkY - y) * Sub / pace;
+                if (shut.Never) { Enter(next, arrive, 0, link.Cell); continue; }
+                int at = tick + arrive / Sub, then = shore.Moment(at), opens = shore.UntilOpen(shut, cell, tick, begins);
+                if (opens == 0) opens = _cycle;
+                bool closed = shore.IsClosed(shut, cell, at, then);
+                if (!closed && shore.UntilClosed(shut, cell, at, then) >= margin || closed && crawl) Enter(WindowOf(arrive, opens) * parts + next, arrive, 0, link.Cell);
+                int wait = shore.UntilOpen(shut, cell, at, then) + 1;
+                if (mustLeave == int.MaxValue || mustLeave >= wait + margin) Enter(WindowOf(arrive + wait * Sub, opens) * parts + next, arrive + wait * Sub, Waited, link.Cell);
 
-                void Enter(int when, int waited)
+                void Enter(int reached, int when, int waited, int by)
                 {
-                    int ticks = when / Sub, window = 0;
-                    if (ticks > _farthest) return;
-                    if (!map.NeverCloses(mover, cell))
-                    {
-                        int opens = map.UntilOpen(mover, cell, tick);
-                        if (opens == 0) opens = _cycle;
-                        if (ticks >= opens) window = 1 + (ticks - opens) / _cycle;
-                    }
-                    int reached = window * parts + next;
+                    if (when / Sub > _farthest) return;
                     ref Node note = ref _notes[reached];
                     if (note.Time <= when || note.Time != int.MaxValue && (note.Parent & Done) != 0) return;
                     (note.Time, note.Parent) = (when, state | waited);
-                    _entry[reached] = link.Cell;
+                    _entry[reached].Time = by;
                     Push(when + Way(linkX - goalX, linkY - goalY) * Sub / speed, reached, false);
                 }
             }
@@ -361,7 +380,7 @@ public sealed partial class PathFinder
         for (int state = found; ; )
         {
             Node node = _notes[state];
-            _point.Add(_entry[state]);
+            _point.Add(_entry[state].Time);
             _part.Add(state % parts);
             _at.Add(node.Time);
             _opens.Add((node.Parent & Waited) != 0 ? node.Time : 0);
@@ -393,6 +412,7 @@ public sealed partial class PathFinder
     /// <summary>How fast one gets on in a part. While its low ground is under water already one goes over the high.</summary>
     private int PaceIn(Blocks.Part part, int tick) => Math.Max(SpeedOn(map, _task.Tread, _task.Speed, part.Cell, tick, _wades), SpeedOn(map, _task.Tread, _task.Speed, part.Longest, tick, _wades));
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int Way(int dx, int dy) { dx = Math.Abs(dx); dy = Math.Abs(dy); return Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828; }
 
     private void Room(int points)
@@ -461,6 +481,10 @@ public sealed partial class PathFinder
         int all = map.Cells, width = map.Width, goalX = goal == Safety ? 0 : goal % width, goalY = goal == Safety ? 0 : goal / width;
         Blocks blocks = map.Blocks!;
         ushort[]? mines = map.MineCost(team, mover);
+        var shore = new Map.Shores(map, mover);
+        var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
+        int begins = shore.Moment(tick);
+        bool walls = map.HasWalls;
         int straight = (int)(((long)Sub << 20) / Math.Max(1, (speed * blocks.Best[(int)tread] + 99) / 100));
         while (true)
         {
@@ -474,7 +498,7 @@ public sealed partial class PathFinder
                 here.Parent |= Done;
                 Opened++;
                 _limit--;
-                int cell = state % all, time = here.Time, now = time / Sub;
+                int cell = CellOf(state, all), time = here.Time, now = time / Sub, moment = shore.Moment(tick + now);
                 if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
                 {
                     Trace(state, path);
@@ -488,9 +512,9 @@ public sealed partial class PathFinder
                     (_trail, _bestTrail) = (_bestTrail, _trail);
                     break;
                 }
-                bool caught = map.IsClosed(mover, cell, tick + now);
+                bool caught = shore.IsClosed(cell, tick + now, moment);
                 if (caught && mover == Mover.Ship) continue;
-                int mustLeave = caught ? 0 : map.UntilClosed(mover, cell, tick + now), steps = map.StepsFrom(mover, cell), x = cell % width, y = cell / width;
+                int mustLeave = caught ? 0 : shore.UntilClosed(cell, tick + now, moment), steps = map.StepsFrom(mover, cell), y = cell / width, x = cell - y * width, level = map.Clock.Level(tick + now);
                 for (int n = 0; n < 8; n++)
                 {
                     int way = !_mirror ? n : map.Plan.Facing ? _leftRight[n] : 7 - n;
@@ -512,40 +536,25 @@ public sealed partial class PathFinder
                     {
                         (int after, int last, int slow) = _field[PartOf(nextX, nextY)];
                         if (after == int.MaxValue) continue;
-                        rest = after + (int)(Way(nextX - last % width, nextY - last / width) * (long)slow >> 20);
+                        int lastY = last / width;
+                        rest = after + (int)(Way(nextX - last + lastY * width, nextY - lastY) * (long)slow >> 20);
                     }
                     else if (_look == Look.Plain) rest = (int)(Way(nextX - goalX, nextY - goalY) * (long)straight >> 20);
                     else if (map.RetreatTime(team, mover, speed, next) is < int.MaxValue and var retreat) rest = retreat * Sub;
                     else continue;
-                    bool always = map.NeverCloses(mover, next);
+                    bool always = shore.NeverCloses(next);
                     if (always && _look != Look.Field && (_notes[next].Parent & Done) != 0) continue;
-                    int arrive = time + Length[way] * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
-                    if (map.HasWalls) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) continue; arrive += wall; }
+                    int arrive = time + paces.Step(next, IsAcross(way), tick + now, level);
+                    if (walls) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) continue; arrive += wall; }
                     if (mines != null) arrive += mines[next] * Sub;
-                    if (always) { Reach(arrive, 0); continue; }
-                    int at = tick + arrive / Sub;
-                    bool closed = map.IsClosed(mover, next, at);
-                    if ((!closed && map.UntilClosed(mover, next, at) >= margin) || (closed && crawl)) Reach(arrive, 0);
+                    if (always) { ReachFar(state, next, arrive, 0, rest, least); continue; }
+                    int at = tick + arrive / Sub, then = shore.Moment(at), opens = shore.UntilOpen(next, tick, begins);
+                    if (opens == 0) opens = _cycle;
+                    bool closed = shore.IsClosed(next, at, then);
+                    if ((!closed && shore.UntilClosed(next, at, then) >= margin) || (closed && crawl)) ReachFar(state, WindowOf(arrive, opens) * all + next, arrive, 0, rest, least);
                     // Or stay here and enter when the neighbour next opens.
-                    int wait = map.UntilOpen(mover, next, at) + 1;
-                    if (mustLeave == int.MaxValue || mustLeave >= wait + margin) Reach(arrive + wait * Sub, Waited);
-
-                    void Reach(int when, int waited)
-                    {
-                        int ticks = when / Sub, window = 0;
-                        if (ticks > _farthest || _best < int.MaxValue && (when + rest) / Sub >= _best - _best / 16) return;
-                        if (!always)
-                        {
-                            int opens = map.UntilOpen(mover, next, tick);
-                            if (opens == 0) opens = _cycle;
-                            if (ticks >= opens) window = 1 + (ticks - opens) / _cycle;
-                        }
-                        int reached = window * all + next;
-                        ref Node note = ref _notes[reached];
-                        if (note.Time <= when || (note.Parent & Done) != 0 && (_look != Look.Field || note.Time - when < Better)) return;
-                        (note.Time, note.Parent) = (when, state | waited);
-                        Push(Math.Max(when + rest, least + (rest >> 4)), reached);
-                    }
+                    int wait = shore.UntilOpen(next, at, then) + 1;
+                    if (mustLeave == int.MaxValue || mustLeave >= wait + margin) ReachFar(state, WindowOf(arrive + wait * Sub, opens) * all + next, arrive + wait * Sub, Waited, rest, least);
                 }
             }
             // No way, or a late one. After the way of somebody else its own, and then everywhere.
@@ -579,6 +588,15 @@ public sealed partial class PathFinder
             WaitOnSafeGround(team, mover, speed, start, tick, path);
             return true;
         }
+    }
+
+    private void ReachFar(int from, int state, int when, int waited, int rest, int least)
+    {
+        if (when / Sub > _farthest || _best < int.MaxValue && (when + rest) / Sub >= _best - _best / 16) return;
+        ref Node note = ref _notes[state];
+        if (note.Time <= when || (note.Parent & Done) != 0 && (_look != Look.Field || note.Time - when < Better)) return;
+        (note.Time, note.Parent) = (when, from | waited);
+        Push(Math.Max(when + rest, least + (rest >> 4)), state);
     }
 
     /// <summary>The way that led to a state.</summary>

@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace TidebreakWars.Rules;
 
 /// <summary>
@@ -20,13 +23,12 @@ public sealed partial class PathFinder(Map map)
     private static readonly int[] _leftRight = [2, 1, 0, 4, 3, 7, 6, 5]; // the same neighbours with left and right exchanged
     private static readonly int[] Length = [2828, 2000, 2828, 2000, 2000, 2828, 2000, 2828];
 
-    // One entry for each cell and window. On a large map there are too many of them: see PathFinder.Far.cs.
-    private readonly int[] _time = new int[map.Blocks == null ? map.Cells * Windows : 0];
-    private readonly int[] _parent = new int[map.Blocks == null ? map.Cells * Windows : 0];
-    private readonly int[] _seen = new int[map.Blocks == null ? map.Cells * Windows : 0];
-    private readonly int[] _done = new int[map.Blocks == null ? map.Cells * Windows : 0];
-    private readonly bool[] _waited = new bool[map.Blocks == null ? map.Cells * Windows : 0];
+    // Four numbers for each cell and window: when it gets there, the state before (and the mark Waited), the search that has seen it, and the one
+    // that is done with it. They lie together because a search asks for all of them at once. On a large map there are too many: see PathFinder.Far.cs.
+    private readonly int[] _near = new int[map.Blocks == null ? map.Cells * Windows * Entry : 0];
+    private const int Entry = 4, Time = 0, Parent = 1, Seen = 2, Over = 3;
     private long[] _heap = new long[4096];
+    private int[]? _paces;                  // for Map.Paces, which fills it each time. On the stack it would keep the runtime from making these long methods quick
     private int _heapSize, _search;
     private bool _wades;                    // shallow water does not slow the unit down
     private bool _mirror;                   // who starts in the south looks at the map from the other side, so equal routes are chosen alike
@@ -75,9 +77,7 @@ public sealed partial class PathFinder(Map map)
         if (map.Blocks != null) { BeginFar(known); return; }
         _search++;
         _heapSize = 0;
-        _time[start] = 0;
-        _parent[start] = start;
-        _seen[start] = _search;
+        (_near[start * Entry + Time], _near[start * Entry + Parent], _near[start * Entry + Seen]) = (0, start, _search);
         Push(Guess(start, goal, speed), start);
     }
 
@@ -95,46 +95,54 @@ public sealed partial class PathFinder(Map map)
     {
         (int team, Tread tread, Mover mover, int speed, int start, int goal, int tick, int margin, bool crawl) = _task;
         ushort[]? mines = map.MineCost(team, mover);
+        var shore = new Map.Shores(map, mover);
+        var paces = new Map.Paces(map, tread, speed, _wades, _paces ??= new int[Map.Paces.Size]);
+        int all = map.Cells, width = map.Width, goalX = goal == Safety ? 0 : goal % width, goalY = goal == Safety ? 0 : goal / width, begins = shore.Moment(tick);
+        bool walls = map.HasWalls;
+        int[] near = _near;
         while (_heapSize > 0)
         {
             if (cells-- <= 0) return null;
             int state = Pop();
-            if (_done[state] == _search) continue;
-            _done[state] = _search;
+            ref int here = ref near[state * Entry];
+            if (Unsafe.Add(ref here, Over) == _search) continue;
+            Unsafe.Add(ref here, Over) = _search;
             Opened++;
-            int cell = state % map.Cells, now = _time[state] / Sub;
+            int cell = CellOf(state, all), time = here, now = time / Sub, moment = shore.Moment(tick + now);
             if (goal == Safety ? map.IsSafe(team, mover, cell) && ReservedUntil[team][cell] <= tick : cell == goal)
             {
                 Duration = now;
                 path.Clear();
-                for (; state != start; state = _parent[state]) path.Add(new Stop(state % map.Cells, _waited[state] ? tick + _time[state] / Sub : 0));
+                for (; state != start; state = near[state * Entry + Parent] & ~Waited) path.Add(new Stop(state % all, (near[state * Entry + Parent] & Waited) != 0 ? tick + near[state * Entry + Time] / Sub : 0));
                 path.Reverse();
                 WaitOnSafeGround(team, mover, speed, start, tick, path);
                 return true;
             }
-            bool caught = map.IsClosed(mover, cell, tick + now);
+            bool caught = shore.IsClosed(cell, tick + now, moment);
             if (caught && mover == Mover.Ship) continue;
-            int mustLeave = caught ? 0 : map.UntilClosed(mover, cell, tick + now); // ticks the unit may still wait here
-            int steps = map.StepsFrom(mover, cell);
+            int mustLeave = caught ? 0 : shore.UntilClosed(cell, tick + now, moment); // ticks the unit may still wait here
+            int steps = map.StepsFrom(mover, cell), level = map.Clock.Level(tick + now), y = cell / width, x = cell - y * width;
             for (int n = 0; n < 8; n++)
             {
                 int way = !_mirror ? n : map.Plan.Facing ? _leftRight[n] : 7 - n;
                 if ((steps >> way & 1) == 0) continue;
-                int next = cell + _offset[way], length = Length[way];
-                bool always = map.NeverCloses(mover, next);
-                if (always && _done[next] == _search) continue;
-                int arrive = _time[state] + length * Sub / SpeedOn(map, tread, speed, next, tick + now, _wades);
-                if (map.HasWalls) { int wall = WallTime(team, mover, cell, next, arrive - _time[state]); if (wall < 0) continue; arrive += wall; }
+                int next = cell + _offset[way];
+                bool always = shore.NeverCloses(next);
+                if (always && near[next * Entry + Over] == _search) continue;
+                int arrive = time + paces.Step(next, IsAcross(way), tick + now, level);
+                if (walls) { int wall = WallTime(team, mover, cell, next, arrive - time); if (wall < 0) continue; arrive += wall; }
                 if (mines != null) arrive += mines[next] * Sub;
-                if (always) { Reach(mover, state, next, arrive, false, goal, speed, tick); continue; }
-                int at = tick + arrive / Sub;
-                bool closed = map.IsClosed(mover, next, at);
-                if ((!closed && map.UntilClosed(mover, next, at) >= margin) || (closed && crawl))
-                    Reach(mover, state, next, arrive, false, goal, speed, tick);
+                int rest = goal == Safety ? 0 : Way(x + _across[way] - goalX, y + _down[way] - goalY) * Sub / speed;
+                if (always) { Reach(state, next, arrive, 0, rest); continue; }
+                int at = tick + arrive / Sub, then = shore.Moment(at), opens = shore.UntilOpen(next, tick, begins);
+                if (opens == 0) opens = _cycle;
+                bool closed = shore.IsClosed(next, at, then);
+                if ((!closed && shore.UntilClosed(next, at, then) >= margin) || (closed && crawl))
+                    Reach(state, WindowOf(arrive, opens) * all + next, arrive, 0, rest);
                 // Or stay here and enter when the neighbour next opens.
-                int wait = map.UntilOpen(mover, next, at) + 1;
+                int wait = shore.UntilOpen(next, at, then) + 1;
                 if (mustLeave == int.MaxValue || mustLeave >= wait + margin)
-                    Reach(mover, state, next, arrive + wait * Sub, true, goal, speed, tick);
+                    Reach(state, WindowOf(arrive + wait * Sub, opens) * all + next, arrive + wait * Sub, Waited, rest);
             }
         }
         path.Clear();
@@ -168,24 +176,32 @@ public sealed partial class PathFinder(Map map)
         }
     }
 
-    private void Reach(Mover mover, int from, int cell, int arrive, bool waited, int goal, int speed, int tick)
+    /// <summary>The stretch of time in which a cell is open that somebody comes into, when it opens for the first time after so many ticks.</summary>
+    private int WindowOf(int arrive, int opens)
     {
-        int ticks = arrive / Sub;
-        if (ticks > _longest) return;
-        int window = 0;
-        if (!map.NeverCloses(mover, cell))
-        {
-            int opens = map.UntilOpen(mover, cell, tick);
-            if (opens == 0) opens = _cycle;
-            if (ticks >= opens) window = 1 + (ticks - opens) / _cycle;
-        }
-        int state = window * map.Cells + cell;
-        if (_done[state] == _search || (_seen[state] == _search && _time[state] <= arrive)) return;
-        _seen[state] = _search;
-        _time[state] = arrive;
-        _parent[state] = from;
-        _waited[state] = waited;
-        Push(arrive + Guess(cell, goal, speed), state);
+        int ticks = arrive / Sub - opens, window = 0;
+        for (; ticks >= 0; ticks -= _cycle) window++;
+        return window;
+    }
+
+    private void Reach(int from, int state, int arrive, int waited, int rest)
+    {
+        if (arrive / Sub > _longest) return;
+        ref int note = ref _near[state * Entry];
+        if (Unsafe.Add(ref note, Over) == _search || Unsafe.Add(ref note, Seen) == _search && note <= arrive) return;
+        note = arrive;
+        Unsafe.Add(ref note, Parent) = from | waited;
+        Unsafe.Add(ref note, Seen) = _search;
+        Push(arrive + rest, state);
+    }
+
+    private static bool IsAcross(int way) => (0b10100101 >> way & 1) != 0;
+
+    /// <summary>The cell of a state. A division takes longer than all else here, and nearly always it is the first window.</summary>
+    private static int CellOf(int state, int cells)
+    {
+        while (state >= cells) state -= cells;
+        return state;
     }
 
     /// <summary>Speed in mm per tick on a cell: by the kind of ground (data/game/ground.csv), and in water by its depth.</summary>
@@ -209,34 +225,56 @@ public sealed partial class PathFinder(Map map)
         return (Math.Max(dx, dy) * 2000 + Math.Min(dx, dy) * 828) * Sub / speed;
     }
 
-    private int Mirror(int state) => _mirror ? state / map.Cells * map.Cells + map.Opposite(state % map.Cells) : state;
+    private int Mirror(int state)
+    {
+        if (!_mirror) return state;
+        int cell = CellOf(state, map.Cells);
+        return state - cell + map.Opposite(cell);
+    }
 
     // A binary heap of (cost, state). The state number breaks ties, so the order never varies.
     private void Push(int cost, int state, bool turned = true)
     {
         if (turned) state = Mirror(state);
         if (_heapSize == _heap.Length) Array.Resize(ref _heap, _heapSize * 2);
+        ref long heap = ref MemoryMarshal.GetArrayDataReference(_heap);
         long item = (long)cost << 32 | (uint)state;
         int i = _heapSize++;
-        while (i > 0 && _heap[(i - 1) / 2] > item) { _heap[i] = _heap[(i - 1) / 2]; i = (i - 1) / 2; }
-        _heap[i] = item;
+        while (i > 0)
+        {
+            int above = (i - 1) >> 1;
+            long other = Unsafe.Add(ref heap, above);
+            if (other <= item) break;
+            Unsafe.Add(ref heap, i) = other;
+            i = above;
+        }
+        Unsafe.Add(ref heap, i) = item;
     }
 
+    // The gap goes down to the end along the smaller ones, and the last item comes up from there: it nearly always belongs near the end. The
+    // heap is the same as when it is looked for from above, and the processor never has to guess which way the gap goes.
     private int Pop(bool turned = true)
     {
-        int state = (int)(_heap[0] & 0xFFFFFFFF);
-        long last = _heap[--_heapSize];
-        int i = 0;
-        while (true)
+        ref long heap = ref MemoryMarshal.GetArrayDataReference(_heap);
+        int state = (int)(heap & 0xFFFFFFFF), size = --_heapSize, i = 0;
+        long last = Unsafe.Add(ref heap, size);
+        while (i * 2 + 2 < size)
         {
             int child = i * 2 + 1;
-            if (child >= _heapSize) break;
-            if (child + 1 < _heapSize && _heap[child + 1] < _heap[child]) child++;
-            if (_heap[child] >= last) break;
-            _heap[i] = _heap[child];
+            child += Unsafe.Add(ref heap, child + 1) < Unsafe.Add(ref heap, child) ? 1 : 0;
+            Unsafe.Add(ref heap, i) = Unsafe.Add(ref heap, child);
             i = child;
         }
-        _heap[i] = last;
+        if (i * 2 + 1 < size) { Unsafe.Add(ref heap, i) = Unsafe.Add(ref heap, i * 2 + 1); i = i * 2 + 1; }
+        while (i > 0)
+        {
+            int above = (i - 1) >> 1;
+            long other = Unsafe.Add(ref heap, above);
+            if (other <= last) break;
+            Unsafe.Add(ref heap, i) = other;
+            i = above;
+        }
+        Unsafe.Add(ref heap, i) = last;
         return turned ? Mirror(state) : state;
     }
 }

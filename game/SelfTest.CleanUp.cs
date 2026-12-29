@@ -29,6 +29,21 @@ public partial class SelfTest
             main.ShowHome();
             await Frames(3);
         }
+        // --lists: many small things of the engine come and go, and the clean-up moves them about. The engine on the disk of a developer dies of it; players
+        // have its library with a repair: src/Holder/Library.cs and docs/hunt.md tell how to try it.
+        if (OS.GetCmdlineUserArgs().Contains("--lists"))
+        {
+            long made = 0;
+            var kept = new object[4096];
+            for (ulong until = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < until; made++)
+            {
+                object one = (made % 3) switch { 0 => new Godot.Collections.Array(), 1 => new Godot.Collections.Dictionary(), _ => new StringName($"n{made % 50_000}") }; // no text
+                if (made % 7 == 0) kept[made / 7 % kept.Length] = one; // some stay a while, so that there are holes to close
+                if (made % 20_000 == 0) { GC.Collect(1, GCCollectionMode.Forced, true, true); await Frames(1); }
+            }
+            Check($"{made} lists, tables and names came and went", made > 10_000);
+            GC.KeepAlive(kept);
+        }
         // The library of the engine makes an empty list in this call when it gets none, and does not hold it. The armoury asks many times in each picture.
         int asked = 0;
         for (ulong until = Time.GetTicksMsec() + (ulong)Math.Min(10, seconds / 6) * 1000; Time.GetTicksMsec() < until; asked++)

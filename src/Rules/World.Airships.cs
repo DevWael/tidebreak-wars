@@ -50,7 +50,7 @@ public sealed partial class World
         long driftX = 0, driftY = 0;
         for (int other = 0; other < Count; other++)
         {
-            if (other == i || !Alive[other] || Kind[other] != Mover.Air || TypeOf(other) is var you && !(you.Circles > 0 || IsAirborneShip(you)) || !SameHeight(TypeOf(i), you) || Team[other] != Team[i] && !Shows(i, other)) continue;
+            if (Kind[other] != Mover.Air || other == i || !Alive[other] || TypeOf(other) is var you && !(you.Circles > 0 || IsAirborneShip(you)) || !SameHeight(TypeOf(i), you) || Team[other] != Team[i] && !Shows(i, other)) continue;
             long dx = X[i] - X[other], dy = Y[i] - Y[other], room = TypeOf(i).Reach + you.Reach + Berth;
             if (Math.Abs(dx) >= room || Math.Abs(dy) >= room) continue;
             int far = Numbers.Sqrt(dx * dx + dy * dy);

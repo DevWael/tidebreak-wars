@@ -21,7 +21,7 @@ public class NationalWeaponTests
         Power power = The(id);
         var match = new Match(Today.Bases(seed).With(power.Country, power.Country == "usa" ? "france" : "usa"));
         for (int n = 0; n < 2; n++) match.World.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
-        int type = Types.Find(id), at = Enumerable.Range(0, Grid.Cells).Where(c => match.World.CanPlace(type, c)).OrderBy(c => Grid.Between(c, Home)).First(c => Grid.Between(c, Home) > 40_000L * 40_000);
+        int type = Types.Find(id), at = Today.Nearest(match.World.Map, Home, 40_000, c => match.World.CanPlace(type, c));
         match.World.Add(type, 0, at);
         // Waiting for the countdown is tested in PowerTests. Here it is full from the start, which saves most of the time.
         Run(match, 30);
@@ -92,11 +92,19 @@ public class NationalWeaponTests
 
     private static int Sea(Match match, int near) => Enumerable.Range(0, Grid.Cells).Where(c => match.World.Map.NeverCloses(Mover.Ship, c)).MinBy(c => Grid.Between(c, near));
 
+    // The lowland around the enemy, what is nearest to deep water first. It is the same land in every match here, and to look for the water from each cell took nine tenths of these tests.
+    private static readonly Lazy<int[]> _lowland = new(() =>
+    {
+        Map map = new Match(Today.Bases(3)).World.Map;
+        int[] coast = [.. Enumerable.Range(0, Grid.Cells).Where(c => IsDeep(c) && !(IsDeep(c - 1) && IsDeep(c + 1) && IsDeep(c - Grid.Width) && IsDeep(c + Grid.Width)))];
+        return [.. Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && Grid.Between(c, Theirs) < 200_000L * 200_000).OrderBy(c => coast.Min(sea => Grid.Between(c, sea)))];
+        bool IsDeep(int c) => c >= 0 && c < Grid.Cells && map.NeverCloses(Mover.Ship, c);
+    });
+
     /// <summary>A power plant on the lowland near deep water.</summary>
     private static (int Cell, int Plant) Shore(Match match)
     {
-        Map map = match.World.Map;
-        int cell = Enumerable.Range(0, Grid.Cells).Where(c => map.Ground[c] is > 200 and < 2500 && match.World.CanPlace(Plant, c, legs: true)).OrderBy(c => Grid.Between(c, Sea(match, c))).First(c => Grid.Between(c, Theirs) < 200_000L * 200_000);
+        int cell = _lowland.Value.First(c => match.World.CanPlace(Plant, c, legs: true));
         return (cell, match.World.Add(Plant, 1, cell));
     }
 
@@ -248,7 +256,7 @@ public class NationalWeaponTests
         World world = match.World;
         for (int n = 0; n < 2; n++) world.Add(Plant, 0, Home - 20 + (n * 14 - 7) * Grid.Width);
         int type = Types.Find(id);
-        world.Add(type, 0, Enumerable.Range(0, Grid.Cells).Where(c => world.CanPlace(type, c)).OrderBy(c => Grid.Between(c, Home)).First(c => Grid.Between(c, Home) > 40_000L * 40_000));
+        world.Add(type, 0, Today.Nearest(world.Map, Home, 40_000, c => world.CanPlace(type, c)));
         (int shore, _) = Shore(match);
         for (int n = 0; n < 2; n++) world.Add(Plant, 1, Theirs - 26 + (n - 1) * 14 * Grid.Width);
         world.Views[0].Light(-1, Grid.CentreX(Theirs), Grid.CentreY(Theirs), TeamView.FromAbove, 90_000, int.MaxValue);
