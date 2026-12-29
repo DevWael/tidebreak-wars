@@ -100,7 +100,7 @@ public partial class Battle
         Heal(unit);
         float stays = how switch { Ruin.Ship => 55, Ruin.Vehicle => 26, Ruin.Crash => 24, _ => type.IsBuilding ? 48 : 24 };
         int weight = type.IsBuilding || Sails(type) || slow ? 3 : how == Ruin.Crash ? 2 : 1;
-        bool keeps = Sails(type) && !_sounds.Voices.Rehearses;
+        bool keeps = Sails(type) && !type.IsSnare && !_sounds.Voices.Rehearses;
         if (_breakage.Break(look, scene, Paint.Of(Now.Team[unit], Now.Player[unit]), keeps ? float.MaxValue : stays, weight, tag: new Remains(type, scene, wet), keeps: keeps) is not { } broken) return false;
         if (keeps) { broken.Sank = Now.Tick; Remember(unit, type, spot, scene.Seed); }
         if (type.IsBuilding) FallDown(type, look, where, wet); else if (Sails(type)) { broken.Sinks = 7; _effects.Explode(spot + Vector3.Up * 2.5f, 1.5f); }

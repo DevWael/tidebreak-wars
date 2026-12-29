@@ -64,7 +64,7 @@ public partial class Battle
         Vector3 here = MissileModels.Between(gun, flying.Muzzle, end, part, flying.Seed), next = MissileModels.Between(gun, flying.Muzzle, end, part + 0.02f, flying.Seed), way = (next - here).Normalized();
         // It runs under the surface. From above that would hide it, so there it only goes down when a camera is in the water too.
         bool dives = gun.Flight == Flight.Torpedo && _dive is { Near: true };
-        if (dives) { here.Y -= 1.3f * Math.Min(1, part * 7); _dive!.Machines.Run(here, way, (float)(_terrain.Flow * 21 % Math.Tau), shot.Team == Sides.Own); }
+        if (dives) { here.Y -= 1.3f * Math.Min(1, part * 7); _dive!.Machines.Run(here, way, (float)(_wet * 21 % Math.Tau), shot.Team == Sides.Own); }
         else _missiles.Draw(gun, here, next - here, shot.Team == Sides.Own);
         Vector3 before = flying.Last;
         flying.Last = dives ? here : _effects.Fly(gun, flying.Dress, flying.Last, here, way, flying.Gone, flying.Seed, delta);

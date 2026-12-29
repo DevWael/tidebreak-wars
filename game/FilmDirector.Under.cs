@@ -7,10 +7,10 @@ public sealed partial class FilmDirector
 {
     private const float Room = 5.2f; // m of water that a camera needs to look up at a ship
 
-    /// <summary>A ship goes down before a camera under the sea. Once in a film: the second time it is no wonder any more.</summary>
+    /// <summary>A ship goes down before a camera under the sea. Once in a scene.</summary>
     private IEnumerable<Try> FromBelow(Actor ship)
     {
-        if (ship.Type.Mover != Mover.Ship || Shots.Exists(s => s.Kind == ShotKind.Below)) return [];
+        if (!Battle.CanDive || ship.Type.Mover != Mover.Ship || ship.Type.IsSnare || Shots.Exists(s => s.Kind == ShotKind.Below)) return [];
         Vector3 foot = ship.At(take.StepOf(ship.Falls));
         float floor = set.TopAt(foot.X, foot.Z, under: true);
         if (set.Level - floor < Room) return [];

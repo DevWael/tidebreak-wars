@@ -1,5 +1,6 @@
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 
 namespace TidebreakWars.Game;
 
@@ -47,17 +48,28 @@ public partial class SelfTest
         await Until(() => battle.Breaking.Staying == 1, 200);
         Check("and it stays", battle.Breaking.Staying == 1, $"{battle.Breaking.Staying}");
 
+        // A net of the night is no ship: it leaves no wreck.
+        int net = world.Add(world.Types.Find("snare"), 1, world.Map.CellAt(1_170_000, 700_000), quietly: true); // no text
+        battle.ReadForShow();
+        await Until(() => battle.ReadyToBreak(world.TypeOf(net)), 300);
+        battle.Wreck(net);
+        await Until(() => !world.Alive[net], 100);
+        await Frames(6);
+        Check("a net that is cut is no sunken ship", net >= 0 && battle.SunkShips.Count == 1 && battle.Breaking.Staying == 1, $"{net} {battle.SunkShips.Count} {battle.Breaking.Staying}");
+        Sunk[] known = [.. battle.SunkShips];
+        Check("a replay that begins later knows what had sunk before", new SunkList(known).Until(world.Tick).SequenceEqual(known) && new SunkList(known).Until(known[0].Tick - 1).Length == 0);
+
         // Down with the camera of the photo mode, and up again.
         main.BeginPhoto();
         PhotoMode photo = main.Photo!;
         photo.Pose(new Vector3(1140, battle.WaterLevel - 4, 690), -1, 0, 60);
         await Frames(3);
-        Check("the camera of a photo goes under", battle.Diving is { Near: true, Under: true } && photo.Eye.Place.Y < battle.WaterLevel - 2 && (battle.SeaFloor!.Drawn > 0 || Video.Get(Setting.Scenery) == 0), $"{photo.Eye.Place} {battle.Diving?.Near} {battle.Diving?.Under} {battle.SeaFloor?.Drawn}");
+        Check("the camera of a photo goes under, and sees no sea from above there", !battle.SeaShown && battle.Diving is { Near: true, Under: true } && photo.Eye.Place.Y < battle.WaterLevel - 2 && (battle.SeaFloor!.Drawn > 0 || Video.Get(Setting.Scenery) == 0), $"{photo.Eye.Place} {battle.Diving?.Near} {battle.Diving?.Under} {battle.SeaFloor?.Drawn}");
         photo.Pose(new Vector3(1140, battle.WaterLevel - 90, 690), -1, 0, 60);
         await Frames(3);
         Check("but never into the ground", photo.Eye.Place.Y > battle.FloorBelow(photo.Eye.Place) + 0.5f, $"{photo.Eye.Place}");
         main.EndPhoto();
         await Frames(3);
-        Check("and nothing of it is left above", battle.Diving is { Near: false, Visible: false } && battle.Camera.Far > 300, $"{battle.Camera.Far}");
+        Check("and nothing of it is left above", battle.SeaShown && battle.Diving is { Near: false, Visible: false } && battle.Camera.Far > 300, $"{battle.Camera.Far}");
     }
 }

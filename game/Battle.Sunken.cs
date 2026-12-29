@@ -22,6 +22,14 @@ public partial class Battle
         if (_sunken.Count > MostSunken) _sunken.RemoveAt(0);
     }
 
+    /// <summary>In a replay each side knows only the wrecks that it saw go down.</summary>
+    private void LayAgain()
+    {
+        _breakage.FreeSunken();
+        _sunken.Clear();
+        _toLay = null;
+    }
+
     /// <summary>One wreck in each picture, when its model is cut: nothing waits for it.</summary>
     private void LaySunken(float level)
     {

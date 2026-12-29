@@ -267,7 +267,7 @@ public partial class Battle
         at.X = Mathf.Clamp(at.X, 4, Map.Wide * 2 - 4);
         at.Z = Mathf.Clamp(at.Z, 4, Map.High * 2 - 4);
         // Where the sea is deep enough the camera goes down into it, to just over the floor.
-        float land = _terrain.Land.HeightAt(at.X, at.Z), ground = PhotoLevel - land > 1.8f ? land + 0.75f : Math.Max(land + EyeHigh, PhotoLevel + 1.1f);
+        float land = _terrain.Land.HeightAt(at.X, at.Z), ground = CanDive && PhotoLevel - land > 1.8f ? land + 0.75f : Math.Max(land + EyeHigh, PhotoLevel + 1.1f);
         at.Y = Mathf.Clamp(at.Y, ground, 330);
         return at;
     }

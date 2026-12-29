@@ -22,7 +22,7 @@ public sealed partial class ArmouryView
     /// <summary>The scene goes on by itself: the camera belongs to nobody now.</summary>
     public bool Directed => _part is Part.Down or Part.Run or Part.Hit;
     /// <summary>There is something to see from below: a ship is tried, or fought against.</summary>
-    public bool CanGoBelow => _type is { } type && (type.Mover == Mover.Ship || _foe?.Type.Mover == Mover.Ship);
+    public bool CanGoBelow => Battle.CanDive && _type is { } type && (type.Mover == Mover.Ship || _foe?.Type.Mover == Mover.Ship);
 
     /// <summary>For tests: whether the attack of this one counts as seen.</summary>
     internal void Seen(string type, bool seen) { if (seen) _shown.Add(type); else _shown.Remove(type); }
@@ -33,7 +33,7 @@ public sealed partial class ArmouryView
         _part = Part.None;
         Eye.Pace = 1;
         GiveSeaBack();
-        if (_type is not { Dives: > 0 } type || !_shown.Add(type.Id)) return;
+        if (!CanGoBelow || _type is not { Dives: > 0 } type || !_shown.Add(type.Id)) return;
         GoBelow(true);
     }
 
@@ -76,6 +76,9 @@ public sealed partial class ArmouryView
         (WantedAt, WantedYaw, WantedPitch, WantedFar) = _air;
         GiveSeaBack();
     }
+
+    /// <summary>The player himself wants the sea like this.</summary>
+    public void ChooseSea(bool high) { _wasLow = false; SetSea(high); }
 
     /// <summary>The sea was only high for the camera: whoever is tried next finds it as the player left it.</summary>
     private void GiveSeaBack()

@@ -69,7 +69,7 @@ public sealed partial class DiveView : Node3D
     public bool Under { get; private set; }
 
     /// <param name="allowed">A photo, a film or a scene. In a running battle the camera never goes down.</param>
-    public void Show(Camera3D camera, float level, bool allowed)
+    public void Show(Camera3D camera, float level, bool allowed, double time)
     {
         Vector3 eye = camera.GlobalPosition;
         const float sheet = 0.05f; // m over the level of the rules
@@ -94,7 +94,8 @@ public sealed partial class DiveView : Node3D
         Vector3 wet = (flat + Vector3.Up * Mathf.Sqrt(Math.Max(0.1f, 1 - flat.LengthSquared()))).Normalized();
         float day = Mathf.Clamp((top.G + far.G) * 1.15f, 0.03f, 1.1f);
         Color deep = _water.Deep.SrgbToLinear() * day, high = _water.High.SrgbToLinear() * day;
-        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_below, _dim, _light, _flakes, _foam]) paint.Tell("flow", _terrain.Flow);
+        foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_below, _dim, _light, _flakes]) paint.Tell("flow", _terrain.Flow);
+        _foam.Tell("flow", time);
         foreach (ShaderMaterial paint in (ReadOnlySpan<ShaderMaterial>)[_dim, _light]) { paint.Tell("sun_way", wet); paint.Tell("sun_light", Three(sun)); }
         _below.Tell("sun_way", way);
         _below.Tell("sun_light", Three(sun));
@@ -103,7 +104,7 @@ public sealed partial class DiveView : Node3D
         _below.Tell("deep_light", Three(deep.Lerp(high, 0.18f)));
         _light.Tell("deep_light", Three(deep));
         _light.Tell("high_light", Three(high));
-        Bubbles.Shine(_terrain.Flow);
+        Bubbles.Shine(time);
         _foam.Tell("level", level);
         _foam.Tell("light", Three(high.Lerp(far, 0.35f)));
         _foam.Tell("sun_light", Three(sun));

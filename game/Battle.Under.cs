@@ -15,8 +15,12 @@ public partial class Battle
     /// <summary>For tests and measurements.</summary>
     internal SeaFloorView? SeaFloor => _seaFloor;
     internal DiveView? Diving => _dive;
+    internal bool SeaShown => _terrain.Sea.Visible;
     internal SeaFloor? FloorOfSea => _terrain.Land.Floor.Value?.Result;
     internal Vector3 SunWay => _terrain.LightOfDive().Way;
+
+    /// <summary>The simple way of drawing knows too little of the depth of a picture: there the camera stays above.</summary>
+    internal static bool CanDive => RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
 
     private void SetUpUnder()
     {
@@ -27,10 +31,11 @@ public partial class Battle
 
     private void DrawUnder(float level, float tick, float delta)
     {
-        bool allowed = Photo != null || Filmed || InScene;
+        _wet = tick / Tide.TicksPerSecond;
+        bool allowed = CanDive && (Photo != null || Filmed || InScene);
         if (allowed && _dive == null && Camera.GlobalPosition.Y < level + 0.9f) AddChild(_dive = new DiveView(_terrain, Camera.Far));
         bool was = _dive is { Near: true };
-        _dive?.Show(Camera, level, allowed);
+        _dive?.Show(Camera, level, allowed, _wet);
         // Spray, smoke and bow waves lie on the other side of the surface. They are drawn a little towards the eye, so they would hang under it.
         bool deep = _dive is { Near: true } && Camera.GlobalPosition.Y < level - 0.7f;
         if (_effects.Visible == deep) foreach (Node3D one in (ReadOnlySpan<Node3D>)[_effects, _sailing, _plumes, _seaLife, WaterMarks]) one.Visible = !deep;
@@ -66,11 +71,13 @@ public partial class Battle
     /// <summary>What went off under water, or ran through it, in the last seconds: the camera may go down after it has happened.</summary>
     private readonly record struct Stirred(double Born, Vector3 From, Vector3 To, float Might);
     private readonly Queue<Stirred> _foaming = [];
+    /// <summary>The time of the match in s: foam and fire stand still with it, as everything else does in a photo.</summary>
+    private double _wet;
     private const double Remembers = 9; // s
 
     private void Stir(Vector3 from, Vector3 to, float might)
     {
-        var now = new Stirred(_terrain.Flow, from, to, might);
+        var now = new Stirred(_wet, from, to, might);
         while (_foaming.Count > 0 && (_foaming.Peek().Born < now.Born - Remembers || _foaming.Peek().Born > now.Born)) _foaming.Dequeue();
         _foaming.Enqueue(now);
         if (_dive is { Near: true } dive) Pour(dive.Bubbles, now);
@@ -94,7 +101,7 @@ public partial class Battle
     /// <summary>The wakes of the screws, and what the water still holds when the camera comes down.</summary>
     private void Foam(DiveView dive, float level, float delta, bool fresh)
     {
-        double now = _terrain.Flow;
+        double now = _wet;
         Bubbles bubbles = dive.Bubbles;
         if (fresh) foreach (Stirred one in _foaming) if (one.Born <= now && one.Born > now - Remembers) Pour(bubbles, one);
         // Ships that go down breathe out all the way to the ground, and for a while there.

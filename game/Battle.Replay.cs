@@ -101,6 +101,7 @@ public partial class Battle
         _before.Read(Match);
         Match.World.Events.Clear();
         Match.World.Events.AddRange(unseen);
+        LayAgain();
         _gold?.LookAgain();
         Fog?.Forget();
         Fog?.ShowNow(Now);
@@ -111,6 +112,7 @@ public partial class Battle
     {
         if (_houseFell.Contains(true)) return;
         if (_finale != null) _terrain.Curtain(0); // the light of the day again
+        _terrain.Dive(-1000, false); // a film may end a scene under water: the next one begins in the air
         RemoveChild(_terrain);
         _terrain.Trails.Clear();
         _terrain.Scenery?.StandUp();
