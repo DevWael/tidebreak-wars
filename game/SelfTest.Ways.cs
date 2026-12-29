@@ -29,7 +29,7 @@ public partial class SelfTest
         Button[] seen = Seen();
         foreach (Button one in seen)
             foreach (Button other in seen)
-                if (one.GetInstanceId() < other.GetInstanceId() && !one.IsAncestorOf(other) && !other.IsAncestorOf(one) && one.GetGlobalRect().Grow(-1).Intersects(other.GetGlobalRect().Grow(-1)))
+                if (one.GetInstanceId() < other.GetInstanceId() && !one.IsAncestorOf(other) && !other.IsAncestorOf(one) && Meet(one, other))
                     faults.Add($"{IdOf(one)} {one.GetGlobalRect()} lies on {IdOf(other)} {other.GetGlobalRect()}");
         string[] misses = PadMisses();
         if (misses.Length > 0) faults.Add($"the cross misses {string.Join(", ", misses.Take(4))}");
@@ -41,6 +41,17 @@ public partial class SelfTest
             if (wide > key.Size.X - 6) faults.Add($"'{key.Text}' is {wide} wide in {key.Size.X}");
         }
         return string.Join("; ", faults);
+    }
+
+    /// <summary>Whether two keys lie on each other. A band with a slanted edge can only be pressed up to that edge, so its corners do not count.</summary>
+    private static bool Meet(Button one, Button other)
+    {
+        Rect2 both = one.GetGlobalRect().Grow(-1).Intersection(other.GetGlobalRect().Grow(-1));
+        if (both.Size.X <= 0 || both.Size.Y <= 0) return false;
+        bool Takes(Button key, Vector2 at) => key is not SidesScreen.Band || key._HasPoint(at - key.GlobalPosition);
+        for (int n = 0; n < 441; n++)
+            if (both.Position + both.Size * new Vector2(n % 21 / 20f, n / 21 / 20f) is var at && Takes(one, at) && Takes(other, at)) return true;
+        return false;
     }
 
     private void WayFault(string where, string what)
@@ -159,7 +170,13 @@ public partial class SelfTest
                                 WayFault(_at, FaultsOf(pad));
                                 if (line == "OwnCoast" || !Find<SetupScreen>(main).Any()) { if (line != "OwnCoast") WayFault(_at, $"leads to {main.ScreenName}"); continue; }
                                 int still = PadMenus.Depth(GetViewport());
-                                if (still > depth) { await Back(pad); if (PadMenus.Depth(GetViewport()) != depth) WayFault(_at, "back does not leave the window"); }
+                                if (still > depth)
+                                {
+                                    // A choice in a window opens its list: the first Back closes the list, the second one the window.
+                                    await Back(pad);
+                                    if (PadMenus.Depth(GetViewport()) != depth) await Back(pad);
+                                    if (PadMenus.Depth(GetViewport()) != depth || !Find<SetupScreen>(main).Any()) WayFault(_at, "back does not leave the window");
+                                }
                                 await Calm(pad);
                                 // What is chosen stays when the page is made anew, and in the file.
                                 string[] says = Stand();
