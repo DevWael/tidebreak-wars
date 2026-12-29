@@ -92,11 +92,11 @@ public partial class Battle
                 float reach = mark.Reach / 1000f, part = Mathf.Clamp((tick - mark.From) / (mark.At - mark.From), 0, 1);
                 it.Position = new Vector3(middle.X, 0, middle.Y);
                 it.Rotation = new Vector3(0, mark.IsLine ? Mathf.Atan2(way.X, way.Y) : 0, 0);
-                paint.SetShaderParameter("size", mark.IsLine ? new Vector2(reach, way.Length() / 2 + reach) : new Vector2(reach, reach));
-                paint.SetShaderParameter("strip", mark.IsLine);
-                paint.SetShaderParameter("part", part);
-                paint.SetShaderParameter("beat", 0.5f + 0.5f * Mathf.Sin((float)_clock * (6 + 16 * part)));
-                paint.SetShaderParameter("level", level);
+                paint.Tell("size", mark.IsLine ? new Vector2(reach, way.Length() / 2 + reach) : new Vector2(reach, reach));
+                paint.Tell("strip", mark.IsLine);
+                paint.Tell("part", part);
+                paint.Tell("beat", 0.5f + 0.5f * Mathf.Sin((float)_clock * (6 + 16 * part)));
+                paint.Tell("level", level);
             }
         }
     }
@@ -123,8 +123,8 @@ public partial class Battle
             Vector3 way = _isle.Body.Basis * new Vector3(Mathf.Sin(a) / IslePlan.Wide, 0, Mathf.Cos(a) / IslePlan.Long);
             it.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(way.X, way.Z)).Scaled(new Vector3(1, 1, 1)), top) * Transform3D.Identity.Scaled(new Vector3(Falls[n].Wide, 1, 1));
             var paint = (ShaderMaterial)it.MaterialOverride;
-            paint.SetShaderParameter("high", high);
-            paint.SetShaderParameter("much", much);
+            paint.Tell("high", high);
+            paint.Tell("much", much);
         }
     }
 
@@ -253,7 +253,7 @@ public partial class Battle
     /// <summary>When its heart is out, the view goes to where all of it can be seen, low over the sea. Whoever moves the view himself keeps it.</summary>
     private bool WatchesIsleFall(float delta)
     {
-        if (Now.Isle is not { FellAt: > 0 } isle || _isle == null || _finale != null || !Settings.Has(Habit.Scenes) || Watching && Replay != null || !_follows && !OS.GetCmdlineUserArgs().Contains("--scene")) { if (_isleWatch > 0 && _finale == null) LeaveIsleFall(); _isleWatch = 0; return false; }
+        if (Now.Isle is not { FellAt: > 0 } isle || _isle == null || _finale != null || !Settings.Has(Habit.Scenes) || Watching && Replay != null || !_follows && !Telling.Began("--scene")) { if (_isleWatch > 0 && _finale == null) LeaveIsleFall(); _isleWatch = 0; return false; }
         if (Pad.View != Vector2.Zero || Keys.Holds(Act.ScrollLeft) || Keys.Holds(Act.ScrollRight) || Keys.Holds(Act.ScrollUp) || Keys.Holds(Act.ScrollDown)) _isleLeft = true;
         if (_isleLeft) { if (_isleWatch > 0) LeaveIsleFall(); _isleWatch = 0; return false; }
         if (_isleWatch == 0) { _isleEye = Camera.GlobalTransform; Dress(false); HudHidden = true; Selected.Clear(); }

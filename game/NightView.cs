@@ -84,7 +84,7 @@ public sealed partial class NightView : Node3D
         Clear();
     }
 
-    private static void Clear() { foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4()); }
+    private static void Clear() { foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4()); }
 
     private void SetSize() => _picture.Size = Vector2I.One * Sizes[Video.Own(Setting.Effects)]; // not what a slow battle takes for a moment: another size makes the picture anew
 

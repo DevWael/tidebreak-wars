@@ -233,9 +233,9 @@ public sealed partial class Breakage : Node3D
         if (!Knobs.TryGetValue(whole.Shader, out StringName[]? knobs)) Knobs[whole.Shader] = knobs = [.. whole.Shader.GetShaderUniformList().Select(one => one.AsGodotDictionary()["name"].AsStringName())];
         foreach (StringName name in knobs)
             if (whole.GetShaderParameter(name) is { VariantType: not Variant.Type.Nil } value) paint.SetShaderParameter(name, value);
-        paint.SetShaderParameter("broken_poses", _poses);
-        if (manner.Along > 0) paint.SetShaderParameter("broken_ribs", 1.0f);
-        if (manner.Whole || manner.Along > 0) paint.SetShaderParameter("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
+        paint.Tell("broken_poses", _poses);
+        if (manner.Along > 0) paint.Tell("broken_ribs", 1.0f);
+        if (manner.Whole || manner.Along > 0) paint.Tell("broken_inside", new Vector3(0.10f, 0.085f, 0.075f));
         return paint;
     }
 
@@ -299,13 +299,14 @@ public sealed partial class Breakage : Node3D
     public bool Shows(Broken broken) => !broken.Gone && broken.Way != null;
 
     /// <summary>Call it in every picture.</summary>
+    private readonly Edges _edges = new();
     public void Draw(double clock, Camera3D camera, float delta)
     {
         _clock = clock;
         // One model in each picture, so that no picture has to wait for many.
         if (_looks.Values.FirstOrDefault(l => l.Cut == null && l.Cutting is { IsCompleted: true }) is { } next) CutOf(next);
         foreach (Look look in _looks.Values) look.Next = 0;
-        Godot.Collections.Array<Plane> edges = camera.IsInsideTree() ? camera.GetFrustum() : [];
+        _edges.Look(camera);
         for (int n = _all.Count - 1; n >= 0; n--)
         {
             Broken broken = _all[n];
@@ -326,8 +327,7 @@ public sealed partial class Breakage : Node3D
             for (; broken.Landed < broken.Way.Landings.Count && broken.Way.Landings[broken.Landed].When <= age; broken.Landed++) Lands?.Invoke(broken, broken.Way.Landings[broken.Landed]);
             Vector3 middle = broken.Where.Origin;
             float reach = broken.Look.Cut!.Box.Size.Length() + (broken.Way.Bang > 0 && age < broken.Way.Bang + 4 ? 80 : 14);
-            bool out_ = false;
-            foreach (Plane edge in edges) out_ |= edge.DistanceTo(middle) > reach;
+            bool out_ = !_edges.See(middle, reach);
             // A wreck in the deep is under water that nobody sees through.
             if (broken.Keeps && !Dived && age > broken.Way.Lasts && Level - broken.Way.Top > 3.4f) continue;
             if (out_) continue;

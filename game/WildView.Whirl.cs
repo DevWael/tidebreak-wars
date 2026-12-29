@@ -41,15 +41,15 @@ public sealed partial class WildView
         seen.Heart = at;
         var goes = new Vector2(next.X - at.X, next.Z - at.Z);
         look.Lean = look.Lean.Lerp(-goes * 1.3f, 0.05f);
-        look.Hose.SetShaderParameter("foot", at);
-        look.Hose.SetShaderParameter("lean", -goes * 1.6f);
-        look.Hose.SetShaderParameter("grown", grown);
-        look.Hose.SetShaderParameter("now", now);
+        look.Hose.Tell("foot", at);
+        look.Hose.Tell("lean", -goes * 1.6f);
+        look.Hose.Tell("grown", grown);
+        look.Hose.Tell("now", now);
         look.Plate.Position = at + Vector3.Up * 0.45f;
         look.Plate.Scale = Vector3.One * Mathf.Lerp(0.55f, 1, grown);
-        look.Sea.SetShaderParameter("now", now * (0.45f + 0.55f * grown));
-        look.Sea.SetShaderParameter("strong", turns);
-        look.Sea.SetShaderParameter("dry", dry);
+        look.Sea.Tell("now", now * (0.45f + 0.55f * grown));
+        look.Sea.Tell("strong", turns);
+        look.Sea.Tell("dry", dry);
         Vector3 At(float round, float wide, float up) => at + new Vector3(Mathf.Cos(round) * wide, up, Mathf.Sin(round) * wide) - new Vector3(goes.X, 0, goes.Y) * 1.6f * up * up / HoseHigh / HoseHigh;
         // Spray, or sand where it goes over dry reef, is torn up around the foot.
         for (int n = 0, all = Some(230); n < all; n++)
@@ -86,10 +86,10 @@ public sealed partial class WildView
             Hose = new ShaderMaterial { Shader = GD.Load<Shader>("res://whirl.gdshader"), RenderPriority = 3 },
             Sea = new ShaderMaterial { Shader = GD.Load<Shader>("res://swirl.gdshader"), RenderPriority = 1 },
         };
-        look.Hose.SetShaderParameter("lumps_map", Effects.LumpsMap);
-        look.Hose.SetShaderParameter("high", HoseHigh);
-        look.Sea.SetShaderParameter("lumps_map", Effects.LumpsMap);
-        look.Sea.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        look.Hose.Tell("lumps_map", Effects.LumpsMap);
+        look.Hose.Tell("high", HoseHigh);
+        look.Sea.Tell("lumps_map", Effects.LumpsMap);
+        look.Sea.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         AddChild(look.Body = new MeshInstance3D { Mesh = HoseSheet(), MaterialOverride = look.Hose, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-3000, -50, -3000), new Vector3(9000, 400, 9000)), Visible = false });
         AddChild(look.Plate = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Reaches * 2, Reaches * 2) }, MaterialOverride = look.Sea, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false });
         return look;
