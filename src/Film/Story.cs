@@ -100,7 +100,9 @@ public sealed class Story
             case EventKind.GiantDown: Find(new Turn(world.Tick, TurnKind.GiantFalls, Other(match, world.Team[unit]), happened.X, happened.Y, 12_000)); break;
             case EventKind.SideOut when match.Winner < 0:
                 int home = world.Map.Home(world.StartOf(Array.FindIndex(match.Setup.Players, p => p.Side == unit)), Mover.Land);
-                Find(new Turn(world.Tick, TurnKind.Out, -1, world.Map.CentreX(home), world.Map.CentreY(home), 10_000));
+                var over = new Turn(world.Tick, TurnKind.Out, -1, world.Map.CentreX(home), world.Map.CentreY(home), 10_000);
+                Find(over);
+                lock (_lock) _outs.Add(over with { Side = unit });
                 break;
         }
     }
@@ -119,6 +121,10 @@ public sealed class Story
     /// <summary>The unit of the match: the one of a side that destroyed the most by its worth.</summary>
     /// <param name="side">Whose, or -1 for anybody's.</param>
     public Hero? Best(int side) => _heroes.Values.Where(h => side < 0 || h.Side == side).OrderByDescending(h => h.Worth).ThenByDescending(h => h.Beaten).ThenBy(h => h.Id).Select(h => (Hero?)h).FirstOrDefault();
+
+    /// <summary>Where and when a side was out while others went on. Here <see cref="Turn.Side"/> is that side.</summary>
+    public Turn[] Outs { get { lock (_lock) return [.. _outs]; } }
+    private readonly List<Turn> _outs = [];
 
     /// <summary>Everybody who destroyed something.</summary>
     public Hero[] Heroes => [.. _heroes.Values];

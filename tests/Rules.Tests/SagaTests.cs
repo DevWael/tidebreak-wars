@@ -34,6 +34,26 @@ public sealed class SagaTests
     }
 
     [Fact]
+    public void Who_fell_before_the_end_sees_when()
+    {
+        var match = new Match(MatchSetup.Teams(5, "Storm Coast", "1v1v1", BotLevel.Easy));
+        match.World.KeepEvents = true;
+        var (story, chart) = (new Story(), new Chart());
+        var remove = typeof(World).GetMethod("Remove", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        while (match.Winner < 0 && match.World.Tick < 60 * Second)
+        {
+            match.World.Events.Clear();
+            if (match.World.Tick == 20 * Second) for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Team[i] == 0) remove.Invoke(match.World, [i, EventKind.Destroyed, -1]);
+            match.Step(); story.Note(match); chart.Note(match);
+        }
+        Saga Of(int own) => Saga.Of(chart, story, [0, 1, 2], match.Winner, own, match.World.Map.Vents);
+        Turn sign = Assert.Single(Of(0).Signs, t => t.Kind == TurnKind.Out);
+        Assert.Equal(0, sign.Side);
+        Assert.InRange(sign.Tick, 20 * Second, 25 * Second);
+        Assert.Single(Of(1).Signs, t => t.Kind == TurnKind.Out);
+    }
+
+    [Fact]
     public void A_big_weapon_that_did_it_is_the_turning_point()
     {
         Tipping.Point point = Tipping.Find(Worth(900, 400), [], [new Chart.Blow(380 * Second, 400 * Second, 0, 0, 0, 7, 8)], 0)!.Value;
