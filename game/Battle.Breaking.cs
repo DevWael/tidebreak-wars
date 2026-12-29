@@ -294,7 +294,7 @@ public partial class Battle
                 _effects.Glow(heart + Vector3.Up * 3, 9 * size, new Color(1f, 0.46f, 0.12f), 0.35f);
             }
             if (!wet && way.Bang > 0) Scars.Burn(heart, 2.6f * size, 80);
-            if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, 15, 1, 0.3f);
+            if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, IsThronged(heart) ? 5 : 15, 1, 0.3f);
         }
         if (wet && age < 14) _effects.Bubble(heart with { Y = level }, 2.5f, delta);
     }
@@ -347,7 +347,7 @@ public partial class Battle
         _terrain.Trails.Stain(at, 5 * size, false, 255);
         _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
         _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
-        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, (tiny ? 0.7f : 1.1f) * size, tiny ? 4 : 13, tiny ? 0.34f : 1, tiny ? 0.2f : 0.8f);
+        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, (tiny ? 0.7f : 1.1f) * size, tiny ? 4 : IsThronged(at) ? 5 : 13, tiny ? 0.34f : 1, tiny ? 0.2f : 0.8f);
     }
 
     // ---- Houses of the land ----

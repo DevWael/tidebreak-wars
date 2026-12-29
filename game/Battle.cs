@@ -347,6 +347,7 @@ public partial class Battle : Node3D
         FireIsle();
         Discover();
         LeaveTrails();
+        MakeRoom();
         WatchSky();
         for (int team = 0; team < Now.Score.Length && Replay == null; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
