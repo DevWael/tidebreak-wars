@@ -17,8 +17,6 @@ internal enum Thought
     Feints = 16,
     /// <summary>Power comes before everything else: without it all guns are silent.</summary>
     Lights = 64,
-    /// <summary>It does not set off against an army that it knows to be stronger, and asks for less with each low water that it lets pass.</summary>
-    Weighs = 256,
     All = -1,
 }
 
@@ -29,7 +27,7 @@ public sealed partial class Builder
     internal static Func<Match, byte, Thought>? ThinksOf;
 
     private readonly Thought _thoughts;
-    internal static readonly int[] Dial = [45, 150, 100, 180, 25, 0, 110, 12]; // TRIAL
+    internal static readonly int[] Dial = [45, 150, 100, 180, 25, 1, 0, 12]; // TRIAL
 
     private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch
     {
@@ -267,17 +265,4 @@ public sealed partial class Builder
 
     /// <summary>Whether a power plant has to be built now, whatever else is going on.</summary>
     private bool NeedsPower => Has(Thought.Lights) && Me.LowPower && Queued(_plant) == 0 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
-
-    // ---- Whether to go ----
-
-    private int _letPass;                           // low waters without an attack
-
-    /// <summary>The strength that an attack by land needs at least, by what it knows of the enemy.</summary>
-    private int Weighed(int needed)
-    {
-        if (!Has(Thought.Weighs) || Spreads) return needed;
-        int feared = Feared() * Dial[6] / 100;
-        for (int n = 0; n < Math.Min(4, _letPass); n++) feared = feared * 3 / 4;
-        return Math.Max(needed, feared);
-    }
 }
