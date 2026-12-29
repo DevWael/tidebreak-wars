@@ -72,7 +72,7 @@ public static partial class Menu
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
         (size, high) = (Kit.Letters(size), Kit.Height(high));
-        if (wide > 0) size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
+        if (wide > 0 && text != "") size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
         var button = new Button { Text = option ? Shown(text) : Shown(text).Caps(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
         if (icon != "")
