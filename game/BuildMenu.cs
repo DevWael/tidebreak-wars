@@ -116,7 +116,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             KeyName(this, act, key, beside ? new Vector2(key.End.X - 6, key.Position.Y + 20) : new Vector2(key.GetCenter().X, key.Position.Y + 16), wide - 6, new Color(Quiet, some ? 1 : 0.5f), beside ? HorizontalAlignment.Right : HorizontalAlignment.Center, Kit.Mark);
             // Work on another page stays visible as a thin line, and what is ready to be placed as a green one.
             if (ready) DrawRect(new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 6), new Color(Good, 0.75f + 0.25f * Mathf.Sin((float)Clock * 6)));
-            else if (jobs.Length > 0) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 4), jobs.Max(j => j.Share), Sea);
+            else if (jobs.Length > 0 && !open) Bar(this, new Rect2(key.Position.X + 3, key.Position.Y + 2, wide - 6, 4), jobs.Max(j => j.Share), Sea);
             Button(key, _ => Battle.OpenPage(tab), new Tip(Keys.Of(act).Name, some ? ready ? T("A building is ready. Press again to place it.") : "" : T("Not in this match."), act));
             _keys[act] = key;
         }
@@ -149,7 +149,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         {
             bool runs = job.Type < 0 || IsTime(job) || job.State == JobState.Waiting;
             DrawRect(band, new Color(Dark, 0.88f));
-            if (job.Type >= 0) DrawRect(band with { Size = new Vector2(band.Size.X * Mathf.Clamp(job.Share, 0, 1), band.Size.Y) }, runs ? Kit.Lit : new Color(Gold, 0.35f));
+            if (job.Type >= 0) DrawRect(band with { Size = new Vector2(band.Size.X * Mathf.Clamp(job.Share, 0, 1), band.Size.Y) }, runs ? Kit.Lit.Lightened(0.12f) : new Color(Gold, 0.35f));
             // While all goes well there is the time, else what stops it. That the money is gone the money says, in red.
             string text = job.Type < 0 || job.State == JobState.NoMoney || job.State == JobState.Waiting && job.Share == 0 ? "" : StateOf(job);
             float left = band.Position.X + 6;
