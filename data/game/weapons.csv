@@ -120,3 +120,5 @@ keep-drones,Drones of the keep,he,75,6,250,9000,95,0,92,0,drone,34000,0,0,120,12
 ladle-slag,Burning slag,fire,560,1,0,5000,74,10,90,0,lob,42000,9000,2500,120,130,120,100,0,0,,embers=8 burns=12
 furnace-hammer,Steam hammer,ap,1500,1,0,4000,24,0,100,0,instant,0,8000,0,40,100,150,130,0,0,,edge
 eruption-rock,Burning rock,fire,380,1,0,5000,100,0,100,0,lob,30000,8000,2000,120,130,120,110,0,0,,embers=9 burns=12
+isle-cannon,Island guns,ap,150,2,200,3200,72,0,82,0,shell,420000,2500,0,90,110,120,120,0,0,,
+isle-flak,Island flak,he,24,4,100,1300,80,0,78,0,shell,300000,0,0,0,0,0,0,150,100,,

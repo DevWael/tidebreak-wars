@@ -46,7 +46,8 @@ public sealed record PlayerSetup(byte Side, BotLevel? Computer = null, Bonus? Bo
 /// <param name="War">The fight of the conquest that this match decides, as War.Mark gives it, or 0 for every other match. The rules never ask for it: it is here for the same reason as Day.</param>
 /// <param name="Wild">With bases: the land of a large map does something great once or twice. See Match.Wild.cs. Off, a match is exactly what it was before it could.</param>
 /// <param name="SeaFrom">The second of the normal tide at which it begins, as in a mission: 0 low water, 150 the sea comes, 240 high water, 390 it leaves.</param>
-public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None, bool Boons = false, bool Harbour = false, int Day = 0, DayChoice Hour = DayChoice.Day, string? Mission = null, bool Giants = false, int War = 0, bool Wild = false, bool Shared = false, int SeaFrom = 0)
+/// <param name="Isle">With bases: everybody is on one side against the walking island, which belongs to the last player. See Match.Isle.cs.</param>
+public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToWin = 1000, int StartMoney = 6000, bool MapKnown = false, string Map = Rules.Map.WaddenSea, MatchMode Mode = MatchMode.Vents, string[]? Forbidden = null, MassWeapons Weapons = MassWeapons.All, int? First = null, bool UnlimitedMoney = false, SeaSpeed Sea = SeaSpeed.Normal, bool Landmarks = false, bool Survival = false, WeatherChoice Weather = WeatherChoice.None, bool Boons = false, bool Harbour = false, int Day = 0, DayChoice Hour = DayChoice.Day, string? Mission = null, bool Giants = false, int War = 0, bool Wild = false, bool Shared = false, int SeaFrom = 0, bool Isle = false)
 {
     /// <summary>One against one. Leave a level out for a person.</summary>
     public static MatchSetup Duel(ulong seed, BotLevel? blue = null, BotLevel? red = null) => new(seed, [new(0, blue), new(1, red)]);
@@ -83,6 +84,15 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
     /// <param name="players">The levels of the computers in their places, or null for each person.</param>
     public static MatchSetup SurviveTogether(ulong seed, string map, BotLevel waves, params BotLevel?[] players) =>
         new(seed, [.. players.Select(p => new PlayerSetup(0, p)), new(1, waves)], Map: map, Mode: MatchMode.Bases, Survival: true, Shared: true);
+
+    /// <summary>Everybody against the walking island.</summary>
+    /// <param name="map">Its own coast: SkerryBay.Title. Any other with wide flats and a deep sea will do.</param>
+    /// <param name="players">The levels of the computers in their places, or null for each person.</param>
+    public static MatchSetup AgainstIsle(ulong seed, string map, BotLevel level, params BotLevel?[] players) =>
+        new(seed, [.. players.Select((p, n) => new PlayerSetup(0, p, Start: IsleSeats(players.Length)[n])), new(1, level, Start: IsleSeats(players.Length)[^1])], Map: map, Mode: MatchMode.Bases, Isle: true);
+
+    /// <summary>Who starts where on its own coast, first in the middle of the bay, then on its sides. The last one is the rock far out: the rules want a place for the island too.</summary>
+    public static int[] IsleSeats(int players) => players switch { 1 => [2, 0], 2 => [3, 2, 0], 3 => [3, 2, 4, 0], _ => [3, 2, 4, 1, 0] };
 
     /// <summary>One against one, each with a base.</summary>
     public static MatchSetup Bases(ulong seed, BotLevel? blue = null, BotLevel? red = null) => Duel(seed, blue, red) with { Mode = MatchMode.Bases };

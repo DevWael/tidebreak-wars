@@ -10,6 +10,7 @@ public sealed partial class World
         if (!Alive[i] || amount <= 0 || IsBelow(i) || IsAboard(i) || _hasTransports && _landsAt[i] != 0 && _setOffAt[i] == Tick) return; // what hit his transport does not hit him again in the same moment
         if (IsCopy(i)) { Fade(i); return; }
         if (IsGiant(i) && (amount = Batter(i, -1, Math.Min(amount, TypeOf(i).Health * MostOfGiant))) <= 0) return;
+        if (OfIsle(i) && (amount = OnIsle(i, Math.Min(amount, TypeOf(i).Health * MostOfPart * (long)Isle!.Level.Tough / 100))) <= 0) return;
         Health[i] = (int)Math.Max(0, Health[i] - amount);
         _lastHit[i] = Tick;
         Nerve[i] = Math.Max(100, Nerve[i] - (int)Math.Min(400, amount * 60 / (TypeOf(i).Health * 100L)));
