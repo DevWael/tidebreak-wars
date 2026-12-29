@@ -46,9 +46,7 @@ public partial class Main : Node
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
         // The speed test has begun the game again for its next part. After that it is a game like every other.
-        bool part = arguments is [var only] && only.StartsWith(SpeedTest.PartOption);
-        if (part) arguments = [];
-        part &= !_begun;
+        bool part = !_begun && arguments.Length == 0 && SpeedTest.GoesOn();
         if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();
         WindowPoints.Rests = part;
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];

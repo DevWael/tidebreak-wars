@@ -6,17 +6,27 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Which of the possible causes holds up a battle? The same battle with the settings of the player, each time with one thing else.
 /// How many points the window has and how many pictures are on their way is decided when the program begins, so the test ends and
-/// begins the game again for them: --speedpart=2 and =3. What was measured waits in a file. docs/speed.md tells how to read it.
+/// begins the game again for them, up to three parts. What was measured and which part is next waits in a file. docs/speed.md tells how to read it.
 /// </summary>
 public partial class SpeedTest
 {
-    internal const string PartOption = "--speedpart="; // no text
     private const string Between = "user://speed-parts.cfg";
     private const double Late = 34; // ms: two turns of a screen with 60 Hz. What is longer one sees as a stop
     private const double Try = 5;   // seconds of a battle for each
-    private static readonly int Part = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(PartOption))?[PartOption.Length..].ToInt() ?? 1;
-    private static bool _partDone; // the option stays in the program after its part is over
-    private static int Here => _partDone ? 1 : Part;
+    private static int Here = 1; // the part that this start does
+
+    /// <summary>Whether the test has begun the game again for its next part. It answers only once, so a part that breaks off is not tried again.</summary>
+    internal static bool GoesOn()
+    {
+        using var file = new ConfigFile();
+        if (file.Load(Between) != Error.Ok) return false;
+        int next = file.GetValue("parts", "Next", 0).AsInt32();
+        if (next is < 2 or > 3 || Time.GetUnixTimeFromSystem() - file.GetValue("parts", "At", 0.0).AsDouble() is < 0 or > 120) return false;
+        Here = next;
+        file.SetValue("parts", "Next", 0);
+        file.Save(Between);
+        return true;
+    }
 
     /// <summary>One battle. Held: ms in each second that pictures took longer than two turns of the screen.</summary>
     /// <param name="Id">What was else: points, V-Sync and pictures on their way.</param>
@@ -92,16 +102,15 @@ public partial class SpeedTest
             await Steps();
         }
         // The other parts need a new start. Only a Mac with a very large screen has another number of points.
-        if (OS.GetName() != "macOS" || OS.GetCmdlineUserArgs().Contains("--speedtest")) return false; // no text
+        if (!WindowPoints.OnMac) return false;
         int next = Here == 1 && !WindowPoints.Matters ? 3 : Here + 1;
         if (next > 3) return false;
         bool all = next == 2 ? !WindowPoints.All : Here == 1 ? WindowPoints.All : BestPoints();
-        KeepParts();
+        KeepParts(next);
         if (!WindowPoints.Begin(all, next == 3 ? 3 : 2)) return false;
         Say(T("The game begins again by itself for the next part."));
         await Frames(20);
-        OS.SetRestartOnExit(true, ["--", $"{PartOption}{next}"]);
-        Beside.Quit(GetTree());
+        WindowPoints.Again(GetTree(), clean: true);
         return true;
     }
 
@@ -155,12 +164,15 @@ public partial class SpeedTest
         foreach (string line in told) Report($"  {line}");
     }
 
-    private void KeepParts()
+    private void KeepParts(int next)
     {
         using var file = new ConfigFile();
         file.SetValue("parts", "Report", _report.ToString());
         file.SetValue("parts", "Summary", _summary.ToArray());
         file.SetValue("parts", "Took", Took);
+        file.SetValue("parts", "Next", next);
+        file.SetValue("parts", "At", Time.GetUnixTimeFromSystem());
+        file.SetValue("parts", "Quick", _quick);
         for (int n = 0; n < _ways.Count; n++)
         {
             Way w = _ways[n];
@@ -180,6 +192,7 @@ public partial class SpeedTest
         if (file.Load(Between) != Error.Ok) return false;
         _report.Append(file.GetValue("parts", "Report", "").AsString());
         _summary.AddRange(file.GetValue("parts", "Summary", System.Array.Empty<string>()).AsStringArray());
+        _quick = file.GetValue("parts", "Quick", false).AsBool();
         _before = file.GetValue("parts", "Took", 0.0).AsDouble();
         if (file.HasSection("ways"))
             foreach (string key in file.GetSectionKeys("ways").Order())
@@ -202,14 +215,14 @@ public partial class SpeedTest
     private async Task RunPart()
     {
         await Frames(2);
-        ReadParts();
+        if (ReadParts() is false) throw new InvalidOperationException("The parts before are gone."); // no text
         Graphics.Adapts = false;
         AddChild(new Graphics());
         _strain = new Strain(GetTree(), GetViewport());
         Vector2I window = GetWindow().Size;
         await Frames(_quick ? 2 : 60); // a Mac shows an animation while a window fills the screen
         Report("");
-        Report($"Part {Part}: window {GetWindow().Size.X} x {GetWindow().Size.Y}, {Drawn}, {Behind} pictures on their way"); // no text
+        Report($"Part {Here}: window {GetWindow().Size.X} x {GetWindow().Size.Y}, {Drawn}, {Behind} pictures on their way"); // no text
         await Load(Heavy);
         if (!await Causes()) { Decide(); Finish(); }
     }
@@ -247,7 +260,6 @@ public partial class SpeedTest
         Report("");
         foreach (string line in last) Report(line);
         Report($"The whole test took {Took:F0} s."); // no text
-        _partDone = true;
         DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(Between));
         WindowPoints.Rests = false;
         WindowPoints.Queue(queue);

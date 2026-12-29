@@ -38,7 +38,7 @@ public partial class SpeedTest : Node3D
     private float _zoom = 205;
     private bool _finished, _chosen, _gone;
     private readonly Dictionary<int, double> _still = []; // frames a second of a battle that stands still, for each picture that was tried
-    private readonly bool _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: a few pictures of everything, to see that it works
+    private bool _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: a few pictures of everything, to see that it works
     private Task<(ulong Result, double Time)> _proof = null!;
     private (int VSync, int Limit) _own;
 
@@ -83,7 +83,7 @@ public partial class SpeedTest : Node3D
         StopRecording();
         Spent.Switch(false);
         WindowPoints.Rests = false;
-        _partDone = true;
+        Here = 1;
         _strain?.Stop();
         AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
         // Without a choice the player's own settings come back.
