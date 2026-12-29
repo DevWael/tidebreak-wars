@@ -32,10 +32,10 @@ public sealed partial class SelectionPanel
     {
         var strip = new Rect2(box.Position.X, box.End.Y - 32, box.Size.X, 32);
         bool up = now.FoldsUp[unit], busy = now.Unfolded[unit] < 1, can = up || Battle.WhyNotFoldUp(unit) == null;
-        Part(this, strip, new Color(1, 1, 1, Hovers(strip) && can ? 0.16f : 0.07f), can ? new Color(Brass, 0.7f) : new Color(Line, 0.4f));
+        Part(this, strip, new Color(1, 1, 1, Hovers(strip) && can ? 0.16f : 0.07f), new Color(Line, can ? 0.9f : 0.4f));
         if (busy) DrawRect(new Rect2(strip.Position, strip.Size with { X = strip.Size.X * now.Unfolded[unit] }), new Color(Sea, 0.35f));
         string key = Keys.Short(Act.Ability), text = up ? T("STAY HERE") : T("FOLD UP");
-        Icon(this, "base", strip.Position + new Vector2(18, 16), 19, can ? Gold : Quiet);
+        Icon(this, "base", strip.Position + new Vector2(18, 16), 19, can ? Ink : Quiet);
         float cap = CapWide(key, most: 70);
         Look.Cap(this, new Vector2(strip.End.X - cap - 7, strip.Position.Y + 4), key, most: 70);
         string left = busy ? T($"{Math.Ceiling((up ? now.Unfolded[unit] : 1 - now.Unfolded[unit]) * World.FoldTicks / Tide.TicksPerSecond)} s") : "";

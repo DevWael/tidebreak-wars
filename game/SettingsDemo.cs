@@ -116,7 +116,7 @@ public sealed partial class Demo : Control
             else if (demo._what.StartsWith("sound")) Loudness();
             else if (demo.OnScreen) Monitor();
             else Over();
-            DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Look.Brass, false, 2);
+            DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Kit.Corner, false, 2);
         }
 
         private void Ground() => DrawRect(new Rect2(Vector2.Zero, Size), Kit.Ground);
@@ -164,7 +164,7 @@ public sealed partial class Demo : Control
         private void Panel(Vector2 at, float size)
         {
             var box = new Rect2(at, new Vector2(330, 132) * size);
-            Look.Part(this, box, new Color(Kit.Ground, 0.94f), Look.Brass, 2);
+            Look.Part(this, box, new Color(Kit.Ground, 0.94f), Kit.Corner, 2);
             Look.Plain(this, at + new Vector2(20, 40) * size, T("Halberd").Caps(), (int)(30 * size), Kit.Rest, font: Look.Title);
             Look.Plain(this, at + new Vector2(20, 70) * size, T("Tank. Crosses at low water."), (int)(19 * size), Kit.Quiet);
             for (int n = 0; n < 4; n++) Look.Part(this, new Rect2(at + new Vector2(20 + n * 74, 86) * size, new Vector2(66, 32) * size), new Color(Kit.Chosen, 0.14f), new Color(Kit.Chosen, 0.45f), 1);

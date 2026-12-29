@@ -100,7 +100,8 @@ public partial class Firsts(Main main, string parts) : Node
         if (part == "end") // no text
         {
             // The same match played beside tells when it is over.
-            setup = setup with { UnlimitedMoney = true, Players = [.. setup.Players.Select((p, n) => p with { Computer = setup.Players.Length > 2 && n == 0 ? null : n < setup.Players.Length - 1 ? BotLevel.Admiral : BotLevel.Easy })] };
+            Main.Curtains = !OS.GetCmdlineUserArgs().Contains("--plain"); // the last scene, or the table at once // no text
+            setup = setup with { UnlimitedMoney = true, Players = [.. setup.Players.Select((p, n) => p with { Computer = (setup.Players.Length > 2 || OS.GetCmdlineUserArgs().Contains("--person")) && n == 0 ? null : n < setup.Players.Length - 1 ? BotLevel.Admiral : BotLevel.Easy })] };
             ends = await Beside.Run(() => { var played = new Match(setup); while (played.Winner < 0 && played.World.Tick < 80 * 1200) { played.World.Events.Clear(); played.Step(); } return played.World.Tick; });
             GD.Print($"END at minute {ends / 1200.0:F1}"); // no text
         }
