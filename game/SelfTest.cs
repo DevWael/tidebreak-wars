@@ -218,6 +218,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alliance")) { await CheckAlliance(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=evening")) { await CheckEvening(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=ends")) { await CheckEnds(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=duo")) { await CheckDuo(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=race")) { await CheckRace(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=signs")) { await CheckSigns(); CheckErrors(); return; }
