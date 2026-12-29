@@ -12,7 +12,7 @@ Steps: click:X,Y  right:X,Y  double:X,Y  move:X,Y  drag:X,Y,X,Y  rdrag:X,Y,X,Y  
 Two hands with two names are two computers; both live on this machine and can find each other.
 Needs xvfb, openbox, xdotool and imagemagick, and . /opt/tidebreak/env.sh first.
 """
-import json, os, shutil, signal, subprocess, sys, time
+import fcntl, json, os, shutil, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.environ.get("HAND", "/tmp/hand")
@@ -206,6 +206,10 @@ def main():
         name, words = words[1], words[2:]
     if not words:
         sys.exit(__doc__)
+    # Two calls at once: the second waits, or the first to end would stop the game under the other.
+    os.makedirs(os.path.join(ROOT, name), exist_ok=True)
+    lock = open(os.path.join(ROOT, name, "lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
     hand, what, rest = Hand(name), words[0], words[1:]
     if what == "start":
         hand.start(rest[1:] if rest[:1] == ["--"] else rest)

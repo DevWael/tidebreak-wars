@@ -34,7 +34,7 @@ public partial class SelfTest
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
         Check("nothing calls while nobody shoots", call.Hit == null);
-        void Hit() => battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command);
+        void Hit() => battle.Alerts.Own(battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command), battle.Base!.Command, base_);
         Hit();
         await Frames(6);
         Check("the base is attacked elsewhere: what is hit stands in the clock", call.Hit is { } box && new Rect2(Vector2.Zero, main.Hud.Size).Encloses(box), $"{call.Hit}");
@@ -51,7 +51,12 @@ public partial class SelfTest
         Check("and so does the key of the last event", battle.OnScreen(base_));
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
-        battle.Alerts.Add(AlertKind.BuildingLost, base_, type: world.Types.Find("fusion-plant"));
+        int lost = world.Types.Find("fusion-plant");
+        await Until(() => battle.Alerts.BaseHit == null, 200);
+        battle.Alerts.Add(AlertKind.BaseAttacked, far, type: lost);
+        await Frames(10);
+        Check("the building of an ally does not call as if it were the own", call.Hit == null && battle.Alerts.BaseHit == null);
+        battle.Alerts.Own(battle.Alerts.Add(AlertKind.BuildingLost, base_, type: lost), lost, base_);
         await Frames(10);
         Check("what is lost stands there too", call.Hit != null);
         Shoot("newplayer-lost");
@@ -87,6 +92,37 @@ public partial class SelfTest
         long gap = battle.PlaceCell < 0 ? -1 : map.Between(battle.PlaceCell, home);
         Check("on the main building it slips beside it and says yes", battle.PlaceState == Site.Fine && gap > 0, $"{battle.PlaceState} {gap}");
         Shoot("newplayer-slip");
+        // A yard needs wide deep water: from the land before it, it slips further.
+        int yard = world.Types.Find("naval-yard");
+        await Tap(Key.Escape);
+        battle.Rest().Wait();
+        int sea = Enumerable.Range(0, Map.Cells).Where(c => battle.Now.Knows(c) && battle.Match.CheckPlace(0, yard, c, false) == Site.Fine).DefaultIfEmpty(-1).MinBy(c => c < 0 ? 0 : map.Between(c, home));
+        if (sea >= 0)
+        {
+            battle.Match.Players[0].Queue.Add(new Job(yard, world.IdOf(maker), battle.Match.PriceOf(0, yard), 0, JobState.Ready));
+            await Until(() => battle.Base!.Jobs.Any(j => j.Type == yard && j.State == JobState.Ready), 150);
+            Vector3 water = battle.GroundOf(sea), before40 = water + (base_ - water).Normalized() * 40;
+            battle.LookAt(new Vector2(before40.X, before40.Z));
+            battle.StartPlacing(yard);
+            await Frames(10);
+            Input.WarpMouse(Window(battle.Camera.UnprojectPosition(before40)));
+            await Until(() => battle.PlaceState == Site.Fine, 20);
+            Check("a yard slips from the land to the water 40 m away", battle.PlaceState == Site.Fine, $"{battle.PlaceState} {battle.PlaceSought}, {Math.Sqrt(map.Between(sea, battle.PlaceCell)) / 1000:0} m");
+            Shoot("newplayer-yard");
+            await Tap(Key.Escape);
+            battle.Rest().Wait();
+            battle.Match.Players[0].Queue.RemoveAll(j => j.Type == yard);
+            await Until(() => battle.Base!.Jobs.Count == 1, 100);
+        }
+        else Check("there is water for a yard near this base", false);
+        battle.StartPlacing(type);
+        int tower = world.Types.Find("war-hangar");
+        battle.Rest().Wait();
+        battle.Match.Players[0].Queue.Add(new Job(tower, world.IdOf(maker), battle.Match.PriceOf(0, tower), 0, JobState.Waiting));
+        await Until(() => battle.Base!.Jobs.Count == 2, 100);
+        await Frames(10);
+        Check("what waits shows the building that has no place yet", main.Hud.Part<BuildMenu>().WaitsFor.GetValueOrDefault(tower, -1) == type && main.Hud.Part<BuildMenu>().WaitsFor.Count == 1, $"{main.Hud.Part<BuildMenu>().WaitsFor.Count}");
+        Shoot("newplayer-waits");
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(30);
         Check("far from the base it stays under the mouse and says why", battle.PlaceState is Site.TooFar or Site.Unseen && battle.PlaceCell >= 0, $"{battle.PlaceState}");
