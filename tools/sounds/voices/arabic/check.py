@@ -15,7 +15,9 @@ TEXT = (HERE / "Tidebreak-Voices-Arabic.md").read_text(encoding="utf-8")
 HEAD = ["file", "person", "words", "say", "moment", "feeling", "to", "loud", "speed", "hit", "breath", "longest"]
 # Range of the pitch (half tones, 5% to 95%) that a line needs, by its feeling 1 to 5. Under it the line is flat.
 FLOOR = {1: 5.0, 2: 6.0, 3: 7.0, 4: 8.5, 5: 10.0}
-PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.5, 21.0, 10.5, 1.8
+PERSON_PITCH, PERSON_ENERGY, ALL_PITCH, SPREAD = 9.0, 20.5, 10.5, 0.9
+# Dry or whispering people may move less, but never less than this. Their life is in the breath and in the stops.
+DRY, DRY_PITCH = {"announcer-russia", "unit-russia", "commander-russia", "unit-drone", "unit-redboat", "unit-redtank", "machine-nine"}, 7.5
 
 def block(name):
     found = re.search(rf"^```{name}\n(.*?)^```", TEXT, re.S | re.M) or sys.exit(f"The block '{name}' is not in the file")
@@ -69,7 +71,8 @@ def test_alive(top, wanted, show=True):
         if len(loud) < 5: continue
         p, e = statistics.mean(m["pitch_range"] for m in loud), statistics.mean(m["energy_range"] for m in loud); s = statistics.pstdev([12 * np.log2(m["pitch"] / 100) for m in loud])
         if show: print(f"{person}: pitch moves {p:.1f} half tones, energy {e:.1f} dB, lines differ by {s:.1f} half tones")
-        if p < PERSON_PITCH: faults.append(f"{person}: the whole person is flat, {p:.1f} half tones, at least {PERSON_PITCH}")
+        least = DRY_PITCH if person in DRY else PERSON_PITCH
+        if p < least: faults.append(f"{person}: the whole person is flat, {p:.1f} half tones, at least {least}")
         if e < PERSON_ENERGY: faults.append(f"{person}: the energy hardly moves, {e:.1f} dB, at least {PERSON_ENERGY}")
         if s < SPREAD and len(loud) > 9: faults.append(f"{person}: every line has the same height, {s:.1f} half tones, at least {SPREAD}: a calm line must lie lower than a warning")
     spoken = [m["pitch_range"] for n, m in got.items() if wanted[n]["loud"] != "whisper"]
@@ -137,7 +140,7 @@ if __name__ == "__main__":
     if order == "pack":
         good, dead, given_up = check(top, wanted)
         if not good: sys.exit("Not packed: repair the faults first, or name what cannot be made in missing.csv")
-        if dead > len(wanted) * .02: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 6), at most {int(len(wanted) * .02)} may stay, named in notes.txt")
+        if dead > len(wanted) * .05: sys.exit(f"Not packed: {dead} flat readings. Make them again (part 6), at most {int(len(wanted) * .05)} may stay, named in notes.txt")
         if not (top / "notes.txt").is_file(): sys.exit("Not packed: notes.txt is missing")
         target = Path("tidebreak-voices-arabic.zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:

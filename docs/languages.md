@@ -52,7 +52,7 @@ Keys count by their place, not by the letter that they write, so everything work
 
 ## Arabic
 
-**The mix**, decided by the owner: Standard Arabic on the screen, in short living sentences as good strategy games write them. When the player leads Egypt, the announcer, the crews and Commander Hatem Elgisrawy speak Egyptian, and their written lines are Egyptian too.
+**The mix**, decided by the owner: simple Standard Arabic on the screen, in short living sentences as good strategy games write them. Everything that is spoken (announcers, crews, commanders, story) is native Egyptian, and so are its written words. The new spoken lines come into the game together with their recordings; until then the old ones stand there. See [arabic.md](arabic.md).
 
 **The font** is Cairo (OFL). It was compared with IBM Plex Sans Arabic, Noto Kufi Arabic, Tajawal, Readex Pro, Almarai and Changa at the sizes of the game. It has strong headlines beside Barlow Condensed, and it stays clear at 13 points.
 

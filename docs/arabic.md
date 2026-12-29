@@ -4,8 +4,8 @@ The owner's words: the Arabic voice "is like just saying the words without feeli
 
 ## Decided
 
-- The crews and the announcer speak Egyptian. The enemy commanders speak a living, dramatic Standard Arabic; Hatem Elgisrawy speaks Egyptian. The texts on the screen are simple Standard Arabic.
-- A line is written from the moment (who speaks, to whom, what has just happened), never from the English words.
+- Everything that is spoken is native Egyptian: announcers, crews, all commanders and the story. The first plan had Standard Arabic for the commanders; the owner decided against it. The texts on the screen are simple Standard Arabic; only the words of a spoken line are shown in Egyptian.
+- A line is written from the moment (who speaks, to whom, what has just happened). The writers and the blind judges never see the English.
 - Nothing vulgar, religious or about nations, no oaths. Expressions are taken from daily speech, never whole lines from a film or song.
 - New spoken lines wait outside the game until their recordings are there: text and voice must agree.
 
@@ -36,7 +36,11 @@ Six marks from 1 to 10: a real person says it; the feeling is in the words; righ
 | First examples | 14 | 8.0 | 5 |
 | The nine weak ones, written again | 9 | 8.0 | 2 |
 
-After the second round seven were changed once more; nobody has judged those yet.
+| Announcers, ten people, blind | 520 | 8.5 | |
+| Crews and skirmish commanders, blind | 402 | 8.3 | |
+| The story, blind | 372 | 8.6 | 218 |
+
+From the third row on the average is the first mark. What had less than 8 was written again afterwards and has not been marked again. All lines with situation, mark and the old words stand in [arabic-lines](arabic-lines/).
 
 ## How flat the recordings are
 
@@ -50,3 +54,9 @@ After the second round seven were changed once more; nobody has judged those yet
 | Range of the energy, dB | 24.1 | 22.0 | 20.6 | 22.7 |
 
 Arabic has the smallest range of pitch in every group, and most of all in warnings, where feeling is needed most. The difference is real but not huge: the words are the larger part of the fault.
+
+Each person by the limits that the new recordings have to keep (`check.py` in the folder of the voices): of 38 people that can be measured, 2 are too flat in English and 16 in Arabic. The feelings of the lines were only guessed from their names for this test. The worst announcers in half tones: North Korea 6.9, France 7.8, Ukraine 7.9, China 8.0, USA 8.9. Flat although it should be a cry: `a_usa_ebb_soon0` 4.3, `a_china_hq_danger0` 4.3, `a_north-korea_victory0` 4.6, `a_ukraine_ebb_soon0` 4.9, `a_north-korea_hq_danger0` 4.9, `a_france_hq_danger0` 5.1.
+
+## From the words to the game
+
+New spoken lines are in `tools/sounds/voices/arabic/next.json`. `python3 build.py` in that folder makes the one file for the sound agent. When the recordings are back, `python3 build.py put ZIP` puts them and their words into the game together; a file that is missing in the zip keeps its old words and its old voice.

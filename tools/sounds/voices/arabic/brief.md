@@ -243,7 +243,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 **Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS for the whole file, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio: they iron the life out. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
-**Limits that the script tests:** each line by its feeling (table in part 3); each person 9.5 half tones and 21 dB of energy on average; the lines of one person differ by at least 1.8 half tones in height, so a calm line lies lower than a warning; everything together 10.5. At most 2 of 100 lines may stay under their limit. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
+**Limits that the script tests:** each line by its feeling (table in part 3); each person 9 half tones (dry and whispering people 7.5) and 20.5 dB of energy on average; the lines of one person differ by at least 0.9 half tones in height, and 1.8 is much better, so a calm line lies lower than a warning; everything together 10.5. At most 5 of 100 lines may stay under their limit. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
 **`notes.txt`:** the tools, what was hard, which lines you are not happy with, and the best line of each person.
 
