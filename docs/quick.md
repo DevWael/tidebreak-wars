@@ -19,7 +19,7 @@ Nothing of what the menu does is needed. Who presses START at once waits for the
 
 ## What stays, and what goes
 
-- **The land** (`src/Rules/Map.Land.cs`) depends on the map and the speed of the sea alone. It is worked out once, and every match gets a copy in which it may change everything. The last land stays in memory. A race for vents at another speed than the normal one also needs the land of the normal tide, for its vents, so two of the same map stay (90 MB each on a large map). `LandTests` compares the copy with the original, field by field, and looks whether two matches share anything that can change.
+- **The land** (`src/Rules/Map.Land.cs`) depends on the map and the speed of the sea alone. It is worked out once, and every match gets a copy in which it may change everything. The last land stays in memory. A race for vents at another speed than the normal one also needs the land of the normal tide, for its vents, so two of the same map stay (90 MB each on a large map). At a slow or very slow sea every cell closes at the same moments of the tide: that land is the normal one with another clock, takes no work and hardly any room. `LandTests` compares the copy with the original, field by field, and looks whether two matches share anything that can change.
 - **The ground** (`Landscape`) of the last map stays, now with its triangles and pictures.
 - **Models and pictures** of units, buildings and scenery stay once they were loaded.
 
@@ -44,6 +44,16 @@ Without a graphics card a picture of a battle takes the processor longer than ev
 - goes on by a fixed 1/20 s for each picture, which is one tick of the rules (`--fixed-fps 20`, from the script);
 - draws one picture in a hundred, and every one that it photographs. `--every-picture` draws them all;
 - writes its photographs with little packing (`game/QuickPng.cs`).
+
+**The rules tests** (`tools/rules_test.sh`) are the longest part. A class of tests runs on one thread and the classes side by side, so:
+
+- The longest classes begin first (`tests/Rules.Tests/Order.cs`). By chance the longest had been the last and ran alone for ten minutes. Whole missions are a class for each campaign (`MissionPlayTests.cs`).
+- A match that several tests need is played once: see `Medium` there.
+- A test that asks for "at least" stops when it has that, and one that adds up stops when nothing can change the answer any more.
+- A fingerprint costs more than a tick. Not one for every tick.
+- What a test looks for on the map is often dearer than its match. One helper went through the whole map for each cell of the map, and that was nine tenths of the tests of the national weapons. Look for it once (`Lazy`), or with `Today.Nearest`.
+- The land of all maps stays in memory (`Lands.cs`). With ten it was worked out 804 times for 83 different ones.
+- `<TieredCompilation>false</TieredCompilation>` in the project: whole missions take a third less, because each piece of the program is translated well at once.
 
 **Write a test that does not depend on the clock:**
 

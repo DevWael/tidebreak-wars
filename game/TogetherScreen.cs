@@ -105,6 +105,8 @@ public sealed partial class TogetherScreen : ChoiceScreen
         (_window, _leave, _list, _address, _houses, _foot, _rows, _late) = (null, null, null, null, null, null, null, false);
         _ways.Clear();
         _tight = Menu.Tight;
+        _warMap = null;
+        if (AtWar) { BuildCoast(); return; }
         (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Play together"), dark: 0.52f);
         AddChild(root);
         if (AtTable) BuildTable(body); else BuildDoor(body, typed);
@@ -146,7 +148,11 @@ public sealed partial class TogetherScreen : ChoiceScreen
         Menu.Key(foot, T("Back"), Leave, 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _foot = Menu.Words(foot, "", 22, font: Look.Strong);
         (_foot.SizeFlagsHorizontal, _foot.ClipText, _foot.TextOverrunBehavior) = (SizeFlags.ExpandFill, true, TextServer.OverrunBehavior.TrimEllipsis);
-        Button open = Menu.Key(foot, T("OPEN A MATCH"), OpenMatch, _tight ? 380 : 420, 64, Menu.Kind.Main, 34, "plus");
+        Conquest.Alliance? war = Wars.Newest;
+        Button coast = Menu.Key(foot, war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), OpenWar, _tight ? 330 : 370, 64, war == null ? Menu.Kind.Plain : Menu.Kind.Main, 30, "flag");
+        coast.Name = "OpenWar"; // no text
+        _ways.Add(coast);
+        Button open = Menu.Key(foot, T("OPEN A MATCH"), OpenMatch, _tight ? 380 : 420, 64, war == null ? Menu.Kind.Main : Menu.Kind.Plain, 34, "plus");
         open.Name = "OpenMatch"; // no text
         _ways.Add(join);
         _ways.Add(open);
@@ -196,7 +202,8 @@ public sealed partial class TogetherScreen : ChoiceScreen
     /// <summary>A match that somebody in the house has opened: its map, who opened it, and how many places are taken.</summary>
     private sealed partial class HouseKey(Invitation match) : SetupScreen.Tile
     {
-        private readonly Texture2D? _picture = Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
+        private readonly int _round = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
+        private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? GD.Load<Texture2D>("res://assets/menu/coast.webp") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
 
         protected override void Paint()
         {
@@ -212,7 +219,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             const float side = 210;
             float x = photo.End.X + 22, room = Size.X - x - side - 20;
             Look.Plain(this, new Vector2(x, Size.Y / 2 - 6), match.Host, Menu.Letters(match.Host, 32, room, Look.Title), new Color(Menu.Ink, dim), font: Look.Title);
-            string about = Menu.Facts(MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
+            string about = Menu.Facts(_round > 0 ? Menu.Facts(T("Conquest"), T($"Round {_round}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
             Look.Plain(this, new Vector2(x, Size.Y / 2 + 28), about, Menu.Letters(about, 21, room, Look.Letters), new Color(Menu.Quiet, dim));
             var door = new Rect2(Size.X - side - 14, Size.Y / 2 - 27, side, 54);
             if (!Disabled) Look.Part(this, door, IsHovered() ? new Color("ffc861") : Menu.Gold, Menu.Dark, 2);
@@ -278,7 +285,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     private void Join(IPEndPoint at, string host)
     {
         (_said, _sat, _hostName) = ("", false, host);
-        try { _session = Session.Join(new UdpCarrier(), at, Identity.Passport, version: Main.Version); _session.Lands = CoastWork.PrintOf; _session.Breathe(); }
+        try { TakeSession(Session.Join(new UdpCarrier(), at, Identity.Passport, version: Main.Version)); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); }
         ShowFoot();
         ShowHouses(Houses);
@@ -288,7 +295,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         if (_session != null || _finds) return;
         (_said, _sat) = ("", true);
-        try { _session = Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version); _session.Lands = CoastWork.PrintOf; _session.Breathe(); }
+        try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
         Callable.From(Build).CallDeferred();
     }
@@ -348,6 +355,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
             // Not under a finger: a new list between down and up would swallow the click.
             if (_changed && !Input.IsMouseButtonPressed(MouseButton.Left)) { _changed = false; ShowHouses(_search.Found); }
         }
+        _warMap?.FollowFriends(delta);
         MoveSea(delta);
     }
 }
