@@ -73,5 +73,6 @@ public sealed partial class Builder
             (_role[i], _way[i], _sentAt[i]) = (Post.Attacker, best, _world.Tick);
             Give(OrderKind.AttackMove, best, [i]);
         }
+        _circled.Clear();
     }
 }
