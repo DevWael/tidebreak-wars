@@ -92,10 +92,12 @@ public sealed class BaseView(Match match)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
             Lack[type] = match.WhyNot(Battle.Player, type);
+            // Most types belong to other countries and are on no page: nobody has to go through the whole army for them.
+            if (Lack[type] == Rules.Lack.Forbidden) { (Missing[type], Maker[type], Ticks[type]) = (-1, -1, -1); continue; }
             Missing[type] = match.Missing(Battle.Player, type);
-            // Most types belong to other countries: nobody has to go through the whole army twice for them.
-            Maker[type] = Lack[type] is Rules.Lack.Forbidden or Rules.Lack.NoMaker ? -1 : match.MakerFor(Battle.Player, type) is >= 0 and var id ? world.SlotOf(id) : -1;
-            Ticks[type] = match.TicksFor(Battle.Player, type);
+            bool made = Lack[type] != Rules.Lack.NoMaker;
+            Maker[type] = made && match.MakerFor(Battle.Player, type) is >= 0 and var id ? world.SlotOf(id) : -1;
+            Ticks[type] = made ? match.TicksFor(Battle.Player, type) : -1;
         }
     }
 
