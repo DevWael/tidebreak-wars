@@ -154,9 +154,10 @@ internal sealed partial class Referee
             Chair[] chairs = Table.Chairs;
             int chair = new[] { ChairKind.Open, ChairKind.Closed, ChairKind.Computer }.Select(kind => Array.FindIndex(chairs, c => c.Kind == kind)).FirstOrDefault(n => n >= 0, -1);
             if (chair < 0) { member.Pipe!.Send(new Parcel(Word.No).Byte((byte)Refusal.Full)); continue; }
-            chairs[chair] = new Chair(ChairKind.Person, chairs[chair].Team, member.Country, Name: member.Name);
+            chairs[chair] = new Chair(ChairKind.Person, TeamFor(chair), member.Country, Name: member.Name);
             if (Table.Story is { } story) chairs[chair] = story.Dress(chair, chairs[chair]);
             (member.Chair, member.Did, member.Sent, member.Loaded, member.NeedsState) = (chair, 0, 0, false, false);
+            member.Prints.Clear(); // those of the match that he has watched: the next one would seem to be another one on his computer
             _members.Add(member);
         }
         _watchers.Clear();

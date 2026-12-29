@@ -425,6 +425,101 @@ public class EveningTests
         Assert.All(room.All, s => Assert.Equal(2, s.Evening!.Games.Length));
     }
 
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void Who_has_watched_sits_down_in_a_team_that_the_coast_has(bool tournament)
+    {
+        // Wadden Sea has two sides, and the third chair is closed: its number is no team here.
+        using var room = new Room(tournament ? 3 : 2, open: tournament ? 3 : 2, table: Villages.Table(tournament ? 3 : 2, 0, "Wadden Sea"));
+        room.Ready();
+        if (tournament)
+        {
+            room.Host.SetTourney(true);
+            room.Wait(600);
+            room.Host.SetTourney(false);
+            room.Go(room.All[2]);
+            room.Wait(600);
+        }
+        Assert.True(room.Host.Start(5), room.Host.Table!.Missing);
+        room.Wait(1500);
+        room.Come(4);
+        room.Wait(2000);
+        room.Come(5);
+        room.Wait(2000);
+        if (!tournament) { room.Go(room.Host); room.Wait(6000); }
+        room.Finish(0);
+        Assert.All(room.Host.Table!.Chairs.Where(c => c.Kind == ChairKind.Person), c => Assert.InRange(c.Team, 0, 1));
+        room.Ready();
+        if (room.Host.Table!.Missing == "enemy") { room.Host.Arrange([(0, -1), (1, -1), (0, -1), (1, -1)]); room.Ready(); }
+        Assert.True(room.Host.Start(6), room.Host.Table!.Missing);
+        room.Wait(1500);
+        Assert.All(room.All, s => Assert.Equal(Stage.Playing, s.Stage));
+    }
+
+    [Fact]
+    public void Who_sits_long_at_the_result_still_finds_the_next_host()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        Assert.True(room.Host.Start(5));
+        room.Wait(1500);
+        foreach (Session one in room.All) one.IsOver();
+        room.Wait(40_000); // nobody plays any turn now
+        Assert.All(room.All, s => Assert.All(s.Persons, p => Assert.NotEqual(Presence.Led, p.Presence)));
+        room.Go(room.Host);
+        room.Wait(6000);
+        Assert.Single(room.All, s => s.IsHost);
+        room.All[^1].Again();
+        room.Wait(1500);
+        Assert.All(room.All, s => Assert.Equal(2, s.Table!.Chairs.Count(c => c.Kind == ChairKind.Person)));
+    }
+
+    [Fact]
+    public void Whoever_comes_back_with_a_new_program_knows_the_evening_and_the_tournament()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        room.Play(5, 0);
+        room.Host.SetTourney(true);
+        room.Wait(600);
+        Assert.True(room.Host.Start(50), room.Host.Table!.Missing);
+        room.Wait(1500);
+        Session goes = room.All.First(s => !s.IsHost && !s.Watches);
+        int number = room.All.IndexOf(goes);
+        room.Crash(goes);
+        room.Wait(500);
+        Session back = room.Come(number);
+        room.Wait(3000);
+        Assert.False(back.Watches);
+        Assert.Single(back.Evening!.Games);
+        // The host goes, and whoever is the host now has everything.
+        room.Go(room.Host);
+        room.Wait(8000);
+        room.Finish(room.Host.Setup is null ? 0 : back.Player);
+        Assert.All(room.All, s => Assert.NotNull(s.Table!.Tourney));
+        Assert.All(room.All, s => Assert.DoesNotContain(s.Evening!.Games, g => g.Way == Way.Versus && g.Seed != 5));
+    }
+
+    [Fact]
+    public void Who_has_watched_is_not_measured_by_the_match_before()
+    {
+        using var room = new Room(2, open: 3);
+        room.Ready();
+        Assert.True(room.Host.Start(5));
+        room.Wait(1500);
+        Session late = room.Come(2);
+        room.Wait(2000);
+        late.Did(100, () => 1);
+        room.Wait(500);
+        room.Finish(0);
+        room.Ready();
+        Assert.True(room.Host.Start(6), room.Host.Table!.Missing);
+        room.Wait(1500);
+        foreach (Session one in room.All) one.Did(100, () => 2);
+        room.Wait(1000);
+        Assert.All(room.All, s => Assert.DoesNotContain(s.Log, l => l.Contains("not agree")));
+    }
+
     [Fact]
     public void Wild_bytes_are_no_evening()
     {
