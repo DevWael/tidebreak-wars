@@ -75,7 +75,8 @@ public abstract partial class SidesScreen
         public void Arrange()
         {
             QueueRedraw();
-            if (picture.GetSize().X <= 0 || !Visible) return;
+            // At the table another coast can lie before its keys are there: Show comes next.
+            if (picture.GetSize().X <= 0 || !Visible || _keys.Count > MatchChoice.PlanOf(page.MapNow).Starts.Length) return;
             for (int n = 0; n < _keys.Count; n++) (_keys[n].Size, _keys[n].Position) = (Vector2.One * Reach * 2, On(MatchChoice.PlanOf(page.MapNow).Starts[n].Land) - Vector2.One * Reach);
         }
 

@@ -112,7 +112,7 @@ public abstract partial class SidesScreen
     /// <summary>The map of a mission, cut by the two edges like the coast. Nothing: the coast is there again.</summary>
     private protected void ShowScene(MissionPlan? plan)
     {
-        if (_scene?.Name == (plan?.Id ?? "")) return;
+        if ($"{_scene?.Name}" == (plan?.Id ?? "")) return; // no text
         _scene?.QueueFree();
         _scene = null;
         if (plan != null)
