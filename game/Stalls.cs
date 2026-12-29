@@ -90,6 +90,7 @@ public partial class Stalls : Node
         (_began, double took) = (now, Ms(from, now));
         double paused = GC.GetTotalPauseDuration().TotalMilliseconds, translated = System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds;
         (int small, int middle, int large) = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
+        (long fetched, long pushed) = Usage();
         Battle? battle = _main.Running;
         bool goes = battle is { Paused: false, Frozen: false, IsOver: false, InScene: false } && !_main.Loads && GetWindow().HasFocus();
         if (goes) _minutes += took / 60_000;
@@ -97,7 +98,7 @@ public partial class Stalls : Node
 
         // The first picture after a pause, or in a new match, still belongs to what was before.
         bool fair = goes && !_rests && battle == _battle;
-        if (fair && took > _picture) { _open.Add(Picture(took, from, now, paused, translated, small, middle, large)); _long = true; }
+        if (fair && took > _picture) { _open.Add(Picture(took, from, now, paused, translated, small, middle, large, fetched - _fetched, pushed - _pushed)); _long = true; }
         if (!fair || battle!.Now.Tick != _tick)
         {
             double usual = goes ? 1000.0 / Tide.TicksPerSecond / Math.Max(0.01, battle!.Speed) : 0, stood = Ms(_shown, now);
@@ -109,6 +110,7 @@ public partial class Stalls : Node
         // Asking the engine costs a little more, so not for each picture.
         if (took > _picture || Engine.GetProcessFrames() % 30 == 0) _shaders = Shaders;
         (_battle, _rests, _paused, _translated, _small, _middle, _large) = (battle, !goes, paused, translated, small, middle, large);
+        (_fetched, _pushed) = (fetched, pushed);
         Spent.Sum(_before);
         if (_fresh && Ms(_wrote, now) > 5000) Write();
     }
@@ -117,9 +119,26 @@ public partial class Stalls : Node
 
     private static string N1(double number) => number.ToString("0.#", CultureInfo.InvariantCulture); // no text
 
+    // ---- What the system tells of this program ----
+
+    // Two times, then fourteen numbers: the same on Linux and on a Mac.
+    [System.Runtime.InteropServices.DllImport("libc")] private static extern int getrusage(int who, long[] into); // no text
+    private static readonly long[] _usage = new long[32];
+    private static bool _asks = !OperatingSystem.IsWindows();
+    private long _fetched, _pushed;
+
+    /// <summary>How many pages of memory had to come back from the disk or from a swap file so far, and how often another program took the processor away.</summary>
+    private static (long Fetched, long Pushed) Usage()
+    {
+        if (!_asks) return default;
+        try { if (getrusage(0, _usage) == 0) return (_usage[9], _usage[17]); }
+        catch (Exception problem) when (problem is DllNotFoundException or EntryPointNotFoundException) { _asks = false; }
+        return default;
+    }
+
     // ---- Why ----
 
-    private Stall Picture(double took, long from, long now, double paused, double translated, int small, int middle, int large)
+    private Stall Picture(double took, long from, long now, double paused, double translated, int small, int middle, int large, long fetched, long pushed)
     {
         double scripts = _scripts >= from ? Ms(from, _scripts) : took, drawing = _drawn >= _scripts && _scripts >= from ? Ms(_scripts, _drawn) : 0, after = Math.Max(0, took - scripts - drawing), clean = paused - _paused;
         ulong shaders = Shaders - _shaders;
@@ -127,7 +146,7 @@ public partial class Stalls : Node
         for (int n = 0; n < _spent.Length; n++) _spent[n] -= _before[n];
         int most = Array.IndexOf(_spent, _spent.Max());
         double changed = Ms(_changed, now), saving = _saved * 1000.0 / Stopwatch.Frequency;
-        string why = clean > took * 0.4 ? "clean-up of the memory" : scripts > took * 0.5 ? $"the game itself, {(_spent[most] > 1 ? Spent.Names[most] : "nothing known")}" // no text
+        string why = clean > took * 0.4 ? "clean-up of the memory" : fetched > 100 ? "memory came back from the disk" : scripts > took * 0.5 ? $"the game itself, {(_spent[most] > 1 ? Spent.Names[most] : "nothing known")}" // no text
             : _changed > 0 && changed < 1500 ? "the graphics were changed" : shaders > 0 && drawing > took * 0.5 ? "new shaders" : drawing > took * 0.5 ? "the engine waits while it draws" : after > took * 0.5 ? "the engine waits after the drawing" : "several"; // no text
         var more = new StringBuilder($"scripts {N1(scripts)}"); // no text
         string parts = string.Join(", ", Enumerable.Range(0, _spent.Length).Where(n => _spent[n] > 2).OrderByDescending(n => _spent[n]).Take(3).Select(n => $"{Spent.Names[n]} {N1(_spent[n])}"));
@@ -137,6 +156,8 @@ public partial class Stalls : Node
         if (shaders > 0) more.Append($" · {shaders} new shaders"); // no text
         if (translated - _translated > 3) more.Append($" · translated {N1(translated - _translated)} ms"); // no text
         if (saving > 1) more.Append($" · saving {N1(saving)} ms beside it"); // no text
+        if (fetched > 0) more.Append($" · {fetched} pages came back from the disk"); // no text
+        if (pushed > 20) more.Append($" · {pushed} times another program came first"); // no text
         if (_changed > 0 && changed < 5000) more.Append($" · graphics changed {N1(changed / 1000)} s before"); // no text
         return new Stall { Kind = "picture", Match = Where(), At = DateTime.Now, Took = took, Why = why, More = more.ToString() }; // no text
     }
