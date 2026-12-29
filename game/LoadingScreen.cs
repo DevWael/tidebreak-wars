@@ -11,6 +11,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
 {
     private readonly (int Player, Rivalry Rivalry, string Says)? _rival = begins ? RivalTalk.Speaker(setup) : null;
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
+    public const string Picture = "res://assets/menu/loading.webp";
 
     private static readonly Func<string>[] Tips =
     [

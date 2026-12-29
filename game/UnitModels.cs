@@ -260,6 +260,9 @@ public partial class UnitModels : Node3D
     /// <summary>All files that <see cref="UnitModels"/> needs.</summary>
     public static IEnumerable<string> AllFiles => Models.SelectMany(m => (string[])[$"res://assets/units/{m.File}.glb", $"res://assets/units/{m.File}_colour.webp", $"res://assets/units/{m.File}_detail.webp"]);
 
+    /// <summary>The kinds of moves that soldiers have.</summary>
+    public static IEnumerable<string> Styles => Models.Select(m => m.Style).Where(s => s != "").Distinct();
+
     private static readonly HashSet<string> _soldiers = [.. Models.Where(m => m.Style != "").Select(m => $"res://assets/units/{m.File}.glb")];
     private static readonly Dictionary<string, Mesh[]> _levels = [];
 

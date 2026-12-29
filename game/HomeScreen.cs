@@ -13,6 +13,8 @@ public sealed partial class HomeScreen : Control
     public event Action? First, Changed, Kept, Missions, Conquest, Play, Rivals, Together, Again, Help, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
+    /// <summary>The map of the match that CONTINUE goes on with, or nothing.</summary>
+    public string? GoesOnAt { get; private set; }
     private const int Wide = 520;
 
     public override void _Ready()
@@ -61,6 +63,7 @@ public sealed partial class HomeScreen : Control
         if (tight && newest != null) left.AddThemeConstantOverride("separation", 8); // no text
         if (newest is { Head: { } head })
         {
+            GoesOnAt = head.Map;
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             Entry(left, T("CONTINUE"), Menu.Facts(country, Game.Saves.TimeOf(head)) + "\n" + Shown(head.Map), () => Continue?.Invoke(newest.File), Menu.Kind.Main, 38, first);
         }
