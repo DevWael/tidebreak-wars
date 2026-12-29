@@ -3708,7 +3708,6 @@
   "MISSIONS": "МИССИИ",
   "Missions": "Миссии",
   "Mission": "Миссия",
-  "Start mission": "Начать миссию",
   "Restart mission": "Начать заново",
   "Next mission": "Следующая миссия",
   "Try again": "Ещё попытка",
@@ -4452,7 +4451,6 @@
  },
  "sharp battles": {
   "Sharp battles": "Хитрые бои",
-  "Start battle": "Начать бой",
   "Next battle": "Следующий бой",
   "Six Trucks": "Шесть грузовиков",
   "Six trucks on the sand. The raiders never read the tide table.": "Шесть грузовиков на песке. А налётчики никогда не читают таблицу приливов.",
@@ -4566,7 +4564,6 @@
   "Your own coast": "Ваш собственный берег",
   "Undo": "Отменить",
   "Redo": "Повторить",
-  "PLAY HERE": "ИГРАТЬ ЗДЕСЬ",
   "Deep sea": "Глубина",
   "Low ground": "Низины",
   "Cliff": "Скалы",

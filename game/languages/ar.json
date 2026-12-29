@@ -3877,7 +3877,6 @@
   "MISSIONS": "المهمات",
   "Missions": "المهمات",
   "Mission": "مهمة",
-  "Start mission": "ابدأ المهمة",
   "Restart mission": "إعادة المهمة",
   "Next mission": "المهمة التالية",
   "Try again": "حاول مجددًا",
@@ -4628,7 +4627,6 @@
  "sharp battles": {
   "Sharp battles": "معارك الحيلة",
   "Sharp battle": "معركة حيلة",
-  "Start battle": "ابدأ المعركة",
   "Next battle": "المعركة التالية",
   "Six Trucks": "ست شاحنات",
   "Six trucks on the sand. The raiders never read the tide table.": "ست شاحنات على الرمل. والمهاجمون لا يقرؤون جدول المدّ أبدًا.",
@@ -4741,7 +4739,6 @@
   "Your own coast": "ساحلك الخاص",
   "Undo": "تراجع",
   "Redo": "إعادة",
-  "PLAY HERE": "العب هنا",
   "Deep sea": "بحر عميق",
   "Low ground": "أرض منخفضة",
   "Cliff": "جرف",

@@ -3542,7 +3542,6 @@
   "MISSIONS": "مأموریت‌ها",
   "Missions": "مأموریت‌ها",
   "Mission": "مأموریت",
-  "Start mission": "شروع مأموریت",
   "Restart mission": "شروع دوباره‌ی مأموریت",
   "Next mission": "مأموریت بعدی",
   "Try again": "تلاش دوباره",
@@ -4280,7 +4279,6 @@
  },
  "sharp battles": {
   "Sharp battles": "نبردهای زیرکانه",
-  "Start battle": "شروع نبرد",
   "Next battle": "نبرد بعدی",
   "Six Trucks": "شش کامیون",
   "Six trucks on the sand. The raiders never read the tide table.": "شش کامیون روی شن. مهاجم‌ها هیچ‌وقت جدول جزر و مد را نمی‌خوانند.",
@@ -4394,7 +4392,6 @@
   "Your own coast": "ساحل خودتان",
   "Undo": "واگرد",
   "Redo": "ازنو",
-  "PLAY HERE": "بازی در اینجا",
   "Deep sea": "دریای عمیق",
   "Low ground": "زمین پست",
   "Cliff": "صخره",

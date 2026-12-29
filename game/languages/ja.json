@@ -3459,7 +3459,6 @@
   "MISSIONS": "ミッション",
   "Missions": "ミッション",
   "Mission": "ミッション",
-  "Start mission": "ミッション開始",
   "Restart mission": "ミッションをやり直す",
   "Next mission": "次のミッション",
   "Try again": "再挑戦",
@@ -4194,7 +4193,6 @@
  },
  "sharp battles": {
   "Sharp battles": "知略の戦い",
-  "Start battle": "戦闘開始",
   "Next battle": "次の戦闘",
   "Six Trucks": "六台のトラック",
   "Six trucks on the sand. The raiders never read the tide table.": "砂の上にトラックが六台。襲ってくる連中は、潮見表なんて読まないのよね。",
@@ -4308,7 +4306,6 @@
   "Your own coast": "あなたの海岸",
   "Undo": "元に戻す",
   "Redo": "やり直す",
-  "PLAY HERE": "ここで対戦",
   "Deep sea": "深い海",
   "Low ground": "低地",
   "Cliff": "崖",
