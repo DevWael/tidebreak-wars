@@ -37,7 +37,19 @@ A map is a picture of numbers: heights, shares of the materials, kinds of ground
 
 **How it was proven:** every array of all 30 files was compared twice, by the tool, and by a script in Python that knows nothing of the tool and read the old files from git. `TightTests` packs level land, hills, cliffs and pure noise and looks whether everything comes back.
 
-**How long it takes** is the price. The processors work about 0.2 s for the largest map and not 0.12. So the work is cut into 16 strips that are read side by side, and heights and shares at the same time; before, one came after the other. And what comes next, how the ground leans, was made twice as quick in return, with the same numbers to the last bit (`Landscape.LeanAll`). Together the land is not later than before. The numbers are in [speed.md](speed.md#maps-that-are-half-as-large).
+**How long it takes** is the price: the processors work 0.2 to 0.3 s for the largest map and not 0.14. So the work is cut into 16 strips that are read side by side, and heights and shares at the same time; before, one came after the other. And what comes next, how the ground leans, was made two to three times as quick in return, with the same numbers to the last bit (`Landscape.LeanAll`, `Halves`).
+
+### The first match, as a player has it
+
+The exported program for Linux, `--headless -- "--loads=Salt Coast"`, the map chosen at the moment of START, version 0.19 and this one in turn, 6 times each, the middle one:
+
+| | 0.19 | Now |
+| --- | ---: | ---: |
+| The world of the battle stands | 6.6 s | 5.8 s |
+| All processors together, the whole program | 14.3 s | 13.2 s |
+| A tick of the rules, 300 units (speed test) | 2.2 ms | 0.87 ms |
+
+Most of this comes from [quick code for players](#quick-code-for-players). Without it the new form of the maps cost 0.4 s here.
 
 ## .NET
 
@@ -51,6 +63,10 @@ The game brings its own .NET, all of it: 186 files with the ones for mail, table
 - `TidebreakWars.Holder`, a tool of the build, went along by mistake. It stays out now.
 
 **A new library by its name** (`Assembly.Load`, `Type.GetType` with a text that is put together while the game runs) is the one thing that the check cannot see. Nothing does that now.
+
+## Quick code for players
+
+Found on the way: in every export so far, the rules, the saves, the films, the war for the coast, the commanders, the record and the network were built **for a debugger**. .NET makes quick code by itself only when the build is called `Release`, and Godot calls an export `ExportRelease`. The code of `game/` was not touched by this, because Godot sets it there. All tests ran with quick code, so nobody saw it. Now `src/Directory.Build.props` sets it, and `tools/publish_check.sh` looks. A tick of the rules takes 0.87 ms and not 2.2. What the rules work out is the same: the speed test compares it with a known number.
 
 ## Models
 
