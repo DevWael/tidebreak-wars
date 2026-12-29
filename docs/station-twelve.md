@@ -50,7 +50,7 @@ Missions 3 and 4 have a base, the others have none. Mission 2 is at night, 4 and
 
 ## A fresh reader
 
-Somebody who knew nothing of all this read only the lines, first the Arabic, then the English, and was asked not to be kind. Arabic 7 of 10, English 6.5 of 10. The best line in both is Golnar at night: "I was only taking a walk. With a door handle." Sixteen lines are different since then. The most important: the moral said in Arabic that the owner of the glass comes back, and in English that the borrower does. Now both say "Leave a glass behind, and you have to come back". And Golnar speaks of Station Twelve in the first mission already, so that the twelve at the end is a surprise and not a riddle. What stayed: the English has no "don't" and "I've", as in the other campaigns.
+Somebody who knew nothing of all this read only the lines, first the Arabic, then the English, and was asked not to be kind. Arabic 7 of 10, English 6.5 of 10. The best line in both is Golnar at night: "I was only taking a walk. With a door handle." Sixteen lines are different since then. The most important: the moral said in Arabic that the owner of the glass comes back, and in English that the borrower does. Now both say that whoever left a glass with you comes back. It has five seconds before it and nine after it in which nobody speaks. And Golnar speaks of Station Twelve in the first mission already, so that the twelve at the end is a surprise and not a riddle. What stayed: the English has no "don't" and "I've", as in the other campaigns.
 
 It was one reader for both languages. So the English was read by somebody who knew the jokes.
 
@@ -63,6 +63,11 @@ It was one reader for both languages. So the English was read by somebody who kn
 ## The map
 
 **Sunken Harbour** is made by `tools/maps/sunken.py`: 1600 x 1280 m, four bases, two on each arm of limestone. In low water tanks cross the bay between the old walls. In high water only the coast road through the fishing village joins the two sides. The stones of the old town close the ground for tanks and ships ("ruin" in `ground.csv`). There are two small forts, West Watch and East Watch.
+
+![The sea comes back: only the great street is left](../design/shots/station-twelve-rising.jpg)
+
+- **The way of the sea can be read.** The great street from the south to the door lies on its own dam, 0.7 m higher than the others, and is bright. It is the last to go under. What is low is dark and has weed.
+- **There are places with a name.** An arch that still stands at the corner of the basin, a mosaic in the west, the lighthouse on its side in the east, and in the basin a statue on its back. It is nobody. It holds out a cup: whoever looks there in the first mission has seen what is behind the door.
 
 As a map for normal matches it was not fair at first, and only matches showed it: the south won 29 of 32 against the north. The first hovercraft of the north went from vent to vent and passed no salvage, and the south had all the farmland. Now the home vents lie on the side of the bay and three fields of salvage beside each shore vent, and two vents of nobody lie at the northern ends. The numbers are in [maps.md](maps.md#which-start-places-a-small-match-gets).
 
@@ -85,13 +90,13 @@ The pilot of the tests plays each mission on each level with six armies that dif
 
 | | Easy | Medium | Hard | Admiral |
 | --- | --- | --- | --- | --- |
-| This Seat Is Taken | 6 of 6, 11:03 to 12:47 | 6 of 6, 11:42 to 12:48 | 6 of 6, 12:29 to 14:24 | 5 of 6, 13:32 to 15:08 |
+| This Seat Is Taken | 6 of 6, 11:17 to 12:33 | 5 of 6, 11:33 to 12:15 | 6 of 6, 12:20 to 13:35 | 6 of 6, 13:16 to 15:19 |
 | Hush! | 6 of 6, 12:40 to 13:05 | 6 of 6, 12:37 to 13:02 | 6 of 6, 11:45 to 14:24 | 6 of 6, 12:44 to 15:02 |
-| Tea Break | 6 of 6, 19:54 to 24:05 | 6 of 6, 20:52 to 25:25 | 6 of 6, 21:31 to 22:54 | 6 of 6, 21:54 to 30:52 |
-| Sit! | 6 of 6, 21:55 to 29:55 | 5 of 6, 21:45 | 6 of 6, 21:35 | 6 of 6, 21:25 |
-| After You | 6 of 6, 11:37 to 12:01 | 6 of 6, 11:43 to 12:35 | 5 of 6, 11:12 to 12:06 | 6 of 6, 11:48 to 12:18 |
+| Tea Break | 6 of 6, 19:53 to 24:05 | 6 of 6, 21:11 to 29:29 | 6 of 6, 20:30 to 23:34 | 6 of 6, 21:38 to 23:39 |
+| Sit! | 6 of 6, 21:55 to 22:09 | 5 of 6, 21:45 | 6 of 6, 21:35 | 6 of 6, 21:25 to 21:37 |
+| After You | 6 of 6, 11:47 to 12:02 | 6 of 6, 12:08 to 12:46 | 5 of 6, 11:37 to 12:42 | 5 of 6, 11:36 to 13:02 |
 
-117 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
+116 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
 
 **Nothing else changes.** The 44 matches of `SpeedTest -- prints` that both versions have, with all other missions among them, end with the same fingerprint as on the shared branch before the campaign. The list deals the maps out by turn, so with one map more four of its 48 matches are others.
 

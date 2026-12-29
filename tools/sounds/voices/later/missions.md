@@ -576,7 +576,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii5_some0` | Teta Anisa | holds one against the light | What is broken is broken. This one goes back behind the door. | اللي اتكسر اتكسر. الواحدة دي بقى ترجع ورا الباب. |
 | `m_xii5_six0` | Teta Karima | still | Six of them are mine. | ستة منهم بتوعي. |
 | `m_xii5_why0` | Sesame | had already counted on twelve | Back? But why, Teta? | ترجع؟ ليه يا ستّي؟ |
-| `m_xii5_because0` | Teta Anisa | the simplest thing in the world | Leave a glass behind, and you have to come back. | اللي يسيب كوبايته عند حد... لازم ييجي تاني. |
+| `m_xii5_because0` | Teta Anisa | the simplest thing in the world | Leave a glass behind, and you have to come back. | اللي له كوباية عندك... لازم يرجع. |
 | `m_xii5_wash0` | Teta Anisa | looks at two generals | And whoever drank, washes up. | واللي شرب، يغسل. |
 | `m_xii5_me0` | Golnar Karvandi | takes her gloves off, finger by finger | Me? ... Where is the sponge? | أنا؟! ... فين الليفة؟ |
 | `m_xii5_night0` | Teta Anisa | and puts out the light | Good night, children. | تصبحوا على خير يا ولاد. |
