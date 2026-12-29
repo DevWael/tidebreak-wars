@@ -67,7 +67,7 @@ public abstract partial class ChoiceScreen : Control
 
     private protected static void PaintColour(CanvasItem on, Rect2 room, int? colour)
     {
-        if (colour is not { } n) { Look.Icon(on, "chance", room.GetCenter(), 24, Open); return; }
+        if (colour is not { } n) { PaintDisc(on, room, null, null); return; }
         var plate = new Rect2(room.GetCenter() - new Vector2(15, 11), new Vector2(30, 22));
         on.DrawRect(plate.Grow(2), Menu.Dark);
         on.DrawRect(plate, Sides.Shade(n));

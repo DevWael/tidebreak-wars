@@ -305,6 +305,7 @@ public partial class SelfTest
         await Done(() => CoastWork.IsReady(MatchChoice.Map));
         await Frames(4);
         await PadShoot("own-setup");
+        Check("the whole drawing is seen on the set-up", Find<SetupScreen>(main).Single().WholeCoast);
         MatchChoice.SetMap("Salt Coast");
         MatchChoice.LoadAgain();
         main.ShowStart();
