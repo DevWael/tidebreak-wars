@@ -31,7 +31,9 @@ public abstract partial class ChoiceScreen : Control
 
         protected override void Paint()
         {
-            if (Firm && !Disabled) DrawStyleBox(Menu.Plain(IsHovered()), new Rect2(Vector2.Zero, Size));
+            // One that only shows keeps its place and its edge, but not the steel of a key.
+            if (Firm && Disabled) Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(Kit.Ground, 0.6f), new Color(Kit.Corner, 0.6f));
+            else if (Firm) DrawStyleBox(Menu.Plain(IsHovered()), new Rect2(Vector2.Zero, Size));
             Color ink = IsHovered() ? Colors.White : Kit.Chosen;
             paint(this, new Rect2(4, 4, Size.X - (Disabled ? 8 : 26), Size.Y - 8));
             if (Disabled) return; // it only shows what somebody else has chosen
@@ -81,18 +83,6 @@ public abstract partial class ChoiceScreen : Control
         return key;
     }
 
-    /// <summary>A field with a word in it.</summary>
-    private protected Button WordField(Control row, string name, float wide, bool on, string word, Action<Control> open, string icon = "", bool firm = false) =>
-        Field(row, name, wide, on, (on, room) => PaintWord(on, room, icon, word, Kit.Rest), open, firm);
-
-    /// <summary>A word with its sign before it, or alone: how somebody plays, or whether he is ready.</summary>
-    private protected static void PaintWord(CanvasItem on, Rect2 room, string icon, string word, Color colour)
-    {
-        float left = room.Position.X + (icon == "" ? 8 : 32);
-        if (icon != "") Look.Icon(on, icon, new Vector2(room.Position.X + 15, room.GetCenter().Y), 22, colour);
-        Look.Plain(on, new Vector2(left, room.GetCenter().Y + Kit.Text * 0.36f), Shown(word), Menu.Letters(word, Kit.Text, room.End.X - left - 2, Look.Strong, true), colour, font: Look.Strong);
-    }
-
     /// <summary>The room for the picture of the map. Where the map has another shape than its room, the sea around it goes on, out of focus.</summary>
     private protected sealed partial class MapRoom : Control
     {
@@ -129,22 +119,21 @@ public abstract partial class ChoiceScreen : Control
     }
 
     /// <summary>A start place on a map: large in the colour of who has it, small and quiet while it is free.</summary>
-    /// <param name="used">Somebody will start there although it is free.</param>
-    private protected static void DressPlace(Button key, float reach, Color? holder, Color edge, int wide, bool used)
+    private protected static void DressPlace(Button key, float reach, Color? holder, Color edge, int wide)
     {
         foreach ((string state, float lighter) in (ReadOnlySpan<(string, float)>)[("normal", 0), ("hover", 0.35f), ("pressed", 0.5f), ("disabled", 0)])
         {
             bool quiet = holder == null && state is "normal" or "disabled" && holder == null; // no text
-            var round = new StyleBoxFlat { BgColor = quiet ? new Color(Kit.Ground, used ? 0.85f : 0.62f) : (holder ?? Open).Lightened(lighter), BorderColor = quiet ? new Color(used ? Colors.White : Kit.Quiet, used ? 1 : 0.75f) : edge, AntiAliasingSize = 0.8f };
+            var round = new StyleBoxFlat { BgColor = quiet ? new Color(Kit.Ground, 0.75f) : (holder ?? Open).Lightened(lighter), BorderColor = quiet ? Kit.Quiet : edge, AntiAliasingSize = 0.8f };
             round.SetCornerRadiusAll((int)reach);
-            round.SetBorderWidthAll(quiet ? used ? 2 : 1 : wide);
-            if (quiet && !used) round.SetExpandMarginAll(-reach * 0.34f);
+            round.SetBorderWidthAll(quiet ? 1 : wide);
+            if (quiet) round.SetExpandMarginAll(-reach * 0.34f);
             key.AddThemeStyleboxOverride(state, round);
         }
         Color ink = holder is { } shade ? shade.Luminance > 0.42f ? Kit.Ground : Colors.White : Kit.Rest, over = holder == null ? Kit.Ground : ink;
         foreach (string state in (ReadOnlySpan<string>)["font_color", "font_focus_color", "font_disabled_color"]) key.AddThemeColorOverride(state, ink);
         foreach (string state in (ReadOnlySpan<string>)["font_hover_color", "font_pressed_color"]) key.AddThemeColorOverride(state, over);
-        key.AddThemeFontSizeOverride("font_size", holder == null && !used ? Kit.Small : Kit.Text); // no text
+        key.AddThemeFontSizeOverride("font_size", holder == null ? Kit.Small : Kit.Text); // no text
     }
 
     /// <summary>One line of a list that opens below a field.</summary>
