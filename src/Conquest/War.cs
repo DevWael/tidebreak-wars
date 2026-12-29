@@ -179,8 +179,11 @@ public sealed partial class War
         Region region = Regions[fight.Region];
         Force own = Powers[Player], enemy = Powers[fight.Enemy];
         ulong dice = Seed * 0x9E3779B97F4A7C15UL + (ulong)Round;
-        return new MatchSetup(Mix(ref dice) >> 1,
-            [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight))],
+        ulong seed = Mix(ref dice) >> 1;
+        int here = (int)(seed >> 7 & 1);
+        int? Seat(int side) => region.Seats is [_, _] ? region.Seats[side ^ here] - 1 : null; // who sits where changes, so the same region is another match
+        return new MatchSetup(seed,
+            [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(0)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight), Start: Seat(1))],
             Map: region.Ground, Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark);
     }
 
