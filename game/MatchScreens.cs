@@ -210,8 +210,16 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         else if (battle.Together == null && !first) Next(row, T("Change set-up"), () => Change?.Invoke(), "gear");
         if (!(first && won)) // there the next match is what counts
         {
-            Button notes = Menu.Key(row, "", () => Notes?.Invoke(), Kit.High, Kit.High, icon: "pen");
-            (notes.Name, notes.TooltipText, notes.SizeFlagsVertical) = ("Feedback", T("Send feedback"), SizeFlags.ShrinkCenter); // no text
+            // In the upper corner, out of the way of the next match.
+            var corner = new HBoxContainer();
+            root.AddChild(corner);
+            Button notes = Menu.Link(corner, T("Send feedback"), () => Notes?.Invoke());
+            (notes.Name, notes.Icon) = ("Feedback", Icons.Get(Icons.Way("pen"), 48)); // no text
+            notes.AddThemeConstantOverride("icon_max_width", 20);
+            notes.AddThemeConstantOverride("h_separation", 8);
+            notes.AddThemeColorOverride("icon_normal_color", Kit.Quiet);
+            notes.CustomMinimumSize = new Vector2(0, Kit.Low);
+            corner.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 24);
         }
         Menu.Gap(row);
         bool again = !harder && !(first && won);
