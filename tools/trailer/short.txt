@@ -15,3 +15,10 @@ shot ghost 1.355 from=2 gain=-6
 shot volcano 1.355 from=2.4 gain=-6
 shot fall 7.1 from=2.71 gain=-4
 name 3.4 over=calm from=3
+
+sound surf at=0 long=4.6 fade=0.5,2.5 gain=2
+sound gulls at=0.2 long=3.6 fade=0.5,1.5 gain=0
+sound siren at=12.75 long=3.5 fade=0.05,0.3 gain=-5
+sound rush at=12.7 long=3.6 fade=0.8,0.1 gain=1
+sound music_blow at=16.31 long=3 gain=-7 fade=0.005,2
+sound surf at=28.4 long=3.5 fade=1,1 gain=3

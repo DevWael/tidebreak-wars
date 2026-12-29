@@ -57,7 +57,7 @@ def words_on_black(text, high=58):
     return picture
 def name_picture():
     """The name as it stands on the first screen of the game, larger."""
-    big = 3; picture = Image.new('RGB', (W * big, H * big)); draw = ImageDraw.Draw(picture); u = H * big / 1080
+    big = 3; picture = Image.new('RGBA', (W * big, H * big), (0, 0, 0, 0)); draw = ImageDraw.Draw(picture); u = H * big / 1080
     face, small = ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(230 * u)), ImageFont.truetype(str(HERE / 'game/fonts/BarlowCondensed-Bold.ttf'), round(96 * u))
     wide = draw.textlength('TIDEBREAK', font=face); left = (W * big - wide) / 2
     draw.text((left, 560 * u), 'TIDEBREAK', font=face, fill=(240, 244, 246), anchor='ls')
