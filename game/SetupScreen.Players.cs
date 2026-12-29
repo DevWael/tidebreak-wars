@@ -147,7 +147,7 @@ public sealed partial class SetupScreen
     }
 
     // Seven of them fill the page and no more.
-    private float RowHigh => _tight ? Kit.Tall : 80;
+    private float RowHigh => _tight ? Kit.Tall : 74;
 
     private void AddComputer(VBoxContainer rows, int at, Seat seat)
     {
