@@ -317,6 +317,7 @@ public partial class Firsts(Main main, string parts) : Node
     private async Task Memory()
     {
         _counts = false;
+        _battle.State.MakeReady(); // as while a match loads
         _battle.SkipTo((int)(Option("from", "10").ToFloat() * 60 * Tide.TicksPerSecond)); // no text
         if (Option("latency", "") is not "" and var latency) System.Runtime.GCSettings.LatencyMode = Enum.Parse<System.Runtime.GCLatencyMode>(latency); // no text
         Engine.MaxFps = 60;
@@ -339,11 +340,17 @@ public partial class Firsts(Main main, string parts) : Node
             pictures++;
             if (took > 16.7) { over16++; if (took - paused <= 16.7) by16++; }
             if (took > 33.4) { over33++; if (took - paused <= 33.4) by33++; }
+            if (pictures % 10_800 == 5400) _ = Save(); // every three minutes, as a match is saved by itself
             if (pictures % 600 == 0) _battle.LookFrom(Thickest(), 330, 0);
             if (Stopwatch.GetElapsedTime(began).TotalMinutes >= told) { Tell($"after {told} min"); told += told < 4 ? 1 : 4; } // no text
         }
         _counts = false;
         Tell("END"); // no text
+
+        async Task Save()
+        {
+            if (await _battle.Capture() is { } saved) GD.Print($"MEMORY saved at minute {_battle.Now.Tick / 1200}: the world stood {Stalls.LastSave:F0} ms, the picture {_battle.SaveCost.Took:F1} ms, {saved.Match.Length >> 20} MB"); // no text
+        }
 
         void Tell(string when)
         {

@@ -62,7 +62,10 @@ public sealed partial class Builder
                 UnitType prey = _world.TypeOf(enemy);
                 if (_world.Types.Blow(type.Index, prey.Index) == 0 || !prey.IsBuilding && !View.CanSee(enemy)) continue;
                 if (_many && _world.Player[enemy] != _rival && Far(at, Base) > 300_000L * 300_000 || IsTooRough(i, at, away: _role[i] == Post.Attacker) || IsTooDark(i, enemy, at)) continue;
-                long worth = WorthAround(type, at) * LeftInAir(i, at) / 100 * LeftInDark(i, enemy, at) / 100 - Flak(from, at) * 2L * Daring(type) / 100 - Numbers.Sqrt(Far(from, at)) / 1000;
+                long gain = WorthAround(type, at) * LeftInAir(i, at) / 100 * LeftInDark(i, enemy, at) / 100;
+                // The guns on the way only make it less, and to look at them all is most of the work: not for a place that would lose without them.
+                if ((gain + (Far(at, Base) < 110_000L * 110_000 ? 1500 : 0)) * (_way[i] == at ? 5 : 4) / 4 <= most) continue;
+                long worth = gain - Flak(from, at) * 2L * Daring(type) / 100 - Numbers.Sqrt(Far(from, at)) / 1000;
                 // Something at its door comes before all else.
                 if (Far(at, Base) < 110_000L * 110_000) worth += 1500;
                 if (_way[i] == at) worth = worth * 5 / 4;
