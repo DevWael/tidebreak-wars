@@ -65,9 +65,9 @@ public partial class Main
         if (name.EndsWith("survival")) { MatchChoice.SetSurvival(true); MatchChoice.SetLevel(BotLevel.Hard); MatchChoice.SetMap("Storm Coast"); } // no text
         if (name.EndsWith("mission")) Campaign.Pretend(("nine1", BotLevel.Medium, 900), ("nine2", BotLevel.Medium, 900), ("nine3", BotLevel.Medium, 900), ("nine3two", BotLevel.Medium, 900)); // no text
         if (name == "together-goodbye") { Show(new GoodbyeScreen(SampleTable.Tonight(), SampleTable.Tonight().Friends[0].Key, true), ShowHome); return; } // no text
-        bool evening = name.EndsWith("evening") || name.EndsWith("plan"); // no text
+        bool evening = name.Contains("evening") || name.EndsWith("plan"); // no text
         if (evening) MatchChoice.SetBases(!name.EndsWith("plan")); // no text
-        SampleTable table = SampleTable.Set(name.EndsWith("mission") ? "nine4two" : null, evening); // no text
+        SampleTable table = SampleTable.Set(name.EndsWith("mission") ? "nine4two" : null, evening, name.EndsWith("eight")); // no text
         AddChild(table);
         if (name.EndsWith("plan")) table.BeginTourney(); // no text
         var screen = new TogetherScreen(session: name.StartsWith("together-guest") ? table.Guest : table.Host); // no text

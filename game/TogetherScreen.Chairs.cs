@@ -35,7 +35,8 @@ public sealed partial class TogetherScreen
             void More(string id, string name, Chair chair) => Menu.Key(more, name, () => _session!.SetChair(free, chair), 0, _tight ? 40 : 44, size: 19, icon: "plus").Name = id;
         }
         if (_shown.Story is { } tale) AddBriefing(tale);
-        if (!AddPlan()) _rows.AddChild(new Faces([.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Kind != ChairKind.Closed).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        // At a table with a score everybody stands on the line of the evening already.
+        if (!AddPlan() && _strip == null) _rows.AddChild(new Faces([.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Kind != ChairKind.Closed).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
         Reach(this);
         FocusOn(focused);
     }

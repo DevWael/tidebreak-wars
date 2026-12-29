@@ -65,7 +65,7 @@ public sealed partial class GoodbyeScreen(Evening evening, ulong me, bool canWat
                 bool best = cups == most && most > 0;
                 float share = best ? 1 : rank == 1 ? 0.82f : 0.70f, come = Mathf.SmoothStep(0, 1, Mathf.Clamp((float)(clock - (best ? 0.7 : 0.15 + 0.1 * rank)) / 0.5f, 0, 1));
                 float face = wide * share, high = face / 0.8f;
-                var box = new Rect2(x + (wide - face) / 2, Size.Y - foot - high + (1 - come) * 40, face, high);
+                var box = new Rect2(x + (wide - face) / 2, Size.Y - foot - high - (1 - come) * 40, face, high);
                 Color colour = one.Colour >= 0 ? Sides.Shade(one.Colour) : Menu.Quiet;
                 if (best) for (int ring = 4; ring > 0; ring--) DrawRect(box.Grow(ring * 5), new Color(Menu.Gold, 0.07f), true);
                 if (Nation.Find(one.Country) is { } nation) CommanderFace.Draw(this, nation, box, look: new FaceLook(best ? FaceMood.Content : FaceMood.Calm, best ? 1 : 0));
