@@ -30,7 +30,7 @@ public sealed partial class SetupScreen
         AddSign(_map, false);
         page.AddChild(_edges = new Edges { MouseFilter = MouseFilterEnum.Ignore });
         _edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }));
+        if (!_short) _map.AddChild(_marks = new MapMarks(_mapPicture, start => { _note = MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start); Refresh(); Callable.From(FillPlayers).CallDeferred(); }) { Seen = at => OnStage(at + _map.Position) });
         page.AddChild(_fields = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
         _fields.AddThemeConstantOverride("separation", 12); // no text
         page.AddChild(_name = new CoastName { Name = "Coast" }); // no text
@@ -110,6 +110,8 @@ public sealed partial class SetupScreen
         }
         return new Rect2((room - Vector2.One * room.Y) / 2, Vector2.One * room.Y);
     }
+
+    private bool OnStage(Vector2 at) => at.Y > 8 && at.Y < FootTop - 8 && Math.Min(at.X, Size.X - at.X) > Room + Slant * (1 - at.Y / FootTop) + 10;
 
     /// <summary>Where a place of the map file lies on its picture, from 0 to 1.</summary>
     private static Vector2 ShareOf(Texture2D picture, int[] place) => new Vector2(place[0], place[1]) / (Map.CellSize * (MatchChoice.Plan.Practice ? PlainLand.CardStep : 1)) / picture.GetSize();
