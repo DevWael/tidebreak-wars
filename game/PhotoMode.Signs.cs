@@ -279,7 +279,7 @@ public sealed partial class PhotoMode
                 bool works = Works(sign), hot = seen.HasPoint(mouse) || Pad.InUse && _padSign == sign, lit = _open == sign || sign == Sign.Slow && Eye.Pace > 0 || sign == Sign.Bars && Bars || sign == Sign.Shoot;
                 if (hot) hovered = sign;
                 KeyBox(this, box, hot, lit, works);
-                Color ink = Tinted(lit ? Dark : Changed(sign) ? Gold : Ink, works ? 1 : 0.35f);
+                Color ink = Tinted(lit ? Ink : Changed(sign) ? Gold : Ink, works ? 1 : 0.35f);
                 Vector2 middle = box.GetCenter();
                 if (sign == Sign.Large) Plain(this, middle + new Vector2(0, 7), Large ? "2x" : "1x", (int)(20 * scale), ink, HorizontalAlignment.Center, Strong); // no text
                 else if (sign == Sign.Slow && Eye.Pace > 0) Icon(this, "pause", middle, 22 * scale, ink);
@@ -384,7 +384,7 @@ public sealed partial class PhotoMode
             var box = new Rect2(_panel.Position.X + 12 + n * (side + 6), _panel.Position.Y + 11, side, side);
             bool lit = Weather == kind, hot = Seen(box).HasPoint(mouse) && !Pad.InUse;
             KeyBox(this, box, hot, lit);
-            Icon(this, kind switch { null => "again", WeatherKind.Clear => "sun", { } sky => WeatherSign.IconOf(sky) }, box.GetCenter(), 30, Tinted(lit ? Dark : Ink, 1));
+            Icon(this, kind switch { null => "again", WeatherKind.Clear => "sun", { } sky => WeatherSign.IconOf(sky) }, box.GetCenter(), 30, Tinted(Ink, 1));
             if (hot || Pad.InUse && lit) name = kind switch { null => T("As in the match"), WeatherKind.Clear => T("Clear", "weather"), { } sky => WeatherSign.NameOf(sky) };
             _choices.Add((Seen(box), () => SetWeather(kind)));
         }

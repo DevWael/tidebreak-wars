@@ -24,7 +24,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         foreach ((Vector3 place, string text, double born) in Battle.Floats)
         {
             float age = (float)(Battle.MatchClock - born);
-            if (OnScreen(place.X, place.Z) is { } at) Text(this, at - new Vector2(0, 20 + age * 26), text, 22, new Color(Gold, 1 - age / 2), HorizontalAlignment.Center, Title);
+            if (OnScreen(place.X, place.Z) is { } at) Text(this, at - new Vector2(0, 20 + age * 26), text, Kit.Text, new Color(Gold, 1 - age / 2), HorizontalAlignment.Center, Title);
         }
         if (Battle.Tool != Tool.None && Battle.Tool != Tool.Wall && Battle.HoverWall < 0 && Battle.HoverUnit is >= 0 and var under && now.Kind[under] == Mover.Fixed && now.Player[under] == Battle.Player)
         {
@@ -123,7 +123,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         foreach ((int player, Vector2 at) in tops.OrderBy(t => t.Key))
         {
             string text = player == Battle.Player ? T("BUILD RANGE") : Sides.NationOf(player) is { } nation ? T($"WITH {T(nation.Name).Caps()}") : T("WITH YOUR ALLY");
-            Plate(this, at - new Vector2(Wide(text, 15, Strong) / 2, -5), text, 15, Light(player));
+            Plate(this, at - new Vector2(Wide(text, Kit.Mark, Strong) / 2, -5), text, Kit.Mark, Light(player));
         }
 
         static Color Light(int player) => player == Battle.Player ? Sea : Sides.ColourOf(player).Lightened(0.25f);
@@ -167,7 +167,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
     }
 
     /// <summary>A line of text beside the mouse. The next one goes below it.</summary>
-    private void SayAt(ref Vector2 at, string text, Color colour, int size = 17)
+    private void SayAt(ref Vector2 at, string text, Color colour, int size = Kit.Small)
     {
         // Left of the mouse when the build menu would cover it.
         float left = Math.Min(at.X, Hud.MapFrame.Position.X - 16 - Wide(text, size, Strong));

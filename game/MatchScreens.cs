@@ -17,39 +17,32 @@ public sealed partial class PauseScreen(Battle battle) : Control
         var centre = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         centre.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         root.AddChild(centre);
-        HBoxContainer both = Menu.Row(centre, 18);
-
-        VBoxContainer left = Menu.Panel(both, 12, sides: 34, above: 28);
-        HBoxContainer head = Menu.Row(left, 16);
-        head.AddChild(new Emblem { CustomMinimumSize = new Vector2(66, 66) });
-        VBoxContainer words = Menu.Column(head, -4);
-        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Heading(words, battle.Together != null ? T("Menu") : T("Paused"), 50);
+        // One window as in the menus: its name, what can be done and how it stands, and the foot with the golden key.
+        VBoxContainer all = Menu.Panel(centre, 16, sides: 32, above: Menu.Tight ? 20 : 28);
+        HBoxContainer head = Menu.Row(all, 16);
+        head.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
+        Menu.Heading(head, battle.Together != null ? T("Menu") : T("Paused"), Kit.Great).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         if (battle.CanPhoto)
         {
-            words.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            Button shot = Menu.Key(head, "", () => Photo?.Invoke(), 56, 50, icon: "camera");
+            Button shot = Menu.Key(head, "", () => Photo?.Invoke(), Kit.High, Kit.High, icon: "camera");
             (shot.Name, shot.TooltipText, shot.SizeFlagsVertical) = ("Photo", $"{T("Photo mode")}  {Game.Keys.Name(Act.Photo)}", SizeFlags.ShrinkCenter); // no text
         }
-        left.AddChild(new Control { CustomMinimumSize = new Vector2(0, 2) });
-        Entry(T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "play");
-        if (battle.Race == null) Entry(T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
-        if (battle.Together == null && battle.Race == null) Entry(T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
-        Entry(T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
-        Entry(T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
-        Menu.Gap(left);
-        if (battle.Now.Wave is { Won: true }) Entry(T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
-        if (battle.Together == null) Entry(battle.Mission != null ? T("Restart mission") : T("Restart match"), battle.CanRetry ? Game.Keys.Short(Act.Support) : "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
-        if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
-        Entry(battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Menu.Line(all);
+        HBoxContainer both = Menu.Row(all, 32);
+        VBoxContainer left = Menu.Column(both, 12);
+        if (battle.Race == null) Entry(left, T("Save"), "", () => Save?.Invoke(), Menu.Kind.Plain, "disk");
+        if (battle.Together == null && battle.Race == null) Entry(left, T("Load"), "", () => Load?.Invoke(), Menu.Kind.Plain, "folder");
+        Entry(left, T("Settings"), "", () => Options?.Invoke(), Menu.Kind.Plain, "gear");
+        Entry(left, T("How to play"), "", () => Help?.Invoke(), Menu.Kind.Plain, "book");
+        if (battle.Now.Wave is { Won: true }) Entry(left, T("Stop as the winner"), P(battle.Now.Wave.Survived, $"{battle.Now.Wave.Survived} waves", $"{battle.Now.Wave.Survived} waves"), () => Finish?.Invoke(), Menu.Kind.Plain, "best");
 
         Snapshot now = battle.Now;
-        VBoxContainer right = Menu.Panel(both, Menu.Tight ? 12 : 16, 620, sides: 34, above: 28);
-        right.GetParent<Control>().SizeFlagsVertical = SizeFlags.ShrinkBegin; // only as high as what it says
+        VBoxContainer right = Menu.Column(both, 12);
+        right.CustomMinimumSize = new Vector2(660, 0);
         HBoxContainer title = Menu.Row(right, 16);
-        Menu.Heading(title, battle.Mission?.Title ?? battle.Match.Setup.Map, 38).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(title, battle.Mission != null ? T("Mission") : MatchChoice.KindOf(battle.Match.Setup), 20, Menu.Gold);
-        if (DailyFace.TwistsOf(battle.Match.Setup) is not "" and var special) Menu.Words(right, special, 20, Menu.Gold);
+        Menu.Heading(title, battle.Mission?.Title ?? battle.Match.Setup.Map, Kit.Page).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Menu.Words(title, battle.Mission != null ? T("Mission") : MatchChoice.KindOf(battle.Match.Setup), Kit.Text, Kit.Quiet);
+        if (DailyFace.TwistsOf(battle.Match.Setup) is not "" and var special) Menu.Words(right, special, Kit.Text, Kit.Changed);
         if (Sides.Many || battle.Match.Players.Length > 2) TeamList.Add(right, battle, 3);
         else if (battle.Nation is { } own && battle.EnemyNation is { } enemy)
         {
@@ -73,12 +66,22 @@ public sealed partial class PauseScreen(Battle battle) : Control
         string left2 = Look.Minutes(clock.TicksToNextPhase(now.Tick) + Tide.TicksPerSecond - 1);
         Fact("wave", T("Sea"), clock.Still ? T("No tide in this match") : phase switch { TidePhase.Ebb => T($"The sea returns in {left2}"), TidePhase.Rising => T($"High water in {left2}"), TidePhase.Flood => T($"The sea leaves in {left2}"), _ => T($"Low water in {left2}") });
 
-        Button Entry(string name, string about, Action press, Menu.Kind kind, string icon)
+        Menu.Line(all);
+        HBoxContainer foot = Menu.Row(all, 12);
+        if (battle.Together == null) Entry(foot, battle.Mission != null ? T("Restart mission") : T("Restart match"), battle.CanRetry ? Game.Keys.Short(Act.Support) : "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(foot, T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
+        Entry(foot, battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Menu.Gap(foot);
+        Entry(foot, T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "");
+
+        Button Entry(Container into, string name, string about, Action press, Menu.Kind kind, string icon)
         {
-            Button key = Menu.Key(left, name, press, 420, Menu.Tight ? 50 : 56, kind, 25, icon);
-            key.Alignment = HorizontalAlignment.Left;
+            bool main = kind == Menu.Kind.Main;
+            Button key = Menu.Key(into, name, press, main ? 330 : into == left ? 380 : 310, main ? Kit.Tall : Kit.High, kind, main ? Kit.Page : Kit.Text, icon);
+            key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            if (!main) key.Alignment = HorizontalAlignment.Left;
             if (about == "") return key;
-            Label label = Menu.Words(key, about, 18, kind switch { Menu.Kind.Main => new Color("4a3205"), Menu.Kind.Danger => new Color("f0c3b9"), _ => new Color("d3e2ea") }, kind == Menu.Kind.Plain ? null : Look.Strong);
+            Label label = Menu.Words(key, about, Kit.Small, main ? Kit.Ground : Kit.Quiet, kind == Menu.Kind.Plain ? null : Look.Strong);
             if (about == T("Esc")) Pad.Follow(label, about);
             label.HorizontalAlignment = HorizontalAlignment.Right;
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -91,8 +94,8 @@ public sealed partial class PauseScreen(Battle battle) : Control
             HBoxContainer line = Menu.Row(right, 12);
             Menu.Sign(line, icon, 22, Menu.Sea);
             Label label = Menu.Tag(line, name);
-            label.CustomMinimumSize = new Vector2(110, 0);
-            if (text != "") Menu.Words(line, text, 22);
+            label.CustomMinimumSize = new Vector2(120, 0);
+            if (text != "") Menu.Words(line, text, Kit.Text);
             return line;
         }
     }
@@ -151,15 +154,16 @@ public sealed partial class OutScreen(Battle battle) : Control
         Snapshot now = battle.Now;
         bool all = now.Out[Sides.Own];
         int rank = now.Out.Count(o => !o) + 1;
-        Menu.Heading(panel, T("You are out"), 60, new Color("ff8a75"));
-        if (all) Menu.Words(panel, T($"You came {ResultScreen.Place(rank - 1)} of {Sides.Count}."), 21, wrap: 560);
+        Menu.Heading(panel, T("You are out"), Kit.Great, Kit.Enemy);
+        if (all) Menu.Words(panel, T($"You came {ResultScreen.Place(rank - 1)} of {Sides.Count}."), Kit.Text, wrap: 560);
         Menu.Line(panel);
-        Menu.Tag(panel, all ? P(rank - 1, $"{rank - 1} teams fight on", $"{rank - 1} teams fight on") : T("Your allies fight on"), Menu.Gold, 21);
+        Menu.Tag(panel, all ? P(rank - 1, $"{rank - 1} teams fight on", $"{rank - 1} teams fight on") : T("Your allies fight on"), Kit.Rest, Kit.Text);
         TeamList.Add(panel, battle, 3);
         Menu.Line(panel);
         HBoxContainer row = Menu.Row(panel, 14);
-        Menu.Key(row, T("Watch"), () => Watch?.Invoke(), 270, 58, Menu.Kind.Main, 25, "play");
-        Menu.Key(row, T("Leave"), () => Leave?.Invoke(), 270, 58, Menu.Kind.Plain, 25, "door");
+        Menu.Key(row, T("Leave"), () => Leave?.Invoke(), 200, Kit.High, size: Kit.Text, icon: "door").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        Menu.Gap(row);
+        Menu.Key(row, T("Watch"), () => Watch?.Invoke(), 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
     }
 }
 
@@ -179,16 +183,14 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
-        if (battle.LastWord is { } word) root.AddChild(new LastWordCard(word, battle.Commanders, Above + Headline.High(tight) + 6) { Rival = RivalTalk.After(battle, word.Player), Crowded = medals.Length > 0 });
         all.AddChild(new Headline(won, Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, all); return; }
-        VBoxContainer panel = Menu.Panel(all, tight ? 8 : 12, WideTable, sides: 30, above: tight ? 14 : 20);
+        VBoxContainer panel = Table(all);
         ComeUp((Control)panel.GetParent(), 0);
-        // One table for all of it: what is new, and below it the match.
-        if (medals.Length > 0) AddMedals(panel, WideTable - 60, tight);
-        if (news.Length > 0) AddNews(panel);
-        if (medals.Length + news.Length > 0) Menu.Line(panel);
+        // One table for all of it: the last word, what is new, and the match.
+        if (battle.LastWord != null) { AddLastWord(panel); Menu.Line(panel); }
+        AddNew(panel, tight);
         AddStory(panel, now, tight);
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
@@ -197,22 +199,24 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool chance = MatchChoice.Enemy == MatchChoice.Any; // then every match draws another country
         bool teams = battle.Match.Players.Length > 2; // those come again as they were
         bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0 && (battle.Together != null || Conquests.Current?.HasMark(battle.Match.Setup.War) == true), first = Newcomer.IsEased(battle.Match.Setup), harder = won && battle.CanBeHarder && !first && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
-        // At the left the way out, then in quiet letters what few people need, and at the right the next match.
-        HBoxContainer row = Menu.Row(all, 14);
+        // At the left the way out and what few people need, at the right the next match.
+        HBoxContainer row = Menu.Row(all, 12);
         ComeUp(row, 0.25f);
-        Next(T("Main menu"), () => Home?.Invoke(), 230, "back");
-        if (Film != null && Opened == null) Quiet(T("Film"), () => Film!()); // else it is on the page of the story
-        if (coast) { Menu.Gap(row); Next(T("To the map"), () => Onward?.Invoke(), 370, "flag", true); return; } // the war goes on, whoever has won
-        if (daily) Quiet(T("Calendar"), () => Calendar?.Invoke()); // a day is what it is
-        else if (RivalMatch.Of(battle.Match.Setup) != null) Quiet(T("Rivals"), () => Rivals?.Invoke());
-        else if (battle.Together == null && !first) Quiet(T("Change set-up"), () => Change?.Invoke());
-        if (!(first && won)) Quiet(T("Send feedback"), () => Notes?.Invoke()); // there the next match is what counts
+        Next(row, T("Main menu"), () => Home?.Invoke(), "back");
+        if (Film != null && Opened == null) Next(row, T("Film"), () => Film!(), "film"); // else it is on the page of the story
+        if (coast) { Menu.Gap(row); Next(row, T("To the map"), () => Onward?.Invoke(), "", true); return; } // the war goes on, whoever has won
+        if (daily) Next(row, T("Calendar"), () => Calendar?.Invoke(), "clock"); // a day is what it is
+        else if (RivalMatch.Of(battle.Match.Setup) != null) Next(row, T("Rivals"), () => Rivals?.Invoke(), "person");
+        else if (battle.Together == null && !first) Next(row, T("Change set-up"), () => Change?.Invoke(), "gear");
         Menu.Gap(row);
-        Next(battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), 310, battle.Together != null ? "person" : "again", !harder && !(first && won));
-        if (first && won) Next(T("New coast"), () => Elsewhere?.Invoke(), 350, "attack", true);
-        if (harder) Next(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), 350, "attack", true);
-
-        void Quiet(string name, Action press) => Menu.Link(row, name, press, 21);
+        bool again = !harder && !(first && won);
+        Next(row, battle.Together != null ? T("To the table") : T("Play again"), () => Again?.Invoke(), again ? "" : battle.Together != null ? "person" : "again", again);
+        if (first && won) Next(row, T("New coast"), () => Elsewhere?.Invoke(), "", true);
+        if (harder) Next(row, mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke(), "", true);
+        if (first && won) return; // there the next match is what counts
+        Button feedback = Menu.Link(all, T("Send feedback"), () => Notes?.Invoke(), Kit.Small);
+        feedback.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        ComeUp(feedback, 0.25f);
 
         void AddTrouble()
         {
@@ -221,11 +225,44 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             Menu.Heading(tip, T("Your record"), 22, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkBegin;
             Menu.Words(tip, Records.Trouble, 20, wrap: 1200);
         }
+    }
 
-        void Next(string name, Action press, float width, string icon, bool main = false)
+    /// <summary>A key of the row at the foot. All have one width; the one that brings on is golden.</summary>
+    private static Button Next(HBoxContainer row, string name, Action press, string icon, bool main = false)
+    {
+        Button key = main ? Menu.Key(row, name, press, 330, Kit.Tall, Menu.Kind.Main, Kit.Page) : Menu.Key(row, name, press, 246, Kit.High, size: Kit.Text, icon: icon);
+        key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        return key;
+    }
+
+    /// <summary>The panel of the column.</summary>
+    private static VBoxContainer Table(Container into) => Menu.Panel(into, Menu.Tight ? 8 : 12, WideTable, sides: Edge, above: Menu.Tight ? 16 : 20);
+    private const int Edge = 32;
+
+    private void AddLastWord(Container into)
+    {
+        if (battle.LastWord is { } word) into.AddChild(new LastWordCard(word, battle.Commanders) { Rival = RivalTalk.After(battle, word.Player) });
+    }
+
+    /// <summary>The medals and the records of this match. One medal and the records stand beside each other in one strip.</summary>
+    private void AddNew(VBoxContainer panel, bool tight)
+    {
+        const float wide = WideTable - 2 * Edge, records = 560;
+        if (medals.Length + news.Length == 0) return;
+        if (medals.Length == 1 && news.Length > 0)
         {
-            Menu.Key(row, name, press, width, 60, main ? Menu.Kind.Main : Menu.Kind.Plain, 24, icon);
+            HBoxContainer strip = Menu.Row(panel, 24);
+            AddMedals(strip, wide - records - 49, tight);
+            Menu.Gap(strip);
+            strip.AddChild(new ColorRect { Color = new Color(Kit.Changed, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+            AddNews(strip, records);
         }
+        else
+        {
+            if (medals.Length > 0) AddMedals(panel, wide, tight);
+            if (news.Length > 0) AddNews(panel);
+        }
+        Menu.Line(panel);
     }
 
     internal static string Place(int rank) => Shown(Places[rank]);
@@ -249,7 +286,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         int rank = 0;
         foreach (int side in battle.Course.Ranking(battle.Match))
         {
-            Color ink = side == Sides.Own ? Menu.Ink : new Color("c3d5de");
+            Color ink = side == Sides.Own ? Menu.Ink : Kit.Quiet;
             Menu.Words(grid, Place(rank++), 20, rank == 1 ? Menu.Gold : ink, Look.Title);
             grid.AddChild(new SignMark(side, 8));
             Label name = Menu.Words(grid, Sides.Name(side), 20, side == Sides.Own ? Menu.Ink : Sides.Colour(side).Lightened(0.35f), Look.Strong);
@@ -261,22 +298,33 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         }
     }
 
-    /// <summary>One line in gold with at most two pieces of news.</summary>
-    private void AddNews(VBoxContainer into)
+    /// <summary>At most two pieces of news, in one line or below each other.</summary>
+    /// <param name="wide">The room beside a medal, or 0 for a line of its own.</param>
+    private void AddNews(BoxContainer into, float wide = 0)
     {
-        HBoxContainer line = Menu.Row(into, 14);
+        HBoxContainer line = Menu.Row(into, 12);
         line.Name = "News"; // no text
-        Menu.Sign(line, "best", 28, Menu.Gold);
-        Menu.Heading(line, T("New record"), 28, Menu.Gold);
+        if (wide > 0)
+        {
+            VBoxContainer all = Menu.Column(line, 4);
+            all.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            HBoxContainer head = Menu.Row(all, 12);
+            Menu.Sign(head, "best", 28, Kit.Changed);
+            Menu.Heading(head, T("New record"), Kit.Title, Kit.Changed);
+            foreach (Best best in news.Take(2)) Menu.Words(all, InWords(best), Kit.Text, font: Look.Strong, wrap: wide);
+            return;
+        }
+        Menu.Sign(line, "best", 28, Kit.Changed);
+        Menu.Heading(line, T("New record"), Kit.Title, Kit.Changed);
         foreach (Best best in news.Take(2))
         {
             line.AddChild(new ColorRect { Color = new Color(Menu.Gold, 0.45f), CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
-            Menu.Words(line, InWords(best), 21, Menu.Ink, Look.Strong);
+            Menu.Words(line, InWords(best), Kit.Text, font: Look.Strong);
         }
     }
 
     /// <summary>The medals that this match has brought, the hardest first. Up to three say what they were given for.</summary>
-    private void AddMedals(VBoxContainer into, float wide, bool tight)
+    private void AddMedals(BoxContainer into, float wide, bool tight)
     {
         const int gap = 18;
         Medal[] shown = [.. medals.OrderByDescending(m => m.Rank).Take(medals.Length > 5 ? 4 : 5)];
@@ -303,7 +351,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             name.AddThemeConstantOverride("line_spacing", -4);
             Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], MedalArt.Light(medal.Rank), 18);
             if (!about) continue;
-            Label what = Menu.Words(words, medal.About, 18, new Color("e6dcc6"), wrap: room);
+            Label what = Menu.Words(words, medal.About, 18, Kit.Quiet, wrap: room);
             what.AddThemeConstantOverride("line_spacing", -1);
         }
         if (more == 0) return;
@@ -341,7 +389,7 @@ public sealed partial class NotesScreen(string facts, int number) : Control
         AddChild(root);
         VBoxContainer panel = Menu.Panel(body, 16);
         panel.GetParent<Control>().SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-        Menu.Words(panel, facts, 19, new Color("d3e2ea"));
+        Menu.Words(panel, facts, 19, Kit.Quiet);
         Menu.Line(panel);
         Ask(T("Was the moving sea fun?"), [T("1 annoying"), "2", "3", "4", T("5 great")]);
         Ask(T("Were you ever just waiting?"), [T("Often"), T("Sometimes"), T("Rarely"), T("Never")]);
@@ -385,7 +433,7 @@ public sealed partial class CreditsScreen : Control
         Menu.Gap(left);
         left.AddChild(new Emblem { CustomMinimumSize = new Vector2(190, 190), SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
         Middle(Menu.Heading(left, T("Tidebreak"), 78));
-        Middle(Menu.Heading(left, T("W A R S"), Kit.Page, Kit.Quiet));
+        Middle(Menu.Heading(left, T("W A R S"), Kit.Page, Menu.Gold));
         Middle(Menu.Words(left, T($"Version {Main.Version}"), 20, Kit.Quiet));
         Middle(Menu.Words(left, "github.com/DevWael/tidebreak-wars", 20, Kit.Quiet));
         Menu.Gap(left);

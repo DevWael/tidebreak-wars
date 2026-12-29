@@ -46,7 +46,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         if (_hint is not { } hint || Battle.Aiming >= 0) return; // one thing at a time
         if (_sent && hint.Place is { } goal) { Light(goal); return; } // he is on his way: the sign is enough
         if (Battle.Placing >= 0) { if (hint.Place is { } near) Light(near); return; } // the strip at the foot says what the mouse does now
-        float high = Tall(hint.Text, WideCard - 44, 18) + 54;
+        float high = Tall(hint.Text, WideCard - 44, Kit.Small) + 54;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
@@ -54,8 +54,8 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Gold);
         string title = hint.Title.Caps();
-        Plain(this, box.Position + new Vector2(22, 31), title, Shrunk(title, 21, WideCard - 66, Title), Gold, font: Title);
-        Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, 18, Ink);
+        Plain(this, box.Position + new Vector2(22, 31), title, Shrunk(title, Kit.Text, WideCard - 66, Title), Ink, font: Title);
+        Lines(this, box.Position + new Vector2(22, 54), hint.Text, WideCard - 44, Kit.Small, Ink);
         Rect2 end = Cross = new Rect2(box.End.X - 36, box.Position.Y + 10, 24, 24);
         Icon(this, "lost", end.GetCenter(), 13, Hovers(end) ? Ink : Quiet);
         Button(end, _ => { Settings.Set(Habit.Hints, false); _byeUntil = -1; }, new Tip(T("No more hints"), T("Turn on again in Settings.")));
@@ -80,7 +80,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         string text = placing ? T("Click flat ground near your buildings.") : ready ? T("Ready. Place it near your buildings.")
             : poor ? T("Not enough money. Sell something, or collect wrecks.") : job.Type >= 0 && job.State == JobState.Waiting ? T("Work stopped by the sea or a hacker.") : ordered ? T("A new one is being built.")
             : own.Money < own.Price[own.Command] ? T("You cannot build without it.") + " " + T("You need more money.") : T("You cannot build without it.");
-        float high = Tall(text, WideCard - 44, 18) + 124;
+        float high = Tall(text, WideCard - 44, Kit.Small) + 124;
         var box = new Rect2(16, Above, WideCard, high);
         Bottom = box.End.Y;
         Box(this, box);
@@ -88,25 +88,25 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Area(box);
         DrawRect(new Rect2(box.Position + new Vector2(6, 14), 4, high - 28), Danger);
         string lost = T($"{command.Name} lost").Caps();
-        Plain(this, box.Position + new Vector2(22, 31), lost, Shrunk(lost, 21, WideCard - 44, Title), Bad, font: Title);
-        Lines(this, box.Position + new Vector2(22, 54), text, WideCard - 44, 18, Ink);
+        Plain(this, box.Position + new Vector2(22, 31), lost, Shrunk(lost, Kit.Text, WideCard - 44, Title), Bad, font: Title);
+        Lines(this, box.Position + new Vector2(22, 54), text, WideCard - 44, Kit.Small, Ink);
 
         var key = new Rect2(box.Position.X + 22, box.End.Y - 72, WideCard - 44, 60);
         bool waits = ordered && !ready;
         float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 6);
         Color edge = ready ? Good : poor ? Gold : waits ? Sea : Gold;
-        Part(this, key, waits ? new Color("12252f") : Dark.Lerp(edge, 0.22f + 0.10f * beat), Hovers(key) ? Ink : edge, waits ? 1.2f : 2);
+        Part(this, key, waits ? Kit.Steel : Dark.Lerp(edge, 0.22f + 0.10f * beat), Hovers(key) ? Ink : edge, waits ? 1.2f : 2);
         Photo(this, command, new Rect2(key.Position + new Vector2(4, 4), 76, 52), Colors.White);
         float x = key.Position.X + 92;
         string call = placing ? T("FIND A PLACE") : ready ? T("PLACE IT") : waits ? T("BEING BUILT") : T("BUILD A NEW ONE"), state = !waits ? "" : job.Type < 0 ? T("ORDERED") : BuildMenu.StateOf(job);
-        int small = Shrunk(state, 19, (key.End.X - x) / 2 - 12, Title);
-        Plain(this, new Vector2(x, key.Position.Y + 26), call, Shrunk(call, 21, key.End.X - x - 22 - (waits ? Wide(state, small, Title) : 0), Title), waits ? Ink : edge, font: Title);
+        int small = Shrunk(state, Kit.Small, (key.End.X - x) / 2 - 12, Title);
+        Plain(this, new Vector2(x, key.Position.Y + 26), call, Shrunk(call, Kit.Text, key.End.X - x - 22 - (waits ? Wide(state, small, Title) : 0), Title), waits ? Ink : edge, font: Title);
         if (waits)
         {
             Plain(this, new Vector2(key.End.X - 12, key.Position.Y + 26), state, small, poor ? Gold : Ink, HorizontalAlignment.Right, Title);
             Bar(this, new Rect2(x, key.Position.Y + 38, key.End.X - x - 12, 8), Math.Max(0, job.Share), poor ? Gold : Sea);
         }
-        else Plain(this, new Vector2(x, key.Position.Y + 48), placing ? T("Click the ground") : ready ? T("Click, then click the ground") : $"{own.Price[own.Command]:N0}, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", 17, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
+        else Plain(this, new Vector2(x, key.Position.Y + 48), placing ? T("Click the ground") : ready ? T("Click, then click the ground") : $"{own.Price[own.Command]:N0}, {Minutes(Math.Max(0, own.Ticks[own.Command]) + Tide.TicksPerSecond - 1)}", Kit.Small, own.Money < own.Price[own.Command] && !ready ? Bad : Ink, font: Strong);
         Button(key, press => { if (press.ButtonIndex == MouseButton.Right) Battle.CancelJob(own.Command); else if (ready || !ordered) Battle.Build(own.Command); }, new Tip(command.Name, waits ? T("A right-click cancels it and pays back.") : T("Click to build it.")));
         Rebuild = key;
     }
@@ -237,7 +237,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Vector2 middle = Size / 2, way = (behind ? middle - at : at - middle).Normalized();
         bool enemy = place == EnemyBase;
         string called = enemy ? T("Destroy the enemy base") : T(VentAt(place)), name = called.Caps();
-        var half = new Vector2(Wide(name, 20, Title) / 2 + 28, 21);
+        var half = new Vector2(Wide(name, Kit.Text, Title) / 2 + 28, 21);
         float reach = Math.Min((middle.X - half.X - 40) / Math.Max(0.001f, Math.Abs(way.X)), (middle.Y - half.Y - 40) / Math.Max(0.001f, Math.Abs(way.Y)));
         while (reach > 160 && Hud.IsUnderPanel(new Rect2(middle + way * reach - half, half * 2).Grow(30))) reach -= 12;
         Vector2 edge = middle + way * (reach + 5 * Mathf.Sin((float)Clock * 5)), side = way.Orthogonal();
@@ -248,7 +248,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         DrawColoredPolygon([foot + way * 24, foot + side * 16, foot + way * 6, foot - side * 16], Gold);
         Part(this, box, new Color(Dark, 0.92f), Gold, 2);
         Icon(this, enemy ? "attack" : "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
-        Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, 20, Ink, font: Title);
+        Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, Kit.Text, Ink, font: Title);
         Sign = Seen(box);
         // An order goes there as if one had clicked the place itself, in a first match ready for a fight.
         Button(box, press =>

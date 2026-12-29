@@ -61,11 +61,11 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         foreach (StrikeState strike in coming) { PaintStrike(now, strike, y); y += 60; }
         Bottom = y - 6;
         if (Battle.Aiming >= 0) PaintAdvice(now);
-        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), Pad.InUse ? T("Move the pointer") : T("Move the mouse to steer"), 17, Gold);
+        else if (Battle.Steering && !Battle.PointerOnScreen) Plate(this, GetViewport().GetMousePosition() + new Vector2(34, 30), Pad.InUse ? T("Move the pointer") : T("Move the mouse to steer"), Kit.Small, Gold);
     }
 
     private string NameOf(int type) => Battle.Match.World.Types[type].Name;
-    private float WideOf(int type) => Wide(NameOf(type), 17, Strong) + 172;
+    private float WideOf(int type) => Wide(NameOf(type), Kit.Small, Strong) + 172;
 
     private void PaintPlate(Snapshot now, PowerState power, int type, Rect2 box, bool shortened = false)
     {
@@ -81,10 +81,10 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         else Icon(this, "flag", box.Position + new Vector2(28, 21), 22, side);
         Icon(this, IconOf(type), box.Position + new Vector2(66, 21), 25, light);
         if (Sides.Many) Sides.Draw(this, box.Position + new Vector2(48, 33), 6, power.Team);
-        if (!shortened) Plain(this, box.Position + new Vector2(84, 27), NameOf(type), 17, own ? Ink : side.Lightened(0.3f), font: Strong);
+        if (!shortened) Plain(this, box.Position + new Vector2(84, 27), NameOf(type), Kit.Small, own ? Ink : side.Lightened(0.3f), font: Strong);
         string time = ready ? T("READY") : Minutes(power.Left + Tide.TicksPerSecond - 1);
         // Who is stopped has a grey time that stands still.
-        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, Shrunk(time, 25, 66, Title), light, HorizontalAlignment.Right, Title);
+        Plain(this, new Vector2(box.End.X - 12, box.Position.Y + 29), time, Shrunk(time, Kit.Title, 66, Title), light, HorizontalAlignment.Right, Title);
         string who = Sides.Enemy(power.Team), whose = Sides.Whose(power.Team);
         string about = own
             ? ready ? T("Click, then choose a target.") : power.Hacked ? T("Hacked. Shoot the hacker.") : power.Held ? T("Stopped. It needs power and dry ground.") : T("The enemy sees this too. Protect it.")
@@ -107,11 +107,11 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         float left = (strike.Start + strike.Power.Warning - now.Tick) / (float)Tide.TicksPerSecond;
         int inside = Inside(now, strike.Power, [.. strike.Places.Select(p => ((int)(p.X * 1000), (int)(p.Z * 1000)))], strike.Start + strike.Power.Warning, true);
         string text = T($"IMPACT IN {Math.Max(0, left):0}"), more = inside > 0 ? P(inside, $"{inside} of yours in danger!", $"{inside} of yours in danger!") : T("None of yours in danger");
-        float wide = Math.Max(Wide(text, 34, Title), Wide(more, 17, Strong)) + 60;
+        float wide = Math.Max(Wide(text, Kit.Page, Title), Wide(more, Kit.Small, Strong)) + 60;
         var box = new Rect2(Size.X / 2 - wide / 2, y, wide, 54);
         Part(this, box, new Color(0.20f, 0.02f, 0.01f, 0.86f), new Color(Danger, 0.6f + 0.4f * Mathf.Sin((float)Clock * 9)), 2);
-        Plain(this, new Vector2(Size.X / 2, y + 31), text, 34, Danger.Lightened(0.15f), HorizontalAlignment.Center, Title);
-        Plain(this, new Vector2(Size.X / 2, y + 48), more, 16, inside > 0 ? new Color("ffd9a0") : Quiet, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(Size.X / 2, y + 31), text, Kit.Page, Danger.Lightened(0.15f), HorizontalAlignment.Center, Title);
+        Plain(this, new Vector2(Size.X / 2, y + 48), more, Kit.Small, inside > 0 ? Kit.Changed : Quiet, HorizontalAlignment.Center, Strong);
         Button(box, _ => Battle.LookAt(new Vector2(strike.Places[0].X, strike.Places[0].Z)), new Tip(T("A strike is on its way"), Escape(strike.Power)));
     }
 
@@ -190,10 +190,10 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
             Vector3 edge = place + new Vector3(0, 1, -reach);
             if (Battle.Camera.IsPositionBehind(edge)) return;
             Vector2 at = Battle.Camera.UnprojectPosition(edge);
-            var box = new Rect2(at.X - Wide(text, 17, Strong) / 2 - 9, at.Y - 29, Wide(text, 17, Strong) + 18, 26);
+            var box = new Rect2(at.X - Wide(text, Kit.Small, Strong) / 2 - 9, at.Y - 29, Wide(text, Kit.Small, Strong) + 18, 26);
             bool full = colour == Bad;
-            Part(this, box, full ? new Color("a81f14") : new Color(Dark, 0.88f), full ? new Color("ffe9e2") : new Color(Gold, 0.7f), 1.5f);
-            Plain(this, new Vector2(at.X, box.End.Y - 7), text, 17, full ? Colors.White : colour, HorizontalAlignment.Center, Strong);
+            Part(this, box, full ? Kit.Alarm : new Color(Dark, 0.88f), full ? Kit.Rest : new Color(Gold, 0.7f), 1.5f);
+            Plain(this, new Vector2(at.X, box.End.Y - 7), text, Kit.Small, full ? Colors.White : colour, HorizontalAlignment.Center, Strong);
         }
     }
 }

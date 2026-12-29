@@ -19,7 +19,7 @@ public sealed record TipCard((string Icon, string Text, Color Colour)[] Facts, (
 public sealed partial class Tooltip(Hud hud) : HudPart(hud)
 {
     private const float Rest = 0.35f, Most = 358, Side = 16;
-    private static readonly Color Soft = new("c9dae2");
+    private static readonly Color Soft = Kit.Quiet;
 
     /// <summary>The text shown now, for the self-test.</summary>
     public string Said { get; private set; } = "";
@@ -33,7 +33,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         string key = act is { } a ? Keys.Name(a) : "";
         Said = $"{title} {key}";
         float cap = key == "" ? 0 : CapWide(key) + 14;
-        float wide = card != null ? Math.Max(Most, Wide(title.Caps(), 23, Title) + cap + 2 * Side) : Math.Max(Wide(title.Caps(), 23, Title) + cap, text == "" ? 0 : Math.Min(Most - 2 * Side, Wide(text, 17))) + 2 * Side;
+        float wide = card != null ? Math.Max(Most, Wide(title.Caps(), Kit.Text, Title) + cap + 2 * Side) : Math.Max(Wide(title.Caps(), Kit.Text, Title) + cap, text == "" ? 0 : Math.Min(Most - 2 * Side, Wide(text, Kit.Small))) + 2 * Side;
         // First how high everything is, then where it goes.
         float high = Put(default, false);
         float y = shown.Box.Position.Y > Size.Y / 2 ? shown.Panel.Position.Y - high - 8 : shown.Box.End.Y + 8;
@@ -62,11 +62,11 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
             float x = at.X + Side, top = at.Y + 14, room = wide - 2 * Side;
             if (draws)
             {
-                Plain(this, new Vector2(x, top + 22), title.Caps(), 23, Ink, font: Title);
+                Plain(this, new Vector2(x, top + 22), title.Caps(), Kit.Text, Ink, font: Title);
                 if (key != "") Look.Cap(this, new Vector2(at.X + wide - Side - cap + 14, top + 1), key);
             }
             top += 32;
-            if (text != "") top = Words(new Vector2(x, top), text, room, 17, Soft, draws) + 4;
+            if (text != "") top = Words(new Vector2(x, top), text, room, Kit.Small, Soft, draws) + 4;
             if (card == null) return top - at.Y + 12;
 
             float each = x;
@@ -76,31 +76,31 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
                 foreach ((string icon, string value, Color colour) in card.Facts)
                 {
                     Icon(this, icon, new Vector2(each + 10, top + 24), 21, colour);
-                    Plain(this, new Vector2(each + 25, top + 31), value, 20, colour, font: Title);
-                    each += Wide(value, 20, Title) + 44;
+                    Plain(this, new Vector2(each + 25, top + 31), value, Kit.Text, colour, font: Title);
+                    each += Wide(value, Kit.Text, Title) + 44;
                 }
                 DrawRect(new Rect2(x, top + 43, room, 1), new Color(Line, 0.6f));
             }
             top += card.Facts.Length > 0 ? 52 : 4;
-            const float names = 112;
+            const float names = 124;
             for (int n = 0; n < card.Lines.Length; n++)
             {
                 (string name, string says, Color colour) = (T(card.Lines[n].Name).Caps(), card.Lines[n].Text, card.Lines[n].Colour);
-                if (draws) Plain(this, new Vector2(x, top + 15), name, Shrunk(name, 15, names - 6, Title), colour, font: Title);
+                if (draws) Plain(this, new Vector2(x, top + 15), name, Shrunk(name, Kit.Small, names - 6, Title), colour, font: Title);
                 if (draws && n == card.Drowns) Icon(this, "drowns", new Vector2(x + names - 16, top + 10), 18, colour);
-                top = Words(new Vector2(x + names, top), says, room - names, 16, Ink, draws) + 5;
+                top = Words(new Vector2(x + names, top), says, room - names, Kit.Small, Ink, draws) + 5;
             }
             if (card.State != "")
             {
-                float ends = Words(new Vector2(x + 12, top + 9), card.State, room - 20, 16, card.StateColour, false) + 5;
+                float ends = Words(new Vector2(x + 12, top + 9), card.State, room - 20, Kit.Small, card.StateColour, false) + 5;
                 if (draws)
                 {
                     Part(this, new Rect2(x, top + 4, room, ends - top), new Color(card.StateColour, 0.13f), new Color(card.StateColour, 0.45f));
-                    Words(new Vector2(x + 12, top + 9), card.State, room - 20, 16, card.StateColour, true);
+                    Words(new Vector2(x + 12, top + 9), card.State, room - 20, Kit.Small, card.StateColour, true);
                 }
                 top = ends + 10;
             }
-            if (card.Foot != "") top = Words(new Vector2(x, top + 2), card.Foot, room, 16, Soft, draws);
+            if (card.Foot != "") top = Words(new Vector2(x, top + 2), card.Foot, room, Kit.Small, Soft, draws);
             return top - at.Y + 14;
         }
     }
