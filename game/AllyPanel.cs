@@ -32,7 +32,7 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
             _keys[Chalk] = key;
             KeyBox(this, key, Hovers(key), Battle.Draws);
             Icon(this, "chalk", key.GetCenter() - new Vector2(4, 0), 27, Ink);
-            KeyName(this, Act.Draw, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, Battle.Draws ? Ink : Quiet, HorizontalAlignment.Right, Kit.Mark);
+            KeyName(this, Act.Draw, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, Battle.Draws ? Ink : Quiet, HorizontalAlignment.Right, Kit.Small);
             Button(key, _ => Battle.TakeChalk(), new Tip(T("Draw a plan"), T("Line: go. Ring: hold. Cross: not here"), Act.Draw));
             key.Position += new Vector2(0, Side + Gap);
         }
@@ -41,7 +41,7 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
         bool all = Battle.Asking == Battle.Everybody;
         KeyBox(this, key, Hovers(key), all);
         Icon(this, "call", key.GetCenter() - new Vector2(4, 0), 27, Ink);
-        KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, all ? Ink : Quiet, HorizontalAlignment.Right, Kit.Mark);
+        KeyName(this, Act.AskAllies, key, new Vector2(key.End.X - 4, key.End.Y - 5), 24, all ? Ink : Quiet, HorizontalAlignment.Right, Kit.Small);
         Button(key, _ => Battle.AskAlly(Battle.Everybody), new Tip(T("Ask for help"), T("Then click an enemy or a place. Again: take it back."), Act.AskAllies));
         foreach (int p in allies)
         {
@@ -53,7 +53,7 @@ public sealed partial class AllyPanel(Hud hud) : HudPart(hud)
             DrawRect(key, chosen ? Sea : Hovers(key) ? Ink : colour, false, chosen ? 4 : 3);
             if (now.Plans.Exists(d => (d.Coming >> p & 1) != 0)) Sign(key, now.Plans.Exists(d => (d.There >> p & 1) != 0) ? MarkKind.There : MarkKind.Coming, AllyMarks.ColourOf(p));
             else if (now.Marks.Exists(m => m.Player == p)) Sign(key, now.Marks.Find(m => m.Player == p).Kind, AllyMarks.ColourOf(p));
-            Button(key, _ => Battle.AskAlly(p), new Tip(nation?.Name ?? T("Ally"), T("Asks only this ally.")));
+            Button(key, press => { Battle.AskAlly(p); if (press.DoubleClick) Battle.LookAtAlly(p); }, new Tip(nation?.Name ?? T("Ally"), T("Asks only this ally.")));
         }
     }
 

@@ -15,6 +15,7 @@ public sealed partial class PointerAdvice
         {
             int friend = Battle.HoverUnit;
             if (!Battle.CanEscort(friend)) return (T("click a friendly unit or building"), Quiet);
+            if (Battle.Pending == null && !Hud.Points) return ("", Quiet);
             string name = Battle.Match.World.Types[now.Type[friend]].Name;
             return (later && Battle.Selected.Any(i => Battle.Book.Of(i).Count > 0) ? T($"then stays with {name}") : T($"stays with {name}"), Good);
         }

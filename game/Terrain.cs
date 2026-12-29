@@ -62,7 +62,7 @@ public partial class Terrain : Node3D
             },
         });
         // The simple renderer has no light from the sky in the shadows, so there it gets one colour.
-        if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility")
+        if (Telling.Renderer == "gl_compatibility")
         {
             (_air.AmbientLightSource, _air.AmbientLightColor, _air.AmbientLightEnergy) = (Godot.Environment.AmbientSource.Color, new Color("d2d8d2"), 1.5f);
             _sun.LightEnergy = 1.6f;
@@ -71,7 +71,7 @@ public partial class Terrain : Node3D
         LoadClock.Of("ground: pictures", SetTextures);
         // The sea reaches further than the ground, to beyond what the camera can see.
         AddChild(_surface = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(Land.MapWide + 2360, Land.MapHigh + 2424), Material = _water }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-        if (!OS.GetCmdlineUserArgs().Contains("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
+        if (!Telling.Began("--bare")) AddChild(Scenery = LoadClock.Of("trees, rocks and houses", () => new Scenery(Land, LifeView.Lives(map))));
         if (Scenery != null) AddChild(Undergrowth = new Undergrowth(this));
     }
 
@@ -120,7 +120,7 @@ public partial class Terrain : Node3D
         foreach (ShaderMaterial part in (ReadOnlySpan<ShaderMaterial>)[_ground, _water])
         {
             part.Tell("level", level);
-            part.Tell("preview", OS.GetCmdlineUserArgs().Contains("--stripes") ? 1 : preview);
+            part.Tell("preview", Telling.Began("--stripes") ? 1 : preview);
         }
         // The waves have a time of their own. It is the usual one, only that it can stand still.
         double passed = GetProcessDeltaTime(); // not the clock of the computer: a film that is written picture by picture needs longer than it lasts
@@ -133,7 +133,7 @@ public partial class Terrain : Node3D
         _ground.Tell("damp_line", level + 0.12f + slowly);
         _ground.Tell("high_water", Tides.Still ? level + 0.1f : Tide.FloodLevel / 1000f);
         _ground.Tell("warning", warning);
-        RenderingServer.GlobalShaderParameterSet("sea_line", new Vector2(level, level + 0.12f + damp));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name("sea_line"), new Vector2(level, level + 0.12f + damp));
         if (Land.Ice != null) _water.Tell("loose", Loose(cycle));
         ReachOfShadows(zoom);
     }
@@ -146,7 +146,7 @@ public partial class Terrain : Node3D
         _asked = (share, sun, colour, flash);
         if (_gloom > 0) (share, sun) = (1 - (1 - share) * (1 - 0.42f * _gloom), sun.Lerp(new Color("ff9a5c"), 0.75f * _gloom));
         (_overcast, _flash) = (share, flash);
-        bool simple = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
+        bool simple = Telling.Renderer == "gl_compatibility";
         if (!Hour.IsDay) share *= 0.6f; // it is dark enough
         _sun.LightEnergy = (simple ? 1.6f / Land.Air.SunEnergy : 1) * Hour.Sun * (1 - share) + (simple ? 1.6f : Land.Air.SunEnergy) * 1.3f * flash;
         _sun.LightColor = Hour.Colour.Lerp(Hour.IsDay ? sun : Hour.Colour.Lerp(sun, 0.3f), Math.Min(1, share * 2)).Lerp(new Color("cfe0ff"), Math.Min(1, flash));
@@ -252,7 +252,7 @@ public partial class Terrain : Node3D
         int triangles = 0;
         foreach (ArrayMesh mesh in ground.Seen) triangles += Add(mesh, GeometryInstance3D.ShadowCastingSetting.Off);
         foreach (ArrayMesh mesh in ground.Dark) Add(mesh, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-        if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"ground: {triangles} triangles, {ground.Coarser:F2} times coarser, its shadow {ground.CoarserShadow:F2}");
+        if (Telling.Began("--times")) GD.Print($"ground: {triangles} triangles, {ground.Coarser:F2} times coarser, its shadow {ground.CoarserShadow:F2}");
 
         int Add(ArrayMesh mesh, GeometryInstance3D.ShadowCastingSetting shadow)
         {

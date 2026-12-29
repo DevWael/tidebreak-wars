@@ -14,8 +14,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("Controls")];
 
     private const int KeyWide = 146, ValueWide = 176;
-    /// <summary>The pages of keys have lower lines: they are lists of sixteen.</summary>
-    private static float RowHigh => (Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low : Kit.High) + (Menu.Tight ? 0 : 4);
+    /// <summary>The pages of keys have lower lines: they are lists of sixteen. The others are as high as the longest of them allows.</summary>
+    private static float RowHigh => Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
+        : Kit.High + (Menu.Tight ? 0 : (int)Math.Clamp(12 + (((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y - 1080) / 10, 4, 12));
 
     /// <summary>The player comes back to the part they used last.</summary>
     public static Tab Current { get; private set; } = Tab.Graphics;
@@ -40,7 +41,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     private Label? _noHdr;
     private Label? _own;
     private Button[] _sizeKeys = [];
-    private HBoxContainer _foot = null!;
+    private SlabFoot _foot = null!;
     private Demo? _demo;
     private Facts? _facts;
     private static int _part; // of the controls: 0 for the view and the hints, then the groups of keys, and last what is fixed
@@ -56,14 +57,14 @@ public partial class SettingsScreen(bool overBattle) : Control
         HBoxContainer tabs = Menu.Head(body);
         foreach (Tab tab in Enum.GetValues<Tab>().Where(t => t != Tab.Language)) _tabs.Add(Menu.Key(tabs, TabNames[(int)tab], () => Open(tab), 0, Kit.Low, size: Kit.Text, option: true));
         tabs.SetMeta(PadMenus.Tabs, true);
-        tabs.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0), MouseFilter = MouseFilterEnum.Ignore });
+        tabs.AddChild(new Control { CustomMinimumSize = new Vector2(24, 0), MouseFilter = MouseFilterEnum.Ignore });
         // A globe and the names of languages in their own letters, so that it is found by whoever cannot read the rest.
         Button language = LanguageWindow.Key(tabs, () => Open(Tab.Language));
         language.ToggleMode = true;
         _tabs.Add(language);
         _all = Menu.Row(body, 16);
         _all.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _foot = SlabFoot.Under(body, GoBack).Keys;
+        _foot = SlabFoot.Under(body, GoBack);
         Video.Changed += Refresh;
         Hdr.Changed += Refresh;
         Graphics.Holds = true;
@@ -126,15 +127,15 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void AddFoot(Tab tab)
     {
-        foreach (Node old in _foot.GetChildren().Skip(1)) { _foot.RemoveChild(old); old.QueueFree(); } // the way back stays
+        _foot.OnlyBack();
         if (tab == Tab.Language) return;
-        Menu.Key(_foot, tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), _ => T("Reset controls") }, Reset, 0, Kit.High, size: Kit.Text, icon: "again");
+        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), _ => T("Reset controls") }, "again", Reset);
         // Where nothing stands beside the lines, what there is to say about the one under the mouse stands here.
-        if (tab is Tab.Gameplay or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
+        if (tab is Tab.Gameplay or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
-        Menu.Gap(_foot);
-        Menu.Key(_foot, T("Speed test"), () => Measure?.Invoke(false), 0, Kit.High, size: Kit.Text, icon: "clock");
-        Menu.Key(_foot, T("Find the best for me"), () => Measure?.Invoke(true), 0, Kit.High, size: Kit.Text, icon: "gear");
+        Menu.Gap(_foot.Keys);
+        _foot.Small(T("Speed test"), "clock", () => Measure?.Invoke(false));
+        _foot.Small(T("Find the best for me"), "gear", () => Measure?.Invoke(true));
     }
 
     private void Reset()
@@ -147,8 +148,11 @@ public partial class SettingsScreen(bool overBattle) : Control
 
     private void Head(string name)
     {
-        Label head = Menu.Heading(_rows, name, Kit.Title);
-        if (!Menu.Tight && _rows.GetChildCount() > 1) (head.CustomMinimumSize, head.VerticalAlignment) = (new Vector2(0, 60), VerticalAlignment.Bottom); // away from the lines above it
+        // Away from the lines above it, and near to its own.
+        var place = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("top", _rows.GetChildCount() == 0 ? 0 : Menu.Tight ? 16 : 40), ("bottom", -8)]) place.AddThemeConstantOverride("margin_" + side, room);
+        _rows.AddChild(place);
+        Menu.Heading(place, name, Kit.Title);
     }
 
     /// <summary>Two columns of lines beside each other. The first one takes the next lines.</summary>
@@ -171,6 +175,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             _presets.Add(Menu.Key(row, Video.NameOf(Video.Presets[level]), () => { Video.SetPreset(which); Refresh(); ShowPreset(); }, 140, Kit.Low, size: Kit.Text, option: true));
         }
         _own = Menu.Words(row, "", Kit.Text, Kit.Chosen, Look.Strong);
+        _page.AddChild(new Control { CustomMinimumSize = new Vector2(0, Menu.Tight ? 4 : 16), MouseFilter = MouseFilterEnum.Ignore });
         VBoxContainer[] columns = Columns(_page);
         Head(T("Sharpness"));
         AddList(Setting.Resolution, Setting.Smoothing);
@@ -276,7 +281,7 @@ public partial class SettingsScreen(bool overBattle) : Control
         VBoxContainer[] columns = Columns(_page);
         Head(T("The match"));
         Choice("GameSpeed", T("Speed at the start"), T($"In a match {Keys.Name(Act.Slower)} and {Keys.Name(Act.Faster)} change it."),
-            [.. Battle.Speeds.Select(s => $"{s:0.##}x")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]), Array.IndexOf(Battle.Speeds, 1));
+            [.. Battle.Speeds.Select(s => $"×{s:0.##}")], () => Array.IndexOf(Battle.Speeds, Settings.GameSpeed), n => Settings.SetGameSpeed(Battle.Speeds[n]), Array.IndexOf(Battle.Speeds, 1));
         // The same choice as in the rules of the match set-up. A match keeps the sea that it began with.
         Choice("Sea", overBattle ? T("Speed of the sea, next match") : T("Speed of the sea"), "", // no text
             [.. MatchChoice.Seas.Select(s => s.Name)], () => (int)MatchChoice.OwnSea, n => MatchChoice.SetSea((SeaSpeed)n), (int)MatchChoice.UsualSea);

@@ -39,7 +39,7 @@ public sealed partial class WildView
         AddChild(new MultiMeshInstance3D { Multimesh = look.Stones, CastShadow = GeometryInstance3D.ShadowCastingSetting.On, MaterialOverride = Scenery.Paint("boulder"), CustomAabb = new Aabb(seen.Peak - new Vector3(300, 60, 300), new Vector3(600, 160, 600)) });
         look.Water = new ShaderMaterial { Shader = GD.Load<Shader>("res://surge.gdshader"), RenderPriority = 1 };
         _terrain.Teach(look.Water);
-        look.Water.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        look.Water.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         // High ground stops it, as in the rules: worked out once for each way around.
         const int ways = 180;
         float sea = _terrain.Tides.Level(seen.One.From) / 1000f, reach = seen.One.Reach / 1000f;
@@ -55,8 +55,8 @@ public sealed partial class WildView
             }
             stops.SetPixel(n, 0, new Color(stop, 0, 0));
         }
-        look.Water.SetShaderParameter("stops", Handed.Texture(stops));
-        look.Water.SetShaderParameter("middle", new Vector3(seen.One.X / 1000f, 0, seen.One.Y / 1000f));
+        look.Water.Tell("stops", Handed.Texture(stops));
+        look.Water.Tell("middle", new Vector3(seen.One.X / 1000f, 0, seen.One.Y / 1000f));
         AddChild(look.Wave = new MeshInstance3D { Mesh = RingSheet(), MaterialOverride = look.Water, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-3000, -50, -3000), new Vector3(9000, 200, 9000)), Visible = false });
         return look;
     }
@@ -167,8 +167,8 @@ public sealed partial class WildView
         look.Wave.Visible = run > 0 && runs < seen.One.Reach / 1000f + 60;
         if (!look.Wave.Visible) return;
         float high = run < seen.One.Reach ? Match.WaveHigh(seen.One, run) / 1000f : 1.2f * Mathf.SmoothStep(seen.One.Reach / 1000f + 60, seen.One.Reach / 1000f, runs);
-        look.Water.SetShaderParameter("run", runs);
-        look.Water.SetShaderParameter("height", high * 1.35f);
-        look.Water.SetShaderParameter("level", level);
+        look.Water.Tell("run", runs);
+        look.Water.Tell("height", high * 1.35f);
+        look.Water.Tell("level", level);
     }
 }

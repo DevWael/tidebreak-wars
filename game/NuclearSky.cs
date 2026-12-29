@@ -17,7 +17,7 @@ public sealed partial class NuclearSky : Node3D
     private readonly float _size;
 
     private static MeshInstance3D Thing(Mesh mesh, string shader) => new() { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false, MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>($"res://{shader}.gdshader"), RenderPriority = 4 } };
-    private static void Set(GeometryInstance3D thing, string name, Variant value) => ((ShaderMaterial)thing.MaterialOverride).SetShaderParameter(name, value);
+    private static void Set(GeometryInstance3D thing, string name, Variant value) => ((ShaderMaterial)thing.MaterialOverride).SetShaderParameter(Telling.Name(name), value);
 
     public NuclearSky(float size, int seed)
     {
