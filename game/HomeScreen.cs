@@ -15,7 +15,6 @@ public sealed partial class HomeScreen : Control
     public event Action<string>? Continue;
     /// <summary>The map of the match that CONTINUE goes on with, or nothing.</summary>
     public string? GoesOnAt { get; private set; }
-    private const int Wide = 560;
     private SlabFoot _foot = null!;
 
     public override void _Ready()
@@ -43,9 +42,13 @@ public sealed partial class HomeScreen : Control
         name.AddChild(new Emblem { CustomMinimumSize = tight ? new Vector2(116, 116) : new Vector2(152, 152) });
         VBoxContainer words = Menu.Column(name, tight ? -20 : -28);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Heading(words, T("Tidebreak"), tight ? 104 : 136);
-        Menu.Heading(words, T("W A R S"), Kit.Great, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
-        shade.Under(name, 400);
+        Label tidebreak = Menu.Heading(words, T("Tidebreak"), tight ? 104 : 136), wars = Menu.Heading(words, T("W A R S"), Kit.Great, Menu.Gold);
+        wars.AddThemeConstantOverride("line_spacing", 0);
+        foreach (Label one in (Label[])[tidebreak, wars])
+        {
+            (one.SizeFlagsHorizontal, one.HorizontalAlignment) = (SizeFlags.ShrinkBegin, HorizontalAlignment.Left);
+            one.AddChild(new HomeGlow(one, one.Text, 56));
+        }
         Menu.Gap(top);
         VBoxContainer corner = Menu.Column(top, 4);
         corner.SizeFlagsVertical = SizeFlags.ShrinkBegin;
@@ -57,9 +60,12 @@ public sealed partial class HomeScreen : Control
         HBoxContainer quiet = Menu.Row(corner, 4);
         quiet.Alignment = BoxContainer.AlignmentMode.End;
         if (!isNew) Menu.Link(quiet, T("CREDITS"), () => Credits?.Invoke());
-        Menu.Words(quiet, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
+        Label version = Menu.Words(quiet, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
         quiet.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
-        shade.Under(corner, 260);
+        foreach (Button one in keys.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 24));
+        foreach (Button one in quiet.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 16));
+        version.AddChild(new HomeGlow(version, version.Text, 16));
+        shade.Under(corner, 0.4f, 140);
 
         // ---- Who has never played: a match that begins at once, and one with a base ----
         if (isNew)
@@ -81,7 +87,7 @@ public sealed partial class HomeScreen : Control
 
         // ---- The ways into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 0 : 4);
-        (left.CustomMinimumSize, left.SizeFlagsHorizontal, left.SizeFlagsVertical) = (new Vector2(Wide, 0), SizeFlags.ShrinkBegin, SizeFlags.ExpandFill);
+        (left.CustomMinimumSize, left.SizeFlagsHorizontal, left.SizeFlagsVertical) = (Vector2.Zero, SizeFlags.ShrinkBegin, SizeFlags.ExpandFill);
         left.Alignment = BoxContainer.AlignmentMode.Center;
         // Whoever has begun a match most likely wants to go on with it.
         SaveEntry? newest = Game.Saves.Shelf.List().FirstOrDefault(s => s.Trouble == SaveTrouble.None && !s.Ended);
@@ -117,7 +123,10 @@ public sealed partial class HomeScreen : Control
             if (result is { Won: true, Seconds: { } seconds }) Look.Plain(on, at + new Vector2(36, 8), Records.Time(seconds), Kit.Text, Kit.Ally, font: Look.Strong);
         });
         Way(T("PLAY TOGETHER"), "", () => Together?.Invoke());
-        shade.Under(left, 460, Math.Max(440, left.GetChildren().OfType<HomeWay>().Max(w => w.Reach)));
+        HomeWay[] ways = [.. left.GetChildren().OfType<HomeWay>()];
+        float reach = ways.Max(w => w.Reach), bar = Math.Max(reach, ways.Max(w => w.Second)) + HomeWay.Fade;
+        foreach (HomeWay way in ways) way.Widen(bar);
+        shade.Under(left, 0.7f, 190, reach);
 
         void Way(string called, string about, Action press, Action<CanvasItem, Vector2>? mark = null) => left.AddChild(new HomeWay(called, about, press, mark, tight));
     }
@@ -154,20 +163,24 @@ public sealed partial class HomeScreen : Control
 /// <param name="mark">Painted behind the word also at rest: what happened there, or who waits.</param>
 public sealed partial class HomeWay(string called, string about, Action press, Action<CanvasItem, Vector2>? mark, bool tight) : Button
 {
-    private const int Side = 24;
+    private const int Side = 24, Marked = 96;
+    /// <summary>So far beyond the longest word the blue bar ends.</summary>
+    internal const float Fade = 150;
     private Label? _about;
     private int _size;
 
     /// <summary>So far go its words and what stands behind them.</summary>
-    internal float Reach => Side + Look.Wide(Text, _size, Look.Title) + (mark == null ? 0 : 130);
+    internal float Reach => Side + Look.Wide(Text, _size, Look.Title) + (mark == null ? 0 : 24 + Marked);
+    internal float Second => about == "" ? 0 : Math.Min(520, Side + Look.Wide(Shown(about), Kit.Text, Look.Strong) + 8);
 
     public override void _Ready()
     {
         (Text, Alignment, FocusMode, MouseDefaultCursorShape) = (Shown(called).Caps(), HorizontalAlignment.Left, FocusModeEnum.None, CursorShape.PointingHand);
         CustomMinimumSize = new Vector2(0, tight ? 80 : 84);
-        _size = Menu.Letters(Text, Kit.Great, 520 - 2 * Side - (mark == null ? 0 : 130), Look.Title, true);
+        _size = Menu.Letters(Text, Kit.Great, 520 - 2 * Side - (mark == null ? 0 : 24 + Marked), Look.Title, true);
         bool rtl = Game.Language.Rtl;
-        var lit = new GradientTexture2D { FillFrom = new Vector2(rtl ? 1 : 0, 0), FillTo = new Vector2(rtl ? 0 : 1, 0), Gradient = new Gradient { Colors = [new Color(Kit.Lit, 0.95f), new Color(Kit.Lit, 0)], Offsets = [0.25f, 1] }, Width = 256, Height = 4 };
+        _ground = new Gradient { Colors = [new Color(Kit.Lit, 0.95f), new Color(Kit.Lit, 0)] };
+        var lit = new GradientTexture2D { FillFrom = new Vector2(rtl ? 1 : 0, 0), FillTo = new Vector2(rtl ? 0 : 1, 0), Gradient = _ground, Width = 256, Height = 4 };
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) // no text
         {
             StyleBox ground = state == "normal" ? new StyleBoxEmpty() : new StyleBoxTexture { Texture = lit }; // no text
@@ -185,6 +198,15 @@ public sealed partial class HomeWay(string called, string about, Action press, A
     }
 
     private bool _lit;
+    private Gradient _ground = null!;
+
+    /// <summary>All of them are equally wide.</summary>
+    internal void Widen(float wide)
+    {
+        CustomMinimumSize = new Vector2(wide, CustomMinimumSize.Y);
+        _ground.Offsets = [(wide - Fade) / wide, 1];
+        if (_about != null) _about.OffsetRight = -Fade * 0.8f;
+    }
 
     private void Light(bool on)
     {
@@ -202,16 +224,35 @@ public sealed partial class HomeWay(string called, string about, Action press, A
     }
 }
 
+/// <summary>A soft dark ring around the letters that stand in the sky, so that the sky itself can stay as it is.</summary>
+public sealed partial class HomeGlow(Control of, string text, int most) : Control
+{
+    public override void _Ready()
+    {
+        (MouseFilter, ShowBehindParent) = (MouseFilterEnum.Ignore, true);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    public override void _Draw()
+    {
+        Font font = of.GetThemeFont("font"); // no text
+        int size = of.GetThemeFontSize("font_size"); // no text
+        // Beside a sign the words stand at the end of a key.
+        float x = of is Button key ? Game.Language.Rtl ? key.GetThemeStylebox("normal").ContentMarginLeft : Size.X - key.GetThemeStylebox("normal").ContentMarginRight - font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X : 0; // no text
+        var at = new Vector2(x, (Size.Y - font.GetHeight(size)) / 2 + font.GetAscent(size));
+        for (int wide = most; wide > 0; wide -= most / 8) DrawStringOutline(font, at, text, HorizontalAlignment.Left, -1, size, wide, new Color(HomeShade.Dark, 0.2f));
+    }
+}
+
 /// <summary>
 /// The dark ground behind the words of the first screen, whatever picture or film runs behind it. It follows the words, so it fits every language. It is
 /// worked out only when they move, on a small picture that is stretched.
 /// </summary>
 public sealed partial class HomeShade : Control
 {
-    /// <summary>So dark it is behind every word: also on white the quietest one stays easy to read.</summary>
-    public const float Deep = 0.88f, Above = 0.45f;
+    internal static readonly Color Dark = new(4 / 255f, 13 / 255f, 20 / 255f);
     private const int Across = 240, Down = 135;
-    private readonly List<(Control Words, float Fade, float Wide)> _under = [];
+    private readonly List<(Control Words, float Deep, float Fade, float Wide)> _under = [];
     private ImageTexture? _picture;
 
     public override void _Ready()
@@ -221,30 +262,32 @@ public sealed partial class HomeShade : Control
         Resized += Forget;
     }
 
+    /// <param name="deep">How dark it is behind them, from 0 to 1: enough also on white.</param>
     /// <param name="fade">How far beyond the words it ends.</param>
-    /// <param name="wide">Of a list: so far its words mostly reach. It is dark from the top of the screen to its foot.</param>
-    public void Under(Control words, float fade, float wide = 0)
+    /// <param name="wide">Of a list: so far its words mostly reach. It is dark from the edge of the screen to there, and from its top to its foot.</param>
+    public void Under(Control words, float deep, float fade, float wide = 0)
     {
-        _under.Add((words, fade, wide));
+        _under.Add((words, deep, fade, wide));
         words.ItemRectChanged += Forget;
     }
 
     private void Forget() { _picture = null; QueueRedraw(); }
 
     /// <summary>How dark it is at a place, from 0 to 1.</summary>
-    internal float At(Vector2 place)
+    private float At(Vector2 place)
     {
-        float light = 1 - Above * (1 - Mathf.SmoothStep(0, 1, place.Y / 300)); // the title and the keys beside it hang together
-        foreach ((Control words, float fade, float wide) in _under)
+        float light = 1;
+        foreach ((Control words, float deep, float fade, float wide) in _under)
         {
-            Rect2 box = words.GetGlobalRect().Grow(12);
+            Rect2 box = words.GetGlobalRect();
             if (wide > 0) box = Game.Language.Rtl ? new Rect2(box.End.X - wide, 0, wide, Size.Y) : new Rect2(box.Position.X, 0, wide, Size.Y);
             Vector2 from = box.Position, to = box.End;
             // On to the edges of the screen that are near.
-            if (from.X < 80) from.X = 0;
-            if (to.X > Size.X - 80) to.X = Size.X;
-            if (from.Y < 80) from.Y = 0;
-            light *= 1 - Deep * (1 - Mathf.SmoothStep(0, 1, place.DistanceTo(place.Clamp(from, to)) / fade));
+            if (from.X < 60) from.X = 0;
+            if (to.X > Size.X - 60) to.X = Size.X;
+            if (from.Y < 60) from.Y = 0;
+            if (wide > 0) (from.X, to.X) = Game.Language.Rtl ? (from.X, Size.X) : (0, to.X);
+            light *= 1 - deep * (1 - Mathf.SmoothStep(0, 1, place.DistanceTo(place.Clamp(from, to)) / fade));
         }
         return 1 - light;
     }
@@ -256,7 +299,7 @@ public sealed partial class HomeShade : Control
             var points = new byte[Across * Down * 4];
             for (int n = 0; n < Across * Down; n++)
             {
-                (points[n * 4], points[n * 4 + 1], points[n * 4 + 2]) = (4, 13, 20);
+                (points[n * 4], points[n * 4 + 1], points[n * 4 + 2]) = ((byte)Dark.R8, (byte)Dark.G8, (byte)Dark.B8);
                 points[n * 4 + 3] = (byte)(255 * At(new Vector2((n % Across + 0.5f) / Across, (n / Across + 0.5f) / Down) * Size) + 0.5f);
             }
             using var image = Image.CreateFromData(Across, Down, false, Image.Format.Rgba8, points);
