@@ -223,7 +223,9 @@ public sealed partial class Landscape
                 // The sea reads the slope to find the distance to its shore. A pool pretends to be flat, so it gets no surf.
                 float still = Mathf.SmoothStep(0.2f, 0, height) * Mathf.SmoothStep(-0.15f, 0.12f, wide[n]);
                 Shape[n * 2 + 1] = (Half)(SlopeOf(near, column, row) * (1 - 0.75f * still));
-                Vector3 lean = NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
+                // In the middle of a point the height is the number itself. Only at the rim it takes the longer way.
+                Vector3 lean = column > 0 && column < Wide - 2 && row > 0 && row < High - 2 ? new Vector3(_height[n - 1] - _height[n + 1], 2, _height[n - Wide] - _height[n + Wide]).Normalized()
+                    : NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
                 (_form![n * 4], _form[n * 4 + 1], _form[n * 4 + 2], _form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
             }
         });
