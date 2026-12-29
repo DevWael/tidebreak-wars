@@ -495,7 +495,8 @@ public partial class Screens(Main main, string folder) : Node
     {
         GetViewport().Disable3D = false;
         await Frames(frames);
-        GetViewport().GetTexture().GetImage().SavePng($"{folder}/{name}.png");
+        using Image picture = Hdr.Plain(GetViewport().GetTexture().GetImage());
+        picture.SavePng($"{folder}/{name}.png");
         GD.PrintErr($"{Time.GetTicksMsec() / 1000f:F0} s {name}");
         GetViewport().Disable3D = true;
     }

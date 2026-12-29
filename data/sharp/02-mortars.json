@@ -2,7 +2,7 @@
   "id": "mortars", "campaign": "sharp", "number": 2,
   "title": "Give and Take",
   "map": "Storm Coast",
-  "minutes": 4, "sea": "Slow", "seed": 102, "look": [1290, 810, 200],
+  "minutes": 4, "sea": "Slow", "seed": 217, "look": [1290, 810, 200],
   "briefing": [{"who": "germany", "text": "Hold the fort for four minutes. Their mortars are very good. Sadly.", "mood": "dry, with respect for good machines"}],
   "aim": {"sign": "fortress", "text": "Hold the fort", "number": 240, "time": true},
   "stars": [
