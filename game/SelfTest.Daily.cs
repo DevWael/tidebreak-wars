@@ -56,7 +56,7 @@ public partial class SelfTest
         MatchSetup kept = MatchChoice.Setup(5);
         await Press("Daily challenge");
         await Frames(3);
-        await Press("Play");
+        await Press("START");
         await Frames(2);
         Shoot("daily-loading");
         await Done(() => Running() is { Paused: false } && !main.HasScreen);
@@ -103,7 +103,7 @@ public partial class SelfTest
         Check("the calendar goes back to the first month and no further", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == Records.MonthOf(Daily.First).Caps()));
         await Hit("Day2");
         Check("an older day can be chosen", Page().Chosen == new DateOnly(2026, 12, 2));
-        await Press("Play");
+        await Press("START");
         await Done(() => Running() is { Paused: false } b && b != battle && !main.HasScreen);
         Check("and played", Running()!.Match.Setup.Day == 20261202);
         Check("the player's own choice is untouched", MatchChoice.Setup(5) with { Players = kept.Players } == kept);

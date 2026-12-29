@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only, --soundtest: nobody has to hear anything. It plays a battle of 300 units with every weapon and two
 /// strikes, listens to what comes out of the game, and counts what was asked for, played, joined and cut off.
-/// Options: --soundfile=FILE.wav keeps what was heard, --music looks at the music of the battle and nothing else. It runs without a picture: godot --headless --path game -- --soundtest
+/// Options: --soundfile=FILE.wav keeps what was heard, --before=FOLDER compares the short sounds with the plain files in it, --music looks at the music of the battle and nothing else. It runs without a picture: godot --headless --path game -- --soundtest
 /// </summary>
 public partial class SoundTest(Main main) : Node
 {
@@ -39,8 +39,9 @@ public partial class SoundTest(Main main) : Node
         // One ear before the limiter of the whole game and one behind it.
         AudioServer.AddBusEffect(0, _raw.Capture, 1);
         AudioServer.AddBusEffect(0, _out.Capture);
-        Battle battle = Stage();
-        if (OS.GetCmdlineUserArgs().Contains("--music")) { await ExamineMusic(battle); return; } // a part of its own
+        bool music = OS.GetCmdlineUserArgs().Contains("--music");
+        Battle battle = Stage(music ? 0 : Army);
+        if (music) { await ExamineMusic(battle); return; } // a part of its own
         Sounds sounds = battle.Sounds;
         await Frames(3);
         _raw.Clear();
@@ -81,7 +82,8 @@ public partial class SoundTest(Main main) : Node
     private Vector2 _middle;
 
     /// <summary>Two armies around the vent in the middle, as in the speed test, but with every weapon.</summary>
-    private Battle Stage()
+    /// <param name="army">Units of each side. None for the music: what it is told is made up, and a battle is decided before a busy computer has heard all of it.</param>
+    private Battle Stage(int army)
     {
         Battle battle = main.StartMatch(MatchSetup.Bases(3, null, BotLevel.Easy).With("china", "usa") with { PointsToWin = 1_000_000 }, open: true);
         World world = battle.Match.World;
@@ -97,7 +99,7 @@ public partial class SoundTest(Main main) : Node
         Vector2 centre = new Vector2(world.Map.Wide, world.Map.High) / 2;
         _middle = world.Map.Vents.Select((_, v) => battle.VentPlace(v)).Select(v => new Vector2(v.X, v.Z)).MinBy(v => v.DistanceTo(centre));
         var places = new Dictionary<(Mover, byte), int>();
-        for (int n = 0; n < 2 * Army; n++)
+        for (int n = 0; n < 2 * army; n++)
         {
             byte player = (byte)(n % 2);
             string[] kinds = player == 0 ? Nato : Soviet;

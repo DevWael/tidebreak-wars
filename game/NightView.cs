@@ -86,7 +86,7 @@ public sealed partial class NightView : Node3D
 
     private static void Clear() { foreach (string name in (ReadOnlySpan<string>)["night", "night_area"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4()); }
 
-    private void SetSize() => _picture.Size = Vector2I.One * Sizes[Video.Get(Setting.Effects)];
+    private void SetSize() => _picture.Size = Vector2I.One * Sizes[Video.Own(Setting.Effects)]; // not what a slow battle takes for a moment: another size makes the picture anew
 
     /// <summary>How dark it is at a tick: 0 to 1, and slowly from one to the other.</summary>
     public static float DarkAt(DayClock clock, float tick)

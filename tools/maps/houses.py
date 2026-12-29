@@ -500,7 +500,9 @@ def sheet(names, path, level, cell=(800, 560), columns=3):
 
 def load(name, level):
     gltf, blob = read_glb(OUT / f"{name}.glb")
-    mesh = gltf["meshes"][level]["primitives"][0]
+    # A level that is missing looks like the next coarser one.
+    names = {m["name"]: m for m in gltf["meshes"]}
+    mesh = next(names[f"level{n}"] for n in range(level, 4) if f"level{n}" in names)["primitives"][0]
     p, n, uv = (read(gltf, blob, mesh["attributes"][a]).astype(float) for a in ("POSITION", "NORMAL", "TEXCOORD_0"))
     f = read(gltf, blob, mesh["indices"]).reshape(-1, 3).astype(int)
     return p[f], n[f], uv[f]

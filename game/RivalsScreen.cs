@@ -19,6 +19,12 @@ public sealed partial class RivalsScreen : Control
     /// <summary>For the self-test.</summary>
     internal IReadOnlyList<RivalCard> Cards => _cards;
 
+    /// <summary>Of all who want a revenge the one who lost last. Only this one shows it: ten people cannot all shout.</summary>
+    internal static Rivalry? MostAngry(IEnumerable<Rivalry> all) => all.Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended);
+
+    /// <summary>In words, for the first screen.</summary>
+    internal static string RevengeOf(Rivalry rivalry) => Commanders.Commander.Of(rivalry.Country) is not { } who ? "" : who.Woman ? T($"Revenge: {who.Name}", "woman") : T($"Revenge: {who.Name}");
+
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -36,13 +42,11 @@ public sealed partial class RivalsScreen : Control
         AddChild(root);
         IReadOnlyList<Rivalry> all = Rivalry.All(Records.Book.Matches);
 
-        // The small choices stand at the edge: how good they are, who the player is, and whether they remember.
-        HBoxContainer head = Menu.Head(body);
-        Button[] levels = Menu.Choice(head, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => MatchChoice.SetRivalLevel((BotLevel)n), _tight ? 118 : 132, 48, 21);
-        levels[0].GetParent().SetMeta(PadMenus.Tabs, true);
+        // The small choices stand at the edge: how good they are, and who the player is.
+        Menu.Tabs(body, MatchChoice.LevelNames, (int)MatchChoice.RivalLevel, n => MatchChoice.SetRivalLevel((BotLevel)n), 132);
 
         // Whoever lost last speaks first, before anybody is asked.
-        Rivalry? angry = all.Where(r => r.WantsRevenge).MaxBy(r => r.Last!.Match.Ended);
+        Rivalry? angry = MostAngry(all);
         VBoxContainer rows = Menu.Column(body, _tight ? 12 : 18);
         rows.SizeFlagsVertical = SizeFlags.ExpandFill;
         for (int row = 0; row < 2; row++)
@@ -52,7 +56,7 @@ public sealed partial class RivalsScreen : Control
             foreach (Rivalry rivalry in all.Skip(row * 5).Take(5))
             {
                 if (Nation.Find(rivalry.Country) is not { } nation || RivalMatch.Of(rivalry.Country) is not { } match || Commanders.Commander.Of(rivalry.Country) is not { } who) continue;
-                var card = new RivalCard(rivalry, nation, who, match) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, Name = nation.Id };
+                var card = new RivalCard(rivalry, nation, who, match, rivalry == angry) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, Name = nation.Id };
                 card.Pressed += () => Start?.Invoke(match);
                 card.MouseEntered += () => { Speak(card); Ahead.Want(match.Map, match.Sea); };
                 card.MouseExited += () => { if (_speaks == card) Speak(_first); };
@@ -65,24 +69,19 @@ public sealed partial class RivalsScreen : Control
         Speak(_first);
 
         HBoxContainer foot = Menu.Row(body, _tight ? 12 : 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
         Menu.Gap(foot);
         HBoxContainer flags = Menu.Row(foot, 5);
         flags.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Tag(flags, T("You"), size: 20);
+        Menu.Tag(flags, T("You"), Kit.Rest, Kit.Text);
         var group = new ButtonGroup();
         foreach (Nation nation in Nation.All)
         {
-            Button key = Menu.Key(flags, "", () => MatchChoice.SetCountry(nation.Id), 66, 46, option: true);
+            Button key = Menu.Key(flags, "", () => MatchChoice.SetCountry(nation.Id), 66, Kit.Low, option: true);
             (key.ButtonGroup, key.TooltipText, key.Name) = (group, Shown(nation.Name), "Own-" + nation.Id); // no text
             key.SetPressedNoSignal(nation.Id == MatchChoice.Country);
             key.AddChild(new Flag(key, nation));
         }
-        Menu.Gap(foot);
-        HBoxContainer remember = Menu.Row(foot, 12);
-        remember.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Tag(remember, T("They remember"), size: 20);
-        Menu.Switch(remember, Settings.RivalsRemember, on => { Settings.SetRivalsRemember(on); Speak(_speaks); }).Name = "Remember"; // no text
     }
 
     private void Speak(RivalCard? card)
@@ -105,8 +104,9 @@ public sealed partial class RivalsScreen : Control
         public override void _Draw()
         {
             Vector2 size = nation.Flag.GetSize();
-            size *= Math.Min(48 / size.X, 30 / size.Y);
-            DrawTextureRect(nation.Flag, new Rect2((Size - size) / 2, size), false, key.ButtonPressed ? Colors.White : new Color(1, 1, 1, 0.62f));
+            size *= Math.Min(52 / size.X, 32 / size.Y);
+            DrawTextureRect(nation.Flag, new Rect2((Size - size) / 2, size), false);
+            if (key.ButtonPressed) DrawRect(new Rect2(Vector2.Zero, Size).Grow(-1.5f), Kit.Chosen, false, 3);
         }
     }
 }

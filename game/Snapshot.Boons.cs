@@ -5,7 +5,11 @@ namespace TidebreakWars.Game;
 
 /// <summary>What the player has of powers.</summary>
 /// <param name="NextAt">Points in all that open the next choice, or 0 when none is left.</param>
-public sealed record BoonsView(int Points, int Earned, int NextAt, BoonKind[] Offers, (BoonKind Kind, BoonLack Lack, int Wait)[] Own);
+public sealed record BoonsView(int Points, int Earned, int NextAt, BoonKind[] Offers, (BoonKind Kind, BoonLack Lack, int Wait)[] Own)
+{
+    /// <summary>From the top of the column: what can be chosen, what can be used, and the rest.</summary>
+    public BoonKind[] InOrder => [.. Offers, .. Own.OrderBy(o => o.Lack == BoonLack.None ? 0 : 1).Select(o => o.Kind)];
+}
 
 /// <summary>A power at work that the player may see.</summary>
 /// <param name="Ours">Used by his side.</param>

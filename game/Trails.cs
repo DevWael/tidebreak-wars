@@ -10,6 +10,10 @@ namespace TidebreakWars.Game;
 /// The map is cut into squares, each a picture of its own, and only those with marks on them cost work. Each square has a
 /// border of one point with what its neighbours have there, so nobody sees where one ends.
 /// </para>
+/// <para>
+/// To paint them takes longer than to know them, so that is done beside the drawing. Who calls Follow, Stain, Track or Fade writes down what is to be done, and
+/// a list of that is handed over whole, one after the other, in the order in which it was said. Only the work beside the drawing writes into the marks.
+/// </para>
 /// </summary>
 public sealed class Trails
 {
@@ -44,6 +48,7 @@ public sealed class Trails
     public void Clear()
     {
         Finish();
+        _said.Clear();
         for (int n = 0; n < _marks.Length; n++) if (_marks[n] is { } marks) { Array.Clear(marks); _changed[n] = true; }
         Array.Clear(_last);
     }
@@ -61,7 +66,9 @@ public sealed class Trails
                 for (int column = 0; column < Side; column++) depth[row * Side + column] = (byte)Math.Clamp((_land.HeightAt((left + column + 0.5f) / Fine, (top + row + 0.5f) / Fine) + 10) * 10, 0, 255);
             Volatile.Write(ref _depth[square], depth);
         });
-        return _marks[square] = new byte[Side * Side * 2];
+        var made = new byte[Side * Side * 2];
+        Volatile.Write(ref _marks[square], made);
+        return made;
     }
 
     /// <summary>Leaves a mark at a point where there is no stronger one, also in the borders of the squares beside it.</summary>
@@ -74,7 +81,8 @@ public sealed class Trails
             int square = y * Across + x, at = (inY * Side + inX) * 2 + channel;
             byte[] marks = _marks[square] ?? Marks(square);
             if (mark <= marks[at]) return;
-            (marks[at], _alive[square], _changed[square]) = ((byte)mark, true, true);
+            (marks[at], _alive[square]) = ((byte)mark, true);
+            Volatile.Write(ref _changed[square], true);
             return;
         }
         Put(x, y, inX, inY);
@@ -96,7 +104,8 @@ public sealed class Trails
             byte[] marks = Marks(square);
             if (mark <= marks[at]) return;
             marks[at] = (byte)mark;
-            _alive[square] = _changed[square] = true;
+            _alive[square] = true;
+            Volatile.Write(ref _changed[square], true);
         }
     }
 
@@ -135,23 +144,25 @@ public sealed class Trails
     public void Track(Vector3 place) => Line(new Vector2(place.X, place.Z), new Vector2(place.X, place.Z), 0.8f, 1, 255);
 
     /// <summary>A round mark with a ragged edge: burnt ground after an explosion, or churned water.</summary>
-    public void Stain(Vector3 place, float radius, bool foam, int strength)
+    public void Stain(Vector3 place, float radius, bool foam, int strength) => _said.Add(new Work(What.Stain, new(place.X, place.Z), default, radius, foam ? 1 : 0, strength));
+
+    private void PaintStain(Vector2 place, float radius, bool foam, int strength)
     {
-        Finish();
-        int middleX = (int)(place.X * Fine), middleY = (int)(place.Z * Fine), reach = (int)(radius * Fine * 1.3f);
+        int middleX = (int)(place.X * Fine), middleY = (int)(place.Y * Fine), reach = (int)(radius * Fine * 1.3f);
         for (int row = Math.Max(0, middleY - reach); row <= Math.Min(_high - 1, middleY + reach); row++)
             for (int column = Math.Max(0, middleX - reach); column <= Math.Min(_wide - 1, middleX + reach); column++)
             {
                 float dx = column - middleX, dy = row - middleY, angle = Mathf.Atan2(dy, dx);
-                float edge = radius * Fine * (1 + 0.10f * Mathf.Sin(angle * 3 + place.X) + 0.08f * Mathf.Sin(angle * 7 + place.Z) + 0.07f * Mathf.Sin(angle * 13));
+                float edge = radius * Fine * (1 + 0.10f * Mathf.Sin(angle * 3 + place.X) + 0.08f * Mathf.Sin(angle * 7 + place.Y) + 0.07f * Mathf.Sin(angle * 13));
                 int mark = (int)(strength * Math.Clamp(1.5f * (1 - Mathf.Sqrt(dx * dx + dy * dy) / edge), 0, 1));
                 Mark(column, row, foam ? 1 : 0, mark);
             }
     }
 
-    private void Line(Vector2 from, Vector2 to, float radius, int channel, int strength)
+    private void Line(Vector2 from, Vector2 to, float radius, int channel, int strength) => _said.Add(new Work(What.Line, from, to, radius, channel, strength));
+
+    private void PaintLine(Vector2 from, Vector2 to, float radius, int channel, int strength)
     {
-        Finish();
         from *= Fine;
         to *= Fine;
         radius *= Fine;
@@ -172,10 +183,15 @@ public sealed class Trails
     /// <summary>A quarter of the squares fades in each tick, so the work stays small.</summary>
     public void Fade(float level)
     {
-        Finish();
-        int water = (int)((level + 10) * 10), band = _band;
+        _said.Add(new Work(What.Fade, default, default, 0, _band, (int)((level + 10) * 10)));
         _band = (_band + 1) % Bands;
-        _fading = Beside.Run(() => { for (int square = band; square < _marks.Length; square += Bands) FadeSquare(square); });
+        if (_said.Count > MostSaid) Finish(); // many ticks without a picture
+        Begin();
+    }
+
+    private void PaintFade(int band, int water)
+    {
+        for (int square = band; square < _marks.Length; square += Bands) FadeSquare(square);
 
         void FadeSquare(int square)
         {
@@ -189,13 +205,45 @@ public sealed class Trails
                 if (foam > 0) marks[at * 2 + 1] = (byte)Math.Max(0, foam - 2 - foam / 22);
                 left |= marks[at * 2] > 0 || marks[at * 2 + 1] > 0;
             }
-            (_alive[square], _changed[square]) = (left, true);
+            _alive[square] = left;
+            Volatile.Write(ref _changed[square], true);
         }
     }
 
-    // It goes on beside the drawing until the next marks come, which is nearly a whole tick. A picture may show a square that is half done: it is sent once more.
-    private Task _fading = Task.CompletedTask;
-    private void Finish() { if (!_fading.IsCompleted) _fading.Wait(); }
+    private enum What : byte { Line, Stain, Fade }
+    private readonly record struct Work(What What, Vector2 From, Vector2 To, float Radius, int Channel, int Strength);
+
+    private const int MostSaid = 20_000;
+    private List<Work> _said = [], _done = []; // what is written down for the next time, and the list of the work that is under way
+    private Task _painting = Task.CompletedTask;
+
+    /// <summary>Hands over what was said, if the last list is done. A picture may show a square that is half done: it is sent once more.</summary>
+    private void Begin()
+    {
+        if (_said.Count == 0 || !_painting.IsCompleted) return;
+        _painting.GetAwaiter().GetResult(); // so that nobody misses that something went wrong
+        (_said, _done) = (_done, _said);
+        _said.Clear();
+        List<Work> all = _done;
+        _painting = Beside.Run(() =>
+        {
+            foreach (Work one in all)
+                if (one.What == What.Line) PaintLine(one.From, one.To, one.Radius, one.Channel, one.Strength);
+                else if (one.What == What.Stain) PaintStain(one.From, one.Radius, one.Channel == 1, one.Strength);
+                else PaintFade(one.Channel, one.Strength);
+        });
+    }
+
+    private void Finish() { if (!_painting.IsCompleted) _painting.Wait(); }
+
+    /// <summary>For the self-test: everything that was said is painted now, and what the marks come to.</summary>
+    internal ulong Settle()
+    {
+        while (_said.Count > 0 || !_painting.IsCompleted) { Finish(); Begin(); }
+        ulong sum = 14695981039346656037;
+        foreach (byte[]? marks in _marks) foreach (byte one in marks ?? []) sum = (sum ^ one) * 1099511628211;
+        return sum;
+    }
 
     private const int MostSent = 16; // squares in one frame: as many as a map of 640 m has
     private int _nextSent;
@@ -204,13 +252,14 @@ public sealed class Trails
     /// <param name="reach">How far around the middle of the view, in m.</param>
     public void Send(Vector3 middle, float reach)
     {
+        Begin();
         for (int n = 0, sent = 0; n < _changed.Length && sent < MostSent; n++)
         {
             int square = _nextSent = (_nextSent + 1) % _changed.Length;
-            if (!_changed[square]) continue;
+            if (!Volatile.Read(ref _changed[square])) continue;
             float x = (square % Across + 0.5f) * Square, z = (square / Across + 0.5f) * Square;
             if (Math.Abs(x - middle.X) > reach + Square / 2 || Math.Abs(z - middle.Z) > reach + Square / 2) continue;
-            _changed[square] = false;
+            Interlocked.Exchange(ref _changed[square], false); // before the marks are read: what comes now is sent the next time
             sent++;
             using Image image = Image.CreateFromData(Side, Side, false, Image.Format.Rg8, _marks[square]!);
             Texture.UpdateLayer(image, square);

@@ -70,7 +70,7 @@ public sealed partial class Match
     private bool IsBaseless(int player) => Mission != null && !MissionPlan!.Players[player].Base;
 
     /// <summary>No enemy has a base that somebody could go for: computers stay near their own and wait until they are asked.</summary>
-    internal bool IsSiege => Survival != null || Mission != null && MissionPlan!.Players.All(p => p.Side == 0 || !p.Base);
+    internal bool IsSiege => Survival != null || Isle != null || Mission != null && MissionPlan!.Players.All(p => p.Side == 0 || !p.Base);
 
     /// <summary>A place to capture that nobody can take yet, as its number, or -1.</summary>
     public int Locked => Mission != null && MissionPlan!.Lock is { } shut && Landmarks.Length > 0 && !HasHappened(shut.Until) ? Nearest(shut.Place, Landmarks.Select(l => l.Cell)) : -1;

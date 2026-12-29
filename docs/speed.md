@@ -16,20 +16,23 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 ## The speed test
 
-"Speed test" in Settings, Graphics, when no match is running. It takes one minute and copies its report. Nothing waits for the screen while it measures. A clock gives each part its share of the minute. A slow computer leaves out what is least important, and the report says what that was.
+"Speed test" in Settings, Graphics, when no match is running. It takes about two minutes and copies its report. On a Mac the game ends and begins again by itself twice in the middle. PASS means 40 pictures a second, the slowest 1% not below 30. Nothing waits for the screen while it measures. A clock gives each part its share of the minute. A slow computer leaves out what is least important, and the report says what that was.
 
 | Part | Until second | What it does |
 | --- | --- | --- |
 | Loading | | Storm Coast with bases, 300 units and 24 buildings around a vent, all panels on |
-| The best picture | 20 | From High at 1440p. What one picture takes tells what the others will take, so two or three tries are enough. 14 ms are the limit while the battle stands still |
+| The best picture | 20 | From High at 1440p. What one picture takes tells what the others will take, so two or three tries are enough. 21 ms are the limit while the battle stands still |
 | A battle that goes on | | 9 s. Every picture is noted. When it is too slow, 4 s more with fewer points, until second 34 |
 | What costs most | 45 | The battle stands still and one thing at a time is switched off for an eighth of a second, up to three rounds |
-| Wadden Sea | | 5 s, only when it still fits. It is the map of the first reports |
+| What stops the pictures | | 1,200 units from far away, with the settings of the player, 5 s for each way: V-Sync on and off, plain enlarging, and each kind of change in the middle of a battle timed alone |
+| Part 2, after a new start | | The same battle with the other number of points for the window, V-Sync on and off. Only on a very large screen of a Mac |
+| Part 3, after a new start | | The better number of points, with three pictures on their way and not two |
 
 The report, in its order:
 
 - **The computer**, its window and screen, and the settings of the player.
 - **PASS, CLOSE or FAIL.** PASS is the goal above. Then how many pictures took more than 1.5 times and twice the usual time.
+- **What stops the pictures** (`game/SpeedTest.Causes.cs`): "held up" is how many ms of each second pictures took beyond 34 ms, two turns of a 60 Hz screen. The last lines say in plain words what was best. The points of the window and the pictures on their way are set by the test. V-Sync and enlarging stay as the player has them. "NONE OF THESE" means that the cause is elsewhere: the rules, the clean-up of C# or saving. When the test breaks off, the next start takes its trials back.
 - **The longest pictures**, when they came, and what each is made of. "Scripts" is the work of the game, with its two largest parts. "Setup" is the engine that gets ready what has changed. "Clean-up" is the memory of C# and lies inside the others. "New programs" are shaders that were made at that moment. "Waiting" is mostly the graphics card.
 - **Processor**: the parts of the game (`game/Spent.cs`), the dearest first. The rules run beside the drawing, so their ticks are not a part of a picture.
 - **Saved without it**: each thing is compared with the picture before and after it, so a computer that gets warmer does not matter. "±" is how much the rounds differ. What two things save together is not the sum of both.
@@ -43,15 +46,20 @@ For development: `--speedtest --quick --quit` measures one or two pictures of ev
 
 ## What a slow computer loses
 
-`Graphics` looks at the pictures of 1.5 s at a time, and Godot tells how long the graphics card and the processor worked at each. `Easing` decides (`game/Easing.cs`):
+**What a player chose stays** (the owner, December 29, 2026: "the game switches the quality on its own, I was setting it to High, and it was playable!"). Once somebody has chosen a preset or any setting of the graphics (`Video.Picked`, also in the file), the game never takes lines or another preset from him. While a battle has fewer than 40 pictures a second it may take Effects to Medium and Scenery to Some (`Easing.ForChosen`): nobody misses them, and nothing is made anew for it. Both come back when the battle is over or the settings are opened, and the settings never show it. A file of a version before 0.20 counts as chosen, and what the game had lowered there is forgotten.
 
-- **Early.** When one of them needs more than 93% of the time for a picture twice in a row, something goes before the game stutters. That is only what nobody misses.
+**Where nobody ever chose anything** the game looks for the right level. `Graphics` looks at the pictures of 1.5 s at a time, and Godot tells how long the graphics card and the processor worked at each. `Easing` decides (`game/Easing.cs`):
+
+- **It aims at 40 pictures a second** (`Graphics.Aim`), not at 58 as before: High with 1440 lines takes 28 ms on the Mac of the owner, and he calls it playable.
+- **Not in a battle.** What a battle asks for waits until it pauses or ends (`Graphics.Fights`). In the first 20 s of a match nobody fights, so it may happen there. Only under 20 pictures a second it happens at once.
 - **From the one who is slow.** Fewer points do nothing for a processor.
-- **Little by little.** No more goes than is needed. The player is only told when one can see it.
+- **Little by little.** No more goes than is needed. The player is only told when one can see it. Before it is late only what nobody misses goes.
 - **Far too slow** (less than 70% of the wanted rate, and the graphics card is the reason): at once to a preset and a number of points that fit, `Graphics.Easier`.
-- **Pictures are late, but nobody is busy:** then it is another program. Only what nobody misses goes. When it stays like that three times, it counts as the graphics card.
+- **Pictures are late, but nobody is busy:** then they wait for the screen or for another program, and a plainer picture does not help. Nothing goes. Before, the third time counted as the graphics card. That took the game down to 743 lines without need.
 - **At a high speed of the game** the pictures can wait for the rules. No setting helps there, so nothing is lowered for it (`Strain.Wait`).
 - It never goes up again by itself, so it cannot swing.
+
+**Every step was a freeze.** `DirectionalSoftShadowFilterSetQuality` throws away all finished programs of all 3D shaders, also when the value is the same (Godot 4.8: `renderer_scene_render_rd.cpp`, `scene_shader_forward_clustered.cpp`, `set_default_specialization`). The next picture waits until each shader has its large program again. `Graphics.Apply` called it at every change of any setting, at each step down and at the start of each match. Now only when the value is another one.
 
 | Order | For the graphics card | For the processor |
 | --- | --- | --- |
@@ -62,6 +70,18 @@ For development: `--speedtest --quick --quit` measures one or two pictures of ev
 Plants and people go one by one over some seconds. The setting V-Sync was set anew with every change, which made all pictures of the window anew; now only when it is another one. Another number of lines still makes the pictures of the 3D view anew once. So a step is at least 5%, and there are few of them. Anti-aliasing and contact shading need other shaders, so they come late.
 
 How much each thing costs is an estimate from the measurements of version 0.13. The next report of the speed test says it for the new game: put its numbers into `Easing.Points`, `Easing.Always` and `Easing.Chores`.
+
+## A very large window of a Mac
+
+The screen of the owner has 6720 x 3780 points: 25 million. The panels, the enlarging of the 3D picture and the way to the screen paint all of them in every picture, and the system has to join the window with the others. A picture for the window takes about 100 MB, and there are three. So with more than about 3840 x 2160 the game asks for half of the points along each side, 3360 x 1890 here, and macOS makes the window large (`game/WindowPoints.cs`). The 3D picture keeps its own number of lines, at most those of the window: Ultra has 1890 there and not 2160.
+
+- **How.** Godot reads `display/window/dpi/allow_hidpi` once, before the window opens (`main.cpp`, `display_server_macos.mm`), and never again. So it stands in `user://window.cfg`, which `config/project_settings_override` names. On such a screen the first start writes the file, ends and begins once more by itself. When the file cannot be written nothing happens, and a start that finds the right file never begins again.
+- **Beginning again** works for the finished program and from a checkout (`Godot --path game`): there the folder is given first, or the engine would show its list of projects. Arguments that the engine uses itself (`--resolution`) are lost, `Godot --path game` has none. `tools/begin-again.sh` makes up such a screen on Linux: the second start is the game, and there is no third. In Godot's source the Mac opens the same bundle with the same arguments and adds the folder once more at the end, which does no harm.
+- **Who wants all points:** the switch "Sharpest text" on the page Video. Only a Mac with such a screen shows it, and it counts from the next start.
+- **The Mac's own screen** (3456 x 2168) stays as it is.
+- **How it looks:** the settings were drawn with 6720 x 3780 and with 3360 x 1890 and then enlarged softly. Only from very near a letter is a little softer.
+- **Proven:** the file is read before the window opens (tried with the engine), and the sizes (source). **Not proven, there was no Mac:** how much time it saves, that macOS enlarges it softly, and that the program begins again by itself. If that fails, the second start by hand is right.
+- **Not taken:** the stretch mode "viewport" leaves the window at 25 million points and enlarges with hard squares. Making the layer smaller behind the back of the engine breaks its sizes.
 
 ## What Godot does with our settings
 

@@ -37,11 +37,16 @@ public sealed partial class SelfTest
             Check("one can play on from there", page.PlayKey is { Disabled: false } && Fits() && Inside());
             Shoot("story-play");
             int wanted = (int)page.Map.Tick;
+            // Three ships went down: one before that moment that he saw, one that only the enemy saw, and one afterwards.
+            int hull = Enumerable.Range(0, battle.Match.World.Types.Count).First(t => battle.Match.World.Types[t] is { Mover: Mover.Ship, IsSnare: false });
+            var down = (List<Sunk>)typeof(SunkList).GetField("_all", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(main.FilmWork!.Show.Sunken)!;
+            lock (down) { down.Clear(); foreach ((int when, long known) in ((int, long)[])[(wanted - 50, 1), (wanted - 40, 2), (wanted + 400, 3)]) down.Add(new Sunk(hull, 1, 1, 800_000, 800_000, 0, 1000, 5, when, when, known)); }
             await Tap(Key.Enter); // the golden key
             await Done(() => Running() is { Replay: null } next && next != battle && !main.HasScreen);
             Battle again = Running()!;
             await Until(() => again.Frozen, 60);
             Check("it is the match of that moment, and it waits for the first order", again.WhatIf && Math.Abs(again.Match.World.Tick - wanted) <= 6 && again.Frozen && again.Match.Winner < 0 && again.Match.Log.Count > 0, $"tick {again.Match.World.Tick} for {wanted}, stands still: {again.Frozen}");
+            Check("the ships that he had seen go down before it lie there again, and no others", again.SunkShips is [{ } lies] && lies.Tick == wanted - 50, $"{again.SunkShips.Count}");
             Shoot("story-played-on");
             HideWorld(again);
             int thought = again.Match.Log.Count(o => o.Command.Player == 1);
@@ -80,6 +85,19 @@ public sealed partial class SelfTest
             await Until(() => Find<ResultScreen>(main).Any(), 60);
             Check("B leads back to the table", Find<ResultScreen>(main).Any());
 
+            // ---- Friends who have watched still sit there ----
+
+            Together.Table alone = TogetherScreen.FirstTable();
+            Together.Session session = Together.Session.Host(new Together.UdpCarrier(onlyHere: true), Identity.Passport, alone with { Chairs = [.. alone.Chairs.Select((c, n) => new Together.Chair(n == 0 ? Together.ChairKind.Open : n == 1 ? Together.ChairKind.Computer : Together.ChairKind.Closed, n % 2))] }, version: Main.Version);
+            await Done(() => session.Stage == Together.Stage.Table && session.Start(Seed));
+            await Done(() => { session.Look(); return session.TakeArrival() != null; });
+            session.Loaded();
+            main.RunForPictures(session);
+            await Open();
+            Check("nobody plays on from a moment as long as friends sit with him: that would throw them out", Page().PlayKey == null && main.Friends == session && session.Stage == Together.Stage.Playing);
+            await Tap(Key.Escape);
+            await Until(() => Find<ResultScreen>(main).Any(), 60);
+
             // ---- From the page of replays, in Arabic and with the largest letters ----
 
             Input.ParseInputEvent(new InputEventMouseMotion { Position = new Vector2(300, 300), GlobalPosition = new Vector2(300, 300), Relative = new Vector2(40, 0) });
@@ -94,7 +112,7 @@ public sealed partial class SelfTest
                 Video.Set(Setting.InterfaceSize, size);
                 main.ShowHome();
                 await Frames(3);
-                await Click(FindButton(main, Shown(T("Replays")).Caps())!.GetGlobalRect().GetCenter(), MouseButton.Left);
+                await Press("REPLAYS");
                 await Frames(4);
                 await Open(page: true);
                 page = Page();

@@ -10,9 +10,9 @@ public sealed class ComebackTests
     private const int Minute = Chronicle.Minute;
 
     // A person against a computer. What a second computer would order is given as a person gives it: before a tick, and not in the middle of it.
-    private static (Tape Tape, ulong At, int Tick) Played(int minutes, int moment, Func<Match, Command?>? also = null)
+    private static (Tape Tape, ulong At, int Tick) Played(int minutes, int moment, Func<Match, Command?>? also = null, MatchSetup? other = null)
     {
-        MatchSetup setup = MatchSetup.Teams(4, "Wadden Sea", "1v1", BotLevel.Hard);
+        MatchSetup setup = other ?? MatchSetup.Teams(4, "Wadden Sea", "1v1", BotLevel.Hard);
         setup.Players[0] = setup.Players[0] with { Computer = null };
         var model = new Match(setup);
         model.StandIn(0, BotLevel.Medium);
@@ -58,6 +58,24 @@ public sealed class ComebackTests
         (MatchState shown, Projector projector) = Projector.Begin(next);
         while (shown.Match.World.Tick < next.Ticks) projector.Step(shown.Match);
         Assert.Equal(next.Last, shown.Match.Fingerprint());
+    }
+
+    [Theory]
+    [InlineData("isle"), InlineData("isle with a friend"), InlineData("survival"), InlineData("harbour")]
+    public void So_it_is_against_the_island_the_waves_and_at_the_harbour(string kind)
+    {
+        MatchSetup setup = kind switch
+        {
+            "isle" => MatchSetup.AgainstIsle(4, NewCoast.SkerryBay.Title, BotLevel.Hard, [BotLevel.Hard]),
+            "isle with a friend" => MatchSetup.AgainstIsle(5, NewCoast.SkerryBay.Title, BotLevel.Hard, BotLevel.Hard, BotLevel.Medium),
+            "survival" => MatchSetup.Bases(6, BotLevel.Hard, BotLevel.Hard) with { Survival = true, Boons = true, Giants = true },
+            _ => MatchSetup.Bases(7, BotLevel.Hard, BotLevel.Hard) with { Harbour = true, Boons = true, Giants = true, Wild = true, Landmarks = true },
+        };
+        (Tape tape, ulong print, int tick) = Played(9, 5 * Minute + 77, other: setup);
+        using Comeback back = Wait(new Comeback(tape, 0));
+        Assert.Null(back.Wrong);
+        Assert.Equal(tape.Ticks, back.Proven);
+        Assert.Equal(print, back.At(tick).Match.Fingerprint());
     }
 
     [Fact]

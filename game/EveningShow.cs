@@ -57,7 +57,8 @@ public sealed partial class EveningShow(Main main, string how) : Node
             if (IsHost)
             {
                 await Until(() => session.Table!.Missing == null, "all are ready"); // no text
-                Press(round == 1 ? "Go" : round == 2 ? "NextSides" : people > 2 && round % 2 == 1 ? "NextTeams" : "NextCoast"); // no text
+                if (round > 2) { Press(people > 2 && round % 2 == 1 ? "NextTeams" : "AnotherCoast"); await Wait(2); } // no text
+                Press(round == 2 ? "NextSides" : "Go"); // no text
             }
             await Until(() => main.BattleTogether is { Now.Tick: > 0 }, "the match runs"); // no text
             Battle battle = main.BattleTogether!;

@@ -496,37 +496,54 @@ public sealed partial class Map
         }
     }
 
+    // Neighbours are joined in one sweep from the first cell to the last, and each piece is known by its first cell. So the pieces get
+    // their numbers in the order of their first cells. It happens in the middle of a match too, when the ground changes.
     private void FindRegions(Mover mover)
     {
-        int[] region = _region[Lane(mover)];
-        Array.Clear(region);
-        var queue = new Queue<int>();
-        int next = 0;
+        int[] region = _region[Lane(mover)], first = System.Buffers.ArrayPool<int>.Shared.Rent(Cells);
+        // The same as EverOpen, IsBarred and IsGroundFor, without looking for their lists at each cell.
+        int[] closed = _closedFrom[Sea(mover)], floor = Floor;
+        bool[] barred = _barred[Lane(mover)];
+        bool ship = mover == Mover.Ship, ice = HasIce && mover != Mover.Land;
+        for (int cell = 0, x = 0; cell < first.Length && cell < closed.Length && cell < barred.Length && cell < floor.Length; cell++, x = x + 1 == Width ? 0 : x + 1)
+        {
+            if (closed[cell] == Always || barred[cell]) { first[cell] = -1; continue; }
+            int own = cell;
+            if (cell >= Width && first[cell - Width] >= 0 && Joins(floor[cell - Width], floor[cell])) own = First(cell - Width);
+            if (x != 0 && first[cell - 1] >= 0 && Joins(floor[cell - 1], floor[cell]) && First(cell - 1) is var left && left != own)
+            {
+                if (own != cell) first[Math.Max(left, own)] = Math.Min(left, own);
+                own = Math.Min(left, own);
+            }
+            first[cell] = own;
+        }
         List<int> sizes = _regionSize[Lane(mover)];
         sizes.Clear();
         sizes.Add(0); // no region
-        for (int start = 0; start < Cells; start++)
+        for (int cell = 0; cell < region.Length; cell++)
         {
-            if (region[start] != 0 || !EverOpen(mover, start) || IsBarred(mover, start)) continue;
-            region[start] = ++next;
-            sizes.Add(0);
-            queue.Enqueue(start);
-            while (queue.TryDequeue(out int cell))
-            {
-                sizes[next]++;
-                int x = cell % Width, y = cell / Width;
-                if (x > 0) Visit(cell, cell - 1);
-                if (x < Width - 1) Visit(cell, cell + 1);
-                if (y > 0) Visit(cell, cell - Width);
-                if (y < Height - 1) Visit(cell, cell + Width);
-            }
-            void Visit(int from, int to)
-            {
-                if (region[to] != 0 || !EverOpen(mover, to) || !IsGroundFor(mover, from, to)) return;
-                region[to] = next;
-                queue.Enqueue(to);
-            }
+            if (first[cell] < 0) { region[cell] = 0; continue; }
+            if (first[cell] == cell) { region[cell] = sizes.Count; sizes.Add(1); continue; }
+            region[cell] = region[first[cell]]; // that one lies before it and has its number already
+            sizes[region[cell]]++;
         }
+        System.Buffers.ArrayPool<int>.Shared.Return(first);
+
+        bool Joins(int one, int other) => ship || Math.Abs(one - other) <= MaxStep || ice && Math.Abs(Math.Max(0, one) - Math.Max(0, other)) <= MaxStep;
+        int First(int cell)
+        {
+            while (first[cell] != cell) cell = first[cell] = first[first[cell]];
+            return cell;
+        }
+    }
+
+    /// <summary>The ways out of some cells and of all around them, for everybody. No cell may lie at the edge of the map.</summary>
+    private void FindStepsAround(ReadOnlySpan<int> cells)
+    {
+        var near = new HashSet<int>(cells.Length * 2);
+        foreach (int cell in cells) for (int n = 0; n < 9; n++) near.Add(cell + (n / 3 - 1) * Width + n % 3 - 1);
+        int[] all = [.. near];
+        Parallel.ForEach(_movers, mover => { foreach (int cell in all) FindSteps(mover, cell); });
     }
 
     private void FindRetreatTimes(int team, Mover mover)
