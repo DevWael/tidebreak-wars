@@ -76,6 +76,7 @@ internal static class Minds
     {
         bool air = Environment.GetCommandLineArgs().Contains("air");
         double onTheWay = 0, atTheGoal = 0;
+        long drowned = 0;
         // Of a hundred, how many lie over somebody else as seen from above: nearer than two thirds of what both need from the middle to the bow.
         static double Tangled(World world, int count)
         {
@@ -146,7 +147,7 @@ internal static class Minds
                 if (tanks.Length > 0 && guns.Length > 0) lock (_order) _order.Add((tanks.Average(i => world.X[i] * ux + world.Y[i] * uy) - guns.Average(i => world.X[i] * ux + world.Y[i] * uy)) / ul / 1000);
             }
             int[] times = [.. arrived.Select(a => a < 0 ? 6000 : a).Order()];
-            lock (rows) { onTheWay += tangled / Math.Max(1, tangles); atTheGoal += there; }
+            lock (rows) { onTheWay += tangled / Math.Max(1, tangles); atTheGoal += there; drowned += world.LostToWater[0]; }
             lock (rows) rows.Add((times[count / 10] / 20.0, times[count / 2] / 20.0, times[count * 9 / 10] / 20.0, wide / Math.Max(1, looks), 100.0 * (world.Stuck - stuck) / Math.Max(1, lived), 100.0 * turns / Math.Max(1, lived), lead / Math.Max(1, leads), 100.0 * arrived.Count(a => a < 0) / count));
 
             bool Good(int cell) => land.NeverCloses(Mover.Land, cell) && land.CanPark(Mover.Land, cell);
@@ -154,7 +155,7 @@ internal static class Minds
         });
         Console.WriteLine($"{units} units, {rows.Count} trips, {order}, {wits}: one of ten after {rows.Average(r => r.First):F0} s, half {rows.Average(r => r.Middle):F0} s, nine of ten {rows.Average(r => r.Last):F0} s, between them {rows.Average(r => r.Last - r.First):F0} s; "
             + $"apart on the way {rows.Average(r => r.Wide):F0} m, tanks before guns and engineers {rows.Average(r => r.Lead):F0} m, there {_order.DefaultIfEmpty(0).Average():F0} m, stuck {rows.Average(r => r.Stuck):F2}%, turning back {rows.Average(r => r.Turns):F2}%, not there after 5 min {rows.Average(r => r.Missing):F1}%");
-        Console.WriteLine($"   over each other: on the way {onTheWay / rows.Count:F1}%, at the goal {atTheGoal / rows.Count:F1}%");
+        Console.WriteLine($"   over each other: on the way {onTheWay / rows.Count:F1}%, at the goal {atTheGoal / rows.Count:F1}%; drowned {drowned} of {units * rows.Count}");
         return 0;
     }
 

@@ -112,6 +112,10 @@ Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and G
 
 One battle of two minutes on Wadden Sea took 11% longer (2.63 and 2.93 ms). Of that the rule is about 3%, measured in the same battle without stepping. The rest is another battle: who does not stand in his friend's way gets to shoot, so 23% were firing and not 20%, and 768 were left and not 746. Shots and looking for targets are what a tick is made of.
 
+**Two fresh judges** saw six crowded moments, the same matches with the last 8 seconds without and with it. Both chose the new ones. Crowds (can one count them, and tell whose each is): 3.5 → 5.5 and 3.5 → 4.5; all nine measures: 6.2 → 6.6 and 5.9 → 6.1. The shore gained most. Still named: the bank at night, where blue and teal are one dark knot, and the middle of the fight in the smoke.
+
+![Without it on the left, with it on the right, after 8 seconds](../design/shots/look-crowds.jpg)
+
 **Tried and taken out: real rows.** Three lanes beside the way made groups 8% later and left as many over each other as without them. The way leads through the middle of cells, and whoever drives beside it gets stuck at each corner.
 
 ## What it costs
