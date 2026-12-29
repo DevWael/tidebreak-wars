@@ -613,9 +613,23 @@ public sealed partial class Match
     private void EndOfIsle()
     {
         if (Winner >= 0 || World.Isle is { FellAt: > 0 }) return;
-        for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { HandOver(); return; }
+        for (int p = 0; p < Raider; p++) if (!Players[p].Out && HasCore(p)) { TellWhoFell(World.Isle!); HandOver(); return; }
         for (int p = 0; p < Raider; p++) Players[p].Out = true;
         Winner = Setup.Players[Raider].Side;
+    }
+
+    /// <summary>As in survival: a person whose last base is gone gets back what he had paid for, and all hear of it. When a friend has given him a new one they hear that too.</summary>
+    private void TellWhoFell(Isle isle)
+    {
+        if (isle.Defenders < 2) return;
+        for (int p = 0; p < Raider; p++)
+        {
+            if (Setup.Players[p].Computer != null || Players[p].Out || HasCore(p) == ((isle.Down >> p & 1) == 0)) continue;
+            isle.Down ^= 1 << p;
+            bool fell = (isle.Down >> p & 1) != 0;
+            if (fell) while (Players[p].Queue.Count > 0) GiveBack(Players[p], Players[p].Queue.Count - 1);
+            Tell(fell ? EventKind.PlayerDown : EventKind.PlayerUp, p, -1);
+        }
     }
 
     private void AddIsle(ref Hash hash)

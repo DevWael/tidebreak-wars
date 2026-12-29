@@ -211,4 +211,29 @@ public class IsleTests
         for (int t = 0; t < 70 * Second; t++) { match.Isle.Marks.Clear(); match.Step(); }
         Assert.True(world.SlotOf(id) >= 0, "he is gone");
     }
+
+    [Fact]
+    public void Who_loses_his_last_base_among_friends_gets_back_what_he_had_paid_and_all_hear_of_it()
+    {
+        Match match = new(MatchSetup.AgainstIsle(3, SkerryBay.Title, BotLevel.Easy, null, null));
+        World world = match.World;
+        for (int t = 0; t < 40; t++) match.Step();
+        int plant = Enumerable.Range(0, world.Types.Count).First(t => world.Types[t] is { Role: Role.Power } && match.WhyNot(0, t) == Lack.None);
+        match.Give(new Command(0, OrderKind.Build, -1, -1, [match.MakerFor(0, plant)], Type: plant));
+        for (int t = 0; t < 100; t++) match.Step();
+        int paid = match.Players[0].Queue.Sum(j => j.Paid), money = match.Players[0].Money;
+        Assert.True(paid > 0);
+        world.KeepEvents = true;
+        world.Events.Clear();
+        for (int i = 0; i < world.Count; i++) if (world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).KeepsAlive) world.Remove(i, EventKind.Destroyed);
+        match.Step();
+        Assert.Empty(match.Players[0].Queue);
+        Assert.InRange(match.Players[0].Money, money + paid, money + paid + 100);
+        Assert.Contains(world.Events, e => e is { Kind: EventKind.PlayerDown, Unit: 0 });
+        Assert.True(match.Winner < 0 && !match.Players[0].Out);
+        int vehicle = world.Add(match.Own(1, Role.BaseVehicle), 1, world.Map.Front(world.StartOf(1)));
+        match.Give(new Command(1, OrderKind.GiveUnits, -1, -1, [world.IdOf(vehicle)], Type: 0));
+        for (int t = 0; t < 2; t++) match.Step();
+        Assert.Contains(world.Events, e => e is { Kind: EventKind.PlayerUp, Unit: 0 });
+    }
 }
