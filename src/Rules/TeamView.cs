@@ -177,7 +177,7 @@ public sealed class TeamView
     private bool Shows(int unit)
     {
         int x = _world.X[unit], y = _world.Y[unit];
-        if (_world.OfIsle(unit)) return _world.ShowsPart(unit, _watch);
+        if (_world.OfIsle(unit)) return !_world.IsShut(unit); // nothing so large can hide, and whoever knows where it is knows where its guns are
         if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
         if (_world.Kind[unit] == Mover.Air && !_world.HugsGround(unit) || _world.TypeOf(unit).IsGiant) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
         if (_world.Kind[unit] != Mover.Fixed) return false;

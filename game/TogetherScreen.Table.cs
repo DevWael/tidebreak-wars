@@ -55,7 +55,7 @@ public sealed partial class TogetherScreen
     {
         int room = MatchChoice.Room;
         return new Table(FrameNow(),
-            [.. Enumerable.Range(0, MatchChoice.Survival || MatchChoice.Isle ? Math.Min(Table.MostDefenders, room - 1) : room).Select(n => n == 0 ? new Chair(ChairKind.Open, 0, MatchChoice.Country, MatchChoice.Colour, MatchChoice.Start ?? -1) : new Chair(n == 1 ? ChairKind.Open : ChairKind.Closed, MatchChoice.Survival ? 0 : Math.Min(n, MatchChoice.Teams - 1)))], MatchChoice.Survival ? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null);
+            [.. Enumerable.Range(0, MatchChoice.Survival || MatchChoice.Isle ? Math.Min(Table.MostDefenders, room - 1) : room).Select(n => n == 0 ? new Chair(ChairKind.Open, 0, MatchChoice.Country, MatchChoice.Colour, MatchChoice.Start ?? -1) : new Chair(n == 1 ? ChairKind.Open : ChairKind.Closed, MatchChoice.Survival || MatchChoice.Isle ? 0 : Math.Min(n, MatchChoice.Teams - 1)))], MatchChoice.Survival || MatchChoice.Isle ? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null);
     }
 
     // ---- The page ----
@@ -328,7 +328,7 @@ public sealed partial class TogetherScreen
         public void Show(Table table, int me)
         {
             (_chairs, _plan) = (table.Chairs, MatchChoice.PlanOf(table.Frame.Map));
-            int places = _plan.Starts.Length > 2 ? _plan.Starts.Length : 0;
+            int places = _plan.Starts.Length > 2 && !table.Frame.Isle ? _plan.Starts.Length : 0;
             while (_keys.Count > places) { Button last = _keys[^1]; _keys.RemoveAt(_keys.Count - 1); RemoveChild(last); last.QueueFree(); }
             while (_keys.Count < places)
             {

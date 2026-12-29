@@ -167,7 +167,7 @@ public sealed partial class TogetherScreen
                     (Action<CanvasItem, Rect2>)((on, room) => PaintColour(on, room, o.c)), (Action)(() => { CloseList(); Put(at, Now(at) with { Colour = o.c }); }))),
             ]));
             colour.CustomMinimumSize = new Vector2(field, high);
-            if (places > 2)
+            if (places > 2 && !_shown!.Frame.Isle) // everybody has his place before the island
             {
                 Button place = Field(row, $"Place{at}", field, mayDress, (on, room) => SetupScreen.PaintPlace(on, room, chair.Start < 0 ? null : chair.Start), under => OpenList(under, T($"Start place: {whose}"), 3, // no text
                 [
