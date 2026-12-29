@@ -163,7 +163,8 @@ public sealed partial class Match
                     if (stands && tick < truck.Shy && NearestBase(slot) is >= 0 and var hall && World.DistanceBetween(slot, hall) > 40_000) Send(truck, slot, DockOf(hall));
                     return truck with { Job = TruckJob.Idle, Asked = tick + AskAgain };
                 }
-                if (IsAtWalls(slot, dock))
+                // Not on a slope: from there it would be sent aside before it has unloaded, again and again.
+                if (IsAtWalls(slot, dock) && (Map.CanPark(World.Kind[slot], cell) || !Map.CanPark(World.Kind[slot], DockOf(dock))))
                 {
                     if (truck.Load == 0) return truck with { Job = TruckJob.Idle, Since = tick, Asked = 0 };
                     World.Give(new Command((byte)player, OrderKind.None, -1, -1, [truck.Unit]));
@@ -196,8 +197,17 @@ public sealed partial class Match
         return dx * dx + dy * dy <= reach * reach;
     }
 
-    /// <summary>In front of the gate of a refinery.</summary>
-    private int DockOf(int refinery) => Math.Clamp(World.CellOf(refinery) + Map.South(World.StartOf(World.Player[refinery])) * (World.TypeOf(refinery).Deep / 2 + 4) * Map.Width, 0, Map.Cells - 1);
+    /// <summary>In front of the gate of a refinery, or at another side of it when nobody can stand there: on a slope, at a cliff or before another building.</summary>
+    private int DockOf(int refinery)
+    {
+        int middle = World.CellOf(refinery), south = Map.South(World.StartOf(World.Player[refinery])), region = Map.Region(Mover.Land, middle), x = middle % Map.Width, y = middle / Map.Width;
+        int deep = World.TypeOf(refinery).Deep / 2 + 4, wide = World.TypeOf(refinery).Wide / 2 + 4;
+        int gate = Math.Clamp(middle + south * deep * Map.Width, 0, Map.Cells - 1);
+        if (Map.CanPark(Mover.Land, gate)) return gate;
+        foreach ((int dx, int dy) in ((int, int)[])[(south * wide, 0), (-south * wide, 0), (0, -south * deep)])
+            if (x + dx >= 0 && x + dx < Map.Width && y + dy >= 0 && y + dy < Map.Height && middle + dy * Map.Width + dx is var side && Map.CanPark(Mover.Land, side) && Map.Region(Mover.Land, side) == region) return side;
+        return gate;
+    }
 
     private bool IsAtWalls(int slot, int building)
     {
