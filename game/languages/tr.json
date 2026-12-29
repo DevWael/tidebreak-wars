@@ -1972,7 +1972,7 @@
   "attack-move": "hücum",
   "retreat": "çekil",
   "menu": "menü",
-  "without legs": "ayaksız",
+  "without sea legs": "ayaksız",
   "sea legs": "deniz ayağı",
   "Held {0} s: hit it now": "{0} sn tutuldu: şimdi vurun",
   "{0} pulls: drive away": "{0} çekiyor: uzaklaşın",
@@ -2207,7 +2207,7 @@
   "Not here": "Burada olmaz",
   "Earns only {0}% here": "Burada kazanç %{0}",
   "Sea legs: works in high water, +{0}": "Deniz ayağı: sular yüksekken de çalışır, +{0}",
-  "{0}: without legs": "{0}: ayaksız",
+  "{0}: without sea legs": "{0}: ayaksız",
   "Floods: stops in high water": "Su basar: sular yüksekken durur",
   "{0}: sea legs, {1} more": "{0}: deniz ayağı, {1} fazla",
   "Sea legs: +{0}": "Deniz ayağı: +{0}",
@@ -2965,7 +2965,9 @@
   "Draw a plan": "Plan çiz",
   "Draw a plan (hold)": "Plan çiz (basılı tut)",
   "Line: go. Ring: hold. Cross: not here": "Çizgi: git. Halka: bekle. Çarpı: burası değil",
-  "Draw your plan on the map. In the match, hold:": "Planını haritaya çiz. Maçta basılı tut:"
+  "Draw your plan on the map. In the match, hold:": "Planını haritaya çiz. Maçta basılı tut:",
+  "HDR": "HDR",
+  "Not on this screen": "Bu ekranda yok"
  },
  "help": {
   "How to play": "Nasıl oynanır",

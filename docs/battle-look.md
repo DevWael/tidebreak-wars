@@ -82,6 +82,49 @@ From round 3 on "before" is always round 1, the last version that both had chose
 - The yard of a building is painted once into the picture of the tracks and stays when the building is gone. It comes only from what the player sees, so it betrays nobody.
 - Tracks are never deeper than 195 of 255: what is above that is a yard.
 
+## Crowds that can be read
+
+What no light could repair: many units in one place lay over each other. Now friends keep a little air between them (`World.Room.cs`, how it works is in [rules.md](rules.md#ways-of-moving)), and where eight or more stand, the lost burn shorter and sink sooner (`Battle.Throng.cs`; what the tide has drowned stays as long as before).
+
+Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and Great Delta (`march` of the match tool), aircraft with 36 trips on the first two. "Over each other" means nearer than two thirds of what both need from the middle to the bow.
+
+| | Before | Now |
+| --- | --- | --- |
+| Aircraft over each other, on the way with an attack-move | 52% | 3% |
+| Aircraft over each other, at the goal | 91% | 0% |
+| Vehicles over each other, on the way: move, attack-move | 10.0%, 10.3% | 8.0%, 8.7% |
+| Vehicles over each other, at the goal: move, attack-move | 29%, 25% | 4%, 5% |
+| Move: half are there after, nine of ten after | 102 s, 152 s | 100 s, 150 s |
+| Attack-move: the same | 131 s, 172 s | 128 s, 170 s |
+| Held up on the way: move, attack-move | 4.0%, 3.9% | 3.6%, 3.5% |
+| 600 groups of 12 on Wadden Sea and Great Delta, where fords and the tide are: half, nine of ten | 88 s, 117 s | 88 s, 118 s |
+| Drowned, of 21,600 vehicles in all these trips | 0 | 3 |
+
+**Nobody wins more for it.** 72 whole matches of two equal computers, one side with it and one without, places changed: 33 to 33, 6 open (Salt Coast 8 to 11, Storm Coast 11 to 13, Wadden Sea 14 to 9). Both start places are as equal as before: of 96 mirrored matches 5 differed, without it 7.
+
+**Where it is left out.** Ships, soldiers, giants, jets and whoever escorts. On bridges and ice, and wherever the sea comes earlier than where one stands. And in missions, sharp battles too: those are laid out by hand, and with it the pilots of the tests won two of them 20 of 40 times, 28 before. There the lost still make room sooner, and nothing else changes.
+
+**A tick is as quick as before.** 800 units that fight for a minute (`war 800 1`, the middle of three runs in turns, four processors):
+
+| | Before | Worked out, but nobody steps | Now |
+| --- | --- | --- | --- |
+| Great Delta | 10.75 ms | 10.76 ms | 10.71 ms |
+| Salt Coast | 6.80 ms | 6.85 ms | 6.52 ms |
+| Storm Coast | 6.70 ms | 6.81 ms | 6.51 ms |
+| Wadden Sea | 2.74 ms | 2.74 ms | 2.73 ms |
+
+Measured again on top of the lighter pushing (`3aa6b0b9`), the middle of five runs in turns: Great Delta 10.56 → 9.76 ms, Salt Coast 6.95 → 6.71, Storm Coast 7.05 → 7.01, Wadden Sea 2.84 → 2.95. One run differs from the next by more than that.
+
+**Matches do not get longer.** 240 on Hard, the middle one without → with it: Storm Coast 38 → 37 minutes (over 40 minutes 27 → 23 of 60), Wadden Sea 17 → 15 (0 → 2 of 60).
+
+One battle of two minutes on Wadden Sea took 11% longer (2.63 and 2.93 ms). Of that the rule is about 3%, measured in the same battle without stepping. The rest is another battle: who does not stand in his friend's way gets to shoot, so 23% were firing and not 20%, and 768 were left and not 746. Shots and looking for targets are what a tick is made of.
+
+**Two fresh judges** saw six crowded moments, the same matches with the last 8 seconds without and with it. Both chose the new ones. Crowds (can one count them, and tell whose each is): 3.5 → 5.5 and 3.5 → 4.5; all nine measures: 6.2 → 6.6 and 5.9 → 6.1. The shore gained most. Still named: the bank at night, where blue and teal are one dark knot, and the middle of the fight in the smoke.
+
+![Without it on the left, with it on the right, after 8 seconds](../design/shots/look-crowds.jpg)
+
+**Tried and taken out: real rows.** Three lanes beside the way made groups 8% later and left as many over each other as without them. The way leads through the middle of cells, and whoever drives beside it gets stuck at each corner.
+
 ## What it costs
 
 | What | Round 0 | Now |
@@ -95,7 +138,7 @@ From round 3 on "before" is always round 1, the last version that both had chose
 | The same: a fight at the shore | 4.07 s | 4.10 s |
 
 The times are those of the same program with the shaders of round 0 and with those of now, in turns.
-Yards are painted on the thread that paints the tracks, not on the one that draws. The rules did not change: old saves, replays and matches together are the same.
+Yards are painted on the thread that paints the tracks, not on the one that draws. All of this table is only drawing; what changed in the rules stands above.
 
 ## Seen besides the twelve
 
@@ -103,7 +146,6 @@ Low, Medium and the Compatibility renderer, a base from near (75 m), and two mom
 
 ## Not reached, not proven
 
-- Crowds stay tangles, above all aircraft at the shore and at night. By the rules they may overlap; no paint cures that. More room between them is a matter of the rules.
 - The border of what is in sight is still a rather hard circle. Fraying it for nothing in the shader was tried and could hardly be seen, so it went out. Making it really wider needs a second, blurred picture of what is in sight, worked out in `game/Fog.cs` whenever units move: that costs time on the thread that draws.
 - No picture got a 9. The best measures are at 7, light and water, where this work moved nothing.
 - Nobody has seen it on a real graphics card, nor on the owner's MacBook.

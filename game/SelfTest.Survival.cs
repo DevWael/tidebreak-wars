@@ -49,6 +49,19 @@ public partial class SelfTest
             Check($"the set-up fits, size {size}", Fits() && Inside());
             Shoot($"survival-setup-{size}");
         }
+        // A window that gets wider or narrower: the sides follow, and with them their keys. From right to left they would leave the screen.
+        Language.Tongue spoken = Language.Now;
+        Language.Use(Language.Find("ar")!); // no text
+        Video.Set(Setting.InterfaceSize, 3);
+        main.ShowStart();
+        await Frames(4);
+        Video.Set(Setting.InterfaceSize, 4);
+        await Frames(6);
+        Check("the keys of a side follow when it gets narrower", Fits() && Inside());
+        Language.Use(spoken);
+        Video.Set(Setting.InterfaceSize, 2);
+        main.ShowStart();
+        await Frames(4);
         await Hit("FriendMedium");
         await Frames(3);
         MatchSetup both = MatchChoice.Setup(7);

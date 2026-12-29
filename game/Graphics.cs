@@ -42,13 +42,14 @@ public partial class Graphics : Node
     private Need? _due;                         // what a battle asked for, until it pauses or ends
     private static RenderingServer.ShadowQuality? _soft;
     private Strain? _strain;
+    private static Viewport.Scaling3DModeEnum? _enlarges; // for tests
     private ulong _compiled;
     private double _time, _waited, _rest = LoadingTime;
     private const double LoadingTime = 3; // the first seconds of a match are loading, not playing
 
     /// <summary>
     /// Development only: --quality=Medium shows that preset, --set=Water:0,Shadows:1 changes single settings,
-    /// --scale=0.3 draws a smaller 3D picture and --rough leaves out the smoothing of edges, which takes minutes
+    /// --enlarge=Fsr2 enlarges it in another way, --scale=0.3 draws a smaller 3D picture and --rough leaves out the smoothing of edges, which takes minutes
     /// without a graphics card.
     /// </summary>
     public static void ReadOptions(string[] options)
@@ -56,6 +57,7 @@ public partial class Graphics : Node
         foreach (string option in options)
             if (option.StartsWith("--quality=")) Set(Enum.Parse<Quality>(option[10..]), _fixed);
             else if (option.StartsWith("--scale=")) _fixed = option[8..].ToFloat();
+            else if (option.StartsWith("--enlarge=")) _enlarges = Enum.Parse<Viewport.Scaling3DModeEnum>(option[10..]);
             else if (option == "--rough") Smooth = false;
             else if (option.StartsWith("--set="))
                 foreach (string[] pair in option[6..].Split(',').Select(p => p.Split(':'))) Video.Set(Enum.Parse<Setting>(pair[0]), int.Parse(pair[1]), save: false);
@@ -96,6 +98,7 @@ public partial class Graphics : Node
         // Both enlarge a smaller picture with sharp edges. Apple's own way only works on a Mac.
         view.Scaling3DMode = !modern || !Video.Has(Setting.Upscaling) ? Viewport.Scaling3DModeEnum.Bilinear
             : RenderingServer.GetCurrentRenderingDriverName() == "metal" ? Viewport.Scaling3DModeEnum.MetalfxSpatial : Viewport.Scaling3DModeEnum.Fsr;
+        if (_enlarges is { } way) view.Scaling3DMode = way;
         Hdr.Apply(GetWindow());
         FitScreen();
         int shadows = Video.Get(Setting.Shadows);

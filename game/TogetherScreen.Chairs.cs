@@ -181,7 +181,7 @@ public sealed partial class TogetherScreen
     }
 
     // Others may have changed the table since the list was opened.
-    private Chair Now(int at) => _session!.Table!.Chairs[at];
+    private Chair Now(int at) => at == _session!.Chair ? _session.Mine : _session.Table!.Chairs[at];
 
     private void Put(int at, Chair chair)
     {

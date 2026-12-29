@@ -92,7 +92,7 @@ public sealed partial class WeatherView : Node3D
 
     private static void Clear()
     {
-        foreach (string name in (ReadOnlySpan<string>)["weather", "weather_falls", "mist_colour", "mist_front"]) RenderingServer.GlobalShaderParameterSet(name, new Vector4());
+        foreach (string name in (ReadOnlySpan<string>)["weather", "weather_falls", "mist_colour", "mist_front"]) RenderingServer.GlobalShaderParameterSet(Telling.Name(name), new Vector4());
         RenderingServer.GlobalShaderParameterSet(Telling.Name("weather_drift"), Vector2.Zero);
     }
 
@@ -133,7 +133,7 @@ public sealed partial class WeatherView : Node3D
     {
         Thunders = false;
         if (!Any) { if (_shown) { (_shown, _pieces.Visible, Now) = (false, false, default); Clear(); _terrain.Darken(0, Colors.White, 1, 0); } return; }
-        if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet("cloud_map", GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
+        if (!_shown) { _shown = true; RenderingServer.GlobalShaderParameterSet(Telling.Name("cloud_map"), GD.Load<Texture2D>("res://assets/terrain/clouds.webp")); } // a mission can call it in the middle
         const float second = Tide.TicksPerSecond;
         float now = tick / second;
         // The spell that comes or lasts, and the one before, of which something may still lie on the ground.
@@ -181,7 +181,7 @@ public sealed partial class WeatherView : Node3D
         _terrain.Darken(dark, look.Sun, Mathf.Lerp(1, look.Colour, here), Flash);
         ShowAir(spell.Kind, focus, zoom, level, here * amount, way, delta);
 
-        static void Set(string name, Vector4 value) => RenderingServer.GlobalShaderParameterSet(name, value);
+        static void Set(string name, Vector4 value) => RenderingServer.GlobalShaderParameterSet(Telling.Name(name), value);
     }
 
     /// <summary>Lightning somewhere in the clouds: it lights the land for a moment, and the thunder comes later. The same moments in every picture of a match.</summary>

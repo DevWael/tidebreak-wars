@@ -24,9 +24,9 @@ public partial class Screens
             MatchChoice.SetBases(true);
             MatchChoice.SetMap("Great Delta"); // no text
             MatchChoice.Arrange(0, 0, 1, 1, 1);
+            SketchEarly("Great Delta"); // no text. Before the page: it paints them when it comes
             main.Preview("start");
             await Frames(4);
-            SketchEarly("Great Delta"); // no text
             await Save("plan-setup");
         }
         foreach (string map in (string[])["White Sea", "Salt Coast"]) if (Wants(map == "Salt Coast" ? "plan-sand" : "plan-snow")) await PlanMany(map); // no text
