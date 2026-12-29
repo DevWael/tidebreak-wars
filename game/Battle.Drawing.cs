@@ -26,6 +26,8 @@ public partial class Battle
     private void LeaveTrails()
     {
         for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] is not (Mover.Fixed or Mover.Foot or Mover.Air)) _terrain.Trails.Follow(i, Now.Kind[i], Match.World.Types[Now.Type[i]].Speed, Now.Place[i], Now.Heading[i], WaterLevel, Match.World.Types[Now.Type[i]].Reach / 1000f, Now.Depths[i] == Depth.Under, Now.Kind[i] == Mover.Ship ? _sailing.HullOf(Match.World.Types[Now.Type[i]]) : default);
+        for (int i = 0; i < Now.Count; i++)
+            if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && Match.World.Types[Now.Type[i]] is { Wide: > 3 } built && Now.Place[i].Y > WaterLevel) _terrain.Trails.Wear(i, Now.Place[i], built.Wide * 2, built.Deep * 2);
         // The water boils over what just sank.
         foreach ((_, UnitType type, _, _, Vector3 place, _, double born, bool drowned) in _wrecks)
             if (drowned || place.Y < WaterLevel - 0.3f) _terrain.Trails.Stain(place, (type.Mover == Mover.Ship ? 11 : 6) * (1 - 0.6f * (float)(_clock - born) / Stays(type.Mover, drowned)), true, 210);
@@ -250,7 +252,7 @@ public partial class Battle
         {
             if (!PointsAt(wreck, 8)) continue;
             float ground = _terrain.Land.HeightAt(wreck.X, wreck.Z);
-            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.2f, Gold with { A = 0.5f });
+            if (level - ground < Map.WadeDepth / 1000f) Ring(new Vector3(wreck.X, ground + 0.5f, wreck.Z), Vector3.Up, 3.2f, 0.16f, Gold with { A = 0.22f });
         }
         _salvage.Show(Camera, _fieldSeen, Now.Wrecks);
     }

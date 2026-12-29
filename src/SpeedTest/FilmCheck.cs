@@ -19,6 +19,7 @@ internal static class FilmCheck
             string[] countries = (Option("countries") ?? "egypt,russia,usa,iran,france,china,germany,north-korea").Split(',');
             setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         }
+        if (Option("colours")?.Split(',') is { } colours) for (int n = 0; n < setup.Players.Length && n < colours.Length; n++) setup.Players[n] = setup.Players[n] with { Colour = int.Parse(colours[n]) };
         setup = setup with { Sea = setup.Isle ? SeaSpeed.Normal : sea, Hour = Enum.Parse<DayChoice>(Option("hour") ?? "Day", true), Weather = Enum.Parse<WeatherChoice>(Option("weather") ?? "None", true) };
         var match = new Match(setup);
         MissionPilot? pilot = setup.Mission != null ? new MissionPilot(match) : null;
@@ -44,13 +45,14 @@ internal static class FilmCheck
         start = Stopwatch.GetTimestamp();
         var scout = new Scout();
         double watched = 0;
-        using var timeline = new Timeline(tape, watch: m => { long now = Stopwatch.GetTimestamp(); scout.Note(m); if (args.Contains("sights")) Look(m); watched += Stopwatch.GetElapsedTime(now).TotalSeconds; });
+        using var timeline = new Timeline(tape, watch: m => { long now = Stopwatch.GetTimestamp(); scout.Note(m); if (args.Contains("sights")) Look(m); if (args.Contains("moments")) Moments.Look(m); watched += Stopwatch.GetElapsedTime(now).TotalSeconds; });
         while (!timeline.Done) Thread.Sleep(5);
         double again = Stopwatch.GetElapsedTime(start).TotalSeconds;
         start = Stopwatch.GetTimestamp();
         Script script = Editor.Cut(scout);
         Console.WriteLine($"  Watched again in {again:F1} s, of which the scout took {watched:F2} s. The plan took {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms. {scout.Losses.Count} losses, {timeline.Wrong}");
         Print(script, match.World.Types);
+        if (args.Contains("moments")) Moments.Print();
         if (args.Contains("sights")) PrintSights(match.World.Map);
         if (args.Contains("sights")) foreach (Spell spell in match.World.Sky.Spells.Where(w => w.From < tape.Ticks)) Console.WriteLine($"    {spell.Kind} from tick {spell.From} to {spell.Until}");
         return timeline.Wrong == null ? 0 : 1;
