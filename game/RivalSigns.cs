@@ -98,6 +98,7 @@ public sealed partial class SpeechBubble : Control
         _words.AddThemeColorOverride("font_color", Kit.Ground); // no text
         _words.AddThemeFontOverride("font", Look.Strong); // no text
         _words.AddThemeConstantOverride("line_spacing", 0); // no text
+        _words.SetMeta("fitted", true); // its letters grow with the picture // no text
         AddChild(_words);
     }
 

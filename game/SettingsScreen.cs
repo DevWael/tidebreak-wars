@@ -447,7 +447,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>One line of a page: the name, and at its end the control.</summary>
     private HBoxContainer Line(string name, out PanelContainer back)
     {
-        back = Menu.Field(_rows, 16, 0);
+        back = Menu.Field(_rows, Menu.Tight ? 8 : 16, 0);
         HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
         row.CustomMinimumSize = new Vector2(0, RowHigh);

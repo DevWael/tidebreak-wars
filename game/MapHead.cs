@@ -23,7 +23,7 @@ internal sealed partial class MapHead(bool tight, Action<int>? type = null, Acti
     public override void _Ready()
     {
         int high = tight ? 38 : 42;
-        AddThemeConstantOverride("separation", 14);
+        AddThemeConstantOverride("separation", 12);
         CustomMinimumSize = new Vector2(0, high); // the picture keeps its size from map to map
         _name = Menu.Heading(this, "", 28);
         (_name.SizeFlagsHorizontal, _name.SizeFlagsVertical, _name.ClipText, _name.TextOverrunBehavior) = (SizeFlags.ExpandFill, SizeFlags.ShrinkCenter, true, TextServer.OverrunBehavior.TrimEllipsis);
