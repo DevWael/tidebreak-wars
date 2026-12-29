@@ -86,7 +86,7 @@ public partial class Battle
         foreach ((Vector3 place, float size, double born) in _plates)
         {
             float age = (float)(_clock - born) / PlateLasts, wide = size * Mathf.SmoothStep(0, 0.06f, age) * (1 - 0.5f * age);
-            Ring(new Vector3(place.X, level + 0.12f, place.Z), Vector3.Up, Math.Max(0.1f, wide * 0.5f), wide, IcePlate with { A = 0.85f * (1 - age * age) });
+            Ring(new Vector3(place.X, level + 0.12f, place.Z), Vector3.Up, Math.Max(0.1f, wide * 0.5f), wide, IcePlate with { A = 0.36f * (1 - age * age) });
         }
     }
 
