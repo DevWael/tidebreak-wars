@@ -1,6 +1,6 @@
 #!/bin/sh
 # Takes the pictures of the menus from the game itself: game/assets/menu/*.webp. See game/Stage.cs for the numbers.
-#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units missions eleven sharp settings; without a part, all of them
+#   tools/menu_art.sh FOLDER [PART...]     home victory defeat ebb loading flood tides units missions eleven twelve sharp settings; without a part, all of them
 # FOLDER gets the raw pictures. It needs the same programs as tools/look.sh, and python3 with opencv.
 [ $# -ge 1 ] || { sed -n '2,4s/^# *//p' "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,7 +10,7 @@ shoot() { "$here/stage.sh" "$folder" "$@" --calm > "$folder/log.txt" 2>&1; }
 save() { python3 "$here/menu_art_save.py" "$folder" "$here/../game/assets/menu" "$@"; }
 mkdir -p "$folder"
 
-for part in ${*:-home victory defeat ebb loading flood tides units missions eleven sharp settings}; do case $part in
+for part in ${*:-home victory defeat ebb loading flood tides units missions eleven twelve sharp settings}; do case $part in
 home) # The sea comes in: a tank on the last wet sand, and the warship that takes over.
     shoot "halberd,0,250,240,1,100,0,50;halberd,0,252,225,1,100,0,35;lamplighter,0,220,235,1,100,0,24;lamplighter,0,176,214,1,100,0,10;skiff-lancer,0,229,208,1,100,0,20" \
         "2,248.6,243.0,18,home,1.1,5,40" 1920x1080 --quality=Ultra --level=0.12 --aim=2.5 --sun=19,-35,ffd2a0,3.6,1d4a74,e9b98c
@@ -100,6 +100,21 @@ eleven) # The third campaign: the light that walks, the stove before the crater,
         shoot "splinter,0,1012,815,1,100,0,-60" "0.5,1040,760,30,light-$lamp,0.75,2,40" 800x900 --mission=xi1 --nomines --tide=20 --day=Night --aim=43 --sun=24,-60,b8c8f0,1.5,0a1730,2c4468 $dark
     done
     save light-on light-off ;;
+twelve) # The fourth campaign: a reserved table between two armies, the village asleep, tea before the guns, a cart before an island, the open door, and for the campaign the door from far with one table before it.
+    evening=--sun=15,60,ffc890,3.8,3a5a90,f0b48c
+    shoot "bulwark,0,593,664,1,100,0,60;conscripts,0,597,672,1,100,0,60;mirror-tank,2,632,660,1,100,0,-70;conscripts,2,628,670,1,100,0,-70" \
+        "0.5,612,664,36,mission-xii1,0.1,5,46" 1328x914 --mission=xii1 --nomines --tide=20 --level=0 --aim=2.5 --sun=24,50,ffdca8,2.6,2d6a9c,d8dcc8 "--tables=612,668,0;600,648,0;624,648,2"
+    shoot "conscripts,0,769,1070,1,100,0,60;sun-chariot,0,760,1062,1,100,0,60" \
+        "0.5,780,1060,34,mission-xii2,0.15,6,46" 1328x914 --mission=xii2 --nomines --tide=20 --day=Night --aim=6 --sun=30,40,b8ccf8,1.7,0a1838,34507c "--props=granny-cart,784,1066,0.6,1.8"
+    shoot "sun-chariot,0,1330,900,1,100,0,-60;sun-chariot,0,1322,892,1,100,0,-60;bulwark,0,1334,888,1,100,0,-60;mirror-tank,2,1356,872,1,100,0,130;conscripts,2,1350,880,1,100,0,130;mule,2,1362,884,1,100,0,150" \
+        "0.5,1342,886,34,mission-xii3,0.2,8,42" 1328x914 --mission=xii3 --nomines --tide=20 --level=0 --aim=9 --sun=36,50,ffe8c0,3.6,2d6a9c,d8dcc8 "--props=tea-cart,1342,887,0.7,1.75"
+    shoot "bulwark,0,690,820,1,100,0,-90" \
+        "0.5,930,340,150,mission-xii4,0,10,36" 1328x914 --mission=xii4 --nomines --tide=20 --level=0 --aim=13 $evening "--props=granny-cart,929,401,3.5,2.2;tea-cart,908,405,2.7,1.5"
+    shoot "bulwark,0,752,530,1,100,0,-40;mirror-tank,1,784,524,1,100,0,-140;conscripts,0,756,522,1,100,0,-60;conscripts,1,777,522,1,100,0,-120" \
+        "0.5,766,508,40,mission-xii5,0.12,6,46" 1328x914 --mission=xii5 --nomines --tide=20 --level=0 --aim=5.5 --sun=10,-60,c8b0e8,1.7,1c2a58,8a6a90 --door "--props=tea-cart,766,522,3.1,1.5"
+    shoot "bulwark,0,690,520,1,100,0,0" \
+        "0.5,766,520,62,campaign-xii,0.45,7,50" 1328x914 --mission=xii5 --nomines --tide=20 --level=0 --aim=9 $evening --door "--tables=752,524,0;784,528,2"
+    save mission-xii1 mission-xii2 mission-xii3 mission-xii4 mission-xii5 campaign-xii ;;
 sharp) # Each battle twice: the situation, and the moment of its trick, which is only seen by those who have found it.
     # The tests play it up to that second. SHARP="reef bridge" takes only these, WHEN=won or WHEN=before only one kind.
     while IFS='|' read -r when id second view aim more; do
