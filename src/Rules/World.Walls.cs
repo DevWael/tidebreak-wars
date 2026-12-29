@@ -260,6 +260,9 @@ public sealed partial class World
         if (!IsMoving(i) || !CanBreak(i) || Locked[i] || IsSwimming(i)) return -1;
         List<PathFinder.Stop> path = _path[i];
         int reach = Math.Max(Map.CellSize * 3, RangeOf(i) - 2000), last = Math.Min(path.Count, _next[i] + LooksAhead);
+        int first = _next[i];
+        while (first < last && !Map.IsEnemyWall(Team[i], path[first].Cell)) first++; // mostly there is none
+        if (first == last) return -1;
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell;

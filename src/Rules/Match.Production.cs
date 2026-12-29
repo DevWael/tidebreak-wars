@@ -274,10 +274,11 @@ public sealed partial class Match
         int team = World.Team[unit], x = World.X[unit], field = World.Air[unit] == AirState.Landed && type.NeedsPad ? World.FieldOf(unit) : -1;
         for (int f = 0; f < World.Count; f++)
         {
-            if (World.Team[f] != team || !World.Alive[f] || f != field && !type.MadeBy.Contains(World.Type[f]) || World.IsStopped(f)) continue;
-            if (f == field) return true;
+            if (World.Team[f] != team || !World.Alive[f]) continue;
+            if (f == field && !World.IsStopped(f)) return true;
             UnitType factory = World.TypeOf(f);
-            if (Math.Abs(World.X[f] - x) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2) return true;
+            if (Math.Abs(World.X[f] - x) < MendRange + factory.Wide * Map.CellSize / 2 && Math.Abs(World.Y[f] - World.Y[unit]) < MendRange + factory.Deep * Map.CellSize / 2
+                && type.MadeBy.Contains(World.Type[f]) && !World.IsStopped(f)) return true;
         }
         return false;
     }
