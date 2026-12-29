@@ -1,6 +1,6 @@
 {
   "of": "xi5", "id": "xi5two", "friend": 2,
-  "lasts": [14, 14, 15, 18],
+  "lasts": [14, 14, 15, 19],
   "parts": ["Builds and keeps the light", "Brings the boats home"],
   "briefing": [
     {"who": "egypt", "text": "Eleven stands in my harbour. Three hours, and it has not walked away!", "mood": "whispers, so as not to frighten it"},
