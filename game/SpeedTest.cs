@@ -17,12 +17,12 @@ public partial class SpeedTest : Node3D
     public static bool Chooses { get; set; }
 
     private const int Army = 150;                           // units on each side
-    private const double Goal = 60, Slowest = 45;           // frames a second
-    private const double Spare = 14;                        // ms for a picture that stands still, so that a battle stays under 16.7
-    private const string Heavy = "Storm Coast", Known = Map.WaddenSea; // villages, forts and life; and the map of the first reports
+    private const double Goal = 40, Slowest = 30;           // frames a second. The owner calls High at 35 playable, so beauty counts too
+    private const double Spare = 21;                        // ms for a picture that stands still, so that a battle stays under 25
+    private const string Heavy = "Storm Coast"; // villages, forts and life
 
     // The seconds after which a part has to be over, or may not begin any more.
-    private const double Whole = 58, Tries = 20, Parts = 45, Again = 34, WholeChoice = 40;
+    private const double Whole = 58, Tries = 20, Parts = 45, Again = 34, WholeChoice = 40, All = 125, Second = 52, Third = 26;
 
     private readonly StringBuilder _report = new();
     private readonly List<string> _summary = [], _left = [];
@@ -35,7 +35,7 @@ public partial class SpeedTest : Node3D
     private Terrain _terrain = null!;
     private Strain _strain = null!;
     private Vector2 _place;
-    private const float Zoom = 205;
+    private float _zoom = 205;
     private bool _finished, _chosen, _gone;
     private readonly Dictionary<int, double> _still = []; // frames a second of a battle that stands still, for each picture that was tried
     private readonly bool _quick = OS.GetCmdlineUserArgs().Contains("--quick"); // development only: a few pictures of everything, to see that it works
@@ -64,7 +64,7 @@ public partial class SpeedTest : Node3D
 
     private async void Start()
     {
-        try { await Run(); }
+        try { if (Here > 1) await RunPart(); else await Run(); }
         catch (OperationCanceledException) { } // Esc was faster
         catch (Exception problem) { GD.PrintErr(problem); if (!_gone) { Report($"The test stopped: {problem.Message}"); _summary.Add(T($"The test stopped: {problem.Message}")); Finish(); } }
     }
@@ -82,6 +82,8 @@ public partial class SpeedTest : Node3D
         _gone = true;
         StopRecording();
         Spent.Switch(false);
+        WindowPoints.Rests = false;
+        _partDone = true;
         _strain?.Stop();
         AudioServer.SetBusMute(0, Settings.Volume(0) < 0.01f);
         // Without a choice the player's own settings come back.
@@ -92,8 +94,8 @@ public partial class SpeedTest : Node3D
     // The mouse and the edge of the screen must not move the view.
     public override void _Process(double delta)
     {
-        if (_battle != null && IsInstanceValid(_battle)) _battle.LookFrom(_place, Zoom, 0);
-        int left = (int)Math.Ceiling(Math.Max(1, (Chooses ? WholeChoice : Whole) - Now));
+        if (_battle != null && IsInstanceValid(_battle)) _battle.LookFrom(_place, _zoom, 0);
+        int left = (int)Math.Ceiling(Math.Max(1, (Chooses ? WholeChoice : Here == 1 ? All : Here == 2 ? Second : Third) - Now));
         if (!_finished) _time.Text = T($"{left} s left");
     }
 
@@ -156,14 +158,6 @@ public partial class SpeedTest : Node3D
         await Fight(1);
         await Shoot("battle");
         await Dissect(live);
-        if (Now + _loading + 8 < (_quick ? 90 : Whole))
-        {
-            Say(T("A battle with 300 units ..."));
-            await Load(Known);
-            Use(choice);
-            await Live(choice, 5, longest: 1);
-        }
-        else _left.Add($"the battle on {Known}"); // no text
         await TellProof();
         Report($"Best for this computer: {Named(level)} at {lines}p. It is set to {own}."); // no text
         if (_left.Count > 0) Report($"Left out for lack of time: {string.Join(", ", _left)}."); // no text
@@ -173,13 +167,16 @@ public partial class SpeedTest : Node3D
         _summary.Add(T($"Frames a second: {_still[choice]:F0} when nothing moves, {live.Rate:F0} in battle, {1000 / live.Slow:F0} in the slowest moments."));
         _summary.Add(T($"Best picture for this computer: {Video.NameOf(Video.Presets[level])} with {lines}p. Now it is {(before < 0 ? T("Own mix") : Video.NameOf(Video.Presets[before]))} with {beforeLines:F0}p."));
         _summary.Add(T($"What costs most here: {T(_dearestThing)}"));
-        _summary.Add("\n" + T("The whole report is copied. Paste it into a message."));
+        WindowPoints.Rests = true;
+        if (await Causes()) return; // it goes on after a new start
+        Decide();
         Finish();
     }
 
     private void Finish()
     {
         _finished = true;
+        if (!Chooses) _summary.Add("\n" + T("The whole report is copied. Paste it into a message."));
         string text = _report.ToString();
         using (var file = Godot.FileAccess.Open("user://speed-test.txt", Godot.FileAccess.ModeFlags.Write)) file?.StoreString(text);
         DisplayServer.ClipboardSet(text);
@@ -285,7 +282,7 @@ public partial class SpeedTest : Node3D
         Report($"Loading {map}: {_loading:F1} s, of that {stands:F1} until the world stands, {plays - stands:F1} to play to the battle, {_loading - plays:F1} for the first pictures"); // no text
     }
 
-    private readonly int[] _army = new int[2 * Army]; // who they are now
+    private int[] _army = new int[2 * Army]; // who they are now
 
     /// <summary>Both armies are whole again and attack: whoever was lost is replaced. So every battle of the test has as many units.</summary>
     private void Muster()
