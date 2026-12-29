@@ -86,6 +86,8 @@ internal static class Clever
         const long near = 80_000L * 80_000;
         var losses = new List<Loss>();
         int players = match.Players.Length;
+        int[] seaTold = new int[players];
+        long[] seaHeld = new long[players];
         long[] poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
         int[] type = new int[world.X.Length], x = new int[world.X.Length], y = new int[world.X.Length], player = new int[world.X.Length], hit = new int[world.X.Length], hurt = new int[world.X.Length];
         var order = new OrderKind[world.X.Length];
@@ -119,6 +121,15 @@ internal static class Clever
                 (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && world.IsCaught(i));
             }
             if (world.Tick % (5 * Second) != 0) continue;
+            // Five or more of one player in the water at once: who, with which order, and how long the sea is there already.
+            for (int p = 0; p < players; p++)
+            {
+                int[] held = [.. Enumerable.Range(0, world.Count).Where(i => lived[i] && caught[i] && world.Player[i] == p && world.TypeOf(i).Damage > 0)];
+                seaHeld[p] += held.Length;
+                if (held.Length < 5 || world.Tick < seaTold[p] + 60 * Second) continue;
+                seaTold[p] = world.Tick;
+                text.AppendLine($"   SEA minute {world.Tick / 1200.0:F1} {world.Map.Clock.Phase(world.Tick)}, {world.Map.Clock.TicksToNextPhase(world.Tick) / Second} s to the next: {match.Setup.Players[p].Country} has {held.Length} in the water at {world.X[held[0]] / 1000},{world.Y[held[0]] / 1000}: {string.Join(", ", held.GroupBy(i => $"{world.TypeOf(i).Id} {world.Order[i]}{(world.Aim[i] >= 0 ? " fighting" : "")}{(world.IsMoving(i) ? " moving" : " standing")}").OrderByDescending(g => g.Count()).Take(5).Select(g => $"{g.Count()} {g.Key}"))}");
+            }
             for (int p = 0; p < players; p++)
             {
                 PlayerState state = match.Players[p];
@@ -145,6 +156,7 @@ internal static class Clever
         if (story)
             foreach (var g in losses.GroupBy(l => (l.Player, Time: l.Tick / (45 * Second), l.X / 150, l.Y / 150)).OrderByDescending(g => g.Sum(l => l.Cost) - Others(g.First(), g.Key.Player, g.Key.Time)).Take(6))
                 text.AppendLine($"   minute {g.First().Tick / 1200.0:F1} {world.Map.Clock.Phase(g.First().Tick)}: {match.Setup.Players[g.Key.Player].Country} loses {g.Sum(l => l.Cost)} for {Others(g.First(), g.Key.Player, g.Key.Time)} at {g.First().X},{g.First().Y}: {string.Join(", ", g.GroupBy(l => l.Why + ": " + l.What).OrderByDescending(w => w.Sum(l => l.Cost)).Take(5).Select(w => $"{w.Count()} {w.Key}"))}");
+        text.AppendLine($"   in the water: {string.Join("/", seaHeld.Select(v => v * 5))} unit seconds");
         if (story) foreach (var t in told) text.AppendLine(t.Text);
         text.AppendLine($"   attacks: {string.Join(", ", Enumerable.Range(0, players).Select(p => told.Where(t => t.Player == p) is var own ? $"{own.Count()} ({own.Count(t => t.Lost > t.Won * 3 / 2)} bad), lost {own.Sum(t => t.Lost)}, destroyed {own.Sum(t => t.Won)}" : ""))}");
         return (losses, text.ToString());
