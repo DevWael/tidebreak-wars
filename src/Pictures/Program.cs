@@ -31,7 +31,7 @@ Parallel.ForEach(all, new ParallelOptions { MaxDegreeOfParallelism = args.Contai
     byte[] data = File.ReadAllBytes(made);
     var picture = new Picture(data);
     if (!picture.Known) return;
-    string hash = Hash(data), want = picture.Kind == Picture.Blocks ? $"{Version}/{forced ?? How(name)}" : $"{Version}/git";
+    string hash = Hash(data), want = picture.Kind == Picture.Blocks ? $"{Version}/{forced ?? How(name, picture.Wide)}" : $"{Version}/git";
     if (done.TryGetValue(name, out Done? before) && before.Hash == hash)
     {
         if (before.How == want) return;
@@ -39,7 +39,7 @@ Parallel.ForEach(all, new ParallelOptions { MaxDegreeOfParallelism = args.Contai
         lock (key) { again++; news.Remove(name); }
         return;
     }
-    byte[]? now = picture.Kind == Picture.Blocks ? picture.Rewritten(forced ?? How(name)) : picture.Kind == Picture.WebP && source.EndsWith(".webp") ? picture.WithSource(File.ReadAllBytes(source)) : null;
+    byte[]? now = picture.Kind == Picture.Blocks ? picture.Rewritten(forced ?? How(name, picture.Wide)) : picture.Kind == Picture.WebP && source.EndsWith(".webp") ? picture.WithSource(File.ReadAllBytes(source)) : null;
     if (now == null) return;
     double off = picture.Off;
     int was = Packed(data), left = Packed(now);
@@ -70,12 +70,15 @@ if (again > 0) { Console.WriteLine($"{again} pictures were made in another way b
 return 0;
 
 // By what one sees from near. See docs/download.md before you change one.
-static Manner How(string name) => name switch
+// The fewer points there are for a metre, the larger each stands on the screen: a small house has 256 for all its walls, and there a changed window frame shows.
+// A vehicle has as many for 7 m as a building for 25 m.
+static Manner How(string name, int wide) => name switch
 {
     _ when name.StartsWith("assets/portraits/") || name.StartsWith("assets/terrain/") || name.StartsWith("assets/nature/") => new(4, [1, 1, 1, 1], 0.06f),
-    _ when name.Contains("_detail.") => new(20, [3, 3, 1, 1], 0.06f, true), // normal, normal, roughness, metal
-    _ => new(15, [1, 1, 1, 1], 0.06f),
+    _ when name.Contains("_detail.") => new(20 * Part(name, wide), [3, 3, 1, 1], 0.06f, true), // normal, normal, roughness, metal
+    _ => new(15 * Part(name, wide), [1, 1, 1, 1], 0.06f),
 };
+static float Part(string name, int wide) => wide <= 256 ? 0.1f : wide <= 512 || name.StartsWith("assets/scenery/") ? 0.35f : name.StartsWith("assets/buildings/") ? 0.5f : 1;
 static float Number(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
 static string Hash(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data))[..32];
 static int Packed(byte[] data) { using var to = new MemoryStream(); using (var zip = new ZLibStream(to, CompressionLevel.Optimal, true)) zip.Write(data); return (int)to.Length; }
