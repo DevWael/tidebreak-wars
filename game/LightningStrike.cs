@@ -34,8 +34,8 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             Color colour = new Color(0.085f, 0.100f, 0.125f).Lerp(new Color(0.27f, 0.30f, 0.34f), p.C * 0.8f) + new Color(0.75f, 0.85f, 1.1f) * shine;
             return (place, 10 + 8 * p.D, colour with { A = (0.10f + 0.34f * Mathf.SmoothStep(0.55f, 1, ring)) * thick });
         });
-        _drops.SetShaderParameter("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
-        _drops.SetShaderParameter("floor_y", Math.Max(middle.Y, at.Level));
+        _drops.Tell("strength", Mathf.SmoothStep(warning - 4, warning, age) * Mathf.SmoothStep(lasts + 3, lasts, since));
+        _drops.Tell("floor_y", Math.Max(middle.Y, at.Level));
 
         for (; _landed < strike.Landed.Length; _landed++)
         {
@@ -69,7 +69,7 @@ public sealed partial class LightningStrike(Terrain terrain, Effects effects) : 
             float turn = random.NextSingle() * Mathf.Tau, reach = Mathf.Sqrt(random.NextSingle()) * wide;
             drops.SetInstanceTransform(n, new Transform3D(Basis.Identity, middle + new Vector3(Mathf.Cos(turn) * reach, random.NextSingle() * High, Mathf.Sin(turn) * reach)));
         }
-        _drops.SetShaderParameter("high", High);
+        _drops.Tell("high", High);
         AddChild(_rain = new MultiMeshInstance3D { Multimesh = drops, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(middle - new Vector3(100, 20, 100), new Vector3(200, 140, 200)) });
     }
 }

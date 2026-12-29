@@ -24,7 +24,7 @@ public sealed partial class Sailing : Node3D
     public Sailing(Landscape land)
     {
         var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://hull_wave.gdshader"), RenderPriority = 1 };
-        paint.SetShaderParameter("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
+        paint.Tell("foam_map", GD.Load<Texture2D>("res://assets/terrain/foam.webp"));
         _waves = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One }));
         AddChild(new MultiMeshInstance3D { Multimesh = _waves.Draw, MaterialOverride = paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 120, 600)) });
     }
