@@ -130,7 +130,7 @@ Computers in place of the players, each of the same level as the island, 12 matc
 - **What it does not say:** 12 matches are few. 6 of 12 can be a chance of a fourth or of three fourths. An Easy computer also plays badly by itself, so 6 of 12 there says little about a person.
 - **Longer than planned:** the plan was 15 to 25 minutes. Alone that is so. Three or four on Hard and Admiral need 25 to 40, because the island goes from base to base.
 - **Who does nothing** loses on Easy after 8 to 32 minutes (`IsleTests`).
-- **Time of the rules:** 0.1 to 0.9 ms a tick on average with four matches at once. The longest single tick was about 160 ms, also with four at once.
+- **Time of the rules:** at most 0.7 ms a tick on average with four matches at once. The longest single tick was 125 ms, also with four at once.
 - **A bad network:** three programs with a fourth player led by a computer, 120 ms one way, up to 60 ms more, 10% lost; and two programs of which one crashes, comes back, and is then made to differ. Both ended alike on every machine (`TogetherTest village --isle=Medium`).
 
 ## Not proven
