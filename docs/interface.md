@@ -41,7 +41,7 @@ One page with two entrances. `game/SidesScreen.cs` is the page: `.Bands.cs` (the
 
 - **Who is new has a short page:** the own country, the name of the coast, the level, the usual teams, START. MORE turns it into the page described here, for good, and keeps what was chosen. Who began before there was a short page never sees it. It is kept in `setup.cfg`, not beside the choice of match, because a saved choice ends the easier first match.
 - **The foot** (`SlabFoot`): BACK, RULES and START. They are signs with a word, without a frame.
-- **A band for everybody who plays:** face, flag and name, below the flag the disc and below the name the level. The enemies are the exact mirror. Nothing on it is a key of its own: no arrow, no cross. The own face is the only bright one.
+- **A band for everybody who plays:** face, flag and name, below the flag the disc and below the name the level. The enemies are the exact mirror. Nothing on it is a key of its own. Only where a press opens something a small arrow stands behind the name, the same as behind the name of the coast; a guest sees none at the others. The own face is the only bright one.
 - **A press on a band** opens one panel beside it, over the coast: ten flags, level, colour, start place, side, and SEND AWAY. For the own band also what its country is good and bad at. Every choice is one press, and the panel stays open until somebody presses elsewhere, or Esc and B. A press on another band goes over to that one. Above the flags, the colours and the places stands the name of the one under the mouse, and who has it.
 - ONE MORE COMPUTER stands at the foot of the side of the enemies.
 - **Their size:** one enemy is a whole portrait, more are bands that get lower. The own portrait gives up height for friends. All words of a side stand in the width that it has at its foot, and flags and discs are one straight column, names and levels the next: the same two columns with one enemy and with seven (`Form`). A face shows its whole head (`FaceArt.Near`, `FaceArt.Over`).
@@ -72,7 +72,7 @@ The page of the set-up. What only friends have stands in the same places:
 
 - **Back** is always at the lower left, 170 x 56, and Esc does the same. The war for the coast has it there too now. The main key is golden and always at the lower right of what it belongs to.
 - **The pages of a screen** stand in the head at the right: `Menu.Head(body)`. 
-- **Large pictures** have a thin steel edge and steel corners; under the mouse the edge gets golden and the picture comes a little closer (0.2 s).
+- **Large pictures** have a thin steel edge and steel corners; under the mouse the picture gets lighter, its edge stays.
 - A new page takes `Menu.Screen`, `Menu.Head`, `Menu.Panel` and `Menu.Key`, and needs no sizes of its own.
 
 ## The battle screen
