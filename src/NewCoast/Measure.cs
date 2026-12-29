@@ -12,7 +12,7 @@ internal sealed class Measure
     private static readonly int[] Best = [325, 650, 400]; // mm for each tick
     private const int FloodAt = 3000, Wade = 1200, Draft = 1100, MaxStep = 1400, IceTop = 200;
     // In the order of Soil: percent for tracks and for hovercraft. 0: nobody gets in.
-    private static readonly int[] Tracks = [90, 95, 75, 80, 90, 95, 100, 75, 70, 70, 90, 85, 90, 50, 65, 0, 40, 0, 90, 85, 40, 75, 0, 60, 45, 0], Hovers = [100, 100, 100, 100, 95, 100, 100, 85, 85, 100, 100, 100, 90, 0, 100, 60, 0, 0, 100, 100, 80, 70, 0, 100, 0, 0];
+    private static readonly int[] Tracks = [90, 95, 75, 80, 90, 95, 100, 75, 70, 70, 90, 85, 90, 50, 65, 0, 40, 0, 90, 85, 40, 75, 0, 60, 45, 0, 0], Hovers = [100, 100, 100, 100, 95, 100, 100, 85, 85, 100, 100, 100, 90, 0, 100, 60, 0, 0, 100, 100, 80, 70, 0, 100, 0, 0, 0];
 
     public readonly int Wide, High_, Count;
     public readonly int[] Ground, Floor;

@@ -483,6 +483,68 @@ def jars():
     return dict(coarse=coarse, form=lambda p: np.maximum(form(p), np.hypot(p[:, 0] / 3.45, p[:, 2] / 2.95) * 3 - 3 - 9 * (p[:, 1] > 0.3)), what=lambda p: np.where(each(p).min(0) < heap(p) + 0.02, CLAY, STONE), which=lambda p: each(p).argmin(0), weed=0.2, tone=colour("#cdb68a"))
 
 
+@model("sunk-arch", 1024, (1700, 640, 200), (-8.6, -0.9, -2.7), (8.6, 15.6, 2.7), 0.09)
+def arch():
+    """The one arch that still stands: as wide as a portal on the ground, and half as high again."""
+    def form(p):
+        x, y = p[:, 0], p[:, 1] - 7.2
+        r, a = np.hypot(x, y), np.degrees(np.arctan2(y, x))
+        piers = [((side * 6.0, 0.55 + 1.35 * n, 0), (1.62 + 0.10 * (n % 2), 0.66, 1.62), 0.13, turn("f", 1.3 * (luck(n, side) - 0.5))) for side in (-1, 1) for n in range(5)]
+        d = near(p, mortar(piers))
+        d = np.minimum(d, near(p, [((side * 6.0, 7.05, 0), (2.05, 0.28, 2.0), 0.10, None) for side in (-1, 1)]))
+        # thirteen stones in a ring, the one at the top a little lower and thicker: it holds all of them
+        for n in range(13):
+            w = np.radians((n + 0.5) * 180 / 13)
+            top = n == 6
+            place = (6.0 * np.cos(w), 7.2 + 6.0 * np.sin(w) - 0.12 * top, 0)
+            d = np.minimum(d, block(p, place, (1.62 + 0.25 * top, 0.70 + 0.04 * top, 1.52 + 0.22 * top), 0.12, turn("f", np.degrees(w))))
+        d = np.minimum(d, np.maximum(np.maximum(np.maximum(r - 7.55, 4.5 - r), np.abs(p[:, 2]) - 1.36), -y))
+        # what is left of the wall over it, only on one side
+        d = np.minimum(d, near(p, mortar([((-6.6 + 1.5 * n, 11.6 + 0.62 * m, 0), (0.72, 0.60, 1.25), 0.12, None) for n, m in ((0, 0), (1, 0), (1, 2), (2, 2))])))
+        return worn(p, d, 0.85, 17)
+    return dict(form=form)
+
+
+@model("sunk-host", 1024, (2600, 900, 260), (-9.4, -1.0, -4.2), (9.4, 8.6, 4.2), 0.085)
+def host():
+    """A statue that fell on its back into the inner harbour. It is nobody: somebody who gives you something to drink. The head is at +x."""
+    def form(p):
+        q = p @ turn("f", -3)
+        x, y, z = q.T
+        # the gown: wide at the feet, with folds along it
+        t = np.clip((x + 8.0) / 11.0, 0, 1)
+        half, thick = 2.75 - 0.95 * np.sin(np.pi * np.clip(t * 1.15, 0, 1)) + 0.15 * t, 1.75 - 0.35 * np.sin(np.pi * t)
+        folds = 0.16 * np.sin(z * 4.6 + 0.35 * np.sin(x * 0.7)) * step(4.0, -2.0, x)
+        d = np.maximum((np.hypot(z / half, (y - 1.7) / thick) - 1) * 1.35 + folds, np.maximum(-8.0 - x, x - 3.4))
+        d = join(d, ball(q, (2.6, 1.8, 0), (1.9, 1.55, 2.75)), 0.5)                                   # the shoulders
+        d = join(d, rod(q, (3.6, 1.9, 0), (5.1, 2.0, 0), 0.85, 0.78), 0.35)                           # the neck
+        d = join(d, ball(q, (6.3, 2.15, 0), (1.75, 1.45, 1.28)), 0.25)                                # the head looks at the sky
+        d = np.minimum(d, ball(q, (6.75, 1.75, 0), (1.75, 1.62, 1.62)) + 0.07 * np.sin(x * 7 + 2 * np.abs(z)))  # its hair
+        # a quiet face, worn by the water: nose, brows, closed eyes, lips
+        d = join(d, rod(q, (6.75, 3.50, 0), (6.05, 3.78, 0), 0.14, 0.24), 0.22)
+        for side in (-1, 1):
+            d = join(d, rod(q, (6.90, 3.46, side * 0.18), (6.80, 3.26, side * 0.80), 0.12, 0.08), 0.16)
+            d = join(d, ball(q, (6.55, 3.38, side * 0.48), (0.15, 0.13, 0.28)), 0.10)
+        d = join(d, rod(q, (5.58, 3.42, -0.32), (5.58, 3.42, 0.32), 0.11), 0.12)
+        # one arm lies on the gown, the other still holds the cup out
+        d = join(d, tube(q, [(2.6, 1.9, -2.3), (0.2, 2.3, -2.7), (-1.6, 3.2, -1.2)], [0.85, 0.72, 0.50]), 0.25)
+        d = join(d, ball(q, (-2.0, 3.40, -0.7), (0.70, 0.35, 0.55)), 0.2)
+        d = join(d, tube(q, [(2.7, 2.0, 2.2), (1.6, 3.9, 2.9), (1.5, 6.1, 2.4)], [0.88, 0.74, 0.50]), 0.25)
+        d = join(d, ball(q, (1.5, 6.6, 2.35), (0.62, 0.55, 0.60)), 0.2)
+        up = q - np.array([1.5, 7.0, 2.35], F)
+        round_ = np.hypot(up[:, 0], up[:, 2])
+        cup = np.maximum((round_ - 0.62 - 0.17 * up[:, 1]) * 0.95, np.abs(up[:, 1] - 0.45) - 0.95)
+        cup = np.maximum(cup, -np.maximum(round_ - 0.46 - 0.17 * up[:, 1], 0.1 - up[:, 1]))
+        d = np.minimum(d, cup)
+        for n in range(4):
+            a = np.radians(-60 + 62 * n)
+            d = join(d, tube(up, [(0.55 * np.cos(a), -0.45, 0.55 * np.sin(a)), (0.86 * np.cos(a), 0.0, 0.86 * np.sin(a)), (0.80 * np.cos(a + 0.35), 0.42, 0.80 * np.sin(a + 0.35))], 0.17), 0.06)
+        d = np.minimum(d, block(q, (-8.35, 1.5, 0), (0.75, 1.9, 2.9), 0.16, turn("f", 2)))            # the foot on which it once stood
+        crack = np.abs(x + 1.9 + 0.5 * noise(p, 1.6, 9) + 0.3 * z) - 0.07
+        return worn(p, np.maximum(d, -crack), 0.55, 19)
+    return dict(form=form, weed=0.75, tone=colour("#dccdb0"))
+
+
 @model("sunk-light", 2048, (5000, 1700, 520), (-10.2, -0.9, -43.0), (10.2, 16.5, 43.6), 0.13)
 def lighthouse():
     """The tower lies as it fell: three pieces, the lantern at the far end. Tanks drive through the gaps."""
