@@ -266,7 +266,14 @@ public sealed class TeamView
     {
         int x = _world.X[unit], y = _world.Y[unit];
         if (Watches(_overheadOf[unit]) && Sees(_overheadOf[unit])) return true;
-        foreach (int i in _watch) if (Sees(i)) { _overheadOf[unit] = i; return true; }
+        if (_eyes.Length < _watch.Count) _eyes = new (int, int, long, int)[_world.X.Length];
+        if (!_eyesAreThere) for (int n = 0; n < _watch.Count; n++) { int i = _watch[n]; long most = _world.TypeOf(i).Sight; _eyes[n] = (_world.X[i], _world.Y[i], most * most, i); }
+        _eyesAreThere = true;
+        foreach ((int atX, int atY, long square, int i) in _eyes.AsSpan(0, _watch.Count))
+        {
+            long dx = atX - x, dy = atY - y;
+            if (dx * dx + dy * dy < square && Sees(i)) { _overheadOf[unit] = i; return true; }
+        }
         return false;
 
         bool Sees(int i)
@@ -280,6 +287,8 @@ public sealed class TeamView
 
     // Who has seen somebody will most likely see him in the next tick too, so he is asked first. It only saves time: the answer is whether anybody sees him.
     private readonly int[] _foundBy, _overheadOf;
+    private (int X, int Y, long Square, int Slot)[] _eyes = []; // where those of _watch are and how far they see at most, one behind the other
+    private bool _eyesAreThere;
     private bool Watches(int i) => _world.Team[i] == Team && _world.Alive[i] && !_world.IsAboard(i);
 
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>
@@ -289,6 +298,7 @@ public sealed class TeamView
         World world = _world;
         int tick = world.Tick;
         _watch.Clear();
+        _eyesAreThere = false;
         for (int i = 0; i < world.Count; i++)
         {
             if (_generation[i] != world.Generation[i]) Forget(i);

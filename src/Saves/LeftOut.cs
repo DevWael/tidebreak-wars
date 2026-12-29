@@ -34,6 +34,7 @@ internal static class LeftOut
         [(typeof(TeamView), "_foundBy")] = "who is asked first. The answer is the same", [(typeof(TeamView), "_overheadOf")] = "the same",
         [(typeof(Sightlines), "_past")] = "only saves looking again",
         [(typeof(Sightlines), "_highest")] = "found again when it is first asked for", [(typeof(Sightlines), "_highestIsKnown")] = "false after loading, so it is",
+        [(typeof(TeamView), "_eyes")] = "follows from _watch", [(typeof(TeamView), "_eyesAreThere")] = "false after loading, so it is made again",
         [(typeof(TeamView), "_hiders")] = "found again when somebody asks", [(typeof(TeamView), "_hidersAreKnown")] = "false after loading, so they are found again", [(typeof(TeamView), "_hidersHaveGifts")] = "goes with it",
         [(typeof(World), "_flyers")] = Neighbours, [(typeof(Match), "_byVent")] = "follows from the map", [(typeof(Match), "_ventParts")] = "the same",
         [(typeof(World), "_bucketOf")] = Neighbours, [(typeof(World), "_crowd")] = Neighbours, [(typeof(World), "_crowdReach")] = Neighbours, [(typeof(World), "_crowdFrom")] = Neighbours, [(typeof(World), "_crowdTo")] = Neighbours,
