@@ -75,7 +75,7 @@ internal static class MissionPlays
             int minutes = tick / (60 * Tide.TicksPerSecond);
             Assert.True(winner == 0, $"{plan.Title} on {level}: {winner} after {minutes} minutes");
             Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(done[g.n], g.g.Text));
-            Assert.InRange(minutes, 12, 32);
+            Assert.InRange(minutes, id.StartsWith("xii") ? 10 : 12, 32); // two of Station Twelve race against the sea
         }
     }
 
@@ -134,6 +134,15 @@ public class StationTenMissionTests
 public class StationElevenMissionTests
 {
     public static TheoryData<string> All => MissionPlays.Of("xi");
+    [Theory, MemberData(nameof(All))] public void It_can_be_won(string id) => MissionPlays.It_can_be_won(id);
+    [Theory, MemberData(nameof(All))] public void It_can_be_lost(string id) => MissionPlays.It_can_be_lost(id);
+    [Theory, MemberData(nameof(All))] public void A_saved_mission_goes_on_in_the_same_way(string id) => MissionPlays.A_saved_mission_goes_on_in_the_same_way(id);
+    [Theory, MemberData(nameof(All))] public void A_replay_shows_the_same(string id) => MissionPlays.A_replay_shows_the_same(id);
+}
+
+public class StationTwelveMissionTests
+{
+    public static TheoryData<string> All => MissionPlays.Of("xii");
     [Theory, MemberData(nameof(All))] public void It_can_be_won(string id) => MissionPlays.It_can_be_won(id);
     [Theory, MemberData(nameof(All))] public void It_can_be_lost(string id) => MissionPlays.It_can_be_lost(id);
     [Theory, MemberData(nameof(All))] public void A_saved_mission_goes_on_in_the_same_way(string id) => MissionPlays.A_saved_mission_goes_on_in_the_same_way(id);

@@ -4,7 +4,7 @@
   "map": "Sunken Harbour",
   "minutes": 20, "sea": "Normal", "hour": "Dusk", "seed": 74, "money": [18000, 15000, 13000, 15000],
   "briefing": [
-    {"who": "awadein", "text": "There is an island in front of us. Yesterday it was not there. I know this sea.", "mood": "this time he would rather be wrong"},
+    {"who": "awadein", "text": "There is an island out there. Yesterday there was not. I know this sea.", "mood": "this time he would rather be wrong"},
     {"who": "iran", "text": "It is not mine, Commander. And I would be the first to apologise.", "mood": "a hand on her heart"},
     {"who": "anisa", "text": "I know it. And I know why it comes.", "mood": "looks into her glass"}
   ],
@@ -22,7 +22,7 @@
   "goals": [
     {"id": "army", "text": "Build an army", "until": "Rising"},
     {"id": "hold", "text": "Hold your base until low water", "until": "Ebb"},
-    {"id": "shoot", "text": "Shoot at its guns while it sits", "at": "isle", "until": "Rising"},
+    {"id": "shoot", "text": "Shoot its guns while it sits", "at": "isle", "until": "Rising"},
     {"id": "beach", "text": "Drive Grandma to the beach", "at": "beach", "carry": "anisa", "until": "Ebb"},
     {"id": "ramp", "text": "Drive Grandma to its ramp", "at": "isle", "carry": "anisa"},
     {"id": "guard", "text": "Guard the ramp until high water", "at": "isle", "until": "Flood"}
