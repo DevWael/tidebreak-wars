@@ -31,6 +31,7 @@ public partial class Firsts(Main main, string parts) : Node
     public override async void _Ready()
     {
         AudioServer.SetBusMute(0, true);
+        if (Option("preset", "") is not "" and var level) Video.SetPreset(level.ToInt(), save: false); // 0 is Low // no text
         Engine.MaxFps = 60;
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
         // As for somebody who has been in the menu for some seconds. The menu begins with it when all else is ready.
@@ -69,7 +70,7 @@ public partial class Firsts(Main main, string parts) : Node
     {
         double took = Stopwatch.GetElapsedTime(_from).TotalMilliseconds;
         Spent.Rest();
-        if (_sets) { _sets = false; return; } // the work of this test itself
+        if (_sets) { _sets = false; if (!_drawn) return; } // the work of this test itself
         if (!_counts || _from == 0) return;
         _all.Add(took);
         ulong shaders = Ahead.Shaders - _shaders;
@@ -85,7 +86,25 @@ public partial class Firsts(Main main, string parts) : Node
     private string What() => _battle == null ? Ahead.Doing : $"{_what} [{string.Join(' ', _battle.Now.Events.Select(e => e.Kind).Distinct().Take(6))}]".Trim();
 
     private async Task Frames(int count) { while (count-- > 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
-    private async Task Wait(double seconds) { for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalSeconds < seconds && _battle.Match.Winner < 0;) await Frames(1); }
+    // --drawn, together with --fixed-fps: a picture is as long as it says, however long it takes to draw. For a computer without a graphics card, where only the number of shaders counts.
+    private static readonly bool _drawn = OS.GetCmdlineUserArgs().Contains("--drawn"); // no text
+    private async Task Wait(double seconds)
+    {
+        double passed = 0;
+        for (long from = Stopwatch.GetTimestamp(); passed < seconds && _battle.Match.Winner < 0; passed = _drawn ? passed + GetProcessDeltaTime() : Stopwatch.GetElapsedTime(from).TotalSeconds) await Frames(1);
+    }
+
+    // The match of the owner, near and far over the place with the most units.
+    private async Task Pipelines()
+    {
+        double minutes = Option("minutes", "10").ToFloat(); // no text
+        for (int n = 0; _battle.Now.Tick < minutes * 1200 && _battle.Match.Winner < 0; n++)
+        {
+            _battle.LookFrom(Thickest(), n % 3 == 0 ? 330 : n % 3 == 1 ? 200 : 90, 0);
+            _what = $"minute {_battle.Now.Tick / 1200.0:F1}"; // no text
+            await Wait(6);
+        }
+    }
 
     private async Task Play(string part)
     {
@@ -95,7 +114,7 @@ public partial class Firsts(Main main, string parts) : Node
         MatchSetup setup = (Main.WantedTeams(ulong.Parse(Option("seed", "3")), false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
-        if (part is "owner" or "memory") setup = Owned(setup); // no text
+        if (part is "owner" or "memory" or "pipelines") setup = Owned(setup); // no text
         int ends = 0;
         if (part == "end") // no text
         {
@@ -127,6 +146,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "steps": await Steps(); break;
             case "owner": await Owner(); break;
             case "memory": await Memory(); break; // no text
+            case "pipelines": await Pipelines(); break; // no text
             case "end":
                 _counts = false;
                 _battle.SkipTo(ends - 60);
