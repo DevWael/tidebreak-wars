@@ -37,7 +37,7 @@ public sealed partial class HomeScreen : Control
         VBoxContainer words = Menu.Column(top, -14);
         words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Menu.Heading(words, T("Tidebreak"), 82);
-        Menu.Heading(words, T("W A R S"), 40, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
+        Menu.Heading(words, T("W A R S"), Kit.Page, Kit.Quiet).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
         bool isNew = Newcomer.IsNew && !_more;
         LanguageWindow.Key(top, this, () => Changed?.Invoke());
@@ -45,7 +45,7 @@ public sealed partial class HomeScreen : Control
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());
         foreach (Button key in top.GetChildren().OfType<Button>()) key.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, 46, size: 20, icon: icon);
+        void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, Kit.Low, size: Kit.Text, icon: icon);
 
         if (isNew) { Welcome(all, tight); return; }
 
@@ -84,10 +84,10 @@ public sealed partial class HomeScreen : Control
         void Card(HomeCard card, Action press) { card.CustomMinimumSize = new Vector2(0, tight ? 212 : 262); card.Pressed += press; cards.AddChild(card); }
 
         HBoxContainer foot = Menu.Row(all, 4);
-        Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
+        Menu.Words(foot, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
         Menu.Gap(foot);
-        Menu.Link(foot, T("HOW TO PLAY"), () => Help?.Invoke(), 20);
-        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 20);
+        Menu.Link(foot, T("HOW TO PLAY"), () => Help?.Invoke(), Kit.Text);
+        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), Kit.Text);
     }
 
     private static bool _more;
@@ -104,9 +104,9 @@ public sealed partial class HomeScreen : Control
         Entry(left, T("PLAY"), "", () => First?.Invoke(), Menu.Kind.Main, 44, 104);
         Entry(left, T("QUICK MATCH"), "", () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
         HBoxContainer foot = Menu.Row(all, 4);
-        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, 22);
+        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, Kit.Text);
         Menu.Gap(foot);
-        Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
+        Menu.Words(foot, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
     }
 
     /// <summary>A line of the menu: its name, and in small letters a fact about it: the match that waits, the choice of last time.</summary>
@@ -118,7 +118,7 @@ public sealed partial class HomeScreen : Control
         // A long name ends in dots before it runs into the words at the left.
         float begins = 34 + Look.Wide(name, size, Look.Title);
         Font letters = kind == Menu.Kind.Main ? Look.Strong : Look.Letters;
-        Label words = Menu.Words(key, about, Menu.Letters(about, 18, Wide - 18 - begins, letters), kind == Menu.Kind.Main ? new Color("3d2903") : new Color("d3e2ea"), kind == Menu.Kind.Main ? letters : null);
+        Label words = Menu.Words(key, about, Menu.Letters(about, Kit.Small, Wide - 18 - begins, letters), kind == Menu.Kind.Main ? new Color(Kit.Ground, 0.85f) : Kit.Quiet, kind == Menu.Kind.Main ? letters : null);
         words.HorizontalAlignment = HorizontalAlignment.Right;
         words.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         words.OffsetRight = -18;
