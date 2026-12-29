@@ -63,7 +63,7 @@ public sealed partial class FilmShow(FilmWork work) : Node
     {
         MatchSetup setup = work.Show.Tape.Setup;
         PlayerSetup[] foes = [.. setup.Players.Where(p => p.Side != setup.Players[Battle.Player].Side)];
-        if (Settings.CommanderTalk == CommanderTalk.Off || setup.Survival || setup.Mission != null || foes.Length != 1 || Commander.Of(foes[0].Country) is not { } who) return;
+        if (Settings.CommanderTalk == CommanderTalk.Off || setup.AgainstOne || setup.Mission != null || foes.Length != 1 || Commander.Of(foes[0].Country) is not { } who) return;
         Line[] lines = [.. Commander.Lines.Where(l => l.Country == foes[0].Country && l.On == Occasion.Greeting && l.Needs.Length == 0 && l.Text.Length < 90)];
         if (lines.Length == 0) return;
         Line line = lines[(int)(setup.Seed % (ulong)lines.Length)];

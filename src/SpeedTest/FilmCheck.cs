@@ -10,6 +10,7 @@ internal static class FilmCheck
     {
         string? Option(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
         MatchSetup setup = Option("mission") is { } mission ? MissionPlan.Find(mission)!.Setup(level, BotLevel.Medium)
+            : args.Contains("isle") ? MatchSetup.AgainstIsle(seed, TidebreakWars.NewCoast.SkerryBay.Title, level, BotLevel.Hard)
             : args.Contains("survival") ? MatchSetup.Survive(seed, map, level, BotLevel.Hard)
             : MatchSetup.Teams(seed, map, teams, level, mode: args.Contains("vents") ? MatchMode.Vents : MatchMode.Bases) with { Landmarks = args.Contains("places"), Harbour = args.Contains("harbour"), Boons = args.Contains("powers"), Giants = !args.Contains("nogiants") };
         if (Option("first") is { } own) setup.Players[0] = setup.Players[0] with { Computer = Enum.Parse<BotLevel>(own, true) };
@@ -18,7 +19,7 @@ internal static class FilmCheck
             string[] countries = (Option("countries") ?? "egypt,russia,usa,iran,france,china,germany,north-korea").Split(',');
             setup = setup.With([.. setup.Players.Select((_, n) => countries[n % countries.Length])]);
         }
-        setup = setup with { Sea = sea, Hour = Enum.Parse<DayChoice>(Option("hour") ?? "Day", true), Weather = Enum.Parse<WeatherChoice>(Option("weather") ?? "None", true) };
+        setup = setup with { Sea = setup.Isle ? SeaSpeed.Normal : sea, Hour = Enum.Parse<DayChoice>(Option("hour") ?? "Day", true), Weather = Enum.Parse<WeatherChoice>(Option("weather") ?? "None", true) };
         var match = new Match(setup);
         MissionPilot? pilot = setup.Mission != null ? new MissionPilot(match) : null;
         match.World.KeepEvents = true;

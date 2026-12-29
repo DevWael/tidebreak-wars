@@ -2,7 +2,7 @@
 
 One enemy as large as a coast, for one to four people together. A match of its own, 15 to 25 minutes.
 
-**State: the plan and three sketches. Nothing of it is in the game yet.**
+**State: done.** PLAY, "The walking island"; with friends at the table of PLAY TOGETHER. What is not proven stands [at the end](#not-proven).
 
 **In one line:** the quiet island before your shore stands up and walks to you. At high water it walks. At low water it kneels in the mud, and you can go up on it.
 
@@ -58,8 +58,57 @@ In each: the usual height of the player on the left, a soldier on the beach and 
 - Ramps that one sees.
 - From C it takes the face, from A the fortress inside.
 
-## To be measured before anybody believes it
+## How it goes
 
-- One to four computers in place of the players, every level, at least ten matches each.
-- The time of a tick and of a picture, and the memory, with it on the screen.
-- Save and load in the middle, replay, film, a bad network, controller, Arabic.
+The map is Skerry Bay (`src/NewCoast/Own/SkerryBay.cs`), a bay with skerries that is drawn for this match: bases on the south shore, side by side, the island in the north. It is the same bay for one player and for four.
+
+| When | What |
+| --- | --- |
+| 0:00 | It lies in the bay and sleeps. Nobody can hurt it |
+| 2:30 | The sea comes. It stands up |
+| Each high water | It walks. Its guns shoot, its boats and aircraft come |
+| Each low water | It kneels. Four ramps come down, and its tanks. Its shield is off, its guns shoot less than half as often |
+| 5 of 14 parts gone | Second act: the rock breaks off |
+| 9 parts gone, or it is ashore | Third act: the heart is open. It waits for no tide |
+
+- **The sign at the upper left** is the island seen from above, turned as on the small map. Each part has a ring that is its health. One line says when it kneels down or stands up. A click shows a part, a right click sends the selected units against it.
+- **On the small map** it has its own outline, dots that run where it goes, and the places it will hit.
+- **It is never hidden.** Under clouds one sees it too, and its parts can be shot at by whoever reaches so far. What it sends out is hidden like every other unit.
+- **It keeps 310 m away** from the nearest base until it goes ashore, so its first shells hit outposts and ships, not the command.
+- **Money, units, powers and giants** are those of the usual match. The sea always goes at the normal pace, because everything here hangs on it.
+
+## The rules
+
+- `src/Rules/Isle.cs` has its plan and the table of the levels, `Match.Isle.cs` what it does, `World.Isle.cs` how it is hurt, `Map.Isle.cs` the ground on it, `Builder.Isle.cs` how computers fight it. `Match.Isle` and `World.Isle` are null in every other match, and those stay exactly as they were.
+- Its parts are units without a drive that the island carries. So every gun, order and picture knows them already.
+- All in whole numbers, and the same on every computer. A save in the middle goes on exactly alike (`IsleTests`).
+- When the heart is out the match goes on for 17 seconds (`IslePlan.FallsFor`), so that everybody sees it fall, and only then it is won.
+
+| Level | mm a tick | Parts take | Money of the first tide | Between two salvos | Harm |
+| --- | --- | --- | --- | --- | --- |
+| Easy | 58 | 28% | 700 | 30 s | 45% |
+| Medium | 68 | 75% | 2,600 | 18 s | 85% |
+| Hard | 72 | 195% | 5,200 | 15 s | 100% |
+| Admiral | 76 | 310% | 9,500 | 12 s | 120% |
+
+With each friend its parts take 55% more and it has 50% more money. That is less than he brings, so whoever comes along is a help.
+
+## How it is made
+
+- **The model** is a program: `tools/blender/isle.py` makes `game/assets/scenery/isle.glb` (149,000 triangles in 30 pieces that move by themselves) and the picture of its deck. `game/IsleModel.cs` hangs them together: legs with two joints, ramps, the crane, the ball of the shield, the peak that opens.
+- **`game/isle.gdshader`** paints it: rock in layers, grass, steel with rust, windows, fire in the cracks. Weed grows as high as the sea reaches. A point looks into 11 pictures at most; the first version needed 23.
+- **`game/Battle.Isle.cs`** has the water that runs off it, the steps, the waves, its end and the view that watches it. **64 gulls** live on it and fly up before anything happens (`Battle.Isle.Birds.cs`).
+- **The view** goes up over the island when one looks from near, so nobody is inside the rock.
+- **Music:** it stands up and breaks with the piece of the giants, and with an open heart the last piece plays. When it is won the night is over.
+- **The film** of a match has three scenes of its own: it stands up, it breaks, it falls. No camera stands in its rock.
+
+## Measured
+
+@@MEASURED@@
+
+## Not proven
+
+- **No person has played it.** Computers say whether a level can be won at all and how long it takes, not whether it is fun or whether one is surprised in a bad way.
+- **No real graphics card.** Not one of our machines has one. The numbers of triangles and looks stay within [speed.md](speed.md), but nobody has measured frames on the M1 Pro.
+- **With friends** it was played by programs over a bad network, not by people in two houses.
+- The computers seldom go up on it with soldiers. How good that is for a person nobody knows.

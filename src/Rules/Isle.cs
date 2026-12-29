@@ -64,6 +64,10 @@ public static class IslePlan
     /// <summary>Three legs stand while the other three are lifted.</summary>
     public static readonly int[][] Groups = [[0, 3, 4], [1, 2, 5]];
 
+    /// <summary>What its parts take and what it has to spend against so many players, in percent of what it has against one. The second player brings the most: two can do two things at once.</summary>
+    public static int ToughFor(int players) => players switch { 1 => 100, 2 => 200, 3 => 220, _ => 250 };
+    public static int MoneyFor(int players) => players switch { 1 => 100, 2 => 185, 3 => 190, _ => 210 };
+
     /// <summary>So many parts have to be gone until its rock breaks off, and until its heart lies open.</summary>
     public const int Breaks = 5, Opens = 9;
 

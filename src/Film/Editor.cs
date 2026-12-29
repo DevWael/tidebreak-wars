@@ -195,6 +195,7 @@ public static class Editor
     private static Scene End(Scout seen)
     {
         int last = Math.Max(0, seen.Ticks - 1);
+        if (seen.IsleFell is { } isle && isle.Tick <= last) return isle with { Side = seen.Winner };
         // Whoever loses a giant at the very end has a picture for the end.
         if (seen.Found.FindLast(s => s.Kind == SceneKind.GiantFalls && s.Tick >= last - Apart) is { } giant) return giant with { Kind = SceneKind.End, Side = seen.Winner };
         Scout.Loss[] fell = [.. seen.Losses.Where(l => l.Tick >= seen.Ticks - (seen.Winner >= 0 ? 10 : 45) * Second)];
@@ -213,6 +214,7 @@ public static class Editor
         long lost = seen.Losses.Sum(l => (long)l.Value), sea = seen.Losses.Where(l => l.Sea).Sum(l => (long)l.Value);
         bool Has(SceneKind kind) => scenes.Any(s => s.Kind == kind);
         int minutes = seen.Ticks / Second / 60;
+        if (setup.Isle) return BattleName.Isle;
         if (setup.Survival) return BattleName.LastStand;
         if (setup.Harbour) return BattleName.Harbour;
         if (Has(SceneKind.GiantFalls)) return BattleName.Giant;
