@@ -59,7 +59,7 @@ Woman, 45, full and warm, about 200 Hz, with a melody that swings wide. The moth
 | `launched0` | Our own weapon is on its way | سلاحنا طلع... ماحدش يتفرّج يا ولاد. | Our great strike launched, irreversible, protective horror | 10 | السلاح انطلق. |
 | `our_strike_stopped0` | Our own strike will not hit | وقّفوا ضربتنا... تعبنا راح ع الفاضي. | Our strike was stopped before arriving, frustration | 9 | ضربتنا اتوقفت. |
 | `victory0` | We have won the match | كسبناها يا ولاد! تسلم إيديكم! الأكل على النار! | We won the game, homely joy | 10 | كسبنا! كنت عارفة! |
-| `defeat0` | We have lost the match | معلش يا ولاد... المهم إنكم رجعتولي. | ?, tender consolation | 4 | خسرنا. ارجعوا كلكم بالسلامة. |
+| `defeat0` | We have lost the match | خسرنا يا ولاد... المهم إنكم رجعتولي. | ?, tender consolation | changed | خسرنا. ارجعوا كلكم بالسلامة. |
 
 ## usa
 
@@ -443,7 +443,7 @@ Man, 60, medium voice, about 130 Hz. A teacher, retired twice. Marks everything 
 | `vent_threat0` | The enemy stands at our vent and will take it soon | العدو هياخد النبع! اسبقه بحركة! | Enemy about to take spring; stop him, tactical urgency | 8 | العدو عند نبعنا! |
 | `attacked0` | Somebody shoots at our soldiers, tanks, ships or aircraft | بيضربوا علينا! دورك ترد. | Our troops under fire; answer it, firm urging | 9 | وحدة تحت النار! |
 | `base_attacked0` | Somebody shoots at our buildings | القاعدة بتتضرب! سيب القلم وارجع! | Base under attack; go defend it, urgent | 8 | قاعدتنا تتعرض للهجوم! |
-| `hq_danger0` | Our most important building is badly damaged | كش ملك! صلّح المبنى الرئيسي! | Main building falling; repair, defend it, theatrical alarm | changed | المبنى الرئيسي في خطر! |
+| `hq_danger0` | Our most important building is badly damaged | المبنى الرئيسي هيقع! كش ملك... صلّحه! | Main building falling; repair, defend it, theatrical alarm | changed | المبنى الرئيسي في خطر! |
 | `building_lost0` | One of our buildings is destroyed | خسرنا مبنى. اشطبه وكمّل. | We lost a building, cold practicality | 8 | خسرنا مبنى. |
 | `command_lost0` | Our most important building is destroyed | المبنى الرئيسي وقع! الدور ماخلصش... كمّل! | Main building lost; keep fighting, defiant | 9 | خسرنا المبنى الرئيسي! |
 | `unit_lost0` | We lost soldiers or a tank | خسرنا واحد... يا خسارته. | We lost one of our units, flat regret | changed | خسرنا وحدة. |
