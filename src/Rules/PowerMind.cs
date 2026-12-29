@@ -107,8 +107,11 @@ public sealed class PowerMind
             Power power = Power.Of(_world.TypeOf(building))!;
             // A wave is worth waiting for the sea: at Flood it runs up to ground that it never reaches at Ebb.
             if (power.Works == Works.Wave && !_world.Map.Clock.Still && _world.Map.Clock.Phase(_world.Tick + power.Warning) != TidePhase.Flood && _world.Tick - _ready < Math.Min(2 * Tide.Cycle, _world.Map.Clock.Cycle)) continue;
+            int[]? deep = power.Works == Works.Wave ? System.Buffers.ArrayPool<int>.Shared.Rent(_match.CornersOfMap) : null;
+            if (deep != null) _match.CountDeep(deep);
             foreach (int[] cells in Ideas(power))
-                if (_match.AimAt(power, cells) is { } places && Worth(power, places, _world.Tick + power.Warning, most) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
+                if (_match.AimAt(power, cells, deep) is { } places && Worth(power, places, _world.Tick + power.Warning, most) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
+            if (deep != null) System.Buffers.ArrayPool<int>.Shared.Return(deep);
         }
         if (best is not { } plan) return;
         _match.Give(new Command(_player, OrderKind.Strike, plan.Cells[0], -1, plan.Power.Aim == Aim.Places ? plan.Cells : [], CellEnd: plan.Cells.Length > 1 ? plan.Cells[1] : -1, Type: plan.Type));
@@ -208,6 +211,9 @@ public sealed class PowerMind
         (int left, int top, int right, int bottom) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
         foreach ((int x, int y) in places) (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
         (left, top, right, bottom) = (left - reach, top - reach, right + reach, bottom + reach);
+        // Of a line of hits only what lies beside it counts, and its box is nearly empty when it runs from corner to corner.
+        bool line = power is { Works: Works.Hits, Aim: Aim.Line };
+        long wx = line ? places[1].X - places[0].X : 0, wy = line ? places[1].Y - places[0].Y : 0, beside = (reach + 3L) * (Numbers.Sqrt(wx * wx + wy * wy) + 1);
         long sum = Sum(_theirsByX, 1);
         return power.Works == Works.Swarm || sum <= most ? sum : sum - Sum(_ownByX, 2);
 
@@ -217,7 +223,7 @@ public sealed class PowerMind
             while (from < to) { int middle = (from + to) / 2; if (all[middle].X < left) from = middle + 1; else to = middle; }
             long sum = 0;
             for (int n = from; n < all.Count && all[n].X <= right; n++)
-                if (all[n] is var (unit, x, y) && y >= top && y <= bottom) sum += times * Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
+                if (all[n] is var (unit, x, y) && y >= top && y <= bottom && (!line || Math.Abs(wx * (y - places[0].Y) - wy * (x - places[0].X)) <= beside)) sum += times * Loss(power, places, unit, x, y, tick) * (_world.TypeOf(unit).IsBuilding ? 100 : 35) / 100;
             return sum;
         }
     }
