@@ -187,6 +187,7 @@ This is taken from the code of the game. `longest` already knows it.
 
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. At "..." stop for a quarter of a second, then let the last part fall: lower, drier, a little faster. Never laugh about your own joke. **Where a long funny line has no "...", do the opposite:** one breath, no pause, quite serious, and the joke passes by as if it were nothing.
 - **Returning phrases.** Each announcer and commander, and the smuggler (`unit-redboat`), has a few words that come back in about one line of six: والقهوة سخنة, على حساب المحل, أنا قايلة, لو ماعندكش مانع, شغل إيدي, شُفت أوحش, هتيجي في الامتحان, كلتوا ولا لسه؟, بصفة رسمية, على رواقة, اتغطّى كويس. The person has said them for thirty years and does not notice. Always the same little melody, thrown away, no wink: they are funny because they return.
+- **A silence is always inside a line,** between two words. Silence before or after it belongs to the game and not into the file.
 - **Whispered lines** (all of the submarine) stay whispered and close, and still have a melody: some words are longer, some almost vanish.
 - **Repeated or stretched letters** (كسبنااا) are stretched. **"يوووه"** gets longer, not louder.
 

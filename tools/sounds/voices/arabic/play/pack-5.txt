@@ -112,25 +112,25 @@ m_xii1_sesame1 | [fingertips on stone, hushed] المحطة الاتناشر [ba
 m_xii1_code0 | [tastes each syllable like poison] كوبايات. [snaps fingers without sound] اكتبوها. [checks behind her, hurried breath] وحطّوا تحتها [presses the pencil down] خط.
 m_xii1_arrived3 | [stares after the first one] يا قائد... [balances the words, careful] الكراسي بتاعتي [sinks softly, bobbing away] بتعوم.
 m_xii2_briefing1 | [too much sugar, very long] أنا مستحيل [shows her empty hands] أمد إيدي على [picks lint off nothing] حاجة مش [claims innocence, tiny claw left] بتاعتي. [buttons her coat, quicker] تصبح على خير [already gone round the corner] يا قائد.
-m_xii2_elegant4 | [sighs at the drapery, loud] معسكركم شيك أوي [turns on her heel] يا قائد. [calls back, airy] وأوكرتكم [lets a pin fall] كمان [hums the hiding place, delighted] كانت تحت المخدة.
+m_xii2_elegant4 | [sighs at the drapery, loud] معسكركم شيك أوي [turns on her heel, lighter] يا قائد. [sings it across, sweetly cruel] وأوكرتكم [drops it like a pin] كمان [hums the hiding place, delighted] كانت تحت المخدة.
 m_xii2_caught2 | [caught breath becomes a yawn] آه... [smooths the coat, unhurried] أنا كنت [promenades on it, airy] بتمشى. [tiny swallow, looks down] ومعايا [presents it as an umbrella] أوكرة.
 m_xii2_at-home2 | [three polite knocks in the voice] يا قائد، [visiting tone, eyebrows level] معاك حاجة بتاعتي. [coughs, looks at her shoes] و... [pulls it from behind her] حاجة [sets it down, soft landing] بتاعتك.
 m_xii3_briefing1 | [generous, opening her house] عندي ونش. [sighs with sincere pity] للأسف... [regrets it with a shrug] عندي [lays down a visiting card] مدافع [turns the corner over, purring] كمان.
 m_xii3_inside5 | [slow gloved claps between syllables] نوّرتوا الحصن. [scolds them like late guests] كنتوا قولوا، [bows, jaw tight] كُنّا قفلنا [bittersweet, latches it too late] الباب.
 m_xii3_order1 | [sings it over the bay] يا سمسم! [counts with ringed fingers] خمسة وعشرين كوباية، [flutters, all charm] لو سمحت. [points idly, voice lowering] عند باب [purrs, then the claw] القائد.
 m_xii3_lured4 | [real market shout, high] رايح فين؟! [hears herself, clutches the glove] أنا لسه [empty glass, sinking] ما أخدتش [abandoned child, wobbling] السكر!
-m_xii3_there4 | [tight throat, hands in the air] بالراحة [remembers manners, begging] من فضلكم. [holds the breath through it] ده أحسن ونش [peeks between two fingers] عندي. [whimpers as it swings] وده أحسن فنار [lets go, faint] عندهم.
-m_xii3_tab0 | [doesn't turn, pulls on gloves] اكتب على [blows a kiss, door shuts] القائد.
+m_xii3_there4 | [tight throat, hands in the air] بالراحة [remembers manners, begging] من فضلكم. [holds the breath through it] ده أحسن ونش [peeks between two fingers] عندي. [whimpers as it swings] وده أحسن فنار [lets go, faint] عندكم.
+m_xii3_tab0 | [over her shoulder, airy, unbothered] اكتب على [light kiss of a word, gone] القائد.
 m_xii4_briefing1 | [spreads her palms, wide-eyed] دي مش [insists, for once without silk] بتاعتي يا قائد. [weighs the thought, slightly tempted] لو بتاعتي [regains the charm, gliding] كنت اعتزرت [curtsies on the last vowel] من بدري.
-m_xii4_postpone0 | [quick curtsey, eyes on the sea] يا قائد، [moves a dinner, breath short] نأجّل خناقتنا؟ [offers it like good china] هسلّفك دبابات. [lifts a housewife's finger] ترجع [wipes a plate with it] نضيفة.
+m_xii4_postpone0 | [quick curtsey, eyes on the sea] يا قائد، [moves a dinner, breath short] نأجّل خناقتنا؟ [offers it, silk returning] هسلّفك [sets it down, full weight] دبابات. [lifts a housewife's finger] ترجع [wipes a plate, light and dry] نضيفة.
 m_xii4_code0 | [pencil stops, disbelief] ستة بس؟ [grips his sleeve, silk gone] يا قائد، [chill runs through it, urgent] الباقي [looks under the table] فين؟
-m_xii5_briefing1 | [wearily points at both ends] كُلّ واحد مننا [turns one in her fingers] على أوكرة [suffers beautifully] يا قائد. [gathers her skirts, reluctant] هنضطر [holds it with two fingertips] نتعاون. [fans herself, secretly enjoying it] شفت الزمن؟
+m_xii5_briefing1 | [wearily points at both ends] كُلّ واحد مننا [turns one in her fingers] على أوكرة [suffers beautifully] يا قائد. [gathers her skirts, reluctant] هنضطر [stretches it, a slightly rude word] نتعاون. [sighs, secretly enjoying it] شفت الزمن؟
 m_xii5_push0 | [discreet cough, glasses on] يا قائد؟ [follows the letters, mortified] مكتوب عليه [reads the diagnosis, very small] «ادفع».
-m_xii5_opens5 | [velvet, arm sweeps low] اتفضل [steps behind him, sweetly nervous] يا قائد.
-m_xii5_elder0 | [gasps, palm refuses] مستحيل! [deep bow, trump on the table] الكبير [taps him with the fan] الأوّل!
-m_xii5_names0 | [plain voice, no perfume] أسامي على الحيطة. [finger moves to the first] واحد من عندكم، [next one, slower] واحد من عندنا... [bends down to the small writing] وتحتهم كُلّ واحد [throat closes round it] سُكّره [breath only, hand stays there] إيه.
-m_xii5_twelve0 | [counts them, emptied out] اتناشر [holds one to the light] كوباية... [sits down inside the word] يا قائد، [gathers a last rag of pride] ما تبُصّليش [almost laughs, almost doesn't] كده.
-m_xii5_me0 | [shrill hop, then pulls off gloves] أنا؟! ... [sleeves up, meek] فين [small and willing, looks around] الليفة؟
+m_xii5_opens5 | [velvet, sinking with the bow] اتفضل [half a breath smaller, nervous] يا قائد.
+m_xii5_elder0 | [gasps, high, palm refuses] مستحيل! [sinks into silk, long, triumphant] الكبير [light tap with the fan] الأوّل!
+m_xii5_names0 | [plain voice, no perfume] أسامي على الحيطة. [finger moves to the first] واحد من عندكم، [next one, slower] واحد من عندنا... [bends down to the small writing] وتحتهم كُلّ واحد [very small, surprised by it] سُكّره [breath only, hand stays there] إيه.
+m_xii5_twelve0 | [counts them, emptied out] اتناشر [slower, all silk gone] كوباية... [sits down, breath leaves her] يا قائد، [gathers a last rag of pride] ما تبُصّليش [almost laughs, almost doesn't] كده.
+m_xii5_me0 | [shrill hop, then pulls off gloves] أنا؟! ... [breath out, meek] فين [small and willing, tips upward] الليفة؟
 v_hover_select0 | [first phone, chirps] أيوه [second phone, one step higher] أيوه [spins to you, top step] أيوه!
 v_hover_select1 | [hops, words tumble forward] يلا قبل ما [shivers it through her teeth] أبرَد!
 v_hover_select2 | [squeezed tight, knee drumming] قولوا [stretches it upward, already laughing] بسرعة!
