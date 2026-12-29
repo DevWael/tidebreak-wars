@@ -49,20 +49,24 @@ The rules for choosing are whole numbers without chance and have tests: `tests/R
 
 ## The film behind the first screen
 
-`game/HomeFilm.cs` plays `game/assets/film/home.ogv`, 42 seconds without a beginning or an end, behind the menu. The same director makes it, from matches between computers. All six parts are in the evening:
+`game/HomeFilm.cs` shows `game/assets/film/home.webp` behind the menu, and over it plays `home.ogv` when it is there: 42 seconds without a beginning or an end, 3840 x 2160. All six parts are in the evening:
 
-1. A fortress in the river (Great Delta).
-2. A village before the first shot, with people, smoke and the sun on the water (Coral Isles).
-3. A giant wades through the sea between two ships (Storm Coast).
-4. Soldiers slide down ropes (Storm Coast).
-5. The giant of the other side steps into the sea (Storm Coast).
-6. A fleet fires before a fortress (Coral Isles).
+1. A red fortress in the river (Great Delta).
+2. A giant with a searchlight before a castle (Storm Coast).
+3. A village in the evening sun, with people, smoke and the sun on the water (Coral Isles).
+4. A grey keep by the sea (Storm Coast).
+5. A fleet passes a lighthouse (Storm Coast).
+6. A desert fort in the water (Salt Coast).
 
-- **It is a video and not a battle,** so it costs no loading time and hardly any work: the computer stays cool while a menu is open. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
-- **It is 1280x720, at a fixed rate of data,** so that it stays below 15 MB (13.7 MB now).
-- **A still picture (`home.webp`, its first one) stands there** until the video runs, and always at the quality Low. Without the two files the old picture is there.
-- **One command makes it anew:** `tools/home_film.sh FOLDER`, three hours without a graphics card. `PREVIEW=1` before it gives four pictures of each part on one sheet.
-- **The first two parts are places, so they stay the same.** The other four are moments of matches, given by a seed. When rules, prices or computers change, the same seed is another match, and a saved tape does not help either: it only holds the orders. Then new moments are needed. `dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk sights` lists villages, giants that walk, ships that fire together and soldiers on ropes, each with its tick and place.
+- **It is a video and not a battle,** so it costs no loading time. A live scene would show new models by itself, but it needs 5 to 10 seconds to load and the full graphics card all the time, only for a menu.
+- **3840 x 2160 at 24 pictures a second.** The player of Godot makes its pictures on the main thread and cannot do it beside. Measured without a graphics card in the cloud, for one picture: 5 ms with 1080 lines, 10 with 1440, 15 with 1620, 25 with 2160. A Mac with an M1 Pro should need about half; nobody has measured that yet. The game writes what it measured into its log.
+- **It runs at every preset, Low too:** a preset is about the battle. Where the computer needs more than 26 ms for a picture (the middle of 36) the film goes away and the still picture stays, until the next start.
+- **Without the film the still picture drifts slowly.** The old film of 720 lines is gone: over the sharp picture it looked like a step back.
+- **It begins again only every 2 seconds,** where the film has a picture that needs no other one, so coming back to the menu does not wait.
+- **Places before units.** At this size one sees that a unit is made for a player high above. The walls are painted by a program, so they can be painted finer: `tools/film_copy.sh` makes a copy of the game with four times as many points along each side for fortresses, and the film is drawn with it. Nothing of that is in the download.
+- **What only the film has** hangs on one switch of the shaders, `close_look`: small waves, no reflection of the plain ground below the horizon, finer spray, a surface on pebbles. Shadows reach the horizon. In a match it is 0, and a battle looks the same point for point.
+- **One command for each part:** `tools/home_film.sh FOLDER PART`, then `join`. It can be stopped and goes on, and several computers can share the work: smoke falls the same everywhere (`SameLuck`) and every picture waits for its tick (`Battle.WaitsForTicks`). A picture takes about 50 seconds without a graphics card, all of them 16 hours. `LOOK=1` draws one picture of a part: look at it in full size first.
+- **Four parts are places, so they stay the same.** The giant and the fleet are moments of matches, given by a seed. When rules, prices or computers change, the same seed is another match, and a saved tape does not help either: it only holds the orders. Then new moments are needed. `dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5009 map="Storm Coast" minutes=26 hour=Dusk sights` lists villages, giants that walk, ships that fire together and soldiers on ropes, each with its tick and place.
 
 ## Making pictures of it
 
