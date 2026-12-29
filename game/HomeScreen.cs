@@ -31,12 +31,14 @@ public sealed partial class HomeScreen : Control
 
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 48), ("right", 32), ("top", tight ? 20 : 40), ("bottom", (int)SlabFoot.Low + (tight ? 8 : 24))]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[(Game.Language.Rtl ? "right" : "left", HomeWay.Edge - HomeWay.Side), (Game.Language.Rtl ? "left" : "right", 12), ("top", tight ? 20 : 40), ("bottom", (int)SlabFoot.Low + (tight ? 8 : 24))]) edges.AddThemeConstantOverride("margin_" + side, wide);
         AddChild(edges);
         VBoxContainer all = Menu.Column(edges, tight ? 8 : 16);
 
         // ---- The name of the game, and what is not play ----
+        // Sign, words and the foot begin on one line.
         HBoxContainer top = Menu.Row(all, 0);
+        top.AddChild(new Control { CustomMinimumSize = new Vector2(HomeWay.Side - 4, 0), MouseFilter = MouseFilterEnum.Ignore }); // the ring does not fill its picture
         HBoxContainer name = Menu.Row(top, 24);
         name.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         name.AddChild(new Emblem { CustomMinimumSize = tight ? new Vector2(116, 116) : new Vector2(152, 152) });
@@ -50,7 +52,8 @@ public sealed partial class HomeScreen : Control
             one.AddChild(new HomeGlow(one, one.Text, 14));
         }
         Menu.Gap(top);
-        VBoxContainer corner = Menu.Column(top, 4);
+        // At the right one line: small and quiet what hardly anybody needs, then the keys.
+        VBoxContainer corner = Menu.Column(top, 0);
         corner.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         HBoxContainer keys = Menu.Row(corner, 4);
         keys.Alignment = BoxContainer.AlignmentMode.End;
@@ -59,11 +62,16 @@ public sealed partial class HomeScreen : Control
         Slab.Bare(Menu.Key(keys, T("QUIT"), () => Quit?.Invoke(), 0, Kit.Low, size: Kit.Text, icon: "door"), 12);
         HBoxContainer quiet = Menu.Row(corner, 4);
         quiet.Alignment = BoxContainer.AlignmentMode.End;
-        if (!isNew) Menu.Link(quiet, T("CREDITS"), () => Credits?.Invoke()).AddThemeColorOverride("font_color", Kit.Rest);
-        Label version = Menu.Words(quiet, T($"Version {Main.Version}"), Kit.Small, Kit.Rest);
-        quiet.AddChild(new Control { CustomMinimumSize = new Vector2(8, 0), MouseFilter = MouseFilterEnum.Ignore });
-        foreach (Button one in keys.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 10));
-        foreach (Button one in quiet.GetChildren().OfType<Button>()) one.AddChild(new HomeGlow(one, one.Text, 10));
+        Label version = Menu.Tag(quiet, T($"Version {Main.Version}"), Kit.Quiet);
+        if (!isNew)
+        {
+            Button credits = Menu.Key(quiet, T("CREDITS"), () => Credits?.Invoke(), 0, Kit.Low, size: Kit.Small);
+            Slab.Bare(credits, 12);
+            credits.AddThemeColorOverride("font_color", Kit.Quiet);
+        }
+        foreach (Button one in (Button[])[.. keys.GetChildren().OfType<Button>(), .. quiet.GetChildren().OfType<Button>()]) one.AddChild(new HomeGlow(one, one.Text, 10));
+        // With long words or large letters they stay below the keys.
+        if (top.GetCombinedMinimumSize().X + quiet.GetCombinedMinimumSize().X + HomeWay.Edge < Size.X) { quiet.Reparent(keys); keys.MoveChild(quiet, 0); }
         version.AddChild(new HomeGlow(version, version.Text, 10));
 
         // ---- Who has never played: a match that begins at once, and one with a base ----
@@ -82,7 +90,7 @@ public sealed partial class HomeScreen : Control
         _foot.Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
         _foot.Small(T("Your matches"), "film", () => Kept?.Invoke());
         int players = MatchChoice.Many ? MatchChoice.Seats.Count(s => s.Level != null) + 1 : 2;
-        Quick(Menu.Facts(MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)));
+        Quick(Menu.Facts(Nation.Find(MatchChoice.Country)!.Name, MatchChoice.Map, MatchChoice.Many ? P(players, $"{players} players", $"{players} players") : MatchChoice.NameOf(MatchChoice.Level)));
 
         // ---- The ways into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 0 : 4);
@@ -130,28 +138,27 @@ public sealed partial class HomeScreen : Control
         void Way(string called, string about, Action press, Action<CanvasItem, Vector2>? mark = null) => left.AddChild(new HomeWay(called, about, press, mark, tight));
     }
 
-    /// <summary>The match of last time again: a key of its own, with a flag and a frame, away from the small ones and from the golden one.</summary>
+    /// <summary>The match of last time again. It begins at once: the sign says so, and below its name stands what begins. No frame: only the golden key is a box.</summary>
     private void Quick(string about)
     {
         Menu.Gap(_foot.Keys);
-        bool large = Size.X >= 1700;
-        float wide = large ? 380 : 312, from = about == "" ? 16 : 92;
-        Button key = Menu.Key(_foot.Keys, T("QUICK MATCH"), () => Again?.Invoke(), wide, SlabFoot.Low - 24, size: Kit.Title);
-        _foot.Keys.AddChild(new Control { CustomMinimumSize = new Vector2(large ? 32 : 0, 0), MouseFilter = MouseFilterEnum.Ignore });
-        if (about == "") return;
-        Nation own = Nation.Find(MatchChoice.Country)!;
-        key.Alignment = HorizontalAlignment.Left;
-        key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Title, wide - from - 12, Look.Title, true));
+        if (about == "") { _foot.Small(T("QUICK MATCH"), "play", () => Again?.Invoke()); return; }
+        const float side = 16, sign = 40, from = side + sign + 12;
+        Button key = Menu.Key(_foot.Keys, T("QUICK MATCH"), () => Again?.Invoke(), 0, SlabFoot.Low - 24, size: Kit.Title);
+        float wide = Math.Min(Size.X >= 1700 ? 420 : 330, from + Math.Max(Look.Wide(key.Text, Kit.Title, Look.Title), Look.Wide(about, Kit.Small, Look.Letters) + 4) + side);
+        (key.CustomMinimumSize, key.Alignment) = (new Vector2(wide, key.CustomMinimumSize.Y), HorizontalAlignment.Left);
+        key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Title, wide - from - side, Look.Title, true));
+        Slab.Bare(key);
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) // no text
         {
             StyleBox plate = key.GetThemeStylebox(state);
-            (plate.ContentMarginBottom, plate.ContentMarginLeft, plate.ContentMarginRight) = (30, Game.Language.Rtl ? 12 : from, Game.Language.Rtl ? from : 12);
+            (plate.ContentMarginBottom, plate.ContentMarginLeft, plate.ContentMarginRight) = (30, Game.Language.Rtl ? side : from, Game.Language.Rtl ? from : side);
         }
-        var flag = new TextureRect { Texture = own.Flag, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore };
-        key.AddChild(flag);
-        flag.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
-        (flag.OffsetLeft, flag.OffsetRight, flag.OffsetTop, flag.OffsetBottom) = (18, 78, -20, 20);
-        Slab.Under(key, about, from, 12, 10);
+        var play = new TextureRect { Texture = Icons.Get("play", 64), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore }; // no text
+        key.AddChild(play);
+        play.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
+        (play.OffsetLeft, play.OffsetRight, play.OffsetTop, play.OffsetBottom) = (side, side + sign, -sign / 2, sign / 2);
+        Slab.Under(key, about, from, side, 10);
     }
 
     private static bool _more;
@@ -162,7 +169,9 @@ public sealed partial class HomeScreen : Control
 /// <param name="mark">Painted behind the word also at rest: what happened there, or who waits.</param>
 public sealed partial class HomeWay(string called, string about, Action press, Action<CanvasItem, Vector2>? mark, bool tight) : Button
 {
-    private const int Side = 24, Marked = 96;
+    /// <summary>All of the first screen begins this far from the edge, and the blue bar of a word goes a little before it.</summary>
+    internal const int Edge = 48, Side = 24;
+    private const int Marked = 96;
     /// <summary>So far beyond the longest word the blue bar ends.</summary>
     internal const float Fade = 150;
     private Label? _about;
