@@ -25,8 +25,13 @@ public abstract partial class ChoiceScreen : Control
     /// <summary>A small field with what is chosen. A press opens the list.</summary>
     private protected sealed partial class FieldKey(Action<CanvasItem, Rect2> paint) : SetupScreen.Tile
     {
+        /// <summary>It stands on a picture, not on a panel.</summary>
+        public bool Firm { get; init; }
+        protected override bool Bare => Firm || base.Bare;
+
         protected override void Paint()
         {
+            if (Firm) DrawStyleBox(Menu.Plain(IsHovered()), new Rect2(Vector2.Zero, Size));
             Color ink = IsHovered() ? Colors.White : Rests ? new Color(Kit.Quiet, 0.55f) : Kit.Chosen;
             paint(this, new Rect2(4, 4, Size.X - (Disabled && Plate == null ? 8 : 26), Size.Y - 8));
             if (Disabled) return; // it only shows what somebody else has chosen
@@ -69,17 +74,17 @@ public abstract partial class ChoiceScreen : Control
         on.DrawRect(plate, new Color(1, 1, 1, 0.55f), false, 1.2f);
     }
 
-    private protected Button Field(HBoxContainer row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open)
+    private protected Button Field(Control row, string name, float wide, bool on, Action<CanvasItem, Rect2> paint, Action<Control> open, bool firm = false)
     {
-        var key = new FieldKey(paint) { Name = name, CustomMinimumSize = new Vector2(wide, Kit.Low), Disabled = !on };
+        var key = new FieldKey(paint) { Name = name, Firm = firm, CustomMinimumSize = new Vector2(wide, firm ? Kit.High : Kit.Low), Disabled = !on };
         key.Pressed += () => { Main.Click(); open(key); };
         row.AddChild(key);
         return key;
     }
 
     /// <summary>A field with a word in it.</summary>
-    private protected Button WordField(HBoxContainer row, string name, float wide, bool on, string word, Action<Control> open, string icon = "") =>
-        Field(row, name, wide, on, (on, room) => PaintWord(on, room, icon, word, Kit.Rest), open);
+    private protected Button WordField(Control row, string name, float wide, bool on, string word, Action<Control> open, string icon = "", bool firm = false) =>
+        Field(row, name, wide, on, (on, room) => PaintWord(on, room, icon, word, Kit.Rest), open, firm);
 
     /// <summary>A word with its sign before it, or alone: how somebody plays, or whether he is ready.</summary>
     private protected static void PaintWord(CanvasItem on, Rect2 room, string icon, string word, Color colour)
@@ -133,7 +138,7 @@ public abstract partial class ChoiceScreen : Control
     }
 
     /// <summary>The key at the end of a row that takes somebody away.</summary>
-    private protected static void AwayKey(Container row, string id, Action press)
+    private protected static void AwayKey(Control row, string id, Action press)
     {
         var key = new CrossKey { Name = id, CustomMinimumSize = new Vector2(Cross, 0) };
         key.Pressed += () => { Main.Click(); press(); };
@@ -151,10 +156,13 @@ public abstract partial class ChoiceScreen : Control
     // How wide the parts of a row are, the same on every page.
     private protected const float Spot = 70, Team = 52, Cross = 40;
 
+    /// <summary>What belongs to one person or computer. Hot: somebody points at it.</summary>
+    internal interface IRow { bool Hot { get; } }
+
     /// <summary>One person or computer: a plate on which all of it stands. Its arrows and its cross come with the mouse, the keys or the controller, and their room is always there.</summary>
     /// <param name="also">What the row belongs to besides: the field whose list is open, or the key with the focus.</param>
     /// <param name="side">The colour of its side, at its edge.</param>
-    internal sealed partial class RowPlate(Func<Control?> also, Color? side) : HBoxContainer
+    internal sealed partial class RowPlate(Func<Control?> also, Color? side) : HBoxContainer, IRow
     {
         public bool Hot { get; private set; }
 
@@ -178,9 +186,12 @@ public abstract partial class ChoiceScreen : Control
         }
     }
 
+    /// <summary>The field whose list is open, or the key with the focus.</summary>
+    private protected Control? Held() => IsInstanceValid(_under) ? _under : _byKeys ? GetViewport().GuiGetFocusOwner() : null;
+
     private protected RowPlate Plate(Container into, float high, Color? side = null)
     {
-        var plate = new RowPlate(() => IsInstanceValid(_under) ? _under : _byKeys ? GetViewport().GuiGetFocusOwner() : null, side) { CustomMinimumSize = new Vector2(0, high) };
+        var plate = new RowPlate(Held, side) { CustomMinimumSize = new Vector2(0, high) };
         into.AddChild(plate);
         return plate;
     }
@@ -358,6 +369,9 @@ public abstract partial class ChoiceScreen : Control
 
     // ---- The countries ----
 
+    /// <summary>What there is to say about a country, below the flags: gives back what shows another one.</summary>
+    private protected virtual Action<string>? Facts(VBoxContainer body, string now) => null;
+
     /// <summary>The window with all ten countries.</summary>
     /// <param name="chance">Whether chance may pick it.</param>
     private protected void PickCountry(string title, bool chance, string now, Action<string> choose, Predicate<string>? taken = null)
@@ -373,6 +387,8 @@ public abstract partial class ChoiceScreen : Control
             body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
             body.AddChild(any);
         }
+        if (Facts(body, now) is { } show)
+            foreach ((string id, SetupScreen.FlagKey key) in _other) { key.MouseEntered += () => show(id); key.FocusEntered += () => show(id); }
         foreach ((string id, SetupScreen.FlagKey key) in _other) { key.Mark(id == now); if (taken?.Invoke(id) == true) (key.Disabled, key.Modulate) = (true, new Color(1, 1, 1, 0.35f)); }
         Reach(_window);
 

@@ -58,6 +58,7 @@ public abstract partial class ChoiceScreen
     internal void OpenOwn()
     {
         NoteOpener();
+        _window?.QueueFree(); // that of all coasts
         _leave = null;
         (_window, VBoxContainer body) = Menu.Window(this, T("Your own coasts"), _tight ? 1180 : 1280, Close);
         (ScrollContainer scroll, VBoxContainer list) = RecordScreen.Scroll(body, 8);
