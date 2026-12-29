@@ -88,7 +88,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine3_docks2` | Station Nine | polite, very slow | A stamp with a camel. Please wait while it is checked. | الطابع مرسوم عليه جمل. جاري فحص الجمل... برجاء الانتظار. |
 | `m_nine3_card0` | Loretta Tarbrook | slowly understands | Hatem, this stamp is on a postcard. The postcard is to me. | حاتم... الطابع ده ملزوق على كارت. والكارت ده مكتوب عليه اسمي. |
 | `m_nine3_every0` | Hatem Elgisrawy | too quick, looks at his shoes | You get one every year. | عادي يعني! ما أنا ببعتلك كل سنة! |
-| `m_nine3_when0` | Loretta Tarbrook | soft, she knows | When you win. This year you lost. | كل سنة إنتَ بتكسب فيها يا حاتم. بس السنة دي إنتَ اللي خسرت. |
+| `m_nine3_when0` | Loretta Tarbrook | soft, she knows | When you win. This year you lost. | بتبعت كل سنة بتكسب فيها يا حاتم. بس السنة دي إنتَ اللي خسرت. |
 | `m_nine3_other0` | Hatem Elgisrawy | very honest, then embarrassed | Yes. This one says other things. | ما هو ده... مكتوب فيه كلام تاني. خلاص بقى! |
 | `m_nine3_good2` | Station Nine | polite, a little excited | The stamp is good. I am reading. Quiet, please. | الطابع سليم. هقرا الجواب دلوقتي. برجاء الهدوء في الصالة. |
 | `m_nine3_reads0` | Station Nine | reads slowly, moved | It says: well done, you may rest. Somebody must say it aloud. | مكتوب: شاطرة يا تاسعة، ارتاحي... بس لازم أسمعها من حد، بصوت عالي. |
@@ -169,7 +169,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_ten1_hello0` | Henning Brinkwerth | friendly and exact, like a neighbour at the fence | Good morning! My name is on the parcel. In block letters. | صباح الخير! الصناديق عليها اسمي. مطبوع، وبالبنط العريض. |
 | `m_ten1_three0` | Gleb Zalivnov | very simple mathematics | Three crates. One is ours. We open all three. | تلات صناديق. واحد بس بتاعنا. افتحهم كلهم، وابدأ باللي يعجبك. |
 | `m_ten1_bolts0` | Gleb Zalivnov | moved, and hides it badly | Bolts. My father ordered these. Now I can finish two tanks. | مسامير. أبويا اللي كان طالبها... هجمّع لك بيها دبابتين. النهارده. |
-| `m_ten1_clocks0` | Henning Brinkwerth | truly frightened for the first time | Careful! Those are my father's cuckoo clocks. Four hundred of them! | حاسبوا! دي ساعات الكوكو بتاعة أبويا! ربعمية واحدة! بالراحة، أرجوكم! |
+| `m_ten1_clocks0` | Henning Brinkwerth | truly frightened for the first time | Careful! Those are my father's cuckoo clocks. Four hundred of them! | حاسبوا! دي ساعات الكوكو بتاعة أبويا! ربعمية ساعة! بالراحة، أرجوكم! |
 | `m_ten1_ring0` | Gleb Zalivnov | tired of clocks at once | They all ring. Now everybody knows where we are. | ربعمية. وبيرنّوا كلهم سوا. فضحونا. في ناس جاية من الشَمال. |
 | `m_ten1_awake1` | Station Ten | wide awake, overjoyed, far too loud | Good morning! I am Station Ten! Is it still 1962? | صباح الخييييير! أنا المحطة العاشرة! إحنا لسه في سنة اتنين وستين؟ |
 | `m_ten1_no0` | Gleb Zalivnov | as short as it is written | No. | لأ. |
@@ -645,7 +645,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_wall_briefing0` | Ryu Hae-sol | very soft | Four guns look over the wall. Nobody there ever looks down. | أربع مدافع حارسين من فوق. ومن تحت، ماحدش حارس. فجّر الرادار. |
+| `m_wall_briefing0` | Ryu Hae-sol | very soft | Four guns look over the wall. Nobody there ever looks down. | أربع مدافع بتحرس من فوق. ومن تحت، مافيش حد. فجّر الرادار. |
 
 ## Twenty to One
 
