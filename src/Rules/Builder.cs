@@ -97,6 +97,7 @@ public sealed partial class Builder
         Array.Fill(_looked, -10_000);
         (_role, _generation, _way, _sentAt, _busyAt) = (new Post[slots], new int[slots], new int[slots], new int[slots], new int[slots]);
         (_expects, _have, _ordered) = (new int[types.Count], new int[types.Count], new int[types.Count]);
+        (_compared, _lacks) = (new long[types.Count], new sbyte[types.Count]);
         _dice = new Random64(seed * 37 + (ulong)match.TurnOf(player) + 1);
         for (int n = 0; n < 8; n++) _dice.Next(2);
         _taste = _dice.Next(1000);
@@ -135,6 +136,7 @@ public sealed partial class Builder
     {
         if (_world.Tick < _next) return;
         _next = _world.Tick + _habits.Reaction;
+        ForgetWorkedOut();
         _mine.Clear();
         _buildings.Clear();
         _theirs.Clear();
@@ -208,9 +210,12 @@ public sealed partial class Builder
     {
         get
         {
+            if (_baseAt == _world.Tick) return _base;
             int best = -1, home = _world.Map.Home(_start, Mover.Land);
             foreach (int i in _buildings) if (_world.Type[i] == _command && (best < 0 || Far(_world.CellOf(i), home) < Far(_world.CellOf(best), home))) best = i;
-            return _world.CellOf(best >= 0 ? best : _buildings[0]);
+            _base = _world.CellOf(best >= 0 ? best : _buildings[0]);
+            _baseAt = _world.Tick;
+            return _base;
         }
     }
 
@@ -424,6 +429,7 @@ public sealed partial class Builder
     /// </summary>
     private void Consider()
     {
+        Array.Fill(_compared, -1);
         Array.Clear(_expects);
         Array.Clear(_have);
         foreach (int i in _mine) _have[_world.Type[i]] += _world.TypeOf(i).Cost;
@@ -455,7 +461,7 @@ public sealed partial class Builder
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
-            if (_match.Missing(_player, type) >= 0 || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
+            if (Lacks(type) || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
             if (unit.Role == Role.GoldTruck) { if (_trucks.Count + Queued(type) + (_grows ? _ordered[type] : 0) < WantedTrucks()) best = Better(best, type, 900); continue; }
             if (unit.Seats > 0) { if (TransportsWanted(unit) > 0) best = Better(best, type, Strength(_mine) * 2 > OnLandings.Army * 3 ? 820 : 620); continue; } // a strong army can spare it
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
@@ -514,6 +520,13 @@ public sealed partial class Builder
     private int Worth(UnitType unit) => (int)(Compare(unit) * Trick(unit) / 100);
 
     private long Compare(UnitType unit)
+    {
+        if (_supposed >= 0) return CompareAnew(unit);
+        if (_compared[unit.Index] < 0) _compared[unit.Index] = CompareAnew(unit);
+        return _compared[unit.Index];
+    }
+
+    private long CompareAnew(UnitType unit)
     {
         WearUpgrades(unit);
         long sum = 0, weights = 0, prey = 0;
