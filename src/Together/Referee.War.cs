@@ -55,7 +55,10 @@ internal sealed partial class Referee
         if (chair.Kind != ChairKind.Person) return new Chair(ChairKind.Open, 0);
         if (key != 0 && war.Known(key) is { } friend) chair = chair with { Country = friend.Country, Colour = friend.Colour };
         bool Free(int colour) => colour >= 0 && !war.IsTaken(colour) && _members.All(m => Table.Chairs[m.Chair] is var other && (ReferenceEquals(other, old) || other.Kind != ChairKind.Person || other.Name == chair.Name || other.Colour != colour));
-        if (!Free(chair.Colour)) chair = chair with { Colour = old != null && Free(old.Colour) ? old.Colour : _bright.First(Free) };
+        // Whoever is new leaves the colours of friends who are not here tonight, as long as there is another one.
+        bool Kept(int colour) => war.Friends.Any(f => f.Key != key && f.Colour == colour);
+        bool isNew = key != 0 && war.Known(key) == null;
+        if (!Free(chair.Colour) || isNew && Kept(chair.Colour)) chair = chair with { Colour = old != null && Free(old.Colour) ? old.Colour : _bright.Where(Free).OrderBy(c => Kept(c) ? 1 : 0).First() };
         if (chair.Country == Together.Table.Any) chair = chair with { Country = war.War.Powers[War.Player].Country };
         if (war.IsEnemy(chair.Country))
         {
@@ -120,11 +123,11 @@ internal sealed partial class Referee
         ToAll(parcel);
     }
 
-    /// <summary>A friend of this war has played on without us. The newest round counts.</summary>
+    /// <summary>A friend of this war has played on without us. The copy in which more was fought counts.</summary>
     private void TakeNewer(Member member, ref Unpacking from)
     {
         Alliance his = Post.ReadAlliance(ref from);
-        if (Table.War is not { } war || his.Id != war.Id || his.War.Round <= war.War.Round || his.Known(member.Print) == null) return;
+        if (Table.War is not { } war || his.Id != war.Id || !his.IsFurther(war) || his.Known(member.Print) == null) return;
         // Our own may be too old to know him. Then his must know whoever has opened it.
         if (war.Known(member.Print) == null && (_members.Find(m => m.Chair == 0) is not { } host || his.Known(host.Print) == null)) return;
         _note($"{member.Name} brings round {his.War.Round}, we had {war.War.Round}");
