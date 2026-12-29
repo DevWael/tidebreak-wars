@@ -25,7 +25,7 @@ public partial class Battle
         if (IsInstanceValid(_boonView)) _boonView.Plain = true; // only when there are powers
         _terrain.LightForFilm(_night == null ? null : NightView.DarkAt(Match.World.Day, Match.World.Tick), clear: Match.Isle != null);
         // Without fog of war nothing changes. With it, who was not seen stays unseen, only the clouds are away.
-        if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 0f);
+        if (Fog != null) RenderingServer.GlobalShaderParameterSet(Telling.Name("fog_on"), 0f);
         Camera.Attributes = new CameraAttributesPractical { DofBlurAmount = 0.036f };
         FollowDirector();
     }
@@ -46,7 +46,7 @@ public partial class Battle
         Camera.Position += Shaking * Math.Min(1, away / 160);
         if (Camera.Attributes is not CameraAttributesPractical lens) return;
         // Far things are soft behind something near, and a long lens blurs more. A view over the land is sharp everywhere.
-        bool soft = Graphics.Level is not (Quality.Low or Quality.Medium) && RenderingServer.GetCurrentRenderingMethod() == "forward_plus" && eye.Sharp < 75;
+        bool soft = Graphics.Level is not (Quality.Low or Quality.Medium) && Telling.Renderer == "forward_plus" && eye.Sharp < 75;
         (lens.DofBlurFarEnabled, lens.DofBlurFarDistance, lens.DofBlurFarTransition) = (soft, eye.Sharp * 1.7f + 10, eye.Sharp * 3 + 30);
     }
 

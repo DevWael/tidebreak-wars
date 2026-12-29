@@ -125,6 +125,15 @@ public partial class Battle
     /// <summary>The models of buildings, with the preview of a new one: see BuildingModels.Ghost.</summary>
     public BuildingModels Buildings => _buildings;
 
+    // Whether a power of this building waits for its owner. By hand: a function that remembers the building would be made anew for each one.
+    private bool HasStrike(int i)
+    {
+        foreach (var power in Now.Powers) if (power.Player == Now.Player[i] && power.Left == 0 && !power.Held && power.Types.Contains(Now.Type[i])) return true;
+        return false;
+    }
+
+    private Func<float, float, float>? _footAt, _footBeside; // made once, not for each soldier in each picture
+
     private void DrawBuilding(int i, Vector3 place, float level, float delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Buildings);
@@ -143,7 +152,7 @@ public partial class Battle
             if (turned.Fired) _buildings.Kick(i, aim.Value);
         }
         Wound(i, type);
-        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: Now.Powers.Exists(p => p.Player == Now.Player[i] && p.Left == 0 && !p.Held && p.Types.Contains(Now.Type[i])));
+        _buildings.Draw(i, type, Now.Team[i], Now.Player[i], place, Now.Heading[i], ground, Now.Legs[i], Now.Floats[i], aim, Now.Asleep[i], Now.Works[i] || Strikes.Open.Contains(i), Math.Max(0, 0.75f - Now.Health[i]), age, footing, Now.Unfolded[i], dark: _night != null && !Now.Lamps[i], ready: HasStrike(i));
         if (Flags.FliesOn(type) && age > 2 && Now.Unfolded[i] >= 1)
         {
             if (Now.Health[i] > 0.25f) { _flagged.Add(i); _flags.Draw(Nation.Find(Match.Setup.Players[Now.Player[i]].Country), place + new Basis(Vector3.Up, Now.Heading[i]) * Flags.PlaceOn(type), 1, HoistOf(i)); }
@@ -318,7 +327,7 @@ public partial class Battle
             }
             else turn = Stand(i, place, heading, level, delta);
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
-            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
+            _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? _footAt ??= FootAt : _footBeside ??= FootBeside : null);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
