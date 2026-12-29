@@ -22,39 +22,40 @@ public sealed partial class TogetherScreen
     /// <summary>For the self-test and for pictures.</summary>
     internal Session? Session => _session;
 
+    private GridContainer? _shoreKeys;
     private Chair Mine => _shown!.Chairs[_session!.Chair];
     private bool IsHost => _session!.IsHost;
 
     // ---- The choices of the host are those of the set-up ----
 
-    private (bool Bases, bool Survival, bool Harbour)? _kind;
+    private (bool Bases, bool Survival, bool Harbour, bool Isle)? _kind;
 
     // Matches together are fought with bases, against each other or against waves. What he had chosen for himself comes back when he leaves.
     private void TakeKind()
     {
-        _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour);
-        if (_session is { IsHost: true, Table.Waves: not null }) MatchChoice.SetSurvival(true); // back from a match of survival
-        else if (_kind is not { Bases: true, Survival: false, Harbour: false }) MatchChoice.SetBases(true);
+        _kind = (MatchChoice.Bases, MatchChoice.Survival, MatchChoice.Harbour, MatchChoice.Isle);
+        if (_session is { IsHost: true, Table: { Waves: not null } table }) { if (table.Frame.Isle) MatchChoice.SetIsle(); else MatchChoice.SetSurvival(true); } // back from a match of survival
+        else if (_kind is not { Bases: true, Survival: false, Harbour: false, Isle: false }) MatchChoice.SetBases(true);
     }
 
     private void GiveKindBack()
     {
         if (_kind is not { } kind) return;
         _kind = null;
-        if (kind.Survival) MatchChoice.SetSurvival(true); else if (kind.Harbour) MatchChoice.SetHarbour(); else MatchChoice.SetBases(kind.Bases);
+        if (kind.Survival) MatchChoice.SetSurvival(true); else if (kind.Isle) MatchChoice.SetIsle(); else if (kind.Harbour) MatchChoice.SetHarbour(); else MatchChoice.SetBases(kind.Bases);
     }
 
     /// <summary>Everything but the players, from what was chosen on the set-up.</summary>
     internal static MatchSetup FrameNow() => MatchChoice.Setup(1, together: true) with { Players = [], Seed = 0 };
 
     /// <summary>What everybody plays against in survival: as it stands at the table, at first as on the set-up. Null in every other match.</summary>
-    private WaveSide? WavesNow() => MatchChoice.Survival ? _session?.Table?.Waves ?? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null;
+    private WaveSide? WavesNow() => MatchChoice.Survival || MatchChoice.Isle ? _session?.Table?.Waves ?? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null;
 
     internal static Table FirstTable()
     {
         int room = MatchChoice.Room;
         return new Table(FrameNow(),
-            [.. Enumerable.Range(0, MatchChoice.Survival ? Math.Min(Table.MostDefenders, room - 1) : room).Select(n => n == 0 ? new Chair(ChairKind.Open, 0, MatchChoice.Country, MatchChoice.Colour, MatchChoice.Start ?? -1) : new Chair(n == 1 ? ChairKind.Open : ChairKind.Closed, MatchChoice.Survival ? 0 : Math.Min(n, MatchChoice.Teams - 1)))], MatchChoice.Survival ? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null);
+            [.. Enumerable.Range(0, MatchChoice.Survival || MatchChoice.Isle ? Math.Min(Table.MostDefenders, room - 1) : room).Select(n => n == 0 ? new Chair(ChairKind.Open, 0, MatchChoice.Country, MatchChoice.Colour, MatchChoice.Start ?? -1) : new Chair(n == 1 ? ChairKind.Open : ChairKind.Closed, MatchChoice.Survival ? 0 : Math.Min(n, MatchChoice.Teams - 1)))], MatchChoice.Survival ? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null);
     }
 
     // ---- The page ----
@@ -83,6 +84,7 @@ public sealed partial class TogetherScreen
             var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 3) / 2 };
             foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
             right.AddChild(shores);
+            _shoreKeys = shores;
             Shore(null, () => { if (!MatchChoice.OnCoast || MatchChoice.Map != _shown.Frame.Map) MatchChoice.ChooseCoast(Teams); });
             AddOwn(shores);
             foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
@@ -227,6 +229,7 @@ public sealed partial class TogetherScreen
         string map = _shown.Frame.Map;
         int? coast = NewCoast.Coast.NumberOf(map);
         _head!.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast);
+        if (_shoreKeys != null) _shoreKeys.Visible = !_shown.Frame.Isle; // the island has a coast of its own
         foreach (SetupScreen.ShoreKey key in _shores)
         {
             key.Mark();
@@ -261,7 +264,7 @@ public sealed partial class TogetherScreen
         var all = new HFlowContainer();
         all.AddThemeConstantOverride("h_separation", 22);
         MatchSetup frame = _shown!.Frame;
-        if (_shown.Waves is { } waves && !IsHost) Say("wave", $"{T("Survival")}: {T(MatchChoice.NameOf(waves.Level))}"); // no text
+        if (_shown.Waves is { } waves && !IsHost) Say("wave", $"{(frame.Isle ? T("The walking island") : T("Survival"))}: {T(MatchChoice.NameOf(waves.Level))}"); // no text
         if (frame.Sea != MatchChoice.UsualSea) Say("wave", frame.Sea switch { SeaSpeed.LowWater => T("Low water, no tide"), SeaSpeed.HighWater => T("High water, no tide"), SeaSpeed.Normal => T("Normal sea"), _ => T("Very slow sea") });
         if (frame.Weather != WeatherChoice.Sometimes) Say("w-rain", frame.Weather == WeatherChoice.None ? T("No weather") : T("Weather often"));
         if (frame.Hour != DayChoice.Day) Say("moon", DaySign.NameOf(frame.Hour));

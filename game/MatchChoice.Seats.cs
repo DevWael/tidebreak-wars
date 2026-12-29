@@ -17,7 +17,7 @@ public static partial class MatchChoice
     public const int Shared = 2;
 
     /// <summary>The match has more than the player and one computer against him.</summary>
-    public static bool Many => _several && Lone == null && !Survival;
+    public static bool Many => _several && Lone == null && !Survival && !Isle;
     private static bool _several; // what is in _seats counts, and not only _enemy and _level
 
     /// <summary>The one computer that is left when all others are closed or have no place on this map. Then it is a match of two like any other.</summary>

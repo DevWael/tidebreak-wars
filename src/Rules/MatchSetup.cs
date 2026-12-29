@@ -92,6 +92,8 @@ public sealed record MatchSetup(ulong Seed, PlayerSetup[] Players, int PointsToW
         new(seed, [.. players.Select((p, n) => new PlayerSetup(0, p, Start: IsleSeats(players.Length)[n])), new(1, level, Start: IsleSeats(players.Length)[^1])], Map: map, Mode: MatchMode.Bases, Isle: true);
 
     /// <summary>Who starts where on its own coast, first in the middle of the bay, then on its sides. The last one is the rock far out: the rules want a place for the island too.</summary>
+    /// <summary>Everybody is on one side, and what comes for them is the last player: waves, or the walking island.</summary>
+    public bool AgainstOne => Survival || Isle;
     public static int[] IsleSeats(int players) => players switch { 1 => [2, 0], 2 => [3, 2, 0], 3 => [3, 2, 4, 0], _ => [3, 2, 4, 1, 0] };
 
     /// <summary>One against one, each with a base.</summary>

@@ -60,7 +60,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
             string level = other.Computer is { } plays ? MatchChoice.NameOf(plays) : "";
-            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
+            AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : setup.Isle ? T($"The walking island, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
         if (Newcomer.IsEased(setup) || setup.Mission == Newcomer.First && Campaign.Won(MissionPlan.Find(Newcomer.First)!) == null) { low.AddChild(_bar); return; } // nothing to read before one has seen anything
@@ -153,7 +153,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
         {
             Line("shield", T("Strength"), nation.Gift);
             if (nation.OwnUnit != "") Line("tank", T("Own unit"), nation.OwnUnit);
-            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.Survival)) Line("nuclear", enemy ? T("Beware of") : T("Weapon"), nation.Weapon);
+            if (setup.Weapons != MassWeapons.None && nation.Armed && !(enemy && setup.AgainstOne)) Line("nuclear", enemy ? T("Beware of") : T("Weapon"), nation.Weapon);
         }
         Line("wave", T("Strong at"), nation.Strong);
         Line("warning", T("Weak at"), nation.Weak);

@@ -224,7 +224,7 @@ public sealed partial class Match
     // ---- Friends ----
 
     /// <summary>Whether somebody can give another one something.</summary>
-    public bool CanGive(int from, int to) => IsShared && from != to && (uint)from < (uint)Raider && (uint)to < (uint)Raider && !Players[from].Out && !Players[to].Out;
+    public bool CanGive(int from, int to) => (IsShared || Isle != null) && from != to && (uint)from < (uint)Raider && (uint)to < (uint)Raider && !Players[from].Out && !Players[to].Out;
 
     private void GiveMoney(Command order)
     {
