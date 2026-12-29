@@ -26,7 +26,7 @@ Coral Isles first, from the floor to the surface, then the others.
 
 ![The first attack of a submarine on the range of the armoury](../design/shots/under-sea-attack.jpg)
 
-![A reef with light from above, the weed of a cold sound at Ebb, and a ship of this battle that the sea has given back](../design/shots/under-sea-floor.jpg)
+![A reef with light from above, and a ship of this battle at its first and at its second Ebb](../design/shots/under-sea-floor.jpg)
 
 ## Decisions
 
