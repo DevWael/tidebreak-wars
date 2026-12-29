@@ -31,7 +31,12 @@ public sealed partial class Match
             throw new ArgumentException("The walking island is one side with bases against the last player, who owns the island", nameof(Setup));
         var isle = new Isle { Player = (byte)Raider, Level = IsleLevel.Of(Setup.Players[Raider].Computer ?? BotLevel.Medium), Defenders = Players.Length - 1 };
         World.Isle = isle;
-        (isle.X, isle.Y) = Berth();
+        if (MissionPlan?.Isle is { } plan)
+        {
+            isle.Level = isle.Level with { Money = isle.Level.Money * plan.Money.At(MissionLevel) / 100, Harm = isle.Level.Harm * plan.Harm.At(MissionLevel) / 100 };
+            (isle.X, isle.Y) = (MissionPlan.Places[plan.At][0] * 1000, MissionPlan.Places[plan.At][1] * 1000);
+        }
+        else (isle.X, isle.Y) = Berth();
         (isle.FaceX, isle.FaceY) = Towards(isle.X, isle.Y, MiddleOfBases());
         for (int n = 0; n < IslePlan.Parts.Length; n++)
         {
@@ -124,6 +129,7 @@ public sealed partial class Match
                 if (tick - isle.Since >= IslePlan.KneelsFor) Enter(isle, IsleState.Sits);
                 break;
             case IsleState.Sits:
+                if (isle.Rests) break;
                 bool sea = Phase == TidePhase.Rising && Map.Clock.TicksToNextPhase(tick) < (Tide.FloodAt - Tide.RisingAt - RisesAfter) * Map.Clock.Slower || Phase == TidePhase.Flood;
                 // Who has just opened its heart stands on it: he has a moment for it, and then to get off.
                 if (sea || isle.Act == 3 && tick - Math.Max(isle.Turned, isle.Since) >= HeartBeats) Enter(isle, IsleState.Shakes);
@@ -138,6 +144,7 @@ public sealed partial class Match
         if (isle.State is IsleState.Kneels or IsleState.Shakes || isle.State == IsleState.Stands && Map.Clock.TicksUntil(TidePhase.Ebb, tick) < 16 * Tide.TicksPerSecond) KeepClear(isle);
         SetFeet(isle);
         CarryParts(isle);
+        if (isle.Rests) { isle.Marks.Clear(); return; }
         Shoot(isle);
         StepAside(isle);
         SendCrews(isle);
@@ -187,7 +194,7 @@ public sealed partial class Match
             return;
         }
         int act = isle.Gone >= IslePlan.Opens || isle.Ashore && isle.State is IsleState.Walks or IsleState.Tramples && Map.NeverCloses(Mover.Land, Map.CellAt(isle.X, isle.Y)) ? 3 : isle.Gone >= IslePlan.Breaks ? 2 : 1;
-        if (act <= isle.Act) return;
+        if (act <= isle.Act || Mission != null) return; // the island of a story keeps its village
         (isle.Act, isle.Turned) = (act, World.Tick);
         if (isle.BrokeAt == 0) (isle.BrokeAt, isle.BrokeX, isle.BrokeY, isle.BrokeFaceX, isle.BrokeFaceY, isle.BrokeLift) = (World.Tick, isle.X, isle.Y, isle.FaceX, isle.FaceY, isle.Lift(World.Tick));
         Tell(EventKind.IsleTurns, -1, act, isle.X, isle.Y);

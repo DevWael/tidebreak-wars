@@ -77,6 +77,6 @@ public sealed partial class World
         for (int n = 0; n < isle.Parts.Length; n++) hash.Add((long)isle.LostX[n] << 32 | (uint)isle.LostY[n]);
         foreach (IsleMark mark in isle.Marks) hash.Add((long)mark.From << 32 | (uint)mark.Reach);
         hash.Add((long)isle.BrokeFaceX << 32 | (uint)isle.BrokeFaceY); hash.Add(isle.WalkedAt);
-        hash.Add((isle.Ashore ? 2 : 0) | (isle.Walled ? 1 : 0));
+        hash.Add((isle.Rests ? 4 : 0) | (isle.Ashore ? 2 : 0) | (isle.Walled ? 1 : 0));
     }
 }
