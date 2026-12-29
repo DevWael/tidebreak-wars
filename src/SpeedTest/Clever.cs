@@ -92,6 +92,7 @@ internal static class Clever
         long[] poor = new long[players], idle = new long[players], army = new long[players], dark = new long[players], rich = new long[players];
         int[] type = new int[world.X.Length], x = new int[world.X.Length], y = new int[world.X.Length], player = new int[world.X.Length], hit = new int[world.X.Length], hurt = new int[world.X.Length];
         var order = new OrderKind[world.X.Length];
+        int[] wasTaken = new int[world.X.Length];
         int[] wasAboard = new int[world.X.Length], wasCarried = new int[world.X.Length];
         bool[] caught = new bool[world.X.Length], lived = new bool[world.X.Length];
         var text = new System.Text.StringBuilder();
@@ -121,6 +122,7 @@ internal static class Clever
                 lived[i] = world.Alive[i];
                 if (!lived[i]) continue;
                 (type[i], x[i], y[i], player[i], order[i], caught[i]) = (world.Type[i], world.X[i], world.Y[i], world.Player[i], world.Order[i], world.Kind[i] == Mover.Land && !world.IsAboard(i) && world.IsCaught(i));
+                if (world.IsLifted(i) && !world.IsAboard(i) && world.LifterOf(i) is >= 0 and var by && world.Team[by] != world.Team[i]) wasTaken[i] = world.Tick;
                 if (world.IsAboard(i)) wasAboard[i] = world.Tick;
                 if (world.Kind[i] == Mover.Land && world.IsCarried(i)) wasCarried[i] = world.Tick;
             }
@@ -188,6 +190,7 @@ internal static class Clever
             odds = (int)((friends + what.Cost) * 100 / Math.Max(1, foes));
             bool atHome = home < 110_000L * 110_000;
             if (wasAboard[i] > world.Tick - 5 * Second && wasAboard[i] > 0) return "lost with its transport";
+            if (wasTaken[i] > world.Tick - 10 * Second && wasTaken[i] > 0) return "picked up by an enemy aircraft and let fall";
             if (wasCarried[i] > world.Tick - 20 * Second && wasCarried[i] > 0 && (caught[i] || how == EventKind.Drowned)) return "lost with the rig that carried it over the water";
             if (how == EventKind.Drowned) return $"drowned, order {order[i]}, {(atHome ? "at home" : "away")}";
             if (what.Role == Role.GoldTruck) return "truck";
