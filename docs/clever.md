@@ -118,6 +118,8 @@ Now it looks for ground for all of them at once and remembers where it has looke
 | Nile Delta | **81.2 %** ± 4.3 |
 | Salt Coast, 2 against 2, 20 matches, a version before the last | 52.5 % ± 6.9: nothing shown |
 
+**Walls** come as soon as the first guns stand (after about 100 seconds), and not after five minutes: by then the new batteries had filled the ground before them, and Admiral built walls in 1 of 12 matches. Now in 12 of 12 on Wadden Sea and on Nile Delta. The strength stayed: 81.2 % ± 4.5 and 79.2 % ± 6.8 in 24 matches each.
+
 These matches were stopped after 14 minutes (12 on Salt Coast), and whoever owned three fifths of everything then had won. About half of them ended so on Wadden Sea, a third on Nile Delta, all on Salt Coast. Three sets of matches with earlier versions gave 77 to 79 %.
 
 **Ticks**, eight Admirals with unlimited money, two seeds, six minutes, from minute 1.5 on: the longest one takes 14 ms, and 15 ms before. Only one is longer, 32 to 33 ms (before 33 to 34): the first time that somebody builds walls, once for each start of the program. The average is the same. An earlier version of this page spoke of 34 to 67 ms. That was the tool and not the game: it did not translate the program as the game does, and showed the translating.
