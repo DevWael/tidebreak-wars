@@ -20,7 +20,7 @@ var keep = new MethodReference("KeepAlive", module.TypeSystem.Void, new TypeRefe
 // Values that hold an object inside: they are held through their address, because KeepAlive would make a copy on the heap each time.
 TypeDefinition holder = module.GetType("TidebreakWars.Game.Handed") ?? throw new InvalidOperationException("Handed is gone");
 Dictionary<string, MethodReference> holds = holder.Methods.Where(m => m.Name == "Hold").ToDictionary(m => ((ByReferenceType)m.Parameters[0].ParameterType).ElementType.FullName, m => (MethodReference)m);
-int calls = 0;
+int calls = 0, filled = 0;
 foreach (MethodDefinition method in module.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBody && m.DeclaringType != holder).ToList())
 {
     if (!method.Body.Instructions.Any(i => IsForEngine(i, out _))) continue;
@@ -55,7 +55,17 @@ foreach (MethodDefinition method in module.GetTypes().SelectMany(t => t.Methods)
         (real.OpCode, real.Operand) = (call.OpCode, call.Operand);
         var lines = new List<Instruction>();
         for (int n = kinds.Count - 1; n >= first; n--) lines.Add(il.Create(OpCodes.Stloc, own[n]));
-        for (int n = first; n < kinds.Count; n++) lines.Add(il.Create(OpCodes.Ldloc, own[n]));
+        // For a list that is left out the library of the engine makes an empty one inside the call and does not hold it. So it gets one that is held.
+        bool isOfObject = target.DeclaringType.Namespace == "Godot" && target.DeclaringType.Resolve() is { IsValueType: false };
+        for (int n = first; n < kinds.Count; n++)
+        {
+            lines.Add(il.Create(OpCodes.Ldloc, own[n]));
+            if (!isOfObject || !IsList(kinds[n]) || n == 0 && target.HasThis) continue;
+            Instruction there = il.Create(OpCodes.Nop);
+            var empty = new MethodReference(".ctor", module.TypeSystem.Void, module.ImportReference(kinds[n], method)) { HasThis = true };
+            lines.AddRange([il.Create(OpCodes.Brtrue, there), il.Create(OpCodes.Newobj, empty), il.Create(OpCodes.Stloc, own[n]), there, il.Create(OpCodes.Ldloc, own[n])]);
+            filled++;
+        }
         lines.Add(real);
         for (int n = first; n < kinds.Count; n++)
             if (Hold(kinds[n]) is { } hold) { lines.Add(il.Create(kinds[n].IsByReference ? OpCodes.Ldloc : OpCodes.Ldloca, own[n])); lines.Add(il.Create(OpCodes.Call, hold)); }
@@ -71,7 +81,7 @@ var writtenSymbols = new MemoryStream();
 module.Write(written, new WriterParameters { WriteSymbols = symbols, SymbolStream = symbols ? writtenSymbols : null, SymbolWriterProvider = symbols ? new PortablePdbWriterProvider() : null });
 File.WriteAllBytes(file, written.ToArray());
 if (symbols) File.WriteAllBytes(pdb, writtenSymbols.ToArray());
-Console.WriteLine($"{calls} calls of the engine hold what they get");
+Console.WriteLine($"{calls} calls of the engine hold what they get, {filled} lists are never left out");
 return 0;
 
 MethodReference? Hold(TypeReference type) => holds.GetValueOrDefault((type is ByReferenceType one ? one.ElementType : type).FullName);
@@ -94,6 +104,8 @@ static bool IsObject(TypeReference type)
     for (TypeDefinition? one = type.Resolve(); one != null; one = one.BaseType?.Resolve()) if (one.IsValueType || one.FullName == "Godot.Node") return false;
     return type.Resolve() != null;
 }
+
+static bool IsList(TypeReference type) => (type is GenericInstanceType one ? one.ElementType : type).FullName is "Godot.Collections.Array" or "Godot.Collections.Dictionary" or "Godot.Collections.Array`1" or "Godot.Collections.Dictionary`2";
 
 // T of a generic call, as it is here.
 static TypeReference Closed(TypeReference type, MethodReference target) => type switch
