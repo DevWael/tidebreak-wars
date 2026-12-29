@@ -184,7 +184,10 @@ public partial class SpeedTest : Node3D
         Free(false);
         if (_panels != null && IsInstanceValid(_panels)) _panels.Visible = false;
         _turns.Visible = _time.Visible = false;
-        _sheet.Position = new Vector2(60, 60);
+        // In Arabic it grows to the left and would leave the screen, so it is put there again when it has its size.
+        void Put() => _sheet.Position = new Vector2(60, 60);
+        _sheet.Resized += Put;
+        Put();
         _label.CustomMinimumSize = new Vector2(1000, 0);
         _label.Text = string.Join("\n", _summary);
         _leave.Text = T("Back to the menu");
