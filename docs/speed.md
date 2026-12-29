@@ -68,6 +68,18 @@ Plants and people go one by one over some seconds. The setting V-Sync was set an
 
 How much each thing costs is an estimate from the measurements of version 0.13. The next report of the speed test says it for the new game: put its numbers into `Easing.Points`, `Easing.Always` and `Easing.Chores`.
 
+## A very large window of a Mac
+
+The screen of the owner has 6720 x 3780 points: 25 million. The panels, the enlarging of the 3D picture and the way to the screen paint all of them in every picture, and the system has to join the window with the others. A picture for the window takes about 100 MB, and there are three. So with more than about 3840 x 2160 the game asks for half of the points along each side, 3360 x 1890 here, and macOS makes the window large (`game/WindowPoints.cs`). The 3D picture keeps its own number of lines, at most those of the window: Ultra has 1890 there and not 2160.
+
+- **How.** Godot reads `display/window/dpi/allow_hidpi` once, before the window opens (`main.cpp`, `display_server_macos.mm`), and never again. So it stands in `user://window.cfg`, which `config/project_settings_override` names. On such a screen the first start writes the file, ends and begins once more by itself. When the file cannot be written nothing happens, and a start that finds the right file never begins again.
+- **Beginning again** works for the finished program and from a checkout (`Godot --path game`): there the folder is given first, or the engine would show its list of projects. Arguments that the engine uses itself (`--resolution`) are lost, `Godot --path game` has none. `tools/begin-again.sh` makes up such a screen on Linux: the second start is the game, and there is no third. In Godot's source the Mac opens the same bundle with the same arguments and adds the folder once more at the end, which does no harm.
+- **Who wants all points:** the switch "Sharpest text" on the page Video. Only a Mac with such a screen shows it, and it counts from the next start.
+- **The Mac's own screen** (3456 x 2168) stays as it is.
+- **How it looks:** the settings were drawn with 6720 x 3780 and with 3360 x 1890 and then enlarged softly. Only from very near a letter is a little softer.
+- **Proven:** the file is read before the window opens (tried with the engine), and the sizes (source). **Not proven, there was no Mac:** how much time it saves, that macOS enlarges it softly, and that the program begins again by itself. If that fails, the second start by hand is right.
+- **Not taken:** the stretch mode "viewport" leaves the window at 25 million points and enlarges with hard squares. Making the layer smaller behind the back of the engine breaks its sizes.
+
 ## What Godot does with our settings
 
 Read in the source of Godot 4.8 (`render_forward_clustered.cpp`):

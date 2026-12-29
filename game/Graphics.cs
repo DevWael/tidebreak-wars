@@ -113,6 +113,7 @@ public partial class Graphics : Node
         // Even the same value makes all pictures of the window anew, which holds up the battle.
         DisplayServer.VSyncMode waits = Video.Has(Setting.VSync) ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
         if (DisplayServer.WindowGetVsyncMode() != waits) DisplayServer.WindowSetVsyncMode(waits);
+        if (OwnsWindow) WindowPoints.Keep(); // for the next start
         // Only when one of these changed: otherwise a window the player moved or resized would jump back.
         int[] wanted = [.. _window.Select(Video.Get)];
         if (!OwnsWindow || wanted.SequenceEqual(_shown)) return;
