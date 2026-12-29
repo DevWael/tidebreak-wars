@@ -124,27 +124,31 @@ public class CharacterTests
         Assert.InRange(shot, 6, 6 * 15);
     }
 
-    /// <summary>His tanks turn round while the way home is still open. Of those of somebody else some are still out there when the sea is back.</summary>
+    /// <summary>When the sea is back, fewer tanks are still out there of somebody who takes them home, and of somebody who stays nowhere for long, than of one who never turns round. In seconds for each tank that was sent.</summary>
     [Fact]
-    public void Who_goes_home_with_the_sea_turns_round_in_time()
+    public void Who_goes_home_is_not_out_there_when_the_sea_is_back()
     {
-        int germany = Late("germany"), usa = Late("usa");
-        Assert.True(3 * germany < usa, $"germany {germany}, usa {usa}");
+        double germany = Late("germany"), ukraine = Late("ukraine"), russia = Late("russia");
+        Assert.True(germany < russia * 0.6 && ukraine < russia * 0.3, $"germany {germany:F1}, ukraine {ukraine:F1}, russia {russia:F1}");
 
-        static int Late(string country)
+        static double Late(string country)
         {
-            int late = 0;
-            Parallel.For(2, 18, n =>
+            int late = 0, sent = 0;
+            Parallel.For(0, 24, n =>
             {
-                Match match = Between(country, "russia", BotLevel.Medium, (ulong)n / 2, n % 2 == 0 ? Map.WaddenSea : "Nile Delta");
+                Match match = Between(country, Country.Find(country)!.Union == Union.Nato ? "russia" : "germany", BotLevel.Medium, (ulong)n / 2 + 1, n % 2 == 0 ? Map.WaddenSea : "Nile Delta");
                 World world = match.World;
-                while (match.Winner < 0 && world.Tick < 26 * 60 * Tide.TicksPerSecond)
+                var seen = new HashSet<int>();
+                while (match.Winner < 0 && world.Tick < 24 * 60 * Tide.TicksPerSecond)
                 {
                     match.Step();
-                    if (world.Map.Clock.At(world.Tick) is Tide.RisingAt or Tide.RisingAt + 15 * Tide.TicksPerSecond) Interlocked.Add(ref late, match.BuilderOf(0)!.Out.Count(o => !o.Raids && world.Kind[o.Unit] == Mover.Land));
+                    if (world.Tick % Tide.TicksPerSecond != 0) continue;
+                    int[] tanks = [.. match.BuilderOf(0)!.Out.Where(o => !o.Raids && world.Kind[o.Unit] == Mover.Land).Select(o => world.IdOf(o.Unit))];
+                    foreach (int id in tanks) if (seen.Add(id)) Interlocked.Increment(ref sent);
+                    if (world.Map.Clock.At(world.Tick) is >= Tide.RisingAt and < Tide.RisingAt + 20 * Tide.TicksPerSecond) Interlocked.Add(ref late, tanks.Length);
                 }
             });
-            return late;
+            return late / (double)Math.Max(1, sent);
         }
     }
 
@@ -193,8 +197,8 @@ public class CharacterTests
     [Fact]
     public void Who_comes_from_all_sides_is_in_more_places_at_once()
     {
-        var (iran, ukraine, china) = (PlacesAtOnce("iran"), PlacesAtOnce("ukraine"), PlacesAtOnce("china"));
-        Assert.True(iran.Seconds > 2 * china.Seconds + 10 && ukraine.Seconds > china.Seconds, $"iran {iran}, ukraine {ukraine}, china {china}");
+        var (iran, china) = (PlacesAtOnce("iran"), PlacesAtOnce("china"));
+        Assert.True(iran.Seconds > 2 * china.Seconds + 10, $"iran {iran}, china {china}");
     }
 
     /// <summary>The computers keep what they remember of places, and what they are about to look at.</summary>

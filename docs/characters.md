@@ -8,9 +8,9 @@ Each of the ten enemy commanders fights in a way of their own. A player should k
 | --- | --- | --- |
 | **Loretta Tarbrook**, United States | Looks first, strikes second. Three times as many drones as others, an early airfield, much from the air. On Easy she does not wait for the drones | Shoot the drones down. Each new one comes later, and she waits up to 90 seconds or attacks blind |
 | **Solène Courvallon**, France | Keeps her distance. A little more for long guns, takes what stands in front long before she tries the heart of a base, and goes home early | She gives way. Hold the outer places, and come near quickly: long guns are helpless against what is close |
-| **Henning Brinkwerth**, Germany | A quarter of his army is heavy tanks. Hurt ones drive home to be repaired, and the others turn back before the sea closes the way | Half of all that he sends drives home hurt. Cut them off there, or follow them |
+| **Henning Brinkwerth**, Germany | A quarter of his army is heavy tanks. Hurt ones drive home to be repaired, and the others turn back before the sea closes the way, unless they are winning | Half of all that he sends drives home hurt. Cut them off there, or follow them |
 | **Sarmad Tanoli**, Pakistan | In no hurry. More vents than others, and he lets the first low water pass | The first low water is yours. Every quiet minute pays him |
-| **Nazar Stepovenko**, Ukraine | Attacks in two places at once, raids at every water, and is gone after 40 seconds, unless he is winning | He does not stay. Hold out for 40 seconds, or hit his base while he is away |
+| **Nazar Stepovenko**, Ukraine | Light and quick. Sends more than twice as many vehicles as others, raids at every water, and is gone after 40 seconds, unless he is winning | He does not stay. Hold out for 40 seconds, or hit his base while he is away |
 | **Gleb Zalivnov**, Russia | Everybody together on one road, straight at the heart of the base, with longer guns than others. No raids, no second front, and he hardly turns round | Your vents are safe from him, so take more of them. And raid his |
 | **Qiao Ruolan**, China | Masses of soldiers, two fifths of all that she builds. The first attack is early, and each one is larger than the last | Whatever hits many soldiers at once. Strike right after a wave has broken |
 | **Hatem Elgisrawy**, Egypt | Moves when the water moves. His tanks set off while the sea still leaves, his ships already while it comes | When the sea stands low, no new tanks set off. That is your time |
@@ -87,6 +87,8 @@ Without a character it is their own units that give them away. The United States
 **Money without end:** all ten together +2.1 ± 4.7 (Wadden Sea, Medium, 14 matches for each country). What a single country gains is not known. What they build still differs (heavy tanks of Germany 14 % to 31 %, soldiers of China 13 % to 22 %, scouts of the United States 3 to 15); when and where they attack hardly does.
 
 **The war for the coast:** each enemy there has his character. In 40 battles they built as they should. Whether it is fair there was not measured.
+
+**What the ten do that others do not,** 24 matches each: of every tank that Russia sends one finds 3.5 seconds out there in the first 20 after the sea is back, of Germany 1.4 and of Ukraine 0.2. Iran is in three or more places in 15 % of the time that anybody of hers is out, the others in 3 to 10 %. **What does not show:** Ukraine attacks in two places at once in the table, but is not in two places more often than others.
 
 **Allies** still come when somebody calls: 66 of 74 calls were followed, 56 of 69 without characters.
 
