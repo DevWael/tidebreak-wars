@@ -171,13 +171,13 @@ internal static class Clever
             }
             odds = (int)((friends + what.Cost) * 100 / Math.Max(1, foes));
             bool atHome = home < 110_000L * 110_000;
-            if (how == EventKind.Drowned) return "drowned";
+            if (how == EventKind.Drowned) return $"drowned, order {order[i]}, {(atHome ? "at home" : "away")}";
             if (what.Role == Role.GoldTruck) return "truck";
             if (what.IsBuilding) return what.OnVent ? "extractor" : idlers > 3000 ? "building, with an idle army near" : "building";
             if (what.Role == Role.Scout) return "scout";
             if (what.Jet) return "aircraft";
             if (what.Mover == Mover.Ship) return odds < 60 ? "ship, outnumbered" : "ship";
-            if (caught[i]) return "shot while the sea held it";
+            if (caught[i]) return $"shot while the sea held it, order {order[i]}, {(atHome ? "at home" : "away")}";
             string place = atHome ? "at home" : "away";
             if (what.Damage == 0) return "helper " + place;
             if (shooters * 2 > foes) return "helpless against its killers " + place;
