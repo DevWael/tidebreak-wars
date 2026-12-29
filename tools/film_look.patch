@@ -38,6 +38,24 @@ diff --git a/game/shots.gdshader b/game/shots.gdshader
  			ALPHA = cover;
  		}
  	} else if (is(FLASH)) {
+diff --git a/game/dome.gdshader b/game/dome.gdshader
+--- a/game/dome.gdshader
++++ b/game/dome.gdshader
+@@ -2,12 +2,14 @@
+ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+ 
+ // The dome over a base. INSTANCE_CUSTOM: what is left in its store, the light of the last hit, how far it has risen.
++global uniform float close_look; // 1 in a film that is looked at in full size
+ varying flat vec3 state;
+ varying flat vec3 tint;
+ varying vec3 on; // place on the round shape, 1 wide
+ 
+ void vertex() {
+ 	state = INSTANCE_CUSTOM.xyz;
++	state.y *= 1.0 - 0.8 * close_look; // behind a menu a dome that is hit does not flash
+ 	tint = COLOR.rgb;
+ 	on = VERTEX;
+ }
 diff --git a/game/project.godot b/game/project.godot
 index b3e890b8..f23dfd59 100644
 --- a/game/project.godot
