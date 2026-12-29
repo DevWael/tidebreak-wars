@@ -32,7 +32,7 @@ The four of the village in [Station Twelve](station-twelve.md) are no commanders
 | Loading screen, one enemy | A poster above the card of the enemy, with the name (`game/CommanderPoster.cs`) |
 | Loading screen, more teams | A small face for each enemy. With the largest letters and more than four teams it takes the place of the flag |
 | The card of who speaks, in a match and in a mission | The face, and it moves its mouth while the voice is heard |
-| The last word on the result | A larger face, that is glad or beaten |
+| The last word on the result | A small face beside one line, that is glad or beaten |
 | The briefing of a mission, the keys of the allies | A small face |
 
 **They live a little.** `game/FaceArt.cs` lets them breathe and blink, move the mouth while they speak, and change to glad or beaten. The mood of a line comes from its event (defeat is beaten, victory is glad), in a mission from the note for the speaker in its file ("warm, laughing"). A commander begins calm, and the face follows the words. Each of the three faces has its own open mouth and closed eyes. The screens of the machines are drawn by the game on their picture, so they never rest. All of it is only drawing: rules, saves and fingerprints know nothing of it.

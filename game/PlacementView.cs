@@ -159,7 +159,7 @@ public sealed partial class PlacementView(Hud hud) : HudPart(hud)
         string key = Keys.Name(Act.Ability);
         switch (Battle.PlaceGround)
         {
-            case Footing.Floods when Battle.PlaceOnLegs: Say(T($"Sea legs: works in high water, +{cost:N0}"), Sea); Say(T($"{key}: without legs"), Ink); break;
+            case Footing.Floods when Battle.PlaceOnLegs: Say(T($"Sea legs: works in high water, +{cost:N0}"), Sea); Say(T($"{key}: without sea legs"), Ink); break;
             case Footing.Floods: Say(T("Floods: stops in high water"), Floods); Say(T($"{key}: sea legs, {cost:N0} more"), Ink); break;
             case Footing.Deep when !type.OnWater: Say(T($"Sea legs: +{cost:N0}"), Sea); break;
         }

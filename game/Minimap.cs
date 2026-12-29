@@ -92,6 +92,11 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
                 return;
+            // A key of an order was pressed and now the place follows, as on the ground.
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } order when inside && Battle.Pending != null && Battle.Selected.Count > 0:
+                Battle.OrderToPlace(new Vector3(OnMap(point).X, 0, OnMap(point).Y), order.AltPressed || order.ShiftPressed);
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && ArrowAt(point) is >= 0 and var arrow:
                 Battle.TakeSide(arrow);
                 GetViewport().SetInputAsHandled();
@@ -329,6 +334,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             DrawRect(plate, place.Taker >= 0 ? Gold : side, false, 1.5f);
             Icon(this, PlaceLabels.IconOf(Battle.Places[n].Kind), at, half * 1.7f, place.Holder >= 0 ? Kit.Ground : side);
         }
+        PaintStarts(now, box.Position, scale);
         PaintWalls(now, box.Position, scale);
         PaintBuildings(now, box.Position, scale);
         PaintMines(now, box.Position, scale);
@@ -415,7 +421,7 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             bool first = Alarms.KindOf(alert) is { } kind ? Hud.Alarms.Lights(kind) : Hud.Alarms.Calls.Count == 0;
             if (told == null || first && !lit || first == lit && told.Good && !alert.Good) (told, lit) = (alert, first);
         }
-        if (told != null)
+        if (told != null && told != Battle.Alerts.BaseHit)
         {
             float age = (float)(Battle.Alerts.Clock - told.Born), old = (float)(Battle.Alerts.Clock - told.Last);
             Vector2 at = box.Position + new Vector2(told.Place.X, told.Place.Z) * scale;
@@ -423,6 +429,15 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
             float radius = lit ? Mathf.Lerp(46, 17, Mathf.Clamp(age / 0.8f, 0, 1)) : 17;
             if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, new Color(0, 0, 0, 0.5f), 3.5f, true);
             if (shown) DrawArc(at, radius, 0, Mathf.Tau, 36, lit ? told.Colour : Quiet, 1.8f, true);
+        }
+        // The own base is hit: its place beats in red over all other marks, until nobody shoots any more.
+        if (Battle.Alerts.BaseHit is { } hit)
+        {
+            Vector2 at = box.Position + new Vector2(hit.Place.X, hit.Place.Z) * scale;
+            float beat = 0.5f + 0.5f * Mathf.Sin((float)Clock * 7);
+            DrawCircle(at, 15 + 8 * beat, new Color(Danger, 0.45f), true, -1, true);
+            DrawCircle(at, 11, Danger.Lightened(0.35f * beat), true, -1, true);
+            DrawArc(at, 11, 0, Mathf.Tau, 32, Colors.White, 2, true);
         }
         // How many there are is no secret: the computer knows it too. Where they are is.
         DrawRect(box, Line, false, 2);

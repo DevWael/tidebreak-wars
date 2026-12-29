@@ -60,7 +60,7 @@ public sealed partial class SetupScreen : SidesScreen
     private protected override bool Many => MatchChoice.Many;
     private protected override int? OwnColour => MatchChoice.Colour;
     private protected override ChalkBoard Board() => new(() => MatchChoice.Map, () => Metres, () => CoastWork.IsReady(MatchChoice.Map) && MatchChoice.HasAlly, () => 0, _ => ShadeOf(MatchChoice.Colour)) { Name = "Chalk" }; // no text
-    private protected override int Unplaced => 1 + MatchChoice.Seats.Count(s => s.Level != null) - Enumerable.Range(0, MatchChoice.Teams).Count(n => MatchChoice.HolderOfStart(n) >= 0);
+    private protected override int? EnemyColour => Array.FindIndex(MatchChoice.Seats, s => s.Level != null) is >= 0 and var only && !MatchChoice.Many && !MatchChoice.Survival && !MatchChoice.Isle ? MatchChoice.ColourOf(only + 1) : null;
     private protected override Holder? HolderOf(int start) => MatchChoice.HolderOfStart(start) is >= 0 and var who ? new Holder(MatchChoice.NameOf(who), MatchChoice.ColourOf(who), who == 0, who == 0 || MatchChoice.Seats[who - 1].Team == 0) : null;
     private protected override void TakePlace(int start) => Change(() => MatchChoice.SetStart(0, MatchChoice.Start == start ? null : start));
 
@@ -280,49 +280,5 @@ public sealed partial class SetupScreen : SidesScreen
         Vector2 size = flag.GetSize();
         size *= Math.Min(room.Size.X / size.X, room.Size.Y / size.Y);
         Look.Unmirrored(on, flag, new Rect2(room.GetCenter() - size / 2, size), Colors.White);
-    }
-
-    /// <summary>The unit that only the own country has, its flag and name, and who leads its army.</summary>
-    internal sealed partial class OwnPicture : Control
-    {
-        private Nation? _nation;
-        private Texture2D? _unit;
-
-        public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
-        public override void _Process(double delta) => QueueRedraw(); // the commander breathes
-
-        public void Show(Nation? nation)
-        {
-            _nation = nation;
-            _unit = nation?.Own != null ? GD.Load<Texture2D>($"res://assets/menu/own-{nation!.Id}.webp") : null;
-        }
-
-        public override void _Draw()
-        {
-            if (_nation is not { } nation)
-            {
-                Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(0.55f, 0.78f, 0.90f, 0.05f));
-                Unknown.Draw(this, new Rect2(Size.X / 2 - Size.Y * 0.45f, 0, Size.Y * 0.9f, Size.Y), 2);
-                return;
-            }
-            float foot = Size.Y;
-            var box = new Rect2(0, 0, Size.X, foot);
-            Look.Turn(this);
-            if (_unit != null)
-            {
-                Vector2 size = _unit.GetSize(), part = box.Size / Math.Max(box.Size.X / size.X, box.Size.Y / size.Y);
-                Look.Unmirrored(this, _unit, box, Colors.White, new Rect2((size - part) * new Vector2(0.5f, 0.6f), part));
-            }
-            Color deep = new(Menu.Dark, 0.92f), clear = new(Menu.Dark, 0);
-            DrawPolygon([new(0, foot - 120), new(Size.X, foot - 120), new(Size.X, foot), new(0, foot)], [clear, clear, deep, deep]);
-            float high = Math.Min(150, foot * 0.62f), wide = high * 0.86f;
-            CommanderFace.Draw(this, nation, new Rect2(Size.X - wide - 10, foot - high - 10, wide, high));
-            float room = Size.X - wide - 34;
-            DrawFlag(this, nation.Flag, new Rect2(14, foot - 58, 70, 44));
-            Look.Plain(this, new Vector2(96, foot - 39), Shown(nation.Name).Caps(), Menu.Letters(Shown(nation.Name).Caps(), Kit.Page, room - 86, Look.Title, true), Kit.Rest, font: Look.Title);
-            Look.Plain(this, new Vector2(96, foot - 13), nation.Specialty, Menu.Letters(nation.Specialty, Kit.Small, room - 86, Look.Strong), Kit.Quiet, font: Look.Strong);
-            DrawRect(box, Kit.Corner, false, 2);
-            Look.Straight(this);
-        }
     }
 }

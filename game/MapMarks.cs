@@ -17,6 +17,13 @@ public sealed class MapMarks
         {
             Corners = corners;
             Out = new Vector2[corners.Length];
+            Lean();
+        }
+
+        /// <summary>Has to be said again after a corner has moved.</summary>
+        public void Lean()
+        {
+            Vector2[] corners = Corners;
             for (int n = 0; n < corners.Length; n++)
             {
                 Vector2 before = Side(corners[(n + corners.Length - 1) % corners.Length], corners[n]), after = Side(corners[n], corners[(n + 1) % corners.Length]);
@@ -134,11 +141,16 @@ public sealed class MapMarks
         Block(foot, cut, new Color(0.02f, 0.05f, 0.07f, 0.55f), new Color(0.02f, 0.05f, 0.07f, 0.55f), new Color(colour, 0.9f), 1.1f);
     }
 
+    private readonly Shape _block = new(new Vector2[8]); // one for all buildings: it is asked for again and again
+
     private void Block(Rect2 box, float cut, Color top, Color bottom, Color edge, float line)
     {
         Vector2 a = box.Position, b = box.End;
-        var shape = new Shape(new(a.X + cut, a.Y), new(b.X - cut, a.Y), new(b.X, a.Y + cut), new(b.X, b.Y - cut), new(b.X - cut, b.Y), new(a.X + cut, b.Y), new(a.X, b.Y - cut), new(a.X, a.Y + cut));
-        Ring(shape, Vector2.Zero, Straight, 1, box.GetCenter(), top, bottom, edge, line);
+        Vector2[] c = _block.Corners;
+        (c[0], c[1], c[2], c[3]) = (new(a.X + cut, a.Y), new(b.X - cut, a.Y), new(b.X, a.Y + cut), new(b.X, b.Y - cut));
+        (c[4], c[5], c[6], c[7]) = (new(b.X - cut, b.Y), new(a.X + cut, b.Y), new(a.X, b.Y - cut), new(a.X, a.Y + cut));
+        _block.Lean();
+        Ring(_block, Vector2.Zero, Straight, 1, box.GetCenter(), top, bottom, edge, line);
     }
 
     private static readonly Vector2 Straight = new(1, 0);

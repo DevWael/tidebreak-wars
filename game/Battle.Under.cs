@@ -20,14 +20,14 @@ public partial class Battle
     internal Vector3 SunWay => _terrain.LightOfDive().Way;
 
     /// <summary>The simple way of drawing knows too little of the depth of a picture: there the camera stays above.</summary>
-    internal static bool CanDive => DivesForTest || RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility";
+    internal static bool CanDive => DivesForTest || Telling.Renderer != "gl_compatibility";
 
     /// <summary>The self-test draws in the simple way, and still has to try where the camera goes. How it looks there does not count.</summary>
     internal static bool DivesForTest;
 
     private void SetUpUnder()
     {
-        if (_terrain.Scenery == null || OS.GetCmdlineUserArgs().Contains("--no-floor")) return;
+        if (_terrain.Scenery == null || Telling.Began("--no-floor")) return;
         AddChild(_seaFloor = new SeaFloorView(_terrain.Land));
         AddChild(_shoals = new Shoals(_terrain.Land));
     }

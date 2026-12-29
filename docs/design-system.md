@@ -1,6 +1,6 @@
 # The design system
 
-Every page is built from a few parts, and every part is made once: `game/Kit.cs` has the steps and the colours, `game/Menu.cs` and `game/Menu.Parts.cs` the parts. `--preview=parts` shows all of them in all states in one picture. No page has a size, a gap or a colour of its own.
+Every page is built from a few parts, and every part is made once: `game/Kit.cs` has the steps and the colours, `game/Menu.cs` and `game/Menu.Parts.cs` the parts. `--preview=parts` shows all of them in all states in one picture, and `PARTS=parts-battle tools/screens.sh FOLDER` those of the battle, cut out of a real match. No page has a size, a gap or a colour of its own.
 
 ## Steps
 
@@ -10,7 +10,7 @@ Every page is built from a few parts, and every part is made once: `game/Kit.cs`
 | Keys | 44, 56, 68 high | a choice, a tab; a key of the foot; the key that begins |
 | Gaps | 4, 8, 12, 16, 24, 32 | one unit and its multiples. The largest letters take the smaller of two |
 
-On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and for the letter of a shortcut.
+On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In the panels, the orders, the groups and the clock 18 is the smallest.
 
 `Menu.Words`, `Key`, `Row` and `Column` take the nearest step by themselves, so nothing else can get on a page. A longer language makes letters smaller only where they have no room.
 
@@ -30,15 +30,16 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 | Part | Rule |
 | --- | --- |
-| Golden key | One on a page, at the lower right of the foot, also in a window. While it cannot be pressed it is dark and says why |
+| Pointed at | A white line around it: the edge of the key for the mouse, a line around it for the controller. Never blue, that is chosen |
+| Golden key | One on a page, at the lower right of the foot, also in a window. Its letters keep room at both sides. While it cannot be pressed it is dark and says why |
 | Key | Capitals: it does something |
 | Choice, tab | Normal letters: one of them is lit |
 | Switch | Everything that is on or off. Never two keys, never arrows |
 | Stepper | A value between two arrows. A press on the value goes on. The dots below it say how many there are |
 | Field with a list | Many values, or little room: only what is chosen stands there |
 | Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: a dot before the name |
-| Setting | A name and its control in one line, thin lines between them, no frames. Not as usual: a dot before the name |
-| Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys. Only where the page has a main key does the steel rise at the lower right |
+| Setting | A name and its control in one line, thin lines between them, no frames. A group has more room above its name than below it. Not as usual: a dot before the name |
+| Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys, all in one form (`SlabFoot.Small`): sign, then word, no frame, a thin line between them. What ends something has red words. Only where the page has a main key does the steel rise at the lower right |
 | Band of a player | Face, flag with name, below them disc and level. The whole band is one key and opens one panel with all that can be chosen (`SidesScreen.Panel.cs`). At rest it has no arrow and no cross; under the mouse and while its panel is open an edge goes around all of it |
 | Side | A name above its bands: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
@@ -53,18 +54,18 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same pages and know no earlier score.
 
-| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 |
-| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 |
-| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 |
-| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 |
-| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 |
-| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 |
-| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 |
-| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 |
-| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 |
-| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** |
+| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 | Round 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 | 84, 76 |
+| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 | 80, 78 |
+| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 | 82, 73 |
+| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 | 80, 72 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 | 81, 79 |
+| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 | 80, 74 |
+| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 | 84, 82 |
+| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 | 83, 78 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 | 87, 84 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** | **82.0, 76.6** |
 
 **Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
 
@@ -147,3 +148,28 @@ What both judges still name, the heaviest first:
 4. A locked card says that it is locked, but not what opens it.
 5. QUICK MATCH beside PLAY: it is not clear at once which one starts what.
 6. Discs without a number, and one size of free places here and another there.
+
+## Round 6: more of the same parts, and a quiet field
+
+All six were repaired (design/shots/round-6-0.23.jpg): one blue tab, a star that never moves, nothing written on the field at rest, one size of cards, what opens a locked card, one form of the quiet keys of the foot, each fact once at the end of a match, PLAY TOGETHER from the parts of the set-up, one sign for chance. Two fresh judges, the same pages and measures: 79.3 after 79.7. **As a whole that is no step forward**: the two judges lie 5.4 apart, more than any change between the rounds. Most single pages went up.
+
+| Page | Round 5 | Round 6 |
+| --- | --- | --- |
+| First screen, with a picture of its film | 87, 83 | 88, 86 |
+| Rules | 86, 82 | 87, 84 |
+| Set-up for eight | 84, 81 | 85, 82 |
+| Settings, gameplay | 83, 78 | 81, 78 |
+| Set-up | 81, 79 | 83, 80 |
+| Placing a building | 84, 76 | 82, 77 |
+| End of a match | 80, 77 | 83, 80 |
+| Play together | 79, 76 | 82, 79 |
+| Busy battle | 75, 68 | 76, 68 |
+
+What both judges still name, the heaviest first:
+1. The busy battle: the chosen army cannot be found in the field, and the marks on the small map lie on top of each other.
+2. The small second picture on a locked card is a riddle. It should be name and lock, and large at the mouse what opens it.
+3. WITH BASES looks like a key and is a rule: its place is RULES.
+4. The names of the players stand in other columns with one enemy than with four, and the level is said twice.
+5. Settings: twenty rows of one weight, and each heading sticks to its first row.
+6. End of a match: medal, record and curve weigh the same.
+7. Too many forms for choosing one of several.

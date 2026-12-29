@@ -53,8 +53,8 @@ public partial class Flags : Node3D
         if (!_cloth.TryGetValue(nation, out ShaderMaterial? paint))
         {
             _cloth[nation] = paint = new ShaderMaterial { Shader = _shader };
-            paint.SetShaderParameter("flag_map", nation.Flag);
-            paint.SetShaderParameter("phase", _cloth.Count * 1.7f);
+            paint.Tell("flag_map", nation.Flag);
+            paint.Tell("phase", _cloth.Count * 1.7f);
         }
         float wide = High * nation.Flag.GetWidth() / nation.Flag.GetHeight();
         stands.Visible = true;

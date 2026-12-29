@@ -107,7 +107,7 @@ public partial class Battle
     }
 
     /// <summary>The simple renderer has no soft pictures.</summary>
-    internal static bool CanBlur => RenderingServer.GetCurrentRenderingMethod() == "forward_plus";
+    internal static bool CanBlur => Telling.Renderer == "forward_plus";
 
     // ---- What the eye sees and what stands in its way ----
 
