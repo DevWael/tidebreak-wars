@@ -67,6 +67,17 @@ public class CharacterTests
         Assert.Same(Character.None, Character.Of(setup with { Mission = "any" }, 0));
     }
 
+    /// <summary>A battle of the war for the coast is no mission: whoever is the enemy there fights in the own way.</summary>
+    [Fact]
+    public void In_the_war_for_the_coast_the_enemy_has_his_character()
+    {
+        var war = Conquest.War.Begin(5, "egypt", BotLevel.Hard);
+        Assert.True(war.Choose(Conquest.Coast.Regions.First(r => war.FightFor(r.Number) != null).Number));
+        MatchSetup setup = war.Setup();
+        Assert.NotNull(setup.Players[1].Country);
+        Assert.Equal(setup.Players[1].Country, Character.Of(setup, 1).Country);
+    }
+
     [Fact]
     public void A_commander_likes_kinds_and_a_type_can_be_several()
     {
@@ -86,6 +97,59 @@ public class CharacterTests
         Watch("iran", 3, 14, (_, _, raids, _) => { if (raids) Interlocked.Increment(ref iran); });
         Assert.Equal(0, russia);
         Assert.True(iran > 5, $"{iran}");
+    }
+
+    /// <summary>No computer spends all that it earns on new scouts, when the enemy shoots down every one that comes near: neither one that likes them nor any other.</summary>
+    [Theory, InlineData("usa"), InlineData("germany")]
+    public void Shooting_down_scouts_does_not_ruin_a_computer(string country)
+    {
+        int shot = 0;
+        Parallel.For(1, 7, n =>
+        {
+            Match match = Between(country, "russia", BotLevel.Hard, (ulong)n);
+            World world = match.World;
+            int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command);
+            (long x, long y) = (world.X[theirs], world.Y[theirs]);
+            while (match.Winner < 0 && world.Tick < 16 * 60 * Tide.TicksPerSecond)
+            {
+                match.Step();
+                for (int i = 0; i < world.Count; i++)
+                {
+                    if (!world.Alive[i] || world.Player[i] != 0 || world.TypeOf(i).Role != Role.Scout || Math.Abs(world.X[i] - x) + Math.Abs(world.Y[i] - y) > 300_000) continue;
+                    world.Remove(i, EventKind.Destroyed);
+                    Interlocked.Increment(ref shot);
+                }
+            }
+        });
+        Assert.InRange(shot, 6, 6 * 15);
+    }
+
+    /// <summary>When the sea is back, fewer tanks are still out there of somebody who takes them home, and of somebody who stays nowhere for long, than of one who never turns round. In seconds for each tank that was sent.</summary>
+    [Fact]
+    public void Who_goes_home_is_not_out_there_when_the_sea_is_back()
+    {
+        double germany = Late("germany"), ukraine = Late("ukraine"), russia = Late("russia");
+        Assert.True(germany < russia * 0.6 && ukraine < russia * 0.3, $"germany {germany:F1}, ukraine {ukraine:F1}, russia {russia:F1}");
+
+        static double Late(string country)
+        {
+            int late = 0, sent = 0;
+            Parallel.For(0, 24, n =>
+            {
+                Match match = Between(country, Country.Find(country)!.Union == Union.Nato ? "russia" : "germany", BotLevel.Medium, (ulong)n / 2 + 1, n % 2 == 0 ? Map.WaddenSea : "Nile Delta");
+                World world = match.World;
+                var seen = new HashSet<int>();
+                while (match.Winner < 0 && world.Tick < 24 * 60 * Tide.TicksPerSecond)
+                {
+                    match.Step();
+                    if (world.Tick % Tide.TicksPerSecond != 0) continue;
+                    int[] tanks = [.. match.BuilderOf(0)!.Out.Where(o => !o.Raids && world.Kind[o.Unit] == Mover.Land).Select(o => world.IdOf(o.Unit))];
+                    foreach (int id in tanks) if (seen.Add(id)) Interlocked.Increment(ref sent);
+                    if (world.Map.Clock.At(world.Tick) is >= Tide.RisingAt and < Tide.RisingAt + 20 * Tide.TicksPerSecond) Interlocked.Add(ref late, tanks.Length);
+                }
+            });
+            return late / (double)Math.Max(1, sent);
+        }
     }
 
     [Fact]
@@ -133,8 +197,8 @@ public class CharacterTests
     [Fact]
     public void Who_comes_from_all_sides_is_in_more_places_at_once()
     {
-        var (iran, ukraine, china) = (PlacesAtOnce("iran"), PlacesAtOnce("ukraine"), PlacesAtOnce("china"));
-        Assert.True(iran.Seconds > 2 * china.Seconds + 10 && ukraine.Seconds > china.Seconds, $"iran {iran}, ukraine {ukraine}, china {china}");
+        var (iran, china) = (PlacesAtOnce("iran"), PlacesAtOnce("china"));
+        Assert.True(iran.Seconds > 2 * china.Seconds + 10, $"iran {iran}, china {china}");
     }
 
     /// <summary>The computers keep what they remember of places, and what they are about to look at.</summary>

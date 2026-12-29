@@ -288,7 +288,7 @@ public sealed partial class Builder
         ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
         foreach (int i in ready) (_role[i], _gathers[i]) = (Post.Attacker, camp >= 0);
         int[] rest = _presses && land ? Float(ready) : ready;
-        if (rest.Length > 0) Send(rest, target, land && !stops && camp < 0);
+        if (rest.Length > 0) Send(rest, target, land && !stops && camp < 0, !land);
         if (land) (_army, _strikes, _sent, _sentTo) = (Math.Min(Math.Min(30, _habits.Largest), _army * (400 + _character.Grows) / 400), tide, tick, _rival);
         if (land) _waited = 0;
         _attacks++;
