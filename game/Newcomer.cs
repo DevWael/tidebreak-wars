@@ -66,8 +66,38 @@ public static class Newcomer
         int First(int player, Mover kind) => Enumerable.Range(0, world.Count).FirstOrDefault(i => world.Alive[i] && world.Player[i] == player && world.Kind[i] == kind && world.TypeOf(i).Damage > 0, -1);
     }
 
-    /// <summary>The set-up page shows him only what most matches need, until he opens the rest.</summary>
-    internal static bool HasShortSetup => !MatchChoice.Whole && (Pretends ?? Records.IsOwn);
+    // ---- The page of the set-up ----
+
+    private const string Page = "user://setup.cfg";
+    private static bool? _short;
+
+    /// <summary>
+    /// The set-up page shows him only what most matches need, until he opens the rest. Whoever began before there was a short page has no such file and is
+    /// not new: he keeps the page that he knows. It is a file of its own, because a saved choice of a match would end the easier first one.
+    /// </summary>
+    internal static bool HasShortSetup => _short ??= Pretends ?? (Records.IsOwn && Read());
+
+    private static bool Read()
+    {
+        var file = new ConfigFile();
+        return file.LoadWhole(Page) ? file.GetValue("page", "short", false).AsBool() : IsNew;
+    }
+
+    /// <summary>He sees the first screen of somebody new. It is written down, so that he still counts as one after his first match.</summary>
+    internal static void Meet() { if (_short != false && !Godot.FileAccess.FileExists(Page)) Keep(true); }
+    /// <summary>He has opened the whole page, and keeps it.</summary>
+    internal static void OpenSetup() => Keep(false);
+
+    private static void Keep(bool isShort)
+    {
+        _short = isShort;
+        if (Pretends != null || !Records.IsOwn) return;
+        var file = new ConfigFile();
+        file.SetValue("page", "short", isShort);
+        if (!file.SaveWhole(Page)) GD.PushWarning("The page of the set-up could not be saved.");
+    }
+
+    internal static void Forget() => _short = null; // for the self-test
 
     /// <summary>Whether a match is such a first one. It can be read from the match itself, so a saved one still knows it.</summary>
     public static bool IsEased(MatchSetup match) => match is { War: 0, Mission: "" or null } && match.Players[0].Aids != null;

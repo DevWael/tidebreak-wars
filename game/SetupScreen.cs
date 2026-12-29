@@ -53,8 +53,8 @@ public sealed partial class SetupScreen : ChoiceScreen
 
         HBoxContainer foot = Menu.Row(body, 14);
         Menu.Key(foot, T("Back"), () => Back?.Invoke(), 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Button rules = _short ? Menu.Key(foot, T("More"), () => { MatchChoice.OpenWhole(); Callable.From(Build).CallDeferred(); }, 170, 56, size: 22, icon: "plus") : Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
-        (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
+        Button rules = _short ? Menu.Key(foot, T("More"), () => { Newcomer.OpenSetup(); Callable.From(Build).CallDeferred(); }, 170, 56, size: 22, icon: "plus") : Menu.Key(foot, T("Rules"), OpenRules, 170, 56, size: 22, icon: "gear");
+        (rules.Name, rules.SizeFlagsVertical) = (_short ? "More" : "Rules", SizeFlags.ShrinkCenter); // no text
         // In a room of its own, so that many words never push START aside.
         var room = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         foot.AddChild(room);
