@@ -43,7 +43,7 @@
     {"id": "bed", "text": "Make her bed again", "at": "tent-c", "seconds": [115, 120, 160, 165]},
     {"id": "cart", "text": "Block the way of her cart", "at": "field"},
     {"id": "back", "text": "Bring both handles to your camp", "at": "home", "carry": "thief"},
-    {"id": "keep", "text": "Keep both until sunrise", "at": "home", "seconds": [170, 175, 225, 220]}
+    {"id": "keep", "text": "Keep both until sunrise", "at": "home", "seconds": [175, 180, 200, 190]}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "sleep"}]},
@@ -61,24 +61,24 @@
     {"id": "tent3", "when": [{"after": "passed", "seconds": 20}, {"opened": 3}], "wait": 4, "do": [{"done": "search"}, {"say": "simsim", "text": "The handle! Under the pillow. Of course under the pillow.", "mood": "holds it up like a fish"}]},
     {"id": "bed-again", "when": [{"after": "tent3", "seconds": 6}], "do": [{"goal": "bed"}, {"say": "awadein", "text": "Now make her bed again! Nobody must notice that we were here!", "mood": "says it between two explosions"}]},
     {"id": "made", "when": [{"after": "bed-again", "seconds": [115, 120, 160, 165]}], "do": [{"done": "bed"}, {"say": "simsim", "text": "Done. And I left a tea beside it, so that she wakes up nicely.", "mood": "proud of the corners"}]},
-    {"id": "elegant", "when": [{"after": "made", "seconds": 6}], "do": [{"goal": "cart"}, {"look": "camp", "seconds": 12},
-      {"send": {"type": "gold-runner", "player": 2, "at": "camp", "tag": "thief", "name": "Golnar's cart", "calm": true, "least": 100, "order": "Stand"}},
+    {"id": "elegant", "when": [{"after": "made", "seconds": 6}], "do": [{"goal": "cart"}, {"look": "bend", "seconds": 12},
+      {"send": {"type": "gold-runner", "player": 2, "at": "bend", "tag": "thief", "name": "Golnar's cart", "calm": true, "least": 100, "order": "Stand"}},
       {"send": {"type": "conscripts", "player": 2, "count": [1, 1, 2, 2], "at": "bend", "order": "Hold", "to": "bend"}},
       {"say": "iran", "text": "What a charming camp you have, Commander. Yours was under the pillow too.", "mood": "calls from the wrong side of the village"}]},
-    {"id": "swapped", "when": [{"after": "elegant", "seconds": 7}], "do": [{"order": "thief", "task": "Move", "to": "bend"}, {"say": "awadein", "text": "We stole hers, and she stole ours? Then everybody still has one!", "mood": "counts it on his fingers, twice"}]},
+    {"id": "swapped", "when": [{"after": "elegant", "seconds": 7}], "do": [{"say": "awadein", "text": "We stole hers, and she stole ours? Then everybody still has one!", "mood": "counts it on his fingers, twice"}]},
     {"id": "goes-on", "when": [{"after": "swapped", "seconds": [58, 54, 48, 44]}, {"near": "bend", "who": "thief", "least": 1}, {"not": "caught"}], "do": [{"order": "thief", "task": "Move", "to": "field"}]},
     {"id": "goes-far", "when": [{"after": "goes-on"}, {"near": "field", "who": "thief", "least": 1}, {"not": "caught"}], "do": [{"order": "thief", "task": "Move", "to": "boat"}]},
     {"id": "caught", "when": [{"after": "swapped"}, {"near": "thief", "reach": 24, "least": 3}], "do": [{"done": "cart"}, {"order": "thief", "task": "Stand"}, {"say": "iran", "text": "Ah. I was only taking a walk. With a door handle.", "mood": "without one hair out of place"}]},
     {"id": "both", "when": [{"after": "caught", "seconds": 6}], "do": [{"join": "thief"}, {"goal": "back"}, {"say": "awadein", "text": "Now we have both! Home, before somebody sneezes!", "mood": "sneezes"}]},
-    {"id": "hunt", "when": [{"after": "both", "seconds": 10}, {"alive": "theirs", "most": 20}], "every": [60, 48, 40, 34], "times": 14, "until": "sun", "do": [
+    {"id": "hunt", "when": [{"after": "both", "seconds": 10}, {"alive": "theirs", "most": 20}], "every": [60, 50, 47, 45], "times": 14, "until": "sun", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [2, 2, 3, 3], "at": "dune", "order": "Attack", "to": "bend"}},
-      {"send": {"type": "mule", "player": 2, "count": [0, 1, 2, 2], "at": "dune", "order": "Attack", "to": "bend"}},
-      {"send": {"type": "bulwark", "player": 2, "count": [0, 0, 1, 1], "at": "dune", "order": "Attack", "to": "bend"}}]},
+      {"send": {"type": "mule", "player": 2, "count": [0, 1, 2, 1], "at": "dune", "order": "Attack", "to": "bend"}},
+      {"send": {"type": "bulwark", "player": 2, "count": [0, 0, 0, 1], "at": "dune", "order": "Attack", "to": "bend"}}]},
     {"id": "at-home", "when": [{"after": "both"}, {"near": "home", "who": "thief", "least": 1}], "do": [{"done": "back"}, {"goal": "keep"}, {"say": "iran", "text": "Commander, I believe you have something of mine. And something of yours.", "mood": "knocks at a tent, politely"}]},
-    {"id": "from-west", "when": [{"after": "at-home", "seconds": 20}], "every": [60, 50, 42, 36], "times": 4, "until": "sun", "do": [
+    {"id": "from-west", "when": [{"after": "at-home", "seconds": 20}], "every": [60, 50, 50, 50], "times": 4, "until": "sun", "do": [
       {"send": {"type": "conscripts", "player": 2, "count": [1, 2, 3, 3], "at": "west", "order": "Attack", "to": "home"}},
       {"send": {"type": "grenadiers", "player": 2, "count": [1, 1, 1, 2], "at": "west", "order": "Attack", "to": "home"}}]},
-    {"id": "sun", "when": [{"after": "at-home", "seconds": [170, 175, 225, 220]}], "do": [{"done": "keep"}, {"peace": true}, {"morning": true},
+    {"id": "sun", "when": [{"after": "at-home", "seconds": [175, 180, 200, 190]}], "do": [{"done": "keep"}, {"peace": true}, {"morning": true},
       {"send": {"type": "gold-runner", "player": 1, "at": "bend", "tag": "anisa", "name": "Teta Anisa", "model": "granny-cart", "calm": true, "least": 100, "order": "Move", "to": "home"}},
       {"say": "anisa", "text": "Give them to me. Both. You fight over them, so they are mine.", "mood": "in slippers, with her hand open"}]},
     {"id": "cabinet", "when": [{"after": "sun", "seconds": 7}], "do": [{"say": "anisa", "text": "They go into the good cabinet.", "mood": "the matter is closed"}]},
