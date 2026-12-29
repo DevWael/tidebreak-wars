@@ -8,6 +8,7 @@ The game stands still between two calls (SIGSTOP) and runs only as long as a per
 Steps: click:X,Y  right:X,Y  double:X,Y  move:X,Y  drag:X,Y,X,Y  rdrag:X,Y,X,Y  wheel:X,Y,N (N above zero: up)
        key:NAME (F1, Escape, ctrl+1)  hold:NAME,SECONDS  down:NAME  up:NAME  type:TEXT  wait:SECONDS  shot:FILE
        until:SECONDS (goes on as soon as the picture is another one, at the latest after so many seconds)
+       skip:SECONDS (pure waiting: the window is tiny meanwhile, so the match keeps its speed on a slow machine)
 Two hands with two names are two computers; both live on this machine and can find each other.
 Needs xvfb, openbox, xdotool and imagemagick, and . /opt/tidebreak/env.sh first.
 """
@@ -28,7 +29,7 @@ Resolution=0
 Upscaling=0
 Smoothing=0
 Shadows=0
-Water=0
+Water=1
 Shade=0
 Glow=0
 Hdr=0
@@ -170,6 +171,14 @@ class Hand:
                 if sum(abs(a - b) for a, b in zip(before, now)) / len(now) > 12:
                     self.wait(1)
                     break
+        elif what == "skip":
+            window = subprocess.run(["xdotool", "search", "--name", "Tidebreak"], env=self.env(),
+                                    capture_output=True, text=True, timeout=60).stdout.split()[-1]
+            self.x("windowsize", window, 256, 144)
+            self.wait(float(rest))
+            self.x("windowsize", window, *SIZE.split("x"))
+            self.x("windowmove", window, 0, 0)
+            self.wait(4)
         elif what == "shot":
             self.shot(rest or None)
         else:
