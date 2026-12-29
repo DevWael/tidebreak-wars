@@ -1,0 +1,60 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// A Mac with a very large screen has more points than anybody sees: 6720 x 3780 are 25 million, and the panels, the enlarging and
+/// the system paint all of them in every picture. There the game asks for half of them along each side, and the system makes the
+/// window large. Godot decides this when the program begins and never again (allow_hidpi), so it stands in a file that is read
+/// before the window opens, and the first start on such a screen begins once more by itself. See docs/speed.md.
+/// </summary>
+public static class WindowPoints
+{
+    private const string Allowed = "display/window/dpi/allow_hidpi", File = "user://window.cfg"; // named in project.godot too
+    private const double Most = 3840 * 2160 * 1.05; // a screen with more than this is a very large one
+
+    /// <summary>Every point of the screen is drawn.</summary>
+    public static bool All => ProjectSettings.GetSetting(Allowed, true).AsBool();
+    private static bool OnMac => OS.GetName() == "macOS";
+
+    /// <summary>This screen has so many points that it matters. The settings show the switch only then.</summary>
+    public static bool Matters => Keys.IsMac && (!OnMac || Fewer(Screen(), DisplayServer.ScreenGetMaxScale(), All, false));
+
+    /// <summary>Whether half of the points along each side are enough.</summary>
+    /// <param name="screen">Its size as the engine tells it: real points, or half of them when it draws half.</param>
+    /// <param name="scale">Real points for each point of the desktop. When the engine draws half of them it does not know, and it is 2 on every Mac that has such a screen.</param>
+    public static bool Fewer(Vector2I screen, float scale, bool all, bool wantsAll)
+    {
+        if (all && scale < 1.5f) return false; // no point of the desktop has more than one: nothing to leave out
+        double points = screen.X * (double)screen.Y * (all ? 1 : 4);
+        return !wantsAll && points > Most;
+    }
+
+    private static Vector2I Screen() => DisplayServer.ScreenGetSize(Math.Clamp(Video.Get(Setting.Monitor), 0, Math.Max(0, DisplayServer.GetScreenCount() - 1)));
+
+    /// <summary>Writes down how the next start draws. True: it is something else than what the file said, and than this start does.</summary>
+    public static bool Keep()
+    {
+        if (!OnMac || DisplayServer.GetName() == "headless") return false;
+        bool all = !Fewer(Screen(), DisplayServer.ScreenGetMaxScale(), All, Video.Has(Setting.SharpText));
+        return Write(File, all) && all != All;
+    }
+
+    /// <summary>False: it is there already, or it cannot be written. So a start that changes nothing can never begin itself again and again.</summary>
+    internal static bool Write(string path, bool all)
+    {
+        using var file = new ConfigFile();
+        if (file.Load(path) == Error.Ok ? file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all : all) return false;
+        file.SetValue("display", "window/dpi/allow_hidpi", all);
+        return file.Save(path) == Error.Ok;
+    }
+
+    /// <summary>Ends the program and begins it again when it has to draw another number of points.</summary>
+    public static bool BeginAgain(SceneTree tree)
+    {
+        if (!Keep()) return false;
+        OS.SetRestartOnExit(true);
+        Beside.Quit(tree);
+        return true;
+    }
+}
