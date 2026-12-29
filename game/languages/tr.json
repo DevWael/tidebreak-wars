@@ -4088,8 +4088,7 @@
   "{0} regions": {
    "one": "{0} bölge",
    "other": "{0} bölge"
-  },
-  "One more": "Bir tane daha"
+  }
  },
  "game/MatchScreens.cs": {
   "To the map": "Haritaya"

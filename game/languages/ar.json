@@ -4431,7 +4431,7 @@
    "many": "{0} منطقة",
    "other": "{0} منطقة"
   },
-  "One more": "لاعب آخر"
+  "Mixed#levels": "متفاوت"
  },
  "game/MatchScreens.cs": {
   "To the map": "إلى الخريطة"

@@ -43,6 +43,12 @@ public abstract partial class ChoiceScreen
     {
         /// <summary>The cups of tonight, or nothing. Without a number the cup alone: he has won the last evening.</summary>
         public Func<(bool Cup, int? Number)>? Won { get; init; }
+        /// <summary>This is the player at this computer.</summary>
+        public bool Mine { get; init; }
+
+        /// <summary>One size for all rows of a page: the one with which every country has room.</summary>
+        private static int LettersIn(float room, float high) =>
+            Nation.All.Select(n => Shown(n.Name)).All(n => Look.Wide(n, Kit.Text, Look.Strong) <= room || high >= Kit.Tall && InTwo(n, room).All(l => Look.Wide(l, Kit.Text, Look.Strong) <= room)) ? Kit.Text : Kit.Small;
 
         protected override void Paint()
         {
@@ -54,21 +60,20 @@ public abstract partial class ChoiceScreen
                 float high = Math.Clamp(face.Size.Y * 0.42f, 18, 26);
                 SetupScreen.DrawFlag(this, nation.Flag, new Rect2(face.End.X - high * 0.5f, face.End.Y - high, high * 1.5f, high));
             }
-            float left = face.End.X + (nation == null ? 14 : 28 + Math.Max(0, face.Size.Y - 50) * 0.2f), right = Size.X - (Disabled ? 8 : 30);
+            float left = face.End.X + 34, right = Size.X - (Disabled ? 8 : 30);
             (bool cup, int? number) = Won?.Invoke() ?? (false, null);
             if (cup)
             {
                 Color gold = number == 0 ? new Color("5c6b74") : Menu.Gold;
-                if (number is { } cups) { Look.Plain(this, new Vector2(right - 4, Size.Y / 2 + 9), $"{cups}", 26, number == 0 ? Menu.Quiet : gold, HorizontalAlignment.Right, Look.Title); right -= 26; }
+                if (number is { } cups) { Look.Plain(this, new Vector2(right - 4, Size.Y / 2 + 9), $"{cups}", Kit.Title, number == 0 ? Menu.Quiet : gold, HorizontalAlignment.Right, Look.Title); right -= 26; }
                 Cups.Draw(this, new Vector2(right - 14, Size.Y / 2), 24, gold);
                 right -= 34;
             }
             string whole = Shown(called ?? nation?.Name ?? T("Surprise"));
-            int most = Size.Y >= 60 ? 24 : 20;
-            string[] lines = Look.Wide(whole, 15, Look.Strong) > right - left ? InTwo(whole, right - left) : [whole];
-            if (lines.Length > 1) for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(left, Size.Y / 2 - 3 + n * 17), lines[n], Menu.Letters(lines[n], 15, right - left, Look.Strong, true), Menu.Ink, font: Look.Strong);
-            else Look.Plain(this, new Vector2(left, Size.Y / 2 + most * 0.36f), whole, Menu.Letters(whole, most, right - left, Look.Strong, true), Menu.Ink, font: Look.Strong);
-            if (!Disabled) Look.Icon(this, "right", new Vector2(Size.X - 16, Size.Y / 2), 18, IsHovered() ? Colors.White : Menu.Sea);
+            int size = LettersIn(right - left, Size.Y);
+            string[] lines = Size.Y >= Kit.High && Look.Wide(whole, size, Look.Strong) > right - left ? InTwo(whole, right - left) : [whole];
+            for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(left, Size.Y / 2 + size * (0.36f + 1.15f * (n - (lines.Length - 1) * 0.5f))), lines[n], Menu.Letters(lines[n], size, right - left, Look.Strong, true), Mine ? Kit.Chosen : Kit.Rest, font: Look.Strong);
+            if (!Disabled) Look.Icon(this, "right", new Vector2(Size.X - 16, Size.Y / 2), 18, IsHovered() ? Colors.White : Kit.Chosen);
         }
     }
 }

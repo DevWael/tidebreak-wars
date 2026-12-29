@@ -37,53 +37,81 @@ public sealed partial class SetupScreen
         Seat[] open = [.. seats.Where(s => s.Level != null)];
         Menu.Heading(_players, open.Length > 1 ? T("THE COMPUTERS") : T("THE COMPUTER"), 28);
 
-        // One level for all. When they differ none of these is down.
+        // Several computers have both in one row. One has the four levels as keys, and a new player everything.
         BotLevel?[] plays = [.. open.Select(s => s.Level).Distinct()];
-        Button[] levels = Menu.Choice(_players, [.. MatchChoice.LevelNames.Select(n => T(n))], plays.Length == 1 ? (int)plays[0]! : -1, level => Change(() => { MatchChoice.SetLevel((BotLevel)level); return ""; }), high: _short ? 62 : _tight ? 44 : 50, size: 21);
-        for (int n = 0; n < levels.Length; n++) levels[n].Name = $"All{(BotLevel)n}"; // no text
+        BotLevel? level = plays.Length == 1 ? plays[0] : null;
+        HBoxContainer? both = many && !_short ? Menu.Row(_players, 8) : null;
+        if (both == null)
+        {
+            Button[] levels = Menu.Choice(_players, [.. MatchChoice.LevelNames.Select(n => T(n))], level is { } now ? (int)now : -1, n => TakeLevel((BotLevel)n), high: _short ? 62 : Kit.Low, size: Kit.Text);
+            for (int n = 0; n < levels.Length; n++) levels[n].Name = $"All{(BotLevel)n}"; // no text
+        }
 
         // ---- The usual matches ----
-        if (_short) _players.AddChild(new Control { CustomMinimumSize = new Vector2(0, 14) });
-        var usual = new GridContainer { Columns = 3 };
-        foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) usual.AddThemeConstantOverride(gap, 6);
-        _players.AddChild(usual);
-        bool shared = MatchChoice.Teams == 2, named = false;
-        int others = MatchChoice.Room - 1;
-        int[] Parted(int teams) => [.. Enumerable.Range(1, others).Select(n => n * teams / (others + 1))];
-        Usual(T("One against one"), 1);
-        if (shared) Usual(T("You against two"), 1, 1);
-        if (others >= 3) Usual(T("2 against 2"), 0, 1, 1);
-        if (others >= 7) Usual(T("4 against 4"), 0, 0, 0, 1, 1, 1, 1);
-        if (!shared) Usual(T("All against all"), [.. Enumerable.Range(1, others)]);
-        if (!shared && others >= 3 && others < 7) Usual(P(others, $"You against {others}", $"You against {others}"), [.. Enumerable.Repeat(1, others)]);
-        if (others >= 7) Usual(T("You against all"), [.. Enumerable.Repeat(1, others)]);
-        if (others >= 7) Usual(T("Four teams of 2"), Parted(4));
-
-        void Usual(string name, params int[] teams)
+        (string Name, int[] Teams)[] forms = [.. Forms()];
+        Seat[] first = [.. seats.TakeWhile(s => s.Level != null)];
+        int form = first.Length != open.Length ? -1 : Array.FindIndex(forms, f => first.Select(s => s.Team).SequenceEqual(f.Teams));
+        if (_short)
         {
-            Button key = Menu.Key(usual, name, () => Change(() => { MatchChoice.Arrange(teams); return ""; }), 0, _short ? 58 : _tight ? 38 : 42, size: _tight ? 17 : _short ? 20 : 18, option: true);
-            (key.Name, key.SizeFlagsHorizontal) = ($"Usual{string.Concat(teams)}", SizeFlags.ExpandFill); // no text
-            Seat[] first = [.. seats.TakeWhile(s => s.Level != null)];
-            bool pressed = first.Length == open.Length && first.Select(s => s.Team).SequenceEqual(teams);
-            key.SetPressedNoSignal(pressed);
-            named |= pressed;
+            _players.AddChild(new Control { CustomMinimumSize = new Vector2(0, 14) });
+            var usual = new GridContainer { Columns = 3 };
+            foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) usual.AddThemeConstantOverride(gap, 8);
+            _players.AddChild(usual);
+            for (int n = 0; n < forms.Length; n++)
+            {
+                (string name, int[] teams) = forms[n];
+                Button key = Menu.Key(usual, name, () => TakeForm(teams), 0, Kit.High, size: Kit.Small, option: true);
+                (key.Name, key.SizeFlagsHorizontal) = (IdOf(teams), SizeFlags.ExpandFill);
+                key.SetPressedNoSignal(n == form);
+            }
+        }
+        else
+        {
+            both ??= Menu.Row(_players, 8);
+            Button teams = WordField(both, "TeamForm", 0, true, form < 0 ? MatchChoice.Line : forms[form].Name, under => OpenList(under, T("Who plays"), 1, // no text
+                [.. forms.Select((f, n) => (IdOf(f.Teams), f.Name, "", true, n == form, (Action<CanvasItem, Rect2>?)null, (Action)(() => TakeForm(f.Teams))))]), Kit.Text);
+            teams.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            teams.SetMeta(Lists, forms.Select(f => f.Name).ToArray());
+            if (many) WordField(both, "LevelOfAll", _tight ? 180 : 200, true, level is { } same ? T(MatchChoice.NameOf(same)) : T("Mixed", "levels"), under => OpenList(under, T("Level"), 1, // no text
+                [.. Enum.GetValues<BotLevel>().Select(l => ($"All{l}", T(MatchChoice.NameOf(l)), "", true, l == level, (Action<CanvasItem, Rect2>?)null, (Action)(() => TakeLevel(l))))]), Kit.Text) // no text
+                .SetMeta(Lists, MatchChoice.LevelNames.Select(n => T(n)).ToArray());
         }
 
         // ---- A row for each computer ----
-        VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 6);
-        for (int n = 0; n < seats.Length && many && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n], _tight ? seats.Count(s => s.Level != null) > 5 ? 58 : 64 : seats.Count(s => s.Level != null) > 5 ? 71 : 84);
+        VBoxContainer rows = Menu.Column(_players, _tight ? 4 : 8);
+        for (int n = 0; n < seats.Length && many && !_short; n++) if (seats[n].Level != null) AddComputer(rows, n, seats[n]);
         if (many && !_short) AddMore(rows);
 
         int[] door = MatchChoice.AtTheDoor();
         string says = _note != "" ? _note
             : door.Length == 1 ? T($"{MatchChoice.NameOf(door[0])} starts very near to you")
             : door.Length > 1 ? T($"{door.Select(n => MatchChoice.NameOf(n)).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you")
-            : !named && many ? MatchChoice.Line : "";
-        if (says != "") Menu.Words(_players, says, 18, _note != "" || door.Length > 0 ? new Color("ff9a86") : Menu.Gold, Look.Strong, wrap: 300);
+            : _short && form < 0 ? MatchChoice.Line : "";
+        if (says != "") Menu.Words(_players, says, Kit.Small, _note != "" || door.Length > 0 ? Kit.Warning : Kit.Quiet, Look.Strong, wrap: 300);
         // Several have their faces in their rows. One is worth a large picture, which is his key.
         if (many && !_short) return;
         if (!_short) AddSingle(Array.FindIndex(seats, s => s.Level != null), seats);
         else if (open.Any(s => Nation.Find(s.Country) != null)) _players.AddChild(new Rivals([.. open.Where(s => Nation.Find(s.Country) != null).Select(s => (Nation.Find(s.Country)!, ShadeOf(Array.IndexOf(seats, s) + 1)))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+    }
+
+    private void TakeLevel(BotLevel level) => Change(() => { MatchChoice.SetLevel(level); return ""; });
+    private void TakeForm(int[] teams) => Change(() => { MatchChoice.Arrange(teams); return ""; });
+    private static string IdOf(int[] teams) => $"Usual{string.Concat(teams)}"; // no text
+
+    /// <summary>The usual matches on this map: a name, and the team of each computer.</summary>
+    private static IEnumerable<(string Name, int[] Teams)> Forms()
+    {
+        bool shared = MatchChoice.Teams == 2;
+        int others = MatchChoice.Room - 1;
+        yield return (T("One against one"), [1]);
+        if (shared) yield return (T("You against two"), [1, 1]);
+        if (others >= 3) yield return (T("2 against 2"), [0, 1, 1]);
+        if (others >= 7) yield return (T("4 against 4"), [0, 0, 0, 1, 1, 1, 1]);
+        if (!shared) yield return (T("All against all"), [.. Enumerable.Range(1, others)]);
+        if (!shared && others is >= 3 and < 7) yield return (P(others, $"You against {others}", $"You against {others}"), [.. Enumerable.Repeat(1, others)]);
+        if (others < 7) yield break;
+        yield return (T("You against all"), [.. Enumerable.Repeat(1, others)]);
+        yield return (T("Four teams of 2"), [.. Enumerable.Range(1, others).Select(n => n * 4 / (others + 1))]);
     }
 
     /// <summary>The key for one more computer.</summary>
@@ -91,8 +119,7 @@ public sealed partial class SetupScreen
     {
         Seat[] seats = MatchChoice.Seats;
         if (Array.FindIndex(seats, s => s.Level == null) is not (>= 0 and var free)) return;
-        Button add = Menu.Key(into, T("One more"), () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level })), 0, _tight ? 38 : 42, size: 18, icon: "plus", option: true);
-        (add.ToggleMode, add.Name, add.SizeFlagsHorizontal, add.SizeFlagsVertical) = (false, "Add", SizeFlags.ShrinkBegin, SizeFlags.ShrinkCenter); // no text
+        MoreKey(into, "Add", T("One more computer"), () => Change(() => MatchChoice.SetSeat(free, seats[free] with { Level = MatchChoice.Level }))); // no text
     }
 
     /// <summary>One enemy, as large as the own country at the other side of the page: a picture that opens the countries, and below it his colour and place.</summary>
@@ -101,7 +128,7 @@ public sealed partial class SetupScreen
         Seat seat = seats[at];
         Nation? nation = Nation.Find(seat.Country);
         // Left to chance he is a die and a word, as in the rows of several.
-        Button key = nation == null ? new FaceKey(null, null) { CustomMinimumSize = new Vector2(0, _tight ? 72 : 84) }
+        Button key = nation == null ? new FaceKey(null, null) { CustomMinimumSize = new Vector2(0, Kit.Tall) }
             : new Button { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 130), FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand }; // no text
         key.Name = $"Country{at + 1}"; // no text
         key.Pressed += () => { Main.Click(); _row = key.Name; PickCountry(T("Who plays against you?"), true, seat.Country, id => { MatchChoice.SetSeat(at, MatchChoice.Seats[at] with { Country = id }); Close(); }); };
@@ -119,12 +146,10 @@ public sealed partial class SetupScreen
         Wishes(row, at + 1, _tight ? 84 : 96);
     }
 
-    private void AddComputer(VBoxContainer rows, int at, Seat seat, float high)
+    private void AddComputer(VBoxContainer rows, int at, Seat seat)
     {
-        const int gap = 6;
-        float field = _tight ? 66 : 80;
-        HBoxContainer row = Menu.Row(rows, gap);
-        var key = new FaceKey(Nation.Find(seat.Country), seat.Country == null || Nation.Find(seat.Country) == null ? null : MatchChoice.NameOf(at + 1)) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, high), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+        HBoxContainer row = Menu.Row(rows, _tight ? 4 : 8);
+        var key = new FaceKey(Nation.Find(seat.Country), seat.Country == null || Nation.Find(seat.Country) == null ? null : MatchChoice.NameOf(at + 1)) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, Kit.Tall), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
         key.Pressed += () =>
         {
             Main.Click();
@@ -132,13 +157,12 @@ public sealed partial class SetupScreen
             PickCountry(MatchChoice.NameOf(at + 1), true, seat.Country, id => { MatchChoice.SetSeat(at, MatchChoice.Seats[at] with { Country = id }); Close(); });
         };
         row.AddChild(key);
-        Field(row, $"Level{at + 1}", _tight ? 108 : 118, true, (on, room) => Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), MatchChoice.NameOf((BotLevel)seat.Level!), Menu.Letters(T(MatchChoice.NameOf((BotLevel)seat.Level!)), 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
-            [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>)((_, _) => { }), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Level = l })))))])); // no text
-        Wishes(row, at + 1, field);
-        Field(row, $"TeamOf{at + 1}", field, true, (on, room) => PaintNumber(on, room, seat.Team + 1, seat.Team == 0 ? Look.Good : Look.Bad), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
-            [.. Enumerable.Range(0, MatchChoice.Teams).Select(t => ($"Team{at + 1}{t + 1}", T($"Team {t + 1}"), t == 0 ? T("With you") : "", true, seat.Team == t, (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Team = t })))))])); // no text
-        Button away = Menu.Key(row, "", () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null })), 36, high, icon: "lost");
-        away.Name = $"Level{at + 1}Closed"; // no text
+        WordField(row, $"Level{at + 1}", _tight ? 106 : 104, true, T(MatchChoice.NameOf((BotLevel)seat.Level!)), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
+            [.. Enum.GetValues<BotLevel>().Select(l => ($"Level{at + 1}{l}", T(MatchChoice.NameOf(l)), "", true, seat.Level == l, (Action<CanvasItem, Rect2>?)null, (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Level = l })))))])); // no text
+        Wishes(row, at + 1, 72);
+        Field(row, $"TeamOf{at + 1}", 60, true, (on, room) => PaintNumber(on, room, seat.Team + 1, seat.Team == 0 ? Kit.Ally : Kit.Enemy), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
+            [.. Enumerable.Range(0, MatchChoice.Teams).Select(t => ($"Team{at + 1}{t + 1}", T($"Team {t + 1}"), t == 0 ? T("With you") : "", true, seat.Team == t, (Action<CanvasItem, Rect2>?)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Team = t })))))])); // no text
+        AwayKey(row, $"Level{at + 1}Closed", Kit.Tall, () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null }))); // no text
     }
 
     /// <summary>The field for the colour and the start place of a computer, or of the player: then the colour is not left to chance.</summary>
@@ -178,7 +202,7 @@ public sealed partial class SetupScreen
                 if (Key != null)
                 {
                     bool hot = Key.IsHovered() || Key.HasFocus();
-                    DrawRect(box, hot ? Menu.Gold : new Color(Look.Brass, 0.8f), false, hot ? 4 : 2);
+                    DrawRect(box, hot ? Kit.Rest : new Color(Look.Brass, 0.8f), false, hot ? 3 : 2);
                     var at = new Vector2(box.End.X - 26, box.Position.Y + 26);
                     DrawCircle(at, 17, new Color(Menu.Dark, 0.8f), true, -1, true);
                     Look.Icon(this, "right", at, 20, hot ? Colors.White : Menu.Sea);
@@ -196,7 +220,7 @@ public sealed partial class SetupScreen
             DrawPolygon([new(box.Position.X, from), new(box.End.X, from), box.End, new(box.Position.X, box.End.Y)], [clear, clear, deep, deep]);
             DrawFlag(this, nation.Flag, new Rect2(box.Position.X + 14, box.End.Y - 64, 70, 44));
             string name = Shown(nation.Name).Caps();
-            Look.Plain(this, new Vector2(box.Position.X + 96, box.End.Y - 30), name, Menu.Letters(name, 32, box.Size.X - 110, Look.Title, true), Menu.Ink, font: Look.Title);
+            Look.Plain(this, new Vector2(box.Position.X + 96, box.End.Y - 30), name, Menu.Letters(name, Kit.Page, box.Size.X - 110, Look.Title, true), Menu.Ink, font: Look.Title);
         }
     }
 }
