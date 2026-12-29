@@ -1029,7 +1029,7 @@ public sealed partial class Builder
     {
         if (!ships && DockToBreak(from) is >= 0 and var dock) return dock;
         if (!ships && HeartOfHabit(from) is >= 0 and var heart) return heart;
-        if (!ships && Has(Thought.Hurts) && Sorest(from, _goes) is >= 0 and var sore) return sore;
+        if (!ships && Has(Thought.Hurts) && (!strong || Dial[5] == 0) && Sorest(from, _goes) is >= 0 and var sore) return sore;
         int best = -1;
         long nearest = long.MaxValue;
         if (strong && !ships)
