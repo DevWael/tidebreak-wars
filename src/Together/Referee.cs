@@ -284,7 +284,7 @@ internal sealed partial class Referee
             ComeBack(known, pipe, has, builds, now);
             return;
         }
-        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } known.Pipe = pipe; ShowTable(known); return; }
+        if (known != null) { if (known.Chair == 0) { Refuse(Refusal.Running); return; } (known.Pipe, _peersChanged) = (pipe, true); ShowTable(known); return; } // the others have to know where he is now
         int chair = Array.FindIndex(Table.Chairs, c => c.Kind == ChairKind.Open);
         if (_members.Count > 0 && chair < 0 || Closed) { Refuse(Refusal.Full); return; }
         chair = _members.Count == 0 ? 0 : FindPlace(print, chair);
