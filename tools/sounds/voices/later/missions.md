@@ -80,7 +80,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine3_stamp0` | Station Nine | the happiness is gone | One moment. This letter has no stamp. | لحظة من فضلك... الجواب مالوش طابع. |
 | `m_nine3_refused2` | Station Nine | polite, final | Letters without a stamp are refused. Please leave the counter. | مرفوض. الجواب من غير طابع مابيتقبلش. برجاء إخلاء الشباك. |
 | `m_nine3_stamps0` | Hatem Elgisrawy | suddenly shy | A stamp? I have stamps. Do not ask me why. | طوابع؟ عندي طوابع. عندي وخلاص! ومن غير أسئلة! |
-| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | امسك القلعة! التلج اتكسر، ومافيش رجوع... بس هما برضه مش هيعرفوا يحصّلونا. |
+| `m_nine3_cracks0` | Loretta Tarbrook | looks for the good side of it | There goes our road. Well, now nobody can follow us. | خلّيك في القلعة! التلج اتكسر، ومافيش رجوع... بس هما برضه مش هيعرفوا يحصّلونا. |
 | `m_nine3_swim0` | Station Nine | helpful | My staff can swim. | للعلم بس: المكن بتاعنا بيعوم. |
 | `m_nine3_sails9` | Hatem Elgisrawy | proud of the idea | The road is a sea now. So my ship brings the stamps! | مركب الطوابع جاية من الجنوب الغربي! وصّلها القلعة قبل ما المية تنزل. دي فكرتي أنا! |
 | `m_nine3_drones0` | Loretta Tarbrook | tired of mines, still friendly | Mines again, in the water. Let the drones fly ahead. | طيّر الدرونز قدام المركب! يووه، المية فيها ألغام هي كمان! |
@@ -116,7 +116,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_nine4_manager1` | Station Nine | for the first time a little nervous | Oh. The day manager. Please look busy. | المدير جاي من الجنوب بنفسه! اثبتوا في الميدان، واعملوا نفسكم بتشتغلوا! |
 | `m_nine4_rockets1` | Hatem Elgisrawy | impressed, helpful | That is a big manager. I send my best rockets, Commander. | ده مدير؟ ده عمارة! بعتلك عساكر بصواريخ في الميدان، استلمهم! |
 | `m_nine4_ends2` | Station Nine | satisfied | Your shift is over. The door opens for both commanders. | الوردية خلصت. كتر خيركم لحد كده. القائدين يتفضلوا. |
-| `m_nine4_ship0` | Loretta Tarbrook | a little tired of him, still smiling | That is us, in the submarine. Hatem named it. | وصّلنا الرصيف الشرقي! إحنا في الغواصة، جنوب شرق. اسمها القميص... حاتم اللي سمّاها. |
+| `m_nine4_ship0` | Loretta Tarbrook | a little tired of him, still smiling | That is us, in the submarine. Hatem named it. | ودّينا الرصيف الشرقي! إحنا في الغواصة، جنوب شرق. اسمها القميص... حاتم اللي سمّاها. |
 | `m_nine4_small0` | Hatem Elgisrawy | squeezed in, speaks of the shirt or the boat | It is clean. It is also very small. Please hurry, Commander. | كله تمام! بس المكان ضيّق. ضيّق أوي! بسرعة! |
 | `m_nine4_sunk2` | Hatem Elgisrawy | out of breath, cheerful | We can swim. The shirt cannot. We take the next boat! | إحنا الاتنين زي الفل! القميص بس اللي راح! جايين في غواصة تانية! |
 | `m_nine4_enter2` | Station Nine | checks a list | Two commanders. One shirt. Please come in. | القائدة: موجودة. القائد: موجود. القميص: موجود. اتفضلوا. |
@@ -338,7 +338,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xi1_briefing0` | Hatem Elgisrawy | leans over the chart, delighted | I know every lighthouse on this coast. That one is not on my map. | أنا حافظ فنارات المنطقة كلها، واحد واحد! والفنار ده مش على خريطتي! |
 | `m_xi1_briefing1` | Ryu Hae-sol | level, as if it were a tap | It shines into our night. We will switch it off. | النور ده مبوّظ علينا الليل. هنقفله من المفتاح. |
 | `m_xi1_briefing2` | Hatem Elgisrawy | shocked to the heart | Switch off a lighthouse? Commander, take the boats! | يقفلوا فنار؟! يا خبر! لأ، ده مايحصلش! على المراكب يا قائد! |
-| `m_xi1_go0` | Hatem Elgisrawy | cheerful, rubs his hands | Steer for the light, Commander. For once it is easy. | شايف النور؟ اطلع عليه! ناحية الشَمال! هو في حد يتوه من فنار؟! |
+| `m_xi1_go0` | Hatem Elgisrawy | cheerful, rubs his hands | Steer for the light, Commander. For once it is easy. | شايف النور؟ اطلع عليه! ناحية الشَمال! هو فيه حد يتوه من فنار؟! |
 | `m_xi1_dark0` | Ryu Hae-sol | dry, not unfriendly | Egypt. You are loud. The sea at four in the morning is quiet. | صوتك عالي. الساعة أربعة الصبح، الناس هنا بتحب السكوت. |
 | `m_xi1_there1` | Hatem Elgisrawy | hat in his hand | What a beauty! Who forgets a whole lighthouse? | يا سلام! مين ده اللي قلبه طاوعه يسيب الجمال ده ويمشي؟ |
 | `m_xi1_off2` | Ryu Hae-sol | polite, and the torpedoes are ready | Step aside, please. We only want the switch. | وسّعوا من فضلكم. عايزين مفتاح النور بس. تلات دقايق ونمشي. |
@@ -572,7 +572,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii5_said6` | Teta Anisa | claps her hands, and the war goes on | I did say. The first day. Now bring them home. | قلت لكم من أول يوم. يلا، رجّعوهم البيت. |
 | `m_xii5_broke0` | Teta Anisa | from the other end of the bay | I heard that. | سمعتها دي. |
 | `m_xii5_sea0` | Rayes Awadein | the best day of his life | It's back! And on time! Somebody write that down! | البحر راجع! وفي ميعاده! اكتبوا دي! |
-| `m_xii5_all0` | Teta Anisa | holds one against the light | Twelve. Good. This one goes back behind the door. | اتناشر. تمام. الواحدة دي بقى ترجع ورا الباب. |
+| `m_xii5_all0` | Teta Anisa | holds one against the light | Twelve. Good. This one goes back behind the door. | اتناشر. تمام. الأخيرة دي بقى ترجع ورا الباب. |
 | `m_xii5_some0` | Teta Anisa | holds one against the light | Broken is broken. This one goes back behind the door. | اللي اتكسر اتكسر. الواحدة دي بقى ترجع ورا الباب. |
 | `m_xii5_six0` | Teta Karima | still | Six of them are mine. | ستة منهم بتوعي. |
 | `m_xii5_why0` | Sesame | had already counted on twelve | Back? What for, Teta? | ترجع؟ ليه يا ستّي؟ |
