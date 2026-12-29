@@ -52,6 +52,9 @@ public partial class SelfTest
         int far = SpeedTest.Lower(2, 28, 6, 14), near = SpeedTest.Lower(2, 15, 6, 14), plain = SpeedTest.Lower(2, 8, 20, 14), end = SpeedTest.Lower(9, 40, 6, 14);
         Video.Room = room;
         Check("the speed test finds a fast enough picture in one step", far == 6 && near == 3 && plain == 4 && end == 9, $"{far} {near} {plain} {end}");
+        // Which of two ways to draw is better: the one that stops less, and only when both stop alike the quicker one.
+        SpeedTest.Way calm = new("", 25, 2, 1, 40, 20, 20), stops = new("", 20, 40, 9, 80, 60, 15), quick = new("", 18, 3, 1, 40, 20, 15);
+        Check("the speed test takes the way that stops less, and then the quicker one", SpeedTest.Better(calm, stops) && !SpeedTest.Better(stops, calm) && SpeedTest.Better(quick, calm) && !SpeedTest.Better(calm, quick) && !SpeedTest.Better(calm, calm));
         // What was lowered is used and remembered like a preset, and the plants go one by one.
         Video.SetPreset((int)Quality.High);
         float[] shares = [0.3f, 0.65f, 1];

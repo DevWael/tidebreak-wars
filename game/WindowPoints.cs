@@ -21,7 +21,7 @@ public static class WindowPoints
     private static float Scale => MadeUp != null ? All ? 2 : 1 : DisplayServer.ScreenGetMaxScale();
 
     /// <summary>This screen has so many points that it matters. The settings show the switch only then.</summary>
-    public static bool Matters => Keys.IsMac && (!OnMac || Fewer(Screen(), Scale, All, false));
+    public static bool Matters => (OnMac || Keys.IsMac) && (!OnMac || Fewer(Screen(), Scale, All, false));
 
     /// <summary>Whether half of the points along each side are enough.</summary>
     /// <param name="screen">Its size as the engine tells it: real points, or half of them when it draws half.</param>
