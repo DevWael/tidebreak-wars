@@ -11,6 +11,7 @@ Hold the key under Esc and draw on the ground or on the small map. Everybody on 
 The right button takes back what is under the mouse, or else your last one. Nobody takes back what another has drawn.
 
 ![An arrow over a flat waits for the sea](../design/shots/plan-arrow.jpg)
+![The sea has gone](../design/shots/plan-moment.jpg)
 ![Two allies hold what is ringed](../design/shots/plan-ring.jpg)
 ![While the world is built](../design/shots/plan-loading.jpg)
 
@@ -18,6 +19,8 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 
 - **One key, and the shape says the rest.** There is no menu and no mode. `Draw` is the key under Esc. A tap of it still means *look here*; the wheel with the four signs of [an evening with friends](evening.md) has moved to Shift and the same key. A button above the pictures of the allies and a place on the first wheel of the controller give the chalk for one drawing without the key.
 - **The shape is read by the rules of a table, not of a drawing program** (`src/Rules/Chalk.cs`): the hand trembles, a ring does not have to close, a cross can be one stroke. A line shorter than 24 m says nothing. After a line the hand has 0.75 s for a second stroke that makes a cross of it, with the controller 1.6 s. Two strokes that are no cross are two drawings.
+- **The moment.** When the sea has gone, a light runs along the arrow for three seconds and foam draws back to both sides of it. Without a sound.
+- **Many plans.** The three newest are quite clear, older ones fade behind them, but one that waits for the sea stays easy to see.
 - **At low water.** An arrow whose line crosses a flat that is under water, or soon will be, waits by itself: it is hollow, shows the sign of the tide and the time, and fills as the sea leaves. Nobody has to set a time. Whoever follows it stands at the foot of it before that.
 - **What is drawn is an order of the match** (`OrderKind.Draw`), so replays, saves and all computers of a match together have it. A match in which nobody draws is the same as before, to the last number.
 - **The line under the hand is no order.** It goes to the friends as small notes, thirty in a second at most (`src/Together/Strokes.cs`), and the referee sends them only to the same side. The other side gets nothing and shows nothing.
@@ -34,7 +37,7 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 
 ## Measured
 
-On four processors without a graphics card, eight players in two teams of four, five minutes, with a drawing every ten seconds and without: 3.5 ms a tick in the worst half minute both times. When nobody draws a match has the same fingerprint as before (two matches of five minutes, compared with the state before). The longest line under a hand, 900 places across the whole coast, is made anew in less than 6 ms.
+On four processors without a graphics card, eight players in two teams of four, five minutes, with a drawing every ten seconds and without: the plans themselves cost 0.03 ms a tick at most. The worst half minute took 4.7 to 5.3 ms a tick with them and 3.3 to 3.7 ms without, because armies that follow a plan drive across the whole map. The slowest single tick was the same, about 90 to 100 ms. When nobody draws a match has the same fingerprint as before (two matches of five minutes, compared with the state before). The longest line under a hand, 900 places across the whole coast, is made anew in less than 6 ms.
 
 ## Where it is
 
@@ -50,5 +53,5 @@ On four processors without a graphics card, eight players in two teams of four, 
 | The story | `src/Film/Chart.cs`, `game/StoryMap.cs` |
 | Its sounds | `tools/sounds/chalk.py` |
 
-Tests: `PlanTests`, `--only=plans`, `--only=planstogether`. Pictures: `PARTS="plan plan-night plan-loading,plan-setup plan-story plan-wave plan-isle" tools/screens.sh FOLDER 1280x720`.
+Tests: `PlanTests`, `--only=plans`, `--only=planstogether`. Pictures: `PARTS="plan plan-night plan-loading,plan-setup plan-story plan-wave plan-isle plan-snow,plan-sand" tools/screens.sh FOLDER 1280x720`.
 
