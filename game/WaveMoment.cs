@@ -19,6 +19,19 @@ public partial class Battle
     public WaveJoy? Joy { get; private set; }
     private int _horns;
 
+    private const int Few = 3;
+    private int _next;
+
+    /// <summary>The last ones of a wave, also behind the clouds: one hidden boat shall not keep everybody waiting.</summary>
+    internal IEnumerable<int> LastOfWave => Now.Wave is { Fights: true, Left: > 0 and <= Few } && Replay == null ? Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Within[i] < 0 && Match.IsRaider(Now.Player[i])) : [];
+
+    /// <summary>Looks at one of them after the other.</summary>
+    internal void LookAtTheLast()
+    {
+        int[] last = [.. LastOfWave];
+        if (last.Length > 0) { Vector3 at = Now.Place[last[_next++ % last.Length]]; LookAt(new Vector2(at.X, at.Z)); }
+    }
+
     private void Rejoice(int wave)
     {
         Joy = new WaveJoy(wave, Match.UnlimitedMoney ? 0 : Match.RewardForWave(wave), Match.IsGreat(wave), wave == Survival.Goal);
