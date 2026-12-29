@@ -14,11 +14,11 @@ public partial class Battle
     /// <summary>Whether there is a computer on the side of the player that can be asked.</summary>
     public bool HasHelpers => !Watching && !_demo && Now.Helpers.Contains(true);
 
-    /// <summary>The next click says what is wanted. The same button again ends it.</summary>
     /// <summary>The rings around what was asked for are seen while the player asks, and for a moment afterwards: so he knows that it was heard.</summary>
     public bool ShowsWishes => Asking != Nobody || _clock - _asked < 6;
     private double _asked = -100;
 
+    /// <summary>The next click says what is wanted. The same button again ends it.</summary>
     public void AskAlly(int ally)
     {
         bool same = Asking == ally;

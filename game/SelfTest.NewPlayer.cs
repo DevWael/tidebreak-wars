@@ -1,0 +1,103 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+// --only=newplayer: what a first-time player stumbled over (docs/player.md): the base attacked out of sight, a building that does not fit by a few metres,
+// an order by the small map, where the enemy may be, and who has to be brought to the goal.
+public partial class SelfTest
+{
+    private async Task CheckNewPlayer()
+    {
+        SampleRecord.Use();
+        Battle battle = main.StartMatch(MatchSetup.Bases(Seed, red: BotLevel.Easy) with { Boons = false });
+        await Frames(6);
+        HideWorld(battle);
+        Settings.Set(Habit.Hints, false);
+        World world = battle.Match.World;
+        Map map = world.Map;
+        int home = map.Home(world.StartOf(0), Mover.Land);
+        Vector3 base_ = battle.GroundOf(home);
+        BaseCall call = main.Hud!.Part<BaseCall>();
+        Minimap small = main.Hud.Part<Minimap>();
+        Vector2 Small(Vector3 place) => small.MapBox.Position + new Vector2(place.X, place.Z) * 1000 / new Vector2(Map.CentreX(Map.Width - 1), Map.CentreY(Map.Height * Map.Width - 1)) * small.MapBox.Size;
+
+        // ---- Where the enemy may be ----
+
+        int unseen = Enumerable.Range(0, map.Plan.Starts.Length).Count(s => !battle.Now.Knows(map.Home(s, Mover.Land)));
+        Check("the small map marks every start place that was not seen yet, and not the own", unseen > 0 && small.StartsShown == unseen && battle.Now.Knows(home), $"{small.StartsShown} of {unseen}");
+        Shoot("newplayer-starts");
+
+        // ---- The base is attacked out of sight ----
+
+        Vector3 far = battle.GroundOf(map.Home(world.StartOf(1), Mover.Land));
+        battle.LookAt(new Vector2(far.X, far.Z));
+        await Frames(10);
+        Check("nothing calls while nobody shoots", call.Box == null);
+        void Hit() => battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command);
+        Hit();
+        await Frames(6);
+        Check("the base is attacked elsewhere: what is hit stands at the edge", call.Box is { } box && new Rect2(Vector2.Zero, main.Hud.Size).Encloses(box), $"{call.Box}");
+        Shoot("newplayer-base");
+        if (call.Box is { } there) await Click(there.GetCenter(), MouseButton.Left);
+        await Frames(20);
+        Check("a press on it goes there, and then it is gone", battle.OnScreen(base_) && call.Box == null, $"{call.Box}");
+
+        // ---- An order by the small map ----
+
+        int[] tanks = [.. Enumerable.Range(0, battle.Now.Count).Where(i => battle.Now.Alive[i] && battle.Now.Player[i] == 0 && battle.Now.Kind[i] == Mover.Land && world.Types[battle.Now.Type[i]].Role is Role.Tank or Role.Scout or Role.Raider)];
+        battle.SelectOnly(tanks[0]);
+        await Frames(3);
+        await Tap(Key.A);
+        Check("the key of the attack waits for a place", battle.Pending != null);
+        Vector3 goal = battle.GroundOf(map.Home(world.StartOf(1), Mover.Land));
+        Vector3 before = battle.Camera.Position;
+        await Click(Small(goal), MouseButton.Left);
+        await Frames(12);
+        Check("a click on the small map gives it there and leaves the view", battle.Pending == null && battle.Now.Moving[tanks[0]] && battle.Camera.Position.DistanceTo(before) < 1, $"{battle.Pending} {battle.Now.Moving[tanks[0]]} {battle.Camera.Position.DistanceTo(before):0.0}");
+
+        // ---- A building slips to where it fits ----
+
+        battle.LookAt(new Vector2(base_.X, base_.Z));
+        battle.Paused = true;
+        await Frames(10);
+        int type = world.Types.Find("fusion-plant");
+        int maker = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).Role == Role.Command);
+        battle.Rest().Wait();
+        battle.Match.Players[0].Queue.Add(new Job(type, world.IdOf(maker), battle.Match.PriceOf(0, type), 0, JobState.Ready));
+        battle.Paused = false;
+        await Until(() => battle.Base!.Jobs.Any(j => j.State == JobState.Ready), 150);
+        battle.StartPlacing(type);
+        Vector2 on = battle.Camera.UnprojectPosition(base_);
+        Input.WarpMouse(Window(on));
+        await Frames(30);
+        long gap = battle.PlaceCell < 0 ? -1 : map.Between(battle.PlaceCell, home);
+        Check("on the main building it slips beside it and says yes", battle.PlaceState == Site.Fine && gap > 0, $"{battle.PlaceState} {gap}");
+        Shoot("newplayer-slip");
+        await Tap(Key.Escape);
+
+        // ---- Who has to be brought there ----
+
+        MissionPlan plan = MissionPlan.Find("xii1")!;
+        battle = main.StartMatch(plan.Setup(BotLevel.Easy, plan.Players[0].Base ? BotLevel.Easy : null));
+        await Done(() => !battle.Paused);
+        HideWorld(battle);
+        battle.Pilot = new MissionPilot(battle.Match).Think;
+        bool Waits() => battle.Now.Duty is { Ward: >= 0 } duty && battle.Now.Alive[duty.Ward];
+        while (!Waits() && battle.Match.Winner < 0) { battle.SkipTo(battle.Match.World.Tick + 40); await Frames(1); }
+        battle.Pilot = null;
+        Check("the goal knows who has to be brought", Waits());
+        if (!Waits()) return;
+        int ward = battle.Now.Duty!.Ward;
+        battle.SelectAll(null);
+        battle.Selected.Clear();
+        await Until(() => !battle.Now.Moving[ward], 400);
+        await Frames(4);
+        Shoot("newplayer-ward");
+        GoalPanel goals = main.Hud!.Part<GoalPanel>();
+        await Click(goals.Panel!.Value.GetCenter(), MouseButton.Left);
+        await Frames(12);
+        Check("a press on the goal takes them and looks there", battle.Selected.Contains(ward) && battle.OnScreen(battle.Now.Place[ward]), $"{battle.Selected.Count}");
+        Shoot("newplayer-ward-taken");
+    }
+}
