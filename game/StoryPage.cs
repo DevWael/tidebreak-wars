@@ -100,7 +100,8 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
     }
 
     private const float StripHigh = 168;
-    private float CardWide => saga.Lessons.Length switch { > 2 => 250, 2 => 340, _ => 440 };
+    /// <summary>The picture on a card, wide enough that no unit loses its head.</summary>
+    private float CardWide => saga.Lessons.Length > 2 ? 280 : 440;
 
     public override void _Process(double delta)
     {
@@ -205,18 +206,22 @@ public sealed partial class StoryPage(StoryWork telling, Saga saga, bool field) 
         inside.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         foreach (string side in (ReadOnlySpan<string>)["left", "right", "top", "bottom"]) inside.AddThemeConstantOverride("margin_" + side, 6); // no text
         card.AddChild(inside);
-        HBoxContainer row = Menu.Row(inside, 20);
+        bool alone = saga.Lessons.Length == 1; // then there is room for a large picture with the words below it
+        BoxContainer row = alone ? Menu.Column(inside, 8) : Menu.Row(inside, 20);
         UnitType? type = lesson.Type < 0 ? null : Catalogue.Standard[lesson.Type];
         if (type != null)
         {
             TextureRect picture = Menu.Unit(row, Look.Portrait(type, true) ?? Look.Portrait(type), CardWide, 0);
-            picture.SizeFlagsVertical = SizeFlags.ExpandFill;
+            (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical) = (alone ? SizeFlags.ExpandFill : SizeFlags.Fill, SizeFlags.ExpandFill);
             if (lesson.Kind == LessonKind.Nothing) picture.Modulate = new Color(0.62f, 0.56f, 0.56f);
             if (lesson.Rank > 0) picture.AddChild(new Stars(lesson.Rank));
         }
-        else row.AddChild(new Heap(telling, saga, lesson) { CustomMinimumSize = new Vector2(CardWide, 0), SizeFlagsVertical = SizeFlags.ExpandFill });
-        VBoxContainer words = Menu.Column(row, 2, true);
-        words.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        else row.AddChild(new Heap(telling, saga, lesson) { CustomMinimumSize = new Vector2(CardWide, 0), SizeFlagsHorizontal = alone ? SizeFlags.ExpandFill : SizeFlags.Fill, SizeFlagsVertical = SizeFlags.ExpandFill });
+        var room = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (string side in (ReadOnlySpan<string>)["left", "right", "bottom"]) room.AddThemeConstantOverride("margin_" + side, alone ? 16 : 0); // no text
+        row.AddChild(room);
+        VBoxContainer words = Menu.Column(room, 2, true);
+        words.SizeFlagsVertical = alone ? SizeFlags.ShrinkEnd : SizeFlags.ShrinkCenter;
         RecordScreen.Cut(Menu.Heading(words, type?.Name ?? T("Unused money"), 26, lesson.Kind == LessonKind.Nothing ? new Color("ffb3a3") : Menu.Gold));
         HBoxContainer deed = Menu.Row(words, 10);
         switch (lesson.Kind)
