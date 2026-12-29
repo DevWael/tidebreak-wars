@@ -41,7 +41,7 @@ public sealed partial class Hud : Control
         // The later ones lie on top.
         var messages = new Messages(this);
         _minimap = new Minimap(this);
-        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), messages, new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
+        foreach (HudPart part in (HudPart[])[new PlacementView(this), new AllyMarks(this), new SignMarks(this), new SideMarks(this), new GunEdges(this), new OrderLines(this), new UnitBars(this), new VentLabels(this), new PlaceLabels(this), new HouseLabels(this), new TransportLabels(this), new GoalPanel(this), new TideClock(this), new WeatherSign(this), new DaySign(this), new WildSign(this), new HarbourPanel(this), new PowerPanel(this), new ScorePanel(this), new WavePanel(this), new ResourcePanel(this), _minimap, new ViewFrame(this, _minimap), new AllyPanel(this), new MatchControls(this), new NationPanel(this), new BuildMenu(this), new BoonBar(this), new Guide(this), new SelectionPanel(this), new GroupBar(this), new VoiceLine(this), new CommanderCard(this), new FriendsPanel(this), new WatchPanel(this), new RacePanel(this), messages, new SignWheel(this), new PointerAdvice(this), .. ReplayBar.For(this), new Tooltip(this)])
         {
             _parts.Add(part);
             AddChild(part);
@@ -62,7 +62,11 @@ public sealed partial class Hud : Control
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
         else if (_stirred > 0) _stirred--;
         (MouseMoves, Mouse) = (mouse != Mouse, mouse);
-        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        // It still lies where START was, and there the build menu is now: no card before it is moved.
+        _rested ??= mouse;
+        if (mouse != _rested) _touched = true;
+        (Rect2 Panel, Rect2 Box, Tip Tip)? tip = Battle.Paused || Battle.HudHidden || !_touched ? null : _parts.AsEnumerable().Reverse().Where(p => p.Covers(mouse)).Select(p => p.TipAt(mouse)).FirstOrDefault();
+        if (tip?.Box != _clicked) _clicked = null; else if (_clicked != null) tip = null;
         if (tip?.Box != TipShown?.Box) _tipSince = Clock;
         TipShown = tip;
         Battle.PointerOnScreen = !Battle.HudHidden && _parts.Any(p => p.Covers(mouse));
@@ -75,6 +79,9 @@ public sealed partial class Hud : Control
     public bool Stirs => _stirred > 0;
     /// <summary>The mouse was somewhere else in the last picture.</summary>
     public bool MouseMoves { get; private set; }
+    private Vector2? _rested;
+    private bool _touched;
+    private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere
     private int _stirred = 3;
     private bool _wasHidden;
 
@@ -86,6 +93,7 @@ public sealed partial class Hud : Control
         for (int n = _parts.Count - 1; n >= 0; n--)
         {
             if (!_parts[n].Covers(press.Position)) continue;
+            if (Newcomer.IsEased(Battle.Match.Setup)) _clicked = _parts[n].TipAt(press.Position)?.Box ?? _clicked;
             _parts[n].Press(press);
             GetViewport().SetInputAsHandled();
             return;

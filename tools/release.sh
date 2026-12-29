@@ -30,6 +30,9 @@ export_for() { # NAME FILE
 }
 step "code"
 dotnet build -v q game/TidebreakWars.csproj > "$out/code.log" 2>&1 || { grep -E "error" "$out/code.log" | head; fail "the code does not build"; }
+# Godot goes on with an export when this fails, and the game would come out without its code.
+step "code for players"
+tools/publish_check.sh > "$out/publish.log" 2>&1 || { tail -8 "$out/publish.log"; fail "the code for players does not build. All of it: $out/publish.log"; }
 step "models and pictures (some minutes the first time)"
 "$godot" --headless --path game --import > "$out/import.log" 2>&1 || fail "the import did not work: $out/import.log"
 export_for macOS "TidebreakWars-$version-mac.zip"

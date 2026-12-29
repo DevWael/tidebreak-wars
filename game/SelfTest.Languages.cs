@@ -9,10 +9,10 @@ namespace TidebreakWars.Game;
 /// <summary>The self-test reads every page in every language that has a table: nothing is missing, and every text fits its place.</summary>
 public partial class SelfTest
 {
-    private static readonly string[] Pages = ["home", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
+    private static readonly string[] Pages = ["home", "home-rivals", "rivals", "loading-rival", "loading-rivals", "missions", "missions-won", "home-continue", "home-daily", "daily", "start", "start-eight", "opponent", "rules", "help", "keys", "orders", "match-keys", "fixed", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all",
         "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight"];
 
-    private async Task CheckLanguages(int third)
+    private async Task CheckLanguages(int quarter)
     {
         main.ShowHome();
         await Frames(2);
@@ -31,7 +31,7 @@ public partial class SelfTest
         await CheckBothSettings();
         Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
         string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--tongues="))?[10..].Split(','); // while one works on them: --tongues=ru,ko
-        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 3 == third).Where(t => only == null || only.Contains(t.Id)))
+        foreach (Language.Tongue tongue in Language.All.Where(t => t.Id != "en" && Language.HasTexts(t)).Where((_, n) => n % 4 == quarter).Where(t => only == null || only.Contains(t.Id)))
         {
             Settings.SetLanguage(tongue);
             Language.Watches = true;
@@ -65,6 +65,8 @@ public partial class SelfTest
             await CheckLanguageOfSharp(tongue);
             await CheckLanguageOfOwn(tongue);
             await CheckLanguageOfShared(tongue);
+            await CheckLanguageOfPairs(tongue);
+            await CheckLanguageOfWarTogether(tongue);
             HashSet<string> names = [.. KeyNamesOf()]; // once for a language: the system is slow to tell the names of the keys
             // A card asks for the words of its parts, and some come to it already in the language.
             Told("has every text that was asked for", Texts.Missing.Except(Language.Table.Values.SelectMany(e => e.Text is { } text ? [text] : e.Forms!.Values.ToArray())));
@@ -443,9 +445,9 @@ public partial class SelfTest
         await Read("the start of a mission");
         Shoot($"{tongue.Id}-mission");
         battle.Pilot = new MissionPilot(battle.Match).Think;
-        battle.SkipTo(8 * 1200);
+        battle.SkipTo(5 * 1200);
         // Station Nine wakes a little later: go on in small steps until somebody has just begun to speak.
-        for (int tick = 8 * 1200 + 20; tick < 10 * 1200 && battle.Match.Winner < 0; tick += 20)
+        for (int tick = 5 * 1200 + 20; tick < 7 * 1200 && battle.Match.Winner < 0; tick += 20)
         {
             battle.DropSpeech(); // the words last as long as they take to read, however fast the match goes on
             battle.SkipTo(tick);
@@ -604,7 +606,7 @@ public partial class SelfTest
         foreach (int size in (int[])[2, 4])
         {
             Video.Set(Setting.InterfaceSize, size);
-            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list"])
+            foreach (string page in (string[])["together", "together-host", "together-guest", "together-coast", "together-list", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye"])
             {
                 main.Preview(page);
                 await Frames(6);

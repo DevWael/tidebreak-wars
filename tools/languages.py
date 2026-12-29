@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME, TABLES = ROOT / "game", ROOT / "game/languages"
 # Files whose words no player sees: tests, pictures for developers, and lists of names for files.
-INSIDE = re.compile(r"^(CoastName|Battle\.Saving|SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Pictures|Portraits|Parade|Reel|Budget|DailyCheck|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
+INSIDE = re.compile(r"^(CoastName|Battle\.Saving|SelfTest|SoundTest|SpeedTest|Snapshot|Sample|Screens|Showcase|Stage|Views|Visitor|Pictures|Portraits|Parade|Reel|Budget|DailyCheck|NarratorCheck|Language\.cs|Icons|Sounds|SoundTable|Cursors|\w*Models|Landscape|PlainLand|Mixer|Music|Paint|Effects|Graphics\.cs|BlastLook|StrikeLook|MedalArt|Crowds|GroundShape|Scenery|Terrain|Fog)")
 FORMS = {"ar": ["zero", "one", "two", "few", "many", "other"], "es": ["one", "other"], "pt": ["one", "other"], "tr": ["one", "other"], "zh": ["other"], "de": ["one", "other"], "fr": ["one", "other"], "ru": ["one", "few", "many", "other"], "uk": ["one", "few", "many", "other"],
          "ja": ["other"], "ko": ["other"], "fa": ["one", "other"]}
 SOUNDS = GAME / "sounds"
@@ -162,6 +162,8 @@ def data_texts():
     for row in table("commanders/lines"):  # the lines with a voice stand in languages/voices
         if f"e_{row['country']}_{row['event']}{row['number']}" not in spoken:
             yield "data/commanders/lines.csv", row["line"]
+    for row in table("commanders/remarks"):  # never spoken
+        yield "data/commanders/remarks.csv", row["text"]
     for row in table("conquest/lines"):
         yield "data/conquest/lines.csv", row["line"]
     for region in json.loads((ROOT / "data/conquest/coast.json").read_text(encoding="utf8"))["regions"]:
@@ -169,7 +171,7 @@ def data_texts():
     for file in sorted((ROOT / "data/maps").glob("*.json")):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/maps/{file.name}")
     yield from coast_texts()
-    for file in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
+    for file in sorted([*(ROOT / "data/missions").glob("*.json"), *(ROOT / "data/missions/together").glob("*.json"), *(ROOT / "data/sharp").glob("*.json")]):
         yield from map_texts(json.loads(file.read_text(encoding="utf8")), f"data/{file.parent.name}/{file.name}")
     for file in (ROOT / "src/Record/Medal.cs", ROOT / "src/Record/RecordBook.cs", ROOT / "src/Saves/SaveShelf.cs"):  # what the libraries say to the player
         for l in literals(file.read_text(encoding="utf8")):
@@ -195,7 +197,7 @@ def map_texts(plan, where):
         for key, value in plan.items():
             if key in ("name", "title", "about", "text", "line") and isinstance(value, str):
                 yield where, value
-            elif key == "names":
+            elif key in ("names", "parts"):
                 yield from ((where, name) for name in value)
             else:
                 yield from map_texts(value, where)

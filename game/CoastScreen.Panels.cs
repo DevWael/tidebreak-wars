@@ -38,7 +38,7 @@ public sealed partial class CoastScreen
         Menu.Gap(row);
         if (!IsNew)
         {
-            row.AddChild(new CoastPowers(_war, _view) { CustomMinimumSize = new Vector2(CoastPowers.Wide(_war), CoastPowers.High), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+            row.AddChild(new CoastPowers(_war, _view) { Friends = _friends, CustomMinimumSize = new Vector2(CoastPowers.Wide(_war), CoastPowers.High), SizeFlagsVertical = SizeFlags.ShrinkCenter });
             Menu.Gap(row);
             _hour = Menu.Sign(row, "sun", 34, Menu.Gold);
             _round = Menu.Heading(row, "", 28);
@@ -55,6 +55,7 @@ public sealed partial class CoastScreen
         _panels.AddChild(corner);
         HBoxContainer ways = Menu.Row(corner, 14);
         Menu.Key(ways, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        if (_friends != null) { AddPlates(); return; }
         if (!IsNew && !_war.Over) Menu.Key(ways, T("New war"), AskForAnother, 190, 56, size: 22, icon: "again").Name = "Other"; // no text
     }
 
@@ -80,7 +81,7 @@ public sealed partial class CoastScreen
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide); // Godot turns it to the left for Arabic, but not the margins
         edges.OffsetLeft = -wide - 60;
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", Menu.Tight ? 100 : 122), ("bottom", Menu.Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, room);
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", Menu.Tight ? 100 : 122), ("bottom", _friends != null ? Menu.Tight ? 82 : 100 : Menu.Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, room);
         _panels.AddChild(_side = edges);
         VBoxContainer body = Menu.Panel(edges, Menu.Tight ? 9 : 13, wide, sides: 26, above: 20);
         ((Control)body.GetParent()).SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -107,8 +108,9 @@ public sealed partial class CoastScreen
             Menu.Heading(small, place.Name, 34, Sides.Ink(Sides.Colour(owner)));
             HBoxContainer who = Menu.Row(small, 12);
             if (Nation.Find(_war.Powers[owner].Country) is { } nation) who.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(48, 31) });
-            Menu.Words(who, owner == War.Player ? T("You") : T(Commander.Of(_war.Powers[owner].Country)!.Name), 21, font: Look.Strong);
+            Menu.Words(who, owner == War.Player ? _friends != null ? T("Us") : T("You") : T(Commander.Of(_war.Powers[owner].Country)!.Name), 21, font: Look.Strong);
             Gives(small, place.Aid);
+            if (owner == War.Player) AddOwner(small, region);
             return;
         }
         Force enemy = _war.Powers[fight.Enemy];
@@ -145,19 +147,25 @@ public sealed partial class CoastScreen
         Aid[] mine = _war.AidsOf(War.Player, region), theirs = _war.EnemyAids(fight);
         Aid[] kinds = [.. Enum.GetValues<Aid>().Where(a => mine.Contains(a) || theirs.Contains(a))];
         Kinds(body, kinds);
-        Brings(body, T("You"), mine, kinds, Sides.Ink(Sides.Colour(War.Player)));
-        Brings(body, T("Enemy"), theirs, kinds, ink);
+        if (_friends != null) BringTogether(body, fight, kinds, ink);
+        else
+        {
+            Brings(body, T("You"), mine, kinds, Sides.Ink(Sides.Colour(War.Player)));
+            Brings(body, T("Enemy"), theirs, kinds, ink);
+        }
         Menu.Line(body);
 
         // What is won.
         int[] along = _war.FallAlong(region);
-        Menu.Tag(body, T("If you win"), Menu.Gold, 20);
+        Menu.Tag(body, _friends != null ? T("If we win") : T("If you win"), Menu.Gold, 20);
         List<Aid> have = [.. Coast.Regions.Where(r => _war.Posts[r.Number].Owner == War.Player).Select(r => r.Aid)];
-        foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
+        if (_friends != null) Prizes(body, fight.Attack ? [region, .. along] : along);
+        else foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
 
         HBoxContainer foot = Menu.Row(body, 12);
         foot.CustomMinimumSize = new Vector2(0, 72);
-        if (_war.Fight != null)
+        if (_friends is { IsHost: false }) AwaitHost(foot);
+        else if (_war.Fight != null)
         {
             Button give = Menu.Key(foot, T("Give up"), AskToGiveUp, 150, 66, Menu.Kind.Danger, 21);
             give.Name = "GiveUp";
@@ -170,7 +178,7 @@ public sealed partial class CoastScreen
             (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
         }
 
-        if (foot.GetChildCount() > 0) PadHand.Show(foot.GetChild<Button>(-1));
+        if (foot.GetChildCount() > 0 && foot.GetChild(-1) is Button last) PadHand.Show(last);
 
         void Fact(string icon, string text, Color? colour = null)
         {
@@ -327,6 +335,8 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
     public const float High = 64;
     public static float Wide(War war) => war.Powers.Length * Each - 10;
     private readonly float[] _shown = new float[war.Powers.Length];
+    /// <summary>In a war together: whose flags the first power has.</summary>
+    internal CoastFriends? Friends { get; init; }
 
     public override void _Ready()
     {
@@ -355,10 +365,12 @@ public sealed partial class CoastPowers(War war, CoastView view) : Control
             DrawRect(new Rect2(left, 0, 6, High), new Color(colour, lives ? 1 : 0.3f));
             // Whoever is changing glows for a moment.
             if (Mathf.Abs(_shown[n] - Held(n)) > 0.02f) DrawRect(new Rect2(left, 0, Each - 10, High), new Color(colour, 0.35f));
-            Look.Unmirrored(this, nation.Flag, new Rect2(left + 15, 10, 51, 34), new Color(1, 1, 1, lives ? 1 : 0.35f));
+            if (n == War.Player && Friends is { } friends) friends.PaintFlags(this, new Rect2(left + 15, 10, 51, 34));
+            else Look.Unmirrored(this, nation.Flag, new Rect2(left + 15, 10, 51, 34), new Color(1, 1, 1, lives ? 1 : 0.35f));
             if (lives) Look.Plain(this, new Vector2(left + 76, 40), $"{Held(n)}", 36, ink, font: Look.Title); // no text
             else Look.Icon(this, "lost", new Vector2(left + 90, 28), 24, ink); // no text
-            if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 18, 36), T("You"), Menu.Letters(T("You"), 20, 58, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
+            string us = Friends != null ? T("Us") : T("You");
+            if (n == War.Player) Look.Plain(this, new Vector2(left + Each - 18, 36), us, Menu.Letters(us, 20, 58, Look.Strong), ink, HorizontalAlignment.Right, Look.Strong);
             // A bar with a part for each region.
             const float part = 158f / 18;
             for (int r = 0; r < Coast.Regions.Length; r++)

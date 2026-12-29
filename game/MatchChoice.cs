@@ -115,11 +115,13 @@ public static partial class MatchChoice
     public static void UseMap(string title) => Map = title;
 
     /// <summary>The match as the rules want it. Chance decides the enemy now, when the player left it open.</summary>
-    public static MatchSetup Setup(ulong seed)
+    /// <param name="together">For a table with other people: nobody gets the easier match of a beginner there.</param>
+    public static MatchSetup Setup(ulong seed, bool together = false)
     {
         if (Survival) return Waves(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
-        return Near(Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour }));
+        MatchSetup wished = Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour });
+        return Near(together ? wished : Newcomer.Ease(wished));
     }
 
     private static string Someone(ulong seed)
@@ -154,6 +156,7 @@ public static partial class MatchChoice
         Map = NewCoast.Coast.IsTitle(map) ? NewCoast.Coast.TitleOf(CoastNumber) : NewCoast.OwnCoast.Of(map) != null || Open.Any(m => m.Title == map) ? map : FirstMap; // the small ones were there once
         _own = file.GetValue("match", "own_coast", "").AsString();
         _level = Read("level", _level);
+        _rivalLevel = Enum.TryParse(file.GetValue("match", "rival_level", "").AsString(), out BotLevel rival) && Enum.IsDefined(rival) ? rival : null;
         Weapons = Read("weapons", Weapons);
         Sea = Read("sea", Sea);
         Weather = Read("weather", Weather);
@@ -172,7 +175,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("rival_level", _rivalLevel?.ToString() ?? ""), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (!file.SaveWhole(Path)) GD.PushWarning("The choice of match could not be saved.");
     }

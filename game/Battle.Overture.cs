@@ -41,6 +41,10 @@ public partial class Battle
     internal void HurryOverture() => _hurries.TrySetResult();
 
     /// <summary>Finds the way. It takes a moment, so it is done beside the drawing, behind the loading screen. The battle must rest meanwhile.</summary>
+    /// <summary>Where the camera begins, and how far away: a mission can say so itself.</summary>
+    private Vector3 FirstView => Mission?.Look is { } first ? new Vector3(first[0], 0, first[1]) : StartView;
+    private float FirstZoom => Mission?.Look is { } first ? first[2] : ChosenZoom;
+
     /// <param name="brief">The player has seen this coast today.</param>
     internal Task<bool> PlanOverture(bool brief)
     {
@@ -55,12 +59,12 @@ public partial class Battle
         }
         if (_mainAt < 0) home = GroundOf(CellOf(StartView));
         var buildings = Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Kind[i] == Mover.Fixed && i != _towerAt).Select(i => (Now.Place[i], Now.Kind[i] == Mover.Fixed ? (float)Math.Max(Match.World.Types[Now.Type[i]].Wide, Match.World.Types[Now.Type[i]].Deep) : 0, Now.Place[i].Y + 12)).ToArray();
-        float down = Mathf.DegToRad(ChosenTilt), far = ChosenZoom * 1.232f;
+        float down = Mathf.DegToRad(ChosenTilt), far = FirstZoom * 1.232f;
         // A low view tips up: see MoveCamera.
         if (Settings.Has(Habit.LowView)) down = Mathf.DegToRad(Mathf.Lerp(ChosenTilt, 38, Mathf.SmoothStep(125, 55, ChosenZoom)));
         Vector3[] rivals = [.. Enumerable.Range(0, Match.Players.Length).Where(p => Match.World.SideOf(p) != Side).Select(p => GroundOf(Map.Home(Match.World.StartOf(p), Mover.Land)))];
         (Landscape land, float level, float turn) = (_terrain.Land, WaterLevel, ChosenTurn);
-        Vector3 view = StartView;
+        Vector3 view = FirstView;
         Overture.Sight[] forts = [.. (Map.Plan.Forts ?? []).Select(f => new Overture.Sight(f.Name, GroundOf(Map.CellAt(f.Place[0], f.Place[1])), f.Reach, f.Great ? 34 : 26))];
         Task<LifePlan>? life = _life?.Planning;
         return Beside.Run(async () =>
@@ -265,7 +269,7 @@ public partial class Battle
         Now.Read(Match);
         _before.Read(Match);
         Camera.Fov = Usual;
-        (_focus, _yaw, _zoom, _wantedZoom) = (StartView, ChosenTurn, ChosenZoom, ChosenZoom);
+        (_focus, _yaw, _zoom, _wantedZoom) = (FirstView, ChosenTurn, FirstZoom, FirstZoom);
         _terrain.Curtain(0);
         if (Fog != null) RenderingServer.GlobalShaderParameterSet("fog_on", 1f);
         (HudHidden, _ringDraw.Visible) = (false, true);

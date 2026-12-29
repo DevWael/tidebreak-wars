@@ -21,7 +21,7 @@ public readonly record struct News(NewsKind Kind, int Player);
 /// shows what it says about the others. On the computer of the host the referee sits inside, and the host talks with him in
 /// the same way as all others do. The game uses it from one thread and calls <see cref="Look"/> in every picture. See <see cref="Breathe"/> for the rest.
 /// </summary>
-public sealed class Session : IDisposable
+public sealed partial class Session : IDisposable
 {
     private readonly ICarrier _carrier;
     private readonly Lock _door = new();
@@ -119,13 +119,15 @@ public sealed class Session : IDisposable
     /// <summary>For the chair of my own: country, colour, start place, team and ready.</summary>
     public void Wish(Chair wish) { lock (_door) if (Stage == Stage.Table) _up?.Send(new Parcel(Word.Wish).Put(wish with { Name = "" })); }
     public void SetFrame(MatchSetup frame, WaveSide? waves = null) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(frame, waves); }
+    /// <summary>The host chooses a mission. Any frame ends it.</summary>
+    public void SetStory(StorySide story) { lock (_door) if (Stage == Stage.Table) _referee?.SetFrame(story.Frame, null, story); }
     public void SetChair(int n, Chair chair) { lock (_door) if (Stage == Stage.Table) _referee?.SetChair(n, chair); }
     public bool Start(ulong seed) { lock (_door) return Stage == Stage.Table && _referee?.Start(seed, _clock()) == true; }
 
     /// <summary>An order of my person. It comes back in one of the next turns, and only then it is done.</summary>
     public void Give(Command order)
     {
-        if (Stage != Stage.Playing || PersonOf(Player)?.Presence == Presence.Led) return;
+        if (Stage != Stage.Playing || Watches || PersonOf(Player)?.Presence == Presence.Led) return;
         order = order with { Player = (byte)Player };
         lock (_door)
         {
@@ -135,7 +137,7 @@ public sealed class Session : IDisposable
         }
     }
 
-    public void SetPace(int percent, bool paused) { lock (_door) _up?.Send(new Parcel(Word.SetPace).Num(Math.Clamp(percent, 50, 1600)).Yes(paused)); }
+    public void SetPace(int percent, bool paused) { lock (_door) if (!Watches) _up?.Send(new Parcel(Word.SetPace).Num(Math.Clamp(percent, 50, 1600)).Yes(paused)); }
 
     // --- What the game asks for ---
 
@@ -272,6 +274,7 @@ public sealed class Session : IDisposable
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
+        SendMark(now);
         Flush(now);
         if (_referee != null) Tidy(now);
     }
@@ -336,6 +339,7 @@ public sealed class Session : IDisposable
                 break;
             case Letter.No when _up == null && _knock != 0 && letter.Long() == _knock:
                 Refusal why = letter.One<Refusal>();
+                if (_tableHeir >= 0) break; // he has not noticed yet that he is the host
                 if (_lost >= 0) { if (why == Refusal.NotTheHost) break; NextHeir(now); break; }
                 if (why == Refusal.NotTheHost) why = Refusal.NoAnswer;
                 (Stage, Refusal, OtherVersion) = (Stage.Refused, why, letter.Text(40));
@@ -356,12 +360,20 @@ public sealed class Session : IDisposable
         var from = new Unpacking(message);
         switch ((Word)from.Byte())
         {
+            case Word.War: HearWar(ref from); break;
+            case Word.Evening: HearEvening(ref from); break;
+            case Word.Watch: HearWatch(ref from); break;
+            case Word.Ask: HearAsking(ref from); break;
+            case Word.Mark: HearMarks(ref from); break;
+            case Word.Race: HearRace(ref from); break;
+            case Word.Sign: HearSign(ref from); break;
             case Word.Drawing: _drawing = Post.ReadDrawing(ref from); break;
             case Word.Table:
                 if (Setup != null) ForgetMatch(); // the host wants one more
                 int chair = from.Num(0, World.MostPlayers - 1);
-                Table table = Post.ReadTable(ref from, _drawing);
+                Table table = Post.ReadTable(ref from, _drawing, War);
                 (Table, Chair, Stage) = (table, chair < table.Chairs.Length ? chair : throw new BadParcelException("My chair is missing"), Stage.Table);
+                (_tableHeir, _tourney) = (-1, null);
                 break;
             case Word.No:
                 Refusal why = from.One<Refusal>();
@@ -398,7 +410,7 @@ public sealed class Session : IDisposable
                 break;
             case Word.Resume: _resume = from.Num(0); if (!_holds) _ownFrom = _resume; SayAgain(); break;
             case Word.Pace: (Percent, PausedBy, int before, _real) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1), _real, from.Num(1, 1600)); if (before != _real) _windowSince = -1; break;
-            case Word.Folk: Meet(Post.ReadPersons(ref from)); break;
+            case Word.Folk: Meet(Post.ReadPersons(ref from)); LookForArmy(); break;
             case Word.Peers:
                 Dictionary<int, IPEndPoint> peers = [];
                 for (int n = from.Num(0, World.MostPlayers); n > 0; n--)
@@ -457,12 +469,12 @@ public sealed class Session : IDisposable
         MatchSetup setup = Post.Setup(ref from, true, _drawing);
         Person[] persons = Post.ReadPersons(ref from);
         (int percent, int paused) = (from.Num(50, 1600), from.Num(-1, World.MostPlayers - 1));
+        int host = from.Num(-1, World.MostPlayers - 1);
         if (player >= setup.Players.Length || persons.All(p => p.Player != player) || persons.Any(p => p.Player >= setup.Players.Length)) throw new BadParcelException("My number is missing");
         bool goesOn = Setup != null && CanGoOn && _lost >= 0 && !state;
         (Setup, Player, Percent, _real, PausedBy, _windowSince) = (setup, player, percent, percent, paused, -1);
         Persons = persons;
-        int host = _referee != null ? player : _heir >= 0 ? _heir : HostNumber;
-        HostNumber = host;
+        (HostNumber, Watches, Asking) = (host, false, null);
         if (goesOn)
         {
             // I am with the new host and have all that was, or still build the world.
@@ -490,6 +502,7 @@ public sealed class Session : IDisposable
 
     private void Meet(Person[] persons)
     {
+        foreach (Person person in persons) if (_names.Count < 200) _names[person.Key] = person.Name;
         if (Setup == null) { Persons = persons; return; }
         foreach (Person person in persons)
         {
@@ -510,9 +523,10 @@ public sealed class Session : IDisposable
     private void HostLeaves(long now)
     {
         _farewell = -1;
+        if (LeavesTable(now)) return;
         if (Stage is not (Stage.Playing or Stage.Loading)) { if (Stage != Stage.Ended) (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; }
         Note("the host has left");
-        _news.Enqueue(new News(NewsKind.HostLeft, HostNumber));
+        if (HostNumber >= 0) _news.Enqueue(new News(NewsKind.HostLeft, HostNumber)); // else he has only watched
         _gone.Add(HostNumber);
         LoseHost(now);
     }
@@ -535,7 +549,7 @@ public sealed class Session : IDisposable
         _links.Clear();
         // Who is just coming back has no match to go on with, and all others know that too. Who builds his world is the last choice.
         Person? next = Persons.OrderBy(p => p.Presence == Presence.Loading).ThenBy(p => p.Player).FirstOrDefault(p => !_tried.Contains(p.Player) && p.Presence != Presence.Led && (p.Player == Player || _peers.ContainsKey(p.Player)));
-        if ((next == null || next.Player == Player) && !CanGoOn) { (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; } // nothing is there to go on with
+        if ((next == null || next.Player == Player) && (!CanGoOn || Watches)) { (Stage, Refusal) = (Stage.Refused, Refusal.NoAnswer); return; } // nothing is there to go on with
         if (next == null || next.Player == Player) { BecomeHost(now, next == null || Persons.All(p => p.Player == Player || _tried.Contains(p.Player) || !_peers.ContainsKey(p.Player))); return; }
         _heir = next.Player;
         Note($"looks for {next.Name} as the new host");
@@ -546,6 +560,9 @@ public sealed class Session : IDisposable
         Note("I am the host now");
         _referee = Referee.Heir(Setup!, [.. Persons], _turns, _first, Percent, PausedBy, _gone, _settings, Note, now);
         _referee.Over = _over;
+        _referee.WarNow = War;
+        if (Evening != null) _referee.Count(Evening, null);
+        _referee.SetTourney(_tourney ?? Table?.Tourney);
         if (alone) _news.Enqueue(new News(NewsKind.Alone, Player));
         (_lost, _heir) = (now, Player);
         HostNumber = Player;
@@ -555,7 +572,7 @@ public sealed class Session : IDisposable
 
     private void LookForHost(long now)
     {
-        if (_referee != null || Stage is Stage.Refused or Stage.Ended) return;
+        if (_referee != null || Stage is Stage.Refused or Stage.Ended || LookAtTable(now)) return;
         if (Setup == null || Stage == Stage.Loading && _arrival == null && _lost < 0 && Persons.Count == 0)
         {
             if (_up == null)
@@ -581,6 +598,7 @@ public sealed class Session : IDisposable
         _news.Clear();
         (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over, _holds, _resume) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false, false, -1);
         _gone.Clear();
+        (_counted, Watches, Asking, _army, _tourney) = (false, false, null, -1, null);
     }
 
     /// <summary>One more match with the same people: all go back to the table. Everybody can ask for it, as soon as the match is over for the host.</summary>
