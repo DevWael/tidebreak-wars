@@ -25,16 +25,18 @@ public sealed partial class Builder
     internal static Func<Match, byte, Thought>? ThinksOf;
 
     private readonly Thought _thoughts;
-    internal static readonly int[] Dial = [45, 40, 0, 180]; // TRIAL
 
     private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch
     {
-        BotLevel.Hard => Thought.All,
+        BotLevel.Hard => Thought.All & ~Thought.Believes, // Hard is meant to be only a little stronger than before
         BotLevel.Admiral => Thought.All,
         _ => Thought.None,
     });
 
     private bool Has(Thought thought) => (_thoughts & thought) != 0;
+
+    /// <summary>How much counts of what an enemy could have and nobody has seen, in percent. With 100 Admiral built against everything a little, and against what came too little.</summary>
+    private int Imagined => Has(Thought.Believes) ? 15 : 100;
 
     // ---- An answer ----
     // Which unit is good for its money says nothing about what the army lacks: ten good tanks are worth nothing against one airship
@@ -117,7 +119,7 @@ public sealed partial class Builder
             if (!any) continue;
             own.Clear();
             foreach (int i in _mine) if (_world.TypeOf(i).Damage > 0 && Far(_world.CellOf(i), here) < OfFight) own[_world.Type[i]] += Left(i);
-            if (Force(own, foes) * 100 >= Force(foes, own) * Dial[0]) continue;
+            if (Force(own, foes) * 100 >= Force(foes, own) * Lost) continue;
             int goal = Map.Front(_start);
             int[] home = [.. group.Where(i => _world.Kind[i] != Mover.Land || !_many || CanCross(_world.CellOf(i), goal, [i]))];
             if (home.Length == 0) continue;
@@ -164,7 +166,7 @@ public sealed partial class Builder
             var guards = new List<int>();
             foreach (int i in free.OrderBy(i => Far(_world.CellOf(i), cell)).ThenBy(i => i))
             {
-                if (Force(own, foes) * 100 >= Force(foes, own) * Dial[3] && Force(own, foes) > 0) break;
+                if (Force(own, foes) * 100 >= Force(foes, own) * Clearly && Force(own, foes) > 0) break;
                 if (!CanHit(_world.Type[i], foes) || !MayGo(i, cell) || _many && _world.Kind[i] == Mover.Land && !CanCross(_world.CellOf(i), cell, [i])) continue;
                 own[_world.Type[i]] += _world.TypeOf(i).Cost;
                 guards.Add(i);
@@ -176,6 +178,8 @@ public sealed partial class Builder
         }
         return true;
     }
+
+    private const int Clearly = 180;                // guards are enough when they have so much of the strength of an intruder, in percent
 
     private bool CanHit(int type, int[] foes)
     {

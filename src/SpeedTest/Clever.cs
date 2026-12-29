@@ -19,7 +19,6 @@ internal static class Clever
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
         int matches = int.Parse(Said("matches") ?? "10"), from = int.Parse(Said("from") ?? "1"), threads = int.Parse(Said("threads") ?? "4"), minutes = int.Parse(Said("minutes") ?? "60");
         BotLevel level = Enum.Parse<BotLevel>(Said("level") ?? "Admiral", true), other = Enum.Parse<BotLevel>(Said("against") ?? level.ToString(), true);
-        if (Said("dial") is { } dial) foreach (string one in dial.Split(',')) Builder.Dial[one[0] - '0'] = int.Parse(one[2..]);
         string teams = Said("teams") ?? "1v1";
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
         return args.Contains("duel") ? Duel() : Watch();
@@ -70,7 +69,7 @@ internal static class Clever
                 lock (won) { won[n / 2] += score / 2; ticks += match.World.Tick; if (match.Winner < 0) open++; if (me == 0) first += (int)(score * 2); }
             });
             double mean = won.Average(), error = Math.Sqrt(won.Sum(w => (w - mean) * (w - mean)) / Math.Max(1, matches - 1) / matches);
-            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} dial={string.Join(',', Builder.Dial)} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}");
+            Console.WriteLine($"{level} against {other} {map} {teams}{(args.Contains("rich") ? " rich" : "")} with={with} without={without} from={from}: {mean * 100:F1} % +- {error * 100:F1} of {matches * 2}, {ticks / matches / 2 / 1200.0:F1} min, open {open}");
             return 0;
         }
     }
