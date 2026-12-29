@@ -408,12 +408,15 @@ public sealed partial class TogetherScreen
                 _keys.Add(key);
                 AddChild(key);
             }
+            // As on the set-up: with several on a side the edge of a disc says who is a friend.
+            bool sides = _chairs.Count(c => c.Plays) > 2;
+            int own = me >= 0 && me < _chairs.Length ? _chairs[me].Team : -1;
             for (int n = 0; n < places; n++)
             {
                 int holder = HolderOf(n);
                 // Nobody takes the place of another person.
                 _keys[n].Disabled = holder >= 0 && holder != me && _chairs[holder].Kind == ChairKind.Person;
-                DressPlace(_keys[n], Reach, holder < 0 ? null : ShadeOf(_chairs[holder]), holder == me ? Colors.White : Kit.Ground, holder == me ? 4 : 2);
+                DressPlace(_keys[n], Reach, holder < 0 ? null : ShadeOf(_chairs[holder]), holder == me ? Colors.White : holder < 0 || !sides ? Kit.Ground : _chairs[holder].Team == own ? Kit.Ally : Look.Danger, holder == me || sides ? 4 : 2);
             }
             Arrange();
         }

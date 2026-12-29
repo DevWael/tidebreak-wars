@@ -197,8 +197,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 Icon(this, type.Mover == Mover.Ship ? "anchor" : "drowns", sign, 16, Dark);
             }
             float each = (wide - 6) / units.Length;
-            // A part for each unit, to click on, as long as they can be told apart. Else one bar for all of them.
-            if (each < 22)
+            // One bar for all of them. Under the mouse a part for each unit, to click on, as long as they can be told apart.
+            if (each < 22 || !hot)
             {
                 float mean = units.Average(u => now.Health[u]);
                 var whole = new Rect2(tile.Position.X + 3, tile.End.Y - foot, wide - 6, 12);
