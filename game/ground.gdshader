@@ -112,6 +112,8 @@ void fragment() {
 	// The triangles are coarse: see GroundShape. How the ground leans comes from the picture.
 	vec3 up = vec3(form.y, sqrt(max(0.04, 1.0 - form.y * form.y - form.z * form.z)), form.z), along = normalize(vec3(up.y, -up.x, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
+	vec3 lump = texture(paper_map, place.xz / 31.0).rgb;
+	NORMAL = rolled(NORMAL, VERTEX, 4.4 * uneven + 0.34 * lump.r, smoothstep(60.0, 170.0, -VERTEX.z) * smoothstep(0.80, 0.95, up.y));
 	TANGENT = (VIEW_MATRIX * vec4(along, 0.0)).xyz;
 	BINORMAL = cross(NORMAL, TANGENT);
 
@@ -153,7 +155,7 @@ void fragment() {
 		}
 	}
 	// The colours of the map are a metre wide. In between, soft specks of all sizes keep the ground from looking smeared.
-	float specks = (texture(paper_map, place.xz / 31.0).r - 0.5) * 0.24 + ((texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.40 + (fibre.g - 0.5) * 0.44) * (0.62 + 0.38 * close);
+	float specks = (lump.r - 0.5) * 0.24 + ((texture(paper_map, place.zx / 11.0 + 0.3).r - 0.5) * 0.40 + (fibre.g - 0.5) * 0.44) * (0.62 + 0.38 * close);
 	bright *= 1.0 + specks;
 	// The sea leaves ripples in open sand, across the way the water ran.
 	float seen = smoothstep(190.0, 60.0, -VERTEX.z) * clamp(open_sand, 0.0, 1.0) * step(0.8, up.y);
@@ -167,8 +169,7 @@ void fragment() {
 	float inside = step(0.0, min(min(place.x, place.z), min(map_size.x - place.x, map_size.y - place.z)));
 	float track = trail_at(on_map).r * inside;
 	track *= mix(clamp(0.55 + 2.2 * specks + 0.35 * track, 0.25, 1.0), 1.0, close); // pressed into the ground here more, there less
-	colour = mix(colour, dot(colour, vec3(0.3, 0.59, 0.11)) * vec3(1.16, 0.97, 0.70), 0.50 * track); // bare earth
-	colour *= 1.0 - mix(0.40, 0.50, close) * track * (1.0 - 0.25 * close * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
+	colour *= 1.0 - mix(0.38, 0.50, close) * track * (1.0 - 0.25 * smoothstep(0.45, 0.8, close) * step(fract(dot(place.xz, vec2(1.1, 0.9))), 0.4)); // the links are seen from near; from far they would be a hatching
 
 	// What the sea leaves when it goes: dark sand that shines like a mirror and dries in patches, rills that run after it, pools in the hollows.
 	float wet = smoothstep(wet_line + 0.05, wet_line - 0.04, height + 0.12 * uneven + 0.05 * specks), damp = wet, film = 0.0;
