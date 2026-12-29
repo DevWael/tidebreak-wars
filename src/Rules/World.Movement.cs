@@ -280,13 +280,14 @@ public sealed partial class World
     private readonly record struct Neighbour(int X, int Y, int Reach, int Slot);
     // Those of one bucket stand one behind the other, so that whoever looks for his neighbours does not have to go through all of the memory. Good for one Move.
     private Neighbour[] _crowd = [];
+    private int _crowdReach; // the largest of them
     private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
     private readonly int[] _bucketOf, _crowdFrom, _crowdTo;
 
     private void FillCrowd()
     {
         if (_crowd.Length < Count) _crowd = new Neighbour[X.Length];
-        int at = 0;
+        int at = _crowdReach = 0;
         _flyers.Clear();
         for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
         for (int first = 0; first < Count; first++)
@@ -300,6 +301,7 @@ public sealed partial class World
                 // The ground under a building is closed, and a jet, a giant and somebody in a house or on a jump touch nobody.
                 if (Kind[i] == Mover.Fixed || _landsAt[i] != 0 || _within[i] != 0 || type.Jet || type.IsGiant || type.IsOfIsle) continue;
                 _crowd[at++] = new Neighbour(X[i], Y[i], type.Reach, i);
+                _crowdReach = Math.Max(_crowdReach, type.Reach);
             }
             _crowdTo[bucket] = at;
         }
@@ -309,12 +311,15 @@ public sealed partial class World
     {
         UnitType me = TypeOf(i);
         int x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
+        // Nobody further away than this touches it, so it is mostly enough to look into one or two parts of the map and not into nine.
+        int most = me.Reach + _crowdReach + 2000, left = Math.Max(Math.Max(0, bx - 1), (x - most) / BucketSize), right = Math.Min(Math.Min(BucketsX - 1, bx + 1), (x + most) / BucketSize);
+        int top = Math.Max(Math.Max(0, by - 1), (y - most) / BucketSize), bottom = Math.Min(Math.Min(BucketsY - 1, by + 1), (y + most) / BucketSize);
         long pushX = 0, pushY = 0;
         bool moving = IsMoving(i) && !StopsToFight(i);
         bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
         _slow[i] = 1000;
-        for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
-            for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
+        for (int cy = top; cy <= bottom; cy++)
+            for (int cx = left; cx <= right; cx++)
             {
                 int bucket = cy * BucketsX + cx;
                 if (_bucketHead[bucket] < 0) continue;
