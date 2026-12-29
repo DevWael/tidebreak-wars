@@ -581,6 +581,8 @@ public sealed partial class Match
             IsleRaider crew = IsleCrews[n];
             int i = World.SlotOf(crew.Id);
             if (i < 0) { IsleCrews.RemoveAt(n); continue; }
+            // Somebody else leads him now, for a while or for good: nobody takes him away from there.
+            if (World.Player[i] != Raider) { IsleCrews[n] = crew with { AtX = World.X[i], AtY = World.Y[i], Since = World.Tick }; continue; }
             if (World.IsFighting(i) || Square(World.X[i] - crew.AtX) + Square(World.Y[i] - crew.AtY) > 15_000L * 15_000) crew = crew with { AtX = World.X[i], AtY = World.Y[i], Since = World.Tick };
             int still = World.Tick - crew.Since;
             if (still > 2 * IsleRest) { World.Remove(i, World.IsSeenByEnemy(i) ? EventKind.Destroyed : EventKind.Withdrew); IsleCrews.RemoveAt(n); continue; }
