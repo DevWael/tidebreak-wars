@@ -377,6 +377,7 @@ public sealed partial class Snapshot
         ReadVehicles(world, view, all, water);
         ReadUpgrades(world);
         ReadAllies(match);
+        ReadPlans(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
         ReadIsle(match);
