@@ -24,7 +24,14 @@ def person(name, story):
     kind, who = name.split("_")[:2]
     return {"a": "announcer-", "v": "unit-", "e": "commander-"}[kind] + who
 
-bare = lambda t: re.sub(r"[^\w]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t))
+TAKES = ("Row: file, words, say (ONLY this goes to the tool), moment, feeling 1-5, to, loud, speed, hit, breath, longest. Meaning first: what does he want? 3 takes, 5 for feeling 4, 8 for feeling 5. "
+    "Refuse: flat, newsreader, Standard Arabic, the melody of the line before. After 50 lines: part 0.")
+
+def respell(t):
+    """Egyptians say s and z where the spelling has th: a machine would lisp."""
+    return t.replace("ث", "س").replace("ذ", "ز")
+
+bare = lambda t: re.sub(r"[^\w]", "", re.sub("[\u064b-\u0652\u0670\u0640]", "", t)).replace("ءاعد", "قاعد")
 
 def gather():
     story = missions(); words = json.loads(NEXT.read_text(encoding="utf-8")) | {n: r["arabic"] for n, r in story.items()}
@@ -58,7 +65,11 @@ def build(so_far=False):
     people = "\n".join(f"{l} {span.get(l.split(' | ')[0], '')}".strip() for l in people.splitlines())
     for p in order:
         if not any(person(n, story) == p for n in words): continue
-        rows += ["@" + p, f"# Born Egyptian, speaks as Cairo speaks today, feels it and does not read. {told[p]} {energy.get(p, '')}".strip()]; rows += [" | ".join([n, words[n], *said[n]]) for n in words if person(n, story) == p]
+        temper = span.get(p, "").split(" The whole range:")[0]
+        rows += ["@" + p, f"# Born Egyptian, speaks as Cairo speaks today, feels it and does not read. {told[p]} {energy.get(p, '')} {temper}".strip(), f"# {TAKES}"]
+        for i, n in enumerate(n for n in words if person(n, story) == p):
+            if i and i % 15 == 0: rows.append(f"# {p}: {'. '.join(told[p].split('. ')[:2]).rstrip('.')}. Born Egyptian, Cairo today. Feels it, does not read. {TAKES}")
+            say, *rest = said[n]; rows.append(" | ".join([n, words[n], respell(say), *rest]))
     text = (HERE / "brief.md").read_text(encoding="utf-8")
     first = ", ".join(f"`{n}`" for n in FIRST if n in words)
     for k, v in {"PEOPLE": people, "LINES": "\n".join(rows), "SCRIPT": (HERE / "check.py").read_text(encoding="utf-8").rstrip(), "COUNT": str(len(words)), "MISSIONS": str(len(story)), "NINETY": str(len(words) * 97 // 100), "FIRST": first}.items(): text = text.replace(f"@@{k}@@", v)
