@@ -36,7 +36,7 @@ public sealed partial class ResourcePanel(Hud hud) : HudPart(hud)
         bool lit = poor && Hud.Alarms.Lights(AlarmKind.Money);
         if (own.Unlimited) Part(0, power, "vent", T("Unlimited"), Kit.Text, Ink, T("Money"), Quiet, new Tip(T("Money"), T("Unlimited for everybody.")));
         else Part(0, power, "vent", $"{Mathf.RoundToInt(_shown):N0}", Kit.Title, lit ? alarm : Ink, poor ? T("Work stopped") : $"+{own.Income:N0}", lit ? Bad : poor ? Ink : Quiet,
-            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasGold ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
+            new Tip(T("Money"), poor ? T("Not enough money. Work waits.") : Battle.Match.HasFields ? T("You earn it with vents, gold, oil and wrecks.") : T("You earn it with extractors on vents, and with wrecks.")));
 
         // One number: what is left, or what is missing. The bar below it says how much of what the plants make is used, and a line how far the power goes when it is not enough.
         lit = low && Hud.Alarms.Lights(AlarmKind.Power);

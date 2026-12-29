@@ -569,10 +569,10 @@ internal sealed partial class Referee
     }
 
     /// <summary>The state of the match before the turn with this number, from the computer of the host.</summary>
-    public void Offer(int tick, byte[] state, Chronicle chronicle)
+    public void Offer(int tick, byte[] state, Chronicle chronicle, Past past)
     {
         if (tick != _keptAt || _packing != null) return;
-        byte[] rest = new Parcel().Put(chronicle).ToArray();
+        byte[] rest = new Parcel().Put(chronicle).Put(past).ToArray();
         _packing = Task.Run(() => { var parcel = new Parcel(Word.State); return parcel.Num(tick).Bytes(rest).Bytes(Pack.Small(state)).ToArray(); });
         if (_settings.AtOnce) _packing.Wait();
     }
