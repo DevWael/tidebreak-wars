@@ -120,6 +120,8 @@ public sealed class Trails
         }
     }
 
+    private const int Pressed = 195; // a track is never deeper: what is above it is the trodden yard of a building, which ground.gdshader draws pale
+
     private readonly Vector3[] _built = new Vector3[Snapshot.Capacity * 2];
 
     /// <summary>The ground around a building is trodden bare. It is painted once and stays, so it costs nothing afterwards. Call it for each building after a tick.</summary>
@@ -263,9 +265,9 @@ public sealed class Trails
         _painting = Beside.Run(() =>
         {
             foreach (Work one in all)
-                if (one.What == What.Line) PaintLine(one.From, one.To, one.Radius, one.Channel, one.Strength);
+                if (one.What == What.Line) PaintLine(one.From, one.To, one.Radius, one.Channel, one.Channel == 0 ? Math.Min(one.Strength, Pressed) : one.Strength);
                 else if (one.What == What.Wear) PaintWear(one.From, one.To, one.Radius, one.Strength);
-                else if (one.What == What.Stain) PaintStain(one.From, one.Radius, one.Channel == 1, one.Strength);
+                else if (one.What == What.Stain) PaintStain(one.From, one.Radius, one.Channel == 1, one.Channel == 0 ? Math.Min(one.Strength, Pressed) : one.Strength);
                 else PaintFade(one.Channel, one.Strength);
         });
     }

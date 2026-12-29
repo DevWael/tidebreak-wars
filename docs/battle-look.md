@@ -39,18 +39,18 @@ Written down before the first round, and not changed since. Ten points each. A j
 
 ## The climb
 
-| Measure | Round 0 | Round 1, before → after | Round 2 |
-| --- | --- | --- | --- |
-| Mine and theirs | 6, 5.5 | 6.5, 6 → 6, 6 | 6, 5.5 → 6.5, 5.5 |
-| Where the eye goes first | 6, 6 | 5, 5.5 → 6, 6.5 | 6, 5.5 → 6.5, 5.5 |
-| Depth and light | 7, 6.5 | 7, 6.5 → 7, 6.5 | 7, 7 → 7, 7 |
-| Colours that belong together | 6, 5.5 | 5.5, 5 → 7, 7 | 6.5, 6.5 → 6, 6 |
-| Ground | 5.5, 5 | 5, 5 → 6.5, 6.5 | 6.5, 6.5 → 6, 6 |
-| Units stand on the ground | 6, 6 | 6, 6 → 6.5, 6.5 | 6, 6.5 → 6, 6 |
-| Water | 6.5, 6.5 | 7, 7 → 7.5, 7 | 7, 7 → 7, 7 |
-| Fire and smoke | 5.5, 5.5 | 5, 4.5 → 5.5, 5.5 | 5, 4.5 → 6.5, 5.5 |
-| Calm | 5.5, 5.5 | 5.5, 5 → 7, 6.5 | 6.5, 6.5 → 6, 5.5 |
-| **Mean** | **6.0, 5.8** | **5.8, 5.6 → 6.6, 6.4** | **6.3, 6.2 → 6.4, 6.0** |
+| Measure | Round 0 | Round 1, before → after | Round 2 | Round 3 | Round 4 |
+| --- | --- | --- | --- | --- | --- |
+| Mine and theirs | 6, 5.5 | 6.5, 6 → 6, 6 | 6, 5.5 → 6.5, 5.5 | 6, 6 → 6.5, 6 | 6.5, 5.5 → 6.5, 6.5 |
+| Where the eye goes first | 6, 6 | 5, 5.5 → 6, 6.5 | 6, 5.5 → 6.5, 5.5 | 6, 6 → 6.5, 6 | 5.5, 5.5 → 6, 6 |
+| Depth and light | 7, 6.5 | 7, 6.5 → 7, 6.5 | 7, 7 → 7, 7 | 7, 7 → 7, 7 | 7, 7 → 7, 7 |
+| Colours that belong together | 6, 5.5 | 5.5, 5 → 7, 7 | 6.5, 6.5 → 6, 6 | 6.5, 6.5 → 6.5, 6 | 7, 6 → 6.5, 6 |
+| Ground | 5.5, 5 | 5, 5 → 6.5, 6.5 | 6.5, 6.5 → 6, 6 | 6.5, 6.5 → 6, 5.5 | 6, 6.5 → 6.5, 6.5 |
+| Units stand on the ground | 6, 6 | 6, 6 → 6.5, 6.5 | 6, 6.5 → 6, 6 | 6, 6.5 → 6, 6.5 | 6.5, 6 → 6.5, 6 |
+| Water | 6.5, 6.5 | 7, 7 → 7.5, 7 | 7, 7 → 7, 7 | 7.5, 7.5 → 7.5, 7.5 | 7, 7 → 7, 7 |
+| Fire and smoke | 5.5, 5.5 | 5, 4.5 → 5.5, 5.5 | 5, 4.5 → 6.5, 5.5 | 5.5, 5 → 6.5, 6 | 5, 5 → 5.5, 6 |
+| Calm | 5.5, 5.5 | 5.5, 5 → 7, 6.5 | 6.5, 6.5 → 6, 5.5 | 6, 6.5 → 6, 5.5 | 5.5, 5.5 → 6, 6 |
+| **Mean** | **6.0, 5.8** | **5.8, 5.6 → 6.6, 6.4** | **6.3, 6.2 → 6.4, 6.0** | **6.3, 6.4 → 6.5, 6.2** | **6.2, 6.0 → 6.4, 6.3** |
 
 ![Round 0](../design/shots/look-round-0.jpg)
 
@@ -59,3 +59,9 @@ Written down before the first round, and not changed since. Ten points each. A j
 **Round 1.** From here on each judge sees both versions, does not know which is the newer one, and two others are asked each time. Both chose the new one. What changed: the land goes back to straw and olive (`one_hand.gdshaderinc`); light in the shadows; grain in the ground at the usual height too; tracks are pressed earth and no hatching; smoke through which one sees; a vent where nothing happens has a small sign, and its name comes with the mouse; quiet rings around wrecks; bars half as high; softer weed and ice. What the judges missed after it: enemy bars were too thin, seen and unseen ground too alike, greens too dry.
 
 **Round 2.** One judge chose the new one, one the old one. What brought points stays: smoke that opens (also the cloud of the great bomb after eight seconds), an edge of light and a breath of its side on each hull, larger men under smaller signs, a line from the sign to its vent. What brought none went out again: brighter grass, ice in strong patches, tracks in a grey of their own.
+
+From round 3 on "before" is always round 1, the last version that both had chosen.
+
+**Round 3.** The low swells of the land get light and shade from numbers the ground already had. One judge chose the new one, one the old one: vehicles, smoke and ice better, but the shaded sides lay on the ground like mould, and wet mud got white flecks.
+
+**Round 4.** Both chose the new one. The swells are less than half as strong and only where it is dry; hulls are darker at their feet and carry more of their side; less glitter; the great cloud opens further; an enemy squad's sign is smaller and darker. Still missing after it: light hulls looked dipped in paint, no trodden earth around buildings, lines from the signs that look like beams, crowds of aircraft that nobody can untangle.
