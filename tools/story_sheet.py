@@ -3,7 +3,7 @@
   dotnet run -c Release --project src/SpeedTest -- story FOLDER      first, then
   python3 tools/story_sheet.py FOLDER OUT.png [--blind] [--only=100,101]
 Above: what each side has with its money, in thousands. Below: how likely the winner was to win. Bars: fights, by what each side lost in them.
---blind leaves out what the game found, for somebody who judges for himself first."""
+--blind leaves out what the game found and the line of the chances, for somebody who judges for himself first."""
 import json, sys, glob, os
 from PIL import Image, ImageDraw
 INK = [(90, 169, 238), (239, 107, 87), (233, 209, 26), (123, 87, 230), (66, 230, 181), (43, 107, 72), (204, 41, 121), (149, 103, 9)]
@@ -39,7 +39,7 @@ def main(folder, out, *rest):
         for side in range(m['sides']): d.line([(at((i + 1) * 20), y0 + top - top * r[side] / most) for i, r in enumerate(s)], fill=INK[side], width=2)
         low = y0 + top + 8
         d.line([(x0, low + foot / 2), (x0 + wide, low + foot / 2)], fill=(60, 72, 84))
-        if w >= 0: d.line([(at((i + 1) * 20), low + foot - foot * chance(r[w], max(v for k, v in enumerate(r) if k != w))) for i, r in enumerate(s)], fill=(240, 240, 240))
+        if w >= 0 and not blind: d.line([(at((i + 1) * 20), low + foot - foot * chance(r[w], max(v for k, v in enumerate(r) if k != w))) for i, r in enumerate(s)], fill=(240, 240, 240))
         if m['point'] and not blind:
             p = m['point']
             d.rectangle([at(p['From']), y0, at(p['Until']), low + foot], outline=(255, 190, 60))

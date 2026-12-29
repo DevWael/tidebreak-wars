@@ -263,7 +263,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             return;
         }
         _whole = told?.Invoke() ?? true;
-        _strength = story.Strength;
+        _strength = saga?.Invoke()?.Strength ?? story.Strength; // points in a match about vents only
         if (!_whole) return;
         if (saga == null) { _turns = story.Turns(); return; }
         if (saga() is not { } all) { _whole = false; return; }
@@ -353,6 +353,6 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
 
     internal static string SignOf(TurnKind kind) => kind switch
     {
-        TurnKind.FirstFight or TurnKind.Battle => "attack", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", _ => "flag",
+        TurnKind.FirstFight or TurnKind.Battle => "attack", TurnKind.Strike => "nuclear", TurnKind.MainLost => "base", TurnKind.GiantFalls => "lost", TurnKind.Out => "lost", TurnKind.Vent => "vent", _ => "flag",
     };
 }

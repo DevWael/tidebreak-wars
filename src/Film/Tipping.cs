@@ -71,6 +71,31 @@ public static class Tipping
         void Mark(int first, int last) { for (int n = Math.Max(0, first / Second); n <= Math.Min(count - 1, last / Second); n++) fought[n] = true; }
     }
 
+    /// <summary>
+    /// The turning point of a race for points: from there on the winner earned more than the others, minute for minute, than before, while the race was
+    /// still open. It is where the vent changed hands that did it.
+    /// </summary>
+    public static Point? InRace(long[][] points, (int Tick, int Vent, int Side)[] vents, Func<int, (int X, int Y)> placeOf, int winner)
+    {
+        if (winner < 0 || points.Length < Apart) return null;
+        long goal = Math.Max(1, points[^1][winner]);
+        long Lead(int n) { long most = 0; for (int s = 0; s < points[n].Length; s++) if (s != winner) most = Math.Max(most, points[n][s]); return points[n][winner] - most; }
+        double best = 0;
+        (int Tick, int Vent, int Side)? found = null;
+        foreach (var taken in vents)
+        {
+            int at = Math.Min(points.Length - 1, taken.Tick / Second), before = Math.Max(0, at - Apart), after = Math.Min(points.Length - 1, at + Apart);
+            if (taken.Side != winner || after - at < 10) continue;
+            // How much faster the lead grows for the rest of the match than in the minute before, and how much of the race was still to run.
+            double grew = at == before ? 0 : (Lead(at) - Lead(before)) / (double)(at - before), grows = (Lead(points.Length - 1) - Lead(at)) / (double)(points.Length - at);
+            double soon = (Lead(after) - Lead(at)) / (double)(after - at), gain = (Math.Min(grows, soon) - grew) * (1 - Math.Max(points[at].Max(), Math.Abs(Lead(at))) / (double)goal);
+            if (gain > best) (best, found) = (gain, taken);
+        }
+        if (found is not { } turn) return null;
+        (int x, int y) = placeOf(turn.Vent);
+        return new Point(turn.Tick, Math.Max(0, turn.Tick - Apart / 2 * Second), turn.Tick + Apart / 2 * Second, winner, x, y, TurnKind.Vent);
+    }
+
     /// <summary>For each second the logarithm of how many times stronger a side was than its strongest enemy, and what that one had.</summary>
     private static double[] Ahead(long[][] worth, int side, out double[] enemy)
     {

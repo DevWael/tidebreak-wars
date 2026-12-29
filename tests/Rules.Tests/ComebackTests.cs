@@ -1,0 +1,82 @@
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>To play on from a moment of a match that is over.</summary>
+public sealed class ComebackTests
+{
+    private const int Minute = Chronicle.Minute;
+
+    // A person against a computer. What a second computer would order is given as a person gives it: before a tick, and not in the middle of it.
+    private static (Tape Tape, ulong At, int Tick) Played(int minutes, int moment)
+    {
+        MatchSetup setup = MatchSetup.Teams(4, "Wadden Sea", "1v1", BotLevel.Hard);
+        setup.Players[0] = setup.Players[0] with { Computer = null };
+        var model = new Match(setup);
+        model.StandIn(0, BotLevel.Medium);
+        while (model.World.Tick < minutes * Minute && model.Winner < 0) model.Step();
+        var orders = new Queue<(int Tick, Command Command)>(model.Log.Where(o => o.Command.Player == 0));
+        var match = new Match(setup);
+        match.World.KeepEvents = true;
+        var chronicle = new Chronicle();
+        ulong at = 0;
+        while (match.World.Tick < minutes * Minute && match.Winner < 0)
+        {
+            chronicle.Print(match);
+            if (match.World.Tick == moment) at = match.Fingerprint();
+            while (orders.Count > 0 && orders.Peek().Tick <= match.World.Tick) match.Give(orders.Dequeue().Command);
+            match.World.Events.Clear();
+            match.Step();
+            chronicle.Note(match);
+        }
+        chronicle.Print(match);
+        return (Tape.Of(match, chronicle), at, moment);
+    }
+
+    private static Comeback Wait(Comeback back) { while (!back.Done) Thread.Sleep(5); return back; }
+
+    [Fact]
+    public void The_match_with_thinking_computers_is_the_same_one_and_goes_on_from_any_moment()
+    {
+        (Tape tape, ulong print, int tick) = Played(7, 4 * Minute + 333);
+        using Comeback back = Wait(new Comeback(tape, 0));
+        Assert.Null(back.Wrong);
+        Assert.Equal(tape.Ticks, back.Proven);
+        MatchState state = back.At(tick);
+        Assert.Equal((tick, print), (state.Match.World.Tick, state.Match.Fingerprint()));
+        // It is a match like every other one: the computer goes on giving orders, and it can be saved and loaded.
+        int before = state.Match.Log.Count(o => o.Command.Player == 1);
+        MatchState again = MatchState.Load(state.Save());
+        for (int n = 0; n < Minute; n++) { state.Match.Step(); again.Match.Step(); }
+        Assert.True(state.Match.Log.Count(o => o.Command.Player == 1) > before);
+        Assert.Equal(state.Match.Fingerprint(), again.Match.Fingerprint());
+        // And its own tape is whole from the first tick on.
+        Tape next = Tape.Of(state.Match, new Chronicle());
+        (MatchState shown, Projector projector) = Projector.Begin(next);
+        while (shown.Match.World.Tick < next.Ticks) projector.Step(shown.Match);
+        Assert.Equal(next.Last, shown.Match.Fingerprint());
+    }
+
+    [Fact]
+    public void A_match_that_runs_another_way_is_only_offered_as_far_as_it_is_the_same()
+    {
+        (Tape tape, _, _) = Played(5, 1);
+        tape.Chronicle.Prints[3]++;
+        using Comeback back = Wait(new Comeback(tape, 0));
+        Assert.Equal(2 * Minute, back.Proven);
+        Assert.NotNull(back.Wrong);
+        Assert.Throws<BrokenSaveException>(() => back.At(2 * Minute + 1));
+        Assert.Equal(2 * Minute, back.At(2 * Minute).Match.World.Tick);
+    }
+
+    [Fact]
+    public void It_keeps_its_memory()
+    {
+        (Tape tape, _, _) = Played(7, 1);
+        using Comeback all = Wait(new Comeback(tape, 0)), few = Wait(new Comeback(tape, 0, all.Memory / 2));
+        Assert.True(few.Memory <= all.Memory / 2);
+        Assert.Equal(5 * Minute + 7, few.At(5 * Minute + 7).Match.World.Tick);
+    }
+}
