@@ -11,6 +11,10 @@ namespace TidebreakWars.Game;
 public static partial class Ahead
 {
     private const double MostOfAPicture = 3; // ms
+    /// <summary>Everything that the menu makes between its pictures is there. Some of it takes longer than a picture, so what moves in the menu waits for this: see HomeFilm.</summary>
+    public static bool Ready { get; set; }
+    /// <summary>Development only: what the menu made last. See Firsts.</summary>
+    internal static string Doing { get; private set; } = "";
     private static Queue<(string File, Action Make)>? _shapes;
     private static string _players = "";
     private static Texture2D? _picture; // held until the match begins
@@ -26,6 +30,7 @@ public static partial class Ahead
         {
             if (one.File != "" && !Has([one.File])) return true; // still on its way
             _shapes.Dequeue();
+            Doing = one.File != "" ? one.File : $"the last things, {_shapes.Count} left"; // no text
             try { one.Make(); }
             catch (Exception problem) { GD.PushWarning($"{one.File} could not be made ahead: {problem.Message}"); } // no text; the match will say what is wrong
         }

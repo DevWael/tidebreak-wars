@@ -182,7 +182,11 @@ public partial class Main : Node
         CountToSave(delta);
         LookTogether();
         LookRace();
-        if (_battle == null && !_loading && !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this) && !SelfTest.Started) Rehearsal.Begin();
+        if (_battle == null && !_loading)
+        {
+            Ahead.Ready = !Ahead.LoadMore(2) && !Ahead.MakeMore() && !Ahead.WarmMore(this);
+            if (Ahead.Ready && !SelfTest.Started) Rehearsal.Begin();
+        }
         if (_battle is { Paused: false } && _battle.Now.Winner < 0) (_played, _drawn) = (_played + delta, _drawn + 1);
         Graphics.Fights = _battle is { Paused: false, Frozen: false } && _battle.Now.Winner < 0 && _played > 20; // before that nobody is near an enemy
         if (_sample.Playing && (_sampleLeft -= delta) < 0) _sample.Stop();
