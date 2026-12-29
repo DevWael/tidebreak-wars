@@ -3,6 +3,7 @@ shader_type spatial;
 #include "res://clouds.gdshaderinc"
 #include "res://trails.gdshaderinc"
 #include "res://sea.gdshaderinc"
+#include "res://one_hand.gdshaderinc"
 
 // The map says which colour every metre of ground has, as from an aeroplane, and which materials lie there. The
 // materials add what the eye sees from near: grains, blades, bumps. The water level makes the ground dark and shiny.
@@ -94,7 +95,7 @@ void fragment() {
 		ROUGHNESS = 1.0;
 		SPECULAR = 0.0;
 	} else {
-	vec3 land = texture(land_colour, at).rgb;
+	vec3 land = land_tone(texture(land_colour, at).rgb);
 	vec4 some = texture(share_0, at), more = texture(share_1, at);
 	float height = form.x, shade = form.w, uneven = texture(paper_map, place.xz / 190.0).r - 0.5;
 	float patches = texture(paper_map, place.zx / 113.0).r * 9.0, patch = floor(patches), part = smoothstep(0.3, 0.7, fract(patches));
