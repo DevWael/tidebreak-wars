@@ -70,3 +70,29 @@ In a match that was solved before. At the table of an evening the person with th
 | File | What is in it |
 | --- | --- |
 | `src/Together/Evening.cs` | The evening: people, matches, cups, the file |
+| `src/Together/Referee.Evening.cs`, `Session.Evening.cs` | Everybody stays ready, places are kept, a new host at the table, who counts |
+| `src/Together/NextMatch.cs` | Other sides, other teams |
+| `src/Together/Referee.Watch.cs`, `Session.Watch.cs` | Who watches, asking for an army, who has said yes |
+| `src/Together/Tourney.cs`, `Table.Tourney.cs`, `Referee.Tourney.cs`, `Session.Tourney.cs` | The plan of a tournament, who plays next, who has won |
+| `game/Evenings.cs`, `game/Main.Evening.cs` | The files of the evenings, the greatest moment, the goodbye |
+| `game/TogetherScreen.Evening.cs`, `game/Cups.cs`, `game/TourneyPlan.cs` | The score, the keys for the next match and the plan at the table |
+| `game/Main.Watch.cs`, `game/Battle.Watch.cs`, `game/WatchPanel.cs` | Watching, other eyes, the card of who asks |
+| `game/GoodbyeScreen.cs` | The end of the evening |
+
+- **The evening is counted everywhere.** Every computer adds the match that it has played itself. The host tells his evening at the table, and that one stands. So the next host has it already.
+- **Kept** in `user://evenings/ID.json`, the last 60. A person is his key, not his name. The file that cannot be read is left alone, and there is no last evening then.
+- **The greatest moment** is the turning point of the replay that was worth the most (docs/film.md), without the last blow. Each computer looks for it beside the table while the next match is chosen.
+- **Who comes late** gets the state of the match as somebody who comes back does, but no number. He gives no orders, and his print is compared like all others.
+- **Other eyes** build the picture of the match anew over the same state. That takes about as long as a small loading, and no turn is lost.
+- **A finished tournament** stays at the table until the next match begins.
+
+## Measured
+
+| What | Result |
+| --- | --- |
+| A race for vents, one against one, Hard, 1,000 points, 8 matches on four coasts | 3:47 to 7:03, so a tournament of three takes about a quarter of an hour. The usual number of points stays |
+| King of the harbour, one against one, Hard, 8 matches on the same coasts | 19 to 28 minutes |
+
+## Not proven
+
+- Real people on real computers. All of this ran on one machine, with a bad network made by the program.

@@ -1,6 +1,7 @@
 using System.Net;
 using Godot;
 using TidebreakWars.Rules;
+using TidebreakWars.Film;
 using TidebreakWars.Together;
 using Phase = TidebreakWars.Together.Stage; // the game has a stage of its own
 
@@ -15,7 +16,8 @@ internal sealed partial class SampleTable : Node
 
     /// <summary>Everybody sits when this returns.</summary>
     /// <param name="mission">A mission for two: then there is one guest.</param>
-    public static SampleTable Set(string? mission = null)
+    /// <param name="evening">They have played already tonight.</param>
+    public static SampleTable Set(string? mission = null, bool evening = false)
     {
         var table = new SampleTable();
         List<Session> all = table._all;
@@ -27,20 +29,38 @@ internal sealed partial class SampleTable : Node
         else if (survival) empty.Chairs[3] = new Chair(ChairKind.Computer, 0, "ukraine", 5, Level: BotLevel.Hard); // no text
         else empty.Chairs[4] = new Chair(ChairKind.Computer, 0, "ukraine", 5, Level: BotLevel.Hard); // no text
         if (!survival && mission == null) empty.Chairs[5] = new Chair(ChairKind.Computer, 1, Level: BotLevel.Hard);
-        all.Add(Session.Host(new UdpCarrier(onlyHere: true), Passport.New("Nour", "egypt"), empty, patient)); // no text
-        foreach ((string name, string country, int colour, int start, bool ready) in (ReadOnlySpan<(string, string, int, int, bool)>)[("Sami", "france", 1, 4, true), ("Lena", "germany", 2, 2, true), ("Mei", "china", 6, 5, false)]) // no text
+        all.Add(Session.Host(new UdpCarrier(onlyHere: true), Passports[0], empty, patient)); // no text
+        if (evening) all[0].Count(Evenings.Now, Tonight());
+        foreach ((string name, string _, int colour, int start, bool ready) in (ReadOnlySpan<(string, string, int, int, bool)>)[("Sami", "france", 1, 4, true), ("Lena", "germany", 2, 2, true), ("Mei", "china", 6, 5, false)]) // no text
         {
             if (survival && name == "Mei" || mission != null && name != "Sami") continue; // no text
-            Session guest = Session.Join(new UdpCarrier(onlyHere: true), new IPEndPoint(IPAddress.Loopback, all[0].Port), Passport.New(name, country), patient);
+            Session guest = Session.Join(new UdpCarrier(onlyHere: true), new IPEndPoint(IPAddress.Loopback, all[0].Port), Passports.First(p => p.Name == name), patient);
             all.Add(guest);
             table.Until(() => guest.Stage == Phase.Table);
             guest.Wish(guest.Table!.Chairs[guest.Chair] with { Colour = colour, Start = start, Ready = ready });
             table.Until(() => guest.Table!.Chairs[guest.Chair].Ready == ready && (mission != null || guest.Table.Chairs[guest.Chair].Colour == colour));
         }
+        if (evening) table.Until(() => all.All(s => s.Evening is { IsEmpty: false }));
         foreach (Session one in all) one.Lands = CoastWork.PrintOf;
         table.Until(() => all.All(s => s.Table!.Chairs.SequenceEqual(all[0].Table!.Chairs)));
         return table;
     }
+
+    private static readonly Passport[] Passports = [Passport.New("Nour", "egypt"), Passport.New("Sami", "france"), Passport.New("Lena", "germany"), Passport.New("Mei", "china")]; // no text
+
+    private static readonly int[] Colours = [0, 1, 2, 6];
+
+    /// <summary>An evening of four with five matches.</summary>
+    public static Evening Tonight()
+    {
+        ulong[] who = [.. Passports.Select(p => p.Print)];
+        Companion[] friends = [.. Passports.Select((p, n) => new Companion(p.Print, p.Name, p.Country, Colours[n]))];
+        Played One(Way way, string map, int seconds, params int[] won) => new(way, map, (ulong)seconds, seconds, who, [.. won.Select(n => who[n])]);
+        return new Evening(9, Evenings.Now, friends, [One(Way.Versus, "Great Delta", 1310, 0, 2), One(Way.Vents, "Coral Isles", 262, 1, 3), One(Way.Survival, "Storm Coast", 1804, 0, 1, 2, 3), // no text
+            One(Way.Harbour, "Ember Island", 1325, 0, 2) with { Peak = new Peak(14_200, (int)TurnKind.GiantFalls, 700_000, 640_000, 9000, who[0]) }, One(Way.Tournament, "Storm Coast", 905, 0)]); // no text
+    }
+
+    public void BeginTourney() { Host.SetTourney(true); Until(() => _all.All(s => s.Table!.Tourney != null)); }
 
     private void Until(Func<bool> done)
     {
