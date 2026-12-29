@@ -25,11 +25,15 @@ public sealed class Saga
     /// <summary>What was different in this match, the most different first.</summary>
     public required Lesson[] Lessons { get; init; }
 
+    /// <summary>The sea of this match, with every time that somebody held it.</summary>
+    public required SeaClock Sea { get; init; }
+
     /// <param name="sides">The side of each player.</param>
-    /// <param name="places">The vents of the map.</param>
+    /// <param name="map">Of the match at its end: its vents and its sea.</param>
     /// <param name="own">The side of whoever looks at it.</param>
-    public static Saga Of(Chart chart, Story story, byte[] sides, int winner, int own, Vent[] places)
+    public static Saga Of(Chart chart, Story story, byte[] sides, int winner, int own, Map map)
     {
+        Vent[] places = map.Vents;
         Chart.Fight[] fights = chart.Fights();
         Chart.Blow[] blows = chart.Blows;
         Chart.Loss[] losses = chart.Losses;
@@ -38,7 +42,7 @@ public sealed class Saga
         Tipping.Point? turned = chart.Eyes >= 0 ? null : points.Length > 0 ? Tipping.InRace(points, chart.Vents, v => (places[v].X, places[v].Y), winner) : Tipping.Find(chart.Worth(strength, sides), fights, blows, winner);
         return new Saga
         {
-            Chart = chart, Ticks = chart.Ticks, Winner = winner, Strength = strength, Houses = chart.Houses, Losses = losses, Fights = fights,
+            Sea = map.Clock, Chart = chart, Ticks = chart.Ticks, Winner = winner, Strength = strength, Houses = chart.Houses, Losses = losses, Fights = fights,
             Pushes = chart.Pushes(fights), Blows = blows, Vents = chart.Vents, Places = points.Length > 0 ? places : [], Turned = turned, Clock = new StoryClock(chart.Ticks, losses, turned),
             Signs = Few(story, turned, chart, own), Lessons = Lesson.Of(chart, story, strength, losses, sides, own),
         };

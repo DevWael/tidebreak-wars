@@ -151,7 +151,7 @@ public sealed partial class ResultScreen
             if (Saga() is not { } saga) { Wait(Shows); return; }
             Landscape land = Landscape.Of(battle.Match.Setup.Map);
             key.CustomMinimumSize = new Vector2(Math.Clamp(key.CustomMinimumSize.Y * land.MapWide / land.MapHigh, 180, 320), key.CustomMinimumSize.Y);
-            var map = new StoryMap(saga, battle.Match.Setup.Map, battle.Match.Setup.Sea) { MouseFilter = MouseFilterEnum.Ignore };
+            var map = new StoryMap(saga, battle.Match.Setup.Map) { MouseFilter = MouseFilterEnum.Ignore };
             map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             key.AddChild(map);
             var edge = new MapEdge(key, map);
@@ -172,7 +172,14 @@ public sealed partial class ResultScreen
             Rect2 sheet = map.Sheet;
             bool hot = key.IsHovered();
             DrawRect(sheet, hot ? Menu.Gold : new Color(Look.Brass, 0.75f), false, hot ? 4 : 2);
-            if (!hot && map.Seconds < StoryClock.Lasts) return;
+            if (!hot && map.Seconds < StoryClock.Lasts)
+            {
+                // While it runs, a small sign in the corner says that there is more behind it.
+                Vector2 corner = sheet.End - new Vector2(18, 18);
+                Look.Disc(this, corner, 17, new Color(0, 0, 0, 0.6f));
+                Look.Icon(this, "play", corner + new Vector2(1, 0), 18, Menu.Ink);
+                return;
+            }
             Look.Disc(this, sheet.GetCenter(), 30, new Color(0, 0, 0, 0.6f));
             Look.Icon(this, "play", sheet.GetCenter() + new Vector2(2, 0), 34, hot ? Menu.Gold : Menu.Ink);
         }

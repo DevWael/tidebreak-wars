@@ -15,7 +15,7 @@ public sealed class SagaTests
         match.World.KeepEvents = true;
         var (story, chart) = (new Story(), new Chart(eyes));
         while (match.Winner < 0 && match.World.Tick < most) { match.World.Events.Clear(); match.Step(); story.Note(match); chart.Note(match); }
-        return (Saga.Of(chart, story, [.. setup.Players.Select(p => p.Side)], match.Winner, 0, match.World.Map.Vents), match);
+        return (Saga.Of(chart, story, [.. setup.Players.Select(p => p.Side)], match.Winner, 0, match.World.Map), match);
     }
 
     // Two equal sides, and then one loses much at a chosen second and more and more afterwards.
@@ -46,11 +46,52 @@ public sealed class SagaTests
             if (match.World.Tick == 20 * Second) for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Team[i] == 0) remove.Invoke(match.World, [i, EventKind.Destroyed, -1]);
             match.Step(); story.Note(match); chart.Note(match);
         }
-        Saga Of(int own) => Saga.Of(chart, story, [0, 1, 2], match.Winner, own, match.World.Map.Vents);
+        Saga Of(int own) => Saga.Of(chart, story, [0, 1, 2], match.Winner, own, match.World.Map);
         Turn sign = Assert.Single(Of(0).Signs, t => t.Kind == TurnKind.Out);
         Assert.Equal(0, sign.Side);
         Assert.InRange(sign.Tick, 20 * Second, 25 * Second);
         Assert.Single(Of(1).Signs, t => t.Kind == TurnKind.Out);
+    }
+
+    [Fact]
+    public void One_side_does_not_learn_from_where_an_unseen_enemy_came()
+    {
+        var match = new Match(MatchSetup.Teams(3, "Wadden Sea", "1v1", BotLevel.Hard));
+        match.World.KeepEvents = true;
+        var (one, all) = (new Chart(0), new Chart());
+        var seen = new HashSet<(int, int, int)>();
+        while (match.Winner < 0 && match.World.Tick < 420 * Second)
+        {
+            match.World.Events.Clear();
+            match.Step();
+            World world = match.World;
+            for (int i = 0; i < world.Count; i++) if (world.Alive[i] && (world.Team[i] == 0 || world.Views[0].CanSee(i))) seen.Add((world.IdOf(i), world.X[i], world.Y[i]));
+            one.Note(match); all.Note(match);
+        }
+        var list = typeof(Chart).GetField("_shooters", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        (int Tick, int Id, int Side, int X, int Y, int FromX, int FromY, int Worth)[] Of(Chart chart) => [.. (List<(int, int, int, int, int, int, int, int)>)list.GetValue(chart)!];
+        bool Known((int Tick, int Id, int Side, int X, int Y, int FromX, int FromY, int Worth) s) => (s.FromX, s.FromY) == (s.X, s.Y) || seen.Contains((s.Id, s.FromX, s.FromY));
+        Assert.Contains(Of(one), s => s.Side == 1);
+        Assert.All(Of(one), s => Assert.True(Known(s)));
+        Assert.Contains(Of(all), s => !Known(s));
+    }
+
+    [Fact]
+    public void What_vanishes_with_a_side_did_not_fall_in_battle()
+    {
+        var match = new Match(MatchSetup.Teams(5, "Storm Coast", "1v1v1", BotLevel.Easy));
+        match.World.KeepEvents = true;
+        var chart = new Chart();
+        while (match.World.Tick < 30 * Second)
+        {
+            match.World.Events.Clear();
+            // Only its buildings fall, and its vehicles vanish.
+            if (match.World.Tick == 20 * Second) for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Team[i] == 0 && match.World.Kind[i] == Mover.Fixed) typeof(World).GetMethod("Remove", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(match.World, [i, EventKind.Destroyed, 0]);
+            match.Step(); chart.Note(match);
+        }
+        Assert.True(match.IsOut(0));
+        Assert.DoesNotContain(chart.Losses, l => l.Side == 0 && !l.Building);
+        Assert.All(chart.Houses.Where(h => h.Side == 0), h => Assert.NotEqual(int.MaxValue, h.Until));
     }
 
     [Fact]

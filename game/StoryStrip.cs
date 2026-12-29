@@ -90,11 +90,12 @@ public sealed partial class StoryStrip : HSlider
         {
             float X(int p) => box.Position.X + box.Size.X * p / points;
             float Y(int side, int p) => box.End.Y - (box.Size.Y - 12) * At(_lines[side], p / (float)points);
+            int ends = _saga.Signs.Where(t => t.Kind == TurnKind.Out && t.Side == _own).Select(t => t.Tick).FirstOrDefault(int.MaxValue); // after that there is nothing to compare
             // Whoever has more than the others is the colour between them.
             for (int p = 0; p < points; p++)
             {
                 int foe = Foe(p);
-                if (foe < 0) continue;
+                if (foe < 0 || p * (float)_saga.Ticks / points >= ends) continue;
                 Color colour = Sides.Colour(At(_lines[_own], (p + 0.5f) / points) >= At(_lines[foe], (p + 0.5f) / points) ? _own : foe);
                 float seen = p / (float)points <= now ? 0.62f : 0.22f;
                 Quad(X(p), Y(_own, p), Y(foe, p), X(p + 1), Y(_own, p + 1), Y(foe, p + 1), new Color(colour, seen));

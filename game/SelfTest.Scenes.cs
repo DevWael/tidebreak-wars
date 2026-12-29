@@ -121,7 +121,7 @@ public partial class SelfTest
             await Frames(2);
             Shoot("story-page");
             double held = page.Map.Tick;
-            await Tap(Key.Enter);
+            await Tap(Key.W);
             await Done(() => !main.HasScreen && Running() is { Replay: not null });
             Check("one press is that moment as a replay", Math.Abs(Running()!.Now.Tick - held) <= 2 * Tide.TicksPerSecond, $"tick {Running()!.Now.Tick} for {held:F0}");
             await Frames(6);
