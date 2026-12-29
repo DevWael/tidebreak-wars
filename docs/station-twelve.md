@@ -50,7 +50,7 @@ Missions 3 and 4 have a base, the others have none. Mission 2 is at night, 4 and
 
 ## A fresh reader
 
-Somebody who knew nothing of all this read only the lines, first the Arabic, then the English, and was asked not to be kind. Arabic 7 of 10, English 6.5 of 10. The best line in both is Golnar at night: "I was only taking a walk. With a door handle." Sixteen lines are different since then. The most important: the moral said in Arabic that the owner of the glass comes back, and in English that the borrower does. Now both say that whoever left a glass with you comes back. It has five seconds before it and nine after it in which nobody speaks. And Golnar speaks of Station Twelve in the first mission already, so that the twelve at the end is a surprise and not a riddle. What stayed: the English has no "don't" and "I've", as in the other campaigns.
+Somebody who knew nothing of all this read only the lines, first the Arabic, then the English, and was asked not to be kind. Arabic 7 of 10, English 6.5 of 10. The best line in both is Golnar at night: "I was only taking a walk. With a door handle." Sixteen lines are different since then. The most important: the moral said in Arabic that the owner of the glass comes back, and in English that the borrower does. Now both say that whoever left a glass with you comes back. It begins seven seconds after the question that it answers, and the next line comes nine seconds later. And Golnar speaks of Station Twelve in the first mission already, so that the twelve at the end is a surprise and not a riddle. What stayed: the English has no "don't" and "I've", as in the other campaigns.
 
 It was one reader for both languages. So the English was read by somebody who knew the jokes.
 
