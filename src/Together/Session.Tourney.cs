@@ -24,7 +24,7 @@ public sealed partial class Session
         if (_tourney.Champion is not (>= 0 and var champion)) return null;
         ulong best = _tourney.People[champion];
         var there = _tourney.People.Select(k => FriendOf(k, match.Setup)).OfType<Companion>();
-        return (new Played(Way.Tournament, NewCoast.OwnCoast.Card(match.Setup.Map), match.Setup.Seed, _tourney.Duels.Sum(d => d.Seconds < 100_000 ? d.Seconds : 0), [.. _tourney.People], [best]), [.. there]);
+        return (new Played(Way.Tournament, NewCoast.OwnCoast.Card(match.Setup.Map), match.Setup.Seed, match.World.Tick / Tide.TicksPerSecond, [.. _tourney.People], [best]), [.. there]); // as long as the match that has this seed: by both its replay is found again
     }
 
     // Whoever came into the middle of the last match with a new program has never seen the table. He knows the two who play, and of the others the name.
