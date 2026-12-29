@@ -77,9 +77,9 @@ public sealed class Showing : IDisposable
 
     /// <param name="watch">See <see cref="Timeline"/>.</param>
     /// <param name="from">See <see cref="Timeline"/>.</param>
-    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null, byte[]? from = null)
+    public Showing(ReplayHead head, Tape tape, bool onlyOwn = false, Action<Match>? watch = null, byte[]? from = null, IEnumerable<Sunk>? before = null)
     {
-        SunkList sunken = Sunken = new();
+        SunkList sunken = Sunken = new(before); // what had sunk before it begins
         (Head, Tape, OnlyOwn, Timeline) = (head, tape, onlyOwn, new Timeline(tape, watch: match => { sunken.Note(match); watch?.Invoke(match); }, from: from));
         if (onlyOwn) Eyes = tape.Setup.Players[head.Me].Side;
     }

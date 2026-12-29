@@ -188,9 +188,9 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
     {
         for (int n = 1; n <= 3; n++) { int count = n; Button key = Menu.Key(foot, $"{n}", () => { view.SetCount(count); Build(); }, 52, 56, size: 24, option: true); (key.ToggleMode, key.ButtonPressed) = (view.Count == n, view.Count == n); }
         foot.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
-        Sign(foot, "fall", T("Low water"), () => { view.SetBelow(false); view.SetSea(false); Build(); }, !view.High, Menu.Sea);
+        Sign(foot, "fall", T("Low water"), () => { view.SetBelow(false); view.ChooseSea(false); Build(); }, !view.High, Menu.Sea);
         if (view.CanGoBelow) Sign(foot, "dive", T("Under water"), () => { view.SetBelow(!view.Below); Build(); }, view.Below, Menu.Sea);
-        Sign(foot, "rise", T("High water"), () => { view.SetSea(true); Build(); }, view.High, Menu.Sea);
+        Sign(foot, "rise", T("High water"), () => { view.ChooseSea(true); Build(); }, view.High, Menu.Sea);
         foot.AddChild(new Control { CustomMinimumSize = new Vector2(16, 0) });
         if (view.HasAbility) Sign(foot, "ability", T(view.TriedType!.Ability.Name), view.UseAbility, tint: Menu.Gold);
         Sign(foot, "again", T("Try again"), () => { view.SetCount(view.Count); Build(); });
@@ -240,6 +240,7 @@ public sealed partial class ArmouryScreen(ArmouryView view) : Control
 
     public bool Push(JoyButton button)
     {
+        if (view.Directed) { view.TakeOver(); return true; }
         switch (button)
         {
             case JoyButton.A or JoyButton.X when view.OnRange: view.Order(Middle); return true;
