@@ -14,7 +14,7 @@ a_usa_ice_risk0 | [loud at once, very low] التلج [snaps the k in two] هي�
 a_usa_ice_ship_risk0 | [squeezed tight, fist closing] التلج بيقفل [presses on, no gap] ع المراكب! [hard gulp, shoulder shove] اخرج [chases it out, short] بيها!
 a_usa_ice_broken0 | [cap comes off, hushed] التلج اتفتح... [stops, swallows, goes on lower] ودبابة نِزلِت [hardly voiced, looks down] تحته.
 a_usa_vent_taken0 | [content, low and plain] خدنا النبع. [dips, hand to pocket] جيبنا [round and warm, held] دِفي... [happy sip, tossed off] والقهوة سُخنة.
-a_usa_vent_taken1 | [eyebrows up, bouncing] نبع كمان! [nose laugh, waves behind him] القهوة [treats the whole room, broad] عليّا.
+a_usa_vent_taken1 | [eyebrows up, bouncing] نبع كمان! [nose laugh, waves behind him] القهوة [broad belly voice, treats the whole room] عليّا.
 a_usa_vent_lost0 | [flat slap, short] النبع راح! [grunts, low and quick] خُده منهم [digs in, hooks it upward] تاني.
 a_usa_vent_lost1 | [light, watches it fly, rising] نبع تاني طار! [nose breath, deep, slow, heavy] كفاية [drops, shuts it] كده!
 a_usa_vent_threat0 | [firm and fast, no uncle] العَدوّ واقف [jabs it, louder] ع النبع! [plunges down, pushes him off] اِلحَقه!
@@ -31,14 +31,14 @@ a_usa_submarine0 | [low gravel, barely moves lips] فيه [lower still, long vow
 a_usa_bridge_down0 | [flat, one low splash] الكوبري وِقِع... [clicks tongue, quicker] شوف لنا سِكّة [lifts, tosses it to him] تانية.
 a_usa_capturing0 | [low, heavy first beat] المبنى [faster, firm, falling] بيتاخد! [breath, quick growl] العَدوّ وِصِل [slaps it down, short] مكتبنا!
 a_usa_captured0 | [turns the key, mellow, low] المبنى بقى بتاعنا... [door swings, voice lifts] خُشّ [mock ceremony, bows deep] برِجلك [rolls it out, long i] اليمين.
-a_usa_hacked0 | [looks up, voice drops] مبنى [dead stop, light out] وِقِف! [puffs, quick grumble] حَدّ لِعِب في [offended lift, lets go] أسلاكنا!
+a_usa_hacked0 | [looks up, voice drops] مبنى [dead stop, light out] وِقِف! [puffs, quick grumble] حَدّ لِعِب [offended lift, lets go] في أسلاكنا!
 a_usa_ready0 | [over the shoulder, low hum] المبنى [small lift, clear and round] جاهز [tail tossed off, falling] يا كابتن.
 a_usa_special_ready0 | [chest swells, slow climb] وحدتنا الخاصة جاهزة! [big breath, calls across shed] شيلوا [yanks it upward, wide open] الغَطا!
 a_usa_no_money0 | [tugs it out, short] الجيب [hollow, drops like a tin] فِضي [ticks it off, sinking] والشغل وِقِف... [chuckle dies, voice lifts] بس [soft and warm, thrown in] القهوة سُخنة.
 a_usa_low_power0 | [cup down, firm] الكهربا [drops, engine running down] ضعيفة. [sniffs, pushes him on] نبني [planted, low and sure] محطة.
 a_usa_bad_place0 | [kind, short, clear stop] مش هِنا [soft, no scolding] يا كابتن. [smiles, slides it along] زُقّه [tiny and high, tossed off] شوية.
 a_usa_job_cancelled0 | [one pencil stroke, short] اتلغى. [breath out, waves it off] ولا [winks, soft and low] يهمك.
-a_usa_sold0 | [absent, thumbing notes, low] بعنا المبنى... [loses count, restarts lightly] والفلوس في [taps his chest, warm drop] الجيب.
+a_usa_sold0 | [absent, thumbing notes, low] بعنا المبنى... [loses count, restarts lightly] والفلوس [taps his chest, warm drop] في الجيب.
 a_usa_repair_start0 | [grunts, short push] بنصلّح. [waves him off, relaxed] سيبها [broad and low, planted] علينا.
 a_usa_enemy_power0 | [cup down, no uncle left] العَدوّ بنى سلاح [sinks to the floor, slow] يمسحنا! [short push, fist on table] هِدّه [urgent, close to his face] يا بطل!
 a_usa_enemy_ready0 | [clips it, then stops breathing] سلاحهم جاهز! [stares, words creep forward] صوابعهم [finger hovers, last word taps] ع الزرار!
@@ -47,7 +47,7 @@ a_usa_strike_stopped0 | [one eye opens, cautious] ضربتهم راحت بعيد
 a_usa_power_ready0 | [full chest, iron-calm] سلاحنا الكبير جاهز... [holds on, lower] والكلمة [lets go, broad and slow] كلمتك.
 a_usa_choose_target0 | [level, deep, unhurried] نضرب فين [turns to him, lifts] يا كابتن؟ [breathes, waits, one firm knock] شاور.
 a_usa_launched0 | [swells from the chest, rising] سلاحنا طِلِع... [level again, slower] ومافيش [lays it down like stone] رجوع [barely gives it to him] يا كابتن.
-a_usa_our_strike_stopped0 | [hope still in it, dimming] ضربتنا وِقعِت في [clicks off like a lamp] السِّكّة... [nose breath, claps his back] نعوّضها [gruff and near] يا كابتن.
+a_usa_our_strike_stopped0 | [hope still in it, dimming] ضربتنا وِقعِت [clicks off like a lamp] في السِّكّة... [nose breath, claps his back] نعوّضها [gruff and near] يا كابتن.
 a_usa_victory0 | [laugh bursts through, cap flies] كِسِبنا يا بطل! [arms wide, shouting it seaward] أربعين سنة بحر... [cracks, wipes his eyes] وماشُفتش [squeezes him, roars the last] زي دي!
 a_usa_defeat0 | [lamp off, no weight pushed] خِسِرنا الليلة... [pours, breathes long] بس البحر [tide turns, small lift] بيرجع، [shoulder against shoulder, warm] وإحنا كمان.
 a_russia_welcome0 | [stool scrapes, gravel and warmth] تعالى يا ضنايا... [breathes, rubs his cold hands] ستّك [leans long on the a] صاحية [tucks him in, fading] ومعاك.
@@ -56,7 +56,7 @@ a_russia_losing0 | [no softness, low and quick] هيكسبونا يا ابني. 
 a_russia_flood_soon0 | [dark, close, rising by one step] المَيّة هتعلى. [counts under her breath, brisk] عَشَر سواني... [full breath, palm turned up] على [long, leaned on, pushes uphill] فوق، [sweeps them all ahead, low] كُلّكم.
 a_russia_ebb_soon0 | [swift, sinks to the bottom] البحر نازل. [breath heard, chin sends them] المراكب [leans deep into the i] للغويط... [knocks it out quietly] عَشَر سواني.
 a_russia_flood0 | [wool unwinds, content hum beneath] المَيّة عِليِت. [breathes out, opens the hand] المراكب تروح [lets them go, drifting] مطرح ما [opens like a doorway, fades] تحب.
-a_russia_ebb0 | [sees shells again, dreamy gravel] البحر نِزِل. [slow breath in, strolling] الدبابات تمشي على [rocks it, no hurry] مَهلها.
+a_russia_ebb0 | [sees shells again, dreamy gravel] البحر نِزِل. [slow breath in, strolling] الدبابات تمشي [rocks it slowly, long low vowel] على مَهلها.
 a_russia_tide_risk0 | [clamps his hand, near whisper] الدبابات هتغرق [breath snags there] يا ضنايا... [pushes his hand, firm] طلّعها.
 a_russia_ship_risk0 | [short breath, low warning] المراكب هتقعد [scrapes bottom] ع الرمل! [stick hits floor, voice below] ابعدها!
 a_russia_ship_aground0 | [tilts sideways with it] مَركِب شحطت... [groans, hand on her back] مش قادرة [tries to lift, gives up] تقوم.
@@ -69,7 +69,7 @@ a_russia_vent_taken0 | [tastes it, low hum] النبع لينا. [grunts, short]
 a_russia_vent_taken1 | [mild surprise, one note up] نبع كمان... [gravel smiles, long a] عفارم [back to work, murmured] عليك.
 a_russia_vent_lost0 | [needles stop, tone goes cold] خَدوا النبع مننا. [hard breath, low] مش [presses each sound, quiet iron] هنسكت.
 a_russia_vent_lost1 | [cupboard key turns, dry] نبع كمان راح... [side glance over the fence] إيدهم [stretches the vowel arm-long] طويلة.
-a_russia_vent_threat0 | [quick mutter, knocks on the b] العَدوّ بيخبّط ع [darker, leans on it, longer] النبع. [breath, lower, a short push] روحوا له.
+a_russia_vent_threat0 | [quick mutter, knocks on the b] العَدوّ بيخبّط [darker, leans on it, longer] ع النبع. [breath, lower, a short push] روحوا له.
 a_russia_attacked0 | [chest voice, clenched, fast] بيضربوا [growls, leans on the vowel] ولادنا. [short breath, lower, clipped] روح لهم.
 a_russia_base_attacked0 | [comes close, leans on the vowel] القاعدة [gravel, quick and quiet] بتتضرب... [breath shakes, pressed through teeth] اِلحَقها [hard push, cut short] قَوام.
 a_russia_hq_danger0 | [at your ear, pressed, fast] المبنى الرئيسي بيقع... [forces breath out, quiet iron] اسنده.
@@ -100,7 +100,7 @@ a_russia_power_ready0 | [heavy, hand over apron pocket] سلاحنا الكبي�
 a_russia_choose_target0 | [flattens the paper, steady] علّم المكان [guides his shaking wrist] ع الخريطة... [breath for both, feather-light] بالراحة.
 a_russia_launched0 | [voice stays on the ground] ضربتنا طِلعِت... [radio clicks off] ولا [finger up, forbids the clock] كلمة [fades behind her hand] دلوقتي.
 a_russia_our_strike_stopped0 | [clicks tongue, shakes head] خسارة... [breath leaves, strokes the map] ضربتنا وِقعِت [finger walks the route] قبل ما [stops short, never arrives] توصل.
-a_russia_victory0 | [stick drops, growl breaks open] كِسِبنا يا ضنايا! [hands grab at him] تعالى في [swallows him whole, chest open] حُضن [muffled in his shoulder] ستّك... [sob tips into laughter] كِسِبنا!
+a_russia_victory0 | [stick drops, growl breaks open] كِسِبنا يا ضنايا! [hands grab at him] تعالى [swallows him whole, chest open] في حُضن [muffled in his shoulder] ستّك... [sob tips into laughter] كِسِبنا!
 a_russia_defeat0 | [admits it, plain and near] خِسِرنا يا ابني. [breath, two fingers underneath] ارفع [lifts the chin with it] راسك... [looks through decades, rough] أنا شُفت أوحش، [stands up inside the word] وقمنا.
 e_russia_greeting0 | [breath and gravel, no reproach] اِتأخّرت... [long nothing, ice clinks] ده حتى [shivers it out, grey breath] الشِّتا [turns his head to you] وِصِل قبلك.
 e_russia_defeat0 | [knocks snow off, trudging] كنت فاكر الشتا [years press each word] أصعب حاجة... [whole winter passes, eyes lift] طِلِعت [bows to it, bare] إنتَ.
@@ -150,7 +150,7 @@ m_ten5_write0 | [low gravel, sits down slowly] هنكتب الصفحة دي. [lo
 m_airships_briefing0 | [inhales like a gasbag, weighty] معاك تلات مناطيد، [counts them without concern] وقدامك تسع مدافع. [points once, level] اضرب المبنى الرئيسي. [looks up, softens] والمنطاد [floats off, deeply content] مابيستعجلش.
 m_ice_briefing0 | [low, names his own men] دباباتي الأربعة محبوسين [jaw tightens on the rock] على صخرة، [glances seaward, grim] والسفن جاية. [throat narrows, nearly asks] رجّع اتنين [hopes higher, does not say] على الأقل. [looks up, forgets the war] والتلج نازل... [flake on sleeve, tiny wonder] حلو.
 v_sub_select0 | [looks round, lips at ear] سامعك وإنتَ [borrows your breath, puffs it] بتنهج.
-v_sub_select1 | [only lips, bending down] قول في [round and warm, moustache tickles] ودني.
+v_sub_select1 | [only lips, bending down] قول [round and warm, moustache tickles] في ودني.
 v_sub_select2 | [tender, headphones pressed close] سامعك... [listens, tilts his head] وسامع [crackles it, paper-thin] الشيبسي [catches you, silent air laugh] اللي في جيبك.
 v_sub_select3 | [scandalised hiss, eyes wide] صحّيت [stretches it, shakes his head] السَّمَك.
 v_sub_select4 | [innocent, quick, behind the curtain] ماحدش [swallows it, holds the grin] هِنا.
@@ -160,7 +160,7 @@ v_sub_move2 | [quick gulp, lips nearly shut] اِكتِم [sucks it in, cheeks r
 v_sub_move3 | [one paw lifted, hardly voiced] زي [lands on velvet, warm and longer] القُطّة... [freezes, then the vowels vanish] ولا صوت.
 v_sub_move4 | [sharp jet of steam] هُس! [stares at the sliding spoon] اللي يِوقّع مَعلقة... [frozen, one brow climbs] عليه [relishes it, plate by plate] المواعين.
 v_sub_attack0 | [proud hush, pushes it gently off] هي عارفة [whisper runs ahead, trailing long] طريقها.
-v_sub_attack1 | [close whisper, smile, leaning over him] تِصبَح على [one stroke, breath cut like a lamp] خير.
+v_sub_attack1 | [close whisper, smile, leaning over him] تِصبَح [one stroke, breath cut like a lamp] على خير.
 v_sub_attack2 | [brisk whisper, two knocks, bossy] خبّط عليهم... [catches a breath, tiptoe, smiling] بشويش.
 v_sub_attack3 | [whisper pulled tight, pressing forward] الصوت هيوصل [holds the vowel until it trembles] بعدين.
 v_sub_attack4 | [kindly uncle whisper, light] بَعَتّلك حاجة [pinches it small, sweet, higher] صغيرة... [breath stops, whisper gets edges] ماتقومش [thin blade, straight at him] من مكانك.
@@ -173,7 +173,7 @@ v_sub_retreat2 | [plotting whisper, fast, bunk to bunk] لو سألوا علين
 v_france_select0 | [perfumed sigh, shoe dangling] أخيرًا [lets the reproach slip off] اِفتَكرتني؟
 v_france_select1 | [crisp and short, heels only] أؤمر... [looks you down, slower] بس [silk pulled through fingers] بشياكة.
 v_france_select2 | [floats in, coffee-warm] مَزاجي [stretches in it, purring] رايق، [flicks ash off] قول.
-v_france_select3 | [pouts, finger in ear] كنت لسه [spins on, no breath] هَعمِل نفسي مش [winks, end tossed away] سامعاك.
+v_france_select3 | [pouts, finger in ear] كنت لسه [spins on, no breath] هَعمِل نفسي مش [winks, end tossed away lightly] سامعاك.
 v_france_move0 | [eyebrow lifts, tiny sip] اتحرّكْت؟ [looks around, amused] ماحدش [dusts it off her glove] حَسّ.
 v_france_move1 | [two bright heel taps] خَطوتين [glides over puddle, lands idly] وأوصل.
 v_france_move2 | [checks her watch, businesslike] هَوصَل بدري... [chin rises, takes her time] وأدخل [unrolls it like a train] متأخرة.
@@ -186,7 +186,7 @@ v_russia_select0 | [chain rattles, one dark drop] خير؟
 v_russia_select1 | [gravestone, evenly carved] موجود... [short nose breath, sinks heavier] للأسف.
 v_russia_select2 | [cut short, teeth close on it] اختصر.
 v_russia_select3 | [mourns to the empty chair] كنت ساكت... [one long stop, eyes come up] وكنا [almost strokes it, then shuts] مرتاحين.
-v_russia_move0 | [nods once, to you] ماشي... [longer, lower, to the snow] ماشي.
+v_russia_move0 | [nods once, one deep warm note] ماشي... [longer, lower, to the snow] ماشي.
 v_russia_move1 | [cap on, flat as slate] رايح. [hand on latch, hollow warning] ماتسألش.
 v_russia_move2 | [trudges, forty days ahead] المِشوار طويل... [one shade lighter, hides it] أحسن، [dry again, collar closes] مافيش كلام.
 v_russia_attack0 | [cold, heavy, steps toward him] دورك [falls short, like a latch] جِه.

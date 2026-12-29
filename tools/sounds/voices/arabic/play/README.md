@@ -14,11 +14,12 @@ For each row of your pack (`file | say | moment | feeling | to | loud | speed | 
 - **It agrees with `moment`, `feeling`, `loud`, `speed` and `breath`** and makes them exact. Warnings (feeling 4 and 5) have no time for decoration: short, physical directions.
 - **Neighbours differ.** Lines that answer the same click are heard one after the other: another start, another summit, another end.
 - **The voice has to do something on the summit** and on at least one other piece: height, length, loudness, speed, breath, a stop. A salute alone cannot be heard: `[salutes, clipped and high]`.
+- **Cut where a thought ends.** A small word (ع, في, من, على, يا) stays with its noun, and no piece runs over a comma into the next thought.
 - Never name a letter such as q or j: a machine says it. In Cairo it is a catch in the throat and a g.
 - No `|` inside a direction, no brackets inside brackets, no Arabic in the directions.
 
 Example (a mother of 45 at the window of the harbour, feeling 5, shout, rush, hit العالي):
-`a_egypt_flood_soon0 | [grabs your arm, top speed] المية جاية [voice flies over the beach] يا ولاد! [pushes them uphill] اطلعوا ع [highest and longest, open throat] العالي! [hard, two hammer blows] عشر سواني!`
+`a_egypt_flood_soon0 | [grabs your arm, top speed] المية جاية [voice flies over the beach] يا ولاد! [pushes them uphill] اطلعوا [highest and longest, open throat] ع العالي! [hard, two hammer blows] عشر سواني!`
 
 Example (an old polite smuggler, feeling 2, low, slow, hit كويس):
 `v_redboat_x | [pulls the blanket up, breathy] اتغطّى [strokes the word, closes the door] كويس.`
