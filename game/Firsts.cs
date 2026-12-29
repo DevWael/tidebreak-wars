@@ -103,6 +103,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "heap": Heaps.Tell(GetTree(), $"{_battle.Now.Tick / 1200} minutes"); break; // no text
             case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
             case "lower": await Lower(); break;
+            case "settings": await Settings(); break;
             default: GD.Print($"no part {part}"); break;
         }
         _counts = false;
@@ -210,6 +211,37 @@ public partial class Firsts(Main main, string parts) : Node
             for (int n = 0; n < 6; n++) { long one = Stopwatch.GetTimestamp(); await Frames(1); first = Math.Max(first, Stopwatch.GetElapsedTime(one).TotalMilliseconds); }
             GD.Print($"LOWER {_what}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, longest picture {first:F0} ms, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s");
             await Wait(8);
+        }
+    }
+
+    // Which of the picture settings makes new shaders when it goes from High to Low, and which only new buffers.
+    private async Task Settings()
+    {
+        Video.SetPreset(2, save: false);
+        await Wait(20);
+        int[] low = Video.ValuesOf(0), high = Video.ValuesOf(2);
+        foreach ((string name, Action call) in new (string, Action)[]
+        {
+            ("nothing", () => { }), // no text
+            ("size of the shadows", () => RenderingServer.DirectionalShadowAtlasSetSize(4096, true)), // no text
+            ("softness of the shadows", () => RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow)), // no text
+            ("shade", () => RenderingServer.EnvironmentSetSsaoQuality(RenderingServer.EnvironmentSsaoQuality.Medium, true, 0.5f, 2, 50, 300)), // no text
+            ("lines", () => GetViewport().Scaling3DScale *= 0.85f), // no text
+        })
+        {
+            ulong before = Shaders, all = Graphics.Compiled();
+            call();
+            await Frames(5);
+            GD.Print($"CALL {name}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones");
+        }
+        foreach (Setting setting in Enum.GetValues<Setting>())
+        {
+            if (low[(int)setting] == high[(int)setting] || setting is Setting.Mode or Setting.WindowSize or Setting.Resolution) continue;
+            ulong before = Shaders, all = Graphics.Compiled();
+            long from = Stopwatch.GetTimestamp();
+            Video.Set(setting, low[(int)setting], save: false);
+            await Frames(5);
+            GD.Print($"SETTING {setting} {high[(int)setting]} to {low[(int)setting]}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s for five pictures");
         }
     }
 
