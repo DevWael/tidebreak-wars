@@ -77,7 +77,9 @@ public sealed partial class TogetherScreen
     private void SizeHouses()
     {
         HouseKey[] all = [.. _houses!.FindChildren("House*", "Button", true, false).OfType<HouseKey>()]; // no text
-        foreach (HouseKey key in all) key.CustomMinimumSize = new Vector2(0, Math.Clamp(_houses.Size.Y / all.Length, 132, 176));
+        float each = Math.Clamp(_houses.Size.Y / Math.Max(1, all.Length), 132, 176);
+        foreach (HouseKey key in all) key.CustomMinimumSize = new Vector2(0, each);
+        _shore!.Taken = all.Length * each;
     }
 
     private static LineEdit Letters(Control into, string name, string text, int most, string empty, int size)
@@ -174,7 +176,11 @@ public sealed partial class TogetherScreen
     {
         public float Room, Slant, Foot;
         public bool Looks { get; set { field = value; QueueRedraw(); } }
-        private readonly Texture2D _sea = GD.Load<Texture2D>("res://assets/menu/flood.webp"); // no text
+        private readonly Texture2D _sea = GD.Load<Texture2D>("res://assets/menu/victory.webp"); // no text
+        /// <summary>So much of its height is covered by the matches. The picture begins below them.</summary>
+        public float Taken { get; set { field = value; QueueRedraw(); } }
+        // In the picture the ships stand between these two parts of its height, and nothing but the sea is below them.
+        private const float Masts = 0.10f, Keels = 0.46f;
 
         public override void _Process(double delta) { if (Looks) QueueRedraw(); }
 
@@ -182,9 +188,12 @@ public sealed partial class TogetherScreen
         {
             if (Room <= 0) return;
             Look.Turn(this);
-            var place = new Rect2(Room, Strip, Size.X - Room, Foot - Strip);
+            float top = Strip + Math.Min(Taken, Foot - Strip - 1);
+            var place = new Rect2(Room, top, Size.X - Room, Foot - top);
             Vector2 size = _sea.GetSize(), part = place.Size / Math.Max(place.Size.X / size.X, place.Size.Y / size.Y) / size, from = (Vector2.One - part) / 2;
-            Vector2[] round = [new(Room + Slant * (1 - Strip / Foot), Strip), new(Size.X, Strip), new(Size.X, Foot), new(Room, Foot)];
+            // No ship is cut: the last match lies above the masts, and where too little room is left there is only the sea.
+            if (Taken > 0) from.Y = Math.Min(Masts + part.Y * (1 - 60 / place.Size.Y) > Keels ? Masts : Keels, 1 - part.Y);
+            Vector2[] round = [new(Room + Slant * (1 - top / Foot), top), new(Size.X, top), new(Size.X, Foot), new(Room, Foot)];
             // The steel of the head is that of the own side.
             Slab.Paint(this, [new(Room + Slant, -8), new(Size.X + 8, -8), new(Size.X + 8, Size.Y + 8), new(Room, Size.Y + 8)]);
             DrawPolygon(round, new[] { Colors.White, Colors.White, Colors.White, Colors.White }, round.Select(p => from + (p - place.Position) / place.Size * part).ToArray(), _sea);
