@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 namespace TidebreakWars.Rules;
 
@@ -104,6 +105,7 @@ public sealed class Sightlines
                 _top = Math.Max(_top, tall);
             }
         _bare = [.. Ground];
+        _highest = new int[((Wide >> Part) + 1) * ((High >> Part) + 1)];
     }
 
     /// <summary>Heights count in half metres, so that a small bump never decides who sees whom.</summary>
@@ -118,6 +120,39 @@ public sealed class Sightlines
     /// <summary>True when an eye that sees ground up to this height sees everything within its reach.</summary>
     internal bool IsOpen(int limit) => limit >= _top && _smokes == 0;
 
+    // What somebody saw from a place. In a column the next one comes over the same cells, just as tall and with the same eyes, so he need not look again.
+    internal struct Past { public int Cell, Limit, Reach, Version; public ulong[]? View; }
+    private readonly Past[] _past = new Past[4096];
+    internal ref Past PastAt(int cell, int limit, int reach) => ref _past[(uint)(cell * 73856093 ^ limit * 19349663 ^ reach * 83492791) * 2654435769u >> 20];
+
+    private const int Part = 4; // 16 x 16 cells
+    private readonly int[] _highest; // of each part of the grid, trees and smoke included. Found when it is first asked for, so also after loading
+    private bool _highestIsKnown;
+
+    private void FindHighest(int left, int top, int right, int bottom)
+    {
+        int wide = (Wide >> Part) + 1;
+        for (int py = top >> Part; py <= bottom >> Part; py++)
+            for (int px = left >> Part; px <= right >> Part; px++)
+            {
+                int most = int.MinValue;
+                for (int y = py << Part; y < Math.Min(UsedHigh, py + 1 << Part); y++)
+                    for (int x = px << Part; x < Math.Min(UsedWide, px + 1 << Part); x++) most = Math.Max(most, Ground[At(x, y)]);
+                _highest[py * wide + px] = most;
+            }
+    }
+
+    /// <summary>The same for an eye at a place: nothing is as high within so many cells around it.</summary>
+    internal bool IsOpen(int limit, int cx, int cy, int cells)
+    {
+        if (!_highestIsKnown) FindHighest(0, 0, UsedWide - 1, UsedHigh - 1);
+        _highestIsKnown = true;
+        int wide = (Wide >> Part) + 1, right = Math.Min(UsedWide - 1, cx + cells) >> Part, bottom = Math.Min(UsedHigh - 1, cy + cells) >> Part;
+        for (int y = Math.Max(0, cy - cells) >> Part; y <= bottom; y++)
+            for (int x = Math.Max(0, cx - cells) >> Part; x <= right; x++) if (_highest[y * wide + x] > limit) return false;
+        return true;
+    }
+
     /// <summary>Smoke and fog banks: nobody sees into or through them. Take them away again with the same numbers.</summary>
     /// <param name="x">The middle, in mm.</param>
     public void Smoke(int x, int y, int radius, bool on)
@@ -131,6 +166,8 @@ public sealed class Sightlines
         }
         _smokes += on ? 1 : -1;
         Version++;
+        int far = Math.Min(radius / CellSize, Border);
+        if (_highestIsKnown) FindHighest(Math.Max(0, cx - far), Math.Max(0, cy - far), Math.Min(UsedWide - 1, cx + far), Math.Min(UsedHigh - 1, cy + far));
     }
 }
 
@@ -209,8 +246,10 @@ public sealed class Vision(Sightlines land)
         eye.Left = Math.Max(0, cx - cells) / 64;
         int words = eye.Span = Math.Min(land.UsedWide - 1, cx + cells) / 64 - eye.Left + 1;
         if (eye.View.Length < eye.Rows * words) eye.View = new ulong[(2 * cells + 1) * Math.Min(Words, 2 * cells / 64 + 2)];
-        Array.Clear(eye.View);
-        if (land.IsOpen(eye.Limit) || eye.Limit > TeamView.Tower + Sightlines.SeesUp) { FillCircle(eye, cx, cy, cells); return; }
+        Array.Clear(eye.View, 0, eye.Rows * words);
+        if (land.IsOpen(eye.Limit) || land.IsOpen(eye.Limit, cx, cy, cells) || eye.Limit > TeamView.Tower + Sightlines.SeesUp) { FillCircle(eye, cx, cy, cells); return; }
+        ref Sightlines.Past past = ref land.PastAt(eye.Cell, eye.Limit, eye.Reach);
+        if (past.View != null && (past.Cell, past.Limit, past.Reach, past.Version) == (eye.Cell, eye.Limit, eye.Reach, land.Version)) { past.View.AsSpan(0, eye.Rows * words).CopyTo(eye.View); return; }
         int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
         int groping = land.IsSmoke(from) ? Sightlines.Within(TeamView.SmokeSight) : 0; // a unit in the middle of smoke still sees who stands beside it
         int first = -eye.Top * words - eye.Left;
@@ -237,6 +276,9 @@ public sealed class Vision(Sightlines land)
             Unsafe.Add(ref bits, first + (cy + next.Y) * words + (x >> 6)) |= 1UL << x;
             n = further ? n + 1 : next.Next;
         }
+        if (past.View == null || past.View.Length < eye.Rows * words) past.View = new ulong[eye.View.Length];
+        eye.View.AsSpan(0, eye.Rows * words).CopyTo(past.View);
+        (past.Cell, past.Limit, past.Reach, past.Version) = (eye.Cell, eye.Limit, eye.Reach, land.Version);
     }
 
     private void FillCircle(Eye eye, int cx, int cy, int cells)
@@ -269,9 +311,22 @@ public sealed class Vision(Sightlines land)
             ref ulong from = ref MemoryMarshal.GetArrayDataReference(eye.View);
             ref ulong to = ref Unsafe.Add(ref all, eye.Top * Words + eye.Left);
             int rows = eye.Rows, span = eye.Span, words = Words;
+            if (span == 2)
+            {
+                // Nearly all of them. Both words of a row at once.
+                for (int row = 0; row < rows; row++)
+                {
+                    (Vector128.LoadUnsafe(ref to) | Vector128.LoadUnsafe(ref from)).StoreUnsafe(ref to);
+                    from = ref Unsafe.Add(ref from, 2);
+                    to = ref Unsafe.Add(ref to, words);
+                }
+                continue;
+            }
             for (int row = 0; row < rows; row++)
             {
-                for (int n = 0; n < span; n++) Unsafe.Add(ref to, n) |= Unsafe.Add(ref from, n);
+                Unsafe.Add(ref to, 0) |= from;
+                if (span > 1) Unsafe.Add(ref to, 1) |= Unsafe.Add(ref from, 1);
+                for (int n = 2; n < span; n++) Unsafe.Add(ref to, n) |= Unsafe.Add(ref from, n);
                 from = ref Unsafe.Add(ref from, span);
                 to = ref Unsafe.Add(ref to, words);
             }
