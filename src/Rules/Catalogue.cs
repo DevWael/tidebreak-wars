@@ -497,6 +497,7 @@ public sealed class Catalogue
         int Percent(Weapon gun, UnitType b) => gun.Prefers[(int)b.Armour] == 0 || b.Height > gun.Ceiling ? 0 : rows[(int)gun.DamageType].Number(armour[(int)b.Armour]) * (b.IsBuilding ? rows[(int)gun.DamageType].Number("structure") : 100) / 100 * (b.Dives > 0 ? gun.Hunts : 100) / 100;
         _harm = [.. from gun in Weapons from b in _types select Percent(gun, b) * gun.Damage];
         _widest = _types.Max(t => t.Reach + t.Radius);
+        Broadest = _types.Max(t => Math.Max(t.Wide, t.Deep));
         _widestUsual = _types.Where(t => !t.IsGiant && !t.IsOfIsle).Max(t => t.Reach + t.Radius);
         (_against, _blow, _gun) = (new int[_types.Length * _types.Length], new int[_types.Length * _types.Length], new Weapon?[_types.Length * _types.Length]);
         foreach (UnitType a in _types)
@@ -544,6 +545,8 @@ public sealed class Catalogue
     public int WidestUsual => _widestUsual;
     public int Widest => _widest;
     private readonly int _widestUsual, _widest;
+    /// <summary>The longest side of a building, in cells.</summary>
+    public int Broadest { get; }
 
     public Weapon? GunFor(int type, int enemy) => _gun[type * _types.Length + enemy];
 

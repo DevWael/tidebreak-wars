@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 namespace TidebreakWars.Rules;
 
@@ -118,6 +119,11 @@ public sealed class Sightlines
 
     /// <summary>True when an eye that sees ground up to this height sees everything within its reach.</summary>
     internal bool IsOpen(int limit) => limit >= _top && _smokes == 0;
+
+    // What somebody saw from a place. In a column the next one comes over the same cells, just as tall and with the same eyes, so he need not look again.
+    internal struct Past { public int Cell, Limit, Reach, Version; public ulong[]? View; }
+    private readonly Past[] _past = new Past[4096];
+    internal ref Past PastAt(int cell, int limit, int reach) => ref _past[(uint)(cell * 73856093 ^ limit * 19349663 ^ reach * 83492791) * 2654435769u >> 20];
 
     private const int Part = 4; // 16 x 16 cells
     private readonly int[] _highest; // of each part of the grid, trees and smoke included. Found when it is first asked for, so also after loading
@@ -242,6 +248,8 @@ public sealed class Vision(Sightlines land)
         if (eye.View.Length < eye.Rows * words) eye.View = new ulong[(2 * cells + 1) * Math.Min(Words, 2 * cells / 64 + 2)];
         Array.Clear(eye.View, 0, eye.Rows * words);
         if (land.IsOpen(eye.Limit) || land.IsOpen(eye.Limit, cx, cy, cells) || eye.Limit > TeamView.Tower + Sightlines.SeesUp) { FillCircle(eye, cx, cy, cells); return; }
+        ref Sightlines.Past past = ref land.PastAt(eye.Cell, eye.Limit, eye.Reach);
+        if (past.View != null && (past.Cell, past.Limit, past.Reach, past.Version) == (eye.Cell, eye.Limit, eye.Reach, land.Version)) { past.View.AsSpan(0, eye.Rows * words).CopyTo(eye.View); return; }
         int from = land.At(cx, cy), count = Sightlines.Within(eye.Reach), limit = eye.Limit;
         int groping = land.IsSmoke(from) ? Sightlines.Within(TeamView.SmokeSight) : 0; // a unit in the middle of smoke still sees who stands beside it
         int first = -eye.Top * words - eye.Left;
@@ -268,6 +276,9 @@ public sealed class Vision(Sightlines land)
             Unsafe.Add(ref bits, first + (cy + next.Y) * words + (x >> 6)) |= 1UL << x;
             n = further ? n + 1 : next.Next;
         }
+        if (past.View == null || past.View.Length < eye.Rows * words) past.View = new ulong[eye.View.Length];
+        eye.View.AsSpan(0, eye.Rows * words).CopyTo(past.View);
+        (past.Cell, past.Limit, past.Reach, past.Version) = (eye.Cell, eye.Limit, eye.Reach, land.Version);
     }
 
     private void FillCircle(Eye eye, int cx, int cy, int cells)
@@ -300,6 +311,17 @@ public sealed class Vision(Sightlines land)
             ref ulong from = ref MemoryMarshal.GetArrayDataReference(eye.View);
             ref ulong to = ref Unsafe.Add(ref all, eye.Top * Words + eye.Left);
             int rows = eye.Rows, span = eye.Span, words = Words;
+            if (span == 2)
+            {
+                // Nearly all of them. Both words of a row at once.
+                for (int row = 0; row < rows; row++)
+                {
+                    (Vector128.LoadUnsafe(ref to) | Vector128.LoadUnsafe(ref from)).StoreUnsafe(ref to);
+                    from = ref Unsafe.Add(ref from, 2);
+                    to = ref Unsafe.Add(ref to, words);
+                }
+                continue;
+            }
             for (int row = 0; row < rows; row++)
             {
                 Unsafe.Add(ref to, 0) |= from;
