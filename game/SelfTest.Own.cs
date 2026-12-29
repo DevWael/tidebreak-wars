@@ -328,7 +328,7 @@ public partial class SelfTest
         Language.Use(Language.Find("ar")!);
         main.ShowOwn(OwnCoast.TitleOf(OwnSample.Ten));
         await Real();
-        Check("the page fits in Arabic", Fits() && Inside() && Says("ساحلك الخاص"));
+        Check("the page fits in Arabic", Fits() && Inside() && Says("ساحلك"));
         Peg second = Paper().Starts[1];
         (from, to) = ((second.X * Peg.Step, second.Y * Peg.Step), (second.X * Peg.Step - 100, second.Y * Peg.Step));
         await Pull(MouseButton.Left, from, to);

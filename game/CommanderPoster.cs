@@ -4,8 +4,9 @@ using TidebreakWars.Record;
 
 namespace TidebreakWars.Game;
 
+/// <param name="over">The screen, for what he says.</param>
 /// <summary>The commander of a side in the panel of his country on the loading screen, with the name at the foot. A rival speaks out of it, above the panel.</summary>
-public sealed partial class CommanderPoster(Nation nation, Commander commander) : Control
+public sealed partial class CommanderPoster(Nation nation, Commander commander, Control over) : Control
 {
     public const float Ratio = 0.8f;
     private const float Foot = 40;
@@ -26,7 +27,8 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander) 
         (MouseFilter, TextureFilter, ZIndex) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, 1);
         if (Rivalry?.WantsRevenge == true) AddChild(_stamp = new RevengeStamp());
         if (Says == "") return;
-        AddChild(_bubble = new SpeechBubble());
+        Callable.From(() => { if (IsInsideTree()) over.AddChild(_bubble); }).CallDeferred(); // its words stand outside of the panel, so they do not belong to it
+        _bubble = new SpeechBubble();
         _bubble.Say(Says);
         _voice = 0.7f + Says.Length * 0.035f;
     }
@@ -35,7 +37,7 @@ public sealed partial class CommanderPoster(Nation nation, Commander commander) 
     {
         _voice = Math.Max(0, _voice - (float)delta);
         _stamp?.Place(Size, Size.Y / 414);
-        _bubble?.Above(Size, (FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * Size.X, Language.Rtl);
+        if (_bubble?.IsInsideTree() == true) _bubble.Above(GlobalPosition, Size, (FaceMap.Of(nation.Id)?.Eyes.X ?? 0.5f) * Size.X, Language.Rtl);
         QueueRedraw();
     }
 
