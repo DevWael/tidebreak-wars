@@ -35,7 +35,8 @@ public sealed partial class PartsScreen : Control
         HBoxContainer small = Menu.Row(keys, 12);
         Menu.Key(small, T("Rules"), () => { }, 0, Kit.High, size: Kit.Text, icon: "gear");
         Menu.Key(small, "", () => { }, Kit.High, Kit.High, icon: "lost");
-        Menu.Stepper(small, "Part", 140, _ => { }, out _).Text = T("Slow"); // no text
+        StepValue slow = Menu.Stepper(small, "Part", 140, _ => { }, out _); // no text
+        (slow.Text, slow.Steps) = (T("Slow"), (0, 3));
         Menu.Line(keys);
         foreach ((string country, bool on) in new[] { ("france", true), ("", true), ("egypt", false) }) // no text
         {

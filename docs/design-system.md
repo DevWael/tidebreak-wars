@@ -19,7 +19,8 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Colour | Means |
 | --- | --- |
 | Light blue, blue ground, a light line at the foot | **chosen**, everywhere: tab, choice, tile, flag, day, stance |
-| Gold | **the one main key** of a page, and **not as usual**: a changed rule |
+| Gold | **the one main key** of a page, and money |
+| A small dot before a name | **not as usual**: a changed rule or setting. Its value stays white |
 | Green | ready, won, my side |
 | Red | the enemy, lost, it ends something |
 | White, quiet blue-grey | words, words that can wait |
@@ -33,9 +34,11 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 | Key | Capitals: it does something |
 | Choice, tab | Normal letters: one of them is lit |
 | Switch | Everything that is on or off. Never two keys, never arrows |
-| Stepper | A value between two arrows. A press on the value goes on |
+| Stepper | A value between two arrows. A press on the value goes on. The dots below it say how many there are |
 | Field with a list | Many values, or little room: only what is chosen stands there |
-| Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: golden edge and value |
+| Rule | A picture that shows what is chosen, a name, a switch or a stepper. Not as usual: a dot before the name |
+| Setting | A name and its control in one line, thin lines between them, no frames. Not as usual: a dot before the name |
+| Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys. Only where the page has a main key does the steel rise at the lower right |
 | Row of a person | One plate: face with flag, name, how he plays, disc. What can be pressed has a quiet arrow, bright under the mouse, the keys or the ring. The cross comes only then. What a row does not have keeps its room, so all discs stand below each other |
 | Side | A small name above its rows, and a thin edge on each: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
