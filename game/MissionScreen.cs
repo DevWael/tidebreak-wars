@@ -31,28 +31,26 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         HBoxContainer both = Menu.Row(body, 18);
         both.SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        _list = Menu.Panel(both, 10, 400, sides: 18, above: 18);
+        _list = Menu.Panel(both, 8, 440, sides: 16, above: 16);
         List();
-        both.GetChild<Control>(0).Visible = !Chosen.IsSharp;
-        _tiles = SharpList(both);
 
         _briefing = Menu.Panel(both, Menu.Tight ? 10 : 14, 0, true, 26, Menu.Tight ? 18 : 24);
         HBoxContainer foot = Menu.Row(body, 18);
-        Button back = Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        Button back = Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back");
         (back.Name, back.SizeFlagsVertical) = ("Back", SizeFlags.ShrinkCenter); // no text
         Total(foot);
         Menu.Gap(foot);
-        Menu.Key(foot, T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level), 330, 64, Menu.Kind.Main, 36).Name = "Start"; // no text
+        Menu.Key(foot, T("START"), () => Start?.Invoke(Chosen, Chosen.IsSharp ? BotLevel.Medium : Campaign.Level), 330, Kit.Tall, Menu.Kind.Main, Kit.Page).Name = "Start"; // no text
         Show(Chosen);
     }
 
-    /// <summary>The missions of the open campaign, each as its picture. The campaigns stand in the head, as the pages of every screen, and never move.</summary>
+    /// <summary>The missions of the open campaign, or the sharp battles. The campaigns stand in the head, as the pages of every screen, and never move.</summary>
     private void List()
     {
         foreach (Node old in _list.GetChildren()) { _list.RemoveChild(old); old.QueueFree(); }
-        if (Chosen.IsSharp) return;
         var group = new ButtonGroup();
-        foreach (MissionPlan mission in MissionPlan.All.Where(m => m.Campaign == Chosen.Campaign)) Entry(_list, mission, group);
+        foreach (MissionPlan mission in Chosen.IsSharp ? MissionPlan.Sharp : MissionPlan.All.Where(m => m.Campaign == Chosen.Campaign)) Entry(_list, mission, group);
+        if (_total != null) _total.Visible = Chosen.IsSharp;
     }
 
     private void Campaigns(HBoxContainer head)
@@ -60,61 +58,32 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         var group = new ButtonGroup();
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.All.GroupBy(m => m.Campaign))
         {
-            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 208, 56, size: 23, option: true);
+            Button key = Menu.Key(head, Campaign.NameOf(campaign.Key), () => { Show(campaign.FirstOrDefault(m => Campaign.IsOpen(m) && Campaign.Won(m) == null) ?? campaign.First()); List(); }, 208, Kit.Low, size: Kit.Text, option: true);
             (key.Name, key.ButtonGroup) = ($"Campaign {campaign.Key}", group); // no text
             key.SetPressedNoSignal(campaign.Key == Chosen.Campaign);
         }
         SharpKey(head, group);
     }
 
+    /// <summary>One line of the list: number and name, and what became of it. Its picture is the large one beside the list, and only there.</summary>
     private void Entry(VBoxContainer into, MissionPlan mission, ButtonGroup group)
     {
         bool open = Campaign.IsOpen(mission);
-        const int large = 25;
-        Button key = Menu.Key(into, $"{mission.Number}   {T(mission.Title)}", () => Show(mission), 0, Menu.Tight ? 50 : 58, size: large, option: true);
-        (key.Name, key.Alignment, key.ButtonGroup, key.Disabled) = (mission.Campaign == MissionPlan.All[0].Campaign ? $"Mission{mission.Number}" : mission.Id, HorizontalAlignment.Left, group, !open); // no text
+        Button key = Menu.Key(into, "", () => Show(mission), 0, mission.IsSharp ? Kit.Low : Kit.Tall, option: true);
+        (key.Name, key.ButtonGroup, key.Disabled) = (mission.IsSharp ? $"Sharp{mission.Number}" : mission.Campaign == MissionPlan.All[0].Campaign ? $"Mission{mission.Number}" : mission.Id, group, !open); // no text
         key.SetPressedNoSignal(mission == Chosen);
-        (key.SizeFlagsVertical, key.ClipContents) = (SizeFlags.ExpandFill, true);
-        // The level and the time stand at the lower right, the name at the lower left, both on a dark foot over the picture.
-        string about = Campaign.Won(mission) is { } won ? Menu.Facts(MatchChoice.NameOf(won.Level), Records.Time(won.Seconds)) : "";
-        var picture = new TextureRect { Texture = GD.Load<Texture2D>($"res://assets/menu/{PictureOf(mission)}.webp"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
-        picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 3);
-        key.AddChild(picture);
-        var foot = new ColorRect { MouseFilter = MouseFilterEnum.Ignore };
-        foot.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, LayoutPresetMode.Minsize, 3);
-        foot.OffsetTop = -43;
-        key.AddChild(foot);
-        Label name = Menu.Words(foot, key.Text, large, open ? Menu.Ink : Menu.Quiet, Look.Strong);
-        name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (name.OffsetLeft, name.OffsetRight, name.VerticalAlignment) = (12, -12, VerticalAlignment.Center);
-        if (!open)
-        {
-            var room = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-            foot.AddChild(room);
-            room.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            room.AddThemeConstantOverride("margin_right", 12); // no text
-            Menu.Sign(room, "lock", 24, Menu.Quiet).SizeFlagsHorizontal = SizeFlags.ShrinkEnd; // no text
-        }
-        void Shade()
-        {
-            picture.Modulate = !open ? new Color(0.52f, 0.57f, 0.63f) : key.ButtonPressed || key.IsHovered() || key.HasFocus() ? Colors.White : new Color(0.66f, 0.69f, 0.74f);
-            foot.Color = key.ButtonPressed ? new Color("1f6c9c") : new Color(0.012f, 0.035f, 0.055f, 0.82f);
-        }
-        foreach (StringName signal in (ReadOnlySpan<StringName>)[Control.SignalName.MouseEntered, Control.SignalName.MouseExited, Control.SignalName.FocusEntered, Control.SignalName.FocusExited]) key.Connect(signal, Callable.From(Shade));
-        key.Toggled += _ => Shade();
-        Shade();
-        if (about == "") return;
-        Label words = Menu.Words(key, about, 18, Menu.Gold, Look.Strong);
-        words.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        (words.OffsetTop, words.OffsetBottom, words.OffsetRight, words.HorizontalAlignment, words.VerticalAlignment) = (-43, -3, -15, HorizontalAlignment.Right, VerticalAlignment.Center);
-        // A long title becomes smaller before it runs into the level and the time.
-        float told = Look.Wide(about, 18, Look.Strong) + 16 + 16 + 10;
-        key.Resized += () =>
-        {
-            int fits = Menu.Letters(key.Text, large, key.Size.X - told, Look.Strong);
-            key.AddThemeFontSizeOverride("font_size", fits);
-            name.AddThemeFontSizeOverride("font_size", fits);
-        };
+        if (mission.IsSharp) key.SizeFlagsVertical = SizeFlags.ExpandFill; // twelve of them share the height
+        var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach (string side in (ReadOnlySpan<string>)["margin_left", "margin_right"]) edges.AddThemeConstantOverride(side, 16); // no text
+        key.AddChild(edges);
+        HBoxContainer row = Menu.Row(edges, 12);
+        Color ink = open ? Kit.Rest : Kit.Quiet;
+        Menu.Words(row, AsIs($"{mission.Number}"), Kit.Text, ink, Look.Strong).CustomMinimumSize = new Vector2(28, 0);
+        Menu.Fitted(Menu.Words(row, T(mission.Title), Kit.Text, ink, Look.Strong), Kit.Text, Look.Strong);
+        if (mission.IsSharp) row.AddChild(new Stars(mission) { CustomMinimumSize = new Vector2(78, 0) });
+        else if (!open) Menu.Sign(row, "lock", 24, Kit.Quiet);
+        else if (Campaign.Won(mission) is { } won) Menu.Words(row, Menu.Facts(MatchChoice.NameOf(won.Level), Records.Time(won.Seconds)), Kit.Small, Kit.Ally, Look.Strong);
     }
 
     private void Show(MissionPlan mission)
@@ -124,7 +93,6 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         _lines.Clear();
         _voice.Stop();
         (_line, _rest) = (-1, 0.6);
-        Turn(mission.IsSharp);
         if (mission.IsSharp) { ShowSharp(mission); return; }
         bool tight = Menu.Tight;
 
@@ -146,19 +114,18 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
         Menu.Line(_briefing);
         HBoxContainer foot = Menu.Row(_briefing, 14);
         BotLevel[] levels = Enum.GetValues<BotLevel>();
-        Button[] choice = Menu.Choice(foot, [.. levels.Select(MatchChoice.NameOf)], (int)Campaign.Level, n => Campaign.Level = levels[n], 132, 58, 21);
+        Button[] choice = Menu.Choice(foot, [.. levels.Select(MatchChoice.NameOf)], (int)Campaign.Level, n => Campaign.Level = levels[n], 132, Kit.High, Kit.Text);
         for (int n = 0; n < choice.Length; n++) choice[n].Name = $"Level{n}"; // no text
     }
 
-    /// <summary>Its name, the place and how long it takes, and below them its picture beside the map.</summary>
+    /// <summary>Its picture beside the map, and above them the place and how long it takes. The lit line of the list says its name.</summary>
     private void Scene(MissionPlan mission)
     {
         HBoxContainer head = Menu.Row(_briefing, 16);
-        Menu.Heading(head, mission.Title, Menu.Tight ? 40 : 46).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Words(head, T(mission.Map), 23, Menu.Ink, Look.Strong);
-        HBoxContainer lasts = Menu.Row(head, 7);
-        Menu.Sign(lasts, "clock", 25, Menu.Gold); // no text
-        Menu.Words(lasts, mission.IsSharp && Campaign.Won(mission) is { } won ? Records.Time(won.Seconds) : AsIs($"≈ {mission.Minutes}:00"), 23, Menu.Gold, Look.Strong);
+        Menu.Heading(head, mission.Map, Kit.Title).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        HBoxContainer lasts = Menu.Row(head, 8);
+        Menu.Sign(lasts, "clock", 25, Kit.Quiet); // no text
+        Menu.Words(lasts, mission.IsSharp && Campaign.Won(mission) is { } won ? Records.Time(won.Seconds) : AsIs($"≈ {mission.Minutes}:00"), Kit.Text, Kit.Rest, Look.Strong);
 
         HBoxContainer pictures = Menu.Row(_briefing, 16);
         pictures.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -174,7 +141,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
     private static void Edge(Control picture)
     {
-        var edge = new ReferenceRect { EditorOnly = false, BorderColor = new Color("8c7440"), BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
+        var edge = new ReferenceRect { EditorOnly = false, BorderColor = Look.Brass, BorderWidth = 2, MouseFilter = MouseFilterEnum.Ignore };
         edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         picture.AddChild(edge);
     }
@@ -229,14 +196,14 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
             string text = Language.Said(voice) ?? T(line.Text), name = run > 0 ? T((Commander.Of(line.Who) ?? Machines.Of(line.Who)).Name) : "";
             if (Above)
             {
-                Look.Plain(this, new Vector2(Indent, 19), name, 19, Menu.Gold, font: Look.Strong);
-                Look.Plain(this, new Vector2(Indent, 51), text, Menu.Letters(text, 26, Size.X - Indent, Look.Strong, true), Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
+                Look.Plain(this, new Vector2(Indent, 19), name, Kit.Small, Kit.Quiet, font: Look.Strong);
+                Look.Plain(this, new Vector2(Indent, 51), text, Menu.Letters(text, Kit.Title, Size.X - Indent, Look.Strong, true), Heard ? Kit.Chosen : Kit.Rest, font: Look.Strong);
                 return;
             }
-            float right = name == "" ? 0 : Look.Wide(name, 21, Look.Strong) + 20; // the name follows the first sentence, near the face
-            int letters = Menu.Letters(text, 26, Size.X - Indent - right, Look.Strong);
-            Look.Plain(this, new Vector2(Indent, 31), text, letters, Heard ? Menu.Gold : Menu.Ink, font: Look.Strong);
-            if (name != "") Look.Plain(this, new Vector2(Indent + Look.Wide(text, letters, Look.Strong) + 20, 31), name, 21, Menu.Gold, font: Look.Strong);
+            float right = name == "" ? 0 : Look.Wide(name, Kit.Text, Look.Strong) + 20; // the name follows the first sentence, near the face
+            int letters = Menu.Letters(text, Kit.Title, Size.X - Indent - right, Look.Strong, true);
+            Look.Plain(this, new Vector2(Indent, 31), text, letters, Heard ? Kit.Chosen : Kit.Rest, font: Look.Strong);
+            if (name != "") Look.Plain(this, new Vector2(Indent + Look.Wide(text, letters, Look.Strong) + 20, 31), name, Kit.Text, Kit.Quiet, font: Look.Strong);
         }
     }
 }
@@ -267,7 +234,7 @@ public sealed partial class MissionMap(MissionPlan mission) : Control
         Vector2 middle = marks.Length == 0 ? size / 2 : (marks.Aggregate(Vector2.Zero, (a, b) => a + b) / marks.Length).Lerp(size / 2, 0.35f);
         var box = new Rect2((Size / 2 - middle).Clamp(Size - size, Vector2.Zero), size);
         DrawTextureRect(sea, box, false);
-        DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), new Color("8c7440"), false, 2);
+        DrawRect(new Rect2(Vector2.One, Size - Vector2.One * 2), Look.Brass, false, 2);
         Vector2 At(int[] place) => box.Position + new Vector2(place[0], place[1]) * scale;
         for (int p = 0; p < mission.Players.Length; p++) if (mission.IsPerson(p) && !mission.Players[p].Base && mission.Units?.FirstOrDefault(u => u.Player == p) is { } camp) Home(At(mission.Places[camp.At]), p);
         for (int p = 0; p < mission.Players.Length; p++)

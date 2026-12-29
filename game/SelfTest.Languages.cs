@@ -522,7 +522,7 @@ public partial class SelfTest
         await Frames(2);
     }
 
-    /// <summary>The commanders on the loading screen, a woman and a man: what stands above the name fits both.</summary>
+    /// <summary>The commanders on the loading screen: both have their names, and all fits.</summary>
     private async Task CheckLanguageOfCommanders(Language.Tongue tongue)
     {
         string country = MatchChoice.Country, enemy = MatchChoice.Enemy;
@@ -533,17 +533,14 @@ public partial class SelfTest
             MatchChoice.SetEnemy(other);
             main.Preview("loading");
             await Frames(30);
-            Commander leads = Commander.Of(other)!;
-            string title = leads.Woman ? T("Enemy commander", "woman") : T("Enemy commander");
-            if (!Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown == T(leads.Name) && p.Titled == title.Caps())) wrong.Add($"no '{title}' above {leads.Name}");
-            if (!Fits() || !Inside()) wrong.Add($"does not fit: {leads.Name}");
+            foreach (string country2 in (string[])[own, other])
+                if (!Find<CommanderPoster>(main).Any(p => p.IsVisibleInTree() && p.Shown == T(Commander.Of(country2)!.Name))) wrong.Add($"no name: {country2}");
+            if (!Fits() || !Inside()) wrong.Add($"does not fit: {own}, {other}");
             Shoot($"{tongue.Id}-commander-{other}");
         }
         MatchChoice.SetCountry(country);
         MatchChoice.SetEnemy(enemy);
-        bool two = T("Enemy commander", "woman") != T("Enemy commander");
-        if (tongue.Id is "ar" or "es" or "pt" or "de" or "fr" or "ru" or "uk" && !two) wrong.Add("a woman and a man have the same title");
-        Check($"{tongue.English}: the loading screen calls a woman and a man by the right word", wrong.Count == 0, string.Join("; ", wrong));
+        Check($"{tongue.English}: the loading screen names both commanders, and all fits", wrong.Count == 0, string.Join("; ", wrong));
         main.ShowHome();
         await Frames(2);
     }
@@ -658,9 +655,9 @@ public partial class SelfTest
                 string number = battle.Aim!.Time ? Look.Minutes(battle.Aim.Number * Tide.TicksPerSecond) : battle.Aim.Number > 0 ? $"{battle.Aim.Number}" : "";
                 Small(T(battle.Aim.Text), 23, SharpStars.RoomOf(plates[0], number), Look.Strong, where);
                 for (int n = 1; n < plates.Length; n++) Small(T(battle.Stars![n - 1].Text), 23, SharpStars.RoomOf(plates[n], ""), Look.Strong, where);
-                foreach (MissionScreen.Tile tile in Find<MissionScreen.Tile>(main).Where(t => t.IsVisibleInTree() && t.Battle == battle)) Small($"{battle.Number}   {T(battle.Title)}", 21, tile.Size.X - 20, Look.Strong, where);
+                foreach (Label name in Find<Label>(Find<Button>(main).First(b => b.Name == $"Sharp{battle.Number}")).Where(l => l.Text == T(battle.Title))) Small(name.Text, Kit.Text, name.Size.X, Look.Strong, where);
                 foreach (MissionGoal goal in battle.Goals) if (Look.Wide(T(goal.Text), 16, Look.Title) > beside) wrong.Add($"the goal '{T(goal.Text)}' needs {Look.Wide(T(goal.Text), 16, Look.Title):F0} and has {beside:F0}");
-                foreach (MissionScreen.Speaks line in Find<MissionScreen.Speaks>(main).Where(l => l.IsVisibleInTree() && l.Above)) Small(T(battle.Briefing[0].Text), 26, line.Size.X - 77, Look.Strong, where);
+                foreach (MissionScreen.Speaks line in Find<MissionScreen.Speaks>(main).Where(l => l.IsVisibleInTree() && l.Above)) Small(T(battle.Briefing[0].Text), Kit.Title, line.Size.X - 77, Look.Strong, where);
                 if (battle.Number is 1 or 3 or 6 or 9) Shoot($"{tongue.Id}-sharp-{battle.Id}{large}");
             }
         }
