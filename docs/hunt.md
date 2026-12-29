@@ -90,9 +90,10 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 **The exported game** (0.21 for Linux, December 29, 2026). `TidebreakWars.x86_64 -- --selftest --only=PART` works there too, with xvfb and a software renderer.
 
 - All parts of the self-test pass but `commanders`: it copies a raw sound file out of the project, and a package has none. The voices themselves are there and are played.
+- `signs` failed once beside three other games: the machine stood still for 26 seconds, and most likely a computer then led the army of whoever was away. Alone it passed twice in the package and twice from the project.
 - All 7,152 places to which the package leads are in it. Pictures, sounds, tables and maps are the same bytes as in the project. Mac, Windows and Linux have the same files of the game and the same rules, so they can play together. Only .NET itself differs, and a Mac has it beside the package instead of in it.
 - Two copies played together over 127.0.0.1. The game began again by itself for a very large screen and for the speed test. There each start of the test was tried alone: with 6 to 14 seconds for a picture more than the 120 seconds went by in which the next part has to begin.
-- Whoever starts the game twice within a moment at the very first start can lose the second one. The next start is well.
+- **Open:** two starts within a moment, the first ones of a new version, unpack .NET into the same folder at the same time, and one of the two dies. It was met once by chance here and 2 times in 3 on purpose. The next start is well. Only the engine could do better, or a package with .NET beside the program.
 - Not tried: a real Mac or Windows, a graphics card, a sound that somebody hears, a controller in the hand.
 
 ## Lost in the middle of a call
