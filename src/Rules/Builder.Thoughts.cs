@@ -9,12 +9,12 @@ internal enum Thought
     Answers = 1,
     /// <summary>A group that is losing its fight goes home together, as long as somebody is left.</summary>
     Lives = 2,
-    /// <summary>It goes for what the enemy misses most, and not for what is nearest.</summary>
-    Hurts = 4,
+    /// <summary>Hurt units leave a fight earlier, unless their side is winning it.</summary>
+    Spares = 4,
     /// <summary>It sends as many as an intruder needs, and only who can hit him. So nobody draws a whole army away with a few.</summary>
     Guards = 8,
-    /// <summary>A few quick ones show themselves somewhere else before its army comes.</summary>
-    Feints = 16,
+    /// <summary>Attackers in a base shoot at what makes his buildings and units, and not at whatever is nearest.</summary>
+    Storms = 16,
     /// <summary>Power comes before everything else: without it all guns are silent.</summary>
     Lights = 64,
     All = -1,
@@ -27,7 +27,7 @@ public sealed partial class Builder
     internal static Func<Match, byte, Thought>? ThinksOf;
 
     private readonly Thought _thoughts;
-    internal static readonly int[] Dial = [45, 150, 100, 180, 25, 1, 0, 12]; // TRIAL
+    internal static readonly int[] Dial = [45, 15, 3, 180]; // TRIAL
 
     private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch
     {
@@ -130,52 +130,6 @@ public sealed partial class Builder
         int Left(int i) => _world.Team[i] == _side || View.CanSee(i) ? (int)(_world.TypeOf(i).Cost * (long)_world.Health[i] / (_world.TypeOf(i).Health * 100)) : _world.TypeOf(i).Cost;
     }
 
-    // ---- What hurts ----
-
-    /// <summary>What an enemy loses with a building, in money: its price, what it would earn in the next minutes, and what stands still without it.</summary>
-    private long Misses(int building)
-    {
-        UnitType type = _world.TypeOf(building);
-        int player = _world.Player[building];
-        long worth = type.Cost + 3L * type.Income;
-        if (IsPreyType(type)) worth += WorthARefinery / 2;
-        if (type.IsCore) worth += type.Cost;
-        if (type.Power > 0 || type.IsCore)
-        {
-            int made = 0, used = 0, guns = 0, same = 0;
-            foreach ((int other, _) in Enemies())
-            {
-                if (_world.Player[other] != player || _world.TypeOf(other) is not { IsBuilding: true } its) continue;
-                if (its.Power > 0) made += its.Power; else used -= its.Power;
-                if (its.Damage > 0) guns += its.Cost;
-                if (its.Index == type.Index) same++;
-            }
-            if (type.Power > 0 && made - type.Power < used) worth += guns / 2 + 1500; // his guns are silent then, and his factories slow
-            if (type.IsCore && same == 1) worth += type.Cost;                          // and that is the only one it knows of
-        }
-        return worth;
-    }
-
-    private int _goes = Strong;                     // the strength of those for whom it looks for a target
-
-    /// <summary>The place where an army does most harm: what the enemy misses there, by the way to it and by what guards it. Or -1.</summary>
-    private int Sorest(int from, int strength)
-    {
-        int best = -1;
-        long most = 0;
-        foreach ((int enemy, int at) in Enemies())
-        {
-            if (_many && _world.Player[enemy] != _rival || _world.TypeOf(enemy) is not { IsBuilding: true, Damage: 0, OnWater: false, IsOfPlace: false } || !CanReach(at, false)) continue;
-            int danger = 0;
-            long beside = 0;
-            foreach ((int cell, int more) in _armed) if (Far(cell, at) < OfFight) danger += more;
-            foreach ((int other, int cell) in Enemies()) if (other != enemy && _world.Player[other] == _world.Player[enemy] && _world.TypeOf(other).IsBuilding && Far(cell, at) < 40_000L * 40_000) beside += _world.TypeOf(other).Cost;
-            long worth = (Misses(enemy) + beside / 4) * 1000 / (Metres(from, at) + Dial[1]) * strength / (strength + danger * Dial[2] / 100 + 1);
-            if (worth > most) (most, best) = (worth, at);
-        }
-        return best;
-    }
-
     // ---- Not to be fooled ----
 
     /// <summary>
@@ -231,38 +185,15 @@ public sealed partial class Builder
         return false;
     }
 
-    // ---- A feint ----
-
-    private int _feintAt = -1, _feintFrom, _nextFeint; // where a few show themselves, since when, and when it thinks of the next one
-
-    /// <summary>
-    /// Before a large attack sets off, its quickest go to another place of the enemy and are seen there. The army follows half a minute later,
-    /// when the guards have turned round. Only against somebody who has an army to send, and only when what stays is enough by itself.
-    /// </summary>
-    /// <returns>Whether the army waits for that.</returns>
-    private bool Feigns(int[] ready, int target)
-    {
-        if (!Has(Thought.Feints) || Spreads) return false;
-        if (_feintAt >= 0)
-        {
-            if (_world.Tick - _feintFrom < Dial[4] * Second) return true;
-            _feintAt = -1;
-            return false;
-        }
-        if (_world.Tick < _nextFeint || Strength(ready) < Dial[7] || Feared() < 6) return false;
-        int other = OtherPlace([target]);
-        if (other < 0) return false;
-        int most = Math.Min(5, Strength(ready) / 5) * OneStrong, sent = 0;
-        int[] quick = [.. ready.Where(i => _world.TypeOf(i).Armour != Armour.Heavy).OrderByDescending(_world.SpeedOf).ThenBy(i => i).TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= most)];
-        if (quick.Length < 2 || _many && !CanCross(Base, other, quick)) return false;
-        (_feintAt, _feintFrom, _nextFeint) = (other, _world.Tick, _world.Tick + 4 * Minute);
-        foreach (int i in quick) (_role[i], _wing[i]) = (Post.Attacker, 9);
-        Give(OrderKind.AttackMove, other, quick, cautious: true);
-        return true;
-    }
-
     // ---- Power ----
 
     /// <summary>Whether a power plant has to be built now, whatever else is going on.</summary>
     private bool NeedsPower => Has(Thought.Lights) && Me.LowPower && Queued(_plant) == 0 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
+
+    // ---- Who is hurt, and who is inside ----
+
+    /// <summary>Below which share of its health an attacker has had enough, in percent.</summary>
+    private int EnoughFor(int unit) => _character.Home + 6 * _world.Rank[unit] + (Has(Thought.Spares) ? Dial[1] : 0);
+
+    private bool IsTheirs(int player) => _many ? player == _rival : _world.SideOf(player) != _side;
 }
