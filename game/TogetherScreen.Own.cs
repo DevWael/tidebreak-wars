@@ -11,7 +11,7 @@ public sealed partial class TogetherScreen
 
     private void AddOwn(Container shores)
     {
-        _own = new OwnTile(SetupScreen.PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+        _own = new OwnTile(SetupScreen.PaintOwn) { Name = "OwnCoast", CustomMinimumSize = new Vector2(0, _tight ? 84 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
         _own.Pressed += () => { Main.Click(); TakeMap(() => MatchChoice.SetMap(MatchChoice.OwnMap!)); };
         shores.AddChild(_own);
     }

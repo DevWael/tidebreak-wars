@@ -32,7 +32,7 @@ public partial class Main : Node
     public static string Version => ProjectSettings.GetSetting("application/config/version", "?").AsString();
     private int _rateFrames;
     private readonly Music _music = new();
-    private static AudioStreamPlayer? _click;
+    private static AudioStreamPlayer? _click, _point;
     private readonly AudioStreamPlayer _sample = new();
     private double _sampleLeft;
 
@@ -41,6 +41,7 @@ public partial class Main : Node
         GetTree().AutoAcceptQuit = false; // closing the window saves the match first: see CloseGame
         AddChild(_music);
         AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 }); // no text
+        AddChild(_point = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -20, PitchScale = 1.5f }); // no text
         AddChild(_sample);
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
@@ -340,7 +341,7 @@ public partial class Main : Node
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
         if (persons != null) Sides.Persons = persons;
-        if (!await Step(T("Loading"), 0.35f)) return;
+        if (!await Step(0.35f)) return;
         // The last battle is gone now, but its pictures and lists lie in the memory until somebody tidies up: on another map that was one GB more.
         if (_matches > 0) LoadClock.Of("what the last match left", TidyUp);
         // The largest part of the work goes on beside the drawing, so that the sign of life keeps moving.
@@ -354,10 +355,10 @@ public partial class Main : Node
             return state;
         });
         while (!land.IsCompleted) if (!await Frame()) return;
-        if (!await Step(T("Loading"), 0.55f)) return;
+        if (!await Step(0.55f)) return;
         LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together, WhatIf = whatIf != null }));
         Battle battle = _battle!;
-        if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
+        if (!await Step(0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(whatIf != null);
@@ -366,7 +367,7 @@ public partial class Main : Node
         battle.Paused = true;
         // Beside the first pictures. A sharp battle has none: its R begins again in one second.
         Task<bool> start = saved == null && replay == null && together == null && whatIf == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
-        if (!await Step(T("Loading"), 1)) return;
+        if (!await Step(1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
         battle.HurryOverture();
         long waits = LoadClock.Mark;
@@ -396,10 +397,10 @@ public partial class Main : Node
             return IsInstanceValid(this) && IsInsideTree();
         }
 
-        // Two pictures, so that the words are on the screen before the work begins.
-        async Task<bool> Step(string text, float share)
+        // Two pictures, so that the bar is on the screen before the work begins.
+        async Task<bool> Step(float share)
         {
-            screen.Show(text, share);
+            screen.Show(share);
             return await Frame() && await Frame();
         }
     }
@@ -466,11 +467,9 @@ public partial class Main : Node
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
-        home.Record += ShowRecord;
         home.Credits += ShowCredits;
         home.Continue += Continue;
-        home.Saves += () => ShowSaves();
-        home.Replays += () => ShowReplays();
+        home.Kept += () => ShowKept(_kept ?? (Saves.Shelf.List().Length > 0 ? Kept.Saves : Kept.Record));
         home.Quit += CloseGame;
         home.Calendar += () => ShowDays(Daily.Today);
         home.Armoury += EnterArmoury;
@@ -492,7 +491,7 @@ public partial class Main : Node
     }
 
     /// <summary>For development pictures: the menus that need no battle.</summary>
-    internal static readonly string[] Previews = ["home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-isle", "together-isle", "together-guest-isle", "start-drawing", "start-coast"];
+    internal static readonly string[] Previews = ["parts", "home-new", "start-new", "home", "home-rivals", "rivals", "rivals-new", "rivals-revenge", "loading-rival", "loading-rivals", "coast-new", "coast", "coast-attack", "coast-defend", "coast-continue", "coast-news", "coast-night", "coast-fallen", "coast-end", "missions", "missions-xi", "missions-won", "sharp", "sharp-new", "sharp-old", "home-daily", "daily", "start", "own", "own-high", "own-empty", "own-new", "own-faults", "own-start", "own-all", "help", "keys", "credits", "record", "record-empty", "record-delete", "medals", "medals-empty", "medals-all", "medals-old", "medal-art", "saves", "saves-other", "saves-damaged", "saves-delete", "saves-empty", "replays", "replays-other", "replays-delete", "replays-empty", "home-continue", "graphics", "video", "sound", "gameplay", "controls", "language", "loading", "loading-teams", "loading-eight", "opponent", "players-list", "start-eight", "rules", "orders", "match-keys", "fixed", "faces", "faces-cards", "together", "together-host", "together-guest", "together-list", "together-coast", "together-survival", "together-guest-survival", "together-mission", "together-guest-mission", "together-guest-coast", "together-evening", "together-guest-evening", "together-evening-eight", "together-plan", "together-goodbye", "start-drawing", "start-coast", "start-isle", "together-isle", "together-guest-isle"];
 
     internal void Preview(string name)
     {
@@ -504,6 +503,13 @@ public partial class Main : Node
             case "rivals" or "rivals-new" or "rivals-revenge" or "home-rivals" or "loading-rival" or "loading-rivals": PreviewRivals(name); break;
             case "help" or "keys": ShowHelp(name == "keys", ShowHome); break;
             case "together" or "together-host" or "together-guest" or "together-list" or "together-coast" or "together-survival" or "together-guest-survival" or "together-guest-coast" or "together-mission" or "together-guest-mission" or "together-evening" or "together-guest-evening" or "together-evening-eight" or "together-plan" or "together-goodbye" or "together-isle" or "together-guest-isle": PreviewTogether(name); break;
+            case "home-new" or "start-new": // as somebody meets them who has never played
+                Newcomer.Pretends = true;
+                Newcomer.Forget();
+                if (name == "home-new") ShowHome(); else ShowStart();
+                Newcomer.Pretends = null;
+                Newcomer.Forget();
+                break;
             case "start": ShowStart(); break;
             case "own" or "own-high" or "own-empty" or "own-new" or "own-faults" or "own-start" or "own-all": PreviewOwn(name); break;
             case "faces" or "faces-cards": Show(new FacesPage(name != "faces"), ShowHome); break;
@@ -511,6 +517,7 @@ public partial class Main : Node
             case "start-isle": MatchChoice.SetIsle(); ShowStart(); break;
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
+            case "parts": Show(new PartsScreen()); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
@@ -537,12 +544,12 @@ public partial class Main : Node
             case "medals-all": SampleRecord.Use(SampleRecord.AllMedals()); ShowRecord(true); break;
             case "medals-old": SampleRecord.Use([.. SampleRecord.Varied(37).Select(m => m with { Deeds = null })]); ShowRecord(true); break;
             case "medal-art": Show(new MedalSheet()); break;
-            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show(T("Loading"), 0.62f); break;
+            case "loading": MatchChoice.Load(); var loading = new LoadingScreen(MatchChoice.Setup(1)); Show(loading); loading.Show(0.62f); break;
             case "loading-teams" or "loading-eight":
                 string[] countries = ["egypt", "germany", "usa", "france", "pakistan", "ukraine", "russia", "iran"];
                 var many = new LoadingScreen(new MatchSetup(1, [.. countries.Take(name == "loading-teams" ? 4 : 8).Select((c, n) => new PlayerSetup((byte)n, n == 0 ? null : BotLevel.Medium, Country: c))], Map: Map.PracticeEight, Mode: MatchMode.Bases));
                 Show(many);
-                many.Show(T("Loading"), 0.62f);
+                many.Show(0.62f);
                 break;
             case "pause": ShowPause(); break;
             case "armoury": ShowArmoury(); break;
@@ -565,12 +572,26 @@ public partial class Main : Node
         Show(credits, ShowHome);
     }
 
+    private static Kept? _kept; // the page of "Your matches" that was open last
+
+    private void ShowKept(Kept page)
+    {
+        switch (page)
+        {
+            case Kept.Saves: ShowSaves(); break;
+            case Kept.Replays: ShowReplays(); break;
+            default: ShowRecord(page == Kept.Medals); break;
+        }
+    }
+
     /// <summary>All finished matches, counted, and the medals.</summary>
     internal void ShowRecord() => ShowRecord(false);
 
     private void ShowRecord(bool medals)
     {
+        _kept = medals ? Kept.Medals : Kept.Record;
         var record = new RecordScreen(medals);
+        record.Page += ShowKept;
         record.Closed += ShowHome;
         record.Play += ShowStart;
         Show(record, ShowHome);
@@ -593,7 +614,6 @@ public partial class Main : Node
         pause.Finish += () => { Resume(); _battle?.EndSurvival(); };
         pause.Restart += () => { if (_battle.CanRetry) Retry(); else LoadMatch(_battle.Match.Setup); };
         pause.Help += () => ShowHelp(false, ShowPause);
-        pause.Keys += () => ShowHelp(true, ShowPause);
         pause.Save += () => ShowSaves(true);
         pause.Load += () => ShowSaves();
         pause.Leave += LeaveMatch;
@@ -762,4 +782,7 @@ public partial class Main : Node
 
     /// <summary>The sound of a button.</summary>
     internal static void Click() => _click?.Play();
+
+    /// <summary>The mouse has come onto a key: the same sound, far away.</summary>
+    internal static void Point() => _point?.Play();
 }

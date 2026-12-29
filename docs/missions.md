@@ -4,7 +4,7 @@ A mission is a match with a story: a map, who stands where, goals, and people wh
 
 ## For players
 
-- **MISSIONS** on the first screen opens the page. The missions are at the left. For the chosen one there is a picture, a map, three sentences, the level and START MISSION. The next mission opens when the one before it is won.
+- **MISSIONS** on the first screen opens the page. The missions are at the left. For the chosen one there is a picture, a map, three sentences, the level and START. The next mission opens when the one before it is won.
 - **One goal at a time** stands at the upper left. An arrow and a ring show the place on the ground, and a mark shows it on the small map. A click on the goal takes you there.
 - **Who speaks** stands at the lower left with a face. Nothing stops the battle, and nothing has to be clicked away.
 - Saving, loading and replays work as in every match. A win is written down with its level and time on the page of the missions, not in your record.

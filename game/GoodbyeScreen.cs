@@ -36,10 +36,10 @@ public sealed partial class GoodbyeScreen(Evening evening, ulong me, bool canWat
             side.AddChild(new Place(great, evening) { Name = "Place", SizeFlagsVertical = SizeFlags.ExpandFill }); // no text
             if (canWatch) Menu.Key(side, T("Watch"), () => Watched?.Invoke(great), 0, 58, Menu.Kind.Plain, 26, "play").Name = "WatchMoment"; // no text
         }
-        all.AddChild(new EveningStrip(evening, me, people: false) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 92 : 112) });
         HBoxContainer foot = Menu.Row(all, 14);
-        foot.Alignment = BoxContainer.AlignmentMode.Center;
-        Menu.Key(foot, T("Goodbye"), () => Closed?.Invoke(), 330, 62, Menu.Kind.Main, 32).Name = "Goodbye"; // no text
+        foot.AddChild(new EveningStrip(evening, me) { CustomMinimumSize = new Vector2(0, Menu.Tight ? 84 : 100), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        Button leave = Menu.Key(foot, T("Goodbye"), () => Closed?.Invoke(), 330, 64, Menu.Kind.Main, 36);
+        (leave.Name, leave.SizeFlagsVertical) = ("Goodbye", SizeFlags.ShrinkEnd); // no text
     }
 
     /// <summary>Everybody beside each other, the best in the middle and the highest, each over his cups.</summary>

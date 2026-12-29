@@ -53,8 +53,8 @@ public static partial class MatchChoice
         (SeaSpeed.Normal, N("Normal"), N("8 minutes")),
         (SeaSpeed.Slow, N("Slow"), N("16 minutes")),
         (SeaSpeed.VerySlow, N("Very slow"), N("32 minutes")),
-        (SeaSpeed.LowWater, N("Off, low water"), ""),
-        (SeaSpeed.HighWater, N("Off, high water"), ""),
+        (SeaSpeed.LowWater, N("Low water, no tide"), ""),
+        (SeaSpeed.HighWater, N("High water, no tide"), ""),
     ];
     /// <summary>How often fog, rain, snow or sand come. Which of them depends on the map.</summary>
     public static WeatherChoice Weather { get; private set; } = WeatherChoice.Sometimes;
@@ -93,6 +93,8 @@ public static partial class MatchChoice
         Save();
     }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
+    /// <summary>All rules as they are for a new player.</summary>
+    public static void SetUsualRules() { (Sea, Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places) = (UsualSea, WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true); Save(); }
     public static void SetBoons(bool on) { Boons = on; Save(); }
     public static void SetGiants(bool on) { Giants = on; Save(); }
     public static void SetWild(bool on) { Wild = on; Save(); }

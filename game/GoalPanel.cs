@@ -38,18 +38,18 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         Icon(this, Battle.Mission?.Aim?.Sign ?? "attack", box.Position + new Vector2(30, 29), 30, Gold);
         string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
         if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
-        float room = WideBox - 74 - (left == "" ? 0 : Wide(left, 26, Title) + 14);
-        int size = 24;
+        float room = WideBox - 74 - (left == "" ? 0 : Wide(left, Kit.Title, Title) + 14);
+        int size = Kit.Text;
         while (size > Least && Wide(text, size, Title) > room) size--;
         Plain(this, box.Position + new Vector2(54, 38), text, size, Ink, font: Title);
-        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 39), left, 26, goal.Need == 0 && goal.Ticks < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5 ? Danger : Gold, HorizontalAlignment.Right, Title);
+        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 39), left, Kit.Title, goal.Need == 0 && goal.Ticks < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5 ? Danger : Gold, HorizontalAlignment.Right, Title);
         Said = left == "" ? text : $"{text}: {left}";
         if (goal.Money > 0)
         {
             var bar = new Rect2(box.Position + new Vector2(54, 54), new Vector2(WideBox - 226, 12));
             Bar(this, bar, Math.Min(1, goal.Have / (float)goal.Money), Gold);
             string sum = $"{Math.Min(goal.Have, goal.Money):N0} / {goal.Money:N0}";
-            Plain(this, new Vector2(box.End.X - 18, bar.End.Y + 3), sum, 19, Gold, HorizontalAlignment.Right, Strong);
+            Plain(this, new Vector2(box.End.X - 18, bar.End.Y + 3), sum, Kit.Small, Gold, HorizontalAlignment.Right, Strong);
             Said += $" {sum}";
         }
         Straight(this);
@@ -78,8 +78,8 @@ public sealed partial class GoalPanel(Hud hud) : HudPart(hud)
         DrawRect(flag, colour, false, 2);
         string left = goal.Ticks is > 0 and < SeaClock.Never ? Minutes(goal.Ticks + Tide.TicksPerSecond - 1) : "", text = T(goal.Text);
         if (goal.Need > 0) left = $"{Math.Min(goal.There, goal.Need)} / {goal.Need}"; // no text
-        Plain(this, new Vector2(flag.End.X + 12, box.Position.Y + 23), text, Menu.Letters(text, 18, WideBox - 84 - (left == "" ? 0 : Wide(left, 18, Strong) + 10), Strong), Sides.Ink(colour), font: Strong);
-        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 23), left, 18, Quiet, HorizontalAlignment.Right, Strong);
+        Plain(this, new Vector2(flag.End.X + 12, box.Position.Y + 23), text, Menu.Letters(text, Kit.Small, WideBox - 84 - (left == "" ? 0 : Wide(left, Kit.Small, Strong) + 10), Strong), Sides.Ink(colour), font: Strong);
+        if (left != "") Plain(this, new Vector2(box.End.X - 18, box.Position.Y + 23), left, Kit.Small, Quiet, HorizontalAlignment.Right, Strong);
         SaidOfFriend = left == "" ? text : $"{text}: {left}";
         Straight(this);
         if (goal.Place is { } at) Button(box, _ => Battle.LookAt(new Vector2(at.X, at.Z))); else Area(box);

@@ -23,7 +23,7 @@ internal sealed partial class MapHead(bool tight, Action<int>? type = null, Acti
     public override void _Ready()
     {
         int high = tight ? 38 : 42;
-        AddThemeConstantOverride("separation", 14);
+        AddThemeConstantOverride("separation", 12);
         CustomMinimumSize = new Vector2(0, high); // the picture keeps its size from map to map
         _name = Menu.Heading(this, "", 28);
         (_name.SizeFlagsHorizontal, _name.SizeFlagsVertical, _name.ClipText, _name.TextOverrunBehavior) = (SizeFlags.ExpandFill, SizeFlags.ShrinkCenter, true, TextServer.OverrunBehavior.TrimEllipsis);
@@ -49,12 +49,17 @@ internal sealed partial class MapHead(bool tight, Action<int>? type = null, Acti
 
     /// <summary>Another map, or another coast.</summary>
     /// <param name="coast">The number of the coast, or nothing on a map made by hand.</param>
-    public void Show(string name, int? coast)
+    /// <param name="more">Another map can be had with one press too, not only another coast.</param>
+    public void Show(string name, int? coast, bool more = false)
     {
         _name.Text = name;
         bool types = _row != null && (_typed > 0 || _field.HasFocus() && _field.Text != Number); // his digits stay
         _number = coast ?? 0;
-        if (_row != null) _row.Visible = coast != null;
+        if (_row != null)
+        {
+            _row.Visible = coast != null || more;
+            foreach (Control part in _row.GetChildren().OfType<Control>().Where(p => p != Another)) part.Visible = coast != null; // only a drawn coast has a number
+        }
         Fit();
         if (_row != null && !types) WriteNumber();
     }

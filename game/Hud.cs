@@ -127,7 +127,7 @@ public abstract partial class HudPart(Hud hud) : Control
     public override void _Process(double delta)
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
-        bool points = Rests > 0 && Covers(hud.Mouse), moves = (points || _pointed) && (hud.MouseMoves || points != _pointed);
+        bool points = Covers(hud.Mouse), moves = (points || _pointed) && (hud.MouseMoves || points != _pointed);
         if (Rests > 0 && Clock < _next && !hud.Stirs && !moves && !Language.Watches) return; // the test of the languages reads what is painted
         _pointed = points;
         // After a key all panels are painted together. The next time they take turns again, so that no picture has to paint all of them.
@@ -135,10 +135,14 @@ public abstract partial class HudPart(Hud hud) : Control
         QueueRedraw();
     }
 
+    /// <summary>The letters of the shortcuts stand on the keys only while the mouse is on this panel. The card under the mouse always has them.</summary>
+    protected bool ShowsKeys => _pointed || Look.AllKeys;
+
     public override void _Draw()
     {
         using Spent.Block _ = Spent.Of(Spent.Part.Panels);
         if (Battle.IsQueuedForDeletion()) return; // the next match may have other teams already
+        Look.Fresh(); // a tile of a page in Arabic may have been the last
         _areas.Clear();
         _buttons.Clear();
         hud.Sight.Refresh(Battle.Camera);

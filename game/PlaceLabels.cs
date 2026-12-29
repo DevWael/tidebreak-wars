@@ -49,7 +49,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         Color colour = place.Holder < 0 ? Ink : Sides.ColourOf(place.Owner);
         int shown = Sides.Many ? place.Taker >= 0 ? place.Taker : place.Holder : -1;
         string name = T(mark.Name).Caps(), state = StateOf(place);
-        float wide = Math.Max(Wide(name, 17, Title), Wide(state, 15) + (shown >= 0 ? 18 : 0)) + 46;
+        float wide = Math.Max(Wide(name, Kit.Mark, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
         var box = new Rect2(at.X - wide / 2, at.Y - 42, wide, changes ? 50 : 42);
         box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
         if (Hud.IsUnderPanel(box)) return;
@@ -60,9 +60,9 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         // A strip of his colour at the left: a plate of a vent has none.
         if (place.Holder >= 0) DrawRect(new Rect2(box.Position + new Vector2(1, 1), 4, box.Size.Y - 2), colour);
         Icon(this, IconOf(mark.Kind), box.Position + new Vector2(20, 20), 24, place.Holder < 0 ? new Color(Ink, 0.75f) : colour);
-        Plain(this, box.Position + new Vector2(37, 18), name, 17, Ink, font: Title);
+        Plain(this, box.Position + new Vector2(37, 18), name, Kit.Mark, Ink, font: Title);
         if (shown >= 0) Sides.Draw(this, box.Position + new Vector2(44, 29.5f), 5.5f, shown);
-        Plain(this, box.Position + new Vector2(shown >= 0 ? 55 : 37, 35), state, 15, place.Contested ? Gold : Quiet);
+        Plain(this, box.Position + new Vector2(shown >= 0 ? 55 : 37, 35), state, Kit.Mark, place.Contested ? Gold : Quiet);
         if (!changes) return;
         var bar = new Rect2(box.Position.X + 8, box.End.Y - 9, wide - 14, 5);
         DrawRect(bar, new Color(1, 1, 1, 0.14f));
@@ -81,9 +81,9 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         string how = place.Holder == Sides.Own ? T("Yours. Enemy soldiers can take it.") : T("Take it with soldiers. Engineers are faster.");
         if (Battle.Replay != null) how = StateOf(place); // nobody can take it
         if (Battle.Replay == null && place.Holder != Sides.Own && !Map.NeverCloses(Mover.Land, mark.Cell)) how += Battle.Tides.Still ? "" : " " + (Map.IsClosed(Mover.Land, mark.Cell, now.Tick) ? T("Only at low water.") : T($"Floods in {Minutes(Map.UntilClosed(Mover.Land, mark.Cell, now.Tick))}."));
-        (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, new Color("c9dae2"))];
+        (string Text, Color Colour)[] parts = [(GivesOf(Battle, mark), Ink), (how, Kit.Quiet)];
         Said = $"{T(mark.Name)}. {string.Join(" ", parts.Select(p => p.Text))}";
-        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, 17) + 5) - 7;
+        float room = WideCard - 2 * Edge, high = 2 * Edge + parts.Sum(p => Tall(p.Text, room, Kit.Mark) + 5) - 7;
         float y = plate.Position.Y - high - 6;
         if (y < 8) y = plate.End.Y + 6;
         var box = new Rect2(new Vector2(plate.GetCenter().X - WideCard / 2, y).Clamp(new Vector2(8, 8), Size - new Vector2(WideCard + 8, high + 8)), new Vector2(WideCard, high));
@@ -92,8 +92,8 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         float down = box.Position.Y + Edge;
         foreach ((string text, Color colour) in parts)
         {
-            Lines(this, new Vector2(box.Position.X + Edge, down + 13), text, room, 17, colour);
-            down += Tall(text, room, 17) + 5;
+            Lines(this, new Vector2(box.Position.X + Edge, down + 13), text, room, Kit.Mark, colour);
+            down += Tall(text, room, Kit.Mark) + 5;
         }
     }
 }
