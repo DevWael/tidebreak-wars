@@ -90,6 +90,7 @@ public partial class Firsts(Main main, string parts) : Node
         string map = Main.WantedMap ?? MatchChoice.FirstMap;
         MatchSetup setup = (Main.WantedTeams(3, false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
+        if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
@@ -99,6 +100,8 @@ public partial class Firsts(Main main, string parts) : Node
             case "kinds": await Kinds(); break;
             case "powers": await Powers(); break;
             case "wild": await Wild(); break;
+            case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
+            case "lower": await Lower(); break;
             default: GD.Print($"no part {part}"); break;
         }
         _counts = false;
@@ -190,6 +193,26 @@ public partial class Firsts(Main main, string parts) : Node
             _counts = false;
         }
     }
+
+    // What a step down of the graphics makes anew: the picture settings one after the other, then the same with fewer lines.
+    private async Task Lower()
+    {
+        await Wait(20);
+        for (int level = 3; level >= 0; level--)
+        {
+            _what = $"preset {Video.Presets[level]}"; // no text
+            ulong before = Shaders, all = Graphics.Compiled();
+            long from = Stopwatch.GetTimestamp();
+            Video.SetPreset(level, save: false);
+            await Frames(1);
+            double first = 0;
+            for (int n = 0; n < 6; n++) { long one = Stopwatch.GetTimestamp(); await Frames(1); first = Math.Max(first, Stopwatch.GetElapsedTime(one).TotalMilliseconds); }
+            GD.Print($"LOWER {_what}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, longest picture {first:F0} ms, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s");
+            await Wait(8);
+        }
+    }
+
+    private static ulong Shaders => Ahead.Shaders;
 
     private async Task Wild()
     {
