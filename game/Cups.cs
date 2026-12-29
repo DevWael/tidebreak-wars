@@ -35,7 +35,7 @@ internal static class Cups
     }
 }
 
-/// <summary>One line for the whole evening: at the left everybody with his cups, the best first, and then each match with its coast and the flags of those who won it.</summary>
+/// <summary>One line for the whole evening: at the left everybody with his cups, the best first, and then each match with its cup and the flags of those who won it.</summary>
 public sealed partial class EveningStrip : Control
 {
     private Evening _evening;
@@ -66,19 +66,22 @@ public sealed partial class EveningStrip : Control
         // Everybody has a plate. From five people on they stand in two rows.
         Companion[] all = _people ? [.. Ranked] : [];
         int rows = all.Length > 4 ? 2 : 1, columns = (all.Length + rows - 1) / rows, most = all.Select(f => _evening.CupsOf(f.Key)).DefaultIfEmpty().Max();
-        float gap = 10, high = (Size.Y - 14 - gap * (rows - 1)) / rows, wide = Math.Clamp((Size.X * 0.62f) / Math.Max(1, columns) - gap, 120, 250), x = 10;
+        // The matches get what they need first: with many of them the plates and the tiles are narrow.
+        int games = _evening.Games.Length;
+        float gap = 10, side = Size.Y - 14, high = (side - gap * (rows - 1)) / rows, least = rows == 2 ? 150 : 180;
+        float rest = Size.X - 20 - columns * (least + gap), tile = Math.Clamp(rest / Math.Max(1, games) - 6, side * 0.72f, Math.Max(side * 0.72f, Math.Min(side, 112)));
+        float wide = columns == 0 ? 0 : Math.Clamp((Size.X - 20 - Math.Min(games, 10) * (tile + 6)) / columns - gap, least, 300), x = 10;
         for (int n = 0; n < all.Length; n++) Plate(all[n], new Rect2(x + n % columns * (wide + gap), 6 + n / columns * (high + gap), wide, high), most);
         x += columns * (wide + gap) + (_people ? 8 : 0);
 
         // The matches: as many as fit, the last one at the end.
-        float side = Size.Y - 14, tile = side * 1.5f;
-        int room = Math.Max(1, (int)((Size.X - x - 6 + 8) / (tile + 8)));
-        if (!_people) x = (Size.X - Math.Min(room, _evening.Games.Length) * (tile + 8) + 8) / 2;
+        int room = Math.Max(1, (int)((Size.X - x) / (tile + 6)));
+        if (!_people) x = (Size.X - Math.Min(room, games) * (tile + 6) + 6) / 2;
         foreach ((Played game, int at) in _evening.Games.TakeLast(room).Select((g, n) => (g, n)))
         {
-            bool last = _new > 0 && at == Math.Min(room, _evening.Games.Length) - 1;
+            bool last = _new > 0 && at == Math.Min(room, games) - 1;
             Match(game, new Rect2(x, 6, tile, side), last ? comes : 1);
-            x += tile + 8;
+            x += tile + 6;
         }
         Look.Straight(this);
     }
@@ -103,9 +106,9 @@ public sealed partial class EveningStrip : Control
             Cups.Draw(this, new Vector2(box.End.X - 42, box.GetCenter().Y), 22, cups > 0 ? Menu.Gold : new Color("5c6b74"));
             return;
         }
-        Look.Plain(this, new Vector2(left, box.Position.Y + box.Size.Y * 0.36f), one.Name, Menu.Letters(one.Name, 24, room, Look.Title), leads ? Menu.Gold : Menu.Ink, font: Look.Title);
-        float y = box.Position.Y + box.Size.Y * 0.70f, step = 24;
-        if (cups * step <= room) for (int n = 0; n < Math.Max(cups, 1); n++) Cups.Draw(this, new Vector2(left + 10 + n * step, y), 26, cups > 0 ? Menu.Gold : new Color("44525b"));
+        Look.Plain(this, new Vector2(left, box.Position.Y + box.Size.Y * 0.36f), one.Name, Menu.Letters(one.Name, box.Size.Y > 110 ? 30 : 24, room, Look.Title), leads ? Menu.Gold : Menu.Ink, font: Look.Title);
+        float y = box.Position.Y + box.Size.Y * 0.70f, step = box.Size.Y > 110 ? 30 : 24;
+        if (cups * step <= room) for (int n = 0; n < Math.Max(cups, 1); n++) Cups.Draw(this, new Vector2(left + 12 + n * step, y), step + 2, cups > 0 ? Menu.Gold : new Color("44525b"));
         else
         {
             Cups.Draw(this, new Vector2(left + 10, y), 28, Menu.Gold);
@@ -113,32 +116,27 @@ public sealed partial class EveningStrip : Control
         }
     }
 
+    // The cup, and below it the flag of who has won it. The coast would be too small to be known again.
     private void Match(Played game, Rect2 box, float strength)
     {
         if (strength <= 0) return;
         if (strength < 1) box = box.Grow(18 * (1 - strength));
-        if (Cups.Coast(game.Map) is { } picture)
-        {
-            Vector2 size = picture.GetSize(), part = box.Size / Math.Max(box.Size.X / size.X, box.Size.Y / size.Y);
-            Look.Unmirrored(this, picture, box, new Color(0.8f, 0.8f, 0.8f, strength), new Rect2((size - part) / 2, part));
-        }
-        else CoastSign.Chart(this, box, null);
-        // The flags of who won, and nothing for a match that all have lost.
         Companion[] won = [.. game.Won.Select(_evening.Find).OfType<Companion>()];
-        float band = box.Size.Y * 0.46f;
-        DrawRect(new Rect2(box.Position.X, box.End.Y - band, box.Size.X, band), new Color(Menu.Dark, 0.78f * strength));
-        float flag = band * 0.62f, wide = Math.Min(flag * 1.5f, (box.Size.X - 34) / Math.Max(1, won.Length) - 4), x = box.Position.X + 30, y = box.End.Y - band / 2;
-        Cups.Draw(this, new Vector2(box.Position.X + 16, y), band * 0.66f, won.Length > 0 ? new Color(Menu.Gold, strength) : new Color("5c6b74") { A = strength });
-        foreach (Companion one in won)
+        bool mine = game.Won.Contains(_me);
+        DrawRect(box, new Color(mine ? Menu.Gold.Darkened(0.72f) : new Color("0f2733"), 0.9f * strength));
+        DrawRect(box.Grow(-0.75f), new Color(mine ? Menu.Gold : Look.Brass, 0.7f * strength), false, 1.5f);
+        float u = box.Size.Y / 100, middle = box.GetCenter().X;
+        Look.Icon(this, Cups.SignOf(game.Way), box.Position + new Vector2(13, 14), 17, new Color(Menu.Quiet, strength));
+        Cups.Draw(this, new Vector2(middle, box.Position.Y + 28 * u), 38 * u, won.Length > 0 ? new Color(Menu.Gold, strength) : new Color("44525b") { A = strength });
+        if (won.Length == 0) return;
+        int columns = won.Length switch { 1 => 1, <= 4 => 2, _ => 3 }, rows = (won.Length + columns - 1) / columns;
+        float room = 46 * u, wide = Math.Min((box.Size.X - 12) / columns - 4, (room / rows - 4) * 1.5f), high = wide / 1.5f, top = box.Position.Y + 52 * u + (room - rows * (high + 4) + 4) / 2 - 2;
+        for (int n = 0; n < won.Length; n++)
         {
-            var at = new Rect2(x, y - wide / 3, wide, wide / 1.5f);
-            if (Nation.Find(one.Country) is { } nation) Look.Unmirrored(this, nation.Flag, at, new Color(1, 1, 1, strength));
-            DrawRect(at, new Color(one.Colour >= 0 ? Sides.Shade(one.Colour) : Menu.Quiet, strength), false, 2.5f);
-            x += wide + 4;
+            int row = n / columns, inRow = Math.Min(columns, won.Length - row * columns);
+            var at = new Rect2(middle + (n % columns - inRow / 2f) * (wide + 4) + 2, top + row * (high + 4), wide, high);
+            if (Nation.Find(won[n].Country) is { } nation) Look.Unmirrored(this, nation.Flag, at, new Color(1, 1, 1, strength));
+            DrawRect(at, new Color(won[n].Colour >= 0 ? Sides.Shade(won[n].Colour) : Menu.Quiet, strength), false, rows > 2 ? 1.5f : 2.5f);
         }
-        var sign = box.Position + new Vector2(17, 16);
-        DrawCircle(sign, 13, new Color(Menu.Dark, 0.8f * strength), true, -1, true);
-        Look.Icon(this, Cups.SignOf(game.Way), sign, 17, new Color(Menu.Ink, strength));
-        DrawRect(box.Grow(-0.75f), new Color(Look.Brass, 0.7f * strength), false, 1.5f);
     }
 }

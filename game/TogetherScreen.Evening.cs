@@ -22,7 +22,7 @@ public sealed partial class TogetherScreen
         if (_session!.Evening is not { IsEmpty: false } evening) return;
         int seen = _seen.GetValueOrDefault(evening.Id);
         _seen[evening.Id] = evening.Games.Length;
-        body.AddChild(_strip = new EveningStrip(evening, Identity.Passport.Print, seen < evening.Games.Length ? 1 : 0) { Name = "Evening", CustomMinimumSize = new Vector2(0, _tight ? 92 : 112) }); // no text
+        body.AddChild(_strip = new EveningStrip(evening, Identity.Passport.Print, seen < evening.Games.Length ? 1 : 0) { Name = "Evening", CustomMinimumSize = new Vector2(0, _tight ? 92 : evening.Friends.Length <= 4 ? 144 : 112) }); // no text
     }
 
     // ---- The evening before ----
