@@ -358,6 +358,7 @@ public partial class Main : Node
             // What is seen and what the rules know of the land do not need each other.
             Task seen = Beside.Run(() => LoadClock.Of("the land", () => Landscape.Of(setup.Map).Prepare()));
             MatchState state = LoadClock.Of("the match", begin);
+            if (replay == null) LoadClock.Of("room for its saves", state.MakeReady); // no text
             seen.GetAwaiter().GetResult();
             return state;
         });
