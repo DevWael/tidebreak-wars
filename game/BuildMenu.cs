@@ -180,7 +180,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             ink = Ink;
         }
         else if (stands) says = type.Upgrade != null ? T("Done").Caps() : T("BUILT");
-        else if (!can) sign = "lock"; // what is missing stands in the card under the mouse
+        else if (!can) sign = "lock"; // what opens it stands large in the card under the mouse
         else
         {
             (says, ink) = ($"{own.Price[index]:N0}", dear ? Bad : Ink);
@@ -190,16 +190,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         for (int n = 0; n < called.Length; n++)
             Plain(this, new Vector2(left, picture.End.Y + 16 + n * nameHigh - (Language.Rtl ? 2 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
-        bool opened = sign == "lock" && own.Wanted(index) >= 0;
-        if (sign != "") Icon(this, sign, new Vector2(says == "" && !opened ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
-        // What opens it: a small bright picture of the building that is missing. Its name is in the card under the mouse.
-        if (opened)
-        {
-            var small = new Rect2(line.End - new Vector2(46, 24), 44, 22);
-            Photo(this, Battle.Match.World.Types[own.Wanted(index)], small, Colors.White);
-            DrawRect(small, Kit.Corner, false, 1.5f);
-        }
-
+        if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
 
         Straight(this);
@@ -282,7 +273,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         List<(string, string, Color)> facts = [("vent", $"{own.Price[type]:N0}", own.Money < own.Price[type] ? Bad : Gold), ("clock", Minutes(own.Lack[type] == Lack.None ? own.Ticks[type] : upgrade.BuildTicks), Kit.Quiet)];
         List<(string, string, Color)> lines = Country.Find(upgrade.Army) is { } owner ? [(T("Only for"), Nation.Find(owner.Id)?.Name ?? owner.Id, Gold)] : [];
         string why = own.Why(type);
-        return new TipCard([.. facts], [.. lines], why == "" ? MoneyIn(own, type) : why, Kit.Changed, own.Jobs.Any(j => j.Type == type) ? Pad.OrCancel(T("Right-click: cancel")) : "");
+        return new TipCard([.. facts], [.. lines], why == "" ? MoneyIn(own, type) : why, Kit.Changed, own.Jobs.Any(j => j.Type == type) ? Pad.OrCancel(T("Right-click: cancel")) : "", Opens: Opens(own, type));
     }
 
     private TipCard Describe(BaseView own, UnitType type, int tick, int place)
@@ -317,6 +308,9 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         string why = why0;
         (string state, Color colour) = why != "" ? (why, Kit.Changed) : own.LacksCommand && type.Index == own.Command ? (T("Click to build it"), Good) : own.Money < own.Price[type.Index] && own.Income == 0 ? (Battle.Match.HasFields ? T("Not enough money") : T("You need a vent for money"), Bad) : MoneyIn(own, type.Index) is { Length: > 0 } soon ? (soon, Bad)
             : all && !type.IsBuilding && own.Ticks[type.Index] >= 0 ? ($"{InTime(type, tick, tick + own.Ticks[type.Index], Battle.Tides)}", Sea) : ("", soft);
-        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns);
+        return new TipCard([.. facts], [.. lines], state, colour, type.IsBuilding || Pad.InUse ? Pad.OrCancel(T("Right-click: cancel")) : all ? T($"Shift-click: order {WithShift}.  Right-click: cancel") : Settings.Has(Habit.Hints) ? T($"Shift-click: order {WithShift}.  {Keys.AltName}: more") : "", drowns, Opens(own, type.Index));
     }
+
+    /// <summary>The building that opens a locked card.</summary>
+    private UnitType? Opens(BaseView own, int type) => own.Wanted(type) is >= 0 and var wanted ? Battle.Match.World.Types[wanted] : null;
 }
