@@ -53,18 +53,18 @@ On the battle screen 16 is allowed too (`Kit.Mark`): at units and places, and fo
 
 Measures and weights were written before anything was changed. Judges are fresh in every round, look at the same pages and know no earlier score.
 
-| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 |
-| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 |
-| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 |
-| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 |
-| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 |
-| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 |
-| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 |
-| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 |
-| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 |
-| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** |
+| Measure | Weight | Start | Round 1 | Round 2 | Round 3 | 0.22 | Round 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hierarchy | 16 | 72, 72 | 76, 74 | 79, 78 | 78, 80 | 82, 80 | 84, 82 |
+| One look for one thing | 16 | 64, 66 | 72, 70 | 76, 76 | 76, 76 | 72, 72 | 80, 74 |
+| Calm | 14 | 58, 58 | 68, 64 | 72, 68 | 70, 70 | 74, 74 | 78, 77 |
+| Understood without help | 14 | 62, 64 | 70, 66 | 72, 74 | 72, 75 | 72, 73 | 78, 74 |
+| Alignment and rhythm | 10 | 66, 68 | 74, 72 | 77, 76 | 78, 78 | 76, 74 | 82, 77 |
+| Readable | 10 | 64, 66 | 72, 70 | 75, 74 | 74, 74 | 78, 76 | 80, 76 |
+| Beauty and character | 10 | 76, 76 | 77, 78 | 81, 80 | 82, 82 | 84, 84 | 86, 84 |
+| States | 4 | 70, 70 | 74, 72 | 79, 76 | 79, 76 | 76, 76 | 80, 76 |
+| Right to left, largest letters | 6 | 74, 72 | 80, 80 | 83, 82 | 84, 84 | 84, 84 | 88, 84 |
+| **Mean** | 100 | **66.4, 67.3** | **73.1, 70.9** | **76.4, 75.5** | **76.1, 76.7** | **77.0, 76.4** | **81.4, 77.9** |
 
 **Round 1** changed: the steps and parts; the rules as ten rows with pictures; teams and level of seven computers as two fields; one size of names on tiles; gameplay in two columns without a picture; both portraits on the loading page; the end in one column; blue for everything that is chosen, also in the battle.
 
@@ -121,3 +121,29 @@ What both judges want to see for 90, the heaviest first:
 3. A row is one press that opens one panel (country, level, colour, side). At rest no small arrows: they were put there in round 3 because two judges could not see what can be pressed, and are now about thirty.
 4. One sign each: blue is chosen, the green word is ready and no tick, gold is only the main key, a small dot is changed.
 5. The first screen without edges of the dark ground and without glow around letters; the set-up with only the places that can be used.
+
+## Round 5: one page before a match, and a calm battle
+
+All five were built, on all pages, and also joined in 0.22 (design/shots/round-5-0.22.jpg). Two fresh judges, the same pages and measures: 76.7 became 79.7.
+
+| Page | Before | Now |
+| --- | --- | --- |
+| First screen, with a picture of its film | 85, 82 | 87, 83 |
+| Rules | 84, 86 | 86, 82 |
+| Set-up for eight | - | 84, 81 |
+| Settings, gameplay | 78, 78 | 83, 78 |
+| Set-up | 77, 76 | 81, 79 |
+| Placing a building | - | 84, 76 |
+| End of a match | 82, 79 | 80, 77 |
+| Play together | 72, 73 | 79, 76 |
+| Busy battle | 69, 70 | 75, 68 |
+
+The battle did not get slower: before and after in turn on a quiet computer, five runs each, the scripts of a picture took 3.99 ms and 4.03 ms in the middle (`--weigh=fight`, Storm Coast, without a graphics card).
+
+What both judges still name, the heaviest first:
+1. The busy battle: blue frames on two keys in one row of tabs (the open tab and the star), names and sentences that lie on the field, small names and prices on the cards.
+2. The quiet keys at the foot have two forms: bare letters on pages with a main key, a frame in the settings and at the end of a match.
+3. The end of a match tells the result four times and shows the flag of the enemy twice.
+4. A locked card says that it is locked, but not what opens it.
+5. QUICK MATCH beside PLAY: it is not clear at once which one starts what.
+6. Discs without a number, and one size of free places here and another there.
