@@ -34,7 +34,7 @@ public sealed partial class WarShow(Main main, string how) : Node
         MatchChoice.Load();
         MatchChoice.SetCountry(Option("country") ?? "egypt"); // no text
         Main.Robots = true;
-        Passport me = Passport.New(Who, MatchChoice.Country);
+        var me = new Passport(Who, Who switch { "Nour" => 1UL, "Sami" => 2, "Lena" => 3, _ => 4 }, MatchChoice.Country); // those of CoastSample
         string[] parts = how.Split(':');
         Session session;
         if (IsHost)
@@ -54,7 +54,7 @@ public sealed partial class WarShow(Main main, string how) : Node
             await Until(() => end.Recalls > 3, "the war is played once more"); // no text
             await Shoot("replay"); // no text
             await Until(() => !end.Plays, "the end"); // no text
-            await Wait(1);
+            await Wait(12);                                     // the map moves aside and morning comes
             await Shoot("end"); // no text
             await Wait(3);
             return;
