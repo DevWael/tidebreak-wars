@@ -156,6 +156,7 @@ public sealed partial class Builder
         PlaceReady();
         if (!Saves) { OrderBuildings(); Settle(); OrderUnits(); BuyUpgrades(); }
         PermitAbilities();
+        CountScouts();
         LookAhead();
         SendCrews();
         TendNeighbours();
@@ -452,7 +453,7 @@ public sealed partial class Builder
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls || unit.Dome > 0)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => (_level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0) + _character.Scouts, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => MournsScouts ? 0 : (_level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0) + _character.Scouts, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
                 if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (NeedsSweeper && unit.Role == Role.Scout && count == 0 ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
@@ -849,7 +850,12 @@ public sealed partial class Builder
     /// </summary>
     private void Raid()
     {
-        if (_character.Raid == 0) return;
+        if (_character.Raid == 0)
+        {
+            // Those who drew the enemy away from a landing come back to the army.
+            foreach (int i in _mine) if (_role[i] == Post.Raider && _world.Order[i] == OrderKind.None && _world.Aim[i] < 0) _role[i] = Post.Army;
+            return;
+        }
         if (_character.Packs > 1 || _character.Stays > 0) { RaidInPacks(); return; }
         int[] raiders = [.. _mine.Where(i => _role[i] == Post.Raider)];
         if (raiders.Length > 0)
@@ -966,7 +972,7 @@ public sealed partial class Builder
             ready = [.. ready.TakeWhile(i => (sent += _world.TypeOf(i).Cost) <= MostSent * OneStrong)];
         }
         foreach (int i in ready) _role[i] = Post.Attacker;
-        Send(ready, target, land);
+        Send(ready, target, land, !land);
         if (land) (_army, _strikes) = (Math.Min(Math.Min(26, _habits.Largest), _army * (300 + _character.Grows) / 300), tide);
         _attacks++;
     }

@@ -99,6 +99,55 @@ public class CharacterTests
         Assert.True(iran > 5, $"{iran}");
     }
 
+    /// <summary>Whoever likes scouts does not spend all that it earns on new ones, when the enemy shoots down every one that comes near.</summary>
+    [Fact]
+    public void Shooting_down_scouts_does_not_ruin_who_likes_them()
+    {
+        int shot = 0;
+        Parallel.For(1, 7, n =>
+        {
+            Match match = Between("usa", "russia", BotLevel.Hard, (ulong)n);
+            World world = match.World;
+            int theirs = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 1 && world.TypeOf(i).Role == Role.Command);
+            (long x, long y) = (world.X[theirs], world.Y[theirs]);
+            while (match.Winner < 0 && world.Tick < 16 * 60 * Tide.TicksPerSecond)
+            {
+                match.Step();
+                for (int i = 0; i < world.Count; i++)
+                {
+                    if (!world.Alive[i] || world.Player[i] != 0 || world.TypeOf(i).Role != Role.Scout || Math.Abs(world.X[i] - x) + Math.Abs(world.Y[i] - y) > 300_000) continue;
+                    world.Remove(i, EventKind.Destroyed);
+                    Interlocked.Increment(ref shot);
+                }
+            }
+        });
+        Assert.InRange(shot, 6, 6 * 15);
+    }
+
+    /// <summary>His tanks turn round while the way home is still open. Of those of somebody else some are still out there when the sea is back.</summary>
+    [Fact]
+    public void Who_goes_home_with_the_sea_turns_round_in_time()
+    {
+        int germany = Late("germany"), usa = Late("usa");
+        Assert.True(3 * germany < usa, $"germany {germany}, usa {usa}");
+
+        static int Late(string country)
+        {
+            int late = 0;
+            Parallel.For(2, 18, n =>
+            {
+                Match match = Between(country, "russia", BotLevel.Medium, (ulong)n / 2, n % 2 == 0 ? Map.WaddenSea : "Nile Delta");
+                World world = match.World;
+                while (match.Winner < 0 && world.Tick < 26 * 60 * Tide.TicksPerSecond)
+                {
+                    match.Step();
+                    if (world.Map.Clock.At(world.Tick) is Tide.RisingAt or Tide.RisingAt + 15 * Tide.TicksPerSecond) Interlocked.Add(ref late, match.BuilderOf(0)!.Out.Count(o => !o.Raids && world.Kind[o.Unit] == Mover.Land));
+                }
+            });
+            return late;
+        }
+    }
+
     [Fact]
     public void Who_moves_with_the_water_sends_no_tank_while_it_stands()
     {
