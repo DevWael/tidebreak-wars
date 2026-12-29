@@ -90,6 +90,7 @@ join)
         ffmpeg -v error -y -f concat -safe 0 -i "$list/$n.txt" -c copy "$list/$n.mkv"
         there=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 "$list/$n.mkv" | tr -dc 0-9)
         [ "$there" = $count ] || { echo "Part $n has $there pictures and not $count"; exit 1; }
+        python3 tools/film_mend.py --mend "$list/$n.mkv" # discs of light that are there for one picture only
     done
     # Each part melts into the next, and the last one into the first, so that nobody sees where it begins again. From the middle of the first part, which is home.webp, to
     # the same picture of its second showing.
