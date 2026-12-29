@@ -164,7 +164,7 @@ The list in part 7 has one row for each file, with twelve parts between ` | `:
 | 4 | at least 8.5 | Alarm, triumph, real annoyance |
 | 5 | at least 10 | The peak of the evening: victory, the strike, the sea at the door |
 
-These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
+These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the commander of North Korea, `unit-drone`, `unit-redtank`, `unit-redboat`, Station Nine and Eleven) never need more than 7.5: also with feeling 4 and 5: there it means a longer stop, a longer word, a breath that catches, not a higher voice. Do not make them act.
 
 ### When each kind of line is heard
 
@@ -173,8 +173,8 @@ This is taken from the code of the game. `longest` already knows it.
 | Lines | What is happening | What the voice has to do |
 |---|---|---|
 | `flood_soon` `ebb_soon` `strike`, all `..._risk` | A siren howls, he looks at a fight somewhere else, and has 5 to 15 seconds | Full speed from the first sound, over in two to three seconds. The first word is a hand on his arm. Danger, place (**العالي**, **الغويط**, **الأحمر**) and number (**عشر ثواني**) are the clearest words |
-| `attacked` `base_attacked` `hq_danger` `air_raid` `capturing` `vent_threat` `hacked` | It happens where he does not look, up to six times in a match | A pull at the sleeve. One must hear a ladder: a unit, the base, the main building |
-| `..._lost` `bridge_down` `tank_drowned` | Too late already | One breath, a little lower, then back to work. No funeral. Only `command_lost` may stop the heart |
+| `attacked` `base_attacked` `hq_danger` `air_raid` `capturing` `vent_threat` `hacked` | It happens where he does not look, up to six times in a match | A pull at the sleeve. One must hear a ladder: `attacked` (a unit), `base_attacked`, `hq_danger` (the main building). Make these three of a person one after the other and compare them |
+| `..._lost` `bridge_down` `tank_drowned` | Too late already | One breath, then back to work. No funeral. How it hurts is a matter of temper: not all ten get low and slow. Only `command_lost` may stop the heart |
 | `ready` `sold` `bad_place` `no_money` and the like | He builds and has a plan in his head | Light, thrown over the shoulder. The tenth time must not hurt. Only `low_power` matters: the whole base gets slow, and he has to do something |
 | `welcome` `winning` `losing` `victory` `defeat` | Once in a match | Here is room. Victory is the peak of the evening, defeat an arm around the shoulder |
 | Crews (`v_...`) | He has clicked and already looks at the next thing. One crew answers every ten seconds at most, and anything important cuts it off | One second, and one knows who it is. **When `longest` is 1.6 or less, the finished file must not be longer than 1.6 s:** the game plays longer ones only every fourth time. Stops in them are very short, also with people who like to wait. The few longer lines are treats |

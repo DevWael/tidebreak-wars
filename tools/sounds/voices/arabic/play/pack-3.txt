@@ -23,7 +23,7 @@ a_france_base_attacked0 | [no charm, high and piercing] القاعدة [races, b
 a_france_hq_danger0 | [one torn breath, racing] المبنى الرئيسي [falls apart in the mouth] بينهار! [fresh gulp, bellows it raw] صلّحه!
 a_france_building_lost0 | [quiet, folding a card] مبنى راح [barely touched] يا فندم... [eyes down, honestly bare] آسف، [small bow, manners return] على حساب المحل.
 a_france_command_lost0 | [slow, every manner gone] المبنى الرئيسي [opens and falls, no floor] راح... [dry swallow, tiny lift] وبقينا [sits down low, half smile] ع الرصيف.
-a_france_unit_lost0 | [low, counting the chairs] واحد مننا [thins out, looks away] مارجعش... [turns the glass over] كرسيه [lays a hand on it] محجوز.
+a_france_unit_lost0 | [low, counting the chairs] واحد مننا [thins out, looks away] مارجعش... [turns the glass over, slower] كرسيه [lowest, soft but certain] محجوز.
 a_france_ship_lost0 | [murmurs towards the water] مَركِب [sinks a full step] غِرقِت... [follows the loose rope] رصيفها [no breath left behind it] فاضي.
 a_france_air_lost0 | [looks up, then down] طيارة وِقعِت... [tiny sigh, brushes the sleeve] كانت [finest word, held like crystal] شيك.
 a_france_air_raid0 | [charm gone, highest, a warning bell] طيارات [tumbles after it, breathless] العَدوّ جاية [drops, clipped, through the nose] من غير حجز!
@@ -67,12 +67,12 @@ a_china_ice_ship_risk0 | [sees the gate, hoarse] التلج [strains with his wh
 a_china_ice_broken0 | [slow, brittle] التلج اتكسر [sinks a step, every sound clear] تحت دبابة... [taps his own chest] حسبناها [red pen on himself, falling] غَلَط.
 a_china_vent_taken0 | [reads it out, even] النبع لينا. [pencil strokes down, lower] علامة [flicks up, crisp] صَحّ.
 a_china_vent_taken1 | [caught smiling, lifts] نبع كمان! [turns to the class, proud] الحركة دي [dictates with raised pencil] هتيجي في الامتحان!
-a_china_vent_lost0 | [glances up, frowning] خَدوا نبع مننا! [clicks the tongue, stern] ناقص [scribbles it in the margin] دَرَجة.
-a_china_vent_lost1 | [slaps the ruler down] نبع تاني ضاع! [nose breath, turns the card] مجموعك [slides down, lets him read] نِزِل.
-a_china_vent_threat0 | [spots the trick, fast] العَدوّ هياخد [one step higher, pointed] النبع! [claps, loudest, sharp s] اسبقه [quick push, falling] بحركة!
-a_china_attacked0 | [snaps like chalk, short] بيضربوا علينا! [lower, hands it over] دورك [tiny stop, clapped out high] تِرُدّ.
-a_china_base_attacked0 | [jolted, high and short] القاعدة بتتضرب! [gulps, lower, snatches it] سيب القلم [claps, loudest, open long vowel] وارجع!
-a_china_hq_danger0 | [voice tears, very fast] المبنى الرئيسي [wobbles, tips downward] هيقع! [gulps, low, like a knife] كِشّ مَلِك... [claps, full lungs, highest] صلّحه!
+a_china_vent_lost0 | [frowns, quick and rising] خَدوا نبع مننا! [clicks the tongue, stern, long aa] ناقص [scribbles it, fast and low] دَرَجة.
+a_china_vent_lost1 | [ruler slap, clipped] نبع تاني ضاع! [nose breath, slower] مجموعك [slides down step by step] نِزِل.
+a_china_vent_threat0 | [spots the trick, fast] العَدوّ هياخد [one step higher, pointed] النبع! [one clap, sharp s, loudest] اسبقه [quick push, falling] بحركة!
+a_china_attacked0 | [snaps like chalk, short] بيضربوا علينا! [lower, hands it over] دورك [tiny stop, then high, hard t] تِرُدّ.
+a_china_base_attacked0 | [jolted, high and short] القاعدة بتتضرب! [gulps, lower, snatches it] سيب القلم [sends him running, loudest, long vowel] وارجع!
+a_china_hq_danger0 | [voice tears, very fast] المبنى الرئيسي [wobbles, tips downward] هيقع! [gulps, low, like a knife] كِشّ مَلِك... [full lungs, highest, one long blow] صلّحه!
 a_china_building_lost0 | [dry, falls once] خِسِرنا مبنى. [short straight stroke, clipped] اشطبه [lifts, brisk, page turns] وكمّل.
 a_china_command_lost0 | [stunned, halting, hoarse] المبنى الرئيسي وِقِع! [blows dust, low and stubborn] الدور ماخلصش... [stop, then firm, lifted high] كمّل!
 a_china_unit_lost0 | [finger down the register] خِسِرنا واحد... [breathes the word out softly] يا [pencil lies still, voice sinks] خسارته.
@@ -81,9 +81,9 @@ a_china_air_lost0 | [reads aloud, waits for an answer] طيارة وِقعِت..
 a_china_air_raid0 | [quick, high from the window] طيارات جاية! [asks in a hurry, rising] الإجابة: [claps, hard and low] المدافع!
 a_china_submarine0 | [low, then a tiny stop] فيه [exam word, dark and clear] غوّاصة [short, points down] تحت... [through the teeth, hard k] سكوت [quick, sweeps them flat] يا فَصل.
 a_china_bridge_down0 | [unbothered, one wipe] الكوبري وِقِع. [eager breath, holds out chalk] هات [curious, tilts upwards] الحل التاني.
-a_china_capturing0 | [chair scrapes, high and short] المبنى بيتاخد! [outraged gasp, quick] بيغشّوا، [claps, loudest, drives them out] طلّعهم!
+a_china_capturing0 | [chair scrapes, high and short] المبنى بيتاخد! [outraged gasp, quick] بيغشّوا، [louder, pulls the l long] طلّعهم!
 a_china_captured0 | [loud, paper held high] خدنا المبنى! [stops, fights the pride] إجابة [loses, voice shines upward] نموزجية!
-a_china_hacked0 | [jerks, tries the handle] قفلوا لنا مبنى! [palm on the desk, slower] اهدى... [counts along with the pencil] سواني [settles down, sure of it] ويرجع.
+a_china_hacked0 | [jerks, high and quick] قفلوا لنا مبنى! [palm down, low and slow] اهدى... [counts along, even beats] سواني [settles down, sure of it] ويرجع.
 a_china_ready0 | [flat, back still turned] المبنى جاهز. [half turn, chalk squeaks up] فين [thrown away, writing again] مكانه؟
 a_china_special_ready0 | [book slaps shut, loud burst] وحدتنا الخاصة جاهزة! [drops low, gleeful and close] دي مش [boyish crack, rising] في المنهج!
 a_china_no_money0 | [reads down the column, level] الفلوس [stops first, rounds it slowly] صفر. [quick, hands the page back] راجع الحساب.

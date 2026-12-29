@@ -15,21 +15,21 @@ a_ukraine_ice_ship_risk0 | [bangs the pipe in rhythm] التلج هيحبس [squ
 a_ukraine_ice_broken0 | [begins briskly, voice thins out] التلج اتكسر... [turns a knob down, slower] ودبابة وِقعِت [barely voiced, stays down there] فيه.
 a_ukraine_vent_taken0 | [through teeth, wire between them] النبع بتاعنا! [spits the wire, rattles on] والتوصيلة شُغل [thumb up, grin bends it upward] إيدي!
 a_ukraine_vent_taken1 | [holds up two fingers, chirps] نبع كمان! [hums, rubs her hands] كده الشغل [licks the word, stretches it sweetly] يِحلَوّ.
-a_ukraine_vent_lost0 | [snatches it, pitch jumps] خطفوا [drops down, one eyebrow] النبع! [arm in the sleeve, off already] يلا نرجّعه!
-a_ukraine_vent_lost1 | [rattles it off, then clangs] نبع تاني راح! [stops dead, dry] لأ، [counts it on a finger] كده [leans on it, eyebrows up] كتير.
+a_ukraine_vent_lost0 | [snatches it, pitch jumps] خطفوا [drops down, dry] النبع! [off already, running upward] يلا نرجّعه!
+a_ukraine_vent_lost1 | [rattles it off, then clangs] نبع تاني راح! [stops dead, dry] لأ، [slower, half amused] كده [leans on it, long, low] كتير.
 a_ukraine_vent_threat0 | [finger shoots out, sharp] العَدوّ [runs down the word] عند النبع! [flaps both hands, hissing sh] مشّوه [sweeps the last crumb out] من هِنا!
 a_ukraine_attacked0 | [already talking, bright and fast] بيضربوا علينا! [half a breath, high whipcrack] رُدّوا!
 a_ukraine_base_attacked0 | [too loud, straight up] القاعدة [rattles it off, wide awake] بتتضرب! [falls, whistles on the s] ودني بتصفّر!
 a_ukraine_hq_danger0 | [over the crash, racing] المبنى الرئيسي [highest, slides sideways, long] هيقع! [gasps, lower, words like sparks] إحنا جوّاه!
 a_ukraine_building_lost0 | [quick start, crumbles at the end] مبنى راح... [small, under her breath] ده كان [speeds up, stubborn] شُغل [one cross stamp, high, short] إيدي!
 a_ukraine_command_lost0 | [dull thud, no grin] المبنى الرئيسي وِقِع! [coughs, catches speed again] بس أنا [climbs, almost cocky] لسه ع [bright, holds the line open] الخط!
-a_ukraine_unit_lost0 | [hands lie still, no push] خِسِرنا [lets each word sink] واحد مننا... [breath leaves, shakes her head] مش [sets it down, no grin] سهلة.
+a_ukraine_unit_lost0 | [no push, no grin, slower] خِسِرنا [lets each word sink] واحد مننا... [breath leaves, almost bare] مش [sets it down, low and still] سهلة.
 a_ukraine_ship_lost0 | [bursts out, then runs dry] مَركِب غِرقِت... [puffs, cross, climbs then lets go] يا خسارتها.
 a_ukraine_air_lost0 | [clicks the button, flat] طيارة وِقعِت... [swallows, tries once more, thin] ماردّتش [lets the button go] عليّا.
 a_ukraine_air_raid0 | [siren leap, straight to the top] طيارات [slides across the floor on it] جاية! [rips breath in, slams the switch] شغّلوا [barks two hard beats] الدفاع الجَوّي!
 a_ukraine_submarine0 | [mutters fast, lips nearly shut] فيه غوّاصة [drops to the floor, held] تحت... [close, sparks again] السمّاعة [tiny rising click of triumph] لقطتها.
-a_ukraine_bridge_down0 | [snap, both halves drop] الكوبري وِقِع! [cheeky breath, looks round] مين معاه [rubs fingers, rises like a hawker] لحام؟
-a_ukraine_capturing0 | [laughs in sheer disbelief] المبنى بيتسرق! [angry sniff, swings the wrench] طلّعوهم [kicks the door on it] برّه!
+a_ukraine_bridge_down0 | [snap, drops in two halves] الكوبري وِقِع! [cheeky breath, quick] مين معاه [long vowel, rises like a hawker] لحام؟
+a_ukraine_capturing0 | [laughs in sheer disbelief] المبنى بيتسرق! [angry sniff, faster] طلّعوهم [kicks it out, highest, hard b] برّه!
 a_ukraine_captured0 | [hugs it, trips over the start] خدنا المبنى! [shakes the can, rattling rhythm] اكتبوا [paints it large in the air] اسمنا [dabs the dot, short laugh] ع الباب!
 a_ukraine_hacked0 | [bursts out, insulted, high] اخترقونا! [quick, lower] مبنى [bitten off, dead stop] فَصَل... [fingers fly, faster] هرجّعه [snaps shut like a plug] حالًا!
 a_ukraine_ready0 | [tossed over the shoulder, quick] المبنى جاهز [grin, thrown away] يا نجم، [drops short and low] حُطّه.
@@ -81,7 +81,7 @@ a_iran_air_lost0 | [chin tilted up, dry murmur] طيارة وِقعِت... [foll
 a_iran_air_raid0 | [head snaps back, stone voice] طيارات العَدوّ جاية! [chops his breath, fist downward] وقّعوها!
 a_iran_submarine0 | [velvet breath, lips at microphone] فيه غوّاصة [sinks deep, stretched] تحتنا... [no breath, one dry word] سامع [exhales slowly with her] نَفَسها.
 a_iran_bridge_down0 | [murmurs, dropping low] الكوبري وِقِع... [breathes, almost listening] سِمِعت [dull splash on the kh] خبطته [ripples away, softer and softer] في المَيّة.
-a_iran_capturing0 | [half rises, growls] المبنى هياخدوه! [hard breath, broom across the threshold] اطردوهم!
+a_iran_capturing0 | [half rises, growls] المبنى هياخدوه! [hard breath, sweeps out, clipped] اطردوهم!
 a_iran_captured0 | [slow satisfaction, chest warm] المبنى لينا [nudges him with an elbow] يا غالي... [smile lifts it, a match flares] نوّرت [one pane after the other] شبابيكه.
 a_iran_hacked0 | [blinks, voice jerks awake] مبنى [thuds shut, pitch falls] ضلّم! [startled breath, quick mutter] حَدّ اخترقنا [snuffs it between two fingers] وطفّى النور!
 a_iran_ready0 | [to the knots, half voice] المبنى [warm, a shade deeper] جاهز، [draws it long, patient] مستنّي [bites it off, quiet] مكانه.
