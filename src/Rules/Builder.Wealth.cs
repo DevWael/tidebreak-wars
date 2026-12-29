@@ -71,7 +71,7 @@ public sealed partial class Builder
     {
         int wealth = Wealth;
         if (wealth == 0 || _crowded || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, wealth)) return -1;
-        if (PowerToCome < 15) return _plant;
+        if (PowerToCome < (HasManyHands ? PowerSpare : 15)) return _plant;
         int airfield = _match.Own(_player, Role.Airfield), barracks = _match.Own(_player, Role.Barracks);
         ReadOnlySpan<(int Type, int Most)> list = Spreads
             ? [(_hangar, 1 + _wants / 12), (_yard, 1 + _wants / 45 + _fleet / 10), (airfield, 1 + _wants / 35 + _aloft / 6000), (barracks, 1 + _wants / 45)]

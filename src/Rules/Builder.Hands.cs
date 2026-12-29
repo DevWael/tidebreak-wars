@@ -7,6 +7,7 @@ public sealed partial class Builder
 {
     private const int Looks = 420;                  // pieces of ground that it looks at each time, for all buildings together
     private readonly Dictionary<int, int> _spots = []; // for a type and a middle: how far out it has looked
+    private const int PowerSpare = 80;              // so much more than it uses: bombs fall on power plants too, and without power every battery is silent
     private const int Full = int.MaxValue;
     private int _spotsFrom;
 
@@ -16,7 +17,7 @@ public sealed partial class Builder
     {
         // After a while it begins again: something may have fallen since.
         if (_world.Tick - _spotsFrom > 60 * Second) { _spots.Clear(); _spotsFrom = _world.Tick; }
-        Job[] ready = [.. Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : j.Type == _plant && Me.LowPower ? 1 : WantsFlak && HitsJets(_world.Types[j.Type]) ? 2 : 3)];
+        Job[] ready = [.. Me.Queue.Where(j => j.Ready).OrderBy(j => j.Type == _command ? 0 : j.Type == _plant ? 1 : WantsFlak && HitsJets(_world.Types[j.Type]) ? 2 : 3)];
         var placed = new List<int>();
         int looks = Looks;
         foreach (Job job in ready)
