@@ -57,7 +57,7 @@ public partial class Main
     private void PlayEnd(Battle battle, Action table)
     {
         if (HasCurtains) battle.BeginFinale();
-        if (battle.Ending == null) { table(); return; }
+        if (battle.Ending == null) { _thenTable = table; return; }
         if (Hud != null && IsInstanceValid(Hud)) Hud.Visible = false;
         var layer = new CanvasLayer { Layer = 2 };
         battle.AddChild(layer);
@@ -65,6 +65,7 @@ public partial class Main
         battle.FieldSeen += () =>
         {
             layer.QueueFree();
+            DoTheRest();
             if (_battle == battle) table();
         };
     }

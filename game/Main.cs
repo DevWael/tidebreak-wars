@@ -177,6 +177,7 @@ public partial class Main : Node
     public override void _Process(double delta)
     {
         ShowRate(delta);
+        DoOneOfTheRest();
         FollowMoments();
         TellOfFiles();
         CountToSave(delta);
@@ -449,6 +450,8 @@ public partial class Main : Node
     /// <param name="keeps">Its replay is written down.</param>
     private void EndBattle(bool keeps = true)
     {
+        DoTheRest();
+        _thenTable = null;
         EndPhoto(false);
         if (!Filming && !_jumping) DropFilm();
         if (keeps) Replays.Keep(_battle);
@@ -710,15 +713,26 @@ public partial class Main : Node
                 : battle.Now.Isle != null ? T($"{map}, the walking island, speed of the sea: {sea}.")
                 : T($"{map}, with bases, speed of the sea: {sea}.")) + " " +
             T($"Graphics {(Video.Preset < 0 ? T("your own mix") : Video.NameOf(Video.Presets[Video.Preset]))} at {Video.DrawnLines:F0}p, {_drawn / Math.Max(_played, 0.001):F0} frames a second on average.");
-        SaveMatch(battle, facts);
-        Replays.Keep(battle);
-        if (battle.Together != null || battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
-        Conquests.Finish(battle);
+        Later(() => SaveMatch(battle, facts));
+        Later(() => Replays.Keep(battle));
+        Later(() =>
+        {
+            if (battle.Together != null || battle.Match.Setup.Players[Battle.Player].Computer == null) Saves.End(battle.Id);
+            Conquests.Finish(battle);
+        });
+        if (battle.Race != null) DoTheRest(); // its table comes at once
         if (ShowRaceResult(battle)) return;
-        if (battle.Together != null) { if (!battle.Together.Watches) SharedBest.Keep(battle.Match); BeginFilm(battle); ShowResultTogether(battle, facts); return; }
-        BeginFilm(battle);
-        if (battle.Mission != null) { Campaign.Keep(battle); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
-        (Best[] news, Medal[] medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle); // here and not in ShowTable: that one comes again after the notes
+        if (battle.Together != null)
+        {
+            if (!battle.Together.Watches) Later(() => SharedBest.Keep(battle.Match));
+            Later(() => BeginFilm(battle));
+            ShowResultTogether(battle, facts);
+            return;
+        }
+        Later(() => BeginFilm(battle));
+        if (battle.Mission != null) { Later(() => Campaign.Keep(battle)); PlayEnd(battle, () => ShowMissionResult(battle)); return; }
+        (Best[] news, Medal[] medals) = ([], []);
+        Later(() => (news, medals) = battle.Match.Survival != null ? KeepRecord(battle) : battle.Saved ?? Records.Save(battle)); // here and not in ShowTable: that one comes again after the notes
         PlayEnd(battle, ShowTable);
 
         void ShowTable()
