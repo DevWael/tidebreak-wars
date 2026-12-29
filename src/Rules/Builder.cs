@@ -74,6 +74,7 @@ public sealed partial class Builder
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
+        _thoughts = Of(match, player, level);
         _start = _world.StartOf(player);
         _turned = _world.Map.IsTurned(_start);
         _many = _world.Sides > 2 || _world.Map.Plan.Starts.Length > 2;
@@ -453,7 +454,7 @@ public sealed partial class Builder
             if (_world.Kind[i] == Mover.Air && _world.TypeOf(i) is { OneWay: false, Role: not (Role.Fighter or Role.Scout) }) _aloft += worth;
             seen += worth;
         }
-        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += 250 + seen / 40;
+        foreach (UnitType type in _world.Types.All) if (type.Tab != Tab.None && type.Damage > 0 && type.Role != Role.GoldTruck && CouldMeet(type)) _expects[type.Index] += (250 + seen / 40) * Imagined / 100;
         _crowd = 0;
         foreach (UnitType enemy in _world.Types.All) if (!enemy.IsBuilding) _crowd += _expects[enemy.Index] / enemy.Cost;
     }
