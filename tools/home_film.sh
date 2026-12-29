@@ -3,6 +3,7 @@
 #   tools/home_film.sh FOLDER PART...      draws these parts: 1 2 3 4 5 6. It can be stopped at any time; the same command goes on where it was
 #   tools/home_film.sh FOLDER join         puts the parts together. PARTS_FROM=origin takes those that other computers have pushed
 #   LOOK=1 tools/home_film.sh FOLDER PART  only one picture out of the middle of the part. Look at it in full size before anything long begins
+#   TEST=1 tools/home_film.sh FOLDER PART  the whole part in small, 480 x 270, and looks for things that vanish or flash: see tools/film_check.py. Some minutes
 #   PUSH=1 tools/home_film.sh FOLDER PART  pushes every pack of 48 pictures as soon as it is drawn, to the branch home-film-part-N, which has nothing else
 #   PICTURES=0-95 before it draws only these of the 192 pictures: so two computers share a part
 # A picture takes about 50 seconds without a graphics card, so a part takes three hours, and 8 GB of memory: only one program on a computer.
@@ -12,7 +13,7 @@
 #   dotnet run -c Release --project src/SpeedTest -- film 1v1 Admiral from=5012 map="Storm Coast" minutes=26 hour=Dusk sights
 # which lists villages, giants that walk, ships that fire together and soldiers on ropes, with the tick and the place in m.
 set -eo pipefail
-[ $# -ge 2 ] || { sed -n '2,15s/^# *//p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,16s/^# *//p' "$0"; exit 2; }
 cd "$(dirname "$0")/.."
 mkdir -p "$1"; folder=$(cd "$1" && pwd); shift
 seconds=8 fade=1 rate=24 pack=48 all="1 2 3 4 5 6"
@@ -48,6 +49,14 @@ part() { # NUMBER KIND,TICK,X,Z SPEED ASIDE EYE and the match, as the speed test
     [ -f "$tape" ] || dotnet run --no-build -c Release --project src/SpeedTest -- film "$@" out="$tape"
     first=0 last=$((count - 1))
     if [ -n "$LOOK" ]; then first=$((count / 2)) last=$first; elif [ -n "$PICTURES" ]; then first=${PICTURES%-*} last=${PICTURES#*-}; fi
+    if [ -n "$TEST" ]; then
+        rm -rf "$folder/test-$number"
+        FILM_SIZE=480x270 FILM_RATE=$rate "$folder/copy/tools/film.sh" "$tape" "$folder/test-$number" "--scenes=$scene" "--shot=1,0,$seconds,$speed,$aside" --quality=High --set=Smoothing:0 --png $([ "$eye" = - ] || echo "--eye=$eye") > "$folder/test-$number.txt"
+        there=$(ls "$folder/test-$number" | wc -l)
+        [ "$there" = $count ] || { echo "The test of part $number has only $there of $count pictures. Was there too little memory?"; exit 1; }
+        python3 tools/film_check.py "$folder/test-$number" || bad=1
+        return 0
+    fi
     mkdir -p "$folder/$number"
     for ((from = first; from <= last; from = to + 1)); do
         to=$(((from / pack + 1) * pack - 1)); [ $to -le "$last" ] || to=$last
@@ -95,3 +104,4 @@ join)
     cp "$folder/home.ogv" game/assets/film/
     ls -l game/assets/film ;;
 esac; done
+exit ${bad:-0}
