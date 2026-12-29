@@ -38,7 +38,8 @@ internal sealed partial class Referee
     {
         // Whoever has the match goes on with it, and at its beginning he plays all turns from the first one on.
         bool goesOn = has >= Math.Max(0, _firstTurn - 1) && has < _next, whole = !Playing || _firstTurn == 0 && _next < 10 * Tide.TicksPerSecond;
-        (member.Player, member.Loaded, member.NeedsState, member.Sent, member.Did) = (-1, false, !goesOn && !whole, goesOn ? has + 1 : 0, 0);
+        (member.Player, member.Loaded, member.NeedsState, member.Sent) = (-1, false, !goesOn && !whole, goesOn ? has + 1 : 0);
+        member.Begins(0);
         if (member.NeedsState) _keep = true;
         Draw(member, Setup!.Map);
         TellEvening(member);
@@ -87,7 +88,7 @@ internal sealed partial class Referee
         {
             case Word.Loaded: member.Loaded = true; break;
             case Word.Print: member.Prints[from.Num(0)] = from.Long(); if (member.Prints.Count > 60) member.Prints.Remove(member.Prints.Keys.Min()); break; // when it is the host who watches
-            case Word.Did: member.Did = Math.Clamp(from.Num(0), 0, _next); break;
+            case Word.Did: member.Says(from.Num(0), _next); break;
             case Word.Ask:
                 int player = from.Num(0, World.MostPlayers - 1);
                 if (_asks == null && Playing && now - _askedAt > AskRests && member.Loaded && IsFree(player))
@@ -156,7 +157,8 @@ internal sealed partial class Referee
             if (chair < 0) { member.Pipe!.Send(new Parcel(Word.No).Byte((byte)Refusal.Full)); continue; }
             chairs[chair] = new Chair(ChairKind.Person, TeamFor(chair), member.Country, Name: member.Name);
             if (Table.Story is { } story) chairs[chair] = story.Dress(chair, chairs[chair]);
-            (member.Chair, member.Did, member.Sent, member.Loaded, member.NeedsState) = (chair, 0, 0, false, false);
+            (member.Chair, member.Sent, member.Loaded, member.NeedsState) = (chair, 0, false, false);
+            member.Begins(0);
             member.Prints.Clear(); // those of the match that he has watched: the next one would seem to be another one on his computer
             _members.Add(member);
         }
