@@ -27,7 +27,11 @@ public sealed partial class TogetherScreen
     private void Cups(HBoxContainer head)
     {
         if (_session!.Evening is not { IsEmpty: false }) return;
-        Button key = Menu.Key(head, T("Last matches"), OpenCups, Math.Min(220, Room - 84 - Look.Wide(head.GetChild<Label>(0).Text, Kit.Title, Look.Title)), Kit.Low, size: Kit.Small, icon: "best");
+        // A long name of the side gets smaller letters, so that the key keeps its room.
+        Label name = head.GetChild<Label>(0);
+        int size = Menu.Letters(name.Text, Kit.Title, Room - 84 - 140, Look.Title);
+        name.AddThemeFontSizeOverride("font_size", size); // no text
+        Button key = Menu.Key(head, T("Last matches"), OpenCups, Math.Min(220, Room - 84 - Look.Wide(name.Text, size, Look.Title)), Kit.Low, size: Kit.Small, icon: "best");
         (key.Name, key.SizeFlagsVertical) = ("Cups", SizeFlags.ShrinkCenter); // no text
     }
 
