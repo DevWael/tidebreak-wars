@@ -3236,7 +3236,6 @@
   "Del": "Del",
   "Medals": "훈장",
   "{0} of {1}": "{0}/{1}",
-  "{0} of {1} won": "{1}개 중 {0}개 획득",
   "Closest: {0}": "최고 기록: {0}",
   "Not readable now": "지금은 읽을 수 없음",
   "Your matches are still in the file. Close other programs that use it.": "게임 기록은 파일에 그대로 있습니다. 파일을 쓰는 다른 프로그램을 닫으십시오.",

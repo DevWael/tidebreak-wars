@@ -3236,7 +3236,6 @@
   "Del": "Del",
   "Medals": "勲章",
   "{0} of {1}": "{0}/{1}",
-  "{0} of {1} won": "獲得{0}/{1}",
   "Closest: {0}": "達成間近：{0}",
   "Not readable now": "今は読めません",
   "Your matches are still in the file. Close other programs that use it.": "対戦はファイルに残っています。使っているプログラムを閉じてください。",

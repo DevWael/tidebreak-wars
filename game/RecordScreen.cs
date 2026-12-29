@@ -78,157 +78,102 @@ public sealed partial class RecordScreen(bool medals = false) : Control
 
     // ---- The medals ----
 
-    /// <summary>A column for each rank. When there are more rows than fit, a part of the next one shows that it goes on.</summary>
+    /// <summary>A column for each rank, each medal with its name, and below them what there is to say about one of them.</summary>
     private void AddMedals(VBoxContainer into, RecordBook book)
     {
-        const int between = 10;
-        VBoxContainer panel = Menu.Panel(into, _tight ? 4 : 8, 0, false, _tight ? 14 : 20, _tight ? 10 : 16);
-        ((Control)panel.GetParent()).SizeFlagsVertical = SizeFlags.ExpandFill;
-        MedalState[][] ranks = [.. Enum.GetValues<MedalRank>().Select(rank => book.Medals.Where(m => m.Medal.Rank == rank).ToArray())];
-        var edge = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        panel.AddChild(edge);
-        HBoxContainer heads = Menu.Row(edge, between);
-        foreach (MedalState[] rank in ranks)
+        VBoxContainer panel = Menu.Panel(into, _tight ? 4 : 10, 0, false, _tight ? 14 : 22, _tight ? 10 : 18);
+        panel.GetParent<Control>().SizeFlagsVertical = SizeFlags.ExpandFill;
+        HBoxContainer columns = Menu.Row(panel, _tight ? 16 : 28);
+        columns.SizeFlagsVertical = SizeFlags.ExpandFill;
+        MedalState chosen = book.Medals.Where(m => m.Won != null).MaxBy(m => m.Won!.Ended) ?? book.Medals[0];
+        VBoxContainer about = Menu.Panel(into, 0, 0, false, _tight ? 20 : 28, _tight ? 10 : 14);
+        about.CustomMinimumSize = new Vector2(0, _tight ? 62 : 68);
+        var group = new ButtonGroup();
+        foreach (MedalRank rank in Enum.GetValues<MedalRank>())
         {
-            MedalRank which = (MedalRank)Array.IndexOf(ranks, rank);
-            HBoxContainer head = Menu.Row(heads, 10);
-            (head.SizeFlagsHorizontal, head.CustomMinimumSize) = (SizeFlags.ExpandFill, new Vector2(100, 34));
-            head.AddChild(new Control { CustomMinimumSize = new Vector2(0, 0), MouseFilter = MouseFilterEnum.Ignore });
-            head.AddChild(new MedalPicture("", which, true) { CustomMinimumSize = new Vector2(32, 32) });
-            Menu.Heading(head, RankNames[(int)which], 27, MedalArt.Light(which)).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            Menu.Words(head, T($"{rank.Count(m => m.Won != null)} of {rank.Length} won"), 19, Menu.Ink, Look.Strong);
-            head.AddChild(new Control { CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
-        }
-        (ScrollContainer scroll, VBoxContainer list) = Scroll(panel, 0);
-        var inner = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore }; // keeps the cards away from the bar
-        scroll.RemoveChild(list);
-        scroll.AddChild(inner);
-        inner.AddChild(list);
-        int rows = ranks.Max(r => r.Length), gap = _tight ? 5 : 8;
-        list.AddThemeConstantOverride("separation", gap);
-        var cards = new List<Card>();
-        for (int n = 0; n < rows; n++)
-        {
-            HBoxContainer row = Menu.Row(list, between);
-            foreach (MedalState[] rank in ranks)
-                if (n < rank.Length) cards.Add(new Card(row, rank[n], _tight, rank.Max(Card.FarWide)));
-                else row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(100, 0), MouseFilter = MouseFilterEnum.Ignore });
-        }
-        VScrollBar bar = scroll.GetVScrollBar();
-        bar.VisibilityChanged += () =>
-        {
-            edge.AddThemeConstantOverride("margin_right", bar.Visible ? 18 : 0);
-            inner.AddThemeConstantOverride("margin_right", bar.Visible ? 8 : 0);
-        };
-        scroll.Resized += Fit;
-        scroll.GuiInput += input =>
-        {
-            // One turn of the wheel is one row.
-            if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel || !bar.Visible) return;
-            // At the end a part of a row can be hidden above. The next turn up shows it.
-            double row = bar.Value / bar.Step;
-            bar.Value = bar.Step * (wheel.ButtonIndex == MouseButton.WheelUp ? Math.Ceiling(row - 0.01) - 1 : Math.Floor(row + 0.01) + 1);
-            scroll.AcceptEvent();
-        };
-
-        void Fit()
-        {
-            float wide = (scroll.Size.X - 18 - 3 * between) / 4, room = scroll.Size.Y + gap, side = _tight ? 68 : Mathf.Clamp(Mathf.Round(wide * 0.23f), 68, 124);
-            float words = Mathf.Ceil(cards.Max(c => c.High(wide, side))) + gap, high = Mathf.Floor(room / rows);
-            // The words keep away from the edge of their card, a little less when all rows fit only so.
-            float above = Mathf.Clamp(Mathf.Floor((high - words) / 2), Card.Least, Card.Most), least = words + 2 * above;
-            if (least > high)
+            VBoxContainer column = Menu.Column(columns, _tight ? 2 : 6, true);
+            Label name = Menu.Heading(column, RankNames[(int)rank], 27, MedalArt.Light(rank));
+            name.HorizontalAlignment = HorizontalAlignment.Center;
+            var grid = new GridContainer { Columns = 2, SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+            foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) grid.AddThemeConstantOverride(gap, _tight ? 4 : 8);
+            column.AddChild(grid);
+            foreach (MedalState state in book.Medals.Where(m => m.Medal.Rank == rank))
             {
-                least = words + 2 * Card.Most;
-                high = Mathf.Ceil(Mathf.Max(least, room / (Mathf.Max(1, Mathf.Floor(room / least - 0.3f)) + 0.55f)));
-                above = Card.Most;
+                var key = new MedalKey(state) { ToggleMode = true, ButtonGroup = group, ButtonPressed = state == chosen, Name = "Medal" }; // no text
+                key.Pressed += () => Tell(chosen = state);
+                key.MouseEntered += () => Tell(state);
+                key.MouseExited += () => Tell(chosen);
+                grid.AddChild(key);
             }
-            foreach (Card card in cards) card.Fit(high - gap, side, above);
-            bar.Step = high;
+        }
+        Tell(chosen);
+
+        void Tell(MedalState state)
+        {
+            foreach (Node old in about.GetChildren()) { about.RemoveChild(old); old.QueueFree(); }
+            HBoxContainer row = Menu.Row(about, 20);
+            row.SizeFlagsVertical = SizeFlags.ExpandFill;
+            if (state.Medal.Tide) Menu.Sign(row, "wave", 30, Menu.Sea); // no text
+            Label words = Menu.Words(row, state.Medal.About, 23, Menu.Ink, Look.Strong, 200);
+            (words.SizeFlagsHorizontal, words.VerticalAlignment) = (SizeFlags.ExpandFill, VerticalAlignment.Center);
+            if (state.Won is { } match)
+            {
+                Menu.Sign(row, "check", 26, Won); // no text
+                Menu.Words(row, Menu.Facts(Records.ShortDay(match.Ended), NameOf(2, match.Map)), 21, Won);
+                row.AddChild(new Sign(0, match.Own.Country ?? "") { CustomMinimumSize = new Vector2(48, 31) });
+            }
+            else if (state.Medal.Goal > 1) Menu.Words(row, Far(state), 21, state.Progress > 0 ? Menu.Gold : Menu.Quiet);
+            else if (state.Near is { } near) Menu.Words(row, T($"Closest: {Records.Told(near)}"), 21, Menu.Gold);
         }
     }
 
-    /// <summary>One medal: its picture, its name, what it asks for, and how far it is.</summary>
-    private sealed class Card
+    /// <summary>What a medal says about how far it is.</summary>
+    private static string Far(MedalState state) => state.Medal.InOneMatch ? T($"Best: {Counted(state.Progress, state.Medal.Goal, state.Medal.Counts)}") : Counted(state.Progress, state.Medal.Goal, state.Medal.Counts);
+
+    /// <summary>"3 of 5 maps". Each thing that a medal counts has a text of its own, because its form goes with the number.</summary>
+    private static string Counted(int done, int goal, string what) => what switch
     {
-        public const int Least = 4, Most = 8; // above the words and below them
-        private const int Sides = 12, Space = 12, Letters = 18;
-        private readonly PanelContainer _field;
-        private readonly MedalPicture _picture;
-        private readonly string _about;
+        "buildings" => P(goal, $"{done:N0} of {goal:N0} buildings", $"{done:N0} of {goal:N0} buildings"), // no text
+        "countries" => P(goal, $"{done:N0} of {goal:N0} countries", $"{done:N0} of {goal:N0} countries"), // no text
+        "maps" => P(goal, $"{done:N0} of {goal:N0} maps", $"{done:N0} of {goal:N0} maps"), // no text
+        "ranks" => P(goal, $"{done:N0} of {goal:N0} ranks", $"{done:N0} of {goal:N0} ranks"), // no text
+        "sides" => P(goal, $"{done:N0} of {goal:N0} sides", $"{done:N0} of {goal:N0} sides"), // no text
+        "tides" => P(goal, $"{done:N0} of {goal:N0} tides", $"{done:N0} of {goal:N0} tides"), // no text
+        "units" => P(goal, $"{done:N0} of {goal:N0} units", $"{done:N0} of {goal:N0} units"), // no text
+        "vents" => P(goal, $"{done:N0} of {goal:N0} vents", $"{done:N0} of {goal:N0} vents"), // no text
+        "wins, best row" => P(goal, $"{done:N0} of {goal:N0} wins, best row", $"{done:N0} of {goal:N0} wins, best row"), // no text
+        "wrecks" => P(goal, $"{done:N0} of {goal:N0} wrecks", $"{done:N0} of {goal:N0} wrecks"), // no text
+        _ => T($"{done:N0} of {goal:N0}"),
+    };
 
-        /// <summary>What a medal says about how far it is, and how wide that is.</summary>
-        private static string Far(MedalState state) => state.Medal.InOneMatch ? T($"Best: {Counted(state.Progress, state.Medal.Goal, state.Medal.Counts)}") : Counted(state.Progress, state.Medal.Goal, state.Medal.Counts);
-
-        /// <summary>"3 of 5 maps". Each thing that a medal counts has a text of its own, because its form goes with the number.</summary>
-        private static string Counted(int done, int goal, string what) => what switch
+    /// <summary>One medal, large, with its name, and with a thin bar when it is on its way.</summary>
+    private sealed partial class MedalKey(MedalState state) : Button
+    {
+        public override void _Ready()
         {
-            "buildings" => P(goal, $"{done:N0} of {goal:N0} buildings", $"{done:N0} of {goal:N0} buildings"), // no text
-            "countries" => P(goal, $"{done:N0} of {goal:N0} countries", $"{done:N0} of {goal:N0} countries"), // no text
-            "maps" => P(goal, $"{done:N0} of {goal:N0} maps", $"{done:N0} of {goal:N0} maps"), // no text
-            "ranks" => P(goal, $"{done:N0} of {goal:N0} ranks", $"{done:N0} of {goal:N0} ranks"), // no text
-            "sides" => P(goal, $"{done:N0} of {goal:N0} sides", $"{done:N0} of {goal:N0} sides"), // no text
-            "tides" => P(goal, $"{done:N0} of {goal:N0} tides", $"{done:N0} of {goal:N0} tides"), // no text
-            "units" => P(goal, $"{done:N0} of {goal:N0} units", $"{done:N0} of {goal:N0} units"), // no text
-            "vents" => P(goal, $"{done:N0} of {goal:N0} vents", $"{done:N0} of {goal:N0} vents"), // no text
-            "wins, best row" => P(goal, $"{done:N0} of {goal:N0} wins, best row", $"{done:N0} of {goal:N0} wins, best row"), // no text
-            "wrecks" => P(goal, $"{done:N0} of {goal:N0} wrecks", $"{done:N0} of {goal:N0} wrecks"), // no text
-            _ => T($"{done:N0} of {goal:N0}"),
-        };
-        public static float FarWide(MedalState state) => state.Won != null || state.Medal.Goal <= 1 ? 0 : Mathf.Ceil(Look.Wide(Far(state), Letters)) + 1;
-
-        /// <param name="far">The room for these words in the whole column, so that all its bars are equally long.</param>
-        public Card(HBoxContainer into, MedalState state, bool tight, float far)
-        {
-            Medal medal = state.Medal;
             bool won = state.Won != null;
-            Color light = MedalArt.Light(medal.Rank);
-            _about = medal.About;
-            _field = Menu.Field(into, Sides, Least, won ? new Color(light, 0.55f) : null);
-            (_field.Name, _field.SizeFlagsHorizontal, _field.CustomMinimumSize) = ("Medal", SizeFlags.ExpandFill, new Vector2(100, 0)); // no text
-            if (_field.GetThemeStylebox("panel") is StyleBoxFlat style) style.BgColor = won ? new Color(light, 0.13f) : new Color(0, 0, 0, 0.22f);
-            HBoxContainer row = Menu.Row(_field, Space);
-            row.AddChild(_picture = new MedalPicture(medal, won) { SizeFlagsVertical = SizeFlags.ShrinkCenter });
-            // The names of a row stand in one line, and so does how far each medal is.
-            VBoxContainer words = Menu.Column(row, 0, true);
-            HBoxContainer head = Menu.Row(words, 6);
-            Cut(Menu.Words(head, medal.Name, 20, won ? light : new Color("a6b9c5"), Look.Strong));
-            if (medal.Tide) Menu.Sign(head, "wave", 20, Menu.Sea).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            Label about = Menu.Words(words, medal.About, Letters, won ? Menu.Ink : new Color("bccbd5"), wrap: 60);
-            about.AddThemeConstantOverride("line_spacing", -1);
-            Menu.Gap(words);
-            HBoxContainer foot = Menu.Row(words, 8);
-            if (state.Won is { } match)
+            Color light = MedalArt.Light(state.Medal.Rank);
+            (FocusMode, MouseDefaultCursorShape) = (FocusModeEnum.None, CursorShape.PointingHand);
+            (SizeFlagsHorizontal, SizeFlagsVertical, CustomMinimumSize) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill, new Vector2(100, 100));
+            foreach (string way in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) // no text
             {
-                Menu.Sign(foot, "check", 18, Won).SizeFlagsVertical = SizeFlags.ShrinkCenter;
-                {
-                    string day = Menu.Facts(Records.ShortDay(match.Ended), NameOf(2, match.Map));
-                    if (tight || !Language.IsEnglish && Look.Wide(day, Letters) > 230) day = Menu.Facts(Records.ShortestDay(match.Ended), NameOf(2, match.Map)); // the year goes first when there is little room
-                    Cut(Menu.Words(foot, day, Letters, Won));
-                }
-                if (!tight) foot.AddChild(new Sign(0, match.Own.Country ?? "") { CustomMinimumSize = new Vector2(30, 19), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+                var ground = new StyleBoxFlat { BgColor = way == "normal" ? Colors.Transparent : new Color(0.55f, 0.78f, 0.90f, 0.10f), BorderColor = way.EndsWith("pressed") ? Look.Sea : Colors.Transparent }; // no text
+                ground.SetBorderWidthAll(2);
+                ground.SetCornerRadiusAll(4);
+                AddThemeStyleboxOverride(way, ground);
             }
-            else if (medal.Goal > 1)
-            {
-                foot.AddChild(new Way(state.Progress / (float)medal.Goal) { CustomMinimumSize = new Vector2(40, 10), SizeFlagsHorizontal = SizeFlags.ExpandFill });
-                Menu.Words(foot, Far(state), Letters, state.Progress > 0 ? Menu.Gold : Menu.Quiet).CustomMinimumSize = new Vector2(far, 0);
-            }
-            else if (state.Near is { } near) Cut(Menu.Words(foot, T($"Closest: {Records.Told(near)}"), Letters, Menu.Gold));
-        }
-
-        /// <summary>How high it has to be when it is so wide, without the room above and below the words.</summary>
-        public float High(float wide, float side)
-        {
-            float room = wide - 2 * Sides - Space - side - 3, line = Look.Letters.GetHeight(Letters);
-            float about = Look.Tall(_about, room, Letters), lines = Mathf.Round(about / line);
-            return Mathf.Max(side, Look.Strong.GetHeight(20) + about - lines + 1 + line) + 2;
-        }
-
-        public void Fit(float high, float side, float above)
-        {
-            (_field.CustomMinimumSize, _picture.CustomMinimumSize) = (new Vector2(100, high), Vector2.One * Mathf.Min(side, high - 2 * Least - 2));
-            StyleBox style = _field.GetThemeStylebox("panel");
-            (style.ContentMarginTop, style.ContentMarginBottom) = (above, above);
+            Pressed += Main.Click;
+            var all = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+            all.AddThemeConstantOverride("separation", 2); // no text
+            AddChild(all);
+            all.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 6);
+            all.AddChild(new MedalPicture(state.Medal, won) { SizeFlagsVertical = SizeFlags.ExpandFill });
+            Label name = Cut(Menu.Words(all, state.Medal.Name, 20, won ? light : new Color("a6b9c5"), Look.Strong));
+            name.HorizontalAlignment = HorizontalAlignment.Center;
+            name.Resized += () => name.AddThemeFontSizeOverride("font_size", Menu.Letters(name.Text, 20, name.Size.X, Look.Strong, true)); // no text
+            Control bar = !won && state.Medal.Goal > 1 && state.Progress > 0 ? new Way(state.Progress / (float)state.Medal.Goal) : new Control { MouseFilter = MouseFilterEnum.Ignore };
+            (bar.CustomMinimumSize, bar.SizeFlagsHorizontal) = (new Vector2(120, 6), SizeFlags.ShrinkCenter);
+            all.AddChild(bar);
         }
     }
 
@@ -240,7 +185,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
         public override void _Draw()
         {
             Look.Turn(this);
-            var box = new Rect2(0, Mathf.Floor(Size.Y / 2) - 5, Size.X, 10);
+            var box = new Rect2(Vector2.Zero, Size);
             Look.Bar(this, box, share, Menu.Gold);
             DrawRect(box, new Color(0.55f, 0.75f, 0.84f, 0.30f), false, 1);
         }
