@@ -50,7 +50,7 @@ Read it before each person and after every 50 lines.
 
 1. A strategy game: the player looks down on a coast, builds a base and leads tanks, soldiers, ships and aircraft.
 2. **The sea is the hero.** Every few minutes the water leaves and tanks drive over the seabed. Then it comes back, and whoever is still down there drowns.
-3. So the two sea warnings are the most important lines: **المية هتعلى** (up to high ground!) and **البحر هينزل** (ships to deep water!).
+3. So the two sea warnings are the most important lines: `flood_soon`, **المية هتعلى** (up to high ground!), and `ebb_soon`, **البحر هينزل** (ships to deep water!). The first begins with **المية** and its voice climbs; the second begins with **البحر** and its voice falls. By the first word one knows which.
 4. **العالي** is high ground, **الواطي** low ground, **الغويط** deep water. A ship that **شحطت** is stuck on the ground.
 5. **النبع** is a hot spring in the seabed that earns money. Everybody wants it.
 6. **السلاح** is a weapon of mass destruction. When it is on its way, the player has only seconds, mostly 11 to 15, to leave **الأحمر**, the red area on the map.
@@ -175,7 +175,7 @@ This is taken from the code of the game. `longest` already knows it.
 | `flood_soon` `ebb_soon` `strike`, all `..._risk` | A siren howls, he looks at a fight somewhere else, and has 5 to 15 seconds | Full speed from the first sound, over in two to three seconds. The first word is a hand on his arm. Danger, place (**العالي**, **الغويط**, **الأحمر**) and number (**عشر ثواني**) are the clearest words |
 | `attacked` `base_attacked` `hq_danger` `air_raid` `capturing` `vent_threat` `hacked` | It happens where he does not look, up to six times in a match | A pull at the sleeve. One must hear a ladder: a unit, the base, the main building |
 | `..._lost` `bridge_down` `tank_drowned` | Too late already | One breath, a little lower, then back to work. No funeral. Only `command_lost` may stop the heart |
-| `ready` `sold` `bad_place` `no_money` and the like | He builds and has a plan in his head | Light, thrown over the shoulder. The tenth time must not hurt |
+| `ready` `sold` `bad_place` `no_money` and the like | He builds and has a plan in his head | Light, thrown over the shoulder. The tenth time must not hurt. Only `low_power` matters: the whole base gets slow, and he has to do something |
 | `welcome` `winning` `losing` `victory` `defeat` | Once in a match | Here is room. Victory is the peak of the evening, defeat an arm around the shoulder |
 | Crews (`v_...`) | He has clicked and already looks at the next thing. One crew answers every ten seconds at most, and anything important cuts it off | One second, and one knows who it is. **When `longest` is 1.6 or less, the finished file must not be longer than 1.6 s:** the game plays longer ones only every fourth time |
 | `v_..._attack` | They drive into the fight | Energy that goes forward, also in quiet people. Joy, never hate |

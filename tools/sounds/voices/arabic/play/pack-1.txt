@@ -142,58 +142,58 @@ m_xii5_some0 | [gentle shrug over the pieces] اللي اتكسر [sweeps them t
 m_xii5_because0 | [measures out the salt, simple] اللي له [holds the empty glass] كوباية عندك... [looks at the island, after silence] لازم [small breath, comes to rest] يرجع.
 m_xii5_wash0 | [sweet, lets them hope] واللي شرب، [eyebrow up, wet cloth lands] يغسل.
 m_xii5_night0 | [hand on the lamp, unhurried] تصبحوا [smile you can hear] على خير [the lamp goes out] يا ولاد.
-v_engineer_select0 | [dangerously quiet, does not turn] مين [presses down on it, then stops] لَمَس [low, tongue click behind it] العدّة؟
+v_engineer_select0 | [dangerously quiet, does not turn] مين [presses down on it, short stop] لَمَس [low, tongue click behind it] العدّة؟
 v_engineer_select1 | [sugar on top, wiping her hands] خير؟ [eyes drop to your hands] كسرتولي إيه [long sigh rolling downhill] تاني؟
-v_engineer_select2 | [elbows through, gruff] وسّع كده، [bends in, calm and curious] ورّيني.
+v_engineer_select2 | [gruff, elbows on the first sound] وسّع كده، [drops softer, curious, end lifted] ورّيني.
 v_engineer_select3 | [sniffs twice, flat verdict] اِتحرَقِت، [lifts one millimetre, looks up] صَحّ؟
-v_engineer_select4 | [spells it for a child] طفّيتها [other half, lifted, then waits] وشغّلتها؟
+v_engineer_select4 | [spells it out, first half up] طفّيتها [other half, higher, then waits] وشغّلتها؟
 v_engineer_move0 | [groans under the weight] شيل [heaves it over to you] معايا [lands with the load] طيب.
 v_engineer_move1 | [groan slides from high] يادي [hits bottom, kicks it, puffs] الشنطة!
 v_engineer_move2 | [calm, putting the spanner down] جاية، [yells across the yard, running] ماتلمسوش!
-v_engineer_move3 | [sharp yelp, hand shoots out] حاسِب [follows it down, voice stretching] الشاكوش!
+v_engineer_move3 | [short yelp, hand shoots out] حاسِب [slides down, lands in a sigh] الشاكوش!
 v_engineer_move4 | [rattles the box, no pause] كُلّ ده مسامير [same breath, level] وبرضه هَينقَص [a notch lower, lid shut] واحد.
-v_engineer_attack0 | [circles it, licking her lips] نفكّها [picks one off, low] حِتّة [lays it down, lower] حِتّة.
+v_engineer_attack0 | [licks her lips, low, leaning in] نفكّها [picks one off, crisp] حِتّة [the next one, lower, harder] حِتّة.
 v_engineer_attack1 | [chin points, hardly any voice] شيل [fingernail taps on metal] المسمار [pats it, softer] ده.
 v_engineer_attack2 | [lifts the lid, voice stiffens] مين [slaps the metal, louder] رَكّب [disgusted air through the teeth] ده؟
 v_engineer_attack3 | [one eye shut, thumb up] الحيطة دي مايلة [no breath, already reaching over] أنا هَعدِلها [plasters it flat to the floor] خالص.
 v_engineer_attack4 | [winds up, shoulder back] الشاكوش [lets fly on the double l] بيسلّم!
-v_engineer_ability0 | [breath held, lips only] ولا كلمة [air stands still, no blink] دلوقتي.
-v_engineer_ability1 | [hums it along, fingers feeling] السلكة دي... [slips in, soft landing] هِنا.
+v_engineer_ability0 | [breath held, lips only] ولا كلمة [barely voiced, thinner to the end] دلوقتي.
+v_engineer_ability1 | [hums it, tongue between teeth] السلكة دي... [soft click of the voice, lands] هِنا.
 v_engineer_ability2 | [reads the contract, top speed] لو اِشتَغَلِت [next clause, no comma] يِبقى أنا [same tone, turns the page] ولو ماشتغلتش [runs on, stone-faced] يِبقى [full stop, stamped] إنتوا.
 v_engineer_retreat0 | [high cry, slaps her pockets] المِفَكّ! [on her knees, breath racing] فين [lower, voice wobbling] المِفَكّ؟
-v_engineer_retreat1 | [teeth clenched, tugs the handle] العدّة [digs both heels in] الأول!
+v_engineer_retreat1 | [strains through her teeth, tugging] العدّة [digs in, heavy, falls hard] الأول!
 v_engineer_retreat2 | [dying heroine, hand to brow] سيبوني أنا... [sits up, perfectly healthy] بس هاتوا [barks it, fingers snapping] الشِّنيور!
-v_redpilot_select0 | [throws the door open] أنا، [smirks, buckles her helmet] طَبعًا.
+v_redpilot_select0 | [throws it open, chin high] أنا، [smirks, drops it short] طَبعًا.
 v_redpilot_select1 | [slides up, eyebrows raised] تعرف [rolls it like a sweet] تختار!
 v_redpilot_select2 | [heels click, bright snap] جاهزة [twists the knife, sweetly] قبلك!
 v_redpilot_select3 | [announces herself, long and shining] النِّجمة [drops it like a fur coat] وِصلِت!
 v_redpilot_select4 | [bored wave across the squadron] فيه طيّارين كتير... [glasses off, very slowly] وفيه [nearly whispered, straight at you] أنا.
 v_redpilot_move0 | [cracks the whip] وسّع [laughs through the last vowel] يا هَوا!
-v_redpilot_move1 | [sweeps a hand over it] السَّما دي [stamps, honks the horn] منطقتي!
+v_redpilot_move1 | [sweeps it wide, chin up] السَّما دي [stamps each syllable, horn on top] منطقتي!
 v_redpilot_move2 | [pulls the stick back, calling] شوفوا [soars, holds the top] الطَّلعة [upside down, delighted] دي!
 v_redpilot_move3 | [straight as a wire, cool] خَطّ [glides on, no wobble] زي [ticks it off, end lifted] المسطرة!
 v_redpilot_move4 | [puzzled eyebrow, shoved sideways] الهَوا ضدّي؟ [coos, pats its cheek] مسكين [quick and careless, flies on] الهَوا!
-v_redpilot_attack0 | [low, glasses coming off] عيني [drives it in, unblinking] في عينك!
-v_redpilot_attack1 | [raps the board with chalk] اِتعَلّموا [flings the chalk away, breezy] بقى!
+v_redpilot_attack0 | [low, burning, glasses coming off] عيني [drives it straight in, harder] في عينك!
+v_redpilot_attack1 | [raps every syllable, bright and hard] اِتعَلّموا [flings it upward, breezy] بقى!
 v_redpilot_attack2 | [aims, lazy, tiny stop] طَلقة [clean and thin, like the shot] واحدة [blows the smoke away] وكفاية!
 v_redpilot_attack3 | [draws a big looping swing] واللي ماضي [taps her chin, pretends to wonder] تحت... [stabs the dot] أنا!
 v_redpilot_attack4 | [slow, for the back row] اِحفَظوا [blazes it across the sky] اسمي... [dictates, wicked smile] هتكتبوه [taps the clerk's desk] في التَّقرير!
 v_redpilot_ability0 | [uncrosses her arms, bursts out] جِه [spins once into the light] دوري [flicks her scarf, short] بقى!
-v_redpilot_ability1 | [hangs at the top, teeth bared] كُلّ [plunges, roaring all the way] اللي عندي!
+v_redpilot_ability1 | [holds it high, teeth bared] كُلّ [plunges, roaring all the way] اللي عندي!
 v_redpilot_ability2 | [airy, shaking her head] ده كان [peels off one glove, amused] تسخين... [low crackle, leaning forward] الشغل [flashes upward] جاي!
-v_redpilot_retreat0 | [lays the cards down, brisk] كِسِبت... [coat on, heels clicking off] وماشية.
-v_redpilot_retreat1 | [dabs her mouth, languid] سِبتلكم [lets it fall without looking] الباقي.
-v_redpilot_retreat2 | [spine like iron, coughs nothing away] النجوم مابتهربش... [bows left, bows right] بتحيّي [blows a kiss, long] الجمهور [turns on her heel, unhurried] وتمشي.
+v_redpilot_retreat0 | [brisk, flat, cards laid down] كِسِبْت... [lighter, heels clicking off] وماشية.
+v_redpilot_retreat1 | [languid, breath out, chin still up] سِبتلكم [lets it drop, bored, soft] الباقي.
+v_redpilot_retreat2 | [spine like iron, swallows a cough] النجوم مابتهربش... [blows a kiss, long and bright] بتحيّي [turns away, cool, gliding down] وتمشي.
 v_egypt_select0 | [melts, arms already open] حبيبي، [switches on every lamp] نوّرْتنا!
 v_egypt_select1 | [swings up, both hands on eyes] عيون [lands warm in the chest] أخوك!
 v_egypt_select2 | [sings, a real trill, eyes shut] يا ليلي... [freezes, shop assistant's dry voice] نعم؟
 v_egypt_select3 | [hearty, half a beat too quick] كنت لسه جايب [slaps your back, swallows] سِيرتك... [hand on heart, swears upward] بالخير [nods hard, glancing behind him] طبعًا!
 v_egypt_move0 | [low heave from the belly] هيلا [pulls high, whole back in it] هوب، [sends it out over the water] يلا!
 v_egypt_move1 | [hums his way in, swinging] أُغنيتين [waves the road away, breezy] ونوصل!
-v_egypt_move2 | [street call, elbow out the window] وسّع يا عم... [winks, leans back comfortably] معانا ناس [mock importance, drawn out] مستعجلة!
+v_egypt_move2 | [long street call, rising] وسّع يا عم... [leans back, lower, a wink] معانا ناس [mock importance, drawn out] مستعجلة!
 v_egypt_attack0 | [punches it out, grunting] خُد، [grin and bear hug, rolling] وسَلّملي!
 v_egypt_attack1 | [rolls it grandly, palm hits table] الحِساب [beats it on his own chest] عندي!
-v_egypt_attack2 | [slams the fish down] دي واحدة... [twinkles, reaches for another] والتانية [sings it to the whole market] هَديّة [slaps the counter, laughing] المَحَلّ!
+v_egypt_attack2 | [slams it down, loud] دي واحدة... [twinkles, quicker, winding up] والتانية [sings it to the whole market] هِديّة [slaps the counter, laughing] المَحَلّ!
 v_egypt_retreat0 | [scoops them up, wide arms] لِمّوا [draws the circle tight] بعض، [claps, already jogging] يلا!
 v_egypt_retreat1 | [shoulders drop, easy] كُلّه يِرجَع... [sniffs the air, tenderly] السَّمَك [reasons with them, palms up] مش هَياكُل [pats his belly, sinking warm] نفسه!
 m_xi5_word0 | [wind in a tower, lowest breath, fading] البيت.
