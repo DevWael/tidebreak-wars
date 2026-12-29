@@ -204,6 +204,29 @@ public partial class SelfTest
         var marks = main.Hud.Part<Minimap>().Marks.ToArray();
         int alive = Enumerable.Range(0, battle.Now.Count).Count(i => battle.Now.Alive[i] && battle.Now.Kind[i] != Mover.Fixed);
         Check("units of one side near each other are one mark on the small map, and all are counted", marks.Sum(m => m.Count) == alive && marks.Max(m => m.Count) >= army.Length && marks.All(a => marks.Count(b => b.Side == a.Side && b.At.DistanceTo(a.At) < 6) == 1), $"{alive} units: {string.Join(" ", marks)}");
+        // The way back to an army out of sight: a press on its large picture, and one on its group twice.
+        battle.SelectOnly(i => army.Contains(battle.Now.Type[i]));
+        await Tap(Key.Key1, ctrl: true);
+        int[] chosen = [.. battle.Selected];
+        Vector3 away = battle.GroundOf(world.Map.Home(1, Mover.Land));
+        bool There() => chosen.Any(i => new Vector2(battle.Focus.X - battle.PlaceOf(i).X, battle.Focus.Z - battle.PlaceOf(i).Z).Length() < 12);
+        battle.LookAt(new Vector2(away.X, away.Z));
+        await Frames(4);
+        bool far = !There();
+        await Click(main.Hud.Part<SelectionPanel>().PictureBox.GetCenter(), MouseButton.Left);
+        await Frames(4);
+        bool pressed = There() && battle.Selected.SetEquals(chosen);
+        int led = battle.Subgroup;
+        await Click(main.Hud.Part<SelectionPanel>().PictureBox.GetCenter(), MouseButton.Right);
+        await Frames(4);
+        bool next = battle.Subgroup != led && battle.Selected.SetEquals(chosen);
+        battle.LookAt(new Vector2(away.X, away.Z));
+        await Frames(4);
+        await Tap(Key.Key1);
+        await Tap(Key.Key1);
+        await Frames(4);
+        Check("a press on the picture of the chosen army leads back to it, and so does its group number twice", far && pressed && There(), $"{far} {pressed} {There()} {battle.Focus}");
+        Check("the other button on the picture lets the next type lead", next, $"{led} {battle.Subgroup}");
         battle.Selected.Clear();
     }
 }

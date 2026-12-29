@@ -310,7 +310,7 @@ public partial class Battle
             if (DrawPose(i, type, place, heading))
             {
                 DrawVehicle(i, type, place, level, delta);
-                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), 0.42f, new Color(0.55f, 1f, 0.45f, 1f));
+                if (Selected.Contains(i)) Ring(place + Vector3.Up * 0.8f, Vector3.Up, UnitModels.CircleOf(type), ChosenLine, new Color(0.55f, 1f, 0.45f, 1f));
                 continue;
             }
             if (kind == Mover.Foot) SayDeed(i, type, place, target);
@@ -439,7 +439,7 @@ public partial class Battle
                 float x = radius * Mathf.Sin(n * Mathf.Tau / 12), z = radius * Mathf.Cos(n * Mathf.Tau / 12);
                 bump = Math.Max(bump, HeightAt(place.X + x, place.Z + z) - (place.Y - (up.X * x + up.Z * z) / up.Y));
             }
-            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, 0.26f, new Color(0.62f, 1f, 0.58f, 0.95f), heading, slim);
+            Ring(place + Vector3.Up * (0.35f + Math.Min(bump, 2.4f)), up, radius, ChosenLine, new Color(0.55f, 1f, 0.45f, 1f), heading, slim);
         }
 
         void Mark(Vector3 place, float radius, Color colour) => Ring(place + Vector3.Up * 0.6f, Vector3.Up, radius, 0.45f, colour);
@@ -468,6 +468,9 @@ public partial class Battle
         DrawHoming();
         _missiles.End();
     }
+
+    /// <summary>How wide the ring of who is chosen is, in m: as clear from far away as from near.</summary>
+    private float ChosenLine => Math.Max(0.35f, _zoom * 0.0036f);
 
     /// <param name="slim">How wide the ring is across the heading, as a part of its length.</param>
     private void Ring(Vector3 place, Vector3 up, float radius, float line, Color colour, float heading = 0, float slim = 1)
