@@ -191,7 +191,7 @@ Repaired (design/shots/round-7-0.23.jpg): locked cards are picture, name and loc
 | Busy battle | 76, 68 | 74, 69 |
 | Busy battle, the chosen army in view (not counted) | - | 77, 74 |
 
-**The measure has come to its end.** Three rounds gave 79.7, 79.3 and 79.8. Pages that nobody touched, as the first screen, went up by two and down by two: that much is chance. What was named is gone each time, and other things are named instead. What is left is mostly a choice between two wishes, and no fault:
+**The measure has come to its end.** Three rounds gave 79.7, 79.3 and 79.8. The first screen, unchanged since round 6, went down by two, and the two judges of one round lie 2.4 to 5.4 apart: that much is chance. What was named is gone each time, and other things are named instead. What is left is mostly a choice between two wishes, and no fault:
 1. All units of a page one click away with their name, or a calm panel. Both judges want fewer cards.
 2. No lines that explain, or signs that a stranger understands. Both judges want a word beside the star, the rocket clock and the "+".
 3. QUICK MATCH and PLAY, or one way to begin.
