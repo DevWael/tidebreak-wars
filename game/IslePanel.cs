@@ -11,7 +11,8 @@ namespace TidebreakWars.Game;
 public sealed partial class IslePanel(Hud hud) : HudPart(hud)
 {
     protected override double Rests => 0.05;
-    private const float Top = 12, Wide_ = 372, Head = 46, Picture = 246, Metre = 1;
+    private float Top => Battle.Mission != null ? 78 : 12; // in a mission the goal stands above it
+    private const float Wide_ = 372, Head = 46, Picture = 246, Metre = 1;
 
     /// <summary>Where it ends, or 0 when there is no island.</summary>
     public float Bottom => Battle.Now.Isle is null ? 0 : Top + Head + Picture;

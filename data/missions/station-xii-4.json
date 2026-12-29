@@ -11,7 +11,6 @@
   "players": [
     {"side": 0, "country": "egypt", "colour": 3, "base": true, "start": 2},
     {"side": 0, "country": "iran", "colour": 7, "base": true, "start": 3, "level": [1, 1, 2, 2], "most": [16, 14, 12, 10]},
-    {"side": 0, "army": "Soviet", "colour": 4},
     {"side": 1, "army": "Nato", "colour": 1}
   ],
   "places": {
@@ -47,10 +46,10 @@
     {"id": "code", "when": [{"after": "who", "seconds": 28}], "do": [{"say": "iran", "text": "Glasses again. It must be a terrible weapon.", "mood": "pale, writes it down"}]},
     {"id": "receipt", "when": [{"after": "who", "seconds": 34}], "do": [{"say": "simsim", "text": "The Head Office has sent people for the island. They brought a receipt.", "mood": "has read it, twice"}]},
     {"id": "office", "when": [{"after": "who", "seconds": 24}], "every": [52, 44, 38, 33], "times": 12, "until": "kettle", "do": [
-      {"send": {"type": "riflemen", "player": 3, "count": [2, 3, 4, 5], "at": "north-east", "order": "Attack", "to": "isle"}},
-      {"send": {"type": "halberd", "player": 3, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "isle"}},
-      {"send": {"type": "skiff-lancer", "player": 3, "count": [1, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}},
-      {"send": {"type": "missile-team", "player": 3, "count": [0, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}}]},
+      {"send": {"type": "riflemen", "player": 2, "count": [2, 3, 4, 5], "at": "north-east", "order": "Attack", "to": "isle"}},
+      {"send": {"type": "halberd", "player": 2, "count": [0, 1, 1, 2], "at": "north-east", "order": "Attack", "to": "isle"}},
+      {"send": {"type": "skiff-lancer", "player": 2, "count": [1, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}},
+      {"send": {"type": "missile-team", "player": 2, "count": [0, 1, 2, 2], "at": "road", "order": "Attack", "to": "isle"}}]},
     {"id": "kettle", "when": [{"after": "six", "seconds": 60}, {"tide": "Flood"}], "do": [{"done": "guard"}, {"peace": true}, {"look": "isle", "seconds": 20}, {"say": "karima", "text": "Come up, Anisa. The kettle has been on for sixty-four years.", "mood": "as if it were nothing"}]},
     {"id": "sugar", "when": [{"after": "kettle", "seconds": 8}], "do": [{"say": "anisa", "text": "Then it should be hot by now.", "mood": "goes up, slowly, and does not take anybody's arm"}]},
     {"id": "won", "when": [{"after": "kettle", "seconds": 15}], "do": [{"end": "won"}]},

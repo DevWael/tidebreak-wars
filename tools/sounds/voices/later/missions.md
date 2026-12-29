@@ -495,7 +495,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 | `m_xii2_bed-again1` | Rayes Awadein | says it between two explosions | Now make her bed again! Nobody must notice that we were here! | رتّبوا لها السرير بقى! ما حدش لازم يحس إننا كنا هنا! |
 | `m_xii2_made1` | Sesame | proud of the corners | Done. And I left a tea beside it, so that she wakes up nicely. | خلصنا. وسيبت لها كوباية شاي جنب السرير، تصحى عليها. |
 | `m_xii2_elegant4` | Golnar Karvandi | calls from the wrong side of the village | What a charming camp you have, Commander. Yours was under the pillow too. | معسكركم شيك أوي يا قائد. وأوكرتكم كمان كانت تحت المخدة. |
-| `m_xii2_swapped1` | Rayes Awadein | counts it on his fingers, twice | We stole hers, and she stole ours? Then everybody still has one! | إحنا سرقناها، وهي سرقتنا؟ يعني كل واحد لسه معاه واحدة! |
+| `m_xii2_swapped0` | Rayes Awadein | counts it on his fingers, twice | We stole hers, and she stole ours? Then everybody still has one! | إحنا سرقناها، وهي سرقتنا؟ يعني كل واحد لسه معاه واحدة! |
 | `m_xii2_caught2` | Golnar Karvandi | without one hair out of place | Ah. I was only taking a walk. With a door handle. | آه... أنا كنت بتمشى. ومعايا أوكرة. |
 | `m_xii2_both2` | Rayes Awadein | sneezes | Now we have both! Home, before somebody sneezes! | معانا الاتنين! يلا على البيت، قبل ما حد يعطس! |
 | `m_xii2_at-home2` | Golnar Karvandi | knocks at a tent, politely | Commander, I believe you have something of mine. And something of yours. | يا قائد، معاك حاجة بتاعتي. و... حاجة بتاعتك. |

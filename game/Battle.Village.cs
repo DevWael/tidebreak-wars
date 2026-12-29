@@ -72,6 +72,7 @@ public partial class Battle
         if (!_chairs.TryGetValue(n, out ChairModel? chair)) AddChild(_chairs[n] = chair = new ChairModel(foot, n));
         bool swims = Mission!.Things![n].Then is { } then && Match.Mission!.Happened[Array.FindIndex(Mission.Events, e => e.Id == then)] >= 0;
         chair.Show(owner == 0 ? null : owner == 1 ? Sides.ColourOf(Player) : Sides.ColourOf(Match.Setup.Players.Length - 1), swims && WaterLevel > foot.Y + 0.4f ? WaterLevel : null, _clock, delta);
+        if (owner != 0 && !swims) Ring(foot + Vector3.Up * 0.7f, Vector3.Up, 10, 0.7f, new Color(owner == 1 ? Sides.ColourOf(Player) : Sides.ColourOf(Match.Setup.Players.Length - 1), 0.9f));
         if (owner == 0) Ring(foot + Vector3.Up * 0.7f, Vector3.Up, 9 + 0.8f * Mathf.Sin((float)_clock * 2.4f), 0.5f, new Color(1f, 0.95f, 0.8f, 0.55f));
     }
 
@@ -148,17 +149,19 @@ public partial class ChairModel : Node3D
     {
         (_foot, _number, Position) = (foot, number, foot);
         AddChild(_set);
+        Scale = Vector3.One * 1.3f;
         Piece("tea-table", new(0, 0, 0), 0, 1.15f);
         for (int n = 0; n < 3; n++) { float way = n * Mathf.Tau / 3 + 0.5f; Piece("cafe-chair", new Vector3(Mathf.Sin(way), 0, Mathf.Cos(way)) * 3.7f, way + Mathf.Pi, 1.25f); }
         _set.AddChild(_shade);
         _shade.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.10f, BottomRadius = 0.12f, Height = 7.4f, RadialSegments = 8 }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.36f, 0.24f, 0.13f), Roughness = 0.8f }, Position = new(0, 3.7f, 0) });
-        // Eight pieces of cloth, every second one white.
+        // Twelve pieces of cloth, every third one white.
         for (int part = 0; part < 2; part++)
         {
             var tool = new SurfaceTool();
             tool.Begin(Mesh.PrimitiveType.Triangles);
-            for (int n = part; n < 12; n += 2)
+            for (int n = 0; n < 12; n++)
             {
+                if (n % 3 == 2 != (part == 1)) continue;
                 Vector3 top = new(0, 8.0f, 0), a = Rim(n), b = Rim(n + 1), low = Vector3.Down * 0.55f;
                 foreach (Vector3 corner in (ReadOnlySpan<Vector3>)[top, a, b, a, a + low, b, b, a + low, b + low]) tool.AddVertex(corner);
             }
@@ -197,15 +200,29 @@ public partial class DoorModel : Node3D
 {
     private readonly Node3D _left, _right;
     private readonly OmniLight3D _lamp = new() { LightColor = new Color(1f, 0.70f, 0.36f), OmniRange = 34, LightEnergy = 0, Position = new(0, 6, 1), ShadowEnabled = false };
-    private readonly StandardMaterial3D _inside = new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(0.05f, 0.03f, 0.02f) };
+    private readonly StandardMaterial3D _inside = new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(0.05f, 0.03f, 0.02f),
+        AlbedoTexture = new GradientTexture2D { Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new(0.36f, 0.34f), FillTo = new(1.0f, 0.95f), Width = 128, Height = 128, Gradient = new Gradient { Offsets = [0, 0.35f, 1], Colors = [new Color(1, 0.95f, 0.82f), new Color(0.86f, 0.55f, 0.27f), new Color(0.26f, 0.11f, 0.05f)] } } };
     private readonly MeshInstance3D _glass;
+    private readonly Node3D _room = new();
     private float _open;
+
+    private void Put(string name, Vector3 place, float turn, float size) => _room.AddChild(new MeshInstance3D { Mesh = UnitModels.LoadLevels($"res://assets/scenery/{name}.glb")[1], MaterialOverride = Scenery.Paint(name), Position = place, Rotation = new Vector3(0, turn, 0), Scale = Vector3.One * size });
 
     public DoorModel()
     {
         (_left, _right) = (Leaf(-4, 1), Leaf(4, -1));
         AddChild(_lamp);
-        AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new(8, 10) }, MaterialOverride = _inside, Position = new(0, 5.6f, -3.9f) });
+        // The room behind it is a picture of light with a table before it: nobody goes further in than the eye.
+        AddChild(new MeshInstance3D { Mesh = new QuadMesh { Size = new(8.6f, 10.4f) }, MaterialOverride = _inside, Position = new(0, 5.7f, -0.9f) });
+        AddChild(_room);
+        Put("tea-table", new(-1.5f, 0.6f, 0.5f), 0.4f, 0.62f);
+        Put("cafe-chair", new(-3.1f, 0.6f, 0.4f), 1.4f, 0.8f);
+        Put("cafe-chair", new(0.4f, 0.6f, -0.1f), -1.3f, 0.8f);
+        // A lamp on a chain.
+        var brass = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.42f, 0.16f), Metallic = 0.6f, Roughness = 0.35f };
+        _room.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.04f, BottomRadius = 0.04f, Height = 3 }, MaterialOverride = brass, Position = new(-1.2f, 9.2f, 0.3f) });
+        _room.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.15f, BottomRadius = 0.8f, Height = 0.7f, RadialSegments = 20 }, MaterialOverride = brass, Position = new(-1.2f, 7.5f, 0.3f) });
+        _room.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.42f, Height = 0.84f }, MaterialOverride = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = new Color(2.6f, 2.0f, 1.2f) }, Position = new(-1.2f, 7.1f, 0.3f) });
         // One glass of tea on the threshold: it is there when everybody has gone.
         AddChild(_glass = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.42f, BottomRadius = 0.30f, Height = 1.1f, RadialSegments = 20 }, Position = new(1.4f, 1.2f, 1.4f), Visible = false,
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.72f, 0.22f, 0.05f, 0.92f), Transparency = BaseMaterial3D.TransparencyEnum.Alpha, Roughness = 0.08f, EmissionEnabled = true, Emission = new Color(0.9f, 0.32f, 0.08f), EmissionEnergyMultiplier = 0.7f } });
@@ -226,7 +243,8 @@ public partial class DoorModel : Node3D
         float far = Mathf.SmoothStep(0, 1, _open), breath = 0.92f + 0.08f * Mathf.Sin((float)clock * 2.2f);
         (_left.Rotation, _right.Rotation) = (new Vector3(0, -far * 1.75f, 0), new Vector3(0, far * 1.75f, 0));
         _lamp.LightEnergy = 5.5f * far * breath;
-        _inside.AlbedoColor = new Color(0.05f, 0.03f, 0.02f).Lerp(new Color(1.0f, 0.66f, 0.30f), far * breath);
+        _inside.AlbedoColor = new Color(0.05f, 0.03f, 0.02f).Lerp(new Color(1.7f, 1.5f, 1.25f), far * breath);
+        _room.Visible = _open > 0.02f;
         _glass.Visible = _open > 0.5f;
     }
 }
