@@ -120,26 +120,11 @@ public sealed partial class TogetherScreen
     /// <summary>The kinds stand in the head like the pages of every screen. What the people at the table cannot play is not there, and a guest sees the one that is chosen.</summary>
     private void AddKinds()
     {
-        foreach (Node old in _kinds!.GetChildren()) { _kinds.RemoveChild(old); old.QueueFree(); }
         Sort now = SortNow;
         int people = _shown!.Chairs.Count(c => c.Kind == ChairKind.Person);
         (Sort Kind, string Name, bool On)[] all = [(Sort.Bases, T("With bases"), true), (Sort.Harbour, T("King of the harbour"), true), (Sort.Survival, T("Survival"), people <= Table.MostDefenders), (Sort.Isle, T("The walking island"), people <= Table.MostDefenders), (Sort.Vents, T("Vents only"), true), // nobody is sent away
             (Sort.Story, T("Mission"), people <= 2 && MissionPlan.Two.Length > 0), (Sort.Tourney, T("Tournament"), people >= Tourney.Least), (Sort.Sharp, T("Sharp battle"), true)];
-        all = [.. all.Where(k => k.Kind == now || IsHost && k.On)];
-        // One line beside the name of the screen, in every language.
-        int letters = _tight ? 19 : 21;
-        float room = GetViewportRect().Size.X - 230 - Look.Wide(Shown(T("Play together")).Caps(), _tight ? 38 : 44, Look.Title);
-        while (letters > Look.Least && all.Sum(k => Look.Wide(k.Name, letters, Look.Strong) + 38) > room) letters--;
-        var group = new ButtonGroup();
-        foreach ((Sort kind, string name, _) in all)
-        {
-            Button key = Menu.Key(_kinds, name, () => { if (kind != now) TakeSort(kind); }, 0, 48, size: letters, option: true);
-            (key.Name, key.ButtonGroup, key.Disabled) = ($"Kind{kind}", group, !IsHost || RaceGoes); // no text
-            key.SetPressedNoSignal(kind == now);
-            if (kind != now || !key.Disabled) continue;
-            key.AddThemeStyleboxOverride("disabled", key.GetThemeStylebox("pressed")); // no text
-            key.AddThemeColorOverride("font_disabled_color", Menu.Ink); // no text
-        }
+        FillKinds(_kinds!, T("Play together"), [.. all.Where(k => k.Kind == now || IsHost && k.On).Select(k => new Kind($"Kind{k.Kind}", k.Name, k.Kind == now, () => { if (k.Kind != now) TakeSort(k.Kind); }))], IsHost && !RaceGoes); // no text
     }
 
     private void TakeSort(Sort kind)

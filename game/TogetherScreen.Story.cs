@@ -56,12 +56,6 @@ public sealed partial class TogetherScreen
         Menu.Sign(lasts, "clock", 24, Kit.Rest);
         Menu.Words(lasts, T($"About {plan.MinutesAt(story.Level)} minutes"), Kit.Text, Kit.Rest, Look.Strong);
 
-        // The host has a picture of every mission below, his guest that of the chosen one.
-        if (!IsHost)
-        {
-            TextureRect picture = Menu.Picture(_tale, GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(plan)}.webp"), 0, 0, true);
-            (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill);
-        }
         _tale.AddChild(new MissionMap(plan) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
         if (!IsHost) return;
         foreach (IGrouping<string, MissionPlan> campaign in MissionPlan.Two.GroupBy(m => m.Campaign))
@@ -87,12 +81,14 @@ public sealed partial class TogetherScreen
         Menu.Key(row, T("Swap"), () => TakeStory(_session!.Table!.Story! with { Turned = !_session.Table.Story!.Turned }), 0, Kit.Low, size: Kit.Small, icon: "again").Name = "Swap"; // no text
     }
 
-    /// <summary>The three sentences of the story, under those who play.</summary>
+    /// <summary>The three sentences of the story, under those who play, and the picture of the mission in the room that is left.</summary>
     private void AddBriefing(StorySide story)
     {
         _rows!.AddChild(new Control { CustomMinimumSize = new Vector2(0, _tight ? 4 : 10) });
         VBoxContainer said = Menu.Column(_rows, _tight ? 6 : 12);
         foreach (MissionLine line in story.Plan.Briefing) said.AddChild(new MissionScreen.Speaks(line, "", 1, 0, 59) { Above = true });
+        TextureRect picture = Menu.Picture(_rows, GD.Load<Texture2D>($"res://assets/menu/{MissionScreen.PictureOf(story.Plan)}.webp"), 0, 0, true);
+        picture.SizeFlagsVertical = SizeFlags.ExpandFill;
     }
 
     /// <summary>In a mission a row says who somebody is in the story and what he does there.</summary>

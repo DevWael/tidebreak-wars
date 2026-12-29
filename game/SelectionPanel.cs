@@ -197,8 +197,8 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
                 Icon(this, type.Mover == Mover.Ship ? "anchor" : "drowns", sign, 16, Dark);
             }
             float each = (wide - 6) / units.Length;
-            // A part for each unit, to click on, as long as they can be told apart. Else one bar for all of them.
-            if (each < 22)
+            // One bar for all of them. Under the mouse a part for each unit, to click on, as long as they can be told apart.
+            if (each < 22 || !hot)
             {
                 float mean = units.Average(u => now.Health[u]);
                 var whole = new Rect2(tile.Position.X + 3, tile.End.Y - foot, wide - 6, 12);
@@ -355,7 +355,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         Key(Stances[at].Act, Stances[at].Icon, false, Stances[(at + 1) % Stances.Length].Act);
         var more = MoreOrders = new Rect2(box.End.X - last, y, last, high);
         KeyBox(this, more, Hovers(more), all);
-        Icon(this, all ? "minus" : "plus", more.GetCenter(), 20, all ? Ink : Brass.Lightened(0.25f)); // no text
+        Icon(this, all ? "minus" : "plus", more.GetCenter(), 20, Ink); // no text
         Button(more, _ => Settings.SetAllOrders(!all), new Tip(all ? T("Fewer orders") : T("All orders"), ""));
         if (!all) return;
 
@@ -375,18 +375,18 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         {
             var key = new Rect2(x, y, side, high);
             KeyBox(this, key, Hovers(key), lit);
-            Color ink = lit ? Ink : Brass.Lightened(0.25f);
+            Color ink = Ink;
             if (side < 100)
             {
                 Relief(this, icon, new Vector2(key.GetCenter().X, y + 24), 32, ink);
-                if (ShowsKeys) KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, lit ? Ink : Quiet, HorizontalAlignment.Center);
+                if (ShowsKeys) KeyName(this, act, key, new Vector2(key.GetCenter().X, y + 55), side - 6, KeyInk(key), HorizontalAlignment.Center, Kit.Mark);
             }
             else
             {
                 Relief(this, icon, new Vector2(key.GetCenter().X, y + 21), 32, ink);
                 string name = Keys.Of(act).Name;
                 Plain(this, new Vector2(key.GetCenter().X, y + 54), name, Menu.Letters(name, Kit.Small, side - 10, Strong, true), Ink, HorizontalAlignment.Center, Strong);
-                if (does == null && ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 8, y + 20), side / 2 - 24, lit ? Ink : Quiet, HorizontalAlignment.Right);
+                if (does == null && ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 8, y + 20), side / 2 - 24, KeyInk(key), HorizontalAlignment.Right, Kit.Mark);
             }
             Button(key, press => Battle.Do(does ?? act, press.ShiftPressed), act == Act.Scatter && Battle.AnyoneInside ? new Tip(T("Everybody out"), "", act) : new Tip(Keys.Of(act).Name, Keys.Of(act).Note, act));
             _shown[act] = Seen(key);
@@ -394,20 +394,17 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
     }
 
-    /// <summary>A dark card with a golden head that is lit when the ability can be used.</summary>
+    /// <summary>A dark card in a steel frame. Blue: the ability is at work.</summary>
     private void PaintAbility(Snapshot now, Rect2 box, UnitType type, int[] same)
     {
         int ready = same.Count(i => now.AbilityReady[i] <= now.Tick), soonest = same.Min(i => now.AbilityReady[i]) - now.Tick;
         bool on = same.All(i => now.Locked[i]), hot = Hovers(box), by = same.All(Battle.AutoOf), can = on || ready > 0;
-        Part(this, box, Kit.Steel, on ? Sea : by && can ? new Color(Brass, hot ? 1 : 0.7f) : can ? hot ? Gold.Lightened(0.4f) : Gold : new Color(Line, 0.6f), can ? 2 : 1);
+        Part(this, box, Kit.Steel, on ? Sea : hot && can ? Ink : new Color(Line, can ? 0.9f : 0.5f), on ? 2 : 1.5f);
         var head = new Rect2(box.Position + new Vector2(2, 2), box.Size.X - 4, 32);
-        DrawRect(head, on ? Kit.Lit : can ? hot ? Gold.Lightened(0.15f) : Gold : Kit.Steel);
-        // While it rests the head fills up again.
-        if (!can && soonest > 0) DrawRect(head with { Size = new Vector2(head.Size.X * (1 - Math.Min(1, soonest / (float)Math.Max(1, type.Ability.Rest))), head.Size.Y) }, new Color(Gold, 0.35f));
-        // One that works by itself needs no loud call for a click.
-        bool calm = by && can && !on;
-        if (calm) DrawRect(head, Kit.Steel.Lightened(hot ? 0.2f : 0.1f));
-        Color ink = on || !can || calm ? Ink : Dark;
+        DrawRect(head, on ? Kit.Lit : Kit.Steel.Lightened(can ? hot ? 0.2f : 0.1f : 0));
+        // While it rests a thin bar fills up again.
+        if (!can && soonest > 0) Bar(this, new Rect2(head.Position.X, head.End.Y, head.Size.X, 5), 1 - soonest / (float)Math.Max(1, type.Ability.Rest), Sea);
+        Color ink = can ? Ink : Quiet;
         string end = type.Ability.Effect == Effect.SetDown ? T("Take off") : T("Let go"), name = on ? end.Caps() : T(type.Ability.Name).Caps(), key = Keys.Short(Act.Ability);
         Icon(this, "ability", head.Position + new Vector2(19, 16), 21, ink);
         // The name of the ability goes first, and the key takes what is left.
@@ -416,7 +413,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         while (size > (Language.IsEnglish ? 14 : 11) && Wide(name, size, Title) > head.Size.X - 56 - cap) size--;
         Plain(this, head.Position + new Vector2(36, 25), name, size, ink, font: Title);
         var keyAt = new Rect2(head.End.X - cap - 7, head.Position.Y + 4, cap, 25);
-        if (ShowsKeys) Look.Cap(this, keyAt.Position, key, most: Math.Max(26, cap + 0.1f));
+        if (ShowsKeys) Look.Cap(this, keyAt.Position, key, most: Math.Max(26, cap + 0.1f), strength: KeyLight(box));
         if (ShowsKeys) KeyNames["SelectionPanel Ability"] = (head, keyAt, key); // no text
         // What it does stands in the card under the mouse.
         string state = on ? "" : ready == 0 ? T($"Again in {soonest / Tide.TicksPerSecond + 1} s") : ready < same.Length ? T($"{ready} of {same.Length} ready") : T("Ready");
