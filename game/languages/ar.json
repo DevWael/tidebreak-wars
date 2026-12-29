@@ -4387,6 +4387,7 @@
  "game/CoastScreen.News.cs": {
   "Out of the war": "خارج الحرب",
   "The coast is yours": "الساحل لك",
+  "The coast is ours": "الساحل لنا",
   "{0} battles": {
    "zero": "لا معارك",
    "one": "معركة واحدة",
@@ -4413,6 +4414,7 @@
   "Day": "نهار",
   "Bad weather": "طقس سيئ",
   "If you win": "إن فزت",
+  "If we win": "إن فزنا",
   "Give up": "استسلام",
   "Continue": "متابعة",
   "Start": "ابدأ",

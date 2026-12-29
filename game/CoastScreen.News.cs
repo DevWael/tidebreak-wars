@@ -185,7 +185,7 @@ public sealed partial class CoastScreen
     private void ShowStory()
     {
         VBoxContainer body = Side(520);
-        Menu.Heading(body, T("The coast is yours"), 44, Menu.Gold);
+        Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 44, Menu.Gold);
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
         Menu.Line(body);
         foreach (int power in Enumerable.Range(1, _war.Powers.Length - 1).OrderBy(p => _war.Powers[p].Fell))
