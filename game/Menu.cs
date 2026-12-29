@@ -302,7 +302,7 @@ public static partial class Menu
 
     public static void Line(Container into)
     {
-        into.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(0, 1), MouseFilter = Control.MouseFilterEnum.Ignore });
+        into.AddChild(new ColorRect { Color = new Color(0.55f, 0.75f, 0.84f, 0.22f), CustomMinimumSize = new Vector2(0, 2), MouseFilter = Control.MouseFilterEnum.Ignore });
     }
 
     /// <summary>Takes the room that is left.</summary>
@@ -341,6 +341,9 @@ public static partial class Menu
     /// <summary>Whether text and panels are so large, or the window so flat, that everything must stand closer together.</summary>
     public static bool Tight => ((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y < 1000;
 
+    /// <summary>The dark band with the name of the screen and its pages.</summary>
+    public static float HeadHigh => Tight ? 74 : 112;
+
     /// <summary>A screen of the menu: the picture behind it, its name at the upper left, and the room below for what it shows.</summary>
     /// <param name="over">A battle is behind it, so it needs no picture.</param>
     public static (Control Root, VBoxContainer Body) Screen(string picture, string title, bool over = false, float dark = 0.60f)
@@ -348,18 +351,18 @@ public static partial class Menu
         Control root = Ground(picture, over, dark);
         var edges = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Tight ? 12 : 20), ("bottom", Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Tight ? 8 : 20), ("bottom", Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         // A dark band carries the name of the screen, whatever is behind it.
         var band = new Band { MouseFilter = Control.MouseFilterEnum.Ignore };
         band.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
-        band.OffsetBottom = (Tight ? 12 : 20) + (Tight ? 80 : 92);
+        band.OffsetBottom = HeadHigh;
         root.AddChild(band);
         root.AddChild(edges);
         VBoxContainer all = Column(edges, Tight ? 10 : 16);
         HBoxContainer head = Row(all, 18);
         head.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
         Heading(head, title, Tight ? 38 : 44);
-        head.CustomMinimumSize = new Vector2(0, Tight ? 80 : 90);
+        head.CustomMinimumSize = new Vector2(0, Tight ? 64 : 90);
         return (root, all);
     }
 

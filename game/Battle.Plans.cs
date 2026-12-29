@@ -176,7 +176,7 @@ public partial class Battle
         {
             Sketch s = _sketches[n];
             if (s.Number < 0 && s.Kind != null && (Paused || Frozen)) s.Born = _time - 9; // the match has not come to it yet
-            if (s.Kind != null && s.Gone == null && (s.Number >= 0 ? !Now.Plans.Exists(p => p.Number == s.Number) : _time - s.Born - 9 > WaitsForMatch && !Frozen)) s.Gone = _time;
+            if (s.Kind != null && s.Gone == null && (s.Number >= 0 ? !Now.Plans.Exists(p => p.Number == s.Number) : _time - s.Born - 9 > WaitsForMatch && !Frozen && !Unheard.Any(o => ReferenceEquals(o.Units, s.Cells)))) s.Gone = _time;
             if (s.Gone is { } since && _time - since > (s.Unwanted ? WaitsForMatch : FadesIn)) { Forget(s); continue; }
             if (s.Changed)
             {

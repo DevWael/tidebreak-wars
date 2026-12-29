@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.21. Matches of up to eight sides against the computer or together with friends, four campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.22. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -47,6 +47,7 @@ Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md)
 | [The narrator](docs/narrator.md) | What the voice of your country says, when, and how it is kept from talking too much |
 | [Weight](docs/weight.md) | How vehicles, ships, aircraft and buildings lean, rock and roll, how the shader is told, and what it costs |
 | [Smooth](docs/smooth.md) | What a picture costs, what costs most, what was made cheaper, and how to look again |
+| [Light](docs/light.md) | HDR: what shines above white and how that is measured, why the mirror in the sea went out, why there is no ray tracing, and ten things to look at |
 | [Smaller parts of the download](docs/download-parts.md) | How maps, .NET and models are packed, what to run after a change, and the check |
 | [Your record](docs/record.md) | What the game saves about finished matches, and how to add to it |
 | [Medals](docs/medals.md) | The 24 medals, how each is won, and how to add one |

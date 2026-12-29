@@ -40,7 +40,7 @@ public sealed partial class ResultScreen
     {
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", Above), ("bottom", tight ? 16 : 24)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 40), ("right", 40), ("top", Above), ("bottom", (int)SlabFoot.High + (tight ? 8 : 12))]) edges.AddThemeConstantOverride("margin_" + side, wide);
         root.AddChild(edges);
         var centre = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         edges.AddChild(centre);
@@ -95,41 +95,49 @@ public sealed partial class ResultScreen
 
     private void AddSides(VBoxContainer into, Snapshot now)
     {
-        HBoxContainer row = Menu.Row(into, 14);
+        HBoxContainer row = Menu.Row(into, 16);
         (string tag, Func<int, string> of) = Count(now);
         int me = Sides.Own, other = 1 - me;
         bool teams = battle.Match.Players.Length > 2;
         Named(me, teams ? Sides.Name(me) : battle.Nation?.Name ?? T("You"), false);
-        if (now.Wave == null) Number(of(me));
-        Menu.Gap(row);
-        if (now.Wave is { } wave) AddWaves(row, wave); else Menu.Tag(row, tag, Kit.Quiet);
-        Menu.Gap(row);
-        if (now.Wave == null) Number(of(other));
+        if (now.Wave is { } wave) AddWaves(row, wave);
+        else
+        {
+            Number(of(me), HorizontalAlignment.Right);
+            Menu.Tag(row, tag, Kit.Quiet);
+            Number(of(other), HorizontalAlignment.Left);
+        }
         Named(other, teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy"), true);
 
-        void Number(string text) => Menu.Words(row, text, Kit.Page, font: Look.Title);
+        void Number(string text, HorizontalAlignment to)
+        {
+            Label number = Menu.Words(row, text, Kit.Great, font: Look.Title);
+            (number.HorizontalAlignment, number.CustomMinimumSize) = (to, new Vector2(150, 0)); // so that what is called stands between them
+        }
 
         void Named(int side, string name, bool last)
         {
             Nation[] nations = Sides.NationsOf(side);
+            HBoxContainer half = Menu.Row(row, 16); // both are equally wide, so the numbers stand in the middle
+            (half.SizeFlagsHorizontal, half.Alignment) = (SizeFlags.ExpandFill, last ? BoxContainer.AlignmentMode.End : BoxContainer.AlignmentMode.Begin);
             if (!last) Flags(); // the flag stands at the edge
-            Menu.Heading(row, name, Kit.Title, Sides.Ink(Sides.Colour(side)));
+            Menu.Heading(half, name, Kit.Title, Sides.Ink(Sides.Colour(side)));
             if (last) Flags();
-            void Flags() { foreach (Nation nation in nations) row.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 1 ? new Vector2(40, 26) : new Vector2(60, 39) }); }
+            void Flags() { foreach (Nation nation in nations) half.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = nations.Length > 1 ? new Vector2(40, 26) : new Vector2(60, 39) }); }
         }
     }
 
-    /// <summary>The table: both sides in one line, the story below it, and the living map at its end.</summary>
-    private void AddStory(VBoxContainer panel, Snapshot now, bool tight)
+    /// <summary>First how it stands: both sides in one line, or a row for each of many. Then the whole match as one line with the living map at its end; it comes back, because news stand between the two.</summary>
+    private HBoxContainer AddPoints(VBoxContainer panel, Snapshot now, bool tight)
     {
+        if (!Sides.Many) AddSides(panel, now);
+        if (now.Wave?.Shared is { } shared) AddShares(panel, shared, tight);
+        else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(panel, tight);
         HBoxContainer both = Menu.Row(panel, 30);
-        VBoxContainer left = Sides.Many ? Menu.Column(both, tight ? 4 : 8) : Menu.Column(both, tight ? 6 : 10, true);
-        if (Sides.Many) Ranks(left, now, tight); else AddSides(left, now);
-        if (now.Wave?.Shared is { } shared) AddShares(left, shared, tight);
-        else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(left, tight);
-        var line = new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 124 : 152), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
-        (Sides.Many ? (Container)both : left).AddChild(line);
+        if (Sides.Many) Ranks(Menu.Column(both, tight ? 4 : 8), now, tight);
+        both.AddChild(new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 132 : 172), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
         AddMap(both, tight);
+        return both;
     }
 
     // ---- The living map ----
@@ -143,7 +151,7 @@ public sealed partial class ResultScreen
     private void AddMap(HBoxContainer into, bool tight)
     {
         if (Story == null || Saga == null || Opened == null) return;
-        var key = new Button { Name = "Story", CustomMinimumSize = new Vector2(tight ? 236 : 292, tight ? 196 : 236), SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand, Visible = false }; // no text
+        var key = new Button { Name = "Story", CustomMinimumSize = new Vector2(tight ? 160 : 208, tight ? 132 : 172), SizeFlagsVertical = SizeFlags.ExpandFill, FocusMode = FocusModeEnum.None, MouseDefaultCursorShape = CursorShape.PointingHand, Visible = false }; // no text
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) key.AddThemeStyleboxOverride(state, new StyleBoxEmpty()); // no text
         into.AddChild(key);
         Shows();
@@ -153,7 +161,7 @@ public sealed partial class ResultScreen
         {
             if (Saga() is not { } saga) { Wait(Shows); return; }
             Landscape land = Landscape.Of(battle.Match.Setup.Map);
-            key.CustomMinimumSize = new Vector2(Math.Clamp(key.CustomMinimumSize.Y * land.MapWide / land.MapHigh, 180, 320), key.CustomMinimumSize.Y);
+            key.CustomMinimumSize = new Vector2(Math.Clamp(key.CustomMinimumSize.Y * land.MapWide / land.MapHigh, 120, 280), key.CustomMinimumSize.Y);
             var map = new StoryMap(saga, battle.Match.Setup.Map) { MouseFilter = MouseFilterEnum.Ignore };
             map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             key.AddChild(map);
@@ -247,7 +255,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
     private double _age, _asked = -1;
     private bool _whole;
     private readonly List<(Vector2 Place, Turn Turn)> _signs = [];
-    private const float Foot = 28, Sign = 17;
+    private const float Foot = 28, Sign = 17, End = 76; // the last is the room for the numbers at the end
 
     /// <summary>For the self-test: where the signs are, on the screen.</summary>
     public IReadOnlyList<(Vector2 Place, Turn Turn)> Signs => [.. _signs.Select(s => (GlobalPosition + s.Place, s.Turn))];
@@ -295,7 +303,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         Turn? hot = replay == null ? null : Under(GetLocalMousePosition());
         _signs.Clear();
         Look.Turn(this); // from right to left the match begins at the right, as in a replay
-        var box = new Rect2(0, 4, Size.X, Size.Y - Foot - 4);
+        var box = new Rect2(0, 4, Size.X - End, Size.Y - Foot - 4);
         for (int n = 0; n <= 2; n++) DrawRect(new Rect2(0, box.Position.Y + box.Size.Y * n / 2, box.Size.X, 1), new Color(Kit.Rest, n == 2 ? 0.35f : 0.12f));
         int count = _strength.Length;
         if (count < 2 || box.Size.Y < 20) return;
@@ -319,11 +327,25 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             DrawPolyline([.. line], new Color(Kit.Ground, 0.8f), side == Sides.Own ? 8 : 7, true);
             DrawPolyline([.. line], Sides.Colour(side), side == Sides.Own ? 4 : 3, true);
         }
-        foreach (Turn turn in _turns)
+        // At both ends the time, and behind the last one what each side has then. In between a time stands only where it has room.
+        const float room = 60;
+        var times = new List<float> { 0, box.Size.X };
+        Look.Plain(this, new Vector2(0, Size.Y - 5), Look.Minutes(0), Kit.Small, Kit.Quiet, font: Look.Strong);
+        Look.Plain(this, new Vector2(box.Size.X, Size.Y - 5), Look.Minutes(ends), Kit.Small, Kit.Rest, HorizontalAlignment.Center, Look.Strong);
+        if (sides <= 4 && _age > 1.1)
+        {
+            bool isPoints = battle.Base == null && battle.Now is { Harbour: null, Wave: null, Isle: null }; // then the same numbers as above
+            int[] order = [.. Enumerable.Range(0, sides).OrderByDescending(n => heights[n][points])];
+            float[] rows = new float[sides];
+            for (int n = 0; n < sides; n++) rows[n] = Math.Max(At(1, order[n]).Y + 6, n == 0 ? 16 : rows[n - 1] + 21);
+            for (int n = sides - 1; n >= 0; n--) rows[n] = Math.Min(rows[n], n == sides - 1 ? box.End.Y : rows[n + 1] - 21); // lines that end together: the numbers stand below each other
+            for (int n = 0; n < sides; n++) Look.Plain(this, new Vector2(box.Size.X + 10, rows[n]), $"{(isPoints ? battle.Now.Score[order[n]] : _strength[^1][order[n]]):N0}", Kit.Small, Sides.Ink(Sides.Colour(order[n])), font: Look.Strong); // no text
+        }
+        foreach (Turn turn in _turns.OrderBy(t => t.Tick == hot?.Tick ? 0 : 1))
         {
             float part = Math.Min(1, turn.Tick / (float)ends);
             Vector2 on = At(part, turn.Side >= 0 && turn.Side < sides ? turn.Side : Sides.Own);
-            float x = Math.Clamp(on.X, Sign + 4, Size.X - Sign - 4), y = Math.Clamp(on.Y, box.Position.Y + Sign, box.End.Y - Sign - 3);
+            float x = Math.Clamp(on.X, Sign + 4, box.Size.X - Sign - 4), y = Math.Clamp(on.Y, box.Position.Y + Sign, box.End.Y - Sign - 3);
             float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.2f - 1.1f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * (turn.Tick == _turned ? 1.25f : 1) * grows;
             if (grows <= 0) continue;
             var place = new Vector2(x, y);
@@ -334,8 +356,9 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             DrawCircle(place, size, turned ? Kit.Rest : Kit.Ground, true, -1, true);
             DrawArc(place, size, 0, Mathf.Tau, 40, turned ? Colors.White : colour, 2.6f, true);
             Look.Icon(this, under ? "play" : SignOf(turn.Kind), place, size * 1.2f, turned ? Menu.Dark : Kit.Rest);
-            string time = Look.Minutes(turn.Tick);
-            Look.Plain(this, new Vector2(Math.Clamp(x, 26, Size.X - 26), Size.Y - 5), time, Kit.Small, hot?.Tick == turn.Tick ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
+            if (times.Any(t => Math.Abs(t - x) < room)) continue;
+            times.Add(x);
+            Look.Plain(this, new Vector2(x, Size.Y - 5), Look.Minutes(turn.Tick), Kit.Small, under ? Kit.Rest : Kit.Quiet, HorizontalAlignment.Center, Look.Strong);
         }
 
         Vector2 At(float part, int side) => new(box.Size.X * part, box.End.Y - 2 - (box.Size.Y - 4) * heights[side][(int)Math.Round(part * points)] / most);

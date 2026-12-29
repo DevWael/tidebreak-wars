@@ -30,6 +30,16 @@ public sealed class Course(int sides)
         Moments.Add(new Moment(tick, [.. Enumerable.Range(0, sides).Select(side => WorthOf(match, side))], [.. Enumerable.Range(0, sides).Select(side => match.Owner.Count(o => o == side))]));
     }
 
+    /// <summary>For whoever comes to a match together later: what the others have written down until this tick, in the form of <see cref="TidebreakWars.Saves.Past"/>.</summary>
+    internal (int[][] Course, int[] FellAt) Until(int tick) => ([.. Moments.Where(m => m.Tick <= tick).Select(m => (int[])[m.Tick, .. m.Worth, .. m.Vents])], [.. FellAt.Select(f => f > tick ? -1 : f)]);
+
+    internal void Know(int[][] course, int[] fellAt)
+    {
+        if (fellAt.Length != sides) return;
+        fellAt.CopyTo(FellAt, 0);
+        Moments.InsertRange(0, course.Where(m => Moments.Count == 0 || m[0] < Moments[0].Tick).Select(m => new Moment(m[0], m[1..(1 + sides)], m[(1 + sides)..])).ToArray());
+    }
+
     /// <summary>All sides, the winner first, then who was still there at the end, then the others: who fell last stands higher.</summary>
     public int[] Ranking(Match match) => [.. Enumerable.Range(0, sides).OrderBy(side => side == match.Winner ? 0 : FellAt[side] < 0 ? 1 : 2).ThenByDescending(side => FellAt[side]).ThenByDescending(side => match.Harbour?.Held[side] ?? 0).ThenByDescending(side => WorthOf(match, side))];
 }

@@ -9,6 +9,7 @@ namespace TidebreakWars.Game;
 public sealed partial class CoastScreen
 {
     private Control? _side, _question;
+    private SlabFoot _steel = null!;
     private Label _round = null!;
     private TextureRect _hour = null!;
 
@@ -24,14 +25,14 @@ public sealed partial class CoastScreen
         _signs.State = n => _news != null || IsNew || _war.Over ? default : _war.Fight != null || _chosen is { } c && _war.FightFor(c) != null ? (false, false, n == _chosen || Falls(n)) : (_war.CanAttack(n), _war.CanDefend(n), n == _chosen);
         var head = new CoastHead { MouseFilter = MouseFilterEnum.Ignore };
         head.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        head.OffsetBottom = (Menu.Tight ? 12 : 20) + (Menu.Tight ? 80 : 92); // the head of every screen: see Menu.Screen
+        head.OffsetBottom = Menu.HeadHigh;
         _panels.AddChild(head);
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Menu.Tight ? 12 : 20)]) edges.AddThemeConstantOverride("margin_" + side, wide);
+        foreach ((string side, int wide) in (ReadOnlySpan<(string, int)>)[("left", 60), ("right", 60), ("top", Menu.Tight ? 6 : 12)]) edges.AddThemeConstantOverride("margin_" + side, wide);
         _panels.AddChild(edges);
         HBoxContainer row = Menu.Row(edges, 16);
-        row.CustomMinimumSize = new Vector2(0, Menu.Tight ? 80 : 90);
+        row.CustomMinimumSize = new Vector2(0, Menu.Tight ? 62 : 88);
         row.AddChild(new Emblem { CustomMinimumSize = new Vector2(58, 58) });
         int large = Menu.Tight ? 38 : 44;
         Label title = Menu.Heading(row, T("Conquest"), large);
@@ -48,15 +49,9 @@ public sealed partial class CoastScreen
         float over = row.GetCombinedMinimumSize().X + 120 - GetViewportRect().Size.X, room = title.GetCombinedMinimumSize().X - over;
         if (over > 0) title.AddThemeFontSizeOverride("font_size", Menu.Letters(title.Text, large, room, Look.Title));
         if (!IsNew && _war.News.Count > 0) ShowRound(_war.Round - 1);
-        // The way back is at the lower left, as on every other screen.
-        var corner = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        corner.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        (corner.OffsetLeft, corner.OffsetRight, corner.OffsetTop, corner.OffsetBottom) = (60, 440, Menu.Tight ? -72 : -84, Menu.Tight ? -16 : -28);
-        _panels.AddChild(corner);
-        HBoxContainer ways = Menu.Row(corner, 14);
-        Menu.Key(ways, T("Back"), () => Closed?.Invoke(), 170, 56, size: 22, icon: "back");
+        _steel = SlabFoot.On(_panels, () => Closed?.Invoke());
         if (_friends != null) { AddPlates(); return; }
-        if (!IsNew && !_war.Over) Menu.Key(ways, T("New war"), AskForAnother, 190, 56, size: 22, icon: "again").Name = "Other"; // no text
+        if (!IsNew && !_war.Over) Menu.Key(_steel.Keys, T("New war"), AskForAnother, 190, Kit.High, size: Kit.Text, icon: "again").Name = "Other"; // no text
     }
 
     /// <summary>It falls along with the chosen one, so it is lit with it.</summary>
@@ -72,7 +67,7 @@ public sealed partial class CoastScreen
     /// <summary>Whether a panel lies over this.</summary>
     internal bool Covers(Rect2 what) => _side is { } side && IsInstanceValid(side) && side.GetChildCount() > 0 && side.GetChild<Control>(0).GetGlobalRect().Intersects(what);
 
-    private void Clear() { _side?.QueueFree(); _side = null; }
+    private void Clear() { _side?.QueueFree(); _side = null; _steel.Rest(); }
 
     /// <summary>A panel at the side of the screen, where the writing ends.</summary>
     private VBoxContainer Side(float wide)
@@ -81,7 +76,7 @@ public sealed partial class CoastScreen
         var edges = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         edges.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide); // Godot turns it to the left for Arabic, but not the margins
         edges.OffsetLeft = -wide - 60;
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", Menu.Tight ? 100 : 122), ("bottom", _friends != null ? Menu.Tight ? 82 : 100 : Menu.Tight ? 16 : 28)]) edges.AddThemeConstantOverride("margin_" + side, room);
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("left", Language.Rtl ? 60 : 0), ("right", Language.Rtl ? 0 : 60), ("top", (int)Menu.HeadHigh + (Menu.Tight ? 8 : 12)), ("bottom", (int)SlabFoot.High + (Menu.Tight ? 8 : 12))]) edges.AddThemeConstantOverride("margin_" + side, room);
         _panels.AddChild(_side = edges);
         VBoxContainer body = Menu.Panel(edges, Menu.Tight ? 9 : 13, wide, sides: 26, above: 20);
         ((Control)body.GetParent()).SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -90,6 +85,14 @@ public sealed partial class CoastScreen
         panel.Modulate = Colors.Transparent;
         panel.CreateTween().TweenProperty(panel, "modulate", Colors.White, 0.22); // no text
         return body;
+    }
+
+    /// <summary>The one thing that a panel is for, at the lower right as on every page. It goes with the panel.</summary>
+    private void Golden(string called, string name, Action press)
+    {
+        Button key = _steel.Begin(name, press);
+        key.Name = called;
+        PadHand.Show(key);
     }
 
     // ---- A region ----
@@ -162,23 +165,12 @@ public sealed partial class CoastScreen
         if (_friends != null) Prizes(body, fight.Attack ? [region, .. along] : along);
         else foreach (int won in fight.Attack ? [region, .. along] : along) Prize(body, won, have);
 
-        HBoxContainer foot = Menu.Row(body, 12);
-        foot.CustomMinimumSize = new Vector2(0, 72);
-        if (_friends is { IsHost: false }) AwaitHost(foot);
-        else if (_war.Fight != null)
-        {
-            Button give = Menu.Key(foot, T("Give up"), AskToGiveUp, 150, 66, Menu.Kind.Danger, 21);
-            give.Name = "GiveUp";
-            Button go = Menu.Key(foot, Conquests.SaveOf(_war) != null ? T("Continue") : T("Start"), Begin, 0, 66, Menu.Kind.Main, 30, "play");
-            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
-        }
+        if (_friends is { IsHost: false }) AwaitHost(Menu.Row(body, 12));
         else
         {
-            Button go = Menu.Key(foot, fight.Attack ? T("Attack") : T("Defend"), Begin, 0, 72, Menu.Kind.Main, 34, fight.Attack ? "attack" : "shield");
-            (go.Name, go.SizeFlagsHorizontal) = ("Fight", SizeFlags.ExpandFill); // no text
+            if (_war.Fight != null) Menu.Key(body, T("Give up"), AskToGiveUp, 170, Kit.High, Menu.Kind.Danger, Kit.Text).Name = "GiveUp";
+            Golden("Fight", _war.Fight != null ? Conquests.SaveOf(_war) != null ? T("Continue") : T("Start") : fight.Attack ? T("Attack") : T("Defend"), Begin); // no text
         }
-
-        if (foot.GetChildCount() > 0 && foot.GetChild(-1) is Button last) PadHand.Show(last);
 
         void Fact(string icon, string text, Color? colour = null)
         {
@@ -299,20 +291,17 @@ public sealed partial class CoastScreen
         {
             Nation nation = Nation.Find(_war.Powers[n].Country)!;
             HBoxContainer line = Menu.Row(body, 12);
-            line.AddChild(new ColorRect { Color = Sides.Colour(n), CustomMinimumSize = new Vector2(8, 54), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
-            line.AddChild(new CommanderFace(nation) { CustomMinimumSize = new Vector2(54, 54) });
+            line.AddChild(new ColorRect { Color = Sides.Colour(n), CustomMinimumSize = new Vector2(8, Menu.Tight ? 46 : 54), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+            line.AddChild(new CommanderFace(nation) { CustomMinimumSize = FaceSide });
             line.AddChild(new PauseScreen.FlagFrame(nation) { CustomMinimumSize = new Vector2(50, 33) });
             Menu.Words(line, T(Commander.Of(nation.Id)!.Name), 22, font: Look.Strong);
         }
-        HBoxContainer foot = Menu.Row(body, 12);
-        foot.CustomMinimumSize = new Vector2(0, 76);
-        Button go = Menu.Key(foot, T("Start"), () =>
+        Golden("Begin", T("Start"), () => // no text
         {
             // The same coast as on the map behind this panel, at the level that is chosen now.
             Conquests.Set(War.Begin(_war.Seed, MatchChoice.Country, MatchChoice.Level, MatchChoice.Colour));
             Changed?.Invoke();
-        }, 0, 72, Menu.Kind.Main, 34, "play");
-        (go.Name, go.SizeFlagsHorizontal) = ("Begin", SizeFlags.ExpandFill); // no text
+        });
         _view.Look(null, Language.Rtl ? -0.27f : 0.27f, true);
     }
 }

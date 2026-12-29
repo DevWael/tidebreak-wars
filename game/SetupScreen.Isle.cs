@@ -14,7 +14,7 @@ public sealed partial class SetupScreen
         HBoxContainer head = Heading(false, T("Enemies"), true);
         PlayedMatch[] won = [.. Records.Book.Matches.Where(m => m.Kind == PlayedMatch.Isle && m.Result == PlayedMatch.Win && m.Level == $"{MatchChoice.Level}")];
         if (won.Length > 0) Menu.Words(head, T($"Best time: {Records.Time((int)won.Min(m => m.Seconds))}"), Kit.Text, Kit.Changed, Look.Strong);
-        AddBand(false, new Band(null, T("The walking island"), null, Held, null) { Picture = GD.Load<Texture2D>("res://assets/menu/isle.webp") });
-        LevelKeys(Under(false, new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore }), "Isle", MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; })); // no text
+        AddIsle();
+        LevelKeys(Column(false), "Isle", MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; })); // no text
     }
 }

@@ -95,6 +95,9 @@ public static class Video
         }
     }
 
+    /// <summary>Not as it comes: with the preset, or with the nearest one for whoever mixes their own.</summary>
+    public static bool IsChanged(Setting setting) => Own(setting) != (Infos[setting].Levels is { } levels ? levels[Preset < 0 ? Nearest : Preset] : Infos[setting].Usual);
+
     private static bool Matches(int level) => Infos.All(i => i.Key == Setting.Resolution || i.Value.Levels == null || i.Value.Levels[level] == Own(i.Key));
 
     /// <summary>The most lines that make sense in the window. Graphics keeps it up to date.</summary>
