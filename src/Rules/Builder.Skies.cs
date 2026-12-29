@@ -8,6 +8,15 @@ public sealed partial class Builder
     private readonly long[] _bare;                  // for each type of aircraft: what of it is seen and not answered yet, in brine-fire
     private const int Bearable = 1200;              // so much of it everybody lives with
 
+    /// <summary>A look at the sky before it orders buildings: what it makes of it must not be older than what it has.</summary>
+    private void CountSkies()
+    {
+        if (!Has(Thought.Skies)) return;
+        Consider();
+        if (_grows) CountQueue();
+        FindBare();
+    }
+
     /// <summary>Counts what flies against it and what it has against that, orders included.</summary>
     private void FindBare()
     {
