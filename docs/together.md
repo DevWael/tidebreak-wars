@@ -1,6 +1,6 @@
 # Matches together
 
-Two to eight people, each on his own computer, against each other, side by side against computers, up to four together against the waves of [survival](survival.md#with-friends), or two in a [mission](missions-together.md). No account and no server of ours.
+Two to eight people, each on his own computer, against each other, side by side against computers, up to four together against the waves of [survival](survival.md#with-friends) or [the walking island](walking-island.md), or two in a [mission](missions-together.md). No account and no server of ours.
 
 ## Play with a friend
 

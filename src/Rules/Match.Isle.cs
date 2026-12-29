@@ -500,7 +500,7 @@ public sealed partial class Match
     private void StartWave(Isle isle, IsleState state)
     {
         if (state == IsleState.Walks && isle.Act < 3 && _isleWave > 0 && World.Tick - _isleNext < 30 * Tide.TicksPerSecond) return;
-        long worth = isle.Level.Money * (4L + 6 * _isleWave) / 10 * (isle.Defenders + 1) / 2;
+        long worth = isle.Level.Money * (4L + 6 * _isleWave) / 10 * IslePlan.MoneyFor(isle.Defenders) / 100;
         if (Setup.UnlimitedMoney) worth *= 2;
         _isleWave++;
         _isleNext = World.Tick;

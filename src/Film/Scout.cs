@@ -86,6 +86,13 @@ public sealed class Scout(int eyes = -1)
                 int half = GiantPlan.Of(world.TypeOf(unit)).Long / 2;
                 Found.Add(new Scene(SceneKind.GiantFalls, world.Tick, happened.X + (int)((long)giant.FallX * half / 1000), happened.Y + (int)((long)giant.FallY * half / 1000), 40_000) { Unit = giant.Unit, Side = giant.FelledBy < 0 ? -1 : world.SideOf(giant.FelledBy) });
                 break;
+            case EventKind.IsleTurns when unit == (int)IsleState.Rises && !Found.Exists(s => s.Kind == SceneKind.IsleRises): // the first time; later it does so with every tide
+                Found.Add(new Scene(SceneKind.IsleRises, world.Tick + IslePlan.RisesFor * 2 / 3, happened.X, happened.Y, 30_000) { Isle = true });
+                break;
+            case EventKind.IsleTurns when unit < 0:
+                Found.Add(new Scene(SceneKind.IsleBreaks, world.Tick + Second, happened.X, happened.Y, 14_000 + 4000 * happened.Other) { Isle = true });
+                break;
+            case EventKind.IsleFalls: IsleFell = new Scene(SceneKind.End, world.Tick + IslePlan.DropsAfter, world.Isle!.X, world.Isle.Y, 60_000) { Isle = true }; break;
             case EventKind.BridgeDown: Found.Add(new Scene(SceneKind.Bridge, world.Tick, happened.X, happened.Y, 2500)); break;
             case EventKind.WaveCame when Match.IsGreat(unit) && match.Survival is { Groups.Count: > 0 } waves:
                 int from = waves.Groups[0].From;
@@ -93,6 +100,9 @@ public sealed class Scout(int eyes = -1)
                 break;
         }
     }
+
+    /// <summary>The walking island comes down into the sea, or null.</summary>
+    public Scene? IsleFell { get; private set; }
 
     private void Weigh(World world)
     {
