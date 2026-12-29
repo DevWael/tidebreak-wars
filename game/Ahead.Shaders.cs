@@ -1,0 +1,162 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// The graphics card wants every shader made ready for itself, and that takes much longer than everything else between START and the first picture: always in the
+/// first match after an installation, and a part of it each time the game starts. What a match draws is needed at once then, and what comes later, a big weapon or
+/// a ghost ship, stops the picture in the moment in which it is seen for the first time. Behind the menu runs a picture of 16 x 16 points with a camera, a sun and
+/// everything that shaders ask for. Whatever stands in its world and is hidden is never drawn, but the engine makes its shaders ready beside the menu.
+/// </summary>
+public static partial class Ahead
+{
+    private const int Between = 6; // pictures from one to the next, so that the menu keeps moving
+    private static SubViewport? _view;
+    private static Node3D? _hidden;
+    private static Queue<Func<Node>>? _things;
+    private static readonly List<Resource> _paints = []; // as long as they are held the engine keeps what it has made
+    private static int _pause;
+    private static bool _warm;
+
+    /// <summary>How many shaders the engine has made ready so far, those of the panels included.</summary>
+    public static ulong Shaders => Graphics.Compiled();
+
+    // What a match does not have from its beginning. The rest comes with the models below.
+    private static readonly string[] Files =
+    [
+        "ground", "water", "plant", "scenery", "undergrowth", "ring", "beam", "vent_ring", "legs", "ghost", "wall", "wall_ghost", "surf", "gull", "wade", "scar", "water_mark", "weather", "rain", "spot", "spot_over",
+        "shaft", "night_beam", "strike_mark", "wave", "surge", "whirl", "swirl", "ash", "lava", "slide", "cinders", "oil_fire", "flag", "life", "giant", "dome", "shell", "cloud_ring", "chip", "hull_wave", // no text
+    ];
+
+    /// <summary>One thing more, from time to time.</summary>
+    /// <returns>Whether there is more.</returns>
+    public static bool WarmMore(Node main)
+    {
+        if (_warm) return false;
+        if (_things == null)
+        {
+            // Without a renderer, and with the simple one, there is nothing to be made.
+            if (DisplayServer.GetName() == "headless" || RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility" || OS.GetCmdlineUserArgs().Contains("--cold")) { _warm = true; return false; }
+            main.AddChild(_view = View(main.GetViewport()));
+            _view.AddChild(_hidden = new Node3D { Visible = false });
+            _things = new(Things());
+        }
+        if (++_pause % Between != 0) return true;
+        if (_things.TryDequeue(out Func<Node>? thing))
+        {
+            try { Hide(thing()); }
+            catch (Exception problem) { GD.PushWarning($"A shader could not be made ahead: {problem.Message}"); } // no text; it comes when it is needed
+            return true;
+        }
+        if (_pause % 100 != 0) return true; // the last ones are still made
+        Leave();
+        return false;
+    }
+
+    /// <summary>A match begins, or all is done: the little picture goes. What was made stays.</summary>
+    private static void Leave()
+    {
+        if (_view == null) return;
+        _warm = true;
+        if (GodotObject.IsInstanceValid(_view)) _view.QueueFree();
+        (_view, _hidden, _things) = (null, null, null);
+    }
+
+    private static SubViewport View(Viewport like)
+    {
+        // As in the match, or the engine would make others: they depend on the smoothing of edges, the sky and the shadows.
+        var view = new SubViewport { Size = new Vector2I(16, 16), OwnWorld3D = true, Msaa3D = like.Msaa3D, UseHdr2D = like.UseHdr2D, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        view.AddChild(new Camera3D { Position = new Vector3(0, 10, 10), RotationDegrees = new Vector3(-45, 0, 0), Current = true });
+        view.AddChild(new DirectionalLight3D { ShadowEnabled = Video.Has(Setting.Shadows), RotationDegrees = new Vector3(-44, -92, 0), DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowBlendSplits = true });
+        view.AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { RadianceSize = Sky.RadianceSizeEnum.Size128, ProcessMode = Sky.ProcessModeEnum.Quality, SkyMaterial = new ProceduralSkyMaterial() },
+                AmbientLightSource = Godot.Environment.AmbientSource.Sky, ReflectedLightSource = Godot.Environment.ReflectionSource.Sky, TonemapMode = Godot.Environment.ToneMapper.Aces,
+                AdjustmentEnabled = true, SsaoEnabled = Video.Has(Setting.Shade), GlowEnabled = Video.Has(Setting.Glow),
+            },
+        });
+        return view;
+    }
+
+    /// <summary>Everything in it gets one place in its list, far too small to see.</summary>
+    private static void Hide(Node thing)
+    {
+        _hidden!.AddChild(thing);
+        foreach (Node one in thing.FindChildren("*", "GeometryInstance3D", true, false).Append(thing))
+        {
+            if (one is not GeometryInstance3D drawn) continue;
+            drawn.Visible = true;
+            if (drawn.MaterialOverride is { } paint) Keep(paint);
+            Mesh? shape = (drawn as MeshInstance3D)?.Mesh ?? (drawn as MultiMeshInstance3D)?.Multimesh?.Mesh;
+            for (int n = 0; n < (shape?.GetSurfaceCount() ?? 0); n++) if (shape!.SurfaceGetMaterial(n) is { } own) Keep(own);
+            if (drawn is not MultiMeshInstance3D { Multimesh: { Mesh: not null } many }) continue;
+            (many.InstanceCount, many.VisibleInstanceCount) = (1, 1);
+            many.SetInstanceTransform(0, new Transform3D(Basis.FromScale(Vector3.One * 0.0001f), Vector3.Zero));
+        }
+    }
+
+    // Of a paint of our own only the shader, because the pictures in it are large.
+    private static void Keep(Material paint)
+    {
+        Resource? kept = paint is ShaderMaterial { Shader: { } shader } ? shader : paint is StandardMaterial3D ? paint : null;
+        if (kept != null && !_paints.Contains(kept)) _paints.Add(kept);
+    }
+
+    private static IEnumerable<Func<Node>> Things()
+    {
+        // One of each kind is enough: a tank, a squad and a building have all shaders of their kind.
+        string[] few = ["halberd", "riflemen", "concord-power"]; // no text
+        yield return () => new UnitModels(null, false, few);
+        yield return () => new BuildingModels(null, few);
+        yield return () => new UpgradeModels();
+        // What breaks has the same paint with some lines more, and its shape says which piece it belongs to.
+        foreach (string file in (string[])["unit", "building"]) // no text
+            yield return () => new MeshInstance3D
+            {
+                Mesh = new CutModel(CutModel.Read(UnitModels.LoadLevels("res://assets/units/halberd.glb"), 1), new CutModel.Manner(1.5f, 2, 0.16f, Whole: true)).ToMesh(),
+                MaterialOverride = new ShaderMaterial { Shader = Breakage.TornOf(GD.Load<Shader>($"res://{file}.gdshader")) },
+            };
+        foreach (string file in Files)
+            yield return () =>
+            {
+                var both = new Node3D();
+                var paint = new ShaderMaterial { Shader = GD.Load<Shader>($"res://{file}.gdshader") };
+                // The shapes that the program makes, and those from the files of models: the engine makes a shader once for each way in which a shape is written down.
+                Mesh made = new PlaneMesh { Size = Vector2.One * 0.01f }, model = UnitModels.LoadLevels("res://assets/units/halberd.glb")[3]; // no text
+                foreach (Mesh mesh in (Mesh[])(file is "scenery" or "plant" or "giant" or "life" or "shell" or "chip" ? [made, model] : [made])) both.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = paint });
+                return both;
+            };
+        foreach (StandardMaterial3D paint in Plain()) yield return () => new MeshInstance3D { Mesh = new BoxMesh { Size = Vector3.One * 0.01f }, MaterialOverride = paint };
+        // Those that stand on a land last: by now one is there.
+        yield return OnLand(land => new DomeModels(land));
+        yield return OnLand(land => new VehicleModels(land));
+        yield return OnLand(land => new Effects(land));
+        yield return OnLand(land => new MissileModels(land));
+        yield return OnLand(land => new Plumes(land));
+
+        static Func<Node> OnLand(Func<Landscape, Node> make) => () => IsIdle ? make(Landscape.Of(MatchChoice.Map)) : new Node3D(); // while a land is worked out nobody waits for it
+    }
+
+    /// <summary>The paints without a shader of their own: of parachutes, rods, rockets, crates, gold and lamps. Each mixture of these switches is a shader.</summary>
+    private static IEnumerable<StandardMaterial3D> Plain()
+    {
+        const BaseMaterial3D.CullModeEnum both = BaseMaterial3D.CullModeEnum.Disabled;
+        const BaseMaterial3D.TransparencyEnum clear = BaseMaterial3D.TransparencyEnum.Alpha;
+        const BaseMaterial3D.ShadingModeEnum flat = BaseMaterial3D.ShadingModeEnum.Unshaded;
+        yield return new() { Roughness = 0.5f };
+        yield return new() { Roughness = 0.5f, CullMode = both };
+        yield return new() { Roughness = 0.5f, CullMode = both, Transparency = clear };
+        yield return new() { Roughness = 0.5f, EmissionEnabled = true };
+        yield return new() { Roughness = 0.5f, EmissionEnabled = true, Transparency = clear };
+        yield return new() { VertexColorUseAsAlbedo = true };
+        yield return new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
+        yield return new() { VertexColorUseAsAlbedo = true, CullMode = both };
+        yield return new() { VertexColorUseAsAlbedo = true, EmissionEnabled = true };
+        yield return new() { VertexColorUseAsAlbedo = true, EmissionEnabled = true, VertexColorIsSrgb = true };
+        yield return new() { VertexColorUseAsAlbedo = true, ShadingMode = flat };
+        yield return new() { ShadingMode = flat };
+    }
+}

@@ -13,6 +13,7 @@ public static partial class Ahead
     private const double MostOfAPicture = 3; // ms
     private static Queue<(string File, Action Make)>? _shapes;
     private static string _players = "";
+    private static Texture2D? _picture; // held until the match begins
 
     /// <summary>For whom the models are asked. When he takes another country, its models come too.</summary>
     private static string PlayersNow() => $"{MatchChoice.Country} {string.Join(' ', MatchChoice.Seats.Where(s => s.Level != null).Select(s => s.Country))}";
@@ -40,6 +41,10 @@ public static partial class Ahead
                 yield return (file, () => UnitModels.LoadLevels(file));
                 if (Battle.Breaks(type)) yield return (file, () => Breakage.Read(type.Model, UnitModels.LoadLevels(file), Battle.MannerOf(type).Triangles));
             }
+            // The loading screen: it is the answer to START, so it comes at once.
+            yield return ("", () => _picture = GD.Load<Texture2D>(LoadingScreen.Picture));
+            foreach (string id in _players.Split(' ').Where(p => p != MatchChoice.Any).Distinct()) yield return ("", () => FaceArt.Of(id));
+            foreach (string loop in Sounds.LoopNames) yield return ("", () => Sounds.Load(loop));
             foreach (string style in UnitModels.Styles) yield return ("", () => SoldierMoves.Of(style));
             yield return ("", UpgradeModels.Prepare);
         }
