@@ -92,6 +92,8 @@ public sealed partial class TogetherScreen
         right.AddChild(place);
         TextureRect map = place.Map;
         map.AddChild(_drawing = new CoastSign { Visible = false });
+        map.AddChild(new ChalkBoard(() => _shown!.Frame.Map, () => _mapPicture.GetSize() * (MatchChoice.PlanOf(_shown!.Frame.Map).Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => _marks is { Visible: true } && _shown!.Story == null && HasPartner(_shown, _session!.Chair),
+            () => _session!.Chair, chair => chair < _shown!.Chairs.Length ? ShadeOf(_shown.Chairs[chair]) : Open, _session) { Name = "Chalk" }); // no text
         map.AddChild(_marks = new PlaceMarks(_mapPicture, start => Wish(Mine with { Start = Mine.Start == start ? -1 : start })));
         HBoxContainer below = Menu.Row(right, 12);
         _tableFacts = Menu.Column(below, 4, true);
@@ -341,6 +343,9 @@ public sealed partial class TogetherScreen
     }
 
     // ---- The map ----
+
+    /// <summary>Whether somebody plays on the side of a chair, so that a plan has a reader.</summary>
+    private static bool HasPartner(Table table, int me) => table.Race == null && table.Running == null && table.Chairs.Where((c, n) => n != me && c.Plays && (table.Waves != null || c.Team == table.Chairs[me].Team)).Any();
 
     private void MoveSea(double delta)
     {

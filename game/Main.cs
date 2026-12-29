@@ -341,7 +341,7 @@ public partial class Main : Node
         LoadClock.Start();
         Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
         byte me = Battle.Player;
-        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null);
+        var screen = new LoadingScreen(setup, saved == null && replay == null && together == null, saved == null && replay == null && whatIf == null && chronicle == null, together);
         LoadClock.Of("the loading screen", () => Show(screen));
         EndBattle(); // first: only the ground of one map is kept, and the old battle still draws on its own
         Battle.Player = me;
@@ -395,6 +395,7 @@ public partial class Main : Node
         if (_battle != battle) return;
         Close();
         battle.Paused = false;
+        if (saved == null && replay == null && whatIf == null && chronicle == null) EarlyPlan.Give(battle);
         if (start.IsFaulted) GD.PushWarning($"There is no way in: {start.Exception}"); else if (start.Result) OpenStart(battle);
         if (_away && Settings.Has(Habit.PauseAway) && replay == null && together == null) ShowPause();
 

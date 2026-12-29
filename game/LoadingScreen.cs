@@ -6,8 +6,9 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>Who plays against whom and where, while the world is built, and how far it is.</summary>
+/// <param name="plans">Those on the same side can draw their plan meanwhile.</param>
 /// <param name="begins">A new match: then a rival who has met the player says so.</param>
-public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false) : Control
+public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false, bool plans = false, Together.Session? session = null) : Control
 {
     private readonly (int Player, Rivalry Rivalry, string Says)? _rival = begins ? RivalTalk.Speaker(setup) : null;
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
@@ -25,6 +26,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
         () => T($"Press {Keys.Name(Act.Patrol)} and click: a patrol."),
         () => T("Right-click a friendly unit to protect it."),
         () => T("Stand beside a wreck to get money."),
+        () => T($"With allies: hold {Keys.Name(Act.Draw)} and draw on the map. They follow your plan."),
     ];
     private static readonly int[] AboutTheMouse = [5, 8]; // of no use with a controller
     private static readonly int[] AboutTheTide = [0, 1, 2, 5, 6]; // of no use when the sea stands still
@@ -53,7 +55,17 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
         Menu.Gap(all);
 
         if (mission != null) Sides.Choose(setup);
-        else if (setup.Players.Length > 2) AddTeams(all);
+        else if (setup.Players.Length > 2)
+        {
+            // Whoever has friends plans with them while the world is built.
+            if (plans && setup.Mode == MatchMode.Bases && !setup.Isle && setup.Players.Where((p, n) => n != Battle.Player && p.Side == setup.Players[Battle.Player].Side).Any())
+            {
+                HBoxContainer both = Menu.Row(all, 16);
+                AddTeams(Menu.Column(both, 0, true), 1);
+                AddCoast(both);
+            }
+            else AddTeams(all);
+        }
         else if (Nation.Find(setup.Players[Battle.Player].Country) is { } own && setup.Players[1 - Battle.Player] is var other && Nation.Find(other.Country) is { } enemy)
         {
             HBoxContainer row = Menu.Row(all, 26);
@@ -77,10 +89,10 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
     }
 
     /// <summary>More than two players: a card for each team, with the flags of those who play in it.</summary>
-    private void AddTeams(VBoxContainer into)
+    private void AddTeams(VBoxContainer into, int most = 8)
     {
         Sides.Choose(setup); // the signs and colours are those of the match that comes
-        int across = Sides.Count <= 4 ? Sides.Count : (Sides.Count + 1) / 2;
+        int across = Math.Min(most, 1) == 1 && most < 8 ? Sides.Count > 3 ? 2 : 1 : Sides.Count <= 4 ? Sides.Count : (Sides.Count + 1) / 2;
         var grid = new GridContainer { Columns = across, MouseFilter = MouseFilterEnum.Ignore };
         grid.AddThemeConstantOverride("h_separation", 16);
         grid.AddThemeConstantOverride("v_separation", 14);
@@ -112,6 +124,41 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false)
                 if (rival.Rivalry.WantsRevenge) Menu.Tag(line, T("Revenge!"), RivalCard.Fire, Kit.Text);
                 Menu.Words(line, RivalScore.Of(rival.Rivalry), Kit.Text, Kit.Rest, Look.Strong);
                 if (rival.Says != "" && players.Length < 5) list.AddChild(new SpokenLine(rival.Says, 29));
+            }
+        }
+    }
+
+    /// <summary>The coast to draw the plan on. What is drawn lies on the ground when the match begins.</summary>
+    private void AddCoast(HBoxContainer into)
+    {
+        VBoxContainer panel = Menu.Panel(into, 0, sides: 12, above: 12);
+        MapPlan plan = MapFile.Plan(setup.Map);
+        var picture = new ImageTexture();
+        Handed.Over(picture, MapCard.Paint(plan.Id, setup.Sea == SeaSpeed.LowWater ? Tide.Level(0) / 1000f : 0));
+        Vector2 size = picture.GetSize();
+        float high = Menu.Tight ? 430 : 520;
+        var map = new TextureRect { Texture = picture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Linear, CustomMinimumSize = size * high / Math.Max(size.X, size.Y) };
+        panel.AddChild(map);
+        map.AddChild(new ChalkBoard(() => setup.Map, () => size * (plan.Practice ? PlainLand.CardStep : 1) * Map.CellSize / 1000, () => true, () => Battle.Player, Sides.ColourOf, session) { Name = "Chalk" }); // no text
+        map.AddChild(new StartSigns(setup, plan, size));
+    }
+
+    /// <summary>Who begins where, as far as that is not left to chance.</summary>
+    private sealed partial class StartSigns(MatchSetup setup, MapPlan plan, Vector2 cells) : Control
+    {
+        public override void _Ready() { MouseFilter = MouseFilterEnum.Ignore; SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); }
+
+        public override void _Draw()
+        {
+            int[]? seats = Seating.Deal(setup, plan);
+            for (int p = 0; p < setup.Players.Length; p++)
+            {
+                if (setup.Players[p].Side != setup.Players[Battle.Player].Side) continue; // where the others begin is for the scouts to find
+                int[] land = plan.Starts[seats?[p] ?? setup.Players[p].Side].Land;
+                Vector2 at = new Vector2(land[0], land[1]) / (Map.CellSize * (plan.Practice ? PlainLand.CardStep : 1)) / cells * Size;
+                DrawCircle(at, 12, Menu.Dark, true, -1, true);
+                DrawCircle(at, 9.500f, Sides.ColourOf(p), true, -1, true);
+                if (p == Battle.Player) DrawArc(at, 15, 0, Mathf.Tau, 40, Colors.White, 2.500f, true);
             }
         }
     }
