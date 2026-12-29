@@ -5,14 +5,14 @@ using TidebreakWars.Rules;
 namespace TidebreakWars.Game;
 
 /// <summary>
-/// The powers of the player, beside the build menu. At rest one key with a star and his points, lit when there is something to choose or
-/// to use. A press opens the column with all of them. Nothing covers the battle and nothing stops it.
+/// The powers of the player, beside the build menu. At rest one key with a star and his points, with a green dot when there is something to choose
+/// or to use. A press opens the column with all of them. Nothing covers the battle and nothing stops it.
 /// </summary>
 public sealed partial class BoonBar(Hud hud) : HudPart(hud)
 {
-    private const float Side = 84, High = 82, Gap = 6, Low = 32;
+    private const float Side = 90, High = 82, Gap = 6, Low = 32;
     /// <summary>The key with the star.</summary>
-    public const float KeyWide = 60;
+    public const float KeyWide = 84;
     /// <summary>Whether there are powers in this match: the pages of the build menu leave room for the key then.</summary>
     public bool Shows => Battle.Now.Boons != null && !Battle.Watching && Battle.Base != null;
 
@@ -35,8 +35,8 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         (BoonKind Kind, BoonLack Lack, int Wait) Of(BoonKind kind) => own.Own.First(o => o.Kind == kind);
         BoonKind[] shown = open ? order : [];
         float HighOf(BoonKind kind) => own.Offers.Contains(kind) || Of(kind).Lack == BoonLack.None ? High + Gap : Low + 2;
-        // A seventh key beside the pages of the build menu, a little apart from them.
-        var key = new Rect2(beside.End.X - 8 - KeyWide, beside.End.Y + 4, KeyWide, 48);
+        // At the end of the line with the name of the page: it is no page itself, and it never moves.
+        var key = new Rect2(Language.Rtl ? beside.Position.X + 8 : beside.End.X - 8 - KeyWide, beside.End.Y + 53, KeyWide, 32);
         PaintStar(own, key, open, buys);
         if (shown.Length == 0) return;
         var box = new Rect2(beside.Position.X - Side - 14, key.Position.Y, Side + 8, shown.Sum(HighOf) + 8);
@@ -68,19 +68,22 @@ public sealed partial class BoonBar(Hud hud) : HudPart(hud)
         _offers[kind] = place;
     }
 
-    /// <summary>The points, and a line that fills up to the next choice. Blue: there is something to choose or to use.</summary>
+    /// <summary>A star and the points, quiet. A green dot: there is something to choose or to use.</summary>
     private void PaintStar(BoonsView own, Rect2 box, bool open, bool buys)
     {
         Star = box;
-        bool lit = buys || own.Own.Any(o => o.Lack == BoonLack.None);
-        Slab.Line(this, new Vector2(box.Position.X - 3, box.Position.Y + 6), new Vector2(box.Position.X - 3, box.End.Y - 6));
-        Part(this, box, lit || open ? Kit.Lit : new Color(0.62f, 0.80f, 0.90f, Hovers(box) ? 0.18f : 0), lit || open ? Kit.Chosen : null, 1.5f);
-        Color ink = lit || open ? Ink : Quiet;
-        Icon(this, "best", new Vector2(box.GetCenter().X, box.Position.Y + 15), 21, ink);
+        Turn(this, box);
+        if (Hovers(box)) Part(this, box, new Color(0.62f, 0.80f, 0.90f, 0.18f));
+        Color ink = open || Hovers(box) ? Ink : Quiet;
         string points = $"{own.Points}";
-        // The letters of the shortcut need the whole width, so they take the place of the points while they are asked for.
-        if (ShowsKeys) KeyName(this, Act.Powers, box, new Vector2(box.GetCenter().X, box.End.Y - 7), box.Size.X - 4, KeyInk(box), HorizontalAlignment.Center, Kit.Mark);
-        else Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 7), points, Menu.Letters(points, Kit.Small, box.Size.X - 6, Title, true), ink, HorizontalAlignment.Center, Title);
+        // The letters of the shortcut take the place of the points while they are asked for.
+        float wide = Wide(points, Kit.Small, Title);
+        if (ShowsKeys) KeyName(this, Act.Powers, box, new Vector2(box.End.X - 5, box.End.Y - 9), box.Size.X - 32, KeyInk(box), HorizontalAlignment.Right, Kit.Small);
+        else Plain(this, new Vector2(box.End.X - 5, box.End.Y - 9), points, Kit.Small, ink, HorizontalAlignment.Right, Title);
+        float star = ShowsKeys ? box.Position.X + 16 : box.End.X - 5 - wide - 17;
+        Icon(this, "best", new Vector2(star, box.GetCenter().Y - 1), 20, ink);
+        if (buys || own.Own.Any(o => o.Lack == BoonLack.None)) Disc(this, new Vector2(star - 11, box.Position.Y + 7), 5, Good);
+        Straight(this);
         // What there is to do stands before how one earns them.
         string about = (buys ? T("CHOOSE") + ". " : "") + (own.NextAt > own.Earned ? T($"You earn them in battle. Next choice at {own.NextAt}.") : T("You earn them in battle."));
         Button(box, _ => Battle.OpenPowers(), new Tip(T("Points"), about, Act.Powers));

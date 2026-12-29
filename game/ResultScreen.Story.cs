@@ -59,6 +59,9 @@ public sealed partial class ResultScreen
         comes.TweenProperty(part, "modulate:a", 1f, 0.55).SetTrans(Tween.TransitionType.Sine); // no text
     }
 
+    /// <summary>The numbers of the table already say how it was decided. Then no line stands above them.</summary>
+    private static bool SaysItself(Battle battle) => battle.Mission == null && battle.Now is { Wave: null, Isle: null } now && (now.Harbour is not { } harbour || harbour.Held[now.Winner] >= Harbour.Goal);
+
     // How it was decided. Only what the figures say.
     internal static string Reason(Battle battle)
     {
@@ -104,7 +107,7 @@ public sealed partial class ResultScreen
         else
         {
             Number(of(me), HorizontalAlignment.Right);
-            Menu.Tag(row, tag, Kit.Quiet);
+            Menu.Tag(row, tag, Kit.Quiet, Kit.Title);
             Number(of(other), HorizontalAlignment.Left);
         }
         Named(other, teams ? T("The enemy") : battle.EnemyNation?.Name ?? T("The enemy"), true);
@@ -228,6 +231,7 @@ public sealed partial class Headline(bool won, string reason, string? verdict = 
         float line = box.Position.Y + box.Size.Y * (Language.Rtl ? 0.58f : 0.66f);
         foreach ((float down, float dark) in (ReadOnlySpan<(float, float)>)[(7, 0.30f), (4, 0.55f)]) Look.Plain(on, new Vector2(middle, line + down), word, tall, new Color(0, 0, 0, dark * strength), HorizontalAlignment.Center, Look.Title);
         Look.Plain(on, new Vector2(middle, line), word, tall, new Color(light, strength), HorizontalAlignment.Center, Look.Title);
+        if (reason == "") return;
         int letters = Menu.Letters(reason, Kit.Title, box.Size.X - 40, Look.Strong);
         var place = new Vector2(middle, box.End.Y - 14);
         // A soft dark of its own behind the sentence: what flies there may be as light as the letters.
@@ -255,7 +259,10 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
     private double _age, _asked = -1;
     private bool _whole;
     private readonly List<(Vector2 Place, Turn Turn)> _signs = [];
-    private const float Foot = 28, Sign = 17, End = 76; // the last is the room for the numbers at the end
+    private const float Foot = 28, Sign = 17;
+    /// <summary>In a match for points the numbers at the end of the lines would be those above them.</summary>
+    private readonly bool _isPoints = battle.Base == null && battle.Now is { Harbour: null, Wave: null, Isle: null };
+    private float End => _isPoints ? 28 : 76;
 
     /// <summary>For the self-test: where the signs are, on the screen.</summary>
     public IReadOnlyList<(Vector2 Place, Turn Turn)> Signs => [.. _signs.Select(s => (GlobalPosition + s.Place, s.Turn))];
@@ -332,14 +339,13 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         var times = new List<float> { 0, box.Size.X };
         Look.Plain(this, new Vector2(0, Size.Y - 5), Look.Minutes(0), Kit.Small, Kit.Quiet, font: Look.Strong);
         Look.Plain(this, new Vector2(box.Size.X, Size.Y - 5), Look.Minutes(ends), Kit.Small, Kit.Rest, HorizontalAlignment.Center, Look.Strong);
-        if (sides <= 4 && _age > 1.1)
+        if (sides <= 4 && _age > 1.1 && !_isPoints)
         {
-            bool isPoints = battle.Base == null && battle.Now is { Harbour: null, Wave: null, Isle: null }; // then the same numbers as above
             int[] order = [.. Enumerable.Range(0, sides).OrderByDescending(n => heights[n][points])];
             float[] rows = new float[sides];
             for (int n = 0; n < sides; n++) rows[n] = Math.Max(At(1, order[n]).Y + 6, n == 0 ? 16 : rows[n - 1] + 21);
             for (int n = sides - 1; n >= 0; n--) rows[n] = Math.Min(rows[n], n == sides - 1 ? box.End.Y : rows[n + 1] - 21); // lines that end together: the numbers stand below each other
-            for (int n = 0; n < sides; n++) Look.Plain(this, new Vector2(box.Size.X + 10, rows[n]), $"{(isPoints ? battle.Now.Score[order[n]] : _strength[^1][order[n]]):N0}", Kit.Small, Sides.Ink(Sides.Colour(order[n])), font: Look.Strong); // no text
+            for (int n = 0; n < sides; n++) Look.Plain(this, new Vector2(box.Size.X + 10, rows[n]), $"{_strength[^1][order[n]]:N0}", Kit.Small, Sides.Ink(Sides.Colour(order[n])), font: Look.Strong); // no text
         }
         foreach (Turn turn in _turns.OrderBy(t => t.Tick == hot?.Tick ? 0 : 1))
         {

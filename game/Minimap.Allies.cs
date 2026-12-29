@@ -14,7 +14,7 @@ public sealed partial class Minimap
     {
         AllyMarksShown = now.Marks.Count;
         Vector2 At(Vector3 place) => box.Position + new Vector2(place.X, place.Z) * scale;
-        if (Battle.Asking != Battle.Nobody) foreach (WishView wish in now.Wishes) AllyMarks.Wished(this, At(wish.Place), 8, Clock);
+        if (Battle.ShowsWishes) foreach (WishView wish in now.Wishes) AllyMarks.Wished(this, At(wish.Place), 8, Clock);
         for (int n = 0; n < now.Marks.Count; n++)
         {
             AllyMark mark = now.Marks[n];

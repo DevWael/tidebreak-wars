@@ -58,9 +58,9 @@ public sealed partial class LavaModel : Node3D
         data[(int)Mesh.ArrayType.Index] = corners.ToArray();
         var mesh = new ArrayMesh();
         Handed.Surface(mesh, data);
-        _paint.SetShaderParameter("begins", _from);
-        _paint.SetShaderParameter("ends", _until);
-        _paint.SetShaderParameter("thickens", _thickens);
+        _paint.Tell("begins", _from);
+        _paint.Tell("ends", _until);
+        _paint.Tell("thickens", _thickens);
         AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = _paint, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
 
         // The same surface for every metre, for whoever stands on it.
@@ -114,8 +114,8 @@ public sealed partial class LavaModel : Node3D
     public bool Show(float now, float level)
     {
         Visible = now > _from - 0.1f;
-        _paint.SetShaderParameter("now", now);
-        _paint.SetShaderParameter("level", level);
+        _paint.Tell("now", now);
+        _paint.Tell("level", level);
         if (!Visible) return false;
         // What stands on the ground asks once a second is enough; the shore of the sea follows more slowly.
         bool last = now >= _until + 1 && _raisedAt < _until + 1;

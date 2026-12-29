@@ -9,13 +9,13 @@ public abstract partial class SidesScreen
     /// <summary>How wide a side is where it meets the foot. All that is written on it stands within that.</summary>
     private protected float Room => Math.Clamp(Size.X * (_tight ? 0.285f : 0.26f), 420, 580);
     private protected float Slant => (Size.Y - SlabFoot.Low) * 0.1f;
-    private float FootTop => Size.Y - SlabFoot.Low;
+    private protected float FootTop => Size.Y - SlabFoot.Low;
 
     private readonly ImageTexture _mapPicture = new();
     private MapMarks? _marks; // not on the short page
     private Control _map = null!;
     private ColorRect _stage = null!;
-    private Edges _edges = null!;
+    private protected Edges _edges = null!;
     private protected HBoxContainer _fields = null!;
     private CoastName _name = null!;
     private Notice _told = null!, _door = null!;
@@ -34,12 +34,12 @@ public abstract partial class SidesScreen
     private protected abstract void TakePlace(int start);
     /// <summary>Whether start places can be chosen in this match.</summary>
     private protected bool CanPlace => !Frame.Isle && !_short && _scene == null && MapFile.PlacesOf(MapNow) > 2;
-    /// <summary>How many play whose place is left to chance.</summary>
-    private protected abstract int Unplaced { get; }
     /// <summary>Several on a side: then the edge of a disc says who is a friend.</summary>
     private protected abstract bool Many { get; }
     /// <summary>The colour of the player, for the island.</summary>
     private protected abstract int? OwnColour { get; }
+    /// <summary>That of the enemy when there is only one, and it is known.</summary>
+    private protected abstract int? EnemyColour { get; }
     /// <summary>What stands at the foot of the coast, and whether a press on it opens all of them.</summary>
     private protected virtual (string Name, bool Opens) Title => (Shown(MapNow), !Frame.Isle); // the island has a coast of its own
     private protected virtual void OpenAll() => OpenCoasts();
@@ -110,7 +110,7 @@ public abstract partial class SidesScreen
         _fields.Position = new Vector2((Size.X - _fields.GetCombinedMinimumSize().X) / 2, 16);
         _name.Fit(Math.Min(wide - 2 * Slant * 0.12f - 24, Size.X - 2 * (SlabFoot.Wide + 72)), // the foot rises beside it
              _tight ? 60 : Kit.Vast, Below - 6);
-        _name.Position = new Vector2((Size.X - _name.Size.X) / 2, FootTop - _name.Size.Y - 4);
+        _name.Position = new Vector2(Size.X / 2 - _name.Middle, FootTop - _name.Size.Y - 4);
         if (_scene != null) (_scene.Size, _scene.Position) = (_stage.Size, _stage.Position);
         _marks?.Arrange();
         PlaceNotices();
@@ -249,6 +249,8 @@ public abstract partial class SidesScreen
     {
         private readonly Label _words = new() { MouseFilter = MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center };
         private int _letters = Kit.Vast;
+        /// <summary>Of the words alone: they stand in the middle, and the arrow beside them.</summary>
+        public float Middle => _words.Position.X + _words.Size.X / 2;
         private float Arrow => Disabled ? 0 : _letters * 0.75f;
 
         public CoastName()
@@ -265,7 +267,7 @@ public abstract partial class SidesScreen
         public void Fit(float room, int most, float high)
         {
             _letters = most;
-            while (_letters > Kit.Title && (Look.Wide(_words.Text, _letters, Look.Title) + _letters * 0.75f + 32 > room || Look.Title.GetHeight(_letters) > high)) _letters--;
+            while (_letters > Kit.Title && (Look.Wide(_words.Text, _letters, Look.Title) + _letters * 1.5f + 32 > room || Look.Title.GetHeight(_letters) > high)) _letters--;
             _words.AddThemeFontSizeOverride("font_size", _letters); // no text
             float wide = Look.Wide(_words.Text, _letters, Look.Title) + 2;
             Size = new Vector2(wide + Arrow + 32, Look.Title.GetHeight(_letters));
@@ -287,15 +289,16 @@ public abstract partial class SidesScreen
     // ---- How it is painted ----
 
     /// <summary>The two slanted edges: green where the own side is, red where the enemies are.</summary>
-    private sealed partial class Edges : Control
+    private protected sealed partial class Edges : Control
     {
         public float Room, Slant, Foot;
+        public bool Alone; // nobody is on the other side yet
 
         public override void _Draw()
         {
             Look.Turn(this);
             Edge(Room + Slant, Room, Kit.Ally);
-            Edge(Size.X - Room - Slant, Size.X - Room, Kit.Enemy);
+            if (!Alone) Edge(Size.X - Room - Slant, Size.X - Room, Kit.Enemy);
             Look.Straight(this);
         }
 
@@ -307,9 +310,10 @@ public abstract partial class SidesScreen
         }
     }
 
-    // Beyond its edges the map is mirrored, darker and out of focus: nothing ends there, and nobody takes it for a part of the map. Where the fields and the name stand it is darker.
+    // Beyond its edges the map is mirrored, dark and out of focus: the picture goes on, but nobody takes it for a part of the map. Where the fields and the name stand it is darker.
     private static readonly Shader _cut = new() { Code = """
         shader_type canvas_item;
+        #include "res://flat_light.gdshaderinc"
         uniform sampler2D map : filter_linear;
         uniform vec2 size;
         uniform vec4 place;
@@ -323,12 +327,15 @@ public abstract partial class SidesScreen
                 float far = 0.003 + 0.12 * off;
                 c = vec3(0.0);
                 for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) c += textureLod(map, 1.0 - abs(1.0 - abs(at + vec2(float(x), float(y)) * far)), 0.0).rgb;
-                c *= mix(1.0, 0.7, smoothstep(0.0, 0.05, off)) / 25.0;
+                c *= 0.3 / 25.0;
             }
+            // A fine line where it ends, so that everybody sees that this is all of it.
+            vec2 inside = min(at, 1.0 - at) * place.zw;
+            c = mix(c, vec3(0.37, 0.49, 0.55), 0.7 * (1.0 - smoothstep(0.8, 1.8, abs(min(inside.x, inside.y)))));
             c = mix(vec3(0.043, 0.165, 0.251), c, there);
             float from_top = UV.y * size.y, from_foot = size.y - from_top;
             float shade = max(0.75 * (1.0 - smoothstep(20.0, 110.0, from_top)), 0.86 * (1.0 - smoothstep(60.0, 135.0, from_foot)));
-            COLOR = vec4(mix(c, vec3(0.02, 0.05, 0.08), shade), clamp(edge, 0.0, 1.0));
+            COLOR = as_shown(vec4(mix(c, vec3(0.02, 0.05, 0.08), shade), clamp(edge, 0.0, 1.0)));
         }
         """ }; // no text
 }

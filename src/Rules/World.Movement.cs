@@ -87,12 +87,18 @@ public sealed partial class World
         int speed = TravelSpeed(i), last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
+        bool inside = Map.IsBlocked(previous); // it comes out of the building that made it, and has to cross that first
+        Tread tread = TypeOf(i).Tread;
+        bool wades = Wades(i);
+        long keel = tread == Tread.Keel ? 2400L * 16 / PathFinder.SpeedOn(Map, tread, speed, previous, Tick, wades) : 0; // a ship is as quick everywhere
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
-            if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
-            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
+            inside &= Map.IsBlocked(cell);
+            if (!inside && Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
+            time += keel != 0 ? keel : 2400L * 16 / PathFinder.SpeedOn(Map, tread, speed, cell, at, wades);
             time = Math.Max(time, (long)path[n].NotBefore << 4);
+            if (Map.NeverCloses(Kind[i], cell)) { previous = cell; continue; }
             at = (int)(time >> 4);
             if (Map.IsClosed(Kind[i], cell, at))
             {
@@ -131,10 +137,12 @@ public sealed partial class World
     private void FillBuckets()
     {
         Array.Fill(_bucketHead, -1);
+        if (_bucketOf.Length == 0) _bucketOf = new int[X.Length];
         for (int i = Count - 1; i >= 0; i--)
         {
             if (!Alive[i]) continue;
             int bucket = Y[i] / BucketSize * BucketsX + X[i] / BucketSize;
+            _bucketOf[i] = bucket;
             _bucketNext[i] = _bucketHead[bucket];
             _bucketHead[bucket] = i;
         }
@@ -143,7 +151,8 @@ public sealed partial class World
     private void Move()
     {
         // First every unit works out how its neighbours push it, using the positions from the start of the tick.
-        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && !OfIsle(i) && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_pushX[i], _pushY[i], _slow[i]) = (0, 0, 1000); }
+        FillCrowd();
+        for (int i = 0; i < Count; i++) if (Alive[i] && Kind[i] != Mover.Fixed && !TypeOf(i).Jet && !TypeOf(i).IsGiant && !OfIsle(i) && _landsAt[i] == 0) { if (_within[i] == 0) Push(i); else (_roomX[i], _roomY[i], _pushX[i], _pushY[i], _slow[i]) = (0, 0, 0, 0, 1000); }
         for (int i = 0; i < Count; i++)
         {
             if (!Alive[i] || Kind[i] == Mover.Fixed || OfIsle(i)) continue;
@@ -195,6 +204,7 @@ public sealed partial class World
             (_wayX[i], _wayY[i]) = (X[i] - oldX, Y[i] - oldY);
             _moved[i] = Math.Abs(X[i] - oldX) + Math.Abs(Y[i] - oldY) > 100;
             if (_moved[i] && StillOf(i) > 0) _movedAt[i] = Tick;
+            if ((_roomX[i] | _roomY[i]) != 0) Sidestep(i); // after that: making room is no drive, and nobody is harder to hit for it
         }
     }
 
@@ -267,26 +277,72 @@ public sealed partial class World
     private const int Wedged = 15;                  // looks, one every two seconds: two that push each other with the same force would stand there for good
     private readonly int[] _slip;                   // until this tick friends hardly hold it up, because it got nowhere for a while
 
+    /// <summary>One that others can touch, with what everybody asks first.</summary>
+    private readonly record struct Neighbour(int X, int Y, int Reach, int Slot);
+    // Those of one bucket stand one behind the other, so that whoever looks for his neighbours does not have to go through all of the memory. Good for one Move.
+    private Neighbour[] _crowd = [];
+    private int _crowdReach; // the largest of them
+    private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
+    private readonly int[] _crowdFrom, _crowdTo;
+    private int[] _bucketOf = [];
+
+    private void FillCrowd()
+    {
+        if (_crowd.Length < Count) _crowd = new Neighbour[X.Length];
+        int at = _crowdReach = 0;
+        _flyers.Clear();
+        for (int i = 0; i < Count; i++) if (Kind[i] == Mover.Air && Alive[i] && TypeOf(i) is var flyer && (flyer.Circles > 0 || IsAirborneShip(flyer))) _flyers.Add(i);
+        for (int first = 0; first < Count; first++)
+        {
+            int bucket = _bucketOf[first];
+            if (_bucketHead[bucket] != first) continue; // the first of each bucket tells of all in it
+            _crowdFrom[bucket] = at;
+            for (int i = first; i >= 0; i = _bucketNext[i])
+            {
+                UnitType type = TypeOf(i);
+                // The ground under a building is closed, and a jet, a giant and somebody in a house or on a jump touch nobody.
+                if (Kind[i] == Mover.Fixed || _landsAt[i] != 0 || _within[i] != 0 || type.Jet || type.IsGiant || type.IsOfIsle) continue;
+                _crowd[at++] = new Neighbour(X[i], Y[i], type.Reach, i);
+                _crowdReach = Math.Max(_crowdReach, type.Reach);
+            }
+            _crowdTo[bucket] = at;
+        }
+    }
+
     /// <summary>Works out how the hulls around a unit push it aside, and whether it has to queue behind one.</summary>
     private void Push(int i)
     {
         UnitType me = TypeOf(i);
         int x = X[i], y = Y[i], bx = x / BucketSize, by = y / BucketSize;
-        long pushX = 0, pushY = 0;
+        bool up = IsUp(i);
+        int within = up ? 4000 : 2000; // more than the hulls reach: in the air they keep further apart, see KeepAway
+        // Nobody further away than this touches it, so it is mostly enough to look into one or two parts of the map and not into nine.
+        int most = me.Reach + _crowdReach + within, left = Math.Max(Math.Max(0, bx - 1), (x - most) / BucketSize), right = Math.Min(Math.Min(BucketsX - 1, bx + 1), (x + most) / BucketSize);
+        int top = Math.Max(Math.Max(0, by - 1), (y - most) / BucketSize), bottom = Math.Min(Math.Min(BucketsY - 1, by + 1), (y + most) / BucketSize);
+        long pushX = 0, pushY = 0, roomX = 0, roomY = 0;
         bool moving = IsMoving(i) && !StopsToFight(i);
         bool slips = moving && Tick < _slip[i], drifts = IsAirborneShip(me);
+        bool roomy = KeepsRoom(i) && _idle[i] == 0 && !slips && !drifts;
         _slow[i] = 1000;
-        for (int cy = Math.Max(0, by - 1); cy <= Math.Min(BucketsY - 1, by + 1); cy++)
-            for (int cx = Math.Max(0, bx - 1); cx <= Math.Min(BucketsX - 1, bx + 1); cx++)
-                for (int other = _bucketHead[cy * BucketsX + cx]; other >= 0; other = _bucketNext[other])
+        for (int cy = top; cy <= bottom; cy++)
+            for (int cx = left; cx <= right; cx++)
+            {
+                int bucket = cy * BucketsX + cx;
+                if (_bucketHead[bucket] < 0) continue;
+                foreach (ref readonly Neighbour near in _crowd.AsSpan(_crowdFrom[bucket].._crowdTo[bucket]))
                 {
                     // Most are too far away to touch, so that is asked first.
-                    UnitType you = TypeOf(other);
-                    long dx = x - X[other], dy = y - Y[other], reach = me.Reach + you.Reach + 2000;
+                    long dx = x - near.X, dy = y - near.Y, reach = me.Reach + near.Reach + within;
                     long square = dx * dx + dy * dy;
-                    if (square >= reach * reach) continue;
-                    if (other == i || Kind[other] == Mover.Fixed || _landsAt[other] != 0 || _within[other] != 0) continue; // the ground under a building is closed
-                    if (IsUp(i) != IsUp(other) || you.Jet || you.IsGiant || you.IsOfIsle || IsUp(i) && !SameHeight(me, you)) continue; // they pass over each other, or between its legs
+                    int other = near.Slot;
+                    if (square >= reach * reach || other == i) continue;
+                    UnitType you = TypeOf(other);
+                    if (up)
+                    {
+                        if (roomy) KeepAway(i, other, moving, dx, dy, square, ref roomX, ref roomY);
+                        if (square >= (reach - 2000) * (reach - 2000)) continue; // to touch and to queue it has to be as near as on the ground
+                    }
+                    if (up != IsUp(other) || up && !SameHeight(me, you)) continue; // they pass over each other
                     if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
@@ -305,11 +361,14 @@ public sealed partial class World
                         if (IsAirborneShip(you)) DriftFrom(i, other, dx, dy, ref pushX, ref pushY);
                         continue; // small ones give way to it
                     }
+                    bool friends = roomy && Team[other] == Team[i] && !up && Kind[other] != Mover.Foot && moving == otherMoving;
+                    long nearest = (long)(radii + Lane) * (radii + Lane), nearX = 0, nearY = 0;
                     foreach (int mine in me.Hull)
                         foreach (int theirs in you.Hull)
                         {
                             long ox = dx + (FaceX[i] * mine - FaceX[other] * theirs) / 1000, oy = dy + (FaceY[i] * mine - FaceY[other] * theirs) / 1000;
                             long gap = ox * ox + oy * oy;
+                            if (gap < nearest) (nearest, nearX, nearY) = (gap, ox, oy);
                             if (gap >= (long)radii * radii) continue;
                             if (gap == 0) { ox = i < other == !IsTurned(Math.Min(i, other)) ? -1 : 1; oy = 0; gap = 1; } // two that were made at the same spot; the second side has it turned round
                             int distance = Math.Max(1, Numbers.Sqrt(gap)), overlap = radii - distance;
@@ -324,7 +383,10 @@ public sealed partial class World
                             pushX -= oy * share / distance / 2;
                             pushY += ox * share / distance / 2;
                         }
+                    if (friends && nearest < (long)(radii + Lane) * (radii + Lane)) MakeRoom(i, other, moving, nearX, nearY, Numbers.Sqrt(nearest), radii + Lane, ref roomX, ref roomY);
                 }
+            }
+        TakeRoom(i, moving, roomX, roomY);
         int limit = drifts ? SpeedOf(i) : SpeedOf(i) * 3 / 2;
         _pushX[i] = (int)Math.Clamp(pushX, -limit, limit);
         _pushY[i] = (int)Math.Clamp(pushY, -limit, limit);

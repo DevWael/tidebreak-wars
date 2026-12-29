@@ -9,7 +9,7 @@ namespace TidebreakWars.TogetherTest;
 /// Wars for the coast of several persons in one program, with a clock of its own: the table, a match, the table again. A match
 /// that is not over after some minutes is decided by its number, the same for all, so that whole wars take minutes. After each
 /// round all computers must have the same war. Written like "2:leave=1;3:back=1;4:crash=0": in the match of round 2 and so on.
-/// "9:table=1" goes at the table, and "9:apart=1" makes the war of one computer another one.
+/// "9:table=1" goes at the table, "9:result=1" and "9:dies=1" go while they look at the result, and "9:apart=1" makes the war of one computer another one.
 /// </summary>
 internal static class WarVillages
 {
@@ -67,15 +67,16 @@ internal static class WarVillages
         (int Round, string What, int Who)[] steps = [.. story.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':', '=')).Select(p => (int.Parse(p[0]), p[1], int.Parse(p[2])))];
         var done = new HashSet<int>();
         int expected = people, apart = 0;
-        long table = 0, stands = 0;
+        long table = 0, stands = 0, settled = 0;
         for (; ; now += 5)
         {
             foreach (Seat seat in all) seat.One.Listen(now);
             Participant[] awake = [.. all.Select(s => s.One).Where(p => p.Works)];
             if (awake.Length > 1) Parallel.ForEach(awake, one => one.Go(now, until)); else foreach (Participant one in awake) one.Go(now, until);
-            if (all.FirstOrDefault(s => s.One.Session.Stage == Stage.Refused) is { } refused) return $"FAIL {refused.Name} refused: {refused.One.Session.Refusal}\n{string.Join("\n", refused.One.Session.Log)}";
+            if (all.FirstOrDefault(s => s.One.Session.Stage == Stage.Refused) is { } refused) return $"FAIL {refused.Name} refused: {refused.One.Session.Refusal} at {now}; {string.Join("; ", events)}; {string.Join(", ", all.Select(s => $"{s.Name} {s.One.Session.Stage} {s.One.Match?.World.Tick}"))}\n{string.Join("\n", all.SelectMany(s => s.One.Session.Log.TakeLast(12).Select(l => s.Name + " " + l)))}";
             Seat? host = all.Find(s => s.One.Session.IsHost);
-            if (now - stands > 1_800_000) return $"FAIL it stands still: {string.Join(", ", all.Select(s => $"{s.Name} {s.One.Session.Stage} {s.One.Match?.World.Tick}"))}\n{string.Join("\n", all.SelectMany(s => s.One.Session.Log.TakeLast(12).Select(l => s.Name + " " + l)))}";
+            if (now - stands > Math.Max(1_800_000, until * 50L + 600_000)) // a whole match takes its time
+                return $"FAIL it stands still: {string.Join(", ", all.Select(s => $"{s.Name} {s.One.Session.Stage} {s.One.Match?.World.Tick}"))}\n{string.Join("\n", all.SelectMany(s => s.One.Session.Log.TakeLast(12).Select(l => s.Name + " " + l)))}";
             foreach (Seat seat in all)
             {
                 Session session = seat.One.Session;
@@ -101,16 +102,21 @@ internal static class WarVillages
             {
                 (int round, string what, int who) = steps[s];
                 if (done.Contains(s) || host?.One.Session.War is not { } running) continue;
-                bool atTable = what is "table" or "back";
+                bool atTable = what is "table" or "back", atResult = what is "result" or "dies";
                 int at = running.War.Round - began + 1;
-                if (atTable ? at < round || host.One.Session.Stage != Stage.Table : at < round || host.One.Session.Stage != Stage.Playing || (host.One.Match?.World.Tick ?? 0) < Math.Min(600, until / 2)) continue;
+                if (atResult)
+                {
+                    // His own war is one round further by now, that of the host perhaps not yet.
+                    if (all.FindLast(p => p.Name == $"P{who}") is not { Finished: true } looks || looks.One.Session.War!.War.Round - began < round || looks.One.Session.Stage != Stage.Playing) continue;
+                }
+                else                 if (atTable ? at < round || host.One.Session.Stage != Stage.Table : at < round || host.One.Session.Stage != Stage.Playing || host.Finished || (host.One.Match?.World.Tick ?? 0) < Math.Min(600, until / 2)) continue;
                 done.Add(s);
-                events.Add($"round {at} {what} {who}");
+                events.Add($"round {at} {what} {who} at {now}, tick {host.One.Match?.World.Tick}");
                 Seat? one = all.FindLast(p => p.Name == $"P{who}");
                 switch (what)
                 {
-                    case "leave" or "table": one!.One.Dispose(); all.Remove(one); expected--; break;
-                    case "crash": one!.Carrier.Cut = true; all.Remove(one); expected--; break;
+                    case "leave" or "table" or "result": one!.One.Dispose(); all.Remove(one); expected--; break;
+                    case "crash" or "dies": one!.Carrier.Cut = true; all.Remove(one); expected--; break;
                     case "returns": all.Remove(one!); one!.Carrier.Cut = true; Sit(who, Door()); break; // his program is another one, in the middle of the match
                     case "back": Sit(who, Door()); expected++; break;
                     case "apart": one!.One.Session.War!.War.Skill += 3; apart++; break;
@@ -124,12 +130,13 @@ internal static class WarVillages
             // The host has seen the result for two seconds, and goes on.
             if (host.Finished && leads.Stage == Stage.Playing && now - host.OverAt > 2000) { leads.Again(); host.OverAt = now; }
             if (leads.Stage != Stage.Table || leads.War is not { } map) { table = now; continue; }
-            if (leads.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) < expected || all.Any(s => s.One.Session.Stage != Stage.Table || s.One.Session.War?.Print() != map.Print()))
+            if (leads.Table!.Chairs.Count(c => c.Kind == ChairKind.Person) != expected || all.Any(s => s.One.Session.Stage != Stage.Table || s.One.Session.War?.Print() != map.Print()))
             {
                 if (now - table > 60_000) return $"FAIL the friends do not agree at the table of round {map.War.Round}: {string.Join(", ", all.Select(s => $"{s.Name} {s.One.Session.Stage} {s.One.Session.War?.Print():x16}"))}\n{string.Join("\n", all.SelectMany(s => s.One.Session.Log.TakeLast(12).Select(l => s.Name + " " + l)))}";
+                settled = now;
                 continue;
             }
-            if (now - table < 1500) continue; // the marks have time to arrive
+            if (now - Math.Max(table, settled) < 1500) continue; // the marks have time to arrive
             foreach (Seat seat in all) if (seat.One.Session.Marks.Count != expected || seat.One.Session.Marks.All(m => m.Region < 0)) bad.Add($"{seat.Name} sees {seat.One.Session.Marks.Count} marks at round {map.War.Round}");
             if (map.War.Over || map.War.Round - began >= rounds && done.Count == steps.Length || bad.Count > 0) break;
             int[] open = [.. Coast.Regions.Select(r => r.Number).Where(r => map.War.FightFor(r) != null)];

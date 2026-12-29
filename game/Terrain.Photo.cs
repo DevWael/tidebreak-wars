@@ -37,6 +37,7 @@ public partial class Terrain
         (_air.FogEnabled, _air.FogDensity, _air.FogSkyAffect) = (true, 0.0011f, 0);
         _photoSky = default;
         DressSky();
+        SetTone();
     }
 
     public void EndPhoto()
@@ -49,6 +50,7 @@ public partial class Terrain
         _undoPhoto = null;
         undo?.Invoke();
         SetLook(null);
+        SetTone();
     }
 
     /// <summary>The sun goes its way over the map, and at night the moon does, low enough to be in a picture.</summary>

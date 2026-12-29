@@ -174,7 +174,7 @@ public partial class Battle : Node3D
         if (_memory != null) Recall(_memory);
     }
 
-    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); } // a step that has failed was told already
+    public override void _ExitTree() { DropCapture(); Task.WaitAny(_step); Routes.Wait(); LeaveFinale(); _effects.Living.Leave(); } // a step that has failed was told already
 
     /// <summary>The middle of the first units of the player in a mission that gives him no base: his start place on the map is empty land.</summary>
     private Vector3? FirstCamp
@@ -347,6 +347,7 @@ public partial class Battle : Node3D
         FireIsle();
         Discover();
         LeaveTrails();
+        MakeRoom();
         WatchSky();
         for (int team = 0; team < Now.Score.Length && Replay == null; team++)
             if (_before.Score[team] < NearlyWon && Now.Score[team] >= NearlyWon)
@@ -446,7 +447,7 @@ public partial class Battle : Node3D
         if (Together != null) { Together.SetPace((int)(Speeds[Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1)] * 100), Together.PausedBy >= 0); return; }
         int before = SpeedStep;
         SpeedStep = Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1);
-        if (SpeedStep != before) Say(T($"Game speed {Speed:0.##}x"));
+        if (SpeedStep != before) Say(T($"Game speed ×{Speed:0.##}"));
     }
 
     private void Welcome() => _sounds.Voices.Announce("welcome");

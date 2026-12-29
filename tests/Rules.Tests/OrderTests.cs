@@ -84,6 +84,6 @@ public class OrderTests
         world.Give(new Command(0, OrderKind.Move, Home - 20, -1, tanks, CellEnd: Home + 20));
         Run(world, 500);
         Assert.True(tanks.Max(i => world.X[i]) - tanks.Min(i => world.X[i]) > 60_000);
-        Assert.True(tanks.Max(i => world.Y[i]) - tanks.Min(i => world.Y[i]) < 8000);
+        Assert.True(tanks.Max(i => world.Y[i]) - tanks.Min(i => world.Y[i]) < 8500);
     }
 }

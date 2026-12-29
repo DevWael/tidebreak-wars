@@ -25,7 +25,7 @@ public partial class Battle
         public float Length;
     }
 
-    private const double SecondStroke = 0.75, SecondByPad = 1.6;    // so long after a stroke a second one can make a cross of it
+    internal const double SecondStroke = 0.75, SecondByPad = 1.6;    // so long after a stroke a second one can make a cross of it
     private const double FadesIn = 0.7, WaitsForMatch = 6;
 
     /// <summary>Everything that is drawn now, for the ground and for the small map.</summary>

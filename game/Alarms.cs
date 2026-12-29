@@ -93,6 +93,8 @@ public sealed class Alarms(Hud hud)
         else if (clock.TurnsSoon(now)) Call(AlarmKind.Turn);
         if (battle.Replay == null && !battle.LooksOn)
         {
+            // As long as somebody shoots at the main building nothing else is as grave: without it the match is lost.
+            if (battle.Alerts.BaseHit is { Kind: AlertKind.BaseAttacked } hit && battle.Alerts.IsGrave(hit)) Call(AlarmKind.Base);
             foreach (Alert alert in battle.Alerts.Newest)
                 if (battle.Alerts.Clock - alert.Born < Fresh && KindOf(alert) is AlarmKind.Base or AlarmKind.Attack or AlarmKind.Harbour) Call(KindOf(alert)!.Value);
             if (battle.Base is { } own)

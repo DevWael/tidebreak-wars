@@ -67,7 +67,7 @@ public static class Shock
         float part = wave.On ? wave.Age / SeaLasts(wave.Size) : 1, ring = Reach(wave.Size) * 0.85f * (1 - (1 - part) * (1 - part)), wide = 3 + 9 * Mathf.Sqrt(wave.Size);
         float high = wave.On && part < 1 ? Mathf.Min(1, 0.30f + 0.8f * Mathf.Sqrt(wave.Size)) * Mathf.Pow(1 - part, wave.Size > 0.5f ? 1 : 1.7f) * Mathf.SmoothStep(0, 0.06f, part) : 0;
         // In the shader: place x and z, how far the front has run, how strong it is where it begins; the same for the sea, with how wide the ridge is, and the speed in the air.
-        RenderingServer.GlobalShaderParameterSet(_air[n], new Vector4(wave.Place.X, wave.Place.Z, wave.On ? Run(wave.Size, wave.Age) : 0, wave.On ? Mathf.Min(1, 0.25f + 0.85f * Mathf.Sqrt(wave.Size)) : 0));
-        RenderingServer.GlobalShaderParameterSet(_sea[n], new Vector4(ring, wide, high, Speed(wave.Size)));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name(_air[n]), new Vector4(wave.Place.X, wave.Place.Z, wave.On ? Run(wave.Size, wave.Age) : 0, wave.On ? Mathf.Min(1, 0.25f + 0.85f * Mathf.Sqrt(wave.Size)) : 0));
+        RenderingServer.GlobalShaderParameterSet(Telling.Name(_sea[n]), new Vector4(ring, wide, high, Speed(wave.Size)));
     }
 }

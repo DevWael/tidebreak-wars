@@ -56,7 +56,7 @@ public abstract partial class SidesScreen
         foreach (Band one in FindChildren("*", "Button", true, false).OfType<Band>()) one.Open = one == band && about != null; // no text
         if (band == null || about == null) return;
 
-        // A press beside it closes it, and counts for the band or the place that it meets.
+        // A press beside it closes it, and counts for the band, the place or the key of the foot that it meets: START starts.
         AddChild(_panel = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Stop });
         _panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _panel.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true } press) Callable.From(() => Elsewhere(press.GlobalPosition)).CallDeferred(); };
@@ -83,7 +83,7 @@ public abstract partial class SidesScreen
         {
             string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random")}"; // no text
             Action<int?, string> say = Discs(body, place.Now, "SpotRandom", n => $"Spot{n + 1}", MapFile.PlacesOf(MapNow), Called, p => (place.Has(p).Who, place.Has(p).On), // no text
-                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20), place.Take);
+                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20, chance: true), place.Take);
             say(place.Now, "");
         }
         if (about.Sides.Length > 0) AddChoices(body, T("Team"), about.Sides, about.Sides.Length > 4 ? 4 : about.Sides.Length == 3 ? 3 : 2, wide);
@@ -108,7 +108,7 @@ public abstract partial class SidesScreen
     {
         string was = _about;
         Shut();
-        Button? met = FindChildren("*", "Button", true, false).OfType<Button>().LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b is Band ? b._HasPoint(at - b.GlobalPosition) : b.GetParent() is MapMarks && b.GetGlobalRect().HasPoint(at))); // no text
+        Button? met = FindChildren("*", "Button", true, false).OfType<Button>().LastOrDefault(b => b.IsVisibleInTree() && !b.Disabled && (b is Band ? b._HasPoint(at - b.GlobalPosition) : (b.GetParent() is MapMarks || _foot.IsAncestorOf(b)) && b.GetGlobalRect().HasPoint(at))); // no text
         if (met != null && met.Name != was) met.EmitSignal(BaseButton.SignalName.Pressed);
     }
 

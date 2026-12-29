@@ -183,16 +183,16 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Control root = Behind(won);
         AddChild(root);
         VBoxContainer all = Page(root, tight);
-        all.AddChild(new Headline(won, Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
+        all.AddChild(new Headline(won, SaysItself(battle) ? "" : Reason(battle), battle.Verdict) { CustomMinimumSize = new Vector2(0, Headline.High(tight)) });
         Menu.Gap(all);
         if (battle.Mission is { } mission) { BuildMission(mission, won, root, all); return; }
         VBoxContainer panel = Table(all);
         ComeUp((Control)panel.GetParent(), 0);
-        // One table for all of it: how it stands, the last word, what is new, and the whole match in one line.
+        // One table for all of it, each fact once: how it stands, what is new, the whole match in one line, and last what he says.
         HBoxContainer story = AddPoints(panel, now, tight);
-        if (battle.LastWord != null) AddLastWord(panel);
         AddNew(panel, tight);
         if (!Sides.Many) panel.MoveChild(story, -1);
+        if (battle.LastWord != null) AddLastWord(panel);
         // With large text the news need the room of the tip.
         if (Records.Book.Unsaved) AddTrouble(); // who quits now loses this match
 
@@ -202,12 +202,11 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         bool daily = battle.Match.Setup.Day != 0, coast = battle.Match.Setup.War != 0 && (battle.Together != null || Conquests.Current?.HasMark(battle.Match.Setup.War) == true), first = Newcomer.IsEased(battle.Match.Setup), harder = won && battle.CanBeHarder && !first && !daily && battle.Together == null, mixed = battle.Match.Setup.Players.Where(p => p.Side != battle.Side && p.Computer != null).Select(p => p.Computer).Distinct().Count() > 1;
         // At the left the way out and what few people need, at the right the next match.
         SlabFoot steel = Steel(root, T("Main menu"), 0.25f);
-        HBoxContainer row = steel.Keys;
-        if (Film != null && Opened == null) Next(row, T("Film"), () => Film!(), "film"); // else it is on the page of the story
+        if (Film != null && Opened == null) steel.Small(T("Film"), "film", () => Film!()); // else it is on the page of the story
         if (coast) { steel.Begin(T("To the map"), () => Onward?.Invoke()); return; } // the war goes on, whoever has won
-        if (daily) Next(row, T("Calendar"), () => Calendar?.Invoke(), "clock"); // a day is what it is
-        else if (RivalMatch.Of(battle.Match.Setup) != null) Next(row, T("Rivals"), () => Rivals?.Invoke(), "person");
-        else if (battle.Together == null && !first) Next(row, T("Change set-up"), () => Change?.Invoke(), "gear");
+        if (daily) steel.Small(T("Calendar"), "clock", () => Calendar?.Invoke()); // a day is what it is
+        else if (RivalMatch.Of(battle.Match.Setup) != null) steel.Small(T("Rivals"), "person", () => Rivals?.Invoke());
+        else if (battle.Together == null && !first) steel.Small(T("Change set-up"), "gear", () => Change?.Invoke());
         if (!(first && won)) // there the next match is what counts
         {
             // In the upper corner, out of the way of the next match.
@@ -221,10 +220,10 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             notes.CustomMinimumSize = new Vector2(0, Kit.Low);
             corner.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 24);
         }
-        Menu.Gap(row);
+        Menu.Gap(steel.Keys);
         bool again = !harder && !(first && won);
         string anew = battle.Together != null ? T("To the table") : T("Play again");
-        if (again) steel.Begin(anew, () => Again?.Invoke()); else Next(row, anew, () => Again?.Invoke(), battle.Together != null ? "person" : "again");
+        if (again) steel.Begin(anew, () => Again?.Invoke()); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
         if (first && won) steel.Begin(T("New coast"), () => Elsewhere?.Invoke());
         if (harder) steel.Begin(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke());
 
@@ -242,15 +241,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
     {
         SlabFoot steel = SlabFoot.On(root);
         ComeUp(steel, late);
-        Next(steel.Keys, home, () => Home?.Invoke(), "back").Name = "Home"; // no text
+        steel.Small(home, "back", () => Home?.Invoke()).Name = "Home"; // no text
         return steel;
-    }
-
-    private static Button Next(HBoxContainer row, string name, Action press, string icon)
-    {
-        Button key = Menu.Key(row, name, press, Menu.Tight ? 212 : 246, Kit.High, size: Kit.Text, icon: icon);
-        key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        return key;
     }
 
     /// <summary>A quiet line between two blocks of one strip.</summary>
@@ -360,7 +352,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             // A name of several words may take two lines when there is little room.
             (name.AutowrapMode, name.CustomMinimumSize) = (TextServer.AutowrapMode.WordSmart, new Vector2(room, 0));
             name.AddThemeConstantOverride("line_spacing", -4);
-            Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], Kit.Quiet);
+            Menu.Tag(words, RecordScreen.RankNames[(int)medal.Rank], Kit.Quiet, Kit.Text);
             if (about) Menu.Words(words, medal.About, shown.Length == 1 ? Kit.Text : Kit.Small, Kit.Rest, wrap: room).AddThemeConstantOverride("line_spacing", -1);
         }
         if (more == 0) return;

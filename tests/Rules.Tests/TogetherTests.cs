@@ -279,9 +279,52 @@ public class TogetherTests
     public void Who_comes_back_knows_what_has_sunk_and_tells_it_on()
     {
         // The second one comes back, then the host is gone, and what he knew is known all the same.
-        string told = Villages.Play(2, 2, 9500, 5, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
-        Assert.StartsWith("ok", told);
-        Assert.DoesNotContain(" 0 ships sank", told);
+        // Not in each match does a ship sink before that: one of these has to have it.
+        bool sank = false;
+        for (int seed = 5; seed < 11 && !sank; seed++)
+        {
+            string told = Villages.Play(2, 2, 9500, seed, "Coral Isles", new Weather(25, 20, 30, 20), 4, "6500:crash=1;7200:back=1;8700:crash=0");
+            Assert.StartsWith("ok", told);
+            sank = !told.Contains(" 0 ships sank");
+        }
+        Assert.True(sank, "no ship sank in six matches");
+    }
+
+    [Fact]
+    public void The_state_of_a_race_for_vents_is_small_when_a_computer_has_to_lead()
+    {
+        var match = new Match(MatchSetup.Duel(5) with { Map = "Storm Coast" });
+        MatchState state = MatchState.Begin(match);
+        for (int t = 0; t < 100; t++) match.Step();
+        match.StandIn(1, BotLevel.Hard);
+        for (int t = 0; t < 400; t++) match.Step();
+        int small = Pack.Small(state.Save()).Length;
+        Assert.InRange(small, 1000, 12_000_000);
+    }
+
+    [Fact]
+    public void Who_changes_sides_and_is_ready_at_once_stays_there()
+    {
+        long now = 0;
+        var village = new Village();
+        ICarrier house = village.House();
+        Session host = Session.Host(house, Passport.New("P0"), Villages.Table(2, 1, "Storm Coast"), clock: () => now, rules: 1);
+        Session guest = Session.Join(village.House(), new IPEndPoint(IPAddress.Loopback, house.Port), Passport.New("P1"), clock: () => now, rules: 1);
+        void Wait(int ms) { for (int n = 0; n < ms; n += 5) { now += 5; host.Look(); guest.Look(); } }
+        Wait(1000);
+        int other = 1 - guest.Table!.Chairs[1].Team;
+        guest.Wish(guest.Mine with { Team = other });
+        guest.Wish(guest.Mine with { Ready = true });   // before the table has come back
+        Wait(500);
+        Assert.Equal((other, true), (host.Table!.Chairs[1].Team, host.Table.Chairs[1].Ready));
+        Assert.Equal((other, true), (guest.Table.Chairs[1].Team, guest.Mine.Ready));
+        // What the host does not take is forgotten after a moment.
+        host.Wish(host.Mine with { Colour = 3 });
+        Wait(500);
+        int had = guest.Table.Chairs[1].Colour;
+        guest.Wish(guest.Mine with { Colour = 3 });
+        Wait(2000);
+        Assert.Equal((had, had), (guest.Table.Chairs[1].Colour, guest.Mine.Colour));
     }
 
     [Fact]

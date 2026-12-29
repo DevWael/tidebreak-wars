@@ -110,8 +110,8 @@ public partial class Undergrowth : Node3D
         foreach ((MultiMesh group, ShaderMaterial paint) in _layers)
         {
             group.VisibleInstanceCount = setting == 1 ? group.InstanceCount / 2 : group.InstanceCount;
-            paint.SetShaderParameter("centre", new Vector2(focus.X, focus.Z));
-            paint.SetShaderParameter("amount", amount);
+            paint.Tell("centre", new Vector2(focus.X, focus.Z));
+            paint.Tell("amount", amount);
         }
         (_focus, _reach) = (focus, Square * 0.6f);
     }
@@ -132,6 +132,6 @@ public partial class Undergrowth : Node3D
         Array.Clear(_things);
         if (_found.Count > Most) _found.Sort((a, b) => a.Thing.W != b.Thing.W ? b.Thing.W.CompareTo(a.Thing.W) : a.Far.CompareTo(b.Far)); // buildings first: grass inside one is worse than grass that stands upright
         for (int n = 0; n < Math.Min(Most, _found.Count); n++) _things[n] = _found[n].Thing;
-        foreach ((_, ShaderMaterial paint) in _layers) paint.SetShaderParameter("things", _things);
+        foreach ((_, ShaderMaterial paint) in _layers) paint.Tell("things", _things);
     }
 }
