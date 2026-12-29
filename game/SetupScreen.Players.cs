@@ -84,7 +84,8 @@ public sealed partial class SetupScreen
             : door.Length > 1 ? T($"{door.Select(n => MatchChoice.NameOf(n)).Aggregate((some, one) => T($"{some} and {one}"))} start very near to you")
             : !named && many ? MatchChoice.Line : "";
         if (says != "") Menu.Words(_players, says, 18, _note != "" || door.Length > 0 ? new Color("ff9a86") : Menu.Gold, Look.Strong, wrap: 300);
-        _players.AddChild(new Rivals([.. open.Select(s => (Nation.Find(s.Country), ShadeOf(Array.IndexOf(seats, s) + 1)))], _short) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        // One enemy is worth a large picture. Several have their faces in their rows.
+        if (open.Length == 1 || _short) _players.AddChild(new Rivals([.. open.Select(s => (Nation.Find(s.Country), ShadeOf(Array.IndexOf(seats, s) + 1)))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
     }
 
     private void AddComputer(VBoxContainer rows, int at, Seat seat, bool many)
@@ -138,7 +139,7 @@ public sealed partial class SetupScreen
     }
 
     /// <summary>The commanders of all computers beside each other. Who is left to chance is a die.</summary>
-    private sealed partial class Rivals((Nation? Nation, Color Colour)[] all, bool named = false) : Control
+    private sealed partial class Rivals((Nation? Nation, Color Colour)[] all) : Control
     {
         public override void _Ready() => (MouseFilter, TextureFilter, ClipContents) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps, true);
         public override void _Process(double delta) => QueueRedraw(); // they breathe
@@ -156,17 +157,10 @@ public sealed partial class SetupScreen
                 if (nation != null) CommanderFace.Draw(this, nation, box);
                 else if (all.Length == 1)
                 {
-                    // It will be one of these: they come one after the other, and a die says why.
-                    Nation[] others = [.. Nation.All.Where(n => n.Union != Nation.Find(MatchChoice.Country)!.Union)];
-                    double clock = Time.GetTicksMsec() / 3500.0;
-                    int now = (int)(clock % others.Length);
-                    CommanderFace.Draw(this, others[now], box);
-                    float next = Mathf.SmoothStep(0.8f, 1, (float)(clock % 1));
-                    if (next > 0) CommanderFace.Draw(this, others[(now + 1) % others.Length], box, next);
-                    var corner = new Vector2(box.End.X - 44, box.End.Y - 50);
-                    DrawCircle(corner, 32, new Color(Menu.Dark, 0.9f), true, -1, true);
-                    Look.Icon(this, "chance", corner, 42, Menu.Ink);
-                    if (named) Look.Text(this, new Vector2(box.Position.X + 16, box.End.Y - 22), T("Surprise"), 24, Menu.Ink, font: Look.Strong);
+                    DrawRect(box, new Color("0f2733"));
+                    Look.Icon(this, "chance", box.GetCenter() - new Vector2(0, 14), wide * 0.46f, new Color("7fa3b5"));
+                    Look.Plain(this, new Vector2(box.GetCenter().X, box.End.Y - 34), T("Surprise").Caps(), 30, Menu.Ink, HorizontalAlignment.Center, Look.Title);
+                    DrawRect(box.Grow(-0.75f), new Color("8c7440"), false, 1.5f);
                 }
                 else
                 {

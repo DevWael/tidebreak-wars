@@ -92,13 +92,13 @@ public partial class Main
         KeepStill();
         var screen = new LoadingScreen(work.Show.Tape.Setup);
         Show(screen);
-        screen.Show(T("Loading"), 0.3f);
+        screen.Show(0.3f);
         var show = new Showing(work.Show);
         try
         {
             (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, tick));
             if (!IsInstanceValid(this) || !IsInsideTree()) return;
-            screen.Show(T("Loading"), 0.9f);
+            screen.Show(0.9f);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             _jumping = true; // the film and its work stay
             try

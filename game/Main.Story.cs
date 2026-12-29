@@ -71,7 +71,7 @@ public partial class Main
         _loading = true;
         var screen = new LoadingScreen(tape.Setup);
         Show(screen);
-        screen.Show(T("Loading"), 0.04f);
+        screen.Show(0.04f);
         DropFilm();
         byte player = Battle.Player;
         try { await Beside.Run(() => _ = Landscape.Of(tape.Setup.Map).Mini); }
@@ -92,7 +92,7 @@ public partial class Main
         while (SagaNow() == null)
         {
             if (work.Show.Timeline is { Done: true, Reached: <= 0 } || telling.Failed) break; // nothing of it can be played
-            screen.Show(T("Loading"), 0.05f + 0.93f * Math.Max(0, work.Show.Timeline.Reached) / Math.Max(1, tape.Ticks));
+            screen.Show(0.05f + 0.93f * Math.Max(0, work.Show.Timeline.Reached) / Math.Max(1, tape.Ticks));
             if (!await Goes()) return;
         }
         _loading = false;
