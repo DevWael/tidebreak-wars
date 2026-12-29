@@ -140,6 +140,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
         DrawRect(box, Kit.Steel);
         Photo(this, type, picture, stands || dear ? new Color(0.58f, 0.60f, 0.64f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear ? 0.5f : 0 : 0.85f);
+        Turn(this, box);
         Color words = dear || !can || stands ? Quiet : Ink, ink = Quiet;
         string says = "", sign = "";
         JobView job = jobs.FirstOrDefault(j => j.State != JobState.Ready, new JobView(-1, -1, default, 0, 0));
@@ -172,6 +173,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (says != "") Plain(this, new Vector2(right, line.End.Y - 6), says, Menu.Letters(says, Kit.Small, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(right - 7 - (says == "" ? 0 : Wide(says, Kit.Small, Title) + 5), line.GetCenter().Y), 16, sign == "rise" ? Sea : Quiet);
 
+        Straight(this);
         // Without a command structure this is what everything waits for.
         if (own.LacksCommand && index == own.Command && count == 0)
         {
