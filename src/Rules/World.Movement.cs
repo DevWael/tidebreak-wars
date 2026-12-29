@@ -137,6 +137,7 @@ public sealed partial class World
     private void FillBuckets()
     {
         Array.Fill(_bucketHead, -1);
+        if (_bucketOf.Length == 0) _bucketOf = new int[X.Length];
         for (int i = Count - 1; i >= 0; i--)
         {
             if (!Alive[i]) continue;
@@ -282,7 +283,8 @@ public sealed partial class World
     private Neighbour[] _crowd = [];
     private int _crowdReach; // the largest of them
     private readonly List<int> _flyers = []; // those that keep away from each other in the air: see Berths
-    private readonly int[] _bucketOf, _crowdFrom, _crowdTo;
+    private readonly int[] _crowdFrom, _crowdTo;
+    private int[] _bucketOf = [];
 
     private void FillCrowd()
     {
