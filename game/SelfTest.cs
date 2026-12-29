@@ -164,6 +164,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firsthour")) { await CheckFirstHour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=rivals")) { await CheckRivals(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=padmenus")) { await CheckPadMenus(); CheckErrors(); return; }
@@ -172,6 +173,7 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=breaking")) { await CheckBreaking(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=firepower")) { await CheckFirepower(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=film")) { await CheckFilm(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=story")) { await CheckStory(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=armoury")) { await CheckArmoury(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=photo")) { await CheckPhoto(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=scenes")) { await CheckScenes(); CheckErrors(); return; }
@@ -205,7 +207,10 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=own-match")) { await CheckOwnMatch(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=alliance")) { await CheckAlliance(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=evening")) { await CheckEvening(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=duo")) { await CheckDuo(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=race")) { await CheckRace(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=signs")) { await CheckSigns(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=friends")) { await CheckFriends(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }

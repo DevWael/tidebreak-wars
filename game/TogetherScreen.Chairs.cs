@@ -22,10 +22,11 @@ public sealed partial class TogetherScreen
         Chair[] chairs = _shown!.Chairs;
         Menu.Heading(_rows, T("Who plays"), 28);
         if (IsHost) AddUsual(chairs);
+        if (IsHost) AddKinds();
         if (IsHost && _shown.Waves is { } waves) AddWaves(waves);
         if (IsHost && _shown.Story is { } story) AddTale(story);
-        VBoxContainer list = Menu.Column(_rows, _tight ? 5 : 7);
-        for (int n = 0; n < chairs.Length; n++) if (chairs[n].Kind != ChairKind.Closed) AddChair(list, n, chairs[n]);
+        VBoxContainer list = Menu.Column(_rows, IsCrowded ? 3 : _tight ? 5 : 7);
+        foreach (int n in ChairsShown(chairs)) AddChair(list, n, chairs[n]);
         if (IsHost && Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is >= 0 and var free)
         {
             HBoxContainer more = Menu.Row(list, 8);
@@ -34,7 +35,8 @@ public sealed partial class TogetherScreen
             void More(string id, string name, Chair chair) => Menu.Key(more, name, () => _session!.SetChair(free, chair), 0, _tight ? 40 : 44, size: 19, icon: "plus").Name = id;
         }
         if (_shown.Story is { } tale) AddBriefing(tale);
-        _rows.AddChild(new Faces([.. Enumerable.Range(0, chairs.Length).Where(n => chairs[n].Kind != ChairKind.Closed).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
+        // At a table with a score everybody stands on the line of the evening already.
+        if (!AddPlan() && _strip == null) _rows.AddChild(new Faces([.. ChairsShown(chairs).Select(n => (Nation.Find(chairs[n].Country), ShadeOf(chairs[n]), chairs[n].Kind == ChairKind.Open ? null : chairs[n].Kind == ChairKind.Person ? chairs[n].Name : ""))]) { SizeFlagsVertical = SizeFlags.ExpandFill });
         Reach(this);
         FocusOn(focused);
     }
@@ -67,9 +69,11 @@ public sealed partial class TogetherScreen
 
         void Key(string id, string name, bool pressed, Action press, bool works = true)
         {
-            Button key = Menu.Key(row, name, press, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, option: true);
+            // In a tournament the teams say nothing: none of these is chosen, and each of them ends it.
+            bool tourney = _shown!.Running != null;
+            Button key = Menu.Key(row, name, () => { if (tourney) _session!.SetTourney(false); press(); }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, option: true);
             (key.Name, key.SizeFlagsHorizontal) = (id, SizeFlags.ExpandFill);
-            key.SetPressedNoSignal(pressed);
+            key.SetPressedNoSignal(pressed && !tourney);
             key.Disabled = !works;
         }
 
@@ -111,9 +115,12 @@ public sealed partial class TogetherScreen
         if (SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), 19, Menu.Quiet, Look.Strong);
     }
 
+    /// <summary>Seven or eight at a table with a score, and the largest letters: lower rows, or the keys below go off the screen.</summary>
+    private bool IsCrowded => _tight && _strip != null && ChairsShown(_shown!.Chairs).Count() > 6;
+
     private void AddChair(VBoxContainer into, int at, Chair chair)
     {
-        float high = _tight ? 46 : 52, field = _tight ? 62 : 70;
+        float high = IsCrowded ? 38 : _tight ? 46 : 52, field = _tight ? 62 : 70;
         bool me = at == _session!.Chair, person = chair.Kind == ChairKind.Person, open = chair.Kind == ChairKind.Open, story = _shown!.Story != null, mayDress = !story && (me || IsHost && chair.Kind == ChairKind.Computer), mayTeam = me || IsHost;
         var plate = new PanelContainer();
         // My own row has the light of the sea around it.
@@ -124,7 +131,7 @@ public sealed partial class TogetherScreen
         plate.AddThemeStyleboxOverride("panel", ground);
         into.AddChild(plate);
         HBoxContainer row = Menu.Row(plate, 6);
-        var key = open ? (Button)new OpenKey() : new SetupScreen.CountryKey(Nation.Find(chair.Country), person ? chair.Name : null);
+        var key = open ? (Button)new OpenKey() : new SetupScreen.CountryKey(Nation.Find(chair.Country), person ? chair.Name : null) { Best = () => person && WonLast(at) };
         (key.Name, key.CustomMinimumSize, key.SizeFlagsHorizontal, key.Disabled) = ($"Country{at}", new Vector2(150, high), SizeFlags.ExpandFill, !mayDress || open); // no text
         key.Pressed += () =>
         {
@@ -143,7 +150,7 @@ public sealed partial class TogetherScreen
         if (person) row.AddChild(new ReadyMark(chair.Ready, at == 0) { CustomMinimumSize = new Vector2(wide, high) });
         else
         {
-            Button who = Field(row, $"Who{at}", wide, IsHost && !story, (on, room) => { string word = open ? T("Person") : T(MatchChoice.NameOf(chair.Level)); Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), word, Menu.Letters(word, 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong); }, // no text
+            Button who = Field(row, $"Who{at}", wide, IsHost && !story && _shown.Race == null, (on, room) => { string word = open ? T("Person") : T(MatchChoice.NameOf(chair.Level)); Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), word, Menu.Letters(word, 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong); }, // no text
                 under => OpenList(under, T("Who plays"), 1,
                 [
                     ("PickPerson", T("Person"), "", true, open, (on, room) => Look.Icon(on, "person", room.GetCenter(), 24, Open), () => { CloseList(); Put(at, new Chair(ChairKind.Open, Now(at).Team)); }), // no text
@@ -153,6 +160,7 @@ public sealed partial class TogetherScreen
         }
 
         if (story) { AddPart(row, at, high); return; }
+        if (_shown.Race != null) { AddRacer(row, at, chair, high); return; }
 
         int places = MapFile.PlacesOf(_shown!.Frame.Map);
         string whose = open ? T("Person") : NameOf(_shown.Chairs, at);
