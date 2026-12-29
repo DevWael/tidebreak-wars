@@ -388,12 +388,19 @@ public sealed partial class Map
         foreach (int under in Under(building, cell)) _blocked[under] = on;
         foreach (int near in Under(building, cell, 1)) _tight[near] += (byte)(on ? 1 : -1);
         // The steps of the cells around it change too.
+        Span<bool> steps = stackalloc bool[4];
         int left = cell % Width - building.Wide / 2 - 1, top = cell / Width - building.Deep / 2 - 1;
         for (int y = Math.Max(0, top); y < Math.Min(Height, top + building.Deep + 2); y++)
             for (int x = Math.Max(0, left); x < Math.Min(Width, left + building.Wide + 2); x++)
-                foreach (Mover mover in _movers) FindSteps(mover, y * Width + x);
-        Blocks?.Renew(left, top, left + building.Wide + 1, top + building.Deep + 1);
+                foreach (Mover mover in _movers)
+                {
+                    int here = y * Width + x, lane = Lane(mover), before = _steps[lane][here];
+                    FindSteps(mover, here);
+                    steps[lane] |= _steps[lane][here] != before;
+                }
+        Blocks?.Renew(left, top, left + building.Wide + 1, top + building.Deep + 1, steps);
     }
+    private static readonly bool[] _allSteps = [true, true, true, true]; // for Blocks.Renew
 
     /// <summary>
     /// The neighbours a unit can drive to from a cell at some time in the tide cycle. Bit 0 is the one above on the left,
