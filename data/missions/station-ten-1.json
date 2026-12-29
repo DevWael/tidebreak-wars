@@ -55,9 +55,9 @@
       {"send": {"type": "halberd", "player": 2, "count": 1, "at": "north", "order": "Hunt"}},
       {"send": {"type": "riflemen", "player": 2, "count": [1, 1, 2, 2], "at": "north", "order": "Hunt"}}]},
     {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "own", "most": 11}], "every": [35, 40, 35, 30], "times": 20, "until": "arrives", "do": [
-      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 1], "at": "camp"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}]},
+      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 2], "at": "camp"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}]},
     {"id": "help-fort", "when": [{"after": "arrives"}, {"near": "fort", "who": "own", "most": 11}], "every": [35, 40, 35, 30], "times": 20, "until": "leaves", "do": [
-      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 1], "at": "yard"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "yard"}}]},
+      {"send": {"type": "bulwark", "player": 0, "count": [2, 2, 1, 2], "at": "yard"}}, {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "yard"}}]},
 
     {"id": "bolts", "when": [{"opened": 1}], "do": [{"say": "russia", "text": "Bolts. My father ordered these. Now I can finish two tanks.", "mood": "moved, and hides it badly"}]},
     {"id": "tanks", "when": [{"after": "bolts", "seconds": 10}], "do": [{"send": {"type": "bulwark", "player": 0, "count": [2, 2, 2, 3], "at": "road"}}]},

@@ -6,7 +6,7 @@ Each of the ten enemy commanders fights in a way of their own. A player should k
 
 | Who | How they fight | How you use it |
 | --- | --- | --- |
-| **Loretta Tarbrook**, United States | Looks first, strikes second. Three times as many drones as others, an early airfield, much from the air. On Easy she does not wait for the drones | Shoot the drones down. Each new one comes later, and she waits up to 90 seconds or attacks blind |
+| **Loretta Tarbrook**, United States | Looks first, strikes second. Twice as many drones as others, an airfield a little earlier, much from the air. On Easy she does not wait for the drones | Shoot the drones down. Each new one comes later, and she waits up to 90 seconds or attacks blind |
 | **Solène Courvallon**, France | Keeps her distance. A little more for long guns, takes what stands in front long before she tries the heart of a base, and goes home early | She gives way. Hold the outer places, and come near quickly: long guns are helpless against what is close |
 | **Henning Brinkwerth**, Germany | A quarter of his army is heavy tanks. Hurt ones drive home to be repaired, and the others turn back before the sea closes the way, unless they are winning | Half of all that he sends drives home hurt. Cut them off there, or follow them |
 | **Sarmad Tanoli**, Pakistan | In no hurry. More vents than others, and he lets the first low water pass | The first low water is yours. Every quiet minute pays him |
@@ -15,7 +15,7 @@ Each of the ten enemy commanders fights in a way of their own. A player should k
 | **Qiao Ruolan**, China | Masses of soldiers, two fifths of all that she builds. The first attack is early, and each one is larger than the last | Whatever hits many soldiers at once. Strike right after a wave has broken |
 | **Hatem Elgisrawy**, Egypt | Moves when the water moves. His tanks set off while the sea still leaves, his ships already while it comes | When the sea stands low, no new tanks set off. That is your time |
 | **Ryu Hae-sol**, North Korea | Comes with the rising water: ships and hovercraft, and landings twice as often as others. Tanks come at low water like those of others | Guard the shore when the water rises |
-| **Golnar Karvandi**, Iran | Many small stings at once: raids on several vents, attacks in up to three groups, drones over everything | Each one is small, and her army is never together. A guard at every vent, and one strong army at her base |
+| **Golnar Karvandi**, Iran | Many small stings at once: raids on several vents, attacks in up to three groups, and from Hard on drones over everything | Each one is small, and her army is never together. A guard at every vent, and one strong army at her base |
 
 One sentence for each, as a measure: whoever has played ten minutes against one of them should be able to say it. It is not shown in the game, because a character is better discovered than read. *Looks first. Keeps her distance. Comes with heavy tanks and takes them home. In no hurry. Never stays long. Never turns round. Comes on foot, and more each time. Moves when the sea moves. Comes with the rising sea. Comes from all sides.*
 
@@ -71,6 +71,8 @@ December 28 and 29, 2026. Duels on Wadden Sea and Nile Delta, each match played 
 - **One is clearly outside: Iran on Hard, +11.5.** With `light` 94 instead of 98 in that row it is +3.0 ± 3.4 in 320 new matches. The balance of the countries decides about it. China on Medium and Pakistan on Easy are just outside; for China 320 trial matches with the same row, which are not in the table, said +6.4.
 - The six whose own rules did not change count with all matches that were played with the row of today, also from before the scouts changed for everybody.
 - **A lesson:** the first table was fair on Medium and over all levels together, and still the United States won 32 points less on Easy and Iran 17 more on Hard. Averages hide this. And of six numbers that trials had chosen, two did not hold in new matches. Choose with some matches, prove with others.
+
+**Changed since, on December 29, 2026,** for the balance on Medium: the United States (airfield later, one drone fewer, less from the air), France (long guns), Pakistan (its third extractor one place later), Iran (one drone fewer, no raids at low water; on Hard fewer light vehicles). The rows for these four above and the shares below were measured before that. After it, 30 matches each on Wadden Sea, Medium, after ten minutes: scouts of the United States 1.7 without and 3.2 with the character, of Iran 2.9 and 3.0. Iran on Hard: +3.0 ± 3.4 in 320 matches that did not choose the number.
 
 **Can one tell them apart?** A stranger who sees only what was built and when, where and with what they attacked names the right one of ten after ten minutes (luck: 10 %):
 
