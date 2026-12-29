@@ -87,12 +87,16 @@ public sealed partial class World
         int speed = TravelSpeed(i), last = Math.Min(path.Count, _next[i] + 200);
         long time = (long)Tick << 4;
         int previous = CellOf(i);
+        Tread tread = TypeOf(i).Tread;
+        bool wades = Wades(i);
+        long keel = tread == Tread.Keel ? 2400L * 16 / PathFinder.SpeedOn(Map, tread, speed, previous, Tick, wades) : 0; // a ship is as quick everywhere
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell, at = (int)(time >> 4);
             if (Map.IsBlocked(cell) || !Map.EverOpen(Kind[i], cell) || Map.HasWalls && Kind[i] != Mover.Foot && Map.IsWalled(Team[i], cell) && !Map.IsEnemyWall(Team[i], cell)) return false; // somebody has built there, or the bridge is gone
-            time += 2400L * 16 / PathFinder.SpeedOn(Map, TypeOf(i).Tread, speed, cell, at, Wades(i));
+            time += keel != 0 ? keel : 2400L * 16 / PathFinder.SpeedOn(Map, tread, speed, cell, at, wades);
             time = Math.Max(time, (long)path[n].NotBefore << 4);
+            if (Map.NeverCloses(Kind[i], cell)) { previous = cell; continue; }
             at = (int)(time >> 4);
             if (Map.IsClosed(Kind[i], cell, at))
             {

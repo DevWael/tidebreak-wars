@@ -69,11 +69,10 @@ public sealed partial class World
         if (Stances[i] is Stance.HoldGround or Stance.HoldFire) return false;
         int post = Order[i] != OrderKind.None ? PostOf(i) : _guard[i] >= 0 ? _guard[i] : CellOf(i);
         long roams = Stances[i] == Stance.Aggressive ? RoamsFar : Roams, most = 0;
-        int best = -1;
+        int best = -1, from = post >= 0 ? post : CellOf(i);
         for (int enemy = 0; enemy < Count; enemy++)
         {
-            if (!Alive[enemy] || Team[enemy] == Team[i] || !Shows(i, enemy) || Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) continue;
-            if (Beyond(post >= 0 ? post : CellOf(i), X[enemy], Y[enemy], roams)) continue;
+            if (!Alive[enemy] || Team[enemy] == Team[i] || Beyond(from, X[enemy], Y[enemy], roams) || !Shows(i, enemy) || Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) continue;
             // What can hurt it goes first. Whoever drives will be gone when it gets there.
             long far = Numbers.Sqrt(DistanceBetween(i, enemy)), worth = Prize(i, enemy) * (ReachOf(enemy, i) > 0 ? 250 : 100) / (_moved[enemy] ? 3 : 1);
             worth = worth * 1000 / (15_000 + far);

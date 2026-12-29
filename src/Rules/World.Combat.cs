@@ -99,6 +99,15 @@ public sealed partial class World
         return Map.CellAt(x, y);
     }
 
+    /// <summary>No enemy that is farther away can be in range, whatever weapon it takes: see InRange.</summary>
+    private long Farthest(int i)
+    {
+        long most = 0;
+        foreach (Weapon gun in TypeOf(i).Guns) most = Math.Max(most, BaseReach(i, gun));
+        if (IsActive(i)) most = Math.Max(most, most * TypeOf(i).Ability.Range / 100);
+        return most + TypeOf(i).Radius + (Giants.Count == 0 && Isle == null ? Types.WidestUsual : Types.Widest);
+    }
+
     private bool InRange(int i, int enemy)
     {
         if (Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
@@ -147,13 +156,18 @@ public sealed partial class World
     {
         int best = -1, reachable = 0;
         int[] prefers = TypeOf(i).Prefers;
-        long bestScore = 0;
+        long bestScore = 0, reach = Farthest(i), square = 0;
+        reach *= reach;
+        int x = X[i], y = Y[i];
         foreach (int enemy in InSight(Team[i]))
         {
-            if (Team[enemy] == Team[i] || !Alive[enemy]) continue;
+            // Most are far out of the reach of all its weapons.
+            long dx = X[enemy] - x, dy = Y[enemy] - y;
+            square = dx * dx + dy * dy;
+            if (square > reach || Team[enemy] == Team[i] || !Alive[enemy]) continue;
             if (!InRange(i, enemy) || TypeOf(i).Dives > 0 && KeepsHidden(i, Types.GunFor(Type[i], Body(enemy))!)) continue;
             reachable++;
-            long square = DistanceBetween(i, enemy), range = ReachOf(i, enemy), theirs = ReachOf(enemy, i);
+            long range = ReachOf(i, enemy), theirs = ReachOf(enemy, i);
             int threat = 100 + (square <= theirs * theirs ? 50 : 0) + (Aim[enemy] >= 0 && DistanceBetween(i, Aim[enemy]) < 30_000L * 30_000 ? 50 : 0);
             long score = Prize(i, enemy) * prefers[(int)Types[Body(enemy)].Armour] * threat * (enemy == Aim[i] ? 5 : 4);
             // Already lost to shots on their way.
