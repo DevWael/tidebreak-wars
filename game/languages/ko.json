@@ -1795,9 +1795,6 @@
   "Copies": "분신",
   "Click: next type.": "클릭: 다음 종류.",
   "Click: all of this type.": "클릭: 이 종류 전부.",
-  "{0} UNITS": {
-   "other": "유닛 {0}"
-  },
   "Escorting": "호위 중",
   "On patrol, fighting": "순찰 중, 교전",
   "On patrol": "순찰 중",
@@ -2110,7 +2107,6 @@
   "AIRCRAFT": "항공기",
   "SHIPS": "함선",
   "MORE": "더 보기",
-  "{0} to {1} of {2}": "{0}~{1} / {2}",
   "More": "더 보기",
   "The rest of this page": "나머지 목록",
   "Not in this match.": "이 게임에는 없습니다.",

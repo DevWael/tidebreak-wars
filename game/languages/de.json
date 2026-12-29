@@ -1816,10 +1816,6 @@
   "Copies": "Trugbilder",
   "Click: next type.": "Klick: nächster Typ.",
   "Click: all of this type.": "Klick: alle von diesem Typ.",
-  "{0} UNITS": {
-   "one": "{0} EINHEIT",
-   "other": "{0} EINHEITEN"
-  },
   "Escorting": "Geleitschutz",
   "On patrol, fighting": "Auf Patrouille, kämpft",
   "On patrol": "Auf Patrouille",
@@ -2134,7 +2130,6 @@
   "AIRCRAFT": "LUFT",
   "SHIPS": "SCHIFFE",
   "MORE": "MEHR",
-  "{0} to {1} of {2}": "{0} bis {1} von {2}",
   "More": "Mehr",
   "The rest of this page": "Der Rest dieser Seite",
   "Not in this match.": "Nicht in dieser Partie.",

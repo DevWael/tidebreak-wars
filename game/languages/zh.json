@@ -1795,9 +1795,6 @@
   "Copies": "分身",
   "Click: next type.": "点击：下一类。",
   "Click: all of this type.": "点击：选中所有同类单位。",
-  "{0} UNITS": {
-   "other": "{0}个单位"
-  },
   "Escorting": "护卫中",
   "On patrol, fighting": "巡逻中，正在交战",
   "On patrol": "巡逻中",
@@ -2110,7 +2107,6 @@
   "AIRCRAFT": "战机",
   "SHIPS": "舰船",
   "MORE": "更多",
-  "{0} to {1} of {2}": "{0}–{1}，共{2}",
   "More": "更多",
   "The rest of this page": "本页其余内容",
   "Not in this match.": "本场不可用。",

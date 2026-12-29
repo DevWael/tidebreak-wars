@@ -1795,9 +1795,6 @@
   "Copies": "偽物",
   "Click: next type.": "クリック：次の種類。",
   "Click: all of this type.": "クリック：この種類すべて。",
-  "{0} UNITS": {
-   "other": "ユニット{0}"
-  },
   "Escorting": "護衛中",
   "On patrol, fighting": "巡回中、交戦",
   "On patrol": "巡回中",
@@ -2110,7 +2107,6 @@
   "AIRCRAFT": "航空機",
   "SHIPS": "艦船",
   "MORE": "続き",
-  "{0} to {1} of {2}": "{0}～{1}/{2}",
   "More": "続き",
   "The rest of this page": "このページの続き",
   "Not in this match.": "この対戦では不可。",
