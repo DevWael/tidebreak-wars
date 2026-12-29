@@ -51,7 +51,7 @@ public sealed partial class Tooltip(Hud hud) : HudPart(hud)
         {
             // It points at what it is about.
             float tip = Mathf.Clamp(shown.Box.GetCenter().Y, box.Position.Y + 24, box.End.Y - 24);
-            DrawColoredPolygon([new(box.End.X - 3, tip - 11), new(box.End.X + 9, tip), new(box.End.X - 3, tip + 11)], Brass);
+            DrawColoredPolygon([new(box.End.X - 3, tip - 11), new(box.End.X + 9, tip), new(box.End.X - 3, tip + 11)], Kit.Corner);
         }
         Turn(this, box);
         Put(box.Position, true);
