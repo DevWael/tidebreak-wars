@@ -92,7 +92,7 @@ def look(path, longest):
     if not info.get("streams") or "duration" not in info["format"]: return None, [f"{name}: cannot be read as sound"], name
     s, seconds = info["streams"][0], float(info["format"]["duration"])
     if (s["codec_name"], int(s["channels"]), int(s["sample_rate"])) != ("vorbis", 1, 44100): bad.append(f"{name}: {s['codec_name']}, {s['channels']} channels, {s['sample_rate']} Hz instead of vorbis, 1, 44100")
-    if seconds > float(longest) + .05 or seconds < .4: bad.append(f"{name}: {seconds:.2f} s, at most {longest} s")
+    if seconds > float(longest) + (0 if name.startswith("v_") and float(longest) <= 1.6 else .05) or seconds < .4: bad.append(f"{name}: {seconds:.2f} s, at most {longest} s")
     said = run("ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "silencedetect=n=-45dB:d=0.12,loudnorm=print_format=json", "-f", "null", "-").stderr.decode("utf-8", "replace")
     m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", said)[0]); lufs, peak = float(m["input_i"]), float(m["input_tp"])
     if abs(lufs + 16) > 1: bad.append(f"{name}: {lufs} LUFS instead of -16")
