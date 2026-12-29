@@ -24,7 +24,12 @@ void vertex() {
 	mat3 turn = mat3(MODEL_MATRIX);
 	vec3 rel = turn * VERTEX;
 	stuff = UV.y;
-	body = VERTEX * size + root.x;
+	// Each piece has its pattern turned and scaled in its own way, or one pattern would run over all of them.
+	float a = luck * 57.0, c = luck * 91.0;
+	body = VERTEX * size * (0.8 + 0.5 * fract(luck * 13.7));
+	body.xy = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * body.xy;
+	body.yz = mat2(vec2(cos(c), sin(c)), vec2(-sin(c), cos(c))) * body.yz;
+	body += root.x + luck * 17.0;
 	float bends = UV.x * size, water = max(sea_line.x - root.y, 0.0);
 	if (bends > 0.0) {
 		// The swell carries all weed to and fro together, and each plant is a little late.
@@ -59,11 +64,11 @@ void vertex() {
 
 void fragment() {
 	// From near a grain of its own: pores, cracks, slime.
-	float grain = texture(paper_map, body.xz * 0.21 + body.y * vec2(0.13, 0.17)).g, spots = texture(paper_map, body.zx * 0.53 + body.y * vec2(0.31, 0.23)).r;
+	float grain = texture(paper_map, body.xz * 0.21 + body.y * vec2(0.13, 0.17)).g, spots = texture(paper_map, body.zx * 0.53 - body.y * vec2(0.31, 0.23)).r;
 	vec3 skin = paint * (0.62 + 0.55 * grain + 0.35 * spots);
 	if (stuff > 1.5) {
 		// Coral: thousands of cups, pale where it grows, with folds between them. From some metres away they melt together.
-		float near = smoothstep(16.0, 3.0, -VERTEX.z), cups = texture(paper_map, body.xz * 1.7 + body.y * vec2(1.1, 1.4)).r, folds = texture(paper_map, body.zx * 0.9 + body.y * vec2(0.8, 0.7)).g;
+		float near = smoothstep(16.0, 3.0, -VERTEX.z), cups = texture(paper_map, body.xz * 1.7 + body.y * vec2(1.1, 1.4)).r, folds = texture(paper_map, body.zx * 0.9 + body.y * vec2(-0.8, 0.7)).g;
 		skin = pow(paint, vec3(1.22)) * (0.60 + 0.75 * mix(0.5, smoothstep(0.30, 0.68, cups), near) + 0.45 * smoothstep(0.35, 0.62, folds)) * (0.8 + 0.4 * spots);
 	}
 	// Under water it lives. In the air its colours are gone within minutes: weed is brown and black, coral is dull.
