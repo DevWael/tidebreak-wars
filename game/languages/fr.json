@@ -4062,7 +4062,8 @@
   "Beaten by you": "Votre victoire",
   "Beaten by {0}": "Victoire de {0}",
   "Round {0}": "Tour {0}",
-  "New war": "Nouvelle guerre"
+  "New war": "Nouvelle guerre",
+  "The coast is ours": "La côte est à nous"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "Navire de guerre",
@@ -4082,7 +4083,8 @@
   "Battles": "Batailles",
   "Beaten by us": "Notre victoire",
   "Us": "Nous",
-  "Your colour": "Votre couleur"
+  "Your colour": "Votre couleur",
+  "If we win": "Si nous gagnons"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUÊTE",
