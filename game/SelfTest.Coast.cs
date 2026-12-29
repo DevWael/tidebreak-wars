@@ -233,7 +233,8 @@ public partial class SelfTest
         Daily.Pretended = Daily.FirstCoast;
         main.ShowHome();
         await Frames(4);
-        Check("the first screen does not wait for the picture of the day", Find<DayCard>(main).Any() && Fits() && Inside());
+        Check("the first screen does not wait for the picture of the day", FindButton(main, "DAILY CHALLENGE") != null && Fits() && Inside());
+        main.ShowDays(Daily.Today);
         await Done(() => Find<MapPicture>(main).All(p => p.Texture != null));
         await Frames(2);
         Shoot("coast-daily");
