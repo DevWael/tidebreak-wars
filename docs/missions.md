@@ -49,12 +49,24 @@ You lead Egypt. Hatem Elgisrawy is your partner, and Ryu Hae-sol from North Kore
 | 4 | Return to Sender | Salt Coast | The storm is your cover: guns that see everything see nothing in it. No base | The label says for whom Eleven was made, and the guns are yours |
 | 5 | The Last One Home | Nile Delta | Eight boats to bring home, and two giants in your hands. With a base | The light goes out while the last boat is still outside, and only the stove can light it |
 
+## Station Twelve: the fourth campaign
+
+You lead Egypt again, on the shore of a village. Golnar Karvandi from Iran is the rival, and the most polite person on the coast. The sea goes out further than ever, and there is a door. Everybody believes that a terrible weapon lies behind it. Teta Anisa, who is 82, says from the first day what it is. The whole of it: [station-twelve.md](station-twelve.md).
+
+| | Mission | Map | What is new in it | The surprise |
+| --- | --- | --- | --- | --- |
+| 1 | This Seat Is Taken | Sunken Harbour | Where your chair stands, that is yours. No base | Grandma has brought her own chair |
+| 2 | Hush! | Sunken Harbour | A village at night that must not wake up. No base | She has robbed you while you robbed her |
+| 3 | Tea Break | Sunken Harbour | Where Sesame pours tea nobody shoots, and he goes where people stand still. With a base | Twenty-five glasses, at your own gate |
+| 4 | Sit! | Sunken Harbour | The walking island comes. With a base | It sits when she says so |
+| 5 | After You | Sunken Harbour | Something that breaks, and the last way over the sea floor. No base | Nobody will go through the door |
+
 ## How to write one
 
 1. Copy `data/missions/station-nine-1.json`. Every `.json` in the folder is in the game after the next build. A name that is not there, a place that is missing or a word that is misspelt is an error with a sentence when the file is read.
 2. `dotnet run -c Release --project src/SpeedTest -- missions nine1 Hard story` (or `file=PLAN.json` for one that is not built in yet) plays it in a few seconds and prints what happens. Without a level it plays all four. `skill=60` leaves 40% of the army at home, `skill=0` does nothing. `trace` says every ten seconds where everybody is.
 3. `tools/look.sh FOLDER "TICK,X,Z,ZOOM,NAME;..." 1600x900 --mission=nine1 --hud --fog` takes pictures of it, with a pilot in the place of the player. `--mission=nine1 --level=Hard --skirmish` starts it at once.
-4. Its picture is `game/assets/menu/mission-ID.webp`: `tools/menu_art.sh FOLDER missions eleven`.
+4. Its picture is `game/assets/menu/mission-ID.webp`: `tools/menu_art.sh FOLDER missions eleven twelve`.
 5. `tools/rules_test.sh MissionTests` plays it on every level, wins it, loses it, saves it in the middle and watches its replay.
 6. Its texts go into the tables of the languages (`tools/languages.py missing ar`), its lines into the list for the voices: `python3 tools/sounds/voices/missions.py`.
 
@@ -86,6 +98,18 @@ The [sharp battles](sharp-battles.md) have four parts more, and any mission can 
 | `stars` | Two more: `sign`, `text`, what `count`s (`Lost`, `Drowned`, `Shots`, `Seconds`, `Left`, `Fell`, `Happened`, `Wounds`), `of` which tag or event, and `least` or `most` |
 
 A group with `"bold": true` follows its enemy also over ground that the sea will take. In `when`, `{"counts": "Shots", "least": 1}` asks for what the stars count. A goal with `"fell": "guns", "need": 8` shows how many of a tag are gone.
+
+[Station Twelve](station-twelve.md) added these. Any mission can have them:
+
+| Part | What it says |
+| --- | --- |
+| `things`: `chair`, `door` | A place that belongs to whoever stood there last without the others. A door that opens with the event `then` |
+| `quiet` | A place that must not wake up: `shots` for each window, how many `windows` |
+| `truce` | `who` walks around with it, how far it goes (`reach`), and the event that ends it (`until`). Nobody shoots in it, and nobody in it is hit |
+| `isle` | Where the walking island begins, how much its guns do (`harm`), its `money`. The place `isle` is the foot of its ramp |
+| `model` in `units` | How a group looks: `tea-cart`, `granny-cart` |
+| goals: `counts`, `of`, `need`, `lures` | How many `Chairs` or `Glasses`, and who has to be led there |
+| `do`: `sits`, `dive` | The island sits down. The camera goes under water at the end |
 
 Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `Hold` (goes there and stays), `Hunt` (the nearest enemy), `Inside` (into a house or a wall near the place). With a `name` they are called that instead of the name of their type; gold trucks of NATO with a name carry letters. Who gets stuck is sent again, and a hunter who gets nowhere takes another target. For giants there are two more: `Stand` goes on, but stands while two of yours are within 95 m, and `Lamps` goes to the last lamp of the file that burns.
 
