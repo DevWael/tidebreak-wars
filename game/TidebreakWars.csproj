@@ -35,7 +35,7 @@
     <Exec Command="dotnet &quot;@(Holder)&quot; --library &quot;@(_Shipped->'%(FullPath)')&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)repaired/GodotSharp.dll&quot;" />
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(_Shipped)" />
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::new('%(Filename)%(Extension)').StartsWith('TidebreakWars.Holder'))" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::new('%(RelativePath)').StartsWith('TidebreakWars.Holder'))" />
       <ResolvedFileToPublish Include="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)repaired/GodotSharp.dll" RelativePath="GodotSharp.dll" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
