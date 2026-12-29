@@ -10,31 +10,24 @@ public class VeteranTests
 
     private static MatchSetup People(string map, ulong seed) => new(seed, [.. Enumerable.Range(0, 2).Select(p => new PlayerSetup((byte)p, null))], Map: map, Mode: MatchMode.Bases);
 
-    /// <summary>Beside the gold there is often a slope. The gate of the refinery then opens onto it, and no truck can stand there.</summary>
-    [Fact]
-    public void A_truck_unloads_at_a_refinery_whose_gate_opens_onto_a_slope()
+    /// <summary>Beside the gold there is often a slope. The gate of the refinery then opens onto it, and no truck can stand there: at these three places not one ever unloaded.</summary>
+    [Theory]
+    [InlineData(0, 161, 525)]
+    [InlineData(0, 159, 526)]
+    [InlineData(1, 372, 820)]
+    public void A_truck_unloads_at_a_refinery_whose_gate_opens_onto_a_slope(int player, int x, int y)
     {
-        int tried = 0;
-        foreach (string name in new[] { "Sunken Harbour", "Storm Coast", "Salt Coast" })
-        {
-            var match = new Match(People(name, 3) with { MapKnown = true });
-            World world = match.World;
-            Map map = world.Map;
-            int type = match.Own(0, Role.GoldRefinery), south = map.South(world.StartOf(0)), deep = world.Types[type].Deep / 2 + 4;
-            int home = map.Home(world.StartOf(0), Mover.Land), region = map.Region(Mover.Land, home);
-            int Gate(int cell) => cell + south * deep * map.Width;
-            int[] fields = [.. match.Gold.OrderBy(g => map.Between(g.Cell, home)).Take(2).Select(g => g.Cell)];
-            int[] places = [.. Enumerable.Range(0, map.Cells).Where(c => fields.Any(f => map.Between(c, f) < 70_000L * 70_000) && map.Region(Mover.Land, c) == region && map.InGrid(Gate(c)) && !map.CanPark(Mover.Land, Gate(c)) && map.NeverCloses(Mover.Land, c)
-                && map.CanPark(Mover.Land, Gate(c) - 2 * south * deep * map.Width) && world.CanPlace(type, c))];
-            if (places.Length == 0) continue;
-            tried++;
-            int refinery = world.Add(type, 0, places[places.Length / 2]);
-            for (int n = 0; n < 2; n++) world.Add(match.Own(0, Role.GoldTruck), 0, home);
-            for (int t = 0; t < 420 * Second; t++) match.Step();
-            Assert.True(world.Alive[refinery]);
-            Assert.True(match.Players[0].EarnedFrom(Source.Gold) >= 1400, $"{name}: only {match.Players[0].EarnedFrom(Source.Gold)} gold in seven minutes");
-        }
-        Assert.True(tried > 0, "no such place on any of the maps");
+        var match = new Match(People("Storm Coast", 3) with { MapKnown = true });
+        World world = match.World;
+        Map map = world.Map;
+        int type = match.Own(player, Role.GoldRefinery), place = y * map.Width + x, region = map.Region(Mover.Land, map.Home(world.StartOf(player), Mover.Land));
+        Assert.True(world.CanPlace(type, place));
+        Assert.False(map.CanPark(Mover.Land, place + map.South(world.StartOf(player)) * (world.Types[type].Deep / 2 + 4) * map.Width));
+        world.Add(type, (byte)player, place);
+        int beside = Enumerable.Range(0, map.Cells).Where(c => map.CanPark(Mover.Land, c) && map.Region(Mover.Land, c) == region && map.Between(c, place) > 25_000L * 25_000).MinBy(c => map.Between(c, place));
+        for (int n = 0; n < 2; n++) world.Add(match.Own(player, Role.GoldTruck), (byte)player, beside);
+        for (int t = 0; t < 300 * Second; t++) match.Step();
+        Assert.True(match.Players[player].EarnedFrom(Source.Gold) >= 3000, $"only {match.Players[player].EarnedFrom(Source.Gold)} gold in five minutes");
     }
 
     /// <summary>How broad a group is across its way, in metres, once it is well under way.</summary>
