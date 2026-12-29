@@ -447,11 +447,9 @@ public partial class Main : Node
         home.Again += LoadMatch;
         home.Help += () => ShowHelp(false, ShowHome);
         home.Options += () => ShowSettings(ShowHome);
-        home.Record += ShowRecord;
         home.Credits += ShowCredits;
         home.Continue += Continue;
-        home.Saves += () => ShowSaves();
-        home.Replays += () => ShowReplays();
+        home.Kept += () => ShowKept(_kept ?? (Saves.Shelf.List().Length > 0 ? Kept.Saves : Kept.Record));
         home.Quit += CloseGame;
         home.Calendar += () => ShowDays(Daily.Today);
         home.Armoury += EnterArmoury;
@@ -552,12 +550,26 @@ public partial class Main : Node
         Show(credits, ShowHome);
     }
 
+    private static Kept? _kept; // the page of "Your matches" that was open last
+
+    private void ShowKept(Kept page)
+    {
+        switch (page)
+        {
+            case Kept.Saves: ShowSaves(); break;
+            case Kept.Replays: ShowReplays(); break;
+            default: ShowRecord(page == Kept.Medals); break;
+        }
+    }
+
     /// <summary>All finished matches, counted, and the medals.</summary>
     internal void ShowRecord() => ShowRecord(false);
 
     private void ShowRecord(bool medals)
     {
+        _kept = medals ? Kept.Medals : Kept.Record;
         var record = new RecordScreen(medals);
+        record.Page += ShowKept;
         record.Closed += ShowHome;
         record.Play += ShowStart;
         Show(record, ShowHome);

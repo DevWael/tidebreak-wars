@@ -1440,9 +1440,7 @@
   "{0} players": {
    "other": "{0}人"
   },
-  "SAVED MATCHES": "セーブデータ",
   "HOW TO PLAY": "遊び方",
-  "YOUR RECORD": "戦績",
   "No matches yet": "対戦記録なし",
   "{0} won, {1} lost": "{0}勝{1}敗",
   "{0} medals": {
@@ -3335,12 +3333,7 @@
   "Saved matches": "セーブデータ",
   "Name": "名前",
   "Nothing saved yet": "セーブはまだありません",
-  "Cannot be loaded": "ロード不可",
-  "Other version": "別バージョン",
-  "Damaged": "破損",
   "Played to its end": "最後までプレイ済み",
-  "Quick": "クイック",
-  "Auto": "自動",
   "{0} and {1} allies": {
    "other": "{0}と同盟軍{1}"
   },
@@ -3353,9 +3346,7 @@
   },
   "Enemies": "敵",
   "Record": "戦績",
-  "Played to its end. It does not count again": "最後までプレイ済み。二重には記録されません",
   "File": "ファイル",
-  "Saved#date": "保存日時",
   "Replace the save?": "セーブを上書きしますか？",
   "Replace": "上書き",
   "Delete this save?": "このセーブを削除しますか？",
@@ -3368,11 +3359,8 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "「{0}」、{1}、{2}、{3}に保存。",
   "Won#match": "勝利",
   "Lost#match": "敗北",
-  "REPLAYS": "リプレイ",
   "Replays": "リプレイ",
   "Not finished": "未決着",
-  "Result": "結果",
-  "Date": "日付",
   "Lock": "ロック",
   "Unlock": "ロック解除",
   "That did not work. Try again.": "うまくいきませんでした。もう一度お試しください。",

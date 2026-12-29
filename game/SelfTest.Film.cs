@@ -131,7 +131,7 @@ public partial class SelfTest
         Settings.SetLanguage(Language.Find("ar")!);
         main.ShowHome();
         await Frames(3);
-        await Click(FindButton(main, Shown("REPLAYS"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Press("REPLAYS");
         await Frames(3);
         Button from = Find<Button>(main).Single(b => b.Name == "Film" && b.IsVisibleInTree());
         Shoot("replays-with-film-ar");

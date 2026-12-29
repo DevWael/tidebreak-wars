@@ -1440,9 +1440,7 @@
   "{0} players": {
    "other": "{0}명"
   },
-  "SAVED MATCHES": "저장된 게임",
   "HOW TO PLAY": "게임 방법",
-  "YOUR RECORD": "내 전적",
   "No matches yet": "아직 게임 없음",
   "{0} won, {1} lost": "{0}승 {1}패",
   "{0} medals": {
@@ -3335,12 +3333,7 @@
   "Saved matches": "저장된 게임",
   "Name": "이름",
   "Nothing saved yet": "아직 저장한 게임이 없습니다",
-  "Cannot be loaded": "불러올 수 없음",
-  "Other version": "다른 버전",
-  "Damaged": "손상됨",
   "Played to its end": "끝까지 진행함",
-  "Quick": "빠른 저장",
-  "Auto": "자동",
   "{0} and {1} allies": {
    "other": "{0} 외 동맹 {1}명"
   },
@@ -3353,9 +3346,7 @@
   },
   "Enemies": "적",
   "Record": "전적",
-  "Played to its end. It does not count again": "끝까지 진행한 게임입니다. 전적에 다시 반영되지 않습니다",
   "File": "파일",
-  "Saved#date": "저장 날짜",
   "Replace the save?": "덮어쓰시겠습니까?",
   "Replace": "덮어쓰기",
   "Delete this save?": "삭제하시겠습니까?",
@@ -3368,11 +3359,8 @@
   "\"{0}\", {1}, {2}, saved on {3}.": "\"{0}\", {1}, {2}, 저장: {3}.",
   "Won#match": "승리",
   "Lost#match": "패배",
-  "REPLAYS": "다시 보기",
   "Replays": "다시 보기",
   "Not finished": "끝나지 않음",
-  "Result": "결과",
-  "Date": "날짜",
   "Lock": "잠금",
   "Unlock": "잠금 해제",
   "That did not work. Try again.": "실패했습니다. 다시 시도하십시오.",
