@@ -12,13 +12,12 @@ cd "$(dirname "$0")/.."
 mkdir -p "$1"; folder=$(realpath "$1"); shift
 size=${SIZE:-1920x804} plan=$PWD/tools/trailer/shots.txt
 export MALLOC_ARENA_MAX=2 DOTNET_GCConserveMemory=8 DOTNET_gcConcurrent=0
-tapes="wadden1 delta1 estuary1 ember1 storm1 fjord1 coral1"
+tapes="wadden1 estuary1 ember1 storm1 fjord1 coral1"
 tape() { name=$1; shift; [ -s "$folder/$name.tidereplay" ] || dotnet run -c Release --project src/SpeedTest -- trailer "$@" out="$folder/$name.tidereplay" > "$folder/$name.txt"; }
 quiet() { grep --line-buffered -E 'ready|done|xception|There is' || true; }
 for step in ${*:-tapes draw ears cut}; do case $step in
 tapes) # each also writes what is worth a picture in it: FOLDER/NAME.txt
     tape wadden1 1v1 Admiral from=31 map="Wadden Sea" minutes=26 countries=usa,russia
-    tape delta1 4v4 Admiral from=25 map="Great Delta" minutes=26 countries=egypt,usa,germany,france,russia,china,iran,pakistan
     tape estuary1 3v3 Admiral from=26 map="Amber Estuary" minutes=26 countries=france,usa,germany,russia,china,iran
     tape ember1 2v2 Admiral from=22 map="Ember Island" minutes=26 countries=usa,germany,russia,china
     tape storm1 4v4 Admiral from=21 map="Storm Coast" minutes=28 countries=usa,germany,france,egypt,russia,china,iran,north-korea
