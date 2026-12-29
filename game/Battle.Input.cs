@@ -137,6 +137,7 @@ public partial class Battle
         _lastKeyTime = _time;
         // While the key of a page of the build menu is held, the numbers choose from it.
         if (!Watching && Base != null && code is >= Key.Key0 and <= Key.Key9 && !ctrl && BuildMenu.IsHeld(OpenTab)) { BuildNumber((int)(code - Key.Key0), key.ShiftPressed); return; }
+        if (!Watching && code is >= Key.Key1 and <= Key.Key9 && !ctrl && Keys.Holds(Act.Powers) && Now.Boons is { } powers) { PickPower(powers, code - Key.Key1); return; }
         if (!Watching && code is >= Key.Key0 and <= Key.Key9) { Group((int)(code - Key.Key0), ctrl, key.ShiftPressed, again); return; }
         if (Keys.Find(Combo.Of(key)) is { } act) Do(act, key.ShiftPressed, again);
         else if (ctrl && Keys.Find(new Combo(code)) is >= Act.View1 and <= Act.View4 and var view) { _bookmarks[view - Act.View1] = _focus; Say(T("View saved")); }
@@ -197,6 +198,7 @@ public partial class Battle
             case Act.Aircraft: OpenPage(Tab.Aircraft); break;
             case Act.Ships: OpenPage(Tab.Ships); break;
             case Act.Power: AimStrike(); break;
+            case Act.Powers: OpenPowers(); break;
             case Act.Sell: TakeTool(Tool.Sell); break;
             case Act.Repair: TakeTool(Tool.Repair); break;
             case Act.AskAllies: AskAlly(Everybody); break;

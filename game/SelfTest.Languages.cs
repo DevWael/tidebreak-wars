@@ -341,6 +341,9 @@ public partial class SelfTest
         }
         match.GiveBoons(0, Boon.Opens[0]);
         battle.SkipTo(battle.Now.Tick + 10);
+        await Frames(3);
+        await Read("the star of the powers");
+        battle.OpenPowers();
         await Until(() => bar.Offers.Count == 3, 60);
         foreach ((BoonKind kind, Rect2 at) in bar.Offers.ToArray()) await Point(at, $"the choice of {kind}");
         Shoot($"{tongue.Id}-powers-choice");
