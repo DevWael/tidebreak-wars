@@ -2,7 +2,7 @@
 
 Five missions on an Egyptian shore, and the shore itself as a map for two to four. This page tells the story, why each mission is as it is, what was measured, and what is not proven. How a mission is written stands in [missions.md](missions.md).
 
-![Sunken Harbour at the lowest water](pictures/station-twelve-low-water.jpg)
+![Sunken Harbour at the lowest water](../design/shots/station-twelve-low-water.jpg)
 
 ## The story
 
@@ -17,6 +17,8 @@ Behind it is a café. On its wall stand names, two by two: everybody who ever ca
 You bring the glasses home before the sea. One goes back. "Leave a glass behind, and you have to come back." And whoever drank, washes up.
 
 The first campaign is about somebody old who may stop, the second about somebody young, the third about a light that is left on. This one is about people who came to fight, and were asked to sit down. Nobody is the villain.
+
+![Teta Anisa, Rayes Awadein, Sesame and Karima](../design/shots/station-twelve-faces.jpg)
 
 ## The five missions
 
@@ -46,9 +48,23 @@ Missions 3 and 4 have a base, the others have none. Mission 2 is at night, 4 and
 | Can the glasses be lost? | Every twelfth of the cart's health is a glass. Two always stay whole. Only the sea can take them all | One shell must not end a campaign two minutes before its last word |
 | What if some are broken? | "What is broken is broken. This one goes back" | She has a sentence for everything |
 
+## A fresh reader
+
+Somebody who knew nothing of all this read only the lines, first the Arabic, then the English, and was asked not to be kind. Arabic 7 of 10, English 6.5 of 10. The best line in both is Golnar at night: "I was only taking a walk. With a door handle." Sixteen lines are different since then. The most important: the moral said in Arabic that the owner of the glass comes back, and in English that the borrower does. Now both say "Leave a glass behind, and you have to come back". And Golnar speaks of Station Twelve in the first mission already, so that the twelve at the end is a surprise and not a riddle. What stayed: the English has no "don't" and "I've", as in the other campaigns.
+
+It was one reader for both languages. So the English was read by somebody who knew the jokes.
+
+## The covers
+
+![The five missions and the campaign](../design/shots/station-twelve-covers.jpg)
+
+`tools/menu_art.sh FOLDER twelve` takes them from the game itself.
+
 ## The map
 
 **Sunken Harbour** is made by `tools/maps/sunken.py`: 1600 x 1280 m, four bases, two on each arm of limestone. In low water tanks cross the bay between the old walls. In high water only the coast road through the fishing village joins the two sides. The stones of the old town close the ground for tanks and ships ("ruin" in `ground.csv`). There are two small forts, West Watch and East Watch.
+
+@@MAP@@
 
 ## The code
 
@@ -60,3 +76,33 @@ Missions 3 and 4 have a base, the others have none. Mission 2 is at night, 4 and
 | `tools/models/sunken.py`, `tea.py` | The stones and the carts. `tools/faces/village.py`: the four faces |
 
 New in the files of missions: things `chair` and `door`; `quiet` (a place, `shots` for each window, how many `windows`); `truce` (`who`, `reach`, `until`); `isle` (`at`, `harm`, `money`) with the place `isle` for the foot of its ramp; the task `Serves`; the deeds `sits` and `dive`; `model` for how a group looks; in goals `counts` with `of` and `need`; in questions `isle`, and `counts` for `Chairs`, `Windows` and `Glasses`.
+
+## What was measured
+
+The pilot of the tests plays each mission on each level with six armies that differ a little: 95 to 100% of the units, and another seed each time. Each cell says how many it won, and how long the wins took. It goes to the mark of the goal and uses no trick except the one that the mission is about.
+
+| | Easy | Medium | Hard | Admiral |
+| --- | --- | --- | --- | --- |
+| This Seat Is Taken | 6 of 6, 11:03 to 12:47 | 6 of 6, 11:42 to 12:48 | 6 of 6, 12:29 to 14:24 | 5 of 6, 13:32 to 15:08 |
+| Hush! | 6 of 6, 12:40 to 13:05 | 6 of 6, 12:37 to 13:02 | 6 of 6, 11:45 to 14:34 | 6 of 6, 12:44 to 15:02 |
+| Tea Break | 6 of 6, 19:54 to 22:19 | 6 of 6, 20:26 to 22:09 | 6 of 6, 20:54 to 28:32 | 6 of 6, 20:56 to 29:40 |
+| Sit! | 6 of 6, 21:55 | 6 of 6, 21:45 | 5 of 6, 21:35 | 6 of 6, 21:25 |
+| After You | 6 of 6, 11:37 to 12:01 | 6 of 6, 11:43 to 12:35 | 5 of 6, 11:12 to 12:06 | 6 of 6, 11:48 to 12:18 |
+
+117 of 120 are won, and at least five of six in every cell. Doing nothing loses every mission on every level.
+
+@@OLD@@
+
+## Tests
+
+- `StationTwelveMissionTests` plays each mission on every level, wins it, loses it by doing nothing, saves it in the middle and watches its replay.
+- `VillageTests` looks at what is new: chairs, windows, the tea, the glasses, the island that sits down.
+- The part `twelve` of the self-test plays the campaign in the drawn game: the page, the carts, the tables, the door and the way down.
+- The new map stands in the tests for walls, forts, gold and survival.
+
+## Not proven
+
+- Whether it is funny for people, and how hard it feels. The pilot never laughs and never looks at the wrong place.
+- The voices: nobody has spoken the lines. The manner of each person is in `tools/sounds/voices/later/missions.md`.
+- The eleven languages other than English and Arabic do not have the texts yet.
+- How it runs with a real graphics card. All pictures were made without one.
