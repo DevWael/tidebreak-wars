@@ -62,7 +62,7 @@ public partial class VentModel : Node3D
         _ring.Tell("level", level - Position.Y);
         _ring.Tell("pulse", contested ? 0.5f + 0.5f * Mathf.Sin((float)clock * 10) : 0);
         _beam.Tell("colour", light);
-        _beam.Tell("strength", owner < 0 ? 0.3f : contested || capture < 1 ? 0.35f : 1f); // where units fight for it nothing may cover them
+        _beam.Tell("strength", owner < 0 ? 0.3f : contested || capture < 1 ? 0.35f : 0.55f); // where units fight for it nothing may cover them
         _light.LightColor = light;
     }
 }

@@ -159,13 +159,13 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
         if (scene.Cloud is { } cloud)
         {
             // It wells up in a second, stands, and thins out at the end. The player sees his own units a little better in it.
-            float grown = Mathf.SmoothStep(-0.4f, 1.4f, age), thin = Mathf.SmoothStep(-3.5f, 1.5f, left) * (used.Ours ? 0.6f : 0.95f), reach = used.Radius - 4;
+            float grown = Mathf.SmoothStep(-0.4f, 1.4f, age), thin = Mathf.SmoothStep(-3.5f, 1.5f, left) * (used.Ours ? 0.30f : 0.42f), reach = used.Radius - 4;
             cloud.Visible = grown > 0;
             cloud.Show(camera.GlobalPosition, age * 0.5f, puff =>
             {
                 float round = puff.A * Mathf.Tau + age * 0.05f * (puff.D - 0.5f), far = reach * Mathf.Sqrt(puff.B) * (0.35f + 0.65f * grown);
                 Vector3 at = place + new Vector3(Mathf.Sin(round) * far + Math.Max(0, 1.5f - left) * 1.6f, 1 + puff.C * 8 * grown + Math.Max(0, 1.5f - left) * 0.8f, Mathf.Cos(round) * far);
-                float light = 0.42f + 0.34f * puff.C + 0.1f * puff.D;
+                float light = 0.30f + 0.30f * puff.C + 0.1f * puff.D;
                 return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * 0.9f));
             });
         }
