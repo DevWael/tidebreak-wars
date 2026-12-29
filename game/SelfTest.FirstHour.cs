@@ -27,7 +27,7 @@ public partial class SelfTest
         await Frames(4);
         Newcomer.Forget();
         Check("and the whole page of the set-up", !Newcomer.HasShortSetup);
-        Check("who has played before has the first screen that he knows", !Newcomer.IsNew && FindButton(main, "PLAY") != null && Find<DayCard>(main).Any());
+        Check("who has played before has the first screen that he knows", !Newcomer.IsNew && FindButton(main, "PLAY") != null && FindButton(main, "DAILY CHALLENGE") != null);
         MatchChoice.SetLevel(BotLevel.Easy);
         MatchChoice.UseMap(MatchChoice.FirstMap);
         MatchSetup usual = MatchChoice.Setup(11);
@@ -41,12 +41,12 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, size);
             main.ShowHome();
             await Frames(5);
-            Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && !Find<DayCard>(main).Any() && Fits() && Inside());
+            Check($"a new player has two large keys and fits, size {size}", FindButton(main, "PLAY") != null && FindButton(main, "QUICK MATCH") != null && FindButton(main, "DAILY CHALLENGE") == null && Fits() && Inside());
             Shoot($"first-hour-home-{size}");
         }
         await Press("MORE");
         await Frames(4);
-        Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && Find<DayCard>(main).Any());
+        Check("one press brings all the rest, and nothing is locked", new[] { "MISSIONS", "CONQUEST", "DAILY CHALLENGE", "PLAY TOGETHER", "CREDITS", "HOW TO PLAY" }.All(k => FindButton(main, k) is { Disabled: false } key && key.IsVisibleInTree()) && FindButton(main, "DAILY CHALLENGE") != null);
         HomeScreen.Forget();
         main.ShowHome();
         await Frames(4);
@@ -66,25 +66,29 @@ public partial class SelfTest
             Video.Set(Setting.InterfaceSize, size);
             main.ShowStart();
             await Frames(6);
-            Check($"the short page fits, size {size}", Fits() && Inside() && Page().MapNamesFit);
+            Check($"the short page fits, size {size}", Fits() && Inside());
             Shoot($"first-hour-setup-{size}");
         }
         int few = Keys();
-        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("NewCoast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("KindBases") && !Has("Colour0") && !Has("Country1"), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
+        Check("the short page has the country, the coasts, the level, the teams and START", few < 26 && Has("OwnCountry") && Has("Coast") && Has("AllHard") && Has("Usual1") && Has("Go") && !Has("Rules") && !Has("Kinds") && Find<SidesScreen.Band>(main).All(b => !b.IsVisibleInTree() || !b.HasDisc) && !Find<Button>(main).Any(b => b.Name == "Country1" && !b.Disabled), $"{few}: {string.Join(" ", Find<Button>(main).Where(b => b.IsVisibleInTree()).Select(b => b.Name))}");
+        await Click(Find<Button>(main).Single(b => b.Name == "Coast").GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("the name of the coast opens all of them", Has("NewCoast") && Has("OwnCoast") && Page().MapNamesFit && Fits() && Inside());
+        await Tap(Key.Escape);
+        await Frames(4);
         await Click(Find<Button>(main).Single(b => b.Name == "OwnCountry").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         await Click(Page().KeyOf("germany").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("one key opens the countries", MatchChoice.Country == "germany" && Has("OwnCountry"));
-        await Click(Find<SetupScreen.OwnPicture>(main).Single().PlaceOf("iran"), MouseButton.Left);
-        Check("a small flag on the picture takes that country at once", MatchChoice.Country == "iran" && !Has("PickCountry"));
-        await Click(Find<SetupScreen.OwnPicture>(main).Single().PlaceOf("germany"), MouseButton.Left);
+        await Tap(Key.Escape);
+        await Frames(4);
         MatchChoice.SetCountry(usual.Players[0].Country!);
         await Click(Find<Button>(main).Single(b => b.Name == "AllHard").GetGlobalRect().GetCenter(), MouseButton.Left);
         await Frames(6);
         await Press("More");
         await Frames(6);
-        Check("MORE opens the whole page and keeps what was chosen", Keys() > 30 && Has("Rules") && Has("KindBases") && Has("Colour0") && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{Keys()}");
+        Check("MORE opens the whole page and keeps what was chosen", Keys() > few && Has("Rules") && Has("Kinds") && Find<SidesScreen.Band>(main).Any(b => b.IsVisibleInTree() && b.HasDisc) && Has("Country1") && MatchChoice.Level == BotLevel.Hard && Fits() && Inside(), $"{few} {Keys()}");
         main.ShowHome();
         await Frames(4);
         main.ShowStart();
@@ -131,6 +135,6 @@ public partial class SelfTest
         Newcomer.Forget();
         main.ShowHome();
         await Frames(4);
-        Check("afterwards the first screen is the usual one", Find<DayCard>(main).Any());
+        Check("afterwards the first screen is the usual one", FindButton(main, "DAILY CHALLENGE") != null);
     }
 }

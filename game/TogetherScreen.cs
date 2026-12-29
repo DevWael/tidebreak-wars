@@ -54,9 +54,9 @@ internal static class Identity
 
 /// <summary>
 /// The way into a match with others. First the matches of the house, an address to type, and the key to open one: this file.
-/// Then the table where everybody takes a place: TogetherScreen.Table.cs. docs/together.md
+/// Then the table where everybody takes a place, on the page of the set-up: TogetherScreen.Table.cs. docs/together.md
 /// </summary>
-public sealed partial class TogetherScreen : ChoiceScreen
+public sealed partial class TogetherScreen : SidesScreen
 {
     public event Action? Back;
     /// <summary>Somebody goes home after an evening. The others play on.</summary>
@@ -73,7 +73,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
     private string _hostName = "";
     private LineEdit? _address;
     private VBoxContainer? _houses;
-    private Label? _foot;
+    private Label? _message;
     private readonly List<Button> _ways = []; // what cannot be pressed while I knock somewhere
 
     /// <param name="said">Why the last match came to nothing.</param>
@@ -89,8 +89,8 @@ public sealed partial class TogetherScreen : ChoiceScreen
         TakeKind();
         TakeTable();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Build();
-        Resized += () => { if (_tight != Menu.Tight && _draws == null) Callable.From(Build).CallDeferred(); };
+        Rebuild();
+        Resized += () => { if (_draws != null) return; if (_tight != Menu.Tight) Callable.From(Rebuild).CallDeferred(); else if (_stands) { Arrange(); _late = true; } };
     }
 
     public override void _ExitTree()
@@ -101,19 +101,24 @@ public sealed partial class TogetherScreen : ChoiceScreen
         GiveKindBack();
     }
 
-    private void Build()
+    private protected override void Rebuild()
     {
         string focused = Focused, typed = _address?.Text ?? "";
+        LeaveCoasts();
         foreach (Node old in GetChildren()) { RemoveChild(old); old.QueueFree(); }
-        (_window, _leave, _list, _address, _houses, _foot, _rows, _late) = (null, null, null, null, null, null, null, false);
+        (_window, _leave, _list, _address, _houses, _message, _late, _stands) = (null, null, null, null, null, null, false, false);
         _ways.Clear();
         _tight = Menu.Tight;
         _warMap = null;
         if (AtWar) { BuildCoast(); return; }
-        (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Play together"), dark: 0.52f);
-        AddChild(root);
-        if (AtTable) BuildTable(body); else BuildDoor(body, typed);
-        Reach(this);
+        if (AtTable) BuildTable();
+        else
+        {
+            (Control root, VBoxContainer body) = Menu.Screen("ebb", T("Play together"), dark: 0.52f);
+            AddChild(root);
+            BuildDoor(root, body, typed);
+            Reach(this);
+        }
         FocusOn(focused);
     }
 
@@ -121,7 +126,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
 
     // ---- The matches of the house ----
 
-    private void BuildDoor(VBoxContainer body, string typed)
+    private void BuildDoor(Control root, VBoxContainer body, string typed)
     {
         HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
         two.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -146,15 +151,16 @@ public sealed partial class TogetherScreen : ChoiceScreen
         LineEdit name = Letters(right, "NameField", Identity.IsNew ? "" : Identity.Name, Post.MostName, Identity.Name);
         name.TextChanged += Identity.SetName;
 
-        HBoxContainer foot = Menu.Row(body, 14);
-        Menu.Key(foot, T("Back"), Leave, 170, 56, size: 22, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, SlabFoot.High - 16), MouseFilter = MouseFilterEnum.Ignore });
+        _foot = SlabFoot.On(root);
+        _foot.Small(T("Back"), "back", Leave);
         Conquest.Alliance? war = Wars.Newest;
-        Button coast = Menu.Key(foot, war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), OpenWar, war == null ? 190 : 0, 56, size: 22);
-        (coast.Name, coast.SizeFlagsVertical) = ("OpenWar", SizeFlags.ShrinkCenter); // no text
+        Button coast = _foot.Small(war == null ? T("CONQUEST") : Menu.Facts(T("CONQUEST"), T($"Round {war.War.Round}")), "flag", OpenWar);
+        coast.Name = "OpenWar"; // no text
         _ways.Add(coast);
-        _foot = Menu.Words(foot, "", Kit.Text, font: Look.Strong);
-        (_foot.SizeFlagsHorizontal, _foot.HorizontalAlignment, _foot.ClipText, _foot.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
-        Button open = Menu.Key(foot, T("OPEN A MATCH"), OpenMatch, 330, 64, Menu.Kind.Main, 36);
+        _message = Menu.Words(_foot.Keys, "", Kit.Text, font: Look.Strong);
+        (_message.SizeFlagsHorizontal, _message.HorizontalAlignment, _message.ClipText, _message.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
+        Button open = _foot.Begin(T("OPEN A MATCH"), OpenMatch);
         open.Name = "OpenMatch"; // no text
         _ways.Add(join);
         _ways.Add(open);
@@ -254,9 +260,9 @@ public sealed partial class TogetherScreen : ChoiceScreen
     {
         bool knocks = _session is { Stage: Phase.Knocking };
         foreach (Button way in _ways.Where(IsInstanceValid)) way.Disabled = knocks || _finds || way.Name == "JoinTyped" && _address?.Text.Trim() == ""; // no text
-        if (_foot == null) return;
-        _foot.Text = knocks || _finds ? T("Connecting") : _said;
-        _foot.AddThemeColorOverride("font_color", knocks || _finds ? Kit.Quiet : Kit.Warning);
+        if (_message == null) return;
+        _message.Text = knocks || _finds ? T("Connecting") : _said;
+        _message.AddThemeColorOverride("font_color", knocks || _finds ? Kit.Quiet : Kit.Warning);
     }
 
     // ---- In and out ----
@@ -299,7 +305,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         (_said, _sat) = ("", true);
         try { TakeSession(Session.Host(UdpCarrier.AtUsualPort(), Identity.Passport, FirstTable(), version: Main.Version)); _session!.Count(Evenings.Now, Evenings.All.FirstOrDefault()); }
         catch (System.Net.Sockets.SocketException) { _said = T("No network"); ShowFoot(); return; }
-        Callable.From(Build).CallDeferred();
+        Callable.From(Rebuild).CallDeferred();
     }
 
     /// <summary>Esc and BACK: from the table to the matches of the house, and from there to the first screen.</summary>
@@ -316,7 +322,7 @@ public sealed partial class TogetherScreen : ChoiceScreen
         _session?.Dispose();
         _door?.Dispose();
         (_session, _door, _said, _shown, _handed) = (null, null, said, null, false);
-        Callable.From(Build).CallDeferred();
+        Callable.From(Rebuild).CallDeferred();
     }
 
     /// <summary>Why somebody is not let in, in a few words.</summary>
@@ -361,6 +367,8 @@ public sealed partial class TogetherScreen : ChoiceScreen
         }
         _warMap?.FollowFriends(delta);
         FollowEvening();
+        if (!_stands) return;
+        if (_late && _window == null) ShowTable();
         MoveSea(delta);
     }
 }

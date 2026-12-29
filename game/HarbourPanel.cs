@@ -26,11 +26,11 @@ public sealed partial class HarbourPanel(Hud hud) : HudPart(hud)
         if (now.Harbour is not { } harbour) return;
         int[] sides = [.. Enumerable.Range(0, Sides.Count).OrderBy(s => s == Sides.Own ? 0 : 1)];
         Moves = harbour.Next >= 0 ? Minutes(harbour.MovesIn + Tide.TicksPerSecond - 1) : "";
-        float moves = Moves == "" ? 0 : 78, room = Hud.Part<TideClock>().Box.Size.X - Sign_ - moves - Edge, each = Math.Min(MostWide, room / sides.Length), wide = Sign_ + each * sides.Length + moves + Edge;
+        float moves = Moves == "" ? 0 : 78, room = Hud.Part<TideClock>().Main.Size.X - Sign_ - moves - Edge, each = Math.Min(MostWide, room / sides.Length), wide = Sign_ + each * sides.Length + moves + Edge;
         var box = Strip = new Rect2(Size.X / 2 - wide / 2, Hud.Part<TideClock>().Box.End.Y + 6, wide, High);
         Box(this, box);
         Turn(this, box);
-        bool blinks = harbour.Contested && Clock % 0.6 < 0.3;
+        bool blinks = harbour.Contested, lit = Hud.Alarms.Lights(AlarmKind.Harbour); // gold, and still
         Icon(this, "anchor", box.Position + new Vector2(25, High / 2), 26, blinks ? Gold : harbour.Holder >= 0 ? Sides.Colour(harbour.Holder).Lightened(0.15f) : Ink);
         for (int n = 0; n < sides.Length; n++)
         {
@@ -44,7 +44,7 @@ public sealed partial class HarbourPanel(Hud hud) : HudPart(hud)
             int size = each > 60 ? Kit.Text : Kit.Small;
             float words = Wide(time, size, Title), whole = 20 + words, x = cell.GetCenter().X - whole / 2;
             Sides.Draw(this, new Vector2(x + 7, cell.Position.Y + 14), 6.5f, side, strength);
-            Plain(this, new Vector2(x + 20, cell.Position.Y + 14 + size * 0.36f), time, size, new Color(near && runs && Clock % 1 < 0.5 ? Danger : Ink, strength), font: Title);
+            Plain(this, new Vector2(x + 20, cell.Position.Y + 14 + size * 0.36f), time, size, new Color(lit && near && runs ? Hud.Alarms.Red : Ink, strength), font: Title);
             var bar = new Rect2(cell.Position.X + 5, cell.End.Y - 5, cell.Size.X - 10, 3);
             DrawRect(bar, new Color(1, 1, 1, 0.14f));
             DrawRect(bar with { Size = new Vector2(bar.Size.X * Math.Min(1, harbour.Held[side] / (float)Harbour.Goal), 3) }, new Color(colour, strength));
@@ -54,8 +54,8 @@ public sealed partial class HarbourPanel(Hud hud) : HudPart(hud)
         {
             // An arrow, and when it goes.
             float x = box.End.X - moves;
-            Icon(this, Language.Rtl ? "left" : "right", new Vector2(x + 12, box.Position.Y + High / 2), 18, Gold);
-            Plain(this, new Vector2(x + 25, box.Position.Y + High / 2 + 8), Moves, Kit.Text, harbour.MovesIn < 10 * Tide.TicksPerSecond && Clock % 1 < 0.5 ? Danger : Gold, font: Title);
+            Icon(this, Language.Rtl ? "left" : "right", new Vector2(x + 12, box.Position.Y + High / 2), 18, Quiet);
+            Plain(this, new Vector2(x + 25, box.Position.Y + High / 2 + 8), Moves, Kit.Text, Ink, font: Title);
         }
         Vector2 At(int cell) => new Vector2(Map.CentreX(cell), Map.CentreY(cell)) / 1000;
         Button(box, press => Battle.LookAt(At(harbour.Next >= 0 && Moves != "" && press.Position.X > Seen(new Rect2(box.End.X - moves, 0, moves, 1)).Position.X ? harbour.Next : harbour.Cell)), new Tip(T("King of the harbour"), T("The first team with 10:00 wins.")));

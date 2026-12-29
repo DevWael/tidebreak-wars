@@ -9,6 +9,9 @@ public static class Kit
 
     public const int Small = 18, Text = 22, Title = 28, Page = 36, Great = 44;
 
+    /// <summary>Only for the one golden key of the first screen and the set-up, and for the name of the coast there.</summary>
+    public const int Vast = 72;
+
     /// <summary>The size of the system that is nearest. Only the name of the game on the first screen is larger.</summary>
     public static int Letters(int size) => size switch { <= 19 => Small, <= 24 => Text, <= 31 => Title, <= 39 => Page, < 60 => Great, _ => size };
 

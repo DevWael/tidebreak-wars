@@ -35,13 +35,12 @@ public sealed partial class PartsScreen : Control
         HBoxContainer small = Menu.Row(keys, 12);
         Menu.Key(small, T("Rules"), () => { }, 0, Kit.High, size: Kit.Text, icon: "gear");
         Menu.Key(small, "", () => { }, Kit.High, Kit.High, icon: "lost");
-        Menu.Stepper(small, "Part", 140, _ => { }, out _).Text = T("Slow"); // no text
+        StepValue slow = Menu.Stepper(small, "Part", 140, _ => { }, out _); // no text
+        (slow.Text, slow.Steps) = (T("Slow"), (0, 3));
         Menu.Line(keys);
         foreach ((string country, bool on) in new[] { ("france", true), ("", true), ("egypt", false) }) // no text
         {
-            HBoxContainer row = Menu.Row(keys, 8);
-            row.AddChild(new ChoiceScreen.FaceKey(Nation.Find(country), null) { CustomMinimumSize = new Vector2(200, 71), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = !on });
-            row.AddChild(new Disc(country == "" ? null : country == "france" ? 1 : 0, country == "france" ? 2 : null) { CustomMinimumSize = new Vector2(71, 71) }); // no text
+            keys.AddChild(new SidesScreen.Band { Nation = Nation.Find(country), Called = Nation.Find(country) is { } nation ? Shown(nation.Name) : T("Surprise"), Says = [(T("Medium"), Kit.Rest)], HasDisc = true, Colour = country == "" ? null : country == "france" ? 1 : 0, Start = country == "france" ? 2 : null, CustomMinimumSize = new Vector2(0, 84), Disabled = !on }.Alone()); // no text
         }
 
         // ---- Rules: as usual, changed, locked, off ----
@@ -51,7 +50,6 @@ public sealed partial class PartsScreen : Control
         Menu.Rule(rules, "Part3", T("Giants"), ["", ""], 1, 1, _ => View("giants"), _ => { });
         Menu.Rule(rules, "Part4", T("Powers"), ["", ""], 0, 1, _ => BoonArt.Of(BoonKind.Drop), _ => { });
         Menu.Rule(rules, "Part5", T("Wild land"), ["", ""], 1, 1, _ => View("wild"), _ => { }, T("Not on this map"));
-        Menu.Gap(rules);
         HBoxContainer colours = Menu.Row(rules, 8);
         foreach (Color colour in (Color[])[Kit.Rest, Kit.Quiet, Kit.Chosen, Kit.Changed, Kit.Ally, Kit.Enemy, Kit.Warning, Kit.Corner]) colours.AddChild(new ColorRect { Color = colour, CustomMinimumSize = new Vector2(0, Kit.Low), SizeFlagsHorizontal = SizeFlags.ExpandFill });
 
@@ -72,14 +70,11 @@ public sealed partial class PartsScreen : Control
         Menu.Quietly(Menu.Row(rest), "192.168.1.20", () => { }, "copy"); // no text
         Menu.Gap(rest);
 
-        HBoxContainer foot = Menu.Row(body, 16);
-        Menu.Key(foot, T("Back"), () => { }, 170, Kit.High, size: Kit.Text, icon: "back");
-        Menu.Gap(foot);
-        Menu.Key(foot, T("Start"), () => { }, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
-    }
-
-    private sealed partial class Disc(int? colour, int? start) : Control
-    {
-        public override void _Draw() => ChoiceScreen.PaintDisc(this, new Rect2(Vector2.Zero, Size), colour, start);
+        // ---- The foot of the first screen and the set-up ----
+        body.AddChild(new Control { CustomMinimumSize = new Vector2(0, SlabFoot.High - 24), MouseFilter = MouseFilterEnum.Ignore });
+        SlabFoot foot = SlabFoot.On(this);
+        foot.Small(T("Back"), "back", () => { });
+        foot.Small(T("SETTINGS"), "gear", () => { });
+        foot.Begin(T("Start"), () => { });
     }
 }

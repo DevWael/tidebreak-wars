@@ -156,6 +156,37 @@ They are a story, so they are written anew in each language and not translated. 
 
 **What a native reader should look at:** whether the jokes work, above all "They like walls", "It has tracks" and "Eight masts are open". After a change run `python3 tools/sounds/voices/missions.py`: it writes the list for the voices.
 
+## Station Twelve
+
+Everybody in it is known by the way they speak, so each language has its own words for them. Read [station-twelve.md](station-twelve.md) first.
+
+| Language | The grandmother and her sister | The fisherman | The tea seller | The good cabinet | On the door |
+| --- | --- | --- | --- | --- | --- |
+| Spanish | Abuela Anisa, Karima | Patrón Awadein | Sésamo | la vitrina buena | Empuje |
+| Portuguese | Vovó Anisa, Karima | Mestre Awadein | Sésamo | a cristaleira | Empurre |
+| Turkish | Enise Nine, Kerime Nine | Avadin Reis | Susam | vitrin | İTİNİZ |
+| Chinese | 阿妮萨奶奶, 卡丽玛奶奶 | 船老大阿瓦丁 | 芝麻 | 玻璃柜 | 推 |
+| German | Oma Anisa, Karima | Käpt'n Awadein | Sesam | die gute Vitrine | Drücken |
+| French | Mamie Anissa, Karima | Raïs Awadein | Sésame | le beau buffet | Poussez |
+| Russian | бабушка Аниса, Карима | капитан Авадейн | Сезам | сервант | От себя |
+| Ukrainian | бабуся Аніса, Каріма | капітан Авадейн | Сезам | сервант | Від себе |
+| Japanese | アニサばあちゃん, カリマばあちゃん | アワディン船長 | ゴマ | とっておきの食器棚 | 押す |
+| Korean | 아니사 할머니, 카리마 할머니 | 아와딘 선장 | 참깨 | 장식장 | 미시오 |
+| Persian | ننه انیسه, ننه کریمه | ناخدا عوادین | سمسم | بوفه | فشار دهید |
+
+- **The tea seller has the name of the fairy tale.** "Open, Sesame!" is answered by "Yes? How many sugars?", so his name must be the word that people there say to the cave.
+- **The law of the chairs** has the custom of each country: towels do not count (German, Ukrainian), a beach cloth does not count (Portuguese), a book does not keep a seat (Chinese), a blue sheet does not count (Japanese), a bag does not count (Korean), "I was standing here" does not count (Russian).
+- **What a waiter shouts** in mission five is what waiters shout there: "Heiß und fettig!", "Chaud devant !", "Değmesin! Yağlı boya!", 借过借过, 後ろ通ります, "نسوزید! آبِ جوش!".
+- **The bill** goes on the "Deckel", the "ardoise", the "defter", ツケ, 외상.
+- **"Sit!"** is what one says to a dog, where the language has a word for that: Sitz! Assis ! Сидеть! Сидіти! おすわり！
+- **Golnar** keeps every form of politeness: taarof in Persian (بنده, قدم رنجه فرمودید), わたくし and ～ですわ in Japanese, "Aman efendim" in Turkish.
+- **In Persian the villagers speak spoken Persian**, Golnar and the goals written Persian. It is the same as in Arabic.
+- In Persian the fisherman is written عوادین and not عوضین, because that looks like an insult there.
+
+**A native reader should look at:** the call "سمسم، باز شو" (many know it as "سسمی باز شو"), "jalar" in Spanish (good in America, odd in Spain), "Käpt'n" for a fisherman on the Nile coast, and the names of the springs in Russian and Ukrainian, which are very short.
+
+A reader for each language, who had not seen the English, read the scenes once before the repair and gave points: German and Spanish 91, Ukrainian 90, Turkish, Chinese and Russian 88, Persian, Japanese and Korean 87, French and Portuguese 86. The readers are programs like the judges below. After the repair nobody has read them again.
+
 ## Sharp battles
 
 - Each has one line, and it is a joke. It is told anew in each language. "The raiders never read the tide table", "But they can carry" and "Nobody there ever looks down" are hints: they may not say more than the English does. The trick itself stands in [sharp-battles.md](sharp-battles.md) and never in a text.

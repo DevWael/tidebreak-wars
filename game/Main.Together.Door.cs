@@ -72,9 +72,10 @@ public partial class Main
         SampleTable table = SampleTable.Set(name.EndsWith("mission") ? "nine4two" : null, evening, name.EndsWith("eight")); // no text
         AddChild(table);
         if (name.EndsWith("plan")) table.BeginTourney(); // no text
+        if (name.EndsWith("sharp")) table.Host.SetRace(Campaign.NextSharp.Id); // no text
         var screen = new TogetherScreen(session: name.StartsWith("together-guest") ? table.Guest : table.Host); // no text
         screen.PretendAddress("192.168.1.20"); // no text
         ShowTogether(screen);
-        if (name == "together-list") screen.PressField("Colour4"); // no text
+        if (name == "together-list") screen.PressField("Country4"); // no text
     }
 }

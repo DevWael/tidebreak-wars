@@ -57,7 +57,7 @@ public partial class Battle
     private void DrawRing(int i, UnitType type, Vector3 place, float level)
     {
         Color colour = (Now.Team[i] == Side ? Shielded : Foreign) with { A = 0.75f };
-        Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.5f, place.Z), Vector3.Up, type.Reach / 1000f, 0.16f, colour with { A = 0.5f });
+        if (Points(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.5f, place.Z), Vector3.Up, type.Reach / 1000f, 0.16f, colour with { A = 0.5f });
         for (int other = i + 1; other < Now.Count; other++)
         {
             if (!Now.Alive[other] || Now.Type[other] != Now.Type[i] || Now.Team[other] != Now.Team[i] || Now.Joined[other] == 0) continue;

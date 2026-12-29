@@ -55,8 +55,8 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             AddTiles(body, tally);
             AddTable(body, tally, book.Matches);
         }
-        HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        SlabFoot steel = SlabFoot.Under(body, () => Closed?.Invoke());
+        HBoxContainer foot = steel.Keys;
         if (medals) { AddMedalNotes(foot, book); return; }
         // What went wrong with the file, or that nothing is saved.
         bool trouble = book.Trouble != "", off = Settings.Recording == Recording.Off;
@@ -68,7 +68,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             Label words = Menu.Words(line, trouble ? Records.Trouble : off ? NotSaved : "", 18, trouble ? Kit.Warning : Kit.Quiet, wrap: 200);
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center); // no text
         }
-        if (empty) { Menu.Key(foot, T("Play"), () => Play?.Invoke(), 330, Kit.Tall, Menu.Kind.Main, Kit.Page); return; }
+        if (empty) { steel.Begin(T("Play"), () => Play?.Invoke()); return; }
         Menu.Key(foot, T("Delete the record"), Ask, 230, Kit.High, Menu.Kind.Danger, Kit.Text).SizeFlagsVertical = SizeFlags.ShrinkCenter;
         if (asked) Ask();
     }

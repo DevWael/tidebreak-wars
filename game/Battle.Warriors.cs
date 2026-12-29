@@ -61,7 +61,7 @@ public partial class Battle
     {
         float size = Math.Clamp(type.Reach / 1000f, 1.2f, 9);
         _effects.Glitter(place + Vector3.Up * 1.2f, size, delta);
-        Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.4f, place.Z), Vector3.Up, size + 0.6f, 0.2f, new Color(0.45f, 0.95f, 1f, 0.35f + 0.25f * Mathf.Sin((float)_clock * 7 + i)));
+        if (Points(i)) Ring(new Vector3(place.X, Math.Max(place.Y, level) + 0.4f, place.Z), Vector3.Up, size + 0.6f, 0.2f, new Color(0.45f, 0.95f, 1f, 0.35f + 0.25f * Mathf.Sin((float)_clock * 7 + i)));
     }
 
     /// <summary>Who digs is a furrow that runs over the ground. In the last seconds the earth shakes where he comes up.</summary>
@@ -86,7 +86,7 @@ public partial class Battle
         foreach ((Vector3 place, float size, double born) in _plates)
         {
             float age = (float)(_clock - born) / PlateLasts, wide = size * Mathf.SmoothStep(0, 0.06f, age) * (1 - 0.5f * age);
-            Ring(new Vector3(place.X, level + 0.12f, place.Z), Vector3.Up, Math.Max(0.1f, wide * 0.5f), wide, IcePlate with { A = 0.85f * (1 - age * age) });
+            Ring(new Vector3(place.X, level + 0.12f, place.Z), Vector3.Up, Math.Max(0.1f, wide * 0.5f), wide, IcePlate with { A = 0.36f * (1 - age * age) });
         }
     }
 
