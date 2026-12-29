@@ -140,9 +140,25 @@ public sealed class TeamView
     /// <summary>An own unit obeys an enemy from now on. It has no eyes for this side any more, and everybody saw it go.</summary>
     internal void Lose(int unit)
     {
+        _hidersAreKnown = false;
         Vision.Close(unit);
         (_met[unit], _gone[unit], _fell[unit], _seenAt[unit]) = (true, false, false, _world.Tick);
         (_lastX[unit], _lastY[unit], _lastHealth[unit]) = (_world.X[unit], _world.Y[unit], _world.Health[unit]);
+    }
+
+    private readonly List<int> _hiders = [];
+    private bool _hidersAreKnown, _hidersHaveGifts;
+
+    /// <summary>All that this side has met, has not seen fall, and that could be hiding somewhere, in the order of their slots. Whether they do has to be asked.</summary>
+    internal List<int> Hiders()
+    {
+        bool gifts = _world.HasGifts; // with nets everybody can lie still
+        if (_hidersAreKnown && _hidersHaveGifts == gifts) return _hiders;
+        _hidersAreKnown = true;
+        _hidersHaveGifts = gifts;
+        _hiders.Clear();
+        for (int i = 0; i < _world.Count; i++) if (_met[i] && !_fell[i] && _world.TypeOf(i) is var type && (gifts || type.Dives + type.Stealth + type.Still > 0)) _hiders.Add(i);
+        return _hiders;
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>
@@ -151,6 +167,7 @@ public sealed class TeamView
 
     internal void Forget(int slot)
     {
+        _hidersAreKnown = false;
         _generation[slot] = _world.Generation[slot];
         (_seenAt[slot], _met[slot], _gone[slot], _fell[slot]) = (int.MinValue / 2, false, false, false);
         Vision.Close(slot);
@@ -268,6 +285,7 @@ public sealed class TeamView
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>
     public void Look()
     {
+        _hidersAreKnown = false;
         World world = _world;
         int tick = world.Tick;
         _watch.Clear();
