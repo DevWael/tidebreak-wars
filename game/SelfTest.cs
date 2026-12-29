@@ -64,7 +64,11 @@ public partial class SelfTest(Main main) : Node
             return;
         }
         Check("the sound credits are there", Godot.FileAccess.GetFileAsString("res://sounds/credits.txt").Contains("Kevin MacLeod"));
-        Check("all four levels can be chosen", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && Enum.GetNames<BotLevel>().All(b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains) && GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect())));
+        Check("with one enemy his level stands once, in his band", !Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "LevelOfAll") && Find<SidesScreen.Band>(main).Single(b => b.IsVisibleInTree() && b.Name == "Country1").Says.Any(s => s.Words == $"{MatchChoice.Level}"));
+        await HitKey("Country1");
+        Check("all four levels can be chosen", Enum.GetNames<BotLevel>().All(l => Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == $"Level{l}" && GetViewport().GetVisibleRect().Encloses(b.GetGlobalRect()))));
+        await Tap(Key.Escape);
+        await Frames(2);
         Check("the sea is slow until the player chooses something else", MatchChoice.Sea == SeaSpeed.Slow && MatchChoice.Setup(1).Sea == SeaSpeed.Slow);
         MatchChoice.SetSea(SeaSpeed.Normal); // the rest of the test knows the moments of the normal tide
         Check("a new player starts on a big map", MatchChoice.Map == MatchChoice.FirstMap && MatchChoice.Open.Any(m => m.Title == MatchChoice.FirstMap));
@@ -1438,9 +1442,9 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Escape);
         await Press("Settings");
         await Press("Gameplay");
-        for (int n = 0; n < 2; n++) await Click(Find<Button>(main).Single(b => b.Name == "SeaMore").GetGlobalRect().GetCenter(), MouseButton.Left);
+        for (int n = 0; n < 2; n++) await Turn("SeaMore");
         await Frames(2);
-        Find<Button>(main).Single(b => b.Name == "SeaMore").GetParent().GetParent().GetParent<Control>().EmitSignal(Control.SignalName.MouseEntered);
+        Find<Button>(main).Single(b => b.Name == "Sea").GetParent().GetParent<Control>().EmitSignal(Control.SignalName.MouseEntered);
         await Frames(2);
         Shoot("settings-sea-in-match");
         Check("the settings change the sea of the next match and say so", MatchChoice.Sea == SeaSpeed.LowWater && old.Tides.Speed == SeaSpeed.Normal && Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Speed of the sea, next match"));
@@ -1450,7 +1454,7 @@ public partial class SelfTest(Main main) : Node
         await Press("Rules");
         await Frames(2);
         Shoot("rules-sea");
-        Check("the rules of the match show what the settings chose", Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text == "Low water, no tide") && Fits());
+        Check("the rules of the match show what the settings chose", Find<Button>(main).Any(b => b.IsVisibleInTree() && b.Name == "RuleSeaField" && b.GetMeta(ChoiceScreen.Stands).AsString() == "Low water, no tide") && Fits());
         Video.Set(Setting.InterfaceSize, 4);
         await Frames(4);
         Shoot("setup-sea-large");
@@ -1511,11 +1515,13 @@ public partial class SelfTest(Main main) : Node
         await Choose("RecordLess");
         await Choose("CommandersMore");
         await Choose("RivalsSwitch");
+        await Choose("AllAbilitiesSwitch");
+        await Choose("PauseAwaySwitch");
+        await Press("View");
+        await Frames(2);
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
-        await Choose("AllAbilitiesSwitch");
-        await Choose("PauseAwaySwitch");
         first &= Settings.Has(Habit.CameraShake);
         Settings.Set(Habit.CameraShake, false); // its switch is further down the page
         await Frames(2);
@@ -1555,6 +1561,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("the match waits while another window is in front, and until the player goes on", stops && battle.Paused);
         await OpenPage();
+        await Press("View");
+        await Frames(2);
         await Choose("ZoomMore");
         await Choose("ZoomMore");
         await Choose("TiltLess");
@@ -1563,9 +1571,12 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
         Settings.SetPace(0, 1.5f);
+        await Press("Back to normal");
+        bool looks = (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.GameSpeed == 4; // each page turns back what stands on it
+        await Press("Gameplay");
         await Press("Reset Gameplay");
         Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.Has(Habit.CameraShake) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", looks && Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.Has(Habit.CameraShake) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
@@ -1579,7 +1590,7 @@ public partial class SelfTest(Main main) : Node
         IEnumerable<int> Theirs() => Enumerable.Range(0, battle.Match.World.Count).Where(i => battle.Match.World.Player[i] != Battle.Player);
         bool Greeted(int i) => battle.Now.Stances[i] == Stance.HoldGround && (battle.Now.Auto[i] || battle.Match.World.Types[battle.Now.Type[i]].Ability == Ability.None);
         async Task OpenPage() { await Press("Settings"); await Press("Gameplay"); }
-        Task Choose(string name) => Click(Find<Button>(main).Single(b => b.Name == name).GetGlobalRect().GetCenter(), MouseButton.Left);
+        Task Choose(string name) => Turn(name);
     }
 
     /// <summary>The page Your record, what counts for it, how it is deleted, and "new best" on the result.</summary>
@@ -1749,9 +1760,9 @@ public partial class SelfTest(Main main) : Node
         await Press("SETTINGS");
         await Press("Gameplay");
         await Frames(3);
-        Rect2 more = Find<Button>(main).Single(b => b.Name == "RecordMore").GetGlobalRect();
+        Rect2 more = Find<Button>(main).Single(b => b.Name == "Record").GetGlobalRect();
         await Click(more.GetCenter() + Vector2.Left * 500, MouseButton.Left); // over the name: then the panel explains it
-        await Click(more.GetCenter(), MouseButton.Left);
+        await Turn("RecordMore");
         await Frames(3);
         Shoot("settings-record-large");
         Check("the settings switch it on again, and the page fits at the largest text", Settings.Recording == Recording.On && Find<Label>(main).Any(l => l.Text.StartsWith("Off: no new matches")) && Fits() && Inside());
@@ -1881,9 +1892,24 @@ public partial class SelfTest(Main main) : Node
         QuickPng.Save(picture, $"{folder[8..]}/{name}.png");
     }
 
-    /// <summary>Changes a rule of the match in the window behind "Rules".</summary>
-    /// <summary>One press on the switch or an arrow of a rule, in the window that is open.</summary>
-    private Task Turn(string key) => Click(Find<Button>(main).Single(b => b.Name == key && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+    /// <summary>One press on the switch of a rule or a setting. A name that ends with More or Less is a field: its list opens, and the line after or before the chosen one is pressed.</summary>
+    private async Task Turn(string key)
+    {
+        Button? on = Find<Button>(main).SingleOrDefault(b => b.Name == key && b.IsVisibleInTree());
+        if (on == null)
+        {
+            string name = key[..^4];
+            Button field = Find<Button>(main).Single(b => (b.Name == name || b.Name == name + "Field") && b.IsVisibleInTree());
+            string[] all = field.GetMeta(ChoiceScreen.Lists).AsStringArray();
+            await Click(field.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(2);
+            Button[] lines = [.. Enumerable.Range(0, all.Length).Select(n => Find<Button>(main).Last(b => b.Name == $"{field.Name}{n}" && b.IsVisibleInTree()))];
+            int now = Array.FindIndex(lines, l => l.HasMeta(PadMenus.Now));
+            on = lines[(now + (key.EndsWith("More") ? 1 : -1) + all.Length) % all.Length];
+        }
+        await Click(on.GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(2);
+    }
 
     /// <summary>The same with the window opened before and closed after it.</summary>
     private async Task Rule(string key)
@@ -2016,7 +2042,7 @@ public partial class SelfTest(Main main) : Node
         Video.Load();
         Check("the graphics preset works and is remembered", medium && Graphics.Level == Quality.Medium, $"{medium} {Graphics.Level}");
         CheckHdr();
-        // Every arrow of every setting, twice around, so that each value is really applied once.
+        // Every line of every setting, so that each value is really applied once.
         foreach (SettingsScreen.Tab tab in (SettingsScreen.Tab[])[SettingsScreen.Tab.Graphics, SettingsScreen.Tab.Video])
         {
             await Click(FindButton(main, tab.ToString())!.GetGlobalRect().GetCenter(), MouseButton.Left);
@@ -2034,15 +2060,22 @@ public partial class SelfTest(Main main) : Node
                     Check($"setting {setting}", each && slider.MaxValue == all - 1 && Video.Get(setting) == before);
                     continue;
                 }
-                if (Find<Button>(main).FirstOrDefault(b => b.Name == $"{setting}More") is not { } more) continue;
+                string name = Find<CheckButton>(main).Any(b => b.Name == $"{setting}More") ? $"{setting}More" : $"{setting}";
+                if (Find<Button>(main).FirstOrDefault(b => b.Name == name) is not { } key) continue;
                 if (setting == Setting.WindowSize) { Video.Set(Setting.Mode, 2); await Frames(1); } // the size only counts for a window
                 int first = Video.Get(setting), count = Video.Of(setting).Values.Length;
                 var seen = new HashSet<int>();
                 for (int n = 0; n < count; n++)
                 {
-                    if (more is CheckButton turn && n > 0) turn.ButtonPressed = !turn.ButtonPressed;
-                    else if (setting == Setting.InterfaceSize || n > 0) more.EmitSignal(BaseButton.SignalName.Pressed);
-                    else { await Frames(1); await Click(more.GetGlobalRect().GetCenter(), MouseButton.Left); }
+                    if (key is CheckButton turn && n > 0) turn.ButtonPressed = !turn.ButtonPressed;
+                    else if (key is CheckButton) await Click(key.GetGlobalRect().GetCenter(), MouseButton.Left);
+                    else
+                    {
+                        // Its list, and the next line of it. The size of the window can have changed meanwhile, so only the first is a click.
+                        if (n == 0) await Click(key.GetGlobalRect().GetCenter(), MouseButton.Left); else key.EmitSignal(BaseButton.SignalName.Pressed);
+                        await Frames(1);
+                        Find<Button>(main).Last(b => b.Name == $"{setting}{(Video.Get(setting) + 1) % count}").EmitSignal(BaseButton.SignalName.Pressed);
+                    }
                     seen.Add(Video.Get(setting));
                     await Frames(1);
                 }
@@ -2260,6 +2293,18 @@ public partial class SelfTest(Main main) : Node
         string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
         if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Button? key = FindButton(main, page == null ? text : Shown(page));
+        // With one enemy his level is chosen in his own panel.
+        if (key == null && Enum.TryParse(text, out BotLevel _) && Find<SidesScreen.Band>(main).Where(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country")).ToArray() is [var only])
+        {
+            await Click(only.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(2);
+            key = Find<Button>(main).First(b => b.IsVisibleInTree() && b.Name == $"Level{text}");
+            await Click(key.GetGlobalRect().GetCenter(), MouseButton.Left);
+            await Frames(3);
+            await Tap(Key.Escape);
+            await Frames(2);
+            return;
+        }
         // Not a key, but a line in the list of a field: the field first.
         if (key == null && Find<Button>(main).FirstOrDefault(b => b.IsVisibleInTree() && b.HasMeta(ChoiceScreen.Lists) && b.GetMeta(ChoiceScreen.Lists).AsStringArray().Contains(text)) is { } field)
         {
