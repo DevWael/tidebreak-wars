@@ -2590,7 +2590,7 @@
    "many": "{0} على بُعد {1} نقطة من الفوز",
    "other": "{0} على بُعد {1} نقطة من الفوز"
   },
-  "Game speed {0}x": "سرعة اللعب {0}x",
+  "Game speed ×{0}": "سرعة اللعب ×{0}",
   "You are watching. Esc: menu": "أنت تشاهد. Esc: القائمة",
   "PLANNING   {0}: start": "تخطيط   {0}: ابدأ",
   "Blue: floods later.   Yellow: dries later": "الأزرق: يغمره البحر لاحقًا.   الأصفر: يجفّ لاحقًا",

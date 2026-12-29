@@ -13,8 +13,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     protected override double Rests => 0.066;
     /// <summary>How many units a click with Shift orders.</summary>
     public const int WithShift = 10;
-    /// <summary>Up to eight cards stand large in two columns, up to twelve in three. A longer page has several leaves of twelve.</summary>
-    public const int Large = 8, Most = 12;
+    /// <summary>All pages have one grid of cards of one size. A longer page has several leaves of twelve.</summary>
+    public const int Columns = 3, Most = 12;
     private const int Gap = 6, Side = 8, Tabs = 48, Tooth = 42, Name = 34;
     private int _leaf;                              // which part of a very long page is open
     private Tab _leafOf;
@@ -50,33 +50,32 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         // The tools stand where one builds: with the base and the defences. Their keys work everywhere. The page is only as high as its cards need.
         bool tools = Battle.OpenTab is Tab.Structures or Tab.Defences;
         float x = above.Position.X + Side, room = above.Size.X - 2 * Side, y = above.End.Y + 4 + Tabs + (tools ? 6 + Tooth : 0) + Name;
-        (int columns, float high, int leaves) = LayOut(offers.Length, Size.Y - 8 - y);
+        (float high, int leaves) = LayOut(offers.Length, Size.Y - 8 - (above.End.Y + 4 + Tabs + 6 + Tooth + Name));
         if (_leafOf != Battle.OpenTab) (_leafOf, _leaf) = (Battle.OpenTab, 0);
         _leaf = Mathf.PosMod(_leaf, leaves);
-        int first = _leaf * Most, shown = Math.Min(offers.Length - first, Most), rows = leaves > 1 ? Most / columns : Math.Max(1, (offers.Length + columns - 1) / columns);
+        int first = _leaf * Most, shown = Math.Min(offers.Length - first, Most), rows = leaves > 1 ? Most / Columns : Math.Max(1, (offers.Length + Columns - 1) / Columns);
         Foot = Math.Min(Size.Y, y + rows * (high + Gap) - Gap + 12);
         var box = new Rect2(above.Position.X, above.End.Y, above.Size.X, Foot - above.End.Y);
         Area(box);
-        PaintPages(own, new Vector2(x, above.End.Y + 4), room - (Hud.Part<BoonBar>().Shows ? BoonBar.KeyWide + 6 : 0));
+        PaintPages(own, new Vector2(x, above.End.Y + 4), room);
 
-        // The tools: a sign and a word, all of one size.
-        float third = (room - 2 * Gap) / 3, line = above.End.Y + 4 + Tabs + 6;
+        // The tools: a sign and a word, all of one size. They stand below the name, so that the name and the star beside it are at one place on every page.
+        float third = (room - 2 * Gap) / 3, head = above.End.Y + 4 + Tabs + Name, line = head + 2;
         int letters = Tools.Min(t => Menu.Letters(Keys.Of(t.Act).Name, Kit.Small, third - 42, Strong, true));
         for (int n = 0; tools && n < Tools.Length; n++) PaintTool(new Rect2(x + n * (third + Gap), line, third, Tooth), Tools[n].Tool, Tools[n].Icon, Tools[n].Act, letters);
 
-        // The name of the open page, and the key for its other leaves.
+        // The name of the open page, and the key for its other leaves. The star of the powers has the end of this line.
         Turn(this, box);
         int open = Array.FindIndex(Pages, p => p.Tab == Battle.OpenTab);
         string called = Pad.InUse ? $"{Pad.Sign(PadKey.Build)} {T(Titles[open])}" : T(Titles[open]); // no text
-        Plain(this, new Vector2(x + 2, y - 8), called, Menu.Letters(called, Kit.Text, room - (leaves > 1 ? 100 : 4), Title, true), Ink, font: Title);
+        float free = room - (Hud.Part<BoonBar>().Shows ? BoonBar.KeyWide + Gap : 0);
+        Plain(this, new Vector2(x + 2, head - 8), called, Menu.Letters(called, Kit.Text, free - (leaves > 1 ? 76 : 4), Title, true), Ink, font: Title);
         LeafKey = default;
-        if (leaves > 1) PaintLeafKey(own, [.. offers[..first], .. offers[(first + shown)..]], new Rect2(x + room - 92, y - Name + 4, 92, Name - 8), leaves);
+        if (leaves > 1) PaintLeafKey(own, [.. offers[..first], .. offers[(first + shown)..]], new Rect2(x + free - 68, head - Name + 3, 68, Name - 6), leaves);
         Straight(this); // the pictures stand in the same order in every language
-        float wide = (room - (columns - 1) * Gap) / columns;
-        Rect2 Place(int n) => new(x + n % columns * (wide + Gap), y + n / columns * (high + Gap), wide, high);
+        float wide = (room - (Columns - 1) * Gap) / Columns;
+        Rect2 Place(int n) => new(x + n % Columns * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
-        _large = columns == 2;
-        _letters = LettersOf([.. offers.Select(t => T(Battle.Match.World.Types[t].Name))], wide - 12, _large ? Kit.Text : Kit.Small);
         for (int n = 0; n < shown; n++)
         {
             PaintPicture(now, own, offers[first + n], Place(n), first + n);
@@ -90,29 +89,21 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         if (offers.Length == 0) Plain(this, new Vector2(box.GetCenter().X, y + 50), T("Not in this match"), Kit.Small, Quiet, HorizontalAlignment.Center);
     }
 
-    /// <summary>"1/2" and an arrow. What is made on the other leaves shows here as on the key of another page.</summary>
+    /// <summary>"1/2" and an arrow. What is ready on the other leaves shows here as on the key of another page.</summary>
     private void PaintLeafKey(BaseView own, int[] others, Rect2 key, int leaves)
     {
-        JobView[] jobs = [.. own.Jobs.Where(j => others.Contains(j.Type))];
-        bool ready = jobs.Any(j => j.State == JobState.Ready);
         KeyBox(this, key, Hovers(key));
-        if (ready) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, key.Size.X - 6, 3), Good);
-        if (jobs.Length > 1) Plain(this, key.Position + new Vector2(7, 19), $"×{jobs.Length}", Kit.Small, Quiet, font: Title); // no text
-        Plain(this, new Vector2(key.GetCenter().X - 2, key.End.Y - 6), $"{_leaf + 1}/{leaves}", Kit.Small, ready ? Good : Ink, HorizontalAlignment.Center, Title); // no text
+        Plain(this, new Vector2(key.GetCenter().X - 2, key.End.Y - 6), $"{_leaf + 1}/{leaves}", Kit.Small, Ink, HorizontalAlignment.Center, Title); // no text
         Icon(this, "right", new Vector2(key.End.X - 14, key.GetCenter().Y), 16, Ink);
-        if (jobs.Length > 0 && !ready) Bar(this, new Rect2(key.Position.X + 2, key.End.Y - 4, key.Size.X - 4, 3), jobs.Max(j => j.Share), Quiet);
+        if (own.Jobs.Any(j => j.State == JobState.Ready && others.Contains(j.Type))) ReadyDot(this, key);
         Button(key, press => NextLeaf(press.ButtonIndex == MouseButton.Right ? -1 : 1), new Tip(T("More"), T("The rest of this page")));
         LeafKey = Seen(key);
     }
 
     private static readonly (Tool Tool, string Icon, Act Act)[] Tools = [(Tool.Wall, "wall", Act.Wall), (Tool.Repair, "repair", Act.Repair), (Tool.Sell, "sell", Act.Sell)];
 
-    /// <summary>How so many cards stand on a page: columns, the height of one, and on how many leaves.</summary>
-    public static (int Columns, float High, int Leaves) LayOut(int count, float room)
-    {
-        int columns = count <= Large ? 2 : 3, rows = (Math.Min(count, Most) + columns - 1) / columns;
-        return (columns, Math.Min(columns == 2 ? 128 : 104, room / Math.Max(1, rows) - Gap), Math.Max(1, (count + Most - 1) / Most));
-    }
+    /// <summary>How high a card is, and on how many leaves so many stand. Four rows always have room, also below the tools, so that a card is as large on every page.</summary>
+    public static (float High, int Leaves) LayOut(int count, float room) => (Math.Min(132, room * Columns / Most - Gap), Math.Max(1, (count + Most - 1) / Most));
 
     /// <summary>Whether the key of the open page is held down: then the numbers choose pictures and no groups.</summary>
     public static bool IsHeld(Tab open) => Keys.Holds(Pages.First(p => p.Tab == open).Act);
@@ -131,20 +122,13 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             JobView[] jobs = [.. own.Jobs.Where(j => Battle.Match.World.Types[j.Type].Tab == tab)];
             int ready = jobs.FirstOrDefault(j => j.State == JobState.Ready, new JobView(-1, -1, default, 0, 0)).Type;
             Part(this, key, open ? Kit.Lit : new Color(0.62f, 0.80f, 0.90f, Hovers(key) ? 0.18f : 0), open ? Kit.Chosen : null, 1.5f);
-            Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, ready >= 0 ? Good : new Color(open ? Ink : Quiet, some ? 1 : 0.35f));
-            if (ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, key.Position.Y + 17), wide - 28, KeyInk(key), HorizontalAlignment.Right, Kit.Mark);
-            // What is made on another page: how many, and a thin bar at the foot as on the cards. What is ready to be placed makes the sign and the foot green.
+            Icon(this, icon, key.GetCenter() + new Vector2(0, 4), 30, new Color(open ? Ink : Quiet, some ? 1 : 0.35f));
+            if (ShowsKeys) KeyName(this, act, key, new Vector2(key.End.X - 4, key.Position.Y + 17), wide - 28, KeyInk(key), HorizontalAlignment.Right, Kit.Small);
+            // Only what is ready calls from here. What is made, how many and how far, stands on the cards.
             string about = "";
-            if (ready >= 0) { DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 5, wide - 6, 3), Good); about = T("Ready. Click to place it."); }
-            else if (jobs.Length > 0 && !open)
-            {
-                JobView first = jobs.MaxBy(j => j.Share);
-                bool stuck = jobs.All(IsStuck);
-                if (jobs.Length > 1) Many(jobs.Length, key.Position);
-                Bar(this, new Rect2(key.Position.X + 2, key.End.Y - Thin - 1, wide - 4, Thin), first.Share, Quiet);
-                if (stuck) about = WhyStuck(first.State);
-            }
-            if (open && ready < 0) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, wide - 6, 2), Sea);
+            if (ready >= 0) { ReadyDot(this, key); about = T("Ready. Click to place it."); }
+            else if (!open && jobs.Length > 0 && jobs.All(IsStuck)) about = WhyStuck(jobs.MaxBy(j => j.Share).State);
+            if (open) DrawRect(new Rect2(key.Position.X + 3, key.End.Y - 4, wide - 6, 2), Sea);
             Button(key, _ =>
             {
                 Battle.OpenPage(tab);
@@ -154,17 +138,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         }
     }
 
+    /// <summary>Something is ready behind this key.</summary>
+    internal static void ReadyDot(CanvasItem on, Rect2 key) => Disc(on, key.Position + new Vector2(9, 9), 5, Good);
+
     /// <summary>The height of the bar of a work, at the lower edge of what it belongs to.</summary>
     private const float Thin = 5;
-
-    /// <summary>How many: the same small tag on a card and on the key of a page.</summary>
-    private void Many(int count, Vector2 corner)
-    {
-        string many = $"×{count}"; // no text
-        var tag = new Rect2(corner, Wide(many, Kit.Small, Title) + 10, 22);
-        DrawRect(tag, Kit.Steel);
-        Plain(this, new Vector2(tag.GetCenter().X, tag.End.Y - 5), many, Kit.Small, Ink, HorizontalAlignment.Center, Title);
-    }
 
     private void PaintPicture(Snapshot now, BaseView own, int index, Rect2 box, int place)
     {
@@ -173,11 +151,11 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
         bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
-        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 12, _letters);
-        // Below the picture is a solid strip with two lines: the name, and the price. Each number has one place: at the lower right the price, or the time while it is made,
-        // and how many at the upper left. Its progress is a thin bar below all of it.
-        float lineHigh = _large ? 27 : 23, strip = called.Length == 0 ? lineHigh : 2 * lineHigh - 2;
-        int figures = _large ? Kit.Text : Kit.Small;
+        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 8);
+        // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
+        // How many stands at the upper left. The progress is a thin bar below all of it.
+        const float lineHigh = 24, nameHigh = 19;
+        float strip = called.Length == 0 ? lineHigh + 4 : lineHigh + 2 * nameHigh;
         var picture = new Rect2(box.Position, box.Size.X, box.Size.Y - strip);
         var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
@@ -208,21 +186,21 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             (says, ink) = ($"{own.Price[index]:N0}", dear ? Bad : Ink);
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
-        float left = line.Position.X + 6, right = line.End.X - 6;
-        if (called.Length > 0) Plain(this, new Vector2(left, line.Position.Y - (Language.Rtl ? 7 : 3)), Fit(called[0], _letters, box.Size.X - 8), _letters, words, font: Title);
-        if (called.Length > 1) 
+        float left = box.Position.X + 5, right = box.End.X - 5;
+        for (int n = 0; n < called.Length; n++)
+            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh - (Language.Rtl ? 3 : 0)), called[n], Menu.Letters(called[n], Kit.Small, box.Size.X - 8, Title, true), words, font: Title);
+        if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
+        bool opened = sign == "lock" && own.Wanted(index) >= 0;
+        if (sign != "") Icon(this, sign, new Vector2(says == "" && !opened ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
+        // What opens it: a small bright picture of the building that is missing. Its name is in the card under the mouse.
+        if (opened)
         {
-            // It shares its line with the price, and gives way to it.
-            int small = _letters;
-            float free = right - left - (says == "" ? 0 : Wide(says, figures, Title) + 6) - (sign == "" ? 0 : 18);
-            while (small > 10 && Wide(called[1], small, Title) > free) small--;
-            Plain(this, new Vector2(left, line.End.Y - (Language.Rtl ? 9 : 8)), Fit(called[1], small, box.Size.X - 8), small, words, font: Title);
-            left += Wide(called[1], small, Title) + 6;
+            var small = new Rect2(line.End - new Vector2(50, 28), 46, 25);
+            Photo(this, Battle.Match.World.Types[own.Wanted(index)], small, Colors.White);
+            DrawRect(small, Kit.Corner, false, 1.5f);
         }
-        if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 8)), says, Menu.Letters(says, figures, right - left, Title, true), ink, HorizontalAlignment.Right, Title);
-        if (sign != "") Icon(this, sign, new Vector2(right - 7 - (says == "" ? 0 : Wide(says, figures, Title) + 5), line.GetCenter().Y - 1), _large ? 20 : 17, sign == "rise" ? Sea : Quiet);
 
-        if (count > 1 || count == 1 && says == "") Many(count, box.Position);
+        if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
 
         Straight(this);
         // Without a command structure this is what everything waits for.
@@ -241,16 +219,6 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         _pictures[index] = box;
     }
 
-    private int _letters = Kit.Small;
-    private bool _large;
-
-    /// <summary>All names of a page have one size: that in which the longest of them fits, in one line or two.</summary>
-    private static int LettersOf(string[] names, float room, int size)
-    {
-        while (size > (Language.IsEnglish ? 12 : 10) && names.Any(n => InLines(n, room, size).Any(l => Wide(l, size, Title) > room))) size--;
-        return size;
-    }
-
     /// <summary>What a job is doing, in one or two words, or the time it still takes.</summary>
     public static string StateOf(JobView job) => job.State switch { JobState.NoMoney => T("NO MONEY"), JobState.MapFull => T("UNIT LIMIT"), JobState.NoPad => T("NO ROOM"), JobState.WaitsForEbb => T("WAITS FOR SEA"), JobState.NeedsBuilding => T("STOPPED"), JobState.Ready => T("READY"), JobState.Waiting when job.Share == 0 => T("WAITS"), _ => Minutes(job.TicksLeft + Tide.TicksPerSecond - 1) };
 
@@ -259,20 +227,12 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private static bool IsStuck(JobView job) => job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
 
-    /// <summary>A long name of several words stands in two lines, so that its letters stay as large as those of its neighbours.</summary>
-    private static string[] InLines(string name, float room, int size)
+    /// <summary>A long name stands in two lines, so that its letters stay as large as those of its neighbours. Chinese and Japanese may break anywhere.</summary>
+    private static string[] InLines(string name, float room)
     {
-        if (Wide(name, size, Title) <= room) return [name];
-        int[] gaps = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ')];
-        return gaps.Length == 0 ? [name] : gaps.Select(n => new[] { name[..n], name[(n + 1)..] }).MinBy(l => l.Max(part => Wide(part, size, Title)))!;
-    }
-
-    private static string Fit(string text, int size, float room)
-    {
-        text = Shown(text);
-        if (Wide(text, size, Title) <= room) return text;
-        while (text.Length > 4 && Wide(text + "…", size, Title) > room) text = text[..^1];
-        return text.TrimEnd() + "…";
+        if (Wide(name, Kit.Small, Title) <= room) return [name];
+        string[][] ways = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ' || name[n - 1] == '-' || name[n] is >= '\u3040' and < '\uac00' && name[n] != 'ー').Select(n => new[] { name[..n], name[n..].TrimStart() })];
+        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, Kit.Small, Title)))!;
     }
 
     private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };
@@ -283,7 +243,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         Turn(this, box);
         Icon(this, icon, box.Position + new Vector2(20, box.Size.Y / 2), 20, Ink);
         Plain(this, new Vector2(box.Position.X + 36, box.End.Y - 13), Keys.Of(act).Name, letters, Ink, font: Strong);
-        if (ShowsKeys) KeyName(this, act, box, new Vector2(box.End.X - 6, box.Position.Y + 13), box.Size.X - 14, KeyInk(box), HorizontalAlignment.Right, Kit.Mark);
+        if (ShowsKeys) KeyName(this, act, box, new Vector2(box.End.X - 6, box.Position.Y + 13), box.Size.X - 14, KeyInk(box), HorizontalAlignment.Right, Kit.Small);
         Straight(this);
         Button(box, _ => Battle.TakeTool(tool), new Tip(Keys.Of(act).Name, "", act));
         _keys[act] = box;
