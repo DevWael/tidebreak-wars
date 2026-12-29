@@ -87,15 +87,24 @@ All repairs but the sixth have a test that failed before. For repair 6 no small 
 | The maps of the set-up only, 80 s | the program ended in 3 of 3 runs, and in 3 of 3 of the debug build | – |
 | Pages and matches, 300 s with a window | ended in 3 of 3, with the pictures and meshes held by hand already | 0 of 3, and no error |
 
-**Lists that are left out.** When a call can take a list and gets none, the library of the engine makes an empty one inside the call and does not hold it. The step puts in an empty list that is held, at all such places (14 when this was written). `ResourceLoader.LoadThreadedGetStatus` was one: the armoury asks it many times in each picture, and version 0.18 can die there. `cleanup` asks it again and again: before, 3 of 3 runs died within seconds, with it 0 of 3 after at least 125,000 questions each. The library was searched for everything else that it makes inside a call and hands to the engine: nothing more that the game uses. `--sweep` lets the clean-up run without a pause in the part `armoury`.
+**Lists that are left out.** When a call can take a list and gets none, the library of the engine makes an empty one inside the call and does not hold it. The step puts in an empty list that is held, at all such places (14 when this was written). `ResourceLoader.LoadThreadedGetStatus` was one: the armoury asks it many times in each picture, and version 0.18 can die there. `cleanup` asks it again and again: before, 3 of 3 runs died within seconds, with it 0 of 3 after at least 125,000 questions each. The library was searched for everything else that it makes inside a call and hands to the engine: nothing more that the game uses. `--sweep` lets the clean-up run all the time in any part of the self-test. The sweepers rest for a moment now and then, so that they do not take all the time of the game; with `--hard` they never do.
 
-**The library of the engine is shipped with a repair.** GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
+**The library of the engine is shipped with two repairs.** The first: GodotSharp 4.8 passes the address of a field inside a C# object when it gives back a list, a table, a name or a path, and does not hold the object in its place. The clean-up may move it at that moment. The engine then gives back what belongs to somebody else, and the program dies there or later: once in the sound thread, on a name that was damaged. It can happen everywhere, very rarely. `src/Holder/Library.cs` changes these five methods in the `GodotSharp.dll` of an export, so that the value lies in a local variable first. `tools/publish_check.sh` looks for it. 
 
 The five methods are `Dispose` of `godot_array`, `godot_dictionary`, `godot_node_path`, `godot_string_name` and `godot_variant` in `Godot.NativeInterop`. For a list, and in the same way for the others:
 
 | Before | After |
 | --- | --- |
 | `if (_p != null) { godotsharp_array_destroy(ref this); _p = null; }` | `if (_p != null) { var still = this; godotsharp_array_destroy(ref still); _p = null; }` |
+
+**The second repair of the library: whoever owns it is held.** A list, a table, a name, a path or a `Variant` in C# is an object with the value of the engine inside. The library takes the inside out, hands it to the engine and never looks at the object again. So the clean-up may take the object during the call, and what was inside goes with it. The library does this in itself too, where the game has no hand in it: when it tells the engine about a class, for example, which it does while a replay opens. `HoldOwners` in `Library.cs` puts the owner into a variable of its own at each such place, about 20,000 of them, and holds it until after the calls that get such an inside.
+
+| `Array.Add`, shortened | |
+| --- | --- |
+| Before | `NativeFuncs.godotsharp_array_add(ref self, (godot_variant)item.NativeVar);` |
+| After | the same, and then `GC.KeepAlive(this); GC.KeepAlive(item._disposer);` |
+
+The field `_disposer` of `Variant` was private and is open inside the library now. Nothing else changes. In 50 seconds the test with `--lists` made as many lists as without this repair (1.12 and 1.35 million with it, 1.15 million without), so it costs no speed that can be seen there.
 
 It works for one library only, 4.8.0+6b1d9928. With any other the publish stops with `error HOLD1`. After an update of Godot: look at these methods, try `--lists` with the new engine as it comes, and then change the version in `Library.cs`, or take the target `RepairTheLibrary` out when the fault is gone.
 
