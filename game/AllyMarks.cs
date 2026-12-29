@@ -19,7 +19,7 @@ public sealed partial class AllyMarks(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         Shown = 0;
-        if (Battle.Asking != Battle.Nobody)
+        if (Battle.ShowsWishes)
             foreach (WishView wish in now.Wishes) if (Battle.SignAt(wish.Place) is { } at) Wished(this, at, 15, Clock);
         for (int n = 0; n < now.Marks.Count; n++)
         {

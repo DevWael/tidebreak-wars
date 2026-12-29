@@ -99,7 +99,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         }
         DrawRect(frame, Hovers(frame) ? Ink : Kit.Corner, false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
-        Button(frame, _ => Battle.Do(more ? Act.NextType : Act.SameType), more ? new Tip($"{type.Name}", T("Click: next type."), Act.NextType, Profile(type)) : new Tip(type.IsBuilding ? Keys.Of(Act.SameType).Name : $"{type.Name}", type.IsBuilding ? "" : T("Click: all of this type."), Act.SameType, type.IsBuilding ? null : Profile(type)));
+        Button(frame, press => { if (press.DoubleClick) Battle.LookAtChosen(); else Battle.Do(more ? Act.NextType : Act.SameType); }, more ? new Tip($"{type.Name}", T("Click: next type."), Act.NextType, Profile(type)) : new Tip(type.IsBuilding ? Keys.Of(Act.SameType).Name : $"{type.Name}", type.IsBuilding ? "" : T("Click: all of this type."), Act.SameType, type.IsBuilding ? null : Profile(type)));
         PictureBox = frame;
     }
 
@@ -570,7 +570,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         bool legs = Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep;
         if (!Settings.Has(Habit.Hints) && about.Count == 0 && !legs) return;
         if (Battle.Placing >= 0 && Battle.PlaceGround is Footing.Floods or Footing.Deep && !Battle.Match.World.Types[Battle.Placing].OnWater && !Battle.Match.World.Types[Battle.Placing].OnVent)
-            keys = [keys[0], (Keys.Short(Act.Ability), Battle.PlaceOnLegs ? T("without legs") : T("sea legs")), keys[1]];
+            keys = [keys[0], (Keys.Short(Act.Ability), Battle.PlaceOnLegs ? T("without sea legs") : T("sea legs")), keys[1]];
         float right = Battle.Base != null ? Hud.MapFrame.Position.X - 8 : Size.X - 16, most = 200;
         float head = title == "" ? 0 : Wide(title.Caps(), Kit.Text, Title) + 22, wide;
         // Long names of keys get smaller before the strip reaches the small map.

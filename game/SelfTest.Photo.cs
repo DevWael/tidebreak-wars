@@ -80,11 +80,13 @@ public partial class SelfTest
             }
         }
         Check("it never comes into a unit", inside == 0 && tried > 20, $"{inside} of {tried}");
-        photo.Pose(before.Camera.Origin, before.Yaw, -0.8f);
+        // Away from the edge of the map: there the way around ends, as at a wall.
+        Vector3 stand = before.Camera.Origin with { X = Math.Max(before.Camera.Origin.X, 100), Z = Math.Max(before.Camera.Origin.Z, 100) };
+        photo.Pose(stand, before.Yaw, -0.8f);
         await Frames(3);
         float yaw = photo.Eye.Yaw;
         await Drag(new Vector2(900, 400), new Vector2(1100, 420), MouseButton.Right);
-        Check("the right button turns the head", Math.Abs(photo.Eye.Yaw - yaw) > 0.1f && photo.Eye.Place.DistanceTo(before.Camera.Origin) < 0.01f, $"{photo.Eye.Yaw - yaw:F2}");
+        Check("the right button turns the head", Math.Abs(photo.Eye.Yaw - yaw) > 0.1f && photo.Eye.Place.DistanceTo(stand) < 0.01f, $"{photo.Eye.Yaw - yaw:F2}");
         from = photo.Eye.Place;
         await Drag(new Vector2(960, 540), new Vector2(1100, 540), MouseButton.Left);
         Check("the left one goes around", photo.Eye.Place.DistanceTo(from) > 3, $"{photo.Eye.Place.DistanceTo(from):F1} m");
