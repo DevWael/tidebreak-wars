@@ -4523,5 +4523,29 @@
   "Four! I have counted them with my feet!": "四条！我用脚趾头数的！",
   "By land and by sea. You take the land. The sea is mine.": "陆上来，海上也来。陆地归您。海归我。",
   "I am the last boat. I always am. I see a light.": "最后一条船是我。总是我。我看见灯光了。"
+ },
+ "the walking island": {
+  "The walking island": "行走之岛",
+  "THE WALKING ISLAND": "行走之岛",
+  "The walking island, {0}": "行走之岛，{0}",
+  "IT FALLS": "它倒下了",
+  "ITS HEART IS OPEN": "核心已暴露",
+  "IT IS ASHORE": "它已登岸",
+  "IT WAKES": "它将苏醒",
+  "IT STANDS UP": "它将起身",
+  "IT KNEELS DOWN": "它将停下",
+  "The island lies in the sea": "岛屿已沉入大海",
+  "Best time: {0}": "最快用时：{0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}，行走之岛，潮汐速度：{1}。",
+  "Terrace Gun": "台地炮",
+  "Island Hangar": "岛屿机库",
+  "Island Yard": "岛屿船坞",
+  "Island Shield": "岛屿护盾",
+  "Island Leg": "岛屿之腿",
+  "Heart of the Island": "岛屿之心",
+  "Skerry Bay": "礁石湾",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "它踏平了你的基地。摧毁了{0}个部位"
+  }
  }
 }

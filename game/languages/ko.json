@@ -4523,5 +4523,29 @@
   "Four! I have counted them with my feet!": "넷! 제 발로 세어 봤어요!",
   "By land and by sea. You take the land. The sea is mine.": "땅과 바다, 양쪽입니다. 땅을 맡아 주십시오. 바다는 제 것입니다.",
   "I am the last boat. I always am. I see a light.": "마지막 배는 저입니다. 늘 그렇습니다. 불빛이 보입니다."
+ },
+ "the walking island": {
+  "The walking island": "걷는 섬",
+  "THE WALKING ISLAND": "걷는 섬",
+  "The walking island, {0}": "걷는 섬, {0}",
+  "IT FALLS": "무너진다",
+  "ITS HEART IS OPEN": "심장이 열렸다",
+  "IT IS ASHORE": "해안에 올랐다",
+  "IT WAKES": "깨어난다",
+  "IT STANDS UP": "일어선다",
+  "IT KNEELS DOWN": "주저앉는다",
+  "The island lies in the sea": "섬이 바다에 쓰러졌습니다",
+  "Best time: {0}": "최고 시간: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, 걷는 섬, 조수 속도: {1}.",
+  "Terrace Gun": "섬 포대",
+  "Island Hangar": "섬 격납고",
+  "Island Yard": "섬 조선소",
+  "Island Shield": "섬 보호막",
+  "Island Leg": "섬의 다리",
+  "Heart of the Island": "섬의 심장",
+  "Skerry Bay": "암초만",
+  "It walked over your bases. {0} parts destroyed": {
+   "other": "섬이 기지를 짓밟았습니다. 파괴한 부위 {0}개"
+  }
  }
 }

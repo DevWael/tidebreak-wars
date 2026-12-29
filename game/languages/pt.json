@@ -4609,5 +4609,30 @@
   "Four! I have counted them with my feet!": "Quatro! Contei com os pés!",
   "By land and by sea. You take the land. The sea is mine.": "Por terra e por mar. Você fica com a terra. O mar é meu.",
   "I am the last boat. I always am. I see a light.": "Eu sou o último barco. Sempre sou. Vejo uma luz."
+ },
+ "the walking island": {
+  "The walking island": "A ilha que anda",
+  "THE WALKING ISLAND": "A ILHA QUE ANDA",
+  "The walking island, {0}": "A ilha que anda, {0}",
+  "IT FALLS": "ELA CAI",
+  "ITS HEART IS OPEN": "O CORAÇÃO ESTÁ ABERTO",
+  "IT IS ASHORE": "ELA CHEGOU À TERRA",
+  "IT WAKES": "ELA ACORDA",
+  "IT STANDS UP": "ELA SE LEVANTA",
+  "IT KNEELS DOWN": "ELA SE AJOELHA",
+  "The island lies in the sea": "A ilha jaz no mar",
+  "Best time: {0}": "Melhor tempo: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, a ilha que anda, velocidade da maré: {1}.",
+  "Terrace Gun": "Canhão do Terraço",
+  "Island Hangar": "Hangar da Ilha",
+  "Island Yard": "Estaleiro da Ilha",
+  "Island Shield": "Escudo da Ilha",
+  "Island Leg": "Perna da Ilha",
+  "Heart of the Island": "Coração da Ilha",
+  "Skerry Bay": "Baía dos Recifes",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Ela passou por cima das suas bases. {0} parte destruída",
+   "other": "Ela passou por cima das suas bases. {0} partes destruídas"
+  }
  }
 }

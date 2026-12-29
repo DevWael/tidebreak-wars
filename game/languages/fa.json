@@ -4609,5 +4609,30 @@
   "Four! I have counted them with my feet!": "چهار تا! با پاهایم شمردمشان!",
   "By land and by sea. You take the land. The sea is mine.": "هم از خشکی، هم از دریا. خشکی با شما. دریا مال من است.",
   "I am the last boat. I always am. I see a light.": "آخرین قایق منم. همیشه منم. نوری می‌بینم."
+ },
+ "the walking island": {
+  "The walking island": "جزیرهٔ رونده",
+  "THE WALKING ISLAND": "جزیرهٔ رونده",
+  "The walking island, {0}": "جزیرهٔ رونده، {0}",
+  "IT FALLS": "فرو می‌ریزد",
+  "ITS HEART IS OPEN": "قلبش باز است",
+  "IT IS ASHORE": "به ساحل رسید",
+  "IT WAKES": "بیدار می‌شود",
+  "IT STANDS UP": "برمی‌خیزد",
+  "IT KNEELS DOWN": "زانو می‌زند",
+  "The island lies in the sea": "جزیره در دریا افتاده است",
+  "Best time: {0}": "بهترین زمان: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}، جزیرهٔ رونده، سرعت دریا: {1}.",
+  "Terrace Gun": "توپ ایوان",
+  "Island Hangar": "آشیانهٔ جزیره",
+  "Island Yard": "کارگاه جزیره",
+  "Island Shield": "سپر جزیره",
+  "Island Leg": "پای جزیره",
+  "Heart of the Island": "قلب جزیره",
+  "Skerry Bay": "خلیج صخره‌ها",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "از روی پایگاه‌های شما گذشت. {0} بخش نابود شد",
+   "other": "از روی پایگاه‌های شما گذشت. {0} بخش نابود شد"
+  }
  }
 }

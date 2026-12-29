@@ -4781,5 +4781,32 @@
   "Four! I have counted them with my feet!": "Четыре! Я посчитала их ногами!",
   "By land and by sea. You take the land. The sea is mine.": "По суше и по морю. Суша ваша. Море моё.",
   "I am the last boat. I always am. I see a light.": "Последний катер — это я. Как всегда. Я вижу свет."
+ },
+ "the walking island": {
+  "The walking island": "Шагающий остров",
+  "THE WALKING ISLAND": "ШАГАЮЩИЙ ОСТРОВ",
+  "The walking island, {0}": "Шагающий остров, {0}",
+  "IT FALLS": "ОН ПАДАЕТ",
+  "ITS HEART IS OPEN": "СЕРДЦЕ ОТКРЫТО",
+  "IT IS ASHORE": "ОН НА БЕРЕГУ",
+  "IT WAKES": "ОН ПРОСЫПАЕТСЯ",
+  "IT STANDS UP": "ОН ВСТАЁТ",
+  "IT KNEELS DOWN": "ОН ОПУСКАЕТСЯ",
+  "The island lies in the sea": "Остров лежит в море",
+  "Best time: {0}": "Лучшее время: {0}",
+  "{0}, the walking island, speed of the sea: {1}.": "{0}, шагающий остров, скорость моря: {1}.",
+  "Terrace Gun": "Орудие террасы",
+  "Island Hangar": "Ангар острова",
+  "Island Yard": "Верфь острова",
+  "Island Shield": "Щит острова",
+  "Island Leg": "Нога острова",
+  "Heart of the Island": "Сердце острова",
+  "Skerry Bay": "Бухта Шхер",
+  "It walked over your bases. {0} parts destroyed": {
+   "one": "Он прошёл по вашим базам. Уничтожена {0} часть",
+   "few": "Он прошёл по вашим базам. Уничтожено {0} части",
+   "many": "Он прошёл по вашим базам. Уничтожено {0} частей",
+   "other": "Он прошёл по вашим базам. Уничтожено {0} части"
+  }
  }
 }
