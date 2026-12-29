@@ -7,6 +7,7 @@ The game stands still between two calls (SIGSTOP) and runs only as long as a per
   tools/hand.py [-n NAME] stop | wipe                      end the game | end it and forget settings and saves
 Steps: click:X,Y  right:X,Y  double:X,Y  move:X,Y  drag:X,Y,X,Y  rdrag:X,Y,X,Y  wheel:X,Y,N (N above zero: up)
        key:NAME (F1, Escape, ctrl+1)  hold:NAME,SECONDS  down:NAME  up:NAME  type:TEXT  wait:SECONDS  shot:FILE
+       until:SECONDS (goes on as soon as the picture is another one, at the latest after so many seconds)
 Two hands with two names are two computers; both live on this machine and can find each other.
 Needs xvfb, openbox, xdotool and imagemagick, and . /opt/tidebreak/env.sh first.
 """
@@ -14,7 +15,32 @@ import json, os, shutil, signal, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.environ.get("HAND", "/tmp/hand")
+OVERRIDE = HERE + "/game/override.cfg"
 SIZE = os.environ.get("HAND_SIZE", "1600x900")
+
+
+# The least of everything that is drawn: without it the software renderer needs seconds for one picture
+PLAIN = """[video]
+
+SharpText=0
+VSync=0
+Resolution=0
+Upscaling=0
+Smoothing=0
+Shadows=0
+Water=0
+Shade=0
+Glow=0
+Hdr=0
+Filtering=0
+UnitDetail=0
+Scenery=0
+Effects=0
+Weather=0
+KeepSmooth=0
+Version=5
+Picked=true
+"""
 
 
 class Hand:
@@ -46,15 +72,27 @@ class Hand:
         number = next(n for n in range(70, 200) if not os.path.exists(f"/tmp/.X11-unix/X{n}"))
         self.s = {"display": f":{number}", "played": 0, "shots": self.s.get("shots", 0)}
         os.makedirs(self.dir + "/home/data", exist_ok=True)
+        user = self.dir + "/home/data/godot/app_userdata/Tidebreak Wars Tide Test"
+        os.makedirs(user, exist_ok=True)
+        if not os.path.exists(user + "/graphics.cfg"):
+            open(user + "/graphics.cfg", "w").write(PLAIN)
         quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         self.s["screen"] = subprocess.Popen(["Xvfb", f":{number}", "-screen", "0", SIZE + "x24"], **quiet).pid
         time.sleep(1.5)
         self.s["frame"] = subprocess.Popen(["openbox"], env=self.env(), **quiet).pid
         time.sleep(.7)
+        # A slow picture may still move the match on by its whole length (else it runs in slow motion). Gone after the start.
+        if not os.path.exists(OVERRIDE):
+            open(OVERRIDE, "w").write("[physics]\n\ncommon/max_physics_steps_per_frame=240\n")
+            self.s["override"] = True
         log = open(self.dir + "/log.txt", "w")
         command = [os.environ["GODOT"], "--path", HERE + "/game", "--audio-driver", "Dummy", "--resolution", SIZE, *words]
         self.s["game"] = subprocess.Popen(command, env=self.env(), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                           start_new_session=True).pid
+        self.save()
+        time.sleep(4)
+        if self.s.pop("override", False):
+            os.remove(OVERRIDE)
         self.save()
 
     def stop(self):
@@ -71,6 +109,10 @@ class Hand:
         to = to or f"{self.dir}/{self.s['shots']:04}.jpg"
         subprocess.run(["import", "-window", "root", "-quality", "80", to], env=self.env(), check=True, timeout=60)
         print(f"{to}  played {self.s['played'] / 60:.1f} min")
+
+    def small(self):
+        return subprocess.run(["import", "-window", "root", "-resize", "64x36!", "-depth", "8", "gray:-"],
+                              env=self.env(), check=True, capture_output=True, timeout=60).stdout
 
     def step(self, word):
         what, _, rest = word.partition(":")
@@ -120,6 +162,14 @@ class Hand:
             self.wait(.3)
         elif what == "wait":
             self.wait(float(rest))
+        elif what == "until":
+            before, end = self.small(), time.time() + float(rest)
+            while time.time() < end:
+                self.wait(1)
+                now = self.small()
+                if sum(abs(a - b) for a, b in zip(before, now)) / len(now) > 12:
+                    self.wait(1)
+                    break
         elif what == "shot":
             self.shot(rest or None)
         else:
