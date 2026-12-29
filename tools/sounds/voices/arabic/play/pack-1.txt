@@ -105,7 +105,7 @@ m_nine4_inside6 | [close to the radio, breathless] البوابتين لازم �
 m_nine4_sunrise0 | [through her teeth, eyes east] النهار هيِطلَع علينا! [shorter, gripping your arm] اِمسِك البوابتين [bites it off] سَوا، [bursts open, no more hiding] دلوقتي!
 m_nine4_yes0 | [corner of the mouth, then a thin clear hiss] قول آه. [again, squeezes your arm hard] آه وبس.
 m_nine4_early0 | [straight alarm, quick march] وردية النهار جاية [loudest, hard on the last sound] من الجنوب، [small gasp] وقَبل [checks her watch, voice jumps] ميعادها! [breath stops, scandalised] إيه [offended to the bone, climbing] الالتزام ده؟!
-m_nine4_ship0 | [crisp radio, monotone] إحنا في الغوّاصة، [reads the compass] جنوب شرق. [next order, firm] وصّلنا [clear and lifted, hits the r] الرصيف الشرقي. [slower, reluctance creeping in] الغوّاصة اسمها [presses her lips, long silence after] القميص... [turns her eyes on him] حاتِم [hands over the blame, flat] اللي سمّاها.
+m_nine4_ship0 | [firm order, lifted, clear] وصّلنا الرصيف الشرقي! [crisp radio] إحنا في الغوّاصة، [level, exact] جنوب شرق. [reluctant, lips pressed] اسمها القميص... [flat, hands over the blame] حاتِم اللي سمّاها.
 m_nine4_after0 | [looks into the dark, swallows] اِتفَضّل إنتَ [honey-sweet, feet not moving] الأوّل.
 m_nine5_briefing1 | [thinks aloud, feeling the way] يبقى نروح [nods to him, decided] إحنا الاتنين [counts them off in the distance] لكُلّ دراع، [leans closer, tucks the blanket in, warm] ونقوله ارتاح. [sleeves up, dry little push] بصوت عالي.
 m_nine5_army0 | [over the shoulder, short, firmest on the middle word] ابني جيش الأوّل. [sinks back into the seat] إحنا الاتنين ركاب [crosses her ankles, exhales] النهارده... [unwraps the sandwich, idle] والحكاية [private smile, slow and deep] عاجباني.

@@ -12,7 +12,9 @@ python3 check.py list                       # all lines as a table: lines.csv
 python3 check.py show announcer-egypt 1     # the person, the card, and the lines 1 to 50
 ```
 
-**Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So three rules stand above all others. You will meet them again and again in this file, on purpose: agents forget them after some hundred lines.
+**The order of work:** choose the tool, cast the people, make the first test lines, then person by person in packs of 50, then `alive`, `check`, `pack`. Part 6 has it step by step.
+
+**Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So three rules stand above all others. Agents forget them after some hundred lines, so they come back.
 
 > **RULE ONE. Every voice is a born Egyptian,** from Cairo or Alexandria, and speaks as people there talk today, with feeling. All of them: also the "Russian" and the "Chinese". No Standard Arabic pronunciation, no Gulf or Levantine accent, no foreign accent, no reading voice.
 >
@@ -36,12 +38,12 @@ Five more rules:
 
 Read it before each person and after every 50 lines.
 
-1. **Egyptian.** ج is g (gamal). ق is a stop of the breath ('alb), except in القاعدة, قائد, القيادة and the other learned words of part 4. No "th". ها-, بي-, ما...ش as in Cairo.
-2. **Who is it?** Read the row and the **card** of this person again: age, temper, breath, what he wants, what he fears, how he laughs.
-3. **What has just happened, and what does he mean?** Read `moment` and `to`. Meaning first, then the words.
-4. **How strong?** `feeling` 1 to 5. One word is hit, the melody goes somewhere. **`play` shows the path of the voice through the words.** One movement, not a string of effects.
-5. **Different from the line before.** Another start, another height, another speed.
-6. **Refuse a take** that is flat; too clean; too slow; has a sound of Standard Arabic; has the same melody as the line before; sounds like an announcement.
+1. **Egyptian.** ج is g (gamal). ق is a stop of the breath ('alb), except in القاعدة, قائد, القيادة and the other learned words of part 4. No "th".
+2. **Who?** The card of this person: wants, fears, laughs, breath.
+3. **What has just happened, what does he want?** `moment` and `to`.
+4. **How strong?** `feeling` 1 to 5. One word is hit. `play` is the path of the voice: one movement, not a string of effects.
+5. **Different from the line before:** another start, height, speed.
+6. **Refuse a take** that is flat; too clean; too slow; has one sound of Standard Arabic; sounds like the line before; sounds like an announcement.
 7. **After every 50 lines stop.** Take five of them by chance and ask of each: *Is this an Egyptian who feels it, or somebody who reads?* What fails is made again, and its neighbours are tested too, before you go on. Write the result into `progress.csv`.
 
 ---
@@ -137,7 +139,7 @@ The list in part 7 has one row for each file, with twelve parts between ` | `:
 | to | Who listens: player, crew, enemy, self, all |
 | loud | whisper, low, normal, loud, shout. A shout is a real shout into the wind, kept in level afterwards |
 | speed | slow, normal, quick, rush |
-| hit | The word that gets the weight. Higher, longer and stronger than the others |
+| hit | The word that gets the weight. It stands out: longer and stronger, mostly higher, sometimes lower; `play` says which |
 | breath | Where the breath, the stop, the smile or the laugh is; "-" when there is none |
 | longest | Seconds, never more. Shorter is nearly always better |
 | play | **The acting, word by word.** The words of `say`, cut into small pieces, and before each piece in square brackets what the voice, the breath or the body does on it |
@@ -147,11 +149,11 @@ The list in part 7 has one row for each file, with twelve parts between ` | `:
 `[grabs your arm, top speed] المية جاية [voice flies over the beach] يا ولاد! [pushes them uphill] اطلعوا [highest and longest, open throat] ع العالي! [hard, two hammer blows] عشر سواني!`
 
 1. **Read it as a score, before the first take.** Say the line in your head with it: where does it start, where is the summit, where does it turn, how does it end? Then read `moment` once more. The directions belong to one single movement; they are not beads on a string.
-2. **Does the tool hide directions in brackets** (ElevenLabs v4 and v3, test it with one line and speech recognition)? Then make the takes in different ways: take 1 with `say` and one tag for the whole line; take 2 with the **two most important** directions of `play` in their places, in the words the tool knows (`[whispers]`, `[sighs]`, `[laughs softly]`, `[shouting]`, or short ones of your own); take 3 with all of them. Many tags make some voices restless: keep what lives and is not broken.
+2. **Does the tool hide directions in brackets** (ElevenLabs v4 and v3, test it with one line and speech recognition)? Then make the takes in different ways: take 1 with `say` and one tag for the whole line; take 2 with the **two most important** directions of `play` in their places, in the words the tool knows (`[whispers]`, `[sighs]`, `[laughs softly]`, `[shouting]`, or short ones of your own); take 3 with all of them (only for lines over three seconds). Many tags make some voices restless: keep what lives and is not broken.
 3. **Does it have a field for style?** Make one sentence of the whole path: "starts at top speed, flies up to العالي, ends with two hard blows".
 4. **Does it have neither?** Shape the text: "..." where the voice turns, "!" on the summit, a stretched vowel in the hit word, speed and stability changed. Or make two halves in one scene and choose the take in which they are one.
 5. **A bracket is never a pause.** Only "..." is one. In a line under three seconds take one or two directions at most and let the voice run through: a warning in four little pieces is worse than one that is only shouted.
-6. **Check it against the take.** Go through the pieces one by one: does the voice *do* something on this word? At least two of three must be heard in the result, however many tags you gave to the tool. If each word gets the same weight, it is a reading, whatever the numbers of `check.py` say.
+6. **Check it against the take.** Go through the pieces one by one: does the voice *do* something on this word? The summit and the turn must be heard, however many tags you gave to the tool; the rest is colour. If each word gets the same weight, it is a reading, whatever the numbers of `check.py` say.
 7. **Never let a direction be spoken.** Nothing in brackets is ever heard.
 
 ### What the feelings mean in the voice
@@ -172,7 +174,7 @@ This is taken from the code of the game. `longest` already knows it.
 
 | Lines | What is happening | What the voice has to do |
 |---|---|---|
-| `flood_soon` `ebb_soon` `strike`, all `..._risk` | A siren howls, he looks at a fight somewhere else, and has 5 to 15 seconds | Full speed from the first sound, over in two to three seconds, **in one breath: the pieces of `play` are one single movement, without gaps, gasps or coughs between them.** (`announcer-russia` does not shout: close, hard, no run-up.) The first word is a hand on his arm. Danger, place (**العالي**, **الغويط**, **الأحمر**) and number (**عشر ثواني**) are the clearest words |
+| `flood_soon` `ebb_soon` `strike`, all `..._risk` | A siren howls, he looks at a fight somewhere else, and has 5 to 15 seconds | Full speed from the first sound, over in two to three seconds, **in one breath: the pieces of `play` are one single movement, without gaps, gasps or coughs between them.** Where `breath` asks for one, it is a snatch under 0.1 s; when in doubt leave it out. (`announcer-russia` does not shout: close, hard, no run-up.) The first word is a hand on his arm. Danger, order (**اخرجوا**, **ابعد**), place (**العالي**, **الغويط**, **الأحمر**) and number (**عشر ثواني**) are the clearest words |
 | `attacked` `base_attacked` `hq_danger` `air_raid` `capturing` `vent_threat` `hacked` | It happens where he does not look, up to six times in a match | A pull at the sleeve. One must hear a ladder: `attacked` (a unit), `base_attacked`, `hq_danger` (the main building). Make these three of a person one after the other and compare them |
 | `..._lost` `bridge_down` `tank_drowned` | Too late already | One breath, then back to work. No funeral. How it hurts is a matter of temper: not all ten get low and slow. Only `command_lost` may stop the heart |
 | `ready` `sold` `bad_place` `no_money` and the like | He builds and has a plan in his head | Light, thrown over the shoulder. The tenth time must not hurt. Only `low_power` matters: the whole base gets slow, and he has to do something |
@@ -195,7 +197,7 @@ This is taken from the code of the game. `longest` already knows it.
 
 ## 4. Egyptian for a machine
 
-**Again rule one: this is Cairo, today.** Alexandria may be heard in the announcer of Egypt and in the ship's captain. Nobody in this file speaks Standard Arabic.
+**Again rule one: this is Cairo, today.** The coast (Alexandria, Port Said, a fishing village) may be heard a little in the announcer of Egypt, the ship's captain, `unit-egypt` and the people of the village; the sounds of this part stay the same for them. Nobody in this file speaks Standard Arabic.
 
 ### Wrong and right
 

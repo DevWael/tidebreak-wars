@@ -35,7 +35,7 @@ a_germany_hacked0 | [narrow eyes, tears the cover] حَدّ لِعِب [disgust,
 a_germany_ready0 | [palms dusted, short clear knock on the second word] المبنى جاهز [mutters lower, quietly proud] ومِتجَرَّب.
 a_germany_special_ready0 | [chest fills, rolling out] وحدتنا الخاصة [rings full, warm and long] جاهزة. [stern, clipped, wipes a fingerprint off] ماتخربشهاش.
 a_germany_no_money0 | [turns the book round, the second word hollow and long] الرصيد صِفر. [dry breath, winds down] الورش وِقفِت.
-a_germany_low_power0 | [sharp, looks up at once] الكهربا قليلة... [voice hardens, knocks high and clear on the second word] عايزين محطة، [mutters lower, not sorry] أنا قايلة.
+a_germany_low_power0 | [sharp, looks up at once] الكهربا قليلة! [no gap, knocks high on the second word] عايزين محطة، [lower, thrown away] أنا قايلة.
 a_germany_bad_place0 | [heel down, the last word gives way, long and sinking] الأرض هِنا ماتشيلش. [patient, lighter, slides over] خَطوة على جنب.
 a_germany_job_cancelled0 | [one straight line, the second word dry and sharp] الطلب اِتشَطَب... [to the paper, low] أنا قايلة [stretches the o, quietly right] من الأوّل.
 a_germany_sold0 | [level, two neat clicks] المبنى اِتفَكّ [drops it, clear full stop] واتْباع.

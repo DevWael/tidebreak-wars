@@ -31,7 +31,7 @@ a_pakistan_submarine0 | [pressed low, first word swells long] غوّاصة يا 
 a_pakistan_bridge_down0 | [already busy, clear and strong on the second word] الكوبري وِقِع. [palm up, sings it sweetly] لحظة [lighter, turning knobs] وأشوف لك سِكّة.
 a_pakistan_capturing0 | [no run-up, first word highest and long] المبنى هيضيع! [from the stairs, fast] العَدوّ جُوّه! [begs and orders] اِلحَقه!
 a_pakistan_captured0 | [bright, a present behind her] المبنى بقى [voice blossoms, high and long] لحَضرِتك... [thrown away, one small bow] لو ماعندكش مانع.
-a_pakistan_hacked0 | [startled, breaks off high] شاشتي اِسوَدِّت! [low and quick, hits the kh] حَدّ اخترق [first word strongest, pointed] مبنى عَندِنا!
+a_pakistan_hacked0 | [startled, quick, hits the start] اِختَرَقوا [highest, pointed] مبنى عَندِنا! [small, breaks off] شاشتي اِسوَدِّت!
 a_pakistan_ready0 | [eyes on glass, small bright lift on the second word] المبنى جاهز [soft bow, slides down] لحَضرِتك.
 a_pakistan_special_ready0 | [tells a secret, rising] وحدتنا الخاصة [blossoms, high and long] وِصلِت... [bright invitation, floats down] اِتفَضّل شوفها.
 a_pakistan_no_money0 | [embarrassed, clear and sharp on the second word] الفلوس خِلصِت... [half voice, stops short] كُلّه واقف.
