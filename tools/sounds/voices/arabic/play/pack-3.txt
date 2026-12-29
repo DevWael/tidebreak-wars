@@ -144,10 +144,10 @@ m_nine5_witness3 | [leafs through, dry] القائدين موجودين. [pen ha
 m_nine5_signed0 | [loudspeaker off, close by] وحضرتك كنت معانا [gives him the years back] من الأول. [confesses it, barely voiced] أنا كنت واخدة [warmest note, holds his look] بالي... [turns the paper round] اتفضل، إمضتك [fingertip on the line] هِنا.
 m_nine5_stand0 | [upright, like the first day] وأنا [clear, salutes, then holds] سلّمت... [a life passes, lets go] الوردية.
 m_nine5_thanks0 | [whispers, smile in the dark] شكرًا لحضراتكم. [lamp after lamp, fading] كانت وردية [lengthens until only breath remains] طويلة.
-m_ten4_snores0 | [real soft snore, slack jaw] خخخ... [swims up, perfectly polite] برجاء تجهيز [asleep, still wants it exact] الفَكّة. [sinks back, slower snore] خخخ.
-m_ten5_department0 | [drowsy, mouth in the pillow] معزرة. [recites with closed eyes] أول وردية [slurs the duty, unbothered] لازم لها [stamps it in her dream] تفتيش. [introduces them, hand half lifted] دُول المفتشين، [nostalgic smile, spreads warm] زمايلي القُدام.
-m_ten5_low1 | [mumbles the tide report] المَيّة نِزلِت. [heels together, still asleep] سيادة المفتش [impressed, a sleepy lift] جاي بنفسه. [pats around in the dark] برجاء إحضار [tender, worried for his back] كرسي.
-m_ten5_passed0 | [eyes open, stamp comes down] نجحتي في الامتحان. [gives the praise away gladly] شاطرة [bows as an equal] يا زميلة. [moves over, yawn starting] واطفي النور وراكي... [already drifting, heavy tongue] أنا [gone, vowel dissolves] نايمة.
+m_ten4_snores0 | [real soft snore, slack jaw] خخخ... [swims up, perfectly polite] برجاء تجهيز [clear for one word, still asleep] الفَكّة. [sinks back, slower snore] خخخ.
+m_ten5_department0 | [drowsy, mouth in the pillow] معزرة. [recites with closed eyes, level] أول وردية [slurs the duty, unbothered] لازم لها [suddenly crisp, stamps in her dream] تفتيش. [soft again, introduces them] دُول المفتشين، [nostalgic smile, spreads warm] زمايلي القُدام.
+m_ten5_low1 | [mumbles the tide report] المَيّة نِزلِت. [heels together, suddenly clear] سيادة المفتش [impressed, a sleepy lift] جاي بنفسه. [sinks again, soft and polite] برجاء إحضار [tender, lingers, nearly asleep] كرسي.
+m_ten5_passed0 | [eyes open, clear official voice] نجحتي في الامتحان. [slower, gives it away gladly] شاطرة [warm and level, to an equal] يا زميلة. [moves over, yawn starting] واطفي النور وراكي... [already drifting, heavy tongue] أنا [gone, vowel dissolves] نايمة.
 v_drone_select0 | [straight, a seed between teeth] شايفاك. [dry, not looking up] ماتِفرحش [stretches it, yawn gives up] أوي.
 v_drone_select1 | [flat, not looking up] إنتَ [one eyebrow, slides up and hangs] تاني؟ [drops a step, lets him pass] ماشي.
 v_drone_select2 | [label-reading speed, low] ءاعدة [parks it, one finger up] مكاني، [tiny lift, waits] قول.
@@ -197,4 +197,4 @@ e_france_greeting0 | [taps the watch, suspicious] جيت في ميعادك [find
 e_france_defeat0 | [teeth together, reluctant] لِعبك... [drops it like a splinter] حلو. [quick, wiping her fingers] أهي اِتقالِت، [cool again, one finger wags] بس ماتتعوّدش.
 e_france_victory0 | [murmurs, glove by glove] كِسِبت من غير [barely audible, proving it] ما أعلّي صوتي. [a jewel lifted slowly, long vowel] الزّوق... [household tip, over the shoulder] بيوفّر [dry smile, clicks shut] زَخيرة.
 m_bridge_briefing0 | [counts without haste, swirling glass] تلاتاشر دبابة [amused at their appetite] عايزين يعدّوا، [shows one empty hand] ومافيش غير [sets it down alone] كوبري واحد. [cold steel, no irony] امنعهم يا قائد... [eyes rest on the stone] والكوبري ده [kisses it, low and long] تُحفة.
-m_soldiers_briefing0 | [first pencil stroke, deadpan] فُرن ماشي، [draws it taller] قَدّ الفنار، [lights the match, short] ومولّع. [dry smile, one shoulder up] وإحنا اتناشر [plain, looks at each face] عسكري. [closes the gate, level] وممنوع يدخل [turns the key, very low] البلد.
+m_soldiers_briefing0 | [first pencil stroke, deadpan] فُرن ماشي، [draws it taller] قَدّ الفنار، [lights the match, short] ومولّع. [small stop, dry, one tone up] وإحنا اتناشر [plain, looks at each face] عسكري. [closes the gate, level] وممنوع يدخل [turns the key, very low] البلد.

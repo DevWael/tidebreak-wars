@@ -105,48 +105,48 @@ a_russia_defeat0 | [admits it, plain and near] خِسِرنا يا ابني. [br
 e_russia_greeting0 | [breath and gravel, no reproach] اِتأخّرت... [long nothing, ice clinks] ده حتى [shivers it out, grey breath] الشِّتا [turns his head to you] وِصِل قبلك.
 e_russia_defeat0 | [knocks snow off, trudging] كنت فاكر الشتا [years press each word] أصعب حاجة... [whole winter passes, eyes lift] طِلِعت [bows to it, bare] إنتَ.
 e_russia_victory0 | [mumbles it away] أنا كِسِبت. [finger raised, barely breathing] ماتقولش حاجة... [leans in, head tilted] سامع [breathes around it, hushed wonder] السكوت؟ [true silence, beard smiles] حلو.
-m_ten1_briefing0 | [one stone laid down] طَرد. [long breath, digs further back] تايه من سنة [counts like old debts] اتنين وستين. [nods toward it, grudging] في بحيرة المَلح. [scrapes along the bottom] والبحيرة ناشفة [crumbles into dust] النهارده.
+m_ten1_briefing0 | [low thud, then nothing] طَرد. [long breath, digs further back] تايه من سنة [counts slowly, like old debts] اتنين وستين. [grudging, a shade lower] في بحيرة المَلح. [scrapes along the bottom, dry] والبحيرة ناشفة [crumbles into dust, no voice left] النهارده.
 m_ten1_briefing2 | [tired out-breath, not looking] وأنا كمان معايا [barks it dry, paper unfolds] إيصال. [walking off, back turned] افتح الصناديق.
 m_ten1_three0 | [chin counts them] تلات صناديق. [flat, then heavy stop] واحد بس بتاعنا. [nods along the row] افتحهم [gathers every lid, heavy] كُلّهم، [turns away, giving no hint] وابدأ [shrugs it into his collar] باللي يعجبك.
 m_ten1_bolts0 | [lid falls, disappointed clunk] مسامير. [breath catches, old wound] أبويا [quieter, facing the box] اللي كان طالبها... [silence, picks up one bolt] هجمّع لك بيها [weighs it in his fist] دبابتين. [vow to the dead, tender] النهارده.
-m_ten1_ring0 | [pronounces sentence] ربعمية. [eyes shut, enduring it] وبيرنّوا كُلّهم سَوا. [waits, sighs through the beard] فَضَحونا. [ear turns, voice hardens] في ناس جاية [drops cold, stares there] من الشَمال.
+m_ten1_ring0 | [pronounces sentence, flat] ربعمية. [eyes shut, enduring it] وبيرنّوا كُلّهم سَوا. [waits, sighs through the beard] فَضَحونا. [ear turns, voice hardens] في ناس جاية [cold and clear, points there] من الشَمال.
 m_ten1_no0 | [huge breath, then just this] لأ.
 m_ten1_up0 | [short kick, no fear] اطلع بالعربية. [chin lifts to the walls] القلعة العالية، [sets it down heavily] في الجنوب.
 m_ten1_stood0 | [bewildered, slow as cold oil] إنتِ ناديتي [looks out at it] على البحر... [sleeve drips, looks at Henning] وإحنا [flat, boots full of sea] واقفين [glances down at his boots] فيه.
-m_ten1_scarf1 | [teeth held shut, measuring] المَيّة لِحَدّ وِسطي. [shiver swallowed, one hard word] وساقعة. [dead level, generous without fuss] باعِت لك دبابات. [hand closes on the wool] والكوفية... [oath into the collar] مش هتتقلع.
-m_ten1_praise0 | [mutters into scarf, sideways] هو المَكَن بيتقاله [tries the foreign word, awkward] شاطر؟ [shuts the door quickly] لأ... [door creaks, looks for help] وَلّا إيه؟
-m_ten1_what0 | [pushes a chess piece] والباقي ده [another, eyes never leave him] فيه [sinks, already knows] إيه؟
-m_ten2_briefing2 | [first finger, hammer blow] تلات أقفال، [second finger, same pace] تلات [equal blow, iron on wood] دبابات. [scratches beard, remembers people] وخُد معاك عساكر. [grows heavier, looks at gate] هما اللي هَيدخلوا [boot over the threshold] القلعة.
-m_ten2_march3 | [patience ends, glove pulled tight] الدبابات كفاية. [stands up, joints grind] يلا [two knuckles on the table] نخبّط [jerks his chin at it] على باب القلعة. [bare order, already outside] والعساكر يدخلوا.
+m_ten1_scarf1 | [teeth held shut, measuring] المَيّة لِحَدّ وِسطي. [shiver swallowed, one hard word] وساقعة. [dead level, generous without fuss] باعِت لك دبابات. [lower, hand closes on wool] والكوفية... [oath, slow and heavy] مش هتتقلع.
+m_ten1_praise0 | [mutters into scarf, sideways] هو المَكَن بيتقاله [stumbles, tries it too high] شاطر؟ [shuts it quickly, hard stop] لأ... [half as loud, voice left open] وَلّا إيه؟
+m_ten1_what0 | [pushes each word forward, slow] والباقي ده [stops, eyes never leave him] فيه [sinks, already knows] إيه؟
+m_ten2_briefing2 | [first finger, heavy and flat] تلات أقفال، [second finger, same slow pace] تلات [lower, iron on wood] دبابات. [stop, softer, remembers people] وخُد معاك عساكر. [lower again, slow boots] هما اللي هَيدخلوا [dropped like a door bar] القلعة.
+m_ten2_march3 | [patience ends, short and low] الدبابات كفاية. [grunts, getting up] يلا [two dry knocks, one each half] نخبّط [flat, almost polite] على باب القلعة. [louder, bare order] والعساكر يدخلوا.
 m_ten2_field0 | [grumbles at the waterline] ابني بسرعة. [proud, slowing as he looks] دباباتي مركونة [points with his chin] في الغيط... [stop, stomach drops] والغيط [hollow, last breath before water] واطي.
 m_ten2_float0 | [hollow, waves without lifting hand] كانت... [turret drifts by, no blame] مركونة [voice floats off with it] في الغيط.
-m_ten2_locks0 | [gravel purrs, gate hanging] القلعة اتفتحت. [nudges you ahead gently] دخّل عساكرك إنتَ. [lowers his voice for craftsman] أقفال هينينج [steps back, softer] أنا [takes both hands away, respectful] مابلمسهاش.
-m_ten2_copy1 | [coughs smoke, buries it] الكتاب اتحرق. [slow raise of one eyebrow] بس هينينج شايل [pulls a face at it] نسخة [chews every syllable, baffled] احتياطي [flat, of course a safe] في الخزنة. [sighs through the beard] طبعًا شايل. [palm out, curt] هاتها.
-m_ten2_told0 | [in-breath, turning very slowly] وإنتِ... [thin ice, soft footstep] قُلتيله [afraid of what comes back] إيه؟
-m_ten2_not-german0 | [scans the page, gives up] مابعرفش [cupboard set down, hands back] ألماني.
-m_ten2_number0 | [grunts at the wall] هينينج ده... [pride chews a while] نِمرة [spits it out, gruff] تليفونه [rushes it into his collar] كام؟
-m_ten3_briefing1 | [recites duty, no colour] هنقرا النُصّ التاني [swallows a pill] سَوا. [thumb at the other man] هو يقرا... [nose breath, chin down] وأنا [grinds it between his molars] أستحمله.
-m_ten3_come1 | [plants you there, plain] خليك جنب الدراع [settles in for hours] لِحَدّ ما المَيّة [lifts a tired chin] تعلى. [squints at the horizon] هينينج جاي بمَركِب... [mutters to his boots] قال إيه، [rolls the r with contempt] بمَركِب.
-m_ten3_ground1 | [engine-slow, chest rumble] أنا جاي بدبابة. [demands it, no please] عايز أرض [boot stamps once] ناشفة. [milder, farmer at a gate] خليك جنب الدراع [watches it, no hurry] لِحَدّ ما المَيّة [lets it run out] تنزل.
+m_ten2_locks0 | [gravel purrs, gate hanging] القلعة اتفتحت. [plain order, short push] دخّل عساكرك إنتَ. [lower, as before a craftsman] أقفال هينينج [steps back, softer] أنا [slow, takes both hands away] مابلمسهاش.
+m_ten2_copy1 | [coughs smoke, buries it] الكتاب اتحرق. [short order, palm out] هات النسخة [slow and clear, one brow up] الاحتياطي [level, points with it] من الخزنة. [sighs through the beard] طبعًا شايل... [lower, that explains everything] ده هينينج.
+m_ten2_told0 | [in-breath, turning very slowly] وإنتِ... [thin ice, almost gentle] قُلتيله [sinks to a breath, dreads it] إيه؟
+m_ten2_not-german0 | [long look, tired out-breath] مابعرفش [low and flat, hands it back] ألماني.
+m_ten2_number0 | [grunts at the wall] هينينج ده... [long nothing, then low] نِمرة [forced out, gruff] تليفونه [quick, mumbled into his collar] كام؟
+m_ten3_briefing1 | [recites duty, no colour] هنقرا النُصّ التاني [swallows it like a pill] سَوا. [level, thumb at him] هو يقرا... [nose breath, chin down] وأنا [low, ground between his molars] أستحمله.
+m_ten3_come1 | [short order, plain] خليك جنب الدراع [slower, settles in to wait] لِحَدّ ما المَيّة [lifts it, clear and long] تعلى. [sighs out, squints far away] هينينج جاي بمَركِب... [mutters to his boots] قال إيه، [rolls it slowly, low contempt] بمَركِب.
+m_ten3_ground1 | [engine-slow, chest rumble] أنا جاي بدبابة. [short order, hard and low] نَزّل المَيّة، [plain, plants you there] خليك جنب الدراع. [milder, slow as a farmer] الدبابة عايزة [boot stamps once, dry] أرض ناشفة.
 m_ten3_yes1 | [bursts out, boy's bright shout] أيوه! [startled, coughs it down] وصّلني [gruff again, cap pulled low] الفنار.
-m_ten3_older1 | [coughs smoke, climbs out] الدبابة دي [dismisses it, already walking] كانت قديمة. [thumb at the next] عندي [dry pride, pats the armour] أقدم [shrugs at the flames] منها.
-m_ten3_glad1 | [barefoot on nails, reading] يسعدنا إنك [sticks, forces it out] معانا. [same solemn voice, reads punctuation] نقطة. [ears red, growls at paper] مين اللي كاتب [shoves the sheet away] الكلام ده؟
+m_ten3_older1 | [coughs smoke, climbs out] الدبابة دي [thrown away, already walking] كانت قديمة. [half a breath, thumb back] عندي [dry pride, pats the armour] أقدم [shrugs, falls off] منها.
+m_ten3_glad1 | [barefoot on nails, slow] يسعدنا إنك [sticks, forces it out low] معانا. [same solemn voice, reads punctuation] نقطة. [ears red, growls at paper] مين اللي كاتب [shoves it away, quicker] الكلام ده؟
 m_ten3_shout0 | [rumbles up from the boots] الحرس كُلّه... [lungs fill, endless open roar] إجااازة! [last boot, kicks them home] روّحوا!
-m_ten3_away0 | [toneless, back turned] اسكتي. [brushes off a fly] امشي من هِنا. [finger on line, gone already] بَقرا.
+m_ten3_away0 | [toneless, back turned] اسكتي. [short and dry, shakes it off] امشي من هِنا. [mumbled, already reading on] بَقرا.
 m_ten3_told0 | [gruff, chin forward, defending] أنا قُلتلها [brushes it off, too short] تمشي. [slows, hears his own voice] وهي بتسمع الكلام... [floor opens, breath only] بالحرف.
-m_ten4_briefing1 | [eyes down, gives the place] هي في الغابة. [weight falls on himself] أنا [picks up broken glass] اللي قُلتلها: [repeats it, cut by it] امشي من هِنا.
-m_ten4_order0 | [too hard, regrets it instantly] ارجعي. [stiffens, hides behind the cap] ده أمر.
-m_ten4_never0 | [grunts, arms crossed] إمتى يعني؟ [peers at his watch, lost] الساعة كام؟
-m_ten4_off22 | [sags, breath clouds] هي مِشيِت. [shakes his head slowly] دي [wonder presses each syllable down] مابتنساش كلمة [snow covers it, voice sinks] اتقالت لها.
+m_ten4_briefing1 | [eyes down, gives the place, low] هي في الغابة. [heavier, falls on himself] أنا [slow, picks up broken glass] اللي قُلتلها: [repeats it, dry and flat] امشي من هِنا.
+m_ten4_order0 | [too hard, regrets it instantly] ارجعي. [flat and lower, hides behind it] ده أمر.
+m_ten4_never0 | [grunts low, pushes it away] إمتى يعني؟ [slower, honest, really lost] الساعة كام؟
+m_ten4_off22 | [sags, long out-breath] هي مِشيِت. [wonder presses each syllable down] دي مابتنساش [low and slow, shakes his head] كلمة [voice sinks away between leaves] اتقالت لها.
 m_ten4_i0 | [kneels, careful with the name] يا عاشرة. [firm start, runs into wall] أنا... [throat closes, voice dries up] أنا...
-m_ten4_longer0 | [groans, wipes his forehead] صعبة. [one arm holds off war] اضرب شوية كمان، [searches his pockets, muttering] لسه بدوّر على [ashamed, eyes drop with it] الكلمة.
+m_ten4_longer0 | [groans, wipes his forehead] صعبة. [louder, one arm holds off war] اضرب شوية كمان، [muttering, searches his pockets] لسه بدوّر [slow, ashamed, voice drops] على الكلمة.
 m_ten4_sorry2 | [lifts a stone, cracks open] آسف. [long silence, hoarse request] ارجعي... [whispers, bare head bowed] من فضلك.
-m_ten4_slowly0 | [smile hides in wool, strokes] بالراحة.
+m_ten4_slowly0 | [deep, smiling breath, long soft vowel] بالراحة.
 m_ten5_briefing1 | [solemn, almost standing to attention] أول وردية للعاشرة. [glances out, too casual] البحر عليها لِوَحدها [clears a tight throat] النهارده. [grumbles, nobody had asked] أنا مش [jumps half a tone, caught] قلقان... [tugs the wool, short breath] الكوفية بس [swallows on it, squeezed] ضيّقة.
-m_ten5_not-always0 | [reports drily, field glasses up] دبابات من الشرق، [traces their path, bored] على الرمل. [slows, lets them roll closer] والرمل ده... [dark amusement, beard twitches] مش هَيفضل رمل. [palm out, short] هات [drops it like a blade] المَيّة.
-m_ten5_let1 | [rough, stops his own hand] سيب الدراع... [hand withdrawn, looks at her] هي [rests full weight on it] قدّها. [turns round, becomes a wall] وامسك الجبل [digs in, wide stance] لِحَدّ ما المَيّة [lifts slightly, keeps watching her] تعلى.
-m_ten5_well0 | [rusty, scarcely gets out] شاطرة... [holds her eyes, steps nearer] إنتِ [whole chest behind it, warm] شاطرة.
-m_ten5_write0 | [sits in grass, knees crack] هنكتب الصفحة دي. [pencil waits, arm round her] سَوا.
+m_ten5_not-always0 | [reports drily, field glasses up] دبابات من الشرق، [bored, traces their path] على الرمل. [short order, palm out] هات [hard and low, like a blade] المَيّة. [slows, lets them roll closer] والرمل ده... [dark amusement in the beard] مش هَيفضل رمل.
+m_ten5_let1 | [rough, stops his own hand] سيب الدراع... [long breath, quieter] هي [low and warm, full weight] قدّها. [turns round, voice hardens] وامسك الجبل [slow and wide, digs in] لِحَدّ ما المَيّة [lifts slightly, keeps watching her] تعلى.
+m_ten5_well0 | [rusty, scarcely gets out] شاطرة... [long silence, then softly] إنتِ [whole chest behind it, warm] شاطرة.
+m_ten5_write0 | [low gravel, sits down slowly] هنكتب الصفحة دي. [long silence, then warm and soft] سَوا.
 m_airships_briefing0 | [inhales like a gasbag, weighty] معاك تلات مناطيد، [counts them without concern] وقدامك تسع مدافع. [points once, level] اضرب المبنى الرئيسي. [looks up, softens] والمنطاد [floats off, deeply content] مابيستعجلش.
 m_ice_briefing0 | [low, names his own men] دباباتي الأربعة محبوسين [jaw tightens on the rock] على صخرة، [glances seaward, grim] والسفن جاية. [throat narrows, nearly asks] رجّع اتنين [hopes higher, does not say] على الأقل. [looks up, forgets the war] والتلج نازل... [flake on sleeve, tiny wonder] حلو.
 v_sub_select0 | [looks round, lips at ear] سامعك وإنتَ [borrows your breath, puffs it] بتنهج.

@@ -102,7 +102,7 @@ a_iran_launched0 | [face turned up, hollow] سلاحنا طِلِع... [stops, d
 a_iran_our_strike_stopped0 | [dry lips, no push] ضربتنا ماوصلتش... [breath, eyes begin to fall] شُفتها [slides downward, step by step] وهي [hisses out in the water] بتقع.
 a_iran_victory0 | [leaps up, chest flies open] كِسِبنا [shakes him by both shoulders] يا غالي! [again, rolling out over the bay] كِسِبنا! [drops, confesses in velvet] أنا عمري مازعّقت... [surprised laugh, voice cracks joyfully] وبزعّق!
 a_iran_defeat0 | [jacket round him, heavy bass] خِسِرنا يا صاحبي... [breathes in, pats the planks] اقعد [comes close, warmest spot] جنبي [no hurry in it] شوية. [raises his eyes to the horizon] بُكرة [small light on the end] نرجع البحر.
-m_xii1_briefing0 | [fills his chest, town crier] البحر النهارده هيبعد [rolls it like a barrel] قوي. [chin up, already collecting praise] قلت كده امبارح. [insulted stop, quieter] قلته حتى [cries it out at the boats] للمراكب.
+m_xii1_briefing0 | [fills his chest, town crier] البحر النهارده هيبعد [rolls it like a barrel] أوي. [chin up, already collecting praise] قلت كده امبارح. [insulted stop, quieter] قلته حتى [cries it out at the boats] للمراكب.
 m_xii1_briefing2 | [judge sits down, measured] القانون عندنا بسيط: [stops, looks round the court] اللي حَطّ [one finger lands, full weight] كرسي، [closes the law book] المكان بتاعه.
 m_xii1_posts0 | [starts his usual tale, rolling] أربعين سنة [pats an old friend] بربط مركبي [slows, the hand stays there] في العواميد دي. [steps back, breath thins] طلعوا [almost no voice, head bare] بيت ناس!
 m_xii1_gone6 | [huge breath, starter's drone] عشرين دقيقة [arm raised, holds them back] والبحر يرجع. [drops the arm, bellows] اجروا! [chokes on it] لأ، [screams after them, voice splitting] بالكراسي!
@@ -113,14 +113,14 @@ m_xii2_briefing2 | [oversized whisper, hand at mouth] البلد نايمة. [ho
 m_xii2_nobody0 | [leans in, confiding at full volume] نلف من ورا، [roars it across the roofs] وبالراحة! [hand on heart, booming] أنا عمر ما [windows rattle, blissfully unaware] حَدّ سمعني [struts, swells, plants the foot] وأنا ماشي!
 m_xii2_first-window0 | [one foot up, rasping] ده [husky blast, then frozen] شِبّاك. [lips hardly move] ما حدش [no air left, squeezed out] يتنفس.
 m_xii2_tent20 | [counts with a finger, awed] أربعين جوز [climbs into disbelief, mouth open] شباشب! [turns to the others, helpless] دي جاية تحارب [both palms up, voice lifts] ولا تعزّل؟
-m_xii2_bed-again1 | [hisses, already tugging the sheet] رتّبوا [smacks the pillow flat] السرير [hurries over it] زي ما كان. [looks again, shocked halt] لأ، [clucks and fusses, sleeves up] كان أنضف [pulls the last corner tight] من كده!
+m_xii2_bed-again1 | [barks over the guns, tugging] رتّبوا [smacks the pillow, loudest] السرير [hurries over it] زي ما كان. [looks again, shocked halt] لأ، [clucks and fusses, higher] كان أنضف [pulls the last corner tight] من كده!
 m_xii2_swapped0 | [knees fold, sits down heavily] يعني إحنا سهرانين [counts the hours, drained] من المغرب... [long tired stare at both hands] عشان [thin squeak, air leaving a tyre] نبدّل؟
-m_xii2_both2 | [quick rasp, clutches them tight] معانا الاتنين. [jerks his head homeward] امشوا. [pinches his nose, muffled] ما حدش [climbs, trembles, just holds it] يعطس.
+m_xii2_both2 | [quick rasp, clutches them tight] معانا الاتنين. [hard push of breath, homeward] امشوا. [pinches his nose, muffled] ما حدش [climbs, trembles, just holds it] يعطس.
 m_xii2_wedding0 | [hands to his head, howls] النيش؟! [gulps, drops to a croak] ده ما اتفتحش [slower, hope drains out] من يوم [sinks like a stone boat] فرحها!
 m_xii3_briefing0 | [announces a family disgrace, booming] الفنار [shakes his head, snores the vowel] نايم على بابنا. [strokes a sleeping cheek] صحّيته بالزوق، [spreads both arms, beaten] ما قامش. [brushes his palms, suddenly sober] عايزين [plonks it down] ونش.
 m_xii3_go3 | [head low, seaman's warning] المدافع دي [darker, each word a post] عمرها ما سابت [closes the strait with it] حَدّ يعدّي. [stops, one eye brightens] بس برضه [sly, coming round the corner] بتشرب [sips it, delighted] شاي.
-m_xii3_guests3 | [stabs a finger at the gate] دول على بابنا! [stammers up the stairs] وواحد فيهم [chokes on the cheek of it] بيسألني [voice tips over, falsetto] السكر [throws up his hands] فين!
-m_xii3_own-again3 | [wet finger up, tastes it] الونش يمشي [rolls it round the tongue] لما البحر يمشي. [thumb on chest, swelling] وأنا اللي أقول [licks his lips, very late] إمتى.
+m_xii3_guests3 | [stabs a finger, breathless] دول على [loudest, voice splits on it] بابنا! [stammers up the stairs] وواحد فيهم [chokes on the cheek of it] بيسألني [tips over, falsetto] السكر [throws up his hands, dropping] فين!
+m_xii3_own-again3 | [wet finger up, holds them back] الونش يمشي [lets them wait for it] لما [deep and long, a tide] البحر يمشي. [thumb on chest, swelling] وأنا اللي أقول [licks his lips, very late] إمتى.
 m_xii3_now1 | [explodes, arm slashes down] دلوقتي! [snatches it back, tiny] لأ. [palms out, trembling hold] استنى. [bursts louder, eyes shut] دلوقتي!
 m_xii4_briefing0 | [hoarse, hardly announcing] فيه [lets it rise out of fog] جزيرة [steps behind the listener] قدامنا. [uneasy stop, rubs his eyes] امبارح ما كانتش. [clears throat, borrows courage] كنت هاخد بالي.
 m_xii4_knows0 | [thumbs in belt, lecture voice] أربعين سنة [spreads the whole sea] في البحر، [cups a hand, summons pupils] واسمعوها مني: [patient, chalk on the board] الجُزُر ما بتقومش [full stop, stamps the heel] تقف!
@@ -128,9 +128,9 @@ m_xii4_rises3 | [mouth open, silence, chestless breath] ... قامت.
 m_xii4_anyway1 | [shaky, still on the ground] كانت هتقعد لوحدها [wipes his brow, casual] على فكرة. [finds it, pounces, relieved] جَزر. [puffs up button by button] أنا قلت.
 m_xii5_briefing2 | [chin high, reading a decree] عشرين دقيقة [tide rolls in his r] والمَيّة ترجع. [wounded, eyes on the mockers] والمرة دي هقول [taps the new watch] من إمتى. [stares at the hand, breath stopped] من... [drops the flag, triumphant boom] دلوقتي.
 m_xii5_both-there3 | [boat-launch chant, swinging] واحد، اتنين، [scream from the heels] شِدّ! [tears his cap off] لأ، [knits his fingers together, pleading] مع بعض! [spits in palms, brave again] واحد، اتنين...
-m_xii5_never0 | [sucks in air, scandalised] ما يصحش! [arms out, a welcoming wall] الضيف [bars the door with it] الأوّل!
-m_xii5_last-two0 | [spells it out, finger crawling] آخر اتنين، [slower, stops at the year] سنة اتنين وستين: [plain, not his own voice] «المحطة الاتناشر [nothing added, nothing coloured] مالهاش [lays it down with care] لزوم. [turns the page, lingering] الكوبايات [puzzled lift, looks up] بكرة.»
-m_xii5_sea0 | [yells to the far shore] البحر راجع! [leaps an octave, fists up] وفي ميعاده! [drums on every shoulder, laughing] اكتبوا دي!
+m_xii5_never0 | [sucks in air, scandalised] ما يصحش! [booms, broad as a wall] الضيف [short, bars the door] الأوّل!
+m_xii5_last-two0 | [spells it out, finger crawling] آخر اتنين، [slower, stops at the year] سنة اتنين وستين: [plain, not his own voice] «المحطة الاتناشر [nothing added, nothing coloured] مالهاش [lays it down, lower, careful] لزوم. [reads on, lingering] الكوبايات ترجع [puzzled lift, looks up] بكرة.»
+m_xii5_sea0 | [bell clear, to the far shore] البحر راجع! [leaps an octave, fists up] وفي ميعاده! [drums on every shoulder, laughing] اكتبوا دي!
 v_ship_select0 | [lifts the cap, humming in] يا صباح [opens slowly, settles through the nose] الفُلّ.
 v_ship_select1 | [rounds it upward, every syllable polished] تشرّفنا [small bow, voice steps down] يا فندم.
 v_ship_select2 | [low, begs the glass's pardon] الشاي [tiny stop, then closes it gently] يِستنّى.
@@ -188,12 +188,12 @@ v_pakistan_retreat1 | [catches his breath, jogging down] راجعين... [drops 
 e_pakistan_greeting0 | [long noble vowel, bowing] نوّرْتنا يا قائد. [dusts it, light breath] ده [pats the cushion, soft and long] كُرسيك، [guides him down, voice sinking] ارتاح... [glint, says it like dessert] ونتخانق [pours it out smiling] على مَهلنا.
 e_pakistan_defeat0 | [draws himself up, wounded] ضيفي، [climbs, nobly outraged] ويِكسَبني في بيتي؟ [breath, shoulders come down] يبقى خلاص [bows his head to him] يا قائد... [keys on the table] البيت [opens both arms, wide and low] بيتك.
 e_pakistan_victory0 | [hand on heart, head lowered] حَقّك عليّا [seeks his eyes] يا قائد، [turns his empty palms, ashamed] كِسِبت غَصب عني... [stops, reaches for the pot] أصُبّلك [shy, tiptoes upward] شاي؟
-m_reef_briefing0 | [pours, grave and even] خمس فرقاطات [puts the teapot down] لازم نغرّقهم، [half smile, two old friends] ومعانا مَركِبين عواجيز [spoon glides across the saucer] قعرهم [smooths it with his palm] مسطّح. [leans over, slow secret] خلّي عينك [gazes out, lets it ebb] على البحر.
+m_reef_briefing0 | [pours, grave and even] خمس فرقاطات [puts the teapot down] لازم نغرّقهم، [half smile, two old friends] ومعانا مَركِبين عواجيز [spoon glides across the saucer] قعرهم [smooths it, long and low] مسطّح. [leans over, slow secret] خلّي عينك [gazes out, lets it ebb] على البحر.
 m_lift_briefing0 | [waits for the impact, calm] تمن مدافع [quiet weight, no threat] لازم يسكتوا. [apologises for a bare table] طيارتينا مامعاهمش قنابل... [stops, eyes begin to shine] بس بيعرفوا [father's pride lifts it gently] يشيلوا.
-m_twenty_briefing0 | [moves a pawn, unhurried] عشرين عربية، [draws one straight line] وطريق [places a single finger] واحد. [sure hand, the host commands] وقّف ستاشر [courteous allowance, softer] على الأقل. [adjusts glasses, unfolds the map] أنا راجعت [dutiful, page by page] الطرق تاني. [regretful sigh, folds it up] برضه طريق [the same finger, same place] واحد.
+m_twenty_briefing0 | [moves a pawn, unhurried] عشرين عربية، [draws one straight line] وطريق [one soft drop, lower] واحد. [sure hand, the host commands] وقّف ستاشر [courteous allowance, softer] على الأقل. [adjusts glasses, unfolds the map] أنا راجعت [dutiful, page by page] الطرق تاني. [regretful sigh, folds it up] برضه طريق [the same drop, longer, final] واحد.
 m_xii4_who4 | [shutter bangs open on it] مين [scolds straight down the wall] اللي بيزعّق [shades her eyes, peering lower] تحت؟
-m_xii4_empty0 | [bursts out, cracked, a girl's voice] أنيسة؟ [counts them on the sill, shaking] أربعة وستين سنة، [grips the frame, voice hardens] وجاية [hunts for the cake, outraged] وإيدك [scolds the tears back down] فاضية؟
+m_xii4_empty0 | [shouting gone, small and cracked] أنيسة؟ [counts them slowly, barely voiced] أربعة وستين سنة، [breath in, voice hardens] وجاية [climbs, looks for the cake] وإيدك [loud again, scolds herself safe] فاضية؟
 m_xii4_six1 | [slaps the sill, stubborn] عشان الكوبايات! [six fingers thrust out] ستة منهم بتوعي. [plays her trump, head high] أُمّنا [nods once, case closed] قالت.
-m_xii4_kettle3 | [gruff, hooks the shutter back] اطلعي [name slips out softly] يا أنيسة. [turns half away, busy hands] الشاي [offhand, steam in her voice] على النار... [says everything silently, then hoarse] من أربعة وستين [melts, barely holds together] سنة.
-m_xii5_two0 | [both hands at mouth, far screech] سنتين [snips it off, mortally offended] بس!
+m_xii4_kettle3 | [gruff, hooks the shutter back] اطلعي [name slips out softly] يا أنيسة. [turns half away, busy hands] الشاي [offhand, steam in her voice] على النار... [long stop, then lower] من أربعة وستين [hoarse, short, nothing explained] سنة.
+m_xii5_two0 | [far call, shrill and long] سنتين [snips it off, mortally offended] بس!
 m_xii5_six0 | [waits for the hush, barges in] ستة منهم [hugs it tight, joy under grumbling] بتوعي.
