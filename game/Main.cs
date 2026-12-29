@@ -542,7 +542,7 @@ public partial class Main : Node
             case "start-coasts": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenCoasts(); break;
             case "start-country": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).PressField("OwnCountry"); break;
             case "parts": Show(new PartsScreen()); break;
-            case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
+            case "rules": MatchChoice.SetBases(true); ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;
             case "fixed": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenFixed(); break;
