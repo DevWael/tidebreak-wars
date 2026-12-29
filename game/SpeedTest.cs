@@ -163,6 +163,8 @@ public partial class SpeedTest : Node3D
         if (_left.Count > 0) Report($"Left out for lack of time: {string.Join(", ", _left)}."); // no text
         Report($"The test took {Now:F0} s."); // no text
         Report(_dearest);
+        Report("");
+        foreach (string line in Stalls.Told()) Report(line);
         _summary.Insert(0, Good(live) ? T("The game runs smoothly on this computer.") : live.Rate >= 0.9 * Goal ? T("The game is nearly smooth on this computer.") : T("The game stutters on this computer."));
         _summary.Add(T($"Frames a second: {_still[choice]:F0} when nothing moves, {live.Rate:F0} in battle, {1000 / live.Slow:F0} in the slowest moments."));
         _summary.Add(T($"Best picture for this computer: {Video.NameOf(Video.Presets[level])} with {lines}p. Now it is {(before < 0 ? T("Own mix") : Video.NameOf(Video.Presets[before]))} with {beforeLines:F0}p."));
