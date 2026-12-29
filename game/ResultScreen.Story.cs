@@ -63,11 +63,11 @@ public sealed partial class ResultScreen
     internal static string Reason(Battle battle)
     {
         Snapshot now = battle.Now;
-        bool won = now.Winner == Sides.Own;
+        bool won = battle.Won;
         if (battle.Mission is { } mission) return won ? Menu.Facts(T(mission.Title), mission.IsSharp ? "" : MatchChoice.NameOf(battle.Match.MissionLevel), Look.Minutes(now.Tick)) : battle.WhyLost;
         if (now.Wave is { } wave) return ReasonOf(wave);
         if (now.Harbour is { } harbour && harbour.Held[now.Winner] >= Harbour.Goal) return ReasonOf(battle, won);
-        string who = Sides.Many ? Sides.FullName(now.Winner) : T("The enemy");
+        string who = Sides.Many || battle.Together != null ? Sides.FullName(now.Winner) : T("The enemy");
         int points = battle.Match.PointsToWin, others = Sides.Count - 1;
         if (Sides.Many && !won)
         {
@@ -76,6 +76,7 @@ public sealed partial class ResultScreen
                 : P(points, $"{who} was the first to {points:N0} points. You came {place} of {Sides.Count}", $"{who} was the first to {points:N0} points. You came {place} of {Sides.Count}");
         }
         if (Sides.Many && battle.Base != null) return P(others, $"You outlived {others} other teams", $"You outlived {others} other teams");
+        if (battle.Together != null && (!won || battle.Verdict != null)) return battle.Base != null ? T($"{who} destroyed the base") : T($"{who} was the first to {points:N0} points");
         return battle.Base != null
             ? won ? T("You destroyed the enemy base") : T("The enemy destroyed your base")
             : won ? P(points, $"You were the first to {points:N0} points", $"You were the first to {points:N0} points") : P(points, $"The enemy was the first to {points:N0} points", $"The enemy was the first to {points:N0} points");
@@ -175,18 +176,18 @@ public sealed partial class ResultScreen
 }
 
 /// <summary>The word and how it came to that, over the field. The same in the scene before the table, so that nothing moves when that comes.</summary>
-public sealed partial class Headline(bool won, string reason) : Control
+public sealed partial class Headline(bool won, string reason, string? verdict = null) : Control
 {
     /// <summary>From 0 to 1, while it comes.</summary>
     public float Strength { get; set; } = 1;
 
     public override void _Ready() => MouseFilter = MouseFilterEnum.Ignore;
 
-    public override void _Draw() { DrawSetTransform(-GlobalPosition); Write(this, GetGlobalRect(), won, reason, Strength); }
+    public override void _Draw() { DrawSetTransform(-GlobalPosition); Write(this, GetGlobalRect(), won, reason, Strength, verdict); }
 
     public static float High(bool tight) => tight ? 176 : 206;
 
-    public static void Write(CanvasItem on, Rect2 box, bool won, string reason, float strength)
+    public static void Write(CanvasItem on, Rect2 box, bool won, string reason, float strength, string? verdict = null)
     {
         if (strength <= 0) return;
         // A veil over the sky, so that the word can be read before white clouds and pale sand.
@@ -196,7 +197,7 @@ public sealed partial class Headline(bool won, string reason) : Control
         on.DrawPolygon([new(left, box.GetCenter().Y), new(right, box.GetCenter().Y), new(right, foot), new(left, foot)], [new(veil, 0.40f * strength), new(veil, 0.40f * strength), clear, clear]);
         Color light = won ? new Color("ffc45a") : new Color("e4ebf0");
         float middle = box.GetCenter().X;
-        string word = won ? T("YOU ARE VICTORIOUS!") : T("YOU ARE DEFEATED");
+        string word = verdict ?? (won ? T("YOU ARE VICTORIOUS!") : T("YOU ARE DEFEATED"));
         int tall = (int)(box.Size.Y * 0.74f);
         tall = Math.Min(tall, (int)(tall * box.Size.X * 0.96f / Look.Wide(word, tall, Look.Title)));
         if (Language.Rtl) tall = tall * 3 / 4; // letters that go below the line need their place
