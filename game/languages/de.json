@@ -3542,7 +3542,6 @@
   "MISSIONS": "MISSIONEN",
   "Missions": "Missionen",
   "Mission": "Mission",
-  "Start mission": "Mission starten",
   "Restart mission": "Mission neu starten",
   "Next mission": "Nächste Mission",
   "Try again": "Noch ein Versuch",
@@ -4280,7 +4279,6 @@
  },
  "sharp battles": {
   "Sharp battles": "Knifflige Gefechte",
-  "Start battle": "Gefecht starten",
   "Next battle": "Nächstes Gefecht",
   "Six Trucks": "Sechs Laster",
   "Six trucks on the sand. The raiders never read the tide table.": "Sechs Laster im Sand. Und die Räuber lesen nie den Gezeitenkalender.",
@@ -4394,7 +4392,6 @@
   "Your own coast": "Deine eigene Küste",
   "Undo": "Rückgängig",
   "Redo": "Wiederholen",
-  "PLAY HERE": "HIER SPIELEN",
   "Deep sea": "Tiefes Meer",
   "Low ground": "Niederung",
   "Cliff": "Klippe",

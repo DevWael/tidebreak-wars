@@ -3542,7 +3542,6 @@
   "MISSIONS": "GÖREVLER",
   "Missions": "Görevler",
   "Mission": "Görev",
-  "Start mission": "Göreve başla",
   "Restart mission": "Görevi yeniden başlat",
   "Next mission": "Sonraki görev",
   "Try again": "Tekrar dene",
@@ -4280,7 +4279,6 @@
  },
  "sharp battles": {
   "Sharp battles": "Zekâ savaşları",
-  "Start battle": "Savaşı başlat",
   "Next battle": "Sonraki savaş",
   "Six Trucks": "Altı Kamyon",
   "Six trucks on the sand. The raiders never read the tide table.": "Kumda altı kamyon var. Akıncılar gelgit cetveline hiç bakmaz.",
@@ -4394,7 +4392,6 @@
   "Your own coast": "Kendi kıyınız",
   "Undo": "Geri al",
   "Redo": "Yinele",
-  "PLAY HERE": "BURADA OYNA",
   "Deep sea": "Derin deniz",
   "Low ground": "Alçak yerler",
   "Cliff": "Kayalık",

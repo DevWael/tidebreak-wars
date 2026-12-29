@@ -3542,7 +3542,6 @@
   "MISSIONS": "MISSIONS",
   "Missions": "Missions",
   "Mission": "Mission",
-  "Start mission": "Lancer la mission",
   "Restart mission": "Recommencer la mission",
   "Next mission": "Mission suivante",
   "Try again": "Réessayer",
@@ -4280,7 +4279,6 @@
  },
  "sharp battles": {
   "Sharp battles": "Combats rusés",
-  "Start battle": "Lancer le combat",
   "Next battle": "Combat suivant",
   "Six Trucks": "Six camions",
   "Six trucks on the sand. The raiders never read the tide table.": "Six camions sur le sable. Les pillards ne lisent jamais l'horaire des marées.",
@@ -4394,7 +4392,6 @@
   "Your own coast": "Votre propre côte",
   "Undo": "Annuler",
   "Redo": "Rétablir",
-  "PLAY HERE": "JOUER ICI",
   "Deep sea": "Mer profonde",
   "Low ground": "Terres basses",
   "Cliff": "Falaise",

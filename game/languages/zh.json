@@ -3459,7 +3459,6 @@
   "MISSIONS": "任务",
   "Missions": "任务",
   "Mission": "任务",
-  "Start mission": "开始任务",
   "Restart mission": "重新开始任务",
   "Next mission": "下一个任务",
   "Try again": "再试一次",
@@ -4194,7 +4193,6 @@
  },
  "sharp battles": {
   "Sharp battles": "奇谋之战",
-  "Start battle": "开始战斗",
   "Next battle": "下一场战斗",
   "Six Trucks": "六辆卡车",
   "Six trucks on the sand. The raiders never read the tide table.": "沙滩上有六辆卡车。那帮劫匪从来不看潮汐表。",
@@ -4308,7 +4306,6 @@
   "Your own coast": "你的海岸",
   "Undo": "撤销",
   "Redo": "重做",
-  "PLAY HERE": "在此开战",
   "Deep sea": "深海",
   "Low ground": "低地",
   "Cliff": "悬崖",

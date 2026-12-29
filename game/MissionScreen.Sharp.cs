@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 public sealed partial class MissionScreen
 {
     private Control _tiles = null!;
-    private Label _total = null!;
+    private Control _total = null!;
 
     private void SharpKey(HBoxContainer head, ButtonGroup group)
     {
@@ -21,7 +21,7 @@ public sealed partial class MissionScreen
     /// <summary>One of the two lists is seen: that of a campaign, or the twelve.</summary>
     private void Turn(bool sharp)
     {
-        _tiles.Visible = sharp;
+        _tiles.Visible = _total.Visible = sharp;
         _list.GetParentOrNull<Control>()!.Visible = !sharp;
         if (!sharp) return;
         foreach (Tile tile in _tiles.FindChildren("*", owned: false).OfType<Tile>()) if (tile.Battle == Chosen) tile.SetPressedNoSignal(true); // no text
@@ -46,28 +46,7 @@ public sealed partial class MissionScreen
 
     private void ShowSharp(MissionPlan battle)
     {
-        bool tight = Menu.Tight;
-        HBoxContainer head = Menu.Row(_briefing, 16);
-        Menu.Heading(head, battle.Title, tight ? 40 : 46).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        Menu.Sign(head, "star", 30, Menu.Gold); // no text
-        _total = Menu.Words(head, AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}"), 25, Menu.Gold, Look.Strong);
-        _total.Name = "Stars"; // no text
-
-        // The place lies in a corner of the picture.
-        TextureRect picture = Menu.Picture(_briefing, GD.Load<Texture2D>($"res://assets/menu/{PictureOf(battle)}.webp"), 0, 0, true);
-        (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill);
-        Edge(picture);
-        var map = new MissionMap(battle) { CustomMinimumSize = new Vector2(230, 190) };
-        picture.AddChild(map);
-        map.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 12);
-        var name = new ColorRect { Color = new Color(0.012f, 0.035f, 0.055f, 0.82f), MouseFilter = MouseFilterEnum.Ignore };
-        map.AddChild(name);
-        name.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide, LayoutPresetMode.Minsize, 2);
-        name.OffsetTop = -30;
-        Label where = Menu.Words(name, T(battle.Map), 18, Menu.Ink, Look.Strong);
-        where.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (where.HorizontalAlignment, where.VerticalAlignment) = (HorizontalAlignment.Center, VerticalAlignment.Center);
-
+        Scene(battle);
         VBoxContainer said = Menu.Column(_briefing, 0);
         var line = new Speaks(battle.Briefing[0], $"m_{battle.Id}_briefing0", 1, 0, 59) { Above = true }; // no text
         _lines.Add(line);
@@ -76,13 +55,15 @@ public sealed partial class MissionScreen
         HBoxContainer foot = Menu.Row(_briefing, 12);
         foot.AddChild(new StarPlate(battle, 0, (Campaign.StarsOf(battle) & 1) != 0) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.15f });
         for (int n = 1; n < 3; n++) foot.AddChild(new StarPlate(battle, n, (Campaign.StarsOf(battle) >> n & 1) != 0) { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+    }
 
-        Menu.Line(_briefing);
-        HBoxContainer last = Menu.Row(_briefing, 14);
-        Menu.Sign(last, "clock", 25, Menu.Gold); // no text
-        Menu.Words(last, Campaign.Won(battle) is { } won ? Records.Time(won.Seconds) : AsIs($"≈ {battle.Minutes}:00"), 22, Menu.Gold, Look.Strong);
-        Menu.Gap(last);
-        Menu.Key(last, T("Start battle"), () => Start?.Invoke(Chosen, BotLevel.Medium), tight ? 330 : 380, 62, Menu.Kind.Main, 27, "play").Name = "Start"; // no text
+    /// <summary>All stars of the sharp battles together.</summary>
+    private void Total(HBoxContainer foot)
+    {
+        HBoxContainer row = Menu.Row(foot, 8);
+        _total = row;
+        Menu.Sign(row, "star", 30, Menu.Gold); // no text
+        Menu.Words(row, AsIs($"{Campaign.Stars} / {3 * MissionPlan.Sharp.Length}"), 25, Menu.Gold, Look.Strong).Name = "Stars"; // no text
     }
 
     /// <summary>One battle in the list: its picture, its name and its stars.</summary>
