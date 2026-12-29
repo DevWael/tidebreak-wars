@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 /// Development only: the single long pictures of a match, and what was new in each. --firsts=PART,PART,... on --map=NAME with --teams=1v1v1...
 /// match: the first --minutes=2 from START on. kinds: each kind of unit and building of the countries that play is seen for the first time, fires and
 /// falls. powers: each big weapon of them. wild: what the land does. In real time and with 60 pictures a second, or a tick of the rules would hold up more pictures
-/// than for a player. --over=8 is the length from which a picture is told, in ms. With --headless the times are those of the program alone, with a renderer
+/// than for a player. --over=8 is the length from which a picture is told, in ms. --shaders tells first where most shaders were made. With --headless the times are those of the program alone, with a renderer
 /// the shaders that were made are counted too. See docs/smooth.md.
 /// </summary>
 public partial class Firsts(Main main, string parts) : Node
@@ -33,8 +33,8 @@ public partial class Firsts(Main main, string parts) : Node
         AudioServer.SetBusMute(0, true);
         Engine.MaxFps = 60;
         if (DisplayServer.GetName() == "headless") OS.LowProcessorUsageModeSleepUsec = 1; // no text
-        Rehearsal.Begin();
-        while (Rehearsal.Done.Methods == 0) await Frames(1); // as for somebody who has been in the menu for some seconds
+        // As for somebody who has been in the menu for some seconds. The menu begins with it when all else is ready.
+        while (Rehearsal.Done.Methods == 0) await Frames(1);
         Spent.Switch(true);
         GetTree().ProcessFrame += Begin;
         // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
@@ -57,7 +57,7 @@ public partial class Firsts(Main main, string parts) : Node
     private void Begin()
     {
         (_from, _translated, _collected) = (Stopwatch.GetTimestamp(), System.Runtime.JitInfo.GetCompilationTime(true).TotalMilliseconds, GC.GetTotalPauseDuration().TotalMilliseconds);
-        (_pieces, _shaders, _asked) = ((int)System.Runtime.JitInfo.GetCompiledMethodCount(true), Graphics.Compiled(), GC.GetAllocatedBytesForCurrentThread());
+        (_pieces, _shaders, _asked) = ((int)System.Runtime.JitInfo.GetCompiledMethodCount(true), Ahead.Shaders, GC.GetAllocatedBytesForCurrentThread());
         Spent.Take(_spent);
     }
 
@@ -69,7 +69,7 @@ public partial class Firsts(Main main, string parts) : Node
         if (_sets) { _sets = false; return; } // the work of this test itself
         if (!_counts || _from == 0) return;
         _all.Add(took);
-        ulong shaders = Graphics.Compiled() - _shaders;
+        ulong shaders = Ahead.Shaders - _shaders;
         if (took < _over && shaders == 0) return;
         Spent.To(Spent.Part.Rest);
         Spent.Take(_spent);
@@ -104,8 +104,8 @@ public partial class Firsts(Main main, string parts) : Node
         _counts = false;
         double[] order = [.. _all.Order()];
         if (order.Length == 0) { GD.Print($"FIRSTS {part}: no pictures"); return; }
-        GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
-        foreach (Slow s in _slow.OrderByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
+        GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, {_slow.Sum(s => (long)s.Shaders)} shaders made, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
+        foreach (Slow s in _slow.OrderByDescending(s => OS.GetCmdlineUserArgs().Contains("--shaders") ? s.Shaders : 0).ThenByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
             GD.Print($"  {s.Took,6:F1} ms at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
         main.ShowHome();
         await Frames(5);

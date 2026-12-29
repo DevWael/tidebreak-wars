@@ -7,7 +7,7 @@ namespace TidebreakWars.Game;
 /// <summary>
 /// Development only: where the time goes from START to the first picture. --loads="Salt Coast;Great Delta;Great Delta" starts
 /// one match after the other from the first screen, as a player does, and prints what each part of the loading took. With
-/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. --scenes is with the way in. "save 10" after a map plays
+/// --wait=SECONDS the map is chosen so long before; else he chooses and starts at the same moment. --scenes is with the way in. "quit" ends the program from the menu. "save 10" after a map plays
 /// that match to minute 10, saves it and loads it. --eight is with eight sides that are chosen in the menu. See docs/quick.md.
 /// </summary>
 public static class LoadClock
@@ -65,6 +65,7 @@ public partial class LoadTest(Main main, string[] maps) : Node
             for (int n = 0; n < maps.Length; n++)
             {
                 await Frames(3);
+                if (wait > 0 && maps[n] == "quit") { await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout); break; } // no text
                 if (wait > 0 && !maps[n].StartsWith("save")) main.ChooseForTest(maps[n]);
                 if (wait > 0 && !maps[n].StartsWith("save")) await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
                 if (MissionPlan.Find(maps[n]) is { IsSharp: true })
