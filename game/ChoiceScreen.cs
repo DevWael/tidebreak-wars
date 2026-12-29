@@ -89,7 +89,7 @@ public abstract partial class ChoiceScreen : Control
         Look.Plain(on, new Vector2(left, room.GetCenter().Y + Kit.Text * 0.36f), Shown(word), Menu.Letters(word, Kit.Text, room.End.X - left - 2, Look.Strong, true), colour, font: Look.Strong);
     }
 
-    /// <summary>The room for the picture of the map. The picture begins at its upper edge, whatever shape the map has.</summary>
+    /// <summary>The room for the picture of the map. Where the map has another shape than its room, the sea around it goes on, out of focus.</summary>
     private protected sealed partial class MapRoom : Control
     {
         private readonly Texture2D _picture;
@@ -99,6 +99,9 @@ public abstract partial class ChoiceScreen : Control
         public MapRoom(Texture2D picture)
         {
             (_picture, SizeFlagsVertical, MouseFilter) = (picture, SizeFlags.ExpandFill, MouseFilterEnum.Ignore);
+            AddChild(_around);
+            _around.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            _around.Material = new ShaderMaterial { Shader = _mirror };
             AddChild(Map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, Texture = picture });
             Resized += Fit;
         }
@@ -109,8 +112,16 @@ public abstract partial class ChoiceScreen : Control
         {
             _of = _picture.GetSize();
             Vector2 size = _of.X > 0 ? _of * Math.Min(Size.X / _of.X, Size.Y / _of.Y) : Size;
-            (Map.Size, Map.Position) = (size, new Vector2((Size.X - size.X) / 2, 0));
+            (Map.Size, Map.Position) = (size, ((Size - size) / 2).Round());
+            _around.Visible = _of.X > 0;
+            var mirror = (ShaderMaterial)_around.Material;
+            mirror.SetShaderParameter("map", _picture); // no text
+            mirror.SetShaderParameter("room", Size / size.Max(Vector2.One)); // no text
         }
+
+        // Beyond its edges the map is mirrored, darker and out of focus: nothing ends there, and nobody takes it for a part of the map.
+        private readonly ColorRect _around = new() { MouseFilter = MouseFilterEnum.Ignore };
+        private static readonly Shader _mirror = new() { Code = "shader_type canvas_item; uniform sampler2D map : filter_linear; uniform vec2 room; void fragment() { vec2 at = (UV - 0.5) * room + 0.5; vec2 out_ = max(-at, at - 1.0); float far = 0.004 + 0.2 * max(0.0, max(out_.x, out_.y)); vec3 c = vec3(0.0); for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) c += texture(map, 1.0 - abs(1.0 - abs(at + vec2(float(x), float(y)) * far))).rgb; COLOR = vec4(c / 49.0 * 0.55, 1.0); }" }; // no text
     }
 
     /// <summary>The key below the rows for one more person or computer, the same on every page.</summary>
@@ -142,7 +153,8 @@ public abstract partial class ChoiceScreen : Control
 
     /// <summary>One person or computer: a plate on which all of it stands. Its arrows and its cross come with the mouse, the keys or the controller, and their room is always there.</summary>
     /// <param name="also">What the row belongs to besides: the field whose list is open, or the key with the focus.</param>
-    internal sealed partial class RowPlate(Func<Control?> also) : HBoxContainer
+    /// <param name="side">The colour of its side, at its edge.</param>
+    internal sealed partial class RowPlate(Func<Control?> also, Color? side) : HBoxContainer
     {
         public bool Hot { get; private set; }
 
@@ -159,12 +171,16 @@ public abstract partial class ChoiceScreen : Control
 
         private bool Has(Control? part) => part != null && IsInstanceValid(part) && (part == this || IsAncestorOf(part));
 
-        public override void _Draw() => Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(0.55f, 0.78f, 0.90f, Hot ? 0.12f : 0.07f), new Color(0.55f, 0.75f, 0.84f, Hot ? 0.5f : 0.18f));
+        public override void _Draw()
+        {
+            Look.Part(this, new Rect2(Vector2.Zero, Size), new Color(0.55f, 0.78f, 0.90f, Hot ? 0.12f : 0.07f), new Color(0.55f, 0.75f, 0.84f, Hot ? 0.5f : 0.18f));
+            if (side is { } colour) DrawRect(new Rect2(Game.Language.Rtl ? Size.X : -4, 0, 4, Size.Y), colour);
+        }
     }
 
-    private protected RowPlate Plate(Container into, float high)
+    private protected RowPlate Plate(Container into, float high, Color? side = null)
     {
-        var plate = new RowPlate(() => IsInstanceValid(_under) ? _under : _byKeys ? GetViewport().GuiGetFocusOwner() : null) { CustomMinimumSize = new Vector2(0, high) };
+        var plate = new RowPlate(() => IsInstanceValid(_under) ? _under : _byKeys ? GetViewport().GuiGetFocusOwner() : null, side) { CustomMinimumSize = new Vector2(0, high) };
         into.AddChild(plate);
         return plate;
     }
@@ -316,6 +332,13 @@ public abstract partial class ChoiceScreen : Control
     {
         if (input is InputEventMouseButton { Pressed: true }) _byKeys = false;
         if (input is not InputEventKey { Pressed: true } pressed) return;
+        if (_window is OwnScreen draws) // a whole page of its own
+        {
+            if (pressed.PhysicalKeycode != Key.Escape) return;
+            GetViewport().SetInputAsHandled();
+            draws.Leave();
+            return;
+        }
         _byKeys = true;
         if (pressed.PhysicalKeycode == Key.Escape && _list != null) { GetViewport().SetInputAsHandled(); CloseList(); }
         else if (pressed.PhysicalKeycode == Key.Escape && LeaveField()) GetViewport().SetInputAsHandled();

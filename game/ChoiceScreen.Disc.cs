@@ -36,26 +36,6 @@ public abstract partial class ChoiceScreen
             OpenParts(under, (T($"Colour: {whose}"), 3, shades), (T("Start place"), 3, spots));
         });
 
-    /// <summary>The sign of a team, as in the match: the own one is green, the others have the shapes of docs/teams.md in red. With two teams a shield is enough, full for the own side.</summary>
-    /// <param name="used">The teams of all who play, in the order of the match.</param>
-    private protected static void PaintTeam(CanvasItem on, Rect2 room, int team, int own, int[] used)
-    {
-        int[] others = [.. used.Distinct().Where(t => t != own)];
-        int at = Array.IndexOf(others, team);
-        Color colour = team == own ? Kit.Ally : Kit.Enemy;
-        Vector2 middle = room.GetCenter();
-        if (others.Length < 2 && (team == own || at >= 0))
-        {
-            Vector2[] shield = [.. ((ReadOnlySpan<(float X, float Y)>)[(0, -12), (10, -8), (10, 1), (6, 8), (0, 13), (-6, 8), (-10, 1), (-10, -8)]).ToArray().Select(p => middle + new Vector2(p.X, p.Y))];
-            if (team == own) on.DrawColoredPolygon(shield, colour);
-            on.DrawPolyline([.. shield, shield[0], shield[1]], colour, 2.4f, true);
-            return;
-        }
-        // Who has nobody yet gets the shapes that are left.
-        if (at < 0) at = others.Length + Enumerable.Range(0, team).Count(t => t != own && !others.Contains(t));
-        Sides.Draw(on, middle, 10.5f, team == own ? Sign.Circle : (Sign)Math.Min(at + 1, (int)Sign.Bars), colour, Kit.Ground);
-    }
-
     private void Take(Action<int?> set, int? what) { CloseList(); set(what); }
 
     /// <summary>One person or computer of a row: the small face of the commander with the flag in its corner, and the name.</summary>
@@ -67,9 +47,10 @@ public abstract partial class ChoiceScreen
         /// <summary>This is the player at this computer.</summary>
         public bool Mine { get; init; }
 
+        private const float TwoLines = 52; // from this height on
         /// <summary>One size for all rows of a page: the one with which every country has room.</summary>
         private static int LettersIn(float room, float high) =>
-            Nation.All.Select(n => Shown(n.Name)).All(n => Look.Wide(n, Kit.Text, Look.Strong) <= room || high >= 60 && InTwo(n, room).All(l => Look.Wide(l, Kit.Text, Look.Strong) <= room)) ? Kit.Text : Kit.Small;
+            Nation.All.Select(n => Shown(n.Name)).All(n => Look.Wide(n, Kit.Text, Look.Strong) <= room || high >= TwoLines && InTwo(n, room).All(l => Look.Wide(l, Kit.Text, Look.Strong) <= room)) ? Kit.Text : Kit.Small;
 
         protected override void Paint()
         {
@@ -92,7 +73,7 @@ public abstract partial class ChoiceScreen
             }
             string whole = Shown(called ?? nation?.Name ?? T("Surprise"));
             int size = LettersIn(right - left, Size.Y);
-            string[] lines = Size.Y >= Kit.High && Look.Wide(whole, size, Look.Strong) > right - left ? InTwo(whole, right - left) : [whole];
+            string[] lines = Size.Y >= TwoLines && Look.Wide(whole, size, Look.Strong) > right - left ? InTwo(whole, right - left) : [whole];
             for (int n = 0; n < lines.Length; n++) Look.Plain(this, new Vector2(left, Size.Y / 2 + size * (0.36f + 1.15f * (n - (lines.Length - 1) * 0.5f))), lines[n], Menu.Letters(lines[n], size, right - left, Look.Strong, true), Mine ? Kit.Chosen : Kit.Rest, font: Look.Strong);
             if (!Disabled && !Rests) Look.Icon(this, "right", new Vector2(Size.X - 14, Size.Y / 2), 18, IsHovered() ? Colors.White : Kit.Chosen);
         }

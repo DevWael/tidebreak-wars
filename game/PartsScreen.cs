@@ -53,7 +53,7 @@ public sealed partial class PartsScreen : Control
         Menu.Rule(rules, "Part5", T("Wild land"), ["", ""], 1, 1, _ => View("wild"), _ => { }, T("Not on this map"));
         Menu.Gap(rules);
         HBoxContainer colours = Menu.Row(rules, 8);
-        foreach (Color colour in (Color[])[Kit.Rest, Kit.Quiet, Kit.Chosen, Kit.Changed, Kit.Ally, Kit.Enemy, Kit.Warning]) colours.AddChild(new ColorRect { Color = colour, CustomMinimumSize = new Vector2(0, Kit.Low), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        foreach (Color colour in (Color[])[Kit.Rest, Kit.Quiet, Kit.Chosen, Kit.Changed, Kit.Ally, Kit.Enemy, Kit.Warning, Kit.Corner]) colours.AddChild(new ColorRect { Color = colour, CustomMinimumSize = new Vector2(0, Kit.Low), SizeFlagsHorizontal = SizeFlags.ExpandFill });
 
         // ---- Letters, a field, signs ----
         foreach (int size in (int[])[Kit.Great, Kit.Page, Kit.Title]) Menu.Heading(rest, T("Tidebreak"), size);
@@ -69,6 +69,7 @@ public sealed partial class PartsScreen : Control
         Menu.Words(rest, T("This save is damaged and cannot be loaded."), Kit.Small, Kit.Warning, wrap: 300);
         rest.AddChild(new HSlider { Value = 60, CustomMinimumSize = new Vector2(0, 36) });
         Menu.Cap(Menu.Row(rest), "F");
+        Menu.Quietly(Menu.Row(rest), "192.168.1.20", () => { }, "copy"); // no text
         Menu.Gap(rest);
 
         HBoxContainer foot = Menu.Row(body, 16);
