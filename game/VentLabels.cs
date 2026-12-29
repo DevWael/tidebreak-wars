@@ -38,10 +38,12 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             _said[v] = state;
             // Its plate is there under the mouse, with Alt, and while something happens to it. Else the light and the small map say enough.
             if (!_held.TryGetValue(v, out var held) || held.Owner != owner) _held[v] = held = (owner, _held.ContainsKey(v) ? Clock : -100);
-            if (!changes && !now.Contested[v] && Clock - held.Since > Told && !Battle.ShowsNames(foot, Match.VentRadius / 1000f)) continue;
+            bool words = Battle.ShowsNames(foot, Match.VentRadius / 1000f);
+            if (!changes && !now.Contested[v] && Clock - held.Since > Told && !words) continue;
+            if (!words) name = state = ""; // then the sign and the bar say enough
             float low = Language.IsEnglish ? 0 : 5; // letters with more above and below their line
-            float wide = Math.Max(Wide(name, Kit.Small, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
-            var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, (changes || now.Contested[v] ? 52 : 44) + low);
+            float wide = !words ? 64 : Math.Max(Wide(name, Kit.Small, Title), Wide(state, Kit.Mark) + (shown >= 0 ? 18 : 0)) + 46;
+            var box = new Rect2(at.X - wide / 2, at.Y - 30, wide, words ? (changes || now.Contested[v] ? 52 : 44) + low : changes || now.Contested[v] ? 48 : 40);
             // The whole name stays on the screen, and never half under a panel.
             box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
             if (Hud.IsUnderPanel(box)) continue;
@@ -50,9 +52,9 @@ public sealed partial class VentLabels(Hud hud) : HudPart(hud)
             Color edge = now.Contested[v] ? Gold : colour;
             Part(this, box, new Color(Dark, 0.80f), new Color(edge, owner < 0 && !now.Contested[v] ? 0.35f : 0.85f), 1.4f);
             Corners(this, box);
-            Icon(this, "vent", new Vector2(box.Position.X + 18, box.Position.Y + 21), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);
+            Icon(this, "vent", new Vector2(box.Position.X + (words ? 18 : wide / 2), box.Position.Y + (words ? 21 : 19)), 25, owner < 0 ? new Color(Ink, 0.55f) : colour);
             Plain(this, box.Position + new Vector2(35, 19), name, Kit.Small, Ink, font: Title);
-            if (shown >= 0) Sides.Draw(this, box.Position + new Vector2(42, 30.5f + low), 5.5f, shown);
+            if (shown >= 0) Sides.Draw(this, box.Position + (words ? new Vector2(42, 30.5f + low) : new Vector2(11, 11)), 5.5f, shown);
             Plain(this, box.Position + new Vector2(shown >= 0 ? 53 : 35, 36 + low), state, Kit.Mark, now.Contested[v] ? Gold : Quiet);
             if (!changes && !now.Contested[v]) continue;
             // The bar fills towards the side that is taking the vent.

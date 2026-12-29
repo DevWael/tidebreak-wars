@@ -162,7 +162,7 @@ public sealed partial class TogetherScreen
         if (_shown.Running == null) return;
         MatchSetup frame = _shown.Frame;
         (string Id, string Name, bool Now, Action Take)[] all = [("DuelBases", T("With bases"), frame is { Harbour: false, Mode: MatchMode.Bases }, () => MatchChoice.SetBases(true)), ("DuelHarbour", T("King of the harbour"), frame.Harbour, MatchChoice.SetHarbour), ("DuelVents", T("Vents only"), frame.Mode == MatchMode.Vents, () => MatchChoice.SetBases(false))]; // no text
-        SetField("Duels", "", all.First(d => d.Now).Name, [.. all.Select(d => d.Name)], under => OpenList(under, T("Match"), 1, // no text
+        SetField("Duels", "", all.First(d => d.Now).Name, under => OpenList(under, T("Match"), 1, // no text
             [.. all.Select(d => (d.Id, d.Name, "", true, d.Now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); TakeMap(d.Take); })))]), IsHost);
     }
 

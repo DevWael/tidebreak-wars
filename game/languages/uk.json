@@ -2455,7 +2455,7 @@
    "many": "{0}: до перемоги {1} очок",
    "other": "{0}: до перемоги {1} очки"
   },
-  "Game speed {0}x": "Швидкість гри {0}x",
+  "Game speed ×{0}": "Швидкість гри ×{0}",
   "You are watching. Esc: menu": "Ви спостерігаєте. Esc: меню",
   "PLANNING   {0}: start": "ПЛАН   {0}: старт",
   "Blue: floods later.   Yellow: dries later": "Синє: затопить згодом.   Жовте: висохне згодом",

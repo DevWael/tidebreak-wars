@@ -76,10 +76,10 @@ internal sealed partial class OwnScreen : Control
         AddLand(three);
 
         SlabFoot steel = SlabFoot.Under(body, Leave);
-        HBoxContainer foot = steel.Keys;
-        (_undo = Menu.Key(foot, T("Undo"), _paper.Undo, 0, Kit.High, size: Kit.Text, icon: "reverse")).Name = "Undo"; // no text
-        (_redo = Menu.Key(foot, T("Redo"), _paper.Redo, 0, Kit.High, size: Kit.Text, icon: "again")).Name = "Redo"; // no text
-        Button new_ = Menu.Key(foot, T("New", "coast"), OpenNew, 0, Kit.High, size: Kit.Text, icon: "plus");
+        (_undo = steel.Small(T("Undo"), "reverse", _paper.Undo)).Name = "Undo"; // no text
+        (_redo = steel.Small(T("Redo"), "again", _paper.Redo)).Name = "Redo"; // no text
+        foreach (Button key in (Button[])[_undo, _redo]) foreach (string part in (ReadOnlySpan<string>)["font_disabled_color", "icon_disabled_color"]) key.AddThemeColorOverride(part, new Color(Kit.Quiet, 0.5f)); // no text
+        Button new_ = steel.Small(T("New", "coast"), "plus", OpenNew);
         new_.Name = "NewPaper"; // no text
         _play = steel.Begin(T("Done"), Play);
         _play.Name = "PlayHere"; // no text

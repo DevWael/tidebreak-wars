@@ -39,10 +39,10 @@ public sealed partial class GroupBar(Hud hud) : HudPart(hud)
             float made = Battle.GroupMade.Number == number ? Mathf.Clamp(1 - (float)(Battle.Seconds - Battle.GroupMade.At) / 0.9f, 0, 1) : 0;
             if (made > 0) { DrawRect(box.Grow(-1), new Color(Sea, 0.4f * made)); DrawRect(box.Grow((1 - made) * 9), new Color(Sea, made), false, 2); }
             // The key of the group, what they are, and how many.
-            if (Pad.InUse) Plain(this, box.Position + new Vector2(9, 27), Pad.OfGroup(number), Kit.Text, Ink, font: Title); else Look.Cap(this, box.Position + new Vector2(6, 2), Pad.OfGroup(number));
+            if (Pad.InUse) Plain(this, box.Position + new Vector2(9, 27), Pad.OfGroup(number), Kit.Text, Ink, font: Title); else Look.Cap(this, box.Position + new Vector2(6, 2), Pad.OfGroup(number), Kit.Small);
             int main = units.GroupBy(i => now.Type[i]).MaxBy(g => g.Count())!.Key;
             Icon(this, Icons.Of(Battle.Match.World.Types[main]), box.Position + new Vector2(47, 18), 24, Ink);
-            Plain(this, box.Position + new Vector2(WideTab - 8, 26), $"×{units.Length}", Kit.Text, Ink, HorizontalAlignment.Right, Strong); // no text
+            Plain(this, box.Position + new Vector2(WideTab - 8, 26), $"×{units.Length}", Kit.Text, Ink, HorizontalAlignment.Right, Title); // no text
             // Once somebody is hurt: the bar is the health of all together, the notch that of the weakest.
             float all = units.Average(i => now.Health[i]), least = units.Min(i => now.Health[i]);
             var bar = new Rect2(box.Position + new Vector2(5, High - 10), WideTab - 10, 6);
