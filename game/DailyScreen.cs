@@ -99,10 +99,7 @@ public sealed partial class DailyScreen(DateOnly chosen) : Control
         Daily day = Daily.Of(_chosen);
         DailyFace.Add(side, day, 560, true);
 
-        HBoxContainer foot = Menu.Row(body, 18);
-        Menu.Key(foot, T("Back"), () => Closed?.Invoke(), 170, Kit.High, size: Kit.Text, icon: "back").SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        Menu.Gap(foot);
-        Menu.Key(foot, T("START"), () => Play?.Invoke(day), 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
+        SlabFoot.Under(body, () => Closed?.Invoke()).Begin(T("START"), () => Play?.Invoke(day));
     }
 
     private void AddMonth(HBoxContainer into, Dictionary<int, DayResult> days, DateOnly today)
