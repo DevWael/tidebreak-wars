@@ -45,6 +45,8 @@ One against one, each match played twice with the sides changed, 200 matches for
 
 - **The levels stay in order** (Wadden Sea, 100 each): Admiral beats Hard in 95, Hard beats Medium in 100.
 - **No gain on the big coast and in teams:** Storm Coast 49.4 % ± 3.5 (80 matches, 75 of them not over after 32 minutes and given to whoever owned three fifths of everything), 2 against 2 on Salt Coast 48.8 % ± 5.3 (40).
+- **Unlimited money:** 47.9 % ± 5.4 in 48 matches, so no gain there.
+- **The ten characters stay ten:** after ten minutes against Admiral a stranger names the right commander in 68 % of 200 matches, and in 72 % of the same matches before. The difference is within chance.
 - **How much is right?** With 40 % instead of 15 % it won 52.5 % and 60.8 %, with 4 % 66.2 % and 58.3 %, with 15 % 65.8 % and 62.5 % in the same 120 matches each.
 - **Not measured:** more than two sides, other speeds of the sea, survival, and whether a person finds it clever.
 
