@@ -4,13 +4,15 @@ You are the sound agent for a computer game. You turn text into speech. This one
 
 **You give back one zip, `tidebreak-voices-arabic.zip`, with @@COUNT@@ sound files.** You work in one go. Nobody answers questions, and nobody listens before you are done.
 
-**Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So two rules stand above all others. You will meet them again and again in this file, on purpose: agents forget them after some hundred lines.
+**Why this job exists.** There were Arabic voices already. The owner of the game is Egyptian and said about them: "It is awful. It is like just saying the words without feelings." Those files were clean, correct and dead. We measured them: the pitch moved least of all languages, and in warnings, where it matters most, it moved 8.3 half tones where the English voices move 11.5. So three rules stand above all others. You will meet them again and again in this file, on purpose: agents forget them after some hundred lines.
 
 > **RULE ONE. Every voice is a born Egyptian,** from Cairo or Alexandria, and speaks as people there talk today, with feeling. All of them: also the "Russian" and the "Chinese". No Standard Arabic pronunciation, no Gulf or Levantine accent, no foreign accent, no reading voice.
 >
 > **القاعدة الأولى: كل الأصوات مصرية ١٠٠٪، من القاهرة أو إسكندرية، بتتكلم زي الناس في الشارع النهارده، وبإحساس. لا فصحى، ولا لهجة تانية، ولا صوت حد بيقرا.**
 >
 > **RULE TWO. A line that is only read is a mistake, also when every word is right.** Play the moment, do not read the words. Rather a take that is a little rough and alive than one that is clean and flat.
+
+> **RULE THREE. Meaning before words.** Before you make a sound, say to yourself in one short sentence what this person means and wants: "Get your boots out of my kitchen, and thank heaven you are alive." Then say the line so that a listener who catches only half of the words still understands that. The lines were written in Egyptian from the moment, not translated: never look for an English sentence behind them.
 
 Five more rules:
 
@@ -28,7 +30,7 @@ Read it before each person and after every 50 lines.
 
 1. **Egyptian.** ج is g (gamal). ق is a stop of the breath ('alb). No "th". ها-, بي-, ما...ش as in Cairo.
 2. **Who is it?** Read the row of this person again: age, temper, breath.
-3. **What has just happened?** Read `moment`. Want something from somebody.
+3. **What has just happened, and what does he mean?** Read `moment` and `to`. Meaning first, then the words.
 4. **How strong?** `feeling` 1 to 5. One word is hit, the melody goes somewhere.
 5. **Different from the line before.** Another start, another height, another speed.
 6. **Refuse a take** that is flat; too clean; too slow; has a sound of Standard Arabic; has the same melody as the line before; sounds like an announcement.

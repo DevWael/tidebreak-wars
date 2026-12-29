@@ -53,6 +53,7 @@ def build(so_far=False):
     span = {}
     for l in (HERE / "range.txt").read_text(encoding="utf-8").splitlines():
         p, melody, files = l.split(" | "); quiet, funny, danger = files.split()
+        if not {quiet, funny, danger} <= set(words): continue
         span[p] = f"{melody} The whole range: quiet, {words[quiet]} Funny: {words[funny]} Danger: {words[danger]}"
     people = "\n".join(f"{l} {span.get(l.split(' | ')[0], '')}".strip() for l in people.splitlines())
     for p in order:
