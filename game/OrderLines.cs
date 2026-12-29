@@ -48,6 +48,9 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         DrawTrail(now);
     }
 
+    /// <summary>The signs say what, their colour how it stands. The words are there for all with the key for plans, else only for the sign under the mouse.</summary>
+    private bool Speaks(Vector2 sign) => Battle.ShowsPlans || !Battle.PointerOnScreen && sign.DistanceTo(Hud.Mouse) < 40;
+
     private Vector2? OnScreen(Vector3 place) => Battle.SignAt(place);
 
     private void DrawRoute(GroupRoute route, Step[] steps, float strength)
@@ -83,7 +86,7 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
             {
                 DrawCircle(waits, 13, new Color(Dark, 0.85f * strength));
                 Icon(this, "wait", waits, 17, new Color(Gold, strength));
-                Plate(this, waits + new Vector2(24, 6), T($"waits {Minutes(leg.Wait)} for the sea"), Kit.Mark, new Color(Gold, strength));
+                if (Speaks(waits)) Plate(this, waits + new Vector2(24, 6), T($"waits {Minutes(leg.Wait)} for the sea"), Kit.Mark, new Color(Gold, strength));
             }
 
             void Finish()
@@ -160,10 +163,10 @@ public sealed partial class OrderLines(Hud hud) : HudPart(hud)
         {
             // Counted from now, because the time of arrival would tell how far an unknown way is.
             int turns = Battle.Tides.Still ? 0 : Battle.Tides.TicksUntil((TidePhase)step.Order.Cell, now.Tick);
-            if (turns > 0) Plate(this, at + new Vector2(30, 1), T($"{TideClock.NameOf((TidePhase)step.Order.Cell)} in {Minutes(turns)}"), Kit.Mark, new Color(Ink, strength));
+            if (turns > 0 && Speaks(at)) Plate(this, at + new Vector2(30, 1), T($"{TideClock.NameOf((TidePhase)step.Order.Cell)} in {Minutes(turns)}"), Kit.Mark, new Color(Ink, strength));
             return;
         }
-        if (leg == null || leg.Blind || !details && leg.Risk == Risk.None && leg.Found) return;
+        if (leg == null || leg.Blind || !Speaks(at)) return;
         Plate(this, at + new Vector2(30, 1), leg.Found ? T($"in {Minutes(Math.Max(0, leg.Arrive - now.Tick))}") : T("no way there"), Kit.Mark, new Color(leg.Found ? Ink : Bad, strength));
         if (Warning(leg) is { } warning) Plate(this, at + new Vector2(30, 24), warning, Kit.Mark, new Color(Bad, strength));
     }
