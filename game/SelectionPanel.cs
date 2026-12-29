@@ -72,7 +72,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         int[] same = [.. Battle.Selected.Where(i => now.Type[i] == type.Index).Order()];
         if (same.Length == 0) return;
         bool alone = same.Length == Battle.Selected.Count;
-        PaintPicture(card, type, same.Length, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
+        PaintPicture(card, type, alone && type.IsBuilding, alone && same.Length == 1 && !type.IsBuilding ? same[0] : -1);
         bool works = type.IsBuilding && Battle.Base != null;
         float side = works && HasWork(type) ? WorkWide : 0;
         var middle = new Rect2(card.Position.X + Pad + PictureWide + Between, card.Position.Y + Pad, card.Size.X - PictureWide - Pad * 2 - Between - (side > 0 ? side + Between : 0), High - Pad * 2);
@@ -85,7 +85,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
 
     /// <param name="named">The name stands beside the picture already.</param>
     /// <param name="unit">The only one: a mission can call him something else.</param>
-    private void PaintPicture(Rect2 card, UnitType type, int count, bool named, int unit)
+    private void PaintPicture(Rect2 card, UnitType type, bool named, int unit)
     {
         var frame = new Rect2(card.Position.X + Pad, card.Position.Y + Pad, PictureWide, High - Pad * 2);
         Photo(this, type, frame, Colors.White, 0.5f);
@@ -96,7 +96,6 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             string name = unit >= 0 ? Big(type, unit) : Big(type);
             float left = strip.Size.X - 17, wide = Wide(name, Kit.Text, Title);
             Plain(this, strip.Position + new Vector2(9, 22), name, wide > left ? Math.Max(Language.IsEnglish ? Kit.Small : 10, (int)(Kit.Text * left / wide)) : Kit.Text, Ink, font: Title);
-            if (count > 1) Count(this, frame.Position, count);
         }
         DrawRect(frame, Hovers(frame) ? Ink : Kit.Corner, false, 1.5f);
         bool more = Battle.Selected.Select(i => Battle.Now.Type[i]).Distinct().Count() > 1;
@@ -203,7 +202,7 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
             var photo = new Rect2(tile.Position + new Vector2(3, 3), broad ? 66 : wide - 6, high - 6 - (hurt || broad ? foot - 3 : 0));
             Photo(this, type, photo, Colors.White, 0.42f, 1.15f);
             if (broad) Plain(this, new Vector2(photo.End.X + 9, photo.Position.Y + 30), $"×{units.Length}", Kit.Title, Ink, font: Title);
-            else Count(this, photo.Position, units.Length);
+            else if (units.Length > 1) Count(this, photo.Position, units.Length);
             // The ones that the place under the mouse would cost.
             if (drowns)
             {
