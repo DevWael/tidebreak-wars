@@ -146,10 +146,13 @@ public sealed partial class SetupScreen
         Wishes(row, at + 1, _tight ? 84 : 96);
     }
 
+    // Seven of them fill the page and no more.
+    private float RowHigh => _tight ? Kit.Tall : 80;
+
     private void AddComputer(VBoxContainer rows, int at, Seat seat)
     {
         HBoxContainer row = Menu.Row(rows, _tight ? 4 : 8);
-        var key = new FaceKey(Nation.Find(seat.Country), seat.Country == null || Nation.Find(seat.Country) == null ? null : MatchChoice.NameOf(at + 1)) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, Kit.Tall), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+        var key = new FaceKey(Nation.Find(seat.Country), seat.Country == null || Nation.Find(seat.Country) == null ? null : MatchChoice.NameOf(at + 1)) { Name = $"Country{at + 1}", CustomMinimumSize = new Vector2(120, RowHigh), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
         key.Pressed += () =>
         {
             Main.Click();
@@ -162,7 +165,7 @@ public sealed partial class SetupScreen
         Wishes(row, at + 1, 72);
         Field(row, $"TeamOf{at + 1}", 60, true, (on, room) => PaintNumber(on, room, seat.Team + 1, seat.Team == 0 ? Kit.Ally : Kit.Enemy), under => OpenList(under, MatchChoice.NameOf(at + 1), 2, // no text
             [.. Enumerable.Range(0, MatchChoice.Teams).Select(t => ($"Team{at + 1}{t + 1}", T($"Team {t + 1}"), t == 0 ? T("With you") : "", true, seat.Team == t, (Action<CanvasItem, Rect2>?)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => Change(() => MatchChoice.SetSeat(at, seat with { Team = t })))))])); // no text
-        AwayKey(row, $"Level{at + 1}Closed", Kit.Tall, () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null }))); // no text
+        AwayKey(row, $"Level{at + 1}Closed", RowHigh, () => Change(() => MatchChoice.SetSeat(at, seat with { Level = null }))); // no text
     }
 
     /// <summary>The field for the colour and the start place of a computer, or of the player: then the colour is not left to chance.</summary>
