@@ -109,6 +109,14 @@ public sealed partial class FilmStrip(Main main) : Node
         view.UseDebanding = true; // the evening sky is one long soft change of colour
         view.Scaling3DScale = 1;  // as many points as the window has, also when that is more than the settings allow
         AddChild(Whole());
+        // Wind and waves follow the clock of the engine, which has run for a different time in each run until here. It begins again where this setting says, so for a moment that is at once.
+        const string rolls = "rendering/limits/time/time_rollover_secs"; // no text
+        Variant usual = ProjectSettings.GetSetting(rolls, 3600.0);
+        RenderingServer.RenderLoopEnabled = true;
+        ProjectSettings.SetSetting(rolls, 0.0001);
+        await Frame();
+        await Frame();
+        ProjectSettings.SetSetting(rolls, usual);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         double ends = film.InShot + wanted[2]; // it has already moved for a moment, so that nothing jumps in the first picture
         Eye eye = main.FilmWork!.Show.Eye!.Value;
