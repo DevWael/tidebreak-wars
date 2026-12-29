@@ -31,7 +31,7 @@ public partial class Main : Node
     public static string Version => ProjectSettings.GetSetting("application/config/version", "?").AsString();
     private int _rateFrames;
     private readonly Music _music = new();
-    private static AudioStreamPlayer? _click;
+    private static AudioStreamPlayer? _click, _point;
     private readonly AudioStreamPlayer _sample = new();
     private double _sampleLeft;
 
@@ -40,6 +40,7 @@ public partial class Main : Node
         GetTree().AutoAcceptQuit = false; // closing the window saves the match first: see CloseGame
         AddChild(_music);
         AddChild(_click = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -2 }); // no text
+        AddChild(_point = new AudioStreamPlayer { Bus = "Effects", Stream = Sounds.Load("click"), VolumeDb = -20, PitchScale = 1.5f }); // no text
         AddChild(_sample);
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
@@ -760,4 +761,7 @@ public partial class Main : Node
 
     /// <summary>The sound of a button.</summary>
     internal static void Click() => _click?.Play();
+
+    /// <summary>The mouse has come onto a key: the same sound, far away.</summary>
+    internal static void Point() => _point?.Play();
 }
