@@ -148,7 +148,7 @@ public static class Keys
         [Act.ZoomIn] = new(N("Zoom in"), Key.Kp8, Key.Equal),
         [Act.ZoomOut] = new(N("Zoom out"), Key.Kp2, Key.Minus),
         [Act.ResetView] = new(N("Normal view"), Key.Kp5, Key.Backslash, N("The distance and the rotation of Settings, Gameplay")),
-        [Act.Base] = new(N("Go to the base"), Key.H, default),
+        [Act.Base] = new(N("Go to the base"), Key.H, Key.Home),
         [Act.LastEvent] = new(N("Last event, again: the one before"), Key.Space, default),
         [Act.View1] = new(N("Saved view 1"), Key.J, default, N("With Ctrl it saves the view")),
         [Act.View2] = new(N("Saved view 2"), Key.K, default, N("With Ctrl it saves the view")),

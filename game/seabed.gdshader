@@ -69,7 +69,7 @@ void fragment() {
 	if (stuff > 1.5) {
 		// Coral: thousands of cups, pale where it grows, with folds between them. From some metres away they melt together.
 		float near = smoothstep(16.0, 3.0, -VERTEX.z), cups = texture(paper_map, body.xz * 1.7 + body.y * vec2(1.1, 1.4)).r, folds = texture(paper_map, body.zx * 0.9 + body.y * vec2(-0.8, 0.7)).g;
-		skin = pow(paint, vec3(1.22)) * (0.60 + 0.75 * mix(0.5, smoothstep(0.30, 0.68, cups), near) + 0.45 * smoothstep(0.35, 0.62, folds)) * (0.8 + 0.4 * spots);
+		skin = pow(max(paint, 0.0), vec3(1.22)) * (0.60 + 0.75 * mix(0.5, smoothstep(0.30, 0.68, cups), near) + 0.45 * smoothstep(0.35, 0.62, folds)) * (0.8 + 0.4 * spots);
 	}
 	// Under water it lives. In the air its colours are gone within minutes: weed is brown and black, coral is dull.
 	float lives = smoothstep(-0.12, 0.25, sea_line.x - high), wet = smoothstep(sea_line.y + 0.35, sea_line.y - 0.05, high);

@@ -67,6 +67,20 @@ public partial class SelfTest
         (int haze, int glow) = battle.LoadOfShots;
         GD.Print($"     400 hits of rockets in one moment: {cost:F1} ms, {haze} of {Effects.MostHaze} that cover, {glow} of {Effects.MostGlow} that shine");
         Check("a great battle has a limit", haze <= Effects.MostHaze && glow <= Effects.MostGlow);
+        // Smoke is thin over whoever lives, and thick again where he fell.
+        world.Health[target] = world.TypeOf(target).Health * 100;
+        battle.ReadForShow();
+        await Frames(2);
+        Clearings living = battle.Smoke.Living;
+        Vector3 there = battle.Now.Place[target];
+        float over = living.At(there), beside = living.At(there + new Vector3(0, 0, 60));
+        world.Alive[target] = false;
+        battle.ReadForShow();
+        await Frames(2);
+        Check("smoke is thin over the living, and only there", over > 0.9f && beside < 0.1f && living.At(there) < 0.1f, $"{over:F2} over it, {beside:F2} beside it, {living.At(there):F2} when it is gone");
+        began = Time.GetTicksUsec();
+        for (int n = 0; n < 50; n++) living.Show(battle.Now, world.Types, new Rect2(there.X - 200, there.Z - 200, 400, 400), new Vector3(n * 5, 150, 0), 0);
+        GD.Print($"     where the living stand, {battle.Now.Alive.Take(battle.Now.Count).Count(a => a)} units: {(Time.GetTicksUsec() - began) / 50000.0:F2} ms each time");
         await Frames(4);
     }
 }

@@ -31,6 +31,7 @@ uniform float half_way = 1.0; // how far the last wheel is from the middle
 uniform float flaps; // how far the wings of a bird beat. Its parts 4 and 5 are the right wing and its tip, 6 and 7 the left one
 
 varying flat vec3 team;
+varying flat vec3 rim; // the thin edge of light, and at night half the light of its lamps. One value for both: a shader has room for 32
 varying flat float enemy;
 varying flat float country; // whose paint it wears; 10 is nobody
 varying flat float burnt;
@@ -73,6 +74,7 @@ void vertex() {
 	body = VERTEX;
 	facing = NORMAL;
 	team = COLOR.rgb - 2.0 * over;
+	rim = mix(0.10 + 0.55 * team, night.x > 0.0 ? 0.48 * lamp_of(team) : vec3(0.0), night.x) * 0.62 * (1.0 + 0.7 * night.x);
 	enemy = enemy_of(mod(COLOR.a, 32.0));
 	country = country_of(mod(COLOR.a, 32.0));
 	burnt = told.a;
@@ -235,10 +237,12 @@ void fragment() {
 	EMISSION = shining(colour.rgb * colour.a * (2.2 + 2.0 * fine * night.x)) * (1.0 - burnt) + mist_colour.rgb * mist;
 	// A thin edge of light in the colour of the side, where the hull turns away: in a crowd one sees where each ends.
 	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
-	EMISSION += (0.10 + 0.55 * team) * edge * edge * 0.62 * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud * (1.0 - 0.6 * night.x);
+	EMISSION += rim * edge * edge * far * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25) * under_cloud;
 	if (night.x > 0.0) {
 		// In the dark a unit keeps a little light of its own, and its marks more, so that nobody has to look for it.
 		vec3 lit = lamps((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
 		EMISSION += painted * (lit + night.x * mix(vec3(0.13, 0.145, 0.17), vec3(0.42), trim)) * (1.0 - 0.7 * burnt);
+		// Its marks are lamps: they shine in the colour of the side, on top more than on the sides, and the roofs have a breath of it. So one counts hulls, not a dark knot.
+		EMISSION += 2.0 * rim * night.x * (0.50 * trim * mix(0.30, 1.0, smoothstep(0.1, 0.9, facing.y)) + 0.07 * smoothstep(0.2, 0.9, facing.y)) * (1.0 - burnt) * (1.0 - mist) * max(sight, 0.25);
 	}
 }

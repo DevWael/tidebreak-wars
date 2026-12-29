@@ -45,8 +45,8 @@ public sealed partial class SeaLife : Node3D
         Landscape land = terrain.Land;
         var foam = GD.Load<Texture2D>("res://assets/terrain/foam.webp");
         var wade = new ShaderMaterial { Shader = GD.Load<Shader>("res://wade.gdshader"), RenderPriority = 1 };
-        wade.SetShaderParameter("foam_map", foam);
-        _surf.SetShaderParameter("foam_map", foam);
+        wade.Tell("foam_map", foam);
+        _surf.Tell("foam_map", foam);
         terrain.Teach(_surf);
         _wades = new Throng(Throng.Empty(new PlaneMesh { Size = Vector2.One }));
         Aabb all = Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(740, 180, 676));
@@ -118,7 +118,7 @@ public sealed partial class SeaLife : Node3D
                 birds[n] = new Bird(new Vector3(MathF.Cos(angle) * far, 0, MathF.Sin(angle) * far), dice.NextSingle() * Mathf.Tau, 8 + dice.NextSingle() * 13, 9 + dice.NextSingle() * 11, (dice.NextSingle() < 0.8f ? 1 : -1) * (6.5f + 3 * dice.NextSingle()), dice.NextSingle() * Mathf.Tau, dice.NextSingle() * 1.1f);
             }
             _flocks.Add(new Flock { Home = new Vector3(x, high, z), Birds = birds });
-            if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"gulls rest at {x:F0}, {z:F0}");
+            if (Telling.Began("--times")) GD.Print($"gulls rest at {x:F0}, {z:F0}");
         }
     }
 

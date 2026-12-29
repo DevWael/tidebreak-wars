@@ -48,6 +48,9 @@ public partial class Stalls : Node
     private bool _long;                             // a long picture since then: it is the reason, and is noted by itself
     private readonly List<Stall> _open = [];
     private double _minutes;
+    private CleanUps _cleaned = new();              // of this match
+    private double _played;                         // minutes of this match
+    private int _pictures, _over, _overBy, _far, _farBy; // pictures of this match, those over 16 and over 33 ms, and for how many of them a clean-up was the reason
     private bool _rests = true;
 
     private sealed class Stall
@@ -75,6 +78,7 @@ public partial class Stalls : Node
         RenderingServer.FramePreDraw -= Ready;
         RenderingServer.FramePostDraw -= Drawn;
         foreach (Stall stall in _open) Add(stall);
+        if (_battle != null) MatchIsOver();
         Write();
     }
 
@@ -102,6 +106,15 @@ public partial class Stalls : Node
 
         // The first picture after a pause, or in a new match, still belongs to what was before.
         bool fair = goes && !_rests && battle == _battle;
+        if (battle != _battle && _battle != null) MatchIsOver();
+        double stop = _cleaned.Look(fair);
+        if (fair)
+        {
+            _pictures++;
+            _played += took / 60_000;
+            if (took > 16.7) { _over++; if (took - stop < 16.7) _overBy++; }
+            if (took > 33.4) { _far++; if (took - stop < 33.4) _farBy++; }
+        }
         if (fair && took > _picture) { _open.Add(Picture(took, from, now, paused, translated, small, middle, large, fetched - _fetched, pushed - _pushed)); _long = true; }
         if (!fair || battle!.Now.Tick != _tick)
         {
@@ -193,6 +206,15 @@ public partial class Stalls : Node
         Add(stall);
     }
 
+    private const string Cleaned = "clean-ups"; // no text
+
+    // One line for each match of more than a minute: the clean-ups of C# in it, also where none of them was long enough to be noted.
+    private void MatchIsOver()
+    {
+        if (_played > 1) Add(string.Create(CultureInfo.InvariantCulture, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {Cleaned} in {_played:F1} min · {_pictures} pictures, over 16.7 ms {_over} ({_overBy} by a clean-up), over 33.4 ms {_far} ({_farBy}) · {_cleaned.Told}")); // no text
+        (_cleaned, _played, _pictures, _over, _overBy, _far, _farBy) = (new(), 0, 0, 0, 0, 0, 0);
+    }
+
     // ---- The file ----
 
     private List<string>? _lines;
@@ -200,10 +222,12 @@ public partial class Stalls : Node
     private bool _fresh;
     private long _wrote;
 
-    private void Add(Stall stall)
+    private void Add(Stall stall) => Add($"{stall.At:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {stall.Kind} {stall.Took:F0} ms · {stall.Why} · {stall.Match} · {stall.More}"); // no text
+
+    private void Add(string line)
     {
         if (_lines == null) (_early, _lines) = Read();
-        _lines.Add($"{stall.At:yyyy-MM-dd HH:mm:ss} · {Main.Version} · {stall.Kind} {stall.Took:F0} ms · {stall.Why} · {stall.Match} · {stall.More}"); // no text
+        _lines.Add(line);
         if (_lines.Count > Most) _lines.RemoveRange(0, _lines.Count - Most);
         _fresh = true;
     }
@@ -244,6 +268,10 @@ public partial class Stalls : Node
     public static IEnumerable<string> Told(int newest = 60)
     {
         (double minutes, List<string> lines) = Read();
+        string[] cleaned = [.. lines.Where(l => l.Contains($" · {Cleaned} in "))];
+        lines.RemoveAll(cleaned.Contains);
+        if (cleaned.Length > 0) yield return $"Clean-ups of C# in the newest {Math.Min(20, cleaned.Length)} matches:"; // no text
+        foreach (string line in cleaned.TakeLast(20)) yield return "  " + line;
         if (lines.Count == 0) { yield return minutes < 1 ? "Stops in matches: nothing was played yet with a version that notes them." : $"Stops in matches: none in {minutes:F0} minutes."; yield break; } // no text
         yield return $"Stops in matches, the newest {lines.Count} in at most {minutes:F0} minutes (pictures over {LongPicture:F0} ms, a world that stands over {LongStand:F0} ms):"; // no text
         foreach (var why in lines.Select(l => l.Split(" · ")).Where(p => p.Length > 3).GroupBy(p => $"{p[2].Split(' ')[0]}: {p[3]}").OrderByDescending(g => g.Count()))

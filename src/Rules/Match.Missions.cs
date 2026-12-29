@@ -282,7 +282,7 @@ public sealed partial class Match
     }
 
     /// <summary>The slots of all who have a name.</summary>
-    internal int[] UnitsOf(string tag) => [.. Those(tag)];
+    public int[] UnitsOf(string tag) => [.. Those(tag)];
 
     private IEnumerable<int> Those(string who)
     {
