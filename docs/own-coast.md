@@ -12,7 +12,7 @@ The player draws with a thick brush, and the game makes a real coast out of it, 
 
 ## What the player sees
 
-**Own coast** is a map in the set-up, beside New coast. The first press opens the drawing page. Later it takes the coast that was chosen last; COASTS shows all of them, DRAW opens this one.
+**Own coast** is a map in the window of the coasts, behind the name of the coast on the set-up, beside New coast. The first press opens the drawing page. Later it takes the coast that was chosen last; COASTS shows all of them, DRAW opens this one.
 
 | On the page | What it does |
 | --- | --- |
