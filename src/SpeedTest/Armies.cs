@@ -16,21 +16,35 @@ internal static class Armies
         public long LostWorth, Destroyed;
     }
 
-    /// <summary>The countries of a match: each union takes turns through its five, so that everybody meets everybody.</summary>
+    /// <summary>The countries of a match. One against one, all 25 pairs come in turn, each from both sides: 50 matches in a row are fair. In teams the dice decide.</summary>
     private static string[] Draw(ulong seed, int[] sizes)
     {
         var names = new List<string>();
+        ulong turn = seed / 2;
         for (int side = 0; side < sizes.Length; side++)
         {
             // Every second match has the unions on the other sides of the map.
             Union union = (side + (int)(seed % 2)) % 2 == 0 ? Union.Nato : Union.Soviet;
             Country[] all = [.. Country.All.Where(c => c.Union == union)];
-            var dice = new Random((int)(seed / 2) * 31 + side / 2 * 7 + (int)union);
-            dice.Shuffle(all);
+            if (sizes.Length == 2 && sizes.All(s => s == 1)) { names.Add(all[(int)((union == Union.Nato ? turn : turn / 5) % 5)].Id); continue; }
+            // Mixed well first: Random gives related rows for seeds that lie near each other, and then a country always meets the same two.
+            Mix(turn * 2 + (ulong)union, all);
             int before = side / 2 * sizes[side]; // the second team of a union gets those that are left
             for (int n = 0; n < sizes[side]; n++) names.Add(all[(before + n) % all.Length].Id);
         }
         return [.. names];
+    }
+
+    private static void Mix(ulong seed, Country[] all)
+    {
+        for (int n = all.Length - 1; n > 0; n--)
+        {
+            seed += 0x9E3779B97F4A7C15;
+            ulong z = (seed ^ seed >> 30) * 0xBF58476D1CE4E5B9;
+            z = (z ^ z >> 27) * 0x94D049BB133111EB;
+            int other = (int)((z ^ z >> 31) % (ulong)(n + 1));
+            (all[n], all[other]) = (all[other], all[n]);
+        }
     }
 
     private static int SideOf(int player, int[] sizes) { int side = 0; while (player >= sizes[side]) player -= sizes[side++]; return side; }

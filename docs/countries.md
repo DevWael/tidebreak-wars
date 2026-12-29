@@ -81,6 +81,8 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 **Where they stand.** Measured on December 29, 2026, Medium against Medium, with the characters of the commanders. On Wadden Sea each country played 200 matches against its own union without a country and without a character, without weapons of mass destruction: one result can be 4 points off. On Storm Coast, Great Delta, Salt Coast and Northern Fjords two armies with drawn countries, commander powers and giants met, one against one and two against two: 870 finished matches, so a country is there 208 to 256 times and one result can be 4 points off. They come from three trials whose numbers were close to those of today, not from exactly these. There a country also shares the luck of its friends and of its union.
 
+**Read the second column with care.** One against one, the match tool let each country meet only two of the five on the other side, always the same: the United States only Egypt and North Korea, for example. So that column says as much about the opponents as about the country. The numbers of the unions are not touched by this, because every country counted equally. The tool is repaired, and the count comes again.
+
 | Country | Wadden Sea, own union | Big maps, other union |
 | --- | --- | --- |
 | United States | 52% | 61% |
