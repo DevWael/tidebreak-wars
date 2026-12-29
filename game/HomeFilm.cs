@@ -17,12 +17,20 @@ public sealed partial class HomeFilm : Control
     private static double _at; // it goes on where it was when the player comes back
     private static bool _slow; // this computer is too slow for it: see Judge
     private readonly VideoStreamPlayer _player = new() { Expand = true, Loop = true, VolumeDb = -80, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Texture2D _first = GD.Load<Texture2D>(First);
+    private static Texture2D? _kept;        // 3840 x 2160: reading it takes a moment, and one comes back to the first screen all the time
+    private readonly Texture2D _first = _kept ??= GD.Load<Texture2D>(First);
     private readonly List<double> _times = [];
     private long _began;
     private double _shown;
 
-    public static bool IsThere => ResourceLoader.Exists(First) && ResourceLoader.Exists(Film);
+    public static bool IsThere => ResourceLoader.Exists(First);
+
+    /// <summary>The game ends.</summary>
+    public static void Forget() { _kept?.Dispose(); _kept = null; }
+
+    /// <summary>Whether there is a film. Without one the picture drifts a little, like those behind the other menus.</summary>
+    private static bool Moves => ResourceLoader.Exists(Film);
+    private static double _drifts;
 
     public override void _Ready()
     {
@@ -33,7 +41,7 @@ public sealed partial class HomeFilm : Control
         _player.Modulate = new Color(1, 1, 1, 0);
         Resized += Fit;
         Fit();
-        if (_slow || DisplayServer.GetName() == "headless") return; // the first picture is enough
+        if (_slow || !Moves || DisplayServer.GetName() == "headless") return; // the first picture is enough
         _player.Stream = GD.Load<VideoStream>(Film);
         _player.Play();
         if (_at >= Key) _player.StreamPosition = _at;
@@ -54,6 +62,7 @@ public sealed partial class HomeFilm : Control
     public override void _Process(double delta)
     {
         _began = Stopwatch.GetTimestamp();
+        if (!Moves) { _drifts += delta; QueueRedraw(); return; }
         if (_slow)
         {
             if (!_player.IsPlaying()) return;
@@ -87,8 +96,9 @@ public sealed partial class HomeFilm : Control
     {
         if (Language.Rtl) DrawSetTransformMatrix(new Transform2D(-1, 0, 0, 1, Size.X, 0));
         float scale = Math.Max(Size.X / 16, Size.Y / 9);
-        Vector2 size = new Vector2(16, 9) * scale;
-        DrawTextureRect(_first, new Rect2((Size - size) / 2, size), false);
+        Vector2 size = new Vector2(16, 9) * scale * (Moves ? 1 : 1.04f), spare = size - Size;
+        float turn = (float)_drifts * 0.05f;
+        DrawTextureRect(_first, new Rect2(-spare / 2 + (Moves ? Vector2.Zero : new Vector2(-Mathf.Cos(turn), Mathf.Sin(turn * 0.7f)) * 0.018f * size), size), false);
     }
 
     public override void _Notification(int what)

@@ -100,6 +100,9 @@ public sealed partial class FilmStrip(Main main) : Node
         int every = Math.Max(1, Option("every")?.ToInt() ?? 1);
         int[] pick = Option("pick")?.Split('-').Select(o => o.ToInt()).ToArray() ?? [0, int.MaxValue];
         bool exact = OS.GetCmdlineUserArgs().Contains("--png");
+        RenderingServer.GlobalShaderParameterSet("close_look", 1f);
+        RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, false);
+        RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
         view.UseDebanding = true; // the evening sky is one long soft change of colour
         view.Scaling3DScale = 1;  // as many points as the window has, also when that is more than the settings allow
         var clock = System.Diagnostics.Stopwatch.StartNew();

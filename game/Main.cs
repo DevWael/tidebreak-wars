@@ -121,6 +121,7 @@ public partial class Main : Node
 
     public override void _ExitTree()
     {
+        HomeFilm.Forget();
         Graphics.Lowered -= Tell;
         LeaveTogether();
         LeaveRace();

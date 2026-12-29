@@ -48,6 +48,10 @@ treads={
 "type": "mat4",
 "value": Projection(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
+close_look={
+"type": "float",
+"value": 0.0
+}
 cloud_shade={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
