@@ -1658,7 +1658,10 @@
   "Day and night": "День і ніч",
   "-{0}%, but not for buildings with power": "-{0}%, крім будівель з енергією",
   "-{0}% distance to find them": "Відстань виявлення -{0}%",
-  "-{0}% when the target has no light": "-{0}%, якщо ціль без світла"
+  "-{0}% when the target has no light": "-{0}%, якщо ціль без світла",
+  "Back to normal": "Скинути",
+  "Fewer orders": "Менше наказів",
+  "All orders": "Усі накази"
  },
  "battle: orders and units": {
   "Base folds up": "База згортається",
@@ -2273,7 +2276,9 @@
   "{0} · {1} m": "{0} · {1} м",
   "No room for a gate": "Для воріт немає місця",
   "Unused money": "Гроші без діла",
-  "Unit of the match": "Юніт матчу"
+  "Unit of the match": "Юніт матчу",
+  "BUILT": "ГОТОВО",
+  "Enough money in {0}": "Грошей вистачить за {0}"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Скує кригою за {1}: {0}",
@@ -3054,7 +3059,9 @@
   "Swap the sticks": "Поміняти стіки",
   "Vibration": "Вібрація",
   "Buttons": "Кнопки",
-  "Press a button": "Натисніть кнопку"
+  "Press a button": "Натисніть кнопку",
+  "Rivals remember": "Суперники пам’ятають",
+  "They know your last matches.": "Вони знають ваші останні матчі."
  },
  "help": {
   "How to play": "Як грати",
@@ -3590,7 +3597,24 @@
   "October#alone": "жовтень",
   "November#alone": "листопад",
   "December#alone": "грудень",
-  "Play from here": "Грати звідси"
+  "Play from here": "Грати звідси",
+  "Your matches": "Ваші матчі",
+  "{0} allies": {
+   "one": "{0} союзник",
+   "few": "{0} союзники",
+   "many": "{0} союзників",
+   "other": "{0} союзника"
+  },
+  "{0} enemies": {
+   "one": "{0} ворог",
+   "few": "{0} вороги",
+   "many": "{0} ворогів",
+   "other": "{0} ворога"
+  },
+  "Coast": "Берег",
+  "Wins in a row": "Перемог поспіль",
+  "With praise": "З похвалою",
+  "No praise": "Без похвали"
  },
  "upgrades": {
   "Arc Rounds": "Розряд",
@@ -4226,7 +4250,8 @@
    "few": "{0} області",
    "many": "{0} областей",
    "other": "{0} області"
-  }
+  },
+  "Mixed#levels": "Різний"
  },
  "game/MatchScreens.cs": {
   "To the map": "До мапи"
@@ -4901,13 +4926,13 @@
   "The island lies in the sea": "Острів лежить у морі",
   "Best time: {0}": "Найкращий час: {0}",
   "{0}, the walking island, speed of the sea: {1}.": "{0}, крокуючий острів, швидкість моря: {1}.",
-  "Terrace Gun": "Гармата тераси",
+  "Terrace Gun": "Терасна гармата",
   "Island Hangar": "Ангар острова",
-  "Island Yard": "Верф острова",
+  "Island Yard": "Завод острова",
   "Island Shield": "Щит острова",
   "Island Leg": "Нога острова",
   "Heart of the Island": "Серце острова",
-  "Skerry Bay": "Бухта Шхер",
+  "Skerry Bay": "Шхерна бухта",
   "It walked over your bases. {0} parts destroyed": {
    "one": "Він пройшов по ваших базах. Знищено {0} частину",
    "few": "Він пройшов по ваших базах. Знищено {0} частини",

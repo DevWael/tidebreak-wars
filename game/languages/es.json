@@ -1624,7 +1624,10 @@
   "Day and night": "Día y noche",
   "-{0}%, but not for buildings with power": "-{0}%, salvo edificios con energía",
   "-{0}% distance to find them": "Distancia de detección: -{0}%",
-  "-{0}% when the target has no light": "-{0}% si el blanco no tiene luz"
+  "-{0}% when the target has no light": "-{0}% si el blanco no tiene luz",
+  "Back to normal": "Restablecer",
+  "Fewer orders": "Menos órdenes",
+  "All orders": "Todas las órdenes"
  },
  "battle: orders and units": {
   "Base folds up": "La base se pliega",
@@ -2225,7 +2228,9 @@
   "{0} · {1} m": "{0} · {1} m",
   "No room for a gate": "No cabe un portón",
   "Unused money": "Dinero sin usar",
-  "Unit of the match": "Unidad de la partida"
+  "Unit of the match": "Unidad de la partida",
+  "BUILT": "LISTO",
+  "Enough money in {0}": "Fondos listos en {0}"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "El hielo lo atrapa en {1}: {0}",
@@ -2956,7 +2961,9 @@
   "Swap the sticks": "Invertir los sticks",
   "Vibration": "Vibración",
   "Buttons": "Botones",
-  "Press a button": "Presiona un botón"
+  "Press a button": "Presiona un botón",
+  "Rivals remember": "Los rivales recuerdan",
+  "They know your last matches.": "Conocen tus últimas partidas."
  },
  "help": {
   "How to play": "Cómo jugar",
@@ -3434,7 +3441,20 @@
   "October#alone": "octubre",
   "November#alone": "noviembre",
   "December#alone": "diciembre",
-  "Play from here": "Jugar desde aquí"
+  "Play from here": "Jugar desde aquí",
+  "Your matches": "Tus partidas",
+  "{0} allies": {
+   "one": "{0} aliado",
+   "other": "{0} aliados"
+  },
+  "{0} enemies": {
+   "one": "{0} enemigo",
+   "other": "{0} enemigos"
+  },
+  "Coast": "Costa",
+  "Wins in a row": "Victorias seguidas",
+  "With praise": "Con elogios",
+  "No praise": "Sin elogios"
  },
  "upgrades": {
   "Arc Rounds": "Arco eléctrico",
@@ -4064,7 +4084,8 @@
   "{0} regions": {
    "one": "{0} región",
    "other": "{0} regiones"
-  }
+  },
+  "Mixed#levels": "Variado"
  },
  "game/MatchScreens.cs": {
   "To the map": "Al mapa"
@@ -4729,7 +4750,7 @@
   "THE WALKING ISLAND": "LA ISLA ANDANTE",
   "The walking island, {0}": "La isla andante, {0}",
   "IT FALLS": "SE DERRUMBA",
-  "ITS HEART IS OPEN": "SU CORAZÓN ESTÁ ABIERTO",
+  "ITS HEART IS OPEN": "CORAZÓN AL DESCUBIERTO",
   "IT IS ASHORE": "HA LLEGADO A TIERRA",
   "IT WAKES": "DESPIERTA",
   "IT STANDS UP": "SE LEVANTA",
@@ -4739,7 +4760,7 @@
   "{0}, the walking island, speed of the sea: {1}.": "{0}, la isla andante, velocidad del mar: {1}.",
   "Terrace Gun": "Cañón de terraza",
   "Island Hangar": "Hangar de la isla",
-  "Island Yard": "Astillero de la isla",
+  "Island Yard": "Fábrica de la isla",
   "Island Shield": "Escudo de la isla",
   "Island Leg": "Pata de la isla",
   "Heart of the Island": "Corazón de la isla",
