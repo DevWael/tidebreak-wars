@@ -75,6 +75,18 @@ public partial class SelfTest
         await Frames(4);
         Check("the next match has the old land again", Landscape.Of(next.Match.World.Map).HeightAt(gift.X / 1000f, gift.Y / 1000f) < 3 && main.Hud!.Part<WildSign>().Shown == null);
 
+        // What a building stands on is remembered, and looked for again when the ground changes.
+        World world = next.Match.World;
+        Landscape land = Landscape.Of(world.Map);
+        (int beds, int wrong) = next.Now.CountBeds(world.Map);
+        int house = Enumerable.Range(0, next.Now.Count).First(i => next.Now.Alive[i] && next.Now.Kind[i] == Mover.Fixed && !next.Now.Legs[i] && !next.Now.Floats[i]);
+        float stood = next.Now.Place[house].Y;
+        for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) land.Raise(land.PointAt(world.X[house] / 1000 + x, world.Y[house] / 1000 + z), stood + 5);
+        next.SkipTo(next.Now.Tick + 3);
+        await Frames(4);
+        (int after, int wrongAfter) = next.Now.CountBeds(world.Map);
+        Check("buildings stand on the ground as it is, also when it has changed", beds > 0 && wrong == 0 && after > 0 && wrongAfter == 0 && next.Now.Place[house].Y > stood + 3, $"{beds} {wrong} {after} {wrongAfter} {stood} {next.Now.Place[house].Y}");
+
         // The other lands: each has a sign and a name of its own, it is there and it goes, and gold is left.
         foreach ((string map, WildKind kind, int middle) in new[] { ("Northern Fjords", WildKind.Slide, 8), ("Coral Isles", WildKind.Whirl, 40), ("Salt Coast", WildKind.Sand, 42), ("Storm Coast", WildKind.Ship, 87), ("Amber Estuary", WildKind.Fire, 40) })
         {
