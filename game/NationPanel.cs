@@ -19,7 +19,7 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
         // More than one enemy: their signs in two rows. Who is out goes dark.
         void Signs()
         {
-            var box = new Rect2(map.Position.X + 122, map.Position.Y - MatchControls.High + 5, 50, 27);
+            var box = new Rect2(map.Position.X + 114, map.Position.Y - MatchControls.High + 7, 50, 27);
             int n = 0;
             foreach (int side in Enumerable.Range(0, Sides.Count).Where(s => s != Sides.Own))
             {
@@ -34,12 +34,9 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
 
         void Flag(Nation nation, int team)
         {
-            var box = new Rect2(map.Position.X + 78 + team * 46, map.Position.Y - MatchControls.High + 6, 38, 24);
-            DrawRect(box.Grow(3), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.2f));
+            var box = new Rect2(map.Position.X + 72 + team * 44, map.Position.Y - MatchControls.High + 9, 36, 24);
+            DrawRect(box.Grow(2), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.2f));
             DrawTextureRect(nation.Flag, box, false, new Color(0.80f, 0.80f, 0.78f));
-            // Light from above and a brass edge, as an enamel badge.
-            DrawRect(new Rect2(box.Position, box.Size.X, box.Size.Y * 0.45f), new Color(1, 1, 1, 0.10f));
-            DrawRect(box, Brass.Darkened(0.15f), false, 1.6f);
             string gift = Battle.Base != null ? $" {nation.Gift}. {T($"Its own unit: {nation.OwnUnit}.")}" : "";
             string who = team == 0 ? T($"You: {nation.Name}") : Battle.Match.Players.Length > 2 ? T($"The enemy: {nation.Name} and allies") : T($"The enemy: {nation.Name}");
             Button(box, _ => { }, new Tip(who, $"{T(nation.Specialty)}.{gift}"));

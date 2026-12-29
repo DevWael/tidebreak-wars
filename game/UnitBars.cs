@@ -118,11 +118,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         {
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
-            if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit)
-            {
-                NoteSquad(i, now.Player[i]);
-                if (!now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
-            }
+            if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
@@ -151,8 +147,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             {
                 // The sea will take this one: the sign of the alarm stands over it.
                 var sign = new Vector2(at.X, at.Y - 20);
-                DrawCircle(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), Kit.Alarm, true, -1, true);
-                DrawArc(sign, 15 + 2 * Mathf.Sin((float)Clock * 7), 0, Mathf.Tau, 28, Kit.Warning, 2, true);
+                bool lit = Hud.Alarms.Lights(AlarmKind.Sea);
+                float round = lit ? 15 + 2 * Mathf.Sin((float)Clock * 7) : 13;
+                DrawCircle(sign, round, lit ? Kit.Alarm : Kit.Steel, true, -1, true);
+                DrawArc(sign, round, 0, Mathf.Tau, 28, lit ? Kit.Warning : Quiet, 2, true);
                 Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
             }
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
@@ -175,8 +173,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (pointed && !(chosen && Battle.Selected.Count == 1)) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));
             if (now.Exposed[i] && !now.Caught[i]) Name(at + new Vector2(0, pointed ? -34 : -9), T("Found"), Bad);
             if (now.Melts[i] is > 0 and < MeltsSoon && Clock % 0.8 < 0.55) Name(at + new Vector2(0, pointed ? -34 : -9), T($"Ice melts in {Mathf.CeilToInt(now.Melts[i] / (float)Tide.TicksPerSecond)} s"), Bad);
-            if (now.Caught[i] && now.Team[i] == Sides.Own && Clock % 0.8 < 0.55)
-                Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Bad);
+            if (now.Caught[i] && now.Team[i] == Sides.Own)
+                Name(at + new Vector2(0, pointed ? -34 : -9), now.Kind[i] == Mover.Ship ? T("Aground") : T("Drowning"), Hud.Alarms.Lights(AlarmKind.Sea) ? Bad : Ink);
         }
 
         foreach ((Vector2 at, int player, string sign, float health, int count) in _squads)
@@ -209,17 +207,18 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
 
         bool Covered(Vector2 at) => _giants.Exists(g => g.HasPoint(at));
 
-        // Squads of one kind that stand close together share a badge.
-        void NoteSquad(int i, int player)
+        // Squads of one kind that stand close together share a badge. An enemy always has one, or nobody would see him. The own ones only near the mouse: else they have a bar when they are hurt, as all others.
+        bool NoteSquad(int i, int player)
         {
             Vector3 over = Battle.PlaceOf(i) + Vector3.Up * 5.5f;
-            if (!Hud.Sight.See(over, out Vector2 at)) return;
-            if (!new Rect2(Vector2.Zero, all).HasPoint(at)) return;
+            if (!Hud.Sight.See(over, out Vector2 at) || !new Rect2(Vector2.Zero, all).HasPoint(at)) return true;
+            if (now.Team[i] == Sides.Own && !Look.AllKeys && (Battle.PointerOnScreen || at.DistanceTo(Hud.Mouse) > 70)) return false;
             string sign = SignOf(Battle.Match.World.Types[now.Type[i]]);
             int near = SquadNear(player, sign, at);
-            if (near < 0) { _squads.Add((at, player, sign, now.Health[i], 1)); return; }
+            if (near < 0) { _squads.Add((at, player, sign, now.Health[i], 1)); return true; }
             var squad = _squads[near];
             _squads[near] = ((squad.At * squad.Count + at) / (squad.Count + 1), player, sign, squad.Health + now.Health[i], squad.Count + 1);
+            return true;
         }
 
         // Soldiers are small: a disc in the colour of their side stands over each squad, and an enemy's is a diamond. The arc is their health.

@@ -28,7 +28,7 @@ public partial class SelfTest
         kept.Load("user://settings.cfg");
         Button play = Find<Button>(main).First(b => b.Text == T("PLAY").Caps());
         Check("one click changes the language, and it is saved", Language.Now.Id == "ar" && kept.GetValue("language", "texts").AsString() == "ar" && play.Text != "PLAY");
-        Check("the menu stands at the right", play.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2);
+        Check("the menu stands at the right", Find<HomeWay>(main).First().Text != "MISSIONS" && Find<HomeWay>(main).All(w => w.GetGlobalRect().GetCenter().X > GetViewport().GetVisibleRect().Size.X / 2));
         CheckForms();
         await CheckBothSettings();
         Daily.Pretended = new DateOnly(2027, 1, 2); // four flags and two rules. The test must not depend on the day on which it runs
@@ -84,7 +84,7 @@ public partial class SelfTest
         Settings.SetLanguage(Language.All[0]);
         main.ShowHome();
         await Frames(2);
-        Check("and back to English", FindButton(main, "PLAY") is { } english && english.GetGlobalRect().GetCenter().X < GetViewport().GetVisibleRect().Size.X / 2);
+        Check("and back to English", FindButton(main, "MISSIONS") is HomeWay english && english.GetGlobalRect().GetCenter().X < GetViewport().GetVisibleRect().Size.X / 2);
     }
 
     /// <summary>Names of works and people, keys, units and versions stay as they are.</summary>

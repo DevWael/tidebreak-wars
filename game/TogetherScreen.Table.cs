@@ -108,7 +108,7 @@ public sealed partial class TogetherScreen
             right.AddChild(shores);
             _shoreKeys = shores;
             // In an evening another coast can be had with one press too when this one was made by hand.
-            _another = Menu.Key(below, T("Another coast"), AnotherCoast, 0, Kit.Low, size: Kit.Small, icon: "chance");
+            _another = Menu.Key(below, T("Another coast"), AnotherCoast, 0, Kit.Low, size: Kit.Small, icon: "again");
             _another.Name = "AnotherCoast"; // no text
             Shore(null, () => { if (!MatchChoice.OnCoast || MatchChoice.Map != _shown.Frame.Map) MatchChoice.ChooseCoast(Teams); });
             AddOwn(shores, map, _tight ? 84 : 92);
