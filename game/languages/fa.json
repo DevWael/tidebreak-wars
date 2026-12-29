@@ -2780,10 +2780,6 @@
   "Everything else needs its power.": "همه‌ی چیزهای دیگر برقش را لازم دارند.",
   "Ally": "متحد",
   "NEW BEST": "رکورد تازه",
-  "A tide in {0} minutes": {
-   "one": "هر {0} دقیقه یک جزر و مد",
-   "other": "هر {0} دقیقه یک جزر و مد"
-  },
   "PAUSED": "توقف",
   "Tank. Crosses at low water.": "تانک. با آب پایین می‌گذرد.",
   "Smooth": "روان",

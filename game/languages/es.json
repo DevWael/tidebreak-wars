@@ -2780,10 +2780,6 @@
   "Everything else needs its power.": "Todo lo demás necesita su energía.",
   "Ally": "Aliado",
   "NEW BEST": "NUEVO RÉCORD",
-  "A tide in {0} minutes": {
-   "one": "Una marea cada {0} minuto",
-   "other": "Una marea cada {0} minutos"
-  },
   "PAUSED": "EN PAUSA",
   "Tank. Crosses at low water.": "Tanque. Cruza en marea baja.",
   "Smooth": "Fluido",
