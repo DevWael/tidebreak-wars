@@ -9,20 +9,21 @@ How the menus and the battle screen hang together, what was decided for it, and 
 | The match that was left | 1: CONTINUE |
 | The same choice as last time | 1: QUICK MATCH |
 | A match of one's own | 2: PLAY, START. Each change in the set-up is one more |
-| A mission | 2: the card, START |
+| A mission | 2: its word, START |
 | The war for the coast | 1 to the map |
-| The challenge of the day | 2: the card, START |
+| The challenge of the day | 2: its word, START |
 
 ## The first screen
 
-`game/HomeScreen.cs`, the cards in `game/HomeCards.cs`.
+`game/HomeScreen.cs`, the foot in `game/Slab.cs`.
 
-- **At the left the way into a match,** and nothing else is golden there. Below it, small, YOUR MATCHES: saved matches, replays, record and medals are four pages of one screen.
-- **Below four large doors with pictures:** the next mission with the face of who gives it, the map of the war for the coast, the rivals with the one who wants a revenge, the map of the day. They make curious without a word. Each opens its page. The card of the war has a line of the colours of all powers once a war is going on.
-- **Above at the right what is not play:** the globe of the languages, the armoury, settings, quit. How to play and the credits stand at the foot.
-- **Who has never played** has only PLAY, QUICK MATCH and MORE. PLAY begins The Mount at once, MORE brings all of this page. After the first match it is as above: [first-hour.md](first-hour.md).
-- **The middle stays free** for the picture, and for the film when it is drawn.
-- Gone: the strip with the four phases of the sea. It only explained. The key "Play today", which started a match straight from the first screen: all doors do the same now, they open a page.
+- **At the left the ways into a match,** as words: missions, conquest, rivals, the challenge of the day, play together. The one that is pointed at has the blue bar and only then its second line: the next mission, how far the war is, today's map. At rest a word has a sign only when something happened: the face of who wants a revenge, a tick and the time of today's challenge.
+- **The golden key** at the lower right is PLAY. When a match waits it is CONTINUE, with the country, the map and the time, and PLAY is the first word at the left.
+- **At the foot** settings, the armoury and YOUR MATCHES: saved matches, replays, record and medals are four pages of one screen. QUICK MATCH is a key with a frame of its own, with the flag and the choice of last time.
+- **Above at the right what is not play:** how to play, the globe of the languages, quit; below them, quiet, the credits and the version.
+- **The dark ground behind the words** is painted by the page (`HomeShade`), not by the picture: it follows the words of every language and is dark enough on white. The self-test looks at it behind every word (part kit). So any film can run behind it.
+- **Who has never played** has only PLAY, QUICK MATCH, MORE, settings, language and quit. PLAY begins The Mount at once, MORE brings all of this page. After the first match it is as above: [first-hour.md](first-hour.md).
+- Gone: the four doors with pictures.
 - `assets/menu/coast.webp` is a picture of the real map: `--coast=FOLDER --coast-at=day,0`, cut to 1360 x 660 from (330, 125). Make it again when the coast changes.
 
 ## Your matches
