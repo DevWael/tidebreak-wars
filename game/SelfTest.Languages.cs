@@ -16,6 +16,8 @@ public partial class SelfTest
     {
         main.ShowHome();
         await Frames(2);
+        // Under LANG=tr_TR.UTF-8 or de_DE.UTF-8 one sees it: the settings of the computer have no say in what the game writes.
+        Check("numbers and capitals do not follow the computer", "missions".ToUpper() == "MISSIONS" && $"{1234.5:N1}" == "1,234.5" && System.Globalization.CultureInfo.DefaultThreadCurrentCulture?.Name == "", $"{"missions".ToUpper()} {1234.5:N1}");
         Check("the game speaks English at first", Language.IsEnglish && FindButton(main, "PLAY") != null);
         // Somebody who reads no English finds the globe and his own language behind it.
         await Click(Find<Button>(main).Single(b => b.Name == "LanguageKey").GetGlobalRect().GetCenter(), MouseButton.Left);
