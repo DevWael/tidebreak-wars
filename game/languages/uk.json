@@ -4230,7 +4230,8 @@
   "Beaten by you": "Здолали ви",
   "Beaten by {0}": "Перемога: {0}",
   "Round {0}": "Раунд {0}",
-  "New war": "Нова війна"
+  "New war": "Нова війна",
+  "The coast is ours": "Берег наш"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "Бойовий корабель",
@@ -4250,7 +4251,8 @@
   "Battles": "Битви",
   "Beaten by us": "Здолали ми",
   "Us": "Ми",
-  "Your colour": "Ваш колір"
+  "Your colour": "Ваш колір",
+  "If we win": "Якщо переможемо"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "ЗАВОЮВАННЯ",

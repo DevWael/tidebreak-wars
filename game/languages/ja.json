@@ -3978,7 +3978,8 @@
   "Beaten by you": "あなたが撃破",
   "Beaten by {0}": "{0}が撃破",
   "Round {0}": "第{0}ラウンド",
-  "New war": "新しい戦争"
+  "New war": "新しい戦争",
+  "The coast is ours": "海岸は私たちのもの"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "軍艦",
@@ -3998,7 +3999,8 @@
   "Battles": "戦闘",
   "Beaten by us": "私たちが撃破",
   "Us": "私たち",
-  "Your colour": "あなたの色"
+  "Your colour": "あなたの色",
+  "If we win": "勝てば"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "征服",

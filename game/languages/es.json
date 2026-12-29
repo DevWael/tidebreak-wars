@@ -4062,7 +4062,8 @@
   "Beaten by you": "Cayó ante ti",
   "Beaten by {0}": "Cayó ante {0}",
   "Round {0}": "Ronda {0}",
-  "New war": "Nueva guerra"
+  "New war": "Nueva guerra",
+  "The coast is ours": "La costa es nuestra"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "Buque de guerra",
@@ -4082,7 +4083,8 @@
   "Battles": "Batallas",
   "Beaten by us": "Cayó ante nosotros",
   "Us": "Nosotros",
-  "Your colour": "Tu color"
+  "Your colour": "Tu color",
+  "If we win": "Si ganamos"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "CONQUISTA",

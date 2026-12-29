@@ -4062,7 +4062,8 @@
   "Beaten by you": "به دست شما شکست خورد",
   "Beaten by {0}": "شکست از {0}",
   "Round {0}": "دور {0}",
-  "New war": "جنگ تازه"
+  "New war": "جنگ تازه",
+  "The coast is ours": "ساحل مال ماست"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "ناو جنگی",
@@ -4082,7 +4083,8 @@
   "Battles": "نبردها",
   "Beaten by us": "به دست ما شکست خورد",
   "Us": "ما",
-  "Your colour": "رنگ شما"
+  "Your colour": "رنگ شما",
+  "If we win": "اگر ببریم"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "فتح",

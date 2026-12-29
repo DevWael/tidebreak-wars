@@ -3978,7 +3978,8 @@
   "Beaten by you": "당신이 격파",
   "Beaten by {0}": "격파: {0}",
   "Round {0}": "{0}라운드",
-  "New war": "새 전쟁"
+  "New war": "새 전쟁",
+  "The coast is ours": "해안은 우리 것입니다"
  },
  "game/CoastScreen.Panels.cs": {
   "Warship": "군함",
@@ -3998,7 +3999,8 @@
   "Battles": "전투",
   "Beaten by us": "우리가 격파",
   "Us": "우리",
-  "Your colour": "내 색"
+  "Your colour": "내 색",
+  "If we win": "이기면"
  },
  "game/HomeScreen.cs": {
   "CONQUEST": "정복",
