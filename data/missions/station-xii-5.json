@@ -79,12 +79,12 @@
     {"id": "some", "when": [{"after": "home-again", "seconds": 2}, {"counts": "Glasses", "of": "tray", "most": 11}], "do": [{"say": "anisa", "text": "What is broken is broken. This one goes back behind the door.", "mood": "holds one against the light"}]},
     {"id": "six", "when": [{"after": "home-again", "seconds": 8}], "do": [{"say": "karima", "text": "Six of them are mine.", "mood": "still"}]},
     {"id": "why", "when": [{"after": "home-again", "seconds": 12}], "do": [{"say": "simsim", "text": "Back? But why, Teta?", "mood": "had already counted on twelve"}]},
-    {"id": "because", "when": [{"after": "home-again", "seconds": 17}], "do": [{"say": "anisa", "text": "Leave a glass behind, and you have to come back.", "mood": "the simplest thing in the world"}]},
-    {"id": "wash", "when": [{"after": "home-again", "seconds": 24}], "do": [{"say": "anisa", "text": "And whoever drank, washes up.", "mood": "looks at two generals"}]},
-    {"id": "me", "when": [{"after": "home-again", "seconds": 29}], "do": [{"say": "iran", "text": "Me? ... Where is the sponge?", "mood": "takes her gloves off, finger by finger"}]},
-    {"id": "deep", "when": [{"after": "home-again", "seconds": 35}], "do": [{"dive": "by-door", "seconds": 14}]},
-    {"id": "night", "when": [{"after": "home-again", "seconds": 41}], "do": [{"say": "anisa", "text": "Good night, children.", "mood": "and puts out the light"}]},
-    {"id": "won", "when": [{"after": "home-again", "seconds": 49}], "do": [{"end": "won"}]},
+    {"id": "because", "when": [{"after": "home-again", "seconds": 19}], "do": [{"say": "anisa", "text": "Leave a glass behind, and you have to come back.", "mood": "the simplest thing in the world"}]},
+    {"id": "wash", "when": [{"after": "home-again", "seconds": 28}], "do": [{"say": "anisa", "text": "And whoever drank, washes up.", "mood": "looks at two generals"}]},
+    {"id": "me", "when": [{"after": "home-again", "seconds": 33}], "do": [{"say": "iran", "text": "Me? ... Where is the sponge?", "mood": "takes her gloves off, finger by finger"}]},
+    {"id": "deep", "when": [{"after": "home-again", "seconds": 39}], "do": [{"dive": "by-door", "seconds": 14}]},
+    {"id": "night", "when": [{"after": "home-again", "seconds": 45}], "do": [{"say": "anisa", "text": "Good night, children.", "mood": "and puts out the light"}]},
+    {"id": "won", "when": [{"after": "home-again", "seconds": 53}], "do": [{"end": "won"}]},
 
     {"id": "help", "when": [{"after": "gone", "seconds": 40}, {"alive": "own", "most": 22}], "every": [24, 26, 24, 20], "times": 60, "until": "home-again", "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "sun-chariot", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "camp"}}]},
