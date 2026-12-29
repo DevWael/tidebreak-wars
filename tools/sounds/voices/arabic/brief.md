@@ -66,13 +66,17 @@ The names of countries in files only say who is meant. **Everybody is Egyptian, 
 
 ### The cast
 
-Look for a **person**, not for a beautiful voice. "Hz" is the usual middle of the pitch, 15% more or less is fine. Two people of this list never share a voice.
+Look for a **person**, not for a beautiful voice. "Hz" is the usual middle of the pitch, 15% more or less is fine. Two people of this list do not share a voice, unless there is really no other way (below).
 
 ```people
 @@PEOPLE@@
 ```
 
-**How to cast.** Only voices from Egypt: the locale `ar-EG` where the program has one, or a voice that is called Egyptian and passes the four sentences of part 4. **A voice that is not Egyptian is not used, whatever its quality.** For each person make three candidates. Each says one calm line, one warning or attack and one funny line of that person. Refuse a candidate that
+**How to cast.** Only voices from Egypt: the locale `ar-EG` where the program has one, or a voice that passes the four sentences of part 4. **A voice that is not Egyptian is not used, whatever its quality.** 
+
+**Not enough Egyptian voices?** Then in this order: (a) design one, "native of Cairo, Cairene dialect", with the age and the temper of the person; (b) a voice without a country that is told to speak Cairene and passes the four sentences of part 4 and one warning; (c) one voice for two people of different groups, clearly different in height, speed and temper. Never two announcers with one voice. Write it into `notes.txt`.
+
+For each person make three candidates. Each says one calm line, one warning or attack and one funny line of that person. Refuse a candidate that
 
 - says **ج** as "j" in Egyptian (it is g as in "go") or **ق** as "q" in قال, قلب, دلوقتي;
 - sounds like a newsreader, a teacher of grammar, a telephone menu or an advertisement;
@@ -126,7 +130,7 @@ The list in part 7 has one row for each file, with eleven parts between ` | `:
 | 4 | at least 8.5 | Alarm, triumph, real annoyance |
 | 5 | at least 10 | The peak of the evening: victory, the strike, the sea at the door |
 
-These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5.
+These are the least. Good English voices of this game move 10.7 half tones on average, 11.5 in warnings and 12.4 at victory. **Aim there.** Everything together has to reach 10.5. **Dry people** (the announcer, the crew and the commander of Russia, the drone, the old tank, the night boat, Station Nine) never need more than 7.5: their life is in length, stops and breath, so do not make them act.
 
 ### Kinds of lines
 
@@ -165,8 +169,8 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 | Write | Say | Watch out |
 |---|---|---|
 | ج | g: جاهز = GAA-hiz, الجزمة = eg-GAZ-ma | never j |
-| ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo', القاع = el-'aa' | stays q in القاعدة, القيادة, القاهرة, انطلق, القافية, قائد |
-| ث, ذ | t or s, d or z, already written so: تلاتة, دي, تاني | never "th" |
+| ق | a catch in the throat: قلب = 'alb, دقايق = da-'AA-yi', فوق = foo', القاع = el-'aa' | stays q in القاعدة (the base), القيادة, القاهرة, انطلق, القافية, قائد. But قاعد, قاعدة = "sitting" has the catch: 'AA-'id, 'A'-da |
+| ث, ذ | t or s, d or z. In `say` they are already written so: سواني, تلاتة, زوق, دي. The column `words` keeps the usual spelling | never "th" |
 | هـ before a verb | the future: هنكسب = ha-NIK-sab, هتغرق = ha-TIGH-ra' | the h is heard |
 | بـ before a verb | now: بيضربوا = bi-yid-RA-boo | not "bay" |
 | ما...ش | not: ماتتأخروش = ma-tit-akh-kha-ROOSH, مافيش = ma-FEESH | the stress is on the end, the sh is clear |
@@ -195,17 +199,17 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 
 ## 5. The tool
 
-Nobody can tell you today which program is best when you read this. What it needs: a **real Egyptian voice** (not an Arabic voice with Egyptian text), a way to give feeling, the same voice every time, and results that may be used in a game that is sold. Try at least two with the four sentences above, one warning and one joke. Our research of December 2026, from documents and not from listening:
+Nobody can tell you today which program is best when you read this. What it needs: a **real Egyptian voice** (one that passes the four sentences of part 4, not just any Arabic voice with Egyptian text), a way to give feeling, the same voice every time, and results that may be used in a game that is sold. Try at least two with the four sentences above, one warning and one joke. Our research of December 2026, from documents and not from listening:
 
 | Program | Begin with |
 |---|---|
-| ElevenLabs (v3, v4) | A voice from Egypt in the library. Stability low, 0.3 to 0.5; similarity 0.75 to 0.8. One or two tags before the words: `[shouting]`, `[whispers]`, `[sighs]`, `[laughs softly]`, `[excited]`. The line before it as context, in Egyptian |
-| Google Gemini speech | Egyptian Arabic. The direction in the field for style: short, 5 to 15 words, from the parts moment, loud and speed |
+| ElevenLabs v4, then v3 | A voice from Egypt in the library. Stability low, 0.3 to 0.5; similarity 0.75 to 0.8. One or two tags before the words: `[shouting]`, `[whispers]`, `[sighs]`, `[laughs softly]`, `[excited]`. v4: the line before it as context (`previous_text`), in Egyptian. v3: the mode Creative or Natural instead of a number, never Robust, and no context field: put two or three lines of the person into one text and cut |
+| Google Gemini speech | Egyptian Arabic. The direction in the field for style: short, 2 to 12 words, from the parts moment, loud and speed. Without such a field: the direction before the text, and test that it is not spoken |
 | Fish Audio S-series | A voice that sounds Egyptian, feeling in brackets at the start |
 | Hamsa | dialect `egy`, a feeling for each line, casual |
 | Azure `ar-EG` | Only for calm lines: these voices list no styles |
 
-General: **stability down, expression up.** Speed and volume of the tool are used too. Take one tool for one person. Never write a direction into the text field unless the tool really hides it: check with speech recognition that no "excited" is spoken.
+Programs change every month: **read the maker's page of today first,** it stands above this table. General: **stability down, expression up.** Speed and volume of the tool are used too. Take one tool for one person. Never write a direction into the text field unless the tool really hides it: check with speech recognition that no "excited" is spoken.
 
 **From a row to an instruction.** For `المية جاية يا ولاد! اطلعوا ع العالي! عشر ثواني!` with feeling 5, to all, shout, rush, hit "العالي":
 
@@ -221,11 +225,11 @@ General: **stability down, expression up.** Speed and volume of the tool are use
 | 2 | Choose the tool with the test sentences | It passes for a man and a woman |
 | 3 | Cast all people, part 2 | `cast.json` is complete |
 | 4 | Make these first and judge them as if you hated us: @@FIRST@@ | None of them is a reading |
-| 5 | Everything, person by person. **Takes: 3 for each line, 5 for feeling 4, 8 for feeling 5.** Stop after every 50 lines, part 0. Change something between takes: the direction, the stability, the speed, not only the seed | `todo` shows nothing |
-| 6 | Choose the takes (below), finish the files, `check.py alive` after each person | No FLAT line is left |
+| 5 | Everything, person by person, in packs of at most 50 lines: make the takes (**3 for each line, 5 for feeling 4, 8 for feeling 5**; change the direction, the stability or the speed between them, not only the seed), `check.py takes FOLDER PERSON`, choose (below), finish the files, part 0, five lines tested, a row in `progress.csv` | `todo` shows nothing |
+| 6 | After each person `check.py alive FOLDER PERSON`; make again what is FLAT | Aim for none. At most 5 of 100 may stay, named in `notes.txt` |
 | 7 | `check.py check` for everything, repair, write `notes.txt`, `check.py pack` | The zip is there |
 
-Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `FOLDER/sounds/FILE.ogg`. After an interruption run `todo` and go on. Files that are there and good are not made again.
+Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `FOLDER/sounds/FILE.ogg`. `progress.csv` has the columns `person,lines_done,five_tested,failed,made_again,next_file`. `missing.csv` has `file,reason`. After an interruption run `todo` and go on. Files that are there and good are not made again.
 
 **Short lines** lose their life when they are made alone. Make them inside a little scene of the same person: the line before, this line, the line after, then cut it out. Never cut a sound.
 
@@ -234,7 +238,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 **Choosing the liveliest take, not the cleanest:**
 
 1. Throw away takes with wrong, missing or added words (speech recognition set to Arabic; a different spelling of the same sound is right). It does not notice a wrong dialect, so look for "j" and "q" as well.
-2. `python3 check.py takes FOLDER` puts the rest in order of life. Look at the two best.
+2. `python3 check.py takes FOLDER PERSON` puts the rest in order of movement. FLAT ones are out. WILD ones are often broken. Look at the two best of the others: the widest is not always the best.
 3. If a model that understands sound is there, ask it about each: "What does this person feel? Which word is most important? Is it read or lived?" Take the one whose answer is nearest to `moment` and `hit`.
 4. When in doubt, take the bolder one. But a take that jumps wildly in pitch without a reason is broken and not alive.
 5. Hear or measure all lines of one action one after the other. Two with the same melody: make one again.
@@ -253,7 +257,7 @@ Save every take as `FOLDER/takes/FILE-1.wav`, `FILE-2.wav`, the chosen one as `F
 
 ## 7. All lines
 
-**Before you begin, and after every 50 lines: part 0.** Rule one: born Egyptians, Cairo today. Rule two: nobody reads. Each person has a reminder at the head, `#` begins it.
+**Before you begin, and after every 50 lines: part 0.** Rule one: born Egyptians, Cairo today. Rule two: nobody reads. Each person has a reminder at the head and every 15 rows, `#` begins it. It is not spoken.
 
 `@` begins a person. A row has the eleven parts of part 3.
 
@@ -280,5 +284,5 @@ Save it as `check.py` beside this file.
 - [ ] Every single voice is Egyptian, also the commanders.
 - [ ] No "j" and no "q" where Egyptian has g and a catch in the throat.
 - [ ] The two sea warnings of each announcer cannot be mixed up.
-- [ ] `python3 check.py check FOLDER` has no faults, and at most 2 of 100 flat lines.
+- [ ] `python3 check.py check FOLDER` has no faults, and at most 5 of 100 flat lines, named in `notes.txt`.
 - [ ] `notes.txt` is written, and `python3 check.py pack FOLDER` has made `tidebreak-voices-arabic.zip`.
