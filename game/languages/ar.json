@@ -3619,10 +3619,8 @@
   "Pearl": "لؤلؤ",
   "Delete the record": "حذف السجلّ",
   "Del": "Del",
-  "Matches": "المباريات",
   "Medals": "الأوسمة",
   "{0} of {1}": "{0} من {1}",
-  "{0} of {1} won": "نلت {0} من {1}",
   "Closest: {0}": "الأقرب: {0}",
   "Not readable now": "تعذّرت القراءة الآن",
   "Your matches are still in the file. Close other programs that use it.": "مبارياتك ما زالت في الملف. أغلق البرامج التي تستخدمه.",
@@ -3644,12 +3642,9 @@
    "other": "{0} غير ذلك"
   },
   "Share of wins": "نسبة الفوز",
-  "Wins in a row now: {0}": "السلسلة الحالية: {0}",
   "Most in a row: {0}": "أطول سلسلة: {0}",
   "Fastest win": "أسرع فوز",
-  "Longest match": "أطول مباراة",
   "Lost to the sea": "ابتلعها البحر",
-  "Favourite country": "دولتك المفضّلة",
   "{0} matches": {
    "zero": "لا مباريات",
    "one": "مباراة واحدة",
@@ -3658,16 +3653,12 @@
    "many": "{0} مباراة",
    "other": "{0} مباراة"
   },
-  "Last played {0}": "آخر مرة {0}",
   "Country": "الدولة",
   "Level": "المستوى",
   "Map": "الخريطة",
   "Kind": "النوع",
   "Played": "لُعبت",
-  "Won": "فوز",
-  "Lost": "خسارة",
   "Longest": "الأطول",
-  "Last {0}": "آخر مرة {0}",
   "No country": "بلا دولة",
   "No computer": "بلا كمبيوتر",
   "No name": "بلا اسم",
@@ -3838,7 +3829,8 @@
   "October#alone": "أكتوبر",
   "November#alone": "نوفمبر",
   "December#alone": "ديسمبر",
-  "Your matches": "مبارياتك"
+  "Your matches": "مبارياتك",
+  "Wins in a row": "انتصارات متتالية"
  },
  "king of the harbour": {
   "King of the harbour": "ملك الميناء",
