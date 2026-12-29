@@ -9,7 +9,7 @@ namespace TidebreakWars.Game;
 /// <summary>The first screen: at the left the way into a match, below three large doors with pictures, above at the right what is not play. The film behind it stays free.</summary>
 public sealed partial class HomeScreen : Control
 {
-    public event Action? Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
+    public event Action? First, Changed, Saves, Replays, Missions, Conquest, Play, Together, Again, Help, Record, Options, Credits, Quit, Calendar, Armoury;
     /// <summary>The file of the newest save.</summary>
     public event Action<string>? Continue;
     private const int Wide = 520;
@@ -38,12 +38,15 @@ public sealed partial class HomeScreen : Control
         Menu.Heading(words, T("W A R S"), 40, Menu.Gold).AddThemeConstantOverride("line_spacing", 0);
         Menu.Gap(top);
         LanguageWindow.Key(top, this, () => Changed?.Invoke());
-        Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
-        Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
+        bool isNew = Newcomer.IsNew && !_more;
+        if (!isNew) Small(T("ARMOURY"), "tank", () => Armoury?.Invoke());
+        if (!isNew) Small(T("HOW TO PLAY"), "book", () => Help?.Invoke());
         Small(T("SETTINGS"), "gear", () => Options?.Invoke());
         Small(T("QUIT"), "door", () => Quit?.Invoke());
         foreach (Button key in top.GetChildren().OfType<Button>()) key.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         void Small(string name, string icon, Action press) => Menu.Key(top, name, press, 0, 46, size: 20, icon: icon);
+
+        if (isNew) { Welcome(all, tight); return; }
 
         // ---- Into a match ----
         VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
@@ -84,6 +87,24 @@ public sealed partial class HomeScreen : Control
         HBoxContainer foot = Menu.Row(all, 4);
         Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
         Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), 17);
+    }
+
+    private static bool _more;
+    internal static void Forget() => _more = false; // for the self-test
+
+    /// <summary>Who has never played has two lines: a first match that begins at once, and one with a base. One press on MORE brings the usual screen with all the rest.</summary>
+    /// <remarks>He sees it until the program ends, wherever he comes back from.</remarks>
+    private void Welcome(VBoxContainer all, bool tight)
+    {
+        VBoxContainer left = Menu.Column(all, tight ? 8 : 12);
+        (left.CustomMinimumSize, left.SizeFlagsHorizontal, left.SizeFlagsVertical) = (new Vector2(Wide, 0), SizeFlags.ShrinkBegin, SizeFlags.ExpandFill);
+        left.Alignment = BoxContainer.AlignmentMode.Center;
+        Entry(left, T("PLAY"), "", () => First?.Invoke(), Menu.Kind.Main, 44, 104);
+        Entry(left, T("QUICK MATCH"), "", () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
+        HBoxContainer foot = Menu.Row(all, 4);
+        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, 22);
+        Menu.Gap(foot);
+        Menu.Words(foot, T($"Version {Main.Version}"), 17, new Color("c3d5de"));
     }
 
     /// <summary>A line of the menu: its name, and in small letters a fact about it: the match that waits, the choice of last time.</summary>

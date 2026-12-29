@@ -45,7 +45,7 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>Everything but the players, from what was chosen on the set-up.</summary>
-    internal static MatchSetup FrameNow() => MatchChoice.Setup(1) with { Players = [], Seed = 0 };
+    internal static MatchSetup FrameNow() => MatchChoice.Setup(1, together: true) with { Players = [], Seed = 0 };
 
     /// <summary>What everybody plays against in survival: as it stands at the table, at first as on the set-up. Null in every other match.</summary>
     private WaveSide? WavesNow() => MatchChoice.Survival ? _session?.Table?.Waves ?? new WaveSide(MatchChoice.Level, MatchChoice.Enemy) : null;

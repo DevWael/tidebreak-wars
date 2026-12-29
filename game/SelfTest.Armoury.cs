@@ -19,7 +19,7 @@ public partial class SelfTest
         while (main.Armoury != null) await Tap(Key.Escape);
         await Frames(40);
         long before = (long)OS.GetStaticMemoryUsage();
-        await Visit(); // apart, or this test itself would hold the hall in the memory
+        if (!OS.GetCmdlineUserArgs().Contains("--short")) await Visit(); // apart, or this test itself would hold the hall in the memory
         for (int n = 0; n < 4 && main.Armoury != null; n++) await Tap(Key.Escape);
         await Frames(6);
         Check("Esc goes back step by step to the first screen", main.Armoury == null && Find<HomeScreen>(main).Any() && !Find<Battle>(main).Any());

@@ -1,0 +1,141 @@
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+using Xunit;
+
+namespace TidebreakWars.Rules.Tests;
+
+/// <summary>Whole missions: each can be won and lost at every level, and saves and replays go through the same. A class for each campaign, so that they run side by side.</summary>
+internal static class MissionPlays
+{
+    /// <summary>The missions of a campaign.</summary>
+    public static TheoryData<string> Of(string campaign)
+    {
+        string[] all = [.. MissionPlan.All.Where(m => m.Campaign == campaign).Select(m => m.Id)];
+        return all.Length > 0 ? [.. all] : throw new ArgumentException($"no campaign is called {campaign}");
+    }
+
+    private static Match Play(MissionPlan plan, BotLevel level, int skill, int minutes = 60, Action<Match>? each = null)
+    {
+        var match = new Match(plan.Setup(level, plan.Players[0].Base && skill > 0 ? level : null));
+        Go(match, new MissionPilot(match, skill), minutes * 60 * Tide.TicksPerSecond, each);
+        return match;
+    }
+
+    internal static void Go(Match match, MissionPilot pilot, int until, Action<Match>? each = null)
+    {
+        while (match.Winner < 0 && match.World.Tick < until) { pilot.Think(); match.Step(); each?.Invoke(match); match.World.Events.Clear(); }
+    }
+
+    /// <summary>What is left of a mission that was played to its end: a save after nine minutes and who played it, and a fingerprint after ten and after eleven.</summary>
+    private sealed record Played(MatchSetup Setup, int Winner, int Tick, bool[] Done, byte[] Save, MissionPilot Pilot, ulong Saved, (int Tick, Command Command)[] Orders, int Until, ulong Print, ulong Later);
+
+    // The one on Medium is played once, for three tests.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Played>> _medium = [];
+    private static Played Medium(MissionPlan plan) => _medium.GetOrAdd(plan.Id, _ => new(() =>
+    {
+        const int minute = 60 * Tide.TicksPerSecond;
+        MatchState state = MatchState.Begin(new Match(plan.Setup(BotLevel.Medium, plan.Players[0].Base ? BotLevel.Medium : null)));
+        Match match = state.Match;
+        var pilot = new MissionPilot(match, 100);
+        // In the middle, with a goal that is reached, words that were said and units on their way.
+        Go(match, pilot, 9 * minute);
+        (byte[] save, MissionPilot then, ulong saved) = (state.Save(), pilot.For(match), match.Fingerprint());
+        Go(match, pilot, 10 * minute);
+        ((int, Command)[] orders, int until, ulong print) = ([.. match.Log], match.World.Tick, match.Fingerprint());
+        Go(match, pilot, 11 * minute);
+        ulong later = match.Fingerprint();
+        Go(match, pilot, 60 * minute);
+        return new Played(match.Setup, match.Winner, match.World.Tick, [.. match.Mission!.Done], save, then, saved, orders, until, print, later);
+    })).Value;
+
+    /// <summary>The way that is meant wins, on every level up to Hard at least, in the time that the page says.</summary>
+    internal static void It_can_be_won(string id)
+    {
+        MissionPlan plan = MissionPlan.Find(id)!;
+        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Hard]) Check(level, Play(plan, level, 100));
+        Wins(BotLevel.Medium, Medium(plan).Winner, Medium(plan).Tick, Medium(plan).Done);
+        // In Cold Post on Admiral one lost truck decides, so one pilot says little: of three, two have to win.
+        int needed = id == "nine3" ? 2 : 1;
+        int won = 0;
+        List<string> all = [];
+        foreach (int skill in (ReadOnlySpan<int>)(id == "nine3" ? [100, 90, 80] : [100]))
+        {
+            if (won == needed) break;
+            Match match = Play(plan, BotLevel.Admiral, skill);
+            all.Add($"skill {skill}: {match.Winner} after {match.World.Tick / (60 * Tide.TicksPerSecond)} minutes");
+            if (match.Winner != 0) continue;
+            won++;
+            Check(BotLevel.Admiral, match);
+        }
+        Assert.True(won == needed, $"{plan.Title} on Admiral: {string.Join(", ", all)}");
+
+        void Check(BotLevel level, Match match) => Wins(level, match.Winner, match.World.Tick, match.Mission!.Done);
+        void Wins(BotLevel level, int winner, int tick, IReadOnlyList<bool> done)
+        {
+            int minutes = tick / (60 * Tide.TicksPerSecond);
+            Assert.True(winner == 0, $"{plan.Title} on {level}: {winner} after {minutes} minutes");
+            Assert.All(plan.Goals.Select((g, n) => (g, n)).Where(g => plan.Events.Any(e => e.Do.Any(d => d.Done == g.g.Id))), g => Assert.True(done[g.n], g.g.Text));
+            Assert.InRange(minutes, 12, 32);
+        }
+    }
+
+    /// <summary>Who does nothing loses, and never waits for ever.</summary>
+    internal static void It_can_be_lost(string id)
+    {
+        foreach (BotLevel level in (ReadOnlySpan<BotLevel>)[BotLevel.Easy, BotLevel.Admiral])
+        {
+            Match match = Play(MissionPlan.Find(id)!, level, 0, 75);
+            Assert.True(match.Winner == 1, $"{id} on {level}: {match.Winner} after {match.World.Tick / 1200} minutes");
+        }
+    }
+
+    internal static void A_saved_mission_goes_on_in_the_same_way(string id)
+    {
+        Played played = Medium(MissionPlan.Find(id)!);
+        Match copy = MatchState.Load(played.Save).Match;
+        Assert.Equal(played.Saved, copy.Fingerprint());
+        Go(copy, played.Pilot.For(copy), 11 * 60 * Tide.TicksPerSecond);
+        Assert.Equal(played.Later, copy.Fingerprint());
+    }
+
+    /// <summary>The orders of the mission are not in the log, because the mission gives them again.</summary>
+    internal static void A_replay_shows_the_same(string id)
+    {
+        Played played = Medium(MissionPlan.Find(id)!);
+        var replay = new Match(played.Setup, replay: true);
+        int next = 0;
+        while (replay.World.Tick < played.Until)
+        {
+            for (; next < played.Orders.Length && played.Orders[next].Tick == replay.World.Tick; next++) replay.Give(played.Orders[next].Command);
+            replay.Step();
+        }
+        Assert.Equal(played.Print, replay.Fingerprint());
+    }
+}
+
+public class StationNineMissionTests
+{
+    public static TheoryData<string> All => MissionPlays.Of("nine");
+    [Theory, MemberData(nameof(All))] public void It_can_be_won(string id) => MissionPlays.It_can_be_won(id);
+    [Theory, MemberData(nameof(All))] public void It_can_be_lost(string id) => MissionPlays.It_can_be_lost(id);
+    [Theory, MemberData(nameof(All))] public void A_saved_mission_goes_on_in_the_same_way(string id) => MissionPlays.A_saved_mission_goes_on_in_the_same_way(id);
+    [Theory, MemberData(nameof(All))] public void A_replay_shows_the_same(string id) => MissionPlays.A_replay_shows_the_same(id);
+}
+
+public class StationTenMissionTests
+{
+    public static TheoryData<string> All => MissionPlays.Of("ten");
+    [Theory, MemberData(nameof(All))] public void It_can_be_won(string id) => MissionPlays.It_can_be_won(id);
+    [Theory, MemberData(nameof(All))] public void It_can_be_lost(string id) => MissionPlays.It_can_be_lost(id);
+    [Theory, MemberData(nameof(All))] public void A_saved_mission_goes_on_in_the_same_way(string id) => MissionPlays.A_saved_mission_goes_on_in_the_same_way(id);
+    [Theory, MemberData(nameof(All))] public void A_replay_shows_the_same(string id) => MissionPlays.A_replay_shows_the_same(id);
+}
+
+public class StationElevenMissionTests
+{
+    public static TheoryData<string> All => MissionPlays.Of("xi");
+    [Theory, MemberData(nameof(All))] public void It_can_be_won(string id) => MissionPlays.It_can_be_won(id);
+    [Theory, MemberData(nameof(All))] public void It_can_be_lost(string id) => MissionPlays.It_can_be_lost(id);
+    [Theory, MemberData(nameof(All))] public void A_saved_mission_goes_on_in_the_same_way(string id) => MissionPlays.A_saved_mission_goes_on_in_the_same_way(id);
+    [Theory, MemberData(nameof(All))] public void A_replay_shows_the_same(string id) => MissionPlays.A_replay_shows_the_same(id);
+}
