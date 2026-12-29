@@ -284,6 +284,7 @@ public partial class SpeedTest
         long memory = OS.GetMemoryInfo()["physical"].AsInt64(); // no text
         Report($"Tidebreak Wars {Main.Version}, speed test 3 · {RenderingServer.GetVideoAdapterName()} · {OS.GetProcessorName()}, {OS.GetProcessorCount()} at once · {(memory > 0 ? $"{memory / 1e9:F0} GB" : "? GB")} · {OS.GetName()} {OS.GetVersion()} · {RenderingServer.GetCurrentRenderingMethod()} with {RenderingServer.GetCurrentRenderingDriverName()}"); // no text
         Report($"Window {window.X} x {window.Y} · screen {screen.X} x {screen.Y}, {(rate > 0 ? $"{rate:F0}" : "?")} Hz, scale {DisplayServer.ScreenGetScale():0.##} · set to {own}: {details}"); // no text
+        Report(Budget.SlowCode() is { Length: > 0 } slow ? $"SLOW CODE, built as for a debugger: {string.Join(", ", slow)}" : "Quick code."); // no text
         if (DisplayServer.WindowGetVsyncMode() != DisplayServer.VSyncMode.Disabled) Report("This computer cannot switch off waiting for the screen, so no frame rate can be above its rate."); // no text
     }
 
