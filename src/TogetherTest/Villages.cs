@@ -120,6 +120,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         int tick = all.Where(p => !gone.Contains(p)).Max(p => p.Match?.World.Tick ?? 0);
         if (_asker != null && now % 100 == 0) foreach (Participant one in all.Where(p => !gone.Contains(p) && !p.Session.Watches)) one.Session.Answer(true);
         if (_asker is { Session.Watches: false }) _asker = null;
+        if (_goes != null && now >= _goesAt) { _goes.Session.SetPace(_goes.Session.Percent, false); _goes = null; }
         while (_steps.Count > 0 && (_steps[0].Tick == -2 ? all.Any(p => p.Session.Stage == Stage.Loading) : tick >= _steps[0].Tick))
         {
             (_, string what, int who) = _steps[0];
@@ -137,6 +138,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
                 case "back": all.Add(new Participant(one.Name, join(who), BotLevel.Hard) { BuildsFor = 4000 }); break;
                 case "cheat": one.CheatsAt = one.Match!.World.Tick + 5; _repairs++; break;
                 case "pause": one.Session.SetPace(one.Session.Percent, true); break;
+                case "go": _goes = one; _goesAt = now + 5000; break; // five seconds later all go on
                 case "loads": one.BuildsFor = 4000; break;
                 case "late": one.TellsLate = true; break;
                 case "jam": one.Jam(6000); break;
@@ -149,6 +151,7 @@ internal sealed class Story(string text, List<Participant> all, List<BadCarrier>
         }
     }
 
-    private Participant? _asker;
+    private Participant? _asker, _goes;
+    private long _goesAt;
     public string? Wrong() => _asker != null ? $"{_asker.Name} has got no army" : _steps.Count > 0 ? "the story was not told to its end" : all.Sum(p => p.Repairs) != _repairs ? $"{all.Sum(p => p.Repairs)} repairs instead of {_repairs}" : _repairs > 0 && all.All(p => p.Differed == null) ? "nobody says in what they differed" : null;
 }

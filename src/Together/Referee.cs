@@ -345,7 +345,12 @@ internal sealed partial class Referee
                 member.Orders.Enqueue((order with { Player = (byte)member.Player }, Math.Min(_next, seen) + (int)Math.Round(_members.Where(m => m.Presence == Presence.Here).Select(m => m.Lag).DefaultIfEmpty().Max())));
                 break;
             case Word.Did when Playing: member.Did = Math.Max(member.Did, Math.Min(from.Num(0), _next)); break; // with a new host he can be ahead for a moment
-            case Word.Print when Playing: member.Prints[from.Num(0)] = from.Long(); if (member.Prints.Count > 60) member.Prints.Remove(member.Prints.Keys.Min()); break;
+            case Word.Print when Playing:
+                (int when, ulong print) = (from.Num(0), from.Long());
+                if (member.Differs && !member.Loaded) break; // it is from the world that he had before he got the right one
+                member.Prints[when] = print;
+                if (member.Prints.Count > 60) member.Prints.Remove(member.Prints.Keys.Min());
+                break;
             case Word.SetPace when Setup != null:
                 int percent = from.Num(50, 1600);
                 bool pause = from.Yes();
