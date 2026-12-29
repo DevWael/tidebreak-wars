@@ -1855,12 +1855,6 @@
   "Copies": "Копії",
   "Click: next type.": "Клік: наступний тип.",
   "Click: all of this type.": "Клік: усі цього типу.",
-  "{0} UNITS": {
-   "one": "{0} ЮНІТ",
-   "few": "{0} ЮНІТИ",
-   "many": "{0} ЮНІТІВ",
-   "other": "{0} ЮНІТИ"
-  },
   "Escorting": "Супроводжує",
   "On patrol, fighting": "Патрулює, б’ється",
   "On patrol": "Патрулює",
@@ -2179,7 +2173,6 @@
   "AIRCRAFT": "АВІАЦІЯ",
   "SHIPS": "КОРАБЛІ",
   "MORE": "ЩЕ",
-  "{0} to {1} of {2}": "{0}–{1} з {2}",
   "More": "Ще",
   "The rest of this page": "Решта цієї сторінки",
   "Not in this match.": "Не в цьому матчі.",

@@ -34,9 +34,9 @@ public sealed partial class DaySign(Hud hud) : HudPart(hud)
         Shown = (light, time);
         Rect2 box = Box;
         if (!Stands || Hud.Part<WildSign>().NeedsAll) return;
-        Look.Box(this, box);
+        Hang(box);
         Icon(this, IconOf(light), new Vector2(box.GetCenter().X, stays ? box.GetCenter().Y : box.Position.Y + 28), 36, ColourOf(light));
-        if (!stays) Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 70), time, Kit.Title, left < 30 * Tide.TicksPerSecond ? Gold : Ink, HorizontalAlignment.Center, Title);
+        if (!stays) Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 70), time, Kit.Title, Ink, HorizontalAlignment.Center, Title);
         Button(box, _ => { }, TipOf(light));
     }
 

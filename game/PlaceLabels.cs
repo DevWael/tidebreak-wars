@@ -13,6 +13,7 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     public IReadOnlyDictionary<int, (Rect2 Box, string State)> Plates => _plates;
     private readonly Dictionary<int, (Rect2 Box, string State)> _plates = [];
     public string Said { get; private set; } = "";
+    private readonly HashSet<int> _quiet = []; // known, and no plate over it now
     private int _restsOn = -1;
     private double _since;
 
@@ -25,9 +26,10 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
     protected override void Paint(Snapshot now)
     {
         _plates.Clear();
+        _quiet.Clear();
         Said = "";
         for (int n = 0; n < now.Places.Length; n++) if (now.Places[n].Found) Plate(now, n);
-        int under = _plates.Where(p => p.Value.Box.HasPoint(Hud.Mouse)).Select(p => p.Key).DefaultIfEmpty(-1).First();
+        int under = _plates.Where(p => !_quiet.Contains(p.Key) && p.Value.Box.HasPoint(Hud.Mouse)).Select(p => p.Key).DefaultIfEmpty(-1).First();
         if (under < 0 && !Battle.PointerOnScreen && Battle is { Placing: < 0, DragBox: null, HoverUnit: < 0, Pointer: { } at }) under = Battle.PlaceAt(at);
         if (under != _restsOn) (_restsOn, _since) = (under, Clock);
         if (under >= 0 && _plates.ContainsKey(under) && Clock - _since > Rest && !Battle.Paused) Card(now, under);
@@ -54,8 +56,9 @@ public sealed partial class PlaceLabels(Hud hud) : HudPart(hud)
         box.Position = box.Position.Clamp(new Vector2(8, 8), Size - box.Size - new Vector2(8, 8));
         if (Hud.IsUnderPanel(box)) return;
         _plates[n] = (box, state);
+        if (!changes && n != _restsOn && !Battle.ShowsNames(foot, Match.LandmarkRadius / 1000f)) { _quiet.Add(n); return; }
         DrawLine(new Vector2(box.GetCenter().X, box.End.Y), ground, new Color(colour, 0.5f), 2, true);
-        Color edge = place.Contested && Clock % 0.5 < 0.25 ? Gold : colour;
+        Color edge = place.Contested ? Gold : colour;
         Part(this, box, new Color(Dark, 0.82f), new Color(edge, place.Holder < 0 && !place.Contested ? 0.35f : 0.85f), 1.4f);
         // A strip of his colour at the left: a plate of a vent has none.
         if (place.Holder >= 0) DrawRect(new Rect2(box.Position + new Vector2(1, 1), 4, box.Size.Y - 2), colour);

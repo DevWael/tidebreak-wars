@@ -23,7 +23,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         if (Battle.Spoken is not { } speech) return;
         float age = (float)(Battle.Seconds - speech.From), strength = Mathf.Clamp(Math.Min(age / 0.2f, (float)(speech.Until - Battle.Seconds) / 0.6f), 0, 1), high = HighOf(Words(speech.Line));
         Rect2 units = Hud.Part<SelectionPanel>().Card;
-        float foot = units.Position.X >= Side + WideCard + 8 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
+        float foot = Battle.Selected.Count == 0 && Hud.Part<GroupBar>().Tabs.Count == 0 ? Size.Y - 12 : units.Position.Y - GroupBar.High - 9;
         var box = new Rect2(Side - (1 - Mathf.Clamp(age / 0.2f, 0, 1)) * 60, foot - high, WideCard, high);
         // Never over the panels at the upper left.
         if (Hud.LeftBottom > box.Position.Y - 6) box.Position += new Vector2(WideCard + 12, 0);
