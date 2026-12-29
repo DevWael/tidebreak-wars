@@ -33,7 +33,7 @@ public partial class GiantModels : Node3D
     /// <summary>All model files, for the budget.</summary>
     public static IEnumerable<string> All => Files.Select(f => $"res://assets/units/{f}.glb");
 
-    private static Kit? Find(string model) => Array.Find(Kits, k => k.Name == model);
+    private static Kit? Find(string model) { foreach (Kit kit in Kits) if (kit.Name == model) return kit; return null; } // for each unit in each picture
     public static bool Has(string model) => Find(model) != null;
     /// <summary>How high it is up to the top, over the ground.</summary>
     public static float HeightOf(string model) => Find(model)?.Top ?? 0;

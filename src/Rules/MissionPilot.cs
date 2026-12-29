@@ -19,6 +19,9 @@ public sealed class MissionPilot(Match match, int skill = 100, byte player = 0)
     // Of those with a name only the own ones, when there are two who may have them.
     private int[] Named(string tag) => match.IsForTwo ? [.. match.UnitsOf(tag).Where(i => World.Player[i] == Who)] : match.UnitsOf(tag);
 
+    /// <summary>The same pilot for a copy of the match.</summary>
+    public MissionPilot For(Match copy) => new(copy, Skill) { _goal = _goal, _sent = _sent };
+
     /// <summary>Before each step.</summary>
     public void Think()
     {

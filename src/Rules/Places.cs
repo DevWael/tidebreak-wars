@@ -36,7 +36,7 @@ public sealed class Places(Map map, ulong seed)
     /// <summary>What a side needs to get to a place: a tank at Ebb, or a ship at Flood.</summary>
     public int TimeTo(int side, bool ship, int cell) => TimeTo(side, ship ? Way.ShipAtFlood : Way.TankAtEbb, cell);
 
-    internal int TimeTo(int side, Way way, int cell) => (_time[side, (int)way] ??= Measure(side, way))[cell];
+    internal int TimeTo(int side, Way way, int cell) => (_time[side, (int)way] ??= map.Once(("the ways to a vent", side, way), () => Measure(side, way)))[cell];
 
     private const int Tank = 325, Boat = 400; // mm per tick, today's Halberd and Lamplighter
 
@@ -63,6 +63,7 @@ public sealed class Places(Map map, ulong seed)
             {
                 if ((steps >> bit & 1) == 0) continue;
                 int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * map.Width + turn % 3 - 1, from = far.So, now = waits ? tick + from / 16 : tick;
+                if (time[next] <= from) continue; // half of them are nearer already, and need no asking
                 if (map.IsClosed(mover, next, now))
                 {
                     if (!waits) continue;

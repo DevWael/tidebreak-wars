@@ -27,8 +27,10 @@ internal sealed class HarbourPlan
         SeaClock clock = map.Clock;
         (_low, _high) = clock.Still ? (0, 0) : (0, Tide.FloodAt * clock.Slower);
         bool drives = clock.Speed != SeaSpeed.HighWater, sails = clock.Speed != SeaSpeed.LowWater;
-        _drive = drives ? [.. _starts.Select(s => Ways(Mover.Land, map.Home(s, Mover.Land), _low))] : [];
-        _sail = sails ? [.. _starts.Select(s => Ways(Mover.Ship, map.Home(s, Mover.Ship), _high))] : [];
+        _drive = drives ? [.. _starts.Select(s => Way(Mover.Land, map.Home(s, Mover.Land), _low))] : [];
+        _sail = sails ? [.. _starts.Select(s => Way(Mover.Ship, map.Home(s, Mover.Ship), _high))] : [];
+
+        int[] Way(Mover mover, int home, int tick) => map.Once(("the ways to a harbour", mover, home, tick), () => Ways(mover, home, tick));
     }
 
     /// <summary>The cells of the first harbour and of the one it moves to. Empty when the map has no two such places.</summary>
