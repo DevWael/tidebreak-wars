@@ -100,7 +100,7 @@ public sealed partial class StepValue : Label
     {
         for (int n = 0; n < Steps.Count; n++)
         {
-            int place = Language.Rtl ? Steps.Count - 1 - n : n;
+            int place = Game.Language.Rtl ? Steps.Count - 1 - n : n;
             DrawCircle(new Vector2(Size.X / 2 + (place - (Steps.Count - 1) / 2f) * 12, Size.Y - 3), n == Steps.Now ? 3.2f : 2.2f, n == Steps.Now ? Kit.Chosen : new Color(Kit.Quiet, 0.45f), true, -1, true);
         }
     }
