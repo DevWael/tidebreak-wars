@@ -339,12 +339,12 @@ public class EveningTests
 
     // A whole match by the rules: all agree, also those who came late, took an army over or watched to the end.
     [Theory]
-    [InlineData("300:watch=5;900:ask=5;1000:watch=6")]
-    [InlineData("300:watch=5;900:ask=5;1100:leave=0;1300:watch=6")]
-    [InlineData("300:watch=5;900:ask=5;1100:leave=5;1150:watch=6;1700:ask=6")]
-    public void All_agree_with_somebody_who_came_late(string story)
+    [InlineData("300:watch=5;900:ask=5;1000:watch=6", 4)]
+    [InlineData("300:watch=5;900:ask=5;1100:leave=0;1300:watch=6", 4)]
+    [InlineData("300:watch=5;900:ask=5;1100:leave=5;1150:watch=6;2150:ask=6", 1)] // nobody is asked twice in a minute, so this one runs at the usual pace
+    public void All_agree_with_somebody_who_came_late(string story, int speed)
     {
-        string told = Villages.Play(2, 2, 2200, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), 4, story);
+        string told = Villages.Play(2, 2, 2600, 21, Map.PracticeEight, new Weather(25, 20, 30, 20), speed, story);
         Assert.StartsWith("ok", told);
     }
 

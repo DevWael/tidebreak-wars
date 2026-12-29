@@ -101,7 +101,7 @@ public partial class SelfTest
     private static bool IsWord(string text, HashSet<string> names) => text.Any(char.IsLower) && !text.Contains("http") && text != "English" && !System.Text.RegularExpressions.Regex.IsMatch(text, @"^x?\d[\d. x]*[xp]?$") && !text.EndsWith(".tidesave") && !OwnNames.Contains(text) && !text.Contains(".org") && !text.Contains("github") && !names.Contains(text);
 
     /// <summary>What a player calls his saves in the pictures.</summary>
-    private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse", "Nour", "Sami", "Lena", "Mei"];
+    private static readonly string[] OwnNames = ["First landing", "All on one card", "Harbour taken", "Second try", "Before the landing at the old lighthouse", "Nour", "Sami", "Lena", "Mei", "Karim", "Alexandra", "Jo", "Hamza"];
 
     private static IEnumerable<string> KeyNamesOf() => Enum.GetValues<Act>().SelectMany(a => (string[])[Keys.Get(a).ToString(), Keys.Get(a, 1).ToString(), Keys.Get(a).Short, Keys.Get(a, 1).Short]);
 
