@@ -42,4 +42,6 @@ public static class Kit
     public static readonly Color Rest = Menu.Ink, Quiet = Menu.Quiet, Chosen = Menu.Sea, Changed = Menu.Gold, Ally = Look.Good, Enemy = Look.Bad, Warning = new("ff9a86"), Ground = Menu.Dark;
     /// <summary>For what is painted over the battle. Lit: the ground of what is chosen. Steel: that of a small field. Alarm: that of white words about a loss.</summary>
     public static readonly Color Lit = new("1f5f88"), Steel = new("12252f"), Alarm = new("a81f14");
+    /// <summary>The plates at the corners of all panels: steel. Gold is for money, for the one main key and for what is changed or won.</summary>
+    public static readonly Color Corner = new("5f7d8c");
 }

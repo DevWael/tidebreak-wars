@@ -2220,7 +2220,6 @@ public partial class SelfTest(Main main) : Node
     private async Task Press(string text)
     {
         // What was played stands behind one key of the first screen.
-        if (text == "Send feedback" && Find<Button>(main).FirstOrDefault(b => b.Name == "Feedback" && b.IsVisibleInTree()) is { } notes) { await Click(notes.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(3); return; } // a sign without words
         string? page = text.ToUpperInvariant() switch { "SAVED MATCHES" => "Saved matches", "REPLAYS" => "Replays", "YOUR RECORD" => "Record", _ => null };
         if (page != null && Find<HomeScreen>(main).Any()) await Click(FindButton(main, Shown("Your matches"))!.GetGlobalRect().GetCenter(), MouseButton.Left);
         Button? key = FindButton(main, page == null ? text : Shown(page));
