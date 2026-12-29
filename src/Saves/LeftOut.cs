@@ -32,6 +32,7 @@ internal static class LeftOut
     {
         [(typeof(World), "_lists")] = "how to empty and read the lists of the units, made by the constructor. The lists themselves are saved: each is a field of the world",
         [(typeof(TeamView), "_foundBy")] = "who is asked first. The answer is the same", [(typeof(TeamView), "_overheadOf")] = "the same",
+        [(typeof(Sightlines), "_past")] = "only saves looking again",
         [(typeof(Sightlines), "_highest")] = "found again when it is first asked for", [(typeof(Sightlines), "_highestIsKnown")] = "false after loading, so it is",
         [(typeof(TeamView), "_hiders")] = "found again when somebody asks", [(typeof(TeamView), "_hidersAreKnown")] = "false after loading, so they are found again", [(typeof(TeamView), "_hidersHaveGifts")] = "goes with it",
         [(typeof(World), "_flyers")] = Neighbours, [(typeof(Match), "_byVent")] = "follows from the map", [(typeof(Match), "_ventParts")] = "the same",

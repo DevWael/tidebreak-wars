@@ -260,14 +260,14 @@ public sealed partial class World
         if (!IsMoving(i) || !CanBreak(i) || Locked[i] || IsSwimming(i)) return -1;
         List<PathFinder.Stop> path = _path[i];
         int reach = Math.Max(Map.CellSize * 3, RangeOf(i) - 2000), last = Math.Min(path.Count, _next[i] + LooksAhead);
-        int first = _next[i];
-        while (first < last && !Map.IsEnemyWall(Team[i], path[first].Cell)) first++; // mostly there is none
-        if (first == last) return -1;
         for (int n = _next[i]; n < last; n++)
         {
             int cell = path[n].Cell;
-            if (!Near(i, cell, reach)) return -1;
-            if (!Map.IsEnemyWall(Team[i], cell)) continue;
+            // Mostly there is none, so how near a cell is gets asked for each eighth only, and for all of them when there is a wall.
+            bool wall = Map.IsEnemyWall(Team[i], cell);
+            if ((wall || (n - _next[i]) % 8 == 7) && !Near(i, cell, reach)) return -1;
+            if (!wall) continue;
+            for (int before = _next[i]; before < n; before++) if (!Near(i, path[before].Cell, reach)) return -1;
             int best = Map.WallAt(cell), corner = Walls[best].Cell;
             foreach (int beside in (ReadOnlySpan<int>)[corner - Wall.Wide, corner + Wall.Wide, corner - Wall.Wide * Map.Width, corner + Wall.Wide * Map.Width])
                 if (Map.InGrid(beside) && Map.IsEnemyWall(Team[i], beside) && Map.WallAt(beside) is var other && Walls[other].Health < Walls[best].Health && Near(i, beside, reach)) best = other;
