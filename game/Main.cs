@@ -45,6 +45,10 @@ public partial class Main : Node
         AddChild(_layer = new CanvasLayer { Layer = 2 });
         PadHand.Serve(this);
         string[] arguments = OS.GetCmdlineUserArgs();
+        // The speed test has begun the game again for its next part. After that it is a game like every other.
+        bool part = !_begun && arguments.Length == 0 && SpeedTest.GoesOn();
+        if (!part && !_begun && arguments.Length == 0) SpeedTest.TidyParts();
+        WindowPoints.Rests = part;
         string? pictures = arguments.FirstOrDefault(a => a.StartsWith("--pictures="))?[11..];
         string? views = arguments.FirstOrDefault(a => a.StartsWith("--views="))?[8..];
         Graphics.Adapts = Graphics.OwnsWindow = arguments.Length == 0;
@@ -119,6 +123,7 @@ public partial class Main : Node
             if (WantedMap is { } map) MatchChoice.UseMap(map); // before the places are dealt out
             LoadMatch(WantedMission(BotLevel.Medium) ?? WantedTeams(NewSeed(), true) ?? MatchChoice.Setup(NewSeed()));
         }
+        else if (part) GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SpeedTestScene);
         else if (!again) { if (!SelfTest.Started) { Records.Use(Records.Own); Saves.Use(Saves.Own); Replays.Use(Replays.Own); } ShowHome(); if (arguments.FirstOrDefault(a => a.StartsWith("--visit=")) is { } visit) AddChild(new Visitor(this, visit[8..])); } // the self-test comes here after the speed test
     }
 
