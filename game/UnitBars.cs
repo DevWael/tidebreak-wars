@@ -49,6 +49,8 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         return owner == null ? T($"Enemy {name}") : $"{T(owner)}: {T(name)}";
     }
 
+    /// <summary>For so many seconds after a hit the bar stays, and then it fades.</summary>
+    private const double HitStays = 4;
     private const int Notch = 150; // hit points for each part of a bar, so that a strong unit looks strong
 
     /// <summary>The bars of the selected units as they stand now. The lines at the mouse keep clear of them.</summary>
@@ -119,19 +121,20 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (!now.Alive[i] || now.Within[i] >= 0 || now.Young[i] && now.CarriedBy[i] >= 0) continue;
             bool chosen = Battle.Selected.Contains(i), pointed = i == Battle.HoverUnit && Battle.Aiming < 0;
             if (now.Kind[i] == Mover.Foot && !chosen && i != Battle.HoverUnit && NoteSquad(i, now.Player[i]) && !now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
-            bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
-            if (plain && now.Rank[i] == 0) continue;
+            // A bar is there for who is chosen, under the mouse or was just hit, and for all when the setting says so. Of a large army that is chosen only the hurt ones have one: the ring says the rest.
+            bool risks = now.Kind[i] is Mover.Land or Mover.Ship && Hud.Alarms.Calls.Count > 0 && Hud.Alarms.Calls[0].Kind == AlarmKind.Sea && Hud.Part<TideClock>().Warns(now, i);
+            float shown = Settings.Has(Habit.HealthBars) || pointed || chosen && (Battle.Selected.Count <= 8 || now.Health[i] < 0.995f) || now.Caught[i] || now.Exposed[i] || now.Melts[i] is > 0 and < MeltsSoon ? 1 : Mathf.Clamp((float)(HitStays + 1 - Battle.SinceHit(i)), 0, 1);
+            if (shown <= 0 && !risks) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (!Hud.Sight.See(place, out Vector2 at)) continue;
             UnitType type = Battle.Match.World.Types[now.Type[i]];
             if (at.X < -60 || at.Y < (type.IsGiant ? -200 : -20) || at.X > all.X + 60 || at.Y > all.Y + 20) continue;
-            bool giant = type.IsGiant, ranked = pointed || !chosen && plain || Battle.Selected.Count <= 8 && chosen;
+            bool giant = type.IsGiant, ranked = pointed || Battle.Selected.Count <= 8 && chosen;
             // Who stands under a giant has no bar over its body, or nobody would know whose it is.
             if (!giant && !pointed && !(chosen && (Battle.Selected.Count <= 8 || type.Health >= 3000)) && (Under(i) || Covered(at))) continue; // but the player must see what he has selected, above all what is dear
-            if (plain) { Chevrons(this, at + new Vector2(0, 3), now.Rank[i], 1.55f); continue; }
             float health = Mathf.Clamp(now.Health[i], 0, 1);
             int parts = type.Figures > 1 ? type.Figures : 1; // of a squad one part for each man
-            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 15 : chosen || pointed || now.Team[i] != Sides.Own && health < 0.995f ? 11 : 8;
+            float wide = Math.Clamp(32 + type.Health / 60f, 40, 90) * (giant ? 1.35f : 1), high = giant ? 8 : 5;
             Color colour = now.Team[i] != Sides.Own ? Danger : OfHealth(health); // red is the enemy alone
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
@@ -143,7 +146,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             else if (!pointed && Hud.IsUnderPanel(bar.Grow(3))) continue;
             at.Y = bar.Position.Y;
             _taken.Add(bar);
-            if (now.Kind[i] is Mover.Land or Mover.Ship && Hud.Part<TideClock>().Warns(now, i))
+            if (risks)
             {
                 // The sea will take this one: the sign of the alarm stands over it.
                 var sign = new Vector2(at.X, at.Y - 20);
@@ -153,14 +156,13 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawArc(sign, round, 0, Mathf.Tau, 28, lit ? Kit.Warning : Quiet, 2, true);
                 Icon(this, now.Kind[i] == Mover.Ship ? "anchor" : "drowns", sign, 20, Colors.White);
             }
+            if (shown <= 0) continue;
             if (chosen) _boxes.Add(bar.GrowIndividual(24, 8, 4, 4));
             // One dark ground for all, friend and enemy: only what is left has a colour.
-            DrawRect(bar.Grow(2), new Color(0, 0.02f, 0.03f, 0.72f));
-            if (giant) DrawRect(bar.Grow(2.5f), new Color(Ink, 0.75f), false, 1.2f);
+            DrawRect(bar.Grow(1.5f), new Color(0, 0.02f, 0.03f, 0.72f * shown));
             float full = Math.Max(wide * health, 5);
-            DrawRect(bar with { Size = new Vector2(full, high) }, colour);
-            DrawRect(bar with { Size = new Vector2(full, 1.5f) }, new Color(1, 1, 1, 0.35f));
-            for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f));
+            DrawRect(bar with { Size = new Vector2(full, high) }, new Color(colour, shown));
+            for (int n = 1; n < parts; n++) DrawRect(new Rect2(bar.Position.X + wide * n / parts - 0.5f, bar.Position.Y, 1, high), new Color(0, 0.02f, 0.03f, 0.75f * shown));
             // With more than one enemy the sign says which, and with allies a dot says whose it is.
             if (now.Team[i] == Sides.Own ? now.Player[i] != Battle.Player : Sides.Many) Sides.Draw(this, new Vector2(bar.Position.X - 10, bar.GetCenter().Y), 6.5f, Sides.SignOf(now.Team[i]), Sides.ColourOf(now.Player[i]), new Color(0, 0.02f, 0.03f, 0.9f));
             if (type.Role == Role.GoldTruck && now.Team[i] == Sides.Own)
