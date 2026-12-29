@@ -156,6 +156,7 @@ public sealed partial class Builder
             if (Leaves >= 0 && _world.IdOf(i) == Leaves) continue;
             (_world.TypeOf(i).IsBuilding ? _buildings : _mine).Add(i);
         }
+        Steps.To("computers: looks around"); // no text
         AnswerWave();
         if (_buildings.Count == 0) { BeginAgain(); return; }
         LookAround();
@@ -164,11 +165,13 @@ public sealed partial class Builder
         if (_many && _world.Tick >= _measured + Minute) { _measured = _world.Tick; _water.Clear(); _reached.Clear(); } // a bridge may have fallen
         if (_many) { FindSeats(); PickRival(); Recover(); }
         if (!Saves) SpendMore();
+        Steps.To("computers: base"); // no text
         PlaceReady();
         if (!Saves) { OrderBuildings(); if (!SaveFallen()) Settle(); OrderUnits(); BuyUpgrades(); }
         PermitAbilities();
         CountScouts();
         LookAhead();
+        Steps.To("computers: sends crews, scouts and bombers"); // no text
         SendCrews();
         TendNeighbours();
         SendScouts();
@@ -177,15 +180,19 @@ public sealed partial class Builder
         SendSupport();
         HuntSubmarines();
         SendHackers();
+        Steps.To("computers: mends and walls"); // no text
         Mend();
         if (Plainly?.Invoke(_match, _player) != true && WithoutWalls?.Invoke(_match, _player) != true) BuildWalls();
+        Steps.To("computers: places and houses"); // no text
         SendRunners();
         SeekPlaces();
         UseHouses();
+        Steps.To("computers: defence, giants and allies"); // no text
         if (_many) DefendAll(); else Defend();
         MindGiants();
         HelpAllies();
         FollowPlans();
+        Steps.To("computers: small parties"); // no text
         SeekHarbour();
         CatchHackers();
         FreeCharmed();
@@ -193,13 +200,16 @@ public sealed partial class Builder
         SendDiggers();
         LieInWait();
         FollowRoads();
+        Steps.To("computers: mines and raids"); // no text
         UseMines();
         if (_habits.Thrifty && !_match.IsSiege) Raid();
         Prowl();
+        Steps.To("computers: ships and landings"); // no text
         RepelShips();
         if (!_match.IsSiege) Sail();
         Land();
         FightIsle();
+        Steps.To("computers: the attack"); // no text
         if (_match.IsSiege) MendHurt(); // waves have no base to go to: it stays at home
         else if (_many) Campaign(); else Attack();
     }
@@ -690,6 +700,7 @@ public sealed partial class Builder
             if (View.CanSee(enemy) && harm >= _world.Health[enemy]) worth = worth * 3 / 2;  // it will be gone
             worth = WorthOfDock(enemy, worth);
             if (_presses && type.IsCore) worth *= 3; // what makes things comes before what stands around
+            if (worth <= most) continue; // the guns on the way only make it less
             worth -= Flak(from, at) * 6L * Daring(_world.TypeOf(ready[0])) / 1000 / Math.Max(1, ready.Length);
             if (worth > most) (most, best) = (worth, enemy);
         }
