@@ -54,15 +54,19 @@ public partial class SelfTest
         Hold(Key.Q, true); await Frames(160); Hold(Key.Q, false); await Frames(4);
         float high = photo.Eye.Place.Y - battle.GroundBelow(photo.Eye.Place);
         Check("down it goes to the height of the eyes of a soldier, and no further", high is > 1 and < 6, $"{high:F2} m");
-        int low = 0;
+        int low = 0, dived = 0;
         var luck = new Random(4);
         for (int n = 0; n < 400; n++)
         {
             Vector3 to = photo.Eye.Place + new Vector3(luck.NextSingle() - 0.5f, (luck.NextSingle() - 0.75f) * 0.3f, luck.NextSingle() - 0.5f) * 160, at = battle.PhotoStep(photo.Eye.Place, to);
-            if (at.Y < battle.GroundBelow(at) + 1) low++;
+            // Where the sea is deep enough the camera may go down to just over its floor: docs/under-sea.md. Everywhere else it stays above both.
+            float bed = battle.FloorBelow(at with { Y = -99 });
+            bool deep = battle.WaterLevel - bed > 1.8f;
+            if (at.Y < (deep ? bed + 0.7f : battle.GroundBelow(at) + 1)) low++;
+            if (at.Y < battle.WaterLevel) dived++;
             photo.Pose(at, photo.Eye.Yaw, photo.Eye.Pitch);
         }
-        Check("400 wild flights never end in the ground or the sea", low == 0, $"{low}");
+        Check("400 wild flights never end in the ground or in shallow water, and some go under the sea", low == 0 && dived > 0, $"{low}, {dived}");
         int inside = 0, tried = 0;
         for (int i = 0; i < battle.Now.Count; i++)
         {
