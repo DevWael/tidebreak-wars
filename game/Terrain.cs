@@ -100,7 +100,6 @@ public partial class Terrain : Node3D
 
     private void SetQuality()
     {
-        SetMirror();
         _air.GlowEnabled = Video.Has(Setting.Glow);
         _air.SsaoEnabled = Video.Has(Setting.Shade);
         _air.AdjustmentBrightness = Video.BrightnessScale;

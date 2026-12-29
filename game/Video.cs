@@ -47,7 +47,7 @@ public static class Video
         [Setting.Upscaling] = new(N("Upscaling"), N("Sharp looks better and costs almost nothing."), [N("Soft"), N("Sharp")], 1, [1, 1, 1, 1], 0),
         [Setting.Smoothing] = new(N("Anti-aliasing"), N("Smooth edges. 4x and 8x are slower."), [N("Off"), N("Fast"), "2x", "4x", "8x"], 3, [1, 3, 3, 4], 2),
         [Setting.Shadows] = new(N("Shadows"), N("Off is much faster."), [N("Off"), N("Low"), N("Medium"), N("High"), N("Ultra")], 3, [1, 2, 3, 4], 3),
-        [Setting.Water] = new(N("Water"), N("Full has waves."), [N("Simple"), N("Full"), N("Mirror")], 1, [0, 1, 1, 2], 2),
+        [Setting.Water] = new(N("Water"), N("Full has waves."), [N("Simple"), N("Full")], 1, [0, 1, 1, 1], 2),
         [Setting.Shade] = new(N("Ambient occlusion"), N("Small shadows in corners. Slow."), [N("Off"), N("On"), N("Fine")], 0, [0, 0, 0, 2], 3),
         [Setting.Glow] = new(N("Bloom"), N("A glow around fire, lamps and vents."), [N("Off"), N("On")], 1, [0, 1, 1, 1], 1),
         [Setting.Hdr] = new(N("HDR"), "", [N("Off"), N("On")], 0),
