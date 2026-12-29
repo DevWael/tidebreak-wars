@@ -6,10 +6,10 @@ namespace TidebreakWars.Game;
 // The two sides at the edges of the screen: for everybody who plays a band with his face, below the name of his side. Everything is measured from left to right and mirrored as a whole.
 public abstract partial class SidesScreen
 {
-    private Control _own = null!, _foes = null!;
+    private protected Control _own = null!, _foes = null!;
     private readonly List<(Control Part, float High)> _ownParts = [], _foeParts = []; // without a height: a band, which takes its share of the room
 
-    private void AddSides(Control page)
+    private protected void AddSides(Control page)
     {
         _ownParts.Clear();
         _foeParts.Clear();
@@ -17,7 +17,7 @@ public abstract partial class SidesScreen
         page.AddChild(_foes = new SideGround { MouseFilter = MouseFilterEnum.Ignore });
     }
 
-    private void ClearSides()
+    private protected void ClearSides()
     {
         foreach (Control side in (Control[])[_own, _foes]) foreach (Node old in side.GetChildren()) { side.RemoveChild(old); old.QueueFree(); }
         _ownParts.Clear();
@@ -76,9 +76,12 @@ public abstract partial class SidesScreen
     /// <summary>The keys for one more, at the foot of the side of the enemies.</summary>
     private protected void AddMore(params (string Id, string Name, Action Press)[] all)
     {
-        HBoxContainer row = Under(false, new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore });
-        row.AddThemeConstantOverride("separation", 8); // no text
-        foreach ((string id, string name, Action press) in all) Menu.Key(row, name, press, (Room - 48 - 8 * (all.Length - 1)) / all.Length, Kit.Low, size: Kit.Small, icon: "plus").Name = id;
+        VBoxContainer keys = Column(false);
+        foreach ((string id, string name, Action press) in all)
+        {
+            Button key = Menu.Key(keys, name, press, Room - 48, Kit.Low, size: Kit.Text, icon: "plus"); // no text
+            (key.Name, key.Alignment) = (id, HorizontalAlignment.Left); // the word stands beside its sign
+        }
     }
 
     /// <summary>In place of enemies: the island that walks.</summary>
@@ -107,7 +110,7 @@ public abstract partial class SidesScreen
     private bool Even { get; set; } // nobody of the own side is larger than the others: a race has no sides
     private protected void AllAlike() => Even = true;
 
-    private void ArrangeSides()
+    private protected void ArrangeSides()
     {
         float wide = Room + Slant;
         bool rtl = Game.Language.Rtl;
@@ -179,6 +182,10 @@ public abstract partial class SidesScreen
         public bool HasDisc { get; init; }
         public int? Colour { get; init; }
         public int? Start { get; init; }
+        /// <summary>Places are chosen in this match.</summary>
+        public bool Places { get; init; }
+        /// <summary>A person, where computers play too: with a sign before the words.</summary>
+        public bool Person { get; init; }
         /// <summary>The player himself: the one bright face.</summary>
         public bool Mine { get; init; }
         /// <summary>Which outline he has while nobody knows him.</summary>
@@ -307,17 +314,19 @@ public abstract partial class SidesScreen
                 int size = Menu.Letters(called, large ? Kit.Great : LettersIn(room), room, Look.Title, true);
                 Look.Plain(this, new Vector2(At(left), y + size * 0.36f), called, size, Mine || hot ? Colors.White : Kit.Rest, side, Look.Title);
             }
-            if (HasDisc) { float reach = large ? 24 : 16.5f; PaintDisc(this, new Rect2(At(sign) - reach, below - reach, 2 * reach, 2 * reach), Colour, Start, Mine, reach); }
+            if (HasDisc) PaintDisc(this, new Rect2(At(sign) - 24, below - 24, 48, 48), Colour, Start, Mine, 18, Places);
             if (Part != "") Look.Plain(this, new Vector2(At(left), below + (large ? 40 : 32)), Part, Menu.Letters(Part, Kit.Text, _form.Room - 8 - left, Look.Strong, true), Kit.Quiet, side, Look.Strong);
             // The words one after the other, from the name on.
             int letters = large ? Kit.Title : Kit.Text;
             (bool cup, int? number) = Won?.Invoke() ?? default;
-            float rest = room - (cup ? number == null ? 34 : 62 : 0), all = Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 14);
-            while (all > rest && letters > Kit.Small) { letters--; all = Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 14); }
             float x = left;
+            if (Person) { Look.Icon(this, "person", new Vector2(At(x + letters / 2f - 2), below), letters, Kit.Quiet); x += letters + 6; }
+            float rest = room - (x - left) - (cup ? number == null ? 34 : 62 : 0), all = Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 14);
+            while (all > rest && letters > Kit.Small) { letters--; all = Says.Sum(s => Look.Wide(s.Words, letters, Look.Strong) + 14); }
+            float end = x + rest;
             foreach ((string words, Color colour) in Says)
             {
-                int fit = Menu.Letters(words, letters, left + rest - x, Look.Strong, true);
+                int fit = Menu.Letters(words, letters, end - x, Look.Strong, true);
                 Look.Plain(this, new Vector2(At(x), below + fit * 0.36f), words, fit, colour, side, Look.Strong);
                 x += Look.Wide(words, fit, Look.Strong) + 14;
             }

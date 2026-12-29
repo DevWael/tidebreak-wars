@@ -44,6 +44,7 @@ public sealed partial class Builder
             if (type < 0 || score <= 0 || _match.HasEnough(_player, _ordered)) return;
             Give(OrderKind.Build, -1, [factory], type);
             _have[type] += _world.Types[type].Cost;
+            Cover(_world.Types[type], _world.Types[type].Cost);
             _ordered[type]++;
             if (_world.Types[type] is { Helps: true } or { Pulls: true }) _nextHelper = _world.Tick + HelperRest;
             if (_world.Types[type].Role == Role.Spy) { _nextHacker = _world.Tick + 100 * Second; return; }
@@ -70,7 +71,7 @@ public sealed partial class Builder
     {
         int wealth = Wealth;
         if (wealth == 0 || _crowded || Me.Queue.Count(j => _world.Types[j.Type].Tab == Tab.Structures) >= Math.Min(4, wealth)) return -1;
-        if (PowerToCome < 15) return _plant;
+        if (PowerToCome < (HasManyHands ? PowerSpare : 15)) return _plant;
         int airfield = _match.Own(_player, Role.Airfield), barracks = _match.Own(_player, Role.Barracks);
         ReadOnlySpan<(int Type, int Most)> list = Spreads
             ? [(_hangar, 1 + _wants / 12), (_yard, 1 + _wants / 45 + _fleet / 10), (airfield, 1 + _wants / 35 + _aloft / 6000), (barracks, 1 + _wants / 45)]
@@ -79,7 +80,7 @@ public sealed partial class Builder
         foreach ((int type, int most) in list)
         {
             int have = Count(type) + Queued(type);
-            if (type < 0 || have >= most || have == 0 || have * 100 / most >= least || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (type < 0 || HasManyHands && HasNoPlace(type) || have >= most || have == 0 || have * 100 / most >= least || _match.WhyNot(_player, type) != Lack.None) continue;
             (best, least) = (type, have * 100 / most);
         }
         return best >= 0 && PowerToCome + _world.Types[best].Power < 0 ? _plant : best;

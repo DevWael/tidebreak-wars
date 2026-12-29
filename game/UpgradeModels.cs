@@ -27,8 +27,8 @@ public partial class UpgradeModels : Node3D
     public UpgradeModels(Landscape? land = null)
     {
         var paint = new ShaderMaterial { Shader = Ahead.Load<Shader>("res://parts.gdshader") };
-        paint.SetShaderParameter("colour_map", Ahead.Load<Texture2D>(File + "_colour.webp"));
-        paint.SetShaderParameter("detail_map", Ahead.Load<Texture2D>(File + "_detail.webp"));
+        paint.Tell("colour_map", Ahead.Load<Texture2D>(File + "_colour.webp"));
+        paint.Tell("detail_map", Ahead.Load<Texture2D>(File + "_detail.webp"));
         var light = new ShaderMaterial { Shader = _glow ??= new Shader { Code = Glow } };
         Aabb field = land != null ? Landscape.Field(land, new Vector3(-50, -20, -50), new Vector3(600, 200, 600)) : new Aabb(Vector3.One * -60, Vector3.One * 120);
         _groups = new Throng[Parts * 2 + 1];

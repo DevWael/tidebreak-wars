@@ -11,6 +11,7 @@ internal sealed partial class SavePicture : SubViewport
     public const int Wide = 384, High = 216;
     private const int MostBytes = 40_000, MostFrames = 40;
     private readonly Camera3D _camera = new();
+    private readonly Compositor _bare = new(); // without what is done for a bright screen
     private Task<byte[]>? _work;
 
     public override void _Ready()
@@ -36,6 +37,7 @@ internal sealed partial class SavePicture : SubViewport
     private async Task<byte[]> Draw(Camera3D from)
     {
         (_camera.GlobalTransform, _camera.Fov, _camera.Near, _camera.Far, _camera.Current) = (from.GlobalTransform, from.Fov, from.Near, from.Far, true);
+        (_camera.Environment, _camera.Compositor) = (Hdr.PlainOf(from), _bare);
         // With the edges of the large picture, so that nothing has to be made ready for this one alone.
         (Msaa3D, ScreenSpaceAA) = (GetTree().Root.Msaa3D, GetTree().Root.ScreenSpaceAA);
         RenderTargetUpdateMode = UpdateMode.Once;

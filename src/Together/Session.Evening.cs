@@ -92,6 +92,8 @@ public sealed partial class Session
     {
         Evening = Post.ReadEvening(ref from).WithPeaksOf(Evening);
         _runs = from.Yes() ? Post.ReadTourney(ref from) : null;
+        if (_runs == null) return;
+        foreach (ulong key in _runs.People) if (from.Text(Post.MostName) is { Length: > 0 } name && _names.Count < 200) _names[key] = name;
     }
 
     private Tourney? _runs;                                         // the tournament of the match into whose middle I have come: I have not seen it at the table

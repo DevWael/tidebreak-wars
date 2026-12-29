@@ -113,9 +113,20 @@ public partial class SelfTest
         await Click(menu.LeafKey.GetCenter(), MouseButton.Left);
         await Frames(4);
         Check("the wheel over the menu turns the leaf and leaves the view alone, and the key turns it back", first.Length == BuildMenu.Most && second.Length == 2 && !first.Intersect(second).Any() && menu.Pictures.Keys.ToHashSet().SetEquals(first) && Math.Abs(battle.Camera.Position.Y - zoom) < 0.5f, $"{first.Length} {second.Length} {menu.Pictures.Count}");
-        menu.Stuffed = [.. menu.Stuffed.Take(8)];
-        await Frames(4);
-        Check("eight cards are large and in two columns", menu.LeafKey.Size == Vector2.Zero && menu.Pictures.Count == 8 && menu.Pictures.Values.All(p => p.Size.X > 150) && menu.Pictures.Values.Select(p => p.Position.X).Distinct().Count() == 2);
+        // Few cards or many, with the tools or without: a card is as large everywhere, and the star stands still.
+        var sizes = new HashSet<Vector2I>();
+        var stars = new HashSet<Rect2>();
+        foreach (Tab tab in (Tab[])[Tab.Structures, Tab.Vehicles])
+            foreach (int count in (int[])[2, 8, 12])
+            {
+                battle.OpenPage(tab);
+                menu.Stuffed = [.. world.Types.All.Where(t => t.MadeBy.Length > 0).Take(count).Select(t => t.Index)];
+                await Frames(6);
+                if (menu.Pictures.Count != count || menu.LeafKey.Size != Vector2.Zero) sizes.Add(default);
+                sizes.UnionWith(menu.Pictures.Values.Select(p => new Vector2I(Mathf.RoundToInt(p.Size.X), Mathf.RoundToInt(p.Size.Y))));
+                stars.Add(main.Hud.Part<BoonBar>().Star);
+            }
+        Check("all cards of all pages have one size, and the star of the powers never moves", sizes.Count == 1 && sizes.First().X > 100 && stars.Count == 1, $"{string.Join(" ", sizes)}; {string.Join(" ", stars)}");
         menu.Stuffed = null;
     }
 

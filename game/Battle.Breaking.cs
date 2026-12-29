@@ -192,6 +192,8 @@ public partial class Battle
         _buildings.InPieces.Remove(slot);
     }
 
+    private Collapse.Scene SceneOf(int i, UnitType type, Transform3D stands, Color pose, int harm) => new Collapse.Scene(Ruin.Wound, stands, pose, (part, at) => BuildingModels.Moved(type, pose, part, at), _terrain.Land.HeightAt, WaterLevel, BlowFrom(i, stands.Origin), Now.Id[i], Harm: harm);
+
     /// <summary>A badly hit building loses some of its pieces and stands with holes, later with a leaning chimney.</summary>
     private void Wound(int i, UnitType type)
     {
@@ -209,8 +211,7 @@ public partial class Battle
         if (harm == 0 || has && (old!.Harm >= harm || old.Before != null) || !Now.Alive[i] || Now.Unfolded[i] < 1 || !has && _wounds.Count >= MostWounds || LookOf(type) is not { Cut: not null } look) return;
         (Transform3D stands, Color pose) = _buildings.LastOf(i);
         if (stands.Origin.DistanceTo(Now.Place[i]) > 12) return;
-        Color then = pose;
-        var scene = new Collapse.Scene(Ruin.Wound, stands, pose, (part, at) => BuildingModels.Moved(type, then, part, at), _terrain.Land.HeightAt, WaterLevel, BlowFrom(i, stands.Origin), Now.Id[i], Harm: harm);
+        Collapse.Scene scene = SceneOf(i, type, stands, pose, harm);
         // Who comes to see it only now, or loads a match, finds the holes and does not see them happen.
         bool now = i < _before.Count && _before.Alive[i] && _before.Id[i] == Now.Id[i] && _before.Health[i] >= (harm > 1 ? 0.24f : 0.46f);
         if (_breakage.Break(look, scene, Paint.Of(Now.Team[i], Now.Player[i]), float.MaxValue, 3, lives: true, tag: new Remains(type, scene, false), old: !now) is not { } broken) return;
@@ -294,7 +295,7 @@ public partial class Battle
                 _effects.Glow(heart + Vector3.Up * 3, 9 * size, new Color(1f, 0.46f, 0.12f), 0.35f);
             }
             if (!wet && way.Bang > 0) Scars.Burn(heart, 2.6f * size, 80);
-            if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, 15, 1, 0.3f);
+            if (!wet) _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.7f, 0.95f * size, IsThronged(heart) ? 5 : 15, 1, 0.3f);
         }
         if (wet && age < 14) _effects.Bubble(heart with { Y = level }, 2.5f, delta);
     }
@@ -347,7 +348,7 @@ public partial class Battle
         _terrain.Trails.Stain(at, 5 * size, false, 255);
         _plumes.Scatter(at + Vector3.Up, 1.5f, 13, 8, Plumes.Dust with { A = 1 }, 0.4f);
         _plumes.Ball(at + Vector3.Up, 2 * size, 0.05f);
-        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, (tiny ? 0.7f : 1.1f) * size, tiny ? 4 : 13, tiny ? 0.34f : 1, tiny ? 0.2f : 0.8f);
+        _plumes.Fire(way.PlaceOf(way.Heart, 99) + Vector3.Up * 0.5f, (tiny ? 0.7f : 1.1f) * size, tiny ? 4 : IsThronged(at) ? 5 : 13, tiny ? 0.34f : 1, tiny ? 0.2f : 0.8f);
     }
 
     // ---- Houses of the land ----
