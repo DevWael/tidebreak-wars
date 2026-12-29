@@ -1,0 +1,95 @@
+using System.Globalization;
+using Godot;
+using TidebreakWars.Rules;
+using TidebreakWars.Saves;
+
+namespace TidebreakWars.Game;
+
+/// <summary>
+/// Development only: the same moments of the same matches again and again, as a player sees them, to judge the look of the battle: tools/twelve.sh.
+/// --twelve=FOLDER --moments=FILE --tapes=FOLDER [--which=NAME,NAME]. A line of the file is "NAME of=MATCH tick=N at=X,Z [zoom=M] [turn=DEGREES] [eyes=TEAM]": -1 are the eyes of all.
+/// With "army=MAP" there is no match: a hundred units of two countries are on the way from at= in the direction of face=. The panels are not shown, but everything over the units is.
+/// </summary>
+public sealed partial class Twelve(Main main, string folder) : Node
+{
+    private static string? Option(string name) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+
+    public override async void _Ready()
+    {
+        int code = 0;
+        try { await Run(); }
+        catch (Exception problem) { GD.PrintErr(problem); code = 1; }
+        System.Environment.Exit(code);
+    }
+
+    private async Task Run()
+    {
+        string[]? which = Option("which")?.Split(',');
+        string[][] all = [.. File.ReadAllLines(Option("moments")!).Where(l => l.Trim() != "" && l[0] != '#' && !l.StartsWith("match ")).Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(l => which == null || which.Contains(l[0]))];
+        RenderingServer.RenderLoopEnabled = false;
+        foreach (var match in all.GroupBy(l => l.FirstOrDefault(w => w.StartsWith("of="))?[3..]))
+        {
+            Showing? show = null;
+            if (match.Key != null) { (ReplayHead head, Tape tape) = FilmStrip.Read($"{Option("tapes")}/{match.Key}.tape"); show = new Showing(head, tape); }
+            foreach (string[] shot in match) await Take(shot, show);
+        }
+    }
+
+    private async Task Take(string[] shot, Showing? show)
+    {
+        string? Of(string name) => shot.FirstOrDefault(w => w.StartsWith(name + "="))?[(name.Length + 1)..];
+        float Number(string name, float other) => Of(name) is { } text ? float.Parse(text, CultureInfo.InvariantCulture) : other;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        int tick = (int)Number("tick", 0);
+        string[] at = Of("at")!.Split(',');
+        var middle = new Vector2(at[0].ToFloat(), at[1].ToFloat());
+        Battle battle;
+        if (show != null)
+        {
+            show.Eyes = (int)Number("eyes", 0);
+            (MatchState state, Projector projector) = await show.Timeline.Reach(Math.Max(0, tick - 160)); // eight seconds, so that smoke hangs in the air and foam lies behind the ships
+            battle = main.WatchForPhotos(state, show, projector);
+        }
+        else battle = March(Of("army")!, Of("countries")?.Split(',') ?? ["france", "germany"], middle, Mathf.DegToRad(Number("face", 0)), tick);
+        foreach (Node part in main.Hud!.GetChildren()) if (part is Control panel and not (UnitBars or VentLabels or PlaceLabels or HouseLabels or TransportLabels or SideMarks or GunEdges)) (panel.Visible, panel.ProcessMode) = (false, ProcessModeEnum.Disabled);
+        battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
+        battle.RunTo(show == null ? tick + 160 : tick, 400);
+        battle.LookFrom(middle, Number("zoom", 205), Mathf.DegToRad(Number("turn", 0)));
+        battle.PlayALittle(1);
+        RenderingServer.RenderLoopEnabled = true;
+        for (int n = 0; n < 4; n++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using (Image image = GetViewport().GetTexture().GetImage()) image.SavePng($"{folder}/{shot[0]}.png");
+        ulong Info(RenderingServer.RenderingInfo one) => RenderingServer.GetRenderingInfo(one);
+        string line = $"{shot[0]}: {Info(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)} triangles, {Info(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)} calls, water {battle.WaterLevel:F1} m";
+        File.WriteAllText($"{folder}/{shot[0]}.txt", line + "\n");
+        GD.Print($"{line}, {clock.Elapsed.TotalSeconds:F0} s");
+        RenderingServer.RenderLoopEnabled = false;
+        main.EndForPhotos();
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    // A hundred units of one side in a column, a few tanks wide, soldiers behind them.
+    private Battle March(string map, string[] countries, Vector2 from, float face, int tick)
+    {
+        Battle battle = main.StartMatch((MatchSetup.Bases(3, null, null) with { Map = map.Replace('_', ' ') }).With(countries[0], countries[1]), open: true);
+        World world = battle.Match.World;
+        var way = new Vector2(Mathf.Cos(face), Mathf.Sin(face));
+        var side = new Vector2(-way.Y, way.X);
+        var units = new List<int>();
+        string[] rows = ["halberd", "halberd", "badger", "halberd", "riflemen", "riflemen", "riflemen", "riflemen"];
+        battle.SkipTo(tick);
+        for (int n = 0; units.Count < 100 && n < 400; n++)
+        {
+            Vector2 spot = from - way * (n / 7 * 11 - 60) + side * (n % 7 - 3) * 10;
+            int type = world.Types.Find(rows[n / 7 % rows.Length]), cell = world.Map.CellAt((int)(spot.X * 1000), (int)(spot.Y * 1000));
+            if (cell < 0 || !world.Map.Has(cell) || !world.CanPlace(type, cell)) continue;
+            int unit = world.Add(type, 0, cell);
+            (world.FaceX[unit], world.FaceY[unit]) = ((int)(way.X * 1000), (int)(way.Y * 1000));
+            units.Add(unit);
+        }
+        Vector2 to = from + way * 400;
+        battle.Match.Give(new Command(0, OrderKind.Move, world.Map.CellAt((int)(to.X * 1000), (int)(to.Y * 1000)), -1, [.. units]));
+        return battle;
+    }
+}
