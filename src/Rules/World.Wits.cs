@@ -21,6 +21,8 @@ public enum Wit
     StepsOut = 256,
     /// <summary>It takes a place only when that is clearly better, and does not count on friends to draw the fire.</summary>
     Careful = 64,
+    /// <summary>Friends keep a little air between them.</summary>
+    Room = 512,
     All = ~0,
 }
 
