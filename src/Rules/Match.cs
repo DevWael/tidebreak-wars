@@ -57,6 +57,7 @@ public sealed partial class Match
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
         if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom); else if (setup.SeaFrom > 0) map.Clock.Begin(setup.SeaFrom);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
+        if (MissionPlan is { } laid) Array.Fill(World.Wits, Wit.All & ~Wit.Parks & ~(laid.IsSharp ? Wit.Room : Wit.None)); // missions are laid out to the metre, and some became harder with it: docs/battle-look.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
