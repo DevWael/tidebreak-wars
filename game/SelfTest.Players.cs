@@ -171,7 +171,7 @@ public partial class SelfTest
         MatchChoice.SetMap(Map.PracticeEight);
         Check("and the large one has all of them again", Teams(MatchChoice.Setup(7)) == Teams(own));
         BotLevel?[] before = [.. own.Players.Select(p => p.Computer)];
-        MatchChoice.Raise();
+        MatchChoice.Raise(1);
         Check("after a win each enemy is one level better, and friends stay as they are", MatchChoice.Setup(7).Players.Select((p, n) => p.Side == 0 || before[n] == BotLevel.Admiral ? p.Computer == before[n] : p.Computer == before[n] + 1).All(right => right));
         await Press("Hard");
         Check("a level in the set-up is for all computers", MatchChoice.Setup(7).Players.All(p => p.Computer is null or BotLevel.Hard));

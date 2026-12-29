@@ -171,7 +171,7 @@ public sealed partial class OutScreen(Battle battle) : Control
 /// <param name="news">What this match did better than all before it, or nothing.</param>
 public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] medals) : Control
 {
-    public event Action? Elsewhere, Again, Harder, Home, Change, Rivals, Calendar, Notes, Film;
+    public event Action? Elsewhere, Again, Harder, Easier, Home, Change, Rivals, Calendar, Notes, Film;
     /// <summary>For pictures.</summary>
     internal void PressAgain() => Again?.Invoke();
 
@@ -223,6 +223,8 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         Menu.Gap(steel.Keys);
         bool again = !harder && !(first && won);
         string anew = battle.Together != null ? T("To the table") : T("Play again");
+        // Who has lost can take one level less. That is quiet: the same match again is what counts.
+        if (!won && !first && !daily && battle.Together == null && !mixed && battle.Level > BotLevel.Easy) steel.Small(T($"Play on {MatchChoice.NameOf(battle.Level - 1)}"), "play", () => Easier?.Invoke()).Name = "Easier"; // no text
         if (again) steel.Begin(anew, () => Again?.Invoke()); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
         if (first && won) steel.Begin(T("New coast"), () => Elsewhere?.Invoke());
         if (harder) steel.Begin(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke());
