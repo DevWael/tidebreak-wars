@@ -6,7 +6,7 @@ December 29, 2026. The owner: "I think we should think about hdr and ray tracing
 
 ## HDR
 
-A MacBook with M1 Pro can show light that is several times brighter than white paper. With HDR the battle uses that: sun on the waves, muzzle flashes, explosions, lightning, lava, beams, gold, lamps and windows at night. Ground, sea, units and panels stay as they are.
+A MacBook with M1 Pro can show light that is several times brighter than white paper. With HDR the battle uses that: sun on the waves, muzzle flashes, explosions, lightning, lava, beams, gold, lamps and windows at night. Ground, sea, paint and panels stay as they are.
 
 **Settings, Graphics, HDR: Off or On.** The line is there only where the system says that the screen can do it (macOS with Metal, Windows with d3d12, Linux only under Wayland). Off is the first choice, and no preset changes it.
 
@@ -18,6 +18,8 @@ A MacBook with M1 Pro can show light that is several times brighter than white p
 | The curve | ACES ends at white, so with HDR it is AgX with exposure 1.3, contrast 1.65 and 0.9 of the colour. These three were found by laying both curves over the light of the twelve moments, for screens with 1 to 8 times white. One set fits all of them | `Hdr.Dress` |
 | What shines | Fire, lamps and beams get more light, and only their hottest part, so fire stays orange. A spark of the sun gets a hot heart and no larger size. How much depends on the room that the screen has above white now | `bright.gdshaderinc` |
 | Panels | With HDR the engine mixes light and not the numbers of the screen, so dark glass turned grey and see-through. One paint for all flat things works out another share for each point | `panel_light.gdshader`, `flat_light.gdshaderinc` |
+| Paint and sand | They end at white. After the picture is drawn and before the glow, one step on the graphics card holds everything back that has less than two times the light of white: a sunny roof, sand, snow. What has more is fire, a lamp or a mirror of the sun, and goes through | `PaperWhite.cs`, `paper_white.glsl` |
+| A plain screen | The setting rests: the curve is the old one again and nothing is held back, so the picture is the one of Off. On stays chosen, and the line says *Not on this screen* | `Hdr.Shines` |
 | Pictures for others | Photos, the small picture of a save and the picture of the screen (P) have the plain curve or are turned into 8 bits | `Hdr.PlainOf`, `Hdr.Plain` |
 | Tools | Everything that starts with words of its own (trailer, tests, pictures) draws without HDR, whatever the player chose | `Hdr.Apply` |
 
@@ -27,5 +29,59 @@ A new flat shader that writes colours as numbers of the screen ends with `as_sho
 
 This machine has no such screen. `tools/bright_engine.py` makes a copy of Godot that believes that its screen can go to 4 times white. The engine then works out the same picture as for such a screen, and `tools/light.py` reads the light out of it.
 
-MEASURES
+**How much of the picture is above white**, in parts of the twelve moments. *Before* is the first try, *now* is with the step for paint and sand.
+
+| What | Before | Now | Brightest point now (white is 1) |
+| --- | --- | --- | --- |
+| Sand, desert | 3.84 % | 0.06 % | 1.9 (a shot over it) |
+| Snow, winter | 0.09 % | 0 | 0.85 |
+| Beach | 0.17 % | 0 | 0.82 |
+| Roofs of a base in the sun | 1.25 % | 0.07 % | 3.0 (its lamps) |
+| Hulls | 11.54 % | 1.10 % | 3.1 (edges of metal) |
+| Sun on the water | 1.81 % | 0.79 % | 3.0 |
+| Lightning | 4.35 % | 1.72 % | 3.8 |
+| Beams at sea | 1.63 % | 0.58 % | 4.1 |
+| Fire and explosions | 10.01 % | 7.20 % | 3.4 |
+| Lamps of a giant | 2.49 % | 1.64 % | 3.0 |
+| Lit windows of a ship | 15.57 % | 3.02 % | 1.8 |
+
+A whole picture has between 0 and 0.21 % above white, before it was up to 3.43 %.
+
+@@MORE@@
+
+## Reflections: tried, and out again
+
+Tried: calm water that shows giants, ships and forts, made from the picture that is already there, only at the highest quality.
+
+![The sea without it, the first try, the second try](../design/shots/light-mirror.jpg)
+
+It went out for one reason: it does not look better. The camera looks down steeply, so water mirrors mostly the sky, and a ship shows only a small strip of its side. The first try gave a thin rim of dots. The second gave more, but it looked like torn rags beside the hull, because the picture has no light for the sides that the camera does not see. A second camera under the water would show them, but it draws the whole world a second time, far more than the 10 % that were allowed. I took it out before any judge saw it, and its time was not measured.
+
+## Ray tracing
+
+There is no ray tracing in the game. Godot 4.8 has only the lowest layer of it: a program can build the shapes and send rays, but there is no finished light, shadow or mirror to switch on. That layer is made for Vulkan, and we found nothing that says it works with Metal, which is what a Mac uses. The M1 Pro also has no part for it in its chip; the first Mac that has one is the M3. We look again when Godot has finished light with rays that works with Metal, and when the owner or many players have a chip with that part.
+
+## Ten things to look at
+
+Five minutes. Take the MacBook with its own screen and the HP Z32 beside it. Set the brightness of the MacBook to about half, because at full brightness there is less room above white.
+
+1. **Settings, Graphics on the MacBook.** Is there a line *HDR* under *Bloom*? Choose *On*. Does the picture stand still for a moment?
+2. **The settings page itself.** Are white words as bright as before, and not brighter?
+3. **A battle by day, over land.** Switch between Off and On. Do grass, sand and tanks look the same?
+4. **The sea in the sun.** Do the sparks shine? Are they too many or too strong?
+5. **A big fight.** Do shots and explosions shine, and is fire still orange and not white?
+6. **A battle at night.** Do windows, lamps and beams shine? Is the dark still dark?
+7. **Panels over a bright place.** Put the lower panel over sand or snow. Can you read everything?
+8. **Move the window to the HP in the middle of a fight.** Is the picture right at once, without a stop? The line now says *Not on this screen*, and *On* is still chosen.
+9. **Move it back, then close the lid with the HP connected, and open it again.** Does the light come back each time?
+10. **Press P, and take one photo in photo mode.** Do both pictures look normal on the HP and on a phone?
+
+## Not proven
+
+- Nobody has seen this on a real HDR screen. All numbers come from a program that only believes it has one.
+- No time on a real graphics card. HDR needs 8 bytes in place of 4 for each point of the window, and one small step for paint and sand.
+- The step for paint and sand has never run with Metal, only with Vulkan.
+- Moving between two screens was only played through in a test: the room above white went from 4 to 1 and back.
+- Streaming with HDR on was not tried. What a stream shows is then up to the streaming program and the system.
+- Turning HDR on or off takes 10 to 32 ms here, once, when the player presses the switch. The wish was 10.
 
