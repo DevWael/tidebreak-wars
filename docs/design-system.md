@@ -30,9 +30,9 @@ On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In
 
 | Part | Rule |
 | --- | --- |
-| Pointed at | A white line around it: the edge of the key for the mouse, a line around it for the controller. Never blue, that is chosen |
+| Pointed at | Under the mouse only a lighter ground, without a frame (`Look.Pointed` over a picture). The white frame around it belongs to the controller alone (`Menu.Outline`). Never blue, that is chosen |
 | Golden key | One on a page, at the lower right of the foot, also in a window. Its letters keep room at both sides. While it cannot be pressed it is dark and says why |
-| Key | Capitals: it does something |
+| Key | Capitals: it does something. One that ends something is red, and darker red while it is pressed, never blue |
 | Choice, tab | Normal letters: one of them is lit |
 | Switch | Of two: everything that is on or off. Never two keys, never arrows |
 | Field with a list (`Menu.Pick`) | One of more than two, beside a name: what is chosen stands there, a press opens all of them. The same in the rules, in the settings and above the coast. There are no values between two arrows |
@@ -40,7 +40,7 @@ On the field of a battle 16 is allowed too (`Kit.Mark`), at units and places. In
 | Rule | A picture that shows what is chosen, a name, a switch or a field with a list. Not as usual: a dot before the name |
 | Setting | A name and its control in one line, thin lines between them, no frames. A group has more room above its name than below it, and its name never lies on its first line. At most about eleven lines on a page. Not as usual: a dot before the name |
 | Foot | Steel from edge to edge on every page (`SlabFoot.Under`, `SlabFoot.On`). BACK stands first, then the quiet keys, all in one form (`SlabFoot.Small`): sign, then word, no frame, a thin line between them. What ends something has red words. Only where the page has a main key does the steel rise at the lower right |
-| Band of a player | Face, flag with name, below them disc and level, always in the same columns, with one enemy and with seven. The whole band is one key and opens one panel with all that can be chosen (`SidesScreen.Panel.cs`). At rest it has no arrow and no cross; under the mouse and while its panel is open an edge goes around all of it |
+| Band of a player | Face, flag with name, below them disc and level, always in the same columns, with one enemy and with seven. The whole band is one key and opens one panel with all that can be chosen (`SidesScreen.Panel.cs`). Behind the name stands the arrow of the coast name, only where a press opens something. While its panel is open a blue edge goes around all of it |
 | Side | A name above its bands: green YOUR TEAM, red ENEMIES. Only enemy teams of several have a number: TEAM 2. No signs |
 | Fact that can be copied | A flat field with a small sign at its end. It does not look like a key |
 | Disc | Colour and start place in one, as on the map. What is left to chance is always the same sign: a question mark in a ring, which has the colour when that one is known |

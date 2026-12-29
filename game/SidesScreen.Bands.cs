@@ -313,8 +313,10 @@ public abstract partial class SidesScreen
             if (Called != "")
             {
                 string called = Called.Caps();
-                int size = Menu.Letters(called, large ? Kit.Great : LettersIn(room), room, Look.Title, true);
+                float free = room - Arrow * (large ? Kit.Great : Kit.Title); // kept on every band, so that all names have one size
+                int size = Menu.Letters(called, large ? Kit.Great : LettersIn(free), free, Look.Title, true);
                 Look.Plain(this, new Vector2(At(left), y + size * 0.36f), called, size, Mine || hot ? Colors.White : Kit.Rest, side, Look.Title);
+                Opens(left + Look.Wide(called, size, Look.Title), y, size);
             }
             if (HasDisc) PaintDisc(this, new Rect2(At(sign) - 24, below - 24, 48, 48), Colour, Start, Mine, 18, Places);
             if (Part != "") Look.Plain(this, new Vector2(At(left), below + (large ? 40 : 32)), Part, Menu.Letters(Part, Kit.Text, room, Look.Strong, true), Kit.Quiet, side, Look.Strong);
@@ -333,10 +335,23 @@ public abstract partial class SidesScreen
                 x += Look.Wide(words, fit, Look.Strong) + 14;
             }
             if (Also != null) x += Also(this, new Vector2(At(x), below)) + 14;
+            if (Called == "") Opens(x - 14, below, letters);
             if (!cup) return;
             Color gold = number == 0 ? new Color("5c6b74") : Menu.Gold; // no text
             Cups.Draw(this, new Vector2(At(x + 10), below), large ? 26 : 22, gold);
             if (number is { } cups) Look.Plain(this, new Vector2(At(x + 28), below + Kit.Text * 0.36f), $"{cups}", Kit.Text, number == 0 ? Kit.Quiet : gold, side, Look.Title);
+        }
+
+        /// <summary>How much room the arrow takes, for letters of a height of 1.</summary>
+        private const float Arrow = 0.85f;
+
+        // The same arrow as behind the name of the coast: a press opens what can be chosen. Who only looks at others sees none.
+        private void Opens(float after, float y, int letters)
+        {
+            if (Disabled) return;
+            float half = letters * 0.2f, middle = after + letters * 0.6f;
+            var at = new Vector2(_form.Foes ? Size.X - middle : middle, y + 2);
+            DrawPolyline([at + new Vector2(-half, -half / 2), at + new Vector2(0, half / 2), at + new Vector2(half, -half / 2)], Kit.Chosen, Math.Max(2, letters * 0.075f), true);
         }
 
         // One size for all bands: the one with which most countries have room.
