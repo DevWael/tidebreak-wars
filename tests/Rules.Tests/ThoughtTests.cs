@@ -1,3 +1,4 @@
+using System.Reflection;
 using TidebreakWars.Rules;
 using Xunit;
 
@@ -6,31 +7,15 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>What Hard and Admiral think of besides the rest: docs/clever.md.</summary>
 public class ThoughtTests
 {
-    /// <summary>A computer against somebody who gives no orders.</summary>
-    private static Match Against(BotLevel level = BotLevel.Admiral) => new(MatchSetup.Bases(5, level).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true });
-
-    private static int[] Put(Match match, string type, byte player, int cell, int count)
-    {
-        World world = match.World;
-        var units = new List<int>();
-        for (int n = 0; units.Count < count && n < 4000; n++)
-        {
-            int at = cell + (n % 12 - 6) * 3 + (n / 12 - 4) * 3 * world.Map.Width;
-            if (world.Map.Has(at) && world.CanPlace(world.Types.Find(type), at) && world.Map.Region(world.Types[world.Types.Find(type)].Mover, at) == world.Map.Region(world.Types[world.Types.Find(type)].Mover, cell)) units.Add(world.Add(world.Types.Find(type), player, at));
-        }
-        Assert.Equal(count, units.Count);
-        return [.. units];
-    }
-
-    private static void Step(Match match, int seconds) { for (int n = 0; n < seconds * Tide.TicksPerSecond; n++) match.Step(); }
+    private static Builder Of(BotLevel level) => new Match(MatchSetup.Bases(5, level) with { Map = Map.PracticeBases }).BuilderOf(0)!;
 
     [Fact]
-    public void Easy_and_Medium_and_missions_play_as_before()
+    public void Only_Hard_and_Admiral_think_more_and_never_in_a_mission()
     {
-        Assert.Equal(Thought.None, Against(BotLevel.Easy).BuilderOf(0)!.Thoughts);
-        Assert.Equal(Thought.None, Against(BotLevel.Medium).BuilderOf(0)!.Thoughts);
-        Assert.Equal(Thought.All, Against(BotLevel.Hard).BuilderOf(0)!.Thoughts);
-        Assert.Equal(Thought.All, Against().BuilderOf(0)!.Thoughts);
+        Assert.Equal(Thought.None, Of(BotLevel.Easy).Thoughts);
+        Assert.Equal(Thought.None, Of(BotLevel.Medium).Thoughts);
+        Assert.Equal(Thought.All, Of(BotLevel.Hard).Thoughts);
+        Assert.Equal(Thought.All, Of(BotLevel.Admiral).Thoughts);
         foreach (MissionPlan plan in MissionPlan.All)
         {
             var match = new Match(plan.Setup(BotLevel.Admiral));
@@ -38,24 +23,31 @@ public class ThoughtTests
         }
     }
 
-    [Fact]
-    public void Aircraft_that_nobody_of_it_can_hit_count_for_more_until_somebody_can()
+    /// <summary>With the thought a unit that shoots aircraft is worth more against aircraft, and less against somebody who comes on foot.</summary>
+    [Theory]
+    [InlineData("storm-glider", true)]
+    [InlineData("conscripts", false)]
+    public void What_stands_before_its_door_counts_for_more(string foes, bool better)
     {
-        Assert.Equal(100, Gap(0, 0));
-        Assert.True(Gap(4, 0) > 300, $"{Gap(4, 0)}");
-        Assert.True(Gap(4, 12) < Gap(4, 0));
+        int with = AntiAir(foes, Thought.All), without = AntiAir(foes, Thought.None);
+        Assert.True(better ? with > without : with < without, $"{with} with it and {without} without");
+    }
 
-        static int Gap(int gliders, int answers)
+    /// <summary>What a Lightkeeper is worth to it for each 100 that a Halberd is, after it has seen an army of one kind.</summary>
+    private static int AntiAir(string foes, Thought thoughts)
+    {
+        var match = new Match(MatchSetup.Bases(5, BotLevel.Admiral).With("germany", "russia") with { Map = Map.PracticeBases, MapKnown = true });
+        World world = match.World;
+        Builder builder = match.BuilderOf(0)!;
+        typeof(Builder).GetField("_thoughts", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(builder, thoughts);
+        int home = world.Map.Home(0, Mover.Land), foe = world.Types.Find(foes);
+        for (int n = 0, put = 0; put < 12_000 / world.Types[foe].Cost && n < 4000; n++)
         {
-            Match match = Against();
-            World world = match.World;
-            int home = world.Map.Home(0, Mover.Land);
-            Put(match, "war-hangar", 0, home + 24, 1);
-            Put(match, "thunderhead", 0, home + 14 * world.Map.Width, 6);
-            if (answers > 0) Put(match, "lightkeeper", 0, home - 14 * world.Map.Width, answers);
-            if (gliders > 0) Put(match, "storm-glider", 1, world.Map.Front(0), gliders);
-            Step(match, 8);
-            return match.BuilderOf(0)!.GapInTheSky;
+            int at = home + (n % 12 - 6) * 3 - (n / 12 + 8) * 3 * world.Map.Width; // where the base sees them
+            if (world.Map.Has(at) && world.CanPlace(foe, at)) { world.Add(foe, 1, at); put++; }
         }
+        for (int t = 0; t < 2 * Tide.TicksPerSecond; t++) match.Step();
+        Assert.Contains(Enumerable.Range(0, world.Count), i => world.Type[i] == foe && world.Views[0].HasMet(i));
+        return builder.WorthNow(world.Types[world.Types.Find("lightkeeper")]) * 100 / builder.WorthNow(world.Types[world.Types.Find("halberd")]);
     }
 }
