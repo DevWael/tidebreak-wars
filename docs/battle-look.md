@@ -82,6 +82,27 @@ From round 3 on "before" is always round 1, the last version that both had chose
 - The yard of a building is painted once into the picture of the tracks and stays when the building is gone. It comes only from what the player sees, so it betrays nobody.
 - Tracks are never deeper than 195 of 255: what is above that is a yard.
 
+## Crowds that can be read
+
+What no light could repair: many units in one place lay over each other. Now friends keep a little air between them (`World.Room.cs`, how it works is in [rules.md](rules.md#ways-of-moving)), and where eight or more stand, the lost burn shorter and sink sooner (`Battle.Throng.cs`; what the tide has drowned stays as long as before).
+
+Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and Great Delta (`march` of the match tool), aircraft with 36 trips on the first two. "Over each other" means nearer than two thirds of what both need from the middle to the bow.
+
+| | Before | Now |
+| --- | --- | --- |
+| Aircraft over each other, on the way with an attack-move | 52% | 3% |
+| Aircraft over each other, at the goal | 91% | 0% |
+| Vehicles over each other, on the way: move, attack-move | 11.5%, 10.1% | 7.6%, 8.6% |
+| Vehicles over each other, at the goal: move, attack-move | 28%, 23% | 5%, 3% |
+| Move: half are there after, nine of ten after | 101 s, 149 s | 100 s, 149 s |
+| Attack-move: the same | 129 s, 167 s | 126 s, 166 s |
+
+**Nobody wins more for it.** 48 whole matches of two equal computers, one side with it and one without, places changed: 23 to 22, 3 open (Salt Coast 12 to 10, Storm Coast 11 to 12). Both start places are as equal as before: of 96 mirrored matches 5 differ, without it 7.
+
+TICKS
+
+**Tried and taken out: real rows.** Three lanes beside the way made groups 8% later and left as many over each other as without them. The way leads through the middle of cells, and whoever drives beside it gets stuck at each corner.
+
 ## What it costs
 
 | What | Round 0 | Now |
@@ -95,7 +116,7 @@ From round 3 on "before" is always round 1, the last version that both had chose
 | The same: a fight at the shore | 4.07 s | 4.10 s |
 
 The times are those of the same program with the shaders of round 0 and with those of now, in turns.
-Yards are painted on the thread that paints the tracks, not on the one that draws. The rules did not change: old saves, replays and matches together are the same.
+Yards are painted on the thread that paints the tracks, not on the one that draws. All of this table is only drawing; what changed in the rules stands above.
 
 ## Seen besides the twelve
 
@@ -103,7 +124,6 @@ Low, Medium and the Compatibility renderer, a base from near (75 m), and two mom
 
 ## Not reached, not proven
 
-- Crowds stay tangles, above all aircraft at the shore and at night. By the rules they may overlap; no paint cures that. More room between them is a matter of the rules.
 - The border of what is in sight is still a rather hard circle. Fraying it for nothing in the shader was tried and could hardly be seen, so it went out. Making it really wider needs a second, blurred picture of what is in sight, worked out in `game/Fog.cs` whenever units move: that costs time on the thread that draws.
 - No picture got a 9. The best measures are at 7, light and water, where this work moved nothing.
 - Nobody has seen it on a real graphics card, nor on the owner's MacBook.
