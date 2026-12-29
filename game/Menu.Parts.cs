@@ -104,7 +104,7 @@ public static partial class Menu
     public static void BackToNormal(Container foot, Action back) => Key(foot, T("Back to normal"), back, 0, Kit.High, size: Kit.Text, icon: "again").Name = "Normal"; // no text
 
     /// <summary>The foot of a window: its keys, and at the end the golden one.</summary>
-    public static HBoxContainer Foot(VBoxContainer body) => body.GetParent().GetNode<HBoxContainer>("Foot");
+    public static HBoxContainer Foot(VBoxContainer body) => body.GetParent().GetNode<HBoxContainer>("Foot"); // no text
 }
 
 /// <summary>The value of a stepper. Dots below it say how many there are, and which one this is.</summary>
