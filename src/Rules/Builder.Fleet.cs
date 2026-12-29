@@ -42,7 +42,9 @@ public sealed partial class Builder
     }
 
     /// <summary>How much of the army may be ships, in tenths of its price.</summary>
-    private int FleetShare => FightsAtSea ? Map.Clock.Still ? 6 : 4 : Sea switch
+    private int FleetShare => Math.Min(8, (UsualShare * _character.Ships + 50) / 100);
+
+    private int UsualShare => FightsAtSea ? Map.Clock.Still ? 6 : 4 : Sea switch
     {
         SeaWorth.Great => 3 + _taste % 2,
         SeaWorth.Good => 2 + _taste % 3,            // some commanders love the sea more than others
@@ -263,6 +265,7 @@ public sealed partial class Builder
         if (_level == BotLevel.Easy || !_match.Players[_player].Queue.All(j => _world.Types[j.Type].Tab != Tab.Defences)) return -1;
         long ships = 0;
         foreach ((int enemy, int at) in Enemies()) if (Shells(enemy, at) || _world.TypeOf(enemy) is { Armour: Armour.Hull, IsBuilding: false } && Metres(at, Base) < 200) ships += _world.TypeOf(enemy).Cost;
+        ships = Math.Max(ships, ShipsAhead);
         if (ships < 1000) return -1;
         int have = _buildings.Count(i => IsDefence(i) && AgainstHulls(_world.TypeOf(i)) >= 60), best = -1;
         if (have >= Math.Min(3, 1 + ships / 5000)) return -1;

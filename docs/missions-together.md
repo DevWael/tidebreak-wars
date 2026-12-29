@@ -61,6 +61,7 @@ A mission for two is a small file in `data/missions/together`. It is laid over t
 - **A person who has lost everything gets help.** In a mission for one that would be the end, but a friend must not sit and watch.
 - **The mission is lost for both** when nobody of the two can go on, when the only base is lost, or when the story says so.
 - **A film and a save** work as in every match together. In a save that is played on alone the pilot leads the friend.
+- **The Mount for two keeps its own sea and view.** For one the sea now comes after 2:20. For two it comes after 5:00: the road has to be fought for first, and the ships come with the water. With the short sea two pilots lost it on Admiral.
 - **The camera begins at your first units.** This was promised for all missions without a base and did not happen; now it does, also for one person.
 
 ## Measured

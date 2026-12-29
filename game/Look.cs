@@ -167,13 +167,13 @@ public static class Look
 
     /// <summary>Text in several lines, from the side on which the language begins.</summary>
     /// <param name="place">Where the first line begins, as for a language from left to right.</param>
-    public static void Lines(CanvasItem on, Vector2 place, string text, float room, int size, Color colour, int most = -1)
+    public static void Lines(CanvasItem on, Vector2 place, string text, float room, int size, Color colour, int most = -1, Font? font = null)
     {
         text = Shown(text);
         if (Language.Watches && text != "") Paragraphs.Add(text);
         if (Language.Watches && most > 0 && Tall(text, room, size) > (most + 0.5f) * Letters.GetHeight(size)) Language.Cut.Add(text);
         if (IsTurned(on)) { float axis = _turned!.Value.Axis; place.X = axis - place.X - room; on.DrawSetTransformMatrix(Transform2D.Identity); }
-        on.DrawMultilineString(Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
+        on.DrawMultilineString(font ?? Letters, place, text, Language.Rtl ? HorizontalAlignment.Right : HorizontalAlignment.Left, room, size, most, colour);
         TurnedAgain(on);
     }
 
