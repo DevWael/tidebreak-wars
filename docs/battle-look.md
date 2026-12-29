@@ -90,14 +90,17 @@ Measured with 144 trips of 50 units on Storm Coast, Salt Coast, Wadden Sea and G
 
 | | Before | Now |
 | --- | --- | --- |
-| Aircraft over each other, on the way with an attack-move | 52% | 2% |
+| Aircraft over each other, on the way with an attack-move | 52% | 3% |
 | Aircraft over each other, at the goal | 91% | 0% |
-| Vehicles over each other, on the way: move, attack-move | 11.5%, 10.1% | 7.9%, 8.5% |
-| Vehicles over each other, at the goal: move, attack-move | 28%, 23% | 5%, 4% |
-| Move: half are there after, nine of ten after | 101 s, 149 s | 100 s, 149 s |
-| Attack-move: the same | 129 s, 167 s | 126 s, 165 s |
+| Vehicles over each other, on the way: move, attack-move | 10.0%, 10.3% | 8.0%, 8.7% |
+| Vehicles over each other, at the goal: move, attack-move | 29%, 25% | 4%, 5% |
+| Move: half are there after, nine of ten after | 102 s, 152 s | 100 s, 150 s |
+| Attack-move: the same | 131 s, 172 s | 128 s, 170 s |
+| Held up on the way: move, attack-move | 4.0%, 3.9% | 3.6%, 3.5% |
+| 600 groups of 12 on Wadden Sea and Great Delta, where fords and the tide are: half, nine of ten | 88 s, 117 s | 88 s, 118 s |
+| Drowned, of 21,600 vehicles in all these trips | 0 | 3 |
 
-**Nobody wins more for it.** 72 whole matches of two equal computers, one side with it and one without, places changed: 32 to 39, 1 open (Salt Coast 10 to 13, Storm Coast 10 to 14, Wadden Sea 12 to 12), which is luck: an earlier version won 23 to 22. Both start places are as equal as before: of 96 mirrored matches 5 differ, without it 7.
+**Nobody wins more for it.** 72 whole matches of two equal computers, one side with it and one without, places changed: 33 to 33, 6 open (Salt Coast 8 to 11, Storm Coast 11 to 13, Wadden Sea 14 to 9). Both start places are as equal as before: of 96 mirrored matches 5 differed, without it 7.
 
 **Where it is left out.** Ships, soldiers, giants, jets and whoever escorts. On bridges and ice, and wherever the sea comes earlier than where one stands. And in missions, sharp battles too: those are laid out by hand, and with it the pilots of the tests won two of them 20 of 40 times, 28 before. There the lost still make room sooner, and nothing else changes.
 
