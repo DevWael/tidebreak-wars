@@ -94,7 +94,8 @@ public sealed partial class Match
             if (!replay) for (byte player = 0; player < setup.Players.Length; player++) if (setup.Players[player].Computer is { } level && !IsRaider(player)) { _builders.Add(new Builder(this, player, level, setup.Seed)); _minds.Add(new PowerMind(this, player, level, setup.Seed)); if (HasBoons) _boonMinds.Add(new BoonMind(this, player, level, setup.Seed)); }
             return;
         }
-        if (replay || setup.Players.All(p => p.Computer == null)) return;
+        // Among friends a computer may have to lead an army later. Made only then, its ways would go along with every state: 73 MB on a large coast, and nobody could ever come back.
+        if (replay || setup.Players.Count(p => p.Computer == null) is var persons && persons == setup.Players.Length && persons < 2) return;
         Roads = new Roads(World.Map);
         for (byte player = 0; player < setup.Players.Length; player++)
             if (setup.Players[player].Computer is { } level) _bots.Add(new Bot(this, player, level, setup.Seed));
