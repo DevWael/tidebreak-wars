@@ -73,4 +73,5 @@ By looking at pictures of the window and pressing keys, with `tools/hand.py`, on
 
 - **Really played:** the first battle of a war (21 minutes, nearly lost, given up), the second one to minute 23, two waves of survival, three sharp battles, the first mission, 15 minutes of the daily challenge, a coast of our own, a loaded battle, a replay with its film.
 - **Won with a cheat that is not in the game:** two and a half battles of the war, both matches against rivals, waves 2 to 20. There only the pages and the course can be judged, not how hard it is.
+- **Looked at again after the changes:** the new first screen, a new war, the first seconds of a battle on the coast of Windmoor, and one beaten wave. There the word for the wave did not show, because one slow picture used up its time; it does now. The other changes were seen in pictures and tests, and nobody has played a whole evening with them.
 - **Not reached:** the cup of a tournament in PLAY TOGETHER, a whole match of survival with a friend, the end of the daily challenge, missions of the third campaign.

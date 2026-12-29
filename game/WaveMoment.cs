@@ -43,7 +43,7 @@ public partial class Battle
     private void PassJoy(double delta)
     {
         if (Joy is not { Left: > 0 } joy || Paused) return;
-        joy.For += delta;
+        joy.For += Math.Min(delta, 0.1); // a picture that took long must not swallow it
         if (_horns == 0 || joy.For < (joy.Last ? 3 - _horns : 0) * 1.1 + 0.25) return;
         _horns--;
         _sounds.PlayAt("horn", HomePlace with { Y = WaterLevel + 4 }, Weight.Big); // no text
