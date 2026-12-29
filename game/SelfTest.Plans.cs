@@ -35,9 +35,7 @@ public partial class SelfTest
         MatchChoice.SetBases(true);
         MatchSetup setup = (MatchSetup.Teams(Seed, "Great Delta", "3v3", BotLevel.Hard, true) with { StartMoney = 0, MapKnown = true, Sea = SeaSpeed.LowWater }).With("germany", "usa", "france", "russia", "china", "iran");
         var loading = new LoadingScreen(setup, plans: true);
-        var over = new CanvasLayer { Layer = 60 };
-        main.AddChild(over);
-        over.AddChild(loading);
+        main.Show(loading);
         await Frames(6);
         ChalkBoard board = Find<ChalkBoard>(loading).Single();
         Vector2 On(float x, float y) => board.GetGlobalRect().Position + board.Size * new Vector2(x, y);
@@ -53,7 +51,6 @@ public partial class SelfTest
         await Click(On(0.5f, 0.5f), MouseButton.Right);
         Check("and the right button takes the last one back", EarlyPlan.Mine.Count == 2);
         Vector2 tip = EarlyPlan.Mine[0].Points[^1];
-        over.QueueFree();
 
         Battle battle = main.StartMatch(setup);
         await Frames(6);
@@ -63,7 +60,7 @@ public partial class SelfTest
         Map map = world.Map;
         Minimap small = main.Hud!.Part<Minimap>();
         EarlyPlan.Give(battle);
-        await Until(() => match.Plans.Count == 2, 120);
+        await Until(() => match.Plans.Count == 2 && battle.Sketches.All(s => s.Number > 0), 120);
         Check("what was drawn before the match lies on its ground", match.Plans.Count == 2 && EarlyPlan.Mine.Count == 0 && new Vector2(map.CentreX(match.Plans[0].Middle), map.CentreY(match.Plans[0].Middle)).DistanceTo(tip * 1000) < 4000, $"{match.Plans.Count}");
         Check("and every drawing is one line on the screen", battle.Sketches.Count == 2 && battle.Sketches.All(s => s.Line != null && s.Number > 0), string.Join(", ", battle.Sketches.Select(s => s.Number)));
         foreach (WarPlan old in match.Plans.ToArray()) match.Give(Match.Wipe(0, old.Number));
@@ -194,7 +191,7 @@ public partial class SelfTest
         Shoot("plans-hers");
         friend.Session.Give(Match.Draw(1, PlanKind.Go, [battle.CellUnder(new Vector2(a.X, a.Z)), battle.CellUnder(new Vector2(b.X, b.Z))]));
         friend.Session.ShowHand(HandAct.Lift, PlanKind.Go, []);
-        Check("and stays as her arrow", await SoonIs(() => match.Plans.Any(p => p.Player == 1) && !battle.Sketches.Any(s => s.Hand), 10) && battle.Sketches.Count(s => s.Player == 1) == 1, string.Join(", ", battle.Sketches.Select(s => $"{s.Player} {s.Number} {s.Hand}")));
+        Check("and stays as her arrow", await SoonIs(() => match.Plans.Any(p => p.Player == 1) && !battle.Sketches.Any(s => s.Hand) && battle.Sketches.Count(s => s.Player == 1) == 1, 10), string.Join(", ", battle.Sketches.Select(s => $"{s.Player} {s.Number} {s.Hand}")));
         friend.Session.Give(Match.Wipe(1, match.Plans.First(p => p.Player == 0).Number));
         await Frames(60);
         Check("nobody takes back what another has drawn", match.Plans.Count(p => p.Player == 0) == 2);

@@ -769,7 +769,7 @@ public partial class Main : Node
     // ---- Building blocks ----
 
     /// <param name="back">What Esc does there.</param>
-    private void Show(Control screen, Action? back = null)
+    internal void Show(Control screen, Action? back = null)
     {
         Close();
         _layer.AddChild(_screen = screen);

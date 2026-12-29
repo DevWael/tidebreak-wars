@@ -67,7 +67,8 @@ public partial class Battle
         (_pen, _lifted) = (false, _time);
         // A quick click says nothing.
         if (LengthOf(_strokes[^1]) < Chalk.Shortest / 2000f) _strokes.RemoveAt(_strokes.Count - 1);
-        else if (_strokes.Count == 2 || Reads() is { Kind: not PlanKind.Go }) FinishDrawing(); // it can be nothing else any more
+        else if (Reads() is { Kind: not PlanKind.Go } said && (_strokes.Count == 1 || said.Kind == PlanKind.Avoid)) FinishDrawing(); // it can be nothing else any more
+        else if (_strokes.Count == 2) SetFirstApart();
         SketchHand();
     }
 
@@ -97,9 +98,22 @@ public partial class Battle
 
     private (PlanKind Kind, (int X, int Y)[] Points)? Reads() => Chalk.Read([.. _strokes.Select(s => (IReadOnlyList<(int, int)>)[.. s.Select(p => ((int)(p.X * 1000), (int)(p.Y * 1000)))])]);
 
+    /// <summary>Two strokes that are no cross are two drawings, however quickly one came after the other.</summary>
+    private void SetFirstApart()
+    {
+        List<Vector2> second = _strokes[1];
+        _strokes.RemoveAt(1);
+        Lay();
+        _strokes[0] = second;
+        SketchHand();
+        if (Reads() is { Kind: not PlanKind.Go }) FinishDrawing();
+    }
+
+    private void Lay() { if (Reads() is { } said) LayPlan(said.Kind, [.. said.Points.Select(p => CellUnder(new Vector2(p.X, p.Y) / 1000))]); }
+
     private void FinishDrawing()
     {
-        if (Reads() is { } said) LayPlan(said.Kind, [.. said.Points.Select(p => CellUnder(new Vector2(p.X, p.Y) / 1000))]);
+        Lay();
         DropHand();
         _byButton = false;
     }
