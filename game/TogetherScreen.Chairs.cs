@@ -25,7 +25,7 @@ public sealed partial class TogetherScreen
         if (IsHost) AddKinds();
         if (IsHost && _shown.Waves is { } waves) AddWaves(waves);
         if (IsHost && _shown.Story is { } story) AddTale(story);
-        VBoxContainer list = Menu.Column(_rows, _tight ? 5 : 7);
+        VBoxContainer list = Menu.Column(_rows, IsCrowded ? 3 : _tight ? 5 : 7);
         foreach (int n in ChairsShown(chairs)) AddChair(list, n, chairs[n]);
         if (IsHost && Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is >= 0 and var free)
         {
@@ -116,9 +116,12 @@ public sealed partial class TogetherScreen
         if (!_shown.Frame.Isle && SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), 19, Menu.Quiet, Look.Strong);
     }
 
+    /// <summary>Seven or eight at a table with a score, and the largest letters: lower rows, or the keys below go off the screen.</summary>
+    private bool IsCrowded => _tight && _strip != null && ChairsShown(_shown!.Chairs).Count() > 6;
+
     private void AddChair(VBoxContainer into, int at, Chair chair)
     {
-        float high = _tight ? 46 : 52, field = _tight ? 62 : 70;
+        float high = IsCrowded ? 38 : _tight ? 46 : 52, field = _tight ? 62 : 70;
         bool me = at == _session!.Chair, person = chair.Kind == ChairKind.Person, open = chair.Kind == ChairKind.Open, story = _shown!.Story != null, mayDress = !story && (me || IsHost && chair.Kind == ChairKind.Computer), mayTeam = me || IsHost;
         var plate = new PanelContainer();
         // My own row has the light of the sea around it.
