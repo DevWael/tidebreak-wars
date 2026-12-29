@@ -8,9 +8,7 @@ public partial class Main
     /// <param name="title">Of a coast that is there, or nothing for an empty paper.</param>
     internal void ShowOwn(string? title)
     {
-        // One that is only known from its title, because its file is gone, becomes one of his again.
-        OwnShelf.Entry? entry = title == null ? null : OwnShelf.WithTitle(title) ?? (OwnCoast.Of(title) is { } drawing ? new OwnShelf.Entry(OwnShelf.NewId(), "", drawing) : null);
-        var page = new OwnScreen(entry);
+        var page = new OwnScreen(OwnScreen.EntryOf(title));
         // The coast that is chosen stays chosen when he has drawn on it, also when he only goes back.
         bool chosen = title != null && title == MatchChoice.Map;
         page.Done += done => { if ((done ?? (chosen ? page.First : null)) is { } map) MatchChoice.SetMap(map); ShowStart(); };

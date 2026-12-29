@@ -89,8 +89,8 @@ public sealed partial class HomeScreen : Control
         HBoxContainer foot = Menu.Row(all, 4);
         Menu.Words(foot, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
         Menu.Gap(foot);
-        Menu.Link(foot, T("HOW TO PLAY"), () => Help?.Invoke(), Kit.Text);
-        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke(), Kit.Text);
+        Menu.Link(foot, T("HOW TO PLAY"), () => Help?.Invoke());
+        Menu.Link(foot, T("CREDITS"), () => Credits?.Invoke());
     }
 
     private static bool _more;
@@ -107,7 +107,7 @@ public sealed partial class HomeScreen : Control
         Entry(left, T("PLAY"), "", () => First?.Invoke(), Menu.Kind.Main, 44, 104);
         Entry(left, T("QUICK MATCH"), "", () => Again?.Invoke(), Menu.Kind.Plain, 28, 66);
         HBoxContainer foot = Menu.Row(all, 4);
-        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); }, Kit.Text);
+        Menu.Link(foot, T("MORE"), () => { _more = true; Changed?.Invoke(); });
         Menu.Gap(foot);
         Menu.Words(foot, T($"Version {Main.Version}"), Kit.Small, Kit.Quiet);
     }

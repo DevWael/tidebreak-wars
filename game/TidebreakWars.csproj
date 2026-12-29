@@ -9,6 +9,8 @@
     <!-- What has loops is translated well at once, which Rehearsal.cs does beside the menu. Otherwise it is done again in the middle of the battle, in the way of a picture. -->
     <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
     <RootNamespace>TidebreakWars.Game</RootNamespace>
+    <!-- Numbers and capitals do not follow the computer: Culture.cs. A Linux without the library for that (ICU) can start the game too. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
     <!-- When this list changes, the list of .NET has to be written anew too, or the game does not start. -->
     <NotShipped>$(MSBuildProjectDirectory)/../src/Holder/not-shipped.txt</NotShipped>
     <MSBuildAllProjects>$(MSBuildAllProjects);$(NotShipped)</MSBuildAllProjects>

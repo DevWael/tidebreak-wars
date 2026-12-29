@@ -92,12 +92,36 @@ public static partial class Menu
         return keys;
     }
 
+    /// <summary>A fact in a flat field, with a small sign of what a press does with it. It does not look like something that begins.</summary>
+    public static Button Quietly(Container into, string text, Action press, string icon)
+    {
+        Button field = Key(into, text, press, 0, Kit.Low, size: Kit.Small, icon: icon, option: true);
+        (field.ToggleMode, field.IconAlignment) = (false, HorizontalAlignment.Right);
+        foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) // no text
+        {
+            var ground = new StyleBoxFlat { BgColor = new Color(Kit.Ground, state is "hover" ? 0.85f : 0.6f), BorderColor = state is "hover" ? Kit.Quiet : Kit.Corner, ContentMarginLeft = 14, ContentMarginRight = 14 }; // no text
+            ground.SetBorderWidthAll(1);
+            ground.SetCornerRadiusAll(4);
+            field.AddThemeStyleboxOverride(state, ground);
+        }
+        foreach (string colour in (ReadOnlySpan<string>)["font_color", "icon_normal_color", "font_disabled_color", "icon_disabled_color"]) field.AddThemeColorOverride(colour, Kit.Quiet); // no text
+        return field;
+    }
+
+    /// <summary>Steel angles at the corners of a picture, so that it belongs to the panels.</summary>
+    public static void Corners(CanvasItem on, Rect2 box)
+    {
+        const float reach = 16;
+        foreach ((Vector2 at, Vector2 way) in (ReadOnlySpan<(Vector2, Vector2)>)[(box.Position, new(1, 1)), (new(box.End.X, box.Position.Y), new(-1, 1)), (new(box.Position.X, box.End.Y), new(1, -1)), (box.End, new(-1, -1))])
+            on.DrawPolyline([at + new Vector2(0, way.Y * reach), at, at + new Vector2(way.X * reach, 0)], Kit.Corner, 2.2f);
+    }
+
     /// <summary>Its letters get smaller before anything is cut, also in English.</summary>
     public static Label Fitted(Label label, int size, Font? font = null)
     {
         (label.SizeFlagsHorizontal, label.ClipText) = (Control.SizeFlags.ExpandFill, true);
         label.SetMeta("fitted", true); // no text
-        label.Resized += () => label.AddThemeFontSizeOverride("font_size", Letters(label.Text, size, label.Size.X, font ?? Look.Letters, true)); // no text
+        label.Resized += () => label.AddThemeFontSizeOverride("font_size", Letters(label.Text, size, label.Size.X, font ?? label.GetThemeFont("font"), true)); // no text
         return label;
     }
 

@@ -52,7 +52,7 @@ public sealed partial class CommanderFace(Nation nation) : Control
             else Game.Look.Icon(on, "person", place.GetCenter(), place.Size.Y, new Color(new Color("7fa3b5"), strength));
             for (int n = -1; n <= 1; n++) Game.Look.Relief(on, "best", new Vector2(box.GetCenter().X + n * star * 1.25f, place.End.Y + gap + star / 2), star, new Color(Game.Look.Brass, strength));
         }
-        on.DrawRect(box.Grow(-0.75f), new Color(new Color("8c7440"), strength), false, 1.5f);
+        on.DrawRect(box.Grow(-0.75f), new Color(Kit.Corner, strength), false, 1.5f);
     }
 
     /// <summary>Station Nine: an old round screen with one line that never rests, and the number under it. Station Ten is the same model, new: it glows, looks about, and its line runs the wrong way and too fast.</summary>
@@ -95,7 +95,7 @@ public sealed partial class CommanderFace(Nation nation) : Control
             else on.DrawArc(middle + new Vector2(shift, reach * 0.12f), reach * 0.34f, 0.5f, Mathf.Pi - 0.5f, 16, glow, Math.Max(2, reach * (0.07f + say)), true);
         }
         else on.DrawCircle(middle, reach * 0.09f, glow, true, -1, true);
-        if (art != null) { Game.Look.Again(on); on.DrawRect(box.Grow(-0.75f), new Color(new Color("8c7440"), strength), false, 1.5f); return; }
+        if (art != null) { Game.Look.Again(on); on.DrawRect(box.Grow(-0.75f), new Color(Kit.Corner, strength), false, 1.5f); return; }
         int size = (int)Math.Max(12, box.Size.Y * 0.2f);
         Game.Look.Plain(on, new Vector2(middle.X, box.End.Y - box.Size.Y * 0.05f), young ? "10" : "9", size, glow, HorizontalAlignment.Center, Game.Look.Title); // no text
     }
