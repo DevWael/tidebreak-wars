@@ -126,7 +126,7 @@ public sealed partial class ResultScreen
         if (Sides.Many) Ranks(left, now, tight); else AddSides(left, now);
         if (now.Wave?.Shared is { } shared) AddShares(left, shared, tight);
         else if (battle.Together?.Setup is { War: not 0 }) AddDeeds(left, tight);
-        var line = new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 128 : 176), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        var line = new StoryLine(battle, Story, Told, Saga, Replayed) { CustomMinimumSize = new Vector2(360, tight ? 124 : 152), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         (Sides.Many ? (Container)both : left).AddChild(line);
         AddMap(both, tight);
     }
@@ -300,7 +300,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
         if (count < 2 || box.Size.Y < 20) return;
         // What is known of the match fills the whole width, from its start to its end. The line runs in once.
         int ends = Math.Max(1, story?.Ticks ?? battle.Match.World.Tick), sides = _strength[0].Length, points = Math.Clamp((int)(box.Size.X / 5), 2, 400);
-        float shown = Mathf.SmoothStep(0, 1, (float)Math.Min(1, _age / 1.8)), right = box.Size.X * shown;
+        float shown = Mathf.SmoothStep(0, 1, (float)Math.Min(1, _age / 1.2)), right = box.Size.X * shown;
         var heights = new float[sides][];
         for (int s = 0; s < sides; s++) heights[s] = new float[points + 1];
         for (int p = 0; p <= points; p++)
@@ -323,7 +323,7 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
             float part = Math.Min(1, turn.Tick / (float)ends);
             Vector2 on = At(part, turn.Side >= 0 && turn.Side < sides ? turn.Side : Sides.Own);
             float x = Math.Clamp(on.X, Sign + 4, Size.X - Sign - 4), y = Math.Clamp(on.Y, box.Position.Y + Sign, box.End.Y - Sign - 3);
-            float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.25f - 1.6f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * (turn.Tick == _turned ? 1.25f : 1) * grows;
+            float grows = Mathf.SmoothStep(0, 0.35f, (float)_age - 0.2f - 1.1f * part), size = Sign * (hot?.Tick == turn.Tick ? 1.22f : 1) * (turn.Tick == _turned ? 1.25f : 1) * grows;
             if (grows <= 0) continue;
             var place = new Vector2(x, y);
             _signs.Add((Language.Rtl ? new Vector2(Size.X - x, y) : place, turn));
@@ -344,7 +344,9 @@ public sealed partial class StoryLine(Battle battle, Story? story, Func<bool>? t
     private long[] Mean(double at, int reach)
     {
         var sum = new long[_strength[0].Length];
-        for (int n = Math.Max(0, (int)at - reach); n <= Math.Min(_strength.Length - 1, (int)at + reach); n++) for (int s = 0; s < sum.Length; s++) sum[s] += _strength[n][s];
+        int from = Math.Max(0, (int)at - reach), to = Math.Min(_strength.Length - 1, (int)at + reach);
+        for (int n = from; n <= to; n++) for (int s = 0; s < sum.Length; s++) sum[s] += _strength[n][s];
+        for (int s = 0; s < sum.Length; s++) sum[s] /= to - from + 1; // near both ends there are fewer
         return sum;
     }
 

@@ -150,12 +150,12 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
     private void DrawRival(Record.Rivalry rivalry, string says, float seen)
     {
         float high = Size.Y, left = Size.X - Score;
-        DrawRect(new Rect2(left, 8, 1, high - 16), new Color(Line, seen));
+        DrawRect(new Rect2(left, 8, 2, high - 16), new Color(Line, Line.A * seen));
         if (says != "")
         {
             int letters = Kit.Text;
             while (letters > Least && Tall(letters) > high) letters--;
-            DrawRect(new Rect2(left - SaysWide - 24, 8, 1, high - 16), new Color(Line, seen));
+            DrawRect(new Rect2(left - SaysWide - 24, 8, 2, high - 16), new Color(Line, Line.A * seen));
             Lines(this, new Vector2(left - SaysWide, (high - Tall(letters)) / 2 + Strong.GetAscent(letters)), says, SaysWide - 24, letters, new Color(Kit.Rest, seen), font: Strong);
         }
         float middle = left + Score / 2 + 4, line = high / 2 + 17, bump = 1 + 0.35f * Mathf.Sin(Mathf.Clamp((float)_age * 2.5f - 1.6f, 0, 1) * Mathf.Pi);
