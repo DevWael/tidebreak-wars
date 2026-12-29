@@ -153,7 +153,7 @@ public static partial class Menu
 
     private static (Control Root, VBoxContainer Body) Over(Control over, float wide, Action close)
     {
-        var root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
+        var root = new Control { Theme = Theme, MouseFilter = Control.MouseFilterEnum.Stop };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         over.AddChild(root);
         var shade = new ColorRect { Color = new Color(0.005f, 0.02f, 0.032f, 0.90f), MouseFilter = Control.MouseFilterEnum.Ignore };

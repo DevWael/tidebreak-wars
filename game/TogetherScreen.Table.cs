@@ -190,7 +190,7 @@ public sealed partial class TogetherScreen
     {
         NoteOpener();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, Done);
+        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1380 : 1440, Done);
         _leave = Done;
         SetupScreen.FillRules(body);
         Reach(_window);

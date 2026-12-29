@@ -156,7 +156,7 @@ public sealed partial class SetupScreen : ChoiceScreen
     {
         NoteOpener();
         _leave = null;
-        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1180 : 1280, () => { Close(); Callable.From(Build).CallDeferred(); });
+        (_window, VBoxContainer body) = Menu.Window(this, T("Rules of the match"), _tight ? 1380 : 1440, () => { Close(); Callable.From(Build).CallDeferred(); });
         FillRules(body);
         Reach(_window);
     }
