@@ -501,6 +501,23 @@ public class EveningTests
     }
 
     [Fact]
+    public void Whoever_is_back_at_the_table_at_once_is_found_when_the_host_goes()
+    {
+        using var room = new Room(3);
+        room.Ready();
+        room.Play(5, 0);
+        // His program ends and he starts it again before anybody has missed him: he has another address now.
+        room.Crash(room.All[1]);
+        room.Wait(500);
+        room.Come(1);
+        room.Wait(3000);
+        room.Go(room.Host);
+        room.Wait(20_000);
+        Assert.Single(room.All, s => s.IsHost);
+        Assert.All(room.All, s => Assert.Equal(2, s.Table!.Chairs.Count(c => c.Kind == ChairKind.Person)));
+    }
+
+    [Fact]
     public void Who_has_watched_is_not_measured_by_the_match_before()
     {
         using var room = new Room(2, open: 3);
