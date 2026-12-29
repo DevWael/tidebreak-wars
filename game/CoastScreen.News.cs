@@ -184,6 +184,7 @@ public sealed partial class CoastScreen
 
     private void ShowStory()
     {
+        _view.Dark = 0; // the fireworks are over, and morning comes
         VBoxContainer body = Side(520);
         Menu.Heading(body, _friends != null ? T("The coast is ours") : T("The coast is yours"), 44, Menu.Gold);
         Menu.Words(body, Menu.Facts(P(_war.Wins + _war.Losses, $"{_war.Wins + _war.Losses} battle", $"{_war.Wins + _war.Losses} battles"), T($"{_war.Wins} won, {_war.Losses} lost")), 22, font: Look.Strong);
