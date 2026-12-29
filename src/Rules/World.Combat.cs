@@ -102,7 +102,7 @@ public sealed partial class World
     private bool InRange(int i, int enemy)
     {
         if (Types.GunFor(Type[i], Body(enemy)) is not { } gun || !CanBeHitBy(enemy, gun)) return false;
-        if (TypeOf(enemy).IsGiant && IsFalling(enemy) || IsShut(enemy)) return false;
+        if (TypeOf(enemy).IsGiant && IsFalling(enemy) || IsShut(enemy) || TruceReach > 0 && (InTruce(i) || InTruce(enemy))) return false;
         long range = ReachOf(i, enemy) + (TypeOf(enemy).IsGiant || TypeOf(enemy).IsOfIsle ? TypeOf(enemy).Radius : 0), least = gun.Least, square = DistanceBetween(i, enemy);
         if (gun.Pulls && !CanPull(enemy, gun)) return false;
         return square <= range * range && square >= least * least;
@@ -191,7 +191,7 @@ public sealed partial class World
 
     private void Hit(int from, int victim, int harm)
     {
-        if (!Alive[victim]) return;
+        if (!Alive[victim] || TruceReach > 0 && InTruce(victim)) return;
         if (IsCopy(victim)) { Fade(victim); return; } // one hit, and everybody sees that nobody was there
         int i = SlotOf(from); // it may have fallen while its shot was in the air
         if (IsGiant(victim) && (harm = Batter(victim, i, Math.Max(100, harm))) <= 0) { if (i >= 0 && Team[i] != Team[victim]) _attacker[victim] = i; return; }

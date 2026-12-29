@@ -260,19 +260,20 @@ public class WallTests
     [InlineData("Coral Isles")]
     [InlineData("Amber Estuary")]
     [InlineData("Ember Island")]
-    public void Looking_at_a_line_costs_little(string name)
+    [InlineData("Sunken Harbour", 4)]
+    public void Looking_at_a_line_costs_little(string name, int players = 8)
     {
-        var match = new Match(new MatchSetup(4, [.. Enumerable.Range(0, 8).Select(n => new PlayerSetup((byte)n, null))], Map: name, Mode: MatchMode.Bases, MapKnown: true));
+        var match = new Match(new MatchSetup(4, [.. Enumerable.Range(0, players).Select(n => new PlayerSetup((byte)n, null))], Map: name, Mode: MatchMode.Bases, MapKnown: true));
         match.Step();
         var dice = new Random64(3);
         Map map = match.World.Map;
         long most = 0;
         for (int n = 0; n < 160; n++)
         {
-            int hall = map.Front(match.World.StartOf(n % 8)), from = hall + (dice.Next(80) - 40) * map.Width + dice.Next(80) - 40, to = from + (dice.Next(60) - 30) * map.Width + dice.Next(60) - 30;
+            int hall = map.Front(match.World.StartOf(n % players)), from = hall + (dice.Next(80) - 40) * map.Width + dice.Next(80) - 40, to = from + (dice.Next(60) - 30) * map.Width + dice.Next(60) - 30;
             if (!map.InGrid(from) || !map.InGrid(to)) continue;
             int before = map.WallSpread;
-            match.PlanWall(n % 8, from, to);
+            match.PlanWall(n % players, from, to);
             most = Math.Max(most, map.WallSpread - before);
         }
         Assert.InRange(most, 1, 250_000);

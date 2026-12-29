@@ -7,7 +7,7 @@ public sealed partial class World
     /// <param name="by">The player who does it.</param>
     internal void Harm(int i, long amount, int by = -1)
     {
-        if (!Alive[i] || amount <= 0 || IsBelow(i) || IsAboard(i) || _hasTransports && _landsAt[i] != 0 && _setOffAt[i] == Tick) return; // what hit his transport does not hit him again in the same moment
+        if (!Alive[i] || amount <= 0 || IsBelow(i) || IsAboard(i) || _hasTransports && _landsAt[i] != 0 && _setOffAt[i] == Tick || TruceReach > 0 && InTruce(i)) return; // what hit his transport does not hit him again in the same moment
         if (IsCopy(i)) { Fade(i); return; }
         if (IsGiant(i) && (amount = Batter(i, -1, Math.Min(amount, TypeOf(i).Health * MostOfGiant))) <= 0) return;
         if (OfIsle(i) && (amount = OnIsle(i, Math.Min(amount, TypeOf(i).Health * MostOfPart * (long)Isle!.Level.Tough / 100))) <= 0) return;

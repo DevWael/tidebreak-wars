@@ -318,6 +318,11 @@ public partial class Battle
                 (place.Y, _up[i]) = (place.Y + down, Vector3.Up);
             }
             else turn = Stand(i, place, heading, level, delta);
+            if (DrawDressed(i, place, turn, delta))
+            {
+                if (Selected.Contains(i)) Choose(new Vector3(place.X, Math.Max(place.Y, level), place.Z), _up[i], UnitModels.CircleOf(type), heading, 0.86f);
+                continue;
+            }
             _units.Rests(i, kind == Mover.Air && Now.Sits[i] >= 0.97f);
             _units.Draw(i, type, Now.Team[i], Now.Player[i], place, turn, heading, aim, Now.Moving[i] && Now.Crosses[i] != Crossing.Leap ? 1 : 0, 0, Now.Figures[i], kind == Mover.Foot && !aloft && !(Now.Swims[i] && Now.Upgrades[i] != 0) ? Map.HouseAt(CellOf(place)) >= 0 ? FootAt : FootBeside : null);
             if (kind == Mover.Foot) { DrawWarrior(i, type, place, heading, level, delta); DrawWork(i, type, delta); }
@@ -352,6 +357,7 @@ public partial class Battle
         Spent.To(Spent.Part.Effects);
         DrawPlaces(level, delta);
         DrawThings(delta);
+        DrawVillage(level, delta);
         DrawHarbour(level);
         DrawHouses(delta);
         DrawWrecks(level, delta);

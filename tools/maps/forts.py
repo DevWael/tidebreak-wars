@@ -405,7 +405,7 @@ def raise_fort(w, height, fort):
         code = covers(name, *frame(turn, cx, cz, px, pz))
         mine = (code > 0) & ((built == 0) | (code == WALL))
         built[mine] = code[mine]
-        model = name if (SCENERY / f"{name}_colour.webp").exists() else STAND_IN.get(name.split("-")[1])
+        model = name if (SCENERY / f"{name}_colour.webp").exists() or "-" not in name else STAND_IN.get(name.split("-")[1])      # a name without a dash is a plant: assets/nature
         if model:
             things.append((model, float(px), float(pz), size or SCALE.get(model, 1.0), float(turn), float(sink)))
 
