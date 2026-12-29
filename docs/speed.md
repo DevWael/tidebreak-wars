@@ -16,20 +16,23 @@ Version 0.13, December 24, 2026, Apple M1 Pro, 300 units on Wadden Sea:
 
 ## The speed test
 
-"Speed test" in Settings, Graphics, when no match is running. It takes one minute and copies its report. Nothing waits for the screen while it measures. A clock gives each part its share of the minute. A slow computer leaves out what is least important, and the report says what that was.
+"Speed test" in Settings, Graphics, when no match is running. It takes about two minutes and copies its report. On a Mac the game ends and begins again by itself twice in the middle. PASS means 40 pictures a second, the slowest 1% not below 30. Nothing waits for the screen while it measures. A clock gives each part its share of the minute. A slow computer leaves out what is least important, and the report says what that was.
 
 | Part | Until second | What it does |
 | --- | --- | --- |
 | Loading | | Storm Coast with bases, 300 units and 24 buildings around a vent, all panels on |
-| The best picture | 20 | From High at 1440p. What one picture takes tells what the others will take, so two or three tries are enough. 14 ms are the limit while the battle stands still |
+| The best picture | 20 | From High at 1440p. What one picture takes tells what the others will take, so two or three tries are enough. 21 ms are the limit while the battle stands still |
 | A battle that goes on | | 9 s. Every picture is noted. When it is too slow, 4 s more with fewer points, until second 34 |
 | What costs most | 45 | The battle stands still and one thing at a time is switched off for an eighth of a second, up to three rounds |
-| Wadden Sea | | 5 s, only when it still fits. It is the map of the first reports |
+| What stops the pictures | | 1,200 units from far away, with the settings of the player, 5 s for each way: V-Sync on and off, plain enlarging, and each kind of change in the middle of a battle timed alone |
+| Part 2, after a new start | | The same battle with the other number of points for the window, V-Sync on and off. Only on a very large screen of a Mac |
+| Part 3, after a new start | | The better number of points, with three pictures on their way and not two |
 
 The report, in its order:
 
 - **The computer**, its window and screen, and the settings of the player.
 - **PASS, CLOSE or FAIL.** PASS is the goal above. Then how many pictures took more than 1.5 times and twice the usual time.
+- **What stops the pictures** (`game/SpeedTest.Causes.cs`): "held up" is how many ms of each second pictures took beyond 34 ms, two turns of a 60 Hz screen. The last lines say in plain words what was best. The points of the window and the pictures on their way are set by the test. V-Sync and enlarging stay as the player has them. "NONE OF THESE" means that the cause is elsewhere: the rules, the clean-up of C# or saving. When the test breaks off, the next start takes its trials back.
 - **The longest pictures**, when they came, and what each is made of. "Scripts" is the work of the game, with its two largest parts. "Setup" is the engine that gets ready what has changed. "Clean-up" is the memory of C# and lies inside the others. "New programs" are shaders that were made at that moment. "Waiting" is mostly the graphics card.
 - **Processor**: the parts of the game (`game/Spent.cs`), the dearest first. The rules run beside the drawing, so their ticks are not a part of a picture.
 - **Saved without it**: each thing is compared with the picture before and after it, so a computer that gets warmer does not matter. "±" is how much the rounds differ. What two things save together is not the sum of both.

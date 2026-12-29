@@ -17,11 +17,11 @@ public static class WindowPoints
     public static bool All => ProjectSettings.GetSetting(Allowed, true).AsBool();
     // Development only, for tools/begin-again.sh: TIDEBREAK_SCREEN=6720x3780 is a Mac with this screen.
     private static readonly Vector2I? MadeUp = OS.GetEnvironment("TIDEBREAK_SCREEN").Split('x') is [var wide, var high] ? new Vector2I(wide.ToInt(), high.ToInt()) : null;
-    private static bool OnMac => OS.GetName() == "macOS" || MadeUp != null;
+    internal static bool OnMac => OS.GetName() == "macOS" || MadeUp != null;
     private static float Scale => MadeUp != null ? All ? 2 : 1 : DisplayServer.ScreenGetMaxScale();
 
     /// <summary>This screen has so many points that it matters. The settings show the switch only then.</summary>
-    public static bool Matters => Keys.IsMac && (!OnMac || Fewer(Screen(), Scale, All, false));
+    public static bool Matters => (OnMac || Keys.IsMac) && (!OnMac || Fewer(Screen(), Scale, All, false));
 
     /// <summary>Whether half of the points along each side are enough.</summary>
     /// <param name="screen">Its size as the engine tells it: real points, or half of them when it draws half.</param>
@@ -33,12 +33,15 @@ public static class WindowPoints
         return !wantsAll && points > Most;
     }
 
+    /// <summary>The speed test tries other numbers and decides at its end.</summary>
+    public static bool Rests { get; set; }
+
     private static Vector2I Screen() => MadeUp is { } size ? All ? size : size / 2 : DisplayServer.ScreenGetSize(Math.Clamp(Video.Get(Setting.Monitor), 0, Math.Max(0, DisplayServer.GetScreenCount() - 1)));
 
     /// <summary>Writes down how the next start draws. True: it is something else than what the file said, and than this start does.</summary>
     public static bool Keep()
     {
-        if (!OnMac || DisplayServer.GetName() == "headless") return false;
+        if (Rests || !OnMac || DisplayServer.GetName() == "headless") return false;
         bool all = !Fewer(Screen(), Scale, All, Video.Has(Setting.SharpText));
         return Write(File, all) && all != All;
     }
@@ -47,9 +50,31 @@ public static class WindowPoints
     internal static bool Write(string path, bool all)
     {
         using var file = new ConfigFile();
-        if (file.Load(path) == Error.Ok ? file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all : all) return false;
+        if (file.LoadWhole(path) ? file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all : all) return false;
         file.SetValue("display", "window/dpi/allow_hidpi", all);
-        return file.Save(path) == Error.Ok;
+        return file.SaveWhole(path);
+    }
+
+    private const string Pictures = "rendering_device/vsync/frame_queue_size";
+
+    /// <summary>How many pictures may be on their way to the screen from the next start on. 2 is what the engine does by itself.</summary>
+    public static bool Queue(int count)
+    {
+        using var file = new ConfigFile();
+        if (!file.LoadWhole(File) && count == 2) return true;
+        if (count == 2) { if (!file.HasSectionKey("rendering", Pictures)) return true; file.EraseSectionKey("rendering", Pictures); }
+        else file.SetValue("rendering", Pictures, count);
+        return file.SaveWhole(File);
+    }
+
+    /// <summary>For the speed test: the next start draws like this.</summary>
+    public static bool Begin(bool all, int pictures)
+    {
+        if (!Queue(pictures)) return false;
+        Write(File, all);
+        using var file = new ConfigFile();
+        file.LoadWhole(File);
+        return file.GetValue("display", "window/dpi/allow_hidpi", true).AsBool() == all && file.GetValue("rendering", Pictures, 2).AsInt32() == pictures;
     }
 
     /// <summary>Ends the program and begins it again when it has to draw another number of points.</summary>
@@ -65,9 +90,10 @@ public static class WindowPoints
     }
 
     /// <summary>Ends the program and begins the same game once more, with what it was started with.</summary>
-    internal static void Again(SceneTree tree)
+    /// <param name="clean">Without the arguments of the game: the speed test keeps in a file what it needs.</param>
+    internal static void Again(SceneTree tree, bool clean = false)
     {
-        string[] with = Same(OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://") : null, OS.GetCmdlineArgs(), OS.GetCmdlineUserArgs()); // no text
+        string[] with = Same(OS.HasFeature("editor") ? ProjectSettings.GlobalizePath("res://") : null, OS.GetCmdlineArgs(), clean ? [] : OS.GetCmdlineUserArgs()); // no text
         if (MadeUp != null) GD.Print($"BEGINS AGAIN: {string.Join(' ', with)}"); // no text
         OS.SetRestartOnExit(true, with);
         Beside.Quit(tree);
