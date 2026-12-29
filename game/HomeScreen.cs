@@ -179,6 +179,8 @@ public sealed partial class HomeWay(string called, string about, Action press, A
 
     /// <summary>So far go its words and what stands behind them.</summary>
     internal float Reach => Side + Look.Wide(Text, _size, Look.Title) + (mark == null ? 0 : 24 + Marked);
+    /// <summary>Its word alone, without the face or the tick beside it.</summary>
+    internal Rect2 Word => Game.Language.Rtl ? new(Size.X - Side - Look.Wide(Text, _size, Look.Title), 0, Look.Wide(Text, _size, Look.Title), Size.Y) : new(Side, 0, Look.Wide(Text, _size, Look.Title), Size.Y);
     internal float Second => about == "" ? 0 : Math.Min(520, Side + Look.Wide(Shown(about), Kit.Text, Look.Strong) + 8);
 
     public override void _Ready()
