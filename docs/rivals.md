@@ -48,7 +48,28 @@ It sees no more, gets no money, and none of its numbers is better.
 - An earlier extractor, a stronger liking for long guns or fewer guards against sea and walls: 15 to 35 points stronger, and just as much against somebody without any habit. That is no memory but hidden strength. It went to the thread `balance` instead.
 - Your second base, what beat whom and how long it took: nothing follows from them, so they are not kept.
 
-**The final measurements are being made.**
+## Measured
+
+In the place of the player sits a computer that always does the same. Each match is played twice with the same seed, with and without a memory, and the player gets so much more money that without a memory both win about as often. Points are wins of 100. The rival is as sure as it can be (100).
+
+| Wadden Sea, Medium | The memory is right | It is wrong |
+| --- | --- | --- |
+| Always by air | **+7.5** (error 3.9, 240 pairs) | -5 against a rush, +1 against nobody in particular (error 4) |
+| A rush | **+7.3** (error 3.3, 320 pairs) | between -4 and +5, not to be told from 0 |
+| Always by sea | +3 (error 4, 120 pairs) | 0 (error 5) |
+| Behind walls | +2 (error 5, 120 pairs) | +7 against a rush (error 4) |
+
+- **Less than was wanted.** The goal was 10 to 20 points. Two rounds gave +13 to +16 for air and the next one -1, so only the sum counts. Sea and walls are preparations that one sees and hears, without a proven gain.
+- **On the big map Storm Coast** nothing can be seen: air -3, rush -1, sea -2, and -7 when it is wrong (48 pairs each, error 5 to 7).
+- **On Easy** nothing changes: air 0, rush -3 (error 2, 60 pairs).
+- **Ten matches in a row,** in which the rival learns only from what it sees (30 rows each, error 9 for each number): against air on Medium it wins 62, 53, 57, 53, 45, 48, 47, 60, 53, 60 of 100, on Hard 27, 57, 63, 45, 58, 48, 48, 47, 65, 57, against a rush 40, 60, 63, 57, 57, 47, 50, 60, 50, 47. It does not run away in either direction. After the first match it is 58 to 65% sure of air, but of a rush only 33%: the first attack is not always early enough to be seen as one.
+
+```
+dotnet run -c Release --project src/SpeedTest -- rivals 120 Medium habit=air gift=17 from=500 map="Wadden Sea"      with and without a memory (gift: air 17, sea 10, rush 6, walls 20)
+dotnet run -c Release --project src/SpeedTest -- rivals 120 Medium habit=rush brings=air gift=6 map="Wadden Sea"    it expects something wrong
+dotnet run -c Release --project src/SpeedTest -- rivals 30 Medium habit=air gift=17 row=10 map="Wadden Sea"         ten in a row
+dotnet run -c Release --project src/SpeedTest -- rivals 4 Medium own                                                 the own match of each rival
+```
 
 ## Where it is kept
 

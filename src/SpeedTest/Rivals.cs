@@ -27,6 +27,7 @@ internal static class Rivals
     {
         string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
         string[] habits = (Said("habit") ?? "air,rush,sea,walls").Split(','), only = Said("only")?.Split(',') ?? [.. Country.All.Select(c => c.Id)];
+        if (args.Contains("own")) return Own(matches, level, only, int.Parse(Said("minutes") ?? "60"), int.Parse(Said("threads") ?? "4"));
         string? brings = Said("brings");            // another memory than the right one: somebody who has changed
         int sure = int.Parse(Said("sure") ?? "100"), begin = int.Parse(Said("from") ?? "0"), row = int.Parse(Said("row") ?? "0"), minutes = int.Parse(Said("minutes") ?? "60");
         BotLevel other = Said("player") is { } p ? Enum.Parse<BotLevel>(p, true) : level;
@@ -91,5 +92,27 @@ internal static class Rivals
             Console.WriteLine($"{map} {level} {(rich ? "rich " : "")}habit {habit}, {matches} rows: the rival wins " + string.Join(" ", Enumerable.Range(0, row).Select(k => (Enumerable.Range(0, matches).Average(n => won[n, k]) * 100).ToString("0"))) +
                 "; how sure it was " + string.Join(" ", Enumerable.Range(0, row).Select(k => Enumerable.Range(0, matches).Average(n => sure[n, k]).ToString("0"))));
         }
+    }
+
+    /// <summary>own: the match of each rival (the last columns of rivals.csv) with a computer in the place of the player: how long it is, and who wins.</summary>
+    private static int Own(int matches, BotLevel level, string[] only, int minutes, int threads)
+    {
+        var all = (from id in only from m in Enumerable.Range(0, matches) select (id, m)).ToArray();
+        var ends = new (double Won, double Minutes)[all.Length];
+        Parallel.For(0, all.Length, new ParallelOptions { MaxDegreeOfParallelism = threads }, n =>
+        {
+            (string id, int m) = all[n];
+            Country[] others = [.. Country.All.Where(c => c.Union != Country.Find(id)!.Union)];
+            MatchSetup setup = RivalMatch.Of(id)!.Setup((ulong)m + 1, others[m % others.Length].Id, level);
+            var match = new Match(setup with { Players = [setup.Players[0] with { Computer = level }, setup.Players[1]] });
+            while (match.Winner < 0 && match.World.Tick < minutes * 60 * Second) match.Step();
+            ends[n] = (match.Winner == 1 ? 1 : match.Winner < 0 ? 0.5 : 0, match.World.Tick / 60.0 / Second);
+        });
+        foreach (string id in only)
+        {
+            var own = ends.Where((_, n) => all[n].id == id).ToArray();
+            Console.WriteLine($"{id,-12} {RivalMatch.Of(id)!.Map,-16} the rival wins {own.Average(e => e.Won) * 100:0} of 100, minutes {string.Join(' ', own.Select(e => e.Minutes.ToString("0")).Order())}{(own.Any(e => e.Won == 0.5) ? ", not all came to an end" : "")}");
+        }
+        return 0;
     }
 }
