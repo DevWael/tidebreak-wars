@@ -26,7 +26,7 @@ internal sealed partial class Referee
     /// <summary>The host lays a war on the table, or another one in its place.</summary>
     public void SetWar(Alliance war)
     {
-        if (Setup != null || Table.Chairs.Count(c => c.Kind == ChairKind.Person) > Alliance.Most) return; // nobody is sent away by it
+        if (Setup != null || RaceRuns || Table.Chairs.Count(c => c.Kind == ChairKind.Person) > Alliance.Most) return; // nobody is sent away by it
         _before = null;
         war.CallOff();
         WarNow = war;

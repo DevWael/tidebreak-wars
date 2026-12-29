@@ -125,6 +125,7 @@ public sealed class PadWheel(Battle battle, bool builds)
                 new Item(T("Fire at that place"), battle.AwaitFire, movers, "attack", Short: N("Fire at that place")),
             ]),
             match,
+            .. battle.CanSign ? new[] { new Page(N("Signs"), "eye", [.. SignMarks.All.Select(s => new Item(T(s.Name), () => battle.ShowSign(s.Kind, battle.PointerOnScreen ? null : battle.Pointer), Icon: s.Icon, Short: s.Name))]) } : [], // no text
         ];
     }
 
