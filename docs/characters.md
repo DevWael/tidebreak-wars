@@ -6,33 +6,33 @@ Each of the ten enemy commanders fights in a way of their own. A player should k
 
 | Who | How they fight | How you use it |
 | --- | --- | --- |
-| **Loretta Tarbrook**, United States | Looks first, strikes second. Three times as many drones as others, an early airfield, much from the air | She does not attack a place that her drones have not seen. Shoot them down, and the attack comes later |
-| **Solène Courvallon**, France | Keeps her distance. Long guns, takes what stands in front long before she tries the heart of a base, and goes home early | She gives way. Hold the outer places, and come near quickly: long guns are helpless against what is close |
-| **Henning Brinkwerth**, Germany | Three times as many heavy tanks as others. Hurt ones go home to be repaired, and when the sea comes back all do | When the water rises, follow him home |
+| **Loretta Tarbrook**, United States | Looks first, strikes second. Three times as many drones as others, an early airfield, much from the air. On Easy she does not wait for the drones | Shoot the drones down. Each new one comes later, and she waits up to 90 seconds or attacks blind |
+| **Solène Courvallon**, France | Keeps her distance. A little more for long guns, takes what stands in front long before she tries the heart of a base, and goes home early | She gives way. Hold the outer places, and come near quickly: long guns are helpless against what is close |
+| **Henning Brinkwerth**, Germany | A quarter of his army is heavy tanks. Hurt ones drive home to be repaired, and the others turn back before the sea closes the way | Half of all that he sends drives home hurt. Cut them off there, or follow them |
 | **Sarmad Tanoli**, Pakistan | In no hurry. More vents than others, and he lets the first low water pass | The first low water is yours. Every quiet minute pays him |
-| **Nazar Stepovenko**, Ukraine | Light and fast. Attacks in two places at once, raids at every water, and is gone after 40 seconds | He never stays. Hold out for 40 seconds, or hit his base while he is away |
-| **Gleb Zalivnov**, Russia | Everybody together on one road, straight at the heart of the base. No raids, no second front, and he does not turn round | Your vents are safe from him. Mines and guns on the one road, and your own army round the back |
-| **Qiao Ruolan**, China | Masses of soldiers, half of all that she builds. The first attack is early, and each one is larger than the last | Whatever hits many soldiers at once. Strike right after a wave has broken |
-| **Hatem Elgisrawy**, Egypt | Moves when the water moves. His tanks set off while the sea still leaves, his ships while it comes | When the sea stands, high or low, he begins nothing. That is your time |
-| **Ryu Hae-sol**, North Korea | Comes with the rising water: ships, hovercraft, and landings twice as often as others | Guard the shore when the water rises, attack at low water |
-| **Golnar Karvandi**, Iran | Many small stings at once: single raiders at several vents, attacks in up to three groups, drones over everything | Each one is small, and her army is never together. A guard at every vent, and one strong army at her base |
+| **Nazar Stepovenko**, Ukraine | Attacks in two places at once, raids at every water, and is gone after 40 seconds, unless he is winning | He does not stay. Hold out for 40 seconds, or hit his base while he is away |
+| **Gleb Zalivnov**, Russia | Everybody together on one road, straight at the heart of the base, with longer guns than others. No raids, no second front, and he hardly turns round | Your vents are safe from him, so take more of them. And raid his |
+| **Qiao Ruolan**, China | Masses of soldiers, two fifths of all that she builds. The first attack is early, and each one is larger than the last | Whatever hits many soldiers at once. Strike right after a wave has broken |
+| **Hatem Elgisrawy**, Egypt | Moves when the water moves. His tanks set off while the sea still leaves, his ships already while it comes | When the sea stands low, no new tanks set off. That is your time |
+| **Ryu Hae-sol**, North Korea | Comes with the rising water: ships and hovercraft, and landings twice as often as others. Tanks come at low water like those of others | Guard the shore when the water rises |
+| **Golnar Karvandi**, Iran | Many small stings at once: raids on several vents, attacks in up to three groups, drones over everything | Each one is small, and her army is never together. A guard at every vent, and one strong army at her base |
 
-One sentence for each, as a measure: whoever has played ten minutes against one of them should be able to say it. It is not shown in the game, because a character is better discovered than read. *Looks first. Keeps her distance. Goes home with the sea. In no hurry. Never stays long. Never turns round. Comes on foot, and more each time. Moves when the sea moves. Comes with the rising sea. Comes from all sides.*
+One sentence for each, as a measure: whoever has played ten minutes against one of them should be able to say it. It is not shown in the game, because a character is better discovered than read. *Looks first. Keeps her distance. Comes with heavy tanks and takes them home. In no hurry. Never stays long. Never turns round. Comes on foot, and more each time. Moves when the sea moves. Comes with the rising sea. Comes from all sides.*
 
 ## How it works
 
 - **A row of numbers for each country:** `data/game/characters.csv`; `src/Rules/Character.cs` says what each column means. 100 is what everybody does.
-- **A row can count for one level only** (`level`). The same habit is not worth the same to everybody: early drones and an early airfield ruin an Easy computer, raids are strong on Hard, and on Admiral most of all. Eleven of the forty have such a row. The habit stays, its dose changes: on Easy the United States do not wait for their drones, on Hard and Admiral Iran raids in threes and not alone.
+- **A row can count for one level only** (`level`). The same habit is not worth the same to everybody: early drones and an early airfield ruin an Easy computer, raids are strong on Hard, and on Admiral most of all. Eleven of the forty have such a row. Mostly only the dose changes. Two habits change with it: on Easy the United States do not wait for drones and have no more than others, and on Hard and Admiral Iran raids in threes and not alone. On Admiral Ukraine likes light vehicles less than others, because there his habits alone make him strong enough.
 - **They only lean what the computer thinks anyway** (`src/Rules/Builder.Character.cs`). No line asks for a country or for a type: tastes go by what a type *is* (heavy, light, on foot, a ship, floating, flying, shooting far), so a new unit needs nothing here. The answer to what the enemy builds counts as before.
 - **Nobody locks themselves in.** Who wants to look first waits 90 seconds at most. Who lets a low water pass does so for 14 minutes at most. After a low water without an attack everybody dares more, as before. With money without end nobody waits for the water or for an hour.
-- **Missions keep their own plans,** and a computer without a country fights as before, to the last number.
+- **Missions keep their own plans,** and a computer without a country has no character. On Easy, Medium and Hard it fights as before, to the last number; on Admiral it keeps fewer guards, see below.
 - **Saved matches** hold what is needed: the group in a split attack, what was looked at, where a raid was just now.
 
 **The lines of the commanders stay as they are.** The game says a greeting, a victory and a defeat, and each country has exactly one of each. They were written from the same tempers and fit. There is nothing to choose.
 
 ## Fair comes before clear
 
-Each country wins within 5 points of what it won without a character, all ten together within 2. What each lean costs was measured first: 19 of them, each for all ten countries, 400 matches each on Wadden Sea and Nile Delta, Medium. On other levels some are worth something else: see below.
+The aim: each country wins within 5 points of what it won without a character, all ten together within 2. What each lean costs was measured first: 19 of them, each for all ten countries, 400 matches each on Wadden Sea and Nile Delta, Medium. On other levels some are worth something else: see below.
 
 | Costs or brings nearly nothing (within 4 points) | Makes stronger | Makes weaker |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ So the habits are made of the first column, and the tastes are small. Where a ta
 
 - Germany waits until its whole army is repaired: 7 points weaker.
 - A second factory or an early gun: 10 to 24 points weaker.
-- A larger first army for Russia and Pakistan: no effect. In the first ten minutes the money makes the army, not the wish. So Pakistan lets a low water pass instead.
+- A larger first army for Russia and Pakistan: it stands in the table and does nothing that one could measure. In the first ten minutes the money makes the army, not the wish. So Pakistan lets a low water pass instead.
 - Very heavy tanks for Russia: 7 to 15 points weaker.
 
 ## The measurements
@@ -92,7 +92,7 @@ Without a character it is their own units that give them away. The United States
 
 **The time of a tick** with eight Hard computers: 1.07 ms on average, 1.00 without, in three matches of 25 minutes. The worst ticks are the same.
 
-**Without a character nothing changed:** the same matches end with the same fingerprint as before.
+**Without a character nothing changed** on Medium: the same matches end with the same fingerprint as before. On Admiral the guards changed for everybody.
 
 **Somebody who knows them:** COUNTER
 
