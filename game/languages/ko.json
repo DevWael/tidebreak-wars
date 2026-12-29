@@ -3464,7 +3464,6 @@
   "MISSIONS": "임무",
   "Missions": "임무",
   "Mission": "임무",
-  "Start mission": "임무 시작",
   "Restart mission": "임무 다시 시작",
   "Next mission": "다음 임무",
   "Try again": "다시 도전",
@@ -4200,7 +4199,6 @@
  },
  "sharp battles": {
   "Sharp battles": "묘수 전투",
-  "Start battle": "전투 시작",
   "Next battle": "다음 전투",
   "Start again": "처음부터 다시",
   "Six Trucks": "트럭 여섯 대",
@@ -4315,7 +4313,6 @@
   "Your own coast": "나만의 해안",
   "Undo": "실행 취소",
   "Redo": "다시 실행",
-  "PLAY HERE": "여기서 대전",
   "Deep sea": "깊은 바다",
   "Low ground": "저지대",
   "Cliff": "절벽",

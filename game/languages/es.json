@@ -3547,7 +3547,6 @@
   "MISSIONS": "MISIONES",
   "Missions": "Misiones",
   "Mission": "Misión",
-  "Start mission": "Empezar misión",
   "Restart mission": "Reiniciar misión",
   "Next mission": "Siguiente misión",
   "Try again": "Intentar de nuevo",
@@ -4286,7 +4285,6 @@
  },
  "sharp battles": {
   "Sharp battles": "Batallas de ingenio",
-  "Start battle": "Empezar batalla",
   "Next battle": "Siguiente batalla",
   "Start again": "Empezar de nuevo",
   "Six Trucks": "Seis camiones",
@@ -4401,7 +4399,6 @@
   "Your own coast": "Tu propia costa",
   "Undo": "Deshacer",
   "Redo": "Rehacer",
-  "PLAY HERE": "JUGAR AQUÍ",
   "Deep sea": "Mar profundo",
   "Low ground": "Terreno bajo",
   "Cliff": "Acantilado",

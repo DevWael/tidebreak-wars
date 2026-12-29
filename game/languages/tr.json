@@ -3547,7 +3547,6 @@
   "MISSIONS": "GÖREVLER",
   "Missions": "Görevler",
   "Mission": "Görev",
-  "Start mission": "Göreve başla",
   "Restart mission": "Görevi yeniden başlat",
   "Next mission": "Sonraki görev",
   "Try again": "Tekrar dene",
@@ -4286,7 +4285,6 @@
  },
  "sharp battles": {
   "Sharp battles": "Zekâ savaşları",
-  "Start battle": "Savaşı başlat",
   "Next battle": "Sonraki savaş",
   "Start again": "Baştan başla",
   "Six Trucks": "Altı Kamyon",
@@ -4401,7 +4399,6 @@
   "Your own coast": "Kendi kıyınız",
   "Undo": "Geri al",
   "Redo": "Yinele",
-  "PLAY HERE": "BURADA OYNA",
   "Deep sea": "Derin deniz",
   "Low ground": "Alçak yerler",
   "Cliff": "Kayalık",
