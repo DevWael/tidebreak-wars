@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes out/Tidebreak-Voices-Arabic.md, the one file for the sound agent, and puts new recordings into the game.
 
-  python3 build.py            writes the file from brief.md, people.txt, energy.txt, next.json, directions/*.txt, check.py and the missions
+  python3 build.py            writes the file from brief.md, people.txt, energy.txt, range.txt, next.json, directions/*.txt, check.py and the missions
   python3 build.py missing    which lines have no direction yet, or one for other words
   python3 build.py put ZIP    puts the recordings of the agent into game/sounds/ar and, for the same files only, the new words into
                               game/languages/voices/ar.json. What the zip lacks keeps its old words with its old recording.
@@ -46,6 +46,11 @@ def build():
     if wrong: sys.exit("\n".join(wrong[:40]) + f"\n{len(wrong)} problems")
     people = (HERE / "people.txt").read_text(encoding="utf-8").strip(); order = [p.split(" | ")[0] for p in people.splitlines()]; rows = []
     told = dict(p.split(" | ", 1) for p in people.splitlines()); energy = dict(l.split(" | ", 1) for l in (HERE / "energy.txt").read_text(encoding="utf-8").splitlines() if l.strip())
+    span = {}
+    for l in (HERE / "range.txt").read_text(encoding="utf-8").splitlines():
+        p, melody, files = l.split(" | "); quiet, funny, danger = files.split()
+        span[p] = f"{melody} The whole range: quiet, {words[quiet]} Funny: {words[funny]} Danger: {words[danger]}"
+    people = "\n".join(f"{l} {span.get(l.split(' | ')[0], '')}".strip() for l in people.splitlines())
     for p in order:
         rows += ["@" + p, f"# Born Egyptian, speaks as Cairo speaks today, feels it and does not read. {told[p]} {energy.get(p, '')}".strip()]; rows += [" | ".join([n, words[n], *said[n]]) for n in words if person(n, story) == p]
     text = (HERE / "brief.md").read_text(encoding="utf-8")
