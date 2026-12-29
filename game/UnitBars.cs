@@ -123,7 +123,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 NoteSquad(i, now.Player[i]);
                 if (!now.Caught[i] && !now.Exposed[i]) continue; // the ring of the badge is its health, and a bar would lie below it
             }
-            bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.995f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
+            bool plain = !Settings.Has(Habit.HealthBars) && !chosen && now.Health[i] > (now.Kind[i] == Mover.Fixed ? 0.80f : 0.88f) && !pointed && !now.Caught[i] && !now.Exposed[i] && now.Melts[i] is not (> 0 and < MeltsSoon);
             if (plain && now.Rank[i] == 0) continue;
             Vector3 place = Battle.PlaceOf(i) + Vector3.Up * (UnitModels.HeightOf(Battle.Match.World.Types[now.Type[i]]) + 2.2f);
             if (!Hud.Sight.See(place, out Vector2 at)) continue;
@@ -235,7 +235,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 Disc(this, at, 8.6f, side.Darkened(0.15f));
                 if (health <= 0.995f) DrawArc(at, 10.1f, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * health, 28, OfHealth(health), 2.2f, true);
             }
-            else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(13.5f, new Color(Dark, 0.88f)), (11.3f, side.Darkened(0.12f))])
+            else foreach ((float r, Color colour) in (ReadOnlySpan<(float, Color)>)[(12.5f, new Color(Dark, 0.88f)), (10.6f, side.Darkened(0.22f))])
                 DrawColoredPolygon([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0)], colour);
             Icon(this, sign, at, 12.5f, Colors.White);
             if (team == Sides.Own ? player != Battle.Player : Sides.Many) Sides.Draw(this, at - new Vector2(12.5f, 11), 5.5f, Sides.SignOf(team), side, new Color(0, 0.02f, 0.03f, 0.9f));

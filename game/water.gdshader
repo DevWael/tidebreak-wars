@@ -108,7 +108,7 @@ void fragment() {
 	// Against a cliff or a wall the sea stands up and falls back.
 	float wall = smoothstep(0.35, 0.8, shape.g) * smoothstep(0.03, 0.35, strong);
 	if (wall > 0.0) foam += wall * smoothstep(1.5 + 5.0 * strong * (1.0 - tongue.y), 0.0, beach) * smoothstep(0.85 * tongue.y, 0.5 + 0.85 * tongue.y, threads + 0.35);
-	foam += (0.26 + 0.44 * weather.w) * smoothstep(0.62 - 0.20 * weather.w, 1.0 - 0.10 * weather.w, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth) * (0.25 + 0.75 * smoothstep(0.05, 0.5, swell.y)); // the wind makes white horses, none in a lagoon
+	foam += (0.15 + 0.55 * weather.w) * smoothstep(0.62 - 0.20 * weather.w, 1.0 - 0.10 * weather.w, big.b * (0.7 + 0.6 * lace)) * smoothstep(2.0, 5.0, depth) * (0.25 + 0.75 * smoothstep(0.05, 0.5, swell.y)); // the wind makes white horses, none in a lagoon
 	if (weather.w > 0.3 && depth > 0.8) {
 		// In a storm the crests break far out too: rows of white with gaps, steep in front, lace behind them, and shreds that the wind tears off.
 		vec2 wind = mist_front.xy, drawn = vec2(dot(uv, wind), dot(uv, vec2(-wind.y, wind.x)));
@@ -144,8 +144,8 @@ void fragment() {
 			float gap = mix(0.004, 0.115, smoothstep(0.1, 0.6, loose)) + 0.035 * smoothstep(0.0, 0.12, loose) * smoothstep(0.35, 0.65, 0.5 + 0.5 * uneven + 0.8 * floe.g - 0.4), point = fwidth(away) + 0.002;
 			float left = 1.0 - smoothstep(floe.g * 0.62 + chip.g * 0.38 - 0.03, floe.g * 0.62 + chip.g * 0.38 + 0.03, loose * 0.80);
 			iced = smoothstep(gap - point, gap + point, away) * mix(1.0, left, step(0.3, loose)) * smoothstep(0.35, 0.60, field + 0.22 * (chip.g - 0.5));
-			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.26, 0.74, dust * 0.80 + floe.b * 0.20 + 0.10 * (floe.g - 0.5) + 0.16 * uneven); // in drifts, with a little of the wind and of the floe
-			ice = mix(vec3(0.22, 0.43, 0.54), vec3(0.58, 0.67, 0.73), snow) * (0.90 + 0.16 * chip.b);
+			float dust = texture(paper_map, uv / 71.0).r, snow = smoothstep(0.26, 0.74, dust * 0.62 + floe.b * 0.16 + 0.10 + 0.10 * (floe.g - 0.5) + 0.34 * uneven); // in large drifts, with a little of the wind and of the floe
+			ice = mix(vec3(0.34, 0.48, 0.55), vec3(0.58, 0.67, 0.72), snow) * (0.90 + 0.16 * chip.b);
 			ice = mix(ice, vec3(0.86, 0.91, 0.94), smoothstep(gap + 0.05, gap + 0.01, away) * smoothstep(0.1, 0.3, loose)); // wet broken edges
 			ice *= mix(mix(vec3(0.42, 0.54, 0.61), vec3(0.88, 0.92, 0.94), smoothstep(0.35, 0.62, dust) * (1.0 - smoothstep(0.0, 0.1, loose))), vec3(1.0), smoothstep(0.0, 0.022 + point, away)); // the cracks between floes that still hold
 			float marks = trail_at(on_map).r * inside;
