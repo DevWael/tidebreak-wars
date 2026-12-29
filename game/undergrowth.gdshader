@@ -99,8 +99,9 @@ void fragment() {
 	colour *= vec3(0.50, 0.54, 0.46); // the sun is stronger there, and the grass would be paler than its ground
 #endif
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	ALBEDO = remembered(colour, sight) * (1.0 - mist);
-	BACKLIGHT = colour * vec3(0.8, 0.8, 0.3) * 0.5 * mix(0.3, 1.0, sight);
+	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
+	ALBEDO = clamp(remembered(colour, sight) * (1.0 - mist), 0.0, 1.0);
+	BACKLIGHT = clamp(colour * vec3(0.8, 0.8, 0.3) * 0.5 * mix(0.3, 1.0, sight), 0.0, 1.0);
 	ROUGHNESS = mix(0.85, 0.4, weather.x);
 	SPECULAR = 0.2;
 	EMISSION = mist_colour.rgb * mist * mix(0.62, 1.0, sight);

@@ -53,6 +53,8 @@ ROCK = [(700, 440), (730, 424), (780, 420), (826, 432), (842, 462), (826, 488), 
 DOOR = (766, 497)
 STREETS = [(-150, 196, 40, -86, 9), (-196, 40, 190, 40, 8), (-120, -40, 150, -40, 7), (-90, 150, -90, -120, 7), (120, 130, 120, -100, 7)]      # u0, v0, u1, v1, half the width
 BASIN = (-20, 104, 62, 34)                                                                         # the inner harbour: u, v, half of each side; it keeps its water
+HOST = (-46, 100)                                                                                  # the statue in it, on its back, with a cup in its hand
+MOSAIC, ROUND = (-146, 0), 15                                                                       # a floor of small stones that lost its house, and half its width
 LIGHT = [(884, 560, 0.62)]                                                                          # the lighthouse on its side: middle and turn
 WALLS = [((-240, 150), (-250, 40)), ((-250, 40), (-226, -70)), ((-226, -70), (-150, -138)), ((236, 110), (246, 10)), ((246, 10), (214, -80))]     # the old moles, in straight pieces
 
@@ -91,7 +93,7 @@ def stones():
                 put("sunk-drums", pu + side * 4 * math.cos(a), pv + side * 4 * math.sin(a), -a + math.pi / 2 + dice.uniform(-0.4, 0.4), 16, 3)
     for u, v in ((-60, -62), (-34, -62), (60, -62), (92, -62), (150, 18), (170, 18), (-180, 62), (-150, 62), (40, 62 - 40), (76, 22)):
         put("sunk-column" if dice.random() < 0.7 else "sunk-drums", u, v, dice.uniform(0, 6), 3, 3)
-    put("sunk-portal", 60, 66, 0, 16, 4), put("sunk-portal", 160, -66, 0, 16, 4)
+    put("sunk-arch", 60, 66, 0, 16, 4), put("sunk-portal", 160, -66, 0, 16, 4)
     # Quays with stairs around the inner harbour.
     put("sunk-stairs", -20, 60, math.pi, 14, 8), put("sunk-stairs", 56, 118, -math.pi / 2, 14, 8), put("sunk-stairs", -168, -18, 0.3, 14, 8), put("sunk-stairs", 196, 70, -0.5, 14, 8)
     for (u0, v0), (u1, v1) in WALLS:
@@ -104,6 +106,7 @@ def stones():
             put("sunk-wall", u0 + (u1 - u0) * t, v0 + (v1 - v0) * t, way + math.pi / 2, 16, 5)
     for u, v in ((-104, 84), (96, 76), (-190, 96), (30, -92), (176, -30), (-60, -8), (110, 150), (-206, -20)):
         put("sunk-jars", u, v, dice.uniform(0, 6), 6, 5)
+    put("sunk-host", *HOST, 0.5, 15, 5)
     for x, z, way in LIGHT:
         out.append(("sunk-light", x, z, way, 0, 0, 1.0))
     out.append(("sunk-door", DOOR[0], DOOR[1] - 4, 0.0, 22, 10, 1.0))
@@ -170,13 +173,18 @@ def build():
     cross = np.minimum(np.abs(plot_u - 9 - 8 * luck), np.where(plot_u < 9 + 8 * luck, np.abs(plot_v - 11), 9))
     line = np.where(edge > -0.2, np.minimum(np.abs(edge - 0.6), np.where(edge > 0.6, cross, 9)), 9)
     broken = noise(x, z, 16, SEED + 31, 3)
-    feet = step(1.15, 0.55, line) * step(-0.30, 0.10, broken + 0.7 * (luck - 0.35)) * step(4, 14, town) * step(-3, -5, street)
+    feet = step(1.15, 0.55, line) * step(-0.30, 0.10, broken + 0.7 * (luck - 0.35)) * step(4, 14, town) * step(-3, -5, street) * step(ROUND + 1, ROUND + 3, np.hypot(u - MOSAIC[0], v - MOSAIC[1]))
     ground_ = 0.62 + 0.22 * large + 0.12 * middle + 0.03 * small
     height = mix(height, np.maximum(height * 0.35 + ground_ * 0.65, 0.28), in_town * step(0, 30, bay))
     cut = cut * (1 - 0.92 * in_town)
     height = height - cut
     paved = step(-0.5, 1.5, street) * in_town * step(-0.52, -0.22, noise(x, z, 24, SEED + 32, 3))
     height = np.where(paved > 0, np.maximum(height, mix(height, 0.86 + 0.05 * small, paved)), height)
+    # The great street lies higher than the others, on its own dam: it is the last to go under, and one sees that from above.
+    u0, v0, u1, v1, half = STREETS[0]
+    great = half - near_line(u, v, np.array([(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t) for t in np.linspace(0, 1, 9)], float))[0]
+    great = step(-3.5, 1.5, great) * step(0, 14, town)
+    height = mix(height, np.maximum(height, 1.55 + 0.05 * small), great)
     height = height + 0.62 * feet * (0.7 + 0.5 * luck)
     hollow = np.minimum(BASIN[2] - np.abs(u - BASIN[0]), BASIN[3] - np.abs(v - BASIN[1])) + 0.5 * small
     height = mix(height, np.minimum(height, -1.7 + 0.25 * middle), step(-0.4, 1.2, hollow))
@@ -235,7 +243,7 @@ def build():
     near = np.minimum.reduce([np.hypot(x - q["land"][0], z - q["land"][1]) for q in STARTS])
     fields = (z > 1040) & (z < 1180) & (land_ > 40) & (road > 9) & (village < -12) & (r["level"] < 0.02) & (near > 150) & (desert < 0.3) & (crest < 0.3)
     grove = np.where((land_ > 16) & (road > 8) & (r["ramp"] < 0.02) & (r["base"] < -8) & (village < -4) & (r["level"] < 0.02) & (crest < 0.3), grove, -99)
-    r.update(height=np.minimum(height, 25).astype(np.float32), land=land_, large=large, middle=middle, small=small, bay=bay, cut=cut, bars=bars, town=town, street=street, paved=paved, feet=feet, hollow=hollow, quay=quay, rock=rock,
+    r.update(height=np.minimum(height, 25).astype(np.float32), land=land_, large=large, middle=middle, small=small, bay=bay, cut=cut, bars=bars, town=town, street=street, great=great, paved=paved, feet=feet, hollow=hollow, quay=quay, rock=rock,
              crest=crest, desert=desert, waves=waves, road=road, village=village, slip=slip, grove=grove, fields=fields, near=near, luck=luck, edge=edge)
     r["houses"] = settle(w, r)
     return w, r
@@ -292,6 +300,19 @@ def paint(w, r):
     slab = lerp(slab, c3("5f6238"), 0.6 * joint)
     slab = lerp(slab, c3("6b7044"), 0.55 * some(20, 131, 0.12, 0.5))
     pic = lerp(pic, slab, 0.95 * np.maximum(r["paved"], step(0.3, 0.8, r["quay"])))
+    # What stays dry longest is bright, what goes under first is dark and has weed: the way of the sea can be read before it comes.
+    low = r["town"] > 6
+    pic = lerp(pic, c3("6d6b48"), 0.42 * low * step(0.72, 0.42, h) * (r["paved"] < 0.5))
+    pic = lerp(pic, lerp(c3("e2d2aa") * ones, c3("f0e4c4"), step(-0.5, 0.6, pattern)), 0.48 * r["great"] * (1 - 0.6 * joint))
+    # The mosaic: a star of sixteen points in a ring of waves, in four colours.
+    mu, mv = u - MOSAIC[0], v - MOSAIC[1]
+    mr, ma = np.hypot(mu, mv), np.arctan2(mv, mu)
+    star = np.abs(np.mod(ma * 16 / (2 * np.pi), 1) - 0.5) * 2
+    tiles = lerp(c3("ead9b4") * ones, c3("a8432c"), ((mr < 4.0 + 6.0 * star) & (mr > 2.2)).astype(np.float32))
+    tiles = lerp(tiles, c3("1f6674"), (((mr < 2.2) & (mr > 1.0)) | (np.abs(mr - 12.2 - 0.7 * np.sin(ma * 20)) < 0.75) | ((mr > 14.0) & (mr < 14.8))).astype(np.float32))
+    tiles = lerp(tiles, c3("d79a35"), ((mr < 1.0) | (np.abs(mr - 10.6) < 0.35)).astype(np.float32))
+    gone = step(0.30, 0.50, noise(x, z, 8, SEED + 144, 3) + 0.25 * step(9, 15, mr))
+    pic = lerp(pic, tiles * (1 + 0.06 * fine)[..., None], 0.94 * step(ROUND, ROUND - 0.6, mr) * (1 - gone))
     square = step(27, 21, np.hypot((x - DOOR[0]) / 1.4, z - DOOR[1] - 26)) * (r["rock"] < 1)
     pic = lerp(pic, slab, 0.9 * square)
     inside = (r["edge"] > 1.2) & (r["town"] > 12) & (r["street"] < -4)
