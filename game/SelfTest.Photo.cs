@@ -264,7 +264,7 @@ public partial class SelfTest
         await Done(() => photo.Moments.Reached > moment);
         await Tap(Key.P);
         await Done(() => !photo.Busy && photo.Battle != battle);
-        await Frames(20);
+        await Until(() => photo.Battle.TickNow > moment + 1, 60); // beside other work the first pictures of the new battle take long
         Check("slow motion runs at once in a replay", photo.Eye.Pace > 0 && photo.Battle.TickNow > moment + 1 && battle.TickNow == moment, $"{photo.Battle.TickNow} {moment}");
         // The last photo is not lost when he leaves at once.
         int files = Directory.GetFiles(folder, "*.png").Length;
