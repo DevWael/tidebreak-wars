@@ -10,7 +10,7 @@ public partial class SelfTest
     {
         Button Named(string name) => Find<Button>(main).Single(b => b.Name == name && b.IsVisibleInTree());
         async Task Hit(string name) { await Click(Named(name).GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(3); }
-        async Task Choose(string field, string option) { await Hit(field); await Hit(option); }
+        async Task Choose(string band, string option) { await Hit(band); await Hit(option); await Tap(Key.Escape); await Frames(3); }
         bool Says(string words) => Find<Label>(main).Any(l => l.IsVisibleInTree() && l.Text.Contains(words));
         static MatchSetup[] Many() => [.. Enumerable.Range(1, 40).Select(seed => MatchChoice.Setup((ulong)seed))];
         static bool Apart(MatchSetup of) => Seating.Deal(of, MatchChoice.Plan)!.Distinct().Count() == of.Players.Length && of.Players.Select(p => p.Colour).Distinct().Count() == of.Players.Length && of.Players.All(p => p.Colour is >= 0 and < Sides.Colours);
@@ -37,69 +37,70 @@ public partial class SelfTest
         Check("a single enemy left to chance still starts near you", Many().All(m => m.Players[0].Start == 2 && m.Players[1].Start is { } at && at != 2 && MatchChoice.AreNear(MatchChoice.Plan, 2, at)));
         await Hit("Start3");
         Check("a second click leaves it to chance again", MatchChoice.Start == null);
-        await Choose("Colour0", "Pick2");
-        Check("the own field takes a colour", MatchChoice.Colour == 2 && Many().All(m => m.Players[0].Colour == 2 && Apart(m)));
+        await Choose("OwnCountry", "Pick2");
+        Check("the own panel takes a colour", MatchChoice.Colour == 2 && Many().All(m => m.Players[0].Colour == 2 && Apart(m)));
 
-        // By the fields of the rows.
+        // By the panels.
         await Press("All against all");
         await Frames(3);
-        await Choose("Colour1", "Pick5");
-        await Choose("Colour1", "Spot4");
-        Check("a computer gets a colour and a place by its field", MatchChoice.Seats[0] is { Colour: 5, Start: 3 });
-        await Hit("Colour2");
+        await Choose("Country1", "Pick5");
+        await Choose("Country1", "Spot4");
+        Check("a computer gets a colour and a place in its panel", MatchChoice.Seats[0] is { Colour: 5, Start: 3 });
+        await Hit("Country2");
         Check("nobody can take a colour that somebody has", Named("Pick5").Disabled && Named("Pick2").Disabled && !Named("Pick1").Disabled && Fits());
         Shoot("wishes-list");
         await Hit("Pick5");
         Check("a click on it does nothing", MatchChoice.Seats[1].Colour == null && MatchChoice.Seats[0].Colour == 5);
         await Tap(Key.Escape);
         await Frames(3);
-        Check("Esc closes the list and not the screen", Find<Button>(main).All(b => b.Name != "Pick5" || b.IsQueuedForDeletion()) && Named("Colour3").IsVisibleInTree());
-        await Choose("Colour3", "Spot7");
-        Check("the field of the place puts a computer on a place", MatchChoice.Seats[2].Start == 6);
+        Check("Esc closes the panel and not the screen", Find<Button>(main).All(b => b.Name != "Pick5" || b.IsQueuedForDeletion()) && Named("Country3").IsVisibleInTree());
+        await Choose("Country3", "Spot7");
+        Check("the panel puts a computer on a place", MatchChoice.Seats[2].Start == 6);
         await Hit("Start3");
         Check("an enemy at the door is marked and named", MatchChoice.AtTheDoor() is [1] && Says($"{MatchChoice.NameOf(1)} starts very near to you"));
         await Hit("Start4");
         Check("who takes a place that somebody has changes places with him", MatchChoice.Start == 3 && MatchChoice.Seats[0].Start == 2 && Says($"{MatchChoice.NameOf(1)} goes to place 3"));
-        await Choose("Colour0", "Pick1");
+        await Choose("OwnCountry", "Pick1");
         Check("the next press takes the note away", !Says($"{MatchChoice.NameOf(1)} goes to place 3"));
-        await Choose("Colour0", "Pick2");
+        await Choose("OwnCountry", "Pick2");
         Check("in every match all places and colours are different, and the chosen ones are right", Many().All(m => Apart(m) && m.Players[0].Start == 3 && m.Players[1] is { Start: 2, Colour: 5 } && m.Players[3].Start == 6));
 
         // With the keys.
         await Tap(Key.Down);
         await Frames(2);
         Check("an arrow finds a button to begin with", GetViewport().GuiGetFocusOwner() is Button);
-        Named("Colour2").GrabFocus();
-        await Tap(Key.Enter);
-        await Frames(3);
-        await Tap(Key.Down);
-        await Tap(Key.Enter);
-        await Frames(4);
-        Check("a colour can be chosen with the keys", MatchChoice.Seats[1].Colour is not null and not 5 and not 2, $"{MatchChoice.Seats[1].Colour}, focus on {GetViewport().GuiGetFocusOwner()?.Name}");
-        Check("and then the same field has the focus", GetViewport().GuiGetFocusOwner()?.Name == "Colour2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
-        await Tap(Key.Right);
-        await Frames(2);
-        Check("the arrows go from field to field, and from row to row", GetViewport().GuiGetFocusOwner()?.Name == "Level2Closed", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         Named("Country2").GrabFocus();
         await Tap(Key.Enter);
         await Frames(3);
+        Named("PickRandom").GrabFocus();
+        await Tap(Key.Right);
+        await Tap(Key.Enter);
+        await Frames(4);
+        Check("a colour can be chosen with the keys", MatchChoice.Seats[1].Colour is not null and not 5 and not 2, $"{MatchChoice.Seats[1].Colour}, focus on {GetViewport().GuiGetFocusOwner()?.Name}");
+        Check("and it keeps the focus while the panel is open", GetViewport().GuiGetFocusOwner()?.Name == $"Pick{MatchChoice.Seats[1].Colour}", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         await Tap(Key.Escape);
         await Frames(4);
-        Check("after the window of the countries the row has the focus again", GetViewport().GuiGetFocusOwner()?.Name == "Country2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
-        Named("Level7Closed").GrabFocus();
+        Check("after the panel the band has the focus again", GetViewport().GuiGetFocusOwner()?.Name == "Country2", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        await Tap(Key.Down);
+        await Frames(2);
+        Check("the arrows go from band to band", GetViewport().GuiGetFocusOwner()?.Name == "Country3", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Named("Country7").GrabFocus();
+        await Tap(Key.Enter);
+        await Frames(3);
+        Named("Away").GrabFocus();
         await Tap(Key.Enter);
         await Frames(4);
-        Check("who sends a computer away with the keys is at the key for one more", GetViewport().GuiGetFocusOwner()?.Name == "Add", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Check("who sends a computer away with the keys is at the key for one more", GetViewport().GuiGetFocusOwner()?.Name == "AddComputer", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         await Tap(Key.Enter);
         await Frames(4);
-        Check("and then at the new row", MatchChoice.Seats[6].Level != null && GetViewport().GuiGetFocusOwner()?.Name == "Country7", $"{GetViewport().GuiGetFocusOwner()?.Name}");
+        Check("and then at the new band", MatchChoice.Seats[6].Level != null && GetViewport().GuiGetFocusOwner()?.Name == "Country7", $"{GetViewport().GuiGetFocusOwner()?.Name}");
         foreach (int size in (int[])[4, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(5);
-            await Hit("Colour7");
+            await Hit("Country7");
             Shoot($"wishes-size-{size}");
-            Check($"the last list fits, size {size}", Fits() && Inside() && Named("Spot8").IsVisibleInTree());
+            Check($"the last panel fits, size {size}", Fits() && Inside() && Named("Spot8").IsVisibleInTree());
             await Tap(Key.Escape);
             await Frames(3);
         }

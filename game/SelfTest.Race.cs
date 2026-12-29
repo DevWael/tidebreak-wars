@@ -11,6 +11,10 @@ namespace TidebreakWars.Game;
 public partial class SelfTest
 {
     private Button? SeenKey(string name) => Find<Button>(main).LastOrDefault(b => b.Name == name && b.IsVisibleInTree() && !b.IsQueuedForDeletion());
+    /// <summary>Opens a field, a window or the panel of a player, and presses something in it.</summary>
+    private async Task HitIn(string opens, string name) { await HitKey(opens); await HitKey(name); }
+    /// <summary>What the field with the kinds of match says.</summary>
+    private string KindNow => SeenKey("Kinds")?.GetMeta(ChoiceScreen.Stands).AsString() ?? "";
     private async Task HitKey(string name) { await Click(SeenKey(name)!.GetGlobalRect().GetCenter(), MouseButton.Left); await Frames(4); }
     private async Task<bool> SoonIs(Func<bool> done, int seconds = 20)
     {
@@ -47,23 +51,28 @@ public partial class SelfTest
 
         // ---- The table ----
 
-        await HitKey("KindSharp");
-        Check("one key makes it a sharp battle for all", await SoonIs(() => his.Table!.Race != null) && await SoonIs(() => SeenKey("Sharp12") != null));
+        await HitIn("Kinds", "KindSharp");
+        Check("one key makes it a sharp battle for all", await SoonIs(() => his.Table!.Race != null) && await SoonIs(() => KindNow == "Sharp battle"));
         MissionPlan plan = MissionPlan.Find("bridge")!;
+        await HitKey("Coast");
+        Check("its name opens all twelve, and every one can be read", Find<TogetherScreen.TaleKey>(main).Where(k => k.IsVisibleInTree()) is var pictures && pictures.Count() == 12 && pictures.All(k => k.Whole) && Fits() && Inside());
         await HitKey($"Sharp{plan.Number}");
         Check("and one of twelve pictures which one", await SoonIs(() => his.Table!.Race == plan.Id && Says(plan.Title.ToUpperInvariant())));
-        Check("nobody has to choose a team or a place", SeenKey("TeamOf0") == null && SeenKey("Colour0") == null && SeenKey("Rules") == null && SeenKey("AddComputer") == null && SeenKey("AddPerson") != null);
+        Check("nobody has to choose a team or a place", Find<SidesScreen.Band>(main).All(b => b.IsQueuedForDeletion() || !b.HasDisc) && SeenKey("Rules") == null && SeenKey("AddComputer") == null && SeenKey("AddPerson") != null);
         foreach (int size in (int[])[4, 0, 2])
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(8);
             Check($"the table fits, size {size}", Fits() && Inside());
-            Check($"every battle can be read, size {size}", Find<TogetherScreen.TaleKey>(main).Where(k => k.IsVisibleInTree()).All(k => k.Whole));
+            await HitKey("Coast");
+            Check($"every battle can be read, size {size}", Find<TogetherScreen.TaleKey>(main).Where(k => k.IsVisibleInTree()).All(k => k.Whole) && Fits() && Inside());
+            await Tap(Key.Escape);
+            await Frames(4);
             Shoot($"race-table-{size}");
         }
-        await HitKey("KindBases");
-        Check("another kind of match ends the choice", await SoonIs(() => his.Table!.Race == null && SeenKey("TeamOf0") != null));
-        await HitKey("KindSharp");
+        await HitIn("Kinds", "KindBases");
+        Check("another kind of match ends the choice", await SoonIs(() => his.Table!.Race == null && SeenKey("TeamForm") != null));
+        await HitIn("Kinds", "KindSharp");
         Check("and it comes back as it was", await SoonIs(() => his.Table!.Race == plan.Id));
         his.Wish(his.Table!.Chairs[his.Chair] with { Ready = true });
         await SoonIs(() => !SeenKey("Go")!.Disabled);

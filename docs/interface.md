@@ -36,20 +36,20 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 ## The set-up
 
-`game/SetupScreen.cs`, `.Bands.cs` and `.Players.cs` (the two sides), `.Stage.cs` and `.Map.cs` (the coast between them), `.Coast.cs`, `.Survival.cs`, `.Isle.cs`. Everything in one view: **your team** at the left edge, **the enemies** at the right edge, **the coast** large between two slanted edges, green and red. From right to left all of it is mirrored, but not the map.
+One page with two entrances. `game/SidesScreen.cs` is the page: `.Bands.cs` (the two sides), `.Panel.cs` (all about one player), `.Stage.cs` and `.Marks.cs` (the coast between them), `.Coasts.cs` (its window). `game/SetupScreen*.cs` and `game/TogetherScreen*.cs` only say who plays and what a press does. Everything in one view: **your team** at the left edge, **the enemies** at the right edge, **the coast** large between two slanted edges, green and red. From right to left all of it is mirrored, but not the map.
 
 - **Who is new has a short page:** the own country, the name of the coast, the level, the usual teams, START. MORE turns it into the page described here, for good, and keeps what was chosen. Who began before there was a short page never sees it. It is kept in `setup.cfg`, not beside the choice of match, because a saved choice ends the easier first match.
 - **The foot** (`SlabFoot`): BACK, RULES, the kind of match as a field with a list, and START.
-- **A band for everybody who plays:** face, flag and name, below it the level, and one disc for the colour and the start place. The own face is the only bright one; another gets bright under the mouse. A press on a face or a name opens the countries. The arrows take a computer to another side, and the cross, which comes with the mouse, sends it away. ONE MORE COMPUTER stands beside the name of the enemies.
-- **Their size:** one enemy is a whole portrait, more are bands that get lower. The own portrait gives up height for friends. All words of a side stand in the width that it has at its foot, so names, levels and discs are straight columns (`Form`). A face shows its whole head (`FaceArt.Near`, `FaceArt.Over`).
-- **The coast** is seen as a whole between the two edges, below the fields and above the name (`Fit`); beyond it the picture goes on, out of focus. A click on a number takes that place, a second click gives it back to chance. The names, the vents and the lines between near places come when the mouse is on the map; an enemy at the door is always marked, and a plate at the line says who it is.
+- **A band for everybody who plays:** face, flag and name, below the flag the disc and below the name the level. The enemies are the exact mirror. Nothing on it is a key of its own: no arrow, no cross. The own face is the only bright one.
+- **A press on a band** opens one panel beside it, over the coast: ten flags, level, colour, start place, side, and SEND AWAY. For the own band also what its country is good and bad at. Every choice is one press, and the panel stays open until somebody presses elsewhere, or Esc and B. A press on another band goes over to that one. Above the flags, the colours and the places stands the name of the one under the mouse, and who has it.
+- ONE MORE COMPUTER stands at the foot of the side of the enemies.
+- **Their size:** one enemy is a whole portrait, more are bands that get lower. The own portrait gives up height for friends. All words of a side stand in the width that it has at its foot, so flags and discs are one straight column and names and levels the next (`Form`). A face shows its whole head (`FaceArt.Near`, `FaceArt.Over`).
+- **The coast** is seen as a whole between the two edges, below the fields and above the name (`Fit`); beyond it the picture goes on, out of focus. A click on a number takes that place, a second click gives it back to chance. Bright are the places that this match uses, the others are small and quiet. Who leaves his place to chance has a disc without a number. The names, the vents and the lines between near places come when the mouse is on the map; an enemy at the door is always marked, and a plate at the line says who it is.
 - **Above the coast** two fields: who plays, and the level of all.
 - **The name of the coast** opens the window of all coasts: the chosen one large, a tile for each, New coast ([new-coast.md](new-coast.md)) with its number and the key for another one, and Own coast ([own-coast.md](own-coast.md)) with COASTS and DRAW. While a coast is drawn a line goes over an empty chart, and everything else can be chosen meanwhile.
-- **The window of the countries** says of the one under the mouse or the ring: its own unit, its weapon, what it is good and bad at.
-- **Rules:** below the word stands what is not as usual. What has no room there is counted: "Night, Unlimited money +2". START never moves.
+- **Rules:** below the word stands what is not as usual, behind a small dot. What has no room there is counted: "Night, Unlimited money +2". START never moves.
 - Who is left to chance is a dark outline with a question mark (`game/Unknown.cs`), each another one and none of a real commander. When all computers are left to chance the word "Surprise" stands once, beside the name of the enemies. There are no dice.
-- **Rules** has the rest behind one key. Beside the key stands only what is not as usual. When that is too much for the line, only the signs stay, and START never moves.
-- A computer is called by its country everywhere on this screen. One left to chance is "Computer 3" in its row, on the map and in every note, and two of the same country have their number too. A single one left to chance is "Surprise".
+- A computer is called by its country everywhere on this screen. One left to chance is "Computer 3" on the map and in every note, and two of the same country have their number too. A single one left to chance is "Surprise".
 - While the settings give every side a fixed colour, the own colour cannot be pressed.
 
 ![](../design/shots/set-up-short-en.jpg)
@@ -58,12 +58,18 @@ How the menus and the battle screen hang together, what was decided for it, and 
 
 ## The table of a match together
 
-`game/TogetherScreen*.cs`. The kinds of match stand in the head, with the words and the order of the set-up, then mission, tournament and sharp battle. A kind that the people at the table cannot play is not there, and a guest sees only the one that is chosen. Everybody stands there once: face with flag, name, cups of tonight, ready or level, one disc for colour and start place (`ChoiceScreen.Disc.cs`), team. The map has the discs without names. Beside START stands only what no row says.
+The page of the set-up. What only friends have stands in the same places:
+
+- **A band** has the name of the person, and below it READY in green, "Not ready" or "Host", and the cups of tonight. A free chair says WAITING. The host opens every band; for a person he can choose the side or send him away. A guest opens only his own, and all that the host decides stands there without a plate and cannot be pressed.
+- **The foot:** BACK, RULES, the kind of match (with mission, tournament and sharp battle, as far as the people at the table can play them) and the address, which a press copies. A locked START says why in itself. A guest has READY there.
+- **Above the coast** who plays with whom and the level, after a match also CHANGE SIDES. LAST MATCHES stands beside the name of the own side.
+- **A mission and a sharp battle:** its map stands where the coast stands, its name opens the others, and in place of enemies there is its picture with what is said or asked for. **A tournament** has its plan there.
+- **The page before it** (matches in the house, address, name) is a page with a head, and has the same foot.
 
 ## One hand
 
 - **Back** is always at the lower left, 170 x 56, and Esc does the same. The war for the coast has it there too now. The main key is golden and always at the lower right of what it belongs to.
-- **The pages of a screen** stand in the head at the right: `Menu.Head(body)`. So do the kinds of match.
+- **The pages of a screen** stand in the head at the right: `Menu.Head(body)`. 
 - **Large pictures** have a thin steel edge and steel corners; under the mouse the edge gets golden and the picture comes a little closer (0.2 s).
 - A new page takes `Menu.Screen`, `Menu.Head`, `Menu.Panel` and `Menu.Key`, and needs no sizes of its own.
 

@@ -178,7 +178,7 @@ public abstract partial class SidesScreen : ChoiceScreen
     {
         if (_rules == null) return;
         List<string> all = ChangedIn(Frame);
-        float room = _tight ? 200 : 340;
+        float room = !_tight ? 340 : this is SetupScreen ? 270 : 200; // there also the address stands in the foot
         int said = all.Count;
         while (said > 1 && Look.Wide(Words(), Kit.Small, Look.Strong) > room) said--;
         string words = all.Count == 0 ? "" : Words();
