@@ -317,7 +317,13 @@ public partial class Firsts(Main main, string parts) : Node
     private async Task InTheMenu()
     {
         (_part, _what, _counts) = ("menu", "", true); // no text
-        for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalMinutes < Option("minutes", "1").ToFloat();) await Frames(1); // no text
+        for (long from = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(from).TotalMinutes < Option("minutes", "1").ToFloat();) // no text
+        {
+            await Frames(1);
+            // --hand=20: for so many seconds the mouse goes to and fro over the buttons.
+            if (Stopwatch.GetElapsedTime(from).TotalSeconds < Option("hand", "0").ToFloat()) // no text
+                GetViewport().WarpMouse(GetViewport().GetVisibleRect().Size * new Vector2(0.2f, 0.5f + 0.4f * Mathf.Sin(Time.GetTicksMsec() * 0.002f)));
+        }
         _counts = false;
         double[] order = [.. _all.Order()];
         GD.Print($"MENU {order.Length} pictures, middle {order[order.Length / 2]:F1} ms, over 15 ms {order.Count(t => t > 15)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}, {_slow.Sum(s => (long)s.Shaders)} shaders; translated after {Rehearsal.Done.Seconds:F0} s of work");

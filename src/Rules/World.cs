@@ -618,6 +618,22 @@ public sealed partial class World
         return false;
     }
 
+    /// <summary>All that can lay floats, for whoever asks about everybody at once.</summary>
+    public void ListRigs(List<int> into)
+    {
+        into.Clear();
+        if (!_hasRigs) return;
+        for (int rig = 0; rig < Count; rig++) if (Alive[rig] && TypeOf(rig).Carries > 0) into.Add(rig);
+    }
+
+    /// <summary>The same as IsCarried, with the list from ListRigs.</summary>
+    public bool IsCarried(int i, List<int> rigs)
+    {
+        if (rigs.Count == 0 || Kind[i] != Mover.Land) return false;
+        foreach (int rig in rigs) if (Team[rig] == Team[i] && TypeOf(rig).Carries is var reach && LaysFloats(rig) && DistanceBetween(rig, i) < (long)reach * reach) return true;
+        return false;
+    }
+
     /// <summary>A rig carries until it is ordered away. A step aside while it has nothing to do does not count.</summary>
     public bool LaysFloats(int rig) => TypeOf(rig).Carries > 0 && !IsLifted(rig) && (!IsMoving(rig) || Order[rig] == OrderKind.None);
 
