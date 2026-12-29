@@ -22,7 +22,7 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
         float x = box.End.X - Side;
         Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1);
         x -= 46;
-        Plain(this, new Vector2(x + Side + 25, box.Position.Y + 28), $"{Battle.Speed:0.##}x", Kit.Small, Battle.Speed == 1 ? Ink : Sea, HorizontalAlignment.Center, Strong);
+        Plain(this, new Vector2(x + Side + 25, box.Position.Y + 28), $"×{Battle.Speed:0.##}", Kit.Small, Battle.Speed == 1 ? Ink : Sea, HorizontalAlignment.Center, Strong);
         Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0);
         x -= 6;
         FreezeBox = new Rect2(x, box.Position.Y + 4, Side, Side);
