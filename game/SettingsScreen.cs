@@ -313,20 +313,7 @@ public partial class SettingsScreen(bool overBattle) : Control
     /// <summary>The value of a setting between two arrows.</summary>
     private static Label Arrows(HBoxContainer row, string id, Action<int> step, out Button[] keys)
     {
-        HBoxContainer place = Place(row);
-        Button less = Arrow("Less", "left", -1); // no text
-        Label value = Menu.Words(place, "", 20, font: Look.Strong);
-        value.HorizontalAlignment = HorizontalAlignment.Center;
-        value.CustomMinimumSize = new Vector2(ValueWide, 0);
-        keys = [less, Arrow("More", "right", 1)]; // no text
-        return value;
-
-        Button Arrow(string name, string icon, int way)
-        {
-            Button key = Menu.Key(place, "", () => step(way), 44, Math.Min(RowHigh, 42) - 2, icon: icon);
-            (key.SizeFlagsVertical, key.Name) = (SizeFlags.ShrinkCenter, id + name);
-            return key;
-        }
+        return Menu.Stepper(Place(row), id, ValueWide, step, out keys);
     }
 
     // ---- Controls and keys ----

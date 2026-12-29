@@ -496,6 +496,7 @@ public partial class Main : Node
             case "start-drawing" or "start-coast": MatchChoice.SetCoast(name == "start-drawing" ? 501 : 24); ShowStart(); break; // last in the list, because the choice stays
             case "opponent": ShowStart(); ((SetupScreen)_screen!).ChooseOpponent(); break;
             case "players-list" or "start-eight": SampleSeats.Take(); ShowStart(); if (name == "players-list") ((SetupScreen)_screen!).PressField("Colour3"); break;
+            case "parts": Show(new PartsScreen()); break;
             case "rules": ShowStart(); ((SetupScreen)_screen!).OpenRules(); break;
             case "orders": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.Retreat); break;
             case "match-keys": ShowSettings(ShowHome); ((SettingsScreen)_screen!).OpenKeys(Act.QuickSave); break;

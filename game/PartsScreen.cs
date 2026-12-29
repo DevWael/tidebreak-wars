@@ -1,0 +1,84 @@
+using Godot;
+using TidebreakWars.Rules;
+
+namespace TidebreakWars.Game;
+
+/// <summary>Development only: every part of the menus in every state, in one picture. --preview=parts, docs/design-system.md</summary>
+public sealed partial class PartsScreen : Control
+{
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        (Control root, VBoxContainer body) = Menu.Screen("flood", "Parts");
+        AddChild(root);
+        Menu.Choice(Menu.Head(body), [T("With bases"), T("Survival"), T("Vents only")], 0, _ => { });
+        HBoxContainer all = Menu.Row(body, 16);
+        all.SizeFlagsVertical = SizeFlags.ExpandFill;
+        VBoxContainer keys = Menu.Panel(all, 12, 560), rules = Menu.Panel(all, 12, 700), rest = Menu.Panel(all, 12, 420, true);
+
+        // ---- Keys: rest, pointed at, pressed or chosen, locked ----
+        foreach ((Menu.Kind kind, string name, float high) in new[] { (Menu.Kind.Main, T("Start"), Kit.High), (Menu.Kind.Plain, T("Back"), Kit.High), (Menu.Kind.Danger, T("Delete"), Kit.High), (Menu.Kind.Plain, T("Medium"), Kit.Low) })
+        {
+            HBoxContainer row = Menu.Row(keys, 8);
+            foreach (string state in (string[])["normal", "hover", "pressed", "disabled"])
+            {
+                bool option = high == Kit.Low;
+                if (state == "pressed" && !option && kind != Menu.Kind.Main) { row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill }); continue; }
+                Button key = Menu.Key(row, name, () => { }, 0, high, kind, kind == Menu.Kind.Main ? Kit.Title : Kit.Text, option: option);
+                key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                key.AddThemeStyleboxOverride("normal", key.GetThemeStylebox(state)); // no text
+                key.Disabled = state == "disabled"; // no text
+            }
+        }
+        Menu.Line(keys);
+        Menu.Choice(keys, [T("Easy"), T("Medium"), T("Hard"), T("Admiral")], 1, _ => { });
+        HBoxContainer small = Menu.Row(keys, 12);
+        Menu.Key(small, T("Rules"), () => { }, 0, Kit.High, size: Kit.Text, icon: "gear");
+        Menu.Key(small, "", () => { }, Kit.High, Kit.High, icon: "lost");
+        Menu.Stepper(small, "Part", 140, _ => { }, out _).Text = T("Slow");
+        Menu.Line(keys);
+        foreach ((string country, bool on) in new[] { ("france", true), ("", true), ("egypt", false) }) // no text
+        {
+            HBoxContainer row = Menu.Row(keys, 8);
+            row.AddChild(new ChoiceScreen.FaceKey(Nation.Find(country), null) { CustomMinimumSize = new Vector2(200, 71), SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = !on });
+            row.AddChild(new Disc(country == "" ? null : country == "france" ? 1 : 0, country == "france" ? 2 : null) { CustomMinimumSize = new Vector2(71, 71) }); // no text
+        }
+
+        // ---- Rules: as usual, changed, locked, off ----
+        Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
+        Menu.Rule(rules, "Part1", T("Weather"), [T("Sometimes", "weather"), T("Often", "weather")], 0, 0, _ => View("rain"), _ => { });
+        Menu.Rule(rules, "Part2", T("Time of day"), [DaySign.NameOf(DayChoice.Day), DaySign.NameOf(DayChoice.Night)], 1, 0, _ => View("night"), _ => { });
+        Menu.Rule(rules, "Part3", T("Giants"), ["", ""], 1, 1, _ => View("giants"), _ => { });
+        Menu.Rule(rules, "Part4", T("Powers"), ["", ""], 0, 1, _ => BoonArt.Of(BoonKind.Drop), _ => { });
+        Menu.Rule(rules, "Part5", T("Wild land"), ["", ""], 1, 1, _ => View("wild"), _ => { }, T("Not on this map"));
+        Menu.Gap(rules);
+        HBoxContainer colours = Menu.Row(rules, 8);
+        foreach (Color colour in (Color[])[Kit.Rest, Kit.Quiet, Kit.Chosen, Kit.Changed, Kit.Ally, Kit.Enemy, Kit.Warning]) colours.AddChild(new ColorRect { Color = colour, CustomMinimumSize = new Vector2(0, Kit.Low), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+
+        // ---- Letters, a field, signs ----
+        foreach (int size in (int[])[Kit.Great, Kit.Page, Kit.Title]) Menu.Heading(rest, T("Tidebreak"), size);
+        Menu.Words(rest, T("High Dam Sluice: giant wave"), Kit.Text);
+        Menu.Words(rest, T("Great Delta"), Kit.Small, Kit.Quiet);
+        Menu.Line(rest);
+        foreach ((string icon, string name) in new[] { ("wave", T("Low water, no tide")), ("eye", T("Map open")) }) // no text
+        {
+            HBoxContainer row = Menu.Row(rest, 8);
+            Menu.Sign(row, icon, 24, Kit.Changed);
+            Menu.Words(row, name, Kit.Text, font: Look.Strong);
+        }
+        Menu.Words(rest, T("This save is damaged and cannot be loaded."), Kit.Small, Kit.Warning, wrap: 300);
+        rest.AddChild(new HSlider { Value = 60, CustomMinimumSize = new Vector2(0, 36) });
+        Menu.Cap(Menu.Row(rest), "F");
+        Menu.Gap(rest);
+
+        HBoxContainer foot = Menu.Row(body, 16);
+        Menu.Key(foot, T("Back"), () => { }, 170, Kit.High, size: Kit.Text, icon: "back");
+        Menu.Gap(foot);
+        Menu.Key(foot, T("Start"), () => { }, 330, Kit.Tall, Menu.Kind.Main, Kit.Page);
+    }
+
+    private sealed partial class Disc(int? colour, int? start) : Control
+    {
+        public override void _Draw() => ChoiceScreen.PaintDisc(this, new Rect2(Vector2.Zero, Size), colour, start);
+    }
+}

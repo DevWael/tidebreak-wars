@@ -1,0 +1,82 @@
+using Godot;
+
+namespace TidebreakWars.Game;
+
+// The parts that more than one page has. Each is made here once, with all its states. docs/design-system.md
+public static partial class Menu
+{
+    /// <summary>A value between two arrows. A press on the value itself goes on to the next one.</summary>
+    /// <param name="step">Minus one or one.</param>
+    public static Label Stepper(Container into, string id, float wide, Action<int> step, out Button[] keys)
+    {
+        HBoxContainer place = Row(into, 4);
+        place.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Button less = Arrow("Less", "left", -1); // no text
+        Label value = Words(place, "", Kit.Text, font: Look.Strong);
+        (value.HorizontalAlignment, value.CustomMinimumSize, value.MouseFilter) = (HorizontalAlignment.Center, new Vector2(wide, 0), Control.MouseFilterEnum.Pass);
+        value.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && !less.Disabled) { Main.Click(); step(1); } };
+        keys = [less, Arrow("More", "right", 1)]; // no text
+        return value;
+
+        Button Arrow(string name, string icon, int way)
+        {
+            Button key = Key(place, "", () => step(way), Kit.Low, Kit.Low, icon: icon);
+            (key.SizeFlagsVertical, key.Name) = (Control.SizeFlags.ShrinkCenter, id + name);
+            return key;
+        }
+    }
+
+    /// <summary>One rule: a picture that shows what is chosen, its name, and a switch or a stepper. What is not as usual has a golden edge and a golden value.</summary>
+    /// <param name="values">What can be chosen. Two empty ones are off and on.</param>
+    /// <param name="locked">Why it cannot be chosen now, or nothing.</param>
+    public static void Rule(Container into, string id, string name, string[] values, int now, int usual, Func<int, Texture2D?> picture, Action<int> choose, string locked = "")
+    {
+        PanelContainer card = Field(into, 0, 0);
+        card.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        card.Name = id;
+        var style = (StyleBoxFlat)card.GetThemeStylebox("panel");
+        HBoxContainer row = Row(card, 16);
+        row.CustomMinimumSize = new Vector2(0, Tight ? 72 : 84);
+        TextureRect view = Picture(row, null, Tight ? 116 : 136, 0, cut: true);
+        view.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        bool open = locked == "", flips = values.All(v => v == "");
+        Label called = Words(row, name, Kit.Text, open ? Kit.Rest : Kit.Quiet, Look.Strong);
+        (called.SizeFlagsHorizontal, called.AutowrapMode, called.CustomMinimumSize) = (Control.SizeFlags.ExpandFill, TextServer.AutowrapMode.WordSmart, new Vector2(120, 0));
+        Label? value = null;
+        CheckButton? turn = null;
+        if (!open)
+        {
+            Label why = Words(row, locked, Kit.Small, Kit.Quiet);
+            (why.AutowrapMode, why.CustomMinimumSize, why.HorizontalAlignment) = (TextServer.AutowrapMode.WordSmart, new Vector2(200, 0), HorizontalAlignment.Right);
+        }
+        else if (flips)
+        {
+            turn = Switch(row, now == 1, on => Take(on ? 1 : 0));
+            (turn.SizeFlagsVertical, turn.Name) = (Control.SizeFlags.ShrinkCenter, id + "Switch"); // no text
+        }
+        else value = Stepper(row, id, Tight ? 200 : 216, step => Take((now + step + values.Length) % values.Length), out _);
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(flips || !open ? 4 : 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore });
+        Show();
+
+        void Take(int which) { now = which; choose(which); Show(); }
+
+        void Show()
+        {
+            bool changed = open && now != usual;
+            view.Texture = picture(now);
+            view.Modulate = !open || flips && now == 0 ? new Color(0.34f, 0.38f, 0.42f) : Colors.White;
+            style.BorderColor = changed ? Kit.Changed : new Color(0.55f, 0.75f, 0.84f, 0.16f);
+            style.SetBorderWidthAll(changed ? 2 : 1);
+            if (value == null) return;
+            value.Text = Shown(values[now]);
+            value.AddThemeFontSizeOverride("font_size", Letters(values[now], Kit.Text, value.CustomMinimumSize.X, Look.Strong, true));
+            value.AddThemeColorOverride("font_color", changed ? Kit.Changed : Kit.Rest);
+        }
+    }
+
+    /// <summary>A press on this turns what is not as usual back.</summary>
+    public static void BackToNormal(Container foot, Action back) => Key(foot, T("Back to normal"), back, 0, Kit.High, size: Kit.Text, icon: "again").Name = "Normal"; // no text
+
+    /// <summary>The foot of a window: its keys, and at the end the golden one.</summary>
+    public static HBoxContainer Foot(VBoxContainer body) => body.GetParent().GetNode<HBoxContainer>("Foot");
+}

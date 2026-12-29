@@ -90,6 +90,8 @@ public static partial class MatchChoice
         Save();
     }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
+    /// <summary>All rules as they are for a new player.</summary>
+    public static void SetUsualRules() { (Sea, Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places) = (UsualSea, WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true); Save(); }
     public static void SetBoons(bool on) { Boons = on; Save(); }
     public static void SetGiants(bool on) { Giants = on; Save(); }
     public static void SetWild(bool on) { Wild = on; Save(); }

@@ -10,7 +10,8 @@ public partial class SelfTest
     {
         Check("a new player plays by day", MatchChoice.Day == DayChoice.Day && MatchChoice.Setup(1).Hour == DayChoice.Day);
         await Press("Rules");
-        await Press("Day and night");
+        await Frames(2);
+        await Turn("RuleDayLess");
         await Frames(2);
         Shoot("night-rules");
         Check("the rules with the choice of the hour fit the screen", Fits());

@@ -71,6 +71,7 @@ public static partial class Menu
     /// <param name="option">A choice or the name of a page, not an action.</param>
     public static Button Key(Container into, string text, Action press, float wide = 0, float high = 42, Kind kind = Kind.Plain, int size = 20, string icon = "", bool option = false)
     {
+        (size, high) = (Kit.Letters(size), Kit.Height(high));
         if (wide > 0) size = Letters(option ? text : Shown(text).Caps(), size, wide - (text == "" ? 16 : 32) - (icon == "" ? 0 : size * 1.15f + 10), option ? Look.Strong : Look.Title);
         var button = new Button { Text = option ? Shown(text) : Shown(text).Caps(), CustomMinimumSize = new Vector2(wide, high), ToggleMode = option };
         Dress(button, kind, size, text == "" ? 8 : 16, option);
@@ -92,7 +93,7 @@ public static partial class Menu
     public static Button[] Choice(Container into, string[] options, int chosen, Action<int> choose, float wide = 0, float high = 40, int size = 18)
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
+        row.AddThemeConstantOverride("separation", 8);
         into.AddChild(row);
         var group = new ButtonGroup();
         var keys = new Button[options.Length];
@@ -129,11 +130,15 @@ public static partial class Menu
     public static (Control Root, VBoxContainer Body) Window(Control over, string title, float wide, Action close)
     {
         (Control root, VBoxContainer body) = Over(over, wide, close);
-        HBoxContainer head = Row(body, 18);
-        Heading(head, title, 34).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        Key(head, T("Done"), close, 170, 52, Kind.Main, 24, "check").SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        Heading(body, title, Kit.Page);
         Line(body);
-        return (root, body);
+        VBoxContainer inside = Column(body, 12);
+        // As on every page: what brings one on is golden and stands at the end of the foot.
+        HBoxContainer foot = Row(body, 12);
+        foot.Name = "Foot"; // no text
+        Gap(foot);
+        Key(foot, T("Done"), close, 220, Kit.High, Kind.Main, Kit.Title);
+        return (root, inside);
     }
 
     /// <summary>The same panel for a question about something that cannot be undone. Its answers go into the body. A click beside it means no.</summary>
@@ -151,7 +156,7 @@ public static partial class Menu
         var root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
         root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         over.AddChild(root);
-        var shade = new ColorRect { Color = new Color(0.005f, 0.02f, 0.032f, 0.78f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var shade = new ColorRect { Color = new Color(0.005f, 0.02f, 0.032f, 0.90f), MouseFilter = Control.MouseFilterEnum.Ignore };
         shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         root.AddChild(shade);
         root.GuiInput += input => { if (input is InputEventMouseButton { Pressed: true }) close(); };
@@ -199,7 +204,7 @@ public static partial class Menu
     public static Label Words(Node into, string text, int size, Color? colour = null, Font? font = null, float wrap = 0)
     {
         var label = new Label { Text = Shown(text), VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeFontSizeOverride("font_size", Kit.Letters(size));
         label.AddThemeColorOverride("font_color", colour ?? Ink);
         label.AddThemeConstantOverride("line_spacing", 3);
         if (font != null) label.AddThemeFontOverride("font", font);
@@ -243,7 +248,7 @@ public static partial class Menu
     public static HBoxContainer Row(Container into, int gap = 12)
     {
         var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", gap);
+        row.AddThemeConstantOverride("separation", Kit.Gap(gap));
         into.AddChild(row);
         return row;
     }
@@ -252,7 +257,7 @@ public static partial class Menu
     {
         var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         if (fills) column.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        column.AddThemeConstantOverride("separation", gap);
+        column.AddThemeConstantOverride("separation", Kit.Gap(gap));
         into.AddChild(column);
         return column;
     }

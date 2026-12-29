@@ -164,64 +164,36 @@ public sealed partial class SetupScreen : ChoiceScreen
     /// <summary>The rules as they were chosen, each with its keys. A match together has the same.</summary>
     internal static void FillRules(VBoxContainer body)
     {
-        bool bases = MatchChoice.Bases;
-        HashSet<Node> narrow = []; // rows with three or four rules
-        Rule(body, T("Speed of the sea"), "",
-            [.. MatchChoice.Seas.Select(s => (s.Name, s.About, s.Speed == MatchChoice.Sea, (Action)(() => MatchChoice.SetSea(s.Speed))))]);
+        foreach (Node old in body.GetChildren()) { body.RemoveChild(old); old.QueueFree(); }
+        bool bases = MatchChoice.Bases, room = MatchChoice.HasPlaces;
+        string battle = bases ? "" : T("Not in this match");
+        HBoxContainer both = Menu.Row(body, 16);
+        VBoxContainer land = Half(), war = Half();
+        // The coast: what the sea, the sky and the land do.
+        var seas = MatchChoice.Seas;
+        Menu.Rule(land, "RuleSea", T("Speed of the sea"), [.. seas.Select(s => s.About == "" ? T(s.Name) : Menu.Facts(T(s.Name), T(s.About)))], Array.FindIndex(seas, s => s.Speed == MatchChoice.Sea), Array.FindIndex(seas, s => s.Speed == MatchChoice.UsualSea),
+            n => View(seas[n].Speed switch { SeaSpeed.LowWater => "low", SeaSpeed.HighWater => "high", _ => "tide" }), n => MatchChoice.SetSea(seas[n].Speed)); // no text
+        Menu.Rule(land, "RuleWeather", T("Weather"), [.. Enum.GetValues<WeatherChoice>().Select(WordOf)], (int)MatchChoice.Weather, (int)WeatherChoice.Sometimes, n => View(n == 0 ? "known" : n == 1 ? "rain" : "storm"), n => MatchChoice.SetWeather((WeatherChoice)n)); // no text
+        Menu.Rule(land, "RuleDay", T("Time of day"), [.. Enum.GetValues<DayChoice>().Select(d => DaySign.NameOf(d))], (int)MatchChoice.Day, (int)DayChoice.Day, n => View((DayChoice)n switch { DayChoice.Night => "night", DayChoice.Dusk => "dusk", DayChoice.Changing => "changing", _ => "day" }), n => MatchChoice.SetDay((DayChoice)n)); // no text
+        Menu.Rule(land, "RuleMap", T("Map open"), ["", ""], MatchChoice.MapKnown ? 1 : 0, 0, n => View(n == 0 ? "hidden" : "known"), n => MatchChoice.SetMapKnown(n == 1)); // no text
+        Menu.Rule(land, "RuleWild", T("Wild land"), ["", ""], MatchChoice.Wild ? 1 : 0, 1, _ => View("wild"), n => MatchChoice.SetWild(n == 1), MatchChoice.HasWild ? "" : bases ? T("Not on this map") : T("Only with bases")); // no text
+        // The war: what everybody can build and use.
+        Menu.Rule(war, "RuleMoney", T("Unlimited money"), ["", ""], MatchChoice.UnlimitedMoney ? 1 : 0, 0, _ => View("gold"), n => MatchChoice.SetUnlimitedMoney(n == 1), battle); // no text
         // Only what is fair can be chosen: "no nuclear missiles" makes sense when every country has a weapon of its own.
-        bool national = Nation.All.All(n => n.Armed), room = MatchChoice.HasPlaces;
-        (string, string, bool, Action) Weapon(string name, string about, MassWeapons which) => (name, about, MatchChoice.Weapons == which, () => MatchChoice.SetWeapons(which));
-        (string, string, bool, Action) all = Weapon(national ? T("All", "weapons") : T("Allowed"), "", MassWeapons.All), none = Weapon(T("None", "weapons"), "", MassWeapons.None);
-        HBoxContainer means = Menu.Row(body, 28), brief = Menu.Row(body, 28), sky = Menu.Row(body, 28);
-        narrow.UnionWith([brief, sky]);
-        Rule(Half(means), T("Money"), bases ? "" : T("Not in this match"),
-            [(T("Earned", "rule"), "", !MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(false)),
-             (T("Unlimited money"), "", MatchChoice.UnlimitedMoney, () => MatchChoice.SetUnlimitedMoney(true))], bases);
-        Rule(Half(means), T("Big weapons"), bases ? "" : T("Not in this match"),
-            national ? [all, Weapon(T("No nuclear missiles"), "", MassWeapons.National), none] : [all, none], bases);
-        // The four with short answers share a row.
-        Rule(Half(brief), T("Powers"), bases ? "" : T("Not in this match"),
-            [(T("On", "powers"), "", MatchChoice.Boons, () => MatchChoice.SetBoons(true)),
-             (T("Off", "powers"), "", !MatchChoice.Boons, () => MatchChoice.SetBoons(false))], bases);
-        Rule(Half(brief), T("Giants"), bases ? "" : T("Not in this match"),
-            [(T("On", "powers"), "", MatchChoice.Giants, () => MatchChoice.SetGiants(true)),
-             (T("Off", "powers"), "", !MatchChoice.Giants, () => MatchChoice.SetGiants(false))], bases);
-        Rule(Half(brief), T("Map"), "",
-            [(T("Hidden"), "", !MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(false)),
-             (T("Known"), "", MatchChoice.MapKnown, () => MatchChoice.SetMapKnown(true))]);
-        Rule(Half(brief), T("Places to capture"), room ? "" : bases ? T("Only on the large maps") : T("Only with bases"),
-            [(T("On", "places"), "", MatchChoice.Places, () => MatchChoice.SetPlaces(true)),
-             (T("Off", "places"), "", !MatchChoice.Places, () => MatchChoice.SetPlaces(false))], room);
-        Rule(Half(sky), T("Weather"), "",
-            [.. Enum.GetValues<WeatherChoice>().Select(w => (WordOf(w), "", w == MatchChoice.Weather, (Action)(() => MatchChoice.SetWeather(w))))]);
-        Rule(Half(sky), T("Wild land"), MatchChoice.HasWild ? "" : bases ? T("Not on this map") : T("Only with bases"),
-            [(T("On", "powers"), "", MatchChoice.Wild, () => MatchChoice.SetWild(true)),
-             (T("Off", "powers"), "", !MatchChoice.Wild, () => MatchChoice.SetWild(false))], MatchChoice.HasWild);
-        Rule(Half(sky), T("Time of day"), "",
-            [.. Enum.GetValues<DayChoice>().Select(d => (DaySign.NameOf(d), "", d == MatchChoice.Day, (Action)(() => MatchChoice.SetDay(d))))]);
+        MassWeapons[] arms = Nation.All.All(n => n.Armed) ? [MassWeapons.All, MassWeapons.National, MassWeapons.None] : [MassWeapons.All, MassWeapons.None];
+        Menu.Rule(war, "RuleWeapons", T("Big weapons"), [.. arms.Select(a => a switch { MassWeapons.All => arms.Length > 2 ? T("All", "weapons") : T("Allowed"), MassWeapons.National => T("No nuclear missiles"), _ => T("None", "weapons") })], Math.Max(0, Array.IndexOf(arms, MatchChoice.Weapons)), 0,
+            _ => View("weapons"), n => MatchChoice.SetWeapons(arms[n]), battle); // no text
+        Menu.Rule(war, "RulePowers", T("Powers"), ["", ""], MatchChoice.Boons ? 1 : 0, 1, _ => BoonArt.Of(BoonKind.Drop), n => MatchChoice.SetBoons(n == 1), battle); // no text
+        Menu.Rule(war, "RuleGiants", T("Giants"), ["", ""], MatchChoice.Giants ? 1 : 0, 1, _ => View("giants"), n => MatchChoice.SetGiants(n == 1), battle); // no text
+        Menu.Rule(war, "RulePlaces", T("Places to capture"), ["", ""], MatchChoice.Places ? 1 : 0, 1, _ => View("places"), n => MatchChoice.SetPlaces(n == 1), room ? "" : bases ? T("Only on the large maps") : T("Only with bases")); // no text
 
-        static VBoxContainer Half(HBoxContainer row) { VBoxContainer half = Menu.Column(row, 0); (half.SizeFlagsHorizontal, half.SizeFlagsStretchRatio, half.CustomMinimumSize) = (SizeFlags.ExpandFill, 1, new Vector2(100, 0)); return half; }
+        HBoxContainer foot = Menu.Foot(body);
+        if (foot.HasNode("Normal")) return;
+        Menu.BackToNormal(foot, () => { MatchChoice.SetUsualRules(); FillRules(body); });
+        foot.MoveChild(foot.GetNode("Normal"), 0);
 
-        void Rule(VBoxContainer into, string name, string about, (string Name, string About, bool Chosen, Action Choose)[] options, bool on = true)
-        {
-            VBoxContainer part = Menu.Column(into, 6);
-            if (!on && about != "" && narrow.Contains(into.GetParent()))
-            {
-                // Three or four share the row, and there is no room beside the name. Nobody can press the keys now, so the reason stands in their place.
-                Menu.Named(part, name);
-                Label why = Menu.Words(part, about, 20, Menu.Quiet);
-                (why.AutowrapMode, why.CustomMinimumSize, why.SizeFlagsHorizontal) = (TextServer.AutowrapMode.WordSmart, new Vector2(190, 50), SizeFlags.ExpandFill);
-                return;
-            }
-            Menu.Named(part, name, about);
-            HBoxContainer row = Menu.Row(part, 10);
-            var group = new ButtonGroup();
-            foreach ((string option, string words, bool chosen, Action choose) in options)
-            {
-                Button key = Menu.Option(row, option, words, chosen && on, group, choose, options.All(o => o.About == "") ? 50 : 68);
-                (key.CustomMinimumSize, key.SizeFlagsStretchRatio, key.Disabled) = (new Vector2(options.Length == 2 && into != body ? 105 : options.Length > 3 && into != body ? 90 : options.Length > 2 && into != body ? 130 : 200, key.CustomMinimumSize.Y), 1, !on);
-            }
-        }
+        VBoxContainer Half() { VBoxContainer half = Menu.Column(both, 8, true); half.CustomMinimumSize = new Vector2(100, 0); return half; }
+        static Texture2D View(string name) => GD.Load<Texture2D>($"res://assets/menu/rule-{name}.webp");
     }
 
     // ---- The map ----
