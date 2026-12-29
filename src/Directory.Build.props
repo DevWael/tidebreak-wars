@@ -1,0 +1,4 @@
+<Project>
+  <!-- "Release" is the only name for which .NET makes quick code by itself, and an export is called ExportRelease. Without this line all that players get from this folder runs as slowly as under a debugger. tools/publish_check.sh looks. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'ExportRelease' and '$(Optimize)' == ''"><Optimize>true</Optimize></PropertyGroup>
+</Project>
