@@ -2854,7 +2854,7 @@
    "other": "{0} QUADROS POR SEGUNDO"
   },
   "Use {0}": "Usar {0}",
-  "FEWER LINES": "MENOS LINHAS",
+  "FEWER LINES": "MENOR RESOLUÇÃO",
   "RESOLUTION AT EACH QUALITY": "RESOLUÇÃO EM CADA QUALIDADE",
   "SPEED": "VELOCIDADE",
   "Own mix": "Personalizada",
@@ -4262,7 +4262,7 @@
  },
  "sharp battles": {
   "Sharp battles": "Desafios táticos",
-  "Next battle": "Próxima batalha",
+  "Next battle": "Próximo desafio",
   "Six Trucks": "Seis caminhões",
   "Six trucks on the sand. The raiders never read the tide table.": "Seis caminhões na areia. Os saqueadores nunca leem a tábua das marés.",
   "Trucks home": "Caminhões a salvo",
