@@ -102,7 +102,7 @@ public sealed partial class PowerPanel(Hud hud) : HudPart(hud)
         Nation? nation = Nation.Find(Battle.Match.Setup.Players[power.Player].Country);
         CommanderFace.Draw(this, nation, face);
         if (!lit && !own) DrawRect(face, new Color(Kit.Steel, 0.45f)); // it waits
-        DrawRect(face, lit ? light : Sides.Colour(power.Team), false, 2);
+        DrawRect(face, lit || own ? light : Quiet, false, 2);
         if (Sides.Many) Sides.Draw(this, face.End - new Vector2(8, 8), 6, power.Team);
         float middle = (face.End.X + box.End.X - 4) / 2, room = box.End.X - face.End.X - 10;
         Icon(this, IconOf(type), new Vector2(middle, box.Position.Y + 28), 32, light);

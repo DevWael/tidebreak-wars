@@ -169,8 +169,8 @@ public sealed partial class BoonView(Terrain terrain, Effects effects, Sounds so
                 return (at, (4.6f + 3.6f * puff.D) * (0.4f + 0.6f * grown), new Color(light, light * 1.02f, light * 1.04f, thin * grown * 0.9f));
             });
         }
-        // It is there from the click on, pale until it works, and goes in half a second. Full speed goes with the units, so its circle does not stay.
-        scene.Field?.Show(place, 2, used.Radius, level, age < 0 ? 0.55f + 0.25f * Mathf.Sin(age * 12) : used.Kind == BoonKind.Drop ? 1 - age * 2 : used.Kind == BoonKind.Rush ? Math.Clamp(2.5f - age, 0, 1) : Math.Clamp(1 + left * 2, 0, 1) * (used.Kind == BoonKind.Photo ? 0.7f : 1), age * (used.Kind == BoonKind.Rush ? 1.6f : 0.7f));
+        // It is there from the click on, pale until it works, and goes in half a second. Full speed goes with the units, so its circle does not stay. The own repairs and photo have crate and light, so theirs goes after a few seconds too.
+        scene.Field?.Show(place, 2, used.Radius, level, age < 0 ? 0.55f + 0.25f * Mathf.Sin(age * 12) : used.Kind == BoonKind.Drop ? 1 - age * 2 : used.Kind == BoonKind.Rush ? Math.Clamp(2.5f - age, 0, 1) : used.Ours && used.Kind is BoonKind.Repair or BoonKind.Photo && age > 3 ? Math.Clamp(4 - age, 0, 1) : Math.Clamp(1 + left * 2, 0, 1) * (used.Kind == BoonKind.Photo ? 0.7f : 1), age * (used.Kind == BoonKind.Rush ? 1.6f : 0.7f));
         // The plane is over the place when it lets go of what it brings.
         float before = scene.Chutes.Count > 0 ? Boon.Of(used.Kind).Delay / (float)Tide.TicksPerSecond * 0.75f : 0, since = age + before;
         if (scene.Plane is { } plane)
