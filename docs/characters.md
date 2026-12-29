@@ -25,7 +25,7 @@ One sentence for each, as a measure: whoever has played ten minutes against one 
 - **A row can count for one level only** (`level`). The same habit is not worth the same to everybody: early drones and an early airfield ruin an Easy computer, raids are strong on Hard, and on Admiral most of all. Eleven of the forty have such a row. Mostly only the dose changes. Two habits change with it: on Easy the United States do not wait for drones and have no more than others, and on Hard and Admiral Iran raids in threes and not alone. On Admiral Ukraine likes light vehicles less than others, because there his habits alone make him strong enough.
 - **They only lean what the computer thinks anyway** (`src/Rules/Builder.Character.cs`). No line asks for a country or for a type: tastes go by what a type *is* (heavy, light, on foot, a ship, floating, flying, shooting far), so a new unit needs nothing here. The answer to what the enemy builds counts as before.
 - **Nobody locks themselves in.** Who wants to look first waits 90 seconds at most. Who lets a low water pass does so for 14 minutes at most. After a low water without an attack everybody dares more, as before. With money without end nobody waits for the water or for an hour.
-- **Missions keep their own plans,** and a computer without a country has no character. On Easy, Medium and Hard it fights as before, to the last number; on Admiral it keeps fewer guards, see below.
+- **Missions keep their own plans:** no characters, and the Admiral of a mission keeps 12 guards as before, because the missions were weighed that way. A computer without a country has no character either. Two things changed for everybody all the same, and not in missions: the guards of the Admiral, and what happens when scouts are shot down. Both are below.
 - **Saved matches** hold what is needed: the group in a split attack, what was looked at, where a raid was just now.
 
 **The lines of the commanders stay as they are.** The game says a greeting, a victory and a defeat, and each country has exactly one of each. They were written from the same tempers and fit. There is nothing to choose.
@@ -94,7 +94,7 @@ Without a character it is their own units that give them away. The United States
 
 **The time of a tick** with eight Hard computers: 1.07 ms on average, 1.00 without, in three matches of 25 minutes. The worst ticks are the same.
 
-**Without a character nothing changed** on Medium: the same matches end with the same fingerprint as before. On Admiral the guards changed for everybody.
+**Without a character** the same matches on Medium ended with the same fingerprint as before, until the scouts changed for everybody.
 
 **Somebody who knows them:** COUNTER
 
@@ -111,6 +111,18 @@ Found on the way. The strongest computer wanted 12 guards for each extractor bef
 | Extractors lost in a match, and left at its end (raids) | 2.5, 2.1 | 3.0, 2.7 | 3.1, 3.4 | |
 
 On Storm Coast it makes nearly no difference: 58 % and not 54 % of 12 duels, and all 8 matches of two against two ended the same.
+
+## Shooting down the scouts won the match
+
+Found while asking whether a habit is a gift. Whoever shot down every scout that came near had nearly won, against every computer: it spent all that it earned on new ones, 38 of them in a match on Admiral. Now the next one waits 30 seconds after the first loss, a minute after the second, up to two and a half. Not on Easy, and not in missions. 48 duels each, NATO against Russia:
+
+| Scouts shot near the enemy | before | now | nobody shoots them |
+| --- | --- | --- | --- |
+| Medium | 11 won | 14 | 13 |
+| Hard | 11 won | 16 | 25 |
+| Admiral | 4 won | 18 | 17 |
+
+**The levels are in order,** 200 duels each, before both changes and now: Admiral beats Hard in 159 and now 191, Hard beats Medium in 198 and 198, Medium beats Easy in 173 and 174.
 
 ## To measure again
 
