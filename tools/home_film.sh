@@ -66,9 +66,9 @@ part() { # NUMBER KIND,TICK,X,Z SPEED ASIDE EYE and the match, as the speed test
 for one in "$@"; do case $one in
 1) part 1 Opening,5120,1388,475 1 0.35 -     2v2 Hard from=2006 map="Great Delta" minutes=5 hour=Dusk countries=egypt,usa,russia,china ;;    # a red fortress in the river
 2) part 2 Hero,22400,620,320 0.85 0.12 670,17,377,596,40,336,56\;677,16,372,607,38,356,54 1v1 Admiral from=5012 map="Storm Coast" minutes=22 hour=Dusk countries=usa,russia ;;            # a giant with a searchlight before a fortress
-3) part 3 Opening,5120,478,1114 1 0.12 512,28,1092,440,-1,1154,46\;503,26.5,1086,440,-1,1151,45 1v1 Admiral from=2004 map="Coral Isles" minutes=5 hour=Dusk countries=germany,iran ;;           # a village in the evening sun
+3) part 3 Opening,5120,478,1114 1 0.12 494,22,1098,424,-1,1151,46\;487,20.5,1093,424,-1,1148,45 1v1 Admiral from=2004 map="Coral Isles" minutes=5 hour=Dusk countries=germany,iran ;;           # a village in the evening sun
 4) part 4 Opening,5120,897,1667 1 0.3 -      1v1 Admiral from=3001 map="Storm Coast" minutes=5 hour=Dusk countries=germany,iran ;;           # a grey keep by the sea
-5) part 5 Hero,16800,550,1150 0.9 0.2 590,16,1258,500,7,1190,32\;585,14,1232,508,6,1160,32 1v1 Admiral from=5009 map="Storm Coast" minutes=23 hour=Dusk countries=germany,usa ;;           # a fleet passes a lighthouse
+5) part 5 Hero,16400,550,1150 0.9 0.2 590,16,1258,490,7,1203,32\;585,14,1232,498,6,1171,32 1v1 Admiral from=5009 map="Storm Coast" minutes=23 hour=Dusk countries=germany,usa ;;           # a ship under its shield passes a lighthouse
 6) part 6 Opening,5120,715,431 1 0.15 806,36,452,708,8,443,40\;792,33,464,706,8,441,39 1v1 Admiral from=3002 map="Salt Coast" minutes=5 hour=Dusk countries=germany,iran ;;            # a desert fort in the water
 join)
     list=$folder/join; mkdir -p "$list"
