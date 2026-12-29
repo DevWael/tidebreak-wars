@@ -87,7 +87,7 @@ All that calls has a rank in one place, `game/Alarms.cs`. **Only the first has c
 | 1 | A big weapon is on its way | the strip below the clock | It can end the match in seconds |
 | 2 | An enemy weapon is ready | red in the clock, with sign, name and time | It can end the match at any moment |
 | 3 | An enemy has nearly held the harbour long enough | the strip of the harbour | It ends the match |
-| 4 | The own base is attacked, taken or hacked | at the edge of the picture what is hit (`BaseCall`), ring on the small map, tabs of the groups | Without a base the match is lost |
+| 4 | The own base is attacked, taken or hacked | the picture of what is hit in the clock (`Alerts.BaseHit`), a red disc on the small map, tabs of the groups | Without a base the match is lost |
 | 5 | An enemy weapon is ready in less than a minute | as 2 | There is still time to act |
 | 6 | The sea takes vehicles or leaves ships dry | the clock, with sign, number and words | Units are lost for certain |
 | 7 | Rockfall, volcano and so on begin soon | the sign beside the clock | One can still leave |

@@ -58,7 +58,7 @@ Small things, from the top. No text was added that explains anything: a picture,
 
 | Moment | Now |
 | --- | --- |
-| 1, 2 | The own base is hit out of sight: the building that is hit stands at the edge of the picture with an arrow to it, red as the alarms are, one at a time. A press goes there. `game/BaseCall.cs` |
+| 1, 2 | The own base is hit out of sight: the picture of the building stands in the clock, where the eye already looks for the sea, red as the first of the alarms, together with the voice. A press there or Space goes to it. It beats for the main building and for a loss, and goes five seconds after the last hit. On the small map a red disc beats over all other marks. `Alerts.BaseHit`, `TideClock.PaintHit` |
 | 3 | Every start place that was not seen yet is a "?" on the small map, as the page before the match shows them. It goes as soon as its ground was seen, whether somebody is there or not. `game/Minimap.Starts.cs` |
 | 4 | An arrow stands over whoever has to be brought to the goal until he is on his way or selected, and a press on the goal takes him and looks there. `game/GoalPanel.cs` |
 | 5, 6 | A press asks what is under the mouse now, and not at the last picture. |

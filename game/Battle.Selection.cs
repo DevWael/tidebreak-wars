@@ -35,6 +35,8 @@ public partial class Battle
     /// <summary>Goes to the last event and says what it was, and to older ones when it is called again soon.</summary>
     private void LookBack()
     {
+        // What burns now comes before what happened last.
+        if (Alerts.BaseHit is { } hit && !OnScreen(hit.Place)) { LookAt(new Vector2(hit.Place.X, hit.Place.Z)); return; }
         if (Alerts.StepBack(_time) is not { } alert) { Say(T("Nothing has happened yet")); return; }
         LookAt(new Vector2(alert.Place.X, alert.Place.Z));
         Say(alert.Text);

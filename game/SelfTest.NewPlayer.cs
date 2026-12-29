@@ -18,7 +18,7 @@ public partial class SelfTest
         Map map = world.Map;
         int home = map.Home(world.StartOf(0), Mover.Land);
         Vector3 base_ = battle.GroundOf(home);
-        BaseCall call = main.Hud!.Part<BaseCall>();
+        TideClock call = main.Hud!.Part<TideClock>();
         Minimap small = main.Hud.Part<Minimap>();
         Vector2 Small(Vector3 place) => small.MapBox.Position + new Vector2(place.X, place.Z) * 1000 / new Vector2(Map.CentreX(Map.Width - 1), Map.CentreY(Map.Height * Map.Width - 1)) * small.MapBox.Size;
 
@@ -33,15 +33,28 @@ public partial class SelfTest
         Vector3 far = battle.GroundOf(map.Home(world.StartOf(1), Mover.Land));
         battle.LookAt(new Vector2(far.X, far.Z));
         await Frames(10);
-        Check("nothing calls while nobody shoots", call.Box == null);
+        Check("nothing calls while nobody shoots", call.Hit == null);
         void Hit() => battle.Alerts.Add(AlertKind.BaseAttacked, base_, type: battle.Base!.Command);
         Hit();
         await Frames(6);
-        Check("the base is attacked elsewhere: what is hit stands at the edge", call.Box is { } box && new Rect2(Vector2.Zero, main.Hud.Size).Encloses(box), $"{call.Box}");
+        Check("the base is attacked elsewhere: what is hit stands in the clock", call.Hit is { } box && new Rect2(Vector2.Zero, main.Hud.Size).Encloses(box), $"{call.Hit}");
         Shoot("newplayer-base");
-        if (call.Box is { } there) await Click(there.GetCenter(), MouseButton.Left);
+        if (call.Hit is { } there) await Click(there.GetCenter(), MouseButton.Left);
         await Frames(20);
-        Check("a press on it goes there, and then it is gone", battle.OnScreen(base_) && call.Box == null, $"{call.Box}");
+        Check("a press on it goes there, and then it is gone", battle.OnScreen(base_) && call.Hit == null, $"{call.Hit}");
+
+        battle.LookAt(new Vector2(far.X, far.Z));
+        Hit();
+        await Frames(10);
+        await Tap(Key.Space);
+        await Frames(20);
+        Check("and so does the key of the last event", battle.OnScreen(base_));
+        battle.LookAt(new Vector2(far.X, far.Z));
+        await Frames(10);
+        battle.Alerts.Add(AlertKind.BuildingLost, base_, type: world.Types.Find("fusion-plant"));
+        await Frames(10);
+        Check("what is lost stands there too", call.Hit != null);
+        Shoot("newplayer-lost");
 
         // ---- An order by the small map ----
 
