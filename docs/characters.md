@@ -22,6 +22,7 @@ One sentence for each, as a measure: whoever has played ten minutes against one 
 ## How it works
 
 - **A row of numbers for each country:** `data/game/characters.csv`; `src/Rules/Character.cs` says what each column means. 100 is what everybody does.
+- **A row can count for one level only** (`level`). The same habit is not worth the same to everybody: early drones and an early airfield ruin an Easy computer, raids are strong on Hard, and on Admiral most of all. Eleven of the forty have such a row. The habit stays, its dose changes: on Easy the United States do not wait for their drones, on Hard and Admiral Iran raids in threes and not alone.
 - **They only lean what the computer thinks anyway** (`src/Rules/Builder.Character.cs`). No line asks for a country or for a type: tastes go by what a type *is* (heavy, light, on foot, a ship, floating, flying, shooting far), so a new unit needs nothing here. The answer to what the enemy builds counts as before.
 - **Nobody locks themselves in.** Who wants to look first waits 90 seconds at most. Who lets a low water pass does so for 14 minutes at most. After a low water without an attack everybody dares more, as before. With money without end nobody waits for the water or for an hour.
 - **Missions keep their own plans,** and a computer without a country fights as before, to the last number.
@@ -31,7 +32,7 @@ One sentence for each, as a measure: whoever has played ten minutes against one 
 
 ## Fair comes before clear
 
-Each country wins within 5 points of what it won without a character, all ten together within 2. What each lean costs was measured first: 19 of them, each for all ten countries, 400 matches each on Wadden Sea and Nile Delta, Medium.
+Each country wins within 5 points of what it won without a character, all ten together within 2. What each lean costs was measured first: 19 of them, each for all ten countries, 400 matches each on Wadden Sea and Nile Delta, Medium. On other levels some are worth something else: see below.
 
 | Costs or brings nearly nothing (within 4 points) | Makes stronger | Makes weaker |
 | --- | --- | --- |
@@ -48,7 +49,66 @@ So the habits are made of the first column, and the tastes are small. Where a ta
 
 ## The measurements
 
-They are being made.
+December 28 and 29, 2026. Duels on Wadden Sea and Nile Delta, each match played twice, with the character and without, against a computer without one. No match counts here that helped to choose the numbers.
+
+**Is it fair?** How many points more or less each of them wins:
+
+| | Easy | Medium | Hard | Admiral |
+| --- | --- | --- | --- | --- |
+| China | −1.6 ± 4.1 | −6.7 ± 4.9 | −4.4 ± 4.8 | −1.2 ± 4.6 |
+| Egypt | +1.2 ± 4.0 | −0.3 ± 3.6 | +1.6 ± 4.2 | +0.3 ± 3.0 |
+| France | −2.2 ± 3.1 | +3.9 ± 2.5 | +2.6 ± 2.1 | +0.0 ± 3.7 |
+| Germany | +3.4 ± 3.9 | −0.7 ± 3.8 | +0.6 ± 3.7 | −1.9 ± 3.7 |
+| Iran | −1.6 ± 3.4 | −2.7 ± 4.8 | +4.4 ± 4.9 | **+5.3** ± 2.9 |
+| North Korea | +4.7 ± 2.3 | +4.3 ± 3.8 | −0.3 ± 3.3 | −2.5 ± 3.5 |
+| Pakistan | +4.7 ± 4.0 | +0.0 ± 3.9 | −2.8 ± 4.2 | +0.4 ± 2.3 |
+| Russia | +4.5 ± 2.5 | +1.0 ± 4.0 | +2.8 ± 4.3 | +3.1 ± 3.8 |
+| Ukraine | −2.5 ± 4.2 | +1.7 ± 3.8 | +1.2 ± 3.5 | −2.2 ± 3.4 |
+| United States | −1.2 ± 3.7 | **−5.9** ± 2.8 | −2.8 ± 5.0 | +4.4 ± 2.8 |
+| **All ten** | **+1.0** ± 1.1 | **−0.5** ± 1.2 | **+0.3** ± 1.3 | **+0.6** ± 1.1 |
+
+- All ten together are within 2 points on every level. 37 of 40 are within 5. Two are just outside, and China on Medium was at −6.7 in these matches and at +6.4 ± 3.2 in 320 others: +2 together.
+- 150 to 480 matches stand behind each number. The ± is the standard error: with 150 matches a single number is only known to about 4 points, and twice that is still possible. Within 3 points, as first asked for, is not proven for a single country.
+- **A lesson:** the first table was fair on Medium and over all levels together, and still the United States won 32 points less on Easy and Iran 17 more on Hard. Averages hide this. And of six numbers that trials had chosen, two did not hold in new matches. Choose with some matches, prove with others.
+
+**Can one tell them apart?** A stranger who sees only what was built and when, where and with what they attacked names the right one of ten (luck: 10 %):
+
+| | without | with |
+| --- | --- | --- |
+| Medium, after 6 minutes | 42 % | 54 % |
+| Medium, after 10 minutes | 50 % | 60 % |
+| Easy, after 10 minutes | 45 % | 56 % |
+| Admiral, after 10 minutes | 50 % | 65 % |
+
+Without a character it is their own units that give them away. The United States are named *less* often than before (Medium: 67 % to 49 %): many drones and aircraft make them look like Iran. This one is the weakest of the ten.
+
+**What they do in the first ten minutes,** Medium, without and with: heavy tanks of Germany 9 % to 26 % of the army; soldiers of China 28 % to 40 %; scouts of the United States 1.9 to 5.3 and of Iran 3.2 to 6.3; aircraft of the United States 4 % to 14 %; long guns of Russia 11 % to 19 %; attacks of Egypt while the water falls 26 % to 34 %; attacks of Iran while it rises 19 % to 31 %. Iran is in three or more places at once for 109 seconds of a match, 36 without its character, China 11.
+
+**Money without end:** all ten together +2.1 ± 4.7 (Wadden Sea, Medium, 14 matches for each country). What a single country gains is not known. What they build still differs (heavy tanks of Germany 14 % to 31 %, soldiers of China 13 % to 22 %, scouts of the United States 3 to 15); when and where they attack hardly does.
+
+**The war for the coast:** each enemy there has his character. In 40 battles they built as they should. Whether it is fair there was not measured.
+
+**Allies** still come when somebody calls: 66 of 74 calls were followed, 56 of 69 without characters.
+
+**The time of a tick** with eight Hard computers: 1.07 ms on average, 1.00 without, in three matches of 25 minutes. The worst ticks are the same.
+
+**Without a character nothing changed:** the same matches end with the same fingerprint as before.
+
+**Somebody who knows them:** COUNTER
+
+**Not measured:** the 2 km maps with characters (one match takes a processor 100 seconds), and seas of another speed.
+
+## The Admiral keeps fewer guards
+
+Found on the way. The strongest computer wanted 12 guards for each extractor before it built the next, Hard only 4. With 6 it has one extractor more after ten minutes. All ten countries, without characters, against the Admiral of before:
+
+| | 12, as before | 8 | **6** | 5 |
+| --- | --- | --- | --- | --- |
+| Duels, two times 200 | 47 %, 50 % | 66 %, 70 % | **70 %, 72 %** | 67 %, 76 % |
+| Against small raids at every water, 160 | 45 % | 57 % | **71 %** | |
+| Extractors lost in a match, and left at its end (raids) | 2.5, 2.1 | 3.0, 2.7 | 3.1, 3.4 | |
+
+On Storm Coast it makes nearly no difference: 58 % and not 54 % of 12 duels, and all 8 matches of two against two ended the same.
 
 ## To measure again
 
@@ -61,4 +121,4 @@ dotnet run -c Release --project src/SpeedTest -- characters 10 Medium half=with 
 python3 tools/paths.py ways.jpg ways           the ways of everybody, a map for each commander
 ```
 
-`table=FILE` tries another table, `counters=FILE` lets the enemy of each commander fight as that file says: somebody who knows the habit and uses it. `characters=none` turns them off in every other mode of the tool.
+`table=FILE` tries another table, `counters=FILE` lets the enemy of each commander fight as that file says: somebody who knows the habit and uses it. `war` takes battles of the war for the coast. Look at each level by itself. `characters=none` turns them off in every other mode of the tool.
