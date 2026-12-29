@@ -312,6 +312,7 @@ public sealed partial class World
         if (Order[i] == OrderKind.None) GoToSafety(i, OrderKind.Retreat);
     }
 
+    /// <summary>The nearest place that stays dry, or for ships deep enough.</summary>
     private void GoToSafety(int i, OrderKind order)
     {
         Release(i);
