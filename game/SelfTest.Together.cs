@@ -63,6 +63,12 @@ public partial class SelfTest
         Check("a wrong address is told", await Soon(() => Says("No such address")));
         Shoot("together-door");
 
+        // Two who have typed no name.
+        Page().Pretend([.. new[] { (7ul, "Player"), (5ul, "Player"), (6ul, "Lena") }.Select(h => new Invitation(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 1), h.Item1, h.Item2, "Storm Coast", 1, 2, Pack.Rules, Main.Version, false, false))]);
+        await Frames(3);
+        Check("two hosts without a name are told apart in the list", Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("House")).Select(b => b.GetMeta(ChoiceScreen.Says).AsString()).SequenceEqual(["Player 2", "Player", "Lena"]));
+        Page().Pretend(null);
+
         // Another match in the house is found, and is full of life.
         using (Session other = Session.Host(new UdpCarrier(), Passport.New("Lena"), TogetherScreen.FirstTable(), version: Main.Version))
         {
@@ -142,7 +148,7 @@ public partial class SelfTest
         await Coast("Coastsalt-coast");
         Check("another map comes to everybody, and nobody is ready any more", await Soon(() => friend.Table!.Frame.Map == "Salt Coast" && !friend.Table.Chairs[1].Ready && Seen("Go")!.Disabled), host.Table!.Frame.Map);
         await Hit("Rules");
-        MatchChoice.SetUnlimitedMoney(true);
+        await Hit("RuleMoneySwitch");
         await Press("Done");
         Check("so do the rules", await Soon(() => friend.Table!.Frame.UnlimitedMoney && Says("Unlimited money")));
         MatchChoice.SetUnlimitedMoney(false);

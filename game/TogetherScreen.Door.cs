@@ -113,9 +113,13 @@ public sealed partial class TogetherScreen
         _shore!.Looks = all.Count == 0;
         if (all.Count == 0) return;
         (_, VBoxContainer list) = RecordScreen.Scroll(_houses, 0);
+        // Who has typed no name is called like everybody else who has none: the second gets a number, as at the table.
         foreach (Invitation one in all)
         {
-            var key = new HouseKey(one, this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
+            int before = all.Count(o => o.Id < one.Id && o.Host.Equals(one.Host, StringComparison.OrdinalIgnoreCase));
+            string host = before == 0 ? one.Host : $"{one.Host} {before + 1}"; // no text
+            var key = new HouseKey(one, host, this) { Name = $"House{one.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill, Disabled = one.Runs && !one.Mine && !CanWatch(one) || !one.Runs && one.People >= one.Places || _session != null }; // no text
+            key.SetMeta(Says, host);
             key.Pressed += () => { Main.Click(); JoinHouse(one); };
             list.AddChild(key);
         }
@@ -125,7 +129,7 @@ public sealed partial class TogetherScreen
     }
 
     /// <summary>A match that somebody in the house has opened, as a band like that of a player: who opened it, its coast, and how many places are taken. A press on it goes in.</summary>
-    private sealed partial class HouseKey(Invitation match, TogetherScreen page) : SetupScreen.Tile
+    private sealed partial class HouseKey(Invitation match, string called, TogetherScreen page) : SetupScreen.Tile
     {
         private readonly int _round = match.Map.StartsWith(HouseCall.Coast) && int.TryParse(match.Map[HouseCall.Coast.Length..], out int round) ? round : 0;
         private readonly Texture2D? _picture = match.Map.StartsWith(HouseCall.Coast) ? GD.Load<Texture2D>("res://assets/menu/coast.webp") : Rules.MapFile.All.FirstOrDefault(m => m.Title == match.Map) is { } plan ? Handed.Texture(MapCard.Paint(plan.Id, 1.2f)) : null;
@@ -156,7 +160,7 @@ public sealed partial class TogetherScreen
             string state = match.Mine ? T("COME BACK") : match.Runs ? CanWatch(match) ? T("WATCH") : T("Has begun") : match.People >= match.Places ? T("Full") : T("JOIN");
             const float side = 170;
             float x = page.Slant + 24, room = inner - side - 24 - x;
-            string host = match.Host.Caps();
+            string host = called.Caps();
             int size = Menu.Letters(host, Kit.Page, room, Look.Title, true);
             Look.Plain(this, new Vector2(x, foot / 2 - 20 + size * 0.36f), host, size, new Color(Kit.Rest, dim), font: Look.Title);
             string about = Menu.Facts(_round > 0 ? Menu.Facts(T("Conquest"), T($"Round {_round}")) : MapName.Full(match.Map), P(match.Places, $"{match.People} of {match.Places} player", $"{match.People} of {match.Places} players"));
