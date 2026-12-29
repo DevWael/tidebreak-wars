@@ -26,6 +26,8 @@ Coral Isles first, from the floor to the surface, then the others.
 
 ![The first attack of a submarine on the range of the armoury](../design/shots/under-sea-attack.jpg)
 
+![A reef with light from above, the weed of a cold sound at Ebb, and a ship of this battle that the sea has given back](../design/shots/under-sea-floor.jpg)
+
 ## Decisions
 
 - **It is only decoration, and looks like it.** Where tanks can ever drive only low things lie (up to half a metre). What is taller ends below the hulls at the lowest water. Vents, salvage and buildings stay free (`Battle.KeepFree`).
@@ -49,3 +51,27 @@ Coral Isles first, from the floor to the surface, then the others.
 | A ship that sinks, in a film | `FilmDirector.Under.cs` |
 
 `tools/under.sh` takes pictures from under water, `--only=under` is the part of the self-test, and `--no-floor` leaves the floor out, to compare.
+
+## What it costs
+
+Measured on December 29, 2026 without a graphics card, on four processors.
+
+| | |
+| --- | --- |
+| Processor, 230 units on Coral Isles | 0.014 ms for each picture. The list of what is in view takes 0.3 to 0.6 ms, only when the camera has moved some metres or the sea has risen by 12 cm. Under water, with 385 things, it took 1.9 ms |
+| The whole battle with the floor and without it, five pairs on Coral Isles | No difference beyond the noise: whichever ran second was faster by 0.1 to 0.4 ms |
+| Things and triangles | 200 to 350 things in view from the usual height. 7,600 triangles in one picture from near; 85,000 under water |
+| Drawings | At most one for each kind and level in view, none for what is not there |
+| Under water | Two sheets over the whole picture, the lower side of the waves and one drawing for all bubbles. Nothing of it exists before a camera goes down |
+
+**The setting Scenery** leaves it out step by step: nothing at Low, a part of the things and half the shoals at Medium. **The setting Effects** decides how many wrecks stay: 12, 24 or 40.
+
+## Not reached, not proven
+
+- **Nothing was seen on a real graphics card.** All pictures were drawn by the processor. How fast it is under water on the M1 Pro is not known: the speed test does not go there.
+- **Calls and memory of a whole battle were not compared** with it and without it: the drawn measurement did not end in 5 to 6 minutes on this computer.
+- **The shot from below in a film** passes the test of the films, but nobody has looked at one.
+- **With the simple way of drawing (Compatibility)** the camera stays above the water. The depth of the picture is another one there.
+- No crabs and no new birds at Ebb. The gulls that were there already come as before.
+- Estuary, Storm Coast and the small maps have the floor of their climate, but were not looked at one by one.
+- Tanks drive through a wreck on the flats, because no rule knows of it.
