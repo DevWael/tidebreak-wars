@@ -20,9 +20,14 @@ public static class Budget
     /// <summary>The same for people, animals, boats and carts: there are many of them.</summary>
     public const int LifeNear = 1_800, LifeFar = 420;
 
+    /// <summary>The parts of the game that .NET was told not to make quick. Players and whoever starts the game from the repository should have none.</summary>
+    public static string[] SlowCode() => [.. AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Tidebreak") && a.IsDefined(typeof(System.Diagnostics.DebuggableAttribute), false)
+        && a.GetCustomAttributes(typeof(System.Diagnostics.DebuggableAttribute), false).Cast<System.Diagnostics.DebuggableAttribute>().Any(d => d.IsJITOptimizerDisabled)).Select(a => a.GetName().Name!)]; // no text
+
     public static List<string> Check()
     {
         var wrong = new List<string>();
+        foreach (string slow in SlowCode()) wrong.Add($"{slow} is built as for a debugger and several times slower: see src/Directory.Build.props");
         foreach (string file in DirAccess.GetFilesAt("res://").Where(f => f.EndsWith(".gdshader")).Order())
         {
             string name = file[..^9], code = Whole(Godot.FileAccess.GetFileAsString("res://" + file));
