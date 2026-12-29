@@ -80,6 +80,7 @@ The [sharp battles](sharp-battles.md) have four parts more, and any mission can 
 | Part | What it says |
 | --- | --- |
 | `seaFrom` | The second of the normal tide at which it begins: 0 low water, 150 the sea comes, 240 high water, 390 it leaves |
+| `look` | Where the way in ends: metres from the left and from the top of the map, and how far away the eye is. Left out, it ends at the own army |
 | `look` | Where the camera begins: x, y and how far away |
 | `aim` | `sign`, `number`, `text`: what the first star is for. `"time": true` when the number is seconds |
 | `stars` | Two more: `sign`, `text`, what `count`s (`Lost`, `Drowned`, `Shots`, `Seconds`, `Left`, `Fell`, `Happened`, `Wounds`), `of` which tag or event, and `least` or `most` |
@@ -170,10 +171,10 @@ Each cell: Easy, Medium, Hard, Admiral. A time alone is a win.
 
 | Used of the army | The Mount | The Toll | Cold Post | Nine Arms | Relieved |
 | --- | --- | --- | --- | --- | --- |
-| 100% | 15:02, 15:15, 15:03, 19:47 | 19:16, 18:50, 17:49, 18:38 | 13:10, 13:37, 15:48, 16:54 | 12:09, 16:07, 17:19, 14:49 | 21:30, 23:34, 29:08, 31:21 |
-| 70% | 14:58, 15:02, lost 8:45, lost 24:00 | 37:08, 18:50, 17:43, 18:56 | 11:44, 15:45, 15:50, 15:18 | 13:26, 18:43, lost 18:00, lost 18:00 | 24:32, 25:14, 27:16, 24:11 |
-| 40% | 15:02, lost 8:45, lost 8:45, 15:24 | 29:47, 19:13, 17:43, 19:19 | 12:01, 14:49, lost 9:02, lost 9:50 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, 32:42, lost 47:00, 31:11 |
-| nothing | lost 9:30, lost 8:45, lost 8:45, lost 8:45 | lost 12:58, lost 9:41, lost 5:22, lost 3:59 | lost 13:00, lost 12:00, lost 11:30, lost 11:00 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, lost 50:00, lost 47:00, lost 40:35 |
+| 100% | 12:19, 12:42, 12:27, 12:37 | 19:16, 18:50, 17:49, 18:38 | 13:10, 13:37, 15:48, 16:54 | 12:09, 16:07, 17:19, 14:49 | 21:30, 23:34, 29:08, 31:21 |
+| 70% | 12:12, 12:27, lost 10:03, 14:12 | 37:08, 18:50, 17:43, 18:56 | 11:44, 15:45, 15:50, 15:18 | 13:26, 18:43, lost 18:00, lost 18:00 | 24:32, 25:14, 27:16, 24:11 |
+| 40% | 12:49, lost 6:05, lost 6:05, 12:20 | 29:47, 19:13, 17:43, 19:19 | 12:01, 14:49, lost 9:02, lost 9:50 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, 32:42, lost 47:00, 31:11 |
+| nothing | lost 6:50, lost 6:05, lost 6:05, lost 6:05 | lost 12:58, lost 9:41, lost 5:22, lost 3:59 | lost 13:00, lost 12:00, lost 11:30, lost 11:00 | lost 25:00, lost 20:00, lost 18:00, lost 18:00 | lost 55:00, lost 50:00, lost 47:00, lost 40:35 |
 
 | Used of the army | The Parcel | Half a Handbook | Trial Day | Hide and Seek | First Shift |
 | --- | --- | --- | --- | --- | --- |

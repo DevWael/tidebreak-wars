@@ -1,0 +1,103 @@
+{
+  "of": "ten4", "id": "ten4two", "friend": 1,
+  "lasts": [13, 14, 13, 14],
+  "parts": ["Keeps the guards away", "Looks for Station Ten"],
+  "briefing": [
+    {"who": "germany", "text": "Station Ten is gone, and the sea has stopped. It is low everywhere.", "mood": "worried, and tries to sound like a report"},
+    {"who": "russia", "text": "It went into the jungle. I told it to go.", "mood": "looks at his boots"},
+    {"who": "germany", "text": "Then Gleb looks for it, quietly. You keep the guards away, loudly.", "mood": "firm and kind"}
+  ],
+  "places": {
+    "one-near": [226, 424, 56], "two-near": [342, 64, 62], "three-near": [590, 372, 70],
+    "south-road": [256, 498, 24], "east-road": [452, 122, 26], "jungle-road": [620, 292, 26], "far-east": [760, 240, 22], "camp-river": [236, 300, 14], "river-south": [330, 215, 20], "strait-north": [420, 215, 18], "far-south": [262, 640, 20], "gap": [598, 318, 24]
+  },
+  "units": [
+    {"type": "bulwark", "player": 0, "count": [4, 3, 4, 4], "at": "camp"},
+    {"type": "clay-guard", "player": 0, "count": 2, "at": "camp"},
+    {"type": "grenadiers", "player": 0, "count": 4, "at": "camp"},
+    {"type": "mule", "player": 1, "count": [4, 3, 3, 4], "at": "camp-river"},
+    {"type": "volt-trooper", "player": 1, "count": [4, 3, 3, 4], "at": "camp-river"},
+    {"type": "conscripts", "player": 1, "count": 3, "at": "camp-river"},
+    {"type": "sappers", "player": 1, "count": 1, "at": "camp-river"},
+    {"type": "riflemen", "player": 3, "count": [1, 2, 2, 3], "at": "post-one", "tag": "guard"},
+    {"type": "strider", "player": 3, "count": [1, 1, 2, 2], "at": "south-road", "tag": "guard"},
+    {"type": "riflemen", "player": 3, "count": [2, 3, 3, 4], "at": "south-road", "tag": "guard"},
+    {"type": "riflemen", "player": 3, "count": [2, 3, 4, 4], "at": "post-two", "tag": "guard-two"},
+    {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "post-two", "tag": "guard-two"},
+    {"type": "riflemen", "player": 3, "count": [2, 3, 4, 5], "at": "post-three", "tag": "guard-three"},
+    {"type": "halberd", "player": 3, "count": [1, 2, 3, 3], "at": "post-three", "tag": "guard-three"}
+  ],
+  "goals": [
+    {"id": "find-one", "text": "Find Station Ten", "at": "one", "hidden": [90, 100, 110, 120]},
+    {"id": "find-two", "text": "Find Station Ten again", "at": "two", "hidden": [140, 150, 160, 165]},
+    {"id": "find-three", "text": "Find Station Ten once more", "at": "three", "hidden": [140, 150, 160, 165]},
+    {"id": "road-one", "text": "Block the south road", "at": "south-road"},
+    {"id": "camp-two", "text": "Take the guards' camp", "at": "post-two"},
+    {"id": "road-two", "text": "Block the east road", "at": "east-road"},
+    {"id": "camp-three", "text": "Take the last camp", "at": "post-three"},
+    {"id": "road-three", "text": "Block the jungle road", "at": "jungle-road"},
+    {"id": "tanks", "text": "Stop the tanks in the north", "at": "gap", "seconds": [110, 120, 130, 140]},
+    {"id": "beside", "text": "Stand beside Station Ten", "at": "three", "seconds": [110, 120, 130, 140]}
+  ],
+  "without": ["time"],
+  "events": [
+    {"id": "start", "do": [{"calm": 7000}, {"goal": "road-one", "for": 0}, {"goal": "find-one", "for": 1}]},
+    {"id": "cold1", "when": [{"after": "start", "seconds": 40}, {"near": "one-warm", "who": "second", "most": 0}], "every": 35, "times": 40, "until": "found1", "do": [{"say": "ten", "for": 1, "text": "Cold!", "mood": "giggles"}]},
+    {"id": "warm1", "when": [{"after": "start", "seconds": 14}, {"near": "one-warm", "who": "second", "least": 1}], "every": 30, "times": 40, "until": "found1", "do": [{"say": "ten", "for": 1, "text": "Warmer!", "mood": "holds its breath"}]},
+    {"id": "radar1", "when": [{"after": "start", "seconds": [90, 100, 110, 120]}, {"not": "found1"}], "do": [{"say": "germany", "text": "There! My radar has it. Do not tell it that we cheat.", "mood": "whispers, ashamed"}]},
+    {"id": "shy1", "when": [{"near": "one", "who": "second", "least": 1}, {"near": "one-near", "who": "theirs", "least": 1}, {"not": "found1"}], "wait": 5, "do": [{"say": "ten", "text": "I do not come out! The guards can see me!", "mood": "whispers from the leaves"}]},
+    {"id": "found1", "when": [{"after": "start", "seconds": 20}, {"near": "one", "who": "second", "least": 1}, {"near": "one-near", "who": "theirs", "most": 0}], "wait": 1, "do": [
+      {"done": "find-one"}, {"send": {"type": "strider", "player": 2, "at": "one", "tag": "ten", "name": "Station Ten"}}, {"say": "ten", "text": "Found! You are good at this!", "mood": "jumps out of the leaves"}]},
+    {"id": "off1", "when": [{"after": "found1", "seconds": 24}], "do": [{"gone": "ten"}, {"done": "road-one"}, {"goal": "camp-two", "for": 0}, {"goal": "find-two", "for": 1}, {"say": "germany", "text": "It walks through the sea. North, I think.", "mood": "turns his map round"}]},
+
+    {"id": "cold2", "when": [{"after": "off1", "seconds": 30}, {"near": "two-warm", "who": "second", "most": 0}], "every": 38, "times": 40, "until": "found2", "do": [{"say": "ten", "for": 1, "text": "Cold! Very cold!", "mood": "sings"}]},
+    {"id": "warm2", "when": [{"after": "off1", "seconds": 14}, {"near": "two-warm", "who": "second", "least": 1}], "every": 32, "times": 40, "until": "found2", "do": [{"say": "ten", "for": 1, "text": "Warmer! I do not breathe!", "mood": "whispers"}]},
+    {"id": "radar2", "when": [{"after": "off1", "seconds": [140, 150, 160, 165]}, {"not": "found2"}], "do": [{"say": "germany", "text": "I have it on the radar again. We say nothing.", "mood": "conspirator"}]},
+    {"id": "camp-gone", "when": [{"after": "off1", "seconds": 2}, {"alive": "guard-two", "most": 0}, {"not": "off2"}], "do": [{"done": "camp-two"}, {"goal": "road-two", "for": 0}]},
+    {"id": "shy2", "when": [{"after": "off1"}, {"near": "two", "who": "second", "least": 1}, {"near": "two-near", "who": "theirs", "least": 1}, {"not": "found2"}], "wait": 5, "do": [{"say": "ten", "text": "Shh! Guards! First they have to go home!", "mood": "whispers, nearly bursts"}]},
+    {"id": "found2", "when": [{"after": "off1"}, {"near": "two", "who": "second", "least": 1}, {"near": "two-near", "who": "theirs", "most": 0}], "wait": 1, "do": [
+      {"done": "find-two"}, {"send": {"type": "strider", "player": 2, "at": "two", "tag": "ten", "name": "Station Ten"}}, {"say": "ten", "text": "Found again! How do you do it?", "mood": "full of admiration"}]},
+    {"id": "off2", "when": [{"after": "found2", "seconds": 24}], "do": [{"gone": "ten"}, {"done": "camp-two"}, {"done": "road-two"}, {"goal": "camp-three", "for": 0}, {"goal": "find-three", "for": 1}, {"say": "russia", "text": "It has a good memory.", "mood": "and wishes it had not"}]},
+
+    {"id": "cold3", "when": [{"after": "off2", "seconds": 30}, {"near": "three-warm", "who": "second", "most": 0}], "every": 40, "times": 40, "until": "found3", "do": [{"say": "ten", "for": 1, "text": "Cold! Please keep looking.", "mood": "the game is not so funny any more"}]},
+    {"id": "warm3", "when": [{"after": "off2", "seconds": 14}, {"near": "three-warm", "who": "second", "least": 1}], "every": 32, "times": 40, "until": "found3", "do": [{"say": "ten", "for": 1, "text": "Warmer. But be quiet, please.", "mood": "really whispers this time"}]},
+    {"id": "radar3", "when": [{"after": "off2", "seconds": [140, 150, 160, 165]}, {"not": "found3"}], "do": [{"say": "germany", "text": "It sits still over there. I think it is waiting for us.", "mood": "quiet"}]},
+    {"id": "last-gone", "when": [{"after": "off2", "seconds": 2}, {"alive": "guard-three", "most": 0}, {"not": "now"}], "do": [{"done": "camp-three"}, {"goal": "road-three", "for": 0}]},
+    {"id": "found3", "when": [{"after": "off2"}, {"near": "three", "who": "second", "least": 1}, {"near": "three-near", "who": "theirs", "most": 0}], "wait": 1, "do": [
+      {"done": "find-three"}, {"send": {"type": "strider", "player": 2, "at": "three", "tag": "ten", "name": "Station Ten", "calm": true, "least": 60}}, {"say": "ten", "text": "Shh. The old one sleeps here. I tell it about my day.", "mood": "very soft"}]},
+    {"id": "now", "when": [{"after": "found3", "seconds": 13}], "do": [{"done": "camp-three"}, {"done": "road-three"}, {"goal": "tanks", "for": 0}, {"goal": "beside", "for": 1}, {"say": "germany", "text": "Now, Gleb. Say it. We keep the guards away.", "mood": "a hand on his shoulder"}]},
+
+    {"id": "hunters", "when": [{"after": "start", "seconds": [45, 40, 36, 34]}], "every": [56, 50, 46, 44], "times": 60, "until": "off1", "do": [
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 2, 2, 3], "at": "far-south", "order": "Attack", "to": "one"}},
+      {"send": {"type": "strider", "player": 3, "count": [0, 1, 1, 1], "at": "far-south", "order": "Attack", "to": "one"}}]},
+    {"id": "hunters-two", "when": [{"after": "off1", "seconds": 50}], "every": [60, 54, 52, 44], "times": 60, "until": "off2", "do": [
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "east", "order": "Attack", "to": "two"}},
+      {"send": {"type": "halberd", "player": 3, "count": [0, 1, 1, 1], "at": "east", "order": "Attack", "to": "two"}}]},
+    {"id": "hunters-three", "when": [{"after": "off2", "seconds": 60}], "every": [60, 54, 52, 44], "times": 60, "until": "now", "do": [
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "far-east", "order": "Attack", "to": "three"}},
+      {"send": {"type": "halberd", "player": 3, "count": [0, 1, 1, 1], "at": "far-east", "order": "Attack", "to": "three"}}]},
+    {"id": "scouts", "when": [{"after": "start", "seconds": 70}], "every": [80, 70, 62, 56], "times": 60, "until": "now", "do": [
+      {"send": {"type": "skiff-lancer", "player": 3, "count": [1, 1, 1, 2], "at": "strait", "order": "Hunt"}}]},
+    {"id": "come", "when": [{"after": "now", "seconds": 6}], "every": [42, 38, 35, 32], "times": 5, "until": "sorry", "do": [
+      {"send": {"type": "halberd", "player": 3, "count": [1, 2, 2, 3], "at": "post-three", "order": "Attack", "to": "three"}},
+      {"send": {"type": "riflemen", "player": 3, "count": [1, 1, 2, 2], "at": "post-three", "order": "Attack", "to": "three"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "south-east", "order": "Attack", "to": "three"}}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "first", "most": 9}], "every": [30, 34, 34, 30], "times": 40, "until": "off1", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": 1, "at": "camp"}}, {"send": {"type": "grenadiers", "player": 0, "count": [1, 1, 2, 2], "at": "camp"}}]},
+    {"id": "help-gleb", "when": [{"after": "start", "seconds": 40}, {"alive": "second", "most": 7}], "every": [30, 34, 34, 30], "times": 40, "until": "off1", "do": [
+      {"send": {"type": "mule", "player": 1, "count": 1, "at": "camp-river"}}, {"send": {"type": "volt-trooper", "player": 1, "count": 1, "at": "camp-river"}}]},
+    {"id": "help2", "when": [{"after": "off1"}, {"alive": "first", "most": 10}], "every": [30, 34, 34, 26], "times": 40, "until": "off2", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 1, 2], "at": "river-south"}}, {"send": {"type": "grenadiers", "player": 0, "count": [1, 1, 2, 2], "at": "river-south"}}]},
+    {"id": "help-gleb2", "when": [{"after": "off1"}, {"alive": "second", "most": 7}], "every": [30, 34, 34, 26], "times": 40, "until": "off2", "do": [
+      {"send": {"type": "mule", "player": 1, "count": 1, "at": "river-south"}}, {"send": {"type": "volt-trooper", "player": 1, "count": [1, 1, 1, 2], "at": "river-south"}}]},
+    {"id": "help3", "when": [{"after": "off2"}, {"alive": "first", "most": 11}], "every": [30, 34, 32, 28], "times": 60, "until": "sorry", "do": [
+      {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 2, 2], "at": "strait-north"}}, {"send": {"type": "grenadiers", "player": 0, "count": [1, 1, 2, 2], "at": "strait-north"}}]},
+    {"id": "help-gleb3", "when": [{"after": "off2"}, {"alive": "second", "most": 8}], "every": [30, 34, 32, 28], "times": 60, "until": "now", "do": [
+      {"send": {"type": "mule", "player": 1, "count": 1, "at": "strait-north"}}, {"send": {"type": "volt-trooper", "player": 1, "count": [1, 1, 1, 2], "at": "strait-north"}}, {"send": {"type": "grenadiers", "player": 1, "count": 1, "at": "strait-north"}}]},
+    {"id": "help4", "when": [{"after": "now"}, {"alive": "second", "most": 9}], "every": [28, 28, 26, 24], "times": 40, "until": "sorry", "do": [
+      {"send": {"type": "grenadiers", "player": 1, "count": [2, 2, 2, 3], "at": "three"}}, {"send": {"type": "volt-trooper", "player": 1, "count": [1, 1, 1, 2], "at": "three"}}]},
+    {"id": "taken", "when": [{"after": "now", "seconds": 10}, {"near": "three", "who": "second", "most": 0}, {"near": "three", "who": "theirs", "least": 1}], "wait": 12, "until": "sorry", "do": [{"end": "lost", "text": "The guards were quicker. Station Ten is on page one again."}]},
+    {"id": "sorry", "when": [{"after": "now", "seconds": [110, 120, 130, 140]}, {"near": "three", "who": "second", "least": 1}], "do": [
+      {"done": "tanks"}, {"done": "beside"}, {"peace": true}, {"say": "russia", "text": "I am sorry. Come back. Please.", "mood": "three short sentences, the hardest of his life"}]}
+  ]
+}

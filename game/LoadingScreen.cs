@@ -8,7 +8,7 @@ namespace TidebreakWars.Game;
 public sealed partial class LoadingScreen(MatchSetup setup) : Control
 {
     private readonly ProgressTide _bar = new() { CustomMinimumSize = new Vector2(0, 40) };
-    private Label _step = null!;
+    private Label? _step;
 
     private static readonly Func<string>[] Tips =
     [
@@ -63,6 +63,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             AddSide(row, enemy, true, setup.Survival ? T($"The waves, {level}") : other.Computer == null ? Sides.PersonOf(1 - Battle.Player) ?? "" : T($"The computer, {level}"), Sides.Ink(Sides.Colour(1 - Sides.Own)));
         }
         VBoxContainer low = Menu.Panel(all, 10, sides: 26, above: 16);
+        if (Newcomer.IsEased(setup) || setup.Mission == Newcomer.First && Campaign.Won(MissionPlan.Find(Newcomer.First)!) == null) { low.AddChild(_bar); return; } // nothing to read before one has seen anything
         HBoxContainer tip = Menu.Row(low, 14);
         _tip = _tip < 0 ? 0 : (_tip + 1) % Tips.Length;
         while (setup.Sea >= SeaSpeed.LowWater && AboutTheTide.Contains(_tip)) _tip = (_tip + 1) % Tips.Length;
@@ -145,6 +146,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
             edge.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             picture.AddChild(edge);
         }
+        if (Newcomer.IsEased(setup)) return;
         Menu.Line(panel);
         VBoxContainer lines = Menu.Column(panel, 5);
         if (bases)
@@ -170,7 +172,7 @@ public sealed partial class LoadingScreen(MatchSetup setup) : Control
     /// <param name="share">How much is done when this step is over, 0 to 1.</param>
     public void Show(string step, float share)
     {
-        _step.Text = $"{step} ...";
+        if (_step != null) _step.Text = $"{step} ...";
         _bar.Aim(share);
     }
 }

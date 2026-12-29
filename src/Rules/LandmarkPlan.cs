@@ -33,7 +33,7 @@ internal sealed class LandmarkPlan
         (_map, _types, _starts) = (map, types, [.. starts.Distinct().Order()]);
         _dice = new Random64((seed + 1303) * 0x9E3779B97F4A7C15UL + 77);
         for (int n = 0; n < 8; n++) _dice.Next(2);
-        _time = [.. _starts.Select(Walk)];
+        _time = [.. _starts.Select(start => map.Once(("the walk of soldiers", start), () => Walk(start)))];
     }
 
     private Landmark[] Lay()
@@ -71,6 +71,7 @@ internal sealed class LandmarkPlan
                 {
                     if ((steps >> bit & 1) == 0) continue;
                     int turn = bit < 4 ? bit : bit + 1, next = cell + (turn / 3 - 1) * _map.Width + turn % 3 - 1;
+                    if (time[next] <= now) continue; // half of them are nearer already, and need no asking
                     int arrive = now + Math.Clamp((turn % 2 == 0 ? 2828 : 2000) / Math.Max(1, PathFinder.SpeedOn(_map, Tread.Foot, Soldier, next, 0)), 1, buckets - 1);
                     if (arrive >= time[next]) continue;
                     time[next] = arrive;

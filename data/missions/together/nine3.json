@@ -1,0 +1,107 @@
+{
+  "of": "nine3", "id": "nine3two", "friend": 1,
+  "lasts": [13, 14, 17, 17],
+  "parts": ["Tanks, the post and the fortress", "Engineers, then the ship"],
+  "briefing": [
+    {"who": "usa", "text": "The machine may rest. Somebody wrote it a letter in 1961.", "mood": "excited, like a child with a secret"},
+    {"who": "egypt", "text": "It never arrived. We found it in the post.", "mood": "not surprised at all"},
+    {"who": "usa", "text": "You bring it over the ice to Sound Fortress. I look for the mines.", "mood": "caring, a little worried"}
+  ],
+  "places": {
+    "ice-hole": [765, 1158, 40], "ice-camp": [735, 1120, 20], "ice-south-east": [930, 1110, 20], "ice-south-west": [640, 1200, 14],
+    "ice-road": [715, 862, 26], "gate": [858, 850, 22], "west-wall": [882, 862, 22]
+  },
+  "units": [
+    {"type": "gold-runner", "player": 0, "count": 4, "at": "yard", "tag": "post-truck", "name": "Post Truck"},
+    {"type": "halberd", "player": 0, "count": [6, 5, 5, 5], "at": "village"},
+    {"type": "riflemen", "player": 0, "count": [3, 3, 3, 4], "at": "village"},
+    {"type": "missile-team", "player": 0, "count": [3, 3, 3, 4], "at": "village"},
+    {"type": "engineers", "player": 1, "count": [4, 4, 4, 5], "at": "shore", "tag": "crew"},
+    {"type": "skiff-lancer", "player": 1, "count": [5, 4, 4, 5], "at": "shore", "tag": "skiff"},
+    {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "skerry", "tag": "watch"},
+    {"type": "coil-crawler", "player": 3, "count": 1, "at": "skerry", "tag": "watch"},
+    {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "breach", "tag": "guard"},
+    {"type": "coil-crawler", "player": 3, "count": [1, 2, 2, 3], "at": "post", "tag": "guard"}
+  ],
+  "goals": [
+    {"id": "guard", "text": "Guard the engineers", "at": "crew", "escort": "crew", "carry": "crew"},
+    {"id": "clear", "text": "Clear the ice of mines", "at": "ice-road", "carry": "skiff"},
+    {"id": "clear-gate", "text": "Clear the gate of mines", "at": "gate", "carry": "skiff"},
+    {"id": "road-open", "text": "Keep the road open", "at": "skerry"},
+    {"id": "stuck", "text": "Guard the ship in the ice", "at": "ice-hole", "until": "Flood"},
+    {"id": "meet", "text": "Meet the ship at the wall", "at": "west-wall"},
+    {"id": "dock-guard", "text": "Keep the boats away", "at": "dock", "seconds": [70, 80, 90, 90]}
+  ],
+  "events": [
+    {"id": "start", "do": [
+      {"goal": "guard", "for": 0}, {"goal": "clear", "for": 1},
+      {"mines": "ice-north", "to": "ice-south", "player": 3},
+      {"mines": "gate-north", "to": "gate-south", "player": 3}]},
+    {"id": "first", "wait": 20, "do": [{"say": "usa", "text": "There are mines in the ice. My engineers go first. Stay close to them!", "mood": "friendly, quick"}]},
+    {"id": "ice-clear", "when": [{"near": "ice-road", "who": "crew", "least": 1}, {"not": "open"}, {"not": "arrives"}], "wait": 3, "do": [{"done": "clear"}, {"goal": "clear-gate", "for": 1}]},
+    {"id": "open", "when": [{"near": "gate", "who": "crew", "least": 1}, {"not": "arrives"}], "wait": 3, "do": [
+      {"done": "clear"}, {"done": "clear-gate"}, {"done": "guard"}, {"goal": "letter", "for": 0}, {"goal": "road-open", "for": 1},
+      {"send": {"type": "strider", "player": 1, "count": [2, 2, 2, 3], "at": "ice-road"}},
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 3], "at": "far-north", "order": "Attack", "to": "skerry"}},
+      {"say": "usa", "for": 0, "text": "The road is clean. Drive, before somebody closes it again!", "mood": "proud, out of breath"}]},
+    {"id": "patrol", "when": [{"after": "start", "seconds": 85}], "every": [90, 95, 105, 110], "times": 6, "until": "arrives", "do": [
+      {"send": {"type": "strider", "player": 3, "count": 1, "at": "far-north", "order": "Attack", "to": "skerry"}},
+      {"send": {"type": "hornets", "player": 3, "count": [0, 1, 1, 2], "at": "far-south", "order": "Hunt"}}]},
+    {"id": "help", "when": [{"after": "start", "seconds": 40}, {"alive": "first", "most": 9}, {"not": "arrives"}], "every": 35, "times": 8, "do": [
+      {"send": {"type": "halberd", "player": 0, "count": 2, "at": "shore"}}]},
+    {"id": "help-crew", "when": [{"after": "start", "seconds": 20}, {"alive": "crew", "most": 3}, {"not": "open"}], "wait": 5, "every": 25, "times": 12, "do": [
+      {"send": {"type": "engineers", "player": 1, "at": "shore", "tag": "crew"}}]},
+    {"id": "help-skiff", "when": [{"after": "start", "seconds": 40}, {"alive": "skiff", "most": 2}, {"not": "arrives"}], "wait": 5, "every": 35, "times": 10, "do": [
+      {"send": {"type": "skiff-lancer", "player": 1, "count": 2, "at": "shore", "tag": "skiff"}}]},
+
+    {"id": "arrives", "when": [{"near": "post", "who": "post-truck", "least": 1}], "do": [
+      {"done": "letter"}, {"done": "guard"}, {"say": "nine", "text": "Post! Nobody has written to me since 1961.", "mood": "for one moment nearly happy"}]},
+    {"id": "refused", "when": [{"after": "stamp", "seconds": 8}], "do": [
+      {"goal": "hold", "for": 0}, {"calm": 0}, {"say": "nine", "text": "Letters without a stamp are refused. Please leave the counter.", "mood": "polite, final"}]},
+    {"id": "stuck-ship", "when": [{"after": "stamps", "seconds": 7}], "do": [
+      {"done": "clear"}, {"done": "clear-gate"}, {"done": "road-open"}, {"goal": "stuck", "for": 1},
+      {"send": {"type": "dovecote", "player": 1, "at": "ice-hole", "tag": "ship", "name": "Post Ship"}},
+      {"send": {"type": "strider", "player": 1, "count": [3, 3, 3, 5], "at": "ice-camp"}},
+      {"look": "ice-hole", "seconds": 20},
+      {"say": "egypt", "text": "They are on my ship, stuck in the ice. Do not ask why.", "mood": "very quickly, looks away"}]},
+    {"id": "wave-ice", "when": [{"after": "stuck-ship", "seconds": 25}], "every": [60, 52, 48, 44], "times": 20, "until": "sails", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [1, 2, 2, 2], "at": "ice-south-east", "order": "Attack", "to": "ice-hole"}},
+      {"send": {"type": "mule", "player": 3, "count": [1, 1, 2, 2], "at": "ice-south-west", "order": "Attack", "to": "ice-hole"}}]},
+    {"id": "more-ice", "when": [{"after": "stuck-ship", "seconds": 20}, {"near": "ice-hole", "who": "second", "most": 8}], "every": [40, 38, 35, 32], "times": 20, "until": "sails", "do": [
+      {"send": {"type": "strider", "player": 1, "count": [1, 1, 2, 2], "at": "ice-camp"}}, {"send": {"type": "skiff-lancer", "player": 1, "count": 1, "at": "ice-camp", "tag": "skiff"}}]},
+    {"id": "wave", "when": [{"after": "refused", "seconds": 20}], "every": [60, 56, 54, 52], "times": 20, "until": "good", "do": [
+      {"send": {"type": "strider", "player": 3, "count": [2, 2, 3, 3], "at": "far-east", "order": "Attack", "to": "square"}},
+      {"send": {"type": "hornets", "player": 3, "count": [1, 1, 2, 3], "at": "far-north", "order": "Attack", "to": "square"}}]},
+    {"id": "more", "when": [{"after": "refused"}, {"near": "square", "who": "first", "most": 13}], "every": [40, 35, 30, 25], "times": 20, "until": "good", "do": [
+      {"send": {"type": "missile-team", "player": 0, "count": [2, 2, 3, 3], "at": "square"}}, {"send": {"type": "halberd", "player": 0, "count": [1, 1, 2, 2], "at": "square"}}]},
+
+    {"id": "closed", "when": [{"after": "refused", "seconds": 35}, {"near": "square", "who": "own", "most": 0}, {"near": "west-wall", "who": "own", "most": 0}, {"near": "square", "who": "theirs", "least": 1}], "wait": 8, "until": "good", "do": [{"end": "lost", "text": "The machine has closed the post office."}]},
+
+    {"id": "sails", "when": [{"after": "stuck-ship"}, {"tide": "Flood"}], "do": [
+      {"done": "hold"}, {"done": "stuck"}, {"goal": "meet", "for": 0}, {"goal": "ship", "for": 1},
+      {"send": {"type": "coxswain", "player": 1, "count": [3, 3, 3, 4], "at": "ice-hole"}},
+      {"send": {"type": "gull", "player": 1, "count": 2, "at": "ice-hole"}},
+      {"mines": "mines-2a", "to": "mines-2b", "player": 3, "sea": true},
+      {"send": {"type": "splinter", "player": 3, "count": [2, 3, 3, 4], "at": "boats", "tag": "boats"}},
+      {"send": {"type": "mule", "player": 3, "count": [2, 2, 3, 4], "at": "lead", "order": "Attack", "to": "west-wall"}},
+      {"say": "egypt", "text": "The road is a sea now. And my ship is a ship again!", "mood": "proud, as if it had been the plan"}]},
+    {"id": "drones", "when": [{"after": "sails", "seconds": 10}], "do": [{"say": "usa", "for": 1, "text": "Mines again, in the water. Let the drones fly ahead.", "mood": "tired of mines, still friendly"}]},
+    {"id": "hunters", "when": [{"after": "sails", "seconds": 45}], "every": [60, 52, 48, 46], "times": 6, "until": "good", "do": [
+      {"send": {"type": "splinter", "player": 3, "count": [1, 2, 2, 2], "at": "lead", "order": "Hunt"}}]},
+    {"id": "more-sea", "when": [{"after": "sails", "seconds": 20}, {"alive": "second", "most": 5}], "every": [40, 38, 35, 32], "times": 20, "until": "good", "do": [
+      {"send": {"type": "lamplighter", "player": 1, "at": "ice-hole"}}, {"send": {"type": "coxswain", "player": 1, "count": 2, "at": "ice-hole"}}]},
+    {"id": "sunk", "when": [{"after": "stuck-ship", "seconds": 1}, {"alive": "ship", "most": 0}], "every": 12, "times": 2, "until": "docks", "wait": 5, "do": [
+      {"send": {"type": "dovecote", "player": 1, "at": "ice-hole", "tag": "ship", "name": "Post Ship"}},
+      {"send": {"type": "coxswain", "player": 1, "count": 2, "at": "ice-hole"}},
+      {"say": "egypt", "text": "Do not cry, Loretta. I have more stamps.", "mood": "comforts, hides that he is worried"}]},
+
+    {"id": "docks", "when": [{"after": "sails"}, {"near": "dock", "who": "ship", "least": 1}, {"near": "west-wall", "who": "first", "least": 2}], "do": [
+      {"done": "ship"}, {"done": "meet"}, {"goal": "check", "for": 0}, {"goal": "dock-guard", "for": 1}, {"say": "nine", "text": "A stamp with a camel. Please wait while it is checked.", "mood": "polite, very slow"}]},
+    {"id": "last", "when": [{"after": "docks", "seconds": 15}], "do": [
+      {"send": {"type": "strider", "player": 3, "count": [2, 2, 2, 3], "at": "far-east", "order": "Attack", "to": "square"}},
+      {"send": {"type": "mule", "player": 3, "count": [1, 2, 2, 3], "at": "far-north", "order": "Attack", "to": "square"}},
+      {"send": {"type": "splinter", "player": 3, "count": [2, 3, 3, 4], "at": "boats", "order": "Attack", "to": "dock"}}]},
+    {"id": "good", "when": [{"after": "docks", "seconds": [70, 80, 90, 90]}], "do": [
+      {"peace": true}, {"done": "check"}, {"done": "dock-guard"}, {"say": "nine", "text": "The stamp is good. I am reading. Quiet, please.", "mood": "polite, a little excited"}]}
+  ]
+}

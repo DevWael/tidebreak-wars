@@ -16,9 +16,12 @@ internal static class Villages
     public static BotLevel? Waves { get; set; }
     /// <summary>The persons do not wait for the next wave when this is on.</summary>
     public static bool Hurry { get; set; }
+    /// <summary>The mission that two play, or null: --mission=nine4two --level=Hard [--turned].</summary>
+    public static StorySide? Story { get; set; }
 
-    public static Table Table(int people, int computers, string map)
+    public static Table Table(int people, int computers, string map, StorySide? mission = null)
     {
+        if ((mission ?? Story) is { } played) return played.Table();
         var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, Waves != null ? 0 : n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);
@@ -37,7 +40,7 @@ internal static class Villages
         return failed;
     }
 
-    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true)
+    public static string Play(int people, int computers, int until, int seed, string map, Weather weather, int speed, string story, bool atOnce = true, StorySide? mission = null)
     {
         long now = 0;
         long Clock() => now;
@@ -48,7 +51,7 @@ internal static class Villages
         ICarrier House() { var one = new BadCarrier(village.House(), weather, seed * 31 + carriers.Count, Clock); carriers.Add(one); return one; }
         ICarrier first = House();
         var passports = Enumerable.Range(0, people).Select(n => Passport.New($"P{n}")).ToArray();
-        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map), settings: settings, clock: Clock), BotLevel.Hard));
+        all.Add(new Participant("P0", Session.Host(first, passports[0], Table(people, computers, map, mission), settings: settings, clock: Clock), BotLevel.Hard));
         var at = new IPEndPoint(IPAddress.Loopback, first.Port);
         for (int n = 1; n < people; n++) all.Add(new Participant($"P{n}", Session.Join(House(), at, passports[n], settings: settings, clock: Clock), BotLevel.Hard));
         var gone = new HashSet<Participant>();
@@ -97,7 +100,7 @@ internal static class Villages
         while (state.Match.World.Tick < match.World.Tick) { projector.Step(state.Match); state.Match.World.Events.Clear(); }
         if (state.Match.Fingerprint() != match.Fingerprint()) bad.Add("the replay is another match");
         double seconds = match.World.Tick / 20.0;
-        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
+        string facts = $"{match.World.Tick} ticks, winner {match.Winner}, {(Enumerable.Range(0, match.World.Sides).Any(match.ShowsLast) ? "last buildings shown, " : "")}{(match.Survival is { } waves ? $"{waves.Survived} waves, " : "")}{match.Log.Count} orders ({match.Log.Count(l => match.Setup.Players[l.Command.Player].Computer == null)} of persons), {(now - began) / 1000} s, bytes/s {string.Join(" ", carriers.Select(c => $"{c.Sent / Math.Max(1.0, (now - began) / 1000.0):F0}"))}, delay {string.Join(" ", end.Select(p => $"{p.Session.Delay:F0}"))} ms, stood {string.Join(" ", end.Select(p => p.Stood))} ms{(events.Count > 0 ? "; " + string.Join("; ", events) : "")}";
         foreach (Participant one in all) one.Dispose();
         return bad.Count == 0 ? "ok, " + facts : $"FAIL {string.Join("; ", bad)}, {facts}\n{string.Join("\n", all.SelectMany(p => p.Session.Log.TakeLast(15).Select(l => p.Name + " " + l)))}";
     }

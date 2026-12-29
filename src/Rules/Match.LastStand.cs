@@ -22,6 +22,7 @@ public sealed partial class Match
         for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.TypeOf(i) is { Makes.Length: > 0, IsBuilding: true } type && type.Role != Role.Command) makes[World.Team[i]] = true;
         for (int side = 0; side < makes.Length; side++)
         {
+            if (IsOut(side)) { _bareSince[side] = 0; continue; }
             if (makes[side]) _bareSince[side] = -1;
             else if (_bareSince[side] < 0) _bareSince[side] = World.Tick;
             if (!ShowsLast(side)) continue;

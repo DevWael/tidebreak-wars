@@ -22,6 +22,8 @@ public static class HouseCall
 {
     /// <summary>All call here, whatever port the match itself has.</summary>
     public const int Port = 47815;
+    /// <summary>In the place of the map: a war for the coast, and behind it the round.</summary>
+    public const string Coast = "coast/"; // no map has such a name
     internal const int MostLetter = 512, MostVersion = 40, MostMap = 60;
     internal static ReadOnlySpan<byte> Mark => "TBWH"u8;
     internal enum Kind : byte { Question, Answer }
@@ -174,7 +176,7 @@ public sealed class HouseDoor(Session session, int port = HouseCall.Port) : IDis
         bool runs = session.Setup != null;
         Chair[] chairs = session.Table?.Chairs ?? [];
         int people = runs ? session.Persons.Count(p => p.Presence != Presence.Led) : chairs.Count(c => c.Kind == ChairKind.Person), places = runs ? session.Persons.Count : people + chairs.Count(c => c.Kind == ChairKind.Open);
-        string host = (runs ? session.PersonOf(session.HostNumber)?.Name : chairs.FirstOrDefault()?.Name) ?? "", map = NewCoast.OwnCoast.Short(session.Setup?.Map ?? session.Table?.Frame.Map ?? ""); // a letter to the house is short
+        string host = (runs ? session.PersonOf(session.HostNumber)?.Name : chairs.FirstOrDefault()?.Name) ?? "", map = session.War != null ? $"{HouseCall.Coast}{session.War.War.Round}" : NewCoast.OwnCoast.Short(session.Setup?.Map ?? session.Table?.Frame.Map ?? ""); // a letter to the house is short
         bool mine = runs && session.Persons.Any(p => HouseCall.Sign(p.Key, question) == sign);
         HouseCall.Send(_socket!, from, new Parcel().Raw(HouseCall.Mark).Byte((byte)HouseCall.Kind.Answer).Long(question).Long(_id).Num(session.Port).Text(host).Text(map).Num(people).Num(places).Long(session.Rules).Text(session.Version).Yes(runs).Yes(mine));
     }

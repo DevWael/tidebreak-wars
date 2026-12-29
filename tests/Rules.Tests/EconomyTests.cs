@@ -25,7 +25,7 @@ public class EconomyTests
     private void Build(int type, int maker) => Give(OrderKind.Build, type, maker: maker);
     private int Add(int type, int cell, bool legs = false, byte player = 0) => World.Add(type, player, cell, legs);
     /// <summary>A place near the base where a building may stand.</summary>
-    private int Place(int type) => Enumerable.Range(0, Grid.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % Grid.Width - Home % Grid.Width) + Math.Abs(c / Grid.Width - Home / Grid.Width)).First();
+    private int Place(int type) => Enumerable.Range(0, Grid.Cells).OrderBy(c => Math.Abs(c % Grid.Width - Home % Grid.Width) + Math.Abs(c / Grid.Width - Home / Grid.Width)).ToArray().First(c => _match.CheckPlace(0, type, c, false) == Site.Fine);
     /// <summary>Takes the first units away, so that nobody mixes in.</summary>
     private void Alone() { for (int i = 0; i < World.Count; i++) if (World.Alive[i] && !World.TypeOf(i).IsCore) World.Remove(i); }
     private int Vent(string name) => Array.FindIndex(Map_.Vents, v => v.Name == name);

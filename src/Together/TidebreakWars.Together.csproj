@@ -5,6 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../Saves/TidebreakWars.Saves.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../Conquest/TidebreakWars.Conquest.csproj" /></ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="TidebreakWars.Rules.Tests" /><InternalsVisibleTo Include="TidebreakWars.TogetherTest" /></ItemGroup>
 </Project>

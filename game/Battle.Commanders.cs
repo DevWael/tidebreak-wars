@@ -7,7 +7,11 @@ namespace TidebreakWars.Game;
 public partial class Battle
 {
     /// <summary>The words on the card. The times are those of <see cref="Seconds"/>.</summary>
-    public sealed record Speech(int Player, Nation? Nation, Commander Commander, Line Line, double From, double Until, FaceMood Mood = FaceMood.Calm);
+    public sealed record Speech(int Player, Nation? Nation, Commander Commander, Line Line, double From, double Until, FaceMood Mood = FaceMood.Calm)
+    {
+        /// <summary>In a mission for two: the name of the person to whom this is said, or empty.</summary>
+        public string To { get; init; } = "";
+    }
 
     /// <summary>What has been said in this match, in plain fields: it belongs into a saved match, and comes back through the constructor of Talk.</summary>
     public TalkMemory Said => _talk.Memory;

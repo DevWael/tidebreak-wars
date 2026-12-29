@@ -91,6 +91,14 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         }
     }
 
+    private bool IsTaken(Rect2 bar) { foreach (Rect2 other in _taken) if (other.Intersects(bar)) return true; return false; }
+
+    private int SquadNear(int player, string sign, Vector2 at)
+    {
+        for (int n = 0; n < _squads.Count; n++) if (_squads[n].Player == player && _squads[n].Sign == sign && _squads[n].At.DistanceTo(at) < 52) return n;
+        return -1;
+    }
+
     protected override void Paint(Snapshot now)
     {
         Vector2 all = Size;
@@ -132,7 +140,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             var bar = new Rect2(at.X - wide / 2, at.Y, wide, high);
             // Where units stand close together their bars go up like the steps of a stair, so that each can be read. In a huge
             // army nobody could read them anyway, and comparing each with all others would hold up the picture.
-            for (int step = 0; step < 6 && _taken.Count < 250 && _taken.Any(t => t.Intersects(bar.Grow(3))); step++) bar.Position -= new Vector2(0, high + 9);
+            for (int step = 0; step < 6 && _taken.Count < 250 && IsTaken(bar.Grow(3)); step++) bar.Position -= new Vector2(0, high + 9);
             // The bar of a giant stays in sight below the panels at the top. Of the others none looks out from behind a panel.
             if (giant) bar.Position = new Vector2(bar.Position.X, Math.Max(12, bar.Position.Y));
             if (giant) for (int step = 0; step < 20 && bar.Position.Y < Size.Y / 3 && Hud.IsUnderPanel(bar.Grow(16)); step++) bar.Position += new Vector2(0, 10);
@@ -208,7 +216,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
             if (!Hud.Sight.See(over, out Vector2 at)) return;
             if (!new Rect2(Vector2.Zero, all).HasPoint(at)) return;
             string sign = SignOf(Battle.Match.World.Types[now.Type[i]]);
-            int near = _squads.FindIndex(s => s.Player == player && s.Sign == sign && s.At.DistanceTo(at) < 52);
+            int near = SquadNear(player, sign, at);
             if (near < 0) { _squads.Add((at, player, sign, now.Health[i], 1)); return; }
             var squad = _squads[near];
             _squads[near] = ((squad.At * squad.Count + at) / (squad.Count + 1), player, sign, squad.Health + now.Health[i], squad.Count + 1);

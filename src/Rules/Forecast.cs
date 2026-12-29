@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.Intrinsics;
 
 namespace TidebreakWars.Rules;
 
@@ -18,9 +19,9 @@ public sealed class Roads
         // A vent between four cells has one for each side, and it is as far for the one as for the other.
         int[][] For(Mover kind)
         {
-            Steps steps = StepsOf(map, kind);
+            var steps = new Lazy<Steps>(() => StepsOf(map, kind));
             var all = new int[map.Vents.Length][];
-            Parallel.For(0, all.Length, v => all[v] = Measure(map, steps, map.VentCell(0, v), map.VentCell(1, v)));
+            Parallel.For(0, all.Length, v => all[v] = map.Once(("the roads to a vent", kind, map.VentCell(0, v), map.VentCell(1, v)), () => Measure(map, steps.Value, map.VentCell(0, v), map.VentCell(1, v)), atEverySpeed: kind != Mover.Land));
             return all;
         }
         // Hovercraft cross a river, and tanks go round by the ford or the bridge.
@@ -96,8 +97,10 @@ public sealed class Roads
                 if (length[cell] != now) continue; // a shorter way was found
                 for (int ways = steps.From[cell]; ways != 0; ways &= ways - 1)
                 {
-                    int way = BitOperations.TrailingZeroCount(ways), next = cell + around[way], far = now + (way < 4 ? steps.Straight : steps.Slant)[next];
-                    if (far >= length[next]) continue;
+                    int way = BitOperations.TrailingZeroCount(ways), next = cell + around[way], known = length[next];
+                    if (known <= now + Shortest) continue; // half of all neighbours are nearer to the goal already
+                    int far = now + (way < 4 ? steps.Straight : steps.Slant)[next];
+                    if (far >= known) continue;
                     length[next] = far;
                     lists[far / Shortest % lists.Length].Add((next, far));
                 }
@@ -170,7 +173,7 @@ public sealed class Forecast(Match match, Roads roads)
     private const int Beat = 60;                // ticks for each step
     private readonly Map _map = match.World.Map;
     private readonly Group[] _now = new Group[Most * 2];
-    private readonly int[] _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
+    private readonly int[] _x = new int[Most * 2 + 8], _y = new int[Most * 2 + 8], _loss = new int[Most * 2], _left = new int[Most * 2], _capture = new int[match.Owner.Length], _taker = new int[match.Owner.Length], _owner = new int[match.Owner.Length];
     private readonly bool[] _busy = new bool[Most * 2]; // has an enemy in range
 
     /// <summary>How dangerous each side turned out to be, in percent of what was expected.</summary>
@@ -211,7 +214,7 @@ public sealed class Forecast(Match match, Roads roads)
         if (me.Kind == Mover.Fixed) return;
         int cell = _map.CellAt(me.X, me.Y), speed = me.Type.Speed * 9 / 10, full = me.Count * me.Type.Health;
         if (me.Health < full && _map.InBase(me.Team, cell)) me.Health = Math.Min(full, me.Health + full * 2 * Beat / (100 * Tide.TicksPerSecond));
-        if (tide && me.Kind != Mover.Hover)
+        if (tide && me.Kind != Mover.Hover && !(_map.NeverCloses(me.Kind, cell) && _map.NeverCloses(Map.Shore(me.Kind), cell))) // most stand where no sea ever comes
         {
             // Home and to an enemy a group moves in a straight line, and the real one goes round what lies in between. So only
             // water that comes and goes counts. Otherwise tanks drowned in every river, and the side with the river stayed at home.
@@ -262,23 +265,31 @@ public sealed class Forecast(Match match, Roads roads)
     private void Shoot(int count, int split)
     {
         Array.Clear(_loss, 0, count);
+        for (int g = 0; g < count; g++) (_x[g], _y[g]) = (_now[g].X, _now[g].Y);
         for (int g = 0; g < count; g++)
         {
             _busy[g] = false;
             ref Group me = ref _now[g];
             if (me.Health <= 0) continue;
-            // Fire goes to the group that loses the most by it.
+            // Fire goes to the group that loses the most by it. Nearly all are out of range, so that is asked first.
             UnitType type = me.Type;
-            int target = -1, best = 0;
-            long range = type.Range + 6000;
-            for (int e = g < split ? split : 0, end = g < split ? count : split; e < end; e++)
+            int target = -1, best = 0, others = g < split ? split : 0;
+            long range = type.Range + 6000, x = me.X, y = me.Y;
+            int theirs = g < split ? count - split : split; // never more than Most
+            // Eight at a time: who is in the square around it. Only those are asked for the circle.
+            uint near = 0;
+            Vector256<int> myX = Vector256.Create(me.X), myY = Vector256.Create(me.Y), wide = Vector256.Create((int)range);
+            for (int n = 0; n < theirs; n += 8)
+                near |= Vector256.LessThan(Vector256.Max(Vector256.Abs(myX - Vector256.Create<int>(_x.AsSpan(others + n, 8))), Vector256.Abs(myY - Vector256.Create<int>(_y.AsSpan(others + n, 8)))), wide).ExtractMostSignificantBits() << n;
+            for (near &= (1u << theirs) - 1; near != 0; near &= near - 1)
             {
-                ref Group you = ref _now[e];
-                if (you.Health - _loss[e] <= 0) continue;
-                long dx = me.X - you.X, dy = me.Y - you.Y;
-                if (dx > range || dx < -range || dx * dx + dy * dy >= range * range) continue;
+                int n = BitOperations.TrailingZeroCount(near);
+                long dx = x - _x[others + n], dy = y - _y[others + n];
+                if (dx * dx + dy * dy >= range * range) continue;
+                ref Group you = ref _now[others + n];
+                if (you.Health - _loss[others + n] <= 0) continue;
                 int harm = _harm[type.Index, you.Type.Index];
-                if (harm > best) { best = harm; target = e; }
+                if (harm > best) { best = harm; target = others + n; }
             }
             if (target < 0) continue;
             _busy[g] = true;
@@ -297,21 +308,34 @@ public sealed class Forecast(Match match, Roads roads)
         return harm;
     }
 
+    private readonly int[] _stands = new int[match.Owner.Length]; // for each vent: which side stands there, -1 for nobody and -2 for more than one
     private void Hold(int count)
     {
-        for (int v = 0; v < _owner.Length; v++)
+        Vent[] vents = _map.Vents;
+        Span<int> stands = _stands;
+        stands.Fill(-1);
+        // Where they are stands in the two lists since they shot. Eight at a time, as there.
+        Vector256<int> wide = Vector256.Create(Match.VentRadius);
+        for (int v = 0; v < stands.Length; v++)
         {
-            int side = -1;
-            bool several = false;
-            int x = _map.Vents[v].X, y = _map.Vents[v].Y;
-            for (int g = 0; g < count; g++)
+            Vector256<int> ventX = Vector256.Create(vents[v].X), ventY = Vector256.Create(vents[v].Y);
+            ulong near = 0;
+            for (int n = 0; n < count; n += 8)
+                near |= (ulong)Vector256.LessThanOrEqual(Vector256.Max(Vector256.Abs(ventX - Vector256.Create<int>(_x.AsSpan(n, 8))), Vector256.Abs(ventY - Vector256.Create<int>(_y.AsSpan(n, 8)))), wide).ExtractMostSignificantBits() << n;
+            for (near &= (1UL << count) - 1; near != 0; near &= near - 1)
             {
-                if (_now[g].Health <= 0 || _now[g].Kind == Mover.Fixed) continue;
-                long dx = _now[g].X - x, dy = _now[g].Y - y;
+                int g = BitOperations.TrailingZeroCount(near);
+                ref readonly Group group = ref _now[g];
+                if (group.Health <= 0 || group.Kind == Mover.Fixed) continue;
+                long dx = _x[g] - vents[v].X, dy = _y[g] - vents[v].Y;
                 if (dx * dx + dy * dy > (long)Match.VentRadius * Match.VentRadius) continue;
-                several |= side >= 0 && side != _now[g].Team;
-                side = _now[g].Team;
+                stands[v] = stands[v] == -1 || stands[v] == group.Team ? group.Team : -2;
             }
+        }
+        for (int v = 0; v < stands.Length; v++)
+        {
+            int side = stands[v];
+            bool several = side == -2;
             if (side >= 0 && !several)
             {
                 _capture[v] += _taker[v] == side ? Beat : -Beat;

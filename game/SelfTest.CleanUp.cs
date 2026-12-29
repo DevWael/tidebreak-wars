@@ -29,6 +29,29 @@ public partial class SelfTest
             main.ShowHome();
             await Frames(3);
         }
+        // --lists: many small things of the engine come and go, and the clean-up moves them about. The engine on the disk of a developer dies of it; players
+        // have its library with a repair: src/Holder/Library.cs and docs/hunt.md tell how to try it.
+        if (OS.GetCmdlineUserArgs().Contains("--lists"))
+        {
+            long made = 0;
+            var kept = new object[4096];
+            for (ulong until = Time.GetTicksMsec() + (ulong)seconds * 1000; Time.GetTicksMsec() < until; made++)
+            {
+                object one = (made % 3) switch { 0 => new Godot.Collections.Array(), 1 => new Godot.Collections.Dictionary(), _ => new StringName($"n{made % 50_000}") }; // no text
+                if (made % 7 == 0) kept[made / 7 % kept.Length] = one; // some stay a while, so that there are holes to close
+                if (made % 20_000 == 0) { GC.Collect(1, GCCollectionMode.Forced, true, true); await Frames(1); }
+            }
+            Check($"{made} lists, tables and names came and went", made > 10_000);
+            GC.KeepAlive(kept);
+        }
+        // The library of the engine makes an empty list in this call when it gets none, and does not hold it. The armoury asks many times in each picture.
+        int asked = 0;
+        for (ulong until = Time.GetTicksMsec() + (ulong)Math.Min(10, seconds / 6) * 1000; Time.GetTicksMsec() < until; asked++)
+        {
+            ResourceLoader.LoadThreadedGetStatus("res://icon.svg");
+            if (asked % 5000 == 0) await Frames(1);
+        }
+        Check($"{asked} times a file was asked for", asked > 1000);
         // The same soldiers go and come again, as when one match follows another. Nothing of them may be left to the clean-up: the engine stumbles over it.
         string[] men = [.. UnitModels.AllFiles.Where(f => f.EndsWith(".glb") && Cast.ModelIn(f) != null).Take(60)];
         int came = 0;
@@ -46,5 +69,11 @@ public partial class SelfTest
         Check($"{shown} pages and {matches} matches came and went under a clean-up without a pause", shown > 10);
 
         async Task Show(string page, int frames) { if (Time.GetTicksMsec() > stop) return; main.Preview(page); await Frames(frames); shown++; }
+    }
+
+    /// <summary>With --sweep, for any part.</summary>
+    private static void SweepAlways()
+    {
+        for (int n = 0; n < 2; n++) Beside.Slowly("sweeper", () => { while (!Beside.Ends) { GC.KeepAlive(new byte[2000]); GC.Collect(0); Thread.Yield(); } }); // no text
     }
 }

@@ -159,6 +159,9 @@ public sealed partial class War
     /// <summary>Tells this fight from every other one, also of another war: it stands in the set-up of its match.</summary>
     public int Mark => (int)(Seed % 9_000_000 + 1) * 200 + Round % 200;
 
+    /// <summary>Whether a match with this mark was one of this war, in whatever round.</summary>
+    public bool HasMark(int mark) => mark / 200 == (int)(Seed % 9_000_000 + 1);
+
     /// <summary>The match of the chosen fight.</summary>
     public MatchSetup Setup()
     {
@@ -373,7 +376,7 @@ public sealed partial class War
         return war is { Version: Layout } && war.MakesSense() ? war : null;
     }
 
-    private bool MakesSense()
+    internal bool MakesSense()
     {
         bool Place(int region) => region >= 0 && region < Regions.Length;
         bool Who(int power) => power >= 0 && power < Powers.Length;

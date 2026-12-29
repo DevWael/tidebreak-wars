@@ -30,7 +30,8 @@ public class RebuildTests
     private int Place(int type)
     {
         int home = World.Map.Home(0, Mover.Land);
-        return Enumerable.Range(0, World.Map.Cells).Where(c => _match.CheckPlace(0, type, c, false) == Site.Fine).OrderBy(c => Math.Abs(c % World.Map.Width - home % World.Map.Width) + Math.Abs(c / World.Map.Width - home / World.Map.Width)).FirstOrDefault(-1);
+        return Enumerable.Range(0, World.Map.Cells).OrderBy(c => Math.Abs(c % World.Map.Width - home % World.Map.Width) + Math.Abs(c / World.Map.Width - home / World.Map.Width)).ToArray()
+            .FirstOrDefault(c => _match.CheckPlace(0, type, c, false) == Site.Fine, -1); // that question takes long, so only until one is found
     }
     private int Add(Role role) { int slot = World.Add(Own(role), 0, Place(Own(role))); Assert.True(slot >= 0); return slot; }
     private void LoseCommand() { foreach (int i in Mine(Own(Role.Command))) World.Remove(i); }
