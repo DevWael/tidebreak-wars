@@ -81,6 +81,7 @@ public partial class Battle
         float low = Settings.Has(Habit.LowView) ? Mathf.SmoothStep(125, 55, _zoom) : 0, steep = Mathf.DegToRad(Mathf.Lerp(ChosenTilt, 38, low)), far = _zoom * 1.232f;
         Camera.Position = _focus + new Vector3(0, far * Mathf.Sin(steep), far * Mathf.Cos(steep)).Rotated(Vector3.Up, _yaw);
         Camera.LookAt(_focus);
+        Camera.Position += Vector3.Up * RaisedOverIsle(delta);
         Camera.Position += Shaking;
     }
 
@@ -90,7 +91,7 @@ public partial class Battle
         Vector3 from = Camera.ProjectRayOrigin(screen), way = Camera.ProjectRayNormal(screen);
         if (way.Y >= -0.01f) return null;
         float water = Tides.Level(Now.Tick) / 1000f;
-        for (float t = (from.Y - 9) / -way.Y; t < 1200; t += 0.8f)
+        for (float t = Math.Max(0, from.Y - (Match.World.Map.OnIsle == null ? 9 : 40)) / -way.Y; t < 1200; t += 0.8f)
         {
             Vector3 point = from + way * t;
             if (point.X < 0 || point.Z < 0 || point.X >= Map.Wide * 2 || point.Z >= Map.High * 2) { if (point.Y < 0) return null; continue; }

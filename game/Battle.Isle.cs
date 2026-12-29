@@ -31,6 +31,7 @@ public partial class Battle
         Color team = Paint.Of(isle.Team, isle.Player);
         _isle.Draw(isle, tick, level, blend, jumped ? null : _before.Isle, jumped ? 0 : delta, team, AimOfIsle);
 
+        FlyIsleGulls(isle, tick, jumped ? 0 : delta);
         DrawIsleMarks(isle, tick, level);
         DrawIsleFalls(isle, tick, level);
         _isleGlow!.Visible = isle.Act == 3 && isle.FellAt == 0 || isle.FellAt > 0 && tick - isle.FellAt < 160;
