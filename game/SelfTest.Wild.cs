@@ -87,6 +87,21 @@ public partial class SelfTest
         (int after, int wrongAfter) = next.Now.CountBeds(world.Map);
         Check("buildings stand on the ground as it is, also when it has changed", beds > 0 && wrong == 0 && after > 0 && wrongAfter == 0 && next.Now.Place[house].Y > stood + 3, $"{beds} {wrong} {after} {wrongAfter} {stood} {next.Now.Place[house].Y}");
 
+        // Tracks and foam are painted beside the drawing: the same comes out as when each one is painted at once.
+        Trails late = new(land), atOnce = new(land);
+        foreach (Trails trails in (Trails[])[late, atOnce]) { trails.Stain(new Vector3(160, 0, 160), 40, true, 100); trails.Settle(); }
+        await Frames(60); // how deep it is there comes a moment later
+        foreach (Trails trails in (Trails[])[late, atOnce])
+            for (int tick = 0; tick < 40; tick++)
+            {
+                for (int unit = 0; unit < 6; unit++) { trails.Follow(unit, unit % 2 == 0 ? Mover.Tank : Mover.Ship, 1200, new Vector3(130 + tick * 1.5f, 0, 140 + unit * 8), 1.5f, 0.2f); if (trails == atOnce) trails.Settle(); }
+                if (tick % 5 == 0) trails.Stain(new Vector3(150 + tick, 0, 155), 9, tick % 2 == 0, 230);
+                if (trails == atOnce) trails.Settle();
+                trails.Fade(1);
+                if (trails == atOnce) trails.Settle();
+            }
+        Check("tracks painted beside the drawing are the same", late.Settle() == atOnce.Settle() && late.Settle() != new Trails(land).Settle());
+
         // The other lands: each has a sign and a name of its own, it is there and it goes, and gold is left.
         foreach ((string map, WildKind kind, int middle) in new[] { ("Northern Fjords", WildKind.Slide, 8), ("Coral Isles", WildKind.Whirl, 40), ("Salt Coast", WildKind.Sand, 42), ("Storm Coast", WildKind.Ship, 87), ("Amber Estuary", WildKind.Fire, 40) })
         {
