@@ -143,7 +143,7 @@ public sealed class SagaTests
     [Fact]
     public void A_whole_match_has_its_fights_attacks_and_its_end()
     {
-        (Saga saga, Match match) = Play(MatchSetup.Teams(4, "Wadden Sea", "1v1", BotLevel.Hard, mode: MatchMode.Bases), 40 * 60 * Second);
+        (Saga saga, Match match) = Play(MatchSetup.Teams(5, "Wadden Sea", "1v1", BotLevel.Hard, mode: MatchMode.Bases), 40 * 60 * Second);
         Assert.True(match.Winner >= 0 && saga.Turned is { } turned && turned.Side == match.Winner);
         Assert.NotEmpty(saga.Pushes);
         Assert.All(saga.Pushes, p => Assert.True(p.From <= p.Until && p.Worth > 0));
