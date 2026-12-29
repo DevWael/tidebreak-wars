@@ -78,7 +78,11 @@ public partial class Stalls : Node
         Write();
     }
 
-    private new void Ready() => _scripts = Stopwatch.GetTimestamp();
+    private new void Ready()
+    {
+        _scripts = Stopwatch.GetTimestamp();
+        Spent.Rest(); // or the last part would get all the time in which the engine draws
+    }
     private void Drawn() => _drawn = Stopwatch.GetTimestamp();
 
     private static double Ms(long from, long to) => (to - from) * 1000.0 / Stopwatch.Frequency;

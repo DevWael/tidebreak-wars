@@ -30,6 +30,8 @@ public static class Spent
     private static long _worst;
     /// <summary>From now on it is always on.</summary>
     public static void Keep() => On = _kept = true;
+    /// <summary>The scripts are done: what the engine does now belongs to no part.</summary>
+    public static void Rest() { if (On) { Go(-1); } }
     /// <summary>The ms of each part since the program began.</summary>
     public static void Sum(double[] into) => _sum.CopyTo(into, 0);
     /// <summary>The longest tick of the rules since the last time, in ms.</summary>
