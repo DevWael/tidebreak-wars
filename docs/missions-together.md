@@ -76,12 +76,12 @@ Two pilots play in place of the people (`missions NAMEtwo LEVEL skill=70 friend=
 | Ten 1, The Parcel | 13:40, 13/59 | 13:40, 40/106 | 13:40, 86/140 | 13:40, 110/96 | won up to Medium | always lost |
 | Ten 3, Trial Day | 13:30, 18/53 | 13:58, 31/89 | 13:59, 88/110 | 14:01, 165/143 | won up to Hard | always lost |
 | Ten 4, Hide and Seek | 12:11, 13/32 | 13:37, 32/64 | 12:52, 60/80 | 13:22, 110/110 | won up to Hard | always lost |
-| Ten 5, First Shift | 14:01, 20/44 | 13:57, 28/59 | 13:57, 56/90 | 13:59, 130/88 | always won | always lost |
+| Ten 5, First Shift | 14:01, 20/44 | 13:57, 28/59 | 13:57, 95/105 | 13:56, 148/99 | won up to Hard | always lost |
 | Eleven 1, The Wrong Light | 10:40, 15/34 | 10:51, 17/48 | 14:14, 73/88 | 17:03, 137/146 | won up to Hard | always lost |
 | Eleven 2, The Stove | 16:30, 59/69 | 16:30, 63/125 | 16:30, 97/187 | 16:30, 172/267 | won up to Hard | always lost |
 | Eleven 3, This Way, Please | 14:05, 23/48 | 13:24, 48/61 | 17:47, 116/116 | 22:18, 256/144 | won up to Hard | always lost |
-| Eleven 4, Return to Sender | 16:50, 63/61 | 16:17, 72/70 | 16:36, 116/82 | 17:50, 222/112 | always won | always lost |
-| Eleven 5, The Last One Home | 13:13, 19/50 | 13:01, 46/71 | 15:13, 67/138 | 16:48, 104/197 | always won | always lost |
+| Eleven 4, Return to Sender | 16:50, 63/61 | 16:17, 72/70 | 16:02, 135/84 | 15:22, 192/102 | always won, 3 minutes later | always lost |
+| Eleven 5, The Last One Home | 13:13, 19/50 | 13:01, 46/71 | 14:29, 72/152 | 17:17, 128/236 | always won, up to 5 minutes later | always lost |
 
 In Hide and Seek and The Last One Home a few places moved by some metres after these numbers were taken; both were won again on every level. The other way round, with the player idle and the friend at work, Hide and Seek and The Last One Home can be won on Easy.
 
@@ -92,5 +92,5 @@ Each of them was also played to its end over a bad network (40 ms, 30 ms uneven,
 - No two people have played any of it. The pilots do not talk, wait badly for each other, and never have an idea.
 - Nine Arms on Admiral is on the edge: of three pairs of pilots (100, 95 and 90 %) two won, in more than half an hour.
 - Where the sea sets the clock (all of Station Ten, The Stove) a higher level is not longer, only bloodier.
-- First Shift, Return to Sender and The Last One Home may be too easy for two good players on Hard and Admiral: pilots at 70 % still win.
+- Return to Sender and The Last One Home may still be too easy for two good players on Hard and Admiral. They were made harder there once, and pilots at 70 % win them, only later.
 - In Relieved one can wait up to three minutes for the other at an arm. Its times change by minutes with small changes of the file.

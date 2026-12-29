@@ -257,13 +257,27 @@ public partial class SelfTest
         DisplayServer.ClipboardSet(Stuck);
         await Hit("PasteCode");
         await Real();
-        bool Told() => Find<Label>(main).Any(l => l.Name == "Stuck" && l.IsVisibleInTree() && l.Text == "Move this start");
+        static bool Beside(Rect2 box, Vector2 at) => !box.HasPoint(at) && at.DistanceTo(at.Clamp(box.Position, box.End)) < 90;
+        Vector2 There(float x, float z) => Paper().Where(x, z) - Paper().GlobalPosition;
+        bool OnPage(Rect2 box) => new Rect2(There(0, 0), There(1600, 1600) - There(0, 0)).Encloses(box);
+        bool Told() => Paper().Calls.Count == Paper().Made!.Coast.Marks.Count && Paper().Calls.Count > 0 && Paper().Calls.All(c => c.Text == "Move this start");
         bool offered = Has("RepairCoast") && !Told();
         if (offered) await Hit("RepairCoast");
         await Done(() => !Paper().Repairs);
         await Real();
         Check("what the game cannot put right it says", offered && Paper().IsStuck && !Has("RepairCoast") && Told() && Fits() && Inside(), string.Join(", ", Paper().Made!.Coast.Marks.Select(m => m.Fault)));
+        Mark[] red = [.. Paper().Made!.Coast.Marks];
+        Check("beside the place itself, and on the paper", Paper().Calls.Select((c, n) => (c, n)).All(c => Beside(c.c.Box, There(red[c.n].X, red[c.n].Z)) && OnPage(c.c.Box)), string.Join(", ", Paper().Calls.Select(c => c.Box)));
         await PadShoot("own-stuck");
+        // At every edge too, and where two stand close to each other.
+        foreach ((float x, float z) in ((float, float)[])[(160, 160), (1440, 160), (160, 1440), (1440, 1440), (800, 160), (800, 1440)])
+        {
+            Paper().Pretended = [new Mark(Fault.Close, 0, x, z, x, z), new Mark(Fault.NoWay, 1, x, 1600 - z, 800, 800)];
+            await Frames(2);
+            Check($"a sign stays on the paper at {x}, {z}", Paper().Calls.Count == 2 && Paper().Calls.All(c => OnPage(c.Box)) && Beside(Paper().Calls[0].Box, There(x, z)) && !Paper().Calls[0].Box.Intersects(Paper().Calls[1].Box), string.Join(", ", Paper().Calls.Select(c => c.Box)));
+        }
+        Paper().Pretended = null;
+        await Frames(2);
         await Hit("Undo");
         await Real();
         Check("and only as long as it is so", !Told() && Has("RepairCoast"));
@@ -319,7 +333,11 @@ public partial class SelfTest
         (from, to) = ((second.X * Peg.Step, second.Y * Peg.Step), (second.X * Peg.Step - 100, second.Y * Peg.Step));
         await Pull(MouseButton.Left, from, to);
         Check("and the hand is where the eye is", Paper().Drawing.Starts is { } moved && Math.Abs(moved[1].X * Peg.Step - to.X) < 20, $"{Paper().Drawing.Starts?[1]} {to}");
+        Paper().Pretended = [new Mark(Fault.Close, 0, 1440, 160, 1440, 160), new Mark(Fault.NoWay, 1, 400, 800, 900, 800)];
+        await Frames(3);
+        Check("in Arabic the signs stay beside the places too", Paper().Calls.Count == 2 && Paper().Calls.All(c => c.Text.Any(l => l is >= '\u0600' and <= '\u06FF') && OnPage(c.Box)) && Beside(Paper().Calls[0].Box, There(1440, 160)), string.Join(", ", Paper().Calls));
         await PadShoot("own-arabic");
+        Paper().Pretended = null;
         ((OwnScreen)Find<OwnScreen>(main).Single()).OpenNew();
         await Frames(3);
         Check("its window too", Fits() && Inside());

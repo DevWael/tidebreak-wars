@@ -43,7 +43,7 @@ public sealed partial class TogetherScreen
     private void AddRaceKey(HBoxContainer row)
     {
         bool on = _shown!.Race != null;
-        Button key = Menu.Key(row, T("Sharp battle"), () => { TakeMap(() => MatchChoice.SetBases(true)); if (!on) TakeSharp(_lastSharp ?? Campaign.NextSharp.Id); }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: "star", option: true);
+        Button key = Menu.Key(row, T("Sharp battle"), () => { TakeMap(() => MatchChoice.SetBases(true)); if (!on) TakeSharp(_lastSharp ?? Campaign.NextSharp.Id); }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, icon: "clock", option: true);
         (key.Name, key.SizeFlagsHorizontal) = ("KindSharp", SizeFlags.ExpandFill); // no text
         key.SetPressedNoSignal(on);
     }
