@@ -1,7 +1,8 @@
-using System.Buffers.Binary;
-using System.IO.Compression;
+using System.Numerics;
 using Godot;
 using TidebreakWars.Rules;
+using Vector2 = Godot.Vector2;
+using Vector3 = Godot.Vector3;
 
 namespace TidebreakWars.Game;
 
@@ -110,37 +111,14 @@ public sealed partial class Landscape
             return;
         }
         byte[] file = Godot.FileAccess.GetFileAsBytes(path);
-        if (file.Length < 16 || !file.AsSpan(0, 4).SequenceEqual("VIEW"u8)) throw new FormatException($"maps/{id}.view is no picture of a map");
-        (Wide, High) = (BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(4)), BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6)));
-        (MapWide, MapHigh, _packed) = (Wide - 2 * Beyond, High - 2 * Beyond, true);
+        ViewFile drawn = ViewFile.Read(file, $"maps/{id}.view");
+        (Wide, High, _colour, _share, Palette, Ice, _packed) = (drawn.Wide, drawn.High, drawn.Colour, drawn.Shares, drawn.Palette, drawn.Ice, true);
+        (MapWide, MapHigh) = (Wide - 2 * Beyond, High - 2 * Beyond);
         if (MapWide < 128 || MapHigh < 128) throw new FormatException($"maps/{id}.view is too small");
         (_height, Shape, _form) = (new float[Wide * High], new Half[Wide * High * 2], new Half[Wide * High * 4]);
-        Palette = file[8..16];
-        int at = 16;
-        byte[] Next()
-        {
-            int length = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(at));
-            at += 4 + length;
-            return file[(at - length)..at];
-        }
-        byte[] heights = Unpack(Next(), Wide * High * 2);
-        _colour = Next();
-        _share = [Unpack(Next(), Wide * High * 4), Unpack(Next(), Wide * High * 4)];
-        Things = ReadThings(Unpack(Next()));
-        Air = at < file.Length ? System.Text.Json.JsonSerializer.Deserialize<Air>(Next(), Air.Names)! : new Air();
-        byte[] ice = at < file.Length ? Next() : [];
-        if (ice.Length > 0)
-        {
-            Ice = Unpack(ice, Wide * High);
-            for (int row = 0; row < High; row++) for (int n = row * Wide + 1; n < (row + 1) * Wide; n++) Ice[n] += Ice[n - 1];
-        }
-        Parallel.For(0, High, row =>
-        {
-            // Every number is the difference to the one on its left.
-            short so = 0;
-            for (int column = 0, n = row * Wide; column < Wide; column++, n++) _height[n] = (so += BinaryPrimitives.ReadInt16LittleEndian(heights.AsSpan(n * 2))) / 100f;
-        });
-        _share = [Woven(_share[0]), Woven(_share[1])];
+        Things = ReadThings(drawn.Things);
+        Air = drawn.Look.Length > 0 ? System.Text.Json.JsonSerializer.Deserialize<Air>(drawn.Look, Air.Names)! : new Air();
+        Parallel.For(0, High, row => { for (int n = row * Wide; n < (row + 1) * Wide; n++) _height[n] = drawn.Heights[n] / 100f; });
         LeanAll();
     }
 
@@ -238,46 +216,26 @@ public sealed partial class Landscape
     private void LeanAll()
     {
         float[] near = Blur(_height, 4), wide = Blur(_height, 7);
-        Parallel.For(0, High, row =>
+        Parallel.For(0, High, () => new float[Wide * 6], (row, _, line) =>
         {
+            Span<float> shape = line.AsSpan(0, Wide * 2), form = line.AsSpan(Wide * 2);
             for (int column = 0; column < Wide; column++)
             {
                 int n = row * Wide + column;
                 float height = _height[n];
-                Shape[n * 2] = (Half)height;
+                shape[column * 2] = height;
                 // The sea reads the slope to find the distance to its shore. A pool pretends to be flat, so it gets no surf.
-                float still = Mathf.SmoothStep(0.2f, 0, height) * Mathf.SmoothStep(-0.15f, 0.12f, wide[n]);
-                Shape[n * 2 + 1] = (Half)(SlopeOf(near, column, row) * (1 - 0.75f * still));
-                Vector3 lean = NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
-                (_form![n * 4], _form[n * 4 + 1], _form[n * 4 + 2], _form[n * 4 + 3]) = ((Half)height, (Half)lean.X, (Half)lean.Z, (Half)Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
+                float still = height >= 0.2f || wide[n] <= -0.15f ? 0 : Mathf.SmoothStep(0.2f, 0, height) * Mathf.SmoothStep(-0.15f, 0.12f, wide[n]);
+                shape[column * 2 + 1] = SlopeOf(near, column, row) * (1 - 0.75f * still);
+                // In the middle of a point the height is the number itself. Only at the rim it takes the longer way.
+                Vector3 lean = column > 0 && column < Wide - 2 && row > 0 && row < High - 2 ? new Vector3(_height[n - 1] - _height[n + 1], 2, _height[n - Wide] - _height[n + Wide]).Normalized()
+                    : NormalAt(column + 0.5f - Beyond, row + 0.5f - Beyond);
+                (form[column * 4], form[column * 4 + 1], form[column * 4 + 2], form[column * 4 + 3]) = (height, lean.X, lean.Z, Mathf.Clamp(1 - 0.28f * (near[n] - height), 0.5f, 1.08f));
             }
-        });
-    }
-
-    private static byte[] Unpack(byte[] packed, int length = 0)
-    {
-        using var stream = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
-        if (length > 0)
-        {
-            var known = GC.AllocateUninitializedArray<byte>(length); // nothing is copied a second time
-            stream.ReadExactly(known);
-            return known;
-        }
-        using var all = new MemoryStream();
-        stream.CopyTo(all);
-        return all.ToArray();
-    }
-
-    // Each row of the picture is four rows in the file, one for each material, as differences.
-    private byte[] Woven(byte[] rows)
-    {
-        var picture = new byte[Wide * High * 4];
-        Parallel.For(0, High * 4, line =>
-        {
-            byte so = 0;
-            for (int column = 0, to = line / 4 * Wide * 4 + line % 4; column < Wide; column++, to += 4) picture[to] = so += rows[line * Wide + column];
-        });
-        return picture;
+            Halves.Of(shape, Shape.AsSpan(row * Wide * 2, Wide * 2));
+            Halves.Of(form, _form.AsSpan(row * Wide * 4, Wide * 4));
+            return line;
+        }, _ => { });
     }
 
     private static Thing[] ReadThings(byte[] data)
@@ -332,7 +290,18 @@ public sealed partial class Landscape
             for (int row = 0; row < High; row++)
             {
                 int first = Math.Max(row - reach, 0) * Wide + left, next = Math.Min(row + reach + 1, High - 1) * Wide + left;
-                for (int c = 0; c < wide; c++)
+                int c = 0;
+                for (; c + Vector<float>.Count <= wide; c += Vector<float>.Count)
+                {
+                    // Several beside each other at once: the same sums.
+                    var low = new Vector<double>(sum[c..]);
+                    var high = new Vector<double>(sum[(c + Vector<double>.Count)..]);
+                    (Vector.Narrow(low, high) * part).CopyTo(done, row * Wide + left + c);
+                    Vector.Widen(new Vector<float>(half, next + c) - new Vector<float>(half, first + c), out Vector<double> more, out Vector<double> evenMore);
+                    (low + more).CopyTo(sum[c..]);
+                    (high + evenMore).CopyTo(sum[(c + Vector<double>.Count)..]);
+                }
+                for (; c < wide; c++)
                 {
                     done[row * Wide + left + c] = (float)sum[c] * part;
                     sum[c] += half[next + c] - half[first + c];

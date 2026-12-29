@@ -12,6 +12,7 @@ from pathlib import Path
 import army_page
 import languages
 import pacing
+import same_levels
 
 ROOT = Path(__file__).resolve().parent.parent
 SCREENS = ROOT / "design/screens"
@@ -139,6 +140,23 @@ def wording_checks():
         check(not old, f"{path.relative_to(ROOT)}: '{old and old[0]}' in its text, see docs/wording.md")
 
 
+def packed_checks():
+    """The scripts of tools/maps write their files with gzip. The game reads that too, but the download is 40 % larger: docs/download-parts.md."""
+    for path in sorted((ROOT / "game/maps").glob("*.view")):
+        block = path.read_bytes()[:24]
+        check(block[20:21] == b"N" if block[:4] == b"VIEW" else block[16:17] == b"N", f"{path.relative_to(ROOT)} is not packed: run tools/maps/tight.sh")
+    for path in sorted((ROOT / "data/maps").glob("*.land")):
+        check(path.name.startswith("practice") or path.read_bytes()[12:13] == b"N", f"{path.relative_to(ROOT)} is not packed: run tools/maps/tight.sh")
+
+
+def level_checks():
+    """A level of detail that is there twice: tools/same_levels.py."""
+    for path in sorted((ROOT / "game/assets").rglob("*.glb")):
+        gltf, blob = same_levels.read(path)
+        gone = same_levels.needless({n: same_levels.shape(gltf, blob, node) for n, node in same_levels.levels(gltf).items()})
+        check(not gone, f"{path.relative_to(ROOT)}: level {gone} is the same as the next one: run tools/same_levels.py --remove")
+
+
 def handed_checks():
     """What the engine's library makes inside a call nobody holds, so it can be lost in the middle: docs/hunt.md. src/Holder holds all the rest."""
     for file in sorted((ROOT / "game").glob("*.cs")):
@@ -174,6 +192,8 @@ if __name__ == "__main__":
     wording_checks()
     language_checks()
     handed_checks()
+    packed_checks()
+    level_checks()
     voices = subprocess.run([sys.executable, ROOT / "tools/sounds/voices/missions.py", "check"], capture_output=True, text=True)
     check(voices.returncode == 0, voices.stderr.strip())
     pacing_checks()

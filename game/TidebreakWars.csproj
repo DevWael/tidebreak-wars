@@ -7,6 +7,9 @@
     <!-- What has loops is translated well at once, which Rehearsal.cs does beside the menu. Otherwise it is done again in the middle of the battle, in the way of a picture. -->
     <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
     <RootNamespace>TidebreakWars.Game</RootNamespace>
+    <!-- When this list changes, the list of .NET has to be written anew too, or the game does not start. -->
+    <NotShipped>$(MSBuildProjectDirectory)/../src/Holder/not-shipped.txt</NotShipped>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(NotShipped)</MSBuildAllProjects>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../src/Rules/TidebreakWars.Rules.csproj" /><ProjectReference Include="../src/Record/TidebreakWars.Record.csproj" /><ProjectReference Include="../src/Saves/TidebreakWars.Saves.csproj" /><ProjectReference Include="../src/Film/TidebreakWars.Film.csproj" /><ProjectReference Include="../src/Conquest/TidebreakWars.Conquest.csproj" /><ProjectReference Include="../src/Commanders/TidebreakWars.Commanders.csproj" /><ProjectReference Include="../src/Together/TidebreakWars.Together.csproj" /></ItemGroup>
   <!-- What goes into a call of the engine is held until the call has ended: src/Holder and docs/hunt.md. It runs where the game is built, so an export for a Mac must not make it for a Mac. -->
@@ -15,6 +18,16 @@
     <WriteLinesToFile File="$(IntermediateOutputPath)references.txt" Lines="@(ReferencePathWithRefAssemblies)" Overwrite="true" />
     <Exec Command="dotnet &quot;@(Holder)&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; &quot;$(IntermediateOutputPath)references.txt&quot;" />
   </Target>
+  <!-- What of .NET no player needs: src/Holder/not-shipped.txt and docs/download-parts.md. It goes before anything is made of the list, so .deps.json fits what is shipped. -->
+  <Target Name="LeaveOutOfNet" AfterTargets="ResolveRuntimePackAssets" Condition="'@(RuntimePackAsset)' != ''">
+    <ReadLinesFromFile File="$(NotShipped)"><Output TaskParameter="Lines" ItemName="_NotShippedLine" /></ReadLinesFromFile>
+    <ItemGroup><_NotShippedLine Remove="@(_NotShippedLine)" Condition="$([System.String]::new('%(Identity)').StartsWith('#'))" /></ItemGroup>
+    <PropertyGroup><_NotShipped>^(@(_NotShippedLine, '|'))$</_NotShipped><_NotShipped>$(_NotShipped.Replace('.', '\.').Replace('*', '.*'))</_NotShipped></PropertyGroup>
+    <ItemGroup>
+      <RuntimePackAsset Remove="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '$(_NotShipped)'))" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '$(_NotShipped)'))" />
+    </ItemGroup>
+  </Target>
   <!-- Players get the library of the engine with a repair: src/Holder/Library.cs. -->
   <Target Name="RepairTheLibrary" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup><_Shipped Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'GodotSharp.dll'" /></ItemGroup>
@@ -22,6 +35,7 @@
     <Exec Command="dotnet &quot;@(Holder)&quot; --library &quot;@(_Shipped->'%(FullPath)')&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)repaired/GodotSharp.dll&quot;" />
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(_Shipped)" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::new('%(RelativePath)').StartsWith('TidebreakWars.Holder'))" />
       <ResolvedFileToPublish Include="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)repaired/GodotSharp.dll" RelativePath="GodotSharp.dll" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>

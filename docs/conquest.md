@@ -79,7 +79,7 @@ The player has the gifts of all his regions. An enemy has those of the region he
 | `game/CoastView.cs`, `coast_*.gdshader` | The map: land, sea, ships, storms, armies, arrows, hits, fireworks |
 | `game/CoastScreen*.cs` | Signs and panels, the news, the end |
 | `game/Conquests.cs`, `Main.Conquest.cs` | The file, and the way into a match and back |
-| `tools/coast/land.py` | Makes `game/maps/conquest.view` from `coast.json`: 20 seconds. Run it again after a change of the regions. |
+| `tools/coast/land.py` | Makes `game/maps/conquest.view` from `coast.json`: 20 seconds. Run it again after a change of the regions, and then `tools/maps/tight.sh`. |
 | `tools/coast/look.sh` | Pictures of the map: hour, region, or one of the screens |
 | `dotnet run --project src/SpeedTest -c Release -- wars 200` | Whole wars without matches: how long, how many lost, does one get stuck |
 | `tests/Rules.Tests/WarTests.cs`, `AidTests.cs`; self-test part `conquest` | The tests |
