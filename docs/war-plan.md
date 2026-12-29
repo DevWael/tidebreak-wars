@@ -13,6 +13,7 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 ![An arrow over a flat waits for the sea](../design/shots/plan-arrow.jpg)
 ![The sea has gone](../design/shots/plan-moment.jpg)
 ![Two allies hold what is ringed](../design/shots/plan-ring.jpg)
+![The two lightest colours on snow](../design/shots/plan-snow.jpg)
 ![While the world is built](../design/shots/plan-loading.jpg)
 
 ## Decisions
@@ -28,6 +29,7 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 - **The own base comes first.** A computer in alarm follows no plan. It keeps something back for each drawing that nobody follows yet, so several drawings share the army. What it cannot reach, or does not dare to, keeps it from no other drawing. Only drawings of persons count: computers do not draw.
 - **A cross forbids a goal, not a way.** Units may still drive through it. To forbid the way would need other routes for a whole side, and whoever draws a cross means "do not attack there". What comes within 75 m of an own building is fought all the same.
 - **Who comes** stands on the drawing as the small round sign of the ally that [asking for help](teams.md#marks-of-allies) has too: chevrons on the way, a flag when there. No words, no message. The only sound is chalk.
+- **Dark powder lies beside every stroke,** so that yellow and mint are seen on bright snow too.
 - **Below everything.** The chalk lies on ground and water and under every unit, building and sign.
 - **Before the match** one draws on the picture of the coast: on the set-up page with computer allies, at the table, and while the world is built. Everybody gives his own drawings as orders when the match begins. On another coast they are gone, and when somebody changes sides at the table everybody shows his own again, only to those who are beside him now.
 - **The next wave, and the walking island,** are thin hollow lines in the colour of the enemy, on the way that these units would take. That of a wave fills until it comes, that of the island as far as it has walked. The game only shows what the card with the next wave says anyway.
@@ -37,7 +39,7 @@ The right button takes back what is under the mouse, or else your last one. Nobo
 
 ## Measured
 
-On four processors without a graphics card, eight players in two teams of four, five minutes, with a drawing every ten seconds and without: the plans themselves cost 0.03 ms a tick at most. The worst half minute took 4.7 to 5.3 ms a tick with them and 3.3 to 3.7 ms without, because armies that follow a plan drive across the whole map. The slowest single tick was the same, about 90 to 100 ms. When nobody draws a match has the same fingerprint as before (two matches of five minutes, compared with the state before). The longest line under a hand, 900 places across the whole coast, is made anew in less than 6 ms.
+On four processors without a graphics card, eight players in two teams of four, five minutes, with a drawing every ten seconds and without: the plans themselves cost 0.03 ms a tick at most. The worst half minute took 4.7 to 5.3 ms a tick with them and 3.3 to 3.7 ms without, but not because of the plans: units that follow one cause 4 % of all cells that the search for ways looks at. The match goes another way, and in this one a ship looks for its way 41 times anew, because its long second search begins again whenever somebody builds (`World.LookAgain`). That happens without plans too, less often in these matches. The slowest single tick was the same, about 90 to 100 ms. When nobody draws a match has the same fingerprint as before (two matches of five minutes, compared with the state before). The longest line under a hand, 900 places across the whole coast, is made anew in less than 6 ms.
 
 ## Where it is
 
@@ -53,5 +55,5 @@ On four processors without a graphics card, eight players in two teams of four, 
 | The story | `src/Film/Chart.cs`, `game/StoryMap.cs` |
 | Its sounds | `tools/sounds/chalk.py` |
 
-Tests: `PlanTests`, `--only=plans`, `--only=planstogether`. Pictures: `PARTS="plan plan-night plan-loading,plan-setup plan-story plan-wave plan-isle plan-snow,plan-sand" tools/screens.sh FOLDER 1280x720`.
+Tests: `PlanTests`, `--only=plans`, `--only=planstogether`, and the plan with a controller in `--only=pad`. Pictures: `PARTS="plan plan-night plan-loading,plan-setup plan-story plan-wave plan-isle plan-snow,plan-sand" tools/screens.sh FOLDER 1280x720`.
 
