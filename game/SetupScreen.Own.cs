@@ -42,21 +42,15 @@ public sealed partial class SetupScreen
 
     internal static void PaintOwn(CanvasItem on, Rect2 box, bool lit)
     {
-        var room = new Rect2(6, 6, box.Size.X - 12, box.Size.Y - 37);
-        if (MatchChoice.OwnMap is { } title && OwnShelf.WithTitle(title) is { } entry && OwnShelf.Picture(entry.Id) is { } picture) Cover(on, picture, room);
-        else
-        {
-            CoastSign.Chart(on, room, null);
-            Look.Icon(on, "plus", room.GetCenter(), Math.Min(room.Size.Y * 0.6f, 34), Colors.White);
-        }
-        string name = T("Own coast");
-        Look.Plain(on, new Vector2(box.Size.X / 2, box.Size.Y - 10), name, Menu.Letters(name, 17, box.Size.X - 8, Look.Strong), lit ? Colors.White : new Color("e2edf3"), HorizontalAlignment.Center, Look.Strong);
+        Texture2D? picture = MatchChoice.OwnMap is { } title && OwnShelf.WithTitle(title) is { } entry ? OwnShelf.Picture(entry.Id) : null;
+        ShoreKey.PaintCoast(on, box, picture, "plus", T("Own coast"), lit);
+        if (lit) Tile.Tick(on, box.Size.X);
     }
 
-    private static void Cover(CanvasItem on, Texture2D picture, Rect2 room)
+    private static void Cover(CanvasItem on, Texture2D picture, Rect2 room, Color tint)
     {
         Vector2 size = picture.GetSize(), part = room.Size / Math.Max(room.Size.X / size.X, room.Size.Y / size.Y);
-        Look.Unmirrored(on, picture, room, Colors.White, new Rect2((size - part) / 2, part));
+        Look.Unmirrored(on, picture, room, tint, new Rect2((size - part) / 2, part));
     }
 
     // ---- All of them ----
@@ -71,20 +65,18 @@ public sealed partial class SetupScreen
         var grid = new GridContainer { Columns = 5, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) grid.AddThemeConstantOverride(gap, 10);
         list.AddChild(grid);
-        Tile("OwnNew", (on, box, _) => // no text
+        Add("OwnNew", (on, box, _) => // no text
         {
-            CoastSign.Chart(on, box.Grow(-6), null);
+            CoastSign.Chart(on, box.Grow(-1), null);
             Look.Icon(on, "plus", box.GetCenter(), 60, Colors.White);
         }, () => Draw_?.Invoke(null));
         foreach (OwnShelf.Entry entry in OwnShelf.All)
         {
-            OwnTile key = Tile($"Own-{entry.Id}", (on, box, lit) => // no text
+            OwnTile key = Add($"Own-{entry.Id}", (on, box, lit) => // no text
             {
-                var room = new Rect2(6, 6, box.Size.X - 12, box.Size.Y - 42);
-                if (OwnShelf.Picture(entry.Id) is { } picture) Cover(on, picture, room); else CoastSign.Chart(on, room, null);
                 string name = MapName.OfDrawing(entry.Drawing);
-                Look.Plain(on, new Vector2(12, box.Size.Y - 12), name, Menu.Letters(name, 20, box.Size.X - 56, Look.Strong), lit ? Colors.White : Menu.Ink, font: Look.Strong);
-                Look.Plain(on, new Vector2(box.Size.X - 14, box.Size.Y - 12), $"{entry.Drawing.Count}", 20, Menu.Gold, HorizontalAlignment.Right, Look.Strong);
+                ShoreKey.PaintPicture(on, box, OwnShelf.Picture(entry.Id), "pen", [name], Menu.Letters(name, Kit.Small, box.Size.X - 84, Look.Strong, true), lit);
+                Look.Plain(on, new Vector2(box.Size.X - 14, box.Size.Y - 10), $"{entry.Drawing.Count}", Kit.Small, Kit.Quiet, HorizontalAlignment.Right, Look.Strong);
             }, () => { MatchChoice.SetMap(entry.Title); Close(); ShowMap(); });
             key.Mark(entry.Title == MatchChoice.Map);
             var corner = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -95,7 +87,7 @@ public sealed partial class SetupScreen
         }
         Reach(_window);
 
-        OwnTile Tile(string id, Action<CanvasItem, Rect2, bool> paint, Action press)
+        OwnTile Add(string id, Action<CanvasItem, Rect2, bool> paint, Action press)
         {
             var key = new OwnTile(paint) { Name = id, CustomMinimumSize = new Vector2(200, 178), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             key.Pressed += () => { Main.Click(); press(); };

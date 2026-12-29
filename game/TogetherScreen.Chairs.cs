@@ -22,13 +22,15 @@ public sealed partial class TogetherScreen
         Chair[] chairs = _shown!.Chairs;
         AddKinds();
         HBoxContainer top = Menu.Row(_rows, 12);
-        Menu.Heading(top, T("Who plays"), 28).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        top.CustomMinimumSize = new Vector2(0, Kit.Low);
+        Menu.Heading(top, T("Who plays"), Kit.Title).SizeFlagsHorizontal = SizeFlags.ExpandFill;
         // The cups stand in the rows. Which match gave them is behind this key.
-        if (_session!.Evening is { IsEmpty: false }) Menu.Key(top, T("Last matches"), OpenCups, 0, 38, size: 18, icon: "best", option: true).Name = "Cups"; // no text
-        if (IsHost) AddQuiet(chairs);
-        VBoxContainer list = Menu.Column(_rows, IsCrowded ? 3 : _tight ? 5 : 7);
+        if (IsHost) AddQuiet(top, chairs);
+        if (_session!.Evening is { IsEmpty: false }) Menu.Key(top, T("Last matches"), OpenCups, 0, Kit.Low, size: Kit.Small, icon: "best").Name = "Cups"; // no text
+        VBoxContainer list = Menu.Column(_rows, _tight ? 4 : 8);
         int[] shown = ChairsShown(chairs);
-        _high = IsCrowded ? 38 : _shown.Race == null && _shown.Tourney != null || shown.Length > 6 ? _tight ? 46 : 62 : shown.Length > 4 || _shown.Story != null ? _tight ? 54 : 74 : _tight ? 64 : 86;
+        bool plan = _shown.Race == null && _shown.Tourney != null; // it needs room below
+        _high = plan ? _tight ? Kit.Low : Kit.High : _tight && shown.Length > 6 ? Kit.High : Kit.Tall;
         foreach (int n in shown) AddChair(list, n, chairs[n]);
         AddAway(list);
         if (IsHost && Array.FindIndex(chairs, c => c.Kind == ChairKind.Closed) is >= 0 and var free)
@@ -36,7 +38,7 @@ public sealed partial class TogetherScreen
             HBoxContainer more = Menu.Row(list, 8);
             More("AddPerson", T("One more person"), new Chair(ChairKind.Open, TeamFor(chairs)));
             if (_shown.Race == null) More("AddComputer", T("One more computer"), new Chair(ChairKind.Computer, TeamFor(chairs), Level: LevelNow(chairs))); // it would only look on at a race
-            void More(string id, string name, Chair chair) => Menu.Key(more, name, () => _session!.SetChair(free, chair), 0, _tight ? 40 : 44, size: 19, icon: "plus").Name = id;
+            void More(string id, string name, Chair chair) => MoreKey(more, id, name, () => _session!.SetChair(free, chair));
         }
         if (_shown.Story is { } tale) AddBriefing(tale);
         AddPlan();
@@ -44,7 +46,7 @@ public sealed partial class TogetherScreen
         FocusOn(focused);
     }
 
-    private float _high; // of a row: few people have large ones
+    private float _high; // of a row
 
     // A new one goes to the team with the fewest, but to a team of his own while nobody shares one.
     private int TeamFor(Chair[] chairs)
@@ -57,35 +59,32 @@ public sealed partial class TogetherScreen
 
     private static BotLevel LevelNow(Chair[] chairs) => chairs.FirstOrDefault(c => c.Kind == ChairKind.Computer)?.Level ?? MatchChoice.Level;
 
-    /// <summary>One row under the heading, with what the kind of match asks: the teams, how strong the enemy is, or what is played in the tournament.</summary>
-    private void AddQuiet(Chair[] chairs)
+    /// <summary>What the kind of match asks: the teams in a field beside the heading, or in a row under it how strong the enemy is, or what is played in the tournament.</summary>
+    private void AddQuiet(HBoxContainer top, Chair[] chairs)
     {
         if (_shown!.Waves is { } waves) AddWaves(waves);
         else if (_shown.Story is { } story) AddTale(story);
         else if (_shown.Running != null) AddDuels();
-        else if (_shown.Race == null) AddTeams(chairs);
+        else if (_shown.Race == null) AddTeams(top, chairs);
     }
 
     /// <summary>The usual teams with one press: against each other, or side by side against as many computers.</summary>
-    private void AddTeams(Chair[] chairs)
+    private void AddTeams(HBoxContainer top, Chair[] chairs)
     {
         int[] people = Seats(chairs), teams = [.. people.Select(n => chairs[n].Team)], all = [.. chairs.Where(c => c.Kind != ChairKind.Closed).Select(c => c.Team)];
         int sides = all.Distinct().Count();
         bool computers = chairs.Any(c => c.Kind == ChairKind.Computer);
-        HBoxContainer row = Menu.Row(_rows!, 6);
-        var group = new ButtonGroup();
-        Key("UsualApart", T("Against each other"), people.Length > 1 && sides == all.Length, () => Arrange(n => n, 0));
-        Key("UsualSide", T("Together against computers"), computers && teams.Distinct().Count() == 1 && chairs.All(c => c.Kind != ChairKind.Computer || c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
-        if (people.Length > 3) Key("UsualHalves", T("Two teams"), sides == 2 && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
-        if (_session!.Evening is { IsEmpty: false } && sides > 1 && chairs.Count(c => c.Kind == ChairKind.Person) > 2) Key("NextTeams", T("Mix the teams"), false, MixTeams).ToggleMode = false;
+        var forms = new List<(string Id, string Name, bool Chosen, Action Press)>();
+        Form("UsualApart", T("Against each other"), people.Length > 1 && sides == all.Length, () => Arrange(n => n, 0));
+        Form("UsualSide", T("Together against computers"), computers && teams.Distinct().Count() == 1 && chairs.All(c => c.Kind != ChairKind.Computer || c.Team != teams[0]), () => Arrange(_ => 0, Math.Min(people.Length, chairs.Length - people.Length)));
+        if (people.Length > 3) Form("UsualHalves", T("Two teams"), sides == 2 && teams.Distinct().Count() == 2, () => Arrange(n => n % 2, 0));
+        if (_session!.Evening is { IsEmpty: false } && sides > 1 && chairs.Count(c => c.Kind == ChairKind.Person) > 2) Form("NextTeams", T("Mix the teams"), false, MixTeams);
+        // Other teams than the usual ones are said by their sizes, as on the set-up.
+        string now = forms.FirstOrDefault(f => f.Chosen).Name ?? (sides == 1 ? T("All are in one team") : all.GroupBy(t => t).OrderBy(t => t.Key != Mine.Team).Select(t => $"{t.Count()}").Aggregate((some, team) => T($"{some} against {team}")));
+        WordField(top, "TeamForm", _tight ? 270 : 320, true, now, under => OpenList(under, T("Who plays"), 1, // no text
+            [.. forms.Select(f => (f.Id, f.Name, "", true, f.Chosen, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); if (!f.Chosen) f.Press(); })))]), Kit.Text);
 
-        Button Key(string id, string name, bool chosen, Action press)
-        {
-            Button key = Menu.Key(row, name, () => { if (!chosen) press(); }, 0, _tight ? 38 : 42, size: _tight ? 17 : 18, option: true);
-            (key.Name, key.SizeFlagsHorizontal, key.ButtonGroup) = (id, SizeFlags.ExpandFill, id == "NextTeams" ? null : group);
-            key.SetPressedNoSignal(chosen);
-            return key;
-        }
+        void Form(string id, string name, bool chosen, Action press) => forms.Add((id, name, chosen, press));
     }
 
     /// <summary>The chairs of the people, also of those who are still awaited.</summary>
@@ -128,28 +127,17 @@ public sealed partial class TogetherScreen
         HBoxContainer row = Menu.Row(_rows!, 8);
         Menu.Tag(row, T("Waves"), size: 20);
         BotLevel[] all = Enum.GetValues<BotLevel>();
-        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)waves.Level, n => _session!.SetFrame(_session.Table!.Frame, waves with { Level = all[n] }), high: _tight ? 40 : 44);
+        Button[] keys = Menu.Choice(row, [.. all.Select(MatchChoice.NameOf)], (int)waves.Level, n => _session!.SetFrame(_session.Table!.Frame, waves with { Level = all[n] }), high: Kit.Low);
         for (int n = 0; n < keys.Length; n++) keys[n].Name = $"Waves{all[n]}"; // no text
-        if (SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), 19, Menu.Quiet, Look.Strong);
+        if (SharedBest.Of(_shown!.Frame.Map, waves.Level, _shown.Chairs.Count(c => c.Plays), _shown.Frame.UnlimitedMoney) is > 0 and var best) Menu.Words(row, T($"Best together: {best}"), Kit.Small, Kit.Quiet, Look.Strong);
     }
-
-    /// <summary>Seven or eight at a table with a score, and the largest letters: lower rows, or the keys below go off the screen.</summary>
-    private bool IsCrowded => _tight && _session!.Evening is { IsEmpty: false } && ChairsShown(_shown!.Chairs).Count() > 6;
 
     private void AddChair(VBoxContainer into, int at, Chair chair)
     {
-        float high = _high, field = _tight ? 66 : 74;
+        float high = _high, field = 76;
         bool me = at == _session!.Chair, person = chair.Kind == ChairKind.Person, open = chair.Kind == ChairKind.Open, story = _shown!.Story != null, mayDress = !story && (me || IsHost && chair.Kind == ChairKind.Computer), mayTeam = me || IsHost;
-        var plate = new PanelContainer();
-        // My own row has the light of the sea around it.
-        var ground = new StyleBoxFlat { BgColor = me ? new Color(0.12f, 0.37f, 0.53f, 0.55f) : new Color(0, 0, 0, 0), BorderColor = Menu.Sea };
-        ground.SetBorderWidthAll(me ? 2 : 0);
-        ground.SetCornerRadiusAll(4);
-        ground.SetContentMarginAll(4);
-        plate.AddThemeStyleboxOverride("panel", ground);
-        into.AddChild(plate);
-        HBoxContainer row = Menu.Row(plate, 6);
-        var key = open ? (Button)new OpenKey() : new FaceKey(Nation.Find(chair.Country), person ? chair.Name : null) { Won = () => person ? CupsOf(at) : default };
+        HBoxContainer row = Menu.Row(into, _tight ? 4 : 8);
+        var key = open ? (Button)new OpenKey() : new FaceKey(Nation.Find(chair.Country), person ? chair.Name : null) { Mine = me, Won = () => person ? CupsOf(at) : default };
         (key.Name, key.CustomMinimumSize, key.SizeFlagsHorizontal, key.Disabled) = ($"Country{at}", new Vector2(150, high), SizeFlags.ExpandFill, !mayDress || open); // no text
         key.Pressed += () =>
         {
@@ -168,11 +156,11 @@ public sealed partial class TogetherScreen
         if (person) row.AddChild(new ReadyMark(chair.Ready, at == 0) { CustomMinimumSize = new Vector2(wide, high) });
         else
         {
-            Button who = Field(row, $"Who{at}", wide, IsHost && !story && _shown.Race == null, (on, room) => { string word = open ? T("Person") : T(MatchChoice.NameOf(chair.Level)); Look.Plain(on, new Vector2(room.Position.X + 6, room.GetCenter().Y + 7), word, Menu.Letters(word, 18, room.Size.X - 8, Look.Strong), Menu.Ink, font: Look.Strong); }, // no text
+            Button who = WordField(row, $"Who{at}", wide, IsHost && !story && _shown.Race == null, open ? T("Person") : T(MatchChoice.NameOf(chair.Level)), // no text
                 under => OpenList(under, T("Who plays"), 1,
                 [
-                    ("PickPerson", T("Person"), "", true, open, (on, room) => Look.Icon(on, "person", room.GetCenter(), 24, Open), () => { CloseList(); Put(at, new Chair(ChairKind.Open, Now(at).Team)); }), // no text
-                    .. Enum.GetValues<BotLevel>().Select(l => ($"Pick{l}", T(MatchChoice.NameOf(l)), "", true, !open && chair.Level == l, (Action<CanvasItem, Rect2>)((on, room) => Look.Icon(on, "gear", room.GetCenter(), 24, Open)), (Action)(() => { CloseList(); Put(at, Now(at) with { Kind = ChairKind.Computer, Level = l }); }))), // no text
+                    ("PickPerson", T("Person"), "", true, open, (Action<CanvasItem, Rect2>?)((on, room) => Look.Icon(on, "person", room.GetCenter(), 24, Open)), () => { CloseList(); Put(at, new Chair(ChairKind.Open, Now(at).Team)); }), // no text
+                    .. Enum.GetValues<BotLevel>().Select(l => ($"Pick{l}", T(MatchChoice.NameOf(l)), "", true, !open && chair.Level == l, (Action<CanvasItem, Rect2>?)((on, room) => Look.Icon(on, "gear", room.GetCenter(), 24, Open)), (Action)(() => { CloseList(); Put(at, Now(at) with { Kind = ChairKind.Computer, Level = l }); }))), // no text
                 ]));
             who.CustomMinimumSize = new Vector2(wide, high);
         }
@@ -188,12 +176,12 @@ public sealed partial class TogetherScreen
             p => Holder(o => o.Start == p) is >= 0 and var has && has != at ? (NameOf(_shown.Chairs, has), _shown.Chairs[has].Kind == ChairKind.Computer, _shown.Chairs[has].Colour is >= 0 and var shade ? shade : null) : ("", true, null),
             c => Put(at, Now(at) with { Colour = c ?? -1 }), p => Put(at, Now(at) with { Start = p ?? -1 }), me).CustomMinimumSize = new Vector2(field, high);
         // Against waves all are on one side.
-        if (_shown.Waves == null) Field(row, $"TeamOf{at}", field, mayTeam, (on, room) => PaintNumber(on, room, chair.Team + 1, chair.Team == Mine.Team ? Look.Good : Look.Bad), under => OpenList(under, whose, 2, // no text
+        if (_shown.Waves == null) Field(row, $"TeamOf{at}", field, mayTeam, (on, room) => PaintNumber(on, room, chair.Team + 1, chair.Team == Mine.Team ? Kit.Ally : Kit.Enemy), under => OpenList(under, whose, 2, // no text
             [.. Enumerable.Range(0, places).Select(t => ($"Team{t + 1}", T($"Team {t + 1}"), string.Join(", ", Enumerable.Range(0, _shown.Chairs.Length).Where(n => n != at && _shown.Chairs[n].Plays && _shown.Chairs[n].Team == t).Select(n => NameOf(_shown.Chairs, n))), true, chair.Team == t, // no text
-                (Action<CanvasItem, Rect2>)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => { CloseList(); Put(at, Now(at) with { Team = t }); })))])).CustomMinimumSize = new Vector2(field, high);
+                (Action<CanvasItem, Rect2>?)((on, room) => PaintNumber(on, room, t + 1)), (Action)(() => { CloseList(); Put(at, Now(at) with { Team = t }); })))])).CustomMinimumSize = new Vector2(field, high);
         if (!IsHost) return;
-        if (at == 0) { row.AddChild(new Control { CustomMinimumSize = new Vector2(42, high) }); return; }
-        Menu.Key(row, "", () => { if (person) AskToSendAway(at, chair.Name); else _session.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }, 42, high, icon: "lost").Name = $"Close{at}"; // no text
+        if (at == 0) { row.AddChild(new Control { CustomMinimumSize = new Vector2(Kit.Low, high) }); return; }
+        AwayKey(row, $"Close{at}", high, () => { if (person) AskToSendAway(at, chair.Name); else _session.SetChair(at, new Chair(ChairKind.Closed, chair.Team)); }); // no text
 
         int Holder(Predicate<Chair> has) => Array.FindIndex(_shown!.Chairs, c => c.Plays && has(c));
     }
@@ -233,9 +221,9 @@ public sealed partial class TogetherScreen
         protected override void Paint()
         {
             float light = Breath;
-            Dashes(this, new Rect2(2, 2, Size.X - 4, Size.Y - 4), new Color(Menu.Gold, light * 0.8f));
-            Look.Icon(this, "person", new Vector2(Size.Y / 2 + 2, Size.Y / 2), Size.Y - 16, new Color(Menu.Gold, light));
-            Look.Plain(this, new Vector2(Size.Y + 26, Size.Y / 2 + 7), T("Waiting"), 20, Menu.Gold, font: Look.Strong);
+            Dashes(this, new Rect2(2, 2, Size.X - 4, Size.Y - 4), new Color(Kit.Quiet, light * 0.6f));
+            Look.Icon(this, "person", new Vector2(Size.Y / 2 + 2, Size.Y / 2), Size.Y - 16, new Color(Kit.Quiet, light));
+            Look.Plain(this, new Vector2(Size.Y + 26, Size.Y / 2 + 7), T("Waiting"), Kit.Text, Kit.Quiet, font: Look.Strong);
         }
     }
 
@@ -249,9 +237,9 @@ public sealed partial class TogetherScreen
         {
             Look.Turn(this);
             string word = host ? T("Host") : ready ? T("Ready", "person") : T("Not ready");
-            Color colour = host ? Menu.Quiet : ready ? Look.Good : Menu.Gold;
+            Color colour = host ? Kit.Quiet : ready ? Kit.Ally : Kit.Rest;
             Look.Icon(this, host ? "flag" : ready ? "check" : "wait", new Vector2(18, Size.Y / 2), 24, colour); // no text
-            Look.Plain(this, new Vector2(36, Size.Y / 2 + 7), word, Menu.Letters(word, 19, Size.X - 38, Look.Strong), colour, font: Look.Strong);
+            Look.Plain(this, new Vector2(36, Size.Y / 2 + 7), word, Menu.Letters(word, Kit.Small, Size.X - 38, Look.Strong, true), colour, font: Look.Strong);
             Look.Straight(this);
         }
     }

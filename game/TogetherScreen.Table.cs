@@ -14,7 +14,7 @@ public sealed partial class TogetherScreen
     private Label? _why;
     private MapHead? _head;
     private CoastSign? _drawing;
-    private Button? _go;
+    private Button? _go, _another;
     private PlaceMarks? _marks;
     private readonly ImageTexture _mapPicture = new();
     private readonly List<SetupScreen.ShoreKey> _shores = [];
@@ -82,28 +82,35 @@ public sealed partial class TogetherScreen
 
         HBoxContainer two = Menu.Row(body, _tight ? 12 : 16);
         two.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _rows = Menu.Panel(two, _tight ? 8 : 10, 0, true, 22, 18);
+        _rows = Menu.Panel(two, _tight ? 8 : 10, 0, true, 20, 20);
         _rows.GetParent<Control>().SizeFlagsStretchRatio = 1.12f; // the panel around it
 
-        VBoxContainer right = Menu.Panel(two, _tight ? 7 : 11, _tight ? 640 : 800, sides: 20, above: 18);
+        VBoxContainer right = Menu.Panel(two, _tight ? 7 : 11, _tight ? 640 : 800, sides: 20, above: 20);
         right.AddChild(_head = IsHost ? new MapHead(_tight, number => TakeMap(() => TypeCoast(number)), AnotherCoast) : new MapHead(_tight));
-        var map = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = TextureFilterEnum.Linear, SizeFlagsVertical = SizeFlags.ExpandFill, Texture = _mapPicture };
-        right.AddChild(map);
+        var place = new MapRoom(_mapPicture);
+        right.AddChild(place);
+        TextureRect map = place.Map;
         map.AddChild(_drawing = new CoastSign { Visible = false });
         map.AddChild(_marks = new PlaceMarks(_mapPicture, start => Wish(Mine with { Start = Mine.Start == start ? -1 : start })));
-        _tableFacts = Menu.Column(right, 4);
+        HBoxContainer below = Menu.Row(right, 12);
+        _tableFacts = Menu.Column(below, 4, true);
+        _tableFacts.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _another = null;
         if (IsHost)
         {
             var shores = new GridContainer { Columns = (MatchChoice.Open.Length + 3) / 2 };
-            foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 6);
+            foreach (string gap in (ReadOnlySpan<string>)["h_separation", "v_separation"]) shores.AddThemeConstantOverride(gap, 8);
             right.AddChild(shores);
+            // In an evening another coast can be had with one press too when this one was made by hand.
+            _another = Menu.Key(below, T("Another coast"), AnotherCoast, 0, Kit.Low, size: Kit.Small, icon: "chance");
+            _another.Name = "AnotherCoast"; // no text
             Shore(null, () => { if (!MatchChoice.OnCoast || MatchChoice.Map != _shown.Frame.Map) MatchChoice.ChooseCoast(Teams); });
             AddOwn(shores);
             foreach (MapPlan plan in MatchChoice.Open) Shore(plan, () => MatchChoice.SetMap(plan.Title));
 
             void Shore(MapPlan? plan, Action choose)
             {
-                var key = new SetupScreen.ShoreKey(plan) { Name = plan == null ? "NewCoast" : $"Map{plan.Id}", CustomMinimumSize = new Vector2(0, _tight ? 74 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
+                var key = new SetupScreen.ShoreKey(plan) { Name = plan == null ? "NewCoast" : $"Map{plan.Id}", CustomMinimumSize = new Vector2(0, _tight ? 84 : 92), SizeFlagsHorizontal = SizeFlags.ExpandFill }; // no text
                 key.Pressed += () => { Main.Click(); TakeMap(choose); };
                 shores.AddChild(key);
                 _shores.Add(key);
@@ -121,9 +128,9 @@ public sealed partial class TogetherScreen
             (rules.Name, rules.SizeFlagsVertical) = ("Rules", SizeFlags.ShrinkCenter); // no text
             AddAddress(foot);
         }
-        _why = Menu.Words(foot, "", 22, Menu.Gold, Look.Strong);
-        (_why.SizeFlagsHorizontal, _why.HorizontalAlignment, _why.ClipText, _why.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
         AddNext(foot);
+        _why = Menu.Words(foot, "", Kit.Text, Kit.Quiet, Look.Strong);
+        (_why.SizeFlagsHorizontal, _why.HorizontalAlignment, _why.ClipText, _why.TextOverrunBehavior) = (SizeFlags.ExpandFill, HorizontalAlignment.Right, true, TextServer.OverrunBehavior.TrimEllipsis);
         _go = Menu.Key(foot, "", Go, 330, 64, Menu.Kind.Main, 36);
         _go.Name = "Go"; // no text
         ShowTable();
@@ -163,15 +170,16 @@ public sealed partial class TogetherScreen
     {
         string address = OwnAddress();
         if (address == "") return;
-        PanelContainer plate = Menu.Field(foot, 12, 5);
-        plate.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        HBoxContainer row = Menu.Row(plate, 12);
-        Menu.Tag(row, T("Address"));
-        Label shown = Menu.Words(row, address, 21, Menu.Ink, Look.Strong);
-        shown.TextDirection = TextDirection.Ltr;
+        // One key: it shows the address, and a press copies it.
         Button copy = null!;
-        copy = Menu.Key(row, T("Copy"), () => { DisplayServer.ClipboardSet(address); copy.Text = T("Copied"); }, 110, 44, size: 19);
-        copy.Name = "Copy"; // no text
+        copy = Menu.Key(foot, $"{T("Address")}: {address}", () => // no text
+        {
+            DisplayServer.ClipboardSet(address);
+            string said = copy.Text;
+            (copy.CustomMinimumSize, copy.Text, copy.Disabled) = (copy.Size, T("Copied").Caps(), true);
+            GetTree().CreateTimer(1.5).Timeout += () => { if (IsInstanceValid(copy)) (copy.Text, copy.Disabled) = (said, false); };
+        }, 0, Kit.High, size: Kit.Text);
+        (copy.Name, copy.SizeFlagsVertical) = ("Copy", SizeFlags.ShrinkCenter); // no text
     }
 
     private string? _address4;
@@ -246,7 +254,11 @@ public sealed partial class TogetherScreen
         ShowStory();
         string map = _shown.Frame.Map;
         int? coast = NewCoast.Coast.NumberOf(map);
-        _head!.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast, IsHost && _shown.Running == null && _session.Evening is { IsEmpty: false });
+        // The name of a map made by hand is on its tile, which is lit. A guest has no tiles.
+        bool named = IsHost && MatchChoice.Open.Any(m => m.Title == map), evening = IsHost && _shown.Running == null && _session.Evening is { IsEmpty: false };
+        _head!.Visible = _shown.Story == null && !named;
+        if (_another != null) _another.Visible = named && evening;
+        _head.Show((IsHost ? Shown(map) : MapName.Full(map)).Caps(), coast, evening);
         foreach (SetupScreen.ShoreKey key in _shores)
         {
             key.Mark();
@@ -267,11 +279,25 @@ public sealed partial class TogetherScreen
         Chair[] all = [.. _shown!.Chairs.Where(c => c.Plays)];
         // Everybody's computer draws the coast for itself, and compares it with that of the host.
         Chair? other = all.FirstOrDefault(c => c.Land == LandState.Other), draws = all.FirstOrDefault(c => c.Land == LandState.Waits);
+        string[] rest = [.. all.Where(c => c is { Kind: ChairKind.Person, Ready: false }).Select(c => c.Name)];
         string enemy = all.Length < 2 ? T("Nobody else is here") : _shown.Missing == "enemy" ? T("All are in one team") : other != null ? T($"{other.Name} has another coast") : ""; // no text
         _go!.Text = IsHost ? _shown.Running != null ? T("NEXT MATCH") : _session!.IsRevenge ? Again : T("START") : Mine.Ready ? T("NOT READY") : T("READY", "person");
         _go.Disabled = IsHost && _shown.Missing != null;
-        Menu.Dress(_go, IsHost || !Mine.Ready ? Menu.Kind.Main : Menu.Kind.Plain, 36);
-        _why!.Text = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
+        DressGo(IsHost || !Mine.Ready);
+        _why!.Text = enemy != "" ? enemy : draws != null ? draws == Mine ? T("The coast is being drawn") : T($"{draws.Name} is still drawing the coast") : IsHost && _shown.Missing == "ready" ? $"{T("Not ready")}: {Menu.Facts(rest)}" : IsHost || !Mine.Ready || _shown.Missing != null ? "" : T($"{_shown.Chairs[0].Name} can start now");
+    }
+
+    /// <summary>The golden key stays the strongest thing of the page. While it has to wait it is darker, and beside it stands why.</summary>
+    private void DressGo(bool main)
+    {
+        Menu.Dress(_go!, main ? Menu.Kind.Main : Menu.Kind.Plain, Kit.Page);
+        bool rests = main && _go!.Disabled;
+        if (rests)
+        {
+            _go!.AddThemeStyleboxOverride("disabled", _go.GetThemeStylebox("normal")); // no text
+            _go.AddThemeColorOverride("font_disabled_color", Kit.Ground); // no text
+        }
+        _go!.SelfModulate = rests ? new Color(0.62f, 0.62f, 0.62f) : Colors.White;
     }
 
     /// <summary>What is not as usual in the rules of this match. The guests see here what the host has chosen.</summary>
@@ -298,7 +324,7 @@ public sealed partial class TogetherScreen
         {
             HBoxContainer one = Menu.Row(all, 7);
             Menu.Sign(one, icon, 24, Menu.Gold);
-            Menu.Words(one, words, 20, Menu.Ink, Look.Strong);
+            Menu.Words(one, words, Kit.Small, Kit.Rest, Look.Strong);
         }
     }
 
@@ -340,6 +366,16 @@ public sealed partial class TogetherScreen
             MouseFilter = MouseFilterEnum.Ignore;
             SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             Resized += Arrange;
+        }
+
+        private bool _near;
+
+        public override void _Process(double delta)
+        {
+            bool near = IsVisibleInTree() && GetGlobalRect().HasPoint(GetGlobalMousePosition());
+            if (near == _near) return;
+            _near = near;
+            QueueRedraw();
         }
 
         public void Show(Table table, int me)
@@ -395,7 +431,8 @@ public sealed partial class TogetherScreen
         public override void _Draw()
         {
             if (_plan == null || picture.GetSize().X <= 0) return;
-            foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) SetupScreen.Dot(this, On(place), "", Menu.Gold, 0.75f);
+            // As on the set-up: the vents come with the mouse.
+            if (_near) foreach (int[] place in _plan.Vents.SelectMany(v => v.Places).SelectMany(p => p)) SetupScreen.Dot(this, On(place), "", Menu.Gold, 0.75f);
         }
     }
 }
