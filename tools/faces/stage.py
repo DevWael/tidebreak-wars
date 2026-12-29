@@ -1,5 +1,6 @@
 """The studio: from forms to a picture. Materials, eyes, light and the camera, all in Blender with Cycles."""
 import math
+import os
 
 import bpy
 import numpy as np
@@ -20,6 +21,8 @@ def begin(wide, high, samples, seed=1):
     c.device, c.samples, c.use_adaptive_sampling, c.adaptive_threshold, c.use_denoising, c.seed = "CPU", samples, True, 0.02, True, seed
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 6, 2, 3, 4, 8
     s.render.resolution_x, s.render.resolution_y = wide, high
+    if "THREADS" in os.environ:       # leave the rest of the machine to somebody else
+        s.render.threads_mode, s.render.threads = "FIXED", int(os.environ["THREADS"])
     s.render.film_transparent = True
     s.view_settings.view_transform, s.view_settings.look = "AgX", "AgX - Medium High Contrast"
     s.cycles_curves.shape = "RIBBONS"

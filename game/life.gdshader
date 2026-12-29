@@ -78,7 +78,8 @@ void fragment() {
 	float up = (INV_VIEW_MATRIX * vec4(lean, 0.0)).y;
 	if (snow_cover > 0.0 && stays > 0.5) skin = mix(skin, vec3(0.74, 0.79, 0.84), snow_cover * 0.8 * smoothstep(0.35, 0.85, up));
 	if (weather.x + weather.y + weather.z > 0.0) skin = powdered(skin * (1.0 - 0.22 * weather.x), up, 0.7);
-	ALBEDO = remembered(skin, sight) * (1.0 - mist);
+	// What lies between the corners of one that is thinner than a point may be a huge number, and the glow makes a disc of it: see gull.gdshader.
+	ALBEDO = clamp(remembered(skin, sight) * (1.0 - mist), 0.0, 1.0);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.3;
 	EMISSION = mist_colour.rgb * mist;

@@ -64,7 +64,7 @@ public sealed partial class CommanderCard(Hud hud) : HudPart(hud)
         // Red at the edge, as all news from the enemy.
         on.DrawRect(new Rect2(box.Position + new Vector2(3, 24), 3, box.Size.Y - 48), new Color(colour, strength));
         var face = new Rect2(box.Position + new Vector2(Pad, Pad), Face, box.Size.Y - 2 * Pad);
-        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null), light: Machines.IsLight(speech.Commander));
+        CommanderFace.Draw(on, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, age is { } since ? Mathf.SmoothStep(0.35f, 0.8f, since) : 1, voice != null), light: Machines.IsLight(speech.Commander), who: speech.Commander.Country);
         float x = face.End.X + 14, step = LineHigh;
         List<string> lines = Lines(Words(speech.Line), WideCard - 2 * Pad - Face - 14, Letter);
         // Name and words stand in the middle beside the picture.
@@ -120,7 +120,7 @@ public sealed partial class LastWordCard(Battle.Speech speech, CommanderVoice vo
         // After a film the battle of the result is gone, and its voice with it.
         bool speaks = IsInstanceValid(voice) && voice.Speaks != "";
         var face = new Rect2(0, 0, high * 0.9f, high);
-        CommanderFace.Draw(this, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, Mathf.SmoothStep(0.35f, 0.8f, (float)_age - 0.5f), speaks), light: Machines.IsLight(speech.Commander));
+        CommanderFace.Draw(this, speech.Nation, face, strength, young: Machines.IsYoung(speech.Commander), look: new(speech.Mood, Mathf.SmoothStep(0.35f, 0.8f, (float)_age - 0.5f), speaks), light: Machines.IsLight(speech.Commander), who: speech.Commander.Country);
         float x = face.End.X + 24, room = right - x;
         const int step = 28;
         List<string> lines = CommanderCard.Lines(CommanderCard.Words(speech.Line), room, Kit.Text);

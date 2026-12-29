@@ -113,7 +113,7 @@ public static class Sides
     {
         int side = SideOf(player);
         if (PersonOf(player) is { } person) return person;
-        if (NationOf(player) is not { } nation) return _setup.Mission != null ? T("Station Nine") : T($"Player {player + 1}");
+        if (NationOf(player) is not { } nation) return _setup.Mission != null ? MissionPlan.Find(_setup.Mission)?.Campaign != "xii" ? T("Station Nine") : _setup.Players[player].Side == 0 ? T("Sesame") : T("Head Office") : T($"Player {player + 1}");
         int[] same = [.. Enumerable.Range(0, _setup.Players.Length).Where(p => _setup.Players[p].Country == nation.Id)];
         return same.Length == 1 ? T(nation.Name) : same.Count(p => SideOf(p) == side) == 1 ? $"{T(nation.Name)} ({T(SignWords[_sign[side]])})" : T($"{nation.Name} (player {player + 1})");
     }

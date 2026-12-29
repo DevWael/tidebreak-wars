@@ -100,7 +100,7 @@ public sealed partial class MissionCard(MissionPlan next) : HomeCard(T("MISSIONS
         string who = next.Briefing[0].Who;
         var face = new Rect2(Size.X - 122, Size.Y - 140, 106, 124);
         DrawRect(face.Grow(3), Kit.Ground);
-        CommanderFace.Draw(this, Nation.Find(who), face, young: who == "ten", look: new(FaceMood.Content, near)); // no text
+        CommanderFace.Draw(this, Nation.Find(who), face, who: who, young: who == "ten", look: new(FaceMood.Content, near)); // no text
     }
 }
 

@@ -5,9 +5,12 @@ from sculpt import ball, curve, cut, join, meet, rod, slope, soft, step, stroke,
 BASE = dict(
     wide=1.0, long=1.0, skull=1.0, jaw=1.0, jawdrop=0.0, chin=1.0, chinout=0.0, chinlong=0.0, cheek=1.0, hollow=0.0, fat=0.0, neck=1.0,
     brow=1.0, browlow=0.0, arch=1.0, socket=1.0, eyewide=1.0, eyehigh=1.0, eyetilt=0.0, eyeout=0.0, fold=0.35, hood=0.0, apart=0.0,
-    nose=1.0, noselong=0.0, nosewide=1.0, nosebend=0.0, nosetip=1.0, noseup=0.0, bridge=1.0, mouth=1.0, lips=1.0, lipout=0.0, ears=1.0, age=0.0, adam=0.0,
+    nose=1.0, noselong=0.0, nosewide=1.0, nosebend=0.0, nosetip=1.0, noseup=0.0, bridge=1.0, mouth=1.0, lips=1.0, lipout=0.0, ears=1.0, earout=0.0, age=0.0, adam=0.0,
+    lines=0.0, jowl=0.0,            # the lines of somebody past 75, and cheeks that have come down
     # what the face does: 0 is calm
-    smile=0.0, smirk=0.0, open=0.0, teeth=0.0, frown=0.0, lift=0.0, liftone=0.0, squint=0.0, shut=0.0, press=0.0, sad=0.0, look=(0.0, 0.0))
+    smile=0.0, smirk=0.0, open=0.0, teeth=0.0, frown=0.0, lift=0.0, liftone=0.0, squint=0.0, shut=0.0, press=0.0, sad=0.0,
+    oneside=1.0, narrow=0.0,        # which brow liftone lifts (1 or -1), and how much smaller the eye on the right of the picture is
+    look=(0.0, 0.0))
 EYE = 1.62
 RIM = curve([(0.15, 0.55, 0.6, 0.20), (0.35, 0.35, 2.0, 0.25), (0.48, -0.75, 2.75, 0.30), (0.55, -1.75, 1.8, 0.30), (0.50, -1.85, 0.2, 0.27), (0.32, -1.15, -1.5, 0.28), (0.15, -0.30, -2.25, 0.46)], 3)
 INNER = curve([(0.35, 0.05, 1.5, 0.14), (0.42, -0.85, 0.9, 0.19), (0.38, -1.05, -0.3, 0.19), (0.35, -0.55, -1.25, 0.20)], 3)
@@ -25,6 +28,9 @@ class Head:
         t = np.clip(x / w, -1, 1)
         up = 0.60 * k["eyehigh"] * (1 - 0.12 * k["age"]) * (1 - 0.30 * k["squint"]) * (1 + 0.12 * k["lift"]) * (1 - 0.16 * k["frown"]) - 0.10 * k["sad"]
         down = 0.54 * k["eyehigh"] * (1 - 0.55 * k["squint"]) * (1 - 0.35 * max(0, k["smile"]))
+        if k["narrow"]:
+            small = 1 - k["narrow"] * (np.asarray(s) > 0)
+            up, down = up * small, down * (1 - 0.5 * (1 - small))
         up, down = up * (1 - k["shut"]) - 0.30 * k["shut"], down * (1 - 0.32 * k["shut"])
         arch = lambda t, m: np.where(t < m, 1 - ((t - m) / (-1 - m)) ** 2, 1 - ((t - m) / (1 - m)) ** 2)
         tilt = (k["eyetilt"] + 0.05 - 0.14 * k["sad"]) * t
@@ -63,7 +69,7 @@ class Head:
         # forehead and brow
         by = 1.75 - k["browlow"] - 0.42 * k["frown"] + 0.40 * k["lift"]
         inner = by - 0.30 * k["frown"] + 0.55 * k["sad"]
-        qb = q - np.stack([0 * x0, 0 * x0, 0.45 * k["liftone"] * step(0, 2, x0)], -1).astype(np.float32)
+        qb = q - np.stack([0 * x0, 0 * x0, 0.45 * k["liftone"] * step(0, 2, x0 * k["oneside"])], -1).astype(np.float32)
         d = join(d, tube(qb, [(0.0, 8.05, inner), (2.6, 7.75, by + 0.25), (4.9, 5.2, by - 0.1)], [0.75, 0.95 * k["brow"], 0.55]), 2.3)
         # sockets
         d = cut(d, ball(q, (self.eye[0] - 0.05, 9.75, -0.1), (2.15, 2.0 * k["socket"], 1.45)), 1.5)
@@ -120,6 +126,25 @@ class Head:
             d = d - 0.14 * k["frown"] * soft(cs, (1.35, 8.8, 1.9), (0.7, 1.2, 0.8))
         d = d + 0.06 * k["frown"] * np.exp(-((z - 0.75) / 0.13) ** 2) * step(1.2, 0.4, cs[..., 0]) * step(7, 8, f)
 
+        if k["jowl"] > 0:
+            d = d - 0.75 * k["jowl"] * soft(cs, (4.3, 5.4, -8.7), (1.9, 2.6, 1.7)) + 0.22 * k["jowl"] * stroke(cs, [(2.9, 7.6, -8.6), (2.7, 7.0, -10.4)], 0.45)
+        if k["lines"] > 0:
+            much, x = k["lines"], cs[..., 0]
+            on = np.stack([x, 0 * x, z], -1)        # drawn on from the front, or a line would sink into the cheek and leave a dot
+            for n in range(4):          # beside the eyes
+                a = 0.5 - 0.42 * n
+                d = d + 0.085 * much * stroke(on, [(self.eye[0] + 1.85, 0, a * 0.5), (self.eye[0] + 3.3, 0, a * 2.1 - 0.1)], 0.17) * step(2, 4, f)
+            for n in range(3):          # below them, over the cheek
+                d = d + (0.060 - 0.012 * n) * much * stroke(on, [(1.9 + 0.5 * n, 0, -1.55 - 0.62 * n), (3.8 + 0.4 * n, 0, -1.95 - 0.80 * n), (5.6, 0, -1.3 - 0.95 * n)], 0.17) * step(2, 4, f)
+            for n in range(2):          # around a mouth that has laughed much
+                o = 1.0 + 1.05 * n
+                d = d + (0.050 - 0.018 * n) * much * stroke(on, [(w * 0.9 + 0.75 + o, 0, -5.0 - 0.3 * n), (w + 0.85 + o, 0, my - 0.4), (w + 0.35 + o, 0, my - 2.4)], 0.24) * step(2, 4, f)
+            pleat = np.maximum(np.sin(x * 5.2 + 0.6), 0) ** 3
+            d = d + 0.045 * much * pleat * step(2.3, 1.5, x) * step(7.0, 8.0, f) * (np.exp(-((z + 6.25 + k["noselong"] * 0.6) / 0.40) ** 2) + 0.2 * np.exp(-((z + 8.45) / 0.45) ** 2))
+            zz = 3.4 + 0.35 * np.cos(x * 0.8)
+            for n in range(4):
+                d = d + 0.075 * much * np.exp(-((z - zz - 1.05 * n) / 0.17) ** 2) * step(5.6, 3.6, x) * step(3, 6, f)
+
         # eyes: lids lie on the ball, then the opening is cut out
         e = self.eye
         d = join(d, ball(q, (e[0], e[1] - 0.05, 0.0), EYE + 0.24), 0.55)
@@ -154,7 +179,7 @@ class Head:
         s = self.k["ears"]
         o = np.array([7.15 * self.k["skull"], -0.7, -1.0], np.float32)
         a = q - o
-        c, n = np.cos(0.50), np.sin(0.50)          # leans away from the head
+        c, n = np.cos(0.50 + self.k["earout"]), np.sin(0.50 + self.k["earout"])          # leans away from the head
         u, v, w = (a[..., 0] * c + a[..., 1] * n) / s, (-a[..., 0] * n + a[..., 1] * c) / s, a[..., 2] / s
         v = v + 0.16 * w
         p = np.stack([u, v, w], -1).astype(np.float32)
@@ -182,12 +207,12 @@ class Head:
     def lidmask(self, p, wide=0.10):
         """The dark edge of the upper lid, where the lashes are."""
         x, f, z = np.abs(p[:, 0]) - self.eye[0], p[:, 1], p[:, 2] / np.where(p[:, 2] < 0, self.k["long"], 1)
-        up, low = self.lids(x, 0)
+        up, low = self.lids(x, np.sign(p[:, 0]))
         return step(wide, wide * 0.3, np.abs(z - up - wide * 0.25)) * step(self.eye[1], self.eye[1] + 0.5, f) * step(1.60, 1.40, np.abs(x)), step(0.16, 0.04, np.abs(z - low + 0.02)) * step(self.eye[1], self.eye[1] + 0.5, f) * step(1.55, 1.3, np.abs(x))
 
     def browline(self, t, side):
         """The middle of a brow, t from the nose (0) to the temple (1): x and z before the head is made longer or wider."""
         k = self.k
-        by = 1.95 - k["browlow"] - 0.50 * k["frown"] + 0.46 * k["lift"] + (0.55 * k["liftone"] if side > 0 else 0)
+        by = 1.95 - k["browlow"] - 0.50 * k["frown"] + 0.46 * k["lift"] + (0.55 * k["liftone"] if side * k["oneside"] > 0 else 0)
         x = 0.95 + 4.15 * t
         return x, by + 0.62 * k["arch"] * np.sin(np.clip(t * 1.25, 0, 1.25) * np.pi * 0.62) - 0.45 * np.clip(t - 0.66, 0, 1) * 1.6 + (0.22 + 0.30 * (1 - k["arch"])) * t + (0.95 * k["sad"] - 0.42 * k["frown"] - 0.16) * (1 - t) ** 2

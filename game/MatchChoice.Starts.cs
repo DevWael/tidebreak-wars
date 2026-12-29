@@ -16,6 +16,7 @@ public static partial class MatchChoice
         ["Coral Isles"] = [(1, 2), (2, 3), (3, 4), (1, 8)], // no text
         ["Amber Estuary"] = [(1, 2), (2, 3), (4, 5), (5, 6), (6, 7), (1, 8)], // no text
         ["Ember Island"] = [(2, 3), (3, 4), (4, 5), (5, 6), (7, 8), (1, 8)], // no text
+        ["Sunken Harbour"] = [(1, 4), (2, 3)], // no text
     };
 
     /// <summary>The pairs that one against one can get now.</summary>
@@ -32,6 +33,7 @@ public static partial class MatchChoice
         ["Coral Isles"] = [(4, 5)], // no text
         ["Amber Estuary"] = [(3, 4)], // no text
         ["Ember Island"] = [(1, 2), (6, 7), (7, 8)], // no text
+        ["Sunken Harbour"] = [(1, 2), (3, 4)], // no text
     };
 
     /// <summary>For two against two: the first of four places in a row. The first two are allies, and so are the last two.</summary>
@@ -44,6 +46,7 @@ public static partial class MatchChoice
         ["Coral Isles"] = [1, 2, 7], // no text
         ["Amber Estuary"] = [1, 7], // no text
         ["Ember Island"] = [1, 2, 4, 6, 7, 8], // no text
+        ["Sunken Harbour"] = [1], // no text
     };
 
     private static int[] RowsOf(string map) => NewCoast.Coast.Knows(map) ? CoastStarts.Rows(MapFile.PlacesOf(map)) : Rows.GetValueOrDefault(map) ?? [];

@@ -364,6 +364,8 @@ public partial class SelfTest
         // A big weapon and the powers of the commander, on the last page of the wheel.
         await CheckPadPowers();
 
+        await CheckPadPlan();
+
         // And the end: an attack on the small map wins the match.
         battle = main.StartMatch(MatchSetup.Bases(Seed, null, BotLevel.Easy).With("france", "germany"), open: true);
         HideWorld(battle);

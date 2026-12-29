@@ -183,6 +183,8 @@ public sealed partial class Snapshot
     public (int Owner, int Carrier)[] Things { get; private set; } = [];
     /// <summary>Whom a mission calls something else than his type.</summary>
     public readonly Dictionary<int, string> Called = [];
+    /// <summary>What the fourth campaign adds, or null.</summary>
+    public VillageView? Village { get; private set; }
     /// <summary>What a mission shows him for a moment: the clouds are open there.</summary>
     public Vector3? Sight { get; private set; }
     /// <summary>The harbour that the match is about, or null in every other match.</summary>
@@ -340,8 +342,9 @@ public sealed partial class Snapshot
         Duty = GoalView.Of(match, Battle.Player);
         FriendDuty = match.FriendOf(Battle.Player) is >= 0 and var friend ? GoalView.Of(match, friend) : null;
         Counts = match.MissionPlan?.Stars is { } stars ? [.. stars.Select(s => match.CountOf(s.Count, s.Of))] : [];
-        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : match.OwnerOf(t), match.CarrierOf(t)))] : [];
+        Things = match.MissionPlan?.Things is { } things ? [.. things.Select((t, n) => (t.Opens ? match.IsOpened(n) ? 1 : 0 : t.Type == MissionThing.Lever ? match.IsPulled(t) ? 1 : 0 : t.Type == MissionThing.Lamp ? match.LampOf(n) : t.Type == MissionThing.Chair ? match.ChairOf(n) : t.Type == MissionThing.Door ? match.IsOpenNow(t) ? 1 : 0 : match.OwnerOf(t), match.CarrierOf(t)))] : [];
         ReadStory(match);
+        Village = VillageView.Of(match);
         Called.Clear();
         foreach ((int slot, string name) in match.NamedUnits()) Called[slot] = name;
         Sight = match.LookOfMission() is >= 0 and var sight ? OnGround(match.World.Map, sight) : null;
@@ -382,6 +385,7 @@ public sealed partial class Snapshot
         ReadVehicles(world, view, all, water);
         ReadUpgrades(world);
         ReadAllies(match);
+        ReadPlans(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
         ReadIsle(match);
@@ -493,8 +497,8 @@ public sealed partial class Snapshot
         (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
     }
 
-    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike has places there.</summary>
-    public Command WithIds(Command order) => order.Kind == OrderKind.Strike ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
+    /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike and a drawing have places there.</summary>
+    public Command WithIds(Command order) => order.Kind is OrderKind.Strike or OrderKind.Draw ? order : order with { Units = [.. order.Units.Select(i => Id[i])], Target = order.Target < 0 || order.Kind == OrderKind.LayMines ? order.Target : Id[order.Target] };
 
     /// <summary>Whether the player has ever seen a place.</summary>
     public bool Sees(Vector3 place) => SeesAt((int)(place.X * 1000), (int)(place.Z * 1000));
