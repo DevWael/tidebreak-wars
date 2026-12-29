@@ -29,7 +29,7 @@ public partial class Main
             MatchSetup setup = name == "loading-rival" ? RivalMatch.Of("egypt")!.Setup(1, "usa", BotLevel.Medium) : new(1, [new(0, null, Country: "usa"), .. enemies.Select(e => new PlayerSetup(1, BotLevel.Medium, Country: e))], Map: "Storm Coast", Mode: MatchMode.Bases); // no text
             var loading = new LoadingScreen(WithRivals(setup), true);
             Show(loading);
-            loading.Show(T("Loading"), 0.62f);
+            loading.Show(0.62f);
             return;
         }
         ShowRivals();

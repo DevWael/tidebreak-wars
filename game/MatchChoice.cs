@@ -18,7 +18,7 @@ public static partial class MatchChoice
     public static string Enemy => Lone?.Country ?? _enemy;
     private static string _enemy = Any;
     /// <summary>With a base for each side, or for the vents with free units.</summary>
-    public static bool Bases => _bases || Survival;
+    public static bool Bases => _bases || Survival || Isle;
     private static bool _bases = true;
     /// <summary>The ground shows from the start, the enemy still does not.</summary>
     public static bool MapKnown { get; private set; }
@@ -38,20 +38,23 @@ public static partial class MatchChoice
     /// <summary>Wild land: once or twice in a match the land does something great. See docs/wild.md.</summary>
     public static bool Wild { get; private set; } = true;
     /// <summary>Whether the land of the map of the moment can do something great: it needs bases, and a match against others, not against waves.</summary>
-    public static bool HasWild => Bases && !Survival && WildPlan.IsThere(Map);
+    public static bool HasWild => Bases && !Survival && !Isle && WildPlan.IsThere(Map);
     public static bool HasPlaces => Bases && Plan is { Practice: false, Starts.Length: > 2 };
 
     /// <summary>How fast the sea comes and goes. The rules know the normal tide first, but players found that too fast.</summary>
     public const SeaSpeed UsualSea = SeaSpeed.Slow;
-    public static SeaSpeed Sea { get; private set; } = UsualSea;
+    public static SeaSpeed Sea { get => Isle ? SeaSpeed.Normal : _sea; private set => _sea = value; } // the island lives by a tide of its own
+    private static SeaSpeed _sea = UsualSea;
+    /// <summary>What he has chosen for the matches in which it can be chosen.</summary>
+    public static SeaSpeed OwnSea => _sea;
     /// <summary>What each speed is called, and what to expect of it.</summary>
     public static readonly (SeaSpeed Speed, string Name, string About)[] Seas =
     [
         (SeaSpeed.Normal, N("Normal"), N("8 minutes")),
         (SeaSpeed.Slow, N("Slow"), N("16 minutes")),
         (SeaSpeed.VerySlow, N("Very slow"), N("32 minutes")),
-        (SeaSpeed.LowWater, N("Off, low water"), ""),
-        (SeaSpeed.HighWater, N("Off, high water"), ""),
+        (SeaSpeed.LowWater, N("Low water, no tide"), ""),
+        (SeaSpeed.HighWater, N("High water, no tide"), ""),
     ];
     /// <summary>How often fog, rain, snow or sand come. Which of them depends on the map.</summary>
     public static WeatherChoice Weather { get; private set; } = WeatherChoice.Sometimes;
@@ -80,7 +83,7 @@ public static partial class MatchChoice
         (_level, _enemy, _several) = (Level, id, _several && Survival);
         Save();
     }
-    public static void SetBases(bool bases) { (_bases, Survival, Harbour) = (bases, false, false); Save(); }
+    public static void SetBases(bool bases) { (_bases, Survival, Harbour, Isle) = (bases, false, false, false); Save(); }
     public static void SetMapKnown(bool known) { MapKnown = known; Save(); }
     /// <summary>For every computer that plays on this map.</summary>
     public static void SetLevel(BotLevel level)
@@ -90,6 +93,8 @@ public static partial class MatchChoice
         Save();
     }
     public static void SetWeapons(MassWeapons weapons) { Weapons = weapons; Save(); }
+    /// <summary>All rules as they are for a new player.</summary>
+    public static void SetUsualRules() { (Sea, Weather, Day, MapKnown, UnlimitedMoney, Weapons, Boons, Giants, Wild, Places) = (UsualSea, WeatherChoice.Sometimes, DayChoice.Day, false, false, MassWeapons.All, true, true, true, true); Save(); }
     public static void SetBoons(bool on) { Boons = on; Save(); }
     public static void SetGiants(bool on) { Giants = on; Save(); }
     public static void SetWild(bool on) { Wild = on; Save(); }
@@ -103,7 +108,8 @@ public static partial class MatchChoice
     /// <summary>The map of a new player, and of one whose map cannot be chosen any more. It is the smallest of the big ones.</summary>
     public static readonly string FirstMap = "Storm Coast"; // no text
     /// <summary>The title of the map.</summary>
-    public static string Map { get; private set; } = FirstMap;
+    public static string Map { get => Isle ? NewCoast.SkerryBay.Title : _map; private set => _map = value; }
+    private static string _map = FirstMap;
     public static void SetMap(string title)
     {
         Map = title;
@@ -119,6 +125,7 @@ public static partial class MatchChoice
     public static MatchSetup Setup(ulong seed, bool together = false)
     {
         if (Survival) return Waves(seed);
+        if (Isle) return Island(seed);
         MatchSetup match = Many ? Together(seed) : (Bases ? MatchSetup.Bases(seed, red: Level) : MatchSetup.Duel(seed, red: Level)).With(Country, Enemy == Any ? Someone(seed) : Enemy);
         MatchSetup wished = Wished(match with { Map = Map, MapKnown = MapKnown, Weapons = Weapons, UnlimitedMoney = UnlimitedMoney, Sea = Sea, Weather = Weather, Hour = Day, Landmarks = Places && HasPlaces, Boons = Boons && Bases, Giants = Giants && Bases, Wild = Wild && HasWild, Harbour = Harbour });
         return Near(together ? wished : Newcomer.Ease(wished));
@@ -158,11 +165,12 @@ public static partial class MatchChoice
         _level = Read("level", _level);
         _rivalLevel = Enum.TryParse(file.GetValue("match", "rival_level", "").AsString(), out BotLevel rival) && Enum.IsDefined(rival) ? rival : null;
         Weapons = Read("weapons", Weapons);
-        Sea = Read("sea", Sea);
+        Sea = Read("sea", _sea);
         Weather = Read("weather", Weather);
         Day = Read("day", Day);
         Survival = file.GetValue("match", "survival", false).AsBool();
-        Harbour = _bases && !Survival && file.GetValue("match", "harbour", false).AsBool();
+        Isle = !Survival && file.GetValue("match", "isle", false).AsBool();
+        Harbour = _bases && !Survival && !Isle && file.GetValue("match", "harbour", false).AsBool();
         Friend = Enum.TryParse(file.GetValue("match", "friend", "").AsString(), out BotLevel friend) && Enum.IsDefined(friend) ? friend : null;
         ReadSeats(file.GetValue("match", "players", "").AsString());
         _several = file.GetValue("match", "many", false).AsBool();
@@ -175,7 +183,7 @@ public static partial class MatchChoice
     private static void Save()
     {
         var file = new ConfigFile();
-        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("enemy", _enemy), ("bases", _bases), ("map", Map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("rival_level", _rivalLevel?.ToString() ?? ""), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", Sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
+        foreach ((string key, Variant value) in (ReadOnlySpan<(string, Variant)>)[("country", Country), ("isle", Isle), ("enemy", _enemy), ("bases", _bases), ("map", _map), ("coast", CoastNumber), ("own_coast", _own), ("coast_typed", _typedCoast), ("map_known", MapKnown), ("level", _level.ToString()), ("rival_level", _rivalLevel?.ToString() ?? ""), ("weapons", Weapons.ToString()), ("unlimited_money", UnlimitedMoney), ("places", Places), ("powers", Boons), ("giants", Giants), ("wild", Wild), ("sea", _sea.ToString()), ("weather", Weather.ToString()), ("day", Day.ToString()), ("many", _several), ("survival", Survival), ("harbour", Harbour), ("friend", Friend?.ToString() ?? "none"), ("start", _start ?? -1), ("colour", Colour), ("players", WriteSeats())])
             file.SetValue("match", key, value);
         if (!file.SaveWhole(Path)) GD.PushWarning("The choice of match could not be saved.");
     }

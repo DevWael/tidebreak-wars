@@ -424,7 +424,9 @@ public partial class SelfTest
         main.ShowHome();
         await Frames(6);
         await Replays.Written;
-        bool found = await PadToButton(b => b.Text == "REPLAYS");
+        bool found = await PadToButton(b => b.Text == "YOUR MATCHES");
+        await PadTap(JoyButton.A, 10);
+        found &= await PadToButton(b => b.Text == "Replays");
         await PadTap(JoyButton.A, 10);
         found &= await PadToButton(b => b.Text.Equals("Watch", StringComparison.OrdinalIgnoreCase));
         await PadTap(JoyButton.A, 4);
@@ -565,8 +567,8 @@ public partial class SelfTest
         MatchChoice.SetDay(DayChoice.Day);
         main.Preview("rules");
         await Seconds(0.2);
-        bool row = await PadToButton(b => b.Text == "Night");
-        await PadTap(JoyButton.A, 6);
+        bool row = await PadToButton(b => b.Name == "RuleDayMore");
+        for (int n = 0; n < 2; n++) await PadTap(JoyButton.A, 6);
         Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{row} {MatchChoice.Day}");
         MatchChoice.SetDay(DayChoice.Day);
 
@@ -743,7 +745,7 @@ public partial class SelfTest
         Check("B closes the list and not the screen", less == depth - 1 && Find<SetupScreen>(main).Any(), $"{depth} {less}");
         main.Preview("opponent");
         await Seconds(0.2);
-        Button china = Find<SetupScreen>(main).Single().KeyOf("china", true);
+        Button china = Find<SetupScreen>(main).Single().KeyOf("china");
         bool there = await PadToButton(b => b == china);
         await PadTap(JoyButton.A, 6);
         Check("a country is chosen with the cross", there && MatchChoice.Enemy == "china", $"{there} {MatchChoice.Enemy}");

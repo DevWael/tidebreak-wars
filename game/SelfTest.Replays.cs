@@ -47,11 +47,26 @@ public partial class SelfTest
         await Replays.Written;
         Check("leaving the result does not keep it a second time", Replays.Shelf.List().Length == 1);
 
+        // --more=100: only in and out again, so many times. Together with --sweep.
+        if (OS.GetCmdlineUserArgs().FirstOrDefault(o => o.StartsWith("--more=")) is { } often)
+        {
+            await Press("REPLAYS");
+            for (int n = 1; n <= int.Parse(often[7..]); n++)
+            {
+                await Press("Watch");
+                await Begun();
+                await Tap(Key.Escape);
+                await Until(() => Running() == null, 300);
+                if (n % 10 == 0) GD.Print($"     {n} times in and out");
+            }
+            return;
+        }
+
         // ---- Watching it to the end at 16x ----
 
         await Press("REPLAYS");
         await Frames(3);
-        Check("the page tells the map, the countries, the result, the length and the date", Says(played.Setup.Map) && Says("Egypt vs Germany") && Says(played.Winner == 0 ? "Won" : "Lost") && Says(Replays.TimeOf(played.World.Tick)) && Says(Records.DayAndTime(list[0].Head!.Played)));
+        Check("the page tells the map, the countries, the result, the length and the date", Says(played.Setup.Map) && Flags().SequenceEqual(["egypt", "germany"]) && Says(played.Winner == 0 ? "Won" : "Lost") && Says(Replays.TimeOf(played.World.Tick)) && Says(Records.Moment(list[0].Head!.Played)));
         Shoot("replays");
         await Press("Watch");
         battle = await Begun();
@@ -245,7 +260,6 @@ public partial class SelfTest
         Check("while it can still be played on, only the own team can be looked through", show.OnlyOwn && !battle.Now.Open && main.Hud!.Part<ReplayBar>().EyeBoxes.Keys.SequenceEqual([0]));
         await Tap(Key.Escape);
         await Until(() => Running() == null, 300);
-
         // ---- The page ----
 
         await Press("Lock");
@@ -281,6 +295,7 @@ public partial class SelfTest
 
         int Mine(Role role) => Enumerable.Range(0, battle.Match.World.Count).FirstOrDefault(i => battle.Match.World.Alive[i] && battle.Match.World.Player[i] == Battle.Player && battle.Match.World.TypeOf(i).Role == role, -1);
         Battle? Running() => main.GetChildren().OfType<Battle>().LastOrDefault(b => !b.IsQueuedForDeletion());
+        IEnumerable<string> Flags() => Find<PauseScreen.FlagFrame>(main).Where(f => f.IsVisibleInTree()).Select(f => f.Nation.Id);
         bool Says(string text) => Find<Label>(main).Any(l => l.IsVisibleInTree() && string.Equals(l.Text, text, StringComparison.OrdinalIgnoreCase));
         ulong Settled() { battle.SkipTo(0); return battle.Match.Fingerprint(); }
 

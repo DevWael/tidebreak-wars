@@ -239,7 +239,7 @@ On December 28, 2026 the start places of the four big maps were made fairer. No 
 
 ## The map file
 
-For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` reads them.
+For whoever makes maps. `tools/maps/pack.py` writes these files; `MapFile.cs` and `ViewFile.cs` read them. **Run `tools/maps/tight.sh` when new files are in their places.** It packs them once more, 40 % smaller and without losing anything ([download-parts.md](download-parts.md)). The game reads both forms, and `tools/check.py` says when it was forgotten.
 
 **`data/maps/NAME.land`**: four letters `LAND`, width and height in cells (two bytes each, the low one first), then packed with gzip the height of each cell in mm (two bytes, as the difference to the cell on its left) and after all heights the kind of ground of each cell (one byte, the row in `data/game/ground.csv`).
 

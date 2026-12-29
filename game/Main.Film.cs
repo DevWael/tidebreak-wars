@@ -39,7 +39,7 @@ public partial class Main
         _loading = true;
         var screen = new LoadingScreen(tape.Setup);
         Show(screen);
-        screen.Show(T("Loading"), 0.04f);
+        screen.Show(0.04f);
         FilmWork? work = _filmWork;
         if (work?.Show.Tape != tape)
         {
@@ -59,7 +59,7 @@ public partial class Main
         }
         while (!work!.CanBegin && !work.Failed)
         {
-            screen.Show(T("Loading"), 0.05f + 0.93f * work.Done);
+            screen.Show(0.05f + 0.93f * work.Done);
             if (!await Goes()) { work.Dispose(); return; }
         }
         _loading = false;

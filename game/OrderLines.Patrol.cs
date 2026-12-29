@@ -74,7 +74,7 @@ public sealed partial class OrderLines
             DrawCircle(at, 14, new Color(isNext && !dry && !blocked ? colour : Dark, 0.9f * strength), true, -1, true);
             DrawArc(at, 14, 0, Mathf.Tau, 32, new Color(ring, strength), 2.5f, true);
             if (blocked || dry) Icon(this, blocked ? "blocked" : "wave", at, 18, new Color(ring, strength));
-            else Plain(this, at + new Vector2(0, 6.5f), $"{NumberOf(steps, n)}", 19, new Color(isNext ? Dark : colour, strength), HorizontalAlignment.Center, Strong);
+            else Plain(this, at + new Vector2(0, 6.5f), $"{NumberOf(steps, n)}", Kit.Small, new Color(isNext ? Dark : colour, strength), HorizontalAlignment.Center, Strong);
             Explain(at, leg, blocked, dry);
         }
         if (OnScreen(Battle.GroundOf(start)) is { } first)
@@ -163,9 +163,9 @@ public sealed partial class OrderLines
         {
             Vector2 corner = sign + new Vector2(13, -13);
             DrawCircle(corner, 9, new Color(colour, strength), true, -1, true);
-            Plain(this, corner + new Vector2(0, 5.5f), $"{NumberOf(steps, n)}", 15, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
+            Plain(this, corner + new Vector2(0, 5.5f), $"{NumberOf(steps, n)}", Kit.Mark, new Color(Dark, strength), HorizontalAlignment.Center, Strong);
         }
-        if (details) Plate(this, sign + new Vector2(30, 6), T($"stay with {type.Name}"), 17, new Color(Ink, strength));
+        if (details) Plate(this, sign + new Vector2(30, 6), T($"stay with {type.Name}"), Kit.Mark, new Color(Ink, strength));
         StepsShown++;
         StandingShown = StandingShown with { Friends = StandingShown.Friends + 1 };
     }
