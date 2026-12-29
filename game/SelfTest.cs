@@ -1556,7 +1556,7 @@ public partial class SelfTest(Main main) : Node
         await Press("YOUR RECORD");
         await Frames(3);
         Shoot("record-one");
-        Check("the page shows the one match", Says("1") && Says("0 won") && Says("1 lost") && Says("0%") && Fits() && Inside());
+        Check("the page shows the one match", Says("1") && Says("0 of 1") && Says("0%") && Fits() && Inside());
         await Tap(Key.Escape);
         Check("Esc goes back to the first screen", Find<HomeScreen>(main).Any());
 
@@ -1567,14 +1567,18 @@ public partial class SelfTest(Main main) : Node
         {
             Video.Set(Setting.InterfaceSize, size);
             await Frames(4);
-            foreach ((string group, string first, string strange) in new[] { ("Countries", "United States", "The United Islands Of The Southern Sea"), ("Levels", "Easy", "Grand Admiral of the Fleet"), ("Maps", MatchChoice.Maps[0].Title, "The long shore between the two old lighthouses"), ("Kinds of match", "With bases", "King of the harbour with eight teams") })
+            foreach ((string group, string first, string strange) in new[] { ("Countries", "United States", "The United Islands Of The Southern Sea"), ("Levels", "Easy", "Grand Admiral of the Fleet"), ("Coasts", MatchChoice.Maps[0].Title, "The long shore between the two old lighthouses"), ("Kinds of match", "With bases", "King of the harbour with eight teams") })
             {
                 await Press(group);
                 await Frames(3);
                 Shoot($"record-{group.ToLower().Replace(' ', '-')}-{name}");
-                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says($"{Records.Book.Tally.All.Won:N0} won") && Says(first) && Says(strange) && Fits() && Inside());
+                Check($"{group} of 1,000 matches fit at the {name} size, unknown names too", Says($"{Records.Book.Tally.All.Won:N0} of 1,000") && Says(first) && Says(strange) && Fits() && Inside());
             }
             Check("a table of few rows needs no scroll bar", !Find<ScrollContainer>(main).First().GetVScrollBar().Visible);
+            await Press("Last matches");
+            await Frames(3);
+            Shoot($"record-last-matches-{name}");
+            Check($"the last matches fit at the {name} size", Says("The newest 50 of 1,000") && Fits() && Inside());
             Check("only the newest matches are listed", Find<Label>(main).Count() < 700, $"{Find<Label>(main).Count()} labels");
             await Tap(Key.Delete);
             await Frames(2);
@@ -1734,7 +1738,7 @@ public partial class SelfTest(Main main) : Node
                 await Tap(Key.Delete);
                 Check("the key Del deletes nothing while no matches are seen", FindButton(main, "Keep it") == null);
                 await Press("Record");
-                Check("Record leads back to its page", Says(what == "none" ? "NO MATCHES YET" : "LAST MATCHES") && Cards().Length == 0);
+                Check("Record leads back to its page", (what == "none" ? Says("NO MATCHES YET") : FindButton(main, "Last matches") != null) && Cards().Length == 0);
             }
             Vector2 toMedals = FindButton(main, "Medals")!.GetGlobalRect().GetCenter();
             await Press("Delete the record");
