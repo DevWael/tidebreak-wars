@@ -19,12 +19,12 @@ public partial class SpeedTest
     internal static bool GoesOn()
     {
         using var file = new ConfigFile();
-        if (file.Load(Between) != Error.Ok) return false;
+        if (!file.LoadWhole(Between)) return false;
         int next = file.GetValue("parts", "Next", 0).AsInt32();
         if (next is < 2 or > 3 || Time.GetUnixTimeFromSystem() - file.GetValue("parts", "At", 0.0).AsDouble() is < 0 or > 120) return false;
         Here = next;
         file.SetValue("parts", "Next", 0);
-        file.Save(Between);
+        file.SaveWhole(Between);
         return true;
     }
 
@@ -122,8 +122,9 @@ public partial class SpeedTest
     /// <summary>Whether a way is clearly better: it stops less, or as much and is quicker.</summary>
     internal static bool Better(Way one, Way other, double by = 3) => one.Held < other.Held - by || one.Held < other.Held + by && one.Usual < other.Usual * 0.95;
 
-    // All points only when they cost nothing.
-    private bool BestPoints() => Of("all points, two on their way, V-Sync on") is { } all && Of("half of the points, two on their way, V-Sync on") is { } half ? !Better(half, all) : WindowPoints.All; // no text
+    // All points only when they cost nothing. With V-Sync both can show as many pictures while the graphics card works much more for one of them.
+    private bool BestPoints() => Of("all points, two on their way, V-Sync on") is { } all && Of("half of the points, two on their way, V-Sync on") is { } half ? AllAreFree(all, half) : WindowPoints.All; // no text
+    internal static bool AllAreFree(Way all, Way half) => !Better(half, all) && all.Card < half.Card * 1.1;
 
     /// <summary>What a change in the middle of a battle costs: the longest picture after it, beside a usual one.</summary>
     private async Task Steps()
@@ -178,7 +179,7 @@ public partial class SpeedTest
             Way w = _ways[n];
             file.SetValue("ways", $"w{n:D2}", new Godot.Collections.Array { w.Id, w.Usual, w.Held, w.Stops, w.Longest, w.Waiting, w.Card });
         }
-        file.Save(Between);
+        file.SaveWhole(Between);
         using var whole = Godot.FileAccess.Open("user://speed-test.txt", Godot.FileAccess.ModeFlags.Write); // if the next part never comes
         whole?.StoreString(_report.ToString());
     }
@@ -189,7 +190,7 @@ public partial class SpeedTest
     private bool ReadParts()
     {
         using var file = new ConfigFile();
-        if (file.Load(Between) != Error.Ok) return false;
+        if (!file.LoadWhole(Between)) return false;
         _report.Append(file.GetValue("parts", "Report", "").AsString());
         _summary.AddRange(file.GetValue("parts", "Summary", System.Array.Empty<string>()).AsStringArray());
         _quick = file.GetValue("parts", "Quick", false).AsBool();
