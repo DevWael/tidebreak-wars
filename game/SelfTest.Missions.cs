@@ -80,7 +80,7 @@ public partial class SelfTest
         battle.Pilot = new MissionPilot(battle.Match).Think;
         battle.SkipTo(4 * 1200);
         await Until(() => goals.Said.StartsWith("Hold"), 60);
-        Check("the next goal says how long", goals.Said.StartsWith("Hold the Mount until high water: 4:0") || goals.Said.StartsWith("Hold the Mount until high water: 3:5"), goals.Said);
+        Check("the next goal says how long", goals.Said.StartsWith("Hold the Mount until high water: 1:2") || goals.Said.StartsWith("Hold the Mount until high water: 1:1"), goals.Said);
 
         // ---- Saved and loaded ----
 

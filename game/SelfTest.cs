@@ -161,6 +161,7 @@ public partial class SelfTest(Main main) : Node
     {
         if (OS.GetCmdlineUserArgs().Contains("--only=bases")) { await CheckBases(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=rebuild")) { foreach (string country in new[] { "france", "china" }) await CheckRebuild(country); await CheckLastStand(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=firsthour")) { await CheckFirstHour(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=pad")) { await CheckPad(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=cleanup")) { await CheckCleanUp(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=hands")) { await CheckHands(); CheckErrors(); return; }
@@ -201,6 +202,8 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=own")) { await CheckOwn(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=own-match")) { await CheckOwnMatch(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=together")) { await CheckTogether(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=alliance")) { await CheckAlliance(); CheckErrors(); return; }
+        if (OS.GetCmdlineUserArgs().Contains("--only=duo")) { await CheckDuo(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=friends")) { await CheckFriends(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=wishes")) { await CheckWishes(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=players")) { await CheckPlayers(); CheckErrors(); return; }
@@ -229,9 +232,9 @@ public partial class SelfTest(Main main) : Node
         if (OS.GetCmdlineUserArgs().Contains("--only=units")) { await CheckUnits(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=narrator")) { await CheckNarrator(); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=commanders")) { await CheckCommanders(); CheckErrors(); return; }
-        // Twelve languages take too long for one part: each of the three reads every third.
-        for (int third = 0; third < 3; third++)
-            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(third == 0 ? "" : $"{third + 1}")}")) { await CheckLanguages(third); CheckErrors(); return; }
+        // Twelve languages take too long for one part: each of the four reads every fourth.
+        for (int quarter = 0; quarter < 4; quarter++)
+            if (OS.GetCmdlineUserArgs().Contains($"--only=languages{(quarter == 0 ? "" : $"{quarter + 1}")}")) { await CheckLanguages(quarter); CheckErrors(); return; }
         if (OS.GetCmdlineUserArgs().Contains("--only=guide")) { await FollowTheGuide(); CheckErrors(); return; }
         Check("there is a part with this name", false, string.Join(' ', OS.GetCmdlineUserArgs()));
     }

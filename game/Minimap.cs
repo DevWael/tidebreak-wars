@@ -226,13 +226,19 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 // Your own are lighter than land and sea.
                 bool chosen = mine && Battle.Selected.Contains(i);
                 // Of those that stand as one crowd only a few have a mark: nobody can count them here, and the enemy among them must be seen.
-                if (ours) { float apart = layer == Mover.Foot ? 25 : 60; if (_dots.Exists(d => d.Kind == layer && d.At.DistanceSquaredTo(at) < apart)) continue; _dots.Add((layer, at)); }
+                if (ours) { float apart = layer == Mover.Foot ? 25 : 60; if (IsCrowded(layer, at, apart)) continue; _dots.Add((layer, at)); }
                 float size = MapMarks.SizeOf(Battle.Match.World.Types[now.Type[i]]) * (ours ? 1.15f : 1.5f);
                 // With several enemies it matters more whose it is than what it is.
                 if (Sides.Many && !own) { _marks.AddSign(Sides.SignOf(now.Team[i]), at, Math.Max(3.4f, size * 0.95f), Sides.ColourOf(now.Player[i]), Edge); continue; }
                 _marks.Add(MapMarks.Of(layer, own), at, layer == Mover.Foot && !own ? 0 : now.Heading[i], size, chosen ? Colors.White : mine ? Sides.ColourOf(now.Player[i]).Lightened(0.4f) : Sides.ColourOf(now.Player[i]), chosen ? new Color("1c6fb5") : Edge);
             }
         _marks.Draw(this);
+    }
+
+    private bool IsCrowded(Mover layer, Vector2 at, float apart)
+    {
+        foreach ((Mover kind, Vector2 other) in _dots) if (kind == layer && other.DistanceSquaredTo(at) < apart) return true;
+        return false;
     }
 
     /// <summary>What the map leaves of its room is under clouds, as all that nobody has seen: the edge of the clouds goes on there as in a mirror.</summary>
@@ -340,6 +346,12 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
         PaintAllies(now, box, scale);
         if (now.Wave is { } wave) PaintWave(now, wave, box.Position, scale);
         if (now.Sight is { } sight) GoalPanel.Mark(this, box.Position + new Vector2(sight.X, sight.Z) * scale, 12, Clock * 2);
+        if (now.FriendDuty is { Place: { } his } && now.FriendDuty.Number != now.Duty?.Number) // his goal is a ring in his colour, and does not beat
+        {
+            Vector2 at = box.Position + new Vector2(his.X, his.Z) * scale;
+            DrawCircle(at, 7, new Color(Dark, 0.9f), true, -1, true);
+            DrawArc(at, 5, 0, Mathf.Tau, 24, Sides.ColourOf(Battle.Match.FriendOf(Battle.Player)), 2.6f, true);
+        }
         if (now.Duty is { Place: { } goal }) GoalPanel.Mark(this, box.Position + new Vector2(goal.X, goal.Z) * scale, 9, Clock);
         if (Battle.Match.HasWild) PaintWild(now, box.Position, scale);
         // Where a strike will hit, for everybody, and where fallout lies.
