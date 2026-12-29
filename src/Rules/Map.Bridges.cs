@@ -70,13 +70,9 @@ public sealed partial class Map
             Floor[cell] = FloorOf(cell);
             for (int m = 0; m < 4; m++) CloseTimes((Mover)m, cell);
         }
-        foreach (Mover mover in _movers)
-        {
-            foreach (int cell in bridge.Cells)
-                for (int n = 0; n < 9; n++) FindSteps(mover, cell + (n / 3 - 1) * Width + n % 3 - 1);
-            FindRegions(mover);
-            FindRetreatTimes(mover);
-        }
+        FindStepsAround(bridge.Cells);
+        Parallel.ForEach(_movers, FindRegions);
+        FindRetreatTimes();
         Blocks?.Renew(bridge.Cells.Min(c => c % Width) - 1, bridge.Cells.Min() / Width - 1, bridge.Cells.Max(c => c % Width) + 1, bridge.Cells.Max() / Width + 1);
     }
 }

@@ -58,6 +58,7 @@ public static class Beside
         NewCoast.Coast.StopAll();
         tree.Paused = true; // no new tick of a match
         ulong began = Time.GetTicksMsec();
+        long last = AwaitEngine();
         bool gone = SelfTest.Started;
         do
         {
@@ -69,8 +70,20 @@ public static class Beside
         while (Busy > 0 && Time.GetTicksMsec() - began < LongestWait * 1000);
         GD.Print($"closed after {Time.GetTicksMsec() - began} ms"); // no text
         if (Busy > 0) GD.PushWarning($"{Busy} pieces of work still went on at the end: {Names}");
+        if (WorkerThreadPool.IsTaskCompleted(last)) WorkerThreadPool.WaitForTaskCompletion(last);
         TidyUp();
         tree.Quit(code);
+    }
+
+    /// <summary>
+    /// For some seconds after a match has begun the engine makes faster shaders for what is there already. When it is taken down while some of them still wait
+    /// for their turn, it waits for ever (Godot 4.8). This takes its place behind the last of them.
+    /// </summary>
+    private static long AwaitEngine()
+    {
+        var turn = new TaskCompletionSource();
+        Known(turn.Task, "Godot", "shaders"); // no text
+        return WorkerThreadPool.AddTask(Callable.From(turn.SetResult), highPriority: false);
     }
 
     /// <summary>Who has pressed Quit sees and hears nothing more of the game, however long the rest takes: no sound, a black picture, and the window goes down. The main window cannot be hidden.</summary>
