@@ -22,7 +22,7 @@ internal enum Thought
 public sealed partial class Builder
 {
     /// <summary>For the match tool: the thoughts that a player has. In the game nobody sets it.</summary>
-    internal static Func<Match, byte, Thought>? ThinksOf;
+    internal static Func<Match, byte, Thought?>? ThinksOf;
 
     private readonly Thought _thoughts;
 
@@ -32,6 +32,10 @@ public sealed partial class Builder
         BotLevel.Admiral => Thought.All,
         _ => Thought.None,
     });
+
+    /// <summary>For tests.</summary>
+    internal Thought Thoughts => _thoughts;
+    internal int GapInTheSky => _gap[0];
 
     private bool Has(Thought thought) => (_thoughts & thought) != 0;
 
