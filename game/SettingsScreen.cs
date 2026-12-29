@@ -14,9 +14,8 @@ public partial class SettingsScreen(bool overBattle) : Control
     private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("View"), N("Controls")];
 
     private const int KeyWide = 146, ValueWide = 272;
-    /// <summary>The pages of keys have lower lines: they are lists of sixteen. Where there are few, they take the room of the page. The others are as high as the longest of them allows.</summary>
-    private static float RowHigh => Current is Tab.Gameplay or Tab.View ? Kit.High + (Menu.Tight ? 12 : 28)
-        : Current == Tab.Sound && !Menu.Tight ? Kit.High + 8
+    /// <summary>The pages of keys have lower lines: they are lists of sixteen. The others are as high as the longest of them allows.</summary>
+    private static float RowHigh => Current == Tab.Sound && !Menu.Tight ? Kit.High + 8
         : Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
         : Kit.High + (Menu.Tight ? 0 : (int)Math.Clamp(12 + (((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y - 1080) / 10, 4, 12));
 
@@ -64,7 +63,6 @@ public partial class SettingsScreen(bool overBattle) : Control
         language.ToggleMode = true;
         _tabs.Add(language);
         _all = Menu.Row(body, 16);
-        _all.SizeFlagsVertical = SizeFlags.ExpandFill;
         _foot = SlabFoot.Under(body, GoBack);
         Video.Changed += Refresh;
         Hdr.Changed += Refresh;
@@ -80,8 +78,10 @@ public partial class SettingsScreen(bool overBattle) : Control
         Current = tab;
         foreach (Node old in _all.GetChildren()) { _all.RemoveChild(old); old.QueueFree(); }
         (_demo, _facts, _rate, _title, _note, _help) = (null, null, null, null, null, null);
+        // The panels end below the last line. Only the controls have a picture that takes the rest of the page.
+        _all.SizeFlagsVertical = tab == Tab.Controls ? SizeFlags.ExpandFill : SizeFlags.ShrinkBegin;
         bool beside = tab is Tab.Graphics or Tab.Video or Tab.Sound;
-        _rows = _page = Menu.Panel(_all, Menu.Tight ? 4 : 8, !beside ? 0 : tab == Tab.Graphics ? Menu.Tight ? 1000 : 1140 : 840, !beside, 24, Menu.Tight ? 12 : 20);
+        _rows = _page = Menu.Panel(_all, Menu.Tight ? 4 : 8, tab is Tab.Gameplay or Tab.View ? Menu.Tight ? 0 : 1240 : !beside ? 0 : tab == Tab.Graphics ? Menu.Tight ? 1000 : 1140 : Menu.Tight ? 840 : 700, !beside && (Menu.Tight || tab is not (Tab.Gameplay or Tab.View)), 24, Menu.Tight ? 12 : 20);
         _values.Clear();
         _switches.Clear();
         _keys.Clear();
@@ -291,10 +291,10 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Makes.Select(m => m.Name)], () => Array.FindIndex(Settings.Makes, m => m.Count == Settings.AtOnce), n => Settings.SetAtOnce(Settings.Makes[n].Count), Array.FindIndex(Settings.Makes, m => m.Count == 1));
         Choice("NewStance", T("Stance of new units"), T("Guard: fight near. Aggressive: chase. Hold ground: never move."),
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance), Array.FindIndex(Settings.Stances, s => s.Stance == Stance.Guard));
-        AddHabits(Habit.AllAbilities, Habit.GoHome, Habit.PauseAway);
+        AddHabits(Habit.AllAbilities, Habit.GoHome);
         _rows = columns[1];
         Head(T("Your matches"));
-        AddHabits(Habit.AutoSave);
+        AddHabits(Habit.AutoSave, Habit.PauseAway);
         Choice("Record", T("Your record"), T("Off: no new matches and medals are saved."), // no text
             [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording), (int)Recording.On);
         Choice("Commanders", T("Enemy commanders"), T("At the start and the end of a match."), // no text
@@ -462,8 +462,13 @@ public partial class SettingsScreen(bool overBattle) : Control
         HBoxContainer row = Menu.Row(back, 8);
         row.MouseFilter = MouseFilterEnum.Pass;
         row.CustomMinimumSize = new Vector2(0, RowHigh);
-        row.AddChild(new ChangedDot(changed ?? (() => false)));
-        Menu.Fitted(Menu.Words(row, name, Kit.Text), Kit.Text);
+        Label words = Menu.Fitted(Menu.Words(row, name, Kit.Text), Kit.Text);
+        if (changed == null) return row;
+        // The dot hangs before the edge at which the names and their heading begin.
+        var dot = new ChangedDot(changed);
+        words.AddChild(dot);
+        dot.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterLeft);
+        (dot.OffsetLeft, dot.OffsetRight, dot.OffsetTop, dot.OffsetBottom) = (-17, -5, -6, 6);
         return row;
     }
 
