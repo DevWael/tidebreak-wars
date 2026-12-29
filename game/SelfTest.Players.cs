@@ -19,6 +19,21 @@ public partial class SelfTest
         async Task<bool> There(int computer, string choice) { await Hit($"Country{computer}"); bool there = Find<Button>(main).Any(b => b.Name == choice && b.IsVisibleInTree()); await Tap(Key.Escape); await Frames(3); return there; }
         string Teams(MatchSetup of) => string.Join(" ", of.Players.Select(p => $"{p.Side}{(p.Computer == null ? "P" : $"{p.Computer}"[..1])}"));
         await CheckMaps();
+        // The words of a player stand in the same columns with one enemy and with seven, on a high band and on a low one.
+        var columns = new HashSet<SidesScreen.Form>();
+        foreach (string teams in (string[])["Usual1", "Usual011", "Usual0001111", "Usual1111111"])
+        {
+            MatchChoice.SetMap(MatchChoice.Open.First(m => m.Starts.Length == 8).Title);
+            MatchChoice.Arrange([.. teams[5..].Select(t => t - '0')]);
+            main.ShowStart();
+            await Frames(4);
+            foreach (SidesScreen.Band band in Find<SidesScreen.Band>(main).Where(b => b.IsVisibleInTree())) columns.Add(band.Columns with { Foes = false });
+        }
+        Check("flag, disc, name and level stand in the same columns at every size of the teams", columns.Count == 1, string.Join(", ", columns));
+        MatchChoice.Arrange([1]);
+        MatchChoice.SetMap(MatchChoice.FirstMap);
+        main.ShowStart();
+        await Frames(4);
         MatchSetup duel = MatchChoice.Setup(7);
         Check("nobody has to know of it: the first choice is one computer", !MatchChoice.Many && duel.Players.Length == 2 && MatchChoice.Line == "1 against 1");
 
