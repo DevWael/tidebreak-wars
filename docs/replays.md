@@ -8,6 +8,7 @@ Every match is kept by itself and can be watched again.
 | --- | --- |
 | The page | REPLAYS on the first screen: map, countries, result, length and date of each match |
 | Which matches | The last 20. A locked one stays until you unlock or delete it, and does not count among the 20 |
+| The whole match at one look | A press on the picture of the map: [story.md](story.md) |
 | Watch | The button, Enter or a double click. Esc or the arrow at the left of the bar leads back |
 | Stand still, slower, faster | The bar below, or the same keys as in a match. From half to 16 times the speed |
 | Jump | A click on the line, or pull its handle. At the end the button plays it from the start |

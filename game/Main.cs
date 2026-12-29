@@ -64,6 +64,7 @@ public partial class Main : Node
         else if (arguments.FirstOrDefault(a => a.StartsWith("--stage=")) is { } stage) AddChild(new Stage(this, stage[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--range=")) is { } range) AddChild(new Range(this, range[8..]));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--curtain=")) is { } curtain) AddChild(new Curtain(this, curtain[10..]));
+        else if (arguments.FirstOrDefault(a => a.StartsWith("--saga=")) is { } saga) AddChild(new StoryLook(this, saga[7..]));
         else if (arguments.Any(a => a.StartsWith("--match-film="))) AddChild(new FilmStrip(this));
         else if (arguments.Any(a => a.StartsWith("--photos="))) AddChild(new PhotoStrip(this));
         else if (arguments.FirstOrDefault(a => a.StartsWith("--film=")) is { } film) AddChild(new Film(this, film[7..]));
@@ -309,10 +310,10 @@ public partial class Main : Node
 
     /// <param name="saved">What the screen remembers, when the match comes out of a save.</param>
     /// <param name="replay">The match is only shown.</param>
-    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null)
+    private async Task Build(MatchSetup setup, Func<MatchState> begin, SavedBattle? saved = null, Showing? replay = null, Session? together = null, int player = 0, Chronicle? chronicle = null, IReadOnlyDictionary<int, string>? persons = null, (int Player, Vector2 Place)? whatIf = null)
     {
         LoadClock.Start();
-        Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? 0);
+        Battle.Player = (byte)(together != null ? player : saved?.Head.Me ?? replay?.Head.Me ?? whatIf?.Player ?? 0);
         byte me = Battle.Player;
         var screen = new LoadingScreen(setup);
         Show(screen);
@@ -334,15 +335,17 @@ public partial class Main : Node
         });
         while (!land.IsCompleted) if (!await Frame()) return;
         if (!await Step(T("Loading"), 0.55f)) return;
-        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together }));
+        LoadClock.Of("the battle", () => Begin(new Battle(land.Result, saved: saved, replay: replay, projector: replay == null ? null : new Projector(replay.Tape), chronicle: chronicle) { Together = together, WhatIf = whatIf != null }));
         Battle battle = _battle!;
         if (!await Step(T("Loading"), 0.8f)) { battle.Free(); return; }
         LoadClock.Of("the world of the battle", Enter);
         if (saved == null) battle.FollowSettings();
-        if (saved == null) battle.AwaitFirstOrder(false);
+        if (saved == null) battle.AwaitFirstOrder(whatIf != null);
+        if (whatIf is { Place.X: >= 0 } there) battle.LookAt(there.Place);
+        if (whatIf != null) foreach (Highlight gone in chronicle!.Highlights.Where(h => h.Kind == HighlightKind.TeamOut)) battle.Course.FellAt[gone.Player] = gone.Tick; // the table at the end names who fell before that
         battle.Paused = true;
         // Beside the first pictures. A sharp battle has none: its R begins again in one second.
-        Task<bool> start = saved == null && replay == null && together == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
+        Task<bool> start = saved == null && replay == null && together == null && whatIf == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);
         if (!await Step(T("Loading"), 1)) return;
         for (int n = 0; n < 3; n++) if (!await Frame()) return;
         battle.HurryOverture();
@@ -662,10 +665,11 @@ public partial class Main : Node
 
         void ShowTable()
         {
-            var result = new ResultScreen(battle, news, medals) { Still = _still, Story = _story, Told = StoryTold };
+            var result = new ResultScreen(battle, news, medals) { Still = _still, Story = _story, Told = StoryTold, Saga = SagaNow };
             result.Replayed += turn => WatchMoment(turn, ShowTable);
             bool teams = battle.Match.Players.Length > 2 || battle.Match.Survival != null;
             if (_matchFilm != null) result.Film += () => FilmMatch(ShowTable);
+            if (_matchFilm != null) result.Opened += seconds => ShowStory(ShowTable, seconds);
             result.Again += () => { if (battle.Match.Setup.Day != 0) LoadMatch(battle.Match.Setup); else if (teams) LoadMatch(battle.Match.Setup with { Seed = NewSeed() }); else LoadMatch(); };
             result.Elsewhere += () => { MatchChoice.DrawCoast(); LoadMatch(); };
             result.Harder += () =>
@@ -711,7 +715,7 @@ public partial class Main : Node
         if (_battle != null && Hud != null && IsInstanceValid(Hud)) Hud.Visible = false; // a menu and the panels of the battle do not mix
     }
 
-    private void Close()
+    internal void Close()
     {
         StopTelling();
         _screen?.QueueFree();
