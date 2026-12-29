@@ -91,6 +91,7 @@ public partial class Firsts(Main main, string parts) : Node
         MatchSetup setup = (Main.WantedTeams(3, false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
+        if (part == "steps") Graphics.Adapts = true; // no text
         await main.TimeLoading(map, setup);
         _battle = main.Running!;
         _counts = true;
@@ -104,6 +105,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
             case "lower": await Lower(); break;
             case "settings": await Settings(); break;
+            case "steps": await Steps(); break;
             default: GD.Print($"no part {part}"); break;
         }
         _counts = false;
@@ -211,6 +213,25 @@ public partial class Firsts(Main main, string parts) : Node
             for (int n = 0; n < 6; n++) { long one = Stopwatch.GetTimestamp(); await Frames(1); first = Math.Max(first, Stopwatch.GetElapsedTime(one).TotalMilliseconds); }
             GD.Print($"LOWER {_what}: {Shaders - before} shaders, {Graphics.Compiled() - all} with the faster ones, longest picture {first:F0} ms, {Stopwatch.GetElapsedTime(from).TotalSeconds:F1} s");
             await Wait(8);
+        }
+    }
+
+    // The game goes down by itself, as on a computer that is too slow, and this one is without a graphics card: how many shaders each step makes anew.
+    private async Task Steps()
+    {
+        Video.SetPreset(0, save: false);
+        await Wait(15);
+        float lines = Video.DrawnLines;
+        ulong shaders = Shaders;
+        Video.Changed += Tell;
+        await Wait(Option("minutes", "3").ToFloat() * 60);
+        Video.Changed -= Tell;
+        GD.Print($"STEP end: {Shaders - shaders} shaders since the last one"); // no text
+
+        void Tell()
+        {
+            GD.Print($"STEP {_battle.Now.Tick / (double)Tide.TicksPerSecond:F0} s, {lines:F0} to {Video.DrawnLines:F0} lines, before it {Shaders - shaders} shaders since the last one"); // no text
+            (lines, shaders) = (Video.DrawnLines, Shaders);
         }
     }
 

@@ -1,7 +1,7 @@
 namespace TidebreakWars.Rules;
 
 // What a computer asks many times while it thinks once, and what stays the same meanwhile. It is worked out at the first question.
-// Nothing here changes what it decides, and nothing is saved: LeftOut.cs names these fields.
+// Nothing here changes what it decides. It is saved like everything else: a computer can come in the middle of a match, and then nothing of it may be left out.
 public sealed partial class Builder
 {
     private int _base, _baseAt = -1;                                    // see Base, and the tick for which it holds

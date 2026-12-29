@@ -113,6 +113,8 @@ public sealed class PowerMind
                 if (_match.AimAt(power, cells, deep) is { } places && Worth(power, places, _world.Tick + power.Warning, most) is var worth && worth > most) (most, best) = (worth, new Plan(_world.Type[building], power, cells));
             if (deep != null) System.Buffers.ArrayPool<int>.Shared.Return(deep);
         }
+        _theirsByX.Clear();
+        _ownByX.Clear();
         if (best is not { } plan) return;
         _match.Give(new Command(_player, OrderKind.Strike, plan.Cells[0], -1, plan.Power.Aim == Aim.Places ? plan.Cells : [], CellEnd: plan.Cells.Length > 1 ? plan.Cells[1] : -1, Type: plan.Type));
     }
