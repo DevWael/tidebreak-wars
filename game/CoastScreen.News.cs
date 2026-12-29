@@ -22,17 +22,17 @@ public sealed partial class CoastScreen
     {
         _news = new Queue<Beat>();
         // The map as it was before: the last changes are taken back. Whoever was away sees what he missed first, a region at a time.
-        int since = _friends != null && !_war.Over ? Wars.NewSince(_friends.Alliance) : _war.Round - 1; // the end tells the whole war anyway
+        int seen = _friends != null && !_war.Over ? Wars.Seen(_friends.Alliance) : _war.Told; // the end tells the whole war anyway
+        Change[] missed = [.. _war.Story.Take(_war.Told).Skip(seen)];
         int[] before = [.. _war.Posts.Select(p => p.Owner)];
-        foreach (Change change in Enumerable.Reverse(_war.Story).TakeWhile(c => c.Round >= since)) before[change.Region] = change.From;
+        foreach (Change change in _war.Story.Skip(seen).Reverse()) before[change.Region] = change.From;
         for (int n = 0; n < before.Length; n++) if (before[n] != _view.OwnerOf(n)) _view.Flip(n, before[n], 1, false);
-        _view.Dark = CoastView.DarkOf(War.HourOf(since));
+        _view.Dark = CoastView.DarkOf(War.HourOf(missed.Length > 0 ? missed[0].Round : _war.Round - 1));
         _view.Look(null, 0, true);
         Add(0.7, () => { });
-        if (since < _war.Round - 1)
+        if (missed.Length > 0)
         {
-            ShowRound(since);
-            Change[] missed = [.. _war.Story.Where(c => c.Round >= since && c.Round < _war.Round - 1)];
+            ShowRound(missed[0].Round);
             foreach (Change change in missed) Again(change, Math.Clamp(8.0 / missed.Length, 0.16, 0.6), 1);
             Add(1.2, () => { ShowRound(_war.Round - 1); _view.Dark = CoastView.DarkOf(War.HourOf(_war.Round - 1)); });
         }

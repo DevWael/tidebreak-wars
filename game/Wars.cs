@@ -60,7 +60,7 @@ internal static class Wars
             if (Read(file) is { } kept)
             {
                 if (!war.IsFurther(kept)) return;
-                _new = (war.Id, war.NewSince(kept));
+                _seen = (war.Id, war.Shared(kept));
             }
             Alliance written = Alliance.Read(war.Write())!;
             written.CallOff();
@@ -87,9 +87,10 @@ internal static class Wars
 
     // ---- What was told already ----
 
-    private static (ulong War, int Round) _told, _new;
-    /// <summary>The first round that the player of this computer has not seen: the last one, or an earlier one when friends have played on without him.</summary>
-    public static int NewSince(Alliance war) => _new.War == war.Id ? Math.Min(_new.Round, war.War.Round - 1) : war.War.Round - 1;
+    private static (ulong War, int Round) _told;
+    private static (ulong War, int Changes) _seen;
+    /// <summary>So many changes of the map does the player of this computer know: all before the last round, or fewer when friends have played on without him.</summary>
+    public static int Seen(Alliance war) => _seen.War == war.Id ? Math.Min(_seen.Changes, war.War.Told) : war.War.Told;
     /// <summary>The news of a round are played once, also when the map is built anew.</summary>
     public static bool IsTold(Alliance war) => _told == (war.Id, war.War.Round);
     public static void Tell(Alliance war) => _told = (war.Id, war.War.Round);

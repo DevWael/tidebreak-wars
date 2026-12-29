@@ -174,12 +174,12 @@ public partial class SelfTest
         // The others have played on without me, and one of them brings it.
         Alliance on = Alliance.Read(host.War.Write())!;
         for (int n = 0; n < 4; n++) CoastSample.Round(on, n);
-        int known = host.War.War.Round;
+        int known = host.War.War.Round, seen = host.War.War.Story.Count;
         CoastScreen old = Coastal();
         host.SetWar(on);
-        Check("who was away sees what he missed, and who fought there", await Soon(() => host.War!.War.Round == known + 4 && Coastal() != old && Coastal() is { Plays: true, Recalls: >= 2 }) && Wars.NewSince(host.War!) == known, $"{known} {Wars.NewSince(host.War!)} {Coastal().Recalls}");
+        Check("who was away sees what he missed, and who fought there", await Soon(() => host.War!.War.Round == known + 4 && Coastal() != old && Coastal() is { Plays: true, Recalls: >= 2 }) && Wars.Seen(host.War!) == seen && seen < host.War!.War.Told, $"{known} {seen} {Wars.Seen(host.War!)} {Coastal().Recalls}");
         Shoot("alliance-missed");
-        Check("and then the map as it is", await Soon(() => !Coastal().Plays, 60) && Coast.Regions.All(r => Coastal().View.OwnerOf(r.Number) == host.War!.War.Posts[r.Number].Owner));
+        Check("and then the map as it is", await Soon(() => !Coastal().Plays, 60) && Coast.Regions.All(r => Coastal().View.OwnerOf(r.Number) == host.War!.War.Posts[r.Number].Owner), $"{Coastal().Plays} {string.Join(" ", Coast.Regions.Where(r => Coastal().View.OwnerOf(r.Number) != host.War!.War.Posts[r.Number].Owner).Select(r => $"{r.Number}: {Coastal().View.OwnerOf(r.Number)}, not {host.War!.War.Posts[r.Number].Owner}"))}");
 
         // ---- The end ----
 
@@ -191,7 +191,7 @@ public partial class SelfTest
         Coastal().Hurry();
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
-        Check("the end tells what each friend did in the whole war", Seen("New") != null && Reads("The coast is ours") && Reads("Beaten by us") && Reads("Lena") && Fits() && Inside());
+        Check("the end tells what each friend did in the whole war", Seen("New") != null && Reads("The coast is ours".Caps()) && Reads("Beaten by us") && Reads("Lena") && Fits() && Inside());
         Shoot("alliance-end");
         await Hit("New");
         Check("and another one can begin", await Soon(() => Seen("Begin") != null && host.War!.War.Round == 1));
