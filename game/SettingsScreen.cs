@@ -9,13 +9,15 @@ namespace TidebreakWars.Game;
 /// </summary>
 public partial class SettingsScreen(bool overBattle) : Control
 {
-    public enum Tab { Graphics, Video, Sound, Gameplay, Controls, Language }
+    public enum Tab { Graphics, Video, Sound, Gameplay, View, Controls, Language }
 
-    private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("Controls")];
+    private static readonly string[] TabNames = [N("Graphics"), N("Video"), N("Sound"), N("Gameplay"), N("View"), N("Controls")];
 
     private const int KeyWide = 146, ValueWide = 272;
-    /// <summary>The pages of keys have lower lines: they are lists of sixteen. The others are as high as the longest of them allows.</summary>
-    private static float RowHigh => Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
+    /// <summary>The pages of keys have lower lines: they are lists of sixteen. Where there are few, they take the room of the page. The others are as high as the longest of them allows.</summary>
+    private static float RowHigh => Current is Tab.Gameplay or Tab.View ? Kit.High + (Menu.Tight ? 12 : 28)
+        : Current == Tab.Sound && !Menu.Tight ? Kit.High + 8
+        : Current == Tab.Controls && _part > 0 && _part != PadPart ? Kit.Low + (Menu.Tight ? 0 : 4)
         : Kit.High + (Menu.Tight ? 0 : (int)Math.Clamp(12 + (((SceneTree)Engine.GetMainLoop()).Root.GetVisibleRect().Size.Y - 1080) / 10, 4, 12));
 
     /// <summary>The player comes back to the part they used last.</summary>
@@ -98,6 +100,7 @@ public partial class SettingsScreen(bool overBattle) : Control
             case Tab.Video: AddVideo(); ShowPicture(nameof(Setting.Mode), Setting.Mode); break;
             case Tab.Sound: AddSound(); ShowPicture("sound"); break; // no text
             case Tab.Gameplay: AddGameplay(); break;
+            case Tab.View: AddLooks(); break;
             case Tab.Controls: AddControls(); break;
             case Tab.Language: LanguageWindow.Fill(_page, () => Changed?.Invoke(), 5); break;
         }
@@ -127,9 +130,9 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         _foot.OnlyBack();
         if (tab == Tab.Language) return;
-        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), _ => T("Reset controls") }, "again", Reset);
+        _foot.Small(tab switch { Tab.Graphics => T("Reset graphics"), Tab.Video => T("Reset video"), Tab.Sound => T("Reset sound"), Tab.Gameplay => T("Reset gameplay"), Tab.View => T("Back to normal"), _ => T("Reset controls") }, "again", Reset);
         // Where nothing stands beside the lines, what there is to say about the one under the mouse stands here.
-        if (tab is Tab.Gameplay or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
+        if (tab is Tab.Gameplay or Tab.View or Tab.Controls) (_note = RecordScreen.Cut(Menu.Words(_foot.Keys, "", Kit.Text, Kit.Quiet))).HorizontalAlignment = HorizontalAlignment.Right;
         if (tab != Tab.Graphics || overBattle) return; // measuring would end the match
         Menu.Gap(_foot.Keys);
         _foot.Small(T("Speed test"), "clock", () => Measure?.Invoke(false));
@@ -140,15 +143,16 @@ public partial class SettingsScreen(bool overBattle) : Control
     {
         if (Current == Tab.Sound) { Settings.Reset(); Open(Tab.Sound); }
         else if (Current == Tab.Gameplay) { Settings.ResetGameplay(); Open(Tab.Gameplay); }
+        else if (Current == Tab.View) { Settings.ResetView(); Open(Tab.View); }
         else if (Current == Tab.Controls) { Settings.ResetControls(); Open(Tab.Controls); }
         else { Video.Reset(Current == Tab.Graphics); if (Current == Tab.Graphics) ShowPreset(); }
     }
 
     private void Head(string name)
     {
-        // Away from the lines above it, and near to its own.
+        // Away from the lines above it, nearer to its own, but not on them.
         var place = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("top", _rows.GetChildCount() == 0 ? 0 : Menu.Tight ? 16 : 40), ("bottom", -8)]) place.AddThemeConstantOverride("margin_" + side, room);
+        foreach ((string side, int room) in (ReadOnlySpan<(string, int)>)[("top", _rows.GetChildCount() == 0 ? 0 : Menu.Tight ? 16 : 28), ("bottom", Menu.Tight ? 4 : 8)]) place.AddThemeConstantOverride("margin_" + side, room);
         _rows.AddChild(place);
         Menu.Heading(place, name, Kit.Title);
     }
@@ -288,6 +292,24 @@ public partial class SettingsScreen(bool overBattle) : Control
         Choice("NewStance", T("Stance of new units"), T("Guard: fight near. Aggressive: chase. Hold ground: never move."),
             [.. Settings.Stances.Select(s => s.Name)], () => Array.FindIndex(Settings.Stances, s => s.Stance == Settings.NewStance), n => Settings.SetNewStance(Settings.Stances[n].Stance), Array.FindIndex(Settings.Stances, s => s.Stance == Stance.Guard));
         AddHabits(Habit.AllAbilities, Habit.GoHome, Habit.PauseAway);
+        _rows = columns[1];
+        Head(T("Your matches"));
+        AddHabits(Habit.AutoSave);
+        Choice("Record", T("Your record"), T("Off: no new matches and medals are saved."), // no text
+            [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording), (int)Recording.On);
+        Choice("Commanders", T("Enemy commanders"), T("At the start and the end of a match."), // no text
+            [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk), (int)CommanderTalk.Voice);
+        AddSwitch(Row(T("Rivals remember"), "", "", () => !Settings.RivalsRemember), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
+    }
+
+    // ---- What a match looks like ----
+
+    private void AddLooks()
+    {
+        VBoxContainer[] columns = Columns(_page);
+        Head(T("What you see"));
+        AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes, Habit.CameraShake, Habit.Scenes);
+        _rows = columns[1];
         Head(T("Camera at the start"));
         string back = T($"{Keys.Name(Act.ResetView)} brings this view back in a match.");
         Choice("Zoom", T("Distance"), back, [.. Settings.Zooms.Select(z => z.Name)], // no text
@@ -296,16 +318,6 @@ public partial class SettingsScreen(bool overBattle) : Control
             [.. Settings.Tilts.Select(t => Menu.Facts(Settings.NameOfTilt(t.Name), $"{t.Value:0}°"))], () => Array.FindIndex(Settings.Tilts, t => t.Value == Settings.Tilt), n => Settings.SetTilt(Settings.Tilts[n].Value), Array.FindIndex(Settings.Tilts, t => t.Value == Battle.NormalTilt));
         Choice("Turn", T("Rotation"), Pad.InUse ? $"{Pad.Sign(PadKey.LastEvent)} {T("Turn the view")}." : T($"In a match hold the wheel, or press {Keys.Name(Act.TurnLeft)} and {Keys.Name(Act.TurnRight)}."), // no text
             [.. Settings.Turns.Select(t => t.Name)], () => Array.FindIndex(Settings.Turns, t => t.Value == Settings.Turn), n => Settings.SetTurn(Settings.Turns[n].Value), Array.FindIndex(Settings.Turns, t => t.Value == 0));
-        _rows = columns[1];
-        Head(T("What you see"));
-        AddHabits(Habit.PlainSides, Habit.HealthBars, Habit.Hints, Habit.BrightFlashes, Habit.CameraShake, Habit.Scenes);
-        Head(T("Your matches"));
-        AddHabits(Habit.AutoSave);
-        Choice("Record", T("Your record"), T("Off: no new matches and medals are saved."), // no text
-            [.. Settings.Recordings.Select(r => r.Name)], () => (int)Settings.Recording, n => Settings.SetRecording(Settings.Recordings[n].Recording), (int)Recording.On);
-        Choice("Commanders", T("Enemy commanders"), T("At the start and the end of a match."), // no text
-            [.. Settings.CommanderTalks.Select(t => t.Name)], () => (int)Settings.CommanderTalk, n => Settings.SetCommanderTalk(Settings.CommanderTalks[n].Talk), (int)CommanderTalk.Voice);
-        AddSwitch(Row(T("Rivals remember"), "", "", () => !Settings.RivalsRemember), Settings.RivalsRemember, Settings.SetRivalsRemember).Name = "RivalsSwitch"; // no text
     }
 
     /// <summary>A setting with a few values.</summary>

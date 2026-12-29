@@ -657,14 +657,14 @@ public partial class SelfTest
     {
         PadQuick();
         Language.Tongue english = Language.Now;
-        string[] screens = ["home-continue", "rivals", "missions", "missions-won", "start", "opponent", "start-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "language"];
+        string[] screens = ["home-continue", "rivals", "missions", "missions-won", "start", "opponent", "start-eight", "players-list", "rules", "orders", "fixed", "pad", "pad-buttons", "help", "keys", "credits", "record", "record-delete", "medals", "daily", "saves", "saves-other", "saves-delete", "saves-name", "replays", "replays-delete", "graphics", "video", "sound", "gameplay", "view", "language"];
         await PadTap(JoyButton.DpadDown);
         foreach (Language.Tongue tongue in (Language.Tongue[])[english, Language.Find("ar")!])
         {
             Language.Use(tongue);
             foreach (string name in screens)
             {
-                if (name is "graphics" or "video" or "sound" or "gameplay" or "language")
+                if (name is "graphics" or "video" or "sound" or "gameplay" or "view" or "language")
                 {
                     main.Preview("pad");
                     await Frames(2);

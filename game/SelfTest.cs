@@ -1511,11 +1511,13 @@ public partial class SelfTest(Main main) : Node
         await Choose("RecordLess");
         await Choose("CommandersMore");
         await Choose("RivalsSwitch");
+        await Choose("AllAbilitiesSwitch");
+        await Choose("PauseAwaySwitch");
+        await Press("View");
+        await Frames(2);
         await Choose("ZoomLess");
         await Choose("TiltMore");
         await Choose("TurnMore");
-        await Choose("AllAbilitiesSwitch");
-        await Choose("PauseAwaySwitch");
         first &= Settings.Has(Habit.CameraShake);
         Settings.Set(Habit.CameraShake, false); // its switch is further down the page
         await Frames(2);
@@ -1555,6 +1557,8 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("the match waits while another window is in front, and until the player goes on", stops && battle.Paused);
         await OpenPage();
+        await Press("View");
+        await Frames(2);
         await Choose("ZoomMore");
         await Choose("ZoomMore");
         await Choose("TiltLess");
@@ -1563,9 +1567,12 @@ public partial class SelfTest(Main main) : Node
         await Frames(4);
         Check("a change shows at once in the match behind the settings", battle.WantedZoom == 265 && Math.Abs(Angle() - 47) < 0.5f && Mathf.IsEqualApprox(battle.Yaw, Mathf.Pi / 2), $"{battle.WantedZoom} {Angle()}");
         Settings.SetPace(0, 1.5f);
+        await Press("Back to normal");
+        bool looks = (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.GameSpeed == 4; // each page turns back what stands on it
+        await Press("Gameplay");
         await Press("Reset Gameplay");
         Check("reset makes the sea slow again, and the match that runs keeps its own", MatchChoice.Sea == SeaSpeed.Slow && battle.Tides.Speed == SeaSpeed.Normal);
-        Check("reset brings the usual match back and leaves the controls alone", Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.Has(Habit.CameraShake) && Settings.ScrollSpeed == 1.5f);
+        Check("reset brings the usual match back and leaves the controls alone", looks && Settings.GameSpeed == 1 && Settings.AtOnce == 1 && Settings.Recording == Recording.On && Settings.CommanderTalk == CommanderTalk.Voice && Settings.NewStance == Stance.Guard && !Settings.Has(Habit.PauseAway) && !Settings.Has(Habit.AllAbilities) && (Settings.Zoom, Settings.Tilt, Settings.Turn) == (Battle.NormalZoom, Battle.NormalTilt, 0) && Settings.Has(Habit.CameraShake) && Settings.ScrollSpeed == 1.5f);
         await Press("Back");
         await Press("Resume");
         main.Notification((int)NotificationApplicationFocusOut);
