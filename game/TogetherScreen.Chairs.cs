@@ -69,9 +69,11 @@ public sealed partial class TogetherScreen
 
         void Key(string id, string name, bool pressed, Action press, bool works = true)
         {
-            Button key = Menu.Key(row, name, press, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, option: true);
+            // In a tournament the teams say nothing: none of these is chosen, and each of them ends it.
+            bool tourney = _shown!.Running != null;
+            Button key = Menu.Key(row, name, () => { if (tourney) _session!.SetTourney(false); press(); }, 0, _tight ? 42 : 46, size: _tight ? 18 : 20, option: true);
             (key.Name, key.SizeFlagsHorizontal) = (id, SizeFlags.ExpandFill);
-            key.SetPressedNoSignal(pressed);
+            key.SetPressedNoSignal(pressed && !tourney);
             key.Disabled = !works;
         }
 

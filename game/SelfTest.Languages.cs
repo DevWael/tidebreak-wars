@@ -689,10 +689,12 @@ public partial class SelfTest
                     Find<Button>(screen).First(b => b.Name == "CopyCode").Text = T($"Copied: {4085:N0} letters").Caps();
                     typeof(OwnScreen).GetMethod("Say", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(screen, [size == 2 ? T("The paper is full") : T("No code of a coast")]);
                 }
-                if (page.StartsWith("own-stuck")) // it stands where the key was that repairs
+                if (page.StartsWith("own-stuck")) // it stands beside the place, here in a corner
                 {
-                    Label stuck = Find<Label>(main).Last(l => l.Name == "Stuck");
-                    (stuck.Text, stuck.Visible) = (page == "own-stuck" ? T("Move this start") : T("Draw this another way"), true);
+                    OwnPaper paper = Find<OwnPaper>(main).Last();
+                    paper.Pretended = [new NewCoast.Mark(page == "own-stuck" ? NewCoast.Fault.Close : NewCoast.Fault.NoWay, 0, 160, 160, 160, 160)];
+                    await Frames(3);
+                    if (paper.Calls is not [{ Box: var box }] || !new Rect2(Vector2.Zero, paper.Size).Encloses(box)) wrong.Add($"{page}, size {size}: the sign leaves the page");
                 }
                 if (page == "own-delete") await Click(Find<Button>(main).First(b => $"{b.Name}".StartsWith("Delete-") && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
                 await Frames(3);
