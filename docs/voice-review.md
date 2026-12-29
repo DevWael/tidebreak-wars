@@ -28,3 +28,36 @@ A review of `tools/sounds/voices/arabic/Tidebreak-Voices-Arabic.md` (1,396 lines
 | **12 Missions: the summits** (the last scenes of Nine, Ten, Eleven, Twelve and the turns before them) | Nothing must be done any more, or only one thing. The player listens | None | once in a life | The game becomes quiet | 1 to 7 s | The one moment for which somebody remembers the game. Rather too little than too much: a stop, a small voice, one word. No tears on command |
 
 Sources: `src/Commanders/Narrator.cs` (matter, pauses), `game/Voices.cs`, `src/Commanders/Answers.cs`, `game/Battle.Events.cs`, `game/Battle.Powers.cs`, `game/Alerts.cs`, `src/Commanders/Talk.cs`, `game/Battle.Missions.cs`, `game/MissionScreen.cs`, `data/game/powers.csv`, the counts in [narrator.md](narrator.md). The numbers for crews, refused places and units at risk are estimates from the limits in the code; nobody has counted a human match.
+
+## Points
+
+"Before" and "after" are the marks of the reviewer of each area, who also repaired it: too friendly, and the lines without a fault got a flat mark. The two columns of the judges are the honest ones: strangers, new ones in each round, 120 lines by chance.
+
+| Area | Lines | Before | After the repair | Round 1: director, player | Round 2: director, player |
+|---|---|---|---|---|---|
+| 1 Sea and strikes | 70 | 84.8 | 93.0 | 89.4, 88.2 | @1 |
+| 2 How it stands | 130 | 88.2 | 91.7 | 89.7, 91.5 | @2 |
+| 3 Attacks | 80 | 79.9 | 93.2 | 91.7, 90.9 | @3 |
+| 4 Losses | 80 | 86.3 | 91.9 | 90.9, 90.0 | @4 |
+| 5 Building, money, power | 110 | 83.1 | 90 | 91.2, 90.7 | @5 |
+| 6 Start and end | 50 | 89.7 | 92 | 93.3, 93.2 | @6 |
+| 7 Crews: choose, move | 190 | 81.7 | 90.4 | 91.9, 93.0 | @7 |
+| 8 Crews: attack, ability, retreat | 182 | 82.0 | 90.4 | 90.6, 91.1 | @8 |
+| 9 Rivals | 30 | 92.4 | 94 | 91.8, 93.7 | @9 |
+| 10 Missions: calm | 201 | 90.1 | 93.0 | 92.0, 92.9 | @10 |
+| 11 Missions: action | 154 | 86.1 | 92.7 | 90.0, 92.2 | @11 |
+| 12 Missions: summits | 119 | 89.4 | 93.8 | 93.6, 94.1 | @12 |
+| All | 1,396 | | | 91.4, 91.7 | @all |
+
+## What changed
+
+1. **High and low water cannot be mixed up any more.** With three announcers both warnings began with المية. Now all ten begin with المية and climb, or with البحر and fall.
+2. **The weight lies on what the player needs.** In nearly every "base attacked" the strongest word was the joke (the spilled coffee). Now it is the base, the place or the order; the joke is thrown away behind it.
+3. **A ladder:** a unit (feeling 3), the base (4), the main building (5). Before, unit and base sounded alike. Too little power went from 1 or 2 to 3.
+4. **Crews fit into their second.** The game plays a recording over 1.6 s only every fourth time, and more than half of the groups had too few short lines. Now each has them, and nothing is longer than 3.2 s. `check.py` tests 1.6 s exactly.
+5. **Orders in missions come first,** the joke after them; a line can be cut off.
+6. **Fewer directions.** Both judges of the first round feared the same: four little directions in two seconds, and the sentence falls into beads. Short lines have two or three now, and none stands between a small word and its noun. On the summit there is something for the voice, not only for the hand.
+7. **Signs where a machine would speak Standard Arabic** (شَحَطِت, طِفي, رُبعُمِيّة), the same in the whole file. The agent tests once for each voice whether signs help.
+8. **The brief** hands out the lines in packs (`check.py show PERSON`), with the line that a line of the story answers. It says when each kind is heard. Wrong before: twelve seconds for each strike (it is 11 to 30), crews "hundreds of times" (once in ten seconds at most), the stress of قدّامكم and ماتخافش, and 1,354 good files as a success where the script asked for 1,356.
+
+The words before the review are in [arabic-lines](arabic-lines/); those that count are in `next.json` and `game/languages/ar.json`.
