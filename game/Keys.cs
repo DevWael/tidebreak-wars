@@ -180,7 +180,7 @@ public static class Keys
     public static string TypedShort(Act act) => Main(act).Short;
     private static Combo Main(Act act) => _set[act][0].Code == Key.None ? _set[act][1] : _set[act][0];
     public static bool AllStandard => _info.Keys.All(IsStandard);
-    private static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
+    public static bool IsStandard(Act act) => _set[act][0] == _info[act].First && _set[act][1] == _info[act].Second;
 
     /// <summary>What a pressed key means. Shift means "later" for orders and changes nothing for the rest, unless the key has a use of its own with Shift.</summary>
     public static Act? Find(Combo pressed)
