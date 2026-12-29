@@ -57,6 +57,14 @@ public sealed partial class StoryLook(Main main, string folder) : Node
         var back = new ColorRect { Color = new Color("0a141c") };
         back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(back);
+        if (!OS.GetCmdlineUserArgs().Contains("--alone"))
+        {
+            var page = new StoryPage(new StoryWork(head, tape, false), saga, false);
+            page.Film += () => { };
+            layer.AddChild(page);
+            foreach (string wanted in (Curtain.Option("story-at") ?? "turn").Split(',')) { page.Hold(wanted == "turn" ? page.Map.Turned : wanted.ToFloat()); await Save($"page-{wanted.PadLeft(4, '0')}"); }
+            return;
+        }
         var map = new StoryMap(saga, tape.Setup.Map, tape.Setup.Sea);
         layer.AddChild(map);
         map.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);

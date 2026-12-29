@@ -62,6 +62,7 @@ public sealed partial class StoryStrip : HSlider
     {
         switch (input)
         {
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left } when Pad.InUse: break; // the cross stands in the middle of it, and the moment that is held should not jump there
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } press:
                 _pulls = true;
                 Hold(_signs.Where(s => s.Place.DistanceTo(press.Position) < Sign + 6).Select(s => (double?)s.Turn.Tick).FirstOrDefault() ?? PartAt(press.Position.X) * MaxValue);
