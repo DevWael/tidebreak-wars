@@ -35,12 +35,16 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
     /// <summary>Where it ends: the steel under it goes no further.</summary>
     public float Foot { get; private set; }
     public Rect2 PageBox(Tab tab) => _keys.GetValueOrDefault(Pages.First(p => p.Tab == tab).Act);
+    /// <summary>For the self-test: the cards that show a lock now.</summary>
+    public IReadOnlySet<int> Locks => _locks;
+    private readonly HashSet<int> _locks = [];
     private readonly Dictionary<int, Rect2> _pictures = [];
     private readonly Dictionary<Act, Rect2> _keys = [];
 
     protected override void Paint(Snapshot now)
     {
         _pictures.Clear();
+        _locks.Clear();
         _keys.Clear();
         if (Battle.Base is not { } own) return;
         Rect2 above = Hud.Part<ResourcePanel>().Frame;
@@ -149,7 +153,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         UnitType type = Battle.Match.World.Types[index];
         JobView[] jobs = [.. own.Jobs.Where(j => j.Type == index)];
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
-        bool has = own.Has(index), can = own.Lack[index] == Lack.None || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
+        bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
         string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 8);
         // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
@@ -160,7 +164,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         var line = new Rect2(box.Position.X, box.End.Y - lineHigh, box.Size.X, lineHigh);
         bool stands = has || !can && own.Lack[index] == Lack.OnlyOne; // it is there already, and there can be only one
         DrawRect(box, placing ? Kit.Lit : Kit.Steel);
-        Photo(this, type, picture, stands || dear ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear ? 0.5f : 0 : 0.85f);
+        Photo(this, type, picture, stands || dear || full ? new Color(0.66f, 0.68f, 0.72f) : can ? Colors.White : new Color(0.50f, 0.58f, 0.66f), grey: stands ? 0 : can ? dear || full ? 0.5f : 0 : 0.85f);
         Turn(this, box);
         Color words = Ink, ink = Quiet; // only the picture of what cannot be had is dark
         string says = "", sign = "";
@@ -180,10 +184,10 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             ink = Ink;
         }
         else if (stands) says = type.Upgrade != null ? T("Done").Caps() : T("BUILT");
-        else if (!can) sign = "lock"; // what opens it stands large in the card under the mouse
+        else if (!can) { sign = "lock"; _locks.Add(index); } // what opens it stands large in the card under the mouse
         else
         {
-            (says, ink) = ($"{own.Price[index]:N0}", dear ? Bad : Ink);
+            (says, ink) = ($"{own.Price[index]:N0}", dear ? Bad : full ? Quiet : Ink); // a full queue is no lock: it only takes nothing more now
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
