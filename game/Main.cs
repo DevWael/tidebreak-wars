@@ -328,6 +328,7 @@ public partial class Main : Node
         if (saved == null) battle.FollowSettings();
         if (saved == null) battle.AwaitFirstOrder(whatIf != null);
         if (whatIf is { Place.X: >= 0 } there) battle.LookAt(there.Place);
+        if (whatIf != null) foreach (Highlight gone in chronicle!.Highlights.Where(h => h.Kind == HighlightKind.TeamOut)) battle.Course.FellAt[gone.Player] = gone.Tick; // the table at the end names who fell before that
         battle.Paused = true;
         // Beside the first pictures. A sharp battle has none: its R begins again in one second.
         Task<bool> start = saved == null && replay == null && together == null && whatIf == null && battle.Mission?.IsSharp != true ? PrepareStart(battle) : Task.FromResult(false);

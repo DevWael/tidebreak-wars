@@ -92,7 +92,7 @@ public sealed partial class StoryMap : Control
         Paint();
     }
 
-    private void Paint()
+    internal void Paint()
     {
         Rect2 sheet = Sheet;
         (_sheet.Position, _sheet.Size) = (sheet.Position, sheet.Size);

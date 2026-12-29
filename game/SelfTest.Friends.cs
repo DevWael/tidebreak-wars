@@ -132,6 +132,15 @@ public partial class SelfTest
         Shoot("friends-result");
         Main.Curtains = null;
         Check("it counts in no record", Records.Book.Matches.Count == records);
+        Check("the match has its story on the table", await Soon(() => main.SagaNow() != null, 40));
+        await Frames(4);
+        await Click(Find<Button>(main).Single(b => b.Name == "Story" && b.IsVisibleInTree()).GetGlobalRect().GetCenter(), MouseButton.Left);
+        await Frames(4);
+        Check("a press opens it, and nobody can play on alone from there", Find<StoryPage>(main).SingleOrDefault(p => !p.IsQueuedForDeletion()) is { PlayKey: null } && Fits() && Inside());
+        Shoot("friends-story");
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("Esc leads back to the table, and all are still together", Find<ResultScreen>(main).Any(r => !r.IsQueuedForDeletion()) && !Find<StoryPage>(main).Any(p => !p.IsQueuedForDeletion()) && host.Stage != Phase.Ended);
         await Press("Play again");
         Check("one more match: all sit at the table again", await Soon(() => friend.Session.Stage == Phase.Table && Find<TogetherScreen>(main).Any(p => !p.IsQueuedForDeletion()) && Seen("Go") != null));
         await Frames(4);
