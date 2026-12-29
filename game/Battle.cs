@@ -340,6 +340,7 @@ public partial class Battle : Node3D
         HearVolleys();
         ForgetLanded();
         StrikeHammers();
+        FireIsle();
         Discover();
         LeaveTrails();
         WatchSky();

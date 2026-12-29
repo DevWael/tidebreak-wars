@@ -25,10 +25,10 @@ public readonly record struct IsleLevel(int Speed, int Tough, int Money, int Gun
 {
     public static IsleLevel Of(BotLevel level) => level switch
     {
-        BotLevel.Easy => new(62, 45, 1400, 24 * Tide.TicksPerSecond, 60),
+        BotLevel.Easy => new(58, 28, 700, 30 * Tide.TicksPerSecond, 45),
         BotLevel.Medium => new(68, 75, 2600, 18 * Tide.TicksPerSecond, 85),
-        BotLevel.Hard => new(72, 110, 3800, 15 * Tide.TicksPerSecond, 100),
-        _ => new(76, 150, 5200, 12 * Tide.TicksPerSecond, 120),
+        BotLevel.Hard => new(72, 150, 4600, 15 * Tide.TicksPerSecond, 100),
+        _ => new(76, 250, 9000, 12 * Tide.TicksPerSecond, 120),
     };
 }
 
@@ -131,8 +131,20 @@ public sealed class Isle
     public int FellAt { get; internal set; }
     public int FelledBy { get; internal set; } = -1;
 
+    /// <summary>The tick in which it took its first step, or 0: until then it looked like an island.</summary>
+    public int WalkedAt { get; internal set; }
+
     /// <summary>The ids of its parts, in the order of IslePlan.Parts, and the tick in which each was lost, or 0.</summary>
     public readonly int[] Parts = new int[IslePlan.Parts.Length], Lost = new int[IslePlan.Parts.Length];
+    /// <summary>Where each part was when it was lost: there it lies for the rest of the match.</summary>
+    public readonly int[] LostX = new int[IslePlan.Parts.Length], LostY = new int[IslePlan.Parts.Length];
+    /// <summary>Where the island was when its rock broke off, or a tick of 0. The rock lies there for the rest of the match.</summary>
+    public int BrokeAt { get; internal set; }
+    public int BrokeX { get; internal set; }
+    public int BrokeY { get; internal set; }
+    public int BrokeFaceX { get; internal set; }
+    public int BrokeFaceY { get; internal set; }
+    public int BrokeLift { get; internal set; }
     // Each foot: where it stands or comes down, where it was, and the tick in which it was lifted, or 0 while it stands.
     public readonly int[] FootX = new int[6], FootY = new int[6], FromX = new int[6], FromY = new int[6], Lifted = new int[6];
     /// <summary>The group of feet that is next, and the tick from which it may be lifted.</summary>

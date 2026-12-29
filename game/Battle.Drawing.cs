@@ -290,6 +290,7 @@ public partial class Battle
             if (kind == Mover.Fixed) { DrawBuilding(i, place, level, delta); continue; }
             if (Now.Within[i] >= 0) continue; // at a window: DrawHouses
             if (IsGiant(Match.World.Types[Now.Type[i]])) continue; // DrawGiants
+            if (IsOfIsle(Match.World.Types[Now.Type[i]])) { if (Selected.Contains(i)) Ring(place, Vector3.Up, 15, 0.4f, new Color(1f, 0.5f, 0.3f, 0.95f)); continue; } // DrawIsle
             if (Now.Depths[i] != Depth.None) place.Y -= Sink(i, place, level, delta);
             // What swims and drives stands still on the ground.
             bool stands = kind == Mover.Hover && (Match.World.Types[Now.Type[i]] is { Stilts: true } || !Now.Afloat[i] && Match.World.Types[Now.Type[i]] is { Swims: > 0 } or { Paves: true } && place.Y > level - 0.5f);
@@ -346,6 +347,7 @@ public partial class Battle
         DrawHonour(delta);
         DrawFinale(delta);
         DrawGiants(tick, level, delta);
+        DrawIsle(tick, level, delta);
         Spent.To(Spent.Part.Effects);
         DrawPlaces(level, delta);
         DrawThings(delta);

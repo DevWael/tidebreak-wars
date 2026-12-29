@@ -334,6 +334,7 @@ public partial class Battle
                 if (down) _sounds.Voices.Announce("bridge_down");
                 break;
             case EventKind.Used when ShowMight(happened.Unit): break;
+            case >= EventKind.IsleTurns and <= EventKind.IsleFalls: ReactToIsle(happened, place); break;
             case EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantStep or EventKind.GiantStrikes or EventKind.GiantPart or EventKind.GiantFalls or EventKind.GiantDown: ReactToGiant(happened, place); break;
             case EventKind.WaveCame or EventKind.WaveOver: ReactToWave(happened); break;
             case EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone: ReactToMission(happened); break;
