@@ -127,12 +127,12 @@ public sealed partial class Builder
         const long near = 65_000L * 65_000;
         foreach ((int enemy, int at) in Enemies())
         {
-            if (!IsTheirs(_world.Player[enemy]) || !_world.TypeOf(enemy).IsCore || !View.CanSee(enemy)) continue;
+            if (_world.Player[enemy] != _rival || !_world.TypeOf(enemy).IsCore || !View.CanSee(enemy)) continue;
             int[] there = [.. away.Where(i => _role[i] == Post.Attacker && Far(_world.CellOf(i), at) < near && _world.Order[i] != OrderKind.Attack && _world.Types.GunFor(_world.Type[i], _world.Type[enemy]) != null)];
             if (there.Length == 0) continue;
             int friends = Strength(away.Where(i => _role[i] == Post.Attacker && Far(_world.CellOf(i), at) < near)), foes = 0;
             foreach ((int cell, int danger) in _armed) if (Far(cell, at) < near) foes += danger;
-            if (friends < 4 || friends * 2 < foes * (Has(Thought.Storms) ? Dial[2] : 3) && !Finishes) continue;
+            if (friends < 4 || friends * 2 < foes * 3 && !Finishes) continue;
             _match.Give(new Command(_player, OrderKind.Attack, -1, _world.IdOf(enemy), [.. there.Select(_world.IdOf)]));
         }
     }

@@ -9,12 +9,12 @@ internal enum Thought
     Answers = 1,
     /// <summary>A group that is losing its fight goes home together, as long as somebody is left.</summary>
     Lives = 2,
-    /// <summary>Hurt units leave a fight earlier, unless their side is winning it.</summary>
-    Spares = 4,
+    /// <summary>Nobody follows an army alone: those who come after it are a group themselves.</summary>
+    Groups = 4,
     /// <summary>It sends as many as an intruder needs, and only who can hit him. So nobody draws a whole army away with a few.</summary>
     Guards = 8,
-    /// <summary>Attackers in a base shoot at what makes his buildings and units, and not at whatever is nearest.</summary>
-    Storms = 16,
+    /// <summary>Who has broken off comes back with more, and not at once with what is left.</summary>
+    Learns = 16,
     /// <summary>Power comes before everything else: without it all guns are silent.</summary>
     Lights = 64,
     All = -1,
@@ -27,7 +27,7 @@ public sealed partial class Builder
     internal static Func<Match, byte, Thought>? ThinksOf;
 
     private readonly Thought _thoughts;
-    internal static readonly int[] Dial = [45, 15, 3, 180]; // TRIAL
+    internal static readonly int[] Dial = [45, 5, 90, 180]; // TRIAL
 
     private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch
     {
@@ -120,6 +120,7 @@ public sealed partial class Builder
             own.Clear();
             foreach (int i in _mine) if (_world.TypeOf(i).Damage > 0 && Far(_world.CellOf(i), here) < OfFight) own[_world.Type[i]] += Left(i);
             if (Force(own, foes) * 100 >= Force(foes, own) * Dial[0]) continue;
+            (_beatenAt, _beatenBy) = (_world.Tick, Strength(group) * 3 / 2 + 2);
             int goal = Map.Front(_start);
             int[] home = [.. group.Where(i => _world.Kind[i] != Mover.Land || !_many || CanCross(_world.CellOf(i), goal, [i]))];
             if (home.Length == 0) continue;
@@ -190,10 +191,15 @@ public sealed partial class Builder
     /// <summary>Whether a power plant has to be built now, whatever else is going on.</summary>
     private bool NeedsPower => Has(Thought.Lights) && Me.LowPower && Queued(_plant) == 0 && !HasNoPlace(_plant) && _match.WhyNot(_player, _plant) == Lack.None;
 
-    // ---- Who is hurt, and who is inside ----
+    // ---- Not one by one ----
 
-    /// <summary>Below which share of its health an attacker has had enough, in percent.</summary>
-    private int EnoughFor(int unit) => _character.Home + 6 * _world.Rank[unit] + (Has(Thought.Spares) ? Dial[1] : 0);
+    private int _beatenAt = -1, _beatenBy;          // when it last broke off, and the strength that it needs before it goes again
 
-    private bool IsTheirs(int player) => _many ? player == _rival : _world.SideOf(player) != _side;
+    /// <summary>Whether those who are ready are a group that can do something by itself, and more than went the last time in vain.</summary>
+    /// <param name="ready">Their strength.</param>
+    private bool IsGroup(int ready, int needed)
+    {
+        if (Has(Thought.Groups) && ready < Math.Min(Dial[1], needed)) return false;
+        return !Has(Thought.Learns) || _beatenAt < 0 || _world.Tick - _beatenAt > Dial[2] * Second || ready >= _beatenBy;
+    }
 }

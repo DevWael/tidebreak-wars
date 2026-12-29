@@ -240,7 +240,7 @@ public sealed partial class Builder
         int tick = _world.Tick;
         int[] away = [.. _mine.Where(i => _role[i] == Post.Attacker)];
         foreach (int i in away)
-            if (_world.Health[i] < _world.TypeOf(i).Health * EnoughFor(i) && !(_presses && IsWinning(i, away))) _role[i] = Post.Army;
+            if (_world.Health[i] < _world.TypeOf(i).Health * (_character.Home + 6 * _world.Rank[i]) && !(_presses && IsWinning(i, away))) _role[i] = Post.Army;
         CallHome(away);
         int[] free = [.. away.Where(i => _role[i] == Post.Attacker && _world.Order[i] is OrderKind.None && _world.Aim[i] < 0)];
         if (tick < _regroupAt) free = []; else _regroupAt = tick + 5 * Second;
@@ -276,6 +276,7 @@ public sealed partial class Builder
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100, expects = needed;
         needed = InCover(_presses ? Dares(needed, sea) : Math.Min(_army, needed), goal, ready);
         if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
+        if (land && !IsGroup(Strength(ready), needed)) return;
         int target = Goal(Base, sea, size >= StrongNow || _presses && IsStronger(size));
         if (target < 0 || land && (!IsFit(ready) || !HasLooked(target))) return;
         if (land) AskForArmy(target, ready, expects, goes: true);
