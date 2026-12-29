@@ -40,7 +40,7 @@ A map is a picture of numbers: heights, shares of the materials, kinds of ground
 
 **How it was proven:** every array of all 30 files was compared twice, by the tool, and by a script in Python that knows nothing of the tool and read the old files from git. `TightTests` packs level land, hills, cliffs and pure noise and looks whether everything comes back.
 
-**How long it takes** is the price: the processors work 0.2 to 0.3 s for the largest map and not 0.14. So the work is cut into 16 strips that are read side by side, and heights and shares at the same time; before, one came after the other. And what comes next, how the ground leans, was made two to three times as quick in return, with the same numbers to the last bit (`Landscape.LeanAll`, `Halves`).
+**How long it takes** is the price: the processors work twice as long for the unpacking alone (all 14 maps for the eye 1.7 s and not 0.9; the largest one 0.2 to 0.3 s). So the work is cut into 16 strips that are read side by side, and heights and shares at the same time; before, one came after the other. And what comes next, how the ground leans, was made two to three times as quick in return, with the same numbers to the last bit (`Landscape.LeanAll`, `Halves`).
 
 ### The first match, as a player has it
 
@@ -48,11 +48,12 @@ The exported program for Linux, `--headless -- "--loads=Salt Coast"`, the map ch
 
 | | 0.19 | Now |
 | --- | ---: | ---: |
-| The world of the battle stands | 6.6 s | 5.8 s |
-| All processors together, the whole program | 14.3 s | 13.2 s |
+| The land is ready (unpacked, shaped and planted) | 0.93 s | 0.96 s |
+| The world of the battle stands | 5.1 s | 4.2 s |
+| All processors together, the whole program | 13.9 s | 12.2 s |
 | A tick of the rules, 300 units (speed test) | 2.2 ms | 0.87 ms |
 
-Most of this comes from [quick code for players](#quick-code-for-players). Without it the new form of the maps cost 0.4 s here.
+The gain comes from [quick code for players](#quick-code-for-players). Without it the new form of the maps cost 0.3 to 0.5 s here. On a computer with one or two free processors the land may be ready a little later than before.
 
 ## .NET
 
