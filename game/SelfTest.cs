@@ -709,11 +709,12 @@ public partial class SelfTest(Main main) : Node
             await Until(() => battle.Selected.All(i => battle.Now.Stances[i] == stance), 60);
             if (!battle.Selected.All(i => battle.Now.Stances[i] == stance)) deaf.Add($"{act}");
         }
-        foreach ((Act act, OrderKind kind) in new[] { (Act.Scatter, OrderKind.Move), (Act.AwaitTide, OrderKind.AwaitTide), (Act.Retreat, OrderKind.Retreat), (Act.Stop, OrderKind.None) })
+        foreach ((Act act, OrderKind kind) in new[] { (Act.Scatter, OrderKind.Move), (Act.Retreat, OrderKind.Retreat), (Act.Stop, OrderKind.None), (Act.AwaitTide, OrderKind.AwaitTide), (Act.Stop, OrderKind.None) }) // waiting is added behind what they do
         {
             await Strike(act);
-            await Until(() => battle.Selected.Any(i => battle.Now.Order[i] == kind), 60);
-            if (!battle.Selected.Any(i => battle.Now.Order[i] == kind)) deaf.Add($"{act}: {string.Join(" ", battle.Selected.Select(i => battle.Now.Order[i]).Distinct())}");
+            bool Heard() => battle.LastOrder?.Kind == kind || battle.Selected.Any(i => battle.Now.Order[i] == kind); // who is safe already stays, and who has nothing to wait for goes on
+            await Until(Heard, 60);
+            if (!Heard()) deaf.Add($"{act}: {string.Join(" ", battle.Selected.Select(i => battle.Now.Order[i]).Distinct())}");
         }
         await Strike(Act.GoHome);
         await Until(() => battle.Selected.All(i => battle.Now.Cares[i]), 60);
