@@ -15,10 +15,9 @@ public sealed partial class ResultScreen
         if (battle.Race != null) into.AddChild(new RaceBoard(battle.Race) { SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
         // The same order as after every match: out and what few people need, at the right what comes next.
         SlabFoot steel = Steel(root, battle.Race != null ? T("Back to the table") : T("Main menu"), 0);
-        HBoxContainer row = steel.Keys;
-        if (Film != null) Next(row, T("Film"), () => Film(), "film").Name = "Film"; // no text
-        if (battle.Together == null && battle.Race == null) Next(row, T("Missions"), () => Missions?.Invoke(), "flag").Name = "Missions"; // no text
-        Menu.Gap(row);
+        if (Film != null) steel.Small(T("Film"), "film", () => Film()).Name = "Film"; // no text
+        if (battle.Together == null && battle.Race == null) steel.Small(T("Missions"), "flag", () => Missions?.Invoke()).Name = "Missions"; // no text
+        Menu.Gap(steel.Keys);
         bool onward = won && mission.Next != null && battle.Race == null; // the last of a campaign has none
         if (battle.Together != null)
         {
@@ -27,7 +26,7 @@ public sealed partial class ResultScreen
             return;
         }
         if (!onward) { steel.Begin(T("Play again"), () => Again?.Invoke()).Name = "Again"; return; } // no text
-        Next(row, T("Play again"), () => Again?.Invoke(), "again").Name = "Again"; // no text
+        steel.Small(T("Play again"), "again", () => Again?.Invoke()).Name = "Again"; // no text
         steel.Begin(mission.IsSharp ? T("Next battle") : T("Next mission"), () => Onward?.Invoke()).Name = "Onward"; // no text
     }
 

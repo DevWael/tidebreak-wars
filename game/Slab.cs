@@ -19,13 +19,15 @@ public static class Slab
         on.DrawPolyline(round, new Color(Kit.Corner, strength), 3, true);
     }
 
-    /// <summary>Takes the plate from a key that stands on steel or on the dark ground of a picture. Pointed at it gets the blue ground and a line at its foot.</summary>
+    /// <summary>Takes the plate from a key that stands on steel or on the dark ground of a picture. Pointed at it gets the white edge that every key has, chosen the blue ground and a line at its foot.</summary>
     public static void Bare(Button key, float side = 16)
     {
         foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed"]) // no text
         {
-            bool lit = state != "normal"; // no text
-            key.AddThemeStyleboxOverride(state, new StyleBoxFlat { BgColor = new Color(Kit.Lit, lit ? 0.75f : 0), BorderColor = Kit.Chosen, BorderWidthBottom = lit ? 3 : 0, ContentMarginLeft = side, ContentMarginRight = side });
+            bool lit = state is "pressed" or "hover_pressed"; // no text
+            var ground = new StyleBoxFlat { BgColor = lit ? new Color(Kit.Lit, 0.75f) : new Color(Kit.Rest, state == "hover" ? 0.10f : 0), BorderColor = lit ? Kit.Chosen : Colors.White, BorderWidthBottom = lit ? 3 : 0, ContentMarginLeft = side, ContentMarginRight = side }; // no text
+            if (state == "hover") { ground.SetBorderWidthAll(2); ground.SetCornerRadiusAll(4); } // no text
+            key.AddThemeStyleboxOverride(state, ground);
         }
     }
 
@@ -71,9 +73,7 @@ public sealed partial class SlabFoot : Control
     public static SlabFoot On(Control page, Action back)
     {
         SlabFoot foot = On(page);
-        foot.Keys.AddThemeConstantOverride("separation", Menu.Tight ? 8 : 12); // no text
-        foot.Keys.ChildEnteredTree += child => { if (child is Button key) key.SizeFlagsVertical = SizeFlags.ShrinkCenter; };
-        Menu.Key(foot.Keys, T("Back"), back, 170, Kit.High, size: Kit.Text, icon: "back").Name = "Back"; // no text
+        foot.Small(T("Back"), "back", back).Name = "Back"; // no text
         return foot;
     }
 
@@ -113,14 +113,18 @@ public sealed partial class SlabFoot : Control
         Slab.Paint(this, all);
     }
 
-    /// <summary>A small key: only its sign and its name on the steel. The next one stands behind a thin line.</summary>
-    public Button Small(string name, string icon, Action press)
+    /// <summary>A small key: only its sign and its name on the steel. The next one stands behind a thin line, or away from it behind a gap.</summary>
+    /// <param name="lit">It is what is chosen, or it is on.</param>
+    /// <param name="ends">It ends something: its words are red.</param>
+    public Button Small(string name, string icon, Action press, bool lit = false, bool ends = false)
     {
-        if (_small.Count > 0) Keys.AddChild(new Groove { CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
+        if (Keys.GetChildCount() > 0 && Keys.GetChild(-1) is Button) Keys.AddChild(new Groove { CustomMinimumSize = new Vector2(2, 0), MouseFilter = MouseFilterEnum.Ignore });
         Button key = Menu.Key(Keys, name, press, 0, Low - 24, size: Kit.Title, icon: icon);
         Slab.Bare(key);
         key.AddThemeStyleboxOverride("disabled", new StyleBoxFlat { DrawCenter = false, ContentMarginLeft = 16, ContentMarginRight = 16 }); // no text
         foreach (string part in (ReadOnlySpan<string>)["font_disabled_color", "icon_disabled_color"]) key.AddThemeColorOverride(part, Kit.Quiet); // no text
+        if (ends) foreach (string part in (ReadOnlySpan<string>)["font_color", "icon_normal_color"]) key.AddThemeColorOverride(part, Kit.Warning); // no text
+        (key.ToggleMode, key.ButtonPressed) = (lit, lit);
         _small.Add(key);
         Callable.From(Fit).CallDeferred();
         return key;
@@ -131,21 +135,34 @@ public sealed partial class SlabFoot : Control
     /// <summary>The page takes its keys away and puts others there.</summary>
     public void Forget() => _small.Clear();
 
-    // A long language, or large letters: smaller letters first, then no signs.
+    /// <summary>Only the way back stays.</summary>
+    public void OnlyBack()
+    {
+        foreach (Node old in Keys.GetChildren().Skip(1)) { Keys.RemoveChild(old); old.QueueFree(); }
+        _small.RemoveRange(1, _small.Count - 1);
+    }
+
+    // A long language, or large letters: smaller letters first, then only the words, or only the signs.
     private void Fit()
     {
         if (!IsInsideTree() || _small.Count == 0) return;
-        foreach ((int size, bool signs) in (ReadOnlySpan<(int, bool)>)[(Kit.Title, true), (Kit.Text, true), (Kit.Small, true), (Kit.Small, false)])
+        foreach ((int size, bool both) in (ReadOnlySpan<(int, bool)>)[(Kit.Title, true), (Kit.Text, true), (Kit.Small, true), (Kit.Small, false)])
         {
             foreach (Button key in _small)
             {
+                if (key.HasMeta(Word)) key.Text = both ? key.GetMeta(Word).AsString() : ""; // no text
+                bool sign = both || key.HasMeta(Word);
                 key.AddThemeFontSizeOverride("font_size", size); // no text
-                key.AddThemeConstantOverride("icon_max_width", signs ? (int)(size * 1.15f) : 1); // no text
-                key.AddThemeConstantOverride("h_separation", signs ? 10 : 0); // no text
+                key.AddThemeConstantOverride("icon_max_width", !sign ? 1 : (int)((both ? size : Kit.Title) * 1.15f)); // no text
+                key.AddThemeConstantOverride("h_separation", key.Text != "" && sign ? 10 : 0); // no text
             }
             if (Keys.GetCombinedMinimumSize().X <= Room) break;
         }
     }
+
+    private const string Word = "word"; // no text
+    /// <summary>Where the foot has too little room this key is its sign alone. The page says its name under the mouse.</summary>
+    public static Button ShrinksToSign(Button key) { key.SetMeta(Word, key.Text); return key; }
 
     private float Room => _rises ? Size.X - Wide - 24 - 2 * Slab.Cut - 48 : Size.X - 64;
 
@@ -159,7 +176,8 @@ public sealed partial class SlabFoot : Control
     public Button Begin(string name, Action press, string about = "")
     {
         Button key = Menu.Key(Main, name, press, Wide, High - 40, Menu.Kind.Main, Kit.Vast);
-        if (Look.Wide(key.Text, Kit.Vast, Look.Title) > Wide - 40) key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Vast, Wide - 40, Look.Title, true)); // no text
+        const float room = Wide - 2 * 36; // the letters never come near its edges
+        if (Look.Wide(key.Text, Kit.Vast, Look.Title) > room) key.AddThemeFontSizeOverride("font_size", Menu.Letters(key.Text, Kit.Vast, room, Look.Title, true)); // no text
         key.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _rises = true;
         MakeRoom();
