@@ -26,6 +26,11 @@ public sealed partial class StoryMap : Control
     private double _clock;
     private readonly Vector2 _size;          // of the map in m
 
+    private readonly float _strongest;       // what the strongest attack was worth
+
+    /// <summary>What a match about vents only is about. With bases the extractors on them are seen as buildings.</summary>
+    private Vent[] Vents => _saga.Places;
+
     /// <summary>The second of the story, 0 to 20.</summary>
     public double Seconds { get; set; }
     /// <summary>The tick of the match that is on the map.</summary>
@@ -50,6 +55,7 @@ public sealed partial class StoryMap : Control
         _paint.SetShaderParameter("many", _fields.Length > 4);
         _paint.SetShaderParameter("wide", _size.X);
         _over = new Over(this) { MouseFilter = MouseFilterEnum.Ignore };
+        _strongest = Math.Max(8000, saga.Pushes.Select(p => p.Worth).DefaultIfEmpty(1).Max());
         ClipContents = true;
     }
 
@@ -165,10 +171,19 @@ public sealed partial class StoryMap : Control
             on.DrawCircle(at, size + line, new Color(0, 0, 0, 0.30f), true, -1, true);
             on.DrawCircle(at, size, new Color(Sides.Colour(loss.Side).Darkened(0.45f), 0.60f), true, -1, true);
         }
+        for (int v = 0; v < Vents.Length; v++)
+        {
+            int side = -1;
+            foreach ((int when, int vent, int by) in _saga.Vents) { if (when > tick) break; if (vent == v) side = by; }
+            Vector2 at = At(Vents[v].X, Vents[v].Y);
+            on.DrawCircle(at, 9 * line, new Color(0.01f, 0.03f, 0.05f, 0.8f), true, -1, true);
+            on.DrawArc(at, 7 * line, 0, Mathf.Tau, 28, side < 0 ? Menu.Quiet : Sides.Colour(side).Lightened(0.2f), 3 * line, true);
+            if (side >= 0) on.DrawCircle(at, 3.4f * line, Sides.Colour(side).Lightened(0.5f), true, -1, true);
+        }
         foreach (Chart.House house in _saga.Houses)
         {
             if (house.From > tick) continue;
-            float half = Math.Max(house.Size / 1000f * scale * 0.80f, 2.1f * line), age = (float)(now - _saga.Clock.SecondsAt(house.From));
+            float half = Math.Max(house.Size / 1000f * scale * 0.90f, (house.Core ? 4.2f : 3.0f) * line), age = (float)(now - _saga.Clock.SecondsAt(house.From));
             Vector2 at = At(house.X, house.Y);
             Color colour = Sides.Colour(house.Side);
             if (house.Until <= tick)
@@ -180,7 +195,9 @@ public sealed partial class StoryMap : Control
             }
             half *= house.From <= Tide.TicksPerSecond ? 1 : Mathf.Lerp(1.9f, 1, Mathf.SmoothStep(0, 0.35f, age)); // it comes down onto its place
             on.DrawRect(new Rect2(at - new Vector2(half + line, half + line), new Vector2(half + line, half + line) * 2), new Color(0.01f, 0.03f, 0.05f, 0.85f));
-            on.DrawRect(new Rect2(at - new Vector2(half, half), new Vector2(half, half) * 2), house.Core ? colour.Lightened(0.45f) : colour);
+            on.DrawRect(new Rect2(at - new Vector2(half, half), new Vector2(half, half) * 2), colour);
+            float light = half - Math.Max(1, 1.1f * line); // pale inside, so that a base is seen also under its own army
+            on.DrawRect(new Rect2(at - new Vector2(light, light), new Vector2(light, light) * 2), colour.Lightened(house.Core ? 0.92f : 0.62f));
         }
         foreach (Chart.Push push in _saga.Pushes) Arrow(on, push, tick, At, line);
         foreach (Chart.Loss loss in _saga.Losses)
@@ -220,7 +237,7 @@ public sealed partial class StoryMap : Control
         if (whole < 14 * line) return;
         // A little bent, always to the same hand, so two that come at each other do not lie on one line.
         Vector2 bend = from + way / 2 + new Vector2(-way.Y, way.X) * 0.16f;
-        float wide = line * Math.Clamp(2.2f + 0.95f * MathF.Sqrt(push.Worth / 1000f), 3, 13), head = Math.Min(wide * 2.6f, whole * 0.45f);
+        float wide = line * (2.5f + 19 * MathF.Pow(push.Worth / _strongest, 0.8f)), head = Math.Min(wide * 2.6f, whole * 0.45f);
         const int steps = 18;
         var left = new List<Vector2>();
         var right = new List<Vector2>();

@@ -31,6 +31,7 @@ public sealed class Chart(int eyes = -1)
     private readonly List<Mark[]> _marks = [];
     private readonly List<int[]> _money = [];
     private readonly List<long[]> _seen = [];                   // when only one side looks: what it knew of each side, for each second
+    private readonly List<long[]> _points = [];                 // of each side for each second, in a match about vents only
     private readonly List<House> _houses = [];
     private readonly Dictionary<int, House> _stands = [];       // by slot
     private readonly List<Loss> _losses = [];
@@ -61,6 +62,7 @@ public sealed class Chart(int eyes = -1)
             int second = world.Tick / Second;
             Follow(world, second);
             LookAtHouses(world, view);
+            if (!match.HasBases && match.Survival == null) _points.Add([.. match.Points.Select(p => (long)p)]);
             if (view != null) _seen.Add(Known(world, view));
             if (second % Every != 0) return;
             Mark[] now = Look(world, view);
@@ -179,6 +181,8 @@ public sealed class Chart(int eyes = -1)
 
     /// <summary>What the side that looks knew of each side for each second, or null when everything is seen.</summary>
     public long[][]? Sight { get { lock (_lock) return eyes < 0 ? null : [.. _seen]; } }
+    /// <summary>In a match about vents only: the points of each side for each second, 20 for one that is shown. Everybody may know them. Else nothing.</summary>
+    public long[][] Points { get { lock (_lock) return [.. _points]; } }
     public House[] Houses { get { lock (_lock) return [.. _houses]; } }
     public Loss[] Losses { get { lock (_lock) return [.. _losses]; } }
     public Blow[] Blows { get { lock (_lock) return [.. _blows]; } }

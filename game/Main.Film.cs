@@ -117,6 +117,8 @@ public partial class Main
     private void DropFilm()
     {
         _filmWork?.Dispose();
+        _comeback?.Dispose();
+        _comeback = null;
         (_filmWork, _matchFilm, _telling) = (null, null, null);
     }
 

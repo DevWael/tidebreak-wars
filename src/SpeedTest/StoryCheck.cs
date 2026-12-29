@@ -21,7 +21,7 @@ internal static class StoryCheck
             Chart.Fight[] fights = chart.Fights();
             long[][] strength = story.Strength, worth = chart.Worth(strength, [.. tape.Setup.Players.Select(p => (byte)p.Side)]);
             int ahead = match.Winner;
-            Tipping.Point? point = Tipping.Find(worth, fights, chart.Blows, ahead);
+            Tipping.Point? point = chart.Points is { Length: > 0 } race ? Tipping.InRace(race, chart.Vents, v => (match.World.Map.Vents[v].X, match.World.Map.Vents[v].Y), ahead) : Tipping.Find(worth, fights, chart.Blows, ahead);
             Chart.Push[] pushes = chart.Pushes(fights);
             Console.WriteLine($"{Path.GetFileName(file)} {tape.Setup.Map}, {tape.Ticks / 1200.0:F1} min, winner {match.Winner}, turned at {(point is { } p ? $"{p.Tick / 1200.0:F1} min ({p.Kind})" : "-")}, {fights.Length} fights, {pushes.Length} attacks, {chart.Houses.Length} buildings; played in {took:F1} s, of which the chart took {noted:F2} s");
             File.WriteAllText(file + ".json", JsonSerializer.Serialize(new

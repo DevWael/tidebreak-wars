@@ -41,7 +41,7 @@ public sealed partial class StoryLook(Main main, string folder) : Node
             chart.Note(match);
             match.World.Events.Clear();
         }
-        return (Saga.Of(chart, story, [.. tape.Setup.Players.Select(p => p.Side)], match.Winner, tape.Setup.Players[head!.Me].Side), head!, tape);
+        return (Saga.Of(chart, story, [.. tape.Setup.Players.Select(p => p.Side)], match.Winner, tape.Setup.Players[head!.Me].Side, match.World.Map.Vents), head!, tape);
     }
 
     private async Task Run()

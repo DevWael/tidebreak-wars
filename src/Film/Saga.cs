@@ -16,6 +16,8 @@ public sealed class Saga
     public required Chart.Push[] Pushes { get; init; }
     public required Chart.Blow[] Blows { get; init; }
     public required (int Tick, int Vent, int Side)[] Vents { get; init; }
+    /// <summary>Where the vents are, in a match about nothing else.</summary>
+    public required Vent[] Places { get; init; }
     public required Tipping.Point? Turned { get; init; }
     public required StoryClock Clock { get; init; }
     /// <summary>What turned it and what decided, few and in their order: the turning point, a big weapon, a giant or a main building that fell, a side that was out, the end.</summary>
@@ -24,19 +26,20 @@ public sealed class Saga
     public required Lesson[] Lessons { get; init; }
 
     /// <param name="sides">The side of each player.</param>
+    /// <param name="places">The vents of the map.</param>
     /// <param name="own">The side of whoever looks at it.</param>
-    public static Saga Of(Chart chart, Story story, byte[] sides, int winner, int own)
+    public static Saga Of(Chart chart, Story story, byte[] sides, int winner, int own, Vent[] places)
     {
         Chart.Fight[] fights = chart.Fights();
         Chart.Blow[] blows = chart.Blows;
         Chart.Loss[] losses = chart.Losses;
-        long[][] strength = chart.Sight ?? story.Strength;
+        long[][] points = chart.Points, strength = points.Length > 0 ? points : chart.Sight ?? story.Strength;
         // Whoever only saw his own side cannot know when it turned.
-        Tipping.Point? turned = chart.Eyes >= 0 ? null : Tipping.Find(chart.Worth(strength, sides), fights, blows, winner);
+        Tipping.Point? turned = chart.Eyes >= 0 ? null : points.Length > 0 ? Tipping.InRace(points, chart.Vents, v => (places[v].X, places[v].Y), winner) : Tipping.Find(chart.Worth(strength, sides), fights, blows, winner);
         return new Saga
         {
             Chart = chart, Ticks = chart.Ticks, Winner = winner, Strength = strength, Houses = chart.Houses, Losses = losses, Fights = fights,
-            Pushes = chart.Pushes(fights), Blows = blows, Vents = chart.Vents, Turned = turned, Clock = new StoryClock(chart.Ticks, losses, turned),
+            Pushes = chart.Pushes(fights), Blows = blows, Vents = chart.Vents, Places = points.Length > 0 ? places : [], Turned = turned, Clock = new StoryClock(chart.Ticks, losses, turned),
             Signs = Few(story, turned, chart), Lessons = Lesson.Of(chart, story, strength, losses, sides, own),
         };
     }
