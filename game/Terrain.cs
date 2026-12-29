@@ -92,6 +92,7 @@ public partial class Terrain : Node3D
     {
         Video.Changed -= SetQuality;
         Hdr.Changed -= SetTone;
+        Hdr.Calm(false);
         if (_newest != this) return;
         _newest = null;
         LayClouds(default); // or what stands on the map of the war would be in the shadow of a cloud of the last battle

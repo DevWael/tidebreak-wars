@@ -90,7 +90,17 @@ public static class Hdr
     }
 
     // The hottest part of fire, lamps and beams, and the sun on the waves: as much more as the screen has room for. See bright.gdshaderinc.
-    private static void Shine() => RenderingServer.GlobalShaderParameterSet(Telling.Name("over_white"), Forced == "--hdr=raw" ? 0 : 1.6f * Mathf.Clamp(Mathf.Log(Room) / Mathf.Log(4), 0, 1)); // no text
+    private static bool _calm;
+
+    /// <summary>While somebody takes photos nothing gets more light than without HDR: a photo is for plain screens.</summary>
+    public static void Calm(bool calm)
+    {
+        if (calm == _calm) return;
+        _calm = calm;
+        Shine();
+    }
+
+    private static void Shine() => RenderingServer.GlobalShaderParameterSet(Telling.Name("over_white"), _calm || Forced == "--hdr=raw" ? 0 : 1.6f * Mathf.Clamp(Mathf.Log(Room) / Mathf.Log(4), 0, 1)); // no text
 
     /// <summary>For tests: as if the window were on a screen with so much room.</summary>
     internal static void Pretend(float room) => Measure(room);
