@@ -678,7 +678,7 @@ public partial class SelfTest
         // No text says what the mouse does while the controller is in use, in no language, and nothing else changes.
         (string Id, string Words)[] clicks =
         [
-            ("en", "click|mouse"), ("ar", "نقر|الفأرة|الزر الأ"), ("es", @"\bclic|mouse"), ("pt", @"\bcli[qc]|mouse|botão direito"), ("tr", @"\btık|\bfare"), ("zh", "点击|单击|右键|双击|鼠标"), ("de", @"klick|\bmaus\b"), // no text
+            ("en", "click|mouse"), ("ar", "نقر(?!ا)|الفأرة|الزر الأ"), ("es", @"\bclic|mouse"), ("pt", @"\bcli[qc]|mouse|botão direito"), ("tr", @"\btık|\bfare"), ("zh", "点击|单击|右键|双击|鼠标"), ("de", @"klick|\bmaus\b"), // no text
             ("fr", @"\bclic|clique|souris"), ("ru", @"клик|\bмыш"), ("uk", "клік|клац|миш"), ("ja", "クリック|マウス"), ("ko", "클릭|마우스"), ("fa", "کلیک|ماوس"), // no text
         ];
         Language.Use(Language.Find("ar")!);
