@@ -25,8 +25,18 @@ public sealed partial class SelectionPanel(Hud hud) : HudPart(hud)
         if (Battle.Selected.Count == 0) return WideCard;
         UnitType type = Battle.SubgroupType;
         if (type.IsBuilding && Battle.Base != null) return wide + BuildingWide + (HasWork(type) ? Between + WorkWide : 0);
-        // The orders all have the width of the longest usual word. The ability gets more when its own name is longer.
-        return wide + (HasAbility(type) ? 4 * (KeyWide + 4) + (Battle.CanLayMines ? KeyWide + 4 : 0) + AbilityWide(type) + 4 + 40 : Orderly);
+        // The orders all have the width of the longest of their words. The ability gets more when its own name is longer.
+        bool mines = Battle.CanLayMines;
+        return wide + Math.Max(Orderly, (First.Length + 1 + (mines ? 1 : 0)) * (OrderWide(mines) + 4) + (HasAbility(type) ? AbilityWide(type) + 4 : 0) + 40);
+    }
+
+    private static float OrderWide(bool mines)
+    {
+        float most = mines ? WideOf(Act.LayMines) : 0;
+        foreach (Act act in First) most = Math.Max(most, WideOf(act));
+        foreach (var stance in Stances) most = Math.Max(most, WideOf(stance.Act));
+        return Math.Clamp(most + 6, KeyWide, 140);
+        static float WideOf(Act act) => Wide(Keys.Of(act).Name, Kit.Small, Strong);
     }
 
     private bool HasAbility(UnitType type) => !type.IsBuilding && (type.Ability.Name != "" || type.Role == Role.BaseVehicle && Battle.Base != null);
