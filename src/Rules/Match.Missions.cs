@@ -18,6 +18,9 @@ public sealed class Mission
     public int LostBy { get; internal set; } = -1;
     /// <summary>The light of a giant that sleeps is out.</summary>
     public bool Dark { get; internal set; }
+    /// <summary>Shots that were heard since the last window, and how many windows are lit where somebody sleeps.</summary>
+    public int Noise { get; internal set; }
+    public int Windows { get; internal set; }
     /// <summary>What the player had to pay so far.</summary>
     public int Paid { get; internal set; }
     internal readonly List<MissionUnit> Units = [];
@@ -81,7 +84,7 @@ public sealed partial class Match
         && ArmySize(player) + Players[player].Queue.Count(j => !World.Types[j.Type].IsBuilding && World.Types[j.Type].Upgrade == null) + (ordered?.Sum() ?? 0) >= most.At(MissionLevel);
 
     /// <summary>A place of the mission as a cell.</summary>
-    public int PlaceOf(string name) => MissionPlan!.Places[name == "opened" ? MissionPlan.Things![Mission!.LastOpened].At! : name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
+    public int PlaceOf(string name) => name == "isle" && FootOfIsle() is >= 0 and var foot ? foot : MissionPlan!.Places[name == "opened" ? MissionPlan.Things![Mission!.LastOpened].At! : name] is var at ? Map.CellAt(at[0] * 1000, at[1] * 1000) : -1;
 
     /// <summary>All names of units in a mission, in the order of the file.</summary>
     internal static string[] TagsOf(MissionPlan plan) => [.. plan.Groups.Select(g => g.Tag).Where(t => t != "").Distinct()];
@@ -91,6 +94,7 @@ public sealed partial class Match
     {
         if (MissionPlan!.Places.ContainsKey(at)) return PlaceOf(at);
         if (at == "parcels") return MissionPlan.Things!.Where((t, n) => t.Opens && !IsOpened(n)).Select(t => PlaceOf(t.At!)).DefaultIfEmpty(-1).First();
+        if (at == "chairs") return NextChair();
         // Of several the first one who is still an enemy, or simply the first.
         int slot = Those(at).Where(i => World.Team[i] == 1).Concat(Those(at)).DefaultIfEmpty(-1).First();
         return slot < 0 ? -1 : World.CellOf(slot);
@@ -170,12 +174,15 @@ public sealed partial class Match
     private void StartMission()
     {
         foreach (MissionGroup group in MissionPlan!.Units ?? []) Send(group, quietly: true);
+        SetTruce();
     }
 
     private void RunMission()
     {
         if (Mission is not { } mission || Winner >= 0) return;
         int tick = World.Tick;
+        Listen(mission);
+        SetTruce();
         mission.Units.RemoveAll(u => World.SlotOf(u.Id) is not (>= 0 and var slot) || !World.Alive[slot]);
         if (tick % MissionLooks == 0)
         {
@@ -183,6 +190,7 @@ public sealed partial class Match
             OpenParcels(mission, plan);
             PullLevers(plan);
             LightLamps(mission, plan);
+            SetChairs(mission, plan);
             for (int n = 0; n < plan.Events.Length && Winner < 0; n++) Watch(mission, plan, n);
         }
         KeepAlive(mission);
@@ -234,6 +242,7 @@ public sealed partial class Match
         if (q.Money is { } money) return Players[0].Money >= money.At(MissionLevel);
         if (q.Not != null) return !HasHappened(q.Not);
         if (q.Counts is { } counts) return CountOf(counts, q.Of) is var so && so >= (q.Least ?? 0) && so <= (q.Most ?? int.MaxValue);
+        if (q.Isle is { } does) return World.Isle?.State == does;
         if (q.Opened is { } opened) return mission.Opened.Count(t => t >= 0) >= opened;
         return mission.Happened[Array.FindIndex(MissionPlan!.Events, e => e.Id == q.After)] is >= 0 and var at && World.Tick - at >= seconds;
     }
@@ -301,6 +310,7 @@ public sealed partial class Match
         }
         if (deed.Send is { } group) Send(group, quietly: false);
         DoLight(mission, deed);
+        if (deed.Sits) World.Isle!.Rests = true;
         if (deed.Calm is { } calm) World.HoldSea(calm.At(MissionLevel) * Tide.TicksPerSecond);
         if (deed.Mines != null) World.LayLine((byte)deed.Player, deed.Sea, PlaceOf(deed.Mines), PlaceOf(deed.To!));
         if (deed.Order != null)
@@ -386,6 +396,7 @@ public sealed partial class Match
             return;
         }
         if (unit.Task == MissionTask.Lamps) { FollowLamps(unit, i); return; }
+        if (unit.Task == MissionTask.Serves) { PourTea(unit, i); return; }
         long dx = World.X[i] - unit.X, dy = World.Y[i] - unit.Y;
         if (World.IsFighting(i) || dx * dx + dy * dy > 10_000L * 10_000) (unit.X, unit.Y, unit.Since) = (World.X[i], World.Y[i], World.Tick);
         bool rests = World.Order[i] == OrderKind.None && World.Aim[i] < 0;
@@ -424,6 +435,7 @@ public sealed partial class Match
         foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Happened, mission.Times, mission.Since, mission.Opened]) foreach (int number in numbers) hash.Add(number);
         foreach (int number in (ReadOnlySpan<int>)[mission.Goal, mission.GoalSince, mission.Peace ? 1 : 0, mission.LostBy, mission.Paid, mission.Units.Count]) hash.Add(number);
         if (mission.Dark) hash.Add(1);
+        if (MissionPlan!.Quiet != null) { hash.Add(mission.Noise); hash.Add(mission.Windows); }
         if (MissionPlan!.IsTwo) { hash.Add(mission.Second); hash.Add(mission.SecondSince); }
         if (MissionPlan!.IsSharp) foreach (int[] numbers in (ReadOnlySpan<int[]>)[mission.Came, World.Fired]) foreach (int number in numbers) hash.Add(number);
         if (Setup.Weather == WeatherChoice.None) foreach (Spell spell in World.Sky.Spells) { hash.Add((int)spell.Kind); hash.Add(spell.From); hash.Add(spell.Until); }
