@@ -86,6 +86,8 @@ public sealed partial class Builder
     /// <summary>How many mines what has passed there is worth. A mine takes about a third of a tank or a ship.</summary>
     private static int Pays(long passed, int price) => (int)Math.Min(100, passed * 35 / 100 / price);
 
+    private long Nearest(int[] places, int cell) { long least = long.MaxValue; foreach (int place in places) least = Math.Min(least, Far(place, cell)); return least; }
+
     /// <summary>The place near its own buildings where most has passed, with nobody there now and no mines of its side.</summary>
     private (int Cell, long Worth) BestRoad(bool sea)
     {
@@ -103,7 +105,7 @@ public sealed partial class Builder
             int cell = Turn((n / wide * Square + Square / 2) * Map.Width + n % wide * Square + Square / 2);
             if (!_world.CanLieAt(sea, cell) || !Map.NeverCloses(mover, cell) && Map.UntilClosed(mover, cell, _world.Tick) < 150 * Second || !IsMineGround(cell, sea)) continue;
             // Where they stop to shoot at its walls all of them come by; further out each takes another way.
-            long wall = walls.Min(w => Far(w, cell)), rank = wall < 75_000L * 75_000 && wall > 34_000L * 34_000 ? sum * 2 : sum;
+            long wall = Nearest(walls, cell), rank = wall < 75_000L * 75_000 && wall > 34_000L * 34_000 ? sum * 2 : sum;
             if (rank > most) (most, best, worth) = (rank, cell, sum);
         }
         return best < 0 && sea ? HarbourMouth() : (best, worth);

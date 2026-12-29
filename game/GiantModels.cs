@@ -82,12 +82,12 @@ public partial class GiantModels : Node3D
             string file = Files[m];
             Mesh[] meshes = Standins.Levels($"res://assets/units/{file}.glb");
             var paint = new ShaderMaterial { Shader = GD.Load<Shader>("res://giant.gdshader") };
-            paint.SetShaderParameter("colour_map", Standins.Paint($"res://assets/units/{file}_colour.webp"));
-            paint.SetShaderParameter("detail_map", Standins.Paint($"res://assets/units/{file}_detail.webp"));
+            paint.Tell("colour_map", Standins.Paint($"res://assets/units/{file}_colour.webp"));
+            paint.Tell("detail_map", Standins.Paint($"res://assets/units/{file}_detail.webp"));
             _paintOf[m] = paint;
             Kit kit = Kits.First(k => file.StartsWith(k.Name));
-            paint.SetShaderParameter("house", kit.House);
-            paint.SetShaderParameter("heat", new Vector3(kit.Heat.R, kit.Heat.G, kit.Heat.B));
+            paint.Tell("house", kit.House);
+            paint.Tell("heat", new Vector3(kit.Heat.R, kit.Heat.G, kit.Heat.B));
             for (int level = 0; level < Levels; level++) _groups[m * Levels + level] = Add(meshes[level], paint, GeometryInstance3D.ShadowCastingSetting.Off);
             _shadows[m] = Add(meshes[2], paint, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         }

@@ -84,6 +84,40 @@ On the owner's Mac a match with many units stopped again and again. What was fou
 - **The small map asked for nearly 1 MB at each paint** with a thousand units, 16 times a second: three lists were copied for the engine. Only the large clean-ups of C# take pieces of that size away. Now it reads the lists themselves (`MapMarks.Draw`), and a picture asks for 200 KB and not 430. `--firsts=owner` plays that match and tells what each part takes and asks for.
 - With eight players and money without end there are still some ticks of 40 to 60 ms on a slow computer, when more than a thousand units are there.
 
+### Clean-ups of the memory
+
+C# cleans up its memory by itself, and the program stands still for it. "Freezing every some seconds" could have been that, so it was measured: the match of the owner (4v4, money without end, New Coast 1.81025, `--seed=6`), minute 7 to 27, 710 to 960 units, 60 pictures a second, 72,000 pictures, without a renderer, four processors of the cloud, December 29.
+
+| | Before | Now |
+| --- | --- | --- |
+| Asked for in a second | 13.4 MB | 3.4 MB |
+| Small clean-ups | 852, 3.8 ms each, most 15.9 | 876, 2.2 ms each, most 11.5 |
+| Middle ones | 118, 8.5 ms each, most 22.1 | 128, 4.5 ms each, most 9.7 |
+| Large ones, beside the game | 10, a stop of at most 6.0 ms | 11, at most 3.0 ms |
+| Stops over 8 ms | 62 | 3 |
+| Pictures over 16.7 ms because of it | 144 | 65 |
+| Pictures over 33.4 ms because of it | 3 of 17 | 0 of 11 |
+
+**So the memory made small hitches, and no freeze that one would call one**: not one stop was longer than 22 ms. The 11 long pictures that are left (35 to 63 ms) are the work of the game after a tick with much shooting: reading the world, units, orders and sounds. A second match (`--seed=9`, 13 minutes) had one stop over 8 ms, of 10.1. More than a thousand units for that long were not reached.
+
+- **C# cleans up after 4 MB** (`System.GC.Gen0MaxBudget` in the project of the game). By itself it waits for more, the more the larger the processor is, and what it finds then takes longer. **Only a downloaded game has this.** Who starts it from the repository gets the settings of Godot; there `DOTNET_GCGen0MaxBudget=400000` (hexadecimal) before the start does the same. The report of the speed test says which of the two it was. Loading takes as long as before.
+- **The drawing asks for a quarter of what it asked for.** The largest were small functions that remember a unit: C# makes the thing they remember at the start of the block around them, for each unit in each picture, also where the function is never needed. They have a method of their own now, or are loops. A house that falls writes its way into arrays that are used again.
+- **Names for the engine are made once** (`Telling.Name`, `Tell`). A text that is given as a name makes two things that have to be cleared away one by one: 2,300 waited at each clean-up, now 170.
+
+Tried and left, three minutes each:
+
+| Setting | What it did |
+| --- | --- |
+| Clean-ups never beside the game | one stop of 119 ms |
+| After 64 MB | small ones of 20 ms, most 49, and one large stop of 124 ms |
+| After 256 MB | 113 ms each, most 170 |
+| Conserve memory, 5 | no difference |
+| Low latency, sustained | no difference |
+
+The program needs about 2.5 GB in such a match, 1.1 to 1.2 of them C#. With 17 GB that the graphics card shares there is room for that, so no setting was chosen for less memory. There is no clean-up at a pause: a large one beside the game stops it for 3 ms at most, so nothing would be won.
+
+`--firsts=memory --teams=4v4 --from=7 --minutes=20 --seed=6 "--map=New Coast 1.81025"` measures it. On a computer of a player `Stalls` writes one line for each match of more than a minute into `stalls.txt`: how many clean-ups of each kind, how long, and how many pictures were long because of them. The report of the speed test shows the newest 20, and the same for its own battle.
+
 ### What the picture does after each tick
 
 Counted in a match of eight on New Coast 1.81025 with about 1,000 units, middle of all ticks, without a graphics card.

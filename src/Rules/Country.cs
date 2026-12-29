@@ -80,7 +80,7 @@ public sealed class Country
     public static Country[] Read(string table) => [.. Row.Read(table).Select((row, n) => new Country(n, row))];
 
     /// <summary>The country with an id, or null when there is none: an old saved choice may name one.</summary>
-    public static Country? Find(string? id) => All.FirstOrDefault(c => c.Id == id);
+    public static Country? Find(string? id) { for (int c = 0; c < All.Count; c++) if (All[c].Id == id) return All[c]; return null; }
 
     public static IEnumerable<Country> Of(Union union) => All.Where(c => c.Union == union);
 }
