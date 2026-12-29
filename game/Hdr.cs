@@ -15,11 +15,18 @@ public static class Hdr
     /// <summary>Something of what Dress sets is another now: the screen, how bright it is, or the setting.</summary>
     public static event Action? Changed;
 
-    /// <summary>Whether the screen on which the game is can do it. A window that stands on another screen may get another answer.</summary>
-    public static bool Fits => Forced != null || DisplayServer.HasFeature(DisplayServer.Feature.HdrOutput) && RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility" && DisplayServer.WindowIsHdrOutputSupported();
+    /// <summary>Whether the screen on which the window is now can do it.</summary>
+    public static bool Fits => Forced != null || Could && DisplayServer.WindowIsHdrOutputSupported();
+    private static bool Could => DisplayServer.HasFeature(DisplayServer.Feature.HdrOutput) && RenderingServer.GetCurrentRenderingMethod() != "gl_compatibility"; // no text
 
-    /// <summary>The picture is made for such a screen. It stays so while the window is on a plain one: then nothing goes above 1, and nothing has to be made anew.</summary>
+    /// <summary>
+    /// The player chose it, on whatever screen the window is. On a plain one it rests: Room is 1 then, and the battle has its old curve and nothing above white. So a window can go from
+    /// one screen to the other and back in the middle of a match, and nothing has to be made anew.
+    /// </summary>
     public static bool On { get; private set; }
+
+    /// <summary>There is room above white at this moment.</summary>
+    private static bool Shines => On && Room > 1.02f;
 
     /// <summary>How much brighter than the white of the panels the screen can be now: 1 is not at all.</summary>
     public static float Room { get; private set; } = 1;
@@ -32,7 +39,7 @@ public static class Hdr
             _window = window;
             window.OutputMaxLinearValueChanged += Measure;
         }
-        bool on = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (Forced != null || Graphics.OwnsWindow) && (On || Fits); // tools and tests write files for plain screens
+        bool on = Forced is "--hdr" or "--hdr=raw" || Video.Has(Setting.Hdr) && (Forced != null || Graphics.OwnsWindow && Could); // tools and tests write files for plain screens
         if (on == On) return;
         On = on;
         window.UseHdr2D = on;
@@ -85,6 +92,9 @@ public static class Hdr
     // The hottest part of fire, lamps and beams, and the sun on the waves: as much more as the screen has room for. See bright.gdshaderinc.
     private static void Shine() => RenderingServer.GlobalShaderParameterSet(Telling.Name("over_white"), Forced == "--hdr=raw" ? 0 : 1.6f * Mathf.Clamp(Mathf.Log(Room) / Mathf.Log(4), 0, 1)); // no text
 
+    /// <summary>For tests: as if the window were on a screen with so much room.</summary>
+    internal static void Pretend(float room) => Measure(room);
+
     private static void Measure(double most)
     {
         float room = On ? Math.Max(1, (float)most) : 1;
@@ -102,9 +112,10 @@ public static class Hdr
     /// </summary>
     /// <param name="tint">How much of its colour the picture keeps with this curve. The last one goes in, and the saturation follows.</param>
     /// <param name="plain">For a picture that others see on their screens: a photo, or the small picture of a save.</param>
-    public static void Dress(Godot.Environment air, float exposure, ref float tint, bool plain = false)
+    public static void Dress(Godot.Environment air, float exposure, ref float tint, bool plain = false, PaperWhite? paper = null)
     {
-        bool shines = On && !plain;
+        bool shines = Shines && !plain;
+        paper?.Set(shines && Forced != "--hdr=raw", exposure, LimitOf(Room)); // no text
         float before = tint;
         tint = shines ? Tint : 1;
         if (tint != before) air.AdjustmentSaturation *= tint / before;
@@ -117,10 +128,20 @@ public static class Hdr
         if (Forced == "--hdr=raw") (air.TonemapMode, air.TonemapExposure, air.AdjustmentEnabled) = (Godot.Environment.ToneMapper.Linear, exposure, false); // no text
     }
 
+    // The light that this curve turns into nearly white, when the screen has so much room: there paint and sand end.
+    private static float LimitOf(float room)
+    {
+        const float middle = 0.18f, top = 0.95f - middle;
+        float rest = room - middle, wide = 10 * room - middle, foot = (1 / middle - 1) * MathF.Pow(middle, Contrast), low = MathF.Pow(middle, Contrast), steep = Contrast * MathF.Pow(middle, Contrast - 1) * foot / ((low + foot) * (low + foot));
+        // The shoulder of AgX is s (1 + s / a) / (1 + s / rest) with a = steep² wide² / rest; this is where it reaches the top.
+        float a = steep * steep * wide * wide / rest, half = (1 - top / rest) * a / 2;
+        return (middle + (MathF.Sqrt(half * half + a * top) - half) / steep) / Exposure;
+    }
+
     /// <summary>For a camera that takes a picture for a plain screen: the air of the world with the plain curve, or nothing where the world has it already.</summary>
     public static Godot.Environment? PlainOf(Camera3D from)
     {
-        if (!On || from.GetWorld3D().Environment is not { TonemapMode: Godot.Environment.ToneMapper.Agx } air) return null;
+        if (!Shines || from.GetWorld3D().Environment is not { TonemapMode: Godot.Environment.ToneMapper.Agx } air) return null;
         var plain = (Godot.Environment)air.Duplicate(); // the sky stays the same one
         float tint = Tint;
         Dress(plain, air.TonemapExposure / Exposure, ref tint, true);

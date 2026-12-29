@@ -13,7 +13,8 @@ public partial class Terrain
         SetTone();
     }
 
+    private readonly PaperWhite _paper = new();
     private float _tint = 1;
 
-    private void SetTone() => Hdr.Dress(_air, Land.Air.Exposure * (1 - 0.50f * _dazzle), ref _tint, plain: _undoPhoto != null); // a photographer sees what the file will have
+    private void SetTone() => Hdr.Dress(_air, Land.Air.Exposure * (1 - 0.50f * _dazzle), ref _tint, plain: _undoPhoto != null, _paper); // a photographer sees what the file will have
 }

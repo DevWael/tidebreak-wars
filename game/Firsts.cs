@@ -376,16 +376,16 @@ public partial class Firsts(Main main, string parts) : Node
         Video.SetPreset(2, save: false);
         await Wait(20);
         if (OS.GetCmdlineUserArgs().Contains("--ahead")) { Node flat = Hdr.Flat(); AddChild(flat); await Wait(4); flat.QueueFree(); } // no text
-        for (int n = 0; n < 4; n++)
+        for (int n = 0; n < 9; n++)
         {
             ulong before = Shaders, all = Graphics.Compiled(), flat = RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsCanvas);
             double first = 0, apply = Stopwatch.GetTimestamp();
-            Video.Set(Setting.Hdr, 1 - n % 2, save: false);
+            if (n < 5) Video.Set(Setting.Hdr, 1 - n % 2, save: false); else Hdr.Pretend(n % 2 == 1 ? 1 : 4); // to the plain screen and back
             apply = Stopwatch.GetElapsedTime((long)apply).TotalMilliseconds;
             for (int m = 0; m < 5; m++) { long one = Stopwatch.GetTimestamp(); await Frames(1); first = Math.Max(first, Stopwatch.GetElapsedTime(one).TotalMilliseconds); }
             long usual = Stopwatch.GetTimestamp();
             await Frames(3);
-            GD.Print($"HDR {(Hdr.On ? "on" : "off")}: {Shaders - before} shaders, {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsCanvas) - flat} of them flat, {Graphics.Compiled() - all} with the faster ones, {apply:F1} ms to set it, longest of five pictures {first:F0} ms, usual {Stopwatch.GetElapsedTime(usual).TotalMilliseconds / 3:F0} ms"); // no text
+            GD.Print($"HDR {(n >= 5 ? n % 2 == 1 ? "to a plain screen" : "back to the bright one" : Hdr.On ? "on" : "off")}: {Shaders - before} shaders, {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.PipelineCompilationsCanvas) - flat} of them flat, {Graphics.Compiled() - all} with the faster ones, {apply:F1} ms to set it, longest of five pictures {first:F0} ms, usual {Stopwatch.GetElapsedTime(usual).TotalMilliseconds / 3:F0} ms"); // no text
             await Wait(3);
         }
     }

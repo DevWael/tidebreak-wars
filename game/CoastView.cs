@@ -71,6 +71,7 @@ public sealed partial class CoastView : Node3D
         AddChild(_sun);
         AddChild(new WorldEnvironment
         {
+            Compositor = new Compositor { CompositorEffects = [_paper] },
             Environment = _air = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("060a0e"), AmbientLightSource = Godot.Environment.AmbientSource.Color,
@@ -116,9 +117,10 @@ public sealed partial class CoastView : Node3D
         RenderingServer.GlobalShaderParameterSet("night_map", default);
     }
 
+    private readonly PaperWhite _paper = new();
     private float _tint = 1;
 
-    private void SetTone() => Hdr.Dress(_air, 1.05f, ref _tint);
+    private void SetTone() => Hdr.Dress(_air, 1.05f, ref _tint, paper: _paper);
 
     private void SetQuality()
     {
