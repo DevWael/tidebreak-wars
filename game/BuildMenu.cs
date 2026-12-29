@@ -80,6 +80,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         float wide = (room - (Columns - 1) * Gap) / Columns;
         Rect2 Place(int n) => new(x + n % Columns * (wide + Gap), y + n / Columns * (high + Gap), wide, high);
         bool held = IsHeld(Battle.OpenTab);
+        SizeNames(offers, wide - 10);
         for (int n = 0; n < shown; n++)
         {
             PaintPicture(now, own, offers[first + n], Place(n), first + n);
@@ -153,7 +154,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
         int count = jobs.Length + Battle.Waiting(index), ready = jobs.Count(j => j.State == JobState.Ready);
         bool has = own.Has(index), full = own.Lack[index] == Lack.QueueFull && count == 0, can = own.Lack[index] is Lack.None or Lack.QueueFull || count > 0 || has, hot = Hovers(box), placing = Battle.Placing == index, dear = can && !has && count == 0 && own.Money < own.Price[index];
         // A beginner knows no name yet: his units show only what they look like and cost, and the name is in the card under the mouse.
-        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : InLines(T(type.Name), box.Size.X - 10);
+        string[] called = Battle.OpenTab != Tab.Structures && Newcomer.IsEased(Battle.Match.Setup) ? [] : _names[index];
         // Below the picture is a solid strip: two lines for the name, and one that belongs to the price alone, or to the time while it is made.
         // How many stands at the upper left. The progress is a thin bar below all of it.
         const float lineHigh = 24, nameHigh = 19;
@@ -190,11 +191,8 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
             if (type.Upgrade != null) sign = "rise"; // so that nobody takes it for one more unit
         }
         float left = box.Position.X + 5, right = box.End.X - 5;
-        // As large as the card lets them be, both lines of one name alike. Two lines of Arabic would touch each other.
-        int letters = Language.Rtl && called.Length > 1 ? Kit.Small : Kit.Text;
-        foreach (string part in called) letters = Menu.Letters(part, letters, box.Size.X - 10, Title, true);
         for (int n = 0; n < called.Length; n++)
-            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], letters, words, font: Title);
+            Plain(this, new Vector2(left, picture.End.Y + 17 + n * nameHigh + (!Language.Rtl ? 0 : called.Length > 1 ? -1 : 4)), called[n], _letters, words, font: Title);
         if (says != "") Plain(this, new Vector2(right, line.End.Y - (Language.Rtl ? 6 : 7)), says, Menu.Letters(says, Kit.Text, right - left - (sign == "" ? 0 : 20), Title, true), ink, HorizontalAlignment.Right, Title);
         if (sign != "") Icon(this, sign, new Vector2(says == "" ? right - 8 : left + 8, line.GetCenter().Y - 1), 18, sign == "rise" ? Sea : Quiet);
         if (count > 1 || count == 1 && says == "") Count(this, box.Position, count);
@@ -224,12 +222,32 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
     private static bool IsStuck(JobView job) => job.State is JobState.NoMoney or JobState.MapFull or JobState.NoPad or JobState.NeedsBuilding;
 
-    /// <summary>A name in one line when that leaves its letters large, else in two. Chinese and Japanese may break anywhere.</summary>
-    private static string[] InLines(string name, float room)
+    // All names of a page have one size: the largest with which each of them has room in one line or in two.
+    private readonly Dictionary<int, string[]> _names = [];
+    private int _letters, _sized;
+
+    private void SizeNames(int[] offers, float room)
     {
-        if (Wide(name, Kit.Text - 2, Title) <= room) return [name];
+        var all = new HashCode();
+        foreach (int type in offers) all.Add(type);
+        all.Add(room);
+        all.Add(Language.Now.Id);
+        if (_sized == all.ToHashCode() && offers.All(_names.ContainsKey)) return;
+        _sized = all.ToHashCode();
+        // Two lines of Arabic would touch each other when they are larger.
+        for (_letters = Kit.Text; ; _letters--)
+        {
+            foreach (int type in offers) _names[type] = InLines(T(Battle.Match.World.Types[type].Name), _letters, room);
+            if (_letters <= Least || offers.All(t => _names[t].All(line => Wide(line, _letters, Title) <= room) && (!Language.Rtl || _names[t].Length == 1 || _letters <= Kit.Small))) return;
+        }
+    }
+
+    /// <summary>A name in one line where it has room, else in two. Chinese and Japanese may break anywhere.</summary>
+    private static string[] InLines(string name, int letters, float room)
+    {
+        if (Wide(name, letters, Title) <= room) return [name];
         string[][] ways = [.. Enumerable.Range(1, Math.Max(0, name.Length - 2)).Where(n => name[n] == ' ' || name[n - 1] == '-' || name[n] is >= '\u3040' and < '\uac00' && name[n] != 'ー').Select(n => new[] { name[..n], name[n..].TrimStart() })];
-        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, Kit.Text, Title)))!;
+        return ways.Length == 0 ? [name] : ways.MinBy(l => l.Max(part => Wide(part, letters, Title)))!;
     }
 
     private static string WhyStuck(JobState state) => state switch { JobState.NoMoney => T("No money."), JobState.MapFull => T("Unit limit."), JobState.NoPad => T("No room."), _ => T("Stopped.") };
