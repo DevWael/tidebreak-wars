@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://flat_light.gdshaderinc"
 
 // The coast from high above while a whole match runs by: the sea at its height of that moment, and the armies as bodies of light that flow
 // together. Up to four sides are in one picture of the armies, the others in a second one. See StoryMap.cs.
@@ -7,7 +8,7 @@ uniform sampler2D height : filter_linear, repeat_disable;  // m
 uniform sampler2D armies : filter_linear, repeat_disable;  // how much of each side stands around a point: 1 is the edge of a body
 uniform sampler2D others : filter_linear, repeat_disable;
 uniform bool many = false;
-uniform vec3 colours[8] : source_color;
+uniform vec3 colours[8];
 uniform float level = 0.0;
 uniform float clock = 0.0;
 uniform float wide = 640.0;                                // of the map in m
@@ -65,5 +66,5 @@ void fragment() {
 	// The edge of the sheet is darker.
 	vec2 rim = min(UV, 1.0 - UV);
 	colour *= 0.62 + 0.38 * smoothstep(0.0, 0.10, min(rim.x, rim.y));
-	COLOR = vec4(colour, 1.0);
+	COLOR = as_shown(vec4(colour, 1.0));
 }

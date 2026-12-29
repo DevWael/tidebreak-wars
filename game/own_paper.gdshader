@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+#include "res://flat_light.gdshaderinc"
 
 // The paper of "Your own coast". Where the game has made real land of the strokes this shows it, with light, shadows and a sea that comes and goes. Where the hand has painted since, it
 // makes a coast out of the strokes at once: rough, but with shores, hills and the same sea. docs/own-coast.md.
@@ -117,5 +118,5 @@ void fragment() {
 	// The edge of the paper gets a little darker, like a chart.
 	vec2 rim = min(m, size - m);
 	c *= 0.80 + 0.20 * smoothstep(0.0, 34.0, min(rim.x, rim.y));
-	COLOR = vec4(c, 1.0);
+	COLOR = as_shown(vec4(c, 1.0));
 }
