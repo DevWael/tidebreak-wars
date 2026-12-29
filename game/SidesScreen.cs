@@ -120,23 +120,20 @@ public abstract partial class SidesScreen : ChoiceScreen
     private protected Button SetField(string id, string sets, string word, Action<Control> open, bool on = true)
     {
         // All of them have one size, on every page.
-        float wide = Math.Min(320, (Size.X - 2 * (Room + Slant) - 60) / 2), before = sets == "" ? 0 : Look.Wide(Shown(sets), Kit.Text, Look.Letters) + 12;
-        return Field(_fields, id, wide, on, (on, room) =>
-        {
-            if (sets != "") Look.Plain(on, new Vector2(room.Position.X + 12, room.GetCenter().Y + Kit.Text * 0.36f), sets, Kit.Text, Kit.Quiet);
-            float left = room.Position.X + 12 + before;
-            int size = Menu.Letters(word, Kit.Text, room.End.X - left - 4, Look.Strong, true);
-            Look.Plain(on, new Vector2(left, room.GetCenter().Y + size * 0.36f), word, size, Kit.Rest, font: Look.Strong);
-        }, open, firm: true);
+        float wide = Math.Min(320, (Size.X - 2 * (Room + Slant) - 60) / 2);
+        Button key = Field(_fields, id, wide, on, (on, room) => PaintField(on, room, sets, word), open, firm: true);
+        key.SetMeta(Stands, word);
+        return key;
     }
 
     /// <summary>The field for the level of all computers.</summary>
     /// <param name="now">Nothing when they play differently.</param>
-    private protected void LevelField(BotLevel? now, Action<BotLevel> take, bool on = true)
+    /// <param name="about">What a level means, below its name in the list.</param>
+    private protected void LevelField(BotLevel? now, Action<BotLevel> take, bool on = true, Func<BotLevel, string>? about = null)
     {
         string[] names = [.. MatchChoice.LevelNames.Select(n => T(n))];
         SetField("LevelOfAll", T("Level"), now is { } same ? T(MatchChoice.NameOf(same)) : T("Mixed", "levels"), under => OpenList(under, T("Level"), 1, // no text
-            [.. Enum.GetValues<BotLevel>().Select(l => ($"All{l}", T(MatchChoice.NameOf(l)), "", true, l == now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); take(l); })))]), on) // no text
+            [.. Enum.GetValues<BotLevel>().Select(l => ($"All{l}", T(MatchChoice.NameOf(l)), about?.Invoke(l) ?? "", true, l == now, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); take(l); })))]), on) // no text
             .SetMeta(Lists, names);
     }
 

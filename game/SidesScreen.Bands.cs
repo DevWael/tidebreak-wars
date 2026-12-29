@@ -87,7 +87,7 @@ public abstract partial class SidesScreen
     /// <summary>In place of enemies: the island that walks.</summary>
     private protected void AddIsle() => AddBand(false, new Band { Name = "Isle", Called = T("The walking island"), Disabled = true, Picture = GD.Load<Texture2D>("res://assets/menu/isle.webp") }); // no text
 
-    /// <summary>The levels as keys beside each other, for a page or a kind of match that has no field for them.</summary>
+    /// <summary>The levels as keys beside each other, for the short page of a new player, who has no fields.</summary>
     private protected void LevelKeys(Container into, string id, BotLevel? now, Action<BotLevel> take, bool on = true)
     {
         int size = LevelNamesIn((Room - 72) / 4 - 32, _tight ? Kit.Small : Kit.Text), across = size < Kit.Small ? 2 : 4; // long words stand in two rows

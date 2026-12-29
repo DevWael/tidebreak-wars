@@ -569,8 +569,11 @@ public partial class SelfTest
         MatchChoice.SetDay(DayChoice.Day);
         main.Preview("rules");
         await Seconds(0.6);
-        bool row = await PadToButton(b => b.Name == "RuleDayMore");
-        for (int n = 0; n < 2; n++) await PadTap(JoyButton.A, 6);
+        bool row = await PadToButton(b => b.Name == "RuleDayField");
+        await PadTap(JoyButton.A, 10);
+        row &= PadPlace()?.Name == $"RuleDayField{(int)DayChoice.Day}"; // the list begins at what is chosen
+        for (int n = 0; n < Math.Abs(DayChoice.Night - DayChoice.Day); n++) await PadTap(DayChoice.Night > DayChoice.Day ? JoyButton.DpadDown : JoyButton.DpadUp, 6);
+        await PadTap(JoyButton.A, 10);
         Check("the hour of the day is chosen with the cross", row && MatchChoice.Day == DayChoice.Night && Hand.Ring != null, $"{row} {MatchChoice.Day}");
         MatchChoice.SetDay(DayChoice.Day);
 
