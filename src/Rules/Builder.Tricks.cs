@@ -72,8 +72,8 @@ public sealed partial class Builder
             own.Clear();
             foreach (int i in friends) if (Far(_world.CellOf(i), here) < OfFight) own[_world.Type[i]] += Left(i);
             // The further it is home, the more has to be lost: they are gone for minutes, and nobody comes in their place.
-            int far = Math.Max(ShortWay, Metres(here, Base));
-            if (Force(own, foes) * 100 * far >= Force(foes, own) * Lost * ShortWay) continue;
+            long far = Math.Max(ShortWay, Metres(here, Base));
+            if (Force(own, foes) * 100 * far / ShortWay * far / ShortWay >= Force(foes, own) * Lost) continue;
             // A few who are apart from the others fall back to them and not to the base.
             if (group.Sum(i => _world.TypeOf(i).Cost) < AFew * OneStrong && Others(group, here) is >= 0 and var others)
             {
