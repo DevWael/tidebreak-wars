@@ -163,8 +163,18 @@ public partial class SelfTest
 
         // One that the host has drawn: the whole drawing goes to everybody.
         OwnShelf.Again(empty: true);
-        OwnShelf.Save("one", OwnSample.Ten, null);
         await Hit("Mapstorm-coast");
+        await Soon(() => friend.Table!.Frame.Map == "Storm Coast");
+        friend.Wish(friend.Table!.Chairs[friend.Chair] with { Ready = true });
+        await Soon(() => host.Table!.Chairs[1].Ready);
+        await Hit("OwnCoast");
+        Check("without a coast of his own the tile leads to an empty paper", Find<OwnScreen>(main).Any() && Seen("Go") == null && Seen("PlayHere") != null);
+        for (int n = 0; n < 1200; n++) { friend.Look(); await Frames(1); OS.DelayMsec(10); } // longer than the ten seconds after which somebody silent loses his place
+        Check("while the host draws his friend keeps his chair", Page().Session == host && friend.Stage == Together.Stage.Table && host.Table!.Chairs[1] is { Kind: ChairKind.Person, Ready: true });
+        await Tap(Key.Escape);
+        await Frames(4);
+        Check("and Esc brings him back to the table", !Find<OwnScreen>(main).Any(p => !p.IsQueuedForDeletion()) && Page().Session == host && Seen("OwnCoast") != null && friend.Stage == Together.Stage.Table);
+        OwnShelf.Save("one", OwnSample.Ten, null);
         string own = NewCoast.OwnCoast.TitleOf(OwnSample.Ten);
         friend.Lands = CoastWork.PrintOf;
         await Hit("OwnCoast");
