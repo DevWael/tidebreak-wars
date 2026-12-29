@@ -447,7 +447,7 @@ public partial class Battle : Node3D
         if (Together != null) { Together.SetPace((int)(Speeds[Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1)] * 100), Together.PausedBy >= 0); return; }
         int before = SpeedStep;
         SpeedStep = Math.Clamp(SpeedStep + step, 0, Speeds.Length - 1);
-        if (SpeedStep != before) Say(T($"Game speed {Speed:0.##}x"));
+        if (SpeedStep != before) Say(T($"Game speed ×{Speed:0.##}"));
     }
 
     private void Welcome() => _sounds.Voices.Announce("welcome");

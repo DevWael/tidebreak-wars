@@ -68,6 +68,7 @@ public sealed partial class Hud : Control
         if (Battle.HudHidden != _wasHidden) (_wasHidden, _stirred) = (Battle.HudHidden, 3);
         else if (_stirred > 0) _stirred--;
         (MouseMoves, Mouse) = (mouse != Mouse, mouse);
+        if (MouseMoves || Battle.HoverUnit != _over) (_over, _pointedAt) = (Battle.HoverUnit, Clock);
         // It still lies where START was, and there the build menu is now: no card before it is moved.
         _rested ??= mouse;
         if (mouse != _rested) _touched = true;
@@ -86,6 +87,12 @@ public sealed partial class Hud : Control
     public bool Stirs => _stirred > 0;
     /// <summary>The mouse was somewhere else in the last picture.</summary>
     public bool MouseMoves { get; private set; }
+    /// <summary>The player points at something. Once the mouse has lain still for some seconds the names at it go too: a field at rest has no words.</summary>
+    public bool Points => Clock - _pointedAt < 4;
+    /// <summary>For the pictures: the mouse has lain still for long.</summary>
+    public void LieStill() => _pointedAt = Clock - 60;
+    private double _pointedAt;
+    private int _over = -1;
     private Vector2? _rested;
     private bool _touched;
     private Rect2? _clicked; // a beginner has done what the card is about: it goes until the mouse has been elsewhere

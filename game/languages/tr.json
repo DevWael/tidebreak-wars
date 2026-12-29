@@ -2383,7 +2383,7 @@
    "one": "{0} {1} puan daha alırsa kazanıyor",
    "other": "{0} {1} puan daha alırsa kazanıyor"
   },
-  "Game speed {0}x": "Oyun hızı {0}x",
+  "Game speed ×{0}": "Oyun hızı ×{0}",
   "You are watching. Esc: menu": "İzliyorsunuz. Esc: menü",
   "PLANNING   {0}: start": "PLAN   {0}: başlat",
   "Blue: floods later.   Yellow: dries later": "Mavi: sonra su basar.   Sarı: sonra kurur",

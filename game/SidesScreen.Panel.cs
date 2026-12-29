@@ -83,7 +83,7 @@ public abstract partial class SidesScreen
         {
             string Called(int? p) => p is { } n ? T($"Place {n + 1}") : $"{T("Start place")}: {T("Random")}"; // no text
             Action<int?, string> say = Discs(body, place.Now, "SpotRandom", n => $"Spot{n + 1}", MapFile.PlacesOf(MapNow), Called, p => (place.Has(p).Who, place.Has(p).On), // no text
-                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20), place.Take);
+                (n, on, room) => PaintDisc(on, room, n is not { } p ? about.Colour?.Now : place.Now == p ? about.Colour?.Now : place.Has(p).Colour, n, most: 20, chance: true), place.Take);
             say(place.Now, "");
         }
         if (about.Sides.Length > 0) AddChoices(body, T("Team"), about.Sides, about.Sides.Length > 4 ? 4 : about.Sides.Length == 3 ? 3 : 2, wide);

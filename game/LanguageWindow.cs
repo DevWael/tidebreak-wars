@@ -13,19 +13,22 @@ public static partial class LanguageWindow
     {
         // On an English screen the button also has the language of the computer, or Arabic, for those who read no English. On all others it has English.
         Language.Tongue other = !Language.IsEnglish ? Language.All[0] : Language.Find(OS.GetLocaleLanguage()) is { Id: not "en" } own && Language.HasTexts(own) ? own : Language.Find("ar")!;
-        Button key = Menu.Key(into, $"{Short(Language.Now)}  |  {Short(other)}", open, 0, high, size: Kit.Text, icon: "globe", option: true);
-        (key.ToggleMode, key.Name) = (false, "LanguageKey");
-        key.AddThemeFontOverride("font", Both());
+        Button key = Menu.Key(into, $"{Short(Language.Now)}  |  {Short(other)}", open, 0, high, size: Kit.Text, icon: "globe");
+        key.Name = "LanguageKey";
+        Slab.Bare(key, 12); // it is no page and no choice
+        key.AddThemeFontOverride("font", _titles ??= new FontVariation { BaseFont = Look.Title, Fallbacks = Others("Bold") });
         return key;
     }
 
     /// <summary>"Español" is enough where there is little room.</summary>
     private static string Short(Language.Tongue tongue) => tongue.Name.Split(" (")[0];
 
-    private static Font? _both;
+    private static Font? _both, _titles;
 
     /// <summary>The letters of all languages in the list, whatever language the game has now.</summary>
-    private static Font Both() => _both ??= new FontVariation { BaseFont = Look.Strong, Fallbacks = [.. Language.All.Where(t => t.Fonts != null && Language.HasLetters(t)).Select(t => Language.LettersOf(t, "SemiBold"))] };
+    private static Font Both() => _both ??= new FontVariation { BaseFont = Look.Strong, Fallbacks = Others("SemiBold") };
+
+    private static Godot.Collections.Array<Font> Others(string weight) => [.. Language.All.Where(t => t.Fonts != null && Language.HasLetters(t)).Select(t => Language.LettersOf(t, weight))];
 
     public static Control Open(Control over, Action changed)
     {

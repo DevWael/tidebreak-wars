@@ -69,7 +69,7 @@ public sealed partial class RecordScreen(bool medals = false) : Control
             (words.Name, words.SizeFlagsHorizontal, words.VerticalAlignment) = (trouble ? "Trouble" : "Counts", SizeFlags.ExpandFill, VerticalAlignment.Center); // no text
         }
         if (empty) { steel.Begin(T("Play"), () => Play?.Invoke()); return; }
-        Menu.Key(foot, T("Delete the record"), Ask, 230, Kit.High, Menu.Kind.Danger, Kit.Text).SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        steel.Small(T("Delete the record"), "lost", Ask, ends: true);
         if (asked) Ask();
     }
 
