@@ -138,6 +138,7 @@ These are the least. Good English voices of this game move 10.7 half tones on av
 - **Funny lines** are said in full earnest. The one who speaks does not know that it is funny. At "..." stop for a quarter of a second, then let the last part fall: lower, drier, a little faster. Never laugh about your own joke. **Where a long funny line has no "...", do the opposite:** one breath, no pause, quite serious, and the joke passes by as if it were nothing.
 - **Warnings** are over in two to three seconds. They begin at full speed with the first sound. The first word is a hand on your arm. The number (**عشر ثواني**) and the place (**العالي**, **الغويط**) are the clearest words.
 - **News that comes often** (building ready, sold, cancelled) is light and quick, thrown over the shoulder, with the temper of the person.
+- **Returning phrases.** Each announcer and commander, and the smuggler (`unit-redboat`), has a few words that come back in about one line of six: والقهوة سخنة, على حساب المحل, أنا قايلة, لو ماعندكش مانع, شغل إيدي, شُفت أوحش, هتيجي في الامتحان, كلتوا ولا لسه؟, بصفة رسمية, على رواقة, اتغطّى كويس. The person has said them for thirty years and does not notice. Always the same little melody, thrown away, no wink: they are funny because they return.
 - **Losses** are one breath long. Quieter, a little lower, then back to work. No funeral.
 - **Attacks** have joy and energy, never hate.
 - **Whispered lines** (all of the submarine) stay whispered and close, and still have a melody: some words are longer, some almost vanish.
