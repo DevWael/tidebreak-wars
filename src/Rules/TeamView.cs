@@ -44,6 +44,7 @@ public sealed class TeamView
         (_generation, _seenAt, _lastX, _lastY, _lastHealth, _met, _gone, _fell) = (new int[capacity], new int[capacity], new int[capacity], new int[capacity], new int[capacity], new bool[capacity], new bool[capacity], new bool[capacity]);
         Array.Fill(_seenAt, int.MinValue / 2);
         _ruins = new bool[world.Houses.Length];
+        (_foundBy, _overheadOf) = (new int[capacity], new int[capacity]);
         if (mapKnown) Vision.KnowAll();
         for (int start = 0; start < Map.Plan.Starts.Length && light; start++)
             if (Map.SideAt(start) == team && Map.Home(start, Mover.Tank) is var home) Light(-1, Map.CentreX(home), Map.CentreY(home), Tower, BaseSight, int.MaxValue);
@@ -139,9 +140,25 @@ public sealed class TeamView
     /// <summary>An own unit obeys an enemy from now on. It has no eyes for this side any more, and everybody saw it go.</summary>
     internal void Lose(int unit)
     {
+        _hidersAreKnown = false;
         Vision.Close(unit);
         (_met[unit], _gone[unit], _fell[unit], _seenAt[unit]) = (true, false, false, _world.Tick);
         (_lastX[unit], _lastY[unit], _lastHealth[unit]) = (_world.X[unit], _world.Y[unit], _world.Health[unit]);
+    }
+
+    private readonly List<int> _hiders = [];
+    private bool _hidersAreKnown, _hidersHaveGifts;
+
+    /// <summary>All that this side has met, has not seen fall, and that could be hiding somewhere, in the order of their slots. Whether they do has to be asked.</summary>
+    internal List<int> Hiders()
+    {
+        bool gifts = _world.HasGifts; // with nets everybody can lie still
+        if (_hidersAreKnown && _hidersHaveGifts == gifts) return _hiders;
+        _hidersAreKnown = true;
+        _hidersHaveGifts = gifts;
+        _hiders.Clear();
+        for (int i = 0; i < _world.Count; i++) if (_met[i] && !_fell[i] && _world.TypeOf(i) is var type && (gifts || type.Dives + type.Stealth + type.Still > 0)) _hiders.Add(i);
+        return _hiders;
     }
 
     /// <summary>A new unit has the slot of an old one.</summary>
@@ -150,6 +167,7 @@ public sealed class TeamView
 
     internal void Forget(int slot)
     {
+        _hidersAreKnown = false;
         _generation[slot] = _world.Generation[slot];
         (_seenAt[slot], _met[slot], _gone[slot], _fell[slot]) = (int.MinValue / 2, false, false, false);
         Vision.Close(slot);
@@ -179,7 +197,7 @@ public sealed class TeamView
         int x = _world.X[unit], y = _world.Y[unit];
         if (_world.OfIsle(unit)) return !_world.IsShut(unit); // nothing so large can hide, and whoever knows where it is knows where its guns are
         if (Vision.Sees(x, y)) return FoundWithin(unit) is var near && (near == int.MaxValue || IsNear(unit, near));
-        if (_world.Kind[unit] == Mover.Air && !_world.HugsGround(unit) || _world.TypeOf(unit).IsGiant) return IsOverhead(x, y) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
+        if (_world.Kind[unit] == Mover.Air && !_world.HugsGround(unit) || _world.TypeOf(unit).IsGiant) return IsOverhead(unit) && (FoundWithin(unit) is var least && (least == int.MaxValue || IsNear(unit, least)));
         if (_world.Kind[unit] != Mover.Fixed) return false;
         UnitType type = _world.TypeOf(unit);
         int wide = (type.Wide - 1) * Map.CellSize / 2, deep = (type.Deep - 1) * Map.CellSize / 2;
@@ -234,27 +252,40 @@ public sealed class TeamView
     private bool IsNear(int unit, int near)
     {
         if (!_world.IsSilent(unit)) foreach ((int source, int until) in _lights) if (source == unit && until > _world.Tick) return true;
-        foreach (int i in _watch) if (_world.FindsWithin(i, unit, near) is var reach && _world.DistanceBetween(i, unit) < (long)reach * reach) return true;
+        if (Watches(_foundBy[unit]) && Finds(_foundBy[unit])) return true;
+        foreach (int i in _watch) if (Finds(i)) { _foundBy[unit] = i; return true; }
         return false;
+
+        bool Finds(int i) => _world.FindsWithin(i, unit, near) is var reach && _world.DistanceBetween(i, unit) < (long)reach * reach;
     }
 
     private readonly List<int> _watch = []; // who of this side has his eyes open in this tick: Look finds them once and not anew for each aircraft of the others
 
     /// <summary>Aircraft show to everybody who is near enough. No hill or cliff hides them.</summary>
-    private bool IsOverhead(int x, int y)
+    private bool IsOverhead(int unit)
     {
-        foreach (int i in _watch)
+        int x = _world.X[unit], y = _world.Y[unit];
+        if (Watches(_overheadOf[unit]) && Sees(_overheadOf[unit])) return true;
+        foreach (int i in _watch) if (Sees(i)) { _overheadOf[unit] = i; return true; }
+        return false;
+
+        bool Sees(int i)
         {
             long dx = _world.X[i] - x, dy = _world.Y[i] - y, sight = _world.TypeOf(i).Sight;
             // Weather and night only make it shorter.
             if (dx * dx + dy * dy < sight * sight && _world.InWeather(i, (int)sight) is var now && dx * dx + dy * dy < (long)now * now) return true;
+            return false;
         }
-        return false;
     }
+
+    // Who has seen somebody will most likely see him in the next tick too, so he is asked first. It only saves time: the answer is whether anybody sees him.
+    private readonly int[] _foundBy, _overheadOf;
+    private bool Watches(int i) => _world.Team[i] == Team && _world.Alive[i] && !_world.IsAboard(i);
 
     /// <summary>Looks through all eyes of this side. Call it once a tick.</summary>
     public void Look()
     {
+        _hidersAreKnown = false;
         World world = _world;
         int tick = world.Tick;
         _watch.Clear();
