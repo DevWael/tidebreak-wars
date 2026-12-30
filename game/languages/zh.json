@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "来一架，挺烦人。来二十架，那是计划。",
   "Drone Hive: many drones": "无人机蜂巢：大批无人机",
   "NATO and partners": "北约及伙伴国",
-  "Soviet Union and allies": "苏联及盟国"
+  "Soviet Union and allies": "苏联及盟国",
+  "{0} stops missiles nearby": "{0}：拦截附近的导弹",
+  "{0} sends {1} drones at once": "{0}：一次放出{1}架无人机",
+  "{0} shoots {1} m far": "{0}：射程{1}米"
  },
  "commanders": {
   "Loretta Tarbrook": "洛蕾塔·塔布鲁克",
@@ -3970,7 +3973,6 @@
   "{0} battles": {
    "other": "{0}场战斗"
   },
-  "Beaten by {0}": "被{0}击败",
   "Round {0}": "第{0}回合",
   "New war": "新的战争",
   "The coast is ours": "海岸归我们了"
@@ -3991,7 +3993,6 @@
   "{0} starts the battle": "由{0}开始战斗",
   "Other enemies": "更换敌人",
   "Battles": "战斗",
-  "Beaten by us": "被我们击败",
   "Us": "我们",
   "Your colour": "你的颜色",
   "If we win": "获胜奖励",

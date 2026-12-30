@@ -103,6 +103,8 @@ public sealed partial class Snapshot
     /// <summary>The sides that have lost while others go on, and whether the player himself has.</summary>
     public readonly bool[] Out;
     public bool PlayerOut;
+    /// <summary>MatchSetup.Leader: the cell of his main building, or -1.</summary>
+    public int LeaderCell = -1;
     /// <summary>The same for each player: one can fall while his team fights on.</summary>
     public readonly bool[] Fallen = new bool[World.MostPlayers];
     private int _own; // the side of the player, or in a replay the one whose sight is shown
@@ -360,6 +362,11 @@ public sealed partial class Snapshot
         }
         for (int p = 0; p < match.Players.Length; p++) Fallen[p] = match.Players[p].Out;
         PlayerOut = Fallen[Battle.Player];
+        // Where whoever leads the enemies has his main building now, or what else keeps him alive: he may have put up another one far away.
+        LeaderCell = -1;
+        if (match.Setup.Leader is >= 0 and var leads)
+            for (int i = 0, most = 0; i < world.Count; i++)
+                if (world.Alive[i] && world.Player[i] == leads && world.TypeOf(i).KeepsAlive && (world.TypeOf(i).Role == Role.Command ? 2 : 1) is var worth && worth > most) (most, LeaderCell) = (worth, world.CellOf(i));
         Wave = WaveView.Of(match);
         Duty = GoalView.Of(match, Battle.Player);
         FriendDuty = match.FriendOf(Battle.Player) is >= 0 and var friend ? GoalView.Of(match, friend) : null;

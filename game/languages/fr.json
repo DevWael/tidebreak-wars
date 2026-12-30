@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "Un seul agace. Vingt, c'est un plan.",
   "Drone Hive: many drones": "Ruche : nuée de drones",
   "NATO and partners": "OTAN et partenaires",
-  "Soviet Union and allies": "Union soviétique et alliés"
+  "Soviet Union and allies": "Union soviétique et alliés",
+  "{0} stops missiles nearby": "{0} : arrête les missiles proches",
+  "{0} sends {1} drones at once": "{0} : {1} drones à la fois",
+  "{0} shoots {1} m far": "{0} : portée de {1} m"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -4051,7 +4054,6 @@
    "one": "{0} bataille",
    "other": "{0} batailles"
   },
-  "Beaten by {0}": "Victoire de {0}",
   "Round {0}": "Tour {0}",
   "New war": "Nouvelle guerre",
   "The coast is ours": "La côte est à nous"
@@ -4072,7 +4074,6 @@
   "{0} starts the battle": "{0} lance le combat",
   "Other enemies": "D'autres ennemis",
   "Battles": "Batailles",
-  "Beaten by us": "Notre victoire",
   "Us": "Nous",
   "Your colour": "Votre couleur",
   "If we win": "Si nous gagnons",

@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "1機ならうるさい。20機なら作戦だ。",
   "Drone Hive: many drones": "ドローンの巣：ドローンの大群",
   "NATO and partners": "NATOと友好国",
-  "Soviet Union and allies": "ソ連と同盟国"
+  "Soviet Union and allies": "ソ連と同盟国",
+  "{0} stops missiles nearby": "{0}：近くのミサイルを迎撃",
+  "{0} sends {1} drones at once": "{0}：ドローンを一度に{1}機",
+  "{0} shoots {1} m far": "{0}：射程{1}m"
  },
  "commanders": {
   "Loretta Tarbrook": "ロレッタ・ターブルック",
@@ -3970,7 +3973,6 @@
   "{0} battles": {
    "other": "{0}回の戦闘"
   },
-  "Beaten by {0}": "{0}が撃破",
   "Round {0}": "第{0}ラウンド",
   "New war": "新しい戦争",
   "The coast is ours": "海岸は自チームのもの"
@@ -3991,7 +3993,6 @@
   "{0} starts the battle": "戦闘を始めるのは{0}",
   "Other enemies": "敵を変える",
   "Battles": "戦闘",
-  "Beaten by us": "自チームが撃破",
   "Us": "自チーム",
   "Your colour": "あなたの色",
   "If we win": "勝てば",
