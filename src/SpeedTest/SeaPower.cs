@@ -18,7 +18,7 @@ internal static class SeaPower
         public readonly Dictionary<string, (int Made, long Spent, long Harm)> Kinds = [];
     }
 
-    private sealed record Row(int Winner, int Unlifted, int Ticks, byte[] Side, Tally[] Of); // no match: hundreds of them would fill the memory
+    private sealed record Row(int Winner, int Without, int Ticks, byte[] Side, Tally[] Of); // no match: hundreds of them would fill the memory
 
     public static int Show(string[] maps, SeaSpeed[] seas, int matches, BotLevel level, int minutes, ulong from, int threads, string teams, bool kinds, string? lift)
     {
@@ -42,6 +42,8 @@ internal static class SeaPower
             (int made, long spent, long all) = tally.Kinds.GetValueOrDefault(world.TypeOf(by).Id);
             tally.Kinds[world.TypeOf(by).Id] = (made, spent, all + worth);
         };
+        if (lift == "none") Builder.Tideless = (_, _) => true;
+        if (lift == "tide") Builder.Tideless = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
         var jobs = (from map in maps from sea in seas from n in Enumerable.Range(0, matches) select (Map: map, Sea: sea, N: n)).ToArray();
         var rows = new Row[jobs.Length];
         Header();
@@ -53,7 +55,7 @@ internal static class SeaPower
             if (Interlocked.Decrement(ref left[row]) == 0) lock (rows) Line(jobs[j].Map, jobs[j].Sea.ToString(), rows[(row * matches)..((row + 1) * matches)]);
         });
         World.Harmed = null;
-        if (lift == "half") Console.WriteLine($"those whose guns reach further at high water won {rows.Count(r => r.Winner >= 0 && (r.Unlifted >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
+        if (lift is "half" or "tide") Console.WriteLine($"those {(lift == "tide" ? "that sail with the tide" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
         if (jobs.Length > matches)
         {
             foreach (SeaSpeed sea in seas) if (maps.Length > 1) Line("all", sea.ToString(), [.. rows.Where((_, j) => jobs[j].Sea == sea)]);
@@ -91,6 +93,9 @@ internal static class SeaPower
             return most > 0 && each.Count(e => e * 3 > most * 2) == 1 ? Array.IndexOf(each, most) : -1;
         }
 
+        // One side of each match does without, in turn, whatever its union is.
+        static int Half(ulong seed) => seed / 2 % 2 == 0 ? 1 : 2;
+
         Row Play(string map, SeaSpeed sea, ulong seed)
         {
             MatchSetup plain = MatchSetup.Teams(seed, map, teams, level);
@@ -103,7 +108,7 @@ internal static class SeaPower
             }
             var match = new Match(plain with { Sea = sea, Players = [.. plain.Players.Select(Dressed)] });
             World world = match.World;
-            world.Unlifted = lift switch { "none" => ~0, "half" => (seed / 2 % 2) == 0 ? 1 : 2, _ => 0 };
+            world.Unlifted = lift switch { "none" => ~0, "half" => Half(seed), _ => 0 };
             var of = new Tally[match.Players.Length];
             for (int p = 0; p < of.Length; p++) of[p] = new();
             watched[world] = of;
@@ -132,7 +137,7 @@ internal static class SeaPower
                 }
             }
             watched.TryRemove(world, out _);
-            return new Row(match.Winner, world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of);
+            return new Row(match.Winner, lift is "half" or "tide" ? Half(seed) : world.Unlifted, world.Tick, [.. match.Setup.Players.Select(p => (byte)p.Side)], of);
         }
     }
 }
