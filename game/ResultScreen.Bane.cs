@@ -16,14 +16,22 @@ public sealed partial class ResultScreen
         if (battle.Won || battle.Base == null || battle.Mission != null || Story is not { } story || battle.Match.Setup.Players[Battle.Player].Computer != null) return;
         HBoxContainer row = Menu.Row(panel, 18);
         (row.Name, row.Visible, row.Alignment) = ("Bane", false, BoxContainer.AlignmentMode.Center); // no text
+        Match match = battle.Match; // the battle may be gone before it is known
         Shows();
 
         void Shows()
         {
             if (Told?.Invoke() == false) { Wait(Shows); return; }
             if (story.BaneOf(Battle.Player) is not { } bane) return;
-            Catalogue types = battle.Match.World.Types;
-            int answer = Counters.To(battle.Match, Battle.Player, bane.Type);
+            Task<int> trial = Beside.Run(() => Counters.To(match, Battle.Player, bane.Type)); // it is fought out
+            Await();
+
+            void Await() { if (!trial.IsCompleted) Wait(Await); else Tell(bane, trial.IsCompletedSuccessfully ? trial.Result : -1); }
+        }
+
+        void Tell(Bane bane, int answer)
+        {
+            Catalogue types = match.World.Types;
             BaneShown = (bane.Type, answer);
             One(T("Lost most to"), types[bane.Type], $"{types[bane.Type].Name}  ×{bane.Count}", new Color("ffb3a3"));
             if (answer >= 0)

@@ -8,27 +8,26 @@ namespace TidebreakWars.Rules.Tests;
 /// <summary>What the table after a lost match says: what destroyed most of the army, and what would have helped.</summary>
 public class CountersTests(ITestOutputHelper log)
 {
-    [Fact]
-    public void Everything_that_shoots_has_an_answer_that_can_hit_it()
+    // The page says to the player: this would have helped. So it has to win, unit against unit for the same money, on open ground.
+    [Theory]
+    [InlineData("usa")]
+    [InlineData("russia")]
+    [InlineData("egypt")]
+    [InlineData("germany")]
+    public void The_answer_beats_it_for_the_same_money(string country)
     {
-        var match = new Match(MatchSetup.Bases(1, null, BotLevel.Easy));
+        var match = new Match(MatchSetup.Bases(1, null, BotLevel.Easy).With(country, "usa"));
         Catalogue types = match.World.Types;
-        foreach (UnitType foe in types.All.Where(t => t.Damage > 0 && !t.IsSnare && !t.IsGiant && t.Cost > 0 && !t.OneWay))
+        int won = 0, all = 0;
+        foreach (string foe in (string[])["halberd", "skiff-lancer", "riflemen", "missile-team", "conscripts", "grenadiers", "bulwark", "mule", "gun-truck", "thunderhead", "sentinel-turret", "pillbox", "shrike"])
         {
-            int answer = Counters.To(match, 0, foe.Index);
-            log.WriteLine($"{foe.Id,-22} {(foe.IsBuilding ? "B" : foe.Mover),-6} <- {(answer < 0 ? "-" : types[answer].Id)}    weak: {foe.Weak}");
-            if (answer >= 0) Assert.NotNull(types.GunFor(answer, foe.Index));
+            int enemy = types.Find(foe), answer = Counters.To(match, 0, enemy);
+            if (answer < 0) continue;
+            (int mine, int theirs) = Counters.Duel(types, answer, enemy, 150_000); // not from as far away as it was chosen
+            log.WriteLine($"{country}: {types[answer].Id} against {foe}: {mine} % and {theirs} % left");
+            all++;
+            if (mine > theirs) won++;
         }
-    }
-
-    [Fact]
-    public void Look()
-    {
-        foreach (Country c in Country.All)
-        {
-            var match = new Match(MatchSetup.Bases(1, null, BotLevel.Easy).With(c.Id, "usa"));
-            Catalogue types = match.World.Types;
-            log.WriteLine($"{c.Id,-10} <-" + string.Join(" ", new[] { "sentinel-turret", "pillbox", "lens-tower", "storm-coil", "siege-mortar", "skyguard", "halberd", "bulwark", "riflemen", "missile-team", "shrike", "cloudbreaker", "zeppelin", "lamplighter", "pike", "moray", "gun-truck" }.Select(f => $"{f}:{(Counters.To(match, 0, types.Find(f)) is >= 0 and var a ? types[a].Id : "-")}")));
-        }
+        Assert.True(all >= 9 && won * 10 >= all * 9, $"{won} of {all}");
     }
 }
