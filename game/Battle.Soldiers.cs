@@ -18,6 +18,7 @@ public partial class Battle
         Deed deed = Now.Crosses[i] == Crossing.Leap ? Deed.Flies
             : Now.Swims[i] && !Now.OnIce[i] ? Deed.Swims
             : Now.Winner >= 0 && Now.Winner == Now.Team[i] && still && Cheers ? Deed.Cheers
+            : target < 0 && still && Joy is { Left: > 0 } && Now.Team[i] == Side && !Now.Active[i] ? Deed.Cheers
             : type.Repairs ? still && (Now.Active[i] || work >= 0 || Match.World.Order[i] == OrderKind.LayMines) ? Deed.Works : Deed.None
             : Now.Locked[i] || Now.Lies[i] && type.Still > 0 ? Deed.LiesLow
             : Now.Active[i] || type.Hacks > 0 && HacksNow(i) || type.Charms > 0 && CharmsNow(i) ? Deed.Special

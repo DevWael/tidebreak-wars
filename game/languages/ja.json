@@ -2618,7 +2618,6 @@
   "Auto-use abilities, on or off": "能力の自動使用、切り替え",
   "For the selected units of one type": "選択中の同じ種類のユニットに",
   "Retreat": "退避",
-  "They go where they are safe from the sea": "潮の来ない安全な場所へ向かいます",
   "Wait for the sea": "潮を待つ",
   "Tanks wait for low water, ships for high water": "戦車は干潮を、船は満潮を待ちます",
   "Plan orders, start them together": "命令を立案し、一斉に開始",
@@ -2920,7 +2919,8 @@
   "Line: go. Ring: hold. Cross: not here": "線：進む。丸：守る。バツ：行かない",
   "Draw your plan on the map. In the match, hold:": "地図に作戦を描きます。対戦中はこのキーを長押し：",
   "HDR": "HDR",
-  "Not on this screen": "この画面は非対応"
+  "Not on this screen": "この画面は非対応",
+  "They go home. Where the sea comes, to safety first": "基地に戻ります。海が来る場所では、まず安全な所へ"
  },
  "help": {
   "How to play": "遊び方",
@@ -4844,6 +4844,16 @@
   "The sea is back, and the door is still shut.": "潮が戻った。扉はまだ閉まっている。",
   "Station Twelve": "第十二ステーション",
   "Rayes Awadein": "アワディン船長",
-  "Teta Karima": "カリマばあちゃん"
+  "Teta Karima": "カリマばあちゃん",
+  "Attacked meanwhile": "その間に攻撃される",
+  "If you lose": "負けた場合",
+  "If we lose": "味方が負けた場合",
+  "Holds#region": "持ちこたえる",
+  "Lost#region": "陥落",
+  "Won#region": "占領",
+  "WAVE {0} BEATEN": "第{0}波を撃退",
+  "GREAT WAVE {0} BEATEN": "大攻勢・第{0}波を撃退",
+  "Your best on {0} here is {1}": "このマップの最高記録（{0}）：{1}",
+  "Next: {0}": "次：{0}"
  }
 }
