@@ -33,6 +33,7 @@ public abstract partial class SidesScreen : ChoiceScreen
     {
         _sea = -1;
         (_marks, _panel, _note) = (null, null, "");
+        CountryHall.Prepare();
         var page = new Control { Theme = Menu.Theme, MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
         AddChild(page);
         page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
