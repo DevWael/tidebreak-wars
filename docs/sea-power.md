@@ -147,6 +147,17 @@ What that says:
 - **What ships did was clear.** The lines, "ship in danger" and "would wait for deep water, there in 8:41" said in time what the sea would do. Whether it is clear why a base burns under the guns of a fleet was seen only against Easy.
 - **A cheaper and quicker yard was tried** and brought nothing, see above.
 
+## Proposal for 0.28: a match by hand on Hard, won with ships
+
+Nothing here is measured. It comes from six lost matches, in the order in which to try it:
+
+1. **The first big bomb not before the first high water after the start is over.** It fell 22 seconds after that water came and decided the match. First count when it falls on Hard: one match is no rule.
+2. **A word two minutes before high water:** "Sail now: the sea will carry you there", when ships are chosen or stand in the yard. Five Lamplighters that sailed with the water had most of it behind them before they could arrive.
+3. **"Sail together" as an order,** at the pace of the slowest. Ships that left one by one were sunk one by one.
+4. **A yard that lives through the first bombers:** on Wadden Sea they took it. Try one Skyguard beside it by hand first, before any number changes.
+
+It is good enough when a person who plans for it wins one of three matches on Storm Coast, and when two computers win as often as before.
+
 ## Not done, not proven
 
 - Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
