@@ -1,7 +1,7 @@
 v_tank_select0 | Gözümü | [hoarse burst, climbs guiltily from Gözümü] Gözümü dinlendiriyordum! | -
 v_tank_select1 | çay | [chest voice, almost purring] Motor ısındı, [drops low, long and wounded on çay] çay soğudu. | -
 v_tank_select2 | yokuz | [calls upwards, short and annoyed] Kim o? [lower, firm as a bolt on yokuz] Evde yokuz! | -
-v_tank_select3 | belim | [long groan sliding down, belim pressed out] Ah, belim tutuldu. | -
+v_tank_select3 | belim | [long groan sliding down, belim pressed out] Of, belim tutuldu. | -
 v_tank_select4 | Ne | [breathes out, leans heavily on Ne] Ne var gene? | -
 v_tank_move0 | aslan | [soft and gravelly, coaxes up on aslan] Hadi aslan kızım. | -
 v_tank_move1 | Ayaklara | [barks, hits Ayaklara hardest] Ayaklara dikkat! | -

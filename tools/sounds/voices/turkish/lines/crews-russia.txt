@@ -2,8 +2,8 @@ v_russia_select0 | Ne | [one flat step] Evet. [second flat step, lower, no quest
 v_russia_select1 | Maalesef | [short puff of cold air] Buradayım. [one step lower, dragged a little] Maalesef. | - | speed=normal
 v_russia_select2 | Kısa | [snips the thread on Kısa, stone-faced, dry] Kısa kesin. | -
 v_russia_select3 | Güzeldi | [remembers, softer than usual] Sessizdiniz. [cool, closes low] Güzeldi. | -
-v_russia_move0 | Hızım | [starts level, no breath wasted] Gidiyorum. [lower, final, no push on Hızım] Hızım bu. | -
-v_russia_move1 | Hiç | [short, closed off after Hiç] Hiç sormayın. | -
+v_russia_move0 | Nokta | [starts level, no breath wasted] Acele etmem. [one step lower, dry, final] Nokta. | - | moment=You ask him to hurry and open your mouth to ask why not. He settles both questions once and for all.
+v_russia_move1 | Sormayın | [short, a door closed on Sormayın] Sormayın. | -
 v_russia_move2 | Konuşan | [surveys it, toneless] Uzun yol. [one second warmer, higher] Güzel. [flat again, content on Konuşan] Konuşan yok. | -
 v_russia_attack0 | Vakti | [dark pressure, rises slowly to Vakti] Vakti geldi. | Hadi, kalkalım.
 v_russia_attack1 | Biri | [picks it, weight on Biri] Biri yeter. | Bir tane bile çok.

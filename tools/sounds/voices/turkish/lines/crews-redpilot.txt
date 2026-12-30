@@ -1,4 +1,4 @@
-v_redpilot_select0 | Ben | [struck like a small bell] Ben. [tidied away, a clean upward cut] Tabii ki. | -
+v_redpilot_select0 | Ben | [struck like a small bell] Ben. [tidied away, a clean upward cut] Başka kim olacak? | -
 v_redpilot_select1 | Zevkiniz | [savoured like a sweet, Zevkiniz stretched high] Zevkiniz varmış. | -
 v_redpilot_select2 | önce | [races upstairs, slams önce] Sizden önce hazırım! | -
 v_redpilot_select3 | Bakabilirsiniz | [regal, stretched in the middle, clean finish] Bakabilirsiniz. | -

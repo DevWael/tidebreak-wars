@@ -4,7 +4,7 @@ v_hover_select2 | sıkıldım | [snaps the start, wails sıkıldım] Çabuk, sı
 v_hover_select3 | Basayım | [tight, trembles up to Basayım] Basayım mı? [begging on one thin breath] N'olur! | -
 v_hover_select4 | İyiyim | [confesses fast, on one note] Üçüncü kahve. [bright, second iyiyim cracks into giggles] İyiyim, iyiyim! | -
 v_hover_move0 | Gittim | [thrown back, fading as she runs] Gittim bile! | -
-v_hover_move1 | kaçtım | [sings up to kaçtım, swallows the rest] Ben kaçtım uykucular! | -
+v_hover_move1 | kaçtım | [sings up to kaçtım, swallows the rest] Ben kaçtım, uykucular! | -
 v_hover_move2 | Hâlâ | [out of breath, bright and triumphant] Vardım ben! [drops down, innocent, long on Hâlâ] Hâlâ anlatıyor musunuz? | -
 v_hover_move3 | Nasıl | [puzzled, unknown word, climbing upwards] Durmak mı? [speeds up, honestly curious, high] Nasıl yani? | -
 v_hover_move4 | dona | [teasing sing-song, skips up to dona] Sona kalan dona kalır! | -

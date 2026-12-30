@@ -1,4 +1,4 @@
-v_pilot_select0 | aşağıdakiler | [lazy, slides low, aşağıdakiler left hanging] Günaydın aşağıdakiler. | -
+v_pilot_select0 | aşağıdakiler | [lazy, slides low, aşağıdakiler left hanging] Günaydın, aşağıdakiler. | -
 v_pilot_select1 | Yukarıdayım | [reclined, half a yawn, lifts in the middle] Yukarıdayım. [flicked down, friendly and short] Anlatın. | -
 v_pilot_select2 | Gözlük | [cool, neat, leans on Gözlük] Gözlük tamam. Buyurun. | -
 v_pilot_select3 | yerinde | [melts like butter, long on yerinde] Keyfim yerinde. [drops one easy step] Evet? | -
