@@ -224,6 +224,23 @@ Players told it three times: tanks that wait at the shore for low water stand in
 
 - **A lesson:** Guards won 60 % with one number, and 49 % and 51 % with the numbers on both sides of it. That was luck with the same 60 pairs of matches. So only new matches count.
 
+## On trial: placing faster with money that has an end
+
+Nothing of this is in the game. Only the match tool gives these thoughts to anybody (`Places` 512, `GathersToo` 1024, `Breaks` 2048, added to 255).
+
+A computer places one finished building at a time, and one that finds no ground blocks all behind it for up to three minutes, a power plant too. Placing all at once repairs that, but more matches stay open. The usual match, Admiral on both sides, both with the same thoughts, 40 matches each from seed 60001, open after 60 minutes:
+
+| Thoughts of both sides | Storm Coast | Great Delta |
+| --- | --- | --- |
+| as in the game (255) | 1 open, 33.5 min | 4 open, 38.4 min |
+| places faster (767) | 10 open, 44.3 min | 9 open, 41.8 min |
+| goes with as many as it takes to break the base (2303) | 3 open, 38.2 min | 2 open, 37.5 min |
+| both (2815) | 10 open, 42.6 min | 7 open, 40.5 min |
+
+- **What changes:** at minute 40 the weaker side has 68,000 instead of 58,000 in its army on Storm Coast and 69,000 instead of 52,000 on Great Delta, and 14 instead of 10 to 11 buildings that earn. The stronger side has hardly more army.
+- **What was not the reason, or not the main one:** a leader sends 30 to 50 of strength against a base of 60 to 80. To send a quarter more than it has seen there helps little or nothing: the differences are within what chance does with 40 matches.
+- **Strength was not counted** with the usual match: first the matches have to end. Gathering besides (1791 against 767) won 43.0 % ± 3.5 of 100 on Storm Coast, and as many matches stayed open.
+
 ## To measure again
 
 ```
@@ -231,6 +248,7 @@ dotnet run -c Release --project src/SpeedTest -- clever shore matches=40 map="St
 dotnet run -c Release --project src/SpeedTest -- clever watch matches=10 story map="Storm Coast"          what they lose, why, and to whom
 dotnet run -c Release --project src/SpeedTest -- clever duel with=-1 without=0 matches=100 from=5001 map="Nile Delta"    with all thoughts against none
 dotnet run -c Release --project src/SpeedTest -- clever finish with=-1 matches=24 from=8101 level=Hard map="Great Delta"          how many end, and what the leader does
+dotnet run -c Release --project src/SpeedTest -- clever stands with=255 matches=40 from=60001 map="Storm Coast"          why they do not end: what the weaker and the stronger side have, build and lose every five minutes
 ```
 
 With `story` it also tells when and where a trick is played, for `tools/look.sh`: `countries=egypt,usa from=3` is the same match as `--teams=1v1 --countries=egypt,usa` there.
