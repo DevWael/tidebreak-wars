@@ -64,7 +64,7 @@ Decided:
 
 **Hunters:** with a longer reach two Morays that wait won only 25 of 60 against three Pikes, before 41. All other pairs stayed as they were. That is why submarines are left out.
 
-**Sharp battles and missions:** of the twelve sharp battles only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out. MISSIONS
+**Sharp battles and missions:** of the twelve sharp battles only A Road of Ice changed. Its ships now come ten seconds later, stay 45 seconds and wait further out. The missions stay as hard as they were: pilots won 141 of 160 with the longer reach and 144 without it. The one that seemed harder, Cold Post, was won 9 of 12 times with other dice, 7 of 12 without the reach. In the missions for two one result went each way.
 
 **New rules against old, in the same match** (Hard, slow sea, sides changed every other match): the side with all of them won **24 of 38** that ended in 45 minutes. 22 of 60 had no end. Chance alone gives that or more about once in fourteen, so it is likely but not certain that they help.
 
@@ -112,6 +112,7 @@ What that says:
 ## Not done, not proven
 
 - Of the other two matches by hand only parts were played: Medium until minute 5, Easy until minute 15. No match by hand was won with ships.
+- The first battle at sea does not come earlier than with the old rules. The yard stands after seven minutes, and that decides it.
 - Not counted: very slow and low water after the change, the countries on the large coasts, teams, Medium and Admiral.
 - In the still picture the base does not burn yet. Shells of ships are thin lines, and what they hit shows little fire: whoever wants the moment louder should begin there.
 - That a player understands the lines without help has only been judged from pictures.
