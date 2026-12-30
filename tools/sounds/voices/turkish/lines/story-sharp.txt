@@ -1,0 +1,13 @@
+# The twelve sharp battles: one line each, before a small and difficult task
+m_bait_briefing0 | hiç | [even, placed one by one] Kumda altı kamyon var. [low private smile, hiç dropped in lightly] Akıncılar gelgit cetveline hiç bakmaz. | -
+m_mortars_briefing0 | dört | [over the noise, clipped, dört stands out] Kaleyi dört dakika tutun. [lower, strictly correct] Onların havanları çok iyi. [regrets his fairness, short low sigh] Ne yazık ki. | Kaleyi dört dakika tutun. Çok iyi nişan alıyorlar. Ne yazık ki.
+m_reef_briefing0 | Denize | [courteous, one even easy line] Onlar beş firkateyn. Bizde iki eski gemi var, dipleri düz. [slower, denize opened gently] Denize bakın. | -
+m_bridge_briefing0 | Güzel | [adds it up, cool] On üç tank, bir köprü. [already sorry, güzel slow and warm] Güzel bir köprü, [trails off softly] Komutan. | On üç araç, bir köprü. Güzel bir köprü, Komutan.
+m_wood_briefing0 | sabırlı | [whisper at full gallop] Bu korudan altı kamyon geçecek. Siz ağaçsınız. [slows by force, sabırlı long and trembling] Çok sabırlı ağaçlar. | -
+m_lift_briefing0 | yük | [noble regret, a slope downward] Onlarda sekiz top var, benim akbabalarda bomba bile yok. [fatherly, a smile that opens on yük] Ama yük taşırlar. | Onlarda sekiz kule var, benim akbabalar bomboş. Ama yük taşırlar.
+m_airships_briefing0 | hiç | [breath, then two numbers, low] Üç zeplin, dokuz uçaksavar. [looks up, slow pride leaning on hiç] Zeplinlerim hiç acele etmez. | Üç zeplin, dokuz kule. Zeplinlerim hiç acele etmez.
+m_ice_briefing0 | kar | [two facts, downhill, toneless] Tanklarım bir kayada kaldı. Gemiler geliyor. [long breath out, kar softer, almost glad] Neyse ki kar yağıyor. | Araçlarım bir kayada kaldı. Gemiler geliyor. Neyse ki kar yağıyor.
+m_soldiers_briefing0 | on iki | [cool, as if discussing a guest] Karşımızdaki fener kadar uzun, üstelik alev püskürtüyor. [a stop, lighter, on iki very dry] Biz on iki kişiyiz. | Karşımızdaki fener kadar uzun, üstelik çok kızgın. Biz on iki kişiyiz.
+m_quiet_briefing0 | komşular | [close and exact, step by step] Gün doğmadan limanı alın. [genuinely anxious, hushed on komşular] Ve lütfen sessizce, komşular uyuyor. | -
+m_wall_briefing0 | aşağı | [survey result, evenly read] Surun üstünden dört top bakıyor. [closer, lower, aşağı set softly] Orada kimse aşağı bakmaz. | Surun üstünden dört lamba bakıyor. Orada kimse aşağı bakmaz.
+m_twenty_briefing0 | hâlâ | [unworried, level] Kamyon yirmi, yol bir. [offers it like a second cup, warm] Lütfen bir daha sayın. [bows out gently, hâlâ a little longer] Yol hâlâ bir. | -

@@ -12,13 +12,13 @@ a_pakistan_tank_drowned0 | Yetişemedik | [sinks, soft and even] Bir aracımız�
 a_pakistan_sea_stopped0 | sabır | [mild news, falls softly] Bina su altında. [stretches sabır, tosses the rest] Biraz sabır, zahmet olmazsa. | -
 a_pakistan_ice_risk0 | karaya | [brittle, high, very fast] Buz çatlıyor! [pulls him, peak on karaya] Araçlar karaya, çabuk! | -
 a_pakistan_ice_ship_risk0 | buz | [cold, sharp on buz] Gemilerinizin etrafı buz! [quick, a hard edge on Lütfen] Lütfen, çıkarın onları! | -
-a_pakistan_ice_broken0 | delik | [careful, sets it down] Buz bir aracı yuttu. [voice empties, lands on delik] Yerinde bir delik var şimdi. | -
+a_pakistan_ice_broken0 | delik | [careful, sets it down] Buz bir aracımızı yuttu. [voice empties, lands on delik] Yerinde kocaman bir delik kaldı. | -
 a_pakistan_vent_taken0 | Güle güle | [warm, bows down at the end] Kaynak sizindir. [lighter, one smiling swing on Güle güle] Güle güle kullanın. | -
 a_pakistan_vent_taken1 | tatlı | [light, says it to the glass] Kaynak bizde. [melting, lingers on tatlı] Ne tatlı bir ışık bu böyle. | -
 a_pakistan_vent_lost0 | ayıp | [astonished, up in the middle] Kaynağımızı aldılar. [lips tight, very small, short on ayıp] Çok ayıp. | -
 a_pakistan_vent_lost1 | istesek | [regretful little step down] Kaynak elden gitti. [sweet and light, firm steel on istesek] Geri istesek mi acaba? | -
-a_pakistan_vent_threat0 | Kaynak | [calls him, short, high on Kaynak] Kaynak, lütfen! [one breath, tightening] Neredeyse üstündeler! | -
-a_pakistan_attacked0 | sizi | [taps his sleeve, lifts on sizi] Bir birlik sizi çağırıyor! [firmer, down at once] Saldırıyorlar onlara! | Bir birlik sizi çağırıyor! Başları dertte!
+a_pakistan_vent_threat0 | Kaynağa | [calls him, short, high on Kaynağa] Kaynağa yetişin, ne olur! [one breath, tightening] Neredeyse üstündeler! | -
+a_pakistan_attacked0 | sizi | [taps his sleeve, lifts on sizi] Bir birlik sizi çağırıyor! [firmer, down at once] Saldırı altındalar! | Bir birlik sizi çağırıyor! Başları dertte!
 a_pakistan_base_attacked0 | Üsse | [shaken, Üsse pushed high] Üsse saldırıyorlar! [good manners, out of breath, fast] Biraz acele etseniz, lütfen! | Üssümüz zor durumda! Biraz acele etseniz, lütfen!
 a_pakistan_hq_danger0 | Karargâh | [high and clear, highest on Karargâh] Karargâh yıkılıyor! [lower, bare, no courtesy left] Yardım edin! [small, out of breath] Ne olur! | -
 a_pakistan_building_lost0 | Geçmiş | [tiptoes in, level and small] Bir binamızı kaybettik. [bends down, soft weight on Geçmiş] Geçmiş olsun. | -
@@ -27,7 +27,7 @@ a_pakistan_unit_lost0 | cevap | [even, a step down] Bir birliğimiz gitti. [quie
 a_pakistan_ship_lost0 | Işığı | [slides down, little voice] Bir gemimizi kaybettik. [two soft steps down from Işığı] Işığı söndü. | -
 a_pakistan_air_lost0 | bomboş | [neutral report, thins out] Bir uçağımız düştü. [quieter, hollow and round to the end] Ekranım bomboş. | -
 a_pakistan_air_raid0 | uçakları | [sudden, high and clear on uçakları] Düşman uçakları! [hurried, same height] Tepenizde! [counting fails her, breathy] Ne kadar çoklar! | Gökyüzünde! Tepenizde! Ne kadar çoklar!
-a_pakistan_submarine0 | denizaltı | [low, nearly flat, presses on denizaltı] Altımızda bir denizaltı. [tighter, polite between closed teeth] Lütfen, hiç ses etmeyin. | Altımızda birisi var. Lütfen, hiç ses etmeyin.
+a_pakistan_submarine0 | denizaltı | [low, nearly flat, presses on denizaltı] Altımızda bir denizaltı var. [tighter, polite between closed teeth] Lütfen, hiç ses etmeyin. | Altımızda birisi var. Lütfen, hiç ses etmeyin.
 a_pakistan_bridge_down0 | yol | [clean fall on the last] Köprü yıkıldı. [busy, hopeful, turns up on yol] Size hemen bir yol bulayım. | -
 a_pakistan_capturing0 | Durun | [indignant, climbing] Binamızı alıyorlar! [higher, as if in a queue] Pardon! Affedersiniz! [all manners gone, hard] Durun! | -
 a_pakistan_captured0 | anahtarınız | [bright surprise, neatly placed] Bina artık bizim. [presents it, small lift on anahtarınız] Buyurun, anahtarınız. | -
@@ -39,14 +39,14 @@ a_pakistan_low_power0 | santral | [steady, more serious than usual] Elektrik yet
 a_pakistan_bad_place0 | yana | [cushioned, soft, tips upwards] Tam orası değil. [coaxing, higher on yana, voice left open] Azıcık yana alsak? | -
 a_pakistan_job_cancelled0 | İptal | [quick nod, soft bow after İptal] İptal ettim, nasıl isterseniz. | -
 a_pakistan_sold0 | İstemiştiniz | [tidy, short soft fall] Bina satıldı. [doubt creeps in, slower, up on İstemiştiniz] İstemiştiniz, değil mi? | -
-a_pakistan_repair_start0 | merak | [smooth, one round arch] Onarım başladı. [calming, light on merak, sinking] Siz hiç merak etmeyin. | -
+a_pakistan_repair_start0 | merak | [smooth, one round arch] Onarım başladı, [calming, light on merak, sinking] siz hiç merak etmeyin. | -
 a_pakistan_enemy_power0 | Korkunç | [chilled, sharp edge on Korkunç] Korkunç bir silah yapmışlar! [urgent, lower, words hurried] Lütfen durdurun! | Korkunç bir şey yapmışlar! Lütfen durdurun!
 a_pakistan_enemy_ready0 | hazır | [tense, high, hard on hazır] Silahları hazır! [lower, fast, very clear] Yan yana durmayın! | Makineleri hazır! Yan yana durmayın!
-a_pakistan_strike0 | Kırmızı | [thrown out, not yet full] Vuruş geliyor! [racing, peak on Kırmızı] Kırmızı daireden çıkın! [lower, short and raw] Koşun! | Yukarıda! Kırmızı daireden çıkın! Koşun!
-a_pakistan_strike_stopped0 | durduruldu | [disbelieving, long and soft on durduruldu] Vuruşları durduruldu. [audible breath, then tiny and light] Bir nefes alın, zahmet olmazsa. | Onlarınki durduruldu. Bir nefes alın, zahmet olmazsa.
+a_pakistan_strike0 | Kırmızı | [thrown out, not yet full] Üstünüze geliyor! [racing, peak on Kırmızı] Kırmızı daireden çıkın! [lower, short and raw] Koşun! | -
+a_pakistan_strike_stopped0 | ulaşmadı | [disbelieving, long and soft on ulaşmadı] Attıkları bize ulaşmadı. [audible breath, then tiny and light] Bir nefes alın, zahmet olmazsa. | Onlarınki bize ulaşmadı. Bir nefes alın, zahmet olmazsa.
 a_pakistan_power_ready0 | sizindir | [solemn, slow, straight and low] Silahımız hazır. [hands it over, low bow on sizindir] Takdir sizindir. | Makinemiz hazır. Takdir sizindir.
 a_pakistan_choose_target0 | hedef | [level, polite lift on hedef] Bir hedef gösterin, zahmet olmazsa. | -
 a_pakistan_launched0 | Gözüm | [very thin, rises and is held] Silahımız havada. [one tone, steady, weight on Gözüm] Gözüm üstünde. | Bizimki havada. Gözüm üstünde.
-a_pakistan_our_strike_stopped0 | az | [arch cut in the middle] Vuruşumuz yarıda kaldı. [aching, drags out az] O kadar az kalmıştı ki. | Bizimki yarıda kaldı. O kadar az kalmıştı ki.
-a_pakistan_victory0 | Kazandık | [flies up, fully in bloom] Kazandık! [higher, muffled by her hand] Ah, kazandık! [remembers herself, quieter, still bubbling high] Artık sevinebilirsiniz... [laughs softly, bows down] zahmet olmazsa! | -
+a_pakistan_our_strike_stopped0 | az | [arch cut in the middle] Bizimki yarıda kaldı. [aching, drags out az] O kadar az kalmıştı ki. | -
+a_pakistan_victory0 | Kazandık | [flies up, fully in bloom] Kazandık! [higher, muffled by her hand] Sahiden kazandık! [remembers herself, quieter, still bubbling high] Artık sevinebilirsiniz... [laughs softly, bows down] zahmet olmazsa! | -
 a_pakistan_defeat0 | açık | [very small, no arch] Kaybettik. [half a breath, closer] Çok üzgünüm. [warm line, a light left on açık] Radarı size açık bırakıyorum. [lifts softly, voice stays open] Yarın için. | -

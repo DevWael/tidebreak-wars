@@ -1,4 +1,4 @@
-v_redpilot_select0 | Ben | [struck like a small bell] Ben. [tidied away, a clean upward cut] Tabii ki. | -
+v_redpilot_select0 | Ben | [struck like a small bell] Ben. [tidied away, a clean upward cut] Başka kim olacak? | -
 v_redpilot_select1 | Zevkiniz | [savoured like a sweet, Zevkiniz stretched high] Zevkiniz varmış. | -
 v_redpilot_select2 | önce | [races upstairs, slams önce] Sizden önce hazırım! | -
 v_redpilot_select3 | Bakabilirsiniz | [regal, stretched in the middle, clean finish] Bakabilirsiniz. | -
@@ -9,7 +9,7 @@ v_redpilot_move2 | benim | [stamps hard on benim] Orası benim yerim! | -
 v_redpilot_move3 | Cetvel | [one clean stroke, admires Cetvel] Cetvel gibi, dümdüz. | -
 v_redpilot_move4 | Yazık | [astonished, thin and high] Rüzgâr bana karşı mı? [short bright pity, dropping from Yazık] Yazık ona! | -
 v_redpilot_attack0 | kim | [fanfare, curls high around kim] Bakın kim geldi! | Merhaba, ben geldim!
-v_redpilot_attack1 | Birinci | [cracks like a pointer on Birinci] Birinci ders! | Derse başlıyoruz!
+v_redpilot_attack1 | bir | [short like a pointer, lands on bir] Ders bir! | Derse başlıyoruz!
 v_redpilot_attack2 | bir kere | [cool edge, savours bir kere] Bana bir kere yeter. | Tek deneme yeter.
 v_redpilot_attack3 | ben | [long loop of the pen] İmza... [sets the dot, triumphant] ben! | İmza... bendeniz!
 v_redpilot_attack4 | Adımı | [from the winner's step, Adımı highest] Adımı öğrenin! [rattles brightly, helpful, ends high] Rapora yazacaksınız! | Adımı yazın! Büyük harflerle!
