@@ -51,3 +51,4 @@ Played with `tools/hand.py` from the state fe23c8c3, by pictures only. Known bef
 - 6:50 attack of five tanks, my second hangar burns. I have 1 money: four tanks, two turrets and a plant were ordered together, so nothing at all gets ready. Nothing shows what is paid first. I learn: order little.
 - My trucks and tanks have an orange ring with teeth. Something is done to them, I do not know what or by whom, and I cannot find out: no word under the mouse.
 - Hard: lost at about 9 minutes. "The enemy destroyed your base." I know why: two refineries on one small field of gold, hovercraft before tanks, everything ordered at once. (Some of it was my slow hand.)
+- FOUND, the reason for the eleven minutes of search: the easier first match (ground known, two tanks more, a sign to the enemy, no fog of the weather) exists, but only without the file match.cfg, and opening the page behind PLAY writes it. Only QUICK MATCH ever gave it.
