@@ -178,4 +178,65 @@ internal static class WholeWar
                 }
         }
     }
+
+    // ---- wholewar ----
+
+    private sealed record Round(int Number, int Region, bool Attack, string Enemy, BotLevel Level, int Skill, bool Capital, int OwnGifts, int Gifts, bool Won, bool Open, double Minutes, int[] Holds);
+
+    // wholewar N LEVEL [player=Medium] [seed=1] [rule=best|random|first] [odds=P] [length=20] [quiet]
+    /// <summary>
+    /// Whole wars. A line for each battle (B), then one for each war (W), as "name=value", so that a script can read them. With odds= nobody plays: the
+    /// player wins each battle with this probability, and it lasts "length" minutes.
+    /// </summary>
+    public static int Whole(string[] args)
+    {
+        string Word(string name, string normal) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..] ?? normal;
+        if (args.Length < 2 || !int.TryParse(args[0], out int wars) || !Enum.TryParse(args[1], true, out BotLevel start)) { Console.WriteLine("wholewar N LEVEL [player=LEVEL] [seed=K] [rule=best|random|first] [odds=P] [length=MINUTES] [quiet]"); return 1; }
+        BotLevel player = Enum.Parse<BotLevel>(Word("player", "Medium"), true);
+        ulong seed = ulong.Parse(Word("seed", "1"));
+        string rule = Word("rule", "best");
+        if (rule is not ("best" or "random" or "first")) return Wrong($"rule={rule} is none of best, random, first");
+        double odds = double.Parse(Word("odds", "-1"), CultureInfo.InvariantCulture), length = double.Parse(Word("length", "20"), CultureInfo.InvariantCulture);
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        for (int n = 0; n < wars; n++)
+        {
+            ulong number = seed + (ulong)n;
+            // Seeds of the game are the clock at which the map was opened: large numbers far apart serve as well as these.
+            CoastWar war = CoastWar.Begin(number * 7919, Country.All[(int)(number % (ulong)Country.All.Count)].Id, start);
+            var dice = new Random((int)(number % int.MaxValue));
+            var rounds = new List<Round>();
+            string begins = string.Join('/', Enumerable.Range(0, war.Powers.Length).Select(war.Holds));
+            while (!war.Over && rounds.Count < MostRounds)
+            {
+                Fight fight = war.FightFor(Choice(war, rule, dice))!;
+                war.Choose(fight.Region);
+                (int round, int skill, BotLevel level, bool capital) = (war.Round, war.Skill, war.LevelOf(fight), fight.Attack && war.IsCapital(fight.Region));
+                (int own, int gifts) = (war.AidsOf(CoastWar.Player, fight.Region).Length, war.EnemyAids(fight).Length);
+                (bool won, bool open, double minutes) = odds >= 0 ? (dice.NextDouble() < odds, false, length) : Play(war, player, MostMinutes);
+                war.Finish(won);
+                rounds.Add(new Round(round, fight.Region, fight.Attack, war.Powers[fight.Enemy].Country, level, skill, capital, own, gifts, won, open, minutes, [.. Enumerable.Range(0, war.Powers.Length).Select(war.Holds)]));
+                if (!args.Contains("quiet"))
+                {
+                    Round r = rounds[^1];
+                    Console.WriteLine($"B war={number} round={r.Number} region={Coast.Regions[r.Region].Id} what={(r.Attack ? "attack" : "defend")} enemy={r.Enemy} level={r.Level} skill={r.Skill} capital={(r.Capital ? 1 : 0)} gifts={r.OwnGifts}/{r.Gifts} won={(r.Won ? 1 : 0)} open={(r.Open ? 1 : 0)} minutes={r.Minutes:F1} holds={string.Join('/', r.Holds)}");
+                }
+            }
+            int all = Coast.Regions.Length;
+            // The round after which somebody, and the player, had so many regions for the first time, or 0.
+            int First(int regions, bool his) => rounds.FirstOrDefault(r => (his ? r.Holds[CoastWar.Player] : r.Holds.Max()) >= regions)?.Number ?? 0;
+            Console.WriteLine($"W war={number} start={start} player={(odds >= 0 ? $"odds{odds}" : player.ToString())} rule={rule} enemies={war.Powers.Length - 1} begins={begins} end={(war.Over ? "won" : "givenup")} rounds={rounds.Count} minutes={rounds.Sum(r => r.Minutes):F0} won={rounds.Count(r => r.Won)} lost={rounds.Count(r => !r.Won)} open={rounds.Count(r => r.Open)}"
+                + $" half={First((all + 1) / 2, false)} third2={First((2 * all + 2) / 3, false)} ownhalf={First((all + 1) / 2, true)} own2={First((2 * all + 2) / 3, true)} holds={string.Join(',', rounds.Select(r => r.Holds[CoastWar.Player]))} largest={string.Join(',', rounds.Select(r => r.Holds.Skip(1).Max()))} regions={string.Join(',', rounds.Select(r => r.Region))} levels={string.Join(',', rounds.Select(r => r.Level))} skills={string.Join(',', rounds.Select(r => r.Skill))} results={string.Concat(rounds.Select(r => r.Won ? 'w' : 'l'))}");
+        }
+        return 0;
+    }
+
+    private static int Choice(CoastWar war, string rule, Random dice)
+    {
+        int[] open = [.. Coast.Regions.Select(r => r.Number).Where(r => war.FightFor(r) != null)];
+        if (rule == "first") return open[0];
+        if (rule == "random") return open[dice.Next(open.Length)];
+        // Most regions from a win, one less when an own region falls meanwhile, which the map says beforehand. Then the weakest enemy: his level, what he brings, how much he holds.
+        return open.OrderByDescending(r => war.FallAlong(r).Length + (war.CanAttack(r) ? 1 : 0) - (war.Undefended(r) is { Holds: false } ? 1 : 0))
+            .ThenBy(r => war.LevelOf(war.FightFor(r)!)).ThenBy(r => war.EnemyAids(war.FightFor(r)!).Length).ThenBy(r => war.Holds(war.FightFor(r)!.Enemy)).First();
+    }
 }
