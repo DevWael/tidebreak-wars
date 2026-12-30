@@ -4095,9 +4095,9 @@
   "The whole coast": "تمام ساحل",
   "This match ends": "این نبرد تمام می‌شود",
   "Main building destroyed": "ستاد نابود شد",
-  "{0} left to destroy": {
-   "one": "{0} ساختمان دیگر مانده",
-   "other": "{0} ساختمان دیگر مانده"
+  "{0} buildings left": {
+   "one": "{0} ساختمان مانده",
+   "other": "{0} ساختمان مانده"
   }
  },
  "game/HomeScreen.cs": {

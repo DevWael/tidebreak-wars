@@ -4014,8 +4014,8 @@
   "The whole coast": "海岸のすべて",
   "This match ends": "この対戦は終わります",
   "Main building destroyed": "司令部を破壊",
-  "{0} left to destroy": {
-   "other": "残り{0}棟"
+  "{0} buildings left": {
+   "other": "残りの建物：{0}"
   }
  },
  "game/HomeScreen.cs": {
