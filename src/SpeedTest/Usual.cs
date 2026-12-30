@@ -18,7 +18,7 @@ internal static class Usual
         bool Has(string word, bool normally) => old ? Words.Contains(word) : normally && !Words.Contains("no" + word);
         return usual with
         {
-            Sea = sea, SeaFrom = Said("seafrom") is { } second ? int.Parse(second) : old ? 0 : UsualMatch.BeginsAt(sea),
+            Sea = sea, SeaFrom = Said("seafrom") is { } second ? int.Parse(second) : old ? 0 : UsualMatch.BeginsAt(sea, match.Map),
             Weather = Said("weather") is { } sky ? Enum.Parse<WeatherChoice>(sky, true) : old ? WeatherChoice.None : usual.Weather,
             Hour = Said("day") is { } hour ? Enum.Parse<DayChoice>(hour, true) : usual.Hour,
             Landmarks = Has("places", usual.Landmarks), Boons = Has("powers", usual.Boons), Giants = Has("giants", usual.Giants), Wild = Has("wild", usual.Wild),
