@@ -110,7 +110,7 @@ public sealed partial class Builder
             int size = Strength(ready), all = size + Strength(away);
             (int target, int danger) = Quarry(ready, size);
             if (target >= 0) danger = InCover(danger, target, ready);
-            bool enough = !GuardsWithGifts && SailsAlone(size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
+            bool enough = !GuardsWithGifts && SailsAlone(size, danger) || IsVisit(ready.Length, size, danger) || size >= 4 && size * 10 >= danger * (_level >= BotLevel.Hard ? 13 : 11) || size >= 3 && tick - _waitsSince > OutAtSea && size * 10 >= danger * 8 || away.Length > 0 && size >= 2 && all * 10 >= danger * 13;
             if (target >= 0 && enough && !WaitsForHighWater(ready, target))
             {
                 foreach (int i in ready) if (StationFor(i, target) >= 0) _role[i] = Post.Sailor;
@@ -272,13 +272,13 @@ public sealed partial class Builder
     // ---- Against ships ----
 
     /// <summary>Whether an enemy ship shoots, or could shoot, at one of its buildings from where it is.</summary>
-    private bool Shells(int enemy, int at)
+    private bool Shells(int enemy, int at, List<int> buildings)
     {
         UnitType type = _world.TypeOf(enemy);
         if (type is { Seats: > 0, Mover: Mover.Ship } && _world.SeatsTaken(enemy) > 0) return IsAtBuilding(at, mine: true); // a landing
         if (type.Mover != Mover.Ship || type.Damage == 0 || !HitsGround(type)) return false;
         long reach = (_world.IsHighWater && World.IsAfloat(type) ? Lifted(type.Range) : type.Range) + 6000L;
-        foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < reach * reach) return true;
+        foreach (int building in buildings) if (Far(at, _world.CellOf(building)) < reach * reach) return true;
         return false;
     }
 
@@ -287,8 +287,9 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy) return;
         int foe = -1, cost = 0;
+        List<int> guarded = Guarded();
         foreach ((int enemy, int at) in Enemies())
-            if (View.CanSee(enemy) && Shells(enemy, at)) { cost += _world.TypeOf(enemy).Cost; if (foe < 0 || _world.TypeOf(enemy).Range > _world.TypeOf(foe).Range) foe = enemy; }
+            if (View.CanSee(enemy) && Shells(enemy, at, guarded)) { cost += _world.TypeOf(enemy).Cost; if (foe < 0 || _world.TypeOf(enemy).Range > _world.TypeOf(foe).Range) foe = enemy; }
         if (foe < 0) return;
         int there = _world.CellOf(foe), sent = 0;
         var guards = new List<int>();
@@ -313,7 +314,7 @@ public sealed partial class Builder
     {
         if (_level == BotLevel.Easy || !_match.Players[_player].Queue.All(j => _world.Types[j.Type].Tab != Tab.Defences)) return -1;
         long ships = 0;
-        foreach ((int enemy, int at) in Enemies()) if (Shells(enemy, at) || _world.TypeOf(enemy) is { Armour: Armour.Hull, IsBuilding: false } && Metres(at, Base) < 200) ships += _world.TypeOf(enemy).Cost;
+        foreach ((int enemy, int at) in Enemies()) if (Shells(enemy, at, _buildings) || _world.TypeOf(enemy) is { Armour: Armour.Hull, IsBuilding: false } && Metres(at, Base) < 200) ships += _world.TypeOf(enemy).Cost;
         ships = Math.Max(ships, ShipsAhead);
         if (ships < 1000) return -1;
         int have = _buildings.Count(i => IsDefence(i) && AgainstHulls(_world.TypeOf(i)) >= 60), best = -1;

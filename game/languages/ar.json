@@ -4442,7 +4442,7 @@
  },
  "game/MatchScreens.cs": {
   "To the map": "إلى الخريطة",
-  "Destroy the base of {0}": "دمّر قاعدة {0}"
+  "Destroy the base of {0}: then all give up": "دمّر قاعدة {0} فيستسلم الجميع"
  },
  "data/conquest/lines.csv": {
   "Nice coast, Commander. I will take it from here.": "ساحلك جميل. سيبه عليا، أنا هاخد بالي منه.",
@@ -5372,6 +5372,7 @@
   "Swims fast, and nobody sees her in deep water": "تسبح بسرعة، ولا يراها أحد في الماء العميق",
   "A spy in your base": "جاسوس في قاعدتك",
   "Watched! Go away": "مراقَب! ابتعد",
-  "Goes to rob": "ذاهب للسرقة"
+  "Goes to rob": "ذاهب للسرقة",
+  "If you leave, this battle waits on the map": "إن غادرت بقيت هذه المعركة تنتظرك على الخريطة"
  }
 }
