@@ -104,6 +104,14 @@ public sealed class Alarms(Hud hud)
             }
         }
         _calls.Sort((a, b) => a.Kind != b.Kind ? a.Kind.CompareTo(b.Kind) : a.Of.CompareTo(b.Of));
+        // What is hit where the player looks shows nothing in the clock. Then the weapon keeps its red, or nobody would see its last minute.
+        if (_calls.Count > 0 && _calls[0].Kind == AlarmKind.Base && _calls.FindIndex(c => c.Kind == AlarmKind.Weapon) is > 0 and var at
+            && (battle.Alerts.BaseHit is not { } seen || battle.OnScreen(seen.OwnPlace) && !(battle.Base is { } base_ && seen.OwnType == base_.Command)))
+        {
+            Alarm weapon = _calls[at];
+            _calls.RemoveAt(at);
+            _calls.Insert(0, weapon);
+        }
         SortWeapons(now);
 
         void Call(AlarmKind kind, int of = 0) { if (!_calls.Contains(new Alarm(kind, of))) _calls.Add(new Alarm(kind, of)); }

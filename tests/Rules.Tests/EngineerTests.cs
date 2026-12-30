@@ -95,4 +95,60 @@ public class EngineerTests
         Assert.Equal(0, _match.Owner[vent]);
         Assert.Equal(0, World.Player[_match.Extractors[vent]]);
     }
+
+    public static TheoryData<string> Takeable()
+    {
+        var all = new TheoryData<string>();
+        World world = new Match(Today.Bases(5)).World;
+        foreach (UnitType type in world.Types.All) if (type is { IsBuilding: true, IsOfPlace: false, Role: not Role.None }) all.Add(type.Id);
+        return all;
+    }
+
+    /// <summary>However large it is: a crew finds a place at each building of both unions from which it reaches it, on whatever side it comes.</summary>
+    [Theory]
+    [MemberData(nameof(Takeable))]
+    public void Every_building_can_be_taken(string id)
+    {
+        int type = Type(id);
+        for (int i = 0; i < World.Count; i++) if (World.Alive[i] && !World.TypeOf(i).IsCore) World.Remove(i);
+        int place = PlaceFor(type);
+        Assert.True(place >= 0, "no place for it");
+        HashSet<int> bases = [.. Enumerable.Range(0, World.Count).Where(i => World.Alive[i]).Select(World.IdOf)];
+        int tried = 0;
+        World.Add(Type("gull"), 0, place);         // so that no hill hides it
+        foreach ((int across, int down) in new[] { (22, 0), (-22, 0), (0, 22), (0, -22), (16, 16), (-16, 15) })
+        {
+            int from = place + across + down * Grid.Width;
+            if (from < 0 || !World.Map.Has(from) || !World.Map.CanPark(Mover.Foot, from) || World.Map.Region(Mover.Foot, from) != World.Map.Region(Mover.Foot, Home)) continue;
+            int building = World.Add(type, 1, place), crew = World.Add(Type("engineers"), 0, from);
+            for (int i = 0; i < World.Count; i++) World.Stances[i] = Stance.HoldFire;
+            World.Health[building] = Full(building) / 100 * 15;
+            Run(0.2);
+            int id0 = World.IdOf(crew);
+            for (int t = 0; t < 60 * Tide.TicksPerSecond && World.SlotOf(id0) >= 0 && World.Alive[crew]; t++)
+            {
+                if (t % 20 == 0 && World.Order[crew] == OrderKind.None) _match.Give(new Command(0, OrderKind.Attack, -1, World.IdOf(building), [World.IdOf(crew)]));
+                World.Health[crew] = Full(crew);
+                World.Health[building] = Math.Min(World.Health[building], Full(building) / 100 * 15);
+                _match.Step();
+            }
+            Assert.False(World.Alive[crew], $"from {across}, {down}: the crew stands {Math.Sqrt(World.DistanceBetween(crew, building)) / 1000:F1} m away, order {World.Order[crew]}, sees {World.Views[0].CanSee(building)}");
+            for (int i = 0; i < World.Count; i++) if (World.Alive[i] && World.Type[i] == type && !bases.Contains(World.IdOf(i))) World.Remove(i);
+            Run(1);
+            tried++;
+        }
+        Assert.True(tried > 0, "nobody could come from anywhere");
+    }
+
+    private int PlaceFor(int type)
+    {
+        if (World.Types[type].Role == Role.Extractor) return World.Map.Vents.Select(v => v.Cell).First(c => World.Map.Region(Mover.Foot, c + 12) == World.Map.Region(Mover.Foot, Home) && !World.Map.IsClosed(Mover.Land, c, World.Tick));
+        for (int ring = 16; ring < 90; ring++)
+            for (int n = 0; n < 32; n++)
+            {
+                int cell = Home + (int)(ring * Math.Cos(n * Math.PI / 16)) + (int)(ring * Math.Sin(n * Math.PI / 16)) * Grid.Width;
+                if (cell >= 0 && World.Map.Has(cell) && _match.CheckPlace(0, type, cell, false) == Site.Fine) return cell;
+            }
+        return -1;
+    }
 }
