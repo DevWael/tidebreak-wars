@@ -2299,6 +2299,7 @@
   "Too late to cross. Next chance in {0}.": "فات وقت العبور. الفرصة القادمة بعد {0}.",
   "Can cross in {0}.": "العبور ممكن بعد {0}.",
   "{0} m": "{0} م",
+  "{0} m, {1} m at high water": "{0} م، وفي المدّ {1} م",
   "Strong against": "قوي ضد",
   "Weak against": "احذر من",
   "Cannot attack": "لا يصيب",
