@@ -435,6 +435,9 @@ public partial class SelfTest(Main main) : Node
         int far = Enumerable.Range(0, field.Map.Width * field.Map.Height).Where(c => field.Map.Region(Mover.Land, c) == field.Map.Region(Mover.Land, home) && !field.Map.IsClosed(Mover.Land, c, field.Tick) && field.Map.Between(c, field.CellOf(one)) > 120_000L * 120_000).MaxBy(c => field.Map.Between(c, theirs));
         int away = field.Add(type, Battle.Player, far), beside = field.Add(type, Battle.Player, field.CellOf(one) - 6);
         await Until(() => battle.Now.Count > Math.Max(stranger, Math.Max(away, beside)), 60);
+        battle.SelectOnly(one); // it may still be on its way from an order above, and would leave the picture
+        battle.Do(Act.Stop);
+        await Until(() => !battle.Now.Moving[one], 60);
         battle.LookFrom(Flat(battle.PlaceOf(one)), 40, 0);
         await Frames(3);
         battle.SelectOnly(one);
@@ -1129,6 +1132,11 @@ public partial class SelfTest(Main main) : Node
         Rect2 strip = Look.Seen(main.Hud!.Part<SelectionPanel>().Strip ?? default);
         await Point(strip.GetCenter());
         Check("the strip that says what to do is in no way of the place", strip.Size.X > 0 && !main.Hud!.Covers(strip.GetCenter()), $"{strip}");
+        battle.SelectOnly(Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] != Mover.Fixed));
+        await Tap(Key.A);
+        Check("A puts the building away, so that the next click is the attack-move", battle.Placing < 0 && battle.Pending == OrderKind.AttackMove && own.Jobs[0].State == JobState.Ready, $"{battle.Placing} {battle.Pending}");
+        await Tap(Key.Escape);
+        await Tap(Key.E);
         await Point(At(plantAt));
         await Until(() => battle.PlaceState == Site.Fine, 30);
         int made = own.PowerMade;

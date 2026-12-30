@@ -91,6 +91,8 @@ To show them more than one place, [draw a plan](war-plan.md).
 
 Computer allies can be asked for help, and ask for it. Nobody says a word: no text, no card, no sound. The rules are in [rules.md](rules.md#allies-who-help-each-other), the drawing in `game/AllyMarks.cs`, `game/Minimap.Allies.cs` and `game/AllyPanel.cs`.
 
+The ring around what was asked for is on the ground for six seconds, and on the small map until an ally is on his way there.
+
 - **To ask:** the key ' (can be changed), or the button above the pictures of the allies beside the small map. Then a click on an enemy or on the ground, also on the small map. A press on a picture asks only that ally. The same place again takes it back, and while the click is awaited white broken rings show what was asked. Esc or the right button ends it.
 - Every mark has the colour of its player and looks the same on the ground and on the small map:
 
