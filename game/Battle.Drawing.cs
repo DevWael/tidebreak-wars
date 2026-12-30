@@ -290,6 +290,7 @@ public partial class Battle
         _seaLife.Begin(delta);
         _vehicles.Begin();
         _upgrades.Begin(Camera);
+        BeginCompanies();
         _rings.Begin();
         DrawPlans(level);
         DrawWounds();
@@ -341,6 +342,7 @@ public partial class Battle
             if (kind == Mover.Ship) { DrawVessel(i, type, place, heading, level, delta); DrawWave(i, type, place, heading, level, delta); }
             if (type.Role == Role.Vehicle) DrawVehicle(i, type, place, level, delta);
             DrawUpgrades(i, type, place, heading, level, delta);
+            DrawCompany(i, type, place, heading, level, delta);
             if (kind == Mover.Foot)
             {
                 if (Now.Swims[i] && Random.Shared.NextSingle() < delta * 2) _effects.Bubble(new Vector3(place.X, level, place.Z), 1.6f, 0.2f);
@@ -411,6 +413,7 @@ public partial class Battle
         DrawVehicleViews(level, delta);
         _vehicles.End();
         _upgrades.End();
+        _companions.End();
         DrawFlares(level, delta);
         DrawFields(level, delta);
         // Always one, or the first ring would hold up a frame. With nothing to show it is too small to see.
