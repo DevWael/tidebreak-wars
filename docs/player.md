@@ -178,3 +178,9 @@ What held his eyes for half a minute was something else: **three orders to a ven
 The extractor that stayed READY after two clicks was refused rightly: nobody held the vent. The words beside the mouse were "Needs a vent that you hold", and he never learned how to hold one. Over a free vent they are "Send a unit here first" now. When he pressed Esc to put it away it was no longer in his hand, because the key A had put it away before; so the pause page came, and that is right.
 
 Open: on Great Delta a beginner seldom breaks Easy in 45 minutes: his units arrive over several minutes. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
+
+### The last building is sold only on a second press
+
+One press on SELL at the main building ended a whole match. Selling stays one press, but for the one sale that would lose the match at that moment: then SELL and the ground of the building turn red, and "If you go on, this match is lost." stands at the mouse. The next press sells, Esc, a right-click or five seconds take it back, and a double-click is no answer. `Battle.IsLastSale` follows the rules of each kind of match: in survival, on the island and in missions with friends nobody is asked while a friend still stands, for the match goes on; with a computer as ally he is asked, for he would be out.
+
+A base that he sold himself was "destroyed by wave 4", which had not come, or by the enemy. The page says "Your base is lost" now, also when what was left over from a wave took it between two waves.
