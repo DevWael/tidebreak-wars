@@ -15,7 +15,7 @@ m_xii1_settled2 | Gläser | [in passing, Gläser a shade slower] Hinter der Tür
 m_xii1_code0 | Gläser | [breathes it like a jewel] Gläser. [quick hushed order] Aufschreiben. [long and thin, every syllable drawn] Und unterstreichen. | -
 m_xii1_drunk3 | heim | [short, contented, closed] Ausgetrunken. [level, not asking, heim put down short] Einer fährt mich heim. [one tone lower, after a stop] Und Stiefel abputzen. | -
 m_xii1_early0 | zurück | [howls it, already running, zurück on top] Es kommt zurück! [puffing, defends himself, short of breath] Zwanzig Minuten, hab ich gesagt. [triumphant, over his shoulder, climbing] Ab wann, hab ich nicht gesagt. | -
-m_xii1_arrived3 | davon | [gracious, held a little long] Commander. [silk with a thread pulled, davon wobbles away] Meine Stühle schwimmen davon. | -
+m_xii1_arrived3 | Stühle | [gracious, held a little long] Commander. [silk with a thread pulled, Stühle wobbles] Mir schwimmen die Stühle davon. | -
 m_xii1_cafe0 | Café | [counting under his breath, slowing] Zweiundzwanzig Stühle, und keiner sitzt. [hardly believes it, Café hummed low] Ich glaube, ich hab jetzt ein Café. | -
 m_xii2_briefing0 | Golnar | [broad, slow count, chest voice] Die Tür hat zwei Klinken. [shorter, proud] Eine haben wir. [drops close, scandalised, Golnar hissed] Die andere hat Golnar. | -
 m_xii2_briefing1 | nie | [too warm, nie a touch too high] Ich würde nie etwas anrühren, das mir nicht gehört. [backs away, purring] Gute Nacht, Commander. | -
@@ -39,12 +39,12 @@ m_xii2_cabinet0 | gute | [even, gute lifted, then locked] Die kommen in die gute
 m_xii2_wedding0 | offen | [bursts out, voice cracking] In die gute Vitrine?! [wails like a ship's horn, long on offen] Die hat noch keiner offen gesehen! | -
 m_xii3_briefing0 | Kran | [announces the state of things, broad] Der Leuchtturm liegt auf unserer Tür. [wounded, softer] Nett gebeten hab ich ihn schon. [thumps each word, Kran hardest] Ein Kran muss her. | -
 m_xii3_briefing1 | Kanonen | [generous, wide and warm] Einen Kran hätte ich. [sigh of sympathy, then Kanonen small and light] Leider habe ich auch Kanonen. | Einen Kran hätte ich. Leider habe ich auch Gesellschaft.
-m_xii3_briefing2 | nicht | [no smile for once, firm on nicht] Wo ich einschenke, wird nicht geschossen. [lighter, moving again] Da bin ich streng. | Wo ich einschenke, wird nicht gestritten. Da bin ich streng.
+m_xii3_briefing2 | geschossen | [no smile for once, firm on geschossen] Wo ich einschenke, wird nicht geschossen. [lighter, moving again] Da bin ich streng. | Wo ich einschenke, wird nicht gestritten. Da bin ich streng.
 m_xii3_comes0 | stehen | [calls while passing by, stehen stretched lightly] Bleibt stehen, dann komm ich. [professional pride, quick and neat] Kunden renn ich nicht hinterher. | -
 m_xii3_go3 | Teezeit | [a headline, loud and very sure] Den Kanonen da entgeht nichts. [one stop, lower, all dignity on Teezeit] Außer zur Teezeit. | Denen da oben entgeht nichts. Außer zur Teezeit.
 m_xii3_stands3 | Fünf | [brisk, breathless, all in one] Trinkt aus. Als Nächstes sind die Herren mit den Kanonen dran. [hushed gossip, shocked, leans on Fünf] Fünf Stück Zucker pro Mann. | Trinkt aus. Als Nächstes sind die Herren auf dem Hügel dran. Fünf Stück Zucker pro Mann.
 m_xii3_inside5 | verliebt | [slow and dry, tasting each word] Ihr seid hinter einem Teetablett hereingekommen. [cooler, one straight line] Ich bin verärgert. [forgets her claws, verliebt quietly true] Und ein bisschen verliebt. | -
-m_xii3_order1 | Tor | [bright, charming, one quick call] Sesam! Fünfundzwanzig Tee, bitte. [savoured slowly, Tor low and velvety] Ans Tor des Commanders. | -
+m_xii3_order1 | Commanders | [bright, charming, one quick call] Sesam! Fünfundzwanzig Tee, bitte. [savoured slowly, velvet, low on Commanders] Ans Tor des Commanders. | - | loud=normal
 m_xii3_guests3 | Zucker | [runs in, words stumbling] Die stehen bei uns vorm Tor! [voice breaks, completely lost on Zucker] Einer hat mich gerade nach Zucker gefragt. | -
 m_xii3_customer0 | Gäste | [calm, without lifting the voice] Das sind Gäste, Käpt'n. [patient, slower, firm on Gäste] Gäste werf ich nicht raus. | -
 m_xii3_lured4 | zweiten | [small, hardly a caress] Sesam? [truly hurt, one high crack on zweiten] Ich war doch erst beim zweiten Stück Zucker! | -

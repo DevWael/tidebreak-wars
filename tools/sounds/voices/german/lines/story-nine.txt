@@ -15,7 +15,7 @@ m_nine1_wakes3 | auf mir | [gong on Neun, then level] Station Neun. Guten Morgen
 m_nine1_closed1 | geschlossen | [rises on Meer, sets geschlossen down flat] Das Meer ist geschlossen. [too friendly, a shutter coming down] Bitte gehen Sie nach Hause. | -
 m_nine1_guests3 | reinkommen | [out of breath, no jokes] Das Ding gehört nicht uns. [lower, faster] Meine Leute sind nass, Commander. [small, hat in hand, rising on reinkommen] Dürfen wir reinkommen? | -
 m_nine1_fleet1 | unserer Seite | [stops writing, voice lifts on unserer Seite] Hatem, auf unserer Seite? [businesslike, quick] Ich schicke Schiffe. [sinks, warm and private] Allein schon, um das zu sehen. | -
-m_nine1_leaves5 | liebste | [held back, almost secret] Das Meer geht. [bursts, hugs liebste, the rest runs after] Meine liebste Stunde! [grand bow in the voice] Nach dir, Commander. | -
+m_nine1_leaves5 | Lieblingszeit | [held back, almost secret] Das Meer geht. [bursts, hugs Lieblingszeit] Meine Lieblingszeit! [grand bow in the voice] Nach dir, Commander. | -
 m_nine1_down2 | Au | [one polite, tiny note] Au. [picks up the timetable again, level] Diese Station ist wegen Reparatur geschlossen. | -
 m_nine1_eight0 | Acht | [clear as a platform number, Acht raised] Acht weitere Masten haben geöffnet. [lingers on angenehmen, she likes it] Einen angenehmen Tag. | -
 m_nine1_tea0 | Zucker | [long breath out, sits down on it] Acht. [slowly brightens, an arm around you] Commander, wegen dem Tee. [soft, rising like a question] Zucker? | -
@@ -73,7 +73,7 @@ m_nine3_shirt0 | sauberes | [once more, slower, tasting it warmly] Wir beide. [b
 m_nine3two_briefing2 | Eis | [clear and careful, slows down on Eis] Du bringst den Brief übers Eis zur Sundfestung. [light, so nobody worries] Ich suche die Minen. | Du bringst den Brief übers Eis zur Sundfestung. Ich prüfe den Weg.
 m_nine3two_first0 | dicht | [sharp, tight, little air] Im Eis liegen Minen. [already walking, firm] Meine Ingenieure gehen vor. [calls over the shoulder, long on dicht] Bleib dicht hinter ihnen! | Im Eis liegt etwas. Meine Ingenieure gehen vor. Bleib dicht hinter ihnen!
 m_nine3two_open7 | los | [out of breath, glad] Der Weg ist frei. [one loud push on los, the rest tumbles after] Fahr los, bevor ihn wieder jemand zumacht! | -
-m_nine3two_stuck-ship7 | Schiff | [rattled off fast, Schiff bumps out loud] Die Marken sind auf meinem Schiff, und das steckt im Eis. [thumps the full stop, short] Fragt nicht! | -
+m_nine3two_stuck-ship7 | Eis | [rattled off fast, Eis bumps out loud] Die Marken sind auf meinem Schiff, und das steckt im Eis. [thumps the full stop, short] Fragt nicht! | -
 m_nine3two_sails9 | wieder | [solemn captain's speech, broad and deep] Die Straße ist jetzt Meer. [cap in the air, wieder shouted high] Und mein Schiff ist wieder ein Schiff! | -
 m_nine3two_sunk2 | mehr | [tender, very slow] Nicht weinen, Loretta. [brighter, up on mehr] Ich habe noch mehr Marken. | -
 m_nine4_briefing0 | unter | [breath only, lamp turned low] Die Hauptstation liegt [one step lower, unter pressed down] unter der Stadt der Neun Arme. | -
@@ -83,7 +83,7 @@ m_nine4_quiet0 | leise | [quick, on one breath] Soldaten in die Boote, Commander
 m_nine4_loud0 | Glück | [huge, Glück rolls across the water] {VIEL GLÜCK|Viel Glück}, [falls from it, bitten off in shock] {COMMANDER|Commander}! | -
 m_nine4_closed0 | morgen früh | [a yawn folded away] Die Station ist geschlossen. [kind, half asleep, morgen früh yawned softly] Bitte kommen Sie morgen früh wieder. | -
 m_nine4_inside6 | gleichzeitig | [reading, quick murmur, then clear] Die Tür hat zwei Schlösser: [underlines gleichzeitig, evenly, firmly] beide Tore, gleichzeitig. [quick, lifting] Ich schicke dir Flieger. | -
-m_nine4_sunrise0 | Beide Tore | [tight, high, pressed for time] Es wird bald hell, Commander. [drives it, Beide Tore on top, schnell falls behind] Beide Tore, schnell! | -
+m_nine4_sunrise0 | Beide Tore | [tight, high, pressed for time] Gleich wird es hell, Commander. [drives it, Beide Tore on top, los falls behind] Beide Tore, los! | -
 m_nine4_hired2 | spät | [checks the list, a caught breath] Sie sind also die Nachtschicht. [starts out strict and firm, spät falls warmly] Sie kommen {65|fünfundsechzig} Jahre zu spät. | -
 m_nine4_yes0 | ja | [through a fixed smile] Sag ja, Commander. [elbow in the ribs, second ja faster, sharper] Sag einfach ja. | -
 m_nine4_duty1 | Sie | [official and warm, Sie handed over] Meine Wachen hören ab sofort auf Sie. [confidential, lower, about difficult colleagues] Die Tagschicht darf nicht zu früh herein. | -
@@ -105,7 +105,7 @@ m_nine4two_loretta0 | Hügel | [big chest behind the whisper, Hügel pushed forw
 m_nine4two_hill-taken2 | haben | [museum guide, bright, reading a sign] Bitte berühren Sie die Nachtgeschütze nicht. [stops short, small and human] Oh. [still polite, haben sinks with regret] Sie haben sie berührt. | Bitte berühren Sie die Nachtlichter nicht. Oh. Sie haben sie berührt.
 m_nine4two_sees0 | kleine | [lectures, neat, kleine pinched and high] Große Kanonen, kleine Augen. [lowers it, the secret of the trade] Die treffen nur, was ihnen jemand zeigt. | Große Dinger, kleine Augen. Die sehen nur, was ihnen jemand zeigt.
 m_nine4two_inside7 | gleichzeitig | [murmured, tracing a yellow line] Die Tür hat zwei Schlösser: [clicks into place, gleichzeitig bright and quick] beide Tore, gleichzeitig. [on her feet, light, almost thrown away] Ich nehme den Luftweg. | -
-m_nine4two_fly2 | Flieg | [puffs up, credit in the voice] Die Flak ist aus! Ich hab den Schalter gefunden! [throws Flieg high, wide open] Flieg, Loretta! | Der Himmel ist frei! Ich hab den Schalter gefunden! Flieg, Loretta!
+m_nine4two_fly2 | Flieg | [puffs up, credit in the voice] Die Geschütze sind aus! Ich hab den Schalter gefunden! [throws Flieg high, wide open] Flieg, Loretta! | Der Himmel ist frei! Ich hab den Schalter gefunden! Flieg, Loretta!
 m_nine4two_early0 | Süden | [sharp and high, wide awake] Die Tagschicht! [two quick pointers, Süden higher than Furt] Von Süden und durch die Furt! [disapproves, one tone lower] Die sehen motiviert aus. | -
 m_nine4two_rockets2 | großer | [awe climbs, tops out on großer] Das ist aber ein großer Chef. [dealt out briskly, lower, left and right] Raketen für dich, lange Rohre für Loretta! | Das ist aber ein großer Chef. Du gehst nah ran, Loretta bleibt weit weg!
 m_nine4two_small0 | Harpunen | [polite guest, voice kept small] Sauber ist es. Und sehr eng. [spots them, voice flies up on Harpunen] Und am Kai stehen Harpunen! | -

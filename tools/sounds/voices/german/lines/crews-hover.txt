@@ -14,8 +14,8 @@ v_hover_attack2 | Hinter | [sudden and close, sharp on Hinter] Hinter euch! [bub
 v_hover_attack3 | Runde | [swings like a merry-go-round, dizzy on Runde] Und noch 'ne Runde! | Huhu! Ich schon wieder!
 v_hover_attack4 | meiner | [greedy swoop upwards] Uh, [tumbles out, grabs meiner] der is meiner! | Uh, den will ich haben!
 v_hover_ability0 | rote | [bursts open, high and wide on rote] Der rote Knopf! [breathless with happiness] Endlich! | Der schönste Knopf! Endlich!
-v_hover_ability1 | gegessen | [voice climbs the hill, whoops on gegessen] Hat hier wer gegessen? | Mützen gut festhalten! | moment=The roller coaster stops for one moment at the very top. She sits in front and thinks of a question for the people behind her, far too happily.
+v_hover_ability1 | gegessen | [voice climbs the hill up to gegessen] Keiner was gegessen? [tiny drop, whoops it out] Gut! | Mützen gut festhalten! | moment=The roller coaster stops for one moment at the very top. She sits in front and asks the people behind her, far too happily.
 v_hover_ability2 | Gibt's | [mimics the worried passenger, thin] Zu schnell? [bursts free, full voice on Gibt's] Gibt's nicht! | Zu flott? Gibt's bei mir nicht!
 v_hover_retreat0 | Tür | [small dry hops, each one lower] Nö, nö, nö. [chirps politely, brisk on Tür] Falsche Tür! | Ups! Falsche Party!
 v_hover_retreat1 | Herd | [voice jumps an octave on Herd] Mein Herd is noch an! | Meine Tür steht noch offen!
-v_hover_retreat2 | alle | [tragic, voice cracks high on alle] Kaffee is alle! [brisk again, words falling over each other] Ab nach Hause! | Tasse is leer! Ab nach Hause!
+v_hover_retreat2 | Kaffee | [tragic, voice cracks high on Kaffee] Kaffee is alle! [brisk again, words falling over each other] Ab nach Hause! | Tasse is leer! Ab nach Hause!

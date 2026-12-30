@@ -14,7 +14,7 @@ v_tank_attack2 | wach | [starts deep, leaps up on wach] Jetzt bin ich wach! | Mo
 v_tank_attack3 | geht | [chuckles, leans happily on geht] Na also, geht doch! | Brav, meine Gute!
 v_tank_attack4 | Laune | [over the noise, wide grin on Laune] Das macht doch Laune! | Herrlich, so an der Luft!
 v_tank_ability0 | So | [unhurried, dark, weight on So] So geht das, Kinder. | Jetzt guckt mal, Kinder.
-v_tank_ability1 | hergibt | [roars, everything wide open up to hergibt] Alles, was die Kiste hergibt! | Komm, meine Gute, komm! | to=crew
+v_tank_ability1 | hergibt | [roars, everything wide open up to hergibt] Alles, was die Kiste hergibt! | Volle Pulle, meine Gute! | to=crew
 v_tank_ability2 | Handbuch | [sly, half under his breath, taps Handbuch] Steht nicht im Handbuch. | Im Buch steht das nicht. | speed=quick
 v_tank_retreat0 | Rückwärts | [mocking, high first beat on Rückwärts] Rückwärts, [grumbled low into his collar] oder wie? | Nach Hause, oder wie?
 v_tank_retreat1 | Rückwärtsgang | [short startled bark] Rückwärtsgang! [scolds, gallops off upwards] Wo war der noch? | Zurück! Wo ging das noch?

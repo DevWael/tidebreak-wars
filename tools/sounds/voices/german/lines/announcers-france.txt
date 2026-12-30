@@ -1,5 +1,5 @@
 a_france_welcome0 | gedeckt | [lifts high, then opens slowly] Guten Abend! [glides down, curls up on gedeckt] Ihr Tisch am Meer ist schon gedeckt. | -
-a_france_winning0 | Dessert | [bright, runs straight on] Der Sieg kommt gleich! [playful, louder, up on Dessert] Keiner geht vor dem Dessert! | -
+a_france_winning0 | Dessert | [bright, runs straight on] Der Sieg wird gerade angerichtet! [playful, louder, up on Dessert] Keiner geht vor dem Dessert! | -
 a_france_losing0 | wir | [hard, one height, no charm] Gleich gewinnen die anderen! [outraged, running up to wir] Und wir zahlen! [lower, two sharp beats] Los, los! | -
 a_france_flood_soon0 | rauf | [loud, already climbing] Flut! Die Terrasse läuft voll! [jumps to the top on rauf] Alle rauf! [same height, chopped] Zehn Sekunden! | -
 a_france_ebb_soon0 | raus | [high start, sliding down fast] Ebbe! Der Hafen läuft leer! [deeper, full weight on raus] Schiffe raus! [lowest, two dry beats] Zehn Sekunden! | -
@@ -7,11 +7,11 @@ a_france_flood0 | hier | [smooth, lifted like silver] Die Flut ist da. [ushers t
 a_france_ebb0 | geöffnet | [velvet, down one stair] Ebbe. [presents it, tiny curl up on geöffnet] Der Meeresboden ist jetzt geöffnet. | -
 a_france_tide_risk0 | hoch | [no smile, straight and fast] Die Fahrzeuge gehen unter! [snaps, then throws hoch upward] Schnell, holen Sie die hoch! | -
 a_france_ship_risk0 | Tiefe | [tight and level, running on] Die Schiffe sitzen gleich fest! [pushes hard on Tiefe] Schnell, raus ins Tiefe! | -
-a_france_ship_aground0 | aufstehen | [starts grand, stops short] Ein Schiff sitzt fest. [helpless sigh, leans on aufstehen] Es möchte nicht mehr aufstehen. | -
+a_france_ship_aground0 | aufstehen | [starts grand, loses its nerve] Ein Schiff sitzt fest [helpless sigh, leans on aufstehen] und möchte nicht mehr aufstehen. | -
 a_france_tank_drowned0 | fragen | [soft, almost tender] Das Meer hat sich ein Fahrzeug genommen... [cool, clipped, bites fragen] ohne zu fragen. | -
 a_france_sea_stopped0 | Meer | [discreet, drawls, sour curl on Meer] Am besten Tisch sitzt heute das Meer. [lower, regrets it lightly] Gebäude überflutet. | -
 a_france_ice_risk0 | Land | [thin and high, sharp] Das Eis bricht! [broader, a step lower, hits Land] Alle Fahrzeuge an Land, sofort! | -
-a_france_ice_ship_risk0 | Raus | [stabs it, very high] Eis um die Schiffe! [wide, hard on Raus, then falling] Raus, bevor hier zu ist! | -
+a_france_ice_ship_risk0 | Raus | [sharp and tight, not yet full] Das Wasser friert zu! [the peak, wide and hard on Raus, then falling] Raus mit den Schiffen! | -
 a_france_ice_broken0 | drunter | [wondering, light, almost admiring] Das Eis sah so solide aus. [sinks, hardly any sound on drunter] Jetzt ist ein Fahrzeug drunter. | -
 a_france_vent_taken0 | Kasse | [purrs, round and full] Die Quelle gehört uns. [mock formal, small bounce on Kasse] Die Kasse bedankt sich. | -
 a_france_vent_taken1 | Quelle | [feather light, Quelle a touch lower] Eine Quelle für Sie. [tossed back lightly while walking off] Geht aufs Haus. | -
@@ -25,7 +25,7 @@ a_france_building_lost0 | weg | [lowers it gently, half voice on weg] Ein Gebäu
 a_france_command_lost0 | draußen | [no colour, stops on it] Kein Hauptquartier mehr. [one breath, upright, lifts on draußen] Wir servieren jetzt draußen. | -
 a_france_unit_lost0 | frei | [short, voice lowered] Eine Einheit fehlt. [tender, hardly any melody, long on frei] Der Stuhl bleibt frei. | -
 a_france_ship_lost0 | Licht | [long vowels, sinking] Ein Schiff ist gesunken. [softer still, breath on Licht] Dreht bitte das Licht runter. | -
-a_france_air_lost0 | Elegant | [half lift, then lets go] Ein Flugzeug ist abgestürzt. [admiring, slow, warm on Elegant] Elegant bis zuletzt. | -
+a_france_air_lost0 | zuletzt | [half lift, then lets go] Ein Flugzeug ist abgestürzt. [admiring, slow, sinks warmly on zuletzt] Elegant bis zuletzt. | -
 a_france_air_raid0 | Fenstern | [spits it out, high] Feindliche Flugzeuge! [lower, sweeping, one line to Fenstern] Weg von den Fenstern! | Da, am Himmel! Weg von den Fenstern!
 a_france_submarine0 | klappert | [low, very even] U-Boot unter uns. [quieter, each sound placed, crisp on klappert] Keiner klappert mit dem Geschirr. | -
 a_france_bridge_down0 | Hintereingang | [unruffled, level, a step deeper] Die Brücke ist weg. [charming again, light, up on Hintereingang] Bitte den Hintereingang benutzen. | -
@@ -36,17 +36,17 @@ a_france_ready0 | Gebäude | [crisp, a plate arrives, light on Gebäude] Einmal 
 a_france_special_ready0 | stolz | [holds back, unveils it slowly] Die Spezialeinheit ist so weit. [confides it, warm curl on stolz] Der Koch ist ganz stolz. | -
 a_france_no_money0 | Haus | [blank, a small stop] Kein Geld mehr. [dry little drop] Kein Wunder. [it dawns on him, sinks on Haus] Ging ja alles aufs Haus. | -
 a_france_low_power0 | Kraftwerk | [urgent undertone, firm] Zu wenig Strom! [quicker, clear on Kraftwerk, then hushed] Ein Kraftwerk, bevor es jemand merkt! | -
-a_france_bad_place0 | vergeben | [kind no, goes up] Hier leider nicht. [apologises, a little slide on vergeben] Der Platz ist schon vergeben. | -
+a_france_bad_place0 | vergeben | [apologises, a little slide on vergeben] Der Platz ist leider vergeben. [quick idea, curls up and waits] Dort drüben vielleicht? | -
 a_france_job_cancelled0 | Abbestellt | [tears it off, brisk] Abbestellt. [hums it away, no weight] Geht aufs Haus. | -
-a_france_sold0 | Geschmack | [satisfied, closes low] Das Gebäude ist verkauft. [lingers, tastes Geschmack] An jemand mit Geschmack. | -
-a_france_repair_start0 | glänzt | [busy, rolling along] Repariert wird sofort. [polishes glänzt, lifts it] Nachher glänzt es wieder. | -
+a_france_sold0 | Geschmack | [satisfied, runs straight on] Das Gebäude ist verkauft, [lingers, tastes Geschmack] an jemanden mit Geschmack. | -
+a_france_repair_start0 | glänzt | [busy, rolling along] Wird sofort repariert. [polishes glänzt, lifts it] Nachher glänzt alles wieder. | -
 a_france_enemy_power0 | Superwaffe | [cold metal, hard on Superwaffe] Eine Superwaffe, da drüben! [lower, a flat order] Zerlegen Sie die! [pushes from behind, shorter] Schnell! | Ein Ungetüm, da drüben! Zerlegen Sie das! Schnell!
 a_france_enemy_ready0 | Auseinander | [icy, one height, cut sharp] Deren Waffe ist bereit! [hard, a step down] Nicht zusammenstehen! [the widest, for the whole room] Auseinander! | Drüben ist alles bereit! Nicht zusammenstehen! Auseinander!
-a_france_strike0 | roten | [sharp, not yet full] Achtung! [racing up to roten] Alle raus aus dem roten Kreis! [lower, hard] Raus da! | -
+a_france_strike0 | Kreis | [sharp, not yet full] Achtung! [racing up to Kreis] Alle raus aus dem roten Kreis! [lower, hard] Raus da! | -
 a_france_strike_stopped0 | fällt | [too calm, voice trembles on fällt] Deren Angriff fällt aus. [breath returns, quite bright] Das Abendessen? [charm back, light, thrown away] Geht aufs Haus. | Alles fällt aus. Das Abendessen? Geht aufs Haus.
 a_france_power_ready0 | Witze | [sober, laid down word for word] Unsere Waffe ist bereit. [closer, lower, weight on Witze] Ab jetzt keine Witze mehr. | Unsere Maschine ist bereit. Ab jetzt keine Witze mehr.
 a_france_choose_target0 | wohin | [asks quietly, wohin stays up] Und wohin, bitte? [neutral, level, voice stays open] Zeigen Sie es mir auf der Karte. | -
 a_france_launched0 | Umtausch | [follows it up, stretched] Die Waffe ist abgeschickt. [turns away, shuts low on Umtausch] Umtausch ausgeschlossen. | Abgeschickt. Umtausch ausgeschlossen.
 a_france_our_strike_stopped0 | Tablett | [disbelief, voice stays up] Unsere Waffe ist nicht angekommen. [small sad slide from Tablett downward] Vom Tablett gerutscht. | Unsere ist nicht angekommen. Vom Tablett gerutscht.
-a_france_victory0 | Gewonnen | [bursts, higher than ever] Gewonnen! [throws them open, laughing] Macht alle Türen auf! [one long swinging climb] Heute isst der ganze Hafen umsonst! [flung over the crowd, loud and long] Geht aufs Haus! | -
+a_france_victory0 | Hafen | [bursts out, voice still cracking] Gewonnen! [quicker, laughing] Macht alle Türen auf! [one swinging climb, highest on Hafen] Heute isst der ganze Hafen! [flung over the crowd, falling happily] Geht aufs Haus! | -
 a_france_defeat0 | Tisch | [simple, puts it down low] Verloren. [warms up, rests on Tisch] Aber Ihr Tisch bleibt Ihr Tisch. [quiet stop, hopeful curl] Morgen, gleiche Zeit? | -
