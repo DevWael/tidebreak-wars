@@ -116,8 +116,24 @@ public partial class SelfTest
         await Until(() => battle.Now.Health[hangar] < 0.99f || !battle.Now.Alive[hangar], 300);
         Check("a bomber hits what it was sent to", battle.Now.Health[hangar] < 0.99f || !battle.Now.Alive[hangar], $"{battle.Now.Order[bomber]} {battle.Now.Ammo[bomber]}");
         Shoot("bomber");
+        await Until(() => battle.Now.FliesTo[bomber] >= 0, 300);
+        if (battle.Now.Order[bomber] == OrderKind.Attack)
+        {
+            battle.SelectOnly(-1);
+            await Frames(3);
+            battle.SelectOnly(bomber); // a new question is answered at once
+            await Until(() => battle.Routes.Groups.Count > 0 || battle.Now.Landed[bomber], 100);
+            Check("its line starts at the pad while it flies home", battle.Routes.Groups.Any(g => g.Start == battle.Now.FliesTo[bomber]), $"{battle.Routes.Groups.Count} ways, landed {battle.Now.Landed[bomber]}");
+            Shoot("bomber-home");
+        }
         for (int n = 0; n < 60 && !battle.Now.Landed[bomber]; n++) { battle.SkipTo(battle.Match.World.Tick + 20); await Frames(2); }
         Check("and comes home to load", battle.Now.Landed[bomber]);
+        battle.SelectOnly(bomber);
+        battle.LookFrom(new Vector2(battle.Now.Place[bomber].X, battle.Now.Place[bomber].Z), 100, 0);
+        await Frames(4);
+        int shots = battle.Now.Ammo[bomber];
+        Check("under the bar of a jet stands what it still carries", main.Hud!.Part<UnitBars>().ShotsShown == shots && (shots > 0 || battle.Now.Loaded[bomber] is > 0 and <= 1), $"{main.Hud!.Part<UnitBars>().ShotsShown} and {shots}, loaded {battle.Now.Loaded[bomber]}");
+        Shoot("bomber-loads");
         await Tap(Key.U);
         await Frames(3);
         Check("the page for aircraft offers drones and jets", menu.Pictures.ContainsKey(Type("gull")) && menu.Pictures.ContainsKey(Type("kestrel")) && menu.Pictures.ContainsKey(Type("shrike")) && menu.Pictures.ContainsKey(Type("hush")), $"{menu.Pictures.Count}");
