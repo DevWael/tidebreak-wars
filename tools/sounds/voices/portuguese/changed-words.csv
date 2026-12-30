@@ -93,7 +93,7 @@ a_france_bad_place0,Aí não dá pra construir.,Aqui não. Essa mesa está reser
 a_france_job_cancelled0,Cancelado.,Cancelado. A bebida é por conta da casa.
 a_france_sold0,Prédio vendido.,Vendemos o prédio. Pra gente de bom gosto.
 a_france_repair_start0,Em reparo.,Estamos reformando. Vai ficar um brinco.
-a_france_enemy_power0,Alerta. O inimigo tem uma superarma.,Eles têm uma arma terrível! Derruba aquilo! Já!
+a_france_enemy_power0,Alerta. O inimigo tem uma superarma.,Olha a arma deles! Derruba aquilo! Já!
 a_france_enemy_ready0,Alerta. Superarma inimiga pronta.,A arma deles está pronta! Se espalhem! Todo mundo!
 a_france_strike0,Impacto iminente!,Vai cair! Saiam do círculo vermelho! Fora!
 a_france_strike_stopped0,Disparo inimigo interceptado.,Paramos o ataque. O jantar é por conta da casa.
@@ -112,7 +112,7 @@ a_germany_flood0,Maré alta.,"Maré alta. No horário, para variar."
 a_germany_ebb0,Maré baixa.,Maré baixa. Eu mesma já pisei. Está firme.
 a_germany_tide_risk0,Veículos em perigo. Recuem!,Veículo não boia! Saiam todos daí! Subam!
 a_germany_ship_risk0,Navios em perigo. Recuem!,"Só meio metro debaixo dos navios! Saiam do raso, já!"
-a_germany_ship_aground0,Navio encalhado!,Navio encalhado. Ninguém leu a profundidade. De novo.
+a_germany_ship_aground0,Navio encalhado!,Navio encalhado. Ninguém mediu o fundo. De novo.
 a_germany_tank_drowned0,O mar levou um veículo.,Veículo debaixo d'água. Eu tinha acabado de engraxar.
 a_germany_sea_stopped0,Prédio alagado.,O prédio não funciona debaixo d'água. Eu avisei.
 a_germany_ice_risk0,O gelo está rachando!,O gelo não aguenta! Veículos para terra firme!
@@ -153,7 +153,7 @@ a_germany_power_ready0,Nossa superarma está pronta.,A arma está pronta. Confer
 a_germany_choose_target0,Escolha o alvo.,"Marque o alvo. Com precisão, por favor."
 a_germany_launched0,Superarma disparada.,Arma lançada. Não existe botão de voltar.
 a_germany_our_strike_stopped0,Nosso disparo foi interceptado.,Nosso ataque foi interceptado. O erro não foi meu.
-a_germany_victory0,Vitória! Exatamente como planejado.,Vencemos! Funcionou tudo! Até você. Eu avisei.
+a_germany_victory0,Vitória! Exatamente como planejado.,Vencemos! Funcionou tudo! Até você. Parabéns.
 a_germany_defeat0,Derrota. Vamos achar o erro.,Perdemos. A culpa não foi sua. Amanhã desmontamos tudo e montamos melhor.
 a_pakistan_welcome0,Controle do Porto.,"Boa noite. O radar está acordado, e eu também."
 a_pakistan_winning0,A vitória está perto!,Falta tão pouco para a gente ganhar! Não pare agora! Por gentileza.
@@ -333,7 +333,7 @@ a_china_vent_lost1,Tomaram nosso gêiser!,O gêiser está com eles. E agora? Peg
 a_china_vent_threat0,Inimigo no gêiser!,O gêiser! Eles querem o gêiser! Corram lá!
 a_china_attacked0,Unidade sob ataque.,Atacaram uma unidade! É a sua vez de responder!
 a_china_base_attacked0,Estão atacando nossa base!,Atacaram a base! Larguem o lápis! Corram!
-a_china_hq_danger0,QG em perigo!,O QG está tombando! Consertem! Rápido!
+a_china_hq_danger0,QG em perigo!,O QG está caindo! Consertem! Rápido!
 a_china_building_lost0,Prédio destruído.,Um prédio a menos. Risca e vira a página.
 a_china_command_lost0,Perdemos o QG!,O QG acabou. E a aula? Continua. De pé.
 a_china_unit_lost0,Unidade perdida.,Uma unidade não voltou. Que pena. Continue.
@@ -372,7 +372,7 @@ a_egypt_flood0,Maré alta.,"A maré encheu! Vai, navio, vai lá brincar!"
 a_egypt_ebb0,Maré baixa.,"Maré baixa! Pode passar, mas na volta limpa o pé!"
 a_egypt_tide_risk0,Veículos em perigo. Recuem!,"Sai da água, gente! Os veículos vão afundar! Sobe!"
 a_egypt_ship_risk0,Navios em perigo. Recuem!,"Os navios, gente, os navios! Leva pra longe da areia!"
-a_egypt_ship_aground0,Navio encalhado!,Meu navio encalhou! Quem tava dirigindo? Quem?
+a_egypt_ship_aground0,Navio encalhado!,Meu navio encalhou! Quem tava no leme? Quem?
 a_egypt_tank_drowned0,O mar levou um veículo.,"Um veículo afundou! Cobertor! Traz cobertor, gente!"
 a_egypt_sea_stopped0,Prédio alagado.,O mar entrou no prédio! E quem passa o pano? Eu!
 a_egypt_ice_risk0,O gelo está rachando!,"Sai do gelo! Vai quebrar tudo! Sai, sai, sai!"
@@ -402,7 +402,7 @@ a_egypt_special_ready0,Unidade especial pronta.,Olha a unidade especial! Que coi
 a_egypt_no_money0,Acabou o dinheiro.,"Acabou o dinheiro, mas tem sopa. Já comeu?"
 a_egypt_low_power0,Falta energia.,"Tá acabando a luz! Faz uma usina, meus amores!"
 a_egypt_bad_place0,Aí não dá pra construir.,"Aí não, meu amor. Ali, ó!"
-a_egypt_job_cancelled0,Cancelado.,"Cancela, cancela. Eu nem gostava mesmo."
+a_egypt_job_cancelled0,Cancelado.,"Cancela, cancela. Eu nem queria mesmo."
 a_egypt_sold0,Prédio vendido.,Vendeu! Não vai gastar tudo em doce!
 a_egypt_repair_start0,Em reparo.,"Vem cá, deixa eu consertar. Olha só o seu estado!"
 a_egypt_enemy_power0,Alerta. O inimigo tem uma superarma.,"Uma arma! Eles fizeram uma arma! Derruba isso, gente!"
@@ -462,11 +462,11 @@ a_north-korea_enemy_ready0,Alerta. Superarma inimiga pronta.,Arma inimiga pronta
 a_north-korea_strike0,Impacto iminente!,Alerta! Saiam do círculo vermelho! Corram!
 a_north-korea_strike_stopped0,Disparo inimigo interceptado.,Ataque inimigo detido. Está permitido respirar.
 a_north-korea_power_ready0,Nossa superarma está pronta.,Nossa arma está pronta. A chave é... pesada.
-a_north-korea_choose_target0,Escolha o alvo.,"Por favor, indique o alvo, Comandante."
+a_north-korea_choose_target0,Escolha o alvo.,"Indique o alvo, Comandante. Por favor."
 a_north-korea_launched0,Superarma disparada.,Arma lançada! Não há formulário para cancelar.
 a_north-korea_our_strike_stopped0,Nosso disparo foi interceptado.,Nosso ataque foi detido. Eu tinha escrito um discurso.
 a_north-korea_victory0,"Vitória! Permissão pra sorrir, Comandante?",Vitória! Eu estou feliz! Quer dizer... Oficialmente.
-a_north-korea_defeat0,Derrota. Continuamos de pé.,"Perdemos, Comandante. Meu relatório tem uma página. Está escrito: obrigado."
+a_north-korea_defeat0,Derrota. Continuamos de pé.,"Perdemos, Comandante. Meu relatório tem uma palavra só: obrigado."
 a_iran_welcome0,Controle do Porto.,"Chega mais, amigo. Cabe mais um no banco. A noite é longa."
 a_iran_winning0,A vitória está perto!,"Falta pouco pra vitória, amigo! Já tô vendo a praia! Rema!"
 a_iran_losing0,O inimigo está quase vencendo!,"Eles vão ganhar, amigo. Pega o remo! Já!"
@@ -577,7 +577,7 @@ v_ship_attack4,Afundem. E anotem no diário.,Com elevada estima e consideração
 v_ship_ability0,"Todos juntos, como no ensaio.","Agora, se me permitem."
 v_ship_ability1,Algo especial. Perdoem o barulho.,"Música, maestro!"
 v_ship_ability2,"Com capricho, por favor.",Senhoras e senhores... tapem os ouvidos.
-v_ship_retreat0,Toda força à ré. Com dignidade.,Já são essas horas?
+v_ship_retreat0,Toda força à ré. Com dignidade.,Já é essa hora?
 v_ship_retreat1,Rumo a águas profundas.,Já estávamos de saída.
 v_ship_retreat2,Já estávamos de saída mesmo.,Estava tudo ótimo. Até demais.
 v_infantry_select0,Bota amarrada. Pode mandar.,Tá todo mundo aqui!
@@ -629,7 +629,7 @@ v_pilot_select4,Asa nivelada. Café também.,"Vista linda, suquinho... oi, é co
 v_pilot_move0,Fazendo a curva.,Vou ali e já volto.
 v_pilot_move1,Na rota e no horário.,Dá licencinha... passei.
 v_pilot_move2,Acelerando!,Tá resolvido.
-v_pilot_move3,A gente se vê lá.,Quem dirige é o vento.
+v_pilot_move3,A gente se vê lá.,Quem pilota é o vento.
 v_pilot_move4,Chuva? Vou por cima.,Sabe o que é bom aqui? Não tem trânsito.
 v_pilot_attack0,Alvo travado!,Achei. Tô indo.
 v_pilot_attack1,Tô entrando!,Vai cair bem ali.
@@ -852,7 +852,7 @@ v_china_retreat0,Um passo atrás também é um passo.,Até isso eu planejei.
 v_china_retreat1,Voltamos numa hora melhor.,"Um passo atrás. Já, já você entende."
 v_egypt_select0,Isso a gente já fez antes.,Olha só quem apareceu!
 v_egypt_select1,Sete mil anos de prática.,Pra você? Tudo!
-v_egypt_select2,O chá tá servido. Fala.,"Ai, meu coração... oi?"
+v_egypt_select2,O chá tá servido. Fala.,"Ai, coração... oi?"
 v_egypt_select3,Bom dia! Quem a gente empurra hoje?,A gente tava falando de você. Só elogio!
 v_egypt_move0,"Direto pro outro lado, claro.",Canta que pesa menos!
 v_egypt_move1,"Abre caminho, olha a gente aí!",Fica a duas músicas daqui.
@@ -894,7 +894,7 @@ e_france_defeat0,Você chegou perto demais. E fez muito bem. Meus cumprimentos.,
 e_france_victory0,O último tiro não era necessário. Guardei de lembrança.,"Ganhei, e nem levantei a voz. Você devia experimentar, Comandante."
 e_germany_greeting0,Brinkwerth. Meus tanques estão prontos. E os seus?,"Brinkwerth. Bom dia, Comandante. Começamos assim que você arrumar essas caixas."
 e_germany_defeat0,Você venceu corretamente. Eu conferi duas vezes.,"Conferi três vezes. Você ganhou. Infelizmente, está correto."
-e_germany_victory0,Terminado. Agora vamos arrumar a bagunça. Todos juntos.,"Eu ganhei. Aqui está uma vassoura, Comandante. Vamos limpar isso juntos."
+e_germany_victory0,Terminado. Agora vamos arrumar a bagunça. Todos juntos.,"Eu ganhei. Tome uma vassoura, Comandante. Vamos limpar isso juntos."
 e_pakistan_greeting0,"Que bom que veio, Comandante. A viagem foi longa. Sente-se, por favor.","Entre, Comandante. Essa cadeira é sua. Primeiro descanse, depois a gente briga."
 e_pakistan_defeat0,"O dia é seu. Eu perderia pra você outra vez, com todo o prazer.","Você me venceu na minha própria casa. Então agora é verdade, Comandante: a casa é sua."
 e_pakistan_victory0,Acabou. O chá ainda está quente. Me acompanha?,"Me perdoe, Comandante. Parece que eu ganhei. Aceita um chá?"
@@ -932,7 +932,7 @@ m_nine1_fleet1,"O Hatem, do nosso lado? Vou mandar navios. Mais pra ver isso.","
 m_nine1_leaves5,"O mar está descendo. Minha hora favorita! Você primeiro, Comandante.","O mar tá indo embora. Minha hora favorita! Você primeiro, Comandante."
 m_nine1_down2,Ai. Esta estação está fechada para reparos.,Ai. Esta estação está fechada para manutenção.
 m_nine1_eight0,Outros oito mastros seguem abertos. Tenham um dia agradável.,Outros oito mastros atendem normalmente. Tenham um dia agradável.
-m_nine2_briefing0,O segundo mastro fica no Forte da Tormenta. Ele quer dinheiro.,O segundo mastro fica no Forte da Tormenta. E ele quer dinheiro!
+m_nine2_briefing0,O segundo mastro fica no Forte da Tormenta. Ele quer dinheiro.,O segundo mastro fica no Forte da Tormenta. E ainda quer dinheiro!
 m_nine2_briefing1,Ninguém paga desde 1961. Ele fala disso com toda a educação.,Ninguém paga desde 1961. Mas ele cobra com toda a educação.
 m_nine2_hello0,"Bem-vindos ao Pedágio Dois. Facilitem o troco, por gentileza.",Bem-vindos ao Pedágio Dois. Favor facilitar o troco.
 m_nine2_race0,"Três bases, uma conta. Loretta, aposto que eu pago mais que você.","Três bases, uma conta só. Loretta, aposto que eu pago mais que você!"
@@ -977,7 +977,7 @@ m_nine5_briefing1,Então vamos até cada braço e dizemos em voz alta. Nós dois
 m_nine5_briefing2,"Você dirige, Comandante. Eu levo os sanduíches.","Você dirige, Comandante. Eu levo os sanduíches!"
 m_nine5_army0,"Monte um exército primeiro, Comandante. Hoje somos só passageiros.","Primeiro monte um exército, Comandante. Hoje a gente é só passageiro."
 m_nine5_summer0,Belas ilhas. Quem é que constrói uma máquina num lugar desses?,Que ilhas lindas. Quem é que põe uma máquina num lugar desses?
-m_nine5_you0,"Vocês. As duas alianças, num único verão. Tinha música.","Vocês. As duas alianças, num verão só. Tinha música."
+m_nine5_you0,"Vocês. As duas alianças, num único verão. Tinha música.","Vocês... Os dois lados, num verão só. Tinha música."
 m_nine5_together0,Juntos? Isso ninguém nunca nos contou.,Juntos? Isso ninguém nunca contou pra gente.
 m_nine5_closing0,Estou tão cansada que vou fechar o mar de novo. Sinto muito.,Estou tão cansada. Vou fechar o mar de novo. Sinto muito.
 m_nine5_car1,"Estamos bem! Os sanduíches, não. Outro carro, por favor.","A gente tá bem! Os sanduíches, não. Outro carro, por favor."
@@ -1069,7 +1069,7 @@ m_ten4_i0,Estação Dez. Eu.,Estação Dez. Eu...
 m_ten4_longer0,"Não é fácil. Atire mais um pouco, Comandante.","Isso não é fácil. Atire mais um pouco, Comandante."
 m_ten4_nearly0,"Quase lá, Gleb. Começa com D.","Está quase, Gleb. Começa com D."
 m_ten4_book0,Desculpa? Isso não está no manual.,Desculpa? Isso não tá no manual.
-m_ten5_briefing0,"Primavera no Monte. As duas alianças estão aqui, e o chá está no fogo.","Primavera no Monte. Vieram as duas alianças, e o chá está quase pronto."
+m_ten5_briefing0,"Primavera no Monte. As duas alianças estão aqui, e o chá está no fogo.","Primavera no Monte. Vieram os dois lados, e o chá está quase pronto."
 m_ten5_briefing2,Eu não estou nervosa! O que é nervosa?,Eu não tô nervosa! O que é nervosa?
 m_ten5_there2,Está todo mundo olhando para mim. Como é que o mar funciona? Esqueci!,Tá todo mundo olhando pra mim. Como é que o mar funciona? Esqueci!
 m_ten5_nerves1,"É só nervosismo. Tem uma alavanca na praça. Ajude-a, Comandante.",É só nervosismo. Ajude a Estação Dez. A alavanca está na praça.
@@ -1089,6 +1089,7 @@ m_xi1_dark0,"Egito. Vocês fazem barulho. Às quatro da manhã, o mar é silenci
 m_xi1_there1,Que beleza! Quem é que esquece um farol inteiro?,Que coisa linda! Quem é que esquece um farol inteiro?
 m_xi1_second-fleet2,Estou mandando mais barcos. Mais pra dar uma olhada nele.,Vou mandar mais barcos. É só pra ver o farol de perto.
 m_xi1_report0,Tem pernas. Isso não constava do relatório.,Tem pernas. Isso não constava no relatório.
+m_xi1_sibling0,É a Estação Onze! Ela é mais nova que eu! Agora a grande sou eu!,É a Estação Onze! Ela é mais nova que eu! A mais velha sou eu!
 m_xi1_means0,Ela diz boa noite. Ou fogo. É um dos dois.,Ela diz boa noite. Ou incêndio. É um dos dois.
 m_xi1_tidy0,Uma luz que anda ilumina tudo. É pior.,Uma luz que anda ilumina tudo. Isso é pior.
 m_xi1_asks0,Ela pergunta uma coisa às ilhas. Todas dizem que não.,Ela tá perguntando uma coisa pras ilhas. Todas dizem que não.
