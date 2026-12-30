@@ -29,7 +29,7 @@
  ],
  [
   "    dead = test_alive(top, wanted, False)",
-  "    for p in dict.fromkeys(r[\"person\"] for r in wanted.values()):\n        own = [n for n, r in wanted.items() if r[\"person\"] == p]; gone = [n for n in own if n not in there]\n        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f\"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses\")\n    if (top / \"dialogue.csv\").is_file(): faults += [f\"{r['file']}: in dialogue.csv, but no such line\" for r in csv.DictReader(open(top / \"dialogue.csv\", encoding=\"utf-8-sig\")) if r[\"file\"].removesuffix(\".ogg\") + \".ogg\" not in every]\n    dead = test_alive(top, wanted, False)"
+  "    for p in dict.fromkeys(r[\"person\"] for r in wanted.values()):\n        own = [n for n, r in wanted.items() if r[\"person\"] == p]; gone = [n for n in own if n not in there]\n        if len(gone) == len(own) or len(gone) > 3 and len(gone) > len(own) * .15: faults.append(f\"{p}: {len(gone)} of {len(own)} lines are missing. A whole person must not fall: part 5, When the tool refuses\")\n    if (top / \"missing.csv\").is_file():\n        for r in csv.reader(open(top / \"missing.csv\", encoding=\"utf-8-sig\")):\n            if r and r[0].strip() not in (\"\", \"file\") and (r[0].strip().removesuffix(\".ogg\") + \".ogg\" not in every or len(r) < 2 or not r[1].strip()): faults.append(f\"{r[0]}: in missing.csv, but no such line or no reason\")\n    if not (top / \"cast.json\").is_file(): faults.append(\"cast.json is missing\")\n    if (top / \"dialogue.csv\").is_file(): faults += [f\"{r['file']}: in dialogue.csv, but no such line\" for r in csv.DictReader(open(top / \"dialogue.csv\", encoding=\"utf-8-sig\")) if r[\"file\"].removesuffix(\".ogg\") + \".ogg\" not in every]\n    dead = test_alive(top, wanted, False)"
  ],
  [
   "if order not in (\"list\", \"show\", \"todo\", \"alive\", \"takes\", \"check\", \"pack\")",
@@ -49,7 +49,7 @@
  ],
  [
   "    if order == \"todo\":\n",
-  "    if order == \"heard\":\n        plain = lambda t: re.sub(r\"[^a-z0-9]\", \"\", t.lower()); no = 0; told = set()\n        for r in csv.DictReader(open(top / \"heard.csv\", encoding=\"utf-8-sig\")):\n            n = r[\"file\"].removesuffix(\".ogg\") + \".ogg\"; told.add(n)\n            if n in wanted and plain(r[\"text\"]) not in (plain(wanted[n][\"words\"]), plain(wanted[n][\"say\"]), plain(wanted[n][\"spare\"])): no += 1; print(f\"{n}\\n  words {wanted[n]['words']}\\n  heard {r['text']}\")\n        silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent: print(f\"{len(silent)} files are not in heard.csv: \" + \", \".join(silent[:20]))\n        print(f\"{no} lines were understood in another way: listen again. Another spelling of the same sound is right\")\n    if order == \"todo\":\n"
+  "    if order == \"heard\":\n        plain = lambda t: re.sub(r\"[^a-z0-9]\", \"\", re.sub(r\"\\b10\\b\", \"ten\", t.lower())); no = 0; told = set()\n        for r in csv.DictReader(open(top / \"heard.csv\", encoding=\"utf-8-sig\")):\n            n = r[\"file\"].removesuffix(\".ogg\") + \".ogg\"; told.add(n)\n            if n in wanted and plain(r[\"text\"]) not in (plain(wanted[n][\"words\"]), plain(wanted[n][\"say\"]), plain(wanted[n][\"spare\"])): no += 1; print(f\"{n}\\n  words {wanted[n]['words']}\\n  heard {r['text']}\")\n        silent = [n for n in wanted if made(top, n) and n not in told]\n        if silent: print(f\"{len(silent)} files are not in heard.csv: \" + \", \".join(silent[:20]))\n        print(f\"{no} lines were understood in another way: listen again. Another spelling of the same sound is right\")\n    if order == \"todo\":\n"
  ],
  [
   "target = Path(\"tidebreak-voices-arabic.zip\")",
@@ -85,7 +85,7 @@
  ],
  [
   "\" WILD, listen for breaks\" if m[\"pitch_range\"] > 18 else \"\") for n, m in got))",
-  "\" WILD, listen for breaks\" if m[\"pitch_range\"] > 18 else \"\") + (\" TOO LONG\" if m[\"seconds\"] + .13 > float(wanted[name + \".ogg\"][\"longest\"]) + .05 else \"\") for n, m in got))"
+  "\" WILD, listen for breaks\" if m[\"pitch_range\"] > 16 else \"\") + (\" TOO LONG\" if m[\"seconds\"] + .13 > float(wanted[name + \".ogg\"][\"longest\"]) else \"\") for n, m in got))"
  ],
  [
   "    if order == \"alive\": print",
