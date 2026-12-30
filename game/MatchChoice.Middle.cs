@@ -8,7 +8,6 @@ namespace TidebreakWars.Game;
 public static partial class MatchChoice
 {
     /// <summary>The second of the normal tide at which a usual match begins. 180 and 240 were measured too: the matches with them were not shorter.</summary>
-    public static int SeaAtFirst => UsualMatch.BeginsAt(UsualSea, Map);
 
-    private static int SeaBegins => Bases && !Survival && !Isle && !Harbour ? UsualMatch.BeginsAt(Sea, Map) : 0;
+    private static int SeaBegins(MatchSetup match) => Bases && !Survival && !Isle && !Harbour ? UsualMatch.BeginsAt(Sea, match with { Map = Map }) : 0;
 }

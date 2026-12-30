@@ -41,7 +41,7 @@ A picture takes this machine two seconds, so a hand here is slower than a player
 
 **The sea is out when the armies are ready.** The usual match begins at high water. The sea leaves from minute 3, **the low ground is open from minute 6 to 11**, and again from minute 22 to 27. Nothing else about the tide is changed. It is one number, `MatchChoice.SeaAtFirst` in `game/MatchChoice.Middle.cs`, and it goes for every usual match with a base and a slow sea. It does not touch Survival, Walking Island, Harbour, missions, CONQUEST or any other speed of the sea. The first match of a newcomer keeps its own beginning, which has the ground open from minute 3 already.
 
-**A coast for two begins later in the tide.** The numbers of this page are from the big coasts. On Wadden Sea, Nile Delta and White Sea the start at 300 made the Soviet Union win: NATO won 38% of 300 on Hard and 30% of 298 on Medium. So there the match begins at 420: the sea leaves at once, the low ground is open from minute 2 to 7 and again from 18 to 23, and NATO wins 55% and 54% of 300 and 299. Six starts were tried on 150 matches each, and the best was counted again with these new ones. It is close to the old start at 0: on Hard the first extractor falls after 2.7 minutes with both. The price: an army of minute 8 waits for the sea again. On Easy a first extractor falls before minute 5 in 35% of the matches, with 300 in 7% and with 0 in 16% (150 each, two computers).
+**A coast for two begins later in the tide.** The numbers of this page are from the big coasts. On Wadden Sea, Nile Delta and White Sea the start at 300 made the Soviet Union win: NATO won 38% of 300 on Hard and 30% of 298 on Medium. So there the match begins at 420: the sea leaves at once, the low ground is open from minute 2 to 7 and again from 18 to 23, and NATO wins 55% and 54% of 300 and 299. Six starts were tried on 150 matches each, and the best was counted again with these new ones. It is close to the old start at 0: on Hard the first extractor falls after 2.7 minutes with both. The price: an army of minute 8 waits for the sea again. So against Easy it stays 300 on these coasts too, as long as no computer in the match is stronger. The beginner of the match tool, who saves up 40 units before he attacks, won 27 of 48 within 30 minutes with 300, 4 with 420 and 5 with 0; who sends 15 at once won 40, 35 and 36. A first extractor falls before minute 5 in 7% of the matches on Easy with 300, in 35% with 420 (150 each, two computers), and NATO wins 86 of 146 and 86 of 145.
 
 **The first army has a size.** With the new sea alone some commanders came at minute 6 with a handful, lost it before the first turrets, and with it the match: NATO won 45 of 72. Now Medium, Hard and Admiral wait in that first low water until they have strength 16, and nobody lands before minute 6 (`src/Rules/Builder.First.cs`). Easy still comes with its two or three, as a visit.
 
@@ -89,18 +89,20 @@ Computers against each other, the same coasts, countries and powers before and a
 | --- | --- | --- |
 | **Called too late** | The alarm came when the enemies before the base were already more than those who defend it: often 5 to 40 seconds before the fall. The way takes about 45 | It comes when they are three quarters of the defenders |
 | **Seen too late** | Only enemies within 200 m counted, and an army gathers 200 to 350 m away | 280 m |
-| **Bound** | In 5 of the 14 he marched on a joint attack for the very player whose base was burning, and an alarm could not reach him | He turns round when he gets there within two minutes, and those who are not needed go on |
+| **Bound** | In 5 of the 14 he marched on a joint attack for the very player whose base was burning, and an alarm could not reach him | He turns round when it is about the main building and he gets there within two minutes. Those who are not needed go on, and afterwards he does what a person asked him for before |
 
 It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`), and it goes for the computer beside a person too. There is no new sign: his arrows and his ring are the ones of before.
 
 | Two against two, three coasts, the same matches with and without | Without | With |
 | --- | --- | --- |
-| Hard: a main building falls before minute 11, 96 matches | 29 | **15** |
-| Hard: the same before minute 10 | 22 | **10** |
+| Hard: a main building falls before minute 11, 96 matches | 29 | **16** |
+| Hard: the same before minute 10 | 22 | **9** |
 | Hard, 36 whole matches: the first one falls by minute 12 | 33 % | 19 % |
 | Medium, 72 whole matches: the first one falls by minute 12 | 37 % | **16 %** |
 | NATO : Soviet Union, both levels, 106 matches | 72 : 34 | 63 : 43 |
 | Length, both levels, 108 matches | 31.4 ± 0.9 | **34.5 ± 1.1** |
+
+The whole matches were counted before the last word of the rule, that he only turns round for a main building and goes back afterwards.
 
 **The price is three minutes.** Whoever is saved plays on, and the matches that were over soon after minute 11 are not there any more. Compared with 0.26 (33.0 ± 1.2 minutes, 72 matches) it is one minute and a half, which can be chance. To let the friend hear it sooner only until minute 12 was tried: just as long (34.4 ± 1.2), so it is not the late rescues, and that rule went out again.
 
@@ -109,6 +111,21 @@ It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`),
 | The friend sends more after them when the danger grows | 8 falls of 48 instead of 7 |
 | He comes with half of what would be needed | The same number of falls |
 | Only the larger distance | 15 falls of 48, the same as without it. The threshold does nearly all of the work: alone 8 of 48, where 14 fell before and 7 with everything |
+
+## Coasts for two
+
+On Wadden Sea, Nile Delta and White Sea the match begins at second 420 and not at 300, because the unions are even there with it (`UsualMatch`). 24 matches of one against one for each number, medians:
+
+| | First attack, Hard | Medium | Quiet minutes 5 to 15, Hard | Medium |
+| --- | --- | --- | --- | --- |
+| Wadden Sea, from 0 | 2.3 | 3.6 | 5.3 | 5.2 |
+| 300 | 4.5 | 5.4 | 1.6 | 3.0 |
+| **420** | 2.3 | 3.4 | 4.5 | 3.9 |
+| Nile Delta, from 0 | 2.4 | 3.5 | 3.0 | 4.2 |
+| 300 | 5.2 | 5.3 | 1.2 | 2.1 |
+| **420** | 2.4 | 3.7 | 2.7 | 3.4 |
+
+The ways are short, so an army is there at minute 2 to 4 and meets the first low water with 420. Then most of the armies wait for the next one at minute 18, as before: that is the price of even unions, a little less than with the sea from its beginning.
 
 ## Decisions
 
@@ -127,6 +144,10 @@ It is in `Match.Allies.cs` (`WatchBase`) and `Builder.Allies.cs` (`TurnToSave`),
 | First army of strength 22 | NATO won 25 of 40 |
 | Partners who have won do not help each other any more | Two against two is no shorter: 34.4 minutes against 33.2 |
 | Only the end, without the sea | Drags fall from 4.4 to 3.4 minutes, the match is no shorter |
+
+## The next worst thing
+
+**A decided match of two against two goes on for eight minutes.** Nothing here has changed that, and it is for 0.28. What is known: the winner knows that he has won and goes, but such a match is mostly decided around minute 15 to 20, when the low ground is under water, and the second base has to wait for the next low water at minute 22.
 
 ## What is not proven
 

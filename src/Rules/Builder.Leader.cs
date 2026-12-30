@@ -8,15 +8,16 @@ public sealed partial class Builder
     private const int Visit = 3, VisitWorth = 4000;                     // ships that come first, and what they may cost together
     private const int Stoppable = 6, StoppableWorth = 8000;             // what three or four turrets or six ships stop
     private const int OneShipMoreEach = 3 * Minute;                     // so his fleet grows after that: who only waits has to lose in the end
+    private const int ArmyAtFirst = 34;                                   // strength of all he has until then, and two more every minute after it
     private const int EarliestFleet = 12 * Minute, LatestFleet = 24 * Minute;
 
     /// <summary>For the match tool only: his fleet comes as before.</summary>
-    internal static bool Unled;
+    internal static Func<Match, byte, bool>? Unled;
 
     /// <summary>What the war has come to, for whoever leads in its last battle against a person, or null. The others at his side play one level below it.</summary>
     private BotLevel? LastOf()
     {
-        if (Unled) return null;
+        if (Unled?.Invoke(_match, _player) == true) return null;
         PlayerSetup[] all = _match.Setup.Players;
         if (_match.Setup.Leader != _player || !all.Any(p => p.Side != _side && p.Computer == null)) return null;
         BotLevel others = all.Where((p, n) => n != _player && p.Side == _side && p.Computer != null).Select(p => p.Computer!.Value).DefaultIfEmpty(BotLevel.Admiral).Min();
@@ -37,6 +38,16 @@ public sealed partial class Builder
             if (war == BotLevel.Hard) return (int.MaxValue, int.MaxValue);
             int more = after / OneShipMoreEach;
             return (Stoppable + more, StoppableWorth + more * StoppableWorth / Stoppable);
+        }
+    }
+
+    /// <summary>The strength of his whole army at most. What he does not spend on ships would come over land instead, and the person falls all the same.</summary>
+    private int MostOfLeader
+    {
+        get
+        {
+            if (LastOf() is not { } war || war == BotLevel.Hard) return int.MaxValue;
+            return ArmyAtFirst + Math.Max(0, _world.Tick - (SecondHighWater - Minute)) / Minute * 2;
         }
     }
 

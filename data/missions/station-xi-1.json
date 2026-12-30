@@ -20,7 +20,7 @@
     "half": [600, 815, 40], "open": [110, 870, 50], "north-pool": [690, 840, 20], "gate": [330, 900, 30], "sea-west": [60, 700, 30], "sea-south": [90, 1010, 25]
   },
   "units": [
-    {"type": "splinter", "player": 0, "count": [5, 4, 4, 4], "at": "fleet"},
+    {"type": "splinter", "player": 0, "count": [5, 4, 4, 6], "at": "fleet"},
     {"type": "pike", "player": 0, "count": [4, 3, 3, 3], "at": "fleet"},
     {"type": "bristler", "player": 0, "count": 2, "at": "fleet"},
     {"type": "groundswell", "player": 0, "count": 1, "at": "fleet"},
@@ -38,7 +38,7 @@
     {"id": "start", "do": [{"goal": "sail"}]},
     {"id": "go", "wait": 5, "do": [{"say": "egypt", "text": "Steer for the light, Commander. For once it is easy.", "mood": "cheerful, rubs his hands"}]},
     {"id": "dark", "when": [{"after": "start", "seconds": 28}], "do": [{"say": "north-korea", "text": "Egypt. You are loud. The sea at four in the morning is quiet.", "mood": "dry, not unfriendly"}]},
-    {"id": "patrol", "when": [{"after": "start", "seconds": 45}], "every": [70, 62, 55, 50], "times": 30, "until": "there", "do": [
+    {"id": "patrol", "when": [{"after": "start", "seconds": 45}], "every": [70, 62, 55, 58], "times": 30, "until": "there", "do": [
       {"send": {"type": "splinter", "player": 2, "count": [1, 1, 2, 2], "at": "east", "order": "Hold", "to": "second"}},
       {"send": {"type": "splinter", "player": 2, "count": [0, 1, 1, 2], "at": "south-west", "order": "Hold", "to": "first"}}]},
 
