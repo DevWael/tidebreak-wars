@@ -62,7 +62,14 @@ Decided:
 - **Between two equal computers the sea still does not decide while it comes and goes.** Both fleets are better now, and they stop each other. It decides more often only where high water stays.
 - **Fewer matches end on the large coasts:** 38 of 72 within 45 minutes, before 47. That can be chance, and the state after also has the work of other threads in it.
 - **The time of a tick** with eight computers on Salt Coast, 14 minutes, two matches each: 1.07 and 0.99 ms, before 1.05 and 1.07.
-- **The countries:** COUNTRIES
+- **The countries:** on Hard, the way of [countries.md](countries.md), 600 matches on the three small coasts, 120 for each country. One number can be about 5 points off.
+
+| | United States | France | Germany | Pakistan | Ukraine | Russia | China | Egypt | North Korea | Iran |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 43% | 54% | 37% | 64% | 51% | 62% | 49% | 55% | 45% | 40% |
+| After | 45% | 52% | 36% | 62% | 55% | 63% | 49% | 58% | 39% | 42% |
+
+  Nothing moved by more than chance. But Germany, Pakistan and Russia were outside 40 to 60 already in this count, and North Korea is now at 39%: that is for the thread balance.
 
 ## Not done, not proven
 
