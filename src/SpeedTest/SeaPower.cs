@@ -43,6 +43,8 @@ internal static class SeaPower
             (int made, long spent, long all) = tally.Kinds.GetValueOrDefault(world.TypeOf(by).Id);
             tally.Kinds[world.TypeOf(by).Id] = (made, spent, all + worth);
         };
+        if (lift == "notide") Builder.Tideless = (_, _) => true;
+        if (lift == "nofleet") Builder.Adrift = (_, _) => true;
         if (lift == "none") Builder.Tideless = Builder.Adrift = (_, _) => true;
         if (lift is "fleet" or "all") Builder.Adrift = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
         if (lift is "tide" or "all") Builder.Tideless = (match, player) => (Half(match.Setup.Seed) >> match.Setup.Players[player].Side & 1) != 0;
@@ -57,7 +59,7 @@ internal static class SeaPower
             if (Interlocked.Decrement(ref left[row]) == 0) lock (rows) Line(jobs[j].Map, jobs[j].Sea.ToString(), rows[(row * matches)..((row + 1) * matches)]);
         });
         World.Harmed = null;
-        if (lift is "half" or "tide" or "fleet" or "all") Console.WriteLine($"those {(lift == "all" ? "with all of the new" : lift == "fleet" ? "whose ships sail together" : lift == "tide" ? "that sail with the tide" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
+        if (lift is "half" or "tide" or "fleet" or "all") Console.WriteLine($"those {(lift == "all" ? "with all of the new" : lift == "fleet" ? "whose ships are not sent back and forth" : lift == "tide" ? "that sail with the tide" : "whose guns reach further at high water")} won {rows.Count(r => r.Winner >= 0 && (r.Without >> r.Winner & 1) == 0)} of {rows.Count(r => r.Winner >= 0)}");
         if (jobs.Length > matches)
         {
             foreach (SeaSpeed sea in seas) if (maps.Length > 1) Line("all", sea.ToString(), [.. rows.Where((_, j) => jobs[j].Sea == sea)]);
