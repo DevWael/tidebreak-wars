@@ -24,17 +24,18 @@ From a real match between two computers on Hard (Wadden Sea, slow sea, seed 33, 
 
 ## The moment in the usual match
 
-The usual match begins at high water (docs/middle-game.md): low ground is open from minute 6 to 11, and the next high water comes at minute 14. There the fleets are ready. Two computers on Hard, slow sea:
+The usual match begins at high water (docs/middle-game.md). On the large coasts the low ground is open from minute 6 to 11, and the next high water comes at minute 14. On a coast for two all this is two minutes earlier: high water comes at minute 12. Two computers on Hard, slow sea:
 
-| Coasts | Armed ships for each player at minute 14 | Matches in which ships fight or shell a base during that high water |
+| Coasts | Armed ships for each player when that high water begins | Matches in which ships fight or shell a base while it lasts |
 | --- | --- | --- |
 | Large (Storm Coast, Salt Coast, Northern Fjords, Coral Isles), 32 matches | 7.3 | 31 of 32 |
-| Small (Wadden Sea, Strait of Malacca, White Sea), 42 matches, 31 of them that long | 0.3 | 7 of 31 |
-| Small, with an early yard for every third commander, 42 matches, 30 that long | 0.8 | 11 of 30 |
+| Small (Wadden Sea, Strait of Malacca, White Sea), without the early yard, 32 matches that last so long | 0.0 | 5 of 32 |
+| Small, with an early yard for every third commander, 32 such matches | 0.5 | 14 of 32 |
 
-- **Every third commander on a small coast builds his yard right after the tech building.** Ships reach a base there only at high water, so before nearly nobody came. It makes no commander weaker: that side won 54 of 111.
-- **The yard costs what it did.** For 1,200 and in 20 seconds, tried alone, there were no more ships at minute 14 (0.9) and no more fights (6 of 30).
-- On the small coasts this is still only one match in three.
+- **Every third commander on a small coast builds his yard right after the tech building.** Ships reach a base there only at high water, so before nearly nobody came. It makes no commander weaker: that side won 54 of 111 (counted with high water at minute 14).
+- **The yard costs what it did.** For 1,200 and in 20 seconds, tried alone, there were no more ships at minute 14 (0.9 against 0.8) and no more fights.
+- On the small coasts this is still less than every second match.
+- **For persons a fleet can be too much:** in two last battles of a war on Northern Fjords, played by hand with the rules before these, 9 and 16 warships came into the lake beside the main building and won alone. Ships reach further now, so this wants a look by hand.
 
 ## What we found
 
