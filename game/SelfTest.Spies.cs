@@ -52,6 +52,15 @@ public partial class SelfTest
         Check("the pointer says what the building gives", advice.Said.Contains("rob it"), advice.Said);
         Check("his own side sees who he is, and that he is masked", battle.Now.Spies[spy] == SpyLook.Masked && battle.Now.Type[spy] == Type("understudy"), $"{battle.Now.Spies[spy]}");
         Shoot("spies-own");
+        SelectionPanel card = main.Hud!.Part<SelectionPanel>();
+        Check("who cannot fight is not offered it", !card.Buttons.ContainsKey(Act.AttackMove) && card.Buttons.ContainsKey(Act.Retreat));
+        // A click on the mask over him, well above his head, takes him and nobody else.
+        battle.SelectOnly(_ => false);
+        await Click(battle.Camera.UnprojectPosition(battle.PlaceOf(spy) + Vector3.Up * (UnitModels.HeightOf(battle.Match.World.Types[battle.Now.Type[spy]]) + UnitBars.Above)) - new Vector2(0, UnitBars.SignOver), MouseButton.Left);
+        Check("a click on the mask takes the spy", battle.Selected.SetEquals([spy]), string.Join(" ", battle.Selected));
+        await Tap(Key.Q);
+        Check("the whole army goes without him", battle.Selected.Count > 0 && !battle.Selected.Contains(spy), string.Join(" ", battle.Selected));
+        battle.SelectOnly(spy);
         await Click(battle.Camera.UnprojectPosition(battle.Now.Place[plant] + Vector3.Up * 2), MouseButton.Right);
         await Until(() => battle.Now.Robbery[spy] > 0.4f, 400);
         Check("a bar over him says how far he is", battle.Now.Robbery[spy] > 0.4f, $"{battle.Now.Robbery[spy]} {battle.Now.Order[spy]}");

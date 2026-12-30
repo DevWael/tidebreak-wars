@@ -54,6 +54,15 @@ public partial class SelfTest
             Check($"its first page fits, size {size}", Has("Begin") && Fits() && Inside());
             Shoot($"conquest-new-{size}");
         }
+        var levels = new HashSet<(int, float)>();
+        foreach (Nation nation in Nation.All)
+        {
+            await Hit($"Country-{nation.Id}");
+            await Frames(3);
+            levels.Add((Tags(), Find<Button>(main).First(b => b.Name == "Level0").GlobalPosition.Y));
+        }
+        Check("the levels keep their place, however many enemies a country brings", levels.Select(l => l.Item2).Distinct().Count() == 1 && levels.Select(l => l.Item1).Distinct().Count() > 1, string.Join(" ", levels));
+        int Tags() => Find<CommanderFace>(main).Count();
         await Hit("Country-germany");
         await Hit("Level0");
         Check("country and level are remembered", MatchChoice.Country == "germany" && MatchChoice.Level == BotLevel.Easy);
