@@ -136,7 +136,7 @@ The ships of the countries can do more, in `World.Vessels.cs`. All of it hangs o
 
 | File | What |
 | --- | --- |
-| `World.March.cs` | A group with an attack-move goes together, with ranks |
+| `World.March.cs` | A group with an attack-move goes together, with ranks, and closes up on the last 400 m: [arrive-together.md](arrive-together.md) |
 | `World.Answer.cs` | Fire from out of reach, and buildings that are shot at |
 | `World.Care.cs`, `Match.Care.cs` | Out of red areas, and home for repairs (`SetCare`) |
 | `World.Wits.cs` | A switch for each of these, for each player. Only the match tool uses it |
@@ -464,6 +464,8 @@ Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are f
 - **A gold refinery** (`Role.GoldRefinery`) comes with one truck. It may stand up to 60 m outside the circle of a base when that is beside gold, but only where the truck can drive out: never in deep water, and on low ground only while it is dry.
 - **An oil refinery** (`Role.OilRefinery`, `Match.Oil.cs`) earns by itself, each further one of the same base less: 100, 75, 55, 40, then 30 percent (`match.OilShareOf`, `NextOilShare`). Where there is gold an extractor earns 75% of what it does elsewhere (`IncomeOf` says how much), so that all sources together bring about as much as vents alone did. When it falls it hurts everything within 13 m of its walls at once and burns there for nine seconds (`match.Blazes`). One can light the next.
 - **Computers** (`Builder.Gold.cs`) build a gold refinery behind the first extractor, or before it when there is no vent to have, and oil later. Medium and better send guards after whoever hunts a truck, and raid trucks of others that they have seen a moment ago. A computer without a vent that has gold or oil is not ruined: it goes on as usual.
+
+**When money is short** (below 60) one job gets it, `player.Turn`: the one with the least left to pay, then the next building has its turn, and a new main building goes before all (`Match.Purse.cs`). Computers and people have the same rule. Before that all shared it and crawled: [arrive-together.md](arrive-together.md).
 
 **In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for low water.
 

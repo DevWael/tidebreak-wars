@@ -33,6 +33,8 @@ public enum Wit
     Shelters = 8192,
     /// <summary>Who is shot at while he waits there goes out of the fire once, and comes back in time.</summary>
     LeavesFire = 16384,
+    /// <summary>On the last part of the way whoever is far ahead of his group goes slower than the slowest of it, so that the last ones really come up.</summary>
+    Closes = 32768,
     All = ~0,
 }
 
