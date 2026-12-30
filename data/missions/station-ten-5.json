@@ -2,7 +2,7 @@
   "id": "ten5", "campaign": "ten", "number": 5,
   "title": "First Shift",
   "map": "Bay of the Mount",
-  "minutes": 10, "sea": "Normal", "seaFrom": 90, "seed": 54,
+  "minutes": 10, "sea": "Normal", "seaFrom": 50, "seed": 54,
   "briefing": [
     {"who": "usa", "text": "Spring at the Mount. Both unions are here, and the kettle is on.", "mood": "in the best of moods"},
     {"who": "russia", "text": "Today Station Ten runs the sea alone. It is the first shift.", "mood": "like a father at the school gate, who would never admit it"},
@@ -32,15 +32,15 @@
     {"type": "clay-guard", "player": 0, "count": [2, 1, 1, 1], "at": "camp"},
     {"type": "sappers", "player": 0, "count": 2, "at": "camp"},
     {"type": "siege-mortar", "player": 5, "count": [1, 1, 2, 2], "at": "guns", "tag": "guns", "name": "Office Gun"},
-    {"type": "conscripts", "player": 5, "count": [1, 2, 3, 3], "at": "guns"}
+    {"type": "conscripts", "player": 5, "count": [1, 2, 2, 2], "at": "guns"}
   ],
   "goals": [
-    {"id": "guns", "text": "Take the guns", "at": "guns", "stay": "lever"},
+    {"id": "guns", "text": "Take the guns. Somebody stays at the lever", "at": "guns", "stay": "lever"},
     {"id": "places", "text": "Take your places on the Mount", "at": "lever"},
     {"id": "come", "text": "Hold the lever until high water", "at": "lever", "until": "Flood"},
-    {"id": "go", "text": "Hold until the sea leaves", "at": "lever", "until": "Falling"},
-    {"id": "again", "text": "Hold on until the sea comes", "at": "lever", "until": "Rising"},
-    {"id": "trust", "text": "Hold the Mount until high water", "at": "lever", "until": "Flood"}
+    {"id": "go", "text": "Stay at the lever until the sea leaves", "at": "lever", "until": "Falling"},
+    {"id": "again", "text": "Stay at the lever until the sea comes", "at": "lever", "until": "Rising"},
+    {"id": "trust", "text": "Stay on the Mount. The sea does the rest", "at": "lever", "until": "Flood"}
   ],
   "events": [
     {"id": "start", "do": [{"goal": "places"}]},
@@ -49,13 +49,13 @@
 
     {"id": "there", "when": [{"after": "start", "seconds": 15}, {"near": "lever", "who": "own", "least": 1}], "do": [
       {"done": "places"}, {"send": {"type": "bulwark", "player": 0, "count": 2, "at": "yard"}}, {"say": "ten", "text": "Everybody looks at me. How does the sea go? I have forgotten it!", "mood": "stage fright, a thin small voice"}]},
-    {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "come"}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}, {"look": "guns", "seconds": 14}]},
-    {"id": "shells", "when": [{"after": "nerves", "seconds": 5}, {"not": "high"}], "do": [{"goal": "guns"}]},
+    {"id": "nerves", "when": [{"after": "there", "seconds": 7}], "do": [{"goal": "guns"}, {"say": "germany", "text": "Only nerves. There is a lever in the square. Help it, Commander.", "mood": "calm, he has read everything about it"}, {"look": "guns", "seconds": 14}]},
+    {"id": "shells", "when": [{"after": "nerves"}, {"tide": "Rising"}, {"not": "guns-ours"}], "wait": 40, "until": "high", "do": [{"goal": "come"}]},
     {"id": "guns-ours", "when": [{"near": "guns", "who": "own", "least": 2}, {"near": "guns", "who": "theirs", "most": 0}, {"not": "high"}], "wait": 1, "do": [{"done": "guns"}, {"join": "guns"}, {"goal": "come"}]},
     {"id": "department", "when": [{"after": "there", "seconds": 16}], "do": [{"say": "nine", "text": "Every first shift has an inspection. I am sorry. My old department.", "mood": "half asleep, apologises for its colleagues"}]},
     {"id": "not-always", "when": [{"after": "there", "seconds": 45}], "do": [{"say": "russia", "text": "They come over the sand. Good. Sand is not always sand.", "mood": "looks at the lever, then at the sea"}]},
 
-    {"id": "tanks", "when": [{"after": "there", "seconds": 25}], "every": [50, 45, 42, 40], "times": 5, "until": "high", "do": [
+    {"id": "tanks", "when": [{"after": "there", "seconds": 25}], "every": [50, 45, 46, 44], "times": 4, "until": "high", "do": [
       {"send": {"type": "bulwark", "player": 5, "count": [1, 1, 2, 2], "at": "east", "order": "Attack", "to": "gate"}},
       {"send": {"type": "conscripts", "player": 5, "count": [1, 2, 2, 3], "at": "south-east", "order": "Attack", "to": "gate"}}]},
     {"id": "colleague", "when": [{"after": "there", "seconds": 60}, {"tide": "Rising"}], "wait": 45, "do": [{"say": "egypt", "text": "Ah, the sea! My favourite colleague! Now they need boats!", "mood": "claps"}]},
@@ -85,15 +85,15 @@
     {"id": "let", "when": [{"after": "alone", "seconds": 7}], "do": [{"goal": "trust"}, {"say": "russia", "text": "Let it go, Commander.", "mood": "quiet, he means more than the lever"}]},
 
     {"id": "watch", "when": [{"after": "alone"}, {"tide": "Flood"}], "do": [{"done": "trust"}, {"peace": true}, {"say": "germany", "text": "High water. To the second.", "mood": "shuts his watch very slowly"}]},
-    {"id": "asks-not", "when": [{"after": "watch", "seconds": 7}], "do": [{"say": "usa", "text": "Listen. It does not ask.", "mood": "whispers"}]},
-    {"id": "well", "when": [{"after": "watch", "seconds": 14}], "do": [{"say": "russia", "text": "Station Ten. Well done.", "mood": "it takes him a moment, then it is quite easy"}]},
-    {"id": "first", "when": [{"after": "watch", "seconds": 20}], "do": [{"say": "germany", "text": "I wanted to say that first.", "mood": "offended, and happy"}]},
-    {"id": "eye", "when": [{"after": "watch", "seconds": 26}], "do": [{"say": "egypt", "text": "Well done, little one! Loretta, are you crying?", "mood": "is crying himself"}]},
-    {"id": "sea-water", "when": [{"after": "watch", "seconds": 33}], "do": [{"say": "usa", "text": "Sea water. Well done, Station Ten.", "mood": "nobody believes her"}]},
-    {"id": "passed", "when": [{"after": "watch", "seconds": 40}], "do": [{"say": "nine", "text": "Passed. Well done, colleague. And the light, please. I sleep.", "mood": "warm, already half gone"}]},
-    {"id": "page", "when": [{"after": "watch", "seconds": 48}], "do": [{"say": "ten", "text": "There is no page for this. I think I am happy.", "mood": "quite still"}]},
-    {"id": "write", "when": [{"after": "watch", "seconds": 56}], "do": [{"say": "russia", "text": "Then we write one.", "mood": "and one hears that the scarf is wet"}]},
-    {"id": "won", "when": [{"after": "watch", "seconds": 63}], "do": [{"end": "won"}]},
+    {"id": "asks-not", "when": [{"after": "watch", "seconds": 5}], "do": [{"say": "usa", "text": "Listen. It does not ask.", "mood": "whispers"}]},
+    {"id": "well", "when": [{"after": "watch", "seconds": 10}], "do": [{"say": "russia", "text": "Station Ten. Well done.", "mood": "it takes him a moment, then it is quite easy"}]},
+    {"id": "first", "when": [{"after": "watch", "seconds": 13}], "do": [{"say": "germany", "text": "I wanted to say that first.", "mood": "offended, and happy"}]},
+    {"id": "eye", "when": [{"after": "watch", "seconds": 18}], "do": [{"say": "egypt", "text": "Well done, little one! Loretta, are you crying?", "mood": "is crying himself"}]},
+    {"id": "sea-water", "when": [{"after": "watch", "seconds": 23}], "do": [{"say": "usa", "text": "Sea water. Well done, Station Ten.", "mood": "nobody believes her"}]},
+    {"id": "passed", "when": [{"after": "watch", "seconds": 28}], "do": [{"say": "nine", "text": "Passed. Well done, colleague. And the light, please. I sleep.", "mood": "warm, already half gone"}]},
+    {"id": "page", "when": [{"after": "watch", "seconds": 34}], "do": [{"say": "ten", "text": "There is no page for this. I think I am happy.", "mood": "quite still"}]},
+    {"id": "write", "when": [{"after": "watch", "seconds": 39}], "do": [{"say": "russia", "text": "Then we write one.", "mood": "and one hears that the scarf is wet"}]},
+    {"id": "won", "when": [{"after": "watch", "seconds": 43}], "do": [{"end": "won"}]},
 
     {"id": "help", "when": [{"after": "there", "seconds": 10}, {"alive": "own", "most": 22}], "every": [28, 30, 17, 14], "times": 60, "until": "watch", "do": [
       {"send": {"type": "grenadiers", "player": 0, "count": 1, "at": "yard"}}, {"send": {"type": "conscripts", "player": 0, "count": 1, "at": "yard"}}, {"send": {"type": "bulwark", "player": 0, "count": [1, 1, 1, 2], "at": "yard"}}]},
