@@ -34,7 +34,8 @@ public sealed class Story
     private readonly List<long[]> _strength = [];
     private readonly List<Loss> _losses = [];
     private readonly List<Turn> _found = [];
-    private readonly Dictionary<int, (int Killer, int Tick)> _hit = [];
+    private readonly Dictionary<int, (int Killer, int Type, int Tick)> _hit = [];
+    private readonly List<(int Player, int By, long Worth)> _fallen = [];  // of the armies, for what destroyed most of one
     private readonly Dictionary<int, Hero> _heroes = [];
     private readonly Dictionary<int, Loss> _mains = [];                  // the last main building that a player lost
     private readonly List<(int Player, int Weapon, Turn Turn)> _strikes = [];
@@ -76,7 +77,7 @@ public sealed class Story
         switch (happened.Kind)
         {
             case EventKind.Shot or EventKind.Miss when happened.Other >= 0 && world.Team[unit] != world.Team[happened.Other]:
-                _hit[happened.Other] = (world.IdOf(unit), world.Tick);
+                _hit[happened.Other] = (world.IdOf(unit), world.Type[unit], world.Tick);
                 if (_fought || world.TypeOf(unit).IsOfPlace || world.TypeOf(happened.Other).IsOfPlace) break;
                 _fought = true;
                 Find(new Turn(world.Tick, TurnKind.FirstFight, -1, world.X[happened.Other], world.Y[happened.Other], 1));
@@ -89,7 +90,9 @@ public sealed class Story
                 lock (_lock) _losses.Add(lost);
                 if (type.Role == Role.Command) _mains[world.Player[unit]] = lost;
                 if (_heroes.TryGetValue(world.IdOf(unit), out Hero gone)) _heroes[gone.Id] = gone with { FellAt = world.Tick };
-                if (!_hit.Remove(unit, out var hit) || world.Tick - hit.Tick > 6 * Second || happened.Kind == EventKind.Drowned || world.SlotOf(hit.Killer) is not (>= 0 and var by) || world.TypeOf(by).IsBuilding || world.Team[by] == world.Team[unit]) break;
+                bool known = _hit.Remove(unit, out var hit);
+                if (!type.IsBuilding && !type.IsFree) lock (_lock) _fallen.Add((world.Player[unit], known && happened.Kind == EventKind.Destroyed && world.Tick - hit.Tick <= 6 * Second ? Maker(world.Types, hit.Type) : -1, value));
+                if (!known || world.Tick - hit.Tick > 6 * Second || happened.Kind == EventKind.Drowned || world.SlotOf(hit.Killer) is not (>= 0 and var by) || world.TypeOf(by).IsBuilding || world.Team[by] == world.Team[unit]) break;
                 Hero so = _heroes.GetValueOrDefault(hit.Killer, new Hero(hit.Killer, world.Type[by], world.Player[by], world.Team[by], 0, 0, -1, 0, world.Tick));
                 _heroes[hit.Killer] = so with { Beaten = so.Beaten + 1, Worth = so.Worth + value, Rank = world.Rank[by] };
                 break;
@@ -130,6 +133,16 @@ public sealed class Story
     /// <summary>The unit of the match: the one of a side that destroyed the most by its worth.</summary>
     /// <param name="side">Whose, or -1 for anybody's.</param>
     public Hero? Best(int side) => _heroes.Values.Where(h => side < 0 || h.Side == side).OrderByDescending(h => h.Worth).ThenByDescending(h => h.Beaten).ThenBy(h => h.Id).Select(h => (Hero?)h).FirstOrDefault();
+
+    /// <summary>What destroyed the most of a player's army, or null when it was no one thing.</summary>
+    public Bane? BaneOf(int player) { lock (_lock) return Bane.Of([.. _fallen.Where(f => f.Player == player).Select(f => (f.By, f.Worth))]); }
+
+    /// <summary>A drone that flies out of a ship or a truck is a weapon of that one.</summary>
+    private static int Maker(Catalogue types, int type)
+    {
+        foreach (UnitType other in types.All) if (other.Brood == type) return other.Index;
+        return type;
+    }
 
     /// <summary>Where and when a side was out while others went on. Here <see cref="Turn.Side"/> is that side.</summary>
     public Turn[] Outs { get { lock (_lock) return [.. _outs]; } }

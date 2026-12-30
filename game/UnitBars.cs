@@ -16,6 +16,30 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         Banner(now.Place[hack.Building] + Vector3.Up * (5 + type.Wide * 0.5f), "link", text, colour, hack.Done, hack.Part);
     }
 
+    private readonly List<Vector2> _off = [];
+
+    /// <summary>The sign of power over every defence that has none, equally large from every height. Where they stand close together one is enough.</summary>
+    private void PaintUnpowered(Snapshot now)
+    {
+        _off.Clear();
+        for (int i = 0; i < now.Count; i++)
+        {
+            if (!now.Alive[i] || !now.Unpowered[i] || !Hud.Sight.See(now.Place[i] + Vector3.Up * 11.2f, out Vector2 at)) continue;
+            at.Y -= 20; // above the bar of its health
+            if (now.Exposed[i]) at.X += 29; // beside the eye
+            if (at.X < -20 || at.Y < -20 || at.X > Size.X + 20 || at.Y > Size.Y + 20 || Near(at) || Hud.IsUnderPanel(new Rect2(at - Vector2.One * 15, Vector2.One * 30))) continue;
+            _off.Add(at);
+            Disc(this, at, 15, Bad);
+            Disc(this, at, 13, new Color(Dark, 1));
+            Icon(this, "ability", at, 21, Bad);
+        }
+
+        bool Near(Vector2 at) { foreach (Vector2 other in _off) if (other.DistanceSquaredTo(at) < 26 * 26) return true; return false; }
+    }
+
+    /// <summary>The signs of missing power as they stand now, for the self-test.</summary>
+    public IReadOnlyList<Vector2> Off => _off;
+
     /// <summary>A plate over a place: a sign, a few words, and a bar that says how far something has come.</summary>
     private void Banner(Vector3 place, string icon, string text, Color colour, bool steady, float part)
     {
@@ -101,6 +125,20 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         }
     }
 
+    /// <summary>For the self-test: how many bombs the bars of the last picture showed as still there.</summary>
+    public int ShotsShown { get; private set; }
+
+    /// <summary>What a jet still carries, a part for each shot. On its pad they fill up again.</summary>
+    private void PaintShots(Rect2 row, int all, int left, float loaded)
+    {
+        ShotsShown += left;
+        DrawRect(row.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
+        float part = row.Size.X / all;
+        if (left == 0 && loaded > 0) DrawRect(row with { Size = new Vector2(row.Size.X * loaded, row.Size.Y) }, new Color(Quiet, 0.8f));
+        for (int n = 0; n < left; n++) DrawRect(new Rect2(row.Position.X + part * n, row.Position.Y, part - 1, row.Size.Y), Kit.Changed);
+        for (int n = 1; n < all; n++) DrawRect(new Rect2(row.Position.X + part * n - 1, row.Position.Y, 1, row.Size.Y), new Color(0, 0.02f, 0.03f));
+    }
+
     private bool IsTaken(Rect2 bar) { foreach (Rect2 other in _taken) if (other.Intersects(bar)) return true; return false; }
 
     private int SquadNear(int player, string sign, Vector2 at)
@@ -114,8 +152,10 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
         Vector2 all = Size;
         _boxes.Clear();
         _taken.Clear();
+        ShotsShown = 0;
         _squads.Clear();
         foreach (HackView hack in now.Hacks) PaintHack(now, hack);
+        PaintUnpowered(now);
         foreach (CharmView charm in now.Charms) PaintCharm(now, charm);
         foreach (StormView storm in now.Storms) PaintStorm(storm);
         foreach (ChargeView charge in now.Charges) PaintCharge(now, charge);
@@ -179,6 +219,7 @@ public sealed partial class UnitBars(Hud hud) : HudPart(hud)
                 DrawRect(gold.Grow(1), new Color(0, 0.02f, 0.03f, 0.85f));
                 DrawRect(gold with { Size = new Vector2(wide * now.Load[i], 4) }, Kit.Changed);
             }
+            if (type is { Jet: true, Ammo: > 0 } && now.Player[i] == Battle.Player) PaintShots(new Rect2(bar.Position.X, bar.End.Y + 3, wide, 4), type.Ammo, now.Ammo[i], now.Loaded[i]);
             if (now.Rank[i] > 0 && ranked) Chevrons(this, giant ? new Vector2(bar.Position.X - 17, at.Y + 7) : new Vector2(bar.End.X + 11, at.Y + 4), now.Rank[i], giant ? 1.9f : 1.35f);
             // Where a click would make them stay with it, the line at the mouse has its name.
             if (pointed && Hud.Points && !(chosen && Battle.Selected.Count == 1) && Battle.Intent().Kind != OrderKind.Escort) Name(at + new Vector2(0, -9), NameOf(now, i, now.Called.GetValueOrDefault(i, type.Name)), now.Team[i] == Sides.Own ? Ink : Sides.ColourOf(now.Player[i]).Lightened(0.35f));

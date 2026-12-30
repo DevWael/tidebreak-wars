@@ -23,7 +23,7 @@ m_ten1_fragile0 | kırılır | [high, horrified, kırılır nearly cracks] Üst�
 m_ten1_guards0 | Muhafızlarımı | [bursting with pride, Muhafızlarımı highest] Muhafızlarımı çağırdım! [bright, already rushing to the gate] Bize yardım edecekler! | -
 m_ten1_names0 | Adlarınızı | [all the air goes out, falling] Aa... [tiny, slower, sinking after Adlarınızı] Adlarınızı daha bilmiyorlar. | -
 m_ten1_scarf1 | Atkıyı | [teeth together, clipped, shivering slightly] Su soğuk. [stubborn, Atkıyı flat and heavy] Atkıyı çıkarmam. [one hard push forward] Tank yolluyorum. | Su soğuk. Atkıyı çıkarmam. Destek yolluyorum.
-m_ten1_leaves2 | neredeyse | [presents it, broad and grand] Ve deniz evine dönüyor! [boasts, chin up, loud] Tam vaktinde! [catches herself, voice shrinks small on neredeyse] Yani... neredeyse! [small, rising, and waits] Başardım mı? | -
+m_ten1_leaves2 | neredeyse | [presents it, broad and grand] Ve deniz evine dönüyor! [boasts, chin up, loud] Tam vaktinde! [catches herself, voice shrinks small on neredeyse] Yani... neredeyse! [small, rising, and waits] Başardım mı? | - | speed=normal
 m_ten1_praise0 | makine | [unsure, behind his hand, half whispered] Makine övülmez, Komutan. [a stop, breath out] O bir… [says makine, no longer believes it, soft] makine. | -
 m_ten1_page0 | tam | [reading aloud, a proud beginner] El kitabım ellinci sayfada bitiyor, [same tune, tam lifts, cut off mid-flight] hem de cümlenin tam | -
 m_ten1_half0 | bizim | [friendly, quite without surprise, short] Elbette. [slower, leans on bizim, kasada falls] Öbür yarısı bizim kasada. | -

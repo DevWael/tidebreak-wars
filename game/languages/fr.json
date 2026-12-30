@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "COMMENT JOUER",
   "No matches yet": "Aucune partie",
+  "No matches yet#replays": "Aucune partie",
   "{0} won, {1} lost": "{0} V, {1} D",
   "{0} medals": {
    "one": "{0} médaille",
@@ -1578,6 +1579,8 @@
   "Four teams of 2": "Quatre équipes de 2",
   "Your country": "Votre pays",
   "Random": "Au hasard",
+  "Random#place": "Au hasard",
+  "{0}#level": "{0}",
   "Closed": "Fermé",
   "{0} starts very near to you": "Départ tout près de vous : {0}",
   "{0} start very near to you": "Départs tout près de vous : {0}",
@@ -1648,6 +1651,7 @@
   "-{0}% distance to find them": "Distance de détection : -{0} %",
   "-{0}% when the target has no light": "-{0} % si la cible est dans le noir",
   "Back to normal": "Rétablir",
+  "Back to normal#camera": "Rétablir",
   "Fewer orders": "Moins d'ordres",
   "All orders": "Tous les ordres"
  },
@@ -2122,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Gros hélicoptère de transport. Emporte 6 escouades de soldats ou 3 véhicules. Sans arme.",
   "Everybody out": "Tous dehors",
   "Set the flag": "Planter le drapeau",
-  "Press {0}, then {1} on the glowing vent.": "Appuyez sur {0}, puis {1} sur le geyser qui brille."
+  "Press {0}, then {1} on the glowing vent.": "Appuyez sur {0}, puis {1} sur le geyser qui brille.",
+  "Flies home to load": "Rentre se réarmer",
+  "The bomber was shot down": "Le bombardier a été abattu",
+  "The missile was shot down": "Le missile a été intercepté"
  },
  "battle: building and money": {
   "Needs {0}": "Requis : {0}",
@@ -2195,6 +2202,7 @@
   "Gold lies here": "Il y a de l'or ici",
   "Too near to a place to capture": "Trop près d'un lieu à capturer",
   "Needs a vent that you hold": "Il faut un geyser à vous",
+  "Send a unit here first": "Envoyez d'abord une unité ici",
   "Needs deep water": "Il faut de l'eau profonde",
   "Needs sea legs here": "Il faut des pilotis ici",
   "Not on ice": "Pas sur la glace",
@@ -2559,8 +2567,9 @@
   "CHOOSE": "CHOISIR",
   "You earn them in battle. Next choice at {0}.": "Vous les gagnez au combat. Prochain choix : {0}.",
   "You earn them in battle.": "Vous les gagnez au combat.",
-  "Does": "Effet",
   "Against it": "Contre",
+  "Lost most to": "Le plus de pertes face à",
+  "Answer": "La parade",
   "Powers": "Pouvoirs",
   "Off#powers": "Non",
   "Not enough points": "Pas assez de points",
@@ -3542,7 +3551,10 @@
   "Restart mission": "Recommencer la mission",
   "Next mission": "Mission suivante",
   "Try again": "Réessayer",
-  "About {0} minutes": "environ {0} minutes",
+  "About {0} minutes": {
+   "one": "environ {0} minute",
+   "other": "environ {0} minutes"
+  },
   "All your units are lost.": "Vous avez perdu toutes vos unités.",
   "Your base is lost.": "Vous avez perdu votre base.",
   "Station Nine": "Station Neuf",
@@ -4933,6 +4945,7 @@
   "If we lose": "Si nous perdons",
   "Holds#region": "Tient bon",
   "Lost#region": "Perdue",
+  "Lost#if we stay away": "Perdue",
   "Won#region": "Conquise",
   "WAVE {0} BEATEN": "VAGUE {0} REPOUSSÉE",
   "GREAT WAVE {0} BEATEN": "GRANDE VAGUE {0} REPOUSSÉE",

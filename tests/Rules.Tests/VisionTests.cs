@@ -143,6 +143,43 @@ public class VisionTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Smoke_far_away_or_near_never_leaves_an_old_view()
+    {
+        // Views are kept and used again. Here each is compared with that of somebody who has never looked before, while smoke comes and goes.
+        var random = new Random(5);
+        var land = new Sightlines(new Map());
+        var kept = new Vision(land);
+        var smokes = new List<(int X, int Y, int Radius)>();
+        var eyes = new (int X, int Y, int Height, int Reach)[12];
+        for (int round = 0; round < 1000; round++)
+        {
+            int often = round >= 300 ? random.Next(60) / 59 : round % 50 == 49 ? 70 : random.Next(3); // sometimes more than anybody remembers, and then hardly any, so that who waits is left alone
+            for (int n = 0; n < often; n++)
+            {
+                if (smokes.Count > 5) { land.Smoke(smokes[0].X, smokes[0].Y, smokes[0].Radius, on: false); smokes.RemoveAt(0); }
+                smokes.Add((random.Next(440) * 1000, random.Next(440) * 1000, random.Next(4, 40) * 1000));
+                land.Smoke(smokes[^1].X, smokes[^1].Y, smokes[^1].Radius, on: true);
+            }
+            for (int n = 0; n < eyes.Length; n++)
+                if (round == 0 || random.Next(Moves(n)) == 0) eyes[n] = (random.Next(20, 24) * 10_000, random.Next(20, 24) * 10_000, random.Next(4) * 2000, 60_000 + random.Next(2) * 40_000); // few places, so that they come back to them
+            var now = new Sightlines(new Map());
+            foreach ((int x, int y, int radius) in smokes) now.Smoke(x, y, radius, on: true);
+            var fresh = new Vision(now);
+            for (int n = 0; n < eyes.Length; n++)
+            {
+                if (random.Next(Moves(n) + 2) == 0) { kept.Close(n); continue; }
+                foreach (Vision vision in (Vision[])[kept, fresh]) vision.Look(n, eyes[n].X, eyes[n].Y, eyes[n].Height, eyes[n].Reach);
+            }
+            kept.Combine(round);
+            fresh.Combine(round);
+            Assert.Equal(fresh.Seen.ToArray(), kept.Seen.ToArray());
+        }
+        Assert.True(kept.Looks < 1000 * 12 / 2, $"{kept.Looks} looks");
+
+        static int Moves(int eye) => eye < 6 ? 3 : 80; // half of them wait for a long time: what these see is put together only once
+    }
+
+    [Fact]
     public void An_enemy_out_of_sight_is_remembered_where_he_was_until_somebody_looks_there()
     {
         // The enemy hovercraft drives out of sight while the tank stays, then the tank goes and looks.

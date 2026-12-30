@@ -1,0 +1,21 @@
+v_redtank_select0 | embaixo | [rumbles awake, sinks on embaixo] Quem tá aí embaixo? | -
+v_redtank_select1 | olho | [sleepy gravel, rolls down on olho] Já abri um olho. | -
+v_redtank_select2 | Ontem | [level, gravel in the throat] Eu ouvi. [one step lower, heavy, shut] Ontem. | -
+v_redtank_select3 | devagar | [two heavy stones, devagar much wider] Fala. Bem devagar. | -
+v_redtank_select4 | bom | [steady as a hammer] Motor velho. [same tune, one shade warmer on bom] Motor bom. | -
+v_redtank_move0 | aguenta | [from high above, almost gentle on aguenta] Chão, aguenta aí. | -
+v_redtank_move1 | andando | [leans long on andando, then rests] Já tô andando. | -
+v_redtank_move2 | chego | [patient, chego set down like bedrock] Uma hora eu chego. | -
+v_redtank_move3 | tem | [mildly interested, a grunt upwards] Não tinha estrada? [level, heavy on tem, finished] Agora tem. | -
+v_redtank_move4 | lá | [bored, one level line] Vai na frente. [far down in chest, certain on lá] Eu já tô lá. | -
+v_redtank_attack0 | vez | [swells up from the floor, stops on vez] Minha vez. | Agora eu.
+v_redtank_attack1 | leve | [patient, bass, tries leve almost softly] Vou bater de leve. | Vou tocar a campainha.
+v_redtank_attack2 | pulinho | [wide swing out, thud down on pulinho] Só um pulinho. | Só um passinho.
+v_redtank_attack3 | trabalho | [grunts, waking up inside] Que bom. [second stone lands with pleasure, low] Tem trabalho. | Que bom. Lá vou eu.
+v_redtank_attack4 | parede | [thunders in, full weight on parede] Era uma parede. [very small for so much man] Desculpa. | Era uma cerca. Desculpa.
+v_redtank_ability0 | peito | [swells slowly, weight on peito] Vou encher o peito. | Vou respirar fundo.
+v_redtank_ability1 | baixo | [low and rolling, baixo drops like a stone] Sai de baixo. | Dá licença, gente. | speed=normal
+v_redtank_ability2 | sentar | [considerate, slow, very low] Segurem os copos. [sinks note by note, weight on sentar] Vou sentar. | Tirem os copos. Vou sentar.
+v_redtank_retreat0 | ideia | [turning away, ideia sinks out of sight] Mudei de ideia. | Vou pra casa.
+v_redtank_retreat1 | caminho | [level, thinking it over] Pra trás também [sets caminho down, bottom note] é caminho. | Voltar também é caminho.
+v_redtank_retreat2 | cama | [one low roll, sinks heavily into cama] Em casa tem cama. | Em casa tem sopa.

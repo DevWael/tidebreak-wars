@@ -20,13 +20,20 @@ public sealed partial class MatchControls(Hud hud) : HudPart(hud)
         Area(box);
         Plain(this, box.Position + new Vector2(4, 29), Minutes(now.Tick), Kit.Text, Ink, font: Title);
         float x = box.End.X - Side;
-        Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1);
+        // More is where a line goes to: at the right, and at the left where people read from the right, as in the bar of a replay.
+        Step(ref x, faster: !Language.Rtl);
         x -= 46;
         Plain(this, new Vector2(x + Side + 25, box.Position.Y + 28), $"×{Battle.Speed:0.##}", Kit.Small, Battle.Speed == 1 ? Ink : Sea, HorizontalAlignment.Center, Strong);
-        Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0);
+        Step(ref x, faster: Language.Rtl);
         x -= 6;
         FreezeBox = new Rect2(x, box.Position.Y + 4, Side, Side);
         Key(ref x, Battle.Frozen ? "play" : "pause", Act.Freeze, true);
+
+        void Step(ref float x, bool faster)
+        {
+            if (faster) Key(ref x, "plus", Act.Faster, Battle.SpeedStep < Battle.Speeds.Length - 1); // no text
+            else Key(ref x, "minus", Act.Slower, Battle.SpeedStep > 0); // no text
+        }
 
         void Key(ref float x, string icon, Act act, bool works)
         {

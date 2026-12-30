@@ -542,7 +542,7 @@ public partial class SelfTest
         [
             ("a view of nowhere", m => m.Focus.X = float.NaN), ("no zoom", m => m.Zoom = 0), ("an endless zoom", m => m.WantedZoom = float.PositiveInfinity), ("a turned view of nowhere", m => m.Yaw = float.NaN), ("a zoom to nowhere", m => m.ZoomTo = new Vector3(0, float.NegativeInfinity, 0)),
             ("too many views", m => m.Bookmarks = new Vector3?[9]), ("no views", m => m.Bookmarks = null!), ("too many groups", m => m.Groups = new HashSet<int>?[11]), ("too few groups", m => m.Groups = []),
-            ("a unit that cannot be", m => m.Selected.Add(1_000_000)), ("a unit before the first", m => m.Groups[3] = [-1]), ("no kind of unit", m => m.Subgroup = 5000), ("no page", m => m.OpenTab = (Tab)77), ("no speed", m => m.SpeedStep = 8), ("no time", m => m.Clock = double.NaN),
+            ("a unit that cannot be", m => m.Selected.Add(1_000_000)), ("a unit before the first", m => m.Groups[3] = [-1]), ("no kind of unit", m => m.Subgroup = 5000), ("no page", m => m.OpenTab = (Tab)77), ("a card of nothing", m => m.Came.Add(5000)), ("no speed", m => m.SpeedStep = 8), ("no time", m => m.Clock = double.NaN),
             ("way points of nobody", m => m.Book = [(-5, [])]), ("a way point of nothing", m => m.Book = [(1, [null!])]), ("an order without units", m => m.Orders = [new(order with { Units = null! }, null)]), ("an order for a wrong unit", m => m.Planned = [new(order with { Units = [9999] }, null)]),
             ("an order off the map", m => m.Orders = [new(order with { Cell = int.MaxValue }, null)]), ("an order at a wrong target", m => m.Orders = [new(order with { Target = 4000 }, null)]), ("no order", m => m.Orders = [null!]),
             ("fields that are not there", m => m.FieldSeen = new float[99]), ("no news", m => m.Alerts = null!), ("news about nothing", m => m.Alerts.All.Add(new Alert(AlertKind.TideRisk, Vector3.Zero, 0))), ("news of a wrong vent", m => m.Alerts.All.Add(new Alert(AlertKind.VentLost, Vector3.Zero, 0) { Vent = 88 })), ("no course", m => m.Course = null!),
@@ -550,6 +550,10 @@ public partial class SelfTest
         BattleMemory Changed(Action<BattleMemory> change) { BattleMemory memory = Things.Read<BattleMemory>(screen); change(memory); return Things.Read<BattleMemory>(Things.Write(memory)); }
         string[] taken = [.. wild.Where(w => Changed(w.Change).Fits(battle.Match)).Select(w => w.Name)];
         Check("a screen that makes no sense is noticed, and a real one is not", taken.Length == 0 && Changed(_ => { }).Fits(battle.Match) && battle.Remember().Fits(battle.Match), string.Join(", ", taken));
+
+        int upgrade = battle.Match.World.Types.Kinds.Count - 1;
+        Check("a match in which an upgrade has come into the menu, or is ordered, can be loaded", upgrade >= battle.Match.World.Types.Count
+            && Changed(m => { m.Came.Add(upgrade); m.Orders = [new(order with { Kind = OrderKind.Build, Type = upgrade }, null)]; }).Fits(battle.Match));
 
         string? Wrong(byte[] state, byte[] memory)
         {

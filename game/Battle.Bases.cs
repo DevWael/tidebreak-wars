@@ -49,7 +49,7 @@ public partial class Battle
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
         // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
-        if (_comes != type && Match.World.Types[type] is { Tab: Tab.Structures, IsBuilding: true } && Base.Jobs.Count(j => j.Type == type) == 1 && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        if (_comes != type && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
         {
             _comes = type;
             _sounds.Play("click");
@@ -69,12 +69,24 @@ public partial class Battle
         else if (!Base.Jobs.Any(j => j.Type == _comes)) _comes = -1;
     }
 
+    /// <summary>The cards of a page, each at the place where it came: a card that comes later stands behind the others, and none goes again. A press never meets another one than was meant.</summary>
+    public int[] Offered(Tab tab)
+    {
+        int[] offers = Base!.Offers(tab);
+        // In a first match, while the hints lead to the first tank, only what can be built comes: each new building brings the next ones.
+        bool few = Settings.Has(Habit.Hints) && Newcomer.IsEased(Match.Setup);
+        foreach (int type in offers)
+            if (!_came.Contains(type) && (!few || Match.World.Types[type].Upgrade == null && Base.Lack[type] is not (Lack.NeedsBuilding or Lack.NoMaker or Lack.OnlyOne) || Base.Jobs.Any(j => j.Type == type))) _came.Add(type);
+        return [.. offers.Where(_came.Contains).OrderBy(t => Match.World.Types[t].Upgrade != null).ThenBy(_came.IndexOf)];
+    }
+    private readonly List<int> _came = [];
+
     /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
     private void BuildNumber(int number, bool shift)
     {
         _takesUp = -1;
         int place = (number + 9) % 10 + (shift ? 10 : 0);
-        if (Base!.Offers(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
+        if (Offered(OpenTab) is var offers && place < offers.Length) Build(offers[place]);
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
@@ -259,6 +271,7 @@ public partial class Battle
         {
             if (buildings.All(i => Match.World.Types[Now.Type[i]].IsForNow)) { Say(T("This cannot be sold")); _sounds.Play("deny"); return; }
             if (buildings.All(CannotBeSold)) { Say(T("Fort guns cannot be sold")); _sounds.Play("deny"); return; }
+            if (!SellAsks(buildings)) return;
             _orders.Add(new Command(Player, OrderKind.Sell, -1, -1, buildings));
             _sounds.Voices.Announce("sold");
         }
@@ -266,11 +279,51 @@ public partial class Battle
         _sounds.Play("order");
     }
 
+    // ---- The last building ----
+
+    private int[] _lastSale = [];
+    private double _askedAt = -100;
+    /// <summary>How long the question stands, and how soon the second press counts: a double-click is no answer.</summary>
+    private const double SaleAsksFor = 5, NoAnswer = 0.4;
+    /// <summary>One more press on SELL would lose the match.</summary>
+    public bool AsksForLast => _lastSale.Length > 0 && _time - _askedAt < SaleAsksFor;
+
+    /// <summary>Selling is one press, but for the one that would end the match: that one is asked for twice. Tells whether to sell now.</summary>
+    private bool SellAsks(int[] buildings)
+    {
+        if (!IsLastSale(buildings)) { _lastSale = []; return true; }
+        bool answers = AsksForLast && _lastSale.SequenceEqual(buildings);
+        if (answers && _time - _askedAt < NoAnswer) return false;
+        if (answers) { _lastSale = []; return true; }
+        (_lastSale, _askedAt) = (buildings, _time);
+        _sounds.Play("deny");
+        return false;
+    }
+
+    /// <summary>Whether nothing would be left with which he, or with whom he stands or falls, can go on. As the rules say it: Match.FindWinner, HandOver, EndOfSurvival, EndOfShared, EndOfIsle and EndOfMission.</summary>
+    internal bool IsLastSale(int[] buildings)
+    {
+        if (Now.Winner >= 0 || Now.PlayerOut || Mission is { IsSharp: true } || Match.Mission is { Peace: true } || Mission is { } plan && !plan.Players[Player].Base) return false;
+        HashSet<int> sold = [.. buildings, .. Unheard.Where(o => o.Kind == OrderKind.Sell).SelectMany(o => o.Units)];
+        bool Keeps(int i) => Now.Alive[i] && Match.World.Types[Now.Type[i]].KeepsAlive;
+        if (!buildings.Any(Keeps)) return false;
+        // There a friend who still stands keeps the match going, and can help him up again.
+        bool together = Match.IsShared || Now.Isle != null || Mission is { IsTwo: true };
+        for (int i = 0; i < Now.Count; i++)
+            if (Keeps(i) && !sold.Contains(i) && (Now.Player[i] == Player || together && Now.Team[i] == Side && (Mission == null || Now.Player[i] == Mission.Friend || Now.Player[i] == 0))) return false;
+        return true;
+    }
+
+    /// <summary>The match ended because he, or a friend of his, sold what was left of the base, and nobody took it from him.</summary>
+    internal bool SoldTheLast => !Won && Base != null && Match.Log.LastOrDefault(l => l.Command.Kind == OrderKind.Sell && Match.Setup.Players[l.Command.Player].Side == Side) is { Command: not null } last && Now.Tick - last.Tick <= 2;
+
     /// <summary>Whether a click belongs to the base: a building is put down, sold or repaired. A right-click ends it.</summary>
     private bool ClickBase(InputEventMouseButton button)
     {
         if (Placing < 0 && Tool == Tool.None && Aiming < 0)
         {
+            // Who ends the tool by a right-click, as in other games, although it ended by itself, does not send his army away.
+            if (button.ButtonIndex == MouseButton.Right && (button.Pressed ? _time - _toolEnded < 1 : _toLate)) { _toLate = button.Pressed; return true; }
             // While the mouse leads a beam, clicks do nothing else. The right one lets it go.
             if (!Steering) return false;
             if (button.Pressed && button.ButtonIndex == MouseButton.Right) _letGo = true;
@@ -284,7 +337,7 @@ public partial class Battle
         }
         if (Tool == Tool.Wall) { ClickLine(button); return true; }
         if (!button.Pressed) return true;
-        if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); Tool = Tool.None; return true; }
+        if (button.ButtonIndex == MouseButton.Right) { StopPlacing(); (Tool, _lastSale) = (Tool.None, []); return true; }
         if (Placing >= 0)
         {
             // Where the click was, not where the mouse was at the last picture.
@@ -295,14 +348,18 @@ public partial class Battle
         }
         int at = UnitAt(button.Position, team => team == Side), piece = WallUnder(button.Position);
         if (piece >= 0 && Now.WallAt(piece) is { } wall && wall.Player == Player) UseOnWall(Tool, piece); else if (at >= 0 && Now.Kind[at] == Mover.Fixed && Now.Player[at] == Player) Use(Tool, [at]); else _sounds.Play("deny");
-        if (!button.ShiftPressed) Tool = Tool.None;
+        if (!button.ShiftPressed && !AsksForLast) (Tool, _toolEnded) = (Tool.None, _time); // while it asks the next click is the answer
         return true;
     }
+
+    private double _toolEnded = -10;    // when a sale or a repair put its tool away
+    private bool _toLate;               // the right button that is down now was meant for it
 
     /// <summary>Esc first ends what the mouse is doing. Only then it opens the menu.</summary>
     private bool EndMode()
     {
         if (Asking != Nobody) { Asking = Nobody; return true; }
+        if (AsksForLast) { (_lastSale, Tool) = ([], Tool.None); return true; }
         if (_byButton) { _byButton = false; DropHand(); return true; }
         if (BoonAim != null) { DropBoon(); return true; }
         if (Placing < 0 && Tool == Tool.None && Pending == null && Aiming < 0)

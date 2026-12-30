@@ -206,4 +206,4 @@ public sealed class Link(ICarrier carrier, IPEndPoint there, ulong mine, ulong t
 }
 
 /// <summary>The kinds of letters.</summary>
-public enum Letter : byte { Hello, Welcome, No, Data, Farewell }
+public enum Letter : byte { Hello, Welcome, No, Data, Farewell, Where, Here }

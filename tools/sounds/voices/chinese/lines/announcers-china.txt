@@ -1,0 +1,52 @@
+a_china_welcome0 | 回来 | [light, placed neatly] 第一课：海水会退。 [asks, rising, voice left open] 第二课呢？ [answers himself dryly, drops on 回来] 它还会回来。 [murmured, quick, by the way] 这个要考的。 | -
+a_china_winning0 | 要赢了 | [sly question, held low] 咱们要赢了吗？ [pride escapes, the second 要赢了 bright and high] 要赢了！ [quick, evenly counted] 九十九分了！ [short push, lower] 别停笔！ | -
+a_china_losing0 | 醒醒 | [hard, like a ruler] 他们要赢了！ [same height, faster] 就剩一道题了！ [the peak, close to him on 醒醒] 醒醒！ | -
+a_china_flood_soon0 | 高处 | [loud, very short, faster, louder] 涨潮！十秒！ [the peak, struck on 高处] 全班上高处！ [drops, hard] 快！ | -
+a_china_ebb_soon0 | 深水区 | [starts high, steps down evenly] 退潮！还有十秒！ [lowest, hard on 深水区] 船，都去深水区！ | -
+a_china_flood0 | 船 | [tidy, short, clear lift on 船] 潮水涨了，船能走了。 [mild and even, chalk still moving] 这个要考的。 | - | moment=It came exactly on the minute. You paint the bay blue with the side of the chalk and tell them to remember this.
+a_china_ebb0 | 路 | [settles down, eyebrows up] 潮水退了。 [inviting, higher, then a stop] 看见什么了？ [gives it away, 路 firm and long] 一条路。 | - | speed=normal
+a_china_tide_risk0 | 高处 | [loud, clipped] 车！ [same note, faster] 水来了！ [the peak, wide and hard on 高处] 都往高处走！ | -
+a_china_ship_risk0 | 深水区 | [sharp, only the first step] 船！ [level, running on] 水太浅了！ [the peak, 深水区 pushed far out] 快去深水区！ | -
+a_china_ship_aground0 | 为什么 | [puts the chalk down, level] 船搁浅了。 [short, over his glasses on 为什么] 为什么？ [murmured to the notebook] 这个要考的。 | -
+a_china_tank_drowned0 | 太贵 | [quiet, short word ending] 淹了一辆车。 [page closing, slow weight on 太贵] 这一课，学费太贵了。 | -
+a_china_sea_stopped0 | 进水 | [neutral, flat, no weight yet] 楼停工了。 [lifts one eyebrow, voice up] 为什么？ [simple answer, down on 进水] 进水了。 [bell-like, light] 课间休息。 | -
+a_china_ice_risk0 | 太薄 | [one hard crack, loud] 冰！ [pinched, very fast, on 太薄] 太薄了！ [flat, straight forward] 车都下来！ | -
+a_china_ice_ship_risk0 | 快走 | [urgent, vowels cut off] 港口要冻上了！ [hard, peak on 快走] 还没走的船，快走！ | -
+a_china_ice_broken0 | 算错 | [reads it slowly, no colour] 有辆车压破了冰，掉下去了。 [honest, low, lands on 算错] 是我……算错了。 | -
+a_china_vent_taken0 | 正确 | [reads the answer, clear weight] 热泉归我们。 [tick, tiny lift on 正确] 回答正确。 | -
+a_china_vent_taken1 | 拿下 | [delighted, much too loud on 拿下] 热泉拿下了！ [rattled off high, chalk flying] 都记下来！这个要考的。 | -
+a_china_vent_lost0 | 扣一分 | [clipped, no comment] 热泉丢了。 [one step below, dry on 扣一分] 扣一分。 | -
+a_china_vent_lost1 | 拿回来 | [states the problem, slow] 热泉到他们手里了。 [tilts upwards, voice left waiting] 怎么办？ [soft, certain, weight on 拿回来] 拿回来嘛。 | -
+a_china_vent_threat0 | 抢 | [high, like a snap] 热泉！ [no gap, hard and wide on 抢] 他们要抢！ [lower, short] 您得抢在前头！ | -
+a_china_attacked0 | 您来 | [clear, sharp, full voice on 您来] 这题您来！ [faster, half a step down] 咱们有人挨打了！ [short, expects it now] 快！ | 这题您来！咱们有人出事了！快！
+a_china_base_attacked0 | 基地 | [基地 wide, loudest] 基地！ [faster, level, for a full hall] 他们打上门来了！ [lower, pushed away] 放下笔，快去！ | 基地！他们找上门来了！放下笔，快去！
+a_china_hq_danger0 | 修 | [all in one breath, climbing] 指挥中心！要倒了！ [the peak, loud and clear on 修] 快修！ [lower, very short] 快！ | -
+a_china_building_lost0 | 下一页 | [calm, one beat of regret] 楼没了一座。 [stroke of the pen, even] 划掉。 [turns it, brighter on 下一页] 翻到下一页。 | -
+a_china_command_lost0 | 没完 | [flat, straight through] 指挥中心倒了。 [quieter, asks it for him] 完了吗？ [one beat, then firm on 没完] 没完。 [same breath, warm] 站起来。 | -
+a_china_unit_lost0 | 可惜 | [small full stop] 有一个没回来。 [breath through 可惜] 可惜。 [nods, evenly on] 接着上课。 | -
+a_china_ship_lost0 | 好学生 | [low, stops early] 那条船沉了。 [warm and long on 好学生, fades] 她是个好学生哪。 | -
+a_china_air_lost0 | 缺勤 | [calls the roll, waits] 飞机少了一架。 [writes while speaking, quieter on 缺勤] 记缺勤。 | -
+a_china_air_raid0 | 天上 | [sudden, sharp, high] 飞机！ [question and answer in one breath] 谁的？不是咱们的！ [two hard claps on 天上] 看天上！ | -
+a_china_submarine0 | 潜艇 | [stern, slow, no echo] 全班安静。 [low, places each syllable of 潜艇] 底下有潜艇。 | -
+a_china_bridge_down0 | 解法 | [smooth, wiped away] 桥没了。 [curious, slow, takes time on 解法] 还有别的解法吗？ [small challenge, warm] 您找找。 | -
+a_china_capturing0 | 拦住 | [caught red-handed, high] 他们溜进来占楼了！ [the peak, sharp on 拦住] 拦住他们！ | -
+a_china_captured0 | 满分 | [tries to stay strict, stretched] 他们的楼，拿下了。 [fails, glowing, savours 满分] 满分。 | -
+a_china_hacked0 | 黑 | [thinks aloud, slowly] 一座楼停了。 [tests it, light] 坏了？没坏。 [found it, dry snap on 黑] 让人给黑了。 | 一座楼停了。坏了？没坏。让人给关了。
+a_china_ready0 | 哪儿 | [over his shoulder, crisp] 楼盖完了。 [chin up, brief on 哪儿] 放哪儿？ | -
+a_china_special_ready0 | 课本 | [quick and bright, like a boy] 王牌来了！ [gleeful, tumbling along, wide on 课本] 这个，课本上可没有！ | -
+a_china_no_money0 | 挣钱 | [deadpan, level, drops on 挣钱] 今天的作业：挣钱。 [draws the zero, slow] 咱们没钱了。 | -
+a_china_low_power0 | 电厂 | [serious, low and even] 电不够。 [short pause after, pressing] 缺什么？ [answers himself, lands short on 电厂] 缺一座电厂。 | -
+a_china_bad_place0 | 差 | [follows his finger, then firm] 这儿？不对。 [forgiving, warm, leans on 差] 不过，就差一点儿。 | -
+a_china_job_cancelled0 | 不考 | [one smooth stroke] 取消了。 [lighter, twinkling, quick on 不考] 这个不考。 | -
+a_china_sold0 | 算对 | [counts coins, even, firm line under 算对] 楼卖了，账也算对了。 | -
+a_china_repair_start0 | 从头 | [low, settling in] 开始修了。 [patient, even beats, broad on 从头] 来，从头再做一遍。 | -
+a_china_enemy_power0 | 拆 | [cold, hard clap] 他们造出武器了！ [short test, no smile] 第一题怎么答？ [a step lower, clipped on 拆] 拆了它！ | 他们造出个大家伙！第一题怎么答？拆了它！
+a_china_enemy_ready0 | 时间到 | [flat, hard on 时间到] 时间到！ [hollow, a tone higher] 他们的武器好了！ [strictness drops, warmer and faster] 千万当心！ | 时间到！他们那家伙好了！千万当心！
+a_china_strike0 | 红圈 | [sharp, not yet full] 来了！ [louder, the peak on 红圈] 红圈里的！ [lower, racing] 都出来，跑！ | -
+a_china_strike_stopped0 | 留级 | [exhales before it, level] 他们没打中。 [severe, low, drawn out to 留级] 不及格，留级。 | 他们那个没到。不及格，留级。
+a_china_power_ready0 | 审题 | [weighty, no melody] 我们的武器好了。 [slow, all weight on 审题] 先审题。 [lower, lets go] 再下笔。 | 我们的机器好了。先审题。再下笔。
+a_china_choose_target0 | 哪儿 | [reads it unwillingly, low and slow] 最后一题： [哪儿 stretched, left hanging in air] 落在哪儿？ | -
+a_china_launched0 | 不能改 | [follows it upward, long] 武器发出去了。 [final, short word endings, on 不能改] 交了卷，就不能改了。 | 已经发出去了。交了卷，就不能改了。
+a_china_our_strike_stopped0 | 拦下来 | [short sigh, falls on 拦下来] 我们那个给拦下来了。 [comforting, tapped in lightly] 错在哪儿？这个要考的。 | -
+a_china_victory0 | 赢了 | [bursts out high, 赢了 bright and wide] 赢了！ [full mark, each word crowned] 一百分！ [voice trips, stops] 我…… [too strict, too fast] 我没哭。 [one dry, helpless laugh] 是粉笔灰。 | -
+a_china_defeat0 | 学到了 | [lays it down gently] 我们输了。 [quiet, asks for him] 白来了吗？ [certain, low and short] 没有。 [places 学到了 like a star, warm] 学到了。 [almost a request, rising] 明天，还来上课吧。 | -

@@ -71,7 +71,7 @@ public sealed partial class ReplaysScreen(string? first = null) : Control
     private static void AddNothing(VBoxContainer into)
     {
         Menu.Gap(into);
-        Menu.Heading(into, T("No matches yet"), Kit.Page).HorizontalAlignment = HorizontalAlignment.Center;
+        Menu.Heading(into, T("No matches yet", "replays"), Kit.Page).HorizontalAlignment = HorizontalAlignment.Center;
         Menu.Gap(into);
     }
 

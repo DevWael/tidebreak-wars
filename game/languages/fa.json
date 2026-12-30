@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "راهنمای بازی",
   "No matches yet": "هنوز نبردی نیست",
+  "No matches yet#replays": "هنوز نبردی نیست",
   "{0} won, {1} lost": "{0} برد، {1} باخت",
   "{0} medals": {
    "one": "{0} مدال",
@@ -1578,6 +1579,8 @@
   "Four teams of 2": "چهار تیم دونفره",
   "Your country": "کشور شما",
   "Random": "تصادفی",
+  "Random#place": "تصادفی",
+  "{0}#level": "{0}",
   "Closed": "بسته",
   "{0} starts very near to you": "{0}: شروع خیلی نزدیک به شما",
   "{0} start very near to you": "{0}: شروع خیلی نزدیک به شما",
@@ -1648,6 +1651,7 @@
   "-{0}% distance to find them": "فاصله‌ی کشف -{0}%",
   "-{0}% when the target has no light": "-{0}% اگر هدف در تاریکی باشد",
   "Back to normal": "بازگشت به حالت عادی",
+  "Back to normal#camera": "بازگشت به حالت عادی",
   "Fewer orders": "فرمان‌های کمتر",
   "All orders": "همه‌ی فرمان‌ها"
  },
@@ -2122,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "بالگرد ترابری بزرگ. 6 جوخه سرباز یا 3 خودرو می‌برد. سلاح ندارد.",
   "Everybody out": "همه بیرون",
   "Set the flag": "گذاشتن پرچم",
-  "Press {0}, then {1} on the glowing vent.": "{0} را بزنید، بعد روی چشمه‌ی درخشان {1}."
+  "Press {0}, then {1} on the glowing vent.": "{0} را بزنید، بعد روی چشمه‌ی درخشان {1}.",
+  "Flies home to load": "برمی‌گردد مهمات بگیرد",
+  "The bomber was shot down": "بمب‌افکن سرنگون شد",
+  "The missile was shot down": "موشک در هوا منهدم شد"
  },
  "battle: building and money": {
   "Needs {0}": "لازم است: {0}",
@@ -2195,6 +2202,7 @@
   "Gold lies here": "اینجا طلا هست",
   "Too near to a place to capture": "زیادی نزدیک نقطه‌ی کلیدی",
   "Needs a vent that you hold": "باید روی چشمه‌ی خودتان باشد",
+  "Send a unit here first": "اول یک نیرو به اینجا بفرستید",
   "Needs deep water": "آب عمیق می‌خواهد",
   "Needs sea legs here": "اینجا پایه‌ی دریایی می‌خواهد",
   "Not on ice": "روی یخ نمی‌شود",
@@ -2559,8 +2567,9 @@
   "CHOOSE": "انتخاب",
   "You earn them in battle. Next choice at {0}.": "در نبرد به دست می‌آید. انتخاب بعدی: {0}.",
   "You earn them in battle.": "در نبرد به دست می‌آید.",
-  "Does": "اثر",
   "Against it": "در برابر آن",
+  "Lost most to": "بیشترین تلفات از",
+  "Answer": "پاسخ",
   "Powers": "توانایی‌ها",
   "Off#powers": "خاموش",
   "Not enough points": "امتیاز کافی نیست",
@@ -3542,7 +3551,10 @@
   "Restart mission": "شروع دوباره‌ی مأموریت",
   "Next mission": "مأموریت بعدی",
   "Try again": "تلاش دوباره",
-  "About {0} minutes": "حدود {0} دقیقه",
+  "About {0} minutes": {
+   "one": "حدود {0} دقیقه",
+   "other": "حدود {0} دقیقه"
+  },
   "All your units are lost.": "همه‌ی نیروهایتان از دست رفتند.",
   "Your base is lost.": "پایگاهتان از دست رفت.",
   "Station Nine": "ایستگاه نهم",
@@ -4933,6 +4945,7 @@
   "If we lose": "اگر ببازیم",
   "Holds#region": "پابرجا",
   "Lost#region": "از دست رفت",
+  "Lost#if we stay away": "از دست رفت",
   "Won#region": "مال شما شد",
   "WAVE {0} BEATEN": "موج {0} دفع شد",
   "GREAT WAVE {0} BEATEN": "موج بزرگ {0} دفع شد",

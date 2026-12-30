@@ -1,0 +1,21 @@
+v_redtank_select0 | unten | [rumbles awake, sinks on unten] Wer ist da unten? | -
+v_redtank_select1 | Ein Auge | [first stone broad on Ein Auge, rest sinks back] Ein Auge ist offen. | -
+v_redtank_select2 | Gestern | [level, gravel in the throat] Hab ich gehört. [stop, then drops it like a sack] Gestern. | -
+v_redtank_select3 | langsam | [heavy stones, the widest on langsam] Nur langsam reden. | -
+v_redtank_select4 | gut | [heavy and steady, one low note] Der Motor ist alt. [same tune, one shade warmer on gut] Der Motor ist gut. | -
+v_redtank_move0 | Boden | [addresses it from high above] Boden. [presses down, almost gentle] Halt still. | -
+v_redtank_move1 | bewege | [one slow push on bewege, then sinks] Ich bewege mich. | -
+v_redtank_move2 | an | [heavy and sure, last word set down like bedrock] Ich komme schon an. | -
+v_redtank_move3 | Jetzt | [mildly interested, a grunt upwards] Keine Straße? [level, heavy on Jetzt, finished] Jetzt schon. | -
+v_redtank_move4 | schon | [bored, one level line] Fahrt vor. [far down in chest, certain on schon] Ich bin dann schon da. | -
+v_redtank_attack0 | ich | [swells up from the floor, stops after ich] Jetzt ich. | So. Ich komme.
+v_redtank_attack1 | einmal | [patient, final weight on einmal] Ich klopfe einmal. | Ich klingle einmal.
+v_redtank_attack2 | Drüben | [wide slow swing] Ein Schritt. [thud down on Drüben] Drüben. | Ein Hopser. Drüben.
+v_redtank_attack3 | Arbeit | [grunts, waking up inside] Gut. [second stone lands with pleasure on Arbeit] An die Arbeit. | Gut. Gehen wir.
+v_redtank_attack4 | Wand | [thunders in, full weight on Wand] Da war eine Wand. [very small for so much man] Verzeihung. | Da war ein Zaun. Verzeihung.
+v_redtank_ability0 | Luft | [swells, weight on Luft] Ich hole Luft. | Ich atme ein.
+v_redtank_ability1 | Alles | [low, one great stone on Alles] Alles. [second stone, deeper still] Auf einmal. | So. Jetzt alles.
+v_redtank_ability2 | setze | [considerate, slow, very low] Tassen festhalten. [sinks note by note, weight on setze] Ich setze mich. | Stellt die Tassen weg. Ich setze mich.
+v_redtank_retreat0 | nicht | [turning away, nicht sinks out of sight] Ach. Lieber nicht. | Ich geh jetzt heim.
+v_redtank_retreat1 | Richtung | [level, thinking it over] Rückwärts ist auch [sets Richtung down, bottom note] eine Richtung. | Zurück ist auch eine Richtung.
+v_redtank_retreat2 | Bett | [one low roll, sinks heavily into Bett] Daheim steht ein Bett. | Daheim gibt es Tee.

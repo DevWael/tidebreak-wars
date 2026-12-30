@@ -1,0 +1,12 @@
+v_ukraine_select0 | da | [skids in, words tumbling, da highest] Nicht rufen! Bin schon da! | -
+v_ukraine_select1 | dran | [surprised squeak of pride on dran] Noch alles dran! | -
+v_ukraine_select2 | Lauter | [bawled over the noise, second higher] Was? Lauter! | -
+v_ukraine_select3 | normal | [casual, level, a shade too smooth] Wenn's klappert, [hurries the comfort, ends too high] is das normal! | -
+v_ukraine_move0 | allein | [startled, racing, voice jumps on allein] Der fährt ja von allein! | -
+v_ukraine_move1 | fliegen | [lifts off, whoops on fliegen] Festhalten, wir fliegen! | -
+v_ukraine_move2 | Tür | [cheerful against the wind, jumps up on Tür] Tür is ab! [shrugged off, quick and bright] Egal, weiter! | -
+v_ukraine_attack0 | Großer | [cheeky call, steeply up on Großer] He, Großer! [flung out, short and bright] Fang! | He, Großer! Hallo!
+v_ukraine_attack1 | Euer | [discovers it, high and gleeful] Keine Lenkung! [shouted downhill, bright with laughter on Euer] Euer Problem! | Der rollt! Macht Platz!
+v_ukraine_attack2 | Draht | [proud, a hard tap on Draht] Nur mit Draht, [head voice, streaming away] und wie der läuft! | Nur geflickt, und wie der läuft!
+v_ukraine_retreat0 | Schwupp | [pops like a bubble, vanishes] Schwupp! Weg! | Hoppla! Weg!
+v_ukraine_retreat1 | längst | [innocent, shouted back over the engine] Wer, ich? [racing, bright bump on längst] Ich bin längst weg! | Wer, ich? Ich war gar nicht da!

@@ -2,7 +2,7 @@
   "id": "xii4", "campaign": "xii", "number": 4,
   "title": "Sit!",
   "map": "Sunken Harbour",
-  "minutes": 20, "sea": "Normal", "hour": "Dusk", "seed": 74, "money": [18000, 15000, 15000, 15000],
+  "minutes": 20, "sea": "Normal", "hour": "Dusk", "seed": 75, "money": [18000, 15000, 15000, 15000],
   "briefing": [
     {"who": "awadein", "text": "There's an island out there. There wasn't yesterday. I'd have noticed.", "mood": "this time he would rather be wrong"},
     {"who": "iran", "text": "Not mine, Commander. If it were, I would have apologised by now.", "mood": "a hand on her heart"},

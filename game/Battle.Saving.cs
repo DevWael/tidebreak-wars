@@ -140,7 +140,7 @@ public partial class Battle
         return new BattleMemory
         {
             Focus = _focus, ZoomTo = _zoomTo, Zoom = _zoom, WantedZoom = _wantedZoom, Yaw = _yaw, Bookmarks = _bookmarks,
-            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab,
+            Selected = Selected, Groups = _groups, Subgroup = Subgroup, OpenTab = OpenTab, Came = _came,
             Book = Book.Kept, Orders = Waits(_orders), Planned = Waits(_planned), Planning = Planning, LetGo = _letGo, Steered = _steered,
             OrdersGiven = OrdersGiven, LastOrder = _lastOrder, LongestWait = LongestWait,
             SpeedStep = SpeedStep, AtOnce = _atOnce, Follows = _follows, Greeted = _greeted, Clock = _clock, Time = _time,
@@ -162,6 +162,7 @@ public partial class Battle
         Selected.UnionWith(memory.Selected);
         memory.Groups.CopyTo(_groups, 0);
         (Subgroup, OpenTab) = (memory.Subgroup, memory.OpenTab);
+        _came.AddRange(memory.Came);
         Wait(_orders, memory.Orders);
         Wait(_planned, memory.Planned);
         (Planning, _letGo, _steered) = (memory.Planning && memory.Planned.Length > 0, memory.LetGo, memory.Steered); // an empty plan would only swallow the first orders
@@ -207,6 +208,7 @@ public partial class Battle
     {
         [(typeof(Battle), "Joy")] = "a word that stands there for some seconds",
         [(typeof(Battle), "_horns")] = "belongs to it",
+        [(typeof(Battle), "_toolEnded")] = "one second after a sale", [(typeof(Battle), "_toLate")] = "a mouse button that is down", [(typeof(Battle), "_toldStopped")] = "a missile that was shot down is told once more after loading, for less than a minute",
         [(typeof(Battle), "_next")] = "which of the last ones is looked at next",
         [(typeof(Battle), "WhatIf")] = "such a match is not saved", [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
@@ -221,14 +223,14 @@ public partial class Battle
         [(typeof(Battle), "Watching")] = Lost, [(typeof(Battle), "_fell")] = Lost, [(typeof(Battle), "_sideFell")] = Lost, [(typeof(Battle), "Saved")] = Lost, [(typeof(Battle), "FellOut")] = Told, [(typeof(Battle), "SideFell")] = Told, [(typeof(Battle), "_demo")] = Made, [(typeof(Battle), "Now")] = "read from the match", [(typeof(Battle), "_before")] = "read from the match", [(typeof(Battle), "_spare")] = "read from the match",
         [(typeof(Battle), "_sense")] = "the music listens to the match anew", [(typeof(Battle), "_senses")] = "the music listens to the match anew", [(typeof(Battle), "Heard")] = "the music listens to the match anew",
         [(typeof(Battle), "Base")] = "read from the match", [(typeof(Battle), "Fog")] = "read from the match", [(typeof(Battle), "Routes")] = "asked again by itself", [(typeof(Battle), "_phase")] = "follows from the tick",
-        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "_waits")] = "a match with an order has begun", [(typeof(Battle), "RetryWanted")] = Told, [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
+        [(typeof(Battle), "_paused")] = "only a menu over the battle", [(typeof(Battle), "_waits")] = "a match with an order has begun", [(typeof(Battle), "RetryWanted")] = Told, [(typeof(Battle), "BackWanted")] = Told, [(typeof(Battle), "Frozen")] = "a loaded match goes on at once", [(typeof(Battle), "_started")] = "a loaded match has started", [(typeof(Battle), "_done")] = "a match with a winner is not saved",
         [(typeof(Battle), "_step")] = "a save is made between two ticks", [(typeof(Battle), "_sinceTick")] = "a save is made between two ticks",
         [(typeof(Battle), "_overture")] = Opens, [(typeof(Battle), "_startDoor")] = Opens, [(typeof(Battle), "_tooLate")] = Opens, [(typeof(Battle), "_opened")] = Opens, [(typeof(Battle), "_tracked")] = Opens, [(typeof(Battle), "_hurries")] = Opens, [(typeof(Battle), "_arrivals")] = Opens, [(typeof(Battle), "_carrier")] = Opens, [(typeof(Battle), "_mainAt")] = Opens, [(typeof(Battle), "_towerAt")] = Opens, [(typeof(Battle), "_crewLeaves")] = Opens, [(typeof(Battle), "_honour")] = Opens, [(typeof(Battle), "Landed")] = Told,
         [(typeof(Battle), "_began")] = "life in the world goes on from the tick", [(typeof(Battle), "_finale")] = "a match with a winner is not saved", [(typeof(Battle), "_lift")] = "a match with a winner is not saved", [(typeof(Battle), "_after")] = "a match with a winner is not saved", [(typeof(Battle), "FieldSeen")] = Told, [(typeof(Battle), "_lowered")] = Short, [(typeof(Battle), "_flagged")] = Again, [(typeof(Battle), "Lent")] = "for pictures only",
         [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
         [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
         [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Received")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
-        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "_comes")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
+        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "_lastSale")] = Hand, [(typeof(Battle), "_askedAt")] = Hand, [(typeof(Battle), "_comes")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
         [(typeof(Battle), "WallLine")] = Hand, [(typeof(Battle), "GateHere")] = Hand, [(typeof(Battle), "WallWorth")] = Hand, [(typeof(Battle), "HoverWall")] = Hand, [(typeof(Battle), "_lineFrom")] = Hand, [(typeof(Battle), "_lineTo")] = Hand, [(typeof(Battle), "_lineAsked")] = Hand, [(typeof(Battle), "_lineTick")] = Hand, [(typeof(Battle), "_ghosts")] = Again, [(typeof(Battle), "_laid")] = Short, [(typeof(Battle), "_gateAsked")] = Short, [(typeof(Battle), "_walls")] = Again,
         [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_slipped")] = Hand, [(typeof(Battle), "_sought")] = Hand, [(typeof(Battle), "_seeks")] = Hand, [(typeof(Battle), "_asked")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand,
         [(typeof(Battle), "BoonAim")] = Hand, [(typeof(Battle), "PowersOpen")] = Hand, [(typeof(Battle), "BoonProblem")] = Hand, [(typeof(Battle), "_boonLack")] = Hand, [(typeof(Battle), "_boonView")] = Again, [(typeof(Battle), "_boonSpot")] = Again, [(typeof(Battle), "_boonBad")] = Again,

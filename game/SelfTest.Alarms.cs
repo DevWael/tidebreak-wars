@@ -76,6 +76,24 @@ public partial class SelfTest
         Check("the weapon in its last minute stands in the clock, with no second sign beside it", clock.Box.Size.X == clock.Main.Size.X && alarms.Weapon != null, $"{clock.Box} {clock.Main}");
         Check("the grey one can be pressed", clock.TipAt(clock.Main.Position + new Vector2(420, 24)) != null);
         await CheckGround(battle);
+
+        // What is hit where the player looks hides no weapon, and what is hit elsewhere no time.
+        Vector3 hangar = battle.Now.Place[works[0]], enemy = battle.GroundOf(theirs);
+        battle.LookAt(new Vector2(hangar.X, hangar.Z));
+        await Frames(6);
+        Alert struck = battle.Alerts.Add(AlertKind.BaseAttacked, hangar, type: Type("war-hangar"));
+        battle.Alerts.Own(struck, Type("war-hangar"), hangar);
+        (lit, _) = await Seen();
+        Check("a building hit on the screen leaves the weapon its red", alarms.Weapon != null && lit.Length == 1 && lit[0].Kind == AlarmKind.Weapon, $"lit {string.Join(" ", lit)}, calls {string.Join(" ", alarms.Calls)}");
+        battle.LookAt(new Vector2(enemy.X, enemy.Z));
+        // The alarm is old, and still somebody shoots.
+        await Until(() => battle.Alerts.Clock - struck.Born > Alarms.Fresh + 0.2, 400);
+        battle.Alerts.Own(struck, Type("war-hangar"), hangar);
+        await Frames(4);
+        Check("beside a weapon the picture of what is hit and the sign of the sea do not cover its time", alarms.Weapon != null && clock.Hit is { } picture && picture.End.X <= clock.TimeFrom && clock.SeaSign is { } sign && sign.End.X <= clock.TimeFrom, $"{clock.Hit} {clock.TimeFrom}");
+        Shoot("alarms-weapon-hit");
+        battle.Alerts.Drop(struck);
+        battle.LookAt(new Vector2(hangar.X, hangar.Z));
         foreach ((AlarmKind next, Action end) in new (AlarmKind, Action)[] { (AlarmKind.Sea, () => remove.Invoke(world, [silo, EventKind.Sold, -1])), (AlarmKind.Attack, () => { remove.Invoke(world, [tank, EventKind.Sold, -1]); foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); Attacked(); }), (AlarmKind.Power, () => { foreach (Alert old in battle.Alerts.Newest.ToArray()) battle.Alerts.Drop(old); }) })
         {
             await Quietly(end);

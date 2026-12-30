@@ -67,9 +67,30 @@ With 72 dice each, front against single file: Hush! on Admiral 51 : 50, Cold Pos
 
 **Seen on the way, not repaired:** in "Hush!" on Admiral 15 soldiers shot at a gold truck for 50 minutes, because it was mended as fast as they hurt it.
 
+## Round four, on version 0.24: aircraft
+
+Three matches against Admirals, all to their end and all lost: Storm Coast alone at 16:14 (their missile took the base), Storm Coast with an ally at about 21:30, Sunken Harbour alone at 13:34. A computer led the army for the first eight minutes. The picture comes about once in two seconds, so quick fights are lost here that a person might win.
+
+| | What happened | |
+| --- | --- | --- |
+| 1 | Three bombers on their way home look as if they still attack: the line points at the target and the panel says "Attacking". | repaired: the line starts at the pad, the panel says "Flies home to load". `units` |
+| 2 | How many bombs has a group left? Only a single jet says so. | repaired: a part for each shot below the bar of the own jets, filling up on the pad. `units` |
+| 3 | The silo of my ally is called THE ENEMY, "Destroy it in time". | repaired: it has the name of his country. `allies` |
+| 4 | The last minute of an enemy weapon stood there grey: at the same time a building on the screen was hit, and that alarm took the red and showed nothing. | repaired. `alarms` |
+| 5 | Weapon and picture of what is hit together hid the time of the sea. | repaired: the weapon keeps only its time when there is no room. `alarms` |
+| 6 | "35 of yours in danger", and it fell on my ally. | repaired: only the own ones count |
+| 7 | My missile, five minutes of waiting, was sent by the small map, and their base stood there unhurt. Nothing said why. Air defence can shoot it down. | repaired: "The missile was shot down", also for a bomber. `powers` |
+| 8 | A sale puts its tool away by itself. The right-click that ends it in Red Alert sent my bombers away from their target. | repaired: within a second after a sale or a repair it gives no order. Shift keeps the tool, as before. `bases` |
+| 9 | A box over tanks also takes the jets on their pads. | left: Red Alert does it too |
+| 10 | Tanks that wait on the shore stand in the fire. | open, see round three |
+
+**Three bombers do not break a silo.** A flight takes half of it, and the computer mends 60 points a second, so it is whole again before they come back. Six at once do it. That is as in Red Alert, and left.
+
+Good as it is: a click on the clock of a weapon goes to its building, selling, repairing and the flag of a factory are done in a second, fighters look after the base by themselves, a double click takes all jets.
+
 ## Round three, on version 0.23.1
 
-Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral on Storm Coast with unlimited money and more than 200 units of my own, to minute 10, not to its end. A computer led the army for the first minutes, then it was mine.
+Hard on the Northern Fjords with ships, giants and special weapons, once lost at about 25 minutes; Admiral there, lost at 17:21; Admiral on Storm Coast with unlimited money and more than 200 units of my own, to minute 10, not to its end. A computer led the army for the first minutes, then it was mine.
 
 | | What happened | |
 | --- | --- | --- |
@@ -80,10 +101,22 @@ Hard on the Northern Fjords with ships, giants and special weapons, once lost at
 | 5 | Two atomic silos at the top with the same sign: which is mine? | repaired: when both sides have one, the enemy's has his colour |
 | 6 | My silo stood still for want of power for four minutes, and I noticed late. | repaired: its time is red as long as it stands still |
 | 7 | An army of 100 filled the right edge with fifteen signs, "×1", "×2", for those behind the panel. | repaired: more than eight chosen ones have one sign, "×27". `vehicle` |
-| 8 | The own giant stood idle 120 m beside the headquarters while five ships shot it down. | open: units defend only what is near them |
+| 8 | The own giant stood idle 120 m beside the headquarters while five ships shot it down. | repaired for 0.25: see below |
 | 9 | The second factory in the queue held up the power plants after the first were bombed. | left: a right click takes it out |
 
 Good as it is: a fleet beaten from the shore by missile soldiers, the base carrier and a comeback with it, the sign "waits 5:30 for the sea", several hundred units of both sides at once (25 seconds of that match are worked out in less than ten).
+
+### Help from 100 m, for 0.25 (changes matches)
+
+Idle units help a building that is shot at within 100 m of them and no longer 60 m, and an idle giant goes to whoever shoots at it. Whoever was on the way to help when nobody needs it any more turns round, and whose post is taken stands beside it. Missions and sharp battles have none of it: with the new way home the plain way lost "Give and Take", which is laid out by hand.
+
+- **Main building** shot at from its other side, 16 places: better in 6, worse in none.
+- **A computer's base is not harder to take.** Real matches to minute 7 or 11, then 8, 12 or 18 tanks go for the main building, the same moment with 100 m and with 60 m. On Hard it fell in 150 of 282 with both, on Easy in 42 and 41 of 62. A computer calls its army home by itself. Only the reach of the help was compared here, not the way home.
+- **Whole matches** on Hard, Wadden Sea, 100 m against 60 m: 61 of 120 won, and 30 of 60 with the final rules. Sunken Harbour was not finished.
+- **Special weapons**, 60 matches a level: under two uses on Easy 9 (60 m: 12), Medium 14 (15), Hard 19 (18), Admiral 9 (12). `BoonTests` plays another seed on Easy.
+- **Missions**, the ten that are lost most, 36 dice each, against 0.24, when the way home was still new there: Hard 295 and 295 of 360, Admiral 247 and 256. Now they play as in 0.24.
+
+**Tried and taken back:** tanks that wait on the shore for the sea stand in the fire of guns that they cannot reach (seen by thread evenings). In a test of 24 tanks against three guns at six places, 60 of 144 were left after two minutes and 40 came over. With stepping back 52 and 16, with answering as well 42 and 16. Still open.
 
 ## Round two, on version 0.23.1
 

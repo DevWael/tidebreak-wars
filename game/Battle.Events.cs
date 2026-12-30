@@ -19,6 +19,7 @@ public partial class Battle
     {
         get
         {
+            if (Moving is >= 0 and var moving) return Now.Place[moving];
             (int home, int best) = (-1, int.MaxValue);
             for (int i = 0; i < Now.Count && best > 0; i++)
             {
@@ -28,6 +29,21 @@ public partial class Battle
                 if (rank < best) (home, best) = (i, rank);
             }
             return home >= 0 ? Now.Place[home] : StartView;
+        }
+    }
+    /// <summary>The base vehicle of somebody who has nothing left that keeps him alive but this: there his home is. Otherwise -1.</summary>
+    private int Moving
+    {
+        get
+        {
+            int vehicle = -1;
+            for (int i = 0; i < Now.Count; i++)
+            {
+                if (!Now.Alive[i] || Now.Player[i] != Player || Match.World.Types[Now.Type[i]] is not { KeepsAlive: true } type) continue;
+                if (type.IsBuilding) return -1;
+                if (vehicle < 0) vehicle = i;
+            }
+            return vehicle;
         }
     }
     /// <summary>The news for the list, the minimap and the Space key.</summary>
@@ -255,7 +271,7 @@ public partial class Battle
                     _units.Fall(happened.Unit, Match.World.Types[Now.Type[happened.Unit]], Now.Team[happened.Unit], Now.Player[happened.Unit], spot, _before.Heading[happened.Unit], FootAt);
                     if (IsEnemy(happened.Unit) || Watching) break;
                     _sounds.Voices.Announce("unit_lost");
-                    if (!OnScreen(spot)) Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
+                    if (!OnScreen(spot) && Alerts.Add(AlertKind.Lost, spot, type: Now.Type[happened.Unit]) is var dead && Now.Player[happened.Unit] == Player) Alerts.Own(dead, Now.Type[happened.Unit], spot);
                     break;
                 }
                 // The young of a carrier have landed too, but on its back, high above the ground.
@@ -285,7 +301,7 @@ public partial class Battle
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot)))
                 {
                     Alert lost = Alerts.Add(water ? AlertKind.Drowned : Now.Kind[happened.Unit] == Mover.Fixed ? AlertKind.BuildingLost : AlertKind.Lost, spot, type: Now.Type[happened.Unit]);
-                    if (lost.Kind == AlertKind.BuildingLost && Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
+                    if (Now.Player[happened.Unit] == Player) Alerts.Own(lost, Now.Type[happened.Unit], spot);
                 }
                 break;
             case EventKind.Capturing:

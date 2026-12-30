@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "NASIL OYNANIR",
   "No matches yet": "Henüz maç yok",
+  "No matches yet#replays": "Henüz maç yok",
   "{0} won, {1} lost": "{0} galibiyet, {1} yenilgi",
   "{0} medals": {
    "one": "{0} madalya",
@@ -1578,6 +1579,8 @@
   "Four teams of 2": "2 kişilik dört takım",
   "Your country": "Ülkeniz",
   "Random": "Rastgele",
+  "Random#place": "Rastgele",
+  "{0}#level": "{0}",
   "Closed": "Kapalı",
   "{0} starts very near to you": "Çok yakınınızda başlıyor: {0}",
   "{0} start very near to you": "Çok yakınınızda başlıyor: {0}",
@@ -1648,6 +1651,7 @@
   "-{0}% distance to find them": "Fark edilme mesafesi: -{0}%",
   "-{0}% when the target has no light": "-{0}%, hedef karanlıktaysa",
   "Back to normal": "Normale dön",
+  "Back to normal#camera": "Normale dön",
   "Fewer orders": "Daha az emir",
   "All orders": "Tüm emirler"
  },
@@ -2122,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Büyük nakliye helikopteri. 6 manga asker ya da 3 araç taşır. Silahsızdır.",
   "Everybody out": "Herkes insin",
   "Set the flag": "Bayrağı dik",
-  "Press {0}, then {1} on the glowing vent.": "{0} tuşuna, sonra parlayan kaynakta {1} tuşuna basın."
+  "Press {0}, then {1} on the glowing vent.": "{0} tuşuna, sonra parlayan kaynakta {1} tuşuna basın.",
+  "Flies home to load": "Mühimmat almaya dönüyor",
+  "The bomber was shot down": "Bombardıman uçağı düşürüldü",
+  "The missile was shot down": "Füze havada vuruldu"
  },
  "battle: building and money": {
   "Needs {0}": "Gerekli: {0}",
@@ -2195,6 +2202,7 @@
   "Gold lies here": "Burada altın var",
   "Too near to a place to capture": "Ele geçirilecek yere çok yakın",
   "Needs a vent that you hold": "Elinizde bir kaynak gerek",
+  "Send a unit here first": "Önce buraya bir birlik yollayın",
   "Needs deep water": "Derin su gerek",
   "Needs sea legs here": "Burada deniz ayağı gerek",
   "Not on ice": "Buzda olmaz",
@@ -2559,8 +2567,9 @@
   "CHOOSE": "SEÇİN",
   "You earn them in battle. Next choice at {0}.": "Savaşta kazanılır. Sonraki seçim: {0}.",
   "You earn them in battle.": "Savaşta kazanılır.",
-  "Does": "Etkisi",
   "Against it": "Karşısında",
+  "Lost most to": "En çok kaybettiren",
+  "Answer": "Çözüm",
   "Powers": "Güçler",
   "Off#powers": "Yok",
   "Not enough points": "Puan yetmiyor",
@@ -3542,7 +3551,10 @@
   "Restart mission": "Görevi yeniden başlat",
   "Next mission": "Sonraki görev",
   "Try again": "Tekrar dene",
-  "About {0} minutes": "yaklaşık {0} dakika",
+  "About {0} minutes": {
+   "one": "yaklaşık {0} dakika",
+   "other": "yaklaşık {0} dakika"
+  },
   "All your units are lost.": "Bütün birliklerinizi kaybettiniz.",
   "Your base is lost.": "Üssünüzü kaybettiniz.",
   "Station Nine": "Dokuzuncu İstasyon",
@@ -4933,6 +4945,7 @@
   "If we lose": "Kaybedersek",
   "Holds#region": "Dayanıyor",
   "Lost#region": "Kaybedildi",
+  "Lost#if we stay away": "Kaybedildi",
   "Won#region": "Sizin oldu",
   "WAVE {0} BEATEN": "DALGA {0} PÜSKÜRTÜLDÜ",
   "GREAT WAVE {0} BEATEN": "BÜYÜK DALGA {0} PÜSKÜRTÜLDÜ",

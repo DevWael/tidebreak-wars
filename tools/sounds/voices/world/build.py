@@ -20,14 +20,17 @@ OTHER = ("moment", "feeling", "to", "loud", "speed")
 
 letters = lambda t: re.sub(r"[\W_]", "", t.casefold())
 flat = lambda t: " ".join(t.split())
+same_words = lambda a, b: flat(a) == flat(b)  # another kind of blank is no other word
 cues = lambda play: re.findall(r"\[([^\]]*)\]([^\[]*)", play)
 
 def words_of(play):
     """What stands on the screen, and what the tool gets. "…" is a stop that only the voice makes; {1962|mil novecientos} is written and said in two ways."""
-    said = flat(re.sub(r"\[[^\]]*\]", " ", play)); said = re.sub(r"(?<=[\u3000-\u9fff\uff00-\uffef…]) (?=[\u3000-\u9fff\uff00-\uffef…])", "", said)
+    said = flat(re.sub(r"\[[^\]]*\]", " ", play));
+    if re.search(r"[\u4e00-\u9fff]", said): said = re.sub(r"(?<![A-Za-zÀ-ÿ,.!?]) | (?![A-Za-zÀ-ÿ])", "", said)  # Chinese has no spaces, French words in it have
     seen = re.sub(r"\{([^|}]*)\|[^}]*\}", r"\1", said); said = re.sub(r"\{[^|}]*\|([^}]*)\}", r"\1", said)
+    if re.search(r"[\u4e00-\u9fff]", said): return re.sub(r"(?<!…)…(?!…)", "", seen), re.sub(r"…+", "……", said)  # Chinese writes "……" itself; a single "…" is only for the voice
     seen = re.sub(r"…$", ".", re.sub(r"…(?= ?[¿¡\"“]*[A-ZÀ-ÞĞİŞ])", ".", seen)).replace("… ", " ")
-    return seen.replace("…", "，" if re.search(r"[\u4e00-\u9fff]", seen) else " "), said.replace("…", "……" if re.search(r"[\u4e00-\u9fff]", said) else "...")
+    return seen.replace("…", " "), said.replace("…", "...")
 
 class Language:
     def __init__(self, name):
@@ -56,10 +59,14 @@ class Language:
                 if r[0] in got: wrong.append(f"{r[0]}: is there twice")
                 if r[0] not in self.model: wrong.append(f"{f.name}: the game has no {r[0]}"); continue
                 new = {k: self.model[r[0]][k] for k in OTHER} | dict(p.split("=", 1) for p in r[4:]); words, said = words_of(r[2])
-                play = re.sub(r"\{[^|}]*\|([^}]*)\}", r"\1", flat(r[2])).replace("…", "..." if self.id != "zh" else "……")
+                play = re.sub(r"\{[^|}]*\|([^}]*)\}", r"\1", flat(r[2])); play = re.sub(r"…+", "……", play) if self.id == "zh" else play.replace("…", "...")
                 hit = re.compile(rf"(?<![\w\"]){re.escape(r[1])}(?![\w\"])", re.I); play = re.sub(r"\[([^\]]*)\]", lambda m: "[" + hit.sub(lambda h: f'"{h[0]}"', m[1]) + "]", play)  # the word of the language stands out in the English direction
                 got[r[0]] = new | dict(words=words, said=said, hit=r[1], play=play, spare=r[3])
         return got, wrong
+
+    def shown(self, text):
+        """As it stands on the screen: in French a sign never begins a new line alone."""
+        return re.sub(r" (?=[!?:;»])|(?<=«) ", "\u00a0", text) if self.id == "fr" else text
 
     def seconds(self, r):
         """How long the words take without anything around them."""
@@ -165,7 +172,7 @@ def run(*command)"""),
         compile(text, "check.py", "exec"); return text
 
     def changed(self):
-        got, _ = self.rows(); out = io.StringIO(); w = csv.writer(out, lineterminator="\n"); w.writerow(["file", "old", "new"]); other = [(n, self.today[n], got[n]["words"]) for n in self.game if n in got and got[n]["words"] != self.today[n]]
+        got, _ = self.rows(); out = io.StringIO(); w = csv.writer(out, lineterminator="\n"); w.writerow(["file", "old", "new"]); other = [(n, self.today[n], self.shown(got[n]["words"])) for n in self.game if n in got and not same_words(got[n]["words"], self.today[n])]
         w.writerows(other); (self.folder / "changed-words.csv").write_text(out.getvalue(), encoding="utf-8-sig"); return len(other)
 
     def build(self):

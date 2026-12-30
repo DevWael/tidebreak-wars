@@ -19,7 +19,7 @@ You write what real people say in this second, and how they say it. Read this pa
 
 `file | hit | play | spare` and, only when the English one does not fit your words any more, ` | moment=...` ` | feeling=` ` | to=` ` | loud=` ` | speed=`. The moment is English, 10 to 25 words, a film director whispering to an actor; change it when your joke is another one or when it names a word that is not there.
 
-`play` is `[how] words [how] words`, the directions in English. The words of play ARE the line. "…" (one sign) is a stop that is heard and not written on the screen; "..." (three) is on the screen too. `{1962|mil novecientos sesenta y dos}` is written one way and said another way: numbers only.
+`play` is `[how] words [how] words`, the directions in English. The words of play ARE the line. "…" (one sign) is a stop that is heard and not written on the screen; "..." (three) is on the screen too. In Chinese "……" is on the screen and a single "…" is only heard. `{1962|mil novecientos sesenta y dos}` is written one way and said another way: numbers only.
 
 - 2 to 8 words in a direction, something one can **hear**: height, length, loudness, speed, breath, a stop. Never the story, never only a feeling or a gesture.
 - Take the movement of the English direction and move it to where the weight lies in your sentence. **Where a direction names a word, name yours** ("highest on suyo"). The direction before the hit word says how it is hit. One summit in a line, also in alarms.

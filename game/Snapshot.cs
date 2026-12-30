@@ -82,6 +82,8 @@ public sealed partial class Snapshot
     public readonly int[] Aim = new int[Capacity]; // the unit it shoots at, or -1
     // Of buildings: whether it stands on sea legs, floats, is stopped by the sea or without power, makes something, and since when it stands.
     public readonly bool[] Legs = new bool[Capacity], Floats = new bool[Capacity], Asleep = new bool[Capacity], Works = new bool[Capacity];
+    /// <summary>A defence that wants power and has none: it is off. Only of what is in sight.</summary>
+    public readonly bool[] Unpowered = new bool[Capacity];
     public readonly int[] Born = new int[Capacity];
     /// <summary>How far a base is unfolded, from 0 to 1, and whether it is on its way back into a vehicle. Every other building is 1.</summary>
     public readonly float[] Unfolded = new float[Capacity];
@@ -119,6 +121,9 @@ public sealed partial class Snapshot
     // Of aircraft: volleys left, whether it stands on its field, and how it leans in a turn.
     public readonly int[] Ammo = new int[Capacity];
     public readonly bool[] Landed = new bool[Capacity];
+    /// <summary>Of a jet that has dropped everything: the cell of the pad it flies home to, else -1. And how far it has loaded there, from 0 to 1.</summary>
+    public readonly int[] FliesTo = new int[Capacity];
+    public readonly float[] Loaded = new float[Capacity];
     public readonly int[] Figures = new int[Capacity]; // how many of a squad are left
     public readonly bool[] Swims = new bool[Capacity], Active = new bool[Capacity], Jammed = new bool[Capacity]; // infantry in deep water; its ability works now; a drone that an enemy jams
     /// <summary>Of a submarine: whether it is under water, and why not. Silent: it does all it can to stay hidden.</summary>
@@ -273,6 +278,9 @@ public sealed partial class Snapshot
             Figures[i] = world.FiguresOf(i);
             Ammo[i] = world.Ammo[i];
             Landed[i] = world.Air[i] == AirState.Landed && world.TypeOf(i).Jet;
+            bool empty = world.TypeOf(i) is { Jet: true, Ammo: > 0 } && Ammo[i] == 0;
+            FliesTo[i] = empty && world.PadPlace(i) is var (padX, padY) ? world.Map.CellAt(padX, padY) : -1;
+            Loaded[i] = empty && Landed[i] ? Math.Clamp((world.Tick - world.AirSince[i]) / (float)Math.Max(1, world.TypeOf(i).RearmTicks), 0, 1) : 0;
             Moving[i] = world.TypeOf(i).Jet ? !Landed[i] : world.IsMoving(i);
             Destination[i] = world.Destination(i);
             bool mine = Player[i] == Battle.Player;
@@ -473,7 +481,10 @@ public sealed partial class Snapshot
         UnitType type = world.TypeOf(i);
         Floats[i] = type.OnWater || world.Legs[i] && world.Map.NeverCloses(Mover.Ship, world.CellOf(i));
         Legs[i] = world.Legs[i] && !Floats[i];
-        Asleep[i] = world.IsStopped(i) || world.NoPower[i] || type.Power < 0 && match.Players[world.Player[i]].LowPower && !type.OnVent;
+        // The rules know which weapons are off: some are fed by soldiers beside them. Everything else follows the power of its owner.
+        bool starved = type.Damage > 0 || type.Dome > 0 ? world.NoPower[i] : type.Power < 0 && match.Players[world.Player[i]].LowPower && !type.OnVent;
+        Asleep[i] = world.IsStopped(i) || starved;
+        Unpowered[i] = starved && type.Tab == Tab.Defences && !world.IsFolding(i);
         Born[i] = world.Born[i];
         (Unfolded[i], FoldsUp[i]) = (world.UnfoldedOf(i) / 1000f, world.FoldsUp(i));
         Works[i] = false;
@@ -494,7 +505,7 @@ public sealed partial class Snapshot
         (Unfolded[i], FoldsUp[i]) = (1, false);
         Place[i] = new Vector3(x / 1000f, BuildingModels.HeightOf(ground, world.Map.Clock.Level(Tick) / 1000f, Legs[i], Floats[i]), y / 1000f);
         Health[i] = health / (world.TypeOf(i).Health * 100f);
-        (Asleep[i], Works[i], Born[i], Aim[i]) = (true, false, 0, -1);
+        (Asleep[i], Unpowered[i], Works[i], Born[i], Aim[i]) = (true, false, false, 0, -1); // whether it has power now nobody knows
     }
 
     /// <summary>The same order with the ids of the units instead of their slots, as the rules want it. A strike and a drawing have places there.</summary>

@@ -1480,6 +1480,7 @@
   },
   "HOW TO PLAY": "CÓMO JUGAR",
   "No matches yet": "Aún sin partidas",
+  "No matches yet#replays": "Aún sin partidas",
   "{0} won, {1} lost": "{0} ganadas, {1} perdidas",
   "{0} medals": {
    "one": "{0} medalla",
@@ -1578,6 +1579,8 @@
   "Four teams of 2": "Cuatro equipos de 2",
   "Your country": "Tu país",
   "Random": "Al azar",
+  "Random#place": "Al azar",
+  "{0}#level": "{0}",
   "Closed": "Cerrado",
   "{0} starts very near to you": "{0} empieza muy cerca de ti",
   "{0} start very near to you": "{0} empiezan muy cerca de ti",
@@ -1648,6 +1651,7 @@
   "-{0}% distance to find them": "Distancia de detección: -{0}%",
   "-{0}% when the target has no light": "-{0}% si el blanco no tiene luz",
   "Back to normal": "Restablecer",
+  "Back to normal#camera": "Restablecer",
   "Fewer orders": "Menos órdenes",
   "All orders": "Todas las órdenes"
  },
@@ -2122,7 +2126,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "Gran helicóptero de transporte. Lleva 6 escuadras de soldados o 3 vehículos. Sin armas.",
   "Everybody out": "Todos afuera",
   "Set the flag": "Poner la bandera",
-  "Press {0}, then {1} on the glowing vent.": "Presiona {0} y luego {1} en la fumarola que brilla."
+  "Press {0}, then {1} on the glowing vent.": "Presiona {0} y luego {1} en la fumarola que brilla.",
+  "Flies home to load": "Vuelve a rearmarse",
+  "The bomber was shot down": "Derribaron el bombardero",
+  "The missile was shot down": "Interceptaron el misil"
  },
  "battle: building and money": {
   "Needs {0}": "Requiere: {0}",
@@ -2195,6 +2202,7 @@
   "Gold lies here": "Aquí hay oro",
   "Too near to a place to capture": "Muy cerca de un lugar capturable",
   "Needs a vent that you hold": "Necesita una fumarola tuya",
+  "Send a unit here first": "Primero envía una unidad aquí",
   "Needs deep water": "Necesita aguas profundas",
   "Needs sea legs here": "Aquí necesita pilotes",
   "Not on ice": "Sobre hielo no",
@@ -2559,8 +2567,9 @@
   "CHOOSE": "ELIGE",
   "You earn them in battle. Next choice at {0}.": "Los ganas en combate. Próxima elección: {0}.",
   "You earn them in battle.": "Los ganas en combate.",
-  "Does": "Efecto",
   "Against it": "En contra",
+  "Lost most to": "Más bajas por",
+  "Answer": "Respuesta",
   "Powers": "Poderes",
   "Off#powers": "No",
   "Not enough points": "Faltan puntos",
@@ -3542,7 +3551,10 @@
   "Restart mission": "Reiniciar misión",
   "Next mission": "Siguiente misión",
   "Try again": "Intentar de nuevo",
-  "About {0} minutes": "unos {0} minutos",
+  "About {0} minutes": {
+   "one": "un minuto más o menos",
+   "other": "unos {0} minutos"
+  },
   "All your units are lost.": "Perdiste todas tus unidades.",
   "Your base is lost.": "Perdiste tu base.",
   "Station Nine": "Estación Nueve",
@@ -4933,6 +4945,7 @@
   "If we lose": "Si perdemos",
   "Holds#region": "Resiste",
   "Lost#region": "Perdida",
+  "Lost#if we stay away": "Perdida",
   "Won#region": "Conquistada",
   "WAVE {0} BEATEN": "OLEADA {0} SUPERADA",
   "GREAT WAVE {0} BEATEN": "GRAN OLEADA {0} SUPERADA",

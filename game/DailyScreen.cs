@@ -136,7 +136,7 @@ public sealed partial class DailyScreen(DateOnly chosen) : Control
 
         void Turn(string called, string icon, int months, bool there)
         {
-            Button key = Menu.Key(head, "", () => { _month = _month.AddMonths(months); Callable.From(Build).CallDeferred(); }, 64, Kit.Low, icon: Icons.Way(icon));
+            Button key = Menu.Key(head, "", () => { _month = _month.AddMonths(months); Callable.From(Build).CallDeferred(); }, 64, Kit.Low, icon: icon); // Menu.Key turns it by itself
             (key.Name, key.Disabled) = (called, !there);
         }
     }
@@ -154,6 +154,7 @@ public sealed partial class DailyScreen(DateOnly chosen) : Control
 
         public override void _Draw()
         {
+            Look.Turn(this);
             var middle = Size / 2;
             bool played = result != null;
             Look.Plain(this, new Vector2(12, 26), $"{day}", Kit.Text, Disabled ? new Color(Kit.Quiet, 0.45f) : Kit.Rest, font: Look.Strong);

@@ -1,0 +1,12 @@
+v_china_select0 | 正好 | [soft welcome, lands lightly on 正好] 您来了，茶正好。 | - | speed=normal
+v_china_select1 | 知道 | [kind and level, 知道 softly lowered] 我知道。 [level, soft, leaves it open] 您请说。 | -
+v_china_select2 | 昨天 | [slides it across, light finger-tap on 昨天] 昨天就备好了。 | -
+v_china_select3 | 算进去 | [silver tone, almost stern, very even] 您晚了一分钟。 [forgives, tiny smile on 算进去] 我算进去了。 | -
+v_china_move0 | 一步 | [thin and even, 一步 lifted] 轻轻一步棋。 | - | moment=She moves one small piece with one finger. At the far end of the board everything suddenly stands differently, and nobody saw it coming.
+v_china_move1 | 画 | [one smooth curve, high on 画] 和我画的一样。 | -
+v_china_move2 | 上周 | [composed, strolling past the others] 位子， [tucked in softly, small gleam on 上周] 上周就订好了。 | -
+v_china_attack0 | 将军 | [glides forward, hovers] 这一步…… [将军 set down, wood on wood] 将军。 | 这一步……承让。 | moment=She has let him talk for five moves. Now she slides one round piece across the river of the chessboard and takes her finger away.
+v_china_attack1 | 还早 | [quick bright glance up] 结束了？ [elegant regret, swings outward on 还早] 还早呢。 | 好了吗？还早呢。
+v_china_attack2 | 昨天 | [advancing, clear, evenly weighted words] 本来有更好的一步。 [a stop, lighter, 昨天 lifted once] 昨天。 | 本来有更省事的。昨天。
+v_china_retreat0 | 也 | [completely unshaken, 也 lifted a hair] 也在意料之中。 | 不出所料。
+v_china_retreat1 | 便知 | [draws back, quieter and tighter] 先退一步。 [hushed promise, a smile left on 便知] 稍后便知。 | 先往回走。稍后便知。

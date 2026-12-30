@@ -134,7 +134,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         public override void _Ready()
         {
             (MouseFilter, ClipContents, TextureFilter) = (MouseFilterEnum.Ignore, true, TextureFilterEnum.LinearWithMipmaps);
-            TextureRect picture = Menu.Unit(this, GD.Load<Texture2D>($"res://assets/menu/tide-{phase.ToString().ToLower()}.webp"));
+            TextureRect picture = Menu.Unit(this, Handed.Picture($"tide-{phase.ToString().ToLower()}"));
             picture.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             picture.ShowBehindParent = true;
         }
@@ -203,7 +203,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         for (int n = 0; n < First.Length; n++)
         {
             (string keys, Act? act, string text) = First[n];
-            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.Typed(one) == "Left" ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true); // no text
+            HBoxContainer line = AddLine(part[n % 3], act is not { } one ? [(keys, keys)] : one != Act.ScrollLeft ? [Both(one)] : Keys.IsArrow(one) ? [(T("Arrow keys"), T("Arrows"))] : [Both(one), ("...", "...")], text, true); // no text
             if (act != null) line.Name = $"KeyOf{act}";
         }
 
@@ -251,7 +251,7 @@ public sealed partial class HelpScreen(bool keys, bool overBattle, SeaClock? sea
         (caps.CustomMinimumSize, caps.Alignment) = (new Vector2(first ? 116 : 134, 0), BoxContainer.AlignmentMode.End);
         // In full when all of them fit, otherwise the short names, and those as small as they must be.
         int size = Menu.Tight ? 16 : 18;
-        string[] says = [.. keys.Select(k => k.Long.Replace("Keypad ", "Pad ") switch { "," => T("Comma"), "." => T("Full stop"), string other => other })];
+        string[] says = [.. keys.Select(k => k.Long.Replace("Keypad ", "Num ").TrimStart(Texts.LeftMark) switch { "," => T("Comma"), "." => T("Full stop"), _ => k.Long.Replace("Keypad ", "Num ") })];
         if (says.Sum(s => Look.Wide(s, size, Look.Strong) + 22) > CapsWide) says = [.. keys.Select(k => k.Short)];
         bool fits = says.Sum(s => Look.Wide(s, size, Look.Strong) + 22) <= CapsWide;
         if (!fits && says.Length > 2) says = [says[0], "..."]; // Settings has all of them

@@ -11,6 +11,7 @@ The table at the end had a line with up to six signs that all looked alike, a la
 - **On the table the small map takes the place of the unit's picture.** It runs by once, by itself. A press opens the page.
 - **The line on the table keeps at most four signs.** The one where the match turned is golden and larger.
 - **The unit of the match and the key Film moved to the page.** So the table has one key less, and no name and number beside the map.
+- **Whoever has lost a match with a base sees one line more:** what destroyed most of his army, by its price, and the unit of his own that answers it (`src/Film/Bane.cs`, `src/Rules/Counters.cs`). Nothing is shown when fewer than five units fell or when no one thing took a fifth. The answer is no list in a file: up to twelve candidates that look good on paper fight it out against it, for the same money, beside the drawing, which takes about half a second. Paper alone said that riflemen beat skiffs; they lose. Ships and jets are judged on paper, because the trial is on land.
 - **On the page of replays** a press on the picture of the map opens the same page for that match.
 
 ## The page

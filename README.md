@@ -20,7 +20,7 @@ Clouds lie over the map at first. They pull back where your units go:
 
 ![Fifteen seconds into a match: the own shore, and clouds over everything else](design/shots/hidden.jpg)
 
-**Status:** version 0.24. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
+**Status:** version 0.25. Matches of up to eight sides against the computer or together with friends, five campaigns, the war for the coast, survival, the walking island and a daily challenge, in 13 languages.
 
 Where the game is going, and who builds what: [docs/roadmap.md](docs/roadmap.md).
 
@@ -146,7 +146,7 @@ The first match with a base shows hints from the first power plant to the first 
 
 ![The medals: four ranks of six, some won and some with a bar for what is still missing](design/shots/medals-page.jpg)
 
-**Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10).
+**Four levels.** The units are equally clever at every level; the commander is not. The table is for matches with vents only. With bases a simpler opponent builds, with the same money and sight as you: the better its level, the faster it expands and the sooner it attacks (Hard and Admiral after about 5 minutes, Easy after 10). Against a person Easy also keeps its army small for the first 12 minutes: [docs/first-hour.md](docs/first-hour.md#easy-for-a-beginner).
 
 | Level | How it leads | Units in each wave | Largest army |
 | --- | --- | --- | --- |
@@ -195,6 +195,7 @@ dotnet run -c Release --project src/SpeedTest -- ladder 40              # does e
 dotnet run -c Release --project src/SpeedTest -- countries 200 Medium plain   # is every country equally strong?
 dotnet run -c Release --project src/SpeedTest -- powers 16              # how much does each big weapon destroy?
 dotnet run -c Release --project src/SpeedTest -- scripts 20             # can a beginner beat Easy?
+dotnet run -c Release --project src/SpeedTest -- beginner 64            # and with bases? What does his army die of?
 dotnet run -c Release --project src/SpeedTest -- talk 20 story          # what the enemy commanders say, and when
 dotnet run -c Release --project src/SpeedTest -- missions nine1 story     # plays a mission and tells what happens
 dotnet run -c Release --project src/SpeedTest -- war 300                # speed while everybody fights

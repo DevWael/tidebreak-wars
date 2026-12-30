@@ -333,7 +333,7 @@ public sealed partial class World
         Unlock(i);
         bool seen = Shows(i, _target[i]);
         if (!seen && WaitsForLight(i)) { _path[i].Clear(); (_next[i], _goal[i]) = (0, -1); return; }
-        int there = KnownPlace(i, _target[i]), place = seen ? FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
+        int there = KnownPlace(i, _target[i]), place = seen ? WorksAtWalls(i, _target[i]) ? WorkPlace(i, _target[i]) : FiringPlace(i, there, reach: ReachAt(i, _target[i])) : FreePlace(i, Player[i], Kind[i], there, Map.Region(Kind[i], CellOf(i)));
         // Out of sight it goes to where the target was last seen. When it is as near as it can get, it gives up.
         if (place < 0 || !seen && Near(i, place, 4000)) { _target[i] = -1; return; }
         _goal[i] = place;

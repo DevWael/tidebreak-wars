@@ -73,6 +73,8 @@ public sealed partial class Builder
     {
         (_match, _world, _player, _side, _habits) = (match, match.World, player, match.Setup.Players[player].Side, Of(level));
         _character = CharacterFor?.Invoke(match, player) ?? Character.Of(match.Setup, player);
+        _gentle = IsGentle(match.Setup, player);
+        if (_gentle) _habits = _habits with { Attack = FirstParty, Most = SmallArmy, Idle = Slowly };
         _habits = _habits with { Attack = _habits.Attack * _character.Army / 100, Guards = Math.Max(1, _habits.Guards * _character.Guards / 100), Extractors = _habits.Extractors + _character.Vents };
         (_thoughts, _restsUntil, _bare, _groundless) = (Of(match, player, level), new int[_world.X.Length], new long[_world.Types.Count], new int[_world.Types.Count]);
         _start = _world.StartOf(player);
@@ -365,7 +367,7 @@ public sealed partial class Builder
         if (NeedsPowerForGuns) Order(_plant);
         int hangars = Count(_hangar);
         if (!guarding && NextDefence(flyers) is >= 0 and var defence) Order(defence);
-        _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
+        _growing = busy || _plan.Distinct().Any(t => !(_landlocked && t == _yard) && !IsForLater(t) && Count(t) < _plan.Count(p => p == t) && (t != _extractor || !_many && Count(t) < WantedExtractors && HasRoomForExtractor()));
         if (!busy && FirstRefinery() is >= 0 and var first) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[first].Power < 0 ? _plant : first); return; }
         if (_many && !busy && Count(_plant) > 0 && !FactoryComesFirst && WantsExtractor()) { Order(Me.PowerMade - Me.PowerUsed + _world.Types[_extractor].Power < 0 ? _plant : _extractor); return; }
         if (_grows && Luxury() is >= 0 and var luxury && !_plan.Distinct().Any(t => !(_landlocked && t == _yard) && Count(t) + Queued(t) == 0 && t != _extractor && !(HasManyHands && HasNoPlace(t)) && _match.WhyNot(_player, t) == Lack.None)) { Order(luxury); return; }
@@ -380,13 +382,13 @@ public sealed partial class Builder
             int so = wanted[type] = wanted.GetValueOrDefault(type) + 1;
             if (Count(type) + (rich ? Queued(type) : 0) >= so || type == _extractor && (_many || so > WantedExtractors || !HasRoomForExtractor()) || type == _yard && (!_habits.Thrifty || _landlocked)) continue;
             if (_many && Ruined && type != _plant && type != _hangar && _world.Types[type].Role != Role.Barracks) continue; // only what can win a vent back
-            if (HasNoPlace(type) || _match.WhyNot(_player, type) != Lack.None) continue;
+            if (HasNoPlace(type) || IsForLater(type) || _match.WhyNot(_player, type) != Lack.None) continue;
             // Never more than the power allows.
             Order(Me.PowerMade - Me.PowerUsed + _world.Types[type].Power < 0 ? _plant : type);
             return;
         }
         if (Me.LowPower || Me.Money > Rich && Me.PowerMade - Me.PowerUsed < 15) Order(_plant);
-        else if (Me.Money > Rich && hangars < MostHangars) Order(_hangar);
+        else if (Me.Money > Rich && hangars < (_gentle ? 1 : MostHangars)) Order(_hangar);
 
         void Order(int type) => _match.Give(new Command(_player, OrderKind.Build, -1, -1, [maker], Type: type));
     }
@@ -494,7 +496,7 @@ public sealed partial class Builder
         foreach (int type in _match.Offers(_player, _world.Type[factory]))
         {
             UnitType unit = _world.Types[type];
-            if (Lacks(type) || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
+            if (Lacks(type) || IsTooGreat(unit) || unit.Single && _match.WhyNot(_player, type) == Lack.OnlyOne || _presses && unit.Damage > 0 && unit.Mover != Mover.Ship && StaysBehind(unit)) continue;
             if (unit.Role == Role.GoldTruck) { if (_trucks.Count + Queued(type) + (_grows ? _ordered[type] : 0) < WantedTrucks()) best = Better(best, type, 900); continue; }
             if (unit.Seats > 0) { if (TransportsWanted(unit) > 0) best = Better(best, type, Strength(_mine) * 2 > OnLandings.Army * 3 ? 820 : 620); continue; } // a strong army can spare it
             int count = _mine.Count(i => _world.Type[i] == type) + (_grows ? Queued(type) + _ordered[type] : 0);
@@ -838,7 +840,7 @@ public sealed partial class Builder
             for (int x = LookCell / 2; x < _world.Map.Wide; x += LookCell)
             {
                 int cell = Turn(y * Map.Width + x);
-                if (!View.Knows(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && Far(here, cell) * Whim(y * Map.Width + x) / 100 is var extra && Wins(cell, extra) && !Guarded(cell)) Consider(cell, extra);
+                if (!View.Knows(cell) && !KeepsAway(cell) && _world.Map.Region(Mover.Hover, cell) == _world.Map.Region(Mover.Hover, here) && Far(here, cell) * Whim(y * Map.Width + x) / 100 is var extra && Wins(cell, extra) && !Guarded(cell)) Consider(cell, extra);
             }
         return best;
 
