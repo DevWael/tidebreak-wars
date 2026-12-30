@@ -54,6 +54,18 @@ public partial class SelfTest
             Check($"its first page fits, size {size}", Has("Begin") && Fits() && Inside());
             Shoot($"conquest-new-{size}");
         }
+        // Another country draws the enemies anew, and there can be more or fewer of them.
+        var levels = new Dictionary<int, float>();
+        for (CoastScreen.SeedOfTests = 8; CoastScreen.SeedOfTests < 24 && levels.Count < 3; CoastScreen.SeedOfTests++)
+        {
+            main.ShowCoast();
+            await Frames(3);
+            levels[Find<CommanderFace>(main).Count()] = Find<Button>(main).First(b => b.Name == "Level0").GlobalPosition.Y;
+        }
+        CoastScreen.SeedOfTests = 7;
+        main.ShowCoast();
+        await Frames(4);
+        Check("the levels keep their place, however many enemies there are", levels.Count == 3 && levels.Values.Distinct().Count() == 1, string.Join(" ", levels));
         await Hit("Country-germany");
         await Hit("Level0");
         Check("country and level are remembered", MatchChoice.Country == "germany" && MatchChoice.Level == BotLevel.Easy);
@@ -222,7 +234,7 @@ public partial class SelfTest
         Coastal().Hurry();
         if (Coastal().Plays) Coastal().Hurry();
         await Frames(10);
-        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => l.Text == T(TidebreakWars.Commanders.Commander.Of(p.Country)!.Name))) && Fits() && Inside());
+        Check("the end tells the story of the war", Conquests.Current!.Over && Has("New") && Find<Label>(main).Any(l => war.Powers.Length > 0 && Conquests.Current.Powers.Skip(1).Any(p => l.Text == T(TidebreakWars.Commanders.Commander.Of(p.Country)!.Name).Caps())) && Fits() && Inside());
         Shoot("conquest-end");
         await Hit("New");
         Check("and a new one can begin", Conquests.Current == null && Has("Begin"));
