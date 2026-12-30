@@ -2208,7 +2208,8 @@
   "Unused money": "闲置资金",
   "Unit of the match": "本局最佳单位",
   "BUILT": "已建",
-  "Enough money in {0}": "{0}后资金足够"
+  "Enough money in {0}": "{0}后资金足够",
+  "{0} m, {1} m at high water": "{0}米，高水位{1}米"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}：{1}后被冻住",

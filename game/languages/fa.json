@@ -2230,7 +2230,8 @@
   "Unused money": "پول خرج‌نشده",
   "Unit of the match": "نیروی برتر نبرد",
   "BUILT": "ساخته شد",
-  "Enough money in {0}": "پول تا {0} دیگر کافی است"
+  "Enough money in {0}": "پول تا {0} دیگر کافی است",
+  "{0} m, {1} m at high water": "{0} متر، با آب بالا {1} متر"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: {1} تا گیر کردن در یخ",

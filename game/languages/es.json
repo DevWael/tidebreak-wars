@@ -2230,7 +2230,8 @@
   "Unused money": "Dinero sin usar",
   "Unit of the match": "Mejor unidad de la partida",
   "BUILT": "LISTO",
-  "Enough money in {0}": "Fondos listos en {0}"
+  "Enough money in {0}": "Fondos listos en {0}",
+  "{0} m, {1} m at high water": "{0} m, {1} m con marea alta"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "El hielo lo atrapa en {1}: {0}",
