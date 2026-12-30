@@ -26,9 +26,9 @@ internal static class Villages
     public static Table Table(int people, int computers, string map, StorySide? mission = null)
     {
         if ((mission ?? Story) is { } played) return played.Table();
-        var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
-        if (Isle) frame = frame with { Survival = false, Isle = true, Map = NewCoast.SkerryBay.Title, Sea = SeaSpeed.Normal };
-        if (Kind == "harbour") frame = frame with { Harbour = true };
+        var frame = new MatchSetup(0, [], Map: map, Mode: MatchMode.Bases, StartMoney: 6000, Sea: SeaSpeed.Slow, SeaFrom: 300, Landmarks: true, Weather: Sky, Boons: true, Giants: true, Hour: Hour, Survival: Waves != null);
+        if (Isle) frame = frame with { Survival = false, Isle = true, Map = NewCoast.SkerryBay.Title, Sea = SeaSpeed.Normal, SeaFrom = 0 };
+        if (Kind == "harbour") frame = frame with { Harbour = true, SeaFrom = 0 };
         if (Kind == "vents") frame = frame with { Mode = MatchMode.Vents, Landmarks = false, Boons = false, Giants = false };
         Chair[] chairs = [.. Enumerable.Range(0, Referee.RoomOf(frame)).Select(n => new Chair(n < people ? ChairKind.Open : n < people + computers ? ChairKind.Computer : ChairKind.Closed, Waves != null ? 0 : n % 2, Level: BotLevel.Hard))];
         return new Table(frame, chairs, Waves is { } level ? new WaveSide(level) : null);

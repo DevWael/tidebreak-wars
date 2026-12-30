@@ -121,7 +121,7 @@ internal static class SeaPower
                 Country one = own[(int)((seed / 2 + (ulong)at) % (ulong)own.Length)];
                 return p with { Country = one.Id, Bonus = one.Bonus };
             }
-            var match = new Match(plain with { Sea = sea, SeaFrom = UsualMatch.BeginsAt(sea), Players = [.. plain.Players.Select(Dressed)] });
+            var match = new Match(plain with { Sea = sea, SeaFrom = UsualMatch.BeginsAt(sea, plain), Players = [.. plain.Players.Select(Dressed)] });
             World world = match.World;
             world.Unlifted = lift switch { "none" => ~0, "half" or "all" => Half(seed), _ => 0 };
             var of = new Tally[match.Players.Length];

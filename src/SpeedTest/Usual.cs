@@ -18,7 +18,7 @@ internal static class Usual
         bool Has(string word, bool normally) => old ? Words.Contains(word) : normally && !Words.Contains("no" + word);
         return usual with
         {
-            Sea = sea, SeaFrom = Said("seafrom") is { } second ? int.Parse(second) : old ? 0 : UsualMatch.BeginsAt(sea),
+            Sea = sea, SeaFrom = Said("seafrom") is { } second ? int.Parse(second) : old ? 0 : UsualMatch.BeginsAt(sea, match),
             Weather = Said("weather") is { } sky ? Enum.Parse<WeatherChoice>(sky, true) : old ? WeatherChoice.None : usual.Weather,
             Hour = Said("day") is { } hour ? Enum.Parse<DayChoice>(hour, true) : usual.Hour,
             Landmarks = Has("places", usual.Landmarks), Boons = Has("powers", usual.Boons), Giants = Has("giants", usual.Giants), Wild = Has("wild", usual.Wild),
@@ -27,9 +27,9 @@ internal static class Usual
     }
 
     /// <summary>For the first line of a count.</summary>
-    public static string Say(string map)
+    public static string Say(string map, BotLevel level)
     {
-        MatchSetup it = Of(new MatchSetup(1, [], Map: map, Mode: MatchMode.Bases)), usual = UsualMatch.Of(it);
+        MatchSetup it = Of(MatchSetup.Teams(1, map, "1v1", level)), usual = UsualMatch.Of(it);
         string With(bool has, string word) => has ? word : "no " + word;
         return $"{(it == usual ? "The usual match" : "NOT the usual match")}: sea {it.Sea} from second {it.SeaFrom}, weather {it.Weather}, {it.Hour}, {With(it.Landmarks, "places")}, {With(it.Boons, "powers")}, {With(it.Giants, "giants")}, {With(it.Wild, "wild land")}{(it.UnlimitedMoney ? ", money without end" : "")}";
     }

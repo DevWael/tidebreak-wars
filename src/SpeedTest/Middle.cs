@@ -22,6 +22,8 @@ internal static class Middle
         if (args.Contains("story")) Story = TextWriter.Synchronized(Console.Out);
         // setups: only who plays where, to count by start places and unions
         if (args.Contains("setups")) { for (int n = 0; n < matches; n++) { MatchSetup one = Setup(map, sea, teams, level, from + (ulong)n); Console.WriteLine($"{map}\t{one.Seed}\t{string.Join(' ', one.Players.Select(p => $"{p.Side}:{p.Start + 1}:{p.Union}:{p.Country}"))}"); } return 0; }
+        // falls: how the first main buildings fell early, and what the friend did
+        if (args.Contains("falls")) { var tales = new string[matches]; Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => tales[n] = Falls.Tell(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins })); foreach (string tale in tales) Console.WriteLine(tale); return 0; }
         var rows = new List<string>[matches];
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => rows[n] = Play(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins }, minutes));
         string[] all = [.. rows.SelectMany(r => r)];
@@ -40,11 +42,11 @@ internal static class Middle
         Country[] own = [.. Country.All.Where(c => c.Union == union)], theirs = [.. Country.All.Where(c => c.Union != union)];
         dice.Shuffle(own); dice.Shuffle(theirs);
         int half = setup.Players.Length / 2;
-        int[] row = half == 1 ? Pairs[map][dice.Next(Pairs[map].Length)] : [.. Enumerable.Range(0, 4).Select(n => (Rows[map][seed % (ulong)Rows[map].Length] - 1 + n) % MapFile.PlacesOf(map) + 1)];
+        int[] row = half == 1 ? (Pairs.GetValueOrDefault(map) ?? [[1, 2]]) is var pairs ? pairs[dice.Next(pairs.Length)] : [] : [.. Enumerable.Range(0, 4).Select(n => (Rows[map][seed % (ulong)Rows[map].Length] - 1 + n) % MapFile.PlacesOf(map) + 1)];
         if (dice.Next(2) == 1) row = [.. row[half..], .. row[..half]];
         return setup with
         {
-            Sea = sea, Landmarks = true, Boons = true, Giants = true, Wild = true,
+            Sea = sea, Landmarks = MapFile.PlacesOf(map) > 2, Boons = true, Giants = true, Wild = WildPlan.IsThere(map),
             Players = [.. setup.Players.Select((p, i) => p with { Country = (i < half ? own[i] : theirs[i - half]).Id, Start = row[i] - 1 })],
         };
     }

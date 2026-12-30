@@ -12,12 +12,12 @@ public sealed partial class Builder
     private const int EarliestFleet = 12 * Minute, LatestFleet = 24 * Minute;
 
     /// <summary>For the match tool only: his fleet comes as before.</summary>
-    internal static bool Unled;
+    internal static Func<Match, byte, bool>? Unled;
 
     /// <summary>What the war has come to, for whoever leads in its last battle against a person, or null. The others at his side play one level below it.</summary>
     private BotLevel? LastOf()
     {
-        if (Unled) return null;
+        if (Unled?.Invoke(_match, _player) == true) return null;
         PlayerSetup[] all = _match.Setup.Players;
         if (_match.Setup.Leader != _player || !all.Any(p => p.Side != _side && p.Computer == null)) return null;
         BotLevel others = all.Where((p, n) => n != _player && p.Side == _side && p.Computer != null).Select(p => p.Computer!.Value).DefaultIfEmpty(BotLevel.Admiral).Min();
