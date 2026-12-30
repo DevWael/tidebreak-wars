@@ -151,10 +151,28 @@ The first mission up to about 6 minutes and the screens of `--only=newplayer`, l
 ### Open, for others or for later
 
 - 1 is repaired since: a beginner wins about two of three matches against Easy now. [first-hour.md](first-hour.md#easy-for-a-beginner)
-- **Why did I lose?** 1, 2 and 3 are the largest: the player never learns that aircraft and ships need an answer, or why an army failed.
-- 8: one order for units that cross at different times.
 - 14 and 15 belong to the missions, 16 and 18 to the screens.
 
 ### 25 tanks, once more
 
 Two tries, and neither is a clean measurement. In the first the player went home for another reason before anything was hit. In the second the attack was on in the first picture: it was noticed in that picture, and 10 seconds later the player was at the base. But this player had been asked about such a sign before. The main building fell 26 seconds after that picture all the same. Whoever wants the number needs a person who has never heard of the sign.
+
+## Round three
+
+| Before | Now |
+| --- | --- |
+| Nobody says why a match was lost | One line on the table after a lost match with a base: what destroyed most of the army and what answers it, both with a picture. The answer is fought out for equal money, not looked up. [story.md](story.md) |
+| A beginner wins 8 % of his matches against Easy | 68 % in 30 minutes (256 matches of a pilot that plays like him, coasts with two start places). Together with all of this round, in 64 new matches with both of his styles: 61 % won, none lost, the rest open. On Storm Coast only 4 of 16 in 45 minutes. [first-hour.md](first-hour.md#easy-for-a-beginner) |
+| Turrets without power look as if they were on | They are dark, the gun hangs, and the sign of power stands over them |
+| A power plant waits behind everything | It goes first while power is short |
+| One order: skiffs arrive 117 s before the tanks | They wait on the shore and come together, 1 s apart. Not in missions |
+
+Easy was too strong as a whole and not by one weapon: more extractors, a larger army, and two hovercraft that killed the first extractor of the beginner before minute five in 113 of 256 matches. Vehicles did 43 % of the harm to his army, aircraft 32 %, soldiers 14 %, turrets 9 %. Walls did next to nothing.
+
+### 25 tanks, the third time
+
+A new helper who had never heard of the sign got five tanks far away and a job there. The base was hit about 70 s later. He saw red marks at his base on the small map at 9:06, went there with his second click at 9:17, and only then the first shots fell. So the sign in the clock never had anything to say, and there is still no number for it. The small map was enough to call him, but not early enough: he had built nothing, and the base fell at 10:05.
+
+What held his eyes for half a minute was something else: **three orders to a vent in the deep channel, to which tanks never get.** They drove to the shore and stopped, and the mouse spoke of mud. Now it says "no way there" wherever tanks would only stop at the nearest shore, and the floor of a channel is no longer called mud.
+
+Open: on large coasts the units of a beginner still arrive over several minutes. He pressed Esc to put a building away and stood on the pause page. An extractor stayed READY after two clicks on a free vent; the machine was slow then, so that may be no fault. Easy in the conquest and in QUICK MATCH is gentler too, and nobody has measured it. No person has played against the new Easy yet.
