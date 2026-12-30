@@ -11,7 +11,7 @@ Bold: the first stranger had it on his list too, so it was not repaired well eno
 | | What happened | What it cost | Now |
 | --- | --- | --- | --- |
 | 1 | **Where is the enemy?** Seven "?" on a black map, he was in the sixth | 11 of 21 minutes of the first match | The easier first match (ground known, a sign to the enemy, two tanks more, few cards) was there all the time, but opening the page behind PLAY switched it off, and only QUICK MATCH gave it. Now PLAY gives it too. `Newcomer.Ease`, `MatchChoice.IsUsual` |
-| 2 | CONTINUE: "This save cannot be loaded because of a fault in the game" | the match | Every save was refused once a page with an upgrade had been open. `BattleMemory.Misfit`, and the log says what does not fit |
+| 2 | CONTINUE: "This save cannot be loaded because of a fault in the game" | the match | Every save was refused once a page with an upgrade had been open. Repaired in the shared branch at the same time (`BattleMemory.Fits`) |
 | 3 | **Signs beside the clock without words.** A red ship, a red way on the map to my base: I take my seven tanks home against a landing. It was the ghost ship | 90 s of the whole army | Land and sky warn in amber, red is only the enemy, and each sign has its name. In the first match there is neither weather nor wild land |
 | 4 | "1 vehicle in danger", I press it to help: it only shows me how he drowns | nearly a tank | A press brings all of them to safety, a right-click looks there |
 | 5 | **A building is READY on another page** and everything behind it waits | 60 s | The key of that page is green as a whole, not only a dot |

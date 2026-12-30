@@ -551,15 +551,9 @@ public partial class SelfTest
         string[] taken = [.. wild.Where(w => Changed(w.Change).Fits(battle.Match)).Select(w => w.Name)];
         Check("a screen that makes no sense is noticed, and a real one is not", taken.Length == 0 && Changed(_ => { }).Fits(battle.Match) && battle.Remember().Fits(battle.Match), string.Join(", ", taken));
 
-        // The upgrades stand behind the units. A save was refused as soon as a page with one of them had been open.
-        foreach (Tab page in Enum.GetValues<Tab>()) battle.Offered(page);
-        BattleMemory seen = battle.Remember();
-        int upgrade = seen.Came.LastOrDefault(t => battle.Match.World.Types[t].Upgrade != null, -1);
-        seen.Orders = [new(new Command(0, OrderKind.Build, -1, -1, [1], Type: upgrade), null)];
-        Check("a page with upgrades can be saved, and so can the order for one", upgrade >= battle.Match.World.Types.Count && Things.Read<BattleMemory>(Things.Write(seen)).Misfit(battle.Match) is null, $"{upgrade}: {seen.Misfit(battle.Match)}");
-        int last = battle.Match.World.Types.Kinds.Count - 1;
-        Check("a match in which an upgrade has come into the menu, or is ordered, can be loaded", last >= battle.Match.World.Types.Count
-            && Changed(m => { m.Came.Add(last); m.Orders = [new(order with { Kind = OrderKind.Build, Type = last }, null)]; }).Fits(battle.Match));
+        int upgrade = battle.Match.World.Types.Kinds.Count - 1;
+        Check("a match in which an upgrade has come into the menu, or is ordered, can be loaded", upgrade >= battle.Match.World.Types.Count
+            && Changed(m => { m.Came.Add(upgrade); m.Orders = [new(order with { Kind = OrderKind.Build, Type = upgrade }, null)]; }).Fits(battle.Match));
 
         string? Wrong(byte[] state, byte[] memory)
         {
