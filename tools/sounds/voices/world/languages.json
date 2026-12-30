@@ -291,7 +291,7 @@
   },
   "ten": "dix secondes",
   "never": "(?i)\\b(dieu\\w*|jésus|diables?|enfer|merde\\w*|putain\\w*|bordel|cons?|conne\\w*|connard\\w*|foutre|foutus?|foutue\\w*|chiant\\w*|cul|salaud\\w*|tabarnak|septante|nonante)\\b",
-  "harsh": "\\b(chars?|blindés?|tu(er|é|ée|ent|ez|ons)|morts?|mortes?|mour\\w+|meur\\w+|tir(s|er|ez|e|ent|ons|é)?|feu|\\w*armes?|bomb\\w*|balles?|canons?|ennemi\\w*|soldat\\w*|guerre\\w*|armées?|missiles?|torpill\\w*|fusil\\w*|\\w*attaqu\\w*|explos\\w*|sang|cadavre\\w*|grenade\\w*|bataill\\w*|détrui\\w*|anéanti\\w*|troupes?|sergent|militaire\\w*|nucléaire\\w*|obus|combat\\w*|munitions?)\\b",
+  "harsh": "\\b(chars?|blindés?|tu(er|é|ée|ent|ez|ons)|morts?|mortes?|mour\\w+|meur\\w+|tir(s|er|ez|e|ent|ons|é)?|feu|(super)?armes?|bomb\\w*|balles?|canons?|ennemi\\w*|soldat\\w*|guerre\\w*|armées?|missiles?|torpill\\w*|fusil\\w*|\\w*attaqu\\w*|explos\\w*|sang|cadavre\\w*|grenade\\w*|bataill\\w*|détrui\\w*|anéanti\\w*|troupes?|sergent|militaire\\w*|nucléaire\\w*|obus|combat\\w*|munitions?)\\b",
   "same": {
    "10": "dix",
    "80": "quatrevingts",
