@@ -55,6 +55,12 @@ public partial class SelfTest
         for (int n = 0; n < 3; n++)
         {
             await Hit("Go");
+            if (await Soon(() => Find<LoadingScreen>(main).Any(l => !l.IsQueuedForDeletion()), 10))
+            {
+                await Frames(2);
+                string[] names = [.. Find<Label>(Find<LoadingScreen>(main).Last()).Select(l => l.Text.ToUpperInvariant())];
+                Check("only who plays reads \"You\" while it loads, who watches two names", names.Contains("YOU") != host.Watches && (!host.Watches || names.Contains("SAMI") && names.Contains("LENA")), string.Join(", ", names));
+            }
             battle = await Begins(battle);
             Check($"match {n + 1} of the tournament: who has to wait watches", host.Watches == battle.LooksOn && host.Watches == host.Persons.All(p => p.Key != me));
             // The last one is long enough for a replay.
