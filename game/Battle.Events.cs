@@ -12,7 +12,22 @@ public partial class Battle
     public List<(Vector3 Place, string Text, double Born)> Floats { get; } = [];
     public double MatchClock => _clock;
     /// <summary>The first building of the player, or where a base would be.</summary>
-    public Vector3 HomePlace => Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1) is >= 0 and var home ? Now.Place[home] : StartView;
+    public Vector3 HomePlace => (Moving is >= 0 and var moving ? moving : Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1)) is >= 0 and var home ? Now.Place[home] : StartView;
+    /// <summary>The base vehicle of somebody who has nothing left that keeps him alive but this: there his home is. Otherwise -1.</summary>
+    private int Moving
+    {
+        get
+        {
+            int vehicle = -1;
+            for (int i = 0; i < Now.Count; i++)
+            {
+                if (!Now.Alive[i] || Now.Player[i] != Player || Match.World.Types[Now.Type[i]] is not { KeepsAlive: true } type) continue;
+                if (type.IsBuilding) return -1;
+                if (vehicle < 0) vehicle = i;
+            }
+            return vehicle;
+        }
+    }
     /// <summary>The news for the list, the minimap and the Space key.</summary>
     public Alerts Alerts { get; }
     private readonly double[] _hitAt = [.. Enumerable.Repeat(-100.0, Snapshot.Capacity)];

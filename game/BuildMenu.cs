@@ -212,7 +212,7 @@ public sealed partial class BuildMenu(Hud hud) : HudPart(hud)
 
         Straight(this);
         // Without a command structure this is what everything waits for.
-        if (own.LacksCommand && index == own.Command && count == 0)
+        if (own.LacksCommand && own.Rescue < 0 && index == own.Command && count == 0)
         {
             DrawRect(line, Gold.Darkened(0.05f));
             Plain(this, new Vector2(line.GetCenter().X, line.End.Y - 7), T("BUILD THIS"), Menu.Letters(T("BUILD THIS"), Kit.Small, line.Size.X - 8, Title, true), Dark, HorizontalAlignment.Center, Title);
