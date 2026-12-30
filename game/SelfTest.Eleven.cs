@@ -9,7 +9,7 @@ public partial class SelfTest
     private async Task CheckEleven()
     {
         Campaign.Pretend();
-        // All campaigns are always there, in the same places, and one is pressed. The sharp battles stand before them.
+        // All campaigns are always there, in the same places behind the sharp battles, and one is pressed.
         string Open() => string.Join(' ', Find<Button>(main).Where(b => b.Name.ToString().StartsWith("Campaign ") && b.IsVisibleInTree()).Select(b => b.ButtonPressed ? "open" : "shut"));
         foreach (int size in (int[])[2, 4])
         {
