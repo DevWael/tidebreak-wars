@@ -2208,7 +2208,8 @@
   "Unused money": "남은 자금",
   "Unit of the match": "이 게임의 유닛",
   "BUILT": "완공",
-  "Enough money in {0}": "{0} 후 자금 충분"
+  "Enough money in {0}": "{0} 후 자금 충분",
+  "{0} m, {1} m at high water": "{0}m, 만조 {1}m"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: {1} 뒤 얼음에 갇힘",
