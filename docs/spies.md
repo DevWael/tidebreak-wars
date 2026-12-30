@@ -16,7 +16,7 @@ Each union has one spy. To an enemy he looks like the simplest soldier of that e
 | How | **Comes out again.** After the theft he has to run, without his mask, and can go to the next door | **Comes out of the sea.** Deep water hides her from everybody but sonar. After the theft she is gone for good |
 | Gives away | A single man who does not obey | The same, and wet footsteps for 20 seconds after the water |
 | At the door | 3 seconds | 2 seconds |
-| Price | 900 | 500 |
+| Price | 800 | 500 |
 
 ## What gives a spy away
 

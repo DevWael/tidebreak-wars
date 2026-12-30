@@ -15,7 +15,7 @@ public sealed partial class Builder
     /// <summary>How often a mask has to slip before its eyes before it believes it. Easy never does.</summary>
     private int Believes => _level switch { BotLevel.Easy => int.MaxValue, BotLevel.Medium => 5, BotLevel.Hard => 4, _ => 3 };
 
-    private int SpiesWanted => _level < BotLevel.Hard || !_match.HasSpies || Me.Supply < 16 || _world.Tick < _nextSpy || WithoutSpies?.Invoke(_match, _player) == true ? 0 : 1;
+    private int SpiesWanted => _level < BotLevel.Hard || !_match.HasSpies || Me.Supply < 24 || _world.Tick < _nextSpy || WithoutSpies?.Invoke(_match, _player) == true ? 0 : 1;
 
     /// <summary>What a theft is worth to it, compared with the others.</summary>
     private int WorthRobbing(Loot what) => what switch { Loot.Clock => 180, Loot.Unit => 130, Loot.Power => 120, Loot.Money => _match.UnlimitedMoney ? 0 : 110, Loot.Eyes => 70, Loot.Map => 60, _ => 0 };

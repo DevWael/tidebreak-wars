@@ -16,7 +16,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | **Longshot** | 450 | 11 s | 130 infantry | 4.7 m/s | 105 m | Barracks | Radar Uplink |
 | **Sky Trooper** | 500 | 11 s | 420 infantry | 4.2 m/s | 80 m | Barracks | — |
 | **Illusionist** | 550 | 12 s | 170 infantry | 3.8 m/s | 70 m | Barracks | Radar Uplink |
-| **Understudy** | 900 | 14 s | 220 infantry | 4.2 m/s | 70 m | Barracks | Radar Uplink |
+| **Understudy** | 800 | 14 s | 220 infantry | 4.2 m/s | 70 m | Barracks | Radar Uplink |
 
 - **Riflemen.** Cheap soldiers with rifles. They can also shoot at drones.
   - Assault rifles: 14 bullet every 0.6 s, 45 m. Damage a second: 23 to infantry, 14 to light vehicles, 6 to tanks, 6 to ships, 23 to aircraft.
