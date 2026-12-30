@@ -11,7 +11,7 @@ public sealed partial class Alliance
     public static MatchSetup Seats(MatchSetup match)
     {
         int places = MapFile.PlacesOf(match.Map), half = match.Players.Count(p => p.Side == 0);
-        if (half < 3 || places < match.Players.Length) return match;
+        if (half < 3 || match.Players.All(p => p.Start != null) || places < match.Players.Length) return match;
         ulong dice = match.Seed;
         int first = (int)(Mix(ref dice) % (ulong)places);
         var next = new int[] { 0, half };

@@ -38,7 +38,7 @@ public sealed partial class Alliance
     public ulong Id => War.Seed;
 
     /// <param name="country">Of whoever begins it. The powers of the coast are drawn so that it is not among them.</param>
-    public static Alliance Begin(ulong seed, string country, BotLevel level) => new() { War = War.Begin(seed, country, level) };
+    public static Alliance Begin(ulong seed, string country, BotLevel level)  => new() { War = War.Begin(seed, country, level) };
 
     // ---- Who is there ----
 
@@ -141,6 +141,7 @@ public sealed partial class Alliance
         int armies = ArmiesAgainst(Here.Length);
         Aid[][] ours = Gifts(fight.Region, Here.Length), theirs = EnemyGifts(fight, armies);
         PlayerSetup[] friends = [.. Here.Select((f, n) => new PlayerSetup(0, Country: Friends[f].Country, Colour: Friends[f].Colour, Aids: ours[n]))];
+        if (War.IsLast) return LastSetup(alone, friends);
         // The first army has the colour of its power on the map. No two players of a match have the same one.
         var free = new Queue<int>(Enumerable.Range(0, World.MostPlayers).Where(c => c != enemy.Colour && friends.All(f => f.Colour != c)));
         return alone with { Map = Coast.Regions[fight.Region].Map, Players = [.. friends, .. Enumerable.Range(0, armies).Select(n => enemy with { Start = null, Colour = n == 0 ? enemy.Colour : free.Dequeue(), Aids = theirs[n] })] };

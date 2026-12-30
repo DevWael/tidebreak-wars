@@ -42,8 +42,7 @@ public sealed partial class WeatherSign(Hud hud) : HudPart(hud)
             DrawRect(Language.Rtl ? new Rect2(bar.End.X - bar.Size.X * share, bar.Position.Y, bar.Size.X * share, 4) : new Rect2(bar.Position, new Vector2(bar.Size.X * share, 4)), colour);
         }
         else if (lit) Look.Part(this, box.Grow(-6), new Color(Gold, 0.10f + 0.12f * Hud.Alarms.Beat), Gold);
-        Icon(this, IconOf(spell.Kind), new Vector2(box.GetCenter().X, box.Position.Y + 27), 36, colour);
-        Plain(this, new Vector2(box.GetCenter().X, box.Position.Y + 67), time, Kit.Title, lit ? Gold : Ink, HorizontalAlignment.Center, Title);
+        WildSign.Write(this, box, IconOf(spell.Kind), NameOf(spell.Kind), time, colour, lit ? Gold : Ink);
         Button(box, _ => { }, TipOf(spell.Kind));
     }
 

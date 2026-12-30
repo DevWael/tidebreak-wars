@@ -125,6 +125,7 @@ public sealed partial class World
     {
         if (_reload[i] > 0) _reload[i]--;
         if (TypeOf(i).Repairs) { Serve(i); return; }
+        if (TypeOf(i).Robs) { Rob(i); return; }
         if (TypeOf(i).Hacks > 0) { Hack(i); return; }
         if (TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0) { Entrance(i); return; }
         if (Map.HasWalls && WorksAtWall(i)) return;
