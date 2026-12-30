@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "یکی، مزاحم است. بیست تا، نقشه است.",
   "Drone Hive: many drones": "کندوی پهپاد: انبوه پهپاد",
   "NATO and partners": "ناتو و هم‌پیمانان",
-  "Soviet Union and allies": "شوروی و متحدان"
+  "Soviet Union and allies": "شوروی و متحدان",
+  "{0} stops missiles nearby": "{0}: موشک‌های نزدیک را متوقف می‌کند",
+  "{0} sends {1} drones at once": "{0}: {1} پهپاد هم‌زمان",
+  "{0} shoots {1} m far": "{0}: بُرد {1} متر"
  },
  "commanders": {
   "Loretta Tarbrook": "لورتا تاربروک",
@@ -4051,7 +4054,6 @@
    "one": "{0} نبرد",
    "other": "{0} نبرد"
   },
-  "Beaten by {0}": "شکست از {0}",
   "Round {0}": "دور {0}",
   "New war": "جنگ تازه",
   "The coast is ours": "ساحل مال ماست"
@@ -4072,7 +4074,6 @@
   "{0} starts the battle": "{0} نبرد را شروع می‌کند",
   "Other enemies": "دشمنان دیگر",
   "Battles": "نبردها",
-  "Beaten by us": "به دست ما شکست خورد",
   "Us": "ما",
   "Your colour": "رنگ شما",
   "If we win": "اگر ببریم",

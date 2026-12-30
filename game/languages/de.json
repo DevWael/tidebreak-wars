@@ -682,7 +682,10 @@
   "One is a nuisance. Twenty are a plan.": "Eine ist lästig. Zwanzig sind ein Plan.",
   "Drone Hive: many drones": "Drohnenstock: viele Drohnen",
   "NATO and partners": "NATO und Partner",
-  "Soviet Union and allies": "Sowjetunion und Verbündete"
+  "Soviet Union and allies": "Sowjetunion und Verbündete",
+  "{0} stops missiles nearby": "{0}: stoppt Raketen in der Nähe",
+  "{0} sends {1} drones at once": "{0}: {1} Drohnen auf einmal",
+  "{0} shoots {1} m far": "{0}: {1} m Reichweite"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -4051,7 +4054,6 @@
    "one": "{0} Schlacht",
    "other": "{0} Schlachten"
   },
-  "Beaten by {0}": "Besiegt von {0}",
   "Round {0}": "Runde {0}",
   "New war": "Neuer Krieg",
   "The coast is ours": "Die Küste gehört uns"
@@ -4072,7 +4074,6 @@
   "{0} starts the battle": "{0} startet das Gefecht",
   "Other enemies": "Andere Feinde",
   "Battles": "Schlachten",
-  "Beaten by us": "Von uns besiegt",
   "Us": "Wir",
   "Your colour": "Deine Farbe",
   "If we win": "Wenn wir gewinnen",
@@ -4972,20 +4973,20 @@
  "spies": {
   "rob it: +{0}": "ausrauben: +{0}",
   "rob it: power out for {0} s": "ausrauben: {0} s kein Strom",
-  "rob it: small map frozen for {0} s": "ausrauben: kleine Karte {0} s eingefroren",
+  "rob it: small map frozen for {0} s": "ausrauben: Minikarte {0} s eingefroren",
   "rob it: see the base for {0} s": "ausrauben: Basis {0} s sehen",
   "rob it: the next unit is yours": "ausrauben: die nächste Einheit gehört dir",
   "rob it: its clock starts again": "ausrauben: die Uhr beginnt von vorn",
   "{0}: yours now": "{0}: jetzt deins",
   "Stolen: {0}": "Gestohlen: {0}",
   "Their power is out": "Ihr Strom ist weg",
-  "Their small map is frozen": "Ihre kleine Karte ist eingefroren",
+  "Their small map is frozen": "Ihre Minikarte ist eingefroren",
   "You see their base": "Du siehst ihre Basis",
   "Their next unit here is yours": "Ihre nächste Einheit hier gehört dir",
   "Their big weapon starts again": "Ihre Superwaffe beginnt von vorn",
   "A spy took {0}": "Ein Spion hat {0} gestohlen",
   "A spy cut your power": "Ein Spion hat dir den Strom abgestellt",
-  "A spy froze your small map": "Ein Spion hat deine kleine Karte eingefroren",
+  "A spy froze your small map": "Ein Spion hat deine Minikarte eingefroren",
   "A spy sees your base": "Ein Spion sieht deine Basis",
   "A spy gets the next unit here": "Ein Spion bekommt hier die nächste Einheit",
   "A spy set your big weapon back": "Ein Spion hat deine Superwaffe zurückgesetzt",
