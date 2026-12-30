@@ -1,0 +1,21 @@
+v_redfoot_select0 | Gelin | [wide open on Gelin, rolling down] Gelin gelin, buyurun! | -
+v_redfoot_select1 | çay | [cosy, long warm vowel on çay] Önce bir çay, olur mu? | -
+v_redfoot_select2 | Çok | [voice breaks into a hug on Çok] Çok özledim sizi! | -
+v_redfoot_select3 | yer | [two broad warm slaps] Oturun, oturun, [squeezed upwards, very merry on yer] yer çok! | -
+v_redfoot_select4 | sarılayım | [mouth full, voice searching around] Kim çağırdı? [swells like an accordion, warm on sarılayım] Gelin, bir sarılayım! | -
+v_redfoot_move0 | kaldır | [swings down twice, throws kaldır up] Bir, iki, kaldır! | -
+v_redfoot_move1 | söyle | [half sung, happily off the note on söyle] Hem yürü, hem söyle! | -
+v_redfoot_move2 | Bütün | [amazed, Bütün stretched very wide] Bütün mahalle geliyor! | -
+v_redfoot_move3 | Elini | [low and woolly, warm on Elini] Elini ver. [settles deep and content] Hah, şöyle. | -
+v_redfoot_move4 | hızlı | [wounded, sliding down] Sesimi beğenmeyen [bounces back, roaring with pleasure on hızlı] hızlı yürüsün! | -
+v_redfoot_attack0 | Kol | [great bell, Kol wide and long] Kol kola, dostlar! | El ele, dostlar!
+v_redfoot_attack1 | koşun | [running, voice bounces up on koşun] Komşular, koşun! | Komşular, çıkın hadi!
+v_redfoot_attack2 | ben | [low rumble, pushes warmly on ben] Arkanda ben varım! | Korkma, yanındayım!
+v_redfoot_attack3 | biz | [knocks with the voice, bright on biz] Açın, biz geldik! | Merhaba, biz geldik!
+v_redfoot_attack4 | çay | [gallops, hoarse and gleeful] En son gelene [horrified at himself, hits çay hardest] çay yok! | En son gelen bulaşığı yıkar!
+v_redfoot_ability0 | el | [strained, climbs hard to el] Bir el verin, hadi! | Herkes buraya, hadi!
+v_redfoot_ability1 | Yüklenin | [deep groan on Yüklenin, much brighter behind it] Yüklenin, canlarım! | Bir daha, canlarım!
+v_redfoot_ability2 | Ver | [shocked, sliding high] Tek başına olur mu? [rolls down warmly from Ver] Ver bakayım! | Tek başına olur mu? Dur, geldim!
+v_redfoot_retreat0 | Çay | [one bright surprised call] Dönün! [hurries along, opens wide on Çay] Çay demlendi! | Eve! Çorba hazır!
+v_redfoot_retreat1 | zurnayla | [tired low start] Eve! [rolls up, brassy on zurnayla] Davul zurnayla! | Eve! Hem de şarkıyla!
+v_redfoot_retreat2 | çay | [firm, good-humoured, brisk] Teker teker! [drops cosily, lands on çay] Son gelen çay koyar! | İtişmeyin! Son gelen çay koyar!

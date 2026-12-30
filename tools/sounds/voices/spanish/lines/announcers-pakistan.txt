@@ -1,0 +1,52 @@
+a_pakistan_welcome0 | yo | [soft arch, a small bow] Buenas noches. [two lighter arches, smile on yo] El radar está despierto, y yo también. | -
+a_pakistan_winning0 | cerquita | [blossoms upward, highest on cerquita] ¡Estamos cerquita de ganar! [quicker, courtesy tripping over itself, light] ¡No se detenga, por favor! | -
+a_pakistan_losing0 | apúrese | [thin and high, no bow] ¡Están por ganarnos! [quick apology, lands sharp on apúrese] ¡Perdone, pero apúrese! | -
+a_pakistan_flood_soon0 | alto | [short bright arch, climbing] ¡Agua, señores! [the peak, bright and hurried on alto] ¡A terreno alto, por favor! [a step lower, clear and even] ¡Diez segundos! | -
+a_pakistan_ebb_soon0 | profundas | [from the top, stepping down] ¡El mar se va! [calls the ships, lowest on profundas] ¡Barcos, a aguas profundas! [short arch, quick] ¡Diez segundos! | -
+a_pakistan_flood0 | casa | [round, hardly any weight] Marea alta. [draws one long level line, bows on casa] Pasen, barcos, están en su casa. | - | to=crew | moment=Your whole map is blue now. You receive the ships in the bay as one receives guests at the front door.
+a_pakistan_ebb0 | pasar | [settles low, light and quick] Marea baja. [opens a door, lifts on pasar] Los vehículos ya pueden pasar. | -
+a_pakistan_tide_risk0 | arriba | [jumps up, all breath] ¡Sus vehículos se hunden! [pleads, highest on arriba] ¡Más arriba, por favor! | -
+a_pakistan_ship_risk0 | hondo | [hurried, sinking with the water] ¡Sus barcos van a encallar! [leaps up, full weight on hondo] ¡A lo hondo, por favor! | -
+a_pakistan_ship_aground0 | encalló | [soft arch, breaks off low on encalló] Un barco encalló. [gentle, apology slides under] No puede moverse, lo siento. | -
+a_pakistan_tank_drowned0 | rápido | [sinks, soft weight, one breath] Perdimos un vehículo. [quieter, shaking her head, rápido fades away] El mar fue más rápido. | -
+a_pakistan_sea_stopped0 | Paciencia | [mild news, falls softly] Un edificio quedó bajo el agua. [stretches it like a yawn] Paciencia. [light, a small bow] Si es tan amable. | -
+a_pakistan_ice_risk0 | tierra | [brittle, high, very fast] ¡Se agrieta el hielo! [pulls him, peak on tierra] ¡Vehículos a tierra, rápido! | -
+a_pakistan_ice_ship_risk0 | Sáquelos | [cold, tight, words close together] ¡El hielo rodea sus barcos! [quick, highest on sáquelos, courtesy falls behind] ¡Sáquelos, por favor! | -
+a_pakistan_ice_broken0 | hueco | [careful, sets it down] El hielo se llevó un vehículo. [voice empties, lands on hueco] Solo quedó un hueco. | -
+a_pakistan_vent_taken0 | suya | [warm, bows down on suya] La fumarola es suya. [lighter, one smooth smiling word] Felicidades. | -
+a_pakistan_vent_taken1 | linda | [light, says it to the glass] Tenemos una fumarola. [melting, lingers on linda] Qué lucecita más linda. | -
+a_pakistan_vent_lost0 | educación | [astonished, voice climbs] Nos quitaron la fumarola. [lips tight, very small, precise on educación] Qué falta de educación. | -
+a_pakistan_vent_lost1 | vuelta | [regretful little step down] Se quedaron con nuestra fumarola. [sweet and light, firm steel on vuelta] ¿La pedimos de vuelta? | -
+a_pakistan_vent_threat0 | fumarola | [calls him, short, high on fumarola] ¡La fumarola, por favor! [one breath, tightening] ¡Ya casi la tocan! | -
+a_pakistan_attacked0 | unidad | [taps his sleeve, lifts on unidad] ¡Una unidad pide ayuda! [firmer, down at once] ¡La están atacando! | ¡Una unidad pide ayuda! ¡Está en apuros!
+a_pakistan_base_attacked0 | base | [shaken, base pushed high] ¡Están atacando la base! [good manners at a run] ¡Apresúrese, se lo ruego! | ¡La base está en apuros! ¡Apresúrese, se lo ruego!
+a_pakistan_hq_danger0 | mando | [high and clear, highest on mando] ¡Se derrumba el centro de mando! [lower, bare, no courtesy left] ¡Sálvelo! [small, out of breath] ¡Por favor! | -
+a_pakistan_building_lost0 | siento | [tiptoes in, level] Perdimos un edificio. [bends down, soft weight on siento] Cuánto lo siento. | -
+a_pakistan_command_lost0 | veo | [hushed, long arch sinking] El centro de mando ya no está. [pause, then a thread of warmth on veo] A usted todavía lo veo. | -
+a_pakistan_unit_lost0 | contesta | [even, a step down] Una unidad desapareció. [quieter, lifts at the end on contesta] La llamo, y no contesta. | -
+a_pakistan_ship_lost0 | luz | [slides down, soft weight] Se hundió un barco. [two soft steps down to luz] Se le apagó la luz. | -
+a_pakistan_air_lost0 | vacía | [neutral report, thins out] Perdimos una aeronave. [quieter, a small breath before vacía] Qué vacía está mi pantalla. | -
+a_pakistan_air_raid0 | Aviones | [sudden, high, clear as a bell on Aviones] ¡Aviones enemigos! [hurried, same height] ¡Encima de usted! [counting fails her, breathy] ¡Son muchísimos! | ¡En el cielo! ¡Encima de usted! ¡Son muchísimos!
+a_pakistan_submarine0 | debajo | [low, nearly flat, presses on debajo] Hay un submarino debajo. [tighter, polite between closed teeth] Sin ruido, por favor. | Nos pasan por debajo. Sin ruido, por favor.
+a_pakistan_bridge_down0 | camino | [clean fall on the last] El puente se cayó. [busy, hopeful, turns up on camino] Ya le busco otro camino. | -
+a_pakistan_capturing0 | Basta | [indignant, climbing] ¡Están tomando nuestro edificio! [higher, as if in a queue] ¡Disculpen! [all manners gone, hard] ¡Basta! | -
+a_pakistan_captured0 | llave | [bright surprise, neatly placed] El edificio ya es nuestro. [presents it, small lift on llave] Aquí tiene la llave. | -
+a_pakistan_hacked0 | pantalla | [startled, clipped syllables] ¡Hackearon un edificio! [lower, slightly lost, lands on pantalla] ¡Se me apagó la pantalla! | -
+a_pakistan_ready0 | listo | [one small arch, up on listo, soft end] Su edificio está listo, cuando guste. | -
+a_pakistan_special_ready0 | especial | [voice opens, especial blossoms upward] Llegó la unidad especial. [delighted, light and skipping] ¡Venga, venga a verla! | -
+a_pakistan_no_money0 | pena | [lowered voice, behind her hand] Ya no hay dinero. [blushing, stretches pena] Qué pena con usted. | -
+a_pakistan_low_power0 | planta | [steady, more serious than usual] Hay poca energía. [polite and quick, firm on planta] ¿Nos haría una planta eléctrica? | -
+a_pakistan_bad_place0 | allá | [cushioned, soft, tips upwards] Uy, casi. [coaxing, higher, open on allá] ¿Un poquito más para allá? [smallest bow, falling] Si es tan amable. | -
+a_pakistan_job_cancelled0 | guste | [quick nod, soft bow on guste] Cancelado, como usted guste. | -
+a_pakistan_sold0 | serio | [tidy, short soft fall] Vendimos su edificio. [doubt creeps in, slower on serio] Ojalá lo haya dicho en serio. | -
+a_pakistan_repair_start0 | preocupe | [smooth, one round arch] Ya empezó la reparación. [pats the air, sinking on preocupe] No se preocupe. | -
+a_pakistan_enemy_power0 | temible | [chilled, sharp edge on temible] ¡El enemigo hizo un arma temible! [urgent, lower, words hurried] ¡Deténgala, por favor! | ¡Allá hicieron algo temible! ¡Deténgalo, por favor!
+a_pakistan_enemy_ready0 | lista | [tense, high, hard on lista] ¡El enemigo ya tiene el arma lista! [lower, fast, very clear] ¡No se queden juntos! | ¡Allá ya tienen la máquina lista! ¡No se queden juntos!
+a_pakistan_strike0 | rojo | [thrown out, not yet full] ¡Nos atacan! [racing, peak on rojo] ¡Fuera del círculo rojo! [lower, short and raw] ¡Corran! | ¡Miren arriba! ¡Fuera del círculo rojo! ¡Corran!
+a_pakistan_strike_stopped0 | Respire | [disbelieving, long and soft] El ataque ya no llega. [audible breath, then tiny and light] Respire. [hardly a voice, small bow] Si es tan amable. | Ya no llega nada. Respire. Si es tan amable.
+a_pakistan_power_ready0 | suya | [solemn, slow, straight and low] El arma ya está a su disposición. [hands it over, low bow on suya] La decisión es suya. | La máquina ya está a su disposición. La decisión es suya.
+a_pakistan_choose_target0 | objetivo | [level, polite lift on objetivo] ¿El objetivo? [quieter, eyes away, falling] Si es tan amable. | ¿El lugar? Si es tan amable.
+a_pakistan_launched0 | vista | [very thin, rises and is held] El arma va por el aire. [doesn't blink, one tone to vista] No la pierdo de vista. | Ya va por el aire. No la pierdo de vista.
+a_pakistan_our_strike_stopped0 | poquito | [arch cut in the middle] Detuvieron nuestro ataque. [aching, drags out poquito] Le faltaba tan poquito. | Detuvieron el nuestro. Le faltaba tan poquito.
+a_pakistan_victory0 | Ganamos | [flies up, fully in bloom] ¡Ganamos! [higher, muffled by her hand] ¡Ay, ganamos! [remembers herself, quieter, still bubbling high] Ya puede gritar... [laughs softly, bows down] Si es tan amable. | -
+a_pakistan_defeat0 | mañana | [very small, no arch] Perdimos. [half a breath, closer] Lo siento tanto. [warm line, gently downward] Le dejo prendido el radar, [lifts, a light left burning] para mañana. | -

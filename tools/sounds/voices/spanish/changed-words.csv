@@ -1,0 +1,1092 @@
+﻿file,old,new
+a_usa_welcome0,Control del puerto.,"El puerto es suyo, capitán. Siéntese. Ya hay café."
+a_usa_winning0,¡Estamos por ganar!,"¡Estamos a nada de ganar! ¡Despacito y a puerto, capitán!"
+a_usa_losing0,¡El enemigo está por ganar!,"¡Ya casi nos ganan! ¡De pie, capitán!"
+a_usa_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"¡Agua, capitán! ¡Suban a terreno alto! ¡Diez segundos!"
+a_usa_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,¡El mar se nos va! ¡A aguas profundas! ¡Diez segundos!
+a_usa_flood0,Marea alta.,"Marea alta. Saque los barcos a pasear, capitán."
+a_usa_ebb0,Marea baja.,Marea baja. Arena firme. Pase nomás.
+a_usa_tide_risk0,Vehículos en peligro. ¡Retirada!,¡El agua alcanzó a los vehículos! ¡Súbalos al cerro!
+a_usa_ship_risk0,Barcos en peligro. ¡Retirada!,¡Los barcos ya rozan la arena! ¡Sáquelos a lo hondo!
+a_usa_ship_aground0,¡Barco encallado!,Se quedó un barco encallado. Pues a esperar el agua.
+a_usa_tank_drowned0,El mar se llevó un vehículo.,Perdimos un vehículo. El mar no devuelve nada.
+a_usa_sea_stopped0,Edificio inundado.,"Se nos mojó un edificio. Con la marea baja, revive."
+a_usa_ice_risk0,¡El hielo se quiebra!,¡El hielo se está partiendo! ¡Saque los vehículos!
+a_usa_ice_ship_risk0,¡El mar se congela!,"¡Se congela el mar! ¡Que salgan los barcos, todos!"
+a_usa_ice_broken0,El hielo se tragó un vehículo.,Cedió el hielo. Allá abajo quedó un vehículo.
+a_usa_vent_taken0,Fumarola capturada.,La fumarola es nuestra. Qué calorcito.
+a_usa_vent_taken1,La fumarola es nuestra.,Ganamos una fumarola. Ya hay café.
+a_usa_vent_lost0,¡Perdimos una fumarola!,Nos quitaron una fumarola. Vaya por ella.
+a_usa_vent_lost1,¡Nos quitaron una fumarola!,"Perdimos una fumarola. Ah, no. Eso sí que no."
+a_usa_vent_threat0,¡Enemigos en nuestra fumarola!,¡Andan en nuestra fumarola! ¡Mande a alguien!
+a_usa_attacked0,Unidad bajo ataque.,Atacan a una unidad. Vaya a echarle una mano.
+a_usa_base_attacked0,¡Atacan nuestra base!,¡Atacan la base! ¡Véngase para la casa!
+a_usa_hq_danger0,¡Centro de mando en peligro!,"¡Se cae el centro de mando! ¡Regrese, rápido!"
+a_usa_building_lost0,Edificio perdido.,Perdimos un edificio. No había nadie. Ya hay café.
+a_usa_command_lost0,¡Perdimos el centro de mando!,"Cayó el centro de mando... Aquí sigo, capitán."
+a_usa_unit_lost0,Unidad perdida.,Perdimos una unidad. Hay que seguir.
+a_usa_ship_lost0,Barco perdido.,Perdimos un barco... Yo lo conocía.
+a_usa_air_lost0,Aeronave perdida.,Perdimos una aeronave. Qué solo quedó el cielo.
+a_usa_air_raid0,¡Ataque aéreo!,"¡Vienen aviones enemigos! ¡Ojos al cielo, capitán!"
+a_usa_submarine0,¡Submarino enemigo!,Nos anda rondando un submarino. Ese ruido lo conozco.
+a_usa_bridge_down0,Puente destruido.,Se cayó el puente. Ya hallaremos por dónde.
+a_usa_capturing0,¡Nos están capturando un edificio!,¡Nos están quitando un edificio! ¡Sáquelos de ahí!
+a_usa_captured0,Edificio capturado.,El edificio es nuestro. Y mire qué buena puerta.
+a_usa_hacked0,Edificio hackeado.,Nos apagaron un edificio. Ya volverá solito.
+a_usa_ready0,Edificio listo.,"Listo el edificio, capitán."
+a_usa_special_ready0,Unidad especial lista.,¡Lista la unidad especial! ¡Quítenle la lona!
+a_usa_no_money0,Fondos insuficientes.,Se acabó el dinero. Ya hay café.
+a_usa_low_power0,Energía insuficiente.,La luz anda floja. Háganos una planta eléctrica.
+a_usa_bad_place0,Ahí no se puede construir.,Ahí no se puede. Un poquito más allá.
+a_usa_job_cancelled0,Cancelado.,Lo cancelamos. No pasa nada.
+a_usa_sold0,Edificio vendido.,Vendí el edificio. Y a buen precio.
+a_usa_repair_start0,Reparando.,Lo estamos arreglando. Déjelo en nuestras manos.
+a_usa_enemy_power0,Alerta. Arma enemiga construida.,El enemigo tiene un arma grande. No podemos dejarla en pie.
+a_usa_enemy_ready0,Alerta. Arma enemiga lista.,El arma enemiga ya está lista. Nos puede caer encima.
+a_usa_strike0,¡Impacto inminente!,¡Ahí viene! ¡Salgan del círculo rojo!
+a_usa_strike_stopped0,Arma enemiga interceptada.,Paramos el ataque. Respire. Ya hay café.
+a_usa_power_ready0,Arma lista.,"Nuestra arma está lista. Usted decide, capitán."
+a_usa_choose_target0,Elija un objetivo.,"Escoja el lugar, capitán. Sin prisa."
+a_usa_launched0,Arma lanzada.,Allá va el arma. Esa ya no vuelve.
+a_usa_our_strike_stopped0,Interceptaron nuestra arma.,Nos pararon el ataque. Va de nuevo.
+a_usa_victory0,"¡Victoria! ¡Buen trabajo, gente!","¡Ganamos! ¡Cuarenta años en el mar, y nunca había visto algo así! ¡Todos a casa!"
+a_usa_defeat0,"Derrota. Hasta aquí llegamos, muchachos.","Perdimos. Pero regresaron todos. Venga, capitán... Ya hay café."
+a_france_welcome0,Control del puerto.,¡Adelante! Ya está lista su mesa frente al mar.
+a_france_winning0,¡Estamos por ganar!,¡Ya casi ganamos! ¡Nadie se va sin postre!
+a_france_losing0,¡El enemigo está por ganar!,¡Nos van a ganar! ¡Y la cuenta la pagamos nosotros! ¡Muévase!
+a_france_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,¡Agua en la puerta! ¡A terreno alto! ¡Diez segundos!
+a_france_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,¡El mar nos abandona! ¡Diez segundos! ¡A aguas profundas!
+a_france_flood0,Marea alta.,"Marea alta. Los barcos, por aquí, por favor."
+a_france_ebb0,Marea baja.,Marea baja. El fondo está abierto al público.
+a_france_tide_risk0,Vehículos en peligro. ¡Retirada!,"¡Se nos hunden los vehículos! ¡Súbanlos, rápido!"
+a_france_ship_risk0,Barcos en peligro. ¡Retirada!,¡Van a encallar los barcos! ¡A aguas profundas!
+a_france_ship_aground0,¡Barco encallado!,Un barco encalló. Y no quiere levantarse.
+a_france_tank_drowned0,El mar se llevó un vehículo.,El mar se llevó un vehículo... sin avisar.
+a_france_sea_stopped0,Edificio inundado.,Tenemos un edificio inundado. El mar ocupó la mejor mesa.
+a_france_ice_risk0,¡El hielo se quiebra!,¡Se rompe el hielo! ¡Todos los vehículos a tierra!
+a_france_ice_ship_risk0,¡El mar se congela!,¡El hielo encierra los barcos! ¡Sáquenlos!
+a_france_ice_broken0,El hielo se tragó un vehículo.,El hielo se tragó un vehículo. Y se veía tan firme.
+a_france_vent_taken0,Fumarola capturada.,La fumarola ya es de la casa. La caja se lo agradece.
+a_france_vent_taken1,La fumarola es nuestra.,Una fumarola para usted. Invita la casa.
+a_france_vent_lost0,¡Perdimos una fumarola!,Se llevaron una fumarola. Ni propina dejaron.
+a_france_vent_lost1,¡Nos quitaron una fumarola!,¡Nos robaron una fumarola! ¡Y sin despedirse!
+a_france_vent_threat0,¡Enemigos en nuestra fumarola!,¡Se nos cuelan en la fumarola! ¡Cierren la puerta!
+a_france_attacked0,Unidad bajo ataque.,¡Están molestando a una unidad! ¡Y sin reservación!
+a_france_base_attacked0,¡Atacan nuestra base!,¡La base! ¡Nos están rompiendo las ventanas!
+a_france_hq_danger0,¡Centro de mando en peligro!,¡El centro de mando! ¡Se viene abajo! ¡Sálvelo!
+a_france_building_lost0,Edificio perdido.,Se nos cayó un edificio. No se lo cobro.
+a_france_command_lost0,¡Perdimos el centro de mando!,Cayó el centro de mando. Desde hoy servimos al aire libre.
+a_france_unit_lost0,Unidad perdida.,Perdimos una unidad. Esa silla no la toca nadie.
+a_france_ship_lost0,Barco perdido.,Perdimos un barco. Bajen las luces.
+a_france_air_lost0,Aeronave perdida.,Se nos fue una aeronave. Elegante hasta el final.
+a_france_air_raid0,¡Ataque aéreo!,¡Llegan aviones enemigos! ¡Lejos de las ventanas!
+a_france_submarine0,¡Submarino enemigo!,"Un submarino, aquí abajo. Que nadie mueva un plato."
+a_france_bridge_down0,Puente destruido.,"El puente ya no está. Por la puerta de servicio, por favor."
+a_france_capturing0,¡Nos están capturando un edificio!,"¡Nos quitan el edificio! ¡Mi cocina, no!"
+a_france_captured0,Edificio capturado.,El edificio es nuestro. Bajo nueva administración.
+a_france_hacked0,Edificio hackeado.,"¡Nos dejaron un edificio sin luz! ¡Velas, por favor!"
+a_france_ready0,Edificio listo.,Sale un edificio. ¿Para qué mesa?
+a_france_special_ready0,Unidad especial lista.,"Con ustedes, la unidad especial. Orgullo del chef."
+a_france_no_money0,Fondos insuficientes.,"No queda dinero. Y yo con mi ""invita la casa""."
+a_france_low_power0,Energía insuficiente.,"¡Nos falta luz! ¡Una planta eléctrica, pronto!"
+a_france_bad_place0,Ahí no se puede construir.,Ahí no. Esa mesa está reservada.
+a_france_job_cancelled0,Cancelado.,Cancelado. Invita la casa.
+a_france_sold0,Edificio vendido.,Vendimos el edificio a un caballero de buen gusto.
+a_france_repair_start0,Reparando.,Ya lo están arreglando. Va a quedar reluciente.
+a_france_enemy_power0,Alerta. Arma enemiga construida.,¡El enemigo tiene un arma terrible! ¡Destrúyala! ¡Pronto!
+a_france_enemy_ready0,Alerta. Arma enemiga lista.,¡El arma enemiga está lista! ¡Sepárense todos!
+a_france_strike0,¡Impacto inminente!,¡Nos cae encima! ¡Fuera del círculo rojo! ¡Ya!
+a_france_strike_stopped0,Arma enemiga interceptada.,Detuvimos el ataque. ¿La cena? Invita la casa.
+a_france_power_ready0,Arma lista.,Nuestra arma está lista. Se acabaron las bromas.
+a_france_choose_target0,Elija un objetivo.,¿Y dónde sería? Muéstreme en el mapa.
+a_france_launched0,Arma lanzada.,Nuestra arma va en camino. No se aceptan devoluciones.
+a_france_our_strike_stopped0,Interceptaron nuestra arma.,Nuestro ataque no llegó. Se cayó de la bandeja.
+a_france_victory0,¡Victoria! ¡Qué belleza!,¡Ganamos! ¡Abran todas las puertas! ¡Esta noche cena el puerto entero! ¡Invita la casa!
+a_france_defeat0,"Derrota. La dignidad, intacta.","Perdimos. Pero su mesa sigue siendo suya. ¿Mañana, a la misma hora?"
+a_germany_welcome0,Control del puerto.,Sala de control. Todo funciona. Que siga así.
+a_germany_winning0,¡Estamos por ganar!,¡Falta un clic para ganar! ¡No toque nada más!
+a_germany_losing0,¡El enemigo está por ganar!,¡Casi nos ganan! Revisé los números. ¡Cámbielos!
+a_germany_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"¡Agua en diez segundos! ¡Vehículos, a terreno alto!"
+a_germany_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,¡El mar baja en diez segundos! ¡Barcos a aguas profundas!
+a_germany_flood0,Marea alta.,Marea alta. A la hora exacta.
+a_germany_ebb0,Marea baja.,Marea baja. Ya pisé el fondo. Aguanta.
+a_germany_tide_risk0,Vehículos en peligro. ¡Retirada!,¡Los vehículos no flotan! ¡Súbalos a terreno alto!
+a_germany_ship_risk0,Barcos en peligro. ¡Retirada!,"¡Barcos, les queda medio metro! ¡A lo hondo, ya!"
+a_germany_ship_aground0,¡Barco encallado!,Barco encallado. Nadie leyó la profundidad. Otra vez.
+a_germany_tank_drowned0,El mar se llevó un vehículo.,Vehículo bajo el agua. Lo acababa de engrasar.
+a_germany_sea_stopped0,Edificio inundado.,Edificio inundado. Con agua no trabaja. Yo avisé.
+a_germany_ice_risk0,¡El hielo se quiebra!,¡El hielo no aguanta! ¡Vehículos a tierra!
+a_germany_ice_ship_risk0,¡El mar se congela!,¡El hielo aprieta los barcos! ¡Muévalos!
+a_germany_ice_broken0,El hielo se tragó un vehículo.,Se hundió un vehículo. El hielo era muy delgado.
+a_germany_vent_taken0,Fumarola capturada.,Fumarola conectada. Ya entra dinero.
+a_germany_vent_taken1,La fumarola es nuestra.,Tenemos la fumarola. Es rentable. Yo avisé.
+a_germany_vent_lost0,¡Perdimos una fumarola!,Nos quitaron la fumarola. Con todos mis tubos.
+a_germany_vent_lost1,¡Nos quitaron una fumarola!,Fumarola perdida. Hay una fuga en la caja.
+a_germany_vent_threat0,¡Enemigos en nuestra fumarola!,¡Quieren nuestra fumarola! ¡Deténgalos!
+a_germany_attacked0,Unidad bajo ataque.,Unidad bajo ataque. Averigüe quién es.
+a_germany_base_attacked0,¡Atacan nuestra base!,¡Atacan la base! ¡La pinté el martes!
+a_germany_hq_danger0,¡Centro de mando en peligro!,¡El centro de mando no aguanta! ¡Repárelo! ¡Ya!
+a_germany_building_lost0,Edificio perdido.,Edificio perdido. Todavía tengo los planos.
+a_germany_command_lost0,¡Perdimos el centro de mando!,Perdimos el centro de mando. Toda mi... No importa. Siga.
+a_germany_unit_lost0,Unidad perdida.,Unidad perdida. Llevo la cuenta.
+a_germany_ship_lost0,Barco perdido.,Barco perdido. Tenía buen motor.
+a_germany_air_lost0,Aeronave perdida.,Aeronave retrasada. No. Aeronave perdida.
+a_germany_air_raid0,¡Ataque aéreo!,¡Aviones enemigos cerca! ¡Activen defensas!
+a_germany_submarine0,¡Submarino enemigo!,Submarino. Mis tubos no suenan así.
+a_germany_bridge_down0,Puente destruido.,Puente caído. No lo diseñé yo. Dé la vuelta.
+a_germany_capturing0,¡Nos están capturando un edificio!,¡Están en nuestro edificio! ¡Con mis herramientas!
+a_germany_captured0,Edificio capturado.,Edificio tomado. Ya cambio las cerraduras.
+a_germany_hacked0,Edificio hackeado.,¡Alguien se metió en mis cables! ¡Edificio apagado!
+a_germany_ready0,Edificio listo.,Edificio terminado. Probado.
+a_germany_special_ready0,Unidad especial lista.,"Unidad especial lista. Sin rayones, por favor."
+a_germany_no_money0,Fondos insuficientes.,No hay dinero. Se pararon las máquinas.
+a_germany_low_power0,Energía insuficiente.,¡Poca luz! Todo va lento. Haga una planta eléctrica.
+a_germany_bad_place0,Ahí no se puede construir.,Ahí no. El suelo cede.
+a_germany_job_cancelled0,Cancelado.,Cancelado. Yo avisé.
+a_germany_sold0,Edificio vendido.,Edificio vendido. Hasta el último tornillo.
+a_germany_repair_start0,Reparando.,Reparando. Páseme el martillo grande.
+a_germany_enemy_power0,Alerta. Arma enemiga construida.,El enemigo construyó un arma. Funciona. ¡Desmóntela!
+a_germany_enemy_ready0,Alerta. Arma enemiga lista.,"Arma enemiga lista. Segundos, no minutos."
+a_germany_strike0,¡Impacto inminente!,¡Viene el impacto! ¡Despejen el círculo rojo!
+a_germany_strike_stopped0,Arma enemiga interceptada.,El ataque enemigo falló. Mala soldadura. Yo avisé.
+a_germany_power_ready0,Arma lista.,Arma lista. Yo revisé dos veces. Usted piense una.
+a_germany_choose_target0,Elija un objetivo.,"Marque el objetivo. Con exactitud, por favor."
+a_germany_launched0,Arma lanzada.,Arma lanzada. No hay botón de regreso.
+a_germany_our_strike_stopped0,Interceptaron nuestra arma.,Detuvieron nuestro ataque. El error no fue mío.
+a_germany_victory0,¡Victoria! Todo según el plan.,¡Ganamos! ¡Todo funcionó! ¡Todo! Y usted también. Yo avisé.
+a_germany_defeat0,Derrota. Encontraremos el error.,Perdimos. No fue culpa suya. Mañana lo desarmamos y lo armamos mejor.
+a_pakistan_welcome0,Control del puerto.,"Buenas noches. El radar está despierto, y yo también."
+a_pakistan_winning0,¡Estamos por ganar!,"¡Estamos cerquita de ganar! ¡No se detenga, por favor!"
+a_pakistan_losing0,¡El enemigo está por ganar!,"¡Están por ganarnos! ¡Perdone, pero apúrese!"
+a_pakistan_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"¡Agua, señores! ¡A terreno alto, por favor! ¡Diez segundos!"
+a_pakistan_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,"¡El mar se va! ¡Barcos, a aguas profundas! ¡Diez segundos!"
+a_pakistan_flood0,Marea alta.,"Marea alta. Pasen, barcos, están en su casa."
+a_pakistan_ebb0,Marea baja.,Marea baja. Los vehículos ya pueden pasar.
+a_pakistan_tide_risk0,Vehículos en peligro. ¡Retirada!,"¡Sus vehículos se hunden! ¡Más arriba, por favor!"
+a_pakistan_ship_risk0,Barcos en peligro. ¡Retirada!,"¡Sus barcos van a encallar! ¡A lo hondo, por favor!"
+a_pakistan_ship_aground0,¡Barco encallado!,"Un barco encalló. No puede moverse, lo siento."
+a_pakistan_tank_drowned0,El mar se llevó un vehículo.,Perdimos un vehículo. El mar fue más rápido.
+a_pakistan_sea_stopped0,Edificio inundado.,Un edificio quedó bajo el agua. Paciencia. Si es tan amable.
+a_pakistan_ice_risk0,¡El hielo se quiebra!,"¡Se agrieta el hielo! ¡Vehículos a tierra, rápido!"
+a_pakistan_ice_ship_risk0,¡El mar se congela!,"¡El hielo rodea sus barcos! ¡Sáquelos, por favor!"
+a_pakistan_ice_broken0,El hielo se tragó un vehículo.,El hielo se llevó un vehículo. Solo quedó un hueco.
+a_pakistan_vent_taken0,Fumarola capturada.,La fumarola es suya. Felicidades.
+a_pakistan_vent_taken1,La fumarola es nuestra.,Tenemos una fumarola. Qué lucecita más linda.
+a_pakistan_vent_lost0,¡Perdimos una fumarola!,Nos quitaron la fumarola. Qué falta de educación.
+a_pakistan_vent_lost1,¡Nos quitaron una fumarola!,Se quedaron con nuestra fumarola. ¿La pedimos de vuelta?
+a_pakistan_vent_threat0,¡Enemigos en nuestra fumarola!,"¡La fumarola, por favor! ¡Ya casi la tocan!"
+a_pakistan_attacked0,Unidad bajo ataque.,¡Una unidad pide ayuda! ¡La están atacando!
+a_pakistan_base_attacked0,¡Atacan nuestra base!,"¡Están atacando la base! ¡Apresúrese, se lo ruego!"
+a_pakistan_hq_danger0,¡Centro de mando en peligro!,¡Se derrumba el centro de mando! ¡Sálvelo! ¡Por favor!
+a_pakistan_building_lost0,Edificio perdido.,Perdimos un edificio. Cuánto lo siento.
+a_pakistan_command_lost0,¡Perdimos el centro de mando!,El centro de mando ya no está. A usted todavía lo veo.
+a_pakistan_unit_lost0,Unidad perdida.,"Una unidad desapareció. La llamo, y no contesta."
+a_pakistan_ship_lost0,Barco perdido.,Se hundió un barco. Se le apagó la luz.
+a_pakistan_air_lost0,Aeronave perdida.,Perdimos una aeronave. Qué vacía está mi pantalla.
+a_pakistan_air_raid0,¡Ataque aéreo!,¡Aviones enemigos! ¡Encima de usted! ¡Son muchísimos!
+a_pakistan_submarine0,¡Submarino enemigo!,"Hay un submarino debajo. Sin ruido, por favor."
+a_pakistan_bridge_down0,Puente destruido.,El puente se cayó. Ya le busco otro camino.
+a_pakistan_capturing0,¡Nos están capturando un edificio!,¡Están tomando nuestro edificio! ¡Disculpen! ¡Basta!
+a_pakistan_captured0,Edificio capturado.,El edificio ya es nuestro. Aquí tiene la llave.
+a_pakistan_hacked0,Edificio hackeado.,¡Hackearon un edificio! ¡Se me apagó la pantalla!
+a_pakistan_ready0,Edificio listo.,"Su edificio está listo, cuando guste."
+a_pakistan_special_ready0,Unidad especial lista.,"Llegó la unidad especial. ¡Venga, venga a verla!"
+a_pakistan_no_money0,Fondos insuficientes.,Ya no hay dinero. Qué pena con usted.
+a_pakistan_low_power0,Energía insuficiente.,Hay poca energía. ¿Nos haría una planta eléctrica?
+a_pakistan_bad_place0,Ahí no se puede construir.,"Uy, casi. ¿Un poquito más para allá? Si es tan amable."
+a_pakistan_job_cancelled0,Cancelado.,"Cancelado, como usted guste."
+a_pakistan_sold0,Edificio vendido.,Vendimos su edificio. Ojalá lo haya dicho en serio.
+a_pakistan_repair_start0,Reparando.,Ya empezó la reparación. No se preocupe.
+a_pakistan_enemy_power0,Alerta. Arma enemiga construida.,"¡El enemigo hizo un arma temible! ¡Deténgala, por favor!"
+a_pakistan_enemy_ready0,Alerta. Arma enemiga lista.,¡El enemigo ya tiene el arma lista! ¡No se queden juntos!
+a_pakistan_strike0,¡Impacto inminente!,¡Nos atacan! ¡Fuera del círculo rojo! ¡Corran!
+a_pakistan_strike_stopped0,Arma enemiga interceptada.,El ataque ya no llega. Respire. Si es tan amable.
+a_pakistan_power_ready0,Arma lista.,El arma ya está a su disposición. La decisión es suya.
+a_pakistan_choose_target0,Elija un objetivo.,¿El objetivo? Si es tan amable.
+a_pakistan_launched0,Arma lanzada.,El arma va por el aire. No la pierdo de vista.
+a_pakistan_our_strike_stopped0,Interceptaron nuestra arma.,Detuvieron nuestro ataque. Le faltaba tan poquito.
+a_pakistan_victory0,¡Victoria! ¡Qué partidazo!,"¡Ganamos! ¡Ay, ganamos! Ya puede gritar... Si es tan amable."
+a_pakistan_defeat0,Derrota. Con la frente en alto.,"Perdimos. Lo siento tanto. Le dejo prendido el radar, para mañana."
+a_ukraine_welcome0,Control del puerto.,"¡Hola, jefe! La mitad de esta sala la hice yo. ¡Toque todo!"
+a_ukraine_winning0,¡Estamos por ganar!,"¡Esto ya casi es nuestro! ¡Nadie se siente! ¡Dale, dale, dale!"
+a_ukraine_losing0,¡El enemigo está por ganar!,¡Nos están ganando! ¿Y nosotros aquí sentados? ¡Arriba!
+a_ukraine_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"¡Agua, agua! ¡Corran a terreno alto! ¡Diez segundos!"
+a_ukraine_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,"¡El mar se escapa! ¡A aguas profundas, ya! ¡Diez segundos!"
+a_ukraine_flood0,Marea alta.,"¡Marea alta! ¡Barcos, vayan adonde quieran!"
+a_ukraine_ebb0,Marea baja.,¡Marea baja! ¿Quién necesita puentes?
+a_ukraine_tide_risk0,Vehículos en peligro. ¡Retirada!,¡Se mojan los vehículos! ¡Al cerro! ¡Corran!
+a_ukraine_ship_risk0,Barcos en peligro. ¡Retirada!,"¡Barcos, lejos de la playa! ¡A lo hondo! ¡Muévanse!"
+a_ukraine_ship_aground0,¡Barco encallado!,"¡Encalló un barco! ¿Empujamos? No. No, no se puede."
+a_ukraine_tank_drowned0,El mar se llevó un vehículo.,Se hundió un vehículo... Y recién lavadito.
+a_ukraine_sea_stopped0,Edificio inundado.,¡Se llenó de agua un edificio! A esperar que baje.
+a_ukraine_ice_risk0,¡El hielo se quiebra!,"¡Cruje el hielo! ¡Vehículos, fuera! ¡Fuera!"
+a_ukraine_ice_ship_risk0,¡El mar se congela!,"¡Se congelan los barcos! ¡Afuera, afuera, afuera!"
+a_ukraine_ice_broken0,El hielo se tragó un vehículo.,Se rompió el hielo... y había un vehículo encima.
+a_ukraine_vent_taken0,Fumarola capturada.,¡La fumarola es nuestra! ¡Ya la conecté! ¡Fácil!
+a_ukraine_vent_taken1,La fumarola es nuestra.,"¡Fumarola, fumarola! ¡Tenemos fumarola!"
+a_ukraine_vent_lost0,¡Perdimos una fumarola!,¡Oigan! ¡Esa fumarola era nuestra!
+a_ukraine_vent_lost1,¡Nos quitaron una fumarola!,"¡Adiós, fumarola! Bueno. Eso se arregla."
+a_ukraine_vent_threat0,¡Enemigos en nuestra fumarola!,¡Se meten a la fumarola! ¡Espántenlos!
+a_ukraine_attacked0,Unidad bajo ataque.,"¡Oiga, atacan a una unidad! ¡A defenderla!"
+a_ukraine_base_attacked0,¡Atacan nuestra base!,¡Atacan la base! ¡Me zumban los oídos!
+a_ukraine_hq_danger0,¡Centro de mando en peligro!,¡Tiembla el centro de mando! ¡Y yo adentro! ¡Auxilio!
+a_ukraine_building_lost0,Edificio perdido.,Se nos vino abajo un edificio. Esos cables eran míos...
+a_ukraine_command_lost0,¡Perdimos el centro de mando!,El centro de mando se cayó. Yo sigo en la línea. ¡Sigo!
+a_ukraine_unit_lost0,Unidad perdida.,Se nos fue una unidad. Ay.
+a_ukraine_ship_lost0,Barco perdido.,"Se hundió el barco... Adiós, bonito."
+a_ukraine_air_lost0,Aeronave perdida.,Cayó una aeronave. ¿Hola? Nada.
+a_ukraine_air_raid0,¡Ataque aéreo!,¡Vienen aviones enemigos! ¡Allá arriba! ¡Atrápenlos!
+a_ukraine_submarine0,¡Submarino enemigo!,¡Shh! ¡Submarino! ¡Aquí abajito! ¡Escuche!
+a_ukraine_bridge_down0,Puente destruido.,¡Se partió el puente! ¿Quién tiene la soldadora?
+a_ukraine_capturing0,¡Nos están capturando un edificio!,¡Nos roban el edificio! ¡Sáquenlos a patadas!
+a_ukraine_captured0,Edificio capturado.,¡Nos quedamos con el edificio! ¡Está lindo! ¡Fácil!
+a_ukraine_hacked0,Edificio hackeado.,¡Hackearon un edificio! ¡Qué groseros! ¡Ya voy!
+a_ukraine_ready0,Edificio listo.,¡Ya está su edificio! ¡Ahí le va!
+a_ukraine_special_ready0,Unidad especial lista.,¡Ya quedó la unidad especial! ¡La hicimos nosotros!
+a_ukraine_no_money0,Fondos insuficientes.,¡No hay dinero! Encontré un tornillo.
+a_ukraine_low_power0,Energía insuficiente.,"¡Se nos va la luz! ¡Una planta eléctrica, rápido!"
+a_ukraine_bad_place0,Ahí no se puede construir.,"¡Uy, no! No cabe. ¡Córralo un poquito!"
+a_ukraine_job_cancelled0,Cancelado.,¡Cancelado! ¡Fácil!
+a_ukraine_sold0,Edificio vendido.,¡Vendido! ¡Yo hubiera pedido más!
+a_ukraine_repair_start0,Reparando.,¡Ya lo arreglo! ¡Fácil! ¿Y mi destornillador?
+a_ukraine_enemy_power0,Alerta. Arma enemiga construida.,¡Allá hicieron un arma gigante! ¡Vamos a romperla!
+a_ukraine_enemy_ready0,Alerta. Arma enemiga lista.,¡El arma de allá ya está lista! ¡Todos lejos! ¡Lejos!
+a_ukraine_strike0,¡Impacto inminente!,"¡Viene, viene! ¡Salgan del círculo rojo! ¡Ya!"
+a_ukraine_strike_stopped0,Arma enemiga interceptada.,¡No nos dieron! ¿Están todos? ¡Fácil!
+a_ukraine_power_ready0,Arma lista.,¡Quedó lista nuestra arma! Cuidado con el botón...
+a_ukraine_choose_target0,Elija un objetivo.,¿Adónde va? ¡Señale nomás! ¡Cualquier punto del mapa!
+a_ukraine_launched0,Arma lanzada.,¡Está volando! ¡Nuestra arma está volando! ...Uf.
+a_ukraine_our_strike_stopped0,Interceptaron nuestra arma.,¡Tumbaron nuestra arma! ¡Yo le había pintado una flor!
+a_ukraine_victory0,¡Victoria! ¡Lo logramos!,"¡Ganamos! ¡Ganamos! ¡Suban la música! ¡No, más! ¡Que tiemble el techo!"
+a_ukraine_defeat0,"Derrota. La próxima es nuestra, Comandante.",Perdimos. Bueno. Bueno... Tenga un destornillador. Lo arreglamos. Juntos.
+a_russia_welcome0,Control del puerto.,"Pase, criatura. Aquí está calentito. Yo no duermo."
+a_russia_winning0,¡Estamos por ganar!,"Ya casi ganamos, criatura. Un poquito más. No se me caiga ahora."
+a_russia_losing0,¡El enemigo está por ganar!,"Ya casi nos ganan, criatura. Deje ese té."
+a_russia_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"Agua, criatura. A terreno alto. Diez segundos."
+a_russia_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,"El mar se aleja. Diez segundos. Barcos, a aguas profundas."
+a_russia_flood0,Marea alta.,Marea alta. Me lo dijeron las rodillas.
+a_russia_ebb0,Marea baja.,Marea baja. Cruce. Despacito.
+a_russia_tide_risk0,Vehículos en peligro. ¡Retirada!,"Hay vehículos en el agua, criatura. Súbalos. Ya."
+a_russia_ship_risk0,Barcos en peligro. ¡Retirada!,"Los barcos casi tocan arena, criatura. A lo hondo."
+a_russia_ship_aground0,¡Barco encallado!,Un barco encalló y no se levanta. Así amanezco yo.
+a_russia_tank_drowned0,El mar se llevó un vehículo.,El mar se tragó un vehículo. Qué silencio.
+a_russia_sea_stopped0,Edificio inundado.,"Se inundó un edificio. Es agua, nada más. He visto peores."
+a_russia_ice_risk0,¡El hielo se quiebra!,El hielo está crujiendo. Saque los vehículos. Ya.
+a_russia_ice_ship_risk0,¡El mar se congela!,El mar se está congelando. Traiga los barcos.
+a_russia_ice_broken0,El hielo se tragó un vehículo.,Hay un vehículo bajo el hielo. Del hielo no se fíe nunca.
+a_russia_vent_taken0,Fumarola capturada.,Es nuestra la fumarola. Guarde algo para el frío.
+a_russia_vent_taken1,La fumarola es nuestra.,"Ya tenemos la fumarola. Qué buenas manos, criatura."
+a_russia_vent_lost0,¡Perdimos una fumarola!,Ya no está la fumarola. Qué uñas tan largas tienen.
+a_russia_vent_lost1,¡Nos quitaron una fumarola!,Perdimos una fumarola. Después del té vamos por ella.
+a_russia_vent_threat0,¡Enemigos en nuestra fumarola!,Alguien anda en la fumarola. Vaya. Rápido.
+a_russia_attacked0,Unidad bajo ataque.,Están lastimando a los nuestros. Vaya con ellos.
+a_russia_base_attacked0,¡Atacan nuestra base!,"Le dieron a la base. A casa, criatura. Rápido."
+a_russia_hq_danger0,¡Centro de mando en peligro!,"El centro de mando, criatura. Se nos cae. Venga."
+a_russia_building_lost0,Edificio perdido.,Se cayó un edificio. He visto peores.
+a_russia_command_lost0,¡Perdimos el centro de mando!,"Ya no hay centro de mando. Deme la mano, criatura."
+a_russia_unit_lost0,Unidad perdida.,Falta uno de los nuestros. Agárrese de mi brazo.
+a_russia_ship_lost0,Barco perdido.,Se hundió un barco. Todavía le guardo la taza.
+a_russia_air_lost0,Aeronave perdida.,Hay una aeronave que hoy no vuelve a casa.
+a_russia_air_raid0,¡Ataque aéreo!,"Vienen aviones enemigos, criatura. No se quede ahí."
+a_russia_submarine0,¡Submarino enemigo!,"Hay un submarino aquí abajo. Shhh, criatura."
+a_russia_bridge_down0,Puente destruido.,Se cayó el puente. Tome el camino largo. Así llego yo.
+a_russia_capturing0,¡Nos están capturando un edificio!,Nos quitan un edificio. Tráigame la escoba.
+a_russia_captured0,Edificio capturado.,"Ya es nuestro el edificio. Primero, a ventilar."
+a_russia_hacked0,Edificio hackeado.,Alguien nos apagó un edificio. Como una vela.
+a_russia_ready0,Edificio listo.,"El edificio está listo, criatura."
+a_russia_special_ready0,Unidad especial lista.,La unidad especial está lista. La tenía escondida.
+a_russia_no_money0,Fondos insuficientes.,Se nos acabó el dinero. He visto peores.
+a_russia_low_power0,Energía insuficiente.,Hay poca luz. Levánteme una planta eléctrica.
+a_russia_bad_place0,Ahí no se puede construir.,"Ahí no, criatura. Busque bien."
+a_russia_job_cancelled0,Cancelado.,Ya no se hace. Menos que barrer.
+a_russia_sold0,Edificio vendido.,Vendimos el edificio. Cuente el dinero dos veces.
+a_russia_repair_start0,Reparando.,"A remendar. Un parchecito aquí, otro allá."
+a_russia_enemy_power0,Alerta. Arma enemiga construida.,Allá hicieron un arma enorme. Una así ya la vi. Rómpala.
+a_russia_enemy_ready0,Alerta. Arma enemiga lista.,El arma enemiga está lista. Quédese cerquita de mí.
+a_russia_strike0,¡Impacto inminente!,Ya viene. Salgan del círculo rojo. Ahora.
+a_russia_strike_stopped0,Arma enemiga interceptada.,Detuvimos el ataque. Ya suélteme la manga.
+a_russia_power_ready0,Arma lista.,Ya tenemos el arma. La llave se queda en mi bolsillo.
+a_russia_choose_target0,Elija un objetivo.,Enséñeme dónde. El mapa no tiene prisa.
+a_russia_launched0,Arma lanzada.,"Ya va nuestra arma. Ahora, ni una palabra."
+a_russia_our_strike_stopped0,Interceptaron nuestra arma.,Pararon nuestro ataque. He visto peores.
+a_russia_victory0,Victoria. Nunca me preocupé.,"Ganamos, criaturas. ¡Ganamos! Vengan todos. Déjense abrazar."
+a_russia_defeat0,Derrota. Siéntese. Tómese algo caliente.,"Perdimos, criatura. Arriba esa cara. He visto peores. Y míreme: aquí estoy."
+a_china_welcome0,Control del puerto.,Lección uno: el mar se va. ¿Lección dos? Regresa.
+a_china_winning0,¡Estamos por ganar!,"¿Ya casi ganamos? ¡Sí! ¡Nueve de diez! ¡Siga, siga!"
+a_china_losing0,¡El enemigo está por ganar!,¡Nos van ganando! ¡Falta una pregunta! ¡Despierte!
+a_china_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,¡Agua! ¡Diez segundos! ¡Suban a terreno alto!
+a_china_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,"¡El mar se va en diez segundos! ¡Barcos, a aguas profundas!"
+a_china_flood0,Marea alta.,Marea alta. Eso viene en el examen.
+a_china_ebb0,Marea baja.,Marea baja. ¿Qué vemos? Un camino nuevo.
+a_china_tide_risk0,Vehículos en peligro. ¡Retirada!,"¡El agua los alcanza! ¡Vehículos, a terreno alto!"
+a_china_ship_risk0,Barcos en peligro. ¡Retirada!,"¡Barcos, se acaba el agua! ¡Vayan a lo hondo!"
+a_china_ship_aground0,¡Barco encallado!,Encalló un barco. ¿Por qué? Eso viene en el examen.
+a_china_tank_drowned0,El mar se llevó un vehículo.,Se ahogó un vehículo. Una lección muy cara.
+a_china_sea_stopped0,Edificio inundado.,Entró agua al edificio. Recreo hasta que baje.
+a_china_ice_risk0,¡El hielo se quiebra!,¡El hielo está muy delgado! ¡Saquen los vehículos!
+a_china_ice_ship_risk0,¡El mar se congela!,"¡Se congela el puerto! ¡Barcos, afuera!"
+a_china_ice_broken0,El hielo se tragó un vehículo.,Un vehículo cayó bajo el hielo. Calculé mal.
+a_china_vent_taken0,Fumarola capturada.,Ganamos la fumarola. Correcto.
+a_china_vent_taken1,La fumarola es nuestra.,¡La fumarola es nuestra! ¡Eso viene en el examen!
+a_china_vent_lost0,¡Perdimos una fumarola!,Perdimos la fumarola. Un punto menos.
+a_china_vent_lost1,¡Nos quitaron una fumarola!,Nos falta una fumarola. ¿Qué sigue? Recuperarla.
+a_china_vent_threat0,¡Enemigos en nuestra fumarola!,¡Andan tras la fumarola! ¡Más rápido!
+a_china_attacked0,Unidad bajo ataque.,¡Atacan a una unidad! ¡Le toca a usted! ¡Rápido!
+a_china_base_attacked0,¡Atacan nuestra base!,¡Atacan la base! ¡Dejen los lápices! ¡Corran!
+a_china_hq_danger0,¡Centro de mando en peligro!,¡El centro de mando se cae! ¡Repárelo! ¡Rápido!
+a_china_building_lost0,Edificio perdido.,Perdimos el edificio. Táchelo. Página siguiente.
+a_china_command_lost0,¡Perdimos el centro de mando!,Perdimos el centro de mando. ¿Se acabó la clase? No. De pie.
+a_china_unit_lost0,Unidad perdida.,Una unidad menos. Lástima. Continuamos.
+a_china_ship_lost0,Barco perdido.,Se hundió un barco. Era buen alumno.
+a_china_air_lost0,Aeronave perdida.,Una aeronave no volvió. Anótela como ausente.
+a_china_air_raid0,¡Ataque aéreo!,¡Esos aviones no son nuestros! ¡Miren arriba!
+a_china_submarine0,¡Submarino enemigo!,Tenemos un submarino debajo. Silencio en el salón.
+a_china_bridge_down0,Puente destruido.,El puente se cayó. ¿Hay otro camino? Eso viene en el examen.
+a_china_capturing0,¡Nos están capturando un edificio!,¡El edificio! ¡Nos lo quitan! ¡Deténganlos!
+a_china_captured0,Edificio capturado.,Nos ganamos el edificio. Estrellita en la frente.
+a_china_hacked0,Edificio hackeado.,Se apagó un edificio. No falló: lo hackearon.
+a_china_ready0,Edificio listo.,Ya está el edificio. ¿Dónde lo pongo?
+a_china_special_ready0,Unidad especial lista.,¡Tenemos unidad especial! ¡No sale en ningún libro!
+a_china_no_money0,Fondos insuficientes.,No hay dinero. Tarea: conseguirlo.
+a_china_low_power0,Energía insuficiente.,No alcanza la energía. Falta una planta eléctrica.
+a_china_bad_place0,Ahí no se puede construir.,Ahí no. Pero anda cerca.
+a_china_job_cancelled0,Cancelado.,Cancelado. Eso ya no viene en el examen.
+a_china_sold0,Edificio vendido.,El edificio se vendió. La cuenta sale exacta.
+a_china_repair_start0,Reparando.,"A repararlo. Otra vez, desde el principio."
+a_china_enemy_power0,Alerta. Arma enemiga construida.,¡El enemigo hizo un arma! ¿Primera tarea? ¡Destruirla!
+a_china_enemy_ready0,Alerta. Arma enemiga lista.,¡El arma enemiga está lista! ¡Suelte ese lápiz!
+a_china_strike0,¡Impacto inminente!,¡Va a caer! ¡Salgan del círculo rojo! ¡Rápido!
+a_china_strike_stopped0,Arma enemiga interceptada.,Falló el ataque enemigo. Reprobados. Repiten el año.
+a_china_power_ready0,Arma lista.,Terminamos el arma. Piense primero. Conteste después.
+a_china_choose_target0,Elija un objetivo.,Última pregunta: ¿dónde debe caer?
+a_china_launched0,Arma lanzada.,El arma ya salió. Eso no se puede borrar.
+a_china_our_strike_stopped0,Interceptaron nuestra arma.,Nos bloquearon el ataque. Eso viene en el examen.
+a_china_victory0,Victoria. Bien hecho.,¡Ganamos! ¡Diez de diez! Y yo... no estoy llorando. Es la tiza.
+a_china_defeat0,Derrota. Recordaremos cada jugada.,Perdimos. ¿Reprobó? No. Aprendió. Vuelva mañana.
+a_egypt_welcome0,Control del puerto.,"¡Por fin llegan, mis amores! ¡Siéntense! ¿Ya comieron?"
+a_egypt_winning0,¡Estamos por ganar!,"¡Ya casi ganamos, mis amores! ¡Corran, corran! ¡Los estoy viendo!"
+a_egypt_losing0,¡El enemigo está por ganar!,¡Ya casi nos ganan! ¡Levántense todos! ¡Arriba!
+a_egypt_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"¡Agua, mis amores! ¡A terreno alto! ¡Diez segundos!"
+a_egypt_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,"¡El mar se va, amores! ¡A aguas profundas! ¡Diez segundos!"
+a_egypt_flood0,Marea alta.,"¡Marea alta! ¡Barcos, salgan a jugar!"
+a_egypt_ebb0,Marea baja.,¡Marea baja! ¡Y se limpian los pies al volver!
+a_egypt_tide_risk0,Vehículos en peligro. ¡Retirada!,"¡Se me ahogan los vehículos! ¡Suban, amores, suban!"
+a_egypt_ship_risk0,Barcos en peligro. ¡Retirada!,"¡Los barcos, los barcos! ¡Sáquenlos a lo hondo!"
+a_egypt_ship_aground0,¡Barco encallado!,¡Encalló un barco! ¿Quién manejaba? ¿Quién?
+a_egypt_tank_drowned0,El mar se llevó un vehículo.,¡Se hundió un vehículo! ¡Mantas! ¡Traigan mantas!
+a_egypt_sea_stopped0,Edificio inundado.,¡El mar se metió al edificio! ¿Y quién trapea? ¡Yo!
+a_egypt_ice_risk0,¡El hielo se quiebra!,"¡Quítense del hielo! ¡Se rompe! ¡Fuera, fuera, fuera!"
+a_egypt_ice_ship_risk0,¡El mar se congela!,¡Se me congelan los barcos! ¡Sáquenlos! ¡Pronto!
+a_egypt_ice_broken0,El hielo se tragó un vehículo.,Hay un vehículo bajo el hielo. Y con este frío...
+a_egypt_vent_taken0,Fumarola capturada.,"¡La fumarola es nuestra! ¡Provecho, mis amores!"
+a_egypt_vent_taken1,La fumarola es nuestra.,¡Tenemos la fumarola! ¡Zapatos para todos!
+a_egypt_vent_lost0,¡Perdimos una fumarola!,¡Se llevaron la fumarola! ¡Era el dinero del mercado!
+a_egypt_vent_lost1,¡Nos quitaron una fumarola!,¡Me quitaron una fumarola! ¡En mi propia cara!
+a_egypt_vent_threat0,¡Enemigos en nuestra fumarola!,"¡Esa fumarola no se toca! ¡Niños, sáquenlos!"
+a_egypt_attacked0,Unidad bajo ataque.,¡Les están pegando a mis niños! ¡Vaya! ¡Ayúdelos!
+a_egypt_base_attacked0,¡Atacan nuestra base!,¡Nos atacan la base! ¡A la casa! ¡Todos!
+a_egypt_hq_danger0,¡Centro de mando en peligro!,¡El centro de mando! ¡Sálvenlo! ¡Es nuestra casa!
+a_egypt_building_lost0,Edificio perdido.,¡Se cayó un edificio! ¿Salieron todos? ¿Ya comieron?
+a_egypt_command_lost0,¡Perdimos el centro de mando!,¡Nos quedamos sin centro de mando! ¿Están todos? ¿Todos?
+a_egypt_unit_lost0,Unidad perdida.,¡Perdimos a uno! ¡Los demás me hacen el favor de cuidarse!
+a_egypt_ship_lost0,Barco perdido.,Perdimos un barco. Déjenle la luz prendida.
+a_egypt_air_lost0,Aeronave perdida.,¡Se cayó una aeronave! ¡Si yo la estaba saludando!
+a_egypt_air_raid0,¡Ataque aéreo!,¡Aviones enemigos! ¡Encima de mi ropa tendida!
+a_egypt_submarine0,¡Submarino enemigo!,¡Hay un submarino abajo! ¡Shh! ¡Calladitos todos!
+a_egypt_bridge_down0,Puente destruido.,¡Se cayó el puente! ¿Alguien se mojó? ¡Den la vuelta!
+a_egypt_capturing0,¡Nos están capturando un edificio!,¡Ladrones! ¡Se están robando el edificio! ¡Suelten!
+a_egypt_captured0,Edificio capturado.,¡Tenemos el edificio! ¡Primero se lavan las manos!
+a_egypt_hacked0,Edificio hackeado.,¡Me apagaron el edificio! ¿No les da vergüenza?
+a_egypt_ready0,Edificio listo.,¡Salió el edificio! ¡Calientito!
+a_egypt_special_ready0,Unidad especial lista.,¡La unidad especial está lista! ¡Miren qué preciosa!
+a_egypt_no_money0,Fondos insuficientes.,¡No queda ni una moneda! A ver... ¿Ya comieron?
+a_egypt_low_power0,Energía insuficiente.,¡La luz está débil! ¡Háganme una planta eléctrica!
+a_egypt_bad_place0,Ahí no se puede construir.,"Ahí no, mi cielo. ¡Más para allá!"
+a_egypt_job_cancelled0,Cancelado.,Ya no se hace. A mí ni me gustaba.
+a_egypt_sold0,Edificio vendido.,¡Vendido! ¡No se lo gaste todo en dulces!
+a_egypt_repair_start0,Reparando.,A curar este edificio. ¡Mire nada más cómo quedó!
+a_egypt_enemy_power0,Alerta. Arma enemiga construida.,"¡Un arma! ¡Allá hicieron un arma! ¡Rómpanla, mis amores!"
+a_egypt_enemy_ready0,Alerta. Arma enemiga lista.,¡Allá ya tienen el arma lista! ¡Esta noche nadie duerme!
+a_egypt_strike0,¡Impacto inminente!,¡Ya cae! ¡Mis amores! ¡Fuera del círculo rojo!
+a_egypt_strike_stopped0,Arma enemiga interceptada.,"¡El ataque no llegó! Ay, mi corazón. Siéntense, siéntense."
+a_egypt_power_ready0,Arma lista.,Ya está nuestra arma. Ojalá no hiciera falta.
+a_egypt_choose_target0,Elija un objetivo.,"¿Dónde, mi cielo? Enséñeme. Yo no miro."
+a_egypt_launched0,Arma lanzada.,"Se fue el arma. No miren, mis amores."
+a_egypt_our_strike_stopped0,Interceptaron nuestra arma.,¡Nos frenaron el ataque! ¡Con lo que nos costó!
+a_egypt_victory0,¡Victoria! ¡Yo lo sabía!,¡Ganamos! ¡Pero qué hijos tan listos tengo! ¡Vengan acá! ¿Ya comieron?
+a_egypt_defeat0,Derrota. Vuelvan a casa. Todos.,"Perdimos, mis amores. Pero volvieron. Siéntense. ¿Ya comieron?"
+a_north-korea_welcome0,Control del puerto.,¡Comandante en la sala! Limpié el micrófono. Dos veces.
+a_north-korea_winning0,¡Estamos por ganar!,"¡La victoria está cerca, Comandante! ¡Ya planché el uniforme!"
+a_north-korea_losing0,¡El enemigo está por ganar!,¡El enemigo está por ganar! ¡Eso no está en el plan!
+a_north-korea_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,¡Agua en avance! ¡Diez segundos! ¡Todos a terreno alto!
+a_north-korea_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,¡El mar se retira! ¡A aguas profundas! ¡Diez segundos!
+a_north-korea_flood0,Marea alta.,Marea alta. Puntual. Estoy... conmovido.
+a_north-korea_ebb0,Marea baja.,"Marea baja. Vehículos, formen una fila."
+a_north-korea_tide_risk0,Vehículos en peligro. ¡Retirada!,¡Vehículos en el agua! ¡Suban! ¡Es una orden!
+a_north-korea_ship_risk0,Barcos en peligro. ¡Retirada!,"¡Está prohibido encallar! ¡Barcos, a aguas profundas!"
+a_north-korea_ship_aground0,¡Barco encallado!,¡Barco encallado! Postura perfecta. Noticia terrible.
+a_north-korea_tank_drowned0,El mar se llevó un vehículo.,Vehículo perdido en el mar. El conductor... saludó.
+a_north-korea_sea_stopped0,Edificio inundado.,Edificio inundado. El mar no presentó permiso.
+a_north-korea_ice_risk0,¡El hielo se quiebra!,"¡El hielo se rompe! ¡Vehículos, abandonen el hielo!"
+a_north-korea_ice_ship_risk0,¡El mar se congela!,¡El mar se congela! ¡Salgan en orden! No... ¡como sea!
+a_north-korea_ice_broken0,El hielo se tragó un vehículo.,Se rompió el hielo. Un vehículo. Lo voy a anotar.
+a_north-korea_vent_taken0,Fumarola capturada.,"La fumarola es nuestra. Firme aquí, por favor."
+a_north-korea_vent_taken1,La fumarola es nuestra.,Fumarola asegurada. Sonreí. Oficialmente.
+a_north-korea_vent_lost0,¡Perdimos una fumarola!,Fumarola perdida. No dejaron recibo.
+a_north-korea_vent_lost1,¡Nos quitaron una fumarola!,Falta una fumarola. Conté tres veces.
+a_north-korea_vent_threat0,¡Enemigos en nuestra fumarola!,¡Extraños en la fumarola! ¡Sin autorización! ¡Fuera!
+a_north-korea_attacked0,Unidad bajo ataque.,¡Unidad bajo ataque! ¡Procedo a informar!
+a_north-korea_base_attacked0,¡Atacan nuestra base!,¡Base bajo ataque! ¡Estoy debajo del escritorio!
+a_north-korea_hq_danger0,¡Centro de mando en peligro!,¡Centro de mando en peligro! ¡Lo estoy sosteniendo yo!
+a_north-korea_building_lost0,Edificio perdido.,Edificio perdido. Estoy triste. Oficialmente.
+a_north-korea_command_lost0,¡Perdimos el centro de mando!,¡Centro de mando perdido! Yo sigo... de pie.
+a_north-korea_unit_lost0,Unidad perdida.,Unidad perdida. Hay un hueco en la fila.
+a_north-korea_ship_lost0,Barco perdido.,Barco perdido. Me puse de pie. Nadie lo ordenó.
+a_north-korea_air_lost0,Aeronave perdida.,Aeronave perdida. Sigo mirando hacia arriba.
+a_north-korea_air_raid0,¡Ataque aéreo!,¡Aviones enemigos! ¡Y sin ningún orden! ¡Miren arriba!
+a_north-korea_submarine0,¡Submarino enemigo!,Submarino enemigo. Yo camino de puntitas.
+a_north-korea_bridge_down0,Puente destruido.,Puente fuera de servicio. Ya redacté otra ruta.
+a_north-korea_capturing0,¡Nos están capturando un edificio!,¡Están capturando un edificio! ¡Ahí están mis lápices!
+a_north-korea_captured0,Edificio capturado.,Edificio capturado. Tengo todas las llaves. ¡Todas!
+a_north-korea_hacked0,Edificio hackeado.,¡Edificio hackeado! ¡Saludé a una pantalla negra!
+a_north-korea_ready0,Edificio listo.,Edificio listo para inspección.
+a_north-korea_special_ready0,Unidad especial lista.,¡Unidad especial lista! Aplaudan. Oficialmente.
+a_north-korea_no_money0,Fondos insuficientes.,"No hay dinero. La caja está vacía, pero limpia."
+a_north-korea_low_power0,Energía insuficiente.,¡Falta energía! ¡Haga una planta eléctrica! Por favor.
+a_north-korea_bad_place0,Ahí no se puede construir.,Ahí no está permitido. Más allá: excelente.
+a_north-korea_job_cancelled0,Cancelado.,Cancelado. Oficialmente.
+a_north-korea_sold0,Edificio vendido.,Edificio vendido. El recibo está bajo mi gorra.
+a_north-korea_repair_start0,Reparando.,Se inició la reparación. Mido clavo por clavo.
+a_north-korea_enemy_power0,Alerta. Arma enemiga construida.,¡El enemigo construyó un arma prohibida! ¡Retírela!
+a_north-korea_enemy_ready0,Alerta. Arma enemiga lista.,¡Arma enemiga lista! ¡Mi voz está tranquila! Mis manos...
+a_north-korea_strike0,¡Impacto inminente!,¡Impacto inminente! ¡Salgan del círculo rojo!
+a_north-korea_strike_stopped0,Arma enemiga interceptada.,Ataque enemigo detenido. Se autoriza respirar.
+a_north-korea_power_ready0,Arma lista.,Nuestra arma está lista. La llave... pesa.
+a_north-korea_choose_target0,Elija un objetivo.,"Sírvase indicar el objetivo, Comandante."
+a_north-korea_launched0,Arma lanzada.,¡Arma lanzada! No hay formulario para pedirle que vuelva.
+a_north-korea_our_strike_stopped0,Interceptaron nuestra arma.,Nuestro ataque fue detenido. Yo tenía listo un discurso.
+a_north-korea_victory0,"¡Victoria! ¿Permiso para sonreír, Comandante?",¡Victoria! ¡Estoy feliz! ¡Muy feliz! Digo... ¡Oficialmente!
+a_north-korea_defeat0,Derrota. Seguimos firmes.,"Perdimos, Comandante. Mi informe tiene una página. Dice: gracias."
+a_iran_welcome0,Control del puerto.,"Buenas noches, amigo. Siéntese conmigo. La noche es larga."
+a_iran_winning0,¡Estamos por ganar!,"¡Casi ganamos, amigo! ¡Ya veo la orilla! ¡No afloje!"
+a_iran_losing0,¡El enemigo está por ganar!,"Casi nos ganan, amigo. ¡Agarre los remos! ¡Ya!"
+a_iran_flood_soon0,¡El mar vuelve! ¡Marea alta en diez segundos!,"¡Agua, amigo! ¡Diez segundos! ¡A terreno alto!"
+a_iran_ebb_soon0,¡El mar se retira! ¡Marea baja en diez segundos!,¡El mar se recoge! ¡Diez segundos! ¡A aguas profundas!
+a_iran_flood0,Marea alta.,Marea alta. Las rocas negras ya duermen.
+a_iran_ebb0,Marea baja.,"Marea baja. Oiga, salieron los cangrejos."
+a_iran_tide_risk0,Vehículos en peligro. ¡Retirada!,"¡El agua toca las ruedas! ¡Arriba, a terreno alto!"
+a_iran_ship_risk0,Barcos en peligro. ¡Retirada!,¡Los barcos raspan el fondo! ¡A lo hondo! ¡Vayan!
+a_iran_ship_aground0,¡Barco encallado!,Encalló un barco. Oigo la hélice girar sola.
+a_iran_tank_drowned0,El mar se llevó un vehículo.,Se hundió un vehículo. El mar ya está tranquilo.
+a_iran_sea_stopped0,Edificio inundado.,El mar entró a un edificio. Hay peces en la ventana.
+a_iran_ice_risk0,¡El hielo se quiebra!,¡El hielo se parte! ¡Vehículos a tierra! ¡Ya!
+a_iran_ice_ship_risk0,¡El mar se congela!,¡El hielo atrapa los barcos! ¡Fuera! ¡Fuera!
+a_iran_ice_broken0,El hielo se tragó un vehículo.,Se abrió el hielo. Ya no está el vehículo. Agua negra.
+a_iran_vent_taken0,Fumarola capturada.,La fumarola es nuestra. ¿Oye cómo burbujea?
+a_iran_vent_taken1,La fumarola es nuestra.,"Pescamos una fumarola. Y de las grandes, amigo."
+a_iran_vent_lost0,¡Perdimos una fumarola!,La fumarola ya no es nuestra. Se quedó callada.
+a_iran_vent_lost1,¡Nos quitaron una fumarola!,Nos quitaron una fumarola. La noche es larga.
+a_iran_vent_threat0,¡Enemigos en nuestra fumarola!,¡Hay una luz en la fumarola! ¡No es nuestra! ¡Vaya!
+a_iran_attacked0,Unidad bajo ataque.,¡Veo destellos! ¡Una unidad está en apuros!
+a_iran_base_attacked0,¡Atacan nuestra base!,¡Nos pegaron en la base! ¡Se mecen las lámparas!
+a_iran_hq_danger0,¡Centro de mando en peligro!,¡Se parte el centro de mando! ¡Todos a cubierta! ¡Ya!
+a_iran_building_lost0,Edificio perdido.,Cayó un edificio. Una lámpara menos.
+a_iran_command_lost0,¡Perdimos el centro de mando!,Cayó el centro de mando. Está oscuro. Siga mi voz.
+a_iran_unit_lost0,Unidad perdida.,Perdimos una unidad. Solo se oye el viento.
+a_iran_ship_lost0,Barco perdido.,Se hundió un barco. Yo le iba siguiendo la luz.
+a_iran_air_lost0,Aeronave perdida.,Cayó una aeronave. Se le apagó el motor.
+a_iran_air_raid0,¡Ataque aéreo!,¡Aviones enemigos! ¡Tapan las estrellas! ¡Mire!
+a_iran_submarine0,¡Submarino enemigo!,Submarino. Aquí abajo. Lo oigo respirar.
+a_iran_bridge_down0,Puente destruido.,El puente cayó. Lo oí entrar al agua.
+a_iran_capturing0,¡Nos están capturando un edificio!,¡Hay sombras en nuestro edificio! ¡Nos lo quitan!
+a_iran_captured0,Edificio capturado.,El edificio es nuestro. Ya le prendí las ventanas.
+a_iran_hacked0,Edificio hackeado.,Se apagó un edificio. Y no había viento.
+a_iran_ready0,Edificio listo.,El edificio ya está. No hay apuro.
+a_iran_special_ready0,Unidad especial lista.,Lista la unidad especial. La esperé despierto.
+a_iran_no_money0,Fondos insuficientes.,"De dinero, nada. Pura luz de luna."
+a_iran_low_power0,Energía insuficiente.,La luz se está apagando. Haga una planta eléctrica.
+a_iran_bad_place0,Ahí no se puede construir.,"Ahí no se sostiene, amigo. Mire alrededor."
+a_iran_job_cancelled0,Cancelado.,Cancelado. De vuelta al agua.
+a_iran_sold0,Edificio vendido.,"Se vendió el edificio. Tenga, sienta las monedas."
+a_iran_repair_start0,Reparando.,Lo vamos remendando. Despacio. La noche es larga.
+a_iran_enemy_power0,Alerta. Arma enemiga construida.,El enemigo ya tiene su arma. ¿Ve ese resplandor? ¡Vaya!
+a_iran_enemy_ready0,Alerta. Arma enemiga lista.,Allá encendieron el arma. Se callaron hasta las ranas.
+a_iran_strike0,¡Impacto inminente!,¡Algo cae! ¡Fuera del círculo rojo! ¡Fuera!
+a_iran_strike_stopped0,Arma enemiga interceptada.,El ataque se hundió en el mar. La noche es larga.
+a_iran_power_ready0,Arma lista.,Ya podemos usar el arma. Se me enfriaron las manos.
+a_iran_choose_target0,Elija un objetivo.,"Elija el lugar, amigo. Yo le alumbro."
+a_iran_launched0,Arma lanzada.,Salió el arma. Todo el mar se iluminó.
+a_iran_our_strike_stopped0,Interceptaron nuestra arma.,Nos detuvieron el ataque. Vi apagarse la luz.
+a_iran_victory0,¡Victoria! Recuerden esta mañana.,"¡Ganamos! ¡Yo nunca grito, amigo! ¡Nunca! ¡Pero ganamos! ¡Ganamos!"
+a_iran_defeat0,Derrota. Pasamos la página.,"Perdimos, amigo. Quédese un rato conmigo. La noche es larga. Pero amanece."
+v_tank_select0,Tripulación completa. Botas secas.,¡No estaba dormido!
+v_tank_select1,"Motor caliente. El café, no.","El motor ya calentó. El café, no."
+v_tank_select2,Acabo de pulir el blindaje. Diga.,¿Quién toca?
+v_tank_select3,Póngame algo enfrente.,"Ay, mi espalda."
+v_tank_select4,"Puerto, sea breve.",¿Y ahora qué?
+v_tank_move0,Ahí vamos. Cuiden los pies.,"Vamos, mi reina."
+v_tank_move1,Orugas en marcha.,¡Ojo con esos pies!
+v_tank_move2,Lento y pesado. Como yo.,No hay prisa.
+v_tank_move3,Ya vamos. Algún día llegamos.,"Ya voy, ya voy."
+v_tank_move4,Llevo la casa encima.,Con la casa a cuestas.
+v_tank_attack0,"¡Cañón principal, fuego!",¡Ahora sí! ¡A trabajar!
+v_tank_attack1,¡Toquen a su puerta!,¡Tóquenles la puerta!
+v_tank_attack2,¡Háganlo tortilla!,¡Ya desperté!
+v_tank_attack3,¡Háganle un agujero!,"¡Eso, mi reina!"
+v_tank_attack4,Nada personal. ¡Fuego!,¡Para esto me levanto yo!
+v_tank_ability0,Freno puesto. Ahora miren.,Miren y aprendan.
+v_tank_ability1,Orden especial. Entendido.,"¡Con todo, mi reina!"
+v_tank_ability2,Hora de usar la cabeza.,Eso no viene en el manual.
+v_tank_retreat0,Voy en reversa. No me gusta.,"Que para atrás, dice."
+v_tank_retreat1,¡Reversa! ¿Dónde está la reversa?,¡Reversa! ¿Cuál es la reversa?
+v_tank_retreat2,"Nos vamos, pero sin dar la espalda.",¡Si apenas me estacioné!
+v_hover_select0,¡Turbinas listas! ¿A dónde?,"¡Sí, sí, sí!"
+v_hover_select1,¿Alguien dijo rápido?,¿A dónde? ¿A dónde?
+v_hover_select2,¡Flotando de aburrimiento!,"¡Rápido, que me aburro!"
+v_hover_select3,¿Me llamó? ¡Ya llegué!,¿Ya lo aprieto? ¿Ya?
+v_hover_select4,"¡Turbinas calientes, peinado perfecto!","Tercer café. ¡Estoy bien, estoy bien!"
+v_hover_move0,¡Ya voy a medio camino!,¡Ya me fui!
+v_hover_move1,"¡Agua o tierra, me da igual!","¡Adiós, dormilones!"
+v_hover_move2,"¡Si parpadea, me pierde!",¡Ya llegué! ¿Sigue hablando?
+v_hover_move3,¡A ver quién me alcanza!,¿Frenar? ¿Y eso cómo se hace?
+v_hover_move4,¡A fondo y sin frenos!,¡A que no me alcanzan!
+v_hover_attack0,¡Ya calenté las armas!,¡Un toquecito y adiós!
+v_hover_attack1,"¡Ya perdiste, grandulón!",¡Primero yo! ¡Primero yo!
+v_hover_attack2,¡Pego y me voy!,¡Acá atrás! ¡Muy tarde!
+v_hover_attack3,¡A molestar a los grandes!,"¡Otra vuelta, otra vuelta!"
+v_hover_ability0,¡Turbo! ¡Ojalá no hayan comido!,¡El botón rojo!
+v_hover_ability1,¡Todo a las turbinas!,¡Agárrense la panza!
+v_hover_ability2,¿Demasiado rápido? ¡Eso no existe!,¿Muy rápido? ¡Eso no existe!
+v_hover_retreat0,"¡No, no, no! ¡Me voy!","¡No, no, no! ¡Con permiso!"
+v_hover_retreat1,¡No huyo! ¡Me reubico!,¡La plancha! ¡La dejé prendida!
+v_hover_retreat2,¡Guárdenme estacionamiento!,¡Se acabó el café! ¡A casa!
+v_ship_select0,Todos en sus puestos. Usted dirá.,Qué linda mañana.
+v_ship_select1,El té está listo. Los cañones también.,¿Decía usted?
+v_ship_select2,Escuchando en todas las frecuencias.,El té puede esperar.
+v_ship_select3,El mar es paciente. Casi siempre.,"Siga, tome asiento."
+v_ship_select4,Aquí el puente. Cuénteme.,El mar es paciente. Casi siempre.
+v_ship_move0,"Virando, con delicadeza.","El ancla, por favor."
+v_ship_move1,Nuevo rumbo. Bonito día.,Un paseíto.
+v_ship_move2,Si la marea no se opone.,"Con calma, señores."
+v_ship_move3,"Avante despacio, pulso firme.",Esta vista me encanta.
+v_ship_move4,Llegaremos a la hora del té.,Llegamos justo para el té.
+v_ship_attack0,"Abran fuego, si son tan amables.",¿Bailamos? Bailamos.
+v_ship_attack1,Lamento arruinarles el día.,Qué pena con ustedes.
+v_ship_attack2,Una andanada. Con modales.,Si son tan amables... ¡ahora!
+v_ship_attack3,"Cañones, preséntense.",Disculpen el ruido.
+v_ship_attack4,Húndanlo y anótenlo en la bitácora.,Con mis mejores deseos.
+v_ship_ability0,"Todos, como en el ensayo.",Creo que nos toca.
+v_ship_ability1,Algo especial. Disculpen el ruido.,"¡Música, maestro!"
+v_ship_ability2,"Con esmero, por favor.",Damas y caballeros... tápense los oídos.
+v_ship_retreat0,"Atrás toda, con dignidad.",¿Ya es tan tarde?
+v_ship_retreat1,Buscamos aguas profundas.,Igual ya nos íbamos.
+v_ship_retreat2,De todos modos ya nos íbamos.,"Ya fue suficiente emoción, gracias."
+v_infantry_select0,Botas amarradas. Diga.,¡Estamos todos!
+v_infantry_select1,Escuadra completa. Ya conté.,"Botas puestas, papeles firmados."
+v_infantry_select2,¿Necesita gente de a pie?,¿Para dónde caminamos?
+v_infantry_select3,"Usted señale, nosotros caminamos.",¡Todos listos! ¿Y mis botas?
+v_infantry_select4,Cuando usted diga.,¡Usted diga y salimos!
+v_infantry_move0,¡A paso veloz!,"¡Un, dos, un, dos!"
+v_infantry_move1,A marchar. Otra vez.,A caminar. Otra vez.
+v_infantry_move2,"A pie, como siempre.",¡Síganme todos!
+v_infantry_move3,"Avanzamos, sin hacer ruido.","¡Arriba, nadie se sienta!"
+v_infantry_move4,Que no se mojen los calcetines.,Es una caminata oficial. Lleva sello.
+v_infantry_attack0,¡Denles con todo!,¡Todos adentro!
+v_infantry_attack1,¡Elijan bien su blanco!,¡Hombro con hombro!
+v_infantry_attack2,¡Vacíen el cargador!,"¡Vamos, ya casi!"
+v_infantry_attack3,¡Contacto! ¡Fuego!,Anoten: ¡ellos empezaron!
+v_infantry_attack4,"¡Ráfagas cortas, caras largas!",¡El primero descansa el viernes!
+v_infantry_ability0,"¡Todos, ahora!",¡Mírenme a mí!
+v_infantry_ability1,"¡Manos rápidas, ojos abiertos!",Sin sello no pasa nadie.
+v_infantry_ability2,¡Igual que en el entrenamiento!,Cuiden al de al lado.
+v_infantry_retreat0,¡Repliegue! ¡Repliegue!,¡Aquí no se queda nadie!
+v_infantry_retreat1,"¡Hoy corremos, mañana marchamos!",Dele el brazo.
+v_infantry_retreat2,¡A tierra seca!,No estamos corriendo. Es un descanso con sello.
+v_engineer_select0,El taller está abierto.,¿Quién tocó mis cosas?
+v_engineer_select1,¿Y ahora qué rompieron?,¿Qué rompió esta vez?
+v_engineer_select2,"Medir dos veces, disparar ninguna.","Permiso. A ver, a ver."
+v_engineer_select3,Llave en mano.,"Uy, lo quemó."
+v_engineer_select4,Todo tiene arreglo.,¿Pero lo enchufó?
+v_engineer_move0,Cuidado con la caja.,"Tenga, cárguelo usted."
+v_engineer_move1,Con todo el taller a cuestas.,¡Otra vez la correa!
+v_engineer_move2,Ya vamos. Con calma.,¡No toquen nada! ¡Ya voy!
+v_engineer_move3,Ojo con los cables.,"¡Cuidado, el martillo!"
+v_engineer_move4,"Los disparos, para otro lado.","Tanto tornillo, y seguro falta uno."
+v_engineer_attack0,Vamos a cambiar la cerradura.,Cambiamos la cerradura.
+v_engineer_attack1,¡Paso al nuevo dueño!,Ese tornillo sobra. ¡Fuera!
+v_engineer_attack2,Yo me encargo. Con permiso.,¿Quién instaló esto?
+v_engineer_attack3,Eso se puede arreglar.,Esa pared está chueca. Ya la arreglo.
+v_engineer_attack4,Pásenme la llave grande.,¡Pásenme la llave grande!
+v_engineer_ability0,"¡Las herramientas buenas, por favor!",Ni una palabra.
+v_engineer_ability1,¡Esto es a dos manos!,Quietito... eso es.
+v_engineer_ability2,¡Que nadie toque nada!,"Si funciona, fui yo."
+v_engineer_retreat0,¡Guarden todo! ¡Vámonos!,¿Y mi destornillador?
+v_engineer_retreat1,¡Para esto no nos pagan!,"¡Sin mi caja, no!"
+v_engineer_retreat2,¡Salven las herramientas!,Déjenme a mí. ¡Llévense el taladro!
+v_pilot_select0,"Líder de vuelo, escucho.","Buenas, allá abajo."
+v_pilot_select1,Qué buena vista hay desde aquí.,Aquí arriba. Cuente.
+v_pilot_select2,Combustible de sobra. Diga.,Ya me puse los lentes. Vamos.
+v_pilot_select3,"Torre, que valga la pena.",Relajado. Dígame.
+v_pilot_select4,Alas niveladas. El café también.,"Qué vista, qué brisa... perdón, ¿qué?"
+v_pilot_move0,Virando ya.,Una vueltecita.
+v_pilot_move1,En rumbo y a tiempo.,De ladito... y paso.
+v_pilot_move2,¡A toda potencia!,Delo por hecho.
+v_pilot_move3,Allá nos vemos.,Que maneje el viento.
+v_pilot_move4,Por encima del mal tiempo.,¿Lo mejor de aquí? No hay semáforos.
+v_pilot_attack0,¡Blanco fijado!,Lo tengo. Voy.
+v_pilot_attack1,¡Allá voy!,Justo en el centro.
+v_pilot_attack2,¡Que duerman bien!,"¡Cuidado abajo, que voy!"
+v_pilot_attack3,¡Los tengo en la mira!,Ni levante la vista.
+v_pilot_attack4,¡Entrega a domicilio!,"Uno, dos. ¿Para qué tres?"
+v_pilot_ability0,¡No se pierdan esto!,¿Eso? Eso no es nada.
+v_pilot_ability1,¡Agárrense de algo!,"Tomen foto, si gustan."
+v_pilot_ability2,"¡Y ahora, el truco!",Yo me estaciono así.
+v_pilot_retreat0,Vuelvo a casa.,Ya iba para allá.
+v_pilot_retreat1,¡Necesito una parada técnica!,Quédese con el cambio.
+v_pilot_retreat2,¡De vuelta a la pista!,Buena idea. Se me ocurrió primero.
+v_drone_select0,Dron en línea.,Sí. Ya vi.
+v_drone_select1,Buena señal.,Otra vez usted. Bueno.
+v_drone_select2,Tengo ojos en el cielo.,Yo vuelo sentada.
+v_drone_select3,Batería al ochenta por ciento.,Estaba bostezando. ¿Sí?
+v_drone_select4,Lo veo todo. Por desgracia.,"Batería llena. La mía, no."
+v_drone_move0,Planeando hacia allá.,Otro cerro. Yupi.
+v_drone_move1,Cambio de posición.,Pulgar izquierdo.
+v_drone_move2,Discreta como una polilla.,Y ni me levanté.
+v_drone_move3,Siguiendo la costa.,"A su izquierda, una nube. Y otra."
+v_drone_move4,Busco un mejor ángulo.,Derecho. Todavía.
+v_drone_attack0,Blanco marcado.,Clic. Listo.
+v_drone_attack1,Entrando.,Quietos. Gracias.
+v_drone_attack2,Sonrían a la cámara.,El que sigue.
+v_drone_attack3,Ya lo estoy siguiendo.,Detrás de una matita. Muy listo.
+v_drone_attack4,Nunca me pierdo una fiesta.,Bueno. Voy a brillar.
+v_drone_ability0,Ejecutando programa especial.,"Ay, ¡qué bonito salió!"
+v_drone_ability1,De esto no se escapa nada.,Fue idea mía.
+v_drone_ability2,Potencia máxima. Aléjense.,"Si preguntan, estoy emocionadísima."
+v_drone_retreat0,¡Pierdo la señal!,"No, no, no... bueno."
+v_drone_retreat1,De vuelta a la base.,"Venga, chiquito."
+v_drone_retreat2,No vale ni la batería.,No me asusté. Que conste.
+v_sub_select0,Submarino. Baje la voz.,Dígamelo bajito.
+v_sub_select1,Audífonos puestos. Diga.,Despertó a un pez.
+v_sub_select2,Hasta aquí se oye su sonrisa.,Desde acá le oigo la sonrisa.
+v_sub_select3,Habla el capitán. Bajito.,No hay nadie.
+v_sub_select4,Alguien allá afuera está tarareando.,Shh. Siga.
+v_sub_move0,Avanzamos de puntillas.,"En pantuflas, todos."
+v_sub_move1,Todos en pantuflas.,Más abajo. Qué paz.
+v_sub_move2,Despacio. No despierten a los peces.,Aguanten el aire... ya.
+v_sub_move3,Un paseo tranquilo. Muy tranquilo.,No oyeron nada.
+v_sub_move4,Que a nadie se le caiga una cuchara.,El que deje caer una cuchara lava los platos.
+v_sub_attack0,Torpedo fuera. Conoce el camino.,Ya sabe el camino.
+v_sub_attack1,Te encontré. Fuego.,"Buenas noches, vecinos."
+v_sub_attack2,Los va a seguir hasta su casa.,"Un empujoncito, nada más."
+v_sub_attack3,Ese hace demasiado ruido.,Aún no... ahora.
+v_sub_attack4,Tubo uno. Gracias.,Un detallito. No se levante.
+v_sub_ability0,Apaguen todo. Hasta el refrigerador.,Apaguen todo. El refrigerador también.
+v_sub_ability1,Diez segundos de nada.,Ni respiren.
+v_sub_ability2,Silencio. Que nadie se mueva.,Estornude mañana.
+v_sub_retreat0,Vámonos sin despedirnos.,Aquí no estuvimos.
+v_sub_retreat1,Salimos por la puerta de atrás.,Conocemos la salida.
+v_sub_retreat2,Mucho ruido. Mejor a casa.,Todos la misma historia: dormíamos.
+v_redfoot_select0,"¡Camaradas, presentes!","¡Pase, pase!"
+v_redfoot_select1,Tenemos té. Y fusiles.,¿Un tecito primero?
+v_redfoot_select2,La línea está lista.,¡Qué falta me hizo!
+v_redfoot_select3,¿Órdenes de la Unión?,"¡Siéntese, sí cabemos!"
+v_redfoot_select4,Estamos todos. Casi.,¿Quién llama? ¡Venga un abrazo!
+v_redfoot_move0,"¡Adelante, todos juntos!","¡Uno, dos y arriba!"
+v_redfoot_move1,Toda la línea avanza.,"¡El que camina, canta!"
+v_redfoot_move2,Marchamos cantando.,¡Viene toda la cuadra!
+v_redfoot_move3,Peores caminatas hemos hecho.,Deme la mano. Eso es.
+v_redfoot_move4,Un valle a la vez.,¿Canto feo? ¡Pues apúrense!
+v_redfoot_attack0,"¡Fuego, camaradas!","¡Del brazo, amigos!"
+v_redfoot_attack1,¡Mándenlos a nadar!,"¡Vamos, vecinos!"
+v_redfoot_attack2,¡Todos a una!,"¡Dele, que aquí estoy!"
+v_redfoot_attack3,¡Enséñenles la salida!,"¡Abran, somos nosotros!"
+v_redfoot_attack4,¡Que se oiga hasta en casa!,¡El último se queda sin té!
+v_redfoot_ability0,"¡Manos a la obra, camaradas!","¡Denme una mano, todos!"
+v_redfoot_ability1,Este truco ya lo conocemos.,"¡Empujen, queridos!"
+v_redfoot_ability2,¡Como nos enseñó el abuelo!,¿Todo eso solito? ¡Deme acá!
+v_redfoot_retreat0,¡Atrás! ¡Y en orden!,¡Atrás! ¡Ya está el té!
+v_redfoot_retreat1,¡Nos vemos junto a la tetera!,"A casa, ¡y con ruido!"
+v_redfoot_retreat2,¡Volveremos!,¡Uno por uno! El último sirve el té.
+v_redtank_select0,El gigante ya despertó.,¿Quién anda ahí abajo?
+v_redtank_select1,Motor viejo. Motor bueno.,Abrí un ojo.
+v_redtank_select2,El acero escucha.,Ya oí. Desde ayer.
+v_redtank_select3,¿Qué aplastamos hoy?,Hable. Despacio.
+v_redtank_select4,Pesa mucho. Pero es nuestro.,El motor es viejo. El motor es bueno.
+v_redtank_move0,La tierra va a temblar.,Tierra. Quieta.
+v_redtank_move1,Adelante. Despacio. Para siempre.,Ya me moví.
+v_redtank_move2,Nada en el camino. Ya no.,Voy a llegar.
+v_redtank_move3,Un trueno que avanza.,¿No hay camino? Ya hay.
+v_redtank_move4,"Por donde pasamos, hay camino.",Vayan ustedes. Allá los espero.
+v_redtank_attack0,¡Con todo!,Me toca.
+v_redtank_attack1,¡Aplástenlo!,Toco una vez.
+v_redtank_attack2,¡Fuego! ¡Y otra vez!,Paso grande.
+v_redtank_attack3,¡Abran un boquete!,Bien. A trabajar.
+v_redtank_attack4,"Toc, toc.",Eso era una pared. Perdón.
+v_redtank_ability0,¡Ahora! ¡A toda fuerza!,Tomo aire.
+v_redtank_ability1,¡Sujeten el té!,Con todo. Ya.
+v_redtank_ability2,¡Agárrense bien!,Cuiden las tazas. Me voy a sentar.
+v_redtank_retreat0,Atrás también es un rumbo.,Cambié de idea.
+v_redtank_retreat1,Nos vamos. Por ahora.,Atrás también hay camino.
+v_redtank_retreat2,¡Salven el acero!,En casa hay cama.
+v_redboat_select0,Todo en calma a bordo.,¿Quiere una mantita?
+v_redboat_select1,El samovar está atornillado.,"Soy yo, nada más."
+v_redboat_select2,El mar es nuestro amigo.,"La luz, más bajita."
+v_redboat_select3,Silencio. ¿Sí?,Bostece con calma.
+v_redboat_select4,Las profundidades escuchan.,Suba. No despierte al gato.
+v_redboat_move0,Avante. Muy despacio.,Que nos lleve el agua.
+v_redboat_move1,"Sin ruido, por favor.",El bebé ya se durmió.
+v_redboat_move2,Por el agua oscura.,Ya no remen. Que se deslice.
+v_redboat_move3,"Fríos, como los peces.","Sin chapotear, muchachos."
+v_redboat_move4,Vamos con la corriente.,Mañana los peces madrugan.
+v_redboat_attack0,¡Fuego! ¡Con todo!,Remen suavecito.
+v_redboat_attack1,Nunca nos vieron.,Calladitos... ¡ahora!
+v_redboat_attack2,¡Carguen! ¡Otra vez!,Perdone la hora.
+v_redboat_attack3,"Adiós, pequeño.",No tardamos. Shh.
+v_redboat_attack4,Un regalo del mar.,"Derechito, muchachos. Que duerma bien."
+v_redboat_ability0,¡Todos! ¡Ahora!,Todos juntos. Una sola vez.
+v_redboat_ability1,Háganlo. En silencio.,Cuando yo diga... ya.
+v_redboat_ability2,¡Como lo practicamos!,Ni se movió el agua.
+v_redboat_retreat0,¡Hacia lo profundo!,"A casa, de puntitas."
+v_redboat_retreat1,Nunca estuvimos aquí.,Que duerma bien.
+v_redboat_retreat2,¡Antes de que baje la marea!,Fue una ola. Shh.
+v_redpilot_select0,"Ala roja, lista.",Yo. Por supuesto.
+v_redpilot_select1,"Aire frío, motor caliente.",Excelente elección.
+v_redpilot_select2,El cielo también es nuestro.,¡Lista antes que usted!
+v_redpilot_select3,"Hable, torre.",Pueden mirar.
+v_redpilot_select4,Ya comí. El avión también.,Pilotos hay muchos. Y estoy yo.
+v_redpilot_move0,Rápido y a ras del suelo.,"¡Abran paso, nubes!"
+v_redpilot_move1,El viento está con nosotros.,¡Miren cómo subo!
+v_redpilot_move2,Subiendo.,¡Ese cielo es mío!
+v_redpilot_move3,Por encima de todos.,"Más recta, imposible."
+v_redpilot_move4,El mejor atajo es la línea recta.,¿Viento en contra? Pobrecito.
+v_redpilot_attack0,"¡Misiles, fuera!",¡Miren quién llegó!
+v_redpilot_attack1,¡Cae el martillo!,¡Primera lección!
+v_redpilot_attack2,¡Saludos desde arriba!,Con una vez basta.
+v_redpilot_attack3,¡Lo tengo!,Firmado... ¡por mí!
+v_redpilot_attack4,¡Abran compuertas!,¡Apréndanse mi nombre! ¡Va en el informe!
+v_redpilot_ability0,¡Más fuego!,¡Telón! ¡Por fin!
+v_redpilot_ability1,¡Más rápida que un chisme!,¡Ahí va todo lo que tengo!
+v_redpilot_ability2,¡Hasta la última gota!,¡Eso era el ensayo!
+v_redpilot_retreat0,Rumbo a casa.,Gané. Me voy.
+v_redpilot_retreat1,¡Basta por hoy!,El resto es suyo.
+v_redpilot_retreat2,¡Al aeródromo!,Una estrella no corre. Saluda y se va.
+v_usa_select0,"Barras y estrellas, a la orden.","¡Hola, solecito!"
+v_usa_select1,"Comandante, ¿qué hay para hoy?",¡Tengo la boca llena!
+v_usa_select2,Arma cargada. Café cargado.,Boca vacía. ¡Diga!
+v_usa_select3,Una palabra suya y vamos.,Soy toda oídos. Mi sándwich no se toca.
+v_usa_move0,Copiado. Vamos en camino.,¡Eso me lo llevo yo!
+v_usa_move1,Y vamos en serio.,Qué hambre. ¡Vámonos!
+v_usa_move2,Llegamos antes del almuerzo.,"Si venden comida, yo me bajo."
+v_usa_attack0,¡Duro con ellos!,¡A comer todos!
+v_usa_attack1,¡Ahí les va el trueno!,¡Sale un plato grande!
+v_usa_attack2,¡Devuelto al remitente!,¿Se quedó con hambre? ¡Hay más!
+v_usa_retreat0,Atrás. Pero esto no termina aquí.,"¡A casa, que hay cena!"
+v_usa_retreat1,De vuelta. Guárdennos un plato.,No perdimos. Nos dio hambre.
+v_france_select0,"A sus órdenes, naturalmente.",Ah. Se acordó de mí.
+v_france_select1,Llegaron los franceses. Por fin.,Hoy ando de buenas.
+v_france_select2,"Buenos días. Coordenadas, por favor.",Sí... pídalo bonito.
+v_france_select3,Interrumpió usted el postre. Diga.,Me estaba haciendo la sorda.
+v_france_move0,Con gusto. Y con estilo.,"Bueno, ya vamos."
+v_france_move1,Llegamos en el momento justo.,"Dos pasos, y ya."
+v_france_move2,Por aquí. Intenten seguirnos.,Llego temprano y entro tarde.
+v_france_attack0,¡Cortesía de la casa!,¿Me permite? Gracias.
+v_france_attack1,"Impecable, como siempre.",Perfecto. Lo normal.
+v_france_attack2,Voilà. ¡Fuego!,No me lo agradezcan. Es un regalo.
+v_france_retreat0,Nos retiramos. Con elegancia.,"Camino, no corro."
+v_france_retreat1,"¡Au revoir, y rapidito!",¿Tengo bien la bufanda?
+v_germany_select0,Dos revisiones. Cero fallas.,Puntual. Me cae bien.
+v_germany_select1,Todo dentro de la tolerancia.,¡Al milímetro!
+v_germany_select2,"Nosotros, puntuales. ¿Y usted?",Anotado. Continúe.
+v_germany_select3,Todo está en orden.,Conté tres veces. ¡Está perfecto!
+v_germany_move0,Justo ahí. Justo ahora.,Dos minutos veinte.
+v_germany_move1,"Adelante, según el horario.",Justo sobre la línea.
+v_germany_move2,La ruta más corta. Por supuesto.,Un minuto antes. Mi pequeño lujo.
+v_germany_attack0,Distancia medida. ¡Fuego!,Medido. Y... ¡ya!
+v_germany_attack1,Correcto. Siguiente.,¡Qué ángulo!
+v_germany_attack2,Un disparo. Ese es el plan.,Un poco más... ¡ahí! ¡Precioso!
+v_germany_retreat0,"Retirada, por orden alfabético.",¿Quién cambió el plan?
+v_germany_retreat1,¡Breve pausa de mantenimiento!,"En el mismo orden, por favor. Usted iba cuarto."
+v_pakistan_select0,Presentes y bien despiertos.,"¡Ya calenté, profe!"
+v_pakistan_select1,Usted duerma. Nosotros vigilamos.,¡Aquí! ¡Estoy solo!
+v_pakistan_select2,El té puede esperar.,¡De pie desde las cinco!
+v_pakistan_select3,Por aquí no pasa nadie.,El estadio en silencio... ¡y me llama a mí!
+v_pakistan_move0,"Enseguida, Comandante.","¡Voy, voy, voy!"
+v_pakistan_move1,Paso firme y todo derecho.,¡Una carrerita! ¡Ya!
+v_pakistan_move2,Conocemos un camino mejor.,¡Se escapa! ¡Nadie lo alcanza!
+v_pakistan_attack0,¡Sáquenla del estadio!,¡La saco del estadio!
+v_pakistan_attack1,¡Directo por el centro!,¡Por todo el centro!
+v_pakistan_attack2,Eso salió caro. Para ellos.,"¡Se va, se va... y se fue!"
+v_pakistan_retreat0,Cubrimos el regreso.,"¡Atrás, a mi línea!"
+v_pakistan_retreat1,"Es medio tiempo, no el final.",Es medio tiempo. Voy detrás de ustedes.
+v_ukraine_select0,¿Llamó? Pasábamos por aquí.,"¡No grite, ya estoy aquí!"
+v_ukraine_select1,Lo arreglé con alambre. Y funciona.,¡Sigue entero!
+v_ukraine_select2,¡Ya estamos detrás de ellos!,¿Qué? ¡Más fuerte!
+v_ukraine_select3,¡Sin mapa y sin problema!,"Si algo suena, ¡es normal!"
+v_ukraine_move0,¡Por el atajo!,¡Arrancó solito!
+v_ukraine_move1,"Primeros en llegar, primeros en irse.","¡Agárrense, volamos!"
+v_ukraine_move2,¡Agárrense fuerte!,"¡Se cayó la puerta! ¡Siga, siga!"
+v_ukraine_attack0,¡Un regalito de nuestra parte!,"¡Oiga, grandote! ¡Ahí va!"
+v_ukraine_attack1,¡Donde más les duele!,¡Sin frenos! ¡Allá ustedes!
+v_ukraine_attack2,"¡Qué lentos, grandotes!","¡Puro alambre, y miren cómo corre!"
+v_ukraine_retreat0,¡Lo que el viento se llevó!,¡Puf! ¡Ya no estoy!
+v_ukraine_retreat1,¡Atrápennos mañana!,¿Yo? ¡Si me fui hace una hora!
+v_russia_select0,Aquí estamos. Con eso basta.,Sí. Qué.
+v_russia_select1,Hace frío. Bien.,Presente. Qué remedio.
+v_russia_select2,Respuesta corta. Sí.,Resuma.
+v_russia_select3,"Ya dormimos. Ahora, a trabajar.",Había silencio. Era bonito.
+v_russia_move0,Más cerca. Siempre más cerca.,"Voy. Más rápido, no."
+v_russia_move1,Paciencia. Somos pesados.,No pregunte.
+v_russia_move2,El invierno tampoco corre.,Camino largo. Bien. Sin charla.
+v_russia_attack0,¡Todo! ¡Ahora!,Ya es hora.
+v_russia_attack1,¡Salúdenlos de nuestra parte!,Con uno alcanza.
+v_russia_attack2,¡Fuego en toda la línea!,"Ruido. Y luego, nada."
+v_russia_retreat0,Vamos a recargar. Volvemos.,De vuelta. Como siempre.
+v_russia_retreat1,Suficiente por hoy.,Nos vamos. Mucha gente.
+v_china_select0,En calma. Listos. Escuchando.,Aquí está su té.
+v_china_select1,Ya estábamos en el plan.,"Ya sé. Siga, siga."
+v_china_select2,Esperábamos su llamada.,Quedó listo ayer.
+v_china_select3,La paciencia también es un arma.,Llega un minuto tarde. Lo tenía previsto.
+v_china_move0,"Un paso, y luego otro.",Un pequeño cambio.
+v_china_move1,"Sin prisa, y antes de tiempo.",Tal como lo dibujé.
+v_china_move2,A una mejor posición.,Aparté lugar la semana pasada.
+v_china_attack0,Esto se decidió ayer.,Y... jaque mate.
+v_china_attack1,Ahora. Y solo una vez.,¿Ya terminó? Qué pronto.
+v_china_attack2,Como dice el plan. ¡Fuego!,Había una jugada mejor. Ayer.
+v_china_retreat0,Un paso atrás también es un paso.,Eso también lo planeé.
+v_china_retreat1,Volveremos en mejor momento.,Un paso atrás. Ya verán por qué.
+v_egypt_select0,Esto ya lo hicimos antes.,¡Qué alegría! ¡Por fin!
+v_egypt_select1,Siete mil años de práctica.,¿Para usted? ¡Lo que sea!
+v_egypt_select2,El té está servido. Hable.,"Ay, mi corazón... ¿sí?"
+v_egypt_select3,¡Buenos días! ¿A quién movemos?,Justo hablábamos de usted. ¡Cosas buenas!
+v_egypt_move0,"Todo derecho, ¿por dónde más?","¡Canten, muchachos!"
+v_egypt_move1,"¡Abran paso, que ahí vamos!",¡Dos canciones y llegamos!
+v_egypt_move2,Cinco minutos. De los egipcios.,"¡Con permiso, jefe!"
+v_egypt_attack0,"¡Tomen, y den las gracias!","¡Lleve, lleve, fresquito!"
+v_egypt_attack1,¡Ustedes se lo buscaron!,¡Esta la pago yo!
+v_egypt_attack2,¡Que les llueva encima!,Uno para usted... ¡y otro de regalo!
+v_egypt_retreat0,¡Nos vamos todos! ¡Juntos!,¡La sandía! ¡Corran!
+v_egypt_retreat1,"A casa, que se enfría la comida.",¡A casa! ¡El pescado no se come solo!
+v_north-korea_select0,"¡Firmes y listos, Comandante!",¡Presente! ¡Escucho!
+v_north-korea_select1,Callados como el mar en invierno.,No me he movido.
+v_north-korea_select2,Estamos más cerca de lo que cree.,Alto secreto. Hable.
+v_north-korea_select3,Nadie nos vio. Bien.,Una pregunta... ¡no! ¡Olvídelo!
+v_north-korea_move0,¡Todos al mismo paso!,Izquierda. Correcto.
+v_north-korea_move1,Sin ruido. Sin luz.,¡En ángulo recto!
+v_north-korea_move2,¡Al pie de la letra!,Nadie nos vio. Salvo un gato.
+v_north-korea_attack0,¡Ahora sí nos ven!,¡En sus marcas! ¡Ya!
+v_north-korea_attack1,"¡Un solo golpe, y fuerte!",¡Hecho! ¡Ya está hecho!
+v_north-korea_attack2,¡En el blanco! Que conste en el informe.,¡Éxito total! ¡Con tres copias!
+v_north-korea_retreat0,¡De vuelta a la niebla!,Barran las huellas.
+v_north-korea_retreat1,Aquí no hubo nadie.,Nos retiramos. El gato está de acuerdo.
+v_iran_select0,Con paciencia y sin sueño.,Conozco sus pasos.
+v_iran_select1,Cielo despejado. Una invitación.,La luna escucha.
+v_iran_select2,Leemos el viento. Siga.,Cuéntemelo despacio.
+v_iran_select3,Cuatro respuestas por cada pregunta.,Estaba oyendo las olas. Siga.
+v_iran_move0,A una calle más tranquila.,Sigamos al viento.
+v_iran_move1,"Por el jardín, como siempre.",Ni se movió la ola.
+v_iran_move2,"Suave, como cae la tarde.",El mar duerme. Sin zapatos.
+v_iran_attack0,¡Aquí termina el verso!,¡Un pinchacito!
+v_iran_attack1,"¡Si no es el primero, será el segundo!",Shh... ¡ahora!
+v_iran_attack2,¡Que nos escuchen!,"Noche tranquila, mar tranquilo... ¡y nosotros!"
+v_iran_retreat0,"A casa, antes de que miren hacia arriba.",Se acabó el cuento.
+v_iran_retreat1,Cerramos el libro. Por ahora.,Lo que falta... mañana.
+e_usa_greeting0,"Buenos días, Comandante. Llevo desde el alba mirando sus luces.","Tómese ese café, Comandante. Lo veo enfriarse desde el amanecer."
+e_usa_defeat0,Usted vio más lejos que yo. Bien hecho.,Cuarenta años buscando quién me ganara. ¿Dónde se había metido usted?
+e_usa_victory0,Eso fue todo por hoy. Lleve a su gente a casa. Se lo ganaron.,"Gané, Comandante. Pero esta noche todos duermen en casa. Eso me gusta más."
+e_france_greeting0,"Buenas noches, Comandante. ¿Le parece si empezamos puntuales?","Puntual, Comandante. Al segundo. Qué atrevimiento."
+e_france_defeat0,"Se acercó demasiado, e hizo bien. Mis felicitaciones.","Jugó usted... bien. Listo, ya lo dije. No se acostumbre."
+e_france_victory0,El último disparo ya no hacía falta. Así que me lo guardé.,"Gané, y sin alzar la voz. Debería probarlo, Comandante."
+e_germany_greeting0,Brinkwerth. Mis tanques están listos. ¿Los suyos?,"Brinkwerth. Buenos días, Comandante. Empezamos en cuanto recoja esas cajas."
+e_germany_defeat0,Su victoria es correcta. La revisé dos veces.,"Lo revisé tres veces. Usted ganó. Lamentablemente, es correcto."
+e_germany_victory0,"Terminamos. Y ahora, a limpiar. Todos juntos.","Gané. Aquí tiene una escoba, Comandante. Esto lo limpiamos entre los dos."
+e_pakistan_greeting0,"Comandante, qué gusto. Viene de lejos. Tome asiento, por favor.","Pase, Comandante. Esa silla es la suya. Descanse primero, y luego discutimos."
+e_pakistan_defeat0,El día es suyo. Con gusto volvería a perder ante usted.,"Me ganó en mi propia casa. Pues ahora sí, Comandante: mi casa es su casa."
+e_pakistan_victory0,Todo terminó. El té sigue caliente. Acompáñeme.,"Perdóneme, Comandante. Parece que gané. ¿Le sirvo un té?"
+e_ukraine_greeting0,"¡Aquí Stepovenko! ¿Ya despertó? ¡Qué bueno, así es más divertido!",¡Comandante! ¡Por fin! ¡Le di dos vueltas a la bahía esperando! ¡Y ahora otra!
+e_ukraine_defeat0,Me ganó en velocidad. Voy a contar esta historia durante años.,¡Ja! ¡Me dejó atrás! ¿Cómo lo hizo? ¡Si yo iba volando! ¡Otra vez! ¡Una más!
+e_ukraine_victory0,"¡Lo logramos! ¡Comandante, sí que nos hizo sudar!",¡Gané! ¡Gané! ¡Qué bien jugó usted! Oiga... ¿quién va manejando mi camión?
+e_russia_greeting0,Bien. Ya está aquí. Empecemos.,Llega tarde. El invierno llegó primero.
+e_russia_defeat0,Usted resistió. Yo no. Buena pelea.,Yo creía que el invierno era duro. Y llegó usted.
+e_russia_victory0,Basta. Apague los motores. Escuche. Qué silencio.,Gané. No diga nada. ¿Escucha? Qué silencio.
+e_china_greeting0,"Buenos días, Comandante. Hace tiempo que esperaba esta partida.","Estudié todas sus partidas, Comandante. Hoy va a cometer mi error favorito."
+e_china_defeat0,Una partida hermosa. Ganó el mejor plan.,"Esa última jugada no está en mi libro. La voy a anotar, con su nombre."
+e_china_victory0,Fin de la partida. Estuvo usted cerca. Tres veces.,"No se ponga triste, Comandante. Hoy aprendió muchísimo. Yo también."
+e_egypt_greeting0,"¡Comandante! ¡Pase, pase! ¡Cuidado con la pintura fresca!","¡Comandante! ¡Pase, pase! Por el puente, despacio... ¡despacio! ¡El cemento está fresco!"
+e_egypt_defeat0,Encontró el único tornillo flojo. Siempre hay uno.,"¡Me ganó, qué bárbaro! ¿Pero vio mi puente? ¡Los aguantó a todos!"
+e_egypt_victory0,"¡Cruzamos! ¡Avísenles a todos! ¡No, mejor les aviso yo!","¡Le gané, Comandante! ¡Nadie le diga a mi mamá! ¡Se lo quiero contar yo!"
+e_north-korea_greeting0,Comandante. Llevamos un buen rato aquí.,Comandante. Estoy aquí desde ayer. De pie. No se previó ninguna silla.
+e_north-korea_defeat0,Perdimos. Yo misma haré el informe. Hablará muy bien de usted.,Informe oficial: perdimos. En letra chica: usted jugó de maravilla. Fue aprobado.
+e_north-korea_victory0,El puerto es nuestro. Lo mantendremos limpio.,"Informe oficial: ganamos. Por favor, no pasen. El piso está mojado."
+e_iran_greeting0,"Buenas noches, Comandante. ¿Cuántas aves cuenta? Vuelva a mirar.","Cuente las estrellas, Comandante. Sobran siete. Esas son mis aves."
+e_iran_defeat0,Esta noche el cielo es suyo. Cuídelo bien.,"El cielo es suyo, Comandante. Cuando se vaya... no olvide apagar la luna."
+e_iran_victory0,"Ya volvieron todas mis aves. Y créame, las necesité a todas.","El cielo es mío. Conté mis aves dos veces, Comandante. A una le gusta esconderse."
+m_nine1_counter11,Está sentado en mi silla.,"¡Oiga, está sentado en mi silla!"
+m_nine1_great2,Basta de cortesías. Ahí van mis tanques buenos.,Basta de cortesías. ¡Ahí van mis tanques buenos!
+m_nine1_rises0,¿Los pies mojados? A mis botes les encanta.,¿Se mojó los pies? A mis botes les encanta.
+m_nine1_year3,Marea alta. ¡El Monte es nuestro! Que alguien tome una foto.,¡Marea alta! ¡El Monte es nuestro! ¡Que alguien tome una foto!
+m_nine1_eight0,Hay ocho mástiles abiertos. Que tengan un día agradable.,Quedan ocho mástiles abiertos. Que tengan un día agradable.
+m_nine1_tea0,"Ocho. Comandante, sobre ese té. ¿Azúcar?","Ocho. Comandante, volviendo al té. ¿Azúcar?"
+m_nine2_briefing0,El segundo mástil está en Fuerte Tempestad. Quiere dinero.,El segundo mástil está en Fuerte Tempestad. ¡Y quiere dinero!
+m_nine2_hello0,"Bienvenidos al Peaje Dos. Traigan el importe exacto, por favor.","Bienvenidos al Peaje Dos. Importe exacto, por favor."
+m_nine2_race0,"Tres bases, una cuenta. Loretta, le apuesto a que pago más que usted.","Tres bases, una cuenta. ¡Loretta, le apuesto a que pago más que usted!"
+m_nine2_paid20,¡Hace rato! Yo pagué primero.,¡Hace rato! ¡Yo pagué primero!
+m_nine2_storm2,"Con marea baja, el muro se abre al oeste. Tenga, lo último que me queda.","Con marea baja, el muro se abre por el oeste. Tenga, es lo último que me queda."
+m_nine2_ribbon0,"La puerta está abierta, Comandante. Le guardamos el listón.","La puerta está abierta, Comandante. ¡La cinta la corta usted!"
+m_nine2_all0,"Nada. Comandante, creo que pagó por todos.","Nada. Comandante, creo que usted pagó por todos."
+m_nine3_briefing0,La máquina ya puede descansar. Alguien se lo escribió en una carta en 1961.,La máquina ya puede descansar. Lo dice una carta de 1961.
+m_nine3_briefing1,Nunca llegó. La encontramos en el correo.,Nunca llegó. Seguía en el correo.
+m_nine3_calm1,Nos está deteniendo el mar. ¿Es amable o es una trampa?,Está deteniendo el mar por nosotros. ¿Es amable o es una trampa?
+m_nine3_stamps0,¿Una estampilla? Yo tengo. No me pregunten por qué.,¿Una estampilla? ¡Yo tengo! No me pregunten por qué.
+m_nine3_cracks0,"Adiós, camino. Bueno, ahora nadie puede seguirnos.","Adiós, camino. Bueno, así nadie nos sigue."
+m_nine3_card0,"Hatem, esta estampilla está en una postal. La postal es para mí.","Hatem, esta estampilla viene pegada en una postal. La postal es para mí."
+m_nine3_reads0,"Dice: bien hecho, puede descansar. Alguien debe decirlo en voz alta.","Dice: bien hecho, puede descansar. Alguien tiene que decirlo en voz alta."
+m_nine4_coffee0,Un café al año. Tienen 65.,Un café al año. Les tocan 65.
+m_nine4_early0,¡El turno de día! Vienen del sur. Se ven con muchas ganas.,¡El turno de día! ¡Por el sur! Vienen con muchas ganas.
+m_nine4_ship0,"Esos somos nosotros, en el submarino. El nombre lo puso Hatem.",Los del submarino somos nosotros. El nombre lo puso Hatem.
+m_nine4_small0,"Está limpia. También está muy apretada. Apúrese, Comandante, por favor.","Está limpia. También está muy apretada. Apúrese, por favor, Comandante."
+m_nine5_briefing1,Entonces vamos a cada brazo y se lo decimos en voz alta. Los dos.,Entonces vamos brazo por brazo y se lo decimos en voz alta. Los dos.
+m_nine5_briefing2,"Usted maneje, Comandante. Yo llevo los sándwiches.","Usted maneja, Comandante. Yo llevo los sándwiches."
+m_nine5_summer0,Lindas islas. ¿A quién se le ocurre construir una máquina aquí?,Lindas islas. ¿A quién se le ocurrió construir una máquina aquí?
+m_nine5_you0,"Ustedes. Las dos alianzas, en un solo verano. Había música.","A ustedes. A las dos alianzas, en un solo verano. Había música."
+m_nine5_closing0,Estoy tan cansada que vuelvo a cerrar el mar. Lo lamento.,Estoy muy cansada. Vuelvo a cerrar el mar. Lo lamento.
+m_nine5_car1,"¡Estamos bien! Los sándwiches, no. Otro auto, por favor.","¡Estamos bien! Los sándwiches no. Otro auto, por favor."
+m_nine5_two3,"Brazo dos, puedes descansar. Y de paso: qué vista.","Brazo dos, puedes descansar. Y de paso: ¡qué vista!"
+m_nine5_ate0,¿Y quién se comió nuestra bandera?,¿Y quién se comió la nuestra?
+m_nine5_four2,"Brazo cuatro, amigo mío. Siéntate. Ya está bien.","Brazo cuatro, amigo mío. Siéntate. Ya trabajaste bastante."
+m_nine5_card0,Esta vez trae la postal en persona.,Esta vez tráigame la postal en persona.
+m_ten1_late3,¡Entonces llego tarde! ¡Pongo en marcha el mar ahora mismo!,¡Entonces llego tarde! ¡Ahora mismo enciendo el mar!
+m_ten1_who0,¿Quién le dijo que encendiera el mar? ¡Estamos todos parados en él!,¿Quién le dijo que encendiera el mar? ¡Estamos todos adentro!
+m_ten1_truck1,"¡El camión se volcó! ¡Qué emoción! ¡Otra vez, por favor!","¡Se volcó el camión! ¡Qué emoción! ¡Otra vez, por favor!"
+m_ten1_stood0,Llamaste al mar. Estábamos parados en él.,Llamaste al mar. Nosotros estábamos adentro.
+m_ten1_crane0,Mi grúa va en camino. Recogerá las cajas.,Mi grúa ya viene en camino. Por las cajas.
+m_ten1_scarf1,El agua está fría. La bufanda se queda. Mando tanques.,El agua está fría. La bufanda se queda. Le mando tanques.
+m_ten1_half0,Claro. La otra mitad está en nuestra caja fuerte.,Claro. La otra mitad está en la caja fuerte. La nuestra.
+m_ten2_march3,Ya hay tanques. Vamos a tocar la puerta.,Ya sobran tanques. Vamos a tocar la puerta.
+m_ten2_hello0,¡Ahora el mar lo manejo yo! ¡El doble de rápido que la vieja!,¡Ahora el mar lo manejo yo! ¡El doble de rápido que la de antes!
+m_ten2_field0,"Construya rápido, Comandante. Mis tanques están en un campo.","Construya rápido, Comandante. Mis tanques están en ese campo."
+m_ten2_float0,Mis tanques estaban en el campo.,Mis tanques estaban en ese campo.
+m_ten2_fair0,Usted visita mi caja fuerte; yo visito su cocina. Es lo justo.,"Usted visita mi caja fuerte, yo visito su cocina. Es lo justo."
+m_ten2_sorry0,¡Esto es un simulacro! Las balas son de verdad. Lo pide la página doce.,¡Esto es un simulacro! Las balas son de verdad. Lo dice la página doce.
+m_ten2_evening0,"Es tarde, y mañana se trabaja. Terminemos con esto.","Es tarde, y mañana se trabaja. Terminemos de una vez."
+m_ten2_locks0,El fuerte está abierto. Yo no toco cerraduras alemanas.,El fuerte está abierto. Las cerraduras de Henning no las toco.
+m_ten2_copy1,Se quema. En la caja hay una copia. Henning siempre tiene copia.,Se está quemando. En la caja hay copia. Henning siempre tiene copia.
+m_ten2_read1,¡Qué maravilla! Un señor muy amable acaba de pedirme también mi mitad.,¡Qué maravilla! Un señor muy amable me pidió mi mitad también.
+m_ten2_wait-ferry0,Mi mensajero espera el ferry. El ferry nunca llega tarde.,Mi mensajero está esperando el ferry. El ferry nunca llega tarde.
+m_ten2_caught2,¡Las dos mitades! ¡Ahora lo sé todo! ¡Leo la página cincuenta y uno!,"¡Las dos mitades! ¡Ahora lo sé todo! ¡A ver, página cincuenta y uno!"
+m_ten2_number0,Comandante. ¿Tenemos su número de teléfono?,Comandante. ¿Tenemos el teléfono de Henning?
+m_ten3_briefing1,Leemos juntos la otra mitad. Él lee. Yo escucho.,Vamos a leer juntos la otra mitad. Él lee. Yo escucho.
+m_ten3_page0,"Página cincuenta y uno: el mar obedece a la palanca. Párese al lado, y se mueve.","Página cincuenta y uno: el mar obedece a la palanca. Párese al lado, y el mar se mueve."
+m_ten3_strangers0,Página tres: ¡prohibidos los extraños en la palanca! Ustedes son extraños. ¡Lo siento!,Página tres: ¡nada de desconocidos en la palanca! Ustedes son desconocidos. ¡Lo siento!
+m_ten3_moves1,¡Se mueve! ¡Tal como está descrito!,¡Se mueve! ¡Tal como está escrito!
+m_ten3_come1,"Quédese ahí, Comandante. Él necesita agua. Viene en barco.","Quédese ahí, Comandante. Henning necesita agua. Viene en barco."
+m_ten3_leave0,"¡Suelten ya la palanca, por favor! O mi barco queda en seco.","¡Suelte la palanca, por favor! ¡Mi barco va a encallar!"
+m_ten3_moored1,¡Ya está el lector dos! ¡Ahora el lector uno!,¡Ya llegó el lector dos! ¡Falta el lector uno!
+m_ten3_low3,Disculpe. Mi barco está acostado de lado.,Disculpen. Mi barco está acostado de lado.
+m_ten3_older1,Era un tanque viejo. Tengo más viejos.,Era un tanque viejo. Tengo otros más viejos.
+m_ten3_gone0,Gleb. Se ha ido. ¿Qué le dijo?,Gleb. Se fue. ¿Qué le dijo?
+m_ten3_told0,Le dije que se fuera. Escucha muy bien.,Le dije que se fuera. Hace mucho caso.
+m_ten4_too0,Sus guardias también la buscan. Traen tanques.,Los guardias también la buscan. Traen tanques.
+m_ten4_radar10,¡Ahí! Mi radar la tiene. No le digan que hacemos trampa.,¡Ahí! La tengo en el radar. No le digan que hicimos trampa.
+m_ten4_off12,"Camina por el mar. Hacia el norte, creo.","Va caminando por el mar. Hacia el norte, creo."
+m_ten4_warm20,¡Caliente! ¡Estoy conteniendo la respiración!,¡Caliente! ¡Ni estoy respirando!
+m_ten4_friendly0,"Gleb, ¿ha probado ser amable?","Gleb, ¿alguna vez intentó ser amable?"
+m_ten4_whisper0,"Hacia el este, creo. Oigo que alguien susurra allí.","Al este, creo. Oigo a alguien susurrar."
+m_ten4_radar30,"Está sentada allí, quieta. Creo que nos espera.",No se mueve. Creo que nos está esperando.
+m_ten4_found32,Shh. Aquí duerme la vieja. Le estoy contando mi día.,Shh. Aquí duerme la viejita. Le estoy contando mi día.
+m_ten4_now1,"Ahora, Gleb. Dígalo. Nosotros contenemos a los guardias.","Ahora, Gleb. Dígalo. De los guardias nos encargamos nosotros."
+m_ten4_sea1,¡Entonces vuelvo! ¡Y pongo en marcha el mar!,¡Entonces vuelvo! ¡Y enciendo el mar!
+m_ten5_briefing1,Hoy la Estación Diez maneja el mar sola. Es su primer turno.,Hoy la Estación Diez maneja el mar sola. Primer turno.
+m_ten5_colleague0,"¡Ah, el mar! ¡Mi colega favorito! ¡Ahora necesitan botes!","¡Ah, el mar! ¡Mi colega favorito! ¡Ahora van a necesitar botes!"
+m_ten5_asks-not0,Escuchen. No pregunta.,Escuchen. No preguntó.
+m_ten5_passed0,"Aprobada. Bien hecho, colega. Y la luz, por favor. Estoy durmiendo.","Aprobada. Bien hecho, colega. Apague la luz, por favor. Estoy durmiendo."
+m_xi1_briefing1,Alumbra nuestra noche. La vamos a apagar.,Esa luz alumbra nuestra noche. La vamos a apagar.
+m_xi1_dark0,Egipto. Hacen ruido. El mar a las cuatro de la mañana es silencioso.,"Comandante. Hacen mucho ruido. A las cuatro de la mañana, el mar es silencioso."
+m_xi1_second-fleet2,Le mando más botes. Sobre todo para que lo vean.,"Le mando más botes. Más que nada, para que vean el faro."
+m_xi1_empty0,¡Nadie sabe! Su dirección está en blanco desde 1962. Por eso la busca.,¡Nadie sabe! No tiene dirección desde 1962. Por eso busca una.
+m_xi1_alone0,Desde 1962. Es una larga caminata.,Desde 1962. Es una caminata larga.
+m_xi2_briefing2,¿Una estufa? Entonces esperamos al mar. El agua y las estufas no son amigas.,¿Una estufa? Entonces esperamos al mar. El agua y las estufas no se llevan.
+m_xi2_wet0,Tengo los pies mojados. Esto no está previsto.,Tengo los pies mojados. Esto no estaba previsto.
+m_xi2_cold6,La estufa se apagó. Aquí dentro empieza a hacer frío.,La estufa se apagó. Aquí adentro empieza a hacer frío.
+m_xi2_come-in0,"¿Estás ahí adentro? ¡Santo cielo! ¡Sal, tengo té!","¿Estás ahí adentro? ¿Con este frío? ¡Sal, que tengo té!"
+m_xi2_form0,Son muy amables. ¡Hay un formulario para que te lleven!,"Son muy amables. ¡Once, hay un formulario para que te lleven!"
+m_xi2_sees0,No ha mirado a nadie más que a mi estufa. Diez minutos.,No le quita los ojos de encima a mi estufa. Desde hace diez minutos.
+m_xi3_briefing1,"¡Lámpara por lámpara, por la nieve! ¡Y yo les detengo el mar!","¡De lámpara en lámpara, por la nieve! ¡Y yo les detengo el mar!"
+m_xi3_briefing2,Conozco esta costa de noche. Nadie me ha preguntado.,Conozco esta costa de noche. Nadie me preguntó.
+m_xi3_stand0,"Si están junto a la lámpara, se enciende. ¡Y entonces viene la Once!","Párense junto a la lámpara, y se enciende. ¡Y entonces viene la Once!"
+m_xi3_again0,La Oficina de Devoluciones. ¡A esta hora! Qué dedicación.,La Oficina de Devoluciones. ¡A estas horas! Qué dedicación.
+m_xi3_at-z4,"Resistan aquí. Viene el mar, y después nadie los seguirá.",Resistan aquí. Ya viene el mar. Después nadie puede seguirlos.
+m_xi4_wait0,"Los cañones están ciegos en la tormenta. Cuando pase, estén detrás de ellos.","En la tormenta, los cañones no ven. Cuando pase, ya hay que estar detrás."
+m_xi4_stop0,Bien. Ahora sean una piedra.,"Bien. Ahora, quietos como piedras."
+m_xi4_taken6,¡Cuántas cajas! ¡Busquen una que sea demasiado grande!,¡Cuántas cajas! ¡Busquen la más grande!
+m_xi4_hers5,Carguen la caja. Mi gente tiene los cañones. Estuvo debajo de ellos todo el día.,Carguen la caja. Mi gente tiene los cañones. Estuvo debajo todo el día.
+m_xi4_no-storm0,"¿Debajo? ¿Todo el día? ¡Ryu, podías haberlo dicho!","¿Debajo? ¿Todo el día? ¡Ryu, me lo hubieras dicho!"
+m_xi4_asked0,Se veía tan feliz.,Se veía usted tan feliz.
+m_xi4_ours-too0,Una tormenta. Ahora nuestros cañones también están ciegos. Es lo justo.,Una tormenta. Ahora los cañones ciegos son los nuestros. Es lo justo.
+m_xi5_briefing0,"La Once está en mi puerto. ¡Tres horas, y no se ha ido!","La Once está en mi puerto. ¡Lleva tres horas, y no se ha ido!"
+m_xi5_briefing1,Nueve de mis botes están en el mar. Está oscuro. No me preocupo.,Nueve de mis botes están en el mar. Está oscuro. No estoy preocupada.
+m_xi5_out-goes3,¡Ocho! ¡Ocho en casa! Y... oh.,¡Ocho! ¡Ocho en casa! Y... ay.
+m_xi5_bulb0,¡Se apagó el fuego de su lámpara! ¡Es de 1962!,¡Se apagó la lámpara de la Once! ¡Es de 1962!
+m_xi5_one0,"Todavía hay un bote afuera. Tengo fuego, Comandante. Tengo una estufa.","Todavía falta un bote. Tengo fuego, Comandante. Tengo una estufa."
+m_xi5_lit4,¡Arde! ¡La estufa encendió la lámpara! ¡Se están dando la mano!,¡Prendió! ¡La estufa encendió la lámpara! ¡Se están dando la mano!
+m_xi5_yours1,"Tiene dos gigantes, Comandante. No digo más.","Usted tiene dos gigantes, Comandante. No digo más."
+m_xi5_hers0,Es el suyo. Ella siempre va al final.,Es el de Ryu. Ella siempre vuelve al final.
+m_xi5_book0,Esperen. Lo busqué. Nunca dijo fuego. Siempre es la misma palabra.,Esperen. Lo busqué. Nunca dijo fuego. Siempre fue la misma palabra.
+m_xi5_address0,"Dirección: Egipto, el puerto. ¡Ya llené la línea!",Dirección: el puerto de Hatem. ¡Ya llené la línea!
+m_xii1_briefing2,"Aquí la ley es simple: donde pones tu silla, ese lugar es tuyo.","Aquí la ley es simple: silla puesta, lugar ganado."
+m_xii1_posts0,Cuarenta años amarrando mi barca a esos postes. ¡Y eran la casa de alguien!,Cuarenta años amarrando mi barca a esos postes. Y eran la casa de alguien.
+m_xii1_polite0,"Disculpe usted, está ocupado. Y la columna de al lado también, si es tan amable.","Disculpe usted, está ocupado. Y la columna de al lado, también."
+m_xii2_nobody0,Por atrás y calladitos. ¡A mí nadie me ha oído caminar nunca!,"¡Por atrás, y calladitos! ¡A mí nadie me ha oído caminar nunca!"
+m_xii2_awake0,"Llevo despierta todo el rato, niños. Sigan, sigan.","Llevo rato despierta, niños. Sigan, sigan."
+m_xii2_elegant4,"Qué campamento tan encantador, Comandante. La suya también estaba bajo la almohada.","Qué campamento tan encantador, Comandante. La suya también estaba debajo de la almohada."
+m_xii2_swapped0,O sea que pasamos la noche en vela. Para cambiarlas.,"O sea, toda la noche sin dormir. Para cambiarlas."
+m_xii2_caught2,Ah. Yo solo daba un paseo. Con una manija de puerta.,Ah. Yo solo daba un paseo. Con una manija.
+m_xii2_sun4,"Denme eso. Las dos. Se pelearon por ellas, así que ahora son mías.","Dénmelas. Las dos. Se pelearon por ellas, así que ahora son mías."
+m_xii2_cabinet0,Van a la vitrina buena.,Se van a la vitrina buena.
+m_xii2_wedding0,¡¿La vitrina buena?! ¡Esa no la ha visto abierta nadie!,¡¿La vitrina buena?! ¡Esa nadie la ha visto abierta!
+m_xii3_briefing0,El faro se acostó sobre nuestra puerta. Se lo pedí por las buenas. Hace falta una grúa.,El faro se nos acostó encima de la puerta. Ya se lo pedí por las buenas. Hace falta una grúa.
+m_xii3_guests3,Están en nuestro portón. Uno me acaba de pedir azúcar.,Están en nuestro portón. ¡Uno me acaba de pedir azúcar!
+m_xii3_now1,¡Ahora! No. Espera. ¡Ahora!,¡Ahora! No. Esperen. ¡Ahora!
+m_xii3_bill3,Son cuatrocientos treinta tés. ¿Lo anoto en la cuenta?,Son cuatrocientos treinta tés. ¿Se lo anoto en la cuenta?
+m_xii4_postpone0,"Comandante, ¿aplazamos nuestro pleito? Le presto unos tanques. Devuélvamelos limpios.","Comandante, ¿dejamos el pleito para otro día? Le presto unos tanques. Devuélvamelos limpios."
+m_xii4_code0,"Otra vez vasos. Comandante, ¿pues cuántos hay?","Otra vez vasos. Comandante, ¿pero cuántos hay?"
+m_xii4_sugar0,Entonces ya ha de estar caliente.,Entonces ya estará caliente.
+m_xii5_last-two0,"Los dos últimos, 1962: “Estación Doce, no hace falta. Vasos: los devolvemos mañana”.","Los dos últimos, 1962: “Estación Doce, no hace falta. Los vasos los devolvemos mañana”."
+m_xii5_said6,Yo lo dije. El primer día. Ahora tráiganlos a casa.,Yo lo dije el primer día. Ahora tráiganlos a casa.
+m_mortars_briefing0,Defienda el fuerte cuatro minutos. Sus morteros son muy buenos. Por desgracia.,Defienda el fuerte cuatro minutos. Los morteros enemigos son muy buenos. Por desgracia.
+m_reef_briefing0,"Cinco fragatas, y nosotros dos barcos viejos de fondo plano. Mire el mar.","Cinco fragatas, y nosotros, dos barcos viejos de fondo plano. Mire el mar."
+m_ice_briefing0,Mis tanques están en una roca. Vienen barcos. Al menos está nevando.,Mis tanques están en una roca. Vienen barcos. Al menos nieva.
+m_quiet_briefing0,"Tome el puerto antes del amanecer. Y por favor, los vecinos duermen.",Tome el puerto antes del amanecer. Y sin ruido: los vecinos duermen.
+m_wall_briefing0,Cuatro cañones miran por encima de la muralla. Nadie ahí mira nunca hacia abajo.,Cuatro cañones miran por encima de la muralla. Ahí nadie mira nunca hacia abajo.
+m_twenty_briefing0,"Ellos son veinte, y hay un camino. Cuente otra vez, por favor. Sigue siendo un camino.","Ellos son veinte. El camino es uno. Cuente otra vez, por favor. Sigue siendo uno."
+m_nine1two_parked0,¡Loretta! Se estacionó en mi camino.,¡Loretta! Se me estacionó en pleno camino.
+m_nine1two_wet2,"El camino se inunda. Los tanques, al Monte. Mis barcos ya vienen.","El camino se inunda. ¡Los tanques, al Monte! Mis barcos ya vienen."
+m_nine1two_see0,"¿Hatem, de nuestro lado? Doy la vuelta con los barcos. Más que nada para verlo.","¿Hatem, de nuestro lado? Mis barcos dan la vuelta. Más que nada, para verlo."
+m_nine1two_eyes0,Yo tengo los cañones largos y solo veo niebla. ¡Sea mis ojos!,Yo tengo los cañones largos y solo veo niebla. ¡Présteme sus ojos!
+m_nine3two_briefing2,Usted lo lleva por el hielo a la Fortaleza del Fiordo. Yo busco las minas.,Usted la lleva por el hielo a la Fortaleza del Fiordo. Yo busco las minas.
+m_nine3two_first0,Hay minas en el hielo. Mis ingenieros van primero. ¡No se aleje de ellos!,Hay minas en el hielo. Mis ingenieros van primero. ¡Péguese a ellos!
+m_nine3two_open7,El camino está limpio. ¡Avance antes de que alguien lo cierre otra vez!,"¡Camino libre! ¡Avance, antes de que alguien lo vuelva a cerrar!"
+m_nine3two_stuck-ship7,"Están en mi barco, atrapado en el hielo. No pregunten por qué.",Las estampillas: en mi barco. El barco: en el hielo. No pregunten.
+m_nine4two_briefing2,"Dos puertas, y nosotros somos dos. Hatem viene cuando encuentre una camisa.","Dos puertas, y nosotros somos dos. Hatem viene en cuanto encuentre una camisa."
+m_nine4two_sees0,"Cañones grandes, ojos chicos. Solo le dan a lo que otro ve por ellos.","Cañones grandes, ojos chicos. Solo le dan a lo que ve nuestro amigo."
+m_nine4two_inside7,"La puerta tiene dos cerraduras: dos entradas, un solo momento. Yo tengo alas.","La puerta tiene dos cerraduras: dos entradas, al mismo tiempo. Yo tengo alas."
+m_nine4two_fly2,"El interruptor de los antiaéreos estaba en la puerta oeste. ¡Vuele, Loretta!","¡Los cañones están apagados! ¡Encontré el interruptor! ¡Vuele, Loretta!"
+m_nine4two_early0,¡El turno de día! Por el sur y por el vado. Se ven con muchas ganas.,¡El turno de día! ¡Por el sur y por el vado! Vienen con muchas ganas.
+m_nine5two_briefing2,"Yo voy por tierra, con sándwiches. Loretta va por mar, con barcos.","Yo voy por tierra, con los sándwiches. Loretta va por mar, con los barcos."
+m_nine5two_alone0,El brazo uno ve un comandante. Quiere dos.,El brazo uno ve a un comandante. Quiere dos.
+m_nine5two_alone-too0,El brazo uno ve un comandante. Quiere dos.,El brazo uno ve a un comandante. Quiere dos.
+m_nine5two_deaf0,El brazo cuatro es sordo. Hay que decírselo muchas veces.,El brazo cuatro no escucha bien. Hay que decírselo muchas veces.
+m_nine5two_talks0,Puedes descansar. ¡PUEDES DESCANSAR! ¡Dejen el auto aquí! ¡Que no se acerquen!,Puedes descansar. ¡PUEDES DESCANSAR! ¡Dejen el auto aquí! ¡Que nadie se acerque!
+m_ten3two_wet-tank0,"Suéltela, Comandante. Mi tanque no sabe nadar. Lo intenté.","Suéltela, Comandante. Mi tanque no sabe nadar. Ya lo intenté."
+m_ten4two_briefing2,"Entonces Gleb la busca, en silencio. Usted contiene a los guardias, con ruido.","Entonces Gleb la busca, en silencio. Usted se encarga de los guardias, con ruido."
+m_ten4two_shy20,¡Shh! ¡Guardias! ¡Primero se tienen que ir a casa!,¡Shh! ¡Guardias! ¡Primero que se vayan a casa!
+m_xi1two_shells1,Francia. Su barco grande no ve nada. Hatem tiene ojos. Pregúntenle.,Comandante. Su barco grande no ve nada. Hatem sí ve. Pregúntele.
+m_xi1two_ahead0,"Va al oeste, y allá la esperan. Usted bucee adelante. ¡Yo camino con ella!","La Once va al oeste, y ahí hay una trampa. Usted bucee adelante. ¡Yo camino con ella!"
+m_xi1two_gate-late0,Está esperando. ¡El paso al oeste está lleno de botes!,La Once está esperando. ¡El oeste está lleno de botes!
+m_xi1two_day-near0,¡En dos minutos sale el sol! ¡Para entonces el auto ya no debe estar aquí!,¡En dos minutos sale el sol! ¡Y la Once tiene que irse antes!
+m_xi2two_door2,¡Hay alguien en su puerta! ¡Quieren leer el medidor!,¡Hay alguien en la puerta de la Once! ¡Quieren leer el medidor!
+m_xi2two_people0,Mi gente rodea la montaña. Todavía hay un interruptor.,Mi gente va por detrás de la montaña. Todavía hay un interruptor.
+m_xi3two_briefing1,¡Solo si alguien va al lado! ¡Es tímida! ¡Mide cuarenta metros y es tímida!,"¡Solo si alguien va al lado! ¡Es tímida! ¡Mide cuarenta metros, y es tímida!"
+m_xi3two_shy0,Se detuvo. ¡Denle la mano! No tiene mano. ¡Pónganse al lado!,La Once se detuvo. ¡Denle la mano! No tiene manos. ¡Pónganse al lado!
+m_xi4two_switches0,Los segundos cañones nunca están ciegos. Pero tienen un interruptor. Voy a pie.,Los otros cañones siempre ven. Pero tienen un interruptor. Voy a pie.
+m_xi4two_quiet0,"¡Los siguientes cañones no disparan! Ryu, ¿fuiste tú?","¡Los otros cañones no disparan! Ryu, ¿fuiste tú?"
+m_xi5two_keeper2,"Solo se fían de una luz si hay alguien al lado. Quédese ahí, por favor.","Solo confían en una luz si hay alguien al lado. Por favor, quédese ahí."

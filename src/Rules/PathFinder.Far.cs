@@ -110,6 +110,19 @@ public sealed partial class PathFinder
     internal bool IsStale => !_hopeless && map.Blocks is { } blocks && blocks.VersionFor(_task.Mover) != _version;
     private int _version;
 
+    /// <summary>Whether nothing stands in a way that it has found: somebody may have built there, or a bridge may have fallen, while it searched.</summary>
+    internal bool CanDrive(List<Stop> path)
+    {
+        int before = _task.Start;
+        foreach (Stop stop in path)
+        {
+            int way = Array.IndexOf(_offset, stop.Cell - before);
+            if (way < 0 || (map.StepsFrom(_task.Mover, before) >> way & 1) == 0) return false;
+            before = stop.Cell;
+        }
+        return true;
+    }
+
     private void BeginFar(int known)
     {
         (Leads, _version) = (false, map.Blocks!.VersionFor(_task.Mover));

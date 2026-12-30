@@ -1,0 +1,12 @@
+v_france_select0 | Hatırlamışsınız | [one cool drop] Aa. [silken reproach, end let fall] Hatırlamışsınız. | -
+v_france_select1 | Çabuk | [light as foam, snipped off on Çabuk] Keyfim yerinde. Çabuk. | -
+v_france_select2 | kibarca | [obliging, trailing] Olur... [little correcting lift on kibarca] ama kibarca. | -
+v_france_select3 | Duymamış | [candid, almost merry, Duymamış lightly lifted] Duymamış gibi yapıyordum. | -
+v_france_move0 | kalktık | [mild sigh, slides down from kalktık] Peki, kalktık işte. | -
+v_france_move1 | İki | [brisk, light tap on İki] İki adımlık yol. | -
+v_france_move2 | geç | [plain and quick, nothing special] Erken varırım, [relishes it, lower, long on geç] geç girerim. | -
+v_france_attack0 | Alabilir | [sparkling, quick, tossed up at the end of Alabilir] Alabilir miyim? [sweeps on, loud, victorious drop] Mersi. | Pardon. Mersi.
+v_france_attack1 | Kusursuz | [snaps bright, a flash of pride] Kusursuz. [bored at once, low, end dropped] Ne sandınız? | Çok iyi. Ne sandınız?
+v_france_attack2 | Hediyemiz | [gracious, rising] Teşekküre gerek yok. [light, brightly tied off] Hediyemiz. | Bu sizin için. Hediyemiz.
+v_france_retreat0 | Yürüyorum | [unbothered, even steps, drawn out] Yürüyorum, [distaste, drier, barely touched] koşmuyorum. | Geziniyorum, koşmuyorum.
+v_france_retreat1 | düzgün | [effort hidden, short breath, up on düzgün] Fularım düzgün mü? | Şapkam yerinde mi?

@@ -1,0 +1,151 @@
+# The story of Station Nine: Loretta, Hatem and a very polite machine under the sea
+m_nine1_briefing0 | Kaya | [close, unhurried, a map unrolling] Her bahar iki ittifak [tiny stop, Kaya set down gently] Kaya için kapışır. | -
+m_nine1_briefing1 | kim | [level, each word its own step] Sular yükselince [lifted a little on kim] tepede kim varsa, [easy, sliding down] bir yıl Kaya onun. | -
+m_nine1_briefing2 | kartpostal | [brisk, getting it over with] Üç yıldır Hatem kazanıyor. [slower, eyebrow up in the voice] Bana da… [dry, warms against her will on kartpostal] kartpostal yolluyor. | -
+m_nine1_go0 | önce | [bright, one push of breath, highest on önce] Sudan önce çıkın yukarı, [falls in lightly behind] Komutan! | -
+m_nine1_hello0 | Kendimize | [sings it down the whole mountain] Günaydın komşular! [generous, rolling] Çayı koyduk. [sudden stop, short and high] Kendimize. | -
+m_nine1_taken2 | Aldınız | [voice jumps up, one clap] Aldınız! [back down, an aunt about shoes] Aman, ıslatmayın. | -
+m_nine1_counter11 | benim | [breath in, voice flies up] O oturduğunuz [top of the voice on benim, then tumbles] benim sandalyem! | -
+m_nine1_walls0 | Surları | [even, a hostess showing seats] Askerleri surların içine alın. [half to herself, a smile on surları] Surları severler. | Arkadaşları surların içine alın. Surları severler.
+m_nine1_great2 | Misafirlik | [brisk, closes the subject] Bu kadar nezaket yeter. [rolls up proudly, hugs misafirlik] Misafirlik tanklarım geliyor! | Bu kadar nezaket yeter. Misafirlik takımım geliyor! | moment=Polite visits brought Hatem nothing. So out come the heavy tanks he keeps for guests only, like the good plates with the gold rim.
+m_nine1_rises0 | bayılır | [mock pity, rises on ayaklar, long vowels] Ayaklar mı ıslandı? [purrs low, bayılır drawn out] Teknelerim bayılır. | -
+m_nine1_year3 | bizim | [breathless, on tiptoe] Sular yükseldi. [opens wide, holds on to bizim] Kaya bizim! [falls in behind, fast and laughing] Biri fotoğraf çeksin! | -
+m_nine1_well0 | Kartpostalınız | [breath through the nose, honest] İyi oynadınız. [grumbled low, kartpostalınız a little warmer] Kartpostalınız yolda. | -
+m_nine1_wakes3 | birisi | [rises like a gong, then level] Dokuzuncu İstasyon. Günaydın. [a stop too long] Üzerimde… [level again, a light touch on birisi] birisi duruyor. | -
+m_nine1_closed1 | kapalıdır | [rises on deniz, sets kapalıdır down flat] Deniz kapalıdır. [too friendly, a shutter coming down] Lütfen evinize dönünüz. | -
+m_nine1_guests3 | girebilir | [out of breath, no jokes] O şey bizim değil. [lower, faster] Adamlarım sırılsıklam, Komutan. [small, asking, up on girebilir] İçeri girebilir miyiz? | -
+m_nine1_fleet1 | tarafta | [a stop, then lifts on tarafta] Hatem, bizim tarafta mısın? [businesslike, quick] Gemi yolluyorum. [sinks, warm and private] Sırf bunu göreyim diye. | -
+m_nine1_leaves5 | En sevdiğim | [held back, almost secret] Deniz çekiliyor. [bursts, hugs en sevdiğim, the rest runs after] En sevdiğim saat! [grand bow in the voice] Önce siz, Komutan. | -
+m_nine1_down2 | Ah | [one polite, tiny note] Ah. [picks up the timetable again, level] Bu istasyon tamirat dolayısıyla kapalıdır. | -
+m_nine1_eight0 | sekiz | [clear as a platform number, sekiz raised] Diğer sekiz direk hizmetinizdedir. [slower, pleased with the phrase] İyi günler dileriz. | -
+m_nine1_tea0 | Kaç | [long breath out, sits down on it] Sekiz… [slowly brightens, an arm around you] Komutan, hani o çay vardı ya. [soft, high on kaç, then settling] Kaç şeker? | -
+m_nine1two_parked0 | benim | [calls it like good news] Loretta! [remembers to be offended, lower, heavy on benim] Benim yoluma park etmişsin. | -
+m_nine1two_wet2 | Kaya'ya | [short, clipped, quite sober] Yolu su basıyor. [sharp upward sweep] Tanklar Kaya'ya! [steadier, pleased, broad and lower] Gemilerim geliyor. | Yolu su basıyor. Araçlar Kaya'ya! Gemilerim geliyor.
+m_nine1two_see0 | tarafta | [level, tarafta stretched upwards] Hatem, bizim tarafta mısın? [quick and firm, over her shoulder] Gemileri çeviriyorum. [a dry breath of laughter] Sırf bunu göreyim diye. | -
+m_nine1two_fog1 | Manzara | [gentle, tidying up, a touch higher] Manzara da [one step down, finished] kapalıdır. | -
+m_nine1two_eyes0 | siz | [clipped, annoyed with the fog, low] Uzun toplar bende ama sisten göz gözü görmüyor. [reaches out, quick, highest on siz] Benim yerime siz bakın! | Uzağa yetişirim ama sisten göz gözü görmüyor. Benim yerime siz bakın!
+m_nine2_briefing0 | para | [reads it out, faster and faster] İkinci direk Bora Kalesi'nde. [slaps the paper, voice cracks on para] Bir de para istiyor! | -
+m_nine2_briefing1 | kibar | [folding paper, matter of fact, level] {1961'den|Bin dokuz yüz altmış birden} beri parasını alamamış. [slows, real respect on kibar] Ama çok kibar söylüyor. | -
+m_nine2_briefing2 | aksilik | [three light steps, a finger each] Öderiz, denizi açar, evimize gideriz. [leans back, aksilik wide and sunny] Ne aksilik çıkabilir ki? | -
+m_nine2_hello0 | bozuk para | [a proud little ring] İki Numaralı Gişeye hoş geldiniz. [sweet, two light taps on bozuk para] Lütfen bozuk para hazırlayınız. | -
+m_nine2_race0 | çok | [announced loud to the whole room] Üç üs, tek hesap. [running uphill, jumps on çok] Loretta, senden çok öderim, [quick, teasing, falls behind] var mısın? | -
+m_nine2_race20 | Altın kamyonları | [very low, no hurry at all] Varım. [snaps upright, crisp on altın kamyonları] Altın kamyonları yola, Komutan! | -
+m_nine2_tax0 | vergi | [nurse-soft, unhurried] Korkmayınız. [level again, vergi slipped in politely] Bu yalnızca bir vergi denetimidir. | -
+m_nine2_paid10 | sen | [smooth as cream, slightly too quick] Ben payımı ödedim. [turned on him sweetly, sen lifted] Ya sen, Hatem? | -
+m_nine2_paid20 | ilk ben | [bursts out, mouth half full] Çoktan! [higher, digging in, defiant on ilk ben] Hatta ilk ben ödedim! | -
+m_nine2_pays2 | üç | [sincere, quick] Teşekkür ederiz. Bu, bir kişilik ücretti. [counting heads, slow, voice rising] Siz… [bright, üç as if it were nice news] üç kişisiniz. | -
+m_nine2_asks1 | dokuz yüz doksan dokuz bin | [brisk clerk, running down the page] {1961'den|Bin dokuz yüz altmış birden} beri faiziyle: [rattles it off, every dokuz equally high] {999.999|dokuz yüz doksan dokuz bin dokuz yüz doksan dokuz}. [looks past you, singsong] Sıradaki, lütfen. | -
+m_nine2_idea0 | Paletli | [at your ear, conspiring] Komutan, daha iyi bir fikrim var. [holds it back, then a delighted rumble] Paletli bir fikir. | -
+m_nine2_storm2 | batıdan | [finger on the map, batıdan crisp] Sular çekilince sur batıdan açık kalıyor. [mumbled quickly, coins and guilt] Alın, bu da son param. | -
+m_nine2_last-word0 | sona | [glasses off, over a tone deeper, sona final] Ziyaretiniz sona ermiştir. [quiet and even, no smile] Lütfen kıyıyı terk ediniz. | -
+m_nine2_ribbon0 | size | [calls it out, broad and festive] Kapı açık, Komutan! [swells with pride, up on size] Kurdeleyi size bıraktık. | -
+m_nine2_taken2 | sonraki | [neat and level, no regret] Bu gişe kapalıdır. [warmly helpful, sonraki points upward] Lütfen bir sonraki gişeyi kullanınız. | -
+m_nine2_who0 | ne kadar | [slow and level, then a stop] Eee, Hatem. [silky, laying the trap, lingers on ne kadar] Doğru söyle, ne kadar ödedin? | -
+m_nine2_nothing0 | Hiç | [one stop, shrinks, high and thin] Hiç… [suddenly curious, low] Ya sen? | -
+m_nine2_all0 | siz | [the dignity slips, half a laugh] Hiç. [ashamed, slows down, warm weight on siz] Komutan, galiba hepimizin hesabını siz ödediniz. | -
+m_nine3_briefing0 | Mektup | [in at the door, quick, half breathless] Makine dinlenebilirmiş artık! [hushed, held to the light, mektup stretched] Mektup yazmışlar, {1961'de|bin dokuz yüz altmış birde}. | -
+m_nine3_briefing1 | biraz | [flat shrug in the voice, biraz bone-dry] Postada biraz gecikmiş. [falls on, stirring, even] Çuvalın dibinde bulduk. | -
+m_nine3_briefing2 | yavaş | [drawing the line, clear and low] Mektubu buzun üstünden Boğaz Hisarı'na götürün. [catches your sleeve, yavaş long and soft] Ama lütfen, yavaş gidin. | -
+m_nine3_which0 | birinde | [loud and proud, up on birinde] Mektup bu kamyonlardan birinde. [slides off quickly, half as loud] Hangisi diye sormayın. | -
+m_nine3_first0 | mühendisler | [sharp, cut short] Buzda mayın var. [clear command, mühendisler a step higher] Önce mühendisler, Komutan! | Buzun içinde bir şey var. Önce mühendisler, Komutan!
+m_nine3_road0 | yazı | [cool, a window sliding open] Bu yol kışın kapalıdır. [perfectly serious, slightly brighter on yazı] Lütfen yazı bekleyiniz. | -
+m_nine3_snow0 | daha sıcak | [chest out against the wind, shivering] Bizim orada da böyle fırtına olur. [through the cold, stubborn weight on daha sıcak] Bizimki daha sıcak. | -
+m_nine3_calm1 | Nezaket | [barely moving her lips, almost no voice] Denizi bizim için bekletiyor. [floats up on Nezaket] Nezaket mi bu, [lower, darker] tuzak mı? | -
+m_nine3_hurry0 | kalmayın | [one breath, no melody] Deniz gelince buz kırılır. [cuts through, high, bites kalmayın] Üstünde kalmayın! | -
+m_nine3_arrives1 | Posta | [forgets the gong, a quick high breath] Posta! [nearly laughing, very quiet, ever slower] {1961'den|Bin dokuz yüz altmış birden} beri… [voice thinning, almost gone] bana kimse yazmamıştı. | -
+m_nine3_stamp0 | pul | [the smile stops halfway] Bir dakika… [colder, lands on pul] Bu mektupta pul yok. | -
+m_nine3_refused2 | kabul | [recites the rule evenly, kabul sinks] Pulsuz mektup kabul edilmez. [almost a request, then closed] Lütfen gişeyi boşaltınız. | -
+m_nine3_stamps0 | Bende | [leaps up, highest on bende] Pul mu? Bende var! [hears himself, dives low, much faster] Nedenini sormayın. | -
+m_nine3_cracks0 | kimse | [watches it go, one long breath] Yolumuz gitti. [brisk, brighter, up on kimse] Neyse, artık peşimizden kimse gelemez. | -
+m_nine3_swim0 | yüzme | [a helpful little footnote, yüzme lifts pleasantly] Personelim yüzme bilir. | -
+m_nine3_sails9 | gemim | [discovers it as he speaks] Yol deniz olmuş. [wide, a horn blast of joy on gemim] O zaman pulları gemim getirir! | -
+m_nine3_drones0 | önden | [sighs it, tired of this] Yine mayın, bu sefer suda. [light and quick, up on önden] {İHA'lar|İhalar} önden uçsun. | Yine dert, bu sefer suda. İhalar önden uçsun.
+m_nine3_sunk2 | çok | [an arm around you, gruff] Ağlamayın, Komutan. [quicker, not quite sure, leans on çok] Bende pul çok. | -
+m_nine3_docks2 | deve | [bent close, tasting deve slowly] Pulda bir deve var. [endlessly patient, level as before] İnceleniyor, lütfen bekleyiniz. | -
+m_nine3_card0 | bana | [turning it over, puzzled, slow and low] Hatem, bu pul bir kartpostalın üstünde. [reads, slows, stops] Kartpostal da… [nearly no voice] bana. | -
+m_nine3_every0 | her yıl | [too cheerful, her yıl a shade high] E, her yıl alıyorsun ya bir tane. | -
+m_nine3_when0 | kaybettin | [soft, placing the first card] Kazanınca. [softer, the second card, kaybettin sinks] Bu yıl kaybettin. | -
+m_nine3_other0 | başka | [all the air leaves him, tiny] Evet… [honest, trips over başka, then runs away] Bunda başka şeyler yazıyor. | -
+m_nine3_good2 | Sessizlik | [approves, small bright stamp] Pul geçerlidir. [important, slow, a small stop after it] Okuyorum. [quick hush, trembling a little on sessizlik] Sessizlik lütfen. | -
+m_nine3_reads0 | aferin | [finger under the line, slow, hushed] Diyor ki: [hardly dares, warm breath on aferin] aferin, [a stop, then softer still] dinlenebilirsiniz. [folds it, softer, end left open] Birinin bunu yüksek sesle söylemesi gerekiyor. | -
+m_nine3_both0 | Her iki | [the gong is back, her iki raised] Her iki komutan, lütfen. [exact address, clear, a hopeful lift] Ana istasyona. | -
+m_nine3_shirt0 | temiz | [once more, slower, tasting it warmly] İkimiz… [brisk and fond, temiz gets a tap] Hatem, temiz bir gömlek giy. | -
+m_nine3two_briefing2 | bende | [clear and careful, handing it over slowly] Siz mektubu buzun üstünden Boğaz Hisarı'na götürün. [light, so nobody worries, bende tossed up] Mayınlar bende. | Siz mektubu buzun üstünden Boğaz Hisarı'na götürün. Yol bende.
+m_nine3two_first0 | ayrılmayın | [sharp, tight, little air] Buzda mayın var. [already walking, firm] Önden mühendislerim gidiyor. [calls over the shoulder, long on ayrılmayın] Yanlarından ayrılmayın! | Buzun içinde bir şey var. Önden mühendislerim gidiyor. Yanlarından ayrılmayın!
+m_nine3two_open7 | Geçin | [out of breath, glad] Yol temiz. [one loud push on geçin, rest tumbles after] Geçin, biri yine kapatmadan! | -
+m_nine3two_stuck-ship7 | buzda | [rattled off fast, buzda bumps loud] Pullar gemimde, gemim de buzda sıkıştı. [thumps the full stop] Nedenini sormayın. | -
+m_nine3two_sails9 | yeniden | [solemn captain's speech, broad and deep] Yol deniz olmuş. [cap in the air, yeniden shouted high] Gemim de yeniden gemi olmuş! | -
+m_nine3two_sunk2 | çok | [tender, very slow] Ağlama, Loretta. [brighter, up on çok] Bende pul çok. | -
+m_nine4_briefing0 | altındaymış | [breath only, lamp turned low, a stop] Ana istasyon, [one step lower, altındaymış pressed down] Dokuz Kollu Şehir'in altındaymış. | -
+m_nine4_briefing1 | gece | [ticked off low and quick] Gece kapalı. [delighted hiss, gece stretched, the rest quick] Biz de gece gidiyoruz. [lower, quietly proud] Kimsenin aklına gelmez. | -
+m_nine4_briefing2 | gömlek | [as if asking for salt, light, level] Siz şehri alın. [resigned, a sigh before gömlek] Hatem bir gömlek bulsun, biz de geliriz. | -
+m_nine4_quiet0 | sessizce | [quick, on one breath] Askerler teknelere, Komutan. [almost no voice, sessizce drawn out] Ama sessizce, lütfen. | Herkes teknelere, Komutan. Ama sessizce, lütfen.
+m_nine4_loud0 | şans | [huge, şans rolls across the water] {BOL ŞANS|Bol şans}, [falls from it, bitten off in shock] {KOMUTAN|Komutan}! | -
+m_nine4_closed0 | sabah | [a yawn folded away] İstasyon kapalıdır. [kind, half asleep, sabah yawned softly] Lütfen sabah geliniz. | -
+m_nine4_inside6 | aynı anda | [reading, quick murmur, then clear] Kapıda iki kilit var: [underlines aynı anda evenly] doğu ve batı kapısı, aynı anda. [quick, lifting] Size helikopter yolluyorum. | -
+m_nine4_sunrise0 | iki kapı | [tight, high, pressed for time] Sabah oluyor, Komutan. [drives it, iki kapı hard, çabuk drops behind] İki kapı da, çabuk! | -
+m_nine4_hired2 | altmış beş | [checks the list, a caught breath] Gece vardiyası sizsiniz. [strict and firm, then melts, warm on altmış beş] {65|Altmış beş} yıl geciktiniz. | -
+m_nine4_yes0 | evet | [through a fixed smile, tight] Evet deyin, Komutan. [elbow in the ribs, evet faster, sharper] Sadece evet deyin. | -
+m_nine4_duty1 | emrinizdedir | [official and warm, emrinizdedir handed over] Muhafızlarım artık emrinizdedir. [confidential, lower, about difficult colleagues] Gündüz vardiyası erken girmemelidir. | -
+m_nine4_pay0 | ne kadar | [thinks aloud, drawn out] Yani artık onun yanında mı çalışıyoruz? [businesslike, up on ne kadar] Maaş ne kadar? | -
+m_nine4_coffee0 | altmış beş | [proud of the terms] Yılda bir kahve. [adding up, slowing, small gong on altmış beş] {65|Altmış beş} kahveniz birikti. | -
+m_nine4_early0 | Güneyden | [alarmed, voice jumps up on güneyden] Gündüz vardiyası! Güneyden geliyorlar! [drops, appalled by such manners] Pek de hevesliler. | -
+m_nine4_manager1 | meşgul | [tiny breath in, off the script] Eyvah. Gündüz müdürü. [hissed through a smile, meşgul highest] Lütfen meşgul görününüz. | -
+m_nine4_rockets1 | büyük | [climbs all the way, büyük the widest] Amma büyük müdürmüş! [quick and helpful, drops behind] En iyi roketlerimi yolluyorum, Komutan. | Amma büyük müdürmüş! En iyi adamlarımı yolluyorum, Komutan.
+m_nine4_ends2 | her iki | [warm bell, end of the day] Vardiyanız bitti. [grand and slow, her iki spread wide] Kapı her iki komutana açılıyor. | -
+m_nine4_ship0 | Hatem | [radio close, cramped] Denizaltıdaki biziz… [flat, every excuse leans on Hatem] Adını Hatem koydu. | -
+m_nine4_small0 | daracık | [small, squeezed thin, daracık pinched high] Temiz, temiz. Ama daracık. [lets go a little, polite and hurried] Ne olur acele edin, Komutan. | -
+m_nine4_sunk2 | Gömlek | [cheerful, water in the voice] Biz yüzme biliriz. [one second of grief, gömlek low, long] Gömlek bilmez. [calls out, wide and happy] Bir sonrakine bineriz! | -
+m_nine4_enter2 | Bir | [eyes on the list, level tick] İki komutan. [same tick, bir a hair longer] Bir gömlek. [warmer, very civil] Lütfen içeri buyurunuz. | -
+m_nine4_after0 | sen | [exquisite, lingers on sen, no hurry at all] Önce sen, Hatem. | -
+m_nine4_no0 | sen | [high chuckle, waving it off] Yok yok. [big and generous, leaning on sen] Önce sen. | -
+m_nine4_door0 | on saniye | [pleasant, even, on saniye set slightly apart] Kapı on saniye içinde kapanacaktır. | -
+m_nine4two_briefing2 | İki kapı | [counted on the map, iki kapı evenly weighted] İki kapı, biz de iki kişiyiz. [patience with a smile in it] Hatem gömlek bulunca gelir. | -
+m_nine4two_loretta0 | tepedeki | [big chest behind the whisper, tepedeki pushed forward] Loretta, önce tepedeki toplar. [guilty, lower, a little smaller] Her tekneyi duyuyorlar. | Loretta, önce tepedekiler. Her tekneyi duyuyorlar.
+m_nine4two_hill-taken2 | Dokundunuz | [museum guide, bright, reading a sign] Lütfen gece toplarına dokunmayınız. [stops short, small and human] Ah… [still polite, sinks with regret] Dokundunuz. | Lütfen gece lambalarına dokunmayınız. Ah. Dokundunuz.
+m_nine4two_sees0 | küçük | [lectures, neat, küçük pinched and high] Toplar büyük, gözleri küçük. [lowers it, the secret of the trade] Dostumuz görmezse vuramazlar. | Boyları büyük, gözleri küçük. Dostumuz görmezse yetişemezler.
+m_nine4two_inside7 | bende | [murmured, tracing a yellow line] Kapıda iki kilit var: [quicker, clicks into place, clear] doğu ve batı kapısı, aynı anda. [on her feet, bende sparks upwards] Helikopterler bende. | -
+m_nine4two_fly2 | Uç | [puffs up, credit in the voice] Uçaksavarlar kapandı! Düğmesini buldum! [throws it high, wide open] Uç, Loretta! | Gökyüzü açıldı! Düğmesini buldum! Uç, Loretta!
+m_nine4two_early0 | Güneyden | [sharp and high, wide awake] Gündüz vardiyası! [two quick pointers, güneyden higher than geçitten] Güneyden ve geçitten geliyorlar! [disapproves, one tone lower] Pek de hevesliler. | -
+m_nine4two_rockets2 | büyük | [awe climbs, tops out on büyük] Amma büyük müdürmüş! [dealt out briskly, lower, left and right] Roketler size, uzun toplar Loretta'ya! | Amma büyük müdürmüş! Siz yakından, Loretta uzaktan!
+m_nine4two_small0 | zıpkın | [polite guest, voice kept small] Temiz. Daracık. [spots them, voice flies up on zıpkın] Bir de rıhtımda zıpkın var! | -
+m_nine5_briefing0 | dinlenmek | [no gong at all, dinlenmek barely voiced] Ben dinlenmek istiyorum. [a small tired step down] Ama dört kolum bırakmıyor. [confided, ashamed, almost whispered] Yalnızca komutanları dinliyorlar. | -
+m_nine5_briefing1 | İkimiz | [decided before she speaks, even] O zaman her kola tek tek gider, yüksek sesle söyleriz. [looks across at him, ikimiz turns warm] İkimiz birden. | -
+m_nine5_briefing2 | Sandviçler | [bright, hands over the job] Arabayı siz kullanın, Komutan. [happy, slicing rhythm, sandviçler sung] Sandviçler benden. | -
+m_nine5_hands0 | söz | [a mother's pride, chin up] Kollarım çok çalışkandır. [admits it evenly, söz a little lower] Ama hiç söz dinlemezler. | -
+m_nine5_army0 | yolcuyuz | [lazy order, half a yawn] Önce ordunuzu kurun, Komutan. [stretches out, yolcuyuz long and lazy] Bugün biz sadece yolcuyuz. | Önce konvoyu kurun, Komutan. Bugün biz sadece yolcuyuz.
+m_nine5_summer0 | kim | [lazy and content, mouth half full] Güzel adalar. [indignant, highest on kim, then rolling down] Böyle yere kim makine kurar yahu? | -
+m_nine5_you0 | Siz | [no blame, tender, siz softly held] Siz kurdunuz… [clear, from far away] İki ittifak, bir yazda. [hears it again, softer, breath first] Müzik de vardı. | -
+m_nine5_together0 | Birlikte | [turns her face away, hushed, rising on birlikte] Birlikte mi? [slow, sixty years shifting] Bunu bize kimse söylemedi. | -
+m_nine5_closing0 | yoruldum | [half asleep, yoruldum sinks very low] Çok yoruldum. [level, further and further off] Denizi yine kapatıyorum. [one last kind effort, fading breath] Özür dilerim. | -
+m_nine5_car1 | Sandviçler | [hoarse, calls it out gladly] Biz iyiyiz! [drops, sandviçler long with grief] Sandviçler değil. [recovers, light and brisk] Bir araba daha, lütfen. | -
+m_nine5_one3 | bitti | [formal and gentle, bitti carried upwards] Birinci kol, görevin bitti. [lets each word land, kind] Artık dinlenebilirsin. | -
+m_nine5_one-says1 | nihayet | [listens first, then translates, even] Birinci kol diyor ki: [borrows its long sigh] nihayet… | -
+m_nine5_two3 | manzaraya | [mayor's voice, round and official] İkinci kol, dinlenebilirsin. [forgets the speech, whole chest on manzaraya] Bir de… şu manzaraya bak! | -
+m_nine5_two-says1 | ağlıyor | [slips out unguarded, ağlıyor soft and higher] İkinci kol ağlıyor… [clerk again, much too fast] Yağ sızıntısıdır. | -
+m_nine5_cake0 | pasta | [smiling into the dark, slow on pasta] Son gün pasta kesildi. [softer, lets it trail off] Üstünde iki bayrak da vardı. | -
+m_nine5_ate0 | kim | [booms like a judge, up on kim] Peki bizim bayrağı kim yedi? | -
+m_nine5_ate20 | onlarınkini | [consults the file, neutral, flat] Karşı taraf. [neat, no mercy, small drop on onlarınkini] Siz de onlarınkini yediniz. | -
+m_nine5_three3 | her şey | [soft, her şey stroked and long] Üçüncü kol, her şey için teşekkürler. [fades almost to breath] İyi geceler. | -
+m_nine5_three-says1 | kartpostal | [delighted, higher on kartpostal] Üçüncü kol kartpostal yolladı. [confides it, warm and level] Bunu sizden öğrendi. | -
+m_nine5_four2 | Çok | [climbing the last step, puffed] Dördüncü kol, kardeşim. [short and warm, downwards] Otur artık. [without show, very low, long on çok] Çok yoruldun. | -
+m_nine5_four-says1 | ben | [counts them once more, hushed] Bütün kollar uyudu. [the echo comes back, small on ben] Bir tek ben kaldım. [steadies herself, clear and level] Hisardayım. | -
+m_nine5_sorry2 | henüz | [even, quicker than usual, henüz pushed forward] Son muhafızlarımın henüz haberi yok. [a stop too long, politely low] Kusura bakmayınız. | -
+m_nine5_witness3 | tanık | [reads it off, even] İki komutan. [lingers, then tanık lifts, hoping] Form için bir de tanık gerekiyor. | -
+m_nine5_signed0 | baştan beri | [close and quiet, warm on baştan beri] Komutan, siz baştan beri oradaydınız. [softer still, a shy little rise] Lütfen burayı imzalayınız. | -
+m_nine5_relieve0 | devralıyoruz | [formal, chin steady, then a stop] Dokuzuncu İstasyon, [the voice gives slightly on devralıyoruz] vardiyayı devralıyoruz. | -
+m_nine5_watch0 | bize | [plain, slow, bize low and calm] Deniz artık bize emanet. [a little wider, warm] Hepimize. | -
+m_nine5_stand0 | devrettim | [starts by the book, stops] Vardiyamı… [one long breath set down] devrettim. | -
+m_nine5_thanks0 | Uzun | [smaller than ever, content] Teşekkür ederim. [fades with the lamps, uzun lingers] Uzun bir vardiyaydı. | -
+m_nine5_spring0 | Kaya'da | [clears a thick throat, low] Eee… [gruff, Kaya'da tilts up in hope] Baharda Kaya'da mıyız? | -
+m_nine5_card0 | kendin | [warm and low, a smile on kendin] Kartpostalı bu sefer kendin getir. | -
+m_nine5two_briefing2 | sandviçlerle | [loud and settled, hugs sandviçlerle] Ben karadan giderim, sandviçlerle. [generous afterthought, lighter and faster] Loretta denizden gider, gemilerle. | -
+m_nine5two_army0 | ben | [easy, almost lazy] Önce ordunuzu kurun, Komutan. [warmer, a gentle rise on ben] Denizi ben süpürürüm. | Önce konvoyu kurun, Komutan. Denizi ben süpürürüm.
+m_nine5two_alone0 | İki | [relays it, no opinion, level] Birinci kol tek komutan görüyor. [a small gong on iki] İki komutan istiyor. | -
+m_nine5two_alone-too0 | tek | [second time, slower, tek is underlined] Birinci kol tek komutan görüyor. [regrets it politely, small even fall] İki komutan istiyor. | -
+m_nine5two_sea-car-says0 | Araba | [dry and level, unhurried] Ben yüzme bilirim. [one tone lower, dry weight on araba] Araba bilmez. [light, as one orders coffee] Bir tane daha, lütfen. | -
+m_nine5two_twins2 | birlikte | [indulgent, sung a little] İkinci ve üçüncü kol ikizdir. [bedtime voice, practical, birlikte tucked in] Yalnızca birlikte uyurlar. | -
+m_nine5two_wait-two0 | göz | [frozen, lips hardly open, thin] İkinci koldayım. [fascinated squeak, göz jumps up] Bana göz kırpıyor. [hisses it, fast and low] Loretta, çabuk! | -
+m_nine5two_wait-three0 | Kardeşini | [reports in, steady] Üçüncü koldayım. [softer, unsure, leans on kardeşini] Kardeşini soruyor. [quiet call for help] Hatem? | -
+m_nine5two_deaf0 | ağır | [discreet, half as loud, careful with ağır] Dördüncü kol ağır işitir. [patient, slower, years in every step] Birinin tekrar tekrar söylemesi gerekir. | -
+m_nine5two_talks0 | Dinlenebilirsin | [tender lullaby, soft and swaying] Dinlenebilirsin. [full lungs, wide as a barn] {DİNLENEBİLİRSİN|Dinlenebilirsin}! [turns away, rough and fast] Arabayı burada bırakın! Kimseyi yaklaştırmayın! | -

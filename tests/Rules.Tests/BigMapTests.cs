@@ -90,6 +90,45 @@ public class BigMapTests(ITestOutputHelper output)
         Assert.Empty(way);
     }
 
+    /// <summary>A long search does not begin again for every house somewhere on the map. It only has to know whether one stands in its way.</summary>
+    [Fact]
+    public void A_way_is_still_good_when_somebody_builds_elsewhere()
+    {
+        var map = new Map(Map.PracticeEight);
+        UnitType tank = Catalogue.Standard[Catalogue.Standard.Find("halberd")], plant = Catalogue.Standard[Catalogue.Standard.Find("fusion-plant")];
+        int home = map.Home(0, Mover.Land), goal = map.Home(1, Mover.Land);
+        var finder = new PathFinder(map);
+        List<PathFinder.Stop> way = [];
+        Assert.True(finder.Find(0, tank.Tread, tank.Speed, home, goal, 0, way));
+        Assert.True(finder.CanDrive(way));
+        var near = way.Select(stop => stop.Cell).ToHashSet();
+        int aside = Enumerable.Range(0, map.Cells).First(c => map.CanPark(Mover.Land, c) && map.NeverCloses(Mover.Land, c) && near.All(cell => map.Between(c, cell) > 60_000L * 60_000));
+        map.Block(plant, aside, true);
+        Assert.True(finder.IsStale);
+        Assert.True(finder.CanDrive(way));
+        map.Block(plant, way[way.Count / 2].Cell, true);
+        Assert.False(finder.CanDrive(way));
+    }
+
+    /// <summary>It measured the whole map before it was told that it cannot move.</summary>
+    [Fact]
+    public void A_ship_aground_looks_for_no_way()
+    {
+        var map = new Map(Map.PracticeEight);
+        UnitType ship = Catalogue.Standard[Catalogue.Standard.Find("lamplighter")];
+        int tick = map.Clock.Cycle, harbour = map.Home(0, Mover.Ship);
+        while (!Enumerable.Range(0, map.Cells).Any(Aground)) tick += 200;
+        int here = Enumerable.Range(0, map.Cells).First(Aground);
+        var finder = new PathFinder(map);
+        List<PathFinder.Stop> way = [];
+        Assert.False(finder.Find(0, ship.Tread, ship.Speed, here, harbour, tick, way));
+        Assert.Equal(0, finder.Opened);
+        Assert.True(finder.Find(0, ship.Tread, ship.Speed, here, here, tick, way)); // it is there already
+        Assert.True(finder.Find(0, ship.Tread, ship.Speed, here, harbour, tick + map.UntilOpen(Mover.Ship, here, tick), way));
+
+        bool Aground(int cell) => map.CanPark(Mover.Ship, cell) && map.EverOpen(Mover.Ship, cell) && map.IsClosed(Mover.Ship, cell, tick) && map.Region(Mover.Ship, cell) == map.Region(Mover.Ship, harbour);
+    }
+
     [Theory]
     [InlineData(SeaSpeed.LowWater)]
     [InlineData(SeaSpeed.HighWater)]

@@ -1,0 +1,12 @@
+v_ukraine_select0 | çağırmadan | [skids in, words tumbling, çağırmadan highest] Siz çağırmadan geldim! | -
+v_ukraine_select1 | tek | [surprised squeak of pride on tek] Hâlâ tek parça! | -
+v_ukraine_select2 | Bağırın | [bawled out, one short high shout] Ne? [louder, second one higher on Bağırın] Bağırın biraz! | -
+v_ukraine_select3 | normal | [casual, level, a shade too smooth] Ses gelirse korkmayın, [hurries the comfort, ends too high] normal! | -
+v_ukraine_move0 | Kendi kendine | [startled, racing, voice jumps on Kendi kendine] Kendi kendine gidiyor! | -
+v_ukraine_move1 | uçuyoruz | [lifts off, whoops on uçuyoruz] Tutunun, uçuyoruz! | -
+v_ukraine_move2 | Kapı | [cheerful against the wind, Kapı jumps up] Kapı düştü! [shrugged off, quick and bright] Devam, devam! | -
+v_ukraine_attack0 | koca | [cheeky call, steeply up on koca] Hey, koca oğlan! [flung out, short and bright] Tut! | Hey, koca oğlan! Selam!
+v_ukraine_attack1 | Kolay | [discovers it, high and gleeful] Direksiyon yok! [shouted downhill, cracking with laughter on Kolay] Kolay gelsin! | Açılın! Kolay gelsin!
+v_ukraine_attack2 | Telle | [proud, a hard tap on Telle] Telle bağladım, [head voice, streaming away] gidişe bak! | Telle tutturdum, gidişe bak!
+v_ukraine_retreat0 | Puf | [pops like a bubble, vanishes after Puf] Puf! Gittim! | Hop! Gittim!
+v_ukraine_retreat1 | çoktan | [innocent, shouted back over the engine] Ben mi? [racing, bright bump on çoktan] Ben çoktan gittim! | Ben mi? Hiç orada değildim!
