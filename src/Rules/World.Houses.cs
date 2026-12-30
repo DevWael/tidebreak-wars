@@ -37,7 +37,7 @@ public sealed partial class World
     public bool IsStormed(int house) => (_sidesIn[house] & _sidesIn[house] - 1) != 0;
 
     /// <summary>Whether this kind of unit goes into houses: people on foot, but no riders and no walking statues.</summary>
-    public static bool FitsInside(UnitType type) => type is { Mover: Mover.Foot, Armour: Armour.Infantry, Rides: false };
+    public static bool FitsInside(UnitType type) => type is { Mover: Mover.Foot, Armour: Armour.Infantry, Rides: false, Robs: false };
 
     /// <summary>For how many more squads of a side there is room, those counted who are on their way. Enemies inside do not count: who goes in then storms it.</summary>
     /// <param name="but">Somebody who does not count.</param>

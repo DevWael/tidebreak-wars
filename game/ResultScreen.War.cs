@@ -27,6 +27,17 @@ public sealed partial class ResultScreen
         }
     }
 
+    /// <summary>He remembers the war: the first region that he lost, the second one, that he is winning, and the end. After that he says what he always says.</summary>
+    private string WarWord(Battle.Speech speech)
+    {
+        if (Conquests.Current is not { Fight: null } war || battle.Together != null || battle.Replay != null || !war.HasMark(battle.Match.Setup.War)) return "";
+        int power = Array.FindIndex(war.Powers, 1, p => p.Country == speech.Commander.Country);
+        if (power < 0) return "";
+        Memory on = war.MemoryOf(power);
+        bool tells = battle.Won ? on == Memory.Fallen || on == Memory.Lost && war.Powers[power].Lost == 1 || on == Memory.LostTwice && war.Powers[power].Lost == 2 : on == Memory.Winning;
+        return tells ? T(Words.Of(speech.Commander.Country, on)) : "";
+    }
+
     /// <summary>What a battle of the war has changed on the coast, in the names of its regions: what is his now, and what he has lost, also where he was not.</summary>
     private void AddGround(VBoxContainer into)
     {
