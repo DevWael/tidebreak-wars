@@ -49,6 +49,8 @@ public sealed class BaseView(Match match)
     /// <summary>The command structure of the player's union, and whether he has lost his last one and has to build it anew.</summary>
     public int Command { get; } = match.Own(Battle.Player, Role.Command);
     public bool LacksCommand { get; private set; }
+    /// <summary>The base vehicle that a friend has to send, because nothing of his own is left that could build a command structure. Otherwise -1.</summary>
+    public int Rescue { get; private set; } = -1;
 
     /// <summary>What the menu offers on each page, in the order of the table, and the upgrades behind all units: so every unit is on the first leaf.</summary>
     private UnitType[] AllOf(Tab tab) => [.. _types.Kinds.Where(t => t.Tab == tab && t.MadeBy.Length > 0 && match.IsFor(Battle.Player, t.Index)).OrderBy(t => t.Upgrade != null)];
@@ -86,6 +88,7 @@ public sealed class BaseView(Match match)
         if (!all && world.Tick == _asked) return;
         (_asked, _buildings) = (world.Tick, buildings);
         LacksCommand = match.LacksCommand(Battle.Player);
+        Rescue = LacksCommand && match.WhyNot(Battle.Player, Command) == Rules.Lack.NoMaker ? match.Own(Battle.Player, Role.BaseVehicle) : -1;
         for (int type = all ? 0 : world.Tick % AskEvery; type < _types.Kinds.Count; type += all ? 1 : AskEvery)
         {
             if (_types[type].MadeBy.Length == 0) { Lack[type] = Rules.Lack.NoMaker; continue; }
@@ -102,6 +105,7 @@ public sealed class BaseView(Match match)
     /// <summary>The building that is missing before this can be ordered, or -1.</summary>
     public int Wanted(int type) => Lack[type] switch
     {
+        Rules.Lack.NoMaker when Rescue >= 0 && _types[type].MadeBy.Contains(Command) => Rescue,
         Rules.Lack.NoMaker when _types[type].MadeBy.Length > 0 => LacksCommand && _types[type].MadeBy.Contains(Command) ? Command : _types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0]),
         Rules.Lack.NeedsBuilding => Missing[type],
         _ => -1,
@@ -111,6 +115,7 @@ public sealed class BaseView(Match match)
     public string Why(int type) => Lack[type] switch
     {
         Rules.Lack.OnlyOne when _types[type].Upgrade != null => "", // the tick says it, or the clock
+        Rules.Lack.NoMaker when Rescue >= 0 && _types[type].MadeBy.Contains(Command) => T($"Needs {_types[Rescue].Name}"),
         Rules.Lack.NoMaker when LacksCommand && _types[type].MadeBy.Contains(Command) => T($"Needs {_types[Command].Name}"),
         Rules.Lack.Forbidden => T("Not in this match"),
         Rules.Lack.NoMaker => T($"Needs {_types[_types[type].MadeBy.FirstOrDefault(m => match.IsFor(Battle.Player, m), _types[type].MadeBy[0])].Name}"),

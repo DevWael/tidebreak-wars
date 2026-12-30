@@ -72,7 +72,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         {
             HBoxContainer row = Menu.Row(all, 26);
             Sides.Choose(setup);
-            AddSide(row, own, false, T("You"), Sides.Ink(Sides.Colour(Sides.Own)));
+            AddSide(row, own, false, Mine(Battle.Player), Sides.Ink(Sides.Colour(Sides.Own)));
             Label versus = Menu.Heading(row, T("vs"), Kit.Great);
             versus.AddThemeColorOverride("font_outline_color", Menu.Dark);
             versus.AddThemeConstantOverride("outline_size", 14);
@@ -91,6 +91,10 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
         low.AddChild(_bar);
     }
 
+    /// <summary>Who only watches plays on no side: the one whose eyes he gets has a name like the other one.</summary>
+    private bool LooksOn => session is { Watches: true };
+    private string Mine(int player) => LooksOn && Sides.PersonOf(player) is { } name ? name : T("You");
+
     /// <summary>More than two players: a card for each team, with the flags of those who play in it.</summary>
     private void AddTeams(VBoxContainer into, int most = 8)
     {
@@ -106,7 +110,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
             HBoxContainer head = Menu.Row(card, 10);
             head.AddChild(new SignMark(side, 10));
             int[] players = [.. Enumerable.Range(0, setup.Players.Length).Where(p => setup.Players[p].Side == side)];
-            Menu.Tag(head, side == Sides.Own ? players.Length > 1 ? T("Your team") : T("You") : T($"Team {SignNames[(int)Sides.SignOf(side)]}"), Sides.Ink(Sides.Colour(side)), Kit.Text);
+            Menu.Tag(head, side == Sides.Own ? players.Length == 1 ? Mine(players[0]) : LooksOn ? T($"Team {SignNames[(int)Sides.SignOf(side)]}") : T("Your team") : T($"Team {SignNames[(int)Sides.SignOf(side)]}"), Sides.Ink(Sides.Colour(side)), Kit.Text);
             var list = new GridContainer { Columns = players.Length > 4 ? 2 : 1, MouseFilter = MouseFilterEnum.Ignore };
             list.AddThemeConstantOverride("h_separation", 22);
             card.AddChild(list);
@@ -121,7 +125,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), Kit.Text, Kit.Rest, Look.Strong);
                 // Every enemy has his commander.
                 Commander? leads = side != Sides.Own && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
-                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : p == Battle.Player ? T("You") : Sides.PersonOf(p) ?? "", Kit.Small, Kit.Quiet);
+                Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : p == Battle.Player ? Mine(p) : Sides.PersonOf(p) ?? "", Kit.Small, Kit.Quiet);
                 // Of several enemies one speaks, in his own card.
                 if (_rival is not { } rival || rival.Player != p) continue;
                 if (rival.Rivalry.WantsRevenge) Menu.Tag(line, T("Revenge!"), RivalCard.Fire, Kit.Text);

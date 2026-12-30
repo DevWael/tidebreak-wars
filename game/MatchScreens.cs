@@ -216,7 +216,7 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
         SlabFoot steel = Steel(root, T("Main menu"), 0.25f);
         if (Film != null && Opened == null) steel.Small(T("Film"), "film", () => Film!()); // else it is on the page of the story
         if (coast) { steel.Begin(T("To the map"), () => Onward?.Invoke()); return; } // the war goes on, whoever has won
-        if (daily) steel.Small(T("Calendar"), "clock", () => Calendar?.Invoke()); // a day is what it is
+        if (daily) { if (!won) steel.Small(T("Calendar"), "clock", () => Calendar?.Invoke()); } // a day is what it is
         else if (RivalMatch.Of(battle.Match.Setup) != null) steel.Small(T("Rivals"), "person", () => Rivals?.Invoke());
         else if (battle.Together == null && !first) steel.Small(T("Change set-up"), "gear", () => Change?.Invoke());
         if (!(first && won)) // there the next match is what counts
@@ -233,12 +233,13 @@ public sealed partial class ResultScreen(Battle battle, Best[] news, Medal[] med
             corner.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight, LayoutPresetMode.Minsize, 24);
         }
         Menu.Gap(steel.Keys);
-        bool again = !harder && !(first && won);
+        bool again = !harder && !(first && won) && !(daily && won); // a day that is won is done: the others wait in the calendar
         string anew = battle.Together != null ? T("To the table") : T("Play again");
         // Who has lost can take one level less. That is quiet: the same match again is what counts.
         if (!won && !first && !daily && battle.Together == null && !mixed && battle.Level > BotLevel.Easy) steel.Small(T($"Play on {MatchChoice.NameOf(battle.Level - 1)}"), "play", () => Easier?.Invoke()).Name = "Easier"; // no text
         if (again) steel.Begin(anew, () => Again?.Invoke()); else steel.Small(anew, battle.Together != null ? "person" : "again", () => Again?.Invoke());
         if (first && won) steel.Begin(T("New coast"), () => Elsewhere?.Invoke());
+        if (daily && won) steel.Begin(T("Calendar"), () => Calendar?.Invoke());
         if (Follows is { } next && Commanders.Commander.Of(next.Country) is { } who) steel.Begin(T($"Next: {who.Name}"), () => NextRival?.Invoke(next));
         else if (harder) steel.Begin(mixed ? T("Play on, harder") : T($"Play on {MatchChoice.NameOf(battle.Level + 1)}"), () => Harder?.Invoke());
 
