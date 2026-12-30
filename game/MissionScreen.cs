@@ -127,7 +127,7 @@ public sealed partial class MissionScreen(string? wanted = null) : Control
 
         HBoxContainer pictures = Menu.Row(_briefing, 16);
         pictures.SizeFlagsVertical = SizeFlags.ExpandFill;
-        TextureRect picture = Menu.Picture(pictures, GD.Load<Texture2D>($"res://assets/menu/{PictureOf(mission)}.webp"), 0, 0, true);
+        TextureRect picture = Menu.Picture(pictures, Handed.Picture(PictureOf(mission)), 0, 0, true);
         (picture.SizeFlagsHorizontal, picture.SizeFlagsVertical, picture.SizeFlagsStretchRatio) = (SizeFlags.ExpandFill, SizeFlags.ExpandFill, 1.12f); // so the map beside it is about as high
         Edge(picture);
         pictures.AddChild(new MissionMap(mission) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill });
