@@ -16,10 +16,10 @@ a_usa_ice_broken0 | là-dessous | [plain, a small stop after] La glace a cédé.
 a_usa_vent_taken0 | réchauffe | [bright bump, easy] Le geyser est à nous. [melts, drawn out, up on réchauffe] Ça réchauffe, hein ? | -
 a_usa_vent_taken1 | geyser | [quick, over the shoulder, geyser lifts] On a le geyser. [mumbled, happy, dropping] Il y a du café. | -
 a_usa_vent_lost0 | reprendre | [short huff, downward] On a perdu un geyser. [calm nudge, lifts on reprendre] Allez donc le reprendre. | -
-a_usa_vent_lost1 | moins | [even, a touch darker] Ils nous ont pris un geyser. [stretches the start, shuts on moins] Ça, j'aime moins. | -
+a_usa_vent_lost1 | moins | [even, dark, jaw set] Ils nous ont pris un geyser. [stretches the start, shuts on moins] Ça, j'aime moins. | -
 a_usa_vent_threat0 | geyser | [tense, loud on geyser] Ils sont sur notre geyser ! [lower, no smile left] Envoyez quelqu'un ! | -
 a_usa_attacked0 | aider | [low and firm, no wave] Les nôtres se font attaquer. [quicker, light push on aider] Allez les aider, vite. | Les nôtres ont des ennuis. Allez les aider, vite.
-a_usa_base_attacked0 | maison | [low and big, digs in] On nous attaque la base ! [calls across water, broad on maison] Rentrez à la maison, vite ! | Ça chauffe à la base ! Rentrez à la maison, vite !
+a_usa_base_attacked0 | maison | [low and big, digs in] Ils attaquent la base ! [calls across water, broad on maison] Rentrez à la maison, vite ! | Ça chauffe à la base ! Rentrez à la maison, vite !
 a_usa_hq_danger0 | revenez | [rough, short breath] Le QG s'écroule ! [lower and hard, whole weight on revenez] Lâchez tout, revenez ! | -
 a_usa_building_lost0 | sorti | [breath out, then level] Un bâtiment en moins. [lighter, relieved, warm on sorti] Tout le monde est sorti. [worn smooth, low and easy] Il y a du café. | -
 a_usa_command_lost0 | là | [no wave at all, full stop] Le QG, c'est fini... [close and warm, leans on là] Moi, je suis toujours là, capitaine. | -
@@ -46,7 +46,7 @@ a_usa_strike0 | rouge | [hard and close, down] Ça tombe ! [lower still, full we
 a_usa_strike_stopped0 | tombera | [careful, breath falls on tombera] C'est arrêté, ça tombera pas. [long breath out inside it] Respirez. [relieved, creaky low voice, slowly warming] Il y a du café. | -
 a_usa_power_ready0 | voir | [low, even, unsmiling] Notre arme est prête. [hands it over, leans gently on voir] C'est à vous de voir, capitaine. | Notre machine est prête. C'est à vous de voir, capitaine.
 a_usa_choose_target0 | temps | [open, level, small lift] Où est-ce qu'on vise, capitaine ? [slow as a tide, falling on temps] Prenez votre temps. | -
-a_usa_launched0 | rappeler | [rises with it, full] Ça y est, notre arme est partie. [the pride leaks out, lower on rappeler] On pourra plus la rappeler. | Ça y est, elle est partie. On pourra plus la rappeler.
+a_usa_launched0 | rattraper | [rises with it, full] Ça y est, notre arme est partie. [the pride leaks out, sinks on rattraper] On pourra plus la rattraper. | Ça y est, elle est partie. On pourra plus la rattraper.
 a_usa_our_strike_stopped0 | remettra ça | [grunts, slides down] Notre frappe, ils l'ont arrêtée. [sturdy and round, lifts on remettra ça] Bon, on remettra ça. | -
 a_usa_victory0 | gagné | [voice flies open like a window, gagné wide] On a gagné ! [tumbles upward, amazed] Quarante ans de mer, et j'ai jamais vu ça ! [belly laugh under the words] Allez, tout le monde à la maison ! | -
 a_usa_defeat0 | rentré | [gentle, straight down] On a perdu. [lifts a little, thankful, warm on rentré] Mais tout le monde est rentré, hein. [arm round him, half breath] Allez, venez... [softest of the night] Il y a du café. | -

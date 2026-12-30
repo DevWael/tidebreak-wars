@@ -4,7 +4,7 @@ v_sub_select2 | sourire | [very close, a smile opens on sourire] Je vous entends
 v_sub_select3 | personne | [hasty, flat, a smile pressed into personne] Y a personne. | -
 v_sub_select4 | Chut | [air only, Chut long and round] Chut. [nods it through, hardly voiced] Rien. Allez-y. | -
 v_sub_move0 | chaussons | [patters softly, tickled on chaussons] Tout le monde en chaussons. | -
-v_sub_move1 | calme | [sinks with the words, darker] On descend. [bathes in it, round on calme] Quel calme. | - | speed=normal
+v_sub_move1 | calme | [sinks with the words, dark] On descend. [bathes in it, round on calme] Quel calme. | - | speed=normal
 v_sub_move2 | hop | [sips air, tension rising] On retient son souffle... [lets it drop, hop gone at once] hop. | -
 v_sub_move3 | entendu | [proud, sugar-crisp on entendu] Ils n'ont rien entendu. | -
 v_sub_move4 | vaisselle | [quiet dread, then dry and delighted on vaisselle] Celui qui lâche une cuillère fait la vaisselle. | -
@@ -12,7 +12,7 @@ v_sub_attack0 | chemin | [tender, voice glides away on chemin] Tu connais le che
 v_sub_attack1 | nuit | [sweet and low, nuit long, soft close] Bonne nuit, là-haut. | Un peu de calme, là-haut.
 v_sub_attack2 | pouce | [restraining, pouce pinched thin] Juste un coup de pouce. | Poussez, mais poliment.
 v_sub_attack3 | surprise | [stretched thin, almost no air] Il arrive... [springs, pure air on surprise] surprise. | Pas un bruit... surprise.
-v_sub_attack4 | colis | [first real voice, honeyed on colis] Un petit colis. [retreats into breath, very caring] Ne vous levez pas. | Un petit cadeau. Ne vous levez pas.
+v_sub_attack4 | cadeau | [first real voice, honeyed on cadeau] Un petit cadeau. [retreats into breath, very caring] Ne vous levez pas. | C'est pour vous. Ne vous levez pas.
 v_sub_ability0 | frigo | [pleased, one small step per word] On éteint tout. [thin and aggrieved, leans on frigo] Même le frigo. | On coupe tout. Même le frigo.
 v_sub_ability1 | souffle | [tight hush, souffle cut off] Plus un souffle. | Plus un bruit.
 v_sub_ability2 | demain | [stern hiss, melts into amusement on demain] Vous éternuerez demain. | Vous tousserez demain.

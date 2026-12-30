@@ -18,7 +18,7 @@ a_egypt_vent_taken1 | tout le monde | [laughs lightly, running up] À nous, le g
 a_egypt_vent_lost0 | courses | [short wail, not too serious, high] Ils ont pris le geyser ! [scolds the world, leans on courses] C'était l'argent des courses ! | -
 a_egypt_vent_lost1 | nez | [out of the window, loud] On m'a pris un geyser ! [slower, wounded, leans on nez] Là, sous mon nez ! | -
 a_egypt_vent_threat0 | geyser | [smacks hands, very sharp on geyser] Touchez pas au geyser ! [sends them running, wide] Défendez-le, mes enfants ! | -
-a_egypt_attacked0 | petits | [hot from the chest, weight on petits] On attaque mes petits ! [hoarse edge, rolling, lower] Allez les aider, allez ! | On embête mes petits ! Allez les aider, allez !
+a_egypt_attacked0 | petits | [hot from the chest, weight on petits] Ils attaquent mes petits ! [hoarse edge, rolling, lower] Allez les aider, allez ! | Ils embêtent mes petits ! Allez les aider, allez !
 a_egypt_base_attacked0 | Rentrez | [loud, hard, running up] Ils attaquent la base ! [the peak, thrown wide] Rentrez ! [falling, sweeps the street] Tout le monde rentre ! | Ça va mal à la base ! Rentrez ! Tout le monde rentre !
 a_egypt_hq_danger0 | maison | [torn out, high] Le QG ! [faster, pulling at you, level] Sauvez-le ! [the peak, all weight on maison] C'est notre maison, ça ! | -
 a_egypt_building_lost0 | mangé | [startled, drops quickly] Un bâtiment est tombé ! [checks them, voice wobbling] Vous êtes tous là ? [relief, warm, highest on mangé] Vous avez mangé ? | -
@@ -34,7 +34,7 @@ a_egypt_captured0 | mains | [beaming, quick and light] Le bâtiment est à nous 
 a_egypt_hacked0 | honte | [hunts for him, rising] Qui m'a éteint ce bâtiment ? [two long scolding notes, down on honte] Vous avez pas honte ? | -
 a_egypt_ready0 | four | [sings it through the door, bright on four] Il sort du four, le bâtiment ! | -
 a_egypt_special_ready0 | belle | [trembles with pride, high] La voilà, l'unité spéciale ! [melts, honey-long on belle] Mais qu'elle est belle ! | -
-a_egypt_no_money0 | argent | [flings argent up, drops it] Y a plus d'argent ! [one sigh, then comforting, down] Bon. Vous avez mangé ? | -
+a_egypt_no_money0 | centime | [throws it up, drops hard on centime] On n'a plus un centime ! [one sigh, then comforting, down] Bon. Vous avez mangé ? | -
 a_egypt_low_power0 | centrale | [frowns, voice sinks] Le courant faiblit ! [sends them, brisk and warm on centrale] Faites une centrale, mes chéris ! | -
 a_egypt_bad_place0 | Là-bas | [strokes his cheek, falling, soft] Pas là, mon trésor. [heaves it over, up] Là-bas ! | -
 a_egypt_job_cancelled0 | plaisait | [short and settled] Annulé. [conspiring, sideways, round on plaisait] De toute façon, ça me plaisait pas. | -
@@ -46,7 +46,7 @@ a_egypt_strike0 | rouge | [high, sharp, not yet full] Ça tombe ! [falling over 
 a_egypt_strike_stopped0 | cœur | [disbelief, swings up, air rushing out] Ouf, leur frappe est arrêtée ! [collapses, long and airy on cœur] Mon pauvre cœur. [long breath out, soft and low] Asseyez-vous. | -
 a_egypt_power_ready0 | passe | [bare voice, no melody] Notre arme est prête. [heavy, lingers on passe, sinking] J'aurais préféré qu'on s'en passe. | Notre machine est prête. J'aurais préféré qu'on s'en passe.
 a_egypt_choose_target0 | regarde | [gentle, high to low] Où ça, mon trésor ? [light, smoothing it over] Montrez-moi. [turned away, half voice, lifts on regarde] Moi, je regarde pas. | -
-a_egypt_launched0 | Fermez | [follows it, voice left behind] Elle est partie, notre arme. [covers their eyes, soft weight on Fermez] Fermez les yeux, mes chéris. | Elle est partie. Fermez les yeux, mes chéris.
+a_egypt_launched0 | yeux | [follows it, voice left behind] Elle est partie, notre arme. [covers their eyes, soft weight on yeux] Fermez les yeux, mes chéris. | Elle est partie. Fermez les yeux, mes chéris.
 a_egypt_our_strike_stopped0 | travail | [indignant leap, sinks at once] Ils nous l'ont arrêtée, la frappe ! [tired, drags out travail] Tout ce travail ! | -
 a_egypt_victory0 | gagné | [head back, gagné long and ringing] On a gagné ! [dances, second one longer] Mes amours, mes champions ! [arms open, laughing and crying] Venez là ! [suddenly practical, tumbling down] Vous avez mangé ? | -
-a_egypt_defeat0 | revenu | [voice breaks once, stays] On a perdu, mon trésor. [warm, holds tight to revenu] Mais vous êtes revenu. [presses his shoulder down, low] Asseyez-vous. [as every evening, only softer] Vous avez mangé ? | -
+a_egypt_defeat0 | revenu | [voice breaks once, stays] On a perdu, mon trésor. [warm, holds tight to revenu] Mais vous êtes revenu. [presses his shoulder down, low] Asseyez-vous. [very soft, half a lullaby] Vous avez mangé ? | -

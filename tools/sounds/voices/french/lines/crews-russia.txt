@@ -1,7 +1,7 @@
 v_russia_select0 | Quoi | [two flat steps, Quoi lower, no question] Oui. Quoi. | -
 v_russia_select1 | Hélas | [short puff of cold air] Présent. [one step lower, dry on Hélas] Hélas. | - | speed=normal
 v_russia_select2 | Abrégez | [snips the thread, stone-cold on Abrégez] Abrégez. | -
-v_russia_select3 | vous | [remembers, softer than usual] C'était calme. [cool, closes low on vous] Avant vous. | -
+v_russia_select3 | vous | [remembers, soft, slow] C'était calme. [cool, closes low on vous] Avant vous. | -
 v_russia_move0 | vite | [one flat step] J'y vais. [lower, final, no push on vite] Pas plus vite. | -
 v_russia_move1 | questions | [short, closed off on questions] Pas de questions. | -
 v_russia_move2 | Bien | [surveys it, toneless and level] Longue route. Personne. [one second warmer, higher on Bien] Bien. | -

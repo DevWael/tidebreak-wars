@@ -17,5 +17,5 @@ v_drone_ability0 | joli | [caught off guard, short and bright] Oh. [joli high an
 v_drone_ability1 | idée | [mild, idée lifted half a tone] C'était mon idée. | J'y avais pensé.
 v_drone_ability2 | ravie | [businesslike, on a string] Si on vous demande, [a stop, then ravie, the driest note she has] je suis ravie. | Si on vous demande, je suis contente.
 v_drone_retreat0 | va | [three fast taps, truly alarmed] Non non non... [flat again on va, as if nothing] ça va. | Oh là là là... ça va.
-v_drone_retreat1 | rentre | [unguarded, a shade warmer, softest on rentre] Allez, petit, on rentre. | Allez, petit, à la maison.
+v_drone_retreat1 | rentre | [unguarded, warm, softest on rentre] Allez, petit, on rentre. | Allez, petit, à la maison.
 v_drone_retreat2 | peur | [too fast, peur slightly higher] J'ai pas eu peur. [turns a page, flat again] Je précise. | J'étais pas inquiète. Je précise.

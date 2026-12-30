@@ -8,7 +8,7 @@ v_ship_move1 | promenade | [murmured, strolls down through promenade] Une petite
 v_ship_move2 | presse | [cool, half aside, presse lightly pressed] Rien ne presse. | -
 v_ship_move3 | vue | [hums into it, warmth opens on vue] Ah, j'aime cette vue. | -
 v_ship_move4 | thé | [unruffled, level, sets thé down like a cup] Nous y serons pour le thé. | -
-v_ship_attack0 | dansions | [bright, up on the toes, dansions lifted] Et si nous dansions ? | Après vous. Ou après moi.
+v_ship_attack0 | dansions | [bright, up on the toes, dansions lifted] Et si nous dansions ? | Une petite valse ?
 v_ship_attack1 | pardon | [brisk courtesy, three small steps, last pardon longest] Pardon, pardon, pardon. | Pardon, nous passons.
 v_ship_attack2 | maintenant | [silk, holding them all back] Messieurs... [cracks like a flag on maintenant] maintenant ! | Messieurs... en avant !
 v_ship_attack3 | bruit | [courtly, lowers the voice onto bruit] Navré pour le bruit. | Ce sera un peu bruyant.

@@ -6,7 +6,7 @@ v_redpilot_select4 | moi | [pitying wave, low and general] Il y a des pilotes. [
 v_redpilot_move0 | nuages | [ringing, parts the crowd, high on nuages] Poussez-vous, les nuages ! | -
 v_redpilot_move1 | montée | [rises without a ceiling, highest on montée] Regardez-moi cette montée ! | -
 v_redpilot_move2 | ciel | [stamps hard on ciel] C'est mon ciel, ici ! | -
-v_redpilot_move3 | i | [one clean stroke, last vowel long and thin] Droit comme un i. | -
+v_redpilot_move3 | cordeau | [one clean stroke, cordeau long and thin] Tracé au cordeau. | -
 v_redpilot_move4 | pauvre | [astonished, thin and high] Un vent contraire ? [short bright pity, dropping on pauvre] Le pauvre ! | -
 v_redpilot_attack0 | arrive | [fanfare, curls up around arrive] Devinez qui arrive ! | Regardez, c'est moi !
 v_redpilot_attack1 | leçon | [cracks like a pointer on wood, up on leçon] Première leçon ! | Prenez des notes !

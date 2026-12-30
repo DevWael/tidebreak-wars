@@ -28,7 +28,7 @@ a_france_ship_lost0 | lumières | [long vowels, sinking] Un bateau a sombré. [s
 a_france_air_lost0 | allure | [half lift, then lets go] Un avion nous a quittés. [admiring, slow, warm on allure] Avec beaucoup d'allure. | -
 a_france_air_raid0 | fenêtres | [spits it out, high] Des avions ennemis ! [lower, sweeping, one line to fenêtres] Éloignez-vous des fenêtres ! | Regardez là-haut ! Éloignez-vous des fenêtres !
 a_france_submarine0 | cuisine | [low, very even] Un sous-marin, juste dessous. [quieter, each sound placed, crisp on cuisine] Pas un bruit en cuisine. | -
-a_france_bridge_down0 | service | [unruffled, level, a step deeper] Le pont est tombé. [charming again, light, curls up on service] Passez donc par l'entrée de service. | -
+a_france_bridge_down0 | service | [unruffled, level, deep] Le pont est tombé. [charming again, light, curls up on service] Passez donc par l'entrée de service. | -
 a_france_capturing0 | cuisine | [furious, running, one height] Ils nous prennent le bâtiment ! [higher, voice slips on cuisine] Hors de ma cuisine ! | -
 a_france_captured0 | propriétaire | [grand announcement, opens on propriétaire] Changement de propriétaire : [aside, dry, low] ce bâtiment est à nous. | - | moment=A house of the other side is yours. You read out the new sign over the door before the paint on it is dry.
 a_france_hacked0 | souriez | [hisses it, smile held on] On nous a éteint un bâtiment ! [through his teeth, sings souriez] Des bougies, et souriez ! | -
@@ -40,7 +40,7 @@ a_france_bad_place0 | réservée | [kind no, goes up] Ah, pas ici. [apologises, 
 a_france_job_cancelled0 | Annulé | [tears it off, brisk] Annulé. [hums it away, no weight] C'est pour la maison. | -
 a_france_sold0 | connaisseur | [satisfied, closes low] Le bâtiment est vendu. [lingers, tastes connaisseur] À un connaisseur. | -
 a_france_repair_start0 | répare | [busy, rolling, répare a little brighter] On répare. [sweeps it off the table, light] C'est pour la maison. | - | moment=Workmen begin on a battered house. He feels for his wallet, and you wave it away before he has found it.
-a_france_enemy_power0 | terrible | [cold metal, hard on terrible] Ils ont construit une arme terrible ! [lower, a flat order] Démontez-moi ça, vite ! | Ils ont construit une horreur ! Démontez-moi ça, vite !
+a_france_enemy_power0 | vite | [cold metal, no smile] Ils ont bâti une arme effroyable ! [a flat order, snapped shut on vite] Débarrassez-moi ça, vite ! | Ils ont bâti une horreur ! Débarrassez-moi ça, vite !
 a_france_enemy_ready0 | autres | [icy, one height, cut sharp] Leur arme est prête ! [wider, for the whole room, hard on autres] Écartez-vous les uns des autres ! | Leur machine est prête ! Écartez-vous les uns des autres !
 a_france_strike0 | rouge | [sharp, not yet full] Attention, ça tombe ! [racing up to rouge] Sortez du cercle rouge ! | -
 a_france_strike_stopped0 | décommandée | [too calm, voice trembles on décommandée] Leur frappe est décommandée. [breath returns, quite bright] Le dîner ? [charm back, light, thrown away] C'est pour la maison. | -
@@ -48,5 +48,5 @@ a_france_power_ready0 | plaisanter | [sober, laid down word for word] Notre arme
 a_france_choose_target0 | carte | [asks quietly, voice stays up] Et ce sera où, je vous prie ? [neutral, level, open on carte] Montrez-moi sur la carte. | -
 a_france_launched0 | échangé | [follows it up, stretched] Notre arme est en route. [turns away, shuts low on échangé] Ni repris, ni échangé. | C'est parti. Ni repris, ni échangé.
 a_france_our_strike_stopped0 | plateau | [disbelief, voice stays up] Notre frappe n'arrivera pas. [small sad slide, lands on plateau] Elle est tombée du plateau. | -
-a_france_victory0 | gagné | [bursts on gagné, higher than ever] On a gagné ! [throws them open, laughing] Ouvrez toutes les portes ! [one long swinging climb] Ce soir, tout le port dîne ici, [flung over the crowd, loud and long] c'est pour la maison ! | -
-a_france_defeat0 | table | [simple, puts it down low] Nous avons perdu. [warms up, rests on table] Mais votre table reste votre table. [quiet stop, hopeful curl] Demain, même heure ? | -
+a_france_victory0 | gagné | [bursts wide open on gagné] On a gagné ! [throws them open, laughing] Ouvrez toutes les portes ! [one long swinging climb] Ce soir, tout le port dîne ici, [flung over the crowd, loud and long] c'est pour la maison ! | -
+a_france_defeat0 | table | [simple, puts it down low] Nous avons perdu. [warms up, rests on table] Mais je vous garde votre table. [quiet stop, hopeful curl] Demain, même heure ? | -

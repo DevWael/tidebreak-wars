@@ -7,7 +7,7 @@ a_north-korea_flood0 | ému | [reads the watch, neat and level] Marée haute. [a
 a_north-korea_ebb0 | file | [lowers the flag, even] Marée basse. [parade order, secretly pleased lift on file] Véhicules, mettez-vous en file. | -
 a_north-korea_tide_risk0 | Montez | [stiff alarm, loud, one height] Véhicules dans l'eau ! [voice jumps a fence] Montez ! [pulled down flat, too fast] C'est un ordre ! | -
 a_north-korea_ship_risk0 | large | [quotes it, faster and faster] Un navire n'a rien à faire à terre ! [bare voice, peak on large] Au large ! | -
-a_north-korea_ship_aground0 | impeccable | [snaps upright, clear] Navire échoué ! [admiring, drifts upward on impeccable] Tenue impeccable. [catches himself, stern, pulled down low] Nouvelle affreuse. | -
+a_north-korea_ship_aground0 | droit | [snaps upright, clear] Navire échoué ! [admiring, drifts upward on droit] Il se tient très droit. [catches himself, stern, pulled down low] C'est affreux. | -
 a_north-korea_tank_drowned0 | salué | [correct, but far too quiet] La mer a emporté un véhicule. [note bends on salué, stays bent] Il a... salué. | -
 a_north-korea_sea_stopped0 | laissez-passer | [formal complaint, even syllables] Bâtiment inondé. [scandalised, a step up on laissez-passer] La mer n'avait pas de laissez-passer. | -
 a_north-korea_ice_risk0 | quittez | [tight, high, faster to the end] La glace se rompt ! [hoarse, straight, pushes hard on quittez] Véhicules, quittez la glace ! | -
@@ -37,7 +37,7 @@ a_north-korea_special_ready0 | Applaudissez | [curtain up, clear and even] Unit�
 a_north-korea_no_money0 | propre | [admits it, stiff and small] Fonds épuisés. [holds formation, then rises proudly on propre] Le coffre est vide, mais propre. | -
 a_north-korea_low_power0 | centrale | [dimmed note, stiff] Courant faible ! [firm on centrale, then one small human lift] Il faut une centrale ! S'il vous plaît. | -
 a_north-korea_bad_place0 | excellent | [short and flat, stamped down] Interdit ici. [relieved, swings up on excellent] Mais là-bas : excellent. | -
-a_north-korea_job_cancelled0 | Annulé | [one exact stroke, short clean end] Annulé. [stamps it, tiny pleasure] Officiellement. | -
+a_north-korea_job_cancelled0 | Officiellement | [one exact stroke, short clean end] Annulé. [stamps every syllable, tiny pleasure] Officiellement. | -
 a_north-korea_sold0 | casquette | [discreet, level, cut short] Bâtiment vendu. [conspiratorial, very quick, low on casquette] Le reçu est sous ma casquette. | -
 a_north-korea_repair_start0 | règle | [even march, no hurry] Les réparations ont débuté. [warmly exact, neat weight on règle] J'ai apporté ma règle. | -
 a_north-korea_enemy_power0 | interdite | [icy, stretched, highest on interdite] L'ennemi a construit une arme interdite ! [thin, a little too fast] Retirez-la ! | Ils ont construit une machine interdite ! Retirez-la !

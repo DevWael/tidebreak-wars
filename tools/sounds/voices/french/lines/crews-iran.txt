@@ -9,4 +9,4 @@ v_iran_attack0 | piqûre | [lazy and close, then sharp on piqûre] Une petite pi
 v_iran_attack1 | bouh | [draws everything towards her, long breath] Chut... [flings the curtain wide on bouh] bouh ! | Chut... coucou !
 v_iran_attack2 | nous | [once-upon-a-time, floating] Une nuit calme, un port calme... [springs from the page, laughing on nous] et nous ! | Une nuit calme, un port calme... surprise !
 v_iran_retreat0 | finie | [last breath out, finie almost gone] L'histoire est finie. | Je ferme le livre.
-v_iran_retreat1 | demain | [dangles it, teasingly out of reach, high] La suite... [sinks softly, demain under a blanket] demain soir. | La fin... demain soir.
+v_iran_retreat1 | soir | [dangles it, teasingly out of reach, high] La suite... [sinks softly, soir fades into breath] demain soir. | La fin... demain soir.

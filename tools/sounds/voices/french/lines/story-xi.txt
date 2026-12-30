@@ -30,11 +30,11 @@ m_xi2_briefing2 | marée | [scoffs, short and low] Un poêle en fonte ? [brighte
 m_xi2_sits0 | adorable | [long sigh, melting over adorable] La voilà, bien assise. Elle est pas adorable ? [tears himself away, brisk] Faites des chars, Commandant. | La voilà, bien assise. Elle est pas adorable ? Au travail, Commandant.
 m_xi2_comes5 | devant | [content, warm for her] Le poêle est allumé. [safety leaflet, clear and level, underlines devant] Merci de ne pas rester devant. | -
 m_xi2_stop1 | devant | [bright discovery, voice jumps on devant] Le poêle s'arrête dès qu'on se met devant ! [urgent, then a small gulp, lower] Tenez bon jusqu'à la marée haute ! | -
-m_xi2_wet0 | prévu | [half a tone up, unasked] J'ai les pieds mouillés. [quicker than usual, prévu clipped] Ce n'était pas prévu. | -
+m_xi2_wet0 | prévu | [half a tone up, unasked] J'ai les pieds mouillés. [a little hurried, prévu clipped] Ce n'était pas prévu. | -
 m_xi2_cold6 | froid | [reads a dial, flat and thin] Le poêle s'est éteint. [a hidden question, froid grows slower] Il commence à faire froid, ici. | -
 m_xi2_come-in0 | thé | [cheer breaks off, horrified] Tu es dedans ? Par ce froid ? [runs, words tumbling towards thé] Sors de là, j'ai du thé ! | -
 m_xi2_post0 | adresse | [postman's trumpet, loud, two rising notes] Du courrier pour les deux géants ! [gallops, then stumbles on adresse] Le Service des Retours emporte tout ce qui n'a pas d'adresse. | -
-m_xi2_wheel1 | froides | [affronted, one degree higher, very crisp] Ils veulent emporter le poêle ? [orders it quickly, pushes it at you] Prenez le volant, Commandant. [aside, too casual, froides softer than the rest] J'ai les mains froides. | -
+m_xi2_wheel1 | froides | [affronted, a little high, very crisp] Ils veulent emporter le poêle ? [orders it quickly, pushes it at you] Prenez le volant, Commandant. [aside, too casual, froides softer than the rest] J'ai les mains froides. | -
 m_xi2_form0 | emporter | [approving, reading through the noise, bright] Ils sont très polis. [higher, much impressed, emporter on tiptoe] Il y a un formulaire pour se faire emporter ! | -
 m_xi2_counter1 | tout entier | [doubtful, squinting, low] C'est pas une camionnette. [voice climbs, wide on tout entier] C'est le guichet tout entier ! | -
 m_xi2_warm2 | merci | [status report, a glow behind it, level] Le poêle chauffe de nouveau. [steps round the word, merci softer and warmer] Ce n'est pas un merci. [crisp again, page turned] C'est une notification. | -
@@ -59,10 +59,10 @@ m_xi3_south1 | lumière | [calls her name, warm and long] Ryu ! [runs out of bre
 m_xi3_error0 | personne | [through closed teeth, fast, bites personne] Ne le dites à personne. | -
 m_xi3_at-z4 | suivre | [short and firm] Tenez ici. [steady as a clock] La mer arrive. [lower, suivre a quiet promise] Après, personne ne pourra vous suivre. | -
 m_xi3_safe2 | lanternes | [out of breath, relieved] Juste à temps ! [quieter, sinks] Ryu, tu voulais éteindre Onze. [asks like a brother, lanternes gently rising] Et maintenant, tu lui allumes des lanternes ? | -
-m_xi3_dark0 | grand | [defends an old friend, low, warmer] J'aime le noir. [measures it, slower, words spaced out] Il n'a pas besoin d'être… [off the plan, grand small and unsteady] aussi grand. | -
+m_xi3_dark0 | grand | [defends an old friend, low, warm] J'aime le noir. [measures it, slower, words spaced out] Il n'a pas besoin d'être… [off the plan, grand small and unsteady] aussi grand. | -
 m_xi3two_briefing1 | timide | [stage whisper with full lungs] Mais seulement avec quelqu'un à côté ! Elle est timide ! [bigger whisper, timide melts at the end] Elle fait quarante mètres, et elle est timide ! | -
 m_xi3two_shy0 | à côté | [worried, small and high] Onze s'est arrêtée. [quick, has the solution] Donnez-lui la main ! [embarrassed, half swallowed] Elle n'a pas de main. [improves it at once, firm on à côté] Mettez-vous à côté ! | -
-m_xi4_briefing0 | sert | [arrives out of breath, bright] Onze avait une caisse ! [important, for once quite sure, sert rings] Sur l'étiquette, il y a écrit à quoi elle sert ! | -
+m_xi4_briefing0 | Onze | [arrives out of breath, bright] Onze avait une caisse ! [important, for once quite sure, the last Onze rings] Sur l'étiquette, il y a écrit à quoi sert Onze ! | -
 m_xi4_briefing1 | tout | [gives the address, evenly] La caisse est au Service des Retours. [professional esteem, tout given full length] Les canons, là-bas, voient tout. | La caisse est au Service des Retours. Les lampes, là-bas, voient tout.
 m_xi4_briefing2 | rien | [muffled but loud, rien jolly and round] Dans une tempête de sable, personne voit rien. [proud of this too, lower] Moi non plus. [wide open, off already] En route ! | -
 m_xi4_wait0 | derrière | [lesson one, clear and level] Les canons sont aveugles dans la tempête. [lesson two, closer, derrière drops low] Quand elle s'arrête, soyez derrière eux. | Les lampes sont aveugles dans la tempête. Quand elle s'arrête, soyez derrière elles.
@@ -73,7 +73,7 @@ m_xi4_taken6 | plus grande | [dazzled, high, voice spinning round] Toutes ces ca
 m_xi4_box-one0 | gauches | [rummaging, voice inside the box, gauches lifted] Quatre cents chaussures gauches. [low, long with pity] Quelqu'un doit être bien triste. | -
 m_xi4_box-two0 | Renvoyés | [reads it clear and flat, a tiny stop] Des parapluies. Dans le désert. [Renvoyés stamped flat, no comment] Renvoyés. | -
 m_xi4_opened1 | dernier | [loud and proud, reads it out] Ici ! Station Onze. Adresse : vide. [spells it out, voice shrinking] Et dessous, en tout petit : [a secret, slow and hushed, dernier on tiptoe] pour qui rentre en dernier. | -
-m_xi4_silence0 | nous | [another voice, unguarded, low] À quatre heures du matin… [quite bare, soft, nous almost breath] C'est toujours nous. | -
+m_xi4_silence0 | nous | [unguarded, low, bare] À quatre heures du matin… [quite simple, soft, nous almost breath] C'est toujours nous. | -
 m_xi4_hers5 | ce matin | [clipped, back to business] Chargez la caisse. Mes gens tiennent les canons. [slipped in fast, ce matin barely lifted] Ils sont dans le sable depuis ce matin. | Chargez la caisse. Mes gens tiennent les lampes. Ils sont dans le sable depuis ce matin.
 m_xi4_no-storm0 | dire | [hoarse, climbing] Dans le sable ? Depuis ce matin ? [laughing, helpless, wide on dire] Ryu, tu aurais pu le dire ! | -
 m_xi4_asked0 | heureux | [plain truth, slow, heureux a shade softer] Vous aviez l'air si heureux. | -
@@ -83,13 +83,13 @@ m_xi4_ours-too0 | justice | [one short report] Une tempête. [accepts it, level,
 m_xi4_copy1 | coin | [high, horrified, all at once] La caisse est tombée ! [long breath out, relieved, coin tiny] Il n'y a qu'un coin de cabossé ! | -
 m_xi4_home-again2 | toi | [comes close, quite plain, quiet on toi] Alors c'était pour toi… [slower, hardly a voice] Depuis le début. | -
 m_xi4_out-tonight0 | nuit | [correct, a little slow, nuit lower] Mes bateaux sont en mer cette nuit. [smooths it flat, nearly] Comme toujours. | -
-m_xi4_then0 | allumée | [a warm promise, allumée left open] Alors, cette nuit, quelqu'un laisse une lumière allumée. | -
+m_xi4_then0 | allumée | [suddenly quiet, understands] Alors, cette nuit, [warm promise, allumée left open] quelqu'un laissera une lumière allumée. | -
 m_xi4two_briefing1 | interrupteurs | [gives directions, no hurry, level] La caisse est au Service des Retours. Les canons, là-bas, voient tout. [a small bright coin, interrupteurs rings] Ils ont des interrupteurs. | La caisse est au Service des Retours. Les lampes, là-bas, voient tout. Elles ont des interrupteurs.
 m_xi4two_switches0 | interrupteur | [weighs it, grave, low equal steps] Les autres canons ne sont jamais aveugles. [finds the small print, interrupteur lifts slightly] Mais ils ont un interrupteur. [unhurried, already decided, level] J'y vais à pied. | Les autres lampes ne sont jamais aveugles. Mais elles ont un interrupteur. J'y vais à pied.
-m_xi4two_quiet0 | toi | [very polite, hardly above breath] Tiens, les autres canons tirent pas ! [tickled, side-mouthed murmur, toi lifted] Ryu, c'était toi ? | Tiens, les autres disent rien ! Ryu, c'était toi ?
+m_xi4two_quiet0 | toi | [very polite, hardly above breath] Tiens, les autres canons se taisent ! [tickled, side-mouthed murmur, toi lifted] Ryu, c'était toi ? | Tiens, les autres disent rien ! Ryu, c'était toi ?
 m_xi4two_touched0 | toucher | [testimony, very even] Il y avait un interrupteur. [quotes it, no regret, toucher set neatly] C'était écrit : ne pas toucher. | -
 m_xi5_briefing0 | toujours là | [tiptoe voice, hardly breathing] Onze est dans mon port. [joy pressed flat, toujours là squeaks out] Ça fait trois heures, et elle est toujours là ! | -
-m_xi5_briefing1 | inquiète | [counts, low, slow, no colour] Neuf de mes bateaux sont en mer. Il fait nuit. [reads on, slower than usual] Je ne suis pas… [inquiète comes out thin] inquiète. | -
+m_xi5_briefing1 | inquiète | [counts, low, slow, no colour] Neuf de mes bateaux sont en mer. Il fait nuit. [reads on, slowly, a stop] Je ne suis pas… [inquiète comes out thin] inquiète. | -
 m_xi5_briefing2 | majuscules | [scared and thrilled, one breath] Le Service des Retours a encore écrit ! [louder, shocked, majuscules stands very tall] En majuscules ! | -
 m_xi5_paint0 | monde | [museum hush, voice fills up towards monde] Ici, il y avait le plus grand phare du monde. [foreman again, short and dry] Maintenant, construisez, Commandant ! | -
 m_xi5_first3 | allumée | [breath let go, just audible] Les voilà. [reads it off the water, allumée unsteady] Personne ne leur avait jamais laissé la lumière allumée. | -
