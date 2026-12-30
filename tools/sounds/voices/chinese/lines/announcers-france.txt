@@ -11,8 +11,8 @@ a_france_ship_aground0 | 不肯 | [starts grand, stops short] 有条船赖在沙
 a_france_tank_drowned0 | 招呼 | [soft, almost tender] 大海带走了一辆车…… [cool, clipped, bites 招呼] 连个招呼都不打。 | -
 a_france_sea_stopped0 | 大海 | [discreet, regrets it lightly] 楼里淹水了。 [drawls, leans on 大海] 最好的位子，让大海给坐了。 | -
 a_france_ice_risk0 | 碎 | [thin and high, sharp on 碎] 冰要碎了！ [broader, a step lower] 车，统统上岸！ | -
-a_france_ice_ship_risk0 | 围住 | [stabs 围住, very high] 冰把船围住了！ [wide, a tone lower] 快开出来！ | -
-a_france_ice_broken0 | 结实 | [sinks, hardly any sound] 车掉进冰里了。 [wondering, thins out on 结实] 那冰，看着多结实啊。 | -
+a_france_ice_ship_risk0 | 冻住 | [high and hard, bites on 冻住] 冰要把船冻住了！ [wide, a tone lower] 快开出来！ | -
+a_france_ice_broken0 | 结实 | [sinks, hardly any sound] 车掉冰窟窿里了。 [wondering, thins out on 结实] 那冰看着多结实啊。 | -
 a_france_vent_taken0 | 收银台 | [purrs, round and full] 热泉归本店了。 [mock formal, dancing up on 收银台] 收银台谢谢您。 | -
 a_france_vent_taken1 | 热泉 | [feather light, 热泉 a touch lower] 您的热泉，请慢用。 [tossed back lightly while walking off] 算本店的。 | -
 a_france_vent_lost0 | 小费 | [flat, no curl, then offended up on 小费] 他们拿走了热泉，连小费都没给。 | -

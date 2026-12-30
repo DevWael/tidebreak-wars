@@ -38,7 +38,7 @@ a_egypt_no_money0 | 没钱 | [flings 没钱 up, drops it] 没钱啦！ [already 
 a_egypt_low_power0 | 电厂 | [frowns, voice sinks] 电不够用啦！ [sends them, brisk and warm on 电厂] 乖，去盖座电厂！ | -
 a_egypt_bad_place0 | 这边 | [strokes his cheek, falling softly] 不是那儿，宝贝。 [heaves it over, up on 这边] 搁这边！ | -
 a_egypt_job_cancelled0 | 没看上 | [short and settled] 取消了。 [conspiring, sideways, round on 没看上] 我本来就没看上。 | -
-a_egypt_sold0 | 糖 | [merry, short, closed] 楼卖喽！ [zigzag, teasing up to 糖] 钱可别全买了糖！ | -
+a_egypt_sold0 | 糖 | [merry, short, closed] 楼卖喽！ [teasing, a finger raised, lands warm and long on 糖] 钱可别全买了糖！ | -
 a_egypt_repair_start0 | 一身 | [sleeves up, sighing] 来，修修。 [scolds lovingly, widest on 一身] 瞧瞧，弄得这一身！ | -
 a_egypt_enemy_power0 | 武器 | [voice drops, stunned] 武器！ [louder, now she believes it, on 武器] 他们造出武器啦！ [fierce, low, gathers them close] 快，给我砸了它！ | 哎哟！他们造了个大祸害！快，给我砸了它！
 a_egypt_enemy_ready0 | 不许睡 | [low, all in one breath, on 不许睡] 今晚谁也不许睡！ [tight and high, hard] 他们的武器好啦！ | 今晚谁也不许睡！他们那祸害好啦！

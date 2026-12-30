@@ -14,7 +14,7 @@ m_nine1_well0 | 明信片 | [breath through the nose, honest] 打得好。 [grum
 m_nine1_wakes3 | 身上 | [gong on 九号站, then level] 这里是九号站。早上好。 [a stop too long after it] 有人… [level again, a light touch on 身上] 站在我身上。 | -
 m_nine1_closed1 | 关闭 | [rises on 大海, sets 关闭 down flat] 大海现已关闭。 [too friendly, a shutter coming down] 请各位回家。 | -
 m_nine1_guests3 | 进来 | [out of breath, no jokes] 那玩意儿不是我们的！ [lower, faster] 指挥官，我的人全湿透了。 [small, hat in hand, 进来 barely lifted] 能让我们进来吗？ | -
-m_nine1_fleet1 | 我们这边 | [stops writing, voice lifts on 我们这边] 哈特姆，站我们这边？ [businesslike, quick] 我派船过去。 [sinks, warm and private] 主要是…想看看这一幕。 | -
+m_nine1_fleet1 | 我们这边 | [stops writing, voice lifts on 我们这边] 哈特姆，站我们这边了？ [businesslike, quick] 我派船过去。 [sinks, warm and private] 主要是……想看看这一幕。 | -
 m_nine1_leaves5 | 最爱 | [held back, almost secret] 退潮了。 [bursts, hugs 最爱, the rest runs after] 一天里我最爱这会儿！ [low grand bow in the voice] 指挥官，您先请。 | -
 m_nine1_down2 | 哎哟 | [one polite, tiny note] 哎哟。… [level, picks up the timetable again] 本站现因维修关闭。 | -
 m_nine1_eight0 | 八座 | [clear as a platform number, 八座 raised] 其余八座铁塔照常开放。 [lingers on 愉快, she likes it] 祝您愉快。 | -
@@ -31,7 +31,7 @@ m_nine2_hello0 | 零钱 | [a proud little ring] 欢迎来到二号收费站。 [
 m_nine2_race0 | 比你多 | [announced loud to the whole room] 三个基地，一张账单！ [running uphill, jumps on 比你多] 洛蕾塔，我打赌，我付得比你多！ | -
 m_nine2_race20 | 运金车 | [very low, almost bored] 赌就赌。 [snaps upright, crisp on 运金车] 指挥官，运金车出动！ | -
 m_nine2_tax0 | 查税 | [nurse-soft, unhurried] 请勿惊慌。 [level again, 查税 slipped in politely low] 这只是例行查税。 | -
-m_nine2_paid10 | 你呢 | [smooth as cream, slightly too quick] 我那份付过了。 [turned on him sweetly, 你呢 lifted] 你呢，哈特姆？ | -
+m_nine2_paid10 | 你呢 | [smooth as cream, slightly too quick] 我那份交过了。 [turned on him sweetly, 你呢 lifted] 你呢，哈特姆？ | -
 m_nine2_paid20 | 头一个 | [bursts out, mouth half full] 早付了！ [higher, digging in, defiant on 头一个] 我还是头一个付的！ | -
 m_nine2_pays2 | 三位 | [sincere, quick] 谢谢。这是一位的费用。 [counting heads, slower, voice held up] 你们是… [bright, 三位 as if it were nice news] 三位。 | -
 m_nine2_asks1 | 九十九万 | [brisk clerk, running a finger down] 加上{1961年|一九六一年}以来的利息， [rattled off in one breath, 九十九万 lightly tapped] 共计{999,999|九十九万九千九百九十九}。 [looks past you, singsong] 下一位。 | -
@@ -82,7 +82,7 @@ m_nine4_briefing2 | 衬衫 | [as if asking for salt, light, level] 您去把城�
 m_nine4_quiet0 | 小声 | [quick, on one breath] 指挥官，让步兵上船。 [almost no voice, 小声 drawn out] 拜托，小声点。 | 指挥官，让大家上船。拜托，小声点。
 m_nine4_loud0 | 好运 | [huge, 好运 rolls across the water] 祝您好运！！！ [hears the echo, shrinks to a squeak] 指挥官…… | -
 m_nine4_closed0 | 明早 | [a yawn folded away] 本站已关闭。 [kind, half asleep, 明早 yawned softly] 请明早再来。 | -
-m_nine4_inside6 | 同时 | [reading, quick murmur, then clear] 大门有两道锁： [firmer, underlines 同时 evenly] 两座城门，得同时开。 [quick, lifting] 直升机马上到。 | -
+m_nine4_inside6 | 同时 | [reads it off the plan, clear] 两座城门是两道锁， [firmer, underlines 同时 evenly] 得同时开。 [quick, lifting] 直升机马上到。 | -
 m_nine4_sunrise0 | 快 | [tight, high, pressed for time] 天快亮了，指挥官！ [drives it, short, 快 the hardest beat] 两座城门，快！ | -
 m_nine4_hired2 | 六十五年 | [checks the list, a caught breath] 你们是夜班的。 [trying to be strict, firm but slow] 你们… [the scolding melts away, 六十五年 falls warmly] 迟到了{65年|六十五年}。 | -
 m_nine4_yes0 | 快说 | [through a fixed smile, lips hardly open] 说“是”，指挥官。 [elbow in the ribs, 快说 faster, sharper] 快说“是”。 | -
@@ -113,13 +113,13 @@ m_nine5_briefing0 | 休息 | [no gong at all, 休息 barely voiced] 我想休息
 m_nine5_briefing1 | 我们俩 | [decided before she speaks, level] 那我们就一条一条去，亲口告诉它们。 [looks across at him, 我们俩 turns warm] 我们俩一起。 | -
 m_nine5_briefing2 | 三明治 | [bright, hands over the job] 指挥官，您开车！ [happy, slicing rhythm, 三明治 sung] 三明治我来带！ | -
 m_nine5_hands0 | 听话 | [a mother's pride, chin up, warm] 我的机械臂干活很卖力。 [admits it evenly, 听话 a little lower] 听话就谈不上了。 | -
-m_nine5_army0 | 乘客 | [lazy order, half a yawn] 先拉支队伍吧，指挥官。 [stretches out, 乘客 long and lazy] 今天，我们只是乘客。 | 先凑个车队吧，指挥官。今天，我们只是乘客。
-m_nine5_summer0 | 机器 | [lazy and content, mouth half full] 这岛真漂亮。 [indignant, climbing to 机器] 谁把机器建在这种地方啊？ | -
+m_nine5_army0 | 乘客 | [lazy order, half a yawn] 先拉支队伍吧，指挥官。 [leans back, 乘客 long and lazy] 今天，我们只是乘客。 | 先凑个车队吧，指挥官。今天，我们只是乘客。 | speed=normal
+m_nine5_summer0 | 机器 | [lazy and content, mouth half full] 这么漂亮的岛， [indignant, full chest on 机器] 谁往这儿安机器啊？ | -
 m_nine5_you0 | 你们 | [no blame, tender, 你们 softly held] 是你们。 [clear, from far away] 两大阵营一起，只用了一个夏天。 [hears it again, softer, breath first] 当时还有音乐。 | -
 m_nine5_together0 | 一起 | [turns her face away, hushed, 一起 rising] 一起？… [slow, sixty years shifting low] 从来没人跟我们说过。 | -
 m_nine5_closing0 | 太累了 | [half asleep, 太累了 sinks very low] 我太累了。 [flat, pulled down with both hands] 大海又要关闭了。 [one last kind effort, fading breath] 十分抱歉。 | -
 m_nine5_car1 | 三明治 | [hoarse, calls it out gladly] 我们没事！ [drops, 三明治 heavy with grief] 三明治有事。 [recovers, light and brisk] 麻烦再来一辆车。 | -
-m_nine5_one3 | 完成 | [formal and gentle, 完成 carried upwards] 一号臂，你的工作完成了。 [lets each word land, kind] 可以休息了。 | -
+m_nine5_one3 | 干完 | [formal and gentle] 一号臂，辛苦了。 [warm, as to an old gardener, lets 干完 ring] 你的活儿干完了， [softer, kind] 歇着吧。 | - | speed=normal
 m_nine5_one-says1 | 总算 | [listens first, then translates softly] 一号臂说：… [borrows its long sigh on 总算] 总算等到了。 | -
 m_nine5_two3 | 风景 | [mayor's voice, round and official] 二号臂，可以休息了。 [forgets the speech, whole chest on 风景] 还有啊，这风景真好！ | -
 m_nine5_two-says1 | 哭 | [slips out unguarded, 哭 soft and higher] 二号臂哭了。… [clerk again, much too fast] 只是机油而已。 | -

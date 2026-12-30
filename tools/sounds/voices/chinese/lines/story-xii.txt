@@ -37,7 +37,7 @@ m_xii2_at-home2 | 您的 | [caressing, almost sung] 指挥官，您这儿好像�
 m_xii2_sun4 | 归我 | [flat and short, waits] 拿来。两个都拿来。 [quieter, which is worse] 谁让你们抢的， [lowest, 归我 very short] 现在归我了。 | -
 m_xii2_cabinet0 | 玻璃柜 | [even, 玻璃柜 lifted, then locked] 放玻璃柜里去。 | -
 m_xii2_wedding0 | 没开过 | [bursts out, voice cracking] 玻璃柜？！ [wails like a ship's horn, 没开过 highest] 那柜子打我记事起就没开过！ | -
-m_xii3_briefing0 | 吊车 | [announces the state of things, loud] 灯塔躺在咱们门上了！ [wounded, softer] 好声好气劝过，它就是不起来。 [thumps each word, 吊车 hardest] 得有台吊车！ | -
+m_xii3_briefing0 | 吊车 | [announces the state of things, loud] 灯塔躺咱们门上了！ [wounded, softer] 好声好气劝了，就是不起来。 [thumps each word, 吊车 hardest] 得来台吊车！ | -
 m_xii3_briefing1 | 大炮 | [generous, wide and warm] 吊车我有。 [a sigh of deep sympathy] 可惜， [small, as if by chance, 大炮 lightest] 大炮我也有。 | 吊车我有。可惜，帮手我也有。
 m_xii3_briefing2 | 谁都 | [no smile for once, firm on 谁都] 我倒茶的地方，谁都不许开枪。 [lighter, moving again] 这事没商量。 | 我倒茶的地方，谁都不许吵架。这事没商量。
 m_xii3_comes0 | 别动 | [calls while passing by, 别动 stretched lightly] 您站着别动，我就过来。 [professional pride, quick and neat] 我可不追着客人跑。 | -
@@ -50,7 +50,7 @@ m_xii3_customer0 | 客人 | [calm, voice stays down, firm on 客人] 人家是�
 m_xii3_lured4 | 第二块 | [small, hardly a caress] 芝麻？ [truly hurt, one high crack on 第二块] 我第二块糖还没放呢！ | -
 m_xii3_own-again3 | 我说了算 | [broad, stops everyone] 吊车得等海。 [louder word by word, 我说了算 widest] 什么时候走，我说了算！ [smug, smaller, rubbed in] 看时候，我在行。 | -
 m_xii3_now1 | 走 | [loud blast on 走, then shrinking fast] 走！不对。等等。 [twice as loud, no doubt left] 走！ | -
-m_xii3_there4 | 小心 | [all in one breath, 小心 drawn tight] 请千万小心。 [quick little plea] 那是我最好的吊车， [remembers the others, politely lower] 也是您唯一的灯塔。 | -
+m_xii3_there4 | 小心 | [all in one breath, 小心 drawn tight] 千万小心。 [quick little plea] 吊车是我最好的， [remembers the others, politely lower] 灯塔您可就这一座。 | -
 m_xii3_bill3 | 记账 | [unrolling it, on and on, level] 一共四百三十杯茶。 [delicate, 记账 tilts upwards] 先…记账上？ | -
 m_xii3_tab0 | 指挥官 | [light, already gone, 指挥官 a touch higher] 记指挥官账上。 | -
 m_xii4_briefing0 | 昨天 | [low mumble into his moustache] 那边有座岛。 [slower, nearly a question, up on 昨天] 昨天还没有。 [needs to hear it, firmer, unsteady end] 要有，我早看见了。 | -

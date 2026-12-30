@@ -3,12 +3,12 @@ a_pakistan_winning0 | 赢 | [blossoms upward, highest on 赢] 眼看就要赢了
 a_pakistan_losing0 | 快一点 | [thin and high, no bow] 他们快赢了！ [quick apology, lands sharp on 快一点] 恕我失礼，请您快一点！ | -
 a_pakistan_flood_soon0 | 高处 | [short bright arch, climbing] 涨潮了！ [the peak, bright and hurried on 高处] 请各位上高处！ [a shade lower, clear and even] 只有十秒！ | -
 a_pakistan_ebb_soon0 | 深水区 | [from the top, stepping down] 退潮了！ [calls the ships, lowest on 深水区] 请船都去深水区！ [short arch, quick] 只有十秒！ | -
-a_pakistan_flood0 | 腾好 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾好] 船走的路，给您腾好了。 | -
+a_pakistan_flood0 | 腾好 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾好] 航道给您腾好了。 | -
 a_pakistan_ebb0 | 您先请 | [settles low, light and quick] 潮水退下去了。 [opens a door, lifts on 您先请] 车可以过了，您先请。 | -
 a_pakistan_tide_risk0 | 再高 | [jumps up, all breath] 您的车要淹了！ [pleads, highest on 再高] 麻烦再高一点！ [quick, falling behind] 再高一点！ | -
 a_pakistan_ship_risk0 | 深水区 | [hurried, sinking with the water] 水越来越浅了！ [leaps up, full weight on 深水区] 船，麻烦快去深水区！ | -
 a_pakistan_ship_aground0 | 动不了 | [soft arch, sinks on 动不了] 船搁浅了，动不了了。 [gentle, apology slides under] 真抱歉。 | -
-a_pakistan_tank_drowned0 | 太快 | [sinks, soft and level] 一辆车没能上岸。 [quieter, thin breath, on 太快] 海水……太快了。 | -
+a_pakistan_tank_drowned0 | 太快 | [sinks, soft and level] 有辆车没能上岸。 [quieter, thin breath, on 太快] 潮水……来得太快了。 | - | speed=normal
 a_pakistan_sea_stopped0 | 等一等 | [mild news, falls softly] 那座楼泡在水里呢。 [stretches 等一等, tosses the rest] 劳您等一等，退了潮就好。 | -
 a_pakistan_ice_risk0 | 上岸 | [brittle, high, very fast] 冰裂开了！ [pulls him, peak on 上岸] 请车辆上岸，快快快！ | -
 a_pakistan_ice_ship_risk0 | 结冰 | [cold, sharp on 结冰] 船边上都结冰了！ [quick, a hard edge underneath] 请马上开出来！ | -
@@ -20,7 +20,7 @@ a_pakistan_vent_lost1 | 要回来 | [regretful little step down] 我们丢了一
 a_pakistan_vent_threat0 | 热泉 | [calls him, short, high on 热泉] 不好意思，热泉！ [one breath, tightening, lower] 他们快碰着了！ | -
 a_pakistan_attacked0 | 挨打 | [taps his sleeve, light and high] 打扰您！ [firmer, weight on 挨打] 您的人挨打了， [quick turn, falling] 请快看这边！ | 打扰您！您的人有麻烦了，请快看这边！
 a_pakistan_base_attacked0 | 基地 | [shaken, 基地 pushed high] 有人在打基地！ [good manners at a run] 恕我催您，请快回来！ | 基地有麻烦了！恕我催您，请快回来！
-a_pakistan_hq_danger0 | 指挥中心 | [high and clear, highest on 指挥中心] 指挥中心要塌了！ [lower, bare, no courtesy left] 快救救它！ [small, out of breath] 拜托了！ | -
+a_pakistan_hq_danger0 | 要塌 | [high and clear, full weight on 要塌] 指挥中心要塌了！ [lower, bare, no courtesy left] 快派人来！ [small, out of breath] 拜托了！ | -
 a_pakistan_building_lost0 | 对不起 | [tiptoes in, level] 打断您一下……我们没了一座楼。 [bends down, soft weight on 对不起] 真对不起。 | -
 a_pakistan_command_lost0 | 看得见 | [hushed, long arch sinking] 指挥中心……不在了。 [pause, then a warm thread on 看得见] 我这儿，还看得见您。 | -
 a_pakistan_unit_lost0 | 少 | [quiet, lifts, then hangs] 我叫了三声，没人应。 [even, a step down on 少] 我们少了一个。 | -
@@ -38,7 +38,7 @@ a_pakistan_no_money0 | 不好意思 | [lowered voice, behind her hand] 钱用完
 a_pakistan_low_power0 | 电厂 | [steady, more serious than usual] 电快不够了。 [polite and quick, firm on 电厂] 能给座电厂吗？ [tiny bow, lower] 劳驾了。 | -
 a_pakistan_bad_place0 | 旁边 | [cushioned, soft, tips upwards] 这儿恐怕不行。 [coaxing, higher on 旁边] 往旁边一点点。 [light bow, almost breath] 劳驾了。 | -
 a_pakistan_job_cancelled0 | 取消 | [quick nod, soft bow on 取消] 好的，给您取消了。 | -
-a_pakistan_sold0 | 想卖 | [tidy, short soft fall] 楼卖掉了。 [doubt creeps in, slower, up on 想卖] 您……是真想卖的吧？ | -
+a_pakistan_sold0 | 真想 | [tidy, short soft fall] 楼卖掉了。 [doubt creeps in, slower, lifts on 真想] 您……是真想卖吧？ | -
 a_pakistan_repair_start0 | 师傅 | [smooth, one round arch] 已经在修了。 [calls it gently across, up on 师傅] 几位师傅，劳驾了。 | - | moment=Workmen walk out to a damaged house. You wave to them through the window and thank them before they have begun.
 a_pakistan_enemy_power0 | 吓人 | [chilled, sharp edge on 吓人] 他们造了件好吓人的武器！ [urgent, lower, words hurried] 求您，快去拆了它！ | 他们造了个好吓人的东西！求您，快去拆了它！
 a_pakistan_enemy_ready0 | 一起 | [tense, high, hard] 他们的武器准备好了！ [lower, fast, very clear on 一起] 请大家别站在一起！ | 他们那东西准备好了！请大家别站在一起！
@@ -48,5 +48,5 @@ a_pakistan_power_ready0 | 您 | [solemn, slow, straight and low] 我们的武器
 a_pakistan_choose_target0 | 目标 | [level, polite lift on 目标] 请您指个目标。 [soft bow, turned aside] 劳驾了。 | -
 a_pakistan_launched0 | 盯着 | [very thin, rising, held] 武器飞上去了。 [holds her breath, one tone on 盯着] 我替您盯着。 | 它飞上去了。我替您盯着。
 a_pakistan_our_strike_stopped0 | 一点点 | [arch cut in the middle] 我们的，半路让人拦下了。 [aching, drags out 一点点] 就差一点点。 | -
-a_pakistan_victory0 | 赢了 | [flies up on 赢了, fully in bloom] 赢了！ [higher, muffled by her hand] 啊，我们赢了！ [remembers herself, quieter, still bubbling high] 您现在可以欢呼了…… [laughs softly, bows down] 劳驾了。 | -
+a_pakistan_victory0 | 我们赢了 | [bursts out, still short] 赢了！ [highest and widest, in full bloom on 我们赢了] 哎呀，我们赢了！ [remembers herself, quieter, still bubbling] 现在可以欢呼了…… [laughs softly, small and polite] 您请。 | -
 a_pakistan_defeat0 | 开着 | [very small, no arch] 我们输了。 [half a breath, closer] 真对不起。 [warm line, gently downward on 开着] 雷达我给您开着。 [lifts, a light left burning] 明天，您还来吧？ | -
