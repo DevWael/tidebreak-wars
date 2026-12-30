@@ -54,17 +54,17 @@ public sealed partial class War
         return new Fight(at, Regions[at].Beside.Where(b => Posts[b].Owner == Player).MaxBy(b => Posts[b].Army), true, Posts[at].Owner);
     }
 
-    /// <summary>What each base brings: what the regions of its commander give.</summary>
+    /// <summary>What each base brings: what the regions of its commander give. Whoever leads them has a wall, a tank, money and an airfield besides: when he falls it is over.</summary>
     private Aid[] LastAids(int nth)
     {
         int[] bases = Bases;
         int power = bases[nth], mates = bases.Count(b => b == power);
         if (Skill < 0) return nth == 0 ? Guard[..1] : [];
         IEnumerable<Aid> own = Regions.Where(r => Posts[r.Number].Owner == power).Where((_, n) => n % mates == nth / Standing.Length).Select(r => r.Aid);
-        return [.. own.Order()];
+        return [.. (nth == 0 ? own.Concat(Guard[..4]) : own).Order()];
     }
 
-    /// <summary>Whoever stands at the side of the player is as good as whoever leads the others: a battle between two who are just as strong lasted 40 minutes and more.</summary>
+    /// <summary>Whoever stands at the side of the player is as good as whoever leads the others: with one level less a third of the battles was lost after half an hour.</summary>
     public BotLevel LevelOfComrade => LevelOfBase(0);
     /// <summary>What the war has come to.</summary>
     public BotLevel LevelNow => (BotLevel)Math.Clamp((Skill + 50) / 100, 0, 3);
@@ -88,7 +88,7 @@ public sealed partial class War
             StartMoney: LastMoney, Players: [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(1)),
                 new PlayerSetup(0, LevelOfComrade, Country: beside.Country, Colour: beside == own ? free.Dequeue() : beside.Colour, Start: Seat(0)),
                 .. bases.Select((p, n) => new PlayerSetup(1, LevelOfBase(n), Country: Powers[p].Country, Colour: Array.IndexOf(bases, p) == n ? Powers[p].Colour : free.Dequeue(), Aids: LastAids(n), Start: Seat(2 + n)))],
-            Map: Regions[fight.Region].Map, Mode: MatchMode.Bases, Sea: Regions[fight.Region].Sea, Landmarks: true, Boons: true, Hour: DayChoice.Changing, War: Mark, Giants: true, Wild: true,
+            Map: Regions[fight.Region].Map, Mode: MatchMode.Bases, Sea: Regions[fight.Region].Sea, Landmarks: true, Boons: true, Hour: DayChoice.Changing, War: Mark, Giants: true, Wild: true, Leader: 2,
             Weapons: LevelNow == BotLevel.Easy ? MassWeapons.None : MassWeapons.All);
     }
 

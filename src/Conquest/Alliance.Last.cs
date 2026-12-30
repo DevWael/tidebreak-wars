@@ -22,7 +22,7 @@ public sealed partial class Alliance
         // In a row around the map, as for one alone: his comrade first.
         PlayerSetup[] helps = comrade == null ? [] : [Dressed(comrade)];
         PlayerSetup[] ours = [.. friends.Select(f => f with { Start = Seat() })];
-        return alone with { Players = [.. ours, .. helps, .. Enumerable.Range(0, bases).Select(n => Dressed(theirs[n % theirs.Length]) with { Computer = LevelOfBase(n, friends.Length), Aids = n < theirs.Length ? theirs[n].Aids : [] })] };
+        return alone with { Leader = ours.Length + helps.Length, Players = [.. ours, .. helps, .. Enumerable.Range(0, bases).Select(n => Dressed(theirs[n % theirs.Length]) with { Computer = LevelOfBase(n, friends.Length), Aids = n < theirs.Length ? theirs[n].Aids : [] })] };
 
         // The colour of his power on the map, as long as nobody else has it.
         PlayerSetup Dressed(PlayerSetup player)

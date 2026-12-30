@@ -176,4 +176,25 @@ public sealed class LastBattleTests
         }
         Assert.True(seen > 18, $"{seen}");
     }
+
+    [Fact]
+    public void When_whoever_leads_them_has_lost_his_base_the_others_give_up()
+    {
+        CoastWar war = Until(7);
+        war.Choose(Best(war));
+        MatchSetup setup = war.Setup();
+        Assert.Equal((1, war.Powers[war.Standing[0]].Country), (setup.Players[setup.Leader].Side, setup.Players[setup.Leader].Country));
+        foreach ((int falls, bool over) in ((int, bool)[])[(setup.Leader, true), (setup.Leader + 1, false), (0, false)])
+        {
+            var match = new Match(setup);
+            for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Player[i] == falls && match.World.TypeOf(i).KeepsAlive) match.World.Remove(i, EventKind.Destroyed, -1);
+            match.Step();
+            Assert.Equal(over ? 0 : -1, match.Winner);
+        }
+        // Without a leader the last base counts, as in every other match.
+        var usual = new Match(setup with { Leader = -1 });
+        for (int i = 0; i < usual.World.Count; i++) if (usual.World.Alive[i] && usual.World.Player[i] == setup.Leader && usual.World.TypeOf(i).KeepsAlive) usual.World.Remove(i, EventKind.Destroyed, -1);
+        usual.Step();
+        Assert.Equal(-1, usual.Winner);
+    }
 }
