@@ -2104,7 +2104,10 @@
   "Large transport helicopter. It carries 6 squads of soldiers or 3 vehicles. No weapon.": "大型輸送ヘリ。歩兵6個分隊か車両3両を運びます。武器なし。",
   "Everybody out": "全員降車",
   "Set the flag": "旗を立てる",
-  "Press {0}, then {1} on the glowing vent.": "{0}を押し、光る間欠泉に合わせて{1}。"
+  "Press {0}, then {1} on the glowing vent.": "{0}を押し、光る間欠泉に合わせて{1}。",
+  "Flies home to load": "補給のため帰還中",
+  "The bomber was shot down": "爆撃機が撃墜されました",
+  "The missile was shot down": "ミサイルが迎撃されました"
  },
  "battle: building and money": {
   "Needs {0}": "{0}が必要",
@@ -3469,7 +3472,9 @@
   "Restart mission": "ミッションをやり直す",
   "Next mission": "次のミッション",
   "Try again": "再挑戦",
-  "About {0} minutes": {"other": "約{0}分"},
+  "About {0} minutes": {
+   "other": "約{0}分"
+  },
   "All your units are lost.": "全ユニットを失いました。",
   "Your base is lost.": "基地を失いました。",
   "Station Nine": "第九ステーション",
