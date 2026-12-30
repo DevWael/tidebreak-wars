@@ -577,6 +577,7 @@ public partial class SelfTest
                 main.Preview(page);
                 await Frames(page == "coast-fallen" ? 12 : 5);
                 Judge($"{page}{large}");
+                if (page == "coast-new") wrong.AddRange(Find<Button>(main).Where(b => b.IsVisibleInTree() && b.Name.ToString().StartsWith("Country-") && !b.GetGlobalRect().Encloses(b.GetChild<Control>(0).GetGlobalRect())).Select(b => $"the flag of {b.Name} is not inside its key"));
                 Shoot($"{tongue.Id}-{page}{large}");
             }
             main.Preview("coast");
