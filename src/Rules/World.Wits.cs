@@ -25,6 +25,8 @@ public enum Wit
     Room = 512,
     /// <summary>A group goes side by side and not in single file.</summary>
     Abreast = 1024,
+    /// <summary>Who can cross the water at once waits on the shore for those of his group who need the ebb.</summary>
+    Musters = 2048,
     All = ~0,
 }
 
