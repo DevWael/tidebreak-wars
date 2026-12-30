@@ -1,0 +1,12 @@
+v_china_select0 | Geldiniz | [soft welcome, lifts on Geldiniz] Geldiniz demek. | -
+v_china_select1 | Biliyorum | [kind and level, softly lowered] Biliyorum. [soft, leaves it open] Anlatın. | -
+v_china_select2 | Dün | [slides it across, light finger-tap on Dün] Dün bitti o. | -
+v_china_select3 | Hesaba | [silver tone, almost stern, very even] Bir dakika geciktiniz. [forgives, tiny smile on Hesaba] Hesaba katmıştım. | -
+v_china_move0 | Küçük | [thin and even, Küçük lifted] Küçük bir hamle. | -
+v_china_move1 | çizdiğim | [one smooth curve, high on çizdiğim] Tam çizdiğim gibi. | -
+v_china_move2 | hafta | [composed, strolling past, small gleam on hafta] Yerimizi geçen hafta ayırttım. | -
+v_china_attack0 | şah mat | [glides forward, hovers] Ve... [set down, porcelain on wood] şah mat. | Ve... oyun benim.
+v_china_attack1 | çabuk | [quick bright glance up] Bitti mi? [elegant regret, swings outward on çabuk] Ne çabuk. | Oldu mu? Ne çabuk.
+v_china_attack2 | Dün | [advancing, clear, evenly weighted words] Daha iyi bir hamleniz vardı. [a stop, lighter, lifted once] Dün. | Daha kolay bir yolu vardı. Dün.
+v_china_retreat0 | planda | [completely unshaken, planda lifted a hair] Bu da planda vardı. | Planladığımız gibi.
+v_china_retreat1 | Nedenini | [draws back, quieter and tighter] Bir adım geri. [hushed promise, curls up on Nedenini] Nedenini görürsünüz. | Biraz geriye. Nedenini görürsünüz.

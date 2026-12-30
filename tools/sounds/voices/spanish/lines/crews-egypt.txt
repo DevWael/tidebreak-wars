@@ -1,0 +1,12 @@
+v_egypt_select0 | alegría | [swings wide into alegría] ¡Qué alegría! [falls into your lap, delighted] ¡Por fin! | -
+v_egypt_select1 | sea | [soft, small, rising] ¿Para usted? [gives the shop away, rolling wide on sea] ¡Lo que sea! | -
+v_egypt_select2 | corazón | [sung, long golden corazón] Ay, mi corazón... [suddenly spoken, half a tone up] ¿sí? | -
+v_egypt_select3 | buenas | [caught, smoothing it over fast] Justo hablábamos de usted. [adds the sugar, sing-song on buenas] ¡Cosas buenas! | -
+v_egypt_move0 | Canten | [pulls on the beat, opens wide on Canten] ¡Canten, muchachos! | -
+v_egypt_move1 | canciones | [hums it, canciones held long] ¡Dos canciones [rocks lightly down] y llegamos! | -
+v_egypt_move2 | jefe | [hooting merrily, swings up on jefe] ¡Con permiso, jefe! | -
+v_egypt_attack0 | fresquito | [market cry, fresquito long and sung] ¡Lleve, lleve, fresquito! | ¡Miren, miren, fresquito!
+v_egypt_attack1 | yo | [generous roar, lands on yo] ¡Esta la pago yo! | ¡Yo invito a todos!
+v_egypt_attack2 | regalo | [wraps it up, businesslike low tune] Uno para usted... [cannot resist, tosses regalo higher] ¡y otro de regalo! | Uno para usted... ¡y otro de cariño!
+v_egypt_retreat0 | sandía | [breathless with fun, high on sandía] ¡La sandía! ¡Corran! | ¡Primero la sandía! ¡Vamos!
+v_egypt_retreat1 | solo | [calls the children in, coaxing] ¡A casa! [grumbly-sweet, sung downhill to solo] ¡El pescado no se come solo! | ¡A casa! ¡Se enfría la comida!

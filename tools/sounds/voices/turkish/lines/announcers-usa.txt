@@ -1,0 +1,52 @@
+a_usa_welcome0 | sizin | [broad wave, highest on sizin] Liman sizin, kaptan. [lower, slower, settles down] Çekin bir sandalye. [thrown away on the breath] Kahve hazır. | -
+a_usa_winning0 | Az | [opens wide, bright on Az] Az kaldı, kazanıyoruz! [warm push, a step lower] Hadi, yanaştırın kaptan! | -
+a_usa_losing0 | Ayağa | [low and flat, no lift] Kazanmak üzereler! [firmer, leans on Ayağa, the rest falls] Ayağa kalkın, kaptan! | -
+a_usa_flood_soon0 | Yükseğe | [drops, all the ease gone] Su geliyor! [lowest and firmest, full weight on Yükseğe] Yükseğe çıkın! [same depth, clipped] On saniye! | -
+a_usa_ebb_soon0 | derine | [starts high, steps down] Deniz çekiliyor! [low, all weight on derine] Gemiler derine! [lowest, bitten off] On saniye! | -
+a_usa_flood0 | gemilerin | [lazy swell, up and over] Sular yükseldi. [rolls away, warm on gemilerin] Yol gemilerin, kaptan. | -
+a_usa_ebb0 | taş | [short, level, down] Sular çekildi. [firm, knocks once on taş] Kum taş gibi. [waves it off lightly] Geçin hadi. | -
+a_usa_tide_risk0 | Yukarı | [drops low, tight and fast] Araçlar suda kalıyor! [harder, pushes up on Yukarı] Yukarı çekin şunları! | -
+a_usa_ship_risk0 | Derine | [tight, almost through teeth] Gemilerin dibi sürtüyor! [leans hard on Derine, then falls] Derine alın onları! | -
+a_usa_ship_aground0 | gelir | [one flat bump, stops] Gemi kuma oturdu. [long easy breath, small lift on gelir] Su gelir, kalkar. | -
+a_usa_tank_drowned0 | vermez | [drops, breath out the nose] Bir araç gitti. [quiet, wave barely lifts on vermez] Deniz aldığını geri vermez. | -
+a_usa_sea_stopped0 | çekilince | [amused, one small bump] Binayı su bastı. [strolls downhill, no hurry, leans on çekilince] Telaş yok, su çekilince çalışır. | -
+a_usa_ice_risk0 | çekin | [very low, words close together] Buz çatlıyor! [sudden weight on çekin, no louder] Araçları çekin oradan! | -
+a_usa_ice_ship_risk0 | Çıkarın | [dark, vowel pressed short] Deniz donuyor! [lands hard on Çıkarın, rest drops] Çıkarın gemileri! | -
+a_usa_ice_broken0 | aşağıda | [plain, a small stop after] Buz kırıldı. [sinks slowly, weight on aşağıda] Bir aracımız aşağıda kaldı. | -
+a_usa_vent_taken0 | sıcacık | [bright bump, short] Kaynak bizde. [melts down, sıcacık drawn out] Oh, sıcacık. | -
+a_usa_vent_taken1 | kaynak | [quick, over the shoulder, kaynak lifts] Bir kaynak aldık. [mumbled, happy, dropping] Kahve hazır. | -
+a_usa_vent_lost0 | geri | [short huff, downward] Kaynağı kaptırdık. [calm nudge, lifts on geri] Gidin, geri alın. | -
+a_usa_vent_lost1 | olmadı | [even, a touch darker] Kaynağı aldılar. [stretches the start, shuts on olmadı] Yok, bu olmadı işte. | -
+a_usa_vent_threat0 | Kaynağa | [tense, loud on Kaynağa] Kaynağa dadandılar! [lower, no smile left] Birini yollayın oraya! | -
+a_usa_attacked0 | Bizimkilere | [low and firm, weight on Bizimkilere] Bizimkilere saldırıyorlar. [quicker, a light push forward] Koşun yardıma. | Bizimkilerin başı dertte. Koşun yardıma.
+a_usa_base_attacked0 | Üsse | [low and big, digs in on Üsse] Üsse saldırıyorlar! [calls across water, falling] Eve dönün, kaptan! | Üssün başı dertte! Eve dönün, kaptan!
+a_usa_hq_danger0 | Karargâh | [rough, biggest on Karargâh] Karargâh çöküyor! [lower and hard, short breath] Bırakın her şeyi, gelin! | -
+a_usa_building_lost0 | kimse | [breath out, then level] Bina yıkıldı. [lighter, relieved, warm on kimse] İçeride kimse yoktu. [worn smooth, low and easy] Kahve hazır. | -
+a_usa_command_lost0 | buradayım | [no wave at all, full stop] Karargâh gitti... [close and warm, rests on buradayım] Ben buradayım, kaptan. | -
+a_usa_unit_lost0 | Birini | [soft drop on Birini] Birini kaybettik. [steady, already moving on] Yola devam. | -
+a_usa_ship_lost0 | Tanırdım | [sinks slowly to the floor] Bir gemi battı... [throat tight, tiny lift on Tanırdım] Tanırdım onu. | -
+a_usa_air_lost0 | boş | [falls in three small steps] Bir uçak düştü. [looks up, thinner, long on boş] Gökyüzü boş kaldı biraz. | -
+a_usa_air_raid0 | Kafayı | [sharp and low, no warm-up] Düşman uçakları! [jumps on Kafayı, hard] Kafayı kaldırın, kaptan! | Tepemizdeler! Kafayı kaldırın, kaptan!
+a_usa_submarine0 | sesi | [low, hardly moving his lips] Düşman denizaltısı. [darker, close, leans on sesi] Ben bu sesi bilirim. | Altımızda biri var. Ben bu sesi bilirim.
+a_usa_bridge_down0 | Başka | [matter of fact, dips low] Köprü gitti. [ambles up to Başka, then settles] Başka yol buluruz elbet. | -
+a_usa_capturing0 | Binamızı | [growls it, weight on Binamızı] Binamızı alıyorlar! [lower, shoves it out] Atın şunları dışarı! | Binamızı alıyorlar! Gönderin şunları!
+a_usa_captured0 | sağlammış | [pleased, swings up] Bina bizim artık. [mutters like a buyer, lifts on sağlammış] Kapısı da sağlammış. | -
+a_usa_hacked0 | kapattılar | [puzzled, slower on kapattılar] Binanın birini kapattılar. [settles him with a low hum] Az sabır, kendine gelir. | -
+a_usa_ready0 | hazır | [easy ripple, warm lift on hazır] Bina hazır, kaptan. | -
+a_usa_special_ready0 | örtüyü | [proud, chest wide] Özel birlik hazır. [lighter, calls over his shoulder, up on örtüyü] Çekin örtüyü, çocuklar! | -
+a_usa_no_money0 | para | [rueful, para long and low] Cepte para kalmadı. [shrugged off, a bit brighter] Kahve hazır. | -
+a_usa_low_power0 | santral | [no smile, serious, flat] Elektrik yetmiyor. [clear, rises on santral] Bir santral kurun. | -
+a_usa_bad_place0 | Buraya | [friendly, short tap on Buraya] Buraya olmaz, kaptan. [slides along, no weight] Az kaydırın. | -
+a_usa_job_cancelled0 | sağ | [light, over quickly] İptal. [soft roll, warm on sağ] Canınız sağ olsun. | -
+a_usa_sold0 | İyi | [dry, even, like counting] Bina satıldı. [satisfied on İyi, drops and stops] İyi para etti. | -
+a_usa_repair_start0 | bize | [rolls up, relaxed] Tamir başladı. [low, bize warm and long] Gerisini bize bırakın. | -
+a_usa_enemy_power0 | Büyük | [cold, uncle gone, weight on Büyük] Büyük bir silah kurdular. [quieter still, very firm] Öyle bırakamayız onu. | Büyük bir makine kurdular. Öyle bırakamayız onu.
+a_usa_enemy_ready0 | hazır | [drops to the bottom, plants hazır] Silahları hazır. [no breath between, steady] Her an gelebilir. | Makineleri hazır. Her an gelebilir.
+a_usa_strike0 | kırmızı | [hard and close, down] Vuruş geliyor! [lower still, full weight on kırmızı] Çıkın kırmızı daireden! | Geliyor! Çıkın kırmızı daireden!
+a_usa_strike_stopped0 | boşa | [careful, breath falls on boşa] Vuruşları boşa gitti. [long breath out inside it] Nefes alın. [relieved, creaky low voice, slowly warming] Kahve hazır. | Boşa gitti. Nefes alın. Kahve hazır.
+a_usa_power_ready0 | sizin | [low, even, unsmiling] Silahımız hazır. [hands it over, leans gently on sizin] Karar sizin, kaptan. | Makinemiz hazır. Karar sizin, kaptan.
+a_usa_choose_target0 | Yeri | [open, level, small lift on Yeri] Yeri gösterin, kaptan. [slow as a tide, falling] Acelesi yok. | -
+a_usa_launched0 | Dönüşü | [rises with it, full] Silah yola çıktı. [the pride leaks out, lower on Dönüşü] Dönüşü yok artık. | Yola çıktı. Dönüşü yok artık.
+a_usa_our_strike_stopped0 | daha | [grunts, slides down] Vuruşumuzu durdurdular. [sturdy and round, lifts on daha] Bir daha deneriz. | Bizimkini durdurdular. Bir daha deneriz.
+a_usa_victory0 | Kazandık | [voice flies open like a window] Kazandık! [tumbles upward, amazed] Kırk yıldır denizdeyim, [one big falling wave] böylesini görmedim! [belly laugh under the words] Hadi, herkes eve! | -
+a_usa_defeat0 | evde | [gentle, straight down] Bu sefer kaybettik. [lifts a little, thankful, warm on evde] Ama herkes evde. [arm round him, half a breath] Hadi gelin... [softest of the night] Kahve hazır. | -

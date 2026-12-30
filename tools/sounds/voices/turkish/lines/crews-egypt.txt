@@ -1,0 +1,12 @@
+v_egypt_select0 | Nerelerdesiniz | [swings wide open, arms and voice] Dostum! [runs up, sung and delighted] Nerelerdesiniz? | -
+v_egypt_select1 | Ne | [soft, small, rising] Size mi? [gives the shop away, rolling from Ne] Ne isterseniz! | -
+v_egypt_select2 | gönlüm | [sung, long golden gönlüm] Ah, gönlüm... [suddenly spoken, half a tone up] efendim? | -
+v_egypt_select3 | iyi | [caught, smoothing it over fast] Biz de sizden bahsediyorduk. [adds the sugar, sing-song on iyi] Hep iyi şeyler! | -
+v_egypt_move0 | şarkı | [pulls on the beat, opens on şarkı] Hadi gençler, şarkı! | -
+v_egypt_move1 | İki | [hums it, İki held long] İki şarkı, [rocks lightly down] oradayız! | -
+v_egypt_move2 | yol | [hooting merrily, swings up on yol] Dayı, yol versene! | -
+v_egypt_attack0 | taze | [market cry, taze long and sung] Al, taze taze! | Gel gel, taze bunlar!
+v_egypt_attack1 | benden | [generous roar, lands on benden] Bu benden! | Hesap bende!
+v_egypt_attack2 | bedava | [wraps it up, businesslike tune] Biri sizin... [cannot resist, tosses bedava higher] öbürü bedava! | Biri sizin... öbürü hediye!
+v_egypt_retreat0 | Karpuzu | [breathless with fun, high on Karpuzu] Karpuzu kap, koş! | Önce karpuz! Hadi!
+v_egypt_retreat1 | Balık | [calls the children in, coaxing] Eve! [grumbly-sweet, sung downhill from Balık] Balık soğuyor! | Eve! Yemek soğuyor!
