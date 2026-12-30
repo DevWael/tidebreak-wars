@@ -16,7 +16,7 @@ public partial class Battle
     private static bool IsGiant(UnitType type) => GiantModels.Has(type.Model);
     private GiantModels Giants
     {
-        get { if (_giants == null) AddChild(_giants = new GiantModels(_terrain.Land)); return _giants; }
+        get { if (_giants == null) AddChild(_giants = new GiantModels(_terrain.Land)); _giants.MakeAll(); return _giants; }
     }
 
     private bool _asksForGiants;
@@ -49,7 +49,13 @@ public partial class Battle
         _shock = Mathf.MoveToward(_shock * Mathf.Exp(-3.2f * delta), 0, 0.02f * delta);
         ShakeTrees(delta);
         if (!Match.HasGiants && Now.Giants.Count == 0 && Now.Lying.Count == 0) return;
-        if (_giants == null && !NeedsGiants()) return;
+        if (_giants == null)
+        {
+            if (!NeedsGiants()) return;
+            AddChild(_giants = new GiantModels(_terrain.Land, whole: false));
+        }
+        // One part with each picture. Only who is there already, as in a loaded match, gets all at once.
+        if (Now.Giants.Count == 0 && Now.Lying.Count == 0 && !_giants.More()) return;
         Giants.Begin(Camera, delta);
         foreach (GiantView giant in Now.Giants)
         {
