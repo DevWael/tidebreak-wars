@@ -27,6 +27,33 @@ public static class Rehearsal
         Beside.Slowly("rehearsal", Work); // no text
     }
 
+    private static readonly System.Threading.Lock _door = new();
+    private static bool _played;
+
+    /// <summary>
+    /// Plays the first seconds of a match that nobody sees, once in a program. The first tick and the first thought of the computers need
+    /// so much of the program at once that the units stood still for a quarter of a second when a player pressed START before the menu had come so far.
+    /// Whoever asks while it runs waits for it. Call it beside the drawing.
+    /// </summary>
+    /// <param name="map">One that is loaded anyway: what follows from the land is found only once.</param>
+    public static void FirstTicks(string map, Rules.SeaSpeed sea)
+    {
+        lock (_door)
+        {
+            if (_played || OS.GetCmdlineUserArgs().Contains("--unrehearsed")) return;
+            _played = true;
+            long began = Stopwatch.GetTimestamp();
+            try
+            {
+                // More than two sides think of more.
+                var match = new Rules.Match(Rules.MatchSetup.Teams(1, map, Rules.MapFile.PlacesOf(map) >= 4 ? "2v1v1" : "1v1", Rules.BotLevel.Admiral) with { Sea = sea, UnlimitedMoney = true, Landmarks = true, Giants = true, Boons = true, Wild = true }); // no text
+                while (match.World.Tick < 61 && !Beside.Ends) { match.Step(); match.World.Events.Clear(); }
+            }
+            catch (Exception problem) { GD.PushWarning($"No match could begin on {map}: {problem.Message}"); } // no text
+            if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"rehearsal: the first ticks in {Stopwatch.GetElapsedTime(began).TotalSeconds:F2} s"); // no text
+        }
+    }
+
     private static readonly Assembly[] Ours = [typeof(Rules.World).Assembly, typeof(Rehearsal).Assembly, typeof(Commanders.Talk).Assembly,
         typeof(Record.PlayedMatch).Assembly, typeof(TidebreakWars.Saves.Tape).Assembly, typeof(TidebreakWars.Film.Saga).Assembly, typeof(TidebreakWars.Conquest.War).Assembly]; // these work in the moment in which a match is decided
     private static readonly HashSet<(nint Method, Type? Of)> _seen = [];
@@ -38,6 +65,8 @@ public static class Rehearsal
         int count = 0;
         const BindingFlags all = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         foreach (Assembly part in Ours)
+        {
+            if (OS.GetCmdlineUserArgs().Contains("--times")) GD.Print($"rehearsal: {part.GetName().Name} from {Stopwatch.GetElapsedTime(began).TotalSeconds:F1} s"); // no text
             foreach (Type type in part.GetTypes())
             {
                 if (Beside.Ends) return;
@@ -52,6 +81,7 @@ public static class Rehearsal
                     }
                     catch (Exception) { } // some cannot be: then it comes when it is needed
             }
+        }
         _seen.Clear();
         _seen.TrimExcess();
         Done = (count, Stopwatch.GetElapsedTime(began).TotalSeconds);
