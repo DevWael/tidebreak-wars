@@ -86,6 +86,7 @@ public partial class SelfTest
         await Frames(4);
         int menu = battle.Now.Tick;
         Check("the match goes on behind the menu, and it has no key that would end it for all", await Soon(() => battle.Now.Tick > menu + 20) && Find<PauseScreen>(main).Any() && FindButton(main, "Restart match") == null && FindButton(main, "Load") == null);
+        Check("with friends the own save stays: the key says it and is not red", Find<PauseScreen>(main).Single().Ends is { Says: "Saved by itself", Red: false }, $"{Find<PauseScreen>(main).Single().Ends}");
         Shoot("friends-menu");
         await Tap(Key.Escape);
         await Frames(3);

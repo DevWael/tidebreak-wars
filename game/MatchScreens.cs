@@ -8,6 +8,8 @@ namespace TidebreakWars.Game;
 public sealed partial class PauseScreen(Battle battle) : Control
 {
     public event Action? Resume, Save, Load, Restart, Options, Help, Leave, Finish, Photo, GiveUp;
+    /// <summary>What the key to leave says and whether it is red, and whether the key to begin anew is, for the self-test.</summary>
+    internal (string Says, bool Red, bool RestartRed) Ends { get; private set; }
 
     public override void _Ready()
     {
@@ -68,18 +70,27 @@ public sealed partial class PauseScreen(Battle battle) : Control
 
         Menu.Line(all);
         HBoxContainer foot = Menu.Row(all, 12);
-        if (battle.Together == null) Entry(foot, battle.Mission != null ? T("Restart mission") : T("Restart match"), battle.CanRetry ? Game.Keys.Short(Act.Support) : "", () => Restart?.Invoke(), Menu.Kind.Danger, "again");
+        // Red is only what is really lost. Of all else the key says before the press that it is saved: Main.SaveBeforeTheEnd does it, with friends too. A sharp battle begins anew without a save.
+        string kept = battle.WorthSaving ? T("Saved by itself") : battle.IsLostWithoutSave ? T("This match is not saved") : "";
+        Menu.Kind ends = battle.IsLostWithoutSave ? Menu.Kind.Danger : Menu.Kind.Plain;
+        Ends = (kept, ends == Menu.Kind.Danger, battle.CanRetry || ends == Menu.Kind.Danger);
+        if (battle.Together == null) Entry(foot, battle.Mission != null ? T("Restart mission") : T("Restart match"), battle.CanRetry ? Game.Keys.Short(Act.Support) : "", () => Restart?.Invoke(), battle.CanRetry ? Menu.Kind.Danger : ends, "again", battle.CanRetry ? "" : kept);
         if (battle.Together is { IsHost: true, Setup.War: not 0 }) Entry(foot, T("Give up"), "", () => GiveUp?.Invoke(), Menu.Kind.Danger, "flag").Name = "GiveUpRound"; // for all: they are on the map again
-        Entry(foot, battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), Menu.Kind.Danger, "door");
+        Entry(foot, battle.Race != null ? T("Back to the table") : T("Leave the match"), "", () => Leave?.Invoke(), ends, "door", kept).Name = "Leave"; // no text
         Menu.Gap(foot);
         Entry(foot, T("Resume"), T("Esc"), () => Resume?.Invoke(), Menu.Kind.Main, "");
 
-        Button Entry(Container into, string name, string about, Action press, Menu.Kind kind, string icon)
+        Button Entry(Container into, string name, string about, Action press, Menu.Kind kind, string icon, string below = "")
         {
             bool main = kind == Menu.Kind.Main;
-            Button key = Menu.Key(into, name, press, main ? 330 : into == left ? 380 : 310, main ? Kit.Tall : Kit.High, kind, main ? Kit.Page : Kit.Text, icon);
+            Button key = Menu.Key(into, name, press, main ? 330 : into == left ? 380 : 310, main || below != "" ? Kit.Tall : Kit.High, kind, main ? Kit.Page : Kit.Text, icon);
             key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             if (!main) key.Alignment = HorizontalAlignment.Left;
+            if (below != "")
+            {
+                foreach (string state in (ReadOnlySpan<string>)["normal", "hover", "pressed", "hover_pressed", "disabled"]) if (key.GetThemeStylebox(state) is var plate) (plate.ContentMarginTop, plate.ContentMarginBottom) = (0, 22); // no text
+                Slab.Under(key, below, 16 + Kit.Letters(Kit.Text) * 1.15f + 10, 10, 5, kind == Menu.Kind.Danger ? Kit.Rest : Kit.Quiet, Look.Strong);
+            }
             if (about == "") return key;
             Label label = Menu.Words(key, about, Kit.Small, main ? Kit.Ground : Kit.Quiet, kind == Menu.Kind.Plain ? null : Look.Strong);
             if (about == T("Esc")) Pad.Follow(label, about);
