@@ -305,6 +305,7 @@ public sealed partial class Session : IDisposable
         if (_farewell >= 0 && now - _farewell > 500 && _up is Link) HostLeaves(now);
         _referee?.Look(now);
         LookForHost(now);
+        LookForLost(now);
         SendMark(now);
         Flush(now);
         if (_referee != null) Tidy(now);
@@ -343,6 +344,8 @@ public sealed partial class Session : IDisposable
             case Letter.Farewell:
                 if (_up is Link host && letter.Long() == host.Mine && _farewell < 0) _farewell = now;
                 break;
+            case Letter.Where: HearWhere(ref letter, from); break;
+            case Letter.Here: HearHere(ref letter, from, now); break;
             case Letter.Hello:
                 ulong theirs = letter.Long(), rules = letter.Long();
                 // The same question twice gets the same answer.
@@ -453,6 +456,7 @@ public sealed partial class Session : IDisposable
                     // Somebody on the computer of the host himself: from here he is where the host is.
                     if (IPAddress.IsLoopback(at.Address) && _up is Link up) at = new IPEndPoint(up.There.Address, at.Port);
                     peers[who] = at;
+                    NoteWhere(who, at);
                 }
                 _peers = peers;
                 break;
@@ -561,12 +565,14 @@ public sealed partial class Session : IDisposable
         Note("the host has left");
         if (HostNumber >= 0) _news.Enqueue(new News(NewsKind.HostLeft, HostNumber)); // else he has only watched
         _gone.Add(HostNumber);
+        _saidBye.Add(HostNumber);
         LoseHost(now);
     }
 
     private void LoseHost(long now)
     {
         if (_lost >= 0) return;
+        if (_up is Link host) NoteWhere(HostNumber, host.There);
         (_lost, _up, _knock, _holds, _resume) = (now, null, 0, true, -1);
         _links.Clear();
         _tried.Clear();
@@ -633,6 +639,9 @@ public sealed partial class Session : IDisposable
         _news.Clear();
         (Setup, Player, Persons, _first, _done, _didTold, _wantsState, _repairs, _arrival, HostNumber, _lost, _heir, Percent, PausedBy, Delay, _over, _holds, _resume) = (null, -1, [], 0, 0, -1, false, false, null, -1, -1, -1, 100, -1, 0, false, false, -1);
         _gone.Clear();
+        _saidBye.Clear();
+        _lastAt.Clear();
+        _reunion = null;
         (_counted, Watches, Asking, _army, _tourney, _runs) = (false, false, null, -1, null, null);
     }
 
