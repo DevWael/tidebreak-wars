@@ -15,11 +15,12 @@ A group with an attack-move already went together (`World.March.cs`): who is ahe
 | 25 | low water | 501 | 238 : 244 | −0.4 ± 1.6 | 55 s, before 73 s | 80 %, before 63 % |
 | 25 | usual | 501 | **188 : 170** | +3.1 ± 1.4 | 74 s, before 91 s | 69 %, before 55 % |
 | 60 | low water | 180 | **80 : 65** | +4.2 ± 2.2 | 72 s, before 91 s | 59 %, before 45 % |
-@SIXTY@
+| 60 | usual | 180 | **68 : 56** | +5.0 ± 2.1 | 96 s, before 113 s | 47 %, before 36 % |
+| 25, scattered up to 260 m | low water | 402 | **191 : 149** | +7.5 ± 1.6 | 74 s, before 100 s | 73 %, before 53 % |
 
-- **25 units at low water win nothing by it,** though they arrive closer. In all other rows both are better, so the rule stayed for every size. That is a judgement and not a proof: with 25 units both seas together give 426 : 414 of 1,002.
-- **The price:** the first ones are there about 20 s later.
-@WIDE@
+- **25 units at low water win nothing by it,** though they arrive closer. In all other rows both are better, so the rule stayed for every size. That is a judgement and not a proof: with 25 units from up to 150 m both seas together give 426 : 414 of 1,002.
+- **The price:** the first ones are there about 20 s later, 28 s with the wide base.
+- **It helps most when the army comes from all over a wide base,** which is how people send it. Whoever stands close together from the start gains nothing.
 - **Tried:** slowing down on the whole way and not only at its end. It won about the same with 8 units and nothing with 25, and cost 30 to 40 s. Waiting for those who are 700 m behind changed nothing.
 - **The time of a tick** is the same: at most 0.01 ms more in these marches.
 
