@@ -1,0 +1,12 @@
+v_iran_select0 | Schritt | [velvet, close, Schritt hangs a little] Den Schritt kenne ich. | -
+v_iran_select1 | Mond | [soft, Mond hangs like a lantern] Der Mond hört zu. | -
+v_iran_select2 | vorn | [poured like honey, longest on vorn] Ganz von vorn, bitte. | -
+v_iran_select3 | Wellen | [far away, Wellen rising and falling] Ich lauschte den Wellen. [returns, wide awake, clear] Ja, bitte? | -
+v_iran_move0 | Wind | [exhaled, Wind hangs long and light] Der Wind führt uns. | -
+v_iran_move1 | Keine | [awed, skimming, soft weight on Keine] Keine Welle ist wach. | -
+v_iran_move2 | Schuhe | [cradled, slow tide in it] Das Meer schläft. [neat, quick, pinprick on Schuhe] Schuhe aus. | -
+v_iran_attack0 | Stich | [lazy and close, then sharp on Stich] Ein kleiner Stich! | Ein kleines Summen!
+v_iran_attack1 | Überraschung | [draws everything towards her, breath only] Pst... [flings the curtain wide, bright] Überraschung! | Pst... hallo!
+v_iran_attack2 | wir | [once-upon-a-time, floating] Ruhige Nacht, ruhiges Meer... [springs from the page, laughing on wir] und wir! | Ruhige Nacht, ruhiges Meer... huhu!
+v_iran_retreat0 | aus | [last breath out, aus almost gone] Das Märchen ist aus. | Das Buch ist zu.
+v_iran_retreat1 | morgen | [dangles it, teasingly out of reach, high] Der Rest... [sinks softly, vowels under a blanket] morgen Abend. | Das Ende... morgen Abend.

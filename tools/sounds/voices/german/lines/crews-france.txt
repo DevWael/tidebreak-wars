@@ -1,0 +1,12 @@
+v_france_select0 | gedacht | [one cool drop] Ach. [silken reproach, end let fall] An mich gedacht? | -
+v_france_select1 | Beeilung | [light as foam] Gute Laune. [snipped off, Beeilung short and sharp] Beeilung. | -
+v_france_select2 | Zauberwort | [obliging, little correcting lift on Zauberwort] Und das Zauberwort? | -
+v_france_select3 | überhören | [candid, almost merry, überhören lightly tossed away] Ich wollte Sie gerade überhören. | -
+v_france_move0 | schön | [mild sigh, slides down from schön] Na schön, wir gehen. | -
+v_france_move1 | Zwei | [brisk, light taps, Zwei the higher one] Zwei Schritte, höchstens. | -
+v_france_move2 | spät | [plain and quick, nothing special] Ich komme früh [relishes it, lower, long on spät] und trete spät auf. | -
+v_france_attack0 | erlaubt | [sparkling, quick, erlaubt tossed up high] Ihr erlaubt? [sweeps on, loud, victorious drop] Danke. | Pardon. Vielen Dank.
+v_france_attack1 | Perfekt | [snaps bright, a flash of pride] Perfekt. [bored at once, low, end dropped] Wie immer. | Sehr schön. Wie immer.
+v_france_attack2 | Geschenk | [gracious, rising] Nicht der Rede wert. [light, brightly tied off on Geschenk] Ein Geschenk. | Nur eine Kleinigkeit. Ein Geschenk.
+v_france_retreat0 | bummle | [unbothered, even steps, bummle drawn out] Nicht doch, ich bummle nur. | Nicht doch, ich geh nur heim.
+v_france_retreat1 | Schal | [effort hidden, short breath, up on Schal] Sitzt mein Schal gerade? | Sitzt mein Hut noch?

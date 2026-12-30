@@ -1,0 +1,12 @@
+v_germany_select0 | Pünktlich | [stamped, crisp and short on Pünktlich] Pünktlich! [slips out warmer than intended] Sympathisch. | -
+v_germany_select1 | Millimeter | [neat run, joy jumps on Millimeter] Auf den Millimeter! | -
+v_germany_select2 | Notiert | [pencil-dry, equal taps] Notiert. Weiter. | -
+v_germany_select3 | stimmt | [orderly, clipped, one brick per word] Dreimal gezählt. [voice trips over its own delight on stimmt] Es stimmt! | -
+v_germany_move0 | zwanzig | [corrects quietly, zwanzig underlined low] Zwei Minuten, zwanzig. | -
+v_germany_move1 | Genau | [narrow even steps, Genau the longest] Genau auf der Linie. | -
+v_germany_move2 | wild | [reads the timetable, crisp] Eine Minute zu früh. [lowers his voice, blushes warmly on wild] Ich bin heute wild. | -
+v_germany_attack0 | los | [locks each part in place, clipped] Nachgemessen. Und... [released like a spring] los! | Alles geprüft. Und... los!
+v_germany_attack1 | Winkel | [breath stolen, soars on Winkel] So ein schöner Winkel! | So eine schöne Linie!
+v_germany_attack2 | passt | [inching, narrow voice] Bisschen links... [clicks in, short, loud, exact] passt! [joy escapes, wide open] Wunderbar! | Bisschen noch... gut! Wunderbar!
+v_germany_retreat0 | Plan | [scandalised, high, races up to Plan] Wer hat den Plan geändert? | Steht das so im Plan?
+v_germany_retreat1 | Vierter | [firm and courteous, stops everyone] Zurück wie gekommen. [mild, one tap up on Vierter] Du warst Vierter. | Heim wie gekommen. Du warst Vierter.
