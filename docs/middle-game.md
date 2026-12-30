@@ -39,7 +39,7 @@ A picture takes this machine two seconds, so a hand here is slower than a player
 
 ## What was done
 
-**The sea is out when the armies are ready.** The usual match begins at high water. The sea leaves from minute 3, **the low ground is open from minute 6 to 11**, and again from minute 22 to 27. Nothing else about the tide is changed. It is one number, `MatchChoice.SeaAtFirst` in `game/MatchChoice.Middle.cs`, and it goes for every usual match with a base and a slow sea. It does not touch Survival, Walking Island, Harbour, missions, CONQUEST or a sea that the player chose himself. The first match of a newcomer keeps its own beginning.
+**The sea is out when the armies are ready.** The usual match begins at high water. The sea leaves from minute 3, **the low ground is open from minute 6 to 11**, and again from minute 22 to 27. Nothing else about the tide is changed. It is one number, `MatchChoice.SeaAtFirst` in `game/MatchChoice.Middle.cs`, and it goes for every usual match with a base and a slow sea. It does not touch Survival, Walking Island, Harbour, missions, CONQUEST or any other speed of the sea. The first match of a newcomer keeps its own beginning.
 
 **The first army has a size.** With the new sea alone some commanders came at minute 6 with a handful, lost it before the first turrets, and with it the match: NATO won 45 of 72. Now a computer waits in that first low water until it has strength 16, and nobody lands before minute 6 (`src/Rules/Builder.First.cs`).
 
@@ -69,6 +69,7 @@ Computers against each other, the same coasts, countries and powers before and a
 | after | 36 | 32.0 ± 2.0 | 2 | 8.1 ± 0.7 | 16,100 | |
 
 - **The large fights begin at minute 7 and no longer at 14.** One against one on Medium loses 3,600 in minute 7 and 6,000 in minute 8; before, no minute had more than 2,800 until minute 14.
+- First attack, second base, first great unit (1v1 Medium, medians): minutes 5.8, 17.8 and 10.7 before, 6.5, 16.5 and 10.6 after. Quiet minutes between 5 and 15: 1.2 before, 1.1 after.
 - **Easy is as it was.** A beginner against Easy with the sea as it was and with the new one, 48 matches each: won 40 % and 46 %, lost none. Against Medium he loses with both, after 18.3 and 18.6 minutes. Somebody who only builds up lasts 21.1 and 21.1 minutes against Medium.
 - **Nobody falls much sooner.** The first main building falls by minute 10 in 2 % of the matches on Medium, before and after. Two against two on Hard: 8 % before, 19 % after.
 - One against one, both levels: NATO 82, Soviet Union 80.
