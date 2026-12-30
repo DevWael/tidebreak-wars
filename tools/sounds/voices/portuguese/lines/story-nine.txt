@@ -24,7 +24,7 @@ m_nine1two_wet2 | Monte | [short, clipped, quite sober] A estrada vai alagar. [s
 m_nine1two_see0 | lado | [a beat, then level, lado stretched] O Hatem, do nosso lado? [quick and firm, over her shoulder] Navios, meia-volta! [a dry breath of laughter] Essa eu quero ver. | -
 m_nine1two_fog1 | vista | [gentle, tidying up, vista a little higher] A vista [one step down, finished] também está fechada. | -
 m_nine1two_eyes0 | mim | [clipped, squinting] Meus canhões vão longe, mas eu só vejo neblina. [reaches out, highest on mim] Enxergue por mim! | Eu alcanço longe, mas só vejo neblina. Enxergue por mim!
-m_nine2_briefing0 | dinheiro | [reads it out, faster and faster] O segundo mastro fica no Forte da Tormenta. [slaps the paper, voice cracks on dinheiro] E ele quer dinheiro! | -
+m_nine2_briefing0 | dinheiro | [reads it out, faster and faster] O segundo mastro fica no Forte da Tormenta. [outraged, voice cracks on dinheiro] E ainda quer dinheiro! | - | speed=quick | loud=loud
 m_nine2_briefing1 | educação | [folding paper, matter of fact, level] Ninguém paga desde {1961|mil novecentos e sessenta e um}. [slows, real respect on educação] Mas ele cobra com toda a educação. | -
 m_nine2_briefing2 | errado | [three light steps, a finger each] A gente paga, ele abre o mar, todo mundo vai pra casa. [leans back, errado wide and sunny] O que pode dar errado? | -
 m_nine2_hello0 | troco | [a proud little ring] Bem-vindos ao Pedágio Dois. [sweet, two light taps on troco] Favor facilitar o troco. | -
@@ -75,7 +75,7 @@ m_nine3two_first0 | perto | [sharp, tight, little air] O gelo está minado! [alr
 m_nine3two_open7 | Vai | [out of breath, glad] Caminho livre! [one loud push on vai, rest tumbles after] Vai, antes que alguém feche de novo! | -
 m_nine3two_stuck-ship7 | navio | [rattled off fast, navio bumps loud] Os selos estão no meu navio, preso no gelo. [thumps the full stop] Nem perguntem. | -
 m_nine3two_sails9 | navio | [solemn captain's speech, broad and deep] A estrada virou mar! [cap in the air, last navio shouted high] E meu navio voltou a ser navio! | -
-m_nine3two_sunk2 | falta | [tender, very slow] Não chora, Loretta. [brighter, up on falta] Selo é o que não falta. | -
+m_nine3two_sunk2 | falta | [tender, close, unhurried] Não chora, Loretta. [brighter, up on falta] Selo é o que não falta. | - | speed=normal | loud=low
 m_nine4_briefing0 | debaixo | [breath only, lamp turned low] A estação central [one step lower, debaixo pressed down] fica debaixo da Cidade dos Nove Braços. | -
 m_nine4_briefing1 | Então | [ticked off low and quick] De noite ela fecha. [delighted hiss, então stretched, the rest quick] Então a gente vai de noite. [lower, quietly proud] Ninguém tá esperando. | -
 m_nine4_briefing2 | camisa | [as if asking for salt, light, level] Você toma a cidade. [resigned, a sigh before camisa] A gente espera o Hatem achar uma camisa. | -
@@ -115,7 +115,7 @@ m_nine5_briefing2 | sanduíches | [bright, hands over the job] Você dirige, Com
 m_nine5_hands0 | outra | [a mother's pride, chin up] Meus braços trabalham muito bem. [admits it evenly, outra a little longer] Escutar já é outra história. | -
 m_nine5_army0 | passageiro | [lazy order, half a yawn] Primeiro monte um exército, Comandante. [stretches out, passageiro long and lazy] Hoje a gente é só passageiro. | Primeiro monte uma caravana, Comandante. Hoje a gente é só passageiro.
 m_nine5_summer0 | máquina | [lazy and content, mouth half full] Que ilhas lindas. [indignant, climbing to máquina] Quem é que põe uma máquina num lugar desses? | -
-m_nine5_you0 | Vocês | [no blame, tender, vocês softly held] Vocês… [clear, from far away] As duas alianças, num verão só. [hears it again, softer, breath first] Tinha música. | -
+m_nine5_you0 | Vocês | [no blame, tender, Vocês softly held] Vocês... [clear, from far away] Os dois lados, num verão só. [hears it again, softer, breath first] Tinha música. | - | speed=slow | loud=low
 m_nine5_together0 | Juntos | [turns her face away, hushed] Juntos? [slow, sixty years shifting] Isso ninguém nunca contou pra gente. | -
 m_nine5_closing0 | cansada | [half asleep, cansada sinks very low] Estou tão cansada. Vou fechar o mar de novo. [one last kind effort, fading breath] Sinto muito. | -
 m_nine5_car1 | sanduíches | [hoarse, calls it out gladly] A gente tá bem! [drops, sanduíches long with grief] Os sanduíches, não. [recovers, light and brisk] Outro carro, por favor. | -

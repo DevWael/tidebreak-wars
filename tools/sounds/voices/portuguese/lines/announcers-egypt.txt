@@ -7,7 +7,7 @@ a_egypt_flood0 | brincar | [breathes it in, sunny] A maré encheu! [shoos them o
 a_egypt_ebb0 | pé | [leans out, voice goes down] Maré baixa! [fast, sing-song, up on pé] Pode passar, mas na volta limpa o pé! | -
 a_egypt_tide_risk0 | Sobe | [high, tight in the throat] Sai da água, gente! [falling over the words] Os veículos vão afundar! [one swing, highest of all] Sobe! | -
 a_egypt_ship_risk0 | areia | [doubles it, second one louder] Os navios, gente, os navios! [thrown far out, wide and loud on areia] Leva pra longe da areia! | -
-a_egypt_ship_aground0 | dirigindo | [groaning, short and up] Meu navio encalhou! [scolding climbs the stairs to dirigindo] Quem tava dirigindo? [found him, much lower] Quem? | -
+a_egypt_ship_aground0 | leme | [groaning, short and up] Meu navio encalhou! [scolding climbs the stairs to leme] Quem tava no leme? [found him, much lower] Quem? | -
 a_egypt_tank_drowned0 | Cobertor | [voice cracks once, goes on] Um veículo afundou! [steadier, short] Cobertor! [busy, so she needn't think, lower] Traz cobertor, gente! | -
 a_egypt_sea_stopped0 | eu | [indignant, swinging up] O mar entrou no prédio! [asks the ceiling, higher] E quem passa o pano? [proud and offended, flat] Eu! | -
 a_egypt_ice_risk0 | gelo | [no warm-up, highest on gelo] Sai do gelo! [lower, breath gone] Vai quebrar tudo! [quick, each one lower] Sai, sai, sai! | -
@@ -37,7 +37,7 @@ a_egypt_special_ready0 | linda | [trembles with pride, high] Olha a unidade espe
 a_egypt_no_money0 | sopa | [flings it up, drops it, then warm on sopa] Acabou o dinheiro, mas tem sopa. [close, a little up] Já comeu? | -
 a_egypt_low_power0 | usina | [frowns, voice sinks] Tá acabando a luz! [sends them, brisk and warm on usina] Faz uma usina, meus amores! | -
 a_egypt_bad_place0 | Ali | [strokes his cheek, falling] Aí não, meu amor. [heaves it over, up on Ali] Ali, ó! | -
-a_egypt_job_cancelled0 | gostava | [short and settled] Cancela, cancela. [quieter, conspiring, round vowel on gostava] Eu nem gostava mesmo. | -
+a_egypt_job_cancelled0 | queria | [short and settled] Cancela, cancela. [quieter, conspiring, long vowel on queria] Eu nem queria mesmo. | - | speed=quick | loud=low
 a_egypt_sold0 | doce | [merry, short, closed] Vendeu! [zigzag, teasing, up on doce] Não vai gastar tudo em doce! | -
 a_egypt_repair_start0 | estado | [sleeves up, sighing] Vem cá, deixa eu consertar. [scolds lovingly, widest on estado] Olha só o seu estado! | -
 a_egypt_enemy_power0 | arma | [voice drops, stunned] Uma arma! [louder, now she believes it on arma] Eles fizeram uma arma! [fierce, low, gathers them close] Derruba isso, gente! | Uma máquina! Eles fizeram uma máquina! Derruba isso, gente!

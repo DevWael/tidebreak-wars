@@ -9,7 +9,7 @@ m_xi1_off2 | interruptor | [courteous, clipped, a clipboard in it] Afastem-se, p
 m_xi1_second-fleet2 | perto | [big and official] Vou mandar mais barcos. [behind his hand, perto giggled like a boy] É só pra ver o farol de perto. | -
 m_xi1_legs0 | pernas | [no volume left, no breath] Comandante… [on tiptoe, breathy, pernas barely louder] Ele tem pernas. | -
 m_xi1_report0 | relatório | [states it, not one tone moves] Tem pernas. [slower, a mild rebuke, taps relatório] Isso não constava no relatório. | -
-m_xi1_sibling0 | eu | [recognises it, quick and breathless] É a Estação Onze! Ela é mais nova que eu! [stretches tall, last eu tops everything] Agora a grande sou eu! | -
+m_xi1_sibling0 | eu | [recognises it, quick and breathless] É a Estação Onze! Ela é mais nova que eu! [proud, climbing, last eu tops everything] A mais velha sou eu! | - | speed=rush | loud=shout
 m_xi1_means0 | incêndio | [interpreter at a grand dinner, smooth] Ela diz boa noite. [bright, same tone, incêndio without alarm] Ou incêndio. [light, thrown away] É um dos dois. | -
 m_xi1_tidy0 | pior | [thinks aloud, evenly spaced] Uma luz que anda ilumina tudo. [lower, pior quietly closed] Isso é pior. | -
 m_xi1_asks0 | não | [hushed, watching every blink] Ela tá perguntando uma coisa pras ilhas. [slower, sorry for it, não sinks softly] Todas dizem que não. | -
