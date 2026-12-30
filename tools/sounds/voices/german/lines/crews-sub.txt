@@ -1,4 +1,4 @@
-v_sub_select0 | flüstern | [very close, breath on flüstern] Nur flüstern. | -
+v_sub_select0 | flüstern | [very close, breath on flüstern] Aber nur flüstern. | -
 v_sub_select1 | Fisch | [mock-hurt, Fisch very tiny] Nu is der Fisch wach. | -
 v_sub_select2 | hör | [hardly any air, level] Sie lächeln. [a stop, then hör opens slowly] Das hör ich. | -
 v_sub_select3 | niemand | [hasty, flat, a smile pressed into niemand] Hier is niemand. | -
@@ -12,9 +12,9 @@ v_sub_attack0 | hin | [tender, voice glides away on hin] Der findet schon hin. |
 v_sub_attack1 | Nacht | [sweet and low, rocks gently on Nacht] Gute Nacht da oben. | Ruhe da oben, bitte.
 v_sub_attack2 | Schubs | [restraining, Schubs pinched thin] Nur 'n kleiner Schubs. | Nur 'n kleiner Stups.
 v_sub_attack3 | jetzt | [stretched thin, almost no air] Noch nicht... [springs, pure air] jetzt. | Noch nicht... so.
-v_sub_attack4 | Paket | [first real voice, honeyed on Paket] Kleines Paket. [retreats into breath, very caring] Bleibt ruhig sitzen. | Kleines Geschenk. Bleibt ruhig sitzen.
+v_sub_attack4 | Paket | [first real voice, honeyed on Paket] Ein Paket für euch. [retreats into breath, very caring] Bleibt ruhig sitzen. | Geschenk für euch. Bleibt ruhig sitzen.
 v_sub_ability0 | Kühlschrank | [pleased, one slow step per word] Alles aus. [thin and aggrieved, leans on Kühlschrank] Auch der Kühlschrank. | Licht aus. Auch im Kühlschrank.
-v_sub_ability1 | atmet | [tight hush, cut off after atmet] Keiner atmet. | Keiner raschelt.
+v_sub_ability1 | atmen | [tight hush, cut off after atmen] Jetzt bloß nicht atmen. | Jetzt bloß nicht rascheln.
 v_sub_ability2 | morgen | [stern hiss, melts into amusement on morgen] Niesen erst morgen. | Husten erst morgen.
 v_sub_retreat0 | nie | [whisper thinning out, nie barely breathed] Wir waren nie hier. | Wir sind gar nicht da.
 v_sub_retreat1 | allein | [hurried courtesy, tiptoes lightly over allein] Wir finden allein raus. | Macht euch keine Umstände.

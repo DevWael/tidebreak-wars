@@ -1,35 +1,35 @@
 a_north-korea_welcome0 | Zweimal | [chin up, one tight note] Willkommen, Commander! [level report, too proud] Ich habe das Mikrofon poliert. [slips out, small, corrected on Zweimal] Zweimal. | -
-a_north-korea_winning0 | gebügelt | [bright fanfare, held in check] Wir gewinnen gleich, Commander! [bursting, runs away, highest on gebügelt] Meine Uniform ist gebügelt! | -
-a_north-korea_losing0 | Plan | [high wire, no wobble] Der Gegner gewinnt gleich! [faster, pitch escaping on Plan] Das steht so nicht im Plan! | -
+a_north-korea_winning0 | gebügelt | [bright fanfare, held in check] Wir gewinnen gleich, Commander! [bursting, runs away, highest on gebügelt] Meine Uniform ist schon gebügelt! | -
+a_north-korea_losing0 | geplant | [high wire, no wobble] Der Gegner gewinnt gleich! [faster, pitch escaping on geplant] Das war so nicht geplant! | -
 a_north-korea_flood_soon0 | Anhöhe | [bugle call, rising] Flut in zehn Sekunden! [highest on Anhöhe, forgets to breathe] Alle auf die Anhöhe! [lower, human, very fast] Ich auch! | -
 a_north-korea_ebb_soon0 | tiefe | [top note, marching down] Ebbe! Zehn Sekunden! [lower, hard on tiefe] Schiffe ins tiefe Wasser! [lowest, form gone, snapped shut] Bitte! | -
 a_north-korea_flood0 | gerührt | [reads the watch, neat and level] Flut eingetroffen. [approves, crisp] Pünktlich. [voice softens by accident] Ich bin... [swallows it back on gerührt] gerührt. | -
 a_north-korea_ebb0 | hintereinander | [lowers the flag, even] Es herrscht Ebbe. [parade order, secretly pleased lift on hintereinander] Fahrzeuge bitte hintereinander. | -
 a_north-korea_tide_risk0 | rauf | [stiff alarm, loud, one height] Fahrzeuge im Wasser! [by the book, too fast] Auf die Anhöhe! [voice jumps a fence on rauf] Bitte, rauf da! | -
 a_north-korea_ship_risk0 | tiefe | [quotes it, faster and faster] Schiffe dürfen nicht auf Sand stehen! [bare voice, peak on tiefe] Ins tiefe Wasser! | -
-a_north-korea_ship_aground0 | Vorbildliche | [snaps upright, clear] Schiff auf Grund. [admiring, drifts up on Vorbildliche] Vorbildliche Haltung. [catches himself, pulled down low] Furchtbar. | -
+a_north-korea_ship_aground0 | kerzengerade | [snaps upright, clear] Schiff auf Grund. [admiring, drifts up on kerzengerade] Steht kerzengerade. [catches himself, pulled down low] Furchtbar. | -
 a_north-korea_tank_drowned0 | gegrüßt | [correct, but far too quiet] Ein Fahrzeug ist versunken. [note bends, cannot straighten] Es hat noch... [nearly gone, breath on gegrüßt] gegrüßt. | -
 a_north-korea_sea_stopped0 | angemeldet | [formal complaint, even syllables] Ein Gebäude wurde überflutet. [scandalised, a step up on angemeldet] Das Meer war nicht angemeldet. | -
-a_north-korea_ice_risk0 | verlassen | [tight, high, faster to the end] Das Eis bricht! [hoarse, straight, hard on verlassen] Fahrzeuge, das Eis verlassen! [form forgotten, lower] Schnell! | -
+a_north-korea_ice_risk0 | Schnell | [tight, high, very fast] Das Eis bricht! [hoarse, straight, by the book] Fahrzeuge, das Eis verlassen! [the peak, form forgotten, on Schnell] Schnell! | -
 a_north-korea_ice_ship_risk0 | Alle | [announced high and tight] Schiffe frieren ein! [regulation voice, stiff and even] Der Reihe nach... [stops, breaks loose, loudest on Alle] Nein! Alle raus! | -
 a_north-korea_ice_broken0 | nachgegeben | [flat voice, small crack on nachgegeben] Das Eis hat nachgegeben. [halting, smaller] Ein Fahrzeug. [clings to the pen, quicker, level] Ich schreibe es auf. | -
 a_north-korea_vent_taken0 | unterschreiben | [clerk's tone, tidy fall] Die Quelle ist übernommen. [pushes the paper, polite tilt on unterschreiben] Hier bitte unterschreiben. | -
 a_north-korea_vent_taken1 | gelächelt | [announcement, chin high] Die Quelle gehört uns. [confession, one note too high on gelächelt] Ich habe gelächelt. [hurries back, clipped and level] Offiziell. | -
 a_north-korea_vent_lost0 | Quittung | [tidy, disappointed drop] Quelle verloren. [truly hurt, thin voice on Quittung] Ohne Quittung. | -
 a_north-korea_vent_lost1 | dreimal | [puzzled, slides upwards] Es fehlt eine Quelle. [counted out, slower, firm on dreimal] Ich habe dreimal nachgezählt. | -
-a_north-korea_vent_threat0 | Genehmigung | [stiff and high, sharp] Fremde an der Quelle! [outrage climbs over the collar on Genehmigung] Ohne Genehmigung! [jumps, quickly pulled down] Raus! | -
+a_north-korea_vent_threat0 | Genehmigung | [stiff and high, sharp] Unbefugte an der Quelle! [outrage climbs over the collar on Genehmigung] Ohne Genehmigung! [jumps, quickly pulled down] Weg da! | -
 a_north-korea_attacked0 | Leute | [clipped, rising, correct] Hiermit melde ich einen Angriff! [wobbles, voice escapes on Leute] Auf unsere Leute! | Hiermit melde ich einen Vorfall! Bei unseren Leuten!
 a_north-korea_base_attacked0 | Tisch | [rings loud like a gong] Angriff auf die Basis! [muffled, high, bravely complete, sinks on Tisch] Ich befinde mich unter dem Tisch! | Vorfall an der Basis! Ich befinde mich unter dem Tisch!
 a_north-korea_hq_danger0 | fest | [full lungs, very high] Hauptquartier in Gefahr! [squeezed, under the load, hard on fest] Ich halte es fest! | -
 a_north-korea_building_lost0 | traurig | [neat and level, folded hands] Gebäude verloren. [low and real, voice slips on traurig] Ich bin traurig. [closes the button, brisk] Offiziell. | -
 a_north-korea_command_lost0 | noch | [proud line, splinters late] Hauptquartier verloren! [slower, voice thin, searching] Ich stehe... [very straight, very small on noch] noch. | -
-a_north-korea_unit_lost0 | Lücke | [short, eyes front, flat] Einheit verloren. [measures it, thins out on Lücke] In der Reihe ist jetzt eine Lücke. | -
-a_north-korea_ship_lost0 | aufgestanden | [lowered flag, soft edges] Schiff verloren. [surprised, a little higher on aufgestanden] Ich bin aufgestanden. [almost defiant, then quiet] Ohne Befehl. | -
+a_north-korea_unit_lost0 | vergeben | [short, eyes front, flat] Einheit verloren. [by the rule, thins out on vergeben] Die Nummer wird nicht neu vergeben. | - | moment=One number on the list will not answer any more. You rule by hand, in ink, that nobody else will ever get it.
+a_north-korea_ship_lost0 | aufgestanden | [lowered flag, soft edges] Schiff verloren. [surprised, a little higher on aufgestanden] Ich bin aufgestanden. [almost defiant, then quiet] Unaufgefordert. | -
 a_north-korea_air_lost0 | oben | [chart voice, down one step] Flugzeug verloren. [slides down, honest, long on oben] Ich sehe noch immer nach oben. | - | moment=The report is written and stamped, and the sky is empty. You keep your head up, because then nothing can run down your face.
 a_north-korea_air_raid0 | Formation | [piercing and high, bolt upright] Flugzeuge des Gegners! [disgusted, fast, tumbling over Formation] Ohne jede Formation! [short, cut off] Unerhört! | Sehen Sie nach oben! Ohne jede Formation! Unerhört!
-a_north-korea_submarine0 | Zehenspitzen | [low, perfect diction] Ein fremdes U-Boot. [quieter, careful, lifts on Zehenspitzen] Ich gehe jetzt auf Zehenspitzen. | Unter uns ist etwas. Ich gehe auf Zehenspitzen.
-a_north-korea_bridge_down0 | bereits | [one beat, matter of form] Brücke eingestürzt. [typewriter rhythm, secretly proud on bereits] Eine neue Strecke ist bereits getippt. | -
-a_north-korea_capturing0 | Schreibtisch | [report at double speed, clipped] Fremde im Gebäude! [private tragedy, voice breaks upward on Schreibtisch] Dort steht mein Schreibtisch! | -
+a_north-korea_submarine0 | Zehenspitzen | [low, perfect diction] Unter uns: ein U-Boot. [quieter, careful, lifts on Zehenspitzen] Ich gehe jetzt auf Zehenspitzen. | Unter uns ist etwas. Ich gehe jetzt auf Zehenspitzen.
+a_north-korea_bridge_down0 | genehmigt | [one beat, matter of form] Brücke eingestürzt. [typewriter rhythm, secretly proud on genehmigt] Der Umweg ist bereits genehmigt. | -
+a_north-korea_capturing0 | Schreibtisch | [report at double speed, clipped] Der Gegner ist im Gebäude! [private tragedy, voice breaks upward on Schreibtisch] Dort steht mein Schreibtisch! | -
 a_north-korea_captured0 | Alle | [ceremony, broad and slow] Gebäude übernommen. [tries to sound modest, softer, trembling] Ich habe alle Schlüssel. [too high, bitten off on Alle] Alle! | -
 a_north-korea_hacked0 | aus | [startled, voice jumps] Gebäude gehackt! [mortified, rushes, trips on aus] Der Bildschirm, den ich grüße, ist aus! | -
 a_north-korea_ready0 | Abnahme | [white-glove neat, chin up on Abnahme] Gebäude bereit zur Abnahme. | -
@@ -41,12 +41,12 @@ a_north-korea_job_cancelled0 | abgebrochen | [one exact stroke, short end on abg
 a_north-korea_sold0 | Mütze | [discreet, level, cut short] Gebäude verkauft. [conspiratorial, low, very quick to Mütze] Die Quittung ist unter meiner Mütze. | -
 a_north-korea_repair_start0 | Lineal | [even march, no hurry] Die Reparatur hat begonnen. [warmly exact, neat weight on Lineal] Mit Lineal. | -
 a_north-korea_enemy_power0 | unerlaubte | [icy, stretched, highest on unerlaubte] Drüben steht eine unerlaubte Superwaffe! [thin, a little too fast] Bitte entfernen! | Drüben steht eine unerlaubte Maschine! Bitte entfernen!
-a_north-korea_enemy_ready0 | Hände | [too controlled, no vibration in the voice] Superwaffe drüben bereit! [insists on it, higher] Ich bin ganz ruhig! [lower, control goes on Hände] Meine Hände... | Drüben ist die Maschine bereit! Ich bin ganz ruhig! Meine Hände...
-a_north-korea_strike0 | Kreis | [sharp, the peak on Kreis] Den roten Kreis verlassen! [level, much faster] Sofort! [lower, form forgotten] Schnell weg! | -
+a_north-korea_enemy_ready0 | Hände | [too controlled, no vibration in the voice] Superwaffe drüben bereit! [insists on it, higher] Ich bin ruhig! [lower, control goes on Hände] Nur die Hände nicht… | Drüben ist die Maschine bereit! Ich bin ruhig! Nur die Hände nicht.
+a_north-korea_strike0 | weg | [sharp, square, not yet full] Den roten Kreis verlassen! [a step up, much faster] Sofort! [the peak, form forgotten, on weg] Schnell weg da! | -
 a_north-korea_strike_stopped0 | Atmen | [holds the last of his air] Angriff abgewehrt. [lets the air go, floats on Atmen] Das Atmen ist wieder gestattet. | Alles abgewehrt. Das Atmen ist wieder gestattet.
 a_north-korea_power_ready0 | schwer | [proclaimed slowly, bright brass tone] Unsere Superwaffe ist bereit. [brass fades, steps down] Der Schlüssel ist... [unprepared, very soft on schwer] schwer. | Unsere Maschine ist bereit. Der Schlüssel ist... schwer.
 a_north-korea_choose_target0 | Zeit | [courteous, level, eyes front] Bitte nennen Sie das Ziel. [softer, slower, a small lift on Zeit] Lassen Sie sich Zeit. [stamps it, tiny and neat] Offiziell. | - | moment=You offer him the pointer on both palms and look straight ahead at the wall. Nobody shall hurry him, and you make that a regulation.
-a_north-korea_launched0 | Zurückholen | [triumph over the loudspeaker] Superwaffe gestartet! [leafing, sinks step by step from Zurückholen] Ein Formular zum Zurückholen fehlt. | Maschine gestartet! Ein Formular zum Zurückholen fehlt.
-a_north-korea_our_strike_stopped0 | Rede | [dutiful, level, little breath behind it] Unser Angriff ist gescheitert. [wistful, chin down, sinks softly on Rede] Ich hatte schon eine Rede. | Unser Versuch ist gescheitert. Ich hatte schon eine Rede.
+a_north-korea_launched0 | Formular | [triumph over the loudspeaker] Superwaffe gestartet! [leafing, sinks step by step to Formular] Zum Zurückholen gibt es kein Formular. | Maschine gestartet! Zum Zurückholen gibt es kein Formular.
+a_north-korea_our_strike_stopped0 | Rede | [dutiful, level, little breath behind it] Unser Angriff ist gescheitert. [wistful, chin down, sinks softly on Rede] Und ich hatte schon eine Rede. | Unser Versuch ist gescheitert. Und ich hatte schon eine Rede.
 a_north-korea_victory0 | freue | [trumpet tone, very bright] Gewonnen! [leaps out of the uniform, higher on freue] Ich freue mich! [voice tumbling, laughing by mistake] Sehr sogar! [freezes, much lower] Also... [salutes, still glowing warm] offiziell! | -
 a_north-korea_defeat0 | Danke | [regulation tone, very soft] Verloren, Commander. [keeps the form, slower] Mein Bericht hat eine Seite. [stop, breath not quite steady] Darauf steht: [form gone, plain and warm on Danke] Danke. | -

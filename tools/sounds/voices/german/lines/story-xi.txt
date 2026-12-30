@@ -14,7 +14,7 @@ m_xi1_means0 | Feuer | [interpreter at a grand dinner, round] Sie sagt: Guten Ab
 m_xi1_tidy0 | schlimmer | [thinks aloud, evenly spaced] Ein Licht, das herumläuft, scheint überall. [lower, schlimmer quietly closed] Das ist schlimmer. | -
 m_xi1_asks0 | Nein | [hushed, watching every blink] Sie fragt die Inseln etwas. [slower, sorry for it, Nein sinks softly] Und alle sagen Nein. | -
 m_xi1_gone2 | hin | [cheerful start, slows down and hangs on hin] Und wo will er hin? | -
-m_xi1_empty0 | Adresse | [chirps, bright and quick] Weiß keiner! [slower, puzzled, stays on Adresse] Sie hat keine Adresse… [counts the years, voice shrinking] schon seit {1962|neunzehnhundertzweiundsechzig}. [understands it, tiny] Darum sucht sie eine. | - | speed=normal
+m_xi1_empty0 | Adresse | [chirps, bright and quick] Weiß keiner! [slower, puzzled, stays on Adresse] Er hat keine Adresse... [counts the years, voice shrinking] seit neunzehnhundertzweiundsechzig. [understands it, tiny] Darum sucht er eine. | - | speed=normal
 m_xi1_alone0 | langer | [adds the years, equal level steps] Seit {1962|neunzehnhundertzweiundsechzig}. [one step trips, langer gets warmer] Das ist ein langer [a tiny stop, even again at once] Weg. | -
 m_xi1_room0 | Hafen | [grabs your shoulder, bursting] Commander! [swelling loud and golden, Hafen widest] Ich kenne einen Hafen, da ist noch Platz für einen Leuchtturm! | -
 m_xi1two_briefing2 | Absicht | [slams like a gate, one short blow] Niemals! [deals boats, quick and generous] Ich nehme die schnellen Boote. [slides the odd ones over, sly, Absicht on top] Du nimmst die, die mit Absicht sinken. | -
@@ -27,8 +27,8 @@ m_xi1two_day-near0 | weg | [counts it out, breath flying] In zwei Minuten geht d
 m_xi2_briefing0 | Freund | [chatty, bouncing, like the latest news] Elf sitzt jetzt im Vulkan. Da drin glüht es. [pleased for both, Freund long and bright] Sie denkt, das ist ein Freund! | -
 m_xi2_briefing1 | Fuß | [kitchen inventory, flat, equal steps] Ich bringe meinen Ofen mit. [adds a detail, same tone, Fuß lower] Er ist groß, und er geht zu Fuß. | -
 m_xi2_briefing2 | Meer | [scoffs, short and low] Ein Ofen? [brightens, deep content on Meer] Dann warten wir aufs Meer. [sly, lower, savours it] Wasser und Öfen sind keine Freunde. | -
-m_xi2_sits0 | herrlich | [long sigh, melting over herrlich] Da sitzt er. Ist er nicht herrlich? [tears himself away, brisk] Bau Panzer, Commander. | Da sitzt er. Ist er nicht herrlich? Bau Wagen, Commander.
-m_xi2_comes5 | davorstellen | [content, warm for her] Der Ofen ist heiß. [safety leaflet, clear and level, underlines davorstellen] Bitte nicht davorstellen. | -
+m_xi2_sits0 | herrlich | [long sigh, melting over herrlich] Da sitzt Elf. Ist sie nicht herrlich? [tears himself away, firmer] Bau Panzer, Commander. | Da sitzt Elf. Ist sie nicht herrlich? Bau Wagen, Commander.
+m_xi2_comes5 | anfassen | [content, warm for her] Der Ofen ist heiß. [safety leaflet, clear and level, underlines anfassen] Bitte nicht anfassen. | -
 m_xi2_stop1 | Weg | [bright discovery, voice jumps on Weg] Der Ofen hält an, wenn ihm jemand im Weg steht! [urgent, then a small gulp, lower] Halt ihn auf, bis das Meer kommt! | -
 m_xi2_wet0 | vorgesehen | [half a tone up, unasked] Ich habe nasse Füße. [quicker than usual, vorgesehen struck hard] Das ist nicht vorgesehen. | -
 m_xi2_cold6 | kalt | [reads a dial, flat and thin] Der Ofen ist aus. [a hidden question, kalt grows slower] Es wird kalt hier drin. | -
@@ -39,7 +39,7 @@ m_xi2_form0 | Formular | [approving, reading through the noise, quick] Die sind 
 m_xi2_counter1 | ganze | [doubtful, squinting, flat] Das ist kein Lieferwagen. [voice climbs, wide on ganze] Das ist das ganze Postamt! | -
 m_xi2_warm2 | Dank | [status report, a glow behind it, low] Der Ofen ist wieder warm. [steps round the word] Das ist… [by mistake, Dank softer and warmer] kein Dank. [crisp again, page turned] Das ist eine Mitteilung. | -
 m_xi2_means0 | wirklich | [dreamy, long warm vowels] Sie sagt: schön warm. [by habit, light] Oder: Feuer. [a stop, smaller, doubt leans on wirklich] Diesmal könnte es wirklich Feuer sein. | Sie sagt: schön warm. Oder: Es brennt. Diesmal könnte es wirklich brennen.
-m_xi2_sees0 | Zehn | [observes neutrally, level, no colour] Er hat nur meinen Ofen angesehen. [badly kept secret, zehn slightly higher] Zehn Minuten lang. | -
+m_xi2_sees0 | Zehn | [observes neutrally, level, no colour] Elf hat nur meinen Ofen angesehen. [badly kept secret, zehn slightly higher] Zehn Minuten lang. | -
 m_xi2two_door2 | Zähler | [doorbell joy, two bright high notes] Bei Elf klingelt jemand! [wide-eyed, passes it on, Zähler squeaks happily] Die wollen den Zähler ablesen! | -
 m_xi2two_stop3 | Lichtschalter | [broad and fearless, deep chest voice] Der Ofen hält an, wenn ich im Weg stehe. [calls back, serious, bites Lichtschalter] Lass sie nicht an den Lichtschalter! | -
 m_xi2two_people0 | Berg | [considerate announcement, Berg gently lifted] Meine Leute gehen um den Berg herum. [patient as rain, softer, perfectly even] Es gibt ja noch den Lichtschalter. | -
@@ -47,7 +47,7 @@ m_xi2two_one-each0 | jeden | [birthday morning, jeden jumps highest] Für jeden 
 m_xi2two_counter-two1 | Zwei | [first morning, bright, zwei rings proudly] Schalter Zwei hat jetzt auch offen! [what luck, sings it out] Da ist gar keine Schlange! | -
 m_xi3_briefing0 | Lampe | [long sigh, the way stretches out] Bis zu meinem Hafen ist es weit. [tender, slower towards Lampe] Und Elf geht nur dahin, wo eine Lampe brennt. | -
 m_xi3_briefing1 | Meer | [skips along, a hop each lamp] Lampe für Lampe durch den Schnee! [solemn and proud, wide on Meer] Und ich halte das Meer für euch an! | -
-m_xi3_briefing2 | gefragt | [to the window, matter-of-fact, low] Ich kenne diese Küste bei Nacht. [gefragt falls beside it, picked up by nobody] Mich hat niemand gefragt. | -
+m_xi3_briefing2 | fragt | [to the window, matter-of-fact, low] Ich kenne diese Küste bei Nacht. [falls beside it, light on fragt] Aber mich fragt ja keiner. | -
 m_xi3_stand0 | Elf | [a magician's hush, long and mysterious] Stellt euch an die Lampe, dann brennt sie. [throws it open, delighted, Elf pulled out high] Und wenn sie brennt, kommt Elf! | -
 m_xi3_again0 | diese Zeit | [groans, sees the lights] Die Rücksendestelle. [scandalised, jumps up on diese Zeit] Um diese Zeit! [grudging admiration, slower, voice sinking] Was für ein Fleiß. | -
 m_xi3_good0 | Feuer | [very learned, slow, tastes each word] Sie sagt: sehr schöne Lampe. [footnote, Feuer quick and airy] Oder: Feuer. | Sie sagt: sehr schöne Lampe. Oder: Es brennt.
@@ -60,8 +60,8 @@ m_xi3_error0 | niemandem | [through closed teeth, fast, bites niemandem] Sag das
 m_xi3_at-z4 | aus | [short and firm on aus] Haltet hier aus. [steady as a clock] Das Meer kommt. [lower, promises it] Dann kann euch niemand mehr folgen. | -
 m_xi3_safe2 | Lampen | [out of breath, relieved] Gerade noch rechtzeitig! [quieter, sinks] Ryu, du wolltest Elf doch ausmachen. [asks like a brother, Lampen gently rising] Und jetzt zündest du ihr Lampen an? | -
 m_xi3_dark0 | groß | [defends an old friend, low, warmer] Ich mag die Dunkelheit. [measures it, slower, words spaced out] Aber sie muss nicht so… [off the plan, groß small and unsteady] groß sein. | -
-m_xi3two_briefing1 | Vierzig Meter | [stage whisper with full lungs] Aber nur, wenn jemand daneben ist! Sie ist schüchtern! [awe, louder whisper, vierzig Meter towers up] Vierzig Meter hoch, [melts at the end] und schüchtern! | -
-m_xi3two_shy0 | daneben | [worried, small and high] Elf bleibt stehen! [quick, has the solution] Nehmt sie an die Hand! [slower, embarrassed] Ach, sie hat ja keine. [improves it at once, firm on daneben] Stellt euch daneben! | -
+m_xi3two_briefing1 | Vierzig Meter | [stage whisper with full lungs] Aber nur, wenn jemand bei ihr ist! Sie ist schüchtern! [awe, louder whisper, vierzig Meter towers up] Vierzig Meter hoch, [melts at the end] und schüchtern! | -
+m_xi3two_shy0 | neben | [worried, small and high] Elf bleibt stehen! [quick, has the solution] Nehmt sie an die Hand! [voice sinks, embarrassed] Ach, sie hat ja keine. [at once, firm on neben] Dann geht neben ihr her! | -
 m_xi4_briefing0 | Etikett | [arrives out of breath, bright] Elf kam in einer Kiste! [slower, for once quite sure, taps Etikett] Auf dem Etikett steht, wofür sie da ist! | -
 m_xi4_briefing1 | alles | [gives the address, evenly] Die Kiste ist bei der Rücksendestelle. [professional esteem, alles given full length] Die Geschütze dort sehen alles. | Die Kiste ist bei der Rücksendestelle. Die Türme dort sehen alles.
 m_xi4_briefing2 | keiner | [muffled but loud, keiner jolly and round] Im Sandsturm sieht keiner was. [proud of this too, lower] Ich auch nicht. [wide open, off already] Los geht's! | -
@@ -112,7 +112,7 @@ m_xi5_address0 | Hafen | [writes slowly, Hafen the warmest word] Adresse: Hatems
 m_xi5_joke0 | weinst | [close and low, blocked nose] Ryu… [a friend's secret, weinst barely breathed] Weinst du? | -
 m_xi5_approved0 | Ja | [warm, unprotected, one breath] Ja… [the old formula, and it trembles] Es wurde genehmigt. | -
 m_xi5two_briefing1 | hole | [roll call, even and brisk] Neun meiner Boote sind auf See. Es ist dunkel. [lower, already decided, hole stands firm] Ich hole sie. | -
-m_xi5two_go-and-get0 | alle | [runs with it, long on alle] Bring sie alle heim, Ryu! [promises the moon, wide open] Ich mache so viel Licht, dass sie dabei lesen können! | -
+m_xi5two_go-and-get0 | lesen | [runs with it, urging] Hol sie alle nach Hause, Ryu! [promises the moon, wide open, highest on lesen] Ich mach so viel Licht, dass sie dabei lesen können! | -
 m_xi5two_keeper2 | jemand | [low, protective, jemand quietly underlined] Meine Leute trauen einem Licht nur, wenn jemand danebensteht. [a rare word, handled carefully, soft] Bitte… [finishes quickly, a shade lower] stell dich dorthin. | -
 m_xi5two_half4 | Füßen | [one short beat, breathless] Vier! [out of breath, Füßen stamped proudly] Ich hab sie mit den Füßen gezählt! | -
 m_xi5two_yours2 | mir | [clear, two even halves] Sie kommen zu Land und zu Wasser. Du nimmst das Land. [an old claim, mir very low] Das Meer gehört mir. | -

@@ -2,10 +2,10 @@ v_redboat_select0 | Decke | [three soft notes, up on Decke] Eine Decke vielleich
 v_redboat_select1 | Ich | [soothing, hums down from Ich] Ich bin's nur. | -
 v_redboat_select2 | runter | [very mild whisper, runter dips lower] Licht runter, bitte. | -
 v_redboat_select3 | gähnen | [fatherly, sleepy, stretches gähnen] Erst zu Ende gähnen. | -
-v_redboat_select4 | Katze | [steady, low, one step down] Steigen Sie ein. [hushes itself, strokes Katze] Die Katze schläft. | -
-v_redboat_move0 | treiben | [rocked gently, long wave on treiben] Nur treiben lassen. | -
+v_redboat_select4 | Katze | [steady, low, one step down] Leise einsteigen. [hushes itself, strokes Katze] Die Katze schläft. | -
+v_redboat_move0 | treiben | [rocked gently, long wave on treiben] Einfach treiben lassen. | -
 v_redboat_move1 | Baby | [barely there, warm on Baby] Das Baby schläft. | -
-v_redboat_move2 | gleiten | [short and neat, wood on wood] Ruder rein. [drawn out long over still water] Und gleiten. | -
+v_redboat_move2 | Ruhe | [short and neat, wood on wood] Ruder rein. [breathed out, round on Ruhe] Und Ruhe. | -
 v_redboat_move3 | plätschern | [quick small hush, smiles on plätschern] Nicht plätschern, Jungs. | -
 v_redboat_move4 | früh | [confided softly, früh in low earnest] Die Fische müssen früh raus. | -
 v_redboat_attack0 | Sachte | [draws the oar through, Sachte stretched] Sachte rudern, Jungs. | Ruhig rudern, Jungs.

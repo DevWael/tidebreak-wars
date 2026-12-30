@@ -10,7 +10,7 @@ v_redfoot_move3 | Hand | [low and woolly, warm on Hand] Gib mir die Hand. So. | 
 v_redfoot_move4 | schneller | [wounded, sliding down] Ich singe falsch? [bounces back, roaring with pleasure on schneller] Dann lauft schneller! | -
 v_redfoot_attack0 | Arm | [great bell, first Arm wide and long] Arm in Arm, Freunde! | Hand in Hand, Freunde!
 v_redfoot_attack1 | Nachbarn | [running, voice bounces up on Nachbarn] Nachbarn, alle mitkommen! | Alle raus, kommt mit!
-v_redfoot_attack2 | da | [low rumble, pushes warmly on da] Geh nur, ich bin da! | Trau dich, ich bin da!
+v_redfoot_attack2 | da | [low rumble, pushes warmly on da] Nur Mut, ich bin da! | Trau dich, ich bin da!
 v_redfoot_attack3 | wir | [knocks with the voice, bright on wir] Macht auf, wir sind's! | Hallo, wir sind's!
 v_redfoot_attack4 | keinen | [gallops, hoarse and gleeful] Der Letzte [horrified at himself, keinen hit hardest] kriegt keinen Tee! | Der Letzte spült die Gläser!
 v_redfoot_ability0 | Hände | [strained, climbs hard to Hände] Alle Hände her! | Kommt, helft mir mal!

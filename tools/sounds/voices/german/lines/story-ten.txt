@@ -10,7 +10,7 @@ m_ten1_ring0 | jeder | [eyes shut, slow, words far apart] Alle rufen Kuckuck. [s
 m_ten1_awake1 | Zehn | [pops up, bright and breathless] Guten Morgen! [prouder still, stumbles, lands on Zehn] Ich bin Station Zehn! [hops up, eager] Ist noch {1962|neunzehnhundertzweiundsechzig}? | -
 m_ten1_no0 | Nein | [one stone, laid down carefully] Nein. | -
 m_ten1_late3 | spät | [one frightened second, spät squeaked high] Dann bin ich ja zu spät! [falls straight into joy, racing] Ich starte sofort das Meer! | -
-m_ten1_who0 | drin | [indignant, loud, already climbing] Wer hat ihr gesagt, sie soll das Meer starten? [breaks off, a tone higher, drin short and wet] Wir stehen alle drin! | -
+m_ten1_who0 | drin | [indignant, loud, already climbing] Wer hat ihr denn gesagt, sie soll das Meer starten? [breaks off, a tone higher, drin short and wet] Wir stehen doch alle drin! | -
 m_ten1_up0 | rauf | [firm, one long pull on rauf] Bring Station Zehn rauf zur Festung. [lower, that is all] Da ist es trocken. | -
 m_ten1_truck1 | Noch mal | [giggling, still dizzy] Der Laster ist umgekippt! War das aufregend! [small and sweet, begging on noch] Noch mal, bitte! | -
 m_ten1_truck-wet1 | schwimmen | [amazed, long on schwimmen] Der Laster war schwimmen! [out of breath, hardly believes it] War das aufregend! [tiny, on tiptoe, hoping] Noch mal, bitte! | -
@@ -65,7 +65,7 @@ m_ten3_briefing1 | höre zu | [hears his own sentence, low, dull] Wir lesen die 
 m_ten3_briefing2 | genau | [cartwheel in the voice, high] Probetag! [a solemn promise, genau raised high] Heute mach ich genau, was ihr sagt! | -
 m_ten3_page0 | Hebel | [notary's voice, Hebel placed with care] Seite einundfünfzig: Das Meer gehorcht dem Hebel. [practical, following the line, even] Steht man daneben, bewegt es sich. | -
 m_ten3_stops0 | stehen | [slow, savours the footnote] Geht man weg, [a silence, then stehen lands neatly] bleibt das Meer stehen. | -
-m_ten3_strangers0 | Fremde | [very official, flat fast reading voice] Seite drei: Keine Fremden am Hebel! [works it out, slower, Fremde comes as a surprise] Und ihr seid Fremde. [small, truly sorry] Tut mir leid! | -
+m_ten3_strangers0 | Unbefugte | [very official, flat fast reading voice] Seite drei: Hebel für Unbefugte verboten! [works it out, Unbefugte comes as a surprise] Und ihr seid ja Unbefugte. [small, truly sorry] Tut mir leid! | - | moment=Station Ten has looked it up: even friends are not allowed. She is sorry about it and quite proud to have found the place.
 m_ten3_moves1 | Genau | [voice breaks into a boy's] Es bewegt sich! [every syllable a medal, genau highest] Genau wie beschrieben! | -
 m_ten3_come1 | Schiff | [firm and low, do not move] Bleib da, Commander. [flat, holds back a remark] Henning braucht Wasser. [a stop, then Schiff very dry] Er kommt mit dem Schiff. | -
 m_ten3_rest0 | genau | [skipping, half singing, bounces on genau] Ich mach genau, was ihr sagt! [stops hopping, soft, wants to know] Ist das nicht schön? | -
@@ -150,7 +150,7 @@ m_ten5_let1 | los | [one long breath, opens on los] Lass los, Commander. | -
 m_ten5_watch2 | Sekunde | [breath in, then full of wonder] Flut… [tries to be exact, Sekunde unsteady] Auf die Sekunde. | -
 m_ten5_asks-not0 | fragt | [breath only, stops the table] Hört mal… [slower, wonder opens on fragt] Sie fragt gar nicht mehr. | -
 m_ten5_well0 | Gut | [stands before her, throat dry] Station Zehn… [quite easy now, gut low, warm, open] Gut gemacht. | -
-m_ten5_first0 | Erster | [indignant, voice thick] Das wollte ich sagen! [breaks upwards on Erster] Als Erster! | -
+m_ten5_first0 | Erster | [indignant, voice thick] Das wollte ich doch sagen! [breaks upwards on Erster] Als Erster! | -
 m_ten5_eye0 | weinst | [calls it out, voice full of water] Gut gemacht, Kleine! [thick, sniffing, weinst asked gently] Loretta, weinst du? | -
 m_ten5_sea-water0 | Gut | [straight face, thin ice, dry] Das ist Meerwasser… [gives up, all the warmth on gut] Gut gemacht, Station Zehn. | -
 m_ten5_passed0 | Kollegin | [one soft stamp] Bestanden. [equals now, leans gently on Kollegin] Gut gemacht, Kollegin. [drifting off, content, slower and softer] Bitte das Licht löschen. Gute Nacht. | -

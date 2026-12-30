@@ -1,7 +1,7 @@
 v_tank_select0 | gepennt | [hoarse burst, climbs guiltily to gepennt] Ich hab nicht gepennt! | -
-v_tank_select1 | Kaffee | [chest voice, almost purring] Motor is warm. [drops low, long and sorry on Kaffee] Kaffee nicht. | -
+v_tank_select1 | leider | [chest voice, almost purring] Motor is warm. [drops low, sorry on leider] Kaffee leider nicht. | -
 v_tank_select2 | klopft | [calls upwards, broad on klopft] Wer klopft denn da? | -
-v_tank_select3 | Rücken | [long groan sliding down] Oh, [pressed out, sinks into Rücken] mein Rücken. | -
+v_tank_select3 | Rücken | [one groan sliding down into Rücken] Oh, mein Rücken. | -
 v_tank_select4 | sitzt | [breathes out, leans heavily on sitzt] Kaum sitzt man mal. | - | moment=Boots just off, feet up, and there is your face in the hatch again. He tells his socks about it so that you feel a little ashamed.
 v_tank_move0 | Gute | [soft and gravelly, coaxes down on Gute] Na komm, meine Gute. | -
 v_tank_move1 | Füße | [barks, hits Füße hardest] Füße weg da! | -

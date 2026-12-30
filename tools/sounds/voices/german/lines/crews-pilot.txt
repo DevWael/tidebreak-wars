@@ -11,7 +11,7 @@ v_pilot_move4 | Ampeln | [asks it slowly, letting you guess] Das Beste hier oben
 v_pilot_attack0 | los | [thin, all smile gone] Hab's. [tighter, tipped forward] Und los. | Ich seh's. Und los.
 v_pilot_attack1 | Mitte | [steady aim, soft landing on Mitte] Genau in die Mitte. | Schön durch die Mitte.
 v_pilot_attack2 | Gegenverkehr | [smile gone, one line tightening up to Gegenverkehr] Achtung, Gegenverkehr! | Platz da, ich komme!
-v_pilot_attack3 | raufschauen | [lips close, a teasing lift on raufschauen] Nur nicht raufschauen. | Haltet den Hut fest.
+v_pilot_attack3 | raufschauen | [lips close, a teasing lift on raufschauen] Bloß nicht raufschauen. | Haltet den Hut fest.
 v_pilot_attack4 | Drei | [counts cool, on two steps] Eins, zwei. [cuts in early, leaps up on Drei] Drei braucht keiner. | Eins, zwei. Und schon weg.
 v_pilot_ability0 | Kleinigkeit | [genuinely asking, light and high] Ach, das? [brushes it off, smiling downwards on Kleinigkeit] Kleinigkeit. | Ach, das? Ganz einfach.
 v_pilot_ability1 | links | [generous, posing, turns lazily onto links] Fotos bitte von links. | Winken darf man auch.

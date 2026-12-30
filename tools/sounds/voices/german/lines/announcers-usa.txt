@@ -1,14 +1,14 @@
 a_usa_welcome0 | Hafen | [broad wave, highest on Hafen] So, Käpt'n, das ist jetzt Ihr Hafen. [thrown away on the breath, settles low] Kaffee ist fertig. | -
-a_usa_winning0 | gewonnen | [opens wide, climbs to gewonnen] Gleich haben wir gewonnen! [warm push, a step lower] Jetzt noch sauber anlegen, Käpt'n! | -
-a_usa_losing0 | hoch | [low and flat, no lift] Die anderen gewinnen gleich! [firmer, a hard shove on hoch] Käpt'n, hoch vom Stuhl! | -
+a_usa_winning0 | anlegen | [opens wide, warm, not yet full] Gleich haben wir gewonnen! [warm push, up on anlegen] Jetzt nur noch sauber anlegen, Käpt'n! | -
+a_usa_losing0 | hoch | [low and flat, no lift] Die anderen gewinnen gleich! [firmer, a hard shove on hoch] Käpt'n, jetzt aber hoch vom Stuhl! | -
 a_usa_flood_soon0 | rauf | [drops, all the ease gone] Flut! [lowest and firmest, full weight on rauf] Alle Fahrzeuge rauf, Käpt'n! [same depth, clipped] Zehn Sekunden! | -
 a_usa_ebb_soon0 | Tiefe | [starts high, falls at once] Ebbe! [stepping down, all weight on Tiefe] Schiffe raus, raus ins Tiefe! [lowest, bitten off] Zehn Sekunden! | -
-a_usa_flood0 | Wasser | [lazy swell, up and over] Flut ist da. [rolls on, a grin lifting Wasser] Mehr als 'ne Handbreit Wasser unterm Kiel. | -
+a_usa_flood0 | Wasser | [lazy swell, up and over] Flut ist da. [rolls on, a grin lifting Wasser] Na, endlich wieder Wasser unterm Kiel. | -
 a_usa_ebb0 | Sand | [short, level, down] Ebbe. [stamps it, leans on Sand] Schöner fester Sand. [waves it off lightly] Fahren Sie ruhig rüber. | -
 a_usa_tide_risk0 | rauf | [drops low, tight and fast] Da stehen Fahrzeuge im Wasser! [harder, pushes up on rauf] Holen Sie die rauf! | -
 a_usa_ship_risk0 | Tiefe | [tight, almost through teeth] Die Schiffe setzen gleich auf! [leans hard on Tiefe] Raus ins Tiefe damit! | -
-a_usa_ship_aground0 | fest | [one flat bump on fest, stops] Da sitzt ein Schiff fest. [long easy breath out] Tja. [strolls off, sinking] Warten wir aufs Wasser. | -
-a_usa_tank_drowned0 | nichts | [drops, breath out the nose] Ein Fahrzeug ist untergegangen. [quiet, wave barely lifts on nichts] Das Meer gibt nichts zurück. | -
+a_usa_ship_aground0 | Flut | [one flat bump, stops] Da sitzt ein Schiff fest. [long easy breath out] Tja. [strolls off, rests on Flut] Warten wir auf die Flut. | -
+a_usa_tank_drowned0 | raus | [drops, breath out the nose] Ein Fahrzeug ist weg. [quiet, wave barely lifts on raus] Das rückt das Meer nicht mehr raus. | -
 a_usa_sea_stopped0 | Füße | [amused, bobs up on Füße] Ein Gebäude hat nasse Füße. [ambles downhill, no hurry] Bei Ebbe läuft's wieder. | -
 a_usa_ice_risk0 | Runter | [very low, words close together] Das Eis knackt! [sudden weight on Runter] Runter da mit den Fahrzeugen! | -
 a_usa_ice_ship_risk0 | raus | [dark, vowels pressed short] Uns friert das Wasser zu! [builds, lands hard on the last raus] Schiffe raus, Käpt'n, raus! | -
@@ -20,8 +20,8 @@ a_usa_vent_lost1 | so | [even, a touch darker] Jetzt sitzen die auf unserer Quel
 a_usa_vent_threat0 | Quelle | [tense, loud on Quelle] Da ist wer an unserer Quelle! [lower, no smile left] Schicken Sie jemand hin! | -
 a_usa_attacked0 | angegriffen | [low and firm, weight on angegriffen] Unsere Leute werden angegriffen. [quicker, a light push forward] Da müssen wir hin. | Unsere Leute haben Ärger. Da müssen wir hin.
 a_usa_base_attacked0 | Basis | [low and big, digs in on Basis] Unsere Basis wird angegriffen! [calls across water, falling] Kommen Sie nach Hause! | Da ist was los an der Basis! Kommen Sie nach Hause!
-a_usa_hq_danger0 | Hauptquartier | [rough, biggest on Hauptquartier] Hier stürzt das Hauptquartier ein! [lower and hard, short breath] Kommen Sie zurück! | -
-a_usa_building_lost0 | keiner | [breath out, then level] Ein Gebäude ist hin. [lighter, relieved, warm on keiner] War keiner drin. [worn smooth, low and easy] Kaffee ist fertig. | -
+a_usa_hq_danger0 | Hauptquartier | [rough, biggest on Hauptquartier] Das Hauptquartier stürzt gleich ein! [lower and hard, short breath] Kommen Sie zurück! | -
+a_usa_building_lost0 | leer | [breath out, then level] Ein Gebäude ist hin. [lighter, relieved, warm on leer] Zum Glück leer. [worn smooth, low and easy] Kaffee ist fertig. | -
 a_usa_command_lost0 | da | [no wave at all, full stop] Das Hauptquartier ist weg... [close and warm, rests on da] Ich bin noch da, Käpt'n. | -
 a_usa_unit_lost0 | verloren | [soft drop, sinks on verloren] Wir haben einen verloren. [steady, already moving on] Weiter, Käpt'n. | -
 a_usa_ship_lost0 | Bord | [sinks slowly to the floor] Wir haben ein Schiff verloren... [throat tight, tiny lift on Bord] Ich war mal an Bord. | -
@@ -29,11 +29,11 @@ a_usa_air_lost0 | abgestürzt | [looks up, thin, left hanging] Da oben fehlt ein
 a_usa_air_raid0 | oben | [sharp and low, jumps on oben] Da oben, Käpt'n! [lower, hard, all one breath] Flugzeuge, und zwar nicht unsere! | Da oben, Käpt'n! Da kommt was geflogen!
 a_usa_submarine0 | Brummen | [low, hardly moving his lips] Da unten ist ein U-Boot. [darker, close, lingers on Brummen] Das Brummen kenn ich. | Da ist was unter uns. Das Brummen kenn ich.
 a_usa_bridge_down0 | Brücke | [matter of fact, Brücke dips low] Die Brücke ist hin. [ambles upward and stays up there] Na, wir finden schon was. | -
-a_usa_capturing0 | Gebäude | [growls it, weight on Gebäude] Die nehmen uns das Gebäude weg! [lower, shoves it out] Raus mit denen! | -
-a_usa_captured0 | uns | [pleased, swings up on uns] Gehört jetzt uns, das Gebäude. [mutters it low, like a buyer] Ordentliche Tür dran. | -
+a_usa_capturing0 | Gebäude | [growls it, weight on Gebäude] Die nehmen uns das Gebäude weg! [lower, shoves him forward] Halten Sie die auf! | -
+a_usa_captured0 | Tür | [pleased, swings up lightly] Das Gebäude gehört uns. [mutters it low, like a buyer, nods on Tür] Ist 'ne ordentliche Tür dran. | -
 a_usa_hacked0 | ausgeknipst | [puzzled, slower on ausgeknipst] Da hat uns wer ein Gebäude ausgeknipst. [settles him, low hum] Das wird wieder. | -
 a_usa_ready0 | fertig | [easy roll, warm lift on fertig] Gebäude ist fertig, Käpt'n. | -
-a_usa_special_ready0 | Plane | [proud, chest wide, swelling] Die Spezialeinheit ist fertig! [lighter, calls back, up on Plane] Nehmt mal die Plane ab! | -
+a_usa_special_ready0 | Plane | [proud, chest wide, swelling] Die Spezialeinheit ist fertig! [lighter, calls back, up on Plane] Runter mit der Plane! | -
 a_usa_no_money0 | Geld | [rueful, sinks heavily from Geld] Geld ist alle. [shrugged off, a bit brighter] Kaffee ist fertig. | -
 a_usa_low_power0 | Kraftwerk | [no smile, serious, flat] Der Strom wird knapp. [clear, rises on Kraftwerk] Wir brauchen ein Kraftwerk. | -
 a_usa_bad_place0 | bauen | [friendly, short tap on bauen] Da kann man nicht bauen. [slides along, voice left open] Ein Stück weiter vielleicht? | -
@@ -44,7 +44,7 @@ a_usa_enemy_power0 | Superwaffe | [cold, uncle gone, weight on Superwaffe] Drüb
 a_usa_enemy_ready0 | fertig | [drops to the bottom, plants fertig] Die Superwaffe drüben ist fertig. [no breath between, steady] Kann jede Sekunde losgehen. | Drüben ist die Maschine fertig. Kann jede Sekunde losgehen.
 a_usa_strike0 | Kreis | [hard and close, not yet full] Da kommt was runter! [lower still, full weight on Kreis] Raus aus dem roten Kreis! | -
 a_usa_strike_stopped0 | abgefangen | [careful, breath falls on abgefangen] Das Ding haben wir abgefangen. [long breath out inside it] Durchatmen. [relieved, creaky, slowly warming] Kaffee ist fertig. | -
-a_usa_power_ready0 | Sie | [low, even, unsmiling] Unsere Waffe ist so weit. [hands it over, leans gently on Sie] Das entscheiden Sie, Käpt'n. | Unsere Maschine ist so weit. Das entscheiden Sie, Käpt'n.
+a_usa_power_ready0 | Ihre Entscheidung | [low, even, unsmiling] Unsere Waffe ist so weit. [hands it over, leans gently on Ihre Entscheidung] Ihre Entscheidung, Käpt'n. | Unsere Maschine ist so weit. Ihre Entscheidung, Käpt'n.
 a_usa_choose_target0 | Stelle | [open, level, small lift on Stelle] Zeigen Sie mir die Stelle, Käpt'n. [slower, no push, settling] Lassen Sie sich Zeit. | -
 a_usa_launched0 | Zurückholen | [rises with it, full] Unsere Waffe ist raus. [the pride leaks out, low on Zurückholen] Zurückholen kann die keiner mehr. | So, die ist raus. Zurückholen kann die keiner mehr.
 a_usa_our_strike_stopped0 | noch mal | [grunts, slides down] Unsere Waffe haben die abgefangen. [sturdy and round, lifts on noch mal] Dann eben noch mal. | Die haben unsere abgefangen. Dann eben noch mal.

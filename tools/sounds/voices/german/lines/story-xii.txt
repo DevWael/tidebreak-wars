@@ -29,7 +29,7 @@ m_xii2_tent20 | einzige | [slower with every word] Vierzig Paar Pantoffeln. [rea
 m_xii2_tent31 | Kopfkissen | [whisper with a hop in it] Die Klinke. [amused, Kopfkissen drops lower] Unterm Kopfkissen. [off again, light, nothing special] Wo denn sonst? | -
 m_xii2_bed-again1 | ordentlicher | [hurried, flapping along] Macht das Bett genau so, wie es war. [one full stop] Nein. [muttering, ordentlicher pushed up] Das war ordentlicher. | -
 m_xii2_made1 | Tee | [small and satisfied] Fertig. [softer, a little guilty, warm on Tee] Ich hab ihr einen Tee hingestellt. [fading, quick and kind] Sie kann ja nichts dafür. | -
-m_xii2_elegant4 | auch | [sings it across the roofs] Ein reizendes Lager hast du, Commander. [dips, velvet over the pin in auch] Deine Klinke lag auch unterm Kopfkissen. | -
+m_xii2_elegant4 | auch | [sings it across the roofs] Reizend hast du's hier, Commander. [dips, velvet over the pin in auch] Deine Klinke lag auch unterm Kopfkissen. | -
 m_xii2_swapped0 | Tauschen | [tired, sinking all the way] Wir waren also die ganze Nacht auf. [works it out, deflates, flat on Tauschen] Zum Tauschen. | -
 m_xii2_caught2 | Türklinke | [long, delighted, no shame] Ach. [strolling tone, very bright] Ich gehe nur ein wenig spazieren. [tiny stop, Türklinke added quite calmly] Mit einer Türklinke. | -
 m_xii2_both2 | niest | [thick whisper, two heavy steps] Das sind beide. Los. [pinched through the nose, niest rising] Und keiner niest! | -

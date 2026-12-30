@@ -1,4 +1,4 @@
-v_france_select0 | gedacht | [one cool drop] Ach. [silken reproach, end let fall] An mich gedacht? | -
+v_france_select0 | mich | [light and cool, silken reproach on mich] Auch mal an mich gedacht? | - | speed=quick
 v_france_select1 | Noch | [light as foam, tiny warning lift on Noch] Noch hab ich gute Laune. | -
 v_france_select2 | Zauberwort | [obliging, little correcting lift on Zauberwort] Und das Zauberwort? | -
 v_france_select3 | überhören | [candid, almost merry, überhören lightly tossed away] Ich wollte Sie gerade überhören. | -
