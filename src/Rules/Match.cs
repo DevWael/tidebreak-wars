@@ -58,7 +58,8 @@ public sealed partial class Match
         if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom); else if (setup.SeaFrom > 0) map.Clock.Begin(setup.SeaFrom);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
         World.MoneyIsFree = UnlimitedMoney;
-        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar)); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
+        if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~(Wit.Room | Wit.Musters | Wit.HelpsFar | Wit.Shelters | Wit.LeavesFire)); // missions are laid out by hand, and some became harder with it: docs/battle-look.md, docs/player.md, docs/veteran.md
+        for (int p = 0; p < Players.Length; p++) if (setup.Players[p].Computer != null) (World.Wits[p], Players[p].Purse) = (World.Wits[p] & ~Wit.Closes, Purse.Everybody); // both rules cost computers matches on Storm Coast: docs/arrive-together.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
         Array.Fill(Owner, -1);
@@ -151,7 +152,7 @@ public sealed partial class Match
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
         else if (Isle != null && Mission == null) { LeaveWrecks(); ForgetTrucks(); EndOfIsle(); }
         else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
-        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) FindWinner(); RunHarbour(); ShowLastBuildings(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) { RunCollapse(); FindWinner(); } RunHarbour(); ShowLastBuildings(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -198,6 +199,7 @@ public sealed partial class Match
         AddGiants(ref hash);
         AddWild(ref hash);
         AddLastStand(ref hash);
+        AddCollapse(ref hash);
         AddSpies(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);

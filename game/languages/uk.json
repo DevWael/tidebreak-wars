@@ -685,7 +685,13 @@
   "Soviet Union and allies": "Радянський Союз і союзники",
   "{0} stops missiles nearby": "{0}: збиває ракети поблизу",
   "{0} sends {1} drones at once": "{0}: дронів за раз: {1}",
-  "{0} shoots {1} m far": "{0}: дальність {1} м"
+  "{0} shoots {1} m far": "{0}: дальність {1} м",
+  "Repairs go {0}% faster": "Ремонт швидший на {0}%",
+  "Defences cost {0}% less": "Оборона дешевша на {0}%",
+  "Defences take {0}% less damage": "Оборона: шкода їй -{0}%",
+  "Light vehicles cost {0}% less": "Легка техніка дешевша на {0}%",
+  "Infantry costs {0}% less": "Солдати дешевші на {0}%",
+  "Drones cost {0}% less": "Дрони дешевші на {0}%"
  },
  "commanders": {
   "Loretta Tarbrook": "Лоретта Тарбрук",
@@ -2274,7 +2280,8 @@
   "Unused money": "Гроші без діла",
   "Unit of the match": "Юніт матчу",
   "BUILT": "ГОТОВО",
-  "Enough money in {0}": "Грошей вистачить за {0}"
+  "Enough money in {0}": "Грошей вистачить за {0}",
+  "{0} m, {1} m at high water": "{0} м, на високій воді {1} м"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "Скує кригою за {1}: {0}",
@@ -4051,7 +4058,11 @@
   "The sea did not come, and the guests have gone home.": "Море не прийшло, і гості розійшлися по домівках.",
   "Bring the parcel into the fortress": "Доставте посилку до фортеці",
   "Hold it until the sea leaves": "Утримайте її, доки відійде море",
-  "Hold on until the sea comes": "Протримайтеся, доки прийде море",
+  "Hold the lever until water comes": "Залишайтеся біля важеля, доки прийде море",
+  "Hold the lever until water falls": "Залишайтеся біля важеля, доки відійде море",
+  "Stay here, the sea stops them": "Залишайтеся на Горі. Решту зробить море",
+  "Destroy the guns, guard the lever": "Знищіть гармати. Хтось лишається біля важеля",
+  "Destroy the guns": "Знищіть гармати",
   "Station Eleven": "Одинадцята станція",
   "The Wrong Light": "Не те світло",
   "I know every lighthouse on this coast. That one is not on my map.": "Я знаю на цьому березі кожен маяк. Цього на моїй мапі немає.",

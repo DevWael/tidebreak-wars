@@ -12,7 +12,8 @@ public sealed partial class Builder
     private const int Unsure = 4 * Minute;          // a unit that nobody has seen for this long does not count any more
 
     private readonly bool _many;
-    private readonly bool _presses;                 // it finishes what it begins: see Builder.Press.cs
+    private readonly bool _pressing;                // it finishes what it begins: see Builder.Press.cs
+    private bool _presses => _pressing || IsLast;
     private int _tideThen, _rival = -1, _measured, _chosenAt, _choose, _sent, _sentTo = -1;
     // For each player: how strong he is as far as it knows, what he does near its base and near those of its allies, how
     // many others press him, how often it has failed against him, and how much it likes to fight him without a reason.
@@ -143,6 +144,7 @@ public sealed partial class Builder
             int guess = Math.Min(30 + 3 * Math.Min(20, late), 3 + vents * (Math.Min(4, 1 + _world.Tick / (3 * Minute)) + Math.Min(5, late / 5)));
             // Whoever has just looked at his base knows better.
             if (_presses && _world.Tick - LookedAt(HomeOf(p)) < 90 * Second) guess /= 2;
+            if (IsLast) guess = 0; // it has looked, and there is no army behind the hill
             _power[p] = Math.Max((int)(seen[p] / OneStrong), guess * 2 / 3);
             _hurts[p] = _hurts[p] * 9 / 10 + (int)(near[p] / OneStrong);
             _hurtsAllies[p] = _hurtsAllies[p] * 9 / 10 + (int)(beside[p] / OneStrong);
@@ -264,7 +266,7 @@ public sealed partial class Builder
             _waited++;
             if (tide > 0) _army = Math.Max(_habits.Attack * 2 / 3, _army * 80 / 100);
         }
-        if (!land && !sea) return;
+        if (!land && !sea || IsTooEarly(sea)) return;
         int goal = Goal(Base, sea, false);
         if (goal < 0) return;
         // Slow ones stay at home when it is far: they would come one by one, or not at all.
@@ -274,8 +276,8 @@ public sealed partial class Builder
         if (keep > 0) ready = [.. ready.OrderByDescending(_world.SpeedOf).ThenBy(i => _world.Born[i]).ThenBy(i => i).SkipWhile(i => (keep -= _world.TypeOf(i).Cost) > 0)];
         if (ready.Length == 0) return;
         int size = Strength(ready) + Strength(_mine.Where(i => _role[i] == Post.Attacker && _world.Kind[i] == Mover.Ship == sea)), needed = Math.Max(Least, FearedThere() * 12 / 10 * Me.Bonus.Taken / 100) * _character.Army / 100, expects = needed;
-        needed = InCover(_presses ? Dares(needed, sea) : Math.Min(_army, needed), goal, ready);
-        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? Math.Min(6, needed) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
+        needed = First(InCover(_presses ? Dares(needed, sea) : Math.Min(_army, needed), goal, ready));
+        if (_presses ? !IsArmy(Strength(ready), size, needed, sea) : size < (sea ? First(Math.Min(6, needed)) : needed) && Me.Supply < Math.Min(108, 324 / _match.Players.Length)) { if (land) AskForArmy(goal, ready, expects); return; }
         int target = Goal(Base, sea, size >= StrongNow || _presses && IsStronger(size));
         if (target < 0 || land && (!IsFit(ready) || !HasLooked(target))) return;
         if (land && Feigns(ready, target)) return;

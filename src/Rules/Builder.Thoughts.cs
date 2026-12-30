@@ -19,7 +19,12 @@ internal enum Thought
     Hands = 32,
     /// <summary>On a large map its armies gather before they attack against a single enemy too, and it finishes what it has won: Builder.Press.cs.</summary>
     Gathers = 64,
-    All = -1,
+    /// <summary>A match that it has clearly won it ends, at every tide: Builder.Ends.cs.</summary>
+    Ends = 128,
+    All = 255,
+    // Trials: only the match tool gives them to anybody.
+    /// <summary>As Hands, with money that has an end, on a large map.</summary>
+    Places = 512,
 }
 
 // Which computer has which thoughts. Many others were tried and brought nothing: docs/clever.md has the list, with the numbers.
@@ -31,7 +36,7 @@ public sealed partial class Builder
     private readonly Thought _thoughts;
 
     // Missions were weighed without them.
-    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission == null && level >= BotLevel.Hard ? Thought.All : Thought.None);
+    private static Thought Of(Match match, byte player, BotLevel level) => ThinksOf?.Invoke(match, player) ?? (match.Setup.Mission != null ? Thought.None : level switch { >= BotLevel.Hard => Thought.All, BotLevel.Medium => Thought.Ends, _ => Thought.None });
 
     /// <summary>For tests.</summary>
     internal Thought Thoughts => _thoughts;

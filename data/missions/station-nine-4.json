@@ -16,7 +16,7 @@
     {"side": 1, "army": "Nato", "colour": 1}
   ],
   "places": {
-    "camp": [938, 518, 18], "pier": [930, 556, 22], "bank": [822, 676, 18], "west-water": [788, 652, 12],
+    "camp": [938, 518, 18], "pier": [930, 556, 22], "bank": [822, 676, 18], "landing": [777, 692, 38], "west-water": [788, 698, 10],
     "west-gate": [842, 799, 24], "west-street": [880, 800, 20], "east-gate": [1142, 799, 24], "east-street": [1105, 800, 20], "east-bank": [1185, 850, 14],
     "square": [985, 840, 55], "market": [1068, 762, 14], "tower": [985, 800, 16],
     "south-road": [1008, 1075, 18], "south-gate": [1021, 915, 14], "south-west": [900, 960, 14], "ford": [1290, 805, 14], "north-ford": [1040, 640, 14],
@@ -35,18 +35,18 @@
     {"type": "strider", "player": 3, "count": 2, "at": "market", "tag": "guard"}
   ],
   "goals": [
-    {"id": "land", "text": "Land at the city by boat", "at": "bank", "by": "boat", "dock": "west-water"},
+    {"id": "land", "text": "Land at the city by boat", "at": "landing", "by": "boat", "dock": "west-water"},
     {"id": "west", "text": "Take the west gate", "at": "west-gate", "by": "boat", "dock": "west-water"},
     {"id": "both", "text": "Hold both gates at once", "at": "east-gate", "by": "bird", "dock": "east-bank", "stay": "west-gate"},
     {"id": "shift", "text": "Be the night shift", "at": "square", "seconds": 225},
     {"id": "sail", "text": "Bring the submarine to the quay", "at": "quay", "carry": "shirt"}
   ],
   "events": [
-    {"id": "start", "do": [{"goal": "land"}]},
+    {"id": "start", "do": [{"goal": "land"}, {"calm": 100}]},
     {"id": "quiet", "wait": 6, "do": [{"say": "usa", "text": "Soldiers into the boats, Commander. And quietly, please.", "mood": "whispers"}]},
     {"id": "loud", "when": [{"after": "quiet", "seconds": 9}], "do": [{"say": "egypt", "text": "GOOD LUCK, COMMANDER!", "mood": "shouts, then notices it"}]},
-    {"id": "closed", "when": [{"near": "bank", "who": "own", "least": 1}], "do": [{"say": "nine", "text": "The station is closed. Please come back in the morning.", "mood": "sleepy, polite"}]},
-    {"id": "ashore", "when": [{"near": "bank", "who": "own", "least": 3}, {"not": "inside"}], "do": [{"done": "land"}, {"goal": "west"}]},
+    {"id": "closed", "when": [{"near": "landing", "who": "own", "least": 1}], "do": [{"say": "nine", "text": "The station is closed. Please come back in the morning.", "mood": "sleepy, polite"}]},
+    {"id": "ashore", "when": [{"near": "landing", "who": "own", "least": 3, "out": true}, {"not": "inside"}], "do": [{"done": "land"}, {"goal": "west"}]},
     {"id": "help", "when": [{"after": "start", "seconds": 60}, {"alive": "own", "most": 12}, {"not": "hired"}], "every": [35, 32, 30, 28], "times": 25, "do": [
       {"send": {"type": "riflemen", "player": 0, "count": [2, 2, 3, 3], "at": "camp"}}, {"send": {"type": "missile-team", "player": 0, "count": [3, 3, 4, 4], "at": "camp"}}]},
     {"id": "boats", "when": [{"alive": "boat", "most": 0}, {"not": "hired"}], "wait": 10, "every": 45, "times": 8, "do": [{"send": {"type": "drawbridge", "player": 0, "at": "pier", "tag": "boat"}}]},

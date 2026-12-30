@@ -685,7 +685,13 @@
   "Soviet Union and allies": "União Soviética e aliados",
   "{0} stops missiles nearby": "{0}: detém mísseis por perto",
   "{0} sends {1} drones at once": "{0}: {1} drones de uma vez",
-  "{0} shoots {1} m far": "{0}: {1} m de alcance"
+  "{0} shoots {1} m far": "{0}: {1} m de alcance",
+  "Repairs go {0}% faster": "Consertos {0}% mais rápidos",
+  "Defences cost {0}% less": "Defesas custam {0}% menos",
+  "Defences take {0}% less damage": "Defesas sofrem {0}% menos dano",
+  "Light vehicles cost {0}% less": "Veículos leves custam {0}% menos",
+  "Infantry costs {0}% less": "Soldados custam {0}% menos",
+  "Drones cost {0}% less": "Drones custam {0}% menos"
  },
  "commanders": {
   "Loretta Tarbrook": "Loretta Tarbrook",
@@ -2230,7 +2236,8 @@
   "Unused money": "Dinheiro parado",
   "Unit of the match": "Melhor unidade da partida",
   "BUILT": "PRONTO",
-  "Enough money in {0}": "Dinheiro suficiente em {0}"
+  "Enough money in {0}": "Dinheiro suficiente em {0}",
+  "{0} m, {1} m at high water": "{0} m, {1} m na maré alta"
  },
  "battle: sea, news and weapons": {
   "{0} will freeze in in {1}": "{0}: o mar congela em {1}",
@@ -3891,7 +3898,11 @@
   "The sea did not come, and the guests have gone home.": "O mar não veio, e os convidados foram para casa.",
   "Bring the parcel into the fortress": "Leve a encomenda à fortaleza",
   "Hold it until the sea leaves": "Aguente ali até a maré descer",
-  "Hold on until the sea comes": "Aguente até o mar subir",
+  "Hold the lever until water comes": "Fique na alavanca até o mar subir",
+  "Hold the lever until water falls": "Fique na alavanca até a maré descer",
+  "Stay here, the sea stops them": "Fique no Monte. O mar faz o resto",
+  "Destroy the guns, guard the lever": "Destrua os canhões. Alguém fica na alavanca",
+  "Destroy the guns": "Destrua os canhões",
   "Station Eleven": "Estação Onze",
   "The Wrong Light": "A luz errada",
   "I know every lighthouse on this coast. That one is not on my map.": "Conheço todos os faróis desta costa. Esse aí não está no meu mapa.",

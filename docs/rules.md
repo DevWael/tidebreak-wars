@@ -112,6 +112,7 @@ Three numbers that were the same for a long time and are not any more:
 
 - **`Role.Vessel`** is for the ships of the arsenal. Like a `Warrior`, a ship of one country comes on top of those of its union and replaces none.
 - **The effect `flare`** of an ability sends a light over the nearest enemy building that the side knows of and that its own gun reaches. The place is seen as long as the light burns. `EventKind.FlareUp` tells both sides, and the light and its edge are drawn for both. It fires by itself when the gun is ready and has nothing to shoot at.
+- **At high water** whatever floats, ships and piers, reaches 25% further: `world.IsHighWater`, `world.RangeAtHighWater(player, type)`. `world.RangeOf(i)` has it in already. See [sea-power.md](sea-power.md).
 - **The wake** follows `reach_mm`, so a small boat draws a small one.
 - **No hull has a radius of more than 4.5 m:** the narrowest lane at low water is 14 m wide.
 
@@ -136,7 +137,7 @@ The ships of the countries can do more, in `World.Vessels.cs`. All of it hangs o
 
 | File | What |
 | --- | --- |
-| `World.March.cs` | A group with an attack-move goes together, with ranks |
+| `World.March.cs` | A group with an attack-move goes together, with ranks, and closes up on the last 400 m: [arrive-together.md](arrive-together.md) |
 | `World.Answer.cs` | Fire from out of reach, and buildings that are shot at |
 | `World.Care.cs`, `Match.Care.cs` | Out of red areas, and home for repairs (`SetCare`) |
 | `World.Wits.cs` | A switch for each of these, for each player. Only the match tool uses it |
@@ -465,6 +466,8 @@ Shield Packs are strong against soldiers and weak against tanks. Leaf Nets are f
 - **An oil refinery** (`Role.OilRefinery`, `Match.Oil.cs`) earns by itself, each further one of the same base less: 100, 75, 55, 40, then 30 percent (`match.OilShareOf`, `NextOilShare`). Where there is gold an extractor earns 75% of what it does elsewhere (`IncomeOf` says how much), so that all sources together bring about as much as vents alone did. When it falls it hurts everything within 13 m of its walls at once and burns there for nine seconds (`match.Blazes`). One can light the next.
 - **Computers** (`Builder.Gold.cs`) build a gold refinery behind the first extractor, or before it when there is no vent to have, and oil later. Medium and better send guards after whoever hunts a truck, and raid trucks of others that they have seen a moment ago. A computer without a vent that has gold or oil is not ruined: it goes on as usual.
 
+**When money is short** (below 60) one job gets it until it is ready, `player.Turn`: a new main building, then what earns, then the base, then all else by turns (`Match.Purse.cs`). Only people have this rule: for computers, and for people before 0.27, all share it and crawl: [arrive-together.md](arrive-together.md).
+
 **In a job's way.** `job.State` says why it does not go on: no money, no place left in the match (`Match.MostThings`, 4,000 units and buildings of all players; an army itself has no limit), a needed building was lost, or a tank that waits inside for low water.
 
 **Unlimited money.** `MatchSetup.UnlimitedMoney` fills every player up to `Match.Plenty` in each tick. Prices are still paid and counted in `Spent`. Ask `match.UnlimitedMoney`, which is false in a match without bases.
@@ -604,6 +607,7 @@ Smoke, repairs, a photo, a sea that is held, and three more: [powers.md](powers.
 `MatchSetup.Sea` is `Normal`, `Slow`, `VerySlow`, `LowWater` or `HighWater`. The rules take Normal when nobody says anything, so tests and measurements are about the eight-minute tide. The game chooses Slow (`MatchChoice.UsualSea`).
 
 - **The map carries the tide of its match:** `world.Map.Clock`, a `SeaClock` (SeaClock.cs). Ask it for `Phase`, `Level`, `TicksUntil`, `TicksToNextPhase` and `SinceLeft`, and never the static class `Tide`: that one holds the numbers of the normal tide only. Matches with different tides run side by side in one process.
+- **Where the tide begins:** `MatchSetup.SeaFrom`, a second of the normal tide. The rules take 0, low water. The game takes 300 for the usual match (`MatchChoice.SeaBegins`): the sea leaves from minute 3, and the low ground is open from minute 6 to 11. Why: [middle-game.md](middle-game.md).
 - The map keeps its closed times in ticks of the normal tide, and the clock turns them into real ticks and back, to the tick.
 - **A sea that stands still never opens what it closes.** The map marks each cell as always or never closed when it is made, so `EverOpen`, `NeverCloses`, `Region`, routes and the way to safety are right by themselves. Times to wait are `SeaClock.Never`, which is `int.MaxValue`: ask `Clock.Still` before you add something to one. `Map.IsTidal` still says where the low ground is.
 - **Wait for the sea** is done at once when the sea stands still. The game does not even give the order, and says why.
