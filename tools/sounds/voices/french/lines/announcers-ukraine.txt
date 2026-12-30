@@ -4,7 +4,7 @@ a_ukraine_losing0 | assis | [disbelief, jumps up] Ils vont gagner, [incredulous,
 a_ukraine_flood_soon0 | Grimpez | [two quick calls, second one higher] L'eau ! L'eau ! [the peak, leaps up on the last Grimpez] Grimpez, mais grimpez ! [held up there, bright and hard] Dix secondes ! | -
 a_ukraine_ebb_soon0 | large | [rolls down the stairs, fast] La mer se sauve ! [low bounce, hard on large] Les bateaux, filez au large ! [last step, drops off] Dix secondes ! | -
 a_ukraine_flood0 | partout | [splash, up and out] Marée haute ! [swings her legs, sing-song up to partout] Les bateaux, ça passe partout ! | -
-a_ukraine_ebb0 | faire | [plops down, amused, low] Marée basse ! [cheeky, tilts up, then down on faire] Un pont ? Pour quoi faire ? | -
+a_ukraine_ebb0 | faire | [plops down, amused, short] Marée basse ! [cheeky, tilts up, higher on faire] Un pont ? Pour quoi faire ? | -
 a_ukraine_tide_risk0 | remonte | [quick and bright, no breath first] Les véhicules sont dans l'eau ! [shoves from below, higher on the last remonte] On remonte, on remonte ! | -
 a_ukraine_ship_risk0 | large | [scolding, sharp] Les bateaux, c'est pas un parking ! [the peak, thrown far out on large] Allez, au large ! | -
 a_ukraine_ship_aground0 | pousse | [bumps into it, short and high] Planté, le bateau ! [quick idea, sparkling on pousse] On le pousse ? [a stop, then honest, much lower] Non. On peut pas. | -
@@ -18,35 +18,35 @@ a_ukraine_vent_taken1 | geyser | [drumming, pitch climbing to geyser] On a le ge
 a_ukraine_vent_lost0 | geyser | [shout across the yard] Hé ! [half laughing, offended, high on geyser] Ils nous ont piqué le geyser ! | -
 a_ukraine_vent_lost1 | arranger | [pops short like a bulb] Le geyser, envolé ! [one short nod, then grins low on arranger] Bon. On va arranger ça. | -
 a_ukraine_vent_threat0 | balai | [wide awake, jumps up] Ils tournent autour du geyser ! [flaps it away, sharp on balai] Allez, du balai ! | -
-a_ukraine_attacked0 | nôtres | [grabs him, one rush up to nôtres] Hé, ils attaquent les nôtres ! [short, pushed forward] On y va, chef, on y va ! | Hé, ça va mal pour les nôtres ! On y va, chef, on y va !
-a_ukraine_base_attacked0 | rien | [far too loud, sharp] La base est attaquée ! [one deaf note, loudest on rien] Hein ? J'entends plus rien ! | Ça cogne à la base ! Hein ? J'entends plus rien !
-a_ukraine_hq_danger0 | dedans | [wide awake, over the noise] Le QG penche ! [fast, almost a laugh, loudest on dedans] Et moi, je suis dedans ! [one short hard call] À l'aide ! | -
+a_ukraine_attacked0 | nôtres | [grabs him, one rush up to nôtres] Ça chauffe pour les nôtres ! [short, pushed forward] On y va, chef, on y va ! | -
+a_ukraine_base_attacked0 | ouverte | [far too loud, sharp] Ça cogne à la base ! [indignant, racing up to ouverte] Qui a laissé la porte ouverte ? | - | moment=There is a banging on every wall. You lean out between two cables and ask the whole house who was the last one at the door.
+a_ukraine_hq_danger0 | dedans | [wide awake, over the noise] Le QG penche ! [fast, almost a laugh, loudest on dedans] Et moi, je suis dedans ! [one short hard call] Vite, un cric ! | - | moment=The floor tilts, and you hold two cables together above your head so that the line stays open. He should come and bring something to prop it up.
 a_ukraine_building_lost0 | câblé | [bright start, breaks off surprised] Il s'est écroulé, le bâtiment. [softer, a step lower on câblé] C'est moi qui l'avais câblé... | -
 a_ukraine_command_lost0 | ligne | [the ball lies still, low, no bounce] Le QG est par terre. [checks, a small catch on ligne] Mais moi, je suis en ligne ! [flares up, stubborn] Si, si ! | -
 a_ukraine_unit_lost0 | moins | [tiny, through her teeth] Aïe. [dull, no spring, sinks on moins] On est un de moins. | -
 a_ukraine_ship_lost0 | beau | [slips under, trailing] Il a coulé, le bateau... [half smile, voice bends on beau] Salut, mon beau. | -
-a_ukraine_air_lost0 | rien | [lands flat, short] L'avion est tombé. [waits for a reply, fades out on rien] J'appelle, j'appelle... rien. | -
-a_ukraine_air_raid0 | Attrapez-les | [very fast, sharp] Des avions ennemis ! [short, on the run] Là-haut ! [wide, highest, to everybody] Attrapez-les ! | Regardez ! Là-haut ! Attrapez-les !
+a_ukraine_air_lost0 | rien | [lands flat, short] On a perdu un avion. [waits for a reply, fades out on rien] J'appelle, j'appelle... rien. | -
+a_ukraine_air_raid0 | Attrapez-les | [very fast, sharp] Ils ont des avions ! [short, on the run] Là-haut ! [wide, highest, to everybody] Attrapez-les ! | -
 a_ukraine_submarine0 | sous-marin | [short hiss, then thrilled, low on sous-marin] Chut ! Un sous-marin ! [lower, very fast, close] Juste là-dessous, vous entendez ? | -
 a_ukraine_bridge_down0 | souder | [short, drops in the middle] Il a cassé, le pont ! [hunting around, bright rise to souder] Qui a pris le poste à souder ? | -
-a_ukraine_capturing0 | bâtiment | [pure disbelief, skids up on bâtiment] Mais ils nous volent le bâtiment ! [lower, consonants popping] Allez, dehors ! | -
+a_ukraine_capturing0 | serrure | [pure disbelief, skids upward] Ils nous volent le bâtiment ! [practical, faster, sharp on serrure] Vite, changez la serrure ! | - | moment=Somebody is unscrewing your name plate from the door, and in seconds the house is theirs. You already hold the new lock out of the window.
 a_ukraine_captured0 | bâtiment | [out of breath, triumphant on bâtiment] On l'a, le bâtiment ! [admiring, then flicked away, light and quick] C'est joli, ici ! Fastoche ! | -
 a_ukraine_hacked0 | piraté | [electric jolt upwards on piraté] On m'a piraté un bâtiment ! [tumbles down, insulted, then a quick grin] Non mais oh ! J'y vais ! | -
 a_ukraine_ready0 | Attrapez | [chirps it, bright] Et hop, un bâtiment ! [little throw, high] Attrapez ! | -
 a_ukraine_special_ready0 | moi | [starts before her breath, soars] L'unité spéciale est prête ! [squeaks with pride, highest on moi] Et les boulons, c'est moi ! | -
-a_ukraine_no_money0 | vis | [rattles it, cheerful] On n'a plus un rond ! [serious, tiny, rests on vis] Ah, si : une petite vis. | -
+a_ukraine_no_money0 | vis | [rattles it, cheerful] On n'a plus un rond ! [a stop, then beams, vis held up high] Ah, si : une petite vis ! | -
 a_ukraine_low_power0 | centrale | [flickers, falls in jerks] Le courant lâche ! [clear, pushed hard on centrale] Une centrale, vite, vite ! | -
 a_ukraine_bad_place0 | place | [short and bright, down on place] Non, y a pas la place ! [slides it over, up] Un peu plus loin ! | -
 a_ukraine_job_cancelled0 | annule | [one flick, skipping on annule] On annule ! [bounces off the wall] Fastoche ! | -
 a_ukraine_sold0 | double | [short and flat, a slap] Vendu ! [teasing, dances upward to double] Moi, j'aurais demandé le double ! | -
 a_ukraine_repair_start0 | tournevis | [muffled and low, from inside a wall] Je répare ! Fastoche ! [puzzled, climbing to tournevis] Il est où, mon tournevis ? | -
-a_ukraine_enemy_power0 | monstre | [grin gone, fast, hard on monstre] Ils ont une arme, là-bas, un vrai monstre ! [springs forward, a tone lower] On va la casser ! | Ils ont un truc, là-bas, un vrai monstre ! On va le casser !
-a_ukraine_enemy_ready0 | Dispersez-vous | [jumps up, cold drop at the end] Leur arme est prête ! [racing, wide, hard on Dispersez-vous] Dispersez-vous, allez, allez ! | Leur machine est prête ! Dispersez-vous, allez, allez !
+a_ukraine_enemy_power0 | monstre | [grin gone, fast, hard on monstre] Ils ont une superarme, un vrai monstre ! [springs forward, just as loud] On va la casser ! | Ils ont une machine, un vrai monstre ! On va la casser !
+a_ukraine_enemy_ready0 | Dispersez-vous | [jumps up, cold drop at the end] Leur superarme est prête ! [racing, wide, hard on Dispersez-vous] Dispersez-vous, allez, allez ! | Leur machine est prête ! Dispersez-vous, allez, allez !
 a_ukraine_strike0 | rouge | [loud, running up] Ça nous tombe dessus ! [sprints, rouge flung highest] Dégagez du cercle rouge ! | -
-a_ukraine_strike_stopped0 | Raté | [bursts, air rushing out on Raté] Raté, leur frappe ! [quick check upward, then a wobbly laugh] Tout le monde est là ? Fastoche ! | -
-a_ukraine_power_ready0 | bouton | [storms in, proud and loud] Notre arme est prête ! [brakes hard, light steps onto bouton] Euh... doucement avec le bouton. | Notre machine est prête ! Euh... doucement avec le bouton.
+a_ukraine_strike_stopped0 | pschitt | [bursts, air rushing out] Raté, leur machin ! [laughs into it, fizzing on pschitt] Ça a fait pschitt ! [quick, bright, wobbling with relief] Fastoche ! | -
+a_ukraine_power_ready0 | bouton | [storms in, proud and loud] Notre superarme est prête ! [brakes hard, light steps onto bouton] Euh... doucement avec le bouton. | Notre machine est prête ! Euh... doucement avec le bouton.
 a_ukraine_choose_target0 | doigt | [tilts up, waiting] Allez, montrez ! [two light taps, up on doigt] Du doigt ! [draws a circle, slower] N'importe où sur la carte ! | -
-a_ukraine_launched0 | vole | [bursts with joy, high] Elle vole ! [chases it upward, faster, up on vole] Notre arme, elle vole ! [all air gone, small] ...Ah oui, quand même. | Elle vole ! Elle vole vraiment ! ...Ah oui, quand même.
-a_ukraine_our_strike_stopped0 | soirées | [furious, short, stamped down] Ils ont arrêté notre frappe ! [wails, high on soirées] J'y ai passé trois soirées ! | - | moment=They caught it halfway. You throw your cap on the floor: three evenings of work, and nobody even saw it fly to the end.
+a_ukraine_launched0 | vole | [bursts with joy, high] Elle vole ! [chases it upward, faster, up on vole] Notre superarme, elle vole ! [all air gone, very quiet] ...Ah, quand même. | Elle vole ! Notre machine, elle vole ! ...Ah, quand même.
+a_ukraine_our_strike_stopped0 | soirées | [furious, short, stamped down] Notre superarme est pas arrivée ! [wails, high on soirées] J'y ai passé trois soirées ! | Notre machine est pas arrivée ! J'y ai passé trois soirées ! | moment=They caught it halfway. You throw your cap on the floor: three evenings of work, and nobody even saw it fly to the end.
 a_ukraine_victory0 | gagné | [bursts open, very bright on gagné] On a gagné ! [again, louder, a whole octave higher] On a gagné ! [jumping, words bumping together] Mettez la musique ! [higher, laughing] Plus fort ! [voice gives out on top] Encore plus fort ! | -
 a_ukraine_defeat0 | Ensemble | [all bounce gone, low] On a perdu. [nods to herself, breath shaking] Bon. Bon... [picks up, first small spring] Tenez, un tournevis. [steady, lifting bit by bit] On va réparer ça. [quiet, right beside him, close] Ensemble. | -

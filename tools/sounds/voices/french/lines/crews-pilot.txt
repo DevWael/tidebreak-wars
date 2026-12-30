@@ -18,4 +18,4 @@ v_pilot_ability1 | photo | [generous, posing, long round photo] Vous voulez une 
 v_pilot_ability2 | ça | [chatty and level, ça rolls out lazily] Moi, je me gare comme ça. | Moi, je conduis comme ça.
 v_pilot_retreat0 | route | [cool by a thread, quick, route cut short] Déjà en route. | Je rentre, là.
 v_pilot_retreat1 | monnaie | [tossed back lightly, monnaie left hanging] Gardez la monnaie. | Ça ira pour aujourd'hui.
-v_pilot_retreat2 | avant | [warm praise, a shade too kind] Bonne idée. [cool, avant lazy and long] Je l'ai eue avant. | Bonne idée. C'était la mienne.
+v_pilot_retreat2 | vous | [warm praise, a shade too kind] Bonne idée. [cool, vous lazy and long] Je l'ai eue avant vous. | Bonne idée. C'était la mienne.

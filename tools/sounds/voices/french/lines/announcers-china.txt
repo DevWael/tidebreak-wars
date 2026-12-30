@@ -9,7 +9,7 @@ a_china_tide_risk0 | hauteurs | [loud, clipped] Les véhicules, l'eau arrive ! [
 a_china_ship_risk0 | large | [sharp, level, running on] Il n'y a pas assez d'eau ! [the peak, pushed far out on large] Les bateaux, au large ! | -
 a_china_ship_aground0 | échoué | [puts the chalk down, level on échoué] Un bateau s'est échoué. [short, over his glasses, up] Pourquoi ? [scribbled low, half to himself, small] Ce sera à l'examen. | -
 a_china_tank_drowned0 | cher | [quiet, short word ending] Un véhicule s'est noyé. [page closing, slow weight on cher] C'est une leçon qui coûte cher. | -
-a_china_sea_stopped0 | récréation | [flat, reading the register] Le bâtiment est inondé. [gives in, light as a bell on récréation] Tout le monde en récréation ! | -
+a_china_sea_stopped0 | récréation | [gives in, light as a bell on récréation] Tout le monde en récréation ! [dry, reading the register] Le bâtiment est inondé. | -
 a_china_ice_risk0 | mince | [one hard crack, loudest on mince] Trop mince, la glace ! [flat, straight forward, very fast] Les véhicules, on sort ! | -
 a_china_ice_ship_risk0 | dehors | [urgent, vowels cut off] Le port est en train de geler ! [hard, peak on dehors] Les bateaux, dehors ! | -
 a_china_ice_broken0 | faux | [reads it slowly, no colour, even] Un véhicule est sous la glace. [honest, low, lands on faux] Mon calcul était faux. | -

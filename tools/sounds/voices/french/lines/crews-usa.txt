@@ -1,7 +1,7 @@
 v_usa_select0 | soleil | [big lazy hello, swings to soleil] Salut, rayon de soleil ! | -
 v_usa_select1 | mâche | [full cheek, muffled, long on mâche] Minute. Je mâche. | -
 v_usa_select2 | mangé | [a little too innocent, bright on mangé] J'ai tout mangé ! [quick push, ends wide open] Allez-y ! | -
-v_usa_select3 | sandwich | [neighbourly, stretched wide] Je vous écoute. [drops low, protective, weight on sandwich] Pas touche au sandwich. | -
+v_usa_select3 | sandwich | [neighbourly, lazy, mouth half full] Je vous écoute. [drops low, protective, weight on sandwich] Pas touche au sandwich. | -
 v_usa_move0 | prends | [hungry swoop up, snatches on prends] Oh, ça, je prends ! | -
 v_usa_move1 | creuse | [drawls it, dreamy and round on creuse] Ça creuse. [snaps awake, short] On y va ! | -
 v_usa_move2 | arrête | [casual, light, half aside] Si je vois des frites, [settled, sunny, lands on arrête] je m'arrête. | -

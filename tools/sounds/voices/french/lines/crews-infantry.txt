@@ -18,4 +18,4 @@ v_infantry_ability1 | signature | [clerk's flat drone, stamps down on signature]
 v_infantry_ability2 | attend | [bends close, rough and tender, leans on attend] On s'attend, d'accord ? | On reste ensemble.
 v_infantry_retreat0 | personne | [barks, worry roughens personne] On laisse personne ! | Tout le monde rentre !
 v_infantry_retreat1 | bras | [quiet, breath spent, leans on bras] Donnez-lui le bras. | Aidez-le un peu.
-v_infantry_retreat2 | signé | [corrects them, jogging, words shaken] On court pas ! [reads it out loudly, signé stamped flat] C'est un congé signé ! | On court pas ! On est en congé !
+v_infantry_retreat2 | congé | [corrects them, jogging, words shaken] On court pas ! [rings it out, bright on congé] On est en congé ! | On court pas ! On marche vite !

@@ -29,16 +29,16 @@ a_usa_air_lost0 | vide | [falls in three small steps] On a perdu un avion. [look
 a_usa_air_raid0 | tête | [sharp and low, no warm-up] Des avions ennemis ! [jumps on tête, hard] Levez la tête, capitaine ! | Regardez, là-haut ! Levez la tête, capitaine !
 a_usa_submarine0 | connais | [low, hardly moving his lips] Y a un sous-marin. [darker, close, little air, sinks on connais] Ce bruit-là, je le connais. | -
 a_usa_bridge_down0 | ailleurs | [matter of fact, dips low] Le pont, il est tombé. [ambles up, settles on ailleurs] On passera ailleurs. | -
-a_usa_capturing0 | dehors | [growls it, building up] Ils nous prennent un bâtiment ! [lower, shoves them out on dehors] Fichez-les-moi dehors ! | -
+a_usa_capturing0 | porte | [growls it, building up] Ils nous prennent un bâtiment ! [firm, shoves it shut on porte] Fermez-leur la porte ! | - | moment=People with toolboxes walk down your corridor and try the handles. In seconds the house is theirs, unless somebody turns the key.
 a_usa_captured0 | porte | [pleased, swings up] Le bâtiment est à nous. [mutters like a buyer, warm on porte] Belle porte, dites donc. | -
 a_usa_hacked0 | éteint | [puzzled, slower on éteint] Ils nous ont éteint un bâtiment. [settles him with a low hum] Ça va revenir. | -
 a_usa_ready0 | prêt | [easy ripple, warm lift on prêt] Le bâtiment est prêt, capitaine. | -
-a_usa_special_ready0 | bâche | [proud, chest wide, swells] L'unité spéciale est prête. [lighter, calls over his shoulder, up on bâche] Allez, enlevez la bâche ! | -
+a_usa_special_ready0 | prête | [lighter, calls over his shoulder] Allez, enlevez la bâche ! [proud, chest wide, swells up to prête] L'unité spéciale est prête ! | -
 a_usa_no_money0 | sou | [rueful, sou long and low] Y a plus un sou, capitaine. [shrugged off, a bit brighter] Il y a du café. | - | speed=normal
 a_usa_low_power0 | centrale | [no smile, serious, flat] On manque de courant. [clear, rises on centrale] Faites-nous une centrale. | -
 a_usa_bad_place0 | poil | [friendly, short tap] Là, ça tiendra pas. [slides along, light on poil] Décalez d'un poil. | -
 a_usa_job_cancelled0 | mal | [light, over quickly] On annule. [soft roll, bottom on mal] Y a pas de mal. | -
-a_usa_sold0 | prix | [dry, even, like counting] Vendu, capitaine. [satisfied, drops and stops on prix] On en a tiré un bon prix. | -
+a_usa_sold0 | vendu | [satisfied, slow roll upwards] On en a tiré un bon prix : [dry stamp on vendu, then easy] vendu, capitaine ! | -
 a_usa_repair_start0 | occupe | [rolls up, relaxed] On répare. [occupe low, warm and long] Laissez, on s'en occupe. | -
 a_usa_enemy_power0 | énorme | [cold, uncle gone, weight on énorme] Ils ont une arme énorme, en face. [quieter still, very firm] Faut pas la laisser debout. | Ils ont une machine énorme, en face. Faut pas la laisser debout.
 a_usa_enemy_ready0 | prête | [drops to the bottom, plants prête] Leur arme est prête. [no breath between, steady] Ça peut partir d'une seconde à l'autre. | Leur machine est prête. Ça peut partir d'une seconde à l'autre.

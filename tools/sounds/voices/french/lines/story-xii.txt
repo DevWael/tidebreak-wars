@@ -29,7 +29,7 @@ m_xii2_tent20 | seule | [slower with every word] Quarante paires de pantoufles. 
 m_xii2_tent31 | oreiller | [whisper with a hop in it] La poignée. [amused, oreiller drops lower] Sous l'oreiller. [off again, nothing special] Où voulez-vous qu'elle soit ? | -
 m_xii2_bed-again1 | mieux fait | [hurried, flapping along] Refaites le lit comme il était. [one full stop] Non. [muttering, mieux fait pushed up] Il était mieux fait que ça. | -
 m_xii2_made1 | thé | [small and satisfied] Voilà. [softer, a little guilty, warm on thé] Je lui ai laissé un thé. [fading, quick and kind] C'est la moindre des choses. | -
-m_xii2_elegant4 | aussi | [sings it across the roofs] Quel camp charmant, Commandant ! [dips, velvet over the pin in aussi] Votre poignée aussi était sous l'oreiller. | -
+m_xii2_elegant4 | oreiller | [sings it across the roofs] Quel camp charmant, Commandant ! [dips, sweet, then sharp on oreiller] Vous aussi, vous rangez votre poignée sous l'oreiller. | -
 m_xii2_swapped0 | échanger | [tired, sinking all the way] Donc, on a passé une nuit blanche... [works it out, échanger deflates] Pour échanger. | -
 m_xii2_caught2 | poignée de porte | [long, delighted, no shame] Ah. [strolling tone, very bright] Je faisais simplement une promenade. [tiny stop, poignée de porte added quite calmly] Avec une poignée de porte. | -
 m_xii2_both2 | éternue | [thick whisper, two heavy steps] On a les deux. Marchez. [pinched through the nose, éternue rising] Et que personne n'éternue. | -
@@ -40,7 +40,7 @@ m_xii2_wedding0 | ouvert | [bursts out, voice cracking] Le beau buffet ?! [wails
 m_xii3_briefing0 | grue | [announces the state of things, chest full] Le phare s'est couché sur notre porte. [wounded, softer] Je lui ai demandé gentiment. [thumps each word, grue hardest] Il faut une grue ! | -
 m_xii3_briefing1 | canons | [generous, wide and warm] J'ai une grue. [a sigh of deep sympathy] Hélas... [light, in passing, canons smaller still] j'ai aussi des canons. | J'ai une grue. Hélas... j'ai aussi du monde.
 m_xii3_briefing2 | tire pas | [no smile for once, firm on tire pas] Là où je sers le thé, on ne tire pas. [lighter, moving again] Je suis très strict là-dessus. | Là où je sers le thé, on ne crie pas. Je suis très strict là-dessus.
-m_xii3_comes0 | bougez plus | [calls while passing by, bougez plus stretched lightly] Ne bougez plus, et j'arrive. [professional pride, quick and neat] Je cours pas après le client. | -
+m_xii3_comes0 | client | [calls while passing by, bright and quick] Bougez pas, j'arrive. [professional pride, neat, firm on client] Je cours pas après le client. | -
 m_xii3_go3 | thé | [headline voice, very sure] Ces canons ne ratent jamais rien. [one stop, lower, all dignity on thé] Sauf à l'heure du thé. | Ces messieurs ne ratent jamais rien. Sauf à l'heure du thé.
 m_xii3_stands3 | Cinq | [brisk, breathless, all in one] Buvez vite. Après, j'ai ces messieurs des canons. [hushed gossip, shocked, leans on Cinq] Cinq sucres chacun. | Buvez vite. Après, j'ai ces messieurs de la colline. Cinq sucres chacun.
 m_xii3_inside5 | amoureuse | [slow and dry, tasting each word] Vous êtes entrés derrière un plateau de thé. [cooler, one straight line] Je suis contrariée. [forgets her claws, amoureuse quietly true] Et un peu amoureuse. | -

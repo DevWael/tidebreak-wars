@@ -2,7 +2,7 @@ v_ship_select0 | matin | [level, matin gently lifted] Quel beau matin. | -
 v_ship_select1 | disiez | [polite and even, small lift on disiez] Vous disiez ? | -
 v_ship_select2 | attendra | [light regret, then resolved on attendra] Le thé attendra. | -
 v_ship_select3 | fauteuil | [smooth, bows down onto fauteuil] Prenez donc un fauteuil. | -
-v_ship_select4 | presque | [calm as a glass of water] La mer est patiente. [waits, then dry and small on presque] Moi, presque. | -
+v_ship_select4 | presque | [calm as a glass of water] L'océan est patient. [waits, then dry and small on presque] Moi, presque. | -
 v_ship_move0 | ancre | [clear lift on ancre, rest feather light] L'ancre, je vous prie. | -
 v_ship_move1 | promenade | [murmured, strolls down through promenade] Une petite promenade. | - | speed=normal
 v_ship_move2 | presse | [cool, half aside, presse lightly pressed] Rien ne presse. | -

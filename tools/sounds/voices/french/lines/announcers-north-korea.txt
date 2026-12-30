@@ -1,6 +1,6 @@
 a_north-korea_welcome0 | fois | [chin up, one tight note] Mes respects, Commandant. [level report, too proud] J'ai astiqué le micro. [slips out, small, corrected on fois] Deux fois. | -
 a_north-korea_winning0 | uniforme | [bright fanfare, held in check] La victoire est proche, Commandant ! [bursting, runs away, highest on uniforme] J'ai repassé mon uniforme ! | -
-a_north-korea_losing0 | programme | [high wire, no wobble, level] L'ennemi est sur le point de gagner ! [faster, pitch escaping on programme] Ce n'est pas au programme ! | Ils sont sur le point de gagner ! Ce n'est pas au programme !
+a_north-korea_losing0 | programme | [high wire, no wobble, level] Ils sont sur le point de gagner ! [faster, pitch escaping on programme] Ce n'est pas au programme ! | -
 a_north-korea_flood_soon0 | hauteurs | [bugle call, rising] L'eau avance ! [exact, a tone higher] Dix secondes ! [highest on hauteurs, forgets to breathe] Tous sur les hauteurs ! | -
 a_north-korea_ebb_soon0 | large | [top note, marching down] La mer bat en retraite ! [lower, hard on large] Navires, au large ! [lowest, snapped shut] Dix secondes ! | -
 a_north-korea_flood0 | ému | [reads the watch, neat and level] Marée haute. [approves, crisp] Ponctuelle. [voice softens, stumbles, small on ému] J'en suis... ému. | -
@@ -9,7 +9,7 @@ a_north-korea_tide_risk0 | Remontez | [stiff alarm, loud, one height] Véhicules
 a_north-korea_ship_risk0 | large | [quotes it, faster and faster] Un navire n'a rien à faire à terre ! [bare voice, peak on large] Au large ! | -
 a_north-korea_ship_aground0 | droit | [snaps upright, clear] Navire échoué ! [admiring, drifts upward on droit] Il se tient très droit. [catches himself, stern, pulled down low] C'est affreux. | -
 a_north-korea_tank_drowned0 | salué | [correct, but far too quiet] La mer a emporté un véhicule. [note bends on salué, stays bent] Il a... salué. | -
-a_north-korea_sea_stopped0 | laissez-passer | [formal complaint, even syllables] Bâtiment inondé. [scandalised, a step up on laissez-passer] La mer n'avait pas de laissez-passer. | -
+a_north-korea_sea_stopped0 | laissez-passer | [formal complaint, even syllables] La mer est entrée dans le bâtiment [scandalised, a step up on laissez-passer] sans laissez-passer ! | -
 a_north-korea_ice_risk0 | quittez | [tight, high, faster to the end] La glace se rompt ! [hoarse, straight, pushes hard on quittez] Véhicules, quittez la glace ! | -
 a_north-korea_ice_ship_risk0 | filez | [announced high and tight] Les navires gèlent ! [regulation voice, stiff and even] Sortez en rang ! [stops, everything breaks loose on filez] Non... filez ! | -
 a_north-korea_ice_broken0 | note | [flat voice, small crack in it] La glace a cédé. [halting, smaller] Un véhicule. [clings to the pen, low] Je le note. [quicker, smaller, on note] Je le note. | -
@@ -17,36 +17,36 @@ a_north-korea_vent_taken0 | signature | [clerk's tone, clear and level] Geyser a
 a_north-korea_vent_taken1 | souri | [announcement, chin high, even] Le geyser est à nous. [one note too high on souri, hurries down] J'ai souri. Officiellement. | -
 a_north-korea_vent_lost0 | reçu | [tidy, disappointed drop] Geyser perdu. [truly hurt, thin voice, tight on reçu] Ils n'ont pas laissé de reçu. | -
 a_north-korea_vent_lost1 | fois | [puzzled, voice slides upwards] Il nous manque un geyser. [each number counted, slower to fois] J'ai recompté trois fois. | -
-a_north-korea_vent_threat0 | autorisation | [stiff and high, sharp] Des inconnus au geyser ! [outrage climbs over the collar on autorisation] Sans autorisation ! [jumps up, quickly pulled down] Dehors ! | -
-a_north-korea_attacked0 | hiérarchie | [clipped, voice up] Unité attaquée ! [wobbles, pulled straight on hiérarchie] J'en informe la hiérarchie ! | Unité en difficulté ! J'en informe la hiérarchie !
-a_north-korea_base_attacked0 | bureau | [rings loud like a gong] Base attaquée ! [muffled, high, bravely complete, up on bureau] Je suis sous mon bureau, Commandant ! | Alerte à la base ! Je suis sous mon bureau, Commandant !
+a_north-korea_vent_threat0 | rendez-vous | [stiff and high, sharp] Ils approchent du geyser ! [outrage climbs over the collar on rendez-vous] Sans rendez-vous ! [jumps up, quickly pulled down] Vite ! | - | moment=They are standing at your money spring and nobody has an appointment. You look it up in the big book; the others must run.
+a_north-korea_attacked0 | hiérarchie | [clipped, voice up] Unité en difficulté ! [wobbles, pulled straight on hiérarchie] J'en informe la hiérarchie ! | -
+a_north-korea_base_attacked0 | bureau | [rings loud like a gong] Alerte à la base ! [muffled, high, bravely complete, up on bureau] Je suis sous mon bureau, Commandant ! | -
 a_north-korea_hq_danger0 | retiens | [full lungs, high and hard] Le QG menace de tomber ! [squeezed, under the load, biggest on retiens] Je le retiens, Commandant ! | -
 a_north-korea_building_lost0 | triste | [neat and level, folded hands] Bâtiment perdu. [low and real, slips on triste, then brisk] Je suis triste. Officiellement. | -
 a_north-korea_command_lost0 | debout | [proud line, splinters late, low] Le QG est perdu ! [slower, voice thin, searching the word] Je suis... [very straight, very small on debout] toujours debout. | -
 a_north-korea_unit_lost0 | rang | [short, eyes front, flat] Unité perdue. [measures it, thins out on rang] Il y a un vide dans le rang. | -
-a_north-korea_ship_lost0 | ordre | [lowered flag, soft edges] Navire perdu. [surprised, a little higher] Je me suis levé. [almost defiant, then quiet on ordre] Sans en avoir reçu l'ordre. | -
+a_north-korea_ship_lost0 | ordre | [sinks, soft consonants, even] Navire perdu. [surprised, a little higher] Je me suis levé. [almost defiant, then quiet on ordre] Sans en avoir reçu l'ordre. | -
 a_north-korea_air_lost0 | ciel | [chart voice, one step down] Avion perdu. [slides down, honest, open on ciel] Je regarde encore le ciel. | -
-a_north-korea_air_raid0 | désordre | [piercing and high, bolt upright] Avions ennemis ! [disgusted, tumbling fast, high on désordre] Dans un désordre complet ! [short, straight up] Regardez ! | Là-haut ! Dans un désordre complet ! Regardez !
-a_north-korea_submarine0 | pieds | [low, perfect diction] Sous-marin ennemi. [quieter, careful, lifts on pieds] Je marche sur la pointe des pieds. | C'est juste en dessous. Je marche sur la pointe des pieds.
+a_north-korea_air_raid0 | désordre | [piercing and high, bolt upright] Leurs avions arrivent, [disgusted, tumbling fast, high on désordre] et dans un désordre complet ! | -
+a_north-korea_submarine0 | pieds | [low, perfect diction] Un sous-marin. [quieter, careful, lifts on pieds] Je marche sur la pointe des pieds. | -
 a_north-korea_bridge_down0 | itinéraire | [one beat, matter of form] Le pont est hors service. [typewriter rhythm, secretly proud on itinéraire] J'ai déjà tapé un autre itinéraire. | -
 a_north-korea_capturing0 | crayons | [report at double speed, clipped] Ils prennent un bâtiment ! [private tragedy, voice breaks upward on crayons] Mes crayons sont dedans ! | -
 a_north-korea_captured0 | Toutes | [ceremony, broad and loud] Bâtiment capturé. [stiff, pride trembling underneath] J'ai toutes les clés. [too high, bitten off on Toutes] Toutes ! | -
 a_north-korea_hacked0 | éteint | [startled, voice jumps] Bâtiment piraté ! [mortified, rushes, trips on éteint] J'ai salué un écran éteint ! | -
 a_north-korea_ready0 | inspection | [white-glove neat, chin up, bright on inspection] Bâtiment prêt pour l'inspection. | -
 a_north-korea_special_ready0 | Applaudissez | [curtain up, clear and even] Unité spéciale prête ! [eager, faster, voice jumps] Applaudissez ! [straight again, smile still audible] Officiellement. | -
-a_north-korea_no_money0 | propre | [admits it, stiff and small] Fonds épuisés. [holds formation, then rises proudly on propre] Le coffre est vide, mais propre. | -
+a_north-korea_no_money0 | propre | [admits it, stiff and small] Le coffre est vide, [holds formation, then rises proudly on propre] mais il est propre. | -
 a_north-korea_low_power0 | centrale | [dimmed note, stiff] Courant faible ! [firm on centrale, then one small human lift] Il faut une centrale ! S'il vous plaît. | -
 a_north-korea_bad_place0 | excellent | [short and flat, stamped down] Interdit ici. [relieved, swings up on excellent] Mais là-bas : excellent. | -
 a_north-korea_job_cancelled0 | Officiellement | [one exact stroke, short clean end] Annulé. [stamps every syllable, tiny pleasure] Officiellement. | -
 a_north-korea_sold0 | casquette | [discreet, level, cut short] Bâtiment vendu. [conspiratorial, very quick, low on casquette] Le reçu est sous ma casquette. | -
 a_north-korea_repair_start0 | règle | [even march, no hurry] Les réparations ont débuté. [warmly exact, neat weight on règle] J'ai apporté ma règle. | -
-a_north-korea_enemy_power0 | règlement | [clipped report, breath too short] L'ennemi a construit une arme ! [outraged, voice cracks highest on règlement] C'est contre le règlement ! | Ils ont une machine géante ! C'est contre le règlement !
-a_north-korea_enemy_ready0 | mains | [too controlled, no vibration, level] Arme ennemie prête ! [insists higher, then control goes on mains] Ma voix est calme ! Mes mains... | Leur machine est prête ! Ma voix est calme ! Mes mains...
+a_north-korea_enemy_power0 | règlement | [clipped report, breath too short] Ils ont une superarme géante ! [outraged, voice cracks highest on règlement] C'est contre le règlement ! | Ils ont une machine géante ! C'est contre le règlement !
+a_north-korea_enemy_ready0 | mains | [too controlled, no vibration, level] Leur superarme est prête ! [insists higher, then control goes on mains] Ma voix est calme ! Mes mains... | Leur machine est prête ! Ma voix est calme ! Mes mains...
 a_north-korea_strike0 | rouge | [sharp, not yet full] Danger ! [the peak, hard on rouge] Quittez le cercle rouge ! [lower, form forgotten] Vite, vite ! | -
-a_north-korea_strike_stopped0 | respirer | [holds the last of his air] Leur frappe est arrêtée. [lets the air go, floats on respirer] Vous êtes autorisés à respirer. | -
-a_north-korea_power_ready0 | lourde | [proclaimed slowly, bright brass tone] Notre arme est prête. [brass fades, steps down] La clé est... [unprepared, very human, low] lourde. | Notre machine est prête. La clé est... lourde.
-a_north-korea_choose_target0 | cible | [courteous, level, small lift on cible] Veuillez désigner la cible, Commandant. | -
-a_north-korea_launched0 | formulaire | [triumph over the loudspeaker, wide] Arme lancée ! [leafing, sinks line by line from formulaire] Je n'ai pas de formulaire pour la rappeler. | Machine lancée ! Je n'ai pas de formulaire pour la rappeler.
-a_north-korea_our_strike_stopped0 | discours | [dutiful, level, little breath behind it] Notre frappe a été arrêtée. [wistful, chin down, sinks softly on discours] J'avais préparé un discours. | -
+a_north-korea_strike_stopped0 | respirer | [holds the last of his air] Danger écarté. [lets the air go, floats on respirer] Vous êtes autorisés à respirer. | -
+a_north-korea_power_ready0 | lourde | [proclaimed slowly, bright brass tone] Notre superarme est prête. [brass fades, steps down] La clé est... [unprepared, very human, a dull weight] lourde. | Notre machine est prête. La clé est... lourde.
+a_north-korea_choose_target0 | croix | [courteous, level, small lift on croix] Veuillez mettre une croix sur la carte, Commandant. | -
+a_north-korea_launched0 | retour | [triumph over the loudspeaker, wide] C'est parti ! [leafing, sinks step by step to retour] Il n'existe aucun formulaire de retour. | -
+a_north-korea_our_strike_stopped0 | discours | [dutiful, level, little breath behind it] Notre superarme n'est pas arrivée. [wistful, chin down, sinks softly on discours] J'avais écrit un discours. | Notre machine n'est pas arrivée. J'avais écrit un discours.
 a_north-korea_victory0 | heureux | [trumpet tone, bright] Victoire ! [leaps out of the uniform, high] Je suis heureux ! [highest, laughing by mistake on heureux] Très heureux ! [freezes, much lower] Enfin... [stands straight, still glowing] officiellement ! | -
 a_north-korea_defeat0 | merci | [regulation tone, very soft] Nous avons perdu, Commandant. [keeps the form, slower] Mon rapport tient en un mot : [form gone, plain and warm] merci. | -
