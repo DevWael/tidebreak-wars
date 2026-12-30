@@ -161,6 +161,7 @@ def script():
     for old, new in json.loads((HERE / "check-changes.json").read_text(encoding="utf-8")):
         if text.count(old) != 1: sys.exit(f"arabic/check.py has changed, {text.count(old)} times: {old[:80]}")
         text = text.replace(old, new)
+    compile(text, "check.py", "exec")
     return text
 
 def build():

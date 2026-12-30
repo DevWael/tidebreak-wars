@@ -110,4 +110,4 @@ Where the same words stand in the mission for one and in the mission for two, th
 
 ## What the judges taught us
 
-[round-1.md](round-1.md) belongs to these rules. Read it before you write.
+[round-1.md](round-1.md) to [round-4.md](round-4.md) belong to these rules. Read them before you write.

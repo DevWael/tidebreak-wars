@@ -27,7 +27,7 @@ And four small ones:
 1. **Do not stop and do not ask.** When something is unclear, take the best way and write it into `notes.txt`.
 2. **Say the words exactly as they are written.** Add none. A breath, a short laugh or a sigh only where `play` asks for it. The only other words you may use are those in `spare`, and only after a refusal.
 3. **Never invent lines and never change file names.**
-4. **There is always a zip at the end** (`pack FOLDER --anyway` when nothing else helps).
+4. **There is always a zip at the end** (`pack FOLDER --anyway` when nothing else helps; only `notes.txt` must be there).
 
 ---
 
@@ -48,7 +48,7 @@ Read it before each person and after every 50 lines.
 
 1. A strategy game with humour: the player looks down on a coast, builds a base and leads vehicles, ships, aircraft and people on foot.
 2. **The sea is the hero.** Every few minutes the water leaves and vehicles drive over the seabed. Then it comes back, and whoever is still down there is lost.
-3. So two lines matter most: `flood_soon` ("Water...", up to **high ground**!) and `ebb_soon` ("The sea...", ships to **deep water**!). The first climbs, the second falls. By the first word one knows which.
+3. So two lines matter most: `flood_soon` ("Water...", up to **high ground**!) and `ebb_soon` ("The sea...", ships to **deep water**!). The first begins with **Water** and mostly climbs, the second begins with **The sea** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which.
 4. A ship that is **aground** (uh-GROUND) sits on the sand.
 5. A **vent** (rhymes with "sent") is a hot spring in the seabed that earns money. Everybody wants it.
 6. The **weapon** is the big thing that each side can build once. When a **strike** is on its way, the player has 11 to 15 seconds to leave the **red** circle.
@@ -133,7 +133,7 @@ One entry: `{"unit-tank": {"tool": "...", "voice": "...", "settings": {"stabilit
 - **No two announcers share a voice,** no two rivals, and no two people who talk with each other in the story. The last way when there are not enough voices: one voice for two people of different groups, clearly different in height and speed. Write it into `notes.txt`.
 - **The accent is light.** Choose a voice that has it by nature. When you must ask for it: "speaks fluent English with a light French accent". Test: a child understands every word at once, and a listener can still guess where the person comes from. **Too much is worse than too little.** Never write words in a funny spelling to get an accent.
 - The announcer, the crew and the rival of the USA are Americans. The crews `tank`, `hover`, `ship`, `infantry`, `engineer`, `pilot`, `drone` and `sub` have the colours of the list, light.
-- **Low people must be low.** Last time `unit-tank`, `unit-redtank`, `announcer-russia` and `commander-egypt` came out far too high.
+- **Low people must be low. Lively does not mean higher.** We measured the lively voices of the other language: feeling had pushed nearly everybody up, the bass of `unit-redtank` from 78 to 193 Hz, the calm uncle `announcer-usa` from 95 to 189. So everybody came near to everybody. Choose voices that are low by nature, and let feeling go into length, weight, breath and speed as well. The middle of a person has to stay within a third of his Hz (`check.py alive` tests it).
 - Station Ten is played by an adult.
 
 ---
@@ -176,7 +176,7 @@ Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, nor
 4. **Neither?** Shape the text for the tool: "..." where the voice turns, "!" on the summit, speed and stability changed.
 5. **A bracket is never a pause.** Only "..." and the end of a sentence are one. In lines under three seconds let the voice run through.
 6. Check it against the take: is there something to hear on the hit word and on the turn? The rest is colour.
-7. **Noises of things are never made:** no cup, no paper, no door. `play` often has a picture beside the voice. Send only what is for the voice, never objects, gestures or children: a tool plays them or says them. "leans over the map, low" becomes "closer and lower"; "arm across the door, polite" becomes "firm, polite, on one height"; "tossed back while walking off" becomes "light, quick, falling".
+7. **Noises of things are never made:** no cup, no paper, no door. `play` often has a picture beside the voice. Send only what is for the voice, never objects, gestures or children: a tool plays them or says them. "leans over the map, low" becomes "closer and lower"; "arm across the door, polite" becomes "firm, polite, on one height"; "tossed back while walking off" becomes "light, quick, falling"; "cartwheel in the voice" becomes "up, down and up again, very fast"; "roars, stamping on the table" becomes "roaring, short hard beats"; "wipes the glass, on small" becomes "calm, weight on small".
 
 ### What the feelings mean in the voice
 
@@ -205,8 +205,9 @@ Take the file `v_tank_select1`: *"Engine's warm. Coffee isn't."*, feeling 2, nor
 | `v_..._ability`, `v_..._retreat` | The own trick; back home | Pride. Relief or grumbling, quick, no shame |
 | Rivals | Start, and all is over | No hurry. A person one wants to beat and likes at once |
 | Story, `briefing` | He looks at a picture and reads along | Talk between people. Each line answers the one before it |
-| Story, all | `check.py show` prints the line that is heard before it. Numbers in file names may jump | |
 | Story, everything else | While he plays; the last scenes when the game is quiet | Orders at once and clear. In the summits rather too little than too much: a stop, a small voice, one word |
+
+In the story `check.py show` prints the line that is heard before. Numbers in file names may jump.
 
 ### Ways of speaking
 
@@ -230,7 +231,7 @@ Which program is best changes every month, so **read the maker's page of today f
 | 4 | Everything, person by person: `check.py show PERSON FIRST_LINE`. **3 takes for each line, 5 for feeling 4, 8 for feeling 5.** Change the direction, the stability or the speed between them, not only the seed. `check.py takes FOLDER PERSON`, choose, finish, `progress.csv`, part 0 | `check.py todo FOLDER` shows nothing |
 | 5 | After each person `check.py alive FOLDER PERSON`. Make again what is FLAT, and the lines it names when a person has one height only | At most 5 of 100 stay flat, named in `notes.txt` |
 | 6 | Write down with speech recognition what each file says (`heard.csv`: file, text), `check.py heard FOLDER`. Listen again to every difference | Only other spellings are left |
-| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` | The zip is there |
+| 7 | `check.py check FOLDER`, repair, write `notes.txt`, `check.py pack FOLDER` (a minute or two for everything) | The zip is there |
 
 **Where things are.** FOLDER is one working folder of your choice, for example `work`:
 
@@ -254,7 +255,7 @@ After an interruption run `todo` and go on.
 
 **Finishing a file:** OGG Vorbis, quality 5 or better, mono, 44,100 Hz. 0.03 s of silence before, 0.1 s after. Loudness -16 LUFS, 1 more or less is fine; true peak below -1 dBTP. Change only the volume of the whole file; a small limiter for single peaks is allowed (`alimiter=limit=0.84:attack=2:release=50:level=disabled`). No compressor, no noise filter, no echo, no radio. Too long: shorten the pauses, then `atempo` up to 1.08, else a quicker take.
 
-**Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
+**Limits that the script tests:** each line by its feeling; each person 9 half tones (dry people 7.5) and 20.5 dB of energy on average (dry people 18.5: the distance between light small words and the hit word); the middle of each person within a third of the Hz in part 2; the lines of one person at least 2.0 half tones apart (dry people 1.4) and not more than 6; everything together 10.5. **By ear:** a line that sounds like somebody else is made again, whatever the numbers say. Do not trick the numbers by bending the pitch afterwards: one hears it at once.
 
 ---
 
@@ -459,7 +460,7 @@ a_pakistan_flood_soon0 | Water's rising! High ground, please! Ten seconds! | = |
 a_pakistan_ebb_soon0 | The sea's leaving! Ships, deep water! Ten seconds! | = | The blue drains off the screen from the edges inward. You wave the ships out like children away from a road. | 5 | crew | normal | rush | deep | - | 3.6 | [from the top, stepping down] The sea's leaving! [calls the ships, lowest on deep] Ships, deep water! [short arch, quick] Ten seconds!
 a_pakistan_flood0 | High water. The way is clear for ships. | = | Your whole map is blue now. You draw a free lane over the glass with your little finger and hold it open for him. | 1 | player | low | normal | High | - | 3.5 | [round, hardly any weight] High water. [draws one long level line] The way is clear for ships.
 a_pakistan_ebb0 | Low water. Vehicles may cross now. | = | The bottom of the bay appears on the screen like a new country. You are pleased to be the first to invite him there. | 1 | player | normal | quick | cross | - | 2.8 | [settles low, light and quick] Low water. [opens a door, lifts on cross] Vehicles may cross now.
-a_pakistan_tide_risk0 | Your vehicles will drown! Higher, please! | = | A few green dots stand exactly where the water is going to be. You tap on the glass below them: up, up there. | 4 | player | loud | quick | Higher | - | 3.2 | [jumps up, all breath] Your vehicles will drown! [pleads, highest on higher] Higher, please!
+a_pakistan_tide_risk0 | Your vehicles will drown! Higher, please! | = | A few green dots stand exactly where the water is going to be. You tap on the glass below them: up, up there. | 4 | player | loud | quick | Higher | Your vehicles are in the water! Higher, please! | 3.2 | [jumps up, all breath] Your vehicles will drown! [pleads, highest on higher] Higher, please!
 a_pakistan_ship_risk0 | Your ships will be stuck! Deep water, please! | = | The depth numbers under his ships run down: three, two, one. You read along with your lips and beg them outward. | 4 | player | normal | rush | Deep | - | 3.1 | [hurried, sinking with the water] Your ships will be stuck! [leaps up, full weight on deep] Deep water, please!
 a_pakistan_ship_aground0 | A ship is stuck. It can't move, I'm sorry. | = | One dot stopped a minute ago. You blow on the glass, just in case it is only dust, and it stays where it is. | 3 | player | normal | normal | stuck | - | 3.7 | [soft arch, breaks off low on "stuck"] A ship is stuck. [gentle, apology slides under] It can't move, I'm sorry.
 a_pakistan_tank_drowned0 | Vehicle lost. The sea was faster. | = | It did not reach the shore in time. You take off your headphones, and your politeness does not know what to do. | 3 | self | low | slow | lost | - | 3.6 | [sinks, soft weight on lost] Vehicle lost. [quieter, shaking her head] The sea was faster.
@@ -683,7 +684,7 @@ a_egypt_flood_soon0 | Water, my loves! Up to high ground! Ten seconds! | = | You
 a_egypt_ebb_soon0 | The sea's going, loves! Deep water! Ten seconds! | = | The sea gathers up its skirt and leaves. You wave the dish towel at the ships: away from the beach, all of you. | 5 | crew | loud | rush | Deep | - | 3.5 | [high call over the beach] The sea's going, loves! [the peak, broad and hard on deep] Deep water! [lower, very short] Ten seconds!
 a_egypt_flood0 | High water! Go on, ships, out to play! | = | The harbour is full and glitters. You lean on the balcony between the wet shirts and send them off for the afternoon. | 1 | crew | normal | normal | High | - | 3.4 | [breathes it in, sunny] High water! [shoos them out, singing] Go on, ships, out to play!
 a_egypt_ebb0 | Low water! And wipe your feet after! | = | The vehicles may drive around on the bottom of the bay now. You know what they will look like when they come home. | 1 | crew | loud | quick | feet | - | 2.9 | [leans out, voice goes down] Low water! [fast, sing-song, up on feet] And wipe your feet after!
-a_egypt_tide_risk0 | The vehicles will drown! Up, my loves, up! | = | Your boys sit in there and the water is already at the wheels. You would like to pull each of them out by the collar. | 4 | crew | shout | rush | Up | - | 3.0 | [high, tight in the throat] The vehicles will drown! [one swing, highest on the first Up] Up, my loves, up!
+a_egypt_tide_risk0 | The vehicles will drown! Up, my loves, up! | = | Your boys sit in there and the water is already at the wheels. You would like to pull each of them out by the collar. | 4 | crew | shout | rush | Up | The vehicles are in the water! Up, up! | 3.0 | [high, tight in the throat] The vehicles will drown! [one swing, highest on the first Up] Up, my loves, up!
 a_egypt_ship_risk0 | The ships, the ships! Out to deep water! | = | They dawdle by the beach while the water runs away. You chase them off before they sit down in the sand. | 4 | crew | loud | quick | deep | - | 3.2 | [doubles it, second one louder] The ships, the ships! [thrown far out, "deep" long and loud] Out to deep water!
 a_egypt_ship_aground0 | A ship is stuck! Who was driving? Who? | = | It sits in the sand like a cow in the road. You look along the row, and one of them is studying his shoes. | 3 | crew | normal | quick | stuck | - | 3.2 | [groaning, up on stuck] A ship is stuck! [scolding climbs the stairs] Who was driving? [found him, much lower] Who?
 a_egypt_tank_drowned0 | A vehicle went under! Blankets! Bring blankets! | = | You won't cry now. You pull everything warm out of the cupboard, for whoever comes up out of the sea. | 3 | crew | normal | normal | under | - | 4.3 | [voice cracks on "under", goes on] A vehicle went under! [steadier, short] Blankets! [busy, so she needn't think] Bring blankets!
@@ -1374,7 +1375,7 @@ e_france_greeting0 | On time, Commander. To the second. How dare you. | = | She 
 e_france_defeat0 | You played... well. There, I said it. Don't get used to it. | = | She pulls one compliment out of herself like a splinter, and at once she looks for something to cover the spot. | 4 | player | low | normal | well | - | 5.5 | [circles the word slowly, voice held up] You played... [suddenly sincere, "well" low and bare] well. [shakes it off, brisk] There, I said it. [irony returns, end lifted] Don't get used to it.
 e_france_victory0 | I won, and I never raised my voice. You should try it, Commander. | = | She draws on her gloves again, not one hair out of place. She gives the loser a tip, as one lends a good recipe. | 2 | player | low | slow | voice | - | 6.7 | [velvet, smooth and slow] I won, and I [weighs it, lands softly on voice] never raised my voice. [sideways glance, generous, floating up] You should try it, Commander.
 m_bridge_briefing0 | Thirteen tanks, one bridge. It's a beautiful bridge, Commander. | Thirteen tanks, one bridge. It's a... beautiful bridge, Commander. | Evening on the river, a glass in her hand. Solène knows that this old bridge will not be there tomorrow, and is sorry already. | 2 | player | low | slow | beautiful | - | 7.1 | [adds it up, cool] Thirteen tanks, one bridge. [lighter, begins to drift] It's a... [already sorry, "beautiful" slow and warm] beautiful bridge, Commander.
-m_soldiers_briefing0 | It's as tall as the lighthouse, and it spits fire. Twelve of us. | = | A burning giant walks towards a sleeping town. Solène counts the people beside her, lifts one shoulder, and stays. | 3 | player | low | normal | Twelve | - | 5.8 | [cool, as if discussing a guest] It's as tall as the lighthouse, and it spits fire. [a stop, lighter, twelve very dry] Twelve of us.
+m_soldiers_briefing0 | It's as tall as the lighthouse, and it spits fire. Twelve of us. | = | A burning giant walks towards a sleeping town. Solène counts the people beside her, lifts one shoulder, and stays. | 3 | player | low | normal | Twelve | It's as tall as the lighthouse, and it's very angry. Twelve of us. | 5.8 | [cool, as if discussing a guest] It's as tall as the lighthouse, and it spits fire. [a stop, lighter, twelve very dry] Twelve of us.
 @commander-germany
 # man, 58, firm dry baritone, about 120 Hz. light German. Henning Brinkwerth. A correct old gentleman with a perfect garden, who suffers from untidiness. Kind behind the rules.
 # Melody: Closes each sentence like a drawer; joy opens it again by accident.
@@ -2038,6 +2039,7 @@ def rows():
         out.append(dict(zip(HEAD, [r[0] + ".ogg", person, *r[1:], who])))
     return out
 
+OTHER = {"m_ten1_truck-wet1", "m_xii5_some0"}  # another outcome of the line before, never an answer to it
 ORDER = [r[0] for r in block("story")]  # the lines of each mission in the order of the story
 
 def run(*command): return subprocess.run(command, capture_output=True)
@@ -2051,7 +2053,7 @@ def alive(a):
     f = np.lib.stride_tricks.sliding_window_view(np.pad(a, (0, 1024)), 1024)[::160]; f = f - f.mean(1, keepdims=True); w = np.hanning(1024)
     ac = lambda x: np.fft.irfft(np.abs(np.fft.rfft(x, 2048)) ** 2)[..., :1024]
     r, rw = ac(f * w), ac(w); r = r / np.maximum(r[:, :1], 1e-9) / np.maximum(rw / rw[0], 1e-3)
-    part = r[:, 32:266] - 0.02 * np.log2(np.arange(32, 266) / 32); k = part.argmax(1); best = part[np.arange(len(k)), k]; rms = np.sqrt((f ** 2).mean(1))
+    part = r[:, 32:372] - 0.02 * np.log2(np.arange(32, 372) / 32); k = part.argmax(1); best = part[np.arange(len(k)), k]; rms = np.sqrt((f ** 2).mean(1))
     v = 12 * np.log2(16000 / (k + 32) / 100)[(best > 0.5) & (rms > rms.max() * 0.05)]
     if len(v) > 8: v = v[np.abs(v - np.median(v)) < 10]
     db = 20 * np.log10(np.sqrt((a[: len(a) // 320 * 320].reshape(-1, 320) ** 2).mean(1)) + 1e-5); loud = db > db.max() - 35; at = np.flatnonzero(loud); said = db[loud]
@@ -2081,7 +2083,10 @@ def test_alive(top, wanted, show=True):
     faults = [f"{n}: cannot be measured, too short or not a sound" for n, m in got.items() if not m]; got = {n: m for n, m in got.items() if m}
     faults += [f"{n}: {why}" for n, m in got.items() if (why := flat(m, wanted[n]))]; people = {}
     for n, m in got.items(): people.setdefault(wanted[n]["person"], []).append((n, m))
+    high = {r[0]: int(m[1]) for r in block("people") if (m := re.search(r"about (\d+) Hz", r[1]))}
     for person, own in people.items():
+        middle = [m["pitch"] for n, m in own if m["pitch"] and wanted[n]["loud"] not in ("whisper", "shout")]
+        if len(middle) > 2 and not .7 < (is_ := statistics.median(middle)) / high[person] < 1.35: faults.append(f"{person}: the voice lies at {is_:.0f} Hz, about {high[person]} is wanted: another voice, or the same one lower and closer. Lively is not higher")
         loud = [m for n, m in own if wanted[n]["loud"] != "whisper" and m["pitch"]]
         if len(loud) < 5: continue
         p, e = statistics.mean(m["pitch_range"] for m in loud), statistics.mean(m["energy_range"] for m in loud); s = statistics.pstdev([12 * np.log2(m["pitch"] / 100) for m in loud])
@@ -2142,7 +2147,16 @@ def check(top, wanted):
     if (top / "missing.csv").is_file():
         for r in csv.reader(open(top / "missing.csv", encoding="utf-8-sig")):
             if r and r[0].strip() not in ("", "file") and (r[0].strip().removesuffix(".ogg") + ".ogg" not in every or len(r) < 2 or not r[1].strip()): faults.append(f"{r[0]}: in missing.csv, but no such line or no reason")
-    if not (top / "cast.json").is_file(): faults.append("cast.json is missing")
+    try:
+        cast = json.loads((top / "cast.json").read_text(encoding="utf-8"))
+        if not isinstance(cast, dict) or not cast: raise ValueError
+    except (OSError, ValueError): cast = {}; faults.append("cast.json is missing or damaged")
+    faults += [f"cast.json: {p} is not in it" for p in people if p not in cast] if (people := dict.fromkeys(r["person"] for r in wanted.values())) and cast else []
+    for group in ("announcer", "commander"):
+        voices = {}
+        for p, v in cast.items():
+            if p.startswith(group) and isinstance(v, dict): voices.setdefault((v.get("tool"), v.get("voice")), []).append(p)
+        faults += [f"cast.json: one voice for {' and '.join(v)}" for v in voices.values() if len(v) > 1]
     if (top / "dialogue.csv").is_file(): faults += [f"{r['file']}: in dialogue.csv, but no such line" for r in csv.DictReader(open(top / "dialogue.csv", encoding="utf-8-sig")) if r["file"].removesuffix(".ogg") + ".ogg" not in every]
     dead = test_alive(top, wanted, False); lines = [d for d in dead if ".ogg:" in d]; most = int(len(wanted) * .05)
     with open(top / "list.csv", "w", newline="", encoding="utf-8") as f: w = csv.writer(f); w.writerow(["file", "seconds", "lufs", "true_peak"]); w.writerows(g[0] for g in got if g[0])
@@ -2165,19 +2179,22 @@ if __name__ == "__main__":
         print("\n".join(l for l in re.search(rf"^@{re.escape(person)}\n((?:#.*\n)+)", TEXT, re.M)[1].splitlines()[:3]) + "\n")
         every = {r["file"][:-4]: r for r in found}
         def before(name):  # in the story: what another person has just said, so that this line can answer it
-            scene = next((s.split()[1:] for s in ORDER if name in s.split()), []); at = scene.index(name) if name in scene else 0
+            scene = next((s.split()[1:] for s in ORDER if name in s.split()), []); at = scene.index(name) if name in scene else 0; at -= name in OTHER
             last = every[scene[at - 1]] if at else None
             return f"  before  {last['person']}: {last['words']}\n" if last else ""
         for r in pack: print(f"{r['file'][:-4]}\n{before(r['file'][:-4])}  words   {r['words']}\n  say     {r['say']}\n  moment  {r['moment']}\n  feeling {r['feeling']}, to {r['to']}, {r['loud']}, {r['speed']}, hit {r['hit']}, at most {r['longest']} s\n  play    {r['play']}\n  spare   {r['spare']}")
         print(f"\n{person}: lines {first} to {first + len(pack) - 1} of {len(own)}." + (f" Next pack: check.py show {person} {first + 50}" if first + 49 < len(own) else " This was the last pack."))
     if order == "heard":
-        plain = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\b10\b", "ten", t.lower())); no = 0; told = set()
+        plain = lambda t: re.sub(r"[^a-z0-9]", "", re.sub(r"\b10\b", "ten", t.lower())); no = 0; told = set(); extra = top / "dialogue.csv"
+        spared = {r["file"].removesuffix(".ogg") + ".ogg": r["dialogue"] for r in csv.DictReader(open(extra, encoding="utf-8-sig"))} if extra.is_file() else {}
+        if open(top / "heard.csv", encoding="utf-8-sig").readline().strip().replace(" ", "") != "file,text": sys.exit("The first row of heard.csv has to be: file,text")
         for r in csv.DictReader(open(top / "heard.csv", encoding="utf-8-sig")):
             n = r["file"].removesuffix(".ogg") + ".ogg"; told.add(n)
-            if n in wanted and plain(r["text"]) not in (plain(wanted[n]["words"]), plain(wanted[n]["say"]), plain(wanted[n]["spare"])): no += 1; print(f"{n}\n  words {wanted[n]['words']}\n  heard {r['text']}")
+            if n not in wanted: print(f"{n}: no such line"); continue
+            if n in wanted and plain(r["text"]) not in (plain(wanted[n]["words"]), plain(wanted[n]["say"]), plain(spared.get(n, "")) or None): no += 1; print(f"{n}\n  words {wanted[n]['words']}\n  heard {r['text']}")
         silent = [n for n in wanted if made(top, n) and n not in told]
         if silent: print(f"{len(silent)} files are not in heard.csv: " + ", ".join(silent[:20]))
-        print(f"{no} lines were understood in another way: listen again. Another spelling of the same sound is right")
+        print(f"{no} lines were understood in another way (spare words count only when they stand in dialogue.csv): listen again. Another spelling of the same sound is right")
     if order == "todo":
         gone = without(top)
         for p in dict.fromkeys(r["person"] for r in found):
@@ -2196,6 +2213,7 @@ if __name__ == "__main__":
             for f in files:
                 if f.name not in [n for n, _ in got]: print(f"{f.name}: cannot be read, make it again")
             print(name, "feeling", wanted[name + ".ogg"]["feeling"], " ; ".join(f"{n} pitch {m['pitch_range']} energy {m['energy_range']} {m['seconds']}s" + (" FLAT" if flat(m, wanted[name + ".ogg"]) else " WILD, listen for breaks" if m["pitch_range"] > 16 else "") + (" TOO LONG" if m["seconds"] + .13 > float(wanted[name + ".ogg"]["longest"]) else "") for n, m in got))
+    if order in ("check", "pack") and not person: print("This takes a minute or two", flush=True)
     if order == "check": good, dead, _, people = check(top, wanted); sys.exit(0 if good and dead <= len(wanted) * .05 and not people else 1)
     if order == "pack":
         if person: sys.exit("pack takes everybody, not one person")
