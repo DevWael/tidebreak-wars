@@ -82,6 +82,8 @@ Every country can build the nuclear missile, which is the same for all. Each als
 
 **Where they stand.** Measured on December 30, 2026, one against one, each country against all five of the other union and from both sides, with the characters of the commanders, commander powers and giants. Small maps are Wadden Sea, Nile Delta and White Sea, 120 matches for each country. Big maps are Northern Fjords, Storm Coast, Great Delta and Salt Coast, 80 matches for each. One number can be about 5 points off, and twice that is possible.
 
+**Not the usual match.** These matches were played with the normal sea and without the special places, because the match tool does that when nobody says otherwise. The game plays with the slow sea and, on maps with more than two starts, with the places; since December 30 it also begins at high water. So the table compares the countries with each other in that setting only. The count with the usual settings comes next: `armies ... powers giants places sea=Slow seafrom=300`.
+
 | Country | Hard, big maps | Hard, small maps | Medium, small maps | Admiral, small maps | Easy, small maps |
 | --- | --- | --- | --- | --- | --- |
 | United States | 59% | 48% | 45% | 43% | 49% |
