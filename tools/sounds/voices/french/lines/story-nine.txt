@@ -2,7 +2,7 @@
 m_nine1_briefing0 | Mont | [close, unhurried, Mont laid down gently] Chaque printemps, les deux camps se disputent le Mont. | -
 m_nine1_briefing1 | marée haute | [level steps, marée haute lifted and held] Si on est là-haut à marée haute, [easy, sliding down to the end] on le garde un an. | -
 m_nine1_briefing2 | cartes postales | [brisk, getting it over with] Hatem a gagné trois fois. [slower, dry, a stop] Il m'envoie… [unwillingly warm, low] des cartes postales. | -
-m_nine1_go0 | marée | [bright, one push of breath up to marée] Montez là-haut avant la marée, [light, already falling] Commandant. | -
+m_nine1_go0 | marée | [dark and firm, one push to marée] Montez là-haut avant la marée, [lower, already calm again] Commandant. | -
 m_nine1_hello0 | nous | [sings it down the whole mountain] Bonjour, les voisins ! [generous, rolling] Le thé est prêt ! [sudden stop, nous short and high] Pour nous. | -
 m_nine1_taken2 | vous | [voice jumps up on vous] Il est à vous ! [back down, an aunt about wet shoes] Et gardez-le au sec. | -
 m_nine1_counter11 | place | [runs up to place and tips over] Vous êtes assis à ma place ! | -
@@ -33,7 +33,7 @@ m_nine2_asks1 | neuf mille | [brisk clerk, running a finger down] Avec les inté
 m_nine2_idea0 | chenilles | [at your ear, conspiring] Commandant, j'ai une meilleure idée. [holds it back, grinning] Elle a… [a delighted rumble] des chenilles. | -
 m_nine2_storm2 | ouest | [finger on the map, ouest crisp] À marée basse, le mur est ouvert à l'ouest. [mumbled quickly, coins and guilt] Tenez, mes derniers sous. | -
 m_nine2_last-word0 | terminée | [glasses off, deep and grave, terminée sinks] Votre visite est terminée. [quiet and even, no smile] Veuillez quitter la côte. | -
-m_nine2_ribbon0 | ruban | [calls it out, broad and festive] La porte est ouverte, Commandant ! [swells with pride, up on ruban] On vous a laissé le ruban ! | -
+m_nine2_ribbon0 | ruban | [calls it out, broad and festive] La porte est ouverte, Commandant ! [swells with pride, up on ruban] À vous de couper le ruban ! | -
 m_nine2_taken2 | suivant | [neat and level, no regret] Ce péage est fermé. [warmly helpful, suivant points upward] Veuillez utiliser le suivant. | -
 m_nine2_who0 | juste | [slow and level, then a stop] Alors, Hatem. [silky, laying the trap, lingers on juste] Combien avez-vous payé, au juste ? | -
 m_nine2_nothing0 | Rien | [one stop, Rien shrinks, high and thin] Rien… [suddenly curious, low] Et vous ? | -
@@ -66,7 +66,7 @@ m_nine3_reads0 | beau travail | [finger under the line, slow, hushed] Il est éc
 m_nine3_both0 | deux commandants | [the gong is back, deux commandants raised] Les deux commandants sont attendus [exact address, clear, a hopeful lift] à la station principale. | -
 m_nine3_shirt0 | propre | [slow, tasting it warmly] Nous deux. [brisk and fond, propre gets a tap] Hatem, mettez une chemise propre. | -
 m_nine4_briefing0 | dessous | [breath only, lamp turned low] La Cité des Neuf Bras... [one step lower, dessous pressed down] La station principale est juste en dessous. | -
-m_nine4_briefing1 | Donc | [ticked off low and quick] La nuit, c'est fermé. [delighted hiss, Donc stretched, the rest quick] Donc, on y va la nuit. [lower, quietly proud] Personne nous attend. | -
+m_nine4_briefing1 | Donc | [ticked off low and quick] La nuit, c'est fermé. [delighted hiss, Donc stretched, the rest quick] Donc, on y va la nuit. [lower, quietly proud] Personne ne nous attend. | -
 m_nine4_briefing2 | chemise | [as if asking for salt, light, level] Vous prenez la ville. [resigned, a sigh before chemise] Nous, on attend que Hatem trouve une chemise. | -
 m_nine4_quiet0 | sans bruit | [close, on one breath] Vos soldats dans les bateaux, Commandant. [almost no voice, sans bruit drawn out] Et sans bruit, s'il vous plaît. | Tout le monde dans les bateaux, Commandant. Et sans bruit, s'il vous plaît. | speed=normal
 m_nine4_loud0 | CHANCE | [huge, chance rolls across the water] {BONNE CHANCE|Bonne chance}, [falls from it, bitten off in shock] {COMMANDANT|Commandant} ! | -
@@ -123,7 +123,7 @@ m_nine1two_parked0 | ma route | [calls it like good news] Loretta ! [remembers t
 m_nine1two_wet2 | Mont | [short, clipped, quite sober] La route va passer sous l'eau. [sharp upward sweep to Mont] Les chars sur le Mont ! [steadier, pleased, broad and lower] Mes navires arrivent. | La route va passer sous l'eau. Tout le monde sur le Mont ! Mes navires arrivent.
 m_nine1two_see0 | côté | [a beat, then level, côté stretched] Hatem, de notre côté ? [quick and firm, over her shoulder] Je fais faire demi-tour à mes navires. [a dry breath of laughter] Surtout pour voir ça. | -
 m_nine1two_fog1 | vue | [gentle, tidying up, vue lifted] La vue… [one step down, finished] est également fermée. | -
-m_nine1two_eyes0 | yeux | [clipped, squinting] Mes canons portent loin, et je ne vois que du brouillard. [reaches out, highest on yeux] Soyez mes yeux ! | Ici, on porte loin, et je ne vois que du brouillard. Soyez mes yeux !
+m_nine1two_eyes0 | yeux | [clipped, squinting] Mes canons portent loin, mais je ne vois que du brouillard. [reaches out, highest on yeux] Soyez mes yeux ! | Ici, on porte loin, mais je ne vois que du brouillard. Soyez mes yeux !
 m_nine3two_briefing2 | glace | [clear and careful, slows on glace] Vous, portez la lettre à la Forteresse du Détroit, par la glace. [light, so nobody worries] Je cherche les mines. | Vous, portez la lettre à la Forteresse du Détroit, par la glace. Moi, je surveille la route.
 m_nine3two_first0 | tout près | [sharp, tight, little air] Il y a des mines dans la glace. [already walking, firm] Mes ingénieurs passent devant. [calls over the shoulder, long on tout près] Restez tout près ! | Il y a quelque chose dans la glace. Mes ingénieurs passent devant. Restez tout près !
 m_nine3two_open7 | Roulez | [out of breath, glad] La route est libre. [one loud push on Roulez] Roulez, [tumbles after it, laughing] avant que quelqu'un la referme ! | -

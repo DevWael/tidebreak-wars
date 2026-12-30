@@ -1,5 +1,5 @@
 a_ukraine_welcome0 | tout | [pops up, bright] Salut, chef ! [bounces along, proud] La moitié des câbles, c'est moi ! [wide open, flies up on tout] Touchez à tout ! | -
-a_ukraine_winning0 | allez | [bright, already running] On va gagner ! [chases them, grinning] Personne s'assoit ! [three hops, highest on the last allez] Allez, allez, allez ! | -
+a_ukraine_winning0 | allez | [bright, already running] On va gagner ! [chases them, grinning] Personne ne s'assoit ! [three hops, highest on the last allez] Allez, allez, allez ! | -
 a_ukraine_losing0 | assis | [disbelief, jumps up] Ils vont gagner, [incredulous, high on assis] et nous, on reste assis ? [short bounce, lower] Allez, on se bouge ! | -
 a_ukraine_flood_soon0 | Grimpez | [two quick calls, second one higher] L'eau ! L'eau ! [the peak, leaps up on the last Grimpez] Grimpez, mais grimpez ! [held up there, bright and hard] Dix secondes ! | -
 a_ukraine_ebb_soon0 | large | [rolls down the stairs, fast] La mer se sauve ! [low bounce, hard on large] Les bateaux, filez au large ! [last step, drops off] Dix secondes ! | -
@@ -21,7 +21,7 @@ a_ukraine_vent_threat0 | balai | [wide awake, jumps up] Ils tournent autour du g
 a_ukraine_attacked0 | nôtres | [grabs him, one rush up to nôtres] Ça chauffe pour les nôtres ! [short, pushed forward] On y va, chef, on y va ! | -
 a_ukraine_base_attacked0 | ouverte | [far too loud, sharp] Ça cogne à la base ! [indignant, racing up to ouverte] Qui a laissé la porte ouverte ? | - | moment=There is a banging on every wall. You lean out between two cables and ask the whole house who was the last one at the door.
 a_ukraine_hq_danger0 | dedans | [wide awake, over the noise] Le QG penche ! [fast, almost a laugh, loudest on dedans] Et moi, je suis dedans ! [one short hard call] Vite, un cric ! | - | moment=The floor tilts, and you hold two cables together above your head so that the line stays open. He should come and bring something to prop it up.
-a_ukraine_building_lost0 | câblé | [bright start, breaks off surprised] Il s'est écroulé, le bâtiment. [softer, a step lower on câblé] C'est moi qui l'avais câblé... | -
+a_ukraine_building_lost0 | câblé | [bright start, slows down in surprise] Il s'est écroulé, le bâtiment. [softer, a step lower on câblé] C'est moi qui l'avais câblé... | -
 a_ukraine_command_lost0 | ligne | [the ball lies still, low, no bounce] Le QG est par terre. [checks, a small catch on ligne] Mais moi, je suis en ligne ! [flares up, stubborn] Si, si ! | -
 a_ukraine_unit_lost0 | moins | [tiny, through her teeth] Aïe. [dull, no spring, sinks on moins] On est un de moins. | -
 a_ukraine_ship_lost0 | beau | [slips under, trailing] Il a coulé, le bateau... [half smile, voice bends on beau] Salut, mon beau. | -
@@ -48,5 +48,5 @@ a_ukraine_power_ready0 | bouton | [storms in, proud and loud] Notre superarme es
 a_ukraine_choose_target0 | doigt | [tilts up, waiting] Allez, montrez ! [two light taps, up on doigt] Du doigt ! [draws a circle, slower] N'importe où sur la carte ! | -
 a_ukraine_launched0 | vole | [bursts with joy, high] Elle vole ! [chases it upward, faster, up on vole] Notre superarme, elle vole ! [all air gone, very quiet] ...Ah, quand même. | Elle vole ! Notre machine, elle vole ! ...Ah, quand même.
 a_ukraine_our_strike_stopped0 | soirées | [furious, short, stamped down] Notre superarme est pas arrivée ! [wails, high on soirées] J'y ai passé trois soirées ! | Notre machine est pas arrivée ! J'y ai passé trois soirées ! | moment=They caught it halfway. You throw your cap on the floor: three evenings of work, and nobody even saw it fly to the end.
-a_ukraine_victory0 | gagné | [bursts open, very bright on gagné] On a gagné ! [again, louder, a whole octave higher] On a gagné ! [jumping, words bumping together] Mettez la musique ! [higher, laughing] Plus fort ! [voice gives out on top] Encore plus fort ! | -
+a_ukraine_victory0 | fort | [bursts open, bright, second one faster] On a gagné ! On a gagné ! [laughing, words bumping together] Mettez la musique ! [highest of all, voice cracks on fort] Plus fort ! | -
 a_ukraine_defeat0 | Ensemble | [all bounce gone, low] On a perdu. [nods to herself, breath shaking] Bon. Bon... [picks up, first small spring] Tenez, un tournevis. [steady, lifting bit by bit] On va réparer ça. [quiet, right beside him, close] Ensemble. | -

@@ -10,7 +10,7 @@ a_germany_ship_risk0 | large | [reads it off fast, tense and flat] Il reste un d
 a_germany_ship_aground0 | Évidemment | [little sigh before it, flat] Navire échoué. [slow, each word set down separately] Personne n'a lu la carte. [lower, through closed teeth] Évidemment. | -
 a_germany_tank_drowned0 | matin | [matter of fact, too short] Véhicule englouti. [quieter, softens on matin] Je l'avais graissé ce matin. | -
 a_germany_sea_stopped0 | mer | [flat, folded arms, level] Bâtiment inondé. [clipped, one knock on mer] Trop près de la mer. [sideways, one tone lower] Je l'avais dit. | -
-a_germany_ice_risk0 | terre | [very hard, clipped] La glace ne tiendra pas ! [straight line, loud, weight on terre] Les véhicules à terre ! | -
+a_germany_ice_risk0 | rive | [very hard, clipped] La glace ne tiendra pas ! [straight line, loud, weight on rive] Les véhicules, sur la rive ! | -
 a_germany_ice_ship_risk0 | Dégagez-les | [narrow, hard, tightening] La glace se referme sur les navires ! [releases it, sharp shove] Dégagez-les ! | -
 a_germany_ice_broken0 | fine | [each word set apart] Véhicule sous la glace. [breath out, almost gentle, weight on fine] Elle était trop fine. | -
 a_germany_vent_taken0 | raccordé | [crisp click on raccordé, then warm] Geyser raccordé. [watches it rise, hardly smiling] L'argent rentre. | -

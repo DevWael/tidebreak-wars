@@ -7,7 +7,7 @@ m_xii1_posts0 | maison | [starts to boast, slows down] Quarante ans que j'attach
 m_xii1_gone6 | Courez | [racing, all one breath] Vingt minutes, et la mer revient ! [starter's roar on Courez] Courez ! [yells after them, voice tipping] Non, pas sans les chaises ! | -
 m_xii1_polite0 | aussi | [silky, laid down softly] Pardonnez-moi, cette place est prise. [lighter, ordering dessert, tiny smile on aussi] Vos chars aussi, d'ailleurs. | Pardonnez-moi, cette place est prise. Vos machines aussi, d'ailleurs.
 m_xii1_three-own3 | vous | [bright and small, too polite] Trois chaises ! [quick repair, honey poured over vous] Et moi qui les gardais pour vous ! | -
-m_xii1_that-door0 | toujours | [puzzled lift, short] Ça ? [toujours plain and level] C'est là depuis toujours. [lower, a bit hurt] Personne m'a rien demandé. | -
+m_xii1_that-door0 | toujours | [puzzled lift, short] Ça ? [toujours plain and level] C'est là depuis toujours. [lower, a bit hurt] Personne ne m'a rien demandé. | -
 m_xii1_sesame1 | ouvre-toi | [trembling with elegance] La Station Douze, Commandant ! Il ne manque que la formule. [clears her throat delicately] Hum... [ouvre-toi wide open, queen of the school play] Sésame, ouvre-toi ! | -
 m_xii1_yes0 | sucres | [turns up at once, obliging] Oui ? [quick, businesslike, up on sucres] Combien de sucres ? | -
 m_xii1_shove0 | chaise | [never slowing, quite low] Poussez-vous, les enfants. [drier, chaise short and firm] J'ai apporté ma chaise. | -
@@ -20,7 +20,7 @@ m_xii1_cafe0 | café | [counting under his breath, slowing] Vingt-deux chaises, 
 m_xii2_briefing0 | l'autre | [broad, slow count, chest voice] Cette porte a deux poignées. [shorter, proud] Nous, on en a une. [drops close, scandalised, l'autre hissed] Golnar a l'autre. | -
 m_xii2_briefing1 | Jamais | [too warm, Jamais held long] Jamais je ne toucherais à ce qui n'est pas à moi. [backs away, purring] Bonne nuit, Commandant. | -
 m_xii2_briefing2 | Anissa | [a whisper like a barrel rolling] Le village dort. [swallows, Anissa smallest of all] Si vous réveillez Mamie Anissa, [quick, hands off, low] je vous connais pas. | -
-m_xii2_nobody0 | sans bruit | [bellows like over water, sans bruit the loudest] On fait le tour, et sans bruit ! [enchanted with himself, rolling down] Moi, personne m'entend jamais marcher ! | -
+m_xii2_nobody0 | sans bruit | [bellows like over water, sans bruit the loudest] On fait le tour, et sans bruit ! [enchanted with himself, rolling down] Moi, personne ne m'entend jamais marcher ! | -
 m_xii2_shouts0 | rive | [tiny careful call] Raïs... [kindly, almost sorry, rive just breath] On vous répond de l'autre rive. | -
 m_xii2_first-window0 | respire | [one short frozen hiss] Une fenêtre s'allume. [hoarse, louder than he thinks, stuck on respire] Que personne ne respire. | -
 m_xii2_awake0 | réveillée | [unhurried, réveillée lightly pressed] Je suis réveillée depuis le début, les enfants. [already elsewhere, flat, twice the same] Continuez, continuez. | -
@@ -36,7 +36,7 @@ m_xii2_both2 | éternue | [thick whisper, two heavy steps] On a les deux. Marche
 m_xii2_at-home2 | vous | [caressing, almost sung] Commandant, je crois que vous avez quelque chose à moi. [half a stop, small claw on vous] Et quelque chose à vous. | -
 m_xii2_sun4 | moi | [flat and short, waits] Donnez-moi ça. Les deux. [quieter, which is worse, moi very short] Vous vous êtes disputés, alors elles sont à moi. | -
 m_xii2_cabinet0 | beau buffet | [even, beau buffet lifted, then locked] Elles vont dans le beau buffet. | -
-m_xii2_wedding0 | ouvert | [bursts out, voice cracking] Le beau buffet ?! [wails like a ship's horn, long on ouvert] Personne l'a jamais vu ouvert ! | -
+m_xii2_wedding0 | ouvert | [bursts out, voice cracking] Le beau buffet ?! [wails like a ship's horn, long on ouvert] Personne ne l'a jamais vu ouvert ! | -
 m_xii3_briefing0 | grue | [announces the state of things, chest full] Le phare s'est couché sur notre porte. [wounded, softer] Je lui ai demandé gentiment. [thumps each word, grue hardest] Il faut une grue ! | -
 m_xii3_briefing1 | canons | [generous, wide and warm] J'ai une grue. [a sigh of deep sympathy] Hélas... [light, in passing, canons smaller still] j'ai aussi des canons. | J'ai une grue. Hélas... j'ai aussi du monde.
 m_xii3_briefing2 | tire pas | [no smile for once, firm on tire pas] Là où je sers le thé, on ne tire pas. [lighter, moving again] Je suis très strict là-dessus. | Là où je sers le thé, on ne crie pas. Je suis très strict là-dessus.

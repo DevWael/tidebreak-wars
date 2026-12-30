@@ -1,4 +1,4 @@
-v_pakistan_select0 | entrer | [bouncing run-up] Échauffé ! [lets go, high on entrer] Faites-moi entrer ! | -
+v_pakistan_select0 | entrer | [bouncing, lets go high on entrer] Faites-moi entrer ! | -
 v_pakistan_select1 | Ici | [flung wide over the field, highest on Ici] Ici ! [close behind, breathless] Je suis démarqué ! | -
 v_pakistan_select2 | cinq | [fresh, proud little hop on cinq] Debout depuis cinq heures ! | -
 v_pakistan_select3 | moi | [hushed commentator, building] Le stade est debout... [suddenly small, simply overwhelmed on moi] et c'est pour moi ! | -

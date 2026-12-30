@@ -7,6 +7,6 @@ v_egypt_move1 | chansons | [hums it, chansons held long] Deux chansons, [rocks l
 v_egypt_move2 | tonton | [hooting merrily, swings up on tonton] Pardon, tonton, on passe ! | -
 v_egypt_attack0 | frais | [market cry, frais wide and sung] Il est frais, mon poisson ! | Regardez, c'est tout frais !
 v_egypt_attack1 | moi | [generous roar, leans on moi, rolls down] C'est moi qui régale ! | C'est ma tournée !
-v_egypt_attack2 | gratuit | [wraps it up, businesslike tune] Un pour vous... [cannot resist, tosses gratuit higher] et un gratuit ! | Un pour vous... et un cadeau !
+v_egypt_attack2 | offert | [wraps it up, businesslike tune] Un pour vous... [cannot resist, tosses offert higher] et un offert ! | Un pour vous... et un cadeau !
 v_egypt_retreat0 | pastèque | [breathless with fun, high on pastèque] Sauvez la pastèque ! | Emportez la pastèque !
 v_egypt_retreat1 | seul | [calls the children in, coaxing] À table ! [grumbly-sweet, sung downhill to seul] Ça va pas se manger tout seul ! | On rentre ! Ça va refroidir !

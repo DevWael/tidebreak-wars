@@ -10,7 +10,7 @@ a_pakistan_ship_risk0 | large | [hurried, sinking with the water] Vos bateaux vo
 a_pakistan_ship_aground0 | navrée | [soft arch, breaks off low] Un bateau s'est échoué. [gentle, pity slides under, long on navrée] Le pauvre, je suis navrée. | -
 a_pakistan_tank_drowned0 | rapide | [sinks, soft and low] Un véhicule a disparu. [quieter, falls slowly on rapide] La mer a été plus rapide. | -
 a_pakistan_sea_stopped0 | patience | [mild news, falls softly] Le bâtiment est inondé. [stretches patience, tosses the rest] Un peu de patience, je vous en prie. | -
-a_pakistan_ice_risk0 | terre | [brittle, high, very fast] La glace se fend ! [pulls him, peak on terre] Vite, les véhicules à terre ! | -
+a_pakistan_ice_risk0 | rive | [brittle, high, very fast] La glace se fend ! [pulls him, peak on rive] Vite, les véhicules sur la rive ! | -
 a_pakistan_ice_ship_risk0 | partez | [cold, sharp, high] La glace encercle vos bateaux ! [quick, a hard edge on the second partez] Partez, mais partez ! | -
 a_pakistan_ice_broken0 | trou | [careful, sets it down] La glace a pris un véhicule. [voice empties, lands on trou] Il ne reste qu'un trou. | -
 a_pakistan_vent_taken0 | félicitations | [warm, bows down] Le geyser est à vous. [lighter, one smooth smile on félicitations] Toutes mes félicitations. | -

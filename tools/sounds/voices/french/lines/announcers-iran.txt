@@ -1,6 +1,6 @@
 a_iran_welcome0 | longue | [near the lamp, warm and unhurried] Bonsoir, mon ami. [softer, moving over] Asseyez-vous. [settles like a boat, long on longue] La nuit est longue. | -
 a_iran_winning0 | côte | [wakes up, leaning forward] On y est presque, mon ami ! [leans out, brightest on côte] Je vois la côte ! [pulls with him, strong and rising] Continuez ! | -
-a_iran_losing0 | rames | [hard, no velvet] Ils ont presque gagné, mon ami. [thrown hard onto rames, then lower, bitten] Prenez les rames ! Allez ! | -
+a_iran_losing0 | Ramez | [hard, no velvet] Ils ont presque gagné, mon ami. [thrown hard on Ramez, then lower, bitten] Ramez ! Allez, ramez ! | -
 a_iran_flood_soon0 | hauteurs | [velvet torn, first step] L'eau arrive, mon ami ! [second step, up] Dix secondes ! [third step, peak on hauteurs] Sur les hauteurs ! | -
 a_iran_ebb_soon0 | large | [quick slope downward] La mer s'en va ! [step lower, hard] Dix secondes ! [loud, thrown far out on large] Les bateaux, au large ! | - | loud=loud
 a_iran_flood0 | dorment | [breathes with the swell] Marée haute. [tucks them in, fading on dorment] Les rochers dorment, là-dessous. | -
@@ -10,7 +10,7 @@ a_iran_ship_risk0 | large | [low rasp, scraping] Les coques raclent le fond ! [t
 a_iran_ship_aground0 | échoué | [uneasy, thin, listening up] Une hélice tourne à vide. [short, flat, drops on échoué] Un bateau s'est échoué. | -
 a_iran_tank_drowned0 | lisse | [sinking slowly, almost without voice] Un véhicule a sombré. [glassy, very even, stops on lisse] L'eau est de nouveau lisse. | -
 a_iran_sea_stopped0 | fenêtre | [charmed, half a tone up on fenêtre] Il y a un poisson à la fenêtre. [unworried, drifting, a lazy fall] Le bâtiment est inondé. | -
-a_iran_ice_risk0 | terre | [drawn tight, dark] La glace gronde ! [clipped, short and hard on terre] Les véhicules à terre ! [lower, all breath] Vite ! | -
+a_iran_ice_risk0 | rive | [drawn tight, dark] La glace gronde ! [clipped, short and hard on rive] Les véhicules sur la rive ! [lower, all breath] Vite ! | -
 a_iran_ice_ship_risk0 | Sortez-les | [cold and hard, even] La glace prend les bateaux ! [the peak, one hard stroke on Sortez-les] Sortez-les ! [lower, a second stroke] Allez ! | -
 a_iran_ice_broken0 | noire | [slow, hardly any voice] La glace s'est ouverte sous un véhicule. [breath thin and cold, falling on noire] L'eau est noire. | -
 a_iran_vent_taken0 | bulles | [content, soft and even] Le geyser est à nous. [tickled, close, up on bulles] Vous entendez les bulles ? | -
