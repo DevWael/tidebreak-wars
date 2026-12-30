@@ -37,7 +37,7 @@ a_russia_special_ready0 | Bugüne | [lifts the lid, deep glow] Özel birlik haz�
 a_russia_no_money0 | suyunu | [purse shut, dry and short on suyunu] Para suyunu çekti. [shrug, tumbles out] Beterini gördüm. | -
 a_russia_low_power0 | cılız | [sinking, long worn vowel on cılız] Elektrik cılız. [awake at once, firm, shorter vowels] Bir santral lazım bize. | -
 a_russia_bad_place0 | Oraya | [slow, patient, weight on Oraya] Oraya olmaz, evladım. [patient, slightly up] Bir daha bakın. | -
-a_russia_job_cancelled0 | eksik | [unwinds it, loose, one long breath] İptal. [mutters, quite content, low on eksik] Bir yer eksik süpürürüm. | -
+a_russia_job_cancelled0 | eksik | [unwinds it, loose, one long breath] İptal. [mutters, quite content, low on eksik] Bir yer eksik süpürürüm. | - | speed=normal
 a_russia_sold0 | önünüzde | [knots it, firm] Bina satıldı. [suspicious, dips under the breath on önünüzde] Parayı önünüzde saysınlar. | -
 a_russia_repair_start0 | yama | [mumbled, lips nearly closed] Tamir ediyoruz. [rocking slowly, up on yama and down] Buraya bir yama, şuraya bir yama. | -
 a_russia_enemy_power0 | bir kere | [cold, low, leaning in] Koca bir silah kurmuşlar. [further off, quieter, long on bir kere] Bunu bir kere gördüm. [back again, short and hard] Kırın onu. | Koca bir makine kurmuşlar. Bunu bir kere gördüm. Kırın onu.

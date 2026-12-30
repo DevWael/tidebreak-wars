@@ -5,7 +5,7 @@ v_iran_select3 | 海浪 | [far away, 海浪 rising and falling] 我在听海浪�
 v_iran_move0 | 风 | [exhaled, 风 hangs long and light] 让风带路。 | -
 v_iran_move1 | 一朵 | [awed, skimming, soft weight on 一朵] 一朵浪都没醒。 | -
 v_iran_move2 | 鞋 | [cradled, slow tide in it] 海睡着了。 [neat, quick, pinprick on 鞋] 把鞋脱了。 | -
-v_iran_attack0 | 扎 | [lazy and close] 小小的， [suddenly sharp on 扎] 扎一下！ | 小小的，嗡一声！
+v_iran_attack0 | 扎 | [lazy and close] 轻轻的， [suddenly sharp on 扎] 扎一下！ | 轻轻的，嗡一声！
 v_iran_attack1 | 出来 | [draws everything in, hushed] 嘘…… [flings the curtain wide on 出来] 都出来！ | 嘘……开灯！
 v_iran_attack2 | 我们 | [once-upon-a-time, floating] 夜很静，海很静…… [springs from the page, laughing on 我们] 还有我们！ | 夜很静，海很静……吓一跳吧！
 v_iran_retreat0 | 讲完 | [last breath out, 讲完 almost gone] 故事讲完了。 | 书合上了。

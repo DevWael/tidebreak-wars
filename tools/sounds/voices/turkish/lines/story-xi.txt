@@ -80,7 +80,7 @@ m_xi4_asked0 | mutlu | [plain truth, slow, mutlu a shade softer] Çok mutlu gör
 m_xi4_joke0 | şaka | [breathless, not yet full, pointing at her] Şakaydı bu! [voice splits on şaka, racing away] Ryu şaka yaptı! | -
 m_xi4_approved0 | Onaylandı | [level, Onaylandı slightly higher at the end] Onaylandı. | -
 m_xi4_ours-too0 | bizim | [one short report] Fırtına başladı. [accepts it, level, bizim slightly longer] Şimdi bizim toplar da kör. [pleased by symmetry, one neat lift] Böylesi adil. | Fırtına başladı. Şimdi bizim ışıklar da kör. Böylesi adil.
-m_xi4_copy1 | köşesi | [high, horrified, all at once] Kutu düştü! [long breath out, relieved, köşesi tiny] Sadece köşesi ezilmiş! | -
+m_xi4_copy1 | köşesi | [high, horrified, all at once] Kutu düştü! [long breath out, relieved, köşesi tiny] Sadece köşesi ezilmiş! | - | speed=normal
 m_xi4_home-again2 | senin | [comes close, quite plain, quiet on senin] Demek senin içinmiş... [slower, hardly a voice] Ta baştan beri. | -
 m_xi4_out-tonight0 | bu gece | [correct, a little slow, bu gece lower] Teknelerim bu gece denizde. [smooths it flat, nearly] Her zamanki gibi. | -
 m_xi4_then0 | açık | [a warm promise, açık left open, the verb soft] O zaman bu gece biri ışığı açık bırakır. | -

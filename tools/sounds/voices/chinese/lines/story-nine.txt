@@ -124,7 +124,7 @@ m_nine5_one-says1 | 总算 | [listens first, then translates softly] 一号臂�
 m_nine5_two3 | 风景 | [mayor's voice, round and official] 二号臂，可以休息了。 [forgets the speech, whole chest on 风景] 还有啊，这风景真好！ | -
 m_nine5_two-says1 | 哭 | [slips out unguarded, 哭 soft and higher] 二号臂哭了。… [clerk again, much too fast] 只是机油而已。 | -
 m_nine5_cake0 | 蛋糕 | [smiling into the dark, slow on 蛋糕] 完工那天有个蛋糕。 [softer, lets it trail off] 上面画着两面旗。 | -
-m_nine5_ate0 | 我们那面 | [loud, deep as a judge, pounds 我们那面] 那我们那面旗谁吃了？ | -
+m_nine5_ate0 | 我们那面 | [loud, deep as a judge, pounds 我们那面] 我们那面旗，让谁吃了？ | -
 m_nine5_ate20 | 他们的 | [consults the file, neutral, flat] 对面吃的。 [neat, no mercy, small drop on 他们的] 你们吃了他们的。 | -
 m_nine5_three3 | 辛苦 | [soft, 辛苦 stroked and long] 三号臂，这些年辛苦你了。 [fades almost to breath] 晚安。 | -
 m_nine5_three-says1 | 明信片 | [delighted, higher on 明信片] 三号臂寄来一张明信片。 [confides it, warm and level] 这是跟你们学的。 | -

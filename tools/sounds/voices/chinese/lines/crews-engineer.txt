@@ -4,7 +4,7 @@ v_engineer_select2 | 让开 | [clipped, 让开 shoved out first] 让开， [alre
 v_engineer_select3 | 糊 | [knowing sigh, sinks softly onto 糊] 哎，烧糊了吧。 | -
 v_engineer_select4 | 插电 | [patient, level, two hard taps on 插电] 您插电了没有？ | -
 v_engineer_move0 | 你 | [tossed lightly, sharp point on 你] 来，这个你拿着。 | -
-v_engineer_move1 | 又 | [groans up, scolds the bag] 这破包， [falls down hard from 又] 又断了！ | -
+v_engineer_move1 | 又 | [groans up, scolds the strap] 这破带子， [falls down hard from 又] 又断了！ | -
 v_engineer_move2 | 别碰 | [sharp alarm, 别碰 stops them cold] 别碰！ [running, bag rattling in her breath] 我来了！ | -
 v_engineer_move3 | 脑袋 | [sudden sharp call, hits 脑袋] 小心脑袋！ [short, already caught it] 扳手！ | -
 v_engineer_move4 | 少一颗 | [rattles along, almost humming] 这么多螺丝， [gloomy prophecy, sinks on 少一颗] 最后准少一颗。 | -

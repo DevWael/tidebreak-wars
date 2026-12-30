@@ -23,7 +23,7 @@ a_north-korea_base_attacked0 | escritorio | [rings loud like a gong] ¡Base bajo
 a_north-korea_hq_danger0 | yo | [full lungs, high and wide] ¡Centro de mando en peligro! [squeezed, lower, under the load, bursts on yo] ¡Lo estoy sosteniendo yo! | -
 a_north-korea_building_lost0 | triste | [neat and level, folded hands] Edificio perdido. [low and real, voice slips on triste] Estoy triste. [closes the button, brisk] Oficialmente. | -
 a_north-korea_command_lost0 | pie | [proud line, splinters late] ¡Centro de mando perdido! [slower, voice thin, searching the word] Yo sigo... [very straight, very small] de pie. | -
-a_north-korea_unit_lost0 | hueco | [short, eyes front] Unidad perdida. [measures it, thins out on hueco] Hay un hueco en la fila. | -
+a_north-korea_unit_lost0 | hueco | [short, eyes front] Unidad perdida. [measures it, thins out on hueco] Hay un hueco en la fila. | - | speed=normal
 a_north-korea_ship_lost0 | Nadie | [lowered flag, soft edges] Barco perdido. [surprised, a little higher] Me puse de pie. [almost defiant on Nadie, then quiet] Nadie lo ordenó. | -
 a_north-korea_air_lost0 | arriba | [chart voice, down and closed] Aeronave perdida. [slides down, honest, open on arriba] Sigo mirando hacia arriba. | -
 a_north-korea_air_raid0 | orden | [piercing and high, bolt upright] ¡Aviones enemigos! [disgusted, tumbling fast up to orden] ¡Y sin ningún orden! [short, straight up] ¡Miren arriba! | ¡Atención al cielo! ¡Y sin ningún orden! ¡Miren arriba!

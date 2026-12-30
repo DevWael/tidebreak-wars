@@ -37,7 +37,7 @@ a_russia_special_ready0 | escondida | [lifts the lid, deep glow] La unidad espec
 a_russia_no_money0 | dinero | [purse shut, dinero low and short] Se nos acabó el dinero. [shrug, tumbles out] He visto peores. | -
 a_russia_low_power0 | poca | [sinking, long worn vowel on poca] Hay poca luz. [awake at once, firm, shorter vowels] Levánteme una planta eléctrica. | -
 a_russia_bad_place0 | bien | [slow, patient, coming down] Ahí no, criatura. [slightly up, warm lean on bien] Busque bien. | -
-a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on barrer] Menos que barrer. | -
+a_russia_job_cancelled0 | barrer | [unwinds it, loose, one long breath] Ya no se hace. [mutters, quite content, low on barrer] Menos que barrer. | - | speed=normal
 a_russia_sold0 | dos | [knots it, firm] Vendimos el edificio. [suspicious, dips under the breath on dos] Cuente el dinero dos veces. | -
 a_russia_repair_start0 | parchecito | [mumbled, lips nearly closed] A remendar. [rocking slowly, up on parchecito and down] Un parchecito aquí, otro allá. | -
 a_russia_enemy_power0 | vi | [cold, low, leaning in] Allá hicieron un arma enorme. [further off, quieter, long on vi] Una así ya la vi. [back again, short and hard] Rómpala. | Allá hicieron una máquina enorme. Una así ya la vi. Rómpala.

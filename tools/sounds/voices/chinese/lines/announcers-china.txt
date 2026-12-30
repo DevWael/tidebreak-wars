@@ -1,10 +1,10 @@
 a_china_welcome0 | 回来 | [light, placed neatly] 第一课：海水会退。 [asks, rising, voice left open] 第二课呢？ [answers himself dryly, drops on 回来] 它还会回来。 [murmured, quick, by the way] 这个要考的。 | -
 a_china_winning0 | 要赢了 | [sly question, held low] 咱们要赢了吗？ [pride escapes, the second 要赢了 bright and high] 要赢了！ [quick, evenly counted] 九十九分了！ [short push, lower] 别停笔！ | -
 a_china_losing0 | 醒醒 | [hard, like a ruler] 他们要赢了！ [same height, faster] 就剩一道题了！ [the peak, close to him on 醒醒] 醒醒！ | -
-a_china_flood_soon0 | 高处 | [loud, very short, a step up] 涨潮！十秒！ [the peak, struck on 高处] 全班上高处！ [drops, hard] 快！ | -
+a_china_flood_soon0 | 高处 | [loud, very short, faster, louder] 涨潮！十秒！ [the peak, struck on 高处] 全班上高处！ [drops, hard] 快！ | -
 a_china_ebb_soon0 | 深水区 | [starts high, steps down evenly] 退潮！还有十秒！ [lowest, hard on 深水区] 船，都去深水区！ | -
 a_china_flood0 | 船 | [tidy, short, clear lift on 船] 潮水涨了，船能走了。 [mild and even, chalk still moving] 这个要考的。 | - | moment=It came exactly on the minute. You paint the bay blue with the side of the chalk and tell them to remember this.
-a_china_ebb0 | 路 | [settles down, eyebrows up] 潮水退了。 [inviting, tone climbs] 看见什么了？ [gives it away, 路 a step up] 一条路。 | -
+a_china_ebb0 | 路 | [settles down, eyebrows up] 潮水退了。 [inviting, higher, then a stop] 看见什么了？ [gives it away, 路 firm and long] 一条路。 | - | speed=normal
 a_china_tide_risk0 | 高处 | [loud, clipped] 车！ [same note, faster] 水来了！ [the peak, wide and hard on 高处] 都往高处走！ | -
 a_china_ship_risk0 | 深水区 | [sharp, only the first step] 船！ [level, running on] 水太浅了！ [the peak, 深水区 pushed far out] 快去深水区！ | -
 a_china_ship_aground0 | 为什么 | [puts the chalk down, level] 船搁浅了。 [short, over his glasses on 为什么] 为什么？ [murmured to the notebook] 这个要考的。 | -

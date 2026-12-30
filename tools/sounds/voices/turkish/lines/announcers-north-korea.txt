@@ -23,7 +23,7 @@ a_north-korea_base_attacked0 | altındayım | [rings loud like a gong] Üsse sal
 a_north-korea_hq_danger0 | ben | [full lungs, high and wide] Karargâh tehlikede! [squeezed under the load, hard on ben] Duvarı ben tutuyorum! | -
 a_north-korea_building_lost0 | Üzgünüm | [neat and level, folded hands] Bina yıkıldı. [low and real, voice slips on Üzgünüm] Üzgünüm. [closes the button, brisk] Resmen. | -
 a_north-korea_command_lost0 | ayaktayım | [proud line, splinters late] Karargâh düştü! [slower, voice thin, searching the word] Ben... [very straight, very small on ayaktayım] hâlâ ayaktayım. | -
-a_north-korea_unit_lost0 | boşluk | [short, voice to the front] Bir birlik eksik. [measures it, thins out on boşluk] Sırada boşluk var. | -
+a_north-korea_unit_lost0 | boşluk | [short, voice to the front] Bir birlik eksik. [measures it, thins out on boşluk] Sırada boşluk var. | - | speed=normal
 a_north-korea_ship_lost0 | yoktu | [lowered flag, soft edges] Gemimiz battı. [surprised, a little higher] Ayağa kalktım. [almost defiant on yoktu, then quiet] Emir yoktu. | -
 a_north-korea_air_lost0 | yukarı | [chart voice, down at the end] Bir uçağımızı kaybettik. [slides down, honest, light on yukarı] Hâlâ yukarı bakıyorum. | -
 a_north-korea_air_raid0 | düzenleri | [piercing and high, bolt upright] Düşman uçakları! [disgusted, tumbling fast over düzenleri] Hiç düzenleri yok! [short, straight up] Yukarı bakın! | Yukarıya bakın! Hiç düzenleri yok!

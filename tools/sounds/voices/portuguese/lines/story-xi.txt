@@ -80,7 +80,7 @@ m_xi4_asked0 | feliz | [plain truth, slow, feliz a shade softer] Você parecia t
 m_xi4_joke0 | piada | [pointing at her, voice splits on piada] Foi uma piada! [off to tell others, voice racing away] A Ryu fez uma piada! | -
 m_xi4_approved0 | aprovada | [level, aprovada slightly higher at the end] Foi aprovada. | -
 m_xi4_ours-too0 | justo | [one short report] Uma tempestade. [level, neat steps] Agora os cegos são os nossos canhões. [one lift on justo] É justo. | Uma tempestade. Agora quem não enxerga somos nós. É justo.
-m_xi4_copy1 | cantinho | [high, horrified, all at once] A caixa caiu! [long breath out, relieved, cantinho tiny] Só amassou um cantinho! | -
+m_xi4_copy1 | cantinho | [high, horrified, all at once] A caixa caiu! [long breath out, relieved, cantinho tiny] Só amassou um cantinho! | - | speed=normal
 m_xi4_home-again2 | você | [comes close, quite plain, quiet on você] Então o farol era pra você… [slower, hardly a voice] O tempo todo. | -
 m_xi4_out-tonight0 | noite | [correct, a little slow, noite lower] Meus barcos estão no mar esta noite. [smooths it flat, nearly] Como sempre. | -
 m_xi4_then0 | acesa | [a warm promise, acesa left open] Então hoje à noite alguém deixa uma luz acesa. | -

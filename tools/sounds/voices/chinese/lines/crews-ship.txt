@@ -1,6 +1,6 @@
 v_ship_select0 | 不错 | [level, 不错 gently lifted] 今天天气不错。 | -
 v_ship_select1 | 叫我 | [polite and even, small lift on 叫我] 您刚才，是叫我？ | -
-v_ship_select2 | 您 | [light regret, set aside] 茶先搁着， [resolved, warmer on 您] 您讲。 | -
+v_ship_select2 | 您 | [light regret, set aside] 茶先搁着， [resolved, warmer on 您] 您说。 | -
 v_ship_select3 | 坐 | [bows smoothly on 坐, easy after] 您先坐，慢慢说。 | -
 v_ship_select4 | 一点 | [calm as a glass of water] 大海有的是耐心。 [waits, then dry and small on 一点] 我嘛……还有一点。 | - | speed=normal
 v_ship_move0 | 起锚 | [clear lift on 起锚, rest feather light] 起锚吧，劳驾。 | -

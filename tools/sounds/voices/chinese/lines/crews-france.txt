@@ -5,7 +5,7 @@ v_france_select3 | 假装 | [candid, 假装 lightly lifted, the rest tossed away
 v_france_move0 | 起身 | [mild sigh, slides down on 起身] 好吧，我起身了。 | -
 v_france_move1 | 两步 | [brisk, equal light taps from 两步] 两步，不能再多。 | -
 v_france_move2 | 晚 | [plain and quick, nothing special] 人要早到， [relishes it, lower, long on 晚] 出场要晚。 | -
-v_france_attack0 | 可以 | [sparkling, quick, 可以 tossed up high] 可以吗？ [sweeps on, loud, victorious drop] 谢谢。 | 借一下。谢谢。
+v_france_attack0 | 可以 | [sparkling, quick, 可以 tossed off lightly] 可以吗？ [sweeps on, loud, victorious drop] 谢谢。 | 借一下。谢谢。
 v_france_attack1 | 完美 | [snaps bright, a flash of pride on 完美] 完美。 [bored at once, low, end dropped] 老样子。 | 很好。老样子。
 v_france_attack2 | 送 | [gracious, rising] 不用谢。 [light, brightly tied off on 送] 送你们的。 | 请收下。送你们的。
 v_france_retreat0 | 散步 | [unbothered, even steps, 散步 drawn out] 我是散步， [distaste, drier, barely touched] 不是跑。 | 我在逛街，不是赶路。

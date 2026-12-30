@@ -23,7 +23,7 @@ m_ten1_fragile0 | 易碎品 | [high, horrified, 易碎品 nearly cracks] 上面�
 m_ten1_guards0 | 守卫 | [climbs, bursting with pride on 守卫] 我把我的守卫都叫来帮忙啦！ | -
 m_ten1_names0 | 叫什么 | [all the air goes out, falling] 啊…… [tiny, slower, sinking on 叫什么] 他们还不知道你们叫什么。 | -
 m_ten1_scarf1 | 不摘 | [teeth together, clipped, shivering slightly] 水很冷。 [stubborn, 不摘 flat and heavy] 围巾不摘。 [lower, quicker, looks away] 我派坦克来。 | 水很冷。围巾不摘。我派车来。
-m_ten1_leaves2 | 差一点点 | [presents it, broad and grand] 大海回家喽！分秒不差！ [boasting stops, shrinks on 差一点点] 就差一点点！ [small, rising, and waits] 我做得好吗？ | -
+m_ten1_leaves2 | 差一点点 | [presents it, broad and grand] 大海回家喽！分秒不差！ [boasting stops, shrinks on 差一点点] 就差一点点！ [small, rising, and waits] 我做得好吗？ | - | speed=normal
 m_ten1_praise0 | 机器 | [unsure, behind his hand, half whispered] 指挥官，哪有人夸机器的。 [a stop, breath out] 它只是…… [slower, no longer believes 机器] 一台机器。 | -
 m_ten1_page0 | 断在 | [reading aloud, a proud beginner, bright] 我的手册到第五十页就没了， [same tune, 断在 lifts, cut off mid-flight] 正好断在—— | -
 m_ten1_half0 | 保险柜 | [friendly, quite without surprise, level] 那当然。 [slower, leans with pleasure on 保险柜] 另一半，锁在我们家保险柜里。 | -
@@ -80,7 +80,7 @@ m_ten3_older1 | 更旧的 | [flat, unmoved] 那辆是旧坦克。 [a dark little
 m_ten3_both1 | 欢迎 | [correct and dry] 第五十二页。 [caught by the word, 欢迎 slows, softens] 亲爱的同事，欢迎你。 [quiet and shy, hands it over] 该您读了。 | -
 m_ten3_glad1 | 很高兴 | [flat as a gas bill, stumbles over 很高兴] 你能来，我们很高兴。 [mutters, lower, ears hot] 谁写的这种东西？ | -
 m_ten3_page-three0 | 第三页 | [high with alarm, 第三页 the peak] 是我的守卫！他们才读到第三页！ [lower and close, almost ashamed] 他们读得慢！ | -
-m_ten3_louder0 | 大声点 | [against a storm, shouted on one height] 第五十三页。守卫可以回家了。 [elbows him, hoarse, 大声点 on top] 大声点，格列布！ | -
+m_ten3_louder0 | 大声点 | [against a storm, hard and fast] 第五十三页。守卫可以回家了。 [elbows him, hoarse, 大声点 on top] 大声点，格列布！ | -
 m_ten3_shout0 | 回家 | [huge and slow, from the chest] 守卫！可以！ [回家 rolls out wide over the sea] 回家了！ | -
 m_ten3_nine-now0 | 插图 | [sports reporter, racing and loud] 他们读到第九页了！ [melts, 插图 long and sweet] 他们喜欢插图！ | -
 m_ten3_end-of-page3 | 做得好 | [cheers, all out of breath] 他们回家啦！ [to one, eager, high, holds 做得好] 我做得好吗？ [to the other, faster, lower] 好吗？ [back again, thinner] 好吗？ | -
@@ -107,7 +107,7 @@ m_ten4_warm20 | 憋着气 | [a hiss about to burst] 近了近了！ [cheeks full
 m_ten4_friendly0 | 和气 | [much too casual, light, slightly sung] 格列布，您试过…… [on tiptoe, 和气 barely louder] 和气一点吗？ | -
 m_ten4_never0 | 什么时候 | [one slow breath in, then sincere, rising] 什么时候？ | -
 m_ten4_radar20 | 别说 | [practised criminal, lips closed, low] 雷达又找到它了。 [lower still, 别说 sealed tight] 我们什么都别说。 | -
-m_ten4_found22 | 怎么 | [bursts out, delighted] 又找到我啦！ [hushed, truly curious, long on 怎么] 你们怎么找着的呀？ | -
+m_ten4_found22 | 怎么 | [bursts out, delighted] 又找到我啦！ [leans in, truly curious, long on 怎么] 你们怎么找着的呀？ | -
 m_ten4_lunch0 | 午休 | [formal, nervous, too even and careful] 我给你做了一张时间表。 [the best part, 午休 hopeful and brighter] 还有午休。 | -
 m_ten4_beautiful1 | 漂亮 | [slow, in awe, 漂亮 hardly breathed] 真漂亮。 [remembers, lower, lets go] 可是他说过：走开。 | -
 m_ten4_off22 | 记性 | [praises it, 记性 hurts, a shade lower] 它记性真好。 | -
@@ -115,7 +115,7 @@ m_ten4_whisper0 | 小声说话 | [barely voiced, thinking] 东边，我想。 [o
 m_ten4_cold30 | 接着找 | [begins the game brightly, voice falters] 远了！ [the real voice, very small, leans on 接着找] 接着找我，好吗？ | -
 m_ten4_warm30 | 小声点 | [grown up all at once, low] 近了。 [softer still, 小声点 stroked tenderly] 不过，请小声点。 | -
 m_ten4_radar30 | 等我们 | [exact, then the voice softens] 它不动了。 [realises it, 等我们 gently slows down] 我想，它在等我们。 | -
-m_ten4_found32 | 今天的事 | [hushes you with a smile] 嘘。老前辈在这儿睡觉。 [close, private, a small pride in 今天的事] 我在给它讲我今天的事。 | -
+m_ten4_found32 | 今天的事 | [hushes you with a smile] 嘘。老前辈睡着呢。 [close, private, small pride in 今天的事] 我在给它讲今天的事。 | -
 m_ten4_snores0 | 零钱 | [one soft sleeping breath, no letters] 呼…… [from far below, 零钱 still courteous] 请自备零钱。 | -
 m_ten4_now1 | 说吧 | [firm and close, urging on 说吧] 就现在，格列布。说吧。 [quicker, lower, turned to the noise] 守卫我们来挡。 | -
 m_ten4_i0 | 我 | [on his knees, a low rasp] 十号站。 [opens his mouth, only breath follows] 我…… | -

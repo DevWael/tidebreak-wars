@@ -15,7 +15,7 @@ v_drone_attack3 | 真 | [murmurs as she zooms closer] 躲草丛里。 [admiring,
 v_drone_attack4 | 厉害 | [sighs off the chair, gathers speed] 行吧， [厉害 unexpectedly bright] 那我厉害一下。 | 行吧，我认真一下。
 v_drone_ability0 | 好看 | [caught off guard, 好看 high and warm] 等等，这个好看！ | 咦，刚才真漂亮！
 v_drone_ability1 | 我 | [mild, 我 lifted half a tone] 这主意是我出的。 | 是我想出来的。
-v_drone_ability2 | 激动 | [businesslike, on a string] 要是有人问， [stop, then 激动 driest of all] 我很激动。 | 要是有人问，我很开心。
+v_drone_ability2 | 激动 | [businesslike, on a string] 有人问， [tiny stop, 激动 driest of all] 就说我很激动。 | 有人问，就说我很开心。
 v_drone_retreat0 | 没事 | [three fast taps, truly alarmed] 别别别…… [没事 flat again, as if nothing] 哦，没事。 | 哎哎哎……哦，好了。
 v_drone_retreat1 | 小家伙 | [unguarded, a shade warmer on 小家伙] 小家伙，回家了。 | 小家伙，该回了。
 v_drone_retreat2 | 没怕 | [too fast, 没怕 slightly higher] 我没怕。 [turns a page, flat again] 就说一声。 | 我不急。就说一声。
