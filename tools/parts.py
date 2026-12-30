@@ -181,9 +181,12 @@ while waiting or running:
             part.start()
             running.append(part)
     time.sleep(0.5)
-with open(f'{out}/times.txt', 'w') as file:
-    for part in sorted(done, key=lambda p: -p.took):
-        print(f'{part.name} {part.took:.0f} {part.most} {part.worked / part.took if part.worked > part.took / 2 else part.load:.1f}', file=file)
+times = ''.join(f'{p.name} {p.took:.0f} {p.most} {p.worked / p.took if p.worked > p.took / 2 else p.load:.1f}\n' for p in sorted(done, key=lambda p: -p.took))
+try:
+    with open(f'{out}/times.txt', 'w') as file:
+        file.write(times)
+except OSError as problem:
+    print(f'times.txt could not be written: {problem.strerror}')
 bad = [p.name for p in done if not p.good and not p.full]
 full = [p.name for p in done if p.full]
 print(f'{len(done)} parts in {(time.time() - start) / 60:.1f} minutes')
