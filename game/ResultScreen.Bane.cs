@@ -33,7 +33,7 @@ public sealed partial class ResultScreen
         {
             Catalogue types = match.World.Types;
             BaneShown = (bane.Type, answer);
-            One(T("Lost most to"), types[bane.Type], $"{types[bane.Type].Name}  ×{bane.Count}", new Color("ffb3a3"));
+            One(T("Lost most to"), types[bane.Type], $"{Shown(types[bane.Type].Name)}  ×{bane.Count}", new Color("ffb3a3"));
             if (answer >= 0)
             {
                 row.AddChild(new Control { CustomMinimumSize = new Vector2(24, 0), MouseFilter = MouseFilterEnum.Ignore });
