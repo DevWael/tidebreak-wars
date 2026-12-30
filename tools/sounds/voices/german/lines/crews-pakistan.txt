@@ -2,7 +2,7 @@ v_pakistan_select0 | Feld | [bouncing run-up, lets go on Feld] Warmgelaufen! Ab 
 v_pakistan_select1 | Hier | [flung wide over the field, highest on Hier] Hier! Ich steh frei! | -
 v_pakistan_select2 | fünf | [fresh, proud little hop on fünf] Seit fünf auf den Beinen! | -
 v_pakistan_select3 | ich | [hushed commentator, building] Das ganze Stadion... [suddenly small, simply overwhelmed] und dann ich! | - | moment=Sixty thousand people hold their breath. You could have called any of them, and it is he who may run out onto the grass.
-v_pakistan_move0 | Renne | [patter of feet, breath between, up on Renne] Renne schon, renne schon! | -
+v_pakistan_move0 | renn | [patter of feet, one breath, up on renn] Ich renn ja schon! | -
 v_pakistan_move1 | Lauf | [tight signal, quickly under the breath] Den schaffst du! [let off the leash, loud, flying upwards] Lauf! | - | moment=The ball rolls away slowly, there is just time to reach it, and he sends his partner off with his eyes.
 v_pakistan_move2 | Keiner | [radio voice, first cry] Er läuft und läuft! [faster, beside himself, high on Keiner] Keiner holt ihn ein! | -
 v_pakistan_attack0 | Raus | [run-up, swing, Raus flies high] Raus aus dem Stadion! | Hoch übers Dach!

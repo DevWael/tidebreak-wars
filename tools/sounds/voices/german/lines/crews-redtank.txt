@@ -10,7 +10,7 @@ v_redtank_move3 | Jetzt | [mildly interested, a grunt upwards] Keine Straße? [l
 v_redtank_move4 | schon | [bored, one level line] Fahrt vor. [far down in chest, certain on schon] Ich bin dann schon da. | -
 v_redtank_attack0 | ich | [swells up from the floor, stops after ich] Jetzt ich. | So. Ich komme.
 v_redtank_attack1 | einmal | [patient, final weight on einmal] Ich klopfe einmal. | Ich klingle einmal.
-v_redtank_attack2 | Großer | [wide swing out on Großer, thud down] Großer Schritt. | Langer Schritt.
+v_redtank_attack2 | Drüben | [wide slow swing] Ein Schritt. [thud down on Drüben] Drüben. | Ein Hopser. Drüben.
 v_redtank_attack3 | Arbeit | [grunts, waking up inside] Gut. [second stone lands with pleasure on Arbeit] An die Arbeit. | Gut. Gehen wir.
 v_redtank_attack4 | Wand | [thunders in, full weight on Wand] Da war eine Wand. [very small for so much man] Verzeihung. | Da war ein Zaun. Verzeihung.
 v_redtank_ability0 | Luft | [swells, weight on Luft] Ich hole Luft. | Ich atme ein.

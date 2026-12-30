@@ -1,7 +1,7 @@
 # person | accent in German, always light | returning phrase
 announcer-usa | light American: soft r, long easy vowels, otherwise excellent German from forty years of harbours | Kaffee ist fertig.
 announcer-france | light French: h hardly there, r in the throat, the last syllable gets the weight | Geht aufs Haus.
-announcer-germany | none: plain, exact standard German, crisp ends of words | Ich hab's gesagt.
+announcer-germany | none: plain, exact standard German, crisp ends of words | Ich hab's ja gesagt.
 announcer-pakistan | light Pakistani: even, musical syllables, soft tapped r | Wenn ich bitten darf.
 announcer-ukraine | light Ukrainian: rolled r, open singing vowels, quick | Kinderspiel!
 announcer-russia | light Russian: dark l, rolled r, long stressed vowels | Hab schon Schlimmeres gesehen.

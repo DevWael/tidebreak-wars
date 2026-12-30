@@ -2,7 +2,7 @@ v_north-korea_select0 | Anwesend | [two hard beats, cut off clean] Anwesend! Ich
 v_north-korea_select1 | geblinzelt | [lips hardly open, rigid pride on geblinzelt] Nicht geblinzelt. | -
 v_north-korea_select2 | geheim | [close hiss, sharp on geheim] Streng geheim. Bitte. | -
 v_north-korea_select3 | nein | [small, human, hopeful] Darf ich fragen... [slapped shut, nein short and loud] nein! [back in the drill, too loud] Schon gut! | -
-v_north-korea_move0 | Korrekt | [stiff, inspecting, clipped, one height] Linkes Bein. [approval stamped hard, clean end] Korrekt. | -
+v_north-korea_move0 | Korrekt | [stiff, inspecting, clipped, one height] Links. Rechts. [approval stamped hard, clean end] Korrekt. | - | speed=quick
 v_north-korea_move1 | rechten | [square and loud, rechten whip-sharp] Im rechten Winkel! | -
 v_north-korea_move2 | Katze | [secret pride, flat and close] Keiner hat uns gesehen. [guilty and tiny, slips on Katze] Nur eine Katze. | -
 v_north-korea_attack0 | los | [two hammer beats, voice tight] Achtung, fertig, [heart breaks loose, high and wide open] los! | Auf die Plätze! Los!

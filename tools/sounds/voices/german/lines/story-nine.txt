@@ -5,7 +5,7 @@ m_nine1_briefing2 | Postkarten | [brisk, getting it over with] Hatem hat dreimal
 m_nine1_go0 | Wasser | [bright, one push of breath, peak on Wasser] Sei vor dem Wasser oben, [light, already falling] Commander. | -
 m_nine1_hello0 | uns | [sings it down the whole mountain] Guten Morgen, Nachbarn! [generous, rolling] Der Tee ist aufgesetzt. [sudden stop, uns short and high] Für uns. | -
 m_nine1_taken2 | hast | [voice jumps up on hast] Du hast ihn! [back down, an aunt about wet shoes] Jetzt halt ihn trocken. | -
-m_nine1_counter11 | Stuhl | [voice flies up to Stuhl and tips over] Du sitzt auf meinem Stuhl! | -
+m_nine1_counter11 | Stuhl | [voice flies up to Stuhl and tips over] Du sitzt ja auf meinem Stuhl! | -
 m_nine1_walls0 | mögen | [even, a hostess showing seats] Schick deine Soldaten in die Mauern. [half to herself, a smile on mögen] Soldaten mögen Mauern. | Schick deine Leute in die Mauern. Leute mögen Mauern.
 m_nine1_great2 | guten | [brisk, shuts the subject like a lid] Schluss mit der Höflichkeit. [rolls up, hugs the word guten] Jetzt kommen meine guten Panzer! | Schluss mit der Höflichkeit. Jetzt kommen meine guten Wagen!
 m_nine1_rises0 | lieben | [mock pity, long vowels] Nasse Füße? [purrs low, lieben drawn out] Meine Boote lieben nasse Füße. | -
@@ -50,7 +50,7 @@ m_nine3_which0 | Laster | [loud and proud, up on Laster] Der Brief ist in einem 
 m_nine3_first0 | Ingenieure | [sharp, cut short] Im Eis liegen Minen. [clear command, Ingenieure a step higher] Ingenieure zuerst, Commander! | Im Eis liegt etwas. Ingenieure zuerst, Commander!
 m_nine3_road0 | Sommer | [cool, window sliding open] Diese Straße ist im Winter gesperrt. [perfectly serious, slightly brighter on Sommer] Bitte warten Sie auf den Sommer. | -
 m_nine3_snow0 | wärmer | [chest out against the wind, shivering] Solche Stürme haben wir daheim auch. [teeth chattering, stubborn weight on wärmer] Nur wärmer! | -
-m_nine3_calm1 | nett | [barely moving her lips, almost no voice] Station Neun hält das Meer für uns an. [floats up on nett, Falle lower, darker] Ist das nett oder eine Falle? | -
+m_nine3_calm1 | Falle | [close, almost no voice] Station Neun hält das Meer für uns an. [floats up, light] Ist das nett? [lower, darker, rests on Falle] Oder eine Falle? | -
 m_nine3_hurry0 | runter | [one breath, no melody] Wenn das Meer kommt, bricht das Eis. [cuts through, high, bites runter] Dann musst du runter sein! | -
 m_nine3_arrives1 | Post | [forgets the gong, a quick high breath] Post! [slowly, very quiet, nearly laughing at the end] Seit {1961|neunzehnhunderteinundsechzig} hat mir niemand geschrieben. | -
 m_nine3_stamp0 | keine Marke | [the smile stops halfway] Einen Augenblick. [colder, slower, lands on keine Marke] Dieser Brief hat keine Marke. | -
@@ -77,7 +77,7 @@ m_nine3two_stuck-ship7 | Eis | [rattled off fast, Eis bumps out loud] Die Marken
 m_nine3two_sails9 | wieder | [solemn captain's speech, broad and deep] Die Straße ist jetzt Meer. [cap in the air, wieder shouted high] Und mein Schiff ist wieder ein Schiff! | -
 m_nine3two_sunk2 | mehr | [gentle, unhurried, close] Nicht weinen, Loretta. [brighter, up on mehr] Ich habe noch mehr Marken. | -
 m_nine4_briefing0 | unter | [breath only, lamp turned low] Die Hauptstation liegt [one step lower, unter pressed down] unter der Stadt der Neun Arme. | -
-m_nine4_briefing1 | Also | [ticked off low and quick] Nachts hat sie zu. [delighted hiss, Also stretched, the rest quick] Also gehen wir nachts. [lower, quietly proud] Da rechnet keiner mit uns. | -
+m_nine4_briefing1 | nachts | [ticked off low and quick] Nachts hat sie zu. [delighted hiss, lands on nachts] Also gehen wir nachts. [lower, quietly proud] Da rechnet keiner mit uns. | -
 m_nine4_briefing2 | Hemd | [as if asking for salt, light, level] Du nimmst die Stadt. [resigned, a sigh before Hemd] Wir warten, bis Hatem ein Hemd gefunden hat. | -
 m_nine4_quiet0 | leise | [quick, on one breath] Soldaten in die Boote, Commander. [almost no voice, leise drawn out] Und leise, bitte. | Alle in die Boote, Commander. Und leise, bitte.
 m_nine4_loud0 | Glück | [huge, Glück rolls across the water] {VIEL GLÜCK|Viel Glück}, [falls from it, bitten off in shock] {COMMANDER|Commander}! | -

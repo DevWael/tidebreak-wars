@@ -1,10 +1,10 @@
-a_russia_welcome0 | nie | [warm growl, opens the door] Rein mit Ihnen, Kindchen. [drops, pats the seat] Am Ofen ist noch Platz. [leans long on nie] Ich schlafe nie. | -
-a_russia_winning0 | gewinnen | [deep, glowing, leans long on gewinnen] Wir gewinnen, Kindchen. [hand in his back, firmer] Ein bisschen noch. [dark chuckle of air] Jetzt nicht stolpern. | -
-a_russia_losing0 | Tee | [close, no warmth to spare] Die haben fast gewonnen, Kindchen. [lower, firm, weight on Tee] Stellen Sie den Tee weg. | -
+a_russia_welcome0 | wach | [warm growl, opening up] Rein mit Ihnen, Kindchen. [drops, cosy] Hier ist noch Platz. [leans long on wach] Ich bin sowieso wach. | -
+a_russia_winning0 | stolpern | [deep, glowing, long vowels] Wir gewinnen, Kindchen. [hand in his back, firmer] Ein bisschen noch. [dark chuckle of air, leans on stolpern] Stolpern Sie mir jetzt nicht. | -
+a_russia_losing0 | Tee | [close, no warmth to spare] Die haben fast gewonnen, Kindchen. [lower, firm, weight on Tee] Stellen Sie mal den Tee weg. | -
 a_russia_flood_soon0 | rauf | [close, dark, no breath wasted] Flut kommt, Kindchen. [firm gravel, weight on rauf, no louder] Alles rauf. [lower, nearer] Zehn Sekunden. | -
 a_russia_ebb_soon0 | Tiefe | [sinks from the first word] Ebbe. [lower, counted on the table] Zehn Sekunden. [lowest, weight on Tiefe] Die Schiffe raus, ins Tiefe. | -
-a_russia_flood0 | Knie | [rueful, leans long on Knie] Meine Knie haben's mir schon erzählt. [mumbled, one small nod upward] Flut. | -
-a_russia_ebb0 | langsam | [lets the voice run out] Ebbe. [small push of breath] Gehen Sie rüber. [slow, sinking to rest on langsam] Schön langsam. | -
+a_russia_flood0 | Knie | [low, clear, settled] Flut. [rueful, leans long on Knie] Meine Knie wussten's schon gestern. | -
+a_russia_ebb0 | langsam | [lets the voice run out] Ebbe. [small push of breath] Jetzt können Sie rüber. [slow, sinking to rest on langsam] Schön langsam. | -
 a_russia_tide_risk0 | Rauf | [comes very near, tight] Den Fahrzeugen steht's Wasser bis zum Hals. [one word, whole weight on Rauf] Rauf. [quieter, no argument] Jetzt. | -
 a_russia_ship_risk0 | Raus | [warning rumble, flat] Die Schiffe haben kaum noch Wasser. [one dull knock on Raus, lower] Raus ins Tiefe. | -
 a_russia_ship_aground0 | Morgen | [groans it, stops] Schiff sitzt fest. [silent laugh, only air, leans on Morgen] So geht's mir jeden Morgen. | -
@@ -13,23 +13,23 @@ a_russia_sea_stopped0 | Wasser | [grumbles, settles back, short on Wasser] Wasse
 a_russia_ice_risk0 | runter | [listens, hair-thin tone] Das Eis macht nicht mehr mit. [abrupt gravel, hard on runter] Fahrzeuge runter. [a step lower, close] Sofort. | -
 a_russia_ice_ship_risk0 | raus | [stiff, vowels held short] Das Meer friert zu. [stern, low, leans hard on raus] Holen Sie die Schiffe raus. | -
 a_russia_ice_broken0 | Verlass | [slow, sinks with it] Ein Fahrzeug liegt unterm Eis. [dry advice, long on Verlass] Auf Eis ist kein Verlass. | -
-a_russia_vent_taken0 | Sparstrumpf | [contented hum at the bottom] Die Quelle ist unsere. [rounder, presses warmly on Sparstrumpf] Legen Sie was in den Sparstrumpf. | -
+a_russia_vent_taken0 | Sparstrumpf | [contented hum at the bottom] Die Quelle ist unsere. [rounder, presses warmly on Sparstrumpf] Das kommt in den Sparstrumpf. | -
 a_russia_vent_taken1 | Fleißig | [in passing, needles clicking, low] Die Quelle haben wir. [warmer, leans on the first Fleißig, ends high] Fleißig, Kindchen, fleißig. | -
 a_russia_vent_lost0 | Finger | [sour, dry, draws out Finger] Lange Finger haben die. [voice closes like a cupboard, low] Unsere Quelle ist weg. | -
-a_russia_vent_lost1 | Tee | [plain as weather, sinks low] Eine Quelle ist verloren. [lazy, a promise underneath, rests on Tee] Die holen wir uns nach dem Tee. | -
+a_russia_vent_lost1 | Tee | [plain as weather, sinks low] Eine Quelle ist weg. [lazy, a promise underneath, rests on Tee] Die holen wir uns nach dem Tee wieder. | -
 a_russia_vent_threat0 | hin | [low, suddenly sharp] Ich höre Schritte an der Quelle. [short shove of breath, hard on hin] Da muss wer hin. | -
 a_russia_attacked0 | weh | [rough catch, leans hard on weh] Die tun unseren Leuten weh. [steady hand, falling] Gehen Sie hin. | -
 a_russia_base_attacked0 | Basis | [drops the voice, growls Basis] Die Basis ist getroffen. [calls low, like at dusk] Nach Hause, Kindchen. [hard end, no breath] Schnell. | -
 a_russia_hq_danger0 | Hauptquartier | [strained, all weight on Hauptquartier] Das Hauptquartier fällt uns um, Kindchen. [low, hard, no breath left] Kommen Sie. | -
 a_russia_building_lost0 | umgefallen | [sighs through it, sinks on umgefallen] Ein Gebäude ist umgefallen. [worn smooth, flat and low] Hab schon Schlimmeres gesehen. | -
 a_russia_command_lost0 | Hand | [low, worn, one breath after it] Das Hauptquartier ist weg. [very near, warm, leans on Hand] Geben Sie mir die Hand, Kindchen. | -
-a_russia_unit_lost0 | fehlt | [quiet, down on fehlt and still] Einer von uns fehlt. [gruff, low and warm] Haken Sie sich ein, Kindchen. | -
+a_russia_unit_lost0 | ein | [quiet, down and still] Einer von uns fehlt. [gruff, low and warm, leans on ein] Haken Sie sich bei mir ein, Kindchen. | -
 a_russia_ship_lost0 | Tasse | [falls away, breath after it] Ein Schiff ist untergegangen. [slower, tender weight on Tasse] Seine Tasse steht noch hier. | -
 a_russia_air_lost0 | Hause | [one long tired curve, Hause sinks] Ein Flugzeug kommt heute nicht mehr nach Hause. | -
 a_russia_air_raid0 | Flugzeuge | [dark and clear, Flugzeuge short and hard] Flugzeuge, Kindchen. [lower, close] Nicht unsere. [one short push] Weg da. | -
 a_russia_submarine0 | U-Boot | [low, all gravel, leans on U-Boot] Ein U-Boot, ganz nah. [long st, soothing, hardly any voice] Still jetzt, Kindchen. | -
 a_russia_bridge_down0 | außenrum | [unimpressed, one low lift at the end] Die Brücke liegt im Wasser? [pleased, long and heavy on außenrum] Ich geh sowieso immer außenrum. | -
-a_russia_capturing0 | Besen | [icy, sleeves up, rises on Besen] Wo ist mein Besen? [lower, unshaken] Die nehmen uns ein Gebäude. | -
+a_russia_capturing0 | Besen | [icy, sleeves up, rises on Besen] Wo ist denn mein Besen? [lower, unshaken] Die nehmen uns das Gebäude weg. | -
 a_russia_captured0 | lüften | [grunts low, satisfied] Das Gebäude gehört uns. [sniffs, then takes charge, long on lüften] Da müssen wir erst mal lüften. | -
 a_russia_hacked0 | Kerze | [puzzled rumble, leaning back] Da hat einer ein Gebäude ausgepustet [softer, almost a breath on Kerze] wie eine Kerze. | -
 a_russia_ready0 | fertig | [hummed over knitting, fertig a little rounder] Das Gebäude ist fertig, Kindchen. | -
@@ -43,10 +43,10 @@ a_russia_repair_start0 | Hier | [mumbled, lips nearly closed] Das flicken wir. [
 a_russia_enemy_power0 | gar | [cold, low, leaning in] Eine Superwaffe haben die. [further off, quieter, long on gar] Gefällt mir gar nicht. [back again, short and hard] Weg damit. | Eine große Maschine haben die. Gefällt mir gar nicht. Weg damit. | moment=Something very big stands over there under a cloth. You have disliked one thing in your life as much, and it was not worth keeping either.
 a_russia_enemy_ready0 | fertig | [hollow, stops on fertig] Drüben ist die Superwaffe fertig. [closer, slower, firm] Bleiben Sie nah bei mir. | Drüben ist die Maschine fertig. Bleiben Sie nah bei mir.
 a_russia_strike0 | Kreis | [low and hard, weight on Kreis] Alle raus aus dem roten Kreis. [lower, close] Alle. [lowest, final] Jetzt. | -
-a_russia_strike_stopped0 | Ärmel | [lets the air out, soft] Den Angriff haben wir gestoppt. [tender grumble, half smile on Ärmel] Lassen Sie meinen Ärmel los. | Das haben wir gestoppt. Lassen Sie meinen Ärmel los.
+a_russia_strike_stopped0 | Ärmel | [lets the air out, soft] Haben wir gestoppt. [tender grumble, half smile on Ärmel] Sie können meinen Ärmel jetzt loslassen. | -
 a_russia_power_ready0 | Schürze | [dark, low and plain] Unsere Waffe ist fertig. [level, immovable, voice closes low on Schürze] Der Schlüssel bleibt in der Schürze. | Unsere Maschine ist fertig. Der Schlüssel bleibt in der Schürze.
-a_russia_choose_target0 | wo | [calm, low, stretches wo] Zeigen Sie mir, wo. [slow stroke over paper] Die Karte läuft nicht weg. | -
-a_russia_launched0 | Wort | [follows it, thinning out] Unsere Waffe ist unterwegs. [quieter, closes on Wort] Jetzt kein Wort. | Unsere Maschine ist unterwegs. Jetzt kein Wort.
+a_russia_choose_target0 | wo | [calm, low, stretches wo] Zeigen Sie mir mal, wo. [slow stroke over paper] Die Karte läuft nicht weg. | -
+a_russia_launched0 | Wort | [follows it, thinning out] Unsere Waffe ist unterwegs. [quieter, closes on Wort] Jetzt kein Wort mehr. | Unsere Maschine ist unterwegs. Jetzt kein Wort mehr.
 a_russia_our_strike_stopped0 | abgefangen | [slow exhale, breath sinks on abgefangen] Unsere Waffe ist abgefangen. [almost relieved, low and flat] Hab schon Schlimmeres gesehen. | Unsere ist abgefangen. Hab schon Schlimmeres gesehen.
 a_russia_victory0 | Gewonnen | [deep, opens wide, highest on the second Gewonnen] Gewonnen, Kinder. Gewonnen! [one long warm fall, slower] Kommt her, alle miteinander. [round, breath in it] Lasst euch drücken. | -
 a_russia_defeat0 | steh | [says it once, quietly] Verloren, Kindchen. [two fingers, small lift] Kopf hoch. [slower, every word meant] Hab schon Schlimmeres gesehen. [leans in, rough tenderness] Und? [lands low, warm on steh] Ich steh noch. | -
