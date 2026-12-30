@@ -4023,7 +4023,8 @@
   "Mixed#levels": "혼합"
  },
  "game/MatchScreens.cs": {
-  "To the map": "지도로"
+  "To the map": "지도로",
+  "Destroy the base of {0}": "{0}의 기지를 파괴하십시오"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "내 땅을 하나 가져갔네요. 갖고 있을 때 실컷 즐겨요.",

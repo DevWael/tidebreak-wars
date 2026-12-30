@@ -258,7 +258,7 @@ public sealed partial class War
         }
         (Threat, Fight) = (null, null);
         Round++;
-        Ends |= !Together;
+        Ends = true;
         Gather(moves);
         if (Over) moves.Add(new Move(MoveKind.Won, Player, fight.Region));
         else if (!Stand) // else they stand where they are

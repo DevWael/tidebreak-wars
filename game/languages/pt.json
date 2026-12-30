@@ -4105,7 +4105,8 @@
   "Mixed#levels": "Misto"
  },
  "game/MatchScreens.cs": {
-  "To the map": "Ao mapa"
+  "To the map": "Ao mapa",
+  "Destroy the base of {0}": "Destrua a base de {0}"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "Você tomou uma das minhas. Aproveite enquanto dura.",

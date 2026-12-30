@@ -127,6 +127,7 @@ public sealed partial class LoadingScreen(MatchSetup setup, bool begins = false,
                 Menu.Words(words, Sides.NationOf(p)?.Name ?? T($"Player {p + 1}"), Kit.Text, Kit.Rest, Look.Strong);
                 // Every enemy has his commander.
                 Commander? leads = (side != Sides.Own || IsLast && p != Battle.Player && setup.Players[p].Country != setup.Players[Battle.Player].Country) && Settings.CommanderTalk != CommanderTalk.Off ? Commander.Of(setup.Players[p].Country) : null;
+                if (setup.Leader == p) Menu.Sign(line, "best", 34, Menu.Gold).SizeFlagsVertical = SizeFlags.ShrinkCenter; // no text. When he falls it is over
                 Menu.Words(words, setup.Players[p].Computer is { } level ? Menu.Facts(leads?.Name ?? T("The computer"), MatchChoice.NameOf(level)) : p == Battle.Player ? Mine(p) : Sides.PersonOf(p) ?? "", Kit.Small, Kit.Quiet);
                 // Of several enemies one speaks, in his own card.
                 if (_rival is not { } rival || rival.Player != p) continue;

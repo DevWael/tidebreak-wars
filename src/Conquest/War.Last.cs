@@ -17,10 +17,8 @@ public sealed partial class War
     /// <summary>So many bases stand against him at least. One alone is not a last battle.</summary>
     public const int LeastBases = 2;
 
-    /// <summary>Whether this war ends with a last battle. A war from before that comes to it as soon as the fight that it was left in is over. A war of friends ends as before.</summary>
+    /// <summary>Whether this war ends with a last battle. A war from before that comes to it as soon as the fight that it was left in is over.</summary>
     public bool Ends { get; set; }
-    /// <summary>Of several friends: see Alliance.</summary>
-    public bool Together { get; set; }
     /// <summary>All who are left stand together.</summary>
     public bool Stand { get; set; }
     /// <summary>The next fight, or the one that is going on, is the last battle.</summary>
@@ -34,6 +32,9 @@ public sealed partial class War
 
     /// <summary>Whoever the player beat last stands on his side in the last battle, or null when nobody has fallen.</summary>
     [JsonIgnore] public int? Comrade => Enumerable.Range(1, Powers.Length - 1).Where(p => !Lives(p)).OrderByDescending(p => Powers[p].FellTo == Player).ThenByDescending(p => Powers[p].Fell).Select(p => (int?)p).FirstOrDefault();
+
+    /// <summary>What everybody has at the start of it. Twice the usual: the armies are there soon, and it is no longer than other battles.</summary>
+    public const int LastMoney = 12_000;
 
     private void Gather(List<Move>? moves = null)
     {
@@ -53,21 +54,23 @@ public sealed partial class War
         return new Fight(at, Regions[at].Beside.Where(b => Posts[b].Owner == Player).MaxBy(b => Posts[b].Army), true, Posts[at].Owner);
     }
 
-    /// <summary>What each base brings: what the regions of its commander give, and whoever leads them has a wall and a tank besides.</summary>
+    /// <summary>What each base brings: what the regions of its commander give. Whoever leads them has a wall, a tank, money and an airfield besides: when he falls it is over.</summary>
     private Aid[] LastAids(int nth)
     {
         int[] bases = Bases;
         int power = bases[nth], mates = bases.Count(b => b == power);
         if (Skill < 0) return nth == 0 ? Guard[..1] : [];
         IEnumerable<Aid> own = Regions.Where(r => Posts[r.Number].Owner == power).Where((_, n) => n % mates == nth / Standing.Length).Select(r => r.Aid);
-        return [.. own.Concat(Guard[..(nth == 0 ? 2 : 0)]).Order()];
+        return [.. (nth == 0 ? own.Concat(Guard[..4]) : own).Order()];
     }
 
-    /// <summary>Whoever stands at the side of the player plays as well as whoever leads the others.</summary>
+    /// <summary>Whoever stands at the side of the player is as good as whoever leads the others: with one level less a third of the battles was lost after half an hour.</summary>
     public BotLevel LevelOfComrade => LevelOfBase(0);
+    /// <summary>What the war has come to.</summary>
+    public BotLevel LevelNow => (BotLevel)Math.Clamp((Skill + 50) / 100, 0, 3);
 
-    /// <summary>Whoever leads them plays as well as the war has come to, the others beside him one level less.</summary>
-    public BotLevel LevelOfBase(int nth) => (BotLevel)Math.Clamp((Skill + 50) / 100 - (nth == 0 ? 0 : 1), 0, 3);
+    /// <summary>Whoever leads them plays one level better than the war has come to, as in every last region, and the others beside him one level worse. Who has lost on Easy meets nobody better than that.</summary>
+    public BotLevel LevelOfBase(int nth) => (BotLevel)Math.Clamp((Skill + 50) / 100 - (nth > 0 ? 1 : Skill < 0 ? 0 : -1), 0, 3);
 
     /// <summary>The set-up of the last battle: the large map of that part of the coast, everybody who is left on one side, and whatever the game has.</summary>
     private MatchSetup LastSetup(Fight fight, ulong seed)
@@ -82,11 +85,11 @@ public sealed partial class War
         int Seat(int after) => (first + after * way) % places;
         Force beside = Comrade is { } beaten ? Powers[beaten] : own; // nobody has fallen yet: then a second army of his own
         return new MatchSetup(seed,
-            [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(1)),
+            StartMoney: LastMoney, Players: [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(1)),
                 new PlayerSetup(0, LevelOfComrade, Country: beside.Country, Colour: beside == own ? free.Dequeue() : beside.Colour, Start: Seat(0)),
                 .. bases.Select((p, n) => new PlayerSetup(1, LevelOfBase(n), Country: Powers[p].Country, Colour: Array.IndexOf(bases, p) == n ? Powers[p].Colour : free.Dequeue(), Aids: LastAids(n), Start: Seat(2 + n)))],
-            Map: Regions[fight.Region].Map, Mode: MatchMode.Bases, Sea: Regions[fight.Region].Sea, Landmarks: true, Boons: true, Hour: DayChoice.Changing, War: Mark, Giants: true, Wild: true,
-            Weapons: LevelOfBase(0) == BotLevel.Easy ? MassWeapons.None : MassWeapons.All);
+            Map: Regions[fight.Region].Map, Mode: MatchMode.Bases, Sea: Regions[fight.Region].Sea, Landmarks: true, Boons: true, Hour: DayChoice.Changing, War: Mark, Giants: true, Wild: true, Leader: 2,
+            Weapons: LevelNow == BotLevel.Easy ? MassWeapons.None : MassWeapons.All);
     }
 
     /// <summary>What he loses when he loses it: beside whoever leads them, where the fewest stand.</summary>
@@ -109,14 +112,15 @@ public sealed partial class War
             return;
         }
         foreach (int power in all) Powers[power].Lost++;
-        // From where they fought it goes on from region to region. Whoever led them falls last.
-        int[] order = [.. all.Skip(1), all[0]];
-        foreach (int power in order)
-            for (bool first = true; Holds(power) > 0; first = false)
-            {
-                int[] his = [.. Regions.Where(r => Posts[r.Number].Owner == power).Select(r => r.Number)];
-                int next = his.OrderBy(r => r == fight.Region ? 1 : 0).ThenByDescending(r => Regions[r].Beside.Count(b => Posts[b].Owner == Player)).ThenBy(r => r).First();
-                Take(next, Player, 1, Regions[next].Beside.FirstOrDefault(b => Posts[b].Owner == Player, fight.From), moves, first ? MoveKind.Took : MoveKind.Follows);
-            }
+        // It goes on from region to region: one commander after the other as far as the way leads there, and whoever led them falls last.
+        var hit = new HashSet<int>();
+        int last = -1;
+        while (!Over)
+        {
+            int next = Regions.Select(r => r.Number).Where(r => Posts[r].Owner != Player && Regions[r].Beside.Any(b => Posts[b].Owner == Player))
+                .OrderBy(r => Posts[r].Owner == all[0] ? 1 : 0).ThenBy(r => Posts[r].Owner == last ? 0 : 1).ThenByDescending(r => Array.IndexOf(all, Posts[r].Owner)).ThenBy(r => r).First();
+            last = Posts[next].Owner;
+            Take(next, Player, 1, Regions[next].Beside.First(b => Posts[b].Owner == Player), moves, hit.Add(last) ? MoveKind.Took : MoveKind.Follows);
+        }
     }
 }

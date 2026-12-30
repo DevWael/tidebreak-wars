@@ -4023,7 +4023,8 @@
   "Mixed#levels": "混合"
  },
  "game/MatchScreens.cs": {
-  "To the map": "返回地图"
+  "To the map": "返回地图",
+  "Destroy the base of {0}": "摧毁{0}的基地"
  },
  "data/conquest/lines.csv": {
   "You took one of mine. Enjoy it while it lasts.": "您拿走了我一块地。趁还在手上，好好享受吧。",

@@ -74,10 +74,12 @@ public sealed class LastBattleTests
     [Fact]
     public void Won_it_is_the_end_of_the_war_and_everybody_falls()
     {
+        int led = 0, seen = 0;
         for (ulong seed = 0; seed < 60; seed++)
         {
             CoastWar war = Until(seed);
             if (war.Over) continue;
+            seen++;
             int[] left = war.Standing;
             war.Choose(Best(war));
             Move[] news = war.Finish(true);
@@ -85,11 +87,12 @@ public sealed class LastBattleTests
             Assert.False(war.IsLast);
             Assert.Equal(MoveKind.Won, news[^1].Kind);
             Assert.Equal(left.Order(), news.Where(m => m.Kind == MoveKind.Fell).Select(m => m.Other).Order());
-            Assert.Equal(left[0], news.Last(m => m.Kind == MoveKind.Fell).Other); // whoever led them
+            led += news.Last(m => m.Kind == MoveKind.Fell).Other == left[0] ? 1 : 0; // whoever led them, unless somebody stands behind him
             Assert.All(news.Where(m => m.Kind is MoveKind.Took or MoveKind.Follows), m => Assert.Contains(m.From, Regions[m.Region].Beside)); // it goes on from region to region
             Assert.All(left, p => Assert.Equal(Memory.Fallen, war.MemoryOf(p)));
             Assert.NotNull(CoastWar.Read(war.Write()));
         }
+        Assert.True(led > seen * 8 / 10, $"{led} of {seen}");
     }
 
     [Fact]
@@ -140,22 +143,58 @@ public sealed class LastBattleTests
         static CoastWar Before(CoastWar war)
         {
             JsonObject file = JsonNode.Parse(war.Write())!.AsObject();
-            foreach (string name in (string[])[nameof(CoastWar.Ends), nameof(CoastWar.Stand), nameof(CoastWar.Together), nameof(CoastWar.LastRounds)]) Assert.True(file.Remove(name));
+            foreach (string name in (string[])[nameof(CoastWar.Ends), nameof(CoastWar.Stand), nameof(CoastWar.LastRounds)]) Assert.True(file.Remove(name));
             return CoastWar.Read(file.ToJsonString())!;
         }
     }
 
     [Fact]
-    public void A_war_of_friends_ends_as_before()
+    public void Friends_fight_it_together()
     {
-        Alliance all = Alliance.Begin(7, "egypt", BotLevel.Medium);
-        for (int n = 0; n < 60 && !all.War.Over; n++)
+        Friend[] all = [new Friend(1, "Nour", "egypt", 0), new Friend(2, "Sami", "germany", 6), new Friend(3, "Lena", "iran", 7), new Friend(4, "Omar", "france", 5)];
+        int seen = 0;
+        for (ulong seed = 0; seed < 24; seed++)
         {
-            Assert.False(all.War.IsLast);
-            Assert.True(all.Choose(Best(all.War), [new Friend(1, "Nour", "egypt", 0), new Friend(2, "Sami", "germany", 6)]));
-            Assert.Equal(4, all.Setup().Players.Length);
-            all.Finish(all.War.Mark, true, []);
+            Alliance war = Alliance.Begin(seed, "egypt", BotLevel.Medium);
+            Friend[] here = [.. all.Take(1 + (int)(seed % 4)).Select(f => f with { Colour = Enumerable.Range(0, 8).Where(c => !war.IsTaken(c)).ElementAt((int)f.Key - 1) })];
+            for (int n = 0; n < 60 && !war.War.Over && !war.War.IsLast; n++) { Assert.True(war.Choose(Best(war.War), here)); war.Finish(war.War.Mark, n % 4 != 2, []); }
+            if (war.War.Over) continue;
+            seen++;
+            Assert.True(war.Choose(Best(war.War), here));
+            MatchSetup setup = Alliance.Seats(war.Setup());
+            Assert.Equal(here.Select(f => (f.Country, f.Colour)), setup.Players.Take(here.Length).Select(p => (p.Country!, p.Colour!.Value)));
+            Assert.Equal(here.Length == 1 ? 2 : here.Length, setup.Players.Count(p => p.Side == 0));
+            Assert.Equal(war.BasesAgainst(here.Length), setup.Players.Count(p => p.Side == 1));
+            Assert.All(war.War.Standing, p => Assert.Contains(setup.Players, q => q.Side == 1 && q.Country == war.War.Powers[p].Country));
+            Assert.Equal(setup.Players.Length, setup.Players.Select(p => p.Colour).Distinct().Count());
+            Assert.Equal(setup.Players.Length, setup.Players.Select(p => p.Start).Distinct().Count());
+            Assert.Equal(-1, new Match(setup).Winner);
+            Alliance again = Alliance.Read(war.Write())!;
+            Assert.True(war.Finish(war.War.Mark, true, []) && again.Finish(again.War.Mark, true, []));
+            Assert.True(war.War.Over);
+            Assert.Equal(war.Print(), again.Print());
         }
-        Assert.True(all.War.Over);
+        Assert.True(seen > 18, $"{seen}");
+    }
+
+    [Fact]
+    public void When_whoever_leads_them_has_lost_his_base_the_others_give_up()
+    {
+        CoastWar war = Until(7);
+        war.Choose(Best(war));
+        MatchSetup setup = war.Setup();
+        Assert.Equal((1, war.Powers[war.Standing[0]].Country), (setup.Players[setup.Leader].Side, setup.Players[setup.Leader].Country));
+        foreach ((int falls, bool over) in ((int, bool)[])[(setup.Leader, true), (setup.Leader + 1, false), (0, false)])
+        {
+            var match = new Match(setup);
+            for (int i = 0; i < match.World.Count; i++) if (match.World.Alive[i] && match.World.Player[i] == falls && match.World.TypeOf(i).KeepsAlive) match.World.Remove(i, EventKind.Destroyed, -1);
+            match.Step();
+            Assert.Equal(over ? 0 : -1, match.Winner);
+        }
+        // Without a leader the last base counts, as in every other match.
+        var usual = new Match(setup with { Leader = -1 });
+        for (int i = 0; i < usual.World.Count; i++) if (usual.World.Alive[i] && usual.World.Player[i] == setup.Leader && usual.World.TypeOf(i).KeepsAlive) usual.World.Remove(i, EventKind.Destroyed, -1);
+        usual.Step();
+        Assert.Equal(-1, usual.Winner);
     }
 }
