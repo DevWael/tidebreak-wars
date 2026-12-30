@@ -1,4 +1,5 @@
 using TidebreakWars.Rules;
+using TidebreakWars.Saves;
 using Xunit;
 
 namespace TidebreakWars.Rules.Tests;
@@ -82,5 +83,24 @@ public class PurseTests
             Assert.Equal(match.Setup.Players[p].Computer == null, match.Players[p].Purse == Purse.Turns && (match.World.Wits[p] & Wit.Closes) != 0);
         Assert.Contains(match.Setup.Players, p => p.Computer == null);
         Assert.Contains(match.Setup.Players, p => p.Computer != null);
+    }
+
+    /// <summary>The set-up says who has these rules, not the screen: the army of a person who is lost keeps them under its computer, on every machine and in a save.</summary>
+    [Fact]
+    public void A_computer_that_stands_in_changes_no_rule()
+    {
+        MatchState one = MatchState.Begin(new Match(MatchSetup.Bases(3))), other = MatchState.Begin(new Match(MatchSetup.Bases(3)));
+        void Go(int ticks) { for (int t = 0; t < ticks; t++) foreach (MatchState state in (MatchState[])[one, other]) state.Match.Step(); }
+        Go(200);
+        foreach (MatchState state in (MatchState[])[one, other]) { state.Match.StandIn(1, BotLevel.Hard); state.Match.Players[1].Money = 0; }
+        Go(1200);
+        other = MatchState.Load(other.Save());
+        Go(2400);
+        Assert.Equal(one.Match.Fingerprint(), other.Match.Fingerprint());
+        Assert.True(other.Match.IsLed(1));
+        Assert.Equal(Purse.Turns, other.Match.Players[1].Purse);
+        Assert.Equal(Wit.All, other.Match.World.Wits[1]);
+        other.Match.StandAside(1);
+        Assert.Equal(Purse.Turns, other.Match.Players[1].Purse);
     }
 }

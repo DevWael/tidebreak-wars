@@ -77,6 +77,8 @@ Two computers of one level, 200 matches in each row, each seed played from both 
 
 - **The march is to blame on Storm Coast,** on both levels: 147 : 199 together, 2.8 standard errors. It wins nothing on Nile Delta either. The reason was not found, only the fact. A computer gathers its army before it attacks anyhow (`Builder`), so there is little to win for it.
 - **The money depends on the coast:** 149 : 200 on Storm Coast, 342 : 257 on the two others.
+- **Computers lose by both on Storm Coast. People keep both,** because they do what computers do not: they send armies from all over a base, where the march wins 191 : 149, and they order much at once, where the money brings things on average 13 to 20 % earlier. What these rules do for real people in whole matches is not measured, only for the beginner of the match tool on Easy.
+- **Who is a person is said by the set-up,** which is the same on every computer of a match together, in a save and in a replay. When a computer stands in for a lost player, that army keeps the rules of people on all machines (`PurseTests`).
 - So both are off for all computers, on every level (`Match.cs`). Nothing a computer does is different from before, and the balance of the countries, counted between computers, stays what it was. Checked with `prints`: all matches between computers have the same fingerprint as without this branch. Only missions have another one, because a person plays in them.
 - With `old=-32769` and `purse=Turns purse.old=Everybody` both can be counted again.
 
