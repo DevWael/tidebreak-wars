@@ -20,6 +20,9 @@ internal static class Middle
         int begins = int.Parse(Said("seafrom", "0"), CultureInfo.InvariantCulture);
         if (Said("with", "") is { Length: > 0 } has) Builder.ThinksOf = (_, _) => (Thought)int.Parse(has, CultureInfo.InvariantCulture);
         if (args.Contains("story")) Story = TextWriter.Synchronized(Console.Out);
+        if (Said("first", "") is { Length: > 0 } first) (Builder.FirstArmy, Builder.FirstUntil, Builder.FirstSail) = (int.Parse(first.Split(',')[0]), int.Parse(first.Split(',')[1]) * 60 * Second, int.Parse(first.Split(',')[2]) * 60 * Second);
+        // setups: only who plays where, to count by start places and unions
+        if (args.Contains("setups")) { for (int n = 0; n < matches; n++) { MatchSetup one = Setup(map, sea, teams, level, from + (ulong)n); Console.WriteLine($"{map}\t{one.Seed}\t{string.Join(' ', one.Players.Select(p => $"{p.Side}:{p.Start + 1}:{p.Union}:{p.Country}"))}"); } return 0; }
         var rows = new List<string>[matches];
         Parallel.For(0, matches, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Said("threads", "3"), CultureInfo.InvariantCulture) }, n => rows[n] = Play(Setup(map, sea, teams, level, from + (ulong)n) with { SeaFrom = begins }, minutes));
         string[] all = [.. rows.SelectMany(r => r)];

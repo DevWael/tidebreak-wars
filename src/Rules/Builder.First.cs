@@ -1,0 +1,18 @@
+namespace TidebreakWars.Rules;
+
+// The first low water of a match that began at high water comes at minute 6, when armies are small. Whoever attacks then with a handful loses it before
+// the first turrets, and is behind for the rest of the match. The habits of some commanders are just that: China, Iran and Egypt go with little, and North
+// Korea comes with the water, which stands there in the first minute. In a match that began at low water none of them had anything to send so early.
+// So here everybody waits until he has an army, and then goes in his own way. Every other match is as it was. docs/middle-game.md.
+public sealed partial class Builder
+{
+    internal static int FirstUntil = 12 * Minute, FirstArmy = 16, FirstSail = 6 * Minute;
+
+    private bool IsFirst => _world.Tick < FirstUntil && Map.Clock is { Slower: 2, From: > 0 } && _match.Setup.Mission == null;
+
+    /// <summary>With what strength it goes, in the first low water of such a match.</summary>
+    private int First(int needed) => IsFirst ? Math.Max(needed, FirstArmy) : needed;
+
+    /// <summary>Whether it is too early to come with the water.</summary>
+    private bool IsTooEarly(bool sea) => sea && IsFirst && _world.Tick < FirstSail;
+}
