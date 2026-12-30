@@ -4095,9 +4095,9 @@
   "The whole coast": "Toute la côte",
   "This match ends": "Cette partie s'arrête",
   "Main building destroyed": "Bâtiment principal détruit",
-  "{0} left to destroy": {
-   "one": "Encore {0} à détruire",
-   "other": "Encore {0} à détruire"
+  "{0} buildings left": {
+   "one": "Encore {0} bâtiment",
+   "other": "Encore {0} bâtiments"
   }
  },
  "game/HomeScreen.cs": {
