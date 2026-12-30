@@ -23,10 +23,18 @@ internal static class OwnShelf
             if (_all != null) return _all;
             var found = new List<(ulong Time, Entry Entry)>();
             foreach (string file in DirAccess.DirExistsAbsolute(Folder) ? DirAccess.GetFilesAt(Folder) : [])
-                if (file.EndsWith(".coast") && Godot.FileAccess.GetFileAsString($"{Folder}/{file}").Trim() is var code && Code.Read(code) is { } drawing) // one from another version stays where it is, and is not shown
+                if (file.EndsWith(".coast") && Whole($"{Folder}/{file}") is ({ } code, { } drawing)) // one from another version stays where it is, and is not shown
                     found.Add((Godot.FileAccess.GetModifiedTime($"{Folder}/{file}"), new Entry(file[..^6], code, drawing)));
             return _all = [.. found.OrderByDescending(f => f.Time).ThenByDescending(f => f.Entry.Id, StringComparer.Ordinal).Take(Most).Select(f => f.Entry)];
         }
+    }
+
+    // A drawing from another version cannot be read either, so nothing is moved here.
+    private static (string? Code, Drawing? Drawing) Whole(string path)
+    {
+        foreach (string one in (string[])[path, path + ".copy"]) // no text
+            if (Godot.FileAccess.FileExists(one) && Godot.FileAccess.GetFileAsString(one).Trim() is var code && Code.Read(code) is { } drawing) return (code, drawing);
+        return (null, null);
     }
 
     public static Entry? WithTitle(string title) => All.FirstOrDefault(e => e.Title == title);
@@ -45,11 +53,8 @@ internal static class OwnShelf
         _ = All;
         DirAccess.MakeDirRecursiveAbsolute(Folder);
         string code = Code.Write(drawing), path = $"{Folder}/{id}.coast";
-        using (var file = Godot.FileAccess.Open(path + ".new", Godot.FileAccess.ModeFlags.Write))
-        {
-            if (file == null || !file.StoreString(code)) return false;
-        }
-        if (DirAccess.RenameAbsolute(path + ".new", path) != Error.Ok) return false;
+        try { KeptFile.Write(ProjectSettings.GlobalizePath(path), code, true); }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { return false; }
         _all!.RemoveAll(e => e.Id == id);
         _all.Insert(0, new Entry(id, code, drawing));
         if (picture != null)
@@ -63,7 +68,7 @@ internal static class OwnShelf
 
     public static void Delete(string id)
     {
-        foreach (string file in (string[])[$"{Folder}/{id}.coast", $"{Folder}/{id}.webp"]) if (Godot.FileAccess.FileExists(file)) DirAccess.RemoveAbsolute(file);
+        foreach (string file in (string[])[$"{Folder}/{id}.coast", $"{Folder}/{id}.coast.copy", $"{Folder}/{id}.webp"]) if (Godot.FileAccess.FileExists(file)) DirAccess.RemoveAbsolute(file);
         _all?.RemoveAll(e => e.Id == id);
         _pictures.Remove(id);
     }

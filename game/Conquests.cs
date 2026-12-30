@@ -20,13 +20,7 @@ public static class Conquests
         {
             if (_read == Path) return _war;
             _read = Path;
-            _war = Godot.FileAccess.FileExists(Path) ? War.Read(Godot.FileAccess.GetFileAsString(Path)) : null;
-            if (_war == null && Godot.FileAccess.FileExists(Path))
-            {
-                // It stays beside the new one: nobody shall lose a war to a fault without a trace.
-                GD.PushWarning("The war for the coast could not be read. It is kept as war.json.old");
-                DirAccess.RenameAbsolute(ProjectSettings.GlobalizePath(Path), ProjectSettings.GlobalizePath(Path) + ".old");
-            }
+            _war = KeptFile.Read(ProjectSettings.GlobalizePath(Path), War.Read);
             return _war;
         }
     }
@@ -35,18 +29,21 @@ public static class Conquests
     {
         if (Current is { Fight: not null } old && old != war) Drop(old.Mark);
         (_war, _read) = (war, Path);
-        Keep();
+        Write(true);
     }
 
-    /// <summary>Writes it down. The new file takes the place of the old one at one blow.</summary>
-    public static void Keep()
+    /// <summary>Writes it down. When another game that is open at the same time has gone further in the same war, that one stays and counts here too.</summary>
+    public static void Keep() => Write(false);
+
+    // A war that was put here on purpose always counts, whatever lies in the file.
+    private static void Write(bool begins)
     {
         string path = ProjectSettings.GlobalizePath(Path);
         try
         {
-            if (_war == null) { File.Delete(path); return; }
-            File.WriteAllText(path + ".new", _war.Write());
-            File.Move(path + ".new", path, true);
+            if (_war == null) { KeptFile.Delete(path); return; }
+            if (!begins && KeptFile.Read(path, War.Read) is { } other && other.Seed == _war.Seed && other.Round > _war.Round) { _war = other; return; }
+            KeptFile.Write(path, _war.Write(), true);
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"The war for the coast could not be written: {problem.Message}"); }
     }

@@ -24,6 +24,8 @@ public partial class Battle
     public bool IsOver => Volatile.Read(ref _done);
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
     public bool WorthSaving => CanSave && (Now.Tick - _firstTick >= 10 * Tide.TicksPerSecond || OrdersGiven != _firstOrders);
+    /// <summary>He still plays it, and it cannot be saved: a race at the table, or a turning point tried once more. Who only watches or is out has nothing to lose.</summary>
+    public bool IsLostWithoutSave => !CanSave && !Watching && !_demo && Replay == null && !Now.Open && !_done && !_fell && !_sideFell;
     /// <summary>How long the last save held up the main thread, in ms.</summary>
     public (double Work, double Took) SaveCost { get; private set; }
 
@@ -203,6 +205,9 @@ public partial class Battle
     /// <summary>The fields of Battle, OrderBook and Alerts that are in no save, and why a loaded match does without them. Everything else has to be in the memory.</summary>
     internal static readonly Dictionary<(Type Owner, string Field), string> NotKept = new()
     {
+        [(typeof(Battle), "Joy")] = "a word that stands there for some seconds",
+        [(typeof(Battle), "_horns")] = "belongs to it",
+        [(typeof(Battle), "_next")] = "which of the last ones is looked at next",
         [(typeof(Battle), "WhatIf")] = "such a match is not saved", [(typeof(Battle), "State")] = "it is the match, which is saved beside this", [(typeof(Battle), "Match")] = "saved beside this", [(typeof(Battle), "Id")] = "in the head of the save", [(typeof(Battle), "WentBack")] = "in the head of the save",
         [(typeof(Battle), "Replay")] = "a replay is never saved", [(typeof(Battle), "_projector")] = "a replay is never saved", [(typeof(Battle), "_broken")] = "a replay is never saved", [(typeof(Battle), "_replayTaken")] = "whoever goes on with the match has a longer replay",
         [(typeof(Battle), "Level")] = Made, [(typeof(Battle), "Levels")] = Made, [(typeof(Battle), "CanBeHarder")] = Made, [(typeof(Battle), "Seed")] = Made,
@@ -223,7 +228,7 @@ public partial class Battle
         [(typeof(Battle), "HudHidden")] = "a loaded match shows its panels, or nobody would read that it stands still", [(typeof(Battle), "ShowTide")] = Hand,
         [(typeof(Battle), "_chosenZoom")] = "taken from the settings of now", [(typeof(Battle), "_chosenTurn")] = "taken from the settings of now",
         [(typeof(Battle), "Finished")] = Told, [(typeof(Battle), "Defeated")] = Told, [(typeof(Battle), "Received")] = Told, [(typeof(Battle), "Announced")] = Told, [(typeof(Battle), "SaveWanted")] = Told,
-        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
+        [(typeof(Battle), "Placing")] = Hand, [(typeof(Battle), "Unfolding")] = Hand, [(typeof(Battle), "_takesUp")] = Hand, [(typeof(Battle), "_comes")] = Hand, [(typeof(Battle), "PlaceOnLegs")] = Hand, [(typeof(Battle), "PlaceCell")] = Hand, [(typeof(Battle), "PlaceState")] = Hand, [(typeof(Battle), "PlaceGround")] = Hand, [(typeof(Battle), "Tool")] = Hand,
         [(typeof(Battle), "WallLine")] = Hand, [(typeof(Battle), "GateHere")] = Hand, [(typeof(Battle), "WallWorth")] = Hand, [(typeof(Battle), "HoverWall")] = Hand, [(typeof(Battle), "_lineFrom")] = Hand, [(typeof(Battle), "_lineTo")] = Hand, [(typeof(Battle), "_lineAsked")] = Hand, [(typeof(Battle), "_lineTick")] = Hand, [(typeof(Battle), "_ghosts")] = Again, [(typeof(Battle), "_laid")] = Short, [(typeof(Battle), "_gateAsked")] = Short, [(typeof(Battle), "_walls")] = Again,
         [(typeof(Battle), "_legsChosen")] = Hand, [(typeof(Battle), "_slipped")] = Hand, [(typeof(Battle), "_sought")] = Hand, [(typeof(Battle), "_seeks")] = Hand, [(typeof(Battle), "_asked")] = Hand, [(typeof(Battle), "_checkedTick")] = Hand, [(typeof(Battle), "_checkedCell")] = Hand, [(typeof(Battle), "_checkedLegs")] = Hand,
         [(typeof(Battle), "BoonAim")] = Hand, [(typeof(Battle), "PowersOpen")] = Hand, [(typeof(Battle), "BoonProblem")] = Hand, [(typeof(Battle), "_boonLack")] = Hand, [(typeof(Battle), "_boonView")] = Again, [(typeof(Battle), "_boonSpot")] = Again, [(typeof(Battle), "_boonBad")] = Again,

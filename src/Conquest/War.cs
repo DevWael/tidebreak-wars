@@ -99,6 +99,14 @@ public sealed partial class War
     public bool CanAttack(int region) => !Over && Posts[region].Owner != Player && Regions[region].Beside.Any(b => Posts[b].Owner == Player);
     public bool CanDefend(int region) => Threat is { } threat && threat.To == region;
 
+    /// <summary>Where an attack comes that the player does not meet when he fights for another region, and whether his army there holds. It is certain: the armies decide, and no die.</summary>
+    /// <returns>Null when nobody comes, or when he would beat those who come.</returns>
+    public (int Region, bool Holds)? Undefended(int region)
+    {
+        if (Threat is not { } threat || !CanAttack(region) || region == threat.From) return null;
+        return (threat.To, Posts[threat.To].Army >= Posts[threat.From].Army || Holds(Player) == 1);
+    }
+
     /// <summary>What the player gets besides a region when he wins there: regions of the same power that stand empty beside it, or that are cut off then. Never his last one.</summary>
     public int[] FallAlong(int region)
     {
@@ -161,6 +169,12 @@ public sealed partial class War
     /// <summary>Tells this fight from every other one, also of another war: it stands in the set-up of its match.</summary>
     public int Mark => (int)(Seed % 9_000_000 + 1) * 200 + Round % 200;
 
+    /// <summary>Every region has land of its own. A war that was begun before that keeps the maps it began with.</summary>
+    public bool OwnLands { get; set; }
+
+    /// <summary>Where one alone fights for a region in this war.</summary>
+    public string GroundOf(int region) => OwnLands ? Regions[region].Ground : Regions[region].Map;
+
     /// <summary>Whether a match with this mark was one of this war, in whatever round.</summary>
     public bool HasMark(int mark) => mark / 200 == (int)(Seed % 9_000_000 + 1);
 
@@ -171,9 +185,13 @@ public sealed partial class War
         Region region = Regions[fight.Region];
         Force own = Powers[Player], enemy = Powers[fight.Enemy];
         ulong dice = Seed * 0x9E3779B97F4A7C15UL + (ulong)Round;
-        return new MatchSetup(Mix(ref dice) >> 1,
-            [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight))],
-            Map: region.Map, Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark);
+        ulong seed = Mix(ref dice) >> 1;
+        int here = (int)(seed >> 7 & 1);
+        int? Seat(int side) => OwnLands && region.Seats is [_, _] ? region.Seats[side ^ here] - 1 : null; // who sits where changes, so the same region is another match
+        return new MatchSetup(seed,
+            [new PlayerSetup(0, Country: own.Country, Colour: own.Colour, Aids: AidsOf(Player, fight.Region), Start: Seat(0)), new PlayerSetup(1, LevelOf(fight), Country: enemy.Country, Colour: enemy.Colour, Aids: EnemyAids(fight), Start: Seat(1))],
+            Map: GroundOf(fight.Region), Mode: MatchMode.Bases, Sea: region.Sea, Landmarks: true, Boons: true, Weather: InStorm(fight.Region) ? WeatherChoice.Often : WeatherChoice.None, Hour: Hour, War: Mark,
+            Weapons: LevelOf(fight) == BotLevel.Easy ? MassWeapons.None : MassWeapons.All); // one missile razes the whole base of a beginner, and then the evening is over
     }
 
     // ---- What the player does ----
@@ -309,7 +327,7 @@ public sealed partial class War
     /// <param name="enemies">How many there are against the player, or 0: chance says so, two to four.</param>
     public static War Begin(ulong seed, string country, BotLevel level, int colour = 0, int enemies = 0)
     {
-        var war = new War { Seed = seed, Dice = seed * 0xD6E8FEB86659FD93UL + 77, Skill = (int)level * 100, FirstSkill = (int)level * 100 };
+        var war = new War { Seed = seed, Dice = seed * 0xD6E8FEB86659FD93UL + 77, Skill = (int)level * 100, FirstSkill = (int)level * 100, OwnLands = true };
         for (int n = 0; n < 3; n++) war.Throw(2);
         if (enemies == 0) enemies = war.Throw(6) switch { 0 => 2, < 4 => 3, _ => 4 };
         // Most of them are of the other union, as in every match, but not all: here everybody fights for himself.

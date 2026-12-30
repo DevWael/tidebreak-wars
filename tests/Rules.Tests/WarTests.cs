@@ -37,6 +37,18 @@ public sealed class WarTests
     }
 
     [Fact]
+    public void On_easy_nobody_has_big_weapons_and_from_medium_on_everybody()
+    {
+        foreach ((BotLevel level, MassWeapons wanted) in ((BotLevel, MassWeapons)[])[(BotLevel.Easy, MassWeapons.None), (BotLevel.Medium, MassWeapons.All), (BotLevel.Admiral, MassWeapons.All)])
+        {
+            CoastWar war = CoastWar.Begin(5, "egypt", level);
+            int goal = Enumerable.Range(0, Coast.Regions.Length).First(r => war.CanAttack(r) && !war.IsCapital(r));
+            Assert.True(war.Choose(goal));
+            Assert.Equal(wanted, war.Setup().Weapons);
+        }
+    }
+
+    [Fact]
     public void The_coast_hangs_together()
     {
         Assert.InRange(Regions.Length, 16, 20);
@@ -46,6 +58,7 @@ public sealed class WarTests
             Assert.DoesNotContain(region.Number, region.Beside);
             Assert.All(region.Beside, b => Assert.Contains(region.Number, Regions[b].Beside));
             Assert.Contains(MapFile.All, m => m.Title == region.Map);
+            if (region.Own > 0) Assert.True(region.Seats is [var one, var other] && one != other && one > 0 && Math.Max(one, other) <= MapFile.PlacesOf(region.Ground), region.Name);
             Assert.True(region.X > 0 && region.X < Coast.Wide && region.Y > 0 && region.Y < Coast.High);
         }
         var reached = new HashSet<int> { 0 };
@@ -155,7 +168,47 @@ public sealed class WarTests
                 Assert.Null(setup.Players[0].Computer);
                 if (maps.Add(setup.Map) && maps.Count == 1) Assert.True(new Match(setup).Winner < 0);
             });
-        Assert.Equal(Regions.Select(r => r.Map).Distinct().Count(), maps.Count);
+        Assert.Equal(Regions.Select(r => r.Ground).Distinct().Count(), maps.Count);
+        Assert.Equal(Regions.Length, maps.Count); // no two regions look alike
+    }
+
+    [Fact]
+    public void A_war_from_before_keeps_its_maps()
+    {
+        CoastWar war = CoastWar.Begin(5, "egypt", BotLevel.Medium);
+        var file = System.Text.Json.Nodes.JsonNode.Parse(war.Write())!.AsObject();
+        Assert.True(file.Remove(nameof(CoastWar.OwnLands)));
+        CoastWar old = CoastWar.Read(file.ToJsonString())!;
+        int to = Regions.First(r => r.Own > 0 && old.FightFor(r.Number) != null).Number;
+        Assert.True(old.Choose(to) && war.Choose(to));
+        Assert.Equal((Regions[to].Map, null), (old.Setup().Map, old.Setup().Players[0].Start));
+        Assert.Equal(Regions[to].Ground, CoastWar.Read(war.Write())!.Setup().Map);
+    }
+
+    [Fact]
+    public void What_is_left_undefended_is_said_before_the_fight()
+    {
+        int seen = 0, lost = 0;
+        for (ulong seed = 1; seed <= 60; seed++)
+        {
+            CoastWar war = CoastWar.Begin(seed, "egypt", BotLevel.Medium);
+            for (int n = 0; n < 40 && !war.Over; n++)
+            {
+                int[] ways = [.. Regions.Select(r => r.Number).Where(r => war.FightFor(r) != null)];
+                int to = ways.FirstOrDefault(r => war.Undefended(r) != null, ways[(n + (int)seed) % ways.Length]);
+                var said = war.Undefended(to);
+                bool won = n % 3 != 0;
+                int[] along = war.FallAlong(to);
+                int from = war.Threat?.From ?? -1;
+                war.Choose(to);
+                Move[] news = war.Finish(won);
+                if (said is not { } left || won && along.Contains(from)) continue; // whoever came was beaten where he came from
+                seen++;
+                if (!left.Holds) lost++;
+                Assert.Equal(left.Holds ? MoveKind.Held : MoveKind.Took, news.First(m => m.Region == left.Region && m.Kind is MoveKind.Held or MoveKind.Took or MoveKind.Follows).Kind);
+            }
+        }
+        Assert.True(seen > 100 && lost > 20 && lost < seen, $"{lost} of {seen}");
     }
 
     [Fact]

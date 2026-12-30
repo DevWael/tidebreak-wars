@@ -17,10 +17,12 @@ public sealed partial class SetupScreen
     {
         Heading(true, T("Your team"), true);
         AddPlayer();
-        // Alone, or with a friend.
+        // Alone, or with a friend: he belongs to your side, and stands below you.
         BotLevel?[] friends = [null, .. Enum.GetValues<BotLevel>()];
-        SetField("Friend", T("Ally"), Called(MatchChoice.Friend), under => OpenList(under, T("Ally"), 1, // no text
-            [.. friends.Select(f => ($"Friend{(f == null ? "Alone" : f)}", Called(f), "", true, f == MatchChoice.Friend, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); Change(() => { MatchChoice.SetFriend(f); return ""; }); })))])); // no text
+        Field(Column(true), "Friend", Room - 48, true, (on, room) => PaintField(on, room, T("Ally"), Called(MatchChoice.Friend)), under => OpenList(under, T("Ally"), 1, // no text
+            [.. friends.Select(f => ($"Friend{(f == null ? "Alone" : f)}", Called(f), "", true, f == MatchChoice.Friend, (Action<CanvasItem, Rect2>?)null, (Action)(() => { CloseList(); Change(() => { MatchChoice.SetFriend(f); return ""; }); })))]), firm: true) // no text
+            .SetMeta(Stands, Called(MatchChoice.Friend));
+        FormField(T("Survival"), -1);
         LevelField(MatchChoice.Level, level => Change(() => { MatchChoice.SetLevel(level); return ""; }), about: WavesAt);
 
         Heading(false, T("Enemies"), true);

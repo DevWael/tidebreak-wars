@@ -61,6 +61,15 @@ public partial class SelfTest
         Video.Set(Setting.InterfaceSize, 2);
         main.ShowStart();
         await Frames(4);
+        // The short way: the first list has it, and the same list leads out of it.
+        await Hit("TeamForm");
+        await Hit("Usual1");
+        await Frames(4);
+        bool left = !MatchChoice.Survival;
+        await Hit("TeamForm");
+        await Hit("TeamSurvival");
+        await Frames(4);
+        Check("the first list of the set-up leads into survival and out of it", left && MatchChoice.Survival && Find<Button>(main).Any(b => b.Name == "Friend" && b.IsVisibleInTree()));
         await Hit("Friend");
         await Hit("FriendMedium");
         await Frames(3);
@@ -113,6 +122,16 @@ public partial class SelfTest
         await Quietly(battle, () => { Hold(battle); Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i])); });
         await Until(() => battle.Now.Wave is { Survived: 1 }, 200);
         Check("a beaten wave is told and the next one shows", battle.Now.Wave is { Survived: 1, Wave: 2, Fights: false, Groups.Length: > 0 } && battle.Alerts.Newest.Any(a => a.Kind == AlertKind.WaveBeaten && a.Text.Contains("+250")), string.Join(", ", battle.Alerts.Newest.Select(a => a.Text)));
+        await Until(() => main.Hud!.Part<WaveMoment>().Said != "", 40);
+        await Frames(12);
+        Shoot("survival-beaten");
+        Check("it has a moment of its own, over the field", main.Hud!.Part<WaveMoment>().Said == "WAVE 1 BEATEN" && battle.Joy is { Wave: 1, Reward: 250, Great: false, Last: false });
+        foreach (int wave in (int[])[1, 15])
+            await InTongues($"survival-moment-{wave}", async () =>
+            {
+                typeof(Battle).GetProperty("Joy")!.SetValue(battle, new WaveJoy(wave, 12500, wave == 15, false) { For = 1 });
+                await Frames(3);
+            }, () => main.Hud!.Part<WaveMoment>() is var moment && moment.Said != "" && moment.Tall >= 36 && !main.Hud.IsUnderPanel(moment.Words) ? "" : $"{moment.Said}: letters of {moment.Tall}, {moment.Words} on {moment.Size}");
         await Tap(Key.Enter);
         await Until(() => battle.Now.Wave!.Fights, 60);
         Check("a key calls it too", battle.Now.Wave!.Fights);
@@ -145,11 +164,28 @@ public partial class SelfTest
         await Frames(4);
         Check("a loaded match is in the same wave", battle.Now.Wave is { Wave: 15, Fights: true, Left: > 0 } && Saves.Shelf.QuickSave()!.Head!.Mode == PlayedMatch.Survival);
 
+        // ---- The last few of a wave ----
+
+        bool found = false;
+        int spared = 0;
+        await Quietly(battle, () =>
+        {
+            ((System.Collections.IList)typeof(Survival).GetField("Coming", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(battle.Match.Survival)!).Clear(); // nobody waits for his turn any more
+            Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i]) && spared++ > 1);
+        });
+        await Until(() => found |= battle.Now.Wave is { Fights: true, Left: <= 3 } && battle.LastOfWave.Any() && main.Hud!.Part<WavePanel>().Said.Count > 0, 300);
+        await Frames(2);
+        Shoot("survival-last");
+        Check("the last few of a wave can be found", found, $"{battle.Now.Wave?.Left} {battle.LastOfWave.Count()}");
+
         // ---- The goal ----
 
         await Quietly(battle, () => { Force(battle, "Wave", 20); Hold(battle); Clear(battle, i => battle.Match.IsRaider(battle.Match.World.Player[i])); });
-        await Until(() => main.HasScreen, 300);
-        await Frames(4);
+        await Until(() => battle.Joy is { Last: true }, 300);
+        await Frames(12);
+        Shoot("survival-twenty");
+        await Until(() => main.HasScreen, 600);
+        await Seconds(1.5);
         Shoot("survival-goal");
         PlayedMatch? kept = Records.Book.Matches.SingleOrDefault();
         Check("twenty waves are a victory, and the record has it at once", kept is { Won: true, GoesOn: true, Waves: 20, Kind: PlayedMatch.Survival } && Fits() && Inside(), $"{kept?.Line()}");
@@ -167,6 +203,8 @@ public partial class SelfTest
         Check("who falls later has still won, with all his waves, and it counts once", battle.Now.Winner == 0 && Records.Book.Matches.Count == 1 && Records.Book.Matches[0] is { Won: true, GoesOn: false, Waves: 23 }, Records.Book.Matches[0].Line());
         Check("the result fits", Fits() && Inside() && Find<HBoxContainer>(main).Any(h => h.Name == "Waves"));
         Shoot("survival-won");
+        typeof(Battle).GetField("<WentBack>k__BackingField", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(battle, 0); // as if nothing had been loaded: then his best stands there
+        await InTongues("survival-end", async () => { main.PreviewResult([], []); await Frames(30); });
 
         // ---- Lost, with a friend ----
 

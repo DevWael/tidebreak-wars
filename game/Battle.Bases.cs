@@ -16,6 +16,8 @@ public partial class Battle
     public int Placing { get; private set; } = -1;
     public bool PlaceOnLegs { get; private set; }
     public int PlaceCell { get; private set; } = -1;
+    private int _comes = -1; // pressed a moment before it is ready: it is taken up as soon as it is
+    private const int AsGoodAsReady = 2 * Tide.TicksPerSecond;
     private int _takesUp = -1; // the building that is ready, while the key of its page is down
     /// <summary>What the rules say about the place under the mouse, and what the ground is there.</summary>
     public Site PlaceState { get; private set; } = Site.Unseen;
@@ -46,10 +48,25 @@ public partial class Battle
         if (Base == null || _demo) return;
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
+        // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
+        if (_comes != type && Match.World.Types[type] is { Tab: Tab.Structures, IsBuilding: true } && Base.Jobs.Count(j => j.Type == type) == 1 && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        {
+            _comes = type;
+            _sounds.Play("click");
+            return;
+        }
         if (Base.Lack[type] != Lack.None || Base.Maker[type] < 0) { _sounds.Play("deny"); Say(Base.Why(type)); return; }
         for (int n = 0; n < count; n++) _orders.Add(new Command(Player, OrderKind.Build, -1, -1, [Base.Maker[type]], Type: type));
         Count();
         _sounds.Play("order");
+    }
+
+    /// <summary>What was pressed a moment too early is taken up now.</summary>
+    private void TakeUpWhatComes()
+    {
+        if (_comes < 0 || Base == null) return;
+        if (Base.Jobs.Any(j => j.Type == _comes && j.State == JobState.Ready)) { if (Placing < 0) StartPlacing(_comes); _comes = -1; }
+        else if (!Base.Jobs.Any(j => j.Type == _comes)) _comes = -1;
     }
 
     /// <summary>Orders what has this number on the open page: 1 to 9, 0 for the tenth, and with Shift ten more. See BuildMenu.NumberOf.</summary>
@@ -61,16 +78,17 @@ public partial class Battle
     }
 
     /// <summary>Takes the newest job of a type out of the queue. What was paid comes back.</summary>
-    public void CancelJob(int type)
+    /// <param name="count">So many of them, the newest first.</param>
+    public void CancelJob(int type, int count = 1)
     {
         if (Base == null) return;
-        int waits = _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type);
-        if (waits >= 0) { _orders.RemoveAt(waits); _sounds.Play("deny"); _sounds.Voices.Announce("job_cancelled"); return; }
-        JobView job = Base.Jobs.LastOrDefault(j => j.Type == type, new JobView(-1, -1, default, 0, 0));
-        if (job.Type < 0 || job.Maker < 0) return;
-        _orders.Add(new Command(Player, OrderKind.Cancel, -1, -1, [job.Maker], Type: type));
-        if (Placing == type) StopPlacing();
-        Count();
+        int taken = 0; // orders that have not even left yet
+        for (; taken < count && _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type) is >= 0 and var waits; taken++) _orders.RemoveAt(waits);
+        int[] makers = [.. Base.Jobs.Where(j => j.Type == type && j.Maker >= 0).Reverse().Take(count - taken).Select(j => j.Maker)];
+        if (taken + makers.Length == 0) return;
+        foreach (int maker in makers) _orders.Add(new Command(Player, OrderKind.Cancel, -1, -1, [maker], Type: type));
+        if (makers.Length > 0 && Placing == type) StopPlacing();
+        if (makers.Length > 0) Count();
         _sounds.Play("deny");
         _sounds.Voices.Announce("job_cancelled");
     }
@@ -97,6 +115,15 @@ public partial class Battle
         if (Placing < 0) return;
         (_legsChosen, PlaceOnLegs) = (true, !PlaceOnLegs);
         _sounds.Play("click");
+    }
+
+    /// <summary>Whether an extractor hangs on the mouse and this vent waits for one: held by the own side, and nothing stands on it.</summary>
+    public bool WantsExtractor(int vent)
+    {
+        if (Placing < 0 || !Match.World.Types[Placing].OnVent || !Now.Found[vent] || Now.Owner[vent] != Side) return false;
+        Vector3 place = VentPlace(vent);
+        for (int i = 0; i < Now.Count; i++) if (Now.Alive[i] && Now.Kind[i] == Mover.Fixed && new Vector2(Now.Place[i].X - place.X, Now.Place[i].Z - place.Z).LengthSquared() < 9) return false;
+        return true;
     }
 
     /// <summary>Puts the ghost under the mouse and asks the rules about the place.</summary>
@@ -165,14 +192,26 @@ public partial class Battle
     /// <summary>The building as it would stand there, in the colour of the answer.</summary>
     private void DrawGhost()
     {
-        if (Placing < 0 || PlaceCell < 0) { Buildings.HideGhost(); return; }
-        UnitType type = Match.World.Types[Placing];
-        bool floats = PlaceGround == Footing.Deep;
+        if (Placing >= 0 && PlaceCell >= 0) DrawGhost(Placing, PlaceCell, PlaceGround, PlaceOnLegs, PlaceState == Site.Fine);
+        else if (LaidInPause is { } laid) DrawGhost(laid.Type, laid.Cell, Match.GroundUnder(laid.Type, laid.Cell), laid.Legs, true);
+        else Buildings.HideGhost();
+    }
+
+    /// <summary>What the player has put down since the match stands still. The rules hear of it when it goes on, and until then its ghost shows where it will be.</summary>
+    public Command? LaidInPause => Frozen && _orders.FindLastIndex(o => o.Kind == OrderKind.Place) is >= 0 and var n ? _orders[n] : null;
+
+    /// <summary>For the self-test: orders of a kind that the rules have not heard of yet.</summary>
+    public int OrdersWaiting(OrderKind kind) => _orders.Count(o => o.Kind == kind);
+
+    private void DrawGhost(int building, int cell, Footing footing, bool legs, bool fine)
+    {
+        UnitType type = Match.World.Types[building];
+        bool floats = footing == Footing.Deep;
         // The middle of an even number of cells lies between two of them.
-        float x = Map.CentreX(PlaceCell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(PlaceCell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
-        float ground = floats || PlaceOnLegs ? Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000)) : Snapshot.BedOf(Match.World.Map, type, (int)(x * 1000), (int)(z * 1000)).Floor;
-        Color colour = PlaceState != Site.Fine ? BuildingModels.Refused : PlaceGround switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => PlaceOnLegs ? BuildingModels.Deep : BuildingModels.Floods };
-        Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, PlaceOnLegs, floats), z), Map.IsTurned(Match.World.StartOf(Player)), PlaceOnLegs, colour);
+        float x = Map.CentreX(cell) / 1000f - (type.Wide % 2 == 0 ? 1 : 0), z = Map.CentreY(cell) / 1000f - (type.Deep % 2 == 0 ? 1 : 0);
+        float ground = floats || legs ? Snapshot.GroundAt(Match.World.Map, (int)(x * 1000), (int)(z * 1000)) : Snapshot.BedOf(Match.World.Map, type, (int)(x * 1000), (int)(z * 1000)).Floor;
+        Color colour = !fine ? BuildingModels.Refused : footing switch { Footing.Dry => BuildingModels.Dry, Footing.Deep => BuildingModels.Deep, _ => legs ? BuildingModels.Deep : BuildingModels.Floods };
+        Buildings.Ghost(type, new Vector3(x, BuildingModels.HeightOf(ground, WaterLevel, legs, floats), z), Map.IsTurned(Match.World.StartOf(Player)), legs, colour);
     }
 
     private void PutDown()
@@ -180,6 +219,8 @@ public partial class Battle
         if (PlaceCell < 0) return;
         if (PlaceState != Site.Fine) { _sounds.Play("deny"); _sounds.Voices.Announce(RefusalOf(PlaceState)); return; }
         if (Unfolding >= 0) { UnfoldThere(); return; }
+        // Put down once more while the match stands still: it moves, for there is only one of it.
+        if (Frozen && _orders.Count(o => o.Kind == OrderKind.Place && o.Type == Placing) >= Base!.Jobs.Count(j => j.Type == Placing && j.State == JobState.Ready)) _orders.RemoveAt(_orders.FindLastIndex(o => o.Kind == OrderKind.Place && o.Type == Placing));
         _orders.Add(new Command(Player, OrderKind.Place, PlaceCell, -1, [], Type: Placing, Legs: PlaceOnLegs));
         Alerts.Settle(Placing);
         Count();

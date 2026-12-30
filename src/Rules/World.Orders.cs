@@ -47,6 +47,7 @@ public sealed partial class World
             }
             foreach (int i in idle) { StartAfresh(i, command.Cautious); NextWaypoint(i); }
             if (command.Kind == OrderKind.AttackMove) Band(units);
+            if (command.Kind is OrderKind.Move or OrderKind.AttackMove) Spread(units, command.Cell);
             return;
         }
         foreach (int i in units) { _plan[i].Clear(); StartAfresh(i, command.Cautious); }
@@ -56,7 +57,13 @@ public sealed partial class World
                 foreach (int i in units) { Halt(i); _letsOut[i] = 0; }
                 break;
             case OrderKind.Retreat:
-                foreach (int i in units) { Unlock(i); GoToSafety(i, OrderKind.Retreat); }
+                if (command.Cell < 0) { foreach (int i in units) GoBack(i, -1); break; }
+                foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i]))
+                {
+                    int[] all = [.. group];
+                    for (int n = 0; n < all.Length; n++) GoBack(all[n], Slot(all, n, command.Cell));
+                }
+                Spread(units, command.Cell);
                 break;
             case OrderKind.Attack:
                 foreach (int i in units) Attack(i, KnownSlot(i, command.Target));
@@ -82,6 +89,7 @@ public sealed partial class World
             default:
                 foreach (IGrouping<int, int> group in units.GroupBy(i => Type[i])) Send([.. group], command.Kind, command.CellEnd < 0 && command.Kind == OrderKind.AttackMove ? PlaceOfRank(units, group.First(), command.Cell) : command.Cell, command.CellEnd);
                 if (command.Kind == OrderKind.AttackMove) Band(units);
+                if (command.Kind is OrderKind.Move or OrderKind.AttackMove) Spread(units, command.Cell);
                 if (command.CellEnd < 0) break;
                 int slowest = units.Min(DrySpeed);
                 foreach (int i in units) _pace[i] = slowest;
@@ -209,7 +217,7 @@ public sealed partial class World
         _boards[i] = 0; // whoever ran from the sea on his way into a transport has something newer to do
         Release(i);
         if (kind == OrderKind.Attack) { Attack(i, KnownSlot(i, target)); return Order[i] == OrderKind.Attack || NextWaypoint(i); }
-        if (kind == OrderKind.Retreat) { Unlock(i); GoToSafety(i, kind); return true; }
+        if (kind == OrderKind.Retreat) { GoBack(i, cell); return true; }
         if (kind == OrderKind.Leave) return BeginLetOut(i) || NextWaypoint(i);
         if (kind == OrderKind.Escort) return BeginEscort(i, target) || NextWaypoint(i);
         if (kind == OrderKind.LayMines) return BeginMine(i, cell) || NextWaypoint(i);
@@ -296,6 +304,16 @@ public sealed partial class World
         _pace[i] = 0;
     }
 
+    /// <summary>First out of reach of the sea. Who is there already goes home, when the order names a home: a computer leaves it out.</summary>
+    private void GoBack(int i, int home)
+    {
+        Unlock(i);
+        Order[i] = OrderKind.None;
+        if (home >= 0 && Kind[i] is (Mover.Land or Mover.Foot or Mover.Ship) && Map.NeverCloses(Map.Shore(Kind[i]), CellOf(i))) Go(i, OrderKind.Retreat, home);
+        if (Order[i] == OrderKind.None) GoToSafety(i, OrderKind.Retreat);
+    }
+
+    /// <summary>The nearest place that stays dry, or for ships deep enough.</summary>
     private void GoToSafety(int i, OrderKind order)
     {
         Release(i);
@@ -514,12 +532,13 @@ public sealed partial class World
             }
             if (!Holds(now)) { GiveUp(now.Unit); now.Unit = -1; continue; }
             int unit = SlotOf(now.Unit);
-            if (finder.IsStale) { AskAgain(side, now); now.Unit = -1; continue; }
+            // Somebody builds nearly always somewhere, and such a search takes many ticks: it goes on, and what it has found is looked at in the end.
             bool? found = finder.Go(left, _betterWay);
             CellsSearched += finder.Opened - before;
             left -= finder.Opened - before + 1;
             if (found == null) return;
             bool waited = now.Arrive == int.MaxValue;
+            if (finder.IsStale && (found == true ? !finder.CanDrive(_betterWay) : waited)) { var again = now; now.Unit = -1; AskAgain(side, again); continue; }
             now.Unit = -1;
             if (found == false && !waited) continue; // it has the best already
             int goal = _goal[unit], here = CellOf(unit);
@@ -567,7 +586,7 @@ public sealed partial class World
     /// <summary>Puts a unit in the queue for a second look, once: who asks again keeps its place.</summary>
     private void AskAgain(int side, (int Unit, int Goal, int Arrive) ask)
     {
-        if (_secondNow[side] is var now && now.Unit == ask.Unit && now.Goal == ask.Goal && now.Arrive == int.MaxValue == (ask.Arrive == int.MaxValue) && _patient[side] is { IsStale: false }) return;
+        if (_secondNow[side] is var now && now.Unit == ask.Unit && now.Goal == ask.Goal && now.Arrive == int.MaxValue == (ask.Arrive == int.MaxValue)) return;
         bool there = false;
         for (int n = _second[side].Count; n > 0; n--)
         {
@@ -609,10 +628,10 @@ public sealed partial class World
         TakeWay(i, found, _finder);
     }
 
-    /// <summary>When somebody has built where a unit was going, it goes beside that.</summary>
+    /// <summary>When somebody has built where a unit was going, it goes beside that. A wall of its own side is no better than a house: it would look for its way over the whole map again and again.</summary>
     private void GoBeside(int i)
     {
-        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) || FreePlace(i, Player[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
+        if (_goal[i] < 0 || _step[i] >= 0 || !Map.IsBlocked(_goal[i]) && !(Kind[i] != Mover.Foot && Map.IsWalled(Team[i], _goal[i]) && !Map.IsEnemyWall(Team[i], _goal[i])) || FreePlace(i, Player[i], Kind[i], _goal[i], Map.Region(Kind[i], CellOf(i))) is not (>= 0 and var near)) return;
         if (_march[i] == _goal[i]) _march[i] = near;
         _goal[i] = near;
     }

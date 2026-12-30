@@ -39,9 +39,10 @@ public partial class Firsts(Main main, string parts) : Node
         while (Rehearsal.Done.Methods == 0 && !menu) await Frames(1);
         Spent.Switch(true);
         GetTree().ProcessFrame += Begin;
-        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
+        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work and
+        // everything is painted: that waits until then, so the end has to wait behind it.
         bool drawn = DisplayServer.GetName() != "headless"; // no text
-        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = End, ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
+        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = () => Callable.From(End).CallDeferred(), ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
         if (menu) await InTheMenu();
         else try { foreach (string part in parts.Split(',')) await Play(_part = part); }
         catch (Exception problem) { GD.PrintErr(problem); }
@@ -100,8 +101,11 @@ public partial class Firsts(Main main, string parts) : Node
     private async Task Pipelines()
     {
         double minutes = Option("minutes", "10").ToFloat(); // no text
+        int[] changes = [.. Option("change", "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(c => c.ToInt())]; // --change=2,0: after a third of the time to High, after two thirds to Low // no text
+        int done = 0;
         for (int n = 0; _battle.Now.Tick < minutes * 1200 && _battle.Match.Winner < 0; n++)
         {
+            if (done < changes.Length && _battle.Now.Tick >= minutes * 1200 * (done + 1) / (changes.Length + 1)) { GD.Print($"CHANGE to {changes[done]}"); Video.SetPreset(changes[done++], save: false); } // no text
             _battle.LookFrom(Thickest(), n % 3 == 0 ? 330 : n % 3 == 1 ? 200 : 90, 0);
             _what = $"minute {_battle.Now.Tick / 1200.0:F1}"; // no text
             await Wait(6);
@@ -116,7 +120,10 @@ public partial class Firsts(Main main, string parts) : Node
         MatchSetup setup = (Main.WantedTeams(ulong.Parse(Option("seed", "3")), false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
-        if (part is "owner" or "memory" or "pipelines") setup = Owned(setup); // no text
+        if (part is "owner" or "memory" or "pipelines" or "hand") setup = Owned(setup); // no text
+        if (part == "hand") setup.Players[0] = setup.Players[0] with { Computer = null }; // no text
+        if (part is "wild" or "air") setup = setup with { Wild = true }; // no text
+        if (OS.GetCmdlineUserArgs().Contains("--night")) setup = setup with { Hour = DayChoice.Night }; // no text
         int ends = 0;
         if (part == "end") // no text
         {
@@ -140,6 +147,8 @@ public partial class Firsts(Main main, string parts) : Node
             case "kinds": await Kinds(); break;
             case "powers": await Powers(); break;
             case "wild": await Wild(); break;
+            case "gifts": await Gifts(); break;
+            case "air": await Air(); break;
             case "heap": Heaps.Tell(GetTree(), $"{_battle.Now.Tick / 1200} minutes"); break; // no text
             case "late": _counts = false; _battle.SkipTo((int)(Option("from", "8").ToFloat() * 60 * Tide.TicksPerSecond)); await Wait(3); _counts = true; await Wait(Option("minutes", "12").ToFloat() * 60); break; // no text
             case "lower": await Lower(); break;
@@ -149,6 +158,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "owner": await Owner(); break;
             case "memory": await Memory(); break; // no text
             case "pipelines": await Pipelines(); break; // no text
+            case "hand": await Hand(); break; // no text
             case "end":
                 _counts = false;
                 _battle.SkipTo(ends - 60);
@@ -164,6 +174,7 @@ public partial class Firsts(Main main, string parts) : Node
         GD.Print($"FIRSTS {map}, {part}: {order.Length} pictures, {_slow.Sum(s => (long)s.Shaders)} shaders made, middle {order[order.Length / 2]:F1} ms, 99% {order[order.Length * 99 / 100]:F1}, over 16 ms {order.Count(t => t > 16)}, over 33 ms {order.Count(t => t > 33)}, most {order[^1]:F0}");
         foreach (Slow s in _slow.OrderByDescending(s => OS.GetCmdlineUserArgs().Contains("--shaders") ? s.Shaders : 0).ThenByDescending(s => s.Took).Take(Option("lines", "40").ToInt())) // no text
             GD.Print($"  {s.Took,6:F1} ms at {s.At,6:F1} s: {s.What}{(s.Translated > 0.5 ? $", translated {s.Pieces} in {s.Translated:F1}" : "")}{(s.Collected > 0.5 ? $", tidied up {s.Collected:F1}" : "")}{(s.Shaders > 0 ? $", {s.Shaders} shaders" : "")}, {s.Asked >> 10} KB; {s.Spent}");
+        if (Option("most", "") is not "" and var most) Judge(part, most.ToInt()); // no text
         main.ShowHome();
         await Frames(5);
     }
@@ -178,7 +189,8 @@ public partial class Firsts(Main main, string parts) : Node
         HashSet<string> cast = Cast.Of(_battle.Match.Setup, world.Types);
         Vector2 home = new(_battle.StartView.X, _battle.StartView.Z);
         int target = -1;
-        foreach (UnitType type in world.Types.All.Where(t => cast.Contains(t.Model) && t.Army != "none" && t.Upgrade == null)) // no text
+        string[] only = Option("only", "").Split(',', StringSplitOptions.RemoveEmptyEntries); // no text
+        foreach (UnitType type in world.Types.All.Where(t => cast.Contains(t.Model) && t.Army != "none" && t.Upgrade == null && (only.Length == 0 || only.Contains(t.Id)))) // no text
         {
             _counts = false;
             _battle.SkipTo(world.Tick); // a tick may still run beside

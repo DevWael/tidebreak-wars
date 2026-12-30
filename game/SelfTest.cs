@@ -341,6 +341,26 @@ public partial class SelfTest(Main main) : Node
             string.Join(", ", seen.Select(x => $"{x.Speed}x: {x.Way:F1} m and {x.Work:F0} of work a second")));
     }
 
+    // A place just before the eye is millions of points away on the screen. With an arrow for each 64 of them the game stood still for minutes.
+    private void CheckArrows()
+    {
+        var picture = new Rect2(0, 0, 1920, 1080);
+        float next = 10;
+        int far = OrderLines.OnPicture(picture, new(900, 500), new Vector2(0.6f, 0.8f), 5e8f, 64, ref next).Count;
+        bool same = next is >= 0 and <= 64;
+        var chance = new Random(3);
+        for (int n = 0; n < 300; n++)
+        {
+            Vector2 from = new(chance.Next(-600, 2600), chance.Next(-600, 1700)), way = Vector2.FromAngle(chance.NextSingle() * Mathf.Tau);
+            float length = chance.Next(5, 1500), plain = chance.Next(0, 640) / 10f, quick = plain;
+            List<float> all = [];
+            for (; plain < length; plain += 64) if (picture.HasPoint(from + way * plain)) all.Add(plain);
+            float[] seen = [.. OrderLines.OnPicture(picture, from, way, length, 64, ref quick).Where(a => picture.HasPoint(from + way * a))];
+            same &= Math.Abs(plain - length - quick) < 0.1f && all.Count == seen.Length && all.Zip(seen).All(p => Math.Abs(p.First - p.Second) < 0.1f);
+        }
+        Check("a way that ends far outside the picture has only the arrows one can see", far is > 5 and < 30 && same, $"{far} arrows, {(same ? "the same" : "others")} as one by one");
+    }
+
     private async Task CheckOrders(Battle battle)
     {
         Vector2 At(Vector3 place) => battle.Camera.UnprojectPosition(place);
@@ -428,7 +448,8 @@ public partial class SelfTest(Main main) : Node
 
         // Same type: once for those on the screen, twice for the whole map, and nothing else that also drives on tracks.
         World field = battle.Match.World;
-        int one = Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank), type = battle.Now.Type[one];
+        int type = battle.Now.Type[Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] == Mover.Tank)];
+        int one = field.Add(type, Battle.Player, field.Map.Home(0, Mover.Land)); // at home: those from above are on their way or in a fight, and would leave the picture
         int stranger = field.Add(field.Types.All.First(t => t.Mover == Mover.Tank && t.Damage > 0 && t.Index != type).Index, Battle.Player, field.CellOf(one) + 6);
         // The far one stands off the screen and away from the enemies: in their base it was lost before the key was pressed.
         int home = field.Map.Home(0, Mover.Land), theirs = field.Map.Home(1, Mover.Land);
@@ -479,7 +500,7 @@ public partial class SelfTest(Main main) : Node
         await Tap(Key.Kp5);
         Check("keypad 6 turns and 5 resets", turned && battle.Yaw == 0);
         await Tap(Key.B);
-        Check("B sends units to safe ground", battle.LastOrder?.Kind == OrderKind.Retreat);
+        Check("B sends units home", battle.LastOrder is { Kind: OrderKind.Retreat, Cell: >= 0 }, $"{battle.LastOrder}");
         Hold(Key.V, true);
         await Frames(3);
         Check("V shows the tide preview", battle.ShowTide);
@@ -619,6 +640,16 @@ public partial class SelfTest(Main main) : Node
         Check("the way of the queue is worked out and drawn", route is { Legs.Count: 9 } && route.Legs[0].Points.Count > 10 && route.Legs[1].Arrive > route.Legs[0].Arrive && main.Hud!.Part<OrderLines>().StepsShown >= 5,
             $"{route?.Legs.Count} legs, {main.Hud!.Part<OrderLines>().StepsShown} signs");
         Shoot("queue");
+        CheckArrows();
+        // What stopped the game goes into stalls.txt by name: "panels" alone tells nobody where to look.
+        Spent.Switch(true);
+        Spent.TakePanel();
+        await Frames(4);
+        string painted = Spent.TakePanel().Name;
+        using (Spent.OfPanel(main.Hud!.Part<OrderLines>())) System.Threading.Thread.Sleep(60);
+        (string slow, double took) = Spent.TakePanel();
+        Spent.Switch(false);
+        Check("the panel that took longest is known by its name", painted != "" && slow == nameof(OrderLines) && took >= 50, $"{painted}, then {slow} {took:F0} ms");
         // Shift and a click on a unit is about the selection, never an order.
         int given = battle.OrdersGiven, own = battle.Selected.FirstOrDefault(i => new Rect2(300, 200, 1200, 600).HasPoint(at(battle.PlaceOf(i))), -1);
         if (own >= 0)
@@ -1126,6 +1157,16 @@ public partial class SelfTest(Main main) : Node
         await Until(() => battle.PlaceState == Site.Fine && view.Said == "", 30);
         Check("a good place on dry ground needs no words", battle.PlaceState == Site.Fine && view.Said == "", $"{battle.PlaceState} {view.Said}");
         Shoot("placing");
+        Rect2 strip = Look.Seen(main.Hud!.Part<SelectionPanel>().Strip ?? default);
+        await Point(strip.GetCenter());
+        Check("the strip that says what to do is in no way of the place", strip.Size.X > 0 && !main.Hud!.Covers(strip.GetCenter()), $"{strip}");
+        battle.SelectOnly(Enumerable.Range(0, battle.Now.Count).First(i => battle.Now.Alive[i] && battle.Now.Player[i] == Battle.Player && battle.Now.Kind[i] != Mover.Fixed));
+        await Tap(Key.A);
+        Check("A puts the building away, so that the next click is the attack-move", battle.Placing < 0 && battle.Pending == OrderKind.AttackMove && own.Jobs[0].State == JobState.Ready, $"{battle.Placing} {battle.Pending}");
+        await Tap(Key.Escape);
+        await Tap(Key.E);
+        await Point(At(plantAt));
+        await Until(() => battle.PlaceState == Site.Fine, 30);
         int made = own.PowerMade;
         await Click(At(plantAt), MouseButton.Left);
         await Until(() => Mine(plant).Length == 1 && own.PowerMade > made, 60);
@@ -1142,7 +1183,16 @@ public partial class SelfTest(Main main) : Node
         await Order(hangar);
         await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
         int hangarAt = await Spot(hangar);
-        await Point(At(hangarAt)); await Click(At(hangarAt), MouseButton.Left);
+        await Point(At(hangarAt)); await Until(() => battle.PlaceState == Site.Fine, 60);
+        await Tap(Key.P);
+        await Click(At(hangarAt), MouseButton.Left);
+        await Frames(3);
+        bool ghost = battle.Frozen && battle.Placing < 0 && battle.LaidInPause?.Cell == hangarAt && battle.Buildings.ShowsGhost;
+        await Click(menu.Pictures[hangar].GetCenter(), MouseButton.Left);
+        await Point(At(hangarAt)); await Until(() => battle.PlaceCell == hangarAt, 60);
+        await Click(At(hangarAt), MouseButton.Left);
+        Check("what is put down in the pause is seen at once, and a second time it only moves", ghost && battle.OrdersWaiting(OrderKind.Place) == 1, $"{ghost} {battle.LaidInPause} {battle.OrdersWaiting(OrderKind.Place)}");
+        await Tap(Key.P);
         await Until(() => Mine(hangar).Length == 1, 60);
         Check("the factory stands", Mine(hangar).Length == 1, $"{battle.PlaceState}, {own.Jobs.Count} jobs: {view.Said}, mouse {GetViewport().GetMousePosition()} for {At(hangarAt)}, at {battle.PlaceCell} and not {hangarAt}, the plant at {plantAt}");
         await Tap(Key.Y);
@@ -1153,6 +1203,12 @@ public partial class SelfTest(Main main) : Node
         await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
         await Until(() => own.Jobs.Count == ten - 1, 60);
         Check("Shift-click orders ten, a right-click takes one back", Mine(hangar).Length == 1 && battle.OpenTab == Tab.Vehicles && ten == 10 && own.Jobs.Count == 9, $"{Mine(hangar).Length} {ten} {own.Jobs.Count}");
+        await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Left, shift: true);
+        await Until(() => own.Jobs.Count > 9, 60);
+        int more = own.Jobs.Count;
+        await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right, shift: true);
+        await Until(() => own.Jobs.Count == more - 10, 60);
+        Check("Shift and a right-click take ten back", more == 19 && own.Jobs.Count == 9, $"{more} {own.Jobs.Count}");
         for (int n = 8; n >= 4; n--)
         {
             await Click(menu.Pictures[skiff].GetCenter(), MouseButton.Right);
@@ -1583,6 +1639,22 @@ public partial class SelfTest(Main main) : Node
         await Frames(2);
         Check("without the pause the match goes on in the background", !battle.Paused && !main.HasScreen);
         main.Notification((int)NotificationApplicationFocusIn);
+        // A button that is let go over another window: nobody tells.
+        Vector2 field = Window(new Vector2(900, 480));
+        void Move(Vector2 to) => Input.ParseInputEvent(new InputEventMouseMotion { Position = to, GlobalPosition = to });
+        Move(field);
+        await Frames(2);
+        Button(field, MouseButton.Left, true);
+        Move(field + new Vector2(90, 60));
+        await Frames(3);
+        bool draws = battle.DragBox != null;
+        main.Notification((int)NotificationApplicationFocusOut);
+        main.Notification((int)NotificationApplicationFocusIn);
+        Move(field + new Vector2(120, 90));
+        await Frames(3);
+        Check("a mouse button that is held when another window comes is not held any more afterwards", draws && battle.DragBox == null, $"{draws}, {battle.DragBox}");
+        Button(field, MouseButton.Left, false);
+        await Frames(2);
         await CheckStillSea(battle);
 
         float Angle() => Mathf.RadToDeg(Mathf.Asin((battle.Camera.Position.Y - battle.Focus.Y) / battle.Camera.Position.DistanceTo(battle.Focus)));

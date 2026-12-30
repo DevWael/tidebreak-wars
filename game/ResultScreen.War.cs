@@ -1,4 +1,5 @@
 using Godot;
+using TidebreakWars.Conquest;
 
 namespace TidebreakWars.Game;
 
@@ -23,6 +24,38 @@ public sealed partial class ResultScreen
             int beaten = battle.Match.World.Beaten[p];
             Menu.Words(table, $"{beaten:N0}", Kit.Text, beaten == most && most > 0 && ours.Length > 1 ? Kit.Rest : Kit.Quiet, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
             Menu.Words(table, $"{battle.Match.World.Losses[p]:N0}", Kit.Text, Menu.Ink, Look.Strong).HorizontalAlignment = HorizontalAlignment.Center; // no text
+        }
+    }
+
+    /// <summary>What a battle of the war has changed on the coast, in the names of its regions: what is his now, and what he has lost, also where he was not.</summary>
+    private void AddGround(VBoxContainer into)
+    {
+        if (Conquests.Current is not { Fight: null } war || battle.Together != null || battle.Replay != null || !war.HasMark(battle.Match.Setup.War)) return;
+        int[] won = Taken(m => m.Power == War.Player), lost = Taken(m => m.Other == War.Player);
+        VBoxContainer rows = Menu.Column(into, 2);
+        rows.Name = "Ground"; // no text
+        HBoxContainer row = Line();
+        Named(won, "flag", T("Won", "region"), Menu.Gold); // no text
+        if (won.Length > 0 && won.Length + lost.Length > 3) row = Line(); // many names in one line would push the page off the screen
+        Named(lost, "lost", T("Lost", "region"), Look.Bad); // no text
+        Menu.Words(row, T($"{war.Holds(War.Player)} of {Coast.Regions.Length} regions"), Kit.Text, Kit.Quiet);
+
+        HBoxContainer Line()
+        {
+            HBoxContainer line = Menu.Row(rows, 34);
+            line.Alignment = BoxContainer.AlignmentMode.Center;
+            return line;
+        }
+
+        int[] Taken(Func<Move, bool> which) => [.. war.News.Where(m => m.Kind is MoveKind.Took or MoveKind.Follows && which(m)).Select(m => m.Region).Distinct()];
+
+        void Named(int[] regions, string sign, string word, Color ink)
+        {
+            if (regions.Length == 0) return;
+            HBoxContainer half = Menu.Row(row, 10);
+            Menu.Sign(half, sign, 30, ink);
+            Menu.Words(half, word, Kit.Title, ink, Look.Strong);
+            Menu.Words(half, string.Join(T(", ", "list"), regions.Select(r => T(Coast.Regions[r].Name))), Kit.Title, font: Look.Strong);
         }
     }
 }

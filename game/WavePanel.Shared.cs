@@ -70,28 +70,23 @@ public sealed partial class WavePanel
     /// <summary>Two cards: the number of a later wave, a picture of what is special about it, and the face of the one it is meant for.</summary>
     private void PaintAhead(SharedView plan, Rect2 row)
     {
-        float half = (row.Size.X - 6) / 2;
+        // A line for each: signs alone were a riddle.
+        float each = (row.Size.Y - 4) / 2;
         for (int n = 1; n < plan.Ahead.Length && n <= 2; n++)
         {
             (int next, WaveTrial kind, int focus) = plan.Ahead[n];
             bool great = Match.IsGreat(next), special = kind != WaveTrial.None || great;
-            var card = new Rect2(row.Position.X + (n - 1) * (half + 6), row.Position.Y, half, row.Size.Y);
+            var card = new Rect2(row.Position.X, row.Position.Y + (n - 1) * (each + 4), row.Size.X, each);
             Color shade = special ? Kit.Warning : Quiet;
             Part(this, card, new Color(shade, special ? 0.16f : 0.06f), new Color(shade, special ? 0.6f : 0.25f));
-            Plain(this, new Vector2(card.Position.X + 12, card.GetCenter().Y + 10), $"{next}", Kit.Title, shade, font: Title);
-            float x = card.Position.X + 60;
-            string told = kind != WaveTrial.None ? SharedView.NameOf(kind, focus) : great ? T("Great wave") : T($"WAVE {next}");
-            _said.Add($"{next}: {told}");
-            // One sign for an usual wave, three for a great one.
-            if (kind == WaveTrial.None) for (int k = 0; k < (great ? 3 : 1); k++) Icon(this, "wave", new Vector2(x + 14 + k * 24, card.GetCenter().Y), great ? 28 : 22, shade);
-            else if (kind == WaveTrial.Giant && Battle.Match.Own(Battle.Match.Players.Length - 1, Role.Giant) is >= 0 and var giant && Portrait(Battle.Match.World.Types[giant]) is { } picture) Unmirrored(this, picture, new Rect2(x, card.Position.Y + 4, card.Size.Y - 8, card.Size.Y - 8), Colors.White);
-            else Icon(this, SharedView.IconOf(kind), new Vector2(x + 18, card.GetCenter().Y), 34, shade);
-            if (focus >= 0)
-            {
-                Icon(this, "right", new Vector2(x + 54, card.GetCenter().Y), 18, shade);
-                DrawFace(focus, new Rect2(x + 68, card.Position.Y + 4, card.Size.Y - 8, card.Size.Y - 8), 1);
-            }
-            Button(card, _ => { }, new Tip(told, ""));
+            string wave = T($"WAVE {next}"), told = kind != WaveTrial.None ? SharedView.NameOf(kind, focus) : great ? T("Great wave") : "";
+            _said.Add(told == "" ? $"{next}: {wave}" : $"{next}: {told}");
+            float line = card.GetCenter().Y + 6, x = card.Position.X + 12, end = card.End.X - 10;
+            Plain(this, new Vector2(x, line), wave, Kit.Small, shade, font: Title);
+            x += Wide(wave, Kit.Small, Title) + 16;
+            if (focus >= 0) DrawFace(focus, new Rect2(end - each + 4, card.Position.Y + 2, each - 4, each - 4), 1);
+            else if (kind != WaveTrial.None || great) Icon(this, SharedView.IconOf(kind), new Vector2(end - 10, card.GetCenter().Y), 20, shade);
+            if (told != "") Plain(this, new Vector2(x, line), told, Shrunk(told, Kit.Small, end - each - 4 - x, Strong), Ink, font: Strong);
         }
     }
 

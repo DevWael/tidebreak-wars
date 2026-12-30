@@ -224,7 +224,8 @@ public partial class Battle
         if (end.Raised)
         {
             if (end.Ring is { } ring) SailAround(ring, (float)(end.Now - end.Began));
-            if (end.Dawns) { Leave(end.Leavers, (float)played); EndNight(end.Now - end.Began); }
+            Leave(end.Leavers, (float)played);
+            if (end.Dawns) EndNight(end.Now - end.Began);
         }
         if (end.Raised) if (!end.Won) Mourn(end, (float)delta); else if (!end.Hushed) Salute(end);
         FollowFinale(end, (float)delta);
@@ -245,7 +246,7 @@ public partial class Battle
         end.Guns = [.. near.Where(i => Match.World.Types[Now.Type[i]] is { Guns.Length: > 0, IsGiant: false } type && Now.Kind[i] is Mover.Tank or Mover.Hover or Mover.Ship && Salutes(type)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(12)];
         end.Hulls = [.. Enumerable.Range(0, Now.Count).Where(i => Now.Alive[i] && Now.Team[i] == end.Side && HasWater(i)).OrderBy(i => Now.Place[i].DistanceTo(end.Place)).Take(4)];
         if (end.Ring is { } ring) end.Hulls = ring.Ships; else if (end.Harbour && !end.Hulls.Any(i => Now.Place[i].DistanceTo(end.Place) < 330)) (end.Hulls, end.Horn) = (TrucksNear(end.Side, end.Place), "truck_horn"); // no text
-        if (end.Dawns) end.Leavers = LeaversFrom(end.Place);
+        if (end.Dawns || end.Won && Mission != null) end.Leavers = LeaversFrom(end.Place); // nobody cheers among enemies who stand there unhurt
         (end.NextGun, end.NextHorn) = (end.Now + 1.5, end.Now + 1.0);
         for (int i = 0; i < Now.Count; i++) (Now.Aim[i], Now.Active[i]) = (-1, false);
         if (end.Won) _seaLife.Gather(end.Place + Vector3.Up * 4, 5);

@@ -11,8 +11,25 @@ public partial class Battle
     /// <summary>Small texts that rise from a place, such as money from a wreck.</summary>
     public List<(Vector3 Place, string Text, double Born)> Floats { get; } = [];
     public double MatchClock => _clock;
-    /// <summary>The first building of the player, or where a base would be.</summary>
-    public Vector3 HomePlace => Enumerable.Range(0, Now.Count).FirstOrDefault(i => Now.Alive[i] && Now.Player[i] == Player && Now.Kind[i] == Mover.Fixed, -1) is >= 0 and var home ? Now.Place[home] : StartView;
+    /// <summary>
+    /// Where the base of the player is: his headquarters, without one another building, and an extractor far out only when nothing else is left.
+    /// Without any it is where a base would be.
+    /// </summary>
+    public Vector3 HomePlace
+    {
+        get
+        {
+            (int home, int best) = (-1, int.MaxValue);
+            for (int i = 0; i < Now.Count && best > 0; i++)
+            {
+                if (!Now.Alive[i] || Now.Player[i] != Player || Now.Kind[i] != Mover.Fixed) continue;
+                UnitType type = Match.World.Types[Now.Type[i]];
+                int rank = type.Role == Role.Command ? 0 : type.OnVent ? 3 : type.Tab == Tab.Defences ? 2 : 1;
+                if (rank < best) (home, best) = (i, rank);
+            }
+            return home >= 0 ? Now.Place[home] : StartView;
+        }
+    }
     /// <summary>The news for the list, the minimap and the Space key.</summary>
     public Alerts Alerts { get; }
     private readonly double[] _hitAt = [.. Enumerable.Repeat(-100.0, Snapshot.Capacity)];
@@ -261,6 +278,8 @@ public partial class Battle
                 if (Now.Kind[happened.Unit] == Mover.Fixed) _sounds.PlayAt("explode", spot); // units go without a sound of their own: they are too many, and the narrator tells of them
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back
+                // The greatest blow there is. No narrator has a line for it, so it is written.
+                if (IsEnemy(happened.Unit) && Mission == null && !Watching && Match.World.Types[Now.Type[happened.Unit]].Role == Role.Command) { Announce(T($"{Sides.Enemy(Now.Team[happened.Unit])} loses its main building"), Look.Good); _sounds.Play("taken"); }
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && !(Now.Events.Any(e => e.Kind == EventKind.CommandLost && e.Unit == Player) && Now.Player[happened.Unit] == Player && Now.Kind[happened.Unit] == Mover.Fixed)) _sounds.Voices.Announce(LossOf(happened.Unit, spot, water));
                 // Units that fall before the eyes of the player are no news. A building always is.
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot)))

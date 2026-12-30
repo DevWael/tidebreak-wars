@@ -68,7 +68,8 @@ public sealed partial class PathFinder(Map map)
         _wades = wades;
         Opened = 0;
         Unsure = false;
-        _hopeless = goal != Safety && map.Region(mover, start) != map.Region(mover, goal);
+        // Another ground, or a ship that sits aground: it goes nowhere before the water is back, so nobody has to measure the map for it.
+        _hopeless = goal != Safety && (map.Region(mover, start) != map.Region(mover, goal) || mover == Mover.Ship && start != goal && map.IsClosed(mover, start, tick));
         if (_hopeless) return;
         _mirror = turned ?? team == 1;
         // A tank that is late or already caught crawls on through the water. A beached ship cannot move.

@@ -191,7 +191,26 @@ public partial class Battle : Node3D
     private Vector3? _firstCamp;
 
     /// <summary>Where the player looks at first: his base, and the ground in front of it towards the enemy.</summary>
-    public Vector3 StartView { get { if (FirstCamp is { } first) return first; Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)); Vector3 way = GroundOf(EnemyHome) - home; return (home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }; } }
+    public Vector3 StartView
+    {
+        get
+        {
+            if (FirstCamp is { } first) return first;
+            Vector3 home = GroundOf(Map.Home(Match.World.StartOf(Player), Mover.Land)), way = GroundOf(EnemyHome) - home;
+            return Clear((home + (Map.Plan.Starts.Length > 2 ? 0.05f : 0.18f) * Math.Min(1, 700 / Math.Max(1, way.Length())) * way) with { Y = 0 }, home);
+        }
+    }
+
+    /// <summary>The same view, moved as far as it has to be so that the own main building stands on open ground: not under the build menu at the right, nor under the card of a unit below.</summary>
+    private Vector3 Clear(Vector3 look, Vector3 home)
+    {
+        if (!_follows || Replay != null) return look; // nobody plays: pictures and measurements stay as they are
+        Vector2 half = (IsInsideTree() ? GetViewport().GetVisibleRect().Size : new Vector2(1600, 900)) / 2;
+        float metre = ChosenZoom / 900f, deep = metre * 1.3f * Mathf.Sin(Mathf.DegToRad(NormalTilt)) / Mathf.Sin(Mathf.DegToRad(ChosenTilt)); // as in Pan
+        Vector3 at = (home - look).Rotated(Vector3.Up, -ChosenTurn);
+        float x = Mathf.Clamp(at.X, (130 - half.X) * metre, (half.X - SteelConsole.Wide - 130) * metre), z = Mathf.Clamp(at.Z, (190 - half.Y) * deep, (half.Y - 240) * deep);
+        return look + new Vector3(at.X - x, 0, at.Z - z).Rotated(Vector3.Up, ChosenTurn);
+    }
 
     public Vector3 VentPlace(int vent) => Snapshot.OnGround(Match.World.Map, Match.World.Map.Vents[vent].Cell);
 
@@ -207,7 +226,9 @@ public partial class Battle : Node3D
         using Spent.Block _ = Spent.Of(Spent.Part.Rest);
         if (Perform(delta) || Conclude(delta)) return;
         if (!Paused) _time += delta;
+        TakeUpWhatComes();
         if (_takesUp >= 0 && !BuildMenu.IsHeld(OpenTab)) { StartPlacing(_takesUp); _takesUp = -1; }
+        PassJoy(delta);
         FollowTogether();
         bool settles = !Paused && Frozen && _settles > 0;
         double played = settles ? delta : Together != null ? PlayedTogether(delta) : Paused || Frozen ? 0 : delta * Speed;

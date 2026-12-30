@@ -116,7 +116,7 @@ public sealed partial class SetupScreen : SidesScreen
             Look.Turn(this);
             bool hot = IsHovered() && !Disabled;
             var box = new Rect2(Vector2.Zero, Size);
-            if (!Bare || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.20f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, hot ? 0.8f : Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
+            if (!Bare || hot) Look.Part(this, box, Chosen ? Lit : new Color(0.55f, 0.78f, 0.90f, hot ? 0.26f : Disabled ? 0.04f : 0.08f), Chosen ? Kit.Chosen : new Color(0.55f, 0.75f, 0.84f, Disabled ? 0.12f : 0.24f), Chosen ? 3 : 1);
             Paint();
             Look.Straight(this);
         }

@@ -1,0 +1,21 @@
+v_redtank_select0 | kim | [rumbles awake, sinks on kim] Aşağıda kim var? | -
+v_redtank_select1 | Bir | [long first stone on Bir, rest sinks back] Bir gözüm açık. | -
+v_redtank_select2 | yeni | [level, friendly gravel, slow weight on yeni] Sesiniz yeni geldi. | - | moment=Your shout has travelled through him all night. This morning it has arrived at his ears, and he is glad to have it.
+v_redtank_select3 | Yavaş | [one heavy, kindly stone on Yavaş] Yavaş anlatın, [lower, spreads out comfortably] vaktim bol. | -
+v_redtank_select4 | uslu | [steady as a hammer] Motor yaşlı. [same tune, one shade warmer on uslu] Ama uslu. | -
+v_redtank_move0 | Toprak | [addresses it from high above] Toprak. [presses down, almost gentle] Sıkı dur. | -
+v_redtank_move1 | Gidiyorum | [leans long on Gidiyorum, then rests] Gidiyorum işte. | -
+v_redtank_move2 | varırım | [heavy sigh, varırım set down like bedrock] Ağırım ama varırım. | -
+v_redtank_move3 | var | [mildly interested, a grunt upwards] Yol yok mu? [level, heavy on var, finished] Artık var. | -
+v_redtank_move4 | varmış | [bored, one level line] Önden gidin. [far down in chest, certain on varmış] Ben varmış olurum. | -
+v_redtank_attack0 | Kalktım | [swells up from the floor, longest on Kalktım] Kalktım, yer açın. | Kalktım, geliyorum.
+v_redtank_attack1 | Bir kere | [patient and deep, all weight on Bir kere] Bir kere tıklatırım. | Zile bir kere basarım.
+v_redtank_attack2 | Koca | [wide swing out on Koca, thud down] Koca bir adım. | Uzun bir adım.
+v_redtank_attack3 | Bana | [grunts, waking up low inside] Ağır mı? [second stone lands with pleasure on Bana] Bana verin. | Bana verin, taşırım.
+v_redtank_attack4 | Duvarmış | [thunders in, full weight on Duvarmış] Duvarmış o. [very small for so much man] Pardon. | Çitmiş o. Pardon.
+v_redtank_ability0 | nefes | [swells slowly, weight on nefes] Bir nefes alayım. | Derin bir nefes.
+v_redtank_ability1 | Kendimi | [one great low stone on Kendimi, then falls] Kendimi bırakıyorum. | Yavaşça iniyorum.
+v_redtank_ability2 | Oturuyorum | [considerate, slow, very low] Bardakları tutun. [sinks note by note to the floor] Oturuyorum. | Bardakları kaldırın. Oturuyorum.
+v_redtank_retreat0 | Uykum | [turning away, Uykum sinks out of sight] Uykum geldi. | Eve gidiyorum. | moment=A mountain turns round in the middle of everything. It needs a quarter of an hour, and there is a very simple reason.
+v_redtank_retreat1 | Geri | [thinking it over, flat, heavy on Geri] Geri de bir yöndür. | Arka da bir yöndür.
+v_redtank_retreat2 | yatak | [one low roll, sinks heavily into yatak] Evde yatak var. | Evde çay var.

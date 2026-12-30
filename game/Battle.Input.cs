@@ -51,8 +51,8 @@ public partial class Battle
     public event Action? RetryWanted;
     public bool IsRetry(InputEventKey key) => CanRetry && Keys.Find(Combo.Of(key)) == Act.Support;
 
-    /// <summary>A button or key can be let go while a menu lies over the battle, and then nobody tells. So nothing is held after it.</summary>
-    private void LetGo()
+    /// <summary>A button or key can be let go while a menu lies over the battle or another window is in front, and then nobody tells. So nothing is held after it.</summary>
+    internal void LetGo()
     {
         _leftDown = _rightDown = null;
         _formation = _formationEnd = _mineFrom = null;
@@ -160,7 +160,7 @@ public partial class Battle
             case Act.Escort: Await(OrderKind.Escort); break;
             case Act.LayMines: StartMines(); break;
             case Act.Stop: Pending = null; Give(OrderKind.None, -1, -1); break;
-            case Act.Retreat: Give(OrderKind.Retreat, -1, -1, later); break;
+            case Act.Retreat: Give(OrderKind.Retreat, CellAt(HomePlace), -1, later); break;
             case Act.Scatter: if (ComeOut(later)) break; Give(OrderKind.Scatter, -1, -1, later); break;
             case Act.OwnAbility: ToggleAuto(); break;
             case Act.Ability when Placing >= 0: ToggleLegs(); break;
