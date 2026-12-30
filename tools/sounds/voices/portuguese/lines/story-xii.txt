@@ -9,7 +9,7 @@ m_xii1_polite0 | ocupado | [silky, ocupado laid down softly] Com licença, este 
 m_xii1_three-own3 | você | [bright and small, too polite] Três cadeiras! [quick repair, honey poured over você] E eu aqui, guardando as três para você. | -
 m_xii1_that-door0 | sempre | [puzzled lift, short] A porta? [plain and level, sempre a little long] Tá aí desde sempre. [lower, a bit hurt] Ninguém perguntou. | -
 m_xii1_sesame1 | Abre-te | [trembling with elegance, held high] A Estação Doze, Comandante! Só falta a palavra mágica. [clears her throat delicately] Ahem... [wide open, queen of the school play, abre-te enormous] Abre-te, Sésamo! | -
-m_xii1_yes0 | açúcar | [turns up at once, obliging] Pois não? [quick, businesslike, a hop on açúcar] Quantas colheres de açúcar? | -
+m_xii1_yes0 | açúcar | [prompt, obliging, tipped up] Pois não? [quick, businesslike, a hop on açúcar] Quantas colheres de açúcar? | -
 m_xii1_shove0 | cadeira | [never slowing, quite low] Cheguem pra lá, crianças. [drier, cadeira lightly pressed] Eu trouxe a minha cadeira. | -
 m_xii1_settled2 | copos | [in passing, copos a shade slower] Tem uns copos atrás dessa porta. [firmer, even, settled] Tomo o meu chá e vou pra casa. | -
 m_xii1_code0 | Copos | [breathes it like a jewel] Copos. [quick hushed order] Anotem isso. [long and thin, word by word] E sublinhem. | -
@@ -85,7 +85,7 @@ m_xii5_older0 | Ela | [instantly, flat, ela pushed forward] Ela é mais velha qu
 m_xii5_two0 | dois | [across the bay, offended, dois punched high] Só dois anos! | -
 m_xii5_through1 | esfriando | [weaving through, glasses rattling, quick] Com licença! Olha o chá quentinho! [already past them, esfriando fades away] Já tá esfriando! | -
 m_xii5_cafe1 | chá | [stops short, all breath] Ué... [hushed wonder, chá barely voiced] É uma casa de chá. | -
-m_xii5_names0 | nossos | [plain, no velvet at all] Nomes na parede. [pairs them up, slower, nossos warms] Sempre um de vocês e um dos nossos. [nearly laughs, nearly does not] E quantas colheres de açúcar. | -
+m_xii5_names0 | nossos | [plain, no velvet at all] Nomes na parede. [pairs them up, slower, nossos warms] Sempre um de vocês e um dos nossos. [lighter, half a laugh in it] E quantas colheres de açúcar. | -
 m_xii5_last-two0 | amanhã | [letter by letter, chest empty] Os dois últimos, {1962|mil novecentos e sessenta e dois}: [somebody else's words, careful, flat] “Estação Doze desativada. [trails off, amanhã left without comment] Devolvemos os copos amanhã.” | -
 m_xii5_lent0 | comprido | [bookkeeping, dry and even, no reproach] Emprestei doze. [a dry stop, comprido long drawn out] Que amanhã comprido. | -
 m_xii5_twelve0 | copos | [just a woman now, copos very quiet] Doze copos. ... [sits, faint voice, slow and factual] Eu tenho quatrocentos homens lá fora. | -

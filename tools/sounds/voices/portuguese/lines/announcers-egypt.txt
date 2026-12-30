@@ -1,4 +1,4 @@
-a_egypt_welcome0 | magreza | [calls from high up, wide open] Olha quem chegou! [scolds tenderly, long on magreza] Que magreza, meu amor! [tumbles into the lap] Já comeu? | - | to=player | moment=The night shift comes in, and one of them is new. You wipe your hands on the apron and look him over: much too thin.
+a_egypt_welcome0 | magreza | [calls from high up, wide open] Olha quem chegou! [scolds tenderly, long on magreza] Que magreza, meu amor! [quick and warm, dropping] Já comeu? | - | to=player | moment=The night shift comes in, and one of them is new. You wipe your hands on the apron and look him over: much too thin.
 a_egypt_winning0 | ganhando | [sings it out, swings up on ganhando] Vocês tão ganhando, meus amores! [faster, a step lower] Corre! Corre! [low, quick and proud] Eu tô torcendo! | -
 a_egypt_losing0 | pé | [alarmed, falls down fast] Gente, eles vão ganhar! [the peak, yanks them up on pé] Todo mundo de pé! [shorter, lower] De pé! | -
 a_egypt_flood_soon0 | alto | [calls from high, sliding upward] Água, meus amores! [the peak, wide on alto] Todo mundo pro alto! [a step lower, no breath left] Dez segundos! | -
@@ -23,7 +23,7 @@ a_egypt_base_attacked0 | casa | [loud, hard, running up] Tão atacando a base! [
 a_egypt_hq_danger0 | casa | [torn out, high] O QG! [faster, pulling at you, level] Salva o QG! [the peak, all weight on casa] É a nossa casa! | -
 a_egypt_building_lost0 | inteiro | [startled, drops quickly] Um prédio caiu! [checks them, voice wobbling up on inteiro] Tá todo mundo inteiro? [relief, warm and quick, ends high] Já comeu? | -
 a_egypt_command_lost0 | mundo | [voice breaks, goes on] Perdemos o QG! [searching, turning round] Tá todo mundo aqui? [tiny, afraid of the answer, mundo open] Todo mundo? | -
-a_egypt_unit_lost0 | meus | [short pain, voice catches on meus] Perdi um dos meus! [scolds, because she loves, quick] Vocês aí, tomem cuidado! | -
+a_egypt_unit_lost0 | meus | [short pain, voice catches on meus] Perdi um dos meus! [scolds, because she loves, quick] Vocês aí, se cuidem! | -
 a_egypt_ship_lost0 | acesa | [hushed, slides down a step] Um navio não volta mais. [warm hum, long on acesa] Deixa uma luz acesa pra ele. | -
 a_egypt_air_lost0 | caiu | [bright, arm still up, voice waving] Eu tava dando tchau pro avião, [breaks, thin and low on caiu] e ele caiu! | -
 a_egypt_air_raid0 | varal | [out of the window, high and wide] Avião inimigo! [beside herself, tumbling, highest on varal] Em cima do meu varal! [short, breaks off low] Olha o céu! | Olha o céu, gente! Em cima do meu varal!
@@ -39,7 +39,7 @@ a_egypt_low_power0 | usina | [frowns, voice sinks] Tá acabando a luz! [sends th
 a_egypt_bad_place0 | Ali | [strokes his cheek, falling] Aí não, meu amor. [heaves it over, up on Ali] Ali, ó! | -
 a_egypt_job_cancelled0 | gostava | [short and settled] Cancela, cancela. [quieter, conspiring, round vowel on gostava] Eu nem gostava mesmo. | -
 a_egypt_sold0 | doce | [merry, short, closed] Vendeu! [zigzag, teasing, up on doce] Não vai gastar tudo em doce! | -
-a_egypt_repair_start0 | estado | [sleeves up, sighing] Vem cá, deixa eu consertar. [scolds lovingly, widest on estado] Olha o seu estado! | -
+a_egypt_repair_start0 | estado | [sleeves up, sighing] Vem cá, deixa eu consertar. [scolds lovingly, widest on estado] Olha só o seu estado! | -
 a_egypt_enemy_power0 | arma | [voice drops, stunned] Uma arma! [louder, now she believes it on arma] Eles fizeram uma arma! [fierce, low, gathers them close] Derruba isso, gente! | Uma máquina! Eles fizeram uma máquina! Derruba isso, gente!
 a_egypt_enemy_ready0 | dorme | [tight and high, very quick] A arma deles tá pronta! [lower, all in one breath to dorme] Hoje ninguém dorme! | A máquina deles tá pronta! Hoje ninguém dorme!
 a_egypt_strike0 | vermelho | [high, sharp, falling over the words] Cuidado, meus amores! [the peak, everything on vermelho] Sai do círculo vermelho! | -

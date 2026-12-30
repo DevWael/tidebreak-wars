@@ -9,7 +9,7 @@ a_usa_tide_risk0 | Sobe | [drops low, tight and fast] A água tá pegando os ve�
 a_usa_ship_risk0 | raso | [tight, almost through teeth] Os navios tão quase encalhando! [heavy pull, full weight on raso] Tira eles do raso! | - | loud=normal
 a_usa_ship_aground0 | água | [one flat bump, stops] Encalhou um navio. [long easy breath, rests on água] Agora é só esperar a água. | -
 a_usa_tank_drowned0 | devolve | [drops, breath out the nose] O mar levou um veículo. [quiet, low, slows down on devolve] E o que ele leva não devolve. | -
-a_usa_sea_stopped0 | funcionar | [amused, a little up] Molhou um prédio. [strolls downhill, settles on funcionar] Quando a água baixar, volta a funcionar. | -
+a_usa_sea_stopped0 | banho | [amused, swings up on banho] Um prédio tomou banho. [strolls along, no hurry, end left light] Quando a água baixar, ele volta. | - | moment=One of the houses stands knee-deep in the sea and the machines inside are off. No drama: you tell it like a boy who fell in the harbour.
 a_usa_ice_risk0 | Tira | [very low, words close together] O gelo tá rachando! [sudden full weight on Tira] Tira os veículos daí! | -
 a_usa_ice_ship_risk0 | aberto | [dark, vowel pressed short] O mar tá congelando! [builds, lands hard on aberto] Tira os navios pro mar aberto! | -
 a_usa_ice_broken0 | perdeu | [plain, a small stop after] O gelo cedeu. [sinks slowly, weight on perdeu] A gente perdeu um veículo lá embaixo. | -
@@ -23,13 +23,13 @@ a_usa_base_attacked0 | base | [low and big, digs in on base] Tão atacando a bas
 a_usa_hq_danger0 | cair | [low, rough, hard on cair] O QG vai cair! [lower still, short breath] Corre pra cá! | - | loud=normal
 a_usa_building_lost0 | vazio | [breath out, then level] Perdemos um prédio. [lighter, relieved, warm on vazio] Tava vazio. [worn smooth, low and easy] Tem café. | -
 a_usa_command_lost0 | aqui | [no wave at all, full stop] O QG se foi... [close and warm, rests on aqui] Mas eu tô aqui, capitão. | -
-a_usa_unit_lost0 | barco | [soft drop, eyes down] Perdemos uma unidade. [steady, already moving on, low on barco] Toca o barco. | -
+a_usa_unit_lost0 | barco | [soft drop, eyes down] Perdemos uma unidade. [steady, already moving on, low on barco] Toca o barco. | - | speed=normal
 a_usa_ship_lost0 | conhecia | [sinks slowly to the floor] Perdemos um navio... [throat tight, tiny lift on conhecia] Esse eu conhecia. | -
-a_usa_air_lost0 | grande | [falls in three small steps] Derrubaram um avião da gente. [looks up, thinner, trails on grande] O céu ficou grande. | -
+a_usa_air_lost0 | demais | [falls in three small steps] Derrubaram um avião da gente. [looks up, thinner, trails on demais] O céu ficou grande demais. | -
 a_usa_air_raid0 | céu | [sharp and low, no warm-up] Avião inimigo! [jumps up, hard on céu] Olho no céu, capitão! | Tem coisa lá em cima! Olho no céu, capitão!
 a_usa_submarine0 | conheço | [low, hardly moving his lips] Submarino inimigo. [darker, close, slow weight on conheço] Esse barulho eu conheço. | Tem coisa aqui embaixo. Esse barulho eu conheço.
 a_usa_bridge_down0 | caminho | [matter of fact, dips low] Ficamos sem ponte. [ambles up, then settles on caminho] A gente acha outro caminho. | -
-a_usa_capturing0 | fora | [growls it, still held back] Tão tomando nosso prédio! [lower, shoves it out, hard on fora] Bota eles pra fora! | -
+a_usa_capturing0 | fora | [growls it, still held back] Tão tomando nosso prédio! [lower, shoves it out, hard on fora] Bota eles pra fora! | - | loud=normal
 a_usa_captured0 | porta | [pleased, swings up] Mais um prédio pra gente. [mutters like a buyer, long on porta] E que porta boa, hein? | -
 a_usa_hacked0 | volta | [puzzled, slower than usual] Desligaram um prédio nosso. [settles him, low hum on volta] Daqui a pouco volta. | -
 a_usa_ready0 | pronto | [easy ripple, warm lift on pronto] O prédio tá pronto, capitão. | -
@@ -41,7 +41,7 @@ a_usa_job_cancelled0 | Acontece | [light, over quickly] Cancelado. [soft roll to
 a_usa_sold0 | justo | [dry, even like counting, satisfied drop on justo] Prédio vendido, e por um preço justo. | -
 a_usa_repair_start0 | gente | [rolls up, relaxed] Tamo consertando. [low, warm and long on gente] Deixa com a gente. | -
 a_usa_enemy_power0 | enorme | [cold, uncle gone, weight on enorme] Eles fizeram uma arma enorme. [quieter still, very firm] Não dá pra deixar de pé. | Eles fizeram uma máquina enorme. Não dá pra deixar de pé.
-a_usa_enemy_ready0 | pronta | [drops to the bottom, plants pronta] A arma deles tá pronta. [no breath between, steady] Pode vir a qualquer segundo. | A máquina deles tá pronta. Pode vir a qualquer segundo.
+a_usa_enemy_ready0 | pronta | [drops to the bottom, plants pronta] A arma deles tá pronta. [no breath between, steady] Pode vir a qualquer momento. | A máquina deles tá pronta. Pode vir a qualquer momento.
 a_usa_strike0 | vermelho | [hard and close, down] Lá vem! [lower still, full weight on vermelho] Sai do círculo vermelho! | -
 a_usa_strike_stopped0 | Respira | [careful, breath held back] O ataque deles não chegou. [lets the breath go] Respira. [creaky, warm] Tem café. | Não chegou nada aqui. Respira. Tem café.
 a_usa_power_ready0 | sua | [low, even, unsmiling] A nossa arma tá pronta. [hands it over, leans gently on sua] A decisão é sua, capitão. | A nossa tá pronta. A decisão é sua, capitão.

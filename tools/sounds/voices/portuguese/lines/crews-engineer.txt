@@ -1,11 +1,11 @@
 v_engineer_select0 | mexeu | [far too quiet, scolding climb to mexeu] Quem mexeu aqui? | -
-v_engineer_select1 | novo | [sighs, drops hard onto novo] Quebrou de novo, foi? | -
+v_engineer_select1 | novo | [knowing, flat, drops hard onto novo] Quebrou de novo, foi? | -
 v_engineer_select2 | licença | [clipped, shoved out first] Dá licença. [already muffled and lower] Deixa eu ver. | -
-v_engineer_select3 | queimou | [knowing sigh, sinks softly onto queimou] Eita, queimou. | -
+v_engineer_select3 | queimou | [eita long, sinks softly onto queimou] Eita, queimou. | -
 v_engineer_select4 | tomada | [patient, level, two hard taps up on tomada] Você ligou na tomada? | -
 v_engineer_move0 | você | [tossed lightly, sharp point on você] Toma, carrega você. | -
 v_engineer_move1 | pesada | [groans up, kicks pesada away] Ô bolsa pesada! | -
-v_engineer_move2 | mexe | [sharp alarm, stops them cold] Não mexe! [running, rattling breath] Tô chegando! | -
+v_engineer_move2 | mexe | [sharp alarm, stops them cold] Não mexe! [running, words shaken] Tô chegando! | -
 v_engineer_move3 | martelo | [sudden sharp call, martelo hit hardest] Olha o martelo! | -
 v_engineer_move4 | faltar | [rattles along, almost humming] Tanto parafuso, [gloomy prophecy, sinks on faltar] e vai faltar um. | -
 v_engineer_attack0 | fechadura | [matter-of-fact and brisk, fechadura snapped shut] Vamos trocar a fechadura. | Vamos botar porta nova.

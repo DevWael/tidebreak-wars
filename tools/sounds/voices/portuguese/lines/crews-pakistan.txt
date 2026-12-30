@@ -2,11 +2,11 @@ v_pakistan_select0 | campo | [bouncing run-up, lets go on campo] Já aqueci! Me 
 v_pakistan_select1 | livre | [flung wide over the field, highest on livre] Aqui! Tô livre! | -
 v_pakistan_select2 | cinco | [fresh, proud little hop on cinco] De pé desde as cinco! | -
 v_pakistan_select3 | eu | [hushed commentator, building] O estádio de pé... [suddenly small, simply overwhelmed on eu] e você chama logo eu! | -
-v_pakistan_move0 | correndo | [patter of feet, breath before the second correndo] Correndo, correndo! | -
+v_pakistan_move0 | correndo | [quick patter, second correndo higher] Correndo, correndo! | -
 v_pakistan_move1 | Corre | [tight signal, quickly under the breath] Dá tempo! [let off the leash, loud, flying upwards] Corre! | -
 v_pakistan_move2 | segura | [radio voice, first cry] Lá vai ele! [faster, beside himself, high on segura] Ninguém segura! | -
 v_pakistan_attack0 | arquibancada | [run-up, swing, arquibancada flies out] Manda pra arquibancada! | Essa vai longe! | speed=quick
 v_pakistan_attack1 | meio | [certain, rises to meio, opens wide] Bem no meio! | Certinho no lugar!
 v_pakistan_attack2 | sumiu | [climbs step by step, disbelieving] Vai subindo, subindo... [tips over into falsetto, wide open] sumiu! | Vai subindo, subindo... que dia!
-v_pakistan_retreat0 | volta | [short burning breaths, last volta highest] Volta, volta, volta! | Meia-volta, rápido!
+v_pakistan_retreat0 | volta | [three sharp steps up, last volta highest] Volta, volta, volta! | Meia-volta, rápido!
 v_pakistan_retreat1 | intervalo | [catching breath, light lift on intervalo] É só o intervalo. [gentle, close, no commentary now] Tô com vocês. | É só uma pausa. Tô com vocês.

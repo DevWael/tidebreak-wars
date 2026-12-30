@@ -6,7 +6,7 @@ v_germany_move0 | vinte | [corrects quietly, vinte underlined, firm] Dois minuto
 v_germany_move1 | linha | [narrow even steps, linha the longest] Exatamente na linha. | -
 v_germany_move2 | loucura | [reads the timetable, crisp and even] Um minuto adiantado. [lowers his voice, blushes on loucura] Que loucura. | -
 v_germany_attack0 | Vai | [locks each part in place, tight] Medido. Conferido. [released like a spring] Vai! | Conferido. Pronto. Vai!
-v_germany_attack1 | lindo | [breath stolen, soars on lindo] Que ângulo lindo! | Que linha bonita!
+v_germany_attack1 | lindo | [starts hushed, soars on lindo] Que ângulo lindo! | Que linha bonita!
 v_germany_attack2 | aí | [inching, narrow voice] Mais à esquerda... [clicks in, short, loud, exact] aí! [joy escapes, softer, on the breath] Que beleza! | Mais um pouco... isso! Que beleza!
 v_germany_retreat0 | plano | [scandalised, high, races up to plano] Quem mudou o plano? | Isso está no plano?
 v_germany_retreat1 | terceiro | [firm and courteous, stops everyone] Na mesma fila. [mild, one tap up on terceiro] Você era o terceiro. | Na mesma ordem. Você era o terceiro.
