@@ -85,12 +85,24 @@ public partial class Battle
         if (!button.Pressed) { _swallow = false; return true; }
         _swallow = true; // letting go of the button is no click of its own
         if (button.ButtonIndex == MouseButton.Right) { DropBoon(); return true; }
-        if (GroundUnder(button.Position) is not { } place) return true;
+        if (GroundUnder(button.Position) is { } place) UseBoon(kind, place);
+        return true;
+    }
+
+    /// <summary>A press on the small map uses the power in the hand there, as one on the ground does. It only moved the view (docs/second-stranger.md).</summary>
+    public bool UseBoonOnMap(Vector3 place)
+    {
+        if (BoonAim is not { } kind) return false;
+        UseBoon(kind, place);
+        return true;
+    }
+
+    private void UseBoon(BoonKind kind, Vector3 place)
+    {
         _step.Wait(); // a tick of the rules takes a moment, and they must not change what is asked here
         // What the rules said in the last tick. They look again when the order comes.
-        if (Match.WhyNotBoon(Player, kind, CellAt(place)) is not BoonLack.None and var lack) { _sounds.Play("deny"); Say(WordsFor(lack)); return true; }
+        if (Match.WhyNotBoon(Player, kind, CellAt(place)) is not BoonLack.None and var lack) { _sounds.Play("deny"); Say(WordsFor(lack)); return; }
         Send(kind, CellAt(place));
-        return true;
     }
 
     /// <summary>The circle under the mouse. Whatever else the player takes into his hand puts the power away.</summary>

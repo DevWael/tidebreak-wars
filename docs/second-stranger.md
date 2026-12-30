@@ -26,11 +26,56 @@ Bold: the first stranger had it on his list too, so it was not repaired well eno
 | 14 | **"Work stopped"**: much ordered at once, and nothing gets ready | a hangar | open |
 | 15 | **The Mount: seven of nine minutes waiting** | 7 min | open, belongs to the story of the mission |
 
-Open and not understood: the orange ring with teeth around my tanks and trucks (Hard, 6:50).
+**Found later: by the helper, and when I played again**
+
+| | What happened | Now |
+| --- | --- | --- |
+| 16 | **Soldiers without heads and legs.** Under the flag of the victory stand eight coats with rifles. From the usual height nearly every soldier of every country was so: riflemen had 1% of their legs, others 0% of their head | Whole people, with the same number of triangles (about 260). The old way left corners out of the whole man, and small pieces went first; now each piece becomes a box in its own colour. `Coarser.Man`; the part `warriors` looks at all of them |
+| 17 | "no way there" stands at the mouse, exactly on the enemy base that I am sent to | It is only said where a tank can never stand. A building under the clouds is no such place |
+| 18 | A bomb with a clock: two minutes of fear, and it was the silo of the friend | Each such sign has the flag of its owner, green round it for a friend and red for an enemy |
+| 19 | An extractor for 1,200 is ready and has no vent; all that waits behind it stands still for 1:40 | Its card has a red sign as long as no vent is free for it, before the order too |
+| 20 | The power is in the hand, a press on the small map only moves the view | It is used there, as on the ground |
+
+![Above: the soldiers at the end of a match before. Below: now](../design/shots/second-stranger-soldiers.jpg)
+
+## Played again
+
+| | First time | Again |
+| --- | --- | --- |
+| Easy: enemy base known | 19:39, in the sixth of seven places | **6:46**, a sign with an arrow leads there |
+| Easy: end | won, 21:07 | won, about 20:50. I was not faster: I began to march when the sea came, and it kept my ten tanks at home from 10:00 to 18:00 |
+| Easy: minutes in which I searched or turned back for nothing | 11 + 1.5 | 0 |
+| Easy: buildings ordered twice by a press too early | 2 | 1, at 0:04 before the end while the money was gone: repaired after that |
+| Medium: end | lost, 16:50 | lost, 16:16. Fourteen Panthers went into a full base while I jumped over the time |
+| Medium: why I lost | stands nowhere | "Lost most to: Thunderhead ×10. Answer: Chameleon", and the curve marks 14:56, the minute of my attack. (The first time the page was probably not ready yet on the slow machine; nothing was changed there) |
+| Medium: where the enemy is | found by walking | the air photo, whose price now stands on the choice, showed all of his base at 13:50 |
+
+Hard was not played a second time.
+
+![Medium, again: the page says what broke me](../design/shots/second-stranger-defeat.jpg)
+
+## The best moments: they must stay
+
+1. **The sea closes behind the tanks** in the gate of The Mount, with a red sign over the two that are late. Nothing has to be explained.
+2. **The silo bursts with 1:30 left** on its clock, while my own base is almost gone (Medium). Of the same kind: the air photo tears the clouds open, and the whole enemy base lies there.
+3. **92 units arrive as one front** at the enemy base (helper). And with a friend: a purple arrow runs from him to the building that I pointed at.
+
+## Open, and whose it is
+
+- "Work stopped" when much is ordered: nothing gets ready at all. The rules share the money among all orders. (Economy)
+- Unlimited money is for the computers too, and nothing says so: on Medium eight vehicles come at 5:30, before the first own tank. (Rules page, computer)
+- On a long march the army becomes a string and arrives one by one; past an enemy base it lost 21 of 92 without a word. (Ways)
+- Losses far from the view: the strength goes from 20 to 14, and nobody knows what died. (Alarms)
+- The choice of a country does not say who is strong at sea or in the air. (Countries)
+- The three tools for the friend are small pictures without words; asking for a place that nobody has seen gives no visible answer. (Friends)
+- The Mount: seven of the first nine minutes are waiting. (Missions)
+- Not understood: the orange ring with teeth around my tanks and trucks (Hard, 6:50).
 
 ![The first match behind PLAY, now](../design/shots/second-stranger-first-match.jpg)
 
 ## Notes while playing
+
+Played: The Mount, Easy, Medium and Hard (I); unlimited money three times (Medium lost, Medium given up, Easy won with 96 units), 2 against 2 on Easy (**not finished**, stopped at 24:05), and USA against Egypt on Coral Isles with unlimited money, won at 14:10 by eight gunships alone; its ships did nothing (helper).
 
 ### 1. Fresh computer
 - First screen: PLAY is the great key, but below it stands "Mission, The Mount". I want a match against a computer. QUICK MATCH or PLAY? I press PLAY.

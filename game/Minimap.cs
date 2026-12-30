@@ -95,6 +95,9 @@ public sealed partial class Minimap(Hud hud) : HudPart(hud)
                 Battle.AimAt(new Vector3(OnMap(point).X, 0, OnMap(point).Y));
                 GetViewport().SetInputAsHandled();
                 return;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.UseBoonOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y)):
+                GetViewport().SetInputAsHandled();
+                return;
             case InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } when inside && Battle.Asking != Battle.Nobody:
                 Battle.AskOnMap(new Vector3(OnMap(point).X, 0, OnMap(point).Y), 9 * _size.X / MapBox.Size.X);
                 GetViewport().SetInputAsHandled();
