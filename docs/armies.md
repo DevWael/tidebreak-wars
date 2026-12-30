@@ -58,7 +58,7 @@ Each unit has one job, one ability (F) and a clear counter, and the sea matters 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Halberd** | 1,100 | 16 s | 1,200 heavy | 6.5 m/s | 85 m | War Hangar | Radar Uplink |
-| **Skiff Lancer** | 790 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
+| **Skiff Lancer** | 750 | 10 s | 420 light | 13 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Lightkeeper** | 750 | 13 s | 600 light | 9 m/s | 90 m | War Hangar | Radar Uplink |
 | **Chameleon** | 1,150 | 16 s | 1,000 heavy | 6.6 m/s | 95 m | War Hangar | Radar Uplink |
 | **Refractor** | 1,300 | 18 s | 620 light | 7 m/s | 90 m | War Hangar | Radar Uplink |
@@ -751,7 +751,7 @@ What a country has besides that of its union, or instead of it. Where a building
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Steppe Raider** | 640 | 9 s | 385 light | 14.5 m/s | 105 m | War Hangar | — |
 | **Windmill Coil** | 900 | 17 s | 1,200 heavy | — | 110 m | Harbour Command | Barracks |
-| **Wind Rider** | 400 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
+| **Wind Rider** | 360 | 10 s | 620 infantry | 9.5 m/s | 90 m | Barracks | — |
 | **Wagon Fort** | 650 | 12 s | 860 light | 7.6 m/s | 80 m | War Hangar | — |
 | **Stork** | 750 | 13 s | 420 air | 13 m/s | 90 m | Airfield | — |
 | **Hearthlight** | 1,150 | 20 s | 1,500 hull | 6.8 m/s | 110 m | Naval Yard | Radar Uplink |
@@ -911,7 +911,7 @@ What a country has besides that of its union, or instead of it. Where a building
 
 | | Price | Time | Health | Speed | Sees | Made by | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Sea Tigers** | 740 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
+| **Sea Tigers** | 790 | 11 s | 430 light | 14 m/s | 100 m | War Hangar or Naval Yard | — |
 | **Tunnel Gun** | 1,000 | 17 s | 2,600 heavy | — | 70 m | Command Bastion | Drill Hall |
 | **Mole** | 500 | 12 s | 520 infantry | 4 m/s | 60 m | Barracks | Radar Uplink |
 | **Turtle** | 1,400 | 19 s | 1,900 heavy | 5 m/s | 65 m | War Hangar or Naval Yard | Radar Uplink |

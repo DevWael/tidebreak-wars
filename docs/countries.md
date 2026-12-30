@@ -120,7 +120,7 @@ Each country has one unit that nobody else has. It is a row in `data/game/units.
 | **Russia** | **Furnace** | Eight rockets of fire at 50 m burn out everything in cover | Whoever reaches further |
 | **China** | **Carrier Hunter** | One hypersonic missile over 135 m against ships and tanks | It needs somebody who sees the target, and 12 seconds to load |
 | **Egypt** | **Crossing Rig** | Floating engineers. Tanks within 17 m of it ride out the Flood on its floats while nobody orders it away | Destroy the rig: the tanks beside it drown |
-| **North Korea** | **Sea Tigers,** instead of the Mule | A stealth boat, seen only from 34 m or when it has fired. Its charges break buildings and ships | An open fight |
+| **North Korea** | **Sea Tigers,** instead of the Mule | A stealth boat, seen only from 50 m or when it has fired. Its charges break buildings and ships | An open fight |
 | **Iran** | **Drone Truck** | Four small drones dive at one target 88 m away, over cliffs and houses | Lasers, and whoever gets close |
 
 Since the big arsenal each country also has **a defence of its own**, which comes on top of those of its union. [arsenal.md](arsenal.md) says what each is for, and [armies.md](armies.md) has the numbers.
