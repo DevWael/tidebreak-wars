@@ -263,6 +263,9 @@ public partial class UnitModels : Node3D
     /// <summary>The kinds of moves that soldiers have.</summary>
     public static IEnumerable<string> Styles => Models.Select(m => m.Style).Where(s => s != "").Distinct();
 
+    /// <summary>The files of all soldiers.</summary>
+    internal static IReadOnlyCollection<string> Soldiers => _soldiers;
+
     private static readonly HashSet<string> _soldiers = [.. Models.Where(m => m.Style != "").Select(m => $"res://assets/units/{m.File}.glb")];
     private static readonly Dictionary<string, Mesh[]> _levels = [];
 
@@ -281,7 +284,7 @@ public partial class UnitModels : Node3D
         if (_soldiers.Contains(file))
         {
             Mesh?[] whole = [.. levels];
-            levels[3] = levels[4] = Coarser.Of((ArrayMesh)levels[3]!, 260);
+            levels[3] = levels[4] = Coarser.Man((ArrayMesh)levels[3]!, 260);
             // Those that nobody needs any more go at once, for the same reason as in KeepOnly.
             foreach (Mesh? mesh in whole.Distinct()) if (!levels.Contains(mesh)) mesh?.Dispose();
         }
