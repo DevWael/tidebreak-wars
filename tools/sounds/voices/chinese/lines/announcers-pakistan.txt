@@ -1,7 +1,7 @@
 a_pakistan_welcome0 | 我 | [soft arch, a small bow] 晚上好。 [two lighter arches, smile on 我] 雷达醒着，我也醒着。 | -
 a_pakistan_winning0 | 赢 | [blossoms upward, highest on 赢] 眼看就要赢了！ [quicker, courtesy tripping over itself] 求您了，千万别停！ | -
 a_pakistan_losing0 | 快一点 | [thin and high, no bow] 他们快赢了！ [quick apology, lands sharp on 快一点] 恕我失礼，请您快一点！ | -
-a_pakistan_flood_soon0 | 高处 | [bright, sudden, already hurrying] 要涨潮了！ [the peak, wide and clear on 高处] 请各位去高处！ [a shade lower, even] 只剩十秒！ | -
+a_pakistan_flood_soon0 | 高处 | [bright, sudden, already hurrying] 涨潮了！ [the peak, wide and clear on 高处] 请各位快去高处！ [a shade lower, even] 只剩十秒！ | -
 a_pakistan_ebb_soon0 | 深水区 | [from the top, stepping down] 退潮了！ [calls the ships, lowest on 深水区] 请船都去深水区！ [short arch, quick] 只有十秒！ | -
 a_pakistan_flood0 | 腾出来 | [round, hardly any weight] 潮水涨上来了。 [one long level line, soft on 腾出来] 航道给您腾出来了。 | -
 a_pakistan_ebb0 | 您先请 | [settles low, light and quick] 潮水退下去了。 [opens a door, lifts on 您先请] 车可以过了，您先请。 | -
