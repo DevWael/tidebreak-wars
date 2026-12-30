@@ -1,0 +1,33 @@
+namespace TidebreakWars.Rules;
+
+// The sea lifts the ships: at high water their guns look over the shore and reach further. docs/sea-power.md says why.
+public sealed partial class World
+{
+    /// <summary>How much further the weapons of a ship reach at high water, in percent.</summary>
+    public const int Lift = 25;
+
+    /// <summary>For the match tool only: sides whose ships shoot no further at high water, one bit for each. 0 in the game.</summary>
+    internal int Unlifted;
+
+    private int _highAt = -1;
+    private bool _isHigh;
+
+    /// <summary>High water: the guns of all ships reach further now.</summary>
+    public bool IsHighWater
+    {
+        get
+        {
+            // Asked for each shot, so once in a tick is enough.
+            if (_highAt != Tick) (_isHigh, _highAt) = (Map.Clock.Phase(Tick) == TidePhase.Flood, Tick);
+            return _isHigh;
+        }
+    }
+
+    /// <summary>What becomes of a range at high water, for a ship of a player.</summary>
+    internal int AtHighWater(int player, int range) => (Unlifted >> SideOf(player) & 1) != 0 ? range : range * (100 + Lift) / 100;
+
+    /// <summary>How far the first weapon of a type of a player reaches at high water: for a ship further than usual.</summary>
+    public int RangeAtHighWater(int player, int type) => Types[type].Mover == Mover.Ship ? AtHighWater(player, RangeOf(player, type)) : RangeOf(player, type);
+
+    private int Lifted(int i, int range) => Kind[i] == Mover.Ship && IsHighWater ? AtHighWater(Player[i], range) : range;
+}

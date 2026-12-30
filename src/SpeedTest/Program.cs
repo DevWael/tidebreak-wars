@@ -165,6 +165,11 @@ if (mode == "fleets")
     string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
     return FleetCheck.Show(named ?? "Storm Coast", args.Length > 1 ? args[1] : "1v1v1v1", Number(2, 4), Level(3), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), sea, Said("countries")?.Split(',') ?? [], int.Parse(Said("threads") ?? "3"));
 }
+if (mode == "seapower") // seapower 10 Hard map="Wadden Sea,Storm Coast" seas=Slow,HighWater kinds
+{
+    string? Said(string name) => args.FirstOrDefault(a => a.StartsWith(name + "="))?[(name.Length + 1)..];
+    return SeaPower.Show(Said("maps")?.Split(',') ?? ["Wadden Sea", "Storm Coast", "Salt Coast", "Northern Fjords", "Strait of Malacca"], [.. (Said("seas") ?? "Normal,Slow,VerySlow,LowWater,HighWater").Split(',').Select(s => Enum.Parse<SeaSpeed>(s, true))], Number(1, 4), Level(2), int.Parse(Said("minutes") ?? "45"), ulong.Parse(Said("from") ?? "1"), int.Parse(Said("threads") ?? "4"), Said("teams") ?? "1v1", args.Contains("kinds"), Said("lift"));
+}
 if (mode == "together") return WarTogether.Show(args);
 if (mode == "warstep") return WholeWar.Step(args[1..]);
 if (mode == "wholewar") return WholeWar.Whole(args[1..]);
