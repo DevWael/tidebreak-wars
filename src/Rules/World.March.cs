@@ -9,6 +9,8 @@ public sealed partial class World
     private const int Ease = 3;                     // stops ahead of his place in the group that nobody minds
     private const int AtTheGoal = 8;                // stops before the end nobody slows down any more
 
+    internal static readonly int[] Try = [.. (Environment.GetEnvironmentVariable("TRY") ?? "60,140,100000,5").Split(',').Select(int.Parse)];
+
     private readonly int[] _host;                   // the group that got its attack-move together, or 0
     private readonly int[] _calm;                   // the most it drives now for the sake of its group, in mm per tick, or 0; -1: it waits for those who need the ebb
     private int _hosts;                             // groups so far
@@ -78,14 +80,16 @@ public sealed partial class World
             for (int n = first; n < end; n++)
             {
                 (_, int left, int i) = _marching[n];
-                for (; to < end && _marching[to].Left <= left + Company; to++) sum += Place(_marching[to]);
-                for (; _marching[from].Left < left - Company; from++) sum -= Place(_marching[from]);
+                bool closes = Has(i, Wit.Closes);
+                int company = closes ? Try[1] : Company;
+                for (; to < end && _marching[to].Left <= left + company; to++) sum += Place(_marching[to]);
+                for (; _marching[from].Left < left - company; from++) sum -= Place(_marching[from]);
                 int others = to - from - 1;
                 if (_calm[i] < 0 || others == 0 || left < AtTheGoal || Hurries(i)) continue;
                 long ahead = (sum - Place(_marching[n])) / others - Place(_marching[n]);
                 int ease = Ease + others / 10;               // a long column cannot be short
                 if (ahead <= ease) continue;
-                _calm[i] = Math.Max(40, slowest * (int)Math.Max(100, 140 - (ahead - ease) * 5) / 100);
+                _calm[i] = Math.Max(40, slowest * (int)Math.Max(closes && left < Try[2] ? Try[0] : 100, 140 - (ahead - ease) * (closes ? Try[3] : 5)) / 100);
             }
         }
 
