@@ -253,17 +253,23 @@ def cut_and_back(c):
         c.until('he is back', lambda: any('is back with the others' in l for l in c.all[1].lines), 60)
 
 
-def is_back(c):
-    lines = c.all[1].lines
+def is_back(c, who=1, other=0):
+    lines = c.all[who].lines
     began = next((n for n, l in enumerate(lines) if 'is back with the others' in l), None)
     c.need(began is not None, 'he does not come back')
     if began is None:
         return
-    c.need(any(' here 2 ' in l and ' led False' in l for l in lines[began:]), 'he does not lead his army again')
-    c.need(max((k[1] for k in c.all[1].prints()), default=0) >= c.ticks - 100, 'he did not come to the end')
-    a, b = c.all[0].prints(), c.all[1].prints()
+    c.need(any(f' here {len(c.all)} ' in l and ' led False' in l for l in lines[began:]), 'he does not lead his army again')
+    c.need(max((k[1] for k in c.all[who].prints()), default=0) >= c.ticks - 100, 'he did not come to the end')
+    a, b = c.all[other].prints(), c.all[who].prints()
     late = [k for k in a if k in b and k[1] > c.ticks - 400]
     c.need(late and all(a[k] == b[k] for k in late), 'after that they do not see the same match')
+
+
+def sleeps_and_back(c):
+    """The computer of the host sleeps. The two others play on, and he goes back to them: two are more than one."""
+    freeze(0, 40)(c)
+    c.until('he is back', lambda: any('is back with the others' in l for l in c.all[0].lines), 90)
 
 
 def cut_forever(c):
@@ -382,6 +388,7 @@ CLOSES = [
     Case('hands', bad, ticks=1500, host=f'--monkey={seed}', guest=f'--monkey={seed}', longest=140),
     Case('closepause', ticks=1200, guest='--do=390:pause;391:close=3000', last=closes),
     Case('cutback', speed=1, ticks=3600, longest=280, guest='--do=390:reunite', act=cut_and_back, last=is_back, apart=400),
+    Case('sleepback', people=3, computers=1, speed=1, ticks=3600, longest=280, host='--do=390:reunite', act=lambda c: sleeps_and_back(c), last=lambda c: is_back(c, 0, 1), apart=400),
 ]
 if GAME:
     CASES[-1:-1] = CLOSES
