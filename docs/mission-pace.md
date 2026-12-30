@@ -6,12 +6,14 @@ People who played the missions wrote that most of The Mount was waiting, that Th
 
 - **The Parcel** takes 8 minutes and not 14. The hold in the fortress is half as long. The goal counts the crates, the first crate and your army stand in the middle of the picture, and the truck can no longer be cut off by the sea.
 - **The Mount** takes six minutes and not eleven. When the Mount wakes nobody holds and waits for the sea: two ships are yours, an arrow stands over them, a press on the goal takes both, and you go for the mast at high water. If they do not manage it, the tanks do when the sea leaves.
-- **Nine Arms** takes 11 minutes and not 13. The day manager comes after 1:40 of your shift and not after 3:45, and the submarine begins half way up the river.
-- **First Shift** has an end that one sees: the last wave crosses the sand, Station Ten starts the sea alone, and they stand in it.
+- **Nine Arms** takes ten minutes and not 13. The sea waits 1:40 for your boats, and the mark of the landing lies in the water, where a boat can go. The day manager comes after 1:40 of your shift and not after 3:45, and the submarine begins half way up the river.
+- **First Shift** takes under ten minutes and not 14, and there is something to do at once: a gun stands beyond the sand, and you have more than two minutes to destroy it before the sea is back. Every goal says that somebody has to be at the lever. At the end the last wave crosses the sand, Station Ten starts the sea alone, and they stand in it.
+- **Nine Arms, First Shift and The Mount for two** are shorter too: 25 minutes became 10, 14 became 12, 15 became 13.
+- **Hush! and This Way, Please** begin half a minute earlier.
 - **This Seat Is Taken** and **After You** begin with 50 seconds of a falling sea, and not with almost two minutes.
 - **Whoever speaks makes room.** If the place of the goal would lie under his box, the box stands beside the corner until he is done. This is so in every mission.
 
-No line is new and none is gone, and no text is new. The voices are the ones that were recorded.
+No line is new and none is gone: the voices are the ones that were recorded. Five goals have a new text, in all twelve languages.
 
 ## How it is measured
 
@@ -59,12 +61,12 @@ The gap of two minutes in Hide and Seek is the pilot's: it waits for the mark, a
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | The Parcel | 13:40 | 7:58 | 11 s | 4 s | 53% | 24% | 8:34 Hold it until the sea leaves | 3:52 Hold it until the sea leaves |
 | The Mount | 10:49 | 6:02 | 45 s | 14 s | 85% | 56% | 4:34 Hold until the sea leaves | 2:11 Hold the Mount until high water |
-| Nine Arms | 13:26 | 10:56 | 36 s | 20 s | 73% | 52% | 6:20 Be the night shift | 3:45 Be the night shift |
-| First Shift | 13:51 | 12:07 | 38 s | 24 s | 80% | 81% | 3:54 Hold the lever until low water | 3:54 Hold on until the sea comes |
+| Nine Arms | 13:26 | 9:36 | 36 s | 19 s | 73% | 35% | 6:20 Be the night shift | 3:45 Be the night shift |
+| First Shift | 13:51 | 9:47 | 38 s | 24 s | 80% | 61% | 3:54 Hold the lever until low water | 2:34 Hold the lever until water comes |
 | This Seat Is Taken | 12:47 | 10:38 | 80 s | 41 s | 0% | 4% | 2:50 Keep three chairs | 2:50 Keep three chairs |
 | After You | 12:35 | 10:53 | 80 s | 41 s | 0% | 0% | 2:45 Guard the door while both pull | 2:45 Guard the door while both pull |
 
-First Shift still stands for four fifths of its time: it is a mission about a lever, and somebody has to be at it.
+First Shift was changed twice: first only its end, then the rest (see below).
 
 ## What was decided, and why
 
@@ -77,10 +79,29 @@ First Shift still stands for four fifths of its time: it is a mission about a le
 | May one leave the Mount for the mast? | Not with everybody: if nobody is there and the machine takes it, the mission is lost, as before | Two places at once is the decision |
 | Why did the truck come back at the hill? | On its old place the sea cut it off, and one waited three minutes for a defeat | Nobody may wait for something that cannot happen any more |
 | Why do the last ones in First Shift walk into the sea? | They are `bold`: they never look at it | It is what the mission is about, and until now nobody saw it |
-| And the missions for two? | They stay as they were. What they took from a changed mission stands in their own file now. Four matches on Medium end with the same fingerprint as before | There each person has work of his own, and the numbers were measured with two |
+| And the missions for two? | The three longest waits are shorter: Nine Arms, First Shift, The Mount. The others stay as they were | There each person has work of his own. What a friend must do to win stays the same |
 | A mission that was saved before? | It does not go on in the new version, and the game says so | That is so with every save of another version: [saves.md](saves.md) |
 
+## Played by hand
+
+Somebody who knew nothing played First Shift, and then Nine Arms and the first minutes of First Shift were played in the drawn game, order by order. The pilot had won all of it. This is what only a hand found:
+
+| What happened | What it is now |
+| --- | --- |
+| First Shift: "Take the guns" came 45 seconds before the sea. Three tries, and none got there | There are more than two minutes for it. Three tanks that are sent at once arrive with the sea still out |
+| First Shift: an attack destroys the gun, so nobody could ever take it. The pilot never had one either | "Destroy the guns, guard the lever", and it counts when the last gun falls |
+| First Shift: everybody left the lever, the sea stood still, and nothing said why | Each goal names the lever |
+| First Shift: the goal of the guns stayed until high water, when nobody could go there any more, and then it was crossed off as if it were done | 40 seconds after the sea turns the goal is the lever again |
+| First Shift: did one have to attack the last wave? | "Stay here, the sea stops them" |
+| First Shift: nothing to do for a minute at the end | The last words come closer together: 43 seconds |
+| Nine Arms: a boat that was sent to the mark waited five minutes for high water | The mark lies in the channel, and the sea stays as it is for the first 1:40 |
+| Nine Arms: "Land" was crossed off while everybody still sat in the boat | It counts who has got out |
+
+Nine Arms by hand on Medium took 12:30, with half the first army lost because the tanks were not taken along.
+
 ![The first seconds of The Parcel: the goal, the crate and the army in one picture](../design/shots/mission-pace-parcel.jpg)
+
+![Nine Arms: the day manager comes through the south gate](../design/shots/mission-pace-arms.jpg)
 
 ![First Shift: the last wave stands on the sand, and the sea comes in](../design/shots/mission-pace-shift.jpg)
 
@@ -94,8 +115,8 @@ The pilot of the tests with its whole army and six dice on each level: how many 
 | --- | --- | --- | --- | --- |
 | The Parcel | 6 of 6, 7:46 to 7:59 | 6 of 6, 7:49 to 8:01 | 6 of 6, 7:50 to 8:08 | 5 of 6, 8:02 to 8:21 |
 | The Mount | 6 of 6, 5:23 to 5:51 | 6 of 6, 5:47 to 6:14 | 6 of 6, 7:22 to 7:38 | 6 of 6, 7:25 to 8:17 |
-| Nine Arms | 6 of 6, 8:57 to 13:53 | 6 of 6, 9:17 to 10:56 | 6 of 6, 9:21 to 23:37 | 6 of 6, 10:30 to 24:08 |
-| First Shift | 6 of 6, 12:06 to 12:11 | 6 of 6, 12:07 to 12:08 | 6 of 6, 12:07 to 12:08 | 6 of 6, 12:07 to 12:10 |
+| Nine Arms | 6 of 6, 8:17 to 10:57 | 6 of 6, 9:12 to 12:44 | 6 of 6, 9:58 to 25:18 | 6 of 6, 9:24 to 15:15 |
+| First Shift | 6 of 6, 9:46 to 9:51 | 6 of 6, 9:47 to 9:48 | 6 of 6, 9:47 to 9:48 | 6 of 6, 9:47 to 9:48 |
 | This Seat Is Taken | 6 of 6, 9:59 to 11:14 | 6 of 6, 10:32 to 11:41 | 6 of 6, 11:30 to 12:09 | 5 of 6, 12:31 to 13:03 |
 | After You | 6 of 6, 10:22 to 10:45 | 6 of 6, 10:20 to 10:54 | 5 of 6, 10:22 to 11:08 | 6 of 6, 10:23 to 11:41 |
 
@@ -103,22 +124,24 @@ Before, on Admiral with the same six dice: The Mount 4 of 6, This Seat Is Taken 
 
 Whoever does nothing loses each of them, on Easy and on Admiral. A save in the middle goes on in the same way, and a replay shows the same.
 
-Nine Arms had a fault that luck decided: with some dice the soldiers did not get into the boats before the sea rose, more than six minutes. Camp and pier lie a little further west now, and with eight dice the first boat is across after 30 to 37 seconds.
+Nine Arms had two faults that luck decided. With some dice the soldiers did not get into the boats before the sea rose; camp and pier lie a little further west now. And a boat that left late was caught by low water half way; now the sea waits.
 
 ## The code
 
 | | |
 | --- | --- |
 | `src/SpeedTest/Pace.cs` | The measure |
+| `src/Rules/SeaClock.cs` | `{"skip": 80}`: the high or low water that is now is so many seconds shorter |
 | `game/CommanderCard.cs` | The box that makes room |
 | `game/GoalPanel.cs`, `Battle.SelectWith` | A press on the goal takes all of a kind that stand together, also the four post trucks of Cold Post |
-| `src/Rules/MissionPilot.cs` | Who is needed for a goal that is an enemy attacks it |
+| `src/Rules/MissionPilot.cs` | Who is needed for a goal that is an enemy attacks it. The pilot brings everybody ashore, also when the goal has changed meanwhile |
 | `src/Rules/MissionStars.cs` | `"counts": "Opened"`: how many crates are open |
 | `data/missions/station-*.json` | Everything else |
 
 ## Not proven
 
-- **Whether it feels short to a person.** The Mount was played by hand up to the ships, everything else only by the pilot. A person needs longer to look and to decide, above all in the first mission, where the sea now comes after 3:20 and not after 3:50. If he is late he still has 90 seconds on Easy and 60 on the other levels.
-- **Nine Arms** can still take over 20 minutes on Hard and Admiral, when the pilot does not get hold of both gates. With the dice of the game it takes 10 minutes on Hard and 20 on Admiral.
-- **The missions for two** wait where they waited before. The worst is Nine Arms for two: 7 of its 25 minutes are empty.
-- **Next in line** are Hush! (50 seconds at the start) and This Way, Please (58 seconds at the start).
+- **Whether it feels short to a person.** Three missions were played by hand, two of them by somebody who had written them. No player has seen any of this.
+- **First Shift to its end by hand** in its last form: its first three minutes were played, and the rest by the pilot.
+- **Nine Arms** can still take 25 minutes on Hard, one time in six, when the pilot does not get hold of both gates.
+- **This Seat Is Taken and After You** were only played by the pilot.
+- **The missions for two** were only played by pilots. This Way, Please for two still has a gap of 90 seconds before the last lamp, and Hide and Seek for two one of 47.
