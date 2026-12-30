@@ -2756,7 +2756,6 @@
   "Auto-use abilities, on or off": "Увімк. чи вимк. автоуміння",
   "For the selected units of one type": "Для юнітів одного типу",
   "Retreat": "Відступ",
-  "They go where they are safe from the sea": "Туди, де море не дістане",
   "Wait for the sea": "Чекати на море",
   "Tanks wait for low water, ships for high water": "Танки чекають на низьку воду, кораблі на високу",
   "Plan orders, start them together": "План наказів, спільний старт",
@@ -3061,7 +3060,8 @@
   "Line: go. Ring: hold. Cross: not here": "Лінія: іти. Коло: тримати. Хрест: не сюди",
   "Draw your plan on the map. In the match, hold:": "Намалюйте план на мапі. У матчі тримайте:",
   "HDR": "HDR",
-  "Not on this screen": "Не на цьому екрані"
+  "Not on this screen": "Не на цьому екрані",
+  "They go home. Where the sea comes, to safety first": "На базу. Де йде море, спершу в безпечне місце"
  },
  "help": {
   "How to play": "Як грати",

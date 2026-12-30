@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "Habilidades automáticas",
   "For the selected units of one type": "Para as unidades selecionadas de um tipo",
   "Retreat": "Recuar",
-  "They go where they are safe from the sea": "Elas vão para onde a maré não alcança",
   "Wait for the sea": "Esperar a maré",
   "Tanks wait for low water, ships for high water": "Tanques esperam a maré baixa; navios, a alta",
   "Plan orders, start them together": "Planejar e começar juntas",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "Linha: ir. Círculo: ficar. Xis: aqui não",
   "Draw your plan on the map. In the match, hold:": "Desenhe seu plano no mapa. Na partida, segure esta tecla:",
   "HDR": "HDR",
-  "Not on this screen": "Não nesta tela"
+  "Not on this screen": "Não nesta tela",
+  "They go home. Where the sea comes, to safety first": "Voltam para a base. Se o mar chegar, antes a um lugar seguro"
  },
  "help": {
   "How to play": "Como jogar",

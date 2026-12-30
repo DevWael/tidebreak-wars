@@ -2664,7 +2664,6 @@
   "Auto-use abilities, on or off": "توانایی خودکار یا دستی",
   "For the selected units of one type": "برای نیروهای انتخاب‌شده‌ی یک نوع",
   "Retreat": "جای امن",
-  "They go where they are safe from the sea": "به جایی می‌روند که از دریا در امان باشند",
   "Wait for the sea": "صبر برای دریا",
   "Tanks wait for low water, ships for high water": "تانک منتظر آب پایین می‌ماند، کشتی منتظر آب بالا",
   "Plan orders, start them together": "برنامه‌ریزی و شروع هم‌زمان",
@@ -2967,7 +2966,8 @@
   "Line: go. Ring: hold. Cross: not here": "خط: بروید. حلقه: بمانید. ضربدر: اینجا نه",
   "Draw your plan on the map. In the match, hold:": "طرحتان را روی نقشه بکشید. در بازی این کلید را نگه دارید:",
   "HDR": "HDR",
-  "Not on this screen": "این نمایشگر ندارد"
+  "Not on this screen": "این نمایشگر ندارد",
+  "They go home. Where the sea comes, to safety first": "به پایگاه برمی‌گردند. اگر دریا برسد، اول به جای امن"
  },
  "help": {
   "How to play": "راهنمای بازی",

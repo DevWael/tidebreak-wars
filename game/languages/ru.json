@@ -2756,7 +2756,6 @@
   "Auto-use abilities, on or off": "Автоспособности",
   "For the selected units of one type": "Для выбранных одного типа",
   "Retreat": "Отход",
-  "They go where they are safe from the sea": "Туда, где море не достанет",
   "Wait for the sea": "Ждать воду",
   "Tanks wait for low water, ships for high water": "Танкам отлив, флоту прилив",
   "Plan orders, start them together": "План: приказы разом",
@@ -3061,7 +3060,8 @@
   "Line: go. Ring: hold. Cross: not here": "Линия: идти. Круг: держать. Крест: не сюда",
   "Draw your plan on the map. In the match, hold:": "Нарисуйте план на карте. В матче удерживайте:",
   "HDR": "HDR",
-  "Not on this screen": "Не на этом мониторе"
+  "Not on this screen": "Не на этом мониторе",
+  "They go home. Where the sea comes, to safety first": "На базу. Где идёт море, сначала в безопасное место"
  },
  "help": {
   "How to play": "Как играть",

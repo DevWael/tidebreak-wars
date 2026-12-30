@@ -2618,7 +2618,6 @@
   "Auto-use abilities, on or off": "능력 자동 사용 켜고 끄기",
   "For the selected units of one type": "선택한 한 종류의 유닛에 적용",
   "Retreat": "후퇴",
-  "They go where they are safe from the sea": "물에서 안전한 곳으로 갑니다",
   "Wait for the sea": "물때 기다리기",
   "Tanks wait for low water, ships for high water": "전차는 간조를, 함선은 만조를 기다립니다",
   "Plan orders, start them together": "명령 계획 후 동시 시작",
@@ -2920,7 +2919,8 @@
   "Line: go. Ring: hold. Cross: not here": "선: 이동. 원: 지키기. 가위표: 여기 말고",
   "Draw your plan on the map. In the match, hold:": "지도에 작전을 그리십시오. 대전 중에는 이 키를 길게 누르십시오:",
   "HDR": "HDR",
-  "Not on this screen": "이 화면은 미지원"
+  "Not on this screen": "이 화면은 미지원",
+  "They go home. Where the sea comes, to safety first": "기지로 돌아갑니다. 바다가 들어오는 곳이면 먼저 안전한 곳으로"
  },
  "help": {
   "How to play": "게임 방법",
