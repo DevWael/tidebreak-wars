@@ -119,3 +119,15 @@ How replays use this: [replays.md](replays.md).
 Two small lists lie beside the saves: `ended.txt` has the numbers of the matches that are over, `reached.txt` how far each match has come.
 
 There is no path, name or address in a save but the name that the player typed for it.
+
+## The keys that end a match say it before the press
+
+A stranger took the red LEAVE THE MATCH for a loss, and it saves. Now red is only what is really lost, and a small second line says what happens (`PauseScreen`, `Battle.IsLostWithoutSave`):
+
+| Match | Leave | Begin anew |
+| --- | --- | --- |
+| Alone, a mission, a daily, survival, conquest | usual colour, "Saved by itself" | the same: it is saved first |
+| Sharp battle | usual colour, "Saved by itself" | red: that try is thrown away |
+| With friends | usual colour, "Saved by itself": the own save is played on alone, and he can come back while the match runs | not there |
+| A race at the table, a turning point tried once more | red, "This match is not saved" | red |
+| Less than ten seconds old and without an order, only watched, or lost already | usual colour, no line: there is nothing to save | usual colour |

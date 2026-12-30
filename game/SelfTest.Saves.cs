@@ -318,6 +318,8 @@ public partial class SelfTest
         // ---- Leaving, going on, closing the window ----
 
         int left = battle.Now.Tick;
+        Check("the key to leave says before the press that the match is saved, and is not red", Find<PauseScreen>(main).Single().Ends == ("Saved by itself", false, false) && Fits() && Inside(), $"{Find<PauseScreen>(main).Single().Ends}");
+        Shoot("saves-leave");
         await Press("Leave the match");
         await Done(() => Find<HomeScreen>(main).Any());
         await Frames(3);

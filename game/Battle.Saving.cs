@@ -24,6 +24,8 @@ public partial class Battle
     public bool IsOver => Volatile.Read(ref _done);
     /// <summary>Something would be lost without a save: ten seconds of the match, or an order.</summary>
     public bool WorthSaving => CanSave && (Now.Tick - _firstTick >= 10 * Tide.TicksPerSecond || OrdersGiven != _firstOrders);
+    /// <summary>He still plays it, and it cannot be saved: a race at the table, or a turning point tried once more. Who only watches or is out has nothing to lose.</summary>
+    public bool IsLostWithoutSave => !CanSave && !Watching && !_demo && Replay == null && !Now.Open && !_done && !_fell && !_sideFell;
     /// <summary>How long the last save held up the main thread, in ms.</summary>
     public (double Work, double Took) SaveCost { get; private set; }
 
