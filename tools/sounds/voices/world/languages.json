@@ -24,7 +24,35 @@
    "80": "ochenta",
    "1962": "milnovecientossesentaydós",
    "1961": "milnovecientossesentayuno"
-  }
+  },
+  "weak": [
+   "mi",
+   "mis",
+   "su",
+   "sus",
+   "tu",
+   "tus",
+   "nuestro",
+   "nuestra",
+   "nuestros",
+   "nuestras",
+   "ese",
+   "esa",
+   "esos",
+   "esas",
+   "este",
+   "esta",
+   "el",
+   "la",
+   "los",
+   "las",
+   "de",
+   "en",
+   "y",
+   "se",
+   "lo",
+   "que"
+  ]
  },
  "turkish": {
   "id": "tr",
@@ -54,7 +82,23 @@
    "â": "a",
    "î": "i",
    "hadi": "haydi"
-  }
+  },
+  "weak": [
+   "bu",
+   "şu",
+   "o",
+   "ve",
+   "de",
+   "da",
+   "mı",
+   "mi",
+   "mu",
+   "mü",
+   "ya",
+   "için",
+   "ile",
+   "gibi"
+  ]
  },
  "portuguese": {
   "id": "pt",
@@ -84,7 +128,34 @@
    "está": "tá",
    "estou": "tô",
    "para": "pra"
-  }
+  },
+  "weak": [
+   "meu",
+   "minha",
+   "meus",
+   "minhas",
+   "seu",
+   "sua",
+   "nosso",
+   "nossa",
+   "nossos",
+   "nossas",
+   "esse",
+   "essa",
+   "esses",
+   "essas",
+   "este",
+   "esta",
+   "o",
+   "a",
+   "os",
+   "as",
+   "de",
+   "em",
+   "e",
+   "se",
+   "que"
+  ]
  },
  "chinese": {
   "id": "zh",
@@ -116,6 +187,19 @@
    "地": "的",
    "得": "的",
    "那": "哪"
-  }
+  },
+  "weak": [
+   "的",
+   "了",
+   "着",
+   "吧",
+   "呢",
+   "吗",
+   "啊",
+   "呀",
+   "啦",
+   "嘛",
+   "喽"
+  ]
  }
 }
