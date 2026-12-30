@@ -92,6 +92,10 @@ def test(who=""):
         for part in ("moment", "play"):
             text = r["moment"] if part == "moment" else " ".join(re.findall(r"\[([^\]]*)\]", r["play"]))
             if m := HARSH.search(text): say(f"{part} speaks of violence: {m[0]}")
+        pieces = [(c, p) for c, p in re.findall(r"\[([^\]]*)\]([^\[]*)", r["play"]) if letters(r["hit"]) in letters(p)]; key = [letters(k) for k in r["hit"].split()]
+        if pieces and not re.search(r"\d", r["hit"]) and not any(len(p.split()) <= len(key) + 1 or key[0] in letters(c) or key[-1] in letters(c) for c, p in pieces): say(f"the direction does not say how {r['hit']} is hit: {pieces[0][0]}")
+        slow = [c for c, _ in re.findall(r"\[([^\]]*)\]([^\[]*)", r["play"]) if re.search(r"\b(slow|slower|slowly|unhurried|drawl\w*|in no hurry|word by word|each word|every word)\b", c)]
+        if slow and (r["speed"] == "rush" or r["speed"] == "quick" and len(slow) * 2 >= r["play"].count("[")): say(f"speed is {r['speed']}, but: {slow[0]}")
         for cue in re.findall(r"\[([^\]]*)\]", r["play"]):
             if not HEARD.search(cue): say(f"nothing to hear in: {cue}")
             if not 1 < len(cue.split()) < 9: say(f"a direction has 2 to 8 words: {cue}")
@@ -144,11 +148,11 @@ def take(file):
 def cues(file):
     new = [[p.strip() for p in l.split(" | ")] for l in Path(file).read_text(encoding="utf-8").splitlines() if l.count(" | ") == 2]; done = 0
     for f in sorted((HERE / "lines").glob("*.txt")):
-        text = f.read_text(encoding="utf-8").splitlines()
+        text = f.read_text(encoding="utf-8").splitlines(); before = list(text)
         for i, l in enumerate(text):
             for n, a, b in new:
                 if l.startswith(n + " | "): text[i] = l = l.replace(f"[{a}]", f"[{b}]", 1); done += f"[{b}]" in l
-        f.write_text("\n".join(text) + "\n", encoding="utf-8")
+        if text != before: f.write_text("\n".join(text) + "\n", encoding="utf-8")
     print(f"{done} of {len(new)} directions are in")
 
 def script():
