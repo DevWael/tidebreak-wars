@@ -36,7 +36,15 @@ public sealed partial class NationPanel(Hud hud) : HudPart(hud)
         {
             var box = new Rect2(map.Position.X + 72 + team * 44, map.Position.Y - MatchControls.High + 9, 36, 24);
             DrawRect(box.Grow(2), Sides.Colour(team == 0 ? Sides.Own : 1 - Sides.Own).Darkened(0.45f));
-            DrawTextureRect(nation.Flag, box, false, Hud.Mouse.DistanceTo(box.GetCenter()) < 120 ? Colors.White : new Color(0.55f, 0.58f, 0.62f));
+            // Everybody of that side, the player himself first: two beside each other, up to four in two rows.
+            Nation[] all = Sides.Many ? [nation] : [nation, .. Sides.NationsOf(team == 0 ? Sides.Own : 1 - Sides.Own).Where(n => n != nation).Take(3)];
+            Color light = Hud.Mouse.DistanceTo(box.GetCenter()) < 120 ? Colors.White : new Color(0.55f, 0.58f, 0.62f);
+            Vector2 part = new(all.Length > 1 ? (box.Size.X - 1) / 2 : box.Size.X, all.Length > 2 ? (box.Size.Y - 1) / 2 : box.Size.Y);
+            for (int n = 0; n < all.Length; n++)
+            {
+                Vector2 whole = all[n].Flag.GetSize(), cut = all.Length == 2 ? new Vector2(whole.Y * part.X / part.Y, whole.Y) : whole; // the middle of it
+                DrawTextureRectRegion(all[n].Flag, new Rect2(box.Position + new Vector2(n % 2, n / 2) * (part + Vector2.One), part), new Rect2((whole - cut) / 2, cut), light);
+            }
             string gift = Battle.Base != null ? $" {nation.Gift}. {T($"Its own unit: {nation.OwnUnit}.")}" : "";
             string who = team == 0 ? T($"You: {nation.Name}") : Battle.Match.Players.Length > 2 ? T($"The enemy: {nation.Name} and allies") : T($"The enemy: {nation.Name}");
             Button(box, _ => { }, new Tip(who, $"{T(nation.Specialty)}.{gift}"));
