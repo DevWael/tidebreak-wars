@@ -38,6 +38,8 @@ public partial class Battle
         public bool Harbour, Dawns;                      // it was won there, or by surviving: Battle.Endings.cs
         public Parading? Ring;
         public bool WholeWar;                            // the last battle of a war for the coast: the flags stand there for longer before the table comes
+        public bool Pictured;                            // for the last page of the war
+        public int Blown;                                // explosions of the last building: Battle.Downfall.cs
         public double Lasts => WholeWar ? 11 : Glories;
         public string Horn = "horn"; // no text
         public (int Slot, Vector3 Way)[] Leavers = [];
@@ -225,6 +227,7 @@ public partial class Battle
         _began += (float)played;
         _after += played * Tide.TicksPerSecond;
         RollOut(end, (float)played);
+        if (end is { WholeWar: true, Falls: true, Hushed: false, Raised: false } && end.Blown < Blasts && since > 0.2 + 0.3 * end.Blown) BlowUp(end.Fell, end.Reach, end.Blown++, Blasts); // the last building of a whole war
         if (end.Raised)
         {
             if (end.Ring is { } ring) SailAround(ring, (float)(end.Now - end.Began));
@@ -237,6 +240,7 @@ public partial class Battle
         _sounds.Follow(Tides, _focus, _yaw, _zoom, Now, true, false, (float)delta);
         FollowCommanders((float)delta);
         Draw((float)played);
+        if (GloryFor > 9) TakeTriumph(); // by then it is morning
         if (!end.Told && Ending == LastPart.Field) { end.Told = true; FieldSeen?.Invoke(); }
         return true;
     }

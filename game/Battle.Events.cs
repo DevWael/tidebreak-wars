@@ -295,7 +295,7 @@ public partial class Battle
                 _sounds.Excite(0.12f);
                 if (FortOf(happened.Unit) >= 0) break; // it comes back
                 // The greatest blow there is. No narrator has a line for it, so it is written.
-                if (IsEnemy(happened.Unit) && Mission == null && !Watching && Match.World.Types[Now.Type[happened.Unit]].Role == Role.Command) { Announce(T($"{Sides.Enemy(Now.Team[happened.Unit])} loses its main building"), Look.Good); _sounds.Play("taken"); }
+                if (IsEnemy(happened.Unit) && Mission == null && !Watching && Match.World.Types[Now.Type[happened.Unit]] is { Role: Role.Command } main && !TellDownfall(happened.Unit, main, spot)) { Announce(T($"{Sides.Enemy(Now.Team[happened.Unit])} loses its main building"), Look.Good); _sounds.Play("taken"); }
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && !(Now.Events.Any(e => e.Kind == EventKind.CommandLost && e.Unit == Player) && Now.Player[happened.Unit] == Player && Now.Kind[happened.Unit] == Mover.Fixed)) _sounds.Voices.Announce(LossOf(happened.Unit, spot, water));
                 // Units that fall before the eyes of the player are no news. A building always is.
                 if (!IsEnemy(happened.Unit) && !Now.Out[Side] && !Watching && (Now.Kind[happened.Unit] == Mover.Fixed || !OnScreen(spot)))

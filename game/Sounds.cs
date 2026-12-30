@@ -23,7 +23,7 @@ public partial class Sounds : Node3D
     private readonly Dictionary<string, AudioStreamPlayer> _loops = [];
     private readonly Dictionary<string, float> _wanted = [];
     private readonly AudioListener3D _ear = new();
-    private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" }, _surge = new() { Bus = "Effects" };
+    private readonly AudioStreamPlayer _siren = new() { Bus = "Effects" };
 
     // Three warheads can fall within three seconds, and a wave beside them. Their ends are long.
     private readonly AudioStreamPlayer[] _great = [.. Enumerable.Range(0, 5).Select(_ => new AudioStreamPlayer { Bus = "Effects" })];
@@ -56,7 +56,6 @@ public partial class Sounds : Node3D
         AddChild(Voices);
         AddChild(_ear);
         AddChild(_siren);
-        AddChild(_surge);
         AddChild(_thunder);
         foreach (AudioStreamPlayer player in _alarm.Concat(_great)) AddChild(player);
         AddChild(Mixer);
@@ -215,7 +214,7 @@ public partial class Sounds : Node3D
         // Many alerts in one moment are one alert.
         if (Rests(name, Math.Max(rest, Math.Max(100, sound.Row.Gap) / 1000.0))) return;
         // The tide and the great blasts have their own players, so that quick clicking can never cut them off.
-        AudioStreamPlayer? player = name switch { "siren" => _siren, "surge" => _surge, _ when sound.Row.Weight == Weight.Big => _great.FirstOrDefault(p => !p.Playing) ?? _great.MaxBy(p => p.GetPlaybackPosition()), _ => FreePlain(name, sound.Row.Weight) };
+        AudioStreamPlayer? player = name switch { "siren" => _siren, _ when sound.Row.Weight == Weight.Big => _great.FirstOrDefault(p => !p.Playing) ?? _great.MaxBy(p => p.GetPlaybackPosition()), _ => FreePlain(name, sound.Row.Weight) };
         if (player == null) return;
         AudioStream clip = sound.Clips[GD.RandRange(0, sound.Clips.Length - 1)];
         if (player.Stream != clip) player.Stream = clip;
