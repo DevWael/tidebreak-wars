@@ -141,7 +141,7 @@ public sealed partial class RouteForecast(World world, int player = -1)
             goal = cell < 0 ? -1 : Nearest(mover, cell, _map.Region(mover, start));
             if (goal < 0) return new RouteLeg(kind, cell, false, [], tick, tick, 0, -1);
         }
-        int speed = player < 0 ? type.Speed : world.SpeedOf(player, type.Index), range = player < 0 ? type.Range : world.RangeOf(player, type.Index);
+        int speed = player < 0 ? type.Speed : world.SpeedOf(player, type.Index), range = player < 0 ? type.Range : world.IsHighWater ? world.RangeAtHighWater(player, type.Index) : world.RangeOf(player, type.Index);
         bool wades = player >= 0 && world.EdgeOf(player).Wades;
         if (kind == OrderKind.Reverse) speed /= 2;
         var path = new List<PathFinder.Stop>();
