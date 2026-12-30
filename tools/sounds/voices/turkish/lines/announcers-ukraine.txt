@@ -16,7 +16,7 @@ a_ukraine_ice_broken0 | vardı | [one small crack, then quiet] Buz kırıldı...
 a_ukraine_vent_taken0 | bizim | [quick hop up on bizim] Kaynak bizim! [quick, between her teeth] Fişi taktım! [tossed up, light] Kolay iş! | -
 a_ukraine_vent_taken1 | Kaptık | [drumming, pitch climbing] Kaynak! Kaynak! [delighted, leaps up onto Kaptık] Kaptık kaynağı! | -
 a_ukraine_vent_lost0 | yürüttüler | [shout across the yard] Hey! [half laughing, offended, high on yürüttüler] Kaynağımızı yürüttüler! | -
-a_ukraine_vent_lost1 | Hallederiz | [pops short like a bulb] Kaynak gitti! [nods once, very short] Peki. [lower, grin underneath, lands on Hallederiz] Hallederiz. | -
+a_ukraine_vent_lost1 | Hallederiz | [pops short like a bulb] Kaynak gitti! [shrugs once, very short] Olsun. [lower, grin underneath, lands on Hallederiz] Hallederiz. | -
 a_ukraine_vent_threat0 | Kaynağın | [wide awake, jumps up on Kaynağın] Kaynağın başına üşüştüler! [flaps it away, sharp sh] Kışt! Kovun şunları! | -
 a_ukraine_attacked0 | bizimkilere | [grabs him, one rush up to bizimkilere] Hop, bizimkilere vuruyorlar! [short, pushed forward] Siz de yüklenin! | Hop, bizimkiler zorda! Siz de yüklenin!
 a_ukraine_base_attacked0 | Üssü | [far too loud, sharp on Üssü] Üssü dövüyorlar! [all on one deaf note] Kulaklarım çınlıyor! | Üs karıştı! Kulaklarım çınlıyor!

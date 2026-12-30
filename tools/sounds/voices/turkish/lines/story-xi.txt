@@ -68,7 +68,7 @@ m_xi4_briefing2 | kimse | [muffled but loud, kimse jolly and round] Kum fırtın
 m_xi4_wait0 | arkalarına | [lesson one, clear and level] Toplar fırtınada kördür. [lesson two, closer, arkalarına drops low] Rüzgâr dinmeden arkalarına geçin. | Işıklar fırtınada kördür. Rüzgâr dinmeden arkalarına geçin.
 m_xi4_sing0 | Hiçbir şey | [one short bright call] Şimdi! [hoots into the gale, Hiçbir şey stretched wide] Hiçbir şey görmüyorum! [sinks back, blissful] Harika! | -
 m_xi4_stop0 | taş | [an audible nod, short warm breath] İyi. [less and less air, taş held, kesilin gone] Şimdi taş kesilin. | -
-m_xi4_stone0 | kum | [mumbled spell, one low humming note] Ben bir taşım. Ben bir taşım. [one eye opens, aggrieved, low on kum] Komutan, çayıma kum kaçtı. | -
+m_xi4_stone0 | kum | [mumbled spell, one low humming note] Ben taşım. Taşım ben. [one eye opens, aggrieved, low on kum] Komutan, çayıma kum kaçtı. | -
 m_xi4_taken6 | En büyüğünü | [dazzled, high, voice spinning round] Ne çok kutu! [quick, urgent, up on En büyüğünü] En büyüğünü arayın! | -
 m_xi4_box-one0 | sol | [rummaging, voice inside the box, sol lifted] Dört yüz tane sol ayakkabı. [low, long with pity] Birisi çok üzülmüştür. | -
 m_xi4_box-two0 | İade | [reads line one, clear, flat] Şemsiye. [reads the second, a tiny stop] Çölde. [a stop, then İade stamped flat] İade edilmiş. | -

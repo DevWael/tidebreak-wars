@@ -8,7 +8,7 @@ a_france_ebb0 | hizmetinizde | [velvet, down one stair] Sular çekildi. [present
 a_france_tide_risk0 | yüksek | [no smile, straight and fast] Araçlar batıyor! [snaps, then thrown upward on yüksek] Çabuk, yüksek yere! | -
 a_france_ship_risk0 | Derine | [tight and level, running on] Gemiler kuma oturacak! [hard on the first Derine, then drops] Derine, derine! | -
 a_france_ship_aground0 | niyeti | [starts grand, stops short] Bir gemi karaya oturdu. [helpless sigh, leans on niyeti] Kalkmaya niyeti yok. | -
-a_france_tank_drowned0 | İzin | [soft, almost tender] Deniz bir aracı aldı... [cool, clipped, bites İzin] İzin bile istemeden. | -
+a_france_tank_drowned0 | İzin | [soft, almost tender] Deniz bir aracımızı aldı... [cool, clipped, bites İzin] İzin bile istemeden. | -
 a_france_sea_stopped0 | deniz | [discreet, regrets it lightly] Binayı su bastı. [drawls, leans on deniz] En iyi masaya deniz oturdu. | -
 a_france_ice_risk0 | Buz | [thin and high, sharp on Buz] Buz kırılıyor! [broader, a step lower] Bütün araçlar karaya! | -
 a_france_ice_ship_risk0 | buz | [very high, stabs buz] Gemileri buz sarıyor! [wide, a tone lower] Çıkarın hepsini! | -
@@ -27,7 +27,7 @@ a_france_unit_lost0 | kimse | [short, voice down] Bir kaybımız var. [tender, h
 a_france_ship_lost0 | Işıkları | [long vowel, sinking] Bir gemimiz battı. [softer still, hardly there on Işıkları] Işıkları kısın. | -
 a_france_air_lost0 | zarifti | [half lift, then lets go] Bir uçak düştü. [admiring, slow, soft end on zarifti] Son ana kadar zarifti. | -
 a_france_air_raid0 | uçakları | [spits it out, high on uçakları] Düşman uçakları! [lower, sweeping, one line] Camlardan uzaklaşın! | Gökyüzüne bakın! Camlardan uzaklaşın!
-a_france_submarine0 | denizaltı | [low, very even, leans on denizaltı] Altımızda denizaltı var. [quieter, each word placed] Tabaklara dokunmayın. | Altımızda biri var. Tabaklara dokunmayın.
+a_france_submarine0 | denizaltı | [low, very even, leans on denizaltı] Aşağıda bir denizaltı var. [quieter, each word placed] Tabaklara dokunmayın. | Aşağıda biri var. Tabaklara dokunmayın.
 a_france_bridge_down0 | Arka | [unruffled, level, a step deeper] Köprü yıkıldı. [charming again, light, curls up on Arka] Arka kapıdan alalım sizi. | -
 a_france_capturing0 | Mutfağıma | [furious, running, one height] Binamızı alıyorlar! [higher, slips on Mutfağıma] Mutfağıma girdiler! | -
 a_france_captured0 | Müdüriyet | [grand, opens wide] Bina bizim. [aside, dry, one tap on Müdüriyet] Müdüriyet değişti. | -

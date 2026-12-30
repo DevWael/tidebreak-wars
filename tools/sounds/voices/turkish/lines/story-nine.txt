@@ -50,7 +50,7 @@ m_nine3_which0 | birinde | [loud and proud, up on birinde] Mektup bu kamyonlarda
 m_nine3_first0 | mühendisler | [sharp, cut short] Buzda mayın var. [clear command, mühendisler a step higher] Önce mühendisler, Komutan! | Buzun içinde bir şey var. Önce mühendisler, Komutan!
 m_nine3_road0 | yazı | [cool, a window sliding open] Bu yol kışın kapalıdır. [perfectly serious, slightly brighter on yazı] Lütfen yazı bekleyiniz. | -
 m_nine3_snow0 | daha sıcak | [chest out against the wind, shivering] Bizim orada da böyle fırtına olur. [through the cold, stubborn weight on daha sıcak] Bizimki daha sıcak. | -
-m_nine3_calm1 | Nezaket | [barely moving her lips, almost no voice] Denizi bizim için tutuyor. [floats up on nezaket] Nezaket mi bu, [lower, darker] tuzak mı? | -
+m_nine3_calm1 | Nezaket | [barely moving her lips, almost no voice] Denizi bizim için bekletiyor. [floats up on Nezaket] Nezaket mi bu, [lower, darker] tuzak mı? | -
 m_nine3_hurry0 | kalmayın | [one breath, no melody] Deniz gelince buz kırılır. [cuts through, high, bites kalmayın] Üstünde kalmayın! | -
 m_nine3_arrives1 | Posta | [forgets the gong, a quick high breath] Posta! [nearly laughing, very quiet, ever slower] {1961'den|Bin dokuz yüz altmış birden} beri… [voice thinning, almost gone] bana kimse yazmamıştı. | -
 m_nine3_stamp0 | pul | [the smile stops halfway] Bir dakika… [colder, lands on pul] Bu mektupta pul yok. | -
@@ -109,7 +109,7 @@ m_nine4two_fly2 | Uç | [puffs up, credit in the voice] Uçaksavarlar kapandı! 
 m_nine4two_early0 | Güneyden | [sharp and high, wide awake] Gündüz vardiyası! [two quick pointers, güneyden higher than geçitten] Güneyden ve geçitten geliyorlar! [disapproves, one tone lower] Pek de hevesliler. | -
 m_nine4two_rockets2 | büyük | [awe climbs, tops out on büyük] Amma büyük müdürmüş! [dealt out briskly, lower, left and right] Roketler size, uzun toplar Loretta'ya! | Amma büyük müdürmüş! Siz yakından, Loretta uzaktan!
 m_nine4two_small0 | zıpkın | [polite guest, voice kept small] Temiz. Daracık. [spots them, voice flies up on zıpkın] Bir de rıhtımda zıpkın var! | -
-m_nine5_briefing0 | dinlenmek | [no gong at all, dinlenmek barely voiced] Ben dinlenmek istiyorum. [a small tired step down] Ama dört kolum istemiyor. [confided, ashamed, almost whispered] Yalnızca komutanlara inanıyorlar. | -
+m_nine5_briefing0 | dinlenmek | [no gong at all, dinlenmek barely voiced] Ben dinlenmek istiyorum. [a small tired step down] Ama dört kolum bırakmıyor. [confided, ashamed, almost whispered] Yalnızca komutanları dinliyorlar. | -
 m_nine5_briefing1 | İkimiz | [decided before she speaks, even] O zaman her kola tek tek gider, yüksek sesle söyleriz. [looks across at him, ikimiz turns warm] İkimiz birden. | -
 m_nine5_briefing2 | Sandviçler | [bright, hands over the job] Arabayı siz kullanın, Komutan. [happy, slicing rhythm, sandviçler sung] Sandviçler benden. | -
 m_nine5_hands0 | söz | [a mother's pride, chin up] Kollarım çok çalışkandır. [admits it evenly, söz a little lower] Ama hiç söz dinlemezler. | -

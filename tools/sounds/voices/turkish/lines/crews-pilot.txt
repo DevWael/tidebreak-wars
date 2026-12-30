@@ -13,9 +13,9 @@ v_pilot_attack1 | on ikiden | [steady aim, on ikiden landed softly] Tam on ikide
 v_pilot_attack2 | yağlı | [smile gone, one line tightening up to yağlı] Değmesin, yağlı boya! | Açılın, geliyorum!
 v_pilot_attack3 | Yukarı | [close to the mask, teasing on Yukarı] Yukarı bakma. | Şapkana dikkat.
 v_pilot_attack4 | Üçe | [counts cool, on two steps] Bir, iki. [cuts in early, leaps up on Üçe] Üçe gerek yok. | Bir, iki. Gittik bile.
-v_pilot_ability0 | bir şey | [genuinely asking, light and high] Bu mu? [brushes it off, smiling down from bir şey] Bu bir şey değil. | Ha, bu mu? Kolay bu.
+v_pilot_ability0 | bir şey | [genuinely asking, light and high] Bu mu? [brushes it off, tips up on bir şey] Bu da bir şey mi? | Ha, bu mu? Kolay bu.
 v_pilot_ability1 | fotoğraf | [generous, posing, long round fotoğraf] İsterseniz fotoğraf çekin. | İsterseniz el sallayın.
 v_pilot_ability2 | böyle | [chatty and level, böyle rolls out lazily] Ben böyle park ederim. | Ben hep böyle kullanırım.
 v_pilot_retreat0 | Yoldayım | [cool by a thread, quick on Yoldayım] Yoldayım bile. | Geliyorum hemen.
 v_pilot_retreat1 | Üstü | [tossed back lightly from Üstü, end left hanging] Üstü kalsın. | Bugünlük bu kadar.
-v_pilot_retreat2 | önce | [warm praise, a shade too kind] İyi fikir. [cool, önce lazy and long] Ben önce düşündüm. | İyi fikir. Ben de dönüyordum.
+v_pilot_retreat2 | ben | [warm praise, a shade too kind] İyi fikir. [cool, ben lazy and long, then falls] Önce ben düşündüm. | İyi fikir. Ben de dönüyordum.

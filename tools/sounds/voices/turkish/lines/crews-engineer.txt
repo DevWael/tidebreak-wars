@@ -7,7 +7,7 @@ v_engineer_move0 | sen | [tossed lightly, sharp point on sen] Al, bunu sen taş�
 v_engineer_move1 | çanta | [groans up to çanta, kicks it away] Of, bu çanta yok mu! | -
 v_engineer_move2 | Ellemeyin | [sharp alarm, stops them cold] Ellemeyin! [running, bag rattling in her breath] Geliyorum! | -
 v_engineer_move3 | Çekice | [sudden sharp call, Çekice hit hardest] Çekice dikkat! | -
-v_engineer_move4 | eksik | [rattles along, almost humming] Bu kadar vida, [gloomy prophecy, sinks on eksik] yine biri eksik çıkar. | -
+v_engineer_move4 | eksik | [rattles along, almost humming] Bu kadar vida var, [gloomy prophecy, sinks on eksik] yine de biri eksik çıkar. | -
 v_engineer_attack0 | Kilidi | [matter-of-fact and brisk, Kilidi snapped shut] Kilidi değiştiriyoruz. | Yeni kapı takıyoruz.
 v_engineer_attack1 | Sök | [narrows her voice, aims] Şu vida. [flicks it away, very short] Sök! | Şuradaki. Çıkar!
 v_engineer_attack2 | kim | [outraged, voice cracks on kim] Bunu kim bağlamış? | Kim düğümlemiş bunu?

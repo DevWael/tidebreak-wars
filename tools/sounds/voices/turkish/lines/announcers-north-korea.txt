@@ -7,7 +7,7 @@ a_north-korea_flood0 | duygulandım | [reads the watch, neat and level] Sular y�
 a_north-korea_ebb0 | tek | [lowers the flag, even] Sular çekildi. [parade order, secretly pleased lift on tek] Araçlar, tek sıra olun. | -
 a_north-korea_tide_risk0 | Yukarı | [stiff alarm, loud, one height] Araçlar suda! [voice jumps a fence on Yukarı] Yukarı çıkın! [pulled down flat, too fast] Bu bir emirdir! | -
 a_north-korea_ship_risk0 | Derin | [quotes it, faster and faster] Gemilerin karada durması yasaktır! [bare voice, peak on Derin] Derin suya! | -
-a_north-korea_ship_aground0 | kusursuz | [snaps upright, clear] Gemi karaya oturdu! [admiring, drifts upward on kusursuz] Duruşu kusursuz. [catches himself, stern, pulled down low] Haber kötü. | -
+a_north-korea_ship_aground0 | kusursuz | [snaps upright, clear] Gemi karaya oturdu! [admiring, drifts upward on kusursuz] Duruşu kusursuz. [catches himself, stern, pulled down low] Yani... üzücü. | -
 a_north-korea_tank_drowned0 | selam | [correct, but far too quiet] Bir araç denizde kaldı. [note bends on selam, cannot straighten] Bize... selam verdi. | -
 a_north-korea_sea_stopped0 | yoktu | [formal complaint, even syllables] Binayı su bastı. [scandalised, a step up on yoktu] Denizin giriş kartı yoktu. | -
 a_north-korea_ice_risk0 | terk | [tight, high, faster to the end] Buz kırılıyor! [hoarse, straight, pushes hard on terk] Araçlar, buzu terk edin! | -

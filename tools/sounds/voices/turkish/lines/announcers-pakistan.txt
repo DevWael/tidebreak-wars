@@ -12,7 +12,7 @@ a_pakistan_tank_drowned0 | Yetişemedik | [sinks, soft and even] Bir aracımız�
 a_pakistan_sea_stopped0 | sabır | [mild news, falls softly] Bina su altında. [stretches sabır, tosses the rest] Biraz sabır, zahmet olmazsa. | -
 a_pakistan_ice_risk0 | karaya | [brittle, high, very fast] Buz çatlıyor! [pulls him, peak on karaya] Araçlar karaya, çabuk! | -
 a_pakistan_ice_ship_risk0 | buz | [cold, sharp on buz] Gemilerinizin etrafı buz! [quick, a hard edge on Lütfen] Lütfen, çıkarın onları! | -
-a_pakistan_ice_broken0 | delik | [careful, sets it down] Buz bir aracı yuttu. [voice empties, lands on delik] Yerinde kocaman bir delik kaldı. | -
+a_pakistan_ice_broken0 | delik | [careful, sets it down] Buz bir aracımızı yuttu. [voice empties, lands on delik] Yerinde kocaman bir delik kaldı. | -
 a_pakistan_vent_taken0 | Güle güle | [warm, bows down at the end] Kaynak sizindir. [lighter, one smiling swing on Güle güle] Güle güle kullanın. | -
 a_pakistan_vent_taken1 | tatlı | [light, says it to the glass] Kaynak bizde. [melting, lingers on tatlı] Ne tatlı bir ışık bu böyle. | -
 a_pakistan_vent_lost0 | ayıp | [astonished, up in the middle] Kaynağımızı aldılar. [lips tight, very small, short on ayıp] Çok ayıp. | -

@@ -6,7 +6,7 @@ e_france_defeat0 | iyiydi | [circles the word slowly, voice held up] Oyununuz...
 e_france_victory0 | sesimi | [velvet, smooth and slow] Kazandım, hem de [weighs it, lands softly on sesimi] sesimi yükseltmeden. [sideways glance, generous, floating up] Siz de bir deneyin, Komutan. | -
 e_germany_greeting0 | kutuları | [small bow, name like a stamp, firm] Brinkwerth. İyi günler, Komutan. [drawer opens, orderly and even] Başlayabiliriz... [pained, slower on kutuları] siz şu kutuları toplayınca. | -
 e_germany_defeat0 | doğru | [tired, dutiful, even] Üç kere kontrol ettim. [one tone lower, plain] Siz kazandınız. [struggles, then doğru low and firm] Maalesef doğru. | -
-e_germany_victory0 | beraber | [ticked off, even, no fuss] Ben kazandım. [holds it out, unexpectedly shy] Süpürgeniz, Komutan, buyurun. [rolls up his sleeves, warm on beraber] Burayı beraber toplarız. | -
+e_germany_victory0 | beraber | [ticked off, even, no fuss] Ben kazandım. [holds it out, unexpectedly shy] Buyurun, Komutan, süpürgeniz. [rolls up his sleeves, warm on beraber] Burayı beraber toplarız. | -
 e_pakistan_greeting0 | kavgayı | [long noble vowel, wide open] Hoş geldiniz, Komutan. [fatherly, softer] Sizin yeriniz şurası. [bows low, eyes laughing on kavgayı] Önce bir dinlenin, kavgayı sonra ederiz. | -
 e_pakistan_defeat0 | sizin | [astonished, slow and low] Kendi evimde, kendi misafirime yenildim. [silence, a chuckle deep inside] Eh, artık [opens wide, long and warm on sizin] ev sizin, Komutan. | -
 e_pakistan_victory0 | çay | [low, truly sorry] Kusura bakmayın, Komutan. [embarrassed, soft, as if he had spilled something] Galiba ben kazandım. [brightens gently, slopes down from çay] Size bir çay koyayım mı? | -

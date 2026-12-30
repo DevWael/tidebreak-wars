@@ -43,7 +43,7 @@ a_egypt_repair_start0 | hâle | [sleeves up, sighing] Tamir ediyoruz. [scolds lo
 a_egypt_enemy_power0 | Kocaman | [voice drops, stunned] Eyvah! [louder, now she believes it, wide on Kocaman] Kocaman bir silah yapmışlar! [fierce, low, gathers them close] Kırın, yavrularım! | Eyvah! Kocaman bir makine yapmışlar! Kırın, yavrularım!
 a_egypt_enemy_ready0 | kimse | [tight and high, very hard] Silahları hazır! [lower, all in one breath, firm on kimse] Bu gece kimse uyumuyor! | Makineleri hazır! Bu gece kimse uyumuyor!
 a_egypt_strike0 | Kırmızı | [high, falling over the words, not yet full] Yavrularım, geliyor! [the peak, everything on Kırmızı] Kırmızı daireden kaçın! | -
-a_egypt_strike_stopped0 | yüreğime | [disbelief, swings up] Saldırıları durdu! [collapses, long and airy on yüreğime] Ay, yüreğime indi. [long breath out, soft and low] Oturun, oturun. | Onlarınki durdu! Ay, yüreğime indi. Oturun, oturun.
+a_egypt_strike_stopped0 | yüreğime | [disbelief, swings up] Saldırıları durdu! [collapses, long and airy on yüreğime] Ay, yüreğime iniyordu. [long breath out, soft and low] Oturun, oturun. | Onlarınki durdu! Ay, yüreğime iniyordu. Oturun, oturun.
 a_egypt_power_ready0 | Keşke | [bare voice, no melody] Silahımız hazır. [heavy, lingers on Keşke, sinking] Keşke hiç lazım olmasa. | Makinemiz hazır. Keşke hiç lazım olmasa.
 a_egypt_choose_target0 | bakmıyorum | [gentle, high to low] Nereye, canım? [light, smoothing it over] Gösterin. [turned away, half voice, lifts on bakmıyorum] Ben bakmıyorum. | -
 a_egypt_launched0 | Bakmayın | [follows it, voice left behind] Silah gitti. [covers their eyes, soft weight on Bakmayın] Bakmayın, yavrularım. | Yola çıktı. Bakmayın, yavrularım.
