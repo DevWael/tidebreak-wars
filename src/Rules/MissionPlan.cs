@@ -94,6 +94,7 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="Mines">Mines of Player lie on the line from this place to To.</param>
 /// <param name="Sea">They wait for ships.</param>
 /// <param name="Calm">The sea stands still for so many seconds. 0: it goes on.</param>
+/// <param name="Skip">The high or low water that is now is so many seconds shorter.</param>
 /// <param name="Order">A tag that gets a new Task, with To for where.</param>
 /// <param name="Join">All of these units (a tag, or "player:2") belong to Player from now on.</param>
 /// <param name="Pay">The player pays so much.</param>
@@ -117,7 +118,7 @@ public sealed record MissionQuestion(string? Near = null, string? Alive = null, 
 /// <param name="End">"won", or "lost" with Text for why.</param>
 /// <param name="For">In a mission for two: the goal is only for the first person (0) or for the second (1), and words are said to this one. Left out: both.</param>
 public sealed record MissionDeed(string? Say = null, string? Text = null, string Mood = "", string? Goal = null, string? Done = null, MissionGroup? Send = null, string? Order = null, MissionTask Task = MissionTask.Attack, string? To = null,
-    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, string? Gone = null,
+    string? Join = null, int Player = 0, ByLevel? Pay = null, ByLevel? Give = null, string? Look = null, int Seconds = 0, bool Ask = false, string? At = null, string? Take = null, bool Peace = false, string? End = null, string? Mines = null, bool Sea = false, ByLevel? Calm = null, ByLevel? Skip = null, string? Gone = null,
     WeatherKind? Weather = null, ByLevel? Lasts = null, string? Wake = null, string? Sleep = null, bool? Dark = null, bool Morning = false, string? Frail = null, string? Fights = null, string? Safe = null, string? Holds = null, int? For = null, bool Sits = false, string? Dive = null)
 {
     /// <summary>Seconds from the order to the first gust: so long the sign beside the clock says it.</summary>

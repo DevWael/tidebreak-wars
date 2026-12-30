@@ -140,6 +140,7 @@ Orders of a group: `Guard` (stays), `Move`, `Attack` (goes there, then hunts), `
 | `{"frail": "eleven"}`, `{"safe": "boat", "at": "quay"}` | From now on they can be destroyed. Who is there cannot any more |
 | `{"fights": "eleven"}` | It shoots again after `calm` |
 | `{"calm": 240}` | The sea stands still for so long. `0`: it goes on |
+| `{"skip": 80}` | The high or low water that is now is so many seconds shorter. Nobody sees a jump, because the water stands still then |
 | `{"ask": true, "player": 1, "at": "fort"}` | Asks a partner to come, as the player can |
 | `{"take": "fort", "player": 3}` | Gives somebody a fort |
 | `{"peace": true}` | The fight is over. From now on only what comes `after` this event happens, and the game goes at the normal speed, so that the last words are heard |
