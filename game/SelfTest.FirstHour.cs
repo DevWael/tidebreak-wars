@@ -106,6 +106,14 @@ public partial class SelfTest
         await Frames(4);
         MatchSetup eased = MatchChoice.Setup(11);
         Check("the first match with a base gives two tanks and has a poorer enemy", Newcomer.IsEased(eased) && eased.Players[0].Aids?.Length == 2 && eased.Players[1].Bonus is { Income: < 60, Damage: < 90 });
+        main.ShowStart();
+        await Frames(6);
+        Check("also behind PLAY, where the page writes down what is chosen", Godot.FileAccess.FileExists("user://match.cfg") && Newcomer.IsEased(MatchChoice.Setup(12)) && MatchChoice.Setup(12) is { Weather: WeatherChoice.None, Wild: false });
+        MatchChoice.SetBoons(false);
+        Check("but whoever has changed a rule gets what he chose", !Newcomer.IsEased(MatchChoice.Setup(12)));
+        MatchChoice.SetBoons(true);
+        main.ShowHome();
+        await Frames(4);
         Check("only against Easy", new[] { BotLevel.Medium, BotLevel.Hard }.All(level => !Newcomer.IsEased(Newcomer.Ease(usual with { Players = [usual.Players[0], usual.Players[1] with { Computer = level }] }))));
         Check("a table with other people has none of it", TogetherScreen.FrameNow() is { SeaFrom: 0, MapKnown: false } frame && frame.Weapons == usual.Weapons && frame.Boons == usual.Boons && frame.Giants == usual.Giants);
         MatchState state = MatchState.Begin(new Match(eased));

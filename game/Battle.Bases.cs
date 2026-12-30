@@ -17,7 +17,7 @@ public partial class Battle
     public bool PlaceOnLegs { get; private set; }
     public int PlaceCell { get; private set; } = -1;
     private int _comes = -1; // pressed a moment before it is ready: it is taken up as soon as it is
-    private const int AsGoodAsReady = 2 * Tide.TicksPerSecond;
+    private const int AsGoodAsReady = 4 * Tide.TicksPerSecond;
     private int _takesUp = -1; // the building that is ready, while the key of its page is down
     /// <summary>What the rules say about the place under the mouse, and what the ground is there.</summary>
     public Site PlaceState { get; private set; } = Site.Unseen;
@@ -48,7 +48,7 @@ public partial class Battle
         if (Base == null || _demo) return;
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
-        // Whoever presses in the last two seconds wants to place it, not one more. A second press does order one more.
+        // Whoever presses in the last four seconds wants to place it, not one more. A second press does order one more.
         if (_comes != type && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
         {
             _comes = type;

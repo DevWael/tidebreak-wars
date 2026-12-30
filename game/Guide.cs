@@ -79,7 +79,7 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         JobView job = own.Jobs.FirstOrDefault(j => j.Type == own.Command, new JobView(-1, -1, default, 0, 0));
         bool ordered = job.Type >= 0 || Battle.Waiting(own.Command) > 0, ready = job.Type >= 0 && job.State == JobState.Ready, placing = Battle.Placing == own.Command, poor = job.Type >= 0 && job.State == JobState.NoMoney;
         string text = placing ? T("Click flat ground near your buildings.") : ready ? T("Ready. Place it near your buildings.")
-            : poor ? T("Not enough money. Sell something, or collect wrecks.") : job.Type >= 0 && job.State == JobState.Waiting ? T("Work stopped by the sea or a hacker.") : ordered ? T("A new one is being built.")
+            : poor ? T("Not enough money. Sell something, or collect wrecks.") : job.Type >= 0 && job.State == JobState.Waiting ? Battle.Now.Hacks.Any(h => h.Building == job.Maker && h.Done) ? T("Stopped by a hacker.") : T("Stopped. It needs power and dry ground.") : ordered ? T("A new one is being built.")
             : own.Money < own.Price[own.Command] ? T("You cannot build without it.") + " " + T("You need more money.") : T("You cannot build without it.");
         float high = Tall(text, WideCard - 44, Kit.Small) + 124;
         var box = new Rect2(16, Above, WideCard, high);
@@ -252,12 +252,15 @@ public sealed partial class Guide(Hud hud) : HudPart(hud)
         Icon(this, enemy ? "attack" : "vent", new Vector2(box.Position.X + 22, edge.Y), 26, Gold);
         Plain(this, new Vector2(box.Position.X + 40, edge.Y + 7), name, Kit.Text, Ink, font: Title);
         Sign = Seen(box);
+        var tip = new Tip(called, T("Click to look there."));
         // An order goes there as if one had clicked the place itself, in a first match ready for a fight.
-        Button(box, press =>
+        Button(box, Go, tip);
+        Button(new Rect2(foot + way * 12, Vector2.Zero).Grow(16), Go, tip); // its point belongs to it
+        void Go(InputEventMouseButton press)
         {
             if (Battle.Selected.Count == 0 || press.ButtonIndex != MouseButton.Right && Battle.Pending == null) Battle.LookAt(new Vector2(place.X, place.Z));
             else if (Battle.Pending == null && Newcomer.IsEased(Battle.Match.Setup)) { Battle.Give(OrderKind.AttackMove, Battle.CellOf(place), -1); _sent = enemy; }
             else Battle.OrderToPlace(place, press.ShiftPressed);
-        }, new Tip(called, T("Click to look there.")));
+        }
     }
 }
