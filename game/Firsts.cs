@@ -39,9 +39,10 @@ public partial class Firsts(Main main, string parts) : Node
         while (Rehearsal.Done.Methods == 0 && !menu) await Frames(1);
         Spent.Switch(true);
         GetTree().ProcessFrame += Begin;
-        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work.
+        // Without a renderer nobody says that a picture is drawn. Then it is over when the last one in the tree has done its work and
+        // everything is painted: that waits until then, so the end has to wait behind it.
         bool drawn = DisplayServer.GetName() != "headless"; // no text
-        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = End, ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
+        if (drawn) RenderingServer.FramePostDraw += End; else GetTree().Root.CallDeferred(Node.MethodName.AddChild, new Last { Over = () => Callable.From(End).CallDeferred(), ProcessPriority = int.MaxValue, ProcessMode = ProcessModeEnum.Always });
         if (menu) await InTheMenu();
         else try { foreach (string part in parts.Split(',')) await Play(_part = part); }
         catch (Exception problem) { GD.PrintErr(problem); }
@@ -119,7 +120,8 @@ public partial class Firsts(Main main, string parts) : Node
         MatchSetup setup = (Main.WantedTeams(ulong.Parse(Option("seed", "3")), false) ?? MatchSetup.Bases(3, null, BotLevel.Medium).With("france", "russia")) with { Map = map, PointsToWin = 1_000_000, Landmarks = true, Boons = true, Giants = true }; // no text
         if (part == "powers") setup = setup with { Players = [.. setup.Players.Select(p => p with { Computer = null })] }; // a computer would strike as soon as it can // no text
         if (Option("money", "") == "rich") setup = setup with { UnlimitedMoney = true }; // no text
-        if (part is "owner" or "memory" or "pipelines") setup = Owned(setup); // no text
+        if (part is "owner" or "memory" or "pipelines" or "hand") setup = Owned(setup); // no text
+        if (part == "hand") setup.Players[0] = setup.Players[0] with { Computer = null }; // no text
         if (part is "wild" or "air") setup = setup with { Wild = true }; // no text
         if (OS.GetCmdlineUserArgs().Contains("--night")) setup = setup with { Hour = DayChoice.Night }; // no text
         int ends = 0;
@@ -156,6 +158,7 @@ public partial class Firsts(Main main, string parts) : Node
             case "owner": await Owner(); break;
             case "memory": await Memory(); break; // no text
             case "pipelines": await Pipelines(); break; // no text
+            case "hand": await Hand(); break; // no text
             case "end":
                 _counts = false;
                 _battle.SkipTo(ends - 60);

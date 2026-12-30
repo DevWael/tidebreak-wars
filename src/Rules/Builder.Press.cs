@@ -4,6 +4,7 @@ namespace TidebreakWars.Rules;
 // follows alone, it takes the roads that the sea never covers at every tide, only those go far who are quick enough, and an
 // enemy who is nearly out comes before all others. Easy knows nothing of this, and in a match of two only who
 // has unlimited money or the thought for it (Hard and Admiral): small attacks one after the other only feed the other one.
+// Against the walking island it is no enemy with a base that is gathered for: Builder.Isle.cs.
 public sealed partial class Builder
 {
     private const int MostRaiders = 6;              // more of them would be missing in the army. Without raids matches are four minutes longer

@@ -114,6 +114,35 @@ public class MissionTests
         Assert.Equal(-1, match.Mission.Happened[Array.FindIndex(match.MissionPlan.Events, e => e.Id == "closed")]);
     }
 
+    /// <summary>The last words of a story: whoever still attacked then went on shooting, and razed what the player had saved.</summary>
+    [Fact]
+    public void After_the_peace_nobody_shoots()
+    {
+        var match = new Match(MissionPlan.Find("xi5")!.Setup(BotLevel.Easy, BotLevel.Easy));
+        var pilot = new MissionPilot(match);
+        World world = match.World;
+        int see = Array.FindIndex(match.MissionPlan!.Events, e => e.Id == "see");
+        while (match.Mission!.Happened[see] < 0 && match.Winner < 0) { pilot.Think(); match.Step(); }
+        // Somebody is on his way to the base when it comes.
+        int heart = Enumerable.Range(0, world.Count).First(i => world.Alive[i] && world.Player[i] == 0 && world.TypeOf(i).IsCore), tank = world.Add(world.Types.Find("bulwark"), 4, world.CellOf(heart) - 34);
+        world.Give(new Command(4, OrderKind.AttackMove, world.CellOf(heart), -1, [world.IdOf(tank)]));
+        while (!match.Mission.Peace && match.Winner < 0) { pilot.Think(); match.Step(); }
+        Assert.True(match.Mission.Peace && match.Winner < 0);
+        Assert.Contains(Enumerable.Range(0, world.Count), i => world.Alive[i] && world.Team[i] == 1 && world.Kind[i] != Mover.Fixed);
+        for (int n = 0; n < 5 * Tide.TicksPerSecond; n++) match.Step(); // what is in the air still lands
+        int[] before = [.. Enumerable.Range(0, world.Count).Select(i => world.Alive[i] && world.Team[i] == 0 ? world.Health[i] : -1)];
+        for (int n = 0; n < 40 * Tide.TicksPerSecond && match.Winner < 0; n++) { match.Step(); Assert.All(Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Team[i] == 1 && world.Kind[i] != Mover.Fixed), i => Assert.True(world.Aim[i] < 0, $"{world.TypeOf(i).Id} still aims")); }
+        Assert.DoesNotContain(Enumerable.Range(0, before.Length), i => before[i] > 0 && !world.Alive[i] && world.Kind[i] == Mover.Fixed);
+    }
+
+    [Fact]
+    public void After_the_last_of_a_campaign_the_way_leads_to_the_next_campaign()
+    {
+        Assert.Equal(["ten1", "xi1", "xii1", null], new[] { "nine5", "ten5", "xi5", "xii5" }.Select(m => MissionPlan.Find(m)!.Onward?.Id));
+        Assert.Equal("nine2", MissionPlan.Find("nine1")!.Onward!.Id);
+        Assert.All(MissionPlan.Sharp.TakeLast(1).Concat(MissionPlan.Two.TakeLast(1)), m => Assert.Null(m.Onward));
+    }
+
     [Theory]
     [InlineData("\"at\": \"square\"", "\"at\": \"sqare\"")]
     [InlineData("\"after\": \"taken\"", "\"after\": \"takn\"")]
