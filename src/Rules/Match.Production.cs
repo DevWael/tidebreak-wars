@@ -177,37 +177,30 @@ public sealed partial class Match
     private void Work(int p)
     {
         PlayerState player = Players[p];
+        int next = NextToPay(p); // the only one that gets money, or -1
         _busy.Clear();
         bool poor = false, saves = false; // saves: a new command structure waits for money, and nothing else may take it
         for (int n = 0; n < player.Queue.Count; n++)
         {
             Job job = player.Queue[n];
-            if (job.Ready && (IsGuest(job.Type, job.Maker) || World.Types[job.Type].OnVent && !HasFreeVent(p))) continue; // it only waits here for its place and is in nobody's way
-            (int, bool) line = (job.Maker, IsBeside(job.Type, job.Maker));
-            int before = 0;
-            foreach ((int, bool) other in _busy) if (other == line) before++;
-            if (before >= player.AtOnce)
+            if (!TakesItsTurn(p, job))
             {
                 if (!job.Ready && job.State != JobState.Waiting) player.Queue[n] = job with { State = JobState.Waiting }; // the player has just asked for fewer at once, or something went before it
                 continue;
             }
-            _busy.Add(line);
             if (job.Ready) continue;
             int maker = World.SlotOf(job.Maker), all = WorkIn(job.Type), cost = PriceOf(p, job.Type);
-            JobState state = JobState.Working;
-            if (World.IsStopped(maker)) state = JobState.Waiting;
-            else if (job.Work == 0 && Missing(p, job.Type) >= 0) state = JobState.NeedsBuilding;
-            else if (job.Work == 0 && World.Types[job.Type] is { IsBuilding: false, Upgrade: null } && World.FreeSlots <= KeptForBuildings) state = JobState.MapFull;
-            else if (job.Work == 0 && World.Types[job.Type].NeedsPad && World.FreePads(p) <= player.Queue.Count(j => j.Work > 0 && World.Types[j.Type].NeedsPad)) state = JobState.NoPad;
-            else
+            JobState state = StopOf(p, job);
+            if (state == JobState.Working)
             {
                 int work = Math.Min(all, job.Work + Pace(p, job.Type)), due = (int)(((long)cost * work + all - 1) / all) - job.Paid;
-                if (due > player.Money || saves && due > 0) { state = JobState.NoMoney; poor = true; saves |= IsRebuilt(p, job.Type); }
+                if (due > player.Money || (saves || next >= 0 && next != n) && due > 0) { state = JobState.NoMoney; poor = true; saves |= IsRebuilt(p, job.Type); }
                 else
                 {
                     Spend(player, due);
                     if (job.Work == 0) player.Supply += World.Types[job.Type].Supply;
                     job = job with { Work = work, Paid = job.Paid + due };
+                    if (work == all && next == n) player.Served.Add(LineOf(job));
                 }
             }
             if (job.Work < all) { player.Queue[n] = job with { State = state }; continue; }
