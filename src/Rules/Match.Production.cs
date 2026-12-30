@@ -56,6 +56,7 @@ public sealed partial class Match
         {
             PlayerState player = Players[p];
             if (Trial) player.PowerMade += player.PowerUsed;
+            if (IsDark(p)) player.PowerMade = 0;
             foreach (Job job in player.Queue) if (job.Work > 0) player.Supply += World.Types[job.Type].Supply;
             if (player.LowPower != player.WasShort) Tell(player.LowPower ? EventKind.LowPower : EventKind.PowerBack, p, -1);
             player.WasShort = player.LowPower;
@@ -237,6 +238,7 @@ public sealed partial class Match
         int unit = World.AddInside(type, maker);
         if (unit < 0) return false;
         if (World.Types[type].IsGiant) _raised[World.Player[maker]] = true;
+        if (GoesToThief(maker, unit)) return true;
         int goal = World.Rally[maker];
         if (goal < 0) goal = World.CellOf(maker) + (World.IsTurned(maker) ? -1 : 1) * (World.TypeOf(maker).Deep / 2 + (World.Types[type].IsGiant ? 14 : 6)) * Map.Width;
         World.Give(new Command(World.Player[maker], OrderKind.Move, Math.Clamp(goal, 0, Map.Cells - 1), -1, [World.IdOf(unit)]));

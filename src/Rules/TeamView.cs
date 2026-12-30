@@ -72,6 +72,7 @@ public sealed class TeamView
         EventKind.VentTaken or EventKind.PowerBuilt or EventKind.PowerReady or EventKind.Launched or EventKind.Struck or EventKind.CalledOff or EventKind.BridgeDown or EventKind.BridgeUp or EventKind.LandStirs or EventKind.LandWakes or EventKind.RockFell or EventKind.LandSettles or EventKind.SideOut or EventKind.PlayerOut or EventKind.PlaceTaken or EventKind.WaveCame or EventKind.WaveOver or EventKind.HarbourTaken or EventKind.HarbourMoves or EventKind.HarbourMoved or EventKind.GiantBegun or EventKind.GiantWakes or EventKind.GiantFalls or EventKind.GiantDown or EventKind.PlayerDown or EventKind.PlayerUp or EventKind.Gift or EventKind.IsleTurns or EventKind.IsleStep or EventKind.IsleShoots or EventKind.IsleHits or EventKind.IslePartGone or EventKind.IsleFalls => true,
         EventKind.PlaceShows => happened.Other == Team,
         EventKind.LastShown => happened.Other != Team,
+        EventKind.Robbed => _world.Team[happened.Unit] == Team || _world.SideOf(happened.Other) == Team, // nobody else is told
         EventKind.MissionSaid or EventKind.GoalGiven or EventKind.GoalDone => Team == 0, // Unit is a number in the plan of the mission
         EventKind.Copied => _world.Team[happened.Unit] == Team, // the others are to be fooled
         EventKind.Charmed or EventKind.Freed => _world.Team[happened.Unit] == Team || _world.SideOf(_world.NativeOf(happened.Unit)) == Team || Witnessed(happened.Unit),
@@ -157,7 +158,7 @@ public sealed class TeamView
         _hidersAreKnown = true;
         _hidersHaveGifts = gifts;
         _hiders.Clear();
-        for (int i = 0; i < _world.Count; i++) if (_met[i] && !_fell[i] && _world.TypeOf(i) is var type && (gifts || type.Dives + type.Stealth + type.Still > 0)) _hiders.Add(i);
+        for (int i = 0; i < _world.Count; i++) if (_met[i] && !_fell[i] && _world.TypeOf(i) is var type && (gifts || type.Robs || type.Dives + type.Stealth + type.Still > 0)) _hiders.Add(i);
         return _hiders;
     }
 
@@ -235,6 +236,8 @@ public sealed class TeamView
         UnitType type = world.TypeOf(unit);
         if (world.IsUnder(unit)) return InNight(world.IsSilent(unit) ? type.Dives / 2 : type.Dives);
         if (world.IsBelow(unit)) return world.UpIn(unit) <= World.Shakes ? int.MaxValue : World.ShakesWithin;
+        if (world.IsSunk(unit)) return InNight(type.Sinks);
+        if (world.IsMasked(unit) && !world.IsSwimming(unit)) return 1; // nobody finds him out from any distance: World.Spies.cs says when his mask falls
         // Of all that hides it, the best counts.
         int near = type.Stealth > 0 ? type.Stealth : int.MaxValue;
         if (world.Kind[unit] == Mover.Fixed) return near == int.MaxValue ? near : InNight(near);

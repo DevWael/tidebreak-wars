@@ -341,7 +341,7 @@ public sealed partial class World
     }
 
     /// <summary>How near a unit has to be to what it was sent to, in mm.</summary>
-    private int ReachAt(int i, int target) => IsGiant(i) ? TypeOf(target).Reach + 4000 : IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Brood >= 0 ? TypeOf(i).BroodReach * 85 / 100 : TypeOf(i).Lifts > 0 && Blow(i, target) == 0 ? HookWithin / 2 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + 3500 : ReachOf(i, target) * 8 / 10;
+    private int ReachAt(int i, int target) => IsGiant(i) ? TypeOf(target).Reach + 4000 : IsPrey(i, target) ? TypeOf(i).Hacks * 97 / 100 : TypeOf(i).Brood >= 0 ? TypeOf(i).BroodReach * 85 / 100 : TypeOf(i).Lifts > 0 && Blow(i, target) == 0 ? HookWithin / 2 : TypeOf(i).Charms > 0 && TypeOf(i).Guns.Length == 0 ? TypeOf(i).Charms * 9 / 10 : HasWorkAt(i, target) ? TypeOf(target).Reach + (TypeOf(i).Robs ? 5000 : 3500) : ReachOf(i, target) * 8 / 10;
 
     /// <param name="ever">Also places that the sea has closed now.</param>
     /// <param name="reach">How far from the goal it may be, in mm. Left out: where its first weapon reaches.</param>

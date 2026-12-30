@@ -57,6 +57,7 @@ public sealed partial class Match
         var map = new Map(setup.Map, setup.Seed, setup.Mode, setup.Sea);
         if (MissionPlan.Find(setup.Mission) is { SeaFrom: > 0 } begins) map.Clock.Begin(begins.SeaFrom); else if (setup.SeaFrom > 0) map.Clock.Begin(setup.SeaFrom);
         World = new World(setup.Seed, HasBases ? MostThings : setup.Players.Length > 6 ? 800 : 500, HasBases ? WorldSettings.WithBases : WorldSettings.Match, types, [.. setup.Players.Select(p => p.Side)], map, [.. Players.Select(p => p.Bonus)], Seating.Deal(setup, map.Plan)) { Sky = new WeatherClock(setup.Weather, setup.Seed, map.Plan.Id), Day = new DayClock(setup.Hour) };
+        World.MoneyIsFree = UnlimitedMoney;
         if (MissionPlan != null) Array.Fill(World.Wits, Wit.All & ~Wit.Room); // missions are laid out by hand, and some became harder with it: docs/battle-look.md
         int vents = World.Map.Vents.Length;
         (Owner, Taker, Capture, Contested) = (new int[vents], new int[vents], new int[vents], new bool[vents]);
@@ -137,6 +138,7 @@ public sealed partial class Match
         Steps.To("the match"); // no text
         foreach ((int building, byte player) in World.Handovers) HandOver(building, player);
         World.Handovers.Clear();
+        RunSpies();
         PayForMines();
         HoldVents();
         RunLandmarks();
@@ -196,6 +198,7 @@ public sealed partial class Match
         AddGiants(ref hash);
         AddWild(ref hash);
         AddLastStand(ref hash);
+        AddSpies(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
         hash.Add(_leader);

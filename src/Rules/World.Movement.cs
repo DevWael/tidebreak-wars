@@ -212,6 +212,7 @@ public sealed partial class World
                     if (_load[i] != 0 && Carries(i)) speed = speed * LoadedPace / 100;
                     speed = Dragged(i, speed);
                     if (TypeOf(i).Swims > 0 && IsAfloat(i)) speed = speed * TypeOf(i).Swims / 100;
+                    if (TypeOf(i).Fins > 0 && IsSwimming(i)) speed = speed * TypeOf(i).Fins / 100;
                     if (OnLane(i, out int laneX, out int laneY)) DriveTo(i, laneX, laneY, speed, out moveX, out moveY); else Drive(i, target, speed, out moveX, out moveY);
                     if (_idle[i] > 0) Stuck++;
                 }
@@ -368,7 +369,7 @@ public sealed partial class World
                         if (square >= (reach - 2000) * (reach - 2000)) continue; // to touch and to queue it has to be as near as on the ground
                     }
                     if (up != IsUp(other) || up && !SameHeight(me, you)) continue; // they pass over each other
-                    if (Team[other] != Team[i] && !Shows(i, other)) continue; // hulls do not touch through a cliff
+                    if (Team[other] != Team[i] && (me.Robs || !Shows(i, other))) continue; // hulls do not touch through a cliff, and a spy slips past everybody
                     // Infantry gives way to everything else, and enemies do not push a tank that drives over them.
                     if (Kind[other] == Mover.Foot && Kind[i] != Mover.Foot || Team[other] != Team[i] && Kind[i] == Mover.Foot && you.Crushes) continue;
                     if (_idle[i] > 0 && _ward[other] == IdOf(i) + 1) continue; // who escorts him must not hold him up: like infantry it gives way

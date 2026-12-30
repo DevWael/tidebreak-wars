@@ -18,7 +18,7 @@ public enum Armour : byte { Infantry, Light, Heavy, Hull, Air }
 public enum DamageType : byte { Bullet, Ap, He, Fire, Energy }
 
 /// <summary>What a type is for. A union has one of most kinds, so code asks for the role and not for a name.</summary>
-public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport, GiantDock, Giant, Isle }
+public enum Role : byte { None, Command, Power, Extractor, Barracks, Factory, Yard, Airfield, Tech, Turret, AntiAir, Rifles, Rockets, Engineer, Scout, Raider, Tank, Artillery, Flak, Warship, Submarine, Fighter, Bomber, Drone, Support, Missile, Spy, Silo, NationalWeapon, Defence, Warrior, BaseVehicle, Vehicle, GoldRefinery, GoldTruck, OilRefinery, Vessel, Flyer, Transport, GiantDock, Giant, Isle, Thief }
 
 /// <summary>What a building is made for. Ground: land, and with sea legs any water. Water: it floats, and needs water that is always deep. Vent: right on a vent.</summary>
 public enum Ground : byte { None, Ground, Water, Vent }
@@ -112,6 +112,10 @@ public sealed class UnitType
     public readonly int Sonar;
     /// <summary>It breaks into enemy buildings from this far and stops them for a while, in mm. 0: it cannot.</summary>
     public readonly int Hacks;
+    /// <summary>A spy: he looks like a soldier of the enemy and robs his buildings, see World.Spies.cs. ComesBack: he comes out again afterwards.</summary>
+    public readonly bool Robs, ComesBack;
+    /// <summary>For who walks: in deep water nobody finds him from further than this, in mm, but sonar does. Fins: how fast he swims, in percent.</summary>
+    public readonly int Sinks, Fins;
     /// <summary>Each shot is one of its drones, which does not come back. So a group of four has four shots.</summary>
     public readonly bool OneWay;
     /// <summary>Enemy drones this near to it fail and fall, and missiles at its friends miss more often, in mm. 0: it does not.</summary>
@@ -324,6 +328,10 @@ public sealed class UnitType
                 case "quiet": Loud = amount; break;
                 case "sonar": Sonar = amount * 1000; break;
                 case "hacks": Hacks = amount * 1000; break;
+                case "robs": Robs = true; break;
+                case "comesback": ComesBack = true; break;
+                case "sinks": Sinks = amount * 1000; break;
+                case "fins": Fins = amount; break;
                 case "lasts": Life = amount * Tide.TicksPerSecond; break;
                 case "oneway": OneWay = true; break;
                 case "dome": Dome = amount * 1000; break;
@@ -389,6 +397,7 @@ public sealed class UnitType
         if ((Foils || Settles > 0 || Plugs > 0 || BreaksId != "" || BoatsId != "") && Mover != Mover.Ship) throw row.Wrong("traits", "wings, settling, power from the sea, parts and boats are for ships");
         if (Settles > 100 || SettledReload is < 1 or > 100 || SettledReload < 100 && Settles == 0) throw row.Wrong("traits", "who settles needs settles=PERCENT of a hit, and settled_reload=PERCENT of the time");
         if (BoatsId != "" != BoatTicks > 0) throw row.Wrong("traits", "who makes boats needs boats=ID:NUMBER and boat_s=SECONDS");
+        if ((Robs || Sinks > 0 || Fins > 0) && Mover != Mover.Foot || ComesBack && !Robs) throw row.Wrong("traits", "who robs, sinks or has fins walks, and only who robs comes back");
         if (Mirrors > 100 || Swims > 100) throw row.Wrong("traits", "mirrors and swims are percent");
         if ((Paves || Swims > 0 || Stilts) && Mover != Mover.Hover) throw row.Wrong("traits", "who freezes the sea, swims or wades on long legs goes everywhere: hover");
         if (Skates && Mover != Mover.Foot) throw row.Wrong("traits", "only who walks makes ice with his feet");

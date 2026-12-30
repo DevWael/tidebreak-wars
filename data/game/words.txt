@@ -739,3 +739,13 @@ job: A walking furnace. Its hammer breaks buildings, its slag burns the ground. 
 strong: Buildings, tanks, soldiers
 weak: Artillery, ships
 sea: Walks everywhere. In deep water its fire goes out.
+[understudy]
+job: A spy. Looks like an enemy soldier and robs enemy buildings. Comes out again after a theft. No weapon.
+strong: Buildings
+weak: Scout drones, turrets, walls
+sea: Can swim, but is easy to see there
+[rusalka]
+job: A spy. Looks like an enemy soldier and robs one enemy building. No weapon.
+strong: Buildings
+weak: Scout drones, turrets, walls, sonar
+sea: Swims fast, and nobody sees her in deep water

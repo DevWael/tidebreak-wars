@@ -105,7 +105,7 @@ public sealed partial class Builder
         _army = _habits.Attack * (90 + _dice.Next(31)) / 100;
         // On a map for many the computers do not all think in the same tick. The seed decides who begins.
         _next = 20 + (_world.Map.Plan.Starts.Length > 2 ? (match.Players.Length > 2 ? match.TurnOf(player) : player) * _habits.Reaction / match.Players.Length : 0);
-        (_gathers, _wing) = (new bool[slots], new int[slots]);
+        (_gathers, _wing, _saw) = (new bool[slots], new int[slots], new int[slots]);
         _arsenal = [.. match.Offers(player, _command).Where(t => IsDefence(types[t]))];
         _ = (match.BasePlaces, match.DryGround);
         Remember();
@@ -174,17 +174,18 @@ public sealed partial class Builder
         Steps.To("computers: sends crews, scouts and bombers"); // no text
         SendCrews();
         TendNeighbours();
-        SendScouts();
-        SendBombers();
+        bool blind = _match.IsMapFrozen(_player); // while its small map stands still nobody goes on a trip
+        if (!blind) { SendScouts(); SendBombers(); }
         SendRounds();
         SendSupport();
         HuntSubmarines();
         SendHackers();
+        SendSpies();
         Steps.To("computers: mends and walls"); // no text
         Mend();
         if (Plainly?.Invoke(_match, _player) != true && WithoutWalls?.Invoke(_match, _player) != true) BuildWalls();
         Steps.To("computers: places and houses"); // no text
-        SendRunners();
+        if (!blind) SendRunners();
         SeekPlaces();
         UseHouses();
         Steps.To("computers: defence, giants and allies"); // no text
@@ -196,6 +197,7 @@ public sealed partial class Builder
         Steps.To("computers: small parties"); // no text
         SeekHarbour();
         CatchHackers();
+        CatchSpies();
         FreeCharmed();
         FreeHeld();
         SendDiggers();
@@ -203,8 +205,7 @@ public sealed partial class Builder
         FollowRoads();
         Steps.To("computers: mines and raids"); // no text
         UseMines();
-        if (_habits.Thrifty && !_match.IsSiege) Raid();
-        Prowl();
+        if (!blind) { if (_habits.Thrifty && !_match.IsSiege) Raid(); Prowl(); }
         Steps.To("computers: ships and landings"); // no text
         RepelShips();
         if (!_match.IsSiege) Sail();
@@ -450,6 +451,7 @@ public sealed partial class Builder
             Give(OrderKind.Build, -1, [factory], type);
             _ordered[type]++;
             if (_world.Types[type].Role == Role.Spy) _nextHacker = _world.Tick + 100 * Second;
+            if (_world.Types[type].Robs) _nextSpy = _world.Tick + SpyRest;
             if (_world.Types[type] is { Helps: true } or { Pulls: true }) _nextHelper = _world.Tick + HelperRest;
             _busyAt[factory] = _world.Tick + _world.Types[type].BuildTicks + _habits.Idle;
             if (_world.Types[type].OnlySinks && Me.Money < 1500) return;
@@ -505,7 +507,7 @@ public sealed partial class Builder
             // Things that do not fight, or only protect others: a few are enough.
             if (unit.Damage == 0 || unit.Guards > 0 || unit.Pulls || unit.Dome > 0)
             {
-                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Scout => MournsScouts ? 0 : (_level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0) + _character.Scouts, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
+                int want = unit.Carries > 0 ? Me.Supply > 24 ? 1 : 0 : unit.Role switch { Role.Engineer => Me.Supply > 12 ? 2 : Me.Supply > 4 ? 1 : 0, Role.Spy => HackersWanted, Role.Thief => SpiesWanted, Role.Scout => MournsScouts ? 0 : (_level >= BotLevel.Hard && Me.Supply > 10 ? 2 : _level > BotLevel.Easy && Me.Supply > 3 ? 1 : 0) + _character.Scouts, Role.Support => _level > BotLevel.Easy && flying >= 3500 ? 1 : 0, Role.Flak => _level > BotLevel.Easy ? Math.Clamp((flying - 1500) / 2500, 0, 2) : 0, Role.Vessel => EscortsWanted(unit, flying), _ => unit.Helps || unit.Pulls ? HelpersWanted(unit) : 0 };
                 if (Spreads && unit.OnlyProtects) want += _aloft / 12_000;
                 if (count < want + (hunts && unit.Role == Role.Scout ? 1 : 0) + (NeedsSweeper && unit.Role == Role.Scout && count == 0 ? 1 : 0) + (_presses && unit.Role == Role.Scout && Hides() ? 2 : 0)) best = Better(best, type, 600);
                 continue;
