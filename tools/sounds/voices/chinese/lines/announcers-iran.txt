@@ -15,7 +15,7 @@ a_iran_ice_ship_risk0 | 扣下 | [cold and hard on 扣下] 冰要把船扣下了
 a_iran_ice_broken0 | 黑 | [sees it again, slowly] 冰开了个口子。 [breath thin and cold] 车没了。 [two drops falling, weight on 黑] 水，真黑。 | -
 a_iran_vent_taken0 | 咕嘟咕嘟 | [content, soft and even] 热泉是我们的了。 [tickled, close, long on 咕嘟咕嘟] 听见没，咕嘟咕嘟的。 | -
 a_iran_vent_taken1 | 这一网 | [hauls it in, grunting low] 热泉捞上来了。 [chuckles low, warm on 这一网] 朋友，这一网可不轻。 | -
-a_iran_vent_lost0 | 没声 | [level, a little too short] 热泉是他们的了。 [slower, darker, 没声 stretched thin] 这会儿，没声了。 | -
+a_iran_vent_lost0 | 咕嘟声 | [level, a little too short] 热泉归他们了。 [listens, darker, 咕嘟声 slow and thin] 咕嘟声，也没了。 | -
 a_iran_vent_lost1 | 长 | [dry, jaw set] 他们拿了个热泉。 [short, almost friendly] 行。 [slow promise, 长 settles low] 夜还长。 | -
 a_iran_vent_threat0 | 灯 | [low and fast, hard on 灯] 热泉那儿有灯！ [certain, cut off] 不是咱们的！ [hand at his back, short push] 快去！ | -
 a_iran_attacked0 | 麻烦 | [breaks off his story, short and awake] 看那边的火光！ [urgent, close, weight on 麻烦] 咱们的人有麻烦！ | -
@@ -36,7 +36,7 @@ a_iran_ready0 | 不急 | [short, knotted tight] 楼好了。 [loose, half mumble
 a_iran_special_ready0 | 多少个晚上 | [reverent, hushed, slow] 王牌到了。 [tired and happy, soft lift on 多少个晚上] 我等了它多少个晚上啊。 | -
 a_iran_no_money0 | 月亮 | [empty net, short breath, unworried drawl on 月亮] 没钱了，网里只有月亮。 | -
 a_iran_low_power0 | 电厂 | [alert, sinks low with the lamp] 灯越来越暗，电不够了。 [plain, without velvet, on 电厂] 盖座电厂吧。 | -
-a_iran_bad_place0 | 立不住 | [doubtful, slow, tries 立不住 softly] 朋友，这儿立不住。 [slow circle, up at the end] 您再四下看看。 | -
+a_iran_bad_place0 | 立不住 | [doubtful, tries 立不住 softly] 朋友，这儿立不住。 [easy, wide, leaves it open] 您再四下看看。 | -
 a_iran_job_cancelled0 | 游走 | [light, lets it go] 取消了。 [amused, one small lift on 游走] 放回水里，让它游走吧。 | -
 a_iran_sold0 | 湿 | [weighs it, unhurried] 楼卖了。 [two bright little drops on 湿] 摸摸这钱，还湿着呢。 | -
 a_iran_repair_start0 | 牢靠 | [one long, warm brush stroke] 修吧，慢慢修。 [lower, content, to himself on 牢靠] 慢了，才牢靠。 | -

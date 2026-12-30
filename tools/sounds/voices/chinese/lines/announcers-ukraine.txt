@@ -22,7 +22,7 @@ a_ukraine_attacked0 | 挨揍 | [grabs him, one rush up to 挨揍] 嘿，咱们�
 a_ukraine_base_attacked0 | 听不见 | [far too loud, sharp] 基地挨打了！ [puzzled shout, climbing] 您说什么？ [all on one deaf note, loudest on 听不见] 我听不见！ | 基地出事了！您说什么？我听不见！ | moment=It went bang next to your antenna. You see that he is talking, hear only ringing, and answer much too loud.
 a_ukraine_hq_danger0 | 里头 | [wide awake, over the noise] 指挥中心在晃！ [fast, almost a laugh, up on 里头] 我还在里头呢！ [one short hard call] 救命！ | -
 a_ukraine_building_lost0 | 电线 | [bounces once, then rolls out] 哎，楼散架了…… [softer, a step lower on 电线] 那里头的电线，是我拉的。 | -
-a_ukraine_command_lost0 | 在呢 | [the ball lies still, low, no bounce] 指挥中心塌了。 [checks, a small catch] 线还通着，我还在。 [flares up, stubborn on 在呢] 在呢！ | -
+a_ukraine_command_lost0 | 在呢 | [low and still, the grin is gone] 指挥中心塌了。 [tests the wire, a small catch] 线还通着，我还在。 [flares up, stubborn on 在呢] 在呢！ | -
 a_ukraine_unit_lost0 | 疼 | [dull, no spring] 又没了一个。 [tiny, through her teeth, on 疼] 哎，疼。 | -
 a_ukraine_ship_lost0 | 再见 | [slips under, trailing] 船沉了…… [half smile, voice bends on 再见] 再见啦，小美人。 | -
 a_ukraine_air_lost0 | 喂 | [lands flat, short] 飞机掉了。 [calls it lightly, waits for a reply] 喂？ [fades to nothing on 喂] ……喂？ | -
@@ -43,7 +43,7 @@ a_ukraine_repair_start0 | 螺丝刀 | [muffled and low, from inside a wall] 修�
 a_ukraine_enemy_power0 | 怪物 | [grin gone, fast, hard on 怪物] 他们造出武器了，跟怪物似的！ [springs forward, a tone lower] 走，拆了它！ | 他们造出个东西，跟怪物似的！走，拆了它！
 a_ukraine_enemy_ready0 | 散开 | [jumps up, cold drop at the end] 他们的武器好了！ [racing, highest on the first 散开] 散开散开！ [lower, words bumping] 别挤一块儿！ | 他们那怪物好了！散开散开！别挤一块儿！
 a_ukraine_strike0 | 红圈 | [loud, running up] 来了来了！ [sprints, 红圈 flung highest] 跑出红圈！ [lower, no gap] 快跑呀！ | -
-a_ukraine_strike_stopped0 | 哑火 | [bursts, air rushing out on 哑火] 嘿，他们哑火了！ [quick check, a step lower] 都在吧？ [wobbly laugh inside, falling] 小意思！ | -
+a_ukraine_strike_stopped0 | 哑火 | [bursts, air rushing out on 哑火] 嘿，哑火了！ [counts quickly, laugh wobbling, falling] 胳膊腿都在！小意思！ | -
 a_ukraine_power_ready0 | 轻点儿 | [storms in, proud] 嘿，咱们的武器好了！ [brakes hard, tiptoes onto 轻点儿] 那个按钮……您轻点儿。 | 嘿，咱们的机器好了！那个按钮……您轻点儿。
 a_ukraine_choose_target0 | 一戳 | [tilts up, waiting] 老板，往哪儿？ [light tap, bright on 一戳] 地图上一戳就行！ | -
 a_ukraine_launched0 | 飞 | [bursts with joy, high on the first 飞] 飞啦！ [chases after it, faster] 咱们的武器飞啦！ [all air gone, small] ……哇。 | 飞啦！咱们那家伙飞啦！……哇。

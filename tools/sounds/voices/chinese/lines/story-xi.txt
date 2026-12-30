@@ -49,7 +49,7 @@ m_xi3_briefing0 | 有灯 | [long sigh down the road] 去我的港口，路远着
 m_xi3_briefing1 | 海水 | [skips along, a hop each lamp] 一盏灯接一盏灯，穿过雪地！ [solemn and proud, wide on 海水] 我来帮你们按住海水！ | -
 m_xi3_briefing2 | 问过 | [to the window, matter-of-fact, low] 夜里的这片海岸，我很熟。 [问过 falls beside it, picked up by nobody] 没人问过我。 | -
 m_xi3_stand0 | 站 | [a magician's hush, long mysterious 站] 站到灯旁边，灯就亮。 [throws it open, delighted] 灯一亮，十一号就来！ | -
-m_xi3_again0 | 几点 | [groans, sees the lights] 退件处又来了。 [scandalised, jumps up on 几点] 都几点了！ [grudging admiration, lower, voice sinking] 真敬业啊。 | -
+m_xi3_again0 | 几点 | [groans, sees the lights] 退件处又来了。 [scandalised, jumps up on 几点] 都几点了！ [grudging admiration, voice sinking] 真敬业啊。 | - | loud=normal
 m_xi3_good0 | 着火了 | [very learned, slow and round] 它说：这灯真好看。 [footnote, 着火了 quick and airy] 要么是：着火了。 | -
 m_xi3_turns4 | 别人 | [high alarm, running along] 它转身了！ [outraged, 别人 highest and longest] 别人也有灯！ | -
 m_xi3_who0 | 滋味 | [grumbles, up and down again] 这灯不对！ [slows, sinks] 现在我懂了…… [quiet, caught, 滋味 almost whispered] 这是什么滋味。 | -
@@ -100,7 +100,7 @@ m_xi5_lit4 | 手拉着手 | [the sun returns, quick bright climb] 亮了！炉�
 m_xi5_office-comes3 | 亲自 | [high, backing away] 总局来了！ [tiny, awestruck, 亲自 barely voiced] 亲自来了！ | -
 m_xi5_yours1 | 两个 | [innocent, much too light, 两个 sung] 您有两个大家伙，指挥官。 [presses it shut, tight and fast] 我就说到这儿。 | -
 m_xi5_falls5 | 最后 | [the party stops in his throat, 最后 sinks] 最后一条船在哪儿？ | -
-m_xi5_hers0 | 柳 | [finger stops on the list, 柳 quiet] 那是柳的船。 [no bounce, older by a year] 她总是最后一个。 | -
+m_xi5_hers0 | 柳女士 | [finger stops, quiet on 柳女士] 是柳女士的船。 [no bounce, older by a year] 她总是最后一个。 | -
 m_xi5_nobody0 | 谁也不许 | [low growl, held back] 谁也不许碰开关。 [whole harbour, 谁也不许 one huge long shout] 谁也不许！ | -
 m_xi5_see1 | 那儿 | [one breath that becomes a word] 那儿！ [surer, highest on the last 那儿] 那儿！那儿！ | -
 m_xi5_home-now3 | 还 | [usual apology, tired, low, by rote] 我们来晚了…… [looks up, 还 comes out quietly, long] 灯还亮着。 | -

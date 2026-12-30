@@ -28,7 +28,7 @@ m_nine2_briefing0 | 要钱 | [reads it out, faster and faster] 第二座铁塔�
 m_nine2_briefing1 | 客气 | [folding paper, matter of fact, level] 从{1961年|一九六一年}起就没人付过钱。 [slows, real respect on 客气] 它催得倒挺客气。 | -
 m_nine2_briefing2 | 岔子 | [three light steps, a finger each] 我们付钱，它开海，大家回家。 [leans back, 岔子 wide and sunny] 能出什么岔子？ | -
 m_nine2_hello0 | 零钱 | [a proud little ring] 欢迎来到二号收费站。 [sweet, two light taps on 零钱] 请自备零钱。 | -
-m_nine2_race0 | 比你多 | [announced loud to the whole room] 三个基地，一张账单！ [running uphill, jumps on 比你多] 洛蕾塔，我打赌，我付得比你多！ | -
+m_nine2_race0 | 谁 | [announced loud to the whole room] 三个基地，一张账单！ [running uphill, jumps on 谁] 洛蕾塔，咱比比，看谁付得多！ | -
 m_nine2_race20 | 运金车 | [very low, almost bored] 赌就赌。 [snaps upright, crisp on 运金车] 指挥官，运金车出动！ | -
 m_nine2_tax0 | 查税 | [nurse-soft, unhurried] 请勿惊慌。 [level again, 查税 slipped in politely low] 这只是例行查税。 | -
 m_nine2_paid10 | 你呢 | [smooth as cream, slightly too quick] 我那份交过了。 [turned on him sweetly, 你呢 lifted] 你呢，哈特姆？ | -
@@ -92,7 +92,7 @@ m_nine4_coffee0 | 六十五 | [proud of the terms, voice up] 每年一杯咖啡�
 m_nine4_early0 | 南边 | [alarmed, voice jumps up on 南边] 日班来了！从南边来的！ [drops, appalled by such manners] 一个个还挺积极。 | -
 m_nine4_manager1 | 很忙 | [tiny breath in, off the script] 哦。日班主管来了。 [hissed through a smile, 很忙 pressed out] 请装作很忙。 | -
 m_nine4_rockets1 | 真大 | [climbs all the way, 真大 the widest] 这主管块头可真大！ [quick and helpful, drops behind] 指挥官，我派最好的火箭来！ | 这主管块头可真大！指挥官，我派最好的弟兄来！
-m_nine4_ends2 | 打开 | [warm bell, end of the day] 你们下班了。 [grand and slow, 打开 spread wide] 大门为两位指挥官…打开。 | -
+m_nine4_ends2 | 打开 | [warm bell, end of the day] 可以下班了。 [grand and slow, 打开 spread wide] 大门已为两位指挥官……打开。 | -
 m_nine4_ship0 | 哈特姆 | [radio close, cramped] 潜艇里的是我们。… [flat, every excuse leans on 哈特姆] 名字是哈特姆取的。 | -
 m_nine4_small0 | 挤 | [small, squeezed thin, 挤 pressed out] 干净是干净，就是挤了点。 [lets go a little, polite and hurried] 指挥官，麻烦快点儿。 | -
 m_nine4_sunk2 | 衬衫 | [cheerful, water in the voice] 我们会游泳。 [one second of grief, heavy on 衬衫] 衬衫不会。 [calls out, wide and happy] 再来一艘！ | -

@@ -2,7 +2,7 @@ v_russia_select0 | 什么事 | [two flat steps, 什么事 without a question] �
 v_russia_select1 | 遗憾 | [short puff of cold air] 到。 [one step lower on 遗憾, unhurried] 很遗憾。 | - | speed=normal
 v_russia_select2 | 短 | [snips the thread, stone-faced on 短] 长话短说。 | -
 v_russia_select3 | 挺好 | [remembers, softer than usual] 刚才很安静。 [cool, closes low on 挺好] 挺好。 | -
-v_russia_move0 | 不会 | [one flat step] 在走。 [lower, final, no push on 不会] 不会更快。 | -
+v_russia_move0 | 快不了 | [one flat step] 在走。 [lower, final, closes on 快不了] 快不了。 | -
 v_russia_move1 | 别问 | [short, closed off on 别问] 别问。 | -
 v_russia_move2 | 好 | [surveys it, toneless and even] 路很远。 [好 one second warmer, higher] 好。 [flat again, lower] 不聊天。 | -
 v_russia_attack0 | 时候 | [dark pressure, rises slowly to 时候] 时候到了。 | 该走了。

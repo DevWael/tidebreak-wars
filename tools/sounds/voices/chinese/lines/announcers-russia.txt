@@ -37,7 +37,7 @@ a_russia_special_ready0 | 藏 | [lifts the lid, deep glow] 王牌好了。 [secr
 a_russia_no_money0 | 钱 | [purse shut, 钱 low and short] 钱没了。 [shrug, tumbles out] 比这糟的我都见过。 | -
 a_russia_low_power0 | 电厂 | [sinking, long worn vowel] 电不够使了。 [awake at once, firm on 电厂] 孩子，去盖座电厂。 | -
 a_russia_bad_place0 | 找找 | [slow, patient, coming down] 这儿不行，孩子。 [slightly up, warm lean on 找找] 再找找。 | -
-a_russia_job_cancelled0 | 少扫 | [unwinds it, loose, all one breath] 取消了。 [mutters, quite content, on 少扫] 也好，少扫一间屋。 | -
+a_russia_job_cancelled0 | 省得 | [loose, one breath, lets it go] 取消了。 [mutters, quite content, leans on 省得] 也好，省得打扫了。 | -
 a_russia_sold0 | 两遍 | [knots it, firm] 楼卖了。 [suspicious, dips under the breath on 两遍] 钱，数两遍。 | -
 a_russia_repair_start0 | 一针 | [mumbled, lips nearly closed] 补着呢。 [rocking slowly, up on the first 一针, then down] 这儿一针，那儿一针。 | -
 a_russia_enemy_power0 | 见过 | [cold, low, leaning in] 他们弄出个大武器来了。 [further off, quieter, long on 见过] 这种，我见过。 [back again, short and hard] 去砸了。 | 他们弄出个大东西来了。这种，我见过。去砸了。

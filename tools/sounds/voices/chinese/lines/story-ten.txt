@@ -15,7 +15,7 @@ m_ten1_up0 | 运上去 | [firm, one long pull on 运上去] 把它运上去，�
 m_ten1_truck1 | 再来一次 | [giggling, still dizzy, quick] 卡车翻了！真刺激！ [small and sweet, begging, long on 再来一次] 再来一次嘛！ | -
 m_ten1_truck-wet1 | 游泳 | [amazed, long on 游泳] 卡车去游泳了！ [out of breath, hardly believes it] 真刺激！ [tiny, on tiptoe, hoping] 再来一次嘛！ | -
 m_ten1_arrives1 | 做得好 | [bursts in, all in one breath] 原来是演习！我最喜欢演习了！ [suddenly small, 做得好 asked very softly] 我做得好吗？ | -
-m_ten1_stood0 | 站在里面 | [drops fall between the words, low] 你把海叫来了。 [no blame, only weight on 站在里面] 我们还站在里面。 | -
+m_ten1_stood0 | 站着 | [drops fall between the words, low] 你把海叫来了。 [no blame, only weight on 站着] 我们还在里头站着。 | -
 m_ten1_thanks0 | 谢谢 | [opens wide like a window, sings it] 谢谢夸奖！ | -
 m_ten1_crane0 | 吊车 | [content, even as a clock, 吊车 polished] 我的吊车已经出发了。 [neat, lower, closes the matter] 箱子由它来收。 | -
 m_ten1_property0 | 我的东西 | [doorbell manners, smooth, 我的东西 slightly longer] 您好，我来取我的东西。 [mild, unhurried, the end stays level] 麻烦您准备一下。 | -
@@ -39,7 +39,7 @@ m_ten2_briefing1 | 三道锁 | [corrects her kindly, level and quick] 另外五�
 m_ten2_briefing2 | 三辆坦克 | [bored nod, low and flat] 三道锁。 [same tone, sum closed with 三辆坦克] 那就三辆坦克，指挥官。 [afterthought, mumbled lower into the beard] 再带几个兵。 | 三道锁。那就三辆车，指挥官。再带几个人。
 m_ten2_march3 | 敲门 | [low, done with waiting] 坦克够了。 [a breath, then 敲门 almost friendly] 我们去敲门。 | 车够了。我们去敲门。
 m_ten2_hello0 | 快一倍 | [rushing past, bright and loud] 现在大海归我管啦！ [overtakes herself, leaps up on 快一倍] 比老前辈快一倍！ | -
-m_ten2_field0 | 田里 | [urgent for him, slightly quicker, low] 您快点盖，指挥官。 [sees it coming, 田里 sinks slowly] 我的坦克还停在田里。 | 您快点盖，指挥官。我的车还停在田里。
+m_ten2_field0 | 田里 | [urgent for him, slightly quicker, low] 您盖快点，指挥官。 [sees it coming, 田里 sinks slowly] 我的坦克还停在田里。 | 您盖快点，指挥官。我的车还停在田里。
 m_ten2_early0 | 做得好 | [announced broad and beaming, very loud] 涨潮啦！提前了四分钟！ [quiet at once, hopeful rise on 做得好] 我做得好吗？ | -
 m_ten2_float0 | 刚才 | [begins, loses the breath] 我的坦克…… [barely a hum, 刚才 long like goodbye] 刚才还在田里。 | 我的车……刚才还在田里。
 m_ten2_nicely0 | 好看 | [honest wonder, 好看 soft and round] 它们漂得真好看！ | -
@@ -84,7 +84,7 @@ m_ten3_louder0 | 大声点 | [against a storm, shouted on one height] 第五十�
 m_ten3_shout0 | 回家 | [huge and slow, from the chest] 守卫！可以！ [回家 rolls out wide over the sea] 回家了！ | -
 m_ten3_nine-now0 | 插图 | [sports reporter, racing and loud] 他们读到第九页了！ [melts, 插图 long and sweet] 他们喜欢插图！ | -
 m_ten3_end-of-page3 | 做得好 | [cheers, all out of breath] 他们回家啦！ [to one, eager, upward leap on 做得好] 我做得好吗？ [to the other, faster, lower] 好吗？ [back again, thinner] 好吗？ | -
-m_ten3_away0 | 走开 | [over his shoulder, 走开 snapped short] 安静。走开。 [back in the line, flat, much quieter] 我在读书。 | -
+m_ten3_away0 | 一边去 | [over his shoulder, 一边去 snapped short] 别闹。一边去。 [back in the line, flat, quieter] 我看书呢。 | -
 m_ten3_exactly0 | 做什么 | [all the bounce gone, low] 好…… [careful, slow, 做什么 placed softly] 你说什么，我就做什么。 | -
 m_ten3_gone0 | 不见 | [breaks off reading, low and bare] 格列布…… [quiet as an empty room, 不见 barely voiced] 它不见了。 [no reproach, soft, one slow rise] 您跟它说了什么？ | -
 m_ten3_told0 | 走开 | [answers, then hears it, 走开 fading] 我叫它走开…… [air leaves, voice drops] 它很听话。 | -
