@@ -363,6 +363,7 @@ public partial class Firsts(Main main, string parts) : Node
         var longest = (Took: 0.0, Of: "", At: 0);
         (long pieces, double translating) = (0, 0);
         Spent.TakeLongest();
+        Spent.EachPanel = [];
         long asked = GC.GetTotalAllocatedBytes(), began = Stopwatch.GetTimestamp();
         double minutes = Option("minutes", "20").ToFloat(), told = 1; // no text
         _counts = true;
@@ -401,6 +402,7 @@ public partial class Firsts(Main main, string parts) : Node
             GCMemoryInfo info = GC.GetGCMemoryInfo();
             GD.Print($"MEMORY {when}, minute {_battle.Now.Tick / 1200}, {Enumerable.Range(0, _battle.Now.Alive.Length).Count(i => _battle.Now.Alive[i] && _battle.Now.Kind[i] != Mover.Fixed)} units, {(GC.GetTotalAllocatedBytes() - asked) / 1048576 / seconds:F1} MB a second, C# {GC.GetTotalMemory(false) >> 20} MB of {info.TotalCommittedBytes >> 20}, program {System.Environment.WorkingSet >> 20} MB: {pictures} pictures, over 16 ms {over16} ({by16} by cleaning up), over 33 ms {over33} ({by33})");
             GD.Print($"   pictures over 50 ms {over50}; {ticks.Count} ticks, over 16.7 ms {ticks.Count(t => t > 16.7)}, over 33 {ticks.Count(t => t > 33.4)}, over 50 {ticks.Count(t => t > 50)}, most {ticks.DefaultIfEmpty().Max():F0}, middle {ticks.Order().ElementAtOrDefault(ticks.Count / 2):F1}; translated after minute 1: {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompiledMethodCount() - pieces)} pieces in {(pieces == 0 ? 0 : System.Runtime.JitInfo.GetCompilationTime().TotalMilliseconds - translating):F0} ms; before the menu was left {Rehearsal.Done.Methods} in {Rehearsal.Done.Seconds:F0} s"); // no text
+            GD.Print("   panels, average for each picture and most ms: " + string.Join(", ", Spent.EachPanel!.OrderByDescending(e => e.Value.All).Take(10).Select(e => $"{e.Key} {e.Value.All / Math.Max(1, pictures):F2} {e.Value.Most:F1}"))); // no text
             GD.Print($"   {clean.Told}");
             GD.Print($"   {clean.Kept}");
             GD.Print($"   longest tick {longest.Took:F0} ms at tick {longest.At}: {longest.Of}"); // no text
