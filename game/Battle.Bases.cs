@@ -48,8 +48,10 @@ public partial class Battle
         if (Base == null || _demo) return;
         if (Match.World.Types[type].Upgrade != null && (Base.Has(type) || Waiting(type) > 0 || Base.Jobs.Any(j => j.Type == type))) return; // once is enough
         if (Base.Jobs.Any(j => j.Type == type && j.State == JobState.Ready)) { StartPlacing(type); return; }
-        // Whoever presses in the last four seconds wants to place it, not one more. A second press does order one more.
-        if (_comes != type && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft is >= 0 and <= AsGoodAsReady))
+        // Whoever presses while the last quarter of it is built, at least four seconds, wants to place it, not one more. Its card is lit from then on, and however
+        // often he presses until it is ready, nothing is ordered: he only did not see that the first press was heard (docs/second-stranger.md).
+        if (_comes == type && count == 1) return;
+        if (count == 1 && Match.World.Types[type].IsBuilding && Base.Jobs.Any(j => j.Type == type && j.State == JobState.Working && j.TicksLeft >= 0 && j.TicksLeft <= Math.Max(AsGoodAsReady, Base.Ticks[type] / 4)))
         {
             _comes = type;
             _sounds.Play("click");
@@ -60,6 +62,9 @@ public partial class Battle
         Count();
         _sounds.Play("order");
     }
+
+    /// <summary>The building that is taken up as soon as it is ready, or -1.</summary>
+    public int Comes => _comes;
 
     /// <summary>What was pressed a moment too early is taken up now.</summary>
     private void TakeUpWhatComes()
@@ -94,6 +99,7 @@ public partial class Battle
     public void CancelJob(int type, int count = 1)
     {
         if (Base == null) return;
+        if (_comes == type) _comes = -1;
         int taken = 0; // orders that have not even left yet
         for (; taken < count && _orders.FindLastIndex(o => o.Kind == OrderKind.Build && o.Type == type) is >= 0 and var waits; taken++) _orders.RemoveAt(waits);
         int[] makers = [.. Base.Jobs.Where(j => j.Type == type && j.Maker >= 0).Reverse().Take(count - taken).Select(j => j.Maker)];
