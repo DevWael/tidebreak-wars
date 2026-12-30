@@ -66,7 +66,7 @@ New spoken lines are in `tools/sounds/voices/arabic/next.json`. `python3 build.p
 
 ## Played in Arabic, December 30, 2026
 
-Two people who had never seen the game played it, one after the other half of the evening, only by looking at the window. A third looked at more than 200 pictures and judged nothing but the Arabic. Together about 160 notes. What they found again and again:
+Two helpers who had never seen the game played it for an evening each, only by looking at the window. A third looked at more than 200 pictures and judged nothing but the Arabic. Together about 250 notes. Played: the first mission, bases on Easy and Medium, Survival, a sharp battle, Station Twelve to its end and the first minutes of Nine, Ten and Eleven, a round of Conquest, saves, a replay, the settings, and the beginning of a match between two computers. What they found again and again:
 
 | The worst | Now |
 | --- | --- |
@@ -81,9 +81,16 @@ Two people who had never seen the game played it, one after the other half of th
 | The strip with the keys: the menu came first, and a word stood beside the wrong key | It begins at the right, first the key, then its word |
 | The card of a power said the same thing twice | Once, in every language |
 
+| "2 of 6" ran into the words beside a star of a sharp battle. It did in every language, English too | Two lines where one is too long |
+| The flags of Conquest hung beside their keys, in Arabic and Persian | Inside them, and the self-test looks |
+| الفنّيون on one side and المهندسون in every card; العملاق for a tank and for the walking giants | المهندسون everywhere, the tank is الجبّار |
+| The own flag at the left of the battle clock, faster at the right | Own flag at the right, faster at the left, as in a replay |
+
 ![The build menu before and after](../design/shots/arabic-build-menu.jpg)
 ![The keyboard before and after](../design/shots/arabic-keyboard.jpg)
 ![The daily challenge before and after](../design/shots/arabic-daily.jpg)
+![The strip with the keys before and after](../design/shots/arabic-keys-strip.jpg)
+![One match on two computers](../design/shots/arabic-together.jpg)
 
 **Decided**
 
@@ -102,4 +109,12 @@ Two people who had never seen the game played it, one after the other half of th
 2. A word from Hatem before the first mission about why he is on the other side: a new player from Egypt shoots at the only Egyptian after half a minute. Needs a recorded line.
 3. Whoever plays Egypt and meets Hatem as a rival fights himself: the same man stands on both sides. Another face for one of them.
 4. The digits ١٢٣ as a choice in the settings.
-5. A question before the main building is sold: one click ended a match.
+5. A foul day by the sea is called نوّة in Alexandria. The announcer could say it once in a while. Needs a recorded line.
+
+**Not mended, for others to decide**
+
+- One click sells the main building, without a question, and the match is lost. The page after Survival then says that a wave destroyed the base.
+- Conquest says too little to somebody new: what to do in the first round, who attacks which region, what the small pictures over the table count.
+- The box of a speaker can lie over the place that a goal asks for (The Parcel, first minute).
+- Eight recorded lines are still like the news, among them Sarmad after a victory: `tools/sounds/voices/later/weak.md`.
+- Nobody has listened to the recordings here. Sound does not reach a machine without loudspeakers.
