@@ -230,11 +230,13 @@ public sealed partial class Snapshot
         ForgetBeds(world.Map);
         for (int i = 0; i < Count; i++)
         {
-            Alive[i] = all ? world.Alive[i] : view.CanSee(i);
+            bool guise = !all && LooksLikeAFriend(world, view, i) && !view.CanSee(i);
+            Alive[i] = all ? world.Alive[i] : guise || view.CanSee(i);
             Team[i] = world.Team[i];
+            Spies[i] = SpyLook.None;
             Remembered[i] = false;
             Lent[i] = world.Alive[i] && world.IsCharmed(i) && world.NativeOf(i) == Battle.Player && world.Player[i] != Battle.Player;
-            if (!all && !view.HasMet(i)) continue;
+            if (!all && !guise && !view.HasMet(i)) continue;
             Type[i] = world.Type[i];
             Kind[i] = world.Kind[i];
             Player[i] = world.Player[i];
@@ -243,7 +245,7 @@ public sealed partial class Snapshot
             if (Remembered[i]) Recall(match, i, before);
             if (!Alive[i]) continue;
             CopyLeft[i] = Team[i] == _own ? world.CopyLeft(i) : 0;
-            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i)) Army[Team[i]]++;
+            if (Kind[i] != Mover.Fixed && CopyLeft[i] == 0 && !world.IsYoung(i) && !guise) Army[Team[i]]++;
             float ground = GroundAt(world.Map, world.X[i], world.Y[i]);
             int cell = world.CellOf(i);
             if (world.Map.IsFrozen(cell, Tick)) ground = Math.Max(ground, water + Map.IceTop / 1000f);
@@ -265,6 +267,7 @@ public sealed partial class Snapshot
             (Settled[i], Plugged[i]) = (world.TypeOf(i).Settles > 0 && world.Alive[i] && world.IsSettled(i), world.TypeOf(i).Plugs > 0 && world.Alive[i] && world.IsPluggedIn(i));
             if (Kind[i] == Mover.Hover) Floats[i] = world.LaysFloats(i);
             Lamps[i] = world.HasLamps(i);
+            Robbed[i] = Kind[i] == Mover.Fixed && match.Thefts.Count > 0 && match.IsDark(Player[i]);
             Swims[i] = world.IsSwimming(i);
             Lies[i] = world.IsLying(i);
             CrossRest[i] = Team[i] == _own ? world.CrossRestOf(i) : 0;
@@ -299,6 +302,17 @@ public sealed partial class Snapshot
             AbilityReady[i] = world.AbilityReady[i];
             Aim[i] = world.Aim[i];
             Ails[i] = 0;
+            Locks[i] = world.LocksLeft(i);
+            if (world.IsSpy(i))
+            {
+                (Slips[i], Wet[i], Robbery[i]) = (world.Slips(i), world.IsWet(i), world.RobberyOf(i) / 1000f);
+                bool known = Team[i] == _own || all || _replay;
+                LookedAt[i] = known ? world.LookedAt(i) / 1000f : 0;
+                Spies[i] = guise && !_replay ? SpyLook.Guise : world.IsSunk(i) ? SpyLook.Under : world.IsMasked(i) ? SpyLook.Masked : SpyLook.Bare;
+                Exposed[i] = known && !_replay && !all && Spies[i] == SpyLook.Bare && world.IsSeenByEnemy(i);
+                if (Spies[i] == SpyLook.Guise) PutOnMask(match, i);
+            }
+            else (Slips[i], Wet[i], Robbery[i], LookedAt[i]) = (false, false, 0, 0);
             Drag[i] = world.DragOf(i) / 100f;
             Heat[i] = world.HeatOf(i);
             if (Kind[i] == Mover.Ship) (Store[i], Dome[i]) = (world.StoreOf(i) / 1000f, world.HasDome(i));
@@ -396,6 +410,7 @@ public sealed partial class Snapshot
         ReadPlans(match);
         ReadBoons(match, view, all, water);
         ReadGiants(match, view, all);
+        ReadSpies(match, all);
         ReadIsle(match);
         Shots.Clear();
         foreach (Shot shot in world.Shots)

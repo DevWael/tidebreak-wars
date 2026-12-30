@@ -390,4 +390,121 @@ def staff_of_lights(m):
         m.ball([0, 1.045, 0], 0.058, "glow_white", 8, 6)
 
 
-MEN = {"riflemen": riflemen, "missile-team": missile_team, "engineers": engineers, "hacker": hacker, "longshot": longshot, "sky-trooper": sky_trooper, "illusionist": illusionist}
+LINING = ("sewn_sand", "sewn_blue", "sewn_red", "sewn_green", "sewn_grey", "sewn_brown", "sewn_blue", "sewn_sand", "sewn_red", "sewn_green", "olive")
+
+
+def patches(m, grid, start=0, wide=2):
+    """The lining of the coat: pieces of the uniforms of many armies, sewn together. grid: rows of points, seen from the side where the pieces are."""
+    grid = np.asarray(grid, float)
+    n = start
+    for k in range(len(grid) - 1):
+        shift = k % wide
+        cuts = sorted({0, *range(shift, grid.shape[1], wide), grid.shape[1] - 1})
+        for a, b in zip(cuts[:-1], cuts[1:]):
+            with m.whole():
+                m.cloth([row[a:b + 1] for row in grid[k:k + 2]], LINING[n % len(LINING)], 0, False, crease=80, coarse=[0, b - a])
+            with m.baked():    # thread
+                m.hose([grid[k][a], grid[k + 1][a]], 0.0035, "bone", 4)
+                if k:
+                    m.hose(list(grid[k][a:b + 1]), 0.0035, "bone", 4)
+            n += 5
+
+
+def understudy():
+    """An actor who never got the great part: a hat with a broad brim, worn at a slant, a long open coat lined with the uniforms of many armies, and a make-up case with a mirror and lamps."""
+    m = Man(98)
+    m.trousers("slate", "boots_black", wide=0.90, tucked=0.15, folds=0.010)
+    m.torso("cream", 0.94, 0.98, 0.008)
+    m.sleeves("plum", "cream", wide=1.02, cuff="armour", folds=0.012)
+    with m.of(TORSO):    # a grey waistcoat with white buttons
+        m.skin([[0, 0.965, 0.004], [0, 1.08, 0.006], [0, 1.22, 0.008], [0, 1.35, 0.002]], [(0.168, 0.130), (0.158, 0.127), (0.178, 0.139), (0.186, 0.138)], "armour_grey", 14, 2.5, 0.004, far=(0, 2, 3))
+        with m.baked():
+            for y in (1.04, 1.10, 1.16, 1.22):
+                m.ball([0, y, 0.136 + (y - 1.04) * 0.08], [0.011, 0.011, 0.006], "armour", 8, 5)
+    # The coat: its upper part is open to the belt, and the lapels are folded back.
+    side_of = lambda r: r * [-1, 1, 1]
+    upper = [(1.00, 0.180, 0.140, 0.0, 0.42), (1.10, 0.186, 0.146, 0.0, 0.40), (1.25, 0.208, 0.160, 0.0, 0.46), (1.38, 0.216, 0.158, -0.006, 0.52), (1.455, 0.186, 0.132, -0.014, 0.56), (1.505, 0.122, 0.104, -0.018, 0.60)]
+    ring = lambda y, w, d, z, a, b, n, r=1.0: np.stack([-w * r * np.sin(np.linspace(a, b, n)), np.full(n, y), z + d * r * np.cos(np.linspace(a, b, n))], 1)
+    with m.of(TORSO):
+        with m.whole():
+            m.cloth([ring(y, w, d, z, g, 2 * np.pi - g, 15)[::-1] for y, w, d, z, g in upper], "plum", 0.008, False, crease=80, far=(0, 2, 3, 4, 5))
+        lapel = [np.stack([r[0], r[1] * [1, 1, 1] + [0, 0, 0.016], r[2] + [0, 0, 0.016]]) for r in [ring(y, w, d, z, g, g + wide, 3, 1.04) for (y, w, d, z, g), wide in zip(upper[1:], (0.10, 0.52, 0.66, 0.50, 0.25))]]
+        patches(m, [r[::-1] for r in lapel], 0, 2)
+        patches(m, [side_of(r) for r in lapel], 2, 2)
+    # The skirts, which swing wide and show the lining in front.
+    lower = [(0.235, 0.385, 0.345, -0.045, 0.74), (0.46, 0.325, 0.290, -0.032, 0.66), (0.70, 0.262, 0.226, -0.018, 0.56), (0.89, 0.232, 0.180, -0.006, 0.47), (1.035, 0.197, 0.154, 0.0, 0.42)]
+    waves = lambda r, k: r * np.stack([1 + 0.045 * (1 - k / 4) * np.sin(7 * np.arctan2(-r[:, 0], r[:, 2]))] * 3, 1) ** [1, 0, 1]
+    grid = [waves(ring(y, w, d, z, g, 2 * np.pi - g, 17), k) for k, (y, w, d, z, g) in enumerate(lower)]
+    with m.of(SKIRT):
+        with m.whole():
+            m.cloth([r[::-1] for r in grid], "plum", 0.010, False, crease=80, far=(0, 1, 3, 4), long=1.0)
+        patches(m, [(r * [0.93, 1, 0.93] + [0, 0.004, 0])[::-1] for r in grid[::-1]], 1, 4)
+        turned = [waves(ring(y, w, d, z, g, g + wide, 3, 1.085), k) for k, ((y, w, d, z, g), wide) in enumerate(zip(lower, (0.86, 0.72, 0.52, 0.30, 0.12)))]
+        for r, edge in zip(turned, grid):
+            r[0] = edge[0]
+        patches(m, [r[::-1] for r in turned], 3, 2)
+        patches(m, [side_of(r) for r in turned], 6, 2)
+    # Shoulders and the back in the colour of the side: a short yoke over the coat.
+    for side, chain in ((1, ARMS_L), (-1, ARMS_R)):    # caps of cloth, no plates: he is no soldier
+        a, e = (p * [side, 1, 1] for p in (m.bones.arm, m.bones.elbow))
+        with m.of(chain):
+            m.skin([a + (a - e) * 0.20 + [-side * 0.034, 0.010, 0], a + (a - e) * 0.05 + [0, 0.014, 0], a + (e - a) * 0.22 + [0, 0.006, 0], a + (e - a) * 0.56], [(0.072, 0.080), (0.104, 0.102), (0.103, 0.100), (0.112, 0.110)], "team", 12, 2.1, folds=0.006, ends=True, far=(0, 1, 2, 3))
+            with m.baked():
+                m.skin([a + (e - a) * 0.52, a + (e - a) * 0.57], [0.113, 0.115], "armour", 12)
+    with m.of(CHEST), m.whole():
+        yoke = [ring(y, w, d, z, 1.75, 2 * np.pi - 1.75, 9, 1.06) for y, w, d, z in ((1.17, 0.196, 0.158, -0.004), (1.30, 0.210, 0.166, -0.006), (1.41, 0.212, 0.156, -0.010), (1.500, 0.140, 0.118, -0.018))]
+        m.cloth([r[::-1] for r in yoke], "team", 0.005, False, crease=80, far=(0, 2, 3))
+        with m.baked():
+            m.hose([p for p in yoke[0]], 0.007, "armour", 6)
+    # A scarf with a long end that flies behind him.
+    with m.of(CHEST):
+        m.skin([[0, 1.468, -0.016], [0, 1.510, -0.008], [0, 1.560, -0.006], [0, 1.585, -0.008]], [(0.118, 0.112), (0.126, 0.128), (0.116, 0.122), (0.092, 0.096)], "team", 12, folds=0.012, far=(0, 1, 3))
+        m.around([[0.030, 1.505, 0.112], [0.045, 1.42, 0.165], [0.040, 1.30, 0.182], [0.050, 1.215, 0.178]], [(0.034, 0.022), (0.042, 0.018), (0.046, 0.014), (0.050, 0.010)], "team", 8, 2.6, folds=0.006, far=(0, 1, 3))
+        with m.baked():
+            for x in (-0.03, -0.01, 0.01, 0.03):
+                m.hose([[0.050 + x, 1.216, 0.184], [0.050 + x * 1.1, 1.190, 0.180]], 0.004, "team", 4)
+    with m.of(CLOAK):
+        m.ribbon([[[x + 0.055 + s * 0.052, y, z] for s in (-1, 0, 1)] for x, y, z in ((0.0, 1.530, -0.105), (0.005, 1.45, -0.205), (0.0, 1.25, -0.245), (0.020, 1.04, -0.270), (0.010, 0.86, -0.330))], "team", 0.004, thick=0.006)
+    m.character("face_actor", "brow_black", "hair_black", brows=(0.004, 0.015), smile=(0.008, 0.002), wide=0.022, lips="lip_warm", nose=1.12)    # vain and wide awake: one brow is always up
+    with m.of(HEAD), m.turned(m.bones.neck, np.eye(3)):
+        for side in (-1, 1):    # a thin moustache whose ends point up
+            m.around([[side * 0.003, 0.086, 0.119], [side * 0.026, 0.080, 0.115], [side * 0.052, 0.086, 0.103], [side * 0.070, 0.106, 0.096]], [0.0065, 0.0085, 0.0055, 0.002], "hair_black", 5, toward=UP)
+        m.around([[0, 0.044, 0.110], [0, 0.022, 0.104]], [0.009, 0.003], "hair_black", 5)
+        with m.turned([0.010, 0.208, -0.008], pitch(-0.25) @ roll(-0.24)):
+            t = np.linspace(0, 2 * np.pi, 21)
+            # The brim is turned up at the sides and over his face, or nobody would see his moustache.
+            brim = lambda w, d, curl, low=0.0: np.stack([w * np.sin(t), low + curl * (0.60 * np.sin(t) ** 2 + 0.62 * np.clip(np.cos(t), 0, 1) ** 2 - 0.45 * np.clip(-np.cos(t), 0, 1) ** 2), d * np.cos(t) - 0.004], 1)
+            with m.whole():
+                m.cloth([brim(0.108, 0.124, 0.0), brim(0.190, 0.205, 0.030), brim(0.262, 0.274, 0.085)], "felt", 0, False, far=(0, 1, 2), coarse=list(range(0, 21, 2)))
+                m.cloth([brim(0.228, 0.240, 0.055, 0.015), brim(0.108, 0.124, 0.0, 0.018)], "felt", 0, False, far=(0, 1), coarse=list(range(0, 21, 2)))
+                m.cloth([brim(0.262, 0.274, 0.085, 0.008), brim(0.228, 0.240, 0.055, 0.015)], "team", 0, False, far=(0, 1), coarse=list(range(0, 21, 2)))
+            with m.baked():
+                m.hose(list(brim(0.262, 0.274, 0.085, 0.004)), 0.007, "plum", 6)
+            m.skin([[0, 0.006, -0.004], [0, 0.070, -0.006], [0, 0.130, -0.012], [0, 0.172, -0.022]], [(0.110, 0.126), (0.104, 0.119), (0.086, 0.110), (0.046, 0.088)], "felt", 14, 2.2, ends=True, far=(0, 1, 2, 3))
+            m.skin([[0, 0.010, -0.004], [0, 0.066, -0.006]], [(0.117, 0.133), (0.112, 0.127)], "team", 14, 2.2, far=(0, 1))
+            m.disc([0.108, 0.040, 0.055], [1, 0, 0.45], 0.021, "glow_blue", 8)
+    with m.of(HIPS):    # a white mask hangs at his belt: he can be anybody
+        m.plate([-0.120, 0.905, 0.168], [0.060, 0.078, 0.036], "armour", (-0.45, 0.05, 1), 2.2)
+        for x in (-0.143, -0.103):
+            m.disc([x, 0.922, 0.186 + 0.45 * (x + 0.120)], [-0.45, 0.05, 1], 0.013, "visor", 8)
+    m.belt("leather_dark", 0.97, 0.985, "armour", 1.0, 0.018)
+    with m.held():    # two thin tools for locks
+        m.tube([0, 0, -0.050], [0, 0, 0.045], 0.014, "armour", 6, bevel=0.004)
+        m.tube([0, 0.004, 0.04], [0, 0.004, 0.185], 0.006, "steel", 5)
+        m.tube([0, 0.002, 0.180], [0, 0.024, 0.200], 0.006, "steel", 5)
+    with m.held(ITEM):    # the case of an actor, with the mirror of his dressing room on its side
+        m.box([0, -0.180, 0.0], [0.130, 0.250, 0.310], "armour", bottom=True, bevel=0.024)
+        m.box([0, -0.180, 0.0], [0.138, 0.256, 0.036], "leather_dark", bottom=True, bevel=0.006)
+        m.box([0, -0.092, 0.0], [0.138, 0.014, 0.316], "gunmetal", bottom=True)
+        m.tube([0, 0, -0.065], [0, 0, 0.065], 0.016, "leather_dark", 6)
+        for z in (-0.065, 0.065):
+            m.tube([0, 0.004, z], [0, -0.062, z * 1.15], 0.010, "steel", 5)
+        m.tube([0.060, -0.185, 0], [0.078, -0.185, 0], 0.112, "brass", 16, bevel=0.006)
+        m.disc([0.0790, -0.185, 0], [1, 0, 0], 0.082, "pane_ice", 16)
+        for a in np.linspace(0, 2 * np.pi, 8, endpoint=False):
+            m.ball([0.080, -0.185 + 0.097 * np.cos(a), 0.097 * np.sin(a)], 0.013, "glow_white", 6, 4)
+        m.box([-0.0665, -0.185, 0.0], [0.008, 0.110, 0.200], "team_plate", bottom=True, bevel=0.003)
+    return m
+
+
+MEN = {"understudy": understudy, "riflemen": riflemen, "missile-team": missile_team, "engineers": engineers, "hacker": hacker, "longshot": longshot, "sky-trooper": sky_trooper, "illusionist": illusionist}
