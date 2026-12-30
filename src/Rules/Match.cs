@@ -152,7 +152,7 @@ public sealed partial class Match
         if (Survival != null) { LeaveWrecks(); ForgetTrucks(); EndOfSurvival(); if (Winner < 0) HandOverInSurvival(); }
         else if (Isle != null && Mission == null) { LeaveWrecks(); ForgetTrucks(); EndOfIsle(); }
         else if (Mission != null) { LeaveWrecks(); ForgetTrucks(); HandOver(); EndOfMission(); }
-        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) FindWinner(); RunHarbour(); ShowLastBuildings(); }
+        else if (HasBases) { LeaveWrecks(); ForgetTrucks(); if (Setup.Players.Length > 2) HandOver(); if (!Trial) { RunCollapse(); FindWinner(); } RunHarbour(); ShowLastBuildings(); }
         else { CountPoints(); if (World.Tick % ReinforceEvery == 0) Reinforce(); }
     }
 
@@ -199,6 +199,7 @@ public sealed partial class Match
         AddGiants(ref hash);
         AddWild(ref hash);
         AddLastStand(ref hash);
+        AddCollapse(ref hash);
         AddSpies(ref hash);
         hash.Add(Winner);
         hash.Add(LeadChanges);
