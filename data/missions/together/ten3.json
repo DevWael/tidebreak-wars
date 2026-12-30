@@ -5,7 +5,7 @@
   "seaFrom": 60,
   "places": {
     "north-road": [446, 148, 26], "camp-east": [478, 186, 14],
-    "tank-home": [246, 372, 16], "ship-post": [336, 236, 34], "channel": [470, 292, 24], "sand": [262, 306, 20], "sand-east": [372, 268, 18], "sea-north": [300, 110, 22], "home-sand": [262, 360, 14]
+    "tank-home": [246, 372, 16], "ship-post": [336, 236, 34], "channel": [470, 292, 24], "sand": [262, 306, 20], "sand-east": [372, 268, 18], "sea-north": [300, 110, 22]
   },
   "units": [
     {"type": "conscripts", "player": 0, "count": 5, "at": "home"},
