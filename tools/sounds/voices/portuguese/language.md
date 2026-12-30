@@ -10,7 +10,7 @@ The game has Portuguese voices already. They are clean, correct and dull: read, 
 
 ## SEA
 
-So two lines matter most: `flood_soon` (**"Água"**..., the sea comes back, vehicles up to **terreno alto**, high ground) and `ebb_soon` (**"O mar"**..., the sea leaves, ships to **águas profundas**, deep water). The first begins with **Água** and mostly climbs, the second begins with **O mar** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **dez segundos**.
+So two lines matter most: `flood_soon` (**"Água"**..., the sea comes back, everybody **pro alto**, up to high ground) and `ebb_soon` (**"O mar"**..., the sea leaves, ships to the **mar aberto**, the open, deep sea; the two officials say **águas profundas**). The first begins with **Água** and mostly climbs, the second begins with **O mar** and falls. (The announcers of the USA and Russia go lower with every danger: with them only the first word tells.) By the first word one knows which. Both say **dez segundos**.
 
 ## GAMEWORDS
 

@@ -1,8 +1,8 @@
 a_ukraine_welcome0 | tudo | [pops up, bright] Oi, chefia! [bounces along, proud] Metade disso aqui fui eu que fiz. [wide open, flies up on tudo] Mexe em tudo! | -
 a_ukraine_winning0 | vai | [bright, already running] A gente tá ganhando! [chases them, grinning] Ninguém senta! [three hops, highest on last vai] Vai, vai, vai! | -
 a_ukraine_losing0 | sentado | [disbelief, jumps up] Ué, eles tão ganhando! [incredulous, lower, stumbles on sentado] E tá todo mundo sentado? [short bounce] Bora! | -
-a_ukraine_flood_soon0 | alto | [two quick calls, second one higher] Água! Água! [the peak, leaps up on alto] Corre pro terreno alto! [held up there, bright and hard] Dez segundos! | -
-a_ukraine_ebb_soon0 | profundas | [rolls down the stairs, fast] O mar tá fugindo! [low bounce, hard on profundas] Vai pra águas profundas! [last step, drops off] Dez segundos! | -
+a_ukraine_flood_soon0 | alto | [two quick calls, second one higher] Água! Água! [the peak, leaps up on alto] Corre todo mundo pro alto! [held up there, bright and hard] Dez segundos! | -
+a_ukraine_ebb_soon0 | aberto | [fast, tumbling downwards] O mar tá fugindo! [the peak, aberto called far out] Navios pro mar aberto! [short, breath running out] Dez segundos! | -
 a_ukraine_flood0 | quiser | [splash, up and out] Maré cheia! [swings her legs, sing-song up to quiser] Navio agora vai pra onde quiser! | -
 a_ukraine_ebb0 | ponte | [plops down, amused] Maré baixa! [cheeky, bounces up on ponte] Quem precisa de ponte? | -
 a_ukraine_tide_risk0 | sobe | [quick and bright, no breath first] Tá entrando água nos veículos! [shoves from below, first sobe highest] Sobe, sobe, sobe! | -
@@ -18,7 +18,7 @@ a_ukraine_vent_taken1 | pegou | [drumming, pitch climbing] Gêiser! Gêiser! [de
 a_ukraine_vent_lost0 | dura | [shout across the yard] Ei! [half laughing, offended, high on dura] Pegaram nosso gêiser na cara dura! | -
 a_ukraine_vent_lost1 | jeito | [pops short like a bulb] Tchau, gêiser! [nods once, very short] Tá. [lower, grin underneath, lands on jeito] A gente dá um jeito. | -
 a_ukraine_vent_threat0 | gêiser | [wide awake, jumps up on gêiser] Tem intruso no gêiser! [flaps it away, sharp sh] Espanta eles! Xô! | -
-a_ukraine_attacked0 | apanhando | [grabs him, one rush up to apanhando] Ei, nossa unidade tá apanhando! [short, pushed forward] Bate de volta! | Ei, nossa unidade tá pedindo ajuda! Corre lá!
+a_ukraine_attacked0 | apanhando | [one rush upwards to apanhando] Ei, nossa unidade tá apanhando! [short, pushed forward] Revida! | Ei, nossa unidade tá pedindo ajuda! Corre lá!
 a_ukraine_base_attacked0 | base | [far too loud, sharp on base] É ataque na base! [all on one deaf note] Meu ouvido tá apitando! | Confusão na base! Meu ouvido tá apitando!
 a_ukraine_hq_danger0 | dentro | [wide awake, over the noise, loud] O QG tá tremendo! [fast, almost a laugh, peak on dentro] E eu tô dentro! [one short hard call] Socorro! | -
 a_ukraine_building_lost0 | minha | [bounces once, then rolls out] Lá se foi um prédio. [softer, a step lower on minha] A fiação era minha... | -
@@ -48,5 +48,5 @@ a_ukraine_power_ready0 | botão | [storms in, proud, high] Nossa arma tá pronta
 a_ukraine_choose_target0 | apontar | [tilts up, waiting] Onde vai ser? [light tap, steady on apontar] É só apontar! [draws a circle, slower] Qualquer canto do mapa! | -
 a_ukraine_launched0 | voando | [bursts with joy, high on voando] Tá voando! [chases it, faster, a step lower] Nossa arma tá voando! [all air gone, small] ...Uau. | Tá voando! Tá voando mesmo! ...Uau.
 a_ukraine_our_strike_stopped0 | florzinha | [furious, short, stamped down] Derrubaram nosso ataque! [wails, high on florzinha] Eu pintei uma florzinha nele! | Derrubaram! E eu tinha pintado uma florzinha!
-a_ukraine_victory0 | ganhamos | [bursts open, very bright, highest] Ganhamos! [again, hoarse, already laughing] Ganhamos! [jumping, words bumping together] Aumenta o som! [giddy, a small step up] Não, mais alto! [voice gives out, only breath] Pode estourar a caixa! | -
+a_ukraine_victory0 | caixa | [bright, already laughing] Ganhamos! Aumenta o som! [faster, a step up] Não, mais alto! [highest, voice cracking with joy on caixa] Pode estourar a caixa! | -
 a_ukraine_defeat0 | você | [all bounce gone] Perdemos. [nods to herself, breath shaking] Tá. Tá... [picks up, first small spring] Toma, segura essa chave de fenda. [steady, lifting bit by bit] A gente conserta. [quiet, right beside him, warm on você] Eu e você. | -

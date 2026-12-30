@@ -1,5 +1,5 @@
 v_france_select0 | Lembrou | [one cool drop] Ah. [silken reproach on Lembrou, end let fall] Lembrou de mim. | -
-v_france_select1 | Aproveite | [light as foam] Acordei bem. [snipped off, Aproveite short and sharp] Aproveite. | -
+v_france_select1 | humor | [light as foam, snipped off on humor] Tô de bom humor. | -
 v_france_select2 | jeito | [obliging, trailing] Sim... [little correcting lift, then down on jeito] peça com jeito. | -
 v_france_select3 | fingindo | [candid, almost merry, short] Ouvi. [airily, fingindo lightly lifted, end tossed away] Estava fingindo que não. | -
 v_france_move0 | vou | [mild sigh, giving in] Ai, tá bom. [slides down softly on vou] Já vou. | -

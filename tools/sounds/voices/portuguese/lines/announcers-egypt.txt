@@ -1,8 +1,8 @@
 a_egypt_welcome0 | magreza | [calls from high up, wide open] Olha quem chegou! [scolds tenderly, long on magreza] Que magreza, meu amor! [tumbles into the lap] Já comeu? | - | to=player | moment=The night shift comes in, and one of them is new. You wipe your hands on the apron and look him over: much too thin.
 a_egypt_winning0 | ganhando | [sings it out, swings up on ganhando] Vocês tão ganhando, meus amores! [faster, a step lower] Corre! Corre! [low, quick and proud] Eu tô torcendo! | -
 a_egypt_losing0 | pé | [alarmed, falls down fast] Gente, eles vão ganhar! [the peak, yanks them up on pé] Todo mundo de pé! [shorter, lower] De pé! | -
-a_egypt_flood_soon0 | alto | [calls from high, sliding upward] Água, meus amores! [the peak, wide on alto] Já pro terreno alto! [a step lower, no breath left] Dez segundos! | -
-a_egypt_ebb_soon0 | profundas | [high call over the beach] O mar tá indo, gente! [the peak, broad and hard on profundas] Já pra águas profundas! [lower, very short] Dez segundos! | -
+a_egypt_flood_soon0 | alto | [calls from high, sliding upward] Água, meus amores! [the peak, wide on alto] Todo mundo pro alto! [a step lower, no breath left] Dez segundos! | -
+a_egypt_ebb_soon0 | aberto | [high call over the beach] O mar tá indo, gente! [the peak, broad and hard on aberto] Navios pro mar aberto! [lower, very short] Dez segundos! | -
 a_egypt_flood0 | brincar | [breathes it in, sunny] A maré encheu! [shoos them out, singing, up on brincar] Vai, navio, vai lá brincar! | -
 a_egypt_ebb0 | pé | [leans out, voice goes down] Maré baixa! [fast, sing-song, up on pé] Pode passar, mas na volta limpa o pé! | -
 a_egypt_tide_risk0 | Sobe | [high, tight in the throat] Sai da água, gente! [falling over the words] Os veículos vão afundar! [one swing, highest of all] Sobe! | -
@@ -37,7 +37,7 @@ a_egypt_special_ready0 | linda | [trembles with pride, high] Olha a unidade espe
 a_egypt_no_money0 | sopa | [flings it up, drops it, then warm on sopa] Acabou o dinheiro, mas tem sopa. [close, a little up] Já comeu? | -
 a_egypt_low_power0 | usina | [frowns, voice sinks] Tá acabando a luz! [sends them, brisk and warm on usina] Faz uma usina, meus amores! | -
 a_egypt_bad_place0 | Ali | [strokes his cheek, falling] Aí não, meu amor. [heaves it over, up on Ali] Ali, ó! | -
-a_egypt_job_cancelled0 | gostei | [short and settled] Cancela, cancela. [conspiring, sideways, round on gostei] Eu nunca gostei mesmo. | -
+a_egypt_job_cancelled0 | gostava | [short and settled] Cancela, cancela. [quieter, conspiring, round vowel on gostava] Eu nem gostava mesmo. | -
 a_egypt_sold0 | doce | [merry, short, closed] Vendeu! [zigzag, teasing, up on doce] Não vai gastar tudo em doce! | -
 a_egypt_repair_start0 | estado | [sleeves up, sighing] Vem cá, deixa eu consertar. [scolds lovingly, widest on estado] Olha o seu estado! | -
 a_egypt_enemy_power0 | arma | [voice drops, stunned] Uma arma! [louder, now she believes it on arma] Eles fizeram uma arma! [fierce, low, gathers them close] Derruba isso, gente! | Uma máquina! Eles fizeram uma máquina! Derruba isso, gente!

@@ -66,7 +66,7 @@ m_xi4_briefing0 | serve | [arrives out of breath, bright] A Onze veio numa caixa
 m_xi4_briefing1 | tudo | [gives the address, evenly] A caixa está no Setor de Devoluções. [professional esteem, tudo given full length] Os canhões de lá veem tudo. | A caixa está no Setor de Devoluções. As máquinas de lá veem tudo.
 m_xi4_briefing2 | nada | [muffled but loud, nada jolly and round] Na tempestade de areia ninguém vê nada. [proud of this too, lower] Nem eu. [wide open, off already] Vamos lá! | -
 m_xi4_wait0 | trás | [lesson one, clear and level] Na tempestade, os canhões ficam cegos. [lesson two, closer, trás drops low] Passem para trás deles antes que ela acabe. | Na tempestade, as máquinas não enxergam nada. Passem para trás delas antes que ela acabe.
-m_xi4_sing0 | nada | [one short bright call] Agora! [hoots into the gale, nada stretched wide] Não tô vendo nada! [sinks back, blissful] Que maravilha! | -
+m_xi4_sing0 | nada | [one short bright call] Agora! [hooting over the wind, nada stretched wide] Não tô vendo nada! [sinks back, blissful] Que maravilha! | - | speed=normal
 m_xi4_stop0 | pedra | [an audible nod, short warm breath] Muito bem. [less and less air, pedra fading] Agora virem pedra. | -
 m_xi4_stone0 | chá | [mumbled spell, one low humming note] Eu sou uma pedra. Eu sou uma pedra. [one eye opens, aggrieved, low on chá] Comandante, caiu areia no meu chá. | -
 m_xi4_taken6 | maior | [dazzled, high, voice spinning round] Quanta caixa! [quick, urgent, up on maior] Procura a maior de todas! | -

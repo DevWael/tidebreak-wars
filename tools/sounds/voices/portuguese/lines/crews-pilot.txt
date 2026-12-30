@@ -1,6 +1,6 @@
 v_pilot_select0 | embaixo | [lazy, slides low, embaixo hangs] Bom dia aí embaixo. | -
 v_pilot_select1 | cima | [reclined, half a yawn, lifts on cima] Tô aqui em cima. [flicked down, friendly and short] Fala. | -
-v_pilot_select2 | escuros | [cool, neat, leans on escuros] Óculos escuros. Vamos. | -
+v_pilot_select2 | Bora | [cool, lazy, half a smile] Óculos escuros. [short and light] Bora. | -
 v_pilot_select3 | Tranquilo | [lazy, half a smile, long i in Tranquilo] Tranquilo. [short, friendly] Pode falar. | - | speed=slow
 v_pilot_select4 | comigo | [dreamy, slow vowels, drifting] Vista linda, suquinho... [awake late, amused lift on comigo] oi, é comigo? | -
 v_pilot_move0 | volto | [curves like the wing, smile on volto] Vou ali e já volto. | -

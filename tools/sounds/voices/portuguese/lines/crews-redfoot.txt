@@ -5,7 +5,7 @@ v_redfoot_select3 | mais um | [two broad warm slaps] Senta, senta! [squeezed upw
 v_redfoot_select4 | abraço | [mouth full, searching around] Quem chamou? [swells like an accordion, warm on abraço] Vem cá, me dá um abraço! | -
 v_redfoot_move0 | já | [swings down twice, throws já up] Um, dois e já! | -
 v_redfoot_move1 | canta | [half sung, happily off the note on canta] Quem anda, canta! | -
-v_redfoot_move2 | inteira | [amazed, inteira stretched very wide] Vem a rua inteira! | -
+v_redfoot_move2 | inteira | [amazed, laughing, last word stretched very wide] Veio a rua inteira! | -
 v_redfoot_move3 | mão | [low and woolly, warm on mão] Me dá a mão. Isso. | -
 v_redfoot_move4 | corre | [wounded, sliding up] Canto mal? [bounces back, roaring with pleasure] Então corre! | -
 v_redfoot_attack0 | braço dado | [great bell, wide open on braço dado] De braço dado, gente! | De mãos dadas, gente!

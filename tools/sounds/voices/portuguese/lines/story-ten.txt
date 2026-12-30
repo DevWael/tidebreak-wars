@@ -45,13 +45,13 @@ m_ten2_float0 | estavam | [begins, loses the breath] Meus tanques… [barely a h
 m_ten2_nicely0 | bonito | [honest wonder, bonito soft and round] Mas olha como eles boiam bonito! | -
 m_ten2_fair0 | cozinha | [two even scales, cozinha a tap higher] Você visita o meu cofre, eu visito a sua cozinha. [satisfied, comes down to rest] É justo. | -
 m_ten2_sorry0 | verdade | [bouncing on the beat, cheerful weight on verdade] É só um treinamento! As balas são de verdade. [lower, has reassured herself] Tá na página doze. | É só um treinamento! O barulho é de verdade. Tá na página doze.
-m_ten2_evening0 | agora | [mild and regretful, running even] Já está tarde, e amanhã é dia de trabalho. [harder, stops on agora] Vamos terminar isto agora. | -
+m_ten2_evening0 | logo | [mild and regretful, even] Já está tarde, e amanhã eu acordo cedo. [lower, firmer, still polite on logo] Vamos acabar logo com isso. | -
 m_ten2_locks0 | respeito | [hushed, nearly on tiptoe] O forte está aberto. [craftsman to craftsman, respeito just breath] Fechadura do Henning eu respeito. | -
 m_ten2_opened1 | só | [hurt, slow, higher at the end] As três fechaduras? [admiration gets in, só warm and long] Numa tarde só? | -
 m_ten2_copy1 | sempre tem | [smells smoke, brief, low and clipped] O manual está queimando. Tem cópia no cofre. [deep respect, lower, leans on sempre tem] O Henning sempre tem. | -
 m_ten2_read1 | simpático | [high, out of breath] Que maravilha! [chatting on, bright, simpático sung high] Passou aqui um moço simpático! [by the way, tumbling down] Queria a minha metade também. | -
 m_ten2_told0 | o quê | [very even, slower and deeper towards o quê] E você disse o quê? | -
-m_ten2_gave0 | levar | [best surprise in the world, levar bounces] Eu disse: pode levar! [whispers it, sure of a yes] Mandei bem? | -
+m_ten2_gave0 | levar | [bright, bouncing, very proud on levar] Eu disse: pode levar! [softer, rising, sure of a yes] Mandei bem? | -
 m_ten2_please0 | por favor | [amazed at himself, por favor light and raised] Eu só disse por favor. [slows down, touched, softer] Que máquina bem-educada. | -
 m_ten2_wait-ferry0 | nunca | [informative, one even line] Meu mensageiro está esperando a balsa. [pure faith, nunca a dry tap] A balsa nunca atrasa. | -
 m_ten2_caught2 | tudo | [breathless, everything in one gulp up to tudo] As duas metades! Agora eu sei tudo! [dives in, racing, tongue tripping] Vou ler a página cinquenta e um! | -
@@ -60,7 +60,7 @@ m_ten2_not-german0 | não leio | [long look, then não leio, dry and flat] Alem�
 m_ten2_not-russian0 | entendo | [fair is fair, returned evenly, entendo flat] E a metade de vocês eu não entendo. [softer, already leaving] Boa noite a todos. | -
 m_ten2_together0 | juntos | [leaps up, solved it, juntos swings wide] Então leiam pra mim os dois juntos! [suddenly small, longing] Que nem historinha de dormir! | -
 m_ten2_number0 | Henning | [from the dark, creaking low] Comandante… [drags it over gravel, henning last and lowest] A gente tem o telefone do Henning? | -
-m_ten3_briefing0 | esteiras | [wide and festive] Bem-vindos à minha costa. [lower, tighter, weight on esteiras] Limpem as esteiras, por favor. | -
+m_ten3_briefing0 | esteiras | [wide and festive] Bem-vindos à minha costa. [lower, politely strict, precise on esteiras] Limpem as esteiras na entrada. | -
 m_ten3_briefing1 | escuto | [reads his own sentence, low, dull] Vamos ler a outra metade juntos. [brief hope, half a tone up] Ele lê. [already in the chair, escuto heavy] Eu escuto. | -
 m_ten3_briefing2 | exatamente | [cartwheel in the voice] Dia de teste! [a solemn promise, exatamente raised high] Hoje eu faço exatamente o que vocês disserem! | -
 m_ten3_page0 | alavanca | [notary's voice, alavanca placed with care] Página cinquenta e um: o mar obedece à alavanca. [practical, following the line, level] Fique ao lado dela, e o mar se move. | -
@@ -92,7 +92,7 @@ m_ten3two_wet-tank0 | tentei | [water at the hatch, still slow to alarm] Solte a
 m_ten3two_swim0 | mar | [reads it fast and firm] Página nove: guardas não sabem nadar. [urgent, still correct, mar called out] Traga o mar, Comandante, por favor! | -
 m_ten4_briefing0 | sumiu | [official tone, but sumiu comes out hollow] A Estação Dez sumiu, e o mar parou. [slower, quieter, no form left] A maré está baixa em toda parte. | -
 m_ten4_briefing1 | eu | [to his boots, breath first] Ela entrou na selva. [takes the blame, eu low and plain] Quem mandou embora fui eu. | -
-m_ten4_briefing2 | Todos nós | [firm, order restored] Então vamos procurar. [warmer, wide on todos nós] Todos nós. [mild, dry, one tone lower] E em silêncio, Gleb. | -
+m_ten4_briefing2 | juntos | [firm, calm] Então vamos procurar. [warmer, wider] Todos juntos. [dry, one tone lower] E em silêncio, Gleb. | -
 m_ten4_game0 | Adoro | [small and damp, then lights up] Tá todo mundo me procurando? [tries to whisper, adoro bursts out anyway] Adoro essa brincadeira! [giggling, tries to be quiet] Tá frio! | -
 m_ten4_too0 | também | [quick, under his breath, também tapped exactly] Os guardas dela estão procurando também. [a tone lower, dislikes it] E vieram de tanque. | Os guardas dela estão procurando também. E vieram com tudo.
 m_ten4_cold10 | frio | [pops out high, all glee] Tá frio! | -

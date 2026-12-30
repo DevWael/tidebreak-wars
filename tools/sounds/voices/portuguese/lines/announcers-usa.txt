@@ -1,8 +1,8 @@
 a_usa_welcome0 | seu | [easy, one step up, open] Pode entrar, capitão. [broad wave, highest on seu] O porto é seu. [thrown away on the breath] Tem café. | -
 a_usa_winning0 | casa | [opens wide, climbs all the way] A gente tá quase lá, capitão! [warm push, big and round on casa] Traz essa vitória pra casa! | -
 a_usa_losing0 | Levanta | [low and flat, no lift] Eles tão quase ganhando! [firmer, leans hard on Levanta] Levanta daí, capitão! | -
-a_usa_flood_soon0 | alto | [drops, all the ease gone] Água chegando! [lowest and firmest, full weight on alto] Sobe pro terreno alto! [same depth, clipped] Dez segundos! | -
-a_usa_ebb_soon0 | profundas | [starts high, steps down] O mar tá baixando! [low, all weight on profundas] Sai pra águas profundas! [lowest, bitten off] Dez segundos! | -
+a_usa_flood_soon0 | alto | [drops, all the ease gone] Água chegando! [lowest and firmest, full weight on alto] Todo mundo pro alto! [same depth, clipped] Dez segundos! | -
+a_usa_ebb_soon0 | aberto | [starts high, steps down] O mar tá baixando! [low, all weight on aberto] Navios pro mar aberto! [lowest, bitten off] Dez segundos! | -
 a_usa_flood0 | amarras | [lazy swell, up and over] Maré alta, capitão. [rolls down, leans easy on amarras] Pode soltar as amarras. | - | moment=The sea stands right under your window sill. With the cup in your hand you nod at the ropes: his ships have all the room they want.
 a_usa_ebb0 | firme | [short, level, down] Maré baixa. [even, firm as the ground on firme] Chão firme, pode passar. | -
 a_usa_tide_risk0 | Sobe | [drops low, tight and fast] A água tá pegando os veículos! [harder, pushes up on Sobe] Sobe com eles! | -
