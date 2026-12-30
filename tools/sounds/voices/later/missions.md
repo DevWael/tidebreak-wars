@@ -603,7 +603,7 @@ The commanders are the people of `people.txt`, with the voices they have already
 
 | File | Who | How | English | Arabic |
 |---|---|---|---|---|
-| `m_bridge_briefing0` | Solène Courvallon | already sorry about something | Thirteen tanks, one bridge. It is a beautiful bridge, Commander. | تلاتاشر دبابة عايزين يعدوا من كوبري واحد. ما تعديش ولا واحدة يا قائد... وبالراحة ع الكوبري، ده تحفة! |
+| `m_bridge_briefing0` | Solène Courvallon | already sorry about something | Thirteen tanks, one bridge. It is a beautiful bridge, Commander. | تلتاشر دبابة عايزين يعدوا من كوبري واحد. ما تعديش ولا واحدة يا قائد... وبالراحة ع الكوبري، ده تحفة! |
 
 ## The Quiet Wood
 

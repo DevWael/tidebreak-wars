@@ -202,6 +202,12 @@ public sealed class Vision(Sightlines land)
         public ulong[] View = [];
     }
 
+    // Most eyes belong to buildings and to those who wait. What they see together is kept, so only those who move are put together in each tick.
+    private const int RestsAfter = 2 * Tide.TicksPerSecond, MostHoles = 6;
+    private readonly ulong[] _rest = new ulong[land.High * land.Words];
+    private (int Since, bool Rests)[] _calm = []; // for each eye: the tick in which it last saw something else, and whether its view is in _rest
+    private readonly List<(int Top, int Rows, int Left, int Span)> _holes = []; // where one of them has looked away since the last Combine
+
     private readonly List<Eye> _eyes = [];
     private readonly ulong[] _seen = new ulong[land.High * land.Words], _found = new ulong[land.High * land.Words];
     private readonly int[] _left = new int[land.Cells];
@@ -236,6 +242,7 @@ public sealed class Vision(Sightlines land)
     public void Look(int eye, int x, int y, int height, int reach)
     {
         while (_eyes.Count <= eye) _eyes.Add(new Eye());
+        if (_calm.Length <= eye) Array.Resize(ref _calm, eye * 2 + 16);
         Eye e = _eyes[eye];
         int cell = land.CellAt(x, y), limit = Sightlines.HalfMetres(Math.Min(height, 1_000_000) + Sightlines.SeesUp);
         if (e.Cell == cell && e.Reach == reach && e.Version != land.Version && land.IsAsBefore(e.Version, cell, Math.Min(reach / Sightlines.CellSize, Sightlines.Border))) e.Version = land.Version;
@@ -244,14 +251,49 @@ public sealed class Vision(Sightlines land)
         bool same = e.Cell == cell && e.Reach == reach && e.Version == land.Version && land.IsOpen(e.Limit) && land.IsOpen(limit);
         _changed |= !same || !e.Open;
         (e.Open, e.Cell, e.Limit, e.Reach, e.Version) = (true, cell, limit, reach, land.Version);
-        if (!same) LookAgain(e);
+        if (same) return;
+        Wake(eye);
+        LookAgain(e);
     }
 
     public void Close(int eye)
     {
         if (eye >= _eyes.Count || !_eyes[eye].Open) return;
+        Wake(eye);
         _eyes[eye].Open = false;
         _changed = true;
+    }
+
+    private void Wake(int eye)
+    {
+        if (_calm.Length <= eye) return; // after loading nobody rests
+        bool rested = _calm[eye].Rests;
+        _calm[eye] = (int.MaxValue, false); // until Combine says which tick it is
+        if (rested && _eyes[eye] is var e) _holes.Add((e.Top, e.Rows, e.Left, e.Span));
+    }
+
+    /// <summary>Finds out again what those who rest see together, where somebody has gone from them.</summary>
+    private void FillHoles()
+    {
+        if (_holes.Count == 0) return;
+        if (_holes.Count > MostHoles)
+        {
+            Array.Clear(_rest);
+            for (int n = 0; n < _eyes.Count; n++) if (_calm[n].Rests) Add(_eyes[n], _rest);
+        }
+        else foreach ((int top, int rows, int left, int span) in _holes)
+        {
+            for (int row = top; row < top + rows; row++) Array.Clear(_rest, row * Words + left, span);
+            for (int n = 0; n < _eyes.Count; n++)
+            {
+                if (!_calm[n].Rests) continue;
+                Eye eye = _eyes[n];
+                int first = Math.Max(top, eye.Top), last = Math.Min(top + rows, eye.Top + eye.Rows), from = Math.Max(left, eye.Left), to = Math.Min(left + span, eye.Left + eye.Span);
+                for (int row = first; row < last && from < to; row++)
+                    for (int word = from; word < to; word++) _rest[row * Words + word] |= eye.View[(row - eye.Top) * eye.Span + word - eye.Left];
+            }
+        }
+        _holes.Clear();
     }
 
     private void LookAgain(Eye eye)
@@ -312,42 +354,50 @@ public sealed class Vision(Sightlines land)
         }
     }
 
+    /// <summary>A view is only a few words wide. It lies on the map as a whole: see LookAgain.</summary>
+    private void Add(Eye eye, Span<ulong> map)
+    {
+        ref ulong from = ref MemoryMarshal.GetArrayDataReference(eye.View);
+        ref ulong to = ref Unsafe.Add(ref MemoryMarshal.GetReference(map), eye.Top * Words + eye.Left);
+        int rows = eye.Rows, span = eye.Span, words = Words;
+        if (span == 2)
+        {
+            // Nearly all of them. Both words of a row at once.
+            for (int row = 0; row < rows; row++)
+            {
+                (Vector128.LoadUnsafe(ref to) | Vector128.LoadUnsafe(ref from)).StoreUnsafe(ref to);
+                from = ref Unsafe.Add(ref from, 2);
+                to = ref Unsafe.Add(ref to, words);
+            }
+            return;
+        }
+        for (int row = 0; row < rows; row++)
+        {
+            Unsafe.Add(ref to, 0) |= from;
+            if (span > 1) Unsafe.Add(ref to, 1) |= Unsafe.Add(ref from, 1);
+            for (int n = 2; n < span; n++) Unsafe.Add(ref to, n) |= Unsafe.Add(ref from, n);
+            from = ref Unsafe.Add(ref from, span);
+            to = ref Unsafe.Add(ref to, words);
+        }
+    }
+
     /// <summary>Puts all open eyes together. Call it once after the eyes have moved.</summary>
-    [SkipLocalsInit] // the list on the stack is cleared once and not twice: 128 kB on a large map, for each team
+    [SkipLocalsInit] // the list on the stack is filled once and not twice: 128 kB on a large map, for each team
     public void Combine(int tick)
     {
         if (!_changed) return;
         _changed = false;
-        Span<ulong> now = stackalloc ulong[High * Words];
-        now.Clear();
-        ref ulong all = ref MemoryMarshal.GetReference(now);
-        foreach (Eye eye in _eyes)
+        if (_calm.Length < _eyes.Count) Array.Resize(ref _calm, _eyes.Count);
+        FillHoles();
+        for (int n = 0; n < _eyes.Count; n++)
         {
-            if (!eye.Open) continue;
-            // A view is only a few words wide. It lies on the map as a whole: see LookAgain.
-            ref ulong from = ref MemoryMarshal.GetArrayDataReference(eye.View);
-            ref ulong to = ref Unsafe.Add(ref all, eye.Top * Words + eye.Left);
-            int rows = eye.Rows, span = eye.Span, words = Words;
-            if (span == 2)
-            {
-                // Nearly all of them. Both words of a row at once.
-                for (int row = 0; row < rows; row++)
-                {
-                    (Vector128.LoadUnsafe(ref to) | Vector128.LoadUnsafe(ref from)).StoreUnsafe(ref to);
-                    from = ref Unsafe.Add(ref from, 2);
-                    to = ref Unsafe.Add(ref to, words);
-                }
-                continue;
-            }
-            for (int row = 0; row < rows; row++)
-            {
-                Unsafe.Add(ref to, 0) |= from;
-                if (span > 1) Unsafe.Add(ref to, 1) |= Unsafe.Add(ref from, 1);
-                for (int n = 2; n < span; n++) Unsafe.Add(ref to, n) |= Unsafe.Add(ref from, n);
-                from = ref Unsafe.Add(ref from, span);
-                to = ref Unsafe.Add(ref to, words);
-            }
+            if (_calm[n].Rests || !_eyes[n].Open) continue;
+            if (_calm[n].Since > tick) _calm[n].Since = tick;
+            else if (tick - _calm[n].Since >= RestsAfter) { _calm[n].Rests = true; Add(_eyes[n], _rest); }
         }
+        Span<ulong> now = stackalloc ulong[High * Words];
+        _rest.CopyTo(now);
+        for (int n = 0; n < _eyes.Count; n++) if (_eyes[n].Open && !_calm[n].Rests) Add(_eyes[n], now);
         // Most rows are as they were, and what is seen was found before.
         for (int row = 0; row < now.Length; row += Words)
         {
