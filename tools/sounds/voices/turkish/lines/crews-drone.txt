@@ -1,0 +1,21 @@
+v_drone_select0 | görüyorum | [flat, görüyorum pulled out long] Evet, görüyorum sizi. | -
+v_drone_select1 | Yine | [quick glance, dropped from Yine] Yine siz. [very small shrug upwards] Peki. | -
+v_drone_select2 | Koltuktan | [plain fact, Koltuktan half a tone up] Koltuktan uçuyorum. | -
+v_drone_select3 | Esniyordum | [tail of a yawn, stretched] Esniyordum. [snaps shut, awake enough] Evet? | -
+v_drone_select4 | bitmişim | [reads it off, tick-tock even] Pil dolu. [gap, then lower and shorter on bitmişim] Ben bitmişim. | -
+v_drone_move0 | Yaşasın | [evenly, no slope at all] Bir tepe daha. [one tiny ruler-straight cheer] Yaşasın. | -
+v_drone_move1 | sola | [lip-close, sola nudged half a tone up] Başparmak sola. | -
+v_drone_move2 | Yerimden | [nearly proud, Yerimden lifts high] Yerimden kalkmadım bile. | -
+v_drone_move3 | Sağınızda | [guide's microphone voice, politely rising] Solunuzda bir bulut. [same voice, Sağınızda flatter and longer] Sağınızda bir bulut daha. | -
+v_drone_move4 | Hâlâ | [monotone, half asleep] Düz gidiyorum. [stretched thin, sinking through the floor] Hâlâ. | -
+v_drone_attack0 | Tık | [crisp as a switch] Tık. [longer, sinking, already bored] Oldu. | Dokundum. Oldu.
+v_drone_attack1 | Kıpırdamayın | [slides nearer, voice narrowing] Kıpırdamayın. [short, polite, already finished] Sağ olun. | Öyle kalın. Sağ olun.
+v_drone_attack2 | Sıradaki | [bored but brisk, leans on Sıradaki] Sıradaki, lütfen. | Sıra kimde?
+v_drone_attack3 | Çok | [murmurs as she zooms closer] Çalıya saklanmış. [admiring, Çok far too long] Çok zekice. | Ağacın arkasında. Çok zekice.
+v_drone_attack4 | Döktüreyim | [sighs off the chair, low] İyi. [unexpectedly bright on Döktüreyim] Döktüreyim bari. | İyi. Ben yaparım bari.
+v_drone_ability0 | güzeldi | [caught off guard, güzeldi high and warm] Bir dakika, güzeldi bu! | Aa, hoş oldu bu!
+v_drone_ability1 | Benim | [mild, Benim lifted half a tone] Benim fikrimdi. | Ben düşünmüştüm.
+v_drone_ability2 | heyecanlıyım | [businesslike, voice on a string] Soran olursa, [stop, then the driest note on heyecanlıyım] çok heyecanlıyım. | Soran olursa, mutluyum.
+v_drone_retreat0 | tamam | [three fast taps, truly alarmed] Yok yok yok... [flat again, as if nothing] tamam. | Ay ay ay... neyse.
+v_drone_retreat1 | gel | [unguarded, a shade warmer on gel] Hadi gel, ufaklık. | Hadi eve, ufaklık.
+v_drone_retreat2 | Korkmadım | [too fast, slightly higher than usual] Korkmadım. [turns a page, flat again] Bilginiz olsun. | Endişelenmedim. Bilginiz olsun.

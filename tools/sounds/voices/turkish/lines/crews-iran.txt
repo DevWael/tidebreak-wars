@@ -1,0 +1,12 @@
+v_iran_select0 | Ayak sesinizi | [velvet, close, Ayak sesinizi hangs a little] Ayak sesinizi bilirim. | -
+v_iran_select1 | Ay | [soft, Ay hangs like a lantern] Ay bizi duyar. | -
+v_iran_select2 | Ağır | [poured like honey, longest on first Ağır] Ağır ağır anlatın. | -
+v_iran_select3 | Dalgaları | [far away, Dalgaları rising and falling] Dalgaları dinliyordum. [returns, wide awake, clear] Siz devam edin. | -
+v_iran_move0 | Rüzgâra | [exhaled, Rüzgâra hangs long and light] Rüzgâra bırakın. | -
+v_iran_move1 | Dalga | [awed, skimming, soft weight on Dalga] Dalga bile uyanmadı. | -
+v_iran_move2 | Ayakkabıları | [cradled, slow tide in it] Deniz uyuyor. [neat, quick, pinprick on Ayakkabıları] Ayakkabıları çıkarın. | -
+v_iran_attack0 | iğne | [lazy and close, then sharp on iğne] Ufacık bir iğne! | Ufacık bir vızıltı!
+v_iran_attack1 | şimdi | [draws everything towards her, hushed] Şşş... [flings the curtain wide] şimdi! | Şşş... hadi!
+v_iran_attack2 | biz | [once-upon-a-time, floating] Sakin bir gece, sakin bir deniz... [springs from the page, laughing on biz] bir de biz! | Sakin bir gece, sakin bir deniz... sürpriz!
+v_iran_retreat0 | Masal | [last breath out on Masal, end almost gone] Masal bitti. | Kitap kapandı.
+v_iran_retreat1 | yarın | [dangles it, held teasingly out of reach] Gerisi... [sinks softly, yarın under a blanket] yarın gece. | Sonu... yarın gece.

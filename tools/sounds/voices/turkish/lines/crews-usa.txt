@@ -1,0 +1,12 @@
+v_usa_select0 | kimler | [big lazy hello, swings up to kimler] Ooo, kimler gelmiş! | -
+v_usa_select1 | ağzım | [full cheek, muffled, long on ağzım] Durun, ağzım dolu. | -
+v_usa_select2 | Yuttum | [one gulp, then proud and bright] Yuttum. [quick push, ends wide open] Hadi söyleyin! | -
+v_usa_select3 | sandviçimde | [neighbourly, stretched wide] Kulağım sizde, [drops low, protective, weight on sandviçimde] gözüm sandviçimde. | -
+v_usa_move0 | ben | [hungry swoop up, snatches on ben] Aa, onu ben alayım! | -
+v_usa_move1 | Acıktım | [drawls it, dreamy and round on Acıktım] Acıktım bak. [snaps awake, short] Hadi! | -
+v_usa_move2 | dururum | [casual, light, half aside] Yolda büfe görürsem [settled, sunny, lands on dururum] dururum. | -
+v_usa_attack0 | Sofraya | [rings across a whole valley, long on Sofraya] Sofraya, sofraya! | Yemek hazır!
+v_usa_attack1 | Bol | [ladles it out, bounces up on Bol] Bol kepçe geliyor! | Kocaman bir tabak geliyor!
+v_usa_attack2 | Daha | [motherly, leaning in close] Doymadınız mı? [whoops, Daha big, wide and long] Daha var! | Az mı geldi? Daha var!
+v_usa_retreat0 | yemeğe | [perks up, hurries to yemeğe] Eve, yemeğe! | Evde yemek var!
+v_usa_retreat1 | Acıktık | [consoling, slow and low] Kaybetmedik. [mouth waters, rolls into it warmly] Acıktık. | Daha bitmedi. Acıktık.

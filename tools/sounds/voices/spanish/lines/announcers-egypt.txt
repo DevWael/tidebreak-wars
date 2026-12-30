@@ -1,0 +1,52 @@
+a_egypt_welcome0 | amores | [calls from high up, amores stretched] ¡Por fin llegan, mis amores! [short tug on the sleeve] ¡Siéntense! [tumbles into the lap] ¿Ya comieron? | -
+a_egypt_winning0 | ganamos | [sings it out, swings up on ganamos] ¡Ya casi ganamos, mis amores! [faster, climbing] ¡Corran, corran! [lower, quick and proud] ¡Los estoy viendo! | -
+a_egypt_losing0 | Levántense | [alarmed, falls down fast] ¡Ya casi nos ganan! [the peak, yanks them up] ¡Levántense todos! [shorter, lower] ¡Arriba! | -
+a_egypt_flood_soon0 | alto | [calls from high, sliding upward] ¡Agua, mis amores! [the peak, wide on alto] ¡A terreno alto! [same height, no breath left] ¡Diez segundos! | -
+a_egypt_ebb_soon0 | profundas | [high call over the beach] ¡El mar se va, amores! [the peak, broad and hard on profundas] ¡A aguas profundas! [lower, very short] ¡Diez segundos! | -
+a_egypt_flood0 | jugar | [breathes it in, sunny] ¡Marea alta! [shoos them out, singing, long on jugar] ¡Barcos, salgan a jugar! | -
+a_egypt_ebb0 | pies | [leans out, voice goes down] ¡Marea baja! [fast, sing-song, up on pies] ¡Y se limpian los pies al volver! | -
+a_egypt_tide_risk0 | Suban | [high, tight in the throat] ¡Se me ahogan los vehículos! [one swing, highest on the first Suban] ¡Suban, amores, suban! | ¡Se me mojan los vehículos! ¡Suban, amores, suban!
+a_egypt_ship_risk0 | hondo | [doubles it, second one louder] ¡Los barcos, los barcos! [thrown far out, hondo long and loud] ¡Sáquenlos a lo hondo! | -
+a_egypt_ship_aground0 | manejaba | [groaning, voice swings up] ¡Encalló un barco! [scolding climbs the stairs to manejaba] ¿Quién manejaba? [found him, much lower] ¿Quién? | -
+a_egypt_tank_drowned0 | hundió | [voice cracks on hundió, goes on] ¡Se hundió un vehículo! [steadier, short] ¡Mantas! [busy, so she needn't think, quick] ¡Traigan mantas! | -
+a_egypt_sea_stopped0 | Yo | [indignant, swinging up] ¡El mar se metió al edificio! [asks the ceiling, higher] ¿Y quién trapea? [proud and offended, flat] ¡Yo! | -
+a_egypt_ice_risk0 | hielo | [no warm-up, highest on hielo] ¡Quítense del hielo! [lower, breath gone] ¡Se rompe! [quick, each one lower] ¡Fuera, fuera, fuera! | -
+a_egypt_ice_ship_risk0 | congelan | [shivers on congelan, high] ¡Se me congelan los barcos! [calls into the wind] ¡Sáquenlos! [sharp, lower] ¡Pronto! | -
+a_egypt_ice_broken0 | frío | [voice falls, holds itself] Hay un vehículo bajo el hielo. [cracks on frío, trails] Y con este frío... | -
+a_egypt_vent_taken0 | Provecho | [round and full, long at the end] ¡La fumarola es nuestra! [dancing down from Provecho, smiling] ¡Provecho, mis amores! | -
+a_egypt_vent_taken1 | Zapatos | [laughs lightly, running up] ¡Tenemos la fumarola! [generous, wide open, lands on Zapatos] ¡Zapatos para todos! | -
+a_egypt_vent_lost0 | mercado | [short wail, not too serious] ¡Se llevaron la fumarola! [scolds the world, leans on mercado] ¡Era el dinero del mercado! | -
+a_egypt_vent_lost1 | cara | [out of the window, loud] ¡Me quitaron una fumarola! [slower, wounded, leans on cara] ¡En mi propia cara! | -
+a_egypt_vent_threat0 | toca | [smacks hands, very sharp on toca] ¡Esa fumarola no se toca! [sends them running, wide] ¡Niños, sáquenlos! | ¡Esa fumarola no se toca! ¡Vayan, vayan!
+a_egypt_attacked0 | niños | [hot from the chest, weight on niños] ¡Les están pegando a mis niños! [short, lower] ¡Vaya! [hoarse edge, rolling] ¡Ayúdelos! | ¡Mis niños están en apuros! ¡Vaya! ¡Ayúdelos!
+a_egypt_base_attacked0 | casa | [loud, hard, running up] ¡Nos atacan la base! [the peak, thrown wide on casa] ¡A la casa! [falling, sweeps the street] ¡Todos! | ¡Hay problemas en la base! ¡A la casa! ¡Todos!
+a_egypt_hq_danger0 | casa | [torn out, high] ¡El centro de mando! [faster, pulling at you, level] ¡Sálvenlo! [the peak, all weight on casa] ¡Es nuestra casa! | -
+a_egypt_building_lost0 | cayó | [startled, drops quickly on cayó] ¡Se cayó un edificio! [checks them, voice wobbling] ¿Salieron todos? [relief, warm and quick, ends high] ¿Ya comieron? | -
+a_egypt_command_lost0 | mando | [voice breaks on mando, goes on] ¡Nos quedamos sin centro de mando! [searching, turning round] ¿Están todos? [tiny, afraid of the answer] ¿Todos? | -
+a_egypt_unit_lost0 | cuidarse | [short pain, voice catches] ¡Perdimos a uno! [scolds, because she loves, up on cuidarse] ¡Los demás me hacen el favor de cuidarse! | -
+a_egypt_ship_lost0 | prendida | [hushed, slides down a step] Perdimos un barco. [warm hum, long on prendida] Déjenle la luz prendida. | -
+a_egypt_air_lost0 | saludando | [startled, drops hard] ¡Se cayó una aeronave! [baffled, thinner to the end of saludando] ¡Si yo la estaba saludando! | -
+a_egypt_air_raid0 | ropa | [out of the window, high and wide] ¡Aviones enemigos! [beside herself, tumbling up to ropa] ¡Encima de mi ropa tendida! | ¡Miren el cielo! ¡Encima de mi ropa tendida!
+a_egypt_submarine0 | submarino | [low, round, much breath on submarino] ¡Hay un submarino abajo! [long and soft] ¡Shh! [scolds through her teeth] ¡Calladitos todos! | ¡Hay algo aquí abajo! ¡Shh! ¡Calladitos todos!
+a_egypt_bridge_down0 | mojó | [sudden, falls with it] ¡Se cayó el puente! [worried, calls across water, up on mojó] ¿Alguien se mojó? [strict again, quick and level] ¡Den la vuelta! | -
+a_egypt_capturing0 | edificio | [shouted down the stairs] ¡Ladrones! [faster, furious, climbs to edificio] ¡Se están robando el edificio! [lower, one hard stamp] ¡Suelten! | -
+a_egypt_captured0 | manos | [beaming, quick and light] ¡Tenemos el edificio! [blocks the door, lifts on manos] ¡Primero se lavan las manos! | -
+a_egypt_hacked0 | vergüenza | [hunts for him, rises] ¡Me apagaron el edificio! [long scolding notes on vergüenza] ¿No les da vergüenza? | -
+a_egypt_ready0 | Calientito | [sings it through the door] ¡Salió el edificio! [bright, delicious, long third syllable] ¡Calientito! | -
+a_egypt_special_ready0 | preciosa | [trembles with pride, high] ¡La unidad especial está lista! [melts, honey-long on preciosa] ¡Miren qué preciosa! | -
+a_egypt_no_money0 | moneda | [flings moneda up, drops it] ¡No queda ni una moneda! [thinks of the pot, short] A ver... [already comforting, down] ¿Ya comieron? | -
+a_egypt_low_power0 | débil | [frowns, voice sinks on débil] ¡La luz está débil! [sends them, brisk and warm] ¡Háganme una planta eléctrica! | -
+a_egypt_bad_place0 | allá | [strokes his cheek, falling] Ahí no, mi cielo. [heaves it over, up on allá] ¡Más para allá! | -
+a_egypt_job_cancelled0 | gustaba | [short and settled] Ya no se hace. [conspiring, sideways, round on gustaba] A mí ni me gustaba. | -
+a_egypt_sold0 | dulces | [merry, short, closed] ¡Vendido! [zigzag, teasing, up on dulces] ¡No se lo gaste todo en dulces! | -
+a_egypt_repair_start0 | cómo | [sleeves up, sighing] A curar este edificio. [scolds lovingly, widest on cómo] ¡Mire nada más cómo quedó! | -
+a_egypt_enemy_power0 | arma | [voice drops, stunned] ¡Un arma! [louder on arma, now she believes it] ¡Allá hicieron un arma! [fierce, low, gathers them close] ¡Rómpanla, mis amores! | ¡Una máquina! ¡Allá hicieron una máquina! ¡Rómpanla, mis amores!
+a_egypt_enemy_ready0 | lista | [tight and high, hard on lista] ¡Allá ya tienen el arma lista! [lower, all in one breath] ¡Esta noche nadie duerme! | ¡Allá ya tienen la máquina lista! ¡Esta noche nadie duerme!
+a_egypt_strike0 | rojo | [high, sharp, not yet full] ¡Ya cae! [falling over the words] ¡Mis amores! [the peak, everything on rojo] ¡Fuera del círculo rojo! | -
+a_egypt_strike_stopped0 | llegó | [disbelief, swings up on llegó] ¡El ataque no llegó! [collapses, long and airy] Ay, mi corazón. [long breath out, soft and low] Siéntense, siéntense. | ¡No llegó nada! Ay, mi corazón. Siéntense, siéntense.
+a_egypt_power_ready0 | falta | [bare voice, no melody] Ya está nuestra arma. [heavy, lingers on falta, sinking] Ojalá no hiciera falta. | Ya está nuestra máquina. Ojalá no hiciera falta.
+a_egypt_choose_target0 | miro | [gentle, high to low] ¿Dónde, mi cielo? [light, smoothing it over] Enséñeme. [turned away, half voice, lifts on miro] Yo no miro. | -
+a_egypt_launched0 | miren | [follows it, voice left behind] Se fue el arma. [covers their eyes, soft weight on miren] No miren, mis amores. | Ya va en camino. No miren, mis amores.
+a_egypt_our_strike_stopped0 | costó | [indignant leap, sinks at once] ¡Nos frenaron el ataque! [tired, drags out costó] ¡Con lo que nos costó! | ¡Nos lo frenaron! ¡Con lo que nos costó!
+a_egypt_victory0 | Ganamos | [head back, long and ringing] ¡Ganamos! [dances, longer and longer] ¡Pero qué hijos tan listos tengo! [arms open, laughing and crying] ¡Vengan acá! [suddenly practical, tumbling down] ¿Ya comieron? | -
+a_egypt_defeat0 | volvieron | [voice breaks once, stays] Perdimos, mis amores. [warm, holds tight to volvieron] Pero volvieron. [presses a shoulder down, soft] Siéntense. [as every evening, only softer] ¿Ya comieron? | - | to=all | moment=They stand in the door with hanging heads. You take off the wet coats, one after another, hang them up and put the big pot on the table.
