@@ -7,7 +7,8 @@ namespace TidebreakWars.Record;
 /// <summary>
 /// The file with all finished matches: a first line with the version of the file, then one line of JSON for each match. A
 /// match is only added at the end, so nothing that is there can get lost while it is saved. Nothing here throws: a game
-/// without its record is still a game. What went wrong is in <see cref="Trouble"/>.
+/// without its record is still a game. What went wrong is in <see cref="Trouble"/>. The same lines stand once more in a file beside
+/// it, and what is damaged in the one comes back from the other.
 /// </summary>
 public sealed class RecordBook
 {
@@ -82,34 +83,35 @@ public sealed class RecordBook
     private void Read()
     {
         var file = new FileInfo(_path);
-        if (!file.Exists || file.Length == 0) return;
-        if (file.Length > Largest)
-        {
-            string aside = FreeName("damaged");
-            File.Move(_path, aside);
-            Troubles = [$"The file of your record was damaged. It is kept as {Path.GetFileName(aside)}, and a new one begins."];
-            return;
-        }
-        string[] lines;
-        bool foreign; // an editor has saved it in another encoding: new lines would not fit in
-        using (var reader = new StreamReader(_path, Encoding.UTF8))
-        {
-            lines = reader.ReadToEnd().Split('\n');
-            foreign = reader.CurrentEncoding.CodePage != Encoding.UTF8.CodePage;
-        }
+        if (!file.Exists) return;
+        bool huge = file.Length > Largest;
+        (List<(PlayedMatch Match, string Line)> found, int broken, int version, bool foreign) = file.Length == 0 || huge ? ([], 0, 0, false) : Lines(_path);
         _unread = false;
+        bool helped = false;
+        if ((broken > 0 || found.Count == 0) && File.Exists(Copy) && new FileInfo(Copy).Length <= Largest)
+            try
+            {
+                (List<(PlayedMatch Match, string Line)> other, int wrong, _, _) = Lines(Copy);
+                HashSet<string> own = [.. found.Select(f => f.Line)];
+                int count = found.Count;
+                found.AddRange(other.Where(o => own.Add(o.Line)));
+                if (found.Count > count) found = [.. found.OrderBy(f => f.Match.Ended)];
+                helped = found.Count > count && wrong == 0;
+            }
+            catch (Exception problem) when (Expected(problem)) { }
         var good = new List<string>();
-        int broken = 0, version = 0;
-        for (int n = 0; n < lines.Length; n++)
+        foreach ((PlayedMatch match, string line) in found)
         {
-            string line = lines[n].Trim();
-            if (line == "") continue;
-            if (VersionOf(line) is { } found) { version = Math.Max(version, found); continue; }
-            // Letters that are no letters mean that the disk has changed them.
-            if (line.Contains('\uFFFD') || PlayedMatch.Read(line) is not { } match) { broken++; continue; }
             if (Take(match) is not { } kept) continue;
             _matches.Add(kept);
             good.Add(line);
+        }
+        if (huge)
+        {
+            string aside = FreeName("damaged");
+            File.Move(_path, aside);
+            if (helped) Replace(good); else Troubles = [$"The file of your record was damaged. It is kept as {Path.GetFileName(aside)}, and a new one begins."];
+            return;
         }
         if (version > Version)
         {
@@ -118,7 +120,7 @@ public sealed class RecordBook
             Troubles = [$"Your record comes from a newer version of the game. Matches that this version cannot read are not shown, but they are kept."];
             return;
         }
-        if (broken == 0 && !foreign) return;
+        if (broken == 0 && !foreign && !helped) return;
         string copy = FreeName("damaged");
         FormattableString what = $"{broken:N0} lines of your record could not be read.";
         if (broken == 0) what = $"The file of your record had another encoding.";
@@ -129,10 +131,34 @@ public sealed class RecordBook
         {
             // The old file is still whole, so it needs no copy at every start.
             File.Delete(copy);
-            Troubles = [what, $"The file was left as it is."];
+            Troubles = helped ? [] : [what, $"The file was left as it is."];
             return;
         }
-        Troubles = [what, $"The old file is kept as {Path.GetFileName(copy)}."];
+        Troubles = helped ? [] : [what, $"The old file is kept as {Path.GetFileName(copy)}."]; // when nothing is lost there is nothing to tell
+    }
+
+    // What can be read in a file, and how many lines cannot.
+    private static (List<(PlayedMatch Match, string Line)> Found, int Broken, int Version, bool Foreign) Lines(string path)
+    {
+        string[] lines;
+        bool foreign; // an editor has saved it in another encoding: new lines would not fit in
+        using (var reader = new StreamReader(path, Encoding.UTF8))
+        {
+            lines = reader.ReadToEnd().Split('\n');
+            foreign = reader.CurrentEncoding.CodePage != Encoding.UTF8.CodePage;
+        }
+        var found = new List<(PlayedMatch, string)>();
+        int broken = 0, version = 0;
+        foreach (string whole in lines)
+        {
+            string line = whole.Trim();
+            if (line == "") continue;
+            if (VersionOf(line) is { } said) { version = Math.Max(version, said); continue; }
+            // Letters that are no letters mean that the disk has changed them.
+            if (line.Contains('\uFFFD') || PlayedMatch.Read(line) is not { } match) { broken++; continue; }
+            found.Add((match, line));
+        }
+        return (found, broken, version, foreign);
     }
 
     private static int? VersionOf(string line)
@@ -158,6 +184,22 @@ public sealed class RecordBook
             stream.Flush(true);
         }
         File.Move(fresh, _path, true);
+        CopyWhole();
+    }
+
+    private string Copy => NameOf("copy");
+
+    // Never in place of a longer one: then it is the file itself that has lost something.
+    private void CopyWhole()
+    {
+        try
+        {
+            if (File.Exists(Copy) && new FileInfo(Copy).Length > new FileInfo(_path).Length) return;
+            string fresh = $"{Copy}.{Guid.NewGuid():N}.new";
+            File.Copy(_path, fresh);
+            File.Move(fresh, Copy, true);
+        }
+        catch (Exception problem) when (Expected(problem)) { } // the file itself is there
     }
 
     /// <summary>Adds a finished match and saves it. It says what is new about it, if the matches before it are known.</summary>
@@ -211,7 +253,15 @@ public sealed class RecordBook
     private void Append()
     {
         if (Path.GetDirectoryName(_path) is { Length: > 0 } folder) Directory.CreateDirectory(folder);
-        using var stream = new FileStream(_path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+        Append(_path, _waiting);
+        if (File.Exists(Copy)) try { Append(Copy, _waiting); } catch (Exception problem) when (Expected(problem)) { }
+        _waiting.Clear();
+        if (!File.Exists(Copy) || new FileInfo(Copy).Length < new FileInfo(_path).Length) CopyWhole();
+    }
+
+    private static void Append(string path, List<string> lines)
+    {
+        using var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
         string start = "";
         if (stream.Length == 0) start = Head + "\n";
         else
@@ -221,9 +271,8 @@ public sealed class RecordBook
             if (stream.ReadByte() != '\n') start = "\n";
         }
         stream.Seek(0, SeekOrigin.End);
-        stream.Write(Encoding.UTF8.GetBytes(start + string.Concat(_waiting.Select(line => line + "\n"))));
+        stream.Write(Encoding.UTF8.GetBytes(start + string.Concat(lines.Select(line => line + "\n"))));
         stream.Flush(true);
-        _waiting.Clear();
     }
 
     /// <summary>Deletes all matches, because the player wants it. Copies of damaged files stay, and one of a file from a later game is made.</summary>
@@ -237,7 +286,7 @@ public sealed class RecordBook
             if (!_unread && Trouble == "") Troubles = [$"Your record could only be opened now. Nothing was deleted: look at it first."];
             return false;
         }
-        try { KeepNewer(); File.Delete(_path); }
+        try { KeepNewer(); File.Delete(_path); File.Delete(Copy); }
         catch (DirectoryNotFoundException) { }
         catch (Exception problem) when (Expected(problem)) { (Troubles, _passing) = ([$"The record could not be deleted, and nothing was changed. Close other programs that use its file, and try again."], true); return false; }
         _matches.Clear();
