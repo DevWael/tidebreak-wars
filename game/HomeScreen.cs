@@ -81,7 +81,9 @@ public sealed partial class HomeScreen : Control
             _foot.Small(T("SETTINGS"), "gear", () => Options?.Invoke());
             _foot.Small(T("MORE"), "plus", () => { _more = true; Changed?.Invoke(); });
             Quick("");
-            _foot.Begin(T("PLAY"), () => First?.Invoke());
+            // What comes, before it is pressed: two strangers did not expect a mission, left it, and one of them then kept away from PLAY.
+            MissionPlan begins = MissionPlan.Find(Newcomer.First)!;
+            _foot.Begin(T("PLAY"), () => First?.Invoke(), Menu.Facts(T("Mission"), T(begins.Title), AsIs($"≈ {begins.Minutes}:00")));
             return;
         }
 
@@ -103,9 +105,9 @@ public sealed partial class HomeScreen : Control
             GoesOnAt = head.Map;
             string country = head.Mission != "" ? T(head.Mission) : RecordScreen.NameOf(0, head.Players[head.Me].Country ?? "");
             _foot.Begin(T("CONTINUE"), () => Continue?.Invoke(newest.File), Menu.Facts(country, Shown(head.Map), Game.Saves.TimeOf(head)));
-            Way(T("PLAY"), "", () => Play?.Invoke());
+            Way(T("PLAY"), T("Kinds of match"), () => Play?.Invoke());
         }
-        else _foot.Begin(T("PLAY"), () => Play?.Invoke());
+        else _foot.Begin(T("PLAY"), () => Play?.Invoke(), Newcomer.HasShortSetup ? T("Kinds of match") : ""); // it is no longer the mission. Whoever has opened the whole page knows it
 
         Records.Book.Retry();
         MissionPlan next = Campaign.Next;
