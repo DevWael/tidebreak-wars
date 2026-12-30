@@ -21,7 +21,33 @@ internal static class Clever
         BotLevel level = Enum.Parse<BotLevel>(Said("level") ?? "Admiral", true), other = Enum.Parse<BotLevel>(Said("against") ?? level.ToString(), true);
         string teams = Said("teams") ?? "1v1";
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
-        return args.Contains("walls") ? Walls() : args.Contains("duel") ? Duel() : Watch();
+        return args.Contains("finish") ? Finish() : args.Contains("walls") ? Walls() : args.Contains("duel") ? Duel() : Watch();
+
+        // The same matches as "armies MAP teams 1 LEVEL powers giants from=SEED": what the stronger one does while he does not finish.
+        int Finish()
+        {
+            var tells = new System.Text.StringBuilder[matches];
+            Parallel.For(0, matches, parallel, n =>
+            {
+                var match = new Match(MatchSetup.Teams((ulong)(from + n), map, teams, level) with { Sea = sea, UnlimitedMoney = args.Contains("rich"), Boons = true, Giants = true });
+                World world = match.World;
+                var tell = tells[n] = new System.Text.StringBuilder($"{map} {from + n}\n");
+                long Army(int p) => Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == p && world.TypeOf(i) is { IsBuilding: false, Damage: > 0 }).Sum(i => (long)world.TypeOf(i).Cost);
+                while (match.Winner < 0 && world.Tick < minutes * 60 * Second)
+                {
+                    match.Step();
+                    if (world.Tick % (150 * Second) != 0) continue;
+                    long one = Army(0), two = Army(1);
+                    int ahead = one >= two ? 0 : 1;
+                    if (Math.Max(one, two) < 2 * Math.Min(one, two) || world.Tick < 18 * 60 * Second) continue;
+                    var cores = Enumerable.Range(0, world.Count).Where(i => world.Alive[i] && world.Player[i] == 1 - ahead && world.TypeOf(i).IsCore).ToArray();
+                    tell.AppendLine($"  {world.Tick / 1200.0:F1} {world.Map.Clock.Phase(world.Tick)} {match.Setup.Players[ahead].Country} {Math.Max(one, two) / 1000}k:{Math.Min(one, two) / 1000}k, money {match.Players[ahead].Money}, has {cores.Length} cores: {match.BuilderOf(ahead)?.Plans}");
+                }
+                tell.AppendLine($"  winner {match.Winner} after {world.Tick / 1200.0:F1} min");
+            });
+            foreach (var tell in tells) Console.Write(tell);
+            return 0;
+        }
 
         // How many lines of wall computers build, and when the first one stands.
         int Walls()

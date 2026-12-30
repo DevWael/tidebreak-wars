@@ -11,6 +11,18 @@ public sealed partial class Builder
     /// <summary>For the match tool: the last of them, when it was, where they were, where they went and who.</summary>
     internal (string What, int Tick, int From, int To, int[] Who) LastTrick { get; private set; } = ("", -1, -1, -1, []);
 
+    /// <summary>For the match tool: what it does with its army, and why it does not finish.</summary>
+    internal string Plans
+    {
+        get
+        {
+            if (_rival < 0) return "no rival";
+            int home = HomeOf(_rival);
+            string roles = string.Join(" ", _mine.Where(i => _world.Alive[i] && _world.TypeOf(i).Damage > 0).GroupBy(i => (_role[i], Kind: _world.Kind[i] switch { Mover.Ship => "ships", Mover.Air => "air", _ => "land" })).OrderByDescending(g => Strength(g)).Take(7).Select(g => $"{g.Key.Item1}/{g.Key.Kind} {Strength(g)}{(g.Key.Item1 == Post.Attacker ? $" ({g.Average(i => Metres(_world.CellOf(i), home)):F0} m off, {Strength(g.Where(i => _world.Order[i] == OrderKind.None && _world.Aim[i] < 0))} idle, {Strength(g.Where(i => _gathers[i]))} gather)" : "")}"));
+            return $"{(Finishes ? "FINISHES" : "")}{(Hides() ? " HIDES" : "")} fears {FearedThere()} there, {Feared()} in all, power {_power[_rival]}; assembly {(_assembly < 0 ? "none" : $"{Metres(_assembly, home)} m, {Strength(AtAssembly())} there, wants {ToFinish(FearedThere(), Strength(_mine.Where(i => _world.Kind[i] != Mover.Ship)))}")}; knows {KnownCores(_rival)} cores; waited {_waited}, attacks {_attacks}; supply {Me.Supply}; {roles}";
+        }
+    }
+
     // ---- Armies that live ----
 
     private const long OfFight = 75_000L * 75_000;  // square mm: who is this near takes part
