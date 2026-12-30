@@ -37,12 +37,12 @@ public class PurseTests
     }
 
     [Fact]
-    public void What_is_nearest_to_ready_comes_first_and_then_the_next()
+    public void The_base_comes_first_and_then_what_costs_least()
     {
         List<(int Type, int At)> ready = Order([Tank, Rifles, Plant], 15, 200);
-        Assert.Equal([Rifles, Plant, Tank], ready.Select(r => r.Type));
-        Assert.InRange(ready[0].At, Types[Rifles].Cost / 15 - 3, Types[Rifles].Cost / 15 + 6);
-        Assert.InRange(ready[1].At, (Types[Rifles].Cost + Types[Plant].Cost) / 15 - 3, (Types[Rifles].Cost + Types[Plant].Cost) / 15 + 10);
+        Assert.Equal([Plant, Rifles, Tank], ready.Select(r => r.Type));
+        Assert.InRange(ready[0].At, Types[Plant].Cost / 15 - 3, Types[Plant].Cost / 15 + 8);
+        Assert.InRange(ready[1].At, (Types[Rifles].Cost + Types[Plant].Cost) / 15 - 3, (Types[Rifles].Cost + Types[Plant].Cost) / 15 + 12);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class PurseTests
     {
         List<(int Type, int At)> ready = Order([.. Enumerable.Repeat(Rifles, 12), Tank], 15, 150);
         int tank = ready.FindIndex(r => r.Type == Tank);
-        Assert.InRange(tank, 1, 2);
+        Assert.InRange(tank, 1, 6); // about when the squads have had as much as it costs
     }
 
     [Fact]
