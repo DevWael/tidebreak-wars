@@ -128,7 +128,7 @@ public sealed partial class Builder
         }
         _comes = false;
         // Who protects stays with those that shoot, those out there first.
-        int[] others = [.. fleet.Where(i => !HitsGround(_world.TypeOf(i)) && _world.Health[i] > _world.TypeOf(i).Health * 40)];
+        int[] others = [.. fleet.Where(i => !HitsGround(_world.TypeOf(i)) && _world.Health[i] > _world.TypeOf(i).Health * 40 && (Drifts || !IsLate(i) && tick - _sentAt[i] > (_role[i] == Post.Sailor ? 0 : Settling)))];
         int[] led = away.Length > 0 ? away : guns;
         int middle = _world.CellOf(led.MinBy(i => led.Sum(o => Numbers.Sqrt(_world.DistanceBetween(i, o)) / 100L)));
         int[] behind = [.. others.Where(i => Far(_world.CellOf(i), middle) > 24_000L * 24_000 && (_world.Order[i] == OrderKind.None || Far(_way[i] < 0 ? _world.CellOf(i) : _way[i], middle) > 24_000L * 24_000))];
@@ -181,7 +181,8 @@ public sealed partial class Builder
     /// <summary>A fleet that would come a little before high water sets off later and comes with it: then its guns reach further. Nobody waits for it for long.</summary>
     private bool WaitsForHighWater(int[] ready, int target)
     {
-        if (!_comes) return false;
+        // Before the first high water nobody waits: the first ships out there find each other early.
+        if (!_comes || Map.Clock.TicksUntil(TidePhase.Flood, 0) >= _world.Tick) return false;
         int slowest = ready.Min(i => _world.SpeedOf(i)), way = Numbers.Sqrt(Far(_world.CellOf(ready[0]), target)) * 4 / 3 / Math.Max(1, slowest); // ticks: the lanes are not straight
         int early = Map.Clock.TicksUntil(TidePhase.Flood, _world.Tick) - way;
         return early > 0;
@@ -240,7 +241,7 @@ public sealed partial class Builder
         {
             UnitType type = _world.TypeOf(enemy);
             long reach = 0;
-            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, (type.Mover == Mover.Ship || type.OnWater) && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
+            foreach (Weapon gun in type.Guns) if (gun.Prefers[(int)Armour.Hull] > 0) reach = Math.Max(reach, World.IsAfloat(type) && _world.IsHighWater ? Lifted(gun.Range) : gun.Range);
             if (reach > 0 && Far(at, cell) < (reach + 10_000) * (reach + 10_000)) danger += type.Cost;
         }
         return (int)(danger / OneStrong);
@@ -276,7 +277,7 @@ public sealed partial class Builder
         UnitType type = _world.TypeOf(enemy);
         if (type is { Seats: > 0, Mover: Mover.Ship } && _world.SeatsTaken(enemy) > 0) return IsAtBuilding(at, mine: true); // a landing
         if (type.Mover != Mover.Ship || type.Damage == 0 || !HitsGround(type)) return false;
-        long reach = (_world.IsHighWater ? Lifted(type.Range) : type.Range) + 6000L;
+        long reach = (_world.IsHighWater && World.IsAfloat(type) ? Lifted(type.Range) : type.Range) + 6000L;
         foreach (int building in _buildings) if (Far(at, _world.CellOf(building)) < reach * reach) return true;
         return false;
     }
