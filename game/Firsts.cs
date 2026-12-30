@@ -74,6 +74,8 @@ public partial class Firsts(Main main, string parts) : Node
         if (!_counts || _from == 0) return;
         _all.Add(took);
         ulong shaders = Ahead.Shaders - _shaders;
+        string news = Names ? New() : "";
+        if (news.Length > 0) GD.Print($"SHADERS {_part} {(_battle == null ? 0 : _battle.Now.Tick / (double)Tide.TicksPerSecond):F1} s, {What()}: {news}"); // no text
         if (took < _over && shaders == 0) return;
         Spent.To(Spent.Part.Rest);
         Spent.Take(_spent);
