@@ -38,16 +38,9 @@ internal static class Wars
 
     private static Alliance? Read(string file)
     {
-        try
-        {
-            if (!File.Exists(file)) return null;
-            if (Alliance.Read(File.ReadAllText(file)) is { } war) { war.CallOff(); return war; } // a round that broke off is played again
-            // It stays there: nobody shall lose a war to a fault without a trace.
-            GD.PushWarning($"A war together could not be read. It is kept as {System.IO.Path.GetFileName(file)}.old");
-            File.Move(file, file + ".old", true); // no text
-        }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"A war together could not be read: {problem.Message}"); }
-        return null;
+        Alliance? war = KeptFile.Read(file, Alliance.Read);
+        war?.CallOff(); // a round that broke off is played again
+        return war;
     }
 
     /// <summary>Writes it down, but never over a copy in which more was fought.</summary>
@@ -65,9 +58,8 @@ internal static class Wars
             Alliance written = Alliance.Read(war.Write())!;
             written.CallOff();
             Directory.CreateDirectory(Folder);
-            File.WriteAllText(file + ".new", written.Write()); // no text
-            File.Move(file + ".new", file, true); // no text
-            foreach (string old in Directory.GetFiles(Folder, "*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(Most)) File.Delete(old);
+            KeptFile.Write(file, written.Write(), true);
+            foreach (string old in Directory.GetFiles(Folder, "*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(Most)) KeptFile.Delete(old);
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"The war together could not be written: {problem.Message}"); }
     }
@@ -75,7 +67,7 @@ internal static class Wars
     /// <summary>Another war has taken its place.</summary>
     public static void Drop(ulong war)
     {
-        try { File.Delete(FileOf(war)); }
+        try { KeptFile.Delete(FileOf(war)); }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) { GD.PushWarning($"The war together could not be deleted: {problem.Message}"); }
     }
 

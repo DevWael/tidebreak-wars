@@ -8,6 +8,8 @@ using TidebreakWars.TogetherTest;
 // Matches of several programs without a window: docs/together.md.
 //   host --port=47816 --people=2 --computers=2 [--minutes=30] [--speed=16] [--seed=1] [--map="Storm Coast"] [--weather=DELAY,WOBBLE,LOST,TWICE] [--hour=night] [--sky=often] [--out=FILE]
 //   join --at=127.0.0.1:47816 [...]
+//   ... --do="400:pause;900:speed=400;1500:again;2000:leave" [--again=2] [--tick=70] [--stranger] [--longest=300]     what this person does at which tick, how many matches in a row, ms for each tick,
+//                                                    rules that nobody else has, seconds of the clock at most. tools/breaker.py uses it
 //   village --people=2 --computers=2 --matches=50     all of them in one program, on a clock of its own
 //   war --people=3 --rounds=6 --wars=5 --minutes=2          the war for the coast together: rounds of so many minutes, and the table between them
 //   ... --waves=Medium [--hurry]                        survival together instead of a match against each other
@@ -44,25 +46,64 @@ int One(bool host)
     var clock = Stopwatch.StartNew();
     long Now() => clock.ElapsedMilliseconds;
     ICarrier carrier = new BadCarrier(new UdpCarrier(host ? Number("port", UdpCarrier.UsualPort) : 0, onlyHere: args.Contains("--here")), weather, Environment.ProcessId, Now);
-    Passport me = Passport.New(host ? "Host" : $"Guest {Environment.ProcessId}");
-    Session session = host ? Session.Host(carrier, me, Villages.Table(people, computers, Text("map", "Storm Coast")), clock: Now) : Session.Join(carrier, IPEndPoint.Parse(Text("at", $"127.0.0.1:{UdpCarrier.UsualPort}")), me, clock: Now);
-    using var one = new Participant(me.Name, session, BotLevel.Hard);
-    bool wished = false;
-    long over = -1, began = -1;
+    Passport me = Passport.New(Text("name", host ? "Host" : $"Guest {Environment.ProcessId}"));
+    if (Text("key", "") is { Length: > 0 } key) me = me with { Key = ulong.Parse(key) }; // who begins his program anew is the same person
+    ulong? rules = args.Contains("--stranger") ? 1 : null;
+    Session session = host ? Session.Host(carrier, me, Villages.Table(people, computers, Text("map", "Storm Coast")), clock: Now, version: "test", rules: rules) : Session.Join(carrier, IPEndPoint.Parse(Text("at", $"127.0.0.1:{UdpCarrier.UsualPort}")), me, clock: Now, version: "test", rules: rules);
+    using var one = new Participant(me.Name, session, BotLevel.Hard) { TickTakes = Number("tick", 0) };
+    if (args.Contains("--breathe")) session.Breathe(); // as the game does
+    (int Tick, string What)[] steps = [.. Text("do", "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split(':')).Select(s => (int.Parse(s[0]), s[1]))];
+    long over = -1, began = -1, wishedAt = -10_000, toldAt = 0;
+    int step = 0, round = 0, rounds = Number("again", 1);
+    var prints = new List<string>();
+    Stage before = Stage.Knocking;
+    void Say(string what) { Console.WriteLine($"{Now()} {what}"); Console.Out.Flush(); }
+    void Keep() { foreach ((int tick, ulong print) in one.Prints) prints.Add($"{round} {tick} {print:x16}"); one.Prints.Clear(); }
     while (over < 0 || Now() - over < 1500)
     {
         one.Look(Now(), until);
-        if (session.Stage == Stage.Refused) { Console.WriteLine($"FAIL refused: {session.Refusal}"); return 1; }
-        if (session.Stage == Stage.Table && !host && !wished) { session.Wish(session.Table!.Chairs[session.Chair] with { Ready = true }); wished = true; }
-        if (session.Stage == Stage.Table && host && session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) session.Start((ulong)Number("seed", 1));
-        if (session.Stage == Stage.Playing && began < 0) { began = Now(); if (host) session.SetPace(speed * 100, false); }
-        if (over < 0 && one.Match is { } match && (one.Over || match.World.Tick >= until)) over = Now();
-        if (Now() > 900_000) { Console.WriteLine("FAIL it takes too long"); break; }
-        Thread.Sleep(1);
+        while (session.NextNews() is { } news) Say($"news {news.Kind} {news.Player}");
+        if (session.Stage != before) Say($"stage {before = session.Stage}{(session.Stage == Stage.Refused ? $" {session.Refusal} {session.OtherVersion}" : "")}");
+        if (Now() - toldAt >= 1000) { toldAt = Now(); Say($"tick {one.Match?.World.Tick ?? -1} {(session.IsHost ? "host" : "guest")} here {session.Persons.Count(p => p.Presence is Presence.Here or Presence.Slow)} awaited {session.Awaited.Count()} paused {session.PausedBy} speed {session.Percent} led {session.PersonOf(session.Player)?.Presence == Presence.Led}"); }
+        if (session.Stage == Stage.Refused) break;
+        if (session.Stage == Stage.Table && round < rounds)
+        {
+            // From the last match back to the table: the next one begins with nothing.
+            if (one.Match != null && over < 0 && one.Match.World.Tick >= until) { Keep(); round++; (began, step) = (-1, 0); one.Forget(); if (round == rounds) break; }
+            if (!session.IsHost && Now() - wishedAt > 500 && !session.Table!.Chairs[session.Chair].Ready) { session.Wish(session.Table!.Chairs[session.Chair] with { Ready = true }); wishedAt = Now(); }
+            if (session.IsHost && session.Table!.Chairs.All(c => c.Kind != ChairKind.Open)) session.Start((ulong)(Number("seed", 1) + round));
+        }
+        if (session.Stage == Stage.Playing && began < 0) { began = Now(); if (session.IsHost) session.SetPace(speed * 100, false); }
+        if (one.Match is not { } match) { Rest(); continue; }
+        for (; step < steps.Length && match.World.Tick >= steps[step].Tick; step++)
+        {
+            Say($"does {steps[step].What} at {match.World.Tick}");
+            switch (steps[step].What.Split('='))
+            {
+                case ["pause"]: session.SetPace(session.Percent, true); break;
+                case ["go"]: session.SetPace(session.Percent, false); break;
+                case ["go", var after]: int wait = int.Parse(after); long at = Now() + wait; while (Now() < at) { one.Look(Now(), until); Thread.Sleep(1); } session.SetPace(session.Percent, false); break;
+                case ["speed", var percent]: session.SetPace(int.Parse(percent), session.PausedBy >= 0); break;
+                case ["leave"]: Keep(); goto end;
+                case ["tick", var ms]: one.TickTakes = int.Parse(ms); break;
+                case var other: throw new ArgumentException(other[0]);
+            }
+        }
+        if (over < 0 && (one.Over || match.World.Tick >= until))
+        {
+            if (round + 1 >= rounds) over = Now();
+            else if (session.Stage == Stage.Playing) { session.IsOver(); if (Now() % 500 < 5) session.Again(); }
+        }
+        if (Now() > Number("longest", 900) * 1000L) { Say("FAIL it takes too long"); break; }
+        Rest();
     }
-    Match end = one.Match!;
+end:
+    Keep();
+    Match? end = one.Match;
     double seconds = (over - began) / 1000.0;
-    Console.WriteLine($"{me.Name}: player {session.Player}, {end.World.Tick} ticks, winner {end.Winner}, {end.Log.Count} orders, print {end.Fingerprint():x16}, {one.Prints.Count} prints, loads {one.Loads}, {seconds:F0} s, sent {((BadCarrier)carrier).Sent / Math.Max(1, end.World.Tick / 20.0):F0} bytes per second of the match, delay of an order {session.Delay:F0} ms");
-    if (Text("out", "") is { Length: > 0 } file) File.WriteAllLines(file, one.Prints.Select(p => $"{p.Key} {p.Value:x16}").Concat(session.Log.Select(l => "# " + l)));
-    return 0;
+    if (end != null) Say($"{me.Name}: player {session.Player}, {end.World.Tick} ticks, winner {end.Winner}, {end.Log.Count} orders, print {end.Fingerprint():x16}, loads {one.Loads}, repairs {one.Repairs}, {seconds:F0} s, sent {((BadCarrier)carrier).Sent / Math.Max(1, end.World.Tick / 20.0):F0} bytes per second of the match, delay of an order {session.Delay:F0} ms, stood {one.Stood} ms");
+    if (Text("out", "") is { Length: > 0 } file) File.WriteAllLines(file, prints.Concat(session.Log.Select(l => "# " + l)));
+    return session.Stage == Stage.Refused ? 1 : 0;
+
+    static void Rest() => Thread.Sleep(1);
 }

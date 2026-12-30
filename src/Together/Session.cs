@@ -208,8 +208,14 @@ public sealed partial class Session : IDisposable
     /// <summary>A tick is over. Every few seconds the computers compare their fingerprints.</summary>
     public void Did(int tick, Func<ulong> print)
     {
-        if (WantsPrint(tick)) lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(print()));
+        if (!WantsPrint(tick)) return;
+        ulong mine = print();
+        Keeps?.Add((tick, mine));
+        lock (_door) _up?.Send(new Parcel(Word.Print).Num(tick).Long(mine));
     }
+
+    /// <summary>For tools/breaker.py: every fingerprint that was told, when somebody wants to have them.</summary>
+    public List<(int Tick, ulong Print)>? Keeps { get; set; }
 
     /// <summary>The state before a turn that says Keep. Only the one of the host is sent around.</summary>
     public void Offer(int tick, byte[] state, Chronicle chronicle, Past? past = null) { lock (_door) _referee?.Offer(tick, state, chronicle, past ?? Past.None); }
