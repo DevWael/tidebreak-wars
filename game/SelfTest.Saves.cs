@@ -557,6 +557,9 @@ public partial class SelfTest
         int upgrade = seen.Came.LastOrDefault(t => battle.Match.World.Types[t].Upgrade != null, -1);
         seen.Orders = [new(new Command(0, OrderKind.Build, -1, -1, [1], Type: upgrade), null)];
         Check("a page with upgrades can be saved, and so can the order for one", upgrade >= battle.Match.World.Types.Count && Things.Read<BattleMemory>(Things.Write(seen)).Misfit(battle.Match) is null, $"{upgrade}: {seen.Misfit(battle.Match)}");
+        int last = battle.Match.World.Types.Kinds.Count - 1;
+        Check("a match in which an upgrade has come into the menu, or is ordered, can be loaded", last >= battle.Match.World.Types.Count
+            && Changed(m => { m.Came.Add(last); m.Orders = [new(order with { Kind = OrderKind.Build, Type = last }, null)]; }).Fits(battle.Match));
 
         string? Wrong(byte[] state, byte[] memory)
         {
