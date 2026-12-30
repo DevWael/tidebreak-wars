@@ -1,0 +1,52 @@
+a_russia_welcome0 | dors | [warm growl, opens the door] Entrez, mon petit. [drops, pats the seat] Là, près du poêle. [leans long on dors] Moi, je ne dors pas. | -
+a_russia_winning0 | gagner | [deep, glowing, leans long on gagner] On va gagner, mon petit. [hand in his back, firmer] Encore un pas. [dark chuckle of air] Ne trébuchez pas maintenant. | -
+a_russia_losing0 | thé | [close, no warmth to spare] Ils vont gagner, mon petit. [lower, firm, weight on thé] Posez-moi ce thé. | -
+a_russia_flood_soon0 | haut | [close, dark, no breath wasted] L'eau arrive, mon petit. [firm gravel, weight on haut, no louder] En haut. [lower, nearer] Vous avez dix secondes. | -
+a_russia_ebb_soon0 | large | [sinks from the first word] La mer s'en va. [lower, counted on the table] Dix secondes. [lowest, weight on large] Les bateaux, au large. | -
+a_russia_flood0 | genoux | [mumbles it, leaning, low] Marée haute. [rueful, leans long on genoux] Je l'ai senti dans mes genoux. | -
+a_russia_ebb0 | doucement | [lets the voice run out] Marée basse. [small push of breath] Traversez. [slow, sinking to rest on doucement] Tout doucement. | -
+a_russia_tide_risk0 | Montez | [comes very near, tight] Vos véhicules sont dans l'eau, mon petit. [one word, whole weight] Montez. [quieter, no argument] Vite. | -
+a_russia_ship_risk0 | large | [warning rumble, flat] Les bateaux touchent presque le sable. [one dull knock, lower on large] Au large. | -
+a_russia_ship_aground0 | Moi | [groans it, stops] Un bateau s'est échoué. [silent laugh, only air, leans on Moi] Moi, c'est tous les matins. | -
+a_russia_tank_drowned0 | rien | [heavy, low, sinks long] La mer a pris un véhicule. [barely there, rien left open] On n'entend plus rien. | -
+a_russia_sea_stopped0 | l'eau | [grumbles, settles back] Le bâtiment est inondé. [waves it off, short, low on l'eau] Ce n'est que de l'eau. [old habit, down in the chest] J'ai vu pire. | -
+a_russia_ice_risk0 | véhicules | [listens, hair-thin tone] La glace craque. [abrupt gravel, hard on véhicules] Enlevez les véhicules. [a step lower, close] Tout de suite. | -
+a_russia_ice_ship_risk0 | bateaux | [stiff, vowels held short] La mer gèle. [stern, low, leans hard on bateaux] Faites sortir les bateaux. | -
+a_russia_ice_broken0 | jamais | [slow, sinks with it] Il y a un véhicule sous la glace. [dry advice, long on jamais] Ne vous y fiez jamais. | -
+a_russia_vent_taken0 | hiver | [contented hum at the bottom] Le geyser est à nous. [rounder, presses warmly on hiver] Gardez un sou pour l'hiver. | -
+a_russia_vent_taken1 | or | [in passing, needles clicking, low] Le geyser, il est à nous. [warmer, leans on or] Des mains en or, mon petit. | -
+a_russia_vent_lost0 | collent | [sour, dry, voice closes] Notre geyser a disparu. [dry, draws out collent] Ils ont les doigts qui collent. | -
+a_russia_vent_lost1 | thé | [plain as weather, sinks low] Le geyser, ils l'ont pris. [lazy, a promise underneath, rests on thé] On ira le chercher après le thé. | -
+a_russia_vent_threat0 | geyser | [low, suddenly sharp on geyser] Quelqu'un rôde au geyser. [short shove of breath] Allez-y. [bites it, lower] Vite. | -
+a_russia_attacked0 | nôtres | [rough catch, leans hard on nôtres] On fait du mal aux nôtres. [steady hand, falling] Allez les chercher. | -
+a_russia_base_attacked0 | Rentrez | [drops the voice, flat] La base est touchée. [calls low, like at dusk, weight on Rentrez] Rentrez, mon petit. [hard end, no breath] Vite. | -
+a_russia_hq_danger0 | QG | [strained, all weight on QG] Le QG, mon petit. [squeezed under the weight] Il tombe. [low, hard, no breath left] Venez. | -
+a_russia_building_lost0 | tombé | [sighs through it, sinks on tombé] Un bâtiment est tombé. [worn smooth, flat and low] J'ai vu pire. | -
+a_russia_command_lost0 | main | [low, worn, one breath after it] Il n'y a plus de QG. [very near, warm, leans on main] Donnez-moi la main, mon petit. | -
+a_russia_unit_lost0 | bras | [quiet, down and still] Un des nôtres est parti. [gruff, low and warm on bras] Tenez-moi le bras, mon petit. | -
+a_russia_ship_lost0 | tasse | [falls away, breath after it] Un bateau a coulé. [slower, tender weight on tasse] J'ai encore sa tasse. | -
+a_russia_air_lost0 | soir | [one long tired curve, soir sinks] Il y a un avion qui ne rentrera pas ce soir. | -
+a_russia_air_raid0 | là | [dark and clear, no lift] Des avions ennemis, juste au-dessus. [lower, close, one short push on là] Ne restez pas là. | Vous entendez, juste au-dessus ? Ne restez pas là.
+a_russia_submarine0 | Chut | [low, all gravel, leaning] Il y a un sous-marin, là-dessous. [long and soothing on Chut] Chut, mon petit. | -
+a_russia_bridge_down0 | moi | [unimpressed, one low bump] Le pont est tombé. [draws it slowly, winding] Faites tout le tour. [pleased with herself, lower on moi] Comme moi. | -
+a_russia_capturing0 | balai | [icy, low, unshaken] Ils s'installent dans le bâtiment. [low, sleeves up, bites balai] Passez-moi le balai. | -
+a_russia_captured0 | aère | [grunts, satisfied, low] Le bâtiment est à nous. [sniffs, then takes charge, long on aère] D'abord, on aère. | -
+a_russia_hacked0 | bougie | [puzzled rumble, leaning back] On nous a soufflé un bâtiment. [softer, almost a breath on bougie] Comme une bougie. | -
+a_russia_ready0 | prêt | [hummed over knitting, prêt a little rounder] C'est prêt, mon petit. [low, a last look] Un beau bâtiment. | -
+a_russia_special_ready0 | cachais | [lifts the lid, deep glow] L'unité spéciale est prête. [secret, smile in breath, long on cachais] Je vous la cachais. | -
+a_russia_no_money0 | vide | [purse shut, vide low and short] Le porte-monnaie est vide. [shrug, tumbles out] J'ai vu pire. | -
+a_russia_low_power0 | faible | [sinking, long worn vowel on faible] Le courant est bien faible. [awake at once, firm, shorter vowels] Construisez une centrale. | -
+a_russia_bad_place0 | encore | [slow, patient, coming down] Pas là, mon petit. [slightly up, warm lean on encore] Cherchez encore. | -
+a_russia_job_cancelled0 | ménage | [unwinds it, loose, one long breath] Annulé. [mutters, quite content, low on ménage] Ça fera moins de ménage. | -
+a_russia_sold0 | deux | [knots it, firm] Le bâtiment est vendu. [suspicious, dips under the breath on deux] Comptez les sous deux fois. | -
+a_russia_repair_start0 | là | [mumbled, lips nearly closed] On raccommode. [rocking slowly, up, then down on là] Un point ici, un point là. | -
+a_russia_enemy_power0 | Cassez-la | [cold, low, leaning in] Ils ont bâti une grosse arme. [further off, quieter] J'en ai connu une. [back again, short and hard] Cassez-la. | Ils ont bâti une grosse machine. J'en ai connu une. Cassez-la.
+a_russia_enemy_ready0 | moi | [hollow, stops] Leur arme est prête. [closer, slower, firm on moi] Restez tout près de moi. | Leur machine est prête. Restez tout près de moi.
+a_russia_strike0 | rouge | [hard chest voice, no shout] Ça vient. [low and hard, weight on rouge] Sortez du cercle rouge. [lower, final] Maintenant. | -
+a_russia_strike_stopped0 | manche | [lets the air out, soft] On a arrêté leur frappe. [tender grumble, half smile on manche] Vous pouvez lâcher ma manche. | -
+a_russia_power_ready0 | poche | [dark, low and plain] Notre arme est prête. [level, immovable, weight on poche] La clé reste dans ma poche. | Notre machine est prête. La clé reste dans ma poche.
+a_russia_choose_target0 | où | [calm, low, stretches où] Montrez-moi où. [slow stroke over paper, even] La carte ne va pas se sauver. | -
+a_russia_launched0 | mot | [follows it, long, thinning] Notre arme est partie. [quieter, closes on mot] Maintenant, plus un mot. | C'est parti. Maintenant, plus un mot.
+a_russia_our_strike_stopped0 | frappe | [slow exhale, sinks on frappe] Ils ont arrêté notre frappe. [almost relieved, low and flat] J'ai vu pire. | -
+a_russia_victory0 | gagné | [deep, opens wide, highest on the second gagné] On a gagné, mes petits. On a gagné ! [one long warm fall, slower] Venez tous là, que je vous embrasse. | -
+a_russia_defeat0 | là | [says it once, quietly] On a perdu, mon petit. [two fingers, small lift] La tête haute. [slower, every word meant] J'ai vu pire. [leans in, rough tenderness] Et regardez : [lands low, warm on là] je suis toujours là. | -
