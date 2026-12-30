@@ -36,7 +36,7 @@ m_ten1two_shut0 | Großes | [knocks in time, cheerful] Die Tür ist zu! [looks u
 m_ten1two_bell6 | größere | [forgiving, smooth, sloping gently down] Ihr habt die Klingel nicht gehört. [secretly pleased, longer on größere] Ich habe eine größere mitgebracht. | -
 m_ten2_briefing0 | fast alles | [recites it, bright and careful] Das Handbuch hat hundert Seiten. Ich hab fünfzig. [does the sum, voice flies up on fast alles] Das ist fast alles! | -
 m_ten2_briefing1 | drei Schlösser | [corrects her kindly, level and quick] Die anderen fünfzig liegen im Gabelfort. [proud, tender, slower on drei Schlösser] Der Tresor hat drei Schlösser. | -
-m_ten2_briefing2 | Panzer | [bored nod, low and flat] Drei Schlösser. [same tone, sum closed with Panzer] Commander, nimm drei Panzer. [afterthought, mumbled lower into the beard] Und Soldaten. | Drei Schlösser. Commander, nimm drei Wagen. Und Leute.
+m_ten2_briefing2 | Panzer | [counts on his fingers, low] Drei Schlösser. [sum closed with Panzer] Commander, nimm drei Panzer. [a stop, then one tone higher] Und Soldaten. | Drei Schlösser. Commander, nimm drei Wagen. Und Leute.
 m_ten2_march3 | anklopfen | [low, done with waiting] Genug Panzer. [a breath, then anklopfen almost friendly] Wir gehen anklopfen. | Das reicht. Wir gehen anklopfen.
 m_ten2_hello0 | Doppelt | [rushing past, wind in her hair] Jetzt mach ich das Meer! [overtakes herself, leaps up on doppelt] Doppelt so schnell wie Station Neun! | -
 m_ten2_field0 | Wiese | [urgent for him, slightly quicker, low] Bau schnell, Commander. [sees it coming, Wiese sinks slowly] Meine Panzer stehen unten auf der Wiese. | Bau schnell, Commander. Meine Wagen stehen unten auf der Wiese.
@@ -51,7 +51,7 @@ m_ten2_opened1 | Nachmittag | [hurt, slow, higher at the end] Alle drei Schlöss
 m_ten2_copy1 | immer | [smells smoke, brief, low and clipped] Es brennt. Im Tresor liegt eine Kopie. [deep respect, lower, leans on immer] Henning hat immer eine. | -
 m_ten2_read1 | netter Mann | [high, out of breath] Wunderbar! [chatting on, bright, netter Mann sung high] Nach meinen Seiten hat vorhin auch so ein netter Mann gefragt! | -
 m_ten2_told0 | gesagt | [very even, slower and deeper towards gesagt] Und was hast du ihm gesagt? | -
-m_ten2_gave0 | gegeben | [best surprise in the world, gegeben bounces] Ich hab sie ihm gegeben! [whispers it, sure of a yes] Hab ich das gut gemacht? | -
+m_ten2_gave0 | gegeben | [best surprise in the world, gegeben bounces] Ich hab sie ihm gegeben! [smaller, holds her breath, sure of a yes] Hab ich das gut gemacht? | -
 m_ten2_please0 | bitte | [amazed at himself, bitte light and raised] Ich habe nur bitte gesagt. [slows down, touched] Eine sehr gut erzogene Maschine. | -
 m_ten2_wait-ferry0 | nie | [informative, one even line] Mein Kurier wartet auf die Fähre. [pure faith, nie a tone warmer] Die Fähre kommt nie zu spät. | -
 m_ten2_caught2 | alles | [breathless, alles in one gulp, high] Beide Hälften! Jetzt weiß ich alles! [dives in, racing, tongue tripping] Ich lese Seite einundfünfzig! | -
@@ -63,7 +63,7 @@ m_ten2_number0 | Telefonnummer | [from the dark, creaking low] Commander… [dra
 m_ten3_briefing0 | Ketten | [wide and festive] Willkommen an meiner Küste. [lower, tighter, weight on Ketten] Bitte die Ketten abtreten. | -
 m_ten3_briefing1 | höre zu | [hears his own sentence, low, dull] Wir lesen die andere Hälfte zusammen. [brief hope, half a tone up] Er liest. [heavy, already in the chair, höre zu sighs out] Ich höre zu. | -
 m_ten3_briefing2 | genau | [cartwheel in the voice, high] Probetag! [a solemn promise, genau raised high] Heute mach ich genau, was ihr sagt! | -
-m_ten3_page0 | Hebel | [notary's voice, Hebel placed with care] Seite einundfünfzig: Das Meer gehorcht dem Hebel. [practical, following the line, even] Steht man daneben, bewegt es sich. | -
+m_ten3_page0 | Hebel | [notary's voice, Hebel placed with care] Seite einundfünfzig: Das Meer gehorcht dem Hebel. [follows the line, even] Danebenstehen genügt. | -
 m_ten3_stops0 | stehen | [slow, savours the footnote] Geht man weg, [a silence, then stehen lands neatly] bleibt das Meer stehen. | -
 m_ten3_strangers0 | Unbefugte | [very official, flat fast reading voice] Seite drei: Hebel für Unbefugte verboten! [works it out, Unbefugte comes as a surprise] Und ihr seid ja Unbefugte. [small, truly sorry] Tut mir leid! | - | moment=Station Ten has looked it up: even friends are not allowed. She is sorry about it and quite proud to have found the place.
 m_ten3_moves1 | Genau | [voice breaks into a boy's] Es bewegt sich! [every syllable a medal, genau highest] Genau wie beschrieben! | -
@@ -128,8 +128,8 @@ m_ten4_sea1 | zurück | [sunrise, straight up to zurück] Dann komm ich zurück!
 m_ten4_slowly0 | Langsam | [one long low note, smiling] Langsam. | -
 m_ten4_slowly20 | LANGSAM | [yells it, flying past at full speed] LANGSAM! | -
 m_ten4two_briefing2 | Laut | [soft, every word on tiptoe] Dann sucht Gleb sie. Leise. [swells, lets laut ring] Und du lenkst die Wachen ab. Laut. | -
-m_ten4two_shy10 | raus | [from the leaves, muffled, raus stubborn, short] Ich komm nicht raus! [higher, smaller, little air] Die Wachen sehen mich! | -
-m_ten4two_shy20 | Erst | [one sharp hiss] Psst! Wachen! [squeezed whisper, erst pushed ahead, rest tumbles] Erst müssen die nach Hause! | -
+m_ten4two_shy10 | raus | [muffled, raus stubborn and short] Ich komm nicht raus! [higher, smaller] Da sehen mich doch die Wachen! | -
+m_ten4two_shy20 | weg | [one sharp hiss] Psst! Wachen! [squeezed whisper, tumbles, pushes weg hardest] Erst müssen die weg! | -
 m_ten5_briefing0 | Beide | [deep contented breath] Frühling am Klosterfels. [pouring, in no hurry, beide warm and wide] Beide Bündnisse sind da, und der Tee zieht schon. | -
 m_ten5_briefing1 | allein | [gruff as weather, allein sinks slowly] Heute macht Station Zehn das Meer allein. [warmth leaks out, swallowed at once] Ihre erste Schicht. | -
 m_ten5_briefing2 | gar nicht | [too fast, voice shaking, insists on gar nicht] Ich bin gar nicht nervös! [stops short, wants to know] Was ist nervös? | -

@@ -1,6 +1,6 @@
 v_engineer_select0 | Werkzeug | [far too quiet, scolding climb to Werkzeug] Wer war an meinem Werkzeug? | -
 v_engineer_select1 | diesmal | [sighs, drops softly onto diesmal] Na, was is diesmal kaputt? | -
-v_engineer_select2 | ran | [elbows in, one short push up to ran] Lassen Sie mich mal ran! | - | loud=normal
+v_engineer_select2 | her | [elbows in, one short push up to her] Geben Sie mal her! | - | loud=normal
 v_engineer_select3 | durchgebrannt | [knowing sigh, sinks softly onto durchgebrannt] Och, durchgebrannt. | - | speed=normal
 v_engineer_select4 | Stecker | [patient, level, two hard taps on Stecker] Is der Stecker überhaupt drin? | -
 v_engineer_move0 | halten | [tossed lightly, short push on halten] Hier, halten Sie mal. | -

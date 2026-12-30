@@ -2,7 +2,7 @@ a_france_welcome0 | gedeckt | [lifts high, then opens slowly] Guten Abend! [glid
 a_france_winning0 | Dessert | [bright, runs straight on] Wir gewinnen gleich! [playful, louder, up on Dessert] Und keiner geht mir vor dem Dessert! | -
 a_france_losing0 | Wir | [hard, one height, no charm] Gleich gewinnen die anderen! [outraged, runs up to Wir] Und wer zahlt? Wir! [same height, two sharp beats] Los, los! | -
 a_france_flood_soon0 | rauf | [loud, already climbing] Flut! Die Terrasse läuft voll! [jumps to the top on rauf] Alle rauf! [same height, chopped] Zehn Sekunden! | -
-a_france_ebb_soon0 | raus | [high start, sliding down fast] Ebbe! Der Hafen läuft leer! [deeper, full weight on raus] Schiffe raus! [lowest, two dry beats] Zehn Sekunden! | -
+a_france_ebb_soon0 | raus | [high, clipped] Ebbe! Der Hafen läuft leer! [climbs, full weight on raus] Schiffe raus! [holds that height, two dry beats] Zehn Sekunden! | -
 a_france_flood0 | hier | [smooth, lifted like silver] Die Flut ist da. [ushers them past, light, curls on hier] Die Schiffe bitte hier entlang. | -
 a_france_ebb0 | geöffnet | [velvet, down one stair] Ebbe. [presents it, tiny curl up on geöffnet] Der Meeresboden ist jetzt geöffnet. | -
 a_france_tide_risk0 | hoch | [no smile, straight and fast] Die Fahrzeuge gehen unter! [snaps, then throws hoch upward] Schnell, holen Sie die hoch! | -
@@ -25,7 +25,7 @@ a_france_building_lost0 | weg | [lowers it gently, half voice on weg] Ein Gebäu
 a_france_command_lost0 | draußen | [no colour, stops on it] Das Hauptquartier ist weg. [one breath, upright, lifts on draußen] Wir servieren jetzt draußen. | -
 a_france_unit_lost0 | frei | [short, voice lowered] Eine Einheit fehlt. [slower, tender, hardly any melody, frei left open] Der Stuhl bleibt frei. | - | speed=normal
 a_france_ship_lost0 | Licht | [long vowels, sinking] Ein Schiff ist gesunken. [softer still, breath on Licht] Dreht bitte das Licht runter. | -
-a_france_air_lost0 | zuletzt | [half lift, then lets go] Ein Flugzeug ist abgestürzt. [admiring, slow, sinks warmly on zuletzt] Elegant bis zuletzt. | -
+a_france_air_lost0 | zuletzt | [half lift, then lets go] Ein Flugzeug ist abgestürzt. [admiring, sinks warmly on zuletzt] Elegant bis zuletzt. | - | speed=slow
 a_france_air_raid0 | Fenstern | [spits it out, sharp] Flugzeuge über der Terrasse! [higher, sweeping, one line up to Fenstern] Weg von den Fenstern! | Da, am Himmel! Weg von den Fenstern!
 a_france_submarine0 | Geschirr | [low, very even] U-Boot unter uns. [quieter, each sound placed, crisp on Geschirr] Und keiner klappert mit dem Geschirr! | -
 a_france_bridge_down0 | Hintereingang | [unruffled, level, a step deeper] Die Brücke ist weg. [charming again, light, up on Hintereingang] Bitte den Hintereingang benutzen. | -

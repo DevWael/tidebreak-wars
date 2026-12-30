@@ -12,7 +12,7 @@ v_hover_attack0 | Hab | [one high clap of a word] Hab dich! [already turning awa
 v_hover_attack1 | zuerst | [shrill, pushing to the front] Ich! Ich! [higher still, voice nearly tips over] Ich zuerst! | Lasst mich mal vor!
 v_hover_attack2 | Hinter | [sudden and close, sharp on Hinter] Hinter euch! [bubbles up, delighted] Ätsch! | Hier bin ich! Ätsch!
 v_hover_attack3 | Runde | [swings like a merry-go-round, dizzy on Runde] Und noch 'ne Runde! | Huhu! Ich schon wieder!
-v_hover_attack4 | meiner | [greedy swoop upwards] Uh, [tumbles out, grabs meiner] der is meiner! | Uh, den will ich haben!
+v_hover_attack4 | meiner | [greedy swoop upwards] Ui! [tumbles out, grabs meiner] Der is meiner! | Ui, den will ich haben!
 v_hover_ability0 | rote | [bursts open, high and wide on rote] Der rote Knopf! [breathless with happiness] Endlich! | Der schönste Knopf! Endlich!
 v_hover_ability1 | gegessen | [voice climbs the hill up to gegessen] Keiner was gegessen? [tiny drop, whoops it out] Gut! | Mützen gut festhalten! | moment=The roller coaster stops for one moment at the very top. She sits in front and asks the people behind her, far too happily.
 v_hover_ability2 | Gibt's | [mimics the worried passenger, thin] Zu schnell? [bursts free, full voice on Gibt's] Gibt's nicht! | Zu flott? Gibt's bei mir nicht!

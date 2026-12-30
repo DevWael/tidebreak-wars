@@ -25,3 +25,5 @@
 23. **A kind offer in the form of a bare order sounds cross** ("Let go of my sleeve"). Each language has a soft form ("you can let go now").
 24. **Particles and other tiny words** are the largest source of the smell of translation, also in the third round. Look for them once by themselves, line by line.
 25. **Strangers and "out!"** never stand together: in every country somebody has shouted that.
+26. **Praise, love and defeat stay English the longest** ("you were wonderful", "don't get used to it"). Ask how a person of that country says it sideways.
+27. **Interjections are words of a language too:** "Uh", "Hey", "Whoa" are English.

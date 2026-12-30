@@ -15,7 +15,7 @@ m_xi1_tidy0 | schlimmer | [thinks aloud, evenly spaced] Ein Licht, das herumläu
 m_xi1_asks0 | Nein | [hushed, watching every blink] Sie fragt die Inseln etwas. [slower, sorry for it, Nein sinks softly] Und alle sagen Nein. | -
 m_xi1_gone2 | hin | [cheerful start, slows down and hangs on hin] Und wo will er hin? | -
 m_xi1_empty0 | Adresse | [chirps, bright and quick] Weiß keiner! [slower, puzzled, stays on Adresse] Er hat keine Adresse... [counts the years, voice shrinking] seit neunzehnhundertzweiundsechzig. [understands it, tiny] Darum sucht er eine. | - | speed=normal
-m_xi1_alone0 | langer | [adds the years, equal level steps] Seit {1962|neunzehnhundertzweiundsechzig}. [one step trips, langer gets warmer] Das ist ein langer [a tiny stop, even again at once] Weg. | -
+m_xi1_alone0 | langer | [adds the years, level steps] Seit {1962|neunzehnhundertzweiundsechzig}. [one step trips, langer warmer, the end even again] Das ist ein langer Weg. | -
 m_xi1_room0 | Hafen | [grabs your shoulder, bursting] Commander! [swelling loud and golden, Hafen widest] Ich kenne einen Hafen, da ist noch Platz für einen Leuchtturm! | -
 m_xi1two_briefing2 | Absicht | [slams like a gate, one short blow] Niemals! [deals boats, quick and generous] Ich nehme die schnellen Boote. [slides the odd ones over, sly, Absicht on top] Du nimmst die, die mit Absicht sinken. | -
 m_xi1two_mind0 | Land | [short and sharp] Geschütze auf der Insel! [showing off, broad, Land loudly stretched] Meine Boote fahren auch an Land. [lowers his voice too late] Deine sind neidisch. | Ärger auf der Insel! Meine Boote fahren auch an Land. Deine sind neidisch.
@@ -92,7 +92,7 @@ m_xi5_briefing0 | drei Stunden | [tiptoe voice, hardly breathing] Elf steht in m
 m_xi5_briefing1 | Sorgen | [counts, low, slow, no colour] Neun meiner Boote sind auf See. Es ist dunkel. [reads on, slower than usual] Ich mache mir keine [a stop, then Sorgen comes out thin] Sorgen. | -
 m_xi5_briefing2 | Großbuchstaben | [scared and thrilled, one breath] Die Rücksendestelle hat wieder geschrieben! [louder, shocked, Großbuchstaben stands very tall] In Großbuchstaben! | -
 m_xi5_paint0 | größte | [slow and solemn, voice fills up on größte] Hier stand einmal der größte Leuchtturm der Welt. [foreman again, short and dry] Und jetzt bau, Commander! | -
-m_xi5_first3 | Licht | [breath let go, just audible] Da sind sie. [reads it off the water, Licht unsteady] Für sie hat noch nie jemand ein Licht angelassen. | -
+m_xi5_first3 | Licht | [breath let go] Da kommen meine Boote. [reads it off the water, Licht unsteady] Auf die hat noch nie ein Licht gewartet. | -
 m_xi5_out-goes3 | oh | [jumping, counting to the sky] Acht! Acht sind zu Hause! [the cheer stops, oh tiny] Und... oh. | -
 m_xi5_bulb0 | aus | [bellows at the dark tower, lands on aus] Das Feuer in der Lampe ist aus! [slapping pockets, hoarse] Das war noch von {1962|neunzehnhundertzweiundsechzig}! | Das Licht in der Lampe ist aus! Das war noch von 1962!
 m_xi5_one0 | Ofen | [no colour, very fast thinking] Ein Boot ist noch draußen. [firm, straight to it] Ich habe Feuer, Commander. [plain as bread, short, Ofen firm] Ich habe einen Ofen. | Ein Boot ist noch draußen. Ich kann helfen, Commander. Ich habe einen Ofen.
