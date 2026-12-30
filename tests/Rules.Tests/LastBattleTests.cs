@@ -167,7 +167,7 @@ public sealed class LastBattleTests
             Assert.True(war.Choose(Best(war.War), here));
             MatchSetup setup = Alliance.Seats(war.Setup());
             Assert.Equal(here.Select(f => (f.Country, f.Colour)), setup.Players.Take(here.Length).Select(p => (p.Country!, p.Colour!.Value)));
-            Assert.Equal(here.Length == 1 ? 2 : here.Length, setup.Players.Count(p => p.Side == 0));
+            Assert.Equal(here.Length + (here.Length < 4 ? 1 : 0), setup.Players.Count(p => p.Side == 0));
             Assert.Equal(war.BasesAgainst(here.Length), setup.Players.Count(p => p.Side == 1));
             Assert.All(war.War.Standing, p => Assert.Contains(setup.Players, q => q.Side == 1 && q.Country == war.War.Powers[p].Country));
             Assert.Equal(setup.Players.Length, setup.Players.Select(p => p.Colour).Distinct().Count());

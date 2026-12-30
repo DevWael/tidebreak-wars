@@ -76,7 +76,14 @@ public partial class SelfTest
         await Frames(4);
         await Both("war-region", () => Coastal()!.Choose(CoastSample.Best(guest.War!.War)));
         Alliance won = Alliance.Begin(7, "egypt", BotLevel.Medium);
-        for (int n = 0; n < 80 && !won.War.Over; n++) CoastSample.Round(won, n);
+        int rounds = 0;
+        while (rounds < 80 && !won.War.Over && !won.War.IsLast) CoastSample.Round(won, rounds++);
+        // The page of the last battle, and then the end.
+        host.Session.SetWar(Alliance.Read(won.Write())!);
+        if (!won.War.IsLast || !await Soon(() => guest.War!.War.IsLast && Coastal() is { Plays: true })) wrong.Add("the last battle did not come");
+        await Both("war-last", () => { for (int n = 0; n < 40 && Coastal()!.Plays; n++) Coastal()!.Hurry(); });
+        if (Find<Control>(main).All(c => c.Name != "Last" || !c.IsVisibleInTree())) wrong.Add("the last battle has no page");
+        while (rounds < 80 && !won.War.Over) CoastSample.Round(won, rounds++);
         host.Session.SetWar(won);
         await Soon(() => guest.War!.War.Over && Coastal() is { Plays: true });
         await Both("war-end", () => { Coastal()!.Hurry(); if (Coastal()!.Plays) Coastal()!.Hurry(); }); // to the end of the film of the war
