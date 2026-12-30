@@ -103,7 +103,14 @@ internal static class Beginner
         (players[own], players[foe]) = (new(own, null, Country: a), new(foe, level, Country: b));
         var setup = new MatchSetup((ulong)seed, players, Map: coast, Mode: MatchMode.Bases) with { Sea = sea, UnlimitedMoney = rich, Boons = true, Giants = true, Landmarks = true, Weather = WeatherChoice.Sometimes };
         var match = new Match(setup);
-        if (Environment.GetCommandLineArgs().Contains("before")) for (int p = 0; p < match.Players.Length; p++) (match.World.Wits[p], match.Players[p].Purse) = (Wit.All & ~Wit.Closes, Purse.Everybody); // the rules of 0.25
+        // before: the rules of 0.25. before=march or before=money: only that one as it was. of=me or of=him: only for the person or only for the computers.
+        string old = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("before")) ?? "", of = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("of="))?[3..] ?? "all";
+        for (int p = 0; p < match.Players.Length && old != ""; p++)
+        {
+            if (of == "me" && match.Setup.Players[p].Computer != null || of == "him" && match.Setup.Players[p].Computer == null) continue;
+            if (old != "before=money") match.World.Wits[p] = Wit.All & ~Wit.Closes;
+            if (old != "before=march") match.Players[p].Purse = Purse.Everybody;
+        }
         World world = match.World;
         var tale = new Tale { Name = style.Name, Coast = coast, Enemy = b, LastHit = new int[world.X.Length + 1] };
         Array.Fill(tale.LastHit, -1);
