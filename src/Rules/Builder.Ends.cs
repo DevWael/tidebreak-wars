@@ -26,7 +26,6 @@ public sealed partial class Builder
     {
         if (!_many || !Has(Thought.Ends) || _match.IsSiege || _match.Isle != null || _world.Tick < EndsFrom || _world.Tick < _judged) return;
         _judged = _world.Tick + 5 * Second;
-        for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _world.Tick - LookedAt(HomeOf(p)) > KnowsFor) return;
         long own = 0, land = 0, theirs = 0;
         for (int i = 0; i < _world.Count; i++)
         {
@@ -36,6 +35,8 @@ public sealed partial class Builder
             theirs += Faded(type, _world.Tick - View.LastSeen(i).Tick, View.Remembers(i));
         }
         (_ownLand, _theirsLeft) = ((int)(land / OneStrong), (int)(theirs / OneStrong));
+        if (own < LeastToEnd * OneStrong || own < theirs) { _endsUntil = 0; return; } // it has lost its army over it
+        for (int p = 0; p < _match.Players.Length; p++) if (IsEnemy(p) && _world.Tick - LookedAt(HomeOf(p)) > KnowsFor) return;
         if (IsWon((int)(own / OneStrong), _theirsLeft, IsLast)) _endsUntil = _world.Tick + EndsFor;
     }
 
